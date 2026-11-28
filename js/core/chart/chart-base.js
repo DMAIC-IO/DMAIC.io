@@ -5,7 +5,7 @@
  */
 
 import {
-  generateTicks, formatNum, makeScale, generateLogTicks,
+  generateTicks, formatNum, makeScale, generateLogTicks, formatAxisTick, exponentMarker,
   svgEl, svgText, resolveColor, createPattern, dashArray, drawMarker
 } from './chart-core.js';
 
@@ -1030,6 +1030,62 @@ export default class ChartBase {
   }
 
   /**
+   * Effective tick format of an axis. Editor decimals (`axisFormat.xDec`)
+   * win over the module's `xDec`; the exponent comes from the editor only.
+   * Axes without format fields (`_formatAxes`) keep the module values.
+   * @protected
+   * @param {'x'|'y'} axis
+   * @returns {{dec: number|null, exp: number|null}}
+   */
+  _effectiveAxisFormat(axis) {
+    const moduleDec = this.config[`${axis}Dec`] ?? null;
+    const f = this.config.axisFormat;
+    if (!f || !this._formatAxes()[axis]) return { dec: moduleDec, exp: null };
+    return { dec: f[`${axis}Dec`] ?? moduleDec, exp: f[`${axis}Exp`] || null };
+  }
+
+  /**
+   * Tick label of an axis value: the module's `xTickFormat`/`yTickFormat`
+   * if present, else decimals and exponent from `_effectiveAxisFormat`.
+   * @protected
+   * @param {number} v
+   * @param {'x'|'y'} axis
+   * @returns {string}
+   */
+  _axisTickLabel(v, axis) {
+    const fn = this.config[`${axis}TickFormat`];
+    if (typeof fn === 'function') return fn(v);
+    return formatAxisTick(v, this._effectiveAxisFormat(axis), this.locale);
+  }
+
+  /**
+   * Exponent marker text (`×10ⁿ`) of an axis, or null when no exponent is
+   * set, the ticks are hidden or a module formatter labels the ticks.
+   * @private
+   * @param {'x'|'y'} axis
+   * @returns {string|null}
+   */
+  _axisExpMarker(axis) {
+    if (this.config[axis === 'x' ? 'showXTicks' : 'showYTicks'] === false) return null;
+    if (typeof this.config[`${axis}TickFormat`] === 'function') return null;
+    const { exp } = this._effectiveAxisFormat(axis);
+    return exp ? exponentMarker(exp) : null;
+  }
+
+  /**
+   * Right-margin pixels for the x exponent marker (0 = none).
+   * @private
+   * @returns {number}
+   */
+  _measureXExpReserve() {
+    const text = this._axisExpMarker('x');
+    if (!text) return 0;
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = `${this.config.tickSize || 11}px ${FONT_MONO}`;
+    return Math.ceil(ctx.measureText(text).width) + 4;
+  }
+
+  /**
    * Labels drawn in the left gutter (the y axis). The default is the numeric
    * y tick labels; chart types whose y axis is categorical override this so
    * the left margin can grow to fit their category names.
@@ -1047,7 +1103,7 @@ export default class ChartBase {
     const { ticks } = this._axisScaleType('y') === 'log10'
       ? generateLogTicks(bounds.yMin, bounds.yMax) : generateTicks(bounds.yMin, bounds.yMax);
     return {
-      labels: ticks.map((v) => formatNum(v, this.config.yDec, this.locale)),
+      labels: ticks.map((v) => this._axisTickLabel(v, 'y')),
       mono: true,
     };
   }
@@ -1201,7 +1257,7 @@ export default class ChartBase {
     const lw = this._legendWidth || LEGEND_WIDTH;
     return {
       left: this._leftMargin ?? DEFAULT_MARGIN.left,
-      right: this.config.showLegend ? lw + 16 : DEFAULT_MARGIN.right,
+      right: (this.config.showLegend ? lw + 16 : DEFAULT_MARGIN.right) + (this._xExpReserve || 0),
     };
   }
 
@@ -1274,6 +1330,7 @@ export default class ChartBase {
     // need. Cached here because `_getPlotArea()` also runs from the mouse
     // handlers, where re-measuring on every mousemove would be wasteful.
     this._leftMargin = this._measureLeftMargin();
+    this._xExpReserve = this._measureXExpReserve();
 
     const pa = this._getPlotArea();
     const bounds = this._getAxisBounds();
@@ -1417,8 +1474,7 @@ export default class ChartBase {
 
     // X-Axis ticks & labels
     if (this.config.showXTicks !== false) {
-      const labels = xTick.ticks.map(v => (typeof this.config.xTickFormat === 'function'
-        ? this.config.xTickFormat(v) : formatNum(v, this.config.xDec, this.locale)));
+      const labels = xTick.ticks.map((v) => this._axisTickLabel(v, 'x'));
       const keep = new Set(thinTickLabels(labels, xTick.ticks.map(v => xScale(v)), { fontSize: this.config.tickSize || 11 }));
       xTick.ticks.forEach((v, i) => {
         const x = xScale(v);
@@ -1437,12 +1493,30 @@ export default class ChartBase {
       yTick.ticks.forEach((v) => {
         const y = yScale(v);
         svgEl('line', { x1: pa.x - 5, y1: y, x2: pa.x, y2: y, stroke: tickColor, 'stroke-width': 1 }, svg);
-        svgText(formatNum(v, this.config.yDec, this.locale), {
+        svgText(this._axisTickLabel(v, 'y'), {
           x: pa.x - 10, y: y + 4,
           'text-anchor': 'end', 'font-size': `${this.config.tickSize  }px`, fill: tickColor,
           'font-family': FONT_MONO, class: 'tick-label'
         }, svg);
       });
+    }
+
+    // Exponent markers (×10ⁿ) — same colour and size as the tick labels.
+    const xExp = this._axisExpMarker('x');
+    if (xExp) {
+      svgText(xExp, {
+        x: pa.x + pa.w + 4, y: pa.y + pa.h + 18,
+        'text-anchor': 'start', 'font-size': `${this.config.tickSize}px`, fill: tickColor,
+        'font-family': FONT_MONO, class: 'dmike-chart-axis-exp', 'data-axis': 'x',
+      }, svg);
+    }
+    const yExp = this._axisExpMarker('y');
+    if (yExp) {
+      svgText(yExp, {
+        x: pa.x - 10, y: pa.y - 6,
+        'text-anchor': 'end', 'font-size': `${this.config.tickSize}px`, fill: tickColor,
+        'font-family': FONT_MONO, class: 'dmike-chart-axis-exp', 'data-axis': 'y',
+      }, svg);
     }
 
     // Title
@@ -1708,7 +1782,7 @@ export default class ChartBase {
   _drawLegend(svg, pa, size, textColor) {
     const items = this._legendEntries();
 
-    const lx = pa.x + pa.w + 12;
+    const lx = pa.x + pa.w + 12 + (this._xExpReserve || 0);
     const ly = pa.y + 4;
     const fs = this._legendFontSize();
     // Row height grows with the font; 22 px is the height at the default 11 px.

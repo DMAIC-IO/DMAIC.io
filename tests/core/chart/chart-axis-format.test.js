@@ -112,4 +112,70 @@ suite('ChartBase axis format', () => {
     assertEqual(host.querySelectorAll('[data-part="point"]').length, 3);
     chart.destroy(); host.remove();
   });
+
+  // ── Task 3: tick labels, exponent marker ──
+  const xLabels = (host) => [...host.querySelectorAll('svg text.tick-label')]
+    .filter((t) => t.getAttribute('text-anchor') === 'middle').map((t) => t.textContent);
+  const bigX = (extra = {}) => ({ series: [{ name: 'A', x: [1e6, 2e6, 3e6, 4e6, 5e6], y: [1, 2, 3, 4, 5] }], ...extra });
+
+  test('exponent 6 divides x labels and draws marker', () => {
+    const { host, chart } = mount(bigX({ axisFormat: { xExp: 6 } }));
+    const labels = xLabels(host);
+    assertTrue(labels.includes('1') && labels.includes('5'), labels.join('|'));
+    assertEqual(host.querySelector('svg .dmike-chart-axis-exp[data-axis="x"]').textContent, '×10⁶');
+    chart.destroy(); host.remove();
+  });
+
+  test('decimals combine with exponent', () => {
+    const de = mount(bigX({ axisFormat: { xExp: 6, xDec: 2 } }));
+    const dl = xLabels(de.host);
+    assertTrue(dl.includes('1,00') && dl.every((l) => /^-?\d+,\d{2}$/.test(l)), dl.join('|'));
+    de.chart.destroy(); de.host.remove();
+    const host = document.createElement('div');
+    host.style.width = '600px'; host.style.height = '400px';
+    document.body.appendChild(host);
+    const chart = new ScatterChart(host, { showLegend: false, ...bigX({ axisFormat: { xExp: 6, xDec: 2 } }) }, { language: 'en' });
+    chart.render();
+    const el = xLabels(host);
+    assertTrue(el.includes('1.00') && el.every((l) => /^-?\d+\.\d{2}$/.test(l)), el.join('|'));
+    chart.destroy(); host.remove();
+  });
+
+  test('editor decimals win, clearing falls back', () => {
+    const a = mount(bigX({ xDec: 0, axisFormat: { xDec: 2 } }));
+    assertTrue(xLabels(a.host).every((l) => /,\d{2}$/.test(l)), xLabels(a.host).join('|'));
+    a.chart.destroy(); a.host.remove();
+    const b = mount(bigX({ xDec: 0, axisFormat: null }));
+    assertTrue(xLabels(b.host).every((l) => !l.includes(',')), xLabels(b.host).join('|'));
+    b.chart.destroy(); b.host.remove();
+  });
+
+  test('no marker when ticks hidden', () => {
+    const { host, chart } = mount({ series: series([1000, 2000, 3000]), showYTicks: false, axisFormat: { yExp: 3 } });
+    assertEqual(host.querySelector('svg .dmike-chart-axis-exp[data-axis="y"]'), null);
+    chart.destroy(); host.remove();
+  });
+
+  test('y exponent draws y marker and divides y labels', () => {
+    const { host, chart } = mount({ series: series([1000, 2000, 3000]), axisFormat: { yExp: 3 } });
+    assertEqual(host.querySelector('svg .dmike-chart-axis-exp[data-axis="y"]').textContent, '×10³');
+    const yl = [...host.querySelectorAll('svg text.tick-label')]
+      .filter((t) => t.getAttribute('text-anchor') === 'end').map((t) => t.textContent);
+    assertTrue(yl.includes('2') && !yl.some((l) => l.includes('000')), yl.join('|'));
+    chart.destroy(); host.remove();
+  });
+
+  test('marker in export', () => {
+    const { host, chart } = mount(bigX({ axisFormat: { xExp: 6 } }));
+    assertTrue(chart.toSVGString().includes('×10⁶'), 'export has marker');
+    chart.destroy(); host.remove();
+  });
+
+  test('xTickFormat wins', () => {
+    const { host, chart } = mount(bigX({ xTickFormat: (v) => `T${v}`, axisFormat: { xExp: 6 } }));
+    const labels = xLabels(host);
+    assertTrue(labels.length > 0 && labels.every((l) => l.startsWith('T')), labels.join('|'));
+    assertEqual(host.querySelector('svg .dmike-chart-axis-exp'), null);
+    chart.destroy(); host.remove();
+  });
 });
