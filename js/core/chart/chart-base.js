@@ -13,7 +13,7 @@ import { createModebar } from './modebar.js';
 import {
   edSection, edRangeRow, edSelectRow,
   edTitleSection, edFontSizeSection, edSizeSection, edAxisLabelSection,
-  edAxisTickSection, edAxisRangeSection, edRefLinesSection, edRefAreasSection, edLegendSection,
+  edAxisTickSection, edAxisRangeSection, edAxisFormatSection, edRefLinesSection, edRefAreasSection, edLegendSection,
   openColorPicker, edBgColorSection,
   edColorSwatch, edColorPair, edVisToggle,
   markerSymbolOptions, normalizeChartSize,
@@ -394,6 +394,26 @@ export default class ChartBase {
       onChange();
     }, t, this._axisRangeAxes());
     if (rangeSec) inner.appendChild(rangeSec);
+
+    // Axis format (scale, decimals, exponent); an edit resets the zoom
+    const logAxes = this._logAxes();
+    const formatSec = edAxisFormatSection(cfg, () => {
+      this._viewState = null;
+      onEdit('axisFormat', cfg.axisFormat);
+      onChange();
+    }, t, {
+      log: logAxes,
+      format: this._formatAxes(),
+      hint: {
+        x: logAxes.x ? this._nonPositiveCount('x') : null,
+        y: logAxes.y ? this._nonPositiveCount('y') : null,
+      },
+      tickFormat: {
+        x: typeof cfg.xTickFormat === 'function',
+        y: typeof cfg.yTickFormat === 'function',
+      },
+    });
+    if (formatSec) inner.appendChild(formatSec);
 
     // Background color
     inner.appendChild(edBgColorSection(cfg, (changes) => {

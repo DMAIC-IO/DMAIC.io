@@ -2,17 +2,26 @@
  * ChartBase `axisFormat`: log10 scale in the scale pipeline (ticks, inverse,
  * zoom, non-positive values, fallbacks, axis range, opt-in per type).
  */
-import { suite, test, assertEqual, assertTrue } from '../../test-utils.js';
+import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import ScatterChart from '../../../js/core/chart/types/scatter.js';
 import BarChart from '../../../js/core/chart/types/bar.js';
 import RunChart from '../../../js/core/chart/types/run-chart.js';
+import de from '../../../i18n/de.json' with { type: 'json' };
 
-function mount(cfg, Type = ScatterChart) {
+/** Minimal i18n over the real German texts (returns the key when missing). */
+const i18n = {
+  t(key) {
+    const val = key.split('.').reduce((o, k) => (o && typeof o === 'object' ? o[k] : undefined), de);
+    return typeof val === 'string' ? val : key;
+  },
+};
+
+function mount(cfg, Type = ScatterChart, context = { language: 'de' }) {
   const host = document.createElement('div');
   host.style.width = '600px';
   host.style.height = '400px';
   document.body.appendChild(host);
-  const chart = new Type(host, { showLegend: false, ...cfg }, { language: 'de' });
+  const chart = new Type(host, { showLegend: false, ...cfg }, context);
   chart.render();
   return { host, chart };
 }
@@ -176,6 +185,115 @@ suite('ChartBase axis format', () => {
     const labels = xLabels(host);
     assertTrue(labels.length > 0 && labels.every((l) => l.startsWith('T')), labels.join('|'));
     assertEqual(host.querySelector('svg .dmike-chart-axis-exp'), null);
+    chart.destroy(); host.remove();
+  });
+
+  // ── Task 4: editor rows ──
+  const openEditor = (chart) => {
+    chart._editorOpen = true;
+    chart._buildEditor();
+    return chart._editorInner;
+  };
+  const fmtEl = (inner, key) => inner.querySelector(`[data-axis-format="${key}"]`);
+  const setFmt = (inner, key, value) => {
+    const el = fmtEl(inner, key);
+    el.value = value;
+    el.dispatchEvent(new Event('change'));
+    return el;
+  };
+  const hintText = (inner, axis) => {
+    const el = inner.querySelector(`.dmike-chart-ed-hint[data-axis-format-hint="${axis}"]`);
+    return el && !el.hidden ? el.textContent : null;
+  };
+
+  test('scatter editor shows scale select per axis', () => {
+    const { host, chart } = mount({ series: series([1, 2, 3]) });
+    const inner = openEditor(chart);
+    assertTrue(fmtEl(inner, 'xScale') !== null, 'xScale');
+    assertTrue(fmtEl(inner, 'yScale') !== null, 'yScale');
+    chart.destroy(); host.remove();
+  });
+
+  test('bar editor shows no scale select', () => {
+    const { host, chart } = mount({ categories: ['a', 'b'], groups: [{ name: 'A', values: [1, 2] }] }, BarChart);
+    const inner = openEditor(chart);
+    assertEqual(inner.querySelector('[data-axis-format$="Scale"]'), null);
+    assertEqual(fmtEl(inner, 'xDec'), null);
+    assertTrue(fmtEl(inner, 'yDec') !== null, 'yDec');
+    assertTrue(fmtEl(inner, 'yExp') !== null, 'yExp');
+    chart.destroy(); host.remove();
+  });
+
+  test('setting exponent writes axisFormat and resets zoom', () => {
+    const { host, chart } = mount({ series: series([1000, 2000, 3000]) });
+    const edits = [];
+    chart._onLabelEdit = (k, v) => edits.push([k, v]);
+    const inner = openEditor(chart);
+    chart._viewState = { xMin: 0, xMax: 1, yMin: 0, yMax: 1 };
+    setFmt(inner, 'yExp', '6');
+    assertDeepEqual(chart.config.axisFormat, { yExp: 6 });
+    assertEqual(chart._viewState, null);
+    assertTrue(edits.some(([k]) => k === 'axisFormat'), JSON.stringify(edits));
+    chart.destroy(); host.remove();
+  });
+
+  test('clearing all fields writes null', () => {
+    const { host, chart } = mount({ series: series([1, 2, 3]), axisFormat: { yExp: 3, xDec: 1 } });
+    const inner = openEditor(chart);
+    setFmt(inner, 'yExp', '');
+    setFmt(inner, 'xDec', '');
+    assertEqual(chart.config.axisFormat, null);
+    chart.destroy(); host.remove();
+  });
+
+  test('scale select writes and clears the scale', () => {
+    const { host, chart } = mount({ series: series([1, 10, 100]) });
+    const inner = openEditor(chart);
+    setFmt(inner, 'yScale', 'log10');
+    assertDeepEqual(chart.config.axisFormat, { yScale: 'log10' });
+    setFmt(inner, 'yScale', 'linear');
+    assertEqual(chart.config.axisFormat, null);
+    chart.destroy(); host.remove();
+  });
+
+  test('invalid decimals rejected', () => {
+    const { host, chart } = mount({ series: series([1, 2, 3]), axisFormat: { yDec: 2 } });
+    const inner = openEditor(chart);
+    for (const bad of ['11', '1,5', '-1']) {
+      const el = setFmt(inner, 'yDec', bad);
+      assertTrue(el.classList.contains('dmike-chart-ed-input--invalid'), `${bad} marked`);
+      assertDeepEqual(chart.config.axisFormat, { yDec: 2 });
+    }
+    const el = setFmt(inner, 'yDec', '3');
+    assertTrue(!el.classList.contains('dmike-chart-ed-input--invalid'), 'valid clears mark');
+    assertDeepEqual(chart.config.axisFormat, { yDec: 3 });
+    const exp = setFmt(inner, 'yExp', '16');
+    assertTrue(exp.classList.contains('dmike-chart-ed-input--invalid'), 'exp 16 marked');
+    chart.destroy(); host.remove();
+  });
+
+  test('non-positive hint', () => {
+    const ctx = { language: 'de', i18n };
+    const a = mount({ series: series([-1, 0, 10]), axisFormat: LOG_Y }, ScatterChart, ctx);
+    assertEqual(hintText(openEditor(a.chart), 'y'), '2 Werte ≤ 0 werden nicht dargestellt');
+    a.chart.destroy(); a.host.remove();
+    const b = mount({ series: series([-1, 0]), axisFormat: LOG_Y }, ScatterChart, ctx);
+    assertEqual(hintText(openEditor(b.chart), 'y'), 'Kein positiver Wert – Achse bleibt linear');
+    b.chart.destroy(); b.host.remove();
+    const c = mount({ series: series([-1, 0, 10]) }, ScatterChart, ctx);
+    const inner = openEditor(c.chart);
+    assertEqual(hintText(inner, 'y'), null);
+    setFmt(inner, 'yScale', 'log10');
+    assertEqual(hintText(inner, 'y'), '2 Werte ≤ 0 werden nicht dargestellt');
+    c.chart.destroy(); c.host.remove();
+  });
+
+  test('xTickFormat hides x format fields', () => {
+    const { host, chart } = mount({ series: series([1, 2, 3]), xTickFormat: (v) => `T${v}` });
+    const inner = openEditor(chart);
+    assertEqual(fmtEl(inner, 'xDec'), null);
+    assertEqual(fmtEl(inner, 'xExp'), null);
+    assertTrue(fmtEl(inner, 'yDec') !== null, 'yDec stays');
     chart.destroy(); host.remove();
   });
 });

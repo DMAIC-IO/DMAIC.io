@@ -671,6 +671,137 @@ export function edAxisRangeSection(config, onChange, t, axes) {
   return sec;
 }
 
+/** Allowed integer range of the axis format number fields. */
+const AXIS_FORMAT_LIMITS = { Dec: [0, 10], Exp: [-15, 15] };
+
+/**
+ * Parse an axis format number field: '' clears it, a whole number within
+ * the limits is taken, anything else (`1,5`, `11`) is invalid.
+ * @param {string} raw
+ * @param {[number, number]} limits
+ * @returns {{ valid: boolean, value: number|null }}
+ */
+function parseAxisFormatInt(raw, [min, max]) {
+  const s = raw.trim();
+  if (s === '') return { valid: true, value: null };
+  if (!/^-?\d+$/.test(s)) return { valid: false, value: null };
+  const n = Number(s);
+  return n >= min && n <= max ? { valid: true, value: n } : { valid: false, value: null };
+}
+
+/**
+ * Build the axis format section: per axis a scale select (linear/log10, on
+ * axes in `caps.log`), decimals (0–10) and exponent 10ⁿ (−15–15) fields (on
+ * axes in `caps.format` without a module tick formatter). Every valid edit
+ * replaces `config.axisFormat` with a new object holding only the set fields
+ * (`null` once all are empty). An invalid entry marks the input and changes
+ * nothing. Under a log axis a hint tells how many values ≤ 0 are not drawn,
+ * or that the axis stays linear because no value is positive.
+ *
+ * @param {{ axisFormat?: Object|null }} config - Mutated in-place
+ * @param {function} onChange - Called after `config.axisFormat` changed
+ * @param {function} t
+ * @param {{
+ *   log: { x: boolean, y: boolean },
+ *   format: { x: boolean, y: boolean },
+ *   hint: { x: {skipped: number, positive: number}|null, y: {skipped: number, positive: number}|null },
+ *   tickFormat: { x: boolean, y: boolean }
+ * }} caps
+ * @returns {HTMLElement|null} null when no axis has a field
+ */
+export function edAxisFormatSection(config, onChange, t, caps) {
+  const fields = (a) => !!caps.format?.[a] && !caps.tickFormat?.[a];
+  const axes = ['x', 'y'].filter((a) => caps.log?.[a] || fields(a));
+  if (!axes.length) return null;
+  const sec = edSection(t('axisFormat'));
+  const hints = {};
+
+  const write = (key, value) => {
+    const next = { ...(config.axisFormat || {}) };
+    if (value === null) delete next[key];
+    else next[key] = value;
+    config.axisFormat = Object.keys(next).length ? next : null;
+  };
+
+  const updateHint = (a) => {
+    const el = hints[a];
+    if (!el) return;
+    const info = caps.hint?.[a];
+    const log = config.axisFormat?.[`${a}Scale`] === 'log10';
+    let text = '';
+    if (log && info && info.positive === 0) text = t('logNoPositive');
+    else if (log && info && info.skipped > 0) text = t('logNonPositiveHint').replace('{n}', String(info.skipped));
+    el.textContent = text;
+    el.hidden = text === '';
+  };
+
+  const labelRow = (text, control) => {
+    const r = document.createElement('div');
+    r.className = 'dmike-chart-ed-inline-row';
+    const lbl = document.createElement('label');
+    lbl.textContent = text;
+    lbl.addEventListener('click', () => control.focus());
+    r.append(lbl, control);
+    return r;
+  };
+
+  const scaleRow = (a) => {
+    const key = `${a}Scale`;
+    const sel = document.createElement('select');
+    sel.dataset.axisFormat = key;
+    for (const [value, label] of [['linear', t('scaleLinear')], ['log10', t('scaleLog')]]) {
+      const opt = document.createElement('option');
+      opt.value = value;
+      opt.textContent = label;
+      sel.appendChild(opt);
+    }
+    sel.value = config.axisFormat?.[key] === 'log10' ? 'log10' : 'linear';
+    sel.addEventListener('change', () => {
+      write(key, sel.value === 'log10' ? 'log10' : null);
+      updateHint(a);
+      onChange();
+    });
+    return labelRow(`${a.toUpperCase()} ${t('scaleType')}`, sel);
+  };
+
+  const numRow = (a, kind) => {
+    const key = `${a}${kind}`;
+    const limits = AXIS_FORMAT_LIMITS[kind];
+    const inp = document.createElement('input');
+    // Text, not number: a number input silently empties "1,5", which would
+    // read as clearing the field instead of an invalid entry.
+    inp.type = 'text';
+    inp.inputMode = 'numeric';
+    inp.placeholder = kind === 'Dec' ? t('auto') : '–';
+    inp.dataset.axisFormat = key;
+    const cur = config.axisFormat?.[key];
+    inp.value = Number.isFinite(cur) ? String(cur) : '';
+    inp.addEventListener('change', () => {
+      const { valid, value } = parseAxisFormatInt(inp.value, limits);
+      inp.classList.toggle('dmike-chart-ed-input--invalid', !valid);
+      inp.title = valid ? '' : `${t('axisFormatInvalid')} (${limits[0]}–${limits[1]})`;
+      if (!valid) return;
+      write(key, value);
+      onChange();
+    });
+    return labelRow(`${a.toUpperCase()} ${t(kind === 'Dec' ? 'decimals' : 'exponent')}`, inp);
+  };
+
+  for (const a of axes) {
+    if (caps.log?.[a]) sec.appendChild(scaleRow(a));
+    if (fields(a)) sec.append(numRow(a, 'Dec'), numRow(a, 'Exp'));
+    if (caps.log?.[a]) {
+      const hint = document.createElement('div');
+      hint.className = 'dmike-chart-ed-hint';
+      hint.dataset.axisFormatHint = a;
+      hints[a] = hint;
+      sec.appendChild(hint);
+      updateHint(a);
+    }
+  }
+  return sec;
+}
+
 /**
  * Build plot background color section.
  * @param {{ bgColor: string }} config
