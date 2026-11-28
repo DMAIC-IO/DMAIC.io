@@ -101,6 +101,16 @@ suite('Diagramm-Widgets: Schemas', () => {
     assertThrows(() => checkValue(e, 'e', { axisRange: { zMin: 1 } }), /zMin/);
   });
 
+  test('edits(): axis format from the chart editor', () => {
+    const e = histogramChart.edits();
+    const v = { axisFormat: { xScale: 'log10', xExp: 6, yDec: 2, yScale: null } };
+    assertDeepEqual(checkValue(e, 'e', v), v);
+    assertDeepEqual(checkValue(e, 'e', { axisFormat: null }), { axisFormat: null });
+    assertThrows(() => checkValue(e, 'e', { axisFormat: { xScale: 'ln' } }), /xScale/);
+    assertThrows(() => checkValue(e, 'e', { axisFormat: { xDec: 11 } }), /xDec/);
+    assertThrows(() => checkValue(e, 'e', { axisFormat: { yExp: 16 } }), /yExp/);
+  });
+
   test('Regelkarte: Grenzen als Liste, Indizes als Liste', () => {
     const cfg = { values: [1, 2], cl: [1.5], ucl: [3, 3], lcl: [0, 0], sigma: [0.5], violationIndices: [1], showZones: true };
     assertDeepEqual(checkValue(controlChart.props.config, 'c', cfg), cfg);

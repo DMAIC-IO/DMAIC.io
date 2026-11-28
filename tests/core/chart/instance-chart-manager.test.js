@@ -310,6 +310,17 @@ suite('EditBoundChartManager', () => {
     assertDeepEqual(d.config.axisRange, { yMax: 5 });
   });
 
+  test('tile charts store the axis format and lay it over on create', async () => {
+    const s = boundStore();
+    const f = createEditBoundChartManager(fakeManager(), { read: s.read, write: s.write, keys: TILE_KEYS });
+    const c = await f.create({}, 'scatter', {});
+    c._onLabelEdit('axisFormat', { yScale: 'log10', yExp: 3 });
+    assertDeepEqual(s.writes, [['scatter', 'axisFormat', { yScale: 'log10', yExp: 3 }]]);
+    c.destroy?.();
+    const d = await f.create({}, 'scatter', { axisFormat: null });
+    assertDeepEqual(d.config.axisFormat, { yScale: 'log10', yExp: 3 });
+  });
+
   test('stored edits with unknown keys are ignored on create and update', async () => {
     const s = boundStore({ histogram: { bgColor: 'red', title: 'Mine' } });
     const f = createEditBoundChartManager(fakeManager(), { read: s.read, write: s.write, keys: TILE_KEYS });
