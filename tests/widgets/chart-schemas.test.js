@@ -82,7 +82,7 @@ suite('Diagramm-Widgets: Schemas', () => {
     assertDeepEqual(defaultOf(e), {});
     assertDeepEqual(histogramChart.editable.base, ['title', 'showTitle', 'xLabel', 'yLabel', 'showXLabel', 'showYLabel', 'showLegend',
       'titleSize', 'labelSize', 'tickSize', 'legendSize', 'showXTicks', 'showYTicks', 'showXGrid', 'showYGrid', 'bgColor', 'refLines', 'refAreas',
-      'axisRange', 'chartWidth', 'chartHeight', 'sizeExportOnly', 'legendOrder',
+      'axisRange', 'axisFormat', 'chartWidth', 'chartHeight', 'sizeExportOnly', 'legendOrder',
       'binMethod', 'binCount', 'showNormalCurve', 'pareto', 'boxplotStrip', 'barGap', 'barColor', 'barBorderColor', 'normalCurveColor']);
     assertDeepEqual(histogramChart.editable.base, Histogram.editorKeys);
     assertDeepEqual(histogramChart.editable.series, ['fillColor', 'borderColor', 'borderWidth', 'borderStyle', 'pattern', 'patternColor', 'patternSolidity', 'visible', 'showNormalCurve']);

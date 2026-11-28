@@ -114,6 +114,20 @@ export default class ControlChartType extends ChartBase {
     };
   }
 
+  /** @override The value axis may switch to log10. */
+  _logAxes() {
+    return { x: false, y: true };
+  }
+
+  /** @override Data values plus control and specification limits. */
+  _axisValues(axis) {
+    if (axis !== 'y') return null;
+    const { values, ucl, lcl, cl, usl, lsl } = this.config;
+    const flat = (v) => (Array.isArray(v) ? v : [v]);
+    return [...(values || []), ...flat(ucl), ...flat(lcl), ...flat(cl), usl, lsl]
+      .filter((v) => v != null);
+  }
+
   /**
    * @override
    * plotGroup already has clip-path from ChartBase — no need to clip children.
@@ -136,9 +150,12 @@ export default class ControlChartType extends ChartBase {
         { from: cl - 3 * sigma, to: cl - 2 * sigma, color: this.config.zoneAColor },
       ];
 
+      // On a log axis a zone is clipped to its positive part (or skipped).
+      const zy = (v) => (this._isDrawable(v, 'y') ? yScale(v) : plotArea.y + plotArea.h);
       for (const z of zones) {
+        if (!this._isDrawable(z.to, 'y')) continue;
         const y1 = Math.max(yScale(z.to), plotArea.y);
-        const y2 = Math.min(yScale(z.from), plotArea.y + plotArea.h);
+        const y2 = Math.min(zy(z.from), plotArea.y + plotArea.h);
         if (y2 > y1) {
           plotGroup.appendChild(svgEl('rect', {
             x: plotArea.x, y: y1, width: plotArea.w, height: y2 - y1,
@@ -212,12 +229,16 @@ export default class ControlChartType extends ChartBase {
     }
 
     // ── Data line ──
+    // A value <= 0 on a log axis breaks the line (new `M`); null does not.
     let pathD = '';
+    let gap = false;
     for (let i = 0; i < values.length; i++) {
       if (values[i] === null) continue;
+      if (!this._isDrawable(values[i], 'y')) { gap = true; continue; }
       const x = xScale(xOffset + i + 1);
       const y = yScale(values[i]);
-      pathD += (pathD === '' ? `M${x},${y}` : ` L${x},${y}`);
+      pathD += (pathD === '' || gap ? `${pathD === '' ? '' : ' '}M${x},${y}` : ` L${x},${y}`);
+      gap = false;
     }
     if (pathD) {
       plotGroup.appendChild(svgEl('path', {
@@ -235,7 +256,7 @@ export default class ControlChartType extends ChartBase {
     const hasLSL = this.config.lsl != null;
 
     for (let i = 0; i < values.length; i++) {
-      if (values[i] === null) continue;
+      if (values[i] === null || !this._isDrawable(values[i], 'y')) continue;
       const x = xScale(xOffset + i + 1);
       const y = yScale(values[i]);
       const isExcluded = exclSet.has(i);
@@ -334,7 +355,7 @@ export default class ControlChartType extends ChartBase {
     const violSet = violationIndices instanceof Set ? violationIndices : new Set(violationIndices);
 
     for (let i = 0; i < values.length; i++) {
-      if (values[i] === null) continue;
+      if (values[i] === null || !this._isDrawable(values[i], 'y')) continue;
       const px = xOffset + i + 1;
       const py = values[i];
       const dx = Math.abs(px - dataX);
@@ -399,6 +420,7 @@ export default class ControlChartType extends ChartBase {
    * @private
    */
   _drawControlLine(plotGroup, plotArea, yScale, value, color, label, dashed, ref) {
+    if (!this._isDrawable(value, 'y')) return;
     const y = yScale(value);
     if (y < plotArea.y - 10 || y > plotArea.y + plotArea.h + 10) return;
 
@@ -434,7 +456,7 @@ export default class ControlChartType extends ChartBase {
     let pathD = '';
     for (let i = 0; i < valuesArr.length; i++) {
       const v = valuesArr[i];
-      if (v == null || !Number.isFinite(v)) continue;
+      if (!this._isDrawable(v, 'y')) continue;
       const x1 = xScale(xOffset + i + 0.5);
       const x2 = xScale(xOffset + i + 1.5);
       const y = yScale(v);
@@ -460,7 +482,7 @@ export default class ControlChartType extends ChartBase {
       }));
     }
     // Label using the mean of the limit array (left edge)
-    if (finite.length) {
+    if (finite.length && this._isDrawable(mean, 'y')) {
       const yMean = yScale(mean);
       const txt = svgEl('text', {
         x: xScale(xOffset + 0.5) - 4, y: yMean + 4,

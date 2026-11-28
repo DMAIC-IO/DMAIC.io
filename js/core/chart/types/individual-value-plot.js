@@ -102,6 +102,18 @@ export default class IndividualValuePlotChart extends ChartBase {
     return { x: false, y: true };
   }
 
+  /** @override The value axis may switch to log10. */
+  _logAxes() {
+    return { x: false, y: true };
+  }
+
+  /** @override Values of the visible groups. */
+  _axisValues(axis) {
+    if (axis !== 'y') return null;
+    return (this.config.groups || []).filter((g) => g.visible !== false)
+      .flatMap((g) => g.values || []);
+  }
+
   /** @override — vertical: X = group index, Y = data values */
   _getDataExtent() {
     const groups = this.config.groups || [];
@@ -158,13 +170,15 @@ export default class IndividualValuePlotChart extends ChartBase {
 
     // Optional connecting line through group means
     if (cfg.connectMeans) {
-      const pts = [];
+      // A mean <= 0 on a log axis breaks the line into segments.
+      const segments = [[]];
       for (let i = 0; i < visibleEntries.length; i++) {
         const stats = groupStats(visibleEntries[i].group.values);
         if (!stats) continue;
-        pts.push(`${xScale(i)},${yScale(stats.mean)}`);
+        if (!this._isDrawable(stats.mean, 'y')) { segments.push([]); continue; }
+        segments[segments.length - 1].push(`${xScale(i)},${yScale(stats.mean)}`);
       }
-      if (pts.length >= 2) {
+      segments.filter((pts) => pts.length >= 2).forEach((pts) => {
         svgEl('polyline', {
           points: pts.join(' '),
           fill: 'none',
@@ -172,7 +186,7 @@ export default class IndividualValuePlotChart extends ChartBase {
           'stroke-width': 1,
           'stroke-dasharray': '4 3',
         }, plotGroup);
-      }
+      });
     }
 
     // Optional overall mean reference line
@@ -183,7 +197,7 @@ export default class IndividualValuePlotChart extends ChartBase {
           if (typeof v === 'number' && !isNaN(v)) { total += v; count++; }
         }
       }
-      if (count > 0) {
+      if (count > 0 && this._isDrawable(total / count, 'y')) {
         const yMean = yScale(total / count);
         svgEl('line', {
           x1: plotArea.x, y1: yMean,
@@ -216,6 +230,7 @@ export default class IndividualValuePlotChart extends ChartBase {
 
       // Individual points with deterministic jitter
       for (let j = 0; j < values.length; j++) {
+        if (!this._isDrawable(values[j], 'y')) continue;
         const dx = jitterPx > 0 ? jitterOffset(origIdx * 9973 + j) * 2 * jitterPx : 0;
         const cx = xCentre + dx;
         const cy = yScale(values[j]);
@@ -225,7 +240,7 @@ export default class IndividualValuePlotChart extends ChartBase {
       // Median tick — scales with the jitter cloud, plus a small margin so
       // it stays visible (and slightly overshoots the outer points) when
       // jitter is set. With jitter = 0 we fall back to a small fixed tick.
-      if (cfg.showMedian) {
+      if (cfg.showMedian && this._isDrawable(stats.median, 'y')) {
         const halfW = jitterPx > 0
           ? jitterPx + Math.max(slotW * 0.04, 3)
           : Math.max(slotW * 0.08, 5);
@@ -237,7 +252,7 @@ export default class IndividualValuePlotChart extends ChartBase {
       }
 
       // Mean diamond
-      if (cfg.showMean) {
+      if (cfg.showMean && this._isDrawable(stats.mean, 'y')) {
         const xM = xCentre;
         const yM = yScale(stats.mean);
         const dSize = Math.min(slotW * 0.12, 7);

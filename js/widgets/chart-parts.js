@@ -30,6 +30,16 @@ export const AXIS_RANGE = object({
   yMin: number({ ...opt, nullable: true }), yMax: number({ ...opt, nullable: true }),
 }, { ...ed, nullable: true });
 
+/** Editor axis format: scale type, tick decimals, power-of-ten exponent per axis. */
+export const AXIS_FORMAT = object({
+  xScale: oneOf(['linear', 'log10'], { ...opt, nullable: true }),
+  yScale: oneOf(['linear', 'log10'], { ...opt, nullable: true }),
+  xDec: number({ ...opt, nullable: true, min: 0, max: 10 }),
+  yDec: number({ ...opt, nullable: true, min: 0, max: 10 }),
+  xExp: number({ ...opt, nullable: true, min: -15, max: 15 }),
+  yExp: number({ ...opt, nullable: true, min: -15, max: 15 }),
+}, { ...ed, nullable: true });
+
 /** Schlüssel aller Typen (ChartBase). */
 export const BASE = Object.freeze({
   title: text(ed), showTitle: boolean(ed), xLabel: text(ed), yLabel: text(ed),
@@ -41,7 +51,7 @@ export const BASE = Object.freeze({
   // Vom Modul berechnete Linien/Bereiche: gezeichnet vor denen des Editors,
   // nicht im Editor, nicht gespeichert (ChartBase._allRefLines).
   moduleRefLines: list(REF_LINE, opt), moduleRefAreas: list(REF_AREA, opt),
-  axisRange: AXIS_RANGE,
+  axisRange: AXIS_RANGE, axisFormat: AXIS_FORMAT,
   chartWidth: number({ ...ed, nullable: true, min: 100, max: 4000 }), chartHeight: number({ ...ed, nullable: true, min: 100, max: 4000 }),
   sizeExportOnly: boolean(ed), legendOrder: list(text(), ed),
   xMin: number({ ...opt, nullable: true }), xMax: number({ ...opt, nullable: true }),

@@ -70,6 +70,25 @@ export default class ScatterChart extends ChartBase {
     return { xMin: xExt.min, xMax: xExt.max, yMin: yExt.min, yMax: yExt.max };
   }
 
+  /** @override Both axes may switch to log10. */
+  _logAxes() {
+    return { x: true, y: true };
+  }
+
+  /** @override Raw x or y values of the visible series. */
+  _axisValues(axis) {
+    return (this.config.series || []).filter((s) => s.visible !== false)
+      .flatMap((s) => s[axis] || []);
+  }
+
+  /**
+   * Whether point i of a series can be drawn on the current scales.
+   * @private
+   */
+  _pointDrawable(s, i) {
+    return this._isDrawable(s.x[i], 'x') && this._isDrawable(s.y[i], 'y');
+  }
+
   // ── Abstract Implementation: Render Data ─────────────────────────
 
   /** @override */
@@ -108,14 +127,17 @@ export default class ScatterChart extends ChartBase {
 
       const topPts = [];
       const botPts = [];
+      const yAt = (v) => yScale(this._isDrawable(v, 'y') ? v : this._yTick.min);
       for (let i = 0; i < s.x.length; i++) {
+        if (!this._pointDrawable(s, i)) continue;
         const px = xScale(s.x[i]);
         const baseY = s.y[i];
         const ypv = eb.yPlus ? resolveError(eb.yMode, baseY, eb.yPlus[i], +1) : baseY;
         const ymv = eb.yMinus ? resolveError(eb.yMode, baseY, eb.yMinus[i], -1) : baseY;
-        topPts.push(`${px},${yScale(ypv !== null ? ypv : baseY)}`);
-        botPts.push(`${px},${yScale(ymv !== null ? ymv : baseY)}`);
+        topPts.push(`${px},${yAt(ypv !== null ? ypv : baseY)}`);
+        botPts.push(`${px},${yAt(ymv !== null ? ymv : baseY)}`);
       }
+      if (!topPts.length) return;
       botPts.reverse();
       const polyPoints = topPts.concat(botPts).join(' ');
 
@@ -157,19 +179,23 @@ export default class ScatterChart extends ChartBase {
       const eWidth = eb.width || 1.2;
       const eCap = eb.capSize !== undefined ? eb.capSize : 4;
 
+      // On a log axis a whisker end <= 0 is clipped to the axis edge.
+      const yAt = (v) => yScale(this._isDrawable(v, 'y') ? v : this._yTick.min);
+      const xAt = (v) => xScale(this._isDrawable(v, 'x') ? v : this._xTick.min);
       for (let i = 0; i < s.x.length; i++) {
+        if (!this._pointDrawable(s, i)) continue;
         const cx = xScale(s.x[i]);
         const cy = yScale(s.y[i]);
 
         // Y error bars
         if (eb.yMode && eb.yMode !== 'none') {
           if (eb.yPlus && eb.yPlus[i] != null) {
-            const yTop = yScale(resolveError(eb.yMode, s.y[i], eb.yPlus[i], +1));
+            const yTop = yAt(resolveError(eb.yMode, s.y[i], eb.yPlus[i], +1));
             svgEl('line', { class: 'chart-error-bar', x1: cx, y1: cy, x2: cx, y2: yTop, stroke: eColor, 'stroke-width': eWidth }, plotGroup);
             svgEl('line', { class: 'chart-error-bar', x1: cx - eCap, y1: yTop, x2: cx + eCap, y2: yTop, stroke: eColor, 'stroke-width': eWidth }, plotGroup);
           }
           if (eb.yMinus && eb.yMinus[i] != null) {
-            const yBot = yScale(resolveError(eb.yMode, s.y[i], eb.yMinus[i], -1));
+            const yBot = yAt(resolveError(eb.yMode, s.y[i], eb.yMinus[i], -1));
             svgEl('line', { class: 'chart-error-bar', x1: cx, y1: cy, x2: cx, y2: yBot, stroke: eColor, 'stroke-width': eWidth }, plotGroup);
             svgEl('line', { class: 'chart-error-bar', x1: cx - eCap, y1: yBot, x2: cx + eCap, y2: yBot, stroke: eColor, 'stroke-width': eWidth }, plotGroup);
           }
@@ -178,12 +204,12 @@ export default class ScatterChart extends ChartBase {
         // X error bars
         if (eb.xMode && eb.xMode !== 'none') {
           if (eb.xPlus && eb.xPlus[i] != null) {
-            const xRight = xScale(resolveError(eb.xMode, s.x[i], eb.xPlus[i], +1));
+            const xRight = xAt(resolveError(eb.xMode, s.x[i], eb.xPlus[i], +1));
             svgEl('line', { class: 'chart-error-bar', x1: cx, y1: cy, x2: xRight, y2: cy, stroke: eColor, 'stroke-width': eWidth }, plotGroup);
             svgEl('line', { class: 'chart-error-bar', x1: xRight, y1: cy - eCap, x2: xRight, y2: cy + eCap, stroke: eColor, 'stroke-width': eWidth }, plotGroup);
           }
           if (eb.xMinus && eb.xMinus[i] != null) {
-            const xLeft = xScale(resolveError(eb.xMode, s.x[i], eb.xMinus[i], -1));
+            const xLeft = xAt(resolveError(eb.xMode, s.x[i], eb.xMinus[i], -1));
             svgEl('line', { class: 'chart-error-bar', x1: cx, y1: cy, x2: xLeft, y2: cy, stroke: eColor, 'stroke-width': eWidth }, plotGroup);
             svgEl('line', { class: 'chart-error-bar', x1: xLeft, y1: cy - eCap, x2: xLeft, y2: cy + eCap, stroke: eColor, 'stroke-width': eWidth }, plotGroup);
           }
@@ -204,19 +230,23 @@ export default class ScatterChart extends ChartBase {
       if (Boolean(cl.foreground) !== foregroundOnly) return;
       if (s.x.length < 2) return;
 
-      const pts = [];
+      // A skipped (non-drawable) point breaks the line into segments.
+      const segments = [[]];
       for (let i = 0; i < s.x.length; i++) {
-        pts.push(`${xScale(s.x[i])},${yScale(s.y[i])}`);
+        if (!this._pointDrawable(s, i)) { segments.push([]); continue; }
+        segments[segments.length - 1].push(`${xScale(s.x[i])},${yScale(s.y[i])}`);
       }
-      const lineAttrs = {
-        points: pts.join(' '),
-        fill: 'none',
-        stroke: resolveColor(cl.color || s.color),
-        'stroke-width': cl.width || 1.5
-      };
       const da = dashArray(cl.dash || 'solid', cl.width || 1.5);
-      if (da !== 'none') lineAttrs['stroke-dasharray'] = da;
-      svgEl('polyline', lineAttrs, plotGroup);
+      segments.filter((pts) => pts.length >= 2).forEach((pts) => {
+        const lineAttrs = {
+          points: pts.join(' '),
+          fill: 'none',
+          stroke: resolveColor(cl.color || s.color),
+          'stroke-width': cl.width || 1.5
+        };
+        if (da !== 'none') lineAttrs['stroke-dasharray'] = da;
+        svgEl('polyline', lineAttrs, plotGroup);
+      });
     });
   }
 
@@ -237,6 +267,7 @@ export default class ScatterChart extends ChartBase {
       const strokeW = s.strokeWidth !== undefined ? s.strokeWidth : 1.5;
 
       for (let i = 0; i < s.x.length; i++) {
+        if (!this._pointDrawable(s, i)) continue;
         const cx = xScale(s.x[i]);
         const cy = yScale(s.y[i]);
         const r = sizes
@@ -296,6 +327,7 @@ export default class ScatterChart extends ChartBase {
       if (s.visible === false) return;
       // Still allow tooltip for line-only series (markerSize: 0)
       for (let i = 0; i < s.x.length; i++) {
+        if (!this._pointDrawable(s, i)) continue;
         const px = xScale(s.x[i]);
         const py = yScale(s.y[i]);
         const dist = Math.sqrt((mxPx - px) ** 2 + (myPx - py) ** 2);

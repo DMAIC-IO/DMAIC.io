@@ -62,6 +62,16 @@ export default class RunChartType extends ChartBase {
     };
   }
 
+  /** @override The value axis may switch to log10. */
+  _logAxes() {
+    return { x: false, y: true };
+  }
+
+  /** @override */
+  _axisValues(axis) {
+    return axis === 'y' ? [...(this.config.values || []), this.config.median] : null;
+  }
+
   /** @override */
   _renderData(svg, plotGroup, xScale, yScale, xTick, yTick, plotArea, _defs) {
     const { values, median, colorBySide } = this.config;
@@ -71,7 +81,7 @@ export default class RunChartType extends ChartBase {
     // `data-part` benennt die gezeichneten Teile eindeutig, damit sie sich von
     // außen adressieren und annotieren lassen — dasselbe Muster wie in
     // `boxplot.js`. Kein Verhalten hängt daran.
-    const yMed = yScale(median);
+    const yMed = this._isDrawable(median, 'y') ? yScale(median) : NaN;
     if (yMed >= plotArea.y && yMed <= plotArea.y + plotArea.h) {
       plotGroup.appendChild(svgEl('line', {
         x1: plotArea.x, y1: yMed, x2: plotArea.x + plotArea.w, y2: yMed,
@@ -92,13 +102,17 @@ export default class RunChartType extends ChartBase {
     }
 
     // ── Data line ──
+    // A value <= 0 on a log axis breaks the line (new `M`); null/NaN do not.
     let pathD = '';
+    let gap = false;
     for (let i = 0; i < values.length; i++) {
       const v = values[i];
       if (v == null || !Number.isFinite(v)) continue;
+      if (!this._isDrawable(v, 'y')) { gap = true; continue; }
       const x = xScale(i + 1);
       const y = yScale(v);
-      pathD += (pathD === '' ? `M${x},${y}` : ` L${x},${y}`);
+      pathD += (pathD === '' || gap ? `${pathD === '' ? '' : ' '}M${x},${y}` : ` L${x},${y}`);
+      gap = false;
     }
     if (pathD) {
       plotGroup.appendChild(svgEl('path', {
@@ -111,7 +125,7 @@ export default class RunChartType extends ChartBase {
     // ── Data points ──
     for (let i = 0; i < values.length; i++) {
       const v = values[i];
-      if (v == null || !Number.isFinite(v)) continue;
+      if (!this._isDrawable(v, 'y')) continue;
       const x = xScale(i + 1);
       const y = yScale(v);
 
@@ -145,7 +159,7 @@ export default class RunChartType extends ChartBase {
     const results = [];
     for (let i = 0; i < values.length; i++) {
       const v = values[i];
-      if (v == null || !Number.isFinite(v)) continue;
+      if (!this._isDrawable(v, 'y')) continue;
       const px = i + 1;
       const py = v;
       const dx = Math.abs(px - dataX);

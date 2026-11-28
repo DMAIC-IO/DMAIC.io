@@ -77,6 +77,7 @@ const SKIP = new Set([
   'core/chart/chart-editor-keys-coverage.test.js',
   'core/chart/chart-base-modebar.test.js',
   'core/chart/chart-axis-range.test.js',
+  'core/chart/chart-axis-format.test.js',
   'core/chart/chart-editor-sections.test.js',
   'core/chart/chart-fixed-size.test.js',
   'core/chart/chart-legend-order.test.js',
