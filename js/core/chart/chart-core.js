@@ -304,12 +304,21 @@ export function getChartColors() {
  * @returns {{ min: number, max: number }}
  */
 export function dataExtent(series, axis) {
-  const vals = [];
+  // A loop, not Math.min(...vals): spreading >~120k values overflows the
+  // stack. Same semantics as Math.min/max: ToNumber, any NaN gives NaN.
+  let min = Infinity;
+  let max = -Infinity;
+  let any = false;
   series.forEach((s) => {
-    (s[axis] || []).forEach((v) => { vals.push(v); });
+    for (const v of s[axis] || []) {
+      const n = Number(v);
+      any = true;
+      if (n < min || Number.isNaN(n)) min = Number.isNaN(min) ? min : n;
+      if (n > max || Number.isNaN(n)) max = Number.isNaN(max) ? max : n;
+    }
   });
-  if (!vals.length) return { min: 0, max: 1 };
-  return { min: Math.min(...vals), max: Math.max(...vals) };
+  if (!any) return { min: 0, max: 1 };
+  return { min, max };
 }
 
 // ── Line Dash Patterns ──────────────────────────────────────────────

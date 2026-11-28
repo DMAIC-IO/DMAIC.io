@@ -6,6 +6,8 @@ import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../tes
 import ScatterChart from '../../../js/core/chart/types/scatter.js';
 import BarChart from '../../../js/core/chart/types/bar.js';
 import RunChart from '../../../js/core/chart/types/run-chart.js';
+import ControlChart from '../../../js/core/chart/types/control-chart.js';
+import ProbabilityPlotChart from '../../../js/core/chart/types/probability-plot.js';
 import de from '../../../i18n/de.json' with { type: 'json' };
 
 /** Minimal i18n over the real German texts (returns the key when missing). */
@@ -294,6 +296,106 @@ suite('ChartBase axis format', () => {
     assertEqual(fmtEl(inner, 'xDec'), null);
     assertEqual(fmtEl(inner, 'xExp'), null);
     assertTrue(fmtEl(inner, 'yDec') !== null, 'yDec stays');
+    chart.destroy(); host.remove();
+  });
+  // ── Final review fixes ──
+  const plotEvent = (chart, fx, fy, extra = {}) => {
+    const pa = chart._plotArea;
+    const rect = chart._svgWrap.getBoundingClientRect();
+    return {
+      clientX: rect.left + pa.x + pa.w * fx, clientY: rect.top + pa.y + pa.h * fy,
+      button: 0, deltaY: -1, preventDefault() {}, ...extra,
+    };
+  };
+  const yAtFraction = (chart, fy) => chart._yScaleInv(chart._plotArea.y + chart._plotArea.h * fy);
+
+  test('first wheel zoom keeps the value under the cursor (log y)', () => {
+    const { host, chart } = mount({ series: series([2, 30, 400, 8000]), axisFormat: LOG_Y });
+    const before = yAtFraction(chart, 0.25);
+    chart._onWheel(plotEvent(chart, 0.5, 0.25));
+    const after = yAtFraction(chart, 0.25);
+    assertTrue(Math.abs(Math.log10(after) - Math.log10(before)) < 1e-6, `${before} → ${after}`);
+    chart.destroy(); host.remove();
+  });
+
+  test('pan start without movement keeps the drawn domain (log y)', () => {
+    const { host, chart } = mount({ series: series([2, 30, 400, 8000]), axisFormat: LOG_Y });
+    const top = yAtFraction(chart, 0);
+    const bottom = yAtFraction(chart, 1);
+    chart._interactionMode = 'pan';
+    const e = plotEvent(chart, 0.5, 0.5);
+    chart._onMouseDown(e);
+    chart._onGlobalMouseMove(e);
+    chart._onGlobalMouseUp(e);
+    assertTrue(Math.abs(Math.log10(yAtFraction(chart, 0) / top)) < 1e-6, `top ${top} → ${yAtFraction(chart, 0)}`);
+    assertTrue(Math.abs(Math.log10(yAtFraction(chart, 1) / bottom)) < 1e-6, 'bottom');
+    chart.destroy(); host.remove();
+  });
+
+  test('run chart: positive median alone does not switch to log', () => {
+    const { host, chart } = mount({ values: [-2, -1, 0], median: 5, axisFormat: LOG_Y }, RunChart);
+    assertEqual(chart._axisScaleType('y'), 'linear');
+    chart.destroy(); host.remove();
+  });
+
+  test('control chart: hint counts data points, limits still widen the axis', () => {
+    const { host, chart } = mount({
+      values: [10, 20, 30], cl: 20, ucl: 500, lcl: -5, axisFormat: LOG_Y,
+    }, ControlChart);
+    assertDeepEqual(chart._nonPositiveCount('y'), { skipped: 0, positive: 3 });
+    assertTrue(chart._yTick.max >= 500, `max ${chart._yTick.max}`);
+    chart.destroy(); host.remove();
+  });
+
+  test('probability plot offers no y format fields', () => {
+    const { host, chart } = mount({ series: [{ name: 'A', values: [1, 2, 3, 4, 5] }] }, ProbabilityPlotChart);
+    assertEqual(chart._formatAxes().y, false);
+    const inner = openEditor(chart);
+    assertEqual(fmtEl(inner, 'yDec'), null);
+    assertEqual(fmtEl(inner, 'yExp'), null);
+    assertTrue(fmtEl(inner, 'xDec') !== null, 'xDec');
+    chart.destroy(); host.remove();
+  });
+
+  test('scale type is computed once per render, not per point', () => {
+    const y = Array.from({ length: 300 }, (_, i) => (i % 2 ? -1 : i + 1));
+    const { host, chart } = mount({ series: series(y), axisFormat: LOG_Y });
+    let calls = 0;
+    const orig = chart._axisValues.bind(chart);
+    chart._axisValues = (a) => { calls += 1; return orig(a); };
+    chart.render();
+    assertTrue(calls < 30, `${calls} calls`);
+    chart.destroy(); host.remove();
+  });
+
+  test('log axis bounds survive very many values', () => {
+    const { host, chart } = mount({ series: series([1, 10, 100]), axisFormat: LOG_Y });
+    const n = 300000;
+    const y = new Array(n);
+    for (let i = 0; i < n; i++) y[i] = (i % 1000) + 1;
+    chart.config.series = series(y);
+    chart._scaleTypes = null;
+    const b = chart._getAxisBounds();
+    assertEqual(b.yMin, 1);
+    assertEqual(b.yMax, 1000);
+    chart.destroy(); host.remove();
+  });
+
+  test('log axis pads the scale domain, ticks stay decades', () => {
+    const { host, chart } = mount({ series: series([1, 10, 100, 1000, 10000]), axisFormat: LOG_Y });
+    assertEqual(JSON.stringify(chart._yTick.ticks), JSON.stringify([1, 10, 100, 1000, 10000]));
+    const pa = chart._plotArea;
+    assertTrue(chart._yScale(1) < pa.y + pa.h - 1, `y(1)=${chart._yScale(1)}`);
+    assertTrue(chart._yScale(10000) > pa.y + 1, `y(10000)=${chart._yScale(10000)}`);
+    chart.destroy(); host.remove();
+  });
+
+  test('deep log zoom still has tick labels', () => {
+    const { host, chart } = mount({ series: series([1, 10, 100, 1000, 10000]), axisFormat: LOG_Y });
+    chart._viewState = { xMin: 0, xMax: 6, yMin: 21, yMax: 29 };
+    chart.render();
+    const t = chart._yTick.ticks;
+    assertTrue(t.length >= 2 && t.every((v) => v >= 21 && v <= 29), JSON.stringify(t));
     chart.destroy(); host.remove();
   });
 });

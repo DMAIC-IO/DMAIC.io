@@ -119,8 +119,13 @@ export default class ControlChartType extends ChartBase {
     return { x: false, y: true };
   }
 
-  /** @override Data values plus control and specification limits. */
+  /** @override Data values only (hint and linear fallback). */
   _axisValues(axis) {
+    return axis === 'y' ? [...(this.config.values || [])] : null;
+  }
+
+  /** @override Data values plus control and specification limits. */
+  _axisExtentValues(axis) {
     if (axis !== 'y') return null;
     const { values, ucl, lcl, cl, usl, lsl } = this.config;
     const flat = (v) => (Array.isArray(v) ? v : [v]);

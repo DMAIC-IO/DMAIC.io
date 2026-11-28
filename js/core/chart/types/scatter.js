@@ -127,7 +127,7 @@ export default class ScatterChart extends ChartBase {
 
       const topPts = [];
       const botPts = [];
-      const yAt = (v) => yScale(this._isDrawable(v, 'y') ? v : this._yTick.min);
+      const yAt = (v) => yScale(this._isDrawable(v, 'y') ? v : this._axisEdgeMin('y'));
       for (let i = 0; i < s.x.length; i++) {
         if (!this._pointDrawable(s, i)) continue;
         const px = xScale(s.x[i]);
@@ -180,8 +180,8 @@ export default class ScatterChart extends ChartBase {
       const eCap = eb.capSize !== undefined ? eb.capSize : 4;
 
       // On a log axis a whisker end <= 0 is clipped to the axis edge.
-      const yAt = (v) => yScale(this._isDrawable(v, 'y') ? v : this._yTick.min);
-      const xAt = (v) => xScale(this._isDrawable(v, 'x') ? v : this._xTick.min);
+      const yAt = (v) => yScale(this._isDrawable(v, 'y') ? v : this._axisEdgeMin('y'));
+      const xAt = (v) => xScale(this._isDrawable(v, 'x') ? v : this._axisEdgeMin('x'));
       for (let i = 0; i < s.x.length; i++) {
         if (!this._pointDrawable(s, i)) continue;
         const cx = xScale(s.x[i]);

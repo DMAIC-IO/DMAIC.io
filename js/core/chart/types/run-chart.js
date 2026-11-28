@@ -67,8 +67,13 @@ export default class RunChartType extends ChartBase {
     return { x: false, y: true };
   }
 
-  /** @override */
+  /** @override Data values only (hint and linear fallback). */
   _axisValues(axis) {
+    return axis === 'y' ? [...(this.config.values || [])] : null;
+  }
+
+  /** @override Data values plus the median line. */
+  _axisExtentValues(axis) {
     return axis === 'y' ? [...(this.config.values || []), this.config.median] : null;
   }
 

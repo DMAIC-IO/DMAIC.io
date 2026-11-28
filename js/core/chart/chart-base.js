@@ -165,6 +165,9 @@ export default class ChartBase {
     this._yScaleInv = null;
     /** @private */
     this._xTick = null;
+    this._xDomain = null;
+    this._yDomain = null;
+    this._scaleTypes = null;
     /** @private */
     this._yTick = null;
     /** @private */
@@ -675,7 +678,7 @@ export default class ChartBase {
     if (mx < pa.x || mx > pa.x + pa.w || my < pa.y || my > pa.y + pa.h) return;
 
     e.preventDefault();
-    const bounds = this._getAxisBounds();
+    const bounds = this._drawnBounds();
 
     const fx = (mx - pa.x) / pa.w;
     const fy = (my - pa.y) / pa.h;
@@ -711,7 +714,7 @@ export default class ChartBase {
 
     if (this._interactionMode === 'pan') {
       this._isPanning = true;
-      this._panStart = { x: e.clientX, y: e.clientY, state: { ...this._getAxisBounds() } };
+      this._panStart = { x: e.clientX, y: e.clientY, state: { ...this._drawnBounds() } };
       this._svgWrap.style.cursor = 'grabbing';
     } else if (this._interactionMode === 'zoom') {
       this._isZoomDragging = true;
@@ -839,14 +842,22 @@ export default class ChartBase {
 
   /** @private */
   _getAxisBounds() {
+    this._refreshScaleTypes();
     const ext = this._getDataExtent();
     let { xMin, xMax, yMin, yMax } = ext;
     const logX = this._axisScaleType('x') === 'log10';
     const logY = this._axisScaleType('y') === 'log10';
     // On a log axis only positive data, lines, areas and limits count.
+    // A loop, not Math.min(...v): spreading >~120k values overflows the stack.
     const posExtent = (axis) => {
-      const v = (this._axisValues(axis) || []).filter((n) => Number.isFinite(n) && n > 0);
-      return [Math.min(...v), Math.max(...v)];
+      let lo = Infinity;
+      let hi = -Infinity;
+      for (const n of this._axisExtentValues(axis) || []) {
+        if (!Number.isFinite(n) || n <= 0) continue;
+        if (n < lo) lo = n;
+        if (n > hi) hi = n;
+      }
+      return [lo, hi];
     };
     if (logX) [xMin, xMax] = posExtent('x');
     if (logY) [yMin, yMax] = posExtent('y');
@@ -899,6 +910,19 @@ export default class ChartBase {
   }
 
   /**
+   * Bounds of the drawn scale domain — what the plot shows right now. Wheel
+   * zoom and pan start from it, so the first step does not jump from the
+   * pre-tick bounds to the drawn (nice-rounded, padded) range. While zoomed
+   * the zoom state is the reference.
+   * @private
+   * @returns {{ xMin: number, xMax: number, yMin: number, yMax: number }}
+   */
+  _drawnBounds() {
+    if (this._viewState || !this._xDomain || !this._yDomain) return this._getAxisBounds();
+    return { xMin: this._xDomain.min, xMax: this._xDomain.max, yMin: this._yDomain.min, yMax: this._yDomain.max };
+  }
+
+  /**
    * Axes whose range the editor may set. Categorical axes have no numeric
    * range; chart types with a transformed or group axis override this.
    * @protected
@@ -944,12 +968,14 @@ export default class ChartBase {
   }
 
   /**
-   * Axes that offer decimals and exponent in the editor (numeric axes).
+   * Axes that offer decimals and exponent in the editor: the axes with a
+   * numeric range (`_axisRangeAxes`), so a transformed or group axis offers
+   * no dead fields.
    * @protected
    * @returns {{ x: boolean, y: boolean }}
    */
   _formatAxes() {
-    return { x: this.config.categoricalX !== true, y: this.config.categoricalY !== true };
+    return this._axisRangeAxes();
   }
 
   /**
@@ -961,6 +987,19 @@ export default class ChartBase {
    */
   _axisValues(axis) { // eslint-disable-line no-unused-vars
     return null;
+  }
+
+  /**
+   * Values that span a log axis: the data points plus what the type draws
+   * besides them (limits, a median line). Only the extent uses them — the
+   * non-positive hint and the linear fallback count data points only
+   * (`_axisValues`).
+   * @protected
+   * @param {'x'|'y'} axis
+   * @returns {number[]|null}
+   */
+  _axisExtentValues(axis) {
+    return this._axisValues(axis);
   }
 
   /**
@@ -981,6 +1020,23 @@ export default class ChartBase {
    * @returns {'linear'|'log10'}
    */
   _axisScaleType(axis) {
+    if (this._scaleTypes) return this._scaleTypes[axis];
+    return this._computeScaleType(axis);
+  }
+
+  /**
+   * Recompute the cached scale types. Runs at the start of `render()` and of
+   * `_getAxisBounds()`; everything between two renders (per-point checks,
+   * mouse handlers) reads the cache instead of rescanning the data.
+   * @private
+   */
+  _refreshScaleTypes() {
+    this._scaleTypes = null;
+    this._scaleTypes = { x: this._computeScaleType('x'), y: this._computeScaleType('y') };
+  }
+
+  /** @private Uncached `_axisScaleType`. */
+  _computeScaleType(axis) {
     const f = this.config.axisFormat;
     if (!f || f[`${axis}Scale`] !== 'log10' || !this._logAxes()[axis]) return 'linear';
     return this._nonPositiveCount(axis).positive > 0 ? 'log10' : 'linear';
@@ -995,6 +1051,18 @@ export default class ChartBase {
   _isDrawable(v, axis) {
     if (!Number.isFinite(v)) return false;
     return v > 0 || this._axisScaleType(axis) !== 'log10';
+  }
+
+  /**
+   * Lower edge of the drawn axis (scale domain), where values clamped on a
+   * log axis end.
+   * @param {'x'|'y'} axis
+   * @param {{ min: number }} [tick] - fallback before the first render
+   * @returns {number}
+   */
+  _axisEdgeMin(axis, tick) {
+    const d = axis === 'y' ? this._yDomain : this._xDomain;
+    return d ? d.min : (tick || (axis === 'y' ? this._yTick : this._xTick)).min;
   }
 
   /** @private Value → axis space (log10 on a log axis). */
@@ -1317,6 +1385,7 @@ export default class ChartBase {
     this._applyFixedSize();
     const size = this._getSize();
     if (size.w <= 0 || size.h <= 0) return;
+    this._refreshScaleTypes();
 
     const svg = this._svg;
     svg.setAttribute('viewBox', `0 0 ${size.w} ${size.h}`);
@@ -1374,7 +1443,10 @@ export default class ChartBase {
     if (this._viewState) {
       const zoomPin = (tick, lo, hi) => {
         tick.min = lo; tick.max = hi;
-        tick.ticks = tick.ticks.filter((t) => t >= lo * (1 - 1e-12) && t <= hi * (1 + 1e-12));
+        const inside = (t) => t >= lo * (1 - 1e-12) && t <= hi * (1 + 1e-12);
+        tick.ticks = tick.ticks.filter(inside);
+        // Deep zoom inside one decade: too few log ticks left → linear ones.
+        if (tick.ticks.length < 2) tick.ticks = generateTicks(lo, hi).ticks.filter(inside);
       };
       if (xType === 'log10' && bounds.xMin > 0 && bounds.xMax > bounds.xMin) zoomPin(xTick, bounds.xMin, bounds.xMax);
       if (yType === 'log10' && bounds.yMin > 0 && bounds.yMax > bounds.yMin) zoomPin(yTick, bounds.yMin, bounds.yMax);
@@ -1411,8 +1483,25 @@ export default class ChartBase {
       if (user.yMin !== undefined || user.yMax !== undefined) pin(yTick, user.yMin, user.yMax);
     }
 
-    const xS = makeScale(xType, xTick.min, xTick.max, pa.x, pa.x + pa.w);
-    const yS = makeScale(yType, yTick.min, yTick.max, pa.y + pa.h, pa.y);
+    // Scale domain. A log axis is padded by 3 % of its decade span in log
+    // space, so a point on a power of ten is not half-clipped at the edge;
+    // the ticks stay on the decades. Not while zoomed, not on a pinned side.
+    const LOG_PAD = 0.03;
+    const pinned = this._viewState ? null : this._userAxisRange();
+    const domain = (tick, type, exact, lo, hi) => {
+      if (type !== 'log10' || !pinned || exact) return { min: tick.min, max: tick.max };
+      const p = 10 ** ((Math.log10(tick.max) - Math.log10(tick.min)) * LOG_PAD);
+      return {
+        min: pinned[lo] !== undefined ? tick.min : tick.min / p,
+        max: pinned[hi] !== undefined ? tick.max : tick.max * p,
+      };
+    };
+    const xD = domain(xTick, xType, this.config.xExact, 'xMin', 'xMax');
+    const yD = domain(yTick, yType, this.config.yExact, 'yMin', 'yMax');
+    this._xDomain = xD;
+    this._yDomain = yD;
+    const xS = makeScale(xType, xD.min, xD.max, pa.x, pa.x + pa.w);
+    const yS = makeScale(yType, yD.min, yD.max, pa.y + pa.h, pa.y);
     const xScale = xS.map;
     const yScale = yS.map;
 
@@ -1631,7 +1720,7 @@ export default class ChartBase {
     const axis = area.dir === 'y' ? 'y' : 'x';
     if (!this._isDrawable(area.max, axis)) return;
     const tick = axis === 'y' ? this._yTick : this._xTick;
-    const lo = this._isDrawable(area.min, axis) ? area.min : tick.min;
+    const lo = this._isDrawable(area.min, axis) ? area.min : this._axisEdgeMin(axis, tick);
     if (area.dir === 'y') {
       x = pa.x; w = pa.w;
       y = yScale(area.max);
