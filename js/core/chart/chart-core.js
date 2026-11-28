@@ -68,6 +68,67 @@ export function linearScale(domainMin, domainMax, rangeMin, rangeMax) {
   return (val) => rangeMin + (val - domainMin) / dSpan * rSpan;
 }
 
+/**
+ * Scale for one axis: maps data values to pixels and back.
+ * `log10` maps `log10(v)` linearly; values <= 0 map to NaN (not drawable).
+ * @param {'linear'|'log10'} type
+ * @param {number} domainMin
+ * @param {number} domainMax
+ * @param {number} rangeMin
+ * @param {number} rangeMax
+ * @returns {{ map: function(number): number, invert: function(number): number }}
+ */
+export function makeScale(type, domainMin, domainMax, rangeMin, rangeMax) {
+  if (type === 'log10') {
+    const lMin = Math.log10(domainMin);
+    const lin = linearScale(lMin, Math.log10(domainMax), rangeMin, rangeMax);
+    const inv = linearScale(rangeMin, rangeMax, lMin, Math.log10(domainMax));
+    return {
+      map: (v) => (v > 0 ? lin(Math.log10(v)) : NaN),
+      invert: (px) => 10 ** inv(px),
+    };
+  }
+  return {
+    map: linearScale(domainMin, domainMax, rangeMin, rangeMax),
+    invert: linearScale(rangeMin, rangeMax, domainMin, domainMax),
+  };
+}
+
+/**
+ * Ticks for a log10 axis: powers of ten between the enclosing decades; below
+ * two decades of data span the 2× and 5× multiples are added.
+ * @param {number} dMin - smallest value, > 0
+ * @param {number} dMax - largest value, >= dMin
+ * @returns {{ ticks: number[], min: number, max: number, step: null }}
+ */
+export function generateLogTicks(dMin, dMax) {
+  const eMin = Math.floor(Math.log10(dMin));
+  let eMax = Math.ceil(Math.log10(dMax));
+  if (eMax <= eMin) eMax = eMin + 1;
+  const min = 10 ** eMin;
+  const max = 10 ** eMax;
+  const multiples = Math.log10(dMax / dMin) < 2 ? [1, 2, 5] : [1];
+  const ticks = [];
+  for (let e = eMin; e <= eMax; e++) {
+    for (const m of multiples) {
+      const v = Number((m * 10 ** e).toPrecision(12));
+      if (v >= min && v <= max) ticks.push(v);
+    }
+  }
+  return { ticks, min, max, step: null };
+}
+
+const SUPERSCRIPT = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+
+/**
+ * Axis exponent marker, e.g. `×10⁶` or `×10⁻⁶`.
+ * @param {number} exp - integer exponent
+ * @returns {string}
+ */
+export function exponentMarker(exp) {
+  return '×10' + String(exp).split('').map((c) => SUPERSCRIPT[c]).join('');
+}
+
 // ── Number Formatting ────────────────────────────────────────────────
 
 /**
@@ -103,6 +164,20 @@ export function formatNum(val, decimals = null, locale) {
   if (/e/i.test(String(rounded))) return formatNumber(rounded, locale);
   const d = (String(rounded).split('.')[1] || '').length;
   return formatNumber(rounded, locale, { decimals: d });
+}
+
+/**
+ * Format an axis tick: divide by 10^exp (when set), then format with the
+ * given decimals. Rounds to 12 significant digits to drop floating noise.
+ * @param {number} val
+ * @param {{ dec: number|null, exp: number|null }} fmt
+ * @param {string} locale - 'de' or 'en' (required)
+ * @returns {string}
+ */
+export function formatAxisTick(val, fmt, locale) {
+  const exp = fmt?.exp || 0;
+  const v = exp ? Number((val / 10 ** exp).toPrecision(12)) : val;
+  return formatNum(v, fmt?.dec ?? null, locale);
 }
 
 /**
