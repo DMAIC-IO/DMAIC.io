@@ -142,5 +142,9 @@
   "1.9.6": {
     "de": "Referenzlinien und -flächen in XY-Plot und Wahrscheinlichkeitsnetz bleiben gespeichert",
     "en": "Reference lines and areas in XY plot and probability plot are saved again"
+  },
+  "2.0.0": {
+    "de": "Neue Modulgrundlage, Diagramm-Editor im eigenen Fenster, logarithmische Achsen",
+    "en": "New module foundation, chart editor in its own window, logarithmic axes"
   }
 }

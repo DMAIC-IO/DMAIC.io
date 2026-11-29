@@ -41,6 +41,7 @@ Aktueller Stand:
 | v1.8.0_single_project.json      | 1        | 11              |
 | v1.9.0_single_project.json      | 1        | 11              |
 | v1.9.6_models_project.json      | 1        | 5               |
+| v2.0.0_single_project.json      | 1        | 11              |
 
 Die v0.3-Fixtures decken zusammen **alle produktiven Module** aus
 `js/modules/manifest.js` mindestens einmal ab. Wenn ein neues Modul hinzukommt,
@@ -163,3 +164,10 @@ Altform mit den Projektschlüsseln `models` und `optimizations`:
 (Besitzer gelöscht), `response-optimization` mit `o1` über `m-a`/`m-c` und
 einer unverwiesenen Optimierung `o2`. `migrations.test.js` führt sie durch die
 Versionskette und `adoptProjectModels` (`js/core/project-models.js`).
+
+Die v2.0.0-Fixture ist die v1.9.0-Fixture mit auf 2.0.0 gesetzten
+Versionsfeldern. Der MAJOR-Sprung braucht keinen eigenen Migrationsschritt:
+die Projektschlüssel `models`/`optimizations` der Altform übernimmt
+`adoptProjectModels` beim Laden in ihre Besitzer-Module (Beleg:
+`v1.9.6_models_project.json`), ein Migrationsschritt `1.9→2.0` ist deshalb
+nicht nötig.
