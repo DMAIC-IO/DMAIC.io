@@ -323,7 +323,8 @@ export default class IndividualValuePlotChart extends ChartBase {
     const loc = this.locale || 'en';
     const dec = this.config.yDec ?? 4;
     const px = this._xScale(idx);
-    const py = this._yScale(stats.mean);
+    // On a log axis a mean <= 0 has no position; anchor at the cursor instead.
+    const py = this._yScale(this._isDrawable(stats.mean, 'y') ? stats.mean : dataY);
     const chartColors = getChartColors();
     const color = resolveColor(
       (this.config.pointColors && this.config.pointColors[origIdx])

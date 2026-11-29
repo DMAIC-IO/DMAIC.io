@@ -414,4 +414,12 @@ suite('Diagramm-Widgets: Schemas', () => {
     assertDeepEqual(nodeDiagram.roles, ['moveLabel', 'select']);
     assertEqual(checkValue(nodeDiagram.props.config, 'c', { commands: { moveLabel: 'moveLabel' }, commandArgs: { x: 'y' } }).commands.moveLabel, 'moveLabel');
   });
+
+  test('axisFormat: decimals and exponent must be whole numbers', () => {
+    const cfg = (f) => ({ axisFormat: f });
+    assertDeepEqual(checkValue(scatterChart.props.config, 'c', cfg({ xDec: 2, yExp: -3 })), cfg({ xDec: 2, yExp: -3 }));
+    for (const key of ['xDec', 'yDec', 'xExp', 'yExp']) {
+      assertThrows(() => checkValue(scatterChart.props.config, 'c', cfg({ [key]: 1.5 })), new RegExp(key));
+    }
+  });
 });

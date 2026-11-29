@@ -179,9 +179,13 @@ export default class ScatterChart extends ChartBase {
       const eWidth = eb.width || 1.2;
       const eCap = eb.capSize !== undefined ? eb.capSize : 4;
 
-      // On a log axis a whisker end <= 0 is clipped to the axis edge.
+      // On a log axis a whisker end <= 0 is clipped to the axis edge and gets no cap,
+      // since the cap would mark an end that is not the real one.
       const yAt = (v) => yScale(this._isDrawable(v, 'y') ? v : this._axisEdgeMin('y'));
       const xAt = (v) => xScale(this._isDrawable(v, 'x') ? v : this._axisEdgeMin('x'));
+      const cap = (end, axis, attrs) => {
+        if (this._isDrawable(end, axis)) svgEl('line', { class: 'chart-error-bar', ...attrs, stroke: eColor, 'stroke-width': eWidth }, plotGroup);
+      };
       for (let i = 0; i < s.x.length; i++) {
         if (!this._pointDrawable(s, i)) continue;
         const cx = xScale(s.x[i]);
@@ -190,28 +194,32 @@ export default class ScatterChart extends ChartBase {
         // Y error bars
         if (eb.yMode && eb.yMode !== 'none') {
           if (eb.yPlus && eb.yPlus[i] != null) {
-            const yTop = yAt(resolveError(eb.yMode, s.y[i], eb.yPlus[i], +1));
+            const end = resolveError(eb.yMode, s.y[i], eb.yPlus[i], +1);
+            const yTop = yAt(end);
             svgEl('line', { class: 'chart-error-bar', x1: cx, y1: cy, x2: cx, y2: yTop, stroke: eColor, 'stroke-width': eWidth }, plotGroup);
-            svgEl('line', { class: 'chart-error-bar', x1: cx - eCap, y1: yTop, x2: cx + eCap, y2: yTop, stroke: eColor, 'stroke-width': eWidth }, plotGroup);
+            cap(end, 'y', { x1: cx - eCap, y1: yTop, x2: cx + eCap, y2: yTop });
           }
           if (eb.yMinus && eb.yMinus[i] != null) {
-            const yBot = yAt(resolveError(eb.yMode, s.y[i], eb.yMinus[i], -1));
+            const end = resolveError(eb.yMode, s.y[i], eb.yMinus[i], -1);
+            const yBot = yAt(end);
             svgEl('line', { class: 'chart-error-bar', x1: cx, y1: cy, x2: cx, y2: yBot, stroke: eColor, 'stroke-width': eWidth }, plotGroup);
-            svgEl('line', { class: 'chart-error-bar', x1: cx - eCap, y1: yBot, x2: cx + eCap, y2: yBot, stroke: eColor, 'stroke-width': eWidth }, plotGroup);
+            cap(end, 'y', { x1: cx - eCap, y1: yBot, x2: cx + eCap, y2: yBot });
           }
         }
 
         // X error bars
         if (eb.xMode && eb.xMode !== 'none') {
           if (eb.xPlus && eb.xPlus[i] != null) {
-            const xRight = xAt(resolveError(eb.xMode, s.x[i], eb.xPlus[i], +1));
+            const end = resolveError(eb.xMode, s.x[i], eb.xPlus[i], +1);
+            const xRight = xAt(end);
             svgEl('line', { class: 'chart-error-bar', x1: cx, y1: cy, x2: xRight, y2: cy, stroke: eColor, 'stroke-width': eWidth }, plotGroup);
-            svgEl('line', { class: 'chart-error-bar', x1: xRight, y1: cy - eCap, x2: xRight, y2: cy + eCap, stroke: eColor, 'stroke-width': eWidth }, plotGroup);
+            cap(end, 'x', { x1: xRight, y1: cy - eCap, x2: xRight, y2: cy + eCap });
           }
           if (eb.xMinus && eb.xMinus[i] != null) {
-            const xLeft = xAt(resolveError(eb.xMode, s.x[i], eb.xMinus[i], -1));
+            const end = resolveError(eb.xMode, s.x[i], eb.xMinus[i], -1);
+            const xLeft = xAt(end);
             svgEl('line', { class: 'chart-error-bar', x1: cx, y1: cy, x2: xLeft, y2: cy, stroke: eColor, 'stroke-width': eWidth }, plotGroup);
-            svgEl('line', { class: 'chart-error-bar', x1: xLeft, y1: cy - eCap, x2: xLeft, y2: cy + eCap, stroke: eColor, 'stroke-width': eWidth }, plotGroup);
+            cap(end, 'x', { x1: xLeft, y1: cy - eCap, x2: xLeft, y2: cy + eCap });
           }
         }
       }

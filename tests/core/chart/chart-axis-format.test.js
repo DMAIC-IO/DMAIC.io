@@ -8,6 +8,7 @@ import BarChart from '../../../js/core/chart/types/bar.js';
 import RunChart from '../../../js/core/chart/types/run-chart.js';
 import ControlChart from '../../../js/core/chart/types/control-chart.js';
 import ProbabilityPlotChart from '../../../js/core/chart/types/probability-plot.js';
+import IndividualValuePlot from '../../../js/core/chart/types/individual-value-plot.js';
 import de from '../../../i18n/de.json' with { type: 'json' };
 
 /** Minimal i18n over the real German texts (returns the key when missing). */
@@ -396,6 +397,25 @@ suite('ChartBase axis format', () => {
     chart.render();
     const t = chart._yTick.ticks;
     assertTrue(t.length >= 2 && t.every((v) => v >= 21 && v <= 29), JSON.stringify(t));
+    chart.destroy(); host.remove();
+  });
+
+  test('no cap on a whisker end clipped by the log axis', () => {
+    const errorBars = { show: true, yMode: 'relative', yMinus: [5, 5, 5], xMode: 'relative', xMinus: [5, 5, 5] };
+    const { host, chart } = mount({
+      series: [{ name: 'A', x: [1, 10, 100], y: [1, 10, 100], errorBars }],
+      axisFormat: { xScale: 'log10', yScale: 'log10' },
+    });
+    // Point 1 is clipped on both axes (1 - 5 <= 0): whisker only; points 2 and 3: whisker + cap.
+    assertEqual(host.querySelectorAll('line.chart-error-bar').length, 2 * (1 + 2 + 2));
+    chart.destroy(); host.remove();
+  });
+
+  test('IVP tooltip anchor stays finite when the group mean is <= 0 on log y', () => {
+    const { host, chart } = mount({ groups: [{ name: 'G', values: [-5, 1, 2] }], axisFormat: LOG_Y }, IndividualValuePlot);
+    const hits = chart._findNearby(0, 1, 10);
+    assertEqual(hits.length, 1);
+    assertTrue(Number.isFinite(hits[0].py), `py=${hits[0].py}`);
     chart.destroy(); host.remove();
   });
 });
