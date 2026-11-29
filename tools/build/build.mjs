@@ -536,6 +536,7 @@ function inFixtureDir(relPath) {
  */
 function isSkippedDir(relPath) {
   if (inFixtureDir(relPath) || WATCH_FIXTURE_DIR.startsWith(relPath + sep)) return false;
+  if (relPath === join('js', 'chunks') || relPath.startsWith(join('js', 'chunks') + sep)) return true;
   return relPath.split(/[\\/]/).some((p) => WATCH_SKIP_DIRS.includes(p) || p.startsWith('.'));
 }
 
@@ -555,6 +556,9 @@ export function isWatchedSource(relPath) {
   const parts = relPath.split(/[\\/]/);
   if (parts.some((p) => WATCH_SKIP_DIRS.includes(p) || p.startsWith('.'))) return false;
   if (/\.(generated|min)\./.test(relPath) || relPath.endsWith('.tmp')) return false;
+  // js/chunks/ is esbuild/runBuild output (incl. per-module templates and
+  // styles); reacting to it would make every build trigger the next one.
+  if (parts[0] === 'js' && parts[1] === 'chunks') return false;
   // The worker sources are a separate bundle the watch context does not follow.
   if (parts[0] === 'js' && parts[1] === 'sw' && relPath.endsWith('.js')) return true;
   return /\.(html|css|json)$/.test(relPath);

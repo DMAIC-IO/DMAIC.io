@@ -368,7 +368,8 @@ test('isWatchedSource ignores build outputs, JS and tool directories', () => {
   for (const p of ['index.html', 'index.html.1234.tmp', 'css/app.min.css', 'css/_bundle_entry.css', 'js/app.min.js',
     'js/core/glossary-data.generated.js', 'js/app.js', 'THIRD-PARTY-LICENSES.txt', 'package.json',
     'node_modules/x/y.json', 'tests/a.json', 'tests/modules/a.json', 'tests/fixtures/a.js',
-    'tools/build/x.html', '.git/index', null]) {
+    'tools/build/x.html', '.git/index', 'js/chunks/templates/kano-1234abcd.html',
+    'js/chunks/styles/kano-1234abcd.css', null]) {
     assert.equal(isWatchedSource(p), false, String(p));
   }
 });
