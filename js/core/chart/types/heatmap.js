@@ -199,7 +199,7 @@ export default class HeatmapChart extends ChartBase {
         x: cx, y: colLabelY,
         'text-anchor': 'middle',
         'font-size': `${this.config.tickSize || 11}px`,
-        fill: resolveColor('var(--color-text-secondary)'),
+        fill: this._tickTextColor(),
       }, svg);
     }
     // Row labels to the left of the grid.
@@ -209,7 +209,7 @@ export default class HeatmapChart extends ChartBase {
         x: plotArea.x - 6, y: cy,
         'text-anchor': 'end',
         'font-size': `${this.config.tickSize || 11}px`,
-        fill: resolveColor('var(--color-text-secondary)'),
+        fill: this._tickTextColor(),
       }, svg);
     }
   }

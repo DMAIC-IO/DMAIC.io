@@ -154,7 +154,7 @@ export default class IndividualValuePlotChart extends ChartBase {
     const cfg = this.config;
     const chartColors = getChartColors();
     const tickSize = cfg.tickSize || 11;
-    const textColor = resolveColor('var(--color-text-secondary)');
+    const textColor = this._tickTextColor();
 
     const slotW = Math.abs(xScale(1) - xScale(0));
     const jitterFrac = Math.max(0, Math.min(1, cfg.jitter ?? 0.6));

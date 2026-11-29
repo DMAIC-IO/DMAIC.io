@@ -81,8 +81,9 @@ suite('Diagramm-Widgets: Schemas', () => {
     const e = histogramChart.edits();
     assertDeepEqual(defaultOf(e), {});
     assertDeepEqual(histogramChart.editable.base, ['title', 'showTitle', 'xLabel', 'yLabel', 'showXLabel', 'showYLabel', 'showLegend',
-      'titleSize', 'labelSize', 'tickSize', 'legendSize', 'showXTicks', 'showYTicks', 'showXGrid', 'showYGrid', 'bgColor', 'refLines', 'refAreas',
-      'axisRange', 'axisFormat', 'chartWidth', 'chartHeight', 'sizeExportOnly', 'legendOrder',
+      'titleSize', 'titleColor', 'labelSize', 'xLabelSize', 'yLabelSize', 'xLabelColor', 'yLabelColor',
+      'tickSize', 'tickColor', 'legendSize', 'showXTicks', 'showYTicks', 'showXGrid', 'showYGrid', 'bgColor', 'refLines', 'refAreas',
+      'axisRange', 'axisFormat', 'chartWidth', 'chartHeight', 'sizeExportOnly', 'legendOrder', 'legendHidden',
       'binMethod', 'binCount', 'showNormalCurve', 'pareto', 'boxplotStrip', 'barGap', 'barColor', 'barBorderColor', 'normalCurveColor']);
     assertDeepEqual(histogramChart.editable.base, Histogram.editorKeys);
     assertDeepEqual(histogramChart.editable.series, ['fillColor', 'borderColor', 'borderWidth', 'borderStyle', 'pattern', 'patternColor', 'patternSolidity', 'visible', 'showNormalCurve']);

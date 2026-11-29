@@ -24,7 +24,7 @@ import {
 } from '../chart-core.js';
 import {
   edSection, edCheckboxRow, edRangeRow, edSelectRow,
-  edTitleSection, edBgColorSection, edInlineInput, edSizeSection,
+  edChartSection, edTitleSection, edInlineInput,
   openColorPicker,
 } from '../chart-editor.js';
 
@@ -70,7 +70,7 @@ function darken(rgbaString, amount) {
 export default class PieChart extends ChartBase {
   /** Settings of the pie's own editor (see `_buildEditor`); no axis keys. */
   static editorKeys = [
-    'title', 'showTitle', 'showLegend', 'showLabels', 'labelMode', 'labelSize',
+    'title', 'showTitle', 'titleColor', 'showLegend', 'showLabels', 'labelMode', 'labelSize',
     'innerRadius', 'padAngle', 'startAngle', 'explodeDistance', 'strokeWidth',
     'sortSlices', 'centerLabel', 'centerSub', 'bgColor',
     'chartWidth', 'chartHeight', 'sizeExportOnly',
@@ -176,8 +176,8 @@ export default class PieChart extends ChartBase {
     if (cfg.showTitle !== false && cfg.title) {
       svgText(cfg.title, {
         x: size.w / 2, y: 26,
-        'text-anchor': 'middle', 'font-size': `${cfg.titleSize || 15  }px`,
-        'font-weight': '700', fill: textPrimary,
+        'text-anchor': 'middle', 'font-size': `${this._titleSize()}px`,
+        'font-weight': '700', fill: cfg.titleColor || textPrimary,
       }, svg);
     }
 
@@ -406,6 +406,12 @@ export default class PieChart extends ChartBase {
     const onUpdate = () => { this.render(); this._buildEditor(); this._notifyEditorChange(); };
     const onSlide = () => { this.render(); this._notifyEditorChange(); };
 
+    // Chart section: plot size, background
+    inner.appendChild(edChartSection(cfg, onSlide, (changes) => {
+      Object.assign(cfg, changes);
+      onSlide();
+    }, (ev, color, cb) => openColorPicker(ev, color, cb), tBase));
+
     // Title
     inner.appendChild(edTitleSection(cfg, onSlide, tBase,
       (key, value) => this._onLabelEdit?.(key, value), this._autoLabels || {}));
@@ -428,9 +434,6 @@ export default class PieChart extends ChartBase {
     ], cfg.labelMode, (v) => { cfg.labelMode = v; onUpdate(); }));
     secLabels.appendChild(edRangeRow(t('labelSize'), cfg.labelSize, (v) => { cfg.labelSize = v; onSlide(); }, 7, 18, 1));
     inner.appendChild(secLabels);
-
-    // Fixed chart size
-    inner.appendChild(edSizeSection(cfg, onSlide, tBase));
 
     // Shape
     const secShape = edSection(t('shapeStyle'));
@@ -457,12 +460,6 @@ export default class PieChart extends ChartBase {
       secCenter.appendChild(edInlineInput(t('centerLine2'), 'text', cfg.centerSub || '', (v) => { cfg.centerSub = v; onSlide(); }));
       inner.appendChild(secCenter);
     }
-
-    // Background
-    inner.appendChild(edBgColorSection(cfg, (changes) => {
-      Object.assign(cfg, changes);
-      onSlide();
-    }, (ev, color, cb) => openColorPicker(ev, color, cb), tBase));
   }
 
   /* ── No-ops for Cartesian features ───────────────────────── */

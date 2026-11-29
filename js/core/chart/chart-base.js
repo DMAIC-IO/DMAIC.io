@@ -12,10 +12,10 @@ import {
 import { createModebar } from './modebar.js';
 import {
   edSection, edRangeRow, edSelectRow,
-  edTitleSection, edFontSizeSection, edSizeSection, edAxisLabelSection,
-  edAxisTickSection, edAxisRangeSection, edAxisFormatSection, edRefLinesSection, edRefAreasSection, edLegendSection,
-  openColorPicker, edBgColorSection,
-  edColorSwatch, edColorPair, edVisToggle,
+  edChartSection, edTitleSection, edAxisLabelSection,
+  edAxisTickSection, edRefLinesSection, edRefAreasSection, edLegendSection,
+  openColorPicker,
+  edColorSwatch, edVisToggle, paintSeriesSwatch,
   markerSymbolOptions, normalizeChartSize,
 } from './chart-editor.js';
 import { ensureXLSX as _ensureXLSX } from '../export-utils.js';
@@ -79,9 +79,9 @@ export default class ChartBase {
    */
   static editorKeys = [
     'title', 'showTitle', 'xLabel', 'yLabel', 'showXLabel', 'showYLabel',
-    'showLegend', 'titleSize', 'labelSize', 'tickSize', 'legendSize', 'showXTicks', 'showYTicks',
+    'showLegend', 'titleSize', 'titleColor', 'labelSize', 'xLabelSize', 'yLabelSize', 'xLabelColor', 'yLabelColor', 'tickSize', 'tickColor', 'legendSize', 'showXTicks', 'showYTicks',
     'showXGrid', 'showYGrid', 'bgColor', 'refLines', 'refAreas', 'axisRange', 'axisFormat',
-    'chartWidth', 'chartHeight', 'sizeExportOnly', 'legendOrder',
+    'chartWidth', 'chartHeight', 'sizeExportOnly', 'legendOrder', 'legendHidden',
   ];
 
   /**
@@ -227,15 +227,11 @@ export default class ChartBase {
       onExportSVG: () => this.exportSVG(),
       onExportCSV: () => this.exportCSV(),
       onExportXLSX: () => this.exportXLSX(),
-      onEditorToggle: (open) => {
-        this._editorOpen = open;
-        this._editorPanel.classList.toggle('dmike-chart-editor--open', open);
-        if (open) this._buildEditor();
-        // Re-render after CSS transition (320ms)
-        setTimeout(() => this.render(), 340);
-        if (typeof this.config.onEditorToggle === 'function') {
-          this.config.onEditorToggle(open, this._editorInner);
-        }
+      // The in-page card is too small for the editor: the pencil opens the
+      // popout window with the editor already open, never the inline panel.
+      onEditorToggle: () => {
+        this._modebarInstance.setEditorOpen(false);
+        this._openPopout({ withEditor: true });
       },
       onPopout: () => this._openPopout(),
     });
@@ -328,6 +324,7 @@ export default class ChartBase {
   _buildEditor() {
     const inner = this._editorInner;
     inner.replaceChildren();
+    this._closeSeriesPicker();
 
     const cfg = this.config;
     const t = (key) => {
@@ -353,8 +350,14 @@ export default class ChartBase {
     const onEdit = (key, value) => this._onLabelEdit?.(key, value);
     const auto = this._autoLabels || {};
 
+    // Chart section: plot size (screen + export, or export only), background
+    inner.appendChild(edChartSection(cfg, onChange, (changes) => {
+      Object.assign(cfg, changes);
+      onChange();
+    }, (e, color, cb) => openColorPicker(e, color, cb), t));
+
     // Title section
-    inner.appendChild(edTitleSection(cfg, onChange, t, onEdit, auto));
+    inner.appendChild(edTitleSection(cfg, onChange, t, onEdit, auto, { fontSize: true }));
 
     // Legend: show toggle and entry order
     const hasLegend = this._getLegendItems().length > 0 || this._allRefLines().length > 0 || this._allRefAreas().length > 0;
@@ -373,69 +376,69 @@ export default class ChartBase {
           onEdit('legendOrder', keys);
           onUpdate();
         },
+        hidden: Array.isArray(cfg.legendHidden) ? cfg.legendHidden : [],
+        onToggleEntry: (key) => {
+          const prev = Array.isArray(cfg.legendHidden) ? cfg.legendHidden : [];
+          const next = prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key];
+          cfg.legendHidden = next;
+          onEdit('legendHidden', next);
+          onUpdate();
+        },
+        // Legend size changes the legend width and so the plot area:
+        // onChange re-renders without rebuilding the editor (slider drag).
+        size: cfg.legendSize,
+        onSize: (v) => { cfg.legendSize = v; onChange(); },
       }, t));
     }
 
-    // Font sizes
-    // Legend size changes the legend width and so the plot area: onChange re-renders.
-    inner.appendChild(edFontSizeSection(cfg, onChange, t, { legend: hasLegend }));
+    // Axis titles with their eyes and font size
+    inner.appendChild(edAxisLabelSection(cfg, onChange, t, onEdit, auto, { fontSize: true }));
 
-    // Fixed chart size (px; screen + export, or export only)
-    inner.appendChild(edSizeSection(cfg, onChange, t));
-
-    // Axis labels
-    inner.appendChild(edAxisLabelSection(cfg, onChange, t, onEdit, auto));
-
-    // Axis ticks (suppressed when both axes are categorical)
-    const tickSec = edAxisTickSection(cfg, onChange, t, onEdit);
-    if (tickSec) inner.appendChild(tickSec);
-
-    // Axis range (x/y min/max); an edit resets the zoom
-    const rangeSec = edAxisRangeSection(cfg, () => {
-      this._viewState = null;
-      onEdit('axisRange', cfg.axisRange);
-      onChange();
-    }, t, this._axisRangeAxes());
-    if (rangeSec) inner.appendChild(rangeSec);
-
-    // Axis format (scale, decimals, exponent); an edit resets the zoom
+    // Axis scale per axis: ticks, grid, range (min/max) and format (scale,
+    // decimals, exponent) — a range or format edit resets the zoom —, plus
+    // the tick font size
     const logAxes = this._logAxes();
-    const formatSec = edAxisFormatSection(cfg, () => {
-      this._viewState = null;
-      onEdit('axisFormat', cfg.axisFormat);
-      onChange();
-    }, t, {
-      log: logAxes,
-      format: this._formatAxes(),
-      hint: {
-        x: logAxes.x ? this._nonPositiveCount('x') : null,
-        y: logAxes.y ? this._nonPositiveCount('y') : null,
+    inner.appendChild(edAxisTickSection(cfg, onChange, t, onEdit, {
+      fontSize: true,
+      range: {
+        axes: this._axisRangeAxes(),
+        onChange: () => {
+          this._viewState = null;
+          onEdit('axisRange', cfg.axisRange);
+          onChange();
+        },
       },
-      tickFormat: {
-        x: typeof cfg.xTickFormat === 'function',
-        y: typeof cfg.yTickFormat === 'function',
+      format: {
+        caps: {
+          log: logAxes,
+          format: this._formatAxes(),
+          hint: {
+            x: logAxes.x ? this._nonPositiveCount('x') : null,
+            y: logAxes.y ? this._nonPositiveCount('y') : null,
+          },
+          tickFormat: {
+            x: typeof cfg.xTickFormat === 'function',
+            y: typeof cfg.yTickFormat === 'function',
+          },
+        },
+        onChange: () => {
+          this._viewState = null;
+          onEdit('axisFormat', cfg.axisFormat);
+          onChange();
+        },
       },
-    });
-    if (formatSec) inner.appendChild(formatSec);
-
-    // Background color
-    inner.appendChild(edBgColorSection(cfg, (changes) => {
-      Object.assign(cfg, changes);
-      onChange();
-    }, (e, color, cb) => {
-      openColorPicker(e, color, cb);
-    }, t));
+    }));
 
     // Reference lines
     inner.appendChild(edRefLinesSection(cfg.refLines, {
       onUpdate,
-      onOpenColorPicker: (e, color, cb) => openColorPicker(e, color, cb),
+      onOpenColorPicker: (e, color, cb, opts) => openColorPicker(e, color, cb, opts),
     }, t));
 
     // Reference areas
     inner.appendChild(edRefAreasSection(cfg.refAreas, {
       onUpdate,
-      onOpenColorPicker: (e, color, cb) => openColorPicker(e, color, cb),
+      onOpenColorPicker: (e, color, cb, opts) => openColorPicker(e, color, cb, opts),
     }, t));
 
     // Series / groups section (built from chart-type descriptors)
@@ -459,13 +462,25 @@ export default class ChartBase {
         const header = document.createElement('div');
         header.className = 'dmike-chart-ed-series-header';
 
+        // The swatch opens a style picker: colour plus every style row of
+        // the series (symbol, size, border, chart-type rows), built fresh on
+        // each open so it shows the current values.
         const swatch = edColorSwatch(d.getColor(), (e) => {
-          openColorPicker(e, d.getColor(), (c) => {
+          this._closeSeriesPicker();
+          const { rows: content, targets } = this._seriesStyleContent(d, t, tm, onUpdate, onChange, () => paintSeriesSwatch(swatch, d));
+          const picker = openColorPicker(e, d.getColor(), (c) => {
             d.setColor(c);
-            swatch.style.background = c;
+            paintSeriesSwatch(swatch, d);
             onChange();
+          }, {
+            ...(content.length ? { content } : {}),
+            ...(targets.length ? { targets, mainLabel: tm('color') } : {}),
+            onClose: () => { if (this._seriesPicker === picker) this._seriesPicker = null; },
           });
+          this._seriesPicker = picker;
+          this._seriesPickerIndex = di;
         });
+        paintSeriesSwatch(swatch, d);
 
         const nameInp = document.createElement('input');
         nameInp.value = d.getName();
@@ -484,54 +499,14 @@ export default class ChartBase {
         header.appendChild(eyeBtn);
         item.appendChild(header);
 
-        // Marker / appearance detail controls
-        const details = document.createElement('div');
-        details.className = 'dmike-chart-ed-series-details';
-
-        if (typeof d.getSymbol === 'function') {
-          details.appendChild(edSelectRow(tm('symbol'), markerSymbolOptions(tm), d.getSymbol() || 'circle', (v) => {
-            d.setSymbol(v);
-            onChange();
-          }));
+        // Chart-type rows that are not style (e.g. the normal curve switch)
+        const rows = this._seriesDetailRows(d, t, onUpdate, onChange);
+        if (rows.length) {
+          const details = document.createElement('div');
+          details.className = 'dmike-chart-ed-series-details';
+          for (const el of rows) details.appendChild(el);
+          item.appendChild(details);
         }
-        if (typeof d.getSize === 'function') {
-          details.appendChild(edRangeRow(tm('size'), d.getSize() ?? 8, (v) => {
-            d.setSize(v);
-            onChange();
-          }, 0, 24, 1));
-        }
-        // Fill color row (more detailed than the header swatch)
-        {
-          const fillCol = d.getColor();
-          const { el: fillRow, swatch: fillSw } = edColorPair(tm('color'), fillCol, (e) => {
-            openColorPicker(e, d.getColor(), (c) => {
-              d.setColor(c);
-              fillSw.style.background = c;
-              swatch.style.background = c;
-              onChange();
-            });
-          });
-          details.appendChild(fillRow);
-        }
-        if (typeof d.getStroke === 'function') {
-          const strokeCol = d.getStroke();
-          const { el: strokeRow, swatch: strokeSw } = edColorPair(tm('stroke'), strokeCol, (e) => {
-            openColorPicker(e, d.getStroke(), (c) => {
-              d.setStroke(c);
-              strokeSw.style.background = c;
-              onChange();
-            });
-          });
-          details.appendChild(strokeRow);
-        }
-        if (typeof d.getStrokeWidth === 'function') {
-          details.appendChild(edRangeRow(tm('strokeWidth'), d.getStrokeWidth() ?? 1, (v) => {
-            d.setStrokeWidth(v);
-            onChange();
-          }, 0, 6, 0.5));
-        }
-
-        item.appendChild(details);
         sec.appendChild(item);
         this._seriesItemEls.push(item);
       }
@@ -542,6 +517,139 @@ export default class ChartBase {
     if (typeof this._buildTypeEditor === 'function') {
       this._buildTypeEditor(inner, t, onUpdate, onChange);
     }
+  }
+
+  /**
+   * State of the open series style picker, to reopen it after a rebuild:
+   * series index, colour target, position and the focused control.
+   * @private
+   * @returns {?{ index: number, target: string, left: string, top: string, focus: number, caret: ?number[] }}
+   */
+  _captureSeriesPicker() {
+    const picker = this._seriesPicker;
+    if (!picker?.popup) return null;
+    const FOCUSABLE = 'input, select, textarea, button';
+    const active = document.activeElement;
+    const focus = active && picker.popup.contains(active) ? [...picker.popup.querySelectorAll(FOCUSABLE)].indexOf(active) : -1;
+    const caret = focus >= 0 && typeof active.selectionStart === 'number' ? [active.selectionStart, active.selectionEnd] : null;
+    return { index: this._seriesPickerIndex, target: picker.activeTarget(), left: picker.popup.style.left, top: picker.popup.style.top, focus, caret };
+  }
+
+  /**
+   * Reopen the series style picker captured by `_captureSeriesPicker` on the
+   * rebuilt editor: same series, colour target, position and focus. The new
+   * picker's rows close over the new series objects.
+   * @private
+   * @param {ReturnType<ChartBase['_captureSeriesPicker']>} state
+   */
+  _reopenSeriesPicker(state) {
+    const swatch = this._seriesItemEls?.[state.index]?.querySelector('.dmike-chart-ed-series-header .dmike-chart-ed-color-swatch');
+    if (!swatch) return;
+    swatch.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    const picker = this._seriesPicker;
+    if (!picker?.popup) return;
+    picker.selectTarget(state.target);
+    picker.popup.style.left = state.left;
+    picker.popup.style.top = state.top;
+    const next = state.focus >= 0 ? picker.popup.querySelectorAll('input, select, textarea, button')[state.focus] : null;
+    if (!next) return;
+    next.focus({ preventScroll: true });
+    if (state.caret && typeof next.setSelectionRange === 'function') { try { next.setSelectionRange(...state.caret); } catch { /* field type without selection */ } }
+  }
+
+  /** Close the open series style picker, if any (editor rebuilt, chart destroyed). */
+  _closeSeriesPicker() {
+    const picker = this._seriesPicker;
+    this._seriesPicker = null;
+    picker?.close();
+  }
+
+  /**
+   * Style picker content of one series. Rows: symbol, size, border width
+   * (each when the descriptor has it), then the chart-type rows from
+   * `_seriesStyleRows`. Colour targets the picker channels can switch to:
+   * the border colour (when the descriptor has it), then the chart-type
+   * targets from `_seriesColorTargets`.
+   * @param {object} d - series descriptor
+   * @param {function(string): string} t - chart.editor.<key> lookup
+   * @param {function(string): string} tm - chart.editor.marker.<key> lookup
+   * @param {function} onUpdate
+   * @param {function} onChange
+   * @param {function} repaint - repaints the series swatch (border changed)
+   * @returns {{ rows: HTMLElement[], targets: { key: string, label: string, get: function, set: function }[] }}
+   */
+  _seriesStyleContent(d, t, tm, onUpdate, onChange, repaint) {
+    const rows = [];
+    const targets = [];
+    if (typeof d.getSymbol === 'function') {
+      rows.push(edSelectRow(tm('symbol'), markerSymbolOptions(tm), d.getSymbol() || 'circle', (v) => {
+        d.setSymbol(v);
+        onChange();
+      }));
+    }
+    if (typeof d.getSize === 'function') {
+      rows.push(edRangeRow(tm('size'), d.getSize() ?? 8, (v) => {
+        d.setSize(v);
+        onChange();
+      }, 0, 24, 1));
+    }
+    if (typeof d.getStroke === 'function') {
+      targets.push({
+        key: 'stroke', label: tm('stroke'),
+        get: () => d.getStroke() || 'rgba(0,0,0,1)',
+        set: (c) => { d.setStroke(c); repaint(); onChange(); },
+      });
+    }
+    if (typeof d.getStrokeWidth === 'function') {
+      rows.push(edRangeRow(tm('strokeWidth'), d.getStrokeWidth() ?? 1, (v) => {
+        d.setStrokeWidth(v);
+        repaint();
+        onChange();
+      }, 0, 6, 0.5));
+    }
+    rows.push(...this._seriesStyleRows(d, t, onUpdate, onChange));
+    targets.push(...this._seriesColorTargets(d, t, onChange));
+    return { rows, targets };
+  }
+
+  /**
+   * Chart-type colour targets of one series (pattern colour, connecting line
+   * colour, …): the style picker's channels switch to them, no nested picker.
+   * @param {object} _d - series descriptor
+   * @param {function(string): string} _t - chart.editor.<key> lookup
+   * @param {function} _onChange - re-render, keep the editor DOM, notify
+   * @returns {{ key: string, label: string, get: () => string, set: (c: string) => void }[]}
+   */
+  _seriesColorTargets(_d, _t, _onChange) {
+    return [];
+  }
+
+  /**
+   * Chart-type style rows for one series (pattern, connecting line, …),
+   * shown in the series' style picker after the generic rows (symbol, size,
+   * border). Override instead of reaching into the built editor DOM.
+   * @param {object} _d - series descriptor from `_getSeriesDescriptors()`
+   * @param {function(string): string} _t - chart.editor.<key> lookup
+   * @param {function} _onUpdate - re-render and rebuild the editor
+   * @param {function} _onChange - re-render, keep the editor DOM, notify
+   * @returns {HTMLElement[]}
+   */
+  _seriesStyleRows(_d, _t, _onUpdate, _onChange) {
+    return [];
+  }
+
+  /**
+   * Chart-type editor rows for one series that are not style (e.g. a switch
+   * for the normal curve), shown in a detail box below the series header.
+   * Override instead of reaching into the built editor DOM.
+   * @param {object} _d - series descriptor from `_getSeriesDescriptors()`
+   * @param {function(string): string} _t - chart.editor.<key> lookup
+   * @param {function} _onUpdate - re-render and rebuild the editor
+   * @param {function} _onChange - re-render, keep the editor DOM, notify
+   * @returns {HTMLElement[]}
+   */
+  _seriesDetailRows(_d, _t, _onUpdate, _onChange) {
+    return [];
   }
 
   /**
@@ -823,21 +931,23 @@ export default class ChartBase {
   // ── Axis Bounds ──────────────────────────────────────────────────
 
   /**
-   * Reference lines to draw: the module's computed ones, then the editor's.
+   * Reference lines to draw: the module's computed ones, then the editor's,
+   * without the ones hidden by their eye in the editor.
    * @protected
    * @returns {Array<Object>}
    */
   _allRefLines() {
-    return [...(this.config.moduleRefLines || []), ...(this.config.refLines || [])];
+    return [...(this.config.moduleRefLines || []), ...(this.config.refLines || [])].filter(l => !l.hidden);
   }
 
   /**
-   * Reference areas to draw: the module's computed ones, then the editor's.
+   * Reference areas to draw: the module's computed ones, then the editor's,
+   * without the ones hidden by their eye in the editor.
    * @protected
    * @returns {Array<Object>}
    */
   _allRefAreas() {
-    return [...(this.config.moduleRefAreas || []), ...(this.config.refAreas || [])];
+    return [...(this.config.moduleRefAreas || []), ...(this.config.refAreas || [])].filter(a => !a.hidden);
   }
 
   /** @private */
@@ -1293,14 +1403,46 @@ export default class ChartBase {
   }
 
   /**
-   * Font box of the axis titles and the tick labels (what the browser lays
-   * the text out in), measured on an offscreen canvas.
+   * Font size of the chart title in px: the editor's `titleSize`, else the
+   * default from the settings (`context.fontDefaults`), else 15 — the editor's
+   * "Automatic" deletes `titleSize`.
+   * @protected
+   * @returns {number}
+   */
+  _titleSize() {
+    return Number(this.config.titleSize) || Number(this.context?.fontDefaults?.titleSize) || 15;
+  }
+
+  /**
+   * Colour of the tick and category labels: the editor's `tickColor`, else
+   * the secondary theme text colour. Tick marks keep the axis colour.
+   * @protected
+   * @returns {string}
+   */
+  _tickTextColor() {
+    return this.config.tickColor || resolveColor('var(--color-text-secondary)');
+  }
+
+  /**
+   * Font size of an axis title in px: the axis' own size from the editor
+   * (`xLabelSize` / `yLabelSize`), else the shared `labelSize`, else 12.
+   * @protected
+   * @param {'x'|'y'} axis
+   * @returns {number}
+   */
+  _axisLabelSize(axis) {
+    return Number(this.config[`${axis}LabelSize`]) || Number(this.config.labelSize) || 12;
+  }
+
+  /**
+   * Font box of the y axis title (all callers place a y title) and the tick
+   * labels (what the browser lays the text out in), measured on an offscreen canvas.
    * @protected
    * @returns {{ascent:number, descent:number, tickDescent:number}}
    */
   _axisTitleMetrics() {
     const ctx = document.createElement('canvas').getContext('2d');
-    const ls = Number(this.config.labelSize) || 12;
+    const ls = this._axisLabelSize('y');
     const ts = Number(this.config.tickSize) || 11;
     ctx.font = `600 ${ls}px ${FONT_MAIN}`;
     const m = ctx.measureText('Ag');
@@ -1404,6 +1546,7 @@ export default class ChartBase {
     const textPrimary = get('--color-text-primary') || '#1a1a2e';
     const textSecondary = get('--color-text-secondary') || '#5a6270';
     const tickColor = textSecondary;
+    const tickTextColor = this.config.tickColor || textSecondary;
 
     // Embed style for font-family (survives export)
     const styleEl = svgEl('style', {}, svg);
@@ -1591,7 +1734,7 @@ export default class ChartBase {
         if (!keep.has(i)) return;
         svgText(labels[i], {
           x, y: pa.y + pa.h + 18,
-          'text-anchor': 'middle', 'font-size': `${this.config.tickSize  }px`, fill: tickColor,
+          'text-anchor': 'middle', 'font-size': `${this.config.tickSize  }px`, fill: tickTextColor,
           'font-family': FONT_MONO, class: 'tick-label'
         }, svg);
       });
@@ -1604,7 +1747,7 @@ export default class ChartBase {
         svgEl('line', { x1: pa.x - 5, y1: y, x2: pa.x, y2: y, stroke: tickColor, 'stroke-width': 1 }, svg);
         svgText(this._axisTickLabel(v, 'y'), {
           x: pa.x - 10, y: y + 4,
-          'text-anchor': 'end', 'font-size': `${this.config.tickSize  }px`, fill: tickColor,
+          'text-anchor': 'end', 'font-size': `${this.config.tickSize  }px`, fill: tickTextColor,
           'font-family': FONT_MONO, class: 'tick-label'
         }, svg);
       });
@@ -1615,7 +1758,7 @@ export default class ChartBase {
     if (xExp) {
       svgText(xExp, {
         x: pa.x + pa.w + 4, y: pa.y + pa.h + 18,
-        'text-anchor': 'start', 'font-size': `${this.config.tickSize}px`, fill: tickColor,
+        'text-anchor': 'start', 'font-size': `${this.config.tickSize}px`, fill: tickTextColor,
         'font-family': FONT_MONO, class: 'dmike-chart-axis-exp', 'data-axis': 'x',
       }, svg);
     }
@@ -1623,7 +1766,7 @@ export default class ChartBase {
     if (yExp) {
       svgText(yExp, {
         x: pa.x - 10, y: pa.y - 6,
-        'text-anchor': 'end', 'font-size': `${this.config.tickSize}px`, fill: tickColor,
+        'text-anchor': 'end', 'font-size': `${this.config.tickSize}px`, fill: tickTextColor,
         'font-family': FONT_MONO, class: 'dmike-chart-axis-exp', 'data-axis': 'y',
       }, svg);
     }
@@ -1632,7 +1775,8 @@ export default class ChartBase {
     if (this.config.showTitle !== false && this.config.title) {
       svgText(this.config.title, {
         x: this._titleX(pa, size), y: 26,
-        'text-anchor': 'middle', 'font-size': `${this.config.titleSize  }px`, 'font-weight': '700', fill: textPrimary,
+        'text-anchor': 'middle', 'font-size': `${this._titleSize()}px`, 'font-weight': '700',
+        fill: this.config.titleColor || textPrimary,
         'font-family': FONT_MAIN
       }, svg);
     }
@@ -1641,7 +1785,8 @@ export default class ChartBase {
     if (this.config.showXLabel !== false && this.config.xLabel) {
       svgText(this.config.xLabel, {
         x: pa.x + pa.w / 2, y: pa.y + pa.h + (this._getBottomTickGutter() > 0 ? 46 : 20) + this._getBottomExtra(),
-        'text-anchor': 'middle', 'font-size': `${this.config.labelSize  }px`, 'font-weight': '600', fill: textPrimary,
+        'text-anchor': 'middle', 'font-size': `${this._axisLabelSize('x')}px`, 'font-weight': '600',
+        fill: this.config.xLabelColor || textPrimary,
         'font-family': FONT_MAIN
       }, svg);
     }
@@ -1651,7 +1796,8 @@ export default class ChartBase {
       const yTitleX = this._yTitleX(pa);
       svgText(this.config.yLabel, {
         x: yTitleX, y: pa.y + pa.h / 2,
-        'text-anchor': 'middle', 'font-size': `${this.config.labelSize  }px`, 'font-weight': '600', fill: textPrimary,
+        'text-anchor': 'middle', 'font-size': `${this._axisLabelSize('y')}px`, 'font-weight': '600',
+        fill: this.config.yLabelColor || textPrimary,
         'font-family': FONT_MAIN,
         transform: `rotate(-90, ${yTitleX}, ${pa.y + pa.h / 2})`
       }, svg);
@@ -1816,7 +1962,7 @@ export default class ChartBase {
   _titleX(pa, size) {
     const plotCentre = pa.x + pa.w / 2;
     const ctx = document.createElement('canvas').getContext('2d');
-    const fs = Number(this.config.titleSize) || 15;
+    const fs = this._titleSize();
     ctx.font = `700 ${fs}px ${FONT_MAIN}`;
     const half = ctx.measureText(String(this.config.title)).width / 2;
     const fits = plotCentre - half >= 0 && plotCentre + half <= size.w;
@@ -1889,7 +2035,10 @@ export default class ChartBase {
 
   /** @private */
   _drawLegend(svg, pa, size, textColor) {
-    const items = this._legendEntries();
+    // Entries the editor's eye left out (config.legendHidden) are not drawn;
+    // the legend width still counts them, like hidden series.
+    const hidden = Array.isArray(this.config.legendHidden) ? this.config.legendHidden : [];
+    const items = this._legendEntries().filter(e => !hidden.includes(e.key));
 
     const lx = pa.x + pa.w + 12 + (this._xExpReserve || 0);
     const ly = pa.y + 4;
@@ -2149,7 +2298,29 @@ export default class ChartBase {
 
   // ── Popout ──────────────────────────────────────────────────────
 
-  _openPopout() {
+  /**
+   * Open or close the editor panel (only ever shown inside the popout).
+   * @private
+   * @param {boolean} open
+   */
+  _setEditorOpen(open) {
+    this._editorOpen = open;
+    this._editorPanel.classList.toggle('dmike-chart-editor--open', open);
+    if (open) this._buildEditor();
+    // Re-render after CSS transition (320ms)
+    setTimeout(() => this.render(), 340);
+    if (typeof this.config.onEditorToggle === 'function') {
+      this.config.onEditorToggle(open, this._editorInner);
+    }
+  }
+
+  /**
+   * Open the chart in the maximized popout window.
+   * @private
+   * @param {Object} [options]
+   * @param {boolean} [options.withEditor=false] - Open the editor panel right away
+   */
+  _openPopout({ withEditor = false } = {}) {
     if (!this._svg) return;
     if (this._popoutOpen) return;
     this._popoutOpen = true;
@@ -2218,15 +2389,7 @@ export default class ChartBase {
       onExportSVG: () => this.exportSVG(),
       onExportCSV: () => this.exportCSV(),
       onExportXLSX: () => this.exportXLSX(),
-      onEditorToggle: (open) => {
-        this._editorOpen = open;
-        this._editorPanel.classList.toggle('dmike-chart-editor--open', open);
-        if (open) this._buildEditor();
-        setTimeout(() => this.render(), 340);
-        if (typeof this.config.onEditorToggle === 'function') {
-          this.config.onEditorToggle(open, this._editorInner);
-        }
-      },
+      onEditorToggle: (open) => this._setEditorOpen(open),
     });
     popModebar.setMode(this._interactionMode);
     wrap.appendChild(popModebar.el);
@@ -2261,6 +2424,10 @@ export default class ChartBase {
     ro.observe(svgWrap);
 
     this._viewState = null;
+    if (withEditor) {
+      popModebar.setEditorOpen(true);
+      this._setEditorOpen(true);
+    }
     requestAnimationFrame(() => this.render());
 
     // ── Drag title bar ──
@@ -2354,7 +2521,8 @@ export default class ChartBase {
   /**
    * Rebuild the editor panel from the current config, only while it is open.
    * Call after `update()` replaced config objects the editor rows close over
-   * (series, reference lines), so later edits reach the new objects.
+   * (series, reference lines), so later edits reach the new objects. An open
+   * series style picker is reopened on the same series, target and focus.
    */
   refreshEditor() {
     if (!this._editorOpen) return;
@@ -2366,7 +2534,10 @@ export default class ChartBase {
     const label = (el) => (el.closest('label') ?? el.parentElement)?.textContent?.trim() ?? '';
     const was = index >= 0 ? { tag: active.tagName, type: active.type, label: label(active) } : null;
     const caret = index >= 0 && typeof active.selectionStart === 'number' ? [active.selectionStart, active.selectionEnd] : null;
+    // An open series style picker survives the rebuild (a module replot must not close it under the user).
+    const picker = this._captureSeriesPicker();
     this._buildEditor();
+    if (picker) this._reopenSeriesPicker(picker);
     const next = index >= 0 ? inner.querySelectorAll(FOCUSABLE)[index] : null;
     // Erscheint vor dem Feld eine Zeile, trifft der Index ein anderes Feld: dann lieber keinen Fokus setzen.
     if (!next || next.tagName !== was.tag || next.type !== was.type || label(next) !== was.label) return;
@@ -2387,6 +2558,7 @@ export default class ChartBase {
    * Clean up: disconnect ResizeObserver, remove DOM, release references.
    */
   destroy() {
+    this._closeSeriesPicker();
     if (this._resizeObserver) {
       this._resizeObserver.disconnect();
       this._resizeObserver = null;

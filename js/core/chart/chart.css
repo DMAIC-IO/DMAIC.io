@@ -548,6 +548,12 @@ button.dmike-chart-ed-section-title:focus-visible {
   border-color: var(--color-accent);
 }
 
+/* Entry left out of the legend (eye off): dimmed, still reorderable. */
+.dmike-chart-ed-legend-row.is-hidden .dmike-chart-ed-legend-swatch,
+.dmike-chart-ed-legend-row.is-hidden .dmike-chart-ed-legend-label {
+  opacity: 0.45;
+}
+
 .dmike-chart-ed-legend-handle {
   color: var(--color-text-tertiary);
 }
@@ -640,6 +646,47 @@ button.dmike-chart-ed-section-title:focus-visible {
   min-width: 62px;
 }
 
+/* Thin rule between groups inside one editor section. */
+.dmike-chart-ed-divider {
+  border: 0;
+  border-top: var(--border-width) solid var(--color-border-secondary);
+  margin: var(--spacing-sm) 0;
+}
+
+/* Two controls side by side (ticks | grid lines, decimals | exponent). */
+.dmike-chart-ed-pair-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-s);
+}
+
+.dmike-chart-ed-pair-row > * {
+  flex: 1 1 0;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.dmike-chart-ed-pair-row .dmike-chart-ed-inline-row label {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.dmike-chart-ed-pair-row .dmike-chart-ed-inline-row input,
+.dmike-chart-ed-pair-row .dmike-chart-ed-inline-row select {
+  min-width: 0;
+}
+
+/* Plot size: width × height side by side in one row. */
+.dmike-chart-ed-size-row input {
+  min-width: 0;
+}
+
+.dmike-chart-ed-size-times {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+}
+
 .dmike-chart-ed-inline-row input,
 .dmike-chart-ed-inline-row select {
   flex: 1;
@@ -676,6 +723,28 @@ button.dmike-chart-ed-section-title:focus-visible {
   padding: 0 var(--spacing-s);
 }
 
+/* Text style swatch: square in the text colour with an "A"; opens colour + font size. */
+.dmike-chart-ed-text-swatch {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: var(--border-radius-sm);
+  border: var(--border-width) solid var(--color-border-secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  background: var(--color-bg-primary);
+  color: var(--text-swatch-color, var(--color-text-primary));
+}
+
+.dmike-chart-ed-text-swatch:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
 .dmike-chart-ed-color-swatch {
   width: 22px;
   height: 22px;
@@ -684,6 +753,11 @@ button.dmike-chart-ed-section-title:focus-visible {
   cursor: pointer;
   flex-shrink: 0;
   position: relative;
+}
+
+/* Series swatch with a frame: the border shows the series' border colour */
+.dmike-chart-ed-color-swatch--framed {
+  box-sizing: border-box;
 }
 
 /* Color pair (label + swatch) */
@@ -813,6 +887,11 @@ button.dmike-chart-ed-section-title:focus-visible {
   border-top: var(--border-width) solid var(--color-border-secondary);
 }
 
+/* A series without further detail controls shows no empty box. */
+.dmike-chart-ed-series-details:empty {
+  display: none;
+}
+
 /* Subsection title */
 .dmike-chart-ed-subsection-title {
   font-size: var(--font-size-xs);
@@ -821,6 +900,13 @@ button.dmike-chart-ed-section-title:focus-visible {
   padding-top: var(--spacing-sm);
   border-top: var(--border-width) solid var(--color-border-secondary);
   color: var(--color-text-primary);
+}
+
+/* The first subsection right under the section title needs no rule. */
+.dmike-chart-ed-section-title + .dmike-chart-ed-subsection > .dmike-chart-ed-subsection-title {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
 }
 
 /* Inline editor (toggleable detail section) */
@@ -851,26 +937,30 @@ button.dmike-chart-ed-section-title:focus-visible {
   gap: var(--spacing-s);
 }
 
-.dmike-chart-ed-ref-color {
-  width: 4px;
-  height: 26px;
-  border-radius: 2px;
-  flex-shrink: 0;
-}
-
-.dmike-chart-ed-ref-info {
+/* Reference line name input in the header, styled like the series name. */
+.dmike-chart-ed-ref-header input {
   flex: 1;
-}
-
-.dmike-chart-ed-ref-info .name {
-  font-weight: var(--font-weight-semibold);
+  min-width: 0;
+  height: 26px;
+  border: var(--border-width) solid transparent;
+  border-radius: var(--border-radius-sm);
+  padding: 0 var(--spacing-s);
+  font-size: var(--font-size-sm);
+  font-family: var(--font-family);
+  background: transparent;
   color: var(--color-text-primary);
+  outline: none;
+  transition: all 0.15s;
 }
 
-.dmike-chart-ed-ref-info .detail {
-  color: var(--color-text-tertiary);
-  font-size: var(--font-size-xs);
-  margin-top: 1px;
+.dmike-chart-ed-ref-header input:hover {
+  border-color: var(--color-border-secondary);
+  background: var(--color-bg-primary);
+}
+
+.dmike-chart-ed-ref-header input:focus {
+  border-color: var(--color-accent);
+  background: var(--color-bg-primary);
 }
 
 /* Icon button (edit/delete) */
@@ -939,6 +1029,63 @@ button.dmike-chart-ed-section-title:focus-visible {
   box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
   padding: var(--spacing-m);
   width: 240px;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+}
+
+/* Colour targets of a style picker (fill, border, pattern, line) */
+.dmike-chart-ed-cp-targets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+  margin-bottom: var(--spacing-s);
+}
+
+.dmike-chart-ed-cp-target {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: 2px var(--spacing-s);
+  border: var(--border-width) solid var(--color-border-secondary);
+  border-radius: var(--border-radius-sm);
+  background: var(--color-bg-primary);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+}
+
+.dmike-chart-ed-cp-target[aria-pressed="true"] {
+  border-color: var(--color-accent-primary, var(--color-text-primary));
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.dmike-chart-ed-cp-target-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: var(--border-width) solid var(--color-border-secondary);
+  flex-shrink: 0;
+}
+
+/* Editor rows inside a style picker (series: symbol, size, pattern, …) */
+.dmike-chart-ed-cp-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  min-width: 0;
+}
+
+/* A range input has an intrinsic minimum width (~130 px): without min-width: 0
+   label + slider + value overflow the 240 px picker to the right. */
+.dmike-chart-ed-cp-content .dmike-slider-row .dmike-slider {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Chart-type blocks (connecting line) align with the other picker rows. */
+.dmike-chart-ed-cp-content .dmike-chart-ed-series-detail {
+  padding: 0;
 }
 
 .dmike-chart-ed-cp-preview {
@@ -1009,6 +1156,40 @@ button.dmike-chart-ed-section-title:focus-visible {
   color: var(--color-text-tertiary);
   width: 14px;
   text-align: center;
+}
+
+.dmike-chart-ed-cp-extra {
+  border-top: var(--border-width) solid var(--color-border-secondary);
+  padding-top: var(--spacing-s);
+  margin-top: var(--spacing-s);
+}
+
+.dmike-chart-ed-cp-select {
+  width: 100%;
+  padding: var(--spacing-xs) var(--spacing-s);
+  border: var(--border-width) solid var(--color-border-primary);
+  border-radius: var(--border-radius-sm);
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+}
+
+.dmike-chart-ed-cp-extra-label {
+  display: block;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-tertiary);
+  margin-bottom: var(--spacing-xs);
+}
+
+.dmike-chart-ed-cp-slider-row .dmike-slider {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.dmike-chart-ed-cp-auto {
+  width: 100%;
+  margin-top: var(--spacing-s);
 }
 
 .dmike-chart-ed-cp-val {

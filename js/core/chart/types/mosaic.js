@@ -139,7 +139,7 @@ export default class MosaicChart extends ChartBase {
         y: plotArea.y + plotArea.h + 14,
         'text-anchor': 'middle',
         'font-size': `${this.config.tickSize || 11}px`,
-        fill: resolveColor('var(--color-text-secondary)'),
+        fill: this._tickTextColor(),
       }, svg);
 
       cursorX += colW + colGap;

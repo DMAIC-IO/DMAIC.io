@@ -85,37 +85,43 @@ export function edSection(title, opts = {}) {
 }
 
 /**
- * Legend section: the show-legend checkbox and — while the legend is shown
- * and has two or more entries — the entry order, reorderable by drag & drop
- * and by up/down buttons.
+ * Legend section: the show-legend checkbox, the legend font size and —
+ * while the legend is shown — the entry order, reorderable by drag & drop
+ * and by up/down buttons, with an eye per entry to drop it from the legend.
  * @param {{ show: boolean, entries: Array<{key: string, label: string, color?: string}>,
- *   onToggle: function(boolean): void, onReorder: function(string[]): void }} opts
- *   entries in current order; onReorder is called with the new key list
+ *   hidden?: string[], size?: number,
+ *   onToggle: function(boolean): void, onReorder: function(string[]): void,
+ *   onToggleEntry?: function(string): void, onSize?: function(number): void }} opts
+ *   entries in current order; hidden lists the keys left out of the legend;
+ *   onReorder is called with the new key list, onToggleEntry with the key
+ *   whose eye was clicked; onSize after each slider move (no editor rebuild)
  * @param {function(string): string} t - editor translation function
  * @returns {HTMLElement}
  */
-export function edLegendSection({ show, entries, onToggle, onReorder }, t) {
+export function edLegendSection({ show, entries, hidden = [], size, onToggle, onReorder, onToggleEntry, onSize }, t) {
   const sec = edSection(t('legend'));
   sec.dataset.edSection = 'legend';
   sec.appendChild(edCheckboxRow(t('showLegend'), show, onToggle, 'showLegend'));
-  if (show && entries.length >= 2) sec.appendChild(edLegendOrderList(entries, onReorder, t));
+  if (onSize) {
+    sec.appendChild(edRangeRow(t('legendFontSize'), size ?? 11, onSize, FONT_SIZE_MIN, FONT_SIZE_MAX, 1));
+  }
+  if (show && entries.length >= 1) sec.appendChild(edLegendOrderList(entries, hidden, onReorder, onToggleEntry, t));
   return sec;
 }
 
 /**
- * Legend order block: a caption and one row per legend entry.
+ * Legend order block: one row per legend entry (no caption), each ending
+ * with an eye that shows or hides the entry in the legend.
  * @param {Array<{key: string, label: string, color?: string}>} entries - in current order
+ * @param {string[]} hidden - keys of the entries left out of the legend
  * @param {function(string[]): void} onReorder - called with the new key list
+ * @param {function(string): void} [onToggleEntry] - called with the entry key
  * @param {function(string): string} t - editor translation function
  * @returns {HTMLElement}
  */
-function edLegendOrderList(entries, onReorder, t) {
+function edLegendOrderList(entries, hidden, onReorder, onToggleEntry, t) {
   const sec = document.createElement('div');
   sec.dataset.edSection = 'legendOrder';
-  const caption = document.createElement('div');
-  caption.className = 'dmike-chart-ed-subsection-title';
-  caption.textContent = t('legendOrder');
-  sec.appendChild(caption);
   const keys = entries.map(e => e.key);
   const move = (from, to) => {
     if (from === to || from < 0 || to < 0 || from >= keys.length || to >= keys.length) return;
@@ -152,9 +158,18 @@ function edLegendOrderList(entries, onReorder, t) {
       b.addEventListener('click', () => move(i, to));
       return b;
     };
+    const visible = !hidden.includes(entry.key);
+    row.classList.toggle('is-hidden', !visible);
+    const eye = edVisToggle(visible, () => onToggleEntry?.(entry.key));
+    eye.type = 'button';
+    eye.dataset.key = 'legendVisible';
+    eye.title = t('legendEntryVisible');
+    eye.setAttribute('aria-label', t('legendEntryVisible'));
+    setVisToggle(eye, visible);
     row.append(handle, swatch, label,
       btn('up', 'nav.arrow-up', t('moveUp'), i === 0, i - 1),
-      btn('down', 'nav.arrow-down', t('moveDown'), i === entries.length - 1, i + 1));
+      btn('down', 'nav.arrow-down', t('moveDown'), i === entries.length - 1, i + 1),
+      eye);
     row.addEventListener('dragstart', (e) => {
       dragFrom = i;
       row.classList.add('is-dragging');
@@ -203,6 +218,20 @@ export function edCheckboxRow(label, checked, onChange, key) {
   lbl.appendChild(inp);
   lbl.appendChild(document.createTextNode(label));
   return lbl;
+}
+
+/**
+ * Put two controls (checkbox rows or label + input rows) side by side in one
+ * row, each taking half the width.
+ * @param {HTMLElement} left
+ * @param {HTMLElement} right
+ * @returns {HTMLElement}
+ */
+function edPairRow(left, right) {
+  const r = document.createElement('div');
+  r.className = 'dmike-chart-ed-pair-row';
+  r.append(left, right);
+  return r;
 }
 
 /**
@@ -355,6 +384,71 @@ export function edColorSwatch(color, onClick) {
 }
 
 /**
+ * Paint a series swatch: fill colour as background, and — when the series has
+ * a border (`getStroke`) — its border colour and width as the frame (at most
+ * 3 px; no border shows a dashed neutral frame).
+ * @param {HTMLElement} swatch
+ * @param {{ getColor: function, getStroke?: function, getStrokeWidth?: function }} d - series descriptor
+ */
+export function paintSeriesSwatch(swatch, d) {
+  swatch.style.background = d.getColor();
+  if (typeof d.getStroke !== 'function') return;
+  swatch.classList.add('dmike-chart-ed-color-swatch--framed');
+  const w = typeof d.getStrokeWidth === 'function' ? Number(d.getStrokeWidth() ?? 1) : 1;
+  const stroke = d.getStroke();
+  if (w > 0 && stroke) {
+    swatch.style.borderWidth = `${Math.min(3, Math.max(1, Math.round(w)))}px`;
+    swatch.style.borderStyle = 'solid';
+    swatch.style.borderColor = stroke;
+  } else {
+    swatch.style.borderWidth = '1px';
+    swatch.style.borderStyle = 'dashed';
+    swatch.style.borderColor = 'var(--color-border-secondary)';
+  }
+}
+
+/** Text colour of the current theme as an rgb() string (start colour of a text style picker). */
+function themeTextColor(themeVar = '--color-text-primary') {
+  const probe = document.createElement('div');
+  probe.style.color = `var(${themeVar})`;
+  probe.style.display = 'none';
+  document.body.appendChild(probe);
+  const c = getComputedStyle(probe).color;
+  probe.remove();
+  return c || 'rgba(0,0,0,1)';
+}
+
+/**
+ * Paint a text style swatch: the letter in the text colour (theme text colour
+ * when unset) on the neutral editor background. Sets `--text-swatch-color`.
+ * @param {HTMLElement} swatch
+ * @param {string} [color] - rgba() string, unset = theme
+ * @param {string} [themeVar] - custom property of the theme colour (default `--color-text-primary`)
+ */
+function paintTextStyleSwatch(swatch, color, themeVar = '--color-text-primary') {
+  swatch.style.setProperty('--text-swatch-color', color || `var(${themeVar})`);
+}
+
+/**
+ * Create a text style swatch: an "A" in the text colour.
+ * A click opens what `onClick` decides — usually the colour picker with a
+ * font size slider.
+ * @param {string} [color] - rgba() string, unset = theme text colour
+ * @param {function} onClick
+ * @param {string} [themeVar] - custom property of the theme colour (default `--color-text-primary`)
+ * @returns {HTMLButtonElement}
+ */
+export function edTextStyleSwatch(color, onClick, themeVar) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'dmike-chart-ed-text-swatch';
+  btn.textContent = 'A';
+  paintTextStyleSwatch(btn, color, themeVar);
+  btn.addEventListener('click', onClick);
+  return btn;
+}
+
+/**
  * Create a visibility toggle button (eye icon).
  * @param {boolean} visible
  * @param {function} onClick
@@ -419,33 +513,101 @@ export function edBtnAdd(label, onClick) {
 // ── Composite Section Builders ───────────────────────────────
 
 /**
- * Build the title section: show/hide toggle + custom title text.
+ * Text style swatch bound to config keys: the swatch shows `config[colorKey]`
+ * and opens the colour picker, which writes that colour and — with a
+ * `sizeKey` — holds a font size slider for `config[sizeKey]` (start value
+ * `sizeFallback` while unset). The picker's "Automatic" button deletes both
+ * keys, so the theme colour and the default size apply again.
+ * @param {Object} config - Mutated in-place
+ * @param {{ colorKey: string, sizeKey?: string|null, sizeFallback?: number, sizeLabel?: string, styleKey: string }} keys
+ *   `styleKey` names the swatch (`data-key`, i18n key of its label)
+ * @param {function} onUpdate - Called after config is mutated
+ * @param {function} t
+ * @param {function} [pick] - replaces openColorPicker (tests)
+ * @returns {HTMLButtonElement}
+ */
+function edTextStyleControl(config, { colorKey, sizeKey, sizeFallback = 12, sizeLabel, styleKey, themeVar }, onUpdate, t, pick = openColorPicker) {
+  const swatch = edTextStyleSwatch(config[colorKey], (e) => {
+    const slider = sizeKey ? {
+      label: sizeLabel,
+      value: config[sizeKey] ?? sizeFallback,
+      min: FONT_SIZE_MIN, max: FONT_SIZE_MAX,
+      onInput: (v) => { config[sizeKey] = v; onUpdate(); },
+    } : undefined;
+    const auto = {
+      label: t('autoColor'),
+      onClick: () => {
+        delete config[colorKey];
+        if (sizeKey) delete config[sizeKey];
+        paintTextStyleSwatch(swatch, undefined, themeVar);
+        onUpdate();
+      },
+    };
+    pick(e, config[colorKey] || themeTextColor(themeVar), (c) => {
+      config[colorKey] = c;
+      paintTextStyleSwatch(swatch, c);
+      onUpdate();
+    }, { slider, auto });
+  }, themeVar);
+  swatch.dataset.key = styleKey;
+  swatch.title = t(styleKey);
+  swatch.setAttribute('aria-label', t(styleKey));
+  return swatch;
+}
+
+/**
+ * Build the title section: a text style swatch (colour `titleColor` and,
+ * with `opts.fontSize`, the font size `titleSize` in its colour picker), the
+ * title text and an eye toggle for show/hide on its right (like the series rows).
  * Mutates config in-place, calls onUpdate() after each change.
- * @param {{ showTitle: boolean, title: string }} config - Mutated in-place
+ * @param {{ showTitle: boolean, title: string, titleSize?: number, titleColor?: string }} config - Mutated in-place
  * @param {function} onUpdate - Called after config is mutated
  * @param {function} t - Translation function (key → string)
  * @param {function} [onEdit] - (key, value) after a user edit, before onUpdate
  * @param {Object} [auto] - automatic values; `auto.title` becomes the placeholder
+ * @param {{ fontSize?: boolean, openColorPicker?: function }} [opts] - fontSize: also offer
+ *   the title font size (in the swatch's picker); openColorPicker replaces the picker (tests)
  * @returns {HTMLElement}
  */
-export function edTitleSection(config, onUpdate, t, onEdit, auto = {}) {
+export function edTitleSection(config, onUpdate, t, onEdit, auto = {}, opts = {}) {
   const sec = edSection(t('title'));
-  sec.appendChild(edCheckboxRow(t('showTitle'), config.showTitle !== false, (v) => {
-    config.showTitle = v; onEdit?.('showTitle', v); onUpdate();
-  }));
   const row = document.createElement('div');
   row.className = 'dmike-chart-ed-inline-row';
-  const lbl = document.createElement('label');
-  lbl.textContent = t('titleText');
+  const swatch = edTextStyleControl(config, {
+    colorKey: 'titleColor', sizeKey: opts.fontSize ? 'titleSize' : null,
+    sizeFallback: 15, sizeLabel: t('titleFontSize'), styleKey: 'titleStyle',
+  }, onUpdate, t, opts.openColorPicker);
   const inp = document.createElement('input');
   inp.type = 'text';
   inp.value = config.title || '';
+  inp.dataset.key = 'title';
+  inp.setAttribute('aria-label', t('title'));
   inp.placeholder = auto.title || t('titlePlaceholder');
   inp.addEventListener('change', () => { config.title = inp.value; onEdit?.('title', inp.value); onUpdate(); });
-  row.appendChild(lbl);
-  row.appendChild(inp);
+  const eye = edVisToggle(config.showTitle !== false, () => {
+    const v = config.showTitle === false;
+    config.showTitle = v;
+    setVisToggle(eye, v);
+    onEdit?.('showTitle', v); onUpdate();
+  });
+  eye.type = 'button';
+  eye.dataset.key = 'showTitle';
+  eye.title = t('showTitle');
+  eye.setAttribute('aria-label', t('showTitle'));
+  setVisToggle(eye, config.showTitle !== false);
+  row.append(swatch, inp, eye);
   sec.appendChild(row);
   return sec;
+}
+
+/**
+ * Show the state of an eye toggle: icon and `aria-pressed`.
+ * @param {HTMLElement} btn - from edVisToggle
+ * @param {boolean} visible
+ */
+function setVisToggle(btn, visible) {
+  btn.replaceChildren(icon(visible ? 'action.show' : 'action.hide'));
+  btn.setAttribute('aria-pressed', String(visible));
 }
 
 /** Bounds of every font size slider (px). */
@@ -453,74 +615,77 @@ const FONT_SIZE_MIN = 6;
 const FONT_SIZE_MAX = 30;
 
 /**
- * Build the font size section: title, axis labels, tick labels and — for
- * charts with a legend — the legend.
- * Mutates config in-place, calls onUpdate() after each change.
- * @param {{ titleSize: number, labelSize: number, tickSize: number, legendSize?: number }} config - Mutated in-place
- * @param {function} onUpdate - Called after config is mutated
- * @param {function} t
- * @param {{ legend?: boolean }} [opts] - legend: also offer the legend font size
- * @returns {HTMLElement}
- */
-export function edFontSizeSection(config, onUpdate, t, opts = {}) {
-  const sec = edSection(t('fontSizes'));
-  // One shared scale, so equal sizes sit at equal slider positions.
-  const row = (label, value, set) => edRangeRow(label, value, (v) => { set(v); onUpdate(); }, FONT_SIZE_MIN, FONT_SIZE_MAX, 1);
-  sec.appendChild(row(t('titleFontSize'), config.titleSize ?? 15, (v) => { config.titleSize = v; }));
-  sec.appendChild(row(t('labelFontSize'), config.labelSize ?? 12, (v) => { config.labelSize = v; }));
-  sec.appendChild(row(t('tickFontSize'), config.tickSize ?? 11, (v) => { config.tickSize = v; }));
-  if (opts.legend) {
-    sec.appendChild(row(t('legendFontSize'), config.legendSize ?? 11, (v) => { config.legendSize = v; }));
-  }
-  return sec;
-}
-
-/**
- * Build a text input row bound to one axis label key.
- * @param {string} label
- * @param {object} config - Mutated in-place
- * @param {'xLabel'|'yLabel'} key
+ * Build one axis title row: label, text input and an eye at its end that
+ * shows or hides the axis title.
+ * @param {'x'|'y'} axis
+ * @param {object} config - Mutated in-place (`xLabel`/`yLabel`, `showXLabel`/`showYLabel`)
  * @param {function} onUpdate
+ * @param {function} t
  * @param {function} [onEdit] - (key, value) after a user edit, before onUpdate
  * @param {string} [placeholder] - automatic label shown while the field is empty
  * @returns {HTMLElement}
  */
-function edAxisLabelTextRow(label, config, key, onUpdate, onEdit, placeholder) {
+function edAxisLabelRow(axis, config, onUpdate, t, onEdit, placeholder, opts = {}) {
+  const key = `${axis}Label`;
+  const showKey = `show${axis.toUpperCase()}Label`;
+  const colorKey = `${axis}LabelColor`;
+  const sizeKey = `${axis}LabelSize`;
   const row = document.createElement('div');
   row.className = 'dmike-chart-ed-inline-row';
+  const swatch = edTextStyleControl(config, {
+    colorKey, sizeKey: opts.fontSize ? sizeKey : null,
+    sizeFallback: config.labelSize ?? 12, sizeLabel: t('labelFontSize'), styleKey: `${axis}LabelStyle`,
+  }, onUpdate, t, opts.openColorPicker);
   const lbl = document.createElement('label');
-  lbl.textContent = label;
+  lbl.textContent = t(`${axis}LabelText`);
   const inp = document.createElement('input');
   inp.type = 'text';
   inp.value = config[key] || '';
   inp.dataset.key = key;
   inp.placeholder = placeholder || '';
   inp.addEventListener('change', () => { config[key] = inp.value; onEdit?.(key, inp.value); onUpdate(); });
-  row.appendChild(lbl);
-  row.appendChild(inp);
+  lbl.addEventListener('click', () => inp.focus());
+  const eye = edVisToggle(config[showKey] !== false, () => {
+    const v = config[showKey] === false;
+    config[showKey] = v;
+    setVisToggle(eye, v);
+    onEdit?.(showKey, v); onUpdate();
+  });
+  eye.type = 'button';
+  eye.dataset.key = showKey;
+  eye.title = t(showKey);
+  eye.setAttribute('aria-label', t(showKey));
+  setVisToggle(eye, config[showKey] !== false);
+  row.append(swatch, lbl, inp, eye);
   return row;
 }
 
 /**
- * Build the axis label section: per axis a visibility toggle + label text.
+ * Build the axis label section: per axis one row with a text style swatch,
+ * the title input and an eye that shows or hides it. The swatch opens the
+ * colour picker for the title colour (`xLabelColor` / `yLabelColor`; unset
+ * follows the theme) and, with `opts.fontSize`, the title font size
+ * (`xLabelSize` / `yLabelSize`, falling back to the shared `labelSize`).
+ * The picker's "Automatic" button unsets both, colour and size.
  * Mutates config in-place, calls onUpdate() after each change.
- * @param {{ showXLabel: boolean, showYLabel: boolean, xLabel: string, yLabel: string }} config - Mutated in-place
+ * @param {{
+ *   showXLabel: boolean, showYLabel: boolean, xLabel: string, yLabel: string, labelSize?: number,
+ *   xLabelColor?: string, yLabelColor?: string, xLabelSize?: number, yLabelSize?: number
+ * }} config - Mutated in-place
  * @param {function} onUpdate - Called after config is mutated
  * @param {function} t
  * @param {function} [onEdit] - (key, value) after a user edit, before onUpdate
  * @param {Object} [auto] - automatic values; `auto.xLabel` / `auto.yLabel` become placeholders
+ * @param {{ fontSize?: boolean, openColorPicker?: function }} [opts] - `fontSize` puts the
+ *   font size slider into the swatch's colour picker; `openColorPicker` replaces
+ *   the picker (tests)
  * @returns {HTMLElement}
  */
-export function edAxisLabelSection(config, onUpdate, t, onEdit, auto = {}) {
+export function edAxisLabelSection(config, onUpdate, t, onEdit, auto = {}, opts = {}) {
   const sec = edSection(t('axisLabels'));
-  sec.appendChild(edCheckboxRow(t('showXLabel'), config.showXLabel !== false, (v) => {
-    config.showXLabel = v; onEdit?.('showXLabel', v); onUpdate();
-  }));
-  sec.appendChild(edAxisLabelTextRow(t('xLabelText'), config, 'xLabel', onUpdate, onEdit, auto.xLabel));
-  sec.appendChild(edCheckboxRow(t('showYLabel'), config.showYLabel !== false, (v) => {
-    config.showYLabel = v; onEdit?.('showYLabel', v); onUpdate();
-  }));
-  sec.appendChild(edAxisLabelTextRow(t('yLabelText'), config, 'yLabel', onUpdate, onEdit, auto.yLabel));
+  sec.dataset.edSection = 'axisLabels';
+  sec.appendChild(edAxisLabelRow('x', config, onUpdate, t, onEdit, auto?.xLabel, opts));
+  sec.appendChild(edAxisLabelRow('y', config, onUpdate, t, onEdit, auto?.yLabel, opts));
   return sec;
 }
 
@@ -528,7 +693,7 @@ export function edAxisLabelSection(config, onUpdate, t, onEdit, auto = {}) {
  * Build axis tick + grid visibility toggles.
  * Mutates config in-place, calls onUpdate() after each change.
  *
- * Per axis the section shows:
+ * Per axis a subsection ("X axis" / "Y axis", `data-axis`) shows:
  *   - Tick toggle (`showXTicks` / `showYTicks`) — skipped when the axis is
  *     declared `categoricalX` / `categoricalY`, because the labels are
  *     drawn by the chart type itself.
@@ -536,49 +701,132 @@ export function edAxisLabelSection(config, onUpdate, t, onEdit, auto = {}) {
  *     (the grid wouldn't render anyway since chart-base short-circuits on
  *     the categorical flag).
  *
- * If both axes are fully categorical, the entire section is suppressed
- * (returns `null`).
+ *   - Axis range (with `opts.range`, see `axisRangeRows`): min and max side
+ *     by side.
+ *   - Axis format rows (with `opts.format`, see `axisFormatRows`): scale
+ *     select, decimals and exponent, and the log hint — the axis is named by
+ *     the subsection title, so the labels carry no axis prefix.
+ *
+ * With `opts.fontSize` the section ends with the tick label style row
+ * (`edTickStyleRow`: swatch for `tickColor` and `tickSize`, both also used by
+ * category labels). If both axes are fully categorical and offer no range or
+ * format rows, the section holds only that row, or is suppressed (returns
+ * `null`) without `opts.fontSize`.
  *
  * @param {{
  *   showXTicks: boolean, showYTicks: boolean,
  *   showXGrid?: boolean, showYGrid?: boolean,
- *   categoricalX?: boolean, categoricalY?: boolean
+ *   categoricalX?: boolean, categoricalY?: boolean, tickSize?: number, tickColor?: string,
+ *   axisRange?: Object|null, axisFormat?: Object|null
  * }} config - Mutated in-place
  * @param {function} onUpdate - Called after config is mutated
  * @param {function} t
  * @param {function} [onEdit] - (key, value) after a switch changed
+ * @param {{
+ *   fontSize?: boolean, openColorPicker?: function,
+ *   range?: { axes: { x: boolean, y: boolean }, onChange: function },
+ *   format?: { caps: Object, onChange: function }
+ * }} [opts] `range.axes` are the axes with a numeric range, `range.onChange`
+ *   runs after `config.axisRange` changed; `format.caps` as described at
+ *   `axisFormatRows`, `format.onChange` runs after `config.axisFormat` changed
  * @returns {HTMLElement|null}
  */
-export function edAxisTickSection(config, onUpdate, t, onEdit) {
-  if (config.categoricalX === true && config.categoricalY === true) return null;
+export function edAxisTickSection(config, onUpdate, t, onEdit, opts = {}) {
+  const formatRows = opts.format
+    ? axisFormatRows(config, opts.format.onChange, t, opts.format.caps)
+    : () => [];
+  const rangeRows = opts.range
+    ? axisRangeRows(config, opts.range.onChange, t, opts.range.axes)
+    : () => [];
+  const rowsByAxis = { x: [...rangeRows('x'), ...formatRows('x')], y: [...rangeRows('y'), ...formatRows('y')] };
+  const showAxis = (ax) => config[`categorical${ax.toUpperCase()}`] !== true || rowsByAxis[ax].length > 0;
+  if (!showAxis('x') && !showAxis('y') && !opts.fontSize) return null;
   const sec = edSection(t('axisTicks'));
-  const row = (key) => edCheckboxRow(t(key), config[key] !== false, (v) => {
-    config[key] = v;
-    onEdit?.(key, v);
-    onUpdate();
-  }, key);
-  if (config.categoricalX !== true) sec.append(row('showXTicks'), row('showXGrid'));
-  if (config.categoricalY !== true) sec.append(row('showYTicks'), row('showYGrid'));
+  sec.dataset.edSection = 'axisTicks';
+  // Short visible label ("ticks"), full name (`showXTicks`) for screen readers.
+  const row = (label, key) => {
+    const el = edCheckboxRow(t(label), config[key] !== false, (v) => {
+      config[key] = v;
+      onEdit?.(key, v);
+      onUpdate();
+    }, key);
+    el.querySelector('input').setAttribute('aria-label', t(key));
+    return el;
+  };
+  for (const ax of ['x', 'y']) {
+    const AX = ax.toUpperCase();
+    if (!showAxis(ax)) continue;
+    const sub = document.createElement('div');
+    sub.className = 'dmike-chart-ed-subsection';
+    sub.dataset.axis = ax;
+    const title = document.createElement('div');
+    title.className = 'dmike-chart-ed-subsection-title';
+    title.textContent = t(`${ax}Axis`);
+    sub.appendChild(title);
+    if (config[`categorical${AX}`] !== true) {
+      sub.appendChild(edPairRow(row('ticks', `show${AX}Ticks`), row('gridLines', `show${AX}Grid`)));
+    }
+    sub.append(...rowsByAxis[ax]);
+    sec.appendChild(sub);
+  }
+  if (opts.fontSize) {
+    if (sec.querySelector('.dmike-chart-ed-subsection')) {
+      const divider = document.createElement('hr');
+      divider.className = 'dmike-chart-ed-divider';
+      sec.appendChild(divider);
+    }
+    sec.appendChild(edTickStyleRow(config, onUpdate, t, opts.openColorPicker));
+  }
   return sec;
 }
 
 /**
- * Build the chart size section: width/height inputs in px (100–4000, empty =
- * auto) and the "export only" checkbox. A typed value is rounded and clamped,
- * and the input shows the stored value afterwards.
+ * Build the tick label style row: a text style swatch whose colour picker
+ * holds the tick label colour (`tickColor`, unset = secondary theme text
+ * colour) and the tick font size (`tickSize`, default 11), plus its label.
+ * Both axes share the style; tick marks keep the axis colour.
+ * @param {object} config - Mutated in-place
+ * @param {function} onUpdate
+ * @param {function} t
+ * @param {function} [pick] - replaces the colour picker (tests)
+ * @returns {HTMLElement}
+ */
+function edTickStyleRow(config, onUpdate, t, pick) {
+  const row = document.createElement('div');
+  row.className = 'dmike-chart-ed-inline-row';
+  row.dataset.edTickStyle = '';
+  const swatch = edTextStyleControl(config, {
+    colorKey: 'tickColor', sizeKey: 'tickSize', sizeFallback: 11,
+    sizeLabel: t('tickFontSize'), styleKey: 'tickStyle', themeVar: '--color-text-secondary',
+  }, onUpdate, t, pick);
+  const lbl = document.createElement('label');
+  lbl.textContent = t('tickLabels');
+  lbl.addEventListener('click', () => swatch.click());
+  row.append(swatch, lbl);
+  return row;
+}
+
+/**
+ * Build the chart section (first in the editor): the plot size — width and
+ * height in px side by side in one row (100–4000, empty = auto) — the
+ * "export only" checkbox and the background colour. A typed size is rounded
+ * and clamped, and the input shows the stored value afterwards.
  *
- * @param {{ chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean }} config - Mutated in-place
- * @param {function} onChange - Called after an edit
+ * @param {{ chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, bgColor?: string|null }} config - Mutated in-place
+ * @param {function} onChange - Called after a size edit
+ * @param {function(Object): void} onBgChange - Called with `{ bgColor }` after a colour pick
+ * @param {function} onOpenColorPicker - (event, currentColor, callback)
  * @param {function} t - Translator for `chart.editor.*` keys
  * @returns {HTMLElement}
  */
-export function edSizeSection(config, onChange, t) {
-  const sec = edSection(t('size'));
-  const row = (key) => {
-    const r = document.createElement('div');
-    r.className = 'dmike-chart-ed-inline-row';
-    const lbl = document.createElement('label');
-    lbl.textContent = t(key);
+export function edChartSection(config, onChange, onBgChange, onOpenColorPicker, t) {
+  const sec = edSection(t('chartSection'));
+  sec.dataset.edSection = 'chart';
+  const sizeRow = document.createElement('div');
+  sizeRow.className = 'dmike-chart-ed-inline-row dmike-chart-ed-size-row';
+  const sizeLbl = document.createElement('label');
+  sizeLbl.textContent = t('plotSize');
+  const input = (key) => {
     const inp = document.createElement('input');
     inp.type = 'number';
     inp.min = String(CHART_SIZE_MIN);
@@ -586,6 +834,8 @@ export function edSizeSection(config, onChange, t) {
     inp.step = '1';
     inp.placeholder = t('auto');
     inp.dataset.chartSize = key;
+    inp.setAttribute('aria-label', t(key));
+    inp.title = t(key);
     const cur = normalizeChartSize(config[key]);
     inp.value = cur === null ? '' : String(cur);
     inp.addEventListener('change', () => {
@@ -594,21 +844,39 @@ export function edSizeSection(config, onChange, t) {
       inp.value = next === null ? '' : String(next);
       onChange();
     });
-    lbl.addEventListener('click', () => inp.focus());
-    r.append(lbl, inp);
-    return r;
+    return inp;
   };
-  sec.append(row('chartWidth'), row('chartHeight'));
+  const w = input('chartWidth');
+  const times = document.createElement('span');
+  times.className = 'dmike-chart-ed-size-times';
+  times.textContent = '×';
+  times.setAttribute('aria-hidden', 'true');
+  sizeLbl.addEventListener('click', () => w.focus());
+  sizeRow.append(sizeLbl, w, times, input('chartHeight'));
+  sec.appendChild(sizeRow);
   sec.appendChild(edCheckboxRow(t('sizeExportOnly'), !!config.sizeExportOnly, (v) => {
     config.sizeExportOnly = v;
     onChange();
   }, 'sizeExportOnly'));
+  const divider = document.createElement('hr');
+  divider.className = 'dmike-chart-ed-divider';
+  sec.appendChild(divider);
+  const { el, swatch } = edColorPair(t('bgColorLabel'), config.bgColor || 'rgba(255,255,255,1)', (e) => {
+    onOpenColorPicker(e, config.bgColor || 'rgba(255,255,255,1)', (c) => {
+      config.bgColor = c;
+      swatch.style.background = c;
+      onBgChange({ bgColor: c });
+    });
+  });
+  sec.appendChild(el);
   return sec;
 }
 
 /**
- * Build the axis range section: min/max number inputs per axis that allows a
- * range (`axes`). An empty field means automatic. Every edit replaces
+ * Build the axis range row of one axis (placed in its subsection by
+ * `edAxisTickSection`): min and max number inputs side by side, labelled
+ * "Min"/"Max" (full name `xMin` … as aria-label), on axes that allow a range
+ * (`axes`). An empty field means automatic. Every edit replaces
  * `config.axisRange` with a new object (`null` once all fields are empty).
  * An axis with min >= max marks both its inputs invalid; ChartBase ignores
  * that axis until it is fixed.
@@ -617,11 +885,9 @@ export function edSizeSection(config, onChange, t) {
  * @param {function} onChange - Called after `config.axisRange` changed
  * @param {function} t
  * @param {{ x: boolean, y: boolean }} axes - Axes that get inputs
- * @returns {HTMLElement|null} null when no axis allows a range
+ * @returns {function('x'|'y'): HTMLElement[]} the row of an axis, empty when it allows no range
  */
-export function edAxisRangeSection(config, onChange, t, axes) {
-  if (!axes || (!axes.x && !axes.y)) return null;
-  const sec = edSection(t('axisRange'));
+function axisRangeRows(config, onChange, t, axes) {
   const inputs = {};
 
   const markInvalid = () => {
@@ -641,10 +907,11 @@ export function edAxisRangeSection(config, onChange, t, axes) {
     const r = document.createElement('div');
     r.className = 'dmike-chart-ed-inline-row';
     const lbl = document.createElement('label');
-    lbl.textContent = t(key);
+    lbl.textContent = t(key.endsWith('Min') ? 'rangeMin' : 'rangeMax');
     const inp = document.createElement('input');
     inp.type = 'number';
     inp.step = 'any';
+    inp.setAttribute('aria-label', t(key));
     inp.placeholder = t('auto');
     inp.dataset.axisRange = key;
     const cur = config.axisRange?.[key];
@@ -665,10 +932,12 @@ export function edAxisRangeSection(config, onChange, t, axes) {
     return r;
   };
 
-  if (axes.x) sec.append(row('xMin'), row('xMax'));
-  if (axes.y) sec.append(row('yMin'), row('yMax'));
-  markInvalid();
-  return sec;
+  return (a) => {
+    if (!axes?.[a]) return [];
+    const pair = edPairRow(row(`${a}Min`), row(`${a}Max`));
+    markInvalid();
+    return [pair];
+  };
 }
 
 /** Allowed integer range of the axis format number fields. */
@@ -690,13 +959,14 @@ function parseAxisFormatInt(raw, [min, max]) {
 }
 
 /**
- * Build the axis format section: per axis a scale select (linear/log10, on
- * axes in `caps.log`), decimals (0–10) and exponent 10ⁿ (−15–15) fields (on
- * axes in `caps.format` without a module tick formatter). Every valid edit
- * replaces `config.axisFormat` with a new object holding only the set fields
- * (`null` once all are empty). An invalid entry marks the input and changes
- * nothing. Under a log axis a hint tells how many values ≤ 0 are not drawn,
- * or that the axis stays linear because no value is positive.
+ * Build the axis format rows of one axis (placed in its subsection by
+ * `edAxisTickSection`): a scale select (linear/log10, on axes in `caps.log`),
+ * decimals (0–10) and exponent 10ⁿ (−15–15) fields (on axes in
+ * `caps.format` without a module tick formatter). Every valid edit replaces
+ * `config.axisFormat` with a new object holding only the set fields (`null`
+ * once all are empty). An invalid entry marks the input and changes nothing.
+ * Under a log axis a hint tells how many values ≤ 0 are not drawn, or that
+ * the axis stays linear because no value is positive.
  *
  * @param {{ axisFormat?: Object|null }} config - Mutated in-place
  * @param {function} onChange - Called after `config.axisFormat` changed
@@ -707,13 +977,10 @@ function parseAxisFormatInt(raw, [min, max]) {
  *   hint: { x: {skipped: number, positive: number}|null, y: {skipped: number, positive: number}|null },
  *   tickFormat: { x: boolean, y: boolean }
  * }} caps
- * @returns {HTMLElement|null} null when no axis has a field
+ * @returns {function('x'|'y'): HTMLElement[]} rows of an axis, empty when it has no field
  */
-export function edAxisFormatSection(config, onChange, t, caps) {
+function axisFormatRows(config, onChange, t, caps) {
   const fields = (a) => !!caps.format?.[a] && !caps.tickFormat?.[a];
-  const axes = ['x', 'y'].filter((a) => caps.log?.[a] || fields(a));
-  if (!axes.length) return null;
-  const sec = edSection(t('axisFormat'));
   const hints = {};
 
   const write = (key, value) => {
@@ -761,7 +1028,7 @@ export function edAxisFormatSection(config, onChange, t, caps) {
       updateHint(a);
       onChange();
     });
-    return labelRow(`${a.toUpperCase()} ${t('scaleType')}`, sel);
+    return labelRow(t('scaleType'), sel);
   };
 
   const numRow = (a, kind) => {
@@ -784,43 +1051,67 @@ export function edAxisFormatSection(config, onChange, t, caps) {
       write(key, value);
       onChange();
     });
-    return labelRow(`${a.toUpperCase()} ${t(kind === 'Dec' ? 'decimals' : 'exponent')}`, inp);
+    return labelRow(t(kind === 'Dec' ? 'decimals' : 'exponent'), inp);
   };
 
-  for (const a of axes) {
-    if (caps.log?.[a]) sec.appendChild(scaleRow(a));
-    if (fields(a)) sec.append(numRow(a, 'Dec'), numRow(a, 'Exp'));
+  return (a) => {
+    const rows = [];
+    if (caps.log?.[a]) rows.push(scaleRow(a));
+    if (fields(a)) rows.push(edPairRow(numRow(a, 'Dec'), numRow(a, 'Exp')));
     if (caps.log?.[a]) {
       const hint = document.createElement('div');
       hint.className = 'dmike-chart-ed-hint';
       hint.dataset.axisFormatHint = a;
       hints[a] = hint;
-      sec.appendChild(hint);
+      rows.push(hint);
       updateHint(a);
     }
-  }
-  return sec;
+    return rows;
+  };
 }
 
 /**
- * Build plot background color section.
- * @param {{ bgColor: string }} config
- * @param {function} onChange
- * @param {function} onOpenColorPicker - (event, color, callback) => void
+ * Header of a reference line or area row, laid out like a series row: the
+ * colour swatch (opens the colour picker, writes `item.color`), right
+ * behind it the name input (`item.label`), an eye that shows or hides the
+ * item in the chart (`item.hidden`) and the delete button. `pickerOpts`
+ * builds extra picker options on each open (e.g. the line style select),
+ * which makes the colour picker a style picker.
+ * @param {{ color: string, label?: string, hidden?: boolean }} item - Mutated in-place
+ * @param {function} onDelete
+ * @param {{ onUpdate: function, onOpenColorPicker: function }} callbacks
  * @param {function} t
+ * @param {() => Object} [pickerOpts]
  * @returns {HTMLElement}
  */
-export function edBgColorSection(config, onChange, onOpenColorPicker, t) {
-  const sec = edSection(t('bgColor'));
-  const { el, swatch } = edColorPair(t('bgColorLabel'), config.bgColor || 'rgba(255,255,255,1)', (e) => {
-    onOpenColorPicker(e, config.bgColor || 'rgba(255,255,255,1)', (c) => {
-      config.bgColor = c;
+function edRefItemHeader(item, onDelete, callbacks, t, pickerOpts) {
+  const header = document.createElement('div');
+  header.className = 'dmike-chart-ed-ref-header';
+  const swatch = edColorSwatch(item.color, (e) => {
+    callbacks.onOpenColorPicker(e, item.color, (c) => {
+      item.color = c;
       swatch.style.background = c;
-      onChange({ bgColor: c });
-    });
+      callbacks.onUpdate();
+    }, pickerOpts ? pickerOpts() : undefined);
   });
-  sec.appendChild(el);
-  return sec;
+  const nameInp = document.createElement('input');
+  nameInp.type = 'text';
+  nameInp.value = item.label || '';
+  nameInp.placeholder = t('label');
+  nameInp.setAttribute('aria-label', t('label'));
+  nameInp.addEventListener('change', () => { item.label = nameInp.value; callbacks.onUpdate(); });
+  const eye = edVisToggle(!item.hidden, () => {
+    if (item.hidden) delete item.hidden; else item.hidden = true;
+    setVisToggle(eye, !item.hidden);
+    callbacks.onUpdate();
+  });
+  eye.type = 'button';
+  eye.dataset.key = 'refVisible';
+  eye.title = t('refVisible');
+  eye.setAttribute('aria-label', t('refVisible'));
+  setVisToggle(eye, !item.hidden);
+  header.append(swatch, nameInp, eye, edBtnIcon('×', 'danger', onDelete));
+  return header;
 }
 
 /**
@@ -838,48 +1129,31 @@ export function edRefLinesSection(refLines, callbacks, t) {
     const item = document.createElement('div');
     item.className = 'dmike-chart-ed-ref-item';
 
-    const header = document.createElement('div');
-    header.className = 'dmike-chart-ed-ref-header';
-    const colorBar = document.createElement('div');
-    colorBar.className = 'dmike-chart-ed-ref-color';
-    colorBar.style.background = line.color;
-    const info = document.createElement('div');
-    info.className = 'dmike-chart-ed-ref-info';
-    info.replaceChildren(
-      h('div', { class: 'name' }, line.label || 'Line'),
-      h('div', { class: 'detail' }, `${line.dir === 'h' ? 'Y' : 'X'} = ${line.value}`),
-    );
-
-    header.appendChild(colorBar);
-    header.appendChild(info);
-    header.appendChild(edBtnIcon('×', 'danger', () => {
+    // The swatch opens a style picker: colour plus line style.
+    item.appendChild(edRefItemHeader(line, () => {
       refLines.splice(idx, 1);
       callbacks.onUpdate();
-    }));
-    item.appendChild(header);
+    }, callbacks, t, () => ({
+      select: {
+        label: t('lineStyle'),
+        options: [
+          { value: 'solid', label: t('dashSolid') }, { value: 'dash', label: t('dashDash') },
+          { value: 'dot', label: t('dashDot') }, { value: 'longdash', label: t('dashLongdash') },
+        ],
+        value: line.dash || 'solid',
+        onChange: (v) => { line.dash = v; callbacks.onUpdate(); },
+      },
+    })));
 
     const editor = document.createElement('div');
     editor.className = 'dmike-chart-ed-inline-editor open';
-    editor.appendChild(edInlineInput(t('label'), 'text', line.label || '', (v) => { line.label = v; callbacks.onUpdate(); }));
-    editor.appendChild(edSelectRow(t('direction'), [
-      { value: 'v', label: `X (${t('vertical')})` },
-      { value: 'h', label: `Y (${t('horizontal')})` },
-    ], line.dir, (v) => { line.dir = v; callbacks.onUpdate(); }));
-    editor.appendChild(edInlineNum(t('value'), line.value, (v) => { line.value = v; callbacks.onUpdate(); }));
-    editor.appendChild(edSelectRow(t('lineStyle'), [
-      { value: 'solid', label: 'Solid' }, { value: 'dash', label: 'Dash' },
-      { value: 'dot', label: 'Dot' }, { value: 'longdash', label: 'Long dash' },
-    ], line.dash, (v) => { line.dash = v; callbacks.onUpdate(); }));
-
-    const { el: colorRow, swatch: csw } = edColorPair(t('color'), line.color, (e) => {
-      callbacks.onOpenColorPicker(e, line.color, (c) => {
-        line.color = c;
-        csw.style.background = c;
-        colorBar.style.background = c;
-        callbacks.onUpdate();
-      });
-    });
-    editor.appendChild(colorRow);
+    editor.appendChild(edPairRow(
+      edSelectRow(t('direction'), [
+        { value: 'v', label: `X (${t('vertical')})` },
+        { value: 'h', label: `Y (${t('horizontal')})` },
+      ], line.dir, (v) => { line.dir = v; callbacks.onUpdate(); }),
+      edInlineNum(t('value'), line.value, (v) => { line.value = v; callbacks.onUpdate(); }),
+    ));
 
     item.appendChild(editor);
     sec.appendChild(item);
@@ -1009,47 +1283,21 @@ export function edRefAreasSection(refAreas, callbacks, t) {
     const item = document.createElement('div');
     item.className = 'dmike-chart-ed-ref-item';
 
-    const header = document.createElement('div');
-    header.className = 'dmike-chart-ed-ref-header';
-    const colorBar = document.createElement('div');
-    colorBar.className = 'dmike-chart-ed-ref-color';
-    colorBar.style.background = area.color;
-    colorBar.style.width = '14px';
-    colorBar.style.borderRadius = '3px';
-    const info = document.createElement('div');
-    info.className = 'dmike-chart-ed-ref-info';
-    info.replaceChildren(
-      h('div', { class: 'name' }, area.label || 'Area'),
-      h('div', { class: 'detail' }, `${area.dir === 'y' ? 'Y' : 'X'}: ${area.min} – ${area.max}`),
-    );
-
-    header.appendChild(colorBar);
-    header.appendChild(info);
-    header.appendChild(edBtnIcon('×', 'danger', () => {
+    item.appendChild(edRefItemHeader(area, () => {
       refAreas.splice(idx, 1);
       callbacks.onUpdate();
-    }));
-    item.appendChild(header);
+    }, callbacks, t));
 
     const editor = document.createElement('div');
     editor.className = 'dmike-chart-ed-inline-editor open';
-    editor.appendChild(edInlineInput(t('label'), 'text', area.label || '', (v) => { area.label = v; callbacks.onUpdate(); }));
     editor.appendChild(edSelectRow(t('direction'), [
       { value: 'x', label: `X (${t('vertical')})` },
       { value: 'y', label: `Y (${t('horizontal')})` },
     ], area.dir, (v) => { area.dir = v; callbacks.onUpdate(); }));
-    editor.appendChild(edInlineNum('Min', area.min, (v) => { area.min = v; callbacks.onUpdate(); }));
-    editor.appendChild(edInlineNum('Max', area.max, (v) => { area.max = v; callbacks.onUpdate(); }));
-
-    const { el: bgRow, swatch: bgSw } = edColorPair(t('color'), area.color, (e) => {
-      callbacks.onOpenColorPicker(e, area.color, (c) => {
-        area.color = c;
-        bgSw.style.background = c;
-        colorBar.style.background = c;
-        callbacks.onUpdate();
-      });
-    });
-    editor.appendChild(bgRow);
+    editor.appendChild(edPairRow(
+      edInlineNum(t('rangeMin'), area.min, (v) => { area.min = v; callbacks.onUpdate(); }),
+      edInlineNum(t('rangeMax'), area.max, (v) => { area.max = v; callbacks.onUpdate(); }),
+    ));
 
     item.appendChild(editor);
     sec.appendChild(item);

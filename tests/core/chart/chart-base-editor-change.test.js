@@ -111,15 +111,17 @@ function slider(inner, label) {
 }
 
 suite('ChartBase — editor changes reach _onEditorChange', () => {
-  test('a title font size edit reports via _onEditorChange', () => {
+  test('a title font size edit in the swatch picker reports via _onEditorChange', () => {
     const m = mount({ s: { name: 'A', visible: true } });
     let calls = 0;
     m.chart._onEditorChange = (c) => { calls++; assertEqual(c, m.chart); };
-    const inp = slider(m.inner, 'titleFontSize');
+    m.inner.querySelector('[data-key="titleStyle"]').click();
+    const inp = document.querySelector('.dmike-chart-ed-cp-popup [data-cp-slider] input[type="range"]');
     inp.value = '22';
     inp.dispatchEvent(new Event('input'));
+    document.querySelector('.dmike-chart-ed-cp-overlay')?.click();
     assertEqual(m.chart.config.titleSize, 22);
-    assertEqual(calls, 1);
+    assertTrue(calls >= 1, 'reported');
     m.chart.destroy(); m.host.remove();
   });
   test('a background colour edit reports via _onEditorChange', () => {
@@ -140,9 +142,10 @@ suite('ChartBase — editor changes reach _onEditorChange', () => {
   test('editorKeys of the base class hold the base list', () => {
     assertDeepEqual(ChartBase.editorKeys, [
       'title', 'showTitle', 'xLabel', 'yLabel', 'showXLabel', 'showYLabel',
-      'showLegend', 'titleSize', 'labelSize', 'tickSize', 'legendSize', 'showXTicks', 'showYTicks',
+      'showLegend', 'titleSize', 'titleColor', 'labelSize', 'xLabelSize', 'yLabelSize',
+      'xLabelColor', 'yLabelColor', 'tickSize', 'tickColor', 'legendSize', 'showXTicks', 'showYTicks',
       'showXGrid', 'showYGrid', 'bgColor', 'refLines', 'refAreas', 'axisRange',
-      'axisFormat', 'chartWidth', 'chartHeight', 'sizeExportOnly', 'legendOrder',
+      'axisFormat', 'chartWidth', 'chartHeight', 'sizeExportOnly', 'legendOrder', 'legendHidden',
     ]);
   });
   test('legend text uses config.legendSize', () => {
@@ -153,14 +156,21 @@ suite('ChartBase — editor changes reach _onEditorChange', () => {
   });
   test('all font size sliders share one scale', () => {
     const m = mount({ s: { name: 'A', visible: true } });
-    const ranges = ['titleFontSize', 'labelFontSize', 'tickFontSize', 'legendFontSize']
+    const ranges = ['legendFontSize']
       .map((l) => { const i = slider(m.inner, l); return `${i.min}-${i.max}`; });
+    for (const key of ['titleStyle', 'xLabelStyle', 'tickStyle']) {
+      m.inner.querySelector(`[data-key="${key}"]`).click();
+      const i = document.querySelector('.dmike-chart-ed-cp-popup [data-cp-slider] input[type="range"]');
+      ranges.push(`${i.min}-${i.max}`);
+      document.querySelector('.dmike-chart-ed-cp-overlay')?.click();
+    }
     assertDeepEqual(ranges, ['6-30', '6-30', '6-30', '6-30']);
     m.chart.destroy(); m.host.remove();
   });
-  test('font size section offers a legend slider that sets legendSize', () => {
+  test('the legend section offers a font size slider that sets legendSize', () => {
     const m = mount({ s: { name: 'A', visible: true } });
-    const row = [...m.inner.querySelectorAll('.dmike-slider-row')]
+    const legendSec = m.inner.querySelector('[data-ed-section="legend"]');
+    const row = [...legendSec.querySelectorAll('.dmike-slider-row')]
       .find(r => r.querySelector('label')?.textContent === 'legendFontSize');
     assertTrue(!!row, 'legend slider row present');
     const slider = row.querySelector('input[type="range"]');
@@ -169,5 +179,30 @@ suite('ChartBase — editor changes reach _onEditorChange', () => {
     assertEqual(m.chart.config.legendSize, 15);
     assertEqual(m.host.querySelector('[data-legend-item]').getAttribute('font-size'), '15px');
     m.chart.destroy(); m.host.remove();
+  });
+});
+
+suite('ChartBase — series editor colour', () => {
+  test('the series colour is edited only via the swatch in front of the name', () => {
+    const m = mount({ s: { name: 'A', visible: true } });
+    const item = m.inner.querySelector('.dmike-chart-ed-series-item');
+    assertTrue(!!item.querySelector('.dmike-chart-ed-series-header .dmike-chart-ed-color-swatch'), 'header swatch');
+    assertEqual(item.querySelector('.dmike-chart-ed-series-details .dmike-chart-ed-color-pair'), null);
+    m.chart.destroy(); m.host.remove();
+  });
+
+  test('the swatch opens a style picker; rebuild and destroy close it', () => {
+    const m = mount({ s: { name: 'A', visible: true } });
+    const popups = () => document.querySelectorAll('.dmike-chart-ed-cp-popup').length;
+    m.inner.querySelector('.dmike-chart-ed-series-header .dmike-chart-ed-color-swatch')
+      .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    assertEqual(popups(), 1);
+    m.chart._buildEditor();
+    assertEqual(popups(), 0);
+    m.inner.querySelector('.dmike-chart-ed-series-header .dmike-chart-ed-color-swatch')
+      .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    m.chart.destroy();
+    assertEqual(popups(), 0);
+    m.host.remove();
   });
 });

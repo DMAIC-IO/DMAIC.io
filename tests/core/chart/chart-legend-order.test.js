@@ -119,6 +119,18 @@ suite('ChartBase — legend order', () => {
     done(m);
   });
 
+  test('the legend font size slider sits in the legend section and keeps the editor DOM', () => {
+    const m = mount();
+    const sec = m.inner.querySelector('[data-ed-section="legend"]');
+    const inp = sec.querySelector('input[type="range"]');
+    assertTrue(!!inp, 'slider in the legend section');
+    inp.value = '16';
+    inp.dispatchEvent(new Event('input'));
+    assertEqual(m.chart.config.legendSize, 16);
+    assertEqual(m.inner.querySelector('[data-ed-section="legend"]'), sec, 'no rebuild while dragging');
+    done(m);
+  });
+
   test('hiding the legend keeps the section but drops the order list', () => {
     const m = mount();
     const cb = m.inner.querySelector('input[data-key="showLegend"]');
@@ -130,7 +142,13 @@ suite('ChartBase — legend order', () => {
     done(m);
   });
 
-  test('no order section for a legend with fewer than two entries', () => {
+  test('the order list has no caption, only the entry rows', () => {
+    const m = mount();
+    assertEqual(orderSection(m).querySelector('.dmike-chart-ed-subsection-title'), null);
+    done(m);
+  });
+
+  test('a legend with a single entry still gets the order list', () => {
     class One extends TwoItems { _getLegendItems() { return [{ type: 'rect', color: 'red', label: 'A' }]; } }
     const host = document.createElement('div');
     document.body.appendChild(host);
@@ -138,7 +156,48 @@ suite('ChartBase — legend order', () => {
     chart.render();
     chart._editorOpen = true;
     chart._buildEditor();
-    assertEqual(chart._editorInner.querySelector('[data-ed-section="legendOrder"]'), null);
+    const sec = chart._editorInner.querySelector('[data-ed-section="legendOrder"]');
+    assertTrue(!!sec, 'order list present');
+    assertEqual(sec.querySelectorAll('.dmike-chart-ed-legend-row').length, 1);
     chart.destroy(); host.remove();
+  });
+});
+
+suite('ChartBase — hide legend entries', () => {
+  const eye = (row) => row.querySelector('[data-key="legendVisible"]');
+
+  test('legendHidden is an editor key (persisted per instance)', () => {
+    assertTrue(ChartBase.editorKeys.includes('legendHidden'));
+  });
+
+  test('every order row ends with an eye, pressed while the entry is shown', () => {
+    const m = mount({ legendHidden: ['l:Limit'] });
+    const r = rows(m);
+    r.forEach(row => assertEqual(row.lastElementChild, eye(row)));
+    assertDeepEqual(r.map(row => eye(row).getAttribute('aria-pressed')), ['true', 'true', 'false', 'true']);
+    assertEqual(eye(r[0]).getAttribute('aria-label'), 'legendEntryVisible');
+    done(m);
+  });
+
+  test('config.legendHidden drops the entry from the drawn legend only', () => {
+    const m = mount({ legendHidden: ['s:B', 'a:Zone'] });
+    assertDeepEqual(legendTexts(m), ['A', 'Limit']);
+    assertEqual(m.chart._legendEntries().length, 4, 'editor still lists all entries');
+    done(m);
+  });
+
+  test('clicking the eye hides the entry, clicking again shows it; edits are reported', () => {
+    const edits = [];
+    const m = mount();
+    m.chart._onLabelEdit = (k, v) => edits.push([k, v]);
+    eye(rows(m)[1]).click();
+    assertDeepEqual(m.chart.config.legendHidden, ['s:B']);
+    assertDeepEqual(legendTexts(m), ['A', 'Limit', 'Zone']);
+    assertEqual(eye(rows(m)[1]).getAttribute('aria-pressed'), 'false');
+    eye(rows(m)[1]).click();
+    assertDeepEqual(m.chart.config.legendHidden, []);
+    assertDeepEqual(legendTexts(m), ['A', 'B', 'Limit', 'Zone']);
+    assertDeepEqual(edits, [['legendHidden', ['s:B']], ['legendHidden', []]]);
+    done(m);
   });
 });

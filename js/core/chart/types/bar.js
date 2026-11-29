@@ -377,7 +377,7 @@ export default class BarChart extends ChartBase {
       x, y,
       'text-anchor': 'middle',
       'font-size': `${this.config.tickSize || 11}px`,
-      fill: resolveColor('var(--color-text-secondary)'),
+      fill: this._tickTextColor(),
     };
     const lines = layout.lines[ci];
     if (layout.rotated) {

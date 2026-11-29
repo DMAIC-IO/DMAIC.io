@@ -16,12 +16,12 @@ const ed = { optional: true, editable: true };
 /** Bezugslinie, wie der Diagramm-Editor sie schreibt. */
 export const REF_LINE = object({
   dir: oneOf(['h', 'v']), value: number(),
-  label: text(opt), showLabel: boolean(opt), dash: oneOf(['solid', 'dash', 'dot', 'dashdot', 'longdash'], opt), width: number(opt), color: text(opt),
+  label: text(opt), showLabel: boolean(opt), hidden: boolean(opt), dash: oneOf(['solid', 'dash', 'dot', 'dashdot', 'longdash'], opt), width: number(opt), color: text(opt),
 });
 /** Bezugsbereich, wie der Diagramm-Editor ihn schreibt. */
 export const REF_AREA = object({
   dir: oneOf(['x', 'y']), min: number(), max: number(),
-  label: text(opt), color: text(opt),
+  label: text(opt), color: text(opt), hidden: boolean(opt),
 });
 
 /** Achsenbereich aus dem Diagramm-Editor: eine gesetzte Seite legt die Achse fest. */
@@ -44,8 +44,12 @@ export const AXIS_FORMAT = object({
 export const BASE = Object.freeze({
   title: text(ed), showTitle: boolean(ed), xLabel: text(ed), yLabel: text(ed),
   showXLabel: boolean(ed), showYLabel: boolean(ed), showLegend: boolean(ed),
-  titleSize: number({ ...ed, min: 6, max: 48 }), labelSize: number({ ...ed, min: 6, max: 48 }), tickSize: number({ ...ed, min: 6, max: 48 }),
-  legendSize: number({ ...ed, min: 6, max: 48 }),
+  // Farben aus den Textstil-Quadraten (Titel, Achsenbeschriftung je Achse, Skala); ohne Wert gilt die Themefarbe,
+  // ohne xLabelSize/yLabelSize gilt labelSize. Reihenfolge wie ChartBase.editorKeys.
+  titleSize: number({ ...ed, min: 6, max: 48 }), titleColor: text(ed), labelSize: number({ ...ed, min: 6, max: 48 }),
+  xLabelSize: number({ ...ed, min: 6, max: 48 }), yLabelSize: number({ ...ed, min: 6, max: 48 }),
+  xLabelColor: text(ed), yLabelColor: text(ed),
+  tickSize: number({ ...ed, min: 6, max: 48 }), tickColor: text(ed), legendSize: number({ ...ed, min: 6, max: 48 }),
   showXTicks: boolean(ed), showYTicks: boolean(ed), showXGrid: boolean(ed), showYGrid: boolean(ed), bgColor: text({ ...ed, nullable: true }),
   refLines: list(REF_LINE, ed), refAreas: list(REF_AREA, ed),
   // Vom Modul berechnete Linien/Bereiche: gezeichnet vor denen des Editors,
@@ -53,7 +57,7 @@ export const BASE = Object.freeze({
   moduleRefLines: list(REF_LINE, opt), moduleRefAreas: list(REF_AREA, opt),
   axisRange: AXIS_RANGE, axisFormat: AXIS_FORMAT,
   chartWidth: number({ ...ed, nullable: true, min: 100, max: 4000 }), chartHeight: number({ ...ed, nullable: true, min: 100, max: 4000 }),
-  sizeExportOnly: boolean(ed), legendOrder: list(text(), ed),
+  sizeExportOnly: boolean(ed), legendOrder: list(text(), ed), legendHidden: list(text(), ed),
   xMin: number({ ...opt, nullable: true }), xMax: number({ ...opt, nullable: true }),
   yMin: number({ ...opt, nullable: true }), yMax: number({ ...opt, nullable: true }),
   fileName: text(opt),

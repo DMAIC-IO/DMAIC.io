@@ -62,7 +62,7 @@ suite('ChartBase — module reference lines', () => {
     const m = mount();
     m.chart._editorOpen = true;
     m.chart._buildEditor();
-    const names = [...m.chart._editorInner.querySelectorAll('.dmike-chart-ed-ref-item .name')].map(el => el.textContent);
+    const names = [...m.chart._editorInner.querySelectorAll('.dmike-chart-ed-ref-header input')].map(el => el.value);
     assertDeepEqual(names, ['Mine']);
     done(m);
   });
@@ -72,6 +72,17 @@ suite('ChartBase — module reference lines', () => {
     m.chart.update({ moduleRefLines: [{ dir: 'h', value: 7, label: 'USL2' }] });
     assertDeepEqual(lineLabels(m), ['USL2', 'Mine']);
     assertEqual(m.chart.config.refLines.length, 1);
+    done(m);
+  });
+
+  test('hidden lines and areas are neither drawn nor listed in the legend', () => {
+    const m = mount({
+      refLines: [{ dir: 'h', value: 5, label: 'Mine', color: 'green', hidden: true }],
+      refAreas: [{ dir: 'y', min: 3, max: 4, label: 'Off', color: 'blue', hidden: true }],
+    });
+    assertDeepEqual(lineLabels(m), ['USL']);
+    assertEqual(m.host.querySelectorAll('[data-ref="area"]').length, 1);
+    assertDeepEqual(m.chart._legendEntries().map(e => e.key), ['l:USL', 'a:Zone']);
     done(m);
   });
 });

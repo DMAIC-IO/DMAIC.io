@@ -10,7 +10,7 @@ import {
   svgEl, drawMarker, dashArray, resolveColor, resolveError,
   dataExtent, formatNum, createPattern, getChartColors
 } from '../chart-core.js';
-import { edCheckboxRow, edColorPair, edSelectRow, openColorPicker } from '../chart-editor.js';
+import { edCheckboxRow, edSelectRow } from '../chart-editor.js';
 
 /** Line styles offered for a series' connecting line, in menu order. */
 const CONNECT_LINE_DASHES = ['solid', 'dash', 'dot', 'dashdot', 'longdash'];
@@ -403,94 +403,78 @@ export default class ScatterChart extends ChartBase {
     return val && val !== full ? val : key;
   }
 
-  /** Close the connecting-line colour picker, if one is open. */
-  _closeConnectLinePicker() {
-    const picker = this._connectLinePicker;
-    this._connectLinePicker = null;
-    if (picker) picker.close();
+  /**
+   * The connecting line of one series (`config.editConnectLine`): its stored
+   * value, the colour it is drawn in, and a writer that stores a new
+   * `series[i].connectLine` object. A colour is only stored once chosen in
+   * the picker, until then the line follows the series colour.
+   * @param {number} i - series index
+   * @param {function} onChange - re-render, keep the editor DOM, notify
+   * @returns {{ cur: function(): object, color: function(): string, write: function(object): void }|null}
+   */
+  _connectLineAccess(i, onChange) {
+    if (!this.config.editConnectLine) return null;
+    const s = (this.config.series || [])[i];
+    if (!s) return null;
+    const chartColors = getChartColors();
+    const cur = () => s.connectLine || { show: false, dash: 'solid', width: 2 };
+    const color = () => cur().color || s.color || chartColors[i % chartColors.length];
+    const write = (patch) => {
+      const next = { ...cur(), ...patch };
+      s.connectLine = {
+        show: Boolean(next.show),
+        dash: next.dash || 'solid',
+        width: next.width ?? 2,
+        ...(next.color ? { color: next.color } : {}),
+      };
+      onChange();
+    };
+    return { cur, color, write };
   }
 
   /**
-   * With `config.editConnectLine`, append a "connecting line" section (show,
-   * colour, line style) to each series entry of the base editor. Every edit
-   * stores a new `series[i].connectLine` object; a colour is only stored once
-   * chosen in the picker, until then the line follows the series colour.
+   * With `config.editConnectLine`, a "connecting line" block (show, line
+   * style) for the series' style picker; its colour is a colour target
+   * (`_seriesColorTargets`).
    * @override
-   * @param {HTMLElement} inner
+   * @param {object} d - series descriptor
    * @param {function(string): string} t - chart.editor.<key> lookup
-   * @param {function} onUpdate - re-render and rebuild the editor
+   * @param {function} _onUpdate - re-render and rebuild the editor
    * @param {function} onChange - re-render, keep the editor DOM, notify
+   * @returns {HTMLElement[]}
    */
-  _buildTypeEditor(inner, t, onUpdate, onChange) {
-    this._closeConnectLinePicker();
-    this._connectLineSwatches = [];
-    if (!this.config.editConnectLine) return;
-    const series = this.config.series || [];
-    const chartColors = getChartColors();
+  _seriesStyleRows(d, t, _onUpdate, onChange) {
+    const line = this._connectLineAccess(d.index, onChange);
+    if (!line) return [];
     const dashes = CONNECT_LINE_DASHES.map((v) => ({ value: v, label: this._ts(`dash.${v}`) }));
 
-    (this._seriesItemEls || []).forEach((item, i) => {
-      const s = series[i];
-      if (!s) return;
-      const cur = () => s.connectLine || { show: false, dash: 'solid', width: 2 };
-      const lineColor = () => cur().color || s.color || chartColors[i % chartColors.length];
-      const write = (patch) => {
-        const next = { ...cur(), ...patch };
-        s.connectLine = {
-          show: Boolean(next.show),
-          dash: next.dash || 'solid',
-          width: next.width ?? 2,
-          ...(next.color ? { color: next.color } : {}),
-        };
-        onChange();
-      };
+    const detail = document.createElement('div');
+    detail.className = 'dmike-chart-ed-series-detail open';
+    detail.dataset.ed = 'connectLine';
 
-      const detail = document.createElement('div');
-      detail.className = 'dmike-chart-ed-series-detail open';
-      detail.dataset.ed = 'connectLine';
+    const title = document.createElement('div');
+    title.className = 'dmike-chart-ed-subsection-title';
+    title.textContent = this._ts('connectLine');
+    detail.appendChild(title);
 
-      const title = document.createElement('div');
-      title.className = 'dmike-chart-ed-subsection-title';
-      title.textContent = this._ts('connectLine');
-      detail.appendChild(title);
+    detail.appendChild(edCheckboxRow(this._ts('showLine'), Boolean(line.cur().show), (v) => line.write({ show: v })));
+    detail.appendChild(edSelectRow(t('lineStyle'), dashes, line.cur().dash || 'solid', (v) => line.write({ dash: v })));
 
-      detail.appendChild(edCheckboxRow(this._ts('showLine'), Boolean(cur().show), (v) => write({ show: v })));
-
-      const { el: colorRow, swatch } = edColorPair(t('color'), lineColor(), (e) => {
-        this._closeConnectLinePicker();
-        const picker = openColorPicker(e, lineColor(), (c) => {
-          if (this._connectLinePicker !== picker || !this._svg) return;
-          swatch.style.background = c;
-          write({ color: c });
-        });
-        this._connectLinePicker = picker;
-      });
-      detail.appendChild(colorRow);
-      this._connectLineSwatches.push({ swatch, color: lineColor });
-
-      detail.appendChild(edSelectRow(t('lineStyle'), dashes, cur().dash || 'solid', (v) => write({ dash: v })));
-
-      item.appendChild(detail);
-    });
+    return [detail];
   }
 
   /**
-   * Re-render, then sync the connecting-line swatches: a line without its own
-   * colour follows the series colour, which the base editor may just have changed.
-   * @override
+   * @override With `config.editConnectLine`, the connecting-line colour as a
+   * colour target of the series' style picker.
    */
-  render() {
-    super.render();
-    (this._connectLineSwatches || []).forEach(({ swatch, color }) => {
-      swatch.style.background = color();
-    });
-  }
-
-  /** @override */
-  destroy() {
-    this._closeConnectLinePicker();
-    this._connectLineSwatches = [];
-    super.destroy();
+  _seriesColorTargets(d, _t, onChange) {
+    const line = this._connectLineAccess(d.index, onChange);
+    if (!line) return [];
+    return [{
+      key: 'connectLine', label: this._ts('connectLine'),
+      get: line.color,
+      set: (c) => line.write({ color: c }),
+    }];
   }
 
   /* ── Series Descriptors (for base editor) ────────────────── */

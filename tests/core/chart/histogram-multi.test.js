@@ -314,6 +314,24 @@ suite('Histogram type — series path: editor', () => {
     m.chart._buildEditor();
     return { ...m, inner: m.chart._editorInner };
   }
+  /** Open the style picker of series `i` and return its select `data-ed="key"`. */
+  function styleSelect(m, i, key) {
+    m.chart._seriesItemEls[i].querySelector('.dmike-chart-ed-series-header .dmike-chart-ed-color-swatch')
+      .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    return document.querySelector(`.dmike-chart-ed-cp-popup [data-cp-content] select[data-ed="${key}"]`);
+  }
+  test('per-series pattern colour is a target of the style picker', () => {
+    const m = openEditor({ series: [s('A', A)], binWidth: 1 });
+    styleSelect(m, 0, 'pattern');
+    const popup = document.querySelector('.dmike-chart-ed-cp-popup');
+    popup.querySelector('[data-cp-target="patternColor"]').click();
+    const hex = popup.querySelector('.dmike-chart-ed-cp-hex-input');
+    hex.value = '00ff00';
+    hex.dispatchEvent(new Event('input'));
+    assertTrue(m.chart.config.series[0].patternColor.includes('255'), 'patternColor written');
+    assertEqual(document.querySelectorAll('.dmike-chart-ed-cp-popup').length, 1);
+    unmount(m);
+  });
   test('Display section toggles Pareto and boxplot and reports the change', () => {
     let calls = 0;
     const m = openEditor({ series: [s('A', A)], binWidth: 1, onEditorChange: () => { calls++; } });
@@ -344,8 +362,7 @@ suite('Histogram type — series path: editor', () => {
   });
   test('per-series pattern select writes the series and re-renders', () => {
     const m = openEditor({ series: [s('A', A), s('B', B)], binWidth: 1 });
-    const item = m.chart._seriesItemEls[1];
-    const sel = item.querySelector('select[data-ed="pattern"]');
+    const sel = styleSelect(m, 1, 'pattern');
     sel.value = 'x'; sel.dispatchEvent(new Event('change', { bubbles: true }));
     assertEqual(m.chart.config.series[1].pattern, 'x');
     assertTrue(!!m.svg.querySelector('rect[data-pattern][data-series="1"]'));
@@ -353,7 +370,7 @@ suite('Histogram type — series path: editor', () => {
   });
   test('per-series border style select writes the series', () => {
     const m = openEditor({ series: [s('A', A)], binWidth: 1 });
-    const sel = m.chart._seriesItemEls[0].querySelector('select[data-ed="borderStyle"]');
+    const sel = styleSelect(m, 0, 'borderStyle');
     sel.value = 'dash'; sel.dispatchEvent(new Event('change', { bubbles: true }));
     assertEqual(m.chart.config.series[0].borderStyle, 'dash');
     unmount(m);

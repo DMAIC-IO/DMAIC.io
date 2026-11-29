@@ -175,7 +175,7 @@ export default class BoxplotChart extends ChartBase {
     const groupScale = isVertical ? xScale : yScale;
 
     // Theme colors for category labels
-    const textColor = resolveColor('var(--color-text-secondary)');
+    const textColor = this._tickTextColor();
     const tickSize = cfg.tickSize || 11;
 
     // Store computed stats for tooltip (indexed by visible position)

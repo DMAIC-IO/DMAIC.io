@@ -85,8 +85,10 @@ export default class ChartManager {
         language: this._i18n.getLanguage?.() || 'de',
         theme: document.documentElement.getAttribute('data-theme') || 'light',
       };
-      // Apply global font-size defaults from settings (user config overrides)
-      const merged = Object.assign({}, this._getFontDefaults(), config);
+      // Apply global font-size defaults from settings (user config overrides);
+      // the chart keeps them to fall back on when the editor drops a size.
+      context.fontDefaults = this._getFontDefaults();
+      const merged = Object.assign({}, context.fontDefaults, config);
       container.querySelector(':scope > .chart-render-error')?.remove();
       // Not reactive: modules keep charts in Alpine view-model data and pass
       // them back to destroy()/update(); a proxy would miss _charts (Bug 14).

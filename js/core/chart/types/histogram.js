@@ -12,7 +12,7 @@ import {
   svgEl, resolveColor, formatNum, getChartColors
 } from '../chart-core.js';
 import {
-  edSection, edSelectRow, edCheckboxRow, edInlineNum, edColorPair, edRangeRow, openColorPicker,
+  edSection, edSelectRow, edCheckboxRow, edInlineNum, edRangeRow,
 } from '../chart-editor.js';
 import { binAll, seriesMoments, cumulativePercent, computeBoxStats } from '../histogram-series.js';
 import {
@@ -520,7 +520,8 @@ export default class HistogramChart extends ChartBase {
   // ── Series Descriptors (for base editor) ──────────────────────
 
   /**
-   * Editor of the series path: Display section and per-series fields.
+   * Editor of the series path: Display section (per-series fields come from
+   * `_seriesDetailRows`).
    * @param {HTMLElement} inner
    * @param {function} onUpdate
    * @param {function} onChange
@@ -534,27 +535,51 @@ export default class HistogramChart extends ChartBase {
     disp.appendChild(edCheckboxRow(th('boxplotStrip'), !!cfg.boxplotStrip, (v) => { cfg.boxplotStrip = v; onUpdate(); }));
     disp.appendChild(edInlineNum(th('barGap'), cfg.barGap ?? 1, (v) => { cfg.barGap = Math.max(0, v); onChange(); }, 0, 20, 1));
     inner.prepend(disp);
+  }
 
+  /**
+   * @override Series mode: the normal curve switch per series.
+   */
+  _seriesDetailRows(d, _t, _onUpdate, onChange) {
+    const s = this._isSeriesMode() ? this.config.series[d.index] : null;
+    if (!s) return [];
+    const normal = edCheckboxRow(this._th('normal'), s.showNormalCurve !== false, (v) => { s.showNormalCurve = v; onChange(); });
+    normal.querySelector('input').dataset.ed = 'normal';
+    return [normal];
+  }
+
+  /**
+   * @override Series mode: fill pattern and border style per series, in the
+   * series' style picker.
+   */
+  _seriesStyleRows(d, _t, _onUpdate, onChange) {
+    const s = this._isSeriesMode() ? this.config.series[d.index] : null;
+    if (!s) return [];
+    const th = (k) => this._th(k);
     const patterns = ['', '/', '\\', 'x', '-', '|', '+', '.']
       .map(v => ({ value: v, label: v === '' ? '—' : v === 'x' ? '×' : v === '.' ? '·' : v }));
     const styles = ['solid', 'dash', 'dot', 'none']
       .map(v => ({ value: v, label: th(`style${v[0].toUpperCase()}${v.slice(1)}`) }));
-    (this._seriesItemEls || []).forEach((item, si) => {
-      const s = cfg.series[si];
-      const details = item.querySelector('.dmike-chart-ed-series-details');
-      if (!s || !details) return;
-      const normal = edCheckboxRow(th('normal'), s.showNormalCurve !== false, (v) => { s.showNormalCurve = v; onChange(); });
-      normal.querySelector('input').dataset.ed = 'normal';
-      const pat = edSelectRow(th('pattern'), patterns, s.pattern || '', (v) => { s.pattern = v; onChange(); });
-      pat.querySelector('select').dataset.ed = 'pattern';
-      const bst = edSelectRow(th('borderStyle'), styles, s.borderStyle || 'solid', (v) => { s.borderStyle = v; onChange(); });
-      bst.querySelector('select').dataset.ed = 'borderStyle';
-      const { el: pcRow, swatch: pcSw } = edColorPair(th('patternColor'), s.patternColor || 'rgba(0,0,0,0.5)', (e) => {
-        openColorPicker(e, s.patternColor || 'rgba(0,0,0,0.5)', (c) => { s.patternColor = c; pcSw.style.background = c; onChange(); });
-      });
-      const solid = edRangeRow(th('patternSolidity'), s.patternSolidity ?? 0.4, (v) => { s.patternSolidity = v; onChange(); }, 0.1, 1, 0.1);
-      details.append(normal, pat, bst, pcRow, solid);
-    });
+    const pat = edSelectRow(th('pattern'), patterns, s.pattern || '', (v) => { s.pattern = v; onChange(); });
+    pat.querySelector('select').dataset.ed = 'pattern';
+    const bst = edSelectRow(th('borderStyle'), styles, s.borderStyle || 'solid', (v) => { s.borderStyle = v; onChange(); });
+    bst.querySelector('select').dataset.ed = 'borderStyle';
+    const solid = edRangeRow(th('patternSolidity'), s.patternSolidity ?? 0.4, (v) => { s.patternSolidity = v; onChange(); }, 0.1, 1, 0.1);
+    return [pat, bst, solid];
+  }
+
+  /**
+   * @override Series mode: the pattern colour as a colour target of the
+   * series' style picker.
+   */
+  _seriesColorTargets(d, _t, onChange) {
+    const s = this._isSeriesMode() ? this.config.series[d.index] : null;
+    if (!s) return [];
+    return [{
+      key: 'patternColor', label: this._th('patternColor'),
+      get: () => s.patternColor || 'rgba(0,0,0,0.5)',
+      set: (c) => { s.patternColor = c; onChange(); },
+    }];
   }
 
   /** @override */

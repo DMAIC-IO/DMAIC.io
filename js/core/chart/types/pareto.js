@@ -422,7 +422,7 @@ export default class ParetoChart extends ChartBase {
           y: y + 4,
           'text-anchor': 'start',
           'font-size': `${cfg.tickSize}px`,
-          fill: tickColor,
+          fill: this._tickTextColor(),
           'font-family': FONT_MONO, class: 'tick-label',
         }, svg);
       });
@@ -437,9 +437,9 @@ export default class ParetoChart extends ChartBase {
         x: rLabelX,
         y: rLabelY,
         'text-anchor': 'middle',
-        'font-size': `${cfg.labelSize}px`,
+        'font-size': `${this._axisLabelSize('y')}px`,
         'font-weight': '600',
-        fill: textPrimary,
+        fill: cfg.yLabelColor || textPrimary,
         'font-family': FONT_MAIN,
         transform: `rotate(90, ${rLabelX}, ${rLabelY})`,
       }, svg);
@@ -465,9 +465,9 @@ export default class ParetoChart extends ChartBase {
         x: plotArea.x + plotArea.w / 2,
         y: plotArea.y + plotArea.h + PARETO_X_LABEL_OFFSET,
         'text-anchor': 'middle',
-        'font-size': `${cfg.labelSize ?? 12  }px`,
+        'font-size': `${this._axisLabelSize('x')}px`,
         'font-weight': '600',
-        fill: textPrimary,
+        fill: cfg.xLabelColor || textPrimary,
         'font-family': FONT_MAIN,
       }, svg);
     }
