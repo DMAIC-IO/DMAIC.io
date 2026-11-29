@@ -1045,7 +1045,7 @@ button.dmike-chart-ed-section-title:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-xs);
-  padding: 2px var(--spacing-s);
+  padding: var(--spacing-2xs) var(--spacing-s);
   border: var(--border-width) solid var(--color-border-secondary);
   border-radius: var(--border-radius-sm);
   background: var(--color-bg-primary);
