@@ -208,6 +208,16 @@ suite('bar: Viewmodel im Browser', () => {
       { color: PALETTE[1], name: 'C', group: 'W2', value: '1' },
     ]);
     assertEqual(vm.statsTotal, '6');
+    assertDeepEqual(JSON.parse(JSON.stringify(vm.statsTableExport())), {
+      title: tr('statsTitle'),
+      columns: [
+        { label: tr('statCategory'), type: 'text' },
+        { label: tr('statGroup'), type: 'text' },
+        { label: tr('statCount'), type: 'numeric' },
+      ],
+      rows: [['A', 'W1', 2], ['B', 'W1', 1], ['C', 'W1', 0], ['A', 'W2', 1], ['B', 'W2', 1], ['C', 'W2', 1], [tr('statTotal'), null, 6]],
+    });
+    assertTrue(h.container.querySelector('[data-ref="stats-panel"] [x-table-export="statsTableExport"] table.bar-module__stats-table') !== null, 'Tabelle ohne x-table-export');
     const table = h.container.querySelector('[data-ref="stats-panel"] table.bar-module__stats-table');
     const ths = table.querySelectorAll('thead th');
     assertEqual(ths.length, 3);
@@ -244,6 +254,12 @@ suite('bar: Viewmodel im Browser', () => {
       { color: PALETTE[0], name: 'C', group: 'Kosten', value: '1' },
     ]);
     assertEqual(vm.showGroupCol, false);
+    const exported = JSON.parse(JSON.stringify(vm.statsTableExport()));
+    assertDeepEqual(exported.columns, [{ label: tr('statCategory'), type: 'text' }, { label: tr('statMean'), type: 'numeric' }]);
+    assertEqual(exported.rows.length, 3);
+    assertEqual(exported.rows[0][0], 'A');
+    assertTrue(Math.abs(exported.rows[0][1] - 34 / 3) < 1e-9, `Rohwert statt Text erwartet: ${exported.rows[0][1]}`);
+    assertDeepEqual(exported.rows.slice(1), [['B', 3.75], ['C', 1]]);
     assertEqual(vm.swatchStyle({ color: '#123456' }), 'background:#123456');
     assertEqual(vm.rowLabel({ name: 'B' }), ' B');
     const table = h.container.querySelector('[data-ref="stats-panel"] table.bar-module__stats-table');
@@ -335,6 +351,7 @@ suite('bar: Viewmodel im Browser', () => {
     assertEqual(vm.hasData, false);
     assertEqual(vm.stats, null);
     assertDeepEqual([...vm.statsRows], []);
+    assertEqual(vm.statsTableExport(), null);
     const ph = h.container.querySelector('[data-ref="placeholder"]');
     assertTrue(ph.style.display !== 'none', 'Platzhalter verborgen');
     assertEqual(ph.textContent, tr('placeholderPickX'));

@@ -97,6 +97,26 @@ export default createModule({
       },
       /** Summe aller Werte, als Text. */
       get statsTotal() { return formatNum(frequencyTotal(this.chartData), null, lang()); },
+      /**
+       * Export descriptor of the stats table: the rows the table shows, with
+       * raw values; null without data.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      statsTableExport() {
+        if (!this.hasData) return null;
+        const group = this.showGroupCol;
+        /** @type {import('../../../core/table-export/descriptor.js').TableColumn[]} */
+        const columns = [{ label: this.t('statCategory'), type: 'text' }];
+        if (group) columns.push({ label: this.t('statGroup'), type: 'text' });
+        columns.push({ label: this.statsValueHeader, type: 'numeric' });
+        /** @type {import('../../../core/table-export/descriptor.js').TableCell[][]} */
+        const rows = tableRows(this.chartData).map((r) => {
+          const value = Number.isFinite(r.value) ? r.value : null;
+          return group ? [r.name, r.group, value] : [r.name, value];
+        });
+        if (this.showTotal) rows.push(group ? [this.t('statTotal'), null, frequencyTotal(this.chartData)] : [this.t('statTotal'), frequencyTotal(this.chartData)]);
+        return { title: this.t('statsTitle'), columns, rows };
+      },
       /** Schlüssel der Editor-Einstellungen in den alten `chartEdits`. */
       get legacyEditKey() { return 'bar'; },
       /**
