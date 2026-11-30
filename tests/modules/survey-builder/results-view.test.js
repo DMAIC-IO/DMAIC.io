@@ -21,19 +21,28 @@ const EXAMPLE = await loadJson('../../../js/modules/survey-builder/resources/exa
 const ORACLES = await loadJson('./fixtures/legacy-oracles.json');
 
 /**
- * An earlier chart job as today's cell: every bar chart is now a Pareto
- * chart with the same values — one series as `items`, the group comparison
- * as stacked `categories`/`groups` — and a cumulative axis label.
- * @param {{ key: string, type: string, config: Record<string, any> }} job
- * @returns {{ key: string, kind: string, config: Record<string, any> }}
+ * An earlier chart job as today's cell: every bar chart now lists its
+ * categories in descending order, ties keep their order. A question's bars
+ * sort by their own values; the group comparison sorts by the share of the
+ * same question over all answers (`q:<id>` of the same jobs), so both charts
+ * of a question show the options in the same order.
+ * @param {Array<{ key: string, type: string, config: Record<string, any> }>} jobs
+ * @returns {Array<{ key: string, kind: string, config: Record<string, any> }>}
  */
-function asPareto(job) {
-  if (job.type !== 'bar') return { key: job.key, kind: job.type, config: job.config };
-  const { categories, groups, yLabel, showLegend } = job.config;
-  const data = showLegend
-    ? { categories, groups }
-    : { items: categories.map((name, i) => ({ name, value: groups[0].values[i] })) };
-  return { key: job.key, kind: 'pareto', config: { ...data, yLabel, rightYLabel: de('chartCumulative'), showLegend } };
+function sortedBars(jobs) {
+  const byKey = new Map(jobs.map((j) => [j.key, j]));
+  return jobs.map((job) => {
+    if (job.type !== 'bar') return { key: job.key, kind: job.type, config: job.config };
+    const { categories, groups } = job.config;
+    const ref = job.key.startsWith('g:') ? byKey.get(`q:${job.key.slice(2)}`).config : job.config;
+    const weight = new Map(ref.categories.map((c, i) => [c, ref.groups[0].values[i]]));
+    const order = categories.map((c, i) => i).sort((a, b) => weight.get(categories[b]) - weight.get(categories[a]));
+    return { key: job.key, kind: 'bar', config: {
+      ...job.config,
+      categories: order.map((i) => categories[i]),
+      groups: groups.map((g) => ({ ...g, values: order.map((i) => g.values[i]) })),
+    } };
+  });
 }
 
 /** The variants of the frozen reference: filter and grouping of `ui`. */
@@ -120,7 +129,7 @@ suite('survey-builder results: filter and grouping', () => {
     assertTrue(shown(h.$('[data-ref="groups"]')), 'comparison shown');
     const cell = h.vm().chartCells.find((c) => c.key === 'g:q-erp');
     assertTrue(Boolean(cell), 'group chart of q-erp');
-    assertEqual(cell.kind, 'pareto');
+    assertEqual(cell.kind, 'bar');
     assertDeepEqual(cell.config.groups.map((g) => g.name), ['Handel', 'Industrie']);
     assertDeepEqual(cell.config.groups.map((g) => g.color), ['var(--color-chart-1)', 'var(--color-chart-2)']);
     assertEqual(cell.config.showLegend, true);
@@ -159,7 +168,7 @@ suite('survey-builder results: same as before', () => {
   for (const [variant, ui] of Object.entries(VARIANTS)) {
     test(`chartCells of the example (${variant}) are the earlier chartJobs: overview, groups, questions`, async () => {
       const h = await mount(example(ui));
-      const want = ORACLES[`resultsView.example.${variant}`].chartJobs.map(asPareto);
+      const want = sortedBars(ORACLES[`resultsView.example.${variant}`].chartJobs);
       const got = JSON.parse(JSON.stringify(h.vm().chartCells));
       assertDeepEqual(got.map((c) => c.key), want.map((c) => c.key));
       assertDeepEqual(got, want);

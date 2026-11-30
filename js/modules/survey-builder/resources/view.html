@@ -483,7 +483,7 @@
               </table>
               <template x-for="cell in groupCharts(part)" :key="cell.key">
                 <div class="survey-builder__chart-cell">
-                  <template x-if="cellIs(cell, 'pareto')"><div class="survey-builder__chart" :data-chart="cell.key" x-widget="pareto-chart" x-widget-config="cell.config"></div></template>
+                  <template x-if="cellIs(cell, 'bar')"><div class="survey-builder__chart" :data-chart="cell.key" x-widget="bar-chart" x-widget-config="cell.config"></div></template>
                 </div>
               </template>
               </div>
@@ -534,7 +534,7 @@
                   </div>
                   <template x-for="cell in questionCharts(b)" :key="cell.key">
                     <div class="survey-builder__chart-cell">
-                      <template x-if="cellIs(cell, 'pareto')"><div class="survey-builder__chart" :data-chart="cell.key" x-widget="pareto-chart" x-widget-config="cell.config"></div></template>
+                      <template x-if="cellIs(cell, 'bar')"><div class="survey-builder__chart" :data-chart="cell.key" x-widget="bar-chart" x-widget-config="cell.config"></div></template>
                     </div>
                   </template>
                 </div>
@@ -565,7 +565,7 @@
                   </table>
                   <template x-for="cell in questionCharts(b)" :key="cell.key">
                     <div class="survey-builder__chart-cell">
-                      <template x-if="cellIs(cell, 'pareto')"><div class="survey-builder__chart" :data-chart="cell.key" x-widget="pareto-chart" x-widget-config="cell.config"></div></template>
+                      <template x-if="cellIs(cell, 'bar')"><div class="survey-builder__chart" :data-chart="cell.key" x-widget="bar-chart" x-widget-config="cell.config"></div></template>
                     </div>
                   </template>
                 </div>

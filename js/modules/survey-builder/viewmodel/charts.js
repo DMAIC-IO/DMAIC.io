@@ -2,18 +2,31 @@
  * D.Mike — Survey builder: view part "charts" (viewmodel/charts.js)
  *
  * The charts of the results tab as plain configurations for the widgets
- * `pareto-chart` and `scatter-chart`: the Better/Worse scatter over all Kano
- * rows, the stacked Pareto of the comparison, then per question the Pareto
- * of the shares of a choice, the Pareto of the means of a rating and the
- * Better/Worse scatter of a Kano question. Every bar chart is a Pareto chart:
- * bars sorted descending plus the cumulative line. `chartCells` holds them all in that order; the template draws
+ * `bar-chart` and `scatter-chart`: the Better/Worse scatter over all Kano
+ * rows, the grouped bars of the comparison, then per question the shares of
+ * a choice, the means of a rating and the Better/Worse scatter of a Kano
+ * question. Every bar chart lists its categories in descending order (ties
+ * keep the order of the questionnaire); the comparison sorts by the share
+ * over all answers, so it shows the options in the order of the question's
+ * own chart. `chartCells` holds them all in that order; the template draws
  * the cells of one place (`chartsAt`) in an `x-for`, and only while the
  * results tab is shown. The configurations carry no functions and no NaN.
  */
 
 /**
- * @typedef {{ key: string, kind: 'pareto'|'scatter', config: Record<string, any> }} ChartCell
+ * @typedef {{ key: string, kind: 'bar'|'scatter', config: Record<string, any> }} ChartCell
  */
+
+/**
+ * A copy sorted by descending value; equal values keep their order.
+ * @template T
+ * @param {T[]} list
+ * @param {(item: T) => number} value
+ * @returns {T[]}
+ */
+function descending(list, value) {
+  return [...list].sort((a, b) => value(b) - value(a));
+}
 
 /** @type {import('./state.types.js').SurveyBuilderViewFn} */
 export const chartsView = () => ({
@@ -33,45 +46,53 @@ export const chartsView = () => ({
     return config ? [{ key: 'kano-overview', kind: 'scatter', config }] : [];
   },
 
-  /** @returns {ChartCell[]} stacked Pareto, share in % per group, per choice question of the comparison */
+  /** @returns {ChartCell[]} grouped bars, share in % per group, per choice question of the comparison */
   groupCells() {
     const cmp = this.results.groupComparison;
     if (!cmp) return [];
     return cmp.questions
       .filter((/** @type {any} */ part) => part.type === 'single' || part.type === 'multi')
-      .map((/** @type {any} */ part) => ({
-        key: `g:${part.questionId}`,
-        kind: /** @type {'pareto'} */ ('pareto'),
-        config: {
-          categories: part.options.map((/** @type {any} */ o) => o.text),
-          groups: cmp.groups.map((g, i) => ({
-            name: g.text,
-            values: part.options.map((/** @type {any} */ o) => Math.round((o.shares[i] || 0) * 1000) / 10),
-            color: `var(--color-chart-${(i % 10) + 1})`,
-          })),
-          yLabel: '%', rightYLabel: this.t('chartCumulative'), showLegend: true,
-        },
-      }));
+      .map((/** @type {any} */ part) => {
+        const overall = /** @type {any[]} */ (this.results.questions).find((s) => s.questionId === part.questionId);
+        const share = new Map((overall?.options || []).map((/** @type {any} */ o) => [o.id, o.share || 0]));
+        const options = descending(part.options, (/** @type {any} */ o) => share.get(o.id) || 0);
+        return {
+          key: `g:${part.questionId}`,
+          kind: /** @type {'bar'} */ ('bar'),
+          config: {
+            categories: options.map((/** @type {any} */ o) => o.text),
+            groups: cmp.groups.map((g, i) => ({
+              name: g.text,
+              values: options.map((/** @type {any} */ o) => Math.round((o.shares[i] || 0) * 1000) / 10),
+              color: `var(--color-chart-${(i % 10) + 1})`,
+            })),
+            yLabel: '%', yMin: 0, showLegend: true,
+          },
+        };
+      });
   },
 
-  /** @returns {ChartCell[]} per question: Pareto of choice shares and of rating means, Kano Better/Worse */
+  /** @returns {ChartCell[]} per question: choice shares, rating means, Kano Better/Worse */
   questionCells() {
     /** @type {ChartCell[]} */
     const cells = [];
     for (const s of /** @type {any[]} */ (this.results.questions)) {
       const key = `q:${s.questionId}`;
       if ((s.type === 'single' || s.type === 'multi') && s.n > 0) {
-        cells.push({ key, kind: 'pareto', config: {
-          items: s.options.map((/** @type {any} */ o) => ({ name: o.text, value: Math.round((o.share || 0) * 1000) / 10 })),
-          yLabel: '%', rightYLabel: this.t('chartCumulative'), showLegend: false,
+        const options = descending(s.options, (/** @type {any} */ o) => o.share || 0);
+        cells.push({ key, kind: 'bar', config: {
+          categories: options.map((/** @type {any} */ o) => o.text),
+          groups: [{ name: this.t('chartShare'), values: options.map((/** @type {any} */ o) => Math.round((o.share || 0) * 1000) / 10), color: 'var(--color-chart-1)' }],
+          yLabel: '%', yMin: 0, showLegend: false,
         } });
       }
       if (s.type === 'rating') {
-        const rows = s.rows.filter((/** @type {any} */ r) => r.mean !== null).sort((/** @type {any} */ a, /** @type {any} */ c) => c.mean - a.mean);
+        const rows = descending(s.rows.filter((/** @type {any} */ r) => r.mean !== null), (/** @type {any} */ r) => r.mean);
         if (rows.length > 0) {
-          cells.push({ key, kind: 'pareto', config: {
-            items: rows.map((/** @type {any} */ r) => ({ name: r.text, value: r.mean })),
-            yLabel: this.t('report.colMean'), rightYLabel: this.t('chartCumulative'), showLegend: false,
+          cells.push({ key, kind: 'bar', config: {
+            categories: rows.map((/** @type {any} */ r) => r.text),
+            groups: [{ name: this.t('chartMean'), values: rows.map((/** @type {any} */ r) => r.mean), color: 'var(--color-chart-1)' }],
+            yLabel: this.t('report.colMean'), yMin: 0, showLegend: false,
           } });
         }
       }
@@ -133,6 +154,6 @@ export const chartsView = () => ({
    */
   sideClass(cells) { return { 'survey-builder__block-body--side': cells.length > 0 }; },
 
-  /** @param {ChartCell} cell @param {'pareto'|'scatter'} kind @returns {boolean} */
+  /** @param {ChartCell} cell @param {'bar'|'scatter'} kind @returns {boolean} */
   cellIs(cell, kind) { return cell.kind === kind; },
 });

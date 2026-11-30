@@ -125,7 +125,7 @@
       "help": "Die Auswertung, wie der Reiter Auswertung sie zeigt: unter dem aktiven Filter (filter) und der aktiven Gruppierung (groupBy). n ist die Zahl der Antworten nach dem Filter; die Rücklaufquote gilt immer für alle Empfänger. Je Frage die Kennzahlen, dazu Rangfolge der Bewertungsfragen, Kano-Übersicht, Freitext-Zusammenfassung und — bei gesetzter Gruppierung — der Gruppenvergleich."
     },
     "chartCells": {
-      "help": "Die Diagramme der Auswertung als Konfigurationen, in der Reihenfolge des Reiters: das Better/Worse-Streudiagramm über alle Kano-Zeilen, das gestapelte Pareto-Diagramm des Gruppenvergleichs, dann je Frage das Pareto-Diagramm der Anteile einer Auswahl und der Mittelwerte einer Bewertung und das Better/Worse-Streudiagramm einer Kano-Frage. Sie folgen dem aktiven Filter und der Gruppierung."
+      "help": "Die Diagramme der Auswertung als Konfigurationen, in der Reihenfolge des Reiters: das Better/Worse-Streudiagramm über alle Kano-Zeilen, die gruppierten Balken des Gruppenvergleichs, dann je Frage die Anteile einer Auswahl, die Mittelwerte einer Bewertung und das Better/Worse-Streudiagramm einer Kano-Frage. Die Balken stehen absteigend sortiert; der Gruppenvergleich folgt dem Anteil über alle Antworten. Sie folgen dem aktiven Filter und der Gruppierung."
     }
   },
   "actions": {
