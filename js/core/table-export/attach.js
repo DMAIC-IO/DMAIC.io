@@ -55,7 +55,7 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
   const setTitle = (el, title) => { if (title) el.title = title; else el.removeAttribute('title'); };
 
   const refreshButton = () => {
-    let empty = true;
+    let empty;
     try { empty = !hasRows(read()); } catch { empty = true; }
     button.disabled = empty;
     setTitle(button, empty ? t('common.tableExport.empty') : null);
@@ -114,7 +114,7 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
 
   const toWorksheet = async (d) => {
     const instances = ui.services?.instances;
-    let target = null;
+    let target;
     try {
       target = await io.chooseWorksheetTarget({ dialog: ui.dialog, instances, i18n: ui.i18n, tableTitle: d.title });
     } finally {
