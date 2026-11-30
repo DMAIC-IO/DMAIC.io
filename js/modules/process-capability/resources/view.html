@@ -157,7 +157,7 @@
           </div>
 
           <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('statsTitle')"></span></div>
-          <div class="pc__stats-panel">
+          <div class="pc__stats-panel" x-table-export="statsTableExport">
             <table class="dmike-table pc__stats-table">
               <thead><tr>
                 <template x-for="(col, i) in statCols" :key="col.label + ':' + i"><th><span :data-help-key="col.help" x-text="col.label"></span></th></template>
@@ -169,7 +169,7 @@
           </div>
 
           <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('ppmTitle')"></span></div>
-          <div class="pc__stats-panel">
+          <div class="pc__stats-panel" x-table-export="ppmTableExport">
             <table class="dmike-table pc__ppm-table">
               <thead><tr>
                 <th x-text="t('ppmColKind')"></th><th><span data-help-key="modules.process-capability.types.Result.ppmBelowLsl">&lt; LSL</span></th><th><span data-help-key="modules.process-capability.types.Result.ppmAboveUsl">&gt; USL</span></th><th><span data-help-key="modules.process-capability.types.Result.ppmTotal" x-text="t('ppmColTotal')"></span></th>

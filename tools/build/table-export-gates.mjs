@@ -24,16 +24,10 @@ export const PENDING_TABLE_EXPORT = Object.freeze([
   'msa-typ4',
   'msa-typ5',
   'msa-typ6',
-  'process-capability',
   'project-charter',
-  'regression',
-  'resampling',
-  'response-optimization',
-  'short-run-chart',
   'stakeholder-analysis',
   'survey-builder',
   'todo',
-  'transformed-imr-chart',
   'unit-converter',
 ]);
 

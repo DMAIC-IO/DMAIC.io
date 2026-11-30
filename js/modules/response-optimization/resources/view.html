@@ -133,44 +133,48 @@
               </div>
 
               <!-- Optimaler Faktorpunkt -->
-              <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('optimumPoint')"></span></div>
-              <table class="dmike-table" data-ref="optimum-table">
-                <thead>
-                  <tr>
-                    <th><span data-help-key="modules.response-optimization.types.Result.factorNames" x-text="t('factor')"></span></th>
-                    <th><span data-help-key="modules.response-optimization.types.Result.xOpt" x-text="t('value')"></span></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <template x-for="row in optimumTable" :key="row.key">
+              <div x-table-export="optimumTableExport">
+                <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('optimumPoint')"></span></div>
+                <table class="dmike-table" data-ref="optimum-table">
+                  <thead>
                     <tr>
-                      <td x-text="row.name"></td>
-                      <td class="num" x-text="row.value"></td>
+                      <th><span data-help-key="modules.response-optimization.types.Result.factorNames" x-text="t('factor')"></span></th>
+                      <th><span data-help-key="modules.response-optimization.types.Result.xOpt" x-text="t('value')"></span></th>
                     </tr>
-                  </template>
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    <template x-for="row in optimumTable" :key="row.key">
+                      <tr>
+                        <td x-text="row.name"></td>
+                        <td class="num" x-text="row.value"></td>
+                      </tr>
+                    </template>
+                  </tbody>
+                </table>
+              </div>
 
               <!-- Vorhersagen -->
-              <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('predictions')"></span></div>
-              <table class="dmike-table" data-ref="prediction-table">
-                <thead>
-                  <tr>
-                    <th><span data-help-key="modules.response-optimization.types.Result.modelNames" x-text="t('model')"></span></th>
-                    <th><span data-help-key="modules.response-optimization.types.Result.yPredictions" x-text="t('prediction')"></span></th>
-                    <th><span data-help-key="modules.response-optimization.types.Result.dPerResponse" x-text="t('individualD')"></span></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <template x-for="row in predictionTable" :key="row.key">
+              <div x-table-export="predictionTableExport">
+                <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('predictions')"></span></div>
+                <table class="dmike-table" data-ref="prediction-table">
+                  <thead>
                     <tr>
-                      <td x-text="row.model"></td>
-                      <td class="num" x-text="row.prediction"></td>
-                      <td class="num" x-text="row.d"></td>
+                      <th><span data-help-key="modules.response-optimization.types.Result.modelNames" x-text="t('model')"></span></th>
+                      <th><span data-help-key="modules.response-optimization.types.Result.yPredictions" x-text="t('prediction')"></span></th>
+                      <th><span data-help-key="modules.response-optimization.types.Result.dPerResponse" x-text="t('individualD')"></span></th>
                     </tr>
-                  </template>
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    <template x-for="row in predictionTable" :key="row.key">
+                      <tr>
+                        <td x-text="row.model"></td>
+                        <td class="num" x-text="row.prediction"></td>
+                        <td class="num" x-text="row.d"></td>
+                      </tr>
+                    </template>
+                  </tbody>
+                </table>
+              </div>
 
               <!-- Wirkungsfläche -->
               <template x-if="hasContour">

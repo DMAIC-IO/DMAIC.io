@@ -185,6 +185,44 @@ suite('process-capability: Viewmodel im Browser', () => {
     assertTrue(!!h.container.querySelector('[data-ref="kpi-main"] [data-kpi="cpk"]'), 'Cpk-Kachel fehlt');
   });
 
+  test('Tabellenexport: Kenngrößen und PPM mit Rohwerten, ohne Ergebnis null', async () => {
+    const h = await mount(stored());
+    const vm = h.vm();
+    const r = vm.result;
+    const stats = plain(vm.statsTableExport());
+    assertEqual(stats.title, tr('statsTitle'));
+    assertDeepEqual(stats.columns.map((c) => c.label), vm.statCols.map((c) => c.label));
+    assertTrue(stats.columns.every((c) => c.type === 'numeric'), 'Kenngrößen nicht numerisch');
+    assertEqual(stats.rows.length, 1);
+    assertDeepEqual(stats.rows[0], [r.n, r.xbar, r.sigmaWithin, r.s, r.xmin, r.xmax, r.lsl, r.usl, r.T, r.targetVal]);
+    assertEqual(typeof stats.rows[0][1], 'number');
+    const ppm = plain(vm.ppmTableExport());
+    assertEqual(ppm.title, tr('ppmTitle'));
+    assertDeepEqual(ppm.columns, [
+      { label: tr('ppmColKind'), type: 'text' },
+      { label: '< LSL', type: 'numeric' },
+      { label: '> USL', type: 'numeric' },
+      { label: tr('ppmColTotal'), type: 'numeric' },
+    ]);
+    assertDeepEqual(ppm.rows, [
+      [tr('ppmRowObserved'), r.ppmObservedBelowLsl, r.ppmObservedAboveUsl, r.ppmObservedTotal],
+      [tr('ppmRowWithin'), r.ppmWithinBelowLsl, r.ppmWithinAboveUsl, r.ppmWithinTotal],
+      [tr('ppmRowOverall'), r.ppmBelowLsl, r.ppmAboveUsl, r.ppmTotal],
+    ]);
+    assertTrue(h.container.querySelector('[x-table-export="statsTableExport"] table.pc__stats-table') !== null, 'Kenngrößen ohne x-table-export');
+    assertTrue(h.container.querySelector('[x-table-export="ppmTableExport"] table.pc__ppm-table') !== null, 'PPM ohne x-table-export');
+
+    const h2 = await mount(stored({}, { usl: null }));
+    const ppm2 = plain(h2.vm().ppmTableExport());
+    assertEqual(ppm2.rows[0][2], null, 'fehlende Grenze nicht null');
+
+    const sheet = SHEET();
+    sheet.sheets[0].state.columns.splice(0, 1);
+    const h3 = await mount(stored(), { sheet });
+    assertEqual(h3.vm().statsTableExport(), null);
+    assertEqual(h3.vm().ppmTableExport(), null);
+  });
+
   test('Schätzer sbar bei Größe 1: übersetzter Hinweis', async () => {
     const h = await mount(stored({}, { withinMethod: 'sbar' }));
     const vm = h.vm();

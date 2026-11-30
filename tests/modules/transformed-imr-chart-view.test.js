@@ -249,6 +249,21 @@ suite('transformed-imr-chart: Viewmodel im Browser', () => {
     assertDeepEqual([...h.shown().violationIndices], [23]);
     assertEqual(h.qa('.timr__limits-table tbody tr').length, 3);
     assertDeepEqual(h.qa('.timr__limits-table tbody td').map(text), ['UCL', '6,880', '54,738', 'CL', '3,611', '13,110', 'LCL', '0,343', '1,389']);
+    // Tabellenexport: Grenzen als Rohwerte auf beiden Skalen, Tabelle im Export-Wirt.
+    assertDeepEqual(plain(vm.limitsTableExport()), {
+      title: tr('name'),
+      columns: [
+        { label: tr('thLimit'), type: 'text' }, { label: tr('thTransformed'), type: 'numeric' },
+        { label: tr('thOriginal'), type: 'numeric' },
+      ],
+      rows: ['ucl', 'cl', 'lcl'].map((k) => [k.toUpperCase(), vm.result.i[k], vm.result.iOriginal[k]]),
+    });
+    assertDeepClose(plain(vm.limitsTableExport().rows.map((r) => r.slice(1))), [
+      [LEGACY_RESULT.i.ucl, LEGACY_RESULT.iOriginal.ucl],
+      [LEGACY_RESULT.i.cl, LEGACY_RESULT.iOriginal.cl],
+      [LEGACY_RESULT.i.lcl, LEGACY_RESULT.iOriginal.lcl],
+    ]);
+    assertTrue(h.q('[x-table-export="limitsTableExport"] table.timr__limits-table') !== null, 'Tabelle nicht im Export-Wirt');
     assertEqual(h.q('.timr__error'), null);
     // λ-Modus: Auswahl zeigt manuell; λ-Feld als Text mit Dezimalkomma, frei.
     const sel = h.q('[data-ref="lambda-mode"]');
@@ -302,6 +317,7 @@ suite('transformed-imr-chart: Viewmodel im Browser', () => {
     assertEqual(vm.kpi, null);
     assertEqual(vm.badge, null);
     assertDeepEqual(vm.limitRows, []);
+    assertEqual(vm.limitsTableExport(), null);
     assertEqual(vm.plot, null);
     assertEqual(vm.chartTitle, '');
     assertEqual(vm.errorText, '');

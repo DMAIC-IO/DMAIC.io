@@ -209,6 +209,7 @@ function assertEmpty(h) {
   assertEqual(vm.hasResult, false);
   assertEqual(vm.kpi, null);
   assertDeepEqual(plain(vm.groupRows), []);
+  assertEqual(vm.groupsTableExport(), null);
   assertDeepEqual(plain(vm.chartViews), {});
   assertEqual(vm.errorText, '');
   assertEqual(vm.warningText, '');
@@ -253,6 +254,19 @@ suite('short-run-chart: Viewmodel im Browser', () => {
       ['B', '10', '25,042', '0,104', '0,118'],
       ['C', '1', '7,500', '0,000', '0,000'],
     ]);
+    // Tabellenexport: Rohwerte je Teil, Tabelle im Export-Wirt.
+    const fin = (v) => (Number.isFinite(v) ? v : null);
+    assertDeepEqual(plain(vm.groupsTableExport()), {
+      title: tr('statGroups'),
+      columns: [
+        { label: tr('thGroup'), type: 'text' }, { label: tr('thCount'), type: 'numeric' },
+        { label: tr('thMean'), type: 'numeric' }, { label: tr('thSigma'), type: 'numeric' },
+        { label: tr('thMrBar'), type: 'numeric' },
+      ],
+      rows: vm.analysis.fit.groups.map((g) => [String(g.group), g.count, fin(g.mean), fin(g.sigma), fin(g.mrBar)]),
+    });
+    assertEqual(vm.groupsTableExport().rows.length, 3);
+    assertTrue(h.q('[x-table-export="groupsTableExport"] table.src__groups-table') !== null, 'Tabelle nicht im Export-Wirt');
     // Lesefläche.
     const out = vm.read({ fields: DERIVED });
     assertDeepClose(plain(out.result), LEGACY_RESULT);

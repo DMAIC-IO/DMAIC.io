@@ -12,7 +12,7 @@ import { createInlineRunner } from '../../../engines/resampling-runner.js';
 import { columnName, columnValues } from '../../../core/source-columns.js';
 import descriptor from '../module.js';
 import { State, MODES, CONTRASTS, DIRECTIONS, CI_METHODS, STATS_BY_MODE } from '../domain/model.js';
-import { readInputs, errorKeyForCode, buildJobs, computeInputsHash, summarize } from '../domain/analyze.js';
+import { readInputs, errorKeyForCode, buildJobs, computeInputsHash, summarize, pickCI } from '../domain/analyze.js';
 import { statementParts, renderStatement } from '../domain/statement.js';
 import { statisticKey } from '../domain/format.js';
 import { resultView, bootChartConfig, permChartConfig } from './present.js';
@@ -90,6 +90,46 @@ const mod = createModule({
       get hasStatement() { return this.statementText !== ''; },
       get showDecision() { return !!this.resultView?.decisionKey; },
       get decisionText() { const k = this.resultView?.decisionKey; return k ? this.t(k) : ''; },
+      /**
+       * Export descriptor of the result table: the shown columns with raw
+       * values; the interval splits into lower and upper bound, the combined
+       * "method · permutations" cell into method and count. `null` without a result.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      resultTableExport() {
+        const view = this.resultView;
+        const summary = this.model.result;
+        if (!view || !summary) return null;
+        const num = (/** @type {unknown} */ v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+        const boot = summary.boot;
+        const test = summary.perm || summary.k;
+        /** @type {{ label: string, type: 'numeric'|'text' }[]} */
+        const columns = [{ label: this.t('estimate'), type: 'numeric' }];
+        /** @type {(number|string|null)[]} */
+        const row = [num(boot ? boot.estimate : summary.k?.estimate)];
+        if (boot) {
+          const ci = pickCI(boot.ci, this.model.ciMethod);
+          const method = this.t(CI_METHOD_LABEL_KEYS[this.model.ciMethod]);
+          columns.push(
+            { label: this.t('se'), type: 'numeric' }, { label: this.t('bias'), type: 'numeric' },
+            { label: `${this.t('common.tableExport.ciLow')} (${method})`, type: 'numeric' },
+            { label: `${this.t('common.tableExport.ciHigh')} (${method})`, type: 'numeric' },
+          );
+          row.push(num(boot.se), num(boot.bias), num(ci?.[0]), num(ci?.[1]));
+        }
+        if (view.decisionKey) {
+          columns.push({ label: this.t('decision'), type: 'text' });
+          row.push(this.t(view.decisionKey));
+        }
+        if (test && view.test) {
+          columns.push(
+            { label: this.t('observedT'), type: 'numeric' }, { label: this.t('pValue'), type: 'numeric' },
+            { label: this.t('pMethod'), type: 'text' }, { label: this.t('permutations'), type: 'numeric' },
+          );
+          row.push(num(test.observed), num(test.pValue), this.t(view.test.methodKey), num(test.permutations));
+        }
+        return { title: this.t('sectionResult'), columns, rows: [row] };
+      },
       get intervalHeader() { return `${this.t('interval')} (${this.t(CI_METHOD_LABEL_KEYS[this.model.ciMethod])})`; },
       get methodText() {
         const test = this.resultView?.test;

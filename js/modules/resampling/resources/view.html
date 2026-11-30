@@ -143,7 +143,7 @@
     <p class="resampling__stale" data-ref="stale" data-help-key="modules.resampling.fields.stale.help" x-show="showStale" x-text="t('stale')"></p>
 
     <template x-if="hasResult">
-      <div class="resampling__contents">
+      <div class="resampling__contents" x-table-export="resultTableExport">
         <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('sectionResult')"></span></div>
         <p class="resampling__statement" data-ref="result-statement" x-show="hasStatement" x-text="statementText"></p>
         <table class="dmike-table dmike-table--head-mono resampling__result-table" data-ref="result-table">

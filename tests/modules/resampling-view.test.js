@@ -4,7 +4,7 @@
  * steuerbaren Runner (`mod.runnerFactory`). Prüft Sperre, Fortschritt über
  * zwei Teil-Läufe, Veraltet-Anzeige, Abbruch, Fehlertext und die Lesefläche.
  */
-import { suite, test, assertEqual, assertTrue, fakeChartManager } from '../test-utils.js';
+import { suite, test, assertEqual, assertTrue, assertDeepEqual, fakeChartManager } from '../test-utils.js';
 import Alpine from '../../vendor/alpinejs/csp.js';
 import mod from '../../js/modules/resampling/viewmodel/viewmodel.js';
 import { installWorksheetRevisions } from '../../js/core/worksheet-data.js';
@@ -171,6 +171,43 @@ suite('resampling: Viewmodel im Browser', () => {
     await runToEnd(vm);
     assertTrue(/^-?\d+,\d{4}$/.test(vm().resultView.estimate), `Schätzwert mit Komma: ${vm().resultView.estimate}`);
     assertTrue(vm().resultView.interval.startsWith('[') && vm().resultView.interval.includes(','), 'Intervall mit Komma');
+  });
+
+  test('Tabellenexport: Ergebniszeile mit Rohwerten, Intervall in zwei Spalten, ohne Ergebnis null', async () => {
+    const { vm } = await mount(twoSamples(), { ws1: sheetWith(A, B) });
+    assertEqual(vm().resultTableExport(), null);
+    await runToEnd(vm);
+    const t = vm().t;
+    const lo = `${t('common.tableExport.ciLow')} (${t('ciBca')})`;
+    const hi = `${t('common.tableExport.ciHigh')} (${t('ciBca')})`;
+    const two = JSON.parse(JSON.stringify(vm().resultTableExport()));
+    assertEqual(two.title, t('sectionResult'));
+    assertDeepEqual(two.columns, [
+      { label: t('estimate'), type: 'numeric' }, { label: t('se'), type: 'numeric' }, { label: t('bias'), type: 'numeric' },
+      { label: lo, type: 'numeric' }, { label: hi, type: 'numeric' },
+      { label: t('observedT'), type: 'numeric' }, { label: t('pValue'), type: 'numeric' },
+      { label: t('pMethod'), type: 'text' }, { label: t('permutations'), type: 'numeric' },
+    ]);
+    const boot = vm().model.result.boot;
+    assertDeepEqual(two.rows, [[boot.estimate, boot.se, boot.bias, boot.ci.bca[0], boot.ci.bca[1], 2.8, 0.002, t('monteCarlo'), 10000]]);
+
+    const one = await mount({ mode: 'one', statisticId: 'mean', colRef1: ref(0), target: '1' }, { ws1: sheetWith(A) });
+    const done = one.vm()._asyncTaskHost.start('compute');
+    await flush();
+    calls.shift().resolve(); await flush();
+    await done;
+    const single = JSON.parse(JSON.stringify(one.vm().resultTableExport()));
+    assertDeepEqual(single.columns.map((c) => c.label), [t('estimate'), t('se'), t('bias'), lo, hi, t('decision')]);
+    assertEqual(single.rows[0][5], t('decisionReject'));
+    assertEqual(typeof single.rows[0][0], 'number');
+
+    const html = await (await fetch(new URL('../../js/modules/resampling/resources/view.html', import.meta.url))).text();
+    const tpl = document.createElement('template');
+    tpl.innerHTML = html;
+    // Die Tabelle liegt in einem x-if-Template: verschachtelte Templates mit durchsuchen.
+    const find = (root, sel) => root.querySelector(sel) ?? [...root.querySelectorAll('template')].map((x) => find(x.content, sel)).find(Boolean) ?? null;
+    const host = find(tpl.content, '[x-table-export="resultTableExport"]');
+    assertTrue(host !== null && host.querySelector('table[data-ref="result-table"]') !== null, 'Ergebnistabelle ohne x-table-export');
   });
 
   test('Eingabe ändern: veraltet, Ergebnis bleibt', async () => {

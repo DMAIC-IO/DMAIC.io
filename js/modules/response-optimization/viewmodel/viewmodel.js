@@ -26,6 +26,17 @@ import { provisionInstance } from '../../../core/examples-registry.js';
 import { UiState } from './state.js';
 import { modelRows, dClass, optimumRows, predictionRows, contourChartConfig, contourLegend, fixed } from './present.js';
 
+/**
+ * A finite number stays, anything else becomes `null`.
+ * @param {unknown} v @returns {number|null}
+ */
+const finiteOrNull = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+/**
+ * Raw cell of a factor setting: numbers via finiteOrNull, a level as text, missing as `null`.
+ * @param {unknown} v @returns {number|string|null}
+ */
+const rawCell = (v) => (typeof v === 'number' ? finiteOrNull(v) : v == null ? null : String(v));
+
 /** @typedef {import('../domain/model.js').ModelRef} ModelRef */
 /** @typedef {import('../domain/model.js').Spec} Spec */
 /** @typedef {import('../domain/model.js').Result} Result */
@@ -258,6 +269,41 @@ export default createModule({
       get optimumTable() { return this.resultValue ? optimumRows(this.resultValue, lang()) : []; },
       /** Tabelle der Vorhersagen. */
       get predictionTable() { return this.resultValue ? predictionRows(this.resultValue, lang()) : []; },
+      /**
+       * Export descriptor of the optimum table: factor and raw setting. The
+       * value column is numeric unless a categorical level appears. `null`
+       * without an optimum.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      optimumTableExport() {
+        const r = this.resultValue;
+        if (!r) return null;
+        const rows = (r.factorNames ?? []).map((name, i) => [name, rawCell(r.xOpt[i])]);
+        const numeric = rows.every(([, v]) => v === null || typeof v === 'number');
+        return {
+          title: this.t('optimumPoint'),
+          columns: [{ label: this.t('factor'), type: 'text' }, { label: this.t('value'), type: numeric ? 'numeric' : 'text' }],
+          rows,
+        };
+      },
+      /**
+       * Export descriptor of the prediction table with raw predictions and
+       * individual desirabilities; `null` without an optimum.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      predictionTableExport() {
+        const r = this.resultValue;
+        if (!r) return null;
+        return {
+          title: this.t('predictions'),
+          columns: [
+            { label: this.t('model'), type: 'text' },
+            { label: this.t('prediction'), type: 'numeric' },
+            { label: this.t('individualD'), type: 'numeric' },
+          ],
+          rows: (r.modelNames ?? []).map((model, i) => [model, finiteOrNull(r.yPredictions?.[i]), finiteOrNull(r.dPerResponse?.[i])]),
+        };
+      },
 
       // ── Wirkungsfläche ──────────────────────────────────────
       /** Es gibt eine Wirkungsfläche. */

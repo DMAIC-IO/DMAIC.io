@@ -78,6 +78,27 @@ export default createModule({
       get badge() { return display(this)?.badge ?? null; },
       /** Die Zeilen der Grenzentabelle; leer ohne Ergebnis. */
       get limitRows() { return display(this)?.rows ?? []; },
+      /**
+       * Export descriptor of the limits table: UCL, CL and LCL with raw values
+       * on both scales; `null` without a result. The table has no heading: the
+       * title is the module name.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      limitsTableExport() {
+        const r = this.result;
+        if (!r) return null;
+        const num = (/** @type {unknown} */ v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+        return {
+          title: this.t('name'),
+          columns: [
+            { label: this.t('thLimit'), type: 'text' },
+            { label: this.t('thTransformed'), type: 'numeric' },
+            { label: this.t('thOriginal'), type: 'numeric' },
+          ],
+          rows: /** @type {const} */ ([['limitUcl', 'ucl'], ['limitCl', 'cl'], ['limitLcl', 'lcl']])
+            .map(([label, k]) => [this.t(label), num(r.i[k]), num(r.iOriginal[k])]),
+        };
+      },
       /** Kopfzeile des Diagrammabschnitts mit Spaltenname und λ. */
       get chartTitle() {
         if (!this.result) return '';

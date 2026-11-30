@@ -347,6 +347,33 @@ suite('response-optimization: Viewmodel im Browser', () => {
     assertEqual(h.q('[data-ref="contour-host"]'), null);
   });
 
+  test('Tabellenexport: Optimum und Vorhersagen mit Rohwerten, ohne Ergebnis null', async () => {
+    const opt = { modelRefs: ['m1'], result: { xOpt: [1.23456789, 'hoch'], yPredictions: [9.87654321], dPerResponse: [0.123456], D: 0.5, factorNames: ['A', 'B'], modelNames: ['Modell m1'], iter: 2 } };
+    const h = await mount(saved({ specs: { m1: { selected: true } }, optimization: opt }), { owners: { r1: { state: owner(rec('m1')) } } });
+    const vm = h.vm();
+    await until(() => h.q('[data-ref="optimum-table"]') !== null);
+    assertTrue(h.q('[x-table-export="optimumTableExport"] table[data-ref="optimum-table"]') !== null, 'Optimum ohne x-table-export');
+    assertTrue(h.q('[x-table-export="predictionTableExport"] table[data-ref="prediction-table"]') !== null, 'Vorhersagen ohne x-table-export');
+    assertDeepEqual(plain(vm.optimumTableExport()), {
+      title: tr('optimumPoint'),
+      columns: [{ label: tr('factor'), type: 'text' }, { label: tr('value'), type: 'text' }],
+      rows: [['A', 1.23456789], ['B', 'hoch']],
+    });
+    assertDeepEqual(plain(vm.predictionTableExport()), {
+      title: tr('predictions'),
+      columns: [{ label: tr('model'), type: 'text' }, { label: tr('prediction'), type: 'numeric' }, { label: tr('individualD'), type: 'numeric' }],
+      rows: [['Modell m1', 9.87654321, 0.123456]],
+    });
+
+    const h2 = await mount(saved({ specs: { m1: { selected: true } }, optimization: { modelRefs: ['m1'], result: { ...opt.result, xOpt: [1, null], yPredictions: [null] } } }), { owners: { r1: { state: owner(rec('m1')) } } });
+    assertEqual(plain(h2.vm().optimumTableExport()).columns[1].type, 'numeric');
+    assertEqual(h2.vm().predictionTableExport().rows[0][1], null);
+
+    const h3 = await mount(saved({ specs: { m1: { selected: true } } }), { owners: { r1: { state: owner(rec('m1')) } } });
+    assertEqual(h3.vm().optimumTableExport(), null);
+    assertEqual(h3.vm().predictionTableExport(), null);
+  });
+
   test('Altprojekt (a): Migration ohne Verlaufsschritt; Vorgabe, Ergebnis und Fläche wie gespeichert', async () => {
     const fx = await (await fetch(new URL('./response-optimization/legacy-project.json', import.meta.url), { cache: 'no-cache' })).json();
     const p = fx.projects[0];

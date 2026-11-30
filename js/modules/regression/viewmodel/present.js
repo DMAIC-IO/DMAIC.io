@@ -142,7 +142,29 @@ export function anovaView(r, alpha, lang) {
  * @property {string} vif
  * @property {string} vifFull
  * @property {string} vifClass
+ * @property {CoefRaw} raw  the unformatted numbers behind the cells (export)
  */
+
+/**
+ * Unformatted numbers of a coefficient row; `null` where the cell is empty.
+ * @typedef {object} CoefRaw
+ * @property {number|null} coeff
+ * @property {number|null} ciLow
+ * @property {number|null} ciHigh
+ * @property {number|null} se
+ * @property {number|null} t
+ * @property {number|null} p
+ * @property {number|null} vif
+ */
+
+/**
+ * A finite number or `null`.
+ * @param {unknown} v @returns {number|null}
+ */
+const finite = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+
+/** @type {CoefRaw} */
+const NO_RAW = Object.freeze({ coeff: null, ciLow: null, ciHigh: null, se: null, t: null, p: null, vif: null });
 
 /**
  * Die Koeffiziententabelle wie die Altform (`coefView`): Blöcke bei
@@ -179,13 +201,22 @@ export function coefView(r, alpha, sortByP, lang) {
       vif: hasVIF ? (v != null ? fmt(v, lang, 2) : EN_DASH) : '',
       vifFull: vf != null && v != null && Math.abs(vf - v) > 0.005 ? `(${fmt(vf, lang, 2)})` : '',
       vifClass: v != null && v > 10 ? 'reg__td--not-sig' : (v != null && v > 5 ? 'reg__td--vif-warn' : ''),
+      raw: {
+        coeff: finite(c?.coeff),
+        ciLow: hasDetails && c?.ciLow != null && c?.ciHigh != null ? finite(c.ciLow) : null,
+        ciHigh: hasDetails && c?.ciLow != null && c?.ciHigh != null ? finite(c.ciHigh) : null,
+        se: hasDetails ? finite(c?.se) : null,
+        t: hasDetails ? finite(c?.t) : null,
+        p: hasDetails ? finite(c?.pval) : null,
+        vif: hasVIF ? finite(v) : null,
+      },
     };
   };
   /** @param {string} termId @returns {CoefRow} */
   const mkExcluded = (termId) => ({
     key: `ex-${termId}`, label: termId, dataTerm: termId, checked: false, cbDisabled: false,
     trClass: 'reg__tr--excluded', termClass: '', blockHeader: false,
-    coef: '', ci: '', se: '', t: '', p: '', pSig: '', vif: '', vifFull: '', vifClass: '',
+    coef: '', ci: '', se: '', t: '', p: '', pSig: '', vif: '', vifFull: '', vifClass: '', raw: NO_RAW,
   });
 
   /** @type {CoefRow[]} */
@@ -230,6 +261,7 @@ export function coefView(r, alpha, sortByP, lang) {
         coef: EN_DASH, ci: '', se: '', t: s ? fmt(s.fStat, lang) : '',
         p: s && Number.isFinite(s.pValue) ? fmtP(s.pValue, lang) : EN_DASH, pSig: c.pSig,
         vif: '', vifFull: '', vifClass: '',
+        raw: { ...NO_RAW, t: s ? finite(s.fStat) : null, p: s ? finite(s.pValue) : null },
       });
       for (const cd of g.coefs) {
         const label = cd.columnName ?? cd.term;
@@ -255,6 +287,65 @@ export function coefView(r, alpha, sortByP, lang) {
     }
   }
   return { rows, canExclude, hasDetails, hasVIF };
+}
+
+/** @typedef {import('../../../core/table-export/descriptor.js').TableDescriptor} TableDescriptor */
+
+/**
+ * The ANOVA table as a table descriptor with raw numbers: regression, one
+ * row per term, residuals (without F and p) and total (SS and DF only).
+ * @param {any} r the shown fit @param {T} t
+ * @returns {TableDescriptor|null} `null` without an ANOVA
+ */
+export function anovaTableOf(r, t) {
+  const a = anovaOf(r);
+  if (!a) return null;
+  /** @type {import('../../../core/table-export/descriptor.js').TableColumn[]} */
+  const columns = [
+    { label: t('source'), type: 'text' },
+    { label: 'SS', type: 'numeric' }, { label: 'DF', type: 'numeric' }, { label: 'MS', type: 'numeric' },
+    { label: 'F', type: 'numeric' }, { label: t('pValue'), type: 'numeric' },
+  ];
+  return {
+    title: t('anovaTable'),
+    columns,
+    rows: [
+      [t('sourceRegression'), finite(a.regression.ss), finite(a.regression.df), finite(a.regression.ms), finite(a.regression.f), finite(a.regression.p)],
+      ...a.terms.map((row) => [row.term, finite(row.ss), finite(row.df), finite(row.ms), finite(row.f), finite(row.p)]),
+      [t('sourceResiduals'), finite(a.error.ss), finite(a.error.df), finite(a.error.ms), null, null],
+      [t('sourceTotal'), finite(a.total.ss), finite(a.total.df), null, null, null],
+    ],
+  };
+}
+
+/**
+ * The coefficient table as a table descriptor with raw numbers, in the
+ * order and with the conditional columns of `coefView`. The inline
+ * confidence interval becomes two columns; the inclusion checkbox column is
+ * left out (it holds no value), excluded terms keep their row with empty cells.
+ * @param {ReturnType<typeof coefView>} view @param {T} t
+ * @returns {TableDescriptor|null} `null` without rows
+ */
+export function coefTableOf(view, t) {
+  if (view.rows.length === 0) return null;
+  /** @type {import('../../../core/table-export/descriptor.js').TableColumn[]} */
+  const columns = [{ label: t('term'), type: 'text' }, { label: t('coefficient'), type: 'numeric' }];
+  if (view.hasDetails) {
+    columns.push(
+      { label: t('common.tableExport.ciLow'), type: 'numeric' }, { label: t('common.tableExport.ciHigh'), type: 'numeric' },
+      { label: t('stdErrorCoef'), type: 'numeric' }, { label: t('tValue'), type: 'numeric' }, { label: t('pValue'), type: 'numeric' },
+    );
+  }
+  if (view.hasVIF) columns.push({ label: 'VIF', type: 'numeric' });
+  const rows = view.rows.map((row) => {
+    const x = row.raw;
+    /** @type {import('../../../core/table-export/descriptor.js').TableCell[]} */
+    const cells = [row.label, x.coeff];
+    if (view.hasDetails) cells.push(x.ciLow, x.ciHigh, x.se, x.t, x.p);
+    if (view.hasVIF) cells.push(x.vif);
+    return cells;
+  });
+  return { title: t('coefTable'), columns, rows };
 }
 
 /**

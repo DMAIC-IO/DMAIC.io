@@ -293,7 +293,7 @@
 
           <!-- ANOVA-Tabelle -->
           <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('anovaTable')"></span></div>
-          <div class="reg__table-wrap">
+          <div class="reg__table-wrap" x-table-export="anovaTableExport">
             <table class="dmike-table reg__table" data-ref="anova-table">
               <thead><tr>
                 <th><span data-help-key="modules.regression.types.Result.anova" x-text="t('source')"></span></th>
@@ -338,7 +338,7 @@
 
           <!-- Koeffiziententabelle -->
           <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('coefTable')"></span></div>
-          <div class="reg__table-wrap">
+          <div class="reg__table-wrap" x-table-export="coefTableExport">
             <table class="dmike-table reg__table" data-ref="coef-table">
               <thead><tr>
                 <template x-if="coefs.canExclude">

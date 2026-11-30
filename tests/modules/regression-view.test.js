@@ -313,6 +313,38 @@ suite('regression: Viewmodel im Browser', () => {
     await until(() => vm.model.excludedTerms.includes(term));
   });
 
+  test('Tabellenexport: ANOVA und Koeffizienten mit Rohwerten, KI in zwei Spalten, ausgeschlossener Term leer', async () => {
+    const h = await mount(POLY);
+    const vm = h.vm();
+    await until(() => vm.fit != null && h.q('[data-ref="coef-table"] tbody tr') !== null);
+    const r = vm.fit;
+    assertTrue(h.q('[x-table-export="anovaTableExport"] table[data-ref="anova-table"]') !== null, 'ANOVA ohne x-table-export');
+    assertTrue(h.q('[x-table-export="coefTableExport"] table[data-ref="coef-table"]') !== null, 'Koeffizienten ohne x-table-export');
+    const anova = plain(vm.anovaTableExport());
+    assertEqual(anova.title, tr('anovaTable'));
+    assertDeepEqual(anova.columns.map((c) => c.label), [tr('source'), 'SS', 'DF', 'MS', 'F', tr('pValue')]);
+    assertEqual(anova.rows.length, h.qa('[data-ref="anova-table"] tbody tr').length);
+    assertDeepEqual(anova.rows[0], [tr('sourceRegression'), r.SSR, r.dfReg, r.MSR, r.Fstat, r.fPVal]);
+    assertDeepEqual(anova.rows.at(-2), [tr('sourceResiduals'), r.SSE, r.dfRes, r.MSE, null, null]);
+    assertDeepEqual(anova.rows.at(-1), [tr('sourceTotal'), r.SST, r.dfTot, null, null, null]);
+
+    const coef = plain(vm.coefTableExport());
+    assertEqual(coef.title, tr('coefTable'));
+    const labels = [tr('term'), tr('coefficient'), vm.t('common.tableExport.ciLow'), vm.t('common.tableExport.ciHigh'), tr('stdErrorCoef'), tr('tValue'), tr('pValue')];
+    if (vm.coefs.hasVIF) labels.push('VIF');
+    assertDeepEqual(coef.columns.map((c) => c.label), labels);
+    assertEqual(coef.columns[0].type, 'text');
+    assertEqual(coef.rows.length, h.qa('[data-ref="coef-table"] tbody tr').length);
+    const ic = r.coefDetails[0];
+    assertDeepEqual(coef.rows[0].slice(0, 7), ['Intercept', ic.coeff, ic.ciLow, ic.ciHigh, ic.se, ic.t, ic.pval]);
+    assertEqual(typeof coef.rows[0][1], 'number');
+
+    vm.model.setTerm({ term: 'A·B', included: false });
+    await until(() => vm.model.excludedTerms.length === 1 && h.q('tr.reg__tr--excluded') !== null);
+    const excluded = plain(vm.coefTableExport()).rows.find((row) => row[0] === 'A·B');
+    assertDeepEqual(excluded, ['A·B', ...labels.slice(1).map(() => null)]);
+  });
+
   test('Einzelmodelle: X-Wahl über die Knopfgruppe, je X ein Ergebnis', async () => {
     const h = await mount(saved({ colRefs: [ref('a'), ref('b')], yRef: ref('g'), regType: 'exponential' }));
     const vm = h.vm();
@@ -510,6 +542,8 @@ suite('regression: Viewmodel im Browser', () => {
     assertEqual(text(h.q('[data-ref="error-box"]')), tr('errColumnMissing'));
     assertDeepEqual(plain(vm.model.yRef), ref('y'));
     assertEqual(vm.result, null);
+    assertEqual(vm.anovaTableExport(), null);
+    assertEqual(vm.coefTableExport(), null);
     assertEqual(h.q('[data-ref="results"]').style.display, 'none');
     assertEqual(h.charts.length, 0);
   });

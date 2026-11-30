@@ -26,7 +26,7 @@ import { refKey } from '../domain/columns.js';
 import { plannerExperiments, buildRecord } from '../domain/record.js';
 import { experimentOptions, importArgsOf, pendingPresetFields } from '../domain/design-preset.js';
 import { UiState } from './state.js';
-import { kpisOf, tabsOf, anovaView, coefView, designNoticeLines, predictLine, fmt } from './present.js';
+import { kpisOf, tabsOf, anovaView, coefView, anovaTableOf, coefTableOf, designNoticeLines, predictLine, fmt } from './present.js';
 import {
   scatterConfig, residualsConfig, orderConfig, qqConfig, histogramConfig,
   ssItemsOf, pieConfig, barConfig, mainEffectsCells, interactionCells,
@@ -563,6 +563,16 @@ export default createModule({
       get anova() { return (this.fit && anovaView(this.fit, this.model.alpha, lang())) || { termRows: [] }; },
       /** Die Koeffiziententabelle. */
       get coefs() { return coefView(this.fit, this.model.alpha, this.model.coefSortByP, lang()); },
+      /**
+       * The ANOVA table for export, raw numbers; `null` without a fit.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      anovaTableExport() { return this.fit ? anovaTableOf(this.fit, this.t) : null; },
+      /**
+       * The coefficient table for export, raw numbers; `null` without a fit.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      coefTableExport() { return coefTableOf(this.coefs, this.t); },
       /** Klasse des Sortierschalters. */
       get sortClass() { return this.model.coefSortByP ? 'btn--active reg__sort-btn--active' : ''; },
       /**

@@ -80,6 +80,26 @@ export default createModule({
       /** Die Zeilen der Teiletabelle; leer ohne Ergebnis. */
       get groupRows() { return display(this)?.groupRows ?? []; },
       /**
+       * Export descriptor of the parts table with raw statistics per part;
+       * `null` without a result. The table has no heading: the title is the
+       * parts label of the KPI strip.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      groupsTableExport() {
+        if (!this.hasResult) return null;
+        const a = /** @type {any} */ (this.analysis);
+        const num = (/** @type {unknown} */ v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+        return {
+          title: this.t('statGroups'),
+          columns: [
+            { label: this.t('thGroup'), type: 'text' }, { label: this.t('thCount'), type: 'numeric' },
+            { label: this.t('thMean'), type: 'numeric' }, { label: this.t('thSigma'), type: 'numeric' },
+            { label: this.t('thMrBar'), type: 'numeric' },
+          ],
+          rows: a.fit.groups.map((/** @type {any} */ g) => [String(g.group), num(g.count), num(g.mean), num(g.sigma), num(g.mrBar)]),
+        };
+      },
+      /**
        * Je Teilkarte Kopfzeile, Abzeichen, Konfiguration und Altschlüssel, als
        * Objekt in Zeichenreihenfolge `{ z, mr }`; leer ohne Ergebnis.
        */
