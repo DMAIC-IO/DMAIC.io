@@ -1392,6 +1392,7 @@
     "defaultSheetName": "Tabelle",
     "appendTargetUnknown": "Die Zielspalte gibt es im Worksheet nicht (mehr).",
     "writeFailed": "Das Worksheet konnte die Spalten nicht schreiben.",
+    "newSheetNeedsWorksheet": "Ein neues Blatt braucht ein vorhandenes Worksheet.",
     "writeFlushFailed": "Die Spalten wurden geschrieben, aber das Projekt konnte nicht gespeichert werden."
   },
   "agent": {

@@ -156,6 +156,43 @@ suite('core/worksheet-write — worksheetWrite', () => {
     assertEqual(err?.reason, 'empty_plan');
   });
 
+  test('newSheet builds addSheet then writeColumns at start', () => {
+    const plan = worksheetWrite().worksheet('ws1').newSheet({ name: 'Statistik' })
+      .column({ name: 'A', values: [1] })
+      .column({ name: 'B', type: 'text', values: ['x'], meta: { lock: 'soft' } })
+      .build();
+    assertEqual(plan.created, false);
+    assertEqual(plan.sheetId, null);
+    assertDeepEqual(plan.stack.map((a) => a.method), ['addSheet', 'writeColumns', 'setColumnMeta']);
+    const SHEET_REF = { $from: 'sheet', path: 'value' };
+    assertDeepEqual(plan.stack[0], { op: 'instance.call', id: 'sheet', module: 'worksheet', instance: 'ws1', method: 'addSheet', args: [{ name: 'Statistik' }] });
+    assertEqual(plan.stack[1].id, 'write');
+    assertEqual(plan.stack[1].instance, 'ws1');
+    assertDeepEqual(plan.stack[1].args[0].sheetId, SHEET_REF);
+    assertDeepEqual(plan.stack[1].args[0].columns.map((c) => c.to), ['start', 'start']);
+    assertDeepEqual(plan.stack[2].args[0].sheetId, SHEET_REF);
+    assertDeepEqual(JSON.parse(JSON.stringify(plan)), plan);
+  });
+
+  test('newSheet without columns throws empty_plan', async () => {
+    const err = await caught(() => worksheetWrite().worksheet('ws1').newSheet({ name: 'S' }).build());
+    assertEqual(err?.reason, 'empty_plan');
+  });
+
+  test('newSheet with newWorksheet throws new_sheet_needs_worksheet', async () => {
+    const err = await caught(() => worksheetWrite().newWorksheet({ name: 'N' }).newSheet({ name: 'S' }).column({ name: 'A', values: [1] }).build());
+    assert(err instanceof WriteError, 'kein WriteError');
+    assertEqual(err.reason, 'new_sheet_needs_worksheet');
+  });
+
+  test('completeStack makes addSheet name unique', () => {
+    // „A“ gibt es in ws1 schon; dieselbe Regel wie bei renameSheet.
+    const plan = worksheetWrite().worksheet('ws1').newSheet({ name: 'A' }).column({ name: 'X', values: [1] }).build();
+    const stack = completeStack({ stateManager: fakeStore(), instanceId: 'tool' }, plan);
+    assertDeepEqual(stack[0].args, [{ name: 'A 1' }]);
+    assertDeepEqual(plan.stack[0].args, [{ name: 'A' }], 'Plan des Aufrufers verändert');
+  });
+
   test('every builder stack passes the real validator', () => {
     const stateManager = fakeStore();
     const moduleRegistry = {
@@ -171,6 +208,7 @@ suite('core/worksheet-write — worksheetWrite', () => {
       'neu × overwrite': worksheetWrite().newWorksheet({ name: 'N' }).overwrite('c1', { values: [1] }),
       'vorhanden × column': worksheetWrite().worksheet('ws1').sheet('sheet_1').column({ name: 'A', values: [1] }),
       'vorhanden × overwrite': worksheetWrite().worksheet('ws1').sheet('sheet_1').overwrite('c1', { values: [1] }),
+      'vorhanden × newSheet': worksheetWrite().worksheet('ws1').newSheet({ name: 'N' }).column({ name: 'A', values: [1], role: 'factor' }),
     });
     for (const [label, builder] of Object.entries(plans)) {
       const checked = validateBatch(completeStack(ctx, builder.build()), world);
@@ -264,6 +302,15 @@ suite('core/worksheet-write — commitWorksheetWrite', () => {
     ] });
     const plan = worksheetWrite().worksheet('ws1').sheet('sheet_2').column({ name: 'A', values: [1] }).build();
     assertDeepEqual(await commitWorksheetWrite(ctx, plan), { instanceId: 'ws1', sheetId: 'sheet_2', columnIds: ['c7'], created: false });
+  });
+
+  test('newSheet: sheetId kommt aus dem Ergebnis von addSheet', async () => {
+    const ctx = fakeContext({ ok: true, results: [
+      { ok: true, id: 'sheet', result: { instanceId: 'ws1', method: 'addSheet', value: 'sheet_7' } },
+      { ok: true, id: 'write', result: { instanceId: 'ws1', method: 'writeColumns', value: ['c1'] } },
+    ] });
+    const plan = worksheetWrite().worksheet('ws1').newSheet({ name: 'S' }).column({ name: 'A', values: [1] }).build();
+    assertDeepEqual(await commitWorksheetWrite(ctx, plan), { instanceId: 'ws1', sheetId: 'sheet_7', columnIds: ['c1'], created: false });
   });
 
   test('commit maps unknown column to WriteError unknown_column', async () => {

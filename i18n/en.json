@@ -1392,6 +1392,7 @@
     "defaultSheetName": "Sheet",
     "appendTargetUnknown": "The target column no longer exists in the worksheet.",
     "writeFailed": "The worksheet could not write the columns.",
+    "newSheetNeedsWorksheet": "A new sheet needs an existing worksheet.",
     "writeFlushFailed": "The columns were written, but the project could not be saved."
   },
   "agent": {
