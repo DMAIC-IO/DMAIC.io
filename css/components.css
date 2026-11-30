@@ -817,12 +817,13 @@ select.input {
 
 /* Export button of a result table (core/table-export/attach.js). It sits in
    the host's top-right corner, absolutely positioned, so the table keeps its
-   place and size. */
+   place and size. The child selector outweighs `.context-help-anchor`
+   (position: relative), which the button also carries. */
 .dmike-table-export {
   position: relative;
 }
 
-.dmike-table-export__button {
+.dmike-table-export > .dmike-table-export__button {
   position: absolute;
   inset-block-start: 0;
   inset-inline-end: 0;
