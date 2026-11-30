@@ -315,6 +315,54 @@ suite('glm-regression: Viewmodel im Browser', () => {
     assertEqual(vm.model.activeTab, 'roc');
   });
 
+  test('Tabellen-Export: Koeffizienten mit KI und Odds Ratio als Rohwerte, VIF; ohne Ergebnis null', async () => {
+    const h = await mount(saved({ colRefs: [ref('x'), ref('cnt')], yRef: ref('bin'), method: 'binomial' }));
+    const vm = h.vm();
+    await until(() => h.q('[data-ref="coef-table"]') !== null);
+    assertTrue(h.q('[x-table-export="coefTableExport"] [data-ref="coef-table"]') !== null, 'Koeffiziententabelle ohne x-table-export');
+    const r = vm.fit;
+    const lo = tr('common.tableExport.ciLow');
+    const hi = tr('common.tableExport.ciHigh');
+    const coef = plain(vm.coefTableExport());
+    assertEqual(coef.title, tr('coefTable'));
+    assertDeepEqual(coef.columns, [
+      { label: tr('term'), type: 'text' },
+      { label: tr('coefficient'), type: 'numeric' },
+      { label: `${tr('coefficient')} – ${lo}`, type: 'numeric' },
+      { label: `${tr('coefficient')} – ${hi}`, type: 'numeric' },
+      { label: tr('common.sym.se'), type: 'numeric' },
+      { label: tr('common.sym.z'), type: 'numeric' },
+      { label: tr('pValue'), type: 'numeric' },
+      { label: tr('oddsRatioShort'), type: 'numeric' },
+      { label: `${tr('oddsRatioShort')} – ${lo}`, type: 'numeric' },
+      { label: `${tr('oddsRatioShort')} – ${hi}`, type: 'numeric' },
+    ]);
+    assertEqual(coef.rows.length, 3);
+    assertDeepEqual(coef.rows[0], [r.terms[0], r.coefficients[0], r.ciLower[0], r.ciUpper[0], r.stdErrors[0], r.zValues[0], r.pValues[0], null, null, null]);
+    assertDeepEqual(coef.rows[1], [r.terms[1], r.coefficients[1], r.ciLower[1], r.ciUpper[1], r.stdErrors[1], r.zValues[1], r.pValues[1],
+      r.oddsRatios[1].or, r.oddsRatios[1].lower, r.oddsRatios[1].upper]);
+    // Poisson: Rate Ratio statt Odds Ratio.
+    setFields(vm.model, { yRef: ref('cnt'), colRefs: [ref('x')], method: 'poisson' });
+    await until(() => vm.fit?.family.name === 'poisson');
+    const pois = plain(vm.coefTableExport());
+    assertEqual(pois.columns[7].label, tr('rateRatioShort'));
+    assertEqual(pois.rows[1][7], vm.fit.rateRatios[1].rr);
+    // VIF-Tabelle im Reiter Diagnostik, zwei Prädiktoren.
+    setFields(vm.model, { yRef: ref('bin'), colRefs: [ref('x'), ref('cnt')], method: 'binomial' });
+    await until(() => vm.fit?.family.name === 'binomial' && vm.fit.terms.length === 3);
+    h.q('[data-ref="tabs"] [data-tab="diagnostics"]').click();
+    await until(() => h.q('[data-ref="vif-table"]') !== null);
+    assertTrue(h.q('[x-table-export="vifTableExport"] [data-ref="vif-table"]') !== null, 'VIF-Tabelle ohne x-table-export');
+    const vif = plain(vm.vifTableExport());
+    assertEqual(vif.title, tr('common.sym.vif'));
+    assertDeepEqual(vif.columns, [{ label: tr('term'), type: 'text' }, { label: tr('common.sym.vif'), type: 'numeric' }]);
+    assertDeepEqual(vif.rows, vm.fit._vifs.map((v, j) => [vm.fit.terms[j + 1], v]));
+    // Ein Prädiktor: keine VIF-Tabelle.
+    setFields(vm.model, { colRefs: [ref('x')] });
+    await until(() => vm.fit && vm.fit.terms.length === 2);
+    assertEqual(vm.vifTableExport(), null);
+  });
+
   test('Schwelle am Schieber zählt die Tafel neu', async () => {
     const h = await mount(saved({ ...BINOMIAL, activeTab: 'roc' }));
     const vm = h.vm();
@@ -448,6 +496,8 @@ suite('glm-regression: Viewmodel im Browser', () => {
     assertEqual(text(h.q('[data-ref="error-box"]')), tr('errColumnMissing'));
     assertDeepEqual(plain(vm.model.yRef), ref('bin'));
     assertEqual(vm.result, null);
+    assertEqual(vm.coefTableExport(), null);
+    assertEqual(vm.vifTableExport(), null);
     assertEqual(h.q('[data-ref="results"]').style.display, 'none');
     assertEqual(h.charts.length, 0);
   });

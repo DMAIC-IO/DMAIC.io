@@ -14,12 +14,7 @@ import { TAG, bodyEnd } from './template-scan.mjs';
  * Packages P2–P5 of the table export remove ids from here; never add one.
  */
 export const PENDING_TABLE_EXPORT = Object.freeze([
-  'data-transformation',
-  'distribution-fit',
-  'doe-advisor',
   'fmea',
-  'glm-regression',
-  'heatmap',
   'hypothesis-test',
   'ishikawa',
   'kano',

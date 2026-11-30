@@ -185,6 +185,7 @@
               <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span data-help-key="modules.glm-regression.types.Result.equation" x-text="t('equation')"></span></div>
               <div class="glm__equation" data-ref="equation" x-text="equation"></div>
 
+              <div x-table-export="coefTableExport">
               <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('coefTable')"></span></div>
               <table class="dmike-table glm__coef-table" data-ref="coef-table">
                 <thead><tr>
@@ -214,6 +215,7 @@
                   </template>
                 </tbody>
               </table>
+              </div>
             </div>
           </template>
 
@@ -236,7 +238,7 @@
                 x-widget-value="model.cooksEdits" x-widget-legacy-edit-key="'scatter#3'"></div>
 
               <template x-if="vif.length">
-                <div>
+                <div x-table-export="vifTableExport">
                   <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('common.sym.vif')"></span></div>
                   <table class="dmike-table glm__coef-table" data-ref="vif-table">
                     <thead><tr>

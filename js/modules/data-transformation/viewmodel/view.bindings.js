@@ -11,4 +11,4 @@
 /** @type {WidgetProps['probability-plot-chart']['config']} */ export const b6 = vm.computed.ppTransChart(); // resources/view.html:144 x-widget-config
 /** @type {WidgetProps['probability-plot-chart']['legacyEditKey']} */ export const b7 = vm.legacyPpTransKey; // resources/view.html:145 x-widget-legacy-edit-key
 /** @type {import('../../../core/async-task.js').AsyncTaskDef} */ export const b8 = tasks.analysis; // resources/view.html:116 x-async-task
-/** @type {import('../../../core/async-task.js').AsyncTaskDef} */ export const b9 = tasks.toWorksheet; // resources/view.html:188 x-async-task
+/** @type {import('../../../core/async-task.js').AsyncTaskDef} */ export const b9 = tasks.toWorksheet; // resources/view.html:190 x-async-task

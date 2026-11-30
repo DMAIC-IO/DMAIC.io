@@ -63,6 +63,50 @@ export default createModule({
       /** @param {string} id @returns {string} Wert der flächenzentrierten Ausführung */
       ccdFace(id) { return this.t(`ccd.rows.${id}.face`); },
 
+      // ─── Table export ─────────────────────────────────────
+      /**
+       * Table export of the design catalogue. All cells are text: factor and
+       * level ranges are translated prose ("flexible", "3–10 components"), not
+       * splittable numbers. The tip shown under the design name gets its own
+       * column.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor}
+       */
+      designTableExport() {
+        return {
+          title: this.t('overviewTitle'),
+          columns: ['col.design', 'resultUseCase', 'col.factors', 'col.levels', 'col.effort', 'col.note']
+            .map((key) => ({ label: this.t(key), type: /** @type {'text'} */ ('text') })),
+          rows: DESIGN_IDS.map((id) => [
+            this.designName(id), this.designTip(id), this.designFactors(id),
+            this.designLevels(id), this.designEffort(id), this.designNote(id),
+          ]),
+        };
+      },
+      /**
+       * Table export of the DMAIC phase guide (text only).
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor}
+       */
+      phaseGuideTableExport() {
+        return {
+          title: this.t('phaseGuideTitle'),
+          columns: ['col.dmaicPhase', 'col.target', 'col.recommended']
+            .map((key) => ({ label: this.t(key), type: /** @type {'text'} */ ('text') })),
+          rows: PHASE_GUIDE_IDS.map((id) => [this.phasePhase(id), this.phaseGoal(id), this.phaseDesigns(id)]),
+        };
+      },
+      /**
+       * Table export of the CCD comparison (text only).
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor}
+       */
+      ccdTableExport() {
+        return {
+          title: this.t('ccdTitle'),
+          columns: ['ccd.col.property', 'ccd.col.rotatable', 'ccd.col.face']
+            .map((key) => ({ label: this.t(key), type: /** @type {'text'} */ ('text') })),
+          rows: CCD_ROW_IDS.map((id) => [this.ccdLabel(id), this.ccdRotatable(id), this.ccdFace(id)]),
+        };
+      },
+
       // ─── Berater ──────────────────────────────────────────
       /** Steht eine Empfehlung? */
       get isResult() { return isResultStep(this.model.currentStep); },

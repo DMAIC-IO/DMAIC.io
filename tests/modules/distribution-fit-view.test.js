@@ -161,6 +161,30 @@ suite('distribution-fit: Viewmodel im Browser', () => {
     assertEqual(h.shown().title, tr('histogram'));
     assertEqual(h.qa('.dmike-kpi').length, 8);
     assertEqual(h.qa('.distfit__table-wrap tbody tr').length, 7);
+    assertTrue(h.q('[x-table-export="rankTableExport"] table.dmike-table') !== null, 'Rangliste ohne x-table-export');
+    // Export der Rangliste: Rohwerte statt formatierter Texte.
+    const ex = plain(vm.rankTableExport());
+    assertEqual(ex.title, tr('sectionRanking'));
+    assertDeepEqual(ex.columns, [
+      { label: tr('colNum'), type: 'numeric' }, { label: tr('colDist'), type: 'text' },
+      { label: tr('colParams'), type: 'text' }, { label: tr('colTest'), type: 'text' },
+      { label: tr('colStat'), type: 'numeric' }, { label: tr('colP'), type: 'numeric' },
+      { label: tr('colFit'), type: 'text' },
+    ]);
+    const fits = vm.analysis.fit.results;
+    assertEqual(ex.rows.length, 7);
+    ex.rows.forEach((row, i) => {
+      const f = fits[i];
+      const disc = f.type === 'disc';
+      assertDeepEqual(row, [
+        i + 1, f.name,
+        Object.entries(f.params).map(([k, v]) => `${k}=${v}`).join('; '),
+        tr(disc ? 'symChi2' : 'symKs'),
+        disc ? f.chi2.chi2 : f.ks.D,
+        f.score,
+        vm.rankRows[i].qL,
+      ]);
+    });
     assertEqual(h.qa('.distfit__detail-tile').length, 7);
     assertEqual(vm.nddCards.length, 4);
     assertDeepEqual(h.qa('.distfit__ndd-card .dmike-algo-link').map((b) => b.dataset.algoId),
@@ -266,6 +290,7 @@ suite('distribution-fit: Viewmodel im Browser', () => {
     assertEqual(vm.result, null);
     assertEqual(vm.histogram, null);
     assertDeepEqual(vm.rankRows, []);
+    assertEqual(vm.rankTableExport(), null);
     assertEqual(text(h.q('[data-ref="error-box"]')), tr('errMin5'));
     assertTrue(shownEl(h.q('[data-ref="placeholder"]')), 'Platzhalter verborgen');
     assertEqual(h.q('[data-ref="results"]').style.display, 'none');

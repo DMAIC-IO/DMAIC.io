@@ -24,7 +24,7 @@ import { TRANSFORMS, transformOf } from '../domain/transforms.js';
 import { analyze } from '../domain/analyze.js';
 import { toRows, exportText, FILE_NAME } from '../io/export.js';
 import { UiState } from './state.js';
-import { RERUN_DELAY, SETTLE_MS, NEW_WORKSHEET, pause, statRows, normRow, alphaLine } from './present.js';
+import { RERUN_DELAY, SETTLE_MS, NEW_WORKSHEET, pause, statRows, statExportRows, normRow, alphaLine } from './present.js';
 
 /** @typedef {import('../domain/analyze.js').Result} Result */
 
@@ -159,6 +159,25 @@ export default createModule({
        */
       lambdaPlaceholder(tf) {
         return this.model.params[tf].lambda === null ? formatNumber(this.lambdaShown(tf), lang(), { profile: 'input' }) : '';
+      },
+
+      /**
+       * Table export of the descriptive statistics table: raw values of the
+       * original and transformed series; null without a result.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      statsTableExport() {
+        const rows = statExportRows(/** @type {Result|null} */ (this.analysis), this.t);
+        if (!rows.length) return null;
+        return {
+          title: this.t('descriptiveStats'),
+          columns: [
+            { label: this.t('statistic'), type: 'text' },
+            { label: this.t('original'), type: 'numeric' },
+            { label: this.t('transformed'), type: 'numeric' },
+          ],
+          rows,
+        };
       },
 
       // ─── Ergebnisse ────────────────────────────────────────

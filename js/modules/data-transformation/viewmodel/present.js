@@ -66,6 +66,26 @@ export function statRows(result, lang, t) {
 }
 
 /**
+ * Raw rows of the descriptive statistics table for the table export: n, then
+ * the seven statistics per series, unformatted; non-finite values become null.
+ * @param {Result|null} result @param {(key: string) => string} t
+ * @returns {(string|number|null)[][]}
+ */
+export function statExportRows(result, t) {
+  if (!result) return [];
+  /** @param {unknown} v @returns {number|null} */
+  const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+  return [
+    [t('common.sym.n'), num(result.n), num(result.n)],
+    ...STAT_ROWS.map(([labelKey, k]) => [
+      t(labelKey),
+      num(/** @type {any} */ (result.original)[k]),
+      num(/** @type {any} */ (result.transformed)[k]),
+    ]),
+  ];
+}
+
+/**
  * Eine Zeile des Normalitätstests: `A² = …, p ≈ …`, Urteil und Klasse.
  * @param {Descriptives} d @param {string} lang @param {(key: string) => string} t
  * @returns {{ stat: string, badge: boolean, badgeClass: string, badgeIcon: string, badgeText: string }}

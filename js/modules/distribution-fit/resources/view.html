@@ -44,6 +44,7 @@
           <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('sectionHistogram')"></span></div>
           <div class="distfit__chart-wrap" data-ref="histogram" x-widget="histogram-chart" x-widget-config="histogram" x-widget-value="model.chart" x-widget-legacy-edit-key="legacyEditKey"></div>
 
+          <div x-table-export="rankTableExport">
           <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('sectionRanking')"></span></div>
           <div class="distfit__table-wrap">
             <table class="dmike-table">
@@ -73,6 +74,7 @@
                 </template>
               </tbody>
             </table>
+          </div>
           </div>
 
           <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('sectionDetails')"></span></div>

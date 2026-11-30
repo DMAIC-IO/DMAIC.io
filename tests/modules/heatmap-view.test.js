@@ -187,6 +187,16 @@ suite('heatmap: Viewmodel im Browser', () => {
       ['W2', '1', '1', '1', '3'],
       [tr('statTotal'), '3', '2', '1', '6'],
     ]);
+    assertTrue(h.container.querySelector('[data-ref="stats-panel"] [x-table-export="statsTableExport"] table.heatmap-module__stats-table') !== null, 'Tabelle ohne x-table-export');
+    assertDeepEqual(JSON.parse(JSON.stringify(vm.statsTableExport())), {
+      title: tr('statsTitle'),
+      columns: [
+        { label: 'Schicht \\ Linie', type: 'text' },
+        { label: 'A', type: 'numeric' }, { label: 'B', type: 'numeric' }, { label: 'C', type: 'numeric' },
+        { label: tr('statTotal'), type: 'numeric' },
+      ],
+      rows: [['W1', 2, 1, 0, 3], ['W2', 1, 1, 1, 3], [tr('statTotal'), 3, 2, 1, 6]],
+    });
     const total = h.container.querySelector('table.heatmap-module__stats-table tbody tr:last-child');
     assertTrue(total.classList.contains('heatmap-module__stats-total'), 'Summenzeile ohne Klasse');
     assertEqual(total.getAttribute('style'), null);
@@ -222,6 +232,9 @@ suite('heatmap: Viewmodel im Browser', () => {
       ['W2', '4,0', '5,0', '1,0'],
     ]);
     assertEqual(h.container.querySelector('.heatmap-module__stats-total'), null);
+    const exported = JSON.parse(JSON.stringify(vm.statsTableExport()));
+    assertEqual(exported.columns.length, 4);
+    assertDeepEqual(exported.rows, [['W1', 15, 2.5, null], ['W2', 4, 5, 1]]);
     const stats = JSON.parse(JSON.stringify(vm.stats));
     assertEqual(stats.rowTotals, null);
     assertEqual(stats.total, null);
@@ -241,6 +254,9 @@ suite('heatmap: Viewmodel im Browser', () => {
       [tr('statTotal'), '34,00', '7,50', '1,00', '42,50'],
     ]);
     assertEqual(vm.stats.total, 42.5);
+    assertDeepEqual(JSON.parse(JSON.stringify(vm.statsTableExport().rows)), [
+      ['W1', 30, 2.5, null, 32.5], ['W2', 4, 5, 1, 10], [tr('statTotal'), 34, 7.5, 1, 42.5],
+    ]);
   });
 
   test('Ecke ohne lesbaren Spaltennamen: Ersatztexte', async () => {
@@ -280,6 +296,7 @@ suite('heatmap: Viewmodel im Browser', () => {
     assertEqual(vm.hasData, false);
     assertEqual(vm.stats, null);
     assertDeepEqual([...vm.statsRows], []);
+    assertEqual(vm.statsTableExport(), null);
     const ph = h.container.querySelector('[data-ref="placeholder"]');
     assertTrue(ph.style.display !== 'none', 'Platzhalter verborgen');
     assertEqual(ph.textContent, tr('placeholderPickBoth'));

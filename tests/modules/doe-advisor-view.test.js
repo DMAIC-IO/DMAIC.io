@@ -153,6 +153,35 @@ suite('doe-advisor Viewmodel im Browser', () => {
     assertEqual(h.inst.historyCan('undo'), false);
   });
 
+  test('Tabellen-Export: Katalog, Phasenleitfaden und CCD-Vergleich als Texte wie angezeigt', async () => {
+    LANG = 'de';
+    const h = await mount('da-1', null);
+    const vm = h.vm();
+    for (const [name, cls] of [['designTableExport', 'doe-advisor__table'], ['phaseGuideTableExport', 'doe-advisor__table--phase'], ['ccdTableExport', 'doe-advisor__table--ccd']]) {
+      assertTrue(h.q(`[x-table-export="${name}"] table.${cls}`) !== null, `${name}: Tabelle ohne x-table-export`);
+    }
+    const design = plain(vm.designTableExport());
+    assertEqual(design.title, trp('overviewTitle'));
+    assertDeepEqual(design.columns, [
+      { label: trp('col.design'), type: 'text' }, { label: trp('resultUseCase'), type: 'text' },
+      { label: trp('col.factors'), type: 'text' }, { label: trp('col.levels'), type: 'text' },
+      { label: trp('col.effort'), type: 'text' }, { label: trp('col.note'), type: 'text' },
+    ]);
+    assertEqual(design.rows.length, 13);
+    assertDeepEqual(design.rows[0], ['name', 'tip', 'factors', 'levels', 'effort', 'note'].map((k) => trp(`designs.full.${k}`)));
+    const phase = plain(vm.phaseGuideTableExport());
+    assertEqual(phase.title, trp('phaseGuideTitle'));
+    assertDeepEqual(phase.columns.map((c) => c.label), [trp('col.dmaicPhase'), trp('col.target'), trp('col.recommended')]);
+    assertEqual(phase.rows.length, 5);
+    const ccd = plain(vm.ccdTableExport());
+    assertEqual(ccd.title, trp('ccdTitle'));
+    assertDeepEqual(ccd.columns, [
+      { label: trp('ccd.col.property'), type: 'text' }, { label: trp('ccd.col.rotatable'), type: 'text' }, { label: trp('ccd.col.face'), type: 'text' },
+    ]);
+    assertEqual(ccd.rows.length, 10);
+    assertDeepEqual(ccd.rows[0], [trp('ccd.rows.alpha.label'), trp('ccd.rows.alpha.rotatable'), trp('ccd.rows.alpha.face')]);
+  });
+
   test('Reiter per Klick und Pfeiltaste: je ein Schritt, Rückgängig zurück', async () => {
     LANG = 'de';
     const h = await mount('da-1', null);

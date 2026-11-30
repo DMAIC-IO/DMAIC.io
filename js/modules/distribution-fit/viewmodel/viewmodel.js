@@ -15,7 +15,7 @@ import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { DATA_TYPES, inputValues, analyze } from '../domain/analyze.js';
 import { UiState } from './state.js';
-import { kpiCells, rankRows, detailTiles, normality, histogramConfig } from './present.js';
+import { kpiCells, rankRows, detailTiles, normality, histogramConfig, quality } from './present.js';
 
 /** Datentyp → Textschlüssel seines Segments. */
 const DATA_TYPE_LABEL_KEYS = Object.freeze({ auto: 'dataTypeAuto', continuous: 'dataTypeCont', discrete: 'dataTypeDisc' });
@@ -87,6 +87,44 @@ export default createModule({
           label: this.t(/** @type {Record<string, string>} */ (DATA_TYPE_LABEL_KEYS)[value]),
           activeClass: this.model.dataType === value ? 'btn--active' : '',
         }));
+      },
+      /**
+       * Table export of the ranking table: raw statistic and p-value per fitted
+       * distribution, best fit first; null without a result.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      rankTableExport() {
+        if (!this.hasResult) return null;
+        const results = /** @type {any[]} */ (/** @type {any} */ (this.analysis).fit.results);
+        if (!results.length) return null;
+        /** @param {unknown} v @returns {number|null} */
+        const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+        /** @param {string} s @returns {string} */
+        const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+        return {
+          title: this.t('sectionRanking'),
+          columns: [
+            { label: this.t('colNum'), type: 'numeric' },
+            { label: this.t('colDist'), type: 'text' },
+            { label: this.t('colParams'), type: 'text' },
+            { label: this.t('colTest'), type: 'text' },
+            { label: this.t('colStat'), type: 'numeric' },
+            { label: this.t('colP'), type: 'numeric' },
+            { label: this.t('colFit'), type: 'text' },
+          ],
+          rows: results.map((r, i) => {
+            const isDisc = r.type === 'disc';
+            return [
+              i + 1,
+              r.name,
+              Object.entries(r.params ?? {}).map(([k, v]) => `${k}=${v}`).join('; '),
+              this.t(isDisc ? 'symChi2' : 'symKs'),
+              num(isDisc ? r.chi2?.chi2 : r.ks?.D),
+              num(r.score),
+              this.t(`fit${cap(quality(r.score))}`),
+            ];
+          }),
+        };
       },
       get kpiCells() { return display(this)?.kpis ?? []; },
       get rankRows() { return display(this)?.rows ?? []; },

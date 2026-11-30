@@ -198,6 +198,7 @@ suite('data-transformation: Viewmodel im Browser', () => {
     assertTrue(h.num('lambda') !== null);
     assertEqual(h.num('lambda').value, '');
     assertEqual(h.hasResults(), false);
+    assertEqual(h.vm().statsTableExport(), null);
     await h.click(h.tile('johnson_su'));
     await until(() => h.num('gamma') !== null);
     assertEqual(h.vm().model.currentTF, 'johnson_su');
@@ -227,6 +228,20 @@ suite('data-transformation: Viewmodel im Browser', () => {
     assertDeepEqual(s[tr('statMean')], ['4,0300', '1,0249']);
     assertDeepEqual(s[tr('statKurtosis')], ['1,0988', '-0,6379']);
     assertDeepEqual(s['common.sym.n'], ['20', '20']);
+    // Export der Kennwert-Tabelle: Rohwerte, gleiche Zeilen und Spalten wie die Tabelle.
+    const ex = JSON.parse(JSON.stringify(h.vm().statsTableExport()));
+    assertEqual(ex.title, tr('descriptiveStats'));
+    assertDeepEqual(ex.columns, [
+      { label: tr('statistic'), type: 'text' },
+      { label: tr('original'), type: 'numeric' },
+      { label: tr('transformed'), type: 'numeric' },
+    ]);
+    assertEqual(ex.rows.length, 8);
+    assertDeepEqual(ex.rows[0], ['common.sym.n', 20, 20]);
+    assertEqual(ex.rows[1][0], tr('statMean'));
+    assertTrue(typeof ex.rows[1][1] === 'number' && Math.abs(ex.rows[1][1] - 4.03) < 5e-5, `Rohwert erwartet: ${ex.rows[1][1]}`);
+    assertTrue(typeof ex.rows[1][2] === 'number' && Math.abs(ex.rows[1][2] - 1.0249) < 5e-5, `Rohwert erwartet: ${ex.rows[1][2]}`);
+    assertTrue(h.q('[x-table-export="statsTableExport"] table.dt-stats-table') !== null, 'Tabelle ohne x-table-export');
     assertEqual(h.num('lambda').value, '');
     // Der Schieber rastet auf seinem Schritt 0,1 ein (wie die Altform).
     assertEqual(h.range('lambda').value, '-0.3');

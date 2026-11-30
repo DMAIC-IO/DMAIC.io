@@ -10,7 +10,7 @@
 
     <!-- ── Overview tab ── -->
     <div x-show="model.tab === 'overview'">
-      <section class="doe-advisor__section">
+      <section class="doe-advisor__section" x-table-export="designTableExport">
         <h3 class="doe-advisor__section-title" x-text="t('overviewTitle')"></h3>
         <p class="doe-advisor__section-lead" x-text="t('overviewLead')"></p>
 
@@ -43,7 +43,7 @@
         </div>
       </section>
 
-      <section class="doe-advisor__section">
+      <section class="doe-advisor__section" x-table-export="phaseGuideTableExport">
         <h3 class="doe-advisor__section-title" x-text="t('phaseGuideTitle')"></h3>
         <div class="dmike-table-wrap doe-advisor__table-wrap">
           <table class="dmike-table dmike-table--head-mono doe-advisor__table doe-advisor__table--phase">
@@ -170,7 +170,7 @@
 
     <!-- ── CCD tab ── -->
     <div x-show="model.tab === 'ccd'">
-      <section class="doe-advisor__section">
+      <section class="doe-advisor__section" x-table-export="ccdTableExport">
         <h3 class="doe-advisor__section-title" x-text="t('ccdTitle')"></h3>
         <p class="doe-advisor__section-lead" x-text="t('ccdLead')"></p>
 

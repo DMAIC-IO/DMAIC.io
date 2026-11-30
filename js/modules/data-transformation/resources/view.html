@@ -146,6 +146,7 @@
           </div>
         </div>
 
+        <div x-table-export="statsTableExport">
         <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('descriptiveStats')"></span></div>
         <table class="dmike-table dt-stats-table">
           <thead><tr>
@@ -163,6 +164,7 @@
             </template>
           </tbody>
         </table>
+        </div>
 
         <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span data-help-key="modules.data-transformation.types.Descriptives.adPValue" x-text="t('normalityTest')"></span></div>
         <div class="dt-normality" data-ref="normality">
