@@ -35,6 +35,9 @@ import { registerWidgetDirective } from './core/widget-directive.js';
 import { WIDGETS } from './widgets/registry.js';
 import { installWorksheetRevisions, registerReader, createSource } from './core/source.js';
 import { createInstances } from './core/instances.js';
+import { asyncTask } from './core/async-task.js';
+import { createCoreTasks } from './core/core-tasks.js';
+import { CORE_TASK_NAMES } from './core/core-task-names.js';
 
 async function init() {
   // ─── Core Services ───────────────────────────────────────
@@ -74,6 +77,16 @@ async function init() {
   initNightlyMode({ dialog, i18n });
   startDeleteConfirm({ dialog, i18n });
 
+  // Core tasks (ADR architecture/core-tasks): started by the core, not by a module.
+  // The tableToWorksheet def arrives with the table export; until then a placeholder.
+  const coreTasks = createCoreTasks({
+    defs: { tableToWorksheet: asyncTask({ run: () => null }) },
+    names: CORE_TASK_NAMES,
+    reactive: Alpine.reactive,
+    reactivity: { effect: Alpine.effect, release: Alpine.release },
+    notify: (m) => notify(m, 'error'),
+  });
+
   const dmaicTiles = new DmaicTiles(
     document.getElementById('dmaic-tiles'),
     { eventBus, stateManager, i18n, moduleRegistry }
@@ -88,7 +101,7 @@ async function init() {
 
   const workspace = new Workspace(
     document.getElementById('app-workspace'),
-    { moduleRegistry, eventBus, stateManager, i18n, dialog, notify, helpPanel, chartManager, examples: examplesRegistry, glossary: glossaryRegistry }
+    { moduleRegistry, eventBus, stateManager, i18n, dialog, notify, helpPanel, chartManager, examples: examplesRegistry, glossary: glossaryRegistry, coreTasks }
   );
   // Vor render(): schon die ersten Mounts bekommen ctx.instances.
   const instances = createInstances({

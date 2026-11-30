@@ -871,6 +871,9 @@
     }
   },
   "common": {
+    "coreTasks": {
+      "tableToWorksheet": { "label": "Table to worksheet" }
+    },
     "inputRejected": "Value not applied. Allowed: {range}",
     "inputRejectedPlain": "Value not applied.",
     "rangeAnd": "and",

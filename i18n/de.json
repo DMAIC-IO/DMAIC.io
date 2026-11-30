@@ -871,6 +871,9 @@
     }
   },
   "common": {
+    "coreTasks": {
+      "tableToWorksheet": { "label": "Tabelle ins Arbeitsblatt" }
+    },
     "inputRejected": "Wert nicht übernommen. Zulässig: {range}",
     "inputRejectedPlain": "Wert nicht übernommen.",
     "rangeAnd": "und",

@@ -1029,6 +1029,7 @@ export class Workspace {
       i18n: this._i18n,
       dialog: this._dialog,
       notify: this._context.notify,
+      coreTasks: this._context.coreTasks ?? null,
       chartManager: this._context.chartManager?.forInstance?.(instanceId, container) ?? this._context.chartManager,
       examples: this._context.examples,
       theme: document.documentElement.dataset.theme || 'light',

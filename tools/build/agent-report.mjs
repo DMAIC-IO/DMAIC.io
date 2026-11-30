@@ -17,6 +17,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { collectAgentData } from './agent-data.mjs';
 import { countAnchorCoverage } from './anchor-coverage.mjs';
+import { CORE_TASK_NAMES } from '../../js/core/core-task-names.js';
 import { APP_DIR } from './build.mjs';
 import { CONVERTED_MODULES } from './converted-modules.mjs';
 import { withoutSchema, mergeTree } from '../../js/core/json-file.js';
@@ -245,6 +246,7 @@ async function main() {
   const { modules, coverage } = await collectAgentData(APP_DIR);
 
   console.log(`Agentenfläche: ${coverage.available} von ${coverage.total} Modulen freigegeben`);
+  console.log(`Kerntasks (Kern, nicht freigabepflichtig): ${CORE_TASK_NAMES.join(', ')}`);
 
   const help = countHelpCoverage(APP_DIR, modules);
   const pct = (c) => (c.total === 0 ? '—' : `${Math.round((c.covered / c.total) * 100)} %`);
