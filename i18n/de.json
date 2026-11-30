@@ -875,7 +875,13 @@
       "tableToWorksheet": { "label": "Tabelle ins Arbeitsblatt" }
     },
     "tableExport": {
-      "toWorksheetDone": "‚{table}‘ steht jetzt im Arbeitsblatt ‚{worksheet}‘."
+      "toWorksheetDone": "‚{table}‘ steht jetzt im Arbeitsblatt ‚{worksheet}‘.",
+      "target": {
+        "title": "Ins Arbeitsblatt",
+        "new": { "label": "Neues Arbeitsblatt", "help": "Legt ein neues Arbeitsblatt an, das die Tabelle als einziges Blatt enthält." },
+        "sheet": { "label": "Neues Blatt in „{name}“", "help": "Fügt die Tabelle als neues Blatt in dieses Arbeitsblatt ein; vorhandene Blätter bleiben unverändert." },
+        "confirm": "Übernehmen"
+      }
     },
     "inputRejected": "Wert nicht übernommen. Zulässig: {range}",
     "inputRejectedPlain": "Wert nicht übernommen.",

@@ -875,7 +875,13 @@
       "tableToWorksheet": { "label": "Table to worksheet" }
     },
     "tableExport": {
-      "toWorksheetDone": "'{table}' is now in worksheet '{worksheet}'."
+      "toWorksheetDone": "'{table}' is now in worksheet '{worksheet}'.",
+      "target": {
+        "title": "To worksheet",
+        "new": { "label": "New worksheet", "help": "Creates a new worksheet that holds the table as its only sheet." },
+        "sheet": { "label": "New sheet in \"{name}\"", "help": "Adds the table as a new sheet to this worksheet; existing sheets stay unchanged." },
+        "confirm": "Insert"
+      }
     },
     "inputRejected": "Value not applied. Allowed: {range}",
     "inputRejectedPlain": "Value not applied.",
