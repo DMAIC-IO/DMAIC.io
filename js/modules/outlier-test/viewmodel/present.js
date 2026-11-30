@@ -306,6 +306,64 @@ export function flaggedTable(values, analysis, t, lang) {
   };
 }
 
+/** A finite number stays, anything else becomes null. @param {unknown} v @returns {number|null} */
+const finiteOrNull = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+
+/**
+ * Export descriptor of the flagged-points table: point number (from 1), raw
+ * value, one yes/no column per method that ran, and the count; null when no
+ * point is flagged.
+ * @param {number[]} values @param {Analysis} analysis @param {Translate} t
+ * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+ */
+export function flaggedTableDescriptor(values, analysis, t) {
+  const flags = flagsByIndex(analysis);
+  if (flags.size === 0) return null;
+  const cols = ALL_METHODS.filter((id) => analysis.results[id]);
+  const idxs = [...flags.keys()].sort((a, b) => a - b);
+  return {
+    title: t('sectionFlagged'),
+    columns: [
+      { label: '#', type: 'numeric' },
+      { label: t('value'), type: 'numeric' },
+      ...cols.map((id) => ({
+        label: /** @type {Record<string, string>} */ (SHORT_LABELS)[id] || id,
+        type: /** @type {'text'} */ ('text'),
+      })),
+      { label: 'Σ', type: 'numeric' },
+    ],
+    rows: idxs.map((idx) => {
+      const set = /** @type {Set<string>} */ (flags.get(idx));
+      return [idx + 1, finiteOrNull(values[idx]), ...cols.map((id) => set.has(id)), set.size];
+    }),
+  };
+}
+
+/**
+ * Export descriptor of the generalized-ESD step table: step, value, R, λ and
+ * whether the step rejects (R > λ), raw values; null when ESD did not run or
+ * has no steps.
+ * @param {Analysis} analysis @param {Translate} t
+ * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+ */
+export function esdStepsTableDescriptor(analysis, t) {
+  const r = /** @type {any} */ (analysis.results['generalized-esd']);
+  if (!r || !Array.isArray(r.steps) || r.steps.length === 0) return null;
+  return {
+    title: methodLabel('generalized-esd', t),
+    columns: [
+      { label: t('symStep'), type: 'numeric' },
+      { label: t('value'), type: 'numeric' },
+      { label: t('symR'), type: 'numeric' },
+      { label: t('symLambda'), type: 'numeric' },
+      { label: t('stepsReject'), type: 'text' },
+    ],
+    rows: r.steps.map((/** @type {any} */ s) => [
+      finiteOrNull(s.i), finiteOrNull(s.value), finiteOrNull(s.R), finiteOrNull(s.lambda), s.R > s.lambda,
+    ]),
+  };
+}
+
 /**
  * Konfiguration des Einzelwertdiagramms: reguläre Werte und, wenn das
  * gezeigte Ziel etwas markiert, die Ausreißer als zweite Gruppe.

@@ -181,7 +181,7 @@
           </template>
 
           <!-- k-sample: grid of per-group cards; otherwise stacked S1/S2 cards -->
-          <div :class="normLayoutClass">
+          <div :class="normLayoutClass" x-table-export="normalityTableExport">
             <template x-for="(card, j) in display.normCards" :key="card.label + ':' + j">
               <div class="hyptest__result-card">
                 <div class="hyptest__card-header">
@@ -299,23 +299,25 @@
 
             <!-- ANOVA table (k-sample mean, ANOVA route) -->
             <template x-if="display.main.anovaRows">
-              <table class="dmike-table">
-                <thead><tr>
-                  <th><span data-help-key="modules.hypothesis-test.types.AnovaRow.src" x-text="t('source')"></span></th><th><span data-help-key="modules.hypothesis-test.types.AnovaRow.ss" x-text="t('common.sym.ss')"></span></th><th><span data-help-key="modules.hypothesis-test.types.AnovaRow.df" x-text="t('common.sym.df')"></span></th><th><span data-help-key="modules.hypothesis-test.types.AnovaRow.ms" x-text="t('common.sym.ms')"></span></th><th><span data-help-key="modules.hypothesis-test.types.AnovaRow.f" x-text="t('common.sym.f')"></span></th><th><span data-help-key="modules.hypothesis-test.types.AnovaRow.p" x-text="t('common.sym.p')"></span></th>
-                </tr></thead>
-                <tbody>
-                  <template x-for="(row, i) in display.main.anovaRows" :key="row.src + ':' + i">
-                    <tr>
-                      <td><strong x-show="row.bold" x-text="row.src"></strong><span x-show="!row.bold" x-text="row.src"></span></td>
-                      <td><strong x-show="row.bold" x-text="row.ss"></strong><span x-show="!row.bold" x-text="row.ss"></span></td>
-                      <td><strong x-show="row.bold" x-text="row.df"></strong><span x-show="!row.bold" x-text="row.df"></span></td>
-                      <td x-text="row.ms"></td>
-                      <td x-text="row.f"></td>
-                      <td :class="row.pClass" x-text="row.p"></td>
-                    </tr>
-                  </template>
-                </tbody>
-              </table>
+              <div x-table-export="anovaTableExport">
+                <table class="dmike-table">
+                  <thead><tr>
+                    <th><span data-help-key="modules.hypothesis-test.types.AnovaRow.src" x-text="t('source')"></span></th><th><span data-help-key="modules.hypothesis-test.types.AnovaRow.ss" x-text="t('common.sym.ss')"></span></th><th><span data-help-key="modules.hypothesis-test.types.AnovaRow.df" x-text="t('common.sym.df')"></span></th><th><span data-help-key="modules.hypothesis-test.types.AnovaRow.ms" x-text="t('common.sym.ms')"></span></th><th><span data-help-key="modules.hypothesis-test.types.AnovaRow.f" x-text="t('common.sym.f')"></span></th><th><span data-help-key="modules.hypothesis-test.types.AnovaRow.p" x-text="t('common.sym.p')"></span></th>
+                  </tr></thead>
+                  <tbody>
+                    <template x-for="(row, i) in display.main.anovaRows" :key="row.src + ':' + i">
+                      <tr>
+                        <td><strong x-show="row.bold" x-text="row.src"></strong><span x-show="!row.bold" x-text="row.src"></span></td>
+                        <td><strong x-show="row.bold" x-text="row.ss"></strong><span x-show="!row.bold" x-text="row.ss"></span></td>
+                        <td><strong x-show="row.bold" x-text="row.df"></strong><span x-show="!row.bold" x-text="row.df"></span></td>
+                        <td x-text="row.ms"></td>
+                        <td x-text="row.f"></td>
+                        <td :class="row.pClass" x-text="row.p"></td>
+                      </tr>
+                    </template>
+                  </tbody>
+                </table>
+              </div>
             </template>
 
             <!-- Model summary (k-sample mean, Fisher / Welch route) -->
@@ -335,33 +337,35 @@
 
             <!-- Group summary table (k-sample) -->
             <template x-if="display.main.groupRows">
-              <table class="dmike-table">
-                <thead><tr>
-                  <th><span data-help-key="modules.hypothesis-test.types.GroupRow.name" x-text="t('group')"></span></th><th><span data-help-key="modules.hypothesis-test.types.GroupRow.n" x-text="t('common.sym.n')"></span></th><th><span data-help-key="modules.hypothesis-test.types.GroupRow.mean" x-text="t('common.sym.xbar')"></span></th><th><span data-help-key="modules.hypothesis-test.types.GroupRow.variance" x-text="t('common.sym.s2')"></span></th>
-                  <template x-if="display.main.showCi">
-                    <th :title="t('tipGroupCi')"><span data-help-key="modules.hypothesis-test.types.GroupRow.ci" x-text="display.main.ciHeader"></span></th>
-                  </template>
-                  <template x-if="display.main.showCld">
-                    <th :title="t('groupingHint')"><span data-help-key="modules.hypothesis-test.types.GroupRow.letters" x-text="t('groupingLabel')"></span></th>
-                  </template>
-                </tr></thead>
-                <tbody>
-                  <template x-for="(row, i) in display.main.groupRows" :key="row.name + ':' + i">
-                    <tr>
-                      <td x-text="row.name"></td>
-                      <td x-text="row.n"></td>
-                      <td x-text="row.mean"></td>
-                      <td x-text="row.variance"></td>
-                      <template x-if="display.main.showCi">
-                        <td class="hyptest__group-ci" x-text="row.ci"></td>
-                      </template>
-                      <template x-if="display.main.showCld">
-                        <td><strong class="hyptest__cld-letters" x-text="row.letters"></strong></td>
-                      </template>
-                    </tr>
-                  </template>
-                </tbody>
-              </table>
+              <div x-table-export="groupTableExport">
+                <table class="dmike-table">
+                  <thead><tr>
+                    <th><span data-help-key="modules.hypothesis-test.types.GroupRow.name" x-text="t('group')"></span></th><th><span data-help-key="modules.hypothesis-test.types.GroupRow.n" x-text="t('common.sym.n')"></span></th><th><span data-help-key="modules.hypothesis-test.types.GroupRow.mean" x-text="t('common.sym.xbar')"></span></th><th><span data-help-key="modules.hypothesis-test.types.GroupRow.variance" x-text="t('common.sym.s2')"></span></th>
+                    <template x-if="display.main.showCi">
+                      <th :title="t('tipGroupCi')"><span data-help-key="modules.hypothesis-test.types.GroupRow.ci" x-text="display.main.ciHeader"></span></th>
+                    </template>
+                    <template x-if="display.main.showCld">
+                      <th :title="t('groupingHint')"><span data-help-key="modules.hypothesis-test.types.GroupRow.letters" x-text="t('groupingLabel')"></span></th>
+                    </template>
+                  </tr></thead>
+                  <tbody>
+                    <template x-for="(row, i) in display.main.groupRows" :key="row.name + ':' + i">
+                      <tr>
+                        <td x-text="row.name"></td>
+                        <td x-text="row.n"></td>
+                        <td x-text="row.mean"></td>
+                        <td x-text="row.variance"></td>
+                        <template x-if="display.main.showCi">
+                          <td class="hyptest__group-ci" x-text="row.ci"></td>
+                        </template>
+                        <template x-if="display.main.showCld">
+                          <td><strong class="hyptest__cld-letters" x-text="row.letters"></strong></td>
+                        </template>
+                      </tr>
+                    </template>
+                  </tbody>
+                </table>
+              </div>
             </template>
           </div>
 
@@ -414,7 +418,7 @@
           <template x-if="display.pairwise">
             <div class="hyptest__contents">
               <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span data-help-key="modules.hypothesis-test.types.PairwiseCell.text" x-text="t('sectionPairwise')"></span></div>
-              <div class="hyptest__result-card">
+              <div class="hyptest__result-card" x-table-export="pairwiseTableExport">
                 <div class="hyptest__pairwise-meta">
                   <span x-text="t('pairwiseMethod')"></span>: <strong>
                     <span x-text="display.pairwise.methodName"></span>

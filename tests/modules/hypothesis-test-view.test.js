@@ -221,6 +221,91 @@ suite('hypothesis-test: Viewmodel im Browser', () => {
     assertDeepEqual(JSON.parse(JSON.stringify(out.result)), out.result);
   });
 
+  test('Tabellen-Export: Normalität, ANOVA, Gruppen und Paarvergleiche mit Rohwerten', async () => {
+    const { vm } = await mount({
+      category: 'mean', testType: 'k', direction: 'two-sided', alpha: 0.05, equalVariances: true, colRefsK: [ref(0), ref(1), ref(2)],
+    }, { ws1: sheetWith(A, B, C) });
+    const v = vm();
+    const r = v.result;
+    const json = (x) => JSON.parse(JSON.stringify(x));
+    const col = (d) => d.columns.map((c) => [c.label, c.type]);
+    const decide = (p) => (p < 0.05 ? 'reject' : 'notReject');
+
+    const norm = json(v.normalityTableExport());
+    assertEqual(norm.title, 'sectionNormality');
+    assertDeepEqual(col(norm), [['sample', 'text'], ['colTest', 'text'], ['statistic', 'numeric'], ['common.sym.p', 'numeric'], ['decision', 'text']]);
+    assertDeepEqual(norm.rows, r.samples.flatMap((s) => [
+      [s.name, 'Shapiro-Wilk', s.sw.w, s.sw.p, decide(s.sw.p)],
+      [s.name, 'Anderson-Darling', s.ad.a2, s.ad.p, decide(s.ad.p)],
+    ]));
+    assertEqual(norm.rows.length, 6);
+    assertEqual(typeof norm.rows[0][2], 'number');
+
+    assertTrue(Array.isArray(r.anova.rows), 'ANOVA-Weg erwartet');
+    const anova = json(v.anovaTableExport());
+    assertEqual(anova.title, 'sectionResult');
+    assertDeepEqual(col(anova), [['source', 'text'], ['common.sym.ss', 'numeric'], ['common.sym.df', 'numeric'], ['common.sym.ms', 'numeric'], ['common.sym.f', 'numeric'], ['common.sym.p', 'numeric']]);
+    const SRC = { factor: 'between', error: 'within', total: 'total' };
+    assertDeepEqual(anova.rows, r.anova.rows.map((x) => [SRC[x.source], x.ss, x.df, x.ms ?? null, x.f ?? null, x.p ?? null]));
+    assertEqual(anova.rows[2][3], null);
+
+    const groups = json(v.groupTableExport());
+    assertEqual(groups.title, 'sectionResult');
+    const showCi = r.anova.groups.some((g) => g.ci);
+    const showCld = r.pairwise != null && r.pairwise.letters.length > 0;
+    assertDeepEqual(col(groups), [
+      ['group', 'text'], ['common.sym.n', 'numeric'], ['common.sym.xbar', 'numeric'], ['common.sym.s2', 'numeric'],
+      ...(showCi ? [['groupCi ciLower', 'numeric'], ['groupCi ciUpper', 'numeric']] : []),
+      ...(showCld ? [['groupingLabel', 'text']] : []),
+    ]);
+    assertDeepEqual(groups.rows, r.anova.groups.map((g) => [
+      g.name, g.n, g.mean, g.variance,
+      ...(showCi ? [g.ci ? g.ci[0] : null, g.ci ? g.ci[1] : null] : []),
+      ...(showCld ? [g.letters] : []),
+    ]));
+
+    assertTrue(r.pairwise != null, 'Paarvergleiche erwartet');
+    const pw = json(v.pairwiseTableExport());
+    assertEqual(pw.title, 'sectionPairwise');
+    const names = r.samples.map((s) => s.name);
+    const anyCi = r.pairwise.comparisons.some((c) => c.ci);
+    assertDeepEqual(col(pw), [['', 'text'], ...names.flatMap((n) => [
+      [n, 'numeric'], ...(anyCi ? [[`${n} ciLower`, 'numeric'], [`${n} ciUpper`, 'numeric']] : []),
+    ])]);
+    const find = (i, j) => r.pairwise.comparisons.find((c) => (c.i === i && c.j === j) || (c.i === j && c.j === i));
+    assertDeepEqual(pw.rows, names.map((n, i) => [n, ...names.flatMap((_, j) => {
+      const c = j > i ? find(i, j) : null;
+      const cell = [c ? c.pAdj : null];
+      if (anyCi) cell.push(c && c.ci ? c.ci[0] : null, c && c.ci ? c.ci[1] : null);
+      return cell;
+    })]));
+  });
+
+  test('Tabellen-Export: zwei Stichproben nur Normalität, die k-Tabellen sind null', async () => {
+    const { vm } = await mount(twoSamples(), { ws1: sheetWith(A, B) });
+    const v = vm();
+    assertDeepEqual(JSON.parse(JSON.stringify(v.normalityTableExport().rows.map((x) => x[0]))), ['S1', 'S1', 'S2', 'S2']);
+    assertEqual(v.anovaTableExport(), null);
+    assertEqual(v.groupTableExport(), null);
+    assertEqual(v.pairwiseTableExport(), null);
+  });
+
+  test('Vorlage: jede Tabelle sitzt in ihrem x-table-export', async () => {
+    const html = await (await fetch(new URL(`../../${TPL_KEY}`, import.meta.url), { cache: 'no-cache' })).text();
+    const names = ['normalityTableExport', 'anovaTableExport', 'groupTableExport', 'pairwiseTableExport'];
+    assertEqual((html.match(/<table/g) || []).length, names.length);
+    assertEqual((html.match(/x-table-export=/g) || []).length, names.length);
+    let last = -1;
+    for (const name of names) {
+      const at = html.indexOf(`x-table-export="${name}"`);
+      assertTrue(at > last, `${name} fehlt oder in falscher Reihenfolge`);
+      const table = html.indexOf('<table', at);
+      assertTrue(table > at, `${name}: keine Tabelle danach`);
+      assertEqual(html.slice(at + 1, table).includes('x-table-export'), false, `${name}: Tabelle gehört zu einem anderen Export`);
+      last = table;
+    }
+  });
+
   test('describe: result ist ein abgeleitetes Feld vom Typ object|null', () => {
     const f = mod.agentEntry.fields.result;
     assertTrue(f !== undefined, 'kein Feld result');
@@ -282,6 +367,10 @@ suite('hypothesis-test: reine Getter des Viewmodels', () => {
     const v = (await withModel({})).vm();
     assertEqual(v.display, null);
     assertEqual(v.pairedNote, '');
+    assertEqual(v.normalityTableExport(), null);
+    assertEqual(v.anovaTableExport(), null);
+    assertEqual(v.groupTableExport(), null);
+    assertEqual(v.pairwiseTableExport(), null);
     assertEqual(v.normLayoutClass, 'hyptest__contents');
     assertEqual(v.normalDotClass, 'hyptest__trail-dot--fail');
     assertEqual(v.normalAnswer, 'no');

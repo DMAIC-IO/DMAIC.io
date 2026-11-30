@@ -224,6 +224,16 @@ suite('pareto: Viewmodel im Browser', () => {
     ]);
     assertEqual(vm.statsTotal, '42,5');
     assertEqual(vm.statsTotalPct, '100,0 %');
+    assertDeepEqual(JSON.parse(JSON.stringify(vm.statsTableExport())), {
+      title: tr('statsTitle'),
+      columns: [
+        { label: tr('statCategory'), type: 'text' },
+        { label: tr('statSum'), type: 'numeric' },
+        { label: tr('statCumPct'), type: 'numeric' },
+      ],
+      rows: [['A', 34, (34 / 42.5) * 100], ['B', 7.5, (41.5 / 42.5) * 100], ['C', 1, 100], [tr('statTotal'), 42.5, 100]],
+    });
+    assertTrue(h.container.querySelector('[data-ref="stats-panel"] [x-table-export="statsTableExport"] table.pareto-module__stats-table') !== null, 'Tabelle ohne x-table-export');
     assertEqual(vm.swatchStyle({ color: '#123456' }), 'background:#123456');
     assertEqual(vm.rowLabel({ name: 'B' }), ' B');
     const table = h.container.querySelector('[data-ref="stats-panel"] table.pareto-module__stats-table');
@@ -274,6 +284,7 @@ suite('pareto: Viewmodel im Browser', () => {
     assertEqual(vm.hasData, false);
     assertEqual(vm.stats, null);
     assertDeepEqual([...vm.statsRows], []);
+    assertEqual(vm.statsTableExport(), null);
     const ph = h.container.querySelector('[data-ref="placeholder"]');
     assertTrue(ph.style.display !== 'none', 'Platzhalter verborgen');
     assertEqual(ph.textContent, tr('placeholderPickX'));

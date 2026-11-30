@@ -9,7 +9,7 @@
       <div data-ref="col-measurement-wrap" data-help-key="" x-field="model.measurement"></div>
     </div>
 
-    <div class="field-group">
+    <div class="field-group" x-table-export="factorTableExport">
       <label data-help-key="modules.multi-vari.fields.factors.help" x-text="t('factors')"></label>
       <table class="dmike-table multi-vari__factors" data-ref="factor-table">
         <tbody data-reorder-group="factors" :data-reorder-group-label="t('factors')">
@@ -131,7 +131,7 @@
           </template>
         </div>
 
-        <div class="multi-vari__vc" data-ref="vc" x-show="result.vc">
+        <div class="multi-vari__vc" data-ref="vc" x-show="result.vc" x-table-export="vcTableExport">
           <table class="dmike-table multi-vari__vc-table" data-ref="vc-table">
             <thead>
               <tr>

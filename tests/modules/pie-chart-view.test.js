@@ -170,6 +170,16 @@ suite('pie-chart: Viewmodel im Browser', () => {
     ]);
     assertEqual(vm.statsTotal, '60');
     assertEqual(vm.statsTotalPct, '100,0\u00a0%');
+    assertDeepEqual(JSON.parse(JSON.stringify(vm.statsTableExport())), {
+      title: tr('statsTitle'),
+      columns: [
+        { label: tr('statName'), type: 'text' },
+        { label: tr('statValue'), type: 'numeric' },
+        { label: tr('statPercent'), type: 'numeric' },
+      ],
+      rows: [['Kratzer', 40.5, 40.5 / 60], ['Risse', 15, 15 / 60], ['Sonstige', 4.5, 4.5 / 60], [tr('statTotal'), 60, 1]],
+    });
+    assertTrue(h.container.querySelector('[data-ref="stats-panel"] [x-table-export="statsTableExport"] table.pie-chart__stats-table') !== null, 'Tabelle ohne x-table-export');
     assertEqual(vm.swatchStyle({ color: '#123456' }), 'background:#123456');
     assertEqual(vm.sliceLabel({ name: 'Risse' }), ' Risse');
     const table = h.container.querySelector('[data-ref="stats-panel"] table.pie-chart__stats-table');
@@ -205,6 +215,7 @@ suite('pie-chart: Viewmodel im Browser', () => {
     const vm = h.vm();
     assertEqual(vm.hasSlices, false);
     assertEqual(vm.stats, null);
+    assertEqual(vm.statsTableExport(), null);
     const ph = h.container.querySelector('[data-ref="placeholder"]');
     assertTrue(ph.style.display !== 'none', 'Platzhalter verborgen');
     assertEqual(ph.textContent.trim(), '');

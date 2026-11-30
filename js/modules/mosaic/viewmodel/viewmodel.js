@@ -64,6 +64,29 @@ export default createModule({
       get statsColTotals() { return totalsOf(this.crossTab.groups, this.crossTab.categories.length).colTotals.map(num); },
       /** Gesamtsumme, als Text. */
       get statsGrandTotal() { return num(totalsOf(this.crossTab.groups, this.crossTab.categories.length).total); },
+      /**
+       * Export descriptor of the cross table: one row per category plus the
+       * total row, raw counts; null without data.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      statsTableExport() {
+        if (!this.hasSeries) return null;
+        const { categories, groups } = this.crossTab;
+        const sums = totalsOf(groups, categories.length);
+        const count = (v) => (Number.isFinite(v) ? v : null);
+        /** @type {import('../../../core/table-export/descriptor.js').TableColumn[]} */
+        const columns = [
+          { label: this.statsCorner, type: 'text' },
+          ...groups.map((g) => ({ label: String(g.name), type: /** @type {'numeric'} */ ('numeric') })),
+          { label: this.t('statTotal'), type: 'numeric' },
+        ];
+        /** @type {import('../../../core/table-export/descriptor.js').TableCell[][]} */
+        const rows = categories.map((label, ci) => [
+          String(label), ...groups.map((g) => count(g.values[ci] || 0)), count(sums.rowTotals[ci]),
+        ]);
+        rows.push([this.t('statTotal'), ...sums.colTotals.map(count), count(sums.total)]);
+        return { title: this.t('statsTitle'), columns, rows };
+      },
       /** Schlüssel der Editor-Einstellungen in den alten `chartEdits`. */
       get legacyEditKey() { return 'mosaic'; },
       /**

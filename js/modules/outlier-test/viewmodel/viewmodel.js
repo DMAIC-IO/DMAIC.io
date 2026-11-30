@@ -16,6 +16,7 @@ import {
 } from '../domain/analyze.js';
 import {
   SIDE_LABEL_KEYS, methodLabel, summaryKpis, chartSegs, methodCards, flaggedTable, chartConfig,
+  flaggedTableDescriptor, esdStepsTableDescriptor,
 } from './present.js';
 
 /** @typedef {import('../domain/model.types.js').ToggleMethodCommand['method']} MethodId */
@@ -79,6 +80,22 @@ export default createModule({
       get flaggedShow() { return display(this)?.flagged.show ?? false; },
       get flaggedHeaders() { return display(this)?.flagged.headers ?? []; },
       get flaggedRows() { return display(this)?.flagged.rows ?? []; },
+      /**
+       * Export descriptor of the flagged-points table, raw values; null
+       * without a result or without flagged points.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      flaggedTableExport() {
+        return this.hasResult ? flaggedTableDescriptor(this.values, this.analysis, this.t) : null;
+      },
+      /**
+       * Export descriptor of the generalized-ESD step table, raw values; null
+       * when ESD did not run.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      esdStepsTableExport() {
+        return this.hasResult ? esdStepsTableDescriptor(this.analysis, this.t) : null;
+      },
       /** Konfiguration des Diagramms; `null` ohne Rechnung. */
       get ivp() {
         if (!this.hasResult) return null;

@@ -62,6 +62,29 @@ export default createModule({
       get statsTotal() { return formatNum(sliceStats(this.slices).total, null, lang()); },
       /** Anteil der Summe (100 %), als Text. */
       get statsTotalPct() { return formatPct(1, 1, lang()); },
+      /**
+       * Export descriptor of the stats table: one row per slice plus the
+       * total row, raw values; the share is a fraction (0–1). Null without
+       * slices.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      statsTableExport() {
+        if (!this.hasSlices) return null;
+        const finite = (v) => (Number.isFinite(v) ? v : null);
+        const { slices, total } = sliceStats(this.slices);
+        /** @type {import('../../../core/table-export/descriptor.js').TableCell[][]} */
+        const rows = slices.map((s) => [String(s.name), finite(s.value), finite(s.share)]);
+        rows.push([this.t('statTotal'), finite(total), 1]);
+        return {
+          title: this.t('statsTitle'),
+          columns: [
+            { label: this.t('statName'), type: 'text' },
+            { label: this.t('statValue'), type: 'numeric' },
+            { label: this.t('statPercent'), type: 'numeric' },
+          ],
+          rows,
+        };
+      },
       /** Schlüssel der Editor-Einstellungen in den alten `chartEdits`. */
       get legacyEditKey() { return 'pie'; },
       /**

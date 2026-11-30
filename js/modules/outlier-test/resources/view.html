@@ -145,19 +145,21 @@
                     </div>
                   </template>
                   <template x-if="card.steps.length">
-                    <table class="dmike-table outliertest__steps">
-                      <thead><tr><th><span data-help-key="modules.outlier-test.types.EsdStep.i" x-text="t('symStep')"></span></th><th><span data-help-key="modules.outlier-test.types.EsdStep.value" x-text="t('value')"></span></th><th><span data-help-key="modules.outlier-test.types.EsdStep.R" x-text="t('symR')"></span></th><th><span data-help-key="modules.outlier-test.types.EsdStep.lambda" x-text="t('symLambda')"></span></th><th x-text="card.stepsHeader"></th></tr></thead>
-                      <tbody>
-                        <template x-for="(st, si) in card.steps" :key="si">
-                          <tr :class="st.rejectClass">
-                            <td x-text="st.i"></td><td x-text="st.value"></td>
-                            <td x-text="st.R"></td>
-                            <td x-text="st.lambda"></td>
-                            <td><span class="icon icon--sm icon--text" :data-icon="st.markIcon" aria-hidden="true"></span></td>
-                          </tr>
-                        </template>
-                      </tbody>
-                    </table>
+                    <div x-table-export="esdStepsTableExport">
+                      <table class="dmike-table outliertest__steps">
+                        <thead><tr><th><span data-help-key="modules.outlier-test.types.EsdStep.i" x-text="t('symStep')"></span></th><th><span data-help-key="modules.outlier-test.types.EsdStep.value" x-text="t('value')"></span></th><th><span data-help-key="modules.outlier-test.types.EsdStep.R" x-text="t('symR')"></span></th><th><span data-help-key="modules.outlier-test.types.EsdStep.lambda" x-text="t('symLambda')"></span></th><th x-text="card.stepsHeader"></th></tr></thead>
+                        <tbody>
+                          <template x-for="(st, si) in card.steps" :key="si">
+                            <tr :class="st.rejectClass">
+                              <td x-text="st.i"></td><td x-text="st.value"></td>
+                              <td x-text="st.R"></td>
+                              <td x-text="st.lambda"></td>
+                              <td><span class="icon icon--sm icon--text" :data-icon="st.markIcon" aria-hidden="true"></span></td>
+                            </tr>
+                          </template>
+                        </tbody>
+                      </table>
+                    </div>
                   </template>
                   <template x-if="card.hint">
                     <div class="field-hint" x-text="card.hint"></div>
@@ -169,7 +171,7 @@
 
           <!-- ── Flagged-points table ── -->
           <template x-if="flaggedShow">
-            <div class="outliertest__flagged-block">
+            <div class="outliertest__flagged-block" x-table-export="flaggedTableExport">
               <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span data-help-key="modules.outlier-test.types.MethodResult.flagged" x-text="t('sectionFlagged')"></span></div>
               <table class="dmike-table outliertest__flagged">
                 <thead><tr>

@@ -100,6 +100,29 @@ export default createModule({
       get statsTotal() { return formatNum(statsRows(this.chartData).grandTotal, null, lang()); },
       /** Kumulierter Anteil der Summe (100 %), als Text. */
       get statsTotalPct() { return formatPct(1, 1, lang()); },
+      /**
+       * Export descriptor of the stats table: categories in descending order
+       * plus the total row, raw values; the cumulative share stays on the
+       * 0–100 scale the "%" header names. Null without data.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      statsTableExport() {
+        if (!this.hasData) return null;
+        const finite = (v) => (Number.isFinite(v) ? v : null);
+        const { rows, grandTotal } = statsRows(this.chartData);
+        /** @type {import('../../../core/table-export/descriptor.js').TableCell[][]} */
+        const out = rows.map((r) => [String(r.name), finite(r.value), finite(r.cumPct)]);
+        out.push([this.t('statTotal'), finite(grandTotal), 100]);
+        return {
+          title: this.t('statsTitle'),
+          columns: [
+            { label: this.t('statCategory'), type: 'text' },
+            { label: this.statsValueHeader, type: 'numeric' },
+            { label: this.t('statCumPct'), type: 'numeric' },
+          ],
+          rows: out,
+        };
+      },
       /** Schlüssel der Editor-Einstellungen in den alten `chartEdits`. */
       get legacyEditKey() { return 'pareto'; },
       /**

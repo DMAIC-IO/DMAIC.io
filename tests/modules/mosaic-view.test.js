@@ -168,6 +168,17 @@ suite('mosaic: Viewmodel im Browser', () => {
     ]);
     assertDeepEqual([...vm.statsColTotals], ['3', '3']);
     assertEqual(vm.statsGrandTotal, '6');
+    assertDeepEqual(JSON.parse(JSON.stringify(vm.statsTableExport())), {
+      title: tr('statsTitle'),
+      columns: [
+        { label: 'Werk \\ Status', type: 'text' },
+        { label: 'OK', type: 'numeric' },
+        { label: 'NIO', type: 'numeric' },
+        { label: tr('statTotal'), type: 'numeric' },
+      ],
+      rows: [['A', 2, 1, 3], ['B', 1, 1, 2], ['C', 0, 1, 1], [tr('statTotal'), 3, 3, 6]],
+    });
+    assertTrue(h.container.querySelector('[data-ref="stats-panel"] [x-table-export="statsTableExport"] table.mosaic-module__stats-table') !== null, 'Tabelle ohne x-table-export');
     assertEqual(vm.swatchStyle({ color: '#123456' }), 'background:#123456');
     const table = h.container.querySelector('[data-ref="stats-panel"] table');
     assertEqual(table.querySelectorAll('tbody tr').length, 4);
@@ -189,6 +200,7 @@ suite('mosaic: Viewmodel im Browser', () => {
     sheet.sheets[0].state.rowCount = 1200;
     const h = await mount(stored(), { sheet });
     assertEqual(h.vm().statsGrandTotal, '1.200');
+    assertDeepEqual(JSON.parse(JSON.stringify(h.vm().statsTableExport().rows)), [['A', 1200, 1200], [tr('statTotal'), 1200, 1200]]);
   });
 
   test('nur ein Slot: Platzhalter mit Text, kein Diagramm, Ecke mit Rückfalltext', async () => {
@@ -196,6 +208,7 @@ suite('mosaic: Viewmodel im Browser', () => {
     const vm = h.vm();
     assertEqual(vm.hasSeries, false);
     assertEqual(vm.stats, null);
+    assertEqual(vm.statsTableExport(), null);
     assertEqual(vm.statsCorner, `Werk \\ ${tr('statG')}`);
     const ph = h.container.querySelector('[data-ref="placeholder"]');
     assertTrue(ph.style.display !== 'none', 'Platzhalter verborgen');

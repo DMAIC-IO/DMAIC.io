@@ -230,3 +230,55 @@ export function vcView(result, t, lang) {
     clamped: hasClampedTerm(terms),
   };
 }
+
+/** @typedef {import('../../../core/table-export/descriptor.js').TableDescriptor} TableDescriptor */
+/** @typedef {import('../../../core/table-export/descriptor.js').TableCell} TableCell */
+
+/** A finite number stays, anything else becomes null. @param {unknown} v @returns {number|null} */
+const finiteOrNull = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+
+/**
+ * Export descriptor of the variance-components table: one row per term and
+ * the total row, raw values (no rounding, percent on the 0–100 scale the
+ * table shows); null without a decomposition.
+ * @param {Result|null} result @param {Translate} t
+ * @returns {TableDescriptor|null}
+ */
+export function vcTableDescriptor(result, t) {
+  const vc = result?.vc;
+  const terms = vcTermRows(result);
+  if (!vc || !terms.length) return null;
+  const numeric = ['tableDf', 'tableSs', 'tableMs', 'tableVariance', 'tableSd', 'tablePercent'];
+  /** @type {TableCell[][]} */
+  const rows = terms.map((term) => [
+    termLabel(term, t),
+    ...[term.df, term.ss, term.ms, term.variance, term.sd, term.percent].map(finiteOrNull),
+  ]);
+  rows.push([t('tableTotal'), null, null, null,
+    finiteOrNull(vc.totalVariance), finiteOrNull(totalSdValue(vc)), finiteOrNull(totalPercentValue(vc))]);
+  return {
+    title: t('vcTitle'),
+    columns: [
+      { label: t('tableTerm'), type: 'text' },
+      ...numeric.map((k) => ({ label: t(k), type: /** @type {'numeric'} */ ('numeric') })),
+    ],
+    rows,
+  };
+}
+
+/**
+ * Export descriptor of the factor table: role and chosen column per row;
+ * null without factor rows.
+ * @param {{ ref: object|null }[]} factors  factor rows of the model
+ * @param {(ref: object|null) => string|null} nameOf  display name of a column reference
+ * @param {Translate} t
+ * @returns {TableDescriptor|null}
+ */
+export function factorTableDescriptor(factors, nameOf, t) {
+  if (!factors?.length) return null;
+  return {
+    title: t('factors'),
+    columns: [{ label: t('factorTableRole'), type: 'text' }, { label: t('factorTableColumn'), type: 'text' }],
+    rows: factors.map((f, idx) => [t(`factorRole_${idx}`), nameOf(f.ref) ?? null]),
+  };
+}

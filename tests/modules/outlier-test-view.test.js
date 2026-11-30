@@ -180,6 +180,7 @@ suite('outlier-test: Viewmodel im Browser', () => {
     assertEqual(vm.ivp.showLegend, false);
     assertDeepEqual(plain(vm.ivp.pointColors), ['var(--color-accent)']);
     assertEqual(vm.flaggedShow, false);
+    assertEqual(vm.flaggedTableExport(), null);
     assertDeepEqual(vm.chartSegs.map((s) => s.val), ['all']);
     assertEqual(h.container.querySelector('.outliertest__flagged'), null);
   });
@@ -196,6 +197,45 @@ suite('outlier-test: Viewmodel im Browser', () => {
     assertEqual(grubbs.metrics[0].value, '4,1774');
     assertDeepEqual(vm.summaryKpis.map((k) => k.value), ['20', 'Durchmesser', '1', '7']);
     assertEqual(h.container.querySelectorAll('.outliertest__flagged tbody tr').length, 1);
+  });
+
+  test('Tabellen-Export: markierte Punkte und ESD-Schritte mit Rohwerten, in x-table-export', async () => {
+    const h = await mount(stored());
+    const vm = h.vm();
+    const flagged = plain(vm.flaggedTableExport());
+    assertEqual(flagged.title, tr('sectionFlagged'));
+    const shorts = vm.flaggedHeaders.map((x) => x.short);
+    assertDeepEqual(flagged.columns, [
+      { label: '#', type: 'numeric' },
+      { label: tr('value'), type: 'numeric' },
+      ...shorts.map((label) => ({ label, type: 'text' })),
+      { label: 'Σ', type: 'numeric' },
+    ]);
+    assertEqual(flagged.rows.length, 1);
+    const [row] = flagged.rows;
+    assertEqual(row[0], 20);
+    assertEqual(row[1], 10.45);
+    const marks = row.slice(2, -1);
+    assertTrue(marks.every((m) => typeof m === 'boolean'), `Markierungen als boolean erwartet: ${marks}`);
+    assertEqual(row.at(-1), marks.filter(Boolean).length);
+    assertTrue(h.container.querySelector('[x-table-export="flaggedTableExport"] table.outliertest__flagged') !== null, 'Tabelle markierter Punkte ohne x-table-export');
+
+    const steps = plain(vm.esdStepsTableExport());
+    assertEqual(steps.title, tr('mESD'));
+    assertDeepEqual(steps.columns, [
+      { label: tr('symStep'), type: 'numeric' },
+      { label: tr('value'), type: 'numeric' },
+      { label: tr('symR'), type: 'numeric' },
+      { label: tr('symLambda'), type: 'numeric' },
+      { label: tr('stepsReject'), type: 'text' },
+    ]);
+    const raw = vm.analysis.results['generalized-esd'].steps;
+    assertDeepEqual(steps.rows, raw.map((s) => [s.i, s.value, s.R, s.lambda, s.R > s.lambda]));
+    assertTrue(steps.rows.length > 0 && typeof steps.rows[0][2] === 'number', 'Rohwert R erwartet');
+    assertTrue(h.container.querySelector('[x-table-export="esdStepsTableExport"] table.outliertest__steps') !== null, 'ESD-Tabelle ohne x-table-export');
+
+    const h2 = await mount(stored({ enabled: ['grubbs'] }));
+    assertEqual(h2.vm().esdStepsTableExport(), null);
   });
 
   test('Diagrammwahl: gespeichertes Verfahren ohne Markierung zeigt „alle“, der Wert bleibt', async () => {

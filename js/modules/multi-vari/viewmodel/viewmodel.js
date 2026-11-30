@@ -17,7 +17,7 @@ import { UiState } from './state.js';
 import {
   analysisRun, buildStrips, errorTextOf, fmt, pct, intOrDash, termLabel,
   warningCodes, warningText, vcView,
-  readSourceColumn,
+  readSourceColumn, vcTableDescriptor, factorTableDescriptor,
 } from './present.js';
 
 /** Spaltenköpfe der Varianztabelle (Textschlüssel). */
@@ -76,6 +76,18 @@ export default createModule({
        * @param {number} idx @returns {string}
        */
       factorRole(idx) { return this.t(`factorRole_${idx}`); },
+      /**
+       * Export descriptor of the factor table (role and column per row).
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      factorTableExport() {
+        return factorTableDescriptor(this.model.factors, (ref) => (ref ? readSourceColumn(ctx.source, ref).name : null), this.t);
+      },
+      /**
+       * Export descriptor of the variance-components table, raw values.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      vcTableExport() { return vcTableDescriptor(this.result, this.t); },
       /**
        * Klasse der Einfügemarke der Geste.
        * @param {number} idx @returns {string}

@@ -592,6 +592,123 @@ function pairwiseSection(a, t, lang) {
   };
 }
 
+// ── Table export descriptors (raw values) ────────────────────
+
+/** @typedef {import('../../../core/table-export/descriptor.js').TableDescriptor} TableDescriptor */
+/** @typedef {import('../../../core/table-export/descriptor.js').TableColumn} TableColumn */
+/** @typedef {import('../../../core/table-export/descriptor.js').TableCell} TableCell */
+
+/** A finite number stays, anything else becomes null. @param {unknown} v @returns {number|null} */
+const finiteOrNull = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+
+/** @param {string} label @returns {TableColumn} */
+const numCol = (label) => ({ label, type: 'numeric' });
+
+/** @param {string} label @returns {TableColumn} */
+const textCol = (label) => ({ label, type: 'text' });
+
+/**
+ * Export descriptor of the normality tables: all sample cards in one table,
+ * led by the card label, two test rows per sample; raw statistic and p.
+ * @param {AnalysisOk} a @param {Translate} t @param {PresentModel} model
+ * @returns {TableDescriptor}
+ */
+export function normalityTableDescriptor(a, t, model) {
+  const isPaired = model.testType === 'paired';
+  const label = (s, i) => String(a.isK ? s.name : isPaired ? t('differences') : `S${i + 1}`);
+  const decision = (p) => (p < a.alpha ? t('reject') : t('notReject'));
+  return {
+    title: t('sectionNormality'),
+    columns: [textCol(t('sample')), textCol(t('colTest')), numCol(t('statistic')), numCol(t('common.sym.p')), textCol(t('decision'))],
+    rows: a.samples.flatMap((s, i) => [
+      [label(s, i), 'Shapiro-Wilk', finiteOrNull(s.sw.w), finiteOrNull(s.sw.p), decision(s.sw.p)],
+      [label(s, i), 'Anderson-Darling', finiteOrNull(s.ad.a2), finiteOrNull(s.ad.p), decision(s.ad.p)],
+    ]),
+  };
+}
+
+/**
+ * Export descriptor of the one-way ANOVA table (k samples, ANOVA route);
+ * null without ANOVA rows.
+ * @param {AnalysisOk} a @param {Translate} t @returns {TableDescriptor|null}
+ */
+export function anovaTableDescriptor(a, t) {
+  const rows = a.anova?.rows;
+  if (!a.isK || !rows || rows.length === 0) return null;
+  const SRC = { factor: 'between', error: 'within', total: 'total' };
+  return {
+    title: t('sectionResult'),
+    columns: [textCol(t('source')), numCol(t('common.sym.ss')), numCol(t('common.sym.df')), numCol(t('common.sym.ms')), numCol(t('common.sym.f')), numCol(t('common.sym.p'))],
+    rows: rows.map((row) => [
+      t(SRC[row.source]), finiteOrNull(row.ss), finiteOrNull(row.df), finiteOrNull(row.ms), finiteOrNull(row.f), finiteOrNull(row.p),
+    ]),
+  };
+}
+
+/**
+ * Export descriptor of the group summary table (k samples): the interval
+ * column splits into lower and upper limit, the grouping letters follow
+ * only when the table shows them; null without groups.
+ * @param {AnalysisOk} a @param {Translate} t @returns {TableDescriptor|null}
+ */
+export function groupTableDescriptor(a, t) {
+  const groups = a.anova?.groups;
+  if (!a.isK || !groups || groups.length === 0) return null;
+  const showCi = groups.some((g) => g.ci);
+  const showCld = a.pairwise != null && a.pairwise.letters.length > 0;
+  const ciHeader = t('groupCi', { level: Math.round((1 - a.alpha) * 100) });
+  /** @type {TableColumn[]} */
+  const columns = [textCol(t('group')), numCol(t('common.sym.n')), numCol(t('common.sym.xbar')), numCol(t('common.sym.s2'))];
+  if (showCi) columns.push(numCol(`${ciHeader} ${t('ciLower')}`), numCol(`${ciHeader} ${t('ciUpper')}`));
+  if (showCld) columns.push(textCol(t('groupingLabel')));
+  return {
+    title: t('sectionResult'),
+    columns,
+    rows: groups.map((g) => {
+      /** @type {TableCell[]} */
+      const row = [String(g.name), finiteOrNull(g.n), finiteOrNull(g.mean), finiteOrNull(g.variance)];
+      if (showCi) row.push(finiteOrNull(g.ci?.[0]), finiteOrNull(g.ci?.[1]));
+      if (showCld) row.push(g.letters);
+      return row;
+    }),
+  };
+}
+
+/**
+ * Export descriptor of the pairwise matrix: one row per sample, adjusted p
+ * per column above the diagonal (null on and below it); with intervals,
+ * each column adds its lower and upper limit. Null without pairwise
+ * comparisons.
+ * @param {AnalysisOk} a @param {Translate} t @returns {TableDescriptor|null}
+ */
+export function pairwiseTableDescriptor(a, t) {
+  if (!a.pairwise) return null;
+  const { comparisons } = a.pairwise;
+  const names = a.samples.map((s) => String(s.name));
+  const anyCi = comparisons.some((c) => c.ci);
+  const find = (i, j) => comparisons.find((c) => (c.i === i && c.j === j) || (c.i === j && c.j === i));
+  /** @type {TableColumn[]} */
+  const columns = [textCol('')];
+  for (const n of names) {
+    columns.push(numCol(n));
+    if (anyCi) columns.push(numCol(`${n} ${t('ciLower')}`), numCol(`${n} ${t('ciUpper')}`));
+  }
+  return {
+    title: t('sectionPairwise'),
+    columns,
+    rows: names.map((head, i) => {
+      /** @type {TableCell[]} */
+      const row = [head];
+      names.forEach((_, j) => {
+        const c = j > i ? find(i, j) : null;
+        row.push(finiteOrNull(c?.pAdj));
+        if (anyCi) row.push(finiteOrNull(c?.ci?.[0]), finiteOrNull(c?.ci?.[1]));
+      });
+      return row;
+    }),
+  };
+}
+
 // ── Einstieg ─────────────────────────────────────────────────
 
 /**
