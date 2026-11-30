@@ -1,0 +1,341 @@
+/**
+ * Export button of a result table (core/table-export/attach.js): one button
+ * at the table's top right, a menu with worksheet, xlsx, csv, json, and the
+ * flows behind them. File I/O and the target dialog are injected fakes.
+ */
+import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../test-utils.js';
+import { attachTableExport, MENU_TEMPLATE } from '../../js/core/table-export/attach.js';
+import { createReactivity } from './fake-reactivity.js';
+
+/** Inline the real menu template as `<template data-tpl>` once. */
+async function ensureTemplate() {
+  if (document.querySelector(`template[data-tpl="${MENU_TEMPLATE}"]`)) return;
+  const html = await (await fetch(new URL(`../../${MENU_TEMPLATE}`, import.meta.url), { cache: 'no-cache' })).text();
+  const tpl = document.createElement('template');
+  tpl.setAttribute('data-tpl', MENU_TEMPLATE);
+  tpl.innerHTML = html;
+  document.body.append(tpl);
+}
+
+const TEXTS = {
+  'common.tableExport.button': 'Tabelle exportieren',
+  'common.tableExport.toWorksheet': 'Ins Arbeitsblatt …',
+  'common.tableExport.xlsx': 'Excel (.xlsx)',
+  'common.tableExport.csv': 'CSV',
+  'common.tableExport.json': 'JSON',
+  'common.tableExport.empty': 'Keine Daten zum Exportieren',
+  'common.tableExport.readOnly': 'Das Projekt ist abgeschlossen.',
+  'common.tableExport.running': 'Die Tabelle wird gerade übertragen.',
+  'common.tableExport.invalid': 'Die Tabelle konnte nicht exportiert werden.',
+  'common.tableExport.yes': 'Ja',
+  'common.tableExport.no': 'Nein',
+  'common.tableExport.emptyLabel': 'Spalte {n}',
+  'common.tableExport.toWorksheetDone': '‚{table}‘ steht jetzt im Arbeitsblatt ‚{worksheet}‘.',
+  'common.asyncTask.rejected': 'Start nicht möglich: {reason}',
+  'modules.stats.name': 'Statistik-Modul',
+  'modules.worksheet.name': 'Arbeitsblatt',
+};
+const i18n = {
+  t: (key, params) => (TEXTS[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => String(params?.[k] ?? '')),
+  getLanguage: () => 'de',
+};
+
+const TABLE = () => ({ title: 'Statistik', columns: [{ label: 'Kennzahl' }, { label: 'A' }], rows: [['Mittelwert', 1.5]] });
+
+/**
+ * A fixture: host with a table inside a container in the document, fake ui,
+ * fake core tasks with a reactive status, spy io.
+ * @param {{ data?: any, readOnly?: boolean, outcome?: any, target?: any }} [o]
+ */
+function setup(o = {}) {
+  const rx = createReactivity();
+  const state = rx.reactive({ table: o.data === undefined ? TABLE() : o.data });
+  const status = rx.reactive({ running: false, progress: null, error: null, value: null });
+  const root = document.createElement('div');
+  if (o.readOnly) root.className = 'dmike--readonly';
+  const host = document.createElement('div');
+  const table = document.createElement('table');
+  table.className = 'dmike-table';
+  host.append(table);
+  root.append(host);
+  document.body.append(root);
+  const calls = { runExport: [], choose: [], start: [], notify: [], emit: [], errors: [] };
+  const coreTasks = {
+    status: (name) => { assertEqual(name, 'tableToWorksheet'); return status; },
+    start: async (name, args) => {
+      calls.start.push({ name, args });
+      return o.outcome ?? { status: 'done', value: { instanceId: 'ws9', sheetId: 's1', created: true } };
+    },
+  };
+  const ui = {
+    moduleId: 'stats',
+    instanceId: 'src1',
+    i18n,
+    notify: (message, type) => calls.notify.push({ message, type }),
+    dialog: { form: () => Promise.resolve(false) },
+    services: {
+      instances: { list: () => [{ instanceId: 'src1', title: 'Stichprobe' }, { instanceId: 'ws9', title: 'Rohdaten' }] },
+      eventBus: { emit: (name, payload) => calls.emit.push({ name, payload }) },
+      stateManager: {},
+      coreTasks,
+    },
+  };
+  const io = {
+    runExport: async (exportUi, fmt) => { calls.runExport.push({ ui: exportUi, fmt }); },
+    chooseWorksheetTarget: async (args) => {
+      calls.choose.push(args);
+      return o.target === undefined ? { kind: 'new' } : o.target;
+    },
+  };
+  const handle = attachTableExport(host, { read: () => state.table, ui, effect: rx.effect, io });
+  const button = /** @type {HTMLButtonElement} */ (host.querySelector('.dmike-table-export__button'));
+  const items = () => /** @type {HTMLButtonElement[]} */ ([...host.querySelectorAll('[role="menuitem"]')]);
+  const item = (fmt) => items().find((b) => b.getAttribute('data-export') === fmt);
+  const menu = () => /** @type {HTMLElement} */ (host.querySelector('[role="menu"]'));
+  const cleanup = () => { handle.destroy(); root.remove(); };
+  return { rx, state, status, root, host, table, button, items, item, menu, calls, handle, cleanup, ui };
+}
+
+const tick = () => new Promise((r) => setTimeout(r, 0));
+const key = (el, k) => el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
+
+suite('table-export-attach', () => {
+  test('inserts one button with data-export, aria-label and help key', async () => {
+    await ensureTemplate();
+    const f = setup();
+    try {
+      const buttons = f.host.querySelectorAll('button.dmike-table-export__button');
+      assertEqual(buttons.length, 1);
+      assertEqual(f.host.firstElementChild, f.button, 'button is the first child');
+      assertTrue(f.host.classList.contains('dmike-table-export'));
+      assertTrue(f.button.hasAttribute('data-export'));
+      assertEqual(f.button.type, 'button');
+      assertEqual(f.button.getAttribute('aria-haspopup'), 'menu');
+      assertEqual(f.button.getAttribute('aria-label'), 'Tabelle exportieren');
+      assertEqual(f.button.getAttribute('data-help-key'), 'common.tableExport.help');
+      const ic = f.button.querySelector('.icon');
+      assertEqual(ic?.getAttribute('data-icon'), 'action.download');
+      assertTrue(ic.classList.contains('icon--sm'));
+    } finally { f.cleanup(); }
+  });
+
+  test('menu lists four items in order', async () => {
+    await ensureTemplate();
+    const f = setup();
+    try {
+      assertTrue(f.menu().hidden, 'menu starts closed');
+      f.button.click();
+      assertTrue(!f.menu().hidden, 'menu open');
+      assertEqual(f.button.getAttribute('aria-expanded'), 'true');
+      assertDeepEqual(f.items().map((b) => b.getAttribute('data-export')), ['worksheet', 'xlsx', 'csv', 'json']);
+      assertDeepEqual(f.items().map((b) => b.textContent.trim()), ['Ins Arbeitsblatt …', 'Excel (.xlsx)', 'CSV', 'JSON']);
+      f.button.click();
+      assertTrue(f.menu().hidden, 'second click closes');
+    } finally { f.cleanup(); }
+  });
+
+  test('button disabled without rows, enabled after rows appear', async () => {
+    await ensureTemplate();
+    const f = setup({ data: { title: 'Statistik', columns: [{ label: 'A' }], rows: [] } });
+    try {
+      assertTrue(f.button.disabled, 'disabled without rows');
+      assertEqual(f.button.title, 'Keine Daten zum Exportieren');
+      f.state.table = TABLE();
+      await tick();
+      assertTrue(!f.button.disabled, 'enabled with rows');
+      assertEqual(f.button.title, '');
+    } finally { f.cleanup(); }
+  });
+
+  test('csv item calls runExport with descriptor mappers and file name', async () => {
+    await ensureTemplate();
+    const f = setup();
+    try {
+      f.button.click();
+      f.item('csv').click();
+      await tick();
+      assertEqual(f.calls.runExport.length, 1);
+      const { ui, fmt } = f.calls.runExport[0];
+      assertEqual(fmt, 'csv');
+      assertEqual(ui.exports.fileName, 'Stichprobe – Statistik');
+      assertDeepEqual(ui.exports.table()[0], ['Kennzahl', 'A']);
+      assertEqual(ui.component, null);
+      assertEqual(ui.moduleId, 'stats');
+      assertTrue(f.menu().hidden, 'menu closes on choice');
+    } finally { f.cleanup(); }
+  });
+
+  test('untitled instance falls back to the module name', async () => {
+    await ensureTemplate();
+    const f = setup();
+    try {
+      f.ui.services.instances.list = () => [{ instanceId: 'src1', title: '' }];
+      f.button.click();
+      f.item('json').click();
+      await tick();
+      assertEqual(f.calls.runExport[0].ui.exports.fileName, 'Statistik-Modul – Statistik');
+    } finally { f.cleanup(); }
+  });
+
+  test('worksheet item disabled in read-only project', async () => {
+    await ensureTemplate();
+    const f = setup({ readOnly: true });
+    try {
+      f.button.click();
+      const ws = f.item('worksheet');
+      assertTrue(ws.disabled, 'worksheet disabled');
+      assertEqual(ws.title, 'Das Projekt ist abgeschlossen.');
+      assertTrue(!f.item('csv').disabled, 'file export stays usable');
+      ws.click();
+      await tick();
+      assertEqual(f.calls.choose.length, 0);
+      assertEqual(f.calls.start.length, 0);
+    } finally { f.cleanup(); }
+  });
+
+  test('worksheet item disabled while the core task runs', async () => {
+    await ensureTemplate();
+    const f = setup();
+    try {
+      f.status.running = true;
+      await tick();
+      f.button.click();
+      assertTrue(f.item('worksheet').disabled);
+      assertEqual(f.item('worksheet').title, 'Die Tabelle wird gerade übertragen.');
+      f.status.running = false;
+      await tick();
+      assertTrue(!f.item('worksheet').disabled);
+    } finally { f.cleanup(); }
+  });
+
+  test('worksheet flow starts the core task and activates the target', async () => {
+    await ensureTemplate();
+    const f = setup();
+    try {
+      f.button.click();
+      f.item('worksheet').click();
+      await tick(); await tick();
+      assertEqual(f.calls.choose.length, 1);
+      assertEqual(f.calls.choose[0].tableTitle, 'Statistik');
+      assertEqual(f.calls.choose[0].dialog, f.ui.dialog);
+      assertEqual(f.calls.start.length, 1);
+      const { name, args } = f.calls.start[0];
+      assertEqual(name, 'tableToWorksheet');
+      assertEqual(args.sourceInstanceId, 'src1');
+      assertDeepEqual(args.target, { kind: 'new' });
+      assertDeepEqual(args.yesNo, ['Ja', 'Nein']);
+      assertEqual(args.descriptor.title, 'Statistik');
+      assertDeepEqual(f.calls.emit, [{ name: 'module:activated', payload: { instanceId: 'ws9' } }]);
+      assertDeepEqual(f.calls.notify, [{ message: '‚Statistik‘ steht jetzt im Arbeitsblatt ‚Rohdaten‘.', type: 'success' }]);
+    } finally { f.cleanup(); }
+  });
+
+  test('cancelled target dialog starts nothing', async () => {
+    await ensureTemplate();
+    const f = setup({ target: null });
+    try {
+      f.button.click();
+      f.item('worksheet').click();
+      await tick(); await tick();
+      assertEqual(f.calls.start.length, 0);
+      assertEqual(f.calls.notify.length, 0);
+    } finally { f.cleanup(); }
+  });
+
+  test('rejected core task notifies the reason', async () => {
+    await ensureTemplate();
+    const f = setup({ outcome: { status: 'rejected', reason: 'läuft schon' } });
+    try {
+      f.button.click();
+      f.item('worksheet').click();
+      await tick(); await tick();
+      assertDeepEqual(f.calls.notify, [{ message: 'Start nicht möglich: läuft schon', type: 'error' }]);
+      assertEqual(f.calls.emit.length, 0);
+    } finally { f.cleanup(); }
+  });
+
+  test('descriptor read at click, not at attach', async () => {
+    await ensureTemplate();
+    const f = setup();
+    try {
+      f.state.table = { title: 'Neu', columns: [{ label: 'X' }], rows: [[7]] };
+      f.button.click();
+      f.item('csv').click();
+      await tick();
+      assertDeepEqual(f.calls.runExport[0].ui.exports.table(), [['X'], [7]]);
+      assertEqual(f.calls.runExport[0].ui.exports.fileName, 'Stichprobe – Neu');
+    } finally { f.cleanup(); }
+  });
+
+  test('invalid descriptor notifies once and logs', async () => {
+    await ensureTemplate();
+    const f = setup();
+    const orig = console.error;
+    const logged = [];
+    console.error = (...a) => logged.push(a);
+    try {
+      f.state.table = { title: 'Kaputt', columns: [{ label: 'A' }], rows: [[1, 2]] };
+      f.button.click();
+      f.item('csv').click();
+      await tick();
+      assertEqual(f.calls.runExport.length, 0);
+      assertDeepEqual(f.calls.notify, [{ message: 'Die Tabelle konnte nicht exportiert werden.', type: 'error' }]);
+      assertEqual(logged.length, 1);
+    } finally { console.error = orig; f.cleanup(); }
+  });
+
+  test('Escape closes menu and refocuses button', async () => {
+    await ensureTemplate();
+    const f = setup();
+    try {
+      f.button.click();
+      assertEqual(document.activeElement, f.items()[0], 'first item focused on open');
+      key(document.activeElement, 'ArrowDown');
+      assertEqual(document.activeElement, f.items()[1]);
+      key(document.activeElement, 'ArrowUp');
+      key(document.activeElement, 'ArrowUp');
+      assertEqual(document.activeElement, f.items()[3], 'ArrowUp wraps to the last item');
+      key(document.activeElement, 'Escape');
+      assertTrue(f.menu().hidden);
+      assertEqual(document.activeElement, f.button);
+      assertEqual(f.button.getAttribute('aria-expanded'), 'false');
+    } finally { f.cleanup(); }
+  });
+
+  test('click outside closes the menu', async () => {
+    await ensureTemplate();
+    const f = setup();
+    try {
+      f.button.click();
+      document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      assertTrue(f.menu().hidden);
+    } finally { f.cleanup(); }
+  });
+
+  test('focus returns to the button after the dialog', async () => {
+    await ensureTemplate();
+    for (const target of [{ kind: 'new' }, null]) {
+      const f = setup({ target });
+      try {
+        f.button.click();
+        f.item('worksheet').click();
+        await tick(); await tick();
+        assertEqual(document.activeElement, f.button, `after ${target ? 'confirm' : 'cancel'}`);
+      } finally { f.cleanup(); }
+    }
+  });
+
+  test('destroy removes button and listeners', async () => {
+    await ensureTemplate();
+    const f = setup();
+    f.handle.destroy();
+    assertEqual(f.host.querySelector('.dmike-table-export__button'), null);
+    assertEqual(f.host.querySelector('[role="menu"]'), null);
+    assertTrue(!f.host.classList.contains('dmike-table-export'));
+    assertEqual(f.host.firstElementChild, f.table, 'table untouched');
+    f.state.table = { title: 'x', columns: [{ label: 'A' }], rows: [] };
+    await tick();
+    document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    f.root.remove();
+  });
+});

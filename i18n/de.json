@@ -875,6 +875,19 @@
       "tableToWorksheet": { "label": "Tabelle ins Arbeitsblatt" }
     },
     "tableExport": {
+      "button": "Tabelle exportieren",
+      "help": "Exportiert diese Tabelle in ein Arbeitsblatt oder als Excel-, CSV- oder JSON-Datei.",
+      "toWorksheet": "Ins Arbeitsblatt …",
+      "xlsx": "Excel (.xlsx)",
+      "csv": "CSV",
+      "json": "JSON",
+      "empty": "Keine Daten zum Exportieren",
+      "readOnly": "Das Projekt ist abgeschlossen.",
+      "running": "Die Tabelle wird gerade übertragen.",
+      "invalid": "Die Tabelle konnte nicht exportiert werden.",
+      "yes": "Ja",
+      "no": "Nein",
+      "emptyLabel": "Spalte {n}",
       "toWorksheetDone": "‚{table}‘ steht jetzt im Arbeitsblatt ‚{worksheet}‘.",
       "target": {
         "title": "Ins Arbeitsblatt",

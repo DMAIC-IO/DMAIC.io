@@ -31,6 +31,7 @@ import { registerFitDirective } from './core/fit-directive.js';
 import { registerFieldDirective } from './core/field-directive.js';
 import { registerCommandDirectives } from './core/command-directives.js';
 import { registerAsyncTaskDirectives } from './core/async-task-directives.js';
+import { registerTableExportDirective } from './core/table-export/directive.js';
 import { registerWidgetDirective } from './core/widget-directive.js';
 import { WIDGETS } from './widgets/registry.js';
 import { installWorksheetRevisions, registerReader, createSource } from './core/source.js';
@@ -63,6 +64,7 @@ async function init() {
   registerWidgetDirective(Alpine, { i18n, widgets: WIDGETS });
   registerCommandDirectives(Alpine);
   registerAsyncTaskDirectives(Alpine, { i18n });
+  registerTableExportDirective(Alpine);
   installWorksheetRevisions(eventBus, {
     isWorksheet: (id) => Object.values(stateManager.get('phases') || {})
       .some((list) => Array.isArray(list) && list.some((e) => e?.instanceId === id && e.moduleId === 'worksheet')),

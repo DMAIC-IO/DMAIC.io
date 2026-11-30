@@ -875,6 +875,19 @@
       "tableToWorksheet": { "label": "Table to worksheet" }
     },
     "tableExport": {
+      "button": "Export table",
+      "help": "Exports this table to a worksheet or as an Excel, CSV or JSON file.",
+      "toWorksheet": "To worksheet …",
+      "xlsx": "Excel (.xlsx)",
+      "csv": "CSV",
+      "json": "JSON",
+      "empty": "No data to export",
+      "readOnly": "The project is completed.",
+      "running": "The table is being transferred.",
+      "invalid": "The table could not be exported.",
+      "yes": "Yes",
+      "no": "No",
+      "emptyLabel": "Column {n}",
       "toWorksheetDone": "'{table}' is now in worksheet '{worksheet}'.",
       "target": {
         "title": "To worksheet",

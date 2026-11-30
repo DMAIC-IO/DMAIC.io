@@ -138,6 +138,7 @@ const SKIP = new Set([
   'core/context-language.test.js',
   'core/dom.test.js',
   'core/exporter-run.test.js',
+  'core/table-export-attach.test.js',
   'core/table-export-target-dialog.test.js',
   'core/table-to-svg.test.js',
   'core/field-directive.test.js',
