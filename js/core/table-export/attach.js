@@ -127,7 +127,8 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
       ui.services?.eventBus?.emit('module:activated', { instanceId: id });
       const entry = instances?.list?.().find((e) => e.instanceId === id);
       const worksheet = entry?.title || t('modules.worksheet.name');
-      ui.notify(t('common.tableExport.toWorksheetDone', { table: d.title, worksheet }), 'success');
+      const sheet = out.value.sheetName ?? d.title;
+      ui.notify(t('common.tableExport.toWorksheetDone', { table: d.title, worksheet, sheet }), 'success');
     } else if (out.status === 'rejected') {
       ui.notify(t('common.asyncTask.rejected', { reason: out.reason }), 'error');
     }

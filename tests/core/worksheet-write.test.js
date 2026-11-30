@@ -269,6 +269,27 @@ suite('core/worksheet-write — commitWorksheetWrite', () => {
     assertDeepEqual(ctx.stacks[0][1].args, [{ id: 'sheet_1', name: 'A 1' }]);
   });
 
+  test('newSheet, Arbeitsblatt-Code nicht geladen: erst laden, dann den addSheet-Namen eindeutig machen und zurückgeben', async () => {
+    const ctx = fakeContext({ ok: true, results: [
+      { ok: true, id: 'sheet', result: { instanceId: 'ws1', value: 'sheet_7' } },
+      { ok: true, id: 'write', result: { instanceId: 'ws1', value: ['c1'] } },
+    ] });
+    const sm = ctx.stateManager;
+    let loaded = false;
+    registerWorksheetReader(sm, (id, o) => {
+      if (!loaded) throw Object.assign(new Error('not_loaded'), { code: 'not_loaded' });
+      return readWorksheetState(sm.getModuleState(id), o);
+    });
+    const reads = [];
+    ctx.instances.read = async (id) => { reads.push(id); loaded = true; return {}; };
+    ctx.instances.list = () => [{ instanceId: 'ws1', moduleId: 'worksheet', phase: 'data', title: '' }];
+    const plan = worksheetWrite().worksheet('ws1').newSheet({ name: 'A' }).column({ name: 'P', values: [1] }).build();
+    const out = await commitWorksheetWrite(ctx, plan);
+    assertDeepEqual(reads, ['ws1']);
+    assertDeepEqual(ctx.stacks[0][0].args, [{ name: 'A 1' }]);
+    assertEqual(out.sheetName, 'A 1');
+  });
+
   test('neuer Worksheet, Arbeitsblatt lesbar: kein Vorab-Lesen', async () => {
     const ctx = fakeContext({ ok: true, results: [
       { ok: true, id: 'ws', result: { instanceId: 'w9' } },
@@ -291,7 +312,7 @@ suite('core/worksheet-write — commitWorksheetWrite', () => {
     ] });
     const plan = worksheetWrite().newWorksheet({ name: 'N' }).column({ name: 'A', values: [1] }).column({ name: 'B', values: [2] }).build();
     const out = await commitWorksheetWrite(ctx, plan);
-    assertDeepEqual(out, { instanceId: 'w9', sheetId: 'sheet_1', columnIds: ['c1', 'c2'], created: true });
+    assertDeepEqual(out, { instanceId: 'w9', sheetId: 'sheet_1', sheetName: 'N', columnIds: ['c1', 'c2'], created: true });
     assertEqual(ctx.stacks.length, 1);
     assertEqual(ctx.stacks[0].length, plan.stack.length);
   });
@@ -301,7 +322,7 @@ suite('core/worksheet-write — commitWorksheetWrite', () => {
       { ok: true, id: 'write', result: { instanceId: 'ws1', method: 'writeColumns', value: ['c7'] } },
     ] });
     const plan = worksheetWrite().worksheet('ws1').sheet('sheet_2').column({ name: 'A', values: [1] }).build();
-    assertDeepEqual(await commitWorksheetWrite(ctx, plan), { instanceId: 'ws1', sheetId: 'sheet_2', columnIds: ['c7'], created: false });
+    assertDeepEqual(await commitWorksheetWrite(ctx, plan), { instanceId: 'ws1', sheetId: 'sheet_2', sheetName: null, columnIds: ['c7'], created: false });
   });
 
   test('newSheet: sheetId kommt aus dem Ergebnis von addSheet', async () => {
@@ -310,7 +331,7 @@ suite('core/worksheet-write — commitWorksheetWrite', () => {
       { ok: true, id: 'write', result: { instanceId: 'ws1', method: 'writeColumns', value: ['c1'] } },
     ] });
     const plan = worksheetWrite().worksheet('ws1').newSheet({ name: 'S' }).column({ name: 'A', values: [1] }).build();
-    assertDeepEqual(await commitWorksheetWrite(ctx, plan), { instanceId: 'ws1', sheetId: 'sheet_7', columnIds: ['c1'], created: false });
+    assertDeepEqual(await commitWorksheetWrite(ctx, plan), { instanceId: 'ws1', sheetId: 'sheet_7', sheetName: 'S', columnIds: ['c1'], created: false });
   });
 
   test('commit maps unknown column to WriteError unknown_column', async () => {

@@ -17,17 +17,36 @@ import { checkTableDescriptor } from './descriptor.js';
  */
 
 /**
+ * A column name unique among `taken`, like the worksheet's `uniqueColumnName`
+ * ("X", "X (2)", …). Empty names stay empty.
+ * @param {string[]} taken names already used
+ * @param {string} name
+ * @returns {string}
+ */
+function uniqueName(taken, name) {
+  if (!name || !taken.includes(name)) return name;
+  let n = 2;
+  while (taken.includes(`${name} (${n})`)) n++;
+  return `${name} (${n})`;
+}
+
+/**
  * One builder column per descriptor column; booleans become yes/no text.
+ * Duplicate labels get unique names — the target sheet is always new, so
+ * only the stack's own names can collide.
  * @param {import('./descriptor.js').TableDescriptor} d checked descriptor
  * @param {[string, string]} yesNo
  * @returns {{ name: string, type: string, values: (string|number|null)[] }[]}
  */
 function columnsOf(d, yesNo) {
+  const taken = [];
   return d.columns.map((c, i) => {
     const values = d.rows.map((row) => row[i]);
     const hasBool = values.some((v) => typeof v === 'boolean');
+    const name = uniqueName(taken, c.label);
+    if (name) taken.push(name);
     return {
-      name: c.label,
+      name,
       type: hasBool ? 'text' : c.type,
       values: values.map((v) => (typeof v === 'boolean' ? (v ? yesNo[0] : yesNo[1]) : v)),
     };
@@ -37,8 +56,10 @@ function columnsOf(d, yesNo) {
 /**
  * The core task def. `instances.interact(stack, callerInstanceId)` sends the
  * stack on behalf of the source instance, so a new worksheet may land in the
- * source's phase like a module-made one.
- * @param {{ instances: { interact: (stack: object[], callerInstanceId: string) => Promise<any> },
+ * source's phase like a module-made one. `list`/`read` let the commit load
+ * worksheets whose code is not loaded yet, so sheet names come out unique.
+ * @param {{ instances: { interact: (stack: object[], callerInstanceId: string) => Promise<any>,
+ *     list?: Function, read?: Function },
  *   stateManager: object, i18n: object }} deps
  * @returns {import('../async-task.js').AsyncTaskDef}
  */
@@ -46,7 +67,7 @@ export function createTableToWorksheetTask({ instances, stateManager, i18n }) {
   return asyncTask({
     /**
      * @param {TableToWorksheetArgs} args
-     * @returns {Promise<{ instanceId: string, sheetId: string, created: boolean }>}
+     * @returns {Promise<{ instanceId: string, sheetId: string, sheetName: string|null, created: boolean }>}
      */
     async run(args) {
       const { sourceInstanceId, target } = args;
@@ -58,13 +79,17 @@ export function createTableToWorksheetTask({ instances, stateManager, i18n }) {
       for (const column of columnsOf(d, yesNo)) builder.column(column);
       const plan = builder.build();
       const ctx = {
-        instances: { interact: (stack) => instances.interact(stack, sourceInstanceId) },
+        instances: {
+          interact: (stack) => instances.interact(stack, sourceInstanceId),
+          list: instances.list,
+          read: instances.read,
+        },
         stateManager,
         instanceId: sourceInstanceId,
         i18n,
       };
       const out = await commitWorksheetWrite(ctx, plan);
-      return { instanceId: out.instanceId, sheetId: out.sheetId, created: out.created };
+      return { instanceId: out.instanceId, sheetId: out.sheetId, sheetName: out.sheetName, created: out.created };
     },
   });
 }

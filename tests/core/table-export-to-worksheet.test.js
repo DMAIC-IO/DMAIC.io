@@ -8,6 +8,7 @@ import { createCoreTasks } from '../../js/core/core-tasks.js';
 import { createTableToWorksheetTask } from '../../js/core/table-export/to-worksheet.js';
 import { createReactivity } from './fake-reactivity.js';
 import { useStoredWorksheetReader } from '../helpers/worksheet-reader.js';
+import { registerWorksheetReader } from '../../js/core/worksheet-columns.js';
 
 const DESCRIPTOR = {
   title: 'Statistik',
@@ -64,7 +65,7 @@ suite('table-export-to-worksheet', () => {
   test('new target writes a fresh worksheet named after the title', async () => {
     const { host, stacks } = setup(okNew);
     const out = await host.start('tableToWorksheet', args());
-    assertDeepEqual(out, { status: 'done', value: { instanceId: 'w9', sheetId: 'sheet_1', created: true } });
+    assertDeepEqual(out, { status: 'done', value: { instanceId: 'w9', sheetId: 'sheet_1', sheetName: 'Statistik', created: true } });
     const [stack] = stacks;
     assertEqual(stack[0].op, 'module.add');
     assertEqual(stack[0].phase, 'data');
@@ -80,7 +81,7 @@ suite('table-export-to-worksheet', () => {
   test('sheet target writes addSheet into the given instance', async () => {
     const { host, stacks } = setup(okSheet);
     const out = await host.start('tableToWorksheet', args({ target: { kind: 'sheet', instanceId: 'ws1' } }));
-    assertDeepEqual(out, { status: 'done', value: { instanceId: 'ws1', sheetId: 'sheet_4', created: false } });
+    assertDeepEqual(out, { status: 'done', value: { instanceId: 'ws1', sheetId: 'sheet_4', sheetName: 'Statistik', created: false } });
     const [stack] = stacks;
     assertDeepEqual(stack.map((a) => a.method), ['addSheet', 'writeColumns']);
     assertEqual(stack[0].instance, 'ws1');
@@ -115,6 +116,36 @@ suite('table-export-to-worksheet', () => {
     assertEqual(out.status, 'failed');
     assertEqual(out.error.message, 'worksheet.appendTargetUnknown');
     assertEqual(stacks.length, 1);
+  });
+
+  test('duplicate column labels become unique, empty labels stay empty', async () => {
+    const { host, stacks } = setup(okNew);
+    const descriptor = { title: 'D', columns: [{ label: 'X' }, { label: 'X' }, { label: '' }, { label: '' }, { label: 'X' }], rows: [[1, 2, 3, 4, 5]] };
+    await host.start('tableToWorksheet', args({ descriptor }));
+    const { columns } = writeOf(stacks[0]).args[0];
+    assertDeepEqual(columns.map((c) => c.name), ['X', 'X (2)', '', '', 'X (3)']);
+  });
+
+  test('instances.list/read reach the commit: an unloaded worksheet is read before addSheet', async () => {
+    const stacks = [];
+    const reads = [];
+    let loaded = false;
+    const stateManager = fakeStore();
+    registerWorksheetReader(stateManager, () => {
+      if (!loaded) throw Object.assign(new Error('not_loaded'), { code: 'not_loaded' });
+      return { sheets: [] };
+    });
+    const instances = {
+      interact: async (stack) => { stacks.push(stack); return okSheet(); },
+      list: () => [{ instanceId: 'ws1', moduleId: 'worksheet', phase: 'data', title: '' }],
+      read: async (id) => { reads.push(id); loaded = true; return {}; },
+    };
+    const def = createTableToWorksheetTask({ instances, stateManager, i18n: { t: (k) => k } });
+    const rx = createReactivity();
+    const host = createCoreTasks({ defs: { tableToWorksheet: def }, reactive: rx.reactive, reactivity: rx, notify: () => {} });
+    const out = await host.start('tableToWorksheet', args({ target: { kind: 'sheet', instanceId: 'ws1' } }));
+    assertEqual(out.status, 'done');
+    assertDeepEqual(reads, ['ws1']);
   });
 
   test('args are copied before the first await', async () => {

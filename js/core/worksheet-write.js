@@ -395,6 +395,18 @@ export async function loadUnreadableWorksheets(ctx) {
 }
 
 /**
+ * Der Name, den ein Stapel einem neuen Blatt gibt (`renameSheet` eines neuen
+ * Worksheets oder `addSheet`), sonst `null`.
+ * @param {any[]} stack ein von `completeStack` vervollständigter Stapel
+ * @returns {string|null}
+ */
+function newSheetName(stack) {
+  const action = stack.find((a) => a.method === 'renameSheet' || a.method === 'addSheet');
+  const name = action?.args?.[0]?.name;
+  return typeof name === 'string' ? name : null;
+}
+
+/**
  * Einen Plan aus `worksheetWrite().build()` ganz oder gar nicht schreiben:
  * der Stapel läuft über `ctx.instances.interact`. Scheitert er, hat die
  * Agentenschicht alles zurückgenommen, auch einen eben angelegten
@@ -409,13 +421,16 @@ export async function loadUnreadableWorksheets(ctx) {
  *     list?: Function, read?: Function },
  *   stateManager: object, instanceId: string, i18n?: object }} ctx der Kontext (bzw. `services`) der aufrufenden Instanz
  * @param {WorksheetWritePlan} plan der Plan
- * @returns {Promise<{ instanceId: string, sheetId: string, columnIds: string[], created: boolean }>}
+ * `sheetName` ist der tatsächlich vergebene Name eines neuen Blatts
+ * (`renameSheet`/`addSheet` nach `completeStack`), sonst `null`.
+ * @returns {Promise<{ instanceId: string, sheetId: string, sheetName: string|null, columnIds: string[], created: boolean }>}
  * @throws {WriteError} (abgelehnt) mit `reason` `unknown_instance`,
  *   `unknown_sheet`, `unknown_column`, `write_failed` oder `flush_failed`
  */
 export async function commitWorksheetWrite(ctx, plan) {
-  if (plan.created) await loadUnreadableWorksheets(ctx);
-  const res = await ctx.instances.interact(completeStack(ctx, plan));
+  if (plan.created || plan.stack.some((a) => /** @type {any} */ (a).method === 'addSheet')) await loadUnreadableWorksheets(ctx);
+  const stack = completeStack(ctx, plan);
+  const res = await ctx.instances.interact(stack);
   if (res?.ok !== true) {
     console.warn('[worksheet-write] stack failed', res);
     throw writeError(ctx, reasonOf(res));
@@ -426,6 +441,7 @@ export async function commitWorksheetWrite(ctx, plan) {
   return {
     instanceId,
     sheetId: plan.sheetId ?? byId.get('sheet')?.value,
+    sheetName: newSheetName(stack),
     columnIds: [...(write?.value ?? [])],
     created: plan.created,
   };

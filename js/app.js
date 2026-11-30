@@ -84,7 +84,12 @@ async function init() {
   const coreTasks = createCoreTasks({
     defs: {
       tableToWorksheet: createTableToWorksheetTask({
-        instances: { interact: (stack, from) => workspace.interactAsInstance(stack, from) },
+        instances: {
+          interact: (stack, from) => workspace.interactAsInstance(stack, from),
+          // `instances` is created below; reached only when a task runs.
+          list: (o) => instances.list(o),
+          read: (id, o) => instances.read(id, o),
+        },
         stateManager,
         i18n,
       }),

@@ -1,6 +1,5 @@
 /**
- * Gate of the table export (ADR architecture/core-tasks, spec
- * docs/superpowers/specs/2026-11-30-table-export-design.md): every result
+ * Gate of the table export (ADR architecture/core-tasks): every result
  * table `<table class="dmike-table">` in a module template sits inside an
  * element carrying `x-table-export` (or inside a `stats-table` widget mount),
  * so it can be exported. Modules not converted yet are listed in

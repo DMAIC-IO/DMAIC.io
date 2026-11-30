@@ -30,7 +30,7 @@ const TEXTS = {
   'common.tableExport.yes': 'Ja',
   'common.tableExport.no': 'Nein',
   'common.tableExport.emptyLabel': 'Spalte {n}',
-  'common.tableExport.toWorksheetDone': '‚{table}‘ steht jetzt im Arbeitsblatt ‚{worksheet}‘.',
+  'common.tableExport.toWorksheetDone': '‚{table}‘ steht jetzt im Arbeitsblatt ‚{worksheet}‘, Blatt ‚{sheet}‘.',
   'common.asyncTask.rejected': 'Start nicht möglich: {reason}',
   'modules.stats.name': 'Statistik-Modul',
   'modules.worksheet.name': 'Arbeitsblatt',
@@ -64,7 +64,7 @@ function setup(o = {}) {
     status: (name) => { assertEqual(name, 'tableToWorksheet'); return status; },
     start: async (name, args) => {
       calls.start.push({ name, args });
-      return o.outcome ?? { status: 'done', value: { instanceId: 'ws9', sheetId: 's1', created: true } };
+      return o.outcome ?? { status: 'done', value: { instanceId: 'ws9', sheetId: 's1', sheetName: 'Statistik 1', created: true } };
     },
   };
   const ui = {
@@ -226,7 +226,7 @@ suite('table-export-attach', () => {
       assertDeepEqual(args.yesNo, ['Ja', 'Nein']);
       assertEqual(args.descriptor.title, 'Statistik');
       assertDeepEqual(f.calls.emit, [{ name: 'module:activated', payload: { instanceId: 'ws9' } }]);
-      assertDeepEqual(f.calls.notify, [{ message: '‚Statistik‘ steht jetzt im Arbeitsblatt ‚Rohdaten‘.', type: 'success' }]);
+      assertDeepEqual(f.calls.notify, [{ message: '‚Statistik‘ steht jetzt im Arbeitsblatt ‚Rohdaten‘, Blatt ‚Statistik 1‘.', type: 'success' }]);
     } finally { f.cleanup(); }
   });
 

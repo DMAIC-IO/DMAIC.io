@@ -888,7 +888,7 @@
       "yes": "Yes",
       "no": "No",
       "emptyLabel": "Column {n}",
-      "toWorksheetDone": "'{table}' is now in worksheet '{worksheet}'.",
+      "toWorksheetDone": "'{table}' is now in worksheet '{worksheet}', sheet '{sheet}'.",
       "statsTitle": "Descriptive statistics",
       "statsMetric": "Statistic",
       "ciLow": "CI lower",
