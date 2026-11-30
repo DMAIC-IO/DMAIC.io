@@ -146,5 +146,9 @@
   "2.0.0": {
     "de": "Neue Modulgrundlage, Diagramm-Editor im eigenen Fenster, logarithmische Achsen",
     "en": "New module foundation, chart editor in its own window, logarithmic axes"
+  },
+  "2.1.0": {
+    "de": "Ergebnistabellen exportieren: CSV, JSON, XLSX oder ins Arbeitsblatt",
+    "en": "Export result tables: CSV, JSON, XLSX or into a worksheet"
   }
 }

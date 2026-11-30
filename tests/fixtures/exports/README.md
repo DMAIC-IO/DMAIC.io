@@ -42,6 +42,7 @@ Aktueller Stand:
 | v1.9.0_single_project.json      | 1        | 11              |
 | v1.9.6_models_project.json      | 1        | 5               |
 | v2.0.0_single_project.json      | 1        | 11              |
+| v2.1.0_single_project.json      | 1        | 11              |
 
 Die v0.3-Fixtures decken zusammen **alle produktiven Module** aus
 `js/modules/manifest.js` mindestens einmal ab. Wenn ein neues Modul hinzukommt,
@@ -171,3 +172,9 @@ die Projektschlüssel `models`/`optimizations` der Altform übernimmt
 `adoptProjectModels` beim Laden in ihre Besitzer-Module (Beleg:
 `v1.9.6_models_project.json`), ein Migrationsschritt `1.9→2.0` ist deshalb
 nicht nötig.
+
+Die v2.1.0-Fixture ist die v2.0.0-Fixture mit auf 2.1.0 gesetzten
+Versionsfeldern. 2.1 bringt den Tabellen-Export (Export-Knopf an den
+Ergebnistabellen); die exportierten Tabellen werden aus dem Modulzustand
+abgeleitet und nicht gespeichert, der Zustand selbst bleibt unverändert.
+Deshalb gibt es keinen Migrationsschritt `2.0→2.1`.
