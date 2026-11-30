@@ -190,6 +190,21 @@ export class Workspace {
   }
 
   /**
+   * Einen Stapel für einen Kerndienst im Namen einer Instanz schicken (etwa
+   * den Tabellenexport): Aufrufer ist die Instanz selbst, ein neues
+   * Arbeitsblatt darf also in ihrer Phase entstehen wie bei einem Modul.
+   * @param {object[]} stack die Aktionen
+   * @param {string} instanceId die Instanz, in deren Namen der Stapel läuft
+   * @returns {Promise<object>} die Antwort der Fläche
+   */
+  interactAsInstance(stack, instanceId) {
+    const phases = this._stateManager.get('phases') || {};
+    const entry = Object.values(phases).flat().find((i) => i?.instanceId === instanceId);
+    if (!entry) return Promise.resolve({ ok: false, error: 'unknown_instance', message: `Unknown instance ${instanceId}` });
+    return this._interactAs(stack, { instanceId, moduleId: entry.moduleId });
+  }
+
+  /**
    * Gemeinsamer Stapelweg für Module und Kerndienste.
    * @param {object[]} stack
    * @param {{ instanceId: string|null, moduleId: string }} caller

@@ -874,6 +874,9 @@
     "coreTasks": {
       "tableToWorksheet": { "label": "Tabelle ins Arbeitsblatt" }
     },
+    "tableExport": {
+      "toWorksheetDone": "‚{table}‘ steht jetzt im Arbeitsblatt ‚{worksheet}‘."
+    },
     "inputRejected": "Wert nicht übernommen. Zulässig: {range}",
     "inputRejectedPlain": "Wert nicht übernommen.",
     "rangeAnd": "und",

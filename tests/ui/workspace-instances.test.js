@@ -139,3 +139,28 @@ suite('workspace interactAsKernel', () => {
     assertEqual(out.error, 'surface_failed');
   });
 });
+
+suite('workspace interactAsInstance', () => {
+  test('schickt den Stapel im Namen der Instanz, mit ihrem Modul als moduleId', async () => {
+    const ws = makeWorkspace();
+    ws._stateManager = { get: (p) => (p === 'phases' ? { analyze: [{ instanceId: 'st1', moduleId: 'descriptive-stats' }] } : undefined) };
+    const calls = [];
+    ws.setModuleInteract(async (stack, caller) => { calls.push([stack, caller]); return { ok: true, results: [] }; });
+    const stack = [{ op: 'project.read' }];
+    const out = await ws.interactAsInstance(stack, 'st1');
+    assertEqual(out.ok, true);
+    assertEqual(calls[0][0], stack);
+    assertEqual(JSON.stringify(calls[0][1]), JSON.stringify({ instanceId: 'st1', moduleId: 'descriptive-stats' }));
+  });
+
+  test('eine unbekannte Instanz antwortet unknown_instance und schickt nichts', async () => {
+    const ws = makeWorkspace();
+    ws._stateManager = { get: () => ({}) };
+    const calls = [];
+    ws.setModuleInteract(async (stack, caller) => { calls.push([stack, caller]); return { ok: true, results: [] }; });
+    const out = await ws.interactAsInstance([{ op: 'project.read' }], 'weg');
+    assertEqual(out.ok, false);
+    assertEqual(out.error, 'unknown_instance');
+    assertEqual(calls.length, 0);
+  });
+});
