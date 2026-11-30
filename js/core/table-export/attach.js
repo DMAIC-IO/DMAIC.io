@@ -4,6 +4,11 @@
  * One button at the table's top right opens a menu: to a worksheet (core task
  * `tableToWorksheet`), or as an xlsx, csv or json file (runExport). The table
  * itself is read from `read()` at click time, never cached.
+ *
+ * The menu is a manual popover: hosts are often horizontally scrolling panels,
+ * and `overflow-x: auto` clips vertically too, so an absolutely positioned
+ * menu was cut off below short tables. In the top layer it is placed with
+ * fixed coordinates next to the button and closes on any scroll or resize.
  */
 import { cloneTemplate } from '../dom.js';
 import { icon } from '../icon.js';
@@ -75,18 +80,38 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
   });
 
   const isOpen = () => !menu.hidden;
+  const canPopover = typeof menu.showPopover === 'function';
+  /** Below the button and right-aligned to it; above it when there is no room below. */
+  const place = () => {
+    const b = button.getBoundingClientRect();
+    const m = menu.getBoundingClientRect();
+    const gap = 2;
+    let top = b.bottom + gap;
+    if (top + m.height > window.innerHeight && b.top - gap - m.height >= 0) top = b.top - gap - m.height;
+    const left = Math.max(0, Math.min(b.right - m.width, window.innerWidth - m.width));
+    menu.style.top = `${top}px`;
+    menu.style.left = `${left}px`;
+  };
+  const onViewportChange = () => close();
   const open = () => {
     refreshWorksheet();
     menu.hidden = false;
+    if (canPopover) menu.showPopover();
+    place();
+    window.addEventListener('scroll', onViewportChange, true);
+    window.addEventListener('resize', onViewportChange);
     button.setAttribute('aria-expanded', 'true');
     items.find((b) => !b.disabled)?.focus();
   };
-  const close = (refocus = false) => {
+  function close(refocus = false) {
     if (!isOpen()) return;
+    window.removeEventListener('scroll', onViewportChange, true);
+    window.removeEventListener('resize', onViewportChange);
+    if (canPopover && menu.matches(':popover-open')) menu.hidePopover();
     menu.hidden = true;
     button.setAttribute('aria-expanded', 'false');
     if (refocus) button.focus();
-  };
+  }
 
   /** Title of the source instance, falling back to the module name. */
   const moduleTitle = () => {
@@ -178,6 +203,7 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
     destroy() {
       if (destroyed) return;
       destroyed = true;
+      close();
       button.removeEventListener('click', onButtonClick);
       menu.removeEventListener('click', onMenuClick);
       menu.removeEventListener('keydown', onMenuKey);

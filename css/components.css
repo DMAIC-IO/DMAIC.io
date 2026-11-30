@@ -850,13 +850,27 @@ select.input {
   opacity: 0.5;
 }
 
+/* The button's help circle sits ON the button, not beside it: the button
+   is flush with the host's right edge, and a circle beyond that edge (even
+   while `visibility: hidden`) widens the scrollable area of a host with
+   `overflow-x: auto` — a horizontal scrollbar under every such table. */
+.dmike-table-export__button.context-help-anchor > .context-help__btn {
+  left: 50%;
+  margin-left: 0;
+  transform: translate(-50%, -50%);
+}
+
+/* The menu is a manual popover in the top layer (attach.js), so no scrolling
+   host clips it. attach.js sets `top`/`left`; `inset: auto` and `margin: 0`
+   undo the UA popover centring. */
 .dmike-table-export__menu {
-  position: absolute;
-  inset-block-start: calc(var(--spacing-l) + var(--spacing-2xs));
-  inset-inline-end: 0;
+  position: fixed;
+  inset: auto;
   z-index: var(--z-menu);
   min-width: 160px;
   margin: 0;
+  overflow: visible;
+  color: var(--color-text-primary);
   padding: var(--spacing-xs) 0;
   list-style: none;
   border: var(--border-width) solid var(--color-border-primary);

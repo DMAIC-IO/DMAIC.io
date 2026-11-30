@@ -302,6 +302,34 @@ suite('table-export-attach', () => {
     } finally { f.cleanup(); }
   });
 
+  test('menu opens in the top layer below the button, right-aligned', async () => {
+    await ensureTemplate();
+    const f = setup();
+    // A clipping scroll container around the host must not cut the menu.
+    f.root.style.cssText = 'overflow-x: auto; width: 400px; height: 40px';
+    try {
+      f.button.click();
+      assertTrue(f.menu().matches(':popover-open'), 'menu is an open popover');
+      const b = f.button.getBoundingClientRect();
+      const m = f.menu().getBoundingClientRect();
+      assertTrue(Math.abs(m.right - b.right) <= 1, `right edges align (${m.right} vs ${b.right})`);
+      assertTrue(m.top >= b.bottom, 'menu below the button');
+      f.button.click();
+      assertTrue(!f.menu().matches(':popover-open') && f.menu().hidden, 'closed again');
+    } finally { f.cleanup(); }
+  });
+
+  test('scrolling closes the open menu', async () => {
+    await ensureTemplate();
+    const f = setup();
+    try {
+      f.button.click();
+      f.root.dispatchEvent(new Event('scroll'));
+      assertTrue(f.menu().hidden);
+      assertEqual(f.button.getAttribute('aria-expanded'), 'false');
+    } finally { f.cleanup(); }
+  });
+
   test('click outside closes the menu', async () => {
     await ensureTemplate();
     const f = setup();
