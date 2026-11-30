@@ -871,6 +871,35 @@
     }
   },
   "common": {
+    "coreTasks": {
+      "tableToWorksheet": { "label": "Tabelle ins Arbeitsblatt" }
+    },
+    "tableExport": {
+      "button": "Tabelle exportieren",
+      "help": "Exportiert diese Tabelle in ein Arbeitsblatt oder als Excel-, CSV- oder JSON-Datei.",
+      "toWorksheet": "Ins Arbeitsblatt …",
+      "xlsx": "Excel (.xlsx)",
+      "csv": "CSV",
+      "json": "JSON",
+      "empty": "Keine Daten zum Exportieren",
+      "readOnly": "Das Projekt ist abgeschlossen.",
+      "running": "Die Tabelle wird gerade übertragen.",
+      "invalid": "Die Tabelle konnte nicht exportiert werden.",
+      "yes": "Ja",
+      "no": "Nein",
+      "emptyLabel": "Spalte {n}",
+      "toWorksheetDone": "‚{table}‘ steht jetzt im Arbeitsblatt ‚{worksheet}‘, Blatt ‚{sheet}‘.",
+      "statsTitle": "Deskriptive Statistik",
+      "statsMetric": "Kennzahl",
+      "ciLow": "KI unten",
+      "ciHigh": "KI oben",
+      "target": {
+        "title": "Ins Arbeitsblatt",
+        "new": { "label": "Neues Arbeitsblatt", "help": "Legt ein neues Arbeitsblatt an, das die Tabelle als einziges Blatt enthält." },
+        "sheet": { "label": "Neues Blatt in „{name}“", "help": "Fügt die Tabelle als neues Blatt in dieses Arbeitsblatt ein; vorhandene Blätter bleiben unverändert." },
+        "confirm": "Übernehmen"
+      }
+    },
     "inputRejected": "Wert nicht übernommen. Zulässig: {range}",
     "inputRejectedPlain": "Wert nicht übernommen.",
     "rangeAnd": "und",
@@ -1389,6 +1418,7 @@
     "defaultSheetName": "Tabelle",
     "appendTargetUnknown": "Die Zielspalte gibt es im Worksheet nicht (mehr).",
     "writeFailed": "Das Worksheet konnte die Spalten nicht schreiben.",
+    "newSheetNeedsWorksheet": "Ein neues Blatt braucht ein vorhandenes Worksheet.",
     "writeFlushFailed": "Die Spalten wurden geschrieben, aber das Projekt konnte nicht gespeichert werden."
   },
   "agent": {

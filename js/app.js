@@ -31,10 +31,14 @@ import { registerFitDirective } from './core/fit-directive.js';
 import { registerFieldDirective } from './core/field-directive.js';
 import { registerCommandDirectives } from './core/command-directives.js';
 import { registerAsyncTaskDirectives } from './core/async-task-directives.js';
+import { registerTableExportDirective } from './core/table-export/directive.js';
 import { registerWidgetDirective } from './core/widget-directive.js';
 import { WIDGETS } from './widgets/registry.js';
 import { installWorksheetRevisions, registerReader, createSource } from './core/source.js';
 import { createInstances } from './core/instances.js';
+import { createTableToWorksheetTask } from './core/table-export/to-worksheet.js';
+import { createCoreTasks } from './core/core-tasks.js';
+import { CORE_TASK_NAMES } from './core/core-task-names.js';
 
 async function init() {
   // ─── Core Services ───────────────────────────────────────
@@ -60,6 +64,7 @@ async function init() {
   registerWidgetDirective(Alpine, { i18n, widgets: WIDGETS });
   registerCommandDirectives(Alpine);
   registerAsyncTaskDirectives(Alpine, { i18n });
+  registerTableExportDirective(Alpine);
   installWorksheetRevisions(eventBus, {
     isWorksheet: (id) => Object.values(stateManager.get('phases') || {})
       .some((list) => Array.isArray(list) && list.some((e) => e?.instanceId === id && e.moduleId === 'worksheet')),
@@ -73,6 +78,27 @@ async function init() {
 
   initNightlyMode({ dialog, i18n });
   startDeleteConfirm({ dialog, i18n });
+
+  // Core tasks (ADR architecture/core-tasks): started by the core, not by a module.
+  // `workspace` is created below; the facade only reaches it when a task runs.
+  const coreTasks = createCoreTasks({
+    defs: {
+      tableToWorksheet: createTableToWorksheetTask({
+        instances: {
+          interact: (stack, from) => workspace.interactAsInstance(stack, from),
+          // `instances` is created below; reached only when a task runs.
+          list: (o) => instances.list(o),
+          read: (id, o) => instances.read(id, o),
+        },
+        stateManager,
+        i18n,
+      }),
+    },
+    names: CORE_TASK_NAMES,
+    reactive: Alpine.reactive,
+    reactivity: { effect: Alpine.effect, release: Alpine.release },
+    notify: (m) => notify(m, 'error'),
+  });
 
   const dmaicTiles = new DmaicTiles(
     document.getElementById('dmaic-tiles'),
@@ -88,7 +114,7 @@ async function init() {
 
   const workspace = new Workspace(
     document.getElementById('app-workspace'),
-    { moduleRegistry, eventBus, stateManager, i18n, dialog, notify, helpPanel, chartManager, examples: examplesRegistry, glossary: glossaryRegistry }
+    { moduleRegistry, eventBus, stateManager, i18n, dialog, notify, helpPanel, chartManager, examples: examplesRegistry, glossary: glossaryRegistry, coreTasks }
   );
   // Vor render(): schon die ersten Mounts bekommen ctx.instances.
   const instances = createInstances({

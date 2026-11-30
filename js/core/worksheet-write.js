@@ -20,7 +20,11 @@
  *     und eindeutigen Blattnamen setzt erst `commitWorksheetWrite` aus dem
  *     Kontext des Aufrufers;
  *   - vorhanden: ein `writeColumns` (`id: 'write'`) — `column()` mit
- *     `to: 'append'`, `overwrite(colId)` mit `to: colId`.
+ *     `to: 'append'`, `overwrite(colId)` mit `to: colId`;
+ *   - neues Blatt im vorhandenen Worksheet (`newSheet`): `addSheet`
+ *     (`id: 'sheet'`) mit dem Wunschnamen, dann `writeColumns` auf dessen
+ *     Blatt — Spalten mit `to: 'start'`. `sheetId` des Plans ist `null`;
+ *     die Blatt-id liefert erst `commitWorksheetWrite`.
  *
  * Rein bzw. DOM-frei: kein DOM, kein `window`.
  */
@@ -39,13 +43,14 @@ const REASON_MESSAGES = {
   unknown_sheet: ['worksheet.appendTargetUnknown', 'Target column not found in the worksheet'],
   unknown_column: ['worksheet.appendTargetUnknown', 'Target column not found in the worksheet'],
   write_failed: ['worksheet.writeFailed', 'The worksheet could not write the columns'],
+  new_sheet_needs_worksheet: ['worksheet.newSheetNeedsWorksheet', 'A new sheet needs an existing worksheet'],
   flush_failed: ['worksheet.writeFlushFailed', 'The columns were written, but the project could not be saved'],
 };
 
 /**
  * Fehler beim Bauen oder Schreiben eines Plans. `reason` ist einer von
  * `missing_target`, `missing_sheet`, `empty_plan`, `unknown_type`,
- * `formula_length`, `replace_existing`,
+ * `formula_length`, `replace_existing`, `new_sheet_needs_worksheet`,
  * `unknown_instance`, `unknown_sheet`, `unknown_column`, `write_failed`,
  * `flush_failed` (geschrieben, aber nicht gespeichert).
  */
@@ -102,7 +107,7 @@ function makeColumn(to, { name, type, values, format, discrete, unit }) {
 
 /**
  * @typedef {{ stack: import('./agent/agent-types.generated.js').ModuleStack,
- *   created: boolean, sheetId: string }} WorksheetWritePlan
+ *   created: boolean, sheetId: string|null }} WorksheetWritePlan
  */
 
 /**
@@ -116,6 +121,7 @@ function makeColumn(to, { name, type, values, format, discrete, unit }) {
  * @property {(instanceId: string) => WorksheetWriteBuilder} worksheet
  * @property {(instanceId: string) => WorksheetWriteBuilder} replace
  * @property {(id: string) => WorksheetWriteBuilder} sheet
+ * @property {(opts: { name: string }) => WorksheetWriteBuilder} newSheet
  * @property {(input: ColumnInput) => WorksheetWriteBuilder} column
  * @property {(colId: string, input: ColumnInput) => WorksheetWriteBuilder} overwrite
  * @property {() => WorksheetWritePlan} build
@@ -131,9 +137,13 @@ function makeColumn(to, { name, type, values, format, discrete, unit }) {
  *   die längste Spalte (die leeren Startzeilen darüber hinaus entfallen).
  * - `.worksheet(instanceId).sheet(sheetId)`: ein bestehender Worksheet;
  *   `.column()` hängt immer an.
+ * - `.worksheet(instanceId).newSheet({ name })`: ein neues Blatt im
+ *   bestehenden Worksheet; die Spalten ersetzen dessen leere Startspalten.
+ *   Den Blattnamen macht `commitWorksheetWrite` eindeutig.
  * - `.overwrite(colId, …)`: eine bestehende Spalte überschreiben.
  * - `.build()` liefert den Plan und wirft `WriteError` mit
- *   `missing_target`, `missing_sheet`, `empty_plan` oder `unknown_type`.
+ *   `missing_target`, `missing_sheet`, `empty_plan`, `unknown_type` oder
+ *   `new_sheet_needs_worksheet` (`newSheet` ohne `worksheet()`).
  *
  * @returns {WorksheetWriteBuilder}
  */
@@ -144,6 +154,8 @@ export function worksheetWrite() {
   let sheetId = null;
   /** @type {string|null} */
   let replaceId = null;
+  /** @type {string|null} Name eines neuen Blatts im bestehenden Worksheet */
+  let newSheetName = null;
   /** @type {Array<{ kind: 'column'|'overwrite', colId?: string, spec: ColumnInput }>} */
   const steps = [];
 
@@ -166,6 +178,10 @@ export function worksheetWrite() {
       sheetId = id;
       return api;
     },
+    newSheet({ name } = { name: '' }) {
+      newSheetName = String(name ?? '');
+      return api;
+    },
     column(spec) {
       steps.push({ kind: 'column', spec: spec ?? { values: [] } });
       return api;
@@ -176,15 +192,18 @@ export function worksheetWrite() {
     },
     build() {
       if (!target) throw new WriteError('missing_target');
-      if (!sheetId) throw new WriteError('missing_sheet');
+      if (newSheetName !== null && target.kind !== 'existing') throw new WriteError('new_sheet_needs_worksheet');
+      if (!sheetId && newSheetName === null) throw new WriteError('missing_sheet');
       if (steps.length === 0) throw new WriteError('empty_plan');
       if (replaceId !== null && target.kind !== 'new') throw new WriteError('replace_existing');
       const created = target.kind === 'new';
+      // Ein neues Blatt füllt wie ein neuer Worksheet erst die leeren Startspalten.
+      const fillStart = created || newSheetName !== null;
       const columns = steps.map((step) => {
         const { type } = step.spec;
         if (type !== undefined && !Object.hasOwn(COLUMN_TYPES, type)) throw new WriteError('unknown_type');
         if (step.kind === 'overwrite') return makeColumn(String(step.colId), step.spec);
-        return makeColumn(created ? 'start' : 'append', step.spec);
+        return makeColumn(fillStart ? 'start' : 'append', step.spec);
       });
       for (const step of steps) {
         const { formulas, values } = step.spec;
@@ -194,7 +213,7 @@ export function worksheetWrite() {
       /**
        * Rollen, Formeln und zuletzt Merkmale der Spalten mit solchen Angaben.
        * @param {any} instance Instanz des Worksheets
-       * @param {string} sheet Blatt
+       * @param {string|object} sheet Blatt (id oder `$from`-Verweis)
        * @returns {import('./agent/agent-types.generated.js').ModuleStack}
        */
       const extras = (instance, sheet) => {
@@ -219,6 +238,20 @@ export function worksheetWrite() {
         });
         return out;
       };
+
+      if (target.kind === 'existing' && newSheetName !== null) {
+        // Verweis auf das Ergebnis von `addSheet`; die Fläche löst ihn vor dem Aufruf auf.
+        const sheetRef = /** @type {any} */ ({ $from: 'sheet', path: 'value' });
+        return {
+          created: false,
+          sheetId: null,
+          stack: [
+            { op: 'instance.call', id: 'sheet', module: 'worksheet', instance: target.instanceId, method: 'addSheet', args: [{ name: newSheetName }] },
+            { op: 'instance.call', id: 'write', module: 'worksheet', instance: target.instanceId, method: 'writeColumns', args: [{ sheetId: sheetRef, columns }] },
+            ...extras(target.instanceId, sheetRef),
+          ],
+        };
+      }
 
       if (target.kind === 'existing') {
         return {
@@ -321,8 +354,8 @@ function reasonOf(res) {
 
 /**
  * Den Stapel eines Plans für den Aufrufer vervollständigen: ein neuer
- * Worksheet kommt in die Phase der aufrufenden Instanz, sein Blattname wird
- * im Projekt eindeutig. Kopiert; der Plan bleibt unverändert.
+ * Worksheet kommt in die Phase der aufrufenden Instanz, der Name seines
+ * Blatts bzw. eines neuen Blatts (`addSheet`) wird im Projekt eindeutig. Kopiert; der Plan bleibt unverändert.
  * @param {{ stateManager: object, instanceId: string }} ctx
  * @param {WorksheetWritePlan} plan
  * @returns {import('./agent/agent-types.generated.js').ModuleStack}
@@ -333,9 +366,9 @@ export function completeStack(ctx, plan) {
     if (action.op === 'module.add' && action.id === 'ws') {
       return { ...action, phase: findOwnPhase(sm, ctx.instanceId) };
     }
-    if (action.op === 'instance.call' && action.method === 'renameSheet') {
+    if (action.op === 'instance.call' && (action.method === 'renameSheet' || action.method === 'addSheet')) {
       const [cmd] = action.args ?? [];
-      return { ...action, args: [{ ...cmd, name: uniqueSheetName(sm, cmd?.name) }] };
+      return /** @type {typeof action} */ (/** @type {any} */ ({ ...action, args: [{ ...cmd, name: uniqueSheetName(sm, cmd?.name) }] }));
     }
     return action;
   });
@@ -362,6 +395,18 @@ export async function loadUnreadableWorksheets(ctx) {
 }
 
 /**
+ * Der Name, den ein Stapel einem neuen Blatt gibt (`renameSheet` eines neuen
+ * Worksheets oder `addSheet`), sonst `null`.
+ * @param {any[]} stack ein von `completeStack` vervollständigter Stapel
+ * @returns {string|null}
+ */
+function newSheetName(stack) {
+  const action = stack.find((a) => a.method === 'renameSheet' || a.method === 'addSheet');
+  const name = action?.args?.[0]?.name;
+  return typeof name === 'string' ? name : null;
+}
+
+/**
  * Einen Plan aus `worksheetWrite().build()` ganz oder gar nicht schreiben:
  * der Stapel läuft über `ctx.instances.interact`. Scheitert er, hat die
  * Agentenschicht alles zurückgenommen, auch einen eben angelegten
@@ -376,13 +421,16 @@ export async function loadUnreadableWorksheets(ctx) {
  *     list?: Function, read?: Function },
  *   stateManager: object, instanceId: string, i18n?: object }} ctx der Kontext (bzw. `services`) der aufrufenden Instanz
  * @param {WorksheetWritePlan} plan der Plan
- * @returns {Promise<{ instanceId: string, sheetId: string, columnIds: string[], created: boolean }>}
+ * `sheetName` ist der tatsächlich vergebene Name eines neuen Blatts
+ * (`renameSheet`/`addSheet` nach `completeStack`), sonst `null`.
+ * @returns {Promise<{ instanceId: string, sheetId: string, sheetName: string|null, columnIds: string[], created: boolean }>}
  * @throws {WriteError} (abgelehnt) mit `reason` `unknown_instance`,
  *   `unknown_sheet`, `unknown_column`, `write_failed` oder `flush_failed`
  */
 export async function commitWorksheetWrite(ctx, plan) {
-  if (plan.created) await loadUnreadableWorksheets(ctx);
-  const res = await ctx.instances.interact(completeStack(ctx, plan));
+  if (plan.created || plan.stack.some((a) => /** @type {any} */ (a).method === 'addSheet')) await loadUnreadableWorksheets(ctx);
+  const stack = completeStack(ctx, plan);
+  const res = await ctx.instances.interact(stack);
   if (res?.ok !== true) {
     console.warn('[worksheet-write] stack failed', res);
     throw writeError(ctx, reasonOf(res));
@@ -392,7 +440,8 @@ export async function commitWorksheetWrite(ctx, plan) {
   const instanceId = plan.created ? byId.get('ws')?.instanceId : write?.instanceId;
   return {
     instanceId,
-    sheetId: plan.sheetId,
+    sheetId: plan.sheetId ?? byId.get('sheet')?.value,
+    sheetName: newSheetName(stack),
     columnIds: [...(write?.value ?? [])],
     created: plan.created,
   };

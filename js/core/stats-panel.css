@@ -16,6 +16,12 @@
   display: block;
 }
 
+/* Leere Kennzahlentabelle: das Widget setzt `hidden`, die Regel oben würde
+   es sonst überstimmen. */
+.widget-root.dmike-stats-panel[hidden] {
+  display: none;
+}
+
 /* Table — monospace for numeric alignment */
 .dmike-stats-table {
   font-family: var(--font-family-mono);

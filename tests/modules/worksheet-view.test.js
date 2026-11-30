@@ -23,6 +23,9 @@ import { WIDGETS } from '../../js/widgets/registry.js';
 import { WIDGET_I18N } from '../widget-i18n.js';
 import { NO_SOURCE, deferredSource } from '../../js/core/source-reader.js';
 import { readColumn } from '../../js/core/source-columns.js';
+import { createAgentRuntime } from '../../js/core/agent/agent-runtime.js';
+import { AGENT_REGISTRY } from '../../js/core/agent/agent-registry.generated.js';
+import { worksheetWrite, commitWorksheetWrite } from '../../js/core/worksheet-write.js';
 
 const ID = 'worksheet';
 const WS = 'ws-1';
@@ -732,5 +735,71 @@ suite('worksheet: Viewmodel der Zielform im Browser', () => {
     h.container.remove();
     const saved = h.saves.at(-1);
     assertEqual(saved?.gridView?.[sheetId]?.selection?.activeRow, 3, 'Auswahl gespeichert');
+  });
+
+  // core/worksheet-write `newSheet` gegen das eingehängte Arbeitsblatt: der
+  // Stapel läuft über die echte Agentenfläche (Modulweg, wie
+  // `ctx.instances.interact`); der Host reicht die Verlaufsgruppe an die
+  // Instanz durch wie agent-host.
+  test('worksheet-write newSheet: neues Blatt mit genau den Spalten, ein Undo nimmt alles zurück', async () => {
+    const h = await mount(twoSheets());
+    registerWorksheetReader(h.stateManager, (id, options) => h.vm().read(options));
+    Object.assign(h.stateManager, {
+      removeModuleState() {}, getModuleRevision: () => 1, getStructureRevision: () => 1, saveNow() {}, flushNow: async () => {},
+    });
+    const defs = [{ id: ID, phase: 'data' }];
+    const runtime = createAgentRuntime({
+      stateManager: h.stateManager,
+      moduleRegistry: { getAll: () => defs, get: (id) => defs.find((d) => d.id === id), getActiveCycle: () => 'dmaic', loadModule: async () => mod },
+      i18n: { getLanguage: () => 'de', exists: () => false, t: (k) => k, tf: () => (k) => k },
+      registry: { worksheet: AGENT_REGISTRY.worksheet },
+      getHelp: async () => null,
+      appVersion: 'test',
+      consent: { ensure: async () => ({ ok: true }) },
+      host: {
+        isCompleted: () => false,
+        getCurrentView: () => ({ instanceId: WS, module: ID, phase: 'data' }),
+        openInstance: async (id) => ({ instanceId: id, module: ID, phase: 'data' }),
+        getViewmodel: async () => h.vm(),
+        addInstance: async () => { throw new Error('not in this test'); },
+        removeInstance: async () => false,
+        restoreInstance: async () => {},
+        applyLiveState: () => {},
+        historyBegin: () => h.inst.historyBegin(),
+        historyEnd: () => h.inst.historyEnd(),
+        settle: async () => {},
+        isMounted: () => true,
+        isDisplayed: () => true,
+        notifyBackgroundChange: () => {},
+      },
+    });
+    const ctx = {
+      stateManager: h.stateManager,
+      instanceId: 'stats-1',
+      i18n: { t: (k) => k },
+      instances: { interact: (stack) => runtime.interactAsModule(stack, { instanceId: null, moduleId: 'stats-table' }) },
+    };
+    const before = h.vm().model.sheets.map((sh) => sh.id);
+    const plan = worksheetWrite().worksheet(WS).newSheet({ name: 'Zweites' })
+      .column({ name: 'Kennzahl', type: 'text', values: ['n', 'Mittelwert'] })
+      .column({ name: 'X', values: [3, 2] })
+      .build();
+    const out = await commitWorksheetWrite(ctx, plan);
+    await settle();
+    const sheets = h.vm().model.sheets;
+    assertEqual(sheets.length, before.length + 1, 'ein neues Blatt');
+    const added = sheets.find((sh) => !before.includes(sh.id));
+    assertEqual(out.sheetId, added.id);
+    assertEqual(out.instanceId, WS);
+    assertEqual(added.name, 'Zweites 1', 'Name eindeutig');
+    // Wie beim neuen Arbeitsblatt: die Daten füllen C1, C2 — keine leere Spalte davor; C3–C5 bleiben leer dahinter.
+    assertDeepEqual(added.columns.slice(0, 2).map((c) => c.name), ['Kennzahl', 'X'], 'Daten vorn');
+    assertDeepEqual(added.columns.slice(0, 2).map((c) => c.id), out.columnIds);
+    assertTrue(added.data.columns.slice(2).every((vals) => vals.every((v) => v === null)), 'Rest leer');
+    assertDeepEqual(added.data.columns[1].slice(0, 2), [3, 2]);
+    assertEqual(h.vm().stepHistory('undo'), true);
+    await settle();
+    assertDeepEqual(h.vm().model.sheets.map((sh) => sh.id), before, 'Blatt und Spalten zurück');
+    assertEqual(h.vm().canUndo, false, 'genau ein Schritt');
   });
 });

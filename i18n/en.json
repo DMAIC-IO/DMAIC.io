@@ -871,6 +871,35 @@
     }
   },
   "common": {
+    "coreTasks": {
+      "tableToWorksheet": { "label": "Table to worksheet" }
+    },
+    "tableExport": {
+      "button": "Export table",
+      "help": "Exports this table to a worksheet or as an Excel, CSV or JSON file.",
+      "toWorksheet": "To worksheet …",
+      "xlsx": "Excel (.xlsx)",
+      "csv": "CSV",
+      "json": "JSON",
+      "empty": "No data to export",
+      "readOnly": "The project is completed.",
+      "running": "The table is being transferred.",
+      "invalid": "The table could not be exported.",
+      "yes": "Yes",
+      "no": "No",
+      "emptyLabel": "Column {n}",
+      "toWorksheetDone": "'{table}' is now in worksheet '{worksheet}', sheet '{sheet}'.",
+      "statsTitle": "Descriptive statistics",
+      "statsMetric": "Statistic",
+      "ciLow": "CI lower",
+      "ciHigh": "CI upper",
+      "target": {
+        "title": "To worksheet",
+        "new": { "label": "New worksheet", "help": "Creates a new worksheet that holds the table as its only sheet." },
+        "sheet": { "label": "New sheet in \"{name}\"", "help": "Adds the table as a new sheet to this worksheet; existing sheets stay unchanged." },
+        "confirm": "Insert"
+      }
+    },
     "inputRejected": "Value not applied. Allowed: {range}",
     "inputRejectedPlain": "Value not applied.",
     "rangeAnd": "and",
@@ -1389,6 +1418,7 @@
     "defaultSheetName": "Sheet",
     "appendTargetUnknown": "The target column no longer exists in the worksheet.",
     "writeFailed": "The worksheet could not write the columns.",
+    "newSheetNeedsWorksheet": "A new sheet needs an existing worksheet.",
     "writeFlushFailed": "The columns were written, but the project could not be saved."
   },
   "agent": {

@@ -29,6 +29,7 @@ export const PREFIXES = {
   'choice-group.js': ['param'],
   'param-input.js': ['param'],
   'router/route-store.js': ['route'],
+  'table-export/directive.js': ['table-export'],
 };
 
 const SHARED = ['arg', 'default-arg', 'help-key', 'ref', 'id'];

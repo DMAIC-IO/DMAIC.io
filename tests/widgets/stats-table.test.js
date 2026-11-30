@@ -81,9 +81,34 @@ suite('Widget stats-table', () => {
       effect: (fn) => fn(),
     });
     assertTrue(root.classList.contains('dmike-stats-panel'));
-    assertEqual(root.style.display, 'none', 'mount blendet die leere Tabelle aus');
+    assertEqual(root.hidden, true, 'mount blendet die leere Tabelle aus');
     handle.destroy();
     assertEqual(root.classList.contains('dmike-stats-panel'), false);
-    assertEqual(root.style.display, '');
+    assertEqual(root.hidden, false);
+    assertEqual(root.querySelector('.dmike-table-export__button'), null, 'destroy entfernt den Export-Knopf');
+  });
+
+  test('Neuzeichnen behält genau einen Export-Knopf', async () => {
+    const { root, data } = await host({ model: { confLevel: 95 } });
+    assertEqual(root.querySelectorAll('.dmike-table-export__button').length, 1);
+    data.model.confLevel = 90;
+    await flush();
+    data.model.confLevel = 80;
+    await flush();
+    assertEqual(root.querySelectorAll('.dmike-table-export__button').length, 1);
+    assertTrue(root.querySelector('table.dmike-stats-table') !== null, 'Tabelle steht weiter');
+    root.remove();
+  });
+
+  test('leere Reihen blenden das ganze Widget aus', async () => {
+    // host() spreizt extra — ein Getter würde dabei eingefroren, darum ein Datenfeld.
+    const { root, data } = await host({ stats: [] });
+    const w = root.querySelector('.widget-root');
+    assertEqual(w.hidden, true, 'leer: Widget verborgen');
+    data.stats = computeSeriesStats([{ name: 'A', values: [1, 2, 3], color: '#f00', visible: true }]);
+    await flush();
+    assertEqual(w.hidden, false, 'gefüllt: Widget sichtbar');
+    assertEqual(w.querySelector('.dmike-table-export__button').disabled, false);
+    root.remove();
   });
 });
