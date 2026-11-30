@@ -125,7 +125,7 @@
       "help": "The evaluation as the results tab shows it: under the active filter (filter) and grouping (groupBy). n is the number of responses after the filter; the response rate always covers all recipients. Per question the figures, plus the ranking of rating questions, the Kano overview, the free-text summary and — with a grouping set — the group comparison."
     },
     "chartCells": {
-      "help": "The charts of the evaluation as configurations, in the order of the tab: the Better/Worse scatter over all Kano rows, the grouped bars of the group comparison, then per question the shares of a choice, the means of a rating and the Better/Worse scatter of a Kano question. They follow the active filter and grouping."
+      "help": "The charts of the evaluation as configurations, in the order of the tab: the Better/Worse scatter over all Kano rows, the stacked Pareto chart of the group comparison, then per question the Pareto chart of the shares of a choice and of the means of a rating and the Better/Worse scatter of a Kano question. They follow the active filter and grouping."
     }
   },
   "actions": {
