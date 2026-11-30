@@ -112,6 +112,7 @@
     './core/core-tasks.test.js',
     './core/table-export-attach.test.js',
     './core/table-export-descriptor.test.js',
+    './core/table-export-stats-descriptor.test.js',
     './core/table-export-target-dialog.test.js',
     './core/worksheet-data.test.js',
     './core/source.test.js',
@@ -1114,7 +1115,28 @@
     return files.filter((f) => groups.indexOf(groupOf(f)) % n === k - 1);
   }
 
+  // Core templates that index.html inlines in the app (tools/build-templates)
+  // but this unbundled runner does not: widgets such as stats-table clone
+  // them on every mount, so any module test that mounts one needs them.
+  const CORE_TEMPLATES = ['js/core/table-export/menu.html', 'js/core/table-export/target-dialog.html'];
+  async function inlineCoreTemplates() {
+    for (const key of CORE_TEMPLATES) {
+      if (document.querySelector(`template[data-tpl="${key}"]`)) continue;
+      const res = await fetch(`../${key}`, { cache: 'no-cache' });
+      if (!res.ok) throw new Error(`runner.html: template ${key} → HTTP ${res.status}`);
+      const tpl = document.createElement('template');
+      tpl.setAttribute('data-tpl', key);
+      tpl.innerHTML = (await res.text()).trim();
+      document.body.append(tpl);
+    }
+  }
+
   async function loadTests() {
+    try { await inlineCoreTemplates(); }
+    catch (e) {
+      suite('load error: core templates', () => { test('core templates inline', () => { throw e; }); });
+    }
+
     let files;
     try { files = selectShard(testFiles, new URLSearchParams(location.search).get('shard')); }
     catch (e) {

@@ -1,5 +1,10 @@
-/** Kennzahlentabelle: zeichnet über renderStatsTable, sprachabhängig. */
+/**
+ * Kennzahlentabelle: zeichnet über renderStatsTable, sprachabhängig, mit
+ * Export-Knopf (core/table-export) oben rechts.
+ */
 import { renderStatsTable } from '../../core/stats-panel.js';
+import { attachTableExport } from '../../core/table-export/attach.js';
+import { statsTableDescriptor } from '../../core/table-export/stats-descriptor.js';
 
 /**
  * @param {HTMLElement} root
@@ -9,12 +14,25 @@ import { renderStatsTable } from '../../core/stats-panel.js';
 export function mount(root, { props, services, effect }) {
   const { i18n } = services;
   root.classList.add('dmike-stats-panel');
-  effect(() => renderStatsTable(root, props.rows, { i18n, confLevel: props.confLevel, lang: i18n.getLanguage() }));
+  // renderStatsTable leert seinen Container (replaceChildren) und blendet ihn
+  // bei leeren Reihen aus — darum ein eigenes Kind, damit der Knopf bleibt.
+  const table = document.createElement('div');
+  root.append(table);
+  effect(() => {
+    renderStatsTable(table, props.rows, { i18n, confLevel: props.confLevel, lang: i18n.getLanguage() });
+    root.hidden = !props.rows?.length;
+  });
+  const exporter = attachTableExport(root, {
+    read: () => statsTableDescriptor(props.rows, { t: (k, p) => i18n.t(k, p), confLevel: props.confLevel }),
+    ui: { ...services, services },
+    effect: (fn) => effect(fn),
+  });
   return {
     destroy: () => {
+      exporter.destroy();
       root.replaceChildren();
       root.classList.remove('dmike-stats-panel');
-      root.style.display = '';
+      root.hidden = false;
     },
   };
 }

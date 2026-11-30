@@ -889,6 +889,10 @@
       "no": "No",
       "emptyLabel": "Column {n}",
       "toWorksheetDone": "'{table}' is now in worksheet '{worksheet}'.",
+      "statsTitle": "Descriptive statistics",
+      "statsMetric": "Statistic",
+      "ciLow": "CI lower",
+      "ciHigh": "CI upper",
       "target": {
         "title": "To worksheet",
         "new": { "label": "New worksheet", "help": "Creates a new worksheet that holds the table as its only sheet." },

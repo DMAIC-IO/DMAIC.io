@@ -180,7 +180,7 @@ export function configureStatsPanel({ glossaryIds, glossaryEnabled } = {}) {
 /** Kopf der Reihenspalte: Anker auf den geteilten Satz (siehe Kopfkommentar). */
 const SERIES_COLUMN = { help: 'modules.shared.types.SeriesStats.name' };
 
-const DEFAULT_COLUMNS = [
+export const DEFAULT_COLUMNS = [
   { key: 'n',        i18nKey: 'n',        ci: false, help: 'modules.shared.types.Stats.n' },
   { key: 'mean',     i18nKey: 'mean',     ci: true,  glossaryTerm: 'mittelwert', help: 'modules.shared.types.Stats.mean' },
   { key: 'stddev',   i18nKey: 'stddev',   ci: true,  glossaryTerm: 'standardabweichung', help: 'modules.shared.types.Stats.stddev' },

@@ -889,6 +889,10 @@
       "no": "Nein",
       "emptyLabel": "Spalte {n}",
       "toWorksheetDone": "‚{table}‘ steht jetzt im Arbeitsblatt ‚{worksheet}‘.",
+      "statsTitle": "Deskriptive Statistik",
+      "statsMetric": "Kennzahl",
+      "ciLow": "KI unten",
+      "ciHigh": "KI oben",
       "target": {
         "title": "Ins Arbeitsblatt",
         "new": { "label": "Neues Arbeitsblatt", "help": "Legt ein neues Arbeitsblatt an, das die Tabelle als einziges Blatt enthält." },
