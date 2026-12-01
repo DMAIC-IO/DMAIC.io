@@ -154,5 +154,9 @@
   "2.2.0": {
     "de": "Tabellen-Export in allen Modulen, Export-Knopf in eigener Kopfzelle",
     "en": "Table export in every module, export button in its own header cell"
+  },
+  "2.2.1": {
+    "de": "Export-Spalte nur so breit wie das Symbol, Knopf ohne Hintergrund",
+    "en": "Export column only as wide as the icon, button without background"
   }
 }

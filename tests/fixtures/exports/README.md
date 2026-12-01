@@ -44,6 +44,7 @@ Aktueller Stand:
 | v2.0.0_single_project.json      | 1        | 11              |
 | v2.1.0_single_project.json      | 1        | 11              |
 | v2.2.0_single_project.json      | 1        | 11              |
+| v2.2.1_single_project.json      | 1        | 11              |
 
 Die v0.3-Fixtures decken zusammen **alle produktiven Module** aus
 `js/modules/manifest.js` mindestens einmal ab. Wenn ein neues Modul hinzukommt,
@@ -184,3 +185,7 @@ Die v2.2.0-Fixture ist die v2.1.0-Fixture mit auf 2.2.0 gesetzten
 Versionsfeldern. 2.2 schließt die übrigen Module an den Tabellen-Export an
 und setzt den Export-Knopf in eine eigene Kopfzelle; der Modulzustand bleibt
 unverändert. Deshalb gibt es keinen Migrationsschritt `2.1→2.2`.
+
+Die v2.2.1-Fixture ist die v2.2.0-Fixture mit auf 2.2.1 gesetzten
+Versionsfeldern. 2.2.1 ändert nur die Darstellung des Export-Knopfs
+(schmale Kopfzelle, transparenter Hintergrund); kein Migrationsschritt.
