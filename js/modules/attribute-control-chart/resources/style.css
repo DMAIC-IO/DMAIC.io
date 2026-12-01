@@ -83,7 +83,6 @@
   color: var(--color-text-secondary);
 }
 
-.attr-cc__violations-list { max-height: 220px; overflow-y: auto; }
 
 .attr-cc__violation-row {
   display: grid;
