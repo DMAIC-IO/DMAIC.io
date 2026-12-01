@@ -39,8 +39,10 @@ table.dmike-stats-table td:not(:first-child) {
    jedes Scrollen (Trackpad, scrollIntoView) schnitt dann links den ersten
    Buchstaben „Datenreihe“ und das Farbkästchen ab. Nach R12 liegt der Kreis
    hier auf dem Textende statt daneben (Muster `.context-help-anchor--overlay`
-   in components.css). */
-.dmike-stats-table th:last-child > .context-help-anchor > .context-help__btn {
+   in components.css). Nicht in der Export-Zelle (core/table-export): Dort
+   sitzt der Kreis mittig auf dem Knopf, und die Überschrift davor hält
+   ihm per Innenabstand Platz frei. */
+.dmike-stats-table th:last-child:not(.dmike-table-export__cell) > .context-help-anchor > .context-help__btn {
   margin-left: -1em;
   border-radius: 50%;
   background: var(--color-bg-secondary);

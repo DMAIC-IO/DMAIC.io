@@ -822,15 +822,25 @@ select.input {
   position: relative;
 }
 
-/* The start padding leaves room for the help circle of the heading before
-   it, which sits right of that heading's text and reaches into this cell
-   (Alt held); otherwise the button's own circle would cover it. */
+/* Only as wide as the icon. */
 .dmike-table th.dmike-table-export__cell {
   width: 1px;
-  padding: 0 var(--spacing-2xs) 0 calc(1rem + var(--spacing-xs));
+  padding: 0;
   text-align: end;
   vertical-align: middle;
   white-space: nowrap;
+}
+
+.dmike-table-export__cell > .dmike-table-export__button {
+  padding: 0;
+}
+
+/* The help circle of the last heading sits right of its text (Alt held);
+   the heading reserves that room in its own end padding, so the circle
+   does not reach into the export cell, where the button's circle would
+   cover it. */
+.dmike-table th:has(+ th.dmike-table-export__cell) {
+  padding-inline-end: calc(var(--spacing-sm) + 1.25em);
 }
 
 /* Fallback without a header row: the host's top-right corner, absolutely
@@ -850,7 +860,7 @@ select.input {
   padding: var(--spacing-2xs);
   border: var(--border-width) solid transparent;
   border-radius: var(--border-radius-sm);
-  background: var(--color-bg-primary);
+  background: transparent;
   color: var(--color-text-secondary);
   cursor: pointer;
 }
