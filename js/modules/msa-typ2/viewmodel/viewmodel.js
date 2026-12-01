@@ -11,7 +11,7 @@ import { State } from '../domain/model.js';
 import { fmt, fmtP } from '../domain/format.js';
 import { fromExample } from '../io/example.js';
 import {
-  resultOf, analysisMessage, statusDetail, anovaRows, varCompRows,
+  resultOf, analysisMessage, statusDetail, anovaRows, varCompRows, anovaTableDescriptor, varCompTableDescriptor,
   componentsChart, byPartChart, byOperatorChart, interactionChart, xbarChart, rChart, runStrips,
 } from './present.js';
 
@@ -96,6 +96,16 @@ export default createModule({
       get anovaRows() { return anovaRows(this.result, this.t, ctx.context.language); },
       /** Zeilen der Tabelle der Varianzkomponenten. */
       get varCompRows() { return varCompRows(this.result, this.t, ctx.context.language); },
+      /**
+       * Exportbeschreibung der ANOVA-Tabelle; null ohne Ergebnis.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      anovaTableExport() { return anovaTableDescriptor(this.result, this.t); },
+      /**
+       * Exportbeschreibung der Varianzkomponenten; null ohne Ergebnis.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      varCompTableExport() { return varCompTableDescriptor(this.result, this.t); },
       /** @param {number} v @returns {string} */
       fmt(v) { return fmt(v, 4, ctx.context.language); },
       /** @param {number} p @returns {string} */

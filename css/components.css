@@ -822,9 +822,12 @@ select.input {
   position: relative;
 }
 
+/* The start padding leaves room for the help circle of the heading before
+   it, which sits right of that heading's text and reaches into this cell
+   (Alt held); otherwise the button's own circle would cover it. */
 .dmike-table th.dmike-table-export__cell {
   width: 1px;
-  padding: 0 var(--spacing-2xs);
+  padding: 0 var(--spacing-2xs) 0 calc(1rem + var(--spacing-xs));
   text-align: end;
   vertical-align: middle;
   white-space: nowrap;

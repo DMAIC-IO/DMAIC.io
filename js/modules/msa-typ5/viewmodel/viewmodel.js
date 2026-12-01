@@ -17,6 +17,8 @@ import {
   ratingRowsOf, resultOf, analysisMessage, warningEntries, swapPositive,
   verdictLabel, verdictSubline, interpretationText, referenceSourceLabel, criteriaRows, referenceNoteText,
   fleissKappaClass, kpiMeans, perAppraiserRows, pairRows, vsRefRows, perPartRows, disagreementRows,
+  criteriaTableDescriptor, perAppraiserTableDescriptor, pairTableDescriptor, vsRefTableDescriptor,
+  perPartTableDescriptor, disagreementTableDescriptor,
   kappaChart, effectivenessChart, sdtChart, runStrips, heatmaps,
 } from './present.js';
 
@@ -134,6 +136,20 @@ export default createModule({
       get hasDisputedParts() { return (this.result?.perPart || []).some((/** @type {any} */ r) => r.isDisputed); },
       /** Zeilen der Verwechslungstabelle. */
       get disagreementRows() { return disagreementRows(this.result, this.t); },
+
+      // ── Tabellenexport ──
+      /** Exportbeschreibung der Kriterientabelle. @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null} */
+      criteriaTableExport() { return criteriaTableDescriptor(this.result, this.t); },
+      /** Exportbeschreibung der Prüfertabelle. @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null} */
+      perAppraiserTableExport() { return perAppraiserTableDescriptor(this.result, this.t); },
+      /** Exportbeschreibung der Paartabelle. @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null} */
+      pairTableExport() { return pairTableDescriptor(this.result, this.t); },
+      /** Exportbeschreibung der Tabelle gegen die Referenz. @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null} */
+      vsRefTableExport() { return vsRefTableDescriptor(this.result, this.t); },
+      /** Exportbeschreibung der Teile-Tabelle, gefiltert wie die Tabelle. @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null} */
+      perPartTableExport() { return perPartTableDescriptor(this.result, this.t, this.state.onlyDisputed); },
+      /** Exportbeschreibung der Verwechslungstabelle. @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null} */
+      disagreementTableExport() { return disagreementTableDescriptor(this.result, this.t); },
 
       // ── Diagramme ──
       /** Cohen κ je Prüferpaar mit Intervall. */

@@ -50,6 +50,7 @@
   "statRef": "Reference value x_ref",
   "statTol": "Tolerance T (USL − LSL)",
   "statResolution": "Resolution (detected)",
+  "statResolutionPct": "Resolution (% T)",
   "runChartTitle": "Run Chart",
   "histTitle": "Histogram with Tolerance Limits",
   "formulasTitle": "Formulas & Interpretation",

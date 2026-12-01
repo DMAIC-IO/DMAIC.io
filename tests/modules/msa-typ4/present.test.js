@@ -5,7 +5,7 @@
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import {
   fmt, fmtP, resultOf, errorText, colorClass, verdictClass, kpiAiag, kpiVda, maxBiasText, interpretationText,
-  tableRows, linearityChart, pctBiasChart, perRefChart, residualChart,
+  tableRows, tableDescriptor, linearityChart, pctBiasChart, perRefChart, residualChart,
 } from '../../../js/modules/msa-typ4/viewmodel/present.js';
 import { runEngine, toResult, bandPoints } from '../../../js/modules/msa-typ4/domain/analyze.js';
 
@@ -140,5 +140,24 @@ suite('MSA Typ 4 present — Diagramme', () => {
     const { slope, intercept } = R.regression;
     assertEqual(c.series[0].x[0], slope * 2 + intercept);
     assertEqual(c.series[0].y[0], (MEAS[0] - 2) - (slope * 2 + intercept));
+  });
+});
+
+suite('MSA Typ 4 present — Tabellenexport', () => {
+  test('Tabelle je Referenz: Rohwerte, Spalten wie die Tabelle', () => {
+    const d = tableDescriptor(R, t);
+    assertEqual(d.title, 'sections.results');
+    assertDeepEqual(d.columns.map((c) => c.label), [
+      'table.reference', 'table.n', 'table.mean', 'table.bias', 'table.percentBias', 'table.tStat', 'table.pValue',
+    ]);
+    assertEqual(d.rows.length, R.perReference.length);
+    const p = R.perReference[0];
+    assertDeepEqual(d.rows[0], [p.xRef, p.n, p.mean, p.bias, p.percentBias, p.tStat, p.pValue]);
+    assertEqual(d.rows[0][0], 2);
+  });
+  test('nicht endliche Werte als null; ohne Ergebnis null', () => {
+    const r = { perReference: [{ xRef: 2, n: 1, mean: 2, bias: 0, percentBias: 0, tStat: NaN, pValue: Infinity }] };
+    assertDeepEqual(tableDescriptor(r, t).rows[0], [2, 1, 2, 0, 0, null, null]);
+    assertEqual(tableDescriptor(null, t), null);
   });
 });

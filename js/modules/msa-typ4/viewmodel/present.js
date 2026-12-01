@@ -175,6 +175,27 @@ export function tableRows(r, lang) {
   }));
 }
 
+/** @param {unknown} v @returns {number|null} endliche Zahl oder null */
+const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+
+/**
+ * Exportbeschreibung der Tabelle je Referenz: Rohwerte, %Bias in Prozent wie
+ * in der Tabelle; null ohne Ergebnis.
+ * @param {any} r @param {Translate} t
+ * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+ */
+export function tableDescriptor(r, t) {
+  if (!r) return null;
+  const keys = ['reference', 'n', 'mean', 'bias', 'percentBias', 'tStat', 'pValue'];
+  return {
+    title: t('sections.results'),
+    columns: keys.map((k) => ({ label: t(`table.${k}`), type: /** @type {'numeric'} */ ('numeric') })),
+    rows: r.perReference.map((/** @type {any} */ p) => [
+      num(p.xRef), num(p.n), num(p.mean), num(p.bias), num(p.percentBias), num(p.tStat), num(p.pValue),
+    ]),
+  };
+}
+
 /**
  * Linearitätsplot: Einzel-Bias je Messung, Regressionsgerade mit
  * Konfidenzband (Fehlerbalken der Fit-Reihe als Band), Bezugslinie bei 0.

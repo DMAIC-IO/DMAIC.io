@@ -538,3 +538,71 @@ suite('ishikawa experiments: Aufbau der view-Teile', () => {
     });
   }
 });
+
+suite('ishikawa table export', () => {
+  const plain = (v) => JSON.parse(JSON.stringify(v));
+  /** @param {Element|null} table @returns {string|null} */
+  const hostOf = (table) => table?.closest('[x-table-export]')?.getAttribute('x-table-export') ?? null;
+
+  test('each of the three tables sits in its export host; null without entries', async () => {
+    const empty = await mount(state({ rows: [] }));
+    assertEqual(empty.vm().factsTableExport(), null);
+    assertEqual(empty.vm().causesTableExport(), null);
+    assertEqual(empty.vm().experimentsTableExport(), null);
+    const h = await mount(state({ facts: [fact(1)], experiments: [xp(1)] }), { tab: 'facts' });
+    assertEqual(hostOf(h.$('table.ishikawa__exp-table')), 'factsTableExport');
+    h.vm().state.tab = 'hypotheses';
+    await settle();
+    assertEqual(hostOf(h.$('table.ishikawa__table--tree')), 'causesTableExport');
+    h.vm().state.tab = 'experiments';
+    await settle();
+    assertEqual(hostOf(h.$('table.ishikawa__exp-table')), 'experimentsTableExport');
+  });
+
+  test('facts: one row per fact, date as ISO string or null', async () => {
+    const h = await mount(state({ facts: [fact(1, { name: 'Reklamationen', description: 'Q3', date: '2026-11-03', owner: 'Bo' }), fact(2)] }), { tab: 'facts' });
+    const d = plain(h.vm().factsTableExport());
+    assertEqual(d.title, tr('de', 'tabFacts'));
+    assertDeepEqual(d.columns, ['factName', 'factDescription', 'factDate', 'factOwner'].map((k) => ({ label: tr('de', k), type: 'text' })));
+    assertDeepEqual(d.rows, [['Reklamationen', 'Q3', '2026-11-03', 'Bo'], ['', '', null, '']]);
+  });
+
+  test('causes: every row in tree order, collapsed or filtered; a rating column per expert, unrounded mean', async () => {
+    const h = await mount(state({
+      rows: [
+        row(1, null, 'man', { name: 'Fahrer', ratings: { 1: 6, 2: 3 }, status: 'confirmed' }),
+        row(3, null, 'machine', { name: 'Ofen' }),
+        row(2, 1, '', { name: 'Ortskenntnis', description: 'neu', ratings: { 1: 4 } }),
+      ],
+    }), { tab: 'hypotheses' });
+    h.vm().state.collapsed = [1];
+    h.vm().state.filter = 'machine';
+    await settle();
+    const d = plain(h.vm().causesTableExport());
+    assertEqual(d.title, tr('de', 'hypotheses'));
+    assertDeepEqual(d.columns, [
+      { label: '#', type: 'text' }, { label: tr('de', 'category'), type: 'text' }, { label: tr('de', 'colName'), type: 'text' },
+      { label: tr('de', 'colDescription'), type: 'text' }, { label: 'Anna Schmidt', type: 'numeric' }, { label: 'Bo', type: 'numeric' },
+      { label: tr('de', 'avgScore'), type: 'numeric' }, { label: tr('de', 'statusHeader'), type: 'text' },
+    ]);
+    assertDeepEqual(d.rows, [
+      ['1', tr('de', 'cat.man'), 'Fahrer', '', 6, 3, 4.5, tr('de', 'status.confirmed')],
+      ['1.1', tr('de', 'cat.man'), 'Ortskenntnis', 'neu', 4, null, 4, tr('de', 'status.open')],
+      ['2', tr('de', 'cat.machine'), 'Ofen', '', null, null, null, tr('de', 'status.open')],
+    ]);
+  });
+
+  test('experiments: raw dates and costs, status as its name, linked hypotheses by id', async () => {
+    const h = await mount(dated());
+    const d = plain(h.vm().experimentsTableExport());
+    assertEqual(d.title, tr('de', 'tabExperiments'));
+    assertDeepEqual(d.columns.map((c) => c.label), [
+      'experimentTitle', 'experimentDescription', 'responsible', 'statusHeader', 'startDate', 'endDate', 'costMoney', 'costHours', 'linkedHypotheses',
+    ].map((k) => tr('de', k)));
+    assertDeepEqual(d.columns.map((c) => c.type), ['text', 'text', 'text', 'text', 'text', 'text', 'numeric', 'numeric', 'text']);
+    assertDeepEqual(d.rows, [
+      ['Route testen', '', '', tr('de', 'expStatus.running'), '2020-01-01', '2020-01-11', 1000, 40, 'H-001'],
+      ['Ofen messen', '', '', tr('de', 'expStatus.done'), '2020-01-05', '2020-01-08', 300, null, 'H-001, H-003'],
+    ]);
+  });
+});

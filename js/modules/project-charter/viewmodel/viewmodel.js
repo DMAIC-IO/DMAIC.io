@@ -18,6 +18,7 @@ import { UiState } from './state.js';
 import { goalsView } from './goals.js';
 import { orgView } from './org.js';
 import { styleView } from './style.js';
+import { tableExportsView } from './table-exports.js';
 
 export default createModule({
   descriptor,
@@ -42,7 +43,7 @@ export default createModule({
     return result;
   },
 
-  view: [goalsView, orgView, styleView],
+  view: [goalsView, orgView, styleView, tableExportsView],
 
   /** @type {import('./state.types.js').ProjectCharterExports} */
   exports: {

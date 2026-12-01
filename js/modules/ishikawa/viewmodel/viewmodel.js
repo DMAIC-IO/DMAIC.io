@@ -23,6 +23,7 @@ import { problemView } from './problem.js';
 import { causesView } from './causes.js';
 import { snapshotsView } from './snapshots.js';
 import { experimentsView } from './experiments.js';
+import { tableExportsView } from './table-exports.js';
 
 export default createModule({
   descriptor,
@@ -56,7 +57,7 @@ export default createModule({
     return result;
   },
 
-  view: [problemView, causesView, snapshotsView, experimentsView],
+  view: [problemView, causesView, snapshotsView, experimentsView, tableExportsView],
 
   /** @type {import('./state.types.js').IshikawaExports} */
   exports: {

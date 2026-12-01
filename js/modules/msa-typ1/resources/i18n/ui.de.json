@@ -50,6 +50,7 @@
   "statRef": "Referenzwert x_ref",
   "statTol": "Toleranz T (OSG − USG)",
   "statResolution": "Auflösung (erkannt)",
+  "statResolutionPct": "Auflösung (% T)",
   "runChartTitle": "Verlaufsdiagramm (Run Chart)",
   "histTitle": "Histogramm mit Toleranzgrenzen",
   "formulasTitle": "Berechnungsformeln & Interpretation",

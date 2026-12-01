@@ -169,86 +169,92 @@
         <!-- Urteilskriterien: eine Zeile je Kriterium der gewählten Regel;
              die ausschlaggebende Zeile ist hervorgehoben. -->
         <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('criteria.title')"></span></div>
-        <table class="dmike-table msa-typ5__criteria" data-ref="verdict-criteria">
-          <thead><tr>
-            <th><span data-help-key="modules.msa-typ5.types.Criterion.id" x-text="t('criteria.criterion')"></span></th>
-            <th><span data-help-key="modules.msa-typ5.types.Criterion.value" x-text="t('criteria.value')"></span></th>
-            <th><span data-help-key="modules.msa-typ5.types.Criterion.appraiser" x-text="t('criteria.appraiser')"></span></th>
-            <th><span data-help-key="modules.msa-typ5.types.Limits.good" x-text="t('criteria.limitGood')"></span></th>
-            <th><span data-help-key="modules.msa-typ5.types.Limits.marginal" x-text="t('criteria.limitMarginal')"></span></th>
-            <th><span data-help-key="modules.msa-typ5.types.Criterion.level" x-text="t('criteria.status')"></span></th>
-          </tr></thead>
-          <tbody>
-            <template x-for="row in criteriaRows" :key="row.key">
-              <tr :class="row.rowClass">
-                <td x-text="row.label"></td>
-                <td x-text="row.value"></td>
-                <td x-text="row.appraiser"></td>
-                <td x-text="row.good"></td>
-                <td x-text="row.marginal"></td>
-                <td><span class="msa-typ5__ampel" :class="row.ampelClass"></span> <span x-text="row.status"></span></td>
-              </tr>
-            </template>
-          </tbody>
-        </table>
+        <div x-table-export="criteriaTableExport">
+          <table class="dmike-table msa-typ5__criteria" data-ref="verdict-criteria">
+            <thead><tr>
+              <th><span data-help-key="modules.msa-typ5.types.Criterion.id" x-text="t('criteria.criterion')"></span></th>
+              <th><span data-help-key="modules.msa-typ5.types.Criterion.value" x-text="t('criteria.value')"></span></th>
+              <th><span data-help-key="modules.msa-typ5.types.Criterion.appraiser" x-text="t('criteria.appraiser')"></span></th>
+              <th><span data-help-key="modules.msa-typ5.types.Limits.good" x-text="t('criteria.limitGood')"></span></th>
+              <th><span data-help-key="modules.msa-typ5.types.Limits.marginal" x-text="t('criteria.limitMarginal')"></span></th>
+              <th><span data-help-key="modules.msa-typ5.types.Criterion.level" x-text="t('criteria.status')"></span></th>
+            </tr></thead>
+            <tbody>
+              <template x-for="row in criteriaRows" :key="row.key">
+                <tr :class="row.rowClass">
+                  <td x-text="row.label"></td>
+                  <td x-text="row.value"></td>
+                  <td x-text="row.appraiser"></td>
+                  <td x-text="row.good"></td>
+                  <td x-text="row.marginal"></td>
+                  <td><span class="msa-typ5__ampel" :class="row.ampelClass"></span> <span x-text="row.status"></span></td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
         <template x-if="referenceNoteText">
           <div class="msa-typ5__hint" data-ref="verdict-note" x-text="referenceNoteText"></div>
         </template>
 
         <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('table.appraiser')"></span></div>
-        <table class="dmike-table msa-typ5__table">
-          <thead><tr>
-            <th><span data-help-key="modules.msa-typ5.types.Result.perAppraiser" x-text="t('table.appraiser')"></span></th>
-            <th><span data-help-key="modules.msa-typ5.types.AppraiserStats.repeatability" x-text="t('table.repeatability')"></span></th>
-            <th><span data-help-key="modules.msa-typ5.types.VsReference.effectiveness" x-text="t('table.effectiveness')"></span></th>
-            <th><span data-help-key="modules.msa-typ5.types.VsReference.missRate" x-text="t('table.missRate')"></span></th>
-            <th><span data-help-key="modules.msa-typ5.types.VsReference.falseAlarmRate" x-text="t('table.falseAlarmRate')"></span></th>
-            <th><span data-help-key="modules.msa-typ5.types.VsReference.biasRate" x-text="t('table.biasRate')"></span></th>
-            <th><span data-help-key="modules.msa-typ5.types.AppraiserStats.withinKappa" x-text="t('table.withinKappa')"></span></th>
-            <th><span data-help-key="modules.msa-typ5.types.FleissKappa.p" x-text="t('table.p')"></span></th>
-          </tr></thead>
-          <tbody>
-            <template x-for="row in perAppraiserRows" :key="row.id">
-              <tr>
-                <td x-text="row.id"></td>
-                <td x-text="row.repeatability"></td>
-                <td x-text="row.effectiveness"></td>
-                <td x-text="row.missRate"></td>
-                <td x-text="row.falseAlarmRate"></td>
-                <td x-text="row.biasRate"></td>
-                <td x-text="row.within"></td>
-                <td data-col="p" x-text="row.withinP"></td>
-              </tr>
-            </template>
-          </tbody>
-        </table>
+        <div x-table-export="perAppraiserTableExport">
+          <table class="dmike-table msa-typ5__table">
+            <thead><tr>
+              <th><span data-help-key="modules.msa-typ5.types.Result.perAppraiser" x-text="t('table.appraiser')"></span></th>
+              <th><span data-help-key="modules.msa-typ5.types.AppraiserStats.repeatability" x-text="t('table.repeatability')"></span></th>
+              <th><span data-help-key="modules.msa-typ5.types.VsReference.effectiveness" x-text="t('table.effectiveness')"></span></th>
+              <th><span data-help-key="modules.msa-typ5.types.VsReference.missRate" x-text="t('table.missRate')"></span></th>
+              <th><span data-help-key="modules.msa-typ5.types.VsReference.falseAlarmRate" x-text="t('table.falseAlarmRate')"></span></th>
+              <th><span data-help-key="modules.msa-typ5.types.VsReference.biasRate" x-text="t('table.biasRate')"></span></th>
+              <th><span data-help-key="modules.msa-typ5.types.AppraiserStats.withinKappa" x-text="t('table.withinKappa')"></span></th>
+              <th><span data-help-key="modules.msa-typ5.types.FleissKappa.p" x-text="t('table.p')"></span></th>
+            </tr></thead>
+            <tbody>
+              <template x-for="row in perAppraiserRows" :key="row.id">
+                <tr>
+                  <td x-text="row.id"></td>
+                  <td x-text="row.repeatability"></td>
+                  <td x-text="row.effectiveness"></td>
+                  <td x-text="row.missRate"></td>
+                  <td x-text="row.falseAlarmRate"></td>
+                  <td x-text="row.biasRate"></td>
+                  <td x-text="row.within"></td>
+                  <td data-col="p" x-text="row.withinP"></td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
 
         <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="pairTableTitle"></span></div>
-        <table class="dmike-table msa-typ5__table">
-          <thead><tr>
-            <th><span data-help-key="modules.msa-typ5.types.BetweenAppraisers.pairwiseCohenKappa" x-text="t('table.pair')"></span></th>
-            <th><span data-help-key="modules.msa-typ5.types.PairKappa.kappa" x-text="t('table.cohenKappa')"></span></th>
-            <th><span data-help-key="modules.msa-typ5.types.PairKappa.ci95" x-text="t('table.ci95')"></span></th>
-            <th><span data-help-key="modules.msa-typ5.types.PairKappa.z" x-text="t('table.z')"></span></th>
-            <th><span data-help-key="modules.msa-typ5.types.PairKappa.p" x-text="t('table.p')"></span></th>
-            <th x-text="t('table.verdict')"></th>
-          </tr></thead>
-          <tbody>
-            <template x-for="(row, i) in pairRows" :key="row.pair + ':' + i">
-              <tr>
-                <td x-text="row.pairLabel"></td>
-                <td x-text="row.kappa"></td>
-                <td x-text="row.ci95"></td>
-                <td data-col="z" x-text="row.z"></td>
-                <td data-col="p" x-text="row.p"></td>
-                <td><span class="msa-typ5__ampel" :class="row.ampelClass"></span></td>
-              </tr>
-            </template>
-          </tbody>
-        </table>
+        <div x-table-export="pairTableExport">
+          <table class="dmike-table msa-typ5__table">
+            <thead><tr>
+              <th><span data-help-key="modules.msa-typ5.types.BetweenAppraisers.pairwiseCohenKappa" x-text="t('table.pair')"></span></th>
+              <th><span data-help-key="modules.msa-typ5.types.PairKappa.kappa" x-text="t('table.cohenKappa')"></span></th>
+              <th><span data-help-key="modules.msa-typ5.types.PairKappa.ci95" x-text="t('table.ci95')"></span></th>
+              <th><span data-help-key="modules.msa-typ5.types.PairKappa.z" x-text="t('table.z')"></span></th>
+              <th><span data-help-key="modules.msa-typ5.types.PairKappa.p" x-text="t('table.p')"></span></th>
+              <th x-text="t('table.verdict')"></th>
+            </tr></thead>
+            <tbody>
+              <template x-for="(row, i) in pairRows" :key="row.pair + ':' + i">
+                <tr>
+                  <td x-text="row.pairLabel"></td>
+                  <td x-text="row.kappa"></td>
+                  <td x-text="row.ci95"></td>
+                  <td data-col="z" x-text="row.z"></td>
+                  <td data-col="p" x-text="row.p"></td>
+                  <td><span class="msa-typ5__ampel" :class="row.ampelClass"></span></td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
 
         <template x-if="vsRefRows.length">
-          <div>
+          <div x-table-export="vsRefTableExport">
             <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('table.vsReference')"></span></div>
             <table class="dmike-table msa-typ5__table">
               <thead><tr>
@@ -299,30 +305,32 @@
         <template x-if="!hasDisputedParts">
           <div class="msa-typ5__hint" x-text="t('table.noDisputes')"></div>
         </template>
-        <table class="dmike-table msa-typ5__table msa-typ5__table--per-part">
-          <thead><tr>
-            <th><span data-help-key="modules.msa-typ5.types.PartRow.part" x-text="t('table.part')"></span></th>
-            <th><span data-help-key="modules.msa-typ5.types.PartRow.reference" x-text="t('table.reference')"></span></th>
-            <template x-for="(a, i) in partAppraisers" :key="a + ':' + i">
-              <th x-text="a"></th>
-            </template>
-            <th><span data-help-key="modules.msa-typ5.types.PartRow.vsRefErrors" x-text="t('table.vsRefErrors')"></span></th>
-            <th><span data-help-key="modules.msa-typ5.types.PartRow.mixedAppraisers" x-text="t('table.mixedAppraisers')"></span></th>
-          </tr></thead>
-          <tbody>
-            <template x-for="(row, j) in perPartRows" :key="row.part + ':' + j">
-              <tr :class="row.rowClass">
-                <td x-text="row.part"></td>
-                <td x-text="row.reference"></td>
-                <template x-for="(c, i) in row.ratings" :key="c.appraiser + ':' + i">
-                  <td :class="c.cellClass" x-text="c.text"></td>
-                </template>
-                <td x-text="row.vsRefErrors"></td>
-                <td x-text="row.mixedAppraisers"></td>
-              </tr>
-            </template>
-          </tbody>
-        </table>
+        <div x-table-export="perPartTableExport">
+          <table class="dmike-table msa-typ5__table msa-typ5__table--per-part">
+            <thead><tr>
+              <th><span data-help-key="modules.msa-typ5.types.PartRow.part" x-text="t('table.part')"></span></th>
+              <th><span data-help-key="modules.msa-typ5.types.PartRow.reference" x-text="t('table.reference')"></span></th>
+              <template x-for="(a, i) in partAppraisers" :key="a + ':' + i">
+                <th x-text="a"></th>
+              </template>
+              <th><span data-help-key="modules.msa-typ5.types.PartRow.vsRefErrors" x-text="t('table.vsRefErrors')"></span></th>
+              <th><span data-help-key="modules.msa-typ5.types.PartRow.mixedAppraisers" x-text="t('table.mixedAppraisers')"></span></th>
+            </tr></thead>
+            <tbody>
+              <template x-for="(row, j) in perPartRows" :key="row.part + ':' + j">
+                <tr :class="row.rowClass">
+                  <td x-text="row.part"></td>
+                  <td x-text="row.reference"></td>
+                  <template x-for="(c, i) in row.ratings" :key="c.appraiser + ':' + i">
+                    <td :class="c.cellClass" x-text="c.text"></td>
+                  </template>
+                  <td x-text="row.vsRefErrors"></td>
+                  <td x-text="row.mixedAppraisers"></td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
 
         <!-- Prüfer-Sicht: wer irrt in welche Richtung; „gemischt“ für in sich uneinheitliche Wiederholungen. -->
         <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('table.disagreement')"></span></div>
@@ -330,24 +338,26 @@
           <div class="msa-typ5__hint" x-text="t('table.noDisagreement')"></div>
         </template>
         <template x-if="disagreementRows.length">
-          <table class="dmike-table msa-typ5__table msa-typ5__table--disagreement">
-            <thead><tr>
-              <th><span data-help-key="modules.msa-typ5.types.Result.disagreement" x-text="t('table.appraiser')"></span></th>
-              <th><span data-help-key="modules.msa-typ5.types.Disagreement.confusionPairs" x-text="t('table.kind')"></span></th>
-              <th><span data-help-key="modules.msa-typ5.types.ConfusionPair.count" x-text="t('table.count')"></span></th>
-              <th><span data-help-key="modules.msa-typ5.types.ConfusionPair.parts" x-text="t('table.parts')"></span></th>
-            </tr></thead>
-            <tbody>
-              <template x-for="row in disagreementRows" :key="row.key">
-                <tr :class="row.rowClass">
-                  <td x-text="row.appraiser"></td>
-                  <td x-text="row.kind"></td>
-                  <td x-text="row.count"></td>
-                  <td x-text="row.parts"></td>
-                </tr>
-              </template>
-            </tbody>
-          </table>
+          <div x-table-export="disagreementTableExport">
+            <table class="dmike-table msa-typ5__table msa-typ5__table--disagreement">
+              <thead><tr>
+                <th><span data-help-key="modules.msa-typ5.types.Result.disagreement" x-text="t('table.appraiser')"></span></th>
+                <th><span data-help-key="modules.msa-typ5.types.Disagreement.confusionPairs" x-text="t('table.kind')"></span></th>
+                <th><span data-help-key="modules.msa-typ5.types.ConfusionPair.count" x-text="t('table.count')"></span></th>
+                <th><span data-help-key="modules.msa-typ5.types.ConfusionPair.parts" x-text="t('table.parts')"></span></th>
+              </tr></thead>
+              <tbody>
+                <template x-for="row in disagreementRows" :key="row.key">
+                  <tr :class="row.rowClass">
+                    <td x-text="row.appraiser"></td>
+                    <td x-text="row.kind"></td>
+                    <td x-text="row.count"></td>
+                    <td x-text="row.parts"></td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
         </template>
 
         <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('charts.kappaBar')"></span></div>

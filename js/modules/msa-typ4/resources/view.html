@@ -162,32 +162,34 @@
 
           <!-- Tabelle je Referenz -->
           <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('sections.results')"></span></div>
-          <table class="dmike-table msa-typ4__table">
-            <thead>
-              <tr>
-                <th><span data-help-key="modules.msa-typ4.types.ReferencePoint.xRef" x-text="t('table.reference')"></span></th>
-                <th><span data-help-key="modules.msa-typ4.types.ReferencePoint.n" x-text="t('table.n')"></span></th>
-                <th><span data-help-key="modules.msa-typ4.types.ReferencePoint.mean" x-text="t('table.mean')"></span></th>
-                <th><span data-help-key="modules.msa-typ4.types.ReferencePoint.bias" x-text="t('table.bias')"></span></th>
-                <th><span data-help-key="modules.msa-typ4.types.ReferencePoint.percentBias" x-text="t('table.percentBias')"></span></th>
-                <th><span data-help-key="modules.msa-typ4.types.ReferencePoint.tStat" x-text="t('table.tStat')"></span></th>
-                <th><span data-help-key="modules.msa-typ4.types.ReferencePoint.pValue" x-text="t('table.pValue')"></span></th>
-              </tr>
-            </thead>
-            <tbody>
-              <template x-for="row in tableRows" :key="row.key">
-                <tr :class="row.rowClass">
-                  <td x-text="row.xRef"></td>
-                  <td x-text="row.n"></td>
-                  <td x-text="row.mean"></td>
-                  <td x-text="row.bias"></td>
-                  <td x-text="row.percentBias"></td>
-                  <td x-text="row.tStat"></td>
-                  <td x-text="row.pValue"></td>
+          <div x-table-export="resultsTableExport">
+            <table class="dmike-table msa-typ4__table">
+              <thead>
+                <tr>
+                  <th><span data-help-key="modules.msa-typ4.types.ReferencePoint.xRef" x-text="t('table.reference')"></span></th>
+                  <th><span data-help-key="modules.msa-typ4.types.ReferencePoint.n" x-text="t('table.n')"></span></th>
+                  <th><span data-help-key="modules.msa-typ4.types.ReferencePoint.mean" x-text="t('table.mean')"></span></th>
+                  <th><span data-help-key="modules.msa-typ4.types.ReferencePoint.bias" x-text="t('table.bias')"></span></th>
+                  <th><span data-help-key="modules.msa-typ4.types.ReferencePoint.percentBias" x-text="t('table.percentBias')"></span></th>
+                  <th><span data-help-key="modules.msa-typ4.types.ReferencePoint.tStat" x-text="t('table.tStat')"></span></th>
+                  <th><span data-help-key="modules.msa-typ4.types.ReferencePoint.pValue" x-text="t('table.pValue')"></span></th>
                 </tr>
-              </template>
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                <template x-for="row in tableRows" :key="row.key">
+                  <tr :class="row.rowClass">
+                    <td x-text="row.xRef"></td>
+                    <td x-text="row.n"></td>
+                    <td x-text="row.mean"></td>
+                    <td x-text="row.bias"></td>
+                    <td x-text="row.percentBias"></td>
+                    <td x-text="row.tStat"></td>
+                    <td x-text="row.pValue"></td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
         </div>
       </template>
     </div>

@@ -5,7 +5,7 @@
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import {
   fmt, resultOf, errorText, levelClass, violationsClass, meanOf, interpretationText, warningItems,
-  violationRows, typ1Label, primaryChart, secondaryChart, driftChart,
+  violationRows, violationsTableDescriptor, typ1Label, primaryChart, secondaryChart, driftChart,
 } from '../../../js/modules/msa-typ6/viewmodel/present.js';
 import { analyzeTyp6 } from '../../../js/modules/msa-typ6/domain/analyze.js';
 
@@ -117,5 +117,33 @@ suite('MSA Typ 6 present — Diagramme', () => {
     assertEqual(c.series[0].x.length, 29);
     assertEqual(c.series[0].y.length, 29);
     assertEqual(c.series[0].x[0], Date.parse('2026-01-01'));
+  });
+});
+
+suite('MSA Typ 6 present — Tabellenexport', () => {
+  test('Verletzungstabelle: Messwert roh, Regeln und Beschreibung als Text', () => {
+    const d = violationsTableDescriptor(R, t, gt);
+    assertEqual(d.title, 'violations.title');
+    assertDeepEqual(d.columns.map((c) => c.label), ['violations.time', 'violations.value', 'violations.rules', 'violations.description']);
+    assertEqual(d.rows.length, R.ruleViolations.length);
+    const v = R.ruleViolations[0];
+    assertDeepEqual(d.rows[0], [
+      v.time ?? null, v.value, v.ruleIds.join(', '), v.ruleIds.map((id) => `common.nelson.${id}.short`).join('; '),
+    ]);
+  });
+  test('Zeitpunkt als Zahl oder Text, nicht endliche Werte als null; ohne Verletzung null', () => {
+    const r = { ruleViolations: [
+      { time: 3, value: NaN, ruleIds: [1] },
+      { time: '2026-01-05', value: 10.2, ruleIds: [2, 5] },
+    ] };
+    const d = violationsTableDescriptor(r, t, gt);
+    assertDeepEqual(d.rows, [
+      [3, null, '1', 'common.nelson.1.short'],
+      ['2026-01-05', 10.2, '2, 5', 'common.nelson.2.short; common.nelson.5.short'],
+    ]);
+    assertEqual(d.columns[0].type, 'text');
+    assertEqual(violationsTableDescriptor({ ruleViolations: [{ time: 4, value: 1, ruleIds: [1] }] }, t, gt).columns[0].type, 'numeric');
+    assertEqual(violationsTableDescriptor({ ruleViolations: [] }, t, gt), null);
+    assertEqual(violationsTableDescriptor(null, t, gt), null);
   });
 });

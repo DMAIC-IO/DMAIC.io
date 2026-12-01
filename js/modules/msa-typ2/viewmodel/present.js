@@ -133,6 +133,67 @@ export function varCompRows(r, t, lang) {
   });
 }
 
+/** @typedef {import('../../../core/table-export/descriptor.js').TableDescriptor} TableDescriptor */
+
+/** @param {string} label @returns {{ label: string, type: 'numeric' }} numerische Spalte */
+const numeric = (label) => ({ label, type: 'numeric' });
+
+/**
+ * Exportbeschreibung der ANOVA-Tabelle: dieselben Zeilen wie die Tabelle,
+ * Rohwerte; wo die Tabelle einen Strich zeigt, steht null.
+ * @param {any} r Ergebnis @param {(key: string) => string} t
+ * @returns {TableDescriptor|null} null ohne Ergebnis
+ */
+export function anovaTableDescriptor(r, t) {
+  if (!r) return null;
+  const a = r.anova;
+  /** @param {string} label @param {any} s @param {boolean} [test] mit F und p */
+  const row = (label, s, test = true) => [
+    label, orNull(s.ss), orNull(s.df), orNull(s.ms), test ? orNull(s.f) : null, test ? orNull(s.pValue) : null,
+  ];
+  const rows = [row(t('sourcePart'), a.part)];
+  if (a.operator) rows.push(row(t('sourceOperator'), a.operator));
+  if (a.interact) rows.push(row(t('sourceInteract'), a.interact));
+  rows.push(row(r.interactionPooled ? t('sourceEquipPooled') : t('sourceEquip'), a.equip, false));
+  rows.push([t('sourceTotal'), orNull(a.total.ss), orNull(a.total.df), null, null, null]);
+  return {
+    title: t('anovaTitle'),
+    columns: [{ label: t('anovaSource'), type: 'text' }, numeric('SS'), numeric('df'), numeric('MS'), numeric('F'), numeric('p')],
+    rows,
+  };
+}
+
+/**
+ * Exportbeschreibung der Varianzkomponenten: dieselben Zeilen und Spalten wie
+ * die Tabelle (%Toleranz und %Prozess nur, wenn es sie gibt), Rohwerte; die
+ * Prozentspalten in Prozent wie in der Tabelle, Quellen ohne Einrückung.
+ * @param {any} r Ergebnis @param {(key: string) => string} t
+ * @returns {TableDescriptor|null} null ohne Ergebnis
+ */
+export function varCompTableDescriptor(r, t) {
+  if (!r) return null;
+  const vc = r.varComp;
+  const hasTol = vc.grr.pctTolerance != null;
+  const hasProcess = vc.grr.pctProcess != null;
+  return {
+    title: t('varCompTitle'),
+    columns: [
+      { label: t('anovaSource'), type: 'text' }, numeric('σ²'), numeric('σ'), numeric(t('studyVarK')),
+      numeric(`%${t('contribution')}`), numeric(`%${t('studyVar')}`),
+      ...(hasTol ? [numeric(`%${t('tolerance')}`)] : []),
+      ...(hasProcess ? [numeric(`%${t('process')}`)] : []),
+    ],
+    rows: varCompRows(r, t, 'en').map(({ key, label }) => {
+      const v = vc[key];
+      return [
+        label.trim(), orNull(v.variance), orNull(v.sigma), orNull(v.studyVar), orNull(v.pctContribution), orNull(v.pctStudyVar),
+        ...(hasTol ? [orNull(v.pctTolerance)] : []),
+        ...(hasProcess ? [orNull(v.pctProcess)] : []),
+      ];
+    }),
+  };
+}
+
 /**
  * Balkendiagramm der Variationskomponenten.
  * @param {any} r Ergebnis @param {(key: string) => string} t

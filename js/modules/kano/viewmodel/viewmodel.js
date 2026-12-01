@@ -358,6 +358,73 @@ export default createModule({
       /** @param {KanoRow} row @returns {string} Zeilenklasse der Ergebnistabelle */
       resultRowClass(row) { return this.rowQWarn(row) ? 'kano__row--warn' : ''; },
 
+      // ─── Tabellenexport (x-table-export) ─────────────────
+      /**
+       * Die Antworten der angezeigten Befragten je Merkmal: funktional und
+       * dysfunktional als Name der Antwort, die Wichtigkeit (nur wenn
+       * eingeschaltet) als Zahl; ohne Antwort `null`. Ohne Erfassung `null`.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      captureTableExport() {
+        if (!this.canCapture) return null;
+        const rid = this.model.activeRespondentId;
+        const respondent = this.model.respondents.find((r) => r.id === rid);
+        const importance = !!this.model.options.importance;
+        const answers = (rid !== null && this.model.answers[rid]) || {};
+        const scale = (/** @type {unknown} */ v) => (typeof v === 'number' ? this.t(`scale${v}`) : null);
+        /** @type {import('../../../core/table-export/descriptor.js').TableColumn[]} */
+        const columns = [
+          { label: this.t('colItem'), type: 'text' },
+          { label: this.t('colFunctional'), type: 'text' },
+          { label: this.t('colDysfunctional'), type: 'text' },
+        ];
+        if (importance) columns.push({ label: this.t('colImportance'), type: 'numeric' });
+        return {
+          title: respondent ? `${this.t('captureTitle')} – ${respondent.name}` : this.t('captureTitle'),
+          columns,
+          rows: this.model.items.map((item) => {
+            /** @type {{ f?: number|null, d?: number|null, w?: number|null }} */
+            const a = answers[item.id] ?? {};
+            /** @type {import('../../../core/table-export/descriptor.js').TableCell[]} */
+            const row = [item.label, scale(a.f), scale(a.d)];
+            if (importance) row.push(typeof a.w === 'number' && Number.isFinite(a.w) ? a.w : null);
+            return row;
+          }),
+        };
+      },
+      /**
+       * Die Auswertung je Merkmal: Zählungen M, O, A, I, R, Q, Kategorie als
+       * Name (ohne Kategorie `null`), CS und DS ungerundet, die mittlere
+       * Wichtigkeit (nur wenn eingeschaltet). Ohne Merkmale `null`.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      resultTableExport() {
+        const rows = this.result.rows;
+        if (!rows.length) return null;
+        const importance = !!this.model.options.importance;
+        const num = (/** @type {unknown} */ v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+        const codes = /** @type {const} */ (['M', 'O', 'A', 'I', 'R', 'Q']);
+        /** @type {import('../../../core/table-export/descriptor.js').TableColumn[]} */
+        const columns = [
+          { label: this.t('colItem'), type: 'text' },
+          ...codes.map((c) => ({ label: this.t(`code${c}`), type: /** @type {const} */ ('numeric') })),
+          { label: this.t('colCategory'), type: 'text' },
+          { label: this.t('colCs'), type: 'numeric' },
+          { label: this.t('colDs'), type: 'numeric' },
+        ];
+        if (importance) columns.push({ label: this.t('colImportanceMean'), type: 'numeric' });
+        return {
+          title: this.t('resultTitle'),
+          columns,
+          rows: rows.map((r) => {
+            /** @type {import('../../../core/table-export/descriptor.js').TableCell[]} */
+            const row = [r.label, ...codes.map((c) => num(r.counts[c])), r.category ? this.t(`cat${r.category}`) : null, num(r.cs), num(r.ds)];
+            if (importance) row.push(num(r.importanceMean));
+            return row;
+          }),
+        };
+      },
+
       // ─── Diagramm ──────────────────────────────────────────
       /** Das Better/Worse-Diagramm; ohne Punkte `null`. */
       get chart() {

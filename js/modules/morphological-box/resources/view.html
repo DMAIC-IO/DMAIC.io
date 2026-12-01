@@ -122,7 +122,7 @@
   <div class="morphological-box__matrix-wrap" x-show="showMatrix">
     <p class="morphological-box__matrix-hint"><span class="context-help-anchor--overlay" data-help-key="modules.morphological-box.fields.conflicts.help" x-text="t('matrixHint')"></span></p>
     <!-- Only the table scrolls: the hint's help button sits outside its box and must not widen a scroller. -->
-    <div class="morphological-box__matrix-scroll">
+    <div class="morphological-box__matrix-scroll" x-table-export="matrixTableExport">
       <table class="dmike-table morphological-box__matrix">
         <thead>
           <tr>

@@ -181,6 +181,37 @@ export default createModule({
         ].filter(Boolean).join(' ');
       },
 
+      // ─── Tabellenexport ───────────────────────────────────
+      /**
+       * Die Verträglichkeitsmatrix für den Tabellenexport des Kerns
+       * (`x-table-export`): je Zeilen-Ausprägung eine Zeile mit Parameter und
+       * Ausprägung, dann je Spalten-Ausprägung `true` (unverträglich) oder
+       * `false`; Zellen außerhalb des unteren Dreiecks bleiben `null`. Ohne
+       * Matrix (weniger als zwei Parameter mit Ausprägungen) `null`.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      matrixTableExport() {
+        const rows = this.matrixRows;
+        const cols = this.matrixCols;
+        if (!rows.length || !cols.length) return null;
+        return {
+          title: this.t('view_consistency'),
+          columns: [
+            { label: this.t('headingParameter'), type: 'text' },
+            { label: this.t('optionLabel'), type: 'text' },
+            ...cols.map((/** @type {MatrixOption} */ col) => ({
+              label: this.t('matrixColumn', { parameter: this.parameterText(col.parameterId), option: this.optionText(col.id) }),
+              type: /** @type {'text'} */ ('text'),
+            })),
+          ],
+          rows: rows.map((/** @type {MatrixOption} */ row) => [
+            this.parameterText(row.parameterId),
+            this.optionText(row.id),
+            ...cols.map((/** @type {MatrixOption} */ col) => (this.isPairCell(row, col) ? this.isConflictCell(row, col) : null)),
+          ]),
+        };
+      },
+
       // ─── Handler ──────────────────────────────────────────
       /** @param {string} selector Fokus nach dem nächsten Zeichnen */
       focusLater(selector) {

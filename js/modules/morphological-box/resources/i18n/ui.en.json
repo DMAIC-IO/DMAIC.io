@@ -37,6 +37,7 @@
   "matrixHint": "Tick the pairs of options that do not work together. Options of the same parameter exclude each other anyway.",
   "matrixCorner": "Incompatible",
   "pairLabel": "{a} and {b} incompatible",
+  "matrixColumn": "{parameter}: {option}",
   "invariants": {
     "uniqueIds": "Every option, parameter and concept needs its own non-empty id.",
     "validConflicts": "An incompatible pair links two existing options of different parameters, each pair only once.",

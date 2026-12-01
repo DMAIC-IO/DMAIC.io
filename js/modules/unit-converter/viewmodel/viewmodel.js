@@ -17,8 +17,13 @@ import { CATEGORIES, TIMEZONES, TZ_WORLD_CLOCK_INDICES } from '../domain/units.j
 import { refRows, utcFromInput } from '../domain/convert.js';
 import { UiState } from './state.js';
 import {
-  fmtUnit, resultText, formulaText, zoneTime, zoneDate, tzAbbr, tzDiffText,
+  fmtUnit, resultText, formulaText, zoneTime, zoneDate, zoneIsoDate, tzAbbr, tzDiffText,
 } from './present.js';
+
+/** @typedef {import('../../../core/table-export/descriptor.js').TableDescriptor} TableDescriptor */
+
+/** @param {unknown} v @returns {number|null} endliche Zahl, sonst null */
+const finiteOrNull = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
 /** Takt der Weltzeituhr in Millisekunden. */
 const CLOCK_TICK_MS = 1000;
@@ -123,6 +128,49 @@ export default createModule({
             date: zoneDate(now, z.tz, lang()), time: zoneTime(now, z.tz, lang(), true),
           };
         });
+      },
+
+      // ─── Tabellenexport ───────────────────────────────────
+      /**
+       * Die Schnellreferenz für den Tabellenexport des Kerns
+       * (`x-table-export`): Wert und Ergebnis als ungerundete Zahl,
+       * Einheiten in eigenen Spalten; ein undefiniertes Ergebnis `null`.
+       * @returns {TableDescriptor|null} ohne Referenzzeilen `null`
+       */
+      refTableExport() {
+        const rows = refRows(this.model.activeCat);
+        if (!rows.length) return null;
+        return {
+          title: `${this.t('quickRef')} — ${this.catName(this.model.activeCat)}`,
+          columns: [
+            { label: this.t('refValue'), type: 'numeric' },
+            { label: this.t('refFrom'), type: 'text' },
+            { label: this.t('refResult'), type: 'numeric' },
+            { label: this.t('refTo'), type: 'text' },
+          ],
+          rows: rows.map((r) => [finiteOrNull(r.val), r.from, finiteOrNull(r.result), r.to]),
+        };
+      },
+      /**
+       * Die Weltzeituhr zum Zeitpunkt des Takts für den Tabellenexport:
+       * Datum als ISO-Text, Uhrzeit `HH:MM:SS` (24 h).
+       * @returns {TableDescriptor}
+       */
+      worldClockTableExport() {
+        const now = new Date(this.state.now);
+        return {
+          title: this.t('worldClock'),
+          columns: [
+            { label: this.t('tzTimezone'), type: 'text' },
+            { label: this.t('tzAbbr'), type: 'text' },
+            { label: this.t('tzDate'), type: 'text' },
+            { label: this.t('tzTime'), type: 'text' },
+          ],
+          rows: TZ_WORLD_CLOCK_INDICES.map((i) => {
+            const z = TIMEZONES[i];
+            return [this.t(z.labelKey), tzAbbr(z.tz, now), zoneIsoDate(now, z.tz), zoneTime(now, z.tz, 'en', true)];
+          }),
+        };
       },
 
       /**

@@ -37,6 +37,7 @@
   "matrixHint": "Haken Sie Paare von Ausprägungen an, die nicht zusammen funktionieren. Ausprägungen desselben Parameters schließen sich ohnehin aus.",
   "matrixCorner": "Unverträglich",
   "pairLabel": "{a} und {b} unverträglich",
+  "matrixColumn": "{parameter}: {option}",
   "invariants": {
     "uniqueIds": "Jede Ausprägung, jeder Parameter und jedes Konzept braucht eine eigene, nicht leere id.",
     "validConflicts": "Ein unverträgliches Paar verbindet zwei vorhandene Ausprägungen verschiedener Parameter, jedes Paar nur einmal.",

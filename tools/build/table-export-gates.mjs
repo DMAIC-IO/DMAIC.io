@@ -14,20 +14,6 @@ import { TAG, bodyEnd } from './template-scan.mjs';
  * Packages P2–P5 of the table export remove ids from here; never add one.
  */
 export const PENDING_TABLE_EXPORT = Object.freeze([
-  'fmea',
-  'ishikawa',
-  'kano',
-  'makigami',
-  'morphological-box',
-  'msa-typ1',
-  'msa-typ2',
-  'msa-typ4',
-  'msa-typ5',
-  'msa-typ6',
-  'project-charter',
-  'stakeholder-analysis',
-  'todo',
-  'unit-converter',
 ]);
 
 const MODULE_PATH = /^js\/modules\/([^/]+)\/resources\//;

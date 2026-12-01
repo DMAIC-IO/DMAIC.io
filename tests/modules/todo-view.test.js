@@ -405,4 +405,29 @@ suite('todo: Viewmodel im Browser', () => {
     assertEqual(h.inst.historyCan('undo'), false);
     unmountAll();
   });
+  test('Tabellenexport: Host an der Tabelle, angezeigte Folge, Rohwerte, Kalenderspalte nur mit Kalender, leer null', async () => {
+    const h = await mount('td-1', plain(SMALL));
+    await until(() => h.rows().length === 3);
+    assertTrue(h.q('[x-table-export="todoTableExport"] table.dmike-table') !== null, 'Tabelle ohne x-table-export');
+    const d = plain(h.vm().todoTableExport());
+    assertEqual(d.title, tr('name'));
+    assertDeepEqual(d.columns.map((c) => c.label), [tr('colText'), tr('colOwner'), tr('colDue'), tr('colStatus')]);
+    assertDeepEqual(d.columns.map((c) => c.type), ['text', 'text', 'text', 'text']);
+    assertDeepEqual(d.rows, [
+      ['Check', 'Max', '2026-06-01', tr('status_blocked')],
+      ['Audit', 'Max', '2026-06-05', tr('status_open')],
+      ['Bericht', 'Erika', '2026-06-20', tr('status_in-progress')],
+    ]);
+    const filtered = await mount('td-1', { ...plain(SMALL), filterOwner: 'Erika', items: [...plain(SMALL).items, { id: 'd', text: 'Dok', owner: 'Erika', due: '', status: 'done', cal: false }] }, { calendar: true });
+    await until(() => filtered.rows().length === 2);
+    const f = plain(filtered.vm().todoTableExport());
+    assertEqual(f.columns.at(-1).label, tr('showInCalendar'));
+    assertDeepEqual(f.rows.map((r) => r[0]), filtered.ids().map((id) => ({ b: 'Bericht', d: 'Dok' })[id]));
+    const dok = f.rows.find((r) => r[0] === 'Dok');
+    assertDeepEqual(dok, ['Dok', 'Erika', null, tr('status_done'), false]);
+    assertEqual(f.rows.find((r) => r[0] === 'Bericht')[4], true);
+    const empty = await mount('td-1', { ...SCHEMA, items: [], ...VIEW });
+    assertEqual(empty.vm().todoTableExport(), null);
+    unmountAll();
+  });
 });

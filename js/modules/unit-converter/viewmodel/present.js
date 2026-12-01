@@ -81,6 +81,19 @@ export function zoneDate(date, tz, lang) {
 }
 
 /**
+ * Datum eines Zeitpunkts in einer Zone als ISO-Text (`2026-12-01`), für den
+ * Tabellenexport.
+ * @param {Date} date @param {string} tz
+ * @returns {string}
+ */
+export function zoneIsoDate(date, tz) {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' })
+    .formatToParts(date);
+  const part = (/** @type {string} */ type) => parts.find((p) => p.type === type)?.value ?? '';
+  return `${part('year')}-${part('month')}-${part('day')}`;
+}
+
+/**
  * Das Kürzel einer Zeitzone an einem Zeitpunkt (`CET`, `EDT`, `GMT+9`).
  * @param {string} tz @param {Date} date
  * @returns {string}

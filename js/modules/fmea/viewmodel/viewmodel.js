@@ -265,6 +265,75 @@ export default createModule({
         }
         return rows;
       },
+
+      // ─── Tabellenexport (x-table-export) ─────────────────
+      /**
+       * Eine RPN-Skala: Stufe, Bedeutung und zweite Spalte (eigener Text vor
+       * dem mitgelieferten).
+       * @param {{ title: string, heads: string[], rows: { label: string, key: string, second: string }[] }} sc
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      rpnScaleTableExport(sc) {
+        if (!sc) return null;
+        return {
+          title: this.t(sc.title),
+          columns: sc.heads.map((h) => ({ label: this.t(h), type: /** @type {const} */ ('text') })),
+          rows: sc.rows.map((r) => [r.label, this.scaleText(r.key), this.scaleText(r.second)]),
+        };
+      },
+      /**
+       * Eine AP-Skala der aktiven Art: Stufe 10 → 1 als Zahl, Bedeutung, Kriterium.
+       * @param {Dim} dim
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      apScaleTableExport(dim) {
+        if (!DIMS.includes(dim)) return null;
+        return {
+          title: this.t(DIM_TITLE[dim]),
+          columns: [
+            { label: this.t('scaleValue'), type: 'numeric' },
+            { label: this.t('scaleMeaning'), type: 'text' },
+            { label: this.t('apScaleCriterion'), type: 'text' },
+          ],
+          rows: this.apScaleRows(dim).map((r) => [Number(r.value), this.scaleText(r.meaningKey), this.scaleText(r.criterionKey)]),
+        };
+      },
+      /**
+       * Die AP-Nachschlagematrix: S- und O-Band, je D-Band die Priorität H/M/L.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor}
+       */
+      apMatrixTableExport() {
+        return {
+          title: this.t('apMatrixTitle'),
+          columns: [this.t('abbrS'), this.t('abbrO'), ...this.apDHeads.map((d) => d.text)].map((label) => ({ label, type: /** @type {const} */ ('text') })),
+          rows: this.apMatrixRows.map((r) => [r.s, r.o, ...r.cells.map((c) => c.ap)]),
+        };
+      },
+      /**
+       * Die Maßnahmen eines Risikos: umgesetzt (Wahrheitswert), Text,
+       * Verantwortliche, Zieldatum (ISO, leer → null) und die Senkungen mit
+       * Vorzeichen wie angezeigt (−3); ohne Maßnahmen `null`.
+       * @param {Risk} risk
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      riskActionsTableExport(risk) {
+        if (!risk || !risk.actions.length) return null;
+        const i = this.model.risks.findIndex((r) => r.id === risk.id);
+        const delta = (/** @type {unknown} */ v) => (typeof v === 'number' && Number.isFinite(v) && v !== 0 ? -v : 0);
+        return {
+          title: `${this.riskNum(Math.max(i, 0))} – ${this.t('actionsSection')}`,
+          columns: [
+            { label: this.t('done'), type: 'text' },
+            { label: this.t('action'), type: 'text' },
+            { label: this.t('responsible'), type: 'text' },
+            { label: this.t('dueDate'), type: 'text' },
+            { label: this.t('abbrDeltaS'), type: 'numeric' },
+            { label: this.t('abbrDeltaO'), type: 'numeric' },
+            { label: this.t('abbrDeltaD'), type: 'numeric' },
+          ],
+          rows: risk.actions.map((a) => [!!a.done, a.text, a.resp, a.date || null, delta(a.deltaS), delta(a.deltaO), delta(a.deltaD)]),
+        };
+      },
       /**
        * Titel einer Stufe in der Auswahl: AP-Skala der Art, sonst die
        * RPN-Zeile der Stufe.

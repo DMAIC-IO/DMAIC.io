@@ -506,4 +506,28 @@ suite('makigami: Viewmodel im Browser', () => {
     assertEqual(ui.exports.fileName.call(ui.component), 'reklamation-gutschrift-q4');
     unmountAll();
   });
+
+  test('Tabellenexport: Verschwendungsarten und Zeiteinheiten im Export-Wirt, je Eintrag eine Zeile mit Rohwerten', async () => {
+    const h = await mount('mk-1', SMALL);
+    const hosts = h.qa('table.makigami__settings-table').map((t) => t.closest('[x-table-export]')?.getAttribute('x-table-export'));
+    assertDeepEqual(hosts, ['mudaTableExport', 'timeUnitsTableExport']);
+    const vm = h.vm();
+    const cats = plain(vm.model.mudaCategories);
+    assertTrue(cats.some((c) => !c.label && c.labelKey), 'eine mitgelieferte Art ohne eigenen Namen');
+    const muda = plain(vm.mudaTableExport());
+    assertEqual(muda.title, tr('settingsMudaTitle'));
+    assertDeepEqual(muda.columns, [
+      { label: tr('colCode'), type: 'text' }, { label: tr('colLabel'), type: 'text' }, { label: tr('colColor'), type: 'text' },
+    ]);
+    assertDeepEqual(muda.rows, cats.map((c) => [c.code, c.label || tr(c.labelKey), c.color]));
+    const units = plain(vm.timeUnitsTableExport());
+    assertEqual(units.title, tr('settingsUnitsTitle'));
+    assertDeepEqual(units.columns, [{ label: tr('colLabel'), type: 'text' }, { label: tr('colFactor'), type: 'numeric' }]);
+    assertDeepEqual(units.rows, plain(vm.model.timeUnits).map((u) => [u.label, u.factorSeconds]));
+    assertTrue(units.rows.every((r) => typeof r[1] === 'number'), 'Faktor als Zahl');
+    const none = { model: { mudaCategories: [], timeUnits: [] }, t: vm.t, mudaPlaceholder: vm.mudaPlaceholder };
+    assertEqual(vm.mudaTableExport.call(none), null);
+    assertEqual(vm.timeUnitsTableExport.call(none), null);
+    unmountAll();
+  });
 });

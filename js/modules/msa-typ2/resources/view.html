@@ -119,7 +119,7 @@
 
           <!-- ANOVA table -->
           <div class="dmike-split__output-section msa-typ2__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('anovaTitle')"></span></div>
-          <div class="msa-typ2__stats-panel">
+          <div class="msa-typ2__stats-panel" x-table-export="anovaTableExport">
             <table class="dmike-table msa-typ2__stats-table">
               <thead><tr>
                 <th><span data-help-key="modules.msa-typ2.types.Result.anova" x-text="t('anovaSource')"></span></th>
@@ -142,7 +142,7 @@
 
           <!-- Variance components table -->
           <div class="dmike-split__output-section msa-typ2__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('varCompTitle')"></span></div>
-          <div class="msa-typ2__stats-panel">
+          <div class="msa-typ2__stats-panel" x-table-export="varCompTableExport">
             <table class="dmike-table msa-typ2__stats-table">
               <thead><tr>
                 <th><span data-help-key="modules.msa-typ2.types.Result.varComp" x-text="t('anovaSource')"></span></th>

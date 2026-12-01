@@ -498,4 +498,25 @@ suite('stakeholder-analysis: Viewmodel im Browser', () => {
     assertDeepEqual(lean.quadrants.columns, ['id', 'quadrant']);
     unmountAll();
   });
+
+  test('Tabellenexport: Übersicht im Export-Wirt, je Beteiligtem eine Zeile mit Rohwerten in Tabellenreihenfolge', async () => {
+    const empty = await mount('sa-1', null);
+    assertEqual(empty.vm().summaryTableExport(), null);
+    const h = await mount('sa-1', SMALL);
+    assertEqual(h.q('.sha__summary-container table.dmike-table').closest('[x-table-export]')?.getAttribute('x-table-export'), 'summaryTableExport');
+    const d = plain(h.vm().summaryTableExport());
+    assertEqual(d.title, tr('tabSummary'));
+    assertDeepEqual(d.columns, [
+      { label: tr('fieldName'), type: 'text' }, { label: tr('fieldRole'), type: 'text' },
+      { label: tr('fieldPower'), type: 'numeric' }, { label: tr('fieldInterest'), type: 'numeric' },
+      { label: tr('fieldSupport'), type: 'text' }, { label: tr('colQuadrant'), type: 'text' },
+    ]);
+    assertDeepEqual(d.rows, [
+      ['Anna Alt', 'Leitung', 5, 5, tr('supportSupporter'), tr('quadManageClosely')],
+      ['Clara', '', 2, 4, tr('supportCritic'), tr('quadKeepInformed')],
+      ['Bert', '', 2, 2, 'resistor', tr('quadMonitor')],
+    ]);
+    assertDeepEqual(d.rows.map((r) => r[0]), h.summary().map((r) => r[0]), 'Reihenfolge wie die Tabelle');
+    unmountAll();
+  });
 });

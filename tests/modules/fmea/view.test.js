@@ -333,4 +333,57 @@ suite('fmea: Viewmodel im Browser', () => {
       assertEqual(g.vm().model.fmeaType, 'process', JSON.stringify(v));
     }
   });
+  test('Tabellenexport: jede Tabelle in einem x-table-export-Host, Rohwerte', async () => {
+    const h = await mount('f-1', legacy());
+    const vm = h.vm();
+    const plain = (v) => JSON.parse(JSON.stringify(v));
+    const hostOf = (table) => {
+      for (let n = table.parentElement; n; n = n.parentElement) {
+        const name = n.getAttributeNames().find((a) => a === 'x-table-export' || a.startsWith('x-table-export:'));
+        if (name) return `${name}=${n.getAttribute(name)}`;
+      }
+      return null;
+    };
+    const hosts = h.qa('table.dmike-table').map(hostOf);
+    assertDeepEqual(hosts.filter((x) => x === null), [], 'Tabelle ohne Export-Host');
+    for (const want of ['x-table-export:sc=rpnScaleTableExport', 'x-table-export:dim=apScaleTableExport',
+      'x-table-export=apMatrixTableExport', 'x-table-export:risk=riskActionsTableExport']) {
+      assertTrue(hosts.includes(want), want);
+    }
+
+    // Maßnahmen: Wahrheitswert, ISO-Datum, Senkung mit Vorzeichen wie angezeigt
+    const acts = plain(vm.riskActionsTableExport(vm.model.risks[0]));
+    assertEqual(acts.title, `R-001 – ${tr('actionsSection')}`);
+    assertDeepEqual(acts.columns.map((c) => c.label),
+      ['done', 'action', 'responsible', 'dueDate', 'abbrDeltaS', 'abbrDeltaO', 'abbrDeltaD'].map(tr));
+    assertDeepEqual(acts.columns.map((c) => c.type), ['text', 'text', 'text', 'text', 'numeric', 'numeric', 'numeric']);
+    assertDeepEqual(acts.rows[0], [true, 'Prüfanweisung um Spektralanalyse ergänzen', 'QS', '2026-03-02', 0, -2, -3]);
+    assertDeepEqual(acts.rows[1], [false, 'Lieferantenaudit "Charge"; Nachweis', 'Einkauf', '2026-04-15', 0, -1, 0]);
+    assertEqual(vm.riskActionsTableExport(vm.model.risks[2]), null, 'ohne Maßnahmen');
+    await h.enter(h.card('r1').querySelectorAll('[data-action-body] tr')[1].querySelector('input[name="actionDate"]'), '');
+    assertEqual(vm.riskActionsTableExport(vm.model.risks[0]).rows[1][3], null, 'leeres Datum');
+
+    // RPN-Skala: Köpfe übersetzt, eigener Skalentext vor dem mitgelieferten
+    const sc = vm.rpnScales[0];
+    const rpn = plain(vm.rpnScaleTableExport(sc));
+    assertEqual(rpn.title, tr('scaleSeverity'));
+    assertDeepEqual(rpn.columns.map((c) => c.label), ['scaleValue', 'scaleMeaning', 'scaleDescription'].map(tr));
+    assertEqual(rpn.rows.length, 5);
+    assertDeepEqual(rpn.rows[0], ['1', vm.scaleText('sevNone'), vm.scaleText('sevNoneDesc')]);
+
+    // AP-Skala: Stufe als Zahl 10 → 1
+    const apS = plain(vm.apScaleTableExport('occ'));
+    assertEqual(apS.title, tr('scaleOccurrence'));
+    assertDeepEqual(apS.columns.map((c) => c.type), ['numeric', 'text', 'text']);
+    assertDeepEqual(apS.rows.map((r) => r[0]), [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
+    assertEqual(apS.rows[0][1], vm.scaleText('ap.design.occ.10.meaning'));
+    assertEqual(vm.apScaleTableExport('xyz'), null);
+
+    // AP-Matrix: Bänder als Text, je D-Band H/M/L
+    const mx = plain(vm.apMatrixTableExport());
+    assertEqual(mx.title, tr('apMatrixTitle'));
+    assertDeepEqual(mx.columns.map((c) => c.label), [tr('abbrS'), tr('abbrO'), ...vm.apDHeads.map((d) => d.text)]);
+    assertEqual(mx.rows.length, vm.apMatrixRows.length);
+    assertDeepEqual(mx.rows.at(-1), ['1', '1–10', 'L', 'L', 'L', 'L']);
+  });
 });

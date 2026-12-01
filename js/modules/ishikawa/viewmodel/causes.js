@@ -226,8 +226,8 @@ export const causesView = (ctx) => {
       return out.join(' ');
     },
 
-    /** Leere Tabelle: Spalten über die ganze Breite. @returns {number} */
-    get emptyColspan() { return 8 + this.model.experts.length; },
+    /** Leere Tabelle: Spalten über die ganze Breite, samt Export-Zelle im Kopf. @returns {number} */
+    get emptyColspan() { return 9 + this.model.experts.length; },
 
     /** Text der leeren Tabelle. @returns {string} */
     get emptyMessage() { return this.t(this.model.rows.length ? 'noCategoryHyp' : 'emptyHint'); },

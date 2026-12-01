@@ -496,4 +496,39 @@ suite('kano: Viewmodel im Browser', () => {
     unmountAll();
     assertEqual(w.handlers.length, 0, 'abgemeldet');
   });
+  test('Tabellenexport: Erfassung und Auswertung mit Rohwerten, Wichtigkeit nur wenn an, ohne Merkmale null', async () => {
+    const h = await mount(filled());
+    const vm = h.vm();
+    await until(() => h.qa('.kano__capture tbody tr').length === 2);
+    assertTrue(h.q('[x-table-export="captureTableExport"] table.kano__capture') !== null, 'Erfassung ohne x-table-export');
+    assertTrue(h.q('[x-table-export="resultTableExport"] table.kano__result') !== null, 'Auswertung ohne x-table-export');
+
+    const cap = plain(vm.captureTableExport());
+    assertEqual(cap.title, `${tr('captureTitle')} – Ada`);
+    assertDeepEqual(cap.columns.map((c) => c.label), [tr('colItem'), tr('colFunctional'), tr('colDysfunctional'), tr('colImportance')]);
+    assertDeepEqual(cap.columns.map((c) => c.type), ['text', 'text', 'text', 'numeric']);
+    assertDeepEqual(cap.rows, [['Schnell', tr('scale1'), tr('scale5'), 9], ['Günstig', tr('scale4'), tr('scale3'), null]]);
+
+    const res = plain(vm.resultTableExport());
+    assertEqual(res.title, tr('resultTitle'));
+    assertDeepEqual(res.columns.map((c) => c.label), [tr('colItem'), ...['M', 'O', 'A', 'I', 'R', 'Q'].map((c) => tr(`code${c}`)),
+      tr('colCategory'), tr('colCs'), tr('colDs'), tr('colImportanceMean')]);
+    const rows = plain(vm.result.rows);
+    assertDeepEqual(res.rows, rows.map((r) => [r.label, r.counts.M, r.counts.O, r.counts.A, r.counts.I, r.counts.R, r.counts.Q,
+      r.category ? tr(`cat${r.category}`) : null, r.cs, r.ds, r.importanceMean]), 'ungerundet');
+
+    // Ben ohne Antworten: leere Zellen null; ohne Wichtigkeit keine Spalte
+    const ben = await mount(filled({ activeRespondentId: 'r2', options: { importance: false } }));
+    const b = plain(ben.vm().captureTableExport());
+    assertEqual(b.title, `${tr('captureTitle')} – Ben`);
+    assertDeepEqual(b.rows, [['Schnell', null, null], ['Günstig', null, null]]);
+    assertEqual(plain(ben.vm().resultTableExport()).columns.length, 10);
+
+    const none = await mount(filled({ items: [], answers: {} }));
+    assertEqual(none.vm().captureTableExport(), null);
+    assertEqual(none.vm().resultTableExport(), null);
+    const noResp = await mount(filled({ respondents: [], answers: {}, activeRespondentId: null }));
+    assertEqual(noResp.vm().captureTableExport(), null);
+    unmountAll();
+  });
 });

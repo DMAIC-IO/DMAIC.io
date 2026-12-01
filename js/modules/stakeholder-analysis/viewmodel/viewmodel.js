@@ -162,6 +162,33 @@ export default createModule({
       commAction(sh) { return this.t(COMM_PLANS[quadrantOf(sh)].action); },
       /** @param {Entry} sh @returns {string} Quadrant und Kategorie in einer Zeile */
       commQuadLine(sh) { return `${this.strategyLabel(sh)} · ${this.catLabel(sh.category)}`; },
+
+      // ─── Tabellenexport ───────────────────────────────────
+      /**
+       * Die Übersicht für den Tabellenexport des Kerns (`x-table-export`):
+       * je Beteiligtem eine Zeile in der Reihenfolge der Tabelle, Einfluss
+       * und Interesse als Zahl, die Rolle roh (leer statt Gedankenstrich),
+       * Haltung und Quadrant als Name. Ohne Beteiligte `null`.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      summaryTableExport() {
+        if (!this.model.stakeholders.length) return null;
+        const num = (/** @type {unknown} */ v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+        return {
+          title: this.t('tabSummary'),
+          columns: [
+            { label: this.t('fieldName'), type: 'text' },
+            { label: this.t('fieldRole'), type: 'text' },
+            { label: this.t('fieldPower'), type: 'numeric' },
+            { label: this.t('fieldInterest'), type: 'numeric' },
+            { label: this.t('fieldSupport'), type: 'text' },
+            { label: this.t('colQuadrant'), type: 'text' },
+          ],
+          rows: this.sorted.map((/** @type {Entry} */ sh) => [
+            sh.name, sh.role, num(sh.power), num(sh.interest), this.supportLabel(sh.support), this.strategyLabel(sh),
+          ]),
+        };
+      },
     };
   },
 });

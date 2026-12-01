@@ -153,26 +153,28 @@
 
         <!-- Verletzungstabelle: Klick auf eine Zeile scrollt zur Lagekarte und markiert die Zeile kurz. -->
         <div class="dmike-split__output-section module-msa-typ6__violations-section" x-show="hasViolations"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('violations.title')"></span></div>
-        <table class="dmike-table module-msa-typ6__violations" x-show="hasViolations">
-          <thead>
-            <tr>
-              <th><span data-help-key="modules.msa-typ6.types.RuleViolation.time" x-text="t('violations.time')"></span></th>
-              <th><span data-help-key="modules.msa-typ6.types.RuleViolation.value" x-text="t('violations.value')"></span></th>
-              <th><span data-help-key="modules.msa-typ6.types.RuleViolation.ruleIds" x-text="t('violations.rules')"></span></th>
-              <th x-text="t('violations.description')"></th>
-            </tr>
-          </thead>
-          <tbody>
-            <template x-for="v in violationRows" :key="v.index">
-              <tr class="module-msa-typ6__violation-row" :class="rowClass(v.index)" @click="highlight(v.index)">
-                <td x-text="v.time"></td>
-                <td x-text="v.value"></td>
-                <td x-text="v.rules"></td>
-                <td x-text="v.description"></td>
+        <div x-table-export="violationsTableExport">
+          <table class="dmike-table module-msa-typ6__violations" x-show="hasViolations">
+            <thead>
+              <tr>
+                <th><span data-help-key="modules.msa-typ6.types.RuleViolation.time" x-text="t('violations.time')"></span></th>
+                <th><span data-help-key="modules.msa-typ6.types.RuleViolation.value" x-text="t('violations.value')"></span></th>
+                <th><span data-help-key="modules.msa-typ6.types.RuleViolation.ruleIds" x-text="t('violations.rules')"></span></th>
+                <th x-text="t('violations.description')"></th>
               </tr>
-            </template>
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              <template x-for="v in violationRows" :key="v.index">
+                <tr class="module-msa-typ6__violation-row" :class="rowClass(v.index)" @click="highlight(v.index)">
+                  <td x-text="v.time"></td>
+                  <td x-text="v.value"></td>
+                  <td x-text="v.rules"></td>
+                  <td x-text="v.description"></td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
 
         <!-- Driftgrafik: Punkte über Zeit bzw. Nummer, Regressionsgerade als zweite Reihe; darunter die Formel. -->
         <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('charts.drift')"></span></div>

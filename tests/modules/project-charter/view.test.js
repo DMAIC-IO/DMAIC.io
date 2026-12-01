@@ -222,3 +222,31 @@ suite('project-charter view: Ziele', () => {
     assertTrue(rows[0].classList.contains('dmike-table__row--drop-target'), 'Zielzeile');
   });
 });
+
+suite('project-charter view: table export', () => {
+  test('goals table sits in the export host; null without goals', async () => {
+    const h = await mount();
+    assertEqual(h.vm().goalsTableExport(), null);
+    const h2 = await mount({ goals: [{ id: 'a', description: 'd', targetDate: '', metric: '', targetValue: '', achievementLevel: 0 }] });
+    assertEqual(h2.$('table.pc__goals-table').closest('[x-table-export]')?.getAttribute('x-table-export'), 'goalsTableExport');
+  });
+
+  test('one row per goal with raw values, no grip/number/delete column', async () => {
+    const h = await mount({
+      goals: [
+        { id: 'a', description: 'Lieferzeit senken', targetDate: '2027-03-31', metric: 'Tage', targetValue: '≤ 5', achievementLevel: 40 },
+        { id: 'b', description: '', targetDate: '', metric: '', targetValue: '', achievementLevel: 0 },
+      ],
+    });
+    const d = JSON.parse(JSON.stringify(h.vm().goalsTableExport()));
+    assertEqual(d.title, 'goals');
+    assertEqual(JSON.stringify(d.columns), JSON.stringify([
+      { label: 'goalDescription', type: 'text' }, { label: 'goalTargetDate', type: 'text' }, { label: 'goalMetric', type: 'text' },
+      { label: 'goalTargetValue', type: 'text' }, { label: 'goalAchievementFull', type: 'numeric' },
+    ]));
+    assertEqual(JSON.stringify(d.rows), JSON.stringify([
+      ['Lieferzeit senken', '2027-03-31', 'Tage', '≤ 5', 40],
+      ['', null, '', '', 0],
+    ]));
+  });
+});

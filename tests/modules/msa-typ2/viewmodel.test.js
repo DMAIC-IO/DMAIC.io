@@ -14,6 +14,7 @@ import { State } from '../../../js/modules/msa-typ2/domain/model.js';
 import {
   readAnalysis, analysisMessage, resultOf, byOperatorChart, interactionChart, runStrips,
   componentsChart, byPartChart, xbarChart, rChart, varCompRows, anovaRows,
+  anovaTableDescriptor, varCompTableDescriptor,
 } from '../../../js/modules/msa-typ2/viewmodel/present.js';
 
 const ref = (col) => ({ instanceId: 'ws1', sheetId: 's1', columnId: col });
@@ -209,5 +210,48 @@ suite('MSA Typ 2 Viewmodel — Streifen', () => {
     const anDe = anovaRows(r, t, 'de')[0];
     assertTrue(anDe.ms.includes(',') && !anDe.ms.includes('.'), anDe.ms);
     h.release();
+  });
+});
+
+suite('MSA Typ 2 Viewmodel — Tabellenexport', () => {
+  test('ANOVA: Rohwerte, null wo die Tabelle einen Strich zeigt', () => {
+    const h = host();
+    const r = resultOf(h.vm.analysis);
+    const d = anovaTableDescriptor(r, t);
+    assertEqual(d.title, 'anovaTitle');
+    assertDeepEqual(d.columns.map((c) => c.label), ['anovaSource', 'SS', 'df', 'MS', 'F', 'p']);
+    assertDeepEqual(d.rows.map((row) => row[0]), anovaRows(r, t, 'de').map((row) => row.label));
+    assertDeepEqual(d.rows[0], ['sourcePart', r.anova.part.ss, r.anova.part.df, r.anova.part.ms, r.anova.part.f, r.anova.part.pValue]);
+    const equip = d.rows.at(-2);
+    assertEqual(equip[3], r.anova.equip.ms);
+    assertDeepEqual(equip.slice(4), [null, null]);
+    assertDeepEqual(d.rows.at(-1), ['sourceTotal', r.anova.total.ss, r.anova.total.df, null, null, null]);
+    assertEqual(anovaTableDescriptor(null, t), null);
+    h.release();
+  });
+
+  test('Varianzkomponenten: Rohwerte in Prozent wie die Tabelle, Quellen ohne Einrückung', () => {
+    const h = host();
+    const r = resultOf(h.vm.analysis);
+    const d = varCompTableDescriptor(r, t);
+    assertEqual(d.title, 'varCompTitle');
+    const hasTol = r.varComp.grr.pctTolerance != null;
+    const hasProcess = r.varComp.grr.pctProcess != null;
+    assertEqual(d.columns.length, 6 + (hasTol ? 1 : 0) + (hasProcess ? 1 : 0));
+    assertDeepEqual(d.columns.slice(0, 6).map((c) => c.label), ['anovaSource', 'σ²', 'σ', 'studyVarK', '%contribution', '%studyVar']);
+    assertDeepEqual(d.rows.map((row) => row[0]), ['gageRR', 'repeatability', 'reproducibility', 'sourceOperator', 'sourceInteract', 'partToPartVar', 'sourceTotal']);
+    const grr = r.varComp.grr;
+    assertDeepEqual(d.rows[0].slice(1, 6), [grr.variance, grr.sigma, grr.studyVar, grr.pctContribution, grr.pctStudyVar]);
+    assertEqual(varCompTableDescriptor(null, t), null);
+    h.release();
+  });
+
+  test('Varianzkomponenten: %Toleranz und %Prozess nur, wenn es sie gibt; nicht endliche Werte als null', () => {
+    const vc = (extra = {}) => ({ variance: 1, sigma: 1, studyVar: 6, pctContribution: NaN, pctStudyVar: 50, ...extra });
+    const keys = ['grr', 'repeatability', 'reproducibility', 'operator', 'interact', 'part', 'total'];
+    const r = { mode: 'typ2', varComp: Object.fromEntries(keys.map((k) => [k, vc({ pctTolerance: 12.5, pctProcess: 8 })])) };
+    const d = varCompTableDescriptor(r, t);
+    assertDeepEqual(d.columns.slice(6).map((c) => c.label), ['%tolerance', '%process']);
+    assertDeepEqual(d.rows[0].slice(1), [1, 1, 6, null, 50, 12.5, 8]);
   });
 });

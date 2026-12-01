@@ -227,6 +227,45 @@ export default createModule({
       /** @param {Step} step @param {MudaCategory} cat @returns {string} */
       mudaPressed(step, cat) { return this.hasMuda(step, cat) ? 'true' : 'false'; },
 
+      // ─── Tabellenexport ───────────────────────────────────
+      /**
+       * Die Verschwendungsarten für den Tabellenexport des Kerns
+       * (`x-table-export`): je Art eine Zeile mit Kürzel, Name (eigener,
+       * sonst der mitgelieferte, wie im Feld zu sehen) und Farbe (Hex-Text).
+       * Ohne Arten `null`.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      mudaTableExport() {
+        const list = this.model.mudaCategories;
+        if (!list.length) return null;
+        return {
+          title: this.t('settingsMudaTitle'),
+          columns: [
+            { label: this.t('colCode'), type: 'text' },
+            { label: this.t('colLabel'), type: 'text' },
+            { label: this.t('colColor'), type: 'text' },
+          ],
+          rows: list.map((cat) => [cat.code, cat.label || this.mudaPlaceholder(cat), cat.color]),
+        };
+      },
+      /**
+       * Die Zeiteinheiten für den Tabellenexport des Kerns: je Einheit eine
+       * Zeile mit Kürzel und Faktor in Sekunden (Zahl). Ohne Einheiten `null`.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      timeUnitsTableExport() {
+        const list = this.model.timeUnits;
+        if (!list.length) return null;
+        return {
+          title: this.t('settingsUnitsTitle'),
+          columns: [
+            { label: this.t('colLabel'), type: 'text' },
+            { label: this.t('colFactor'), type: 'numeric' },
+          ],
+          rows: list.map((u) => [u.label, typeof u.factorSeconds === 'number' && Number.isFinite(u.factorSeconds) ? u.factorSeconds : null]),
+        };
+      },
+
       // ─── Einstellungen ────────────────────────────────────
       /** Nur noch eine Verschwendungsart: Löschen gesperrt. @returns {boolean} */
       get mudaLocked() { return this.model.mudaCategories.length <= 1; },

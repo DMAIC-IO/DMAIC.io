@@ -62,7 +62,7 @@
         <div class="ishikawa__exp-empty" x-text="t('noFacts')"></div>
       </template>
       <template x-if="model.facts.length > 0">
-        <div class="dmike-table-wrap">
+        <div class="dmike-table-wrap" x-table-export="factsTableExport">
           <datalist id="ishikawa-fact-owner-list">
             <template x-for="n in ownerNames" :key="n"><option :value="n"></option></template>
           </datalist>
@@ -179,7 +179,7 @@
       </div>
 
       <!-- Table -->
-      <div class="dmike-table-wrap">
+      <div class="dmike-table-wrap" x-table-export="causesTableExport">
         <table class="dmike-table dmike-table--sticky dmike-table--head-mono dmike-table--draggable ishikawa__table ishikawa__table--tree">
           <thead>
             <tr>
@@ -375,7 +375,7 @@
         <div class="ishikawa__exp-empty" x-text="t('noExperiments')"></div>
       </template>
       <template x-if="model.experiments.length > 0">
-        <div class="dmike-table-wrap">
+        <div class="dmike-table-wrap" x-table-export="experimentsTableExport">
           <datalist id="ishikawa-resp-list">
             <template x-for="n in ownerNames" :key="n"><option :value="n"></option></template>
           </datalist>

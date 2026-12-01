@@ -17,7 +17,7 @@
       </template>
 
       <template x-if="model.goals.length > 0">
-        <div class="pc__goals-table-wrap">
+        <div class="pc__goals-table-wrap" x-table-export="goalsTableExport">
           <table class="dmike-table dmike-table--draggable pc__goals-table">
             <thead>
               <tr>

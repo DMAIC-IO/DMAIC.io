@@ -111,6 +111,40 @@ export function violationRows(result, gt, lang) {
 }
 
 /**
+ * Exportbeschreibung der Verletzungstabelle: Zeitpunkt wie in den Daten (Zahl
+ * oder Text), Messwert roh, Regeln und Beschreibung als Text; null ohne
+ * Verletzung.
+ * @param {any} result @param {Translate} t @param {(key: string) => string} gt globaler Übersetzer
+ * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+ */
+export function violationsTableDescriptor(result, t, gt) {
+  const list = result?.ruleViolations ?? [];
+  if (!list.length) return null;
+  /** @param {unknown} v @returns {number|string|null} */
+  const time = (v) => {
+    if (v == null) return null;
+    if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+    return String(v);
+  };
+  const times = list.map((/** @type {any} */ v) => time(v.time));
+  return {
+    title: t('violations.title'),
+    columns: [
+      { label: t('violations.time'), type: times.every((v) => v === null || typeof v === 'number') ? 'numeric' : 'text' },
+      { label: t('violations.value'), type: 'numeric' },
+      { label: t('violations.rules'), type: 'text' },
+      { label: t('violations.description'), type: 'text' },
+    ],
+    rows: list.map((/** @type {any} */ v, /** @type {number} */ i) => [
+      times[i],
+      typeof v.value === 'number' && Number.isFinite(v.value) ? v.value : null,
+      v.ruleIds.join(', '),
+      v.ruleIds.map((/** @type {number} */ id) => gt(`common.nelson.${id}.short`)).join('; '),
+    ]),
+  };
+}
+
+/**
  * Beschriftung einer Typ-1-Instanz in der Auswahl: „Name (μ=…, σ=…)“.
  * @param {{ name: string, mean: number, stdDev: number }} o @param {string} lang
  * @returns {string}

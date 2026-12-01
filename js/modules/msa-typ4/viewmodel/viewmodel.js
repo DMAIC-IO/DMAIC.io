@@ -15,7 +15,7 @@ import { State } from '../domain/model.js';
 import { readInputs, runEngine, bandPoints } from '../domain/analyze.js';
 import { UiState } from './state.js';
 import {
-  resultOf, errorText, verdictClass, kpiAiag, kpiVda, maxBiasText, interpretationText, tableRows,
+  resultOf, errorText, verdictClass, kpiAiag, kpiVda, maxBiasText, interpretationText, tableRows, tableDescriptor,
   linearityChart, pctBiasChart, perRefChart, residualChart,
 } from './present.js';
 
@@ -56,6 +56,11 @@ export default createModule({
       get interpretationText() { return this.res ? interpretationText(this.res, this.t, lang()) : ''; },
       /** Zeilen der Tabelle je Referenz. */
       get tableRows() { return this.res ? tableRows(this.res, lang()) : []; },
+      /**
+       * Exportbeschreibung der Tabelle je Referenz; null ohne Ergebnis.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      resultsTableExport() { return tableDescriptor(this.res, this.t); },
 
       // ─── Residuen ──────────────────────────────────────────
       /**

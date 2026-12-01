@@ -7,7 +7,7 @@
  */
 import { setFields } from '../../../core/model.js';
 import { requireForm } from '../../../core/validate.js';
-import { ratedShare } from '../../../engines/msa-typ5-engine.js';
+import { ratedShare, kappaLevel } from '../../../engines/msa-typ5-engine.js';
 import { computeGageRunChart, splitPanelRows } from '../../../engines/gage-run-chart-engine.js';
 import { readLevels, readAnalysis, ratingRowsOf } from '../domain/read.js';
 import { gageRunEncoding } from '../domain/gage-run.js';
@@ -390,6 +390,160 @@ export function disagreementRows(r, t) {
     }
   }
   return out;
+}
+
+// ── Tabellenexport ─────────────────────────────────────────────
+
+/** @typedef {import('../../../core/table-export/descriptor.js').TableDescriptor} TableDescriptor */
+
+/** @param {string} label @returns {{ label: string, type: 'text' }} Textspalte */
+const textCol = (label) => ({ label, type: 'text' });
+/** @param {string} label @returns {{ label: string, type: 'numeric' }} numerische Spalte */
+const numCol = (label) => ({ label, type: 'numeric' });
+/** @param {unknown} v @returns {number|string|null} Zahl bleibt Zahl (nicht endlich: null), sonst Text */
+const raw = (v) => (v == null ? null : (typeof v === 'number' ? orNull(v) : String(v)));
+/**
+ * Spalte, numerisch, wenn jeder Wert eine Zahl oder leer ist, sonst Text.
+ * @param {string} label @param {Array<unknown>} values
+ * @returns {{ label: string, type: 'text'|'numeric' }}
+ */
+const inferredCol = (label, values) => (values.every((v) => v === null || typeof v === 'number') ? numCol(label) : textCol(label));
+
+/**
+ * Exportbeschreibung der Kriterientabelle: Wert und Grenzen roh (κ als Zahl,
+ * Raten als Anteil 0…1), die Richtung der Grenzen als eigene Spalte (≥/≤).
+ * @param {any} r Ergebnis @param {T} t @returns {TableDescriptor|null} null ohne Kriterien
+ */
+export function criteriaTableDescriptor(r, t) {
+  const list = r?.verdict?.criteria || [];
+  if (!list.length) return null;
+  return {
+    title: t('criteria.title'),
+    columns: [
+      textCol(t('criteria.criterion')), numCol(t('criteria.value')), textCol(t('criteria.appraiser')),
+      textCol(t('criteria.direction')), numCol(t('criteria.limitGood')), numCol(t('criteria.limitMarginal')),
+      textCol(t('criteria.status')),
+    ],
+    rows: list.map((/** @type {any} */ c) => [
+      criterionLabel(c, t), orNull(c.value), c.appraiser ?? null, c.direction === 'max' ? '≤' : '≥',
+      orNull(c.limits?.good), orNull(c.limits?.marginal), verdictLabel(c.level, t) || null,
+    ]),
+  };
+}
+
+/**
+ * Exportbeschreibung der Prüfertabelle: Raten als Anteil 0…1, κ und p roh;
+ * null, wo die Tabelle einen Strich zeigt.
+ * @param {any} r Ergebnis @param {T} t @returns {TableDescriptor|null} null ohne Prüfer
+ */
+export function perAppraiserTableDescriptor(r, t) {
+  const entries = Object.entries(r?.perAppraiser || {});
+  if (!entries.length) return null;
+  return {
+    title: t('table.appraiser'),
+    columns: [
+      textCol(t('table.appraiser')), numCol(t('table.repeatability')), numCol(t('table.effectiveness')),
+      numCol(t('table.missRate')), numCol(t('table.falseAlarmRate')), numCol(t('table.biasRate')),
+      numCol(t('table.withinKappa')), numCol(t('table.p')),
+    ],
+    rows: entries.map(([id, v]) => [
+      id,
+      orNull(v.repeatability?.rate),
+      orNull(v.vsReference?.effectiveness?.rate),
+      orNull(ratedShare(v.vsReference?.missRate)),
+      orNull(ratedShare(v.vsReference?.falseAlarmRate)),
+      orNull(v.vsReference?.biasRate?.value),
+      orNull(v.withinKappa?.kappa),
+      orNull(v.withinKappa?.p),
+    ]),
+  };
+}
+
+/**
+ * Spalten und Zeile eines κ mit Intervall (untere und obere Grenze getrennt),
+ * z, p und dem Urteil der Ampel als Text.
+ * @param {any} k @param {'aiag'|'bosch'} ruleSet @param {T} t @returns {Array<number|string|null>}
+ */
+function kappaCells(k, ruleSet, t) {
+  const ci = Array.isArray(k.ci95) ? k.ci95 : [];
+  return [orNull(k.kappa), orNull(ci[0]), orNull(ci[1]), orNull(k.z), orNull(k.p), verdictLabel(kappaLevel(k.kappa, ruleSet), t) || null];
+}
+
+/** @param {string} kappaLabel @param {T} t @returns {Array<{ label: string, type: 'text'|'numeric' }>} */
+const kappaColumns = (kappaLabel, t) => [
+  numCol(kappaLabel), numCol(t('table.ci95Lower')), numCol(t('table.ci95Upper')),
+  numCol(t('table.z')), numCol(t('table.p')), textCol(t('table.verdict')),
+];
+
+/**
+ * Exportbeschreibung der Tabelle der Prüferpaare (Cohen κ).
+ * @param {any} r Ergebnis @param {T} t @returns {TableDescriptor|null} null ohne Paar
+ */
+export function pairTableDescriptor(r, t) {
+  const entries = Object.entries(r?.betweenAppraisers?.pairwiseCohenKappa || {});
+  if (!entries.length) return null;
+  const ruleSet = r.verdict?.ruleSet;
+  return {
+    title: `${t('table.pair')} — ${t('table.cohenKappa')}`,
+    columns: [textCol(t('table.pair')), ...kappaColumns(t('table.cohenKappa'), t)],
+    rows: entries.map(([pair, k]) => [pair.replace('|', ' | '), ...kappaCells(k, ruleSet, t)]),
+  };
+}
+
+/**
+ * Exportbeschreibung der Tabelle gegen die Referenz: unter Bosch Fleiss κ,
+ * sonst Cohen κ.
+ * @param {any} r Ergebnis @param {T} t @returns {TableDescriptor|null} null ohne Referenzvergleich
+ */
+export function vsRefTableDescriptor(r, t) {
+  const entries = Object.entries(r?.perAppraiser || {}).filter(([, v]) => kappaVsRef(r, v));
+  if (!entries.length) return null;
+  const ruleSet = r.verdict?.ruleSet;
+  const kappaLabel = t(ruleSet === 'bosch' ? 'table.fleissKappa' : 'table.cohenKappa');
+  return {
+    title: t('table.vsReference'),
+    columns: [textCol(t('table.appraiser')), ...kappaColumns(kappaLabel, t)],
+    rows: entries.map(([id, v]) => [id, ...kappaCells(kappaVsRef(r, v), ruleSet, t)]),
+  };
+}
+
+/**
+ * Exportbeschreibung der Teile-Tabelle mit demselben Filter wie die Tabelle:
+ * Teil und Referenz roh, die Bewertungen eines Prüfers als Text „a, b“.
+ * @param {any} r Ergebnis @param {T} t @param {boolean} onlyDisputed
+ * @returns {TableDescriptor|null} null ohne Teile
+ */
+export function perPartTableDescriptor(r, t, onlyDisputed) {
+  const appraisers = Object.keys(r?.perAppraiser || {});
+  const list = (r?.perPart || []).filter((/** @type {any} */ row) => !onlyDisputed || row.isDisputed);
+  if (!list.length) return null;
+  const rows = list.map((/** @type {any} */ row) => [
+    raw(row.part), raw(row.reference),
+    ...appraisers.map((a) => (row.byAppraiser[a] || []).join(', ') || null),
+    orNull(row.vsRefErrors), orNull(row.mixedAppraisers),
+  ]);
+  return {
+    title: t('table.perPart'),
+    columns: [
+      inferredCol(t('table.part'), rows.map((r) => r[0])), inferredCol(t('table.reference'), rows.map((r) => r[1])),
+      ...appraisers.map(textCol), numCol(t('table.vsRefErrors')), numCol(t('table.mixedAppraisers')),
+    ],
+    rows,
+  };
+}
+
+/**
+ * Exportbeschreibung der Verwechslungstabelle: Anzahl als Zahl, Teile als Text.
+ * @param {any} r Ergebnis @param {T} t @returns {TableDescriptor|null} null ohne Befund
+ */
+export function disagreementTableDescriptor(r, t) {
+  const rows = disagreementRows(r, t);
+  if (!rows.length) return null;
+  return {
+    title: t('table.disagreement'),
+    columns: [textCol(t('table.appraiser')), textCol(t('table.kind')), numCol(t('table.count')), textCol(t('table.parts'))],
+    rows: rows.map((row) => [row.appraiser, row.kind, orNull(Number(row.count)), row.parts || null]),
+  };
 }
 
 // ── Diagramme ──────────────────────────────────────────────────

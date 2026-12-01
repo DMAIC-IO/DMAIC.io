@@ -13,6 +13,8 @@ import Alpine from '../../vendor/alpinejs/csp.js';
 import { registerCommandDirectives } from '../../js/core/command-directives.js';
 import { registerFieldDirective } from '../../js/core/field-directive.js';
 import mod from '../../js/modules/unit-converter/viewmodel/viewmodel.js';
+import { refRows } from '../../js/modules/unit-converter/domain/convert.js';
+import { TZ_WORLD_CLOCK_INDICES } from '../../js/modules/unit-converter/domain/units.js';
 
 const ID = 'unit-converter';
 const TPL_KEY = `js/modules/${ID}/resources/view.html`;
@@ -309,5 +311,31 @@ suite('unit-converter Viewmodel im Browser', () => {
     assertEqual(h.sel('tzFrom').value, '5');
     assertEqual(h.sel('tzTo').value, '13');
     assertEqual(h.inst.historyCan('undo'), false);
+  });
+
+  test('Tabellenexport: Schnellreferenz mit Rohzahlen und Einheiten in eigenen Spalten, Weltzeituhr mit ISO-Datum', async () => {
+    LANG = 'de';
+    const h = await mount('uc-1', { ...SCHEMA, activeCat: 'laenge', fromUnit: 'm', toUnit: 'in' });
+    const hosts = h.qa('table.dmike-table').map((t) => t.closest('[x-table-export]')?.getAttribute('x-table-export'));
+    assertDeepEqual(hosts, ['refTableExport', 'worldClockTableExport']);
+    const vm = h.vm();
+    const ref = plain(vm.refTableExport());
+    assertEqual(ref.title, `${trp('quickRef')} — ${vm.catName('laenge')}`);
+    assertDeepEqual(ref.columns, [
+      { label: trp('refValue'), type: 'numeric' }, { label: trp('refFrom'), type: 'text' },
+      { label: trp('refResult'), type: 'numeric' }, { label: trp('refTo'), type: 'text' },
+    ]);
+    assertDeepEqual(ref.rows, refRows('laenge').map((r) => [r.val, r.from, r.result, r.to]));
+    assertTrue(ref.rows.every((r) => typeof r[0] === 'number' && typeof r[2] === 'number'), 'Zahlen, nicht Text');
+    assertEqual(vm.refTableExport.call({ model: { activeCat: 'gibt-es-nicht' }, t: vm.t, catName: vm.catName }), null);
+
+    const clock = plain(vm.worldClockTableExport());
+    assertEqual(clock.title, trp('worldClock'));
+    assertDeepEqual(clock.columns.map((c) => c.label), ['tzTimezone', 'tzAbbr', 'tzDate', 'tzTime'].map((k) => trp(k)));
+    assertEqual(clock.rows.length, TZ_WORLD_CLOCK_INDICES.length);
+    for (const [, , date, time] of clock.rows) {
+      assertTrue(/^\d{4}-\d{2}-\d{2}$/.test(date), `ISO-Datum: ${date}`);
+      assertTrue(/^\d{2}:\d{2}:\d{2}$/.test(time), `Uhrzeit: ${time}`);
+    }
   });
 });

@@ -120,6 +120,38 @@ export default createModule({
       /** @param {Item} item @returns {string} */
       calClass(item) { return item.cal ? 'btn--active todo__cal-btn--active' : ''; },
 
+      // ─── Tabellenexport (x-table-export) ─────────────────
+      /**
+       * Die angezeigten Aufgaben (Filter, Suche, Sortierung wie in der
+       * Tabelle): Text, Verantwortlicher, Zieldatum (ISO, leer → null),
+       * Status als Name; mit Kalender zusätzlich die Marke als Wahrheitswert.
+       * Ohne angezeigte Aufgabe `null`.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      todoTableExport() {
+        const items = this.shownItems;
+        if (!items.length) return null;
+        const cal = !!this.state.hasCalendar;
+        /** @type {import('../../../core/table-export/descriptor.js').TableColumn[]} */
+        const columns = [
+          { label: this.t('colText'), type: 'text' },
+          { label: this.t('colOwner'), type: 'text' },
+          { label: this.t('colDue'), type: 'text' },
+          { label: this.t('colStatus'), type: 'text' },
+        ];
+        if (cal) columns.push({ label: this.t('showInCalendar'), type: 'text' });
+        return {
+          title: this.t('name'),
+          columns,
+          rows: items.map((item) => {
+            /** @type {import('../../../core/table-export/descriptor.js').TableCell[]} */
+            const row = [item.text, item.owner, item.due || null, this.statusName(item.status)];
+            if (cal) row.push(!!item.cal);
+            return row;
+          }),
+        };
+      },
+
       // ─── Kästchen ─────────────────────────────────────────
       /**
        * Das Kästchen „erledigt“ setzt den Status auf erledigt bzw. offen.

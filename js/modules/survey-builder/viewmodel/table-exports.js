@@ -2,7 +2,7 @@
  * D.Mike — Survey builder: view part "table exports" (viewmodel/table-exports.js)
  *
  * One TableDescriptor per table of the recipients and results tabs, for the
- * core table export (`x-table-export`, docs/TABLE-EXPORT.md). Raw values:
+ * core table export (`x-table-export`, js/core/table-export/). Raw values:
  * shares as fractions, means unrounded, dates as ISO strings, the five
  * counts of a rating distribution as five columns, `null` where a figure is
  * missing. The ranking exports all rows, not only the ten shown. Texts are

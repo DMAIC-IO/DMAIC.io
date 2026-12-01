@@ -14,6 +14,8 @@ import { fromExample } from '../../../js/modules/msa-typ5/io/example.js';
 import {
   readLevels, readAnalysis, ratingRowsOf, resultOf, analysisMessage,
   kappaChart, effectivenessChart, sdtChart, runStrips, heatmaps, swapPositive,
+  criteriaTableDescriptor, perAppraiserTableDescriptor, pairTableDescriptor, vsRefTableDescriptor,
+  perPartTableDescriptor, disagreementTableDescriptor, perPartRows, disagreementRows,
 } from '../../../js/modules/msa-typ5/viewmodel/present.js';
 
 /** Übersetzer, der Schlüssel und Parameter sichtbar zurückgibt. */
@@ -174,5 +176,98 @@ suite('MSA Typ 5 Viewmodel — levels und analysis', () => {
     assertTrue(r !== null);
     assertDeepEqual(runStrips(r, ratingRowsOf(h.vm.model, h.data), h.vm.model.type, h.vm.levels, t), []);
     h.release();
+  });
+});
+
+suite('MSA Typ 5 Viewmodel — Tabellenexport', () => {
+  test('Kriterien: Wert und Grenzen roh, Richtung als eigene Spalte', async () => {
+    const h = await host('msa-typ5-binary-good');
+    const r = resultOf(h.vm.analysis);
+    const d = criteriaTableDescriptor(r, t);
+    assertEqual(d.title, 'criteria.title');
+    assertDeepEqual(d.columns.map((c) => c.label), [
+      'criteria.criterion', 'criteria.value', 'criteria.appraiser', 'criteria.direction',
+      'criteria.limitGood', 'criteria.limitMarginal', 'criteria.status',
+    ]);
+    assertEqual(d.rows.length, r.verdict.criteria.length);
+    r.verdict.criteria.forEach((c, i) => {
+      const row = d.rows[i];
+      assertEqual(row[1], Number.isFinite(c.value) ? c.value : null);
+      assertEqual(row[2], c.appraiser ?? null);
+      assertEqual(row[3], c.direction === 'max' ? '≤' : '≥');
+      assertEqual(row[4], c.limits.good);
+      assertEqual(row[5], c.limits.marginal);
+    });
+    h.release();
+  });
+
+  test('Prüfer: Raten als Anteil 0…1, κ und p roh', async () => {
+    const h = await host('msa-typ5-binary-good');
+    const r = resultOf(h.vm.analysis);
+    const d = perAppraiserTableDescriptor(r, t);
+    assertEqual(d.title, 'table.appraiser');
+    assertDeepEqual(d.columns.map((c) => c.label), [
+      'table.appraiser', 'table.repeatability', 'table.effectiveness', 'table.missRate',
+      'table.falseAlarmRate', 'table.biasRate', 'table.withinKappa', 'table.p',
+    ]);
+    const [id, v] = Object.entries(r.perAppraiser)[0];
+    assertEqual(d.rows[0][0], id);
+    assertEqual(d.rows[0][1], v.repeatability.rate);
+    assertTrue(d.rows[0][1] >= 0 && d.rows[0][1] <= 1, 'Anteil');
+    assertEqual(d.rows[0][2], v.vsReference.effectiveness.rate);
+    assertEqual(d.rows[0][6], v.withinKappa.kappa);
+    for (const row of d.rows) for (const cell of row) assertTrue(cell === null || typeof cell !== 'number' || Number.isFinite(cell), 'endlich');
+    h.release();
+  });
+
+  test('Paare und gegen die Referenz: Intervall als zwei Spalten, Ampel als Text', async () => {
+    const h = await host('msa-typ5-binary-good');
+    const r = resultOf(h.vm.analysis);
+    const pairs = pairTableDescriptor(r, t);
+    assertEqual(pairs.title, 'table.pair — table.cohenKappa');
+    assertDeepEqual(pairs.columns.map((c) => c.label), [
+      'table.pair', 'table.cohenKappa', 'table.ci95Lower', 'table.ci95Upper', 'table.z', 'table.p', 'table.verdict',
+    ]);
+    const [pair, k] = Object.entries(r.betweenAppraisers.pairwiseCohenKappa)[0];
+    assertDeepEqual(pairs.rows[0].slice(0, 4), [pair.replace('|', ' | '), k.kappa, k.ci95[0], k.ci95[1]]);
+    assertTrue(/^verdict/.test(pairs.rows[0][6]), String(pairs.rows[0][6]));
+    const vs = vsRefTableDescriptor(r, t);
+    assertEqual(vs.title, 'table.vsReference');
+    assertEqual(vs.columns[1].label, r.verdict.ruleSet === 'bosch' ? 'table.fleissKappa' : 'table.cohenKappa');
+    assertEqual(vs.rows.length, Object.keys(r.perAppraiser).length);
+    h.release();
+  });
+
+  test('Teile: Filter wie die Tabelle, je Prüfer eine Spalte; Verwechslungen mit Anzahl als Zahl', async () => {
+    const h = await host('msa-typ5-binary-good');
+    const r = resultOf(h.vm.analysis);
+    const appraisers = Object.keys(r.perAppraiser);
+    const all = perPartTableDescriptor(r, t, false);
+    assertEqual(all.title, 'table.perPart');
+    assertDeepEqual(all.columns.map((c) => c.label), ['table.part', 'table.reference', ...appraisers, 'table.vsRefErrors', 'table.mixedAppraisers']);
+    assertEqual(all.rows.length, perPartRows(r, false).length);
+    const disputed = perPartRows(r, true).length;
+    const only = perPartTableDescriptor(r, t, true);
+    assertEqual(only === null ? 0 : only.rows.length, disputed);
+    const first = r.perPart[0];
+    assertEqual(all.rows[0][appraisers.length + 3], first.mixedAppraisers);
+    assertEqual(all.rows[0][2], (first.byAppraiser[appraisers[0]] || []).join(', ') || null);
+    const dis = disagreementTableDescriptor(r, t);
+    const rows = disagreementRows(r, t);
+    if (rows.length) {
+      assertEqual(dis.title, 'table.disagreement');
+      assertEqual(dis.rows.length, rows.length);
+      assertEqual(dis.rows[0][2], Number(rows[0].count));
+    } else {
+      assertEqual(dis, null);
+    }
+    h.release();
+  });
+
+  test('ohne Ergebnis: alle Exporte null', () => {
+    for (const fn of [criteriaTableDescriptor, perAppraiserTableDescriptor, pairTableDescriptor, vsRefTableDescriptor, disagreementTableDescriptor]) {
+      assertEqual(fn(null, t), null);
+    }
+    assertEqual(perPartTableDescriptor(null, t, false), null);
   });
 });

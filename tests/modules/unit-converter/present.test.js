@@ -6,7 +6,7 @@
  */
 import { suite, test, assertEqual } from '../../test-utils.js';
 import {
-  fmtUnit, resultText, formulaText, zoneTime, zoneDate, tzAbbr, tzDiffText, localeOf,
+  fmtUnit, resultText, formulaText, zoneTime, zoneDate, zoneIsoDate, tzAbbr, tzDiffText, localeOf,
 } from '../../../js/modules/unit-converter/viewmodel/present.js';
 import { utcFromInput } from '../../../js/modules/unit-converter/domain/convert.js';
 
@@ -85,5 +85,12 @@ suite('unit-converter present: Zeitzonen', () => {
     assertEqual(tzAbbr('America/New_York', at), 'EST');
     assertEqual(tzDiffText(utcFromInput(1, '01:00', '2026-01-12'), 'America/New_York'), '-6h (GMT+1 → EST)');
     assertEqual(tzDiffText(null, 'UTC'), '—');
+  });
+
+  test('zoneIsoDate: Datum in der Zone als ISO-Text, über die Datumsgrenze', () => {
+    const at = new Date(Date.UTC(2026, 0, 12, 0, 30));
+    assertEqual(zoneIsoDate(at, 'UTC'), '2026-01-12');
+    assertEqual(zoneIsoDate(at, 'America/New_York'), '2026-01-11');
+    assertEqual(zoneIsoDate(at, 'Asia/Tokyo'), '2026-01-12');
   });
 });

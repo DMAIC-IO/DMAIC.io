@@ -11,7 +11,7 @@ import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { fromExample } from '../io/example.js';
 import {
-  fmt, fmtOpt, resultOf, kpiClass, statusLabel, badgeLabel, biasTestText, statCols,
+  fmt, fmtOpt, resultOf, kpiClass, statusLabel, badgeLabel, biasTestText, statCols, statsTableDescriptor,
   runChart, histChart, THRESHOLD_PASS, THRESHOLD_WARN,
 } from './present.js';
 
@@ -38,6 +38,11 @@ export default createModule({
       get biasTestText() { return biasTestText(this.result, this.t, lang()); },
       /** Spalten der Statistiktabelle. */
       get statCols() { return statCols(this.result, this.model.params.unit, this.t, lang()); },
+      /**
+       * Exportbeschreibung der Statistiktabelle; null ohne Ergebnis.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      statsTableExport() { return statsTableDescriptor(this.result, this.model.params.unit, this.t); },
       /**
        * Beschriftung einer Option von k₁: Anteil mit Prozent, „0,20 (20 %)“.
        * @param {number} v @returns {string}

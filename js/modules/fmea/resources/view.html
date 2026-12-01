@@ -9,7 +9,7 @@
 
       <div data-ref="rpn-scales" x-show="!isAp">
         <template x-for="sc in rpnScales" :key="sc.dim">
-          <div>
+          <div x-table-export:sc="rpnScaleTableExport">
             <h3 data-help-key="modules.fmea.fields.scales.help" x-text="t(sc.title)"></h3>
             <table class="dmike-table dmike-table--head-mono" :data-rpn-scale="sc.dim">
               <thead><tr>
@@ -39,7 +39,7 @@
 
       <div class="fmea__ap-scales" data-ref="ap-scales" x-show="isAp">
         <template x-for="dim in apDims" :key="dim">
-          <div>
+          <div x-table-export:dim="apScaleTableExport">
             <h3 data-help-key="modules.fmea.fields.scales.help" x-text="t(apDimTitle(dim))"></h3>
             <table class="dmike-table dmike-table--head-mono" :data-ap-scale="dim">
               <thead><tr>
@@ -61,23 +61,25 @@
         </template>
 
         <h3 x-text="t('apMatrixTitle')"></h3>
-        <table class="dmike-table dmike-table--head-mono fmea__ap-matrix" data-ref="ap-matrix">
-          <thead><tr>
-            <th><span data-help-key="modules.fmea.fields.risks.sev.help" x-text="t('abbrS')"></span></th><th><span data-help-key="modules.fmea.fields.risks.occ.help" x-text="t('abbrO')"></span></th>
-            <template x-for="d in apDHeads" :key="d.key"><th><span data-help-key="modules.fmea.fields.risks.det.help" x-text="d.text"></span></th></template>
-          </tr></thead>
-          <tbody>
-            <template x-for="row in apMatrixRows" :key="row.key">
-              <tr>
-                <td x-text="row.s"></td>
-                <td x-text="row.o"></td>
-                <template x-for="cell in row.cells" :key="cell.key">
-                  <td class="fmea__ap-cell" :class="cell.cls" x-text="cell.ap"></td>
-                </template>
-              </tr>
-            </template>
-          </tbody>
-        </table>
+        <div x-table-export="apMatrixTableExport">
+          <table class="dmike-table dmike-table--head-mono fmea__ap-matrix" data-ref="ap-matrix">
+            <thead><tr>
+              <th><span data-help-key="modules.fmea.fields.risks.sev.help" x-text="t('abbrS')"></span></th><th><span data-help-key="modules.fmea.fields.risks.occ.help" x-text="t('abbrO')"></span></th>
+              <template x-for="d in apDHeads" :key="d.key"><th><span data-help-key="modules.fmea.fields.risks.det.help" x-text="d.text"></span></th></template>
+            </tr></thead>
+            <tbody>
+              <template x-for="row in apMatrixRows" :key="row.key">
+                <tr>
+                  <td x-text="row.s"></td>
+                  <td x-text="row.o"></td>
+                  <template x-for="cell in row.cells" :key="cell.key">
+                    <td class="fmea__ap-cell" :class="cell.cls" x-text="cell.ap"></td>
+                  </template>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
         <p class="fmea__ap-source" data-ref="ap-source" x-text="t('apSourceNote')"></p>
       </div>
     </div>
@@ -254,7 +256,7 @@
 
             <hr class="fmea__section-sep">
             <div class="fmea__section-title"><span data-help-key="modules.fmea.fields.risks.actions.help" x-text="t('actionsSection')"></span></div>
-            <div class="fmea__actions-section">
+            <div class="fmea__actions-section" x-table-export:risk="riskActionsTableExport">
               <table class="dmike-table fmea__action-table">
                 <thead><tr>
                   <th class="fmea__col--check"><span class="context-help-anchor--overlay" data-help-key="modules.fmea.fields.risks.actions.done.help"><span class="icon icon--sm" data-icon="action.confirm" aria-hidden="true"></span><span class="dmike-sr-only" x-text="t('done')"></span></span></th>

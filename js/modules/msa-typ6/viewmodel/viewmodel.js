@@ -17,7 +17,7 @@ import { readInputs } from '../domain/analyze.js';
 import { UiState } from './state.js';
 import {
   fmt, resultOf, errorText, levelClass, violationsClass, meanOf, interpretationText, warningItems,
-  violationRows, typ1Label, primaryChart, secondaryChart, driftChart,
+  violationRows, violationsTableDescriptor, typ1Label, primaryChart, secondaryChart, driftChart,
 } from './present.js';
 
 /** Dauer der Zeilenmarkierung nach einem Klick (ms). */
@@ -161,6 +161,11 @@ export default createModule({
       get violationRows() { return this.res ? violationRows(this.res, gt, lang()) : []; },
       /** Verletzungen vorhanden. */
       get hasViolations() { return this.violationRows.length > 0; },
+      /**
+       * Exportbeschreibung der Verletzungstabelle; null ohne Verletzung.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      violationsTableExport() { return violationsTableDescriptor(this.res, this.t, gt); },
       /** Titel der Lagekarte. */
       get primaryTitle() { return this.t(this.model.params.chartType === 'i-mr' ? 'charts.primaryImr' : 'charts.primaryXbar'); },
       /** Titel der Streuungskarte. */
