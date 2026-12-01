@@ -150,5 +150,9 @@
   "2.1.0": {
     "de": "Ergebnistabellen exportieren: CSV, JSON, XLSX oder ins Arbeitsblatt",
     "en": "Export result tables: CSV, JSON, XLSX or into a worksheet"
+  },
+  "2.2.0": {
+    "de": "Tabellen-Export in allen Modulen, Export-Knopf in eigener Kopfzelle",
+    "en": "Table export in every module, export button in its own header cell"
   }
 }

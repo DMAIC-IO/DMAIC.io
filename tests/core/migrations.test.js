@@ -38,6 +38,7 @@ const KNOWN_FIXTURES = [
   { file: 'v1.9.6_models_project.json', kind: 'single' },
   { file: 'v2.0.0_single_project.json', kind: 'single' },
   { file: 'v2.1.0_single_project.json', kind: 'single' },
+  { file: 'v2.2.0_single_project.json', kind: 'single' },
 ];
 
 async function loadFixture(file) {
