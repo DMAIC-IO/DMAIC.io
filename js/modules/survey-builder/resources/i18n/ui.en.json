@@ -111,6 +111,8 @@
   "colCount": "Count",
   "colShare": "Share",
   "colDist": "Distribution 1–5",
+  "colDistValue": "Count {value}",
+  "colVersion": "Version",
   "otherTitle": "Other – free texts",
   "textEmpty": "No answers to this question.",
   "chartShare": "Share",

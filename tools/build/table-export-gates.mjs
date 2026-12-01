@@ -26,13 +26,12 @@ export const PENDING_TABLE_EXPORT = Object.freeze([
   'msa-typ6',
   'project-charter',
   'stakeholder-analysis',
-  'survey-builder',
   'todo',
   'unit-converter',
 ]);
 
 const MODULE_PATH = /^js\/modules\/([^/]+)\/resources\//;
-const COVERING = /\sx-table-export(?:\s*=|[\s/]|$)|\sx-widget\s*=\s*"stats-table"/;
+const COVERING = /\sx-table-export(?::[\w$]+)?(?:\s*=|[\s/]|$)|\sx-widget\s*=\s*"stats-table"/;
 const RESULT_TABLE = /\sclass\s*=\s*"(?:[^"]*\s)?dmike-table(?:\s[^"]*)?"/;
 
 /** Blank out HTML comments, keeping every offset. @param {string} html */

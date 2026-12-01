@@ -816,18 +816,31 @@ select.input {
 }
 
 /* Export button of a result table (core/table-export/attach.js). It sits in
-   the host's top-right corner, absolutely positioned, so the table keeps its
-   place and size. The child selector outweighs `.context-help-anchor`
-   (position: relative), which the button also carries. */
+   a narrow last header cell of the table, so it never covers a column
+   heading. Body rows have no cell below it. */
 .dmike-table-export {
   position: relative;
 }
 
-.dmike-table-export > .dmike-table-export__button {
+.dmike-table th.dmike-table-export__cell {
+  width: 1px;
+  padding: 0 var(--spacing-2xs);
+  text-align: end;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+/* Fallback without a header row: the host's top-right corner, absolutely
+   positioned, so the content keeps its place. The child selector outweighs
+   `.context-help-anchor` (position: relative), which the button carries. */
+.dmike-table-export--corner > .dmike-table-export__button {
   position: absolute;
   inset-block-start: 0;
   inset-inline-end: 0;
   z-index: var(--z-raised);
+}
+
+.dmike-table-export__button {
   display: inline-flex;
   align-items: center;
   justify-content: center;

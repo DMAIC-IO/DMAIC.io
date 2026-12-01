@@ -4,6 +4,9 @@
  * `<div x-table-export="statsTableExport"><table class="dmike-table">…`:
  * the expression names a viewmodel method returning a TableDescriptor; the
  * directive attaches the export button to the element.
+ *
+ * Inside `x-for`, `x-table-export:b="blockTableExport"` passes the loop
+ * variable `b` (any name in the element's scope) as the method's argument.
  */
 import { attachTableExport } from './attach.js';
 
@@ -17,11 +20,12 @@ const registered = new WeakSet();
 export function registerTableExportDirective(Alpine) {
   if (registered.has(Alpine)) return;
   registered.add(Alpine);
-  Alpine.directive('table-export', (el, { expression }, { effect, cleanup }) => {
+  Alpine.directive('table-export', (el, { expression, value }, { effect, cleanup }) => {
     const name = String(expression).trim();
     const data = Alpine.$data(el);
     if (typeof data?.[name] !== 'function') throw new Error(`x-table-export: ${name} is not a method`);
-    const handle = attachTableExport(el, { read: () => data[name](), ui: data._ui, effect });
+    const read = value ? () => data[name](data[value]) : () => data[name]();
+    const handle = attachTableExport(el, { read, ui: data._ui, effect });
     cleanup(() => handle.destroy());
   });
 }

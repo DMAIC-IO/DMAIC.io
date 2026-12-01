@@ -111,6 +111,8 @@
   "colCount": "Anzahl",
   "colShare": "Anteil",
   "colDist": "Verteilung 1–5",
+  "colDistValue": "Anzahl {value}",
+  "colVersion": "Version",
   "otherTitle": "Sonstiges – Freitexte",
   "textEmpty": "Keine Antworten auf diese Frage.",
   "chartShare": "Anteil",

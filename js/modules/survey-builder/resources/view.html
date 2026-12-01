@@ -255,7 +255,7 @@
       <div class="dmike-infobox dmike-infobox--info" data-ref="anonymousInfo"
            x-show="model.survey.anonymous" x-text="t('anonymousInfo')"></div>
       <p class="survey-builder__hint" data-ref="recipientsEmpty" x-show="!hasRecipients" x-text="t('recipientsEmpty')"></p>
-      <div class="dmike-table-wrap" x-show="hasRecipients">
+      <div class="dmike-table-wrap" x-show="hasRecipients" x-table-export="recipientsTableExport">
         <table class="dmike-table survey-builder__recipients" data-ref="recipients">
           <thead>
             <tr>
@@ -303,7 +303,7 @@
 
       <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span data-help-key="modules.survey-builder.fields.responses.help" x-text="t('responsesTitle')"></span></div>
       <p class="survey-builder__hint" data-ref="responsesEmpty" x-show="!hasResponses" x-text="t('responsesEmpty')"></p>
-      <div class="dmike-table-wrap" x-show="hasResponses">
+      <div class="dmike-table-wrap" x-show="hasResponses" x-table-export="responsesTableExport">
         <table class="dmike-table survey-builder__responses" data-ref="responses">
           <thead>
             <tr>
@@ -365,7 +365,7 @@
           <div class="survey-builder__subtitle" x-text="t('report.rateTitle')"></div>
           <p class="survey-builder__counts" data-ref="rateLine" x-text="rateLine"></p>
           <p class="survey-builder__hint" data-ref="withoutRecipient" x-show="hasWithoutRecipient" x-text="withoutRecipientLine"></p>
-          <div class="dmike-table-wrap" x-show="hasRateGroups">
+          <div class="dmike-table-wrap" x-show="hasRateGroups" x-table-export="rateGroupsTableExport">
             <table class="dmike-table survey-builder__stats" data-ref="rateGroups">
               <thead>
                 <tr>
@@ -381,7 +381,7 @@
             </table>
           </div>
 
-          <div x-show="hasRanking">
+          <div x-show="hasRanking" x-table-export="rankingTableExport">
             <div class="survey-builder__subtitle" x-text="t('report.topTitle')"></div>
             <table class="dmike-table survey-builder__stats" data-ref="ranking">
               <thead>
@@ -405,7 +405,7 @@
 
           <div x-show="hasKanoOverview">
             <div class="survey-builder__subtitle" x-text="t('report.kanoTitle')"></div>
-            <div class="survey-builder__block-body" :class="sideClass(overviewCharts)">
+            <div class="survey-builder__block-body" :class="sideClass(overviewCharts)" x-table-export="kanoOverviewTableExport">
             <table class="dmike-table survey-builder__stats" data-ref="kanoOverview">
               <thead>
                 <tr>
@@ -457,7 +457,7 @@
           <template x-for="part in comparisonParts" :key="part.key">
             <div class="survey-builder__group-part" :data-group-question-id="part.questionId">
               <h4 class="survey-builder__part-title" x-text="part.title"></h4>
-              <div class="survey-builder__block-body" :class="sideClass(groupCharts(part))">
+              <div class="survey-builder__block-body" :class="sideClass(groupCharts(part))" x-table-export:part="comparisonTableExport">
               <table class="dmike-table survey-builder__stats">
                 <thead>
                   <tr>
@@ -499,7 +499,7 @@
 
               <template x-if="isChoice(b)">
                 <div class="survey-builder__block-body" :class="sideClass(questionCharts(b))">
-                  <div class="survey-builder__block-main">
+                  <div class="survey-builder__block-main" x-table-export:b="choiceTableExport">
                   <table class="dmike-table survey-builder__stats">
                     <thead><tr><th><span data-help-key="modules.survey-builder.types.OptionStat.text" x-text="t('colOption')"></span></th><th><span data-help-key="modules.survey-builder.types.OptionStat.count" x-text="t('colCount')"></span></th><th><span data-help-key="modules.survey-builder.types.OptionStat.share" x-text="t('colShare')"></span></th></tr></thead>
                     <tbody>
@@ -541,7 +541,7 @@
               </template>
 
               <template x-if="blockIs(b, 'rating')">
-                <div class="survey-builder__block-body" :class="sideClass(questionCharts(b))">
+                <div class="survey-builder__block-body" :class="sideClass(questionCharts(b))" x-table-export:b="ratingTableExport">
                   <table class="dmike-table survey-builder__stats">
                     <thead>
                       <tr>
@@ -573,7 +573,7 @@
 
               <template x-if="blockIs(b, 'kano')">
                 <div class="survey-builder__block-body" :class="sideClass(questionCharts(b))">
-                  <div class="survey-builder__block-main">
+                  <div class="survey-builder__block-main" x-table-export:b="kanoTableExport">
                   <table class="dmike-table survey-builder__stats">
                     <thead>
                       <tr>

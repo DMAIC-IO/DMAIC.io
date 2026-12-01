@@ -38,6 +38,7 @@ import { responsesView } from './responses.js';
 import { resultsView } from './results.js';
 import { chartsView } from './charts.js';
 import { handoverView } from './handover.js';
+import { tableExportsView } from './table-exports.js';
 
 export default createModule({
   descriptor,
@@ -249,5 +250,5 @@ export default createModule({
     return copy;
   },
 
-  view: [outlineView, propertiesView, conditionsView, questionnaireView, recipientsView, responsesView, resultsView, chartsView, handoverView],
+  view: [outlineView, propertiesView, conditionsView, questionnaireView, recipientsView, responsesView, resultsView, chartsView, handoverView, tableExportsView],
 });

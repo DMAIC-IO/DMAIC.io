@@ -1,7 +1,7 @@
 /**
  * D.Mike — Export button of a result table (core/table-export/attach.js)
  *
- * One button at the table's top right opens a menu: to a worksheet (core task
+ * One button in a narrow last header cell of the table opens a menu: to a worksheet (core task
  * `tableToWorksheet`), or as an xlsx, csv or json file (runExport). The table
  * itself is read from `read()` at click time, never cached.
  *
@@ -53,8 +53,40 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
   const item = (fmt) => items.find((b) => b.getAttribute('data-export') === fmt);
   for (const b of items) b.textContent = t(b.getAttribute('data-table-export-label'));
 
+  // The button lives in a narrow last header cell of the host's table, so it
+  // never covers a column heading. Tables render late (x-if, x-for, widgets
+  // that replace their table), so an observer moves it into the current
+  // header row; without one it falls back to the host's top-right corner.
+  const cell = document.createElement('th');
+  cell.className = 'dmike-table-export__cell';
   host.classList.add('dmike-table-export');
-  host.prepend(button, menu);
+  host.prepend(menu);
+
+  /** @returns {HTMLTableRowElement|null} first header row of the host's first result table */
+  const headerRow = () => {
+    const table = /** @type {HTMLTableElement|null} */ (host.querySelector('table.dmike-table'));
+    if (!table) return null;
+    const head = table.tHead?.rows[0];
+    if (head) return head;
+    const first = table.rows[0];
+    return first && first.querySelector(':scope > th') ? first : null;
+  };
+  const placeButton = () => {
+    const row = headerRow();
+    if (row) {
+      cell.rowSpan = row.parentElement?.tagName === 'THEAD' ? Math.max(1, /** @type {HTMLTableSectionElement} */ (row.parentElement).rows.length) : 1;
+      if (button.parentNode !== cell) cell.append(button);
+      if (cell.parentNode !== row || row.lastElementChild !== cell) row.append(cell);
+      host.classList.remove('dmike-table-export--corner');
+    } else {
+      if (cell.isConnected) cell.remove();
+      if (button.parentNode !== host) menu.after(button);
+      host.classList.add('dmike-table-export--corner');
+    }
+  };
+  placeButton();
+  const observer = new MutationObserver(placeButton);
+  observer.observe(host, { childList: true, subtree: true });
 
   /** @param {HTMLElement} el @param {string|null} title */
   const setTitle = (el, title) => { if (title) el.title = title; else el.removeAttribute('title'); };
@@ -203,14 +235,16 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
     destroy() {
       if (destroyed) return;
       destroyed = true;
+      observer.disconnect();
       close();
       button.removeEventListener('click', onButtonClick);
       menu.removeEventListener('click', onMenuClick);
       menu.removeEventListener('keydown', onMenuKey);
       document.removeEventListener('click', onDocClick);
       button.remove();
+      cell.remove();
       menu.remove();
-      host.classList.remove('dmike-table-export');
+      host.classList.remove('dmike-table-export', 'dmike-table-export--corner');
     },
   };
 }

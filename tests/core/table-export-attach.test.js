@@ -5,6 +5,7 @@
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../test-utils.js';
 import { attachTableExport, MENU_TEMPLATE } from '../../js/core/table-export/attach.js';
+import { registerTableExportDirective } from '../../js/core/table-export/directive.js';
 import { createReactivity } from './fake-reactivity.js';
 
 /** Inline the real menu template as `<template data-tpl>` once. */
@@ -106,7 +107,8 @@ suite('table-export-attach', () => {
     try {
       const buttons = f.host.querySelectorAll('button.dmike-table-export__button');
       assertEqual(buttons.length, 1);
-      assertEqual(f.host.firstElementChild, f.button, 'button is the first child');
+      assertEqual(f.button.parentElement, f.host, 'without a header row the button sits on the host');
+      assertTrue(f.host.classList.contains('dmike-table-export--corner'), 'corner fallback');
       assertTrue(f.host.classList.contains('dmike-table-export'));
       assertTrue(f.button.hasAttribute('data-export'));
       assertEqual(f.button.type, 'button');
@@ -353,6 +355,70 @@ suite('table-export-attach', () => {
     }
   });
 
+  test('button sits in a narrow last header cell, not over the last heading', async () => {
+    await ensureTemplate();
+    const f = setup();
+    try {
+      f.table.innerHTML = '<thead><tr><th>Kennzahl</th><th>A</th></tr></thead><tbody><tr><td>Mittelwert</td><td>1,5</td></tr></tbody>';
+      await tick();
+      const head = f.table.tHead.rows[0];
+      const cell = head.lastElementChild;
+      assertTrue(cell.classList.contains('dmike-table-export__cell'), 'own last header cell');
+      assertEqual(cell.tagName, 'TH');
+      assertEqual(f.button.parentElement, cell, 'button inside the cell');
+      assertDeepEqual([...head.cells].slice(0, 2).map((c) => c.textContent), ['Kennzahl', 'A'], 'headings untouched');
+      assertTrue(!f.host.classList.contains('dmike-table-export--corner'), 'no corner fallback');
+      assertEqual(f.table.tBodies[0].rows[0].cells.length, 2, 'body rows get no cell');
+    } finally { f.cleanup(); }
+  });
+
+  test('a header row rendered later gets the button; a replaced table too', async () => {
+    await ensureTemplate();
+    const f = setup();
+    try {
+      f.table.innerHTML = '<thead><tr><th>A</th></tr></thead>';
+      await tick();
+      assertEqual(f.button.closest('th')?.parentElement, f.table.tHead.rows[0]);
+      const next = document.createElement('table');
+      next.className = 'dmike-table';
+      next.innerHTML = '<thead><tr><th>B</th></tr></thead>';
+      f.table.replaceWith(next);
+      await tick();
+      assertEqual(f.button.closest('th')?.parentElement, next.tHead.rows[0], 'moved into the new table');
+      assertEqual(next.tHead.rows[0].lastElementChild, f.button.closest('th'), 'still the last cell');
+      const extra = document.createElement('th');
+      extra.textContent = 'C';
+      next.tHead.rows[0].append(extra);
+      await tick();
+      assertEqual(next.tHead.rows[0].lastElementChild, f.button.closest('th'), 'a heading added later stays before it');
+    } finally { f.cleanup(); }
+  });
+
+  test('directive: x-table-export:b passes the scope value b to the method', async () => {
+    await ensureTemplate();
+    const f = setup();
+    const el = document.createElement('div');
+    el.innerHTML = '<table class="dmike-table"><thead><tr><th>A</th></tr></thead></table>';
+    f.root.append(el);
+    const seen = [];
+    const block = { key: 'q1' };
+    const data = { _ui: f.ui, b: block, blockExport(b) { seen.push(b); return TABLE(); }, plainExport() { seen.push('plain'); return TABLE(); } };
+    /** @type {any} */
+    let handler = null;
+    const fakeAlpine = { directive: (name, fn) => { assertEqual(name, 'table-export'); handler = fn; }, $data: () => data };
+    registerTableExportDirective(fakeAlpine);
+    const cleanups = [];
+    try {
+      handler(el, { expression: 'blockExport', value: 'b' }, { effect: f.rx.effect, cleanup: (fn) => cleanups.push(fn) });
+      handler(el, { expression: 'plainExport', value: '' }, { effect: f.rx.effect, cleanup: (fn) => cleanups.push(fn) });
+      assertTrue(seen.includes(block), 'method got the loop value');
+      assertTrue(seen.includes('plain'), 'without a value the method gets no argument');
+    } finally {
+      for (const fn of cleanups) fn();
+      f.cleanup();
+    }
+  });
+
   test('destroy removes button and listeners', async () => {
     await ensureTemplate();
     const f = setup();
@@ -360,7 +426,9 @@ suite('table-export-attach', () => {
     assertEqual(f.host.querySelector('.dmike-table-export__button'), null);
     assertEqual(f.host.querySelector('[role="menu"]'), null);
     assertTrue(!f.host.classList.contains('dmike-table-export'));
+    assertTrue(!f.host.classList.contains('dmike-table-export--corner'));
     assertEqual(f.host.firstElementChild, f.table, 'table untouched');
+    assertEqual(f.host.querySelector('.dmike-table-export__cell'), null, 'header cell removed');
     f.state.table = { title: 'x', columns: [{ label: 'A' }], rows: [] };
     await tick();
     document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));

@@ -20,6 +20,11 @@ test('table inside x-table-export passes', () => {
   assert.deepEqual(checkTableExportCoverage([file('demo', html)], []), []);
 });
 
+test('table inside x-table-export with a loop argument passes', () => {
+  const html = '<div x-table-export:b="blockExport"><table class="dmike-table"></table></div>';
+  assert.deepEqual(checkTableExportCoverage([file('demo', html)], []), []);
+});
+
 test('table after a closed x-table-export block is still reported', () => {
   const html = '<div x-table-export="a"><table class="dmike-table"></table></div>\n<table class="dmike-table"></table>';
   assert.equal(checkTableExportCoverage([file('demo', html)], []).length, 1);
