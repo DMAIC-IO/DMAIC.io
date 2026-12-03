@@ -91,6 +91,24 @@ suite('createModule mit view(ctx) und State', () => {
     assertEqual(data().moduleId, ID);
   });
 
+  test('the component closes its dialogs when it goes away and reports lost input', async () => {
+    const { context, container, notified, data } = await mount();
+    const log = [];
+    let lost = true;
+    Object.assign(context.dialog, { viewGone: () => { log.push('gone'); return lost; }, viewReady: () => log.push('ready') });
+    const ui = data()._ui;
+    assertEqual(ui.isGone(), false);
+    Alpine.destroyTree(container);
+    assertDeepEqual(log, ['gone']);
+    assertDeepEqual(notified, [['common.dialogInputNotSaved', 'info']]);
+    assertEqual(ui.isGone(), true);
+    Alpine.initTree(container);
+    lost = false;
+    Alpine.destroyTree(container);
+    assertDeepEqual(log, ['gone', 'ready', 'gone']);
+    assertEqual(notified.length, 1);
+  });
+
   test('ctx: Kontextdienste und Kennungen, kein module', async () => {
     const { context, notified } = await mount();
     assertDeepEqual(Object.keys(seenCtx).sort(), ['context', 'cssVars', 'dialog', 'eventBus', 'history', 'i18n', 'instanceId', 'instances', 'moduleId', 'notify', 'openDialog', 'source']);

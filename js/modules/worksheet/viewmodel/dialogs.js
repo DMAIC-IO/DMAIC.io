@@ -272,10 +272,13 @@ export function dialogsView(ctx) {
      */
     async runFormulaDialog(title) {
       await this.$nextTick();
+      const start = this.state.formulaText;
       try {
         await ctx.dialog.form({
           title,
           size: 'wide',
+          // The function buttons change the text without an input event.
+          isChanged: () => this.state.formulaText !== start,
           content: this.$refs.formulaForm,
           confirmLabel: this.t('feApply'),
           cancelLabel: ctx.i18n.t('common.cancel'),

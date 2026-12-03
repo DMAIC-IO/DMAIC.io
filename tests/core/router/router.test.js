@@ -88,6 +88,22 @@ suite('router/Router', () => {
     assertEqual(h.fakeWin.location.hash, '#/project/ab12/phase/measure');
   });
 
+  test('a route into another project rebuilds the UI once, then selects the phase', async () => {
+    const h = harness();
+    const log = [];
+    let active = 'ab12';
+    h.deps.stateManager.getActiveProjectId = () => active;
+    h.deps.stateManager.switchProject = async (id) => { active = id; log.push(`switch ${id}`); };
+    h.deps.dmaicTiles.selectPhase = (p) => log.push(`select ${p}`);
+    h.deps.dmaicTiles.getActivePhase = () => 'measure';
+    h.deps.rehydrateProject = async (opts) => { log.push(`rebuild ${JSON.stringify(opts)}`); };
+    const r = new Router(h.deps);
+    await r.navigate({ kind: 'phase', projectId: 'ab12', phaseId: 'measure' });
+    assertEqual(log.length, 0, 'same project, same phase');
+    await r.navigate({ kind: 'phase', projectId: 'cd34', phaseId: 'measure' });
+    assertEqual(log.join(', '), 'switch cd34, rebuild {"navigate":false}, select measure');
+  });
+
   test('navigate(page): shows page overlay', async () => {
     const h = harness();
     const r = new Router(h.deps);

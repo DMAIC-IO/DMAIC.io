@@ -5,7 +5,7 @@
 import { suite, test, assertEqual, assertTrue, assertDeepEqual, assertThrows } from '../test-utils.js';
 import Alpine from '../../vendor/alpinejs/csp.js';
 import { registerFieldDirective } from '../../js/core/field-directive.js';
-import { registerCommandDirectives, runUiCommand, openDialogAt, closeDialogsIn, commandErrorText } from '../../js/core/command-directives.js';
+import { registerCommandDirectives, runUiCommand, openDialogAt, commandErrorText } from '../../js/core/command-directives.js';
 import { defineModel, defineForm, command, text, number, oneOf, index, list, record, runCommand } from '../../js/core/model.js';
 
 const COLS = ['a', 'b'];
@@ -140,6 +140,7 @@ function build(html, { confirmAnswer = true, columns = {} } = {}) {
   const notified = [];
   const asked = [];
   const dialog = fakeDialog(asked, () => confirmAnswer);
+  let gone = false;
   const name = `cmdTest${++n}`;
   const model = Board.fromJSON({ columns: { a: [], b: [], ...columns } });
   Alpine.data(name, () => {
@@ -149,7 +150,7 @@ function build(html, { confirmAnswer = true, columns = {} } = {}) {
     }
     Object.defineProperty(comp, '_ui', {
       enumerable: false,
-      get() { return { model: this.model, notify: (...a) => notified.push(a), dialog, i18n: I18N, moduleId: 'ct', forms: { ItemForm, TagsForm, SplitForm }, vmCommands: VM_COMMANDS, component: this }; },
+      get() { return { model: this.model, isGone: () => gone, notify: (...a) => notified.push(a), dialog, i18n: I18N, moduleId: 'ct', forms: { ItemForm, TagsForm, SplitForm }, vmCommands: VM_COMMANDS, component: this }; },
     });
     return comp;
   });
@@ -158,7 +159,7 @@ function build(html, { confirmAnswer = true, columns = {} } = {}) {
   root.setAttribute('x-data', name);
   root.innerHTML = html;
   host.append(root);
-  return { host, root, notified, asked, dialog };
+  return { host, root, notified, asked, dialog, setGone: () => { gone = true; } };
 }
 
 /** Eingebaut und im Dokument (Fokus, Ereignisse). */
@@ -945,23 +946,29 @@ suite('Dialog aus Code und x-dialog.dblclick', () => {
     assertDeepEqual([...model.columns.a], ['x']);
   });
 
-  test('closeDialogsIn bricht die offenen Dialoge der Komponenten ab, das Formular kehrt heim', async () => {
-    const { host, root, dialog, model } = await mount('<div class="home"><form x-ref="f" x-command-form="addItem"><input x-param="col"><input x-param="text"></form></div>');
-    assertEqual(closeDialogsIn(host), null);
-    const fromCode = openDialogAt(Alpine, root, 'f', { defaults: { col: 'b', text: 'Entwurf' } });
+  test('submitting after the component is gone keeps the dialog open and says so', async () => {
+    const { $, dialog, model, notified, setGone } = await mount('<button class="open" x-dialog="f" data-arg-col="a"></button><form x-ref="f" x-command-form="addItem"><input x-param="text"></form>');
+    $('.open').click();
+    await flush();
+    typeIn(dialog.open.body.querySelector('input'), 'neu');
+    assertEqual(dialog.open.opts.isChanged(), true);
+    setGone();
+    dialog.open.api.confirm();
     await flush();
     assertTrue(dialog.open !== null);
-    assertEqual(root.querySelector('.home form'), null);
-    const closing = closeDialogsIn(host);
-    assertTrue(closing instanceof Promise);
-    await closing;
-    await fromCode;
-    assertEqual(dialog.open, null);
-    assertTrue(root.querySelector('.home form') !== null);
-    assertTrue(!root.querySelector('form').hasAttribute('data-default-arg-text'));
     assertDeepEqual([...model.columns.a], []);
-    assertDeepEqual([...model.columns.b], []);
-    assertEqual(closeDialogsIn(host), null);
+    assertDeepEqual(notified, [['common.dialogInputNotSaved', 'error']]);
+    dialog.open.api.cancel();
+    await flush();
+  });
+
+  test('a component that goes away during the question runs no command', async () => {
+    const { $, model, notified, setGone } = await mount('<button x-command="removeItem" data-arg-col="a" data-arg-idx="0"></button>', { columns: { a: ['wichtig'] } });
+    $('button').click();
+    setGone();
+    await flush();
+    assertDeepEqual([...model.columns.a], ['wichtig']);
+    assertEqual(notified[0][0], 'common.dialogInputNotSaved');
   });
 
   test('closing a dialog whose component was torn down meanwhile does not throw', async () => {

@@ -321,6 +321,53 @@ suite('dialog service — form', () => {
     }
   });
 
+  test('forView: viewGone cancels what this view opened, and nothing else', async () => {
+    const d = await service();
+    const view = d.forView();
+    const other = d.confirm({ message: 'other' });
+    const form = view.form({ title: 'F', content: document.createElement('div') });
+    const ask = view.confirm({ message: 'M' });
+    assertEqual(view.viewGone(), false, 'nothing typed');
+    assertEqual(await form, false);
+    assertEqual(await ask, false);
+    assertEqual(dialogs().length, 1);
+    top().querySelector('.dialog__cancel').click();
+    await other;
+  });
+
+  test('forView: viewGone tells whether changed input was dropped', async () => {
+    const d = await service();
+    const view = d.forView();
+    const open = (opts) => {
+      view.viewReady();
+      const content = document.createElement('div');
+      content.append(document.createElement('input'));
+      view.form({ title: 'F', content, ...opts });
+      return content.firstChild;
+    };
+    open().dispatchEvent(new Event('input', { bubbles: true }));
+    assertEqual(view.viewGone(), true, 'typed');
+    open({ hideConfirm: true }).dispatchEvent(new Event('input', { bubbles: true }));
+    assertEqual(view.viewGone(), false, 'nothing to save');
+    open({ isChanged: () => false }).dispatchEvent(new Event('input', { bubbles: true }));
+    assertEqual(view.viewGone(), false, 'the caller knows better');
+    open({ isChanged: () => true });
+    assertEqual(view.viewGone(), true, 'changed without an input event');
+  });
+
+  test('forView: a view that is gone opens no form until it is ready again', async () => {
+    const d = await service();
+    const view = d.forView();
+    view.viewGone();
+    assertEqual(await view.form({ title: 'F', content: document.createElement('div') }), false);
+    assertEqual(dialogs().length, 0);
+    view.viewReady();
+    const p = view.form({ title: 'F', content: document.createElement('div') });
+    assertEqual(dialogs().length, 1);
+    top().querySelector('.dialog__cancel').click();
+    await p;
+  });
+
   test('hideConfirm renders cancel but no confirm button', async () => {
     const d = await service();
     const p = d.form({ title: 'F', content: document.createElement('div'), hideConfirm: true });

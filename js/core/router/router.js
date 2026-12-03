@@ -21,10 +21,11 @@ export class Router {
    *   workspace: object,
    *   pages: Map<string, { show(): Promise<void>, hide(): void }>,
    *   Alpine: object,
+   *   rehydrateProject?: (options: { navigate: boolean }) => Promise<void>,
    *   win?: object,
    * }} deps
    */
-  constructor({ stateManager, moduleRegistry, eventBus, dmaicTiles, workspace, pages, Alpine, win = window }) {
+  constructor({ stateManager, moduleRegistry, eventBus, dmaicTiles, workspace, pages, Alpine, rehydrateProject = null, win = window }) {
     this._sm = stateManager;
     this._reg = moduleRegistry;
     this._bus = eventBus;
@@ -32,6 +33,8 @@ export class Router {
     this._ws = workspace;
     this._pages = pages || new Map();
     this._Alpine = Alpine;
+    /** Rebuilds workspace and tiles after a project switch. */
+    this._rehydrateProject = rehydrateProject;
     this._win = win;
     this._applying = false;
     /** @type {Route|null} Most recent applied route whose kind !== 'page'. */
@@ -141,9 +144,12 @@ export class Router {
       // same-project navigation (every phase/module/tab change) triggers a
       // redundant project reload + module re-analysis (e.g. duplicate chart
       // renders on tab switches).
-      if (route.projectId && route.projectId !== this._sm.getActiveProjectId?.()) {
+      const otherProject = Boolean(route.projectId) && route.projectId !== this._sm.getActiveProjectId?.();
+      if (otherProject) {
         await this._sm.switchProject?.(route.projectId);
         this._reg.setActiveCycle?.(this._sm.getProjectCycle?.() ?? undefined);
+        // Otherwise the old project's modules stay mounted and save into this one.
+        await this._rehydrateProject?.({ navigate: false });
       }
 
       setRouteStore(this._Alpine, route);
@@ -173,7 +179,7 @@ export class Router {
           this._hideAllPages();
           // Only re-select when the phase actually changed — selectPhase
           // re-renders the DMAIC tiles (and their menus), a visible flicker.
-          if (this._tiles.getActivePhase?.() !== route.phaseId) {
+          if (otherProject || this._tiles.getActivePhase?.() !== route.phaseId) {
             this._tiles.selectPhase(route.phaseId);
           }
           // Forward to active/first module instance if the phase is non-empty.

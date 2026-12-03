@@ -21,7 +21,7 @@ export const DIALOG_TEMPLATE = 'js/ui/dialog/dialog.html';
 
 /**
  * @param {{ i18n: { t: (key: string, params?: object) => string } }} deps
- * @returns {{ confirm: Function, alert: Function, form: Function, show: Function, progress: Function }}
+ * @returns {{ confirm: Function, alert: Function, form: Function, show: Function, progress: Function, forView: Function }}
  */
 export function createDialogService({ i18n }) {
   const t = (key, params) => i18n.t(key, params);
@@ -74,9 +74,10 @@ export function createDialogService({ i18n }) {
    * @param {object} opts     caller options (see buildDialogState)
    * @param {{ body?: Node, footerStart?: Node }} slots
    * @param {{ confirm: Function, cancel: Function, remove?: Function, holdConfirm?: Function }} handlers
-   * @returns {{ root: HTMLElement, dlg: object, borrowed: Array }}
+   * @param {object|null} [owner]  the view that opened it (see forView)
+   * @returns {{ root: HTMLElement, dlg: object, borrowed: Array, owner: object|null, cancel: Function, isChanged: () => boolean }}
    */
-  function mount(variant, opts, slots, handlers) {
+  function mount(variant, opts, slots, handlers, owner = null) {
     const state = buildDialogState(variant, opts, t);
     const half = state.width / 2;
     const dlg = Alpine.reactive({
@@ -133,7 +134,7 @@ export function createDialogService({ i18n }) {
     place(root, 'body', slots.body, borrowed);
     place(root, 'footer-start', slots.footerStart, borrowed);
 
-    const entry = { root, dlg, borrowed };
+    const entry = { root, dlg, borrowed, owner, cancel: handlers.cancel, isChanged: () => false };
     stack.push(entry);
     if (stack.length === 1) window.addEventListener('keydown', onKeydown, true);
     return entry;
@@ -165,13 +166,14 @@ export function createDialogService({ i18n }) {
    * Yes/no question.
    * @param {{ message: string, title?: string, confirmLabel?: string,
    *           cancelLabel?: string, danger?: boolean, size?: string }} opts
+   * @param {object|null} [owner]
    * @returns {Promise<boolean>}
    */
-  function confirm(opts) {
+  function confirm(opts, owner = null) {
     return new Promise((resolve) => {
       let entry = null;
       const settle = (value) => { if (unmount(entry)) resolve(value); };
-      entry = mount('confirm', opts, {}, { confirm: () => settle(true), cancel: () => settle(false) });
+      entry = mount('confirm', opts, {}, { confirm: () => settle(true), cancel: () => settle(false) }, owner);
       focusConfirm(entry);
     });
   }
@@ -197,14 +199,15 @@ export function createDialogService({ i18n }) {
    * thrown by onClose is not caught.
    * @param {{ title: string, content: Node, size?: string, dismissible?: boolean,
    *           onClose?: () => void }} opts
+   * @param {object|null} [owner]
    * @returns {{ close: () => void, setTitle: (text: string) => void }}
    */
-  function show(opts) {
+  function show(opts, owner = null) {
     let entry = null;
     const close = () => {
       if (unmount(entry) && opts.onClose) opts.onClose();
     };
-    entry = mount('show', opts, { body: opts.content }, { confirm: close, cancel: close });
+    entry = mount('show', opts, { body: opts.content }, { confirm: close, cancel: close }, owner);
     const setTitle = (text) => { if (stack.includes(entry)) entry.dlg.title = text; };
     return { close, setTitle };
   }
@@ -218,15 +221,20 @@ export function createDialogService({ i18n }) {
    * open). If a callback THROWS, the dialog also stays open, the returned
    * promise stays pending, and the error is not caught here — it surfaces as
    * an uncaught error in the console. Catch inside the callback to recover.
+   *
+   * `isChanged` tells whether the user changed something worth a notice when
+   * the dialog closes with its view (`forView`); default: any input or change
+   * event inside the dialog.
    * @param {{ title: string, content: Node, size?: string, confirmLabel?: string,
    *   cancelLabel?: string, hideConfirm?: boolean, deleteLabel?: string, deleteAsks?: boolean,
    *   onMount?: (body: HTMLElement, api: {confirm: Function, cancel: Function}) => void,
    *   onConfirm?: (body: HTMLElement) => (boolean|void),
    *   onDelete?: (body: HTMLElement) => (boolean|void),
-   *   footerStart?: Node }} opts
+   *   footerStart?: Node, isChanged?: () => boolean }} opts
+   * @param {object|null} [owner]
    * @returns {Promise<true|false|'deleted'>}
    */
-  function form(opts) {
+  function form(opts, owner = null) {
     return new Promise((resolve) => {
       let entry = null;
       let settled = false;
@@ -249,7 +257,10 @@ export function createDialogService({ i18n }) {
       };
       const cancel = () => settle(false);
       entry = mount('form', opts, { body: opts.content, footerStart: opts.footerStart },
-        { confirm: runConfirm, cancel, remove: runDelete });
+        { confirm: runConfirm, cancel, remove: runDelete }, owner);
+      let touched = false;
+      for (const type of ['input', 'change']) entry.root.addEventListener(type, () => { touched = true; });
+      entry.isChanged = () => opts.hideConfirm !== true && (opts.isChanged ? opts.isChanged() : touched);
       if (opts.onMount) {
         try {
           opts.onMount(body(), { confirm: runConfirm, cancel });
@@ -308,5 +319,35 @@ export function createDialogService({ i18n }) {
     });
   }
 
-  return { confirm, alert, form, show, progress };
+  /**
+   * The service for one view (a module instance) whose component can go away
+   * while a dialog is open: phase change, project switch, removal, language
+   * change. Nothing the dialog then saved would reach the stored data, so it
+   * closes with the view, as if cancelled. `alert` has nothing to save and stays.
+   * @returns {{ confirm: Function, alert: Function, form: Function, show: Function, progress: Function,
+   *   viewReady: () => void, viewGone: () => boolean }} `viewGone` tells whether changed input was dropped
+   */
+  function forView() {
+    const owner = { gone: false };
+    return {
+      confirm: (opts) => confirm(opts, owner),
+      alert,
+      show: (opts) => show(opts, owner),
+      // A form opened late (after an await) belongs to the component that is gone.
+      form: (opts) => (owner.gone ? Promise.resolve(false) : form(opts, owner)),
+      progress,
+      viewReady() { owner.gone = false; },
+      viewGone() {
+        owner.gone = true;
+        let dropped = false;
+        for (const entry of stack.filter((e) => e.owner === owner).reverse()) {
+          if (entry.isChanged()) dropped = true;
+          entry.cancel();
+        }
+        return dropped;
+      },
+    };
+  }
+
+  return { confirm, alert, form, show, progress, forView };
 }

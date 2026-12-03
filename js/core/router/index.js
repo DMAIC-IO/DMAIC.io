@@ -108,6 +108,14 @@ export function initRouter(kernel, ui, pages, Alpine) {
     workspace: ui.workspace,
     pages,
     Alpine,
+    rehydrateProject: (options) => rehydrateProject({
+      stateManager: kernel.stateManager,
+      eventBus: kernel.eventBus,
+      moduleRegistry: kernel.moduleRegistry,
+      dmaicTiles: ui.dmaicTiles,
+      workspace: ui.workspace,
+      router,
+    }, options),
   });
   if (ui.routerBox) ui.routerBox.current = router;
 

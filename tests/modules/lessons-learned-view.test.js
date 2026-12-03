@@ -144,8 +144,7 @@ async function mount(instanceId, model, { keep = false, confirm = true, cycle = 
     chartManager: fakeChartManager(),
     notify: (...args) => { notes.push(args); },
     dialog: {
-      form: (o) => DIALOG.form(o),
-      show: (o) => DIALOG.show(o),
+      ...DIALOG.forView(),
       confirm: async (o) => { confirms.push(o); return confirm; },
     },
     theme: 'light',

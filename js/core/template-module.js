@@ -10,7 +10,7 @@ import { attachGesture } from './interaction/attach.js';
 import { isGesture } from './interaction/define.js';
 import { requireKnownId } from './validate.js';
 import { formatsOf } from './exporter.js';
-import { openDialogSafely, closeDialogsIn } from './command-directives.js';
+import { openDialogSafely } from './command-directives.js';
 import { defineComputedSlots, bindComputed } from './computed.js';
 import { derivedAccessor, evaluateDerived } from './derived.js';
 import { checkAsyncTasks, defineAsyncTaskSlots, createAsyncTasks } from './async-task.js';
@@ -743,6 +743,7 @@ export function createModule(base) {
           let offCycle = null;
           let releaseComputed = null;
           let taskHost = null;
+          let gone = false;
           if (schema) {
             setModelContext(freshState, activeContext(context.stateManager));
           }
@@ -800,6 +801,7 @@ export function createModule(base) {
               get() {
                 return {
                   model: this.model,
+                  isGone: () => gone,
                   notify: (...args) => context.notify?.(...args),
                   dialog: context.dialog,
                   i18n: context.i18n,
@@ -834,6 +836,7 @@ export function createModule(base) {
           if (taskNames.length > 0) Object.defineProperty(comp, '_asyncTaskHost', { get: () => taskHost, enumerable: false, configurable: true });
           return copyMembers(comp, {
             init() {
+              context.dialog?.viewReady?.();
               freshState.init?.();
               if (schema) {
                 // Der Kontext folgt Zyklus und Einstellungen des Projekts (Phasen-Vorgaben, Invarianten, Vorgaben aus dem Kontext).
@@ -917,6 +920,9 @@ export function createModule(base) {
               }
             },
             destroy() {
+              // Every way out passes here: phase change, project switch, removal, language change, setState.
+              if (context.dialog?.viewGone?.()) context.notify?.(context.i18n.t('common.dialogInputNotSaved'), 'info');
+              gone = true;
               taskHost?.release(); taskHost = null;
               releaseComputed?.(); releaseComputed = null;
               offCycle?.(); offCycle = null;
@@ -963,10 +969,6 @@ export function createModule(base) {
       if (alpine) {
         this._gestureDetach.forEach((detach) => detach());
         this._gestureDetach = [];
-        // Ein offener Dialog (x-dialog, ctx.openDialog) hält das Formular außerhalb des Containers.
-        const closing = closeDialogsIn(this._container);
-        if (closing) await closing;
-        if (!this._container) return;
         this._container.querySelectorAll('[x-data]').forEach(root => {
           Alpine.destroyTree(root);
         });

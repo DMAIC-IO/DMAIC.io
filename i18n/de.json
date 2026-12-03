@@ -920,6 +920,7 @@
         "confirm": "Übernehmen"
       }
     },
+    "dialogInputNotSaved": "Die Eingabe im Dialog wurde nicht gespeichert.",
     "inputRejected": "Wert nicht übernommen. Zulässig: {range}",
     "inputRejectedPlain": "Wert nicht übernommen.",
     "rangeAnd": "und",

@@ -54,8 +54,6 @@ const registered = new WeakSet();
 const FORMS = new WeakMap();
 /** Inhalt eines offenen Dialogs → Abschluss bei Erfolg. */
 const OPEN_DIALOGS = new WeakMap();
-/** Wurzel einer Komponente → ihre offenen Dialoge (Abbrechen, Ende des Öffnens). */
-const DIALOGS_OF = new WeakMap();
 
 /** @param {string} directive @returns {Error} */
 function missingUiError(directive) {
@@ -110,10 +108,12 @@ function buttonCommandDef(ui, name) {
  * Der eigene Hinweis einer Ablehnung: Ein Kommando kann am Fehler
  * `hintKey` setzen, einen Schlüssel unter `modules.<id>` (wie `confirm`).
  * Das Formular zeigt dann diesen Text statt des allgemeinen Hinweises.
+ * Der Kern nennt in `commonKey` einen vollständigen Schlüssel.
  * @param {{ i18n: { t: (key: string) => string }, moduleId: string }} ui @param {any} error
  * @returns {string|null}
  */
 function ownHint(ui, error) {
+  if (typeof error?.commonKey === 'string') return ui.i18n.t(error.commonKey);
   return typeof error?.hintKey === 'string' ? ui.i18n.t(`modules.${ui.moduleId}.${error.hintKey}`) : null;
 }
 
@@ -199,6 +199,14 @@ export function isUiCommand(ui, name) {
 }
 
 /**
+ * A command of a component that is gone would change a model nobody saves.
+ * @param {{ isGone?: () => boolean }} ui @returns {void} @throws {Error} the component is gone
+ */
+function requireView(ui) {
+  if (ui.isGone?.()) throw Object.assign(new Error('the component is gone'), { commonKey: 'common.dialogInputNotSaved' });
+}
+
+/**
  * Ein Kommando aus der Oberfläche: Rückfrage (`confirm` der Definition,
  * immer als `danger`), dann das Kommando. Wirft nie. Hat das Model kein
  * Kommando `name`, läuft das gleichnamige Viewmodel-Kommando aus `ui.vmCommands`
@@ -220,6 +228,7 @@ export async function runUiCommand(ui, name, args, opts = {}) {
     // selbst (das Raster meldet `gridView` so, und eine Aktion direkt danach
     // liest die Auswahl synchron).
     if ((ask || opts.confirmDelete) && !(await askFirst(ui, ask, opts))) return { ok: false, cancelled: true };
+    requireView(ui);
     return { ok: true, result: await ui.model[name](args) };
   } catch (error) {
     return { ok: false, error };
@@ -238,6 +247,7 @@ export async function runUiCommand(ui, name, args, opts = {}) {
 async function runVmCommand(ui, name, def, args, opts) {
   const ask = def.confirm ? def.confirm.call(ui.component, checkParams(name, def.params, args, ui.model)) ?? null : null;
   if ((ask || opts.confirmDelete) && !(await askFirst(ui, ask, opts))) return { ok: false, cancelled: true };
+  requireView(ui);
   return { ok: true, result: await ui.component[name](args) };
 }
 
@@ -385,12 +395,14 @@ function createFormController(Alpine, formEl, baseCommand) {
     focusField(hit.el);
   };
 
+  // Mit Formular-Schema zählt jedes Formularfeld, auch eines, das nur Code
+  // schreibt (eine Liste im Formular); sonst nur die freien Felder.
+  const isChanged = () => (formDef ? Object.keys(values) : [...free.keys()])
+    .some((k) => JSON.stringify(values[k]) !== JSON.stringify(start[k]));
+
   const submit = async () => {
     const names = [...free.keys()];
-    // Mit Formular-Schema zählt jedes Formularfeld, auch eines, das nur Code
-    // schreibt (eine Liste im Formular); sonst nur die freien Felder.
-    const watched = formDef ? Object.keys(values) : names;
-    if (!watched.some((k) => JSON.stringify(values[k]) !== JSON.stringify(start[k]))) {
+    if (!isChanged()) {
       dialog?.onUnchanged();
       return;
     }
@@ -422,6 +434,7 @@ function createFormController(Alpine, formEl, baseCommand) {
     specOf,
     complete,
     reset,
+    isChanged,
     submit,
     /** @param {string} name @param {HTMLElement} el @param {object} spec */
     register(name, el, spec) { free.set(name, { el, spec }); },
@@ -562,14 +575,6 @@ export async function openDialogAt(Alpine, anchor, ref, opts = {}) {
     throw err;
   }
   OPEN_DIALOGS.set(target, finish);
-  const owner = anchor.closest('[x-data]');
-  /** @type {() => void} */
-  let ended = () => {};
-  const entry = { cancel: () => api?.cancel(), done: new Promise((resolve) => { ended = resolve; }) };
-  if (owner) {
-    if (!DIALOGS_OF.has(owner)) DIALOGS_OF.set(owner, new Set());
-    DIALOGS_OF.get(owner).add(entry);
-  }
   const del = opts.delete;
   const deleteArgs = () => {
     const params = buttonCommandDef(ui, del).params;
@@ -582,6 +587,7 @@ export async function openDialogAt(Alpine, anchor, ref, opts = {}) {
       content: target,
       confirmLabel: ui.i18n.t(opts.confirmLabel ?? 'common.save'),
       hideConfirm: !ctl,
+      isChanged: () => ctl?.isChanged() === true,
       onMount: (_body, handle) => { api = handle; ctl?.focusFirst(); },
       onConfirm: () => {
         if (done || !ctl) return true;
@@ -603,34 +609,9 @@ export async function openDialogAt(Alpine, anchor, ref, opts = {}) {
     });
   } finally {
     OPEN_DIALOGS.delete(target);
-    DIALOGS_OF.get(owner)?.delete(entry);
-    try {
-      restoreArgs();
-      ctl?.close();
-    } finally {
-      ended();
-    }
+    restoreArgs();
+    ctl?.close();
   }
-}
-
-/**
- * Die offenen Dialoge der Komponenten in `container` (samt ihm selbst)
- * abbrechen — beim Abbauen eines Moduls, bevor sein Baum zerstört wird. Das
- * ausgeliehene Formular kehrt heim. Ohne offenen Dialog `null` (der Aufrufer
- * bleibt synchron), sonst erfüllt, wenn jedes Öffnen beendet ist.
- * @param {HTMLElement} container
- * @returns {Promise<void>|null}
- */
-export function closeDialogsIn(container) {
-  /** @type {Promise<void>[]} */
-  const pending = [];
-  for (const root of [container, ...container.querySelectorAll('[x-data]')]) {
-    for (const entry of [...(DIALOGS_OF.get(root) ?? [])]) {
-      entry.cancel();
-      pending.push(entry.done);
-    }
-  }
-  return pending.length ? Promise.all(pending).then(() => {}) : null;
 }
 
 /**

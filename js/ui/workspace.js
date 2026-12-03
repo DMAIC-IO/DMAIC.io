@@ -1042,7 +1042,7 @@ export class Workspace {
       eventBus: this._eventBus,
       stateManager: this._stateManager,
       i18n: this._i18n,
-      dialog: this._dialog,
+      dialog: this._dialog?.forView?.() ?? this._dialog,
       notify: this._context.notify,
       coreTasks: this._context.coreTasks ?? null,
       chartManager: this._context.chartManager?.forInstance?.(instanceId, container) ?? this._context.chartManager,
