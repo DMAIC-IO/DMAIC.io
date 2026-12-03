@@ -300,6 +300,21 @@ suite('present — Zahlen in der App-Sprache', () => {
   });
 });
 
+suite('presentResult — data against the direction', () => {
+  // Mean 9.31 against target 10.
+  const power = (direction) => {
+    const a = analyze({ ...base, direction, testType: 'one', target: 10, samples: [{ name: 'A', values: [9.1, 9.4, 9.0, 9.6, 9.3, 9.2, 9.8, 9.1] }] });
+    return { raw: a.power, shown: presentResult(a, t, { category: 'mean', testType: 'one', direction, targetType: base.targetType }, 'en').power };
+  };
+  test('"less" has the power, "greater" says why no n is enough', () => {
+    assertEqual(power('less').shown.metrics[0].value, '100.0%');
+    assertEqual(power('less').raw.requiredN, 4);
+    assertEqual(power('greater').shown.metrics[0].value, '0.0%');
+    assertEqual(power('greater').raw.requiredN, null);
+    assertEqual(power('greater').shown.requiredLine, t('againstDirection'));
+  });
+});
+
 suite('presentResult — required n at the search limit', () => {
   // Five values with s = 1 and mean d, tested against 0: Cohen's d is exactly d.
   const line = (d, lang) => {

@@ -1,7 +1,9 @@
-import { suite, test, assertEqual, assertClose, assertTrue } from '../test-utils.js';
+import { suite, test, assertEqual, assertClose, assertAlmostEqual, assertTrue } from '../test-utils.js';
 import { computePower } from '../../js/modules/hypothesis-test/domain/power.js';
 import { powerTwoSampleT, powerChiSquare, powerFTest, powerOneSampleT, findRequiredN } from '../../js/engines/hypothesis-test-engine.js';
 import { descriptiveStats } from '../../js/engines/normality-test-engine.js';
+
+const fixture = await (await fetch(new URL('../fixtures/hypothesis/test-power.fixtures.json', import.meta.url))).json();
 
 const a = [10.1, 10.4, 9.8, 10.2, 10.0];
 const b = [10.9, 11.2, 10.7, 11.0, 10.8];
@@ -28,7 +30,7 @@ suite('computePower', () => {
   test('gepaart: Cohen d_z gegen das Ziel', () => {
     const d = a.map((x, i) => x - b[i]);
     const r = computePower({ category: 'mean', testType: 'paired', direction: 'less', powerGoal: 0.9, alpha: 0.05, d1: d, d2: null, target: 0 });
-    const delta = Math.abs(ds(d).mean);
+    const delta = ds(d).mean;
     assertEqual(r.effectKind, 'cohenDz');
     assertClose(r.power, powerOneSampleT(5, delta, ds(d).stdDev, 0.05, 'less'), 1e-12);
   });
@@ -40,6 +42,18 @@ function exactSample(n, mean, sd) {
   const s = Math.sqrt(z.reduce((acc, v) => acc + v * v, 0) / (n - 1));
   return z.map((v) => mean + (sd * v) / s);
 }
+
+// Reference: statsmodels and SciPy, see `generator_script` in the fixture. `requiredN`
+// is null where the data contradict the direction.
+suite('computePower: power and required n follow the sign of the effect', () => {
+  for (const { id, inputs, expected } of fixture.test_cases) {
+    test(id, () => {
+      const r = computePower(inputs);
+      assertAlmostEqual(r.power, expected.power, 1e-6);
+      assertEqual(r.requiredN, expected.requiredN);
+    });
+  }
+});
 
 suite('computePower — Referenzwerte', () => {
   // R: power.t.test(n = 10, delta = 1, sd = 1, type = "one.sample") → power 0.8030, n bei 80 %: 9,94

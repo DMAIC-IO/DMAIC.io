@@ -94,6 +94,7 @@
   "varianceRatio": "Variance Ratio",
   "powerGoal": "Power Goal",
   "requiredN": "Required n",
+  "againstDirection": "The effect does not lie in the chosen test direction, so no sample size reaches the desired power.",
   "perGroup": "per group",
   "status": "Status",
   "achieved": "Achieved",

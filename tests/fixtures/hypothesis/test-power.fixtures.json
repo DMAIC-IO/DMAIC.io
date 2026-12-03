@@ -1,0 +1,886 @@
+{
+ "algorithm_id": "test-power",
+ "generated_with": {
+  "python": "3.14.4",
+  "scipy": "1.18.0",
+  "statsmodels": "0.14.6"
+ },
+ "generator_script": "tools/fixture-generator/transformation_and_sample_size_reference.py",
+ "generator_version": "1.0.0",
+ "tolerances": {
+  "default": {
+   "relative": 1e-06,
+   "absolute": 1e-12
+  },
+  "overrides": {}
+ },
+ "test_cases": [
+  {
+   "id": "mean_one_two-sided_-2.5",
+   "tier": "standard",
+   "inputs": {
+    "category": "mean",
+    "testType": "one",
+    "direction": "two-sided",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "d1": [
+     9.1,
+     9.4,
+     9.0,
+     9.6,
+     9.3,
+     9.2,
+     9.8,
+     9.1
+    ],
+    "d2": null,
+    "target": 10
+   },
+   "expected": {
+    "power": 0.9999647534747444,
+    "requiredN": 4
+   }
+  },
+  {
+   "id": "mean_one_greater_-2.5",
+   "tier": "standard",
+   "inputs": {
+    "category": "mean",
+    "testType": "one",
+    "direction": "greater",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "d1": [
+     9.1,
+     9.4,
+     9.0,
+     9.6,
+     9.3,
+     9.2,
+     9.8,
+     9.1
+    ],
+    "d2": null,
+    "target": 10
+   },
+   "expected": {
+    "power": 1.1102230246251565e-16,
+    "requiredN": null
+   }
+  },
+  {
+   "id": "mean_one_less_-2.5",
+   "tier": "standard",
+   "inputs": {
+    "category": "mean",
+    "testType": "one",
+    "direction": "less",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "d1": [
+     9.1,
+     9.4,
+     9.0,
+     9.6,
+     9.3,
+     9.2,
+     9.8,
+     9.1
+    ],
+    "d2": null,
+    "target": 10
+   },
+   "expected": {
+    "power": 0.9999980462356902,
+    "requiredN": 4
+   }
+  },
+  {
+   "id": "mean_one_two-sided_1.14",
+   "tier": "standard",
+   "inputs": {
+    "category": "mean",
+    "testType": "one",
+    "direction": "two-sided",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "d1": [
+     9.1,
+     9.4,
+     9.0,
+     9.6,
+     9.3,
+     9.2,
+     9.8,
+     9.1
+    ],
+    "d2": null,
+    "target": 9
+   },
+   "expected": {
+    "power": 0.7871225633458987,
+    "requiredN": 9
+   }
+  },
+  {
+   "id": "mean_one_greater_1.14",
+   "tier": "standard",
+   "inputs": {
+    "category": "mean",
+    "testType": "one",
+    "direction": "greater",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "d1": [
+     9.1,
+     9.4,
+     9.0,
+     9.6,
+     9.3,
+     9.2,
+     9.8,
+     9.1
+    ],
+    "d2": null,
+    "target": 9
+   },
+   "expected": {
+    "power": 0.8926108896878024,
+    "requiredN": 7
+   }
+  },
+  {
+   "id": "mean_one_less_1.14",
+   "tier": "standard",
+   "inputs": {
+    "category": "mean",
+    "testType": "one",
+    "direction": "less",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "d1": [
+     9.1,
+     9.4,
+     9.0,
+     9.6,
+     9.3,
+     9.2,
+     9.8,
+     9.1
+    ],
+    "d2": null,
+    "target": 9
+   },
+   "expected": {
+    "power": 2.0970386272246323e-06,
+    "requiredN": null
+   }
+  },
+  {
+   "id": "mean_paired_two-sided_-0.444",
+   "tier": "standard",
+   "inputs": {
+    "category": "mean",
+    "testType": "paired",
+    "direction": "two-sided",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "d1": [
+     -0.4,
+     0.3,
+     -0.6,
+     0.1,
+     -0.9,
+     0.2
+    ],
+    "d2": null,
+    "target": 0
+   },
+   "expected": {
+    "power": 0.14503067673395598,
+    "requiredN": 42
+   }
+  },
+  {
+   "id": "mean_paired_greater_-0.444",
+   "tier": "standard",
+   "inputs": {
+    "category": "mean",
+    "testType": "paired",
+    "direction": "greater",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "d1": [
+     -0.4,
+     0.3,
+     -0.6,
+     0.1,
+     -0.9,
+     0.2
+    ],
+    "d2": null,
+    "target": 0
+   },
+   "expected": {
+    "power": 0.00459082528240895,
+    "requiredN": null
+   }
+  },
+  {
+   "id": "mean_paired_less_-0.444",
+   "tier": "standard",
+   "inputs": {
+    "category": "mean",
+    "testType": "paired",
+    "direction": "less",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "d1": [
+     -0.4,
+     0.3,
+     -0.6,
+     0.1,
+     -0.9,
+     0.2
+    ],
+    "d2": null,
+    "target": 0
+   },
+   "expected": {
+    "power": 0.24195320626776004,
+    "requiredN": 33
+   }
+  },
+  {
+   "id": "mean_two_two-sided_-1.45",
+   "tier": "standard",
+   "inputs": {
+    "category": "mean",
+    "testType": "two",
+    "direction": "two-sided",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "d1": [
+     9.1,
+     9.4,
+     9.0,
+     9.6,
+     9.3,
+     9.2,
+     9.8,
+     9.1
+    ],
+    "d2": [
+     9.9,
+     10.4,
+     9.0,
+     10.1,
+     9.6,
+     10.8,
+     9.5,
+     10.2,
+     9.7,
+     10.0
+    ],
+    "target": null
+   },
+   "expected": {
+    "power": 0.8162145070291731,
+    "requiredN": 9
+   }
+  },
+  {
+   "id": "mean_two_greater_-1.45",
+   "tier": "standard",
+   "inputs": {
+    "category": "mean",
+    "testType": "two",
+    "direction": "greater",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "d1": [
+     9.1,
+     9.4,
+     9.0,
+     9.6,
+     9.3,
+     9.2,
+     9.8,
+     9.1
+    ],
+    "d2": [
+     9.9,
+     10.4,
+     9.0,
+     10.1,
+     9.6,
+     10.8,
+     9.5,
+     10.2,
+     9.7,
+     10.0
+    ],
+    "target": null
+   },
+   "expected": {
+    "power": 2.4004762151363934e-06,
+    "requiredN": null
+   }
+  },
+  {
+   "id": "mean_two_less_-1.45",
+   "tier": "standard",
+   "inputs": {
+    "category": "mean",
+    "testType": "two",
+    "direction": "less",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "d1": [
+     9.1,
+     9.4,
+     9.0,
+     9.6,
+     9.3,
+     9.2,
+     9.8,
+     9.1
+    ],
+    "d2": [
+     9.9,
+     10.4,
+     9.0,
+     10.1,
+     9.6,
+     10.8,
+     9.5,
+     10.2,
+     9.7,
+     10.0
+    ],
+    "target": null
+   },
+   "expected": {
+    "power": 0.8980534763406574,
+    "requiredN": 7
+   }
+  },
+  {
+   "id": "mean_two_two-sided_1.45",
+   "tier": "standard",
+   "inputs": {
+    "category": "mean",
+    "testType": "two",
+    "direction": "two-sided",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "d1": [
+     9.9,
+     10.4,
+     9.0,
+     10.1,
+     9.6,
+     10.8,
+     9.5,
+     10.2,
+     9.7,
+     10.0
+    ],
+    "d2": [
+     9.1,
+     9.4,
+     9.0,
+     9.6,
+     9.3,
+     9.2,
+     9.8,
+     9.1
+    ],
+    "target": null
+   },
+   "expected": {
+    "power": 0.8162145070291732,
+    "requiredN": 9
+   }
+  },
+  {
+   "id": "mean_two_greater_1.45",
+   "tier": "standard",
+   "inputs": {
+    "category": "mean",
+    "testType": "two",
+    "direction": "greater",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "d1": [
+     9.9,
+     10.4,
+     9.0,
+     10.1,
+     9.6,
+     10.8,
+     9.5,
+     10.2,
+     9.7,
+     10.0
+    ],
+    "d2": [
+     9.1,
+     9.4,
+     9.0,
+     9.6,
+     9.3,
+     9.2,
+     9.8,
+     9.1
+    ],
+    "target": null
+   },
+   "expected": {
+    "power": 0.8980534763406575,
+    "requiredN": 7
+   }
+  },
+  {
+   "id": "mean_two_less_1.45",
+   "tier": "standard",
+   "inputs": {
+    "category": "mean",
+    "testType": "two",
+    "direction": "less",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "d1": [
+     9.9,
+     10.4,
+     9.0,
+     10.1,
+     9.6,
+     10.8,
+     9.5,
+     10.2,
+     9.7,
+     10.0
+    ],
+    "d2": [
+     9.1,
+     9.4,
+     9.0,
+     9.6,
+     9.3,
+     9.2,
+     9.8,
+     9.1
+    ],
+    "target": null
+   },
+   "expected": {
+    "power": 2.4004762150299248e-06,
+    "requiredN": null
+   }
+  },
+  {
+   "id": "variance_one_two-sided_2.55",
+   "tier": "standard",
+   "inputs": {
+    "category": "variance",
+    "testType": "one",
+    "direction": "two-sided",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "d1": [
+     9.9,
+     10.4,
+     9.0,
+     10.1,
+     9.6,
+     10.8,
+     9.5,
+     10.2,
+     9.7,
+     10.0
+    ],
+    "d2": null,
+    "target": 0.1
+   },
+   "expected": {
+    "power": 0.5903957820275114,
+    "requiredN": 18
+   }
+  },
+  {
+   "id": "variance_one_greater_2.55",
+   "tier": "standard",
+   "inputs": {
+    "category": "variance",
+    "testType": "one",
+    "direction": "greater",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "d1": [
+     9.9,
+     10.4,
+     9.0,
+     10.1,
+     9.6,
+     10.8,
+     9.5,
+     10.2,
+     9.7,
+     10.0
+    ],
+    "d2": null,
+    "target": 0.1
+   },
+   "expected": {
+    "power": 0.6753717757391411,
+    "requiredN": 15
+   }
+  },
+  {
+   "id": "variance_one_less_2.55",
+   "tier": "standard",
+   "inputs": {
+    "category": "variance",
+    "testType": "one",
+    "direction": "less",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "d1": [
+     9.9,
+     10.4,
+     9.0,
+     10.1,
+     9.6,
+     10.8,
+     9.5,
+     10.2,
+     9.7,
+     10.0
+    ],
+    "d2": null,
+    "target": 0.1
+   },
+   "expected": {
+    "power": 0.0016404972551245362,
+    "requiredN": null
+   }
+  },
+  {
+   "id": "variance_one_two-sided_0.319",
+   "tier": "standard",
+   "inputs": {
+    "category": "variance",
+    "testType": "one",
+    "direction": "two-sided",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "d1": [
+     9.9,
+     10.4,
+     9.0,
+     10.1,
+     9.6,
+     10.8,
+     9.5,
+     10.2,
+     9.7,
+     10.0
+    ],
+    "d2": null,
+    "target": 0.8
+   },
+   "expected": {
+    "power": 0.5122562974700757,
+    "requiredN": 16
+   }
+  },
+  {
+   "id": "variance_one_greater_0.319",
+   "tier": "standard",
+   "inputs": {
+    "category": "variance",
+    "testType": "one",
+    "direction": "greater",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "d1": [
+     9.9,
+     10.4,
+     9.0,
+     10.1,
+     9.6,
+     10.8,
+     9.5,
+     10.2,
+     9.7,
+     10.0
+    ],
+    "d2": null,
+    "target": 0.8
+   },
+   "expected": {
+    "power": 2.852268171198607e-08,
+    "requiredN": null
+   }
+  },
+  {
+   "id": "variance_one_less_0.319",
+   "tier": "standard",
+   "inputs": {
+    "category": "variance",
+    "testType": "one",
+    "direction": "less",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "d1": [
+     9.9,
+     10.4,
+     9.0,
+     10.1,
+     9.6,
+     10.8,
+     9.5,
+     10.2,
+     9.7,
+     10.0
+    ],
+    "d2": null,
+    "target": 0.8
+   },
+   "expected": {
+    "power": 0.682978738753044,
+    "requiredN": 13
+   }
+  },
+  {
+   "id": "variance_two_two-sided_3.38",
+   "tier": "standard",
+   "inputs": {
+    "category": "variance",
+    "testType": "two",
+    "direction": "two-sided",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "d1": [
+     9.9,
+     10.4,
+     9.0,
+     10.1,
+     9.6,
+     10.8,
+     9.5,
+     10.2,
+     9.7,
+     10.0
+    ],
+    "d2": [
+     9.1,
+     9.4,
+     9.0,
+     9.6,
+     9.3,
+     9.2,
+     9.8,
+     9.1
+    ],
+    "target": null
+   },
+   "expected": {
+    "power": 0.32679786797206956,
+    "requiredN": 24
+   }
+  },
+  {
+   "id": "variance_two_greater_3.38",
+   "tier": "standard",
+   "inputs": {
+    "category": "variance",
+    "testType": "two",
+    "direction": "greater",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "d1": [
+     9.9,
+     10.4,
+     9.0,
+     10.1,
+     9.6,
+     10.8,
+     9.5,
+     10.2,
+     9.7,
+     10.0
+    ],
+    "d2": [
+     9.1,
+     9.4,
+     9.0,
+     9.6,
+     9.3,
+     9.2,
+     9.8,
+     9.1
+    ],
+    "target": null
+   },
+   "expected": {
+    "power": 0.46609658281926575,
+    "requiredN": 19
+   }
+  },
+  {
+   "id": "variance_two_less_3.38",
+   "tier": "standard",
+   "inputs": {
+    "category": "variance",
+    "testType": "two",
+    "direction": "less",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "d1": [
+     9.9,
+     10.4,
+     9.0,
+     10.1,
+     9.6,
+     10.8,
+     9.5,
+     10.2,
+     9.7,
+     10.0
+    ],
+    "d2": [
+     9.1,
+     9.4,
+     9.0,
+     9.6,
+     9.3,
+     9.2,
+     9.8,
+     9.1
+    ],
+    "target": null
+   },
+   "expected": {
+    "power": 0.0008625181424316841,
+    "requiredN": null
+   }
+  },
+  {
+   "id": "variance_two_two-sided_0.296",
+   "tier": "standard",
+   "inputs": {
+    "category": "variance",
+    "testType": "two",
+    "direction": "two-sided",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "d1": [
+     9.1,
+     9.4,
+     9.0,
+     9.6,
+     9.3,
+     9.2,
+     9.8,
+     9.1
+    ],
+    "d2": [
+     9.9,
+     10.4,
+     9.0,
+     10.1,
+     9.6,
+     10.8,
+     9.5,
+     10.2,
+     9.7,
+     10.0
+    ],
+    "target": null
+   },
+   "expected": {
+    "power": 0.3267978679720697,
+    "requiredN": 24
+   }
+  },
+  {
+   "id": "variance_two_greater_0.296",
+   "tier": "standard",
+   "inputs": {
+    "category": "variance",
+    "testType": "two",
+    "direction": "greater",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "d1": [
+     9.1,
+     9.4,
+     9.0,
+     9.6,
+     9.3,
+     9.2,
+     9.8,
+     9.1
+    ],
+    "d2": [
+     9.9,
+     10.4,
+     9.0,
+     10.1,
+     9.6,
+     10.8,
+     9.5,
+     10.2,
+     9.7,
+     10.0
+    ],
+    "target": null
+   },
+   "expected": {
+    "power": 0.000862518142431684,
+    "requiredN": null
+   }
+  },
+  {
+   "id": "variance_two_less_0.296",
+   "tier": "standard",
+   "inputs": {
+    "category": "variance",
+    "testType": "two",
+    "direction": "less",
+    "alpha": 0.05,
+    "powerGoal": 0.8,
+    "d1": [
+     9.1,
+     9.4,
+     9.0,
+     9.6,
+     9.3,
+     9.2,
+     9.8,
+     9.1
+    ],
+    "d2": [
+     9.9,
+     10.4,
+     9.0,
+     10.1,
+     9.6,
+     10.8,
+     9.5,
+     10.2,
+     9.7,
+     10.0
+    ],
+    "target": null
+   },
+   "expected": {
+    "power": 0.4660965828192656,
+    "requiredN": 19
+   }
+  }
+ ]
+}

@@ -7273,7 +7273,7 @@ export const AGENT_REGISTRY = {
             "optional": true
           },
           "power": {
-            "type": "{ power: number, effect: number, effectKind: string, requiredN: number, capExceeded: boolean, goal: number, n: number[], approx: boolean }|null",
+            "type": "{ power: number, effect: number, effectKind: string, requiredN: number|null, capExceeded: boolean, goal: number, n: number[], approx: boolean }|null",
             "help": "",
             "optional": true
           },

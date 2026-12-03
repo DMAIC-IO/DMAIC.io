@@ -94,6 +94,7 @@
   "varianceRatio": "Varianz-Verhältnis",
   "powerGoal": "Power-Ziel",
   "requiredN": "Benötigtes n",
+  "againstDirection": "Der Effekt liegt nicht in der gewählten Testrichtung. Damit erreicht kein Stichprobenumfang die gewünschte Power.",
   "perGroup": "je Gruppe",
   "status": "Status",
   "achieved": "Erreicht",

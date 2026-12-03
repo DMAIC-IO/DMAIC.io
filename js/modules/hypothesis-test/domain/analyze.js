@@ -113,7 +113,7 @@ import { simultaneousPairwise, bonferroniPairwise } from './posthoc.js';
  *   nur k; `rows` nur bei der einfaktoriellen ANOVA (Fisher), `summary` nur Fisher- und Welch-Weg
  * @property {Numeric} numeric  wie heute
  * @property {{ test: TestOutcome, titleKey: string, noteKey: string, twoSidedSuffix: boolean }|null} secondary
- * @property {{ power: number, effect: number, effectKind: string, requiredN: number, capExceeded: boolean, goal: number, n: number[], approx: boolean }|null} power
+ * @property {{ power: number, effect: number, effectKind: string, requiredN: number|null, capExceeded: boolean, goal: number, n: number[], approx: boolean }|null} power
  * @property {{ methodName: string, algoId: string|null, simultaneous: boolean, isRank: boolean, m: number,
  *   comparisons: { i: number, j: number, p: number|null, pAdj: number, ci: [number, number]|null, equal: boolean }[],
  *   letters: string[] }|null} pairwise

@@ -142,7 +142,7 @@ import { algoIdOf } from '../domain/analyze.js';
  * @typedef {object} PowerInfo
  * @property {string} goalPct  Ziel-Teststärke in Prozent
  * @property {string} goalBoxClass  Darstellungsklasse
- * @property {string} requiredLine  benötigter Stichprobenumfang
+ * @property {string} requiredLine  benötigter Stichprobenumfang oder warum keiner ausreicht
  * @property {Metric[]} metrics  Power, n, Effekt, α
  * @property {string} note  Hinweis zur Näherung, sonst leer
  */
@@ -530,9 +530,12 @@ function powerInfo(pw, alpha, t, tip, lang) {
   const two = pw.n.length > 1;
   const goalPct = f(pw.goal * 100, 0);
   const goalReached = pw.power >= pw.goal;
-  const nDisplay = `${pw.capExceeded ? '> ' : ''}${formatNumber(pw.requiredN, lang)}`;
-  const requiredLine = `${t('requiredN')}${two ? ` (${t('perGroup')})` : ''}: ${nDisplay}`
-    + ` — ${goalReached ? `✓ ${t('achieved')}` : `✗ ${t('notAchieved')}`}`;
+  let requiredLine = t('againstDirection');
+  if (pw.requiredN !== null) {
+    const nDisplay = `${pw.capExceeded ? '> ' : ''}${formatNumber(pw.requiredN, lang)}`;
+    requiredLine = `${t('requiredN')}${two ? ` (${t('perGroup')})` : ''}: ${nDisplay}`
+      + ` — ${goalReached ? `✓ ${t('achieved')}` : `✗ ${t('notAchieved')}`}`;
+  }
 
   return {
     goalPct,
