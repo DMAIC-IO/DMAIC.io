@@ -150,6 +150,7 @@ function createController(root, def, host, env) {
       return;
     }
     const [name, args] = def.toCommand.call(run.h, run.from, to);
+    const focused = doc.activeElement;
     try {
       env.execute(name, args);
     } catch (err) {
@@ -158,7 +159,7 @@ function createController(root, def, host, env) {
       return;
     }
     say('dropped', { position });
-    if (run.source === 'keyboard') restoreFocus(root, def, run, to);
+    if (run.source === 'keyboard') restoreFocus(root, def, run, to, focused);
   }
 
   return {
@@ -276,14 +277,20 @@ function createController(root, def, host, env) {
 /**
  * Nach dem Kommando den Griff wieder fokussieren (Spec C §4.3): erst über
  * `data-id` des Quellelements, sonst über Gruppe und Index der Zielposition.
- * Wartet Mikrotask plus Frame, damit das Modul neu gerendert hat.
+ * Wartet Mikrotask plus Frame, damit das Modul neu gerendert hat. Liegt der
+ * Fokus dann auf einem anderen Element als vor dem Kommando, hat der Nutzer
+ * ihn weitergesetzt; er bleibt dort.
  * @param {HTMLElement} root @param {Readonly<object>} def
  * @param {{ sourceId: string|null, edge: string|null }} run @param {object} to
+ * @param {Element|null} focused Fokus vor dem Kommando
  * @returns {void}
  */
-function restoreFocus(root, def, run, to) {
+function restoreFocus(root, def, run, to, focused) {
   const find = () => {
     if (!root.isConnected) return;
+    const doc = root.ownerDocument;
+    const now = doc.activeElement;
+    if (now && now !== doc.body && now !== focused) return;
     let scope = null;
     if (run.sourceId !== null) {
       scope = [...root.querySelectorAll('[data-id]')].find((n) => n.dataset.id === run.sourceId) ?? null;

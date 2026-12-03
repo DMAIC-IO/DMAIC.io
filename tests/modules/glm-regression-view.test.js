@@ -432,6 +432,9 @@ suite('glm-regression: Viewmodel im Browser', () => {
     await until(() => text(h.q('[data-ref="model-status"]')) === tr('modelSaved'));
     assertEqual(text(h.q('[data-action="save-as-model"]')), tr('updateModel'));
     assertTrue(h.notes.some((n) => n.type === 'success' && n.message === tr('modelSaved')));
+    // Saving again in the same millisecond changes nothing, hence adds no undo step.
+    const savedAt = vm.model.modelRecord.updatedAt;
+    await until(() => new Date().toISOString() > savedAt);
     const again = await vm._asyncTaskHost.start('saveAsModel', {});
     assertEqual(again.status, 'done');
     assertEqual(again.value, id);

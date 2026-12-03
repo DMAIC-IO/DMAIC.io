@@ -204,6 +204,17 @@ suite('interaction/keyboard — Ein-Schritt-Kürzel', () => {
     assertEqual(document.activeElement, s.btn('x'));
   });
 
+  test('a focus the user moved on in the meantime stays where it is', async () => {
+    const s = setup({
+      execute() { renderLists(s.root, { a: ['y', 'x', 'z'], b: ['w'] }); },
+    });
+    s.btn('x').focus();
+    key(s.btn('x'), 'ArrowDown', { altKey: true });
+    s.btn('w').focus();
+    await frame();
+    assertEqual(document.activeElement, s.btn('w'));
+  });
+
   test('resize: Alt+Shift+↓ verschiebt die Endkante, Alt+↓ nicht', () => {
     const root = document.createElement('div');
     root.style.cssText = 'position:fixed;left:0;top:0;';
