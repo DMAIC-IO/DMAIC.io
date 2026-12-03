@@ -8,6 +8,8 @@
  * (Altform `_computeContour`); die übrigen stehen auf den Festwerten.
  */
 import { optimizeResponses, buildResponseSurface } from '../../../engines/response-optimization-engine.js';
+import { factorsOf } from './models.js';
+import { basisOf } from './stale.js';
 
 /** Rasterpunkte je Achse der Wirkungsfläche (wie die Altform). */
 export const CONTOUR_GRID = 28;
@@ -21,17 +23,18 @@ export const CONTOUR_GRID = 28;
 
 /**
  * Die gewählten Modelle gemeinsam optimieren. Wirft, wenn die Engine scheitert.
- * @param {ModelRecord[]} models in Optimierungsreihenfolge, mindestens eines
+ * @param {ModelRecord[]} records in Optimierungsreihenfolge, mindestens eines
  * @param {Record<string, SpecEntry>} specs wirksame Vorgaben je Modell-id
- * @returns {{ modelRefs: string[], result: OptResult }}
+ * @returns {{ modelRefs: string[], result: OptResult, basis: import('./stale.js').Basis }}
  */
-export function optimize(models, specs) {
+export function optimize(records, specs) {
+  const models = records.map((m) => ({ ...m, factorSpec: factorsOf(m) }));
   if (models.length === 0) throw new Error('optimize needs at least one model');
   const desirSpecs = models.map((m) => {
     const s = specs[m.id];
     return { kind: s.kind, lower: s.lower, upper: s.upper, target: s.target, weight: s.weight ?? 1 };
   });
-  const factorSpec = /** @type {Array<{ name: string, low?: number|null, high?: number|null }>} */ (models[0].factorSpec ?? []);
+  const { factorSpec } = models[0];
   /** @type {Array<[number, number]>} */
   const factorBounds = factorSpec.map((f) => [f.low ?? -1, f.high ?? 1]);
   const factorNames = factorSpec.map((f) => f.name);
@@ -47,6 +50,7 @@ export function optimize(models, specs) {
       modelNames: models.map((m) => m.name),
       iter: r.iter,
     },
+    basis: basisOf(records, specs),
   };
 }
 

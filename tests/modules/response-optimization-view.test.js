@@ -347,6 +347,32 @@ suite('response-optimization: Viewmodel im Browser', () => {
     assertEqual(h.q('[data-ref="contour-host"]'), null);
   });
 
+  test('changed specification after a run: notice and marked exports until the next run', async () => {
+    const h = await mount(saved({ specs: { m1: { selected: true } } }), { owners: { r1: { state: owner(rec('m1')) } } });
+    const vm = h.vm();
+    await until(() => startBtn(h) !== null && !startBtn(h).disabled);
+    startBtn(h).click();
+    await until(() => h.q('[data-ref="contour-host"]') !== null);
+    assertEqual(h.q('[data-ref="result-stale"]'), null);
+    assertEqual(vm.optimumTableExport().title, tr('optimumPoint'));
+    type(field(h, 'm1', 'upper'), '20');
+    await until(() => h.q('[data-ref="result-stale"]') !== null);
+    assertEqual(text(h.q('[data-ref="result-stale"]')), tr('resultStaleSpecs'));
+    assertEqual(vm.optimumTableExport().title, tr('outdatedTitle', { title: tr('optimumPoint') }));
+    assertTrue(h.q('[data-ref="contour-host"]') !== null, 'the surface does not depend on the specifications');
+    startBtn(h).click();
+    await until(() => h.q('[data-ref="result-stale"]') === null);
+    assertEqual(h.q('[data-ref="result-stale"]'), null);
+  });
+
+  test('a limit beyond the range of the data blocks the start with its reason', async () => {
+    const h = await mount(saved({ specs: { m1: { selected: true } } }), { owners: { r1: { state: owner(rec('m1')) } } });
+    await until(() => startBtn(h) !== null && !startBtn(h).disabled);
+    type(field(h, 'm1', 'lower'), '50');
+    await until(() => startBtn(h).disabled);
+    assertEqual(text(h.q('[data-ref="diagnostic"] li')), tr('boundsOrder', { name: 'Modell m1', lower: '50', upper: '9' }));
+  });
+
   test('Tabellenexport: Optimum und Vorhersagen mit Rohwerten, ohne Ergebnis null', async () => {
     const opt = { modelRefs: ['m1'], result: { xOpt: [1.23456789, 'hoch'], yPredictions: [9.87654321], dPerResponse: [0.123456], D: 0.5, factorNames: ['A', 'B'], modelNames: ['Modell m1'], iter: 2 } };
     const h = await mount(saved({ specs: { m1: { selected: true } }, optimization: opt }), { owners: { r1: { state: owner(rec('m1')) } } });
@@ -354,13 +380,14 @@ suite('response-optimization: Viewmodel im Browser', () => {
     await until(() => h.q('[data-ref="optimum-table"]') !== null);
     assertTrue(h.q('[x-table-export="optimumTableExport"] table[data-ref="optimum-table"]') !== null, 'Optimum ohne x-table-export');
     assertTrue(h.q('[x-table-export="predictionTableExport"] table[data-ref="prediction-table"]') !== null, 'Vorhersagen ohne x-table-export');
+    // The stored numbers do not belong to the model: the titles say so.
     assertDeepEqual(plain(vm.optimumTableExport()), {
-      title: tr('optimumPoint'),
+      title: tr('outdatedTitle', { title: tr('optimumPoint') }),
       columns: [{ label: tr('factor'), type: 'text' }, { label: tr('value'), type: 'text' }],
       rows: [['A', 1.23456789], ['B', 'hoch']],
     });
     assertDeepEqual(plain(vm.predictionTableExport()), {
-      title: tr('predictions'),
+      title: tr('outdatedTitle', { title: tr('predictions') }),
       columns: [{ label: tr('model'), type: 'text' }, { label: tr('prediction'), type: 'numeric' }, { label: tr('individualD'), type: 'numeric' }],
       rows: [['Modell m1', 9.87654321, 0.123456]],
     });

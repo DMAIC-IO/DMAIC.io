@@ -51,6 +51,9 @@ const listOr = (v) => (Array.isArray(v) ? v : []);
 /** Die Wunschfunktionen und ihre Texte. */
 const KIND_LABELS = Object.freeze({ max: 'goalMax', min: 'goalMin', target: 'goalTarget' });
 
+/** Texts for the reasons of an outdated optimum. */
+const STALE_TEXTS = Object.freeze({ modelMissing: 'resultStale', modelsChanged: 'resultStaleModels', specsChanged: 'resultStaleSpecs' });
+
 export default createModule({
   descriptor,
   Model: State,
@@ -152,7 +155,7 @@ export default createModule({
         /** Die Wirkungsfläche des ersten Modells des Optimums; `null` ohne. */
         contour() {
           const opt = this.model.optimization;
-          if (!opt || this.resultStale === true) return null;
+          if (!opt || this.resultStaleReason === 'modelMissing' || this.resultStaleReason === 'modelsChanged') return null;
           const first = opt.modelRefs[0];
           const record = readOwners(ctx.source).records.find((r) => r.id === first);
           return contourOf(record, /** @type {any} */ (opt.result), {
@@ -239,7 +242,7 @@ export default createModule({
       get reasonTexts() {
         const models = this.modelList;
         const ids = selectedIdsOf(plain(this.model.specs), models.map((m) => m.id));
-        return diagnose(ids, models).map((r, i) => ({ key: `${i}:${r.type}:${r.name}`, text: reasonText(r, this.t, lang()) }));
+        return diagnose(ids, models, /** @type {Record<string, Spec>} */ (plain(this.effectiveSpecs))).map((r, i) => ({ key: `${i}:${r.type}:${r.name}`, text: reasonText(r, this.t, lang()) }));
       },
       /** Es gibt Sperrgründe. */
       get hasReasons() { return this.reasonTexts.length > 0; },
@@ -259,8 +262,16 @@ export default createModule({
       },
       /** Es gibt ein Optimum. */
       get hasResult() { return this.resultValue !== null; },
-      /** Ein Modell des Optimums fehlt. */
-      get staleText() { return this.resultStale === true ? this.t('resultStale') : ''; },
+      /** Why the optimum is outdated, as a text; empty when it is current. */
+      get staleText() {
+        const key = STALE_TEXTS[/** @type {keyof typeof STALE_TEXTS} */ (this.resultStaleReason)];
+        return key ? this.t(key) : '';
+      },
+      /**
+       * Title of an exported result table; names an outdated result as such.
+       * @param {string} title @returns {string}
+       */
+      exportTitle(title) { return this.staleText ? this.t('outdatedTitle', { title }) : title; },
       /** Klasse der Kennzahl D. */
       get dClassName() { return dClass(this.resultValue?.D); },
       /** D mit drei Stellen. */
@@ -281,7 +292,7 @@ export default createModule({
         const rows = (r.factorNames ?? []).map((name, i) => [name, rawCell(r.xOpt[i])]);
         const numeric = rows.every(([, v]) => v === null || typeof v === 'number');
         return {
-          title: this.t('optimumPoint'),
+          title: this.exportTitle(this.t('optimumPoint')),
           columns: [{ label: this.t('factor'), type: 'text' }, { label: this.t('value'), type: numeric ? 'numeric' : 'text' }],
           rows,
         };
@@ -295,7 +306,7 @@ export default createModule({
         const r = this.resultValue;
         if (!r) return null;
         return {
-          title: this.t('predictions'),
+          title: this.exportTitle(this.t('predictions')),
           columns: [
             { label: this.t('model'), type: 'text' },
             { label: this.t('prediction'), type: 'numeric' },

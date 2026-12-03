@@ -3,9 +3,9 @@
  * (domain/analyze.js).
  *
  * Die vollständigen Zeilen der gewählten Spalten an die Engine
- * `computeHotellingT2`, genau wie das Altmodul sie aufrief: Phase I über die
- * ersten `baselineCount` Zeilen (nur wenn größer als die Zahl der Variablen,
- * sonst alle), Phase-II-Grenze aus der F-Verteilung. Rein: keine Übersetzung,
+ * `computeHotellingT2`: Phase I über die ersten `baselineCount` Zeilen (ohne
+ * Angabe alle, unter `minRowsOf` ein Grund statt einer Rechnung); die Zeilen
+ * der Phase I gegen ihre eigene Grenze, spätere gegen die der Phase II. Rein: keine Übersetzung,
  * keine Formatierung; Fehler sind Gründe (i18n-Schlüssel), keine Texte. Die
  * Rechnung ist billig (Median 3,7 ms bei n = 10 000 und p = 10), darum
  * `derived`; `analyze` merkt sich die letzte Eingabe, damit alle Ableitungen
@@ -13,6 +13,13 @@
  */
 import { computeHotellingT2 } from '../../../engines/multivariate-chart-engine.js';
 import { finiteOrNull, zipPoints } from '../../../core/agent/agent-results.js';
+
+/**
+ * The rows the baseline needs for p variables: with fewer, T² is the same for
+ * every row and no limit exists.
+ * @param {number} p @returns {number}
+ */
+export const minRowsOf = (p) => p + 2;
 
 /** Unter zwei Variablen rechnet das Modul nicht. */
 export const MIN_VARIABLES = 2;
@@ -30,17 +37,18 @@ export const ENGINE_ERROR_CODES = Object.freeze(['singular', 'tooFewObservations
  * @property {number} p  Variablen
  * @property {number} m  Zeilen der Phase I
  * @property {number|null} cl  Mittellinie der T²-Karte
- * @property {number|null} ucl  obere Eingriffsgrenze der T²-Karte
+ * @property {number|null} ucl  geltende obere Eingriffsgrenze (`limitOf`)
+ * @property {number|null} uclBaseline  Grenze für die Zeilen der Phase I
  * @property {Array<number|null>} mean  Mittelwert je Variable, Phase I
  * @property {Array<Array<number|null>>} covariance  Kovarianzmatrix, Phase I
- * @property {number[]} signals  Zeilen über der Grenze
+ * @property {number[]} signals  Zeilen über der Grenze ihrer Phase
  */
 
 /**
  * Eine vollständige Zeile in Datenfolge.
  * @typedef {object} Point
  * @property {number|null} t2  der T²-Wert der Zeile
- * @property {boolean} signal  über der oberen Eingriffsgrenze
+ * @property {boolean} signal  über der Eingriffsgrenze ihrer Phase
  */
 
 /**
@@ -55,10 +63,10 @@ export const ENGINE_ERROR_CODES = Object.freeze(['singular', 'tooFewObservations
  */
 
 /**
- * Was `analyze` liefert: Ergebnis oder Fehlergrund (`p` nur bei
- * `errTooFewRows`, der Text setzt es ein).
+ * Was `analyze` liefert: Ergebnis oder Fehlergrund (`n` vorhandene Zeilen und
+ * `p` nur bei `errTooFewRows` und `err_baselineTooSmall`, der Text setzt sie ein).
  * @typedef {{ status: 'ok', fit: Fit, n: number }
- *   | { status: 'error', reason: Reason, p?: number }} Analysis
+ *   | { status: 'error', reason: Reason, n?: number, p?: number }} Analysis
  */
 
 /**
@@ -98,23 +106,12 @@ export function inputRows(model, read) {
 }
 
 /**
- * Die Länge der Phase I, die an die Engine geht: `baselineCount`, wenn größer
- * als die Zahl der Variablen, sonst `undefined` (alle Zeilen; wie die Altform).
- * @param {{ columnRefs: readonly object[], baselineCount: number|null }} model
- * @returns {number|undefined}
- */
-export function baselineEndOf(model) {
-  const p = model.columnRefs.length;
-  return model.baselineCount && model.baselineCount > p ? model.baselineCount : undefined;
-}
-
-/**
- * Was aus dem Model an die Engine geht: α, die wirksame Phase-I-Länge und p.
+ * Was aus dem Model an die Engine geht: α, die Phase-I-Länge und p.
  * @param {{ columnRefs: readonly object[], alpha: number, baselineCount: number|null }} model
  * @returns {AnalyzeOptions}
  */
 export function optionsOf(model) {
-  return { alpha: model.alpha, baselineEnd: baselineEndOf(model), p: model.columnRefs.length };
+  return { alpha: model.alpha, baselineEnd: model.baselineCount ?? undefined, p: model.columnRefs.length };
 }
 
 /** @param {readonly number[][]} a @param {readonly number[][]} b @returns {boolean} */
@@ -178,7 +175,8 @@ const finite = (v) => typeof v === 'number' && Number.isFinite(v);
  */
 export function analyzeWith(engine, rows, { alpha, baselineEnd, p }) {
   if (rows === null) return null;
-  if (rows.length <= p) return { status: 'error', reason: 'errTooFewRows', p };
+  if (rows.length < minRowsOf(p)) return { status: 'error', reason: 'errTooFewRows', n: rows.length, p };
+  if (baselineEnd !== undefined && baselineEnd < minRowsOf(p)) return { status: 'error', reason: 'err_baselineTooSmall', n: baselineEnd, p };
   runs += 1;
   /** @type {Fit} */
   let fit;
@@ -190,12 +188,19 @@ export function analyzeWith(engine, rows, { alpha, baselineEnd, p }) {
     console.warn('multivariate-control-chart: computeHotellingT2', e);
     return { status: 'error', reason: 'errCompute' };
   }
-  if (!fit.t2.every(finite) || !finite(fit.cl) || !finite(fit.ucl)) {
-    console.warn('multivariate-control-chart: nicht endliche T²-Werte oder Grenzen', { cl: fit.cl, ucl: fit.ucl });
+  if (!fit.t2.every(finite) || !finite(fit.cl) || !finite(fit.ucl) || !finite(fit.uclBaseline)) {
+    console.warn('multivariate-control-chart: nicht endliche T²-Werte oder Grenzen', { cl: fit.cl, ucl: fit.ucl, uclBaseline: fit.uclBaseline });
     return { status: 'error', reason: 'errCompute' };
   }
   return { status: 'ok', fit, n: rows.length };
 }
+
+/**
+ * The limit that counts for the next row: Phase II once rows follow the
+ * baseline, otherwise that of the baseline itself.
+ * @param {Fit} fit @param {number} n complete rows @returns {number}
+ */
+export const limitOf = (fit, n) => (n > fit.m ? fit.ucl : fit.uclBaseline);
 
 /**
  * Das Ergebnis in der Form von `read().result` der Altform; keine Funktionen,
@@ -211,7 +216,8 @@ export function resultOf(analysis) {
     p: r.p,
     m: r.m,
     cl: finiteOrNull(r.cl),
-    ucl: finiteOrNull(r.ucl),
+    ucl: finiteOrNull(limitOf(r, n)),
+    uclBaseline: finiteOrNull(r.uclBaseline),
     mean: r.mean.map(finiteOrNull),
     covariance: r.cov.map((row) => row.map(finiteOrNull)),
     signals: [...r.signals],

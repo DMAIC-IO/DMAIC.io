@@ -65,6 +65,21 @@ export function yRangeOf(record) {
 }
 
 /**
+ * The factors of a model in the order its equation expects the settings: the
+ * predictors of `spec`, each with its limits from `factorSpec` by name. A
+ * record without predictors keeps `factorSpec`. The app writes both lists in
+ * one order; a foreign record may not.
+ * @param {Record<string, any>} record
+ * @returns {Array<{ name: string, low?: number|null, high?: number|null }>}
+ */
+export function factorsOf(record) {
+  const factorSpec = Array.isArray(record?.factorSpec) ? record.factorSpec : [];
+  const predictors = record?.spec?.predictors;
+  if (!Array.isArray(predictors) || predictors.length === 0) return factorSpec;
+  return predictors.map((p) => factorSpec.find((f) => f?.name === p.id) ?? { name: String(p.id) });
+}
+
+/**
  * Die Saat einer Vorgabe aus den Modelldaten (Altform `reconcileSpecs`).
  * @param {[number, number]} yRange
  * @returns {SpecEntry}

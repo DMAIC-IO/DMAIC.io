@@ -15,7 +15,12 @@
         },
         {
           "type": "definition",
-          "term": "Eingriffsgrenze (Phase II, Einzelwerte)",
+          "term": "Eingriffsgrenze der Baseline (Phase I)",
+          "content": "UCL = (m−1)²/m · B_{α, p/2, (m−p−1)/2} mit dem Beta-Quantil. Sie gilt für die Zeilen, aus denen Mittelwert und Kovarianz stammen, und liegt niedriger als die Grenze für neue Werte."
+        },
+        {
+          "type": "definition",
+          "term": "Eingriffsgrenze für neue Werte (Phase II)",
           "content": "UCL = (p(m+1)(m−1)) / (m²−mp) · F_{α, p, m−p}, wobei m = Vorlauf-Stichprobengröße, p = Anzahl Merkmale, α = Falsch-Alarm-Wahrscheinlichkeit (üblich 0,0027 als 3σ-Äquivalent)."
         },
         {
@@ -35,7 +40,7 @@
         {
           "type": "definition",
           "term": "Zu kleines m",
-          "content": "Mit m ≤ p ist die Kovarianzmatrix nicht invertierbar. Faustregel: m sollte mindestens das 5-Fache von p sein, besser 10-Fache."
+          "content": "Mit m < p + 2 gibt es kein Ergebnis: Alle Zeilen hätten denselben T²-Wert, oder die Kovarianzmatrix ist nicht invertierbar. Faustregel: m sollte mindestens das 5-Fache von p sein, besser 10-Fache."
         },
         {
           "type": "definition",

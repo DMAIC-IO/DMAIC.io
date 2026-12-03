@@ -7,8 +7,12 @@
  *
  *   T²_i = (x_i - x̄)' S⁻¹ (x_i - x̄)
  *
- * Phase II UCL (individuals, m baseline observations, p variables):
- *   UCL = (p (m + 1) (m − 1)) / (m² − m·p) · F_{α, p, m − p}
+ * Two limits for individuals (m baseline observations, p variables), as in
+ * R qcc `limits.T2.single` (Tracy, Young, Mason 1992):
+ *   Phase I, the baseline rows themselves:
+ *     UCL = (m − 1)² / m · B_{α, p/2, (m − p − 1)/2}
+ *   Phase II, rows after the baseline:
+ *     UCL = (p (m + 1) (m − 1)) / (m² − m·p) · F_{α, p, m − p}
  *
  * For typical SPC the α = 0.0027 (3-sigma equivalent) tail is used.
  *
@@ -98,14 +102,15 @@ function quadForm(x, A) {
 /**
  * @typedef {Object} HotellingT2Result
  * @property {number[]} t2          — T² statistic per observation
- * @property {number} ucl           — Phase II control limit
+ * @property {number} ucl           — Phase II control limit, for rows after the baseline
+ * @property {number} uclBaseline   — Phase I control limit, for the baseline rows
  * @property {number} cl            — informational center (mean of T² ≈ p·(m-1)/(m-p))
  * @property {number[]} mean        — column means
  * @property {number[][]} cov       — sample covariance matrix
  * @property {number[][]} covInv    — inverse covariance
  * @property {number} m             — baseline sample size used to estimate S
  * @property {number} p             — number of variables
- * @property {number[]} signals     — indices where T²_i > UCL
+ * @property {number[]} signals     — indices where T²_i exceeds the limit of its phase
  */
 
 /**
@@ -114,7 +119,7 @@ function quadForm(x, A) {
  * @param {Object} [options]
  * @param {number} [options.alpha=0.0027] — type-I error for the UCL
  * @param {number} [options.baselineEnd]  — number of preliminary rows used to
- *   estimate mean+cov; defaults to all rows
+ *   estimate mean+cov, at least p + 2; defaults to all rows
  * @returns {HotellingT2Result}
  */
 export function computeHotellingT2(data, options = {}) {
@@ -131,13 +136,11 @@ export function computeHotellingT2(data, options = {}) {
     }
   }
   const alpha = options.alpha ?? ALPHA_DEFAULT;
-  const blEnd = options.baselineEnd && options.baselineEnd > p
-    ? Math.min(options.baselineEnd, data.length)
-    : data.length;
-  const baseline = data.slice(0, blEnd);
+  const baseline = data.slice(0, options.baselineEnd ?? data.length);
   const m = baseline.length;
-  if (m <= p) {
-    throw Object.assign(new Error('computeHotellingT2: baseline size m must exceed number of variables p'), { code: 'baselineTooSmall' });
+  // With m = p + 1 every baseline row has the same T², whatever the data.
+  if (m < p + 2) {
+    throw Object.assign(new Error('computeHotellingT2: baseline size m must be at least p + 2'), { code: 'baselineTooSmall' });
   }
 
   const { mean, cov } = covariance(baseline);
@@ -152,19 +155,22 @@ export function computeHotellingT2(data, options = {}) {
   const fCrit = fQuantile(1 - alpha, p, m - p);
   const factor = (p * (m + 1) * (m - 1)) / (m * m - m * p);
   const ucl = factor * fCrit;
+  // Phase I UCL: the beta quantile, taken from the F quantile
+  const fBase = fQuantile(1 - alpha, p, m - p - 1);
+  const uclBaseline = ((m - 1) ** 2 / m) * (Number.isFinite(fBase) ? (p * fBase) / (p * fBase + m - p - 1) : 1);
   const cl = (p * (m - 1)) / (m - p);  // expected mean of T² under H0
 
   const signals = [];
-  for (let i = 0; i < t2.length; i++) if (t2[i] > ucl) signals.push(i);
+  for (let i = 0; i < t2.length; i++) if (t2[i] > (i < m ? uclBaseline : ucl)) signals.push(i);
 
-  return { t2, ucl, cl, mean, cov, covInv, m, p, signals };
+  return { t2, ucl, uclBaseline, cl, mean, cov, covInv, m, p, signals };
 }
 
 // ── Unified Dispatcher ───────────────────────────────────────────────
 
 /**
  * Unified dispatcher.
- *   "hotelling-t2" → flat {t2.ucl, t2.cl, t2.signal_count, t2.first, t2.last, t2.max}
+ *   "hotelling-t2" → flat {t2.ucl, t2.ucl_baseline, t2.cl, t2.signal_count, t2.first, t2.last, t2.max}
  *
  * @param {Object} inputs
  * @param {"hotelling-t2"} inputs.mode
@@ -187,6 +193,7 @@ export function analyze(inputs) {
   const max = r.t2.reduce((a, b) => Math.max(a, b), -Infinity);
   return {
     't2.ucl':          r.ucl,
+    't2.ucl_baseline': r.uclBaseline,
     't2.cl':           r.cl,
     't2.signal_count': r.signals.length,
     't2.first':        r.t2[0],

@@ -18,6 +18,9 @@ import {
 import { diagnose } from '../../js/modules/response-optimization/domain/diagnose.js';
 import { modelRecord } from '../helpers/model-record.js';
 
+/** Usable specifications for a model. @param {{ id: string }} m */
+const SPECS = (m) => ({ [m.id]: { selected: true, kind: /** @type {const} */ ('max'), lower: 0, upper: 1, target: 0.5, weight: 1 } });
+
 /** Ein Datensatz als Eingabe von `diagnose` (wie `derived models` der Optimierung). */
 function diagnoseModel(m) {
   return { id: m.id, name: m.name, rSqAdj: m.rSqAdj, lofPValue: m.lofPValue, factorNames: m.factorSpec.map(f => f.name) };
@@ -73,7 +76,7 @@ suite('Pipeline — LoF gates the optimiser', () => {
     // diagnose() returns structured { type, name, value } objects; the module
     // formats them with i18n. The test only needs to verify that a lackOfFit
     // reason is emitted for the right model.
-    const reasons = diagnose([model.id], [diagnoseModel(model)]);
+    const reasons = diagnose([model.id], [diagnoseModel(model)], SPECS(model));
     if (!Array.isArray(reasons) || reasons.length === 0) {
       throw new Error(`expected at least one blocking reason, got ${JSON.stringify(reasons)}`);
     }
@@ -97,7 +100,7 @@ suite('Pipeline — LoF gates the optimiser', () => {
       rSqAdj: 0.95,                  // above MIN_R2_ADJ
       lofPValue: null,                // ← undecidable
     });
-    const reasons = diagnose([clean.id], [diagnoseModel(model), diagnoseModel(clean)]);
+    const reasons = diagnose([clean.id], [diagnoseModel(model), diagnoseModel(clean)], SPECS(clean));
     assertEqual(reasons.length, 0, `expected no blocking reasons, got ${JSON.stringify(reasons)}`);
   });
 });

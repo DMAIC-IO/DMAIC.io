@@ -7,6 +7,7 @@
  * endlich) und Darstellungsklassen. Rechnet nichts.
  */
 import { formatNumber } from '../../../core/number-format.js';
+import { limitOf } from '../domain/analyze.js';
 
 /** @typedef {import('../domain/analyze.js').Fit} Fit */
 /** @typedef {(key: string, params?: Record<string, unknown>) => string} Translate */
@@ -20,7 +21,8 @@ export function fmt(v, lang) {
 }
 
 /**
- * Die drei Kacheln der KPI-Leiste: UCL mit α, Variablen mit der Länge der
+ * Die drei Kacheln der KPI-Leiste: UCL mit α (und der Grenze der Baseline,
+ * sobald Zeilen nach ihr kommen), Variablen mit der Länge der
  * Phase I, Signale von allen vollständigen Zeilen.
  * @param {Fit} fit Rohergebnis der Engine
  * @param {number} n vollständige Zeilen
@@ -31,9 +33,10 @@ export function fmt(v, lang) {
  */
 export function kpiOf(fit, n, alpha, t, lang) {
   const signals = fit.signals.length;
+  const a = formatNumber(alpha, lang);
   return {
-    uclText: fmt(fit.ucl, lang),
-    alphaText: t('statAlpha', { a: formatNumber(alpha, lang) }),
+    uclText: fmt(limitOf(fit, n), lang),
+    alphaText: n > fit.m ? t('statAlphaBaseline', { a, ucl: fmt(fit.uclBaseline, lang) }) : t('statAlpha', { a }),
     pText: String(fit.p),
     baselineText: t('statBaseline', { m: fit.m }),
     signals,
@@ -69,25 +72,34 @@ export function chartTitleOf(names, t) {
 /**
  * Konfiguration des Regelkarten-Widgets: T² je vollständiger Zeile, CL und
  * UCL als einelementige Liste („ein Wert gilt für alle Punkte“), LCL und σ 0,
- * die Signale sortiert und ohne Doppelte. Farben sind Vorgaben des Typs.
- * @param {Fit} fit @param {Translate} t
+ * die Signale sortiert und ohne Doppelte. Folgen Zeilen auf die Baseline,
+ * trennt eine Linie die Phasen; die Legende nennt die Linie ihrer Grenze.
+ * Farben sind Vorgaben des Typs.
+ * @param {Fit} fit @param {Translate} t @param {string} lang
  * @returns {object}
  */
-export function chartConfig(fit, t) {
+export function chartConfig(fit, t, lang) {
+  const n = fit.t2.length;
+  const split = n > fit.m;
   return {
     title: '',
     showTitle: false,
-    showLegend: false,
+    showLegend: split,
     xLabel: t('xLabelSample'),
     yLabel: t('yLabel_t2'),
     values: [...fit.t2],
     cl: [fit.cl],
-    ucl: [fit.ucl],
+    ucl: [limitOf(fit, n)],
     lcl: [0],
     sigma: [0],
     violationIndices: [...new Set(fit.signals)].sort((a, b) => a - b),
     usl: null,
     lsl: null,
     showZones: false,
+    baselineEnd: split ? fit.m : null,
+    moduleRefLines: split ? [{
+      dir: 'h', value: fit.uclBaseline, dash: 'dot', width: 1, color: 'var(--color-error)',
+      label: t('lineBaselineUcl', { ucl: formatNumber(fit.uclBaseline, lang, { decimals: 2 }) }),
+    }] : [],
   };
 }

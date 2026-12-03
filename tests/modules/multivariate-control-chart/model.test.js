@@ -42,11 +42,11 @@ const legacy = () => State.fromJSON({ columnRefs: [ref('druck'), ref('temp'), re
 const derived = (m, names) => evaluateDerived(m, SRC, names, T);
 
 suite('multivariate-control-chart: Model — Schema und Vorgaben', () => {
-  test('Spaltenfeld: Liste numerischer Bezüge ab drei Werten, Einträge nicht nullbar', () => {
+  test('Spaltenfeld: Liste numerischer Bezüge ab vier Werten, Einträge nicht nullbar', () => {
     const c = State.schema.fields.columnRefs;
     assertEqual(c.kind, 'list');
     assertDeepEqual([...c.item.types], ['numeric']);
-    assertEqual(c.item.minCount, 3);
+    assertEqual(c.item.minCount, 4);
     assertEqual(c.item.nullable, false);
   });
 
@@ -185,7 +185,8 @@ suite('multivariate-control-chart: Model — Ableitungen', () => {
     m.baselineCount = null;
     const r = derived(m, ['result']).result;
     assertEqual(r.m, 30);
-    assert(r.ucl > 18.254249708826574, 'kleineres α hebt die Grenze');
+    assertEqual(r.ucl, r.uclBaseline, 'all rows are baseline');
+    assertDeepClose(r.ucl, 11.611862314768146);
   });
 
   test('result: null unter zwei Bezügen und bei gelöschter Spalte; der Bezug bleibt', () => {
@@ -206,7 +207,7 @@ suite('multivariate-control-chart: Model — Ableitungen', () => {
     const d = derived(m, ['result', 'error', 'message']);
     assertEqual(d.result, null);
     assertEqual(d.error, 'errTooFewRows');
-    assertEqual(d.message, '«errTooFewRows:{"p":2}»');
+    assertEqual(d.message, '«errTooFewRows:{"n":2,"p":2,"need":4}»');
   });
 
   test('error und message: konstante Spalte → err_singular', () => {

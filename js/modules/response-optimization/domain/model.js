@@ -14,8 +14,9 @@ import { defineModel, command, text, number, boolean, oneOf, list, object, map, 
 import { requireBoolean, requireEnum, requireNumber } from '../../../core/validate.js';
 import contourChart from '../../../widgets/contour-chart/schema.js';
 import { from0 } from './migrations.js';
-import { readOwners, yRangeOf, effectiveSpec, selectedIdsOf } from './models.js';
+import { readOwners, yRangeOf, effectiveSpec, selectedIdsOf, factorsOf } from './models.js';
 import { diagnose, reasonText } from './diagnose.js';
+import { staleReasonOf } from './stale.js';
 
 /** @typedef {import('../../../core/source-reader.js').Source} Source */
 /** @typedef {(key: string, params?: object) => string} T */
@@ -83,7 +84,7 @@ function modelView(src) {
       moduleId: r.moduleId,
       rSqAdj: typeof r.rSqAdj === 'number' && Number.isFinite(r.rSqAdj) ? r.rSqAdj : null,
       lofPValue: typeof r.lofPValue === 'number' && Number.isFinite(r.lofPValue) ? r.lofPValue : null,
-      factorNames: Array.isArray(r.factorSpec) ? r.factorSpec.map((/** @type {any} */ f) => String(f?.name ?? '')) : [],
+      factorNames: factorsOf(r).map((f) => String(f?.name ?? '')),
       yRange: yRangeOf(r),
     })),
   };
@@ -112,6 +113,7 @@ export class State extends defineModel({
         modelNames: list(text()),
         iter: number(),
       }),
+      basis: object({ models: text(), specs: text() }, { optional: true }),
     }, { nullable: true, agentWrite: false }),
   },
   view: {
@@ -221,7 +223,7 @@ export class State extends defineModel({
      */
     diagnosticReasons(_src, d, t) {
       const models = /** @type {ModelRef[]} */ (d.models);
-      return diagnose(selectedIdsOf(this.specs, models.map((m) => m.id)), models).map((r) => reasonText(r, t, READ_LANG));
+      return diagnose(selectedIdsOf(this.specs, models.map((m) => m.id)), models, d.effectiveSpecs).map((r) => reasonText(r, t, READ_LANG));
     },
     /**
      * Optimieren rechnet: mindestens ein gewähltes Modell und kein Sperrgrund.
@@ -238,7 +240,7 @@ export class State extends defineModel({
       if (/** @type {string[]} */ (d.unreadOwners).length > 0
         && Object.entries(this.specs).some(([id, e]) => e.selected === true && !ids.includes(id))) return false;
       const selected = selectedIdsOf(this.specs, ids);
-      return selected.length > 0 && diagnose(selected, models).length === 0;
+      return selected.length > 0 && diagnose(selected, models, d.effectiveSpecs).length === 0;
     },
     /**
      * Das gespeicherte Optimum; `null` vor dem ersten Lauf.
@@ -249,17 +251,27 @@ export class State extends defineModel({
       return this.optimization ? /** @type {Result} */ (JSON.parse(JSON.stringify(this.optimization.result))) : null;
     },
     /**
-     * Ein Modell des Optimums ist nicht mehr vorhanden; falsch ohne Optimum
+     * Why the stored optimum does not belong to the current inputs:
+     * `modelMissing`, `modelsChanged` or `specsChanged`; `null` when it does,
+     * without an optimum and while an owner is unread.
+     * @param {Source} src
+     * @param {any} d
+     * @this {import('./model.types.js').StateModel}
+     * @returns {import('./stale.js').StaleReason|null}
+     */
+    resultStaleReason(src, d) {
+      if (!this.optimization || /** @type {string[]} */ (d.unreadOwners).length > 0) return null;
+      return staleReasonOf(this.optimization, readOwners(src).records, d.effectiveSpecs);
+    },
+    /**
+     * Das Optimum gehört nicht zu den aktuellen Eingaben; falsch ohne Optimum
      * und solange ein Besitzer ungelesen ist.
      * @param {Source} _src
      * @param {any} d
-     * @this {import('./model.types.js').StateModel}
      * @returns {boolean}
      */
     resultStale(_src, d) {
-      if (!this.optimization || /** @type {string[]} */ (d.unreadOwners).length > 0) return false;
-      const have = new Set(/** @type {ModelRef[]} */ (d.models).map((m) => m.id));
-      return this.optimization.modelRefs.some((id) => !have.has(id));
+      return d.resultStaleReason !== null;
     },
   },
 }) {

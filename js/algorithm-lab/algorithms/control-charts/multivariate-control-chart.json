@@ -11,23 +11,24 @@
 
   "description": {
     "short": {
-      "de": "Hotelling T² für Einzelbeobachtungen mit Phase-II-UCL aus der F-Verteilung.",
-      "en": "Hotelling T² for individual observations with Phase II UCL from the F distribution."
+      "de": "Hotelling T² für Einzelbeobachtungen mit getrennten Grenzen für Phase I (Beta) und Phase II (F).",
+      "en": "Hotelling T² for individual observations with separate limits for Phase I (beta) and Phase II (F)."
     },
     "long": {
-      "de": "Berechnet T²ᵢ = (xᵢ − x̄)′ S⁻¹ (xᵢ − x̄) für jede Beobachtung. Die Eingriffsgrenze für Einzelbeobachtungen in Phase II ist UCL = (p(m+1)(m−1))/(m²−mp) · F_{α, p, m−p}, wobei p Variablen, m die Vorlauf-Stichprobengröße und α die Falsch-Alarm-Wahrscheinlichkeit (üblich 0,0027) sind.",
-      "en": "Computes T²ᵢ = (xᵢ − x̄)′ S⁻¹ (xᵢ − x̄) for every observation. The Phase II individuals UCL is UCL = (p(m+1)(m−1))/(m²−mp) · F_{α, p, m−p}, with p = number of variables, m = baseline sample size, α = false-alarm probability (typically 0.0027)."
+      "de": "Berechnet T²ᵢ = (xᵢ − x̄)′ S⁻¹ (xᵢ − x̄) für jede Beobachtung. Die Eingriffsgrenze für Einzelbeobachtungen in Phase II ist UCL = (p(m+1)(m−1))/(m²−mp) · F_{α, p, m−p}, wobei p Variablen, m die Vorlauf-Stichprobengröße und α die Falsch-Alarm-Wahrscheinlichkeit (üblich 0,0027) sind. Die Vorlauf-Zeilen selbst werden gegen die Phase-I-Grenze UCL = (m−1)²/m · B_{α, p/2, (m−p−1)/2} geprüft.",
+      "en": "Computes T²ᵢ = (xᵢ − x̄)′ S⁻¹ (xᵢ − x̄) for every observation. The Phase II individuals UCL is UCL = (p(m+1)(m−1))/(m²−mp) · F_{α, p, m−p}, with p = number of variables, m = baseline sample size, α = false-alarm probability (typically 0.0027). The baseline rows themselves are checked against the Phase I limit UCL = (m−1)²/m · B_{α, p/2, (m−p−1)/2}."
     }
   },
 
   "documentation": {
     "formulas": [
       { "label": "T² statistic", "latex": "T^2_i = (\\mathbf{x}_i - \\bar{\\mathbf{x}})' S^{-1} (\\mathbf{x}_i - \\bar{\\mathbf{x}})", "description": { "de": "Mahalanobis-Quadrat", "en": "Squared Mahalanobis distance" } },
+      { "label": "UCL Phase I", "latex": "\\mathrm{UCL} = \\frac{(m-1)^2}{m} B_{\\alpha, p/2, (m-p-1)/2}", "description": { "de": "Vorlauf-Zeilen", "en": "Baseline rows" } },
       { "label": "UCL Phase II", "latex": "\\mathrm{UCL} = \\frac{p(m+1)(m-1)}{m^2 - mp} F_{\\alpha, p, m-p}", "description": { "de": "Einzelbeobachtungen", "en": "Individual observations" } }
     ],
     "assumptions": [
       { "de": "Beobachtungen multivariat normal verteilt", "en": "Observations multivariate normal" },
-      { "de": "Vorlauf m > p, ansonsten Kovarianzmatrix singulär", "en": "Baseline m > p, otherwise covariance singular" }
+      { "de": "Vorlauf m ≥ p + 2", "en": "Baseline m ≥ p + 2" }
     ],
     "limitations": [
       { "de": "Hochkorrelierte Variablen → Kovarianzmatrix instabil oder singulär", "en": "Highly correlated variables → covariance unstable or singular" },
@@ -35,6 +36,7 @@
     ],
     "references": [
       { "source": "Hotelling, H. (1947), Multivariate Quality Control" },
+      { "source": "Tracy, Young, Mason (1992), Multivariate Control Charts for Individual Observations" },
       { "source": "Montgomery, Introduction to Statistical Quality Control, 8th Ed." }
     ],
     "minitab_equivalent": "Stat > Control Charts > Multivariate Charts > T²"
@@ -51,6 +53,7 @@
         "type": "object",
         "properties": {
           "t2.ucl":          { "type": "number" },
+          "t2.ucl_baseline": { "type": "number" },
           "t2.cl":           { "type": "number" },
           "t2.signal_count": { "type": "number" },
           "t2.first":        { "type": "number" },

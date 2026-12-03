@@ -21,6 +21,10 @@
         {
           "type": "paragraph",
           "content": "Modelle stammen aus dem Regressionsmodul (dort „Als Modell speichern\" anklicken). Das Optimum speichert diese Instanz; die Modelle bleiben bei der Instanz, die sie gespeichert hat."
+        },
+        {
+          "type": "paragraph",
+          "content": "Ein Ergebnis gehört zu den Eingaben seines Laufs. Ändern sich danach Vorgaben, Auswahl oder ein Modell, steht beim Ergebnis der Hinweis „Veraltet“, bis neu optimiert wird. Passen Grenzen und Zielwert nicht zusammen, ist das Optimieren gesperrt, und das Modul nennt den Grund."
         }
       ]
     }

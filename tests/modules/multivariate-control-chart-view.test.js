@@ -86,7 +86,7 @@ const X2 = [
 
 /** `read().result` der Altform für die Altprojekt-Fixture. */
 const LEGACY_RESULT = {
-  n: 30, p: 3, m: 20, cl: 3.3529411764705883, ucl: 18.254249708826574,
+  n: 30, p: 3, m: 20, cl: 3.3529411764705883, ucl: 18.254249708826574, uclBaseline: 8.990074592463317,
   mean: [4.982000000000001, 179.76, 1.1977499999999999],
   covariance: [
     [0.026216842105263177, 0.5011368421052635, 0.0021136842105263175],
@@ -98,10 +98,10 @@ const LEGACY_RESULT = {
 
 /** `read().result` der Altform für das Beispiel. */
 const EXAMPLE_RESULT = {
-  n: 40, p: 2, m: 40, cl: 2.0526315789473686, ucl: 14.598254418877096,
+  n: 40, p: 2, m: 40, cl: 2.0526315789473686, ucl: 10.404977960625562, uclBaseline: 10.404977960625562,
   mean: [10.260962500000002, 20.400564999999997],
   covariance: [[0.807552591121795, 0.9953267166025642], [0.9953267166025642, 3.764149381307691]],
-  signals: [],
+  signals: [29, 30],
 };
 
 const COLS = [
@@ -274,7 +274,7 @@ suite('multivariate-control-chart: Viewmodel im Browser', () => {
     assertTrue(vm.hasResult, 'kein Ergebnis');
     assertEqual(vm.errorText, '');
     assertDeepEqual(plain(vm.kpi), {
-      uclText: '18,254', alphaText: 'α = 0,01', pText: '3', baselineText: 'm = 20 Baseline',
+      uclText: '18,254', alphaText: 'α = 0,01 · UCL Baseline 8,990', pText: '3', baselineText: 'm = 20 Baseline',
       signals: 1, ofText: 'von 30 Datenpunkten', signalsClass: 'dmike-kpi--bad',
     });
     assertDeepEqual(plain(vm.badge), { text: tr('unstable', { count: 1 }), cls: 'mvcc__badge--unstable', stable: false, unstable: true });
@@ -290,10 +290,11 @@ suite('multivariate-control-chart: Viewmodel im Browser', () => {
     assertDeepEqual(plain(out.activeMultiSlots), ['columnRefs']);
     const plot = plain(vm.plot);
     assertDeepEqual(plot, {
-      title: '', showTitle: false, showLegend: false, xLabel: tr('xLabelSample'), yLabel: tr('yLabel_t2'),
+      title: '', showTitle: false, showLegend: true, xLabel: tr('xLabelSample'), yLabel: tr('yLabel_t2'),
       values: out.points.map((p) => p.t2),
       cl: [LEGACY_RESULT.cl], ucl: [LEGACY_RESULT.ucl], lcl: [0], sigma: [0],
-      violationIndices: [24], usl: null, lsl: null, showZones: false,
+      violationIndices: [24], usl: null, lsl: null, showZones: false, baselineEnd: 20,
+      moduleRefLines: [{ dir: 'h', value: plot.moduleRefLines[0].value, label: 'UCL Baseline 8,99', dash: 'dot', width: 1, color: 'var(--color-error)' }],
     });
     assertTrue(plot.values.every((v) => Number.isFinite(v)), 'nicht endlicher Wert im Diagramm');
     assertEqual(vm.legacyEditKey, 'control-chart');
@@ -301,7 +302,7 @@ suite('multivariate-control-chart: Viewmodel im Browser', () => {
     assertEqual(h.qa('[data-ref="stats-bar"] .dmike-kpi').length, 3);
     assertDeepEqual(h.qa('.dmike-kpi-value').map(text), ['18,254', '3', '1']);
     assertDeepEqual(h.qa('.dmike-kpi-label').map(text), [tr('kpiUclT2'), tr('statVariables'), tr('statSignals')]);
-    assertDeepEqual(h.qa('.dmike-kpi-sub').map(text), ['α = 0,01', 'm = 20 Baseline', 'von 30 Datenpunkten']);
+    assertDeepEqual(h.qa('.dmike-kpi-sub').map(text), ['α = 0,01 · UCL Baseline 8,990', 'm = 20 Baseline', 'von 30 Datenpunkten']);
     assertDeepEqual(h.qa('.dmike-kpi-label').map((el) => el.getAttribute('data-help-key')), [
       `modules.${ID}.types.Result.ucl`, `modules.${ID}.types.Result.p`, `modules.${ID}.types.Result.signals`,
     ]);
@@ -335,17 +336,23 @@ suite('multivariate-control-chart: Viewmodel im Browser', () => {
     }
   });
 
-  test('Beispiel: stabil, Abzeichen mit OK-Icon, Phase I leer heißt alle', async () => {
+  test('Beispiel: zwei Signale; kleineres α: stabil, Abzeichen mit OK-Icon; Phase I leer heißt alle', async () => {
     const h = await mount(stored({ columnRefs: EXAMPLE_REFS, alpha: 0.0027, baselineCount: null }));
     const vm = h.vm();
     assertDeepClose(plain(vm.read({ fields: ['result'] }).result), EXAMPLE_RESULT);
     assertDeepEqual(plain(vm.kpi), {
-      uclText: '14,598', alphaText: 'α = 0,0027', pText: '2', baselineText: 'm = 40 Baseline',
-      signals: 0, ofText: 'von 40 Datenpunkten', signalsClass: 'dmike-kpi--good',
+      uclText: '10,405', alphaText: 'α = 0,0027', pText: '2', baselineText: 'm = 40 Baseline',
+      signals: 2, ofText: 'von 40 Datenpunkten', signalsClass: 'dmike-kpi--bad',
     });
-    assertDeepEqual(plain(vm.badge), { text: tr('stable'), cls: 'mvcc__badge--stable', stable: true, unstable: false });
+    assertDeepEqual(plain(vm.badge), { text: tr('unstable', { count: 2 }), cls: 'mvcc__badge--unstable', stable: false, unstable: true });
+    assertEqual(h.qa('.mvcc__badge [data-icon="status.ok"]').length, 0);
+    assertEqual(h.qa('.mvcc__badge [data-icon="status.warning"]').length, 1);
+    vm.model.alpha = 0.0001;
+    await settle();
     assertEqual(h.qa('.mvcc__badge [data-icon="status.ok"]').length, 1);
-    assertEqual(h.qa('.mvcc__badge [data-icon="status.warning"]').length, 0);
+    assertEqual(text(h.q('.mvcc__badge')), tr('stable'));
+    vm.model.alpha = 0.0027;
+    await settle();
     assertEqual(vm.chartTitle, 'Hotelling T² — X1, X2');
     assertEqual(h.q('[data-ref="baseline-count"]').value, '');
     assertEqual(h.q('[data-ref="alpha"]').value, '0,0027');
@@ -381,7 +388,7 @@ suite('multivariate-control-chart: Viewmodel im Browser', () => {
     assertEqual(vm.hasResult, false);
     const out = vm.read({ fields: ['result', 'error', 'message'] });
     assertEqual(out.error, 'errTooFewRows');
-    assertEqual(out.message, tr('errTooFewRows', { p: 3 }));
+    assertEqual(out.message, tr('errTooFewRows', { n: 2, p: 3, need: 5 }));
     assertEqual(out.result, null);
     assertEqual(vm.errorText, out.message);
     assertEqual(text(h.q('[data-ref="error-area"] .mvcc__error')), out.message);
@@ -400,7 +407,7 @@ suite('multivariate-control-chart: Viewmodel im Browser', () => {
     assertEqual(text(h.q('.mvcc__error')), tr('err_singular'));
   });
 
-  test('Zählung und Zeit: eine Engine-Rechnung je Änderung, keine beim Neueinhängen und bei Phase I innerhalb 1 … p', async () => {
+  test('Zählung und Zeit: eine Engine-Rechnung je Änderung, keine beim Neueinhängen und bei zu kurzer Phase I', async () => {
     const h = await mount(stored());
     const vm = h.vm();
     readAll(vm);
@@ -430,7 +437,7 @@ suite('multivariate-control-chart: Viewmodel im Browser', () => {
     await settle();
     assertEqual(vm.model.alpha, 0.05);
     assertEqual(engineRuns() - before, 1, 'Engine-Aufrufe je α-Wechsel');
-    assertEqual(vm.kpi.alphaText, 'α = 0,05');
+    assertEqual(vm.kpi.alphaText, 'α = 0,05 · UCL Baseline 6,820');
     // Phase I über das Feld, wirksam (> p).
     before = engineRuns();
     type(h.q('[data-ref="baseline-count"]'), '15');
@@ -440,19 +447,24 @@ suite('multivariate-control-chart: Viewmodel im Browser', () => {
     assertEqual(vm.model.baselineCount, 15);
     assertEqual(engineRuns() - before, 1, 'Engine-Aufrufe je wirksamer Phase-I-Änderung');
     assertEqual(vm.kpi.baselineText, 'm = 15 Baseline');
-    // Phase I innerhalb 1 … p: wirkungslos, keine Rechnung.
+    // Phase I unter p + 2: Hinweis statt stiller Rechnung über alle Zeilen.
     setFields(vm.model, { baselineCount: null });
     await settle();
     readAll(vm);
     before = engineRuns();
-    for (const v of ['2', '3', '1']) {
+    for (const v of ['2', '4', '1']) {
       type(h.q('[data-ref="baseline-count"]'), v);
       await settle();
       readAll(vm);
       await settle();
     }
     assertEqual(vm.model.baselineCount, 1);
-    assertEqual(engineRuns() - before, 0, 'Engine-Aufrufe bei Phase I innerhalb 1 … p');
+    assertEqual(engineRuns() - before, 0, 'Engine-Aufrufe bei Phase I unter p + 2');
+    assertEqual(vm.kpi, null);
+    assertEqual(vm.errorText, tr('err_baselineTooSmall', { n: 1, p: 3, need: 5 }));
+    setFields(vm.model, { baselineCount: null });
+    await settle();
+    readAll(vm);
     assertEqual(vm.kpi.baselineText, 'm = 30 Baseline');
     // Neueinhängen ohne Änderung: keine Rechnung, auch nach read() und allen Gettern.
     before = engineRuns();
@@ -505,7 +517,7 @@ suite('multivariate-control-chart: Viewmodel im Browser', () => {
     await settle();
     assertEqual(vm.model.alpha, 0.01);
     assertEqual(h.q('[data-ref="alpha"]').value, '0,01');
-    assertEqual(vm.kpi.alphaText, 'α = 0,01');
+    assertEqual(vm.kpi.alphaText, 'α = 0,01 · UCL Baseline 8,990');
     assertEqual(mod.historyCan('undo'), false, 'mehr als ein Schritt');
     assertTrue(mod.historyCan('redo'), 'kein Schritt zum Wiederholen');
     assertTrue(mod.historyStep('redo'), 'Wiederholen');

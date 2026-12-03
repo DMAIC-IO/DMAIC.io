@@ -8,7 +8,7 @@
   "variablesHint": "Zwei oder mehr numerische Spalten — Beobachtungen je Zeile.",
   "baselineCount": "Baseline-Anzahl",
   "baselineAll": "alle",
-  "baselineHint": "Anzahl Vorlauf-Beobachtungen für Mittelvektor und Kovarianz (m > p Pflicht).",
+  "baselineHint": "Anzahl Vorlauf-Beobachtungen für Mittelvektor und Kovarianz (mindestens p + 2).",
   "sectionLimit": "Eingriffsgrenze",
   "alpha": "Falsch-Alarm α",
   "alphaHint": "Standard 0,0027 (3σ-Äquivalent).",
@@ -22,14 +22,16 @@
   "statBaseline": "m = {m} Baseline",
   "statSignals": "Signale",
   "statOf": "von {total} Datenpunkten",
-  "errTooFewRows": "Zu wenige vollständige Zeilen — mindestens p+1 = {p}+1 Beobachtungen nötig.",
+  "errTooFewRows": "Zu wenige vollständige Zeilen: {n} vorhanden, bei {p} Variablen sind mindestens {need} nötig.",
   "errCompute": "Berechnung fehlgeschlagen.",
   "err_singular": "Die Kovarianzmatrix ist singulär: mindestens eine Variable ist konstant oder lässt sich aus den anderen berechnen.",
   "err_tooFewObservations": "Es werden mindestens 2 Beobachtungen benötigt.",
   "err_tooFewVariables": "Es werden mindestens 2 Variablen benötigt.",
   "err_rowLengthMismatch": "Alle Zeilen müssen gleich viele Werte haben.",
-  "err_baselineTooSmall": "Die Basisphase braucht mehr Zeilen als Variablen.",
+  "err_baselineTooSmall": "Die Baseline ist mit {n} Beobachtungen zu kurz: Bei {p} Variablen sind mindestens {need} nötig. Bitte die Baseline-Anzahl erhöhen oder leer lassen.",
   "statAlpha": "α = {a}",
+  "statAlphaBaseline": "α = {a} · UCL Baseline {ucl}",
+  "lineBaselineUcl": "UCL Baseline {ucl}",
   "invariants": {
     "uniqueColumnRefs": "Jede Spalte darf nur einmal gewählt sein."
   }

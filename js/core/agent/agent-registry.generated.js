@@ -13373,7 +13373,7 @@ export const AGENT_REGISTRY = {
         "rules": [
           "columnRef",
           "types:numeric",
-          "minCount:3"
+          "minCount:4"
         ]
       },
       "alpha": {
@@ -13411,7 +13411,11 @@ export const AGENT_REGISTRY = {
           },
           "ucl": {
             "type": "number|null",
-            "help": "obere Eingriffsgrenze der T²-Karte"
+            "help": "geltende obere Eingriffsgrenze (`limitOf`)"
+          },
+          "uclBaseline": {
+            "type": "number|null",
+            "help": "Grenze für die Zeilen der Phase I"
           },
           "mean": {
             "type": "Array<number|null>",
@@ -13423,7 +13427,7 @@ export const AGENT_REGISTRY = {
           },
           "signals": {
             "type": "number[]",
-            "help": "Zeilen über der Grenze"
+            "help": "Zeilen über der Grenze ihrer Phase"
           }
         }
       },
@@ -13441,7 +13445,7 @@ export const AGENT_REGISTRY = {
           },
           "signal": {
             "type": "boolean",
-            "help": "über der oberen Eingriffsgrenze"
+            "help": "über der Eingriffsgrenze ihrer Phase"
           }
         }
       },
@@ -17646,7 +17650,7 @@ export const AGENT_REGISTRY = {
         "bulk": false
       },
       "optimization": {
-        "type": "{ modelRefs: string[], result: { xOpt: Array<number|string|boolean|null>, yPredictions: Array<number|null>, dPerResponse: Array<number|null>, D: number, factorNames: string[], modelNames: string[], iter: number } }|null",
+        "type": "{ modelRefs: string[], result: { xOpt: Array<number|string|boolean|null>, yPredictions: Array<number|null>, dPerResponse: Array<number|null>, D: number, factorNames: string[], modelNames: string[], iter: number }, basis?: { models: string, specs: string } }|null",
         "help": "",
         "bulk": false
       },
@@ -17778,6 +17782,12 @@ export const AGENT_REGISTRY = {
             "help": "Iterationen"
           }
         }
+      },
+      "resultStaleReason": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "resultStale": {
         "type": "object|null",

@@ -41,7 +41,7 @@ export const State = defineModel({
   version: '1.0',
   migrations: { '0→1.0': from0 },
   fields: {
-    columnRefs: list(columnRef({ types: ['numeric'], minCount: 3, nullable: false })),
+    columnRefs: list(columnRef({ types: ['numeric'], minCount: 4, nullable: false })),
     alpha: number({ exclusiveMin: 0, exclusiveMax: 1, default: 0.0027 }),
     baselineCount: number({ integer: true, min: 1, nullable: true }),
   },
@@ -70,8 +70,8 @@ export const State = defineModel({
   derived: {
     /**
      * T²-Grenzen, Mittelwert und Kovarianz der Phase I und die Signalzeilen;
-     * `null` unter zwei Variablen, bei einer nicht lesbaren Spalte, mit nicht
-     * mehr vollständigen Zeilen als Variablen oder bei einem Fehler.
+     * `null` unter zwei Variablen, bei einer nicht lesbaren Spalte, mit zu
+     * wenigen vollständigen Zeilen oder bei einem Fehler.
      *
      * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
      * @this {import('./model.types.js').StateModel}
@@ -81,7 +81,7 @@ export const State = defineModel({
       return resultOf(analysisOf(this, src));
     },
     /**
-     * Je vollständiger Zeile der T²-Wert und ob sie über der Grenze liegt;
+     * Je vollständiger Zeile der T²-Wert und ob sie über der Grenze ihrer Phase liegt;
      * leer ohne Ergebnis.
      *
      * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts

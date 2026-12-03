@@ -4,7 +4,7 @@
  * Das Beispiel `spc-multivariate-t2` liegt samt Arbeitsblatt in der
  * Modulablage, lädt ohne Reparatur, und `derived.result` gleicht dem
  * `read().result` der Altform für dasselbe Beispiel (n = 40, p = 2, alle
- * Zeilen als Phase I, α = 0,0027, keine Signale).
+ * Zeilen als Phase I, α = 0,0027, Beobachtungen 30 und 31 als Signale).
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue, assertDeepClose } from '../../test-utils.js';
 import { rewriteColumnRefs } from '../../../js/core/model.js';
@@ -17,10 +17,10 @@ const T = (k) => k;
 
 /** `read().result` der Altform für das Beispiel (Literal wie in `analyze.test.js`). */
 const LEGACY_RESULT = {
-  n: 40, p: 2, m: 40, cl: 2.0526315789473686, ucl: 14.598254418877096,
+  n: 40, p: 2, m: 40, cl: 2.0526315789473686, ucl: 10.404977960625562, uclBaseline: 10.404977960625562,
   mean: [10.260962500000002, 20.400564999999997],
   covariance: [[0.807552591121795, 0.9953267166025642], [0.9953267166025642, 3.764149381307691]],
-  signals: [],
+  signals: [29, 30],
 };
 
 async function fetchJson(relPath) {
@@ -60,7 +60,7 @@ suite('multivariate-control-chart: Beispiel', () => {
     const { result, points, error, message } = evaluateDerived(model, src, undefined, T);
     assertDeepClose(plain(result), LEGACY_RESULT);
     assertEqual(points.length, 40);
-    assertEqual(points.filter((p) => p.signal).length, 0);
+    assertDeepEqual(points.flatMap((p, i) => (p.signal ? [i + 1] : [])), [30, 31]);
     assertEqual(error, null);
     assertEqual(message, null);
   });

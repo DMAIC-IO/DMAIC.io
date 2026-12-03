@@ -7,7 +7,7 @@
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue, assertDeepClose } from '../../test-utils.js';
 import {
-  MIN_VARIABLES, ENGINE_ERROR_CODES, inputRows, baselineEndOf, optionsOf, analyze, analyzeWith,
+  MIN_VARIABLES, ENGINE_ERROR_CODES, inputRows, optionsOf, analyze, analyzeWith,
   resultOf, pointsOf, errorOf, engineRuns,
 } from '../../../js/modules/multivariate-control-chart/domain/analyze.js';
 import { messageOf } from '../../../js/modules/multivariate-control-chart/domain/format.js';
@@ -45,7 +45,7 @@ const X2 = [
 
 /** `read().result` der Altform für die Altprojekt-Fixture. */
 const LEGACY_RESULT = {
-  n: 30, p: 3, m: 20, cl: 3.3529411764705883, ucl: 18.254249708826574,
+  n: 30, p: 3, m: 20, cl: 3.3529411764705883, ucl: 18.254249708826574, uclBaseline: 8.990074592463317,
   mean: [4.982000000000001, 179.76, 1.1977499999999999],
   covariance: [
     [0.026216842105263177, 0.5011368421052635, 0.0021136842105263175],
@@ -55,12 +55,12 @@ const LEGACY_RESULT = {
   signals: [24],
 };
 
-/** `read().result` der Altform für das Beispiel. */
+/** The example: all rows are baseline, so the baseline limit counts (R qcc: 10.40498). */
 const EXAMPLE_RESULT = {
-  n: 40, p: 2, m: 40, cl: 2.0526315789473686, ucl: 14.598254418877096,
+  n: 40, p: 2, m: 40, cl: 2.0526315789473686, ucl: 10.404977960625562, uclBaseline: 10.404977960625562,
   mean: [10.260962500000002, 20.400564999999997],
   covariance: [[0.807552591121795, 0.9953267166025642], [0.9953267166025642, 3.764149381307691]],
-  signals: [],
+  signals: [29, 30],
 };
 
 const ref = (c) => ({ instanceId: 'ws1', sheetId: 's1', columnId: c });
@@ -88,7 +88,7 @@ suite('multivariate-control-chart: Konstanten', () => {
   test('ENGINE_ERROR_CODES: jeder Wurf der Engine trägt einen Code der Liste', () => {
     const codeOf = (fn) => { try { fn(); return null; } catch (e) { return e.code; } };
     const thrown = [
-      codeOf(() => computeHotellingT2([[1, 2], [1, 3], [1, 4]])),
+      codeOf(() => computeHotellingT2([[1, 2], [1, 3], [1, 4], [1, 7]])),
       codeOf(() => computeHotellingT2([[1, 2]])),
       codeOf(() => computeHotellingT2([[1], [2], [3]])),
       codeOf(() => computeHotellingT2([[1, 2], [3, 4, 5], [6, 7]])),
@@ -99,7 +99,7 @@ suite('multivariate-control-chart: Konstanten', () => {
   });
 });
 
-suite('multivariate-control-chart: inputRows, baselineEndOf', () => {
+suite('multivariate-control-chart: inputRows, optionsOf', () => {
   test('unter zwei Bezügen null', () => {
     assertEqual(inputRows({ columnRefs: [] }, COLS), null);
     assertEqual(inputRows({ columnRefs: [ref('druck')] }, COLS), null);
@@ -125,15 +125,8 @@ suite('multivariate-control-chart: inputRows, baselineEndOf', () => {
     assertDeepEqual(rows[24], [5.35, 174, 1.215]);
   });
 
-  test('baselineEndOf: nur über p, sonst undefined (alle Zeilen)', () => {
-    assertEqual(baselineEndOf(LEGACY_MODEL), 20);
-    assertEqual(baselineEndOf({ ...LEGACY_MODEL, baselineCount: 3 }), undefined, 'gleich p');
-    assertEqual(baselineEndOf({ ...LEGACY_MODEL, baselineCount: 1 }), undefined);
-    assertEqual(baselineEndOf({ ...LEGACY_MODEL, baselineCount: 4 }), 4);
-    assertEqual(baselineEndOf({ ...LEGACY_MODEL, baselineCount: null }), undefined);
-  });
-
-  test('optionsOf: α, wirksame Phase-I-Länge, p', () => {
+  test('optionsOf: α, gespeicherte Phase-I-Länge (auch zu kleine), p', () => {
+    assertEqual(optionsOf({ ...LEGACY_MODEL, baselineCount: 1 }).baselineEnd, 1);
     assertDeepEqual(optionsOf(LEGACY_MODEL), { alpha: 0.01, baselineEnd: 20, p: 3 });
     assertDeepEqual(optionsOf(EXAMPLE_MODEL), { alpha: 0.0027, baselineEnd: undefined, p: 2 });
   });
@@ -144,13 +137,23 @@ suite('multivariate-control-chart: analyze', () => {
     assertEqual(analyze(null, { alpha: 0.0027, baselineEnd: undefined, p: 1 }), null);
   });
 
-  test('nicht mehr Zeilen als Variablen → errTooFewRows mit p, vor der Engine', () => {
+  test('unter p + 2 Zeilen → errTooFewRows mit n und p, vor der Engine', () => {
     const n = engineRuns();
-    assertDeepEqual(analyze([[1, 2], [3, 4]], { alpha: 0.0027, baselineEnd: undefined, p: 2 }),
-      { status: 'error', reason: 'errTooFewRows', p: 2 });
+    assertDeepEqual(analyze([[1, 2], [3, 4], [5, 7]], { alpha: 0.0027, baselineEnd: undefined, p: 2 }),
+      { status: 'error', reason: 'errTooFewRows', n: 3, p: 2 });
     assertDeepEqual(analyze([], { alpha: 0.0027, baselineEnd: undefined, p: 3 }),
-      { status: 'error', reason: 'errTooFewRows', p: 3 });
+      { status: 'error', reason: 'errTooFewRows', n: 0, p: 3 });
     assertEqual(engineRuns(), n, 'die Engine läuft nicht');
+  });
+
+  test('a baseline count below p + 2 is explained, not replaced by all rows', () => {
+    const n = engineRuns();
+    for (const baselineCount of [1, 3, 4]) {
+      assertDeepEqual(run({ ...LEGACY_MODEL, baselineCount }), { status: 'error', reason: 'err_baselineTooSmall', n: baselineCount, p: 3 });
+    }
+    assertEqual(engineRuns(), n);
+    assertEqual(run({ ...LEGACY_MODEL, baselineCount: 5 }).fit.m, 5);
+    assertEqual(run({ ...LEGACY_MODEL, baselineCount: 99 }).fit.m, 30, 'above n: all rows');
   });
 
   test('konstante Spalte → err_singular', () => {
@@ -166,22 +169,22 @@ suite('multivariate-control-chart: analyze', () => {
   test('jeder Code der Engine wird err_<code>', () => {
     for (const code of ENGINE_ERROR_CODES) {
       const engine = () => { throw Object.assign(new Error('x'), { code }); };
-      assertDeepEqual(analyzeWith(engine, [[1, 2], [3, 4], [5, 7]], { alpha: 0.0027, baselineEnd: undefined, p: 2 }),
+      assertDeepEqual(analyzeWith(engine, [[1, 2], [3, 4], [5, 7], [6, 1]], { alpha: 0.0027, baselineEnd: undefined, p: 2 }),
         { status: 'error', reason: `err_${code}` }, code);
     }
   });
 
   test('fremder Wurf (gestubbte Engine) → errCompute mit Warnung', () => {
     const engine = () => { throw new Error('boom'); };
-    const { value, warned } = quiet(() => analyzeWith(engine, [[1, 2], [3, 4], [5, 7]], { alpha: 0.0027, baselineEnd: undefined, p: 2 }));
+    const { value, warned } = quiet(() => analyzeWith(engine, [[1, 2], [3, 4], [5, 7], [6, 1]], { alpha: 0.0027, baselineEnd: undefined, p: 2 }));
     assertDeepEqual(value, { status: 'error', reason: 'errCompute' });
     assertEqual(warned, 1, 'Ursache per console.warn');
   });
 
   test('nicht endliche UCL, CL oder T² (gestubbte Engine) → errCompute mit Warnung', () => {
-    const rows = [[1, 2], [3, 4], [5, 7]];
+    const rows = [[1, 2], [3, 4], [5, 7], [6, 1]];
     const real = computeHotellingT2(rows);
-    for (const patch of [{ ucl: Infinity }, { ucl: NaN }, { cl: -Infinity }, { t2: [1, NaN, 2] }, { t2: [1, Infinity, 2] }]) {
+    for (const patch of [{ ucl: Infinity }, { ucl: NaN }, { uclBaseline: NaN }, { cl: -Infinity }, { t2: [1, NaN, 2] }, { t2: [1, Infinity, 2] }]) {
       const engine = () => ({ ...real, ...patch });
       const { value, warned } = quiet(() => analyzeWith(engine, rows, { alpha: 0.0027, baselineEnd: undefined, p: 2 }));
       assertDeepEqual(value, { status: 'error', reason: 'errCompute' }, JSON.stringify(Object.keys(patch)));
@@ -200,6 +203,7 @@ suite('multivariate-control-chart: analyze', () => {
     const small = run({ ...EXAMPLE_MODEL, alpha: 1e-12 });
     assertEqual(small.status, 'ok');
     assertEqual(small.fit.ucl.toFixed(3), '131.171');
+    assertTrue(Number.isFinite(small.fit.uclBaseline));
     const large = run({ ...EXAMPLE_MODEL, alpha: 0.999999 });
     assertEqual(large.status, 'ok');
     assertEqual(large.fit.signals.length, 40);
@@ -243,14 +247,6 @@ suite('multivariate-control-chart: Merker', () => {
     assertEqual(engineRuns(), n + 2);
     run({ ...LEGACY_MODEL, alpha: 0.05, baselineCount: null });
     assertEqual(engineRuns(), n + 3);
-  });
-
-  test('Phase-I-Länge innerhalb 1 … p: baselineEnd bleibt, keine neue Rechnung', () => {
-    run({ ...LEGACY_MODEL, baselineCount: null });
-    const n = engineRuns();
-    run({ ...LEGACY_MODEL, baselineCount: 2 });
-    run({ ...LEGACY_MODEL, baselineCount: 3 });
-    assertEqual(engineRuns(), n);
   });
 
   test('der Merker hält auch Fehler und null', () => {
@@ -304,10 +300,10 @@ suite('multivariate-control-chart: pointsOf', () => {
     assertEqual(p[24].t2.toFixed(2), '74.33');
   });
 
-  test('Beispiel: kein Signal, Beobachtungen 30 und 31 unter der Grenze', () => {
+  test('Beispiel: Beobachtungen 30 und 31 über der Grenze der Baseline', () => {
     const p = pointsOf(run(EXAMPLE_MODEL));
     assertEqual(p.length, 40);
-    assertEqual(p.filter((r) => r.signal).length, 0);
+    assertDeepEqual(p.flatMap((r, i) => (r.signal ? [i + 1] : [])), [30, 31]);
     assertEqual(p[29].t2.toFixed(2), '11.47');
     assertEqual(p[30].t2.toFixed(2), '12.11');
   });
@@ -333,8 +329,9 @@ suite('multivariate-control-chart: errorOf und messageOf', () => {
     assertEqual(messageOf({ error: 'boom' }, T), '«errCompute»');
   });
 
-  test('Text zum Grund; errTooFewRows setzt p ein; ohne Grund null', () => {
-    assertEqual(messageOf({ status: 'error', reason: 'errTooFewRows', p: 3 }, T), '«errTooFewRows:{"p":3}»');
+  test('Text zum Grund; Zeilengründe nennen Bestand, p und Bedarf; ohne Grund null', () => {
+    assertEqual(messageOf({ status: 'error', reason: 'errTooFewRows', n: 4, p: 3 }, T), '«errTooFewRows:{"n":4,"p":3,"need":5}»');
+    assertEqual(messageOf({ status: 'error', reason: 'err_baselineTooSmall', n: 2, p: 3 }, T), '«err_baselineTooSmall:{"n":2,"p":3,"need":5}»');
     assertEqual(messageOf({ status: 'error', reason: 'err_singular' }, T), '«err_singular»');
     assertEqual(messageOf(run(LEGACY_MODEL), T), null);
     assertEqual(messageOf(null, T), null);

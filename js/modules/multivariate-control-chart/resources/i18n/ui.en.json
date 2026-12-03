@@ -8,7 +8,7 @@
   "variablesHint": "Two or more numeric columns — observations per row.",
   "baselineCount": "Baseline Count",
   "baselineAll": "all",
-  "baselineHint": "Number of baseline observations for mean vector and covariance (m > p required).",
+  "baselineHint": "Number of baseline observations for mean vector and covariance (at least p + 2).",
   "sectionLimit": "Control Limit",
   "alpha": "False alarm α",
   "alphaHint": "Default 0.0027 (3σ equivalent).",
@@ -22,14 +22,16 @@
   "statBaseline": "m = {m} baseline",
   "statSignals": "Signals",
   "statOf": "of {total} data points",
-  "errTooFewRows": "Too few complete rows — need at least p+1 = {p}+1 observations.",
+  "errTooFewRows": "Too few complete rows: {n} available, {p} variables need at least {need}.",
   "errCompute": "Computation failed.",
   "err_singular": "The covariance matrix is singular: at least one variable is constant or can be computed from the others.",
   "err_tooFewObservations": "At least 2 observations are required.",
   "err_tooFewVariables": "At least 2 variables are required.",
   "err_rowLengthMismatch": "All rows must have the same number of values.",
-  "err_baselineTooSmall": "The baseline phase needs more rows than variables.",
+  "err_baselineTooSmall": "The baseline of {n} observations is too short: {p} variables need at least {need}. Increase the baseline count or leave it empty.",
   "statAlpha": "α = {a}",
+  "statAlphaBaseline": "α = {a} · baseline UCL {ucl}",
+  "lineBaselineUcl": "Baseline UCL {ucl}",
   "invariants": {
     "uniqueColumnRefs": "Each column may be chosen only once."
   }

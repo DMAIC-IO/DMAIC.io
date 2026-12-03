@@ -15,7 +15,12 @@
         },
         {
           "type": "definition",
-          "term": "Control limit (Phase II, individuals)",
+          "term": "Baseline control limit (Phase I)",
+          "content": "UCL = (m−1)²/m · B_{α, p/2, (m−p−1)/2} with the beta quantile. It applies to the rows that mean and covariance come from and lies below the limit for new values."
+        },
+        {
+          "type": "definition",
+          "term": "Control limit for new values (Phase II)",
           "content": "UCL = (p(m+1)(m−1)) / (m²−mp) · F_{α, p, m−p}, where m = baseline sample size, p = number of variables, α = false-alarm probability (typically 0.0027 as the 3σ equivalent)."
         },
         {
@@ -35,7 +40,7 @@
         {
           "type": "definition",
           "term": "Too small m",
-          "content": "When m ≤ p the covariance matrix is not invertible. Rule of thumb: m should be at least 5×p, better 10×p."
+          "content": "With m < p + 2 there is no result: all rows would have the same T², or the covariance matrix is not invertible. Rule of thumb: m should be at least 5×p, better 10×p."
         },
         {
           "type": "definition",

@@ -29,7 +29,7 @@ suite('response-optimization: Handbuch aus help.<lang>.json', () => {
     assertEqual(def.moduleId, 'response-optimization');
     for (const lang of ['de', 'en']) {
       const s = def.sections.overview[lang];
-      assertTrue(typeof s.title === 'string' && s.title.length > 0 && s.blocks.length === 4, lang);
+      assertTrue(typeof s.title === 'string' && s.title.length > 0 && s.blocks.length === 5, lang);
     }
   });
 

@@ -4,7 +4,7 @@
 /**
  * @typedef {object} StateFields
  * @property {Record<string, { selected?: boolean, kind?: 'max'|'min'|'target', lower?: number, upper?: number, target?: number, weight?: number }>} specs
- * @property {{ modelRefs: string[], result: { xOpt: Array<number|string|boolean|null>, yPredictions: Array<number|null>, dPerResponse: Array<number|null>, D: number, factorNames: string[], modelNames: string[], iter: number } }|null} optimization
+ * @property {{ modelRefs: string[], result: { xOpt: Array<number|string|boolean|null>, yPredictions: Array<number|null>, dPerResponse: Array<number|null>, D: number, factorNames: string[], modelNames: string[], iter: number }, basis?: { models: string, specs: string } }|null} optimization
  */
 
 /**

@@ -7,6 +7,8 @@ import { suite, test, assertEqual, assertDeepEqual, assertTrue, assertThrows } f
 import { State } from '../../../js/modules/response-optimization/domain/model.js';
 import { setModelName } from '../../../js/core/model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
+import { optimize } from '../../../js/modules/response-optimization/domain/optimize.js';
+import { readOwners } from '../../../js/modules/response-optimization/domain/models.js';
 import { ownersSource, docWithModels } from './owners.js';
 
 setModelName(State, 'response-optimization');
@@ -85,6 +87,77 @@ suite('response-optimization: Schema und setSpec', () => {
   });
 });
 
+suite('response-optimization: the result belongs to the current inputs', () => {
+  const SEL = { m1: { selected: true } };
+  /** A stored optimum over `m1` as the run writes it. @param {Record<string, any>} specs @param {any[]} records */
+  const optimized = (specs, records) => {
+    const src = ownersSource(docWithModels(records));
+    const { d } = derived({ _schema: { version: '1.0' }, specs, optimization: null }, src);
+    const ids = Object.keys(specs).filter((id) => specs[id].selected);
+    return optimize(ids.map((id) => /** @type {any} */ (readOwners(src).records.find((r) => r.id === id))), d.effectiveSpecs);
+  };
+  const reason = (/** @type {any} */ specs, /** @type {any} */ optimization, /** @type {any[]} */ records) => {
+    const { d } = derived({ _schema: { version: '1.0' }, specs, optimization }, ownersSource(docWithModels(records)));
+    assertEqual(d.resultStale, d.resultStaleReason !== null);
+    return d.resultStaleReason;
+  };
+  const noBasis = (/** @type {any} */ o) => { const { basis: _b, ...rest } = o; return rest; };
+
+  test('unchanged inputs: current; re-saving the same model keeps it current', () => {
+    const opt = optimized(SEL, [rec('m1')]);
+    assertEqual(reason(SEL, opt, [rec('m1')]), null);
+    assertEqual(reason(SEL, opt, [rec('m1', { updatedAt: 'later', name: 'Renamed' })]), null);
+  });
+
+  test('changed specification, weight or selection: specsChanged', () => {
+    const opt = optimized(SEL, [rec('m1'), rec('m2')]);
+    for (const specs of [
+      { m1: { selected: true, upper: 20 } }, { m1: { selected: true, kind: 'min' } }, { m1: { selected: true, weight: 2 } },
+      { m1: { selected: false } }, { m1: { selected: true }, m2: { selected: true } },
+    ]) assertEqual(reason(specs, opt, [rec('m1'), rec('m2')]), 'specsChanged', JSON.stringify(specs));
+  });
+
+  test('a stored target without effect does not outdate the result', () => {
+    const opt = optimized(SEL, [rec('m1')]);
+    assertEqual(reason({ m1: { selected: true, target: 5 } }, opt, [rec('m1')]), null);
+  });
+
+  test('changed coefficients or factor range: modelsChanged, also where the prediction at the optimum stays', () => {
+    const min = { m1: { selected: true, kind: 'min', lower: 0.5 } };
+    const opt = optimized(min, [rec('m1')]);
+    assertDeepEqual(opt.result.xOpt.map((/** @type {any} */ v) => Math.round(v * 1e3) + 0), [0, 0]);
+    assertEqual(reason(min, opt, [rec('m1', { coef: [1, 2.5, 3] })]), 'modelsChanged');
+    assertEqual(reason(min, opt, [rec('m1', { factorSpec: [{ name: 'A', low: -5, high: 1 }, { name: 'B', low: 0, high: 2 }] })]), 'modelsChanged');
+  });
+
+  test('a result of an older version (without basis) is checked by evaluating it again', () => {
+    const opt = noBasis(optimized(SEL, [rec('m1')]));
+    assertEqual(reason(SEL, opt, [rec('m1')]), null);
+    assertEqual(reason({ m1: { selected: true, upper: 30 } }, opt, [rec('m1')]), 'specsChanged');
+    assertEqual(reason({ m1: { selected: false } }, opt, [rec('m1')]), 'specsChanged');
+    assertEqual(reason(SEL, opt, [rec('m1', { coef: [1, 2, 4] })]), 'modelsChanged');
+  });
+});
+
+suite('response-optimization: unusable specifications block with a reason', () => {
+  test('a lower limit not below the effective upper limit', () => {
+    const { d } = derived({ _schema: { version: '1.0' }, specs: { m1: { selected: true, lower: 50 } }, optimization: null }, ownersSource(docWithModels([rec('m1')])));
+    assertEqual(d.canOptimize, false);
+    assertDeepEqual(d.diagnosticReasons, [`«boundsOrder:${JSON.stringify({ name: 'Modell m1', lower: '50', upper: '10' })}»`]);
+  });
+
+  test('a target outside the limits, only for the target goal and only when selected', () => {
+    const at = (/** @type {any} */ e) => derived({ _schema: { version: '1.0' }, specs: { m1: e }, optimization: null }, ownersSource(docWithModels([rec('m1')]))).d;
+    for (const target of [4, 10, 25.5]) {
+      const d = at({ selected: true, kind: 'target', target });
+      assertEqual(d.canOptimize, false, String(target));
+      assertDeepEqual(d.diagnosticReasons, [`«targetOutside:${JSON.stringify({ name: 'Modell m1', target: String(target), lower: '4', upper: '10' })}»`]);
+    }
+    assertEqual(at({ selected: true, kind: 'target', target: 5 }).canOptimize, true);
+    assertDeepEqual([at({ selected: true, kind: 'max', target: 25 }).canOptimize, at({ kind: 'target', target: 25 }).diagnosticReasons], [true, []]);
+  });
+});
+
 suite('response-optimization: Ableitungen über die Besitzer', () => {
   test('Modelle in Projektreihenfolge mit Besitzer, R², Faktoren und Spanne', () => {
     const src = ownersSource(docWithModels([rec('m1'), rec('m2', { rSqAdj: 0.3 })]));
@@ -107,7 +180,7 @@ suite('response-optimization: Ableitungen über die Besitzer', () => {
   });
 
   test('Sperrgründe, canOptimize und fehlende Modelle', () => {
-    const doc = docWithModels([rec('m1'), rec('m2', { rSqAdj: 0.3, lofPValue: 0.01 }), rec('m3', { factorSpec: [{ name: 'C', low: 0, high: 1 }] })]);
+    const doc = docWithModels([rec('m1'), rec('m2', { rSqAdj: 0.3, lofPValue: 0.01 }), rec('m3', { factorSpec: [{ name: 'C', low: 0, high: 1 }], spec: { predictors: [{ id: 'C', kind: 'continuous' }], terms: [] } })]);
     const src = ownersSource(doc);
     const none = derived({}, src).d;
     assertDeepEqual([none.canOptimize, none.diagnosticReasons], [false, []]);
@@ -130,8 +203,7 @@ suite('response-optimization: Ableitungen über die Besitzer', () => {
     const { d } = derived({ _schema: { version: '1.0' }, specs: {}, optimization: opt }, src);
     assertDeepEqual(d.result, opt.result);
     assertEqual(d.resultStale, true);
-    const ok = derived({ _schema: { version: '1.0' }, specs: {}, optimization: { ...opt, modelRefs: ['m1'] } }, src).d;
-    assertEqual(ok.resultStale, false);
+    assertEqual(d.resultStaleReason, 'modelMissing');
     assertEqual(derived({}, src).d.result, null);
   });
 

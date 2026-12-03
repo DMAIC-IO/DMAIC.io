@@ -12,23 +12,31 @@
  */
 
 /**
- * Deterministic 32-bit FNV-1a hash over the JSON serialization of (X, y).
- * Returned as an 8-char zero-padded hex string. Sufficient to detect data
- * drift; not a cryptographic hash (no collision-resistance guarantees).
+ * Deterministic 32-bit FNV-1a hash of a text as an 8-char zero-padded hex
+ * string. Sufficient to detect drift; not a cryptographic hash (no
+ * collision-resistance guarantees).
  *
- * @param {number[][]} X - Design matrix as fed into OLS (after model expansion).
- * @param {number[]}   y - Response vector.
+ * @param {string} text
  * @returns {string} 8-char hex hash
  */
-export function computeDataHash(X, y) {
-  const text = JSON.stringify({ X, y });
-  // FNV-1a 32-bit
+export function hashText(text) {
   let h = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) {
     h ^= text.charCodeAt(i);
     h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0;
   }
   return h.toString(16).padStart(8, '0');
+}
+
+/**
+ * Hash (see `hashText`) over the JSON serialization of (X, y).
+ *
+ * @param {number[][]} X - Design matrix as fed into OLS (after model expansion).
+ * @param {number[]}   y - Response vector.
+ * @returns {string} 8-char hex hash
+ */
+export function computeDataHash(X, y) {
+  return hashText(JSON.stringify({ X, y }));
 }
 
 /**

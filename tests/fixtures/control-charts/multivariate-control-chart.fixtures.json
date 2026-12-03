@@ -71,6 +71,7 @@
       "tolerance_override": "matrix_inversion",
       "expected": {
         "t2.ucl": 33.53044242744414,
+        "t2.ucl_baseline": 6.605179822327215,
         "t2.cl": 2.25,
         "t2.signal_count": 0,
         "t2.m": 10,
@@ -135,6 +136,7 @@
       "tolerance_override": "matrix_inversion",
       "expected": {
         "t2.ucl": 33.53044242744414,
+        "t2.ucl_baseline": 6.605179822327215,
         "t2.cl": 2.25,
         "t2.signal_count": 1,
         "t2.m": 10,
@@ -1178,6 +1180,7 @@
       },
       "expected": {
         "t2.ucl": 14.861649828143674,
+        "t2.ucl_baseline": 13.763242205344117,
         "t2.cl": 3.030456852791878,
         "t2.signal_count": 0,
         "t2.first": 2.370088799678882,

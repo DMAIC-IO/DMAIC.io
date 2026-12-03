@@ -48,13 +48,15 @@ suite('multivariate-control-chart: Presenter', () => {
   test('KPI-Leiste wie die Altform (en), Dezimalkomma in de, α ohne feste Stellen', async () => {
     const en = await translator('en');
     assertDeepEqual(plain(kpiOf(FIT, 30, 0.01, en, 'en')), {
-      uclText: '18.254', alphaText: 'α = 0.01', pText: '3', baselineText: 'm = 20 baseline',
+      uclText: '18.254', alphaText: 'α = 0.01 · baseline UCL 8.990', pText: '3', baselineText: 'm = 20 baseline',
       signals: 1, ofText: 'of 30 data points', signalsClass: 'dmike-kpi--bad',
     });
     const de = await translator('de');
     const k = kpiOf(FIT, 30, 0.0027, de, 'de');
     assertEqual(k.uclText, '18,254');
-    assertEqual(k.alphaText, 'α = 0,0027');
+    assertEqual(k.alphaText, 'α = 0,0027 · UCL Baseline 8,990');
+    const all = kpiOf({ ...FIT, m: 30 }, 30, 0.0027, de, 'de');
+    assertDeepEqual([all.uclText, all.alphaText], ['8,990', 'α = 0,0027']);
     assertEqual(k.baselineText, 'm = 20 Baseline');
     assertEqual(k.ofText, 'von 30 Datenpunkten');
     assertEqual(kpiOf({ ...FIT, signals: [] }, 30, 0.01, en, 'en').signalsClass, 'dmike-kpi--good');
@@ -74,14 +76,18 @@ suite('multivariate-control-chart: Presenter', () => {
 
   test('Konfiguration des Widgets: Grenzen als einelementige Liste, Signale sortiert ohne Doppelte, kein NaN', async () => {
     const en = await translator('en');
-    const c = chartConfig(FIT, en);
+    const c = chartConfig(FIT, en, 'en');
     assertDeepEqual(plain(c), {
-      title: '', showTitle: false, showLegend: false, xLabel: 'Observation', yLabel: 'T²',
+      title: '', showTitle: false, showLegend: true, xLabel: 'Observation', yLabel: 'T²',
       values: FIT.t2, cl: [FIT.cl], ucl: [FIT.ucl], lcl: [0], sigma: [0],
-      violationIndices: [24], usl: null, lsl: null, showZones: false,
+      violationIndices: [24], usl: null, lsl: null, showZones: false, baselineEnd: 20,
+      moduleRefLines: [{ dir: 'h', value: FIT.uclBaseline, label: 'Baseline UCL 8.99', dash: 'dot', width: 1, color: 'var(--color-error)' }],
     });
+    const all = chartConfig(computeHotellingT2(ROWS, { alpha: 0.01 }), en, 'en');
+    assertDeepEqual([all.baselineEnd, all.moduleRefLines, all.showLegend], [null, [], false]);
+    assertEqual(all.ucl[0].toFixed(3), computeHotellingT2(ROWS, { alpha: 0.01 }).uclBaseline.toFixed(3));
     assertTrue(c.values !== FIT.t2, 'Werte nicht kopiert');
     assertTrue(c.values.every((v) => Number.isFinite(v)), 'nicht endlicher T²-Wert');
-    assertDeepEqual(chartConfig({ ...FIT, signals: [7, 2, 7, 0] }, en).violationIndices, [0, 2, 7]);
+    assertDeepEqual(chartConfig({ ...FIT, signals: [7, 2, 7, 0] }, en, 'en').violationIndices, [0, 2, 7]);
   });
 });

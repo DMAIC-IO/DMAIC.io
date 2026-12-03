@@ -21,6 +21,10 @@
         {
           "type": "paragraph",
           "content": "Models come from the {{term:regression|Regression}} module (click \"Save as model\" there). This instance stores the optimum; the models stay with the instance that saved them."
+        },
+        {
+          "type": "paragraph",
+          "content": "A result belongs to the inputs of its run. If specifications, the selection or a model change afterwards, the notice “Outdated” stands with the result until you optimise again. If limits and target do not fit together, optimising is blocked and the module names the reason."
         }
       ]
     }

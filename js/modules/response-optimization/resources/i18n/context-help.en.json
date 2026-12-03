@@ -4,26 +4,35 @@
     "specs": {
       "help": "The stored specifications per model, keyed by the model id. An entry holds only the values that were set; what is missing comes from the model data (range of measured values, Maximise, weight 1). A specification for a model that no longer exists stays stored and has no effect.",
       "selected": {
-        "help": "Whether this model (this response) takes part in the optimisation; the checkbox in the model header. Only included models show their desirability function and contribute to the composite desirability D; initially none is included. Optimising is possible only when at least one model is included and no diagnosis blocks (R²adj below 0.5, significant lack of fit with p below 0.05, or different factors among the selected models)."
+        "help": "Whether this model (this response) takes part in the optimisation; the checkbox in the model header. Only included models show their desirability function and contribute to the composite desirability D; initially none is included. Optimising is possible only when at least one model is included and no diagnosis blocks (R²adj below 0.5, significant lack of fit with p below 0.05, or different factors among the selected models) and the specifications fit together (Lower below Upper, the target between them)."
       },
       "kind": {
-        "help": "The desirability function of the response: Maximise, Minimise or Target value, default Maximise. Maximise: d = 0 for y ≤ Lower, d = (y − Lower) / (Upper − Lower) in between, d = 1 for y ≥ Upper. Minimise mirrors it: d = 1 up to Lower, d = (Upper − y) / (Upper − Lower) in between, d = 0 from Upper on. Target value: d = 1 exactly at the target, falling linearly to 0 towards Lower and Upper, 0 at and beyond the limits. The shape is always linear (exponent 1). If Upper is not above Lower, d jumps straight between 0 and 1 for Maximise and Minimise; for Target value d is then always 0."
+        "help": "The desirability function of the response: Maximise, Minimise or Target value, default Maximise. Maximise: d = 0 for y ≤ Lower, d = (y − Lower) / (Upper − Lower) in between, d = 1 for y ≥ Upper. Minimise mirrors it: d = 1 up to Lower, d = (Upper − y) / (Upper − Lower) in between, d = 0 from Upper on. Target value: d = 1 exactly at the target, falling linearly to 0 towards Lower and Upper, 0 at and beyond the limits. The shape is always linear (exponent 1). Lower must be below Upper, otherwise optimising is blocked."
       },
       "lower": {
-        "help": "The lower limit of the desirability function in the unit of the response: for Maximise d = 0 here, for Minimise d = 1, for Target value d = 0. The default is the smallest measured value in the model data (0 without data). A finite number; if Upper is set as well, it must lie below it."
+        "help": "The lower limit of the desirability function in the unit of the response: for Maximise d = 0 here, for Minimise d = 1, for Target value d = 0. The default is the smallest measured value in the model data (0 without data). A finite number below Upper: from an Upper you set yourself on it is refused, from the Upper of the data on it blocks optimising with a notice."
       },
       "upper": {
-        "help": "The upper limit of the desirability function in the unit of the response: for Maximise d = 1 here, for Minimise d = 0, for Target value d = 0. The default is the largest measured value in the model data (1 without data). A finite number; if Lower is set as well, it must lie above it."
+        "help": "The upper limit of the desirability function in the unit of the response: for Maximise d = 1 here, for Minimise d = 0, for Target value d = 0. The default is the largest measured value in the model data (1 without data). A finite number above Lower: up to a Lower you set yourself it is refused, up to the Lower of the data it blocks optimising with a notice."
       },
       "target": {
-        "help": "The target at which the desirability function reaches d = 1. Effective only for the Target value function and shown only then; for Maximise and Minimise it stays stored but has no effect. The default is the midpoint between the smallest and largest measured value, 0.5 without measured values. A finite number; whether it lies between Lower and Upper is not checked."
+        "help": "The target at which the desirability function reaches d = 1. Effective only for the Target value function and shown only then; for Maximise and Minimise it stays stored but has no effect. The default is the midpoint between the smallest and largest measured value, 0.5 without measured values. A finite number between Lower and Upper; if it does not lie between them, optimising is blocked with a notice."
       },
       "weight": {
         "help": "The weight w of this response in the composite desirability D = (Π dᵢ^wᵢ)^(1/Σwᵢ): a response with weight 2 counts twice as much as one with weight 1. A number greater than 0, default 1."
       }
     },
     "optimization": {
-      "help": "The last computed optimum with the ids of the models it was computed over. Only optimising writes it; it stays when a specification changes afterwards.",
+      "help": "The last computed optimum with the ids of the models it was computed over. Only optimising writes it; it stays when a specification or a model changes afterwards and then counts as outdated.",
+      "basis": {
+        "help": "A fingerprint of the inputs of this run; the module uses it to tell whether the optimum is outdated. It is missing in results of older versions; these are checked by evaluating them again.",
+        "models": {
+          "help": "The fingerprint of the models: equations and factor limits."
+        },
+        "specs": {
+          "help": "The fingerprint of the effective specifications."
+        }
+      },
       "modelRefs": {
         "help": "The ids of the models of the optimum, in the order of the predictions."
       },
@@ -39,7 +48,7 @@
           "help": "The individual desirability d per response at the optimum, between 0 and 1: the model’s desirability function applied to its prediction (column d, three decimals). 1 means the specification is fully met, 0 means unacceptable."
         },
         "D": {
-          "help": "The composite desirability at the optimum, the weighted geometric mean of the individual desirabilities: D = (Π dᵢ^wᵢ)^(1/Σwᵢ) with the weights wᵢ. If any d is 0, D = 0. The tile shows D with three decimals, green from 0.8, yellow from 0.5, red below. D belongs to the last optimisation run: if a specification is changed afterwards, the result is current again only after optimising anew."
+          "help": "The composite desirability at the optimum, the weighted geometric mean of the individual desirabilities: D = (Π dᵢ^wᵢ)^(1/Σwᵢ) with the weights wᵢ. If any d is 0, D = 0. The tile shows D with three decimals, green from 0.8, yellow from 0.5, red below. D belongs to the last optimisation run: if a specification, the selection or a model changes afterwards, a notice stands with the result until you optimise again."
         },
         "factorNames": {
           "help": "The factor names from the first selected model, in the same order as the factor settings (column Factor)."
@@ -71,19 +80,22 @@
       "help": "Ids of stored specifications without a model (the owning instance was deleted or no longer has the model). Empty while an owner is still unread."
     },
     "diagnosticReasons": {
-      "help": "The reasons that block the optimisation, as texts: R²adj below 0.5, significant lack of fit (p below 0.05) or a different factor structure among the selected models. Empty when nothing blocks, and also empty while no model is selected (optimisation is still blocked then)."
+      "help": "The reasons that block the optimisation, as texts: R²adj below 0.5, significant lack of fit (p below 0.05), a different factor structure among the selected models, a Lower not below Upper or a target not between the limits. Empty when nothing blocks, and also empty while no model is selected (optimisation is still blocked then)."
     },
     "canOptimize": {
       "help": "True only when at least one existing model is included and no reason blocks the optimisation; otherwise optimising is refused with the reasons."
     },
     "result": {
-      "help": "The stored optimum; empty while no optimisation has run. It shows the last successful run, not necessarily the current specifications."
+      "help": "The stored optimum; empty while no optimisation has run. It shows the last successful run; resultStale tells whether that run belongs to the current inputs."
     },
     "resultStale": {
-      "help": "True when a model of the stored optimum no longer exists; the numbers stay, the response surface is omitted."
+      "help": "True when the stored optimum does not belong to the current inputs: a model is missing or has changed, a specification or the selection is different. The numbers stay until you optimise again."
+    },
+    "resultStaleReason": {
+      "help": "Why the optimum is outdated: modelMissing (a model is missing), modelsChanged (the equation or the factor limits of a model differ) or specsChanged (specifications or selection differ). Empty while it belongs to the current inputs."
     },
     "contour": {
-      "help": "The response surface of the first model of the optimum over two continuous factors (the other continuous ones at the middle of their range, the categorical ones at the chosen level), with the optimum as a point when the levels match. It is omitted with fewer than two continuous factors and when a model of the optimum is missing; it belongs to the view and is not part of the read surface."
+      "help": "The response surface of the first model of the optimum over two continuous factors (the other continuous ones at the middle of their range, the categorical ones at the chosen level), with the optimum as a point when the levels match. It is omitted with fewer than two continuous factors and when a model of the optimum is missing or has changed; it belongs to the view and is not part of the read surface."
     }
   },
   "state": {
@@ -115,7 +127,7 @@
   },
   "asyncTasks": {
     "runOptimize": {
-      "help": "Optimises the included models jointly and stores the optimum in this instance; it appears under “Result”. If optimising is blocked (no model included, R²adj too low, significant lack of fit or different factors), the task is refused with the reasons and the previous result stays. If the computation fails, the result also stays unchanged and the task reports the error.",
+      "help": "Optimises the included models jointly and stores the optimum in this instance; it appears under “Result”. If optimising is blocked (no model included, R²adj too low, significant lack of fit, different factors or limits that do not fit), the task is refused with the reasons and the previous result stays. If the computation fails, the result also stays unchanged and the task reports the error.",
       "cancel": {
         "help": "Cancels the optimisation while nothing has been written yet."
       }
@@ -138,18 +150,18 @@
       "instanceId": "The instance that saved the model."
     },
     "Spec": {
-      "selected": "Whether this model (this response) takes part in the optimisation; the checkbox in the model header. Only included models show their desirability function and contribute to the composite desirability D; initially none is included. Optimising is possible only when at least one model is included and no diagnosis blocks (R²adj below 0.5, significant lack of fit with p below 0.05, or different factors among the selected models).",
-      "kind": "The desirability function of the response: Maximise, Minimise or Target value, default Maximise. Maximise: d = 0 for y ≤ Lower, d = (y − Lower) / (Upper − Lower) in between, d = 1 for y ≥ Upper. Minimise mirrors it: d = 1 up to Lower, d = (Upper − y) / (Upper − Lower) in between, d = 0 from Upper on. Target value: d = 1 exactly at the target, falling linearly to 0 towards Lower and Upper, 0 at and beyond the limits. The shape is always linear (exponent 1). If Upper is not above Lower, d jumps straight between 0 and 1 for Maximise and Minimise; for Target value d is then always 0.",
-      "lower": "The lower limit of the desirability function in the unit of the response: for Maximise d = 0 here, for Minimise d = 1, for Target value d = 0. The default is the smallest measured value in the model data (0 without data). A finite number; if Upper is set as well, it must lie below it.",
-      "upper": "The upper limit of the desirability function in the unit of the response: for Maximise d = 1 here, for Minimise d = 0, for Target value d = 0. The default is the largest measured value in the model data (1 without data). A finite number; if Lower is set as well, it must lie above it.",
-      "target": "The target at which the desirability function reaches d = 1. Effective only for the Target value function and shown only then; for Maximise and Minimise it stays stored but has no effect. The default is the midpoint between the smallest and largest measured value, 0.5 without measured values. A finite number; whether it lies between Lower and Upper is not checked.",
+      "selected": "Whether this model (this response) takes part in the optimisation; the checkbox in the model header. Only included models show their desirability function and contribute to the composite desirability D; initially none is included. Optimising is possible only when at least one model is included and no diagnosis blocks (R²adj below 0.5, significant lack of fit with p below 0.05, or different factors among the selected models) and the specifications fit together (Lower below Upper, the target between them).",
+      "kind": "The desirability function of the response: Maximise, Minimise or Target value, default Maximise. Maximise: d = 0 for y ≤ Lower, d = (y − Lower) / (Upper − Lower) in between, d = 1 for y ≥ Upper. Minimise mirrors it: d = 1 up to Lower, d = (Upper − y) / (Upper − Lower) in between, d = 0 from Upper on. Target value: d = 1 exactly at the target, falling linearly to 0 towards Lower and Upper, 0 at and beyond the limits. The shape is always linear (exponent 1). Lower must be below Upper, otherwise optimising is blocked.",
+      "lower": "The lower limit of the desirability function in the unit of the response: for Maximise d = 0 here, for Minimise d = 1, for Target value d = 0. The default is the smallest measured value in the model data (0 without data). A finite number below Upper: from an Upper you set yourself on it is refused, from the Upper of the data on it blocks optimising with a notice.",
+      "upper": "The upper limit of the desirability function in the unit of the response: for Maximise d = 1 here, for Minimise d = 0, for Target value d = 0. The default is the largest measured value in the model data (1 without data). A finite number above Lower: up to a Lower you set yourself it is refused, up to the Lower of the data it blocks optimising with a notice.",
+      "target": "The target at which the desirability function reaches d = 1. Effective only for the Target value function and shown only then; for Maximise and Minimise it stays stored but has no effect. The default is the midpoint between the smallest and largest measured value, 0.5 without measured values. A finite number between Lower and Upper; if it does not lie between them, optimising is blocked with a notice.",
       "weight": "The weight w of this response in the composite desirability D = (Π dᵢ^wᵢ)^(1/Σwᵢ): a response with weight 2 counts twice as much as one with weight 1. A number greater than 0, default 1."
     },
     "Result": {
       "xOpt": "The factor settings of the optimum, one per factor in the order of the factor names: continuous factors as a number (column Value, four decimals), categorical ones as the level name. The search runs inside the box of factor limits of the first selected model (−1 to 1 if none are given) with Nelder-Mead from 8 random starting points (seed 42, at most 400 iterations per start); the start with the highest D wins. With categorical factors every level combination is searched this way on its own and the best one is taken.",
       "yPredictions": "The predicted response values at the optimum, each computed from its model’s regression equation, in the order of the model names (column Prediction, four decimals).",
       "dPerResponse": "The individual desirability d per response at the optimum, between 0 and 1: the model’s desirability function applied to its prediction (column d, three decimals). 1 means the specification is fully met, 0 means unacceptable.",
-      "D": "The composite desirability at the optimum, the weighted geometric mean of the individual desirabilities: D = (Π dᵢ^wᵢ)^(1/Σwᵢ) with the weights wᵢ. If any d is 0, D = 0. The tile shows D with three decimals, green from 0.8, yellow from 0.5, red below. D belongs to the last optimisation run: if a specification is changed afterwards, the result is current again only after optimising anew.",
+      "D": "The composite desirability at the optimum, the weighted geometric mean of the individual desirabilities: D = (Π dᵢ^wᵢ)^(1/Σwᵢ) with the weights wᵢ. If any d is 0, D = 0. The tile shows D with three decimals, green from 0.8, yellow from 0.5, red below. D belongs to the last optimisation run: if a specification, the selection or a model changes afterwards, a notice stands with the result until you optimise again.",
       "factorNames": "The factor names from the first selected model, in the same order as the factor settings (column Factor).",
       "modelNames": "The names of the included models (responses), in the same order as the predictions and individual desirabilities (column Model).",
       "iter": "The number of Nelder-Mead iterations: without categorical factors those of the best of the 8 starts, with categorical factors the sum over all level combinations."

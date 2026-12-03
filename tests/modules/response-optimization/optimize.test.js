@@ -29,10 +29,12 @@ suite('response-optimization: Sperrgründe', () => {
     { id: 'b', name: 'B', rSqAdj: null, lofPValue: 0.04, factorNames: ['x', 'y'] },
     { id: 'c', name: 'C', rSqAdj: 0.6, lofPValue: 0.2, factorNames: ['x'] },
   ];
+  const spec = { selected: true, kind: /** @type {const} */ ('max'), lower: 0, upper: 1, target: 0.5, weight: 1 };
+  const specs = { a: spec, b: spec, c: spec };
   test('ohne Wahl keine Gründe; R², Anpassungsmangel und Faktorstruktur wie die Altform', () => {
-    assertDeepEqual(diagnose([], models), []);
-    assertDeepEqual(diagnose(['a'], models), []);
-    assertDeepEqual(diagnose(['b', 'a', 'c', 'gone'], models), [
+    assertDeepEqual(diagnose([], models, specs), []);
+    assertDeepEqual(diagnose(['a'], models, specs), []);
+    assertDeepEqual(diagnose(['b', 'a', 'c', 'gone'], models, specs), [
       { type: 'lowR2', name: 'B', value: 0 },
       { type: 'lackOfFit', name: 'B', value: 0.04 },
       { type: 'factorMismatch', name: 'C' },
@@ -66,6 +68,26 @@ suite('response-optimization: Optimum', () => {
     assertTrue(Math.abs(/** @type {number} */ (out.result.xOpt[0]) - 1) < 1e-6 && Math.abs(/** @type {number} */ (out.result.xOpt[1]) - 2) < 1e-6);
     assertEqual(out.result.D, 1);
     assertTrue(!('ciAtOpt' in out.result) && !('paretoFront' in out.result));
+  });
+  test('factor names, limits and settings follow the predictors of the model, whatever the order of factorSpec', () => {
+    const swapped = { factorSpec: [{ name: 'B', low: 0, high: 2 }, { name: 'A', low: 0, high: 1 }] };
+    const spec = { m1: { selected: true, kind: /** @type {const} */ ('max'), lower: 1, upper: 9, target: 5, weight: 1 } };
+    const cont = optimize([lin(swapped)], spec);
+    assertDeepEqual(cont.result.factorNames, ['A', 'B']);
+    assertDeepEqual(cont.result.xOpt.map((v) => Math.round(Number(v) * 1e4) / 1e4), [1, 2]);
+
+    const hybrid = lin({
+      coef: [1, 2, 3],
+      factorSpec: [{ name: 'A', low: 0, high: 7 }, { name: 'G', kind: 'categorical', levels: ['a', 'b'], reference: 'a' }],
+      spec: {
+        predictors: [{ id: 'G', kind: 'categorical', levels: ['a', 'b'], reference: 'a' }, { id: 'A', kind: 'continuous' }],
+        terms: [{ id: 'G', factors: [{ id: 'G', degree: 1 }] }, { id: 'A', factors: [{ id: 'A', degree: 1 }] }],
+      },
+    });
+    const out = optimize([hybrid], { m1: { ...spec.m1, upper: 100 } });
+    assertDeepEqual(out.result.factorNames, ['G', 'A']);
+    assertEqual(typeof out.result.xOpt[0], 'string');
+    assertEqual(Math.round(Number(out.result.xOpt[1]) * 1e4) / 1e4, 7);
   });
   test('ohne Modell wirft es', () => {
     assertThrows(() => optimize([], {}));

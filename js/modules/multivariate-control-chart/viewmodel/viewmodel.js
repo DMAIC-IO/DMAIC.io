@@ -78,7 +78,7 @@ export default createModule({
       /** Konfiguration der T²-Karte; `null` ohne Ergebnis. */
       get plot() {
         if (!this.hasResult) return null;
-        return chartConfig(this.analysis.fit, this.t);
+        return chartConfig(this.analysis.fit, this.t, ctx.i18n.getLanguage());
       },
       /** Schlüssel der Editor-Einstellungen in den alten `chartEdits`. */
       get legacyEditKey() { return 'control-chart'; },
