@@ -12,13 +12,13 @@
       "boxcox": {
         "help": "Die Parameter von Box-Cox.",
         "lambda": {
-          "help": "Der Exponent λ, Beschriftung Lambda (λ), Bereich −5 bis 5. Box-Cox rechnet (x^λ − 1)/λ und bei λ = 0 ln x, nur für Werte > 0. Leer: λ wird für die Werte der Spalte geschätzt — das Raster von −3 bis 3 in Schritten von 0,05 wird durchsucht, gewählt wird das λ mit dem kleinsten korrigierten Anderson-Darling-A², gerundet auf 0,01; das Feld zeigt die Schätzung grau, der Schieber steht auf ihr. Ein eingetragener Wert bleibt, auch bei einer neuen Spalte und nach dem Neuladen; Leeren kehrt zur Schätzung zurück. Enthält die Spalte einen Wert ≤ 0, rechnet Box-Cox mit Yeo-Johnson und dessen λ; ein Hinweis steht über den Ergebnissen."
+          "help": "Der Exponent λ, Beschriftung Lambda (λ), Bereich −5 bis 5. Box-Cox rechnet (x^λ − 1)/λ und bei λ = 0 ln x, nur für Werte > 0. Leer: λ wird für die Werte der Spalte geschätzt — das Raster von −3 bis 3 in Schritten von 0,05 wird durchsucht, gewählt wird das λ mit dem kleinsten korrigierten Anderson-Darling-A², gerundet auf 0,01 (ohne die λ, bei denen die Rechengenauigkeit nicht ausreicht); das Feld zeigt die Schätzung grau, der Schieber steht auf ihr. Ein eingetragener Wert bleibt, auch bei einer neuen Spalte und nach dem Neuladen; Leeren kehrt zur Schätzung zurück. Enthält die Spalte einen Wert ≤ 0, rechnet Box-Cox mit Yeo-Johnson und dessen λ; ein Hinweis steht über den Ergebnissen."
         }
       },
       "yeojohnson": {
         "help": "Die Parameter von Yeo-Johnson.",
         "lambda": {
-          "help": "Der Exponent λ, Beschriftung Lambda (λ), Bereich −5 bis 5. Yeo-Johnson rechnet für x ≥ 0 ((x + 1)^λ − 1)/λ (bei λ = 0 ln(x + 1)) und für x < 0 −((1 − x)^(2 − λ) − 1)/(2 − λ) (bei λ = 2 −ln(1 − x)). Leer: λ wird für die Werte der Spalte geschätzt — das Raster von −3 bis 3 in Schritten von 0,05 wird durchsucht, gewählt wird das λ mit dem kleinsten korrigierten Anderson-Darling-A², gerundet auf 0,01; das Feld zeigt die Schätzung grau, der Schieber steht auf ihr. Ein eingetragener Wert bleibt, auch bei einer neuen Spalte und nach dem Neuladen; Leeren kehrt zur Schätzung zurück."
+          "help": "Der Exponent λ, Beschriftung Lambda (λ), Bereich −5 bis 5. Yeo-Johnson rechnet für x ≥ 0 ((x + 1)^λ − 1)/λ (bei λ = 0 ln(x + 1)) und für x < 0 −((1 − x)^(2 − λ) − 1)/(2 − λ) (bei λ = 2 −ln(1 − x)). Leer: λ wird für die Werte der Spalte geschätzt — das Raster von −3 bis 3 in Schritten von 0,05 wird durchsucht, gewählt wird das λ mit dem kleinsten korrigierten Anderson-Darling-A², gerundet auf 0,01 (ohne die λ, bei denen die Rechengenauigkeit nicht ausreicht); das Feld zeigt die Schätzung grau, der Schieber steht auf ihr. Ein eingetragener Wert bleibt, auch bei einer neuen Spalte und nach dem Neuladen; Leeren kehrt zur Schätzung zurück."
         }
       },
       "johnson_su": {
@@ -30,7 +30,7 @@
           "help": "Der Formfaktor δ der Johnson-Transformation, Beschriftung δ, Bereich 0,1 bis 10, voreingestellt 1; er multipliziert den asinh- (SU, unbeschränkt) bzw. ln-Term (SB, beschränkt) in γ + δ·asinh((x − ξ)/λ) bzw. γ + δ·ln(z/(1 − z)). δ wird nicht geschätzt, sondern von Hand gesetzt."
         },
         "xi": {
-          "help": "Die Lage ξ der Johnson-Transformation, Beschriftung ξ, Bereich −100 bis 100, voreingestellt 0; sie wird vor der Skalierung von jedem Wert abgezogen, z = (x − ξ)/λ. Johnson SU (unbeschränkt) nimmt beliebige Werte. Bei Johnson SB (beschränkt) müssen alle Werte echt zwischen ξ und ξ + λ liegen, ein Wert genau auf einer Grenze genügt nicht; sonst scheitert die Rechnung mit „Johnson SB: Daten müssen in (ξ, ξ+λ) liegen“. ξ wird nicht geschätzt, sondern von Hand gesetzt."
+          "help": "Die Lage ξ der Johnson-Transformation, Beschriftung ξ, Bereich −100 bis 100, voreingestellt 0; sie wird vor der Skalierung von jedem Wert abgezogen, z = (x − ξ)/λ. Johnson SU (unbeschränkt) nimmt beliebige Werte. Bei Johnson SB (beschränkt) müssen alle Werte echt zwischen ξ und ξ + λ liegen, ein Wert genau auf einer Grenze genügt nicht; sonst scheitert die Rechnung mit einer Meldung, die den Wertebereich der Daten nennt. ξ wird nicht geschätzt, sondern von Hand gesetzt."
         },
         "lambdaJ": {
           "help": "Die Skala λ der Johnson-Transformation, Beschriftung λ, Bereich 0,1 bis 100, voreingestellt 1; durch sie wird geteilt, z = (x − ξ)/λ. Bei Johnson SB (beschränkt) ist ξ + λ die obere Grenze, die kein Wert erreichen darf; Johnson SU (unbeschränkt) hat keine Grenze. λ wird nicht geschätzt, sondern von Hand gesetzt; nicht zu verwechseln mit dem λ von Box-Cox und Yeo-Johnson."
@@ -45,7 +45,7 @@
           "help": "Der Formfaktor δ der Johnson-Transformation, Beschriftung δ, Bereich 0,1 bis 10, voreingestellt 1; er multipliziert den asinh- (SU, unbeschränkt) bzw. ln-Term (SB, beschränkt) in γ + δ·asinh((x − ξ)/λ) bzw. γ + δ·ln(z/(1 − z)). δ wird nicht geschätzt, sondern von Hand gesetzt."
         },
         "xi": {
-          "help": "Die Lage ξ der Johnson-Transformation, Beschriftung ξ, Bereich −100 bis 100, voreingestellt 0; sie wird vor der Skalierung von jedem Wert abgezogen, z = (x − ξ)/λ. Johnson SU (unbeschränkt) nimmt beliebige Werte. Bei Johnson SB (beschränkt) müssen alle Werte echt zwischen ξ und ξ + λ liegen, ein Wert genau auf einer Grenze genügt nicht; sonst scheitert die Rechnung mit „Johnson SB: Daten müssen in (ξ, ξ+λ) liegen“. ξ wird nicht geschätzt, sondern von Hand gesetzt."
+          "help": "Die Lage ξ der Johnson-Transformation, Beschriftung ξ, Bereich −100 bis 100, voreingestellt 0; sie wird vor der Skalierung von jedem Wert abgezogen, z = (x − ξ)/λ. Johnson SU (unbeschränkt) nimmt beliebige Werte. Bei Johnson SB (beschränkt) müssen alle Werte echt zwischen ξ und ξ + λ liegen, ein Wert genau auf einer Grenze genügt nicht; sonst scheitert die Rechnung mit einer Meldung, die den Wertebereich der Daten nennt. ξ wird nicht geschätzt, sondern von Hand gesetzt."
         },
         "lambdaJ": {
           "help": "Die Skala λ der Johnson-Transformation, Beschriftung λ, Bereich 0,1 bis 100, voreingestellt 1; durch sie wird geteilt, z = (x − ξ)/λ. Bei Johnson SB (beschränkt) ist ξ + λ die obere Grenze, die kein Wert erreichen darf; Johnson SU (unbeschränkt) hat keine Grenze. λ wird nicht geschätzt, sondern von Hand gesetzt; nicht zu verwechseln mit dem λ von Box-Cox und Yeo-Johnson."
@@ -77,7 +77,7 @@
       "help": "Die Spaltenfelder, die im aktuellen Stand wirken (immer columnRef)."
     },
     "targetColumns": {
-      "help": "Die Ziele, die toWorksheet annimmt, je { key, name }: je Blatt alle seine Spalten (ihre Werte werden überschrieben), danach ein Eintrag mit columnId __new__, der eine neue Spalte anhängt (name ist der Blattname); null als Ziel legt ein neues Arbeitsblatt an."
+      "help": "Die Ziele, die toWorksheet annimmt, je { key, name }: je Blatt alle seine Spalten außer der Quellspalte (ihre Werte werden überschrieben), danach ein Eintrag mit columnId __new__, der eine neue Spalte anhängt (name ist der Blattname); null als Ziel legt ein neues Arbeitsblatt an."
     },
     "series": {
       "help": "Die Original- und die transformierten Werte der letzten Rechnung; leer ohne Ergebnis."
@@ -98,7 +98,7 @@
       "help": "Box-Cox ist gewählt, gerechnet wird mit Yeo-Johnson, weil die Spalte einen Wert ≤ 0 hat."
     },
     "targetGroups": {
-      "help": "Die Ziele im Zielwähler: je Blatt seine Spalten und eine neue Spalte."
+      "help": "Die Ziele im Zielwähler: je Blatt seine Spalten außer der Quellspalte und eine neue Spalte."
     },
     "histOrigChart": {
       "help": "Das Histogramm der Originalwerte."
@@ -128,15 +128,15 @@
   },
   "asyncTasks": {
     "analysis": {
-      "help": "Rechnet die Transformation mit der gewählten Spalte und den wirksamen Parametern; läuft von selbst nach jeder Änderung von Spalte, Transformation, Parametern oder Zellen (zusammengefasst, 80 ms Verzögerung). Der Wert ist das Ergebnis, jede Angabe unter keys einzeln beschrieben; ohne Spalte oder mit weniger als 3 Werten null ohne Fehler. Passen die Daten nicht zur Transformation (Logarithmus mit Werten ≤ 0, Johnson SB außerhalb von (ξ, ξ+λ) …), ist der Wert null und der Fehler nennt den Grund.",
+      "help": "Rechnet die Transformation mit der gewählten Spalte und den wirksamen Parametern; läuft von selbst nach jeder Änderung von Spalte, Transformation, Parametern oder Zellen (zusammengefasst, 80 ms Verzögerung). Der Wert ist das Ergebnis, jede Angabe unter keys einzeln beschrieben; ohne Spalte oder mit weniger als 3 Werten null ohne Fehler. Passen die Daten nicht zur Transformation (Logarithmus mit Werten ≤ 0, Johnson SB außerhalb von (ξ, ξ+λ) …) oder sind die transformierten Werte zu groß oder zu dicht beieinander für die Rechengenauigkeit, ist der Wert null und der Fehler nennt den Grund.",
       "cancel": {
         "help": "Bricht die laufende Rechnung ab; sie startet bei der nächsten Änderung neu."
       }
     },
     "toWorksheet": {
-      "help": "Sendet die transformierte Reihe an ein neues Arbeitsblatt, in eine bestehende Spalte (überschreibt die Werte einer gewählten Spalte) oder als neue Spalte an ein bestehendes Blatt und liefert das empfangende Arbeitsblatt. Zuerst wartet er, bis die Rechnung fertig ist, und sendet deren Ergebnis; ein Start direkt nach einer Parameteränderung sendet also schon die neuen Werte. Der Spaltenname ist „<Quellspalte> (<wirksame Transformation>)“. Ohne Ergebnis wird nichts gesendet und nichts geliefert.",
+      "help": "Sendet die transformierte Reihe an ein neues Arbeitsblatt, in eine bestehende Spalte (überschreibt deren Werte; die Quellspalte ist als Ziel ausgeschlossen) oder als neue Spalte an ein bestehendes Blatt und liefert das empfangende Arbeitsblatt. Zuerst wartet er, bis die Rechnung fertig ist, und sendet deren Ergebnis; ein Start direkt nach einer Parameteränderung sendet also schon die neuen Werte. Der Spaltenname ist „<Quellspalte> (<wirksame Transformation>)“. Ohne Ergebnis wird nichts gesendet und nichts geliefert.",
       "params": {
-        "target": "Das Ziel: ein neues Arbeitsblatt, eine Spalte eines Blatts (ihre Werte werden überschrieben) oder eine neue Spalte an einem Blatt; der Zielwähler bietet je Blatt alle Spalten an."
+        "target": "Das Ziel: ein neues Arbeitsblatt, eine Spalte eines Blatts (ihre Werte werden überschrieben) oder eine neue Spalte an einem Blatt; der Zielwähler bietet je Blatt alle Spalten außer der Quellspalte an."
       },
       "cancel": {
         "help": "Bricht das Senden ab, solange es noch nicht geschrieben ist."

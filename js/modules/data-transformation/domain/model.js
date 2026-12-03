@@ -10,7 +10,7 @@
  * Ohne DOM, ohne i18n.
  */
 import { defineModel, oneOf, columnRef, object, text } from '../../../core/model.js';
-import { columnValues, numericValues } from '../../../core/source-columns.js';
+import { columnValues, numericValues, refToKey } from '../../../core/source-columns.js';
 import { targetList } from '../../../core/worksheet-targets.js';
 import histogramChart from '../../../widgets/histogram-chart/schema.js';
 import probabilityPlotChart from '../../../widgets/probability-plot-chart/schema.js';
@@ -18,7 +18,7 @@ import { from0 } from './migrations.js';
 import { PARAMS_SHAPE } from './transforms.js';
 import { effectiveTransform } from './analyze.js';
 
-/** Ziele zum Senden: jede Spalte eines Blatts nimmt die Werte auf (sie werden überschrieben). */
+/** Ziele zum Senden: jede Spalte eines Blatts außer der Quelle nimmt die Werte auf (sie werden überschrieben). */
 export const TARGET_FILTER = Object.freeze({});
 
 /**
@@ -30,6 +30,26 @@ export const TARGET_FILTER = Object.freeze({});
 export function sourceValues(src, ref) {
   const raw = ref ? columnValues(src, /** @type {any} */ (ref)) : null;
   return raw ? numericValues(raw) : [];
+}
+
+/**
+ * The key of the source column in the form of a target key; empty without one.
+ * @param {{ columnRef: { instanceId: string, sheetId?: string, columnId: string }|null }} m @returns {string}
+ */
+export function sourceKey(m) {
+  return refToKey(/** @type {any} */ (m.columnRef));
+}
+
+/**
+ * The targets for sending the transformed values: every column except the
+ * source (the module would transform its own output), and a new column per
+ * sheet.
+ * @param {import('../../../core/source-reader.js').Source} src
+ * @param {Parameters<typeof sourceKey>[0]} m
+ * @returns {TargetColumn[]}
+ */
+export function sendTargets(src, m) {
+  return targetList(src, TARGET_FILTER).filter((t) => t.key !== sourceKey(m));
 }
 
 /**
@@ -90,13 +110,14 @@ export const State = defineModel({
      */
     activeColumnSlots() { return ['columnRef']; },
     /**
-     * Die Ziele, die der Lauf `toWorksheet` annimmt: je Blatt seine Spalten,
-     * danach ein Eintrag „neue Spalte“.
+     * Die Ziele, die der Lauf `toWorksheet` annimmt: je Blatt seine Spalten
+     * außer der Quelle, danach ein Eintrag „neue Spalte“.
      * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
+     * @this {import('./model.types.js').StateModel}
      * @returns {TargetColumn[]}
      */
     targetColumns(src) {
-      return targetList(src, TARGET_FILTER);
+      return sendTargets(src, this);
     },
   },
 });

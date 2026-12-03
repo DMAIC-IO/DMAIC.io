@@ -6,7 +6,7 @@
  * Schieber zeigen die Schätzung) und gesetzt (Dezimalkomma, Grenze, bleibt bei
  * neuer Spalte), Rückfall Box-Cox → Yeo-Johnson mit Hinweis ohne Schreiben,
  * Fehler, gelöschte Quellspalte, Kennwerte in der App-Sprache, Zielwähler mit
- * allen Spalten, Senden (neues Arbeitsblatt, gelöschte Zielspalte als
+ * allen Spalten außer der Quelle, Senden (neues Arbeitsblatt, gelöschte Zielspalte als
  * Hinweis, direkt nach einer Änderung), Kopieren, Export, zwei Instanzen und
  * das Altprojekt ohne Verlaufsschritt.
  */
@@ -347,12 +347,12 @@ suite('data-transformation: Viewmodel im Browser', () => {
     await until(() => h.stats()['common.sym.n']?.[0] === '21');
   });
 
-  test('Zielwähler: alle Spalten je Blatt und „neue Spalte“; Senden an ein neues Arbeitsblatt holt es nach vorn', async () => {
+  test('Zielwähler: alle Spalten je Blatt außer der Quelle und „neue Spalte“; Senden an ein neues Arbeitsblatt holt es nach vorn', async () => {
     const h = await mount('dt-1', plain(LEGACY_A));
     await until(() => h.q('[data-ref="target"]') !== null);
     const sel = /** @type {HTMLSelectElement} */ (h.q('[data-ref="target"]'));
-    await until(() => sel.querySelectorAll('optgroup option').length === 4);
-    assertDeepEqual([...sel.querySelectorAll('optgroup option')].map((o) => o.value), ['ws1|s1|c1', 'ws1|s1|c2', 'ws1|s1|c3', 'ws1|s1|__new__']);
+    await until(() => sel.querySelectorAll('optgroup option').length === 3);
+    assertDeepEqual([...sel.querySelectorAll('optgroup option')].map((o) => o.value), ['ws1|s1|c2', 'ws1|s1|c3', 'ws1|s1|__new__']);
     assertEqual(sel.querySelector('optgroup').label, 'Messung');
     await h.click(h.q('[data-ref="send"]'));
     assertDeepEqual(h.notes.at(-1), [tr('selectTarget'), 'warning']);
@@ -393,6 +393,37 @@ suite('data-transformation: Viewmodel im Browser', () => {
     assertTrue(JSON.stringify(h.stacks[0]).includes('overwrite') || JSON.stringify(h.stacks[0]).includes('c2'));
     const bad = await h.vm()._asyncTaskHost.start('toWorksheet', { target: 'ws1|s1|zz' });
     assertEqual(bad.status, 'failed');
+  });
+
+  test('the source column is never written: agent, stale choice, source changed while sending', async () => {
+    const h = await mount('dt-1', plain(LEGACY_A));
+    await until(() => h.q('[data-ref="target"]') !== null);
+    const start = (target) => h.vm()._asyncTaskHost.start('toWorksheet', { target });
+    assertEqual((await start('ws1|s1|c1')).status, 'failed');
+    // Chosen as target first, then made the source.
+    h.vm().state.target = 'ws1|s1|c2';
+    setFields(h.vm().model, { columnRef: ref('c2') });
+    await until(() => h.vm().analysis?.transform === 'yeojohnson');
+    await h.click(h.q('[data-ref="send"]'));
+    await until(() => h.notes.length > 0);
+    assertDeepEqual(h.notes.at(-1), [tr('targetIsSource'), 'warning']);
+    // The task waits for the calculation; the source becomes the target meanwhile.
+    const sending = start('ws1|s1|c1');
+    setFields(h.vm().model, { columnRef: ref('c1') });
+    assertEqual((await sending).status, 'failed');
+    assertEqual(h.stacks.length, 0);
+  });
+
+  test('errors name the data range in the app language; overflow shows no numbers', async () => {
+    const h = await mount('dt-1', { ...plain(LEGACY_A), currentTF: 'johnson_sb' });
+    await until(() => h.q('[data-ref="error"]') !== null);
+    assertEqual(h.q('[data-ref="error"]').textContent, trp('errJohnsonSBRange', { min: '1,8', max: '8,9' }));
+    const sheet = SHEET();
+    sheet.sheets[0].state.columns[0].values = [1e200, 2e200, 3e200];
+    const o = await mount('dt-2', { ...plain(LEGACY_A), currentTF: 'square' }, { sheet });
+    await until(() => o.q('[data-ref="error"]') !== null);
+    assertEqual(o.q('[data-ref="error"]').textContent, tr('errOverflow'));
+    assertEqual(o.hasResults(), false);
   });
 
   test('Senden direkt nach einer Parameteränderung schickt die neuen Werte', async () => {

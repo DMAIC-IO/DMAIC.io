@@ -5,12 +5,12 @@
  * Stand. Die wirksame Transformation weicht nur beim Rückfall ab: Box-Cox mit
  * einem Wert ≤ 0 rechnet mit Yeo-Johnson. Ein leeres λ wird für die Werte
  * geschätzt. `analyze` liefert das Ergebnis samt transformierter Reihe;
- * Daten außerhalb des Definitionsbereichs werfen einen Fehler mit einem
- * Textschlüssel als Meldung.
+ * Daten außerhalb des Definitionsbereichs, Überlauf und Verlust der
+ * Genauigkeit werfen einen Fehler mit einem Textschlüssel als Meldung.
  */
 import { mean, std, median, skewness, kurtosis } from '../../../engines/distribution-fit-engine.js';
 import { andersonDarling } from '../../../engines/normality-test-engine.js';
-import { transformOf, applyTransform, optimizeBoxCox, optimizeYeoJohnson } from './transforms.js';
+import { transformOf, applyTransform, numericProblem, optimizeBoxCox, optimizeYeoJohnson } from './transforms.js';
 
 /** Signifikanzniveau des Normalitätsurteils. */
 export const ALPHA = 0.05;
@@ -90,17 +90,18 @@ export function effectiveParams(params, tf, values) {
 const finite = (v) => (Number.isFinite(v) ? v : null);
 
 /**
- * Kennwerte und Anderson-Darling einer Reihe.
+ * Kennwerte und Anderson-Darling einer Reihe; ohne endliche Streuung kein Test.
  * @param {ReadonlyArray<number>} arr @returns {Descriptives}
  */
 export function describe(arr) {
   /** @type {{ statisticAdj: number, pValue: number }|null} */
   let ad;
-  try { ad = andersonDarling([...arr]); } catch { ad = null; }
   const a = [...arr];
+  const sd = finite(std(a));
+  try { ad = sd === null ? null : andersonDarling(a); } catch { ad = null; }
   return {
     mean: finite(mean(a)),
-    std: finite(std(a)),
+    std: sd,
     median: finite(median(a)),
     skewness: finite(skewness(a)),
     kurtosis: finite(kurtosis(a)),
@@ -125,6 +126,8 @@ export function analyze(values, m) {
   const transform = effectiveTransform(m.currentTF, values);
   const params = effectiveParams(m.params, transform, values);
   const transformed = applyTransform(values, transform, (k) => params[k] ?? 0);
+  const problem = numericProblem(values, transformed, transform);
+  if (problem) throw new Error(problem);
   return {
     result: { n: values.length, transform, params, original: describe(values), transformed: describe(transformed) },
     transformed,

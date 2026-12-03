@@ -12,13 +12,13 @@
       "boxcox": {
         "help": "The parameters of Box-Cox.",
         "lambda": {
-          "help": "The exponent λ, label Lambda (λ), range −5 to 5. Box-Cox computes (x^λ − 1)/λ, and ln x at λ = 0, for values > 0 only. Empty: λ is estimated for the values of the column — the grid from −3 to 3 in steps of 0.05 is searched and the λ with the smallest corrected Anderson-Darling A² is chosen, rounded to 0.01; the field shows the estimate greyed out and the slider sits on it. An entered value stays, even for a new column and after reloading; clearing the field returns to the estimate. If the column contains a value ≤ 0, Box-Cox calculates with Yeo-Johnson and its λ; a notice appears above the results."
+          "help": "The exponent λ, label Lambda (λ), range −5 to 5. Box-Cox computes (x^λ − 1)/λ, and ln x at λ = 0, for values > 0 only. Empty: λ is estimated for the values of the column — the grid from −3 to 3 in steps of 0.05 is searched and the λ with the smallest corrected Anderson-Darling A² is chosen, rounded to 0.01 (leaving out every λ for which the numerical precision is not sufficient); the field shows the estimate greyed out and the slider sits on it. An entered value stays, even for a new column and after reloading; clearing the field returns to the estimate. If the column contains a value ≤ 0, Box-Cox calculates with Yeo-Johnson and its λ; a notice appears above the results."
         }
       },
       "yeojohnson": {
         "help": "The parameters of Yeo-Johnson.",
         "lambda": {
-          "help": "The exponent λ, label Lambda (λ), range −5 to 5. Yeo-Johnson computes ((x + 1)^λ − 1)/λ for x ≥ 0 (ln(x + 1) at λ = 0) and −((1 − x)^(2 − λ) − 1)/(2 − λ) for x < 0 (−ln(1 − x) at λ = 2). Empty: λ is estimated for the values of the column — the grid from −3 to 3 in steps of 0.05 is searched and the λ with the smallest corrected Anderson-Darling A² is chosen, rounded to 0.01; the field shows the estimate greyed out and the slider sits on it. An entered value stays, even for a new column and after reloading; clearing the field returns to the estimate."
+          "help": "The exponent λ, label Lambda (λ), range −5 to 5. Yeo-Johnson computes ((x + 1)^λ − 1)/λ for x ≥ 0 (ln(x + 1) at λ = 0) and −((1 − x)^(2 − λ) − 1)/(2 − λ) for x < 0 (−ln(1 − x) at λ = 2). Empty: λ is estimated for the values of the column — the grid from −3 to 3 in steps of 0.05 is searched and the λ with the smallest corrected Anderson-Darling A² is chosen, rounded to 0.01 (leaving out every λ for which the numerical precision is not sufficient); the field shows the estimate greyed out and the slider sits on it. An entered value stays, even for a new column and after reloading; clearing the field returns to the estimate."
         }
       },
       "johnson_su": {
@@ -30,7 +30,7 @@
           "help": "The shape factor δ of the Johnson transformation, label δ, range 0.1 to 10, default 1; it multiplies the asinh term (SU, unbounded) or the ln term (SB, bounded) in γ + δ·asinh((x − ξ)/λ) or γ + δ·ln(z/(1 − z)). δ is not estimated but set by hand."
         },
         "xi": {
-          "help": "The location ξ of the Johnson transformation, label ξ, range −100 to 100, default 0; it is subtracted from every value before scaling, z = (x − ξ)/λ. Johnson SU (unbounded) accepts any values. For Johnson SB (bounded) all values must lie strictly between ξ and ξ + λ, a value exactly on a limit does not suffice; otherwise the calculation fails with “Johnson SB: data must lie within (ξ, ξ+λ)”. ξ is not estimated but set by hand."
+          "help": "The location ξ of the Johnson transformation, label ξ, range −100 to 100, default 0; it is subtracted from every value before scaling, z = (x − ξ)/λ. Johnson SU (unbounded) accepts any values. For Johnson SB (bounded) all values must lie strictly between ξ and ξ + λ, a value exactly on a limit does not suffice; otherwise the calculation fails with a message that names the range of the data. ξ is not estimated but set by hand."
         },
         "lambdaJ": {
           "help": "The scale λ of the Johnson transformation, label λ, range 0.1 to 100, default 1; values are divided by it, z = (x − ξ)/λ. For Johnson SB (bounded), ξ + λ is the upper limit that no value may reach; Johnson SU (unbounded) has no limit. λ is not estimated but set by hand; not to be confused with the λ of Box-Cox and Yeo-Johnson."
@@ -45,7 +45,7 @@
           "help": "The shape factor δ of the Johnson transformation, label δ, range 0.1 to 10, default 1; it multiplies the asinh term (SU, unbounded) or the ln term (SB, bounded) in γ + δ·asinh((x − ξ)/λ) or γ + δ·ln(z/(1 − z)). δ is not estimated but set by hand."
         },
         "xi": {
-          "help": "The location ξ of the Johnson transformation, label ξ, range −100 to 100, default 0; it is subtracted from every value before scaling, z = (x − ξ)/λ. Johnson SU (unbounded) accepts any values. For Johnson SB (bounded) all values must lie strictly between ξ and ξ + λ, a value exactly on a limit does not suffice; otherwise the calculation fails with “Johnson SB: data must lie within (ξ, ξ+λ)”. ξ is not estimated but set by hand."
+          "help": "The location ξ of the Johnson transformation, label ξ, range −100 to 100, default 0; it is subtracted from every value before scaling, z = (x − ξ)/λ. Johnson SU (unbounded) accepts any values. For Johnson SB (bounded) all values must lie strictly between ξ and ξ + λ, a value exactly on a limit does not suffice; otherwise the calculation fails with a message that names the range of the data. ξ is not estimated but set by hand."
         },
         "lambdaJ": {
           "help": "The scale λ of the Johnson transformation, label λ, range 0.1 to 100, default 1; values are divided by it, z = (x − ξ)/λ. For Johnson SB (bounded), ξ + λ is the upper limit that no value may reach; Johnson SU (unbounded) has no limit. λ is not estimated but set by hand; not to be confused with the λ of Box-Cox and Yeo-Johnson."
@@ -77,7 +77,7 @@
       "help": "The column fields that take effect in the current state (always columnRef)."
     },
     "targetColumns": {
-      "help": "The targets toWorksheet accepts, each { key, name }: per sheet all its columns (their values are overwritten), followed by an entry with columnId __new__ that appends a new column (name is the sheet name); a null target creates a new worksheet."
+      "help": "The targets toWorksheet accepts, each { key, name }: per sheet all its columns except the source column (their values are overwritten), followed by an entry with columnId __new__ that appends a new column (name is the sheet name); a null target creates a new worksheet."
     },
     "series": {
       "help": "The original and the transformed values of the last calculation; empty without a result."
@@ -98,7 +98,7 @@
       "help": "Box-Cox is chosen, the calculation uses Yeo-Johnson because the column has a value ≤ 0."
     },
     "targetGroups": {
-      "help": "The targets in the target picker: per sheet its columns and a new column."
+      "help": "The targets in the target picker: per sheet its columns except the source column, and a new column."
     },
     "histOrigChart": {
       "help": "The histogram of the original values."
@@ -128,15 +128,15 @@
   },
   "asyncTasks": {
     "analysis": {
-      "help": "Calculates the transformation with the chosen column and the effective parameters; runs by itself after every change of column, transformation, parameters or cells (combined, 80 ms delay). The value is the result, each figure described individually under keys; without a column or with fewer than 3 values it is null without an error. If the data do not fit the transformation (logarithm with values ≤ 0, Johnson SB outside (ξ, ξ+λ) …), the value is null and the error gives the reason.",
+      "help": "Calculates the transformation with the chosen column and the effective parameters; runs by itself after every change of column, transformation, parameters or cells (combined, 80 ms delay). The value is the result, each figure described individually under keys; without a column or with fewer than 3 values it is null without an error. If the data do not fit the transformation (logarithm with values ≤ 0, Johnson SB outside (ξ, ξ+λ) …), or the transformed values are too large or too close together for the numerical precision, the value is null and the error gives the reason.",
       "cancel": {
         "help": "Cancels the running calculation; it starts again with the next change."
       }
     },
     "toWorksheet": {
-      "help": "Sends the transformed series to a new worksheet, into an existing column (overwrites the values of a chosen column) or as a new column to an existing sheet and returns the receiving worksheet. It first waits until the calculation is finished and sends its result; a start right after a parameter change therefore already sends the new values. The column name is “<source column> (<effective transformation>)”. Without a result nothing is sent and nothing is returned.",
+      "help": "Sends the transformed series to a new worksheet, into an existing column (overwrites its values; the source column is excluded as a target) or as a new column to an existing sheet and returns the receiving worksheet. It first waits until the calculation is finished and sends its result; a start right after a parameter change therefore already sends the new values. The column name is “<source column> (<effective transformation>)”. Without a result nothing is sent and nothing is returned.",
       "params": {
-        "target": "The target: a new worksheet, a column of a sheet (its values are overwritten) or a new column on a sheet; the target picker offers all columns per sheet."
+        "target": "The target: a new worksheet, a column of a sheet (its values are overwritten) or a new column on a sheet; the target picker offers all columns per sheet except the source column."
       },
       "cancel": {
         "help": "Cancels sending while nothing has been written yet."

@@ -11,6 +11,7 @@
  */
 import { object, number } from '../../../core/model.js';
 import { andersonDarling } from '../../../engines/normality-test-engine.js';
+import { std } from '../../../engines/distribution-fit-engine.js';
 
 /**
  * @typedef {object} TransformParam
@@ -97,6 +98,39 @@ export function transformOf(id) {
 }
 
 /**
+ * Smallest and largest value of a series.
+ * @param {ReadonlyArray<number>} data @returns {{ min: number, max: number }}
+ */
+function range(data) {
+  let min = Infinity, max = -Infinity;
+  for (const x of data) { if (x < min) min = x; if (x > max) max = x; }
+  return { min, max };
+}
+
+/** Steps of the number format that a series must span for its values to be distinguishable. */
+const MIN_STEPS = 1000;
+
+/**
+ * Why a transformed series cannot be used, as a text key; `null` if it can.
+ * `errOverflow`: a value or the standard deviation exceeds the number range.
+ * `errPrecision`: the input differs, but rounding leaves fewer than
+ * `MIN_STEPS` steps between the smallest and the largest result, e.g.
+ * Box-Cox with λ = −3 on values around 100,000.
+ * @param {ReadonlyArray<number>} data @param {ReadonlyArray<number>} transformed
+ * @param {string} tfId @returns {'errOverflow'|'errPrecision'|null}
+ */
+export function numericProblem(data, transformed, tfId) {
+  const sd = std([...transformed]);
+  if (!transformed.every(Number.isFinite) || !Number.isFinite(sd)) return 'errOverflow';
+  // Squares of ±x are equal by definition.
+  const input = range(tfId === 'square' ? data.map(Math.abs) : data);
+  if (input.min === input.max) return null;
+  const { min, max } = range(transformed);
+  const step = Number.EPSILON * Math.max(Math.abs(min), Math.abs(max));
+  return sd === 0 || max - min < MIN_STEPS * step ? 'errPrecision' : null;
+}
+
+/**
  * Box-Cox eines Werts.
  * @param {number} x @param {number} lam @returns {number}
  */
@@ -116,7 +150,8 @@ function yeoJohnson(x, lam) {
 /**
  * Eine Transformation auf eine Reihe anwenden. Daten außerhalb des
  * Definitionsbereichs werfen einen Fehler, dessen Meldung ein Textschlüssel
- * ist (`errBoxCoxPositive`, `errLogPositive`, …).
+ * ist (`errBoxCoxPositive`, `errLogPositive`, …); Zahlen für den Text stehen
+ * in `params`.
  * @param {ReadonlyArray<number>} data
  * @param {string} tfId
  * @param {(key: string) => number} paramFn liefert einen Parameter als Zahl
@@ -138,7 +173,7 @@ export function applyTransform(data, tfId, paramFn) {
       const g = paramFn('gamma'), d = paramFn('delta'), xi = paramFn('xi'), la = paramFn('lambdaJ');
       return data.map((x) => {
         const z = (x - xi) / la;
-        if (z <= 0 || z >= 1) throw new Error('errJohnsonSBRange');
+        if (z <= 0 || z >= 1) throw Object.assign(new Error('errJohnsonSBRange'), { params: range(data) });
         return g + d * Math.log(z / (1 - z));
       });
     }
@@ -163,14 +198,17 @@ export function applyTransform(data, tfId, paramFn) {
 
 /**
  * λ mit dem kleinsten korrigierten Anderson-Darling-A² im Raster −3…3
- * (Schritt 0,05), auf 0,01 gerundet; 1 ohne gültigen Rasterpunkt.
+ * (Schritt 0,05), auf 0,01 gerundet; 1 ohne gültigen Rasterpunkt. Rasterpunkte
+ * mit Überlauf oder zu wenig Genauigkeit (`numericProblem`) zählen nicht.
  * @param {ReadonlyArray<number>} data @param {(x: number, l: number) => number} fn
+ * @param {string} tfId
  * @returns {number}
  */
-function gridLambda(data, fn) {
+function gridLambda(data, fn, tfId) {
   let bestLam = 1, bestAD = Infinity;
   for (let l = -3; l <= 3; l += 0.05) {
     const t = data.map((x) => fn(x, l));
+    if (numericProblem(data, t, tfId)) continue;
     try {
       const ad = andersonDarling(t);
       if (ad.statisticAdj < bestAD) { bestAD = ad.statisticAdj; bestLam = l; }
@@ -185,7 +223,7 @@ function gridLambda(data, fn) {
  */
 export function optimizeBoxCox(data) {
   if (data.some((x) => x <= 0)) return 1;
-  return gridLambda(data, boxCox);
+  return gridLambda(data, boxCox, 'boxcox');
 }
 
 /**
@@ -193,5 +231,5 @@ export function optimizeBoxCox(data) {
  * @param {ReadonlyArray<number>} data @returns {number}
  */
 export function optimizeYeoJohnson(data) {
-  return gridLambda(data, yeoJohnson);
+  return gridLambda(data, yeoJohnson, 'yeojohnson');
 }

@@ -4,11 +4,13 @@
  * Parameter (leeres λ geschätzt, gesetztes bleibt), die Rechnung gleich der
  * Altform an den Spalten des Altprojekts und die Fehler.
  */
-import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
+import { suite, test, assertEqual, assertAlmostEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import {
   analyze, effectiveTransform, effectiveParams, effectiveLambda, describe,
 } from '../../../js/modules/data-transformation/domain/analyze.js';
 import { State } from '../../../js/modules/data-transformation/domain/model.js';
+
+const fixture = await (await fetch(new URL('../../fixtures/distributions/data-transformation.fixtures.json', import.meta.url))).json();
 
 const C1 = [2.3, 3.1, 1.8, 4.6, 2.9, 5.4, 3.7, 2.2, 6.8, 3.3, 4.1, 2.6, 8.9, 3.9, 2.0, 5.1, 3.5, 7.2, 2.8, 4.4];
 const C2 = [-2.5, -1.0, 0, 0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5, -0.5, 1.2, 2.2, 3.0, -1.5, 4.0, 0.8, 6.0];
@@ -86,7 +88,63 @@ suite('data-transformation analyze — gleich der Altform (Altprojekt, Task 0)',
   });
 });
 
+// Reference values: SciPy, see `generator_script` in the fixture.
+suite('data-transformation analyze — against SciPy', () => {
+  const tol = fixture.tolerances.default;
+  for (const { id, inputs, expected } of fixture.test_cases) {
+    test(id, () => {
+      const p = model().params;
+      if (p[inputs.transform]) Object.assign(p[inputs.transform], inputs.params);
+      const { result, transformed } = /** @type {any} */ (analyze(inputs.data, model({ currentTF: inputs.transform, params: p })));
+      const a2 = result.transformed.adStatAdj;
+      expected.transformed?.forEach((v, i) => assertAlmostEqual(transformed[i], v, tol));
+      if ('lambda' in expected) assertEqual(result.params.lambda, expected.lambda);
+      // Large values with little spread: rounding must not decide the test statistic.
+      if (expected.adStatAdjByLambda) assertAlmostEqual(a2, expected.adStatAdjByLambda[String(result.params.lambda)], 0.02);
+      else assertAlmostEqual(a2, expected.adStatAdj, 1e-6);
+    });
+  }
+});
+
 suite('data-transformation analyze — Grenzen und Fehler', () => {
+  /** @param {number[]} values @param {string} tf @param {number} [lambda] @returns {any} */
+  const failure = (values, tf, lambda) => {
+    const p = model().params;
+    if (lambda !== undefined) p[tf].lambda = lambda;
+    try { analyze(values, model({ currentTF: tf, params: p })); } catch (e) { return e; }
+    return null;
+  };
+
+  test('an overflow is an error, not a result', () => {
+    // Values beyond the number range, and values whose standard deviation is.
+    for (const values of [[1e200, 2e200, 3e200], [1e100, 2e100, 3e100]]) {
+      assertEqual(failure(values, 'square')?.message, 'errOverflow');
+    }
+    assertEqual(failure([1e70, 2e70, 4e70], 'boxcox', 5)?.message, 'errOverflow');
+    assertEqual(failure([-1e70, 2e70, 4e70], 'yeojohnson', 5)?.message, 'errOverflow');
+  });
+
+  test('values that rounding has made equal are an error', () => {
+    assertEqual(failure([9950.12, 10003.4, 10020.5, 10070.9], 'boxcox', -5)?.message, 'errPrecision');
+    assertEqual(failure([1e-200, 2e-200, 3e-200], 'square')?.message, 'errPrecision');
+    // Equal input values and squares of ±2 are equal by definition.
+    assertEqual(failure([5, 5, 5], 'boxcox', -5), null);
+    assertEqual(failure([2, -2, 2], 'square'), null);
+  });
+
+  test('original values without a finite standard deviation get no normality verdict', () => {
+    const d = describe([1e200, 2e200, 4e200]);
+    assertEqual(d.std, null);
+    assertEqual(d.adPValue, null);
+    assertEqual(d.normal, null);
+  });
+
+  test('Johnson SB names the range of the data', () => {
+    const e = failure([1.5, 19, 4], 'johnson_sb');
+    assertEqual(e.message, 'errJohnsonSBRange');
+    assertDeepEqual(e.params, { min: 1.5, max: 19 });
+  });
+
   test('unter drei Werten null', () => {
     assertEqual(analyze([], model()), null);
     assertEqual(analyze([1, 2], model()), null);

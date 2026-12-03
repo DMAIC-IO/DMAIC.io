@@ -38,6 +38,16 @@ export function fmt4(v, lang) {
   return v === null || !Number.isFinite(v) ? '—' : formatNumber(v, lang, { decimals: 4 });
 }
 
+/**
+ * The message of a failed calculation in the app language.
+ * @param {Error & { params?: Record<string, number> }} err message is a text key, `params` its numbers
+ * @param {string} lang @param {(key: string, params?: Record<string, string>) => string} t @returns {string}
+ */
+export function failureText(err, lang, t) {
+  const params = Object.entries(err.params ?? {}).map(([k, v]) => [k, formatNumber(v, lang)]);
+  return t(err.message, Object.fromEntries(params));
+}
+
 /** @typedef {import('../domain/analyze.js').Result} Result */
 /** @typedef {import('../domain/analyze.js').Descriptives} Descriptives */
 

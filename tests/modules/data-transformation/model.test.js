@@ -140,6 +140,14 @@ suite('data-transformation Model — Ableitungen', () => {
     requireTarget('w1|s1|c1', targets);
     assertEqual(thrown(() => requireTarget('w1|s1|zz', targets))?.param, 'target');
   });
+
+  test('targetColumns: never the source column; its sheet stays available for a new column', () => {
+    const m = new State();
+    setFields(m, { columnRef: ref('c1') });
+    assertDeepEqual(derived(m).targetColumns.map((t) => t.key), ['w1|s1|c2', 'w1|s1|c3', 'w1|s1|__new__', 'w1|s2|c4', 'w1|s2|__new__']);
+    setFields(m, { columnRef: { instanceId: 'w1', sheetId: 's2', columnId: 'c4' } });
+    assertDeepEqual(derived(m).targetColumns.slice(-1).map((t) => t.key), ['w1|s2|__new__']);
+  });
 });
 
 suite('data-transformation Model — Lesefläche', () => {

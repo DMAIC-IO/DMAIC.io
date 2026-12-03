@@ -17,14 +17,14 @@ import { command, text } from '../../../core/model.js';
 import { formatNumber } from '../../../core/number-format.js';
 import { columnName } from '../../../core/source-columns.js';
 import { worksheetWrite, commitWorksheetWrite } from '../../../core/worksheet-write.js';
-import { targetGroups, targetList, requireTarget, parseTarget, NEW_COLUMN_ID } from '../../../core/worksheet-targets.js';
+import { targetGroups, requireTarget, parseTarget, NEW_COLUMN_ID } from '../../../core/worksheet-targets.js';
 import descriptor from '../module.js';
-import { State, TARGET_FILTER, sourceValues } from '../domain/model.js';
+import { State, TARGET_FILTER, sourceValues, sourceKey, sendTargets } from '../domain/model.js';
 import { TRANSFORMS, transformOf } from '../domain/transforms.js';
 import { analyze } from '../domain/analyze.js';
 import { toRows, exportText, FILE_NAME } from '../io/export.js';
 import { UiState } from './state.js';
-import { RERUN_DELAY, SETTLE_MS, NEW_WORKSHEET, pause, statRows, statExportRows, normRow, alphaLine } from './present.js';
+import { RERUN_DELAY, SETTLE_MS, NEW_WORKSHEET, pause, failureText, statRows, statExportRows, normRow, alphaLine } from './present.js';
 
 /** @typedef {import('../domain/analyze.js').Result} Result */
 
@@ -71,7 +71,7 @@ export default createModule({
           out = analyze(values, m);
         } catch (err) {
           this.keepSeries(null);
-          throw new Error(this.t(/** @type {Error} */ (err).message), { cause: err });
+          throw new Error(failureText(/** @type {Error} */ (err), this._ui.services.i18n.getLanguage(), this.t), { cause: err });
         }
         this.keepSeries(out ? { original: values, transformed: out.transformed } : null);
         return out ? out.result : null;
@@ -85,6 +85,8 @@ export default createModule({
         // Erst die Rechnung abwarten: eine eben geänderte Eingabe darf keine alten Werte senden.
         if (!(await this._asyncTaskHost.settle(SETTLE_MS))) throw new Error(this.t('analysisTimeout'));
         signal.throwIfAborted();
+        // The source may have changed while waiting.
+        if (target !== null && target === sourceKey(this.model)) throw new Error(this.t('targetIsSource'));
         const s = this.series;
         const result = /** @type {Result|null} */ (this.analysis);
         if (!s || !result) return null;
@@ -123,7 +125,7 @@ export default createModule({
        */
       keepSeries(next) { kept = next; },
       /** Die Ziele, die der Lauf annimmt (wie `read().targetColumns`). */
-      targetOptions() { return targetList(ctx.source, TARGET_FILTER); },
+      targetOptions() { return sendTargets(ctx.source, this.model); },
 
       // ─── Auswahl und Parameter ─────────────────────────────
       /** Die Transformationen in Anzeigereihenfolge. */
@@ -197,13 +199,14 @@ export default createModule({
         errorText() { return this._asyncTasks.analysis.error ?? ''; },
         /** Box-Cox ist gewählt, gerechnet wird mit Yeo-Johnson. */
         fallbackActive() { return this.model.currentTF === 'boxcox' && this.effectiveTF === 'yeojohnson'; },
-        /** Zielwähler: je Blatt seine Spalten und „neue Spalte“. */
+        /** Zielwähler: je Blatt seine Spalten außer der Quelle und „neue Spalte“. */
         targetGroups() {
+          const source = sourceKey(this.model);
           return targetGroups(ctx.source, TARGET_FILTER).map((g) => ({
             key: g.newColumnKey,
             label: g.sheetName,
             options: [
-              ...g.columns.map((c) => ({ value: c.key, label: `${c.shortName} ${c.name} (n=${formatNumber(c.valueCount, lang())})` })),
+              ...g.columns.filter((c) => c.key !== source).map((c) => ({ value: c.key, label: `${c.shortName} ${c.name} (n=${formatNumber(c.valueCount, lang())})` })),
               { value: g.newColumnKey, label: `+ ${ctx.i18n.t('ui.columnPicker.newColumn')}` },
             ],
           }));
@@ -242,6 +245,10 @@ export default createModule({
           return;
         }
         const target = choice === NEW_WORKSHEET ? null : choice;
+        if (target !== null && target === sourceKey(this.model)) {
+          ctx.notify(this.t('targetIsSource'), 'warning');
+          return;
+        }
         // Inzwischen gelöscht: Hinweis statt der Prüfmeldung des Laufs.
         if (target !== null && !this.targetOptions().some((o) => o.key === target)) {
           ctx.notify(this.t('targetUnavailable'), 'warning');

@@ -20,13 +20,13 @@ async function fetchJson(path) {
 const ui = (lang) => fetchJson(`${MOD}resources/i18n/ui.${lang}.json`);
 const contextHelp = (lang) => fetchJson(`${MOD}resources/i18n/context-help.${lang}.json`);
 const nonEmpty = (v) => typeof v === 'string' && v.trim().length > 0;
-const ERRORS = ['errBoxCoxPositive', 'errLogPositive', 'errLog10Positive', 'errSqrtNonNeg', 'errInverseZero', 'errJohnsonSBRange'];
+const ERRORS = ['errBoxCoxPositive', 'errLogPositive', 'errLog10Positive', 'errSqrtNonNeg', 'errInverseZero', 'errJohnsonSBRange', 'errOverflow', 'errPrecision'];
 
 suite('data-transformation Texte in ui.<lang>.json', () => {
   test('Name, Beschreibung, Einsatz, je Transformation Name und Beschreibung, je Parameter die Beschriftung, Fehler', async () => {
     for (const lang of LANGS) {
       const t = await ui(lang);
-      for (const k of ['name', 'description', 'whenToUse', 'sentToWorksheet', 'selectTarget', 'targetUnavailable',
+      for (const k of ['name', 'description', 'whenToUse', 'sentToWorksheet', 'selectTarget', 'targetUnavailable', 'targetIsSource',
         'warnBoxCoxFallback', 'copied', 'nothingToCopy', 'copyFailed', 'analysisTimeout', 'original', 'transformed', ...ERRORS]) {
         assertTrue(nonEmpty(t[k]), `${lang} ${k}`);
       }
