@@ -23,10 +23,11 @@ const powerPct = (power, lang) => formatNumber(power * 100, lang, { decimals: 0 
 const perGroup = (a, t) => (a.isTwo ? ` (${t('perGroup')})` : '');
 
 /**
- * Das erforderliche n als Text; über dem Deckel „> 5.000“.
+ * Das erforderliche n als Text; über dem Deckel „> 5.000“, ohne mögliches n ein Strich.
  * @param {Analysis} a @param {string} lang @returns {string}
  */
 export function nText(a, lang) {
+  if (a.nRequired === null) return '—';
   return a.capExceeded ? `> ${formatNumber(N_CAP, lang)}` : formatNumber(a.nRequired, lang);
 }
 
@@ -35,6 +36,7 @@ export function nText(a, lang) {
  * @param {Analysis} a @param {string} lang @returns {string}
  */
 export function totalText(a, lang) {
+  if (a.totalN === null) return '—';
   return a.capExceeded ? `> ${formatNumber(2 * N_CAP, lang)}` : formatNumber(a.totalN, lang);
 }
 
@@ -51,6 +53,7 @@ export function summaryStrong(a, t, lang) {
  * @param {Analysis} a @param {T} t @param {string} lang @returns {string}
  */
 export function summaryText(a, t, lang) {
+  if (a.nRequired === null) return t('againstDirection');
   if (a.capExceeded) return t('nOverflow');
   return t('resultSummary', {
     n: formatNumber(a.nRequired, lang),

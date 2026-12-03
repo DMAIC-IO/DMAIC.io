@@ -34,5 +34,6 @@
   "power": "Power",
   "resultSummary": "With n = {n}, a power of {power}% is achieved at α = {alpha}.",
   "nOverflow": "The required sample size exceeds 5,000 — the effect is very difficult to detect with these parameters.",
+  "againstDirection": "The effect does not lie in the chosen test direction, so no sample size reaches the desired power.",
   "sectionCurve": "Power Curve"
 }

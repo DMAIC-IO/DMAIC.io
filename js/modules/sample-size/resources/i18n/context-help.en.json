@@ -8,7 +8,7 @@
       "help": "The test type, buttons “1-Sample” and “2-Sample”: one compares one sample with a target value, two compares two equally sized groups with each other. With two samples the computed size is per group."
     },
     "direction": {
-      "help": "The direction, field “Direction”: “Two-sided” detects a deviation in either direction, “Greater” and “Less” only one in that direction. A one-sided test needs fewer observations only when it points in the direction of the effect. For means Δ is only the size of the difference and the direction decides its sign, so “Greater” and “Less” need the same number of observations. For variances the direction must match the effect: “Greater” when σ₁ is above σ₀ or the ratio above 1, “Less” when below; otherwise the search ends at the upper limit of 5000."
+      "help": "The direction, field “Direction”: “Two-sided” detects a deviation in either direction, “Greater” and “Less” only one in that direction. A one-sided test needs fewer observations only when it points in the direction of the effect. For means Δ is only the size of the difference and the direction decides its sign, so “Greater” and “Less” need the same number of observations. For variances the direction must match the effect: “Greater” when σ₁ is above σ₀ or the ratio above 1, “Less” when below; otherwise no sample size reaches the target power, and a notice says so."
     },
     "alpha": {
       "help": "The significance level α, the accepted probability of reporting an effect that does not exist; a number from 0.0001 to 0.5. Prefilled from the confidence in the settings (95% gives 0.05). A smaller α requires more observations. Values outside are rejected."
@@ -55,8 +55,8 @@
   },
   "types": {
     "Result": {
-      "nRequired": "The required sample size n, tile “Required n” (with two samples “per group”): the smallest n from 4 on at which the power reaches the target power. The search runs up to 5000. If the target power is not reached even at 5000, this is 5000 and the tile shows “> 5,000” (German “> 5.000”) instead of the number; the summary above the tiles names the same value. The effect is then hardly detectable.",
-      "totalN": "The total size, tile “Total n”: with two samples n per group times two, with one sample equal to n. The tile appears only with two samples; if the target power is not reached even at 5000 per group, it shows “> 10,000” (German “> 10.000”).",
+      "nRequired": "The required sample size n, tile “Required n” (with two samples “per group”): the smallest n from 4 on at which the power reaches the target power. The search runs up to 5000. If the target power is not reached even at 5000, this is 5000 and the tile shows “> 5,000” (German “> 5.000”) instead of the number; the summary above the tiles names the same value. The effect is then hardly detectable. Empty (tile “—”) when the variance ratio contradicts the chosen test direction: no n is enough then.",
+      "totalN": "The total size, tile “Total n”: with two samples n per group times two, with one sample equal to n; empty like n. The tile appears only with two samples; if the target power is not reached even at 5000 per group, it shows “> 10,000” (German “> 10.000”).",
       "alpha": "The significance level α used in the calculation, tile “α”; equal to the input.",
       "power": "The target power 1 − β used in the calculation, as a fraction; the tile “Target Power” shows it as a percentage rounded to whole numbers. The size n reaches at least this power unless the search ends at the upper limit of 5000 without reaching it.",
       "effectLabel": "The name of the effect size as the tile shows it: “Variance Ratio” for variance tests, “Cohen's d” for mean tests.",

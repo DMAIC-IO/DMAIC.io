@@ -18323,11 +18323,11 @@ export const AGENT_REGISTRY = {
         "keysOf": "Result",
         "keys": {
           "nRequired": {
-            "type": "number",
+            "type": "number|null",
             "help": "Umfang je Gruppe"
           },
           "totalN": {
-            "type": "number",
+            "type": "number|null",
             "help": "Gesamtumfang"
           },
           "alpha": {

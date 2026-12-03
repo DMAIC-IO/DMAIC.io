@@ -975,7 +975,7 @@ function powerNoncentralT(df, ncp, alpha, direction) {
 /**
  * Power of a one-sample t-test.
  * @param {number} n - Sample size
- * @param {number} delta - True difference |μ − μ₀|
+ * @param {number} delta - True difference μ − μ₀, with its sign
  * @param {number} sigma - Population standard deviation
  * @param {number} alpha - Significance level
  * @param {string} direction - 'two-sided' | 'greater' | 'less'
@@ -992,7 +992,7 @@ export function powerOneSampleT(n, delta, sigma, alpha, direction) {
  * Power of a two-sample t-test (pooled).
  * @param {number} n1 - Sample size group 1
  * @param {number} n2 - Sample size group 2
- * @param {number} delta - True difference |μ₁ − μ₂|
+ * @param {number} delta - True difference μ₁ − μ₂, with its sign
  * @param {number} sigma - Pooled standard deviation
  * @param {number} alpha - Significance level
  * @param {string} direction - 'two-sided' | 'greater' | 'less'
@@ -1003,6 +1003,20 @@ export function powerTwoSampleT(n1, n2, delta, sigma, alpha, direction) {
   const df = n1 + n2 - 2;
   const ncp = delta / se;
   return powerNoncentralT(df, ncp, alpha, direction);
+}
+
+/**
+ * True if no sample size reaches the target power because the effect does not
+ * lie in the direction of a one-sided test: its power never exceeds α then.
+ * @param {number} effect - Signed effect, 0 for none (difference, or variance ratio − 1)
+ * @param {string} direction - 'two-sided' | 'greater' | 'less'
+ * @param {number} alpha - Significance level
+ * @param {number} targetPower - Target power
+ * @returns {boolean}
+ */
+export function isAgainstDirection(effect, direction, alpha, targetPower) {
+  if (direction === 'two-sided' || alpha >= targetPower) return false;
+  return direction === 'less' ? effect >= 0 : effect <= 0;
 }
 
 /**

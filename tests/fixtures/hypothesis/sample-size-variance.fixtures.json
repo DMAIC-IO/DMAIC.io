@@ -1,0 +1,240 @@
+{
+ "algorithm_id": "sample-size-variance",
+ "generated_with": {
+  "python": "3.14.4",
+  "scipy": "1.18.0"
+ },
+ "generator_script": "tools/fixture-generator/transformation_and_sample_size_reference.py",
+ "generator_version": "1.0.0",
+ "tolerances": {
+  "default": {
+   "relative": 1e-09,
+   "absolute": 1e-12
+  },
+  "overrides": {}
+ },
+ "test_cases": [
+  {
+   "id": "variance_one_two-sided_0.444",
+   "tier": "standard",
+   "inputs": {
+    "testType": "one",
+    "direction": "two-sided",
+    "alpha": 0.05,
+    "power": 0.8,
+    "effect": {
+     "varianceOne": {
+      "sigma0": 1.5,
+      "sigmaAlt": 1
+     }
+    }
+   },
+   "expected": {
+    "nRequired": 29
+   }
+  },
+  {
+   "id": "variance_one_greater_0.444",
+   "tier": "standard",
+   "inputs": {
+    "testType": "one",
+    "direction": "greater",
+    "alpha": 0.05,
+    "power": 0.8,
+    "effect": {
+     "varianceOne": {
+      "sigma0": 1.5,
+      "sigmaAlt": 1
+     }
+    }
+   },
+   "expected": {
+    "nRequired": null
+   }
+  },
+  {
+   "id": "variance_one_less_0.444",
+   "tier": "standard",
+   "inputs": {
+    "testType": "one",
+    "direction": "less",
+    "alpha": 0.05,
+    "power": 0.8,
+    "effect": {
+     "varianceOne": {
+      "sigma0": 1.5,
+      "sigmaAlt": 1
+     }
+    }
+   },
+   "expected": {
+    "nRequired": 23
+   }
+  },
+  {
+   "id": "variance_one_two-sided_2.25",
+   "tier": "standard",
+   "inputs": {
+    "testType": "one",
+    "direction": "two-sided",
+    "alpha": 0.05,
+    "power": 0.8,
+    "effect": {
+     "varianceOne": {
+      "sigma0": 1,
+      "sigmaAlt": 1.5
+     }
+    }
+   },
+   "expected": {
+    "nRequired": 24
+   }
+  },
+  {
+   "id": "variance_one_greater_2.25",
+   "tier": "standard",
+   "inputs": {
+    "testType": "one",
+    "direction": "greater",
+    "alpha": 0.05,
+    "power": 0.8,
+    "effect": {
+     "varianceOne": {
+      "sigma0": 1,
+      "sigmaAlt": 1.5
+     }
+    }
+   },
+   "expected": {
+    "nRequired": 19
+   }
+  },
+  {
+   "id": "variance_one_less_2.25",
+   "tier": "standard",
+   "inputs": {
+    "testType": "one",
+    "direction": "less",
+    "alpha": 0.05,
+    "power": 0.8,
+    "effect": {
+     "varianceOne": {
+      "sigma0": 1,
+      "sigmaAlt": 1.5
+     }
+    }
+   },
+   "expected": {
+    "nRequired": null
+   }
+  },
+  {
+   "id": "variance_two_two-sided_0.5",
+   "tier": "standard",
+   "inputs": {
+    "testType": "two",
+    "direction": "two-sided",
+    "alpha": 0.05,
+    "power": 0.8,
+    "effect": {
+     "varianceTwo": {
+      "ratio": 0.5
+     }
+    }
+   },
+   "expected": {
+    "nRequired": 68
+   }
+  },
+  {
+   "id": "variance_two_greater_0.5",
+   "tier": "standard",
+   "inputs": {
+    "testType": "two",
+    "direction": "greater",
+    "alpha": 0.05,
+    "power": 0.8,
+    "effect": {
+     "varianceTwo": {
+      "ratio": 0.5
+     }
+    }
+   },
+   "expected": {
+    "nRequired": null
+   }
+  },
+  {
+   "id": "variance_two_less_0.5",
+   "tier": "standard",
+   "inputs": {
+    "testType": "two",
+    "direction": "less",
+    "alpha": 0.05,
+    "power": 0.8,
+    "effect": {
+     "varianceTwo": {
+      "ratio": 0.5
+     }
+    }
+   },
+   "expected": {
+    "nRequired": 54
+   }
+  },
+  {
+   "id": "variance_two_two-sided_2",
+   "tier": "standard",
+   "inputs": {
+    "testType": "two",
+    "direction": "two-sided",
+    "alpha": 0.05,
+    "power": 0.8,
+    "effect": {
+     "varianceTwo": {
+      "ratio": 2
+     }
+    }
+   },
+   "expected": {
+    "nRequired": 68
+   }
+  },
+  {
+   "id": "variance_two_greater_2",
+   "tier": "standard",
+   "inputs": {
+    "testType": "two",
+    "direction": "greater",
+    "alpha": 0.05,
+    "power": 0.8,
+    "effect": {
+     "varianceTwo": {
+      "ratio": 2
+     }
+    }
+   },
+   "expected": {
+    "nRequired": 54
+   }
+  },
+  {
+   "id": "variance_two_less_2",
+   "tier": "standard",
+   "inputs": {
+    "testType": "two",
+    "direction": "less",
+    "alpha": 0.05,
+    "power": 0.8,
+    "effect": {
+     "varianceTwo": {
+      "ratio": 2
+     }
+    }
+   },
+   "expected": {
+    "nRequired": null
+   }
+  }
+ ]
+}

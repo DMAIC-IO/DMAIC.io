@@ -34,5 +34,6 @@
   "power": "Power",
   "resultSummary": "Mit n = {n} wird eine Power von {power} % bei α = {alpha} erreicht.",
   "nOverflow": "Der erforderliche Stichprobenumfang übersteigt 5.000 — der Effekt ist bei diesen Parametern sehr schwer nachweisbar.",
+  "againstDirection": "Der Effekt liegt nicht in der gewählten Testrichtung. Damit erreicht kein Stichprobenumfang die gewünschte Power.",
   "sectionCurve": "Power-Kurve"
 }

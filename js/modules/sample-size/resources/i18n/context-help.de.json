@@ -8,7 +8,7 @@
       "help": "Der Testtyp, Knöpfe „1-Stichprobe“ und „2-Stichproben“: one vergleicht eine Stichprobe mit einem Sollwert, two zwei gleich große Gruppen miteinander. Bei zwei Stichproben gilt der berechnete Umfang je Gruppe."
     },
     "direction": {
-      "help": "Die Testrichtung, Feld „Testrichtung“: „Zweiseitig“ erkennt eine Abweichung in beide Richtungen, „Größer“ und „Kleiner“ nur eine in diese Richtung. Ein einseitiger Test braucht nur dann weniger Beobachtungen, wenn er in die Richtung des Effekts zeigt. Bei Mittelwerten ist Δ nur die Größe der Differenz, die Richtung bestimmt ihr Vorzeichen; „Größer“ und „Kleiner“ brauchen darum gleich viele Beobachtungen. Bei Varianzen muss die Richtung zum Effekt passen: „Größer“, wenn σ₁ über σ₀ bzw. das Verhältnis über 1 liegt, „Kleiner“, wenn darunter; sonst endet die Suche an der Obergrenze von 5000."
+      "help": "Die Testrichtung, Feld „Testrichtung“: „Zweiseitig“ erkennt eine Abweichung in beide Richtungen, „Größer“ und „Kleiner“ nur eine in diese Richtung. Ein einseitiger Test braucht nur dann weniger Beobachtungen, wenn er in die Richtung des Effekts zeigt. Bei Mittelwerten ist Δ nur die Größe der Differenz, die Richtung bestimmt ihr Vorzeichen; „Größer“ und „Kleiner“ brauchen darum gleich viele Beobachtungen. Bei Varianzen muss die Richtung zum Effekt passen: „Größer“, wenn σ₁ über σ₀ bzw. das Verhältnis über 1 liegt, „Kleiner“, wenn darunter; sonst erreicht kein Stichprobenumfang die Ziel-Power, und ein Hinweis sagt es."
     },
     "alpha": {
       "help": "Das Signifikanzniveau α, die tolerierte Wahrscheinlichkeit, einen Effekt zu melden, den es nicht gibt; eine Zahl von 0,0001 bis 0,5. Vorbelegt aus der Konfidenz in den Einstellungen (95 % ergibt 0,05). Kleineres α verlangt mehr Beobachtungen. Werte außerhalb werden abgelehnt."
@@ -55,8 +55,8 @@
   },
   "types": {
     "Result": {
-      "nRequired": "Der erforderliche Stichprobenumfang n, Kachel „Erforderliches n“ (bei zwei Stichproben „je Gruppe“): das kleinste n ab 4, mit dem die Power die Ziel-Power erreicht. Gesucht wird bis 5000. Wird die Ziel-Power auch bei 5000 nicht erreicht, steht hier 5000, und die Kachel zeigt statt der Zahl „> 5.000“ (englisch „> 5,000“); die Zusammenfassung über den Kacheln nennt denselben Wert. Der Effekt ist dann kaum nachweisbar.",
-      "totalN": "Der Gesamtumfang, Kachel „Gesamt-n“: bei zwei Stichproben n je Gruppe mal zwei, bei einer Stichprobe gleich n. Die Kachel erscheint nur bei zwei Stichproben; wird die Ziel-Power auch bei 5000 je Gruppe nicht erreicht, zeigt sie „> 10.000“ (englisch „> 10,000“).",
+      "nRequired": "Der erforderliche Stichprobenumfang n, Kachel „Erforderliches n“ (bei zwei Stichproben „je Gruppe“): das kleinste n ab 4, mit dem die Power die Ziel-Power erreicht. Gesucht wird bis 5000. Wird die Ziel-Power auch bei 5000 nicht erreicht, steht hier 5000, und die Kachel zeigt statt der Zahl „> 5.000“ (englisch „> 5,000“); die Zusammenfassung über den Kacheln nennt denselben Wert. Der Effekt ist dann kaum nachweisbar. Leer (Kachel „—“), wenn das Varianzverhältnis der gewählten Testrichtung widerspricht: Dann reicht kein n.",
+      "totalN": "Der Gesamtumfang, Kachel „Gesamt-n“: bei zwei Stichproben n je Gruppe mal zwei, bei einer Stichprobe gleich n; leer wie n. Die Kachel erscheint nur bei zwei Stichproben; wird die Ziel-Power auch bei 5000 je Gruppe nicht erreicht, zeigt sie „> 10.000“ (englisch „> 10,000“).",
       "alpha": "Das Signifikanzniveau α, mit dem gerechnet wurde, Kachel „α“; gleich der Eingabe.",
       "power": "Die Ziel-Power 1 − β, mit der gerechnet wurde, als Anteil; die Kachel „Ziel-Power“ zeigt sie in Prozent, auf ganze Zahlen gerundet. Der Umfang n erreicht mindestens diese Power, außer die Suche endet an der Obergrenze von 5000, ohne sie zu erreichen.",
       "effectLabel": "Der Name der Effektgröße, wie ihn die Kachel zeigt: „Varianzverhältnis“ bei Varianztests, „Cohen's d“ bei Mittelwerttests.",

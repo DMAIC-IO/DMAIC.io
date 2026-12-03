@@ -6,6 +6,7 @@ import { suite, test, assertEqual, assertTrue, assertAlmostEqual } from '../../t
 import { analyze, powerCurve, N_CAP } from '../../../js/modules/sample-size/domain/calc.js';
 
 const fixture = await (await fetch(new URL('../../fixtures/hypothesis/sample-size.fixtures.json', import.meta.url))).json();
+const varianceFixture = await (await fetch(new URL('../../fixtures/hypothesis/sample-size-variance.fixtures.json', import.meta.url))).json();
 
 const EFFECT = {
   varianceOne: { sigma0: null, sigmaAlt: null },
@@ -47,6 +48,26 @@ suite('sample-size: Rechnung', () => {
       assertAlmostEqual(a.effectValue, delta / sigma, 1e-12);
     });
   }
+
+  // Reference: chi-squared and F distribution of SciPy.
+  for (const { id, inputs: i, expected } of varianceFixture.test_cases) {
+    test(`required n for variances against SciPy: ${id}`, () => {
+      const a = analyze(inputs(i));
+      assertEqual(a.nRequired, expected.nRequired);
+      // No n when the effect contradicts the direction; the curve is still drawn.
+      if (expected.nRequired === null) {
+        assertEqual(a.totalN, null);
+        assertEqual(a.curve.at(-1).n, N_CAP);
+      }
+    });
+  }
+
+  test('equal variances: no n for a one-sided test, the cap for a two-sided one', () => {
+    const at = (direction) => analyze(inputs({ testType: 'two', direction, effect: { varianceTwo: { ratio: 1 } } })).nRequired;
+    assertEqual(at('greater'), null);
+    assertEqual(at('less'), null);
+    assertEqual(at('two-sided'), N_CAP);
+  });
 
   test('an effect too small for 5000 observations ends at the cap', () => {
     const a = analyze(inputs({ category: 'mean', testType: 'two', direction: 'less', effect: { mean: { delta: 0.01, sigma: 1 } } }));

@@ -68,6 +68,15 @@ suite('sample-size: Darstellung', () => {
     assertEqual(powerChartOf(VAR_ONE, T('en'), 'en').xLabel, 'n');
   });
 
+  test('effect against the direction: a sentence instead of a number', () => {
+    const a = analyze({ category: 'variance', testType: 'two', direction: 'less', alpha: 0.05, power: 0.8, effect: { ...EMPTY, varianceTwo: { ratio: 2 } } });
+    assertEqual(summaryStrong(a, T('de'), 'de'), 'Erforderliches n (je Gruppe): —');
+    assertEqual(summaryText(a, T('de'), 'de'), T('de')('againstDirection'));
+    assertEqual(kpiOf(a, T('de'), 'de').n, '—');
+    assertEqual(kpiOf(a, T('de'), 'de').total, '—');
+    assertEqual(powerChartOf(a, T('de'), 'de').series.length, 1);
+  });
+
   test('Power-Kurve am Deckel: ohne Lösungspunkt', () => {
     assertEqual(powerChartOf(OVER, T('de'), 'de').series.length, 1);
   });

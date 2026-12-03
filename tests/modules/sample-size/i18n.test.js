@@ -25,7 +25,7 @@ suite('sample-size Texte in ui.<lang>.json', () => {
   test('Name, Beschreibung, Einsatz und Oberflächentexte; keine toten Schlüssel', async () => {
     for (const lang of LANGS) {
       const t = await ui(lang);
-      for (const k of ['name', 'description', 'whenToUse', 'varianceRatio', 'cohensD', 'resultSummary', 'nOverflow',
+      for (const k of ['name', 'description', 'whenToUse', 'varianceRatio', 'cohensD', 'resultSummary', 'nOverflow', 'againstDirection',
         'sectionCurve', 'power', 'targetPower', 'perGroup', 'requiredN', 'totalN']) {
         assertTrue(nonEmpty(t[k]), `${lang} ${k}`);
       }

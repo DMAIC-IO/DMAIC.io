@@ -7,7 +7,7 @@
  * i18n; die letzte Rechnung wird gemerkt, so rechnen Ansicht und Ableitung
  * je Änderung einmal.
  */
-import { findRequiredN } from '../../../engines/hypothesis-test-engine.js';
+import { findRequiredN, isAgainstDirection } from '../../../engines/hypothesis-test-engine.js';
 import { VARIANTS, variantOf, algoIdOf } from './variants.js';
 
 /** Obergrenze der Suche nach n (und der Kurve). */
@@ -28,9 +28,9 @@ const LANDMARKS = Object.freeze([4, 5, 10, 15, 20, 30, 50, 75, 100, 150, 200, 30
 
 /**
  * @typedef {object} Analysis
- * @property {number} nRequired Umfang je Gruppe (höchstens `N_CAP`)
+ * @property {number|null} nRequired Umfang je Gruppe (höchstens `N_CAP`); null, wenn der Effekt der Richtung widerspricht
  * @property {boolean} capExceeded Ziel-Power auch bei `N_CAP` nicht erreicht
- * @property {number} totalN Gesamtumfang
+ * @property {number|null} totalN Gesamtumfang, null wie `nRequired`
  * @property {number} alpha
  * @property {number} power
  * @property {'varianceRatio'|'cohensD'} effectKey
@@ -67,8 +67,8 @@ export function powerCurve(powerFn, nReq) {
  * liefert.
  *
  * @typedef {object} Result
- * @property {number} nRequired  Umfang je Gruppe
- * @property {number} totalN  Gesamtumfang
+ * @property {number|null} nRequired  Umfang je Gruppe
+ * @property {number|null} totalN  Gesamtumfang
  * @property {number} alpha  Signifikanzniveau
  * @property {number} power  Ziel-Teststärke
  * @property {string} effectLabel  Name der Effektgröße
@@ -100,19 +100,23 @@ export function analyze(m) {
   const key = JSON.stringify([id, isTwo, m.direction, m.alpha, m.power, p]);
   if (memo && memo.key === key) return memo.value;
   const powerFn = variant.powerFn(p, isTwo, m.alpha, m.direction);
-  const nRequired = findRequiredN(m.power, powerFn);
+  // For means the direction sets the sign of the difference, so only a variance ratio can contradict it.
+  const against = variant.effectKey === 'varianceRatio'
+    && isAgainstDirection(variant.effectValue(p) - 1, m.direction, m.alpha, m.power);
+  const nFound = against ? N_CAP : findRequiredN(m.power, powerFn);
+  const nRequired = against ? null : nFound;
   /** @type {Analysis} */
   const value = {
     nRequired,
-    capExceeded: !(powerFn(nRequired) >= m.power),
-    totalN: isTwo ? nRequired * 2 : nRequired,
+    capExceeded: !(powerFn(nFound) >= m.power),
+    totalN: nRequired === null ? null : nRequired * (isTwo ? 2 : 1),
     alpha: m.alpha,
     power: m.power,
     effectKey: variant.effectKey,
     effectValue: variant.effectValue(p),
     algoId: algoIdOf(m.category, m.testType),
     isTwo,
-    curve: powerCurve(powerFn, nRequired),
+    curve: powerCurve(powerFn, nFound),
   };
   memo = { key, value };
   return value;
