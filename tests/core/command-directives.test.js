@@ -597,6 +597,19 @@ suite('x-command-form mit Viewmodel-Kommando', () => {
     assertEqual(vm.note, 'neu');
   });
 
+  test('after tearing the tree down and building it again, the form submits to the new component', async () => {
+    const { host, root, $, vm } = await mount('<form x-command-form="setNote"><input x-param="note"></form>');
+    // What Alpine's observer does when a module's container leaves the page and returns.
+    Alpine.destroyTree(host);
+    Alpine.initTree(host);
+    await flush();
+    const fresh = Alpine.$data(root);
+    typeIn($('input'), 'neu');
+    await submitForm($('form'));
+    assertEqual(fresh.note, 'neu');
+    assertEqual(vm.note, 'alt');
+  });
+
   test('Ablehnung markiert das freie Feld', async () => {
     const { $, vm } = await mount('<form x-command-form="setNote"><input x-param="note"></form>');
     typeIn($('input'), '  ');
@@ -949,6 +962,17 @@ suite('Dialog aus Code und x-dialog.dblclick', () => {
     assertDeepEqual([...model.columns.a], []);
     assertDeepEqual([...model.columns.b], []);
     assertEqual(closeDialogsIn(host), null);
+  });
+
+  test('closing a dialog whose component was torn down meanwhile does not throw', async () => {
+    const { host, root, dialog } = await mount('<div class="home"><form x-ref="f" x-command-form="addItem"><input x-param="col"><input x-param="text"></form></div>');
+    const opened = openDialogAt(Alpine, root, 'f', { defaults: { col: 'b' } });
+    await flush();
+    Alpine.destroyTree(dialog.open.body);
+    Alpine.destroyTree(host);
+    dialog.open.api.cancel();
+    await opened;
+    assertEqual(dialog.open, null);
   });
 
   test('x-dialog.dblclick öffnet erst beim Doppelklick', async () => {

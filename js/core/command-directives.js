@@ -455,7 +455,8 @@ function createFormController(Alpine, formEl, baseCommand) {
     close() {
       dialog = null;
       command = baseCommand;
-      reset(complete());
+      // Torn down while on loan to the dialog: no component left to read from.
+      if (FORMS.has(formEl)) reset(complete());
     },
     /** Fokus auf das erste freie Feld, Cursor am Ende. */
     focusFirst() {
@@ -682,12 +683,20 @@ export function registerCommandDirectives(Alpine) {
     checkDefaultArgs(el, buttonCommandDef(ui, name).params);
     const ctl = createFormController(Alpine, el, name);
     FORMS.set(el, ctl);
-    Alpine.addScopeToNode(el, { form: ctl.values });
+    const ownScope = Boolean(el._x_dataStack);
+    const removeScope = Alpine.addScopeToNode(el, { form: ctl.values });
     setHelpKey(el, `modules.${ui.moduleId}.actions.${name}.help`);
     ctl.reset(ctl.complete());
     const onSubmit = (e) => { e.preventDefault(); ctl.submit(); };
     el.addEventListener('submit', onSubmit);
-    cleanup(() => { el.removeEventListener('submit', onSubmit); FORMS.delete(el); });
+    cleanup(() => {
+      el.removeEventListener('submit', onSubmit);
+      FORMS.delete(el);
+      // The scope stack also holds the component around the form. A module's
+      // nodes outlive a phase change and get a new component afterwards; with
+      // the old stack left in place the form would keep writing to the dead one.
+      if (ownScope) removeScope(); else delete el._x_dataStack;
+    });
   });
 
   Alpine.directive('param', (el, { expression }, { effect, cleanup }) => {
