@@ -26,7 +26,10 @@
       "help": "The checked Nelson Rules, numbers 1 to 8: 1 one point beyond 3σ; 2 nine points on the same side of the center line; 3 six points increasing or decreasing; 4 fourteen points alternating up and down; 5 two of three points beyond 2σ on the same side; 6 four of five points beyond 1σ on the same side; 7 fifteen points within 1σ; 8 eight points beyond 1σ on both sides. σ is the spread σ̂ of the respective subchart. Only rule 1 is preset, because every further rule raises the false alarm rate. The individuals or X̄ chart is checked; on the MR, R or S chart only rules 1 to 4 apply and their violations only show in that chart's badge. With stages every rule restarts at each stage boundary."
     },
     "annotations": {
-      "help": "The annotations per point of the first subchart, counted from 0, each entry described individually under keys. They are written only through the annotation commands, which check the point against the result. An excluded point is left out of the limit computation; with multiple stages and with frozen limits the exclusion has no effect. For X̄ charts the subgroup that contains the individual value with this number drops out, not the subgroup with this number."
+      "help": "The annotations per individual value of the I-MR chart, counted from 0, each entry described individually under keys. They are written only through the annotation commands, which check the point against the result. An excluded point is left out of the limit computation; with multiple stages and with frozen limits the exclusion has no effect. The annotations of the X̄ charts are under subgroupAnnotations."
+    },
+    "subgroupAnnotations": {
+      "help": "The annotations of the X̄ charts: per subgroup size n the annotations of its subgroups, counted from 0, each entry described individually under keys. Only the annotations of the current subgroup size apply, shared by X̄-R and X̄-S; the others stay stored and apply again once that size is chosen. They are written only through the annotation commands. An excluded point takes exactly its subgroup out of the limit computation."
     },
     "frozenLimits": {
       "help": "The limits of both subcharts frozen for Phase II, empty in live mode (Phase I); each entry described individually under keys. They are written only through the Phase II command. They apply only with the same chart type, the same subgroup size and the same column and without stages; whether they currently apply is given by frozen in the result."
@@ -81,7 +84,7 @@
       "params": {
         "index": "The point of the first subchart, counted from 0 (the subgroup for X̄ charts); it must exist in the current result.",
         "comment": "Comment / cause for the point, e.g. a tool break on shift 3; empty for none. The point is marked on the chart and the comment appears in the list of rule violations.",
-        "excluded": "Exclude point from limit computation: the point stays on the chart as a gray cross but no longer influences the center line, UCL and LCL; for I-MR the two moving ranges that involve it also drop out of MR̄. The analysis is then recomputed. Does not apply with multiple stages or when frozen limits are in effect. For X̄ charts the subgroup that contains the individual value with this number drops out, not the clicked subgroup.",
+        "excluded": "Exclude point from limit computation: the point stays on the chart as a gray cross but no longer influences the center line, UCL and LCL; for I-MR the two moving ranges that involve it also drop out of MR̄. The analysis is then recomputed. Does not apply with multiple stages or when frozen limits are in effect. For X̄ charts the clicked subgroup drops out.",
         "command": "The command as one object with index, comment and excluded."
       }
     },
@@ -110,14 +113,14 @@
       "n": "Number of points of the first subchart: for I-MR the usable numbers of the column (empty and non-numeric cells are dropped), for X̄ charts the number of full subgroups.",
       "baselineEnd": "How many individual values, not subgroups, the baseline covers: the baseline count, at most all values (for X̄ charts the values of all full subgroups); all values when it is empty or stages apply.",
       "stages": "The stage boundaries used, as numbers of the last individual value of each stage, ascending and without duplicates; boundaries outside the series are dropped. Empty without stages.",
-      "frozen": "True when frozen Phase II limits apply: chart type, subgroup size and column must match the time of freezing, and no stages may be set. The points are then judged against these limits instead of recomputed ones. The Phase II badge, by contrast, only follows whether limits are stored and can show “frozen” although they do not apply.",
+      "frozen": "True when frozen Phase II limits apply: chart type, subgroup size and column must match the time of freezing, and no stages may be set. The points are then judged against these limits instead of recomputed ones. The Phase II badge shows the same.",
       "subcharts": "The limits per subchart of the chart type: i and mr for I-MR, xbar and r for X̄-R, xbar and s for X̄-S. With stages they hold the limits of the last stage, i.e. the process as it runs now.",
       "capability": "Process capability against USL and LSL, computed from the center line CL and σ̂ of the first subchart, converted to individual values for X̄ charts; with stages from the last stage, with frozen limits from the frozen values. Empty when no specification limit is set or σ̂ = 0. Which figures exist depends on which limits are set.",
       "violations": "The rule violations of the first subchart (individuals or X̄ chart) under the checked Nelson Rules, once per point and rule, sorted by point. The check of the second subchart only shows in the chart's badge.",
-      "signals": "The points of the first subchart with at least one rule violation, each only once, counted from 0 over the plotted points (subgroups for X̄ charts). The violations tile counts these points, its sub-line gives the number of points. The dashboard tile computes without stages, exclusions and frozen limits and can therefore show a different number."
+      "signals": "The points of the first subchart with at least one rule violation, each only once, counted from 0 over the plotted points (subgroups for X̄ charts). The violations tile counts these points, its sub-line gives the number of points. The dashboard tile shows the same number."
     },
     "SubchartLimits": {
-      "cl": "CL (Center Line) of the subchart: the mean of the baseline points without excluded points, i.e. x̄ on the individuals chart, x̄̄ on the X̄ chart and MR̄, R̄ or S̄ on the dispersion chart. When frozen limits apply (Phase II), CL, UCL, LCL and σ̂ are the values computed at freezing, not those of the current baseline. The CL tile shows the center line of the first subchart, its sub-line σ̂; with several stages the values of the last stage. The dashboard tile computes without stages, exclusions and frozen limits and can therefore show different values.",
+      "cl": "CL (Center Line) of the subchart: the mean of the baseline points without excluded points, i.e. x̄ on the individuals chart, x̄̄ on the X̄ chart and MR̄, R̄ or S̄ on the dispersion chart. When frozen limits apply (Phase II), CL, UCL, LCL and σ̂ are the values computed at freezing, not those of the current baseline. The CL tile shows the center line of the first subchart, its sub-line σ̂; with several stages the values of the last stage. The dashboard tile shows the same values.",
       "ucl": "UCL, upper control limit of the subchart. I-MR: x̄ + 3 · MR̄/d₂ = x̄ + 2.660 · MR̄ with d₂ = 1.128, MR chart D₄ · MR̄ = 3.267 · MR̄. X̄-R: x̄̄ + A₂ · R̄, R chart D₄ · R̄. X̄-S: x̄̄ + A₃ · S̄, S chart B₄ · S̄. The constants depend on n (table in the handbook). With frozen limits the value computed at freezing applies. The UCL / LCL tile shows the UCL of the first subchart with the LCL below.",
       "lcl": "LCL, lower control limit of the subchart. I-MR: x̄ − 3 · MR̄/d₂ = x̄ − 2.660 · MR̄, MR chart 0. X̄-R: x̄̄ − A₂ · R̄, R chart D₃ · R̄. X̄-S: x̄̄ − A₃ · S̄, S chart B₃ · S̄. The constants depend on n; D₃ is 0 up to n = 6, B₃ up to n = 5. With frozen limits the value computed at freezing applies.",
       "sigma": "σ̂, the estimated spread of the points of this subchart, one third of the distance from the center line to the UCL. Individuals chart MR̄/d₂ = MR̄/1.128; X̄ chart R̄/(d₂ · √n) or S̄/(c₄ · √n); dispersion chart (UCL − CL)/3. The zones of the Nelson Rules (1σ, 2σ, 3σ) refer to it. With frozen limits the value computed at freezing applies."
@@ -126,7 +129,7 @@
       "cp": "Cp = (USL − LSL)/(6σ): how often the spread fits into the tolerance, regardless of location. Only with both specification limits; the Cpk tile shows Cp in its sub-line.",
       "cpu": "Cpu = (USL − x̄)/(3σ): distance of the mean to the upper specification limit in units of three σ. Only with a USL.",
       "cpl": "Cpl = (x̄ − LSL)/(3σ): distance of the mean to the lower specification limit in units of three σ. Only with an LSL.",
-      "cpk": "Cpk, the smaller of Cpu and Cpl, with only one limit its value. σ is the within spread: MR̄/d₂ for I-MR, R̄/d₂ for X̄-R, S̄/c₄ for X̄-S (σ̂ of the means times √n); x̄ is the center line of the first subchart, with stages of the last stage; with frozen limits x̄ and σ come from the frozen values. The tile is green (capable) from 1.33, yellow (conditionally capable) from 1.0, red below. The dashboard tile computes Cpk over all values, without stages, exclusions and frozen limits."
+      "cpk": "Cpk, the smaller of Cpu and Cpl, with only one limit its value. σ is the within spread: MR̄/d₂ for I-MR, R̄/d₂ for X̄-R, S̄/c₄ for X̄-S (σ̂ of the means times √n); x̄ is the center line of the first subchart, with stages of the last stage; with frozen limits x̄ and σ come from the frozen values. The tile is green (capable) from 1.33, yellow (conditionally capable) from 1.0, red below. The dashboard tile shows the same value."
     },
     "Violation": {
       "index": "The violating point of the first subchart, counted from 0 over the plotted points: for I-MR the usable numbers without empty cells, for X̄ charts the subgroups.",
@@ -134,7 +137,7 @@
     },
     "Annotation": {
       "comment": "Comment / cause for the point, e.g. a tool break on shift 3; empty for none. The point is marked on the chart.",
-      "excluded": "Exclude point from limit computation: the point stays visible on the chart but no longer influences UCL and LCL. The analysis is then recomputed. Does not apply with multiple stages or when frozen limits are in effect. For X̄ charts the subgroup that contains the individual value with this number drops out."
+      "excluded": "Exclude point from limit computation: the point stays visible on the chart but no longer influences UCL and LCL. The analysis is then recomputed. Does not apply with multiple stages or when frozen limits are in effect. For X̄ charts the annotated subgroup drops out."
     },
     "FrozenLimits": {
       "chartTypeId": "The control chart type at the time of freezing. The frozen limits only apply while the same type is selected.",
@@ -145,8 +148,8 @@
       "secondary": "The frozen limits of the second subchart (MR, R or S chart): center line, UCL, LCL and σ̂, unchanged from the computation at the time of freezing.",
       "excludedIndices": "The points that were excluded from the limit computation at the time of freezing, counted from 0."
     },
-    "TileAnalysis": {
-      "outOfSpec": "Number of points on the individuals or means chart that lie above the upper or below the lower specification limit, counted over all points. Shown only when at least one specification limit is set. For X̄ charts means are counted, not individual values."
+    "SpecCheck": {
+      "outOfSpec": "Number of points on the individuals or means chart that lie above the upper or below the lower specification limit, counted over all points, with stages over those of the last stage. Shown only when at least one specification limit is set. For X̄ charts means are counted, not individual values."
     }
   }
 }

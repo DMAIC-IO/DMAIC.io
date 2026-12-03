@@ -95,7 +95,7 @@ suite('control-chart: Model — Schema gegen die Engine', () => {
 suite('control-chart: Model — Schema und Vorgaben', () => {
   test('Felder, Ansicht, Kommandos, Invarianten', () => {
     assertDeepEqual(Object.keys(State.schema.fields), ['chartTypeId', 'subgroupSize', 'columnRef', 'baselineCount',
-      'stagesText', 'usl', 'lsl', 'enabledRules', 'annotations', 'frozenLimits']);
+      'stagesText', 'usl', 'lsl', 'enabledRules', 'annotations', 'subgroupAnnotations', 'frozenLimits']);
     assertDeepEqual(Object.keys(State.schema.view).sort(), ['charts', 'exampleWorksheetId']);
     assertDeepEqual(Object.keys(State.schema.commands), ['setChartType', 'toggleRule', 'removeAnnotation']);
     assertDeepEqual(Object.keys(State.schema.invariants), ['subgroupRange', 'chartKeys']);
@@ -126,6 +126,8 @@ suite('control-chart: Model — Schema und Vorgaben', () => {
     assertEqual(a.key.integer, true);
     assertEqual(a.key.min, 0);
     assertDeepEqual(Object.keys(a.value.shape), ['comment', 'excluded']);
+    const s = State.schema.fields.subgroupAnnotations;
+    assertDeepEqual([s.kind, s.key.min, s.value.kind, s.value.key.min], ['map', 2, 'map', 0], 'je Untergruppengröße ab 2');
   });
 
   test('Ansicht: Editor-Einstellungen je Teilkarte und Beispielblatt', () => {
@@ -136,6 +138,7 @@ suite('control-chart: Model — Schema und Vorgaben', () => {
 
   test('Anmerkungen und eingefrorene Grenzen schreibt der Agent nicht; die übrigen Felder schon', () => {
     assertEqual(writableByAgent(State.schema.fields.annotations), false);
+    assertEqual(writableByAgent(State.schema.fields.subgroupAnnotations), false);
     assertEqual(writableByAgent(State.schema.fields.frozenLimits), false);
     for (const k of ['chartTypeId', 'subgroupSize', 'columnRef', 'baselineCount', 'stagesText', 'usl', 'lsl', 'enabledRules']) {
       assertEqual(writableByAgent(State.schema.fields[k]), true, k);
@@ -147,7 +150,7 @@ suite('control-chart: Model — Schema und Vorgaben', () => {
     const { _schema, ...json } = plain(m.toJSON());
     assertDeepEqual(json, {
       chartTypeId: 'i-mr', subgroupSize: 1, columnRef: null, baselineCount: null, stagesText: '', usl: null, lsl: null,
-      enabledRules: [1], annotations: {}, frozenLimits: null, exampleWorksheetId: null, charts: {},
+      enabledRules: [1], annotations: {}, subgroupAnnotations: {}, frozenLimits: null, exampleWorksheetId: null, charts: {},
     });
     assertEqual(m.hasContent(), false);
   });
@@ -329,6 +332,17 @@ suite('control-chart: Model — Kommandos', () => {
     assertEqual(thrown(() => m.removeAnnotation({ index: -1 })).param, 'index');
     assertEqual(thrown(() => m.removeAnnotation({ index: 2.5 })).param, 'index');
     assertDeepEqual(Object.keys(m.annotations), ['28']);
+  });
+
+  test('removeAnnotation bei X̄ nimmt die Annotation der aktuellen Untergruppengröße', () => {
+    const m = make({ annotations: { 3: { comment: 'Einzelwert', excluded: false } },
+      subgroupAnnotations: { 5: { 3: { comment: 'Untergruppe', excluded: true } }, 2: { 3: { comment: 'Paar', excluded: false } } } });
+    m.setChartType({ chartTypeId: 'xbar-r' });
+    setFields(m, { subgroupSize: 5 });
+    m.removeAnnotation({ index: 3 });
+    assertDeepEqual(plain(m.subgroupAnnotations), { 2: { 3: { comment: 'Paar', excluded: false } } });
+    assertDeepEqual(Object.keys(m.annotations), ['3']);
+    assertEqual(thrown(() => m.removeAnnotation({ index: 3 })).param, 'index');
   });
 });
 

@@ -49,7 +49,7 @@ export const LEGACY_XBAR = {
 /** Die Vorgaben nach dem Laden (ohne `_schema`). */
 const DEFAULTS = {
   chartTypeId: 'i-mr', subgroupSize: 1, columnRef: null, baselineCount: null, stagesText: '', usl: null, lsl: null,
-  enabledRules: [1], annotations: {}, frozenLimits: null, exampleWorksheetId: null, charts: {},
+  enabledRules: [1], annotations: {}, subgroupAnnotations: {}, frozenLimits: null, exampleWorksheetId: null, charts: {},
 };
 /** @param {any} m */
 const stored = (m) => { const { _schema, ...rest } = plain(m.toJSON()); return rest; };
@@ -57,12 +57,12 @@ const stored = (m) => { const { _schema, ...rest } = plain(m.toJSON()); return r
 suite('control-chart: Migration — Altprojekte', () => {
   test('Altfixture I-MR: alle Felder übernommen, Teilkarten leer', () => {
     const m = load(LEGACY);
-    assertDeepEqual(stored(m), { ...plain(LEGACY), charts: {} });
+    assertDeepEqual(stored(m), { ...plain(LEGACY), subgroupAnnotations: {}, charts: {} });
     assertEqual(m.hasContent(), true);
   });
 
   test('Altfixture X̄-R: alle Felder übernommen', () => {
-    assertDeepEqual(stored(load(LEGACY_XBAR)), { ...plain(LEGACY_XBAR), charts: {} });
+    assertDeepEqual(stored(load(LEGACY_XBAR)), { ...plain(LEGACY_XBAR), subgroupAnnotations: {}, charts: {} });
   });
 
   test('die Altfixtures laden ohne Reparatur auch streng', () => {
@@ -77,6 +77,33 @@ suite('control-chart: Migration — Altprojekte', () => {
       'frozenLimits', 'lsl', 'stagesText', 'subgroupSize', 'usl'], 'exampleWorksheetId null entfällt');
     const json = plain(load({ ...LEGACY, foo: 1, sourceWorksheetFile: 'x.json' }).toJSON());
     for (const k of ['foo', 'sourceWorksheetFile', 'result']) assertEqual(k in json, false, k);
+  });
+});
+
+suite('control-chart: Migration 1.0→1.1 — Annotationen je Untergruppengröße', () => {
+  const ANN = { 2: { comment: 'Schichtwechsel', excluded: true }, 6: { comment: 'Notiz', excluded: false } };
+  const v10 = (json) => ({ _schema: { name: 'control-chart', version: '1.0' }, ...json });
+
+  test('X̄: die Annotationen bleiben an ihrer Untergruppe, auch aus der Altform', () => {
+    for (const json of [v10({ ...LEGACY_XBAR, annotations: ANN }), { ...LEGACY_XBAR, annotations: ANN }]) {
+      const m = load(json);
+      assertDeepEqual(plain(m.subgroupAnnotations), { 5: ANN });
+      assertDeepEqual(plain(m.annotations), {});
+      assertEqual(m.toJSON()._schema.version, '1.1');
+    }
+  });
+
+  test('I-MR und X̄ ohne Annotationen: unverändert', () => {
+    const imr = load(v10(LEGACY));
+    assertDeepEqual(plain(imr.annotations), plain(LEGACY.annotations));
+    assertDeepEqual(plain(imr.subgroupAnnotations), {});
+    assertDeepEqual(plain(load(v10(LEGACY_XBAR)).subgroupAnnotations), {});
+  });
+
+  test('eine fehlende Untergruppengröße wird wie beim Laden geklemmt', () => {
+    const m = load(v10({ chartTypeId: 'xbar-r', annotations: ANN }));
+    assertEqual(m.subgroupSize, 2);
+    assertDeepEqual(plain(m.subgroupAnnotations), { 2: ANN });
   });
 });
 

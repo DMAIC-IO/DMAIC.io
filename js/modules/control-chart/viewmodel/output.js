@@ -6,6 +6,7 @@
  * Texte baut der Presenter (`present.js`), einmal je Rechnung und Sprache.
  */
 import { columnName } from '../../../core/source-columns.js';
+import { annotationsOf } from '../domain/annotations.js';
 import { errorOf } from '../domain/analyze.js';
 import { kpiOf, chartViewsOf, violationRowsOf } from './present.js';
 
@@ -73,7 +74,7 @@ export function outputView(ctx) {
     /** Die Zeilen der Verletzungsliste; leer ohne Ergebnis. */
     get violationRows() {
       if (!this.hasResult) return [];
-      return violationRowsOf(/** @type {Ok} */ (this.analysis), this.model.annotations, gt);
+      return violationRowsOf(/** @type {Ok} */ (this.analysis), annotationsOf(this.model), gt);
     },
     /** Es gibt Verletzungen. */
     get showViolations() { return this.violationRows.length > 0; },
@@ -91,7 +92,7 @@ export function outputView(ctx) {
         args: { index },
         title: this.t('annotationTitle', { idx: index + 1 }),
         confirmLabel: 'modules.control-chart.annotationSave',
-        delete: Object.hasOwn(this.model.annotations, String(index)) ? 'removeAnnotation' : undefined,
+        delete: Object.hasOwn(annotationsOf(this.model), String(index)) ? 'removeAnnotation' : undefined,
       });
     },
     /**

@@ -233,12 +233,12 @@
         {
           "type": "definition",
           "term": "Annotations (Phase I)",
-          "content": "Click a violation row to open a dialog: record the cause as free text and optionally exclude the point from the limit computation. Excluded points appear as a gray ✕: they stay on the chart but no longer influence the center line, UCL and LCL. For I-MR the two moving ranges involving this point also drop out of MR̄. The limits update immediately after each exclusion. With multiple stages and with frozen limits an exclusion has no effect. The delete button in the dialog removes the annotation after a confirmation."
+          "content": "Click a violation row to open a dialog: record the cause as free text and optionally exclude the point from the limit computation. Excluded points appear as a gray ✕: they stay on the chart but no longer influence the center line, UCL and LCL. For I-MR the two moving ranges involving this point also drop out of MR̄. The limits update immediately after each exclusion. With multiple stages and with frozen limits an exclusion has no effect. An annotation belongs to the point it was made at: on X̄ charts that is the subgroup. With another subgroup size this point does not exist; the annotation stays stored and applies again once the size is set back. The delete button in the dialog removes the annotation after a confirmation."
         },
         {
           "type": "definition",
           "term": "Phase II — Freeze limits",
-          "content": "“Freeze limits” stores the current limits of both subcharts. Subsequent data points are checked against these fixed limits without UCL and LCL changing. “Thaw” returns to the live recompute mode. The limits belong to the column they were computed from: selecting a different column discards them. They also only apply with the chart type and subgroup size they were frozen with."
+          "content": "“Freeze limits” stores the current limits of both subcharts. Subsequent data points are checked against these fixed limits without UCL and LCL changing. “Thaw” returns to the live recompute mode. The limits belong to the column they were computed from: selecting a different column discards them. They also only apply with the chart type and subgroup size they were frozen with, and without stages. Otherwise the chart computes live, the badge reads “Phase I (live)”, and the limits stay stored until the settings match again or you discard them."
         },
         {
           "type": "paragraph",
@@ -348,21 +348,6 @@
           "type": "definition",
           "term": "Recomputing limits after every change",
           "content": "Pulling limits along with every violation hides the drift. Only adjust limits when there is a documented reason (new process, new equipment)."
-        },
-        {
-          "type": "definition",
-          "term": "Exclusion on X̄ charts hits a different subgroup",
-          "content": "On X̄-R and X̄-S the dialog takes the number of the clicked subgroup, but the computation reads it as the number of an individual value and excludes the subgroup that contains this value. Example with n = 5: an exclusion at subgroup #3 takes subgroup #1 out of the limits (it contains the third individual value), and the gray ✕ appears there; subgroup #3 stays in the computation. Before excluding on an X̄ chart, check where the ✕ appears and compare the limits."
-        },
-        {
-          "type": "definition",
-          "term": "“Frozen” badge without effect",
-          "content": "The Phase II badge and the button only follow the stored limits. After a change of chart type or subgroup size, or with stages, it still reads “Phase II (frozen)”, but the chart computes live with new limits. Switching back makes the frozen limits apply again. To really start over, thaw the limits before switching."
-        },
-        {
-          "type": "definition",
-          "term": "Dashboard tile computes differently from the module",
-          "content": "The dashboard tile computes without stages, without excluded points and without frozen limits, checks the rules over the whole series and computes Cpk over all values. With stages, exclusions or Phase II it therefore shows a different center line, limits, violations and Cpk than the module. The module is authoritative; the tile is an overview."
         },
         {
           "type": "definition",

@@ -16,11 +16,12 @@
  * (`$watch` in `init`, im Schritt der Spaltenänderung).
  */
 import { createModule } from '../../../core/template-module.js';
-import { command, number, text, boolean, setFields, cloneJSON } from '../../../core/model.js';
+import { command, number, text, boolean, setFields } from '../../../core/model.js';
 import { requireIndex } from '../../../core/validate.js';
 import { sourceColumns } from '../../../core/source-columns.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
+import { annotationsOf, withAnnotation } from '../domain/annotations.js';
 import { inputsOf, analyze, freezeLimitsOf, sameColumn } from '../domain/analyze.js';
 import { fromExample } from '../io/example.js';
 import { UiState } from './state.js';
@@ -97,15 +98,12 @@ export default createModule({
     setAnnotation: command({
       params: { index: number({ integer: true, min: 0 }), comment: text(), excluded: boolean() },
       current({ index }) {
-        const ann = index == null ? null : this.model.annotations[index];
+        const ann = index == null ? null : annotationsOf(this.model)[index];
         return { comment: ann?.comment ?? '', excluded: Boolean(ann?.excluded) };
       },
       run({ index, comment, excluded }) {
         requireIndex('index', index, pointCount(this.analysis), { existing: true });
-        const annotations = cloneJSON(this.model.annotations);
-        if (!comment && !excluded) delete annotations[index];
-        else annotations[index] = { comment, excluded };
-        setFields(this.model, { annotations });
+        setFields(this.model, withAnnotation(this.model, index, comment || excluded ? { comment, excluded } : null));
       },
     }),
     setPhase2: command({

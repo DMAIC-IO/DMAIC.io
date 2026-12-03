@@ -171,3 +171,17 @@ export function from0(json) {
   if (typeof json.exampleWorksheetId === 'string') out.exampleWorksheetId = json.exampleWorksheetId;
   return out;
 }
+
+/**
+ * '1.0→1.1': annotations are stored per subgroup size. Up to 1.0 one map held
+ * the point index of whatever chart was shown, so the entries of an X̄ chart
+ * belong to its subgroups; those of an I-MR chart stay where they are.
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export function from10(json) {
+  const { chartTypeId, annotations } = json;
+  if (chartTypeId !== 'xbar-r' && chartTypeId !== 'xbar-s') return json;
+  if (!isObject(annotations) || Object.keys(annotations).length === 0) return json;
+  return { ...json, annotations: {}, subgroupAnnotations: { [subgroupOf(json.subgroupSize, chartTypeId)]: annotations } };
+}

@@ -7,6 +7,8 @@
  * selbst binden `x-field`/`x-model` im Template.
  */
 import { CHART_TYPES, NELSON_RULES } from '../../../engines/control-chart-engine.js';
+import { frozenInUse } from '../domain/analyze.js';
+import { otherAnnotatedSizes } from '../domain/annotations.js';
 
 /** @typedef {import('../domain/analyze.js').Analysis} Analysis */
 /** @typedef {{ id: number }} Rule */
@@ -38,21 +40,33 @@ export function inputView(ctx) {
       if (a?.status !== 'ok' || a.misaligned.length === 0) return '';
       return this.t('stagesSplitSubgroup', { stages: a.misaligned.join(', '), n: a.n });
     },
-    /** Abzeichen Phase I/II; folgt den gespeicherten Grenzen. */
+    /** Frozen limits are in use right now (not just stored). */
+    get frozenInUse() { return frozenInUse(this.model, this.analysis); },
+    /** Phase I/II badge; names what the computation uses. */
     get phase2Badge() {
-      return this.model.frozenLimits
+      return this.frozenInUse
         ? { text: this.t('phase2_frozen'), cls: 'control-chart__phase2-badge--frozen', icon: 'action.lock' }
         : { text: this.t('phase2_live'), cls: '', icon: 'action.unlock' };
     },
+    /** Note on stored limits that do not apply now; empty otherwise. */
+    get phase2Inactive() {
+      const fl = this.model.frozenLimits;
+      if (!fl || this.frozenInUse) return '';
+      return this.t('phase2_inactive', { type: this.t(`tile.typeLabel_${fl.chartTypeId}`), n: fl.subgroupSize });
+    },
     /** Text und Klasse des Phase-II-Knopfs. */
     get phase2Button() {
-      return this.model.frozenLimits
-        ? { text: this.t('phase2_unfreeze'), cls: 'btn--secondary' }
-        : { text: this.t('phase2_freeze'), cls: 'btn--primary' };
+      if (!this.model.frozenLimits) return { text: this.t('phase2_freeze'), cls: 'btn--primary' };
+      return { text: this.t(this.frozenInUse ? 'phase2_unfreeze' : 'phase2_discard'), cls: 'btn--secondary' };
     },
     /** Argument des Phase-II-Knopfs: freigeben mit gespeicherten Grenzen, sonst einfrieren. */
     get phase2Target() {
       return this.model.frozenLimits ? 'false' : 'true';
+    },
+    /** Note on annotations of other subgroup sizes; empty without any. */
+    get otherAnnotations() {
+      const sizes = otherAnnotatedSizes(this.model).map((n) => (n === 1 ? `1 (${this.t('tile.typeLabel_i-mr')})` : String(n)));
+      return sizes.length > 0 ? this.t('annotationsOtherSize', { sizes: sizes.join(', ') }) : '';
     },
     /** Die Nelson-Regeln der Engine. */
     get nelsonRules() { return NELSON_RULES; },

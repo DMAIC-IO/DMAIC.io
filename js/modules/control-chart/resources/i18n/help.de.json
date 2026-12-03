@@ -233,12 +233,12 @@
         {
           "type": "definition",
           "term": "Annotationen (Phase I)",
-          "content": "Klick auf eine Regelverletzung in der Tabelle öffnet einen Dialog: Ursache als Freitext eintragen und den Punkt optional aus der Grenzen-Berechnung ausschließen. Ausgeschlossene Punkte erscheinen als graues ✕: sie stehen weiterhin im Chart, beeinflussen aber Mittellinie, UCL und LCL nicht mehr. Bei I-MR fallen dabei auch die beiden gleitenden Spannweiten mit diesem Punkt aus MR̄. Die Grenzen passen sich nach jedem Ausschluss sofort an. Mit mehreren Stages und bei eingefrorenen Grenzen wirkt ein Ausschluss nicht. Der Löschknopf im Dialog entfernt die Annotation nach einer Rückfrage."
+          "content": "Klick auf eine Regelverletzung in der Tabelle öffnet einen Dialog: Ursache als Freitext eintragen und den Punkt optional aus der Grenzen-Berechnung ausschließen. Ausgeschlossene Punkte erscheinen als graues ✕: sie stehen weiterhin im Chart, beeinflussen aber Mittellinie, UCL und LCL nicht mehr. Bei I-MR fallen dabei auch die beiden gleitenden Spannweiten mit diesem Punkt aus MR̄. Die Grenzen passen sich nach jedem Ausschluss sofort an. Mit mehreren Stages und bei eingefrorenen Grenzen wirkt ein Ausschluss nicht. Eine Annotation gehört zu dem Punkt, an dem sie angelegt wurde: Bei X̄-Karten ist das die Untergruppe. Mit einer anderen Stichprobengröße gibt es diesen Punkt nicht; die Annotation bleibt gespeichert und gilt wieder, sobald die Größe zurückgestellt ist. Der Löschknopf im Dialog entfernt die Annotation nach einer Rückfrage."
         },
         {
           "type": "definition",
           "term": "Phase II — Grenzen einfrieren",
-          "content": "Mit „Grenzen einfrieren“ werden die aktuellen Grenzen beider Teilkarten gespeichert. Anschließend hinzukommende Daten werden gegen diese festen Grenzen geprüft, ohne dass UCL und LCL sich verändern. Über „Auftauen“ lässt sich der Live-Modus wieder einschalten. Die Grenzen gehören zur Spalte, aus der sie berechnet wurden: wählen Sie eine andere Spalte, werden sie verworfen. Sie gelten außerdem nur beim Kartentyp und bei der Stichprobengröße, mit denen sie eingefroren wurden."
+          "content": "Mit „Grenzen einfrieren“ werden die aktuellen Grenzen beider Teilkarten gespeichert. Anschließend hinzukommende Daten werden gegen diese festen Grenzen geprüft, ohne dass UCL und LCL sich verändern. Über „Auftauen“ lässt sich der Live-Modus wieder einschalten. Die Grenzen gehören zur Spalte, aus der sie berechnet wurden: wählen Sie eine andere Spalte, werden sie verworfen. Sie gelten außerdem nur beim Kartentyp und bei der Stichprobengröße, mit denen sie eingefroren wurden, und ohne Stages. Sonst rechnet die Karte live, das Abzeichen zeigt „Phase I (live)“, und die Grenzen bleiben gespeichert, bis die Einstellung wieder passt oder Sie sie verwerfen."
         },
         {
           "type": "paragraph",
@@ -348,21 +348,6 @@
           "type": "definition",
           "term": "Grenzen nach jeder Änderung neu berechnen",
           "content": "Wer bei jeder Verletzung die Grenzen nachzieht, sieht den Drift nie. Grenzen nur anpassen, wenn es einen dokumentierten Grund gibt (neuer Prozess, neues Equipment)."
-        },
-        {
-          "type": "definition",
-          "term": "Ausschluss bei X̄-Karten trifft eine andere Untergruppe",
-          "content": "Bei X̄-R und X̄-S nimmt der Dialog die Nummer der angeklickten Untergruppe, die Rechnung liest sie aber als Nummer eines Einzelwerts und schließt die Untergruppe aus, die diesen Einzelwert enthält. Beispiel mit n = 5: Ein Ausschluss an Untergruppe #3 nimmt Untergruppe #1 aus den Grenzen (sie enthält den dritten Einzelwert), das graue ✕ steht dort; Untergruppe #3 bleibt in der Rechnung. Vor einem Ausschluss in einer X̄-Karte deshalb prüfen, wo das ✕ erscheint, und die Grenzen vergleichen."
-        },
-        {
-          "type": "definition",
-          "term": "Abzeichen „eingefroren“ ohne Wirkung",
-          "content": "Das Abzeichen Phase II und der Knopf folgen allein den gespeicherten Grenzen. Nach einem Wechsel von Kartentyp oder Stichprobengröße oder mit Stages steht weiter „Phase II (eingefroren)“, gerechnet wird aber live mit neuen Grenzen. Zurückgewechselt gelten die eingefrorenen Grenzen wieder. Wer wirklich neu anfangen will, taut die Grenzen vor dem Wechsel auf."
-        },
-        {
-          "type": "definition",
-          "term": "Dashboard-Kachel rechnet anders als das Modul",
-          "content": "Die Kachel im Dashboard rechnet ohne Stages, ohne ausgeschlossene Punkte und ohne eingefrorene Grenzen, prüft die Regeln über die ganze Reihe und rechnet Cpk über alle Werte. Mit Stages, Ausschlüssen oder Phase II zeigt sie deshalb andere Mittellinie, Grenzen, Verletzungen und Cpk als das Modul. Maßgeblich ist das Modul; die Kachel ist eine Übersicht."
         },
         {
           "type": "definition",

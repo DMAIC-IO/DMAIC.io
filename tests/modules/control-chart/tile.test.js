@@ -1,13 +1,16 @@
 /**
  * Regelkarte für Variablen: die SPC-Kachel (tile/tile.js) ohne DOM. Prüft
- * die Anzeige-Zahlen gegen die Literale der Altkachel (beide Altprojekte
- * und drei Beispiele, `en` und `de`), die Rechnung der Kachel (eigene Rechnung
- * ohne Stufen, Ausschlüsse und eingefrorene Grenzen), den Fehlerfall ohne
- * Wurf, gelöschte Spalten, die Einstellungen und `enumerate`.
+ * die Anzeige-Zahlen gegen das Modul (beide Altprojekte und drei Beispiele,
+ * `en` und `de`; mit Stufen, Ausschlüssen und eingefrorenen Grenzen), den
+ * Fehlerfall ohne Wurf, gelöschte Spalten, die Einstellungen und `enumerate`.
  */
-import { suite, test, assertEqual, assertDeepEqual, assertTrue, assertDeepClose } from '../../test-utils.js';
+import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import tile from '../../../js/modules/control-chart/tile/tile.js';
-import { engineRuns } from '../../../js/modules/control-chart/domain/analyze.js';
+import { engineRuns, analyze, inputsOf, resultOf } from '../../../js/modules/control-chart/domain/analyze.js';
+import { State } from '../../../js/modules/control-chart/domain/model.js';
+import { kpiOf } from '../../../js/modules/control-chart/viewmodel/present.js';
+import { createSource } from '../../../js/core/source-reader.js';
+import { sourceColumns } from '../../../js/core/source-columns.js';
 import { readSettings, checkValue } from '../../../js/core/model.js';
 import { Settings } from '../../../js/modules/control-chart/tile/settings.js';
 import { validateSchema, resolveSettings } from '../../../js/pages/dashboard/tile-settings.js';
@@ -120,97 +123,102 @@ const args = (t, state, sm, lang = 'en', over = {}) => ({
 });
 const vmOf = (state, sm, lang, over) => tile.viewModel(args(tile, state, sm, lang, over));
 
-/** Kachel-Literale (`en`): die Zahlen der Altkachel auf 4 bzw. 3 Stellen. */
-const SHOWN_EN = {
-  'legacy-project': {
-    typeLabel: 'I-MR', colName: 'Durchmesser',
-    stats: [['CL', '10.0000'], ['UCL', '10.2366'], ['LCL', '9.7634'], ['σ̂', '0.0789']],
-    metrics: [
-      ['dashboard-spc__metric--bad', '5', 'dashboard.spcViolations', 'dashboard.spcOf'],
-      ['dashboard-spc__metric--warn', '1', 'dashboard.spcOutOfSpec', 'dashboard.spcOf'],
-      ['dashboard-spc__metric--ok', '2.114', 'Cpk', 'Cp = 2.325'],
-    ],
-  },
-  'legacy-project-xbar': {
-    typeLabel: 'X̄-R', colName: 'Laenge',
-    stats: [['CL', '10.1878'], ['UCL', '10.2649'], ['LCL', '10.1106'], ['σ̂', '0.0257']],
-    metrics: [
-      ['dashboard-spc__metric--bad', '8', 'dashboard.spcViolations', 'dashboard.spcOf'],
-      ['dashboard-spc__metric--ok', '0', 'dashboard.spcOutOfSpec', 'dashboard.spcOf'],
-      ['dashboard-spc__metric--ok', '3.407', 'Cpk', 'Cp = 4.638'],
-    ],
-  },
-  'control-chart-capability': {
-    typeLabel: 'X̄-R', colName: 'Durchmesser',
-    stats: [['CL', '9.9914'], ['UCL', '10.0608'], ['LCL', '9.9220'], ['σ̂', '0.0231']],
-    metrics: [
-      ['dashboard-spc__metric--ok', '0', 'dashboard.spcViolations', 'dashboard.spcOf'],
-      ['dashboard-spc__metric--ok', '0', 'dashboard.spcOutOfSpec', 'dashboard.spcOf'],
-      ['dashboard-spc__metric--ok', '1.556', 'Cpk', 'Cp = 1.611'],
-    ],
-  },
-  'control-chart-imr-annotated-frozen': {
-    typeLabel: 'I-MR',
-    stats: [['CL', '9.9810'], ['UCL', '10.2008'], ['LCL', '9.7612'], ['σ̂', '0.0733']],
-    metrics: [['dashboard-spc__metric--bad', '8', 'dashboard.spcViolations', 'dashboard.spcOf']],
-  },
-  'control-chart-imr-shift': {
-    typeLabel: 'I-MR',
-    stats: [['CL', '10.0666'], ['UCL', '10.3187'], ['LCL', '9.8145'], ['σ̂', '0.0840']],
-    metrics: [['dashboard-spc__metric--bad', '37', 'dashboard.spcViolations', 'dashboard.spcOf']],
-  },
-};
-
-/** Prüft die Literale; der Spaltenname der Beispiele kommt aus der Datei und steht nur bei `capability` fest. */
-function assertShown(id, vm) {
-  const e = SHOWN_EN[id];
-  const s = shown(vm);
-  assertEqual(s.empty, null, id);
-  assertEqual(s.typeLabel, e.typeLabel, id);
-  if (e.colName) assertEqual(s.colName, e.colName, id);
-  assertDeepEqual(s.stats, e.stats, id);
-  assertDeepEqual(s.metrics, e.metrics, id);
+/** Die KPI-Leiste des Moduls zum selben Stand. */
+function moduleKpi(state, sm, lang = 'en') {
+  const m = State.fromJSON(state, { repair: true });
+  const a = analyze(inputsOf(m, sourceColumns(createSource(sm))));
+  return { a, kpi: kpiOf(a, (k, p) => lookup(UI[lang], k, p), lang) };
 }
 
-suite('control-chart Kachel: Zahlen wie die Altkachel', () => {
-  test('Altprojekt I-MR: Phase II, Ausschluss und Spezifikation wirken nicht (eigene Rechnung)', async () => {
+/** Kachel und Modul zeigen dieselben Zahlen. */
+function assertSameAsModule(state, sm, id) {
+  const vm = vmOf(state, sm);
+  const { a, kpi } = moduleKpi(state, sm);
+  const p = Object.values(resultOf(a).subcharts)[0];
+  assertEqual(vm.empty, null, id);
+  assertDeepEqual(vm.stats.map((s) => s.value), [p.cl, p.ucl, p.lcl, p.sigma].map((v) => v.toFixed(4)), id);
+  assertEqual(vm.stats[0].value, kpi.cl, id);
+  assertEqual(vm.violations.value, String(kpi.violations), id);
+  assertEqual(vm.cpk?.value ?? '', kpi.cpk, id);
+  assertEqual(vm.cpk?.sub ?? '', kpi.cpText, id);
+  return vm;
+}
+
+suite('control-chart Kachel: dieselben Zahlen wie das Modul', () => {
+  test('Altprojekt I-MR: eingefrorene Grenzen und Ausschluss', async () => {
     await prepare();
-    const vm = vmOf(LEGACY, stateManagerOf(LEGACY_SHEETS));
-    assertShown('legacy-project', vm);
+    const vm = assertSameAsModule(LEGACY, stateManagerOf(LEGACY_SHEETS), 'legacy-project');
+    assertDeepEqual(shown(vm), {
+      empty: null, typeLabel: 'I-MR', colName: 'Durchmesser',
+      stats: [['CL', '10.0000'], ['UCL', '10.3000'], ['LCL', '9.7000'], ['σ̂', '0.1000']],
+      metrics: [
+        ['dashboard-spc__metric--bad', '5', 'dashboard.spcViolations', 'dashboard.spcOf'],
+        ['dashboard-spc__metric--warn', '1', 'dashboard.spcOutOfSpec', 'dashboard.spcOf'],
+        ['dashboard-spc__metric--ok', '1.667', 'Cpk', 'Cp = 1.833'],
+      ],
+    });
+    assertEqual(vm.stageNote, '');
     assertEqual(vm.chart.baselineEnd, 20);
-    assertEqual(vm.chart.values.length, 30);
+    assertDeepEqual(vm.chart.cl, [10]);
     assertDeepEqual(vm.chart.violationIndices, [20, 24, 25, 26, 28]);
+    assertDeepEqual(vm.chart.excludedIndices, [20]);
     assertDeepEqual([vm.chart.usl, vm.chart.lsl], [10.5, 9.4]);
-    assertDeepClose(vm.chart.cl, [10.000000000000002], undefined, 'Livegrenze, nicht die eingefrorene CL 10');
   });
 
-  test('Altprojekt X̄-R: ohne Stufen, keine Trennlinie', async () => {
+  test('ohne Phase II: der Ausschluss wirkt in der Kachel', async () => {
     await prepare();
-    const vm = vmOf(LEGACY_XBAR, stateManagerOf(LEGACY_SHEETS));
-    assertShown('legacy-project-xbar', vm);
-    assertEqual(vm.chart.baselineEnd, null);
+    const sm = stateManagerOf(LEGACY_SHEETS);
+    const live = { ...LEGACY, baselineCount: null, frozenLimits: null };
+    const vm = assertSameAsModule(live, sm, 'mit Ausschluss');
+    assertTrue(vm.statCL.value !== vmOf({ ...live, annotations: {} }, sm).statCL.value, 'Ausschluss ohne Wirkung');
+  });
+
+  test('Altprojekt X̄-R mit Stufen: Zahlen der letzten Stufe, mit Hinweis; Diagramm mit Stufen', async () => {
+    await prepare();
+    const sm = stateManagerOf(LEGACY_SHEETS);
+    const vm = assertSameAsModule(LEGACY_XBAR, sm, 'legacy-project-xbar');
+    assertDeepEqual(shown(vm).stats, [['CL', '10.4987'], ['UCL', '10.5833'], ['LCL', '10.4140'], ['σ̂', '0.0282']]);
+    assertEqual(vm.stageNote, lookup(UI.en, 'tile.stageNote', { n: 2 }));
+    assertEqual(vm.cpk.value, '3.708');
+    assertDeepEqual(vm.specCheck, { outOfSpec: 0, total: 3 });
     assertEqual(vm.chart.values.length, 8);
+    assertEqual(vm.chart.cl.length, 8);
+    assertDeepEqual(vm.chart.stageBoundaries, [5]);
+    assertEqual(vm.chart.baselineEnd, null);
+  });
+
+  test('Diagrammausschnitt: Stufengrenzen und Ausschlüsse wandern mit', async () => {
+    await prepare();
+    const sm = stateManagerOf(LEGACY_SHEETS);
+    const cut = vmOf(LEGACY_XBAR, sm, 'en', { lastN: 4 });
+    assertDeepEqual([cut.chart.cl.length, cut.chart.stageBoundaries], [4, [1]]);
+    checkValue(controlChartWidget.props.config, 'chart', cut.chart);
+    assertDeepEqual(vmOf(LEGACY_XBAR, sm, 'en', { lastN: 2 }).chart.stageBoundaries, [], 'Grenze vor dem Ausschnitt');
+    assertDeepEqual(vmOf(LEGACY, sm, 'en', { lastN: 12 }).chart.excludedIndices, [2]);
+    assertDeepEqual(vmOf(LEGACY, sm, 'en', { lastN: 5 }).chart.excludedIndices, []);
   });
 
   test('Beispiele capability, imr-annotated-frozen, imr-shift', async () => {
     await prepare();
     for (const ex of EXAMPLES) {
       const { state, sm } = await exampleCase(ex);
-      assertShown(ex[0], vmOf(state, sm));
+      assertSameAsModule(state, sm, ex[0]);
     }
   });
 
   test('de: Dezimalkomma in Kennwerten, Cpk und „Cp = …“', async () => {
     await prepare();
     const vm = vmOf(LEGACY, stateManagerOf(LEGACY_SHEETS), 'de');
-    assertDeepEqual(shown(vm).stats, [['CL', '10,0000'], ['UCL', '10,2366'], ['LCL', '9,7634'], ['σ̂', '0,0789']]);
-    assertDeepEqual([vm.cpk.value, vm.cpk.label, vm.cpk.sub], ['2,114', 'Cpk', 'Cp = 2,325']);
+    assertDeepEqual(shown(vm).stats, [['CL', '10,0000'], ['UCL', '10,3000'], ['LCL', '9,7000'], ['σ̂', '0,1000']]);
+    assertDeepEqual([vm.cpk.value, vm.cpk.label, vm.cpk.sub], ['1,667', 'Cpk', 'Cp = 1,833']);
   });
 
-  test('die Kachel zählt nicht als Rechnung des Moduls', async () => {
+  test('Kachel und Modul teilen eine Rechnung', async () => {
     await prepare();
+    const sm = stateManagerOf(LEGACY_SHEETS);
+    moduleKpi(LEGACY, sm);
     const n = engineRuns();
-    shown(vmOf(LEGACY, stateManagerOf(LEGACY_SHEETS)));
+    shown(vmOf(LEGACY, sm));
     assertEqual(engineRuns(), n);
   });
 });

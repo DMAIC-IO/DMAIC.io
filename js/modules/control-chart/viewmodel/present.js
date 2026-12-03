@@ -8,6 +8,7 @@
  * und Darstellungsklassen. Rechnet nichts.
  */
 import { formatNumber } from '../../../core/number-format.js';
+import { annotationsOf } from '../domain/annotations.js';
 import { excludedOf, uniqueViolations } from '../domain/analyze.js';
 
 /** @typedef {import('../domain/analyze.js').Analysis} Analysis */
@@ -82,12 +83,12 @@ const asList = (v) => /** @type {number[]} */ (Array.isArray(v) ? [...v] : [v]);
 /**
  * Konfiguration des Regelkarten-Widgets für eine Teilkarte: Punkte, Grenzen
  * als Listen, die verletzenden Punkte (sortiert), die ausgeschlossenen Punkte
- * (bei X̄ je Untergruppe), das Ende der Phase I (nur ohne Stufen und vor dem
+ * (bei X̄ Untergruppen), das Ende der Phase I (nur ohne Stufen und vor dem
  * letzten Punkt), die Stufengrenzen (nur mit Stufen) und die
  * Spezifikationsgrenzen an der ersten Teilkarte. Farben sind Vorgaben des Typs.
  * @param {Ok} a
  * @param {number} k Position der Teilkarte (0 erste, 1 zweite)
- * @param {{ annotations: object, usl: number|null, lsl: number|null }} model
+ * @param {{ subgroupSize: number, annotations: object, subgroupAnnotations: object, usl: number|null, lsl: number|null }} model
  * @param {Translate} t
  * @param {string} lang
  * @returns {object}
@@ -99,7 +100,6 @@ export function chartConfig(a, k, model, t, lang) {
   const n = a.n;
   const usingStages = a.stages.length > 0;
   const violations = k === 0 ? a.primaryViolations : a.secondaryViolations;
-  const excluded = excludedOf(model.annotations);
   const blEnd = imr ? a.baselineEnd : Math.ceil(a.baselineEnd / n);
   /** @type {Record<string, unknown>} */
   const config = {
@@ -114,7 +114,7 @@ export function chartConfig(a, k, model, t, lang) {
     lcl: asList(data.lcl),
     sigma: asList(data.sigma),
     violationIndices: [...new Set(violations.map((v) => v.index))].sort((x, y) => x - y),
-    excludedIndices: [...new Set(imr ? excluded : excluded.map((i) => Math.floor(i / n)))].sort((x, y) => x - y),
+    excludedIndices: excludedOf(annotationsOf(model)),
     baselineEnd: !usingStages && blEnd < data.values.length ? blEnd : null,
     usl: k === 0 ? model.usl ?? null : null,
     lsl: k === 0 ? model.lsl ?? null : null,
@@ -128,7 +128,7 @@ export function chartConfig(a, k, model, t, lang) {
  * der Teilkarte), als Objekt in Zeichenreihenfolge (`{ i, mr }`,
  * `{ xbar, r }` oder `{ xbar, s }`).
  * @param {Ok} a
- * @param {{ annotations: object, usl: number|null, lsl: number|null }} model
+ * @param {{ subgroupSize: number, annotations: object, subgroupAnnotations: object, usl: number|null, lsl: number|null }} model
  * @param {string} col Name der Messwertspalte
  * @param {Translate} t
  * @param {string} lang

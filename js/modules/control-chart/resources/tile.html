@@ -7,6 +7,9 @@
       <span class="dashboard-spc__type" data-help-key="modules.control-chart.fields.chartTypeId.help" x-text="typeLabel"></span>
       <span class="dashboard-spc__col" x-text="colName"></span>
     </div>
+    <template x-if="stageNote">
+      <div class="dashboard-spc__stage" data-help-key="modules.control-chart.types.Result.subcharts" x-text="stageNote"></div>
+    </template>
     <template x-if="chart">
       <div class="dashboard-area__plot dashboard-spc__plot" x-widget="control-chart" x-widget-config="chart"></div>
     </template>
@@ -37,7 +40,7 @@
       <template x-if="outOfSpec">
         <div class="dashboard-spc__metric" :class="outOfSpec.modifier">
           <span class="dashboard-spc__metric-value" x-text="outOfSpec.value"></span>
-          <span class="dashboard-spc__metric-label" data-help-key="modules.control-chart.types.TileAnalysis.outOfSpec" x-text="outOfSpec.label"></span>
+          <span class="dashboard-spc__metric-label" data-help-key="modules.control-chart.types.SpecCheck.outOfSpec" x-text="outOfSpec.label"></span>
           <span class="dashboard-spc__metric-sub" x-text="outOfSpec.sub"></span>
         </div>
       </template>

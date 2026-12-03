@@ -233,6 +233,11 @@
   color: var(--color-text-secondary);
 }
 
+.dashboard-spc__stage {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
 .dashboard-spc__plot {
   border: var(--border-width) solid var(--color-border-secondary);
   border-radius: var(--border-radius-sm);

@@ -26,7 +26,10 @@
       "help": "Die angehakten Nelson Rules, Nummern 1 bis 8: 1 ein Punkt jenseits 3σ; 2 neun Punkte auf derselben Seite der Mittellinie; 3 sechs Punkte steigend oder fallend; 4 vierzehn Punkte abwechselnd auf und ab; 5 zwei von drei Punkten jenseits 2σ auf derselben Seite; 6 vier von fünf Punkten jenseits 1σ auf derselben Seite; 7 fünfzehn Punkte innerhalb 1σ; 8 acht Punkte jenseits 1σ auf beiden Seiten. σ ist die Streuung σ̂ der jeweiligen Teilkarte. Vorbelegt ist nur Regel 1, denn jede weitere Regel erhöht die Fehlalarmrate. Geprüft wird die Einzelwert- bzw. X̄-Karte; auf der MR-, R- oder S-Karte gelten nur die Regeln 1 bis 4, ihre Verletzungen zeigt nur das Abzeichen dieser Karte. Mit Stages beginnt jede Regel an jeder Stage-Grenze neu."
     },
     "annotations": {
-      "help": "Die Anmerkungen je Punkt der ersten Teilkarte, gezählt ab 0, jede Angabe unter keys einzeln beschrieben. Geschrieben werden sie nur über die Kommandos für Anmerkungen, die den Punkt gegen das Ergebnis prüfen. Ein ausgeschlossener Punkt fällt aus der Berechnung der Grenzen; mit mehreren Stages und bei eingefrorenen Grenzen wirkt der Ausschluss nicht. Bei X̄-Karten fällt die Untergruppe heraus, die den Einzelwert mit dieser Nummer enthält, nicht die Untergruppe mit dieser Nummer."
+      "help": "Die Anmerkungen je Einzelwert der I-MR-Karte, gezählt ab 0, jede Angabe unter keys einzeln beschrieben. Geschrieben werden sie nur über die Kommandos für Anmerkungen, die den Punkt gegen das Ergebnis prüfen. Ein ausgeschlossener Punkt fällt aus der Berechnung der Grenzen; mit mehreren Stages und bei eingefrorenen Grenzen wirkt der Ausschluss nicht. Die Anmerkungen der X̄-Karten stehen unter subgroupAnnotations."
+    },
+    "subgroupAnnotations": {
+      "help": "Die Anmerkungen der X̄-Karten: je Stichprobengröße n die Anmerkungen ihrer Untergruppen, gezählt ab 0, jede Angabe unter keys einzeln beschrieben. Es gelten nur die Anmerkungen der aktuellen Stichprobengröße, für X̄-R und X̄-S gemeinsam; die übrigen bleiben gespeichert und gelten wieder, sobald diese Größe gewählt ist. Geschrieben werden sie nur über die Kommandos für Anmerkungen. Ein ausgeschlossener Punkt nimmt genau seine Untergruppe aus der Berechnung der Grenzen."
     },
     "frozenLimits": {
       "help": "Die für Phase II eingefrorenen Grenzen beider Teilkarten, leer im Live-Betrieb (Phase I); jede Angabe unter keys einzeln beschrieben. Geschrieben werden sie nur über das Kommando für Phase II. Sie gelten nur bei gleichem Kartentyp, gleicher Stichprobengröße und gleicher Spalte und ohne Stages; ob sie gerade gelten, sagt frozen im Ergebnis."
@@ -81,7 +84,7 @@
       "params": {
         "index": "Der Punkt der ersten Teilkarte, gezählt ab 0 (bei X̄-Karten die Untergruppe); er muss im aktuellen Ergebnis vorkommen.",
         "comment": "Kommentar / Ursache zum Punkt, etwa ein Werkzeugbruch in Schicht 3; leer für keinen. Der Punkt wird in der Karte markiert, der Kommentar steht in der Liste der Regelverletzungen.",
-        "excluded": "Punkt aus Grenzen-Berechnung ausschließen: Der Punkt bleibt als graues Kreuz in der Karte, beeinflusst Mittellinie, UCL und LCL aber nicht mehr; bei I-MR fallen auch die beiden gleitenden Spannweiten mit ihm aus MR̄. Danach wird neu gerechnet. Gilt nicht mit mehreren Stages und nicht bei eingefrorenen Grenzen. Bei X̄-Karten fällt die Untergruppe heraus, die den Einzelwert mit dieser Nummer enthält, nicht die angeklickte Untergruppe.",
+        "excluded": "Punkt aus Grenzen-Berechnung ausschließen: Der Punkt bleibt als graues Kreuz in der Karte, beeinflusst Mittellinie, UCL und LCL aber nicht mehr; bei I-MR fallen auch die beiden gleitenden Spannweiten mit ihm aus MR̄. Danach wird neu gerechnet. Gilt nicht mit mehreren Stages und nicht bei eingefrorenen Grenzen. Bei X̄-Karten fällt die angeklickte Untergruppe heraus.",
         "command": "Das Kommando als ein Objekt mit index, comment und excluded."
       }
     },
@@ -110,14 +113,14 @@
       "n": "Zahl der Punkte der ersten Teilkarte: bei I-MR die verwertbaren Zahlen der Spalte (leere und nicht numerische Zellen sind aussortiert), bei X̄-Karten die Zahl der vollen Untergruppen.",
       "baselineEnd": "Wie viele Einzelwerte, nicht Untergruppen, die Baseline umfasst: die Baseline-Anzahl, höchstens alle Werte (bei X̄-Karten die Werte aller vollen Untergruppen); alle Werte, wenn sie leer ist oder Stages gelten.",
       "stages": "Die verwendeten Stage-Grenzen als Nummern des letzten Einzelwerts jeder Stage, aufsteigend und ohne Doppelte; Grenzen außerhalb der Reihe sind weggelassen. Leer ohne Stages.",
-      "frozen": "Wahr, wenn eingefrorene Grenzen aus Phase II gelten: dafür müssen Kartentyp, Stichprobengröße und Spalte zum Zeitpunkt des Einfrierens passen, und es dürfen keine Stages gesetzt sein. Dann werden die Punkte an diesen Grenzen gemessen statt an neu gerechneten. Das Abzeichen Phase II folgt dagegen nur dem Speichern der Grenzen und kann „eingefroren“ zeigen, obwohl sie nicht gelten.",
+      "frozen": "Wahr, wenn eingefrorene Grenzen aus Phase II gelten: dafür müssen Kartentyp, Stichprobengröße und Spalte zum Zeitpunkt des Einfrierens passen, und es dürfen keine Stages gesetzt sein. Dann werden die Punkte an diesen Grenzen gemessen statt an neu gerechneten. Das Abzeichen Phase II zeigt dasselbe.",
       "subcharts": "Die Grenzen je Teilkarte des Kartentyps: i und mr bei I-MR, xbar und r bei X̄-R, xbar und s bei X̄-S. Mit Stages stehen dort die Grenzen der letzten Stage, also des Prozesses, wie er jetzt läuft.",
       "capability": "Die Prozessfähigkeit gegen OSG und USG, gerechnet aus der Mittellinie CL und σ̂ der ersten Teilkarte, bei X̄-Karten auf die Einzelwerte umgerechnet; mit Stages aus der letzten Stage, mit eingefrorenen Grenzen aus den eingefrorenen Werten. Leer, wenn keine Spezifikationsgrenze gesetzt ist oder σ̂ = 0. Welche Kennzahlen es gibt, hängt davon ab, welche Grenzen gesetzt sind.",
       "violations": "Die Regelverletzungen der ersten Teilkarte (Einzelwert- bzw. X̄-Karte) nach den angehakten Nelson Rules, je Punkt und Regel einmal, nach Punkt sortiert. Die Prüfung der zweiten Teilkarte erscheint nur im Abzeichen der Karte.",
-      "signals": "Die Punkte der ersten Teilkarte mit mindestens einer Regelverletzung, jeder nur einmal, gezählt ab 0 über die gezeichneten Punkte (bei X̄-Karten die Untergruppen). Die Kachel Verletzungen zählt diese Punkte, ihre Unterzeile nennt die Zahl der Punkte. Die Kachel im Dashboard rechnet ohne Stages, Ausschlüsse und eingefrorene Grenzen und kann deshalb eine andere Zahl zeigen."
+      "signals": "Die Punkte der ersten Teilkarte mit mindestens einer Regelverletzung, jeder nur einmal, gezählt ab 0 über die gezeichneten Punkte (bei X̄-Karten die Untergruppen). Die Kachel Verletzungen zählt diese Punkte, ihre Unterzeile nennt die Zahl der Punkte. Die Kachel im Dashboard zeigt dieselbe Zahl."
     },
     "SubchartLimits": {
-      "cl": "CL (Mittellinie) der Teilkarte: Mittelwert der Baseline-Punkte ohne ausgeschlossene Punkte, also x̄ bei der Einzelwertkarte, x̄̄ bei der X̄-Karte und MR̄, R̄ oder S̄ bei der Streuungskarte. Gelten eingefrorene Grenzen (Phase II), sind CL, UCL, LCL und σ̂ die beim Einfrieren gerechneten Werte, nicht die der aktuellen Baseline. Die Kachel CL zeigt die Mittellinie der ersten Teilkarte, die Unterzeile σ̂; mit mehreren Stages die Werte der letzten Stage. Die Kachel im Dashboard rechnet ohne Stages, Ausschlüsse und eingefrorene Grenzen und kann deshalb andere Werte zeigen.",
+      "cl": "CL (Mittellinie) der Teilkarte: Mittelwert der Baseline-Punkte ohne ausgeschlossene Punkte, also x̄ bei der Einzelwertkarte, x̄̄ bei der X̄-Karte und MR̄, R̄ oder S̄ bei der Streuungskarte. Gelten eingefrorene Grenzen (Phase II), sind CL, UCL, LCL und σ̂ die beim Einfrieren gerechneten Werte, nicht die der aktuellen Baseline. Die Kachel CL zeigt die Mittellinie der ersten Teilkarte, die Unterzeile σ̂; mit mehreren Stages die Werte der letzten Stage. Die Kachel im Dashboard zeigt dieselben Werte.",
       "ucl": "UCL, obere Eingriffsgrenze der Teilkarte. I-MR: x̄ + 3 · MR̄/d₂ = x̄ + 2,660 · MR̄ mit d₂ = 1,128, MR-Karte D₄ · MR̄ = 3,267 · MR̄. X̄-R: x̄̄ + A₂ · R̄, R-Karte D₄ · R̄. X̄-S: x̄̄ + A₃ · S̄, S-Karte B₄ · S̄. Die Konstanten hängen von n ab (Tabelle im Handbuch). Mit eingefrorenen Grenzen gilt der beim Einfrieren gerechnete Wert. Die Kachel UCL / LCL zeigt UCL der ersten Teilkarte und darunter LCL.",
       "lcl": "LCL, untere Eingriffsgrenze der Teilkarte. I-MR: x̄ − 3 · MR̄/d₂ = x̄ − 2,660 · MR̄, MR-Karte 0. X̄-R: x̄̄ − A₂ · R̄, R-Karte D₃ · R̄. X̄-S: x̄̄ − A₃ · S̄, S-Karte B₃ · S̄. Die Konstanten hängen von n ab; D₃ ist bis n = 6 gleich 0, B₃ bis n = 5. Mit eingefrorenen Grenzen gilt der beim Einfrieren gerechnete Wert.",
       "sigma": "σ̂, die geschätzte Streuung der Punkte dieser Teilkarte, ein Drittel des Abstands von der Mittellinie zur UCL. Einzelwertkarte MR̄/d₂ = MR̄/1,128; X̄-Karte R̄/(d₂ · √n) bzw. S̄/(c₄ · √n); Streuungskarte (UCL − CL)/3. Die Zonen der Nelson Rules (1σ, 2σ, 3σ) beziehen sich darauf. Mit eingefrorenen Grenzen gilt der beim Einfrieren gerechnete Wert."
@@ -126,7 +129,7 @@
       "cp": "Cp = (OSG − USG)/(6σ): wie oft die Streuung in die Toleranz passt, ohne Rücksicht auf die Lage. Nur mit beiden Spezifikationsgrenzen; die Kachel Cpk zeigt Cp in der Unterzeile.",
       "cpu": "Cpu = (OSG − x̄)/(3σ): Abstand des Mittelwerts zur oberen Spezifikationsgrenze in drei σ. Nur mit OSG.",
       "cpl": "Cpl = (x̄ − USG)/(3σ): Abstand des Mittelwerts zur unteren Spezifikationsgrenze in drei σ. Nur mit USG.",
-      "cpk": "Cpk, der kleinere von Cpu und Cpl, mit nur einer Grenze deren Wert. σ ist die Streuung innerhalb: bei I-MR MR̄/d₂, bei X̄-R R̄/d₂, bei X̄-S S̄/c₄ (σ̂ der Mittelwerte mal √n); x̄ ist die Mittellinie der ersten Teilkarte, mit Stages der letzten Stage; mit eingefrorenen Grenzen stammen x̄ und σ aus den eingefrorenen Werten. Die Kachel ist ab 1,33 grün (fähig), ab 1,0 gelb (bedingt fähig), darunter rot. Die Kachel im Dashboard rechnet Cpk über alle Werte, ohne Stages, Ausschlüsse und eingefrorene Grenzen."
+      "cpk": "Cpk, der kleinere von Cpu und Cpl, mit nur einer Grenze deren Wert. σ ist die Streuung innerhalb: bei I-MR MR̄/d₂, bei X̄-R R̄/d₂, bei X̄-S S̄/c₄ (σ̂ der Mittelwerte mal √n); x̄ ist die Mittellinie der ersten Teilkarte, mit Stages der letzten Stage; mit eingefrorenen Grenzen stammen x̄ und σ aus den eingefrorenen Werten. Die Kachel ist ab 1,33 grün (fähig), ab 1,0 gelb (bedingt fähig), darunter rot. Die Kachel im Dashboard zeigt denselben Wert."
     },
     "Violation": {
       "index": "Der verletzende Punkt der ersten Teilkarte, gezählt ab 0 über die gezeichneten Punkte: bei I-MR die verwertbaren Zahlen ohne leere Zellen, bei X̄-Karten die Untergruppen.",
@@ -134,7 +137,7 @@
     },
     "Annotation": {
       "comment": "Kommentar / Ursache zum Punkt, etwa ein Werkzeugbruch in Schicht 3; leer für keinen. Der Punkt wird in der Karte markiert.",
-      "excluded": "Punkt aus Grenzen-Berechnung ausschließen: Der Punkt bleibt in der Karte sichtbar, beeinflusst UCL und LCL aber nicht mehr. Danach wird neu gerechnet. Gilt nicht mit mehreren Stages und nicht bei eingefrorenen Grenzen. Bei X̄-Karten fällt die Untergruppe heraus, die den Einzelwert mit dieser Nummer enthält."
+      "excluded": "Punkt aus Grenzen-Berechnung ausschließen: Der Punkt bleibt in der Karte sichtbar, beeinflusst UCL und LCL aber nicht mehr. Danach wird neu gerechnet. Gilt nicht mit mehreren Stages und nicht bei eingefrorenen Grenzen. Bei X̄-Karten fällt die annotierte Untergruppe heraus."
     },
     "FrozenLimits": {
       "chartTypeId": "Der Regelkartentyp beim Einfrieren. Die eingefrorenen Grenzen gelten nur, solange derselbe Typ gewählt ist.",
@@ -145,8 +148,8 @@
       "secondary": "Die eingefrorenen Grenzen der zweiten Teilkarte (MR-, R- bzw. S-Karte): Mittellinie, UCL, LCL und σ̂, unverändert aus der Berechnung beim Einfrieren.",
       "excludedIndices": "Die Punkte, die beim Einfrieren aus der Grenzen-Berechnung ausgeschlossen waren, gezählt ab 0."
     },
-    "TileAnalysis": {
-      "outOfSpec": "Zahl der Punkte der Einzelwert- bzw. Mittelwertkarte, die über der oberen oder unter der unteren Spezifikationsgrenze liegen, gezählt über alle Punkte. Erscheint nur, wenn mindestens eine Spezifikationsgrenze gesetzt ist. Bei X̄-Karten werden Mittelwerte gezählt, nicht Einzelwerte."
+    "SpecCheck": {
+      "outOfSpec": "Zahl der Punkte der Einzelwert- bzw. Mittelwertkarte, die über der oberen oder unter der unteren Spezifikationsgrenze liegen, gezählt über alle Punkte, mit Stages über die der letzten Stage. Erscheint nur, wenn mindestens eine Spezifikationsgrenze gesetzt ist. Bei X̄-Karten werden Mittelwerte gezählt, nicht Einzelwerte."
     }
   }
 }

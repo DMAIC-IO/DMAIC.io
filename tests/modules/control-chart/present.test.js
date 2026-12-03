@@ -128,12 +128,12 @@ suite('control-chart: Presenter', () => {
     assertEqual(r.yLabel, 'Range R');
     assertDeepEqual(r.stageBoundaries, [5]);
     assertEqual(r.usl, null);
-    // Ausschlüsse an Einzelwerten 2, 3 und 7 → Untergruppen 0 und 1, entdoppelt.
-    const ann = { 7: { comment: '', excluded: true }, 2: { comment: '', excluded: true }, 3: { comment: 'x', excluded: true }, 4: { comment: 'nur Text', excluded: false } };
-    const model = { ...LEGACY_XBAR, stagesText: '', annotations: ann };
+    // Ausschlüsse an den Untergruppen 1 und 7; die Annotation des Einzelwerts 3 gehört zur I-MR-Karte.
+    const ann = { 7: { comment: '', excluded: true }, 1: { comment: 'x', excluded: true }, 4: { comment: 'nur Text', excluded: false } };
+    const model = { ...LEGACY_XBAR, stagesText: '', annotations: { 3: { comment: '', excluded: true } }, subgroupAnnotations: { 5: ann } };
     const a = run(model, LAENGE);
     const c = plain(chartConfig(a, 0, model, t, 'en'));
-    assertDeepEqual(c.excludedIndices, [0, 1]);
+    assertDeepEqual(c.excludedIndices, [1, 7]);
     assertEqual('stageBoundaries' in c, false);
     assertEqual(c.baselineEnd, null, 'Phase I über alle Punkte ist kein Ende');
     const bl = { ...model, baselineCount: 20 };

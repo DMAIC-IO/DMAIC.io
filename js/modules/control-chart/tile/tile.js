@@ -7,18 +7,18 @@
  * `control-chart`). Form: createTile (core/template-tile.js); Einstellungen
  * in settings.js, Markup in resources/tile.html.
  *
- * Die Kachel rechnet eigen (`tileAnalysisOf`): ohne Stufen, ohne
- * ausgeschlossene Punkte und ohne eingefrorene Grenzen, Fähigkeit über alle
- * Werte. Das Arbeitsblatt liest sie nur über `ctx.source`.
+ * The tile shows the module's own computation (`analyze`), so both show the
+ * same numbers; with stages the figures are those of the last stage, and the
+ * tile says so. The worksheet is read through `ctx.source` only.
  */
 import { createTile } from '../../../core/template-tile.js';
 import { sourceColumns } from '../../../core/source-columns.js';
 import { formatNumber } from '../../../core/number-format.js';
-import { getChartType } from '../../../engines/control-chart-engine.js';
 import { windowed } from '../../../ui/tile-chart-window.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
-import { tileAnalysisOf } from '../domain/analyze.js';
+import { analyze, inputsOf, resultOf, specCheckOf } from '../domain/analyze.js';
+import { chartConfig } from '../viewmodel/present.js';
 import { Settings } from './settings.js';
 
 /**
@@ -27,8 +27,15 @@ import { Settings } from './settings.js';
  */
 const fmt = (v, decimals, lang) => (Number.isFinite(v) ? formatNumber(/** @type {number} */ (v), lang, { decimals }) : '—');
 
-/** Eine Grenze als Liste (das Widget nimmt Listen). @param {number|number[]} v @returns {number[]} */
+/** Eine Grenze als Liste (das Widget nimmt Listen). @param {any} v @returns {number[]} */
 const asList = (v) => (Array.isArray(v) ? [...v] : [v]);
+
+/**
+ * Positions moved into the chart window; those before it drop out.
+ * @param {number[]} list @param {number} offset points cut off in front @param {number} first smallest position kept
+ * @returns {number[]}
+ */
+const shifted = (list, offset, first) => list.map((i) => i - offset).filter((i) => i >= first);
 
 /**
  * Cpk-Urteil als Zusatzklasse der Kennzahl.
@@ -63,17 +70,19 @@ export default createTile({
     const lang = () => ctx.i18n.getLanguage();
     /** @param {any} scope @returns {any} die Rechnung der Kachel, wenn sie gelang, sonst null */
     const okOf = (scope) => { const a = scope.analysis; return a && a.status === 'ok' ? a : null; };
-    // Der Scope ist ein Schnappschuss je Rendern: die Rechnung läuft einmal.
+    // The scope is a snapshot per render: the computation is asked for once.
     /** @type {any} */
     let memo;
     /** Ein Kennwert der ersten Teilkarte mit vier Nachkommastellen. @param {any} scope @param {string} key @param {string} label @returns {{ label: string, value: string }} */
-    const stat = (scope, key, label) => ({ label: scope.t(label), value: fmt(okOf(scope)?.primary[key], 4, lang()) });
+    const stat = (scope, key, label) => {
+      const a = okOf(scope);
+      const limits = a ? /** @type {any} */ (resultOf(a)).subcharts[a.ct.subcharts[0].id] : null;
+      return { label: scope.t(label), value: fmt(limits?.[key], 4, lang()) };
+    };
     return {
-      /** Rechnung der Kachel über die Werte der Spalte; null ohne Spalte oder unter zwei Werten, sonst `ok` oder `error`. */
+      /** The module's computation; null without a column or below two values, otherwise `ok` or `error`. */
       get analysis() {
-        if (memo !== undefined) return memo;
-        const ref = this.model.columnRef;
-        memo = ref ? tileAnalysisOf(this.model, sourceColumns(ctx.source).values(ref)) : null;
+        if (memo === undefined) memo = analyze(inputsOf(this.model, sourceColumns(ctx.source)));
         return memo;
       },
       /** Leertext, sonst null; ein Rechenfehler zählt wie „keine Daten“. */
@@ -83,7 +92,12 @@ export default createTile({
       },
       get typeLabel() {
         const a = okOf(this);
-        return a ? this.t(`tile.typeLabel_${a.chartTypeId}`) : '';
+        return a ? this.t(`tile.typeLabel_${a.ct.id}`) : '';
+      },
+      /** With several stages: which one the figures describe; empty otherwise. */
+      get stageNote() {
+        const n = okOf(this)?.fit.segments?.length ?? 0;
+        return n > 1 ? this.t('tile.stageNote', { n }) : '';
       },
       get colName() {
         const ref = this.model.columnRef;
@@ -95,27 +109,28 @@ export default createTile({
       get statSigma() { return stat(this, 'sigma', 'tile.statSigma'); },
       /** Die vier Kennwerte in der Reihenfolge der Kachel. */
       get stats() { return [this.statCL, this.statUCL, this.statLCL, this.statSigma]; },
-      /** „von n Punkten“ unter den Zählern. */
-      get of() { return ctx.i18n.t('dashboard.spcOf', { total: okOf(this)?.totalPoints ?? 0 }); },
       /** Verletzende Punkte (ohne Doppelte). */
       get violations() {
-        const n = okOf(this)?.violationIndices.length ?? 0;
+        const r = resultOf(okOf(this));
+        const n = r?.signals.length ?? 0;
         return {
           modifier: `dashboard-spc__metric--${n === 0 ? 'ok' : 'bad'}`,
           value: String(n),
           label: ctx.i18n.t('dashboard.spcViolations'),
-          sub: this.of,
+          sub: ctx.i18n.t('dashboard.spcOf', { total: r?.n ?? 0 }),
         };
       },
-      /** Werte außerhalb der Spezifikation; null ohne Grenze. */
+      /** Points outside the specification; null without a limit. */
+      get specCheck() { return specCheckOf(okOf(this), this.model); },
+      /** Werte außerhalb der Spezifikation als Kennzahl; null ohne Grenze. */
       get outOfSpec() {
-        const n = okOf(this)?.outOfSpec;
-        if (n == null) return null;
+        const c = this.specCheck;
+        if (!c) return null;
         return {
-          modifier: `dashboard-spc__metric--${n === 0 ? 'ok' : 'warn'}`,
-          value: String(n),
+          modifier: `dashboard-spc__metric--${c.outOfSpec === 0 ? 'ok' : 'warn'}`,
+          value: String(c.outOfSpec),
           label: ctx.i18n.t('dashboard.spcOutOfSpec'),
-          sub: this.of,
+          sub: ctx.i18n.t('dashboard.spcOf', { total: c.total }),
         };
       },
       /** Cpk mit „Cp = …“; null ohne Fähigkeit. */
@@ -134,17 +149,16 @@ export default createTile({
       get chart() {
         const a = okOf(this);
         if (!a || !this.settings.showChart) return null;
-        const win = windowed(a.primary, new Set(a.violationIndices), a.baselineEnd, this.settings.lastN);
-        const yLabel = getChartType(a.chartTypeId)?.subcharts[0].yLabel;
+        const config = /** @type {any} */ (chartConfig(a, 0, this.model, this.t, lang()));
+        const win = windowed(a.fit.subcharts[a.ct.subcharts[0].id], new Set(config.violationIndices), config.baselineEnd, this.settings.lastN);
         return {
+          ...config,
           ...win,
-          cl: asList(win.cl), ucl: asList(win.ucl), lcl: asList(win.lcl),
-          ...(win.sigma == null ? {} : { sigma: asList(win.sigma) }),
+          cl: asList(win.cl), ucl: asList(win.ucl), lcl: asList(win.lcl), sigma: asList(win.sigma),
           violationIndices: [...win.violationIndices],
-          usl: this.model.usl ?? null, lsl: this.model.lsl ?? null,
+          excludedIndices: shifted(config.excludedIndices, win.xOffset, 0),
+          ...(config.stageBoundaries ? { stageBoundaries: shifted(config.stageBoundaries, win.xOffset, 1) } : {}),
           showZones: true,
-          xLabel: this.t('xLabelSample'),
-          yLabel: yLabel?.[lang()] || yLabel?.de || '',
           showTitle: false, showXLabel: false, showYLabel: false,
           showXTicks: false, showYTicks: false, showLegend: false,
         };

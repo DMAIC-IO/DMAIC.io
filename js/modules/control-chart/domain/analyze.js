@@ -16,6 +16,7 @@ import {
   DEFAULT_ENABLED_RULES,
 } from '../../../engines/control-chart-engine.js';
 import { finiteOrNull, zipPoints } from '../../../core/agent/agent-results.js';
+import { annotationsOf } from './annotations.js';
 
 /** Unter zwei Werten rechnet das Modul nicht. */
 export const MIN_VALUES = 2;
@@ -126,7 +127,7 @@ export const MIN_VALUES = 2;
  * @property {number|null} baselineCount  Werte der Phase I, `null` für alle
  * @property {number[]} stages  wirksame Stufengrenzen, innerhalb `(0, N)`
  * @property {number[]} enabledRules  angehakte Nelson-Regeln
- * @property {number[]} excluded  ausgeschlossene Indizes, sortiert
+ * @property {number[]} excluded  ausgeschlossene Punkte als Index ihres ersten Einzelwerts, sortiert
  * @property {{ primary: Limits, secondary: Limits }|null} frozen  eingefrorene Grenzen, nur wenn sie gelten
  * @property {number|null} usl  obere Spezifikationsgrenze
  * @property {number|null} lsl  untere Spezifikationsgrenze
@@ -142,11 +143,10 @@ export const MIN_VALUES = 2;
  */
 
 /**
- * Die Rechnung der Altkachel: nur die erste Teilkarte.
- * @typedef {{ status: 'ok', chartTypeId: string, primary: Subchart, violations: Violation[],
- *   violationIndices: number[], capability: object|null, outOfSpec: number|null,
- *   totalPoints: number, baselineEnd: number|null }
- *   | { status: 'error', reason: Reason }} TileAnalysis
+ * Points of the first subchart checked against the specification limits.
+ * @typedef {object} SpecCheck
+ * @property {number} outOfSpec  points outside the limits
+ * @property {number} total  points checked
  */
 
 /**
@@ -266,7 +266,8 @@ export function inputsOf(model, read) {
     baselineCount: model.baselineCount ?? null,
     stages,
     enabledRules: Array.isArray(model.enabledRules) ? [...model.enabledRules] : [...DEFAULT_ENABLED_RULES],
-    excluded: excludedOf(model.annotations),
+    // The engine reads raw-value indices; a subgroup drops out with any of its values.
+    excluded: excludedOf(annotationsOf(model)).map((i) => i * model.subgroupSize),
     frozen,
     usl: model.usl ?? null,
     lsl: model.lsl ?? null,
@@ -325,8 +326,7 @@ let runs = 0;
 
 /**
  * Wie oft `analyzeWith` die Engine bisher gerufen hat. Nur zum Zählen in
- * Tests; der Wert steigt nur, wenn wirklich gerechnet wird. Die Rechnung der
- * Kachel zählt nicht.
+ * Tests; der Wert steigt nur, wenn wirklich gerechnet wird.
  * @returns {number}
  */
 export function engineRuns() { return runs; }
@@ -437,6 +437,17 @@ function plottable(fit, chartTypeId, ids) {
   });
 }
 
+/**
+ * The points the key figures describe: the last stage, or all without stages.
+ * @param {Fit} fit @param {string} id subchart id
+ * @returns {number[]}
+ */
+function currentPoints(fit, id) {
+  const { values } = fit.subcharts[id];
+  const seg = fit.segments?.at(-1);
+  return /** @type {number[]} */ ((seg ? values.slice(seg.start, seg.end) : values).filter((v) => v !== null));
+}
+
 /** @param {LimitValue} v @returns {number|null} */
 const lastOf = (v) => (Array.isArray(v) ? v[v.length - 1] : v);
 
@@ -487,10 +498,8 @@ export function analyzeWith(engine, inputs) {
     return { status: 'error', reason: 'errCompute' };
   }
   const p = fit.subcharts[ids[0]];
-  const lastSeg = fit.segments ? fit.segments[fit.segments.length - 1] : null;
-  const capValues = lastSeg ? p.values.slice(lastSeg.start, lastSeg.end) : p.values;
   const capability = computeCapability(
-    /** @type {number[]} */ (capValues.filter((v) => v !== null)),
+    currentPoints(fit, ids[0]),
     /** @type {number} */ (lastOf(p.cl)),
     /** @type {number} */ (capabilitySigma(chartTypeId, /** @type {number} */ (lastOf(p.sigma)), n)),
     usl, lsl,
@@ -609,77 +618,43 @@ export function freezeLimitsOf(model, analysis) {
     baselineEnd: analysis.baselineEnd,
     primary: grab(analysis.fit.subcharts[ids[0]]),
     secondary: grab(analysis.fit.subcharts[ids[1]]),
-    excludedIndices: excludedOf(model.annotations),
+    excludedIndices: excludedOf(annotationsOf(model)),
   };
 }
 
 /**
- * Die Rechnung der Kachel, wie die Altkachel sie machte: ohne Stufen, ohne
- * Ausschlüsse, ohne eingefrorene Grenzen, Nelson-Regeln ohne Stufen,
- * Fähigkeit über alle Punkte, dazu die Zahl der Punkte außerhalb der
- * Spezifikation. Phase I höchstens bis zu den Werten, die Punkte bilden
- * (wie im Modul). Kein Merker (die Kachel ist ein Schnappschuss je Rendern).
- * @param {any} model
- * @param {any[]|null|undefined} rawValues Werte der Spalte, ungefiltert
- * @returns {TileAnalysis|null} null ohne Bezug, bei unbekanntem Kartentyp oder unter zwei Werten
+ * The points of the first subchart outside the specification. With stages
+ * only the last stage counts, as for the capability.
+ * @param {Analysis|null} analysis
+ * @param {{ usl?: number|null, lsl?: number|null }} model
+ * @returns {SpecCheck|null} null without a specification limit, without a result or on error
  */
-export function tileAnalysisOf(model, rawValues) {
-  if (!model?.columnRef || !Array.isArray(rawValues)) return null;
-  const chartTypeId = model.chartTypeId || 'i-mr';
-  const ct = getChartType(chartTypeId);
-  if (!ct) return null;
-  const values = rawValues.filter((v) => typeof v === 'number' && !Number.isNaN(v));
-  if (values.length < MIN_VALUES) return null;
-  const n = model.subgroupSize || 1;
-  const baselineEnd = baselineEndOf(model.baselineCount ?? null, values.length, chartTypeId, n, false);
-  const enabledRules = Array.isArray(model.enabledRules) ? model.enabledRules : [...DEFAULT_ENABLED_RULES];
-  const usl = model.usl ?? null;
-  const lsl = model.lsl ?? null;
-  /** @type {Subchart} */
-  let primary;
-  /** @type {Violation[]} */
-  let violations;
-  try {
-    const raw = ct.compute(values, n, baselineEnd);
-    const sc = raw.subcharts[ct.subcharts[0].id];
-    primary = { values: [...sc.values], cl: sc.cl, ucl: sc.ucl, lcl: sc.lcl, sigma: sc.sigma };
-    if (primary.values.length === 0 || !primary.values.every(finite) || !LIMIT_KEYS.every((k) => finiteLimit(primary[k]))) {
-      console.warn('control-chart: nicht endliche Werte (Kachel)', { cl: primary.cl, ucl: primary.ucl, lcl: primary.lcl, sigma: primary.sigma });
-      return { status: 'error', reason: 'errCompute' };
-    }
-    violations = evaluateNelsonRules(primary.values, primary.cl, primary.sigma, enabledRules);
-  } catch (e) {
-    console.warn('control-chart: Rechnung fehlgeschlagen (Kachel)', e);
-    return { status: 'error', reason: 'errCompute' };
-  }
-  const points = /** @type {number[]} */ (primary.values);
-  const capability = computeCapability(
-    points, /** @type {number} */ (primary.cl),
-    /** @type {number} */ (capabilitySigma(chartTypeId, /** @type {number} */ (primary.sigma), n)), usl, lsl,
-  );
-  const hasSpec = usl != null || lsl != null;
-  const outOfSpec = hasSpec
-    ? points.filter((v) => (usl != null && v > usl) || (lsl != null && v < lsl)).length
-    : null;
-  const bc = model.baselineCount;
-  const blEnd = bc ? (chartTypeId === 'i-mr' ? bc : Math.ceil(bc / n)) : null;
+export function specCheckOf(analysis, model) {
+  const { usl = null, lsl = null } = model;
+  if (analysis?.status !== 'ok' || (usl === null && lsl === null)) return null;
+  const points = currentPoints(analysis.fit, analysis.ct.subcharts[0].id);
   return {
-    status: 'ok',
-    chartTypeId,
-    primary,
-    violations,
-    violationIndices: [...new Set(violations.map((v) => v.index))].sort((a, b) => a - b),
-    capability,
-    outOfSpec,
-    totalPoints: points.length,
-    baselineEnd: blEnd != null && blEnd < points.length ? blEnd : null,
+    outOfSpec: points.filter((v) => (usl !== null && v > usl) || (lsl !== null && v < lsl)).length,
+    total: points.length,
   };
+}
+
+/**
+ * Whether frozen limits are in use: what the computation did, or without a
+ * result whether the stored limits fit the settings.
+ * @param {any} model
+ * @param {Analysis|{ error: unknown }|null} analysis
+ * @returns {boolean}
+ */
+export function frozenInUse(model, analysis) {
+  if (analysis && 'status' in analysis && analysis.status === 'ok') return analysis.frozen;
+  return frozenApplies(model.frozenLimits, model, parseStages(model.stagesText).length > 0);
 }
 
 /**
  * Der Grund, warum nicht gerechnet wurde. Ein Fehlerobjekt eines `computed`
  * (`{ error }`, Wurf außerhalb der Engine) zählt als `errCompute`.
- * @param {Analysis|TileAnalysis|{ error: unknown }|null} analysis
+ * @param {Analysis|{ error: unknown }|null} analysis
  * @returns {Reason|null} null mit Ergebnis oder ohne Ausgabe
  */
 export function errorOf(analysis) {

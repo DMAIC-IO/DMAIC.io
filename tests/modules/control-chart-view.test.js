@@ -635,6 +635,49 @@ suite('control-chart: Viewmodel im Browser', () => {
     assertDeepEqual(plain(vm.model.annotations), before);
   });
 
+  test('X̄: Annotation an der Untergruppe im Dialog, im Diagramm und nach dem Wechsel der Größe', async () => {
+    const h = await mount(stored({ chartTypeId: 'xbar-r', subgroupSize: 5 }));
+    const vm = h.vm();
+    vm.setAnnotation({ index: 3, comment: 'Schicht', excluded: true });
+    await settle();
+    assertDeepEqual(plain(vm.model.subgroupAnnotations), { 5: { 3: { comment: 'Schicht', excluded: true } } });
+    assertDeepEqual([...h.in('xbar')[0].config.excludedIndices], [3]);
+    assertEqual(vm.otherAnnotations, '');
+    vm.openAnnotation({ index: 3 });
+    await settle();
+    assertEqual(h.dialog.open.body.querySelector('[data-ref="ann-comment"]').value, 'Schicht');
+    assertEqual(typeof h.dialog.open.opts.onDelete, 'function');
+    h.dialog.open.api.confirm();
+    await settle();
+    setFields(vm.model, { subgroupSize: 3 });
+    await settle();
+    assertDeepEqual([...h.in('xbar')[0].config.excludedIndices], []);
+    assertEqual(text(h.q('[data-ref="annotations-hint"]')), tr('annotationsOtherSize', { sizes: '5' }));
+    setFields(vm.model, { subgroupSize: 5 });
+    await settle();
+    assertDeepEqual([...h.in('xbar')[0].config.excludedIndices], [3]);
+  });
+
+  test('Phase II: Abzeichen, Hinweis und Knopf folgen der Rechnung', async () => {
+    const h = await mount(State.fromJSON(LEGACY(), { repair: true }).toJSON());
+    const vm = h.vm();
+    const fl = plain(vm.model.frozenLimits);
+    const badge = () => text(h.q('.control-chart__phase2-badge'));
+    for (const [change, back] of [[{ stagesText: '15' }, { stagesText: '' }],
+      [{ chartTypeId: 'xbar-r', subgroupSize: 5 }, { chartTypeId: 'i-mr', subgroupSize: 1 }]]) {
+      setFields(vm.model, change);
+      await settle();
+      assertEqual(badge(), tr('phase2_live'));
+      assertEqual(text(h.q('[data-ref="phase2-inactive"]')), tr('phase2_inactive', { type: 'I-MR', n: 1 }));
+      assertEqual(text(h.q('[data-ref="phase2-toggle"]')), tr('phase2_discard'));
+      assertDeepEqual(plain(vm.model.frozenLimits), fl, 'bleibt gespeichert');
+      setFields(vm.model, back);
+      await settle();
+      assertEqual(badge(), tr('phase2_frozen'));
+      assertEqual(vm.phase2Inactive, '');
+    }
+  });
+
   test('Spaltenwechsel mit eingefrorenen Grenzen: verworfen mit Hinweis in einem Schritt; Rückgängig stellt beides her', async () => {
     const h = await mount(State.fromJSON(LEGACY(), { repair: true }).toJSON());
     const vm = h.vm();

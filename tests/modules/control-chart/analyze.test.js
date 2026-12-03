@@ -5,14 +5,13 @@
  * unveränderten Engine gerechnet: die sieben eigenen Beispiele, das geteilte
  * CSV-Beispiel `capability-bolzendurchmesser` (Altform: Spalte mit
  * Vorgaben), `test_data_control.csv` und beide Altprojekte (I-MR mit
- * Phase II, Anmerkungen und Spezifikation; X̄-R mit Stufen). Die
- * Kachel-Literale stammen aus der Rechnung der Altkachel.
+ * Phase II, Anmerkungen und Spezifikation; X̄-R mit Stufen).
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue, assertDeepClose } from '../../test-utils.js';
 import {
   MIN_VALUES, parseStages, activeStages, misalignedStages, excludedOf, sameColumn, frozenApplies, inputsOf,
   analyze, analyzeWith, computeChart, baselineEndOf, uniqueViolations, resultOf, pointsOf, freezeLimitsOf,
-  tileAnalysisOf, errorOf, engineRuns,
+  specCheckOf, frozenInUse, errorOf, engineRuns,
 } from '../../../js/modules/control-chart/domain/analyze.js';
 import { CHART_TYPES } from '../../../js/engines/control-chart-engine.js';
 
@@ -140,15 +139,6 @@ export const LEGACY_XBAR_RESULT = {
   signals: [],
 };
 
-
-/** Rechnung der Altkachel (Kennwerte und Kennzahlen; `violationIndices` sortiert). */
-const LEGACY_TILE = {
-  'legacy-project': { cl: 10.000000000000002, ucl: 10.236562150055992, lcl: 9.763437849944012, sigma: 0.07885405001866358, violations: 5, violationIndices: [20, 24, 25, 26, 28], totalPts: 30, oos: 1, capability: { cp: 2.3249704142011858, cpu: 2.1136094674556163, cpl: 2.536331360946755, cpk: 2.1136094674556163 }, baselineEnd: 20 },
-  'legacy-project-xbar': { cl: 10.187750000000001, ucl: 10.264923750000001, lcl: 10.110576250000001, sigma: 0.025715743077437483, violations: 8, violationIndices: [0, 1, 2, 3, 4, 5, 6, 7], totalPts: 8, oos: 0, capability: { cp: 4.637507788161976, cpu: 5.86789657320869, cpl: 3.407119003115261, cpk: 3.407119003115261 }, baselineEnd: null },
-  'control-chart-capability': { cl: 9.991372, ucl: 10.060780484, lcl: 9.921963516, sigma: 0.023128210588942797, violations: 0, violationIndices: [], totalPts: 25, oos: 0, capability: { cp: 1.6113568095412272, cpu: 1.666967955752113, cpl: 1.5557456633303413, cpk: 1.5557456633303413 }, baselineEnd: null },
-  'control-chart-imr-annotated-frozen': { cl: 9.980999999999998, ucl: 10.200756838905773, lcl: 9.761243161094223, sigma: 0.07325227963525834, violations: 8, violationIndices: [30, 33, 36, 40, 41, 46, 48, 49], totalPts: 50, oos: null, capability: null, baselineEnd: 29 },
-  'control-chart-imr-shift': { cl: 10.066595999999999, ucl: 10.318712804168475, lcl: 9.814479195831522, sigma: 0.08403893472282539, violations: 37, violationIndices: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49], totalPts: 50, oos: null, capability: null, baselineEnd: null },
-};
 
 const ref = (c, s = 's1') => ({ instanceId: 'ws1', sheetId: s, columnId: c });
 /** Spaltenleser wie `sourceColumns` über ein Wörterbuch Spalten-Id → Werte. */
@@ -475,13 +465,24 @@ suite('control-chart: analyze', () => {
     assertTrue(ex.fit.subcharts.mr.cl < base.fit.subcharts.mr.cl);
   });
 
-  test('Altverhalten, nicht behoben: bei X̄ zählt der Index als Einzelwert — Untergruppe 3 (Index 2) schließt Untergruppe 1 aus', () => {
+  test('Ausschluss bei X̄: die annotierte Untergruppe fehlt in X̄̄ und R̄, keine andere', () => {
     const mean = (v) => v.reduce((s, x) => s + x, 0) / v.length;
-    const means = [0, 1, 2, 3, 4, 5].map((k) => mean(DURCHMESSER.slice(k * 5, k * 5 + 5)));
-    const a = fresh(model({ chartTypeId: 'xbar-r', subgroupSize: 5, columnRef: ref('durchmesser'), annotations: { 2: { comment: '', excluded: true } } }));
-    assertEqual(a.fit.subcharts.xbar.cl, mean(means.slice(1)), 'Mittel ohne Untergruppe 1');
-    assertTrue(a.fit.subcharts.xbar.cl !== mean(means.filter((_, k) => k !== 2)), 'Untergruppe 3 bleibt drin');
-    assertDeepClose(resultOf(a).subcharts.xbar, { cl: 10.0424, ucl: 10.191266, lcl: 9.893534, sigma: 0.0496049473942344 });
+    const groups = [0, 1, 2, 3, 4, 5].map((k) => DURCHMESSER.slice(k * 5, k * 5 + 5));
+    const kept = groups.filter((_, k) => k !== 2);
+    for (const chartTypeId of ['xbar-r', 'xbar-s']) {
+      const a = fresh(model({ chartTypeId, subgroupSize: 5, columnRef: ref('durchmesser'), subgroupAnnotations: { 5: { 2: { comment: '', excluded: true } } } }));
+      assertDeepClose(a.fit.subcharts.xbar.cl, mean(kept.map(mean)), undefined, 'Mittel ohne Untergruppe 3');
+      if (chartTypeId === 'xbar-r') assertDeepClose(a.fit.subcharts.r.cl, mean(kept.map((g) => Math.max(...g) - Math.min(...g))));
+    }
+  });
+
+  test('Ausschlüsse einer anderen Untergruppengröße wirken nicht', () => {
+    const base = fresh(model({ chartTypeId: 'xbar-r', subgroupSize: 5, columnRef: ref('durchmesser') }));
+    const other = fresh(model({
+      chartTypeId: 'xbar-r', subgroupSize: 5, columnRef: ref('durchmesser'),
+      annotations: { 20: { comment: 'I-MR', excluded: true } }, subgroupAnnotations: { 3: { 2: { comment: '', excluded: true } } },
+    }));
+    assertDeepEqual(resultOf(other), resultOf(base));
   });
 
   test('Nelson: erste Teilkarte mit den angehakten Regeln, zweite nur mit den dort erlaubten (1–4)', () => {
@@ -785,70 +786,39 @@ suite('control-chart: freezeLimitsOf', () => {
   });
 });
 
-suite('control-chart: tileAnalysisOf gleich der Altkachel', () => {
-  const check = (id, m, values) => {
-    const t = tileAnalysisOf(m, values);
-    const e = LEGACY_TILE[id];
-    assertEqual(t.status, 'ok', id);
-    assertDeepEqual(
-      { cl: t.primary.cl, ucl: t.primary.ucl, lcl: t.primary.lcl, sigma: t.primary.sigma, violations: t.violationIndices.length,
-        violationIndices: t.violationIndices, totalPts: t.totalPoints, oos: t.outOfSpec, capability: t.capability, baselineEnd: t.baselineEnd },
-      e, id,
-    );
-  };
-
-  test('Altprojekte: ohne Stufen, ohne Ausschlüsse, ohne eingefrorene Grenzen', () => {
-    check('legacy-project', LEGACY_MODEL, DURCHMESSER);
-    check('legacy-project-xbar', LEGACY_XBAR_MODEL, LAENGE);
+suite('control-chart: specCheckOf (Werte außerhalb der Spezifikation)', () => {
+  test('ohne Grenze null, sonst die Punkte der ersten Teilkarte außerhalb', () => {
+    const at = (over) => { const m = model({ columnRef: ref('durchmesser'), ...over }); return specCheckOf(fresh(m), m); };
+    assertEqual(at({}), null);
+    assertDeepEqual(at({ usl: 10.1 }), { outOfSpec: 5, total: 30 }, '10,62 10,13 10,16 10,12 10,14');
+    assertDeepEqual(at({ lsl: 9.92 }), { outOfSpec: 1, total: 30 }, '9,91');
   });
 
-  test('Beispiele control-chart-capability, -imr-annotated-frozen, -imr-shift', async () => {
-    for (const [id, file, sheet, col, over] of EXAMPLES) {
-      if (!LEGACY_TILE[id]) continue;
-      const values = await exampleColumn(file, sheet, col);
-      check(id, model({ columnRef: ref(col, sheet), ...over }), values);
-    }
+  test('mit Stufen nur die letzte Stufe, wie die Fähigkeit', () => {
+    const m = model({ columnRef: ref('durchmesser'), usl: 10.1, stagesText: '22' });
+    assertDeepEqual(specCheckOf(fresh(m), m), { outOfSpec: 4, total: 8 }, 'ohne 10,62 an Index 20');
   });
 
-  test('Kachel und Modul rechnen verschieden (Altverhalten): Phase II gilt nur im Modul', () => {
-    assertEqual(resultOf(run(LEGACY_MODEL)).subcharts.i.cl, 10);
-    assertTrue(tileAnalysisOf(LEGACY_MODEL, DURCHMESSER).primary.cl !== 10);
+  test('null ohne Ergebnis oder bei Fehler', () => {
+    assertEqual(specCheckOf(null, model({ usl: 1 })), null);
+    assertEqual(specCheckOf({ status: 'error', reason: 'errCompute' }, model({ usl: 1 })), null);
+  });
+});
+
+suite('control-chart: frozenInUse (Abzeichen Phase II)', () => {
+  const frozen = (over) => { const m = { ...LEGACY_MODEL, ...over }; return frozenInUse(m, fresh(m)); };
+  test('folgt der Rechnung, nicht den gespeicherten Grenzen', () => {
+    assertEqual(frozen({}), true);
+    assertEqual(frozen({ frozenLimits: null }), false);
+    assertEqual(frozen({ stagesText: '15' }), false, 'mit Stufen');
+    assertEqual(frozen({ stagesText: '100' }), true, 'Stufe jenseits der Werte');
+    assertEqual(frozen({ chartTypeId: 'xbar-r', subgroupSize: 2 }), false, 'anderer Kartentyp');
   });
 
-  test('Punkte und Grenzen der ersten Teilkarte für das Diagramm', () => {
-    const t = tileAnalysisOf(LEGACY_XBAR_MODEL, LAENGE);
-    assertEqual(t.chartTypeId, 'xbar-r');
-    assertEqual(t.primary.values.length, 8);
-    assertEqual(typeof t.primary.cl, 'number', 'ohne Stufen skalare Grenzen');
-  });
-
-  test('ohne Bezug, ohne Spalte, unbekannter Typ oder unter zwei Werten null', () => {
-    assertEqual(tileAnalysisOf(model(), DURCHMESSER), null);
-    assertEqual(tileAnalysisOf(LEGACY_MODEL, null), null);
-    assertEqual(tileAnalysisOf({ ...LEGACY_MODEL, chartTypeId: 'p' }, DURCHMESSER), null);
-    assertEqual(tileAnalysisOf(LEGACY_MODEL, [1, 'x', null]), null);
-  });
-
-  test('Phase I größer als die Werte: wie alle, keine Trennlinie, kein NaN', () => {
-    const t = tileAnalysisOf({ ...LEGACY_MODEL, baselineCount: 50 }, DURCHMESSER);
-    const all = tileAnalysisOf({ ...LEGACY_MODEL, baselineCount: null }, DURCHMESSER);
-    assertDeepEqual(t, all);
-    assertEqual(t.baselineEnd, null);
-    const x = tileAnalysisOf({ ...LEGACY_XBAR_MODEL, baselineCount: 50 }, LAENGE);
-    assertTrue(Number.isFinite(x.primary.cl) && Number.isFinite(x.capability.cpk));
-  });
-
-  test('Überlauf → errCompute; außerhalb der Spezifikation nur mit Grenze', () => {
-    const { value, warned } = quiet(() => tileAnalysisOf(model({ columnRef: ref('riesig') }), RIESIG));
-    assertDeepEqual([value, warned], [{ status: 'error', reason: 'errCompute' }, 1]);
-    assertEqual(tileAnalysisOf(model({ columnRef: ref('v') }), DURCHMESSER).outOfSpec, null);
-    assertEqual(tileAnalysisOf(model({ columnRef: ref('v'), usl: 10.1 }), DURCHMESSER).outOfSpec, 5, '10,62 10,13 10,16 10,12 10,14');
-  });
-
-  test('die Kachel zählt nicht als Rechnung des Moduls', () => {
-    const n = engineRuns();
-    tileAnalysisOf(LEGACY_MODEL, DURCHMESSER);
-    assertEqual(engineRuns(), n);
+  test('ohne Ergebnis: ob die Grenzen zu den Einstellungen passen', () => {
+    assertEqual(frozenInUse(LEGACY_MODEL, null), true);
+    assertEqual(frozenInUse({ ...LEGACY_MODEL, stagesText: '15' }, null), false);
+    assertEqual(frozenInUse({ ...LEGACY_MODEL, subgroupSize: 5 }, { error: new Error('x') }), false);
   });
 });
 

@@ -18,6 +18,8 @@
       <span class="control-chart__field-error" data-ref="subgroup-error" x-text="fieldError('model.subgroupSize')"></span>
     </div>
 
+    <span class="field-hint field-hint--warn" data-ref="annotations-hint" x-show="otherAnnotations" x-text="otherAnnotations"></span>
+
     <div class="dmike-split__section-title" x-text="t('sectionData')"></div>
     <div class="field-group">
       <label data-help-key="modules.control-chart.fields.columnRef.help" x-text="t('dataColumn')"></label>
@@ -48,6 +50,7 @@
       </div>
       <button type="button" class="btn" :class="phase2Button.cls" data-ref="phase2-toggle"
         x-command="setPhase2" :data-arg-enabled="phase2Target" x-text="phase2Button.text"></button>
+      <span class="field-hint field-hint--warn" data-ref="phase2-inactive" x-show="phase2Inactive" x-text="phase2Inactive"></span>
       <span class="field-hint" x-text="t('phase2Hint')"></span>
     </div>
 

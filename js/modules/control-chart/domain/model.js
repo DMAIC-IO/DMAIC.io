@@ -3,7 +3,8 @@
  *
  * Gespeichert werden Kartentyp, Untergruppengröße, Messwertspalte, Phase I,
  * Stufen, Spezifikationsgrenzen, die angehakten Nelson-Regeln, die
- * Anmerkungen je Punkt und die für Phase II eingefrorenen Grenzen. Ansicht:
+ * Anmerkungen je Punkt (je Untergruppengröße, `annotations.js`) und die für
+ * Phase II eingefrorenen Grenzen. Ansicht:
  * die Editor-Einstellungen je Teilkarte (`charts`) und das Beispielblatt.
  * Ergebnis und Punkte liefern die Ableitungen aus Model und Arbeitsblatt; die
  * Engine läuft je wirksamer Änderung einmal (Merker in `analyze.js`).
@@ -21,7 +22,8 @@ import { requireKnownId } from '../../../core/validate.js';
 import { sourceColumns } from '../../../core/source-columns.js';
 import controlChart from '../../../widgets/control-chart/schema.js';
 import { inputsOf, analyze, resultOf, pointsOf } from './analyze.js';
-import { from0 } from './migrations.js';
+import { annotationsOf, withAnnotation } from './annotations.js';
+import { from0, from10 } from './migrations.js';
 
 /** @typedef {import('./analyze.js').Result} Result */
 
@@ -62,8 +64,8 @@ export function clampSubgroup(chartTypeId, n) {
 const analysisOf = (m, src) => analyze(inputsOf(m, sourceColumns(src)));
 
 export const State = defineModel({
-  version: '1.0',
-  migrations: { '0→1.0': from0 },
+  version: '1.1',
+  migrations: { '0→1.0': from0, '1.0→1.1': from10 },
   fields: {
     chartTypeId: oneOf(['i-mr', 'xbar-r', 'xbar-s']),
     subgroupSize: number({ integer: true, min: 1, max: 25, default: 1 }),
@@ -74,6 +76,7 @@ export const State = defineModel({
     lsl: number({ nullable: true }),
     enabledRules: list(oneOf([1, 2, 3, 4, 5, 6, 7, 8]), { unique: true, sorted: true, default: [1] }),
     annotations: map(number({ integer: true, min: 0 }), object({ comment: text(), excluded: boolean() }), { agentWrite: false }),
+    subgroupAnnotations: map(number({ integer: true, min: 2 }), map(number({ integer: true, min: 0 }), object({ comment: text(), excluded: boolean() })), { agentWrite: false }),
     frozenLimits: object({
       chartTypeId: oneOf(['i-mr', 'xbar-r', 'xbar-s']),
       subgroupSize: number({ integer: true, min: 1 }),
@@ -173,8 +176,10 @@ export const State = defineModel({
     removeAnnotation: command({
       params: { index: number({ integer: true, min: 0 }) },
       run({ index }) {
-        requireKnownId('index', index, Object.keys(this.annotations).map(Number));
-        delete this.annotations[index];
+        requireKnownId('index', index, Object.keys(annotationsOf(this)).map(Number));
+        const next = withAnnotation(this, index, null);
+        this.annotations = next.annotations;
+        this.subgroupAnnotations = next.subgroupAnnotations;
       },
     }),
   },
