@@ -51,7 +51,7 @@ export const MIN_VALUES = 5;
  * @property {Object<string, number>} params  geschätzte Parameter
  * @property {KsTest} [ks]  Kolmogorov-Smirnov, nur stetig
  * @property {ChiSquareTest} [chi2]  χ²-Anpassungstest, nur diskret
- * @property {number|null} score  p-Wert des Gütetests
+ * @property {number|null} score  p-Wert des Gütetests, null wenn nicht prüfbar
  */
 
 /**

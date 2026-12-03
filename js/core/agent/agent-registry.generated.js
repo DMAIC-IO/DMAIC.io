@@ -3836,7 +3836,7 @@ export const AGENT_REGISTRY = {
               },
               "score": {
                 "type": "number|null",
-                "help": "p-Wert des Gütetests"
+                "help": "p-Wert des Gütetests, null wenn nicht prüfbar"
               }
             }
           },

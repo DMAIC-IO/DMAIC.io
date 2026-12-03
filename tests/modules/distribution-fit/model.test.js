@@ -84,8 +84,8 @@ suite('distribution-fit: Model — Ableitungen', () => {
     assertEqual(result.stats.n, 30);
     assertDeepEqual(result.results.map((r) => r.name), ['Poisson', 'Binomial']);
     assertEqual(result.results[0].params['λ'].toFixed(4), '3.8667');
-    assertEqual(result.results[0].chi2.chi2.toFixed(4), '0.8995');
-    assertEqual(result.results[0].chi2.p.toFixed(4), '0.9703');
+    assertEqual(result.results[0].chi2.chi2.toFixed(4), '1.1917');
+    assertEqual(result.results[0].chi2.p.toFixed(4), '0.9773');
     assertEqual(result.stats.mean.toFixed(4), '3.8667');
     assertEqual(result._dataType, 'discrete');
   });

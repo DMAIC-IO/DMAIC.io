@@ -132,6 +132,11 @@
               "< 0.05",
               "Poor",
               "Distribution does not fit — reject"
+            ],
+            [
+              "—",
+              "Not testable",
+              "No p-value can be computed, usually because there are too few values — ranks behind all tested distributions"
             ]
           ]
         },

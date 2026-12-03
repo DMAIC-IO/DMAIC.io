@@ -132,6 +132,11 @@
               "< 0.05",
               "Schlecht",
               "Verteilung passt nicht — verwerfen"
+            ],
+            [
+              "—",
+              "Nicht prüfbar",
+              "Kein p-Wert berechenbar, meist wegen zu weniger Werte — steht hinter allen geprüften Verteilungen"
             ]
           ]
         },

@@ -11,7 +11,7 @@ import { formatNumber, decimalSeparator } from '../../../core/number-format.js';
 import { ALGO_LAB_IDS } from '../domain/analyze.js';
 
 /** @typedef {(key: string, params?: Record<string, unknown>) => string} Translate */
-/** @typedef {'good'|'moderate'|'poor'} Quality */
+/** @typedef {'good'|'moderate'|'poor'|'untestable'} Quality */
 
 /**
  * Zahl mit fester Stellenzahl in der Sprache der Oberfläche: im Bereich
@@ -35,10 +35,12 @@ export function pText(p, lang) {
 }
 
 /**
- * Güte eines p-Werts: ab 0,10 gut, ab 0,05 mäßig, sonst schlecht.
- * @param {number} p @returns {Quality}
+ * Güte eines p-Werts: ab 0,10 gut, ab 0,05 mäßig, sonst schlecht; ohne
+ * p-Wert nicht prüfbar.
+ * @param {number|null} p @returns {Quality}
  */
 export function quality(p) {
+  if (p === null) return 'untestable';
   return p >= 0.1 ? 'good' : p >= 0.05 ? 'moderate' : 'poor';
 }
 
@@ -94,15 +96,15 @@ export function rankRows(results, t, lang) {
       nameText: `${r.name} `,
       typeTagText: isDisc ? t('tagDisc') : t('tagCont'),
       typeTagClass: isDisc ? 'distfit__tag--disc' : 'distfit__tag--cont',
-      isBest: i === 0,
+      isBest: i === 0 && q !== 'untestable',
       params: paramRows(r.params, lang).map((p) => `${p.key}=${p.val}`).join('; '),
       testName: isDisc ? t('symChi2') : t('symKs'),
       statVal: isDisc ? fmt(r.chi2?.chi2, lang) : fmt(r.ks?.D, lang),
       q,
       pCellClass: `distfit__p-cell--${q}`,
-      pS: pText(r.score, lang),
+      pS: q === 'untestable' ? t('fitUntestable') : pText(r.score, lang),
       barClass: `distfit__fit-bar-inner--${q}`,
-      barStyle: `width:${Math.max(5, Math.min(100, r.score * 500))}%`,
+      barStyle: `width:${q === 'untestable' ? 0 : Math.max(5, Math.min(100, r.score * 500))}%`,
       qL: t(`fit${cap(q)}`),
     };
   });
@@ -118,14 +120,14 @@ export function detailTiles(results, t, lang) {
     const rank = i + 1;
     const isDisc = r.type === 'disc';
     const q = quality(r.score);
-    const pill = q === 'good' ? 'pass' : q === 'moderate' ? 'warn' : 'fail';
+    const pill = { good: 'pass', moderate: 'warn', poor: 'fail', untestable: 'untestable' }[q];
     return {
       rank,
       rankClass: rankClass(rank),
       titleText: ` ${r.name} `,
       typeTagText: isDisc ? t('tagDisc') : t('tagCont'),
       typeTagClass: isDisc ? 'distfit__tag--disc' : 'distfit__tag--cont',
-      isBest: i === 0,
+      isBest: i === 0 && q !== 'untestable',
       pillClass: `distfit__ndd-pill--${pill}`,
       qL: t(`fit${cap(q)}`),
       paramsLabel: t('colParams'),
@@ -134,10 +136,10 @@ export function detailTiles(results, t, lang) {
       statRowLabel: `${t('nddStatistic')} (${isDisc ? t('symChi2') : t('symKsD')})`,
       statVal: fmt(isDisc ? r.chi2?.chi2 : r.ks?.D, lang),
       isDisc,
-      df: isDisc ? String(r.chi2?.df) : '',
+      df: isDisc ? String(r.chi2?.df ?? '–') : '',
       pRowLabel: t('colP'),
       pClass: `distfit__p-cell--${q}`,
-      pS: pText(r.score, lang),
+      pS: q === 'untestable' ? t('fitUntestable') : pText(r.score, lang),
       interpClass: `distfit__interpret--${q}`,
       interpText: t(`interp${cap(q)}`),
     };

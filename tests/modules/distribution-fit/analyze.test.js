@@ -13,7 +13,10 @@ const plain = (v) => JSON.parse(JSON.stringify(v));
 /** Spalte „Fehler“ der Altprojekt-Fixture (n = 30 Ganzzahlen 0…9). */
 const FEHLER = [3, 5, 2, 4, 6, 3, 1, 4, 5, 2, 7, 3, 4, 0, 5, 3, 2, 6, 4, 3, 8, 2, 4, 5, 3, 1, 4, 9, 3, 5];
 
-/** `read().result` des Altmoduls für die Altprojekt-Fixture (`dataType: 'discrete'`). */
+/**
+ * `read().result` des Altmoduls für die Altprojekt-Fixture (`dataType: 'discrete'`); der χ²-Test aus SciPy
+ * (Fall `errors_per_day` in tests/fixtures/distributions/distribution-fit.fixtures.json).
+ */
 const LEGACY_RESULT = {
   stats: {
     n: 30, mean: 3.8666666666666667, stdDev: 2.0296650536197, median: 4,
@@ -22,11 +25,11 @@ const LEGACY_RESULT = {
   results: [
     {
       name: 'Poisson', type: 'disc', params: { 'λ': 3.8666666666666667 },
-      chi2: { chi2: 0.8994894412142175, df: 5, p: 0.9702585902813478 }, score: 0.9702585902813478,
+      chi2: { chi2: 1.1917239716776715, df: 6, p: 0.9772915169330496 }, score: 0.9772915169330496,
     },
     {
       name: 'Binomial', type: 'disc', params: { n: 9, p: 0.42962962962962964 },
-      chi2: { chi2: 1.21263298439426, df: 4, p: 0.8760143319797246 }, score: 0.8760143319797246,
+      chi2: { chi2: 5.3790276132435695, df: 5, p: 0.3713933222248563 }, score: 0.3713933222248563,
     },
   ],
   normalityTests: [
@@ -110,10 +113,10 @@ suite('distribution-fit: analyze', () => {
 suite('distribution-fit: buildResult', () => {
   test('Altprojekt: gleich dem read().result der Altform', () => {
     const r = buildResult(analyze(FEHLER, 'discrete'), 'discrete');
-    assertDeepClose(r, LEGACY_RESULT);
+    assertDeepClose(r, LEGACY_RESULT, { rel: 1e-9 });
     assertEqual(r.results[0].params['λ'].toFixed(4), '3.8667');
-    assertEqual(r.results[0].chi2.chi2.toFixed(4), '0.8995');
-    assertEqual(r.results[0].chi2.p.toFixed(4), '0.9703');
+    assertEqual(r.results[0].chi2.chi2.toFixed(4), '1.1917');
+    assertEqual(r.results[0].chi2.p.toFixed(4), '0.9773');
     assertEqual(r.stats.mean.toFixed(4), '3.8667');
   });
 

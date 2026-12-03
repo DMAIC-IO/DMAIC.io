@@ -52,8 +52,8 @@ suite('distribution-fit: Zahlen', () => {
     assertEqual(pText(NaN, 'de'), '–');
   });
 
-  test('Güte: ab 0,10 gut, ab 0,05 mäßig, sonst schlecht', () => {
-    assertDeepEqual([0.1, 0.0999, 0.05, 0.0499, NaN].map(quality), ['good', 'moderate', 'moderate', 'poor', 'poor']);
+  test('Güte: ab 0,10 gut, ab 0,05 mäßig, sonst schlecht; ohne p-Wert nicht prüfbar', () => {
+    assertDeepEqual([0.1, 0.0999, 0.05, 0.0499, null].map(quality), ['good', 'moderate', 'moderate', 'poor', 'untestable']);
   });
 });
 
@@ -80,8 +80,8 @@ suite('distribution-fit: Rangliste', () => {
     assertEqual(p.isBest, true);
     assertEqual(p.params, 'λ=3,8667');
     assertEqual(p.testName, 'symChi2');
-    assertEqual(p.statVal, '0,8995');
-    assertEqual(p.pS, '0,9703');
+    assertEqual(p.statVal, '1,1917');
+    assertEqual(p.pS, '0,9773');
     assertEqual(p.q, 'good');
     assertEqual(p.pCellClass, 'distfit__p-cell--good');
     assertEqual(p.barClass, 'distfit__fit-bar-inner--good');
@@ -117,7 +117,7 @@ suite('distribution-fit: Detailkacheln', () => {
     assertEqual(d.gofLabel, 'detailGofTest (symChi2)');
     assertEqual(d.statRowLabel, 'nddStatistic (symChi2)');
     assertEqual(d.isDisc, true);
-    assertEqual(d.df, '5');
+    assertEqual(d.df, '6');
     assertEqual(d.pRowLabel, 'colP');
     assertEqual(d.pClass, 'distfit__p-cell--good');
     assertEqual(d.interpClass, 'distfit__interpret--good');
@@ -128,6 +128,34 @@ suite('distribution-fit: Detailkacheln', () => {
     assertEqual(c.df, '');
     assertEqual(c.gofLabel, 'detailGofTest (symKs)');
     assertEqual(c.statRowLabel, 'nddStatistic (symKsD)');
+  });
+});
+
+suite('distribution-fit: nicht prüfbare Anpassung', () => {
+  /** Nullen und Einsen: zu wenige Klassen für den χ²-Test. */
+  const { results } = fitOf([0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1], 'discrete');
+
+  test('Rangliste: Text statt p-Wert, kein Balken, nie beste Anpassung', () => {
+    const rows = rankRows(results, t, 'de');
+    assertEqual(rows.length, 2);
+    for (const r of rows) {
+      assertEqual(r.isBest, false);
+      assertEqual(r.statVal, '–');
+      assertEqual(r.pS, 'fitUntestable');
+      assertEqual(r.pCellClass, 'distfit__p-cell--untestable');
+      assertEqual(r.barStyle, 'width:0%');
+      assertEqual(r.qL, 'fitUntestable');
+    }
+  });
+
+  test('Detailkachel: Text statt p-Wert, keine Freiheitsgrade, eigene Deutung', () => {
+    const [d] = detailTiles(results, t, 'de');
+    assertEqual(d.isBest, false);
+    assertEqual(d.df, '–');
+    assertEqual(d.pS, 'fitUntestable');
+    assertEqual(d.pillClass, 'distfit__ndd-pill--untestable');
+    assertEqual(d.interpClass, 'distfit__interpret--untestable');
+    assertEqual(d.interpText, 'interpUntestable');
   });
 });
 

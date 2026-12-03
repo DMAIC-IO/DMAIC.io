@@ -102,6 +102,7 @@
 .distfit__p-cell--good { color: var(--color-success); }
 .distfit__p-cell--moderate { color: var(--color-warning, #fbbf24); }
 .distfit__p-cell--poor { color: var(--color-error); }
+.distfit__p-cell--untestable { color: var(--color-text-secondary); font-weight: 400; }
 
 .distfit__fit-bar {
   height: 4px;
@@ -137,6 +138,7 @@
 .distfit__interpret--good { background: rgb(var(--color-success-rgb, 52, 211, 153), 0.08); color: var(--color-success); border: 1px solid rgb(var(--color-success-rgb, 52, 211, 153), 0.15); }
 .distfit__interpret--moderate { background: rgb(var(--distfit-moderate-rgb) / 8%); color: var(--color-warning, #fbbf24); border: 1px solid rgb(var(--distfit-moderate-rgb) / 15%); }
 .distfit__interpret--poor { background: rgb(var(--color-error-rgb, 239, 68, 68), 0.08); color: var(--color-error); border: 1px solid rgb(var(--color-error-rgb, 239, 68, 68), 0.15); }
+.distfit__interpret--untestable { background: var(--color-bg-tertiary); color: var(--color-text-secondary); border: 1px solid var(--color-border); }
 
 /* ── Distribution Detail Tiles ── */
 .distfit__detail-grid {
@@ -275,6 +277,7 @@
 .distfit__ndd-pill--pass { background: rgb(var(--color-success-rgb, 52, 211, 153), 0.15); color: var(--color-success); }
 .distfit__ndd-pill--warn { background: rgb(var(--distfit-moderate-rgb) / 15%); color: var(--color-warning, #fbbf24); }
 .distfit__ndd-pill--fail { background: rgb(var(--color-error-rgb, 239, 68, 68), 0.15); color: var(--color-error); }
+.distfit__ndd-pill--untestable { background: var(--color-bg-tertiary); color: var(--color-text-secondary); }
 
 .distfit__ndd-desc {
   font-size: 10px;

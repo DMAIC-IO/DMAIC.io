@@ -116,7 +116,11 @@ function gammaincLargeShape(a, x) {
 
 function gammaPDF(x, a, b) { if (x <= 0) return 0; return (Math.pow(b, a) / gammaFn(a)) * Math.pow(x, a - 1) * Math.exp(-b * x); }
 
-function weibullCDF(x, k, l) { if (x < 0) return 0; return 1 - Math.exp(-Math.pow(x / l, k)); }
+/** ln(x / ref), without losing digits for x close to ref. */
+function lnRatio(x, ref) {
+  return Math.abs(x - ref) < ref / 2 ? Math.log1p((x - ref) / ref) : Math.log(x / ref);
+}
+
 function weibullPDF(x, k, l) { if (x < 0) return 0; return (k / l) * Math.pow(x / l, k - 1) * Math.exp(-Math.pow(x / l, k)); }
 
 /**
@@ -198,27 +202,32 @@ function fitGamma(d) {
   return { name: 'Gamma', type: 'cont', params: { '\u03b1': a, '\u03b2': b }, cdf: x => gammaCDF(x, a, b), pdf: x => gammaPDF(x, a, b) };
 }
 
+/**
+ * Maximum likelihood by Newton's method. All values count relative to the
+ * largest one: their own powers overflow for a large shape.
+ */
 function fitWeibull(d) {
   const p = d.filter(v => v > 0);
   if (p.length < 5) return null;
-  const n = p.length, lnX = p.map(v => Math.log(v));
-  let k = 1.2;
+  const n = p.length, ref = p.reduce((a, b) => Math.max(a, b));
+  const u = p.map(v => lnRatio(v, ref)), meanU = mean(u);
+  let k = Math.PI / (Math.sqrt(6) * std(u)), lnMean = 0;
   for (let iter = 0; iter < 100; iter++) {
-    const xk = p.map(v => Math.pow(v, k));
-    const xkLnx = p.map((v, i) => Math.pow(v, k) * lnX[i]);
-    const sumXk = xk.reduce((s, v) => s + v, 0);
-    const sumXkLnx = xkLnx.reduce((s, v) => s + v, 0);
-    const sumLnx = lnX.reduce((s, v) => s + v, 0);
-    const xkLnx2 = p.map((v, i) => Math.pow(v, k) * lnX[i] * lnX[i]);
-    const sumXkLnx2 = xkLnx2.reduce((s, v) => s + v, 0);
-    const fk = sumLnx / n - sumXkLnx / sumXk + 1 / k;
-    const fpk = -sumXkLnx2 / sumXk + (sumXkLnx / sumXk) ** 2 - 1 / (k * k);
-    const kN = k - fk / fpk;
-    if (Math.abs(kN - k) < 1e-8) { k = kN; break; }
-    k = Math.max(kN, 0.01);
+    let s0 = 0, s1 = 0, s2 = 0;
+    for (const ui of u) {
+      const w = Math.exp(k * ui);
+      s0 += w; s1 += w * ui; s2 += w * ui * ui;
+    }
+    lnMean = Math.log(s0 / n);
+    const fk = meanU - s1 / s0 + 1 / k;
+    const fpk = (s1 / s0) ** 2 - s2 / s0 - 1 / (k * k);
+    const step = fk / fpk;
+    if (Math.abs(step) <= 1e-12 * k) break;
+    k = Math.max(k - step, k / 10);
   }
-  const l = Math.pow(p.reduce((s, v) => s + Math.pow(v, k), 0) / n, 1 / k);
-  return { name: 'Weibull', type: 'cont', params: { k, '\u03bb': l }, cdf: x => weibullCDF(x, k, l), pdf: x => weibullPDF(x, k, l) };
+  const lnL = lnMean / k, l = ref * Math.exp(lnL);
+  const cdf = x => (x <= 0 ? 0 : -Math.expm1(-Math.exp(k * (lnRatio(x, ref) - lnL))));
+  return { name: 'Weibull', type: 'cont', params: { k, '\u03bb': l }, cdf, pdf: x => weibullPDF(x, k, l) };
 }
 
 function fitPoisson(d) {
@@ -256,32 +265,41 @@ function ksTest(data, cdfFn) {
 }
 
 /**
- * Chi-Squared test for discrete distributions. Only cells with an expected
- * count of at least 1 enter the test. They lie around the mode and number at
- * most n, so the cost depends on the amount of data, not on its size.
+ * Chi-Squared test for discrete distributions. Neighbouring counts are pooled
+ * into classes with an expected count of at least 1 (Cochran 1954); the outer
+ * classes take in the tails. One degree of freedom goes to the total, one to
+ * the estimated parameter. With fewer than three classes there is no test.
+ * Wide distributions are pooled in blocks of at most sd/300 counts, so the cost
+ * does not depend on the size of the values.
  * @param {number[]} data
  * @param {(k: number) => number} pmfFn unimodal probability mass function
  * @param {number} mode most probable count
- * @param {number} maxK largest count considered
- * @returns {{ chi2: number, df: number, p: number }}
+ * @param {number} sd standard deviation of the distribution
+ * @returns {{ chi2: number|null, df: number|null, p: number|null }}
  */
-function chiSquaredTest(data, pmfFn, mode, maxK) {
-  const n = data.length, obs = {};
-  data.forEach(v => { obs[v] = (obs[v] || 0) + 1; });
-  // Half the threshold as margin: rounding must not end the walk too early.
-  const near = k => n * pmfFn(k) >= 0.5;
-  let lo = mode, hi = mode;
-  // Beyond 2^53 neighbouring integers are the same number: one cell only.
-  if (mode + 2 * n < Number.MAX_SAFE_INTEGER) {
-    while (lo > 0 && near(lo - 1)) lo--;
-    while (hi + 1 <= maxK && near(hi + 1)) hi++;
+function chiSquaredTest(data, pmfFn, mode, sd) {
+  const untestable = { chi2: null, df: null, p: null };
+  const n = data.length;
+  const half = Math.floor(sd / 1000), width = 2 * half + 1;
+  const reach = width * Math.ceil((10 * sd + 20) / width);
+  // Beyond 2^53 neighbouring integers are the same number.
+  if (!(mode + reach < Number.MAX_SAFE_INTEGER)) return untestable;
+  const counts = data.filter(v => v >= 0 && Number.isInteger(v)).sort((a, b) => a - b);
+  const classes = [];
+  let E = 0, seen = 0;
+  for (let k = Math.max(0, mode - reach); k <= mode + reach; k += width) {
+    E += n * width * pmfFn(k);
+    if (E < 1) continue;
+    const first = seen;
+    while (counts[seen] <= k + half) seen++;
+    classes.push({ E, O: seen - first });
+    E = 0;
   }
-  let chi2 = 0, df = 0;
-  for (let i = 0; i <= hi - lo; i++) {
-    const k = lo + i, O = obs[k] || 0, E = n * pmfFn(k);
-    if (E >= 1) { chi2 += (O - E) ** 2 / E; df++; }
-  }
-  df = Math.max(df - 2, 1);
+  if (classes.length < 3) return untestable;
+  const last = classes[classes.length - 1];
+  last.E += E;
+  last.O += counts.length - seen;
+  const chi2 = classes.reduce((s, c) => s + (c.O - c.E) ** 2 / c.E, 0), df = classes.length - 2;
   return { chi2, df, p: Math.max(0, Math.min(1, 1 - gammainc(df / 2, chi2 / 2))) };
 }
 
@@ -338,7 +356,8 @@ export const DIST_COLORS = {
 // ─── Main Analysis Function ──────────────────────────────────
 
 /**
- * Fit multiple distributions to data and rank by GOF test p-value.
+ * Fit multiple distributions to data and rank by GOF test p-value. `score` is
+ * that p-value, or null when the fit cannot be tested.
  * @param {number[]} data - Array of numeric values (at least 5)
  * @param {'auto'|'continuous'|'discrete'} dataType
  * @returns {{ stats: object, results: object[], normalityTests: object[] }}
@@ -366,21 +385,23 @@ export function runDistributionFit(data, dataType = 'auto') {
   }
 
   if (isDiscrete || both) {
-    const maxK = Math.max(...data) + 5;
     const pois = fitPoisson(data);
     if (pois) {
-      const cs = chiSquaredTest(data, pois.pmf, Math.floor(pois.params['\u03bb']), maxK);
+      const l = pois.params['\u03bb'];
+      const cs = chiSquaredTest(data, pois.pmf, Math.floor(l), Math.sqrt(l));
       results.push({ ...pois, chi2: cs, score: cs.p });
     }
     const binom = fitBinomial(data);
     if (binom) {
       const { n, p } = binom.params;
-      const cs = chiSquaredTest(data, binom.pmf, Math.min(n, Math.floor((n + 1) * p)), maxK);
+      const cs = chiSquaredTest(data, binom.pmf, Math.min(n, Math.floor((n + 1) * p)), Math.sqrt(n * p * (1 - p)));
       results.push({ ...binom, chi2: cs, score: cs.p });
     }
   }
 
-  results.sort((a, b) => b.score - a.score);
+  // Without a p-value a fit is not testable and ranks behind all tested ones.
+  for (const r of results) if (!Number.isFinite(r.score)) r.score = null;
+  results.sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
 
   const normalityTests = [shapiroWilk(data), andersonDarling(data), jarqueBera(data), dagostinoPearson(data)].filter(Boolean);
 
