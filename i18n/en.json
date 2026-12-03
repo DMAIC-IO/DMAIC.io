@@ -64,7 +64,9 @@
       "reload": "Load saved version",
       "discard": "Discard project",
       "keep": "Keep this tab's version",
-      "keepFailed": "This tab's version could not be saved."
+      "keepFailed": "This tab's version could not be saved.",
+      "keepPartlyLoaded": "This tab could not load all modules of the project. Its version would delete stored data. Export it if you need it, then load the saved version.",
+      "exportIncomplete": "The export is incomplete: stored modules could not be read. Please reload the page and export again."
     }
   },
   "footer": {
@@ -98,7 +100,8 @@
     "note": "The data is migrated to the current version. The original data in the old version stays untouched.",
     "takeover": "Take over",
     "dismiss": "Don't take over",
-    "success": "Data taken over successfully"
+    "success": "Data taken over successfully",
+    "skipped": "Not taken over because the data is damaged: {names}. The original data stays in the old version."
   },
   "dataGroups": {
     "collect": "Collect",

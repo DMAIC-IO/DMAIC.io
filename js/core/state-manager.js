@@ -143,6 +143,7 @@ export class StateManager {
     this._storageStatus = { unsaved: false, conflict: null };
     this._retryTimer = null;
     this._reloading = false;
+    this._exportIncomplete = false;
     this._adapter.onStatusChange?.(() => this._reportStorageStatus());
 
     this._installUnloadFlush();
@@ -517,17 +518,23 @@ export class StateManager {
   /** @returns {boolean} whether closing the page now would lose edits */
   hasUnsavedEdits() {
     const { unsaved, conflict } = this.getStorageStatus();
-    const active = (unsaved || conflict) && !this._reloading;
-    if (active) this.flushPendingWork();
-    // Without an id only projects count that were left unsaved.
-    return this._adapter.hasEdits?.(active ? this._projectId : null, this._projectDoc()) ?? false;
+    if (this._adapter.hasHeldEdits?.()) return true;
+    if (this._reloading || !(unsaved || conflict)) return false;
+    this.flushPendingWork();
+    return this._adapter.hasEdits?.(this._projectId, this._projectDoc()) ?? false;
   }
 
   /**
    * Another tab saved the open project: overwrite that with this tab's state.
-   * @returns {Promise<void>} rejects when it could not be stored; nothing changed then
+   * @returns {Promise<void>} rejects when it could not be stored; nothing
+   *   changed then. Code `partlyLoaded`: this tab lacks module states that are
+   *   stored, so its version must not replace them
    */
   async keepThisVersion() {
+    await this._adapter.retry?.(); // may find that nothing stored is missing
+    if (this._adapter.isPartlyLoaded?.(this._projectId)) {
+      throw Object.assign(new Error('Project only partly loaded'), { code: 'partlyLoaded' });
+    }
     this.flushPendingWork();
     const { name, created, modified, cycle } = this._state.projectMeta;
     const entry = { id: this._projectId, name, created, modified, cycle: cycle || DEFAULT_CYCLE, status: this._knownStatus };
@@ -927,24 +934,28 @@ export class StateManager {
       projects: [],
     };
 
-    const docs = await this._adapter.exportProjectDocs(projects.map(p => p.id));
-    const docById = new Map(docs.map(d => [d.id, d]));
-    // What could not be stored (storage full, other tab) exists only in memory.
-    if (this._adapter.hasUnsaved?.(this._projectId)) docById.set(this._projectId, this._fullProjectDoc());
+    const docs = await this._adapter.exportProjectDocs(projects.map(p => p.id),
+      { id: this._projectId, doc: this._fullProjectDoc() });
+    this._exportIncomplete = docs.some((d) => d.incomplete);
 
-    for (const proj of projects) {
+    // Usually one document per project; two when this tab's version and the
+    // stored one could not be merged.
+    const versions = projects.flatMap((proj) => {
+      const own = docs.filter((d) => d.id === proj.id);
+      return (own.length ? own : [{}]).map((stored, i) => ({ proj, stored, i }));
+    });
+    for (const { proj, stored, i } of versions) {
       // Ein nie geöffnetes Projekt trägt noch die Altschlüssel der Modelle:
       // sie ziehen hier wie beim Laden in ihre Besitzer.
-      const stored = docById.get(proj.id) || {};
       const doc = hasLegacyProjectModels(stored) ? this._adoptModels(stored).doc : stored;
       const meta = doc.projectMeta && Object.keys(doc.projectMeta).length > 0
         ? doc.projectMeta
         : { name: proj.name };
 
       allData.projects.push({
-        id: proj.id,
+        id: i ? genId() : proj.id,
         status: proj.status || 'active',
-        projectMeta: meta,
+        projectMeta: i ? { ...meta, name: `${meta.name} (${i + 1})` } : meta,
         phases: doc.phases || {},
         phaseAchievement: doc.phaseAchievement || {},
         phaseAchievementHistory: doc.phaseAchievementHistory || {},
@@ -959,6 +970,12 @@ export class StateManager {
   }
 
   /**
+   * @returns {boolean} whether the last export lacks module states that are
+   *   stored but could not be read
+   */
+  isExportIncomplete() { return this._exportIncomplete; }
+
+  /**
    * Import a multi-project export (see import-file.js for what is accepted).
    * Every entry becomes a new project. All or nothing: if anything is wrong or
    * cannot be stored, settings and projects stay as they were.
@@ -967,6 +984,19 @@ export class StateManager {
    * @throws {ImportError}
    */
   async importAllJSON(jsonString) {
+    const { items, settings } = this._readAllJSON(jsonString);
+    await this._storeImport(items, settings);
+  }
+
+  /**
+   * Check a multi-project export without importing it.
+   * @param {string} jsonString
+   * @throws {ImportError}
+   */
+  checkAllJSON(jsonString) { this._readAllJSON(jsonString); }
+
+  /** @private */
+  _readAllJSON(jsonString) {
     const { data, multi } = readImportFile(jsonString);
     if (!multi) throw new ImportError('notExport');
 
@@ -997,7 +1027,7 @@ export class StateManager {
         },
       };
     });
-    await this._storeImport(items, data.settings);
+    return { items, settings: data.settings };
   }
 
   /**
@@ -1039,10 +1069,8 @@ export class StateManager {
     // Persist current project's top-level state and flush pending IDB writes.
     this.save();
     await this.flushNow();
-    // Not stored (storage full, other tab)? Then keep it in memory.
-    if (this._projectId && this._adapter.hasUnsaved?.(this._projectId)) {
-      this._adapter.holdProject(this._projectId, this._fullProjectDoc());
-    }
+    // What is not stored (storage full, other tab) stays in memory.
+    if (this._projectId) this._adapter.leaveProject?.(this._projectId, this._fullProjectDoc());
 
     // Set new active (via the adapter registry).
     this._adapter.setActiveProjectId(projectId);
@@ -1074,6 +1102,7 @@ export class StateManager {
   exportJSON() {
     // Capture any unsaved live edits before reading the cache.
     this._eventBus.emit('project:before-export');
+    this._exportIncomplete = this._adapter.isPartlyLoaded?.(this._projectId) ?? false;
     const exportData = {
       appVersion: VERSION,
       exportedAt: new Date().toISOString(),

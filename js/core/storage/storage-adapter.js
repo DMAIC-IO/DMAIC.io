@@ -81,12 +81,17 @@ export class StorageAdapter {
   onStatusChange(_cb) { return () => {}; }
   /** The top-level state as this tab would write it right after loading. */
   markLoaded(_id, _doc) {}
-  /** Whether the project is not (completely) stored. */
-  hasUnsaved(_id) { return false; }
-  /** Whether unstored content differs from what this tab loaded or wrote last. */
+  /** Whether the open project has content that differs from what this tab loaded or stored last. */
   hasEdits(_id, _doc) { return false; }
-  /** Keep the unsaved version of a project the user leaves; the next load returns it. */
-  holdProject(_id, _doc) {}
+  /**
+   * The user leaves the project. Unstored edits are kept in memory, and the
+   * next load returns them.
+   */
+  leaveProject(_id, _doc) {}
+  /** Whether edits of projects the user left exist only in memory. */
+  hasHeldEdits() { return false; }
+  /** Whether stored module states are missing in memory because they could not be read. */
+  isPartlyLoaded(_id) { return false; }
   /** Try again to write what could not be stored. */
   async retry() { await this.flush(); }
 
@@ -107,6 +112,14 @@ export class StorageAdapter {
     writeAll(extra);
   }
 
-  async exportProjectDocs(_ids) { return NI('exportProjectDocs'); }
+  /**
+   * @param {string[]} _ids
+   * @param {{ id: string, doc: ProjectDoc }} [_open] the open project as it is in memory
+   * @returns {Promise<Array<ProjectDoc & { id: string, incomplete?: boolean }>>}
+   *   LocalAdapter: what exists only in memory comes from there. A project may
+   *   appear twice (stored version, this tab's version) when neither contains
+   *   the other; `incomplete`: module states could not be read.
+   */
+  async exportProjectDocs(_ids, _open) { return NI('exportProjectDocs'); }
   async importProjectDoc(_id, _doc) { return NI('importProjectDoc'); }
 }

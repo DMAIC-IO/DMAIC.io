@@ -189,12 +189,13 @@ export async function idbBatch(projectId, batch) {
  *
  * @param {string} projectId
  * @param {{ puts?: Map<string, object> | Array<[string, object]>, deletes?: Iterable<string> }} batch
- * @param {(err: unknown) => void} [onFailed] called when the transaction is
- *   aborted later (storage full) and the page is still alive
+ * @param {(err: unknown) => void} [onSettled] called once the issued write is
+ *   committed (null) or was aborted (the error, e.g. storage full), if the page
+ *   is still alive
  * @returns {boolean} true if the write was issued synchronously, false if the
  *   DB was not open (nothing was written — fall back to idbBatch).
  */
-export function idbBatchSync(projectId, batch, onFailed) {
+export function idbBatchSync(projectId, batch, onSettled) {
   const puts = batch.puts instanceof Map
     ? Array.from(batch.puts.entries())
     : (Array.isArray(batch.puts) ? batch.puts : []);
@@ -205,7 +206,10 @@ export function idbBatchSync(projectId, batch, onFailed) {
 
   try {
     const tx = _db.transaction(STORE, 'readwrite');
-    if (onFailed) tx.onabort = () => onFailed(tx.error);
+    if (onSettled) {
+      tx.oncomplete = () => onSettled(null);
+      tx.onabort = () => onSettled(tx.error ?? new Error('IndexedDB transaction aborted'));
+    }
     const store = tx.objectStore(STORE);
     for (const [instanceId, state] of puts) {
       store.put(state, _key(projectId, instanceId));

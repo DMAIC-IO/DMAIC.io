@@ -20,13 +20,13 @@ const ACTION_TOAST_MS = 10000;
  * @param {string|null} [iconName=null] - Semantic icon name (e.g. 'status.ok')
  *   rendered before the message. Omit for a text-only toast — existing callers
  *   that pass no icon keep working exactly as before.
- * @param {{ action?: ToastAction, actions?: ToastAction[], persistent?: boolean }} [options] -
+ * @param {{ action?: ToastAction, actions?: ToastAction[], persistent?: boolean, duration?: number }} [options] -
  *   `action`/`actions` render buttons after the message; a click removes the
  *   toast and calls `onClick`. A `persistent` toast stays until the caller
- *   removes it, also after a click.
+ *   removes it, also after a click. `duration`: lifetime in ms.
  * @returns {HTMLElement|undefined} the toast
  */
-export function notify(message, type = 'info', iconName = null, { action, actions = action ? [action] : [], persistent = false } = {}) {
+export function notify(message, type = 'info', iconName = null, { action, actions = action ? [action] : [], persistent = false, duration = actions.length ? ACTION_TOAST_MS : TOAST_MS } = {}) {
   const container = document.getElementById('toast-container');
   if (!container) return undefined;
   const toast = document.createElement('div');
@@ -49,6 +49,6 @@ export function notify(message, type = 'info', iconName = null, { action, action
     toast.append(button);
   }
   container.append(toast);
-  if (!persistent) setTimeout(() => toast.remove(), actions.length ? ACTION_TOAST_MS : TOAST_MS);
+  if (!persistent) setTimeout(() => toast.remove(), duration);
   return toast;
 }

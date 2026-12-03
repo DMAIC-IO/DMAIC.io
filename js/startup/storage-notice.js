@@ -18,7 +18,7 @@ export default createStartup({
     const keep = async () => {
       try { await stateManager.keepThisVersion(); } catch (err) {
         console.error('[storage-notice]', err);
-        notify(t('keepFailed'), 'error');
+        notify(t(/** @type {any} */ (err).code === 'partlyLoaded' ? 'keepPartlyLoaded' : 'keepFailed'), 'error', null, { duration: 10000 });
       }
     };
     const reload = () => { stateManager.prepareReload(); location.reload(); };

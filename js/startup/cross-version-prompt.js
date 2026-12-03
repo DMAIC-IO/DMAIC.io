@@ -39,7 +39,7 @@ export default createStartup({
           // with the migrated projects instead of leaving both behind.
           const placeholderId = stateManager.getActiveProjectId();
 
-          await importFromVersion(picked, stateManager);
+          const skipped = await importFromVersion(picked, stateManager);
 
           const imported = stateManager.getProjects().filter(p => p.id !== placeholderId);
           if (imported.length > 0) {
@@ -53,6 +53,10 @@ export default createStartup({
 
           writeItem(CROSS_VERSION_DISMISSED_KEY, '1');
           notify(i18n.t('crossVersion.success'), 'success');
+          if (skipped.length) {
+            // Shown after the reload, see migration-notice.js.
+            try { sessionStorage.setItem('dmike_import_migrated', JSON.stringify({ skipped })); } catch { /* only the notice is missing */ }
+          }
           setTimeout(() => location.reload(), 800);
         } catch (err) {
           console.error('[cross-version]', err);

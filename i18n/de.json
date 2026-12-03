@@ -64,7 +64,9 @@
       "reload": "Gespeicherten Stand laden",
       "discard": "Projekt verwerfen",
       "keep": "Stand dieses Tabs behalten",
-      "keepFailed": "Der Stand dieses Tabs konnte nicht gespeichert werden."
+      "keepFailed": "Der Stand dieses Tabs konnte nicht gespeichert werden.",
+      "keepPartlyLoaded": "Dieser Tab konnte nicht alle Module des Projekts laden. Sein Stand würde gespeicherte Daten löschen. Bitte exportieren Sie ihn bei Bedarf und laden Sie dann den gespeicherten Stand.",
+      "exportIncomplete": "Der Export ist unvollständig: Gespeicherte Module konnten nicht gelesen werden. Bitte laden Sie die Seite neu und exportieren Sie erneut."
     }
   },
   "footer": {
@@ -98,7 +100,8 @@
     "note": "Die Daten werden auf die aktuelle Version migriert. Die Originaldaten in der alten Version bleiben unverändert.",
     "takeover": "Übernehmen",
     "dismiss": "Nicht übernehmen",
-    "success": "Daten erfolgreich übernommen"
+    "success": "Daten erfolgreich übernommen",
+    "skipped": "Nicht übernommen, weil die Daten beschädigt sind: {names}. Die Originaldaten bleiben in der alten Version erhalten."
   },
   "dataGroups": {
     "collect": "Erfassen",

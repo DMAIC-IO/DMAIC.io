@@ -10,8 +10,10 @@
  * half is what is under test here.
  */
 import { suite, test, assertEqual, assertDeepEqual, afterEach } from '../test-utils.js';
-import { buildSnapshotFromVersion } from '../../js/core/cross-version-import.js';
+import { buildSnapshotFromVersion, importFromVersion } from '../../js/core/cross-version-import.js';
 import { LocalAdapter } from '../../js/core/storage/local-adapter.js';
+import { EventBus } from '../../js/core/event-bus.js';
+import { StateManager } from '../../js/core/state-manager.js';
 
 const MM = '0.8';
 const PREFIX = `dmike_v${MM}_`;
@@ -43,6 +45,16 @@ suite('core/cross-version-import', () => {
     const snapshot = await buildSnapshotFromVersion(MM);
 
     assertDeepEqual(snapshot.projects[0].chartEdits, chartEdits);
+  });
+
+  test('a damaged project does not hold up the others', async () => {
+    seed(`${PREFIX}projects`, [{ id: 'p1', name: 'Fine' }, { id: 'p2', name: 'Damaged' }]);
+    seed(`${PREFIX}p_p2_phases`, { define: [null] });
+    let stored;
+    const adapter = { replaceProjects: async (items) => { stored = items; } };
+    const skipped = await importFromVersion(MM, new StateManager(new EventBus(), /** @type {any} */ (adapter)));
+    assertDeepEqual(stored.map((i) => i.entry.name), ['Fine']);
+    assertDeepEqual(skipped, ['Damaged']);
   });
 
   test('carries saved models and optimizations of each project', async () => {

@@ -12,10 +12,13 @@ const genId = () => uid();
 /** The IndexedDB functions the adapter works with; tests pass their own. */
 const IDB = { openDB, idbGetAllForProject, idbBatch, idbBatchSync, idbDeleteAllForProject, idbReplaceProjects };
 
-/** Marks a deleted instance in `_newest`. */
+/** Marks a deleted instance in `_unstored`. */
 const DELETED = Symbol('deleted');
 
-const hashOf = (state) => cyrb53(JSON.stringify(state) ?? '');
+/** NaN equals nothing: a state JSON cannot express always counts as changed. */
+const hashOf = (state) => {
+  try { return cyrb53(JSON.stringify(state) ?? ''); } catch { return NaN; }
+};
 
 /**
  * Projektschlüssel der Altform (`<projekt>models`, `<projekt>optimizations`).
@@ -48,8 +51,9 @@ export class LocalAdapter extends StorageAdapter {
     this._P = prefix;
     this._idb = { ...IDB, ...idb };
     /**
-     * What this tab last read or wrote, per project.
-     * @type {Map<string, { rev: string|null, meta: string|null, modules: Map<string, number|null> }>}
+     * What this tab last read or stored, for the open project and the held
+     * ones. Module hash null: a write is on its way. `entry`: registry entry.
+     * @type {Map<string, { entry: any, rev: string|null, meta: string|null, modules: Map<string, number|null> }>}
      */
     this._base = new Map();
     /** @type {Set<string>} projects another tab changed or deleted */
@@ -58,12 +62,12 @@ export class LocalAdapter extends StorageAdapter {
     this._unreadable = new Set();
     /** @type {Set<string>} projects being replaced right now */
     this._replacing = new Set();
-    /** @type {Set<string>} projects deleted by this tab */
+    /** @type {Set<string>} projects deleted by this tab; late writes are dropped */
     this._deleted = new Set();
     /** @type {Map<string, object>} unsaved versions of projects the user left */
     this._held = new Map();
-    /** @type {Map<string, Map<string, any>>} newest queued state per instance */
-    this._newest = new Map();
+    /** @type {Map<string, Map<string, any>>} newest state per instance until it is committed */
+    this._unstored = new Map();
     /** @type {Map<string, (list: any[]) => any[]>} registry changes not yet stored */
     this._registryChanges = new Map();
     /** @type {string|null} active project while it cannot be stored */
@@ -106,7 +110,19 @@ export class LocalAdapter extends StorageAdapter {
 
   _pp(id) { return `${this._P}p_${id}_`; }
 
+  /**
+   * The registry, plus projects another tab deleted while this one still has
+   * them open or holds edits of them.
+   */
   listProjects() {
+    const list = this._registry();
+    const ids = new Set(list.map((p) => p.id));
+    for (const [id, { entry }] of this._base) if (!ids.has(id)) list.push(entry);
+    return list;
+  }
+
+  /** @private */
+  _registry() {
     let list;
     try { list = JSON.parse(readItem(`${this._P}projects`) || '[]'); }
     catch { list = []; }
@@ -130,7 +146,7 @@ export class LocalAdapter extends StorageAdapter {
 
   /** @private */
   _storeRegistry() {
-    const stored = writeItem(`${this._P}projects`, JSON.stringify(this.listProjects()));
+    const stored = writeItem(`${this._P}projects`, JSON.stringify(this._registry()));
     if (stored) this._registryChanges.clear();
     this._setFailure('registry', !stored);
   }
@@ -153,7 +169,7 @@ export class LocalAdapter extends StorageAdapter {
   /** @override */
   getStatus(id) {
     let conflict = null;
-    if (this._isOutdated(id)) conflict = this.listProjects().some((p) => p.id === id) ? 'changed' : 'deleted';
+    if (this._isOutdated(id)) conflict = this._registry().some((p) => p.id === id) ? 'changed' : 'deleted';
     return { failing: this._failures.size > 0, conflict };
   }
 
@@ -196,7 +212,7 @@ export class LocalAdapter extends StorageAdapter {
     if (!base) return false;
     let rev;
     try { rev = localStorage.getItem(this._revKey(id)); } catch { return false; }
-    if (rev === base.rev && this.listProjects().some((p) => p.id === id)) return false;
+    if (rev === base.rev && this._registry().some((p) => p.id === id)) return false;
     this._conflicts.add(id);
     this._notifyStatus();
     return true;
@@ -217,39 +233,59 @@ export class LocalAdapter extends StorageAdapter {
     if (base && base.meta === null) base.meta = this._metaText(doc);
   }
 
-  /** @override */
-  hasUnsaved(id) {
-    return this._conflicts.has(id) || this._failures.has(`meta:${id}`)
-      || Boolean(this._pending.get(id)?.size || this._pendingDel.get(id)?.size);
+  /** Whether memory, not the storage, has the version of this tab. @private */
+  _isUnsaved(id) {
+    return this._conflicts.has(id) || this._failures.has(`meta:${id}`) || Boolean(this._unstored.get(id)?.size);
   }
 
   /** @override */
   hasEdits(id, doc) {
-    if (this._held.size) return true;
     const base = this._base.get(id);
-    if (!base) return this.hasUnsaved(id);
+    if (!base) return this._isUnsaved(id);
     if (base.meta !== this._metaText(doc)) return true;
-    for (const [k, state] of this._pending.get(id) ?? []) if (base.modules.get(k) !== hashOf(state)) return true;
-    for (const k of this._pendingDel.get(id) ?? []) if (base.modules.has(k)) return true;
-    return false;
+    return [...this._unstored.get(id) ?? []].some(([k, state]) => (
+      state === DELETED ? base.modules.has(k) : base.modules.get(k) !== hashOf(state)));
   }
 
   /** @override */
-  holdProject(id, doc) { this._held.set(id, doc); }
+  leaveProject(id, doc) {
+    if (this._base.has(id)) this.saveProjectMeta(id, doc); // edited since the last save
+    if (this.hasEdits(id, doc)) { this._held.set(id, doc); return; }
+    // Nothing to lose: forget it, so that queued rewrites of unchanged modules
+    // cannot replace what another tab stores from now on.
+    this._forget(id);
+  }
+
+  /** @override */
+  hasHeldEdits() { return this._held.size > 0; }
+
+  /** @override */
+  isPartlyLoaded(id) { return this._unreadable.has(id); }
+
+  /** A held project that is stored by now needs no copy in memory. @private */
+  _releaseHeld(id) {
+    if (this._held.has(id) && !this._isUnsaved(id)) this._forget(id);
+  }
+
+  /** @private */
+  _forget(id) {
+    this._base.delete(id);
+    this._held.delete(id);
+    this._conflicts.delete(id);
+    this._unreadable.delete(id);
+    this.dropPending(id);
+    this._setFailure(`meta:${id}`, false);
+  }
 
   /** @override */
   async retry() {
     if (this._registryChanges.size) this._storeRegistry();
-    const held = [...this._held];
-    for (const [id, doc] of held) this.saveProjectMeta(id, doc);
+    for (const [id, doc] of this._held) this.saveProjectMeta(id, doc);
     for (const id of [...this._unreadable]) {
-      if (await this._isReadable(id)) this._setFailure(`modules:${id}`, Boolean(this._pending.get(id)?.size));
+      if (await this._isReadable(id)) this._setFailure(`modules:${id}`, Boolean(this._unstored.get(id)?.size));
     }
     await this.flush();
-    // Only now: until its modules are stored, memory has the only copy.
-    for (const [id, doc] of held) {
-      if (this._held.get(id) === doc && !this.hasUnsaved(id)) this._held.delete(id);
-    }
+    for (const id of [...this._held.keys()]) this._releaseHeld(id);
   }
 
   // ─── Projects ───────────────────────────────────────────────
@@ -264,7 +300,10 @@ export class LocalAdapter extends StorageAdapter {
   }
 
   setProjectStatus(id, status) {
-    if (this._isOutdated(id)) return; // written with this tab's version, if the user keeps it
+    const outdated = this._isOutdated(id);
+    this._patchBaseEntry(id, { status });
+    // Open: written with this tab's version, if the user keeps it.
+    if (outdated && !this._held.has(id)) return;
     this._changeRegistry(`status:${id}`, (list) => list.map((p) => (p.id === id ? { ...p, status } : p)));
     this._bumpRevision(id);
   }
@@ -279,7 +318,15 @@ export class LocalAdapter extends StorageAdapter {
     });
   }
 
+  /** @private */
+  _patchBaseEntry(id, patch) {
+    const base = this._base.get(id);
+    if (base) base.entry = { ...base.entry, ...patch };
+  }
+
   async loadProjectDoc(id) {
+    const entry = this._registry().find((p) => p.id === id);
+    if (entry) this._deleted.delete(id); // another tab kept it
     const held = this._held.get(id);
     if (held) { this._held.delete(id); return held; }
     const rev = readItem(this._revKey(id));
@@ -290,7 +337,7 @@ export class LocalAdapter extends StorageAdapter {
     this._setFailure(`modules:${id}`, this._unreadable.has(id));
     if (doc) {
       this._base.set(id, {
-        rev, meta: null,
+        entry, rev, meta: null,
         modules: new Map(Object.entries(doc.moduleStates).map(([k, state]) => [k, hashOf(state)])),
       });
       if (this._conflicts.delete(id)) this._notifyStatus();
@@ -300,7 +347,7 @@ export class LocalAdapter extends StorageAdapter {
 
   /** @private */
   async _readDoc(id, onUnreadable = () => {}) {
-    if (!this.listProjects().some(p => p.id === id)) return null;
+    if (!this._registry().some(p => p.id === id)) return null;
     const p = this._pp(id);
     const j = (k) => { const v = readItem(`${p}${k}`); return v ? JSON.parse(v) : null; };
     const moduleStates = {};
@@ -364,7 +411,7 @@ export class LocalAdapter extends StorageAdapter {
     const entries = this._metaEntries(id, doc);
     // The old model keys are the only copy until the modules that adopted
     // them are stored.
-    if (!this._pending.get(id)?.size) entries.push(...this._legacyEntries(id));
+    if (!this._unstored.get(id)?.size && !this._unreadable.has(id)) entries.push(...this._legacyEntries(id));
     const rev = base?.meta === meta ? null : uid();
     if (rev) entries.push([this._revKey(id), rev]);
     try {
@@ -382,7 +429,7 @@ export class LocalAdapter extends StorageAdapter {
     if (!this._pending.has(id)) this._pending.set(id, new Map());
     this._pending.get(id).set(instanceId, state);
     this._pendingDel.get(id)?.delete(instanceId);
-    this._setNewest(id, instanceId, state);
+    this._setUnstored(id, instanceId, state);
   }
 
   removeModule(id, instanceId) {
@@ -390,13 +437,19 @@ export class LocalAdapter extends StorageAdapter {
     this._pending.get(id)?.delete(instanceId);
     if (!this._pendingDel.has(id)) this._pendingDel.set(id, new Set());
     this._pendingDel.get(id).add(instanceId);
-    this._setNewest(id, instanceId, DELETED);
+    this._setUnstored(id, instanceId, DELETED);
   }
 
   /** @private */
-  _setNewest(id, instanceId, value) {
-    if (!this._newest.has(id)) this._newest.set(id, new Map());
-    this._newest.get(id).set(instanceId, value);
+  _setUnstored(id, instanceId, value) {
+    if (!this._unstored.has(id)) this._unstored.set(id, new Map());
+    this._unstored.get(id).set(instanceId, value);
+  }
+
+  /** Whether a state taken from the queue is still the newest one. @private */
+  _isNewest(id, instanceId, value) {
+    return this._unstored.get(id)?.get(instanceId) === value
+      && !this._pending.get(id)?.has(instanceId) && !this._pendingDel.get(id)?.has(instanceId);
   }
 
   /**
@@ -407,7 +460,7 @@ export class LocalAdapter extends StorageAdapter {
   dropPending(id) {
     this._pending.delete(id);
     this._pendingDel.delete(id);
-    this._newest.delete(id); // a write still in flight is not queued again
+    this._unstored.delete(id); // a write still in flight is not queued again
     this._setFailure(`modules:${id}`, this._unreadable.has(id));
   }
 
@@ -419,7 +472,8 @@ export class LocalAdapter extends StorageAdapter {
    * @param {{name?:string, modified?:string, cycle?:string}} patch
    */
   updateProjectEntry(id, patch) {
-    if (this._conflicts.has(id) || !this.listProjects().some((p) => p.id === id)) return;
+    this._patchBaseEntry(id, patch);
+    if (this._conflicts.has(id) || !this._registry().some((p) => p.id === id)) return;
     this._changeRegistry(`update:${id}`, (list) => list.map((p) => {
       if (p.id !== id) return p;
       const next = { ...p, ...patch };
@@ -462,10 +516,9 @@ export class LocalAdapter extends StorageAdapter {
       const batch = this._takeQueue(id);
       if (!batch) continue;
       this._announceModules(id, batch);
-      try {
-        await this._idb.idbBatch(id, batch);
-        this._setFailure(`modules:${id}`, false);
-      } catch (err) { this._requeue(id, batch, err); }
+      const error = await this._idb.idbBatch(id, batch)
+        .then(() => null, (err) => err ?? new Error('IndexedDB transaction aborted'));
+      this._settle(id, batch, error);
     }
   }
 
@@ -501,37 +554,56 @@ export class LocalAdapter extends StorageAdapter {
     const base = this._base.get(id);
     let changed = !base;
     if (base) {
-      for (const [k, state] of puts) {
-        const hash = hashOf(state);
-        if (base.modules.get(k) === hash) continue;
-        base.modules.set(k, hash);
-        changed = true;
-      }
-      for (const k of deletes) if (base.modules.delete(k)) changed = true;
+      const changes = [...puts].filter(([k, state]) => base.modules.get(k) !== hashOf(state)).map(([k]) => k)
+        .concat([...deletes].filter((k) => base.modules.has(k)));
+      for (const k of changes) base.modules.set(k, null); // known again once committed
+      changed = changes.length > 0;
     }
     if (changed) this._bumpRevision(id);
   }
 
   /**
-   * Queue a failed batch again, except what was superseded in the meantime.
+   * A batch was committed, or failed and is queued again.
    * @private
    */
-  _requeue(id, { puts, deletes }, err) {
+  _settle(id, batch, err) {
+    if (!err) {
+      this._markStored(id, batch);
+      this._setFailure(`modules:${id}`, false);
+      this._releaseHeld(id);
+      return;
+    }
     if (!this._failures.has(`modules:${id}`)) console.error('[LocalAdapter] IDB flush failed', id, err);
-    const newest = this._newest.get(id);
+    // Nothing queued again: a newer write took its place.
+    if (this._requeue(id, batch)) this._setFailure(`modules:${id}`, true);
+  }
+
+  /** @private */
+  _markStored(id, { puts, deletes }) {
     const base = this._base.get(id);
     for (const [k, state] of puts) {
-      if (newest?.get(k) !== state) continue;
-      this.putModule(id, k, state);
-      base?.modules.set(k, null); // not stored after all: announce it again
+      if (!this._isNewest(id, k, state)) continue;
+      this._unstored.get(id).delete(k);
+      base?.modules.set(k, hashOf(state));
     }
     for (const k of deletes) {
-      if (newest?.get(k) !== DELETED) continue;
-      this.removeModule(id, k);
-      base?.modules.set(k, null);
+      if (!this._isNewest(id, k, DELETED)) continue;
+      this._unstored.get(id).delete(k);
+      base?.modules.delete(k);
     }
-    // Nothing queued again: a newer write took its place.
-    if (this._pending.get(id)?.size || this._pendingDel.get(id)?.size) this._setFailure(`modules:${id}`, true);
+  }
+
+  /**
+   * Queue a batch again, except what was superseded in the meantime.
+   * @returns {boolean} whether anything was queued
+   * @private
+   */
+  _requeue(id, { puts, deletes }) {
+    const states = [...puts].filter(([k, state]) => this._isNewest(id, k, state));
+    const removed = [...deletes].filter((k) => this._isNewest(id, k, DELETED));
+    for (const [k, state] of states) this.putModule(id, k, state);
+    for (const k of removed) this.removeModule(id, k);
+    return states.length + removed.length > 0;
   }
 
   /**
@@ -550,20 +622,19 @@ export class LocalAdapter extends StorageAdapter {
       const batch = this._takeQueue(id);
       if (!batch) continue;
       this._announceModules(id, batch);
-      const failed = (err) => this._requeue(id, batch, err);
-      if (this._idb.idbBatchSync(id, batch, failed)) continue;
-      // Not open yet: keep the queue so the async flush() can retry.
-      for (const [k, state] of batch.puts) this.putModule(id, k, state);
-      for (const k of batch.deletes) this.removeModule(id, k);
+      const done = new Promise((resolve) => {
+        const settled = (err) => { this._settle(id, batch, err); resolve(undefined); };
+        if (this._idb.idbBatchSync(id, batch, settled)) return;
+        this._requeue(id, batch); // not open yet: the async flush() can retry
+        resolve(undefined);
+      });
+      this._inflight = Promise.all([this._inflight, done]).then(() => {});
     }
   }
 
   async deleteProject(id) {
     this._deleted.add(id);
-    this.dropPending(id);
-    this._base.delete(id);
-    this._held.delete(id);
-    this._conflicts.delete(id);
+    this._forget(id);
     // Registry first: another tab that sees the keys vanish must already find
     // the project gone, and a crash in between leaves no entry without data.
     this._changeRegistry(`delete:${id}`, (list) => list.filter((p) => p.id !== id));
@@ -571,15 +642,19 @@ export class LocalAdapter extends StorageAdapter {
     for (const k of storageKeys()) if (k.startsWith(prefix)) localStorage.removeItem(k);
     try { await this._idb.idbDeleteAllForProject(id); }
     catch (err) { console.error('[LocalAdapter] IDB delete failed', err); }
-    this._setFailure(`meta:${id}`, false);
-    this._setFailure(`modules:${id}`, false);
   }
 
-  async exportProjectDocs(ids) {
+  /** @override */
+  async exportProjectDocs(ids, open) {
     const out = [];
     for (const id of ids) {
-      const doc = this._held.get(id) ?? await this._readDoc(id);
-      if (doc) out.push({ id, ...doc });
+      const mine = this._held.get(id) ?? (open?.id === id && this._isUnsaved(id) ? open.doc : null);
+      let incomplete = false;
+      // A partly loaded project lacks stored modules, and what it has in their
+      // place may be empty: neither version can stand for the other.
+      const stored = mine && !this._unreadable.has(id) ? null : await this._readDoc(id, () => { incomplete = true; });
+      if (stored && !(mine && incomplete)) out.push({ id, ...stored, incomplete });
+      if (mine) out.push({ id, ...mine, incomplete });
     }
     return out;
   }
@@ -598,13 +673,16 @@ export class LocalAdapter extends StorageAdapter {
     for (const id of ids) this._replacing.add(id);
     const revs = new Map(ids.map((id) => [id, uid()]));
     let undo = null;
+    /** @type {any[]} */
+    let added = [];
     try {
       await this._idb.idbReplaceProjects(new Map(items.map(({ id, doc }) => [id, doc.moduleStates || {}])), () => {
         const entries = [...extra];
-        const added = items.filter((i) => i.entry);
-        if (added.length) {
-          const list = this.listProjects();
-          for (const { entry } of added) {
+        const listed = items.filter((i) => i.entry).map((i) => i.entry);
+        if (listed.length) {
+          const list = this._registry();
+          added = listed.filter((entry) => !list.some((p) => p.id === entry.id));
+          for (const entry of listed) {
             const at = list.findIndex((p) => p.id === entry.id);
             if (at < 0) list.push(entry); else list[at] = { ...list[at], ...entry };
           }
@@ -617,25 +695,27 @@ export class LocalAdapter extends StorageAdapter {
       });
     } catch (err) {
       undo?.();
-      // Back into the queue, behind what was edited meanwhile.
-      for (const [id, batch] of queues) {
-        if (!batch) continue;
-        const newest = this._newest.get(id);
-        for (const [k, state] of batch.puts) if (newest?.get(k) === state) this.putModule(id, k, state);
-        for (const k of batch.deletes) if (newest?.get(k) === DELETED) this.removeModule(id, k);
+      // Another tab may have changed the registry since: take out only the new entries.
+      if (undo && added.length) {
+        this._changeRegistry(`undo:${uid()}`, (list) => list.filter((p) => !added.some((entry) => entry.id === p.id)));
       }
+      for (const [id, batch] of queues) if (batch) this._requeue(id, batch);
       throw err;
     } finally {
       for (const id of ids) this._replacing.delete(id);
     }
     if (items.some((i) => i.entry)) this._registryChanges.clear();
-    for (const { id, doc } of items) {
-      if (this._base.has(id)) {
+    for (const { id, doc, entry } of items) {
+      const batch = queues.get(id);
+      if (batch) this._markStored(id, batch); // replaced, not to be written any more
+      const base = this._base.get(id);
+      if (base) {
         this._base.set(id, {
-          rev: revs.get(id), meta: this._metaText(doc),
+          entry: { ...base.entry, ...entry }, rev: revs.get(id), meta: this._metaText(doc),
           modules: new Map(Object.entries(doc.moduleStates || {}).map(([k, state]) => [k, hashOf(state)])),
         });
       }
+      this._deleted.delete(id);
       this._conflicts.delete(id);
       this._held.delete(id);
       this._unreadable.delete(id);

@@ -56,8 +56,18 @@ export async function exportAllProjects({ stateManager, eventBus, i18n, notify }
   }
   downloadJSON(json, `qprovement_alle_projekte_${exportStamp()}.json`);
   eventBus.emit('project:exported');
-  notify?.(i18n.t('app.export'), 'success', 'status.ok');
+  notifyExported({ stateManager, i18n, notify });
   return true;
+}
+
+/**
+ * Toast of a finished export; a warning when module states are missing in it.
+ * @param {{ stateManager: object, i18n: object, notify?: Function }} deps
+ * @returns {void}
+ */
+export function notifyExported({ stateManager, i18n, notify }) {
+  if (stateManager.isExportIncomplete?.()) notify?.(i18n.t('app.storage.exportIncomplete'), 'error', 'status.warning', { duration: 10000 });
+  else notify?.(i18n.t('app.export'), 'success', 'status.ok');
 }
 
 /**

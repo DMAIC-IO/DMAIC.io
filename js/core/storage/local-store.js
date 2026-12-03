@@ -30,17 +30,19 @@ export function storageKeys() {
 /**
  * Write several keys, all or none. A value of null removes the key.
  * @param {Array<[string, string|null]>} entries
- * @returns {() => void} puts back what the keys held before
+ * @returns {() => void} puts back what the keys held before, except where
+ *   another tab has written since
  * @throws the storage error, after everything written so far was put back
  */
 export function writeAll(entries) {
-  /** @type {Array<[string, string|null]>} */
+  /** @type {Array<[string, string|null, string|null]>} key, old value, new value */
   const before = [];
   // Only keys that were really written are touched: if not even the first
   // write works, putting a value back would not work either.
   const undo = () => {
-    for (const [key] of before) localStorage.removeItem(key); // free the space first
-    for (const [key, value] of before) if (value !== null) localStorage.setItem(key, value);
+    const own = before.filter(([key, , value]) => localStorage.getItem(key) === value);
+    for (const [key] of own) localStorage.removeItem(key); // free the space first
+    for (const [key, old] of own) if (old !== null) localStorage.setItem(key, old);
   };
   try {
     for (const [key, value] of entries) {
@@ -48,7 +50,7 @@ export function writeAll(entries) {
       if (old === value) continue;
       if (value === null) localStorage.removeItem(key);
       else localStorage.setItem(key, value);
-      before.push([key, old]);
+      before.push([key, old, value]);
     }
   } catch (err) {
     undo();

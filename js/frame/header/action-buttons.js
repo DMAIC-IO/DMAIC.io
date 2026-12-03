@@ -12,7 +12,7 @@ import { VERSION }         from '../../core/version.js';
 import { shortcutRegistry } from '../../core/shortcut-registry.js';
 import { buildExportScopeDialog } from '../../dialogs/export-scope/export-scope.js';
 import { readImportFile, importErrorText } from '../../core/import-file.js';
-import { downloadJSON, exportAllProjects, exportStamp, notifyExportFailed } from '../../core/export-all.js';
+import { downloadJSON, exportAllProjects, exportStamp, notifyExported, notifyExportFailed } from '../../core/export-all.js';
 
 export { exportStamp };
 
@@ -63,7 +63,7 @@ function initExportImport({ stateManager, eventBus, i18n }, { dialog, notify }) 
       const name = (stateManager.get('projectMeta.name') ?? 'projekt').replace(/[^a-z0-9_-]/gi, '_');
       downloadJSON(json, `${name}_${exportStamp()}.json`);
       eventBus.emit('project:exported');
-      notify(i18n.t('app.export'), 'success', 'status.ok');
+      notifyExported({ stateManager, i18n, notify });
       return;
     }
 
@@ -84,7 +84,7 @@ function initExportImport({ stateManager, eventBus, i18n }, { dialog, notify }) 
       downloadJSON(json, `${name}_${date}.json`);
     }
     eventBus.emit('project:exported');
-    notify(i18n.t('app.export'), 'success', 'status.ok');
+    notifyExported({ stateManager, i18n, notify });
   });
 
   importBtn?.addEventListener('click', () => importInput?.click());

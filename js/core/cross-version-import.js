@@ -131,13 +131,22 @@ export async function buildSnapshotFromVersion(versionMM) {
 
 /**
  * End-to-end takeover: build snapshot from another version, push it
- * through importAllJSON which runs the migration chain.
+ * through importAllJSON which runs the migration chain. A project that cannot
+ * be read does not hold up the others; it stays in the old version's storage.
  * @param {string} versionMM
  * @param {import('./state-manager.js').StateManager} stateManager
+ * @returns {Promise<string[]>} names of the projects left out
  */
 export async function importFromVersion(versionMM, stateManager) {
   const snapshot = await buildSnapshotFromVersion(versionMM);
-  await stateManager.importAllJSON(JSON.stringify(snapshot));
+  const isReadable = (project) => {
+    try { stateManager.checkAllJSON(JSON.stringify({ ...snapshot, projects: [project] })); return true; } catch { return false; }
+  };
+  const projects = snapshot.projects.filter(isReadable);
+  // None at all: let the import report the reason.
+  if (!projects.length) projects.push(...snapshot.projects);
+  await stateManager.importAllJSON(JSON.stringify({ ...snapshot, projects }));
+  return snapshot.projects.filter((p) => !projects.includes(p)).map((p) => p.projectMeta?.name || p.id);
 }
 
 // ─── Internal ─────────────────────────────────────────────────

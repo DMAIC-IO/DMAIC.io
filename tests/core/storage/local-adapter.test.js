@@ -76,7 +76,7 @@ suite('LocalAdapter', () => {
 
   test('Altschlüssel models/optimizations: gelesen, solange sie stehen; saveProjectMeta löscht sie', async () => {
     localStorage.removeItem(`${PREFIX}projects`);
-    const a = new LocalAdapter();
+    const a = new LocalAdapter(undefined, { idbGetAllForProject: async () => new Map() });
     const id = a.createProject('Alt', 'dmaic');
     const p = `${PREFIX}p_${id}_`;
     localStorage.setItem(`${p}models`, JSON.stringify({ m1: { id: 'm1' } }));
@@ -90,6 +90,17 @@ suite('LocalAdapter', () => {
     const after = await a.loadProjectDoc(id);
     assertEqual('models' in after, false);
     assertEqual('optimizations' in after, false);
+  });
+
+  test('old model keys stay while the module states cannot be read', async () => {
+    localStorage.removeItem(`${PREFIX}projects`);
+    const a = new LocalAdapter(undefined, { idbGetAllForProject: async () => { throw new Error('unavailable'); } });
+    const id = a.createProject('Alt', 'dmaic');
+    const key = `${PREFIX}p_${id}_models`;
+    localStorage.setItem(key, JSON.stringify({ m1: { id: 'm1' } }));
+    await a.loadProjectDoc(id);
+    a.saveProjectMeta(id, { projectMeta: { name: 'Alt' } });
+    assertEqual(localStorage.getItem(key) !== null, true);
   });
 
   test('deleteProject drains pending writes', async () => {
