@@ -7,6 +7,7 @@
  * `value.set` zurück. Ohne Wertbindung entscheidet der chartManager des
  * Hosts (Modul: nichts speichern, Kachel: Kachelbindung).
  */
+import { isReadOnlyError } from '../core/write-guard.js';
 import { applyEdits, diffEdits, ownedKeys, pickShown } from './chart-edits.js';
 import { LABEL_EDIT_KEYS } from '../core/chart/instance-chart-manager.js';
 
@@ -115,7 +116,8 @@ export function chartMount(widget, toChart = (c) => c) {
       if (!alive || !r || r.ok !== false) return;
       if (!r.cancelled) {
         console.warn(`${widget.name}: command ${name} failed`, r.error);
-        services.notify?.(services.i18n.t('common.widget.commandRejected'), 'error');
+        if (isReadOnlyError(r.error)) services.notify?.(r.error.message, 'info');
+        else services.notify?.(services.i18n.t('common.widget.commandRejected'), 'error');
       }
       redraw();
     };
@@ -138,6 +140,8 @@ export function chartMount(widget, toChart = (c) => c) {
       // Wartet ein Neuzeichnen, zeigt das Diagramm noch die vorige Konfiguration: ihr gilt die Änderung.
       const cfg = held ? applied : plainConfig();
       if (!cfg || !shown || !value) return;
+      // Closed project: the chart shows the change (zoom, axis), nothing is stored.
+      if (services.stateManager?.isCompleted?.() === true) return;
       const after = pickShown(chart.config, editable, cfg);
       const { next, cleared } = diffEdits(value.get(), shown, after, editable, ownedKeys(cfg));
       written = JSON.stringify(next);

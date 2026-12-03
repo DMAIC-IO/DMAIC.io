@@ -296,7 +296,8 @@ export class Router {
           let newId;
           try {
             newId = createInstance(this._sm, this._reg, this._bus, route.moduleType, def);
-          } catch {
+          } catch (err) {
+            if (err.reason === 'completed') this._notify?.(this._i18n?.t('app.projectReadOnly') ?? err.message, 'info');
             // `canAddInstance` lehnt ab (abgeschlossenes Projekt, vorhandenes
             // Singleton, Vorgabephase nicht angeboten): zurück zum Projekt,
             // wie beim unbekannten Modultyp.

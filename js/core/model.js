@@ -43,6 +43,7 @@ import { CYCLES, DEFAULT_CYCLE, getPhaseIds } from './cycles/cycles.js';
 import { isIsoDate } from './local-date.js';
 import { plainLength } from './rich-text.js';
 import { TableData, isCell } from './table-data.js';
+import { readOnlyReason, readOnlyError, requireWritable } from './write-guard.js';
 
 // ─── Feld-Konstruktoren ─────────────────────────────────────
 
@@ -1154,6 +1155,7 @@ function withInverseInvariants(root, fn, invariants, names, inv, inv0) {
  * @returns {any}
  */
 export function checkInvariantsAfter(model, rootField, fn) {
+  if (Object.hasOwn(schemaOf(model)?.fields ?? {}, rootField)) requireWritable(model);
   const invariants = schemaOf(model)?.invariants;
   const names = liveInvariants(invariants).filter((n) => invariants[n].fields.includes(rootField));
   if (names.length === 0 || (model._run ?? 0) > 0) return fn();
@@ -1188,6 +1190,9 @@ export function checkInvariantsAfter(model, rootField, fn) {
  *   des Kommandos, keine Ablehnung einer Eingabe.
  */
 export function runCommand(name, def, self, root, cmd) {
+  // Ein Viewmodel-Kommando schreibt über Setter und Kommandos des Models: die prüfen selbst.
+  const reason = self === root ? readOnlyReason(root) : null;
+  if (reason !== null) return runReadOnly(name, def, root, cmd, reason);
   const args = checkParams(name, def.params, cmd, root);
   // Umkehrsammler: das Top-Level-Kommando öffnet ihn, geschachtelte hängen an.
   const outer = root ? root._inv : null;
@@ -1219,6 +1224,33 @@ export function runCommand(name, def, self, root, cmd) {
   }
   const observer = root?._obs;
   if (typeof observer === 'function') observer(name, cloneJSON(args), result, top ? inv : null);
+  return result;
+}
+
+/**
+ * A command on a model whose content is read-only: it runs on a copy. If it
+ * changed content, nothing is taken over; otherwise (folding, sorting, a tab)
+ * its view fields are. A copy, not a rollback: writing and restoring the live
+ * model would trigger its watchers.
+ * @param {string} name @param {any} def @param {any} root the live model @param {any} cmd
+ * @param {string} reason
+ * @returns {any}
+ * @throws {Error} `readOnlyError` if the command changed content
+ */
+function runReadOnly(name, def, root, cmd, reason) {
+  const { fields, view } = schemaOf(root);
+  const trial = new root.constructor(contextOf(root));
+  for (const k of [...Object.keys(fields), ...Object.keys(view)]) trial._v[k] = copyValue(root._v[k]);
+  trial._histMode = root._histMode;
+  const reports = [];
+  setCommandObserver(trial, (...report) => { reports.push(report); });
+  const result = runCommand(name, def, trial, trial, cmd);
+  const json = (/** @type {any} */ m, /** @type {string} */ k) => JSON.stringify(cloneJSONWithoutTables(m._v[k]));
+  const changed = (/** @type {string} */ k) => json(trial, k) !== json(root, k);
+  if (Object.keys(fields).some(changed)) throw readOnlyError(reason);
+  for (const k of Object.keys(view)) if (changed(k)) root._v[k] = trial._v[k];
+  // No inverses: nothing happened that undo could take back.
+  for (const [command, args, value] of reports) root._obs?.(command, args, value, null);
   return result;
 }
 
@@ -1348,7 +1380,7 @@ export function replaceFields(model, source) {
 
 // ─── defineModel ────────────────────────────────────────────
 
-const RESERVED = new Set(['constructor', 'toJSON', 'fromJSON', 'hasContent', 'execute', '$tableRev', '_v', '_obs', '_schema', 'context', '_ctx', '_run', '$contentWrites', '_inv', '_histMode']);
+const RESERVED = new Set(['constructor', 'toJSON', 'fromJSON', 'hasContent', 'execute', '$tableRev', '_v', '_obs', '_schema', 'context', '_ctx', '_run', '$contentWrites', '_inv', '_histMode', '_guard']);
 
 /**
  * Das Schema eines Models oder einer Model-Klasse.
@@ -1861,6 +1893,11 @@ export function defineModel(schema) {
         }
         const next = checkValue(s, k, v, { root: this, context: contextOf(this) });
         const before = this._v[k];
+        const reason = content ? readOnlyReason(this) : null;
+        if (reason !== null) {
+          if (JSON.stringify(cloneJSONWithoutTables(next)) === JSON.stringify(cloneJSONWithoutTables(before))) return;
+          throw readOnlyError(reason);
+        }
         this._v[k] = next;
         if (content) this.$contentWrites += 1;
         if ((this._run ?? 0) > 0 || !invariantsOf[k]) return;

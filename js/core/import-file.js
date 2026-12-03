@@ -15,7 +15,7 @@ import { migrateToLatest } from './migrations.js';
  */
 export class ImportError extends Error {
   /**
-   * @param {'notJson'|'notExport'|'newerVersion'|'notStored'|'otherTab'|'projectChanged'} code
+   * @param {'notJson'|'notExport'|'newerVersion'|'notStored'|'otherTab'|'projectChanged'|'projectCompleted'} code
    * @param {{ params?: object, cause?: unknown }} [options]
    */
   constructor(code, { params = {}, cause } = {}) {

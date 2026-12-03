@@ -385,7 +385,7 @@ export function initProjectSwitcher({ stateManager, eventBus, i18n }) {
   // ── Inline rename (active project) ──
   const confirmRename = () => {
     const val = input.value.trim().slice(0, 100);
-    if (val) {
+    if (val && !stateManager.isCompleted()) {
       stateManager.set('projectMeta.name', val);
       // Save now instead of waiting for the 2 s autosave: save() syncs the
       // project list (dropdown) and its `state:saved` refreshes the tab title.

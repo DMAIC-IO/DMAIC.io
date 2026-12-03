@@ -19,6 +19,7 @@ import { deferredSource } from './source.js';
 import { withoutStoredEdits } from './chart/instance-chart-manager.js';
 import { createFieldErrors } from './field-errors.js';
 import { formatNumber } from './number-format.js';
+import { setWriteGuard } from './write-guard.js';
 
 /**
  * Was `view(ctx)` bekommt: die Kontextdienste und die Kennungen der Instanz.
@@ -647,6 +648,8 @@ export function createModule(base) {
     _fieldSteps: null,
     /** Ob `historyBegin` den offenen Schritt geöffnet hat. */
     _historyGroup: false,
+    /** An automatic change is running (`_asFollowUp`). */
+    _followUp: false,
 
     async init(container, context) {
       this._container = container;
@@ -754,6 +757,7 @@ export function createModule(base) {
           let gone = false;
           if (schema) {
             setModelContext(freshState, activeContext(context.stateManager));
+            setWriteGuard(freshState, () => (module._isReadOnly() && !module._followUp ? context.i18n.t('app.projectReadOnly') : null));
           }
 
           if (schema) {
@@ -1034,6 +1038,7 @@ export function createModule(base) {
     },
 
     setState(state) {
+      if (this._isReadOnly()) return;
       if (alpine) {
         const model = loadModel(Model, state, schema ? activeContext(this._context?.stateManager) : undefined);
         this._persist(model);
@@ -1201,9 +1206,10 @@ export function createModule(base) {
      * Folgeänderung wie ein automatisch erzeugter Plan), statt ein eigener zu
      * werden. Eine noch nicht aufgezeichnete Änderung wird zuerst ihr eigener
      * Schritt. Nur im Abzugsmodus; sonst läuft `fn` einfach.
-     * @param {() => void} fn
+     * @param {() => void} change
      */
-    historyAmend(fn) {
+    historyAmend(change) {
+      const fn = () => this._asFollowUp(change);
       const live = this.getActionData()?.model;
       if (!this._history || !live || inverseHistory || this._amendingHistory) { fn(); return; }
       this._recordHistory(live);
@@ -1214,6 +1220,16 @@ export function createModule(base) {
         this._amendingHistory = false;
         this._history?.amend(JSON.stringify(live.toJSON()));
       }
+    },
+
+    /** Is the project closed? @returns {boolean} */
+    _isReadOnly() { return this._context?.stateManager?.isCompleted?.() === true; },
+
+    /** Run an automatic change (no user action): it may adjust the model in memory of a closed project. */
+    _asFollowUp(fn) {
+      const outer = this._followUp;
+      this._followUp = true;
+      try { fn(); } finally { this._followUp = outer; }
     },
 
     _recordHistory(model) {
@@ -1358,6 +1374,10 @@ export function createModule(base) {
   if (typeof Model.prototype.hasContent === 'function') {
     m.loadExample = async function (payload) {
       if (!payload || !payload.data) return;
+      if (this._isReadOnly()) {
+        this._context.notify?.(this._context.i18n.t('app.projectReadOnly'), 'info');
+        return;
+      }
       // Read the LIVE state (engine-aware) — for the Alpine engine the reactive model
       // lives inside the Alpine component, not in _tmpl._state.
       const current = this.getState();

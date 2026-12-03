@@ -55,6 +55,7 @@
       "notExport": "Import cancelled: the file is not a valid Qprovement export. Nothing was changed.",
       "newerVersion": "Import cancelled: the file was created with v{file} and cannot be opened in v{app}. Please update Qprovement.",
       "notStored": "Import cancelled: the browser could not store the data (storage full or unavailable). Nothing was changed.",
+      "projectCompleted": "Import cancelled: the project is completed and read-only. Please reactivate it first.",
       "otherTab": "Import cancelled: the project was changed in another tab. Please decide first which version to keep.",
       "projectChanged": "Import cancelled: another project was opened in the meantime. Nothing was changed."
     },

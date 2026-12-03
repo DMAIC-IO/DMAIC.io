@@ -55,6 +55,7 @@
       "notExport": "Import abgebrochen: Die Datei ist kein gültiger Qprovement-Export. Es wurde nichts geändert.",
       "newerVersion": "Import abgebrochen: Die Datei wurde mit v{file} erstellt und kann in v{app} nicht geöffnet werden. Bitte aktualisieren Sie Qprovement.",
       "notStored": "Import abgebrochen: Der Browser konnte die Daten nicht speichern (Speicher voll oder nicht verfügbar). Es wurde nichts geändert.",
+      "projectCompleted": "Import abgebrochen: Das Projekt ist abgeschlossen und schreibgeschützt. Bitte aktivieren Sie es zuerst wieder.",
       "otherTab": "Import abgebrochen: Das Projekt wurde in einem anderen Tab geändert. Bitte entscheiden Sie zuerst, welcher Stand gelten soll.",
       "projectChanged": "Import abgebrochen: Währenddessen wurde ein anderes Projekt geöffnet. Es wurde nichts geändert."
     },

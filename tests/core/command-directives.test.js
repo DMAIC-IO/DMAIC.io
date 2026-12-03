@@ -2,6 +2,7 @@
  * Tests for core/command-directives.js — Kommando-Primitive x-command,
  * x-command-form, x-param, x-dialog und runUiCommand.
  */
+import { setWriteGuard } from '../../js/core/write-guard.js';
 import { suite, test, assertEqual, assertTrue, assertDeepEqual, assertThrows } from '../test-utils.js';
 import Alpine from '../../vendor/alpinejs/csp.js';
 import { registerFieldDirective } from '../../js/core/field-directive.js';
@@ -990,6 +991,51 @@ suite('Dialog aus Code und x-dialog.dblclick', () => {
     $('.cell').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
     await flush();
     assertEqual(dialog.open.body.querySelector('[x-param="col"]').value, 'b');
+    dialog.open.api.cancel();
+    await flush();
+  });
+
+  test('closed project: no question before a refused command, the notice names the reason', async () => {
+    const { $, model, asked, notified } = await mount('<button x-command="removeItem" data-arg-col="a" data-arg-idx="0"></button>', { columns: { a: ['x'] } });
+    setWriteGuard(model, () => 'closed');
+    $('button').click();
+    await flush();
+    assertDeepEqual([...model.columns.a], ['x']);
+    assertDeepEqual(asked, []);
+    assertDeepEqual(notified, [['app.projectReadOnly', 'error']]);
+  });
+
+  test('closed project: a form dialog shows its values locked, without save and delete', async () => {
+    const { root, dialog, model } = await mount('<form x-ref="f" x-command-form="setItem"><input x-param="text"></form>', { columns: { a: ['x', 'y'] } });
+    let closed = true;
+    setWriteGuard(model, () => (closed ? 'closed' : null));
+    const opts = { command: 'setItem', args: { col: 'a', idx: 1 }, delete: 'removeItem' };
+    const done = openDialogAt(Alpine, root, 'f', opts);
+    await flush();
+    const field = dialog.open.body.querySelector('[x-param="text"]');
+    assertDeepEqual([field.value, field.disabled, dialog.open.opts.hideConfirm, 'onDelete' in dialog.open.opts], ['y', true, true, false]);
+    dialog.open.api.cancel();
+    await done;
+    assertEqual(field.disabled, false);
+    closed = false;
+    const again = openDialogAt(Alpine, root, 'f', opts);
+    await flush();
+    assertEqual(dialog.open.opts.hideConfirm, false);
+    dialog.open.api.cancel();
+    await again;
+  });
+
+  test('a dialog that was open when the project was closed keeps its input and changes nothing', async () => {
+    const { $, dialog, model, notified } = await mount('<button class="open" x-dialog="f" data-arg-col="a"></button><form x-ref="f" x-command-form="addItem"><input x-param="text"></form>');
+    $('.open').click();
+    await flush();
+    typeIn(dialog.open.body.querySelector('input'), 'neu');
+    setWriteGuard(model, () => 'closed');
+    dialog.open.api.confirm();
+    await flush();
+    assertTrue(dialog.open !== null);
+    assertDeepEqual([...model.columns.a], []);
+    assertDeepEqual(notified, [['app.projectReadOnly', 'error']]);
     dialog.open.api.cancel();
     await flush();
   });

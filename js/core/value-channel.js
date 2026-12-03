@@ -9,6 +9,7 @@
 import { resolveTarget } from './field-path.js';
 import { describeRange } from './param-input.js';
 import { schemaOf } from './model.js';
+import { isReadOnlyError } from './write-guard.js';
 
 /**
  * Ablehnung: `invariant` ist der Name der verletzten Invariante (sonst `null`),
@@ -62,8 +63,11 @@ export function openChannel(Alpine, el, path, { where, i18n }) {
   // Erst anlegen, wenn ein Hinweis gezeigt wird: die meisten Kanäle erleben nie eine Ablehnung.
   let rejected = null;
   const rejection = () => (rejected ??= Alpine.reactive({ message: '', invariant: null, fields: [] }));
-  const hint = (err) => (typeof err?.invariant === 'string' && data.moduleId
-    ? invariantHint(i18n, data.moduleId, err.invariant) : rejectionHint(target.spec, i18n));
+  const hint = (err) => {
+    if (isReadOnlyError(err)) return err.message;
+    return typeof err?.invariant === 'string' && data.moduleId
+      ? invariantHint(i18n, data.moduleId, err.invariant) : rejectionHint(target.spec, i18n);
+  };
   return {
     spec: target.spec,
     name: target.name,

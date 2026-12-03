@@ -48,6 +48,8 @@ import { isBug } from './value-channel.js';
 import { clearRejection, markRejection } from './param-input.js';
 import { bindChoiceGroup, focusChoice, isChoiceGroup } from './choice-group.js';
 import { isDeleteButton } from './delete-confirm.js';
+import { readOnlyReason, requireWritable } from './write-guard.js';
+import { setReadonlyLock } from './readonly-lock.js';
 
 const registered = new WeakSet();
 /** Formular-Element → Steuerung. */
@@ -258,8 +260,10 @@ async function runVmCommand(ui, name, def, args, opts) {
  * @param {{ key: string, params?: object }|null} ask
  * @param {{ confirmDelete?: boolean }} opts
  * @returns {Promise<boolean>} ob das Kommando laufen darf
+ * @throws {Error} the project is closed: no question whose answer changes nothing
  */
 async function askFirst(ui, ask, opts) {
+  requireWritable(ui.model);
   if (ask) return ui.dialog.confirm({ message: ui.i18n.t(`modules.${ui.moduleId}.${ask.key}`, ask.params), danger: true });
   if (opts.confirmDelete) {
     return ui.dialog.confirm({ message: ui.i18n.t('common.confirmDelete'), danger: true, confirmLabel: ui.i18n.t('common.delete') });
@@ -575,7 +579,9 @@ export async function openDialogAt(Alpine, anchor, ref, opts = {}) {
     throw err;
   }
   OPEN_DIALOGS.set(target, finish);
-  const del = opts.delete;
+  // In a closed project the form only shows its values.
+  const viewOnly = Boolean(ctl) && readOnlyReason(ui.model) !== null;
+  const del = viewOnly ? undefined : opts.delete;
   const deleteArgs = () => {
     const params = buttonCommandDef(ui, del).params;
     return idsFromAttr(params, Object.fromEntries(Object.entries(opts.args ?? {})
@@ -586,9 +592,13 @@ export async function openDialogAt(Alpine, anchor, ref, opts = {}) {
       title: opts.title ?? '',
       content: target,
       confirmLabel: ui.i18n.t(opts.confirmLabel ?? 'common.save'),
-      hideConfirm: !ctl,
+      hideConfirm: !ctl || viewOnly,
       isChanged: () => ctl?.isChanged() === true,
-      onMount: (_body, handle) => { api = handle; ctl?.focusFirst(); },
+      onMount: (_body, handle) => {
+        api = handle;
+        if (viewOnly) setReadonlyLock(target, true);
+        else ctl?.focusFirst();
+      },
       onConfirm: () => {
         if (done || !ctl) return true;
         ctl.submit();
@@ -608,6 +618,7 @@ export async function openDialogAt(Alpine, anchor, ref, opts = {}) {
       } : {}),
     });
   } finally {
+    if (viewOnly) setReadonlyLock(target, false);
     OPEN_DIALOGS.delete(target);
     restoreArgs();
     ctl?.close();

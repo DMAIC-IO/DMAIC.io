@@ -965,6 +965,8 @@ export class StateManager {
    * @param {string} status - 'active' | 'completed'
    */
   setProjectStatus(projectId, status) {
+    // Edits still waiting in a module's debounce would be dropped once the project is closed.
+    if (projectId === this._projectId && status === 'completed') this.flushPendingWork();
     const out = this._adapter.setProjectStatus(projectId, status);
     if (projectId === this._projectId) this._knownStatus = status;
     // Wer seinen Nur-Lese-Zustand führt (Arbeitsblatt-Raster), braucht ein
@@ -1236,6 +1238,7 @@ export class StateManager {
 
   /** @private */
   async _replaceOpenProject(data) {
+    if (this.isCompleted()) throw new ImportError('projectCompleted');
     if (this._adapter.getStatus?.(this._projectId).conflict) throw new ImportError('otherTab');
 
     const defaults = this._defaultState();

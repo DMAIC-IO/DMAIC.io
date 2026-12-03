@@ -85,6 +85,7 @@ export default createStartup({
       } catch (err) {
         // `createInstance` lehnt z. B. im abgeschlossenen Projekt ab.
         console.warn(`[Deeplink] Cannot add module ${moduleId}: ${err.reason ?? err.message}`);
+        if (err.reason === 'completed') notify?.(i18n.t('app.projectReadOnly'), 'info');
         return;
       }
       if (!instanceId) return;

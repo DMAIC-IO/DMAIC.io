@@ -14,6 +14,7 @@ import { initNightlyMode }   from './core/nightly-mode.js';
 import { startDeleteConfirm } from './core/delete-confirm.js';
 import { ExportReminder }    from './core/export-reminder.js';
 import { notify }            from './core/notify.js';
+import { reportReadOnlyErrors } from './core/write-guard.js';
 import { setChunkErrorHandler, guardChunkRejections, prefetchChunks } from './core/chunks.js';
 import { registerServiceWorker } from './core/service-worker.js';
 import Alpine from '@alpinejs/csp';
@@ -69,6 +70,7 @@ async function init() {
     isWorksheet: (id) => Object.values(stateManager.get('phases') || {})
       .some((list) => Array.isArray(list) && list.some((e) => e?.instanceId === id && e.moduleId === 'worksheet')),
   });
+  reportReadOnlyErrors(Alpine, notify);
   Alpine.start();
 
   // ─── UI Components ───────────────────────────────────────

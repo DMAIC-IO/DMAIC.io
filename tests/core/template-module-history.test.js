@@ -133,6 +133,47 @@ async function undoAll(mod, read) {
   return seen;
 }
 
+suite('createModule — closed project', () => {
+  async function mountClosed() {
+    const m = await mount(true);
+    m.data().model.inc({});
+    await flush();
+    m.notes = [];
+    m.context.notify = (...args) => m.notes.push(args);
+    m.context.stateManager.isCompleted = () => true;
+    return m;
+  }
+
+  test('commands, fields, undo and setState leave the model as it is', async () => {
+    const { mod, data } = await mountClosed();
+    for (const run of [() => data().model.inc({}), () => { data().model.name = 'x'; }]) {
+      let error = null;
+      try { run(); } catch (err) { error = err; }
+      assertEqual(error?.code, 'project_completed');
+    }
+    assertEqual(mod.historyStep('undo'), false);
+    mod.setState({ name: 'x', n: 9 });
+    await flush();
+    assertDeepEqual([data().model.name, data().model.n], ['start', 1]);
+  });
+
+  test('an automatic change (amend) may still adjust the view in memory', async () => {
+    const { mod, data } = await mountClosed();
+    mod.historyAmend(() => data().model.inc({}));
+    assertEqual(data().model.n, 2);
+    let refused = false;
+    try { data().model.inc({}); } catch { refused = true; }
+    assertTrue(refused);
+  });
+
+  test('reopening allows undo of the last step before closing', async () => {
+    const { mod, data, context } = await mountClosed();
+    context.stateManager.isCompleted = () => false;
+    assertTrue(mod.historyStep('undo'));
+    assertEqual(data().model.n, 0);
+  });
+});
+
 suite('createModule history', () => {
   test('Kommando erzeugt einen Schritt, gleicher Stand keinen zweiten', async () => {
     const { mod, data } = await mount({ depth: 3 });

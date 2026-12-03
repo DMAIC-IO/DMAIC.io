@@ -641,7 +641,7 @@ export class DmaicTiles {
   }
 
   _openProgressEditor(phase, tile, editSeg) {
-    if (tile.querySelector('.dmaic-tile__progress-input')) return;
+    if (this._stateManager.isCompleted() || tile.querySelector('.dmaic-tile__progress-input')) return;
 
     const current = this._stateManager.get(`phaseAchievement.${phase}`) ?? 0;
 
@@ -660,6 +660,11 @@ export class DmaicTiles {
     input.select();
 
     const commit = () => {
+      // Closed while the field was open: keep the stored value.
+      if (this._stateManager.isCompleted()) {
+        input.replaceWith(this._buildEditSegment(phase, tile, current));
+        return;
+      }
       const val = Math.max(0, Math.min(100, parseInt(input.value, 10) || 0));
       this._stateManager.set(`phaseAchievement.${phase}`, val);
 
