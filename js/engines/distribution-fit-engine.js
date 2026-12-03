@@ -63,6 +63,7 @@ import {
   erf, normalCDF, normalPDF,
   lnGamma, gammaFn, gammainc,
 } from './math-utils.js';
+import { normalUpperTailPrecise } from './normal-precise.js';
 
 import {
   shapiroWilk as _swTest,
@@ -79,22 +80,98 @@ function lognormalPDF(x, mu, s) { if (x <= 0) return 0; return (1 / (x * s * Mat
 function expCDF(x, l) { return x < 0 ? 0 : 1 - Math.exp(-l * x); }
 function expPDF(x, l) { return x < 0 ? 0 : l * Math.exp(-l * x); }
 
-function gammaCDF(x, a, b) { if (x <= 0) return 0; return gammainc(a, b * x); }
+/** From this shape on, gammainc needs thousands of terms per value (about 8·√a). */
+const GAMMA_LARGE_SHAPE = 1e5;
+
+/**
+ * Gamma CDF at x for shape a and rate b.
+ * @param {number} x
+ * @param {number} a
+ * @param {number} b
+ * @returns {number}
+ */
+export function gammaCDF(x, a, b) {
+  if (x <= 0) return 0;
+  return a < GAMMA_LARGE_SHAPE ? gammainc(a, b * x) : gammaincLargeShape(a, b * x);
+}
+
+/**
+ * Regularized lower incomplete gamma P(a, x) for large a: Temme's uniform
+ * expansion (DLMF 8.12.3), first coefficient c0 as a series in eta. The next
+ * term is below 1e-10 for a >= 1e5.
+ * @param {number} a
+ * @param {number} x
+ * @returns {number}
+ */
+function gammaincLargeShape(a, x) {
+  const mu = (x - a) / a;
+  const eta = Math.sign(mu) * Math.sqrt(2 * Math.max(0, mu - Math.log1p(mu)));
+  const z = eta * Math.sqrt(a);
+  const c0 = -1 / 3 + eta * (1 / 12 + eta * (-2 / 135 + eta / 864));
+  const tail = Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI * a);
+  const phi = normalUpperTailPrecise(-z);
+  // eta is -Infinity for x much smaller than a, and c0 is NaN then.
+  return tail === 0 ? phi : Math.min(1, Math.max(0, phi - tail * c0));
+}
+
 function gammaPDF(x, a, b) { if (x <= 0) return 0; return (Math.pow(b, a) / gammaFn(a)) * Math.pow(x, a - 1) * Math.exp(-b * x); }
 
 function weibullCDF(x, k, l) { if (x < 0) return 0; return 1 - Math.exp(-Math.pow(x / l, k)); }
 function weibullPDF(x, k, l) { if (x < 0) return 0; return (k / l) * Math.pow(x / l, k - 1) * Math.exp(-Math.pow(x / l, k)); }
 
-function poissonPMF(k, l) { if (k < 0 || !Number.isInteger(k)) return 0; return Math.exp(k * Math.log(l) - l - lnGamma(k + 1)); }
-function poissonCDF(k, l) { let s = 0; for (let i = 0; i <= Math.floor(k); i++) s += poissonPMF(i, l); return Math.min(s, 1); }
+/**
+ * Above this count the factorials of the textbook formulas overflow (binomial)
+ * or cancel (Poisson); the saddle-point form (Loader 2000, as in R) takes over.
+ */
+const PMF_LARGE_COUNT = 1000;
+
+/** ln(k!) minus Stirling's formula for k >= 1. */
+function stirlingError(k) {
+  if (k < 16) return lnGamma(k + 1) - (k + 0.5) * Math.log(k) + k - 0.5 * Math.log(2 * Math.PI);
+  const k2 = k * k;
+  return (1 / 12 - (1 / 360 - 1 / (1260 * k2)) / k2) / k;
+}
+
+/** Deviance part k·ln(k/m) + m − k, without cancellation for k close to m. */
+function devianceTerm(k, m) {
+  return k * Math.log1p((k - m) / m) - (k - m);
+}
+
+/**
+ * Poisson probability of k events at mean l.
+ * @param {number} k
+ * @param {number} l
+ * @returns {number}
+ */
+export function poissonPMF(k, l) {
+  if (k < 0 || !Number.isInteger(k)) return 0;
+  if (k <= PMF_LARGE_COUNT) return Math.exp(k * Math.log(l) - l - lnGamma(k + 1));
+  return Math.exp(-stirlingError(k) - devianceTerm(k, l)) / Math.sqrt(2 * Math.PI * k);
+}
 
 function binomCoeff(n, k) { if (k > n) return 0; return Math.exp(lnGamma(n + 1) - lnGamma(k + 1) - lnGamma(n - k + 1)); }
-function binomialPMF(k, n, p) { if (k < 0 || k > n) return 0; return binomCoeff(n, k) * Math.pow(p, k) * Math.pow(1 - p, n - k); }
-function binomialCDF(k, n, p) { let s = 0; for (let i = 0; i <= Math.floor(k); i++) s += binomialPMF(i, n, p); return Math.min(s, 1); }
+
+/**
+ * Binomial probability of k successes in n trials.
+ * @param {number} k
+ * @param {number} n
+ * @param {number} p
+ * @returns {number}
+ */
+export function binomialPMF(k, n, p) {
+  if (k < 0 || k > n) return 0;
+  if (n <= PMF_LARGE_COUNT) return binomCoeff(n, k) * Math.pow(p, k) * Math.pow(1 - p, n - k);
+  if (k === 0) return Math.exp(n * Math.log1p(-p));
+  if (k === n) return Math.pow(p, n);
+  const r = n - k;
+  const ln = stirlingError(n) - stirlingError(k) - stirlingError(r)
+    - devianceTerm(k, n * p) - devianceTerm(r, n * (1 - p));
+  return Math.exp(ln) * Math.sqrt(n / (2 * Math.PI * k) / r);
+}
 
 // ─── Fitting Functions ───────────────────────────────────────
 
-/** @param {number[]} d @returns {{ name: string, type: string, params: object, cdf: function, pdf?: function, pmf?: function }|null} */
+/** @param {number[]} d @returns {{ name: string, type: string, params: object, cdf?: function, pdf?: function, pmf?: function }|null} */
 function fitNormal(d) {
   const mu = mean(d), sigma = std(d);
   return { name: 'Normal', type: 'cont', params: { '\u03bc': mu, '\u03c3': sigma }, cdf: x => normalCDF(x, mu, sigma), pdf: x => normalPDF(x, mu, sigma) };
@@ -148,7 +225,7 @@ function fitPoisson(d) {
   const i = d.filter(v => v >= 0 && Number.isInteger(v));
   if (i.length < 3) return null;
   const l = mean(i);
-  return { name: 'Poisson', type: 'disc', params: { '\u03bb': l }, pmf: k => poissonPMF(k, l), cdf: k => poissonCDF(k, l) };
+  return { name: 'Poisson', type: 'disc', params: { '\u03bb': l }, pmf: k => poissonPMF(k, l) };
 }
 
 function fitBinomial(d) {
@@ -157,7 +234,7 @@ function fitBinomial(d) {
   const n = Math.max(...i);
   if (n === 0) return null;
   const p = mean(i) / n;
-  return { name: 'Binomial', type: 'disc', params: { n, p }, pmf: k => binomialPMF(k, n, p), cdf: k => binomialCDF(k, n, p) };
+  return { name: 'Binomial', type: 'disc', params: { n, p }, pmf: k => binomialPMF(k, n, p) };
 }
 
 // ─── Goodness-of-Fit Tests ───────────────────────────────────
@@ -178,13 +255,30 @@ function ksTest(data, cdfFn) {
   return { D, p: Math.max(0, Math.min(1, p)) };
 }
 
-/** Chi-Squared test for discrete distributions. */
-function chiSquaredTest(data, pmfFn, maxK) {
+/**
+ * Chi-Squared test for discrete distributions. Only cells with an expected
+ * count of at least 1 enter the test. They lie around the mode and number at
+ * most n, so the cost depends on the amount of data, not on its size.
+ * @param {number[]} data
+ * @param {(k: number) => number} pmfFn unimodal probability mass function
+ * @param {number} mode most probable count
+ * @param {number} maxK largest count considered
+ * @returns {{ chi2: number, df: number, p: number }}
+ */
+function chiSquaredTest(data, pmfFn, mode, maxK) {
   const n = data.length, obs = {};
   data.forEach(v => { obs[v] = (obs[v] || 0) + 1; });
+  // Half the threshold as margin: rounding must not end the walk too early.
+  const near = k => n * pmfFn(k) >= 0.5;
+  let lo = mode, hi = mode;
+  // Beyond 2^53 neighbouring integers are the same number: one cell only.
+  if (mode + 2 * n < Number.MAX_SAFE_INTEGER) {
+    while (lo > 0 && near(lo - 1)) lo--;
+    while (hi + 1 <= maxK && near(hi + 1)) hi++;
+  }
   let chi2 = 0, df = 0;
-  for (let k = 0; k <= maxK; k++) {
-    const O = obs[k] || 0, E = n * pmfFn(k);
+  for (let i = 0; i <= hi - lo; i++) {
+    const k = lo + i, O = obs[k] || 0, E = n * pmfFn(k);
     if (E >= 1) { chi2 += (O - E) ** 2 / E; df++; }
   }
   df = Math.max(df - 2, 1);
@@ -275,12 +369,13 @@ export function runDistributionFit(data, dataType = 'auto') {
     const maxK = Math.max(...data) + 5;
     const pois = fitPoisson(data);
     if (pois) {
-      const cs = chiSquaredTest(data, pois.pmf, maxK);
+      const cs = chiSquaredTest(data, pois.pmf, Math.floor(pois.params['\u03bb']), maxK);
       results.push({ ...pois, chi2: cs, score: cs.p });
     }
     const binom = fitBinomial(data);
     if (binom) {
-      const cs = chiSquaredTest(data, binom.pmf, maxK);
+      const { n, p } = binom.params;
+      const cs = chiSquaredTest(data, binom.pmf, Math.min(n, Math.floor((n + 1) * p)), maxK);
       results.push({ ...binom, chi2: cs, score: cs.p });
     }
   }

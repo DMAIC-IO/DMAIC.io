@@ -1,0 +1,3230 @@
+{
+ "algorithm_id": "distribution-fit",
+ "generated_with": {
+  "python": "3.13.15",
+  "mpmath": "1.4.1",
+  "scipy": "1.18.1"
+ },
+ "generator_script": "tools/fixture-generator/discrete_fit_reference.py",
+ "generator_version": "1.0.0",
+ "tolerances": {
+  "default": {
+   "relative": 1e-06,
+   "absolute": 1e-15
+  },
+  "overrides": {}
+ },
+ "test_cases": [
+  {
+   "id": "poisson_3.5_4",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 4,
+    "lambda": 3.5
+   },
+   "expected": {
+    "result": 0.18881228540881959
+   }
+  },
+  {
+   "id": "poisson_3.5_9",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 9,
+    "lambda": 3.5
+   },
+   "expected": {
+    "result": 0.006558713791472451
+   }
+  },
+  {
+   "id": "poisson_3.5_18",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 18,
+    "lambda": 3.5
+   },
+   "expected": {
+    "result": 2.9299019808539772e-08
+   }
+  },
+  {
+   "id": "poisson_3.5_60",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 60,
+    "lambda": 3.5
+   },
+   "expected": {
+    "result": 1.5991055293192668e-51
+   }
+  },
+  {
+   "id": "poisson_50.25_29",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 29,
+    "lambda": 50.25
+   },
+   "expected": {
+    "result": 0.0003656868814343314
+   }
+  },
+  {
+   "id": "poisson_50.25_50",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 50,
+    "lambda": 50.25
+   },
+   "expected": {
+    "result": 0.05628993102747894
+   }
+  },
+  {
+   "id": "poisson_50.25_72",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 72,
+    "lambda": 50.25
+   },
+   "expected": {
+    "result": 0.0007438804792444369
+   }
+  },
+  {
+   "id": "poisson_50.25_107",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 107,
+    "lambda": 50.25
+   },
+   "expected": {
+    "result": 1.2870240130904062e-12
+   }
+  },
+  {
+   "id": "poisson_50.25_263",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 263,
+    "lambda": 50.25
+   },
+   "expected": {
+    "result": 5.462219356637015e-99
+   }
+  },
+  {
+   "id": "poisson_999.5_51",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 51,
+    "lambda": 999.5
+   },
+   "expected": {
+    "result": 0.0
+   }
+  },
+  {
+   "id": "poisson_999.5_747",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 747,
+    "lambda": 999.5
+   },
+   "expected": {
+    "result": 9.377898431424341e-18
+   }
+  },
+  {
+   "id": "poisson_999.5_905",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 905,
+    "lambda": 999.5
+   },
+   "expected": {
+    "result": 0.00013127610009390985
+   }
+  },
+  {
+   "id": "poisson_999.5_1000",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 1000,
+    "lambda": 999.5
+   },
+   "expected": {
+    "result": 0.012613034095110198
+   }
+  },
+  {
+   "id": "poisson_999.5_1094",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 1094,
+    "lambda": 999.5
+   },
+   "expected": {
+    "result": 0.0001583536604372811
+   }
+  },
+  {
+   "id": "poisson_999.5_1252",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 1252,
+    "lambda": 999.5
+   },
+   "expected": {
+    "result": 1.7333233560565462e-15
+   }
+  },
+  {
+   "id": "poisson_999.5_1948",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 1948,
+    "lambda": 999.5
+   },
+   "expected": {
+    "result": 2.1979860503176697e-155
+   }
+  },
+  {
+   "id": "poisson_1000.5_52",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 52,
+    "lambda": 1000.5
+   },
+   "expected": {
+    "result": 0.0
+   }
+  },
+  {
+   "id": "poisson_1000.5_747",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 747,
+    "lambda": 1000.5
+   },
+   "expected": {
+    "result": 7.281637384288193e-18
+   }
+  },
+  {
+   "id": "poisson_1000.5_906",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 906,
+    "lambda": 1000.5
+   },
+   "expected": {
+    "result": 0.00013183071836842436
+   }
+  },
+  {
+   "id": "poisson_1000.5_1000",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 1000,
+    "lambda": 1000.5
+   },
+   "expected": {
+    "result": 0.012613035146196576
+   }
+  },
+  {
+   "id": "poisson_1000.5_1095",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 1095,
+    "lambda": 1000.5
+   },
+   "expected": {
+    "result": 0.0001589479025761597
+   }
+  },
+  {
+   "id": "poisson_1000.5_1254",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 1254,
+    "lambda": 1000.5
+   },
+   "expected": {
+    "result": 1.4207164932543224e-15
+   }
+  },
+  {
+   "id": "poisson_1000.5_1949",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 1949,
+    "lambda": 1000.5
+   },
+   "expected": {
+    "result": 2.911665127439801e-155
+   }
+  },
+  {
+   "id": "poisson_100000_90513",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 90513,
+    "lambda": 100000.0
+   },
+   "expected": {
+    "result": 1.5549664484068814e-205
+   }
+  },
+  {
+   "id": "poisson_100000_97470",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 97470,
+    "lambda": 100000.0
+   },
+   "expected": {
+    "result": 1.225667513708867e-17
+   }
+  },
+  {
+   "id": "poisson_100000_99051",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 99051,
+    "lambda": 100000.0
+   },
+   "expected": {
+    "result": 1.38399401553113e-05
+   }
+  },
+  {
+   "id": "poisson_100000_100000",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 100000,
+    "lambda": 100000.0
+   },
+   "expected": {
+    "result": 0.0012615652097053005
+   }
+  },
+  {
+   "id": "poisson_100000_100949",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 100949,
+    "lambda": 100000.0
+   },
+   "expected": {
+    "result": 1.4105406144990286e-05
+   }
+  },
+  {
+   "id": "poisson_100000_102530",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 102530,
+    "lambda": 100000.0
+   },
+   "expected": {
+    "result": 2.0505194876410304e-17
+   }
+  },
+  {
+   "id": "poisson_100000_109487",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 109487,
+    "lambda": 100000.0
+   },
+   "expected": {
+    "result": 3.505945386709905e-193
+   }
+  },
+  {
+   "id": "poisson_1e+07_9905132",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 9905132,
+    "lambda": 10000000.0
+   },
+   "expected": {
+    "result": 1.1242637727234237e-200
+   }
+  },
+  {
+   "id": "poisson_1e+07_9974702",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 9974702,
+    "lambda": 10000000.0
+   },
+   "expected": {
+    "result": 1.5579227512486047e-18
+   }
+  },
+  {
+   "id": "poisson_1e+07_9990513",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 9990513,
+    "lambda": 10000000.0
+   },
+   "expected": {
+    "result": 1.3999220276721565e-06
+   }
+  },
+  {
+   "id": "poisson_1e+07_10000000",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 10000000,
+    "lambda": 10000000.0
+   },
+   "expected": {
+    "result": 0.0001261566250497028
+   }
+  },
+  {
+   "id": "poisson_1e+07_10009487",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 10009487,
+    "lambda": 10000000.0
+   },
+   "expected": {
+    "result": 1.402580902529955e-06
+   }
+  },
+  {
+   "id": "poisson_1e+07_10025298",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 10025298,
+    "lambda": 10000000.0
+   },
+   "expected": {
+    "result": 1.640156698323955e-18
+   }
+  },
+  {
+   "id": "poisson_1e+07_10094868",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 10094868,
+    "lambda": 10000000.0
+   },
+   "expected": {
+    "result": 1.917751252244885e-199
+   }
+  },
+  {
+   "id": "poisson_1e+09_999051317",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 999051317,
+    "lambda": 1000000000.0
+   },
+   "expected": {
+    "result": 4.044749673729664e-201
+   }
+  },
+  {
+   "id": "poisson_1e+09_999747018",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 999747018,
+    "lambda": 1000000000.0
+   },
+   "expected": {
+    "result": 1.5936497860678767e-19
+   }
+  },
+  {
+   "id": "poisson_1e+09_999905132",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 999905132,
+    "lambda": 1000000000.0
+   },
+   "expected": {
+    "result": 1.401384414741759e-07
+   }
+  },
+  {
+   "id": "poisson_1e+09_1000000000",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 1000000000,
+    "lambda": 1000000000.0
+   },
+   "expected": {
+    "result": 1.2615662609049494e-05
+   }
+  },
+  {
+   "id": "poisson_1e+09_1000094868",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 1000094868,
+    "lambda": 1000000000.0
+   },
+   "expected": {
+    "result": 1.4016503302685007e-07
+   }
+  },
+  {
+   "id": "poisson_1e+09_1000252982",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 1000252982,
+    "lambda": 1000000000.0
+   },
+   "expected": {
+    "result": 1.6018685746247849e-19
+   }
+  },
+  {
+   "id": "poisson_1e+09_1000948683",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 1000948683,
+    "lambda": 1000000000.0
+   },
+   "expected": {
+    "result": 5.3713312239029534e-201
+   }
+  },
+  {
+   "id": "poisson_1e+12_999970000000",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 999970000000,
+    "lambda": 1000000000000.0
+   },
+   "expected": {
+    "result": 1.467051532494497e-202
+   }
+  },
+  {
+   "id": "poisson_1e+12_999992000000",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 999992000000,
+    "lambda": 1000000000000.0
+   },
+   "expected": {
+    "result": 5.051860180555011e-21
+   }
+  },
+  {
+   "id": "poisson_1e+12_999997000000",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 999997000000,
+    "lambda": 1000000000000.0
+   },
+   "expected": {
+    "result": 4.431835116392402e-09
+   }
+  },
+  {
+   "id": "poisson_1e+12_1000000000000",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 1000000000000,
+    "lambda": 1000000000000.0
+   },
+   "expected": {
+    "result": 3.9894228040139945e-07
+   }
+  },
+  {
+   "id": "poisson_1e+12_1000003000000",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 1000003000000,
+    "lambda": 1000000000000.0
+   },
+   "expected": {
+    "result": 4.431861707482874e-09
+   }
+  },
+  {
+   "id": "poisson_1e+12_1000008000000",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 1000008000000,
+    "lambda": 1000000000000.0
+   },
+   "expected": {
+    "result": 5.052682016651921e-21
+   }
+  },
+  {
+   "id": "poisson_1e+12_1000030000000",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 1000030000000,
+    "lambda": 1000000000000.0
+   },
+   "expected": {
+    "result": 1.480270181754556e-202
+   }
+  },
+  {
+   "id": "poisson_1e+15_999999051316702",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 999999051316702,
+    "lambda": 1000000000000000.0
+   },
+   "expected": {
+    "result": 4.659417590868836e-204
+   }
+  },
+  {
+   "id": "poisson_1e+15_999999747017787",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 999999747017787,
+    "lambda": 1000000000000000.0
+   },
+   "expected": {
+    "result": 1.59766421349094e-22
+   }
+  },
+  {
+   "id": "poisson_1e+15_999999905131670",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 999999905131670,
+    "lambda": 1000000000000000.0
+   },
+   "expected": {
+    "result": 1.401473363757494e-10
+   }
+  },
+  {
+   "id": "poisson_1e+15_1000000000000000",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 1000000000000000,
+    "lambda": 1000000000000000.0
+   },
+   "expected": {
+    "result": 1.2615662610100799e-08
+   }
+  },
+  {
+   "id": "poisson_1e+15_1000000094868330",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 1000000094868330,
+    "lambda": 1000000000000000.0
+   },
+   "expected": {
+    "result": 1.401473629668396e-10
+   }
+  },
+  {
+   "id": "poisson_1e+15_1000000252982213",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 1000000252982213,
+    "lambda": 1000000000000000.0
+   },
+   "expected": {
+    "result": 1.5976724318515336e-22
+   }
+  },
+  {
+   "id": "poisson_1e+15_1000000948683298",
+   "tier": "stress",
+   "inputs": {
+    "function": "poissonPMF",
+    "k": 1000000948683298,
+    "lambda": 1000000000000000.0
+   },
+   "expected": {
+    "result": 4.660739451519299e-204
+   }
+  },
+  {
+   "id": "binomial_20_0.3_0",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 0,
+    "n": 20,
+    "p": 0.3
+   },
+   "expected": {
+    "result": 0.0007979226629761202
+   }
+  },
+  {
+   "id": "binomial_20_0.3_6",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 6,
+    "n": 20,
+    "p": 0.3
+   },
+   "expected": {
+    "result": 0.19163898275344257
+   }
+  },
+  {
+   "id": "binomial_20_0.3_12",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 12,
+    "n": 20,
+    "p": 0.3
+   },
+   "expected": {
+    "result": 0.0038592819309011864
+   }
+  },
+  {
+   "id": "binomial_1000_0.5_26",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 26,
+    "n": 1000,
+    "p": 0.5
+   },
+   "expected": {
+    "result": 1.667340638355039e-250
+   }
+  },
+  {
+   "id": "binomial_1000_0.5_374",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 374,
+    "n": 1000,
+    "p": 0.5
+   },
+   "expected": {
+    "result": 2.996133988396927e-16
+   }
+  },
+  {
+   "id": "binomial_1000_0.5_453",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 453,
+    "n": 1000,
+    "p": 0.5
+   },
+   "expected": {
+    "result": 0.00030353498700958767
+   }
+  },
+  {
+   "id": "binomial_1000_0.5_500",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 500,
+    "n": 1000,
+    "p": 0.5
+   },
+   "expected": {
+    "result": 0.0252250181783608
+   }
+  },
+  {
+   "id": "binomial_1000_0.5_547",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 547,
+    "n": 1000,
+    "p": 0.5
+   },
+   "expected": {
+    "result": 0.00030353498700958767
+   }
+  },
+  {
+   "id": "binomial_1000_0.5_626",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 626,
+    "n": 1000,
+    "p": 0.5
+   },
+   "expected": {
+    "result": 2.996133988396927e-16
+   }
+  },
+  {
+   "id": "binomial_1000_0.5_974",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 974,
+    "n": 1000,
+    "p": 0.5
+   },
+   "expected": {
+    "result": 1.667340638355039e-250
+   }
+  },
+  {
+   "id": "binomial_1001_0.5_26",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 26,
+    "n": 1001,
+    "p": 0.5
+   },
+   "expected": {
+    "result": 8.5590152768892e-251
+   }
+  },
+  {
+   "id": "binomial_1001_0.5_374",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 374,
+    "n": 1001,
+    "p": 0.5
+   },
+   "expected": {
+    "result": 2.3916508152993015e-16
+   }
+  },
+  {
+   "id": "binomial_1001_0.5_453",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 453,
+    "n": 1001,
+    "p": 0.5
+   },
+   "expected": {
+    "result": 0.0002772249288290121
+   }
+  },
+  {
+   "id": "binomial_1001_0.5_500",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 500,
+    "n": 1001,
+    "p": 0.5
+   },
+   "expected": {
+    "result": 0.025199843509520124
+   }
+  },
+  {
+   "id": "binomial_1001_0.5_548",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 548,
+    "n": 1001,
+    "p": 0.5
+   },
+   "expected": {
+    "result": 0.0002772249288290121
+   }
+  },
+  {
+   "id": "binomial_1001_0.5_627",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 627,
+    "n": 1001,
+    "p": 0.5
+   },
+   "expected": {
+    "result": 2.3916508152993015e-16
+   }
+  },
+  {
+   "id": "binomial_1001_0.5_975",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 975,
+    "n": 1001,
+    "p": 0.5
+   },
+   "expected": {
+    "result": 8.5590152768892e-251
+   }
+  },
+  {
+   "id": "binomial_1001_0.999_970",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 970,
+    "n": 1001,
+    "p": 0.999
+   },
+   "expected": {
+    "result": 2.972570791646512e-35
+   }
+  },
+  {
+   "id": "binomial_1001_0.999_992",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 992,
+    "n": 1001,
+    "p": 0.999
+   },
+   "expected": {
+    "result": 9.941332617078572e-07
+   }
+  },
+  {
+   "id": "binomial_1001_0.999_997",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 997,
+    "n": 1001,
+    "p": 0.999
+   },
+   "expected": {
+    "result": 0.015335947974807662
+   }
+  },
+  {
+   "id": "binomial_1001_0.999_1000",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 1000,
+    "n": 1001,
+    "p": 0.999
+   },
+   "expected": {
+    "result": 0.368063120195735
+   }
+  },
+  {
+   "id": "binomial_100000_0.0001_1",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 1,
+    "n": 100000,
+    "p": 0.0001
+   },
+   "expected": {
+    "result": 0.0004538177213617477
+   }
+  },
+  {
+   "id": "binomial_100000_0.0001_10",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 10,
+    "n": 100000,
+    "p": 0.0001
+   },
+   "expected": {
+    "result": 0.1251162916816937
+   }
+  },
+  {
+   "id": "binomial_100000_0.0001_19",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 19,
+    "n": 100000,
+    "p": 0.0001
+   },
+   "expected": {
+    "result": 0.003731005673516791
+   }
+  },
+  {
+   "id": "binomial_100000_0.0001_35",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 35,
+    "n": 100000,
+    "p": 0.0001
+   },
+   "expected": {
+    "result": 4.380675947316834e-10
+   }
+  },
+  {
+   "id": "binomial_100000_0.0001_105",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 105,
+    "n": 100000,
+    "p": 0.0001
+   },
+   "expected": {
+    "result": 4.015064562158181e-68
+   }
+  },
+  {
+   "id": "binomial_1e+06_0.99999_999895",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 999895,
+    "n": 1000000,
+    "p": 0.99999
+   },
+   "expected": {
+    "result": 4.179584246527721e-68
+   }
+  },
+  {
+   "id": "binomial_1e+06_0.99999_999965",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 999965,
+    "n": 1000000,
+    "p": 0.99999
+   },
+   "expected": {
+    "result": 4.392324454724679e-10
+   }
+  },
+  {
+   "id": "binomial_1e+06_0.99999_999981",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 999981,
+    "n": 1000000,
+    "p": 0.99999
+   },
+   "expected": {
+    "result": 0.0037320469309624366
+   }
+  },
+  {
+   "id": "binomial_1e+06_0.99999_999990",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 999990,
+    "n": 1000000,
+    "p": 0.99999
+   },
+   "expected": {
+    "result": 0.12511066127589932
+   }
+  },
+  {
+   "id": "binomial_1e+06_0.99999_999999",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 999999,
+    "n": 1000000,
+    "p": 0.99999
+   },
+   "expected": {
+    "result": 0.0004539811379061041
+   }
+  },
+  {
+   "id": "binomial_1e+07_0.2_1962053",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 1962053,
+    "n": 10000000,
+    "p": 0.2
+   },
+   "expected": {
+    "result": 1.3685348468624626e-200
+   }
+  },
+  {
+   "id": "binomial_1e+07_0.2_1989881",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 1989881,
+    "n": 10000000,
+    "p": 0.2
+   },
+   "expected": {
+    "result": 3.849640933892685e-18
+   }
+  },
+  {
+   "id": "binomial_1e+07_0.2_1996205",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 1996205,
+    "n": 10000000,
+    "p": 0.2
+   },
+   "expected": {
+    "result": 3.4964823153226118e-06
+   }
+  },
+  {
+   "id": "binomial_1e+07_0.2_2000000",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 2000000,
+    "n": 10000000,
+    "p": 0.2
+   },
+   "expected": {
+    "result": 0.00031539155145413934
+   }
+  },
+  {
+   "id": "binomial_1e+07_0.2_2003795",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 2003795,
+    "n": 10000000,
+    "p": 0.2
+   },
+   "expected": {
+    "result": 3.506450469353346e-06
+   }
+  },
+  {
+   "id": "binomial_1e+07_0.2_2010119",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 2010119,
+    "n": 10000000,
+    "p": 0.2
+   },
+   "expected": {
+    "result": 4.1584119450951436e-18
+   }
+  },
+  {
+   "id": "binomial_1e+07_0.2_2037947",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 2037947,
+    "n": 10000000,
+    "p": 0.2
+   },
+   "expected": {
+    "result": 9.644386268622546e-199
+   }
+  },
+  {
+   "id": "binomial_1e+09_1_999999895",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 999999895,
+    "n": 1000000000,
+    "p": 0.99999999
+   },
+   "expected": {
+    "result": 4.198250882939592e-68
+   }
+  },
+  {
+   "id": "binomial_1e+09_1_999999965",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 999999965,
+    "n": 1000000000,
+    "p": 0.99999999
+   },
+   "expected": {
+    "result": 4.3936196617222033e-10
+   }
+  },
+  {
+   "id": "binomial_1e+09_1_999999981",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 999999981,
+    "n": 1000000000,
+    "p": 0.99999999
+   },
+   "expected": {
+    "result": 0.003732162681079446
+   }
+  },
+  {
+   "id": "binomial_1e+09_1_999999990",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 999999990,
+    "n": 1000000000,
+    "p": 0.99999999
+   },
+   "expected": {
+    "result": 0.12511003634668347
+   }
+  },
+  {
+   "id": "binomial_1e+09_1_999999999",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 999999999,
+    "n": 1000000000,
+    "p": 0.99999999
+   },
+   "expected": {
+    "result": 0.0004539992589337433
+   }
+  },
+  {
+   "id": "binomial_1e+12_0.5_499985000000",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 499985000000,
+    "n": 1000000000000,
+    "p": 0.5
+   },
+   "expected": {
+    "result": 2.947292072140418e-202
+   }
+  },
+  {
+   "id": "binomial_1e+12_0.5_499996000000",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 499996000000,
+    "n": 1000000000000,
+    "p": 0.5
+   },
+   "expected": {
+    "result": 1.0104542163945587e-20
+   }
+  },
+  {
+   "id": "binomial_1e+12_0.5_499998500000",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 499998500000,
+    "n": 1000000000000,
+    "p": 0.5
+   },
+   "expected": {
+    "result": 8.863696823853856e-09
+   }
+  },
+  {
+   "id": "binomial_1e+12_0.5_500000000000",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 500000000000,
+    "n": 1000000000000,
+    "p": 0.5
+   },
+   "expected": {
+    "result": 7.978845608026659e-07
+   }
+  },
+  {
+   "id": "binomial_1e+12_0.5_500001500000",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 500001500000,
+    "n": 1000000000000,
+    "p": 0.5
+   },
+   "expected": {
+    "result": 8.863696823853856e-09
+   }
+  },
+  {
+   "id": "binomial_1e+12_0.5_500004000000",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 500004000000,
+    "n": 1000000000000,
+    "p": 0.5
+   },
+   "expected": {
+    "result": 1.0104542163945587e-20
+   }
+  },
+  {
+   "id": "binomial_1e+12_0.5_500015000000",
+   "tier": "stress",
+   "inputs": {
+    "function": "binomialPMF",
+    "k": 500015000000,
+    "n": 1000000000000,
+    "p": 0.5
+   },
+   "expected": {
+    "result": 2.947292072140418e-202
+   }
+  },
+  {
+   "id": "gamma_12.5_-3",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 1.8933982822017867,
+    "a": 12.5,
+    "b": 1
+   },
+   "expected": {
+    "result": 2.98513931035452e-07
+   }
+  },
+  {
+   "id": "gamma_12.5_-1",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 8.964466094067262,
+    "a": 12.5,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.1546073364625636
+   }
+  },
+  {
+   "id": "gamma_12.5_-0.01",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 12.464644660940673,
+    "a": 12.5,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.5336578676137281
+   }
+  },
+  {
+   "id": "gamma_12.5_0",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 12.5,
+    "a": 12.5,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.5376263370733864
+   }
+  },
+  {
+   "id": "gamma_12.5_0.01",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 12.535355339059327,
+    "a": 12.5,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.5415835981227364
+   }
+  },
+  {
+   "id": "gamma_12.5_1",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 16.035533905932738,
+    "a": 12.5,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.8440338563942098
+   }
+  },
+  {
+   "id": "gamma_12.5_3",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 23.106601717798213,
+    "a": 12.5,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.9939378781722397
+   }
+  },
+  {
+   "id": "gamma_12.5_6",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 33.71320343559643,
+    "a": 12.5,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.9999907891362478
+   }
+  },
+  {
+   "id": "gamma_90000_-6",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 88200.0,
+    "a": 90000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 7.736321141454916e-10
+   }
+  },
+  {
+   "id": "gamma_90000_-3",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 89100.0,
+    "a": 90000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.0013107755059681015
+   }
+  },
+  {
+   "id": "gamma_90000_-1",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 89700.0,
+    "a": 90000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.1586548047727398
+   }
+  },
+  {
+   "id": "gamma_90000_-0.01",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 89997.0,
+    "a": 90000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.49645385011799714
+   }
+  },
+  {
+   "id": "gamma_90000_0",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 90000.0,
+    "a": 90000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.5004432692278077
+   }
+  },
+  {
+   "id": "gamma_90000_0.01",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 90003.0,
+    "a": 90000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.5044325553625219
+   }
+  },
+  {
+   "id": "gamma_90000_1",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 90300.0,
+    "a": 90000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.8413451931029498
+   }
+  },
+  {
+   "id": "gamma_90000_3",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 90900.0,
+    "a": 90000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.9986104377799431
+   }
+  },
+  {
+   "id": "gamma_90000_6",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 91800.0,
+    "a": 90000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.9999999987508673
+   }
+  },
+  {
+   "id": "gamma_100000_-6",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 98102.63340389897,
+    "a": 100000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 7.834876460449097e-10
+   }
+  },
+  {
+   "id": "gamma_100000_-3",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 99051.31670194949,
+    "a": 100000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.0013127698795992457
+   }
+  },
+  {
+   "id": "gamma_100000_-1",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 99683.77223398317,
+    "a": 100000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.1586548497379081
+   }
+  },
+  {
+   "id": "gamma_100000_-0.01",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 99996.83772233983,
+    "a": 100000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.4964311060432285
+   }
+  },
+  {
+   "id": "gamma_100000_0",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 100000.0,
+    "a": 100000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.5004205221103651
+   }
+  },
+  {
+   "id": "gamma_100000_0.01",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 100003.16227766017,
+    "a": 100000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.5044098120262372
+   }
+  },
+  {
+   "id": "gamma_100000_1",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 100316.22776601683,
+    "a": 100000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.841345148448325
+   }
+  },
+  {
+   "id": "gamma_100000_3",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 100948.68329805051,
+    "a": 100000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.998612486319167
+   }
+  },
+  {
+   "id": "gamma_100000_6",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 101897.36659610103,
+    "a": 100000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.9999999987656912
+   }
+  },
+  {
+   "id": "gamma_110000_-6",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 108010.02512578676,
+    "a": 110000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 7.920544766108919e-10
+   }
+  },
+  {
+   "id": "gamma_110000_-3",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 109005.01256289337,
+    "a": 110000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.0013144868493984935
+   }
+  },
+  {
+   "id": "gamma_110000_-1",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 109668.33752096446,
+    "a": 110000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.158654886521315
+   }
+  },
+  {
+   "id": "gamma_110000_-0.01",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 109996.68337520964,
+    "a": 110000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.4964115386642944
+   }
+  },
+  {
+   "id": "gamma_110000_0",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 110000.0,
+    "a": 110000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.5004009520981588
+   }
+  },
+  {
+   "id": "gamma_110000_0.01",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 110003.31662479036,
+    "a": 110000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.5043902452515029
+   }
+  },
+  {
+   "id": "gamma_110000_1",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 110331.66247903554,
+    "a": 110000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.8413451119065414
+   }
+  },
+  {
+   "id": "gamma_110000_3",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 110994.98743710663,
+    "a": 110000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.9986142476063825
+   }
+  },
+  {
+   "id": "gamma_110000_6",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 111989.97487421324,
+    "a": 110000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.9999999987783215
+   }
+  },
+  {
+   "id": "gamma_1e+06_-6",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 994000.0,
+    "a": 1000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 9.178900262302024e-10
+   }
+  },
+  {
+   "id": "gamma_1e+06_-3",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 997000.0,
+    "a": 1000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.0013381041673135997
+   }
+  },
+  {
+   "id": "gamma_1e+06_-1",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 999000.0,
+    "a": 1000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.15865521357430365
+   }
+  },
+  {
+   "id": "gamma_1e+06_-0.01",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 999990.0,
+    "a": 1000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.4961436048322731
+   }
+  },
+  {
+   "id": "gamma_1e+06_0",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 1000000.0,
+    "a": 1000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.5001329807608725
+   }
+  },
+  {
+   "id": "gamma_1e+06_0.01",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 1000010.0,
+    "a": 1000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.5041223167969096
+   }
+  },
+  {
+   "id": "gamma_1e+06_1",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 1001000.0,
+    "a": 1000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.8413447863683403
+   }
+  },
+  {
+   "id": "gamma_1e+06_3",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 1003000.0,
+    "a": 1000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.9986382593537824
+   }
+  },
+  {
+   "id": "gamma_1e+06_6",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 1006000.0,
+    "a": 1000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.9999999989402603
+   }
+  },
+  {
+   "id": "gamma_1e+08_-6",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 99940000.0,
+    "a": 100000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 9.795213436473598e-10
+   }
+  },
+  {
+   "id": "gamma_1e+08_-3",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 99970000.0,
+    "a": 100000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.0013487164491615506
+   }
+  },
+  {
+   "id": "gamma_1e+08_-1",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 99990000.0,
+    "a": 100000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.15865525352814383
+   }
+  },
+  {
+   "id": "gamma_1e+08_-0.01",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 99999900.0,
+    "a": 100000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.49602393977007736
+   }
+  },
+  {
+   "id": "gamma_1e+08_0",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 100000000.0,
+    "a": 100000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.5000132980760141
+   }
+  },
+  {
+   "id": "gamma_1e+08_0.01",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 100000100.0,
+    "a": 100000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.5040026523926943
+   }
+  },
+  {
+   "id": "gamma_1e+08_1",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 100010000.0,
+    "a": 100000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.8413447464717988
+   }
+  },
+  {
+   "id": "gamma_1e+08_3",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 100030000.0,
+    "a": 100000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.998648919898398
+   }
+  },
+  {
+   "id": "gamma_1e+08_6",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 100060000.0,
+    "a": 100000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.9999999990063015
+   }
+  },
+  {
+   "id": "gamma_1e+12_-6",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 999994000000.0,
+    "a": 1000000000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 9.86516761964555e-10
+   }
+  },
+  {
+   "id": "gamma_1e+12_-3",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 999997000000.0,
+    "a": 1000000000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.0013498862133920378
+   }
+  },
+  {
+   "id": "gamma_1e+12_-1",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 999999000000.0,
+    "a": 1000000000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.15865525393141672
+   }
+  },
+  {
+   "id": "gamma_1e+12_-0.01",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 999999990000.0,
+    "a": 1000000000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.4960107766461826
+   }
+  },
+  {
+   "id": "gamma_1e+12_0",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 1000000000000.0,
+    "a": 1000000000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.5000001329807602
+   }
+  },
+  {
+   "id": "gamma_1e+12_0.01",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 1000000010000.0,
+    "a": 1000000000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.5039894892754451
+   }
+  },
+  {
+   "id": "gamma_1e+12_1",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 1000001000000.0,
+    "a": 1000000000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.8413447460685832
+   }
+  },
+  {
+   "id": "gamma_1e+12_3",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 1000003000000.0,
+    "a": 1000000000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.9986500901500831
+   }
+  },
+  {
+   "id": "gamma_1e+12_6",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 1000006000000.0,
+    "a": 1000000000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.9999999990133415
+   }
+  },
+  {
+   "id": "gamma_1e+15_-6",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 999999810263340.4,
+    "a": 1000000000000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 9.86585400587627e-10
+   }
+  },
+  {
+   "id": "gamma_1e+15_-3",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 999999905131670.2,
+    "a": 1000000000000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.00134989766561915
+   }
+  },
+  {
+   "id": "gamma_1e+15_-1",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 999999968377223.4,
+    "a": 1000000000000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.15865525375304637
+   }
+  },
+  {
+   "id": "gamma_1e+15_-0.01",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 999999999683772.2,
+    "a": 1000000000000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.49601064809201145
+   }
+  },
+  {
+   "id": "gamma_1e+15_0",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 1000000000000000.0,
+    "a": 1000000000000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.5000000042052208
+   }
+  },
+  {
+   "id": "gamma_1e+15_0.01",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 1000000000316227.8,
+    "a": 1000000000000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.5039893603171688
+   }
+  },
+  {
+   "id": "gamma_1e+15_1",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 1000000031622776.6,
+    "a": 1000000000000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.8413447462469537
+   }
+  },
+  {
+   "id": "gamma_1e+15_3",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 1000000094868329.8,
+    "a": 1000000000000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.9986501015869284
+   }
+  },
+  {
+   "id": "gamma_1e+15_6",
+   "tier": "stress",
+   "inputs": {
+    "function": "gammaCDF",
+    "x": 1000000189736659.6,
+    "a": 1000000000000000.0,
+    "b": 1
+   },
+   "expected": {
+    "result": 0.9999999990134101
+   }
+  }
+ ],
+ "fit_cases": [
+  {
+   "id": "fit_around_2000",
+   "tier": "stress",
+   "inputs": {
+    "data": [
+     1950,
+     1987,
+     2024,
+     1960,
+     1997,
+     2034,
+     1970,
+     2007,
+     2044,
+     1980,
+     2017,
+     1953,
+     1990,
+     2027,
+     1963,
+     2000,
+     2037,
+     1973,
+     2010,
+     2047,
+     1983,
+     2020,
+     1956,
+     1993,
+     2030,
+     1966,
+     2003,
+     2040,
+     1976,
+     2013,
+     2050,
+     1986,
+     2023,
+     1959,
+     1996,
+     2033,
+     1969,
+     2006,
+     2043,
+     1979,
+     2016,
+     1952,
+     1989,
+     2026,
+     1962,
+     1999,
+     2036,
+     1972,
+     2009,
+     2046,
+     1982,
+     2019,
+     1955,
+     1992,
+     2029,
+     1965,
+     2002,
+     2039,
+     1975,
+     2012,
+     2049,
+     1985,
+     2022,
+     1958,
+     1995,
+     2032,
+     1968,
+     2005,
+     2042,
+     1978,
+     2015,
+     1951,
+     1988,
+     2025,
+     1961,
+     1998,
+     2035,
+     1971,
+     2008,
+     2045,
+     1981,
+     2018,
+     1954,
+     1991,
+     2028,
+     1964,
+     2001,
+     2038,
+     1974,
+     2011,
+     2048,
+     1984,
+     2021,
+     1957,
+     1994,
+     2031,
+     1967,
+     2004,
+     2041,
+     1977,
+     2014,
+     1950,
+     1987,
+     2024,
+     1960,
+     1997,
+     2034,
+     1970,
+     2007,
+     2044,
+     1980,
+     2017,
+     1953,
+     1990,
+     2027,
+     1963,
+     2000,
+     2037,
+     1973,
+     2010,
+     2047,
+     1983,
+     2020,
+     1956,
+     1993,
+     2030,
+     1966,
+     2003,
+     2040,
+     1976,
+     2013,
+     2050,
+     1986,
+     2023,
+     1959,
+     1996,
+     2033,
+     1969,
+     2006,
+     2043,
+     1979,
+     2016,
+     1952,
+     1989,
+     2026,
+     1962,
+     1999,
+     2036,
+     1972,
+     2009,
+     2046,
+     1982,
+     2019,
+     1955,
+     1992,
+     2029,
+     1965,
+     2002,
+     2039,
+     1975,
+     2012,
+     2049,
+     1985,
+     2022,
+     1958,
+     1995,
+     2032,
+     1968,
+     2005,
+     2042,
+     1978,
+     2015,
+     1951,
+     1988,
+     2025,
+     1961,
+     1998,
+     2035,
+     1971,
+     2008,
+     2045,
+     1981,
+     2018,
+     1954,
+     1991,
+     2028,
+     1964,
+     2001,
+     2038,
+     1974,
+     2011,
+     2048,
+     1984,
+     2021,
+     1957,
+     1994,
+     2031,
+     1967,
+     2004,
+     2041,
+     1977,
+     2014,
+     1950,
+     1987,
+     2024,
+     1960,
+     1997,
+     2034,
+     1970,
+     2007,
+     2044,
+     1980,
+     2017,
+     1953,
+     1990,
+     2027,
+     1963,
+     2000,
+     2037,
+     1973,
+     2010,
+     2047,
+     1983,
+     2020,
+     1956,
+     1993,
+     2030,
+     1966,
+     2003,
+     2040,
+     1976,
+     2013,
+     2050,
+     1986,
+     2023,
+     1959,
+     1996,
+     2033,
+     1969,
+     2006,
+     2043,
+     1979,
+     2016,
+     1952,
+     1989,
+     2026,
+     1962,
+     1999,
+     2036,
+     1972,
+     2009,
+     2046,
+     1982,
+     2019,
+     1955,
+     1992,
+     2029,
+     1965,
+     2002,
+     2039,
+     1975,
+     2012,
+     2049,
+     1985,
+     2022,
+     1958,
+     1995,
+     2032,
+     1968,
+     2005,
+     2042,
+     1978,
+     2015,
+     1951,
+     1988,
+     2025,
+     1961,
+     1998,
+     2035,
+     1971,
+     2008,
+     2045,
+     1981,
+     2018,
+     1954,
+     1991,
+     2028,
+     1964,
+     2001,
+     2038,
+     1974,
+     2011,
+     2048,
+     1984,
+     2021,
+     1957,
+     1994,
+     2031,
+     1967,
+     2004,
+     2041,
+     1977,
+     2014,
+     1950,
+     1987,
+     2024,
+     1960,
+     1997,
+     2034,
+     1970,
+     2007,
+     2044,
+     1980,
+     2017,
+     1953,
+     1990,
+     2027,
+     1963,
+     2000,
+     2037,
+     1973,
+     2010,
+     2047,
+     1983,
+     2020,
+     1956,
+     1993,
+     2030,
+     1966,
+     2003,
+     2040,
+     1976,
+     2013,
+     2050,
+     1986,
+     2023,
+     1959,
+     1996,
+     2033,
+     1969,
+     2006,
+     2043,
+     1979,
+     2016,
+     1952,
+     1989,
+     2026,
+     1962,
+     1999,
+     2036,
+     1972,
+     2009,
+     2046,
+     1982,
+     2019,
+     1955,
+     1992,
+     2029,
+     1965,
+     2002,
+     2039,
+     1975,
+     2012,
+     2049,
+     1985,
+     2022,
+     1958,
+     1995,
+     2032,
+     1968,
+     2005,
+     2042,
+     1978,
+     2015,
+     1951,
+     1988,
+     2025,
+     1961,
+     1998,
+     2035,
+     1971,
+     2008,
+     2045,
+     1981,
+     2018,
+     1954,
+     1991,
+     2028,
+     1964,
+     2001,
+     2038,
+     1974,
+     2011,
+     2048,
+     1984,
+     2021,
+     1957,
+     1994,
+     2031,
+     1967,
+     2004,
+     2041,
+     1977,
+     2014,
+     1950,
+     1987,
+     2024,
+     1960,
+     1997,
+     2034,
+     1970,
+     2007,
+     2044,
+     1980,
+     2017,
+     1953,
+     1990,
+     2027,
+     1963,
+     2000,
+     2037,
+     1973,
+     2010,
+     2047,
+     1983,
+     2020,
+     1956,
+     1993,
+     2030,
+     1966,
+     2003,
+     2040,
+     1976,
+     2013,
+     2050,
+     1986,
+     2023,
+     1959,
+     1996,
+     2033,
+     1969,
+     2006,
+     2043,
+     1979,
+     2016,
+     1952,
+     1989,
+     2026,
+     1962,
+     1999,
+     2036,
+     1972,
+     2009,
+     2046,
+     1982,
+     2019,
+     1955,
+     1992,
+     2029,
+     1965,
+     2002,
+     2039,
+     1975,
+     2012,
+     2049,
+     1985,
+     2022,
+     1958,
+     1995,
+     2032,
+     1968,
+     2005,
+     2042,
+     1978,
+     2015,
+     1951,
+     1988,
+     2025,
+     1961,
+     1998,
+     2035,
+     1971,
+     2008,
+     2045,
+     1981,
+     2018,
+     1954,
+     1991,
+     2028,
+     1964,
+     2001,
+     2038,
+     1974,
+     2011,
+     2048,
+     1984,
+     2021,
+     1957,
+     1994,
+     2031
+    ]
+   },
+   "expected": {
+    "Poisson": {
+     "chi2": 126.95203784074549,
+     "df": 131,
+     "p": 0.5837118576603323
+    },
+    "Binomial": {
+     "chi2": 299.79094833948784,
+     "df": 34,
+     "p": 2.766055883030955e-44
+    }
+   }
+  },
+  {
+   "id": "fit_around_1e7",
+   "tier": "stress",
+   "inputs": {
+    "data": [
+     9999990,
+     10000006,
+     10000001,
+     9999996,
+     9999991,
+     10000007,
+     10000002,
+     9999997,
+     9999992,
+     10000008,
+     10000003,
+     9999998,
+     9999993,
+     10000009,
+     10000004,
+     9999999,
+     9999994,
+     10000010,
+     10000005,
+     10000000,
+     9999995,
+     9999990,
+     10000006,
+     10000001,
+     9999996,
+     9999991,
+     10000007,
+     10000002,
+     9999997,
+     9999992,
+     10000008,
+     10000003,
+     9999998,
+     9999993,
+     10000009,
+     10000004,
+     9999999,
+     9999994,
+     10000010,
+     10000005,
+     10000000,
+     9999995,
+     9999990,
+     10000006,
+     10000001,
+     9999996,
+     9999991,
+     10000007,
+     10000002,
+     9999997,
+     9999992,
+     10000008,
+     10000003,
+     9999998,
+     9999993,
+     10000009,
+     10000004,
+     9999999,
+     9999994,
+     10000010,
+     10000005,
+     10000000,
+     9999995,
+     9999990,
+     10000006,
+     10000001,
+     9999996,
+     9999991,
+     10000007,
+     10000002,
+     9999997,
+     9999992,
+     10000008,
+     10000003,
+     9999998,
+     9999993,
+     10000009,
+     10000004,
+     9999999,
+     9999994,
+     10000010,
+     10000005,
+     10000000,
+     9999995,
+     9999990,
+     10000006,
+     10000001,
+     9999996,
+     9999991,
+     10000007,
+     10000002,
+     9999997,
+     9999992,
+     10000008,
+     10000003,
+     9999998,
+     9999993,
+     10000009,
+     10000004,
+     9999999,
+     9999994,
+     10000010,
+     10000005,
+     10000000,
+     9999995,
+     9999990,
+     10000006,
+     10000001,
+     9999996,
+     9999991,
+     10000007,
+     10000002,
+     9999997,
+     9999992,
+     10000008,
+     10000003,
+     9999998,
+     9999993,
+     10000009,
+     10000004,
+     9999999,
+     9999994,
+     10000010,
+     10000005,
+     10000000,
+     9999995,
+     9999990,
+     10000006,
+     10000001,
+     9999996,
+     9999991,
+     10000007,
+     10000002,
+     9999997,
+     9999992,
+     10000008,
+     10000003,
+     9999998,
+     9999993,
+     10000009,
+     10000004,
+     9999999,
+     9999994,
+     10000010,
+     10000005,
+     10000000,
+     9999995,
+     9999990,
+     10000006,
+     10000001,
+     9999996,
+     9999991,
+     10000007,
+     10000002,
+     9999997,
+     9999992,
+     10000008,
+     10000003,
+     9999998,
+     9999993,
+     10000009,
+     10000004,
+     9999999,
+     9999994,
+     10000010,
+     10000005,
+     10000000,
+     9999995,
+     9999990,
+     10000006,
+     10000001,
+     9999996,
+     9999991,
+     10000007,
+     10000002,
+     9999997,
+     9999992,
+     10000008,
+     10000003,
+     9999998,
+     9999993,
+     10000009,
+     10000004,
+     9999999,
+     9999994,
+     10000010,
+     10000005,
+     10000000,
+     9999995,
+     9999990,
+     10000006,
+     10000001,
+     9999996,
+     9999991,
+     10000007,
+     10000002,
+     9999997,
+     9999992,
+     10000008,
+     10000003,
+     9999998,
+     9999993,
+     10000009,
+     10000004,
+     9999999,
+     9999994,
+     10000010,
+     10000005,
+     10000000,
+     9999995,
+     9999990,
+     10000006,
+     10000001,
+     9999996,
+     9999991,
+     10000007,
+     10000002,
+     9999997,
+     9999992,
+     10000008,
+     10000003,
+     9999998,
+     9999993,
+     10000009,
+     10000004,
+     9999999,
+     9999994,
+     10000010,
+     10000005,
+     10000000,
+     9999995,
+     9999990,
+     10000006,
+     10000001,
+     9999996,
+     9999991,
+     10000007,
+     10000002,
+     9999997,
+     9999992,
+     10000008,
+     10000003,
+     9999998,
+     9999993,
+     10000009,
+     10000004,
+     9999999,
+     9999994,
+     10000010,
+     10000005,
+     10000000,
+     9999995,
+     9999990,
+     10000006,
+     10000001,
+     9999996,
+     9999991,
+     10000007,
+     10000002,
+     9999997,
+     9999992,
+     10000008,
+     10000003,
+     9999998,
+     9999993,
+     10000009,
+     10000004,
+     9999999,
+     9999994,
+     10000010,
+     10000005,
+     10000000,
+     9999995,
+     9999990,
+     10000006,
+     10000001,
+     9999996,
+     9999991,
+     10000007,
+     10000002,
+     9999997,
+     9999992,
+     10000008,
+     10000003,
+     9999998,
+     9999993,
+     10000009,
+     10000004,
+     9999999,
+     9999994,
+     10000010,
+     10000005,
+     10000000,
+     9999995,
+     9999990,
+     10000006,
+     10000001,
+     9999996,
+     9999991,
+     10000007,
+     10000002,
+     9999997,
+     9999992,
+     10000008,
+     10000003,
+     9999998,
+     9999993,
+     10000009,
+     10000004,
+     9999999,
+     9999994,
+     10000010,
+     10000005,
+     10000000,
+     9999995,
+     9999990,
+     10000006,
+     10000001,
+     9999996,
+     9999991,
+     10000007,
+     10000002,
+     9999997,
+     9999992,
+     10000008,
+     10000003,
+     9999998,
+     9999993,
+     10000009,
+     10000004,
+     9999999,
+     9999994,
+     10000010,
+     10000005,
+     10000000,
+     9999995,
+     9999990,
+     10000006,
+     10000001,
+     9999996,
+     9999991,
+     10000007,
+     10000002,
+     9999997,
+     9999992,
+     10000008,
+     10000003,
+     9999998,
+     9999993,
+     10000009,
+     10000004,
+     9999999,
+     9999994,
+     10000010,
+     10000005,
+     10000000,
+     9999995,
+     9999990,
+     10000006,
+     10000001,
+     9999996,
+     9999991,
+     10000007,
+     10000002,
+     9999997,
+     9999992,
+     10000008,
+     10000003,
+     9999998,
+     9999993,
+     10000009,
+     10000004,
+     9999999,
+     9999994,
+     10000010,
+     10000005,
+     10000000,
+     9999995,
+     9999990,
+     10000006,
+     10000001,
+     9999996,
+     9999991,
+     10000007,
+     10000002,
+     9999997,
+     9999992,
+     10000008,
+     10000003,
+     9999998,
+     9999993,
+     10000009,
+     10000004,
+     9999999,
+     9999994,
+     10000010,
+     10000005,
+     10000000,
+     9999995,
+     9999990
+    ]
+   },
+   "expected": {
+    "Poisson": {
+     "chi2": 0.0,
+     "df": 1,
+     "p": 1.0
+    },
+    "Binomial": {
+     "chi2": 536.6930281849596,
+     "df": 15,
+     "p": 9.62917136925671e-105
+    }
+   }
+  }
+ ]
+}
