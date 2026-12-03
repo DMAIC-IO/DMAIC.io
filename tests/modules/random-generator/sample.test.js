@@ -11,6 +11,7 @@ import { descriptiveStats } from '../../../js/engines/normality-test-engine.js';
 import {
   samplesOf, summaryOf, effectiveSeed, generateAttributive, attrProbabilities, frequency, frequencyShares, DEFAULT_SEED,
 } from '../../../js/modules/random-generator/domain/sample.js';
+import { fmtStat } from '../../../js/modules/random-generator/viewmodel/present.js';
 import { State } from '../../../js/modules/random-generator/domain/model.js';
 
 /** Ein Stand wie das Model ihn hält. @param {object} over */
@@ -108,6 +109,15 @@ suite('random-generator Werte — Zusammenfassung', () => {
       min: ds.min, max: ds.max, skewness: ds.skewness, kurtosis: ds.kurtosis,
     });
     assertEqual(summaryOf(values, false).mean.toFixed(4), '4.9574');
+  });
+
+  test('ein Wert oder lauter gleiche: was nicht definiert ist, ist leer und steht als Strich', () => {
+    assertDeepEqual(summaryOf([5], false), { n: 1, mean: 5, sd: null, median: 5, min: 5, max: 5, skewness: null, kurtosis: null });
+    assertDeepEqual(summaryOf([0.1, 0.1, 0.1], false).skewness, null);
+    assertEqual(summaryOf([3, 3], false).sd, 0);
+    assertEqual(fmtStat(null, 'de'), '–');
+    assertEqual(fmtStat(NaN, 'de'), '–');
+    assertEqual(fmtStat(0, 'de'), '0,0000');
   });
 
   test('attributiv: n und Häufigkeiten mit Anteil, ohne Werte null', () => {

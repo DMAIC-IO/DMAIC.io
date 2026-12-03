@@ -68,7 +68,7 @@
   },
   "asyncTasks": {
     "analysis": {
-      "help": "Computes chart groups and variance components from the selected columns; it runs on its own after every change to columns, model form or estimator and after changes in the worksheet (coalesced, 120 ms delay). Without a measurement column, with fewer than two filled factor rows, with an invalid design or without usable data the task yields `{ result, error, message }`: `value.result` is then null, `value.error` names the reason (`errNeedFactors`, `errNoData` or `errCompute`) and `value.message` the translated text; if the computation throws, the failure appears in `asyncTasks.analysis.error`."
+      "help": "Computes chart groups and variance components from the selected columns; it runs on its own after every change to columns, model form or estimator and after changes in the worksheet (coalesced, 120 ms delay). Without a measurement column, with fewer than two filled factor rows, with an invalid design or without usable data the task yields `{ result, error, message }`: `value.result` is then null, `value.error` names the reason (`errNeedFactors`, `errNoData` or `errCompute`) and `value.message` the English message of the computation for `errCompute`, otherwise null; if the computation throws, the failure appears in `asyncTasks.analysis.error`."
     }
   },
   "types": {
@@ -133,7 +133,7 @@
       "variance": "The estimated variance component σ² of the term, column Variance, never negative. ANOVA solves the equations of the expected mean squares and sets a negative solution to 0; REML estimates the components iteratively and also bounds them at 0 or above.",
       "sd": "The standard deviation of the term, column StDev: √σ², in the unit of the measurements.",
       "percent": "The share of the total variance, column Share %: σ² of the term divided by the total variance times 100, one decimal; 0 when the total variance is 0. The tile Largest share shows the largest share, residual included, its subline names the term.",
-      "clamped": "Whether the estimate was set to 0: true when ANOVA produced a negative variance; the row then carries “clamped to 0” and a note appears under the table. Always false for REML."
+      "clamped": "Whether the estimate was set to 0: true when ANOVA produced a negative variance; a note then appears under the table. Always false for REML."
     }
   }
 }

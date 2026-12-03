@@ -207,7 +207,9 @@ suite('pie-chart: Viewmodel im Browser', () => {
     const h = await mount(stored({ datasets: [{ value: ref('cl'), label: null }] }));
     const vm = h.vm();
     assertDeepEqual(vm.pieChart.slices.map((s) => [s.name, s.value]), [['Kratzer', 2], ['Risse', 1], ['Sonstige', 1]]);
-    assertEqual(h.container.querySelector('[data-ref="error-box"]'), null);
+    const box = h.container.querySelector('[data-ref="error-box"]');
+    assertEqual(box.textContent, '');
+    assertEqual(box.style.display, 'none');
   });
 
   test('ohne Spalte: Platzhalter ohne Text, kein Diagramm, stats null', async () => {
@@ -221,6 +223,18 @@ suite('pie-chart: Viewmodel im Browser', () => {
     assertEqual(ph.textContent.trim(), '');
     assertEqual(h.container.querySelector('[data-ref="chart-area"]'), null);
     assertEqual(h.charts.length, 0);
+  });
+
+  test('text values with a grouping: no chart, the reason stands under the columns until it is fixed', async () => {
+    const h = await mount(stored({ datasets: [{ value: ref('cl'), label: ref('cl') }] }));
+    const box = () => h.container.querySelector('[data-ref="error-box"]');
+    assertEqual(h.vm().hasSlices, false);
+    assertEqual(box().textContent, tr('errNoNumbers'));
+    assertTrue(box().style.display !== 'none', 'error hidden');
+    h.vm().model.datasets = [{ value: ref('cl'), label: null }];
+    await settle();
+    assertEqual(h.vm().hasSlices, true);
+    assertEqual(box().textContent, '');
   });
 
   for (const [slot, col] of [['value', 'cv'], ['label', 'cl']]) {

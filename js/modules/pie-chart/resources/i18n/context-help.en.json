@@ -5,8 +5,8 @@
       "help": "The row with the value column and the optional label column, each column described individually under keys. The value column is required for a chart. To clear, set one empty row ([{ value: null, label: null }]); [] is rejected.",
       "value": {
         "label": "V",
-        "title": "Value column (numeric)",
-        "help": "The value column (slot value); the slices are made from it. Required, empty until one is chosen."
+        "title": "Value column (numbers with a grouping, otherwise text as well)",
+        "help": "The value column (slot value); the slices are made from it. With a label column only numbers from 0 up count, without one every value, text included. Required, empty until one is chosen."
       },
       "label": {
         "label": "G",

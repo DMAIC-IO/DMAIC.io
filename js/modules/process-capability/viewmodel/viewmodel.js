@@ -9,7 +9,7 @@
 import { createModule } from '../../../core/template-module.js';
 import { setFields } from '../../../core/model.js';
 import { columnOptions, sourceColumns } from '../../../core/source-columns.js';
-import { formatNumber } from '../../../core/number-format.js';
+import { formatNumber, roundTo } from '../../../core/number-format.js';
 import { SUBGROUP_METHODS } from '../../../engines/sigma-within-engine.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
@@ -102,7 +102,7 @@ export default createModule({
         const active = this.activeMethod;
         return this.methodKeys.map((key) => ({ value: key, label: this.methodName(key), selected: key === active }));
       },
-      /** Hinweis zu Schätzer oder ID-Spalte, übersetzt; leer ohne. */
+      /** Grund für ein fehlendes Ergebnis oder Hinweis zu Schätzer und Konfidenz, übersetzt; leer ohne. */
       get withinHint() { return this.analysis?.hint ?? ''; },
 
       /** Gibt es ein Arbeitsblatt im Projekt? */
@@ -165,7 +165,7 @@ export default createModule({
       ciLabel(ci) {
         const r = this.result;
         if (!ci || !r) return '';
-        return `${this.t('ci')} ${Math.round(r.confidence * 100)}%: [${fmt(ci[0])}; ${fmt(ci[1])}]`;
+        return `${this.t('ci')} ${formatNumber(roundTo(r.confidence * 100, 6), ctx.i18n.getLanguage())}%: [${fmt(ci[0])}; ${fmt(ci[1])}]`;
       },
 
       /**

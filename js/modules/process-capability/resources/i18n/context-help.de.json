@@ -13,7 +13,7 @@
         "help": "Die obere Spezifikationsgrenze, Beschriftung „OSG (USL)“, als Zahl. Leer heißt: keine obere Grenze, dann fehlen CPU, PPU und alle Anteile über OSG. Mindestens eine der beiden Grenzen muss gesetzt sein, und OSG muss über USG liegen, sonst gibt es kein Ergebnis."
       },
       "confidence": {
-        "help": "Das Konfidenzniveau der Intervalle in Prozent, Beschriftung „Konfidenz (KI) (%)“, voreingestellt das Konfidenzniveau der Einstellungen, sonst 95. Ein Wert außerhalb von 50 bis 99,99 wird beim Rechnen auf diesen Bereich begrenzt; ein leeres Feld rechnet mit 95."
+        "help": "Das Konfidenzniveau der Intervalle in Prozent, Beschriftung „Konfidenz (KI) (%)“, voreingestellt das Konfidenzniveau der Einstellungen, sonst 95. Jeder Wert über 0 und unter 100 gilt; ab 100 rechnet das Modul mit 99,99 und sagt es. Ein leeres Feld rechnet mit 95."
       },
       "subgroupMode": {
         "help": "Woher die Untergruppen kommen, Beschriftung „Untergruppen“: „Feste Größe“ teilt die Werte der Reihe nach in Gruppen gleicher Größe, „Spalte mit IDs“ gruppiert nach einer zweiten Spalte mit Untergruppen-IDs. „Spalte mit IDs“ ist nur wählbar, solange keine Beispieldaten geladen sind. Die Untergruppen bestimmen, welche Schätzer für σ innerhalb zur Wahl stehen."
@@ -41,7 +41,7 @@
       "help": "Die Einstellungen des Histogramm-Editors (Titel, Achsen, Bezugslinien, Darstellung)."
     },
     "analysis": {
-      "help": "Die Fähigkeitsanalyse zum Stand von Eingaben und Daten: result (das Ergebnis oder null), methods (die für die Daten wählbaren Schätzer), method (der verwendete), hint (ein Hinweis zu Schätzer oder Untergruppenspalte als Text in der aktiven Sprache oder null) und empty (weder Messwertspalte noch Beispieldaten gesetzt). result ist null, solange keine Daten gewählt sind, keine Grenze eingetragen ist, die obere Grenze die untere nicht übersteigt, weniger als 2 Werte vorliegen, der Schätzer sich nicht berechnen lässt oder im Spaltenmodus keine passende Untergruppenspalte gewählt ist."
+      "help": "Die Fähigkeitsanalyse zum Stand von Eingaben und Daten: result (das Ergebnis oder null), methods (die für die Daten wählbaren Schätzer), method (der verwendete), hint (der Grund, warum es kein Ergebnis gibt, oder ein Hinweis zum Ergebnis, als Text in der aktiven Sprache oder null) und empty (weder Messwertspalte noch Beispieldaten gesetzt). result ist null, solange keine Daten gewählt sind, keine Grenze eingetragen ist, die obere Grenze die untere nicht übersteigt, weniger als 2 Werte vorliegen, die Werte keine Streuung zeigen oder σ innerhalb 0 ist, der Schätzer sich nicht berechnen lässt oder im Spaltenmodus keine passende Untergruppenspalte gewählt ist."
     },
     "activeParams": {
       "help": "Die Schlüssel von params, die im aktuellen Stand wirken."
@@ -87,7 +87,7 @@
       "target": "Der Sollwert, Beschriftung „Sollwert“, als Zahl. Er rechnet in keinen Index ein; die Tabelle zeigt ihn, und fehlt er, steht dort bei zwei Grenzen die Toleranzmitte (OSG + USG)/2. Leer ist erlaubt.",
       "usl": "Die obere Spezifikationsgrenze, Beschriftung „OSG (USL)“, als Zahl. Leer heißt: keine obere Grenze, dann fehlen CPU, PPU und alle Anteile über OSG. Mindestens eine der beiden Grenzen muss gesetzt sein, und OSG muss über USG liegen, sonst gibt es kein Ergebnis.",
       "unit": "Die Einheit der Messwerte, Beschriftung „Einheit“, voreingestellt mm. Sie steht hinter den Werten der Kenngrößentabelle und rechnet nicht mit.",
-      "confidence": "Das Konfidenzniveau der Intervalle in Prozent, Beschriftung „Konfidenz (KI) (%)“, voreingestellt das Konfidenzniveau der Einstellungen, sonst 95. Ein Wert außerhalb von 50 bis 99,99 wird beim Rechnen auf diesen Bereich begrenzt; ein leeres Feld rechnet mit 95.",
+      "confidence": "Das Konfidenzniveau der Intervalle in Prozent, Beschriftung „Konfidenz (KI) (%)“, voreingestellt das Konfidenzniveau der Einstellungen, sonst 95. Jeder Wert über 0 und unter 100 gilt; ab 100 rechnet das Modul mit 99,99 und sagt es. Ein leeres Feld rechnet mit 95.",
       "subgroupMode": "Woher die Untergruppen kommen, Beschriftung „Untergruppen“: „Feste Größe“ teilt die Werte der Reihe nach in Gruppen gleicher Größe, „Spalte mit IDs“ gruppiert nach einer zweiten Spalte mit Untergruppen-IDs. „Spalte mit IDs“ ist nur wählbar, solange keine Beispieldaten geladen sind. Die Untergruppen bestimmen, welche Schätzer für σ innerhalb zur Wahl stehen.",
       "subgroupSize": "Die feste Untergruppengröße, Beschriftung „Untergruppengröße“, ganze Zahl ab 1, voreingestellt 1. Bei 1 sind es Einzelwerte, und σ innerhalb kommt standardmäßig aus der mittleren gleitenden Spannweite (wählbar sind auch der Median der gleitenden Spannweite und die Wurzel aus MSSD); ab 2 gelten die Untergruppen-Schätzer. Nur im Modus „Feste Größe“ einstellbar.",
       "withinMethod": "Der Schätzer für σ innerhalb, aus dem Cp, Cpk, CPL und CPU rechnen. Leer heißt automatische Wahl: bei Einzelwerten die mittlere gleitende Spannweite, bei Untergruppen die gepoolte Standardabweichung. Bei Einzelwerten stehen mittlere gleitende Spannweite, Median der gleitenden Spannweite und Wurzel aus MSSD zur Wahl, bei Untergruppen gepoolte Standardabweichung, R̄/d2 und S̄/c4. Passt ein gespeicherter Schätzer nicht zu den Daten, gilt der automatische, und ein Hinweis nennt das.",
@@ -102,7 +102,7 @@
       "sigmaOverall": "Die Gesamtstreuung, gleich s: die Standardabweichung aller Messwerte mit Teiler n − 1. Sie steht hier ein zweites Mal als Gegenstück zu σ innerhalb.",
       "withinMethod": "Der Schätzer, der für σ innerhalb tatsächlich benutzt wurde: gepoolte Standardabweichung, R̄/d2, S̄/c4, mittlere gleitende Spannweite, Median der gleitenden Spannweite oder Wurzel aus MSSD. Bei automatischer Wahl oder einem nicht passenden gespeicherten Schätzer steht hier der automatische.",
       "withinDf": "Die Freiheitsgrade ν des Schätzers für σ innerhalb, die das Konfidenzintervall von Cp und Cpk nutzt: gepoolt Σ(nᵢ − 1) über die Untergruppen mit mindestens 2 Werten, R̄/d2 0,9 · k · (n̄ − 1), S̄/c4 f(n̄) · k · (n̄ − 1) mit einem Tabellenfaktor f, die Schätzer über gleitende Spannweiten die Zahl der Spannweiten, Wurzel aus MSSD n − 1. Bei R̄/d2 und S̄/c4 kann ν gebrochen sein.",
-      "subgroupSize": "Die feste Untergruppengröße, mit der gerechnet wurde. Im Modus „Spalte mit IDs“ steht hier 1, obwohl die Untergruppen aus der Spalte kommen; ihre Zahl und mittlere Größe stehen bei der Untergruppenzahl und der mittleren Untergruppengröße.",
+      "subgroupSize": "Die feste Untergruppengröße, mit der gerechnet wurde. Im Modus „Spalte mit IDs“ leer, weil die Untergruppen aus der Spalte kommen; ihre Zahl und mittlere Größe stehen bei der Untergruppenzahl und der mittleren Untergruppengröße.",
       "xmin": "Der kleinste Messwert, Beschriftung „Minimum“.",
       "xmax": "Der größte Messwert, Beschriftung „Maximum“.",
       "subgroupCount": "Die Zahl k der Untergruppen mit mindestens 2 Werten, bei Einzelwerten die Zahl der Werte. Sie geht in die Freiheitsgrade des Schätzers ein.",
@@ -129,7 +129,7 @@
       "CpkCI": "Das Konfidenzintervall von Cpk als Paar aus unterer und oberer Grenze, nach Bissell als Normalnäherung: Cpk ± z · SE mit SE = √(1/(9n) + Cpk²/(2ν)), ν die Freiheitsgrade des Schätzers für σ innerhalb. Leer, wenn der Schätzer keine Freiheitsgrade hat.",
       "PpCI": "Das Konfidenzintervall von Pp als Paar aus unterer und oberer Grenze, über die χ²-Verteilung mit n − 1 Freiheitsgraden. Leer, wenn Pp fehlt.",
       "PpkCI": "Das Konfidenzintervall von Ppk als Paar aus unterer und oberer Grenze, nach Bissell als Normalnäherung mit n − 1 Freiheitsgraden: Ppk ± z · √(1/(9n) + Ppk²/(2(n − 1))).",
-      "confidence": "Das Konfidenzniveau der vier Intervalle als Anteil, zum Beispiel 0,95; die Eingabe steht in Prozent und wird auf 50 bis 99,99 % begrenzt. Die Kacheln zeigen es gerundet in Prozent.",
+      "confidence": "Das Konfidenzniveau der vier Intervalle als Anteil, zum Beispiel 0,95; die Eingabe steht in Prozent, und auch die Kacheln zeigen es in Prozent.",
       "ppmAboveUsl": "Der erwartete Anteil über OSG nach dem Modell gesamt, Normalverteilung mit x̄ und s, in PPM (Teile je Million), Spalte „> USL“ der Zeile „Erwartet gesamt“. Leer ohne obere Grenze.",
       "ppmBelowLsl": "Der erwartete Anteil unter USG nach dem Modell gesamt, Normalverteilung mit x̄ und s, in PPM (Teile je Million), Spalte „< LSL“ der Zeile „Erwartet gesamt“. Leer ohne untere Grenze.",
       "ppmTotal": "Der erwartete Anteil außerhalb beider Grenzen nach dem Modell gesamt, Normalverteilung mit x̄ und s, in PPM: Summe aus unter USG und über OSG. Kachel „PPM (Fehlerhaft)“ und Spalte „Gesamt“ der Zeile „Erwartet gesamt“; die Kachel nennt darunter die beobachtete und die erwartete Zahl innerhalb.",
@@ -151,7 +151,7 @@
       "result": "Das Fähigkeitsergebnis, jede Kennzahl unter keys einzeln beschrieben; null, solange die Eingaben nicht reichen.",
       "methods": "Die Schätzer für σ innerhalb, die zu den Daten passen.",
       "method": "Der Schätzer, mit dem gerechnet wird: der gespeicherte, wenn er passt, sonst der Standard der Daten.",
-      "hint": "Ein Hinweis zu Schätzer oder Untergruppenspalte als Text in der aktiven Sprache, null ohne: der gespeicherte Schätzer passt nicht zu den Daten und es wird mit einem anderen gerechnet, es gibt keine passende Spalte mit Untergruppen-IDs, oder der Schätzer lässt sich für diese Daten nicht berechnen.",
+      "hint": "Ein Hinweis als Text in der aktiven Sprache, null ohne. Ohne Ergebnis nennt er den Grund: keine Grenze, OSG nicht über USG, zu wenige Werte, keine Streuung, keine passende Spalte mit Untergruppen-IDs oder ein Schätzer, der sich für diese Daten nicht berechnen lässt. Mit Ergebnis sagt er, dass mit einem anderen als dem gespeicherten Schätzer oder mit einem anderen Konfidenzniveau gerechnet wurde.",
       "empty": "Ob weder eine Messwertspalte noch Beispieldaten gesetzt sind."
     },
     "PickableColumns": {

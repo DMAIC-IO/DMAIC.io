@@ -196,8 +196,8 @@ suite('Multi-Vari Viewmodel — Fehlertext', () => {
     assertEqual(errorTextOf({ result: null, error: null, message: null }, null, t), '');
     assertEqual(errorTextOf({ result: null, error: 'errNeedFactors', message: null }, null, t), 'errNeedFactors');
     assertEqual(errorTextOf({ result: null, error: 'errNoData', message: null }, null, t), 'errNoData');
-    // Gruppierung wirft: die Meldung der Engine steht allein da.
-    assertEqual(errorTextOf({ result: null, error: 'errCompute', message: 'kaputt' }, null, t), 'kaputt');
+    // Gruppierung wirft: auch dann steht der übersetzte Satz um die Meldung der Engine.
+    assertEqual(errorTextOf({ result: null, error: 'errCompute', message: 'kaputt' }, null, t), 'errCompute{"msg":"kaputt"}');
     // Zerlegung scheitert, das Ergebnis bleibt: errCompute mit der Meldung.
     assertEqual(errorTextOf({ result: resultWith(1), error: 'errCompute', message: 'singulär' }, null, t), 'errCompute{"msg":"singulär"}');
     // Der Lauf selbst wirft.
@@ -249,6 +249,14 @@ suite('multi-vari: Zahlen nach App-Sprache', () => {
     assertEqual(en.totalVariance, '4.0000');
     assertEqual(en.largestPercent, '87.7 %');
     assertTrue(en.interpretation.includes('87.7'));
+  });
+
+  test('vcView: ohne Streuung kein größter Anteil, der Satz sagt es', () => {
+    const terms = ['A', 'Error'].map((id) => ({ id, label: id, percent: 0, variance: 0 }));
+    const view = vcView({ vc: { totalVariance: 0, terms } }, t, 'de');
+    assertEqual(view.largest, null);
+    assertEqual(view.interpretation, 'interpretationNone');
+    assertEqual(vcView({ vc: null }, t, 'de').interpretation, '');
   });
 });
 

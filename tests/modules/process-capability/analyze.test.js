@@ -57,12 +57,45 @@ suite('process-capability domain — analyze', () => {
     assertTrue(JSON.stringify(a90.result) !== JSON.stringify(a95.result));
   });
 
-  test('confidence is clamped to 50 … 99.99 percent', () => {
-    const conf = (c) => analyze(modelOf({ embeddedValues: VALS, params: { lsl: 9.5, usl: 10.5, confidence: c } }), noColumn).result.confidence;
-    assertTrue(Math.abs(conf(99.999) - 0.9999) < 1e-12);
-    assertEqual(conf(10), 0.5);
-    assertEqual(conf(90), 0.9);
-    assertEqual(conf(null), 0.95);
+  test('every confidence level between 0 and 100 percent is used as entered', () => {
+    const at = (c) => analyze(modelOf({ embeddedValues: VALS, params: { lsl: 9.5, usl: 10.5, confidence: c } }), noColumn);
+    for (const c of [10, 49.9, 90, 99.999]) {
+      assertTrue(Math.abs(at(c).result.confidence - c / 100) < 1e-12, String(c));
+      assertEqual(at(c).hint, null);
+    }
+    assertEqual(at(null).result.confidence, 0.95);
+  });
+
+  test('a confidence level from 100 percent up computes with 99.99 and says so', () => {
+    for (const c of [100, 150]) {
+      const a = analyze(modelOf({ embeddedValues: VALS, params: { lsl: 9.5, usl: 10.5, confidence: c } }), noColumn);
+      assertTrue(Math.abs(a.result.confidence - 0.9999) < 1e-12);
+      assertDeepEqual(a.hint, { key: 'confidenceHint', params: {} });
+    }
+  });
+
+  test('a missing result always has a reason: limits, their order, number of values, no spread', () => {
+    const hint = (params, embeddedValues = VALS) => {
+      const a = analyze(modelOf({ embeddedValues, params }), noColumn);
+      assertEqual(a.result, null);
+      return a.hint;
+    };
+    assertDeepEqual(hint({}), { key: 'errNoLimits', params: {} });
+    assertDeepEqual(hint({ lsl: 80, usl: 70 }), { key: 'errUslLeqLsl', params: {} });
+    assertDeepEqual(hint({ lsl: 70, usl: 70 }), { key: 'errUslLeqLsl', params: {} });
+    assertDeepEqual(hint({ lsl: 9 }, [10]), { key: 'errTooFewValues', params: { n: 1 } });
+    assertDeepEqual(hint({ lsl: 9, usl: 11 }, [0.1, 0.1, 0.1]), { key: 'errNoSpread', params: {} });
+  });
+
+  test('σ within of 0 although the values differ → no indices, the hint names the estimator as the cause', () => {
+    const embeddedValues = [5, 5, 5, 5, 6, 6, 6, 6];
+    const at = (withinMethod) => analyze(modelOf({ embeddedValues, params: { lsl: 1, usl: 9, withinMethod } }), noColumn);
+    assertDeepEqual(at('medianMR').hint, { key: 'errNoWithinSpread', params: {} });
+    assertEqual(at('medianMR').result, null);
+    assertTrue(Number.isFinite(at('averageMR').result.Cpk));
+    // Pooled over constant subgroups: the mean of three 0.1 is not exactly 0.1.
+    const groups = analyze(modelOf({ embeddedValues: [0.1, 0.1, 0.1, 0.7, 0.7, 0.7], params: { lsl: 0, usl: 1, subgroupSize: 3 } }), noColumn);
+    assertDeepEqual(groups.hint, { key: 'errNoWithinSpread', params: {} });
   });
 
   test('one-sided limit: Cp is null, Cpk is computed', () => {
@@ -93,6 +126,8 @@ suite('process-capability domain — analyze', () => {
     }), readOf({ c: VALS, g: ids }));
     assertEqual(a.method, 'pooled');
     assertEqual(a.result.n, VALS.length);
+    assertEqual(a.result.subgroupSize, null, 'no fixed size in column mode');
+    assertEqual(a.result.nBar, 2);
   });
 
   test('a referenced column that cannot be read gives no result and no throw', () => {

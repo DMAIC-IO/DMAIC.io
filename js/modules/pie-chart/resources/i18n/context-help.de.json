@@ -5,8 +5,8 @@
       "help": "Die Zeile mit der Wertespalte und der optionalen Beschriftungsspalte, jede Spalte unter keys einzeln beschrieben. Die Wertespalte ist für ein Diagramm Pflicht. Leeren geht über eine leere Zeile ([{ value: null, label: null }]), [] wird abgelehnt.",
       "value": {
         "label": "V",
-        "title": "Werte-Spalte (numerisch)",
-        "help": "Die Wertespalte (Slot value); aus ihr werden die Segmente. Pflicht, leer, solange keine gewählt ist."
+        "title": "Werte-Spalte (mit Gruppierung Zahlen, sonst auch Text)",
+        "help": "Die Wertespalte (Slot value); aus ihr werden die Segmente. Mit Beschriftungsspalte zählen nur Zahlen ab 0, ohne sie jeder Wert, auch Text. Pflicht, leer, solange keine gewählt ist."
       },
       "label": {
         "label": "G",

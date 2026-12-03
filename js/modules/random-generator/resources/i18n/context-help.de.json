@@ -346,12 +346,12 @@
     "Generated": {
       "n": "n: die Zahl der erzeugten Werte, gleich der eingestellten Anzahl (n).",
       "mean": "Mittelwert x̄ = Σx / n, die Summe der erzeugten Werte geteilt durch ihre Anzahl. Nur bei stetigen und diskreten Verteilungen.",
-      "sd": "Std.Abw. s = √(Σ(x − x̄)² / (n − 1)), die Stichproben-Streuung der erzeugten Werte mit dem Nenner n − 1. Bei nur einem gezogenen Wert nicht definiert: das Ergebnis ist dann leer. Nur bei stetigen und diskreten Verteilungen.",
+      "sd": "Std.Abw. s = √(Σ(x − x̄)² / (n − 1)), die Stichproben-Streuung der erzeugten Werte mit dem Nenner n − 1. Bei nur einem gezogenen Wert nicht definiert: das Ergebnis ist dann leer, die Karte zeigt „–“. Nur bei stetigen und diskreten Verteilungen.",
       "median": "Median: der mittlere Wert der aufsteigend sortierten erzeugten Werte, bei gerader Anzahl der Mittelwert der beiden mittleren. Nur bei stetigen und diskreten Verteilungen.",
       "min": "Min: der kleinste der erzeugten Werte. Nur bei stetigen und diskreten Verteilungen.",
       "max": "Max: der größte der erzeugten Werte. Nur bei stetigen und diskreten Verteilungen.",
-      "skewness": "Schiefe g₁ = m₃ / m₂^1,5 mit den zentrierten Momenten m₂ = Σ(x − x̄)² / n und m₃ = Σ(x − x̄)³ / n (Nenner n, nicht korrigiert). Positiv: der lange Ausläufer liegt rechts, negativ: links; 0 bei symmetrischen Werten. Nur bei stetigen und diskreten Verteilungen.",
-      "kurtosis": "Kurtosis als Exzess: m₄ / m₂² − 3 mit m₂ = Σ(x − x̄)² / n und m₄ = Σ(x − x̄)⁴ / n (Nenner n, nicht korrigiert). 0 entspricht der Normalverteilung, positiv heißt spitzer mit schweren Rändern, negativ flacher. Nur bei stetigen und diskreten Verteilungen.",
+      "skewness": "Schiefe g₁ = m₃ / m₂^1,5 mit den zentrierten Momenten m₂ = Σ(x − x̄)² / n und m₃ = Σ(x − x̄)³ / n (Nenner n, nicht korrigiert). Positiv: der lange Ausläufer liegt rechts, negativ: links; 0 bei symmetrischen Werten. Bei lauter gleichen Werten nicht definiert: dann leer, die Karte zeigt „–“. Nur bei stetigen und diskreten Verteilungen.",
+      "kurtosis": "Kurtosis als Exzess: m₄ / m₂² − 3 mit m₂ = Σ(x − x̄)² / n und m₄ = Σ(x − x̄)⁴ / n (Nenner n, nicht korrigiert). 0 entspricht der Normalverteilung, positiv heißt spitzer mit schweren Rändern, negativ flacher. Bei lauter gleichen Werten nicht definiert: dann leer, die Karte zeigt „–“. Nur bei stetigen und diskreten Verteilungen.",
       "frequency": "Die Häufigkeit je Kategorie, absteigend nach Anzahl sortiert; jeder Eintrag nennt Name und Anzahl. Die Karte „Kategorien“ zählt die Einträge, die Karte „Häufigstes“ nennt den ersten. Nur bei der attributiven Verteilung."
     },
     "FrequencyRow": {

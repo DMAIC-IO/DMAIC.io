@@ -21,7 +21,7 @@
         {
           "type": "definition",
           "term": "Color scale",
-          "content": "The accent color scales linearly from light (smallest value) to dark (largest value). Cells without data appear neutral gray. Hotspots and cold spots stand out instantly, while the exact numbers shown inside the cells (toggle in the editor) preserve quantitative readability."
+          "content": "The color follows the value linearly from the smallest to the largest. The default is Viridis: dark purple for small, light yellow for large values. The chart editor offers other scales under “Color scheme”. With a value column, cells without data appear neutral gray; in frequency mode they show 0 in its color. Hotspots and cold spots stand out instantly, while the exact numbers shown inside the cells (toggle in the editor) preserve quantitative readability."
         },
         {
           "type": "paragraph",
@@ -35,7 +35,7 @@
         {
           "type": "definition",
           "term": "Don't ignore empty cells",
-          "content": "In frequency mode an empty cell means \"this combination never occurs\". In mean mode it means \"no V values for this combination\". Both are informative — don't overlook empty cells, ask why no observations exist."
+          "content": "In frequency mode a 0 means \"this combination never occurs\". With a value column an empty cell means \"no V values for this combination\". Both are informative — don't overlook empty cells, ask why no observations exist."
         },
         {
           "type": "definition",
@@ -45,7 +45,7 @@
         {
           "type": "definition",
           "term": "Mean vs. sum",
-          "content": "With a V slot the module offers mean or sum. For rates (defect rate per category) use \"mean\"; for volumes (total scrap per category) use \"sum\". The wrong choice misleads — check the cell labels: \"Mean of …\" or \"Sum of …\"."
+          "content": "With a V slot the module offers mean or sum. For rates (defect rate per category) use \"mean\"; for volumes (total scrap per category) use \"sum\". The wrong choice misleads — the tooltip of each cell names it: \"Mean of …\" or \"Sum of …\"."
         },
         {
           "type": "definition",

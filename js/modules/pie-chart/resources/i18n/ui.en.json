@@ -8,5 +8,6 @@
   "statName": "Category",
   "statValue": "Value",
   "statPercent": "Share",
-  "statTotal": "Total"
+  "statTotal": "Total",
+  "errNoNumbers": "With a grouping the value column needs numbers from 0 up. Without one the chart counts how often each value occurs."
 }

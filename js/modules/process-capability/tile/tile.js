@@ -22,7 +22,7 @@ const PPM_FIELD = { overall: 'ppmTotal', within: 'ppmWithinTotal', observed: 'pp
 const CPK_MODIFIER = { pass: 'ok', warn: 'warn', fail: 'bad' };
 
 /**
- * Feste Nachkommastellen in der App-Sprache, `—` ohne endlichen Wert (etwa Cp bei Streuung 0).
+ * Feste Nachkommastellen in der App-Sprache, `—` ohne endlichen Wert.
  * @param {any} v @param {number} d @param {string} lang @returns {string}
  */
 const fmt = (v, d, lang) => (Number.isFinite(v) ? fixed(v, d, lang) : '—');
@@ -48,7 +48,7 @@ export default createTile({
         if (!a || a.empty) return ctx.i18n.t(a ? 'dashboard.capabilityEmpty' : 'dashboard.capabilityNoData');
         return a.result ? null : ctx.i18n.t('dashboard.capabilityNoData');
       },
-      /** Hinweis zu Schätzer oder ID-Spalte, sonst null. */
+      /** Hinweis der Analyse (Grund für ein fehlendes Ergebnis, Schätzer, Konfidenz), sonst null. */
       get hint() {
         const a = analysisOf(this);
         return a && !a.empty ? a.hint : null;

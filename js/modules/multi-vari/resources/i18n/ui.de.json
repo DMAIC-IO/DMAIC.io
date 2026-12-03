@@ -47,6 +47,7 @@
   "csvFileName": "multi-vari-varianzkomponenten",
   "interpretation": "{term} trägt mit {percent} % den größten Anteil zur Gesamtstreuung bei.",
   "interpretationError": "Die Wiederholstreuung ist mit {percent} % der größte Anteil — die betrachteten Einflussgrößen erklären die Streuung kaum.",
+  "interpretationNone": "Die Gesamtvarianz ist 0 — es gibt keine Streuung, die sich aufteilen lässt.",
   "unbalancedNote": "Unbalancierter Versuchsplan: die Varianzkomponenten hängen hier vom Schätzverfahren ab. REML ist in diesem Fall die belastbarere Wahl.",
   "clampedNote": "Negative Varianzschätzungen wurden auf 0 gesetzt — ein Hinweis auf zu wenig Daten für die feinste Ebene.",
   "warn_unbalanced": "Unbalancierter Versuchsplan — nicht jede Faktorkombination ist gleich oft besetzt.",

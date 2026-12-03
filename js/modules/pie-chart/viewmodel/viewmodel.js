@@ -36,6 +36,13 @@ export default createModule({
         },
       },
       get hasSlices() { return this.slices.length > 0; },
+      /** Why the chosen columns give no chart; empty otherwise. With a grouping only numbers from 0 up count. */
+      get errorText() {
+        const row = this.model.datasets[0];
+        if (this.hasSlices || !row?.value || !row.label) return '';
+        const read = sourceColumns(ctx.source);
+        return read.values(row.value)?.length && read.values(row.label) ? this.t('errNoNumbers') : '';
+      },
       /**
        * Konfiguration des Diagramms: die Segmente und die Beschriftungsvorgaben
        * des Moduls, die von denen des Typs abweichen.

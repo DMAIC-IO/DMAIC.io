@@ -982,6 +982,10 @@ export function computeVarianceComponents({
     converged = r.converged;
     iterations = r.iterations;
     if (!converged) warnings.push('notConverged');
+  } else if (responseIsConstant(response)) {
+    // Solving the EMS system on rounding noise would hand all of it to one component.
+    variances = new Array(terms.length + 1).fill(0);
+    clamped = variances.map(() => false);
   } else {
     const r = anovaComponents(table);
     variances = r.variances;

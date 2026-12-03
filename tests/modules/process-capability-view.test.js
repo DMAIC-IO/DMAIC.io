@@ -185,6 +185,13 @@ suite('process-capability: Viewmodel im Browser', () => {
     assertTrue(!!h.container.querySelector('[data-ref="kpi-main"] [data-kpi="cpk"]'), 'Cpk-Kachel fehlt');
   });
 
+  test('Konfidenzniveau steht ungerundet an den Intervallen', async () => {
+    const h = await mount(stored());
+    h.vm().model.params.confidence = 99.9;
+    await settle();
+    assertTrue(h.vm().mainKpis.find((k) => k.key === 'cpk').sub.includes('KI 99,9%:'));
+  });
+
   test('Tabellenexport: Kenngrößen und PPM mit Rohwerten, ohne Ergebnis null', async () => {
     const h = await mount(stored());
     const vm = h.vm();

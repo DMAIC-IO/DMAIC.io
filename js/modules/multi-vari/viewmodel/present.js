@@ -158,9 +158,8 @@ export function buildStrips(result, opts) {
 }
 
 /**
- * Fehlertext unter den Eingaben. Wirft die Gruppierung, steht der Text der
- * Engine allein; scheitert nur die Zerlegung oder wirft der Lauf, steht er in
- * `errCompute`.
+ * Fehlertext unter den Eingaben. Wirft die Rechnung oder der Lauf, steht der
+ * Text der Engine im übersetzten Satz `errCompute`.
  * @param {Analysis|null} value Wert des Laufs
  * @param {string|null} runError Fehler des Laufs
  * @param {Translate} t
@@ -169,8 +168,7 @@ export function buildStrips(result, opts) {
 export function errorTextOf(value, runError, t) {
   if (runError) return t('errCompute', { msg: runError });
   if (!value?.error) return '';
-  if (value.error !== 'errCompute') return t(value.error);
-  return value.result ? t('errCompute', { msg: value.message ?? '' }) : (value.message ?? '');
+  return value.error === 'errCompute' ? t('errCompute', { msg: value.message ?? '' }) : t(value.error);
 }
 
 /** @param {number} v @param {string} lang @returns {string} vier Nachkommastellen oder Gedankenstrich */
@@ -215,14 +213,17 @@ export function warningText(result, code, t) {
 export function vcView(result, t, lang) {
   const terms = vcTermRows(result);
   const vc = result?.vc;
-  const largest = pickLargestTerm(vc?.terms);
+  const top = pickLargestTerm(vc?.terms);
+  // Without any variation every share is 0: no term is the largest.
+  const largest = top && top.percent > 0 ? top : null;
+  const noShare = top ? t('interpretationNone') : '';
   const largestLabel = largest ? termLabel(largest, t) : '';
   return {
     terms,
     largest,
     largestPercent: largest ? `${pct(largest.percent, lang)} %` : '–',
     largestLabel,
-    interpretation: largest ? t(interpretationKey(largest), { term: largestLabel, percent: pct(largest.percent, lang) }) : '',
+    interpretation: largest ? t(interpretationKey(largest), { term: largestLabel, percent: pct(largest.percent, lang) }) : noShare,
     totalVariance: fmt(vc?.totalVariance, lang),
     totalSd: fmt(totalSdValue(vc), lang),
     totalPercent: pct(totalPercentValue(vc), lang),

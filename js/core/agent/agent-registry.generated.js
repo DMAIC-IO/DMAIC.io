@@ -14758,8 +14758,8 @@ export const AGENT_REGISTRY = {
                 "help": "Freiheitsgrade des Schätzers"
               },
               "subgroupSize": {
-                "type": "number",
-                "help": "Untergruppengröße (Modus Spalte: 1)"
+                "type": "number|null",
+                "help": "feste Untergruppengröße, `null` im Modus Spalte"
               },
               "xmin": {
                 "type": "number",
@@ -14945,7 +14945,7 @@ export const AGENT_REGISTRY = {
           },
           "hint": {
             "type": "string|null",
-            "help": "Hinweis zu Schätzer oder ID-Spalte als Text in der aktiven Sprache, `null` ohne"
+            "help": "Grund für ein fehlendes Ergebnis oder Hinweis zu Schätzer und Konfidenz als Text in der aktiven Sprache, `null` ohne"
           },
           "empty": {
             "type": "boolean",

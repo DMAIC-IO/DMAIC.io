@@ -20,7 +20,7 @@
       "help": "The number of replications B, field “Replications B”: this many bootstrap resamples are drawn, and the permutation test uses this many random assignments when it does not enumerate exactly. An integer from 1000 to 100000, default 10000; more replications smooth the result and take longer. A non-integer is an error right away, an integer outside the range is accepted; the hint line names the violation right away, and “Compute” stays disabled until it is fixed."
     },
     "seed": {
-      "help": "The seed of the random number generator, field “Seed”: the same inputs with the same seed give the same result. An integer from 0 to 2147483647, default 42; “Roll a new seed” draws one between 1 and 2147483647. A non-integer is an error right away, a value outside the range is accepted; the hint line names the violation right away, and “Compute” stays disabled until it is fixed."
+      "help": "The seed of the random number generator, field “Seed”: the same inputs with the same seed give the same result. An integer from 0 to 2147483647, default 42; “Roll a new seed” draws one from the same range. A non-integer or a value outside the range is rejected; the previous value stays."
     },
     "confidence": {
       "help": "The confidence level, field “Confidence level”, as a fraction, for example 0.95 for 95 %: the coverage of the bootstrap intervals; the statement line tests p-values against α = 1 − level. Allowed is 0 < level < 1, default 0.95; the input field takes the same range. A value outside this range is rejected and the field is marked; the previous value stays."
@@ -83,7 +83,7 @@
       }
     },
     "rollSeed": {
-      "help": "Draws a new random seed between 1 and 2147483647.",
+      "help": "Draws a new random seed between 0 and 2147483647.",
       "params": {
         "command": "An empty object; the command takes no inputs."
       }

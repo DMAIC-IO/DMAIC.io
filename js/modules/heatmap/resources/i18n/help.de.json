@@ -21,7 +21,7 @@
         {
           "type": "definition",
           "term": "Farbskala",
-          "content": "Die Akzentfarbe wird linear von hell (kleinster Wert) zu dunkel (größter Wert) skaliert. Zellen ohne Daten erscheinen in neutralem Grau. So sieht man Hotspots und kalte Stellen auf einen Blick, während die exakten Zahlen in den Zellen (Zellbeschriftung im Editor) die quantitative Lesbarkeit erhalten."
+          "content": "Die Farbe folgt dem Wert linear vom kleinsten zum größten. Vorgabe ist Viridis: dunkelviolett für kleine, hellgelb für große Werte. Im Diagramm-Editor stehen unter „Farbschema“ weitere Skalen zur Wahl. Mit Wertespalte erscheinen Zellen ohne Daten in neutralem Grau, im Häufigkeitsmodus steht dort die 0 in ihrer Farbe. So sieht man Hotspots und kalte Stellen auf einen Blick, während die exakten Zahlen in den Zellen (Zellbeschriftung im Editor) die quantitative Lesbarkeit erhalten."
         },
         {
           "type": "paragraph",
@@ -35,7 +35,7 @@
         {
           "type": "definition",
           "term": "Leere Zellen ignorieren",
-          "content": "Im Häufigkeitsmodus bedeutet eine leere Zelle „Kombination kommt nicht vor\". Im Mittelwertmodus bedeutet sie „keine V-Werte für diese Kombination\". Beides ist informativ — leere Zellen nicht übersehen, sondern fragen, warum es keine Beobachtungen gibt."
+          "content": "Im Häufigkeitsmodus bedeutet eine 0 „Kombination kommt nicht vor\". Mit Wertespalte bedeutet eine leere Zelle „keine V-Werte für diese Kombination\". Beides ist informativ — leere Zellen nicht übersehen, sondern fragen, warum es keine Beobachtungen gibt."
         },
         {
           "type": "definition",
@@ -45,7 +45,7 @@
         {
           "type": "definition",
           "term": "Mittelwert vs. Summe",
-          "content": "Bei aktivem V-Slot bietet das Modul Mittelwert oder Summe an. Für Raten (Ausschussquote pro Kategorie) ist „Mittelwert\" richtig, für Volumen (Gesamtausschuss pro Kategorie) „Summe\". Falsche Wahl führt zu Fehlinterpretationen — die Achsenbeschriftung der Zellen prüft, ob „Mittelwert von …\" oder „Summe von …\" steht."
+          "content": "Bei aktivem V-Slot bietet das Modul Mittelwert oder Summe an. Für Raten (Ausschussquote pro Kategorie) ist „Mittelwert\" richtig, für Volumen (Gesamtausschuss pro Kategorie) „Summe\". Falsche Wahl führt zu Fehlinterpretationen — beim Überfahren nennt jede Zelle „Mittelwert von …\" oder „Summe von …\"."
         },
         {
           "type": "definition",

@@ -20,7 +20,7 @@
       "help": "Die Zahl der Wiederholungen B, Feld „Wiederholungen B“: so viele Bootstrap-Ziehungen werden gerechnet, und so viele zufällige Zuordnungen nimmt der Permutationstest, wenn er nicht exakt aufzählt. Eine ganze Zahl von 1000 bis 100000, vorbelegt 10000; mehr Wiederholungen glätten das Ergebnis und kosten Zeit. Eine Kommazahl ist sofort ein Fehler, eine ganze Zahl außerhalb des Bereichs wird angenommen; die Hinweiszeile nennt den Verstoß sofort, und „Berechnen“ bleibt gesperrt, bis er behoben ist."
     },
     "seed": {
-      "help": "Der Startwert des Zufallsgenerators, Feld „Startwert (Seed)“: gleiche Eingaben mit gleichem Startwert ergeben dasselbe Ergebnis. Eine ganze Zahl von 0 bis 2147483647, vorbelegt 42; „Neuen Startwert würfeln“ zieht einen zwischen 1 und 2147483647. Eine Kommazahl ist sofort ein Fehler, ein Wert außerhalb des Bereichs wird angenommen; die Hinweiszeile nennt den Verstoß sofort, und „Berechnen“ bleibt gesperrt, bis er behoben ist."
+      "help": "Der Startwert des Zufallsgenerators, Feld „Startwert (Seed)“: gleiche Eingaben mit gleichem Startwert ergeben dasselbe Ergebnis. Eine ganze Zahl von 0 bis 2147483647, vorbelegt 42; „Neuen Startwert würfeln“ zieht einen aus demselben Bereich. Eine Kommazahl oder ein Wert außerhalb des Bereichs wird abgelehnt; der bisherige Wert bleibt."
     },
     "confidence": {
       "help": "Das Konfidenzniveau, Feld „Konfidenzniveau“, als Anteil, zum Beispiel 0,95 für 95 %: die Überdeckung der Bootstrap-Intervalle; die Aussagezeile prüft p-Werte gegen α = 1 − Niveau. Zulässig ist 0 < Niveau < 1, vorbelegt 0,95; das Eingabefeld nimmt denselben Bereich. Ein Wert außerhalb wird abgewiesen und das Feld markiert; der bisherige Wert bleibt stehen."
@@ -83,7 +83,7 @@
       }
     },
     "rollSeed": {
-      "help": "Zieht einen neuen Zufalls-Startwert zwischen 1 und 2147483647.",
+      "help": "Zieht einen neuen Zufalls-Startwert zwischen 0 und 2147483647.",
       "params": {
         "command": "Ein leeres Objekt; das Kommando nimmt keine Angaben."
       }

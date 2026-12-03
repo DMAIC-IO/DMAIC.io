@@ -346,12 +346,12 @@
     "Generated": {
       "n": "n: the number of generated values, equal to the set count (n).",
       "mean": "Mean x̄ = Σx / n, the sum of the generated values divided by their count. Only for continuous and discrete distributions.",
-      "sd": "Std.Dev. s = √(Σ(x − x̄)² / (n − 1)), the sample spread of the generated values with denominator n − 1. Not defined for a single drawn value: the result is then empty. Only for continuous and discrete distributions.",
+      "sd": "Std.Dev. s = √(Σ(x − x̄)² / (n − 1)), the sample spread of the generated values with denominator n − 1. Not defined for a single drawn value: the result is then empty, the card shows “–”. Only for continuous and discrete distributions.",
       "median": "Median: the middle of the generated values sorted ascending, for an even count the mean of the two middle ones. Only for continuous and discrete distributions.",
       "min": "Min: the smallest of the generated values. Only for continuous and discrete distributions.",
       "max": "Max: the largest of the generated values. Only for continuous and discrete distributions.",
-      "skewness": "Skewness g₁ = m₃ / m₂^1.5 with the central moments m₂ = Σ(x − x̄)² / n and m₃ = Σ(x − x̄)³ / n (denominator n, not corrected). Positive: the long tail is on the right, negative: on the left; 0 for symmetric values. Only for continuous and discrete distributions.",
-      "kurtosis": "Kurtosis as excess: m₄ / m₂² − 3 with m₂ = Σ(x − x̄)² / n and m₄ = Σ(x − x̄)⁴ / n (denominator n, not corrected). 0 matches the normal distribution, positive means more peaked with heavy tails, negative flatter. Only for continuous and discrete distributions.",
+      "skewness": "Skewness g₁ = m₃ / m₂^1.5 with the central moments m₂ = Σ(x − x̄)² / n and m₃ = Σ(x − x̄)³ / n (denominator n, not corrected). Positive: the long tail is on the right, negative: on the left; 0 for symmetric values. Not defined when all values are equal: then empty, the card shows “–”. Only for continuous and discrete distributions.",
+      "kurtosis": "Kurtosis as excess: m₄ / m₂² − 3 with m₂ = Σ(x − x̄)² / n and m₄ = Σ(x − x̄)⁴ / n (denominator n, not corrected). 0 matches the normal distribution, positive means more peaked with heavy tails, negative flatter. Not defined when all values are equal: then empty, the card shows “–”. Only for continuous and discrete distributions.",
       "frequency": "The frequency per category, sorted descending by count; each entry gives name and count. The card \"Categories\" counts the entries, the card \"Most frequent\" names the first one. Only for the attributive distribution."
     },
     "FrequencyRow": {

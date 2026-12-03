@@ -119,7 +119,7 @@ export const State = defineModel({
       params: {},
       returns: number({ integer: true }),
       run() {
-        this.seed = Math.min(2147483647, 1 + Math.floor(Math.random() * 2147483647));
+        this.seed = Math.floor(Math.random() * 2147483648);
         return this.seed;
       },
     }),

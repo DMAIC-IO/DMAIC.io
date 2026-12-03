@@ -8,5 +8,6 @@
   "statName": "Kategorie",
   "statValue": "Wert",
   "statPercent": "Anteil",
-  "statTotal": "Gesamt"
+  "statTotal": "Gesamt",
+  "errNoNumbers": "Mit Gruppierung braucht die Werte-Spalte Zahlen ab 0. Ohne Gruppierung zählt das Diagramm, wie oft jeder Wert vorkommt."
 }

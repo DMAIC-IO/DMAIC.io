@@ -47,6 +47,7 @@
   "csvFileName": "multi-vari-variance-components",
   "interpretation": "{term} contributes the largest share of the total variation at {percent} %.",
   "interpretationError": "Repeat variation is the largest share at {percent} % — the chosen factors barely explain the spread.",
+  "interpretationNone": "The total variance is 0 — there is no variation to split up.",
   "unbalancedNote": "Unbalanced design: the variance components depend on the estimator here. REML is the more dependable choice in this case.",
   "clampedNote": "Negative variance estimates were clamped to 0 — a sign of too little data for the finest level.",
   "warn_unbalanced": "Unbalanced design — not every factor combination is equally occupied.",

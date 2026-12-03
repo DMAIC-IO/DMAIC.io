@@ -313,8 +313,8 @@
         "en": "Bolt diameter with outliers (Grubbs)"
       },
       "description": {
-        "de": "30 Bolzendurchmesser aus N(10,000; 0,050) mit zwei eingebauten Ausreißern bei 9,745 und 10,260 (≈ ±5σ). Grubbs (zweiseitig), Generalized ESD und Tukey-IQR sollten beide markieren.",
-        "en": "30 bolt diameters from N(10.000, 0.050) with two seeded outliers at 9.745 and 10.260 (≈ ±5σ). Grubbs (two-sided), generalized ESD and Tukey IQR should flag both."
+        "de": "30 Bolzendurchmesser aus N(10,000; 0,050) mit zwei eingebauten Ausreißern bei 9,745 und 10,260 (≈ ±5σ). Generalized ESD, Tukey-IQR und modifizierter Z-Score markieren beide; Grubbs findet höchstens einen Ausreißer und markiert nur 10,260.",
+        "en": "30 bolt diameters from N(10.000, 0.050) with two seeded outliers at 9.745 and 10.260 (≈ ±5σ). Generalized ESD, Tukey IQR and the modified Z-score flag both; Grubbs finds at most one outlier and flags only 10.260."
       },
       "source": "Qprovement synthetisch, NumPy default_rng, Seed=803",
       "license": "public-domain",

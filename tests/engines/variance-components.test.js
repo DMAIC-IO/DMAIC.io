@@ -842,3 +842,17 @@ suite('Variance components — balance under the model form', () => {
     assertEqual(r.warnings.includes('unbalanced'), true);
   });
 });
+
+suite('Variance components — constant response', () => {
+  test('both estimators report zero components and no negative-estimate warning', () => {
+    const factorValues = [['a', 'a', 'a', 'a', 'b', 'b', 'b', 'b'], ['x', 'x', 'y', 'y', 'x', 'x', 'y', 'y']];
+    for (const modelForm of ['nested', 'crossed']) for (const estimator of ['anova', 'reml']) {
+      const r = computeVarianceComponents({
+        response: new Array(8).fill(0.1), factorValues, factorNames: ['A', 'B'], modelForm, estimator,
+      });
+      assertEqual(r.totalVariance, 0, `${modelForm}/${estimator}`);
+      assertEqual(r.terms.some((x) => x.clamped || x.variance !== 0 || x.percent !== 0), false, `${modelForm}/${estimator}`);
+      assertEqual(r.warnings.includes('negativeComponent'), false, `${modelForm}/${estimator}`);
+    }
+  });
+});

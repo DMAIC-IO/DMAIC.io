@@ -141,7 +141,8 @@ export function samplesOf(m) {
 /**
  * Die Zusammenfassung der erzeugten Werte wie die Lesefläche der Altform:
  * stetig/diskret n bis Kurtosis, attributiv n und Häufigkeiten. Ohne Werte
- * `null`.
+ * `null`. Was nicht definiert ist, ist `null`: die Standardabweichung eines
+ * einzelnen Werts, Schiefe und Kurtosis ohne Streuung.
  * @param {ReadonlyArray<number|string>} values @param {boolean} attributive
  * @returns {object|null}
  */
@@ -151,8 +152,9 @@ export function summaryOf(values, attributive) {
     return { n: values.length, frequency: frequencyShares(/** @type {string[]} */ (values)) };
   }
   const ds = descriptiveStats(/** @type {number[]} */ (values));
+  const spread = ds.max > ds.min;
   return {
-    n: ds.n, mean: ds.mean, sd: ds.stdDev, median: ds.median,
-    min: ds.min, max: ds.max, skewness: ds.skewness, kurtosis: ds.kurtosis,
+    n: ds.n, mean: ds.mean, sd: ds.n > 1 ? ds.stdDev : null, median: ds.median, min: ds.min, max: ds.max,
+    skewness: spread ? ds.skewness : null, kurtosis: spread ? ds.kurtosis : null,
   };
 }

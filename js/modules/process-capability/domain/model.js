@@ -45,7 +45,7 @@ import { from0 } from './migrations.js';
  * @property {number|null} sigmaOverall  Gesamtstreuung, gleich s
  * @property {string} withinMethod  verwendeter Schätzer
  * @property {number} withinDf  Freiheitsgrade des Schätzers
- * @property {number} subgroupSize  Untergruppengröße (Modus Spalte: 1)
+ * @property {number|null} subgroupSize  feste Untergruppengröße, `null` im Modus Spalte
  * @property {number} xmin  kleinster Wert
  * @property {number} xmax  größter Wert
  * @property {number} subgroupCount  Zahl der Untergruppen bzw. Werte
@@ -98,7 +98,7 @@ import { from0 } from './migrations.js';
  * @property {Result|null} result  das Fähigkeitsergebnis, `null` solange die Eingaben nicht reichen
  * @property {string[]} methods  die für die Daten wählbaren Schätzer
  * @property {string} method  der verwendete Schätzer
- * @property {string|null} hint  Hinweis zu Schätzer oder ID-Spalte als Text in der aktiven Sprache, `null` ohne
+ * @property {string|null} hint  Grund für ein fehlendes Ergebnis oder Hinweis zu Schätzer und Konfidenz als Text in der aktiven Sprache, `null` ohne
  * @property {boolean} empty  weder Messspalte noch Beispieldaten gesetzt
  */
 

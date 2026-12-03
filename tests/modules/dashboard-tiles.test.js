@@ -1326,13 +1326,12 @@ suite('dashboard tiles: process-capability', () => {
     host.remove();
   });
 
-  test('non-finite capability indices show an em dash, not "Infinity"', async () => {
-    const flat = { embeddedValues: [5, 5, 5, 5, 5, 5], params: { lsl: '4', usl: '6' } };
+  test('values without spread: no figures, the tile names the reason', async () => {
+    const flat = { embeddedValues: [5, 5, 5, 5, 5, 5], params: { lsl: 4, usl: 6 } };
     const { host } = await renderCap(flat);
-    const values = [...host.querySelectorAll('.dashboard-spc__metric-value')].map(e => e.textContent);
-    for (const v of values) assertTrue(!/Infinity|NaN|–/.test(v), `no raw non-finite or en dash: ${v}`);
-    assertTrue(values.includes('—'), 'em dash for the infinite index');
-    assertTrue(!/Infinity/.test(host.textContent), 'no Infinity anywhere');
+    assertEqual(host.querySelector('.dashboard-area__empty').textContent, 'dashboard.capabilityNoData');
+    assertEqual(host.querySelector('.dashboard-capability__hint').textContent, 'modules.process-capability.errNoSpread');
+    assertTrue(!/Infinity|NaN/.test(host.textContent), 'no raw non-finite number');
     host.remove();
   });
 

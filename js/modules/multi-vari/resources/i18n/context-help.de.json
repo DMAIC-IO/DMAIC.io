@@ -68,7 +68,7 @@
   },
   "asyncTasks": {
     "analysis": {
-      "help": "Rechnet Diagramm-Gruppen und Varianzkomponenten aus den gewählten Spalten; läuft von selbst nach jeder Änderung an Spalten, Modellform oder Schätzer und nach Änderungen im Arbeitsblatt (zusammengefasst, 120 ms Verzögerung). Ohne Messwertspalte, mit weniger als zwei belegten Faktorzeilen, bei einem ungültigen Versuchsplan oder ohne verwertbare Daten liefert der Task `{ result, error, message }`: `value.result` ist dann null, `value.error` nennt den Grund (`errNeedFactors`, `errNoData` oder `errCompute`) und `value.message` den übersetzten Text; wirft die Rechnung, steht der Fehler in `asyncTasks.analysis.error`."
+      "help": "Rechnet Diagramm-Gruppen und Varianzkomponenten aus den gewählten Spalten; läuft von selbst nach jeder Änderung an Spalten, Modellform oder Schätzer und nach Änderungen im Arbeitsblatt (zusammengefasst, 120 ms Verzögerung). Ohne Messwertspalte, mit weniger als zwei belegten Faktorzeilen, bei einem ungültigen Versuchsplan oder ohne verwertbare Daten liefert der Task `{ result, error, message }`: `value.result` ist dann null, `value.error` nennt den Grund (`errNeedFactors`, `errNoData` oder `errCompute`) und `value.message` bei `errCompute` die englische Meldung der Rechnung, sonst null; wirft die Rechnung, steht der Fehler in `asyncTasks.analysis.error`."
     }
   },
   "types": {
@@ -133,7 +133,7 @@
       "variance": "Die geschätzte Varianzkomponente σ² des Terms, Spalte Varianz, nie negativ. ANOVA löst die Gleichungen der erwarteten mittleren Quadratsummen und setzt eine negative Lösung auf 0, REML schätzt die Komponenten iterativ und begrenzt sie ebenfalls auf mindestens 0.",
       "sd": "Die Standardabweichung des Terms, Spalte Std.abw.: √σ², in der Einheit der Messwerte.",
       "percent": "Der Anteil an der Gesamtvarianz, Spalte Anteil %: σ² des Terms geteilt durch die Gesamtvarianz mal 100, mit einer Nachkommastelle; 0, wenn die Gesamtvarianz 0 ist. Die Kachel Größter Anteil zeigt den größten Anteil, den Rest eingeschlossen, die Unterzeile nennt den Term.",
-      "clamped": "Ob die Schätzung auf 0 gesetzt wurde: wahr, wenn ANOVA eine negative Varianz lieferte; die Zeile trägt dann „auf 0 gesetzt“, und unter der Tabelle steht ein Hinweis. Bei REML immer falsch."
+      "clamped": "Ob die Schätzung auf 0 gesetzt wurde: wahr, wenn ANOVA eine negative Varianz lieferte; unter der Tabelle steht dann ein Hinweis. Bei REML immer falsch."
     }
   }
 }

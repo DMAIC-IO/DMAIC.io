@@ -352,7 +352,9 @@ export function analyze(params, values) {
   }
 
   return {
-    n, xbar, s, sigmaWithin, sigmaOverall, withinMethod, withinDf, subgroupSize, xmin, xmax,
+    n, xbar, s, sigmaWithin, sigmaOverall, withinMethod, withinDf,
+    subgroupSize: subgroupIds ? null : subgroupSize, // IDs define the groups, there is no fixed size
+    xmin, xmax,
     subgroupCount: within.k, nBar: within.nBar, unbiased: within.unbiased, mrSpan: within.mrSpan,
     T, mid, targetVal,
     hasLsl, hasUsl, twoSided,

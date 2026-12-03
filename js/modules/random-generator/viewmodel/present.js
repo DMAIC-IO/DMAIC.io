@@ -15,11 +15,11 @@ export const NEW_WORKSHEET = '__create_worksheet__';
 
 /**
  * Eine Kennzahl mit vier Nachkommastellen, Beträge ab 10⁶ oder unter 0,001
- * (außer 0) in Exponentialschreibweise; Dezimalzeichen der Sprache.
+ * (außer 0) in Exponentialschreibweise; Dezimalzeichen der Sprache, „–“ ohne Wert.
  * @param {number|null} v @param {string} lang @returns {string}
  */
 export function fmtStat(v, lang) {
-  if (v === null || !Number.isFinite(v)) return formatNumber(v, lang);
+  if (v === null || !Number.isFinite(v)) return '–';
   if (Math.abs(v) >= 1e6 || (Math.abs(v) < 0.001 && v !== 0)) return v.toExponential(4).replace('.', decimalSeparator(lang));
   return formatNumber(v, lang, { decimals: 4 });
 }

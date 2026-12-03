@@ -67,11 +67,16 @@ suite('resampling: Model', () => {
     m.setMode({ mode: 'two' });
     assertEqual(m.statisticId, 'median');
   });
-  test('rollSeed: 1…SEED_MAX', () => {
+  test('rollSeed draws from the range the field accepts: 0…SEED_MAX', () => {
     const m = new State();
-    const s = m.rollSeed({});
-    assertTrue(Number.isInteger(s) && s >= 1 && s <= SEED_MAX);
-    assertEqual(m.seed, s);
+    const random = Math.random;
+    try {
+      for (const [r, expected] of [[0, 0], [1 - 2 ** -53, SEED_MAX]]) {
+        Math.random = () => r;
+        assertEqual(m.rollSeed({}), expected);
+        assertEqual(m.seed, expected);
+      }
+    } finally { Math.random = random; }
   });
   test('result nimmt echte Ergebnisse aller Modi an', () => {
     const m = new State();

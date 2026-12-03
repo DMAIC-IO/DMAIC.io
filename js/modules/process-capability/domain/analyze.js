@@ -38,16 +38,43 @@ function numbers(arr) {
   return arr.map(toNumber).filter((v) => v !== null);
 }
 
+/** Below this share of the largest value a σ is rounding noise of equal values. */
+const NO_SPREAD = 1e-12;
+
 /**
- * Konfidenz als Anteil (0 < c < 1) aus der Prozenteingabe; ohne brauchbaren
- * Wert 95 Prozent, sonst auf 50 bis 99,99 Prozent geklemmt.
+ * Confidence level as a fraction (0 < c < 1) from the input in percent;
+ * without a usable value 95 percent. From 100 percent up no interval exists:
+ * stored values of that kind compute with 99.99 and `limited` says so.
  * @param {number|null|undefined} percent
- * @returns {number}
+ * @returns {{ fraction: number, limited: boolean }}
  */
-function confidenceFraction(percent) {
+function confidenceOf(percent) {
   const raw = finiteOrNull(percent);
-  if (raw !== null && raw > 0) return Math.max(50, Math.min(99.99, raw)) / 100;
-  return 0.95;
+  if (raw === null || raw <= 0) return { fraction: 0.95, limited: false };
+  if (raw >= 100) return { fraction: 0.9999, limited: true };
+  return { fraction: raw / 100, limited: false };
+}
+
+/**
+ * Hint for a failed engine check (`modules.process-capability.<key>`).
+ * @param {{ errorKey: string|null, errorVars: object|null }} check
+ * @returns {Hint}
+ */
+function hintOf({ errorKey, errorVars }) {
+  const key = String(errorKey);
+  return { key: key.slice(key.lastIndexOf('.') + 1), params: errorVars ?? {} };
+}
+
+/**
+ * Why Cp and Cpk do not exist for a result: no spread at all, or none that
+ * the chosen estimator sees (a median moving range of 0, constant subgroups).
+ * @param {{ xmin: number, xmax: number, sigmaWithin: number }} r
+ * @returns {Hint|null}
+ */
+function spreadHint(r) {
+  if (r.xmin === r.xmax) return { key: 'errNoSpread', params: {} };
+  const scale = Math.max(Math.abs(r.xmin), Math.abs(r.xmax));
+  return r.sigmaWithin > NO_SPREAD * scale ? null : { key: 'errNoWithinSpread', params: {} };
 }
 
 /** @param {any} model @returns {'size'|'column'} Beispieldaten erzwingen die feste Größe. */
@@ -124,7 +151,7 @@ export function analyze(model, read) {
   if (!model.columnRef && !model.embeddedValues) return none({ empty: true });
   const { values, ids, missingIds } = analysisInput(model, read);
   let hint = missingIds ? { key: 'subgroupColumnMissing', params: {} } : null;
-  if (values.length === 0) return none({ hint });
+  if (values.length === 0) return none({ hint: hint ?? { key: 'errTooFewValues', params: { n: 0 } } });
 
   const groups = ids ? splitSubgroups(values, { ids }) : splitSubgroups(values, { size });
   ({ methods, method } = chooseMethod(groups, stored));
@@ -136,11 +163,12 @@ export function analyze(model, read) {
   }
 
   const p = model.params;
+  const confidence = confidenceOf(p.confidence);
   const params = {
     lsl: finiteOrNull(p.lsl),
     usl: finiteOrNull(p.usl),
     target: finiteOrNull(p.target),
-    confidence: confidenceFraction(p.confidence),
+    confidence: confidence.fraction,
     withinMethod: method,
     unbiased: p.unbiased !== false,
     mrSpan: mrSpanValue(model),
@@ -148,9 +176,14 @@ export function analyze(model, read) {
   if (ids) params.subgroupIds = ids;
   else params.subgroupSize = size;
 
-  if (!validate(params, values).valid) return none({ hint });
+  const check = validate(params, values);
+  if (!check.valid) return none({ hint: hintOf(check) });
   try {
-    return { result: engineAnalyze(params, values), method, methods, hint, empty: false };
+    const result = engineAnalyze(params, values);
+    const flat = spreadHint(result);
+    if (flat) return none({ hint: flat });
+    if (confidence.limited) hint ??= { key: 'confidenceHint', params: {} };
+    return { result, method, methods, hint, empty: false };
   } catch (e) {
     if (!(e instanceof SigmaWithinError)) throw e;
     return none({ hint: { key: WITHIN_ERROR_HINT[e.code] || 'errWithinMethodInvalid', params: {} } });
