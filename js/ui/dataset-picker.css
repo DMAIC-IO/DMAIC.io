@@ -195,3 +195,7 @@
   background: var(--color-bg-primary);
   color: var(--color-text-primary);
 }
+
+.ds-picker__ext-input[aria-invalid="true"] {
+  border-color: var(--color-error);
+}

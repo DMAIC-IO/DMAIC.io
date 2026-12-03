@@ -250,6 +250,7 @@ suite('Widget dataset-picker — Erweiterung aus dem Schema', () => {
     input.focus();
     input.value = '1.5';
     input.dispatchEvent(new Event('change', { bubbles: true }));
+    assertEqual(input.value, '1,5');
     await flush();
     assertDeepEqual(model().datasets[0].errorBars, { mode: 'constant', constant: { yPlus: 1.5 } });
     assertTrue(ext(host, 'errorBars.constant.yPlus') === input, 'nicht neu gezeichnet');
@@ -262,6 +263,48 @@ suite('Widget dataset-picker — Erweiterung aus dem Schema', () => {
     await flush();
     assertDeepEqual(model().datasets[0].errorBars, { mode: 'constant', constant: { yPlus: null, yMinus: 0.5 } });
     input.blur();
+    host.remove();
+  });
+
+  test('a decimal comma is read, and the stored number is shown in the app language', async () => {
+    const { host, model } = await mountPicker(Ext, { texts: EXT_TEXTS });
+    setMode(host, 'constant');
+    await flush();
+    const input = ext(host, 'errorBars.constant.yPlus');
+    assertEqual(input.type, 'text');
+    input.value = '1,5';
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    await flush();
+    assertDeepEqual(model().datasets[0].errorBars, { mode: 'constant', constant: { yPlus: 1.5 } });
+    assertEqual(input.value, '1,5');
+    model().datasets = [{ valueRef: null, groupRef: null, errorBars: { mode: 'constant', constant: { yPlus: 2.25 } } }];
+    await flush();
+    assertEqual(ext(host, 'errorBars.constant.yPlus').value, '2,25');
+    host.remove();
+  });
+
+  test('invalid input is marked and keeps the stored value; valid input clears the mark', async () => {
+    const { host, model } = await mountPicker(Ext, { texts: { ...EXT_TEXTS, 'ui.datasetPicker.numberInvalid': 'no number' } });
+    setMode(host, 'constant');
+    await flush();
+    const input = ext(host, 'errorBars.constant.yPlus');
+    const type = async (v) => {
+      input.value = v;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      await flush();
+    };
+    await type('2');
+    for (const bad of ['abc', '1,2,3', 'Infinity']) {
+      await type(bad);
+      assertEqual(input.getAttribute('aria-invalid'), 'true', bad);
+      assertEqual(input.title, 'no number', bad);
+      assertEqual(input.value, bad);
+      assertDeepEqual(model().datasets[0].errorBars, { mode: 'constant', constant: { yPlus: 2 } });
+    }
+    await type('3');
+    assertEqual(input.hasAttribute('aria-invalid'), false);
+    assertEqual(input.title, '');
+    assertDeepEqual(model().datasets[0].errorBars, { mode: 'constant', constant: { yPlus: 3 } });
     host.remove();
   });
 

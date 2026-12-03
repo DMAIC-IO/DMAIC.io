@@ -35,7 +35,7 @@ export function mount(root, { value, services, effect }) {
   }));
   const ext = spec.extension
     ? rowExtension(spec.extension, {
-      base, t: (k) => i18n.t(k), has, stateManager: services.stateManager, noColumn: i18n.t('ui.datasetPicker.extNoColumn'),
+      base, t: (k) => i18n.t(k), has, getLanguage: () => i18n.getLanguage(), stateManager: services.stateManager, noColumn: i18n.t('ui.datasetPicker.extNoColumn'),
     })
     : null;
   const picker = new DatasetPicker(root, services, {

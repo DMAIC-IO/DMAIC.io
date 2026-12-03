@@ -1320,7 +1320,8 @@
       "slotG3": "3rd grouping — sub-groups within G2",
       "slotZ": "Z axis (response variable)",
       "slotS": "Size (bubble diameter, numeric)",
-      "extNoColumn": "—"
+      "extNoColumn": "—",
+      "numberInvalid": "Not a valid number"
     },
     "datagrid": {
       "renameColumn": "Rename column",

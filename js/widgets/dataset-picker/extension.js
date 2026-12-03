@@ -7,13 +7,15 @@
  * `object` mit `variantKey` zeichnet zuerst den Wähler, dann nur die gewählte
  * Variante; ein Wechsel setzt die Variante auf ihre Vorgabe und zeichnet neu.
  * Eine Werteingabe schreibt ohne neu zu zeichnen (Fokus und der Klick, der
- * die Eingabe beendet hat, bleiben).
+ * die Eingabe beendet hat, bleiben). Zahlen liest und zeigt das Feld in der
+ * App-Sprache; Text, der keine Zahl ist, wird markiert und ändert nichts.
  *
  * Texte unter `<base>.<pfad>` (`label`, `values.<wert>`, `help`); jedes
  * Bedienelement trägt `data-ds-ext="<pfad>"`. DOM über `h()`.
  */
 import { h } from '../../core/dom.js';
 import { defaultOf } from '../../core/model.js';
+import { parseNumber, formatNumber } from '../../core/number-format.js';
 import { discoverColumns, refToKey, keyToRef } from '../../ui/column-picker.js';
 import { slotFilter } from '../../ui/dataset-picker.js';
 
@@ -48,7 +50,7 @@ function variantDefault(s, chosen) {
 /**
  * Die Erweiterung als `rowExtension` des `DatasetPicker`.
  * @param {any} extension die `object`-Spec der Erweiterung
- * @param {{ base: string, t: (key: string) => string, has: (key: string) => boolean, stateManager: any, noColumn: string }} env
+ * @param {{ base: string, t: (key: string) => string, has: (key: string) => boolean, getLanguage: () => string, stateManager: any, noColumn: string }} env
  * @returns {{ keys: string[], empty: () => Record<string, any>, render: (el: HTMLElement, value: Record<string, any>, update: Function) => void }}
  */
 export function rowExtension(extension, env) {
@@ -75,10 +77,17 @@ export function rowExtension(extension, env) {
       const control = (s, segs, v) => {
         const path = segs.join('.');
         if (s.kind === 'number') {
-          const input = h('input', { type: 'number', step: 'any', class: 'ds-picker__ext-input', 'data-ds-ext': path, value: v ?? '' });
+          const show = (x) => formatNumber(x, env.getLanguage(), { profile: 'input' });
+          const input = h('input', { type: 'text', inputmode: 'decimal', class: 'ds-picker__ext-input', 'data-ds-ext': path, value: show(v) });
           input.addEventListener('change', () => {
-            const n = input.value === '' ? null : Number(input.value);
-            setAt(segs, Number.isFinite(n) ? n : null, { render: false });
+            const n = parseNumber(input.value);
+            const ok = n === null || Number.isFinite(n);
+            if (ok) input.removeAttribute('aria-invalid');
+            else input.setAttribute('aria-invalid', 'true');
+            input.title = ok ? '' : env.t('ui.datasetPicker.numberInvalid');
+            if (!ok) return;
+            input.value = show(n);
+            setAt(segs, n, { render: false });
           });
           return input;
         }
