@@ -48,10 +48,18 @@ export function openDB() {
         db.createObjectStore(STORE);
       }
     };
-    req.onsuccess = () => { _db = req.result; resolve(req.result); };
+    req.onsuccess = () => {
+      _db = req.result;
+      // The browser may drop the connection (disk error, cleared site data);
+      // the next access then opens a new one.
+      _db.onclose = () => { _db = null; _dbPromise = null; };
+      resolve(req.result);
+    };
     req.onerror = () => reject(req.error);
     req.onblocked = () => reject(new Error('IndexedDB open blocked'));
   });
+  // A failed open is not final: the next access tries again.
+  _dbPromise.catch(() => { _dbPromise = null; });
   return _dbPromise;
 }
 
@@ -181,10 +189,12 @@ export async function idbBatch(projectId, batch) {
  *
  * @param {string} projectId
  * @param {{ puts?: Map<string, object> | Array<[string, object]>, deletes?: Iterable<string> }} batch
+ * @param {(err: unknown) => void} [onFailed] called when the transaction is
+ *   aborted later (storage full) and the page is still alive
  * @returns {boolean} true if the write was issued synchronously, false if the
  *   DB was not open (nothing was written — fall back to idbBatch).
  */
-export function idbBatchSync(projectId, batch) {
+export function idbBatchSync(projectId, batch, onFailed) {
   const puts = batch.puts instanceof Map
     ? Array.from(batch.puts.entries())
     : (Array.isArray(batch.puts) ? batch.puts : []);
@@ -195,6 +205,7 @@ export function idbBatchSync(projectId, batch) {
 
   try {
     const tx = _db.transaction(STORE, 'readwrite');
+    if (onFailed) tx.onabort = () => onFailed(tx.error);
     const store = tx.objectStore(STORE);
     for (const [instanceId, state] of puts) {
       store.put(state, _key(projectId, instanceId));
@@ -252,5 +263,36 @@ export async function idbDeleteAllForProject(projectId) {
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
     tx.onabort = () => reject(tx.error);
+  });
+}
+
+/**
+ * Replace every module state of one or more projects in a single transaction.
+ * @param {Map<string, Record<string, object>>} projects projectId → instanceId → state
+ * @param {() => void} beforeCommit runs synchronously once every write was
+ *   accepted; if it throws, the transaction is rolled back
+ * @returns {Promise<void>} rejects when nothing was changed
+ */
+export async function idbReplaceProjects(projects, beforeCommit) {
+  const db = await openDB();
+  const tx = db.transaction(STORE, 'readwrite');
+  const store = tx.objectStore(STORE);
+  return new Promise((resolve, reject) => {
+    let failure = null;
+    const abort = (err) => { failure = err; tx.abort(); };
+    tx.oncomplete = () => resolve();
+    tx.onabort = () => reject(failure ?? tx.error ?? new Error('IndexedDB transaction aborted'));
+    try {
+      let last = store.count();
+      for (const [projectId, states] of projects) {
+        const prefix = `${projectId}${KEY_SEP}`;
+        last = store.delete(IDBKeyRange.bound(prefix, `${prefix}\uffff`, false, false));
+        for (const [instanceId, state] of Object.entries(states)) {
+          last = store.put(state, _key(projectId, instanceId));
+        }
+      }
+      // Requests finish in order: after the last one, all were accepted.
+      last.onsuccess = () => { try { beforeCommit(); } catch (err) { abort(err); } };
+    } catch (err) { abort(err); }
   });
 }

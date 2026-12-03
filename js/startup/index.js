@@ -6,9 +6,10 @@
  * mount, so the window in which the worksheet facade reads `not_loaded` is
  * as short as possible (it never blocks the boot).
  * The order keeps the one of the original app.js bootstrap:
- * deeplink → cross-version prompt → migration notice → viewport guard →
+ * storage notice → deeplink → cross-version prompt → migration notice → viewport guard →
  * auto-save → ZEG sheet sync → e2e handle → agent surface.
  */
+import storageNotice from './storage-notice.js';
 import exampleDeeplink from './example-deeplink.js';
 import crossVersionPrompt from './cross-version-prompt.js';
 import migrationNotice from './migration-notice.js';
@@ -19,6 +20,7 @@ import e2eHandle from './e2e-handle.js';
 import agentSurface from './agent-surface.js';
 
 export const startupTasks = [
+  storageNotice,
   exampleDeeplink,
   crossVersionPrompt,
   migrationNotice,

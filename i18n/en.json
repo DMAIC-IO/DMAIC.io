@@ -49,7 +49,23 @@
     "exportCurrent": "Current project",
     "exportAll": "All projects ({count})",
     "importAllSuccess": "{count} projects imported",
-    "importMigrated": "File migrated from v{from} to v{to}"
+    "importMigrated": "File migrated from v{from} to v{to}",
+    "importError": {
+      "notJson": "Import cancelled: the file is not valid JSON. Nothing was changed.",
+      "notExport": "Import cancelled: the file is not a valid Qprovement export. Nothing was changed.",
+      "newerVersion": "Import cancelled: the file was created with v{file} and cannot be opened in v{app}. Please update Qprovement.",
+      "notStored": "Import cancelled: the browser could not store the data (storage full or unavailable). Nothing was changed.",
+      "otherTab": "Import cancelled: the project was changed in another tab. Please decide first which version to keep."
+    },
+    "storage": {
+      "notSaved": "Changes are not being saved: the browser storage is full or unavailable. Please export the project before you close this page.",
+      "changed": "This project was saved in another tab. Changes in this tab are no longer being saved.",
+      "deleted": "This project was deleted in another tab. Changes in this tab are no longer being saved.",
+      "reload": "Load saved version",
+      "discard": "Discard project",
+      "keep": "Keep this tab's version",
+      "keepFailed": "This tab's version could not be saved."
+    }
   },
   "footer": {
     "versionsLink": "Show all versions",

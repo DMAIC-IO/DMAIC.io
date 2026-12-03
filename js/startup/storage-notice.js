@@ -1,0 +1,56 @@
+/**
+ * D.Mike — Storage notice startup concern.
+ * One standing notice while the browser does not store changes, and one while
+ * another tab's version of the open project is stored. Both stay until their
+ * cause is gone (`storage:status` of the StateManager).
+ */
+import { createStartup } from '../core/create-startup.js';
+import { exportAllProjects } from '../core/export-all.js';
+
+export default createStartup({
+  id: 'storage-notice',
+
+  run({ stateManager, eventBus, i18n, notify }) {
+    const t = (key) => i18n.t(`app.storage.${key}`);
+    /** @type {Element[]} */
+    let shown = [];
+
+    const keep = async () => {
+      try { await stateManager.keepThisVersion(); } catch (err) {
+        console.error('[storage-notice]', err);
+        notify(t('keepFailed'), 'error');
+      }
+    };
+    const reload = () => { stateManager.prepareReload(); location.reload(); };
+
+    const render = () => {
+      for (const toast of shown) toast.remove();
+      shown = [];
+      const { unsaved, conflict } = stateManager.getStorageStatus();
+      if (unsaved) {
+        shown.push(notify(t('notSaved'), 'error', 'status.warning', {
+          persistent: true,
+          actions: [{ label: i18n.t('app.export'), onClick: () => exportAllProjects({ stateManager, eventBus, i18n, notify }) }],
+        }));
+      }
+      if (conflict) {
+        shown.push(notify(t(conflict), 'warning', 'status.warning', {
+          persistent: true,
+          actions: [
+            { label: t(conflict === 'deleted' ? 'discard' : 'reload'), onClick: reload },
+            { label: t('keep'), onClick: keep },
+          ],
+        }));
+      }
+    };
+
+    eventBus.on('storage:status', render);
+    eventBus.on('language:changed', render);
+    render();
+
+    // The last chance: these edits exist only in this page.
+    window.addEventListener('beforeunload', (e) => {
+      if (stateManager.hasUnsavedEdits()) e.preventDefault();
+    });
+  },
+});

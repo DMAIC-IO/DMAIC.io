@@ -94,4 +94,34 @@ suite('LocalAdapter — IndexedDB', () => {
     const doc = await a.loadProjectDoc(id);
     assertEqual(doc.moduleStates['gone'], undefined);
   });
+
+  test('replaceProjects: if localStorage refuses, IndexedDB keeps the old states', async () => {
+    localStorage.removeItem(`${PREFIX}projects`);
+    const a = new LocalAdapter();
+    const id = a.createProject('Replace', 'dmaic');
+    a.putModule(id, 'old', { v: 1 });
+    await a.flush();
+    const proto = Object.getPrototypeOf(localStorage);
+    const { setItem } = proto;
+    proto.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); };
+    let failed = false;
+    try { await a.replaceProjects([{ id, doc: { projectMeta: { name: 'X' }, moduleStates: { new: { v: 2 } } } }]); }
+    catch { failed = true; } finally { proto.setItem = setItem; }
+    assertEqual(failed, true);
+    assertDeepEqual((await a.loadProjectDoc(id)).moduleStates, { old: { v: 1 } });
+  });
+
+  test('replaceProjects replaces all module states of the project only', async () => {
+    const a = new LocalAdapter();
+    const id = a.createProject('Replace', 'dmaic');
+    const other = a.createProject('Other', 'dmaic');
+    a.putModule(id, 'old', { v: 1 });
+    a.putModule(other, 'x', { v: 3 });
+    await a.flush();
+    await a.replaceProjects([{ id, doc: { projectMeta: { name: 'X' }, moduleStates: { new: { v: 2 } } } }]);
+    const doc = await a.loadProjectDoc(id);
+    assertDeepEqual(doc.moduleStates, { new: { v: 2 } });
+    assertEqual(doc.projectMeta.name, 'X');
+    assertDeepEqual((await a.loadProjectDoc(other)).moduleStates, { x: { v: 3 } });
+  });
 });

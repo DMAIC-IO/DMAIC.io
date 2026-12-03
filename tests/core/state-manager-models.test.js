@@ -8,6 +8,7 @@
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../test-utils.js';
 import { EventBus } from '../../js/core/event-bus.js';
 import { StateManager } from '../../js/core/state-manager.js';
+import { StorageAdapter } from '../../js/core/storage/storage-adapter.js';
 import { ModuleRegistry } from '../../js/core/module-registry.js';
 import { VERSION } from '../../js/core/version.js';
 
@@ -59,6 +60,7 @@ function makeAdapter(initialDoc) {
     async deleteProject() {},
     async flush() { log.push(['flush']); },
     async exportProjectDocs() { return doc ? [{ id: 'wb', ...JSON.parse(JSON.stringify(doc)) }] : []; },
+    replaceProjects: StorageAdapter.prototype.replaceProjects,
     async importProjectDoc(id, d) { log.push(['import', id, JSON.parse(JSON.stringify(d))]); },
   };
 }

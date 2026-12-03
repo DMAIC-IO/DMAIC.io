@@ -12,9 +12,10 @@
  *   module:activated  { instanceId }
  *   data:changed      { source, key }
  *   project:exported  {}
- *   project:before-import {}  (importJSON, vor dem Ersetzen des Stands)
+ *   project:before-import {}  (importJSON: gespeichert, vor dem Ersetzen im Speicher der Seite)
  *   project:imported  { data }
  *   state:saved       {}
+ *   storage:status    { unsaved, conflict }  (StateManager.getStorageStatus)
  */
 export class EventBus {
   constructor() {

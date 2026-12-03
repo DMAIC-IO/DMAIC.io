@@ -49,7 +49,23 @@
     "exportCurrent": "Aktuelles Projekt",
     "exportAll": "Alle Projekte ({count})",
     "importAllSuccess": "{count} Projekte importiert",
-    "importMigrated": "Datei aus v{from} auf v{to} migriert"
+    "importMigrated": "Datei aus v{from} auf v{to} migriert",
+    "importError": {
+      "notJson": "Import abgebrochen: Die Datei ist keine gültige JSON-Datei. Es wurde nichts geändert.",
+      "notExport": "Import abgebrochen: Die Datei ist kein gültiger Qprovement-Export. Es wurde nichts geändert.",
+      "newerVersion": "Import abgebrochen: Die Datei wurde mit v{file} erstellt und kann in v{app} nicht geöffnet werden. Bitte aktualisieren Sie Qprovement.",
+      "notStored": "Import abgebrochen: Der Browser konnte die Daten nicht speichern (Speicher voll oder nicht verfügbar). Es wurde nichts geändert.",
+      "otherTab": "Import abgebrochen: Das Projekt wurde in einem anderen Tab geändert. Bitte entscheiden Sie zuerst, welcher Stand gelten soll."
+    },
+    "storage": {
+      "notSaved": "Änderungen werden nicht gespeichert: Der Browserspeicher ist voll oder nicht verfügbar. Bitte exportieren Sie das Projekt, bevor Sie diese Seite schließen.",
+      "changed": "Dieses Projekt wurde in einem anderen Tab gespeichert. Änderungen in diesem Tab werden nicht mehr gespeichert.",
+      "deleted": "Dieses Projekt wurde in einem anderen Tab gelöscht. Änderungen in diesem Tab werden nicht mehr gespeichert.",
+      "reload": "Gespeicherten Stand laden",
+      "discard": "Projekt verwerfen",
+      "keep": "Stand dieses Tabs behalten",
+      "keepFailed": "Der Stand dieses Tabs konnte nicht gespeichert werden."
+    }
   },
   "footer": {
     "versionsLink": "Alle Versionen anzeigen",

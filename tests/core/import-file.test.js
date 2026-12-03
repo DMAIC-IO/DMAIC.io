@@ -1,0 +1,73 @@
+/** Tests for js/core/import-file.js. DOM-free. */
+import { suite, test, assertEqual, assertTrue } from '../test-utils.js';
+import { readImportFile, importErrorText, ImportError } from '../../js/core/import-file.js';
+import { VERSION } from '../../js/core/version.js';
+
+/** Code of the rejection, or 'accepted'. */
+function verdict(value) {
+  try {
+    readImportFile(typeof value === 'string' ? value : JSON.stringify(value));
+    return 'accepted';
+  } catch (err) { return err instanceof ImportError ? err.code : `unexpected ${err}`; }
+}
+
+const project = (more = {}) => ({
+  appVersion: VERSION, projectMeta: { name: 'P' }, phases: { define: [{ instanceId: 'i1', moduleId: 'sipoc' }] }, ...more,
+});
+
+suite('readImportFile', () => {
+  test('rejects what is no JSON', () => {
+    assertEqual(verdict('{ no json'), 'notJson');
+  });
+
+  test('rejects JSON that is no project export', () => {
+    for (const value of [null, 42, [], {}, { name: 'package', version: '1.0.0' },
+      project({ phases: undefined }), project({ phases: [] }), project({ phases: { define: {} } }),
+      project({ phases: { define: [null] } }), project({ phases: { define: [{ instanceId: 'i1' }] } }),
+      project({ moduleStates: 'x' }), project({ projectMeta: 'x' }), project({ settings: 'x' }), project({ appVersion: 7 }),
+      { appVersion: VERSION, projects: [project(), null] }, { appVersion: VERSION, projects: [project({ phases: 'x' })] }]) {
+      assertEqual(verdict(value), 'notExport', JSON.stringify(value));
+    }
+  });
+
+  test('rejects a file of a newer major version, naming both versions', () => {
+    const newer = `${Number(VERSION.split('.')[0]) + 1}.0.0`;
+    let error;
+    try { readImportFile(JSON.stringify(project({ appVersion: newer }))); } catch (err) { error = err; }
+    assertEqual(error.code, 'newerVersion');
+    assertEqual(error.params.file, newer);
+  });
+
+  test('accepts exports with missing optional parts', () => {
+    assertEqual(verdict(project()), 'accepted');
+    assertEqual(verdict({ phases: {} }), 'accepted');
+    assertEqual(verdict({ appVersion: VERSION, projects: [{}] }), 'accepted');
+  });
+
+  test('accepts every export format ever shipped', async () => {
+    const files = ['v0.2.0_single_project', 'v0.2.0_all_projects', 'v0.3.0_single_project', 'v0.3.0_all_projects',
+      'v0.5.0_8d_project', 'v0.9.0_single_project', 'v1.0.0_single_project', 'v1.5.0_single_project',
+      'v1.9.6_models_project', 'v2.0.0_single_project', 'v2.2.1_single_project'];
+    for (const file of files) {
+      const res = await fetch(new URL(`../fixtures/exports/${file}.json`, import.meta.url));
+      const text = await res.text();
+      assertEqual(verdict(text), 'accepted', file);
+      const { data } = readImportFile(text);
+      const projects = data.projects ?? [data];
+      assertTrue(projects.every((p) => p.projectMeta.cycle), `${file} went through the migration chain`);
+    }
+  });
+});
+
+suite('importErrorText', () => {
+  const i18n = { t: (key, params) => `${key} ${JSON.stringify(params ?? {})}` };
+
+  test('translates the reason', () => {
+    const err = new ImportError('newerVersion', { params: { file: '9.0.0' } });
+    assertEqual(importErrorText(err, i18n), 'app.importError.newerVersion {"file":"9.0.0"}');
+  });
+
+  test('never shows the message of an unexpected error', () => {
+    assertEqual(importErrorText(new TypeError('x is undefined'), i18n), 'app.importError.notExport {}');
+  });
+});

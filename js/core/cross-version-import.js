@@ -14,6 +14,7 @@
  *   importFromVersion(mm, sm)       → end-to-end takeover
  */
 
+import { readItem, storageKeys } from './storage/local-store.js';
 import { VERSION } from './version.js';
 import { stripPatch, compareVersions } from './version-utils.js';
 
@@ -39,7 +40,7 @@ export function findOtherVersions() {
   const versions = new Map();
 
   // Versioned data (v0.2+)
-  for (const key of Object.keys(localStorage)) {
+  for (const key of storageKeys()) {
     const m = key.match(VERSIONED_KEY_RE);
     if (!m) continue;
     const mm = `${m[1]}.${m[2]}`;
@@ -51,7 +52,7 @@ export function findOtherVersions() {
 
   // Legacy data (pre-0.2: keys like dmike_projects, dmike_p_…)
   // Only count if at least one legacy non-versioned key exists.
-  const hasLegacy = Object.keys(localStorage).some(k => LEGACY_KEY_RE.test(k));
+  const hasLegacy = storageKeys().some(k => LEGACY_KEY_RE.test(k));
   if (hasLegacy && CURRENT_MM !== '0.1') {
     versions.set('0.1', { versionMM: '0.1', label: 'v0.1', projectCount: 0, legacy: true });
   }
@@ -59,7 +60,7 @@ export function findOtherVersions() {
   // Count projects per detected version
   for (const v of versions.values()) {
     const prefix = v.legacy ? 'dmike_' : `dmike_v${v.versionMM}_`;
-    const projectsRaw = localStorage.getItem(`${prefix}projects`);
+    const projectsRaw = readItem(`${prefix}projects`);
     if (projectsRaw) {
       try { v.projectCount = JSON.parse(projectsRaw).length; } catch { /* ignore */ }
     }
@@ -77,7 +78,7 @@ export function findOtherVersions() {
  * @returns {Promise<object>} export-shaped object (multi-project)
  */
 export async function buildSnapshotFromVersion(versionMM) {
-  const legacy = versionMM === '0.1' && !localStorage.getItem(`dmike_v0.1_projects`);
+  const legacy = versionMM === '0.1' && !readItem(`dmike_v0.1_projects`);
   const lsPrefix = legacy ? 'dmike_' : `dmike_v${versionMM}_`;
   const dbName = legacy ? 'dmike' : `dmike_v${versionMM}`;
 
@@ -142,7 +143,7 @@ export async function importFromVersion(versionMM, stateManager) {
 // ─── Internal ─────────────────────────────────────────────────
 
 function _readJSON(key, fallback) {
-  const raw = localStorage.getItem(key);
+  const raw = readItem(key);
   if (raw == null) return fallback;
   try { return JSON.parse(raw); } catch { return fallback; }
 }

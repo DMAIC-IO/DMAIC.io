@@ -6,6 +6,8 @@
 import { createStartup } from '../core/create-startup.js';
 import { findOtherVersions, importFromVersion } from '../core/cross-version-import.js';
 import { buildCrossVersionImportDialog } from '../dialogs/cross-version-import/cross-version-import.js';
+import { importErrorText } from '../core/import-file.js';
+import { readItem, writeItem } from '../core/storage/local-store.js';
 import { VERSION } from '../core/version.js';
 
 export const CROSS_VERSION_DISMISSED_KEY =
@@ -16,7 +18,7 @@ export default createStartup({
 
   shouldRun({ stateManager }) {
     if (findOtherVersions().length === 0) return false;
-    if (localStorage.getItem(CROSS_VERSION_DISMISSED_KEY) === '1') return false;
+    if (readItem(CROSS_VERSION_DISMISSED_KEY) === '1') return false;
     return _isFreshInstall(stateManager);
   },
 
@@ -46,19 +48,20 @@ export default createStartup({
             // _ensureActiveProject picks the first project when activeId
             // is invalid, but we set it explicitly for clarity.
             const mm = VERSION.split('.').slice(0, 2).join('.');
-            localStorage.setItem(`dmike_v${mm}_activeProject`, imported[0].id);
+            writeItem(`dmike_v${mm}_activeProject`, imported[0].id);
           }
 
-          localStorage.setItem(CROSS_VERSION_DISMISSED_KEY, '1');
+          writeItem(CROSS_VERSION_DISMISSED_KEY, '1');
           notify(i18n.t('crossVersion.success'), 'success');
           setTimeout(() => location.reload(), 800);
         } catch (err) {
-          notify(`${i18n.t('common.error')  }: ${  err.message}`, 'error');
+          console.error('[cross-version]', err);
+          notify(importErrorText(err, i18n), 'error');
           return false;
         }
       },
     }).then(result => {
-      if (result === null) localStorage.setItem(CROSS_VERSION_DISMISSED_KEY, '1');
+      if (result === null) writeItem(CROSS_VERSION_DISMISSED_KEY, '1');
     });
   },
 });

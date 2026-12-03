@@ -28,12 +28,14 @@ import { uid } from './uid.js';
 import { cyrb53 } from './hash.js';
 import { stripPaths } from './view-fields.js';
 import { VERSION } from './version.js';
-import { parseVersion, stripPatch } from './version-utils.js';
-import { migrateToLatest } from './migrations.js';
+import { stripPatch } from './version-utils.js';
+import { ImportError, readImportFile } from './import-file.js';
 import { redactModuleStates } from './redact.js';
 import { adoptProjectModels, hasLegacyProjectModels } from './project-models.js';
 import { idbDeleteAllForProject } from './idb-store.js';
 import { LocalAdapter } from './storage/local-adapter.js';
+import { readItem, writeItem, storageKeys } from './storage/local-store.js';
+import { mergeSettings } from './storage/merge-settings.js';
 import {
   DEFAULT_CYCLE,
   getCycle,
@@ -47,6 +49,9 @@ import {
 const GLOBAL_PREFIX = `dmike_v${stripPatch(VERSION)}_`;
 const AUTOSAVE_DELAY = 2000;      // debounce for localStorage-backed top-level state
 const IDB_FLUSH_DELAY = 500;      // debounce for IDB write-behind of module states
+const RETRY_DELAY = 10000;        // next attempt after a failed save
+
+const copy = (value) => JSON.parse(JSON.stringify(value));
 
 /**
  * Generate a short random ID for projects.
@@ -54,28 +59,6 @@ const IDB_FLUSH_DELAY = 500;      // debounce for IDB write-behind of module sta
  */
 function genId() {
   return uid();
-}
-
-/**
- * Reject imports from a future MAJOR version. We can run forward
- * migrations (older → current) but cannot synthesise backward ones.
- * @param {string | undefined} fileVersion
- */
-function _assertNotFutureMajor(fileVersion) {
-  if (!fileVersion) return;
-  try {
-    const file = parseVersion(fileVersion);
-    const app = parseVersion(VERSION);
-    if (file.major > app.major) {
-      throw new Error(
-        `Diese Datei wurde mit v${fileVersion} erstellt und kann nicht in v${VERSION} geöffnet werden. Bitte aktualisieren Sie Qprovement.`
-      );
-    }
-  } catch (err) {
-    if (err.message.startsWith('Diese Datei')) throw err;
-    // Malformed version string — let the import attempt to proceed; the
-    // migration chain or later parsers will surface the real error.
-  }
 }
 
 /**
@@ -150,6 +133,17 @@ export class StateManager {
 
     /** @type {Set<() => void>} Haken, die ausstehende Arbeit der Module in den Speicher schreiben */
     this._pendingWorkHooks = new Set();
+
+    /** Settings as this tab loaded or wrote them last (see mergeSettings). */
+    this._settingsBase = {};
+    this._settingsFailed = false;
+    /** Project status as this tab knows it; counts while another tab's version is stored. */
+    this._knownStatus = 'active';
+    /** @type {{ unsaved: boolean, conflict: null|'changed'|'deleted' }} last reported */
+    this._storageStatus = { unsaved: false, conflict: null };
+    this._retryTimer = null;
+    this._reloading = false;
+    this._adapter.onStatusChange?.(() => this._reportStorageStatus());
 
     this._installUnloadFlush();
   }
@@ -229,9 +223,12 @@ export class StateManager {
       obj = obj[keys[i]];
     }
     obj[keys[keys.length - 1]] = value;
-    this._state.projectMeta.modified = new Date().toISOString();
+    const isSetting = path.startsWith('settings.');
+    // Settings belong to no project: changing one must not look like an edit
+    // of the project to other tabs.
+    if (!isSetting) this._state.projectMeta.modified = new Date().toISOString();
     this._scheduleSave();
-    if (!path.startsWith('settings.')) this._eventBus.emit('data:changed', path);
+    if (!isSetting) this._eventBus.emit('data:changed', path);
   }
 
   /**
@@ -425,28 +422,20 @@ export class StateManager {
    */
   save({ quiet = false } = {}) {
     if (this._applyingRemote) return;   // do not echo a remote apply back to the adapter
+    this._saveSettings(); // global, shared across projects
     try {
-      // Global (shared across projects)
-      localStorage.setItem(`${GLOBAL_PREFIX}settings`, JSON.stringify(this._state.settings));
-
       // Skip per-project save if the active project no longer exists
       // (e.g. right after deleting it and before switching away).
+      // A project another tab deleted is a conflict, reported by the adapter.
       if (this._projectId && !this.getProjects().some(pr => pr.id === this._projectId)) {
+        this._reportStorageStatus();
         if (!quiet) this._eventBus.emit('state:saved');
         return;
       }
 
       // Per-project — delegated to the storage adapter.
       if (!this._projectId) this._ensureActiveProject();
-      this._adapter.saveProjectMeta(this._projectId, {
-        projectMeta: this._state.projectMeta,
-        phases: this._state.phases,
-        phaseAchievement: this._state.phaseAchievement,
-        phaseAchievementHistory: this._state.phaseAchievementHistory || {},
-        chartEdits: this._state.chartEdits || {},
-        dashboard: this._state.dashboard,
-        version: this._state.version,
-      });
+      this._adapter.saveProjectMeta(this._projectId, this._projectDoc());
 
       // Update project name in project list
       this._updateProjectList();
@@ -455,6 +444,109 @@ export class StateManager {
     } catch (err) {
       console.error('[StateManager] Failed to save state:', err);
     }
+  }
+
+  /** The active project's top-level state, as the adapter stores it. @private */
+  _projectDoc(state = this._state) {
+    return {
+      projectMeta: state.projectMeta,
+      phases: state.phases,
+      phaseAchievement: state.phaseAchievement,
+      phaseAchievementHistory: state.phaseAchievementHistory || {},
+      chartEdits: state.chartEdits || {},
+      dashboard: state.dashboard,
+      version: state.version,
+    };
+  }
+
+  /** The active project with its module states, independent of the live state. @private */
+  _fullProjectDoc() {
+    return { ...copy(this._projectDoc()), moduleStates: Object.fromEntries(this._moduleCache) };
+  }
+
+  /** @private */
+  _saveSettings() {
+    const key = `${GLOBAL_PREFIX}settings`;
+    let stored = null;
+    try { stored = JSON.parse(readItem(key)); } catch { /* unreadable: replaced */ }
+    const { settings } = this._state;
+    const ok = writeItem(key, JSON.stringify(mergeSettings(this._settingsBase, settings, stored)));
+    if (ok) this._settingsBase = copy(settings);
+    this._settingsFailed = !ok;
+    this._reportStorageStatus();
+  }
+
+  // ─── When saving does not work ──────────────────────────────
+
+  /**
+   * @returns {{ unsaved: boolean, conflict: null|'changed'|'deleted' }}
+   *   unsaved: the browser does not store changes; conflict: another tab
+   *   changed or deleted the open project, this tab no longer writes it
+   */
+  getStorageStatus() {
+    const { failing, conflict } = this._adapter.getStatus?.(this._projectId) ?? { failing: false, conflict: null };
+    return { unsaved: failing || this._settingsFailed, conflict };
+  }
+
+  /** Emit `storage:status` on a change and keep retrying while saving fails. @private */
+  _reportStorageStatus() {
+    const status = this.getStorageStatus();
+    if (status.unsaved && !this._retryTimer) {
+      this._retryTimer = setTimeout(() => {
+        this._retryTimer = null;
+        this.retrySaving();
+      }, RETRY_DELAY);
+      /** @type {any} */ (this._retryTimer).unref?.(); // node: do not keep the test run alive
+    }
+    const last = this._storageStatus;
+    if (status.unsaved === last.unsaved && status.conflict === last.conflict) return;
+    this._storageStatus = status;
+    this._eventBus.emit('storage:status', status);
+  }
+
+  /**
+   * Write everything again that could not be stored.
+   * @returns {Promise<void>}
+   */
+  async retrySaving() {
+    this.save({ quiet: true });
+    await this._adapter.retry?.();
+    this._reportStorageStatus(); // still failing: arm the next attempt
+  }
+
+  /** @returns {boolean} whether closing the page now would lose edits */
+  hasUnsavedEdits() {
+    const { unsaved, conflict } = this.getStorageStatus();
+    const active = (unsaved || conflict) && !this._reloading;
+    if (active) this.flushPendingWork();
+    // Without an id only projects count that were left unsaved.
+    return this._adapter.hasEdits?.(active ? this._projectId : null, this._projectDoc()) ?? false;
+  }
+
+  /**
+   * Another tab saved the open project: overwrite that with this tab's state.
+   * @returns {Promise<void>} rejects when it could not be stored; nothing changed then
+   */
+  async keepThisVersion() {
+    this.flushPendingWork();
+    const { name, created, modified, cycle } = this._state.projectMeta;
+    const entry = { id: this._projectId, name, created, modified, cycle: cycle || DEFAULT_CYCLE, status: this._knownStatus };
+    try {
+      await this._adapter.replaceProjects([{ id: this._projectId, doc: this._fullProjectDoc(), entry }]);
+    } finally {
+      // What was edited while writing.
+      this._scheduleSave({ quiet: true });
+      this._scheduleFlush();
+    }
+  }
+
+  /**
+   * Make the open project the one a page reload opens (the active project is
+   * shared by all tabs). Its edits in this tab are given up.
+   */
+  prepareReload() {
+    this._reloading = true;
+    this._adapter.setActiveProjectId(this._projectId);
   }
 
   /**
@@ -467,8 +559,9 @@ export class StateManager {
 
     try {
       // Global settings — stay inline in localStorage (not via the adapter).
-      const settings = localStorage.getItem(`${GLOBAL_PREFIX}settings`);
+      const settings = readItem(`${GLOBAL_PREFIX}settings`);
       if (settings) this._state.settings = JSON.parse(settings);
+      this._settingsBase = copy(this._state.settings);
 
       // Per-project doc (top-level state + module states) via the adapter.
       // Altstände tragen noch die Projektschlüssel `models`/`optimizations`:
@@ -498,10 +591,13 @@ export class StateManager {
       } else {
         this._moduleCache.clear();
       }
+      this._knownStatus = this.getProjects().find((p) => p.id === this._projectId)?.status ?? 'active';
       if (adopted) await this._persistAdoptedModels(adopted);
+      this._adapter.markLoaded?.(this._projectId, this._projectDoc());
     } catch (err) {
       console.error('[StateManager] Failed to load state:', err);
     }
+    this._reportStorageStatus();
 
     // Live remote sync: the adapter notifies us when a co-author writes.
     if (this._unsub) this._unsub();
@@ -785,6 +881,8 @@ export class StateManager {
    * @returns {boolean}
    */
   isCompleted() {
+    // Otherwise completing the project in another tab would swallow edits here.
+    if (this._storageStatus.conflict) return this._knownStatus === 'completed';
     const projects = this.getProjects();
     const p = projects.find(pr => pr.id === this._projectId);
     return p?.status === 'completed';
@@ -797,6 +895,7 @@ export class StateManager {
    */
   setProjectStatus(projectId, status) {
     const out = this._adapter.setProjectStatus(projectId, status);
+    if (projectId === this._projectId) this._knownStatus = status;
     // Wer seinen Nur-Lese-Zustand führt (Arbeitsblatt-Raster), braucht ein
     // Ereignis: `isCompleted()` allein meldet keine Änderung.
     this._eventBus.emit('project:status-changed', { projectId, status });
@@ -830,6 +929,8 @@ export class StateManager {
 
     const docs = await this._adapter.exportProjectDocs(projects.map(p => p.id));
     const docById = new Map(docs.map(d => [d.id, d]));
+    // What could not be stored (storage full, other tab) exists only in memory.
+    if (this._adapter.hasUnsaved?.(this._projectId)) docById.set(this._projectId, this._fullProjectDoc());
 
     for (const proj of projects) {
       // Ein nie geöffnetes Projekt trägt noch die Altschlüssel der Modelle:
@@ -858,56 +959,69 @@ export class StateManager {
   }
 
   /**
-   * Import a multi-project export. Runs the migration chain on the file
-   * before applying it. Files from a future MAJOR version are rejected.
-   * Creates new projects for each entry and writes their module states to
-   * IndexedDB.
+   * Import a multi-project export (see import-file.js for what is accepted).
+   * Every entry becomes a new project. All or nothing: if anything is wrong or
+   * cannot be stored, settings and projects stay as they were.
    * @param {string} jsonString
    * @returns {Promise<void>}
+   * @throws {ImportError}
    */
   async importAllJSON(jsonString) {
-    let data = JSON.parse(jsonString);
-    _assertNotFutureMajor(data.appVersion);
-    data = migrateToLatest(data, VERSION);
-    if (!data.projects || !Array.isArray(data.projects)) {
-      throw new Error('Invalid multi-project export');
-    }
+    const { data, multi } = readImportFile(jsonString);
+    if (!multi) throw new ImportError('notExport');
 
-    // Import settings
-    if (data.settings) {
-      localStorage.setItem(`${GLOBAL_PREFIX}settings`, JSON.stringify(data.settings));
-    }
-
-    for (const raw of data.projects) {
+    const items = data.projects.map((raw) => {
       const id = genId();
-      // Modelle und Optimierungen ziehen in ihre Besitzer (Regel D5).
-      const proj = hasLegacyProjectModels(raw)
-        ? adoptProjectModels(raw, { phaseFor: (m) => this._phaseFor(m, raw.projectMeta?.cycle) }).doc
-        : raw;
-
-      // Persist the per-project doc (top-level state + module states) via the
-      // adapter. Does NOT activate the project or stamp its own timestamps.
-      await this._adapter.importProjectDoc(id, {
-        projectMeta: proj.projectMeta,
-        phases: proj.phases || {},
-        phaseAchievement: proj.phaseAchievement || {},
-        phaseAchievementHistory: proj.phaseAchievementHistory || {},
-        chartEdits: proj.chartEdits || {},
-        dashboard: proj.dashboard ?? null,
-        version: proj.version || VERSION,
-        moduleStates: proj.moduleStates || {},
-      });
-
-      // Register the project with the FILE's status/timestamps/name-fallback,
-      // without activating it.
-      this._adapter.addProjectEntry({
+      const proj = this._adoptImport(raw);
+      const now = new Date().toISOString();
+      return {
         id,
-        name: proj.projectMeta?.name || 'Importiert',
-        cycle: proj.projectMeta?.cycle || DEFAULT_CYCLE,
-        created: proj.projectMeta?.created || new Date().toISOString(),
-        modified: proj.projectMeta?.modified || new Date().toISOString(),
-        status: proj.status || 'active',
-      });
+        // Does NOT activate the project or stamp its own timestamps.
+        doc: {
+          projectMeta: proj.projectMeta,
+          phases: proj.phases || {},
+          phaseAchievement: proj.phaseAchievement || {},
+          phaseAchievementHistory: proj.phaseAchievementHistory || {},
+          chartEdits: proj.chartEdits || {},
+          dashboard: proj.dashboard ?? null,
+          version: proj.version || VERSION,
+          moduleStates: proj.moduleStates || {},
+        },
+        entry: {
+          id,
+          name: proj.projectMeta?.name || 'Importiert',
+          cycle: proj.projectMeta?.cycle || DEFAULT_CYCLE,
+          created: proj.projectMeta?.created || now,
+          modified: proj.projectMeta?.modified || now,
+          status: proj.status || 'active',
+        },
+      };
+    });
+    await this._storeImport(items, data.settings);
+  }
+
+  /**
+   * Modelle und Optimierungen einer Importdatei ziehen in ihre Besitzer (Regel D5).
+   * @param {any} project
+   * @returns {any}
+   * @throws {ImportError}
+   * @private
+   */
+  _adoptImport(project) {
+    if (!hasLegacyProjectModels(project)) return project;
+    try {
+      return adoptProjectModels(project, { phaseFor: (m) => this._phaseFor(m, project.projectMeta?.cycle) }).doc;
+    } catch (cause) { throw new ImportError('notExport', { cause }); }
+  }
+
+  /** @private */
+  async _storeImport(items, settings) {
+    try {
+      await this._adapter.replaceProjects(items,
+        settings ? [[`${GLOBAL_PREFIX}settings`, JSON.stringify(settings)]] : []);
+    } catch (cause) {
+      console.error('[StateManager] Import not stored:', cause);
+      throw new ImportError('notStored', { cause });
     }
   }
 
@@ -925,6 +1039,10 @@ export class StateManager {
     // Persist current project's top-level state and flush pending IDB writes.
     this.save();
     await this.flushNow();
+    // Not stored (storage full, other tab)? Then keep it in memory.
+    if (this._projectId && this._adapter.hasUnsaved?.(this._projectId)) {
+      this._adapter.holdProject(this._projectId, this._fullProjectDoc());
+    }
 
     // Set new active (via the adapter registry).
     this._adapter.setActiveProjectId(projectId);
@@ -982,47 +1100,52 @@ export class StateManager {
   }
 
   /**
-   * Import state from a JSON string (single-project export).
-   * Runs the version migration chain on the file before applying it,
-   * so older exports are upgraded to the current format. Files from a
-   * future MAJOR version are rejected.
-   * Writes are flushed to IDB before returning so a subsequent reload
-   * sees the imported data.
+   * Replace the active project by a single-project export (see import-file.js
+   * for what is accepted). All or nothing: the file is checked and stored
+   * before anything changes in memory; if that fails, project and settings
+   * stay as they were. Resolves once a reload would see the imported data.
    * @param {string} jsonString
    * @returns {Promise<void>}
+   * @throws {ImportError}
    */
   async importJSON(jsonString) {
-    let data = JSON.parse(jsonString);
-    _assertNotFutureMajor(data.appVersion);
-    data = migrateToLatest(data, VERSION);
-    // Modelle und Optimierungen ziehen in ihre Besitzer (Regel D5); ohne das
-    // gingen die Modelle eines Einzelexports verloren (Altfehler K3).
-    if (hasLegacyProjectModels(data)) {
-      data = adoptProjectModels(data, { phaseFor: (m) => this._phaseFor(m, data.projectMeta?.cycle) }).doc;
+    const { data: file, multi } = readImportFile(jsonString);
+    if (multi) throw new ImportError('notExport');
+    // Ohne die Übernahme gingen die Modelle eines Einzelexports verloren (Altfehler K3).
+    const data = this._adoptImport(file);
+    if (this._adapter.getStatus?.(this._projectId).conflict) throw new ImportError('otherTab');
+
+    const defaults = this._defaultState();
+    const next = {
+      ...this._state,
+      settings: data.settings ?? defaults.settings,
+      projectMeta: data.projectMeta ?? defaults.projectMeta,
+      phases: data.phases,
+      phaseAchievement: data.phaseAchievement ?? defaults.phaseAchievement,
+      phaseAchievementHistory: data.phaseAchievementHistory ?? defaults.phaseAchievementHistory,
+      dashboard: data.dashboard ?? defaults.dashboard,
+      chartEdits: data.chartEdits ?? {},
+      version: VERSION,
+    };
+    const moduleStates = data.moduleStates ?? {};
+    try {
+      await this._storeImport([{ id: this._projectId, doc: { ...this._projectDoc(next), moduleStates } }], next.settings);
+    } catch (err) {
+      // What was edited while writing.
+      this._scheduleSave({ quiet: true });
+      this._scheduleFlush();
+      throw err;
     }
+
     // Ab hier ist der Speicher neuer als die eingehängten Instanzen: sie
     // verwerfen ihre ausstehende Speicherung und werden nicht mehr
     // zurückgeschrieben (Unload, Projektwechsel) — sonst überdeckte ihr alter
     // Stand den Import derselben Instanz-ids.
     this._eventBus.emit('project:before-import');
-    this._state.settings                 = data.settings                 ?? this._defaultState().settings;
-    this._state.projectMeta              = data.projectMeta              ?? this._defaultState().projectMeta;
-    this._state.phases                   = data.phases                    ?? this._defaultState().phases;
-    this._state.phaseAchievement         = data.phaseAchievement          ?? this._defaultState().phaseAchievement;
-    this._state.phaseAchievementHistory  = data.phaseAchievementHistory   ?? this._defaultState().phaseAchievementHistory;
-    this._state.dashboard                = data.dashboard                 ?? this._defaultState().dashboard;
-    this._state.chartEdits               = data.chartEdits                ?? {};
-    this._state.version                  = VERSION;
-
-    // Replace module-state cache with imported states, queueing each write
-    // through the adapter so save()/flushNow() persists them.
-    this._moduleCache.clear();
-    if (data.moduleStates) {
-      for (const [instanceId, state] of Object.entries(data.moduleStates)) {
-        this._moduleCache.set(instanceId, state);
-        this._adapter.putModule(this._projectId, instanceId, state);
-      }
-    }
+    this._adapter.dropPending(this._projectId);
+    this._state = next;
+    this._settingsBase = copy(next.settings);
+    this._moduleCache = new Map(Object.entries(moduleStates));
 
     this.save();
     await this.flushNow();
@@ -1063,9 +1186,9 @@ export class StateManager {
    */
   getStorageUsage() {
     let used = 0;
-    for (const key of Object.keys(localStorage)) {
+    for (const key of storageKeys()) {
       if (key.startsWith(GLOBAL_PREFIX)) {
-        used += (localStorage.getItem(key) || '').length * 2; // UTF-16
+        used += (readItem(key) || '').length * 2; // UTF-16
       }
     }
     return { used, total: 5 * 1024 * 1024 };

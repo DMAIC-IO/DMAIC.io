@@ -13,6 +13,7 @@ import { setModelName } from '../../../js/core/model.js';
 import { loadModel } from '../../../js/core/initial-model.js';
 import { fromDescriptor } from '../../../js/core/module-catalog.js';
 import { ModuleRegistry } from '../../../js/core/module-registry.js';
+import { StorageAdapter } from '../../../js/core/storage/storage-adapter.js';
 import { StateManager } from '../../../js/core/state-manager.js';
 import { EventBus } from '../../../js/core/event-bus.js';
 import { createInstances } from '../../../js/core/instances.js';
@@ -45,6 +46,7 @@ function memoryAdapter(doc) {
     removeModule() {}, dropPending() {}, addProjectEntry() {}, updateProjectEntry() {},
     setProjectStatus() {}, reorderProjects() {}, async deleteProject() {}, async flush() {},
     async exportProjectDocs() { return [{ id: 'p', ...structuredClone(this.doc) }]; }, async importProjectDoc() {},
+    replaceProjects: StorageAdapter.prototype.replaceProjects,
   };
 }
 const projectDoc = () => ({

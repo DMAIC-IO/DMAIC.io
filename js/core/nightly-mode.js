@@ -9,6 +9,7 @@
  * Stable origin (`dmaic.io`) is unaffected. Storage is origin-scoped, so
  * nightly never touches stable's localStorage.
  */
+import { readItem, writeItem } from './storage/local-store.js';
 
 const ACKNOWLEDGED_KEY = 'dmike_nightly_acknowledged';
 
@@ -33,7 +34,7 @@ export function initNightlyMode({ dialog, i18n }) {
   document.documentElement.classList.add('is-nightly');
   _renderBanner(i18n);
 
-  if (localStorage.getItem(ACKNOWLEDGED_KEY) !== '1') {
+  if (readItem(ACKNOWLEDGED_KEY) !== '1') {
     // Defer slightly so the rest of the app finishes rendering first
     setTimeout(() => _showWelcomeModal(dialog, i18n), 50);
   }
@@ -66,9 +67,6 @@ async function _showWelcomeModal(dialog, i18n) {
     message: i18n.t('nightly.modalBody'),
     title: i18n.t('nightly.modalTitle'),
   });
-  try {
-    localStorage.setItem(ACKNOWLEDGED_KEY, '1');
-  } catch {
-    // private mode / quota: harmless, modal will reappear next visit
-  }
+  // Private mode / quota: harmless, modal will reappear next visit.
+  writeItem(ACKNOWLEDGED_KEY, '1');
 }

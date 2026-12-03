@@ -3,9 +3,19 @@ import { StorageAdapter } from './storage-adapter.js';
 import { VERSION } from '../version.js';
 import { stripPatch } from '../version-utils.js';
 import { DEFAULT_CYCLE, getCycle } from '../cycles/cycles.js';
-import { openDB, idbGetAllForProject, idbBatch, idbBatchSync, idbDeleteAllForProject } from '../idb-store.js';
+import { cyrb53 } from '../hash.js';
+import { openDB, idbGetAllForProject, idbBatch, idbBatchSync, idbDeleteAllForProject, idbReplaceProjects } from '../idb-store.js';
+import { readItem, writeItem, writeAll, storageKeys } from './local-store.js';
 
 const genId = () => uid();
+
+/** The IndexedDB functions the adapter works with; tests pass their own. */
+const IDB = { openDB, idbGetAllForProject, idbBatch, idbBatchSync, idbDeleteAllForProject, idbReplaceProjects };
+
+/** Marks a deleted instance in `_newest`. */
+const DELETED = Symbol('deleted');
+
+const hashOf = (state) => cyrb53(JSON.stringify(state) ?? '');
 
 /**
  * Projektschlüssel der Altform (`<projekt>models`, `<projekt>optimizations`).
@@ -14,13 +24,54 @@ const genId = () => uid();
  */
 const LEGACY_MODEL_KEYS = /** @type {const} */ (['models', 'optimizations']);
 
+/**
+ * Web storage: localStorage for the project registry and the top-level state,
+ * IndexedDB for module states.
+ *
+ * Two things can keep a project from being written, and neither loses data in
+ * memory:
+ * - **Storage fails** (`failing`): full or unavailable. Queues are kept and
+ *   written by the next attempt.
+ * - **Another tab saved the project** (`conflict`). Every change of a project
+ *   writes a new revision (`p_<id>_rev`); a tab whose own revision is older
+ *   writes nothing more until the user decided.
+ */
 export class LocalAdapter extends StorageAdapter {
   supportsMultiProject = true;
 
-  /** @param {string} [prefix] localStorage version namespace */
-  constructor(prefix = `dmike_v${stripPatch(VERSION)}_`) {
+  /**
+   * @param {string} [prefix] localStorage version namespace
+   * @param {Partial<typeof IDB>} [idb] replaces IndexedDB functions in tests
+   */
+  constructor(prefix = `dmike_v${stripPatch(VERSION)}_`, idb = {}) {
     super();
     this._P = prefix;
+    this._idb = { ...IDB, ...idb };
+    /**
+     * What this tab last read or wrote, per project.
+     * @type {Map<string, { rev: string|null, meta: string|null, modules: Map<string, number|null> }>}
+     */
+    this._base = new Map();
+    /** @type {Set<string>} projects another tab changed or deleted */
+    this._conflicts = new Set();
+    /** @type {Set<string>} projects whose module states could not be read */
+    this._unreadable = new Set();
+    /** @type {Set<string>} projects being replaced right now */
+    this._replacing = new Set();
+    /** @type {Set<string>} projects deleted by this tab */
+    this._deleted = new Set();
+    /** @type {Map<string, object>} unsaved versions of projects the user left */
+    this._held = new Map();
+    /** @type {Map<string, Map<string, any>>} newest queued state per instance */
+    this._newest = new Map();
+    /** @type {Map<string, (list: any[]) => any[]>} registry changes not yet stored */
+    this._registryChanges = new Map();
+    /** @type {string|null} active project while it cannot be stored */
+    this._activeFallback = null;
+    /** @type {Set<string>} what could not be written */
+    this._failures = new Set();
+    /** @type {Set<() => void>} */
+    this._statusListeners = new Set();
     /** @type {Map<string, Map<string, object>>} pending per-project module writes */
     this._pending = new Map();
     /** @type {Map<string, Set<string>>} pending per-project deletes */
@@ -40,7 +91,10 @@ export class LocalAdapter extends StorageAdapter {
     // the first edit can happen. Fire-and-forget left a race — a fresh project
     // reads nothing at boot, so load() returned before the open completed and
     // an item entered right away could still meet a closed database.
-    this._warm = openDB().catch(() => { /* a real read/write surfaces it */ });
+    this._warm = this._idb.openDB().catch(() => { /* a real read/write surfaces it */ });
+    if (typeof window !== 'undefined') {
+      window.addEventListener('storage', (e) => this.onStorageEvent(e.key));
+    }
   }
 
   /**
@@ -53,52 +107,209 @@ export class LocalAdapter extends StorageAdapter {
   _pp(id) { return `${this._P}p_${id}_`; }
 
   listProjects() {
-    try { return JSON.parse(localStorage.getItem(`${this._P}projects`) || '[]'); }
-    catch { return []; }
+    let list;
+    try { list = JSON.parse(readItem(`${this._P}projects`) || '[]'); }
+    catch { list = []; }
+    for (const change of this._registryChanges.values()) list = change(list);
+    return list;
   }
-  getActiveProjectId() { return localStorage.getItem(`${this._P}activeProject`); }
-  setActiveProjectId(id) { localStorage.setItem(`${this._P}activeProject`, id); }
 
   /**
-   * Local storage is single-client — nothing to poll. Returns a no-op unsubscribe.
+   * Change the project registry. A change that cannot be stored stays in
+   * memory and is applied to whatever the registry holds later, so projects
+   * of other tabs survive it.
+   * @param {string} key a later change with the same key replaces this one
+   * @param {(list: any[]) => any[]} change
+   * @private
+   */
+  _changeRegistry(key, change) {
+    this._registryChanges.delete(key);
+    this._registryChanges.set(key, change);
+    this._storeRegistry();
+  }
+
+  /** @private */
+  _storeRegistry() {
+    const stored = writeItem(`${this._P}projects`, JSON.stringify(this.listProjects()));
+    if (stored) this._registryChanges.clear();
+    this._setFailure('registry', !stored);
+  }
+
+  getActiveProjectId() { return this._activeFallback ?? readItem(`${this._P}activeProject`); }
+  setActiveProjectId(id) {
+    this._activeFallback = writeItem(`${this._P}activeProject`, id) ? null : id;
+  }
+
+  /**
+   * No live merge between tabs (see the revision check above). Returns a no-op
+   * unsubscribe.
    * @param {() => void} _onRemoteChange
    * @returns {() => void}
    */
   subscribe(_onRemoteChange) { return () => {}; }
 
+  // ─── Status: storage failing, other tabs ────────────────────
+
+  /** @override */
+  getStatus(id) {
+    let conflict = null;
+    if (this._isOutdated(id)) conflict = this.listProjects().some((p) => p.id === id) ? 'changed' : 'deleted';
+    return { failing: this._failures.size > 0, conflict };
+  }
+
+  /** @override */
+  onStatusChange(cb) {
+    this._statusListeners.add(cb);
+    return () => { this._statusListeners.delete(cb); };
+  }
+
+  /** @private */
+  _notifyStatus() { for (const cb of [...this._statusListeners]) cb(); }
+
+  /** @private */
+  _setFailure(what, failed) {
+    if (failed === this._failures.has(what)) return;
+    if (failed) this._failures.add(what); else this._failures.delete(what);
+    this._notifyStatus();
+  }
+
+  /**
+   * Another tab changed the storage.
+   * @param {string|null} key null: everything was cleared
+   */
+  onStorageEvent(key) {
+    if (key !== null && key !== `${this._P}projects` && !key.endsWith('_rev')) return;
+    for (const id of this._base.keys()) this._isOutdated(id);
+    if (this._conflicts.size) this._notifyStatus(); // changed ↔ deleted
+  }
+
+  /**
+   * Whether another tab changed or deleted the project since this tab read or
+   * wrote it. Projects this tab never opened are never outdated.
+   * @param {string} id
+   * @returns {boolean}
+   * @private
+   */
+  _isOutdated(id) {
+    if (this._conflicts.has(id)) return true;
+    const base = this._base.get(id);
+    if (!base) return false;
+    let rev;
+    try { rev = localStorage.getItem(this._revKey(id)); } catch { return false; }
+    if (rev === base.rev && this.listProjects().some((p) => p.id === id)) return false;
+    this._conflicts.add(id);
+    this._notifyStatus();
+    return true;
+  }
+
+  _revKey(id) { return `${this._pp(id)}rev`; }
+
+  /** Tell other tabs that the project changed. @private */
+  _bumpRevision(id) {
+    const rev = uid();
+    const base = this._base.get(id);
+    if (writeItem(this._revKey(id), rev) && base) base.rev = rev;
+  }
+
+  /** @override */
+  markLoaded(id, doc) {
+    const base = this._base.get(id);
+    if (base && base.meta === null) base.meta = this._metaText(doc);
+  }
+
+  /** @override */
+  hasUnsaved(id) {
+    return this._conflicts.has(id) || this._failures.has(`meta:${id}`)
+      || Boolean(this._pending.get(id)?.size || this._pendingDel.get(id)?.size);
+  }
+
+  /** @override */
+  hasEdits(id, doc) {
+    if (this._held.size) return true;
+    const base = this._base.get(id);
+    if (!base) return this.hasUnsaved(id);
+    if (base.meta !== this._metaText(doc)) return true;
+    for (const [k, state] of this._pending.get(id) ?? []) if (base.modules.get(k) !== hashOf(state)) return true;
+    for (const k of this._pendingDel.get(id) ?? []) if (base.modules.has(k)) return true;
+    return false;
+  }
+
+  /** @override */
+  holdProject(id, doc) { this._held.set(id, doc); }
+
+  /** @override */
+  async retry() {
+    if (this._registryChanges.size) this._storeRegistry();
+    const held = [...this._held];
+    for (const [id, doc] of held) this.saveProjectMeta(id, doc);
+    for (const id of [...this._unreadable]) {
+      if (await this._isReadable(id)) this._setFailure(`modules:${id}`, Boolean(this._pending.get(id)?.size));
+    }
+    await this.flush();
+    // Only now: until its modules are stored, memory has the only copy.
+    for (const [id, doc] of held) {
+      if (this._held.get(id) === doc && !this.hasUnsaved(id)) this._held.delete(id);
+    }
+  }
+
+  // ─── Projects ───────────────────────────────────────────────
+
   createProject(name, cycleId = DEFAULT_CYCLE) {
     const id = genId();
     const cycle = getCycle(cycleId).id;
     const now = new Date().toISOString();
-    const projects = this.listProjects();
-    projects.push({ id, name: name || 'Neues Projekt', cycle, created: now, modified: now, status: 'active' });
-    localStorage.setItem(`${this._P}projects`, JSON.stringify(projects));
-    localStorage.setItem(`${this._P}activeProject`, id);
+    this.addProjectEntry({ id, name: name || 'Neues Projekt', cycle, created: now, modified: now, status: 'active' });
+    this.setActiveProjectId(id);
     return id;
   }
 
   setProjectStatus(id, status) {
-    const projects = this.listProjects();
-    const p = projects.find(pr => pr.id === id);
-    if (p) { p.status = status; localStorage.setItem(`${this._P}projects`, JSON.stringify(projects)); }
+    if (this._isOutdated(id)) return; // written with this tab's version, if the user keeps it
+    this._changeRegistry(`status:${id}`, (list) => list.map((p) => (p.id === id ? { ...p, status } : p)));
+    this._bumpRevision(id);
   }
 
   reorderProjects(from, to) {
-    const projects = this.listProjects();
-    if (from < 0 || from >= projects.length || to < 0 || to >= projects.length) return;
-    const [m] = projects.splice(from, 1);
-    projects.splice(to, 0, m);
-    localStorage.setItem(`${this._P}projects`, JSON.stringify(projects));
+    const { length } = this.listProjects();
+    if (from < 0 || from >= length || to < 0 || to >= length) return;
+    this._changeRegistry(`order:${uid()}`, (list) => {
+      const next = [...list];
+      next.splice(to, 0, ...next.splice(from, 1));
+      return next;
+    });
   }
 
   async loadProjectDoc(id) {
+    const held = this._held.get(id);
+    if (held) { this._held.delete(id); return held; }
+    const rev = readItem(this._revKey(id));
+    this._unreadable.delete(id);
+    const doc = await this._readDoc(id, () => this._unreadable.add(id));
+    // Modules that could not be read start empty: writing them would replace
+    // the stored states.
+    this._setFailure(`modules:${id}`, this._unreadable.has(id));
+    if (doc) {
+      this._base.set(id, {
+        rev, meta: null,
+        modules: new Map(Object.entries(doc.moduleStates).map(([k, state]) => [k, hashOf(state)])),
+      });
+      if (this._conflicts.delete(id)) this._notifyStatus();
+    }
+    return doc;
+  }
+
+  /** @private */
+  async _readDoc(id, onUnreadable = () => {}) {
     if (!this.listProjects().some(p => p.id === id)) return null;
     const p = this._pp(id);
-    const j = (k) => { const v = localStorage.getItem(`${p}${k}`); return v ? JSON.parse(v) : null; };
+    const j = (k) => { const v = readItem(`${p}${k}`); return v ? JSON.parse(v) : null; };
     const moduleStates = {};
     try {
-      for (const [instanceId, state] of await idbGetAllForProject(id)) moduleStates[instanceId] = state;
-    } catch (err) { console.error('[LocalAdapter] IDB read failed', id, err); }
+      for (const [instanceId, state] of await this._idb.idbGetAllForProject(id)) moduleStates[instanceId] = state;
+    } catch (err) {
+      console.error('[LocalAdapter] IDB read failed', id, err);
+      onUnreadable();
+    }
     /** @type {import('./storage-adapter.js').LoadedProjectDoc} */
     const doc = {
       projectMeta: j('projectMeta') || {},
@@ -107,40 +318,85 @@ export class LocalAdapter extends StorageAdapter {
       phaseAchievementHistory: j('phaseAchievementHistory') || {},
       chartEdits: j('chartEdits') || {},
       dashboard: j('dashboard'),
-      version: localStorage.getItem(`${p}version`) || VERSION,
+      version: readItem(`${p}version`) || VERSION,
       moduleStates,
     };
     // Altschlüssel nur als Eingabe der Übernahme in die Besitzer (Regel D5),
     // solange sie noch im Speicher stehen; saveProjectMeta löscht sie.
     for (const k of LEGACY_MODEL_KEYS) {
-      if (localStorage.getItem(`${p}${k}`) != null) doc[k] = j(k) || {};
+      if (readItem(`${p}${k}`) != null) doc[k] = j(k) || {};
     }
     return doc;
   }
 
-  saveProjectMeta(id, doc) {
+  /** @private */
+  _metaEntries(id, doc) {
     const p = this._pp(id);
-    const set = (k, v) => localStorage.setItem(`${p}${k}`, JSON.stringify(v));
-    set('projectMeta', doc.projectMeta || {});
-    set('phases', doc.phases || {});
-    set('phaseAchievement', doc.phaseAchievement || {});
-    set('phaseAchievementHistory', doc.phaseAchievementHistory || {});
-    for (const k of LEGACY_MODEL_KEYS) localStorage.removeItem(`${p}${k}`);
-    set('chartEdits', doc.chartEdits || {});
-    set('dashboard', doc.dashboard ?? null);
-    localStorage.setItem(`${p}version`, doc.version || VERSION);
+    /** @type {Array<[string, string|null]>} */
+    const entries = [
+      [`${p}projectMeta`, JSON.stringify(doc.projectMeta || {})],
+      [`${p}phases`, JSON.stringify(doc.phases || {})],
+      [`${p}phaseAchievement`, JSON.stringify(doc.phaseAchievement || {})],
+      [`${p}phaseAchievementHistory`, JSON.stringify(doc.phaseAchievementHistory || {})],
+      [`${p}chartEdits`, JSON.stringify(doc.chartEdits || {})],
+      [`${p}dashboard`, JSON.stringify(doc.dashboard ?? null)],
+      [`${p}version`, doc.version || VERSION],
+    ];
+    return entries;
+  }
+
+  /** @private */
+  _metaText(doc) { return JSON.stringify(this._metaEntries('', doc)); }
+
+  /** @private */
+  _legacyEntries(id) {
+    return LEGACY_MODEL_KEYS.map((k) => /** @type {[string, null]} */ ([`${this._pp(id)}${k}`, null]));
+  }
+
+  /**
+   * Store the top-level state, all keys or none. Does nothing while another
+   * tab's version is stored.
+   */
+  saveProjectMeta(id, doc) {
+    if (this._deleted.has(id) || this._replacing.has(id) || this._isOutdated(id)) return;
+    const base = this._base.get(id);
+    const meta = this._metaText(doc);
+    const entries = this._metaEntries(id, doc);
+    // The old model keys are the only copy until the modules that adopted
+    // them are stored.
+    if (!this._pending.get(id)?.size) entries.push(...this._legacyEntries(id));
+    const rev = base?.meta === meta ? null : uid();
+    if (rev) entries.push([this._revKey(id), rev]);
+    try {
+      writeAll(entries);
+      if (base) { base.meta = meta; if (rev) base.rev = rev; }
+      this._setFailure(`meta:${id}`, false);
+    } catch (err) {
+      if (!this._failures.has(`meta:${id}`)) console.error('[LocalAdapter] save failed', id, err);
+      this._setFailure(`meta:${id}`, true);
+    }
   }
 
   putModule(id, instanceId, state) {
+    if (this._deleted.has(id)) return;
     if (!this._pending.has(id)) this._pending.set(id, new Map());
     this._pending.get(id).set(instanceId, state);
     this._pendingDel.get(id)?.delete(instanceId);
+    this._setNewest(id, instanceId, state);
   }
 
   removeModule(id, instanceId) {
+    if (this._deleted.has(id)) return;
     this._pending.get(id)?.delete(instanceId);
     if (!this._pendingDel.has(id)) this._pendingDel.set(id, new Set());
     this._pendingDel.get(id).add(instanceId);
+    this._setNewest(id, instanceId, DELETED);
+  }
+
+  /** @private */
+  _setNewest(id, instanceId, value) {
+    if (!this._newest.has(id)) this._newest.set(id, new Map());
+    this._newest.get(id).set(instanceId, value);
   }
 
   /**
@@ -151,6 +407,8 @@ export class LocalAdapter extends StorageAdapter {
   dropPending(id) {
     this._pending.delete(id);
     this._pendingDel.delete(id);
+    this._newest.delete(id); // a write still in flight is not queued again
+    this._setFailure(`modules:${id}`, this._unreadable.has(id));
   }
 
   /**
@@ -161,12 +419,13 @@ export class LocalAdapter extends StorageAdapter {
    * @param {{name?:string, modified?:string, cycle?:string}} patch
    */
   updateProjectEntry(id, patch) {
-    const projects = this.listProjects();
-    const p = projects.find(pr => pr.id === id);
-    if (!p) return;
-    Object.assign(p, patch);
-    if (!p.cycle) p.cycle = DEFAULT_CYCLE;
-    localStorage.setItem(`${this._P}projects`, JSON.stringify(projects));
+    if (this._conflicts.has(id) || !this.listProjects().some((p) => p.id === id)) return;
+    this._changeRegistry(`update:${id}`, (list) => list.map((p) => {
+      if (p.id !== id) return p;
+      const next = { ...p, ...patch };
+      if (!next.cycle) next.cycle = DEFAULT_CYCLE;
+      return next;
+    }));
   }
 
   /**
@@ -176,9 +435,7 @@ export class LocalAdapter extends StorageAdapter {
    * @param {ProjectEntry} entry
    */
   addProjectEntry(entry) {
-    const projects = this.listProjects();
-    projects.push(entry);
-    localStorage.setItem(`${this._P}projects`, JSON.stringify(projects));
+    this._changeRegistry(`add:${entry.id}`, (list) => [...list.filter((p) => p.id !== entry.id), { ...entry }]);
   }
 
   /**
@@ -200,22 +457,81 @@ export class LocalAdapter extends StorageAdapter {
   async _drainPending() {
     const ids = new Set([...this._pending.keys(), ...this._pendingDel.keys()]);
     for (const id of ids) {
-      const puts = this._pending.get(id) || new Map();
-      const deletes = this._pendingDel.get(id) || new Set();
-      this._pending.delete(id);
-      this._pendingDel.delete(id);
-      if (puts.size === 0 && deletes.size === 0) continue;
-      try { await idbBatch(id, { puts, deletes }); }
-      catch (err) {
-        console.error('[LocalAdapter] IDB flush failed', id, err);
-        if (!this._pending.has(id)) this._pending.set(id, new Map());
-        const rp = this._pending.get(id);
-        for (const [k, v] of puts) if (!rp.has(k)) rp.set(k, v);
-        if (!this._pendingDel.has(id)) this._pendingDel.set(id, new Set());
-        const rd = this._pendingDel.get(id);
-        for (const k of deletes) if (!rp.has(k)) rd.add(k);
-      }
+      if (this._replacing.has(id) || this._isOutdated(id)) continue;
+      if (this._unreadable.has(id) && !(await this._isReadable(id))) continue;
+      const batch = this._takeQueue(id);
+      if (!batch) continue;
+      this._announceModules(id, batch);
+      try {
+        await this._idb.idbBatch(id, batch);
+        this._setFailure(`modules:${id}`, false);
+      } catch (err) { this._requeue(id, batch, err); }
     }
+  }
+
+  /**
+   * A project whose module states could not be read stays unwritten, unless
+   * it turns out that nothing is stored that could be lost.
+   * @private
+   */
+  async _isReadable(id) {
+    try {
+      if ((await this._idb.idbGetAllForProject(id)).size > 0) return false;
+      this._unreadable.delete(id);
+      return true;
+    } catch { return false; }
+  }
+
+  /** @private */
+  _takeQueue(id) {
+    const puts = this._pending.get(id) || new Map();
+    const deletes = this._pendingDel.get(id) || new Set();
+    this._pending.delete(id);
+    this._pendingDel.delete(id);
+    return puts.size || deletes.size ? { puts, deletes } : null;
+  }
+
+  /**
+   * Write a new revision if the batch really changes something. The workspace
+   * rewrites all open modules on every tab change; that alone must not look
+   * like an edit to other tabs.
+   * @private
+   */
+  _announceModules(id, { puts, deletes }) {
+    const base = this._base.get(id);
+    let changed = !base;
+    if (base) {
+      for (const [k, state] of puts) {
+        const hash = hashOf(state);
+        if (base.modules.get(k) === hash) continue;
+        base.modules.set(k, hash);
+        changed = true;
+      }
+      for (const k of deletes) if (base.modules.delete(k)) changed = true;
+    }
+    if (changed) this._bumpRevision(id);
+  }
+
+  /**
+   * Queue a failed batch again, except what was superseded in the meantime.
+   * @private
+   */
+  _requeue(id, { puts, deletes }, err) {
+    if (!this._failures.has(`modules:${id}`)) console.error('[LocalAdapter] IDB flush failed', id, err);
+    const newest = this._newest.get(id);
+    const base = this._base.get(id);
+    for (const [k, state] of puts) {
+      if (newest?.get(k) !== state) continue;
+      this.putModule(id, k, state);
+      base?.modules.set(k, null); // not stored after all: announce it again
+    }
+    for (const k of deletes) {
+      if (newest?.get(k) !== DELETED) continue;
+      this.removeModule(id, k);
+      base?.modules.set(k, null);
+    }
+    // Nothing queued again: a newer write took its place.
+    if (this._pending.get(id)?.size || this._pendingDel.get(id)?.size) this._setFailure(`modules:${id}`, true);
   }
 
   /**
@@ -230,45 +546,103 @@ export class LocalAdapter extends StorageAdapter {
   flushSync() {
     const ids = new Set([...this._pending.keys(), ...this._pendingDel.keys()]);
     for (const id of ids) {
-      const puts = this._pending.get(id) || new Map();
-      const deletes = this._pendingDel.get(id) || new Set();
-      if (puts.size === 0 && deletes.size === 0) {
-        this._pending.delete(id);
-        this._pendingDel.delete(id);
-        continue;
-      }
-      let issued;
-      try { issued = idbBatchSync(id, { puts, deletes }); }
-      catch (err) { console.error('[LocalAdapter] IDB sync flush failed', id, err); issued = false; }
-      if (issued) {
-        this._pending.delete(id);
-        this._pendingDel.delete(id);
-      }
-      // else: keep the queue so the async flush() can retry.
+      if (this._replacing.has(id) || this._unreadable.has(id) || this._isOutdated(id)) continue;
+      const batch = this._takeQueue(id);
+      if (!batch) continue;
+      this._announceModules(id, batch);
+      const failed = (err) => this._requeue(id, batch, err);
+      if (this._idb.idbBatchSync(id, batch, failed)) continue;
+      // Not open yet: keep the queue so the async flush() can retry.
+      for (const [k, state] of batch.puts) this.putModule(id, k, state);
+      for (const k of batch.deletes) this.removeModule(id, k);
     }
   }
 
   async deleteProject(id) {
-    this._pending.delete(id);
-    this._pendingDel.delete(id);
+    this._deleted.add(id);
+    this.dropPending(id);
+    this._base.delete(id);
+    this._held.delete(id);
+    this._conflicts.delete(id);
+    // Registry first: another tab that sees the keys vanish must already find
+    // the project gone, and a crash in between leaves no entry without data.
+    this._changeRegistry(`delete:${id}`, (list) => list.filter((p) => p.id !== id));
     const prefix = this._pp(id);
-    Object.keys(localStorage).filter(k => k.startsWith(prefix)).forEach(k => localStorage.removeItem(k));
-    try { await idbDeleteAllForProject(id); }
+    for (const k of storageKeys()) if (k.startsWith(prefix)) localStorage.removeItem(k);
+    try { await this._idb.idbDeleteAllForProject(id); }
     catch (err) { console.error('[LocalAdapter] IDB delete failed', err); }
-    const updated = this.listProjects().filter(p => p.id !== id);
-    localStorage.setItem(`${this._P}projects`, JSON.stringify(updated));
+    this._setFailure(`meta:${id}`, false);
+    this._setFailure(`modules:${id}`, false);
   }
 
   async exportProjectDocs(ids) {
     const out = [];
-    for (const id of ids) { const doc = await this.loadProjectDoc(id); if (doc) out.push({ id, ...doc }); }
+    for (const id of ids) {
+      const doc = this._held.get(id) ?? await this._readDoc(id);
+      if (doc) out.push({ id, ...doc });
+    }
     return out;
   }
 
-  async importProjectDoc(id, doc) {
-    this.saveProjectMeta(id, doc);
-    const puts = new Map(Object.entries(doc.moduleStates || {}));
-    if (puts.size) { try { await idbBatch(id, { puts }); } catch (err) { console.error('[LocalAdapter] IDB import failed', id, err); } }
+  async importProjectDoc(id, doc) { await this.replaceProjects([{ id, doc }]); }
+
+  /**
+   * Both stores change together: localStorage is written inside the IndexedDB
+   * transaction, once that has accepted every module state, and put back if
+   * the commit fails.
+   * @override
+   */
+  async replaceProjects(items, extra = []) {
+    const ids = items.map((i) => i.id);
+    const queues = new Map(ids.map((id) => [id, this._takeQueue(id)]));
+    for (const id of ids) this._replacing.add(id);
+    const revs = new Map(ids.map((id) => [id, uid()]));
+    let undo = null;
+    try {
+      await this._idb.idbReplaceProjects(new Map(items.map(({ id, doc }) => [id, doc.moduleStates || {}])), () => {
+        const entries = [...extra];
+        const added = items.filter((i) => i.entry);
+        if (added.length) {
+          const list = this.listProjects();
+          for (const { entry } of added) {
+            const at = list.findIndex((p) => p.id === entry.id);
+            if (at < 0) list.push(entry); else list[at] = { ...list[at], ...entry };
+          }
+          entries.push([`${this._P}projects`, JSON.stringify(list)]);
+        }
+        for (const { id, doc } of items) {
+          entries.push(...this._metaEntries(id, doc), ...this._legacyEntries(id), [this._revKey(id), revs.get(id)]);
+        }
+        undo = writeAll(entries);
+      });
+    } catch (err) {
+      undo?.();
+      // Back into the queue, behind what was edited meanwhile.
+      for (const [id, batch] of queues) {
+        if (!batch) continue;
+        const newest = this._newest.get(id);
+        for (const [k, state] of batch.puts) if (newest?.get(k) === state) this.putModule(id, k, state);
+        for (const k of batch.deletes) if (newest?.get(k) === DELETED) this.removeModule(id, k);
+      }
+      throw err;
+    } finally {
+      for (const id of ids) this._replacing.delete(id);
+    }
+    if (items.some((i) => i.entry)) this._registryChanges.clear();
+    for (const { id, doc } of items) {
+      if (this._base.has(id)) {
+        this._base.set(id, {
+          rev: revs.get(id), meta: this._metaText(doc),
+          modules: new Map(Object.entries(doc.moduleStates || {}).map(([k, state]) => [k, hashOf(state)])),
+        });
+      }
+      this._conflicts.delete(id);
+      this._held.delete(id);
+      this._unreadable.delete(id);
+      this._failures.delete(`meta:${id}`);
+      this._failures.delete(`modules:${id}`);
+    }
+    this._notifyStatus();
   }
 
   /**
@@ -278,18 +652,17 @@ export class LocalAdapter extends StorageAdapter {
    */
   migrateLegacyIfNeeded() {
     if (this.listProjects().length > 0) return;
-    const legacyMeta = localStorage.getItem(`${this._P}projectMeta`);
+    const legacyMeta = readItem(`${this._P}projectMeta`);
     if (!legacyMeta) return;
     const id = this.createProject(JSON.parse(legacyMeta).name || 'Neues Projekt', DEFAULT_CYCLE);
     const p = this._pp(id);
-    for (const key of ['projectMeta', 'phases', 'phaseAchievement', 'phaseAchievementHistory', 'version']) {
-      const val = localStorage.getItem(`${this._P}${key}`);
-      if (val) { localStorage.setItem(`${p}${key}`, val); localStorage.removeItem(`${this._P}${key}`); }
-    }
     const modulePrefix = `${this._P}module_`;
-    Object.keys(localStorage).filter(k => k.startsWith(modulePrefix)).forEach(k => {
-      localStorage.setItem(`${p}${k.slice(this._P.length)}`, localStorage.getItem(k));
-      localStorage.removeItem(k);
-    });
+    const keys = ['projectMeta', 'phases', 'phaseAchievement', 'phaseAchievementHistory', 'version']
+      .map((k) => `${this._P}${k}`)
+      .concat(storageKeys().filter((k) => k.startsWith(modulePrefix)));
+    for (const key of keys) {
+      const value = readItem(key);
+      if (value && writeItem(`${p}${key.slice(this._P.length)}`, value)) localStorage.removeItem(key);
+    }
   }
 }

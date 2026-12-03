@@ -11,6 +11,7 @@ import { stripPatch }      from '../../core/version-utils.js';
 import { VERSION }         from '../../core/version.js';
 import { shortcutRegistry } from '../../core/shortcut-registry.js';
 import { buildExportScopeDialog } from '../../dialogs/export-scope/export-scope.js';
+import { readImportFile, importErrorText } from '../../core/import-file.js';
 import { downloadJSON, exportAllProjects, exportStamp, notifyExportFailed } from '../../core/export-all.js';
 
 export { exportStamp };
@@ -93,11 +94,11 @@ function initExportImport({ stateManager, eventBus, i18n }, { dialog, notify }) 
     if (!file) return;
     try {
       const text = await file.text();
-      const data = JSON.parse(text);
-      const sourceMM = stripPatch(data.appVersion || '0.1.0');
+      const { data, multi, fileVersion } = readImportFile(text);
+      const sourceMM = stripPatch(fileVersion);
       const targetMM = stripPatch(VERSION);
       const migrated = sourceMM !== targetMM;
-      if (data.projects && Array.isArray(data.projects)) {
+      if (multi) {
         // Multi-project import
         await stateManager.importAllJSON(text);
         notify(i18n.t('app.importAllSuccess', { count: data.projects.length }), 'success');
@@ -108,14 +109,14 @@ function initExportImport({ stateManager, eventBus, i18n }, { dialog, notify }) 
       }
       if (migrated) {
         // Persist across the upcoming reload — toast is wiped otherwise.
-        sessionStorage.setItem(
-          'dmike_import_migrated',
-          JSON.stringify({ from: sourceMM, to: targetMM })
-        );
+        try {
+          sessionStorage.setItem('dmike_import_migrated', JSON.stringify({ from: sourceMM, to: targetMM }));
+        } catch { /* only the notice is missing */ }
       }
       setTimeout(() => location.reload(), 800);
     } catch (err) {
-      notify(`${i18n.t('common.error')  }: ${  err.message}`, 'error');
+      console.error('[import]', err);
+      notify(importErrorText(err, i18n), 'error');
     }
     importInput.value = '';
   });

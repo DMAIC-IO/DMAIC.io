@@ -1,3 +1,5 @@
+import { writeAll } from './local-store.js';
+
 /**
  * @typedef {{ id: string, name: string, cycle?: string, created: string, modified: string, status: string }} ProjectEntry
  * @typedef {{ projectMeta: object, phases: object, phaseAchievement: object, phaseAchievementHistory: object, chartEdits: object, dashboard: object|null, version: string, moduleStates: Object<string,object> }} ProjectDoc
@@ -61,6 +63,49 @@ export class StorageAdapter {
    * @returns {() => void}
    */
   subscribe(_onRemoteChange) { return NI('subscribe'); }
+
+  // ─── When saving does not work ──────────────────────────────
+  // Adapters without these cases keep the defaults.
+
+  /**
+   * @param {string} _id
+   * @returns {{ failing: boolean, conflict: null|'changed'|'deleted' }}
+   *   failing: something could not be stored; conflict: another tab changed or
+   *   deleted the project, this one no longer writes it
+   */
+  getStatus(_id) { return { failing: false, conflict: null }; }
+  /**
+   * @param {() => void} _cb
+   * @returns {() => void} unsubscribe
+   */
+  onStatusChange(_cb) { return () => {}; }
+  /** The top-level state as this tab would write it right after loading. */
+  markLoaded(_id, _doc) {}
+  /** Whether the project is not (completely) stored. */
+  hasUnsaved(_id) { return false; }
+  /** Whether unstored content differs from what this tab loaded or wrote last. */
+  hasEdits(_id, _doc) { return false; }
+  /** Keep the unsaved version of a project the user leaves; the next load returns it. */
+  holdProject(_id, _doc) {}
+  /** Try again to write what could not be stored. */
+  async retry() { await this.flush(); }
+
+  /**
+   * Replace projects completely. LocalAdapter changes all or nothing.
+   * @param {Array<{ id: string, doc: ProjectDoc, entry?: ProjectEntry }>} items
+   *   entry: added to the registry or merged into the existing entry
+   * @param {Array<[string, string]>} [extra] localStorage keys written along
+   * @returns {Promise<void>} rejects when nothing was changed
+   */
+  async replaceProjects(items, extra = []) {
+    for (const { id, doc, entry } of items) {
+      await this.importProjectDoc(id, doc);
+      if (!entry) continue;
+      if (this.listProjects().some((p) => p.id === id)) this.updateProjectEntry(id, entry);
+      else this.addProjectEntry(entry);
+    }
+    writeAll(extra);
+  }
 
   async exportProjectDocs(_ids) { return NI('exportProjectDocs'); }
   async importProjectDoc(_id, _doc) { return NI('importProjectDoc'); }

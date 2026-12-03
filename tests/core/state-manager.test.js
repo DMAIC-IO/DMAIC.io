@@ -430,6 +430,7 @@ function makeFakeAdapter(initialDoc) {
     setProjectStatus() {}, reorderProjects() {},
     async deleteProject() {}, async flush() {},
     async exportProjectDocs() { return []; }, async importProjectDoc() {},
+    replaceProjects: StorageAdapter.prototype.replaceProjects,
   };
 }
 
