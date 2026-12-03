@@ -158,5 +158,9 @@
   "2.2.1": {
     "de": "Export-Spalte nur so breit wie das Symbol, Knopf ohne Hintergrund",
     "en": "Export column only as wide as the icon, button without background"
+  },
+  "2.3.0": {
+    "de": "Schutz vor Datenverlust, Korrekturen in Regelkarte und Statistik",
+    "en": "Protection against data loss, fixes in control chart and statistics"
   }
 }

@@ -45,6 +45,7 @@ Aktueller Stand:
 | v2.1.0_single_project.json      | 1        | 11              |
 | v2.2.0_single_project.json      | 1        | 11              |
 | v2.2.1_single_project.json      | 1        | 11              |
+| v2.3.0_single_project.json      | 1        | 11              |
 
 Die v0.3-Fixtures decken zusammen **alle produktiven Module** aus
 `js/modules/manifest.js` mindestens einmal ab. Wenn ein neues Modul hinzukommt,
@@ -189,3 +190,8 @@ unverändert. Deshalb gibt es keinen Migrationsschritt `2.1→2.2`.
 Die v2.2.1-Fixture ist die v2.2.0-Fixture mit auf 2.2.1 gesetzten
 Versionsfeldern. 2.2.1 ändert nur die Darstellung des Export-Knopfs
 (schmale Kopfzelle, transparenter Hintergrund); kein Migrationsschritt.
+
+Die v2.3.0-Fixture ist die v2.2.1-Fixture mit auf 2.3.0 gesetzten
+Versionsfeldern. 2.3 erweitert den Zustand von `contour-plot` und
+`control-chart`; beide Module migrieren ihn beim Öffnen selbst
+(`domain/migrations.js`). Deshalb gibt es keinen Migrationsschritt `2.2→2.3`.
