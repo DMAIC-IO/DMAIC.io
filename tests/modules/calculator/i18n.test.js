@@ -25,7 +25,7 @@ suite('calculator Texte in ui.<lang>.json', () => {
     for (const lang of LANGS) {
       const t = await ui(lang);
       for (const k of ['name', 'description', 'whenToUse', 'error', 'removed', 'noData', 'noMode',
-        'needData', 'needN2', 'needN3', 'needDataAndLimits', 'lslPlaceholder', 'uslPlaceholder']) {
+        'needData', 'needN2', 'needN3', 'allEqual', 'needDataAndLimits', 'lslPlaceholder', 'uslPlaceholder']) {
         assertTrue(nonEmpty(t[k]), `${lang} ${k}`);
       }
       for (const k of ['actions', 'fields', 'types']) assertTrue(!Object.hasOwn(t, k), `${lang} ${k}`);

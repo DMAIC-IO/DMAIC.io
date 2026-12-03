@@ -39,6 +39,7 @@
   "needData": "Daten nötig",
   "needN2": "n ≥ 2 nötig",
   "needN3": "n ≥ 3 nötig",
+  "allEqual": "Alle Werte gleich",
   "needDataAndLimits": "Daten + USG/OSG nötig",
   "statMean": "Mittelwert",
   "statMedian": "Median",

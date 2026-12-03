@@ -161,8 +161,12 @@ suite('calc: statOf', () => {
     assertEqual(statOf([1, 2, 3], 'mode').reason, 'noMode');
     assertEqual(statOf([7], 'mode').reason, 'noMode');
   });
-  test('Schiefe bei s = 0 ist keine Zahl (Befund, bleibt)', () => {
-    assertTrue(!Number.isFinite(v('skew', [5, 5, 5])));
+  test('skewness of equal values is undefined: a reason, no number', () => {
+    // 0.1 is the awkward one: rounding in the mean made the skewness -2.449.
+    for (const c of [5, 0.1]) {
+      assertDeepEqual(statOf([c, c, c], 'skew'), { value: null, modes: null, reason: 'allEqual' }, String(c));
+    }
+    assertEqual(statOf([5, 5], 'skew').reason, 'needN3');
   });
 });
 

@@ -93,7 +93,7 @@ const SS_KEYS = {
 };
 
 /** Gründe des Statistikbereichs, die als Hinweis (ohne Fehlerfarbe) erscheinen. */
-const SOFT_REASONS = ['needN2', 'needN3', 'noMode'];
+const SOFT_REASONS = ['needN2', 'needN3', 'noMode', 'allEqual'];
 
 /**
  * Beschriftung einer Kennwerttaste.

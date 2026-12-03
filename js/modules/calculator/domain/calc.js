@@ -45,7 +45,7 @@ export const SS_TYPES = Object.freeze([
 export const INPUT_RE = /^[0-9.+\-×÷^()πe]+$/;
 
 /** Gründe, aus denen ein Statistik-Kennwert nicht rechenbar ist. */
-export const STAT_REASONS = Object.freeze(['noData', 'noMode', 'needN2', 'needN3']);
+export const STAT_REASONS = Object.freeze(['noData', 'noMode', 'needN2', 'needN3', 'allEqual']);
 
 /** Gründe, aus denen ein Prozess-Kennwert nicht rechenbar ist. */
 export const SS_REASONS = Object.freeze(['needData', 'needN2', 'needDataAndLimits']);
@@ -175,7 +175,10 @@ export function statOf(d, type) {
     case 'q1': return val(quantile(d, 0.25));
     case 'q3': return val(quantile(d, 0.75));
     case 'iqr': return val(quantile(d, 0.75) - quantile(d, 0.25));
-    case 'skew': return d.length < 3 ? no('needN3') : val(skewness(d));
+    case 'skew':
+      if (d.length < 3) return no('needN3');
+      // Exact comparison: s of equal decimal fractions can be tiny instead of 0.
+      return d.every((v) => v === d[0]) ? no('allEqual') : val(skewness(d));
     default: throw new Error(`invalid type ${JSON.stringify(type)}`);
   }
 }

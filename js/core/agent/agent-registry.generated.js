@@ -1397,7 +1397,7 @@ export const AGENT_REGISTRY = {
             "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
           }
         ],
-        "returns": "{ value: number|null, modes: number[]|null, reason: 'noData'|'noMode'|'needN2'|'needN3'|'notFinite'|null }",
+        "returns": "{ value: number|null, modes: number[]|null, reason: 'noData'|'noMode'|'needN2'|'needN3'|'allEqual'|'notFinite'|null }",
         "help": "",
         "keysOf": "calcStat",
         "keysHelp": "actions.calcStat.params",

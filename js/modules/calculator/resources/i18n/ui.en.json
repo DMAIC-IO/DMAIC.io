@@ -39,6 +39,7 @@
   "needData": "Data required",
   "needN2": "n ≥ 2 required",
   "needN3": "n ≥ 3 required",
+  "allEqual": "All values equal",
   "needDataAndLimits": "Data + LSL/USL required",
   "statMean": "Mean",
   "statMedian": "Median",

@@ -82,7 +82,7 @@
       }
     },
     "calcStat": {
-      "help": "Computes a statistic over the statistics data set and remembers it as the last result. Returns the value, for the mode the most frequent values, or the reason it cannot be computed: noData (empty data set), needN2 or needN3 (too few values), noMode (every value occurs only once). Without a number the last result becomes empty. An infinite value (such as the skewness at s = 0) is shown but not remembered; the value then comes with the reason notFinite.",
+      "help": "Computes a statistic over the statistics data set and remembers it as the last result. Returns the value, for the mode the most frequent values, or the reason it cannot be computed: noData (empty data set), needN2 or needN3 (too few values), noMode (every value occurs only once), allEqual (skewness of nothing but equal values). Without a number the last result becomes empty. An infinite value (such as a sum that is too large) is shown but not remembered; the value then comes with the reason notFinite.",
       "params": {
         "type": "Which statistic; each is described individually under keys. Any other value is an error.",
         "command": "The command as an object with type."
@@ -163,7 +163,7 @@
       "q1": "Q1 key: the lower quartile, the 25 % quantile. The values are sorted and, at position (n − 1) · 0.25, linearly interpolated between the two neighbouring values; this is the same method as Excel (QUARTILE.INC).",
       "q3": "Q3 key: the upper quartile, the 75 % quantile. The values are sorted and, at position (n − 1) · 0.75, linearly interpolated between the two neighbouring values; this is the same method as Excel (QUARTILE.INC).",
       "iqr": "IQR key: the interquartile range, Q3 − Q1, using the linearly interpolated quartiles of the Q1 and Q3 keys.",
-      "skew": "Skewness key: the sample skewness n/((n − 1)(n − 2)) · Σ((x − x̄)/s)³ with the sample standard deviation s; 0 for symmetric data, positive for right-skewed. Needs at least 3 values, otherwise the message “n ≥ 3 required” appears."
+      "skew": "Skewness key: the sample skewness n/((n − 1)(n − 2)) · Σ((x − x̄)/s)³ with the sample standard deviation s; 0 for symmetric data, positive for right-skewed. Needs at least 3 values, otherwise the message “n ≥ 3 required” appears. If all values are equal there is no skewness; the display then reads “All values equal”."
     },
     "CapabilityKey": {
       "cp": "Cp key: the process capability index Cp = (USL − LSL)/(6 · σ within), the tolerance width over six standard deviations. σ within is the average moving range of neighbouring values divided by 1.128, taken in entry order. Needs at least 2 values and both limits LSL and USL, otherwise “Data + LSL/USL required” appears. The target is not used.",

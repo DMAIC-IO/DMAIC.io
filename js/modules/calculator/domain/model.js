@@ -186,7 +186,7 @@ export class State extends defineModel({
       returns: object({
         value: number({ nullable: true }),
         modes: list(number(), { nullable: true }),
-        reason: oneOf(['noData', 'noMode', 'needN2', 'needN3', 'notFinite'], { nullable: true }),
+        reason: oneOf(['noData', 'noMode', 'needN2', 'needN3', 'allEqual', 'notFinite'], { nullable: true }),
       }),
       run({ type }) {
         const r = statOf(this.dataset, type);

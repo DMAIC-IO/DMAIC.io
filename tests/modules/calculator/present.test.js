@@ -14,7 +14,7 @@ const model = (p = {}) => ({
   mode: 'sci', expression: '', lastResult: null, memory: 0, angleMode: 'DEG',
   dataset: [], ssDataset: [], lsl: null, usl: null, ...p,
 });
-const T = { statMode: 'Modus', statSkewness: 'Schiefe', statMean: 'Mittelwert', statSample: 'Stichpr.', keyCp: 'Cp', error: 'Fehler', removed: 'Entfernt', needN2: 'n ≥ 2 nötig', noData: 'Keine Daten', needDataAndLimits: 'Daten + USG/OSG nötig' };
+const T = { statMode: 'Modus', statSkewness: 'Schiefe', statMean: 'Mittelwert', statSample: 'Stichpr.', keyCp: 'Cp', error: 'Fehler', removed: 'Entfernt', needN2: 'n ≥ 2 nötig', allEqual: 'Alle Werte gleich', noData: 'Keine Daten', needDataAndLimits: 'Daten + USG/OSG nötig' };
 const t = (k) => T[k] ?? k;
 /** @param {any} d @param {any} m */
 const shown = (d, m, lang = 'de') => [topText(currentDisplay(d, m), t), mainText(currentDisplay(d, m), m, t, lang)];
@@ -47,8 +47,8 @@ suite('calculator Presenter — Anzeige je Kommando', () => {
     assertDeepEqual(shown(d, m), ['1÷0 =', 'Infinity']);
     assertEqual(isError(d), false);
     const ms = model({ mode: 'stats', dataset: [2, 2, 2] });
-    const s = nextDisplay(null, 'calcStat', { type: 'skew' }, { value: NaN, modes: null, reason: 'notFinite' }, ms);
-    assertDeepEqual(shown(s, ms), ['Schiefe', 'NaN']);
+    const s = nextDisplay(null, 'calcStat', { type: 'skew' }, { value: null, modes: null, reason: 'allEqual' }, ms);
+    assertDeepEqual(shown(s, ms), ['Schiefe', 'Alle Werte gleich']);
     assertEqual(isError(s), false);
     const mc = model({ mode: 'sixsigma', ssDataset: [5, 5] });
     const c = nextDisplay(null, 'calcSS', { type: 'cp' }, { value: Infinity, percent: null, reason: 'notFinite' }, mc);
