@@ -8,7 +8,7 @@
       "help": "Der Testtyp, Knöpfe „1-Stichprobe“ und „2-Stichproben“: one vergleicht eine Stichprobe mit einem Sollwert, two zwei gleich große Gruppen miteinander. Bei zwei Stichproben gilt der berechnete Umfang je Gruppe."
     },
     "direction": {
-      "help": "Die Testrichtung, Feld „Testrichtung“: „Zweiseitig“ erkennt eine Abweichung in beide Richtungen, „Größer“ und „Kleiner“ nur eine in diese Richtung. Ein einseitiger Test braucht nur dann weniger Beobachtungen, wenn er in die Richtung des Effekts zeigt. Bei Mittelwerten zählt Δ immer als positive Abweichung nach oben; „Kleiner“ erreicht die Ziel-Power darum nie und endet an der Obergrenze von 5000. Bei Varianzen muss die Richtung zum Effekt passen: „Größer“, wenn σ₁ über σ₀ bzw. das Verhältnis über 1 liegt, „Kleiner“, wenn darunter; sonst endet die Suche ebenfalls bei 5000."
+      "help": "Die Testrichtung, Feld „Testrichtung“: „Zweiseitig“ erkennt eine Abweichung in beide Richtungen, „Größer“ und „Kleiner“ nur eine in diese Richtung. Ein einseitiger Test braucht nur dann weniger Beobachtungen, wenn er in die Richtung des Effekts zeigt. Bei Mittelwerten ist Δ nur die Größe der Differenz, die Richtung bestimmt ihr Vorzeichen; „Größer“ und „Kleiner“ brauchen darum gleich viele Beobachtungen. Bei Varianzen muss die Richtung zum Effekt passen: „Größer“, wenn σ₁ über σ₀ bzw. das Verhältnis über 1 liegt, „Kleiner“, wenn darunter; sonst endet die Suche an der Obergrenze von 5000."
     },
     "alpha": {
       "help": "Das Signifikanzniveau α, die tolerierte Wahrscheinlichkeit, einen Effekt zu melden, den es nicht gibt; eine Zahl von 0,0001 bis 0,5. Vorbelegt aus der Konfidenz in den Einstellungen (95 % ergibt 0,05). Kleineres α verlangt mehr Beobachtungen. Werte außerhalb werden abgelehnt."
@@ -36,7 +36,7 @@
       "mean": {
         "help": "Die Effektangaben für Mittelwerte: Δ und σ, für eine wie für zwei Stichproben. Sie wirken nur, wenn Mittelwerte gewählt sind.",
         "delta": {
-          "help": "Die nachzuweisende Mittelwertdifferenz Δ, Beschriftung „Differenz (Δ)“, als positive Zahl in der Einheit der Messwerte: bei einer Stichprobe der Abstand zum Sollwert, bei zwei der Abstand der Gruppenmittel. Nur bei Mittelwerten; mit σ ergibt sie die Effektgröße Cohen's d = Δ / σ. Leer, solange nichts eingegeben ist; 0 und negative Werte werden abgelehnt. Eine Änderung rechnet neu."
+          "help": "Die nachzuweisende Mittelwertdifferenz Δ, Beschriftung „Differenz (Δ)“, als positive Zahl in der Einheit der Messwerte: bei einer Stichprobe der Abstand zum Sollwert, bei zwei der Abstand der Gruppenmittel. Ob nach oben oder unten, bestimmt die Testrichtung. Nur bei Mittelwerten; mit σ ergibt sie die Effektgröße Cohen's d = Δ / σ. Leer, solange nichts eingegeben ist; 0 und negative Werte werden abgelehnt. Eine Änderung rechnet neu."
         },
         "sigma": {
           "help": "Die Standardabweichung σ der Messwerte, Beschriftung „Standardabw. (σ)“, als positive Zahl; bei zwei Stichproben gilt sie für beide Gruppen. Nur bei Mittelwerten; größeres σ macht dieselbe Differenz schwerer nachweisbar. Leer, solange nichts eingegeben ist; 0 und negative Werte werden abgelehnt. Eine Änderung rechnet neu."

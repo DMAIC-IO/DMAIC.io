@@ -18,7 +18,7 @@ const T = (lang) => (k, p) => (UI[lang][k] ?? k).replace(/\{(\w+)\}/g, (_, n) =>
 const EMPTY = { varianceOne: { sigma0: null, sigmaAlt: null }, varianceTwo: { ratio: null }, mean: { delta: null, sigma: null } };
 const MEAN_TWO = analyze({ category: 'mean', testType: 'two', direction: 'two-sided', alpha: 0.05, power: 0.8, effect: { ...EMPTY, mean: { delta: 0.5, sigma: 0.8 } } });
 const VAR_ONE = analyze({ category: 'variance', testType: 'one', direction: 'two-sided', alpha: 0.05, power: 0.8, effect: { ...EMPTY, varianceOne: { sigma0: 2, sigmaAlt: 4 } } });
-const OVER = analyze({ category: 'mean', testType: 'two', direction: 'less', alpha: 0.01, power: 0.9, effect: { ...EMPTY, mean: { delta: 0.5, sigma: 0.8 } } });
+const OVER = analyze({ category: 'mean', testType: 'two', direction: 'less', alpha: 0.01, power: 0.9, effect: { ...EMPTY, mean: { delta: 0.01, sigma: 0.8 } } });
 
 suite('sample-size: Darstellung', () => {
   test('Satz mit Dezimalkomma (de) bzw. -punkt (en)', () => {

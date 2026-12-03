@@ -322,7 +322,7 @@ suite('sample-size: Viewmodel im Browser', () => {
     assertDeepEqual(plain(vm.model.powerCurveEdits), { title: 'Legacy Power', bgColor: '#eef6ff' });
     assertEqual(h.live()[0].config.title, 'Legacy Power');
     assertEqual(Object.keys(h.chartEdits['ss-1'].scatter).length, 0, 'Alteintrag nicht gelöscht');
-    assertDeepEqual(h.qa('.dmike-kpi-value').map(text), ['> 5.000', '90%', '0,01', '0,625', '> 10.000']);
+    assertDeepEqual(h.qa('.dmike-kpi-value').map(text), ['69', '90%', '0,01', '0,625', '138']);
     assertEqual(h.q('[data-ref="alpha"]').value, '0,01');
     assertEqual(mod.historyCan('undo'), false);
     const b = await mount(plain(LEGACY_B));

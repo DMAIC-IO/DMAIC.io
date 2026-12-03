@@ -1,0 +1,199 @@
+{
+ "algorithm_id": "sample-size",
+ "generated_with": {
+  "python": "3.14.4",
+  "scipy": "1.18.0",
+  "statsmodels": "0.14.6"
+ },
+ "generator_script": "tools/fixture-generator/transformation_and_sample_size_reference.py",
+ "generator_version": "1.0.0",
+ "tolerances": {
+  "default": {
+   "relative": 1e-09,
+   "absolute": 1e-12
+  },
+  "overrides": {}
+ },
+ "test_cases": [
+  {
+   "id": "one_two-sided_0.05_0.8_0.3_0.5",
+   "tier": "standard",
+   "inputs": {
+    "testType": "one",
+    "direction": "two-sided",
+    "alpha": 0.05,
+    "power": 0.8,
+    "delta": 0.3,
+    "sigma": 0.5
+   },
+   "expected": {
+    "nRequired": 24
+   }
+  },
+  {
+   "id": "one_greater_0.05_0.8_0.3_0.5",
+   "tier": "standard",
+   "inputs": {
+    "testType": "one",
+    "direction": "greater",
+    "alpha": 0.05,
+    "power": 0.8,
+    "delta": 0.3,
+    "sigma": 0.5
+   },
+   "expected": {
+    "nRequired": 19
+   }
+  },
+  {
+   "id": "one_less_0.05_0.8_0.3_0.5",
+   "tier": "standard",
+   "inputs": {
+    "testType": "one",
+    "direction": "less",
+    "alpha": 0.05,
+    "power": 0.8,
+    "delta": 0.3,
+    "sigma": 0.5
+   },
+   "expected": {
+    "nRequired": 19
+   }
+  },
+  {
+   "id": "one_two-sided_0.01_0.95_0.2_1.0",
+   "tier": "standard",
+   "inputs": {
+    "testType": "one",
+    "direction": "two-sided",
+    "alpha": 0.01,
+    "power": 0.95,
+    "delta": 0.2,
+    "sigma": 1.0
+   },
+   "expected": {
+    "nRequired": 449
+   }
+  },
+  {
+   "id": "one_greater_0.01_0.95_0.2_1.0",
+   "tier": "standard",
+   "inputs": {
+    "testType": "one",
+    "direction": "greater",
+    "alpha": 0.01,
+    "power": 0.95,
+    "delta": 0.2,
+    "sigma": 1.0
+   },
+   "expected": {
+    "nRequired": 397
+   }
+  },
+  {
+   "id": "one_less_0.01_0.95_0.2_1.0",
+   "tier": "standard",
+   "inputs": {
+    "testType": "one",
+    "direction": "less",
+    "alpha": 0.01,
+    "power": 0.95,
+    "delta": 0.2,
+    "sigma": 1.0
+   },
+   "expected": {
+    "nRequired": 397
+   }
+  },
+  {
+   "id": "two_two-sided_0.05_0.8_0.5_0.8",
+   "tier": "standard",
+   "inputs": {
+    "testType": "two",
+    "direction": "two-sided",
+    "alpha": 0.05,
+    "power": 0.8,
+    "delta": 0.5,
+    "sigma": 0.8
+   },
+   "expected": {
+    "nRequired": 42
+   }
+  },
+  {
+   "id": "two_greater_0.05_0.8_0.5_0.8",
+   "tier": "standard",
+   "inputs": {
+    "testType": "two",
+    "direction": "greater",
+    "alpha": 0.05,
+    "power": 0.8,
+    "delta": 0.5,
+    "sigma": 0.8
+   },
+   "expected": {
+    "nRequired": 33
+   }
+  },
+  {
+   "id": "two_less_0.05_0.8_0.5_0.8",
+   "tier": "standard",
+   "inputs": {
+    "testType": "two",
+    "direction": "less",
+    "alpha": 0.05,
+    "power": 0.8,
+    "delta": 0.5,
+    "sigma": 0.8
+   },
+   "expected": {
+    "nRequired": 33
+   }
+  },
+  {
+   "id": "two_two-sided_0.01_0.9_0.5_0.8",
+   "tier": "standard",
+   "inputs": {
+    "testType": "two",
+    "direction": "two-sided",
+    "alpha": 0.01,
+    "power": 0.9,
+    "delta": 0.5,
+    "sigma": 0.8
+   },
+   "expected": {
+    "nRequired": 78
+   }
+  },
+  {
+   "id": "two_greater_0.01_0.9_0.5_0.8",
+   "tier": "standard",
+   "inputs": {
+    "testType": "two",
+    "direction": "greater",
+    "alpha": 0.01,
+    "power": 0.9,
+    "delta": 0.5,
+    "sigma": 0.8
+   },
+   "expected": {
+    "nRequired": 69
+   }
+  },
+  {
+   "id": "two_less_0.01_0.9_0.5_0.8",
+   "tier": "standard",
+   "inputs": {
+    "testType": "two",
+    "direction": "less",
+    "alpha": 0.01,
+    "power": 0.9,
+    "delta": 0.5,
+    "sigma": 0.8
+   },
+   "expected": {
+    "nRequired": 69
+   }
+  }
+ ]
+}

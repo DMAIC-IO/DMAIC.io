@@ -45,9 +45,13 @@ export const VARIANTS = Object.freeze({
     params: Object.freeze(['delta', 'sigma']),
     effectKey: 'cohensD',
     effectValue: (p) => p.delta / p.sigma,
-    powerFn: (p, two, alpha, dir) => (two
-      ? (n) => powerTwoSampleT(n, n, p.delta, p.sigma, alpha, dir)
-      : (n) => powerOneSampleT(n, p.delta, p.sigma, alpha, dir)),
+    powerFn: (p, two, alpha, dir) => {
+      // `delta` is a size; the direction decides its sign.
+      const delta = dir === 'less' ? -p.delta : p.delta;
+      return two
+        ? (n) => powerTwoSampleT(n, n, delta, p.sigma, alpha, dir)
+        : (n) => powerOneSampleT(n, delta, p.sigma, alpha, dir);
+    },
   }),
 });
 

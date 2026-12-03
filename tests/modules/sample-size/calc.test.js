@@ -5,6 +5,8 @@
 import { suite, test, assertEqual, assertTrue, assertAlmostEqual } from '../../test-utils.js';
 import { analyze, powerCurve, N_CAP } from '../../../js/modules/sample-size/domain/calc.js';
 
+const fixture = await (await fetch(new URL('../../fixtures/hypothesis/sample-size.fixtures.json', import.meta.url))).json();
+
 const EFFECT = {
   varianceOne: { sigma0: null, sigmaAlt: null },
   varianceTwo: { ratio: null },
@@ -36,8 +38,18 @@ suite('sample-size: Rechnung', () => {
     assertEqual(v2.effectValue, 2);
   });
 
-  test('„Kleiner“ mit positivem Δ endet am Deckel', () => {
-    const a = analyze(inputs({ category: 'mean', testType: 'two', direction: 'less', alpha: 0.01, power: 0.9, effect: { mean: { delta: 0.5, sigma: 0.8 } } }));
+  // Reference: t-test power of statsmodels, see `generator_script` in the fixture.
+  for (const { id, inputs: { delta, sigma, ...rest }, expected } of fixture.test_cases) {
+    test(`required n for means against statsmodels: ${id}`, () => {
+      const a = analyze(inputs({ category: 'mean', ...rest, effect: { mean: { delta, sigma } } }));
+      assertEqual(a.nRequired, expected.nRequired);
+      assertEqual(a.capExceeded, false);
+      assertAlmostEqual(a.effectValue, delta / sigma, 1e-12);
+    });
+  }
+
+  test('an effect too small for 5000 observations ends at the cap', () => {
+    const a = analyze(inputs({ category: 'mean', testType: 'two', direction: 'less', effect: { mean: { delta: 0.01, sigma: 1 } } }));
     assertEqual(a.nRequired, N_CAP);
     assertEqual(a.totalN, 2 * N_CAP);
     assertEqual(a.capExceeded, true);
