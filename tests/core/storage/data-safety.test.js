@@ -683,3 +683,197 @@ suite('The same project in two tabs', () => {
     assertEqual(stored.language, 'en');
   });
 });
+
+/** Holds back calls of `target[name]` until the returned function is called. */
+function holdBack(target, name) {
+  const real = target[name].bind(target);
+  let release;
+  const released = new Promise((resolve) => { release = resolve; });
+  target[name] = async (...args) => { await released; return real(...args); };
+  return release;
+}
+const moment = () => new Promise((resolve) => { setTimeout(resolve, 5); });
+
+suite('Changing the project while something else is running', () => {
+  let db; let tab; let P; let Q;
+
+  /** Name, instances and module states as stored. */
+  const stored = (id) => {
+    const item = (key) => JSON.parse(localStorage.getItem(`${PREFIX}p_${id}_${key}`));
+    return [item('projectMeta').name, item('phases').define.map((i) => i.instanceId), Object.fromEntries(db.states.get(id))];
+  };
+  const fill = async (name) => {
+    tab.sm.set('projectMeta.name', name);
+    tab.sm.set('phases.define', [{ instanceId: `${name}1`, moduleId: 'sipoc' }]);
+    tab.sm.setModuleState(`${name}1`, { text: name });
+    tab.sm.save();
+    await tab.sm.flushNow();
+  };
+  const untouchedQ = ['Q', ['Q1'], { Q1: { text: 'Q' } }];
+
+  beforeEach(async () => {
+    clear();
+    db = memoryIdb();
+    tab = await openTab(db);
+    P = tab.sm.getActiveProjectId();
+    await fill('P');
+    Q = tab.sm.createProject('Q');
+    await tab.sm.switchProject(Q);
+    await fill('Q');
+    await tab.sm.switchProject(P);
+  });
+  afterEach(clear);
+
+  test('an import stays in the project it was started in', async () => {
+    const release = holdBack(tab.adapter._idb, 'idbReplaceProjects');
+    const imported = tab.sm.importJSON(fileWith('file'));
+    const switched = tab.sm.switchProject(Q);
+    await moment();
+    release();
+    await Promise.all([imported, switched]);
+    tab.sm.save();
+    await tab.sm.flushNow();
+    assertDeepEqual(stored(P), ['Imported', ['i1'], { i1: { text: 'file' } }]);
+    assertDeepEqual(stored(Q), untouchedQ);
+    assertEqual(tab.sm.get('projectMeta.name'), 'Q');
+  });
+
+  test('an import started during a project change replaces neither project', async () => {
+    const release = holdBack(tab.adapter._idb, 'idbGetAllForProject');
+    const switched = tab.sm.switchProject(Q);
+    const result = rejection(tab.sm.importJSON(fileWith('file')));
+    await moment();
+    release();
+    await switched;
+    assertEqual((await result)?.code, 'projectChanged');
+    assertDeepEqual(stored(P), ['P', ['P1'], { P1: { text: 'P' } }]);
+    assertDeepEqual(stored(Q), untouchedQ);
+  });
+
+  test('"keep this version" keeps the project it was asked for', async () => {
+    const other = await openTab(db);
+    await other.sm.switchProject(P);
+    other.sm.setModuleState('P1', { text: 'other tab' });
+    await other.sm.flushNow();
+    tab.sm.setModuleState('P1', { text: 'this tab' });
+    assertEqual(tab.sm.getStorageStatus().conflict, 'changed');
+    const release = holdBack(tab.adapter, 'retry');
+    const kept = tab.sm.keepThisVersion();
+    const switched = tab.sm.switchProject(Q);
+    await moment();
+    release();
+    await Promise.all([kept, switched]);
+    assertDeepEqual(stored(P), ['P', ['P1'], { P1: { text: 'this tab' } }]);
+    assertDeepEqual(stored(Q), untouchedQ);
+  });
+
+  test('saving while the next project loads writes the old one, not an empty one', async () => {
+    const release = holdBack(tab.adapter._idb, 'idbGetAllForProject');
+    const switched = tab.sm.switchProject(Q);
+    await moment();
+    tab.sm.set('projectMeta.name', 'P edited');
+    tab.sm.setModuleState('P1', { text: 'edited' });
+    tab.sm.save();
+    release();
+    await switched;
+    assertDeepEqual(stored(Q), untouchedQ);
+    assertDeepEqual(stored(P), ['P edited', ['P1'], { P1: { text: 'edited' } }]);
+    assertEqual(tab.sm.get('phases.define').length, 1);
+    assertEqual(asksOnClose(tab), false);
+  });
+
+  for (const [what, prepare] of /** @type {const} */ ([
+    ['the old project is still being written', () => tab.sm.setModuleState('P1', { text: 'one' })],
+    ['models of the next project are taken over', () => {
+      localStorage.setItem(`${PREFIX}p_${Q}_models`, JSON.stringify({ m1: { id: 'm1', name: 'M', createdFromInstanceId: 'Q1' } }));
+    }],
+  ])) {
+    test(`an edit belongs to the old project while ${what}`, async () => {
+      const release = holdBack(tab.adapter._idb, 'idbBatch');
+      prepare();
+      let done = false;
+      const switched = tab.sm.switchProject(Q).then(() => { done = true; });
+      await moment();
+      assertEqual(done, false);
+      tab.sm.setModuleState('P1', { text: 'two' }); // the screen still shows P
+      release();
+      await switched;
+      await tab.sm.flushNow();
+      assertDeepEqual(db.states.get(P).get('P1'), { text: 'two' });
+      assertEqual(db.states.get(Q).has('P1'), false);
+    });
+  }
+
+  test('saving while the app starts writes nothing over the stored project', async () => {
+    const adapter = new LocalAdapter(PREFIX, { ...db.api });
+    const release = holdBack(adapter._idb, 'idbGetAllForProject');
+    localStorage.setItem(SETTINGS, JSON.stringify({ theme: 'dark' }));
+    const sm = new StateManager(new EventBus(), adapter);
+    const loaded = sm.load();
+    await moment();
+    sm.save();
+    release();
+    await loaded;
+    assertDeepEqual(stored(P), ['P', ['P1'], { P1: { text: 'P' } }]);
+    assertEqual(JSON.parse(localStorage.getItem(SETTINGS)).theme, 'dark');
+  });
+
+  test('a deleted project cannot be opened any more', async () => {
+    const release = holdBack(tab.adapter._idb, 'idbDeleteAllForProject');
+    const deleted = tab.sm.deleteProject(Q);
+    const switched = tab.sm.switchProject(Q);
+    await moment();
+    release();
+    await Promise.all([deleted, switched]);
+    assertEqual(tab.sm.getActiveProjectId(), P);
+    assertEqual(tab.sm.get('projectMeta.name'), 'P');
+  });
+
+  test('a failed operation does not block the next one', async () => {
+    db.fail = true;
+    assertEqual((await rejection(tab.sm.importJSON(fileWith('file'))))?.code, 'notStored');
+    db.fail = false;
+    await tab.sm.switchProject(Q);
+    assertEqual(tab.sm.getActiveProjectId(), Q);
+  });
+
+  test('an operation started by an event of another one runs after it', async () => {
+    let switched;
+    tab.bus.on('project:before-import', () => { switched = tab.sm.switchProject(Q); });
+    await tab.sm.importJSON(fileWith('file'));
+    await switched;
+    assertDeepEqual(stored(P), ['Imported', ['i1'], { i1: { text: 'file' } }]);
+    assertDeepEqual(stored(Q), untouchedQ);
+  });
+
+  test('a cancelled reload does not silence the question on closing', async () => {
+    db.full = true;
+    tab.sm.setModuleState('P1', { text: 'unsaved' });
+    await tab.sm.flushNow();
+    tab.sm.prepareReload();
+    asksOnClose(tab); // the reload itself; the user stays
+    assertEqual(asksOnClose(tab), true);
+  });
+
+  test('the last stored project cannot be deleted while a deleted one is still listed', async () => {
+    const other = await openTab(db);
+    await other.sm.switchProject(Q);
+    await other.sm.deleteProject(P);
+    tab.sm.setModuleState('P1', { text: 'unsaved' });
+    assertEqual(tab.sm.getProjects().length, 2);
+    assertEqual(await tab.sm.deleteProject(Q), false);
+    assertEqual(JSON.parse(localStorage.getItem(`${PREFIX}projects`)).length, 1);
+  });
+
+  test('during a conflict the export holds both versions', async () => {
+    const other = await openTab(db);
+    await other.sm.switchProject(P);
+    other.sm.setModuleState('P1', { text: 'other tab' });
+    await other.sm.flushNow();
+    const { projects } = JSON.parse(await tab.sm.exportAllJSON());
+    assertDeepEqual(projects.map((p) => [p.projectMeta.name, Object.values(p.moduleStates)[0].text]),
+      [['P', 'other tab'], ['P (2)', 'P'], ['Q', 'Q']]);
+    assertEqual(tab.sm.hasSecondVersion(), true);
+    assertEqual(other.sm.hasSecondVersion(), false);
+  });
+});

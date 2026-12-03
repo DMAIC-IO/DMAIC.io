@@ -53,6 +53,10 @@ function initExportImport({ stateManager, eventBus, i18n }, { dialog, notify }) 
   const exportScopeDialog = buildExportScopeDialog({ i18n, eventBus });
 
   exportBtn?.addEventListener('click', async () => {
+    if (stateManager.hasSecondVersion()) {
+      await exportAllProjects({ stateManager, eventBus, i18n, notify });
+      return;
+    }
     const projects = stateManager.getProjects();
     const hasMultiple = projects.length > 1;
 

@@ -143,10 +143,30 @@ export class StateManager {
     this._storageStatus = { unsaved: false, conflict: null };
     this._retryTimer = null;
     this._reloading = false;
+    /** True until the first project is open: the defaults must not be stored over it. */
+    this._starting = false;
+    /** @type {Promise<unknown>} end of the last queued project operation */
+    this._operations = Promise.resolve();
     this._exportIncomplete = false;
     this._adapter.onStatusChange?.(() => this._reportStorageStatus());
 
     this._installUnloadFlush();
+  }
+
+  /**
+   * Run an operation that spans several steps of one project (open, import,
+   * delete …) after those already running, so that none finds another project
+   * open when it continues. An operation must not wait for another queued one:
+   * inside, use the private variants.
+   * @template T
+   * @param {() => Promise<T>} operation
+   * @returns {Promise<T>}
+   * @private
+   */
+  _enqueue(operation) {
+    const result = this._operations.then(operation);
+    this._operations = result.catch(() => {}); // an error must not stop the next one
+    return result;
   }
 
   // ─── Default State ──────────────────────────────────────────
@@ -423,6 +443,7 @@ export class StateManager {
    */
   save({ quiet = false } = {}) {
     if (this._applyingRemote) return;   // do not echo a remote apply back to the adapter
+    if (this._starting) { this._scheduleSave({ quiet }); return; }
     this._saveSettings(); // global, shared across projects
     try {
       // Skip per-project save if the active project no longer exists
@@ -435,7 +456,7 @@ export class StateManager {
       }
 
       // Per-project — delegated to the storage adapter.
-      if (!this._projectId) this._ensureActiveProject();
+      this._projectId ??= this._findActiveProject();
       this._adapter.saveProjectMeta(this._projectId, this._projectDoc());
 
       // Update project name in project list
@@ -518,8 +539,10 @@ export class StateManager {
   /** @returns {boolean} whether closing the page now would lose edits */
   hasUnsavedEdits() {
     const { unsaved, conflict } = this.getStorageStatus();
+    const reloading = this._reloading;
+    this._reloading = false; // the user may cancel the reload
     if (this._adapter.hasHeldEdits?.()) return true;
-    if (this._reloading || !(unsaved || conflict)) return false;
+    if (reloading || !(unsaved || conflict)) return false;
     this.flushPendingWork();
     return this._adapter.hasEdits?.(this._projectId, this._projectDoc()) ?? false;
   }
@@ -530,7 +553,16 @@ export class StateManager {
    *   changed then. Code `partlyLoaded`: this tab lacks module states that are
    *   stored, so its version must not replace them
    */
-  async keepThisVersion() {
+  keepThisVersion() {
+    const id = this._projectId;
+    return this._enqueue(async () => {
+      // Left in the meantime: its edits are held, and opening it asks again.
+      if (this._projectId === id && this.getStorageStatus().conflict) await this._keepThisVersion();
+    });
+  }
+
+  /** @private */
+  async _keepThisVersion() {
     await this._adapter.retry?.(); // may find that nothing stored is missing
     if (this._adapter.isPartlyLoaded?.(this._projectId)) {
       throw Object.assign(new Error('Project only partly loaded'), { code: 'partlyLoaded' });
@@ -549,7 +581,8 @@ export class StateManager {
 
   /**
    * Make the open project the one a page reload opens (the active project is
-   * shared by all tabs). Its edits in this tab are given up.
+   * shared by all tabs). Its edits in this tab are given up: the next
+   * `hasUnsavedEdits()` (the question on closing) ignores them.
    */
   prepareReload() {
     this._reloading = true;
@@ -561,21 +594,44 @@ export class StateManager {
    * Top-level state is read from localStorage; module states are
    * bulk-loaded from IndexedDB into the in-memory cache.
    */
-  async load() {
-    this._ensureActiveProject();
+  load() {
+    this._starting = !this._projectId;
+    return this._enqueue(() => this._open(this._findActiveProject(), () => {}));
+  }
 
+  /**
+   * Open a project: read it completely, then change id, state and modules in
+   * one step. Saving or editing until then concerns the project open so far,
+   * which the screen still shows. So nothing may wait after that step.
+   * @param {string} projectId
+   * @param {() => void} leave runs right before the change, must not wait
+   * @private
+   */
+  async _open(projectId, leave) {
+    let loaded = null;
+    let adopted = null;
     try {
-      // Global settings — stay inline in localStorage (not via the adapter).
-      const settings = readItem(`${GLOBAL_PREFIX}settings`);
-      if (settings) this._state.settings = JSON.parse(settings);
-      this._settingsBase = copy(this._state.settings);
-
       // Per-project doc (top-level state + module states) via the adapter.
       // Altstände tragen noch die Projektschlüssel `models`/`optimizations`:
       // sie ziehen in ihre Besitzer-Instanzen (Regel D5), bevor der Zustand
       // übernommen wird.
-      const loaded = await this._adapter.loadProjectDoc(this._projectId);
-      const adopted = loaded && hasLegacyProjectModels(loaded) ? this._adoptModels(loaded) : null;
+      loaded = await this._adapter.loadProjectDoc(projectId);
+      if (loaded && hasLegacyProjectModels(loaded)) adopted = this._adoptModels(loaded);
+      if (adopted) await this._persistAdoptedModels(projectId, adopted);
+    } catch (err) {
+      console.error('[StateManager] Failed to load state:', err);
+    }
+
+    leave();
+    this._projectId = projectId;
+    this._starting = false;
+    try {
+      // Global settings — stay inline in localStorage (not via the adapter).
+      // Those that could not be stored exist only here.
+      const settings = this._settingsFailed ? null : readItem(`${GLOBAL_PREFIX}settings`);
+      if (settings) this._state.settings = JSON.parse(settings);
+      if (!this._settingsFailed) this._settingsBase = copy(this._state.settings);
+
       const doc = adopted ? adopted.doc : loaded;
       if (doc) {
         const meta = doc.projectMeta || {};
@@ -599,7 +655,6 @@ export class StateManager {
         this._moduleCache.clear();
       }
       this._knownStatus = this.getProjects().find((p) => p.id === this._projectId)?.status ?? 'active';
-      if (adopted) await this._persistAdoptedModels(adopted);
       this._adapter.markLoaded?.(this._projectId, this._projectDoc());
     } catch (err) {
       console.error('[StateManager] Failed to load state:', err);
@@ -621,7 +676,10 @@ export class StateManager {
    * and emits `state:remote-changed`.
    * @private
    */
-  async _onRemoteChange() {
+  _onRemoteChange() { return this._enqueue(() => this._applyRemoteChange()); }
+
+  /** @private */
+  async _applyRemoteChange() {
     if (this._applyingRemote) return;      // reentrancy guard
     this._applyingRemote = true;
     try {
@@ -706,15 +764,16 @@ export class StateManager {
    * Altschlüssel (der Adapter löscht sie). In dieser Reihenfolge bleibt bei
    * einem Abbruch dazwischen der Altstand erhalten, und der nächste Lauf ist
    * idempotent; umgekehrt ginge ein Modell verloren.
+   * @param {string} projectId
    * @param {import('./project-models.js').AdoptResult} adopted
    * @returns {Promise<void>}
    * @private
    */
-  async _persistAdoptedModels(adopted) {
+  async _persistAdoptedModels(projectId, adopted) {
     const states = /** @type {any} */ (adopted.doc).moduleStates || {};
-    for (const id of adopted.changed) this._adapter.putModule(this._projectId, id, states[id]);
-    await this.flushNow();
-    this.save({ quiet: true });
+    for (const id of adopted.changed) this._adapter.putModule(projectId, id, states[id]);
+    await this._adapter.flush();
+    this._adapter.saveProjectMeta(projectId, this._projectDoc(adopted.doc));
   }
 
   // ─── Multi-Project API ────────────────────────────────────────
@@ -854,10 +913,15 @@ export class StateManager {
    * @param {string} projectId
    * @returns {Promise<boolean>} true if deleted
    */
-  async deleteProject(projectId) {
+  deleteProject(projectId) { return this._enqueue(() => this._deleteProject(projectId)); }
+
+  /** @private */
+  async _deleteProject(projectId) {
     const projects = this.getProjects();
-    if (projects.length <= 1) return false;
     if (!projects.some(p => p.id === projectId)) return false;
+    // One stored project must remain. Those another tab deleted are only listed.
+    const isStored = (p) => this._adapter.getStatus?.(p.id).conflict !== 'deleted';
+    if (!projects.some((p) => p.id !== projectId && isStored(p))) return false;
 
     // If deleting the active project, drop any cached state and cancel the
     // pending flush so a follow-up save/flush cannot resurrect zombie
@@ -919,9 +983,14 @@ export class StateManager {
     // After flushNow(), the active project's module states are in IDB, so
     // the adapter's loadProjectDoc returns them for every project uniformly.
     this._eventBus.emit('project:before-export');
-    await this.flushNow();
     // Die Haken `redact` (core/redact.js) vor dem Lesen laden.
     await this._moduleRegistry?.loadRedactors?.();
+    return this._enqueue(() => this._exportAllJSON());
+  }
+
+  /** @private */
+  async _exportAllJSON() {
+    await this.flushNow();
     // The export reads the top-level state back from the adapter, not from
     // memory — a change still waiting in the save debounce would be missing.
     this.saveNow();
@@ -976,6 +1045,14 @@ export class StateManager {
   isExportIncomplete() { return this._exportIncomplete; }
 
   /**
+   * @returns {boolean} whether a stored version of the open project exists that
+   *   this tab's version does not contain; only exportAllJSON() holds both
+   */
+  hasSecondVersion() {
+    return this.getStorageStatus().conflict === 'changed' || Boolean(this._adapter.isPartlyLoaded?.(this._projectId));
+  }
+
+  /**
    * Import a multi-project export (see import-file.js for what is accepted).
    * Every entry becomes a new project. All or nothing: if anything is wrong or
    * cannot be stored, settings and projects stay as they were.
@@ -985,7 +1062,7 @@ export class StateManager {
    */
   async importAllJSON(jsonString) {
     const { items, settings } = this._readAllJSON(jsonString);
-    await this._storeImport(items, settings);
+    await this._enqueue(() => this._storeImport(items, settings));
   }
 
   /**
@@ -1056,40 +1133,48 @@ export class StateManager {
   }
 
   /**
-   * Switch to a different project. Flushes any pending writes for the
-   * current project, then loads top-level state and the module cache
-   * for the new project.
+   * Switch to a different project. An unknown id opens the active project.
    * @param {string} projectId
    * @returns {Promise<void>}
    */
-  async switchProject(projectId) {
+  switchProject(projectId) {
+    return this._enqueue(async () => {
+      const id = this.getProjects().some((p) => p.id === projectId) ? projectId : this._findActiveProject();
+      if (id === this._projectId) return;
+      this.save();
+      await this.flushNow();
+      await this._open(id, () => this._leaveFor(id));
+    });
+  }
+
+  /**
+   * Store the open project and prepare the state for the next one.
+   * @param {string} projectId the next project
+   * @private
+   */
+  _leaveFor(projectId) {
     // Ausstehende, entprellte Modulspeicherungen gehören noch zum alten Projekt:
     // jetzt schreiben, solange `_projectId` das alte ist.
     this.flushPendingWork();
-    // Persist current project's top-level state and flush pending IDB writes.
-    this.save();
-    await this.flushNow();
-    // What is not stored (storage full, other tab) stays in memory.
-    if (this._projectId) this._adapter.leaveProject?.(this._projectId, this._fullProjectDoc());
-
-    // Set new active (via the adapter registry).
+    if (this._projectId) {
+      this.save();
+      // What is not stored (storage full, other tab) stays in memory.
+      this._adapter.leaveProject?.(this._projectId, this._fullProjectDoc());
+      this._flush(); // edits made since the flush before; nobody waits for it
+    }
     this._adapter.setActiveProjectId(projectId);
-    this._projectId = projectId;
 
     // Seed defaults with the project's cycle so missing persistent state
     // (fresh project, partial LS data) yields the right phase structure.
+    // A brand-new project has no saved doc yet that overrides the default
+    // projectMeta — seed the name from the project-list entry (set by
+    // createProject()) so the header shows the real name immediately.
     const proj = this.getProjects().find(p => p.id === projectId);
-    const cycleId = proj?.cycle || DEFAULT_CYCLE;
-
-    // Reset and reload the new project from the adapter. A brand-new project
-    // has no saved doc yet, so load() below finds nothing to override the
-    // default projectMeta with — seed the name from the project-list entry
-    // (set by createProject()) so the header shows the real name immediately,
-    // not the generic default, before the first save() persists a doc.
-    this._state = this._defaultState(cycleId);
+    const { settings } = this._state;
+    this._state = this._defaultState(proj?.cycle || DEFAULT_CYCLE);
+    if (this._settingsFailed) this._state.settings = settings;
     if (proj?.name) this._state.projectMeta.name = proj.name;
-    this._moduleCache.clear();
-    await this.load();
+    this._moduleCache = new Map();
   }
 
   // ─── Export / Import ──────────────────────────────────────────
@@ -1142,6 +1227,15 @@ export class StateManager {
     if (multi) throw new ImportError('notExport');
     // Ohne die Übernahme gingen die Modelle eines Einzelexports verloren (Altfehler K3).
     const data = this._adoptImport(file);
+    const id = this._projectId;
+    await this._enqueue(async () => {
+      if (this._projectId !== id) throw new ImportError('projectChanged');
+      await this._replaceOpenProject(data);
+    });
+  }
+
+  /** @private */
+  async _replaceOpenProject(data) {
     if (this._adapter.getStatus?.(this._projectId).conflict) throw new ImportError('otherTab');
 
     const defaults = this._defaultState();
@@ -1185,8 +1279,11 @@ export class StateManager {
    * Clear all state for the active project (localStorage + IDB).
    * @returns {Promise<void>}
    */
-  async reset() {
-    if (!this._projectId) this._ensureActiveProject();
+  reset() { return this._enqueue(() => this._reset()); }
+
+  /** @private */
+  async _reset() {
+    this._projectId ??= this._findActiveProject();
 
     // Wipe this project's per-project localStorage keys but keep it
     // registered (the adapter has no "reset one project" primitive).
@@ -1360,24 +1457,17 @@ export class StateManager {
    * Legacy single-project migration now lives in the adapter (see Task 5).
    * @private
    */
-  _ensureActiveProject() {
+  _findActiveProject() {
     const activeId = this._adapter.getActiveProjectId();
     const projects = this._adapter.listProjects();
-
-    if (activeId && projects.some(p => p.id === activeId)) {
-      this._projectId = activeId;
-      return;
-    }
+    if (activeId && projects.some(p => p.id === activeId)) return activeId;
 
     // First run — create a default project (adapter activates it).
-    if (projects.length === 0) {
-      this._projectId = this._adapter.createProject('Neues Projekt', DEFAULT_CYCLE);
-      return;
-    }
+    if (projects.length === 0) return this._adapter.createProject('Neues Projekt', DEFAULT_CYCLE);
 
     // activeId invalid — pick first project.
-    this._projectId = projects[0].id;
-    this._adapter.setActiveProjectId(this._projectId);
+    this._adapter.setActiveProjectId(projects[0].id);
+    return projects[0].id;
   }
 
   /**

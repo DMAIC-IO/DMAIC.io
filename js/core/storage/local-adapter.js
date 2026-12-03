@@ -648,11 +648,12 @@ export class LocalAdapter extends StorageAdapter {
   async exportProjectDocs(ids, open) {
     const out = [];
     for (const id of ids) {
+      // Neither version can stand for the other when another tab saved its own,
+      // or when stored modules are missing here (opened empty in their place).
+      const both = this._isOutdated(id) || this._unreadable.has(id);
       const mine = this._held.get(id) ?? (open?.id === id && this._isUnsaved(id) ? open.doc : null);
       let incomplete = false;
-      // A partly loaded project lacks stored modules, and what it has in their
-      // place may be empty: neither version can stand for the other.
-      const stored = mine && !this._unreadable.has(id) ? null : await this._readDoc(id, () => { incomplete = true; });
+      const stored = mine && !both ? null : await this._readDoc(id, () => { incomplete = true; });
       if (stored && !(mine && incomplete)) out.push({ id, ...stored, incomplete });
       if (mine) out.push({ id, ...mine, incomplete });
     }
