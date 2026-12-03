@@ -8,6 +8,6 @@
   "chartTitle": "Probability Plot – {col}",
   "xLabel": "Value",
   "yLabel": "Probability",
-  "errNoGroupLevels": "Dataset {n}: The grouping column contains no valid values.",
-  "errTooFew": "Too few values for \"{col}\" (at least 2 required)."
+  "errNoGroupLevels": "Not plotted, the grouping column has no valid values: {names}",
+  "errTooFew": "Not plotted, fewer than 2 values: {names}"
 }

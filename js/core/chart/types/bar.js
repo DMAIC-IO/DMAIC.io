@@ -13,6 +13,10 @@
  *   numericCategories: 'auto'      — 'auto': categories that are all distinct finite
  *                                    numbers get a numeric x axis; false: always categorical
  *
+ * Negative values hang below a zero line; stacked, positive segments grow up
+ * and negative ones down. Without negative values the value axis starts at zero,
+ * unless `yMin` or the editor range set it.
+ *
  * The category axis runs exactly from the first to the last slot
  * (-0.5 … n-0.5), so the bars fill the plot width.
  *
@@ -131,7 +135,6 @@ export default class BarChart extends ChartBase {
       barGap: 4,
       categoryGap: 0.3,
       numericCategories: 'auto',
-      yMin: 0,
       showXTicks: false,   // we draw our own category labels
       categoricalX: true,  // suppress the "X-Achse Skala" toggle in the editor
       xExact: true,        // the category axis is not nice-rounded
@@ -180,21 +183,28 @@ export default class BarChart extends ChartBase {
     if (!cats.length || !groups.length) return { xMin: 0, xMax: 1, yMin: 0, yMax: 1 };
 
     let yMax = 0;
+    let yMin = 0;
     if (this.config.stacked) {
-      // Stacked: yMax is the per-category sum across visible groups.
+      // Stacked: per category the sums of the positive and the negative values.
       for (let ci = 0; ci < cats.length; ci++) {
-        let sum = 0;
-        for (const g of groups) sum += Math.max(0, (g.values || [])[ci] || 0);
-        if (sum > yMax) yMax = sum;
+        let up = 0;
+        let down = 0;
+        for (const g of groups) {
+          const v = (g.values || [])[ci] || 0;
+          if (v > 0) up += v; else down += v;
+        }
+        if (up > yMax) yMax = up;
+        if (down < yMin) yMin = down;
       }
     } else {
       for (const g of groups) {
         for (const v of (g.values || [])) {
           if (v > yMax) yMax = v;
+          if (v < yMin) yMin = v;
         }
       }
     }
-    if (yMax === 0) yMax = 1;
+    if (yMax === 0 && yMin === 0) yMax = 1;
 
     const positions = this._numericPositions();
     if (positions) {
@@ -202,7 +212,7 @@ export default class BarChart extends ChartBase {
       return {
         xMin: Math.min(...positions) - half,
         xMax: Math.max(...positions) + half,
-        yMin: 0,
+        yMin,
         yMax,
       };
     }
@@ -210,18 +220,22 @@ export default class BarChart extends ChartBase {
     return {
       xMin: -0.5,
       xMax: cats.length - 0.5,
-      yMin: 0,
+      yMin,
       yMax,
     };
   }
 
   /**
    * @override — the category axis spans exactly the slots, without the
-   * generic 6 % padding; configured xMin/xMax and zoom still win.
+   * generic 6 % padding, and the value axis starts at zero without negative
+   * values; configured limits, the editor range and zoom still win.
    */
   _getAxisBounds() {
     const bounds = super._getAxisBounds();
-    if (this._viewState || this._numericPositions()) return bounds;
+    if (this._viewState) return bounds;
+    const free = (this.config.yMin ?? this._userAxisRange().yMin) === undefined;
+    if (free && bounds.yMax > 0 && this._getDataExtent().yMin === 0) bounds.yMin = 0;
+    if (this._numericPositions()) return bounds;
     const n = (this.config.categories || []).length;
     if (!n) return bounds;
     return {
@@ -275,19 +289,22 @@ export default class BarChart extends ChartBase {
 
       if (stacked) {
         const bx = groupStartX;
-        let cumValue = 0;
+        let up = 0;
+        let down = 0;
         for (let vi = 0; vi < nGroups; vi++) {
           const { group: g, origIdx } = visibleEntries[vi];
-          const val = Math.max(0, (g.values || [])[ci] || 0);
-          if (val <= 0) continue;
+          const val = (g.values || [])[ci] || 0;
+          if (val === 0) continue;
           const perBar = Array.isArray(g.colors) ? g.colors[ci] : null;
           const color = resolveColor(perBar || g.color || chartColors[origIdx % chartColors.length] || `var(--color-chart-${origIdx + 1})`);
           const barStroke = resolveColor(g.stroke || perBar || g.color || chartColors[origIdx % chartColors.length] || `var(--color-chart-${origIdx + 1})`);
           const barSW = g.strokeWidth ?? 1;
-          const yTop = yScale(cumValue + val);
-          const yBot = yScale(cumValue);
-          const bh = yBot - yTop;
-          if (bh <= 0) { cumValue += val; continue; }
+          const from = val > 0 ? up : down;
+          const to = from + val;
+          if (val > 0) up = to; else down = to;
+          const yTop = yScale(Math.max(from, to));
+          const bh = yScale(Math.min(from, to)) - yTop;
+          if (bh <= 0) continue;
 
           svgEl('rect', {
             x: bx, y: yTop,
@@ -302,9 +319,8 @@ export default class BarChart extends ChartBase {
           this._barRects.push({
             ci, gi: origIdx, val,
             x: bx, y: yTop, w: barW, h: bh,
-            yBot: cumValue, yTop: cumValue + val,
+            yBot: Math.min(from, to), yTop: Math.max(from, to),
           });
-          cumValue += val;
         }
       } else {
         for (let vi = 0; vi < nGroups; vi++) {
@@ -315,8 +331,8 @@ export default class BarChart extends ChartBase {
           const barStroke = resolveColor(g.stroke || perBar || g.color || chartColors[origIdx % chartColors.length] || `var(--color-chart-${origIdx + 1})`);
           const barSW = g.strokeWidth ?? 1;
           const bx = groupStartX + vi * (barW + barGap);
-          const by = yScale(val);
-          const bh = yBase - by;
+          const by = Math.min(yScale(val), yBase);
+          const bh = Math.abs(yBase - yScale(val));
 
           if (bh <= 0) continue;
 
@@ -335,6 +351,13 @@ export default class BarChart extends ChartBase {
       }
 
       if (!positions) this._drawCategoryLabel(svg, layout, ci, catCx, plotArea.y + plotArea.h + LABEL_OFFSET);
+    }
+    if (this._barRects.some((r) => r.val < 0)) {
+      svgEl('line', {
+        class: 'dmike-bar__zero',
+        x1: plotArea.x, y1: yBase, x2: plotArea.x + plotArea.w, y2: yBase,
+        stroke: resolveColor('var(--color-text-secondary)'), 'stroke-width': 1,
+      }, plotGroup);
     }
     if (positions) this._drawNumericTicks(svg, xScale, xTick, plotArea, positions);
   }
@@ -465,12 +488,13 @@ export default class BarChart extends ChartBase {
       if (!stackHits.length) return [];
       best = stackHits.find(r => dataY >= r.yBot && dataY <= r.yTop);
       if (!best) {
-        // Cursor above the stack: snap to the topmost segment.
-        let topY = -Infinity;
-        for (const r of stackHits) if (r.yTop > topY) { topY = r.yTop; best = r; }
+        // Cursor beyond the stack: snap to its outermost segment on that side.
+        const side = dataY < 0 ? -1 : 1;
+        const reach = (r) => (side > 0 ? r.yTop : -r.yBot);
+        best = stackHits.reduce((a, r) => (reach(r) > reach(a) ? r : a));
       }
     } else {
-      const hits = rects.filter(r => r.ci === ci && dataY >= 0 && dataY <= r.val * 1.05);
+      const hits = rects.filter(r => r.ci === ci && dataY * r.val >= 0 && Math.abs(dataY) <= Math.abs(r.val) * 1.05);
       if (!hits.length) return [];
       // Pick closest group
       let bestDist = Infinity;

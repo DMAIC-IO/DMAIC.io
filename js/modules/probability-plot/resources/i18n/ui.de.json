@@ -8,6 +8,6 @@
   "chartTitle": "Wahrscheinlichkeitsnetz – {col}",
   "xLabel": "Messwert",
   "yLabel": "Wahrscheinlichkeit",
-  "errNoGroupLevels": "Datensatz {n}: Die Gruppierungsspalte enthält keine gültigen Werte.",
-  "errTooFew": "Zu wenig Werte für \"{col}\" (mindestens 2 erforderlich)."
+  "errNoGroupLevels": "Nicht gezeichnet, weil die Gruppierungsspalte keine gültigen Werte enthält: {names}",
+  "errTooFew": "Nicht gezeichnet, weil weniger als 2 Werte: {names}"
 }

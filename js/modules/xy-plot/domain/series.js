@@ -79,19 +79,25 @@ function uniqueNames(items) {
 /**
  * Reihen je Datensatz (mit Gruppenspalte eine je Stufe, mindestens zwei Punkte)
  * mit eindeutigen Namen, dann die Einstellungen alter Stände je Index.
- * Unvollständige Datensätze entfallen. Je Punkt wird die Quellzeile
+ * Unvollständige Datensätze entfallen. Zu kurze Reihen und Stufen stehen mit
+ * Namen in `omitted`, Spalten ohne eine einzige Stufe in `noLevels`; die
+ * übrigen bleiben. Ohne Gruppenspalte behält eine zu kurze Reihe ihren Index:
+ * daran hängen Farbe und alte Einstellungen. Je Punkt wird die Quellzeile
  * mitgeführt: daran hängen die Fehlerbalken der Reihe (`errorBars`).
  * @param {{ datasets: { x: object|null, y: object|null, group: object|null, size: object|null, errorBars?: any }[], showMarkers: boolean, showLines: boolean, legacySeries: readonly (object|undefined)[] }} model
  * @param {Read} read
- * @returns {{ series: Record<string, any>[], xRef: object|null } | { error: 'errTooFew'|'errNoGroupLevels', params: Record<string, any> }}
+ * @returns {{ series: Record<string, any>[], xRef: object|null, omitted: string[], noLevels: string[] }}
  */
 export function buildSeries(model, read) {
   /** @type {{ name: string, xName: string, x: number[], y: number[], bubble: { sizes: number[], rawSizes: number[], label: string }|null, errorBars: object|null }[]} */
   const items = [];
   let xRef = null;
+  /** @type {string[]} */
+  const omitted = [];
+  /** @type {string[]} */
+  const noLevels = [];
 
-  for (let i = 0; i < model.datasets.length; i++) {
-    const ds = model.datasets[i];
+  for (const ds of model.datasets) {
     if (!ds.x || !ds.y) continue;
     const xVals = read.values(ds.x) ?? [];
     const yVals = read.values(ds.y) ?? [];
@@ -133,28 +139,28 @@ export function buildSeries(model, read) {
       if (sVals) b.sizes?.push(sVals[r]);
     }
 
-    if (gVals && buckets.size === 0) return { error: 'errNoGroupLevels', params: { n: i + 1 } };
+    if (gVals && buckets.size === 0) noLevels.push(yName);
     if (!gVals && !buckets.has('')) buckets.set('', { level: null, x: [], y: [], rows: [], sizes: sVals ? [] : null });
 
-    let any = false;
     for (const b of buckets.values()) {
-      if (b.x.length < 2) continue;
       const name = gVals ? `${yName} — ${String(b.level)}` : yName;
+      if (b.x.length < 2) {
+        omitted.push(name);
+        if (gVals) continue;
+      }
       items.push({
         name, xName, x: b.x, y: b.y, bubble: b.sizes ? buildBubble(b.sizes, sName) : null,
         errorBars: buildErrorBars(ds.errorBars, b.rows, read),
       });
-      if (!xRef) xRef = ds.x;
-      any = true;
+      if (!xRef && b.x.length >= 2) xRef = ds.x;
     }
-    if (!any) return { error: 'errTooFew', params: { col: yName } };
   }
   const names = uniqueNames(items);
   const series = items.map((it, idx) => ({
     ...makeSeries(idx, names[idx], it.x, it.y, it.bubble, model, it.errorBars),
     ...(model.legacySeries[idx] ?? {}),
-  }));
-  return { series, xRef };
+  })).filter((s) => s.x.length >= 2);
+  return { series, xRef, omitted, noLevels };
 }
 
 /**

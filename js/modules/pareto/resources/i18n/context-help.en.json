@@ -25,6 +25,9 @@
     "stats": {
       "help": "The ranked Pareto table, each figure described individually under keys; null while there is no data (no category column, no values or a chosen column not readable)."
     },
+    "omitted": {
+      "help": "The names of the categories that have no bar because their value is negative; the table still lists them. Empty when all are plotted."
+    },
     "activeParams": {
       "help": "The fields that take effect in the current state: aggregation only with a value column (slot y) set."
     },

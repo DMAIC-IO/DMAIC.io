@@ -20,7 +20,7 @@ suite('individual-value-plot: buildGroups ohne Gruppen', () => {
 
   test('eine Gruppe je Reihe', () => {
     const out = buildGroups([row(REF('c1'))], read);
-    assertDeepEqual(out, { groups: [{ name: 'c1 col', values: [10, 12, 8, 15, 25] }] });
+    assertDeepEqual(out, { groups: [{ name: 'c1 col', values: [10, 12, 8, 15, 25] }], omitted: [] });
   });
 
   test('zwei Reihen → zwei Gruppen', () => {
@@ -38,8 +38,8 @@ suite('individual-value-plot: buildGroups ohne Gruppen', () => {
   });
 
   test('Zeilen ohne Wertespalte zählen nicht; ohne fertige Zeile keine Gruppen und kein Fehler', () => {
-    assertDeepEqual(buildGroups([], read), { groups: [] });
-    assertDeepEqual(buildGroups([row(null, REF('c1'))], read), { groups: [] });
+    assertDeepEqual(buildGroups([], read), { groups: [], omitted: [] });
+    assertDeepEqual(buildGroups([row(null, REF('c1'))], read), { groups: [], omitted: [] });
     assertDeepEqual(buildGroups([row(null), row(REF('c2'))], read).groups.map((g) => g.name), ['c2 col']);
   });
 });
@@ -73,17 +73,22 @@ suite('individual-value-plot: buildGroups mit Gruppen', () => {
   });
 });
 
-suite('individual-value-plot: buildGroups Fehler', () => {
-  test('Reihe ohne Gruppen ohne Zahlen → errTooFew mit dem Spaltennamen', () => {
-    assertDeepEqual(buildGroups([row(REF('c1'))], reader({ c1: ['x', null, NaN] }, { c1: 'C1' })), { error: 'errTooFew', params: { col: 'C1' } });
+suite('individual-value-plot: series without values', () => {
+  test('a series without numbers is left out by name and keeps its place', () => {
+    const read = reader({ c1: ['x', null, NaN], c2: [1, 2] }, { c1: 'C1', c2: 'C2' });
+    assertDeepEqual(buildGroups([row(REF('c1')), row(REF('c2'))], read), {
+      groups: [{ name: 'C1', values: [], visible: false }, { name: 'C2', values: [1, 2] }],
+      omitted: ['C1'],
+    });
   });
 
-  test('Gruppen ergeben nichts → errNoData', () => {
-    assertDeepEqual(buildGroups([row(REF('c1'), REF('g'))], reader({ c1: [1, 2], g: [null, null] })), { error: 'errNoData', params: {} });
+  test('a group column without values leaves out only its series', () => {
+    const read = reader({ c1: [1, 2], c2: [3], g: [null, null] });
+    assertDeepEqual(buildGroups([row(REF('c1'), REF('g')), row(REF('c2'))], read), { groups: [{ name: 'c2 col', values: [3] }], omitted: ['c1 col'] });
+    assertDeepEqual(buildGroups([row(REF('c1'), REF('gone'))], read), { groups: [], omitted: ['c1 col'] });
   });
 
-  test('gelöschte Wertespalte: errTooFew mit „?“, gelöschte Gruppenspalte: errNoData', () => {
-    assertDeepEqual(buildGroups([row(REF('gone'))], reader({})), { error: 'errTooFew', params: { col: '?' } });
-    assertDeepEqual(buildGroups([row(REF('c1'), REF('gone'))], reader({ c1: [1, 2] })), { error: 'errNoData', params: {} });
+  test('a deleted value column is named "?"', () => {
+    assertDeepEqual(buildGroups([row(REF('gone'))], reader({})).omitted, ['?']);
   });
 });

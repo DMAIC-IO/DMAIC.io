@@ -25,6 +25,9 @@
     "stats": {
       "help": "Die geordnete Pareto-Tabelle, jede Kennzahl unter keys einzeln beschrieben; null, solange es keine Daten gibt (keine Kategorienspalte, keine Werte oder eine gewählte Spalte nicht lesbar)."
     },
+    "omitted": {
+      "help": "Die Namen der Kategorien, die wegen eines negativen Werts keinen Balken haben; die Tabelle führt sie weiter. Leer, wenn alle gezeichnet sind."
+    },
     "activeParams": {
       "help": "Die Felder, die im aktuellen Zustand wirken: aggregation nur mit gesetzter Wertespalte (Slot y)."
     },

@@ -23,5 +23,6 @@
   "statTotal": "Gesamt",
   "statTotalMean": "Summe der Mittelwerte",
   "notStacked": "Nicht gestapelt: Mittelwerte und negative Werte lassen sich nicht übereinanderstellen. Jeder Balken zeigt die ganze Kategorie.",
-  "cumLabel": "Kumulativ %"
+  "cumLabel": "Kumulativ %",
+  "errNegative": "Ein Pareto-Diagramm kann keine negativen Werte zeigen. Ohne Balken: {names}"
 }

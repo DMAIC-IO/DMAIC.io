@@ -23,5 +23,6 @@
   "statTotal": "Total",
   "statTotalMean": "Sum of means",
   "notStacked": "Not stacked: means and negative values cannot be put on top of each other. Each bar shows the whole category.",
-  "cumLabel": "Cumulative %"
+  "cumLabel": "Cumulative %",
+  "errNegative": "A Pareto chart cannot show negative values. Without a bar: {names}"
 }

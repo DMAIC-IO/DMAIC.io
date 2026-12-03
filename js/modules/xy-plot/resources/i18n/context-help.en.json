@@ -97,11 +97,14 @@
     "stats": {
       "help": "Per plotted series the statistics of its Y values and confidence intervals, structured like modules.shared.types.SeriesStats; null while nothing can be computed."
     },
+    "omitted": {
+      "help": "The names of the series and groups that are not plotted because they have fewer than two data pairs or the group column is empty; empty when all are plotted. The other series are not affected."
+    },
     "legacySeries": {
       "help": "Display settings from older saved states, one entry per series by position (name, colour, symbol, size, border, visibility, connecting line). They apply before the settings of the chart editor and are cleared as soon as the data rows change. Not meant to be set by hand."
     },
     "series": {
-      "help": "The series built from the data rows with their display (name, X and Y values, colour, symbol, connecting line, bubble sizes), or an object with \"error\" and \"params\" when no series can be formed."
+      "help": "The series built from the data rows with their display (name, X and Y values, colour, symbol, connecting line, bubble sizes), plus the names of the series that are not plotted."
     },
     "visibleSeries": {
       "help": "The visible series after the settings of the chart editor, in the order of the statistics table; empty while there are no series."

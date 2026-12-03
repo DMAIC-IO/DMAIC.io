@@ -20,6 +20,9 @@
     "stats": {
       "help": "Per plotted series its statistics, confidence intervals and reference line, structured like modules.shared.types.SeriesStats; series hidden in the chart editor are left out. null while nothing can be computed."
     },
+    "omitted": {
+      "help": "The names of the series and groups that are not plotted because they have fewer than two values or the group column is empty; empty when all are plotted. The other series are not affected."
+    },
     "activeColumnSlots": {
       "help": "The slot keys a row of the datasets carries: valueRef, groupRef."
     },
@@ -33,7 +36,7 @@
       "help": "Display settings from older saved states, one entry per series by position (name, colour, line colour, symbol, size, border, visibility). They apply before the chart editor settings and are cleared as soon as the data rows change. Not meant to be set by hand."
     },
     "series": {
-      "help": "The series built from the data rows (name, values, visibility), or an object with “error” and “params” when no series can be built."
+      "help": "The series built from the data rows (name, values, visibility), plus the names of the series that are not plotted."
     },
     "shown": {
       "help": "The series after the chart editor settings. Empty while there are no series; series hidden in the editor are included but not visible."

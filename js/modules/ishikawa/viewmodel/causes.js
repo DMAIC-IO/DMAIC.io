@@ -389,6 +389,7 @@ export const causesView = (ctx) => {
           title: this.t('paretoTitle'),
           yLabel: this.t('paretoYAxisLabel'),
           rightYLabel: this.t('paretoCumLabel'),
+          valueDecimals: 1, // like the score column of the table
           showXTicks: false,
         };
       },

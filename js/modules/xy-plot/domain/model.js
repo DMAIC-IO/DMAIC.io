@@ -92,12 +92,23 @@ export const State = defineModel({
      * @returns {SeriesStats[]|null}
      */
     stats(src) {
-      const built = buildSeries(this, sourceColumns(src));
-      if (!('series' in built)) return null;
-      const shown = applyEdits({ series: built.series }, this.chart ?? {}, scatterChart.editable, new Set()).series;
+      const { series } = buildSeries(this, sourceColumns(src));
+      const shown = applyEdits({ series }, this.chart ?? {}, scatterChart.editable, new Set()).series;
       const result = computeSeriesStats(statsInput(shown), this.confLevel / 100)
         .map(({ name, stats, ci }) => ({ name, stats, ci }));
       return result.length > 0 ? result : null;
+    },
+    /**
+     * Namen der Reihen und Gruppen, die nicht gezeichnet sind: weniger als zwei
+     * Wertepaare oder eine Gruppenspalte ohne Werte. Leer, wenn alle gezeichnet sind.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
+     * @this {import('./model.types.js').StateModel}
+     * @returns {string[]}
+     */
+    omitted(src) {
+      const { omitted, noLevels } = buildSeries(this, sourceColumns(src));
+      return [...omitted, ...noLevels];
     },
   },
   commands: {

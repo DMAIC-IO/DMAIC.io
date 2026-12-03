@@ -11,7 +11,7 @@ import { CHART_COLORS } from '../../../core/chart/chart-colors.js';
 import { computeSeriesStats } from '../../../core/stats-panel.js';
 import { sourceColumns } from '../../../core/source-columns.js';
 import individualValuePlotChart from '../../../widgets/individual-value-plot-chart/schema.js';
-import { buildGroups } from './groups.js';
+import { buildGroups, drawn } from './groups.js';
 import { from0 } from './migrations.js';
 
 /**
@@ -87,11 +87,20 @@ export const State = defineModel({
      * @returns {SeriesStats[]|null}
      */
     stats(src) {
-      const built = buildGroups(this.datasets, sourceColumns(src));
-      if (!('groups' in built) || built.groups.length === 0) return null;
-      return computeSeriesStats(built.groups.map((g, i) => ({ name: g.name, values: g.values, color: CHART_COLORS[i % CHART_COLORS.length] })), this.confLevel / 100)
+      const groups = drawn(buildGroups(this.datasets, sourceColumns(src)).groups);
+      if (groups.length === 0) return null;
+      return computeSeriesStats(groups.map((g, i) => ({ name: g.name, values: g.values, color: CHART_COLORS[i % CHART_COLORS.length] })), this.confLevel / 100)
         .map(({ name, stats, ci }) => finiteOrNull({ name, stats, ci }));
     },
+    /**
+     * Namen der Reihen, die ohne verwertbare Werte nicht gezeichnet sind;
+     * leer, wenn alle gezeichnet sind.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
+     * @this {import('./model.types.js').StateModel}
+     * @returns {string[]}
+     */
+    omitted(src) { return buildGroups(this.datasets, sourceColumns(src)).omitted; },
     /**
      * Die schreibbaren Optionen.
      * @returns {string[]}

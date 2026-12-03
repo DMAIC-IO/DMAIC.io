@@ -11,7 +11,7 @@
 import { defineModel, text, oneOf, columnRef, datasets } from '../../../core/model.js';
 import { sourceColumns } from '../../../core/source-columns.js';
 import paretoChart from '../../../widgets/pareto-chart/schema.js';
-import { buildChartData, hasData, statsRows } from './chart-data.js';
+import { buildChartData, hasData, statsRows, negativeNames } from './chart-data.js';
 import { from0 } from './migrations.js';
 
 /**
@@ -59,6 +59,15 @@ export const State = defineModel({
       const { rows, grandTotal } = statsRows(data);
       return { rows: rows.map((r) => ({ name: r.name, value: r.value, cumPct: r.cumPct })), total: grandTotal };
     },
+    /**
+     * Namen der Kategorien, die wegen eines negativen Werts keinen Balken haben;
+     * leer, wenn alle gezeichnet sind.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
+     * @this {import('./model.types.js').StateModel}
+     * @returns {string[]}
+     */
+    omitted(src) { return negativeNames(buildChartData(this.datasets[0], sourceColumns(src), this.aggregation)); },
     /**
      * Die Felder, die im aktuellen Zustand wirken: `aggregation` nur mit
      * gesetzter Wertespalte.

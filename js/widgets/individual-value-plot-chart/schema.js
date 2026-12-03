@@ -9,7 +9,7 @@ export default chartWidget({
   name: 'individual-value-plot-chart',
   type: 'individual-value-plot',
   keys: {
-    groups: list(object({ name: text(), values: list(number()), color: text(opt) }), opt),
+    groups: list(object({ name: text(), values: list(number()), color: text(opt), visible: boolean(opt) }), opt),
     showMean: boolean(ed), showMedian: boolean(ed), connectMeans: boolean(ed), showOverallMean: boolean(ed),
     jitter: number({ ...ed, min: 0, max: 1 }),
     pointColors: list(text({ nullable: true }), ed), pointStrokes: list(text({ nullable: true }), ed),

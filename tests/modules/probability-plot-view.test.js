@@ -211,7 +211,7 @@ suite('probability-plot: Viewmodel im Browser', () => {
     const h = await mount(stored(), { sheet: sheetWith([5, 'x', null]) });
     const vm = h.vm();
     assertEqual(vm.hasSeries, false);
-    assertEqual(vm.errorText, tr('errTooFew', { col: 'Spalte 0' }));
+    assertEqual(vm.errorText, tr('errTooFew', { names: 'Spalte 0' }));
     const box = h.container.querySelector('[data-ref="error-box"]');
     assertEqual(box.textContent, vm.errorText);
     assertTrue(box.style.display !== 'none', 'Fehlerkasten verborgen');
@@ -222,7 +222,10 @@ suite('probability-plot: Viewmodel im Browser', () => {
   test('Fehler verschwindet, sobald die Ursache behoben ist (kein Zeitgeber)', async () => {
     const h = await mount(stored({ datasets: [row(0), row(1)] }), { sheet: sheetWith([1, 2, 3], [7]) });
     const vm = h.vm();
-    assertEqual(vm.errorText, tr('errTooFew', { col: 'Spalte 1' }));
+    assertEqual(vm.errorText, tr('errTooFew', { names: 'Spalte 1' }));
+    assertDeepEqual([...vm.omitted], ['Spalte 1']);
+    assertDeepEqual(vm.stats.map((r) => r.name), ['Spalte 0']);
+    assertTrue(!!h.container.querySelector('[data-ref="plot"]'), 'the other series is not drawn');
     vm.model.datasets = [row(0)];
     await settle();
     assertEqual(vm.errorText, '');
@@ -238,7 +241,7 @@ suite('probability-plot: Viewmodel im Browser', () => {
     assertDeepEqual(plain(vm.model.datasets[0].valueRef), ref(0));
     assertEqual(vm.hasSeries, false);
     assertEqual(vm.stats, null);
-    assertEqual(vm.errorText, tr('errTooFew', { col: '?' }));
+    assertEqual(vm.errorText, tr('errTooFew', { names: '?' }));
     // Gruppenspalte gelöscht: keine Stufe, Meldung mit der Zeilennummer.
     const sheet2 = SHEET();
     sheet2.sheets[0].state.columns.pop();
@@ -247,7 +250,7 @@ suite('probability-plot: Viewmodel im Browser', () => {
     assertDeepEqual(plain(vm2.model.datasets[0].groupRef), gref);
     assertEqual(vm2.hasSeries, false);
     assertEqual(vm2.stats, null);
-    assertEqual(vm2.errorText, tr('errNoGroupLevels', { n: 1 }));
+    assertEqual(vm2.errorText, tr('errNoGroupLevels', { names: 'Spalte 0' }));
   });
 
   test('stats ist die Ableitung des Models', async () => {

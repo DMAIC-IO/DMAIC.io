@@ -7501,6 +7501,12 @@ export const AGENT_REGISTRY = {
           }
         }
       },
+      "omitted": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      },
       "activeParams": {
         "type": "object|null",
         "help": "",
@@ -14356,6 +14362,12 @@ export const AGENT_REGISTRY = {
           }
         }
       },
+      "omitted": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      },
       "activeParams": {
         "type": "object|null",
         "help": "",
@@ -14636,6 +14648,12 @@ export const AGENT_REGISTRY = {
             }
           }
         }
+      },
+      "omitted": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "distribution": {
         "type": "object|null",
@@ -24110,6 +24128,12 @@ export const AGENT_REGISTRY = {
             }
           }
         }
+      },
+      "omitted": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       }
     },
     "asyncTasks": [],

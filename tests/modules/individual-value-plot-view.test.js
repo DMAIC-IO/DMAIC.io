@@ -184,9 +184,19 @@ suite('individual-value-plot: Viewmodel im Browser', () => {
     const h = await mount(stored(), { sheet: sheetWith(['x', null]) });
     const vm = h.vm();
     assertEqual(vm.hasSeries, false);
-    assertEqual(vm.errorText, tr('errTooFew', { col: 'Spalte 0' }));
+    assertEqual(vm.errorText, tr('errTooFew', { names: 'Spalte 0' }));
     assertEqual(h.container.querySelector('[data-ref="error-box"]').textContent, vm.errorText);
     assertEqual(h.container.querySelector('[data-ref="plot"]'), null);
+  });
+
+  test('one empty series: the others stay with their colours, the empty one is named', async () => {
+    const h = await mount(stored({ datasets: [row(0), row(1)] }), { sheet: sheetWith(['x', null], [1, 2, 3]) });
+    const vm = h.vm();
+    assertEqual(vm.hasSeries, true);
+    assertEqual(vm.errorText, tr('errTooFew', { names: 'Spalte 0' }));
+    assertDeepEqual([...vm.omitted], ['Spalte 0']);
+    assertEqual(h.shown().groups[0].visible, false);
+    assertDeepEqual(vm.statsRows.map((r) => [r.name, r.color]), [['Spalte 1', CHART_COLORS[1]]]);
   });
 
   test('referenzierte Spalte gelöscht: Bezug bleibt im Model, keine Gruppe, stats null, kein Wurf', async () => {
@@ -197,7 +207,7 @@ suite('individual-value-plot: Viewmodel im Browser', () => {
     assertDeepEqual(JSON.parse(JSON.stringify(vm.model.datasets[0].value)), ref(0));
     assertEqual(vm.hasSeries, false);
     assertEqual(vm.stats, null);
-    assertEqual(vm.errorText, tr('errTooFew', { col: '?' }));
+    assertEqual(vm.errorText, tr('errTooFew', { names: '?' }));
   });
 
   test('stats ist die Ableitung des Models; Kennzahlentabelle mit Punktfarbe aus dem Editor', async () => {

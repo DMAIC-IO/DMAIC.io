@@ -139,6 +139,16 @@ export function hasData(data) {
 }
 
 /**
+ * The categories without a bar: a Pareto chart ranks shares of a total and
+ * has no place for negative values. They stay in the table.
+ * @param {ParetoData} data
+ * @returns {string[]}
+ */
+export function negativeNames(data) {
+  return data.items.filter((it) => (it.value ?? 0) < 0).map((it) => it.name);
+}
+
+/**
  * Die Tabellenzeilen absteigend nach Wert (stabil) mit kumuliertem Anteil
  * in Prozent. Im Stapelmodus ist der Wert einer Kategorie die Summe über die
  * Gruppen und die Farbe leer, weil die Segmente nach Gruppe gefärbt sind.

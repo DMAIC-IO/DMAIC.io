@@ -9,6 +9,5 @@
   "placeholderText": "Wählen Sie Datenquellen, um das Einzelwertdiagramm zu erstellen.",
   "chartTitle": "Einzelwertdiagramm",
   "yLabel": "Messwert",
-  "errNoData": "Keine gültigen Daten gefunden.",
-  "errTooFew": "Zu wenig Werte für \"{col}\" (mindestens 1 erforderlich)."
+  "errTooFew": "Nicht gezeichnet, weil keine gültigen Werte vorhanden sind: {names}"
 }

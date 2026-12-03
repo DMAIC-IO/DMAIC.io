@@ -42,15 +42,21 @@ suite('xy-plot: Reihenbau', () => {
   });
   test('alle Stufen unter 2 Punkten', () => {
     const r = buildSeries(model([ds({ x: ref('x'), y: ref('Y'), group: ref('x4') })]), read);
-    assertDeepEqual(r, { error: 'errTooFew', params: { col: 'Y' } });
+    assertDeepEqual(r.series, []);
+    assertDeepEqual(r.omitted, ['Y — 1', 'Y — 4']);
   });
   test('Gruppenspalte leer', () => {
     const r = buildSeries(model([ds({ x: ref('x'), y: ref('y'), group: ref('e') })]), read);
-    assertDeepEqual(r, { error: 'errNoGroupLevels', params: { n: 1 } });
+    assertDeepEqual(r, { series: [], xRef: null, omitted: [], noLevels: ['Y'] });
   });
   test('zu wenige Punkte', () => {
     const r = buildSeries(model([ds({ x: ref('x'), y: ref('e') })]), read);
-    assertEqual(r.error, 'errTooFew');
+    assertDeepEqual(r.omitted, ['E']);
+  });
+  test('a short series is missing; the others keep colour and saved settings', () => {
+    const r = buildSeries(model([ds({ x: ref('x'), y: ref('e') }), ds({ x: ref('x'), y: ref('y') })], { legacySeries: [{ name: 'one' }, { symbol: 'square' }] }), read);
+    assertDeepEqual(r.series.map((s) => [s.name, s.color, s.symbol]), [['Y', CHART_COLORS[1], 'square']]);
+    assertDeepEqual(r.omitted, ['E']);
   });
   test('Größe unter 0 entfernt die Zeile; Blase nur mit Marker', () => {
     const d = ds({ x: ref('x4'), y: ref('y4'), size: ref('s') });
@@ -70,7 +76,7 @@ suite('xy-plot: Reihenbau', () => {
     assertDeepEqual(r.xRef, ref('x4'));
   });
   test('keine fertige Reihe', () => {
-    assertDeepEqual(buildSeries(model([ds({ x: ref('x') })]), read), { series: [], xRef: null });
+    assertDeepEqual(buildSeries(model([ds({ x: ref('x') })]), read), { series: [], xRef: null, omitted: [], noLevels: [] });
   });
   test('legacySeries liegt je Index auf', () => {
     const r = buildSeries(model(

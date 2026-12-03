@@ -11,6 +11,8 @@
  *   categories: string[]
  *   groups: Array<{ name, values[], color }>
  *   maxItems: number (default 20)
+ *   valueDecimals: number — fixed decimals of bar labels and tooltip, when the
+ *     table of the module has them (default null: automatic)
  *
  *   Threshold reference line (the "80 % line"):
  *     refLineValue: number (default 80) — percentage value, 0 = hidden
@@ -34,7 +36,7 @@
 import ChartBase from '../chart-base.js';
 import { h } from '../../dom.js';
 import {
-  svgEl, svgText, resolveColor, formatNum, formatPct, dashArray, drawMarker, createPattern, getChartColors,
+  svgEl, svgText, resolveColor, formatNum, formatAxisTick, formatPct, dashArray, drawMarker, createPattern, getChartColors,
 } from '../chart-core.js';
 import {
   edSection, edCheckboxRow, edInlineNum, edRangeRow,
@@ -290,6 +292,11 @@ export default class ParetoChart extends ChartBase {
     // ── Bars ────────────────────────────────────────────────────
     const defaultOpacity = cfg.barOpacity ?? 0.75;
 
+    // Bar labels: the number format of the table, unless the chart editor sets
+    // one for the axis; its exponent only where the axis shows the marker.
+    const { dec, exp } = this._effectiveAxisFormat('y');
+    const labelFormat = { dec: dec ?? this.config.valueDecimals ?? null, exp: this._axisExpMarker('y') ? exp : null };
+
     items.forEach((d, i) => {
       const cx = xScale(i);
       const yTop = yScale(d.value);
@@ -342,7 +349,8 @@ export default class ParetoChart extends ChartBase {
       }
 
       // Score label above bar (total, for stacked mode)
-      svgText(formatNum(d.value, 1, this.locale), {
+      svgText(formatAxisTick(d.value, labelFormat, this.locale), {
+        class: 'dmike-pareto__value',
         x: cx, y: yTop - 5,
         'text-anchor': 'middle',
         'font-size': '10px',
@@ -599,9 +607,9 @@ export default class ParetoChart extends ChartBase {
         h('br'),
         hasBucket ? h('span', { style: 'opacity:.7' }, bucketText) : null,
         hasBucket ? h('br') : null,
-        hitSegment ? `${hitSegment.name}: ${formatNum(hitSegment.value, null, this.locale)}` : null,
+        hitSegment ? `${hitSegment.name}: ${formatNum(hitSegment.value, this.config.valueDecimals, this.locale)}` : null,
         hitSegment ? h('br') : null,
-        `${formatNum(d.value, null, this.locale)}`, h('br'),
+        `${formatNum(d.value, this.config.valueDecimals, this.locale)}`, h('br'),
         `Σ ${cumPct}`,
       ),
       px, py,

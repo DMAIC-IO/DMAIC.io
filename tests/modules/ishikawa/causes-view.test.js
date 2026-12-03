@@ -510,6 +510,7 @@ suite('ishikawa causes: Pareto', () => {
     ]);
     assertEqual(cfg.otherBucket, true);
     assertEqual(cfg.rightYLabel, 'Kumulativ %');
+    assertEqual(cfg.valueDecimals, 1);
     assertEqual(cfg.yLabel, 'Ø Bewertung');
     assertEqual(cfg.showXTicks, false);
     await until(() => lastChart(h) !== null);

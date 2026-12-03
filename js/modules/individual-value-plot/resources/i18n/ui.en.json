@@ -9,6 +9,5 @@
   "placeholderText": "Select data sources to create the individual value plot.",
   "chartTitle": "Individual Value Plot",
   "yLabel": "Value",
-  "errNoData": "No valid data found.",
-  "errTooFew": "Too few values for \"{col}\" (at least 1 required)."
+  "errTooFew": "Not plotted, no valid values: {names}"
 }

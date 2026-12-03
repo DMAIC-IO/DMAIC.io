@@ -6,6 +6,7 @@
  * Getter `scatter` ist die Konfiguration des Diagramm-Widgets.
  */
 import { createModule } from '../../../core/template-module.js';
+import { nameList } from '../../../core/name-list.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { buildSeries, sourceColumns } from '../domain/series.js';
@@ -45,7 +46,7 @@ export default createModule({
         );
       },
       computed: {
-        /** Reihen mit Darstellung, oder `{ error, params }`. */
+        /** Reihen mit Darstellung, dazu die Namen der nicht gezeichneten. */
         series() {
           return buildSeries(this.model, sourceColumns(ctx.source));
         },
@@ -58,11 +59,14 @@ export default createModule({
         },
       },
       get hasSeries() { return hasSeriesKey(this.series) && this.series.series.length > 0; },
-      /** Eigener Fehler des Reihenbaus übersetzt; sonst leer (auch bei einer Ausnahme, kein fremder Text). */
+      /** Names the series that are not drawn, with the reason, whether or not others are. */
       get errorText() {
         const s = this.series;
-        if (!s || typeof s !== 'object' || !('params' in s) || !s.error) return '';
-        return this.t(s.error, s.params);
+        if (!hasSeriesKey(s)) return '';
+        return [['errTooFew', s.omitted], ['errNoGroupLevels', s.noLevels]]
+          .filter(([, names]) => names.length > 0)
+          .map(([key, names]) => this.t(key, { names: nameList(names) }))
+          .join(' ');
       },
       /** Konfiguration des Diagramms: die x-Achse trägt den Namen der X-Spalte der ersten Reihe. */
       get scatter() {

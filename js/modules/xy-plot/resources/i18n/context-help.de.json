@@ -97,11 +97,14 @@
     "stats": {
       "help": "Je gezeichneter Reihe die Kennzahlen ihrer Y-Werte und Konfidenzintervalle, aufgebaut wie modules.shared.types.SeriesStats; null, solange nichts gerechnet werden kann."
     },
+    "omitted": {
+      "help": "Die Namen der Reihen und Gruppen, die nicht gezeichnet sind, weil sie weniger als zwei Wertepaare haben oder die Gruppenspalte leer ist; leer, wenn alle gezeichnet sind. Die übrigen Reihen bleiben davon unberührt."
+    },
     "legacySeries": {
       "help": "Darstellungseinstellungen aus älteren gespeicherten Ständen, ein Eintrag je Reihe nach Position (Name, Farbe, Symbol, Größe, Rand, Sichtbarkeit, Verbindungslinie). Gelten vor den Einstellungen des Diagramm-Editors; werden geleert, sobald sich die Datenzeilen ändern. Nicht zum Setzen von Hand gedacht."
     },
     "series": {
-      "help": "Die Reihen aus den Datenzeilen mit Darstellung (Name, X- und Y-Werte, Farbe, Symbol, Verbindungslinie, Blasengrößen), oder ein Objekt mit „error“ und „params“, wenn sich keine Reihen bilden lassen."
+      "help": "Die Reihen aus den Datenzeilen mit Darstellung (Name, X- und Y-Werte, Farbe, Symbol, Verbindungslinie, Blasengrößen), dazu die Namen der nicht gezeichneten Reihen."
     },
     "visibleSeries": {
       "help": "Die sichtbaren Reihen nach den Einstellungen des Diagramm-Editors, in der Reihenfolge der Kennzahlentabelle; leer, solange es keine Reihen gibt."

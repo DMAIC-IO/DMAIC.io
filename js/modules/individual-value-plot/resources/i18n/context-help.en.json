@@ -33,6 +33,9 @@
     "stats": {
       "help": "Per plotted group its statistics and confidence intervals, structured like modules.shared.types.SeriesStats; null while nothing can be computed."
     },
+    "omitted": {
+      "help": "The names of the series that are not plotted because they have no usable values; empty when all are plotted. The other series are not affected."
+    },
     "activeParams": {
       "help": "The writable options: confLevel."
     },
@@ -40,7 +43,7 @@
       "help": "The slot keys a row of the datasets carries: value, group, group2, group3."
     },
     "groups": {
-      "help": "The point groups built from the data rows (name and values), or an object with \"error\" and \"params\" when no groups can be built."
+      "help": "The point groups built from the data rows (name and values); a series without values keeps its place but is not plotted."
     }
   }
 }

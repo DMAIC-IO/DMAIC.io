@@ -12,21 +12,29 @@ const isNum = (v) => typeof v === 'number' && !Number.isNaN(v);
  * Je Datensatz eine Gruppe, mit Gruppenspalte eine je Stufe (mindestens zwei
  * Werte, Reihenfolge des ersten Auftretens). Zeilen ohne Wertespalte zählen
  * nicht; eine fehlende Spalte zählt wie eine leere.
+ *
+ * Zu kurze Reihen und Stufen stehen mit Namen in `omitted`, Spalten ohne eine
+ * einzige Stufe in `noLevels`; die übrigen bleiben. Ohne Gruppenspalte behält
+ * eine zu kurze Reihe ihren Platz (`values: []`), weil die Einstellungen alter
+ * Stände am Index hängen.
  * @param {{ valueRef: object|null, groupRef: object|null }[]} datasets
  * @param {{ values: (ref: object) => any[]|null, name: (ref: object) => string|null }} read
- * @returns {{ groups: { col: string, level: string|null, values: number[] }[] } | { error: 'errNoGroupLevels'|'errTooFew', params: Record<string, any> }}
+ * @returns {{ groups: { col: string, level: string|null, values: number[] }[], omitted: string[], noLevels: string[] }}
  */
 export function buildGroups(datasets, read) {
   const groups = [];
-  for (let i = 0; i < datasets.length; i++) {
-    const ds = datasets[i];
+  /** @type {string[]} */
+  const omitted = [];
+  /** @type {string[]} */
+  const noLevels = [];
+  for (const ds of datasets) {
     if (!ds.valueRef) continue;
     const raw = read.values(ds.valueRef) ?? [];
     const col = read.name(ds.valueRef) ?? '?';
     if (!ds.groupRef) {
       const values = raw.filter(isNum);
-      if (values.length < 2) return { error: 'errTooFew', params: { col } };
-      groups.push({ col, level: null, values });
+      if (values.length < 2) omitted.push(col);
+      groups.push({ col, level: null, values: values.length < 2 ? [] : values });
       continue;
     }
     const levels = read.values(ds.groupRef) ?? [];
@@ -40,12 +48,13 @@ export function buildGroups(datasets, read) {
       if (!buckets.has(key)) buckets.set(key, []);
       /** @type {number[]} */ (buckets.get(key)).push(v);
     }
-    if (buckets.size === 0) return { error: 'errNoGroupLevels', params: { n: i + 1 } };
-    const kept = [...buckets].filter(([, vs]) => vs.length >= 2);
-    if (kept.length === 0) return { error: 'errTooFew', params: { col } };
-    for (const [level, values] of kept) groups.push({ col, level, values });
+    if (buckets.size === 0) noLevels.push(col);
+    for (const [level, values] of buckets) {
+      if (values.length >= 2) groups.push({ col, level, values });
+      else omitted.push(seriesName({ col, level }));
+    }
   }
-  return { groups };
+  return { groups, omitted, noLevels };
 }
 
 /**
@@ -57,19 +66,20 @@ export function buildGroups(datasets, read) {
 export const seriesName = (g) => (g.level === null ? g.col : `${g.col} — ${g.level}`);
 
 /**
- * Reihen zum Zeichnen, mit den Einstellungen alter Stände je Index (samt
+ * Reihen zum Zeichnen (ohne die zu kurzen), mit den Einstellungen alter Stände je Index (samt
  * `name`). Keine Farben: der Diagrammtyp nimmt die Palette je Index.
  * @param {{ datasets: { valueRef: object|null, groupRef: object|null }[], legacySeries: readonly object[] }} model
  * @param {{ values: (ref: object) => any[]|null, name: (ref: object) => string|null }} read
- * @returns {{ series: Record<string, any>[] } | { error: 'errNoGroupLevels'|'errTooFew', params: Record<string, any> }}
+ * @returns {{ series: Record<string, any>[], omitted: string[], noLevels: string[] }}
  */
 export function buildSeries(model, read) {
-  const out = buildGroups(model.datasets, read);
-  if ('error' in out) return out;
+  const { groups, omitted, noLevels } = buildGroups(model.datasets, read);
   return {
-    series: out.groups.map((g, i) => ({
+    series: groups.map((g, i) => ({
       name: seriesName(g), values: g.values, visible: true,
       ...(model.legacySeries[i] ?? {}),
-    })),
+    })).filter((s) => s.values.length > 0),
+    omitted,
+    noLevels,
   };
 }

@@ -8,6 +8,7 @@
 import { createModule } from '../../../core/template-module.js';
 import { CHART_COLORS } from '../../../core/chart/chart-colors.js';
 import { sourceColumns } from '../../../core/source-columns.js';
+import { nameList } from '../../../core/name-list.js';
 import { applyEdits } from '../../../widgets/chart-edits.js';
 import probabilityPlotChart from '../../../widgets/probability-plot-chart/schema.js';
 import descriptor from '../module.js';
@@ -44,7 +45,7 @@ export default createModule({
         );
       },
       computed: {
-        /** Reihen mit den Einstellungen alter Stände, oder `{ error, params }`. */
+        /** Reihen mit den Einstellungen alter Stände, dazu die Namen der nicht gezeichneten. */
         series() {
           return buildSeries(this.model, sourceColumns(ctx.source));
         },
@@ -56,11 +57,14 @@ export default createModule({
         },
       },
       get hasSeries() { return hasSeriesKey(this.series) && this.series.series.length > 0; },
-      /** Eigener Fehler des Reihenbaus übersetzt; sonst leer (auch bei einer Ausnahme, kein fremder Text). */
+      /** Names the series that are not drawn, with the reason, whether or not others are. */
       get errorText() {
         const s = this.series;
-        if (!s || typeof s !== 'object' || !('params' in s) || !s.error) return '';
-        return this.t(s.error, s.params);
+        if (!hasSeriesKey(s)) return '';
+        return [['errTooFew', s.omitted], ['errNoGroupLevels', s.noLevels]]
+          .filter(([, names]) => names.length > 0)
+          .map(([key, names]) => this.t(key, { names: nameList(names) }))
+          .join(' ');
       },
       /** Konfiguration des Diagramms: Titel aus den Namen aller Reihen (auch ausgeblendeter). */
       get probChart() {

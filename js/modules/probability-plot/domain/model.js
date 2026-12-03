@@ -108,13 +108,24 @@ export const State = defineModel({
      * @returns {SeriesStats[]|null}
      */
     stats(src) {
-      const built = buildSeries(this, sourceColumns(src));
-      if (!('series' in built)) return null;
-      const shown = applyEdits({ series: built.series }, this.chart ?? {}, probabilityPlotChart.editable, new Set()).series
+      const { series } = buildSeries(this, sourceColumns(src));
+      const shown = applyEdits({ series }, this.chart ?? {}, probabilityPlotChart.editable, new Set()).series
         .filter((/** @type {any} */ s) => s.visible !== false);
       if (shown.length === 0) return null;
       return computeSeriesStats(shown, this.confLevel / 100)
         .map(({ name, stats, ci }, i) => finiteOrNull({ name, stats, ci, referenceLine: referenceLineOf(shown[i].values) }));
+    },
+    /**
+     * Namen der Reihen und Gruppen, die nicht gezeichnet sind: weniger als zwei
+     * Werte oder eine Gruppenspalte ohne Werte. Leer, wenn alle gezeichnet sind.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
+     * @this {import('./model.types.js').StateModel}
+     * @returns {string[]}
+     */
+    omitted(src) {
+      const { omitted, noLevels } = buildSeries(this, sourceColumns(src));
+      return [...omitted, ...noLevels];
     },
     /**
      * Die Verteilung, gegen die geprüft wird.

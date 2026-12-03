@@ -9,6 +9,7 @@
  */
 import { createModule } from '../../../core/template-module.js';
 import { sourceColumns, columnName } from '../../../core/source-columns.js';
+import { nameList } from '../../../core/name-list.js';
 import { formatNum, formatPct } from '../../../core/chart/chart-core.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
@@ -45,6 +46,11 @@ export default createModule({
       get showAggregation() { return !!this.activeParams?.includes('aggregation'); },
       /** Whether a chosen group column has no effect because the bars cannot be stacked. */
       get notStacked() { return !!this.model.datasets[0]?.g && this.chartData.items.length > 0; },
+      /** Names the categories without a bar because of a negative value. */
+      get errorText() {
+        const names = this.omitted ?? [];
+        return names.length > 0 ? this.t('errNegative', { names: nameList(names) }) : '';
+      },
       /** Whether the bars show means of the value column. */
       get isMean() { return !!this.model.datasets[0]?.y && this.model.aggregation === 'mean'; },
       /** Optionen der Auswahl „Aggregation“. */
@@ -74,7 +80,7 @@ export default createModule({
             categories: [...categories],
             groups: groups.map((g) => ({ name: g.name, values: [...g.values], color: g.color })),
           }
-          : { items: items.map((it) => ({ name: it.name, value: it.value ?? 0, color: it.color })) };
+          : { items: items.map((it) => ({ name: it.name, value: it.value ?? 0, color: it.color })).filter((it) => it.value >= 0) };
         return {
           title: '',
           showTitle: false,
@@ -103,9 +109,10 @@ export default createModule({
         const { rows } = statsRows(this.chartData);
         const max = this.model.chart?.maxItems ?? MAX_ITEMS;
         const bucket = this.model.chart?.otherBucket ?? true;
-        const own = rows.length <= max ? rows.length : bucket ? max - 1 : max;
+        const bars = rows.filter((r) => (r.value ?? 0) >= 0).length;
+        const own = bars <= max ? bars : bucket ? max - 1 : max;
         return rows.map((r, i) => ({
-          color: i < own || !r.color ? r.color : bucket ? OTHER_COLOR : '',
+          color: i < own || !r.color ? r.color : bucket && i < bars ? OTHER_COLOR : '',
           name: r.name,
           value: r.value === null ? '–' : formatNum(r.value, null, l),
           cumPct: formatPct(r.cumPct / 100, 1, l),

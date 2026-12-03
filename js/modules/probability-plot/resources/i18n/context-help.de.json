@@ -20,6 +20,9 @@
     "stats": {
       "help": "Je gezeichneter Reihe ihre Kennzahlen, Konfidenzintervalle und die Referenzgerade, aufgebaut wie modules.shared.types.SeriesStats; im Diagramm-Editor ausgeblendete Reihen fehlen. null, solange nichts gerechnet werden kann."
     },
+    "omitted": {
+      "help": "Die Namen der Reihen und Gruppen, die nicht gezeichnet sind, weil sie weniger als zwei Werte haben oder die Gruppenspalte leer ist; leer, wenn alle gezeichnet sind. Die übrigen Reihen bleiben davon unberührt."
+    },
     "activeColumnSlots": {
       "help": "Die Slot-Schlüssel, die eine Zeile der Datensätze trägt: valueRef, groupRef."
     },
@@ -33,7 +36,7 @@
       "help": "Darstellungseinstellungen aus älteren gespeicherten Ständen, ein Eintrag je Reihe nach Position (Name, Farbe, Farbe der Geraden, Symbol, Größe, Rand, Sichtbarkeit). Gelten vor den Einstellungen des Diagramm-Editors; werden geleert, sobald sich die Datenzeilen ändern. Nicht zum Setzen von Hand gedacht."
     },
     "series": {
-      "help": "Die Reihen aus den Datenzeilen (Name, Werte, Sichtbarkeit), oder ein Objekt mit „error“ und „params“, wenn sich keine Reihen bilden lassen."
+      "help": "Die Reihen aus den Datenzeilen (Name, Werte, Sichtbarkeit), dazu die Namen der nicht gezeichneten Reihen."
     },
     "shown": {
       "help": "Die Reihen nach den Editor-Einstellungen des Diagramms. Leer, solange es keine Reihen gibt; im Editor ausgeblendete Reihen sind enthalten, aber nicht sichtbar."

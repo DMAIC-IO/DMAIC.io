@@ -122,13 +122,19 @@ suite('probability-plot: Model — derived', () => {
     for (const v of Object.values(stats[0].stats)) assertTrue(v === null || Number.isFinite(v), 'nicht endliche Zahl');
   });
 
-  test('stats: null ohne Zeile, bei Fehler, bei gelöschter Spalte und wenn alles ausgeblendet ist', () => {
+  test('stats: null ohne Zeile, bei gelöschter Spalte und wenn alles ausgeblendet ist', () => {
     assertEqual(evaluateDerived(new State(), SRC).stats, null);
     assertEqual(evaluateDerived(stored({ datasets: [row(null)] }), SRC).stats, null);
-    assertEqual(evaluateDerived(stored({ datasets: [row(ref('a')), row(ref('one'))] }), SRC).stats, null);
     assertEqual(evaluateDerived(stored({ datasets: [row(ref('gone'))] }), SRC).stats, null);
     assertEqual(evaluateDerived(stored({ datasets: [row(ref('a'), ref('gone'))] }), SRC).stats, null);
     assertEqual(evaluateDerived(stored({ datasets: [row(ref('b'))], chart: { series: [{ name: 'B', visible: false }] } }), SRC).stats, null);
+  });
+
+  test('a short series and an empty group column are missing from stats and named in omitted', () => {
+    const d = evaluateDerived(stored({ datasets: [row(ref('a')), row(ref('one')), row(ref('a'), ref('gone'))] }), SRC);
+    assertEqual(d.stats.length, 1);
+    assertEqual(d.omitted.length, 2);
+    assertDeepEqual(evaluateDerived(stored({ datasets: [row(ref('a'))] }), SRC).omitted, []);
   });
 
   test('distribution und activeColumnSlots sind fest', () => {

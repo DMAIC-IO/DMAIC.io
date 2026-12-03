@@ -8,12 +8,10 @@
 import { createModule } from '../../../core/template-module.js';
 import { CHART_COLORS } from '../../../core/chart/chart-colors.js';
 import { sourceColumns } from '../../../core/source-columns.js';
+import { nameList } from '../../../core/name-list.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { buildGroups, drawn } from '../domain/groups.js';
-
-/** Most omitted series named in the message; the rest is counted. */
-const MAX_NAMES = 10;
 
 export default createModule({
   descriptor,
@@ -34,9 +32,7 @@ export default createModule({
       /** Names the series that have no box, whether or not others are drawn. */
       get errorText() {
         const names = this.omitted ?? [];
-        if (names.length === 0) return '';
-        const more = names.length > MAX_NAMES ? `, … (+${names.length - MAX_NAMES})` : '';
-        return this.t('errTooFew', { names: names.slice(0, MAX_NAMES).join(', ') + more });
+        return names.length > 0 ? this.t('errTooFew', { names: nameList(names) }) : '';
       },
       /** Konfiguration des Diagramms: Titel und x-Achse aus den Texten, Legende ab zwei Boxen. */
       get boxChart() {

@@ -33,6 +33,9 @@
     "stats": {
       "help": "Je gezeichneter Gruppe ihre Kennzahlen und Konfidenzintervalle, aufgebaut wie modules.shared.types.SeriesStats; null, solange nichts gerechnet werden kann."
     },
+    "omitted": {
+      "help": "Die Namen der Reihen, die ohne verwertbare Werte nicht gezeichnet sind; leer, wenn alle gezeichnet sind. Die übrigen Reihen bleiben davon unberührt."
+    },
     "activeParams": {
       "help": "Die schreibbaren Optionen: confLevel."
     },
@@ -40,7 +43,7 @@
       "help": "Die Slot-Schlüssel, die eine Zeile der Datensätze trägt: value, group, group2, group3."
     },
     "groups": {
-      "help": "Die Punktgruppen aus den Datenzeilen (Name und Werte), oder ein Objekt mit „error“ und „params“, wenn sich keine Gruppen bilden lassen."
+      "help": "Die Punktgruppen aus den Datenzeilen (Name und Werte); eine Reihe ohne Werte behält ihren Platz, wird aber nicht gezeichnet."
     }
   }
 }

@@ -78,6 +78,35 @@ suite('Pareto type — values agree with the table', () => {
   });
 });
 
+suite('Pareto type — bar labels', () => {
+  const labels = (cfg) => {
+    const m = mount({ items: [{ name: 'a', value: 23.333333 }, { name: 'b', value: 0.034 }], ...cfg }, { language: 'en' });
+    const out = [...m.host.querySelectorAll('.dmike-pareto__value')].map((t) => t.textContent);
+    unmount(m);
+    return out.join(' ');
+  };
+
+  test('same number format as the table', () => assertEqual(labels({}), '23.33 0.034'));
+
+  test('a module whose table has fixed decimals sets them for labels and tooltip', () => {
+    assertEqual(labels({ valueDecimals: 1 }), '23.3 0.0');
+    assertEqual(labels({ valueDecimals: 1, axisFormat: { yDec: 2 } }), '23.33 0.03');
+    const m = mount({ items: [{ name: 'a', value: 7.3333 }], valueDecimals: 1 }, { language: 'en' });
+    const [hit] = m.chart._findNearby(0, 1, 5);
+    assertTrue(hit.node.textContent.startsWith('a7.3Σ'), hit.node.textContent);
+    unmount(m);
+  });
+
+  test('decimals and exponent from the chart editor win', () => {
+    assertEqual(labels({ axisFormat: { yDec: 1 } }), '23.3 0.0');
+    assertEqual(labels({ axisFormat: { yDec: 2, yExp: 1 } }), '2.33 0.00');
+  });
+
+  test('without the marker of the axis the exponent does not apply', () => {
+    assertEqual(labels({ axisFormat: { yExp: 1 }, showYTicks: false }), '23.33 0.034');
+  });
+});
+
 suite('Pareto type — "other" bucket label', () => {
   test('default label comes from i18n chart.pareto.other', () => {
     const i18n = { t: (k) => (k === 'chart.pareto.other' ? 'Other' : k) };

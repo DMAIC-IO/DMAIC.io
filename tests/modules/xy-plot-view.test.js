@@ -173,7 +173,8 @@ suite('xy-plot: Viewmodel im Browser', () => {
     const h = await mount(stored(), { sheet: sheetWith([1, null, null], [2, 3, 4]) });
     const vm = h.vm();
     assertEqual(vm.hasSeries, false);
-    assertEqual(vm.errorText, tr('errTooFew', { col: 'Spalte 1' }));
+    assertEqual(vm.errorText, tr('errTooFew', { names: 'Spalte 1' }));
+    assertDeepEqual([...vm.omitted], ['Spalte 1']);
     assertEqual(h.container.querySelector('[data-ref="error-box"]').textContent, vm.errorText);
   });
 

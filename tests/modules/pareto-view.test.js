@@ -27,9 +27,10 @@ let prepared = false;
 let UI = null;
 
 /** Text des Moduls; sonst der Schlüssel. */
-function tr(key) {
+function tr(key, params) {
   const v = UI?.[key];
-  return typeof v === 'string' ? v : key;
+  if (typeof v !== 'string') return key;
+  return v.replace(/\{(\w+)\}/g, (all, k) => (params && k in params ? String(params[k]) : all));
 }
 
 async function prepare() {
@@ -231,6 +232,21 @@ suite('pareto: Viewmodel im Browser', () => {
     assertTrue(hint.style.display !== 'none', 'hint hidden');
   });
 
+  test('negative categories have no bar and are named; the table keeps them without a swatch', async () => {
+    const sheet = SHEET();
+    sheet.sheets[0].state.columns[1].values[3] = -7;
+    const h = await mount(stored({ x: ref('cx'), y: ref('cy'), g: null }), { sheet });
+    const vm = h.vm();
+    const negative = vm.stats.rows.filter((r) => r.value < 0).map((r) => r.name);
+    assertEqual(negative.length, 1);
+    assertDeepEqual([...vm.omitted], negative);
+    assertEqual(h.shown().items.some((it) => negative.includes(it.name)), false);
+    assertEqual(vm.statsRows.at(-1).color, '');
+    const box = h.container.querySelector('[data-ref="error-box"]');
+    assertEqual(box.textContent, tr('errNegative', { names: negative[0] }));
+    assertTrue(box.style.display !== 'none', 'message hidden');
+  });
+
   test('categories without a mean show a dash, the chart gets 0', async () => {
     const sheet = SHEET();
     sheet.sheets[0].state.columns[1].values[3] = null;
@@ -288,7 +304,7 @@ suite('pareto: Viewmodel im Browser', () => {
     const stats = JSON.parse(JSON.stringify(vm.stats));
     assertEqual(stats.total, 42.5);
     assertDeepEqual(stats.rows.map((r) => [r.name, r.value]), [['A', 34], ['B', 7.5], ['C', 1]]);
-    assertEqual(h.container.querySelector('[data-ref="error-box"]'), null);
+    assertEqual(h.container.querySelector('[data-ref="error-box"]').style.display, 'none');
   });
 
   test('Auswahl „Aggregation“: nur mit Wertespalte, Optionen, Wechsel schreibt das Model', async () => {
