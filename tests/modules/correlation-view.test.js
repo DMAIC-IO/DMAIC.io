@@ -233,6 +233,7 @@ suite('correlation: Viewmodel im Browser', () => {
     assertEqual(vm.model.confidenceLevel, 0.975);
     assertEqual(input().value, '97,5');
     assertEqual(text(h.q('.corr__ci-label')), `${tr('confidenceInterval')} 97,5 %`);
+    input().dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
     type(input(), '0,95');
     await settle();
     assertEqual(vm.model.confidenceLevel, 0.95);

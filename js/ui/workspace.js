@@ -4,6 +4,7 @@
  * Handles tab switching, module activation, and empty state.
  */
 
+import { isTextEditTarget } from '../core/edit-target.js';
 import { h, isShown } from '../core/dom.js';
 import { icon } from '../core/icon.js';
 import { resolveActions } from './resolve-actions.js';
@@ -23,31 +24,6 @@ import { shortcutRegistry } from '../core/shortcut-registry.js';
  * Absage `unknown_instance` als ein Versprechen, das nie einlöst.
  */
 const MOUNT_TIMEOUT_MS = 20000;
-
-/**
- * `<input>`-Typen ohne Texteingabe: das Browser-Rückgängig tut dort nichts,
- * Strg+Z/Strg+Y gehen an den Modulverlauf. Alle übrigen Typen (text, search,
- * email, url, tel, password, number, Datum/Zeit, unbekannte) behalten das
- * Rückgängig des Browsers.
- */
-const NON_TEXT_INPUT_TYPES = new Set([
-  'radio', 'checkbox', 'button', 'submit', 'reset', 'image', 'range', 'color', 'file',
-]);
-
-/**
- * Liegt der Fokus in einer Texteingabe oder bearbeitbaren Fläche, in der das
- * Browser-Rückgängig gilt?
- * @param {Element} t
- * @returns {boolean}
- */
-function isTextEditTarget(t) {
-  if (t.isContentEditable || t.closest('[contenteditable]:not([contenteditable="false"])')) return true;
-  // `<select>` fehlt bewusst: das Browser-Rückgängig tut dort nichts, und
-  // der Fokus bleibt nach der Wahl auf der Liste — Strg+Z gehört dem Modul.
-  if (t.closest('textarea')) return true;
-  const input = t.closest('input');
-  return Boolean(input) && !NON_TEXT_INPUT_TYPES.has(input.type);
-}
 
 /**
  * Ein Werkzeugleisten-Eintrag mit `command`: Rückfrage und Kommando über
@@ -474,7 +450,7 @@ export class Workspace {
    * Strg+Z / Strg+Y am Dokument: Verlauf des aktiven Tabs. Greift nicht in
    * Texteingaben und bearbeitbaren Flächen — dort gilt das Rückgängig des
    * Browsers — und nicht in Tabs ohne Verlauf. Radio, Kontrollkästchen und
-   * die übrigen Felder ohne Text (`NON_TEXT_INPUT_TYPES`) bekommen das
+   * die übrigen Felder ohne Text (`core/edit-target.js`) bekommen das
    * Kern-Rückgängig: das Browser-Rückgängig täte dort nichts.
    * @param {KeyboardEvent} e
    */

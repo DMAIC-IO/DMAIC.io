@@ -212,6 +212,7 @@ suite('attribute-test: Viewmodel im Browser', () => {
     await settle();
     assertEqual(vm.model.summary.table.counts[1][1], 60);
     assertTrue(!h.q('[data-cell="1-1"]').classList.contains('field--error'));
+    h.q('[data-cell="1-1"]').dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
     type(h.q('[data-cell="1-1"]'), '');
     await settle();
     assertEqual(vm.model.summary.table.counts[1][1], null);

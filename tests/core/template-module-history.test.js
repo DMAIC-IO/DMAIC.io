@@ -3,8 +3,9 @@
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../test-utils.js';
 import Alpine from '../../vendor/alpinejs/csp.js';
+import { registerCommandDirectives } from '../../js/core/command-directives.js';
 import { createModule } from '../../js/core/template-module.js';
-import { defineModel, command, text, number, boolean, list, index, recordInverse } from '../../js/core/model.js';
+import { defineModel, command, text, number, boolean, list, index, recordInverse, table } from '../../js/core/model.js';
 
 const Doc = defineModel({
   fields: { name: text({ default: '' }), n: number({ default: 0 }) },
@@ -33,7 +34,7 @@ function fakeContext(instanceId) {
   };
 }
 
-// Alpine.nextTick löst die Sperrflags erst nach einem setTimeout: zwei Takte abwarten.
+// Alpine.nextTick wartet auf einen setTimeout: zwei Takte abwarten.
 const flush = async () => { await new Promise((r) => setTimeout(r, 0)); await new Promise((r) => setTimeout(r, 0)); };
 const mounted = [];
 
@@ -91,6 +92,47 @@ async function mount(history, { Model = Doc, html = '<input class="f" x-model="m
   return { mod, container, context, data };
 }
 
+let focused = null;
+const leave = (el) => { focused = null; el.dispatchEvent(new FocusEvent('focusout', { bubbles: true })); };
+/** Moves the focus like a user does: the old field is left first. */
+function focus(el) {
+  if (focused === el) return;
+  if (focused) leave(focused);
+  focused = el;
+  el.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+}
+
+/** Types like a user does: the key, then the new text. */
+async function type(input, value) {
+  focus(input);
+  input.dispatchEvent(new KeyboardEvent('keydown', { key: value.at(-1) ?? 'Backspace', bubbles: true }));
+  input.value = value;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  await flush();
+}
+
+const enter = (el) => el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+
+/** Chooses in a list or ticks a box; the focus stays there. */
+async function choose(el, value) {
+  focus(el);
+  if (el.type === 'checkbox') el.checked = value; else el.value = value;
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+  el.dispatchEvent(new Event('change', { bubbles: true }));
+  await flush();
+}
+
+/** What a phase change does: the instance stays, Alpine tears the component down and builds it anew. */
+async function detach(container) { Alpine.destroyTree(container); container.remove(); await flush(); }
+async function attach(container) { document.body.append(container); Alpine.initTree(container); await flush(); }
+
+/** Undoes everything; what `read` returns after each step. */
+async function undoAll(mod, read) {
+  const seen = [];
+  while (mod.historyCan('undo') && seen.length < 20) { mod.historyStep('undo'); await flush(); seen.push(read()); }
+  return seen;
+}
+
 suite('createModule history', () => {
   test('Kommando erzeugt einen Schritt, gleicher Stand keinen zweiten', async () => {
     const { mod, data } = await mount({ depth: 3 });
@@ -106,12 +148,11 @@ suite('createModule history', () => {
     assertEqual(mod.historyCan('undo'), false, 'gleicher Stand erzeugte keinen zweiten Schritt');
   });
 
-  test('Tippen im Feld: focusin bis focusout ist ein Schritt', async () => {
+  test('Tippen im Feld: bis zum Verlassen ein Schritt', async () => {
     const { mod, container, data } = await mount(true);
     const input = container.querySelector('.f');
-    input.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
-    for (const v of ['a', 'ab', 'abc']) { data().model.name = v; await flush(); }
-    input.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    for (const v of ['a', 'ab', 'abc']) await type(input, v);
+    leave(input);
     assertTrue(mod.historyStep('undo'));
     assertEqual(data().model.name, 'start');
     assertEqual(mod.historyCan('undo'), false);
@@ -121,10 +162,7 @@ suite('createModule history', () => {
 
   test('Rückgängig bei noch gesetztem Fokus: ein Schritt, Text ganz weg, Wiederholen bringt ihn zurück', async () => {
     const { mod, container, data } = await mount(true);
-    const input = container.querySelector('.f');
-    input.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
-    data().model.name = 'getippt'; await flush();
-    input.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    await type(container.querySelector('.f'), 'getippt');
     mod.historyStep('undo');
     await flush();
     assertEqual(data().model.name, 'start');
@@ -221,16 +259,20 @@ suite('createModule history', () => {
     assertEqual(mod.historyCan('undo'), false);
   });
 
-  test('historyEnd schließt keinen Schritt, den der Fokus geöffnet hat', async () => {
+  test('historyBegin: the typing before it stays its own step, leaving the field does not end the group', async () => {
     const { mod, container, data } = await mount(true);
     const input = container.querySelector('.f');
-    input.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    await type(input, 'typed');
     mod.historyBegin();
     data().model.inc({}); await flush();
+    leave(input);
+    data().model.inc({}); await flush();
     mod.historyEnd();
-    assertEqual(mod._history.isOpen, true, 'der Schritt des Feldes bleibt offen');
-    input.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
-    assertEqual(mod._history.isOpen, false);
+    assertTrue(mod.historyStep('undo'));
+    assertDeepEqual([data().model.name, data().model.n], ['typed', 0]);
+    assertTrue(mod.historyStep('undo'));
+    assertEqual(data().model.name, 'start');
+    assertEqual(mod.historyCan('undo'), false);
   });
 
   test('ohne history: keine Haken historyBegin/historyEnd', async () => {
@@ -480,5 +522,199 @@ suite('createModule onCommand und ctx.history', () => {
     assertTrue(mod.historyStep('undo'));
     await flush();
     assertEqual(data().model.open, false, 'Rückgängig nimmt das Ansichtsfeld zurück');
+  });
+});
+
+suite('createModule history: every user action is one step', () => {
+  const Rows = defineModel({
+    fields: {
+      name: text({ default: '' }), pick: text({ default: '' }), on: boolean({ default: false }),
+      rows: list(text(), { default: () => [] }),
+    },
+    commands: {
+      add: command({ params: { label: text() }, run({ label }) { this.rows = [...this.rows, label]; } }),
+    },
+  });
+  const initial = { name: 'start', pick: '', on: false, rows: [] };
+  const html = `<input class="f" x-model="model.name">
+    <select class="s" x-model="model.pick"><option value=""></option><option>a</option><option>b</option></select>
+    <input class="c" type="checkbox" x-model="model.on">
+    <form x-command-form="add"><input class="p" x-param="label"></form>
+    <input class="r" type="range" min="0" max="9" x-model="model.name">`;
+  const mountRows = () => {
+    registerCommandDirectives(Alpine);
+    return mount(true, { Model: Rows, html, initial: { ...initial } });
+  };
+
+  test('a change right after undo is a step and drops redo', async () => {
+    const { mod, data } = await mount(true);
+    data().model.inc({}); await flush();
+    mod.historyStep('undo');
+    data().model.name = 'next';
+    await flush();
+    assertEqual(mod.historyCan('redo'), false);
+    assertDeepEqual(await undoAll(mod, () => [data().model.name, data().model.n]), [['start', 0]]);
+  });
+
+  test('a change between the effects of undo and the next timer is a step', async () => {
+    const { mod, data } = await mount(true);
+    data().model.inc({}); await flush();
+    mod.historyStep('undo');
+    for (let i = 0; i < 10; i++) await Promise.resolve();
+    data().model.name = 'next';
+    for (let i = 0; i < 10; i++) await Promise.resolve();
+    assertEqual(mod.historyCan('redo'), false);
+    assertDeepEqual(await undoAll(mod, () => data().model.name), ['start']);
+  });
+
+  test('undo right after a change takes that change back, redo returns it', async () => {
+    const { mod, data } = await mount(true);
+    data().model.name = 'one'; await flush();
+    data().model.inc({});
+    assertTrue(mod.historyStep('undo'));
+    await flush();
+    assertDeepEqual([data().model.name, data().model.n], ['one', 0]);
+    assertTrue(mod.historyStep('redo'));
+    await flush();
+    assertDeepEqual([data().model.name, data().model.n], ['one', 1]);
+  });
+
+  test('list and box: each choice is a step although the focus stays, also after undo and redo', async () => {
+    const { mod, container, data } = await mountRows();
+    const list = container.querySelector('.s');
+    const box = container.querySelector('.c');
+    const read = () => [data().model.pick, data().model.on];
+    await choose(list, 'a');
+    await choose(list, 'b');
+    await choose(box, true);
+    await choose(box, false);
+    assertDeepEqual(await undoAll(mod, read), [['b', true], ['b', false], ['a', false], ['', false]]);
+    mod.historyStep('redo'); await flush();
+    assertDeepEqual(read(), ['a', false]);
+    await choose(list, 'b');
+    await choose(list, '');
+    assertDeepEqual(await undoAll(mod, read), [['b', false], ['a', false], ['', false]]);
+  });
+
+  test('a change from elsewhere after a choice is a step of its own although the focus stays', async () => {
+    const { mod, container, data } = await mountRows();
+    await choose(container.querySelector('.s'), 'a');
+    data().model.add({ label: 'one' }); await flush();
+    assertDeepEqual(await undoAll(mod, () => [data().model.pick, data().model.rows.length]), [['a', 0], ['', 0]]);
+  });
+
+  test('slider: a drag is one step, the next drag another', async () => {
+    const { mod, container, data } = await mountRows();
+    const slider = container.querySelector('.r');
+    focus(slider);
+    for (const drag of [['1', '2', '3'], ['4', '5', '6']]) {
+      for (const v of drag) { slider.value = v; slider.dispatchEvent(new Event('input', { bubbles: true })); await flush(); }
+      slider.dispatchEvent(new Event('change', { bubbles: true })); await flush();
+    }
+    assertDeepEqual(await undoAll(mod, () => data().model.name), ['3', 'start']);
+  });
+
+  test('x-command-form: each Enter is a step', async () => {
+    const { mod, container, data } = await mountRows();
+    const input = container.querySelector('.p');
+    for (const label of ['one', 'two', 'three']) {
+      await type(input, label);
+      enter(input);
+      input.form.requestSubmit();
+      await flush();
+    }
+    assertDeepEqual(await undoAll(mod, () => data().model.rows.length), [2, 1, 0]);
+  });
+
+  test('a key command inside a text field is its own step between two typings', async () => {
+    const { mod, container, data } = await mountRows();
+    const input = container.querySelector('.f');
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') data().model.add({ label: 'row' }); });
+    await type(input, 'a');
+    await type(input, 'ab');
+    enter(input);
+    await flush();
+    await type(input, 'abc');
+    leave(input);
+    assertDeepEqual(await undoAll(mod, () => [data().model.name, data().model.rows.length]), [['ab', 1], ['ab', 0], ['start', 0]]);
+  });
+
+  test('a field removed while typing leaves no open step', async () => {
+    const { mod, container, data } = await mountRows();
+    const input = container.querySelector('.f');
+    await type(input, 'typed');
+    input.remove();
+    data().model.add({ label: 'one' }); await flush();
+    data().model.add({ label: 'two' }); await flush();
+    assertDeepEqual(await undoAll(mod, () => [data().model.name, data().model.rows.length]), [['typed', 1], ['typed', 0], ['start', 0]]);
+  });
+
+  test('amend: a change not yet recorded and a change right after it stay steps of their own', async () => {
+    let hist = null;
+    const { mod, data } = await mount(true, { base: { view(ctx) { return { init() { hist = ctx.history; } }; } } });
+    data().model.name = 'one'; await flush();
+    data().model.name = 'two';
+    hist.amend(() => { data().model.n = 5; });
+    data().model.name = 'three';
+    await flush();
+    assertDeepEqual(await undoAll(mod, () => [data().model.name, data().model.n]), [['two', 5], ['one', 0], ['start', 0]]);
+  });
+
+  test('a change right after a remote state is saved and is a step', async () => {
+    const { mod, context, data } = await mount(true);
+    mod.applyRemoteState({ name: 'remote', n: 1 });
+    data().model.inc({});
+    await flush();
+    assertEqual(stored[context.instanceId].n, 2);
+    assertTrue(mod.historyStep('undo'));
+    assertEqual(data().model.n, 1);
+  });
+
+  test('a remote state itself is not saved back', async () => {
+    const { mod, context, data } = await mount(true);
+    let saves = 0;
+    context.stateManager.setModuleState = () => { saves += 1; };
+    mod.applyRemoteState({ name: 'remote', n: 1 });
+    await flush();
+    assertEqual(data().model.n, 1);
+    assertEqual(saves, 0);
+  });
+
+  test('table model: a command right after a remote state is saved', async () => {
+    const Sheet = defineModel({ fields: { grid: table(), n: number({ default: 0 }) }, commands: {
+      setN: command({ params: { v: number() }, run({ v }) { recordInverse(this, { type: 'setN', v: this.n }); this.n = v; } }),
+    } });
+    const { mod, context, data } = await mount({ mode: 'inverse' }, { Model: Sheet, html: '<span x-text="model.n"></span>', initial: {} });
+    mod.applyRemoteState({ n: 3 });
+    data().model.setN({ v: 4 });
+    await flush();
+    mod.flushPersist();
+    assertEqual(stored[context.instanceId].n, 4);
+    assertTrue(mod.historyCan('undo'));
+  });
+
+  test('detached instance: a remote state does not stop later saving, its history restarts', async () => {
+    const { mod, container, context, data } = await mount(true);
+    data().model.inc({}); await flush();
+    await detach(container);
+    stored[context.instanceId] = { name: 'remote', n: 7 };
+    try { mod.applyRemoteState(stored[context.instanceId]); } catch { /* the workspace ignores it, too */ }
+    await attach(container);
+    assertEqual(data().model.n, 7);
+    assertEqual(mod.historyCan('undo'), false);
+    data().model.inc({}); await flush();
+    assertEqual(stored[context.instanceId].n, 8);
+    assertTrue(mod.historyStep('undo'));
+    assertEqual(data().model.n, 7);
+  });
+
+  test('detached instance: a write from another module is a step of its own', async () => {
+    const { mod, container, context, data } = await mount(true);
+    data().model.inc({}); await flush();
+    await detach(container);
+    stored[context.instanceId] = { ...stored[context.instanceId], name: 'written' };
+    await attach(container);
+    data().model.inc({}); await flush();
+    assertDeepEqual(await undoAll(mod, () => [data().model.name, data().model.n]), [['written', 1], ['start', 1], ['start', 0]]);
   });
 });

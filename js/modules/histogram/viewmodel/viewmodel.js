@@ -25,11 +25,21 @@ export default createModule({
   /** @type {import('../../../core/template-module.js').ViewFn<import('../domain/model.types.js').StateModel, {}>} */
   view(ctx) {
     return {
-      /** Lebenszyklus: andere Datensätze verwerfen die Einstellungen alter Stände. */
+      /**
+       * Lebenszyklus: andere Datensätze verwerfen die Einstellungen alter Stände, im
+       * Schritt dieser Änderung. Ändern sich beide (Rückgängig, Laden), bleibt alles.
+       */
       init() {
-        this.$watch(() => JSON.stringify(this.model.datasets), () => {
-          if (this.model.legacySeries.length > 0) this.model.clearLegacySeries({});
-        });
+        this.$watch(
+          () => [JSON.stringify(this.model.datasets), JSON.stringify(this.model.legacySeries)],
+          (now, before) => {
+            if (now[0] === before[0] || now[1] !== before[1] || this.model.legacySeries.length === 0) return;
+            queueMicrotask(() => {
+              if (this.model.legacySeries.length === 0) return;
+              ctx.history?.amend(() => this.model.clearLegacySeries({}));
+            });
+          },
+        );
       },
       computed: {
         /** Reihen mit Darstellung, oder `{ error, params }`. */

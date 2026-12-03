@@ -4,6 +4,7 @@ import { getModuleHelp, hasModuleHelp } from './help-registry.js';
 import { getModuleReferences, hasModuleReferences } from './references-registry.js';
 import { initialModel, loadModel } from './initial-model.js';
 import { ModuleHistory } from './module-history.js';
+import { trackFieldSteps } from './history-fields.js';
 import { schemaOf, checkParams, setModelName, setCommandObserver, replaceFields, runCommand, cloneJSON, setModelContext, activeContext, setHistoryMode, collectInverses, jsonWithoutTables, schemaHasTable } from './model.js';
 import { schemaAgentEntry, readSchemaModel } from './agent/agent-schema.js';
 import { attachGesture } from './interaction/attach.js';
@@ -628,15 +629,22 @@ export function createModule(base) {
     _context: null,
     _tmpl: null,
     _gestureDetach: [],
+    /** Models with table(): a remote state is being applied, saving it back is pointless. */
     _applyingRemote: false,
-    _restoringHistory: false,
-    /** Änderungen laufen in den vorigen Schritt (`historyAmend`). */
+    /** @type {string|null} Other models: the remote state just applied, not to be saved back. */
+    _remoteJson: null,
+    /** `historyAmend` is running. */
     _amendingHistory: false,
+    /** @type {{ state: object|null }|null} The saved state when the component was torn down. */
+    _leftAt: null,
+    /** A remote state arrived while the component was torn down. */
+    _remoteMissed: false,
     /** @type {ModuleHistory|null} */
     _history: null,
     /** @type {{ canUndo: boolean, canRedo: boolean }|null} */
     _historyFlags: null,
-    _historyDetach: null,
+    /** @type {{ split: () => void, detach: () => void }|null} */
+    _fieldSteps: null,
     /** Ob `historyBegin` den offenen Schritt geöffnet hat. */
     _historyGroup: false,
 
@@ -753,6 +761,7 @@ export function createModule(base) {
             // inverse zeichnet er zudem den Verlaufsschritt aus den Umkehrungen auf.
             setCommandObserver(freshState, (command, args, result, inverses) => {
               context.eventBus?.emit?.('command:executed', { instanceId: context.instanceId, command, args, result });
+              module._applyingRemote = false;
               if (inverseHistory && inverses) module._recordInverse(command, args, inverses);
               onCommand?.(command, { instanceId: context.instanceId, eventBus: context.eventBus });
             });
@@ -811,12 +820,7 @@ export function createModule(base) {
                     instanceId: context.instanceId, moduleId: id,
                     dialog: context.dialog, notify: (...args) => context.notify?.(...args),
                     coreTasks: context.coreTasks ?? null,
-                    // Folgeänderung eines Widgets (keine Bedienung): eine noch nicht aufgezeichnete
-                    // Änderung (die das Widget etwa erst eingehängt hat) wird zuerst ihr eigener
-                    // Schritt, dann läuft die Folgeänderung in diesen hinein.
-                    history: history ? {
-                      amend: (/** @type {() => void} */ fn) => { module._recordHistory(this.model); module.historyAmend(fn); },
-                    } : null,
+                    history: history ? { amend: (/** @type {() => void} */ fn) => module.historyAmend(fn) } : null,
                   },
                   moduleId: id,
                   instanceId: context.instanceId,
@@ -874,6 +878,7 @@ export function createModule(base) {
                 });
               }
               dataInit?.call(this);
+              module._resumeHistory(this.model);
               // Automatic persist-$watch: persists on every model mutation by
               // deep-cloning model.toJSON() through Alpine's reactivity proxy.
               //
@@ -923,6 +928,7 @@ export function createModule(base) {
               // Every way out passes here: phase change, project switch, removal, language change, setState.
               if (context.dialog?.viewGone?.()) context.notify?.(context.i18n.t('common.dialogInputNotSaved'), 'info');
               gone = true;
+              module._leftAt = { state: context.stateManager.getModuleState(context.instanceId) };
               taskHost?.release(); taskHost = null;
               releaseComputed?.(); releaseComputed = null;
               offCycle?.(); offCycle = null;
@@ -957,8 +963,8 @@ export function createModule(base) {
 
     async destroy() {
       this.flushPersist();
-      this._historyDetach?.();
-      this._historyDetach = null;
+      this._fieldSteps?.detach();
+      this._fieldSteps = null;
       this._history = null;
       this._historyGroup = false;
       if (this._historyFlags) { this._historyFlags.canUndo = false; this._historyFlags.canRedo = false; }
@@ -1072,9 +1078,15 @@ export function createModule(base) {
 
     applyRemoteState(state) {
       if (!alpine) return;
-      const live = this._restoreState(state, '_applyingRemote');
-      if (live) this._resetHistory(live);
-      if (live) this._notifyLoaded();
+      const live = this._restoreState(state);
+      if (!live) { this._remoteMissed = true; return; }
+      // The persist watch runs later and must not save this very state back.
+      // A change the user makes in between is saved all the same.
+      if (tableModel) this._applyingRemote = true;
+      else this._remoteJson = JSON.stringify(live.toJSON());
+      Alpine.nextTick(() => { this._applyingRemote = false; this._remoteJson = null; });
+      this._resetHistory(live);
+      this._notifyLoaded();
     },
 
     /** Ein Fremdstand ist geladen: `onCommand(null, …)`. */
@@ -1084,26 +1096,18 @@ export function createModule(base) {
 
     /**
      * Schreibt einen Stand in das lebende Model zurück (kein Remount: Fokus
-     * und UI-State bleiben). `flag` hält den Persist-Watcher in Schach, bis
-     * Alpine die angestoßenen Effekte durchgelaufen hat.
+     * und UI-State bleiben).
      * @param {object} state
-     * @param {'_applyingRemote'|'_restoringHistory'} flag
-     * @returns {object|null} das lebende Model
+     * @returns {object|null} das lebende Model, `null` ohne eines (abgebaute Hülle)
      */
-    _restoreState(state, flag) {
-      const root = this._container?.querySelector('[x-data]');
-      if (!root) return null;
+    _restoreState(state) {
+      const live = this.getActionData()?.model;
+      if (!live) return null;
       const fresh = loadModel(Model, state, schema ? activeContext(this._context?.stateManager) : undefined);
-      this[flag] = true;
-      const live = Alpine.$data(root).model;
       // Accessoren am Prototyp: Object.assign träfe nur `_v` und ersetzte das
       // reaktive Werteobjekt am Proxy vorbei.
       if (schema) replaceFields(live, fresh);
       else Object.assign(live, fresh);
-      // Reset after Alpine flushes the reactive effects this mutation queued —
-      // the persist-$watch runs in that flush and must see the guard still set.
-      // queueMicrotask can resolve before the scheduler flush, leaking a persist.
-      Alpine.nextTick(() => { this[flag] = false; });
       return live;
     },
 
@@ -1114,9 +1118,10 @@ export function createModule(base) {
      */
     historyStep(dir) {
       const h = this._history;
-      const root = this._container?.querySelector('[x-data]');
-      if (!h || !root) return false;
+      const live = this.getActionData()?.model;
+      if (!h || !live) return false;
       if (this._context?.stateManager?.isCompleted?.() === true) return false;
+      this._recordHistory(live);
       // undo/redo schließen einen offenen Schritt, auch den von historyBegin.
       this._historyGroup = false;
       const json = dir === 'undo' ? h.undo() : h.redo();
@@ -1125,7 +1130,6 @@ export function createModule(base) {
       if (typeof json === 'object') {
         // Umkehr-Kommandos im lebenden Model ausführen (reaktiv; der Speicher-Watch
         // persistiert). Ihre Umkehrungen ergeben die Gegenrichtung des Schritts.
-        const live = Alpine.$data(root).model;
         const collected = [];
         try {
           collectInverses(live, () => { for (const cmd of json.cmds) live.execute(cmd); }, collected);
@@ -1143,8 +1147,10 @@ export function createModule(base) {
         h.replaceInverse(collected.reverse());
         return true;
       }
-      const live = this._restoreState(JSON.parse(json), '_restoringHistory');
-      if (!live) return false;
+      this._restoreState(JSON.parse(json));
+      // The state just written is the current one; whatever changes it from
+      // here on is a new step, however soon it comes.
+      h.amend(JSON.stringify(live.toJSON()));
       this._persist(live);
       return true;
     },
@@ -1160,13 +1166,15 @@ export function createModule(base) {
 
     /**
      * Öffnet einen Schritt, in den alle folgenden Änderungen laufen, bis
-     * `historyEnd` ihn schließt. Ist schon einer offen (Fokus in einem Feld),
-     * laufen die Änderungen in diesen, und `historyEnd` lässt ihn offen.
-     * Nur mit `history`.
+     * `historyEnd` ihn schließt. Was vorher in einem Feld getippt wurde, bleibt
+     * ein eigener Schritt. Nur mit `history`.
      */
     historyBegin: history ? function historyBegin() {
       const h = this._history;
-      if (!h || h.isOpen) return;
+      if (!h || this._historyGroup) return;
+      const live = this.getActionData()?.model;
+      if (live) this._recordHistory(live);
+      h.end();
       h.begin();
       this._historyGroup = true;
     } : undefined,
@@ -1174,6 +1182,8 @@ export function createModule(base) {
     /** Schließt den Schritt, den `historyBegin` geöffnet hat. Nur mit `history`. */
     historyEnd: history ? function historyEnd() {
       if (!this._historyGroup) return;
+      const live = this.getActionData()?.model;
+      if (live) this._recordHistory(live);
       this._historyGroup = false;
       this._history?.end();
       this._syncHistoryFlags();
@@ -1189,22 +1199,49 @@ export function createModule(base) {
     /**
      * Führt `fn` aus; was es am Model ändert, gehört zum vorigen Schritt (eine
      * Folgeänderung wie ein automatisch erzeugter Plan), statt ein eigener zu
-     * werden. Nur im Abzugsmodus; sonst läuft `fn` einfach.
+     * werden. Eine noch nicht aufgezeichnete Änderung wird zuerst ihr eigener
+     * Schritt. Nur im Abzugsmodus; sonst läuft `fn` einfach.
      * @param {() => void} fn
      */
     historyAmend(fn) {
-      if (!this._history || inverseHistory) { fn(); return; }
+      const live = this.getActionData()?.model;
+      if (!this._history || !live || inverseHistory || this._amendingHistory) { fn(); return; }
+      this._recordHistory(live);
       this._amendingHistory = true;
-      try { fn(); } finally { Alpine.nextTick(() => { this._amendingHistory = false; }); }
+      try {
+        fn();
+      } finally {
+        this._amendingHistory = false;
+        this._history?.amend(JSON.stringify(live.toJSON()));
+      }
     },
 
     _recordHistory(model) {
       if (inverseHistory) return;
-      if (!this._history || this._restoringHistory || this._applyingRemote) return;
+      if (!this._history || this._amendingHistory) return;
       const json = JSON.stringify(model.toJSON());
-      if (this._amendingHistory) this._history.amend(json);
-      else this._history.record(json);
+      if (this._history.isCurrent(json)) return;
+      this._fieldSteps?.split();
+      this._history.record(json);
       this._syncHistoryFlags();
+    },
+
+    /**
+     * The component is built anew (phase change) and may find another saved
+     * state than it left: a write by another module is a step of its own; a
+     * remote state, or any change under inverse commands, restarts the history.
+     * @param {object} model
+     */
+    _resumeHistory(model) {
+      const left = this._leftAt;
+      const remote = this._remoteMissed;
+      this._leftAt = null;
+      this._remoteMissed = false;
+      if (!this._history || !left) return;
+      const saved = this._context.stateManager.getModuleState(this._context.instanceId);
+      if (saved === left.state || JSON.stringify(saved) === JSON.stringify(left.state)) return;
+      if (remote || inverseHistory) this._resetHistory(model);
+      else this._recordHistory(model);
     },
 
     /**
@@ -1213,7 +1250,8 @@ export function createModule(base) {
      * @param {string} command @param {object} args @param {object[]} inverses
      */
     _recordInverse(command, args, inverses) {
-      if (!this._history || this._applyingRemote || inverses.length === 0) return;
+      if (!this._history || inverses.length === 0) return;
+      this._fieldSteps?.split();
       // Wiederholen steht erst nach Rückgängig fest: `replaceInverse` setzt es dann.
       this._history.recordInverse([...inverses].reverse(), []);
       this._syncHistoryFlags();
@@ -1233,28 +1271,30 @@ export function createModule(base) {
     },
 
     /**
-     * Grundlage setzen und Fokusbündelung am Container: solange ein
-     * bearbeitbares Element den Fokus hat, ist alles ein Schritt.
+     * Grundlage setzen und die Felder im Container beobachten
+     * (`core/history-fields.js`: Tippen, Wahl und Aktion als Schritte).
      */
     _attachHistory() {
       if (!this._history) return;
-      this._historyDetach?.();
+      this._fieldSteps?.detach();
       this._resetHistory(this.getActionData()?.model ?? this._tmpl?._state);
-      const container = this._container;
-      const editable = (e) => e.target instanceof Element && e.target.matches('input, textarea, select, [contenteditable]');
-      const onIn = (e) => { if (editable(e)) this._history?.begin(); };
-      const onOut = (e) => { if (editable(e)) { this._history?.end(); this._syncHistoryFlags(); } };
-      container.addEventListener('focusin', onIn);
-      container.addEventListener('focusout', onOut);
-      this._historyDetach = () => {
-        container.removeEventListener('focusin', onIn);
-        container.removeEventListener('focusout', onOut);
-      };
+      this._fieldSteps = trackFieldSteps(this._container, {
+        history: this._history,
+        settle: () => {
+          const live = this.getActionData()?.model;
+          if (live) this._recordHistory(live);
+        },
+        held: () => this._historyGroup,
+        onClose: () => this._syncHistoryFlags(),
+      });
     },
 
     _persist(model) {
       if (this._applyingRemote) return;
-      this._context.stateManager.setModuleState(this._context.instanceId, model.toJSON());
+      const state = model.toJSON();
+      if (this._remoteJson !== null && JSON.stringify(state) === this._remoteJson) return;
+      this._remoteJson = null;
+      this._context.stateManager.setModuleState(this._context.instanceId, state);
     },
 
     /** Speichern in 150 ms (Models mit table()); weitere Änderungen davor verlängern nicht. */

@@ -112,6 +112,9 @@ export class ModuleHistory {
     this._current = json;
   }
 
+  /** @param {string} json @returns {boolean} ob `json` der aktuelle Stand ist */
+  isCurrent(json) { return json === this._current; }
+
   /** Öffnet einen Schritt; ein bereits offener bleibt offen. */
   begin() {
     if (this._open) return;

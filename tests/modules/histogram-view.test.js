@@ -246,6 +246,18 @@ suite('histogram: Viewmodel im Browser', () => {
     assertEqual(vm().series.series[0].fillColor, CHART_COLORS_RGBA[0]);
   });
 
+  test('Altstand: Rückgängig holt Datensätze und alte Einträge in einem Schritt zurück, Wiederholen bleibt', async () => {
+    const { vm } = await mount({ ...one(), seriesOverrides: [{ fillColor: 'red' }] }, { ws1: sheetWith([1, 2, 3, 4], [5, 6, 7, 8]) });
+    await flush();
+    vm().model.datasets = [{ valueRef: ref(1), groupRef: null }];
+    await flush(); await flush();
+    assertTrue(mod.historyStep('undo'));
+    await flush(); await flush();
+    assertEqual(vm().model.legacySeries.length, 1);
+    assertEqual(mod.historyCan('undo'), false);
+    assertEqual(mod.historyCan('redo'), true);
+  });
+
   test('read(): Felder und Kennzahlen, keine alten Hilfsfelder', async () => {
     const { vm } = await mount(one(), { ws1: sheetWith([1, 2, 3, 4]) });
     const out = vm().read();
