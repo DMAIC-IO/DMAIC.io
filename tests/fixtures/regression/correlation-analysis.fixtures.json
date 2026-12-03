@@ -2184,7 +2184,7 @@
           ]
         },
         "kendall": {
-          "tau": 0,
+          "tau": "NaN",
           "z": "NaN",
           "p": "NaN",
           "concordant": 0,
