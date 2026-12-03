@@ -26,7 +26,7 @@
         {
           "type": "definition",
           "term": "Gruppiert vs. gestapelt",
-          "content": "„Gruppiert\" stellt die Untergruppen nebeneinander — gut, um sie direkt zu vergleichen. „Gestapelt\" türmt sie übereinander — gut, um die Summe pro X-Kategorie zu sehen, während die Aufteilung weiterhin sichtbar bleibt."
+          "content": "„Gruppiert\" stellt die Untergruppen nebeneinander — gut, um sie direkt zu vergleichen. „Gestapelt\" türmt sie übereinander — gut, um die Summe pro X-Kategorie zu sehen, während die Aufteilung weiterhin sichtbar bleibt. Stapeln geht nur für Häufigkeiten und Summen; Mittelwerte stehen immer nebeneinander."
         },
         {
           "type": "paragraph",

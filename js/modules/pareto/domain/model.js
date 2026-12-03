@@ -4,7 +4,7 @@
  * Gespeichert wird eine Zeile der Datensätze: die Kategorienspalte X
  * (Pflicht), optional eine Wertespalte Y und eine Gruppenspalte G, dazu die
  * Aggregation der Werte je Kategorie. Ohne Y zählt jeder Balken die Zeilen,
- * mit G wird jeder Balken nach Gruppen gestapelt. Ansicht: die
+ * mit G wird jeder Balken nach Gruppen gestapelt (außer beim Mittelwert). Ansicht: die
  * Editor-Einstellungen des Diagramms. Die geordnete Tabelle liefert die
  * Ableitung `stats` aus Model und Arbeitsblatt.
  */
@@ -25,7 +25,7 @@ import { from0 } from './migrations.js';
 /**
  * @typedef {object} ParetoRow
  * @property {string} name  Kategorie
- * @property {number} value  Wert der Kategorie
+ * @property {number|null} value  Wert der Kategorie, leer ohne Werte für einen Mittelwert
  * @property {number} cumPct  kumulierter Anteil in Prozent
  */
 

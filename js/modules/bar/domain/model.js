@@ -11,7 +11,7 @@
 import { defineModel, text, boolean, oneOf, columnRef, datasets } from '../../../core/model.js';
 import { sourceColumns } from '../../../core/source-columns.js';
 import barChart from '../../../widgets/bar-chart/schema.js';
-import { buildChartData, hasData, frequencyTotal } from './chart-data.js';
+import { buildChartData, hasData, frequencyTotal, canStack } from './chart-data.js';
 import { from0 } from './migrations.js';
 
 /**
@@ -26,7 +26,7 @@ import { from0 } from './migrations.js';
 /**
  * @typedef {object} BarGroup
  * @property {string} name  Gruppenname
- * @property {number[]} values  Wert je Kategorie
+ * @property {Array<number|null>} values  Wert je Kategorie, leer ohne Werte für einen Mittelwert
  */
 
 export const State = defineModel({
@@ -66,14 +66,14 @@ export const State = defineModel({
     },
     /**
      * Die Felder, die im aktuellen Zustand wirken: `aggregation` nur mit
-     * gesetzter Wertespalte, `stacked` nur mit gesetzter Gruppenspalte.
+     * gesetzter Wertespalte, `stacked` nur mit gesetzter Gruppenspalte und nicht für Mittelwerte.
      *
      * @this {import('./model.types.js').StateModel}
      * @returns {string[]}
      */
     activeParams() {
       const row = this.datasets[0];
-      return [...(row?.y ? ['aggregation'] : []), ...(row?.g ? ['stacked'] : [])];
+      return [...(row?.y ? ['aggregation'] : []), ...(canStack(row, this.aggregation) ? ['stacked'] : [])];
     },
     /**
      * Die Slots einer Zeile der Datensätze.

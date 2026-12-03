@@ -15,6 +15,7 @@
           </select>
         </label>
       </template>
+      <span class="field-hint" data-ref="not-stacked" x-show="notStacked" x-text="t('notStacked')"></span>
     </div>
   </div>
 
@@ -35,13 +36,13 @@
               <tbody>
                 <template x-for="(r, i) in statsRows" :key="i">
                   <tr>
-                    <td><span class="pareto-module__stats-color" :style="swatchStyle(r)"></span><span x-text="rowLabel(r)"></span></td>
+                    <td><template x-if="r.color"><span class="pareto-module__stats-color" :style="swatchStyle(r)"></span></template><span x-text="rowLabel(r)"></span></td>
                     <td x-text="r.value"></td>
                     <td x-text="r.cumPct"></td>
                   </tr>
                 </template>
                 <tr class="pareto-module__stats-total">
-                  <td x-text="t('statTotal')"></td>
+                  <td x-text="statsTotalLabel"></td>
                   <td x-text="statsTotal"></td>
                   <td x-text="statsTotalPct"></td>
                 </tr>

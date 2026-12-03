@@ -23,11 +23,14 @@
     "stats": {
       "help": "Je gezeichneter Box ihre Kennzahlen und Konfidenzintervalle, aufgebaut wie modules.shared.types.SeriesStats; null, solange nichts gerechnet werden kann."
     },
+    "omitted": {
+      "help": "Die Namen der Reihen und Gruppen, die wegen weniger als zwei Werten keine Box haben; leer, wenn alle gezeichnet sind. Die übrigen Boxen bleiben davon unberührt."
+    },
     "activeColumnSlots": {
       "help": "Die Slot-Schlüssel, die eine Zeile der Datensätze trägt: value, group."
     },
     "groups": {
-      "help": "Die Boxen aus den Datenzeilen (Name und Werte), oder ein Objekt mit „error“ und „params“, wenn sich keine Boxen bilden lassen."
+      "help": "Die Boxen aus den Datenzeilen (Name und Werte); eine Reihe mit weniger als zwei Werten behält ihren Platz, wird aber nicht gezeichnet."
     }
   }
 }

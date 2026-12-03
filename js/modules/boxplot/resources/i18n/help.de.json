@@ -137,7 +137,7 @@
       "blocks": [
         {
           "type": "pitfall",
-          "content": "Zu wenige Datenpunkte (n < 10): Der Boxplot verliert an Aussagekraft, da Quartile und Whisker instabil werden."
+          "content": "Zu wenige Datenpunkte (n < 10): Der Boxplot verliert an Aussagekraft, da Quartile und Whisker instabil werden. Reihen und Gruppen mit weniger als zwei Werten bekommen keine Box; das Modul nennt sie, die übrigen Boxen bleiben."
         },
         {
           "type": "pitfall",

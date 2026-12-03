@@ -8,34 +8,40 @@ const isNum = (v) => typeof v === 'number' && !Number.isNaN(v);
 /**
  * @typedef {{ value: object|null, group: object|null }} DatasetRow
  * @typedef {{ values: (ref: object) => any[]|null, name: (ref: object) => string|null }} ColumnReader
- * @typedef {{ name: string, values: number[] }} Group
+ * @typedef {{ name: string, values: number[], visible?: boolean }} Group
  */
 
 /**
- * Die Boxen aller Zeilen. Ohne Gruppenspalte bildet eine Zeile eine Box und
- * braucht mindestens zwei Werte, sonst bricht die ganze Zeichnung mit
- * `errTooFew` ab. Mit Gruppenspalte eine Box je Gruppenwert („Spalte — A“)
- * in der Reihenfolge des ersten Auftretens; gelesen wird bis zur kürzeren
- * Spalte, Zeilen mit fehlendem Wert oder Gruppenwert fallen heraus, Gruppen
- * mit weniger als zwei Werten still ebenso. Es zählen nur Zahlen (kein
+ * Die Boxen aller Zeilen. Ohne Gruppenspalte bildet eine Zeile eine Box, mit
+ * Gruppenspalte eine je Gruppenwert („Spalte — A“) in der Reihenfolge des
+ * ersten Auftretens; gelesen wird bis zur kürzeren Spalte, Zeilen mit
+ * fehlendem Wert oder Gruppenwert fallen heraus. Es zählen nur Zahlen (kein
  * Text, kein NaN). Zeilen ohne Wertespalte zählen nicht.
+ *
+ * Eine Box braucht mindestens zwei Werte. Kürzere Reihen und Gruppen stehen
+ * mit Namen in `omitted`, die übrigen Boxen bleiben. Eine kurze Reihe ohne
+ * Gruppe behält ihren Platz (`visible: false`), damit die Farben der
+ * folgenden Boxen nicht wechseln.
  *
  * @param {readonly DatasetRow[]} datasets
  * @param {ColumnReader} read
- * @returns {{ groups: Group[] } | { error: 'errTooFew'|'errNoData', params: Record<string, any> }}
+ * @returns {{ groups: Group[], omitted: string[] }}
  */
 export function buildGroups(datasets, read) {
   const rows = datasets.filter((ds) => ds.value);
-  if (rows.length === 0) return { groups: [] };
   /** @type {Group[]} */
   const groups = [];
+  /** @type {string[]} */
+  const omitted = [];
   for (const ds of rows) {
     const raw = read.values(/** @type {object} */ (ds.value)) ?? [];
     const col = read.name(/** @type {object} */ (ds.value)) ?? '?';
     if (!ds.group) {
       const values = raw.filter(isNum);
-      if (values.length < 2) return { error: 'errTooFew', params: { col } };
-      groups.push({ name: col, values });
+      if (values.length < 2) {
+        omitted.push(col);
+        groups.push({ name: col, values: [], visible: false });
+      } else groups.push({ name: col, values });
       continue;
     }
     const rawGroups = read.values(ds.group) ?? [];
@@ -50,10 +56,19 @@ export function buildGroups(datasets, read) {
       if (!buckets.has(key)) buckets.set(key, []);
       /** @type {number[]} */ (buckets.get(key)).push(v);
     }
+    if (buckets.size === 0) omitted.push(col);
     for (const [key, values] of buckets) {
-      if (values.length >= 2) groups.push({ name: `${col} — ${key}`, values });
+      const name = `${col} — ${key}`;
+      if (values.length >= 2) groups.push({ name, values });
+      else omitted.push(name);
     }
   }
-  if (groups.length === 0) return { error: 'errNoData', params: {} };
-  return { groups };
+  return { groups, omitted };
 }
+
+/**
+ * Die gezeichneten Boxen.
+ * @param {readonly Group[]} groups
+ * @returns {Group[]}
+ */
+export const drawn = (groups) => groups.filter((g) => g.visible !== false);

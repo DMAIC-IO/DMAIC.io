@@ -6,6 +6,5 @@
   "sectionData": "Datenquelle",
   "chartTitle": "Boxplot",
   "xLabel": "Messwert",
-  "errNoData": "Keine gültigen Daten gefunden.",
-  "errTooFew": "Zu wenig Werte für \"{col}\" (mindestens 2 erforderlich)."
+  "errTooFew": "Nicht gezeichnet, weil weniger als 2 Werte: {names}"
 }

@@ -57,6 +57,27 @@ suite('Pareto type — cumulative % against the grand total', () => {
   });
 });
 
+suite('Pareto type — values agree with the table', () => {
+  test('a negative value counts as 0 in the cumulative share and in the bucket', () => {
+    const items = [{ name: 'a', value: 10 }, { name: 'b', value: 5 }, { name: 'c', value: -5 }];
+    const m = mount({ items });
+    const pcts = m.chart._cumulativePercents(m.chart._getItems());
+    assertAlmostEqual(pcts[0], 10 / 15 * 100, 1e-9);
+    assertAlmostEqual(pcts[2], 100, 1e-9);
+    unmount(m);
+    const b = mount({ items, maxItems: 2, otherBucket: true });
+    assertEqual(b.chart._getItems()[1].value, 5);
+    unmount(b);
+  });
+
+  test('tooltip shows small values like the table, not rounded to 0.0', () => {
+    const m = mount({ items: [{ name: 'a', value: 0.034 }] }, { language: 'en' });
+    const [hit] = m.chart._findNearby(0, 0.01, 5);
+    assertTrue(hit.node.textContent.includes('0.034'), hit.node.textContent);
+    unmount(m);
+  });
+});
+
 suite('Pareto type — "other" bucket label', () => {
   test('default label comes from i18n chart.pareto.other', () => {
     const i18n = { t: (k) => (k === 'chart.pareto.other' ? 'Other' : k) };

@@ -9,6 +9,7 @@
   "aggMean": "Mittelwert",
   "aggSum": "Summe",
   "stacked": "Gestapelt",
+  "notStacked": "Nicht gestapelt: Mittelwerte stehen nebeneinander, weil die Höhe eines Stapels von Mittelwerten kein Mittelwert ist.",
   "axisCount": "Häufigkeit",
   "axisMeanOf": "Mittelwert von",
   "axisSumOf": "Summe von",

@@ -245,6 +245,27 @@ suite('bar: Viewmodel im Browser', () => {
     assertEqual(h2.vm().stats.total, null);
   });
 
+  test('mean with groups: side by side even when saved as stacked, with a hint; sum stacks again', async () => {
+    const h = await mount(stored({ x: ref('cx'), y: ref('cy'), g: ref('cg') }, { stacked: true }));
+    const vm = h.vm();
+    assertEqual(vm.model.aggregation, 'mean');
+    assertEqual(vm.barChart.stacked, false);
+    assertEqual(vm.showStacked, false);
+    // W1 has no row in C: no mean, the chart draws nothing there
+    assertDeepEqual(JSON.parse(JSON.stringify(vm.stats.groups)), [{ name: 'W1', values: [15, 2.5, null] }, { name: 'W2', values: [4, 5, 1] }]);
+    assertDeepEqual([...vm.barChart.groups[0].values], [15, 2.5, 0]);
+    assertEqual(vm.statsRows[2].value, '–');
+    assertEqual(vm.statsTableExport().rows[2][2], null);
+    const hint = h.container.querySelector('[data-ref="not-stacked"]');
+    assertEqual(hint.textContent, tr('notStacked'));
+    assertTrue(hint.style.display !== 'none', 'hint hidden');
+    vm.model.aggregation = 'sum';
+    await settle();
+    assertEqual(vm.model.stacked, true);
+    assertEqual(vm.barChart.stacked, true);
+    assertTrue(hint.style.display === 'none', 'hint still shown');
+  });
+
   test('Tabelle ohne Gruppe: Zeilen, Farbfeld und Name, keine Summenzeile mit Wertespalte', async () => {
     const h = await mount(stored());
     const vm = h.vm();

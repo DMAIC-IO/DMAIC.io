@@ -14,6 +14,10 @@ import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { buildChartData, hasData, statsRows } from '../domain/chart-data.js';
 
+/** Chart type defaults the table swatches depend on. */
+const MAX_ITEMS = 20;
+const OTHER_COLOR = 'var(--color-text-tertiary)';
+
 /**
  * Zeile der geordneten Tabelle, als Text.
  * @typedef {{ color: string, name: string, value: string, cumPct: string }} StatsRow
@@ -39,6 +43,10 @@ export default createModule({
       get hasData() { return hasData(this.chartData); },
       /** Ob die Auswahl „Aggregation“ wirkt (nur mit Wertespalte). */
       get showAggregation() { return !!this.activeParams?.includes('aggregation'); },
+      /** Whether a chosen group column has no effect because the bars cannot be stacked. */
+      get notStacked() { return !!this.model.datasets[0]?.g && this.chartData.items.length > 0; },
+      /** Whether the bars show means of the value column. */
+      get isMean() { return !!this.model.datasets[0]?.y && this.model.aggregation === 'mean'; },
       /** Optionen der Auswahl „Aggregation“. */
       get aggregationOptions() {
         const cur = this.model.aggregation;
@@ -50,7 +58,7 @@ export default createModule({
       /**
        * Konfiguration des Diagramms: Daten, Achsentitel aus den Spaltennamen,
        * übersetzte Texte und die Vorgaben des Moduls, die von denen des Typs
-       * abweichen (Titel aus, Sammelposten an, Legende nur mit Gruppenspalte).
+       * abweichen (Titel aus, Sammelposten an, Legende nur gestapelt).
        * Der Titel erscheint erst, wenn die Einstellungen `showTitle` setzen.
        */
       get paretoChart() {
@@ -58,7 +66,7 @@ export default createModule({
         const { items, categories, groups } = this.chartData;
         let yLabel = this.t('axisCount');
         if (row?.y) {
-          const agg = this.model.aggregation === 'mean' ? this.t('axisMeanOf') : this.t('axisSumOf');
+          const agg = this.isMean ? this.t('axisMeanOf') : this.t('axisSumOf');
           yLabel = `${agg} ${nameOf(row.y)}`;
         }
         const data = groups.length > 0
@@ -66,7 +74,7 @@ export default createModule({
             categories: [...categories],
             groups: groups.map((g) => ({ name: g.name, values: [...g.values], color: g.color })),
           }
-          : { items: items.map((it) => ({ name: it.name, value: it.value, color: it.color })) };
+          : { items: items.map((it) => ({ name: it.name, value: it.value ?? 0, color: it.color })) };
         return {
           title: '',
           showTitle: false,
@@ -74,28 +82,37 @@ export default createModule({
           xLabel: nameOf(row?.x),
           yLabel,
           rightYLabel: this.t('cumLabel'),
-          otherLabel: this.t('otherLabel'),
+          otherLabel: this.isMean ? this.t('otherLabelMean') : this.t('otherLabel'),
           otherCountTemplate: this.t('otherCountTemplate'),
           otherBucket: true,
-          showLegend: !!row?.g,
+          showLegend: groups.length > 0,
         };
       },
       /** Kopf der Wertespalte: Häufigkeit ohne Wertespalte, sonst Summe bzw. Mittelwert. */
       get statsValueHeader() {
         if (!this.model.datasets[0]?.y) return this.t('statCount');
-        return this.model.aggregation === 'mean' ? this.t('statMean') : this.t('statSum');
+        return this.isMean ? this.t('statMean') : this.t('statSum');
       },
-      /** @returns {StatsRow[]} Zeile je Kategorie, absteigend, mit Farbe, Wert und kumuliertem Anteil als Text. */
+      /**
+       * @returns {StatsRow[]} Zeile je Kategorie, absteigend, mit der Farbe ihres Balkens (leer, wenn kein Balken
+       * eine eigene Farbe hat), Wert und kumuliertem Anteil als Text.
+       */
       get statsRows() {
         if (!this.hasData) return [];
         const l = lang();
-        return statsRows(this.chartData).rows.map((r) => ({
-          color: r.color,
+        const { rows } = statsRows(this.chartData);
+        const max = this.model.chart?.maxItems ?? MAX_ITEMS;
+        const bucket = this.model.chart?.otherBucket ?? true;
+        const own = rows.length <= max ? rows.length : bucket ? max - 1 : max;
+        return rows.map((r, i) => ({
+          color: i < own || !r.color ? r.color : bucket ? OTHER_COLOR : '',
           name: r.name,
-          value: formatNum(r.value, null, l),
+          value: r.value === null ? '–' : formatNum(r.value, null, l),
           cumPct: formatPct(r.cumPct / 100, 1, l),
         }));
       },
+      /** Name of the total row: the total of means is their sum, not a mean. */
+      get statsTotalLabel() { return this.isMean ? this.t('statTotalMean') : this.t('statTotal'); },
       /** Summe aller Werte, als Text. */
       get statsTotal() { return formatNum(statsRows(this.chartData).grandTotal, null, lang()); },
       /** Kumulierter Anteil der Summe (100 %), als Text. */
@@ -112,7 +129,7 @@ export default createModule({
         const { rows, grandTotal } = statsRows(this.chartData);
         /** @type {import('../../../core/table-export/descriptor.js').TableCell[][]} */
         const out = rows.map((r) => [String(r.name), finite(r.value), finite(r.cumPct)]);
-        out.push([this.t('statTotal'), finite(grandTotal), 100]);
+        out.push([this.statsTotalLabel, finite(grandTotal), 100]);
         return {
           title: this.t('statsTitle'),
           columns: [

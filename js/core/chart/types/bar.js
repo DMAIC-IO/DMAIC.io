@@ -488,7 +488,7 @@ export default class BarChart extends ChartBase {
       node: h('div', null,
         h('b', null, cats[best.ci]),
         h('br'),
-        `${g ? g.name : ''}: ${formatNum(best.val, 1, this.locale)}`,
+        `${g ? g.name : ''}: ${formatNum(best.val, null, this.locale)}`,
       ),
       px: best.x + best.w / 2,
       py: best.y,

@@ -77,11 +77,11 @@ suite('pareto: Daten — X + Y', () => {
     assertEqual(valueOf(d, 'DefectC'), 30);
   });
 
-  test('nicht numerische Y fallen heraus; die Kategorie bleibt, Mittelwert der leeren Zelle 0', () => {
+  test('nicht numerische Y fallen heraus; die Kategorie bleibt, ohne Werte kein Mittelwert', () => {
     const d = buildChartData(row(REF_X, REF_Y), reader({ x: ['A', 'A', 'B', 'C'], y: [10, 'x', 5, ''] }), 'sum');
     assertDeepEqual(d.items.map((i) => [i.name, i.value]), [['A', 10], ['B', 5], ['C', 0]]);
     const m = buildChartData(row(REF_X, REF_Y), reader({ x: ['A', 'A', 'B', 'C'], y: [10, 'x', 5, null] }), 'mean');
-    assertDeepEqual(m.items.map((i) => [i.name, i.value]), [['A', 10], ['B', 5], ['C', 0]]);
+    assertDeepEqual(m.items.map((i) => [i.name, i.value]), [['A', 10], ['B', 5], ['C', null]]);
   });
 
   test('Text „2,5“ zählt als Zahl, ein Wahrheitswert nicht', () => {
@@ -109,14 +109,26 @@ suite('pareto: Daten — gestapelt (G)', () => {
     assertDeepEqual(d.groups.map((g) => g.color), [PALETTE[0], PALETTE[1]]);
   });
 
-  test('X + Y + G: Summe und Mittelwert je Zelle', () => {
+  test('X + Y + G: Summe je Zelle', () => {
     const s = buildChartData(row(REF_X, REF_Y, REF_G), reader({ x: DATA_X, y: DATA_Y, g: DATA_G }), 'sum');
     assertEqual(total(s, 0), 50);
     assertEqual(total(s, 1), 70);
     assertEqual(total(s, 2), 30);
+  });
+
+  test('mean with groups: not stacked, each category is the mean of all its values', () => {
     const m = buildChartData(row(REF_X, REF_Y, REF_G), reader({ x: [...DATA_X, 'DefectA'], y: [...DATA_Y, 20], g: [...DATA_G, 'G1'] }), 'mean');
-    // DefectA: G1 (10+20)/2 = 15, G2 40
-    assertDeepEqual(m.groups.map((g) => g.values[0]), [15, 40]);
+    assertDeepEqual(m.groups, []);
+    // DefectA: (10 + 40 + 20) / 3, not the 55 of the group means 15 + 40
+    assertAlmostEqual(valueOf(m, 'DefectA'), 70 / 3, 1e-9);
+    assertEqual(valueOf(m, 'DefectB'), 35);
+    assertDeepEqual(buildChartData(row(REF_X, REF_Y, GONE), reader({ x: DATA_X, y: DATA_Y }), 'mean'), EMPTY);
+  });
+
+  test('negative cell: not stacked, the category keeps its signed sum', () => {
+    const d = buildChartData(row(REF_X, REF_Y, REF_G), reader({ x: ['A', 'A', 'B'], y: [10, -4, 3], g: ['G1', 'G2', 'G1'] }), 'sum');
+    assertDeepEqual(d.groups, []);
+    assertDeepEqual(d.items.map((i) => [i.name, i.value]), [['A', 6], ['B', 3]]);
   });
 
   test('Kategorie auch bei fehlender Gruppe (Wert 0), leere Gruppenzelle fällt heraus', () => {
@@ -162,11 +174,11 @@ suite('pareto: Daten — statsRows', () => {
     assertAlmostEqual(rows[2].cumPct, 100, 1e-9);
   });
 
-  test('Stapelmodus: Summe über die Gruppen, Farbe je Kategorie-Index', () => {
+  test('Stapelmodus: Summe über die Gruppen, ohne Farbe (die Segmente tragen Gruppenfarben)', () => {
     const { rows, grandTotal } = statsRows(buildChartData(row(REF_X, REF_Y, REF_G), reader({ x: DATA_X, y: DATA_Y, g: DATA_G }), 'sum'));
     assertEqual(grandTotal, 150);
     assertDeepEqual(rows.map((r) => [r.name, r.value, r.color]), [
-      ['DefectB', 70, PALETTE[1]], ['DefectA', 50, PALETTE[0]], ['DefectC', 30, PALETTE[2]],
+      ['DefectB', 70, ''], ['DefectA', 50, ''], ['DefectC', 30, ''],
     ]);
   });
 
@@ -189,6 +201,14 @@ suite('pareto: Daten — statsRows', () => {
     assertAlmostEqual(rows[0].cumPct, (10 / 15) * 100, 1e-9);
     assertAlmostEqual(rows[1].cumPct, 100, 1e-9);
     assertAlmostEqual(rows[2].cumPct, 100, 1e-9);
+  });
+
+  test('a category without a mean comes last and adds nothing', () => {
+    const { rows, grandTotal } = statsRows({
+      items: [{ name: 'A', value: null, color: '' }, { name: 'B', value: 4, color: '' }], categories: [], groups: [],
+    });
+    assertEqual(grandTotal, 4);
+    assertDeepEqual(rows.map((r) => [r.name, r.value, r.cumPct]), [['B', 4, 100], ['A', null, 100]]);
   });
 
   test('Summe 0 → Anteile 0', () => {

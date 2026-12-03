@@ -119,12 +119,12 @@ suite('pareto: Model — derived', () => {
     assertDeepEqual(Object.keys(stats.rows[0]), ['name', 'value', 'cumPct']);
   });
 
-  test('stats: Altprojekt (Mittelwert, gestapelt) gleich der Altrechnung, Summe 106', () => {
+  test('stats: mean with groups is the mean of each category', () => {
     const { stats } = evaluateDerived(stored(ref('art'), ref('wert'), ref('schicht'), { aggregation: 'mean' }), SRC);
-    assertEqual(stats.total, 106);
+    assertAlmostEqual(stats.total, 70 / 3 + 15 + 8 + 5 + 3 + 2, 1e-9);
     assertDeepEqual(stats.rows.map((r) => [r.name, r.value, r.cumPct.toFixed(1)]), [
-      ['Kratzer', 40, '37.7'], ['Delle', 30, '66.0'], ['Riss', 16, '81.1'],
-      ['Grat', 10, '90.6'], ['Lunker', 6, '96.2'], ['Fleck', 4, '100.0'],
+      ['Kratzer', 70 / 3, '41.4'], ['Delle', 15, '68.0'], ['Riss', 8, '82.2'],
+      ['Grat', 5, '91.1'], ['Lunker', 3, '96.4'], ['Fleck', 2, '100.0'],
     ]);
   });
 

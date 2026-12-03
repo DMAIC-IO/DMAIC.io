@@ -197,7 +197,8 @@ export default class ParetoChart extends ChartBase {
    * @private
    */
   _applyTopNBucket(items, max, bucket) {
-    const grandTotal = items.reduce((s, d) => s + (d.value || 0), 0);
+    const share = (list) => list.reduce((s, d) => s + Math.max(0, d.value || 0), 0);
+    const grandTotal = share(items);
     if (!bucket || items.length <= max) {
       const kept = items.slice(0, max);
       kept.grandTotal = grandTotal;
@@ -205,7 +206,7 @@ export default class ParetoChart extends ChartBase {
     }
     const head = items.slice(0, max - 1);
     const tail = items.slice(max - 1);
-    const tailValue = tail.reduce((s, d) => s + (d.value || 0), 0);
+    const tailValue = share(tail);
     const otherItem = {
       name: this.config.otherLabel || this._otherLabel(),
       value: tailValue,
@@ -237,15 +238,16 @@ export default class ParetoChart extends ChartBase {
   /**
    * Cumulative share of each displayed bar in percent of the grand total of
    * all categories — including those cut off by `maxItems` (findings A-010,
-   * B1-016). With nothing cut off the last bar closes at 100 %.
+   * B1-016). With nothing cut off the last bar closes at 100 %. Negative
+   * values have no bar and count as 0.
    * @param {Array<{value:number}>} items output of `_getItems()`
    * @returns {number[]}
    */
   _cumulativePercents(items) {
-    const total = items.grandTotal ?? items.reduce((s, d) => s + d.value, 0);
+    const total = items.grandTotal ?? items.reduce((s, d) => s + Math.max(0, d.value), 0);
     let cumSum = 0;
     return items.map(d => {
-      cumSum += d.value;
+      cumSum += Math.max(0, d.value);
       return total > 0 ? (cumSum / total) * 100 : 0;
     });
   }
@@ -597,9 +599,9 @@ export default class ParetoChart extends ChartBase {
         h('br'),
         hasBucket ? h('span', { style: 'opacity:.7' }, bucketText) : null,
         hasBucket ? h('br') : null,
-        hitSegment ? `${hitSegment.name}: ${formatNum(hitSegment.value, 1, this.locale)}` : null,
+        hitSegment ? `${hitSegment.name}: ${formatNum(hitSegment.value, null, this.locale)}` : null,
         hitSegment ? h('br') : null,
-        `${formatNum(d.value, 1, this.locale)}`, h('br'),
+        `${formatNum(d.value, null, this.locale)}`, h('br'),
         `Σ ${cumPct}`,
       ),
       px, py,

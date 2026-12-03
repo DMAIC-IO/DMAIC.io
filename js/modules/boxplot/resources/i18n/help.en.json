@@ -137,7 +137,7 @@
       "blocks": [
         {
           "type": "pitfall",
-          "content": "Too few data points (n < 10): The boxplot loses reliability as quartiles and whiskers become unstable."
+          "content": "Too few data points (n < 10): The boxplot loses reliability as quartiles and whiskers become unstable. Series and groups with fewer than two values get no box; the module names them and still plots the others."
         },
         {
           "type": "pitfall",

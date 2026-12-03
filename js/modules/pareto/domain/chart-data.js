@@ -6,7 +6,10 @@
  *   - nur `x`:        Häufigkeit je Kategorie                → `items`
  *   - `x` + `y`:      Summe bzw. Mittelwert von Y je Kategorie → `items`
  *   - `x` + `g`:      Häufigkeit je Kategorie und Gruppe      → `categories` + `groups`
- *   - `x` + `y` + `g`: Summe bzw. Mittelwert je Kategorie und Gruppe → gestapelt
+ *   - `x` + `y` + `g`: Summe je Kategorie und Gruppe           → gestapelt
+ *
+ * Gestapelt wird nur, was sich aufaddieren lässt: Mit Mittelwert oder einer
+ * negativen Zelle zeigt jeder Balken die ganze Kategorie (`items`, wie ohne `g`).
  *
  * Kategorien und Gruppen in der Reihenfolge des ersten Auftretens, leere
  * Zellen fallen heraus. Sortieren und Bündeln („Sonstige“) macht der
@@ -18,10 +21,10 @@ import { parseDecimalInput } from '../../../core/parse-decimal.js';
 /**
  * @typedef {{ x: object|null, y: object|null, g: object|null }} DatasetRow
  * @typedef {{ values: (ref: object) => any[]|null, name: (ref: object) => string|null }} ColumnReader
- * @typedef {{ name: string, value: number, color: string }} ParetoItem
+ * @typedef {{ name: string, value: number|null, color: string }} ParetoItem
  * @typedef {{ name: string, values: number[], color: string }} ParetoGroup
  * @typedef {{ items: ParetoItem[], categories: string[], groups: ParetoGroup[] }} ParetoData
- * @typedef {{ name: string, value: number, color: string, cumPct: number }} ParetoStatsRow
+ * @typedef {{ name: string, value: number|null, color: string, cumPct: number }} ParetoStatsRow
  */
 
 /** @returns {ParetoData} */
@@ -45,8 +48,8 @@ function yNumber(v) {
  * Die Diagrammdaten einer Zeile der Datensätze. Leer ohne `x`-Slot, ohne
  * Werte oder sobald ein gesetzter Slot nicht lesbar ist (auch `y` und `g`).
  * Gelesen wird bis zur kürzesten Spalte. Eine Kategorie entsteht auch, wenn
- * G oder Y in der Zeile fehlt (Wert 0); der Mittelwert einer leeren Zelle
- * ist 0. Nur endliche Y-Werte zählen.
+ * G oder Y in der Zeile fehlt (Wert 0); ohne Werte gibt es keinen Mittelwert
+ * (`null`). Nur endliche Y-Werte zählen.
  *
  * @param {DatasetRow|undefined} row
  * @param {ColumnReader} read
@@ -61,6 +64,7 @@ export function buildChartData(row, read, aggregation) {
   if (row.y && !yVals) return empty();
   const gVals = row.g ? read.values(row.g) : null;
   if (row.g && !gVals) return empty();
+  if (row.g && row.y && aggregation === 'mean') return buildChartData({ ...row, g: null }, read, aggregation);
 
   const n = Math.min(xVals.length, yVals ? yVals.length : Infinity, gVals ? gVals.length : Infinity);
 
@@ -101,7 +105,7 @@ export function buildChartData(row, read, aggregation) {
   const mode = !yVals ? 'count' : aggregation === 'mean' ? 'mean' : 'sum';
   /** @param {{ sum: number, count: number }} c */
   const cellValue = (c) => {
-    if (mode === 'mean') return c.count > 0 ? c.sum / c.count : 0;
+    if (mode === 'mean') return c.count > 0 ? c.sum / c.count : null;
     if (mode === 'sum') return c.sum;
     return c.count;
   };
@@ -109,15 +113,13 @@ export function buildChartData(row, read, aggregation) {
   const valueAt = (x, g) => cellValue(/** @type {{ sum: number, count: number }} */ (matrix.get(x)?.get(g)));
 
   if (gVals) {
-    return {
-      items: [],
-      categories: xLevels,
-      groups: gLevels.map((name, gi) => ({
-        name,
-        values: xLevels.map((x) => valueAt(x, name)),
-        color: PALETTE[gi % PALETTE.length],
-      })),
-    };
+    const groups = gLevels.map((name, gi) => ({
+      name,
+      values: xLevels.map((x) => valueAt(x, name) ?? 0),
+      color: PALETTE[gi % PALETTE.length],
+    }));
+    if (groups.some((g) => g.values.some((v) => v < 0))) return buildChartData({ ...row, g: null }, read, aggregation);
+    return { items: [], categories: xLevels, groups };
   }
   return {
     items: xLevels.map((name, i) => ({ name, value: valueAt(name, SINGLE), color: PALETTE[i % PALETTE.length] })),
@@ -139,13 +141,13 @@ export function hasData(data) {
 /**
  * Die Tabellenzeilen absteigend nach Wert (stabil) mit kumuliertem Anteil
  * in Prozent. Im Stapelmodus ist der Wert einer Kategorie die Summe über die
- * Gruppen und die Farbe die Palettenfarbe ihres Kategorie-Index. Negative
- * Werte zählen für Summe und Anteil als 0.
+ * Gruppen und die Farbe leer, weil die Segmente nach Gruppe gefärbt sind.
+ * Negative und fehlende Werte zählen für Summe und Anteil als 0.
  * @param {ParetoData} data
  * @returns {{ rows: ParetoStatsRow[], grandTotal: number }}
  */
 export function statsRows(data) {
-  /** @type {{ name: string, value: number, color: string }[]} */
+  /** @type {{ name: string, value: number|null, color: string }[]} */
   let rows = [];
   if (data.items.length > 0) {
     rows = data.items.map((it) => ({ name: it.name, value: it.value, color: it.color }));
@@ -153,16 +155,16 @@ export function statsRows(data) {
     rows = data.categories.map((name, ci) => ({
       name,
       value: data.groups.reduce((s, g) => s + (g.values[ci] || 0), 0),
-      color: PALETTE[ci % PALETTE.length],
+      color: '',
     }));
   }
-  rows.sort((a, b) => b.value - a.value);
+  rows.sort((a, b) => (b.value ?? 0) - (a.value ?? 0));
 
-  const grandTotal = rows.reduce((s, r) => s + Math.max(0, r.value), 0);
+  const grandTotal = rows.reduce((s, r) => s + Math.max(0, r.value ?? 0), 0);
   let cum = 0;
   return {
     rows: rows.map((r) => {
-      cum += Math.max(0, r.value);
+      cum += Math.max(0, r.value ?? 0);
       return { ...r, cumPct: grandTotal > 0 ? (cum / grandTotal) * 100 : 0 };
     }),
     grandTotal,

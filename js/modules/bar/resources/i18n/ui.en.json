@@ -9,6 +9,7 @@
   "aggMean": "Mean",
   "aggSum": "Sum",
   "stacked": "Stacked",
+  "notStacked": "Not stacked: means are placed side by side because the height of a stack of means is not a mean.",
   "axisCount": "Count",
   "axisMeanOf": "Mean of",
   "axisSumOf": "Sum of",

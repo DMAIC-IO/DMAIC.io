@@ -10,10 +10,10 @@ import { CHART_COLORS } from '../../../core/chart/chart-colors.js';
 import { sourceColumns } from '../../../core/source-columns.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
-import { buildGroups } from '../domain/groups.js';
+import { buildGroups, drawn } from '../domain/groups.js';
 
-/** @param {any} g @returns {boolean} */
-const hasGroupsKey = (g) => !!g && typeof g === 'object' && 'groups' in g;
+/** Most omitted series named in the message; the rest is counted. */
+const MAX_NAMES = 10;
 
 export default createModule({
   descriptor,
@@ -23,35 +23,38 @@ export default createModule({
   view(ctx) {
     return {
       computed: {
-        /** Boxen, oder `{ error, params }`. */
+        /** Boxen in Reihenfolge der Datensätze, kurze Reihen mit `visible: false`. */
         groups() {
-          return buildGroups(this.model.datasets, sourceColumns(ctx.source));
+          return buildGroups(this.model.datasets, sourceColumns(ctx.source)).groups;
         },
       },
-      get hasSeries() { return hasGroupsKey(this.groups) && this.groups.groups.length > 0; },
-      /** Eigener Fehler des Gruppenbaus übersetzt; sonst leer (auch bei einer Ausnahme, kein fremder Text). */
+      /** Die gezeichneten Boxen; leer auch bei einer Ausnahme im Gruppenbau. */
+      get boxes() { return Array.isArray(this.groups) ? drawn(this.groups) : []; },
+      get hasSeries() { return this.boxes.length > 0; },
+      /** Names the series that have no box, whether or not others are drawn. */
       get errorText() {
-        const g = this.groups;
-        if (!g || typeof g !== 'object' || !('params' in g) || !g.error) return '';
-        return this.t(g.error, g.params);
+        const names = this.omitted ?? [];
+        if (names.length === 0) return '';
+        const more = names.length > MAX_NAMES ? `, … (+${names.length - MAX_NAMES})` : '';
+        return this.t('errTooFew', { names: names.slice(0, MAX_NAMES).join(', ') + more });
       },
       /** Konfiguration des Diagramms: Titel und x-Achse aus den Texten, Legende ab zwei Boxen. */
       get boxChart() {
         if (!this.hasSeries) return null;
-        const groups = this.groups.groups;
         return {
           title: this.t('chartTitle'),
           xLabel: this.t('xLabel'),
           yLabel: '',
-          showLegend: groups.length > 1,
+          showLegend: this.boxes.length > 1,
           showYTicks: false,
-          groups: groups.map((/** @type {any} */ g) => ({ name: g.name, values: g.values })),
+          groups: this.groups.map((/** @type {any} */ g) => ({ ...g })),
         };
       },
       /** Zeilen der Kennzahlentabelle: die Ableitung `stats` mit der Boxfarbe. */
       get statsRows() {
         const colors = this.model.chart?.boxColors ?? [];
-        return (this.stats ?? []).map((r, i) => ({ ...r, color: colors[i] || CHART_COLORS[i % CHART_COLORS.length] }));
+        const places = this.hasSeries ? this.groups.flatMap((/** @type {any} */ g, /** @type {number} */ i) => (g.visible === false ? [] : [i])) : [];
+        return (this.stats ?? []).map((r, n) => ({ ...r, color: colors[places[n]] || CHART_COLORS[places[n] % CHART_COLORS.length] }));
       },
       /** Schlüssel der Editor-Einstellungen in den alten `chartEdits`. */
       get legacyEditKey() { return 'boxplot'; },

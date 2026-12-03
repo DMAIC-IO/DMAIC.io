@@ -26,7 +26,7 @@
         {
           "type": "definition",
           "term": "Grouped vs. stacked",
-          "content": "\"Grouped\" places subgroups side-by-side — good for direct comparison. \"Stacked\" piles them — good for seeing the per-category total while still showing the split."
+          "content": "\"Grouped\" places subgroups side-by-side — good for direct comparison. \"Stacked\" piles them — good for seeing the per-category total while still showing the split. Only counts and sums can be stacked; means are always placed side by side."
         },
         {
           "type": "paragraph",

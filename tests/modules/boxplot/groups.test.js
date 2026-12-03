@@ -22,6 +22,7 @@ suite('boxplot: buildGroups ohne Gruppe', () => {
   test('eine Box je Reihe, Name aus der Spalte', () => {
     assertDeepEqual(buildGroups([row(REF('c1')), row(REF('c2'))], read), {
       groups: [{ name: 'c1 col', values: [10, 12, 8, 15, 25] }, { name: 'c2 col', values: [20, 22, 18, 25, 35] }],
+      omitted: [],
     });
   });
 
@@ -30,18 +31,21 @@ suite('boxplot: buildGroups ohne Gruppe', () => {
     assertDeepEqual(out.groups[0].values, [1, 2, 3]);
   });
 
-  test('weniger als zwei Werte → errTooFew für die ganze Zeichnung', () => {
-    const out = buildGroups([row(REF('c1')), row(REF('one'))], reader({ c1: [1, 2, 3], one: [7] }, { one: 'Eins' }));
-    assertDeepEqual(out, { error: 'errTooFew', params: { col: 'Eins' } });
+  test('a series with fewer than two values is left out by name and keeps its place', () => {
+    const out = buildGroups([row(REF('one')), row(REF('c1'))], reader({ c1: [1, 2, 3], one: [7] }, { one: 'Eins' }));
+    assertDeepEqual(out, {
+      groups: [{ name: 'Eins', values: [], visible: false }, { name: 'c1 col', values: [1, 2, 3] }],
+      omitted: ['Eins'],
+    });
   });
 
   test('fehlende Spalte zählt wie leer, Name „?“', () => {
-    assertDeepEqual(buildGroups([row(REF('gone'))], read), { error: 'errTooFew', params: { col: '?' } });
+    assertDeepEqual(buildGroups([row(REF('gone'))], read), { groups: [{ name: '?', values: [], visible: false }], omitted: ['?'] });
   });
 
   test('Zeilen ohne Wertespalte zählen nicht; ohne fertige Zeile keine Boxen und kein Fehler', () => {
-    assertDeepEqual(buildGroups([], read), { groups: [] });
-    assertDeepEqual(buildGroups([row(null, REF('c1'))], read), { groups: [] });
+    assertDeepEqual(buildGroups([], read), { groups: [], omitted: [] });
+    assertDeepEqual(buildGroups([row(null, REF('c1'))], read), { groups: [], omitted: [] });
     assertDeepEqual(buildGroups([row(null), row(REF('c2'))], read).groups.map((g) => g.name), ['c2 col']);
   });
 });
@@ -49,12 +53,13 @@ suite('boxplot: buildGroups ohne Gruppe', () => {
 suite('boxplot: buildGroups mit Gruppe', () => {
   test('eine Box je Gruppenwert in der Reihenfolge des ersten Auftretens', () => {
     const out = buildGroups([row(REF('c1'), REF('g'))], reader({ c1: [10, 12, 8, 15, 25], g: ['G2', 'G1', 'G1', 'G2', 'G1'] }, { c1: 'C1' }));
-    assertDeepEqual(out, { groups: [{ name: 'C1 — G2', values: [10, 15] }, { name: 'C1 — G1', values: [12, 8, 25] }] });
+    assertDeepEqual(out, { groups: [{ name: 'C1 — G2', values: [10, 15] }, { name: 'C1 — G1', values: [12, 8, 25] }], omitted: [] });
   });
 
-  test('Gruppen mit weniger als zwei Werten fallen still heraus', () => {
+  test('Gruppen mit weniger als zwei Werten werden nicht gezeichnet, aber genannt', () => {
     const out = buildGroups([row(REF('c1'), REF('g'))], reader({ c1: [1, 2, 3], g: ['a', 'a', 'b'] }));
     assertDeepEqual(out.groups.map((g) => g.name), ['c1 col — a']);
+    assertDeepEqual(out.omitted, ['c1 col — b']);
   });
 
   test('kürzere Spalte begrenzt; null in Wert oder Gruppe fällt heraus; Zahlen als Gruppenwert werden Text', () => {
@@ -62,9 +67,9 @@ suite('boxplot: buildGroups mit Gruppe', () => {
     assertDeepEqual(out.groups, [{ name: 'c1 col — 1', values: [1, 4] }, { name: 'c1 col — 2', values: [5, 6] }]);
   });
 
-  test('keine Box → errNoData; fehlende Gruppenspalte ergibt keine Box', () => {
-    assertDeepEqual(buildGroups([row(REF('c1'), REF('g'))], reader({ c1: [1, 2], g: ['a', 'b'] })), { error: 'errNoData', params: {} });
-    assertDeepEqual(buildGroups([row(REF('c1'), REF('gone'))], reader({ c1: [1, 2, 3] })), { error: 'errNoData', params: {} });
+  test('no box at all: every group is named; without readable groups the column', () => {
+    assertDeepEqual(buildGroups([row(REF('c1'), REF('g'))], reader({ c1: [1, 2], g: ['a', 'b'] })), { groups: [], omitted: ['c1 col — a', 'c1 col — b'] });
+    assertDeepEqual(buildGroups([row(REF('c1'), REF('gone'))], reader({ c1: [1, 2, 3] })), { groups: [], omitted: ['c1 col'] });
   });
 
   test('gemischt: Reihe mit und ohne Gruppe', () => {

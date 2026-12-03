@@ -11,7 +11,7 @@ import { sourceColumns, columnName } from '../../../core/source-columns.js';
 import { formatNum } from '../../../core/chart/chart-core.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
-import { buildChartData, hasData, frequencyTotal, tableRows } from '../domain/chart-data.js';
+import { buildChartData, hasData, frequencyTotal, tableRows, canStack } from '../domain/chart-data.js';
 
 /**
  * Zeile der Tabelle, als Text.
@@ -38,8 +38,10 @@ export default createModule({
       get hasData() { return hasData(this.chartData); },
       /** Ob die Auswahl „Aggregation“ wirkt (nur mit Wertespalte). */
       get showAggregation() { return !!this.activeParams?.includes('aggregation'); },
-      /** Ob das Kästchen „Gestapelt“ wirkt (nur mit Gruppenspalte). */
+      /** Ob das Kästchen „Gestapelt“ wirkt (nur mit Gruppenspalte, nicht für Mittelwerte). */
       get showStacked() { return !!this.activeParams?.includes('stacked'); },
+      /** Whether "stacked" is set but has no effect because the bars show means. */
+      get notStacked() { return this.model.stacked && !!this.model.datasets[0]?.g && !this.showStacked; },
       /** Ob der Optionsbereich etwas zeigt. */
       get showOptions() { return this.showAggregation || this.showStacked; },
       /** Optionen der Auswahl „Aggregation“. */
@@ -68,10 +70,10 @@ export default createModule({
           title: '',
           showTitle: false,
           categories: [...categories],
-          groups: groups.map((g) => ({ name: g.name, values: [...g.values], color: g.color })),
+          groups: groups.map((g) => ({ name: g.name, values: g.values.map((v) => v ?? 0), color: g.color })),
           xLabel: nameOf(row?.x),
           yLabel,
-          stacked: this.model.stacked,
+          stacked: this.model.stacked && canStack(row, this.model.aggregation),
           showLegend: !!row?.g,
         };
       },
@@ -92,7 +94,7 @@ export default createModule({
           color: r.color,
           name: r.name,
           group: r.group,
-          value: formatNum(r.value, null, l),
+          value: r.value === null ? '–' : formatNum(r.value, null, l),
         }));
       },
       /** Summe aller Werte, als Text. */

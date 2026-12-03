@@ -1034,8 +1034,8 @@ export const AGENT_REGISTRY = {
                 "help": "Gruppenname"
               },
               "values": {
-                "type": "number[]",
-                "help": "Wert je Kategorie"
+                "type": "Array<number|null>",
+                "help": "Wert je Kategorie, leer ohne Werte für einen Mittelwert"
               }
             }
           },
@@ -1205,6 +1205,12 @@ export const AGENT_REGISTRY = {
             }
           }
         }
+      },
+      "omitted": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "activeColumnSlots": {
         "type": "object|null",
@@ -14335,8 +14341,8 @@ export const AGENT_REGISTRY = {
                 "help": "Kategorie"
               },
               "value": {
-                "type": "number",
-                "help": "Wert der Kategorie"
+                "type": "number|null",
+                "help": "Wert der Kategorie, leer ohne Werte für einen Mittelwert"
               },
               "cumPct": {
                 "type": "number",

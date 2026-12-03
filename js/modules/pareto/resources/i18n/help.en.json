@@ -50,7 +50,7 @@
         {
           "type": "definition",
           "term": "Wrong aggregation",
-          "content": "When the Y column is set, you must choose whether to sum or to average across the category. For costs/damage/quantities, \"sum\" is right (total contribution); for an average complaint amount, use \"mean\". The wrong choice produces the wrong ranking."
+          "content": "When the Y column is set, you must choose whether to sum or to average across the category. For costs/damage/quantities, \"sum\" is right (total contribution); for an average complaint amount, use \"mean\". The wrong choice produces the wrong ranking. Means cannot be stacked: with a grouping column each bar then shows the mean of all values of the category."
         },
         {
           "type": "definition",

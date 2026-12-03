@@ -208,10 +208,45 @@ suite('pareto: Viewmodel im Browser', () => {
     assertEqual(cfg.showLegend, true);
     assertEqual(cfg.otherBucket, true);
     assertEqual(h.shown().showLegend, true);
-    assertDeepEqual(vm.statsRows.map((r) => [r.name, r.value, r.color]), [['A', '3', PALETTE[0]], ['B', '2', PALETTE[1]], ['C', '1', PALETTE[2]]]);
+    assertDeepEqual(vm.statsRows.map((r) => [r.name, r.value, r.color]), [['A', '3', ''], ['B', '2', ''], ['C', '1', '']]);
+    assertEqual(h.container.querySelector('.pareto-module__stats-color'), null);
+    assertEqual(vm.notStacked, false);
 
     const h2 = await mount(stored({ x: ref('cx'), y: ref('cy'), g: ref('cg') }));
     assertDeepEqual(JSON.parse(JSON.stringify(h2.vm().paretoChart.groups)).map((g) => g.values), [[30, 2.5, 0], [4, 5, 1]]);
+  });
+
+  test('mean with groups: plain bars, no legend, a hint says why; sums are labelled as sums', async () => {
+    const h = await mount(stored({ x: ref('cx'), y: ref('cy'), g: ref('cg') }, { aggregation: 'mean' }));
+    const vm = h.vm();
+    const cfg = JSON.parse(JSON.stringify(vm.paretoChart));
+    assertEqual('groups' in cfg, false);
+    assertDeepEqual(cfg.items.map((it) => [it.name, it.value]), [['A', 34 / 3], ['B', 3.75], ['C', 1]]);
+    assertEqual(cfg.showLegend, false);
+    assertEqual(cfg.otherLabel, tr('otherLabelMean'));
+    assertDeepEqual(vm.stats.rows.map((r) => r.value), [34 / 3, 3.75, 1]);
+    assertEqual(vm.statsTableExport().rows.at(-1)[0], tr('statTotalMean'));
+    const hint = h.container.querySelector('[data-ref="not-stacked"]');
+    assertEqual(hint.textContent, tr('notStacked'));
+    assertTrue(hint.style.display !== 'none', 'hint hidden');
+  });
+
+  test('categories without a mean show a dash, the chart gets 0', async () => {
+    const sheet = SHEET();
+    sheet.sheets[0].state.columns[1].values[3] = null;
+    const h = await mount(stored(undefined, { aggregation: 'mean' }), { sheet });
+    assertEqual(h.vm().statsRows.at(-1).value, '–');
+    assertEqual(h.vm().stats.rows.at(-1).value, null);
+    assertEqual(h.vm().statsTableExport().rows[2][1], null);
+    assertEqual(h.shown().items[2].value, 0);
+  });
+
+  test('swatches of categories inside the "other" bar carry its colour; cut-off ones none', async () => {
+    const h = await mount(stored(undefined, { chart: { maxItems: 2 } }));
+    assertDeepEqual(h.vm().statsRows.map((r) => r.color), [PALETTE[0], 'var(--color-text-tertiary)', 'var(--color-text-tertiary)']);
+    h.vm().model.chart = { maxItems: 2, otherBucket: false };
+    await settle();
+    assertDeepEqual(h.vm().statsRows.map((r) => r.color), [PALETTE[0], PALETTE[1], '']);
   });
 
   test('geordnete Tabelle: Zeilen, kumulierte Anteile, Summe, Farbfeld und Name', async () => {
@@ -335,7 +370,7 @@ suite('pareto: Viewmodel im Browser', () => {
     assertEqual(shown.cumDotSymbol, 'square');
     assertEqual(shown.maxItems, 4);
     assertEqual(shown.otherBucket, true);
-    assertEqual(shown.showLegend, true);
+    assertEqual(shown.showLegend, false);
     assertEqual(shown.bgColor, '#fff8e1');
     assertEqual(mod.historyCan('undo'), false);
   });

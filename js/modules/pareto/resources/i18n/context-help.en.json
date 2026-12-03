@@ -16,7 +16,7 @@
       "g": {
         "label": "G",
         "title": "Grouping (optional, stacked Pareto)",
-        "help": "The stacking column (slot g), optional; it stacks each bar by its values. Empty until one is chosen."
+        "help": "The stacking column (slot g), optional; it stacks each bar by its values. Means and negative values are not stacked; each bar then shows the whole category. Empty until one is chosen."
       }
     },
     "aggregation": {
@@ -32,17 +32,17 @@
       "help": "The slot keys a row of the datasets carries: x, y, g."
     },
     "chartData": {
-      "help": "The entries (name, value, colour) or, with a group column, the categories and groups (name, values per category, colour) from the chosen columns, as the chart draws them; empty while there is no data."
+      "help": "The entries (name, value, colour) or, when stacked, the categories and groups (name, values per category, colour) from the chosen columns, as the chart draws them; empty while there is no data."
     }
   },
   "types": {
     "ParetoStats": {
-      "rows": "The categories in descending order of value, as the table shows them. With a stacking column the value is the sum over all stacks. The chart's collective category Other is not listed here; the table lists every category individually.",
-      "total": "The sum of all values, negative ones count as 0; the basis of the cumulative share."
+      "rows": "The categories in descending order of value, as the table shows them. When stacked, the value is the sum over all stacks. The chart's collective category Other is not listed here; the table lists every category individually.",
+      "total": "The sum of all values, negative ones count as 0; the basis of the cumulative share. For means it is the sum of the means, not the mean of all data."
     },
     "ParetoRow": {
       "name": "The category.",
-      "value": "The value of the category: without a value column the number of rows, otherwise the sum or mean of the value column; with a stack column the sum of the stack values. The table column changes its header with the aggregation (Count, Sum, Mean).",
+      "value": "The value of the category: without a value column the number of rows, otherwise the sum or mean of the value column; when stacked the sum of the stack values. The mean covers all values of the category, also with a stacking column; without any values the field is empty. The table column changes its header with the aggregation (Count, Sum, Mean).",
       "cumPct": "The cumulative share up to and including this row of the sum of all values, in percent from 0 to 100; the table shows it with a percent sign."
     }
   }

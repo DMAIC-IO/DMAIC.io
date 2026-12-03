@@ -18,9 +18,9 @@ import { parseDecimalInput } from '../../../core/parse-decimal.js';
 /**
  * @typedef {{ x: object|null, y: object|null, g: object|null }} DatasetRow
  * @typedef {{ values: (ref: object) => any[]|null, name: (ref: object) => string|null }} ColumnReader
- * @typedef {{ name: string, values: number[], color: string }} BarSeries
+ * @typedef {{ name: string, values: (number|null)[], color: string }} BarSeries
  * @typedef {{ categories: string[], groups: BarSeries[] }} BarData
- * @typedef {{ color: string, name: string, group: string, value: number }} BarTableRow
+ * @typedef {{ color: string, name: string, group: string, value: number|null }} BarTableRow
  */
 
 /** @returns {BarData} */
@@ -44,8 +44,8 @@ function yNumber(v) {
  * Die Diagrammdaten einer Zeile der Datensätze. Leer ohne `x`-Slot, ohne
  * Werte oder sobald ein gesetzter Slot nicht lesbar ist (auch `y` und `g`).
  * Gelesen wird bis zur kürzesten Spalte. Eine Kategorie entsteht auch, wenn
- * G oder Y in der Zeile fehlt (Wert 0); der Mittelwert einer leeren Zelle
- * ist 0. Nur endliche Y-Werte zählen. Ohne `g` gibt es genau eine Reihe,
+ * G oder Y in der Zeile fehlt (Wert 0); ohne Werte gibt es keinen Mittelwert
+ * (`null`). Nur endliche Y-Werte zählen. Ohne `g` gibt es genau eine Reihe,
  * benannt nach der Y- bzw. (ohne `y`) der X-Spalte.
  *
  * @param {DatasetRow|undefined} row
@@ -101,7 +101,7 @@ export function buildChartData(row, read, aggregation) {
   const mode = !yVals ? 'count' : aggregation === 'sum' ? 'sum' : 'mean';
   /** @param {{ sum: number, count: number }} c */
   const cellValue = (c) => {
-    if (mode === 'mean') return c.count > 0 ? c.sum / c.count : 0;
+    if (mode === 'mean') return c.count > 0 ? c.sum / c.count : null;
     if (mode === 'sum') return c.sum;
     return c.count;
   };
@@ -128,6 +128,17 @@ export function hasData(data) {
 }
 
 /**
+ * Whether the groups can be stacked: only with a group column, and not for
+ * means, because the height of a stack of means is not a mean.
+ * @param {DatasetRow|undefined} row
+ * @param {'mean'|'sum'} aggregation
+ * @returns {boolean}
+ */
+export function canStack(row, aggregation) {
+  return !!row?.g && !(row.y && aggregation === 'mean');
+}
+
+/**
  * Summe aller Balkenwerte — die Summenzeile der Tabelle und `stats.total`.
  * @param {BarData} data
  * @returns {number}
@@ -146,6 +157,6 @@ export function frequencyTotal(data) {
  */
 export function tableRows(data) {
   return data.groups.flatMap((g) => data.categories.map((name, ci) => ({
-    color: g.color, name, group: g.name, value: g.values[ci] || 0,
+    color: g.color, name, group: g.name, value: g.values[ci] ?? null,
   })));
 }

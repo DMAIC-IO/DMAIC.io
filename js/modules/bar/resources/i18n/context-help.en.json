@@ -23,13 +23,13 @@
       "help": "How the values of the value column are combined per bar: mean or sum. Takes effect only with a value column (slot y); without it each bar counts the rows of its category."
     },
     "stacked": {
-      "help": "Whether the groups of a bar are stacked on top of each other (on) or placed side by side (off). Takes effect only with a group column (slot g)."
+      "help": "Whether the groups of a bar are stacked on top of each other (on) or placed side by side (off). Takes effect only with a group column (slot g) and only for counts and sums; means are always placed side by side."
     },
     "stats": {
       "help": "The bar values, each figure described individually under keys; null while there is no data (no category column, no values or a chosen column not readable)."
     },
     "activeParams": {
-      "help": "The fields that take effect in the current state: aggregation only with a value column (slot y) set, stacked only with a group column (slot g) set."
+      "help": "The fields that take effect in the current state: aggregation only with a value column (slot y) set, stacked only with a group column (slot g) set and not for means."
     },
     "activeColumnSlots": {
       "help": "The slot keys a row of the datasets carries: x, y, g."
@@ -46,7 +46,7 @@
     },
     "BarGroup": {
       "name": "The name of the group; the table shows it in the Group column, which appears only with a group column.",
-      "values": "The value per category in category order: without a value column the number of rows, otherwise the mean or sum of the value column. If the group has no rows in a category, it shows 0 there. The table column changes its header with the aggregation (Count, Mean, Sum)."
+      "values": "The value per category in category order: without a value column the number of rows, otherwise the mean or sum of the value column. If the group has no values in a category, it shows 0 there; for means the place stays empty. The table column changes its header with the aggregation (Count, Mean, Sum)."
     }
   }
 }

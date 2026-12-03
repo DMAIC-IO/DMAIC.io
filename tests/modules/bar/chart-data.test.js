@@ -68,10 +68,10 @@ suite('bar: Daten — X + Y', () => {
     assertDeepEqual(valuesOf(d), [[40, 70, 40]]);
   });
 
-  test('nicht numerische Y fallen heraus; die Kategorie bleibt, Mittelwert der leeren Zelle 0', () => {
+  test('nicht numerische Y fallen heraus; die Kategorie bleibt, ohne Werte kein Mittelwert', () => {
     const m = buildChartData(row(REF_X, REF_Y), reader({ x: ['A', 'A', 'B', 'C'], y: ['10', 'x', '20', null] }), 'mean');
     assertDeepEqual(m.categories, ['A', 'B', 'C']);
-    assertDeepEqual(valuesOf(m), [[10, 20, 0]]);
+    assertDeepEqual(valuesOf(m), [[10, 20, null]]);
     const s = buildChartData(row(REF_X, REF_Y), reader({ x: ['A', 'A', 'B', 'C'], y: [10, 'x', 5, ''] }), 'sum');
     assertDeepEqual(valuesOf(s), [[10, 5, 0]]);
   });
@@ -175,5 +175,6 @@ suite('bar: Daten — hasData, frequencyTotal, tableRows', () => {
       { color: PALETTE[1], name: 'B', group: 'Y', value: 1 },
     ]);
     assertDeepEqual(tableRows(EMPTY), []);
+    assertEqual(tableRows({ categories: ['A'], groups: [{ name: 'G', values: [null], color: '' }] })[0].value, null);
   });
 });

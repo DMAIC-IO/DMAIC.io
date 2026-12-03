@@ -50,7 +50,7 @@
         {
           "type": "definition",
           "term": "Aggregation falsch gewählt",
-          "content": "Bei aktiver Y-Spalte muss man wählen, ob über die Kategorie summiert oder gemittelt wird. Für Kosten/Schaden/Mengen ist „Summe\" richtig (Gesamtbeitrag), für eine durchschnittliche Reklamationshöhe „{{term:mittelwert|Mittelwert}}\". Falsche Wahl führt zu falschem Ranking."
+          "content": "Bei aktiver Y-Spalte muss man wählen, ob über die Kategorie summiert oder gemittelt wird. Für Kosten/Schaden/Mengen ist „Summe\" richtig (Gesamtbeitrag), für eine durchschnittliche Reklamationshöhe „{{term:mittelwert|Mittelwert}}\". Falsche Wahl führt zu falschem Ranking. Mittelwerte lassen sich nicht stapeln: Mit Gruppierungsspalte zeigt jeder Balken dann den Mittelwert aller Werte der Kategorie."
         },
         {
           "type": "definition",

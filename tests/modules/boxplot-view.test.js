@@ -186,7 +186,7 @@ suite('boxplot: Viewmodel im Browser', () => {
     const h = await mount(stored(), { sheet: sheetWith([5, 'x', null]) });
     const vm = h.vm();
     assertEqual(vm.hasSeries, false);
-    assertEqual(vm.errorText, tr('errTooFew', { col: 'Spalte 0' }));
+    assertEqual(vm.errorText, tr('errTooFew', { names: 'Spalte 0' }));
     const box = h.container.querySelector('[data-ref="error-box"]');
     assertEqual(box.textContent, vm.errorText);
     assertTrue(box.style.display !== 'none', 'Fehlerkasten verborgen');
@@ -194,10 +194,22 @@ suite('boxplot: Viewmodel im Browser', () => {
     assertEqual(h.container.querySelector('[data-ref="stats-panel"]'), null);
   });
 
+  test('one short series: the others stay with their colours, the short one is named', async () => {
+    const h = await mount(stored({ datasets: [row(0), row(1), row(2)] }), { sheet: sheetWith([5], [1, 2, 3], [4, 5, 6]) });
+    const vm = h.vm();
+    assertEqual(vm.hasSeries, true);
+    assertDeepEqual(vm.boxes.map((b) => b.name), ['Spalte 1', 'Spalte 2']);
+    assertEqual(vm.errorText, tr('errTooFew', { names: 'Spalte 0' }));
+    assertTrue(h.container.querySelector('[data-ref="error-box"]').style.display !== 'none', 'message hidden');
+    assertEqual(h.shown().groups[0].visible, false);
+    assertEqual(h.shown().showLegend, true);
+    assertDeepEqual(vm.statsRows.map((r) => [r.name, r.color]), [['Spalte 1', CHART_COLORS[1]], ['Spalte 2', CHART_COLORS[2]]]);
+  });
+
   test('Fehler verschwindet, sobald die Ursache behoben ist (kein Zeitgeber)', async () => {
     const h = await mount(stored({ datasets: [row(0, gref)] }), { sheet: (() => { const s = sheetWith([1, 2]); s.sheets[0].state.columns.push({ id: 'g', name: 'Gruppe', type: 'text', values: ['A', 'B'] }); return s; })() });
     const vm = h.vm();
-    assertEqual(vm.errorText, tr('errNoData'));
+    assertEqual(vm.errorText, tr('errTooFew', { names: 'Spalte 0 — A, Spalte 0 — B' }));
     vm.model.datasets = [row(0)];
     await settle();
     assertEqual(vm.errorText, '');
@@ -213,7 +225,7 @@ suite('boxplot: Viewmodel im Browser', () => {
     assertDeepEqual(JSON.parse(JSON.stringify(vm.model.datasets[0].value)), ref(0));
     assertEqual(vm.hasSeries, false);
     assertEqual(vm.stats, null);
-    assertEqual(vm.errorText, tr('errTooFew', { col: '?' }));
+    assertEqual(vm.errorText, tr('errTooFew', { names: '?' }));
   });
 
   test('stats ist die Ableitung des Models; Tabelle mit Boxfarbe aus dem Editor, Lücke → Palette', async () => {

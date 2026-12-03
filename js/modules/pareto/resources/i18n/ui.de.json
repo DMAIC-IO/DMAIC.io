@@ -12,6 +12,7 @@
   "axisMeanOf": "Mittelwert von",
   "axisSumOf": "Summe von",
   "otherLabel": "Sonstige",
+  "otherLabelMean": "Sonstige (Summe)",
   "otherCountTemplate": "({n} weitere)",
   "statsTitle": "Statistik (sortiert)",
   "statCategory": "Kategorie",
@@ -20,5 +21,7 @@
   "statSum": "Summe",
   "statCumPct": "Kumuliert %",
   "statTotal": "Gesamt",
+  "statTotalMean": "Summe der Mittelwerte",
+  "notStacked": "Nicht gestapelt: Mittelwerte und negative Werte lassen sich nicht übereinanderstellen. Jeder Balken zeigt die ganze Kategorie.",
   "cumLabel": "Kumulativ %"
 }

@@ -9,7 +9,7 @@ export default chartWidget({
   name: 'boxplot-chart',
   type: 'boxplot',
   keys: {
-    groups: list(object({ name: text(), values: list(number()), color: text(opt) }), opt),
+    groups: list(object({ name: text(), values: list(number()), color: text(opt), visible: boolean(opt) }), opt),
     orientation: oneOf(['horizontal', 'vertical'], opt),
     showOutliers: boolean(ed), showMean: boolean(ed), boxHeight: number({ ...ed, min: 0 }),
     outlierSymbol: text(ed), outlierSize: number({ ...ed, min: 0 }), outlierColor: text({ ...ed, nullable: true }),

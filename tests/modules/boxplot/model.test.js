@@ -98,9 +98,16 @@ suite('boxplot: Model — derived', () => {
   test('stats: null ohne Zeile, bei Fehler und bei gelöschter Spalte', () => {
     assertEqual(evaluateDerived(new State(), SRC).stats, null);
     assertEqual(evaluateDerived(stored({ datasets: [row(null)] }), SRC).stats, null);
-    assertEqual(evaluateDerived(stored({ datasets: [row(ref('a')), row(ref('one'))] }), SRC).stats, null);
+    assertEqual(evaluateDerived(stored({ datasets: [row(ref('one'))] }), SRC).stats, null);
     assertEqual(evaluateDerived(stored({ datasets: [row(ref('gone'))] }), SRC).stats, null);
     assertEqual(evaluateDerived(stored({ datasets: [row(ref('a'), ref('gone'))] }), SRC).stats, null);
+  });
+
+  test('a series that is too short is missing from stats and named in omitted', () => {
+    const d = evaluateDerived(stored({ datasets: [row(ref('one')), row(ref('a'))] }), SRC);
+    assertDeepEqual(d.stats.map((s) => s.name), ['Durchsatz']);
+    assertDeepEqual(d.omitted, ['Eins']);
+    assertDeepEqual(evaluateDerived(stored(), SRC).omitted, []);
   });
 
   test('activeColumnSlots ist fest', () => {

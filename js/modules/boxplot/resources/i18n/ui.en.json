@@ -6,6 +6,5 @@
   "sectionData": "Data Source",
   "chartTitle": "Boxplot",
   "xLabel": "Value",
-  "errNoData": "No valid data found.",
-  "errTooFew": "Too few values for \"{col}\" (at least 2 required)."
+  "errTooFew": "Not plotted, fewer than 2 values: {names}"
 }

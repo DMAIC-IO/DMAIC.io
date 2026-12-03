@@ -142,8 +142,13 @@ suite('bar: Model — derived', () => {
     assertDeepEqual(evaluateDerived(stored(ref('linie'), null, null), SRC).activeParams, []);
     assertDeepEqual(evaluateDerived(stored(ref('linie'), ref('ausschuss'), null), SRC).activeParams, ['aggregation']);
     assertDeepEqual(evaluateDerived(stored(ref('linie'), null, ref('typ')), SRC).activeParams, ['stacked']);
-    assertDeepEqual(evaluateDerived(stored(ref('linie'), ref('ausschuss'), ref('typ')), SRC).activeParams, ['aggregation', 'stacked']);
-    assertDeepEqual(evaluateDerived(stored(ref('linie'), ref('weg'), ref('weg')), SRC).activeParams, ['aggregation', 'stacked']);
+    const sum = { aggregation: 'sum' };
+    assertDeepEqual(evaluateDerived(stored(ref('linie'), ref('ausschuss'), ref('typ'), sum), SRC).activeParams, ['aggregation', 'stacked']);
+    assertDeepEqual(evaluateDerived(stored(ref('linie'), ref('weg'), ref('weg'), sum), SRC).activeParams, ['aggregation', 'stacked']);
+  });
+
+  test('activeParams: means are not stacked', () => {
+    assertDeepEqual(evaluateDerived(stored(ref('linie'), ref('ausschuss'), ref('typ'), { stacked: true }), SRC).activeParams, ['aggregation']);
   });
 
   test('activeColumnSlots ist fest', () => {

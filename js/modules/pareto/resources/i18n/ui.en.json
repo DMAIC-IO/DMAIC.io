@@ -12,6 +12,7 @@
   "axisMeanOf": "Mean of",
   "axisSumOf": "Sum of",
   "otherLabel": "Other",
+  "otherLabelMean": "Other (sum)",
   "otherCountTemplate": "({n} more)",
   "statsTitle": "Statistics (sorted)",
   "statCategory": "Category",
@@ -20,5 +21,7 @@
   "statSum": "Sum",
   "statCumPct": "Cumulative %",
   "statTotal": "Total",
+  "statTotalMean": "Sum of means",
+  "notStacked": "Not stacked: means and negative values cannot be put on top of each other. Each bar shows the whole category.",
   "cumLabel": "Cumulative %"
 }
