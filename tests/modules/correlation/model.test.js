@@ -19,6 +19,7 @@ const Z = [5, 6, 4, 7, 12, 10, 9, 11, 15, 14];
 const SHEET = {
   x: X, y: Y, z: Z,
   konst: X.map(() => 42),
+  tenth: X.map(() => 0.1),
   a: [1, 2, 3, 4, 5, null, null], b: [null, null, 3, 4, 5, 6, 7],
 };
 const SRC = sheetSource(SHEET, { names: { x: 'X', y: 'Y', z: 'Z' } });
@@ -160,6 +161,21 @@ suite('correlation: Ableitungen', () => {
     assertEqual('pairs' in mr, false);
     assertDeepEqual(d.pairs.map((p) => `${p.i}-${p.j}`), ['0-1', '0-2', '1-2']);
     assertDeepEqual(plain(mr.nMatrix), [[10, 10, 10], [10, 10, 10], [10, 10, 10]]);
+  });
+
+  test('constant column in the matrix: all three coefficients and p-values are null', () => {
+    for (const col of ['konst', 'tenth']) {
+      const mr = derived(make(['x', col, 'y'])).matrixResult;
+      for (const meth of METHODS) {
+        assertEqual(mr.matrix[meth][0][1], null, `${col} ${meth}`);
+        assertEqual(mr.matrix[meth][2][1], null, `${col} ${meth}`);
+        assertEqual(mr.pMatrix[meth][0][1], null, `${col} ${meth}`);
+      }
+    }
+  });
+
+  test('constant column of 0.1 in a pair: zero variance instead of a result', () => {
+    assertEqual(derived(make(['x', 'tenth'])).error.reason, 'errZeroVariance');
   });
 
   test('Matrix: nicht berechenbare Zelle ist null, kein NaN, kein Paar', () => {

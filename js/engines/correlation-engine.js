@@ -20,8 +20,16 @@ export function covariance(x, y) {
 
 // ─── Pearson ────────────────────────────────────────────────
 
-/** @param {number[]} x @param {number[]} y @returns {number} */
+/**
+ * All values equal? Compared exactly: the standard deviation of equal decimal
+ * fractions can be a tiny number instead of 0.
+ * @param {number[]} a @returns {boolean}
+ */
+const isConstant = (a) => a.every((v) => v === a[0]);
+
+/** @param {number[]} x @param {number[]} y @returns {number} NaN when a column is constant */
 export function pearsonR(x, y) {
+  if (isConstant(x) || isConstant(y)) return NaN;
   return covariance(x, y) / (stdDev(x) * stdDev(y));
 }
 
@@ -51,6 +59,7 @@ export function spearmanR(x, y) {
 // ─── Kendall ────────────────────────────────────────────────
 
 /**
+ * Kendall's tau-b; `tau` is NaN when a column is constant.
  * @param {number[]} x
  * @param {number[]} y
  * @returns {{ tau: number, concordant: number, discordant: number }}
@@ -71,7 +80,7 @@ export function kendallTau(x, y) {
   }
   const n0 = n * (n - 1) / 2;
   const d = Math.sqrt((n0 - tx) * (n0 - ty));
-  return { tau: d === 0 ? 0 : (conc - disc) / d, concordant: conc, discordant: disc };
+  return { tau: d === 0 ? NaN : (conc - disc) / d, concordant: conc, discordant: disc };
 }
 
 // ─── Statistical distributions (from math-utils.js) ────────

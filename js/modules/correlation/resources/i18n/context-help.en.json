@@ -69,7 +69,7 @@
       "ci": "The confidence interval at the chosen level as lower and upper limit, bar Confidence Interval below the card. Computed through the Fisher z-transformation: for Pearson with standard error 1/√(n − 3), for Spearman after Bonett-Wright with √((1 + r²/2)/(n − 3)), as in Minitab, then transformed back. With a coefficient of exactly ±1 both limits equal the coefficient."
     },
     "KendallStat": {
-      "tau": "Kendall's τ-b between −1 and 1, card title Kendall τ: (concordant − discordant pairs) / √((n₀ − Tₓ)(n₀ − Tᵧ)) with n₀ = n(n − 1)/2 and Tₓ, Tᵧ the pairs with equal X or Y values; 0 when the denominator is 0. The card interprets the absolute value with the same levels as r: from 0.9 very strong, from 0.7 strong, from 0.5 moderate, from 0.3 weak.",
+      "tau": "Kendall's τ-b between −1 and 1, card title Kendall τ: (concordant − discordant pairs) / √((n₀ − Tₓ)(n₀ − Tᵧ)) with n₀ = n(n − 1)/2 and Tₓ, Tᵧ the pairs with equal X or Y values; not computable when a column holds only equal values. The card interprets the absolute value with the same levels as r: from 0.9 very strong, from 0.7 strong, from 0.5 moderate, from 0.3 weak.",
       "z": "z-value τ / √v with v = 2(2n + 5)/(9n(n − 1)), row z-statistic; a normal approximation without a correction for ties.",
       "p": "Two-sided p-value from z, 2 · (1 − Φ(|z|)), row p-value; the test is for τ = 0.",
       "concordant": "Number of pairs of values moving the same way, row Concordant: pairs of rows in which X and Y go in the same direction. Pairs with equal X or Y values count neither here nor as discordant.",
@@ -115,7 +115,7 @@
     },
     "MatrixResult": {
       "names": "The column names in selection order; they are the row and column headers of the correlation matrix, and each cell refers to two of them by position.",
-      "matrix": "The coefficients per method (Pearson r, Spearman ρ, Kendall τ-b) as a square table over all chosen columns; the correlation matrix shows the one chosen with the buttons. It is symmetric with 1 on the diagonal; a column pair with fewer than 4 paired values cannot be computed and stays empty for all three methods. If a column has no variance, Pearson and Spearman stay empty and Kendall τ-b gives 0. The filters do not change it.",
+      "matrix": "The coefficients per method (Pearson r, Spearman ρ, Kendall τ-b) as a square table over all chosen columns; the correlation matrix shows the one chosen with the buttons. It is symmetric with 1 on the diagonal; a column pair with fewer than 4 paired values cannot be computed and stays empty for all three methods. If a column has no variance, all three methods stay empty. The filters do not change it.",
       "ciMatrix": "Per coefficient a square table of confidence intervals, each cell with lower and upper limit, computed as pairwise: Fisher z for Pearson, Bonett-Wright for Spearman, normal approximation for Kendall. The diagonal and cells that cannot be computed are empty.",
       "pMatrix": "Per coefficient a square table of two-sided p-values: Pearson and Spearman from t with n − 2 degrees of freedom, Kendall from z. The diagonal and cells that cannot be computed are empty.",
       "nMatrix": "The number of paired values per cell; on the diagonal the number of values in the column, 0 when two columns share no row."

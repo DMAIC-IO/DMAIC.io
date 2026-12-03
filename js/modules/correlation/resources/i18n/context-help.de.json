@@ -69,7 +69,7 @@
       "ci": "Das Konfidenzintervall zum gewählten Niveau als untere und obere Grenze, Balken Konfidenzintervall unter der Karte. Gerechnet über die Fisher-z-Transformation: bei Pearson mit Standardfehler 1/√(n − 3), bei Spearman nach Bonett-Wright mit √((1 + r²/2)/(n − 3)), wie Minitab, danach zurücktransformiert. Bei einem Koeffizienten von genau ±1 sind beide Grenzen gleich dem Koeffizienten."
     },
     "KendallStat": {
-      "tau": "Kendalls τ-b zwischen −1 und 1, Kartentitel Kendall τ: (konkordante − diskordante Paare) / √((n₀ − Tₓ)(n₀ − Tᵧ)) mit n₀ = n(n − 1)/2 und Tₓ, Tᵧ den Paaren mit gleichem X- bzw. Y-Wert; 0, wenn der Nenner 0 ist. Die Karte deutet den Betrag mit denselben Stufen wie bei r: ab 0,9 sehr stark, ab 0,7 stark, ab 0,5 mittel, ab 0,3 schwach.",
+      "tau": "Kendalls τ-b zwischen −1 und 1, Kartentitel Kendall τ: (konkordante − diskordante Paare) / √((n₀ − Tₓ)(n₀ − Tᵧ)) mit n₀ = n(n − 1)/2 und Tₓ, Tᵧ den Paaren mit gleichem X- bzw. Y-Wert; nicht berechenbar, wenn eine Spalte nur gleiche Werte hat. Die Karte deutet den Betrag mit denselben Stufen wie bei r: ab 0,9 sehr stark, ab 0,7 stark, ab 0,5 mittel, ab 0,3 schwach.",
       "z": "z-Wert τ / √v mit v = 2(2n + 5)/(9n(n − 1)), Zeile z-Statistik; eine Normalapproximation ohne Korrektur für gleiche Werte.",
       "p": "Zweiseitiger p-Wert aus z, 2 · (1 − Φ(|z|)), Zeile p-Wert; geprüft wird τ = 0.",
       "concordant": "Zahl der gleichläufigen Wertepaare, Zeile Konkordante: Paare von Zeilen, in denen X und Y in dieselbe Richtung gehen. Paare mit gleichem X- oder Y-Wert zählen weder hier noch bei den Diskordanten.",
@@ -115,7 +115,7 @@
     },
     "MatrixResult": {
       "names": "Die Spaltennamen in Auswahlreihenfolge; sie sind die Zeilen- und Spaltenköpfe der Korrelationsmatrix, und jede Zelle bezieht sich über ihre Position auf zwei davon.",
-      "matrix": "Die Koeffizienten je Verfahren (Pearson r, Spearman ρ, Kendall τ-b) als quadratische Tabelle über alle gewählten Spalten; die Korrelationsmatrix zeigt das mit den Knöpfen gewählte. Sie ist symmetrisch, die Diagonale ist 1; ein Spaltenpaar mit weniger als 4 gepaarten Werten ist nicht berechenbar und bleibt bei allen drei Verfahren leer. Hat eine Spalte keine Streuung, bleiben Pearson und Spearman leer, Kendall τ-b ergibt 0. Die Filter ändern sie nicht.",
+      "matrix": "Die Koeffizienten je Verfahren (Pearson r, Spearman ρ, Kendall τ-b) als quadratische Tabelle über alle gewählten Spalten; die Korrelationsmatrix zeigt das mit den Knöpfen gewählte. Sie ist symmetrisch, die Diagonale ist 1; ein Spaltenpaar mit weniger als 4 gepaarten Werten ist nicht berechenbar und bleibt bei allen drei Verfahren leer. Hat eine Spalte keine Streuung, bleiben alle drei Verfahren leer. Die Filter ändern sie nicht.",
       "ciMatrix": "Je Koeffizient eine quadratische Tabelle der Konfidenzintervalle, je Zelle untere und obere Grenze, gerechnet wie paarweise: Fisher-z für Pearson, Bonett-Wright für Spearman, Normalapproximation für Kendall. Diagonale und nicht berechenbare Zellen sind leer.",
       "pMatrix": "Je Koeffizient eine quadratische Tabelle der zweiseitigen p-Werte: Pearson und Spearman aus t mit n − 2 Freiheitsgraden, Kendall aus z. Diagonale und nicht berechenbare Zellen sind leer.",
       "nMatrix": "Die Zahl der gepaarten Werte je Zelle; auf der Diagonale die Zahl der Werte der Spalte, 0, wenn zwei Spalten keine gemeinsame Zeile haben."
