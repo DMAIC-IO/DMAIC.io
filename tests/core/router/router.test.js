@@ -1,6 +1,7 @@
 // app/dev/tests/core/router/router.test.js
 import { suite, test, assertEqual, assertTrue } from '../../test-utils.js';
 import { Router } from '../../../js/core/router/router.js';
+import { getPhaseIds } from '../../../js/core/cycles/cycles.js';
 
 function harness(initialHash = '') {
   const emitted = [];
@@ -102,6 +103,21 @@ suite('router/Router', () => {
     assertEqual(log.length, 0, 'same project, same phase');
     await r.navigate({ kind: 'phase', projectId: 'cd34', phaseId: 'measure' });
     assertEqual(log.join(', '), 'switch cd34, rebuild {"navigate":false}, select measure');
+  });
+
+  for (const route of [{ kind: 'project' }, { kind: 'module', instanceId: 'unknown', sub: [] }]) test(`a ${route.kind} route into another project without a phase leads to its first phase, rebuilt once`, async () => {
+    const h = harness();
+    let active = 'ab12';
+    let rebuilt = 0;
+    h.deps.stateManager.getActiveProjectId = () => active;
+    h.deps.stateManager.switchProject = async (id) => { active = id; };
+    h.deps.stateManager.getProjectCycle = () => 'eightd';
+    h.deps.rehydrateProject = async () => { rebuilt++; };
+    const r = new Router(h.deps);
+    await r.navigate({ ...route, projectId: 'cd34' });
+    assertEqual(rebuilt, 1);
+    assertEqual(h.fakeWin.location.hash, `#/project/cd34/phase/${getPhaseIds('eightd')[0]}`);
+    assertEqual(h.getActivePhase(), getPhaseIds('eightd')[0]);
   });
 
   test('navigate(page): shows page overlay', async () => {

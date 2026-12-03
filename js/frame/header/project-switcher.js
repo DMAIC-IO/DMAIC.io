@@ -330,15 +330,14 @@ export function initProjectSwitcher({ stateManager, eventBus, i18n }) {
         if (p.id === activeId) { closeDropdown(); return; }
         closeDropdown();
         if (_router) {
-          // Route through the router → the hash carries the new project id and
-          // the router's apply step performs switchProject. rehydrate() below
-          // rebuilds the UI for the (now project-scoped) hash, preserving prior UX.
+          // The router switches the project, rebuilds the UI and shows the first phase.
           await _router.navigate({ kind: 'project', projectId: p.id });
+          eventBus.emit('project:switched', { id: p.id });
         } else {
           await stateManager.switchProject(p.id);
+          eventBus.emit('project:switched', { id: p.id });
+          await rehydrate();
         }
-        eventBus.emit('project:switched', { id: p.id });
-        await rehydrate();
       });
 
       dropdown.appendChild(item);

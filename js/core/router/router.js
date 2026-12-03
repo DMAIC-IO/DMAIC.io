@@ -8,6 +8,7 @@
 import { parseHash, serializeRoute } from './route-path.js';
 import { findInstancePhase, createInstance } from './instance-ops.js';
 import { setRouteStore } from './route-store.js';
+import { getPhaseIds } from '../cycles/cycles.js';
 
 /** @typedef {import('./route-path.js').Route} Route */
 
@@ -35,6 +36,8 @@ export class Router {
     this._Alpine = Alpine;
     /** Rebuilds workspace and tiles after a project switch. */
     this._rehydrateProject = rehydrateProject;
+    /** Rebuilt for another project, but no phase shown yet. */
+    this._blank = false;
     this._win = win;
     this._applying = false;
     /** @type {Route|null} Most recent applied route whose kind !== 'page'. */
@@ -144,12 +147,14 @@ export class Router {
       // same-project navigation (every phase/module/tab change) triggers a
       // redundant project reload + module re-analysis (e.g. duplicate chart
       // renders on tab switches).
-      const otherProject = Boolean(route.projectId) && route.projectId !== this._sm.getActiveProjectId?.();
-      if (otherProject) {
+      if (route.projectId && route.projectId !== this._sm.getActiveProjectId?.()) {
         await this._sm.switchProject?.(route.projectId);
         this._reg.setActiveCycle?.(this._sm.getProjectCycle?.() ?? undefined);
         // Otherwise the old project's modules stay mounted and save into this one.
-        await this._rehydrateProject?.({ navigate: false });
+        if (this._rehydrateProject) {
+          await this._rehydrateProject({ navigate: false });
+          this._blank = true;
+        }
       }
 
       setRouteStore(this._Alpine, route);
@@ -179,9 +184,10 @@ export class Router {
           this._hideAllPages();
           // Only re-select when the phase actually changed — selectPhase
           // re-renders the DMAIC tiles (and their menus), a visible flicker.
-          if (otherProject || this._tiles.getActivePhase?.() !== route.phaseId) {
+          if (this._blank || this._tiles.getActivePhase?.() !== route.phaseId) {
             this._tiles.selectPhase(route.phaseId);
           }
+          this._blank = false;
           // Forward to active/first module instance if the phase is non-empty.
           const phaseInstances = this._sm.get(`phases.${route.phaseId}`) ?? [];
           if (phaseInstances.length > 0) {
@@ -205,7 +211,11 @@ export class Router {
         }
         case 'module': {
           const phaseId = findInstancePhase(this._sm, route.instanceId);
-          if (!phaseId) return; // unknown instance: leave as-is
+          if (!phaseId) {                            // unknown instance: leave as-is
+            if (this._blank) await this._showFirstPhase();
+            return;
+          }
+          this._blank = false;
           this._hideAllPages();
           // Only (re)activate when switching to a DIFFERENT module. If it is
           // already active, only the sub-route changed (e.g. a tab) —
@@ -301,12 +311,25 @@ export class Router {
           );
           break;
         }
+        case 'project':
+          if (this._blank) await this._showFirstPhase(); // otherwise no view change
+          break;
         default:
-          break; // root / project / invalid: no view change
+          break; // root / invalid: no view change
       }
     } finally {
       this._applying = false;
     }
+  }
+
+  /** Show the first phase of the project the UI was just rebuilt for. */
+  async _showFirstPhase() {
+    this._applying = false;                          // allow the nested navigate to run
+    await this.navigate({
+      kind: 'phase',
+      projectId: this._sm.getActiveProjectId(),
+      phaseId: getPhaseIds(this._sm.getProjectCycle())[0],
+    }, { replace: true });
   }
 
   /**
