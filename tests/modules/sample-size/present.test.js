@@ -36,6 +36,15 @@ suite('sample-size: Darstellung', () => {
     assertEqual(k.total, '> 10,000');
   });
 
+  test('exactly 5000 found: plain number, sentence and solution point', () => {
+    const a = analyze({ category: 'mean', testType: 'one', direction: 'two-sided', alpha: 0.05, power: 0.8, effect: { ...EMPTY, mean: { delta: 0.03963, sigma: 1 } } });
+    assertEqual(summaryStrong(a, T('de'), 'de'), 'Erforderliches n: 5.000');
+    assertEqual(summaryText(a, T('de'), 'de'), 'Mit n = 5.000 wird eine Power von 80 % bei α = 0,05 erreicht.');
+    assertEqual(kpiOf(a, T('en'), 'en').n, '5,000');
+    assertEqual(kpiOf(a, T('en'), 'en').total, '5,000');
+    assertDeepEqual(powerChartOf(a, T('de'), 'de').series[1].x, [5000]);
+  });
+
   test('Kennzahlen: n, Power in %, α, Effekt mit 3 Stellen, Gesamt-n', () => {
     assertDeepEqual(kpiOf(MEAN_TWO, T('de'), 'de'), {
       n: '42', nLabel: 'Erforderliches n (je Gruppe)', power: '80%', alpha: '0,05', effect: '0,625', effectLabel: "Cohen's d", total: '84',

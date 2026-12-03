@@ -530,7 +530,7 @@ function powerInfo(pw, alpha, t, tip, lang) {
   const two = pw.n.length > 1;
   const goalPct = f(pw.goal * 100, 0);
   const goalReached = pw.power >= pw.goal;
-  const nDisplay = pw.requiredN >= 5000 ? '> 5000' : String(pw.requiredN);
+  const nDisplay = `${pw.capExceeded ? '> ' : ''}${formatNumber(pw.requiredN, lang)}`;
   const requiredLine = `${t('requiredN')}${two ? ` (${t('perGroup')})` : ''}: ${nDisplay}`
     + ` — ${goalReached ? `✓ ${t('achieved')}` : `✗ ${t('notAchieved')}`}`;
 

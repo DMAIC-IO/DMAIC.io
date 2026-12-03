@@ -40,6 +40,16 @@ suite('sample-size: Rechnung', () => {
     const a = analyze(inputs({ category: 'mean', testType: 'two', direction: 'less', alpha: 0.01, power: 0.9, effect: { mean: { delta: 0.5, sigma: 0.8 } } }));
     assertEqual(a.nRequired, N_CAP);
     assertEqual(a.totalN, 2 * N_CAP);
+    assertEqual(a.capExceeded, true);
+  });
+
+  test('a solution of exactly 5000 is a result, not an overflow', () => {
+    // Power at Δ/σ = 0.03963, two-sided α = 0.05: 0.79996 at n = 4999, 0.80004 at n = 5000.
+    const at = (delta) => analyze(inputs({ category: 'mean', effect: { mean: { delta, sigma: 1 } } }));
+    assertEqual(at(0.03963).nRequired, N_CAP);
+    assertEqual(at(0.03963).capExceeded, false);
+    assertEqual(at(0.03962).nRequired, N_CAP);
+    assertEqual(at(0.03962).capExceeded, true);
   });
 
   test('fehlende oder nicht positive Angabe der gewählten Variante → null', () => {

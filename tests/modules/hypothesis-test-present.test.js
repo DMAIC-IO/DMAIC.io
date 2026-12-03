@@ -299,3 +299,18 @@ suite('present — Zahlen in der App-Sprache', () => {
     assertTrue(/^\d+,\d%$/.test(r.power.metrics[0].value), r.power.metrics[0].value);
   });
 });
+
+suite('presentResult — required n at the search limit', () => {
+  // Five values with s = 1 and mean d, tested against 0: Cohen's d is exactly d.
+  const line = (d, lang) => {
+    const a = analyze({ ...base, testType: 'one', target: 0, samples: [{ name: 'A', values: [-2, -1, 0, 1, 2].map((z) => d + z / Math.sqrt(2.5)) }] });
+    return presentResult(a, t, { category: 'mean', testType: 'one', direction: 'two-sided', targetType: base.targetType }, lang).power.requiredLine;
+  };
+
+  test('exactly 5000 found: plain number; not reached by 5000: "> 5,000"', () => {
+    // Power at n = 5000: 0.80004 for d = 0.03963, 0.79984 for d = 0.03962.
+    assertTrue(line(0.03963, 'en').includes(': 5,000 —'), line(0.03963, 'en'));
+    assertTrue(line(0.03962, 'en').includes(': > 5,000 —'), line(0.03962, 'en'));
+    assertTrue(line(0.03962, 'de').includes(': > 5.000 —'), line(0.03962, 'de'));
+  });
+});

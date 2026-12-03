@@ -33,6 +33,6 @@
   "totalN": "Gesamt-n",
   "power": "Power",
   "resultSummary": "Mit n = {n} wird eine Power von {power} % bei α = {alpha} erreicht.",
-  "nOverflow": "Der erforderliche Stichprobenumfang erreicht oder übersteigt 5.000 — der Effekt ist bei diesen Parametern sehr schwer nachweisbar.",
+  "nOverflow": "Der erforderliche Stichprobenumfang übersteigt 5.000 — der Effekt ist bei diesen Parametern sehr schwer nachweisbar.",
   "sectionCurve": "Power-Kurve"
 }

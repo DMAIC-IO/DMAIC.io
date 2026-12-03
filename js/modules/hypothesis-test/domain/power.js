@@ -18,14 +18,17 @@ import { descriptiveStats } from '../../../engines/normality-test-engine.js';
  * @param {number[]} p.d1 erste Stichprobe
  * @param {number[]|null} p.d2 zweite Stichprobe (nur Zwei-Stichproben)
  * @param {number|null} p.target Sollwert bzw. Sollvarianz
- * @returns {{ power: number, effect: number, effectKind: 'varianceRatio'|'cohenD'|'cohenDz', requiredN: number }}
+ * @returns {{ power: number, effect: number, effectKind: 'varianceRatio'|'cohenD'|'cohenDz', requiredN: number, capExceeded: boolean }}
+ *   `capExceeded`: goal not reached even at the largest n searched, `requiredN` is that n
  */
 export function computePower({ category, testType, direction, powerGoal, alpha, d1, d2, target }) {
   const dir = direction;
   const n1 = d1.length;
   const goal = powerGoal;
   const ds = (a) => descriptiveStats(a);
-  let power, effect, requiredN;
+  let power, effect;
+  /** Power at n (per group), set per test. @type {(n: number) => number} */
+  let powerAt;
   /** @type {'varianceRatio'|'cohenD'|'cohenDz'} */
   let effectKind;
 
@@ -35,13 +38,13 @@ export function computePower({ category, testType, direction, powerGoal, alpha, 
       effect = s2 / target;
       power = powerChiSquare(n1, target, s2, alpha, dir);
       effectKind = 'varianceRatio';
-      requiredN = findRequiredN(goal, n => powerChiSquare(n, target, s2, alpha, dir));
+      powerAt = n => powerChiSquare(n, target, s2, alpha, dir);
     } else {
       const s1 = ds(d1).variance, s2 = ds(d2).variance;
       effect = s1 / s2;
       power = powerFTest(n1, d2.length, effect, alpha, dir);
       effectKind = 'varianceRatio';
-      requiredN = findRequiredN(goal, n => powerFTest(n, n, effect, alpha, dir));
+      powerAt = n => powerFTest(n, n, effect, alpha, dir);
     }
   } else {
     const sigma = ds(d1).stdDev;
@@ -50,16 +53,17 @@ export function computePower({ category, testType, direction, powerGoal, alpha, 
       effect = sigma > 0 ? delta / sigma : 0;
       power = powerOneSampleT(n1, delta, sigma, alpha, dir);
       effectKind = testType === 'paired' ? 'cohenDz' : 'cohenD';
-      requiredN = findRequiredN(goal, n => powerOneSampleT(n, delta, sigma, alpha, dir));
+      powerAt = n => powerOneSampleT(n, delta, sigma, alpha, dir);
     } else {
       const delta = Math.abs(ds(d1).mean - ds(d2).mean);
       const sp = Math.sqrt(((d1.length - 1) * ds(d1).variance + (d2.length - 1) * ds(d2).variance) / (d1.length + d2.length - 2));
       effect = sp > 0 ? delta / sp : 0;
       power = powerTwoSampleT(n1, d2.length, delta, sp, alpha, dir);
       effectKind = 'cohenD';
-      requiredN = findRequiredN(goal, n => powerTwoSampleT(n, n, delta, sp, alpha, dir));
+      powerAt = n => powerTwoSampleT(n, n, delta, sp, alpha, dir);
     }
   }
 
-  return { power, effect, effectKind, requiredN };
+  const requiredN = findRequiredN(goal, powerAt);
+  return { power, effect, effectKind, requiredN, capExceeded: !(powerAt(requiredN) >= goal) };
 }

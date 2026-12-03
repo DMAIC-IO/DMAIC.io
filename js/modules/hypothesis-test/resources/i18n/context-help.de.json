@@ -129,7 +129,7 @@
       "text": "Der Bonferroni-korrigierte p-Wert der Paarung: p · m, höchstens 1, mit m = k(k − 1)/2 Paaren. Ab α gilt das Paar als nicht signifikant unterschiedlich, darunter als signifikant. „—“ in leeren Zellen."
     },
     "PowerInfo": {
-      "requiredLine": "Die Zeile „Benötigtes n“, bei zwei Stichproben „je Gruppe“ (gleich große Gruppen): das kleinste n zwischen 4 und 5000, bei dem die Power das Ziel erreicht. Wird das Ziel bis 5000 nicht erreicht, steht „> 5000“. Dahinter „Erreicht“ oder „Nicht erreicht“ für die aktuelle Power."
+      "requiredLine": "Die Zeile „Benötigtes n“, bei zwei Stichproben „je Gruppe“ (gleich große Gruppen): das kleinste n zwischen 4 und 5000, bei dem die Power das Ziel erreicht. Wird das Ziel bis 5000 nicht erreicht, steht „> 5.000“ (englisch „> 5,000“). Dahinter „Erreicht“ oder „Nicht erreicht“ für die aktuelle Power."
     },
     "Result": {
       "route": "Das gewählte Hauptverfahren, wie der Weg unter „Algorithmus-Routing“ es zeigt. Normalität entscheidet allein der Anderson-Darling-Test mit p ≥ α. Bei Varianzen: eine Stichprobe immer der χ²-Varianztest, zwei Stichproben der F-Test, wenn alle normal sind, sonst Levene (Brown-Forsythe), k Stichproben Bartlett bzw. Levene. Bei Mittelwerten: sind alle Stichproben normal, der parametrische Test; sonst bleibt er, wenn jede Stichprobe n ≥ 20 hat (der Rangtest kommt als Vergleich hinzu); sonst der Rangweg. Parametrisch heißt das Ein-Stichproben-t-Test, Welch-t-Test (gepoolter t-Test nur, wenn gleiche Varianzen angenommen sind) oder einfaktorielle ANOVA; der Rangweg Wilcoxon-Vorzeichen-Rang, Mann-Whitney-U oder Kruskal-Wallis."

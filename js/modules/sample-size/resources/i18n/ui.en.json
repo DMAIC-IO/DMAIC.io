@@ -33,6 +33,6 @@
   "totalN": "Total n",
   "power": "Power",
   "resultSummary": "With n = {n}, a power of {power}% is achieved at α = {alpha}.",
-  "nOverflow": "The required sample size reaches or exceeds 5,000 — the effect is very difficult to detect with these parameters.",
+  "nOverflow": "The required sample size exceeds 5,000 — the effect is very difficult to detect with these parameters.",
   "sectionCurve": "Power Curve"
 }

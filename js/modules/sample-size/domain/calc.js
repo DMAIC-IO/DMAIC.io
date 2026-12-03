@@ -29,6 +29,7 @@ const LANDMARKS = Object.freeze([4, 5, 10, 15, 20, 30, 50, 75, 100, 150, 200, 30
 /**
  * @typedef {object} Analysis
  * @property {number} nRequired Umfang je Gruppe (höchstens `N_CAP`)
+ * @property {boolean} capExceeded Ziel-Power auch bei `N_CAP` nicht erreicht
  * @property {number} totalN Gesamtumfang
  * @property {number} alpha
  * @property {number} power
@@ -103,6 +104,7 @@ export function analyze(m) {
   /** @type {Analysis} */
   const value = {
     nRequired,
+    capExceeded: !(powerFn(nRequired) >= m.power),
     totalN: isTwo ? nRequired * 2 : nRequired,
     alpha: m.alpha,
     power: m.power,

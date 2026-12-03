@@ -129,7 +129,7 @@
       "text": "The Bonferroni-corrected p-value of the pair: p · m, at most 1, with m = k(k − 1)/2 pairs. From α upwards the pair counts as not significantly different, below as significant. “—” in empty cells."
     },
     "PowerInfo": {
-      "requiredLine": "The line “Required n”, “per group” for two samples (equally sized groups): the smallest n between 4 and 5000 at which the power reaches the goal. If the goal is not reached by 5000, it reads “> 5000”. After it “Achieved” or “Not achieved” for the current power."
+      "requiredLine": "The line “Required n”, “per group” for two samples (equally sized groups): the smallest n between 4 and 5000 at which the power reaches the goal. If the goal is not reached by 5000, it reads “> 5,000” (German “> 5.000”). After it “Achieved” or “Not achieved” for the current power."
     },
     "Result": {
       "route": "The chosen main procedure, as the route under “Algorithm Routing” shows it. Normality is decided by the Anderson-Darling test alone, with p ≥ α. For variances: one sample always uses the χ² variance test, two samples the F-test when all are normal, otherwise Levene (Brown-Forsythe), k samples Bartlett or Levene. For means: when all samples are normal, the parametric test; otherwise it stays when every sample has n ≥ 20 (the rank test is added as a cross-check); otherwise the rank route. Parametric means the one-sample t-test, the Welch t-test (pooled t-test only when equal variances are assumed) or one-way ANOVA; the rank route means Wilcoxon signed-rank, Mann-Whitney U or Kruskal-Wallis."
