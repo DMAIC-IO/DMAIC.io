@@ -501,7 +501,7 @@ export default class HistogramChart extends ChartBase {
       binSec.appendChild(edInlineNum(th('binCount'), cfg.binCount || 10, (v) => {
         cfg.binCount = Math.max(1, Math.round(v));
         onUpdate();
-      }, 1, 200, 1));
+      }, this._numberField(true)));
     }
 
     inner.appendChild(binSec);
@@ -533,7 +533,7 @@ export default class HistogramChart extends ChartBase {
     disp.dataset.edSection = 'display';
     disp.appendChild(edCheckboxRow(th('pareto'), !!cfg.pareto, (v) => { cfg.pareto = v; onUpdate(); }));
     disp.appendChild(edCheckboxRow(th('boxplotStrip'), !!cfg.boxplotStrip, (v) => { cfg.boxplotStrip = v; onUpdate(); }));
-    disp.appendChild(edInlineNum(th('barGap'), cfg.barGap ?? 1, (v) => { cfg.barGap = Math.max(0, v); onChange(); }, 0, 20, 1));
+    disp.appendChild(edInlineNum(th('barGap'), cfg.barGap ?? 1, (v) => { cfg.barGap = Math.max(0, v); onChange(); }, this._numberField()));
     inner.prepend(disp);
   }
 

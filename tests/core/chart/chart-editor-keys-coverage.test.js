@@ -11,6 +11,7 @@
  * nested inside them belong to the module, not to the chart key list.
  */
 import { suite, test, assertDeepEqual } from '../../test-utils.js';
+import { parseNumber } from '../../../js/core/number-format.js';
 
 const vals = [9.8, 10.1, 10.0, 9.9, 10.3, 10.2, 9.7, 10.0, 10.1, 9.9];
 
@@ -109,7 +110,10 @@ function poke(el) {
     const next = opts.find(o => o.value !== el.value);
     if (!next) return false;
     el.value = next.value;
-  } else if (el.type === 'number' || el.type === 'range') {
+  } else if (el.inputMode === 'numeric' || el.inputMode === 'decimal') {
+    const cur = parseNumber(el.value);
+    el.value = String(Number.isFinite(cur) ? cur + 1 : 3);
+  } else if (el.type === 'range') {
     const cur = Number(el.value);
     const max = el.max !== '' ? Number(el.max) : Infinity;
     el.value = String(Number.isFinite(cur) && cur + 1 <= max ? cur + 1 : (el.min !== '' ? Number(el.min) : 3));

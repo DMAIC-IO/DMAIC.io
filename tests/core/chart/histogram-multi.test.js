@@ -347,7 +347,7 @@ suite('Histogram type — series path: editor', () => {
   test('bar gap number reports the change through onEditorChange', () => {
     let calls = 0;
     const m = openEditor({ series: [s('A', A)], binWidth: 1, onEditorChange: () => { calls++; } });
-    const num = m.inner.querySelector('[data-ed-section="display"] input[type="number"]');
+    const num = m.inner.querySelector('[data-ed-section="display"] input.dmike-chart-ed-num');
     num.value = '3'; num.dispatchEvent(new Event('change', { bubbles: true }));
     assertEqual(m.chart.config.barGap, 3);
     assertEqual(calls, 1);

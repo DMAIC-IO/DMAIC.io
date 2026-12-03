@@ -1,7 +1,8 @@
 /**
  * Build-Gate Zahlformat: zählt je Datei die Anti-Muster der Zahlformatierung
- * (`toFixed(`, `parseFloat(`, `toLocaleString(`, `new Intl.NumberFormat`,
- * `type="number"`) und vergleicht sie mit der Baseline. Eine Datei darf ihre
+ * (`toFixed(`, `parseFloat(`, `toLocaleString(`, `Intl.NumberFormat(` mit und
+ * ohne `new`, `type="number"`, `.type = 'number'`, `h('input', { type: 'number' })`)
+ * und vergleicht sie mit der Baseline. Eine Datei darf ihre
  * Anzahl nur senken; neue Dateien müssen bei 0 stehen. Zeilen, die mit `//`
  * oder `*` beginnen, zählen nicht. `toLocaleString(` wird rein textuell
  * gezählt (Datumsverwendungen sind nicht unterscheidbar und stehen mit Grund
@@ -12,7 +13,9 @@ import { join, relative } from 'node:path';
 
 const ROOTS = ['js/modules', 'js/widgets', 'js/core'];
 const EXCLUDED_FILE = 'js/core/number-format.js';
-const PATTERNS = [/toFixed\(/g, /parseFloat\(/g, /toLocaleString\(/g, /new Intl\.NumberFormat/g, /type="number"/g];
+const PATTERNS = [/toFixed\(/g, /parseFloat\(/g, /toLocaleString\(/g, /new Intl\.NumberFormat|\bIntl\.NumberFormat\s*\(/g, /\.type\s*=\s*['"]number['"]|type="number"/g];
+/** Number input built with `h()`; its attributes may span several lines. */
+const H_NUMBER_INPUT = /\bh\(\s*['"]input['"]\s*,\s*\{(?:(?!\bh\()[^;])*?\btype:\s*['"]number['"]/g;
 
 function skip(rel, name) {
   if (rel === EXCLUDED_FILE) return true;
@@ -44,11 +47,8 @@ export function countNumberFormatHits(appDir) {
   const hits = new Map();
   for (const rel of files) {
     let n = 0;
-    for (const line of readFileSync(join(appDir, rel), 'utf8').split('\n')) {
-      const t = line.trim();
-      if (t.startsWith('//') || t.startsWith('*')) continue;
-      for (const p of PATTERNS) n += (line.match(p) || []).length;
-    }
+    const code = readFileSync(join(appDir, rel), 'utf8').split('\n').filter((line) => !/^\s*(\/\/|\*)/.test(line)).join('\n');
+    for (const p of [...PATTERNS, H_NUMBER_INPUT]) n += (code.match(p) || []).length;
     if (n > 0) hits.set(rel, n);
   }
   return hits;

@@ -56,6 +56,10 @@ export function chartMount(widget, toChart = (c) => c) {
     let written = null;
     /** @type {string|null} */
     let lastCfg = null;
+    /** Modulkonfiguration, die das Diagramm gerade zeigt. @type {any} */
+    let applied = null;
+    /** Ein Neuzeichnen wartet, bis der Druck auf ein Editorelement vorbei ist. */
+    let held = false;
     /** Zuletzt angewandte Einstellungen: entfallene Schlüssel müssen beim Aktualisieren zurückgesetzt werden. */
     let appliedEdits = {};
 
@@ -131,7 +135,8 @@ export function chartMount(widget, toChart = (c) => c) {
 
     /** @param {any} chart */
     const onEditorChange = (chart) => {
-      const cfg = plainConfig();
+      // Wartet ein Neuzeichnen, zeigt das Diagramm noch die vorige Konfiguration: ihr gilt die Änderung.
+      const cfg = held ? applied : plainConfig();
       if (!cfg || !shown || !value) return;
       const after = pickShown(chart.config, editable, cfg);
       const { next, cleared } = diffEdits(value.get(), shown, after, editable, ownedKeys(cfg));
@@ -163,7 +168,7 @@ export function chartMount(widget, toChart = (c) => c) {
       shown = pickShown(chart.config, editable, cfg);
     };
 
-    effect(() => {
+    const draw = () => {
       const cfg = plainConfig();
       const edits = value ? (value.get() ?? {}) : {};
       const editsJson = JSON.stringify(edits);
@@ -171,6 +176,11 @@ export function chartMount(widget, toChart = (c) => c) {
       if (!cfg || !cm) { release(); lastCfg = null; return; }
       // Die eigene Schreibung zeigt das Diagramm schon — nicht neu zeichnen (Editor bleibt offen).
       if (slot.chart && editsJson === written && cfgJson === lastCfg) { written = null; return; }
+      // Neue Reihen und Linien brauchen neue Editorzeilen. Beim Druck auf ein Editorelement
+      // wartet beides, sonst ginge der Klick verloren oder träfe abgelöste Objekte.
+      if (slot.chart?.holdDuringEditorPress?.(drawHeld)) { held = true; return; }
+      held = false;
+      applied = cfg;
       written = null;
       lastCfg = cfgJson;
       const config = build(cfg, edits);
@@ -195,7 +205,9 @@ export function chartMount(widget, toChart = (c) => c) {
         if (slot.token === token) slot = { chart: null, token: null, pending: null };
         console.warn('chart create failed', err);
       });
-    });
+    };
+    const drawHeld = () => { if (alive && held) draw(); };
+    effect(draw);
 
     return { destroy() { alive = false; release(); } };
   };

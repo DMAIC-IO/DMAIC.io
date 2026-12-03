@@ -50,5 +50,9 @@
   "js/modules/survey-builder/domain/report.js": {
     "count": 1,
     "reason": "Ausgabe zeichengleich zur Altform (Bericht/Fragebogen)"
+  },
+  "js/widgets/dataset-picker/extension.js": {
+    "count": 1,
+    "reason": "Offener Fehler, kein gewollter Zustand: Zahlenfelder der Datensatz-Erweiterung verlieren ein Dezimalkomma; gefunden beim Schließen der Gate-Blindstellen, Umstellung steht aus"
   }
 }

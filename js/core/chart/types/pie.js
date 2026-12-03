@@ -403,14 +403,14 @@ export default class PieChart extends ChartBase {
     };
     // Every edit reports via _notifyEditorChange so the instance chart
     // manager can persist it (see ChartBase._notifyEditorChange).
-    const onUpdate = () => { this.render(); this._buildEditor(); this._notifyEditorChange(); };
+    const onUpdate = () => { this.render(); this._rebuildEditor(); this._notifyEditorChange(); };
     const onSlide = () => { this.render(); this._notifyEditorChange(); };
 
     // Chart section: plot size, background
     inner.appendChild(edChartSection(cfg, onSlide, (changes) => {
       Object.assign(cfg, changes);
       onSlide();
-    }, (ev, color, cb) => openColorPicker(ev, color, cb), tBase));
+    }, (ev, color, cb) => openColorPicker(ev, color, cb), tBase, this.locale));
 
     // Title
     inner.appendChild(edTitleSection(cfg, onSlide, tBase,

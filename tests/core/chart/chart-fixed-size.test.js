@@ -176,8 +176,6 @@ suite('ChartBase fixed size', () => {
     const h = inner.querySelector('input[data-chart-size="chartHeight"]');
     assertEqual(w.value, '640');
     assertEqual(h.value, '');
-    assertEqual(w.min, '100');
-    assertEqual(w.max, '4000');
     done(m);
   });
 

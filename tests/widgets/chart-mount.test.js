@@ -666,7 +666,7 @@ suite('Diagramm-Widgets (chart-mount)', () => {
 
   test('fremder Wert bei offenem Editor: Fokus und Cursor bleiben am selben Feld', async () => {
     const { root, data, chart, all } = await openEditor();
-    const input = chart._editorInner.querySelector('input[type="text"]');
+    const input = chart._editorInner.querySelector('input[data-key="title"]');
     assertTrue(input !== null, 'Editor hat ein Textfeld');
     input.focus();
     input.value = 'abcdef';
@@ -679,6 +679,24 @@ suite('Diagramm-Widgets (chart-mount)', () => {
     assertTrue(chart._editorInner.contains(now), 'Fokus liegt weiter im Editor');
     assertEqual(all().indexOf(now), index);
     assertEqual(now.selectionStart, 2);
+    root.remove();
+  });
+
+  test('Modulwechsel während eines Drucks auf ein Editorelement: der Klick trifft und beides gilt', async () => {
+    const { root, data, chart } = await openEditor();
+    const eye = chart._editorInner.querySelector('.dmike-chart-ed-series-header button');
+    const before = JSON.stringify(chart.config.data);
+    eye.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0, buttons: 1 }));
+    data.n = 42;
+    await flush();
+    assertTrue(eye.isConnected, 'Element bleibt bis zum Klick');
+    assertEqual(JSON.stringify(chart.config.data), before);
+    eye.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, button: 0 }));
+    eye.click();
+    await flush(); await flush();
+    assertEqual(chart.config.series[0].visible, false);
+    assertDeepEqual(chart.config.data, [42]);
+    assertTrue(!eye.isConnected, 'danach neu aufgebaut');
     root.remove();
   });
 

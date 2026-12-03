@@ -1060,6 +1060,7 @@
       "yMin": "Y min",
       "yMax": "Y max",
       "auto": "auto",
+      "numberInvalid": "Not a valid number",
       "axisRangeInvalid": "Minimum must be less than maximum",
       "scaleType": "Scale",
       "scaleLinear": "Linear",

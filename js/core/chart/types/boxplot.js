@@ -484,7 +484,7 @@ export default class BoxplotChart extends ChartBase {
     sec.appendChild(edInlineNum(th('boxHeight'), (cfg.boxHeight || 0.6) * 100, (v) => {
       cfg.boxHeight = Math.max(0.1, Math.min(1, v / 100));
       onUpdate();
-    }, 10, 100, 5));
+    }, this._numberField(true)));
 
     inner.appendChild(sec);
 

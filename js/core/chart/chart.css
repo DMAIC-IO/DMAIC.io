@@ -706,7 +706,7 @@ button.dmike-chart-ed-section-title:focus-visible {
   border-color: var(--color-accent);
 }
 
-.dmike-chart-ed-inline-row input[type="number"] {
+.dmike-chart-ed-inline-row input.dmike-chart-ed-num {
   font-family: var(--font-family-mono);
 }
 

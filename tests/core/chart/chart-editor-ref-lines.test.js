@@ -41,7 +41,7 @@ suite('chart editor — reference lines', () => {
     const item = sec.querySelector('.dmike-chart-ed-ref-item');
     assertEqual(item.querySelector('.dmike-chart-ed-color-pair'), null);
     assertEqual(item.querySelector('.dmike-chart-ed-ref-color'), null);
-    assertEqual(item.querySelectorAll('.dmike-chart-ed-inline-editor input[type="text"]').length, 0);
+    assertEqual(item.querySelectorAll('.dmike-chart-ed-inline-editor input:not(.dmike-chart-ed-num)').length, 0);
     item.querySelector('.dmike-chart-ed-color-swatch').dispatchEvent(new MouseEvent('click'));
     assertEqual(line.color, 'rgba(1,2,3,1)');
     assertEqual(updates(), 1);
@@ -60,7 +60,7 @@ suite('chart editor — reference lines', () => {
   test('direction and value sit side by side, no line style row', () => {
     const { sec } = build([{ dir: 'h', value: 5, label: '', color: 'red', dash: 'dash' }]);
     const editor = sec.querySelector('.dmike-chart-ed-inline-editor');
-    const num = editor.querySelector('input[type="number"]');
+    const num = editor.querySelector('input.dmike-chart-ed-num');
     const pair = num.closest('.dmike-chart-ed-pair-row');
     assertTrue(!!pair, 'pair row');
     assertEqual(editor.querySelectorAll('select').length, 1);
@@ -110,8 +110,8 @@ suite('chart editor — reference lines', () => {
     assertTrue(kids[3].classList.contains('dmike-chart-ed-btn-icon'), kids[3].className);
     const item = sec.querySelector('.dmike-chart-ed-ref-item');
     assertEqual(item.querySelector('.dmike-chart-ed-color-pair'), null);
-    assertEqual(item.querySelectorAll('.dmike-chart-ed-inline-editor input[type="text"]').length, 0);
-    const nums = [...item.querySelectorAll('.dmike-chart-ed-inline-editor input[type="number"]')];
+    assertEqual(item.querySelectorAll('.dmike-chart-ed-inline-editor input:not(.dmike-chart-ed-num)').length, 0);
+    const nums = [...item.querySelectorAll('.dmike-chart-ed-inline-editor input.dmike-chart-ed-num')];
     assertEqual(nums.length, 2);
     assertTrue(!!nums[0].closest('.dmike-chart-ed-pair-row'), 'pair row');
     assertEqual(nums[0].closest('.dmike-chart-ed-pair-row'), nums[1].closest('.dmike-chart-ed-pair-row'));

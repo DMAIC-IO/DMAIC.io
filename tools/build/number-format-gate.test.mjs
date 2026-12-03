@@ -57,6 +57,22 @@ test('formatCurrency( ohne Intl ist kein Befund; Intl-Währungsformat bleibt Bef
   assert.equal(checkNumberFormat(countNumberFormatHits(bad), {}, []).errors.length, 1);
 });
 
+test('blind spots: number input set by property or in h(), Intl.NumberFormat called without new', () => {
+  const dir = fixture({
+    'js/core/a.js': "inp.type = 'number';\ninp.type=\"number\";\n",
+    'js/core/b.js': "h('input', { type: 'number', step: 'any' });\nh('input', {\n  class: 'x', value: f({ a: 1 }),\n  type: 'number',\n});\n",
+    'js/core/c.js': "Intl.NumberFormat('de').format(x);\nnew Intl.NumberFormat('de').format(x);\n",
+  });
+  assert.deepEqual([...countNumberFormatHits(dir)], [['js/core/a.js', 2], ['js/core/b.js', 2], ['js/core/c.js', 2]]);
+});
+
+test('no hit: comparisons, schema entries and text inputs', () => {
+  const dir = fixture({
+    'js/core/a.js': "if (inp.type === 'number') go();\nreturn { type: 'number', min: 0 };\nh('input', { type: 'text' }); const s = { type: 'number' };\n",
+  });
+  assert.equal(countNumberFormatHits(dir).size, 0);
+});
+
 test('echter Baum entspricht der Baseline', () => {
   const baseline = JSON.parse(readFileSync(new URL('./number-format-baseline.json', import.meta.url), 'utf8'));
   const { errors } = checkNumberFormat(countNumberFormatHits(APP_DIR), baseline, CONVERTED_MODULES);

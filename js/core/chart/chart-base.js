@@ -4,6 +4,7 @@
  * tooltip, crosshair, modebar, PNG/SVG export, ResizeObserver, destroy.
  */
 
+import { watchEditorPress } from './editor-press.js';
 import {
   generateTicks, formatNum, makeScale, generateLogTicks, formatAxisTick, exponentMarker,
   svgEl, svgText, resolveColor, createPattern, dashArray, drawMarker
@@ -272,6 +273,8 @@ export default class ChartBase {
     this._editorInner = document.createElement('div');
     this._editorInner.className = 'dmike-chart-editor-inner';
     this._editorPanel.appendChild(this._editorInner);
+    this._editorPress = watchEditorPress(this._editorPanel);
+    this._refreshHeldEditor = () => this.refreshEditor();
 
     // Assemble: svgWrap first, then modebar LAST so it paints on top.
     // showModebar:false (offscreen exports, overlays) leaves out modebar and
@@ -344,7 +347,7 @@ export default class ChartBase {
     // Re-render and rebuild the editor (sections whose rows depend on the edit).
     const onUpdate = () => {
       this.render();
-      this._buildEditor();
+      this._rebuildEditor();
       notify();
     };
     const onEdit = (key, value) => this._onLabelEdit?.(key, value);
@@ -354,7 +357,7 @@ export default class ChartBase {
     inner.appendChild(edChartSection(cfg, onChange, (changes) => {
       Object.assign(cfg, changes);
       onChange();
-    }, (e, color, cb) => openColorPicker(e, color, cb), t));
+    }, (e, color, cb) => openColorPicker(e, color, cb), t, this.locale));
 
     // Title section
     inner.appendChild(edTitleSection(cfg, onChange, t, onEdit, auto, { fontSize: true }));
@@ -400,6 +403,7 @@ export default class ChartBase {
     const logAxes = this._logAxes();
     inner.appendChild(edAxisTickSection(cfg, onChange, t, onEdit, {
       fontSize: true,
+      lang: this.locale,
       range: {
         axes: this._axisRangeAxes(),
         onChange: () => {
@@ -433,13 +437,13 @@ export default class ChartBase {
     inner.appendChild(edRefLinesSection(cfg.refLines, {
       onUpdate,
       onOpenColorPicker: (e, color, cb, opts) => openColorPicker(e, color, cb, opts),
-    }, t));
+    }, t, this.locale));
 
     // Reference areas
     inner.appendChild(edRefAreasSection(cfg.refAreas, {
       onUpdate,
       onOpenColorPicker: (e, color, cb, opts) => openColorPicker(e, color, cb, opts),
-    }, t));
+    }, t, this.locale));
 
     // Series / groups section (built from chart-type descriptors)
     const descriptors = this._getSeriesDescriptors();
@@ -517,6 +521,36 @@ export default class ChartBase {
     if (typeof this._buildTypeEditor === 'function') {
       this._buildTypeEditor(inner, t, onUpdate, onChange);
     }
+  }
+
+  /**
+   * Rebuild the editor after one of its own edits; during a press on an
+   * editor element only once the click has reached it.
+   * @protected
+   */
+  _rebuildEditor() {
+    if (!this.holdDuringEditorPress(this._refreshHeldEditor)) this._buildEditor();
+  }
+
+  /**
+   * Keep work that replaces editor elements until the current press on the
+   * editor is over (see editor-press.js).
+   * @param {() => void} fn
+   * @returns {boolean} false when nothing is pressed: do the work now
+   */
+  holdDuringEditorPress(fn) {
+    return this._editorPress.hold(fn);
+  }
+
+  /**
+   * Language and error text of the editor's number fields (`edInlineNum`).
+   * @protected
+   * @param {boolean} [integer]
+   * @returns {{ lang: string, hint: string, integer: boolean }}
+   */
+  _numberField(integer = false) {
+    const key = 'chart.editor.numberInvalid';
+    return { lang: this.locale, hint: this.context.i18n?.t(key) ?? key, integer };
   }
 
   /**
@@ -2559,6 +2593,7 @@ export default class ChartBase {
    */
   destroy() {
     this._closeSeriesPicker();
+    this._editorPress.destroy();
     if (this._resizeObserver) {
       this._resizeObserver.disconnect();
       this._resizeObserver = null;

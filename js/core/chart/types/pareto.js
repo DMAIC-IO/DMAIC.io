@@ -522,7 +522,7 @@ export default class ParetoChart extends ChartBase {
     catSec.appendChild(edInlineNum(tp('maxItems'), cfg.maxItems ?? 20, (v) => {
       cfg.maxItems = Math.max(1, Math.round(v));
       onUpdate();
-    }, 1, 100, 1));
+    }, this._numberField(true)));
     catSec.appendChild(edCheckboxRow(tp('otherBucket'), cfg.otherBucket === true, (v) => {
       cfg.otherBucket = v;
       onUpdate();

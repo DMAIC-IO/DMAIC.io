@@ -266,7 +266,7 @@ export default class HeatmapChart extends ChartBase {
     sec.appendChild(edInlineNum(th('valueDecimals'), cfg.valueDecimals ?? 1, (v) => {
       cfg.valueDecimals = Math.max(0, Math.min(6, Math.round(v)));
       onUpdate();
-    }, 0, 6, 1));
+    }, this._numberField(true)));
     inner.appendChild(sec);
   }
 

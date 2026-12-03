@@ -18,6 +18,7 @@ export { esc };
 
 import { h } from '../dom.js';
 import { icon } from '../icon.js';
+import { parseNumber, formatNumber } from '../number-format.js';
 
 // ── Chart Size ───────────────────────────────────────────────
 
@@ -262,28 +263,6 @@ export function edSelectRow(label, options, value, onChange) {
 }
 
 /**
- * Create a label + text/number input row (fires on 'input').
- * @param {string} label
- * @param {string} type - 'text' | 'number'
- * @param {string|number} value
- * @param {function} onChange
- * @returns {HTMLElement}
- */
-export function edInputRow(label, type, value, onChange) {
-  const row = document.createElement('div');
-  row.className = 'dmike-chart-ed-row';
-  const lbl = document.createElement('label');
-  lbl.textContent = label;
-  const inp = document.createElement('input');
-  inp.type = type;
-  inp.value = value;
-  inp.addEventListener('input', () => onChange(type === 'number' ? Number(inp.value) : inp.value));
-  row.appendChild(lbl);
-  row.appendChild(inp);
-  return row;
-}
-
-/**
  * Create a label + input row (fires on 'change').
  * @param {string} label
  * @param {string} type
@@ -306,27 +285,81 @@ export function edInlineInput(label, type, value, onChange) {
 }
 
 /**
- * Create a label + number input row (fires on 'change').
+ * Mark an editor input as invalid (class, `aria-invalid`, reason as title) or
+ * clear the mark.
+ * @param {HTMLInputElement} inp
+ * @param {string|null} reason - null clears the mark
+ * @param {string} [title] - title of the unmarked input
+ */
+function setInvalid(inp, reason, title = '') {
+  inp.classList.toggle('dmike-chart-ed-input--invalid', reason !== null);
+  if (reason !== null) inp.setAttribute('aria-invalid', 'true');
+  else inp.removeAttribute('aria-invalid');
+  inp.title = reason ?? title;
+}
+
+/**
+ * Read an editor number field: `null` when empty, `NaN` when it holds no
+ * finite number.
+ * @param {HTMLInputElement} inp
+ * @returns {number|null}
+ */
+function readNumber(inp) {
+  const n = parseNumber(inp.value);
+  return n === null || Number.isFinite(n) ? n : NaN;
+}
+
+/**
+ * Show a number in an editor number field (app language, no grouping).
+ * @param {HTMLInputElement} inp
+ * @param {number|null|undefined} value - anything but a finite number empties the field
+ * @param {string} lang
+ */
+function showNumber(inp, value, lang) {
+  inp.value = Number.isFinite(value) ? formatNumber(value, lang, { profile: 'input' }) : '';
+}
+
+/**
+ * Create the text input of a number field. Never `type="number"`: it follows
+ * the browser language and silently empties a decimal comma.
+ * @param {boolean} [integer]
+ * @returns {HTMLInputElement}
+ */
+function numberInput(integer = false) {
+  const inp = document.createElement('input');
+  inp.type = 'text';
+  inp.inputMode = integer ? 'numeric' : 'decimal';
+  inp.className = 'dmike-chart-ed-num';
+  return inp;
+}
+
+/**
+ * Create a label + number field row (fires on 'change'). The field reads a
+ * decimal comma or point and shows the number in the app language. Empty or
+ * invalid input is marked and not reported.
  * @param {string} label
  * @param {number} value
- * @param {function} onChange - Called with (number)
- * @param {number} [min]
- * @param {number} [max]
- * @param {number|string} [step='any']
+ * @param {function(number): void} onChange
+ * @param {{ lang?: string, hint?: string, integer?: boolean }} [field] - app language,
+ *   reason shown on invalid input, whole numbers (keyboard only); chart types pass
+ *   `this._numberField()`
  * @returns {HTMLElement}
  */
-export function edInlineNum(label, value, onChange, min, max, step) {
+export function edInlineNum(label, value, onChange, { lang = 'en', hint = '', integer = false } = {}) {
   const row = document.createElement('div');
   row.className = 'dmike-chart-ed-inline-row';
   const lbl = document.createElement('label');
   lbl.textContent = label;
-  const inp = document.createElement('input');
-  inp.type = 'number';
-  inp.value = value;
-  inp.step = step !== undefined ? step : 'any';
-  if (min !== undefined) inp.min = min;
-  if (max !== undefined) inp.max = max;
-  inp.addEventListener('change', () => onChange(Number(inp.value)));
+  const inp = numberInput(integer);
+  showNumber(inp, value, lang);
+  inp.addEventListener('change', () => {
+    const n = readNumber(inp);
+    const ok = n !== null && !Number.isNaN(n);
+    setInvalid(inp, ok ? null : hint);
+    if (!ok) return;
+    showNumber(inp, n, lang);
+    onChange(n);
+  });
   row.appendChild(lbl);
   row.appendChild(inp);
   return row;
@@ -723,10 +756,10 @@ export function edAxisLabelSection(config, onUpdate, t, onEdit, auto = {}, opts 
  * @param {function} t
  * @param {function} [onEdit] - (key, value) after a switch changed
  * @param {{
- *   fontSize?: boolean, openColorPicker?: function,
+ *   fontSize?: boolean, openColorPicker?: function, lang?: string,
  *   range?: { axes: { x: boolean, y: boolean }, onChange: function },
  *   format?: { caps: Object, onChange: function }
- * }} [opts] `range.axes` are the axes with a numeric range, `range.onChange`
+ * }} [opts] `lang` is the app language of the number fields; `range.axes` are the axes with a numeric range, `range.onChange`
  *   runs after `config.axisRange` changed; `format.caps` as described at
  *   `axisFormatRows`, `format.onChange` runs after `config.axisFormat` changed
  * @returns {HTMLElement|null}
@@ -736,7 +769,7 @@ export function edAxisTickSection(config, onUpdate, t, onEdit, opts = {}) {
     ? axisFormatRows(config, opts.format.onChange, t, opts.format.caps)
     : () => [];
   const rangeRows = opts.range
-    ? axisRangeRows(config, opts.range.onChange, t, opts.range.axes)
+    ? axisRangeRows(config, opts.range.onChange, t, opts.range.axes, opts.lang ?? 'en')
     : () => [];
   const rowsByAxis = { x: [...rangeRows('x'), ...formatRows('x')], y: [...rangeRows('y'), ...formatRows('y')] };
   const showAxis = (ax) => config[`categorical${ax.toUpperCase()}`] !== true || rowsByAxis[ax].length > 0;
@@ -810,16 +843,18 @@ function edTickStyleRow(config, onUpdate, t, pick) {
  * Build the chart section (first in the editor): the plot size — width and
  * height in px side by side in one row (100–4000, empty = auto) — the
  * "export only" checkbox and the background colour. A typed size is rounded
- * and clamped, and the input shows the stored value afterwards.
+ * and clamped, and the input shows the stored value afterwards; invalid text
+ * is marked and changes nothing.
  *
  * @param {{ chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, bgColor?: string|null }} config - Mutated in-place
  * @param {function} onChange - Called after a size edit
  * @param {function(Object): void} onBgChange - Called with `{ bgColor }` after a colour pick
  * @param {function} onOpenColorPicker - (event, currentColor, callback)
  * @param {function} t - Translator for `chart.editor.*` keys
+ * @param {string} [lang] - app language of the number fields
  * @returns {HTMLElement}
  */
-export function edChartSection(config, onChange, onBgChange, onOpenColorPicker, t) {
+export function edChartSection(config, onChange, onBgChange, onOpenColorPicker, t, lang = 'en') {
   const sec = edSection(t('chartSection'));
   sec.dataset.edSection = 'chart';
   const sizeRow = document.createElement('div');
@@ -827,21 +862,18 @@ export function edChartSection(config, onChange, onBgChange, onOpenColorPicker, 
   const sizeLbl = document.createElement('label');
   sizeLbl.textContent = t('plotSize');
   const input = (key) => {
-    const inp = document.createElement('input');
-    inp.type = 'number';
-    inp.min = String(CHART_SIZE_MIN);
-    inp.max = String(CHART_SIZE_MAX);
-    inp.step = '1';
+    const inp = numberInput(true);
     inp.placeholder = t('auto');
     inp.dataset.chartSize = key;
     inp.setAttribute('aria-label', t(key));
     inp.title = t(key);
-    const cur = normalizeChartSize(config[key]);
-    inp.value = cur === null ? '' : String(cur);
+    showNumber(inp, normalizeChartSize(config[key]), lang);
     inp.addEventListener('change', () => {
-      const next = normalizeChartSize(inp.value.trim());
-      config[key] = next;
-      inp.value = next === null ? '' : String(next);
+      const n = readNumber(inp);
+      setInvalid(inp, Number.isNaN(n) ? t('numberInvalid') : null, t(key));
+      if (Number.isNaN(n)) return;
+      config[key] = normalizeChartSize(n);
+      showNumber(inp, config[key], lang);
       onChange();
     });
     return inp;
@@ -878,16 +910,17 @@ export function edChartSection(config, onChange, onBgChange, onOpenColorPicker, 
  * "Min"/"Max" (full name `xMin` … as aria-label), on axes that allow a range
  * (`axes`). An empty field means automatic. Every edit replaces
  * `config.axisRange` with a new object (`null` once all fields are empty).
- * An axis with min >= max marks both its inputs invalid; ChartBase ignores
+ * Invalid text is marked and keeps the stored limit. An axis with min >= max marks both its inputs invalid; ChartBase ignores
  * that axis until it is fixed.
  *
  * @param {{ axisRange?: Object|null }} config - Mutated in-place
  * @param {function} onChange - Called after `config.axisRange` changed
  * @param {function} t
  * @param {{ x: boolean, y: boolean }} axes - Axes that get inputs
+ * @param {string} lang - app language
  * @returns {function('x'|'y'): HTMLElement[]} the row of an axis, empty when it allows no range
  */
-function axisRangeRows(config, onChange, t, axes) {
+function axisRangeRows(config, onChange, t, axes, lang) {
   const inputs = {};
 
   const markInvalid = () => {
@@ -897,8 +930,8 @@ function axisRangeRows(config, onChange, t, axes) {
       const bad = Number.isFinite(lo) && Number.isFinite(hi) && hi <= lo;
       for (const k of [`${a}Min`, `${a}Max`]) {
         if (!inputs[k]) continue;
-        inputs[k].classList.toggle('dmike-chart-ed-input--invalid', bad);
-        inputs[k].title = bad ? t('axisRangeInvalid') : '';
+        const unreadable = Number.isNaN(readNumber(inputs[k]));
+        setInvalid(inputs[k], unreadable ? t('numberInvalid') : bad ? t('axisRangeInvalid') : null);
       }
     }
   };
@@ -908,20 +941,18 @@ function axisRangeRows(config, onChange, t, axes) {
     r.className = 'dmike-chart-ed-inline-row';
     const lbl = document.createElement('label');
     lbl.textContent = t(key.endsWith('Min') ? 'rangeMin' : 'rangeMax');
-    const inp = document.createElement('input');
-    inp.type = 'number';
-    inp.step = 'any';
+    const inp = numberInput();
     inp.setAttribute('aria-label', t(key));
     inp.placeholder = t('auto');
     inp.dataset.axisRange = key;
-    const cur = config.axisRange?.[key];
-    inp.value = Number.isFinite(cur) ? String(cur) : '';
+    showNumber(inp, config.axisRange?.[key], lang);
     inp.addEventListener('change', () => {
+      const n = readNumber(inp);
+      if (Number.isNaN(n)) { markInvalid(); return; }
       const next = { ...(config.axisRange || {}) };
-      const raw = inp.value.trim();
-      const num = raw === '' ? NaN : Number(raw);
-      if (Number.isFinite(num)) next[key] = num;
-      else { delete next[key]; inp.value = ''; }
+      if (n === null) delete next[key];
+      else next[key] = n;
+      showNumber(inp, n, lang);
       config.axisRange = Object.keys(next).length ? next : null;
       markInvalid();
       onChange();
@@ -1119,9 +1150,11 @@ function edRefItemHeader(item, onDelete, callbacks, t, pickerOpts) {
  * @param {Array} refLines
  * @param {Object} callbacks - { onUpdate, onOpenColorPicker }
  * @param {function} t
+ * @param {string} [lang] - app language of the number fields
  * @returns {HTMLElement}
  */
-export function edRefLinesSection(refLines, callbacks, t) {
+export function edRefLinesSection(refLines, callbacks, t, lang = 'en') {
+  const field = { lang, hint: t('numberInvalid') };
   const sec = edSection(t('refLines'));
   sec.dataset.edSection = 'refLines';
 
@@ -1152,7 +1185,7 @@ export function edRefLinesSection(refLines, callbacks, t) {
         { value: 'v', label: `X (${t('vertical')})` },
         { value: 'h', label: `Y (${t('horizontal')})` },
       ], line.dir, (v) => { line.dir = v; callbacks.onUpdate(); }),
-      edInlineNum(t('value'), line.value, (v) => { line.value = v; callbacks.onUpdate(); }),
+      edInlineNum(t('value'), line.value, (v) => { line.value = v; callbacks.onUpdate(); }, field),
     ));
 
     item.appendChild(editor);
@@ -1273,9 +1306,11 @@ export function edMarkerSection(title, a, t, opts = {}) {
  * @param {Array} refAreas
  * @param {Object} callbacks - { onUpdate, onOpenColorPicker }
  * @param {function} t
+ * @param {string} [lang] - app language of the number fields
  * @returns {HTMLElement}
  */
-export function edRefAreasSection(refAreas, callbacks, t) {
+export function edRefAreasSection(refAreas, callbacks, t, lang = 'en') {
+  const field = { lang, hint: t('numberInvalid') };
   const sec = edSection(t('refAreas'));
   sec.dataset.edSection = 'refAreas';
 
@@ -1295,8 +1330,8 @@ export function edRefAreasSection(refAreas, callbacks, t) {
       { value: 'y', label: `Y (${t('horizontal')})` },
     ], area.dir, (v) => { area.dir = v; callbacks.onUpdate(); }));
     editor.appendChild(edPairRow(
-      edInlineNum(t('rangeMin'), area.min, (v) => { area.min = v; callbacks.onUpdate(); }),
-      edInlineNum(t('rangeMax'), area.max, (v) => { area.max = v; callbacks.onUpdate(); }),
+      edInlineNum(t('rangeMin'), area.min, (v) => { area.min = v; callbacks.onUpdate(); }, field),
+      edInlineNum(t('rangeMax'), area.max, (v) => { area.max = v; callbacks.onUpdate(); }, field),
     ));
 
     item.appendChild(editor);
