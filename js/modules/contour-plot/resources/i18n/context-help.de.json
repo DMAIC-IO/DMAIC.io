@@ -2,13 +2,13 @@
   "$schema": "../../../../../schemas/module-context-help.schema.json",
   "fields": {
     "modelType": {
-      "help": "Die Form der Antwortfläche. Quadratisch und „Linear + Interaktion“ rechnen beide mit z = β₀ + β₁·x + β₂·y + β₃·x² + β₄·y² + β₅·x·y und allen sechs Koeffizienten; der Unterschied liegt nur in der Bezeichnung der Auswahl. Bei „Eigene Formel“ gilt statt der Koeffizienten die Formel in x und y."
+      "help": "Die Form der Antwortfläche. „Quadratisch“ rechnet mit allen sechs Koeffizienten: z = β₀ + β₁·x + β₂·y + β₃·x² + β₄·y² + β₅·x·y. „Linear + Interaktion“ lässt die Quadrate weg: z = β₀ + β₁·x + β₂·y + β₅·x·y. Bei „Eigene Formel“ gilt statt der Koeffizienten die Formel in x und y."
     },
     "b": {
-      "help": "Die sechs Koeffizienten β₀…β₅ des Modells, bei eigener Formel ohne Wirkung; die Reihenfolge der Felder ist β₀ bis β₅. Es sind immer genau sechs Zahlen."
+      "help": "Die sechs Koeffizienten β₀…β₅ des Modells. Bei „Linear + Interaktion“ wirken nur β₀, β₁, β₂ und β₅; β₃ und β₄ bleiben gespeichert und gelten wieder bei „Quadratisch“. Bei eigener Formel sind alle ohne Wirkung. Es sind immer genau sechs Zahlen."
     },
     "customFormula": {
-      "help": "Die eigene Formel für z in den Variablen x und y. Erlaubt sind Zahlen, die Operatoren + − * / ^ und **, Klammern, Konstanten wie PI und E sowie Funktionen wie sin, cos, tan, exp, sqrt, abs, log (Basis 10), ln (natürlich), min, max und pow; ein Math.-Präfix ist optional, Winkel zählen im Bogenmaß. Eine ungültige Formel wird angenommen und unter der Formel gemeldet. Es gilt nur bei eigener Formel."
+      "help": "Die eigene Formel für z in den Variablen x und y. Erlaubt sind Zahlen, die Operatoren + − * / ^ und **, Klammern, Konstanten wie PI und E sowie Funktionen wie sin, cos, tan, exp, sqrt, abs, log (Basis 10), ln (natürlich), min, max und pow; ein Math.-Präfix ist optional, Winkel zählen im Bogenmaß. Eine ungültige Formel wird angenommen und unter der Formel gemeldet. Wo die Formel keinen gültigen Wert hat (etwa der Logarithmus einer negativen Zahl), bleibt die Fläche leer. Es gilt nur bei eigener Formel."
     },
     "xLabel": {
       "help": "Der Name des X-Faktors; er steht als Achsentitel und im Hinweis am Mauszeiger. Leer heißt „Faktor X“. Ein Achsentitel aus dem Diagramm-Editor geht vor."
@@ -30,6 +30,9 @@
     },
     "yMax": {
       "help": "Die obere Grenze der Y-Achse. Über dem Bereich von Y min bis Y max wird die Fläche gezeichnet und abgetastet. Y max muss größer als Y min sein, sonst wird der Wert abgewiesen. Soll der Bereich nach oben wandern, zuerst Y max setzen, dann Y min; nach unten umgekehrt."
+    },
+    "goal": {
+      "help": "Die Zielrichtung der Antwort: Maximieren sucht den größten Wert der Fläche, Minimieren den kleinsten. Die Karte „Optimum“ zeigt diesen Punkt und nennt die Richtung in Klammern; die Fläche selbst ändert sich nicht."
     },
     "datasets": {
       "help": "Die drei Spalten der Messpunkte, jede unter keys einzeln beschrieben. Sind alle drei gesetzt, zeigt das Diagramm die Messpunkte über der Fläche.",
@@ -62,13 +65,13 @@
       "help": "Die Felder, die bei der gewählten Modellform gelten: bei eigener Formel customFormula statt b."
     },
     "surface": {
-      "help": "Die Kennzahlen der ausgewerteten Fläche über dem Achsenbereich: kleinster und größter Wert, Spannweite und Optimum, jede Angabe unter keys einzeln beschrieben; null bei einem Fehler der eigenen Formel."
+      "help": "Die Kennzahlen der ausgewerteten Fläche über dem Achsenbereich: kleinster und größter Wert, Spannweite und Optimum, jede Angabe unter keys einzeln beschrieben. Punkte ohne gültigen Wert zählen nicht mit; null bei einem Fehler der eigenen Formel oder ohne einen einzigen gültigen Wert."
     },
     "dataPoints": {
       "help": "Die Messpunkte aus den drei Spalten, Zeile für Zeile gepaart; Zeilen ohne drei Zahlen fallen heraus. Leer, solange eine Spalte fehlt."
     },
     "surfaceGrid": {
-      "help": "Die abgetastete Fläche, aus der Diagramm, Infokarten, Legende und Tabellen-Export entstehen: das Raster mit kleinstem und größtem Wert und dem Optimum. Bei einem Fehler der eigenen Formel zählen die Werte als 0 (flache Fläche)."
+      "help": "Die abgetastete Fläche, aus der Diagramm, Infokarten, Legende und Tabellen-Export entstehen: das Raster mit kleinstem und größtem Wert und dem Optimum. Punkte ohne gültigen Wert sind Lücken; bei einem Fehler der eigenen Formel gibt es nur Lücken."
     },
     "chart": {
       "help": "Die Konfiguration des Konturdiagramms: Raster, Achsenbereiche, Messpunkte und die Vorgaben für Titel und Achsentitel, die der Diagramm-Editor überschreiben kann."
@@ -79,7 +82,7 @@
       "zMin": "Der kleinste Wert der Fläche. Die Fläche wird auf einem Raster aus 100 × 100 Punkten (Vorgabe; einstellbar im Diagrammeditor unter „Rasterauflösung“) über dem Achsenbereich ausgewertet; die Karte „Z Min“ zeigt den Wert.",
       "zMax": "Der größte Wert der Fläche auf demselben Raster; die Karte „Z Max“ zeigt den Wert.",
       "range": "Die Spannweite der Fläche, größter minus kleinster Wert (Z max − Z min); die Karte „Z-Spannweite“ zeigt sie und darunter die Zahl der Konturstufen.",
-      "optimum": "Der höchste Punkt des Rasters. Die Karte „Optimum (Max)“ zeigt seinen Wert und darunter sein x und y; bei gleich hohen Punkten zählt der erste in Rasterreihenfolge."
+      "optimum": "Der beste Punkt des Rasters: bei „Maximieren“ der höchste, bei „Minimieren“ der niedrigste. Die Karte „Optimum (Max)“ oder „Optimum (Min)“ zeigt seinen Wert und darunter sein x und y; bei gleich guten Punkten zählt der erste in Rasterreihenfolge."
     },
     "SurfacePoint": {
       "x": "Der X-Wert des Punkts auf dem Raster.",

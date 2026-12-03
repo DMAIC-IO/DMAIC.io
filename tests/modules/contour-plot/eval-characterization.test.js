@@ -1,7 +1,7 @@
 /**
  * CHARACTERIZATION suite — pins the contour _evalModel contract: the custom
  * branch evaluates via domain/formula.evalFormula (whitelisted Math.* +
- * bare names, bad formula → 0); the polynomial branch is the b[] expansion.
+ * bare names, bad formula → null); the polynomial branch is the b[] expansion.
  */
 
 import { suite, test, assertEqual, assertAlmostEqual } from '../../test-utils.js';
@@ -20,9 +20,9 @@ suite('char: contour _evalModel — custom formula', () => {
   });
   test('Math.* in scope: Math.sin(π/2) ≈ 1', () =>
     assertAlmostEqual(evalFormula('Math.sin(x)', Math.PI / 2, 0), 1, 1e-9));
-  test('empty formula → 0', () => assertEqual(evalFormula('', 1, 2), 0));
-  test('syntax-error formula → 0', () => assertEqual(evalFormula('x +* y', 1, 2), 0));
-  test('unknown identifier → 0', () => assertEqual(evalFormula('zzz', 1, 2), 0));
+  test('empty formula → null', () => assertEqual(evalFormula('', 1, 2), null));
+  test('syntax-error formula → null', () => assertEqual(evalFormula('x +* y', 1, 2), null));
+  test('unknown identifier → null', () => assertEqual(evalFormula('zzz', 1, 2), null));
 });
 
 suite('char: contour _evalModel — polynomial branch (unchanged)', () => {

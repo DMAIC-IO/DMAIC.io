@@ -24,11 +24,15 @@ suite('contour-plot formula — evalFormula', () => {
   test('bare constant pi', () => assertAlmostEqual(evalFormula('pi', 0, 0), Math.PI, 1e-12));
   test('gaussian Math.exp(-x*x-y*y)', () =>
     assertAlmostEqual(evalFormula('Math.exp(-x*x - y*y)', 0, 0), 1, 1e-12));
-  test('unknown Math.foo → 0 (safety net)', () => assertEqual(evalFormula('Math.foo(x)', 1, 1), 0));
-  test('empty → 0', () => assertEqual(evalFormula('', 1, 2), 0));
-  test('syntax error → 0', () => assertEqual(evalFormula('x +* y', 1, 2), 0));
-  test('non-finite (1/0) → Infinity passes through as number', () =>
-    assertEqual(evalFormula('1/0', 1, 1), Infinity));
+  test('unknown Math.foo → null (no value)', () => assertEqual(evalFormula('Math.foo(x)', 1, 1), null));
+  test('empty → null', () => assertEqual(evalFormula('', 1, 2), null));
+  test('syntax error → null', () => assertEqual(evalFormula('x +* y', 1, 2), null));
+  test('NaN → null', () => assertEqual(evalFormula('log(x)', -1, 1), null));
+  test('±Infinity → null', () => {
+    assertEqual(evalFormula('1/0', 1, 1), null);
+    assertEqual(evalFormula('ln(x)', 0, 1), null);
+  });
+  test('a valid 0 stays 0', () => assertEqual(evalFormula('x - y', 1, 1), 0));
 });
 
 suite('contour-plot formula — validateFormula', () => {

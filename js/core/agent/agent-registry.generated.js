@@ -2134,6 +2134,11 @@ export const AGENT_REGISTRY = {
         "help": "",
         "bulk": false
       },
+      "goal": {
+        "type": "'max'|'min'",
+        "help": "",
+        "bulk": false
+      },
       "datasets": {
         "type": "Array<{ x: { instanceId: string, sheetId?: string, columnId: string }|null, y: { instanceId: string, sheetId?: string, columnId: string }|null, z: { instanceId: string, sheetId?: string, columnId: string }|null }>",
         "help": "",
@@ -2201,7 +2206,7 @@ export const AGENT_REGISTRY = {
           },
           "optimum": {
             "type": "SurfacePoint",
-            "help": "Lage des größten Werts",
+            "help": "Lage des größten oder kleinsten Werts, je nach Zielrichtung",
             "keysOf": "SurfacePoint",
             "keys": {
               "x": {
@@ -2259,6 +2264,7 @@ export const AGENT_REGISTRY = {
       "xMax",
       "yMin",
       "yMax",
+      "goal",
       "datasets"
     ],
     "invariants": [

@@ -83,7 +83,7 @@
             "Weite Konturlinien = flacher Gradient (geringer Einfluss)",
             "Geschlossene Konturen = lokales Optimum (Maximum oder Minimum)",
             "Sattelpunkt: Konturen kreuzen sich — kein echtes Extremum",
-            "Das Optimum wird aus dem Raster abgelesen und als «Optimum (Max)» angezeigt"
+            "Das Optimum wird aus dem Raster abgelesen: je nach Zielrichtung der größte («Optimum (Max)») oder der kleinste Wert («Optimum (Min)»)"
           ]
         },
         {

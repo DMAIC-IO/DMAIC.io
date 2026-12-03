@@ -11,10 +11,13 @@ import contourChart from '../../../widgets/contour-chart/schema.js';
 import { validateFormula } from './formula.js';
 import { readColumn } from '../../../core/source-columns.js';
 import { sampleSurface } from './surface.js';
-import { from0 } from './migrations.js';
+import { from0, from1_0 } from './migrations.js';
 
 /** @type {readonly ('quadratic'|'interaction'|'custom')[]} */
 export const MODEL_TYPES = Object.freeze(['quadratic', 'interaction', 'custom']);
+
+/** @type {readonly ('max'|'min')[]} */
+export const GOALS = Object.freeze(['max', 'min']);
 
 /**
  * @typedef {object} SurfacePoint
@@ -28,7 +31,7 @@ export const MODEL_TYPES = Object.freeze(['quadratic', 'interaction', 'custom'])
  * @property {number} zMin  kleinster Wert
  * @property {number} zMax  größter Wert
  * @property {number} range  Spannweite zMax − zMin
- * @property {SurfacePoint} optimum  Lage des größten Werts
+ * @property {SurfacePoint} optimum  Lage des größten oder kleinsten Werts, je nach Zielrichtung
  */
 
 /**
@@ -45,8 +48,8 @@ export const MODEL_TYPES = Object.freeze(['quadratic', 'interaction', 'custom'])
  */
 
 export class State extends defineModel({
-  version: '1.0',
-  migrations: { '0→1.0': from0 },
+  version: '1.1',
+  migrations: { '0→1.0': from0, '1.0→1.1': from1_0 },
   fields: {
     modelType: oneOf(['quadratic', 'interaction', 'custom'], { default: 'quadratic' }),
     b: list(number(), { default: [50, 8, 5, -3, -2, 1.5] }),
@@ -58,6 +61,7 @@ export class State extends defineModel({
     xMax: number({ default: 3 }),
     yMin: number({ default: -3 }),
     yMax: number({ default: 3 }),
+    goal: oneOf(['max', 'min'], { default: 'max' }),
     datasets: datasets({
       x: columnRef({ types: ['numeric'] }),
       y: columnRef({ types: ['numeric'] }),
@@ -91,12 +95,12 @@ export class State extends defineModel({
      */
     activeParams() {
       return ['modelType', this.modelType === 'custom' ? 'customFormula' : 'b',
-        'xLabel', 'yLabel', 'zLabel', 'xMin', 'xMax', 'yMin', 'yMax', 'datasets'];
+        'xLabel', 'yLabel', 'zLabel', 'xMin', 'xMax', 'yMin', 'yMax', 'goal', 'datasets'];
     },
     /**
      * Kennzahlen der abgetasteten Fläche (Rasterauflösung der
      * Editor-Einstellungen); null bei einem Fehler der eigenen Formel oder
-     * wenn die Fläche keine endlichen Grenzen hat.
+     * wenn die Fläche keinen gültigen Wert hat.
      *
      * @param {import('../../../core/source-reader.js').Source} _src Leser des Arbeitsblatts
      * @param {{ formulaError: FormulaError|null }} d
@@ -105,9 +109,9 @@ export class State extends defineModel({
      */
     surface(_src, d) {
       if (d.formulaError) return null;
-      const { zMin, zMax, optimum } = sampleSurface(this);
-      if (!Number.isFinite(zMin) || !Number.isFinite(zMax)) return null;
-      return { zMin, zMax, range: zMax - zMin, optimum };
+      const s = sampleSurface(this);
+      if (s.optimum === null) return null;
+      return { zMin: s.zMin, zMax: s.zMax, range: s.zMax - s.zMin, optimum: s.optimum };
     },
     /**
      * Die Messpunkte aus den drei Spalten: nur Zeilen mit drei endlichen

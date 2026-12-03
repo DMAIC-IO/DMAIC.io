@@ -48,14 +48,14 @@ const CONSTANTS = { ...BARE_CONSTS, ...MATH_CONSTS };
  * @param {string} formula
  * @param {number} x
  * @param {number} y
- * @returns {number} a finite number, or 0 on any error / NaN result.
+ * @returns {number|null} a finite number, or null on any error, NaN or ±Infinity.
  */
 export function evalFormula(formula, x, y) {
   try {
     const v = evalExpr(formula, { functions: FUNCTIONS, constants: CONSTANTS, variables: { x, y } });
-    return (typeof v === 'number' && !isNaN(v)) ? v : 0;
+    return Number.isFinite(v) ? v : null;
   } catch {
-    return 0;
+    return null;
   }
 }
 

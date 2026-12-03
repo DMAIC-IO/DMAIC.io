@@ -11,7 +11,7 @@ import { CONTOUR_DEFAULTS } from '../../../core/chart/contour-defaults.js';
 import { legendModel } from '../../../core/chart/color-legend.js';
 
 /** @typedef {(key: string, params?: Record<string, unknown>) => string} T */
-/** @typedef {{ grid: number[][], zMin: number, zMax: number, optimum: { x: number, y: number, z: number } }} SurfaceGrid */
+/** @typedef {import('../domain/surface.js').SurfaceGrid} SurfaceGrid */
 
 /** Textschlüssel je Fehlerart der Formel. */
 const FORMULA_ERROR_KEY = {
@@ -57,7 +57,20 @@ export function levelCount(edits) {
 }
 
 /**
- * Texte der vier Infokarten.
+ * Die Meldung an Stelle der Fläche: der Fehler der Formel, sonst der Hinweis
+ * auf fehlende gültige Werte; leer, solange es eine Fläche gibt.
+ * @param {SurfaceGrid} s
+ * @param {{ code: string, token?: string }|null} err
+ * @param {T} t
+ * @returns {string}
+ */
+export function surfaceMessage(s, err, t) {
+  if (s.optimum !== null) return '';
+  return formulaErrorText(err, t) || t('noValidValues');
+}
+
+/**
+ * Texte der vier Infokarten; leer ohne gültigen Wert.
  * @param {SurfaceGrid} s
  * @param {number} levels Zahl der Konturstufen
  * @param {T} t
@@ -65,26 +78,28 @@ export function levelCount(edits) {
  * @returns {{ zMin: string, zMax: string, range: string, rangeSub: string, opt: string, optPos: string }}
  */
 export function surfaceInfo(s, levels, t, lang) {
+  if (s.optimum === null) return { zMin: '', zMax: '', range: '', rangeSub: '', opt: '', optPos: '' };
   const f = (/** @type {number} */ v) => formatNumber(v, lang, { decimals: 2 });
   return {
     zMin: f(s.zMin),
     zMax: f(s.zMax),
     range: f(s.zMax - s.zMin),
     rangeSub: `${levels} ${t('levels')}`,
-    opt: f(s.zMax),
+    opt: f(s.optimum.z),
     optPos: `x=${f(s.optimum.x)}, y=${f(s.optimum.y)}`,
   };
 }
 
 /**
- * Die Farblegende.
+ * Die Farblegende; `null` ohne gültigen Wert.
  * @param {SurfaceGrid} s
  * @param {{ numLevels?: number, colorScheme?: string }|undefined} edits
  * @param {T} t
  * @param {string} lang
- * @returns {{ title: string, items: { color: string, value: string }[] }}
+ * @returns {{ title: string, items: { color: string, value: string }[] }|null}
  */
 export function legendView(s, edits, t, lang) {
+  if (s.optimum === null) return null;
   const scheme = edits?.colorScheme ?? CONTOUR_DEFAULTS.colorScheme;
   return legendModel(s.zMin, s.zMax, levelCount(edits), scheme, getColor, t('legend'),
     (v) => formatNumber(v, lang, { decimals: 1 }));
@@ -93,7 +108,7 @@ export function legendView(s, edits, t, lang) {
 /**
  * Konfiguration des Diagramms. Titel und Achsentitel sind Vorgaben, die die
  * Editor-Einstellungen überschreiben; Messpunkte zeigt das Diagramm, sobald
- * alle drei Spalten gesetzt sind. Nicht endliche Werte gehen als Lücke ein.
+ * alle drei Spalten gesetzt sind. Lücken des Rasters bleiben im Diagramm leer.
  * @param {SurfaceGrid} s
  * @param {{ xLabel: string, yLabel: string, zLabel: string, xMin: number, xMax: number, yMin: number, yMax: number,
  *   datasets: Array<{ x: object|null, y: object|null, z: object|null }> }} m
@@ -106,7 +121,7 @@ export function chartConfig(s, m, points, t) {
   const row = m.datasets[0];
   const allColumns = Boolean(row?.x && row?.y && row?.z);
   return {
-    grid: s.grid.map((r) => r.map((z) => (Number.isFinite(z) ? z : null))),
+    grid: s.grid,
     xRange: [m.xMin, m.xMax],
     yRange: [m.yMin, m.yMax],
     zLabel,
@@ -121,17 +136,18 @@ export function chartConfig(s, m, points, t) {
 
 /**
  * Zeilen des Tabellen-Exports: Kopf x, y, z, dann je Rasterpunkt eine Zeile
- * mit vier Nachkommastellen, Zeile für Zeile von oben (y = yMax).
+ * mit vier Nachkommastellen, Zeile für Zeile von oben (y = yMax); z einer
+ * Lücke bleibt leer.
  * @param {SurfaceGrid} s
  * @param {{ xMin: number, xMax: number, yMin: number, yMax: number }} range
- * @returns {(string|number)[][]}
+ * @returns {(string|number|null)[][]}
  */
 export function surfaceTable(s, range) {
-  /** @type {(string|number)[][]} */
+  /** @type {(string|number|null)[][]} */
   const rows = [['x', 'y', 'z']];
   const { xMin, xMax, yMin, yMax } = range;
   const res = s.grid.length;
-  const r4 = (/** @type {number} */ v) => (Number.isFinite(v) ? roundTo(v, 4) : v);
+  const r4 = (/** @type {number|null} */ v) => (v === null ? null : roundTo(v, 4));
   for (let j = 0; j < res; j++) {
     for (let i = 0; i < res; i++) {
       const x = xMin + (xMax - xMin) * i / (res - 1);

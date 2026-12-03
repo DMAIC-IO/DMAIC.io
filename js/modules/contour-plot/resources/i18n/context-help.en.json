@@ -2,13 +2,13 @@
   "$schema": "../../../../../schemas/module-context-help.schema.json",
   "fields": {
     "modelType": {
-      "help": "The form of the response surface. Quadratic and \"Linear + interaction\" both compute z = β₀ + β₁·x + β₂·y + β₃·x² + β₄·y² + β₅·x·y with all six coefficients; the only difference is the name of the choice. With \"Custom formula\" the formula in x and y applies instead of the coefficients."
+      "help": "The form of the response surface. \"Quadratic\" computes with all six coefficients: z = β₀ + β₁·x + β₂·y + β₃·x² + β₄·y² + β₅·x·y. \"Linear + Interaction\" leaves out the squares: z = β₀ + β₁·x + β₂·y + β₅·x·y. With \"Custom formula\" the formula in x and y applies instead of the coefficients."
     },
     "b": {
-      "help": "The six coefficients β₀…β₅ of the model, without effect with a custom formula; the fields run from β₀ to β₅. There are always exactly six numbers."
+      "help": "The six coefficients β₀…β₅ of the model. With \"Linear + Interaction\" only β₀, β₁, β₂ and β₅ have an effect; β₃ and β₄ stay stored and apply again with \"Quadratic\". With a custom formula none has an effect. There are always exactly six numbers."
     },
     "customFormula": {
-      "help": "The own formula for z in the variables x and y. Allowed are numbers, the operators + − * / ^ and **, parentheses, constants such as PI and E, and functions such as sin, cos, tan, exp, sqrt, abs, log (base 10), ln (natural), min, max and pow; a Math. prefix is optional, angles are in radians. An invalid formula is accepted and reported below the formula. It applies only with a custom formula."
+      "help": "The own formula for z in the variables x and y. Allowed are numbers, the operators + − * / ^ and **, parentheses, constants such as PI and E, and functions such as sin, cos, tan, exp, sqrt, abs, log (base 10), ln (natural), min, max and pow; a Math. prefix is optional, angles are in radians. An invalid formula is accepted and reported below the formula. Where the formula has no valid value (such as the logarithm of a negative number), the surface stays empty. It applies only with a custom formula."
     },
     "xLabel": {
       "help": "The name of the X factor; it appears as the axis title and in the hint at the pointer. Empty means \"Factor X\". An axis title from the chart editor takes precedence."
@@ -30,6 +30,9 @@
     },
     "yMax": {
       "help": "The upper end of the Y axis. The surface is drawn and sampled over the range from Y min to Y max. Y max must be greater than Y min, otherwise the value is rejected. To move the range upward, set Y max first and then Y min; to move it downward, the other way round."
+    },
+    "goal": {
+      "help": "The goal for the response: Maximise looks for the largest value of the surface, Minimise for the smallest. The \"Optimum\" card shows this point and names the direction in parentheses; the surface itself does not change."
     },
     "datasets": {
       "help": "The three columns of the measured points, each described individually under keys. With all three set, the chart shows the measured points over the surface.",
@@ -62,13 +65,13 @@
       "help": "The fields that apply to the chosen model form: with a custom formula customFormula instead of b."
     },
     "surface": {
-      "help": "The figures of the evaluated surface over the axis range: smallest and largest value, range and optimum, each described individually under keys; null with an error in the custom formula."
+      "help": "The figures of the evaluated surface over the axis range: smallest and largest value, range and optimum, each described individually under keys. Points without a valid value do not count; null with an error in the custom formula or without a single valid value."
     },
     "dataPoints": {
       "help": "The measured points from the three columns, paired row by row; rows without three numbers are left out. Empty while a column is missing."
     },
     "surfaceGrid": {
-      "help": "The sampled surface the chart, the cards, the legend and the table export are built from: the grid with the smallest and largest value and the optimum. With an error in the custom formula the values count as 0 (a flat surface)."
+      "help": "The sampled surface the chart, the cards, the legend and the table export are built from: the grid with the smallest and largest value and the optimum. Points without a valid value are gaps; with an error in the custom formula there are only gaps."
     },
     "chart": {
       "help": "The configuration of the contour chart: grid, axis ranges, measured points and the defaults for the title and axis titles, which the chart editor can override."
@@ -79,7 +82,7 @@
       "zMin": "The smallest value of the surface. The surface is evaluated on a grid of 100 × 100 points (default; adjustable in the chart editor under \"Grid resolution\") over the axis range; the \"Z Min\" card shows the value.",
       "zMax": "The largest value of the surface on the same grid; the \"Z Max\" card shows the value.",
       "range": "The range of the surface, largest minus smallest value (Z max − Z min); the \"Z Range\" card shows it and below it the number of contour levels.",
-      "optimum": "The highest point of the grid. The \"Optimum (Max)\" card shows its value and below it its x and y; with equally high points the first in grid order counts."
+      "optimum": "The best point of the grid: the highest with \"Maximise\", the lowest with \"Minimise\". The \"Optimum (Max)\" or \"Optimum (Min)\" card shows its value and below it its x and y; with equally good points the first in grid order counts."
     },
     "SurfacePoint": {
       "x": "The X value of the point on the grid.",

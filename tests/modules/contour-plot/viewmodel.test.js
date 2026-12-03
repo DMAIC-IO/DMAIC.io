@@ -41,10 +41,11 @@ function ensureTemplate() {
   const tpl = document.createElement('template');
   tpl.setAttribute('data-tpl', TPL_KEY);
   tpl.innerHTML = '<div class="contour" x-data="contourPlot">'
-    + '<template x-for="(v, i) in model.b" :key="i"><input :data-ref="\'b\' + i" :value="coefficientText(i)" @change="coefficientChanged(i, $event)"></template>'
+    + '<template x-for="i in coefficientIndexes" :key="i"><input :data-ref="\'b\' + i" :value="coefficientText(i)" @change="coefficientChanged(i, $event)"></template>'
     + '<input data-ref="zLabel" x-model="model.zLabel" :placeholder="t(\'zLabelDefault\')">'
     + '<p data-ref="formula-error" x-show="formulaErrorText" x-text="formulaErrorText"></p>'
     + '<div data-ref="infoRangeSub" x-text="info.rangeSub"></div>'
+    + '<p data-ref="surface-message" x-text="surfaceMessage"></p>'
     + '<div data-ref="infoZmax" x-text="info.zMax"></div>'
     + '<div data-ref="legend" x-widget="color-legend" x-widget-legend="legend"></div>'
     + '<div data-ref="chart-wrap" style="width: 700px; height: 520px">'
@@ -252,16 +253,70 @@ suite('contour-plot: Viewmodel im Browser', () => {
     assertTrue(h.vm().legend.items.every((it) => !/NaN/.test(it.value)), JSON.stringify(h.vm().legend.items));
   });
 
-  test('Formelfehler foo(x): Diagramm bleibt (flache Fläche), Fehlertext sichtbar, read().surface null', async () => {
+  test('Formelfehler foo(x): keine Fläche, keine Legende, Meldung mit dem Grund, read().surface null', async () => {
     const h = await mount(null);
     setFields(h.vm().model, { modelType: 'custom', customFormula: 'foo(x)' });
     await settle();
-    assertTrue(h.host().querySelector('svg') !== null, 'kein SVG');
-    assertTrue(h.image() !== null, 'kein Rasterbild');
+    assertEqual(h.vm().hasSurface, false);
+    assertEqual(h.image(), null);
+    assertEqual(h.lines(), 0);
     assertEqual(h.text('formula-error'), 'formulaErrFn');
+    assertEqual(h.text('surface-message'), 'formulaErrFn');
     assertEqual(h.vm().read().surface, null);
-    assertEqual(h.vm().info.zMax, '0,00');
-    assertEqual(h.vm().legend.items.length, 10);
+    assertEqual(h.vm().info.zMax, '');
+    assertEqual(h.vm().legend, null);
+  });
+
+  test('gültige Formel ohne gültigen Wert: eigene Meldung; danach wieder eine Fläche', async () => {
+    const h = await mount(null);
+    setFields(h.vm().model, { modelType: 'custom', customFormula: 'sqrt(-1)' });
+    await settle();
+    assertEqual(h.vm().formulaErrorText, '');
+    assertEqual(h.text('surface-message'), 'noValidValues');
+    h.vm().model.customFormula = 'x';
+    await settle();
+    assertEqual(h.text('surface-message'), '');
+    assertTrue(h.image() !== null, 'kein Rasterbild');
+  });
+
+  test('Lücken: Tabelle mit leerem z, Karten nur aus gültigen Werten', async () => {
+    const h = await mount(null);
+    setFields(h.vm().model, { modelType: 'custom', customFormula: 'sqrt(x)', xMin: -4, xMax: 4 });
+    await settle();
+    assertEqual(h.vm().info.zMax, '2,00');
+    const ui = h.vm()._ui;
+    const rows = await ui.exports.table.call(ui.component);
+    assertDeepEqual(rows[1], [-4, 3, null]);
+    assertDeepEqual(rows[100], [4, 3, 2]);
+  });
+
+  test('goal min: die Karte zeigt das Minimum mit seiner Beschriftung', async () => {
+    const h = await mount(null);
+    h.vm().model.b = [0, 1, 0, 0, 0, 0];
+    await settle();
+    assertEqual(h.vm().optimumLabel, 'optimumMax');
+    assertEqual(h.vm().info.opt, '3,00');
+    h.vm().model.goal = 'min';
+    await settle();
+    assertEqual(h.vm().optimumLabel, 'optimumMin');
+    assertEqual(h.vm().info.opt, h.vm().info.zMin);
+    assertEqual(h.vm().info.optPos.endsWith('y=3,00'), true);
+  });
+
+  test('interaction: vier Koeffizientenfelder; β₃ und β₄ bleiben gespeichert', async () => {
+    const h = await mount(null);
+    h.vm().model.modelType = 'interaction';
+    await settle();
+    const refs = [...h.container.querySelectorAll('input[data-ref^="b"]')].map((el) => el.getAttribute('data-ref'));
+    assertDeepEqual(refs, ['b0', 'b1', 'b2', 'b5']);
+    const b5 = /** @type {HTMLInputElement} */ (h.container.querySelector('[data-ref="b5"]'));
+    b5.value = '7';
+    b5.dispatchEvent(new Event('change'));
+    await settle();
+    assertDeepEqual(h.vm().model.b, [50, 8, 5, -3, -2, 7]);
+    h.vm().model.modelType = 'quadratic';
+    await settle();
+    assertEqual(h.container.querySelector('[data-ref="b3"]').value, '-3');
   });
 
   test('leerer z-Name: Platzhalter ist der übersetzte Rückfall und folgt der Sprache', async () => {

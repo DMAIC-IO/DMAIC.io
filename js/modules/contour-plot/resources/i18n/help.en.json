@@ -83,7 +83,7 @@
             "Widely spaced contour lines = flat gradient (weak influence)",
             "Closed contours = local optimum (maximum or minimum)",
             "Saddle point: Contours cross — no true extremum",
-            "The optimum is read from the grid and shown as \"Optimum (Max)\""
+            "The optimum is read from the grid: depending on the goal the largest (\"Optimum (Max)\") or the smallest value (\"Optimum (Min)\")"
           ]
         },
         {

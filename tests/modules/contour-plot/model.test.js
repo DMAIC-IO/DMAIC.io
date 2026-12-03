@@ -1,7 +1,7 @@
 import { suite, test, assert, assertEqual, assertDeepEqual, assertClose } from '../../test-utils.js';
 import { State, MODEL_TYPES } from '../../../js/modules/contour-plot/domain/model.js';
 import { setFields } from '../../../js/core/model.js';
-import { from0 } from '../../../js/modules/contour-plot/domain/migrations.js';
+import { from0, from1_0 } from '../../../js/modules/contour-plot/domain/migrations.js';
 import { scanSurface, evalModel, sampleSurface } from '../../../js/modules/contour-plot/domain/surface.js';
 import { storedSource } from '../../helpers/stored-source.js';
 import { spySource } from '../../helpers/sheet-source.js';
@@ -44,6 +44,7 @@ suite('contour-plot Model — Vorgaben', () => {
     assertDeepEqual(m.chartEdits, {});
     assertEqual(m.exampleWorksheetId, null);
     assertEqual(m.hasContent(), true);
+    assertEqual(m.goal, 'max');
   });
 
   test('die Modellformen im Schema sind MODEL_TYPES', () => {
@@ -182,6 +183,54 @@ suite('contour-plot Migration', () => {
   });
 });
 
+suite('contour-plot Migration 1.0→1.1', () => {
+  const stored = (over) => ({ _schema: { version: '1.0' }, modelType: 'interaction', b: [1, 2, 3, 0, 0, 6], ...over });
+
+  // x = 2, y = 3: 1 + 4 + 9 + b3·4 + b4·9 + 36, wie die alte Form rechnete.
+  test('interaction mit β₃ oder β₄ wird quadratic: dieselbe Fläche wie vorher', () => {
+    for (const [b, z] of [[[1, 2, 3, 4, 0, 6], 66], [[1, 2, 3, 0, 5, 6], 95], [[1, 2, 3, 4, 5, 6], 111]]) {
+      const m = State.fromJSON(stored({ b }));
+      assertEqual(m.modelType, 'quadratic');
+      assertDeepEqual(m.b, b);
+      assertEqual(evalModel(m, 2, 3), z);
+    }
+  });
+
+  test('interaction ohne quadratische Anteile bleibt interaction', () => {
+    const m = State.fromJSON(stored({}));
+    assertEqual(m.modelType, 'interaction');
+    assertDeepEqual(m.b, [1, 2, 3, 0, 0, 6]);
+  });
+
+  test('quadratic und custom bleiben; goal fehlt und wird max', () => {
+    for (const modelType of ['quadratic', 'custom']) {
+      const m = State.fromJSON(stored({ modelType, b: [1, 2, 3, 4, 5, 6] }));
+      assertEqual(m.modelType, modelType);
+      assertEqual(m.goal, 'max');
+    }
+  });
+
+  test('Altform ohne _schema läuft durch beide Schritte, auch ohne b (Vorgaben mit β₃ und β₄)', () => {
+    assertEqual(State.fromJSON({ model: 'interaction', b: [1, 2, 3, 4, 0, 0] }).modelType, 'quadratic');
+    assertEqual(State.fromJSON({ model: 'interaction', b: [1, 2, 3] }).modelType, 'interaction');
+    assertEqual(State.fromJSON({ model: 'interaction' }).modelType, 'quadratic');
+  });
+
+  test('neuer Stand: interaction mit β₃ bleibt beim Speichern und Laden interaction', () => {
+    const m = new State();
+    m.modelType = 'interaction';
+    const again = State.fromJSON(m.toJSON());
+    assertEqual(again.modelType, 'interaction');
+    assertDeepEqual(again.b, DEFAULT_B);
+  });
+
+  test('der Schritt ändert seine Eingabe nicht', () => {
+    const json = stored({ b: [1, 2, 3, 4, 5, 6] });
+    assertEqual(from1_0(json).modelType, 'quadratic');
+    assertEqual(json.modelType, 'interaction');
+  });
+});
+
 suite('contour-plot Model — Ableitungen', () => {
   test('activeParams: quadratic mit b, custom mit customFormula', () => {
     const m = new State();
@@ -192,7 +241,7 @@ suite('contour-plot Model — Ableitungen', () => {
     const c = evaluateDerived(m, null, ['activeParams']).activeParams;
     assert(c.includes('customFormula'), 'customFormula');
     assert(!c.includes('b'), 'b');
-    assertDeepEqual(c, ['modelType', 'customFormula', 'xLabel', 'yLabel', 'zLabel', 'xMin', 'xMax', 'yMin', 'yMax', 'datasets']);
+    assertDeepEqual(c, ['modelType', 'customFormula', 'xLabel', 'yLabel', 'zLabel', 'xMin', 'xMax', 'yMin', 'yMax', 'goal', 'datasets']);
   });
 
   test('formulaError: unbekannte Funktion bei custom, null bei quadratic', () => {
@@ -229,24 +278,41 @@ suite('contour-plot Model — Ableitungen', () => {
     assertEqual(evaluateDerived(m, null, ['surface']).surface, null);
   });
 
-  test('sampleSurface tastet auch bei Formelfehler ab (Fläche 0), in der Auflösung der Einstellungen', () => {
+  test('sampleSurface bei Formelfehler: nur Lücken, in der Auflösung der Einstellungen', () => {
     const m = new State();
     m.modelType = 'custom';
     m.customFormula = 'foo(x)';
     m.chartEdits = { gridRes: 40 };
     const g = sampleSurface(m);
     assertEqual(g.grid.length, 40);
-    assertEqual(g.zMin, 0);
-    assertEqual(g.zMax, 0);
+    assert(g.grid.flat().every((z) => z === null), 'nur Lücken');
+    assertEqual(g.zMin, null);
+    assertEqual(g.zMax, null);
+    assertEqual(g.optimum, null);
   });
 
-  test('evalModel: interaction rechnet wie quadratic, custom über die Formel', () => {
-    const b = [1, 2, 3, 4, 5, 6];
-    const poly = 1 + 2 * 2 + 3 * 3 + 4 * 4 + 5 * 9 + 6 * 6;
-    assertEqual(evalModel({ modelType: 'quadratic', b, customFormula: '' }, 2, 3), poly);
-    assertEqual(evalModel({ modelType: 'interaction', b, customFormula: '' }, 2, 3), poly);
-    assertEqual(evalModel({ modelType: 'custom', b, customFormula: 'x*y' }, 2, 3), 6);
-    assertEqual(evalModel({ modelType: 'custom', b, customFormula: 'foo(x)' }, 2, 3), 0);
+  test('surface lässt ungültige Werte aus; ohne gültigen Wert null', () => {
+    const m = new State();
+    setFields(m, { modelType: 'custom', customFormula: 'sqrt(x)', xMin: -4, xMax: 4 });
+    const s = evaluateDerived(m, null, ['formulaError', 'surface']);
+    assertEqual(s.formulaError, null);
+    assertEqual(s.surface.zMax, 2);
+    assert(s.surface.zMin > 0, 'zMin stammt aus einem gültigen Punkt');
+    m.customFormula = 'sqrt(-1)';
+    const none = evaluateDerived(m, null, ['formulaError', 'surface']);
+    assertEqual(none.formulaError, null);
+    assertEqual(none.surface, null);
+  });
+
+  // z = x über −3 bis 3: der größte Wert liegt am rechten, der kleinste am linken Rand.
+  test('surface.optimum folgt goal', () => {
+    const m = new State();
+    m.b = [0, 1, 0, 0, 0, 0];
+    assertDeepEqual(evaluateDerived(m, null, ['surface']).surface.optimum, { x: 3, y: 3, z: 3 });
+    m.goal = 'min';
+    const s = evaluateDerived(m, null, ['surface']).surface;
+    assertDeepEqual(s.optimum, { x: -3, y: 3, z: -3 });
+    assertEqual(s.zMax, 3);
   });
 
   test('dataPoints: nur Zeilen mit drei endlichen Zahlen', () => {

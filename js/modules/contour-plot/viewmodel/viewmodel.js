@@ -2,8 +2,8 @@
  * D.Mike — Konturdiagramm: Viewmodel.
  *
  * `computed surfaceGrid` tastet die Fläche einmal ab, für Diagramm,
- * Infokarten, Legende und Export — auch bei einem Fehler der eigenen Formel
- * (flache Fläche 0, der Fehlertext steht daneben). Die Ableitung `surface`
+ * Infokarten, Legende und Export. Ohne gültigen Wert steht an ihrer Stelle
+ * eine Meldung (`surfaceMessage`). Die Ableitung `surface`
  * des Models liefert dem Agenten nur die Kennzahlen. `computed chart` ist die
  * Konfiguration des Diagramm-Widgets `contour-chart`, die Messpunkte kommen
  * aus der Ableitung `dataPoints`.
@@ -13,14 +13,17 @@ import { setFields } from '../../../core/model.js';
 import { formatNumber, parseNumber } from '../../../core/number-format.js';
 import { markRejection, clearRejection } from '../../../core/param-input.js';
 import descriptor from '../module.js';
-import { State, MODEL_TYPES } from '../domain/model.js';
-import { sampleSurface } from '../domain/surface.js';
+import { State, MODEL_TYPES, GOALS } from '../domain/model.js';
+import { sampleSurface, usedCoefficients } from '../domain/surface.js';
 import {
-  betaLabel, formulaErrorText, levelCount, surfaceInfo, legendView, chartConfig, surfaceTable,
+  betaLabel, formulaErrorText, surfaceMessage, levelCount, surfaceInfo, legendView, chartConfig, surfaceTable,
 } from './present.js';
 
 /** Textschlüssel je Modellform. */
 const MODEL_TYPE_LABEL = { quadratic: 'modelQuadratic', interaction: 'modelInteraction', custom: 'modelCustom' };
+
+/** Textschlüssel je Zielrichtung. */
+const GOAL_LABEL = { max: 'goalMax', min: 'goalMin' };
 
 export default createModule({
   descriptor,
@@ -54,13 +57,27 @@ export default createModule({
       get modelTypeOptions() {
         return MODEL_TYPES.map((value) => ({ value, label: this.t(MODEL_TYPE_LABEL[value]), selected: value === this.model.modelType }));
       },
+      /** Die Positionen der Koeffizienten, die bei der Modellform gelten. */
+      get coefficientIndexes() { return [...usedCoefficients(this.model.modelType)]; },
+      /** Die Beschriftung der Koeffizienten mit der Formel der Modellform. */
+      get coefficientsLabel() { return this.t(this.model.modelType === 'interaction' ? 'coeffLabelInteraction' : 'coeffLabel'); },
+      /** Die Optionen der Zielrichtung. */
+      get goalOptions() {
+        return GOALS.map((value) => ({ value, label: this.t(GOAL_LABEL[value]), selected: value === this.model.goal }));
+      },
+      /** Die Beschriftung der Karte „Optimum“: sie nennt die Zielrichtung. */
+      get optimumLabel() { return this.t(this.model.goal === 'min' ? 'optimumMin' : 'optimumMax'); },
+      /** Es gibt mindestens einen gültigen Wert. */
+      get hasSurface() { return this.surfaceGrid.optimum !== null; },
+      /** Die Meldung an Stelle der Fläche; leer, solange es eine gibt. */
+      get surfaceMessage() { return surfaceMessage(this.surfaceGrid, this.formulaError, this.t); },
       /** Der übersetzte Fehler der eigenen Formel; leer ohne Fehler. */
       get formulaErrorText() { return formulaErrorText(this.formulaError, this.t); },
       /** Texte der Infokarten. */
       get info() {
         return surfaceInfo(this.surfaceGrid, levelCount(this.model.chartEdits), this.t, ctx.context.language);
       },
-      /** Die Farblegende. */
+      /** Die Farblegende; null ohne gültigen Wert. */
       get legend() {
         return legendView(this.surfaceGrid, this.model.chartEdits, this.t, ctx.context.language);
       },

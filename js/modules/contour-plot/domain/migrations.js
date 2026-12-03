@@ -147,3 +147,18 @@ export function from0(json) {
   out.chartEdits = chartEditsFrom(json);
   return out;
 }
+
+/** Die Vorgabe von `b` im Formatstand 1.0; sie gilt, wo `b` fehlt. */
+const DEFAULT_B_1_0 = [50, 8, 5, -3, -2, 1.5];
+
+/**
+ * '1.0→1.1': Bis 1.0 rechnete `interaction` auch mit b3 und b4. Wo einer
+ * davon wirkte, wird die Modellform `quadratic`; die Fläche bleibt dieselbe.
+ * @param {Record<string, any>} json Zustand im Formatstand 1.0
+ * @returns {Record<string, any>} Zustand im Formatstand 1.1
+ */
+export function from1_0(json) {
+  if (json.modelType !== 'interaction') return json;
+  const b = Array.isArray(json.b) ? json.b : DEFAULT_B_1_0;
+  return b[3] || b[4] ? { ...json, modelType: 'quadratic' } : json;
+}
