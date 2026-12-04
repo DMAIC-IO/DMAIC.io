@@ -257,7 +257,7 @@ suite('table-export-attach', () => {
       assertDeepEqual(args, {
         sourceInstanceId: 'src1', link: { table: 'stats', params: { q: 1 }, suffix: 'Nord' }, lang: 'de', target: { kind: 'new' },
       });
-      assertDeepEqual(f.calls.emit, [{ name: 'module:activated', payload: { instanceId: 'ws9' } }]);
+      assertDeepEqual(f.calls.emit, [], 'a new worksheet is shown when it is added');
       assertEqual(f.calls.notify[0].type, 'success');
     } finally { f.cleanup(); }
   });
@@ -310,7 +310,7 @@ suite('table-export-attach', () => {
     }
   });
 
-  test('worksheet flow starts the core task and activates the target', async () => {
+  test('worksheet flow starts the core task', async () => {
     await ensureTemplate();
     const f = setup();
     try {
@@ -327,8 +327,19 @@ suite('table-export-attach', () => {
       assertDeepEqual(args.target, { kind: 'new' });
       assertDeepEqual(args.yesNo, ['Ja', 'Nein']);
       assertEqual(args.descriptor.title, 'Statistik');
-      assertDeepEqual(f.calls.emit, [{ name: 'module:activated', payload: { instanceId: 'ws9' } }]);
+      assertDeepEqual(f.calls.emit, [], 'a new worksheet is shown when it is added');
       assertDeepEqual(f.calls.notify, [{ message: '‚Statistik‘ steht jetzt im Arbeitsblatt ‚Rohdaten‘, Blatt ‚Statistik 1‘.', type: 'success' }]);
+    } finally { f.cleanup(); }
+  });
+
+  test('a sheet in an existing worksheet is shown when it is written', async () => {
+    await ensureTemplate();
+    const f = setup({ outcome: { status: 'done', value: { instanceId: 'ws9', sheetId: 's1', sheetName: 'Statistik 1', created: false } } });
+    try {
+      f.button.click();
+      f.item('worksheet').click();
+      await tick(); await tick();
+      assertDeepEqual(f.calls.emit, [{ name: 'module:activated', payload: { instanceId: 'ws9' } }]);
     } finally { f.cleanup(); }
   });
 

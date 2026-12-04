@@ -36,7 +36,9 @@ export async function tableToWorksheet({ ui, task, title, args, choose, accepts,
   const out = await coreTasks.start(task, { sourceInstanceId: ui.instanceId, ...args, target });
   if (out.status === 'done') {
     const id = out.value.instanceId;
-    eventBus?.emit('module:activated', { instanceId: id });
+    // A new worksheet is shown as soon as it is added. Showing it again after the
+    // writing would pull back a user who has moved on.
+    if (!out.value.created) eventBus?.emit('module:activated', { instanceId: id });
     const worksheet = instances?.list?.().find((e) => e.instanceId === id)?.title || t('modules.worksheet.name');
     ui.notify(t('common.tableExport.toWorksheetDone', { table: title, worksheet, sheet: out.value.sheetName ?? title }), 'success');
   } else if (out.status === 'rejected') {
