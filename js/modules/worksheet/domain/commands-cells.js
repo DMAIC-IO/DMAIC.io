@@ -237,6 +237,20 @@ function applyChange(sheet, { rowCount, columnCount, cols }) {
 }
 
 /**
+ * The cells a change writes, if it changes nothing else a formula depends on:
+ * row and column count, column ids and names, formulas.
+ * @param {any} sheet before the change @param {Change} change
+ * @returns {import('../../../core/datagrid/table/formulas.js').WrittenCells[]|undefined}
+ */
+function writtenCells(sheet, { rowCount, columnCount, cols }) {
+  const heads = sheet.columns;
+  if (rowCount !== sheet.data.rowCount || columnCount !== heads.length) return undefined;
+  const renamed = (/** @type {ColumnChange} */ e) => e.head && (e.head.id !== heads[e.index].id || e.head.name !== heads[e.index].name);
+  if (cols.some((e) => e.formulas || renamed(e))) return undefined;
+  return cols.flatMap((e) => (e.values?.length ? [{ index: e.index, start: e.start ?? 0, count: e.values.length }] : []));
+}
+
+/**
  * Schreibt eine Änderung samt Umkehrung, rechnet die Formeln und meldet die
  * Tabelle genau einmal als geändert. Ohne Wirkung: nichts.
  * @param {any} model @param {any} sheet @param {Change} change
@@ -247,9 +261,10 @@ export function commit(model, sheet, change, onError) {
   const noop = change.cols.length === 0 && change.rowCount === sheet.data.rowCount
     && change.columnCount === sheet.columns.length;
   if (noop) return;
+  const written = writtenCells(sheet, change);
   const inverse = applyChange(sheet, change);
   recordInverse(model, { type: 'restoreCells', sheetId: sheet.id, ...inverse });
-  recalcFormulas(sheet.columns, sheet.data, sheet.formulas, onError);
+  recalcFormulas(sheet.columns, sheet.data, sheet.formulas, onError, written);
   markTableChanged(model, sheet.data);
 }
 

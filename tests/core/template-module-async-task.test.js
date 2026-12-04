@@ -138,6 +138,21 @@ suite('createModule mit asyncTasks', () => {
     await mod.destroy(); container.remove();
   });
 
+  test('a language change keeps the auto value until the new run is done', async () => {
+    gates.length = 0;
+    const { mod, container, vm } = await mount();
+    gates.splice(0).forEach((r) => r()); await flush();
+    const shown = () => container.querySelector('.tt-twice').textContent;
+    assertEqual(shown(), '4');
+    mod.onLanguageChange(); await flush();
+    assertEqual(vm().asyncTasks.twice.running, true);
+    assertEqual(shown(), '4');
+    vm().model.a = 6; await flush();
+    gates.splice(0).forEach((r) => r()); await flush();
+    assertEqual(shown(), '12');
+    await mod.destroy(); container.remove();
+  });
+
   test('Sprachwechsel bricht das Signal des alten Laufs ab', async () => {
     const signals = [];
     const { mod, container } = await mount({ asyncTasks: {

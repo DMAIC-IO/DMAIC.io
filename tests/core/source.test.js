@@ -66,6 +66,48 @@ suite('Source', () => {
     release();
   });
 
+  /** A reader of worksheet `id` next to the worksheet itself; `runs()` counts how often it calculated. @param {string} id */
+  function reader(id) {
+    const bus = fakeBus();
+    installWorksheetRevisions(bus);
+    const src = createSource(project({ [id]: { sheets: [{ id: 's1', state: { rowCount: 1, columns: [{ id: 'c1', values: [1] }] } }] } }));
+    let runs = 0;
+    const runner = Alpine.effect(() => { src.read(id, { sheetId: 's1' }); src.list(); runs++; });
+    return { bus, runs: () => runs, change: (name) => worksheetChanged(name, { instanceId: id, eventBus: bus }), release: () => Alpine.release(runner) };
+  }
+
+  test('a worksheet command makes its readers calculate once, not again with the event', async () => {
+    const r = reader('wsOnce');
+    for (let i = 1; i <= 2; i++) {
+      r.change('setCells');
+      await flush();
+      assertEqual(r.runs(), 1 + i, 'at once');
+      await frame(); await flush();
+      assertEqual(r.runs(), 1 + i, 'after the event');
+    }
+    r.release();
+  });
+
+  test('the event makes readers calculate again if the saved state changed after the command', async () => {
+    const r = reader('wsSaved');
+    r.change('setCells');
+    await flush();
+    r.bus.emit('data:changed', 'module:wsSaved');
+    await frame(); await flush();
+    assertEqual(r.runs(), 3);
+    r.release();
+  });
+
+  test('the event makes readers calculate again after a state loaded as a whole', async () => {
+    const r = reader('wsLoaded');
+    r.change(null);
+    r.change('setCells');
+    await flush();
+    await frame(); await flush();
+    assertEqual(r.runs(), 3);
+    r.release();
+  });
+
   test('worksheetChanged: Ansichtskommandos erhöhen den Zähler nicht', () => {
     const bus = fakeBus();
     installWorksheetRevisions(bus);

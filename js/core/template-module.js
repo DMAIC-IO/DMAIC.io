@@ -200,6 +200,17 @@ function keepsAlive(container) {
 }
 
 /**
+ * The results of the `auto` tasks of a component.
+ * @param {any} vm the component, null if there is none
+ * @param {Record<string, { auto?: boolean }>} defs
+ * @returns {Record<string, any>}
+ */
+function autoTaskValues(vm, defs) {
+  const names = vm?._asyncTasks ? Object.keys(defs).filter((name) => defs[name].auto) : [];
+  return Object.fromEntries(names.map((name) => [name, Alpine.raw(vm._asyncTasks[name].value)]));
+}
+
+/**
  * Die Zellfunktionen der `derived`-Einträge eines Viewmodels. Jeder Eintrag
  * rechnet auf `vm.model`; `d.<name>` liest die Zelle eines anderen. Ein Zyklus
  * und der Fehler eines gelesenen Eintrags werfen wie ohne Mount (`evaluateDerived`).
@@ -639,6 +650,8 @@ export function createModule(base) {
     _amendingHistory: false,
     /** @type {{ state: object|null }|null} The saved state when the component was torn down. */
     _leftAt: null,
+    /** @type {Record<string, any>|null} Results of the `auto` tasks while a language change rebuilds the component. */
+    _keptTaskValues: null,
     /** A remote state arrived while the component was torn down. */
     _remoteMissed: false,
     /** @type {ModuleHistory|null} */
@@ -843,6 +856,7 @@ export function createModule(base) {
           copyMembers(comp, dataResult);
           if (cellNames.length > 0) defineComputedSlots(comp, cellNames);
           if (taskNames.length > 0) defineAsyncTaskSlots(comp, taskNames);
+          for (const [name, value] of Object.entries(module._keptTaskValues ?? {})) comp._asyncTasks[name].value = value;
           // Der Griff gehört zur Komponente, nicht zum Alpine-Proxy: im Getter lesen, nicht nachträglich setzen.
           if (taskNames.length > 0) Object.defineProperty(comp, '_asyncTaskHost', { get: () => taskHost, enumerable: false, configurable: true });
           return copyMembers(comp, {
@@ -1006,13 +1020,15 @@ export function createModule(base) {
         // Eine laufende Geste verlöre mit dem DOM ihren Griff und hielte die Sperre.
         this._gestureDetach.forEach((detach) => detach.cancel());
         const revive = keepsAlive(this._container);
+        // The new component shows the results until its own runs are done.
+        this._keptTaskValues = revive ? autoTaskValues(this.getActionData(), taskDefs) : null;
         Alpine.destroyTree(this._container);
         this._container.replaceChildren(...cloneForInstance(this._alpineName));
         // Eine gelöste Hülle (Instanz einer anderen Phase) bleibt unbelebt:
         // beim Wiedereinhängen baut Alpine sie aus dem gespeicherten Stand neu
         // auf. Belebt hielte sie ein altes Model, das beim nächsten Speichern
         // aller Instanzen einen inzwischen gespeicherten Stand überschriebe.
-        if (revive) Alpine.initTree(this._container);
+        try { if (revive) Alpine.initTree(this._container); } finally { this._keptTaskValues = null; }
       }
     },
 
