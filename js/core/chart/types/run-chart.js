@@ -156,20 +156,25 @@ export default class RunChartType extends ChartBase {
   }
 
   /** @override */
+  _firstSample() {
+    return this.config.values.length ? 1 : null;
+  }
+
+  /** @override */
   _getLegendItems() { return []; }
 
   /** @override */
   _findNearby(dataX, dataY, proximityPx) {
     const { values, median } = this.config;
+    const mx = this._xScale(dataX);
+    const my = this._yScale(dataY);
     const results = [];
     for (let i = 0; i < values.length; i++) {
       const v = values[i];
       if (!this._isDrawable(v, 'y')) continue;
-      const px = i + 1;
-      const py = v;
-      const dx = Math.abs(px - dataX);
-      const dy = Math.abs(py - dataY);
-      const dist = Math.sqrt(dx * dx + dy * dy);
+      const px = this._xScale(i + 1);
+      const py = this._yScale(v);
+      const dist = Math.hypot(px - mx, py - my);
       if (dist <= proximityPx * 2) {
         const side = v > median ? icon('nav.arrow-up', { size: 'sm', cls: 'icon--text' })
           : v < median ? icon('nav.arrow-down', { size: 'sm', cls: 'icon--text' })

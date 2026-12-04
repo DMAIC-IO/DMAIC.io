@@ -1122,7 +1122,8 @@
     "fitSuffix": "— Fit",
     "nelsonRule": "Nelson-Regel",
     "pareto": {
-      "other": "Sonstige"
+      "other": "Sonstige",
+      "cumulative": "Kumulativ %"
     },
     "editor": {
       "title": "Überschrift",

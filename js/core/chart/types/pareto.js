@@ -451,7 +451,7 @@ export default class ParetoChart extends ChartBase {
         plotArea.x + plotArea.w + this._yTitleOffset(this._rightTickLabelWidth()),
       );
       const rLabelY = plotArea.y + plotArea.h / 2;
-      svgText(cfg.rightYLabel || 'Kumulativ %', {
+      svgText(cfg.rightYLabel || (this.context?.i18n?.t('chart.pareto.cumulative') ?? 'chart.pareto.cumulative'), {
         x: rLabelX,
         y: rLabelY,
         'text-anchor': 'middle',

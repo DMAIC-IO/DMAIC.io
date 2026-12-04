@@ -201,3 +201,74 @@ suite('ChartBase — hide legend entries', () => {
     done(m);
   });
 });
+
+suite('ChartBase — legend settings follow an edited entry', () => {
+  class Named extends TwoItems {
+    _getLegendItems() { return this.config.series.map((s) => ({ type: 'rect', color: s.color, label: s.name })); }
+    _getSeriesDescriptors() {
+      return this.config.series.map((s, index) => ({
+        index, getName: () => s.name, setName: (v) => { s.name = v; }, getColor: () => s.color, setColor() {},
+        isVisible: () => true, setVisible() {},
+      }));
+    }
+  }
+  function open(cfg) {
+    const host = document.createElement('div');
+    host.style.cssText = 'width:700px;height:400px';
+    document.body.appendChild(host);
+    const chart = new Named(host, { series: [{ name: 'A', color: 'red' }, { name: 'B', color: 'blue' }], ...cfg }, { language: 'en' });
+    const edits = [];
+    chart._onLabelEdit = (k, v) => edits.push([k, v]);
+    chart.render();
+    chart._editorOpen = true;
+    chart._buildEditor();
+    return { host, chart, inner: chart._editorInner, edits };
+  }
+  const change = (input, value) => { input.value = value; input.dispatchEvent(new Event('change')); };
+  const names = (m) => m.inner.querySelectorAll('.dmike-chart-ed-series-header input');
+  // The editor changes its reference lines in place; the next edit event follows.
+  const edit = (m) => change(names(m)[0], 'A');
+
+  test('renaming a series keeps its place and its hidden state', () => {
+    const m = open({ refLines: [], legendOrder: ['s:B', 's:A'], legendHidden: ['s:A'] });
+    change(names(m)[1], 'New');
+    assertDeepEqual(m.chart.config.legendOrder, ['s:New', 's:A']);
+    assertDeepEqual(legendTexts(m), ['New']);
+    change(names(m)[0], 'Old');
+    assertDeepEqual(m.chart.config.legendHidden, ['s:Old']);
+    assertDeepEqual(m.edits, [['legendOrder', ['s:New', 's:A']], ['legendOrder', ['s:New', 's:Old']], ['legendHidden', ['s:Old']]]);
+    done(m);
+  });
+
+  test('a new value of an unlabelled reference line keeps its place', () => {
+    const m = open({ refLines: [{ dir: 'h', value: 5, label: '', color: 'green' }], legendOrder: ['l:Y=5', 's:B', 's:A'] });
+    m.chart.config.refLines[0].value = 7;
+    edit(m);
+    assertDeepEqual(legendTexts(m), ['Y=7', 'B', 'A']);
+    done(m);
+  });
+
+  test('deleting the first of two equal labels leaves the second in its place', () => {
+    const line = (value) => ({ dir: 'h', value, label: 'L', color: 'green' });
+    const m = open({ refLines: [line(1), line(2)], legendOrder: ['l:L#2', 's:A', 'l:L', 's:B'] });
+    m.chart.config.refLines.splice(0, 1);
+    edit(m);
+    assertDeepEqual(m.chart.config.legendOrder, ['l:L', 's:A', 's:B']);
+    done(m);
+  });
+
+  test('hiding a reference line keeps its place for later', () => {
+    const m = open({ refLines: [{ dir: 'h', value: 5, label: 'L', color: 'green' }], legendOrder: ['l:L', 's:B', 's:A'] });
+    m.chart.config.refLines[0].hidden = true;
+    edit(m);
+    assertDeepEqual(m.chart.config.legendOrder, ['l:L', 's:B', 's:A']);
+    done(m);
+  });
+
+  test('without legend settings nothing is written', () => {
+    const m = open({ refLines: [] });
+    change(names(m)[0], 'New');
+    assertDeepEqual(m.edits, []);
+    done(m);
+  });
+});

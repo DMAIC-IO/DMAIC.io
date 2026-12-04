@@ -86,7 +86,7 @@ suite('Control-chart type — xOffset', () => {
     assertEqual(ext.xMin, 20.5);
     assertEqual(ext.xMax, 20 + VALUES.length + 0.5);
     const [hit] = chart._findNearby(21, VALUES[0], 1);
-    assertEqual(hit.px, 21, 'erster Punkt sitzt bei x = 21');
+    assertEqual(hit.px, chart._xScale(21), 'erster Punkt sitzt bei x = 21');
     assertEqual(hit.node.querySelector('strong').textContent, '#21');
     chart.destroy();
   });
@@ -126,7 +126,7 @@ suite('Control-chart type — Lücken (null) in values', () => {
       assertEqual(ext.xMax, values.length + 0.5, 'x-Achse über alle Plätze');
       assertTrue(Number.isFinite(ext.yMin) && Number.isFinite(ext.yMax), 'y-Bereich ohne null endlich');
       const gap = values.indexOf(null);
-      assertEqual(chart._findNearby(gap + 1, 0, 1000).every((hit) => hit.px !== gap + 1), true, 'kein Tooltip-Ziel für die Lücke');
+      assertEqual(chart._findNearby(gap + 1, 0, 1000).every((hit) => hit.px !== chart._xScale(gap + 1)), true, 'kein Tooltip-Ziel für die Lücke');
       assertEqual(chart._findNearby(gap + 1, 0, 0.1).length, 0, 'an der Lücke nichts in der Nähe');
       for (const el of svg.querySelectorAll('*')) {
         for (const a of el.attributes) assertTrue(!/NaN/.test(a.value), `kein NaN in ${el.tagName}@${a.name}`);
@@ -153,6 +153,7 @@ suite('Control-chart type — tooltip', () => {
     document.body.appendChild(host);
     const i18n = { t: (k) => (k === 'chart.nelsonRule' ? 'Nelson-Regel' : k) };
     const chart = new ControlChartType(host, CFG, { language: 'de', i18n });
+    chart.render();
     const [hit] = chart._findNearby(8, VALUES[7], 1);
     assertTrue(hit.node.textContent.endsWith('⚑ Nelson-Regel'), hit.node.textContent);
     chart.destroy();
@@ -217,5 +218,43 @@ suite('Control-chart type — value axis of quantities that cannot be negative',
 
   test('an axis range set in the editor wins', () => {
     assertEqual(yTicks({ ...P, axisRange: { yMin: -0.2 } }).min, -0.2);
+  });
+});
+
+suite('Control-chart type — sample axis and hover distance', () => {
+  const many = Array.from({ length: 50 }, (_, i) => 1000 + (i % 7) * 40);
+  const CFG = { values: many, cl: 1120, ucl: 1400, lcl: 840, sigma: 93 };
+
+  test('the sample axis starts at the first sample', () => {
+    for (const xOffset of [0, 80]) {
+      const { host, chart } = mount({ ...CFG, xOffset });
+      const first = xOffset + 1;
+      const room = chart._xScale(first) - chart._plotArea.x;
+      assertTrue(chart._xTick.ticks[0] >= first, `first tick ${chart._xTick.ticks[0]}`);
+      assertTrue(room >= 10 - 1e-6 && room < 20, `${room} px left of sample ${first}`);
+      chart.destroy();
+      host.remove();
+    }
+  });
+
+  test('a reference line before the first sample or an own range keeps the axis', () => {
+    for (const extra of [{ refLines: [{ dir: 'v', value: -5, label: 'x' }] }, { axisRange: { xMin: -5 } }]) {
+      const { host, chart } = mount({ ...CFG, ...extra });
+      assertTrue(chart._xDomain.min <= -5, `${chart._xDomain.min}`);
+      chart.destroy();
+      host.remove();
+    }
+  });
+
+  test('the tooltip depends on the distance in pixels; the ring sits on the point', () => {
+    const { host, chart } = mount(CFG);
+    const x = chart._xScale(7);
+    const y = chart._yScale(many[6]);
+    const [hit] = chart._findNearby(chart._xScaleInv(x + 3), chart._yScaleInv(y - 15), 12);
+    assertEqual(hit?.node.querySelector('strong').textContent, '#7');
+    assertTrue(Math.abs(hit.px - x) < 1e-6 && Math.abs(hit.py - y) < 1e-6, 'pixel coordinates');
+    assertEqual(chart._findNearby(10, chart._yScaleInv(chart._plotArea.y + 1), 12).length, 0, 'far above all points');
+    chart.destroy();
+    host.remove();
   });
 });

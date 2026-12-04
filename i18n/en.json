@@ -1122,7 +1122,8 @@
     "fitSuffix": "— Fit",
     "nelsonRule": "Nelson rule",
     "pareto": {
-      "other": "Other"
+      "other": "Other",
+      "cumulative": "Cumulative %"
     },
     "editor": {
       "title": "Title",

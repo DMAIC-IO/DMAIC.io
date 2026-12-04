@@ -8,7 +8,7 @@
  * Suiten.
  */
 
-import { suite, test, assertEqual } from '../../test-utils.js';
+import { suite, test, assertEqual, assertTrue } from '../../test-utils.js';
 import RunChartType from '../../../js/core/chart/types/run-chart.js';
 
 /** Fünf Werte, deren Median 3 ist — die Mittellinie liegt also im Plot. */
@@ -76,5 +76,30 @@ suite('Run chart type — data-part', () => {
     assertEqual(parts(svg, 'point').length, 0, 'keine Punkte');
     assertEqual(parts(svg, 'line').length, 0, 'kein Pfad');
     chart.destroy();
+  });
+});
+
+suite('Run chart type — sample axis and hover distance', () => {
+  const values = Array.from({ length: 50 }, (_, i) => 1000 + (i % 7) * 40);
+
+  test('the sample axis starts at the first observation', () => {
+    const { host, chart } = mount({ values, median: 1120 });
+    const room = chart._xScale(1) - chart._plotArea.x;
+    assertTrue(chart._xTick.ticks[0] >= 1, `first tick ${chart._xTick.ticks[0]}`);
+    assertTrue(room >= 10 - 1e-6 && room < 20, `${room} px left of the first point`);
+    chart.destroy();
+    host.remove();
+  });
+
+  test('the tooltip depends on the distance in pixels; the ring sits on the point', () => {
+    const { host, chart } = mount({ values, median: 1120, refLines: [{ dir: 'h', value: 2000, label: 'x' }] });
+    const x = chart._xScale(7);
+    const y = chart._yScale(values[6]);
+    const [hit] = chart._findNearby(chart._xScaleInv(x + 3), chart._yScaleInv(y - 15), 12);
+    assertEqual(hit?.node.querySelector('strong').textContent, '#7');
+    assertTrue(Math.abs(hit.px - x) < 1e-6 && Math.abs(hit.py - y) < 1e-6, 'pixel coordinates');
+    assertEqual(chart._findNearby(10, chart._yScaleInv(chart._plotArea.y + 1), 12).length, 0, 'far above all points');
+    chart.destroy();
+    host.remove();
   });
 });

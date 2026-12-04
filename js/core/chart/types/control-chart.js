@@ -126,6 +126,11 @@ export default class ControlChartType extends ChartBase {
     return [...this._axisExtentValues('y'), ...refs].some((v) => v < 0) ? null : 0;
   }
 
+  /** @override */
+  _firstSample() {
+    return this.config.values.length ? this.config.xOffset + 1 : null;
+  }
+
   /** @override The value axis may switch to log10. */
   _logAxes() {
     return { x: false, y: true };
@@ -368,21 +373,21 @@ export default class ControlChartType extends ChartBase {
   /** @override */
   _findNearby(dataX, dataY, proximityPx) {
     const { values, violationIndices, xOffset } = this.config;
+    const mx = this._xScale(dataX);
+    const my = this._yScale(dataY);
     const results = [];
     const violSet = violationIndices instanceof Set ? violationIndices : new Set(violationIndices);
 
     for (let i = 0; i < values.length; i++) {
       if (values[i] === null || !this._isDrawable(values[i], 'y')) continue;
-      const px = xOffset + i + 1;
-      const py = values[i];
-      const dx = Math.abs(px - dataX);
-      const dy = Math.abs(py - dataY);
-      const dist = Math.sqrt(dx * dx + dy * dy);
+      const px = this._xScale(xOffset + i + 1);
+      const py = this._yScale(values[i]);
+      const dist = Math.hypot(px - mx, py - my);
 
       if (dist <= proximityPx * 2) {
         const isViol = violSet.has(i);
         const node = h('div', null,
-          h('strong', null, `#${px}`),
+          h('strong', null, `#${xOffset + i + 1}`),
           h('br'),
           formatNum(values[i], null, this.locale),
           isViol ? h('br') : null,

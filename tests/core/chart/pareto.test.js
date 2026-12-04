@@ -205,6 +205,14 @@ suite('Pareto type — right-axis ticks and threshold label follow the locale (B
 });
 
 suite('Pareto type — right axis title', () => {
+  test('without rightYLabel the title comes from i18n', () => {
+    const i18n = { t: (k) => (k === 'chart.pareto.cumulative' ? 'Cumulative %' : k) };
+    const m = mount({ items: flatItems() }, { language: 'en', i18n });
+    const texts = Array.from(m.host.querySelectorAll('svg text'), (x) => x.textContent);
+    assertTrue(texts.includes('Cumulative %'), texts.join(' | '));
+    unmount(m);
+  });
+
   test('rightYLabel appears as the rotated title of the right axis', () => {
     const m = mount({ items: flatItems(), rightYLabel: 'Kumuliert %' });
     const t = Array.from(m.host.querySelectorAll('svg text')).find((x) => x.textContent === 'Kumuliert %');

@@ -394,6 +394,20 @@ suite('GridInput — Bedienung meldet Kommandos', () => {
     } finally { s.done(); }
   });
 
+  test('the first arrow key without a selection chooses the first cell', async () => {
+    const s = await setup();
+    try {
+      s.el.focus();
+      assertTrue(!key(s.el, 'Tab').defaultPrevented, 'Tab still leaves the grid');
+      key(s.el, 'Enter');
+      assertEqual(s.el.querySelector('.cell-active'), null, 'Tab and Enter choose nothing');
+      assertTrue(key(s.el, 'ArrowDown').defaultPrevented);
+      assertTrue(cell(s, 0, 0).classList.contains('cell-active'), 'first cell');
+      key(s.el, 'ArrowDown');
+      assertTrue(cell(s, 0, 1).classList.contains('cell-active'), 'then the next one');
+    } finally { s.done(); }
+  });
+
   test('menu key without a selection starts at the first cell; read-only offers nothing to edit', async () => {
     const s = await setup();
     const ro = await setup({ readOnly: true });

@@ -556,8 +556,15 @@ export function createGridInput(view, {
       setSel(S.all(nCols(), nRows()), { reveal: false });
       return;
     }
-    if (clipboardKey(e) || !sel) return;
+    if (clipboardKey(e)) return;
     const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    if (!sel) {
+      if (arrows[e.key] && nCols() && nRows()) {
+        e.preventDefault();
+        setSel(S.single(0, 0));
+      }
+      return;
+    }
     if (arrows[e.key]) {
       e.preventDefault();
       const [dc, dr] = arrows[e.key];

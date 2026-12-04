@@ -46,7 +46,7 @@ const LEGEND_WIDTH = 90;
 // plus a little breathing room.
 const Y_LABEL_PAD = 14;
 const PROXIMITY_PX = 12;
-/** Pixels below the floor of a value axis (`_yAxisFloor`): a marker on it is drawn in full. */
+/** Pixels before the floor of an axis (`_yAxisFloor`, `_firstSample`): a marker on it is drawn in full. */
 const FLOOR_ROOM = 10;
 
 /**
@@ -344,11 +344,13 @@ export default class ChartBase {
     const notify = () => this._notifyEditorChange();
     // Re-render after an edit that keeps the editor's DOM as is.
     const onChange = () => {
+      this._followLegendKeys();
       this.render();
       notify();
     };
     // Re-render and rebuild the editor (sections whose rows depend on the edit).
     const onUpdate = () => {
+      this._followLegendKeys();
       this.render();
       this._rebuildEditor();
       notify();
@@ -1129,6 +1131,15 @@ export default class ChartBase {
   }
 
   /**
+   * Number of the first sample when the x axis counts samples; null = another axis.
+   * @protected
+   * @returns {number|null}
+   */
+  _firstSample() {
+    return null;
+  }
+
+  /**
    * Axes that may switch to a log10 scale. Opt-in per chart type: a type that
    * returns true for an axis must also implement `_axisValues(axis)`.
    * @protected
@@ -1724,6 +1735,18 @@ export default class ChartBase {
       yTick.min = floor - (yTick.max - floor) * FLOOR_ROOM / Math.max(pa.h - FLOOR_ROOM, FLOOR_ROOM);
     }
 
+    // An axis of sample numbers starts half a step before the first sample,
+    // unless a reference line or area, a zoom or an explicit end lies before it.
+    const first = this._firstSample();
+    const before = first !== null && (this._allRefLines().some((l) => l.dir === 'v' && l.value < first)
+      || this._allRefAreas().some((a) => a.dir === 'x' && a.min < first));
+    if (first !== null && !before && xTick.min < first && !this._viewState && !this.config.xExact
+      && this.config.xMin === null && this._userAxisRange().xMin === undefined) {
+      const room = (xTick.max - first) * FLOOR_ROOM / Math.max(pa.w - FLOOR_ROOM, FLOOR_ROOM);
+      xTick.ticks = xTick.ticks.filter((t) => t >= first);
+      xTick.min = first - Math.max(0.5, room);
+    }
+
     // Scale domain. A log axis is padded by 3 % of its decade span in log
     // space, so a point on a power of ten is not half-clipped at the edge;
     // the ticks stay on the decades. Not while zoomed, not on a pinned side.
@@ -1902,6 +1925,7 @@ export default class ChartBase {
     }
 
     // Legend
+    this._legendKeys = this._legendEntries().map((e) => [e.source, e.key]);
     if (this.config.showLegend) {
       this._drawLegend(svg, pa, size, textSecondary);
     }
@@ -2098,20 +2122,21 @@ export default class ChartBase {
    * lines, `a:<label>` for reference areas (`a:` alone when unlabelled, so the
    * key does not depend on the UI language). Repeated keys get a `#n` suffix.
    * @protected
-   * @returns {Array<Object>} legend items, each with a `key`
+   * @returns {Array<Object>} legend items, each with a `key` and its `source`
+   *   (the line or area, else position and number of the items)
    */
   _legendEntries() {
-    const entries = this._getLegendItems().map(it => ({ ...it, key: it.key ?? `s:${it.label}` }));
+    const entries = this._getLegendItems().map((it, i, all) => ({ ...it, key: it.key ?? `s:${it.label}`, source: `${i}/${all.length}` }));
     this._allRefLines().forEach((l) => {
       const label = l.label || (l.dir === 'h' ? 'Y=' : 'X=') + l.value;
       entries.push({
         type: 'line', color: resolveColor(l.color), dash: l.dash, width: l.width,
-        label, key: `l:${label}`,
+        label, key: `l:${label}`, source: l,
       });
     });
     this._allRefAreas().forEach((a) => {
       const label = a.label || this._refAreaDefaultLabel();
-      entries.push({ type: 'rect', color: resolveColor(a.color), label, key: `a:${a.label || ''}` });
+      entries.push({ type: 'rect', color: resolveColor(a.color), label, key: `a:${a.label || ''}`, source: a });
     });
     const seen = new Map();
     entries.forEach((e) => {
@@ -2129,6 +2154,29 @@ export default class ChartBase {
       .map((e, i) => ({ e, r: rank(e, i) }))
       .sort((x, y) => x.r - y.r)
       .map(x => x.e);
+  }
+
+  /**
+   * The keys come from the labels: after an edit that gives an entry another
+   * key (renamed, other value, an equal label deleted), `legendOrder` and
+   * `legendHidden` get the new one. Compares with the last render.
+   * @private
+   */
+  _followLegendKeys() {
+    const now = new Map(this._legendEntries().map((e) => [e.source, e.key]));
+    const renamed = new Map();
+    for (const [source, key] of this._legendKeys || []) {
+      const next = now.get(source);
+      if (next !== undefined && next !== key) renamed.set(key, next);
+    }
+    if (!renamed.size) return;
+    const taken = new Set(renamed.values());
+    for (const prop of ['legendOrder', 'legendHidden']) {
+      const keys = this.config[prop];
+      if (!Array.isArray(keys) || !keys.some((k) => renamed.has(k))) continue;
+      this.config[prop] = keys.filter((k) => renamed.has(k) || !taken.has(k)).map((k) => renamed.get(k) ?? k);
+      this._onLabelEdit?.(prop, this.config[prop]);
+    }
   }
 
   /** @private */

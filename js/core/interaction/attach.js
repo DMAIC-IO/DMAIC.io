@@ -19,6 +19,7 @@ import { announce } from './announce.js';
 import { isGesture } from './define.js';
 import { bindPointer } from './pointer.js';
 import { bindKeyboard } from './keyboard.js';
+import { scrollAtEdge } from './auto-scroll.js';
 
 /**
  * @typedef {object} GestureEnv
@@ -61,6 +62,7 @@ function createController(root, def, host, env) {
   let g = null;          // laufende Geste: { h, el, from, pos, source, marked, ctx, sourceId, edge }
   let pressedEl = null;  // Griff zwischen pointerdown und Schwelle
   let swallowClick = false;
+  let scrollFrame = 0;   // running frame of the scrolling at the edge
   let endHook = null;    // vom Pointer-Adapter: löst Listener und Erfassung, sobald die Geste endet
 
   const resolveHost = () => (typeof host === 'function' ? host() : host);
@@ -121,8 +123,30 @@ function createController(root, def, host, env) {
     hook?.();
   }
 
+  /** Pointer → target position and preview. */
+  function follow(point) {
+    const raw = def.locate.call(g.h, point, g.ctx, g.from);
+    const pos = raw == null ? null : def.clamp.call(g.h, raw, g.ctx, g.from);
+    if (!deepEqual(pos, g.pos)) show(pos);
+  }
+
+  /**
+   * A list scrolls while the pointer rests at its edge. Only `reorder`
+   * measures its targets anew; the other kinds count from the press point.
+   */
+  function scrollList(point) {
+    cancelAnimationFrame(scrollFrame);
+    if (def.kind !== 'reorder') return;
+    scrollFrame = requestAnimationFrame(() => {
+      if (!g || !scrollAtEdge(g.el, point, g.ctx.origin)) return;
+      follow(point);
+      scrollList(point);
+    });
+  }
+
   /** Zustand idle, Sperre frei, Zeiger-Listener gelöst — vor jedem Callback. */
   function reset() {
+    cancelAnimationFrame(scrollFrame);
     g = null;
     pressedEl = null;
     state = IDLE;
@@ -184,9 +208,9 @@ function createController(root, def, host, env) {
       state = next(state, { type: 'move', pointerId: e.pointerId, x: e.clientX, y: e.clientY });
       if (state.phase !== 'dragging' || state.source !== 'pointer') return;
       if (before === 'pressed') begin(pressedEl, 'pointer', state.origin);
-      const raw = def.locate.call(g.h, { x: e.clientX, y: e.clientY }, g.ctx, g.from);
-      const pos = raw == null ? null : def.clamp.call(g.h, raw, g.ctx, g.from);
-      if (!deepEqual(pos, g.pos)) show(pos);
+      const point = { x: e.clientX, y: e.clientY };
+      follow(point);
+      scrollList(point);
     },
 
     pointerUp(e) {

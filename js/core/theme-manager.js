@@ -34,7 +34,9 @@ export class ThemeManager {
     window.matchMedia('(prefers-color-scheme: dark)')
       .addEventListener('change', (e) => {
         if (!this._userHasExplicitPreference) {
-          this._apply(e.matches ? 'dark' : 'light');
+          const theme = e.matches ? 'dark' : 'light';
+          this._apply(theme);
+          this._eventBus.emit('theme:changed', { theme });
         }
       });
   }
