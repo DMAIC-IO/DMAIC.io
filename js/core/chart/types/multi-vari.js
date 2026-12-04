@@ -365,8 +365,6 @@ export default class MultiVariChartType extends ChartBase {
       setSymbol: () => {},
       getSize: () => cfg.pointSize,
       setSize: (v) => { cfg.pointSize = v; },
-      getStroke: () => 'rgba(0,0,0,0)',
-      setStroke: () => {},
       getStrokeWidth: () => cfg.pointStrokeWidth,
       setStrokeWidth: (v) => { cfg.pointStrokeWidth = v; },
     }));

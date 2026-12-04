@@ -7,7 +7,12 @@
  */
 import { suite, test, assertEqual, assertTrue } from '../../test-utils.js';
 import ChartBase from '../../../js/core/chart/chart-base.js';
-import { paintSeriesSwatch } from '../../../js/core/chart/chart-editor.js';
+import { edMarkerSection, paintSeriesSwatch } from '../../../js/core/chart/chart-editor.js';
+import MultiVariChart from '../../../js/core/chart/types/multi-vari.js';
+import GageRunChart from '../../../js/core/chart/types/gage-run-chart.js';
+import ProbabilityPlot from '../../../js/core/chart/types/probability-plot.js';
+import de from '../../../i18n/de.json' with { type: 'json' };
+import en from '../../../i18n/en.json' with { type: 'json' };
 
 class StyledSeries extends ChartBase {
   _getDataExtent() { return { xMin: 0, xMax: 1, yMin: 0, yMax: 1 }; }
@@ -151,5 +156,37 @@ suite('chart editor — series style picker', () => {
     hex.dispatchEvent(new Event('input'));
     assertEqual(s.color, 'rgba(255,0,0,1)');
     done(m);
+  });
+
+  test('the marker section (boxplot outliers, contour points) has translated labels', () => {
+    for (const texts of [de, en]) {
+      const asked = [];
+      const t = (key) => { asked.push(key); return key; };
+      edMarkerSection('Marker', {
+        getSymbol: () => 'circle', getSize: () => 8, getColor: () => 'red', getStroke: () => 'blue', getStrokeWidth: () => 1,
+      }, t);
+      const lookup = (key) => key.split('.').reduce((o, k) => o?.[k], texts.chart.editor.marker);
+      assertEqual(asked.filter((key) => typeof lookup(key) !== 'string').join(), '');
+    }
+  });
+
+  test('a series whose border colour cannot be set offers no border colour', () => {
+    const of = (Type, self) => Type.prototype._getSeriesDescriptors.call(self);
+    const [vari] = of(MultiVariChart, { config: { seriesLevels: ['A'] } });
+    const [gage] = of(GageRunChart, { config: { operators: ['A'] } });
+    assertEqual(typeof vari.getStroke, 'undefined');
+    assertEqual(typeof gage.getStroke, 'undefined');
+  });
+
+  test('the fit line of a probability plot has one colour', () => {
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const chart = new ProbabilityPlot(host, { series: [{ name: 'A', values: [1, 2, 3, 4, 5] }] }, { language: 'de' });
+    chart.render();
+    const fit = chart._getSeriesDescriptors().at(-1);
+    assertEqual(typeof fit.getSymbol, 'undefined', 'the fit line, not the markers');
+    assertEqual(typeof fit.getStroke, 'undefined');
+    chart.destroy();
+    host.remove();
   });
 });

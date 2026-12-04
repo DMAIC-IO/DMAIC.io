@@ -397,8 +397,6 @@ export default class ProbabilityPlot extends ChartBase {
         setColor: (c) => { s.lineColor = c; },
         isVisible: () => s.visible !== false,
         setVisible: () => {},
-        getStroke: () => s.lineColor || s.color || fallbackFill(),
-        setStroke: (c) => { s.lineColor = c; },
       });
     }
 

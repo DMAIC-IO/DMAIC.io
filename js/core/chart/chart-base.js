@@ -2709,7 +2709,7 @@ export default class ChartBase {
    * Rebuild the editor panel from the current config, only while it is open.
    * Call after `update()` replaced config objects the editor rows close over
    * (series, reference lines), so later edits reach the new objects. An open
-   * series style picker is reopened on the same series, target and focus.
+   * series style picker is reopened on the same series, tab and focus.
    */
   refreshEditor() {
     if (!this._editorOpen) return;
