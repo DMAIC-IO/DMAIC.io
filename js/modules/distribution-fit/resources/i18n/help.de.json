@@ -159,6 +159,7 @@
             "Zu kleine Stichprobe: GOF-Tests haben geringe Power bei n < 30. Ein nicht-signifikantes Ergebnis bedeutet nicht, dass die Verteilung passt.",
             "Mehrfachtests: 7 Verteilungen werden parallel getestet — der Best Fit kann zufällig gut aussehen. Immer die fachliche Plausibilität prüfen.",
             "Datentyp ignorieren: Poisson/Binomial nur für ganzzahlige Zähldaten sinnvoll. Stetige Daten nicht als diskret testen.",
+            "Bekanntes n nicht eintragen: Bei fehlerhaften Teilen je Stichprobe ist n bekannt. Ohne Eintrag schätzt das Modul n, und die Binomialverteilung kann auch bei gerundeten Messwerten vorn stehen.",
             "p > 0.05 ≠ Beweis: Ein hoher p-Wert beweist nicht, dass die Verteilung korrekt ist — er sagt nur, dass die Daten nicht dagegen sprechen.",
             "Ausreißer: Einzelne Extremwerte können die Parameterschätzung stark verzerren. Daten vorher auf Ausreißer prüfen."
           ]

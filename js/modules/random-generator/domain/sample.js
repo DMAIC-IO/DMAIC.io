@@ -6,8 +6,9 @@
  * Startwert gilt als 42. Ein Merker für den letzten Stand sorgt dafür, dass
  * Lesefläche und Ansicht nicht zweimal ziehen.
  */
-import { mulberry32, generateSamples } from '../../../engines/random-variates-engine.js';
+import { mulberry32, generateSamples, mvnormalSecond } from '../../../engines/random-variates-engine.js';
 import { descriptiveStats } from '../../../engines/normality-test-engine.js';
+import { pearsonR } from '../../../engines/correlation-engine.js';
 import { ATTRIBUTIVE_KEY, isNumericDist } from './distributions.js';
 
 /** Startwert, wenn das Feld leer ist. */
@@ -95,6 +96,7 @@ export function frequencyShares(values) {
 /**
  * @typedef {object} Samples
  * @property {Array<number|string>} values  die erzeugten Werte (leer ohne Verteilung)
+ * @property {number[]} [second]  die zweite Komponente, nur bei `mvnormal`
  * @property {string|null} error  die Meldung der Engine, wenn die Ziehung scheiterte
  */
 
@@ -131,6 +133,7 @@ export function samplesOf(m) {
       : generateSamples(/** @type {string} */ (m.currentDist), { ...m.params[/** @type {string} */ (m.currentDist)] },
         m.count, effectiveSeed(m.seed));
     result = { values, error: null };
+    if (m.currentDist === 'mvnormal') result.second = mvnormalSecond(m.params.mvnormal, m.count, effectiveSeed(m.seed));
   } catch (err) {
     console.warn('[random-generator]', err);
     result = { values: [], error: err instanceof Error ? err.message : String(err) };
@@ -144,18 +147,24 @@ export function samplesOf(m) {
  * stetig/diskret n bis Kurtosis, attributiv n und Häufigkeiten. Ohne Werte
  * `null`. Was nicht definiert ist, ist `null`: die Standardabweichung eines
  * einzelnen Werts, Schiefe und Kurtosis ohne Streuung.
+ * Mit zweiter Komponente auch deren Mittelwert und Streuung und die Korrelation.
  * @param {ReadonlyArray<number|string>} values @param {boolean} attributive
+ * @param {number[]} [second] die zweite Komponente
  * @returns {object|null}
  */
-export function summaryOf(values, attributive) {
+export function summaryOf(values, attributive, second) {
   if (!values.length) return null;
   if (attributive) {
     return { n: values.length, frequency: frequencyShares(/** @type {string[]} */ (values)) };
   }
   const ds = descriptiveStats(/** @type {number[]} */ (values));
   const spread = ds.max > ds.min;
-  return {
+  const out = {
     n: ds.n, mean: ds.mean, sd: ds.n > 1 ? ds.stdDev : null, median: ds.median, min: ds.min, max: ds.max,
     skewness: spread ? ds.skewness : null, kurtosis: spread ? ds.kurtosis : null,
   };
+  if (!second) return out;
+  const ds2 = descriptiveStats(second);
+  const r = pearsonR(/** @type {number[]} */ (values), second);
+  return { ...out, mean2: ds2.mean, sd2: ds2.n > 1 ? ds2.stdDev : null, correlation: Number.isFinite(r) ? r : null };
 }

@@ -3,14 +3,14 @@
  *
  * Reine Funktionen über die Werte der Quellspalte und den gespeicherten
  * Stand. Die wirksame Transformation weicht nur beim Rückfall ab: Box-Cox mit
- * einem Wert ≤ 0 rechnet mit Yeo-Johnson. Ein leeres λ wird für die Werte
- * geschätzt. `analyze` liefert das Ergebnis samt transformierter Reihe;
+ * einem Wert ≤ 0 rechnet mit Yeo-Johnson. Leere Parameter werden für die
+ * Werte geschätzt. `analyze` liefert das Ergebnis samt transformierter Reihe;
  * Daten außerhalb des Definitionsbereichs, Überlauf und Verlust der
  * Genauigkeit werfen einen Fehler mit einem Textschlüssel als Meldung.
  */
 import { mean, std, median, skewness, kurtosis } from '../../../engines/distribution-fit-engine.js';
 import { andersonDarling } from '../../../engines/normality-test-engine.js';
-import { transformOf, applyTransform, numericProblem, optimizeBoxCox, optimizeYeoJohnson } from './transforms.js';
+import { transformOf, applyTransform, numericProblem, optimizeBoxCox, optimizeYeoJohnson, estimateJohnson } from './transforms.js';
 
 /** Signifikanzniveau des Normalitätsurteils. */
 export const ALPHA = 0.05;
@@ -69,8 +69,26 @@ export function effectiveLambda(tf, stored, values) {
 }
 
 /**
+ * The Johnson parameters of a calculation: the entered ones, the empty ones
+ * from the estimate for the values (too few values: the register defaults).
+ * @param {string} tf @param {Record<string, number|null>} stored @param {ReadonlyArray<number>} values
+ * @returns {Record<string, number>}
+ */
+function effectiveJohnson(tf, stored, values) {
+  const entered = Object.entries(stored).filter(([, v]) => v !== null);
+  const defs = transformOf(tf)?.params ?? [];
+  if (entered.length === defs.length) return /** @type {Record<string, number>} */ ({ ...stored });
+  const estimate = values.length < MIN_VALUES
+    ? Object.fromEntries(defs.map((p) => [p.key, p.default]))
+    : estimateJohnson(values, tf);
+  if (!estimate) throw new Error('errJohnsonNoFit');
+  return /** @type {Record<string, number>} */ ({ ...estimate, ...Object.fromEntries(entered) });
+}
+
+/**
  * Die wirksamen Parameter einer Transformation als Zahlen; leer bei
- * Transformationen ohne Parameter.
+ * Transformationen ohne Parameter. Wirft `errJohnsonNoFit`, wenn leere
+ * Johnson-Parameter sich für die Werte nicht schätzen lassen.
  * @param {Record<string, Record<string, number|null>>} params gespeicherte Parameter je Transformation
  * @param {string} tf wirksame Transformation @param {ReadonlyArray<number>} values
  * @returns {Record<string, number>}
@@ -78,12 +96,7 @@ export function effectiveLambda(tf, stored, values) {
 export function effectiveParams(params, tf, values) {
   const own = params[tf];
   if (!own) return {};
-  /** @type {Record<string, number>} */
-  const out = {};
-  for (const [k, v] of Object.entries(own)) {
-    out[k] = k === 'lambda' ? effectiveLambda(tf, v, values) : /** @type {number} */ (v);
-  }
-  return out;
+  return 'lambda' in own ? { lambda: effectiveLambda(tf, own.lambda, values) } : effectiveJohnson(tf, own, values);
 }
 
 /** @param {number} v @returns {number|null} */

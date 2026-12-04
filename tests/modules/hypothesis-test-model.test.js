@@ -18,9 +18,14 @@ suite('hypothesis-test Model', () => {
     const hi = new State({ cycle: 'dmaic', confidenceLevel: 99.99999, power: 99.9 });
     assertEqual(hi.alpha, 0.0001);
     assertEqual(hi.powerGoal, 0.99);
+    assertEqual(hi.hasContent(), false);
     const lo = new State({ cycle: 'dmaic', confidenceLevel: 0.5, power: 10 });
     assertEqual(lo.alpha, 0.995);
     assertEqual(lo.powerGoal, 0.5);
+    assertEqual(lo.hasContent(), false);
+    const least = new State({ cycle: 'dmaic', confidenceLevel: 0.001, power: 80 });
+    assertEqual(least.alpha, 0.9999);
+    assertEqual(least.hasContent(), false);
   });
 
   test('Vorgaben', () => {

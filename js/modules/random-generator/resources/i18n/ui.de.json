@@ -221,7 +221,7 @@
       }
     },
     "mvnormal": {
-      "hint": "Erzeugt wird nur die erste Komponente; μ₂, σ₂ und ρ ändern die Werte nicht.",
+      "hint": "Erzeugt werden zwei Spalten, X₁ und X₂. Histogramm und obere Kennzahlen zeigen X₁.",
       "mu1": {
         "label": "Mittelwert μ₁"
       },
@@ -252,6 +252,9 @@
   "statMedian": "Median",
   "statSkewness": "Schiefe",
   "statKurtosis": "Kurtosis",
+  "statMean2": "Mittelwert X₂",
+  "statStd2": "Std.Abw. X₂",
+  "statCorrelation": "Korrelation r",
   "sentToWorksheet": "Daten an Arbeitsblatt gesendet",
   "selectTarget": "Ziel wählen",
   "catAttributive": "Attributiv",

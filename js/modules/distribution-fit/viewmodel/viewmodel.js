@@ -60,7 +60,7 @@ export default createModule({
         },
         /** Rohergebnis samt Grund; `null` ohne Spalte oder ohne Zahlen. */
         analysis() {
-          return this.model.columnRef ? analyze(this.values, this.model.dataType) : null;
+          return this.model.columnRef ? analyze(this.values, this.model.dataType, this.model.trials) : null;
         },
       },
       /** Es gibt eine gelungene Rechnung. */

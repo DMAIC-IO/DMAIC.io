@@ -7,6 +7,9 @@
     "dataType": {
       "help": "How the column is treated, label Data Type: Auto, Continuous or Discrete, default Auto. Continuous fits only the continuous distributions (Normal, Log-Normal, Weibull, Exponential, Gamma), Discrete only Poisson and Binomial. Auto takes both families when all values are integers, otherwise only the continuous ones. A change recomputes."
     },
+    "trials": {
+      "help": "The known n of the binomial distribution, label Known n (Binomial): how many parts were checked per value, for example 50 for defective parts per sample of 50. Whole number from 1. Empty: n is estimated from the values; with a small defect rate there is often no estimate and the distribution is not testable. With a known n only p is estimated, and whole numbers count as counts, not as rounded measurements. If a value exceeds n, the binomial distribution is not testable. The field appears for Auto and Discrete. A change recomputes."
+    },
     "chart": {
       "help": "The settings from the chart editor of the histogram (title, axis titles, font sizes, background, legend, reference lines); empty while nothing has been changed. Bar and curve colour and the binning from the editor are not stored."
     },
@@ -23,7 +26,7 @@
       "help": "The ranking of fitted distributions with statistics and normality tests, each figure described individually under keys; null without a column, with a deleted column, with fewer than 5 numbers or without spread."
     },
     "activeParams": {
-      "help": "The parameter fields instance.set accepts in the current state: always dataType."
+      "help": "The parameter fields that take effect in the current state: dataType and, except for the data type Continuous, trials."
     },
     "activeColumnSlots": {
       "help": "The column fields instance.set accepts in the current state: columnRef."
@@ -49,7 +52,7 @@
     "Fit": {
       "name": "The name of the distribution, column Distribution: Normal, Log-Normal, Weibull, Exponential, Gamma, Poisson or Binomial; next to it the tag continuous or discrete.",
       "type": "The family of the distribution: cont for continuous, disc for discrete; the interface shows it as the tag continuous or discrete next to the name. Continuous ones are assessed with the Kolmogorov-Smirnov test, discrete ones with the χ² goodness-of-fit test.",
-      "params": "The estimated parameters, each as symbol and value; the Parameters column shows them as symbol=value. Normal: μ = x̄ and σ = s of all values. Log-Normal: μ_log and σ_log, mean and standard deviation of the ln values. Exponential: λ = 1/x̄. Gamma: shape α from the maximum-likelihood equation ln α − ψ(α) = ln x̄ − mean of the ln values, and β = α/x̄. Weibull: shape k from the maximum-likelihood equation (Newton's method) and scale λ = (Σxᵏ/n)^(1/k). Log-Normal, Exponential, Gamma and Weibull use only the positive values and need at least 3 of them, Weibull at least 5. Poisson: λ = x̄; Binomial: n by maximum likelihood, at least the largest value, and p = x̄/n; if the values scatter at least as widely as those of a Poisson distribution (variance ≥ x̄), there is no such n and the parameters stay empty; both use only the non-negative integer values and need at least 3, Binomial additionally a largest value above 0. If the values do not suffice, the distribution is missing. The goodness-of-fit test, by contrast, runs on all values of the column.",
+      "params": "The estimated parameters, each as symbol and value; the Parameters column shows them as symbol=value. Normal: μ = x̄ and σ = s of all values. Log-Normal: μ_log and σ_log, mean and standard deviation of the ln values. Exponential: λ = 1/x̄. Gamma: shape α from the maximum-likelihood equation ln α − ψ(α) = ln x̄ − mean of the ln values, and β = α/x̄. Weibull: shape k from the maximum-likelihood equation (Newton's method) and scale λ = (Σxᵏ/n)^(1/k). Log-Normal, Exponential, Gamma and Weibull use only the positive values and need at least 3 of them, Weibull at least 5. Poisson: λ = x̄; Binomial: the entered n, otherwise n by maximum likelihood, at least the largest value, and p = x̄/n; if the values scatter at least as widely as those of a Poisson distribution (variance ≥ x̄), there is no such n without an entered one and the parameters stay empty; both use only the non-negative integer values and need at least 3, Binomial additionally a largest value above 0. If the values do not suffice, the distribution is missing. The goodness-of-fit test, by contrast, runs on all values of the column.",
       "ks": "The Kolmogorov-Smirnov test, for continuous distributions only; for discrete ones it is missing and the χ² goodness-of-fit test takes its place. The Test column shows K-S or χ² respectively.",
       "chi2": "The χ² goodness-of-fit test, for discrete distributions only (Poisson, Binomial); for continuous ones it is missing and the Kolmogorov-Smirnov test takes its place. The Test column shows χ² for it.",
       "score": "The p-value of the goodness-of-fit test, for continuous distributions that of the Kolmogorov-Smirnov test, for discrete ones that of the χ² test; the ranking is sorted by it. The p-Value column shows it with four decimals (below 0.0001 as 0.0000), the Fit Quality column as a bar that is full from p = 0.2, with the verdict Good at p ≥ 0.1, Borderline at 0.05 ≤ p < 0.1 and Poor below. Empty when no p-value can be computed; the interface then shows Not testable, and the distribution ranks behind all tested ones. A large p-value only means that no deviation can be detected, not that the distribution is proven to fit."
@@ -60,7 +63,7 @@
     },
     "ChiSquareTest": {
       "chi2": "The χ² statistic Σ(O − E)²/E with observed frequency O and expected frequency E per class. Neighbouring whole numbers are pooled until every class reaches E ≥ 1; the outer classes also contain the tails of the distribution. Empty when no degree of freedom is left. The Statistic column shows it for discrete distributions.",
-      "df": "The degrees of freedom: number of classes minus 1 and minus 1 for each estimated parameter (Poisson λ; Binomial p and n, n only above the largest value). Empty when none is left, the distribution is then not testable.",
+      "df": "The degrees of freedom: number of classes minus 1 and minus 1 for each estimated parameter (Poisson λ; Binomial p and an estimated n, n only above the largest value). Empty when none is left, the distribution is then not testable.",
       "p": "The p-value 1 − F(χ²) of the χ² distribution with df degrees of freedom, clamped to 0 to 1; empty when the distribution is not testable."
     },
     "NormalityTest": {

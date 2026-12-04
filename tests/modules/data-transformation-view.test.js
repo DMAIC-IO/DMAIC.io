@@ -291,7 +291,7 @@ suite('data-transformation: Viewmodel im Browser', () => {
     await h.type(h.num('delta'), '2,5');
     assertEqual(h.vm().model.params.johnson_su.delta, 2.5);
     await h.click(h.tile('johnson_sb'));
-    await until(() => h.num('delta')?.value === '1');
+    await until(() => h.num('delta')?.value === '');
     await h.click(h.tile('johnson_su'));
     await until(() => h.num('delta')?.value === '2,5');
   });

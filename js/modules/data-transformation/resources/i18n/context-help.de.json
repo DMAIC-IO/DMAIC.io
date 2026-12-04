@@ -22,33 +22,33 @@
         }
       },
       "johnson_su": {
-        "help": "Die Parameter von Johnson SU (unbeschränkt).",
+        "help": "Die Parameter von Johnson SU (unbeschränkt). Leere Parameter werden gemeinsam geschätzt, aus vier Perzentilen der Werte (Slifker und Shapiro). Von den Funktionen für z = 0,25 bis 1,25 in Schritten von 0,01 zählt die mit dem kleinsten korrigierten Anderson-Darling-A². Passt keine, nennt eine Meldung den Grund. Eingetragene Werte bleiben, auch bei einer neuen Spalte; Leeren kehrt zur Schätzung zurück.",
         "gamma": {
-          "help": "Die Verschiebung γ der Johnson-Transformation, Beschriftung γ, Bereich −5 bis 5, voreingestellt 0. Johnson SU (unbeschränkt) rechnet γ + δ·asinh((x − ξ)/λ), Johnson SB (beschränkt) γ + δ·ln(z/(1 − z)) mit z = (x − ξ)/λ. γ wird nicht geschätzt, sondern von Hand gesetzt."
+          "help": "Die Verschiebung γ der Johnson-Transformation, Beschriftung γ, Bereich −5 bis 5. Johnson SU (unbeschränkt) rechnet γ + δ·asinh((x − ξ)/λ), Johnson SB (beschränkt) γ + δ·ln(z/(1 − z)) mit z = (x − ξ)/λ. Leer: γ wird mit den anderen leeren Parametern für die Werte der Spalte geschätzt; das Feld zeigt die Schätzung grau."
         },
         "delta": {
-          "help": "Der Formfaktor δ der Johnson-Transformation, Beschriftung δ, Bereich 0,1 bis 10, voreingestellt 1; er multipliziert den asinh- (SU, unbeschränkt) bzw. ln-Term (SB, beschränkt) in γ + δ·asinh((x − ξ)/λ) bzw. γ + δ·ln(z/(1 − z)). δ wird nicht geschätzt, sondern von Hand gesetzt."
+          "help": "Der Formfaktor δ der Johnson-Transformation, Beschriftung δ, Bereich 0,1 bis 10; er multipliziert den asinh- (SU, unbeschränkt) bzw. ln-Term (SB, beschränkt) in γ + δ·asinh((x − ξ)/λ) bzw. γ + δ·ln(z/(1 − z)). Leer: δ wird mit den anderen leeren Parametern für die Werte der Spalte geschätzt; das Feld zeigt die Schätzung grau."
         },
         "xi": {
-          "help": "Die Lage ξ der Johnson-Transformation, Beschriftung ξ, jede Zahl in der Einheit der Werte, voreingestellt 0; sie wird vor der Skalierung von jedem Wert abgezogen, z = (x − ξ)/λ. Johnson SU (unbeschränkt) nimmt beliebige Werte. Bei Johnson SB (beschränkt) müssen alle Werte echt zwischen ξ und ξ + λ liegen, ein Wert genau auf einer Grenze genügt nicht; sonst scheitert die Rechnung mit einer Meldung, die den Wertebereich der Daten nennt. ξ wird nicht geschätzt, sondern von Hand gesetzt."
+          "help": "Die Lage ξ der Johnson-Transformation, Beschriftung ξ, jede Zahl in der Einheit der Werte; sie wird vor der Skalierung von jedem Wert abgezogen, z = (x − ξ)/λ. Johnson SU (unbeschränkt) nimmt beliebige Werte. Bei Johnson SB (beschränkt) müssen alle Werte echt zwischen ξ und ξ + λ liegen, ein Wert genau auf einer Grenze genügt nicht; sonst scheitert die Rechnung mit einer Meldung, die den Wertebereich der Daten nennt. Leer: ξ wird mit den anderen leeren Parametern für die Werte der Spalte geschätzt; das Feld zeigt die Schätzung grau."
         },
         "lambdaJ": {
-          "help": "Die Skala λ der Johnson-Transformation, Beschriftung λ, größer 0, in der Einheit der Werte, voreingestellt 1; durch sie wird geteilt, z = (x − ξ)/λ. Bei Johnson SB (beschränkt) ist ξ + λ die obere Grenze, die kein Wert erreichen darf; Johnson SU (unbeschränkt) hat keine Grenze. λ wird nicht geschätzt, sondern von Hand gesetzt; nicht zu verwechseln mit dem λ von Box-Cox und Yeo-Johnson."
+          "help": "Die Skala λ der Johnson-Transformation, Beschriftung λ, größer 0, in der Einheit der Werte; durch sie wird geteilt, z = (x − ξ)/λ. Bei Johnson SB (beschränkt) ist ξ + λ die obere Grenze, die kein Wert erreichen darf; Johnson SU (unbeschränkt) hat keine Grenze. Leer: λ wird mit den anderen leeren Parametern für die Werte der Spalte geschätzt; das Feld zeigt die Schätzung grau. Nicht zu verwechseln mit dem λ von Box-Cox und Yeo-Johnson."
         }
       },
       "johnson_sb": {
-        "help": "Die Parameter von Johnson SB (beschränkt).",
+        "help": "Die Parameter von Johnson SB (beschränkt). Leere Parameter werden gemeinsam geschätzt, aus vier Perzentilen der Werte (Slifker und Shapiro). Von den Funktionen für z = 0,25 bis 1,25 in Schritten von 0,01 zählt die mit dem kleinsten korrigierten Anderson-Darling-A². Passt keine, nennt eine Meldung den Grund. Eingetragene Werte bleiben, auch bei einer neuen Spalte; Leeren kehrt zur Schätzung zurück.",
         "gamma": {
-          "help": "Die Verschiebung γ der Johnson-Transformation, Beschriftung γ, Bereich −5 bis 5, voreingestellt 0. Johnson SU (unbeschränkt) rechnet γ + δ·asinh((x − ξ)/λ), Johnson SB (beschränkt) γ + δ·ln(z/(1 − z)) mit z = (x − ξ)/λ. γ wird nicht geschätzt, sondern von Hand gesetzt."
+          "help": "Die Verschiebung γ der Johnson-Transformation, Beschriftung γ, Bereich −5 bis 5. Johnson SU (unbeschränkt) rechnet γ + δ·asinh((x − ξ)/λ), Johnson SB (beschränkt) γ + δ·ln(z/(1 − z)) mit z = (x − ξ)/λ. Leer: γ wird mit den anderen leeren Parametern für die Werte der Spalte geschätzt; das Feld zeigt die Schätzung grau."
         },
         "delta": {
-          "help": "Der Formfaktor δ der Johnson-Transformation, Beschriftung δ, Bereich 0,1 bis 10, voreingestellt 1; er multipliziert den asinh- (SU, unbeschränkt) bzw. ln-Term (SB, beschränkt) in γ + δ·asinh((x − ξ)/λ) bzw. γ + δ·ln(z/(1 − z)). δ wird nicht geschätzt, sondern von Hand gesetzt."
+          "help": "Der Formfaktor δ der Johnson-Transformation, Beschriftung δ, Bereich 0,1 bis 10; er multipliziert den asinh- (SU, unbeschränkt) bzw. ln-Term (SB, beschränkt) in γ + δ·asinh((x − ξ)/λ) bzw. γ + δ·ln(z/(1 − z)). Leer: δ wird mit den anderen leeren Parametern für die Werte der Spalte geschätzt; das Feld zeigt die Schätzung grau."
         },
         "xi": {
-          "help": "Die Lage ξ der Johnson-Transformation, Beschriftung ξ, jede Zahl in der Einheit der Werte, voreingestellt 0; sie wird vor der Skalierung von jedem Wert abgezogen, z = (x − ξ)/λ. Johnson SU (unbeschränkt) nimmt beliebige Werte. Bei Johnson SB (beschränkt) müssen alle Werte echt zwischen ξ und ξ + λ liegen, ein Wert genau auf einer Grenze genügt nicht; sonst scheitert die Rechnung mit einer Meldung, die den Wertebereich der Daten nennt. ξ wird nicht geschätzt, sondern von Hand gesetzt."
+          "help": "Die Lage ξ der Johnson-Transformation, Beschriftung ξ, jede Zahl in der Einheit der Werte; sie wird vor der Skalierung von jedem Wert abgezogen, z = (x − ξ)/λ. Johnson SU (unbeschränkt) nimmt beliebige Werte. Bei Johnson SB (beschränkt) müssen alle Werte echt zwischen ξ und ξ + λ liegen, ein Wert genau auf einer Grenze genügt nicht; sonst scheitert die Rechnung mit einer Meldung, die den Wertebereich der Daten nennt. Leer: ξ wird mit den anderen leeren Parametern für die Werte der Spalte geschätzt; das Feld zeigt die Schätzung grau."
         },
         "lambdaJ": {
-          "help": "Die Skala λ der Johnson-Transformation, Beschriftung λ, größer 0, in der Einheit der Werte, voreingestellt 1; durch sie wird geteilt, z = (x − ξ)/λ. Bei Johnson SB (beschränkt) ist ξ + λ die obere Grenze, die kein Wert erreichen darf; Johnson SU (unbeschränkt) hat keine Grenze. λ wird nicht geschätzt, sondern von Hand gesetzt; nicht zu verwechseln mit dem λ von Box-Cox und Yeo-Johnson."
+          "help": "Die Skala λ der Johnson-Transformation, Beschriftung λ, größer 0, in der Einheit der Werte; durch sie wird geteilt, z = (x − ξ)/λ. Bei Johnson SB (beschränkt) ist ξ + λ die obere Grenze, die kein Wert erreichen darf; Johnson SU (unbeschränkt) hat keine Grenze. Leer: λ wird mit den anderen leeren Parametern für die Werte der Spalte geschätzt; das Feld zeigt die Schätzung grau. Nicht zu verwechseln mit dem λ von Box-Cox und Yeo-Johnson."
         }
       }
     },
@@ -150,7 +150,7 @@
     "Result": {
       "n": "Zahl der Werte, Zeile n der Deskriptiven Statistik: die endlichen Zahlen der Quellspalte; leere und nicht numerische Zellen zählen nicht. Mit weniger als 3 Werten gibt es kein Ergebnis. Die Transformation erhält die Zahl der Werte.",
       "transform": "Die Transformation, mit der das Ergebnis gerechnet wurde, eine der Kennungen von currentTF: die gewählte, außer Box-Cox auf Werten ≤ 0 — dann yeojohnson (wie effectiveTF).",
-      "params": "Die wirksamen Parameter dieser Rechnung, je Schlüssel wie unter params beschrieben: lambda bei Box-Cox und Yeo-Johnson (bei leerem λ die Schätzung als Zahl); gamma, delta, xi und lambdaJ bei Johnson SU und Johnson SB; ein leeres Objekt bei Logarithmus, Log₁₀, Quadratwurzel, Inverse und Quadrat.",
+      "params": "Die wirksamen Parameter dieser Rechnung, je Schlüssel wie unter params beschrieben: lambda bei Box-Cox und Yeo-Johnson; gamma, delta, xi und lambdaJ bei Johnson SU und Johnson SB (leere Felder als geschätzte Zahl); ein leeres Objekt bei Logarithmus, Log₁₀, Quadratwurzel, Inverse und Quadrat.",
       "original": "Die Kennwerte der Quellspalte vor der Transformation, Spalte Original der Deskriptiven Statistik und Zeile Original des Normalitätstests.",
       "transformed": "Die Kennwerte der Reihe nach der Transformation mit den aktuellen Parametern, Spalte Transformiert der Deskriptiven Statistik und Zeile Transformiert des Normalitätstests."
     },

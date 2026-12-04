@@ -2,7 +2,7 @@
  * D.Mike — Datentransformation: Model.
  *
  * Gespeichert sind die gewählte Transformation, die Quellspalte und die
- * Parameter je Transformation (λ leer heißt geschätzt). Ansicht: das
+ * Parameter je Transformation (leer heißt geschätzt). Ansicht: das
  * Beispielblatt und die Editor-Einstellungen der vier Diagramme. Die
  * Rechnung selbst ist ein Lauf des Viewmodels; hier stehen die Ableitungen,
  * die der Agent liest: wirksame Transformation (Rückfall Box-Cox →
@@ -15,7 +15,7 @@ import { inputColumns } from '../../../core/datagrid/table/formulas.js';
 import { targetList } from '../../../core/worksheet-targets.js';
 import histogramChart from '../../../widgets/histogram-chart/schema.js';
 import probabilityPlotChart from '../../../widgets/probability-plot-chart/schema.js';
-import { from0 } from './migrations.js';
+import { from0, from1_0 } from './migrations.js';
 import { PARAMS_SHAPE } from './transforms.js';
 import { effectiveTransform } from './analyze.js';
 
@@ -71,8 +71,8 @@ export function sendTargets(src, m) {
  */
 
 export const State = defineModel({
-  version: '1.0',
-  migrations: { '0→1.0': from0 },
+  version: '1.1',
+  migrations: { '0→1.0': from0, '1.0→1.1': from1_0 },
   fields: {
     /** die gewählte Transformation */
     currentTF: oneOf(['boxcox', 'yeojohnson', 'johnson_su', 'johnson_sb', 'log', 'log10', 'sqrt', 'inverse', 'square'], { default: 'boxcox' }),

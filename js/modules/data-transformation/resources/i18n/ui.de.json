@@ -58,6 +58,7 @@
   "errSqrtNonNeg": "Quadratwurzel benötigt nicht-negative Daten",
   "errInverseZero": "Inverse: Division durch Null",
   "errJohnsonSBRange": "Johnson SB: Daten müssen in (ξ, ξ+λ) liegen. Sie reichen von {min} bis {max}; ξ und λ anpassen.",
+  "errJohnsonNoFit": "Für diese Werte lassen sich die leeren Johnson-Parameter nicht schätzen. Bitte die andere Johnson-Transformation wählen oder alle vier Parameter eintragen.",
   "errOverflow": "Die transformierten Werte sind zu groß für die Rechnung. Bitte eine andere Transformation oder andere Parameter wählen.",
   "errPrecision": "Die transformierten Werte liegen so dicht beieinander, dass die Rechengenauigkeit nicht ausreicht. Bitte eine andere Transformation oder andere Parameter wählen.",
   "toWorksheet": "Spalte",

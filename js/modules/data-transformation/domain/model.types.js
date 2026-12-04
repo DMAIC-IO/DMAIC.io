@@ -5,7 +5,7 @@
  * @typedef {object} StateFields
  * @property {'boxcox'|'yeojohnson'|'johnson_su'|'johnson_sb'|'log'|'log10'|'sqrt'|'inverse'|'square'} currentTF
  * @property {{ instanceId: string, sheetId?: string, columnId: string }|null} columnRef
- * @property {{ boxcox: { lambda: number|null }, yeojohnson: { lambda: number|null }, johnson_su: { gamma: number, delta: number, xi: number, lambdaJ: number }, johnson_sb: { gamma: number, delta: number, xi: number, lambdaJ: number } }} params
+ * @property {{ boxcox: { lambda: number|null }, yeojohnson: { lambda: number|null }, johnson_su: { gamma: number|null, delta: number|null, xi: number|null, lambdaJ: number|null }, johnson_sb: { gamma: number|null, delta: number|null, xi: number|null, lambdaJ: number|null } }} params
  */
 
 /**

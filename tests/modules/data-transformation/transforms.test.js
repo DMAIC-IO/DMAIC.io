@@ -49,12 +49,8 @@ suite('data-transformation Register', () => {
           assertEqual(s.min, p.min, `${t.id}.${p.key} min`);
           assertEqual(s.max, p.max, `${t.id}.${p.key} max`);
         }
-        if (p.key === 'lambda') {
-          assertEqual(s.nullable, true, `${t.id}.lambda nullable`);
-          assertEqual(s.default, null, `${t.id}.lambda leer`);
-        } else {
-          assertEqual(s.default, p.default, `${t.id}.${p.key} default`);
-        }
+        assertEqual(s.nullable, true, `${t.id}.${p.key} nullable`);
+        assertEqual(s.default, null, `${t.id}.${p.key} leer`);
       }
     }
   });

@@ -405,6 +405,21 @@ export function generateSamples(distKey, params, count, seed) {
 }
 
 /**
+ * The second component of `mvnormal`, from the same draws as the first one
+ * that `generateSamples` returns for the same parameters, count and seed.
+ * @param {Record<string, number>} p parameters of `mvnormal` @param {number} count @param {number} seed
+ * @returns {number[]}
+ */
+export function mvnormalSecond(p, count, seed) {
+  const rng = mulberry32(seed);
+  const rest = Math.sqrt(1 - p.rho * p.rho);
+  return Array.from({ length: count }, () => {
+    const [z1, z2] = normalPair(rng);
+    return p.mu2 + p.sigma2 * (p.rho * z1 + rest * z2);
+  });
+}
+
+/**
  * Resolve raw input strings to numeric distribution parameters, falling back to
  * each param's default when the input is missing or non-numeric (NaN).
  * @param {string} distKey

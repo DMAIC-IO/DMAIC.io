@@ -1,11 +1,11 @@
 /**
  * D.Mike — Verteilungstest: Model.
  *
- * Gespeichert werden die Messwertspalte und der Datentyp. Ansicht: die
+ * Gespeichert werden die Messwertspalte, der Datentyp und ein bekanntes n der Binomialverteilung. Ansicht: die
  * Editor-Einstellungen des Histogramms und das Beispielblatt. Das Ergebnis
  * liefert die Ableitung `result` aus Model und Arbeitsblatt.
  */
-import { defineModel, text, oneOf, columnRef } from '../../../core/model.js';
+import { defineModel, text, number, oneOf, columnRef } from '../../../core/model.js';
 import { sourceColumns } from '../../../core/source-columns.js';
 import histogramChart from '../../../widgets/histogram-chart/schema.js';
 import { inputValues, analyze, buildResult } from './analyze.js';
@@ -19,6 +19,8 @@ export const State = defineModel({
   fields: {
     columnRef: columnRef({ types: ['numeric'], minCount: 1 }),
     dataType: oneOf(['auto', 'continuous', 'discrete']),
+    /** known n of the binomial distribution; empty: estimated */
+    trials: number({ integer: true, nullable: true, default: null, min: 1 }),
   },
   view: {
     exampleWorksheetId: text({ nullable: true }),
@@ -37,13 +39,14 @@ export const State = defineModel({
      */
     result(src) {
       const values = inputValues(this, sourceColumns(src));
-      return buildResult(analyze(values, this.dataType), this.dataType);
+      return buildResult(analyze(values, this.dataType, this.trials), this.dataType);
     },
     /**
-     * Die Parameterfelder, die im aktuellen Stand wirken (immer der Datentyp).
+     * Die Parameterfelder, die im aktuellen Stand wirken: der Datentyp und, außer bei „Kontinuierlich“, das bekannte n.
+     * @this {import('./model.types.js').StateModel}
      * @returns {string[]}
      */
-    activeParams() { return ['dataType']; },
+    activeParams() { return this.dataType === 'continuous' ? ['dataType'] : ['dataType', 'trials']; },
     /**
      * Die Spaltenfelder, die im aktuellen Stand wirken.
      * @returns {string[]}

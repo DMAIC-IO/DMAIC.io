@@ -27,7 +27,7 @@ import {
 } from './present.js';
 
 /** Kennzahlen stetig/diskret, Schlüssel wie in `generated`. */
-const STAT_KEYS = ['n', 'mean', 'sd', 'median', 'min', 'max', 'skewness', 'kurtosis'];
+const STAT_KEYS = ['n', 'mean', 'sd', 'median', 'min', 'max', 'skewness', 'kurtosis', 'mean2', 'sd2', 'correlation'];
 
 export default createModule({
   descriptor,
@@ -37,7 +37,10 @@ export default createModule({
   /** @type {import('./state.types.js').RandomGeneratorExports} */
   exports: {
     fileName() { return fileNameOf(this.model, samplesOf(this.model).values.length); },
-    table() { return toRows(this.model.currentDist, samplesOf(this.model).values); },
+    table() {
+      const { values, second } = samplesOf(this.model);
+      return toRows(this.model.currentDist, values, second);
+    },
   },
   asyncTasks: {
     toWorksheet: asyncTask({
@@ -47,11 +50,13 @@ export default createModule({
         const m = this.model;
         const services = this._ui.services;
         if (target !== null) requireTarget(target, this.targetOptions());
-        const values = [...samplesOf(m).values];
+        const { values: drawn, second } = samplesOf(m);
+        const values = [...drawn];
         if (!values.length) return null;
         const attributive = m.currentDist === ATTRIBUTIVE_KEY;
         const dist = distOf(m.currentDist);
-        const name = attributive ? this.t('distAttributive') : this.t(dist?.nameKey ?? '');
+        const distName = attributive ? this.t('distAttributive') : this.t(dist?.nameKey ?? '');
+        const name = second ? `${distName} X₁` : distName;
         const discrete = attributive || Boolean(dist?.discrete);
         const type = attributive ? 'text' : 'numeric';
         const sent = this.t('sentToWorksheet');
@@ -66,6 +71,7 @@ export default createModule({
             ? write.column({ name, values, type, discrete })
             : write.overwrite(ref.columnId, { values, type, discrete });
         }
+        if (second) write = write.column({ name: `${distName} X₂`, values: [...second], type, discrete });
         const { instanceId } = await commitWorksheetWrite(services, write.build());
         this._ui.notify(sent, 'success');
         return { instanceId };
@@ -109,8 +115,8 @@ export default createModule({
               mostFrequent: sorted[0] ? String(sorted[0][0]) : '—',
             };
           }
-          const g = /** @type {any} */ (summaryOf(v, false));
-          return Object.fromEntries(STAT_KEYS.map((k) => [k, k === 'n' ? formatNumber(g.n, lang()) : fmtStat(g[k], lang())]));
+          const g = /** @type {any} */ (summaryOf(v, false, this.samples.second));
+          return Object.fromEntries(STAT_KEYS.filter((k) => k in g).map((k) => [k, k === 'n' ? formatNumber(g.n, lang()) : fmtStat(g[k], lang())]));
         },
         /** Wahrscheinlichkeitsbalken je Kategorie. */
         probBars() { return probBars(this.model.attributes, lang()); },
@@ -121,7 +127,10 @@ export default createModule({
         /** Die angezeigten Werte (höchstens 2000). */
         shownValues() {
           const discrete = Boolean(distOf(this.model.currentDist)?.discrete);
-          return this.samples.values.slice(0, DISPLAY_MAX).map((v) => fmtValue(v, discrete, lang()));
+          const { values, second } = this.samples;
+          return values.slice(0, DISPLAY_MAX).map((v, i) => (second
+            ? `${fmtValue(v, false, lang())} | ${fmtValue(second[i], false, lang())}`
+            : fmtValue(v, discrete, lang())));
         },
         /** Die angezeigten Kategorien als Chips (höchstens 2000). */
         chips() {

@@ -222,16 +222,16 @@
           "help": "Mittelwert μ₁: die Lage der ersten Komponente der zweidimensionalen Normalverteilung; sie bestimmt die erzeugten Werte. Zulässig: beliebige Zahl; Vorgabe 0."
         },
         "mu2": {
-          "help": "Mittelwert μ₂: die Lage der zweiten Komponente; die erzeugte Spalte enthält nur die erste Komponente, daher ändert μ₂ sie derzeit nicht. Zulässig: beliebige Zahl; Vorgabe 0."
+          "help": "Mittelwert μ₂: die Lage der zweiten Komponente. Zulässig: beliebige Zahl; Vorgabe 0."
         },
         "sigma1": {
           "help": "Std.Abw. σ₁: die Streuung der ersten Komponente um ihren Mittelwert μ₁. Zulässig: Zahl ab 0,0001; Vorgabe 1."
         },
         "sigma2": {
-          "help": "Std.Abw. σ₂: die Streuung der zweiten Komponente um ihren Mittelwert μ₂; die erzeugte Spalte enthält nur die erste Komponente, daher ändert σ₂ sie derzeit nicht. Zulässig: Zahl ab 0,0001; Vorgabe 1."
+          "help": "Std.Abw. σ₂: die Streuung der zweiten Komponente um ihren Mittelwert μ₂. Zulässig: Zahl ab 0,0001; Vorgabe 1."
         },
         "rho": {
-          "help": "Korrelation ρ: wie stark die beiden Komponenten zusammenhängen (-1 gegenläufig, 0 unabhängig, 1 gleichläufig); die erzeugte Spalte enthält nur die erste Komponente, daher ändert ρ sie derzeit nicht. Zulässig: Zahl von -0,999 bis 0,999; Vorgabe 0,5."
+          "help": "Korrelation ρ: wie stark die beiden Komponenten zusammenhängen (-1 gegenläufig, 0 unabhängig, 1 gleichläufig). Zulässig: Zahl von -0,999 bis 0,999; Vorgabe 0,5."
         }
       }
     },
@@ -333,7 +333,7 @@
   },
   "asyncTasks": {
     "toWorksheet": {
-      "help": "Sendet die erzeugten Werte als Spalte an ein neues Arbeitsblatt, in eine bestehende leere Spalte oder als neue Spalte an ein bestehendes Blatt, ganz oder gar nicht; danach erscheint eine Bestätigung. Gibt es keine Werte, wird nichts gesendet.",
+      "help": "Sendet die erzeugten Werte als Spalte an ein neues Arbeitsblatt, in eine bestehende leere Spalte oder als neue Spalte an ein bestehendes Blatt, ganz oder gar nicht; danach erscheint eine Bestätigung. „Multivariat Normal (2D)“ ergibt zwei Spalten; die zweite kommt neben einer bestehenden Zielspalte immer neu hinzu. Gibt es keine Werte, wird nichts gesendet.",
       "params": {
         "target": "Das Ziel: ein neues Arbeitsblatt, eine leere Spalte eines Blatts oder eine neue Spalte an einem Blatt. Angeboten werden nur Blätter mit einer leeren Spalte; ein Ziel, das inzwischen nicht mehr frei ist, wird abgelehnt."
       },
@@ -352,6 +352,9 @@
       "max": "Max: der größte der erzeugten Werte. Nur bei stetigen und diskreten Verteilungen.",
       "skewness": "Schiefe g₁ = m₃ / m₂^1,5 mit den zentrierten Momenten m₂ = Σ(x − x̄)² / n und m₃ = Σ(x − x̄)³ / n (Nenner n, nicht korrigiert). Positiv: der lange Ausläufer liegt rechts, negativ: links; 0 bei symmetrischen Werten. Bei lauter gleichen Werten nicht definiert: dann leer, die Karte zeigt „–“. Nur bei stetigen und diskreten Verteilungen.",
       "kurtosis": "Kurtosis als Exzess: m₄ / m₂² − 3 mit m₂ = Σ(x − x̄)² / n und m₄ = Σ(x − x̄)⁴ / n (Nenner n, nicht korrigiert). 0 entspricht der Normalverteilung, positiv heißt spitzer mit schweren Rändern, negativ flacher. Bei lauter gleichen Werten nicht definiert: dann leer, die Karte zeigt „–“. Nur bei stetigen und diskreten Verteilungen.",
+      "mean2": "Mittelwert X₂: der Mittelwert der zweiten Komponente. Nur bei „Multivariat Normal (2D)“.",
+      "sd2": "Std.Abw. X₂: die Stichproben-Streuung der zweiten Komponente mit dem Nenner n − 1; leer bei nur einem Wert. Nur bei „Multivariat Normal (2D)“.",
+      "correlation": "Korrelation r: der Korrelationskoeffizient nach Pearson zwischen beiden Komponenten der erzeugten Werte; er schwankt um das eingestellte ρ. Leer bei nur einem Wertepaar. Nur bei „Multivariat Normal (2D)“.",
       "frequency": "Die Häufigkeit je Kategorie, absteigend nach Anzahl sortiert; jeder Eintrag nennt Name und Anzahl. Die Karte „Kategorien“ zählt die Einträge, die Karte „Häufigstes“ nennt den ersten. Nur bei der attributiven Verteilung."
     },
     "FrequencyRow": {

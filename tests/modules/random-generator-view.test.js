@@ -323,6 +323,26 @@ suite('random-generator: Viewmodel im Browser', () => {
     assertEqual(h.stacks.length, 1);
   });
 
+  test('mvnormal: cards for the second component, pairs in the list, two columns in the worksheet', async () => {
+    const h = await mount('rg-1', null);
+    await h.click(h.btn('mvnormal'));
+    await until(() => h.kpis()[tr('statCorrelation')] !== undefined);
+    assertTrue(h.kpis()[tr('statMean2')] !== undefined && h.kpis()[tr('statStd2')] !== undefined);
+    assertTrue(/^-?\d+,\d{6} \| -?\d+,\d{6}$/.test(h.q('.rg-data__values span').textContent), h.q('.rg-data__values span').textContent);
+    /** @param {string|null} target */
+    const columns = async (target) => {
+      h.stacks.length = 0;
+      assertEqual((await h.vm()._asyncTaskHost.start('toWorksheet', { target })).status, 'done');
+      return h.stacks[0].find((op) => op.id === 'write').args[0].columns;
+    };
+    assertDeepEqual((await columns(null)).map((c) => [c.to, c.values.length]), [['start', 1000], ['start', 1000]]);
+    assertDeepEqual((await columns('ws1|s1|c2')).map((c) => c.to), ['c2', 'append']);
+    const added = await columns('ws1|s1|__new__');
+    assertDeepEqual(added.map((c) => c.name), [`${tr('distMvNormal')} X₁`, `${tr('distMvNormal')} X₂`]);
+    await h.click(h.btn('normal'));
+    await until(() => h.kpis()[tr('statCorrelation')] === undefined);
+  });
+
   test('Zielspalte zwischen Wahl und Senden gelöscht: Hinweis, kein Stapel', async () => {
     const h = await mount('rg-1', null);
     await h.click(h.btn('bernoulli'));

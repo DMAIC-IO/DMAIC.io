@@ -222,16 +222,16 @@
           "help": "Mean μ₁: the location of the first component of the two-dimensional normal distribution; it determines the generated values. Allowed: any number; default 0."
         },
         "mu2": {
-          "help": "Mean μ₂: the location of the second component; the generated column holds only the first component, so μ₂ does not currently change it. Allowed: any number; default 0."
+          "help": "Mean μ₂: the location of the second component. Allowed: any number; default 0."
         },
         "sigma1": {
           "help": "Std.Dev. σ₁: the spread of the first component around its mean μ₁. Allowed: number from 0.0001; default 1."
         },
         "sigma2": {
-          "help": "Std.Dev. σ₂: the spread of the second component around its mean μ₂; the generated column holds only the first component, so σ₂ does not currently change it. Allowed: number from 0.0001; default 1."
+          "help": "Std.Dev. σ₂: the spread of the second component around its mean μ₂. Allowed: number from 0.0001; default 1."
         },
         "rho": {
-          "help": "Correlation ρ: how strongly the two components are related (-1 opposite, 0 independent, 1 in step); the generated column holds only the first component, so ρ does not currently change it. Allowed: number from -0.999 to 0.999; default 0.5."
+          "help": "Correlation ρ: how strongly the two components are related (-1 opposite, 0 independent, 1 in step). Allowed: number from -0.999 to 0.999; default 0.5."
         }
       }
     },
@@ -333,7 +333,7 @@
   },
   "asyncTasks": {
     "toWorksheet": {
-      "help": "Sends the generated values as a column to a new worksheet, into an existing empty column or as a new column to an existing sheet, all or nothing; a confirmation follows. Without values nothing is sent.",
+      "help": "Sends the generated values as a column to a new worksheet, into an existing empty column or as a new column to an existing sheet, all or nothing; a confirmation follows. “Multivariate Normal (2D)” gives two columns; with an existing target column the second one is always added as a new column. Without values nothing is sent.",
       "params": {
         "target": "The target: a new worksheet, an empty column of a sheet or a new column on a sheet. Only sheets with an empty column are offered; a target that is no longer free is rejected."
       },
@@ -352,6 +352,9 @@
       "max": "Max: the largest of the generated values. Only for continuous and discrete distributions.",
       "skewness": "Skewness g₁ = m₃ / m₂^1.5 with the central moments m₂ = Σ(x − x̄)² / n and m₃ = Σ(x − x̄)³ / n (denominator n, not corrected). Positive: the long tail is on the right, negative: on the left; 0 for symmetric values. Not defined when all values are equal: then empty, the card shows “–”. Only for continuous and discrete distributions.",
       "kurtosis": "Kurtosis as excess: m₄ / m₂² − 3 with m₂ = Σ(x − x̄)² / n and m₄ = Σ(x − x̄)⁴ / n (denominator n, not corrected). 0 matches the normal distribution, positive means more peaked with heavy tails, negative flatter. Not defined when all values are equal: then empty, the card shows “–”. Only for continuous and discrete distributions.",
+      "mean2": "Mean X₂: the mean of the second component. Only for “Multivariate Normal (2D)”.",
+      "sd2": "Std.Dev. X₂: the sample spread of the second component with denominator n − 1; empty for a single value. Only for “Multivariate Normal (2D)”.",
+      "correlation": "Correlation r: the Pearson correlation coefficient between the two components of the generated values; it varies around the ρ that is set. Empty for a single pair. Only for “Multivariate Normal (2D)”.",
       "frequency": "The frequency per category, sorted descending by count; each entry gives name and count. The card \"Categories\" counts the entries, the card \"Most frequent\" names the first one. Only for the attributive distribution."
     },
     "FrequencyRow": {

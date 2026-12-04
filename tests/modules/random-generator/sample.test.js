@@ -5,7 +5,7 @@
  * ein leerer Startwert gilt als 42, der Merker zieht einen Stand nur einmal,
  * und die Zusammenfassung gleicht `read().generated` der Altform.
  */
-import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
+import { suite, test, assertEqual, assertAlmostEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { DISTRIBUTIONS, generateSamples, resolveParams, mulberry32 } from '../../../js/engines/random-variates-engine.js';
 import { descriptiveStats } from '../../../js/engines/normality-test-engine.js';
 import {
@@ -67,6 +67,39 @@ suite('random-generator Werte — gleich der Altform', () => {
     assertDeepEqual(samplesOf(stateWith({ currentDist: null })), { values: [], error: null });
     const m = stateWith({ currentDist: 'attributive', attributes: [{ id: 'x', name: '', weight: 1 }] });
     assertDeepEqual(samplesOf(m).values, []);
+  });
+});
+
+suite('random-generator values: both components of mvnormal', () => {
+  /** @param {object} over @param {number} [count] */
+  const draw = (over, count = 50) => samplesOf(stateWith({
+    currentDist: 'mvnormal', count, seed: 7,
+    params: { ...stateWith({}).params, mvnormal: { mu1: 0, mu2: 0, sigma1: 1, sigma2: 1, rho: 0, ...over } },
+  }));
+
+  test('the first component keeps its values, the others have no second one', () => {
+    const p = { mu1: 3, mu2: -1, sigma1: 2, sigma2: 0.5, rho: -0.6 };
+    assertDeepEqual(draw(p).values, generateSamples('mvnormal', p, 50, 7));
+    assertEqual(samplesOf(stateWith({ currentDist: 'normal' })).second, undefined);
+  });
+
+  // Factor of the covariance matrix [[4, -0.6], [-0.6, 0.25]]: numpy.linalg.cholesky (NumPy 2.5.1).
+  test('second component: mean plus the Cholesky factor times independent draws', () => {
+    const z = draw({});
+    const { second } = draw({ mu1: 3, mu2: -1, sigma1: 2, sigma2: 0.5, rho: -0.6 });
+    assertEqual(second.length, 50);
+    second.forEach((v, i) => assertAlmostEqual(v, -1 - 0.3 * z.values[i] + 0.4 * z.second[i], 1e-12));
+  });
+
+  test('summary: mean and standard deviation of the second component, correlation near ρ', () => {
+    const s = draw({ mu2: 10, sigma2: 3, rho: 0.8 }, 50000);
+    const g = summaryOf(s.values, false, s.second);
+    // Within four standard errors: 3/√n, 3/√(2n), (1 − ρ²)/√n.
+    assertAlmostEqual(g.mean2, 10, 0.054);
+    assertAlmostEqual(g.sd2, 3, 0.038);
+    assertAlmostEqual(g.correlation, 0.8, 0.0065);
+    const one = draw({}, 1);
+    assertDeepEqual([summaryOf(one.values, false, one.second).sd2, summaryOf(one.values, false, one.second).correlation], [null, null]);
   });
 });
 

@@ -125,7 +125,7 @@
         {
           "type": "definition",
           "term": "Johnson-System (SU, SB, SL)",
-          "content": "Familie sehr flexibler Transformationen, die nahezu jede stetige Verteilung normal machen kann. Stark, aber komplex und schwer zu kommunizieren — sinnvoll, wenn Box-Cox/Yeo-Johnson nicht ausreichen."
+          "content": "Familie sehr flexibler Transformationen, die nahezu jede stetige Verteilung normal machen kann. Stark, aber komplex und schwer zu kommunizieren — sinnvoll, wenn Box-Cox/Yeo-Johnson nicht ausreichen. SU passt zu unbegrenzten Daten mit schweren Rändern, SB zu Daten mit Unter- und Obergrenze. Leere Parameter werden für die gewählte Spalte geschätzt."
         }
       ]
     },

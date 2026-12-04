@@ -269,10 +269,12 @@ function binomialTrials(counts) {
   return below;
 }
 
-function fitBinomial(d) {
+/** @param {number[]} d @param {number|null} trials known n, or null: estimated */
+function fitBinomial(d, trials) {
   const i = d.filter(v => v >= 0 && Number.isInteger(v));
   if (i.length < 3 || i.every(v => v === 0)) return null;
-  const n = binomialTrials(i);
+  if (trials !== null && i.some(v => v > trials)) return { name: 'Binomial', type: 'disc', params: { n: trials } };
+  const n = trials ?? binomialTrials(i);
   if (n === null) return { name: 'Binomial', type: 'disc', params: {} };
   const p = mean(i) / n;
   return { name: 'Binomial', type: 'disc', params: { n, p }, pmf: k => binomialPMF(k, n, p) };
@@ -445,9 +447,10 @@ export const DIST_COLORS = {
  * that p-value, or null when the fit cannot be tested.
  * @param {number[]} data - Array of numeric values (at least 5)
  * @param {'auto'|'continuous'|'discrete'} dataType
+ * @param {number|null} [trials] known n of the binomial distribution; null: estimated
  * @returns {{ stats: object, results: object[], normalityTests: object[] }}
  */
-export function runDistributionFit(data, dataType = 'auto') {
+export function runDistributionFit(data, dataType = 'auto', trials = null) {
   if (data.length < 5) throw new Error('minData');
   if (std(data) === 0) throw new Error('zeroVariance');
 
@@ -466,21 +469,23 @@ export function runDistributionFit(data, dataType = 'auto') {
       const cs = chiSquaredTest(data, pois.pmf, Math.floor(l), Math.sqrt(l), 1);
       results.push({ ...pois, chi2: cs, score: cs.p });
     }
-    const binom = fitBinomial(data);
+    const binom = fitBinomial(data, trials);
     if (binom) {
       const { n, p } = binom.params;
-      // An n that cannot go below the largest value is not a free parameter.
-      const cs = n === undefined ? UNTESTABLE : chiSquaredTest(data, binom.pmf,
-        Math.min(n, Math.floor((n + 1) * p)), Math.sqrt(n * p * (1 - p)), n > stats.max ? 2 : 1);
+      // A known n, or one that cannot go below the largest value, is not a free parameter.
+      const cs = p === undefined ? UNTESTABLE : chiSquaredTest(data, binom.pmf,
+        Math.min(n, Math.floor((n + 1) * p)), Math.sqrt(n * p * (1 - p)), trials === null && n > stats.max ? 2 : 1);
       results.push({ ...binom, chi2: cs, score: cs.p });
     }
   }
 
   if (isContinuous || both) {
     // Integers that follow a Poisson distribution are counts, others are rounded
-    // measurements. The binomial does not tell: it fits any integers with less scatter.
+    // measurements. The binomial does not tell: it fits any integers with less scatter,
+    // unless its n is known.
     const sorted = [...data].sort((a, b) => a - b);
-    const values = results.some(r => r.name === 'Poisson' && r.score >= 0.05) ? sorted : spreadTies(sorted);
+    const counts = results.some(r => r.name === 'Poisson' && r.score >= 0.05) || (both && trials !== null && trials >= stats.max);
+    const values = counts ? sorted : spreadTies(sorted);
     const fitters = [fitNormal, fitLogNormal, fitWeibull, fitExponential, fitGamma];
     for (const fitter of fitters) {
       const fit = fitter(data);

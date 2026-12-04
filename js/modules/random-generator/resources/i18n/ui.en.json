@@ -221,7 +221,7 @@
       }
     },
     "mvnormal": {
-      "hint": "Only the first component is generated; μ₂, σ₂ and ρ do not change the values.",
+      "hint": "Two columns are generated, X₁ and X₂. The histogram and the upper statistics show X₁.",
       "mu1": {
         "label": "Mean μ₁"
       },
@@ -252,6 +252,9 @@
   "statMedian": "Median",
   "statSkewness": "Skewness",
   "statKurtosis": "Kurtosis",
+  "statMean2": "Mean X₂",
+  "statStd2": "Std.Dev. X₂",
+  "statCorrelation": "Correlation r",
   "sentToWorksheet": "Data sent to worksheet",
   "selectTarget": "Select target",
   "catAttributive": "Attributive",

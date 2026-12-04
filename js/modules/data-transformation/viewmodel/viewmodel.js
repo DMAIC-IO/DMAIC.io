@@ -148,23 +148,24 @@ export default createModule({
       /** @param {string} id @returns {boolean} ist `id` die wirksame Transformation? */
       isTF(id) { return this.effectiveTF === id; },
       /**
-       * Das λ, mit dem gerechnet wird: gesetzt oder die Schätzung des letzten
-       * Laufs; vor dem ersten Lauf die Vorgabe des Registers.
-       * @param {'boxcox'|'yeojohnson'} tf @returns {number}
+       * Der Parameter, mit dem gerechnet wird: gesetzt oder die Schätzung des
+       * letzten Laufs; vor dem ersten Lauf die Vorgabe des Registers.
+       * @param {'boxcox'|'yeojohnson'|'johnson_su'|'johnson_sb'} tf @param {string} key @returns {number}
        */
-      lambdaShown(tf) {
-        const stored = this.model.params[tf].lambda;
+      paramShown(tf, key) {
+        const stored = /** @type {Record<string, number|null>} */ (this.model.params[tf])[key];
         if (stored !== null) return stored;
         const r = /** @type {Result|null} */ (this.analysis);
-        if (r && r.transform === tf && typeof r.params.lambda === 'number') return r.params.lambda;
-        return transformOf(tf)?.params[0]?.default ?? 0;
+        if (r && r.transform === tf && typeof r.params[key] === 'number') return r.params[key];
+        return transformOf(tf)?.params.find((p) => p.key === key)?.default ?? 0;
       },
       /**
-       * Platzhalter des Zahlfelds λ: die Schätzung, solange das Feld leer ist.
-       * @param {'boxcox'|'yeojohnson'} tf @returns {string}
+       * Platzhalter eines Parameterfelds: die Schätzung (fünf Stellen), solange das Feld leer ist.
+       * @param {'boxcox'|'yeojohnson'|'johnson_su'|'johnson_sb'} tf @param {string} key @returns {string}
        */
-      lambdaPlaceholder(tf) {
-        return this.model.params[tf].lambda === null ? formatNumber(this.lambdaShown(tf), lang(), { profile: 'input' }) : '';
+      paramPlaceholder(tf, key) {
+        const stored = /** @type {Record<string, number|null>} */ (this.model.params[tf])[key];
+        return stored === null ? formatNumber(Number(this.paramShown(tf, key).toPrecision(5)), lang(), { profile: 'input' }) : '';
       },
 
       /**

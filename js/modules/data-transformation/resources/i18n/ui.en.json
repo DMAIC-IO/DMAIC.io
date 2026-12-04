@@ -58,6 +58,7 @@
   "errSqrtNonNeg": "Square root requires non-negative data",
   "errInverseZero": "Inverse: division by zero",
   "errJohnsonSBRange": "Johnson SB: data must lie within (ξ, ξ+λ). They range from {min} to {max}; adjust ξ and λ.",
+  "errJohnsonNoFit": "The empty Johnson parameters cannot be estimated for these values. Choose the other Johnson transformation or enter all four parameters.",
   "errOverflow": "The transformed values are too large to calculate with. Please choose another transformation or other parameters.",
   "errPrecision": "The transformed values are so close together that the numerical precision is not sufficient. Please choose another transformation or other parameters.",
   "toWorksheet": "Column",

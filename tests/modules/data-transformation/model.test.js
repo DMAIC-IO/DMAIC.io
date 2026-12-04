@@ -40,14 +40,14 @@ const ref = (columnId) => ({ instanceId: 'w1', sheetId: 's1', columnId });
 const derived = (m, s = src) => evaluateDerived(m, s);
 
 suite('data-transformation Model — Vorgaben und Form', () => {
-  test('neues Model: Box-Cox, keine Spalte, λ leer, Johnson-Vorgaben', () => {
+  test('neues Model: Box-Cox, keine Spalte, alle Parameter leer (geschätzt)', () => {
     const m = new State();
     assertEqual(m.currentTF, 'boxcox');
     assertEqual(m.columnRef, null);
     assertDeepEqual(plain(m.params), {
       boxcox: { lambda: null }, yeojohnson: { lambda: null },
-      johnson_su: { gamma: 0, delta: 1, xi: 0, lambdaJ: 1 },
-      johnson_sb: { gamma: 0, delta: 1, xi: 0, lambdaJ: 1 },
+      johnson_su: { gamma: null, delta: null, xi: null, lambdaJ: null },
+      johnson_sb: { gamma: null, delta: null, xi: null, lambdaJ: null },
     });
     assertEqual(m.exampleWorksheetId, null);
   });
@@ -56,7 +56,7 @@ suite('data-transformation Model — Vorgaben und Form', () => {
     const m = new State();
     setFields(m, { currentTF: 'johnson_sb', columnRef: ref('c1') });
     const j = plain(m.toJSON());
-    assertDeepEqual(j._schema, { name: 'data-transformation', version: '1.0' });
+    assertDeepEqual(j._schema, { name: 'data-transformation', version: '1.1' });
     assertDeepEqual(plain(State.fromJSON(j).toJSON()), j);
   });
 
@@ -82,7 +82,7 @@ suite('data-transformation Model — Vorgaben und Form', () => {
     p.johnson_su.delta = 2;
     setFields(m, { params: p });
     assertEqual(m.params.johnson_su.delta, 2);
-    assertEqual(m.params.johnson_sb.delta, 1);
+    assertEqual(m.params.johnson_sb.delta, null);
   });
 
   test('Johnson: ξ and λ fit data of any size, λ stays above 0', () => {

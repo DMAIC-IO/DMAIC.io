@@ -10,6 +10,7 @@ import {
 } from '../../../js/modules/data-transformation/domain/analyze.js';
 import { State } from '../../../js/modules/data-transformation/domain/model.js';
 
+const johnson = await (await fetch(new URL('../../fixtures/distributions/johnson-fit.fixtures.json', import.meta.url))).json();
 const fixture = await (await fetch(new URL('../../fixtures/distributions/data-transformation.fixtures.json', import.meta.url))).json();
 
 const C1 = [2.3, 3.1, 1.8, 4.6, 2.9, 5.4, 3.7, 2.2, 6.8, 3.3, 4.1, 2.6, 8.9, 3.9, 2.0, 5.1, 3.5, 7.2, 2.8, 4.4];
@@ -41,7 +42,9 @@ suite('data-transformation wirksame Transformation', () => {
     assertEqual(effectiveLambda('yeojohnson', null, [1, 2]), 1);
     const p = model().params;
     assertDeepEqual(effectiveParams(p, 'yeojohnson', C2), { lambda: 0.8 });
+    p.johnson_su = { gamma: 0, delta: 1, xi: 0, lambdaJ: 1 };
     assertDeepEqual(effectiveParams(p, 'johnson_su', C1), { gamma: 0, delta: 1, xi: 0, lambdaJ: 1 });
+    assertDeepEqual(effectiveParams(p, 'johnson_sb', [1, 2]), { gamma: 0, delta: 1, xi: 0, lambdaJ: 1 });
     assertDeepEqual(effectiveParams(p, 'log', C1), {});
   });
 });
@@ -106,6 +109,41 @@ suite('data-transformation analyze — against SciPy', () => {
   }
 });
 
+// Reference values: the R package Johnson, see `generator_script` in the fixture.
+suite('data-transformation analyze — estimated Johnson parameters', () => {
+  const tol = johnson.tolerances.default;
+  for (const { id, inputs, expected } of johnson.test_cases) {
+    test(`${id}: empty parameters are estimated`, () => {
+      const { result } = /** @type {any} */ (analyze(inputs.data, model({ currentTF: inputs.transform })));
+      for (const k of ['gamma', 'delta', 'xi', 'lambdaJ']) assertAlmostEqual(result.params[k], expected[k], tol);
+      assertAlmostEqual(result.transformed.adPValue, expected.adPValue, { relative: 1e-5 });
+    });
+  }
+
+  const calcium = johnson.test_cases.find((c) => c.id === 'minitab_calcium').inputs.data;
+
+  // support.minitab.com, "Interpret all statistics and graphs for Johnson Transformation": p = 0.985835 and
+  // the function below. Minitab does not publish its percentile rule, so the parameters differ a little.
+  test('Minitab example: same family and p-value, transformed values within 0.06', () => {
+    const { result, transformed } = /** @type {any} */ (analyze(calcium, model({ currentTF: 'johnson_sb' })));
+    assertAlmostEqual(result.transformed.adPValue, 0.985835, 1e-6);
+    calcium.forEach((x, i) => assertAlmostEqual(transformed[i], 0.762475 + 0.870902 * Math.log((x - 46.3174) / (59.6770 - x)), 0.06));
+  });
+
+  test('an entered parameter stays, the others are estimated', () => {
+    const p = model().params;
+    p.johnson_sb.gamma = 2;
+    const { result } = /** @type {any} */ (analyze(calcium, model({ currentTF: 'johnson_sb', params: p })));
+    assertEqual(result.params.gamma, 2);
+    assertAlmostEqual(result.params.xi, johnson.test_cases.find((c) => c.id === 'minitab_calcium').expected.xi, tol);
+  });
+
+  test('values that fit no function of the family are an error', () => {
+    // A symmetric column with two values only has no percentile distances.
+    assertEqual((() => { try { analyze([1, 1, 2, 2], model({ currentTF: 'johnson_su' })); } catch (e) { return e.message; } return null; })(), 'errJohnsonNoFit');
+  });
+});
+
 suite('data-transformation analyze — Grenzen und Fehler', () => {
   /** @param {number[]} values @param {string} tf @param {number} [lambda] @returns {any} */
   const failure = (values, tf, lambda) => {
@@ -140,7 +178,10 @@ suite('data-transformation analyze — Grenzen und Fehler', () => {
   });
 
   test('Johnson SB names the range of the data', () => {
-    const e = failure([1.5, 19, 4], 'johnson_sb');
+    const p = model().params;
+    p.johnson_sb = { gamma: 0, delta: 1, xi: 0, lambdaJ: 1 };
+    let e = /** @type {any} */ (null);
+    try { analyze([1.5, 19, 4], model({ currentTF: 'johnson_sb', params: p })); } catch (err) { e = err; }
     assertEqual(e.message, 'errJohnsonSBRange');
     assertDeepEqual(e.params, { min: 1.5, max: 19 });
   });
@@ -151,7 +192,7 @@ suite('data-transformation analyze — Grenzen und Fehler', () => {
   });
 
   test('Daten außerhalb des Bereichs werfen den Fehlerschlüssel', () => {
-    for (const [tf, key] of [['log', 'errLogPositive'], ['log10', 'errLog10Positive'], ['sqrt', 'errSqrtNonNeg'], ['inverse', 'errInverseZero'], ['johnson_sb', 'errJohnsonSBRange']]) {
+    for (const [tf, key] of [['log', 'errLogPositive'], ['log10', 'errLog10Positive'], ['sqrt', 'errSqrtNonNeg'], ['inverse', 'errInverseZero']]) {
       let msg = null;
       try { analyze(C2, model({ currentTF: tf })); } catch (e) { msg = /** @type {Error} */ (e).message; }
       assertEqual(msg, key, tf);

@@ -50,6 +50,29 @@ suite('distribution-fit engine: chi-squared test against SciPy', () => {
     });
   }
 
+  for (const { id, inputs, expected } of fixture.known_n_cases) {
+    test(`${id}: only p is estimated`, () => {
+      const { chi2, params } = runDistributionFit(inputs.data, 'discrete', inputs.n).results.find((r) => r.name === 'Binomial');
+      assertEqual(params.n, inputs.n);
+      assertAlmostEqual(params.p, expected.pHat, tolerance);
+      assertEqual(chi2.df, expected.df);
+      assertAlmostEqual(chi2.chi2, expected.chi2, tolerance);
+      assertAlmostEqual(chi2.p, expected.p, 1e-6);
+    });
+  }
+
+  test('a known n below the largest value: not testable', () => {
+    const binomial = runDistributionFit([1, 2, 3, 4, 9], 'discrete', 8).results.find((r) => r.name === 'Binomial');
+    assertDeepEqual([binomial.params, binomial.score], [{ n: 8 }, null]);
+  });
+
+  test('with a known n whole numbers are counts: equal values are not spread', () => {
+    const data = Array.from({ length: 100 }, (_, i) => 490 + (i * 37) % 21);
+    const normal = (trials) => runDistributionFit(data, 'auto', trials).results.find((r) => r.name === 'Normal').ks.D;
+    assertTrue(normal(4000) > normal(null), `${normal(4000)} ${normal(null)}`);
+    assertEqual(normal(1), normal(null));
+  });
+
   // Only cells that can count are visited. A loop up to the largest value
   // would not end here (1e15) or could not even advance (beyond 2^53).
   for (const top of [1e9, 1e15, 1e20]) {

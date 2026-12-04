@@ -3,15 +3,16 @@
  *
  * Register `TRANSFORMS` (Kennung, Namens- und Beschreibungsschlüssel,
  * Parameter mit Vorgabe, Bereich und Schrittweite des Schiebers) und die
- * reine Rechnung (`applyTransform`, Schätzung von λ). `PARAMS_SHAPE` ist die
+ * reine Rechnung (`applyTransform`, Schätzung der Parameter). `PARAMS_SHAPE` ist die
  * Form des Felds `params` (Regel M6: je Transformation mit Parametern ein
  * Objekt); sie steht als Literal hier, die Gleichheit mit dem Register prüft
- * ein Unit-Test. λ von Box-Cox und Yeo-Johnson ist nullbar: leer heißt
+ * ein Unit-Test. Jeder Parameter ist nullbar: leer heißt
  * „geschätzt“.
  */
 import { object, number } from '../../../core/model.js';
 import { andersonDarling } from '../../../engines/normality-test-engine.js';
 import { std } from '../../../engines/distribution-fit-engine.js';
+import { normalUpperTailPrecise } from '../../../engines/normal-precise.js';
 
 /**
  * @typedef {object} TransformParam
@@ -65,8 +66,8 @@ export const TRANSFORM_IDS = Object.freeze(TRANSFORMS.map((t) => t.id));
 export const LAMBDA_TRANSFORMS = Object.freeze(['boxcox', 'yeojohnson']);
 
 /**
- * Die Parameter je Transformation mit Parametern: Vorgabe und Bereich wie im
- * Register; λ von Box-Cox und Yeo-Johnson ist nullbar (leer heißt geschätzt).
+ * Die Parameter je Transformation mit Parametern: Bereich wie im
+ * Register, alle nullbar (leer heißt geschätzt).
  * ξ und λ von Johnson tragen die Einheit der Daten und haben keine Obergrenze.
  */
 export const PARAMS_SHAPE = Object.freeze({
@@ -77,16 +78,16 @@ export const PARAMS_SHAPE = Object.freeze({
     lambda: number({ nullable: true, default: null, min: -5, max: 5 }),
   }),
   johnson_su: object({
-    gamma: number({ default: 0, min: -5, max: 5 }),
-    delta: number({ default: 1, min: 0.1, max: 10 }),
-    xi: number({ default: 0 }),
-    lambdaJ: number({ default: 1, exclusiveMin: 0 }),
+    gamma: number({ nullable: true, default: null, min: -5, max: 5 }),
+    delta: number({ nullable: true, default: null, min: 0.1, max: 10 }),
+    xi: number({ nullable: true, default: null }),
+    lambdaJ: number({ nullable: true, default: null, exclusiveMin: 0 }),
   }),
   johnson_sb: object({
-    gamma: number({ default: 0, min: -5, max: 5 }),
-    delta: number({ default: 1, min: 0.1, max: 10 }),
-    xi: number({ default: 0 }),
-    lambdaJ: number({ default: 1, exclusiveMin: 0 }),
+    gamma: number({ nullable: true, default: null, min: -5, max: 5 }),
+    delta: number({ nullable: true, default: null, min: 0.1, max: 10 }),
+    xi: number({ nullable: true, default: null }),
+    lambdaJ: number({ nullable: true, default: null, exclusiveMin: 0 }),
   }),
 });
 
@@ -233,4 +234,70 @@ export function optimizeBoxCox(data) {
  */
 export function optimizeYeoJohnson(data) {
   return gridLambda(data, yeoJohnson, 'yeojohnson');
+}
+
+/** @typedef {{ gamma: number, delta: number, xi: number, lambdaJ: number }} JohnsonParams */
+
+/**
+ * The Johnson function whose percentiles at −3z, −z, z and 3z match the data
+ * (Slifker and Shapiro 1980); `null` if their distances belong to another family.
+ * @param {ReadonlyArray<number>} sorted ascending @param {number} z @param {string} tfId
+ * @returns {JohnsonParams|null}
+ */
+function johnsonFromPercentiles(sorted, z, tfId) {
+  const n = sorted.length;
+  const [x1, x2, x3, x4] = [-3, -1, 1, 3].map((m) => {
+    const pos = Math.min(n - 1, Math.max(0, n * normalUpperTailPrecise(-m * z) - 0.5));
+    const i = Math.floor(pos);
+    return sorted[i] + (pos - i) * ((sorted[i + 1] ?? sorted[i]) - sorted[i]);
+  });
+  const lower = x2 - x1, p = x3 - x2, upper = x4 - x3, center = (x2 + x3) / 2;
+  if (!(lower > 0 && p > 0 && upper > 0)) return null;
+  if (tfId === 'johnson_su') {
+    const a = upper / p, b = lower / p, excess = a * b - 1, sum = a + b - 2;
+    if (!(excess > 0)) return null;
+    const delta = 2 * z / Math.acosh((a + b) / 2);
+    return {
+      gamma: delta * Math.asinh((b - a) / (2 * Math.sqrt(excess))),
+      delta,
+      xi: center + p * (b - a) / (2 * sum),
+      lambdaJ: 2 * p * Math.sqrt(excess) / (sum * Math.sqrt(sum + 4)),
+    };
+  }
+  const a = p / upper, b = p / lower, excess = a * b - 1, prod = (1 + a) * (1 + b);
+  if (!(excess > 0)) return null;
+  const delta = z / Math.acosh(Math.sqrt(prod) / 2);
+  const lambdaJ = p * Math.sqrt((prod - 2) ** 2 - 4) / excess;
+  return {
+    gamma: delta * Math.asinh((b - a) * Math.sqrt(prod - 4) / (2 * excess)),
+    delta,
+    xi: center - lambdaJ / 2 + p * (b - a) / (2 * excess),
+    lambdaJ,
+  };
+}
+
+/**
+ * The estimated parameters of a Johnson transformation: of the functions for
+ * z = 0.25 to 1.25 (step 0.01) the one with the smallest corrected
+ * Anderson-Darling A², as in Minitab (Chou, Polansky and Mason 1998). `null` if
+ * no function of this family fits the data.
+ * @param {ReadonlyArray<number>} data @param {string} tfId `johnson_su` or `johnson_sb`
+ * @returns {JohnsonParams|null}
+ */
+export function estimateJohnson(data, tfId) {
+  const sorted = [...data].sort((a, b) => a - b);
+  /** @type {JohnsonParams|null} */
+  let best = null;
+  let bestAD = Infinity;
+  for (let step = 25; step <= 125; step++) {
+    const params = johnsonFromPercentiles(sorted, step / 100, tfId);
+    if (!params) continue;
+    try {
+      const t = applyTransform(sorted, tfId, (k) => /** @type {Record<string, number>} */ (params)[k]);
+      if (numericProblem(sorted, t, tfId)) continue;
+      const ad = andersonDarling(t).statisticAdj;
+      if (ad < bestAD) { bestAD = ad; best = params; }
+    } catch { /* a value outside (ξ, ξ+λ) */ }
+  }
+  return best;
 }

@@ -20,6 +20,10 @@ suite('random-generator Export', () => {
     assertEqual(toRows(null, []), null);
   });
 
+  test('mvnormal: a second column with the second component', () => {
+    assertDeepEqual(toRows('mvnormal', [1, 2], [0.123456789123, 4]), [['Value', 'Value 2'], [1, 0.12345679], [2, 4]]);
+  });
+
   test('Dateiname wie die Altform, leerer Startwert als 42', () => {
     assertEqual(fileNameOf({ currentDist: 'normal', seed: 7, attrSeed: 1 }, 200), 'normal_seed7_n200');
     assertEqual(fileNameOf({ currentDist: 'attributive', seed: 7, attrSeed: 0 }, 300), 'attributive_seed0_n300');

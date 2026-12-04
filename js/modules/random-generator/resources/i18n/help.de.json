@@ -11,7 +11,7 @@
         {
           "type": "definition",
           "term": "Verteilungen",
-          "content": "Verfügbar sind unter anderem Normal-, Lognormal-, Exponential-, Weibull-, Gleich-, Dreieck-, Beta-, Gamma-, Poisson- und Binomialverteilung. Jede Verteilung hat ihre eigenen Parameter (z. B. μ und σ für die Normalverteilung)."
+          "content": "Verfügbar sind unter anderem Normal-, Lognormal-, Exponential-, Weibull-, Gleich-, Dreieck-, Beta-, Gamma-, Poisson- und Binomialverteilung. Jede Verteilung hat ihre eigenen Parameter (z. B. μ und σ für die Normalverteilung). „Multivariat Normal (2D)“ erzeugt zwei zusammenhängende Spalten, etwa zum Üben von Korrelation und Regression."
         },
         {
           "type": "definition",

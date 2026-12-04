@@ -42,13 +42,14 @@ suite('distribution-fit: Model — Schema und Vorgaben', () => {
   test('Ansicht: Beispielblatt und Editor-Einstellungen des Histogramms', () => {
     assertDeepEqual(Object.keys(State.schema.view).sort(), ['chart', 'exampleWorksheetId']);
     assertEqual(State.schema.view.chart.kind, histogramChart.edits().kind);
-    assertDeepEqual(Object.keys(State.schema.fields).sort(), ['columnRef', 'dataType']);
+    assertDeepEqual(Object.keys(State.schema.fields).sort(), ['columnRef', 'dataType', 'trials']);
   });
 
   test('Vorgaben und kein Inhalt', () => {
     const m = new State();
     assertEqual(m.columnRef, null);
     assertEqual(m.dataType, 'auto');
+    assertEqual(m.trials, null);
     assertEqual(m.exampleWorksheetId, null);
     assertDeepEqual(plain(m.chart), {});
     assertEqual(m.hasContent(), false);
@@ -90,6 +91,18 @@ suite('distribution-fit: Model — Ableitungen', () => {
     assertEqual(result._dataType, 'discrete');
   });
 
+  test('a known n makes the binomial distribution testable; whole numbers from 1 only', () => {
+    const m = legacy();
+    const binomial = () => derived(m, ['result']).result.results.find((r) => r.name === 'Binomial');
+    assertEqual(binomial().score, null);
+    setFields(m, { trials: 40 });
+    assertEqual(binomial().params.n, 40);
+    assert(binomial().score > 0, 'p-value');
+    for (const bad of [0, 2.5, -1]) assertThrows(() => setFields(m, { trials: bad }));
+    setFields(m, { trials: null });
+    assertEqual(binomial().score, null);
+  });
+
   test('result folgt dem Datentyp', () => {
     const m = legacy();
     m.dataType = 'auto';
@@ -115,9 +128,12 @@ suite('distribution-fit: Model — Ableitungen', () => {
 
   test('activeParams und activeColumnSlots', () => {
     const d = derived(legacy(), ['activeParams', 'activeColumnSlots']);
-    assertDeepEqual(d.activeParams, ['dataType']);
+    assertDeepEqual(d.activeParams, ['dataType', 'trials']);
+    const continuous = legacy();
+    continuous.dataType = 'continuous';
+    assertDeepEqual(derived(continuous, ['activeParams']).activeParams, ['dataType']);
     assertDeepEqual(d.activeColumnSlots, ['columnRef']);
-    assertDeepEqual(derived(new State(), ['activeParams']).activeParams, ['dataType']);
+    assertDeepEqual(derived(new State(), ['activeParams']).activeParams, ['dataType', 'trials']);
   });
 
   test('alle Ableitungen ohne Wurf, auch ohne Übersetzer', () => {

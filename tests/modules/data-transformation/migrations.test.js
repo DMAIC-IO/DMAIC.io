@@ -6,7 +6,7 @@
  * v0.3.0, alle ohne Reparatur.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
-import { from0 } from '../../../js/modules/data-transformation/domain/migrations.js';
+import { from0, from1_0 } from '../../../js/modules/data-transformation/domain/migrations.js';
 import { State } from '../../../js/modules/data-transformation/domain/model.js';
 import { setModelName } from '../../../js/core/model.js';
 
@@ -16,6 +16,13 @@ const plain = (v) => JSON.parse(JSON.stringify(v));
 const FIXTURES = new URL('../../fixtures/exports/', import.meta.url);
 const DEFAULTS = plain(new State().toJSON());
 delete DEFAULTS._schema;
+const JOHNSON_1_0 = { gamma: 0, delta: 1, xi: 0, lambdaJ: 1 };
+/** The default state of format 1.0. */
+const DEFAULTS_1_0 = {
+  currentTF: 'boxcox', columnRef: null,
+  params: { boxcox: { lambda: null }, yeojohnson: { lambda: null }, johnson_su: JOHNSON_1_0, johnson_sb: JOHNSON_1_0 },
+  exampleWorksheetId: null,
+};
 // Die Editor-Einstellungen setzt die Migration nicht; ihre Vorgabe greift beim Laden.
 for (const k of ['histOrigEdits', 'histTransEdits', 'ppOrigEdits', 'ppTransEdits']) delete DEFAULTS[k];
 
@@ -47,7 +54,7 @@ const LEGACY = {
 
 suite('data-transformation Migration 0→1.0 — Fälle des alten fromJSON', () => {
   test('leer oder kein Objekt: Vorgaben', () => {
-    for (const old of [undefined, null, 'x', [], {}]) assertDeepEqual(from0(old), DEFAULTS, JSON.stringify(old));
+    for (const old of [undefined, null, 'x', [], {}]) assertDeepEqual(from0(old), DEFAULTS_1_0, JSON.stringify(old));
   });
 
   test('bekannte Transformation bleibt, unbekannte wird boxcox', () => {
@@ -67,8 +74,27 @@ suite('data-transformation Migration 0→1.0 — Fälle des alten fromJSON', () 
   test('Beispielblatt nur als Text; Parameter immer Vorgaben mit leerem λ; fremde Schlüssel entfallen', () => {
     assertEqual(from0({ exampleWorksheetId: 'w' }).exampleWorksheetId, 'w');
     assertEqual(from0({ exampleWorksheetId: 3 }).exampleWorksheetId, null);
-    assertDeepEqual(from0({ params: { lambda: 2 }, lambda: 2 }).params, DEFAULTS.params);
-    assertDeepEqual(Object.keys(from0({ foo: 1 })), Object.keys(DEFAULTS));
+    assertDeepEqual(from0({ params: { lambda: 2 }, lambda: 2 }).params, DEFAULTS_1_0.params);
+    assertDeepEqual(Object.keys(from0({ foo: 1 })), Object.keys(DEFAULTS_1_0));
+  });
+});
+
+suite('data-transformation migration 1.0→1.1: Johnson parameters can be empty', () => {
+  const state = (o) => ({ ...plain(DEFAULTS_1_0), ...o });
+
+  test('untouched defaults of a transformation that is not chosen become empty; the module stays without content', () => {
+    assertDeepEqual(from1_0(state({})).params, DEFAULTS.params);
+    const { m, fields } = repaired({ _schema: { name: 'data-transformation', version: '1.0' }, ...state({}) });
+    assertDeepEqual(fields, []);
+    assertEqual(m.hasContent(), false);
+  });
+
+  test('the chosen Johnson transformation and entered values stay, so the result does', () => {
+    const out = from1_0(state({ currentTF: 'johnson_su' }));
+    assertDeepEqual(out.params.johnson_su, JOHNSON_1_0);
+    assertDeepEqual(out.params.johnson_sb, DEFAULTS.params.johnson_sb);
+    const entered = { ...DEFAULTS_1_0.params, johnson_sb: { ...JOHNSON_1_0, xi: 3 } };
+    assertDeepEqual(from1_0(state({ params: entered })).params.johnson_sb, { ...JOHNSON_1_0, xi: 3 });
   });
 });
 

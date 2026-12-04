@@ -111,7 +111,7 @@ const sameList = (a, b) => a.length === b.length && a.every((v, i) => Object.is(
 /**
  * Die letzte Eingabe und ihr Ergebnis. Ergebnis, Ansicht und Presenter
  * rechnen je Änderung mit denselben Eingaben; so läuft die Engine nur einmal.
- * @type {{ values: number[], dataType: string, analysis: Analysis|null }|null}
+ * @type {{ values: number[], dataType: string, trials: number|null, analysis: Analysis|null }|null}
  */
 let last = null;
 
@@ -133,12 +133,13 @@ export function engineRuns() { return runs; }
  * verändert.
  * @param {number[]} values
  * @param {string} dataType
+ * @param {number|null} [trials] known n of the binomial distribution
  * @returns {Analysis|null}
  */
-export function analyze(values, dataType) {
-  if (last && last.dataType === dataType && sameList(last.values, values)) return last.analysis;
-  const analysis = compute(values, dataType);
-  last = { values: [...values], dataType, analysis };
+export function analyze(values, dataType, trials = null) {
+  if (last && last.dataType === dataType && last.trials === trials && sameList(last.values, values)) return last.analysis;
+  const analysis = compute(values, dataType, trials);
+  last = { values: [...values], dataType, trials, analysis };
   return analysis;
 }
 
@@ -146,14 +147,15 @@ export function analyze(values, dataType) {
  * Die Rechnung selbst, ohne Zwischenspeicher.
  * @param {number[]} values
  * @param {string} dataType
+ * @param {number|null} trials
  * @returns {Analysis|null}
  */
-function compute(values, dataType) {
+function compute(values, dataType, trials) {
   if (values.length === 0) return null;
   if (values.length < MIN_VALUES) return { status: 'insufficient', reason: 'min5' };
   runs += 1;
   try {
-    return { status: 'ok', fit: runDistributionFit(values, /** @type {any} */ (dataType)) };
+    return { status: 'ok', fit: runDistributionFit(values, /** @type {any} */ (dataType), trials) };
   } catch (err) {
     if (/** @type {any} */ (err)?.message === 'zeroVariance') return { status: 'error', reason: 'zeroVariance' };
     console.warn('[distribution-fit] Rechnung fehlgeschlagen:', err);

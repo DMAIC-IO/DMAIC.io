@@ -50,3 +50,19 @@ export function from0(old) {
     exampleWorksheetId: typeof o.exampleWorksheetId === 'string' ? o.exampleWorksheetId : null,
   };
 }
+
+/**
+ * '1.0→1.1': Johnson parameters can be empty (estimated), and new modules start
+ * that way. The untouched defaults of a Johnson transformation that is not
+ * chosen become empty too. The chosen one keeps its values and so its result.
+ * @param {any} old state of format 1.0 @returns {any}
+ */
+export function from1_0(old) {
+  if (!isObject(old.params)) return old;
+  const params = { ...old.params };
+  for (const tf of ['johnson_su', 'johnson_sb']) {
+    const untouched = tf !== old.currentTF && Object.entries(JOHNSON_1_0).every(([k, v]) => params[tf]?.[k] === v);
+    if (untouched) params[tf] = { gamma: null, delta: null, xi: null, lambdaJ: null };
+  }
+  return { ...old, params };
+}

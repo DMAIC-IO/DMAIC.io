@@ -440,6 +440,13 @@
               <div class="dmike-kpi"><div class="dmike-kpi-value" x-text="stats.kurtosis"></div><div class="dmike-kpi-label" data-help-key="modules.random-generator.types.Generated.kurtosis" x-text="t('statKurtosis')"></div></div>
             </div>
           </template>
+          <template x-if="isDist('mvnormal') && hasResults">
+            <div class="dmike-kpi-strip">
+              <div class="dmike-kpi"><div class="dmike-kpi-value" x-text="stats.mean2"></div><div class="dmike-kpi-label" data-help-key="modules.random-generator.types.Generated.mean2" x-text="t('statMean2')"></div></div>
+              <div class="dmike-kpi"><div class="dmike-kpi-value" x-text="stats.sd2"></div><div class="dmike-kpi-label" data-help-key="modules.random-generator.types.Generated.sd2" x-text="t('statStd2')"></div></div>
+              <div class="dmike-kpi"><div class="dmike-kpi-value" x-text="stats.correlation"></div><div class="dmike-kpi-label" data-help-key="modules.random-generator.types.Generated.correlation" x-text="t('statCorrelation')"></div></div>
+            </div>
+          </template>
         </div>
 
         <div class="rg-histogram" data-ref="chart" x-show="hasResults" x-widget="histogram-chart" x-widget-config="histogramChart"

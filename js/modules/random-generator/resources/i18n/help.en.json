@@ -11,7 +11,7 @@
         {
           "type": "definition",
           "term": "Distributions",
-          "content": "Available are normal, lognormal, exponential, Weibull, uniform, triangular, beta, gamma, Poisson, and binomial — each with its own parameters (e.g. μ and σ for the normal distribution)."
+          "content": "Available are normal, lognormal, exponential, Weibull, uniform, triangular, beta, gamma, Poisson, and binomial — each with its own parameters (e.g. μ and σ for the normal distribution). “Multivariate Normal (2D)” generates two related columns, for example to practise correlation and regression."
         },
         {
           "type": "definition",

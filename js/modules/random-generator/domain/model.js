@@ -54,6 +54,9 @@ function repairParams(m, dist, values) {
  * @property {number|null} [max]  größter Wert
  * @property {number|null} [skewness]  Schiefe
  * @property {number|null} [kurtosis]  Kurtosis (Exzess)
+ * @property {number|null} [mean2]  Mittelwert der zweiten Komponente (mvnormal)
+ * @property {number|null} [sd2]  Standardabweichung der zweiten Komponente (mvnormal)
+ * @property {number|null} [correlation]  Korrelation beider Komponenten (mvnormal)
  * @property {FrequencyRow[]} [frequency]  Häufigkeit je Kategorie
  */
 
@@ -175,7 +178,8 @@ export class State extends defineModel({
      * @returns {Generated|null}
      */
     generated() {
-      const s = summaryOf(samplesOf(this).values, this.currentDist === ATTRIBUTIVE_KEY);
+      const { values, second } = samplesOf(this);
+      const s = summaryOf(values, this.currentDist === ATTRIBUTIVE_KEY, second);
       if (s === null || 'frequency' in s) return /** @type {Generated|null} */ (s);
       return /** @type {Generated} */ (Object.fromEntries(Object.entries(s).map(([k, v]) => [k, k === 'n' ? v : finiteOrNull(v)])));
     },

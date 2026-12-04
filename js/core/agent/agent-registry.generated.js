@@ -3451,7 +3451,7 @@ export const AGENT_REGISTRY = {
         ]
       },
       "params": {
-        "type": "{ boxcox: { lambda: number|null }, yeojohnson: { lambda: number|null }, johnson_su: { gamma: number, delta: number, xi: number, lambdaJ: number }, johnson_sb: { gamma: number, delta: number, xi: number, lambdaJ: number } }",
+        "type": "{ boxcox: { lambda: number|null }, yeojohnson: { lambda: number|null }, johnson_su: { gamma: number|null, delta: number|null, xi: number|null, lambdaJ: number|null }, johnson_sb: { gamma: number|null, delta: number|null, xi: number|null, lambdaJ: number|null } }",
         "help": "",
         "bulk": false
       },
@@ -3980,6 +3980,11 @@ export const AGENT_REGISTRY = {
         "help": "",
         "bulk": false
       },
+      "trials": {
+        "type": "number|null",
+        "help": "",
+        "bulk": false
+      },
       "result": {
         "type": "object|null",
         "help": "",
@@ -4171,7 +4176,8 @@ export const AGENT_REGISTRY = {
     ],
     "settable": [
       "columnRef",
-      "dataType"
+      "dataType",
+      "trials"
     ],
     "invariants": []
   },
@@ -17115,6 +17121,21 @@ export const AGENT_REGISTRY = {
           "kurtosis": {
             "type": "number|null",
             "help": "Kurtosis (Exzess)",
+            "optional": true
+          },
+          "mean2": {
+            "type": "number|null",
+            "help": "Mittelwert der zweiten Komponente (mvnormal)",
+            "optional": true
+          },
+          "sd2": {
+            "type": "number|null",
+            "help": "Standardabweichung der zweiten Komponente (mvnormal)",
+            "optional": true
+          },
+          "correlation": {
+            "type": "number|null",
+            "help": "Korrelation beider Komponenten (mvnormal)",
             "optional": true
           },
           "frequency": {

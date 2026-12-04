@@ -5,6 +5,7 @@
  * @typedef {object} StateFields
  * @property {{ instanceId: string, sheetId?: string, columnId: string }|null} columnRef
  * @property {'auto'|'continuous'|'discrete'} dataType
+ * @property {number|null} trials
  */
 
 /**

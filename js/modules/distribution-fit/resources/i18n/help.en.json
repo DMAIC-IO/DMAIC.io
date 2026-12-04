@@ -159,6 +159,7 @@
             "Small sample size: GOF tests have low power when n < 30. A non-significant result does not mean the distribution fits.",
             "Multiple testing: 7 distributions are tested simultaneously — the best fit may look good by chance. Always check substantive plausibility.",
             "Ignoring data type: Poisson/Binomial only meaningful for integer count data. Do not test continuous data as discrete.",
+            "Not entering a known n: for defective parts per sample n is known. Without it the module estimates n, and the binomial distribution can rank first for rounded measurements too.",
             "p > 0.05 ≠ proof: A high p-value does not prove the distribution is correct — it only says the data do not contradict it.",
             "Outliers: Individual extreme values can heavily bias parameter estimates. Check for outliers before fitting."
           ]

@@ -21,6 +21,12 @@
       </div>
     </div>
 
+    <div class="field-group" x-show="model.dataType !== 'continuous'">
+      <label data-help-key="modules.distribution-fit.fields.trials.help" x-text="t('trialsLabel')"></label>
+      <input class="field field--num" data-ref="trials" x-field="model.trials" :placeholder="t('trialsPlaceholder')">
+      <span class="field-error" x-text="fieldError('model.trials')"></span>
+    </div>
+
     <div class="field-error" data-ref="error-box" x-show="errorText" x-text="errorText"></div>
   </div>
 
@@ -87,14 +93,16 @@
                     <span x-text="d.titleText"></span><span class="distfit__tag" :class="d.typeTagClass" x-text="d.typeTagText"></span><template x-if="d.isBest"><span class="distfit__tag distfit__tag--best" x-text="t('bestFit')"></span></template>
                     <span class="distfit__ndd-pill" :class="d.pillClass" x-text="d.qL"></span>
                   </h5>
-                  <div class="distfit__detail-section">
-                    <div class="distfit__detail-subtitle" x-text="d.paramsLabel"></div>
-                    <div class="distfit__ndd-stats">
-                      <template x-for="(p, pi) in d.paramRows" :key="pi">
-                        <div class="distfit__ndd-row"><span x-text="p.key"></span><span x-text="p.val"></span></div>
-                      </template>
+                  <template x-if="d.paramRows.length">
+                    <div class="distfit__detail-section">
+                      <div class="distfit__detail-subtitle" x-text="d.paramsLabel"></div>
+                      <div class="distfit__ndd-stats">
+                        <template x-for="(p, pi) in d.paramRows" :key="pi">
+                          <div class="distfit__ndd-row"><span x-text="p.key"></span><span x-text="p.val"></span></div>
+                        </template>
+                      </div>
                     </div>
-                  </div>
+                  </template>
                   <div class="distfit__detail-section">
                     <div class="distfit__detail-subtitle" x-text="d.gofLabel"></div>
                     <div class="distfit__ndd-stats">

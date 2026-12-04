@@ -94,7 +94,7 @@ suite('random-generator Kontexthilfe in context-help.<lang>.json', () => {
   test('Typschlüssel von Generated, FrequencyRow und TargetColumn', async () => {
     for (const lang of LANGS) {
       const { types } = await contextHelp(lang);
-      assertDeepEqual(Object.keys(types.Generated), ['n', 'mean', 'sd', 'median', 'min', 'max', 'skewness', 'kurtosis', 'frequency'], lang);
+      assertDeepEqual(Object.keys(types.Generated), ['n', 'mean', 'sd', 'median', 'min', 'max', 'skewness', 'kurtosis', 'mean2', 'sd2', 'correlation', 'frequency'], lang);
       assertDeepEqual(Object.keys(types.FrequencyRow), ['name', 'count', 'share'], lang);
       assertDeepEqual(Object.keys(types.TargetColumn), ['key', 'name'], lang);
     }

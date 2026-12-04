@@ -125,7 +125,7 @@
         {
           "type": "definition",
           "term": "Johnson system (SU, SB, SL)",
-          "content": "Family of very flexible transformations that can normalize almost any continuous distribution. Powerful but complex and hard to communicate — sensible when Box-Cox/Yeo-Johnson are not enough."
+          "content": "Family of very flexible transformations that can normalize almost any continuous distribution. Powerful but complex and hard to communicate — sensible when Box-Cox/Yeo-Johnson are not enough. SU fits unbounded data with heavy tails, SB data with a lower and an upper limit. Empty parameters are estimated for the chosen column."
         }
       ]
     },
