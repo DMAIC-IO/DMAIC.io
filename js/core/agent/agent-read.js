@@ -16,7 +16,7 @@
 /**
  * @param {object} modelJson   `model.toJSON()` des Moduls
  * @param {Record<string, { type: string, help: string, bulk: boolean,
- *   bulkKind?: 'table'|'tree', omit?: string[] }>} fieldSchema
+ *   bulkKind?: 'table'|'tree', columns?: string[], omit?: string[] }>} fieldSchema
  *   der `fields`-Teil des Registry-Eintrags (siehe AgentModuleEntry).
  *   `bulkKind` sagt, welchen Umfangs-Deskriptor ein Massenfeld bekommt;
  *   fehlt es, gilt `'table'`.
@@ -97,7 +97,7 @@ export function projectReadState(modelJson, fieldSchema, options = {}) {
           $bulk: true,
           kind: 'table',
           rowCount: rows.length,
-          columns: columnNames(source, name, soleTable),
+          columns: columnNames(source, name, soleTable, spec.columns),
         };
       continue;
     }
@@ -197,11 +197,12 @@ function bound(raw, n) {
  * Spaltennamen für den Umfangs-Deskriptor EINES Massenfeldes.
  *
  * Auflösung in dieser Reihenfolge:
- *   1. ein Schwesterfeld `<feld>Columns` — die Form, die ein Modul mit mehr
+ *   1. `columns` des Feldschemas — die Schlüssel einer Zeile aus dem Model,
+ *   2. ein Schwesterfeld `<feld>Columns` — die Form, die ein Modul mit mehr
  *      als einer Tabelle braucht,
- *   2. das globale `columns`, aber NUR wenn das Schema genau ein
+ *   3. das globale `columns`, aber NUR wenn das Schema genau ein
  *      tabellarisches Massenfeld führt (der Worksheet-Fall),
- *   3. leer.
+ *   4. leer.
  *
  * Zuvor nahm jedes Massenfeld das globale `columns` — ein Modul mit zwei
  * Tabellen bekam zweimal dieselben Spalten, und für das zweite Feld war die
@@ -212,9 +213,11 @@ function bound(raw, n) {
  * @param {object} source
  * @param {string} name  Feldname
  * @param {boolean} soleTable  ob dieses Feld das einzige tabellarische Massenfeld ist
+ * @param {string[]} [declared]  `columns` des Feldschemas
  * @returns {string[]}
  */
-function columnNames(source, name, soleTable) {
+function columnNames(source, name, soleTable, declared) {
+  if (declared) return [...declared];
   const sibling = source[`${name}Columns`];
   const columns = Array.isArray(sibling)
     ? sibling

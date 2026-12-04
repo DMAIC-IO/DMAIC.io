@@ -217,7 +217,7 @@ export const OPS = deepFreeze({
  * @property {string[]} [viewFields]  gespeicherte Ansichtspfade (`static VIEW_FIELDS` am Model):
  *   zählen nicht zur Revision, erscheinen nicht in `read()`. Fehlt, wenn das Modul keine führt.
  * @property {Record<string, { type: string, help: string, bulk: boolean,
- *                             bulkKind?: 'table'|'tree', omit?: string[], via?: string[], derived?: boolean,
+ *                             bulkKind?: 'table'|'tree', columns?: string[], omit?: string[], via?: string[], derived?: boolean,
  *                             keysOf?: string, keys?: Record<string, AgentTypedefKey> }>} fields
  *   Die Lesefläche. Ohne `derived` aus den Model-Feldern abgeleitet (die
  *   persistierte Form IST die Lesefläche); mit `derived: true` vom

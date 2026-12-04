@@ -235,6 +235,9 @@ export function schemaAgentEntry(Model, vmCommands = {}, { asyncTasks = {} } = {
       help: '',
       bulk: spec.bulk === true,
       ...(spec.bulk === true && spec.bulkKind ? { bulkKind: spec.bulkKind } : {}),
+      // The keys of a row, for the descriptor in `read()` — also while the list is empty.
+      ...(spec.bulk === true && spec.bulkKind !== 'tree' && spec.item?.kind === 'object'
+        ? { columns: Object.keys(spec.item.shape) } : {}),
       ...(rules.length > 0 ? { rules } : {}),
       ...(omit.length > 0 ? { omit } : {}),
       ...(spec.kind === 'datasets'

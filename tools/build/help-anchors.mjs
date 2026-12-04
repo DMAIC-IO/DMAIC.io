@@ -176,3 +176,30 @@ export async function anchorKeysOf(appDir, moduleId, families = BOUND_HELP_KEY_F
   }
   return keys;
 }
+
+/**
+ * Die i18n-Suffixe aller erklärten Typedef-Properties eines Registry-Eintrags
+ * — Setter-Schlüssel (`actions.<a>.keys`) und Kennzahlen von Lesefeldern
+ * (`fields.<f>.keys`), verschachtelt. Jede Property genau einmal: eine
+ * Typedef an zwei Stellen hat EINEN Satz (`types.<Typedef>.<property>`).
+ *
+ * @param {{ actions?: Record<string, object>, fields?: Record<string, object> }} entry
+ * @returns {string[]} sortiert, z. B. `types.Result.Cg`
+ */
+export function typedefHelpSuffixes(entry) {
+  const out = new Set();
+  const walk = (node) => {
+    if (!node?.keys || !node.keysOf) return;
+    // Wie `describeKeys` (agent-catalog.js): `keysHelp` (Schema-Kommandos)
+    // nennt den Hilfepfad ausdrücklich, sonst `types.<Typedef>`.
+    const prefix = node.keysHelp ?? `types.${node.keysOf}`;
+    const suffix = node.keysHelpSuffix ? `.${node.keysHelpSuffix}` : '';
+    for (const [key, child] of Object.entries(node.keys)) {
+      out.add(`${prefix}.${key}${suffix}`);
+      walk(child);
+    }
+  };
+  for (const action of Object.values(entry.actions ?? {})) walk(action);
+  for (const field of Object.values(entry.fields ?? {})) walk(field);
+  return [...out].sort();
+}

@@ -69,7 +69,8 @@ suite('fmea: Beispiel', () => {
     const m = State.fromJSON(plain(await fetchJson(`${BASE}${FILE}`)));
     const r = plain(read(m));
     assertDeepEqual(Object.keys(r).sort(), ['burndown', 'fmeaType', 'method', 'riskRatings', 'risks', 'scales', 'stats']);
-    assertDeepEqual(r.risks, { $bulk: true, kind: 'table', rowCount: 5, columns: [] });
+    assertDeepEqual(r.risks, { $bulk: true, kind: 'table', rowCount: 5, columns: ['id', 'step', 'failureMode', 'effect',
+      'cause', 'prevention', 'control', 'specialChar', 'justification', 'sev', 'occ', 'det', 'actions'] });
     assertEqual(r.method, 'ap');
     assertEqual(r.fmeaType, 'process');
     assertDeepEqual(r.scales, {});

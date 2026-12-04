@@ -120,7 +120,8 @@ async function convertedEntry(appDir, id) {
 /**
  * Hängt den Schlüsselbaum an abgeleitete Felder, deren Methode (`derived` im
  * Model) ein JSDoc-`@returns {T}` trägt. `T` darf
- * eine Typedef derselben Datei oder ein `import('./x.js').T` sein;
+ * eine Typedef derselben Datei oder ein `import('./x.js').T` sein, beide auch
+ * mit `|null` und als Liste `T[]`;
  * Vereinigungen werden in `typedefKeys` gelöst.
  * @param {{ fields: Record<string, object> }} entry
  * @param {string} text  Quelltext der Datei mit den Methoden
@@ -130,21 +131,38 @@ async function convertedEntry(appDir, id) {
  */
 function attachComputedKeys(entry, text, file, returns) {
   if (returns.size === 0) return;
-  // Die Rückgabetypen werden als Alias-Typedef an den Quelltext gehängt, so
+  // Importierte Rückgabetypen werden als Alias-Typedef an den Quelltext gehängt, so
   // lösen `typedefKeys` und `findTypedefImport` sie wie jede andere Typedef.
-  const alias = [...returns].map(([, type], i) => `\n/** @typedef {${type}} __Returns${i} */\nexport {};`).join('');
+  const imports = [...returns].map(([, type]) => importedType(type));
+  const alias = imports.map((ref, i) => (ref ? `\n/** @typedef {${ref.type}} __Returns${i} */\nexport {};` : '')).join('');
   const sf = ts.createSourceFile(file, text + alias, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
   [...returns].forEach(([name, type], i) => {
     const field = entry.fields[name];
     if (!field) return;
-    const importMatch = /^import\(\s*['"][^'"]+['"]\s*\)\.([A-Za-z_$][\w$]*)$/.exec(type.trim());
-    if (importMatch) {
+    const ref = imports[i];
+    if (ref) {
       const keys = typedefKeys(sf, `__Returns${i}`);
-      if (keys) entry.fields[name] = { ...field, keysOf: importMatch[1], keys };
+      if (keys) entry.fields[name] = { ...field, keysOf: ref.name, keys };
       return;
     }
     entry.fields[name] = { ...field, ...nestedKeys(sf, type, new Set()) };
   });
+}
+
+/**
+ * The imported typedef in `import('./x.js').T`, also as `T[]` and with `|null`.
+ * @param {string} type
+ * @returns {{ type: string, name: string }|null} `type` without list and null; null for any other type
+ */
+function importedType(type) {
+  const parts = nonNullParts(type);
+  const m = parts.length === 1 ? /^(import\(\s*['"][^'"]+['"]\s*\)\.([A-Za-z_$][\w$]*))(\[\])?$/.exec(parts[0]) : null;
+  return m ? { type: m[1], name: m[2] } : null;
+}
+
+/** The members of a union type without `null` and `undefined`. @param {string} type @returns {string[]} */
+function nonNullParts(type) {
+  return type.split('|').map(p => p.trim()).filter(p => p !== 'null' && p !== 'undefined');
 }
 
 /**
@@ -286,7 +304,8 @@ function typedefKeys(sf, name, open = new Set()) {
   for (const property of literal.jsDocPropertyTags ?? []) {
     const prop = property.name?.getText(sf);
     if (!prop) continue;
-    const type = property.typeExpression?.type?.getText(sf) ?? 'any';
+    // A type over several lines carries the comment's line starts (` * `).
+    const type = (property.typeExpression?.type?.getText(sf) ?? 'any').replace(/\s*\n\s*\*?\s*/g, ' ');
     keys[prop] = {
       type,
       help: cleanComment(property.comment),
@@ -396,7 +415,7 @@ function nestedKeys(sf, type, open) {
  * @returns {string|null}
  */
 function typeRefName(type) {
-  const parts = type.split('|').map(p => p.trim()).filter(p => p !== 'null' && p !== 'undefined');
+  const parts = nonNullParts(type);
   if (parts.length !== 1) return null;
   const map = /^Object<\s*string\s*,\s*([A-Za-z_$][\w$]*)\s*>$/.exec(parts[0]);
   if (map) return map[1];

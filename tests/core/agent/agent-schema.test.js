@@ -27,6 +27,28 @@ const Board = defineModel({
 });
 const VM_COMMANDS = { buildCsv: command({ params: { sep: oneOf([',', ';']) }, returns: text(), run() { return ''; } }) };
 
+const Steps = defineModel({
+  fields: {
+    steps: list(object({ id: text(), title: text() }), { bulk: true }),
+    notes: list(object({ text: text() }), { bulk: true }),
+    grid: list(list(text()), { bulk: true }),
+  },
+});
+
+suite('bulk list of objects: columns in the descriptor', () => {
+  const entry = schemaAgentEntry(Steps);
+
+  test('an empty list names the keys a new row takes', () => {
+    const r = readSchemaModel(entry, new Steps());
+    assertDeepEqual(r.steps, { $bulk: true, kind: 'table', rowCount: 0, columns: ['id', 'title'] });
+    assertDeepEqual(r.notes.columns, ['text']);
+  });
+
+  test('a list without an object shape has no columns', () => {
+    assertDeepEqual(readSchemaModel(entry, new Steps()).grid.columns, []);
+  });
+});
+
 suite('schemaAgentEntry', () => {
   const entry = schemaAgentEntry(Board, VM_COMMANDS);
 

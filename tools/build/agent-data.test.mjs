@@ -5,10 +5,10 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { collectAgentData, renderAgentRegistryModule, readDerivedReturns } from './agent-data.mjs';
-import { readHelpTables, lookup, helpExists, helpKeys, STRUCTURE_JARGON, typedefHelpSuffixes } from './agent-report.mjs';
+import { readHelpTables, lookup, helpExists, helpKeys, STRUCTURE_JARGON } from './agent-report.mjs';
 import { ANCHORED_PAGES } from './anchor-coverage.mjs';
 import { helpKeysInTemplates, helpKeysInPage, helpKeysInScripts, helpKeysInSharedSources,
-  BOUND_HELP_KEY_FAMILIES } from './help-anchors.mjs';
+  BOUND_HELP_KEY_FAMILIES, typedefHelpSuffixes } from './help-anchors.mjs';
 import { CONVERTED_MODULES } from './converted-modules.mjs';
 import { readViewmodelCommands } from './module-gates.mjs';
 
@@ -479,6 +479,40 @@ export {};
   assert.equal(total.keys.p.optional, true);
   assert.equal(total.keys.reason.optional, true);
   assert.equal(modules.demo.fields.rows.keys, undefined);
+});
+
+test('converted module: an imported @returns type keeps its keys with |null and as a list', async () => {
+  const types = `/**
+ * @typedef {object} Progress
+ * @property {number} filled filled cells
+ * @property {Array<{ low: number,
+ *   high: number }>} ranges limits
+ */
+export {};
+`;
+  const model = MODEL_WITH_COMMAND.replace('export const State = defineModel({', `export const State = defineModel({
+  derived: {
+    /** @returns {import('./a.js').Progress|null} */
+    one() { return null; },
+    /** @returns {null | import("./a.js").Progress} */
+    flipped() { return null; },
+    /** @returns {import('./a.js').Progress[]|null} */
+    many() { return null; },
+  },`);
+  const root = fixture({}, {
+    'js/modules/demo/module.js': "export default { id: 'demo', load: () => null };",
+    'js/modules/demo/domain/model.js': model,
+    'js/modules/demo/viewmodel/viewmodel.js': VM_WITH_COMPUTED,
+    'js/modules/demo/domain/a.js': types,
+  });
+  const { modules } = await collectAgentData(root, { converted: ['demo'] });
+  for (const name of ['one', 'flipped', 'many']) {
+    const field = modules.demo.fields[name];
+    assert.equal(field.keysOf, 'Progress', name);
+    assert.deepEqual(Object.keys(field.keys), ['filled', 'ranges'], name);
+  }
+  // A type over several comment lines arrives without the comment's line starts.
+  assert.equal(modules.demo.fields.one.keys.ranges.type, 'Array<{ low: number, high: number }>');
 });
 
 const MODEL_WITH_DERIVED = `import { defineModel, number } from '${CORE_MODEL_URL}';

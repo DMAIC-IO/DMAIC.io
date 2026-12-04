@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { collectAgentData } from './agent-data.mjs';
-import { countHelpCoverage, lookup, helpExists, helpKeys, STRUCTURE_JARGON, typedefHelpSuffixes, readHelpTables } from './agent-report.mjs';
+import { countHelpCoverage, lookup, helpExists, helpKeys, STRUCTURE_JARGON, readHelpTables } from './agent-report.mjs';
+import { typedefHelpSuffixes } from './help-anchors.mjs';
 
 /** Ein Minimal-App-Verzeichnis mit nur den i18n-Dateien. */
 function i18nFixture(de, en = de) {

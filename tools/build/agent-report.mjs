@@ -17,6 +17,8 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { collectAgentData } from './agent-data.mjs';
 import { countAnchorCoverage } from './anchor-coverage.mjs';
+import { countHelpAnchorCoverage } from './help-anchor-coverage.mjs';
+import { typedefHelpSuffixes } from './help-anchors.mjs';
 import { CORE_TASK_NAMES } from '../../js/core/core-task-names.js';
 import { APP_DIR } from './build.mjs';
 import { CONVERTED_MODULES } from './converted-modules.mjs';
@@ -126,33 +128,6 @@ export function helpExists(tree, moduleId, suffix) {
 }
 
 /**
- * Die i18n-Suffixe aller erklärten Typedef-Properties eines Registry-Eintrags
- * — Setter-Schlüssel (`actions.<a>.keys`) und Kennzahlen von Lesefeldern
- * (`fields.<f>.keys`), verschachtelt. Jede Property genau einmal: eine
- * Typedef an zwei Stellen hat EINEN Satz (`types.<Typedef>.<property>`).
- *
- * @param {{ actions?: Record<string, object>, fields?: Record<string, object> }} entry
- * @returns {string[]} sortiert, z. B. `types.Result.Cg`
- */
-export function typedefHelpSuffixes(entry) {
-  const out = new Set();
-  const walk = (node) => {
-    if (!node?.keys || !node.keysOf) return;
-    // Wie `describeKeys` (agent-catalog.js): `keysHelp` (Schema-Kommandos)
-    // nennt den Hilfepfad ausdrücklich, sonst `types.<Typedef>`.
-    const prefix = node.keysHelp ?? `types.${node.keysOf}`;
-    const suffix = node.keysHelpSuffix ? `.${node.keysHelpSuffix}` : '';
-    for (const [key, child] of Object.entries(node.keys)) {
-      out.add(`${prefix}.${key}${suffix}`);
-      walk(child);
-    }
-  };
-  for (const action of Object.values(entry.actions ?? {})) walk(action);
-  for (const field of Object.values(entry.fields ?? {})) walk(field);
-  return [...out].sort();
-}
-
-/**
  * Abdeckung der Kontexthilfen über die FREIGEGEBENEN Module.
  *
  * Eine fehlende Kontexthilfe ist eine ausgewiesene Lücke
@@ -259,10 +234,6 @@ async function main() {
   const anchors = countAnchorCoverage(APP_DIR, modules);
   const exemptNote = anchors.exempt > 0 ? `, davon ${anchors.exempt} begründet ausgenommen` : '';
   console.log(`  Beschriftungen mit Anker: ${anchors.covered}/${anchors.total} (${pct(anchors)})${exemptNote}`);
-  // Dynamisch statt oben importiert: help-anchor-coverage.mjs braucht
-  // typedefHelpSuffixes aus dieser Datei — ein statischer Import in beide
-  // Richtungen wäre ein Zyklus.
-  const { countHelpAnchorCoverage } = await import('./help-anchor-coverage.mjs');
   const helpAnchors = await countHelpAnchorCoverage(APP_DIR, modules);
   const helpExempt = helpAnchors.exempt > 0 ? `, davon ${helpAnchors.exempt} begründet ausgenommen` : '';
   console.log(`  Hilfetexte mit Anker: ${helpAnchors.covered}/${helpAnchors.total} (${pct(helpAnchors)})${helpExempt}`);
@@ -294,7 +265,5 @@ async function main() {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  // Bewusst kein Top-Level-await: main() importiert help-anchor-coverage.mjs,
-  // das seinerseits diese Datei importiert — ein wartendes Modul wäre ein Deadlock.
-  main().catch((err) => { console.error(err); process.exitCode = 1; });
+  await main();
 }

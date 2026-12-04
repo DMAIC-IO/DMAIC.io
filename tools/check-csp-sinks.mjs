@@ -1,19 +1,40 @@
-import { readFileSync, globSync } from 'node:fs';
-// Strict rule: NO innerHTML/outerHTML/insertAdjacentHTML/setHTML anywhere in
-// js/{modules,core,ui}. template-module.js IS linted: its
-// Alpine path mounts templates via core/dom.js `htmlFragment()` + replaceChildren
-// (DOMParser, not a Trusted-Types sink). The app builds DOM via
-// createElement/textContent (`h()`), Alpine templates, chartManager, or DOMParser
-// (svg-parse / markdown-parser) — there is no HTML-string sink and no Trusted
-// Types policy.
-const files = globSync('app/dev/js/{modules,core,ui,algorithm-lab}/**/*.js');
-const SINK = /\.(innerHTML|outerHTML)\s*=|insertAdjacentHTML\s*\(|setHTML\s*\(/;
+/**
+ * check-csp-sinks — no DOM from HTML strings: NO write to innerHTML/outerHTML,
+ * no insertAdjacentHTML/setHTML anywhere in `js/`, without exemptions. The app
+ * builds DOM via `h()`/textContent, Alpine templates and chart widgets; there
+ * is no HTML-string sink and no Trusted Types policy for one.
+ *
+ * Gate: `build/csp-sinks.test.mjs` (`npm run test:build`). By hand, from any
+ * directory: `node tools/check-csp-sinks.mjs`.
+ */
+import { readFileSync, readdirSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-let bad = [];
-for (const f of files) {
-  readFileSync(f, 'utf8').split('\n').forEach((ln, i) => {
-    if (SINK.test(ln)) bad.push(`${f}:${i + 1}: ${ln.trim()}`);
-  });
+const APP_DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
+const SINK = /\.(innerHTML|outerHTML)\s*\+?=(?!=)|insertAdjacentHTML\s*\(|setHTML\s*\(/;
+/** Build output: the bundle and its chunks. */
+const GENERATED = /\.min\.js$|^js\/chunks\//;
+
+/** @returns {string[]} the app sources, relative to app/dev, with `/` */
+export function sinkFiles() {
+  return readdirSync(join(APP_DIR, 'js'), { recursive: true })
+    .map((f) => `js/${String(f).replaceAll('\\', '/')}`)
+    .filter((f) => f.endsWith('.js') && !GENERATED.test(f));
 }
-if (bad.length) { console.error(`Raw HTML sinks (build DOM instead):\n${bad.join('\n')}`); process.exit(1); }
-console.log('CSP sink check clean');
+
+/**
+ * @param {string[]} files relative to app/dev
+ * @param {(file: string) => string} [read]
+ * @returns {string[]} one line `<file>:<line>: <source>` per sink
+ */
+export function findSinks(files, read = (f) => readFileSync(join(APP_DIR, f), 'utf8')) {
+  return files.flatMap((f) => read(f).split('\n')
+    .flatMap((line, i) => (SINK.test(line) ? [`${f}:${i + 1}: ${line.trim()}`] : [])));
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const bad = findSinks(sinkFiles());
+  if (bad.length) { console.error(`Raw HTML sinks (build DOM instead):\n${bad.join('\n')}`); process.exit(1); }
+  console.log('CSP sink check clean');
+}

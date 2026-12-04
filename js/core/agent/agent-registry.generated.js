@@ -5112,7 +5112,7 @@ export const AGENT_REGISTRY = {
         "keysOf": "Evaluation",
         "keys": {
           "efficiency": {
-            "type": "{ dEfficiency: number, aEfficiency: number, gEfficiency: number, conditionNumber: number,\n *   maxLeverage: number }|null",
+            "type": "{ dEfficiency: number, aEfficiency: number, gEfficiency: number, conditionNumber: number, maxLeverage: number }|null",
             "help": "efficiencies in percent"
           },
           "vif": {
@@ -5139,7 +5139,30 @@ export const AGENT_REGISTRY = {
         "type": "object|null",
         "help": "",
         "bulk": false,
-        "derived": true
+        "derived": true,
+        "keysOf": "Progress",
+        "keys": {
+          "filled": {
+            "type": "number",
+            "help": "response cells holding a number"
+          },
+          "total": {
+            "type": "number",
+            "help": "response cells (rows × response columns)"
+          },
+          "pct": {
+            "type": "number",
+            "help": "filled cells in percent, rounded"
+          },
+          "complete": {
+            "type": "boolean",
+            "help": "every response cell holds a number and no column is missing"
+          },
+          "missing": {
+            "type": "number[]",
+            "help": "responses whose column is gone from the sheet"
+          }
+        }
       },
       "dispersion": {
         "type": "object|null",
@@ -5184,7 +5207,46 @@ export const AGENT_REGISTRY = {
         "type": "object|null",
         "help": "",
         "bulk": false,
-        "derived": true
+        "derived": true,
+        "keysOf": "Experiment",
+        "keys": {
+          "name": {
+            "type": "string",
+            "help": "plan name"
+          },
+          "designType": {
+            "type": "string|null",
+            "help": "design type"
+          },
+          "factors": {
+            "type": "Array<{ name: string, kind: 'continuous'|'categorical', unit: string|null, levels: string[]|null, low?: number|null, high?: number|null, reference?: string|null }>",
+            "help": "continuous factors carry low/high, categorical ones their reference level"
+          },
+          "plannedTerms": {
+            "type": "{ linear: boolean, terms: string[], blockColumn: boolean }",
+            "help": ""
+          },
+          "aliasing": {
+            "type": "any",
+            "help": ""
+          },
+          "runMatrix": {
+            "type": "{ worksheetRef: { instanceId: string, sheetId: string }, columnTags: { runOrder: string, stdOrder: string, factors: string[], responses: string[], means: string[], lnVars: string[] } }",
+            "help": ""
+          },
+          "centerPointRows": {
+            "type": "number[]",
+            "help": ""
+          },
+          "replicateGroups": {
+            "type": "number[][]",
+            "help": ""
+          },
+          "responseColumns": {
+            "type": "Array<{ name: string, unit: string|null, columnId: string, meanColumnId: string|null, lnVarColumnId: string|null }>",
+            "help": ""
+          }
+        }
       },
       "evop": {
         "type": "object|null",
@@ -5727,7 +5789,22 @@ export const AGENT_REGISTRY = {
       "risks": {
         "type": "Array<{ id: string, step: string, failureMode: string, effect: string, cause: string, prevention: string, control: string, specialChar: ''|'CC'|'SC', justification: string, sev: number|null, occ: number|null, det: number|null, actions: { id: string, text: string, resp: string, date: string, done: boolean, deltaS: number, deltaO: number, deltaD: number }[] }>",
         "help": "",
-        "bulk": true
+        "bulk": true,
+        "columns": [
+          "id",
+          "step",
+          "failureMode",
+          "effect",
+          "cause",
+          "prevention",
+          "control",
+          "specialChar",
+          "justification",
+          "sev",
+          "occ",
+          "det",
+          "actions"
+        ]
       },
       "scales": {
         "type": "Record<string, string>",
@@ -7221,7 +7298,7 @@ export const AGENT_REGISTRY = {
             "optional": true
           },
           "anova": {
-            "type": "{ rows: { source: 'factor'|'error'|'total', ss: number, df: number, ms: number|null, f: number|null, p: number|null }[]|null,\n *   summary: { s: number, r2: number, r2adj: number, r2pred: number|null }|null,\n *   groups: { name: string, n: number, mean: number, variance: number, ci: [number, number]|null, letters: string }[] }|null",
+            "type": "{ rows: { source: 'factor'|'error'|'total', ss: number, df: number, ms: number|null, f: number|null, p: number|null }[]|null, summary: { s: number, r2: number, r2adj: number, r2pred: number|null }|null, groups: { name: string, n: number, mean: number, variance: number, ci: [number, number]|null, letters: string }[] }|null",
             "help": "nur k; `rows` nur bei der einfaktoriellen ANOVA (Fisher), `summary` nur Fisher- und Welch-Weg",
             "optional": true
           },
@@ -7291,7 +7368,7 @@ export const AGENT_REGISTRY = {
             "optional": true
           },
           "pairwise": {
-            "type": "{ methodName: string, algoId: string|null, simultaneous: boolean, isRank: boolean, m: number,\n *   comparisons: { i: number, j: number, p: number|null, pAdj: number, ci: [number, number]|null, equal: boolean }[],\n *   letters: string[] }|null",
+            "type": "{ methodName: string, algoId: string|null, simultaneous: boolean, isRank: boolean, m: number, comparisons: { i: number, j: number, p: number|null, pAdj: number, ci: [number, number]|null, equal: boolean }[], letters: string[] }|null",
             "help": "",
             "optional": true
           },
@@ -8336,6 +8413,12 @@ export const AGENT_REGISTRY = {
         "type": "Array<{ id: number, name: string, date: string, data: { problem: string, experts: { id: number, name: string, color: string }[], rows: Array<{ id: number, stableId: string, parentId: number|null, category: ''|'man'|'machine'|'environment'|'material'|'measurement'|'method', name: string, description: string, ratings: Record<string, number>, status: 'open'|'testing'|'confirmed'|'rejected' }> } }>",
         "help": "",
         "bulk": true,
+        "columns": [
+          "id",
+          "name",
+          "date",
+          "data"
+        ],
         "omit": [
           "[].data"
         ]
@@ -8694,7 +8777,14 @@ export const AGENT_REGISTRY = {
       "items": {
         "type": "Array<{ id: string, nodeId: string|null, label: string, path: string, missing: boolean }>",
         "help": "",
-        "bulk": true
+        "bulk": true,
+        "columns": [
+          "id",
+          "nodeId",
+          "label",
+          "path",
+          "missing"
+        ]
       },
       "respondents": {
         "type": "{ id: string, name: string }[]",
@@ -9165,7 +9255,21 @@ export const AGENT_REGISTRY = {
       "lessons": {
         "type": "Array<{ id: string, title: string, category: 'success'|'problem'|'improve', phase: string, impact: 'high'|'medium'|'low', owner: string, description: string, rootCause: string, recommendation: string, actions: { text: string, done: boolean }[], createdAt: number, updatedAt: number }>",
         "help": "",
-        "bulk": true
+        "bulk": true,
+        "columns": [
+          "id",
+          "title",
+          "category",
+          "phase",
+          "impact",
+          "owner",
+          "description",
+          "rootCause",
+          "recommendation",
+          "actions",
+          "createdAt",
+          "updatedAt"
+        ]
       },
       "stats": {
         "type": "object|null",
@@ -9758,7 +9862,17 @@ export const AGENT_REGISTRY = {
       "steps": {
         "type": "{ id: string, title: string, description: string, roleIds: string[], processTime: string, waitTime: string, mudaIds: string[], notes: string }[]",
         "help": "",
-        "bulk": true
+        "bulk": true,
+        "columns": [
+          "id",
+          "title",
+          "description",
+          "roleIds",
+          "processTime",
+          "waitTime",
+          "mudaIds",
+          "notes"
+        ]
       },
       "mudaCategories": {
         "type": "Array<{ id: string, code: string, labelKey?: 'muda.transport'|'muda.inventory'|'muda.motion'|'muda.waiting'|'muda.overproduction'|'muda.overprocessing'|'muda.defects'|'muda.skills', label: string, color: string }>",
@@ -18920,7 +19034,17 @@ export const AGENT_REGISTRY = {
       "stakeholders": {
         "type": "{ id: string, name: string, role: string, power: number, interest: number, support: string, category: string, notes: string }[]",
         "help": "",
-        "bulk": true
+        "bulk": true,
+        "columns": [
+          "id",
+          "name",
+          "role",
+          "power",
+          "interest",
+          "support",
+          "category",
+          "notes"
+        ]
       },
       "quadrants": {
         "type": "object[]",
@@ -20676,7 +20800,17 @@ export const AGENT_REGISTRY = {
       "items": {
         "type": "Array<{ id: string, text: string, owner: string, due: string, status: 'open'|'in-progress'|'done'|'blocked', cal: boolean, time?: string, duration?: number }>",
         "help": "",
-        "bulk": true
+        "bulk": true,
+        "columns": [
+          "id",
+          "text",
+          "owner",
+          "due",
+          "status",
+          "cal",
+          "time",
+          "duration"
+        ]
       }
     },
     "asyncTasks": [],

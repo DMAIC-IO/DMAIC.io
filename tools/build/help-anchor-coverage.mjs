@@ -16,9 +16,8 @@
  */
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { anchorKeysOf, BOUND_HELP_KEY_FAMILIES } from './help-anchors.mjs';
+import { anchorKeysOf, BOUND_HELP_KEY_FAMILIES, typedefHelpSuffixes } from './help-anchors.mjs';
 import { HELP_ANCHOR_EXEMPTIONS } from './help-anchor-exemptions.mjs';
-import { typedefHelpSuffixes } from './agent-report.mjs';
 
 /** Typedef-Suffixe der Aktionen, deren Schlüssel `field` heißt — das Feld spiegelt sie. */
 function mirrorSuffixes(entry, field) {

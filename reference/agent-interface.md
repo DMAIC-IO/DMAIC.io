@@ -529,8 +529,10 @@ Nennt `options.fields` das Feld, kommen die Daten. Mit `options.rows` kommt
 nur der Ausschnitt `[from, to)`, dazu ein Schwesterschlüssel
 `<feld>$range: { from, to, rowCount }`. Ein ungültiger Bereich ist ein
 ungültiger Aufruf (`call_failed`). `columns` nennt die Spalten **dieses**
-Feldes; führt ein Modul mehrere tabellarische Massenfelder, kann `columns`
-leer sein — eine falsche Spaltenliste wäre schlechter als keine.
+Feldes: bei einer Liste von Objekten die Schlüssel einer Zeile, auch solange
+sie leer ist; bei einer Ableitung die Schlüssel der vorhandenen Zeilen, ohne
+Zeilen also keine. Ein Feld ohne benannte Spalten (Liste von Listen) hat
+`columns: []`.
 
 **Arbeitsblatt: `columns` und `rowCount`.** `read` des Arbeitsblatts kennt
 zusätzlich `options.columns: [id, …]`: dann enthält `columns` nur diese Spalten
