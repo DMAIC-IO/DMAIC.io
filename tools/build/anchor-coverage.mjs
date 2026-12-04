@@ -78,6 +78,52 @@ export function scanCaptions(html) {
   return out;
 }
 
+/** Coverage result before the first file. */
+function emptyCoverage() {
+  return { total: 0, covered: 0, exempt: 0, missing: [], staleExemptions: [], exemptionCountMismatches: [] };
+}
+
+/** Add the captions of `files` in `dir` to `out`, reported under `id`. */
+function countFiles(out, id, dir, files, own) {
+  for (const e of own) {
+    if (!e.reason?.trim()) throw new Error(`anchor-exemptions: ${id} „${e.match}“ ohne Grund`);
+  }
+  const hits = new Map(own.map(e => [e, 0]));
+  for (const file of files) {
+    for (const c of scanCaptions(readFileSync(join(dir, file), 'utf8'))) {
+      out.total++;
+      if (c.anchored) { out.covered++; continue; }
+      const hit = own.find(e => c.snippet.includes(e.match));
+      if (hit) { out.covered++; out.exempt++; hits.set(hit, hits.get(hit) + 1); continue; }
+      out.missing.push(`${id}: ${file}:${c.line}: ${c.snippet}`);
+    }
+  }
+  for (const [e, n] of hits) {
+    if (n === 0) out.staleExemptions.push(`${id}: ${e.match}`);
+    else if (e.count !== undefined && e.count !== n) {
+      out.exemptionCountMismatches.push(`${id}: ${e.match}: erwartet ${e.count}, gefunden ${n}`);
+    }
+  }
+}
+
+/** Pages (`js/pages/<id>/<id>.html`) whose captions need an anchor like those of modules. */
+export const ANCHORED_PAGES = ['training'];
+
+/**
+ * Captions with an anchor on the checked pages. Exemptions live under `pages/<id>`.
+ * @param {string} appDir  root of app/dev
+ * @param {string[]} [pages]
+ * @param {Record<string, Array<{ match: string, reason: string, count?: number }>>} [exemptions]
+ * @returns {ReturnType<typeof countAnchorCoverage>}
+ */
+export function countPageAnchorCoverage(appDir, pages = ANCHORED_PAGES, exemptions = ANCHOR_EXEMPTIONS) {
+  const out = emptyCoverage();
+  for (const id of pages) {
+    countFiles(out, `pages/${id}`, join(appDir, 'js', 'pages', id), [`${id}.html`], exemptions[`pages/${id}`] ?? []);
+  }
+  return out;
+}
+
 /**
  * Beschriftungen mit Anker über alle freigegebenen Module.
  * @param {string} appDir  Wurzel von app/dev
@@ -93,14 +139,9 @@ export function scanCaptions(html) {
  * @throws {Error} wenn eine Ausnahme keinen Grund nennt
  */
 export function countAnchorCoverage(appDir, modules, exemptions = ANCHOR_EXEMPTIONS) {
-  const out = { total: 0, covered: 0, exempt: 0, missing: [], staleExemptions: [], exemptionCountMismatches: [] };
+  const out = emptyCoverage();
   for (const [id, entry] of Object.entries(modules)) {
     if (entry.available !== true) continue;
-    const own = exemptions[id] ?? [];
-    for (const e of own) {
-      if (!e.reason?.trim()) throw new Error(`anchor-exemptions: ${id} „${e.match}“ ohne Grund`);
-    }
-    const hits = new Map(own.map(e => [e, 0]));
     const dir = join(appDir, 'js', 'modules', id);
     if (!existsSync(dir)) continue;
     const resDir = join(dir, 'resources');
@@ -108,21 +149,7 @@ export function countAnchorCoverage(appDir, modules, exemptions = ANCHOR_EXEMPTI
       ...readdirSync(dir).filter(f => f.endsWith('.html')).sort(),
       ...(existsSync(resDir) ? readdirSync(resDir).filter(f => f.endsWith('.html')).sort().map(f => `resources/${f}`) : []),
     ];
-    for (const file of files) {
-      for (const c of scanCaptions(readFileSync(join(dir, file), 'utf8'))) {
-        out.total++;
-        if (c.anchored) { out.covered++; continue; }
-        const hit = own.find(e => c.snippet.includes(e.match));
-        if (hit) { out.covered++; out.exempt++; hits.set(hit, hits.get(hit) + 1); continue; }
-        out.missing.push(`${id}: ${file}:${c.line}: ${c.snippet}`);
-      }
-    }
-    for (const [e, n] of hits) {
-      if (n === 0) out.staleExemptions.push(`${id}: ${e.match}`);
-      else if (e.count !== undefined && e.count !== n) {
-        out.exemptionCountMismatches.push(`${id}: ${e.match}: erwartet ${e.count}, gefunden ${n}`);
-      }
-    }
+    countFiles(out, id, dir, files, exemptions[id] ?? []);
   }
   return out;
 }

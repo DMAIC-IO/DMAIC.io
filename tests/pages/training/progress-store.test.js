@@ -63,6 +63,17 @@ suite('progress store', () => {
     assertDeepEqual(loadLesson('a', s), emptyLesson());
   });
 
+  test('never overwrites a document with a newer schema', () => {
+    for (const doc of [{ schema: SCHEMA + 1, lessons: { a: sample() } }, { schema: SCHEMA + 1, courses: [] }]) {
+      const text = JSON.stringify(doc);
+      const s = memoryStorage({ [STORAGE_KEY]: text });
+      saveLesson('a', emptyLesson(), s);
+      saveLesson('b', sample(), s);
+      resetLesson('a', s);
+      assertEqual(s.getItem(STORAGE_KEY), text);
+    }
+  });
+
   test('survives a throwing storage', () => {
     const s = throwingStorage();
     assertDeepEqual(loadLesson('a', s), emptyLesson());

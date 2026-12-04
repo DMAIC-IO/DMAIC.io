@@ -13,6 +13,13 @@ import { join } from 'node:path';
 import { asyncTaskAnchors } from './async-task-gates.mjs';
 
 /**
+ * Nur das wörtliche Merkmal: `:data-help-key="col.help"` ist ein
+ * Alpine-Ausdruck, kein Schlüssel (msa-typ1, Statistiktabelle) — deren
+ * Ziele sind Typedef-Sätze und stehen schon im Typedef-Tor.
+ */
+const LITERAL_ANCHOR = /(?<![:\w-])data-help-key="([^"]+)"/g;
+
+/**
  * Alle `data-help-key`-Werte aus den Vorlagen eines Moduls, dazu die Anker,
  * die `x-async-task-start` (`modules.<id>.asyncTasks.<n>.help`) und
  * `x-async-task-cancel` (`….cancel.help`) zur Laufzeit an ihren Knopf hängen.
@@ -26,10 +33,7 @@ export function helpKeysInTemplates(appDir, moduleId) {
     for (const file of readdirSync(d)) {
       if (!file.endsWith('.html')) continue;
       const html = readFileSync(join(d, file), 'utf8');
-      // Nur das wörtliche Merkmal: `:data-help-key="col.help"` ist ein
-      // Alpine-Ausdruck, kein Schlüssel (msa-typ1, Statistiktabelle) — deren
-      // Ziele sind Typedef-Sätze und stehen schon im Typedef-Tor.
-      for (const m of html.matchAll(/(?<![:\w-])data-help-key="([^"]+)"/g)) keys.push([prefix + file, m[1]]);
+      for (const m of html.matchAll(LITERAL_ANCHOR)) keys.push([prefix + file, m[1]]);
       for (const { name, start, cancel } of asyncTaskAnchors(html)) {
         if (start) keys.push([prefix + file, `modules.${moduleId}.asyncTasks.${name}.help`]);
         if (cancel) keys.push([prefix + file, `modules.${moduleId}.asyncTasks.${name}.cancel.help`]);
@@ -37,6 +41,12 @@ export function helpKeysInTemplates(appDir, moduleId) {
     }
   }
   return keys;
+}
+
+/** Literal `data-help-key` values in the template of a page (`js/pages/<id>/<id>.html`). */
+export function helpKeysInPage(appDir, pageId) {
+  const html = readFileSync(join(appDir, 'js', 'pages', pageId, `${pageId}.html`), 'utf8');
+  return [...html.matchAll(LITERAL_ANCHOR)].map(m => m[1]);
 }
 
 /**
@@ -119,6 +129,13 @@ export function helpKeysInSharedSources(appDir) {
  * @type {Array<{ moduleId: string, keys: () => Promise<string[]> | string[] }>}
  */
 export const BOUND_HELP_KEY_FAMILIES = [
+  {
+    moduleId: 'pages/training',
+    keys: async () => {
+      const { STAT_KEYS, rowHelpKey } = await import('../../js/pages/training/widgets/value-distribution.js');
+      return [...STAT_KEYS, 'within1'].map(rowHelpKey);
+    },
+  },
   {
     moduleId: 'attribute-test',
     keys: async () => {

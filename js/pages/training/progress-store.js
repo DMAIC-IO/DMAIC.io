@@ -67,7 +67,8 @@ function repair(raw) {
 }
 
 /**
- * Reads the stored document; anything unreadable yields an empty one.
+ * Reads the stored document; anything unreadable yields an empty one. A document
+ * of a newer app version keeps its `schema`, so `writeDocument` leaves it alone.
  * @param {Storage} storage
  * @returns {{schema: number, lessons: Object<string, unknown>}}
  */
@@ -77,6 +78,7 @@ function readDocument(storage) {
     const text = storage.getItem(STORAGE_KEY);
     if (!text) return empty;
     const doc = JSON.parse(text);
+    if (isObject(doc) && doc.schema > SCHEMA) return { schema: doc.schema, lessons: {} };
     if (!isObject(doc) || doc.schema !== SCHEMA || !isObject(doc.lessons)) return empty;
     return { schema: SCHEMA, lessons: doc.lessons };
   } catch {
@@ -86,10 +88,12 @@ function readDocument(storage) {
 
 /**
  * Writes the document; failures (quota, blocked storage) are swallowed.
+ * Versions deployed side by side share localStorage: a newer document is never overwritten.
  * @param {Storage} storage
  * @param {{schema: number, lessons: Object<string, unknown>}} doc
  */
 function writeDocument(storage, doc) {
+  if (doc.schema > SCHEMA) return;
   try {
     storage.setItem(STORAGE_KEY, JSON.stringify(doc));
   } catch {

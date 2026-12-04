@@ -38,8 +38,12 @@ suite('course widgets', () => {
     assertEqual(last.type, 'training-sim-progress');
     assertEqual(last.bubbles, true);
     assertDeepEqual(last.detail, { count: 150, perN: { skewed: { 5: 150 } } });
-    assertEqual(sim.popHidden('normal'), true);
-    assertEqual(sim.popHidden('skewed'), false);
+    assertDeepEqual(sim.popOptions(), ['skewed'], 'a locked select offers only the fixed value');
+    sim.lockPopulation = false;
+    assertDeepEqual(sim.popOptions(), ['normal', 'uniform', 'skewed', 'bimodal']);
+    sim.setPopulation({ target: { value: 'normal' } });
+    assertEqual(sim.population, 'normal');
+    assertEqual(sim.meansCount, 0, 'the drawn means belong to the old population');
   });
 
   test('sampling-distribution widget seeds per mount unless a seed is injected', () => {

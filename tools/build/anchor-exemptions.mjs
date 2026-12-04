@@ -13,6 +13,9 @@
  * @type {Record<string, Array<{ match: string, reason: string, count?: number }>>}
  */
 export const ANCHOR_EXEMPTIONS = {
+  'pages/training': [
+    { match: ':style="thStyle(col)" x-text="col.label"', reason: 'Nachschlagetabellen der Methodenreiter mit festem Text; keine Kennzahl', count: 1 },
+  ],
   'project-charter': [
     { match: ':aria-label="t(\'reorder\')">#</th>', reason: 'Spaltenkopf der laufenden Nummer, nur das Zeichen #; kein eigenes Feld', count: 1 },
   ],

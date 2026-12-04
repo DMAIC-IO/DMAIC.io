@@ -371,6 +371,12 @@
       "quizCorrect": "Correct.",
       "quizWrong": "Not yet.",
       "estimate": {
+        "help": {
+          "population": "True values of the population. They stay the same for every sample.",
+          "sample": "Values computed from the sample drawn last.",
+          "mean": "μ is the mean of the population, x̄ the mean of the sample drawn last.",
+          "sd": "σ is the standard deviation of the population, s that of the sample drawn last."
+        },
         "drawOne": "Draw a sample",
         "drawMany": "Draw {k} samples",
         "population": "Population",
@@ -383,6 +389,14 @@
         "density": "Density"
       },
       "nullDist": {
+        "help": {
+          "observed": "Mean the simulated means are compared with. The drawn samples are kept when you change it.",
+          "drawn": "Simulated samples of a machine set exactly to 500 g. Each yields one mean x̄.",
+          "far": "Simulated means at least as far from 500 g as the observed one, above or below.",
+          "share": "Share of these distant means among all simulated means.",
+          "p": "Probability that a machine set to 500 g yields a mean at least this far away, above or below. Computed, not simulated.",
+          "decision": "H₀ is rejected if the exact p-value is smaller than 0.05, otherwise it is kept."
+        },
         "drawOne": "Draw a sample",
         "draw": "Draw {k} samples",
         "observed": "Observed mean",
@@ -402,6 +416,16 @@
         "legend": "Shaded: beyond −{z} and +{z}, together {share} of the area"
       },
       "testErrors": {
+        "help": {
+          "drift": "How many grams the true mean of the machine lies above 500 g. Every setting keeps its own checks.",
+          "n": "How many packs one check weighs. Their mean x̄ is compared with the alarm limits.",
+          "alpha": "Significance level of the check. The alarm limits are computed from it.",
+          "limits": "A check raises an alarm if its mean x̄ lies outside these limits. They depend on α and the number of packs, not on the drift.",
+          "checks": "Simulated checks with the current setting.",
+          "alarms": "Checks of the current setting whose mean x̄ lies outside the alarm limits.",
+          "share": "Alarms, divided by the number of checks.",
+          "exact": "Probability of an alarm, computed instead of simulated. Without a drift this is α, with a drift it is the power."
+        },
         "drawOne": "1 check",
         "draw": "{k} checks",
         "drift": "Machine drift",
@@ -419,6 +443,16 @@
         "assumption": "Simulation: the machine fills {mu} g on average, the check tests against 500 g"
       },
       "interval": {
+        "help": {
+          "n": "Number of values in each sample. Every combination of n and confidence level keeps its own counts.",
+          "level": "Determines the factor used to compute the width of the interval. Every combination of n and confidence level keeps its own counts.",
+          "drawn": "Samples you have drawn with the current setting.",
+          "kindZ": "Interval from the standard deviation s of the sample and the fixed factor 1.96.",
+          "kindT": "Interval from the same sample, with a factor that depends on n.",
+          "hits": "How many intervals of the current setting contain the true mean μ.",
+          "rate": "Intervals containing μ, divided by the number of samples.",
+          "half": "Distance from the sample mean x̄ to one end of the interval, for the sample drawn last."
+        },
         "drawOne": "Draw a sample",
         "draw": "Draw {k} samples",
         "n": "Sample size n",
@@ -433,6 +467,14 @@
         "miss": "misses μ"
       },
       "variance": {
+        "help": {
+          "latest": "Variance of the sample drawn last, computed both ways.",
+          "average": "Average of the variances of all samples you have drawn in this step.",
+          "byN": "Sum of the squared distances to the sample mean x̄, divided by the number of values n.",
+          "byNMinus1": "Sum of the squared distances to the sample mean x̄, divided by n − 1.",
+          "sigma2": "True variance of the population for comparison. It is fixed.",
+          "count": "How many samples you have drawn in this step."
+        },
         "drawOne": "Draw 1 sample",
         "draw": "Draw {k} samples",
         "count": "Number of samples",
@@ -443,6 +485,17 @@
         "sigma2": "Population variance σ²"
       },
       "values": {
+        "help": {
+          "processLabel": "Process whose values the chart and the table show. The measured values of the other process are kept when you switch.",
+          "count": "How many values you have measured in this step.",
+          "mean": "Sum of all measured values, divided by their number.",
+          "sd": "Measures how far the measured values scatter around x̄. Computed from the squared distances to x̄, from two values on.",
+          "min": "The smallest value measured so far.",
+          "max": "The largest value measured so far.",
+          "range": "Largest minus smallest measured value.",
+          "belowMean": "Share of the measured values that are smaller than x̄.",
+          "within": "Share of the measured values whose distance to x̄ is at most the stated multiple of s."
+        },
         "measure": "Measure {k}",
         "count": "Number of values",
         "mean": "Mean x̄",
@@ -465,6 +518,14 @@
         "processLabel": "Process"
       },
       "sim": {
+        "help": {
+          "population": "Distribution the samples are drawn from. Changing it clears the chart of the means.",
+          "sampleSize": "Number of values in each sample. They yield one mean x̄. Changing it clears the chart of the means.",
+          "populationMean": "Mean μ of the chosen population. It is fixed and does not depend on the samples.",
+          "populationSpread": "Standard deviation σ of the chosen population. It is fixed and does not depend on the samples.",
+          "meansMean": "Mean of all sample means x̄ shown in the chart above.",
+          "meansSpread": "Standard deviation of the sample means x̄ shown in the chart above. It appears from two samples on."
+        },
         "population": "Population",
         "sampleSize": "Sample size n",
         "drawOne": "Draw 1 sample",

@@ -6,7 +6,8 @@ import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { collectAgentData, renderAgentRegistryModule, readDerivedReturns } from './agent-data.mjs';
 import { readHelpTables, lookup, helpExists, helpKeys, STRUCTURE_JARGON, typedefHelpSuffixes } from './agent-report.mjs';
-import { helpKeysInTemplates, helpKeysInScripts, helpKeysInSharedSources,
+import { ANCHORED_PAGES } from './anchor-coverage.mjs';
+import { helpKeysInTemplates, helpKeysInPage, helpKeysInScripts, helpKeysInSharedSources,
   BOUND_HELP_KEY_FAMILIES } from './help-anchors.mjs';
 import { CONVERTED_MODULES } from './converted-modules.mjs';
 import { readViewmodelCommands } from './module-gates.mjs';
@@ -256,6 +257,24 @@ test('i18n-Tor: ein verankerter Satz (Vorlage, Modul-JS, geteilter Baustein) ent
     }
   }
   assert.deepEqual(jargon, [], `Strukturjargon in verankerten Sätzen:\n${jargon.join('\n')}`);
+});
+
+test('i18n gate: every help anchor of the checked pages resolves in both languages, without structure jargon', async () => {
+  const appDir = join(import.meta.dirname, '..', '..');
+  const trees = readHelpTables(appDir);
+  const problems = [];
+  for (const page of ANCHORED_PAGES) {
+    const keys = helpKeysInPage(appDir, page);
+    assert.ok(keys.length > 0, `${page}: no anchors found`);
+    for (const key of keys) {
+      for (const [lang, tree] of Object.entries(trees)) {
+        const text = lookup(tree, key);
+        if (text === undefined) problems.push(`${lang}: ${page} → ${key} missing`);
+        else if (STRUCTURE_JARGON.test(text)) problems.push(`${lang}: ${page} → ${key} structure jargon`);
+      }
+    }
+  }
+  assert.deepEqual(problems, []);
 });
 
 test('i18n-Tor: jeder zur Laufzeit gebundene Hilfeschlüssel löst in BEIDEN Sprachdateien auf und ist frei von Strukturjargon', async () => {

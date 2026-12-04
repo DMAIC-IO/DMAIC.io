@@ -21,6 +21,8 @@ export const MEASURE_SIZES = [1, 10, 100, 1000];
 /** Columns the template unrolls; the chart anchors stay put when the selection changes. */
 export const MAX_COLUMNS = 2;
 const DEFAULT_STATS = ['count', 'mean', 'sd', 'min', 'max', 'range'];
+/** Every stats row a lesson may choose. */
+export const STAT_KEYS = [...DEFAULT_STATS, 'belowMean'];
 const BINS = 40;
 const MEAN_COLOR = 'var(--color-accent)';
 const BAND_COLOR = 'var(--color-text-secondary)';
@@ -31,6 +33,15 @@ function randomSeed() {
 }
 
 const pct = (v) => (Number.isFinite(v) ? `${Math.round(v * 100)} %` : '–');
+
+/**
+ * Context-help key of a table row; the band rows (`within1`, `within2`) share one text.
+ * @param {string} key row key
+ * @returns {string}
+ */
+export function rowHelpKey(key) {
+  return `training.course.values.help.${key.startsWith('within') ? 'within' : key}`;
+}
 
 /**
  * Alpine component factory (registered as `trainingValueSim`).
@@ -76,7 +87,7 @@ export function valueSimComponent(ctx) {
       this.selectable = p.selectable === true;
       this.showMean = p.showMean === true;
       if (Array.isArray(p.bands)) this.bands = p.bands.filter((k) => k > 0);
-      if (Array.isArray(p.stats)) this.stats = p.stats.filter((s) => DEFAULT_STATS.includes(s) || s === 'belowMean');
+      if (Array.isArray(p.stats)) this.stats = p.stats.filter((s) => STAT_KEYS.includes(s));
       values = {};
       const counts = {};
       for (const id of this.processes) { values[id] = []; counts[id] = 0; }
@@ -121,6 +132,7 @@ export function valueSimComponent(ctx) {
     gridClass() { return this.columns().length > 1 ? 'training-values__grid--two' : ''; },
     countOf(id) { return this.counts[id] || 0; },
     isCurrent(id) { return id === this.current; },
+    rowHelpKey,
 
     /** Table rows in order: the chosen stats, then one share row per band. */
     rows() {

@@ -143,8 +143,13 @@ export function samplingSimComponent(ctx) {
 
     label(key, vars) { return t(key, vars); },
     popLabel(id) { return t(`pop.${id}`); },
-    /** A locked select offers only the fixed value. */
-    popHidden(id) { return this.lockPopulation && id !== this.population; },
+    /** Populations of the select: only the fixed one when locked. */
+    popOptions() { return this.lockPopulation ? [this.population] : this.populationIds; },
+    /** @param {Event} e change event of the population select */
+    setPopulation(e) {
+      this.population = e.target.value;
+      this.changed();
+    },
     /** Sample sizes of the n select: only the fixed value when locked, else the choices plus the start value. */
     nOptions() {
       if (this.lockN) return [this.n];

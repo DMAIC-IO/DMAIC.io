@@ -105,16 +105,15 @@
             <div class="training-sim" x-data="trainingSamplingSim" x-init="setup($el, b.params, lessonApi())" :data-count="count" :data-means-count="meansCount" :data-n-points="nPoints" :data-theory-means="theoryMeans" :data-theory-spread="theorySpread">
               <div class="training-sim__controls">
                 <label class="training-sim__field">
-                  <span x-text="label('population')"></span>
-                  <select data-sim-population x-model="population" @change="changed()">
-                    <option value="normal" :hidden="popHidden('normal')" x-text="popLabel('normal')"></option>
-                    <option value="uniform" :hidden="popHidden('uniform')" x-text="popLabel('uniform')"></option>
-                    <option value="skewed" :hidden="popHidden('skewed')" x-text="popLabel('skewed')"></option>
-                    <option value="bimodal" :hidden="popHidden('bimodal')" x-text="popLabel('bimodal')"></option>
+                  <span class="context-help-anchor--overlay" data-help-key="training.course.sim.help.population" x-text="label('population')"></span>
+                  <select data-sim-population @change="setPopulation($event)">
+                    <template x-for="id in popOptions()" :key="id">
+                      <option :value="id" :selected="id === population" x-text="popLabel(id)"></option>
+                    </template>
                   </select>
                 </label>
                 <label class="training-sim__field">
-                  <span x-text="label('sampleSize')"></span>
+                  <span class="context-help-anchor--overlay" data-help-key="training.course.sim.help.sampleSize" x-text="label('sampleSize')"></span>
                   <select data-sim-n @change="setN($event)">
                     <template x-for="v in nOptions()" :key="v">
                       <option :value="v" :selected="v === n" x-text="v"></option>
@@ -136,15 +135,15 @@
                 <div class="training-sim__col">
                   <div class="training-sim__chart training-sim__chart--pop"></div>
                   <table class="training-sim__stats">
-                    <tr><th x-text="label('mean')"></th><td x-text="muText()"></td><td class="training-sim__sym">μ</td></tr>
-                    <tr><th x-text="label('spread')"></th><td x-text="sigmaText()"></td><td class="training-sim__sym">σ</td></tr>
+                    <tr><th><span class="context-help-anchor--overlay" data-help-key="training.course.sim.help.populationMean" x-text="label('mean')"></span></th><td x-text="muText()"></td><td class="training-sim__sym">μ</td></tr>
+                    <tr><th><span class="context-help-anchor--overlay" data-help-key="training.course.sim.help.populationSpread" x-text="label('spread')"></span></th><td x-text="sigmaText()"></td><td class="training-sim__sym">σ</td></tr>
                   </table>
                 </div>
                 <div class="training-sim__col">
                   <div class="training-sim__chart training-sim__chart--means"></div>
                   <table class="training-sim__stats">
-                    <tr><th x-text="label('mean')"></th><td data-sim-mean x-text="meanText"></td><td class="training-sim__sym">x̄</td></tr>
-                    <tr><th x-text="label('spread')"></th><td data-sim-spread x-text="spreadText"></td><td class="training-sim__sym" x-text="seHint()"></td></tr>
+                    <tr><th><span class="context-help-anchor--overlay" data-help-key="training.course.sim.help.meansMean" x-text="label('mean')"></span></th><td data-sim-mean x-text="meanText"></td><td class="training-sim__sym">x̄</td></tr>
+                    <tr><th><span class="context-help-anchor--overlay" data-help-key="training.course.sim.help.meansSpread" x-text="label('spread')"></span></th><td data-sim-spread x-text="spreadText"></td><td class="training-sim__sym" x-text="seHint()"></td></tr>
                   </table>
                 </div>
               </div>
@@ -158,7 +157,7 @@
           <template x-if="isWidget(b, 'value-distribution')">
             <div class="training-values" x-data="trainingValueSim" x-init="setup($el, b.params, lessonApi())">
               <label class="training-values__field" x-show="selectable">
-                <span x-text="label('processLabel')"></span>
+                <span class="context-help-anchor--overlay" data-help-key="training.course.values.help.processLabel" x-text="label('processLabel')"></span>
                 <select data-process-select @change="selectFrom($event)">
                   <template x-for="pid in processes" :key="pid">
                     <option :value="pid" :selected="isCurrent(pid)" x-text="processLabel(pid)"></option>
@@ -175,7 +174,7 @@
                   <div class="training-values__chart training-values__chart--0"></div>
                   <table class="training-values__stats">
                     <template x-for="row in rows()" :key="row.key">
-                      <tr><th x-text="row.label"></th><td :data-stat="row.key" x-text="cell(columnId(0), row.key)"></td></tr>
+                      <tr><th><span class="context-help-anchor--overlay" :data-help-key="rowHelpKey(row.key)" x-text="row.label"></span></th><td :data-stat="row.key" x-text="cell(columnId(0), row.key)"></td></tr>
                     </template>
                   </table>
                 </div>
@@ -188,7 +187,7 @@
                   <div class="training-values__chart training-values__chart--1"></div>
                   <table class="training-values__stats">
                     <template x-for="row in rows()" :key="row.key">
-                      <tr><th x-text="row.label"></th><td :data-stat="row.key" x-text="cell(columnId(1), row.key)"></td></tr>
+                      <tr><th><span class="context-help-anchor--overlay" :data-help-key="rowHelpKey(row.key)" x-text="row.label"></span></th><td :data-stat="row.key" x-text="cell(columnId(1), row.key)"></td></tr>
                     </template>
                   </table>
                 </div>
@@ -205,9 +204,9 @@
               <div class="training-estimate__chart"></div>
               <p class="training-estimate__note" x-show="showTruth" x-text="label('truthNote')"></p>
               <table class="training-estimate__stats">
-                <tr><th></th><th x-text="label('population')"></th><th x-text="sampleLabel()"></th></tr>
-                <tr><th x-text="label('mean')"></th><td data-stat="mu" x-text="'μ = ' + cell('mu')"></td><td data-stat="mean" x-text="'x̄ = ' + cell('mean')"></td></tr>
-                <tr><th x-text="label('sd')"></th><td data-stat="sigma" x-text="'σ = ' + cell('sigma')"></td><td data-stat="sd" x-text="'s = ' + cell('sd')"></td></tr>
+                <tr><th></th><th><span class="context-help-anchor--overlay" data-help-key="training.course.estimate.help.population" x-text="label('population')"></span></th><th><span class="context-help-anchor--overlay" data-help-key="training.course.estimate.help.sample" x-text="sampleLabel()"></span></th></tr>
+                <tr><th><span class="context-help-anchor--overlay" data-help-key="training.course.estimate.help.mean" x-text="label('mean')"></span></th><td data-stat="mu" x-text="'μ = ' + cell('mu')"></td><td data-stat="mean" x-text="'x̄ = ' + cell('mean')"></td></tr>
+                <tr><th><span class="context-help-anchor--overlay" data-help-key="training.course.estimate.help.sd" x-text="label('sd')"></span></th><td data-stat="sigma" x-text="'σ = ' + cell('sigma')"></td><td data-stat="sd" x-text="'s = ' + cell('sd')"></td></tr>
               </table>
               <div class="training-estimate__history" x-show="historySize > 0">
                 <span class="training-estimate__history-title" x-text="label('history')"></span>
@@ -233,11 +232,11 @@
                 </template>
               </p>
               <table class="training-variance__stats">
-                <tr><th></th><th x-text="label('latest')"></th><th x-text="label('average')"></th></tr>
-                <tr><th x-text="label('byN')"></th><td data-stat="latestByN" x-text="cell('latestByN') + ' g²'"></td><td data-stat="avgByN" x-text="cell('avgByN') + ' g²'"></td></tr>
-                <tr><th x-text="label('byNMinus1')"></th><td data-stat="latestByNMinus1" x-text="cell('latestByNMinus1') + ' g²'"></td><td data-stat="avgByNMinus1" x-text="cell('avgByNMinus1') + ' g²'"></td></tr>
-                <tr class="training-variance__reference"><th x-text="label('sigma2')"></th><td></td><td data-stat="sigma2" x-text="cell('sigma2') + ' g²'"></td></tr>
-                <tr><th x-text="label('count')"></th><td></td><td data-stat="count" x-text="cell('count')"></td></tr>
+                <tr><th></th><th><span class="context-help-anchor--overlay" data-help-key="training.course.variance.help.latest" x-text="label('latest')"></span></th><th><span class="context-help-anchor--overlay" data-help-key="training.course.variance.help.average" x-text="label('average')"></span></th></tr>
+                <tr><th><span class="context-help-anchor--overlay" data-help-key="training.course.variance.help.byN" x-text="label('byN')"></span></th><td data-stat="latestByN" x-text="cell('latestByN') + ' g²'"></td><td data-stat="avgByN" x-text="cell('avgByN') + ' g²'"></td></tr>
+                <tr><th><span class="context-help-anchor--overlay" data-help-key="training.course.variance.help.byNMinus1" x-text="label('byNMinus1')"></span></th><td data-stat="latestByNMinus1" x-text="cell('latestByNMinus1') + ' g²'"></td><td data-stat="avgByNMinus1" x-text="cell('avgByNMinus1') + ' g²'"></td></tr>
+                <tr class="training-variance__reference"><th><span class="context-help-anchor--overlay" data-help-key="training.course.variance.help.sigma2" x-text="label('sigma2')"></span></th><td></td><td data-stat="sigma2" x-text="cell('sigma2') + ' g²'"></td></tr>
+                <tr><th><span class="context-help-anchor--overlay" data-help-key="training.course.variance.help.count" x-text="label('count')"></span></th><td></td><td data-stat="count" x-text="cell('count')"></td></tr>
               </table>
             </div>
           </template>
@@ -245,7 +244,7 @@
             <div class="training-interval" x-data="trainingIntervalCoverage" x-init="setup($el, b.params, lessonApi())" :data-count="samplesDrawn">
               <div class="training-interval__controls">
                 <label class="training-interval__field">
-                  <span x-text="label('n')"></span>
+                  <span class="context-help-anchor--overlay" data-help-key="training.course.interval.help.n" x-text="label('n')"></span>
                   <select data-setting="n" :disabled="nOptions().length < 2" @change="setN($event)">
                     <template x-for="v in nOptions()" :key="v">
                       <option :value="v" :selected="v === n" x-text="v"></option>
@@ -253,7 +252,7 @@
                   </select>
                 </label>
                 <label class="training-interval__field">
-                  <span x-text="label('level')"></span>
+                  <span class="context-help-anchor--overlay" data-help-key="training.course.interval.help.level" x-text="label('level')"></span>
                   <select data-setting="level" :disabled="levelOptions().length < 2" @change="setLevel($event)">
                     <template x-for="v in levelOptions()" :key="v">
                       <option :value="v" :selected="v === level" x-text="levelText(v)"></option>
@@ -268,11 +267,11 @@
               </div>
               <div class="training-interval__chart"></div>
               <table class="training-interval__stats">
-                <tr><th x-text="label('drawn')"></th><td data-stat="drawn" x-text="cell('drawn')"></td><td x-show="compare"></td></tr>
-                <tr x-show="compare"><th></th><th x-text="label('kindZ')"></th><th x-text="label('kindT')"></th></tr>
-                <tr><th x-text="label('hits')"></th><td :data-stat="compare ? 'hits-z' : 'hits'" x-text="cell(compare ? 'hits-z' : 'hits')"></td><td x-show="compare" data-stat="hits-t" x-text="cell('hits-t')"></td></tr>
-                <tr><th x-text="label('rate')"></th><td :data-stat="compare ? 'rate-z' : 'rate'" x-text="cell(compare ? 'rate-z' : 'rate')"></td><td x-show="compare" data-stat="rate-t" x-text="cell('rate-t')"></td></tr>
-                <tr><th x-text="label('half')"></th><td :data-stat="compare ? 'half-z' : 'half'" x-text="cell(compare ? 'half-z' : 'half')"></td><td x-show="compare" data-stat="half-t" x-text="cell('half-t')"></td></tr>
+                <tr><th><span class="context-help-anchor--overlay" data-help-key="training.course.interval.help.drawn" x-text="label('drawn')"></span></th><td data-stat="drawn" x-text="cell('drawn')"></td><td x-show="compare"></td></tr>
+                <tr x-show="compare"><th></th><th><span class="context-help-anchor--overlay" data-help-key="training.course.interval.help.kindZ" x-text="label('kindZ')"></span></th><th><span class="context-help-anchor--overlay" data-help-key="training.course.interval.help.kindT" x-text="label('kindT')"></span></th></tr>
+                <tr><th><span class="context-help-anchor--overlay" data-help-key="training.course.interval.help.hits" x-text="label('hits')"></span></th><td :data-stat="compare ? 'hits-z' : 'hits'" x-text="cell(compare ? 'hits-z' : 'hits')"></td><td x-show="compare" data-stat="hits-t" x-text="cell('hits-t')"></td></tr>
+                <tr><th><span class="context-help-anchor--overlay" data-help-key="training.course.interval.help.rate" x-text="label('rate')"></span></th><td :data-stat="compare ? 'rate-z' : 'rate'" x-text="cell(compare ? 'rate-z' : 'rate')"></td><td x-show="compare" data-stat="rate-t" x-text="cell('rate-t')"></td></tr>
+                <tr><th><span class="context-help-anchor--overlay" data-help-key="training.course.interval.help.half" x-text="label('half')"></span></th><td :data-stat="compare ? 'half-z' : 'half'" x-text="cell(compare ? 'half-z' : 'half')"></td><td x-show="compare" data-stat="half-t" x-text="cell('half-t')"></td></tr>
               </table>
             </div>
           </template>
@@ -281,7 +280,7 @@
               <p class="training-null__assumption" x-text="label('assumption')"></p>
               <div class="training-null__controls">
                 <label class="training-null__field">
-                  <span x-text="label('observed')"></span>
+                  <span class="context-help-anchor--overlay" data-help-key="training.course.nullDist.help.observed" x-text="label('observed')"></span>
                   <select data-setting="observed" :disabled="observedOptions().length < 2" @change="setObserved($event)">
                     <template x-for="v in observedOptions()" :key="v">
                       <option :value="v" :selected="v === observed" x-text="observedText(v)"></option>
@@ -296,14 +295,14 @@
               </div>
               <div class="training-null__chart"></div>
               <table class="training-null__stats">
-                <tr><th x-text="label('drawn')"></th><td data-stat="drawn" x-text="cell('drawn')"></td></tr>
-                <tr><th x-text="label('far')"></th><td data-stat="far" x-text="cell('far')"></td></tr>
-                <tr><th x-text="shareLabel()"></th><td data-stat="share" x-text="cell('share')"></td></tr>
+                <tr><th><span class="context-help-anchor--overlay" data-help-key="training.course.nullDist.help.drawn" x-text="label('drawn')"></span></th><td data-stat="drawn" x-text="cell('drawn')"></td></tr>
+                <tr><th><span class="context-help-anchor--overlay" data-help-key="training.course.nullDist.help.far" x-text="label('far')"></span></th><td data-stat="far" x-text="cell('far')"></td></tr>
+                <tr><th><span class="context-help-anchor--overlay" data-help-key="training.course.nullDist.help.share" x-text="shareLabel()"></span></th><td data-stat="share" x-text="cell('share')"></td></tr>
                 <template x-if="showP">
-                  <tr class="training-null__exact"><th x-text="label('p')"></th><td data-stat="p" x-text="cell('p')"></td></tr>
+                  <tr class="training-null__exact"><th><span class="context-help-anchor--overlay" data-help-key="training.course.nullDist.help.p" x-text="label('p')"></span></th><td data-stat="p" x-text="cell('p')"></td></tr>
                 </template>
                 <template x-if="showP">
-                  <tr class="training-null__exact"><th x-text="label('decision')"></th><td data-stat="decision" x-text="cell('decision')"></td></tr>
+                  <tr class="training-null__exact"><th><span class="context-help-anchor--overlay" data-help-key="training.course.nullDist.help.decision" x-text="label('decision')"></span></th><td data-stat="decision" x-text="cell('decision')"></td></tr>
                 </template>
               </table>
             </div>
@@ -313,7 +312,7 @@
               <p class="training-errors__assumption" x-text="assumption()"></p>
               <div class="training-errors__controls">
                 <label class="training-errors__field">
-                  <span x-text="label('drift')"></span>
+                  <span class="context-help-anchor--overlay" data-help-key="training.course.testErrors.help.drift" x-text="label('drift')"></span>
                   <select data-setting="drift" :disabled="options('drift').length < 2" @change="setDrift($event)">
                     <template x-for="v in options('drift')" :key="v">
                       <option :value="v" :selected="v === drift" x-text="optionText('drift', v)"></option>
@@ -321,7 +320,7 @@
                   </select>
                 </label>
                 <label class="training-errors__field">
-                  <span x-text="label('n')"></span>
+                  <span class="context-help-anchor--overlay" data-help-key="training.course.testErrors.help.n" x-text="label('n')"></span>
                   <select data-setting="n" :disabled="options('n').length < 2" @change="setN($event)">
                     <template x-for="v in options('n')" :key="v">
                       <option :value="v" :selected="v === n" x-text="optionText('n', v)"></option>
@@ -329,7 +328,7 @@
                   </select>
                 </label>
                 <label class="training-errors__field">
-                  <span x-text="label('alpha')"></span>
+                  <span class="context-help-anchor--overlay" data-help-key="training.course.testErrors.help.alpha" x-text="label('alpha')"></span>
                   <select data-setting="alpha" :disabled="options('alpha').length < 2" @change="setAlpha($event)">
                     <template x-for="v in options('alpha')" :key="v">
                       <option :value="v" :selected="v === alpha" x-text="optionText('alpha', v)"></option>
@@ -352,12 +351,12 @@
                 </template>
               </ul>
               <table class="training-errors__stats">
-                <tr><th x-text="label('limits')"></th><td data-stat="limits" x-text="cell('limits')"></td></tr>
-                <tr><th x-text="label('checks')"></th><td data-stat="checks" x-text="cell('checks')"></td></tr>
-                <tr><th x-text="label('alarms')"></th><td data-stat="alarms" x-text="cell('alarms')"></td></tr>
-                <tr><th x-text="label('share')"></th><td data-stat="share" x-text="cell('share')"></td></tr>
+                <tr><th><span class="context-help-anchor--overlay" data-help-key="training.course.testErrors.help.limits" x-text="label('limits')"></span></th><td data-stat="limits" x-text="cell('limits')"></td></tr>
+                <tr><th><span class="context-help-anchor--overlay" data-help-key="training.course.testErrors.help.checks" x-text="label('checks')"></span></th><td data-stat="checks" x-text="cell('checks')"></td></tr>
+                <tr><th><span class="context-help-anchor--overlay" data-help-key="training.course.testErrors.help.alarms" x-text="label('alarms')"></span></th><td data-stat="alarms" x-text="cell('alarms')"></td></tr>
+                <tr><th><span class="context-help-anchor--overlay" data-help-key="training.course.testErrors.help.share" x-text="label('share')"></span></th><td data-stat="share" x-text="cell('share')"></td></tr>
                 <template x-if="showExact">
-                  <tr class="training-errors__exact"><th data-stat-label="exact" x-text="exactLabel()"></th><td data-stat="exact" x-text="cell('exact')"></td></tr>
+                  <tr class="training-errors__exact"><th><span class="context-help-anchor--overlay" data-stat-label="exact" data-help-key="training.course.testErrors.help.exact" x-text="exactLabel()"></span></th><td data-stat="exact" x-text="cell('exact')"></td></tr>
                 </template>
               </table>
             </div>

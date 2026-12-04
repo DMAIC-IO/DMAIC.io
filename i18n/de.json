@@ -371,6 +371,12 @@
       "quizCorrect": "Richtig.",
       "quizWrong": "Noch nicht.",
       "estimate": {
+        "help": {
+          "population": "Wahre Werte der Grundgesamtheit. Sie bleiben bei jeder Stichprobe gleich.",
+          "sample": "Werte, die aus der zuletzt gezogenen Stichprobe berechnet sind.",
+          "mean": "μ ist der Mittelwert der Grundgesamtheit, x̄ der Mittelwert der zuletzt gezogenen Stichprobe.",
+          "sd": "σ ist die Standardabweichung der Grundgesamtheit, s die der zuletzt gezogenen Stichprobe."
+        },
         "drawOne": "Stichprobe ziehen",
         "drawMany": "{k} Stichproben ziehen",
         "population": "Grundgesamtheit",
@@ -383,6 +389,14 @@
         "density": "Dichte"
       },
       "nullDist": {
+        "help": {
+          "observed": "Mittelwert, mit dem die simulierten Mittelwerte verglichen werden. Die gezogenen Stichproben bleiben beim Wechsel erhalten.",
+          "drawn": "Simulierte Stichproben einer Maschine, die genau auf 500 g steht. Jede liefert einen Mittelwert x̄.",
+          "far": "Simulierte Mittelwerte, die mindestens so weit von 500 g entfernt liegen wie der beobachtete, nach oben oder nach unten.",
+          "share": "Anteil dieser weit entfernten Mittelwerte an allen simulierten Mittelwerten.",
+          "p": "Wahrscheinlichkeit, dass eine Maschine auf 500 g einen mindestens so weit entfernten Mittelwert liefert, nach oben oder nach unten. Berechnet, nicht simuliert.",
+          "decision": "H₀ wird verworfen, wenn der exakte p-Wert kleiner als 0,05 ist, sonst beibehalten."
+        },
         "drawOne": "Stichprobe ziehen",
         "draw": "{k} Stichproben ziehen",
         "observed": "Beobachteter Mittelwert",
@@ -402,6 +416,16 @@
         "legend": "Eingefärbt: jenseits von −{z} und +{z}, zusammen {share} der Fläche"
       },
       "testErrors": {
+        "help": {
+          "drift": "Um so viel Gramm liegt der wahre Mittelwert der Maschine über 500 g. Jede Einstellung behält ihre eigenen Prüfungen.",
+          "n": "So viele Packungen wiegt eine Prüfung. Ihr Mittelwert x̄ wird mit den Alarmgrenzen verglichen.",
+          "alpha": "Signifikanzniveau der Prüfung. Daraus werden die Alarmgrenzen berechnet.",
+          "limits": "Liegt der Mittelwert x̄ einer Prüfung außerhalb dieser Grenzen, gibt es Alarm. Sie hängen von α und der Zahl der Packungen ab, nicht von der Verschiebung.",
+          "checks": "Simulierte Prüfungen mit der aktuellen Einstellung.",
+          "alarms": "Prüfungen der aktuellen Einstellung, deren Mittelwert x̄ außerhalb der Alarmgrenzen liegt.",
+          "share": "Alarme, geteilt durch die Anzahl der Prüfungen.",
+          "exact": "Wahrscheinlichkeit für einen Alarm, berechnet statt simuliert. Ohne Verschiebung ist das α, mit Verschiebung die Power."
+        },
         "drawOne": "1 Prüfung",
         "draw": "{k} Prüfungen",
         "drift": "Verschiebung der Maschine",
@@ -419,6 +443,16 @@
         "assumption": "Simulation: Die Maschine füllt im Mittel {mu} g, geprüft wird gegen 500 g"
       },
       "interval": {
+        "help": {
+          "n": "Anzahl der Werte in jeder Stichprobe. Jede Kombination aus n und Konfidenzniveau zählt für sich.",
+          "level": "Bestimmt den Faktor, mit dem die Breite des Intervalls berechnet wird. Jede Kombination aus n und Konfidenzniveau zählt für sich.",
+          "drawn": "Stichproben, die du mit der aktuellen Einstellung gezogen hast.",
+          "kindZ": "Intervall aus der Standardabweichung s der Stichprobe und dem festen Faktor 1,96.",
+          "kindT": "Intervall aus derselben Stichprobe, mit einem Faktor, der von n abhängt.",
+          "hits": "So viele Intervalle der aktuellen Einstellung enthalten den wahren Mittelwert μ.",
+          "rate": "Intervalle mit μ, geteilt durch die Anzahl der Stichproben.",
+          "half": "Abstand vom Stichprobenmittelwert x̄ bis zu einem Ende des Intervalls, für die zuletzt gezogene Stichprobe."
+        },
         "drawOne": "Stichprobe ziehen",
         "draw": "{k} Stichproben ziehen",
         "n": "Stichprobenumfang n",
@@ -433,6 +467,14 @@
         "miss": "verfehlt μ"
       },
       "variance": {
+        "help": {
+          "latest": "Varianz der zuletzt gezogenen Stichprobe, auf beide Arten berechnet.",
+          "average": "Durchschnitt der Varianzen aller Stichproben, die du in diesem Schritt gezogen hast.",
+          "byN": "Summe der quadrierten Abstände zum Stichprobenmittelwert x̄, geteilt durch die Anzahl der Werte n.",
+          "byNMinus1": "Summe der quadrierten Abstände zum Stichprobenmittelwert x̄, geteilt durch n − 1.",
+          "sigma2": "Wahre Varianz der Grundgesamtheit zum Vergleich. Sie steht fest.",
+          "count": "So viele Stichproben hast du in diesem Schritt gezogen."
+        },
         "drawOne": "1 Stichprobe ziehen",
         "draw": "{k} Stichproben ziehen",
         "count": "Anzahl Stichproben",
@@ -443,6 +485,17 @@
         "sigma2": "Varianz der Grundgesamtheit σ²"
       },
       "values": {
+        "help": {
+          "processLabel": "Prozess, dessen Werte Diagramm und Tabelle zeigen. Die Messwerte des anderen Prozesses bleiben beim Wechsel erhalten.",
+          "count": "So viele Werte hast du in diesem Schritt gemessen.",
+          "mean": "Summe aller gemessenen Werte, geteilt durch ihre Anzahl.",
+          "sd": "Maß dafür, wie weit die gemessenen Werte um x̄ streuen. Berechnet aus den quadrierten Abständen zu x̄, ab zwei Werten.",
+          "min": "Der kleinste bisher gemessene Wert.",
+          "max": "Der größte bisher gemessene Wert.",
+          "range": "Größter minus kleinster gemessener Wert.",
+          "belowMean": "Anteil der gemessenen Werte, die kleiner als x̄ sind.",
+          "within": "Anteil der gemessenen Werte, deren Abstand zu x̄ höchstens so groß ist wie das angegebene Vielfache von s."
+        },
         "measure": "{k} messen",
         "count": "Anzahl Werte",
         "mean": "Mittelwert x̄",
@@ -465,6 +518,14 @@
         "processLabel": "Prozess"
       },
       "sim": {
+        "help": {
+          "population": "Verteilung, aus der die Stichproben gezogen werden. Ein Wechsel leert das Diagramm der Mittelwerte.",
+          "sampleSize": "Anzahl der Werte in jeder Stichprobe. Aus ihnen wird ein Mittelwert x̄ berechnet. Ein Wechsel leert das Diagramm der Mittelwerte.",
+          "populationMean": "Mittelwert μ der gewählten Grundgesamtheit. Er steht fest und hängt nicht von den Stichproben ab.",
+          "populationSpread": "Standardabweichung σ der gewählten Grundgesamtheit. Sie steht fest und hängt nicht von den Stichproben ab.",
+          "meansMean": "Mittelwert aller Stichprobenmittelwerte x̄, die im Diagramm darüber stehen.",
+          "meansSpread": "Standardabweichung der Stichprobenmittelwerte x̄, die im Diagramm darüber stehen. Sie erscheint ab zwei Stichproben."
+        },
         "population": "Grundgesamtheit",
         "sampleSize": "Stichprobenumfang n",
         "drawOne": "1 Stichprobe ziehen",

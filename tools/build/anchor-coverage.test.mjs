@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { scanCaptions, countAnchorCoverage } from './anchor-coverage.mjs';
+import { scanCaptions, countAnchorCoverage, countPageAnchorCoverage } from './anchor-coverage.mjs';
 import { collectAgentData } from './agent-data.mjs';
 import { APP_DIR } from './build.mjs';
 
@@ -129,6 +129,22 @@ test('Anker-Abdeckung im echten Baum: jede Beschriftung verankert oder begründe
     ...out.exemptionCountMismatches.map(r => `Ausnahme mit falscher Trefferzahl — ${r} → count anpassen oder match enger fassen`),
   ];
   assert.deepEqual(rows, [], `\n  ${rows.join('\n  ')}`);
+});
+
+test('countPageAnchorCoverage: checks the listed pages with their own exemptions', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'anchor-page-'));
+  mkdirSync(join(dir, 'js', 'pages', 'foo'), { recursive: true });
+  writeFileSync(join(dir, 'js', 'pages', 'foo', 'foo.html'),
+    '<label><span data-help-key="k">A</span></label><th>B</th><th>C</th>');
+  const out = countPageAnchorCoverage(dir, ['foo'], { 'pages/foo': [{ match: '<th>C</th>', reason: 'x' }] });
+  assert.deepEqual([out.total, out.covered, out.exempt], [3, 2, 1]);
+  assert.deepEqual(out.missing, ['pages/foo: foo.html:1: <th>B</th>']);
+});
+
+test('anchor coverage in the real tree: every caption of the checked pages is anchored or exempt', async () => {
+  const out = countPageAnchorCoverage(APP_DIR);
+  assert.ok(out.total > 0, 'no captions found');
+  assert.deepEqual([...out.missing, ...out.staleExemptions, ...out.exemptionCountMismatches], []);
 });
 
 test('countAnchorCoverage: zählt auch resources/*.html (umgestellte Module)', async () => {
