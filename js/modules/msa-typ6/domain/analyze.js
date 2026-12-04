@@ -19,9 +19,9 @@ import { parseDecimalInput } from '../../../core/parse-decimal.js';
 /** @typedef {{ instanceId: string, sheetId?: string, columnId: string }} ColumnRef */
 
 /**
- * Die Spalten lesen und zeilengleich paaren; `null` ohne Messwertspalte oder
- * ohne einen lesbaren Messwert.
- * @param {{ columns: { timestamp: ColumnRef|null, value: ColumnRef|null, subgroup: ColumnRef|null } }} m
+ * Die Spalten lesen und zeilengleich paaren; `null` ohne Messwertspalte, ohne
+ * einen lesbaren Messwert or when a selected column in use was deleted.
+ * @param {{ params: { chartType: string }, columns: { timestamp: ColumnRef|null, value: ColumnRef|null, subgroup: ColumnRef|null } }} m
  * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
  * @returns {Inputs|null}
  */
@@ -29,8 +29,10 @@ export function readInputs(m, src) {
   const c = m.columns;
   if (!c.value) return null;
   const rawValues = columnValues(src, /** @type {any} */ (c.value)) ?? [];
-  const rawTimestamps = c.timestamp ? (columnValues(src, /** @type {any} */ (c.timestamp)) ?? []) : null;
-  const rawSubgroups = c.subgroup ? (columnValues(src, /** @type {any} */ (c.subgroup)) ?? []) : null;
+  const rawTimestamps = c.timestamp ? columnValues(src, /** @type {any} */ (c.timestamp)) : null;
+  const rawSubgroups = c.subgroup ? columnValues(src, /** @type {any} */ (c.subgroup)) : null;
+  if (c.timestamp && !rawTimestamps) return null;
+  if (c.subgroup && !rawSubgroups && m.params.chartType === 'xbar-r') return null;
   /** @type {number[]} */
   const values = [];
   const timestamps = rawTimestamps ? [] : null;

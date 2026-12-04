@@ -167,6 +167,17 @@ suite('worksheet: Viewmodel der Zielform im Browser', () => {
     assertEqual(h.$$('.widget-datagrid').length, 1, 'weiter genau ein Raster');
   });
 
+  test('clearing a selection that reaches beyond the sheet reports in the app language', async () => {
+    const h = await mount(twoSheets());
+    const { model } = h.vm();
+    const id = model.activeSheetId;
+    h.vm().flushGridView = () => {};
+    model.gridView = { ...model.gridView, [id]: { colWidths: {}, selection: { startCol: 0, startRow: 0, endCol: 99, endRow: 0, activeCol: 0, activeRow: 0 } } };
+    h.vm().deleteSelection();
+    assertDeepEqual(h.notes, [[tr('deleteSelectionFailed'), 'error']]);
+    assertTrue(tr('deleteSelectionFailed') !== 'deleteSelectionFailed', 'text exists');
+  });
+
   test('abgelehntes Viewmodel-Kommando: unbekanntes Blatt, nichts gewechselt', async () => {
     const h = await mount(twoSheets());
     const before = h.vm().model.activeSheetId;

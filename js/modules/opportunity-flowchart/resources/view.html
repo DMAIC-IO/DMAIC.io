@@ -100,7 +100,7 @@
     <div class="of__import-list" @change="pickImport($event)">
       <template x-for="opt in state.importOptions" :key="opt.instanceId">
         <label class="of__import-option" :class="importOptionClass(opt)" :data-instance-id="opt.instanceId">
-          <input type="radio" name="of-import-pick" :value="opt.instanceId" :checked="isImportPicked(opt)">
+          <input type="radio" :name="fieldId('import-pick')" :value="opt.instanceId" :checked="isImportPicked(opt)">
           <span class="of__import-option-source" x-text="sourceName(opt)"></span>
           <span class="of__import-option-title" x-text="opt.label"></span>
         </label>

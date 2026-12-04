@@ -121,14 +121,15 @@ function ownHint(ui, error) {
 
 /**
  * Die Meldung einer Ablehnung für den Nutzer: der eigene Hinweis des Moduls
- * (`hintKey`, siehe `ownHint`), sonst der Prüftext des Fehlers. Für
+ * (`hintKey`, siehe `ownHint`), sonst `fallback`, ohne ihn der Prüftext des Fehlers. Für
  * `x-command`, den Löschen-Knopf eines `x-dialog` und die Aktionsknöpfe der
  * Werkzeugleiste (`runActionCommand` in js/ui/workspace.js).
  * @param {{ i18n: { t: (key: string) => string }, moduleId: string }} ui @param {any} error
+ * @param {string} [fallback] translated text of the caller
  * @returns {string}
  */
-export function commandErrorText(ui, error) {
-  return ownHint(ui, error) ?? error?.message ?? String(error);
+export function commandErrorText(ui, error, fallback) {
+  return ownHint(ui, error) ?? fallback ?? error?.message ?? String(error);
 }
 
 /** Setzt den Hilfeanker, sofern das Element keinen trägt. @param {HTMLElement} el @param {string} key */

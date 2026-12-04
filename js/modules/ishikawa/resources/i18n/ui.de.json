@@ -55,6 +55,7 @@
   "diffChanged": "Score Δ",
   "endCompare": "Vergleich beenden",
   "loadSnapConfirm": "Aktuellen Zustand mit diesem Snapshot überschreiben?",
+  "loadSnapFailed": "Der Snapshot konnte nicht geladen werden.",
   "delRowConfirm": "Hypothese „{name}\" wirklich löschen?",
   "delRowConfirmWithSubs": "Hypothese „{name}\" wirklich löschen? Dabei wird auch {count} Sub-Hypothese mitgelöscht.",
   "delRowConfirmWithSubs_other": "Hypothese „{name}\" wirklich löschen? Dabei werden auch {count} Sub-Hypothesen mitgelöscht.",

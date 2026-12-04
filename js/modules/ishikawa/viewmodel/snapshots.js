@@ -10,7 +10,7 @@
  * derselben id still Vergleich oder Quelle. Nach `loadSnapshot` ist nichts
  * mehr eingeklappt.
  */
-import { runUiCommand } from '../../../core/command-directives.js';
+import { runUiCommand, commandErrorText } from '../../../core/command-directives.js';
 import { compareRows } from '../domain/scores.js';
 import { trendConfig } from './charts.js';
 import { dateTimeText } from './dates.js';
@@ -71,7 +71,10 @@ export const snapshotsView = (ctx) => {
     /** Doppelklick: den Snapshot nach Rückfrage laden; ein Fehler geht an notify. @param {number} id @returns {Promise<void>} */
     async loadFromList(id) {
       const r = await runUiCommand(this._ui, 'loadSnapshot', { snapshotId: id });
-      if (!r.ok && 'error' in r) this._ui.notify(r.error?.message ?? String(r.error), 'error');
+      if (!r.ok && 'error' in r) {
+        console.warn('[ishikawa] loadSnapshot failed', r.error);
+        this._ui.notify(commandErrorText(this._ui, r.error, this.t('loadSnapFailed')), 'error');
+      }
     },
 
     // ── Vergleich ─────────────────────────────────────────────

@@ -1392,7 +1392,9 @@
       "placeholder": "— Select column —",
       "noColumns": "No matching columns found.",
       "newWorksheet": "New worksheet…",
-      "newColumn": "New column…"
+      "newColumn": "New column…",
+      "missing": "Column no longer exists",
+      "unsuitable": "{name} (not suitable)"
     }
   },
   "modules": {

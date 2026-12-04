@@ -16,6 +16,7 @@
   "exportJson": "JSON (.json)",
   "export": "Export",
   "deleteSelection": "Auswahl löschen (Del)",
+  "deleteSelectionFailed": "Die Auswahl konnte nicht geleert werden.",
   "formulaEditor": "Formel-Editor",
   "formula": "Formel",
   "suggestChart": "Diagramm vorschlagen",

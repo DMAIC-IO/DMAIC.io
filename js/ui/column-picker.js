@@ -272,43 +272,27 @@ export class ColumnPicker {
   }
 
   /**
-   * Re-scan columns and re-render, preserving valid selections.
+   * Re-scan columns and re-render. A selected column that is gone, or whose data
+   * no longer fits (`types`, `minCount`), stays selected and is shown as such:
+   * only the user changes a stored reference. Discarded, with `onChange`, is a
+   * column the `filter` rules out (e.g. Y picked as X) and the "new column" of a
+   * sheet that is gone.
    * Solange ein Arbeitsblatt nicht lesbar ist (`not_loaded`, siehe
-   * `worksheetsReadable`), nur zeichnen: eine fehlende Spalte heißt dann
-   * „noch nicht geladen", nicht „gelöscht". Verwerfen und `onChange` kommen
-   * mit dem `worksheet:dataChanged` nach dem Vorladen.
+   * `worksheetsReadable`), nur zeichnen.
    */
   refresh() {
     if (isPickerFocused(this._container)) return;
     if (!worksheetsReadable(this._ctx.stateManager)) { this._render(); return; }
 
-    const cols = this._discover();
-    const validKeys = new Set(cols.map(c => refToKey(c)));
-
-    let changed = false;
+    const ruledOut = this._unofferedKeys(this._discover()).filter((k) => this._isRuledOut(k));
     if (this._isSingle()) {
-      if (this._selectedKey && this._selectedKey !== ColumnPicker.NEW_WORKSHEET
-          && !validKeys.has(this._selectedKey)) {
-        // Preserve "new column" keys if the sheet still exists
-        const isNewCol = this._selectedKey.endsWith(`|${ColumnPicker.NEW_COLUMN}`);
-        const sheetExists = isNewCol && cols.some(c =>
-          `${c.instanceId}|${c.sheetId}` === this._selectedKey.replace(`|${ColumnPicker.NEW_COLUMN}`, ''));
-        if (!sheetExists) {
-          this._selectedKey = null;
-          changed = true;
-        }
-      }
+      if (ruledOut.length > 0) this._selectedKey = null;
     } else {
-      for (const k of this._selectedKeys) {
-        if (!validKeys.has(k)) {
-          this._selectedKeys.delete(k);
-          changed = true;
-        }
-      }
+      for (const k of ruledOut) this._selectedKeys.delete(k);
     }
 
     this._render();
-    if (changed && this._onChange) this._onChange(this.value);
+    if (ruledOut.length > 0 && this._onChange) this._onChange(this.value);
   }
 
   /**
@@ -340,6 +324,49 @@ export class ColumnPicker {
     return this._filter ? cols.filter(this._filter) : cols;
   }
 
+  /**
+   * The selected keys without an entry in the list.
+   * @param {ColumnInfo[]} cols the offered columns
+   * @returns {string[]}
+   */
+  _unofferedKeys(cols) {
+    const offered = new Set(cols.map((c) => refToKey(c)));
+    if (this._allowCreateWorksheet) {
+      offered.add(ColumnPicker.NEW_WORKSHEET);
+      for (const g of groupColumnsBySheet(cols)) offered.add(g.newColumnKey);
+    }
+    const selected = this._isSingle() ? [this._selectedKey] : [...this._selectedKeys];
+    return selected.filter((k) => k && !offered.has(k));
+  }
+
+  /**
+   * Whether an unoffered key is to be discarded: a "new column" without its
+   * sheet, or an existing column the `filter` rejects.
+   * @param {string} key
+   * @returns {boolean}
+   */
+  _isRuledOut(key) {
+    if (key.endsWith(`|${ColumnPicker.NEW_COLUMN}`)) return true;
+    if (!this._filter) return false;
+    const col = discoverColumns(this._ctx.stateManager).find((c) => refToKey(c) === key);
+    return col !== undefined && !this._filter(col);
+  }
+
+  /**
+   * The selected columns that are gone or no longer fit, as entries of the list.
+   * None while a worksheet is not readable: missing then means "not loaded yet".
+   * @param {ColumnInfo[]} cols the offered columns
+   * @returns {Array<{ key: string, label: string }>}
+   */
+  _unavailable(cols) {
+    const keys = this._unofferedKeys(cols);
+    if (keys.length === 0 || !worksheetsReadable(this._ctx.stateManager)) return [];
+    return keys.filter((k) => !this._isRuledOut(k)).map((key) => {
+      const col = resolveColumnRef(this._ctx.stateManager, keyToRef(key));
+      return { key, label: col ? this._t('unsuitable', { name: col.name || col.shortName || '?' }) : this._t('missing') };
+    });
+  }
+
   _t(key, vars) {
     return this._ctx.i18n.t(`ui.columnPicker.${key}`, vars);
   }
@@ -356,7 +383,8 @@ export class ColumnPicker {
   // ── Single-select (dropdown) ───────────────────────────────────
 
   _renderSingle(cols) {
-    if (cols.length === 0 && !this._allowCreateWorksheet) {
+    const unavailable = this._unavailable(cols);
+    if (cols.length === 0 && unavailable.length === 0 && !this._allowCreateWorksheet) {
       this._container.replaceChildren(
         h('div', { class: 'col-picker col-picker--single' },
           h('select', { class: 'field col-picker__select', disabled: true },
@@ -369,6 +397,7 @@ export class ColumnPicker {
 
     const opts = [
       h('option', { value: '' }, this._t('placeholder')),
+      ...unavailable.map(({ key, label }) => h('option', { value: key, selected: true }, label)),
     ];
 
     // "New worksheet…" option
@@ -419,7 +448,8 @@ export class ColumnPicker {
   // ── Multi-select (checkbox list) ───────────────────────────────
 
   _renderMulti(cols) {
-    if (cols.length === 0) {
+    const unavailable = this._unavailable(cols);
+    if (cols.length === 0 && unavailable.length === 0) {
       this._container.replaceChildren(
         h('div', { class: 'col-picker col-picker--multi' },
           h('div', { class: 'col-picker__hint' }, this._t('noColumns')),
@@ -441,6 +471,11 @@ export class ColumnPicker {
     }
 
     const root = h('div', { class: 'col-picker col-picker--multi' });
+    if (unavailable.length > 0) {
+      root.append(h('div', { class: 'col-picker__group' }, unavailable.map(({ key, label }) => h('label', { class: 'col-picker__item' },
+        h('input', { type: 'checkbox', 'data-col-key': key, checked: true }),
+        h('span', { class: 'col-picker__name' }, label)))));
+    }
     for (const gk of groupOrder) {
       const items = grouped[gk];
       const group = items[0].sheetName;

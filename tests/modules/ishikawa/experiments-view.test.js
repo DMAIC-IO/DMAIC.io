@@ -295,8 +295,8 @@ suite('ishikawa experiments: Experimente', () => {
 
   test('Verantwortlich: Vorschläge aus dem Expertenteam', async () => {
     const h = await mount(state({ experiments: [xp(1)] }));
-    assertDeepEqual(h.$$('#ishikawa-resp-list option').map((o) => o.value), ['Anna Schmidt', 'Bo']);
-    assertEqual(h.$('[data-xp-resp="1"]').getAttribute('list'), 'ishikawa-resp-list');
+    assertDeepEqual(h.$$('#ishikawa-resp-list-ish-1 option').map((o) => o.value), ['Anna Schmidt', 'Bo']);
+    assertEqual(h.$('[data-xp-resp="1"]').getAttribute('list'), 'ishikawa-resp-list-ish-1');
   });
 
   test('Geste: Gruppe experiments, abgeschlossen; Zeilen mit id und Index; Vorschau markiert Zeile und Ziel', async () => {
@@ -331,7 +331,7 @@ suite('ishikawa experiments: Fakten', () => {
     await settle();
     const g = h.vm().model.facts[0];
     assertDeepEqual([g.name, g.description, g.owner, g.date], ['Stau', 'jeden Montag', 'Anna Schmidt', '2020-02-03']);
-    assertDeepEqual(h.$$('#ishikawa-fact-owner-list option').map((o) => o.value), ['Anna Schmidt', 'Bo']);
+    assertDeepEqual(h.$$('#ishikawa-fact-owner-list-ish-1 option').map((o) => o.value), ['Anna Schmidt', 'Bo']);
     h.$('[data-fact-del="1"]').click();
     await settle();
     assertEqual(h.confirms[0].message, 'modules.ishikawa.delFactConfirm{"name":"Stau"}');

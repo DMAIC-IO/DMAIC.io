@@ -710,7 +710,7 @@ suite('control-chart: Viewmodel im Browser', () => {
     assertTrue(h2.vm().model.frozenLimits !== null, 'Grenzen ohne Spalte verworfen');
   });
 
-  test('Spalte im Arbeitsblatt gelöscht, während das Modul eingehängt ist: ein Verlaufsschritt, keine Rechnung, kein Wurf', async () => {
+  test('Spalte im Arbeitsblatt gelöscht, während das Modul eingehängt ist: Bezug und Grenzen bleiben, kein Verlaufsschritt, keine Rechnung, kein Wurf', async () => {
     const h = await mount(State.fromJSON(LEGACY(), { repair: true }).toJSON());
     const vm = h.vm();
     replaceSheet(h, SHEET(COLS.filter((c) => c.id !== 'dm')));
@@ -719,19 +719,9 @@ suite('control-chart: Viewmodel im Browser', () => {
     assertEqual(vm.hasResult, false);
     assertEqual(vm.read({ fields: ['result'] }).result, null);
     assertEqual(h.charts.filter((c) => c.alive && c.el.isConnected).length, 0);
-    if (vm.model.columnRef === null) {
-      // Der Wähler verwirft den Bezug; die Grenzen der Spalte fallen im selben Schritt.
-      assertEqual(vm.model.frozenLimits, null);
-      assertTrue(mod.historyStep('undo'), 'kein Schritt');
-      await settle();
-      assertDeepEqual(plain(vm.model.columnRef), ref('dm'));
-      assertTrue(vm.model.frozenLimits !== null, 'Grenzen nicht zurück');
-      assertEqual(mod.historyCan('undo'), false, 'mehr als ein Schritt');
-    } else {
-      assertDeepEqual(plain(vm.model.columnRef), ref('dm'));
-      assertTrue(vm.model.frozenLimits !== null, 'Grenzen ohne Spaltenwechsel verworfen');
-      assertEqual(mod.historyCan('undo'), false);
-    }
+    assertDeepEqual(plain(vm.model.columnRef), ref('dm'));
+    assertTrue(vm.model.frozenLimits !== null, 'Grenzen ohne Spaltenwechsel verworfen');
+    assertEqual(mod.historyCan('undo'), false);
   });
 
   test('Altprojekt: Migration, chartEdits je Teilkarte übernommen, kein Verlaufsschritt; ein Diagramm je Teilkarte auch nach erneutem Öffnen', async () => {

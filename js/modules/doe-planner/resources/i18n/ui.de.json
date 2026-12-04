@@ -229,6 +229,7 @@
     }
   },
   "generateFailed": "Der Plan konnte nicht erzeugt werden.",
+  "completePhaseFailed": "Die Phase konnte nicht abgeschlossen werden.",
   "datasheetFailed": "Das Datenblatt konnte nicht angelegt werden.",
   "augmentFailed": "Der Plan konnte nicht erweitert werden.",
   "transferFailed": "Die Daten konnten nicht an die Regression übergeben werden.",

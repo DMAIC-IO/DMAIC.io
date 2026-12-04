@@ -328,7 +328,8 @@ suite('data-transformation: Viewmodel im Browser', () => {
     h.bus.emit('worksheet:dataChanged', { instanceId: 'ws1' });
     await until(() => !h.hasResults());
     assertEqual(h.q('[data-ref="error"]'), null);
-    // Eingehängt verwirft der Spaltenwähler den Bezug (Kern, ROADMAP); beim Laden bleibt er.
+    assertDeepEqual(plain(h.vm().model.columnRef), ref('c2'));
+    // The same after loading.
     const sheet = SHEET();
     sheet.sheets[0].state.columns.splice(1, 1);
     const g = await mount('dt-2', { ...plain(LEGACY_A), columnRef: ref('c2') }, { sheet });

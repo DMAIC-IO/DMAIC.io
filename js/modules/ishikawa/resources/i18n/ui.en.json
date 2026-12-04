@@ -55,6 +55,7 @@
   "diffChanged": "Score Δ",
   "endCompare": "End comparison",
   "loadSnapConfirm": "Overwrite current state with this snapshot?",
+  "loadSnapFailed": "The snapshot could not be loaded.",
   "delRowConfirm": "Really delete hypothesis \"{name}\"?",
   "delRowConfirmWithSubs": "Really delete hypothesis \"{name}\"? This will also delete {count} sub-hypothesis.",
   "delRowConfirmWithSubs_other": "Really delete hypothesis \"{name}\"? This will also delete {count} sub-hypotheses.",

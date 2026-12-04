@@ -63,7 +63,7 @@
       </template>
       <template x-if="model.facts.length > 0">
         <div class="dmike-table-wrap" x-table-export="factsTableExport">
-          <datalist id="ishikawa-fact-owner-list">
+          <datalist :id="fieldId('fact-owner-list')">
             <template x-for="n in ownerNames" :key="n"><option :value="n"></option></template>
           </datalist>
           <table class="dmike-table dmike-table--sticky dmike-table--head-mono dmike-table--draggable ishikawa__table ishikawa__exp-table">
@@ -89,7 +89,7 @@
                   <td><input class="field field--sm field--ghost ishikawa__exp-title-input" type="text" :placeholder="t('factNamePlaceholder')" :data-fact-name="f.id" x-model="f.name" /></td>
                   <td><textarea class="field field--sm field--ghost ishikawa__exp-desc-input" rows="1" :placeholder="t('factDescPlaceholder')" :data-fact-desc="f.id" x-model="f.description"></textarea></td>
                   <td><input class="field field--sm field--ghost ishikawa__exp-date-input" :data-fact-date="f.id" data-help-key="" x-field="f.date" /></td>
-                  <td><input class="field field--sm field--ghost ishikawa__exp-resp-input" type="text" :placeholder="t('factOwnerPlaceholder')" list="ishikawa-fact-owner-list" :data-fact-owner="f.id" x-model="f.owner" /></td>
+                  <td><input class="field field--sm field--ghost ishikawa__exp-resp-input" type="text" :placeholder="t('factOwnerPlaceholder')" :list="fieldId('fact-owner-list')" :data-fact-owner="f.id" x-model="f.owner" /></td>
                   <td><div class="ishikawa__row-actions">
                     <button type="button" class="btn btn--icon-sm btn--danger" :title="t('common.delete')" :data-fact-del="f.id" data-help-key=""
                             x-command="removeFact" :data-arg-fact-id="f.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
@@ -376,7 +376,7 @@
       </template>
       <template x-if="model.experiments.length > 0">
         <div class="dmike-table-wrap" x-table-export="experimentsTableExport">
-          <datalist id="ishikawa-resp-list">
+          <datalist :id="fieldId('resp-list')">
             <template x-for="n in ownerNames" :key="n"><option :value="n"></option></template>
           </datalist>
           <table class="dmike-table dmike-table--sticky dmike-table--head-mono dmike-table--draggable ishikawa__table ishikawa__exp-table">
@@ -406,7 +406,7 @@
                   <td class="ishikawa__col-nr"><span class="ishikawa__nr-text" x-text="idx + 1"></span></td>
                   <td><input class="field field--sm field--ghost ishikawa__exp-title-input" type="text" :placeholder="t('experimentTitlePlaceholder')" :data-xp-title="x.id" x-model="x.title" /></td>
                   <td><textarea class="field field--sm field--ghost ishikawa__exp-desc-input" rows="1" :placeholder="t('experimentDescPlaceholder')" :data-xp-desc="x.id" x-model="x.description"></textarea></td>
-                  <td><input class="field field--sm field--ghost ishikawa__exp-resp-input" type="text" :placeholder="t('responsiblePlaceholder')" list="ishikawa-resp-list" :data-xp-resp="x.id" x-model="x.responsible" /></td>
+                  <td><input class="field field--sm field--ghost ishikawa__exp-resp-input" type="text" :placeholder="t('responsiblePlaceholder')" :list="fieldId('resp-list')" :data-xp-resp="x.id" x-model="x.responsible" /></td>
                   <td><select class="field field--sm ishikawa__exp-status-select" :class="expStatusClass(x)" :data-xp-status="x.id" data-help-key="" x-field="x.status">
                     <option value="planned" x-text="t('expStatus.planned')"></option>
                     <option value="running" x-text="t('expStatus.running')"></option>

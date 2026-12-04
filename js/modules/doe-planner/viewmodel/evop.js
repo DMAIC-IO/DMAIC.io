@@ -9,7 +9,7 @@
  * app language.
  */
 import { formatNumber } from '../../../core/number-format.js';
-import { runUiCommand } from '../../../core/command-directives.js';
+import { runUiCommand, commandErrorText } from '../../../core/command-directives.js';
 import { responseValues } from '../domain/read.js';
 
 /** Icon of a phase's decision. */
@@ -91,7 +91,7 @@ export const evopView = (ctx) => ({
     const res = await runUiCommand(this._ui, 'completePhase', { decision, yValues });
     if (res.ok === false && 'error' in res) {
       console.warn('[doe-planner] completePhase failed', res.error);
-      ctx.notify(String(/** @type {any} */ (res.error)?.message ?? res.error), 'error');
+      ctx.notify(commandErrorText(this._ui, res.error, this.t('completePhaseFailed')), 'error');
     }
   },
 

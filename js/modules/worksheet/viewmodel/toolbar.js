@@ -11,6 +11,7 @@
  */
 import { validRolesForType } from '../../../core/datagrid/datagrid-roles.js';
 import { importKind, readImportText } from '../io/import.js';
+import { commandErrorText } from '../../../core/command-directives.js';
 import { openOrActivateInstance } from '../../../core/instance-handoff.js';
 import { activeSheetOf } from './sheets.js';
 
@@ -164,7 +165,8 @@ export function toolbarView(ctx) {
           c1: Math.max(sel.startCol, sel.endCol), r1: Math.max(sel.startRow, sel.endRow),
         });
       } catch (err) {
-        ctx.notify(err instanceof Error ? err.message : String(err), 'error');
+        console.warn('[worksheet] clearRange failed', err);
+        ctx.notify(commandErrorText(this._ui, err, this.t('deleteSelectionFailed')), 'error');
       }
     },
 

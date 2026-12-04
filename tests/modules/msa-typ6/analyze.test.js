@@ -31,8 +31,14 @@ suite('MSA Typ 6 analyze — readInputs', () => {
   test('ohne Zeit- und Untergruppenspalte null in beiden', () => {
     assertDeepEqual(readInputs(cols(ref('v')), sheetSource({ v: [3, 4] })), { values: [3, 4], timestamps: null, subgroups: null });
   });
-  test('gelöschte Zeitspalte: Zeitstempel leer je Zeile (wie die Altform)', () => {
-    assertDeepEqual(readInputs(cols(ref('v'), ref('weg')), sheetSource({ v: [3, 4] })).timestamps, [null, null]);
+  test('deleted timestamp or subgroup column: null, no calculation without it', () => {
+    assertEqual(readInputs(cols(ref('v'), ref('weg')), sheetSource({ v: [3, 4] })), null);
+    const m = cols(ref('v'), null, ref('weg'));
+    assertEqual(readInputs({ ...m, params: { chartType: 'xbar-r' } }, sheetSource({ v: [3, 4] })), null);
+  });
+  test('deleted subgroup column: ignored on an I-MR chart, which does not use it', () => {
+    const m = { ...cols(ref('v'), null, ref('weg')), params: { chartType: 'i-mr' } };
+    assertDeepEqual(readInputs(m, sheetSource({ v: [3, 4] })), { values: [3, 4], timestamps: null, subgroups: null });
   });
   test('keine lesbaren Werte: null', () => {
     assertEqual(readInputs(cols(ref('v')), sheetSource({ v: ['x', null] })), null);

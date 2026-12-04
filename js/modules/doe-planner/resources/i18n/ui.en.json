@@ -229,6 +229,7 @@
     }
   },
   "generateFailed": "The design could not be generated.",
+  "completePhaseFailed": "The phase could not be completed.",
   "datasheetFailed": "The datasheet could not be created.",
   "augmentFailed": "The design could not be augmented.",
   "transferFailed": "The data could not be handed to the regression.",

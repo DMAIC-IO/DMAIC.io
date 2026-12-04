@@ -177,4 +177,17 @@ suite('doe-planner evop: reads the worksheets through ctx.source', () => {
     await vm.decide('stop');
     assertDeepEqual(JSON.parse(JSON.stringify(model.projectPhases[0].yValues)), [[1, 2, 3, 4], [5, 6.5, 7, 8]]);
   });
+
+  test('a refused decision is reported in the app language, not with the error message', async () => {
+    const b = bound(plan(), [[1, 2, 3, 4]]);
+    const model = State.fromJSON(project(b.model));
+    model.completePhase({ decision: 'stop', yValues: [[1, 2, 3, 4]] });
+    const ui = { model, dialog: { confirm: async () => true }, i18n: { t: (k) => k }, moduleId: 'doe-planner' };
+    const notes = [];
+    const ctx = partContext(b.worksheets);
+    ctx.notify = (...args) => notes.push(args);
+    await partOf(evopView(ctx), { model, _ui: ui, t: de }).decide('stop');
+    assertDeepEqual(notes, [[de('completePhaseFailed'), 'error']]);
+    assert(de('completePhaseFailed') !== 'completePhaseFailed', 'text exists');
+  });
 });

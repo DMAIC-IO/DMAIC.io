@@ -94,7 +94,9 @@ export function readInputs(m, src) {
     xs.push(c);
   }
   const y = readCol(src, m.yRef);
-  return y ? { xs, y } : null;
+  if (!y) return null;
+  // Y is never categorical: a column that turned into text has no numbers, not coded levels.
+  return { xs, y: y.type === 'text' ? { ...y, type: 'numeric', coding: null } : y };
 }
 
 /**

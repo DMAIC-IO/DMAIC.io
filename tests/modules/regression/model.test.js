@@ -300,6 +300,11 @@ suite('regression: Ableitungen', () => {
     assertEqual(derived(m, ['error'], src).error.reason, 'errColumnMissing');
   });
 
+  test('Y column turned into text: its texts are not coded as numbers, no result', () => {
+    const src = sheetSource({ x1: X1, y: Y.map((v) => `${v} mm`) }, { names: { x1: 'X1', y: 'Y' }, types: { y: 'text' } });
+    assertEqual(derived(make(['x1'], 'y'), ['result'], src).result, null);
+  });
+
   test('vermengte Terme: Grund errAliasedTerms, die Terme stehen in terms', () => {
     const a = [-1, 1, -1, 1, -1, 1];
     const src = sheetSource({ a, b: [-1, -1, 1, 1, -1, 1], y: [1, 3, 2, 7, 1.1, 3.2] }, { names: { a: 'A', b: 'B', y: 'Y' } });

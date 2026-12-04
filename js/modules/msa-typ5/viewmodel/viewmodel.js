@@ -39,6 +39,8 @@ export default createModule({
     /** @returns {string} App-Sprache */
     const lang = () => ctx.context.language;
     return {
+      /** DOM id per instance. @param {string} name @returns {string} */
+      fieldId(name) { return `msa5-${name}-${ctx.instanceId}`; },
       /** Die Zeilen der Analyse (für den Messverlauf), ohne Rechnung. */
       get ratingRows() { return ratingRowsOf(this.model, ctx.source); },
       /** Das Ergebnis der Engine, oder null bei fehlenden, abgelehnten oder gescheiterten Eingaben. */

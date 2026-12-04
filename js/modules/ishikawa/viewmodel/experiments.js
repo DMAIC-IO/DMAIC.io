@@ -36,6 +36,9 @@ import { ganttConfig, costConfig } from './charts.js';
 export const experimentsView = (ctx) => ({
   // ── Tabellen ──────────────────────────────────────────────
 
+  /** DOM id per instance. @param {string} name @returns {string} */
+  fieldId(name) { return `ishikawa-${name}-${ctx.instanceId}`; },
+
   /** Namen des Expertenteams als Vorschläge für Verantwortlich. @returns {string[]} */
   get ownerNames() { return this.model.experts.map((e) => e.name).filter(Boolean); },
 

@@ -1392,7 +1392,9 @@
       "placeholder": "— Spalte auswählen —",
       "noColumns": "Keine passenden Spalten gefunden.",
       "newWorksheet": "Neues Arbeitsblatt…",
-      "newColumn": "Neue Spalte…"
+      "newColumn": "Neue Spalte…",
+      "missing": "Spalte nicht mehr vorhanden",
+      "unsuitable": "{name} (passt nicht)"
     }
   },
   "modules": {

@@ -43,8 +43,8 @@
       <div class="msa-typ5__levels-hint" x-text="t('wideHint')"></div>
     </div>
     <div class="field-group" x-show="model.layout === 'wide'">
-      <label data-help-key="modules.msa-typ5.fields.trials.help" for="msa5-trials" x-text="t('labels.trials')"></label>
-      <input id="msa5-trials" class="field field--num" data-ref="inp-trials" data-help-key="" x-field="model.trials">
+      <label data-help-key="modules.msa-typ5.fields.trials.help" :for="fieldId('trials')" x-text="t('labels.trials')"></label>
+      <input :id="fieldId('trials')" class="field field--num" data-ref="inp-trials" data-help-key="" x-field="model.trials">
       <span class="msa-typ5__field-error" data-ref="trials-error" x-text="fieldError('model.trials')"></span>
     </div>
     <div class="field-group">

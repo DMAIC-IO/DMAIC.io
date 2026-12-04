@@ -284,7 +284,8 @@ suite('ishikawa snapshots: Liste', () => {
     await h.vm().loadFromList(99);
     await settle();
     assertEqual(h.notes.length, 1);
-    assertEqual(h.notes[0][1], 'error');
+    assertDeepEqual(h.notes[0].slice(0, 2), [tr('loadSnapFailed'), 'error']);
+    assertTrue(tr('loadSnapFailed') !== 'loadSnapFailed', 'text exists');
     assertEqual(h.vm().model.rows.length, 5);
   });
 

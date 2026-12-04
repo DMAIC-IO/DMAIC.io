@@ -163,6 +163,8 @@ export default createModule({
     closeInsertMenu() { this.state.insertMenuAt = null; },
 
     // ─── Import ────────────────────────────────────────
+    /** DOM name per instance. @param {string} name @returns {string} */
+    fieldId(name) { return `of-${name}-${ctx.instanceId}`; },
     /** @param {{ moduleId: string }} opt @returns {string} Name des Quellmoduls */
     sourceName(opt) { return this.t(`modules.${opt.moduleId}.name`); },
     /** @param {{ instanceId: string }} opt @returns {boolean} */
