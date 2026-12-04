@@ -47,6 +47,7 @@ Aktueller Stand:
 | v2.2.1_single_project.json      | 1        | 11              |
 | v2.3.0_single_project.json      | 1        | 11              |
 | v2.4.0_single_project.json      | 1        | 11              |
+| v2.5.0_single_project.json      | 1        | 11              |
 
 Die v0.3-Fixtures decken zusammen **alle produktiven Module** aus
 `js/modules/manifest.js` mindestens einmal ab. Wenn ein neues Modul hinzukommt,
@@ -201,3 +202,9 @@ Die v2.4.0-Fixture ist die v2.3.0-Fixture mit auf 2.4.0 gesetzten
 Versionsfeldern. 2.4 erweitert den Zustand von `xy-plot`, `control-chart` und
 `random-generator`; die beiden letzten migrieren ihn beim Öffnen selbst
 (`domain/migrations.js`). Deshalb gibt es keinen Migrationsschritt `2.3→2.4`.
+
+Die v2.5.0-Fixture ist die v2.4.0-Fixture mit auf 2.5.0 gesetzten
+Versionsfeldern. 2.5 erweitert den Zustand von `data-transformation`,
+`distribution-fit` und `worksheet` (verknüpfte Tabellen); `data-transformation`
+migriert ihn beim Öffnen selbst (`domain/migrations.js`), die übrigen Felder sind
+optional. Deshalb gibt es keinen Migrationsschritt `2.4→2.5`.

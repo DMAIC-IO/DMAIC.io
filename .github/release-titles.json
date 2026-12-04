@@ -166,5 +166,9 @@
   "2.4.0": {
     "de": "Flächen im XY-Diagramm, Tastaturbedienung, Korrekturen in Regelkarten und Statistik",
     "en": "Filled areas in the XY plot, keyboard operation, fixes in control charts and statistics"
+  },
+  "2.5.0": {
+    "de": "Verknüpfte Tabellen, Rahmen um Diagramme, hellere Diagrammfarben im Dunkelmodus",
+    "en": "Linked tables, frames around charts, lighter chart colours in dark mode"
   }
 }
