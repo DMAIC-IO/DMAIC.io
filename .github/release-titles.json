@@ -170,5 +170,9 @@
   "2.5.0": {
     "de": "Verknüpfte Tabellen, Rahmen um Diagramme, hellere Diagrammfarben im Dunkelmodus",
     "en": "Linked tables, frames around charts, lighter chart colours in dark mode"
+  },
+  "2.5.1": {
+    "de": "Aufgeräumter Stil-Editor für Datenreihen, Korrekturen in Diagrammen",
+    "en": "Tidier style editor for data series, fixes in charts"
   }
 }

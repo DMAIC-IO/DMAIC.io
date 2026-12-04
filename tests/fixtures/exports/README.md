@@ -48,6 +48,7 @@ Aktueller Stand:
 | v2.3.0_single_project.json      | 1        | 11              |
 | v2.4.0_single_project.json      | 1        | 11              |
 | v2.5.0_single_project.json      | 1        | 11              |
+| v2.5.1_single_project.json      | 1        | 11              |
 
 Die v0.3-Fixtures decken zusammen **alle produktiven Module** aus
 `js/modules/manifest.js` mindestens einmal ab. Wenn ein neues Modul hinzukommt,
@@ -208,3 +209,8 @@ Versionsfeldern. 2.5 erweitert den Zustand von `data-transformation`,
 `distribution-fit` und `worksheet` (verknüpfte Tabellen); `data-transformation`
 migriert ihn beim Öffnen selbst (`domain/migrations.js`), die übrigen Felder sind
 optional. Deshalb gibt es keinen Migrationsschritt `2.4→2.5`.
+
+Die v2.5.1-Fixture ist die v2.5.0-Fixture mit auf 2.5.1 gesetzten
+Versionsfeldern. 2.5.1 ergänzt in den Diagramm-Einstellungen von
+`gage-run-chart`, `multi-vari`, `msa-typ2` und `msa-typ5` das optionale Feld
+`seriesStyles`; kein Migrationsschritt.
