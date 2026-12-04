@@ -7,7 +7,7 @@ import { parseNumeric } from '../datagrid-utils.js';
 import { detectPattern, generateFill, shiftFormulaRefs, withCtrlModifier } from '../datagrid-fill.js';
 
 /**
- * Zerlegt TSV wie `DataGrid.importFromClipboard`: Zeilenenden vereinheitlicht.
+ * Zerlegt TSV aus der Zwischenablage: Zeilenenden vereinheitlicht.
  * Führende und abschließende Zeilen ohne Inhalt entfallen, Leerzeilen mitten im
  * Text bleiben. Mit `keepBlank` bleibt alles stehen (eigene Kopie des Rasters:
  * leere Zeilen im Block sind Daten).
@@ -40,7 +40,7 @@ export function splitHeader(rows) {
 }
 
 /**
- * Erzeugt Füllwerte (wie `DataGrid._applyFill`). Je Quelle ein Vektor aus
+ * Erzeugt Füllwerte. Je Quelle ein Vektor aus
  * `{ value, formula }`: lotrecht die Zellen einer Spalte, waagerecht die einer
  * Zeile (dann ist `columnType` der Typ der ersten Quellspalte). Vorwärts füllt
  * hinter der Quelle, rückwärts davor (erster Eintrag = unmittelbar vor der

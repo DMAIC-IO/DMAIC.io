@@ -1,7 +1,7 @@
 /**
  * Tests for the column-role heuristics in js/core/datagrid/datagrid-roles.js.
- * DOM-free — runs in the node lane. The DataGrid integration lives in
- * datagrid-roles-grid.test.js (needs a DOM container).
+ * DOM-free — runs in the node lane. How cell entry and type changes use them is
+ * tested in modules/worksheet/commands-cells.test.js and commands-structure.test.js.
  *
  * The role (continuous / categorical / ordinal / date / identifier /
  * freeText) is the *analytical* interpretation of a column, distinct from

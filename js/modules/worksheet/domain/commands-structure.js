@@ -5,7 +5,7 @@
  * Spaltenmerkmale (`setColumnMeta`, `setColumnRole`, `setColumnType`,
  * `setColumnFormat`), Zeilen (`addRows`, `removeRows`, `moveRow`) und
  * `sortRows`. Prüfungen und Meldungen wörtlich aus den heutigen
- * Agentenaktionen (`worksheet.js`), die Wirkung wie `DataGrid` (Kurznamen
+ * Agentenaktionen (`worksheet.js`), die Wirkung wie in der Altform (Kurznamen
  * C1… folgen der Reihenfolge, Formeln wandern mit ihrer Zeile; positionale
  * Bezüge (`C2`, `C2[5]`, `C1:C3`) folgen Verschieben, Einfügen und Entfernen
  * ihrer Spalte, ein Bezug auf eine entfernte Spalte wird `#REF!`; Umbenennen
@@ -53,7 +53,7 @@ const hiddenOptional = { agentWrite: false, optional: true };
 const shortNameAt = (i) => `C${i + 1}`;
 
 /**
- * Kurznamen der Reihenfolge nach (wie `DataGrid._reassignShortNames`).
+ * Kurznamen der Reihenfolge nach.
  * @param {any[]} heads
  */
 function reassignShortNames(heads) {
@@ -186,7 +186,7 @@ function moveMap(from, to) {
 }
 
 /**
- * Ein eindeutiger Spaltenname (wie `DataGrid._uniqueColumnName`).
+ * Ein eindeutiger Spaltenname.
  * @param {any[]} heads @param {string} name @param {string} selfId @returns {string}
  */
 function uniqueColumnName(heads, name, selfId) {

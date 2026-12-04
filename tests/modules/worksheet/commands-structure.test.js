@@ -115,6 +115,7 @@ suite('worksheet: addColumn', () => {
     const head = sheet(w).columns[3];
     assertEqual(head.type, 'numeric');
     assertEqual(head.name, '');
+    assertDeepEqual([head.role, head.roleManual], ['continuous', false]);
   });
 
   test('position 0 setzt die Spalte nach vorn, Kurznamen folgen', () => {
@@ -329,6 +330,13 @@ suite('worksheet: setColumnType', () => {
     const w = setup({ heads: [col('a', { shortName: 'C1', type: 'text', role: 'categorical' })], cells: [['1,5', 'abc', null]] });
     roundTrip(w, { type: 'setColumnType', sheetId: 's1', columnId: 'a', columnType: 'numeric' });
     assertDeepEqual(values(w, 0), [1.5, null, null]);
+  });
+
+  test('the type the column already has: false, nothing changed', () => {
+    const w = filled();
+    const before = w.json();
+    assertEqual(w.m.setColumnType({ sheetId: 's1', columnId: 'a', columnType: 'numeric' }), false);
+    assertEqual(w.json(), before);
   });
 
   test('Ablehnungen: unbekannter Typ, Sperre', () => {

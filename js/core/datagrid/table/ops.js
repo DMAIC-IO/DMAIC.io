@@ -98,7 +98,7 @@ export function moveColumnData(table, from, to) {
 }
 
 /**
- * Sortierreihenfolge wie `DataGrid.sortByColumn`: Zahlen vor Text je Vergleich
+ * Sortierreihenfolge: Zahlen vor Text je Vergleich
  * (Zahl/Zahl numerisch, sonst `localeCompare`), `null` immer am Ende, stabil.
  * @param {any[]} values @param {'asc'|'desc'} dir
  * @returns {number[]} `perm[neu] = alt`
@@ -136,7 +136,7 @@ export function invertPermutation(perm) {
 }
 
 /**
- * Rechnet die Werte einer Spalte auf einen anderen Typ um (wie `DataGrid.setColumnType`).
+ * Rechnet die Werte einer Spalte auf einen anderen Typ um.
  * @param {any[]} values @param {string} fromType @param {string} toType
  * @returns {any[]} neues Array
  */

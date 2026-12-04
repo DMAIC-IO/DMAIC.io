@@ -438,15 +438,6 @@ td.cell-active {
   position: relative;
 }
 
-/* Fill-handle anchor cell — hosts the small grab square at the bottom-right
-   corner of the selection bounding box. Default td has overflow:hidden which
-   would clip the handle, so we override it here. */
-td.cell-fill-anchor {
-  overflow: visible;
-  position: relative;
-  z-index: 3;
-}
-
 /* The grab handle itself — small accent-colored square. Excel uses ~6×6px;
    we go slightly larger for higher-DPI displays. */
 .datagrid__fill-handle {
@@ -505,11 +496,6 @@ td.cell-fill-anchor {
 }
 
 /* Editing */
-td.cell-editing {
-  padding: 0 !important;
-  overflow: visible !important;
-}
-
 .cell-editor {
   width: 100%;
   height: 100%;
@@ -661,13 +647,6 @@ th.col-locked--hard .col-lock-icon {
 
 .context-menu__item--danger:hover {
   background: var(--color-error);
-}
-
-.context-menu__shortcut {
-  margin-left: var(--spacing-l);
-  font-family: var(--font-family-mono);
-  font-size: 10px;
-  opacity: .6;
 }
 
 .context-menu__sep {
@@ -1165,10 +1144,6 @@ td.datagrid__row-header:active {
   z-index: var(--z-raised);
   pointer-events: none;
   box-shadow: 0 0 6px rgb(59 130 246 / 50%);
-}
-
-.row-dragging {
-  opacity: .4;
 }
 
 .row-drag-ghost {

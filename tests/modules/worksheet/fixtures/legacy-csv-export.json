@@ -1,0 +1,68 @@
+{
+  "sample": {
+    "heads": [
+      {
+        "name": "Länge",
+        "format": {
+          "decimals": 2
+        }
+      },
+      {
+        "name": "Notiz"
+      },
+      {},
+      {
+        "name": "Zahl"
+      }
+    ],
+    "columns": [
+      [
+        1.5,
+        1234.5678,
+        null,
+        -0.1
+      ],
+      [
+        "a;b",
+        "er sagte \"x\"",
+        "Zeile\nUmbruch",
+        "schlicht"
+      ],
+      [
+        true,
+        false,
+        null,
+        true
+      ],
+      [
+        0.30000000000000004,
+        1e+21,
+        3,
+        null
+      ]
+    ],
+    "csv": {
+      "de": "sep=;\r\nLänge;Notiz;C3;Zahl\r\n1,50;\"a;b\";true;0,30000000000000004\r\n1234,57;\"er sagte \"\"x\"\"\";false;1e+21\r\n;\"Zeile\nUmbruch\";;3\r\n-0,10;schlicht;true;",
+      "en": "sep=;\r\nLänge;Notiz;C3;Zahl\r\n1.50;\"a;b\";true;0.30000000000000004\r\n1234.57;\"er sagte \"\"x\"\"\";false;1e+21\r\n;\"Zeile\nUmbruch\";;3\r\n-0.10;schlicht;true;"
+    }
+  },
+  "precision": {
+    "heads": [
+      {
+        "name": "a"
+      }
+    ],
+    "columns": [
+      [
+        24.5,
+        -0.000012,
+        1.23456789e-8,
+        null
+      ]
+    ],
+    "csv": {
+      "de": "sep=;\r\na\r\n24,5\r\n-0,000012\r\n1,23456789e-8\r\n",
+      "en": "sep=;\r\na\r\n24.5\r\n-0.000012\r\n1.23456789e-8\r\n"
+    }
+  }
+}

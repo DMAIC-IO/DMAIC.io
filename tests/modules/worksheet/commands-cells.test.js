@@ -209,6 +209,38 @@ suite('worksheet: setCells', () => {
   });
 });
 
+suite('worksheet: cell entry — roles and empty text', () => {
+  test('an empty text clears the cell and its formula', () => {
+    const w = setup({ cells: [[2, null, null], [null, null, null], [null, null, null]], formulas: { b: { 0: '=C1[1]*2' } } });
+    roundTrip(w, { type: 'setCells', sheetId: 's1', columnId: 'b', startRow: 0, values: [''] });
+    assertEqual(values(w, 1)[0], null);
+    assertDeepEqual(sheet(w).formulas, {});
+  });
+
+  test('a few typed numbers stay continuous (edits never demote to categorical)', () => {
+    const w = setup({ rowCount: 4 });
+    ['10', '20', '10', '20'].forEach((v, i) => w.m.setCells({ sheetId: 's1', columnId: 'a', startRow: i, values: [v] }));
+    assertEqual(sheet(w).columns[0].role, 'continuous');
+  });
+
+  test('a role the heuristic never assigns (identifier) stays while values are entered', () => {
+    const w = setup({ heads: [col('a', { shortName: 'C1', role: 'identifier' })], rowCount: 12 });
+    w.m.setCells({ sheetId: 's1', columnId: 'a', startRow: 0, values: Array.from({ length: 12 }, (_, i) => String(i)) });
+    assertEqual(sheet(w).columns[0].role, 'identifier');
+  });
+
+  test('type switch while typing: a manual role stays if the new type allows it, else it is inferred anew', () => {
+    const w = setup({
+      heads: [col('a', { shortName: 'C1', role: 'identifier', roleManual: true }), col('b', { shortName: 'C2', role: 'continuous', roleManual: true })],
+      cells: [[1, 2, 1], [1.1, 2.2, 3.3]],
+    });
+    for (const columnId of ['a', 'b']) w.m.setCells({ sheetId: 's1', columnId, startRow: 0, values: ['abc'] });
+    const [a, b] = sheet(w).columns;
+    assertDeepEqual([a.type, a.role, a.roleManual], ['text', 'identifier', true]);
+    assertDeepEqual([b.type, b.role, b.roleManual], ['text', 'freeText', false]);
+  });
+});
+
 suite('worksheet: setFormula', () => {
   test('schreibt, rechnet, liefert Wert und Fehler; Umkehrung entfernt die Formel', () => {
     const w = setup({ cells: [[3, null, null], [null, null, null], [null, null, null]] });
@@ -445,6 +477,40 @@ suite('worksheet: importCsv', () => {
     assertDeepEqual(values(w, 0), [1, 2, 3, 4]);
   });
 
+  const imported = (csvText) => {
+    const w = setup();
+    w.m.importCsv({ sheetId: 's1', csvText });
+    return { heads: sheet(w).columns, values: (c) => values(w, c), rows: sheet(w).data.rowCount };
+  };
+
+  test('a purely numeric first row is data, not a header', () => {
+    const s = imported('1;2\n3;4\n');
+    assertDeepEqual([s.heads[0].name, s.rows], ['', 2]);
+  });
+
+  test('a text column keeps number-like cells as typed', () => {
+    const s = imported('A\n1,5\nx\ny\n0012\n');
+    assertEqual(s.heads[0].type, 'text');
+    assertDeepEqual(s.values(0), ['1,5', 'x', 'y', '0012']);
+  });
+
+  test('a column without values stays numeric', () => {
+    const s = imported('A;B\n1;\n2;\n');
+    assertEqual(s.heads[1].type, 'numeric');
+    assertDeepEqual(s.values(1), [null, null]);
+  });
+
+  test('decimal comma splits at ";", a quoted field may hold a line break', () => {
+    const s = imported('Name;Wert\n"Zeile 1\nZeile 2";2,5\n');
+    assertDeepEqual([s.values(0), s.values(1)], [['Zeile 1\nZeile 2'], [2.5]]);
+  });
+
+  test('exported CSV text (de) comes back with header and values', () => {
+    const s = imported('sep=;\r\nLänge\r\n24,5\r\n-0,000012');
+    assertEqual(s.heads[0].name, 'Länge');
+    assertDeepEqual(s.values(0), [24.5, -0.000012]);
+  });
+
   test('leerer Text: nichts geändert, { columns: 0, rows: 0 }', () => {
     const w = setup();
     const before = w.json();
@@ -506,6 +572,12 @@ suite('worksheet: pasteBlock (Verhalten aus importFromClipboard)', () => {
     assertDeepEqual(values(w, 0), [1.5, 2.5, null]);
     assertEqual(s.columns[2].type, 'text');
     assertDeepEqual(values(w, 2), ['x', 'y', null]);
+  });
+
+  test('thousands groups of both languages are numbers, 1.23,5 stays text', () => {
+    const w = setup();
+    w.m.pasteBlock({ sheetId: 's1', columnId: 'a', startRow: 0, rows: [['1.234,5', '1,234.5', '1.23,5']] });
+    assertDeepEqual([0, 1, 2].map((c) => values(w, c)[0]), [1234.5, 1234.5, '1.23,5']);
   });
 
   test('Formeln in den eingefügten Zellen fallen weg', () => {
@@ -651,7 +723,7 @@ suite('worksheet: clearRange (Verhalten aus _clearSelection)', () => {
   });
 });
 
-suite('worksheet: moveCells (Verhalten aus DataGrid.moveCells)', () => {
+suite('worksheet: moveCells', () => {
   const moveSheet = () => setup({
     heads: [col('x', { name: 'X', shortName: 'C1' }), col('y', { name: 'Y', shortName: 'C2' }), col('z', { name: 'Z', shortName: 'C3' })],
     cells: [[1, 2, 3, 4, null, null], [10, 20, 30, 40, null, null], [null, null, null, null, null, null]],

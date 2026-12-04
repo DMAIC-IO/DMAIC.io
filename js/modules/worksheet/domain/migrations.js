@@ -22,7 +22,7 @@ import { uid } from '../../../core/uid.js';
 import { COLUMN_TYPES, DATE_FORMATS, TIME_FORMATS, START_ROW_COUNT } from '../../../core/datagrid/datagrid-utils.js';
 import { ALL_ROLES, inferRole, isRoleValidForType } from '../../../core/datagrid/datagrid-roles.js';
 
-/** Startspalten eines frischen Blatts (wie `DataGrid#_initEmptyGrid`). */
+/** Startspalten eines frischen Blatts. */
 const START_COLUMNS = 5;
 
 /** @param {unknown} v @returns {v is Record<string, any>} */
@@ -114,7 +114,7 @@ function fitsType(type, v) {
 
 /**
  * Die Zellen einer Nicht-Textspalte an ihren Typ anpassen, ohne Daten zu
- * verlieren: `''` wird `null` (wie `DataGrid#setCellValue`); passt danach eine
+ * verlieren: `''` wird `null` (wie bei der Zelleingabe); passt danach eine
  * Zelle ohne Formel noch nicht (Alt-Text wie `'2,5'`, den `writeColumns`
  * ungeprüft schrieb), wird die Spalte `text`. Verändert `values`.
  * @param {string} type @param {any[]} values @param {Record<string, string>|undefined} byRow Formeln der Spalte
@@ -150,7 +150,7 @@ function columnOf(c, i, values, byRow) {
     shortName: typeof c.shortName === 'string' ? c.shortName : `C${i + 1}`,
     type,
     unit: typeof c.unit === 'string' ? c.unit : null,
-    // Wie `DataGrid#setState`: eine Spalte ohne (gültige) Rolle bekommt die abgeleitete.
+    // Eine Spalte ohne (gültige) Rolle bekommt die abgeleitete.
     role: role ?? inferRole({ type, values }),
     roleManual,
     format: formatOf(c.format),

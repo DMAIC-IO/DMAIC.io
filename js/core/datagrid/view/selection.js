@@ -91,7 +91,7 @@ export function all(nCols, nRows) {
 }
 
 /**
- * Strg+Klick auf einen Spaltenkopf (wie `DataGrid.toggleColumnSelection`):
+ * Strg+Klick auf einen Spaltenkopf:
  * die Spalte kommt in die Vereinigung oder fällt heraus. Der Anker wird die
  * angeklickte Spalte, sonst die kleinste verbleibende.
  * @returns {GridSelection|null} `null`, wenn keine Spalte bleibt

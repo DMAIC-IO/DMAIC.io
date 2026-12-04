@@ -75,7 +75,7 @@ export function codedToActualRows(codedRows, factors) {
  * (preview edits on continuous ones), responses (seeds, then edits).
  * @param {object} model a State
  * @param {function(string): string} t module translation
- * @returns {object[]} DataGrid columns; [] without a design
+ * @returns {object[]} grid columns; [] without a design
  */
 export function buildRunTable(model, t) {
   const design = model.design;
@@ -143,7 +143,7 @@ export function buildRunTable(model, t) {
 /**
  * Reads the preview edits back from the grid's columns.
  * @param {object} model a State
- * @param {object[]} gridColumns DataGrid.getData()
+ * @param {object[]} gridColumns columns with their values
  * @returns {?{edits: {factors: Array<Array<?number>>, responses: Array<Array<?number>>}, dirty: boolean}} null without a design
  */
 export function captureEdits(model, gridColumns) {

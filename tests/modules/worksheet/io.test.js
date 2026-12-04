@@ -1,10 +1,10 @@
 /**
  * Arbeitsblatt: Datei-Eingabe und CSV-Export der Zielform (io/import.js,
  * io/export.js). Der CSV-Text muss zeichengleich zum Export der Altform sein
- * (`DataGrid.exportToCSV`), verglichen mit dessen echter Ausgabe derselben Daten.
+ * (der gelöschten Klasse `DataGrid`); deren echte Ausgabe derselben Daten liegt
+ * in `fixtures/legacy-csv-export.json`.
  */
 import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
-import { DataGrid } from '../../../js/core/datagrid/datagrid.js';
 import { TableData } from '../../../js/core/table-data.js';
 import { sheetCsv } from '../../../js/modules/worksheet/io/export.js';
 import { IMPORT_ACCEPT, importKind } from '../../../js/modules/worksheet/io/import.js';
@@ -18,31 +18,16 @@ function sheetOf(heads, columns) {
   };
 }
 
-/** Die Ausgabe der Altform für dieselben Daten (echter Code, Attrappe nur als `this`). */
-function legacyCsv(sheet, lang) {
-  const fake = {
-    _lang: () => lang,
-    rowCount: sheet.data.rowCount,
-    columns: sheet.columns.map((c, i) => ({ name: c.name, shortName: c.shortName, format: { ...c.format }, values: sheet.data.columns[i] })),
-  };
-  return DataGrid.prototype.exportToCSV.call(fake);
-}
-
-const SAMPLE = sheetOf(
-  [{ name: 'Länge', format: { decimals: 2 } }, { name: 'Notiz' }, {}, { name: 'Zahl' }],
-  [
-    [1.5, 1234.5678, null, -0.1],
-    ['a;b', 'er sagte "x"', 'Zeile\nUmbruch', 'schlicht'],
-    [true, false, null, true],
-    [0.1 + 0.2, 1e21, 3, null],
-  ],
-);
+const LEGACY = await (await fetch(new URL('./fixtures/legacy-csv-export.json', import.meta.url), { cache: 'no-cache' })).json();
+const SAMPLE = sheetOf(LEGACY.sample.heads, LEGACY.sample.columns);
 
 suite('worksheet io: CSV-Export wie die Altform', () => {
-  for (const lang of ['de', 'en']) {
-    test(`zeichengleich zu DataGrid.exportToCSV (${lang})`, () => {
-      assertEqual(sheetCsv(SAMPLE, lang), legacyCsv(SAMPLE, lang));
-    });
+  for (const [name, { heads, columns, csv }] of Object.entries(LEGACY)) {
+    for (const lang of ['de', 'en']) {
+      test(`zeichengleich zur Ausgabe der Altform (${name}, ${lang})`, () => {
+        assertEqual(sheetCsv(sheetOf(heads, columns), lang), csv[lang]);
+      });
+    }
   }
 
   test('Form: sep-Zeile, Kopf aus Name oder Kurzname, \\r\\n ohne Schluss-Umbruch, true ohne Anführungszeichen', () => {

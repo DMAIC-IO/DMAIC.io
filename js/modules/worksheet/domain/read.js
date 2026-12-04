@@ -39,7 +39,7 @@ export function headerOf(c, cells, rowCount) {
     shortName: c.shortName ?? '',
     type: c.type ?? 'numeric',
     unit: c.unit ?? null,
-    // Wie `DataGrid.setState`: eine Spalte ohne Rolle bekommt die abgeleitete.
+    // Eine Spalte ohne Rolle bekommt die abgeleitete.
     role: c.role ?? inferRole(c),
     // Dieselbe Quelle wie chart-suggestion `selection.columns[].roleConfirmed`.
     roleConfirmed: c.roleManual === true,

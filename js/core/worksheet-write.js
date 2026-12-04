@@ -315,8 +315,8 @@ export function retypeForWrite(op) {
 /**
  * Die Rolle einer Spalte nach einem Typwechsel neu bestimmen: Eine von Hand
  * gesetzte Rolle bleibt, solange sie zum neuen Typ passt; sonst entscheidet
- * `inferRole` über die Werte, und die Hand-Markierung fällt weg. Dieselbe
- * Regel wie `DataGrid._reinferRoleAfterTypeChange`. Verändert `col`.
+ * `inferRole` über die Werte, und die Hand-Markierung fällt weg.
+ * Verändert `col`.
  * @param {{ type: string, values?: any[], role?: string, roleManual?: boolean }} col
  * @returns {void}
  */

@@ -62,7 +62,7 @@ export function fitsType(type, v) {
 
 /**
  * Format-Schlüssel, die die Oberfläche setzt — genau die Auswahl des
- * Format-Pickers (`datagrid.js` `_renderAttrPickerFormatColumn`), je
+ * Format-Pickers (`core/datagrid/view/grid-menus.js` `renderFormatColumn`), je
  * Spaltentyp. `currencySymbol` bietet die Oberfläche nicht an.
  */
 export const FORMAT_KEYS = Object.freeze(['decimals', 'dateFormat', 'timeFormat']);

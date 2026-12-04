@@ -8,9 +8,7 @@
  * keinen Weg, den Katalog „nur mal zu lesen".
  *
  * Beim Erteilen wird ein Projekt-Export angefordert. Das ist die bewusst
- * gewählte Absicherung: Undo existiert heute nur im DataGrid
- * (`core/datagrid/datagrid-history.js`), Schreibzugriffe des Agenten auf
- * andere Felder sind nicht rückgängig zu machen. Ein eigener
+ * gewählte Absicherung, unabhängig vom Verlauf der Module. Ein eigener
  * Schnappschuss-Mechanismus wird nicht gebaut.
  *
  * Eine ABLEHNUNG wird nicht persistiert: der nächste Aufruf fragt erneut.

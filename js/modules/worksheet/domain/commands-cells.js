@@ -3,9 +3,7 @@
  *
  * `setCells`, `setFormula`, `writeColumns`, `importCsv` (heutige Agenten-
  * aktionen, Gründe und Meldungen wörtlich aus `worksheet.js`) und die
- * Kommandos des Rasters `pasteBlock`, `fillRange`, `clearRange`, `moveCells`
- * (Verhalten aus `DataGrid.importFromClipboard`, `_applyFill`,
- * `_clearSelection`, `moveCells`).
+ * Kommandos des Rasters `pasteBlock`, `fillRange`, `clearRange`, `moveCells`.
  *
  * Jedes Kommando prüft alles, bevor es schreibt (ganz oder gar nicht), und
  * beschreibt seine Wirkung als Änderung (`Change`): Zeilen- und Spaltenzahl
@@ -255,7 +253,7 @@ export function commit(model, sheet, change, onError) {
   markTableChanged(model, sheet.data);
 }
 
-// ─── Zelleingabe (wie DataGrid.setCellValue) ─────────────────────
+// ─── Zelleingabe ─────────────────────────────────────────────────
 
 /**
  * Arbeitsstand einer Spalte während einer Eingabe.
@@ -301,7 +299,7 @@ function switchType(st, row, detected, raw) {
 
 /**
  * Eine automatische Rolle `categorical` zurücknehmen, sobald die eingegebenen
- * Werte etwas anderes sagen (wie `DataGrid._reinferAutoRole`): ein Typwechsel
+ * Werte etwas anderes sagen: ein Typwechsel
  * beim Tippen leitet die Rolle aus dem ersten Wert ab (ein Wert → kategorial),
  * und das blieb sonst stehen. Nur diese Richtung; manuelle Rollen bleiben.
  * @param {Work} st
@@ -312,7 +310,7 @@ function withdrawAutoCategorical(st) {
 }
 
 /**
- * Ein Eingabewert in eine Zelle, mit Typerkennung wie `DataGrid.setCellValue`.
+ * Ein Eingabewert in eine Zelle, mit Typerkennung.
  * @param {Work} st @param {number} row @param {any} value
  */
 function enterValue(st, row, value) {

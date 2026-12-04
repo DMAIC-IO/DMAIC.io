@@ -14,7 +14,7 @@ export function isFormula(value) {
 }
 
 /**
- * Evaluate a formula string in the context of a DataGrid.
+ * Evaluate a formula string in the context of a grid.
  * @param {string} formulaStr
  * @param {{ columns: object[], rowCount: number, getColumnByIndex: Function }} grid
  * @returns {{ result: number|string|null, error: string|null }}
@@ -164,7 +164,7 @@ function _readCellRef(s, i) {
 
 /**
  * Rewrite the cell references of a formula after a block of cells moved
- * (DataGrid.moveCells). A reference to a moved cell follows it; a cell range
+ * (worksheet command `moveCells`). A reference to a moved cell follows it; a cell range
  * follows only when both ends moved; a reference to a cell the block
  * overwrote becomes REF_ERROR; everything else — other cells, bare column
  * references, column ranges, string literals — stays as written. `$` markers
@@ -236,22 +236,6 @@ export function moveCellRefs(formula, move) {
     i += ref.len - 1;
   }
   return out;
-}
-
-/**
- * Recalculate ALL formula cells in the grid.
- * @param {{ columns: object[], rowCount: number }} grid
- */
-export function recalcAllFormulas(grid) {
-  for (const col of grid.columns) {
-    if (!col.formulas) continue;
-    for (let r = 0; r < grid.rowCount; r++) {
-      const formula = col.formulas[r];
-      if (!formula) continue;
-      const { result, error } = evaluateFormula(formula, grid);
-      col.values[r] = error ? null : result;
-    }
-  }
 }
 
 // ─── Expression Evaluator (recursive) ──────────────────────

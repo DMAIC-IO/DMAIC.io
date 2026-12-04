@@ -48,6 +48,12 @@ const asText = (v) => (v == null ? null : String(v));
 
 /** Aufrufe der Kommandos, je Test geleert. */
 const calls = [];
+/** A command that only records its call (roles whose effect is not under test). */
+const recorded = (name, params) => command({
+  params: { sheetId: text(), ...params },
+  run(args) { calls.push([name, args]); },
+});
+const index = () => number({ integer: true, min: 0 });
 /** performance.now() je gridView-Meldung, parallel zu `calls`. */
 const keepViewAt = [];
 const Sheet = defineModel({
@@ -82,6 +88,10 @@ const Sheet = defineModel({
       params: { sheetId: text(), id: text(), columnId: text(), row: number({ integer: true, min: 0 }) },
       run(args) { calls.push(['onMenu', args]); },
     }),
+    clearRange: recorded('clearRange', { c0: index(), r0: index(), c1: index(), r1: index() }),
+    sortRows: recorded('sortRows', { columnId: text(), direction: text() }),
+    renameColumn: recorded('renameColumn', { columnId: text(), name: text() }),
+    removeColumn: recorded('removeColumn', { columnId: text() }),
     onOpen: command({
       params: { sheetId: text() },
       run(args) { calls.push(['onOpen', args]); },
@@ -105,7 +115,8 @@ const hosts = [];
 
 /**
  * Wirt wie createModule: `_ui` mit Model, Diensten und leeren Viewmodel-Kommandos.
- * @param {object} [opts] `config`: Felder, die die Vorgabe-config ergänzen; `attrs`: Bindungen statt der Vorgabe
+ * @param {object} [opts] `config`: Felder, die die Vorgabe-config ergänzen; `attrs`: Bindungen statt der Vorgabe;
+ *   `columns`, `data` (drei Zeilen), `lang`, `dialog`: statt der Vorgabe
  */
 async function host(opts = {}) {
   await cssReady;
@@ -115,10 +126,10 @@ async function host(opts = {}) {
   registerWidgetDirective(Alpine, { i18n, widgets: WIDGETS });
   const notes = [];
   const services = {
-    eventBus: opts.eventBus ?? null, stateManager: null, i18n, chartManager: null, instanceId: 'i1', moduleId: 'demo',
-    notify: (message, type) => notes.push([message, type]), dialog: null,
+    eventBus: opts.eventBus ?? null, stateManager: null, i18n: { ...i18n, getLanguage: () => opts.lang ?? 'en' }, chartManager: null, instanceId: 'i1', moduleId: 'demo',
+    notify: (message, type) => notes.push([message, type]), dialog: opts.dialog ?? null,
   };
-  const model = Sheet.fromJSON({ data: { rowCount: 3, columns: [[1, 2, 3], ['x', 'y', 'z'], [10, 20, 30]] } });
+  const model = Sheet.fromJSON({ data: { rowCount: 3, columns: opts.data ?? [[1, 2, 3], ['x', 'y', 'z'], [10, 20, 30]] } });
   setHistoryMode(model, 'inverse');
   const observed = [];
   setCommandObserver(model, (name, args, result, inverses) => observed.push([name, inverses]));
@@ -126,7 +137,7 @@ async function host(opts = {}) {
   Alpine.data(name, () => {
     const comp = {
       model,
-      cols: COLS,
+      cols: opts.columns ?? COLS,
       formulas: opts.formulas ?? {},
       ro: false,
       get grid() {
@@ -173,15 +184,43 @@ const center = (node) => {
   const r = node.getBoundingClientRect();
   return { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
 };
-function mouse(target, type) {
-  target.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, ...center(target) }));
+function mouse(target, type, extra = {}) {
+  target.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, ...center(target), ...extra }));
 }
 function key(target, k) {
   target.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
 }
-function clickCell(root, c, r) {
-  mouse(td(root, c, r), 'mousedown');
-  mouse(td(root, c, r), 'mouseup');
+function clickCell(root, c, r, extra) {
+  mouse(td(root, c, r), 'mousedown', extra);
+  mouse(td(root, c, r), 'mouseup', extra);
+}
+const th = (root, c) => root.querySelector(`thead th[data-col-idx="${c}"]`);
+/** Right click; returns the ids of the menu entries. */
+function menuOf(target) {
+  mouse(target, 'contextmenu');
+  return [...document.querySelectorAll('.context-menu [data-menu-id]')].map((m) => m.dataset.menuId);
+}
+const menuItem = (id) => document.querySelector(`.context-menu [data-menu-id="${id}"]`);
+/** Copy or cut on the focused grid; returns the clipboard text. */
+function clip(type) {
+  const dt = new DataTransfer();
+  document.activeElement.dispatchEvent(new ClipboardEvent(type, { clipboardData: dt, bubbles: true, cancelable: true }));
+  return dt.getData('text/plain');
+}
+/** Dialog service that records what it shows. */
+function dialogRecorder() {
+  const shown = [];
+  return {
+    shown,
+    show(opts) {
+      const entry = { opts, open: true, titles: [opts.title] };
+      shown.push(entry);
+      return {
+        close() { if (!entry.open) return; entry.open = false; opts.onClose?.(); },
+        setTitle(t) { entry.titles.push(t); },
+      };
+    },
+  };
 }
 /** Zelle anwählen, tippen, Enter. */
 async function type(root, c, r, raw) {
@@ -415,4 +454,170 @@ suite('datagrid widget über table()', () => {
     assertTrue(warnings.some((w) => w.includes('commands.contextMenu')), `Warnung: ${warnings.join(' | ')}`);
     assertTrue(el.querySelector('.widget-root--error') !== null, 'Fehlerzustand');
   });
+});
+
+const EDIT_ROLES = {
+  setCells: 'setCells', pasteBlock: 'pasteBlock', clearRange: 'clearRange',
+  sortRows: 'sortRows', renameColumn: 'renameColumn', removeColumn: 'removeColumn',
+};
+
+suite('datagrid widget — read-only and hidden', () => {
+  const readOnly = (opts = {}) => host({ ...opts, config: { readOnly: true, commands: EDIT_ROLES } });
+
+  test('cut copies but does not clear', async () => {
+    const { root, notes } = await readOnly();
+    clickCell(root, 0, 0);
+    assertEqual(clip('cut'), '1');
+    await settle();
+    assertDeepEqual(calls, []);
+    assertDeepEqual(notes, []);
+  });
+
+  test('no header rename editor opens', async () => {
+    const editable = await host({ config: { commands: EDIT_ROLES } });
+    mouse(th(editable.root, 0), 'dblclick');
+    assertTrue(editable.root.querySelector('.col-name-editor') !== null, 'opens while editable');
+    const { root } = await readOnly();
+    mouse(th(root, 0), 'dblclick');
+    assertEqual(root.querySelector('.col-name-editor'), null);
+  });
+
+  test('no cell menu; the header menu offers only stats and scan', async () => {
+    const { root } = await readOnly({ dialog: dialogRecorder() });
+    assertDeepEqual(menuOf(td(root, 0, 0)), []);
+    assertDeepEqual(menuOf(th(root, 0)), ['columnStats', 'columnScan']);
+  });
+
+  test('arrow keys still move the selection', async () => {
+    const { root } = await readOnly();
+    clickCell(root, 0, 0);
+    key(document.activeElement, 'ArrowDown');
+    assertTrue(td(root, 0, 1).classList.contains('cell-active'));
+  });
+
+  for (const [prop, value] of [['visibility', 'hidden'], ['display', 'none']]) {
+    test(`${prop}: ${value} — keys do not touch the grid`, async () => {
+      const { root } = await host({ config: { commands: EDIT_ROLES } });
+      clickCell(root, 0, 0);
+      const grid = document.activeElement;
+      key(grid, 'Delete');
+      await settle();
+      assertDeepEqual(calls, [['clearRange', { sheetId: 's1', c0: 0, r0: 0, c1: 0, r1: 0 }]], 'visible: Delete works');
+      root.style[prop] = value;
+      key(grid, 'Delete');
+      await settle();
+      assertEqual(calls.length, 1, 'hidden: nothing sent');
+    });
+  }
+});
+
+suite('datagrid widget — column dialogs', () => {
+  const open = async (id, dialog) => {
+    const h = await host({ dialog });
+    menuOf(th(h.root, 0));
+    menuItem(id).click();
+    return h;
+  };
+  const rename = async (data, name) => {
+    data.cols = COLS.map((c, i) => (i === 0 ? { ...c, name } : c));
+    await settle();
+  };
+
+  test('column stats open one compact dialog', async () => {
+    const d = dialogRecorder();
+    await open('columnStats', d);
+    assertEqual(d.shown.length, 1);
+    assertEqual(d.shown[0].opts.size, 'compact');
+    assertTrue(d.shown[0].opts.content.querySelector('.column-scan__subtitle') !== null);
+  });
+
+  test('the scan title follows the column; a dismissed scan is no longer refreshed', async () => {
+    const d = dialogRecorder();
+    const { data } = await open('columnScan', d);
+    await rename(data, 'Länge');
+    assertTrue(d.shown[0].titles.at(-1).includes('Länge'), d.shown[0].titles.join(' | '));
+    const n = d.shown[0].titles.length;
+    d.shown[0].opts.onClose(); // what the service calls on ✕/Escape
+    await rename(data, 'Breite');
+    assertEqual(d.shown[0].titles.length, n);
+  });
+
+  test('unmounting the grid closes an open scan and stats dialog', async () => {
+    const d = dialogRecorder();
+    const { root } = await open('columnScan', d);
+    menuOf(th(root, 0));
+    menuItem('columnStats').click();
+    assertDeepEqual(d.shown.map((x) => x.open), [true, true]);
+    Alpine.destroyTree(root);
+    assertDeepEqual(d.shown.map((x) => x.open), [false, false]);
+  });
+
+  test('without a dialog service the menu has neither entry', async () => {
+    const { root } = await host({ config: { commands: EDIT_ROLES } });
+    const ids = menuOf(th(root, 0));
+    assertTrue(ids.includes('sortAsc') && !ids.includes('columnStats') && !ids.includes('columnScan'), ids.join(' '));
+  });
+});
+
+suite('datagrid widget — locks and sorting', () => {
+  test('Delete across a locked column reports the lock and still clears the rest; only locked: nothing sent', async () => {
+    const { root, notes } = await host({ config: { commands: EDIT_ROLES } });
+    clickCell(root, 1, 0);
+    clickCell(root, 2, 0, { shiftKey: true });
+    key(document.activeElement, 'Delete');
+    await settle();
+    assertDeepEqual(calls, [['clearRange', { sheetId: 's1', c0: 1, r0: 0, c1: 2, r1: 0 }]]);
+    assertEqual(notes.length, 1);
+    clickCell(root, 2, 1);
+    key(document.activeElement, 'Delete');
+    await settle();
+    assertEqual(calls.length, 1);
+    assertEqual(notes.length, 2);
+  });
+
+  test('a hard-locked column cannot be deleted from the menu, a soft-locked one can', async () => {
+    const { root } = await host({
+      config: { commands: EDIT_ROLES },
+      columns: COLS.map((c, i) => (i === 1 ? { ...c, meta: { lock: 'soft' } } : c)),
+    });
+    const soft = menuOf(th(root, 1));
+    assertTrue(soft.includes('deleteColumn') && !soft.includes('renameColumn'), `soft: ${soft}`);
+    const hard = menuOf(th(root, 2));
+    assertTrue(!hard.includes('deleteColumn') && !hard.includes('renameColumn'), `hard: ${hard}`);
+  });
+
+  test('Shift+click cycles asc, desc, off; the menu direction is absolute', async () => {
+    const { root } = await host({ config: { commands: EDIT_ROLES } });
+    const directions = () => calls.map(([, a]) => a.direction);
+    for (let i = 0; i < 3; i++) mouse(th(root, 0), 'mousedown', { shiftKey: true });
+    await settle();
+    assertDeepEqual(directions(), ['asc', 'desc'], 'the third click sends nothing');
+    for (let i = 0; i < 2; i++) { menuOf(th(root, 0)); menuItem('sortDesc').click(); }
+    await settle();
+    assertDeepEqual(directions(), ['asc', 'desc', 'desc', 'desc']);
+  });
+});
+
+suite('datagrid widget — header text and number format', () => {
+  test('a column name with markup stays text', async () => {
+    window.__xss = 0;
+    const { root } = await host({ columns: COLS.map((c, i) => (i === 0 ? { ...c, name: '<img src=x onerror="window.__xss=1">' } : c)) });
+    await wait(50);
+    assertEqual(root.querySelector('thead img:not([data-icon])'), null);
+    assertTrue(th(root, 0).textContent.includes('onerror'), 'literal text');
+    assertTrue(!window.__xss, 'handler did not run');
+  });
+
+  for (const [lang, dec] of [['de', ','], ['en', '.']]) {
+    test(`cell, editor and copy use the decimal separator (${lang}); editor and copy are lossless`, async () => {
+      const { root } = await host({ lang, data: [[24.5, -0.000012, 1.23456789e-8], ['x', 'y', 'z'], [1, 2, 3]] });
+      assertEqual(td(root, 0, 0).textContent, `24${dec}5`);
+      assertEqual(td(root, 0, 2).textContent, `1${dec}23457e-8`);
+      clickCell(root, 0, 0);
+      clickCell(root, 0, 1, { shiftKey: true });
+      assertEqual(clip('copy'), `24${dec}5\n-0${dec}000012`);
+      mouse(td(root, 0, 2), 'dblclick');
+      assertEqual(root.querySelector('.cell-editor').value, `1${dec}23456789e-8`);
+    });
+  }
 });

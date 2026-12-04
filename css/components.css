@@ -2042,9 +2042,9 @@ body.hide-algo-lab-links .dmike-algo-link { display: none; }
   border-color: var(--color-accent);
 }
 
-/* ===== Embedded DataGrid ===== */
+/* ===== Embedded grid ===== */
 
-/* Shared wrapper for modules that embed a DataGrid (DoE, Data Generator, etc.) */
+/* Shared wrapper for modules that embed the widget `datagrid` (worksheet, Data Generator, etc.) */
 .dmike-embedded-grid {
   border: var(--border-width) solid var(--color-border-secondary);
   border-radius: var(--border-radius);
