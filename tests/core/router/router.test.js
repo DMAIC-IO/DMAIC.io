@@ -120,6 +120,21 @@ suite('router/Router', () => {
     assertEqual(h.getActivePhase(), getPhaseIds('eightd')[0]);
   });
 
+  test('the address of a deleted project keeps the open project and its view', async () => {
+    const h = harness('#/project/gone/phase/control');
+    let rebuilt = 0;
+    h.deps.stateManager.getActiveProjectId = () => 'ab12';
+    h.deps.rehydrateProject = async () => { rebuilt++; };
+    const r = new Router(h.deps);
+    await r.navigate({ kind: 'phase', projectId: 'ab12', phaseId: 'measure' });
+    h.fakeWin.location.hash = '#/project/gone/phase/control'; // "Back"
+    await r.applyHash();
+    assertEqual(h.getActivePhase(), 'measure');
+    assertEqual(h.fakeWin.location.hash, '#/project/ab12/phase/measure');
+    assertEqual(h.fakeWin._last, 'replace');
+    assertEqual(rebuilt, 0);
+  });
+
   test('navigate(page): shows page overlay', async () => {
     const h = harness();
     const r = new Router(h.deps);

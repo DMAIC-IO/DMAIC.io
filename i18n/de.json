@@ -57,7 +57,8 @@
       "notStored": "Import abgebrochen: Der Browser konnte die Daten nicht speichern (Speicher voll oder nicht verfügbar). Es wurde nichts geändert.",
       "projectCompleted": "Import abgebrochen: Das Projekt ist abgeschlossen und schreibgeschützt. Bitte aktivieren Sie es zuerst wieder.",
       "otherTab": "Import abgebrochen: Das Projekt wurde in einem anderen Tab geändert. Bitte entscheiden Sie zuerst, welcher Stand gelten soll.",
-      "projectChanged": "Import abgebrochen: Währenddessen wurde ein anderes Projekt geöffnet. Es wurde nichts geändert."
+      "projectChanged": "Import abgebrochen: Währenddessen wurde ein anderes Projekt geöffnet. Es wurde nichts geändert.",
+      "projectDeleted": "Import abgebrochen: Das Projekt wurde gelöscht. Es wurde nichts importiert."
     },
     "storage": {
       "notSaved": "Änderungen werden nicht gespeichert: Der Browserspeicher ist voll oder nicht verfügbar. Bitte exportieren Sie das Projekt, bevor Sie diese Seite schließen.",

@@ -75,7 +75,7 @@ export function initProjectSwitcher({ stateManager, eventBus, i18n }) {
 
   // Cycle picker/switch is event-driven (pages/cycle owns the dialogs). Track
   // the in-flight request so the async replies know how to react.
-  let cyclePending = null; // { currentCycle, projectSwitched }
+  let cyclePending = null; // { currentCycle }
 
   eventBus.on('cycle:picked', async ({ context, cycleId, scenarioId, projectName }) => {
     const pending = cyclePending;
@@ -98,7 +98,6 @@ export function initProjectSwitcher({ stateManager, eventBus, i18n }) {
     // context === 'switch'
     if (!cycleId || cycleId === pending.currentCycle) {
       cyclePending = null;
-      if (pending.projectSwitched) await rehydrate(); // restore UI for now-active project
       return;
     }
     // Keep cyclePending alive across the confirm round-trip; the cycle:switch-confirmed handler clears it.
@@ -109,10 +108,7 @@ export function initProjectSwitcher({ stateManager, eventBus, i18n }) {
     const pending = cyclePending;
     if (!pending) return;
     cyclePending = null;
-    if (!confirmed) {
-      if (pending.projectSwitched) await rehydrate();
-      return;
-    }
+    if (!confirmed) return;
     stateManager.switchCycle(to);
     await rehydrate();
   });
@@ -267,13 +263,12 @@ export function initProjectSwitcher({ stateManager, eventBus, i18n }) {
         e.stopPropagation();
         closeDropdown();
         // Switch to project first if needed (consistent with rename UX).
-        let projectSwitched = false;
         if (p.id !== activeId) {
           await stateManager.switchProject(p.id);
-          projectSwitched = true;
+          await rehydrate();
         }
         const currentCycle = stateManager.getProjectCycle();
-        cyclePending = { currentCycle, projectSwitched };
+        cyclePending = { currentCycle };
         eventBus.emit('cycle:pick-requested', { context: 'switch', currentCycle });
       });
       actions.appendChild(cycleBtn);
@@ -353,7 +348,7 @@ export function initProjectSwitcher({ stateManager, eventBus, i18n }) {
     newBtn.textContent = `+ ${  i18n.t('app.projectNew')}`;
     newBtn.addEventListener('click', () => {
       closeDropdown();
-      cyclePending = { currentCycle: null, projectSwitched: false };
+      cyclePending = { currentCycle: null };
       eventBus.emit('cycle:pick-requested', { context: 'create', currentCycle: null });
     });
     dropdown.appendChild(newBtn);

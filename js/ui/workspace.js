@@ -233,6 +233,7 @@ export class Workspace {
     this._offPendingWork?.();
     this._offPendingWork = this._stateManager.registerPendingWork?.(() => this._persistAllModuleStates());
 
+    this._builtFor = this._stateManager.getActiveProjectId?.();
     this._subscribeEvents();
     this._showPhase('define');
   }
@@ -269,6 +270,8 @@ export class Workspace {
     this._tabsEl?.replaceChildren();
     this._actionsEl?.replaceChildren();
     this._moduleArea?.replaceChildren();
+    /** The project the mounted modules belong to. */
+    this._builtFor = this._stateManager.getActiveProjectId?.();
   }
 
   // ─── Internal ───────────────────────────────────────────────
@@ -703,8 +706,11 @@ export class Workspace {
    * (e.g. MSA reading worksheet columns) works reliably. Skips instances
    * that have already been dropped from `phases` — otherwise a freshly
    * removed module would resurrect its own state on the next tab switch.
+   * Writes nothing while another project is open than the one the view shows:
+   * instance ids may be the same in both (the same file imported twice).
    */
   _persistAllModuleStates() {
+    if (this._builtFor !== this._stateManager.getActiveProjectId?.()) return;
     const phases = this._stateManager.get('phases') || {};
     const live = new Set();
     for (const arr of Object.values(phases)) {

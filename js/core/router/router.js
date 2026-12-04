@@ -147,14 +147,21 @@ export class Router {
       // same-project navigation (every phase/module/tab change) triggers a
       // redundant project reload + module re-analysis (e.g. duplicate chart
       // renders on tab switches).
-      if (route.projectId && route.projectId !== this._sm.getActiveProjectId?.()) {
+      const before = this._sm.getActiveProjectId?.();
+      if (route.projectId && route.projectId !== before) {
         await this._sm.switchProject?.(route.projectId);
-        this._reg.setActiveCycle?.(this._sm.getProjectCycle?.() ?? undefined);
-        // Otherwise the old project's modules stay mounted and save into this one.
-        if (this._rehydrateProject) {
-          await this._rehydrateProject({ navigate: false });
-          this._blank = true;
+        const opened = this._sm.getActiveProjectId?.();
+        // A deleted project (history, bookmark) leaves the open one in place.
+        const missing = Boolean(opened) && opened !== route.projectId;
+        if (!missing || opened !== before) {
+          this._reg.setActiveCycle?.(this._sm.getProjectCycle?.() ?? undefined);
+          // Otherwise the old project's modules stay mounted and save into this one.
+          if (this._rehydrateProject) {
+            await this._rehydrateProject({ navigate: false });
+            this._blank = true;
+          }
         }
+        if (missing) { await this._showPhase(this._tiles.getActivePhase?.()); return; }
       }
 
       setRouteStore(this._Alpine, route);
@@ -212,7 +219,7 @@ export class Router {
         case 'module': {
           const phaseId = findInstancePhase(this._sm, route.instanceId);
           if (!phaseId) {                            // unknown instance: leave as-is
-            if (this._blank) await this._showFirstPhase();
+            if (this._blank) await this._showPhase();
             return;
           }
           this._blank = false;
@@ -313,7 +320,7 @@ export class Router {
           break;
         }
         case 'project':
-          if (this._blank) await this._showFirstPhase(); // otherwise no view change
+          if (this._blank) await this._showPhase(); // otherwise no view change
           break;
         default:
           break; // root / invalid: no view change
@@ -323,13 +330,16 @@ export class Router {
     }
   }
 
-  /** Show the first phase of the project the UI was just rebuilt for. */
-  async _showFirstPhase() {
+  /**
+   * Show a phase of the open project, by default its first one.
+   * @param {string|null} [phaseId]
+   */
+  async _showPhase(phaseId) {
     this._applying = false;                          // allow the nested navigate to run
     await this.navigate({
       kind: 'phase',
       projectId: this._sm.getActiveProjectId(),
-      phaseId: getPhaseIds(this._sm.getProjectCycle())[0],
+      phaseId: phaseId ?? getPhaseIds(this._sm.getProjectCycle())[0],
     }, { replace: true });
   }
 

@@ -57,7 +57,8 @@
       "notStored": "Import cancelled: the browser could not store the data (storage full or unavailable). Nothing was changed.",
       "projectCompleted": "Import cancelled: the project is completed and read-only. Please reactivate it first.",
       "otherTab": "Import cancelled: the project was changed in another tab. Please decide first which version to keep.",
-      "projectChanged": "Import cancelled: another project was opened in the meantime. Nothing was changed."
+      "projectChanged": "Import cancelled: another project was opened in the meantime. Nothing was changed.",
+      "projectDeleted": "Import cancelled: the project was deleted. Nothing was imported."
     },
     "storage": {
       "notSaved": "Changes are not being saved: the browser storage is full or unavailable. Please export the project before you close this page.",

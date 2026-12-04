@@ -22,6 +22,8 @@ const DB_NAME = `dmike_v${stripPatch(VERSION)}`;
 const DB_VERSION = 1;
 const STORE = 'moduleStates';
 const KEY_SEP = '::';
+/** A read that gets no answer for this long has failed. */
+const READ_LIMIT = 15000;
 
 let _dbPromise = null;
 /**
@@ -53,6 +55,9 @@ export function openDB() {
       // The browser may drop the connection (disk error, cleared site data);
       // the next access then opens a new one.
       _db.onclose = () => { _db = null; _dbPromise = null; };
+      // A newer app version upgrades the database in another tab: an open
+      // connection would block it. Writes already issued are still committed.
+      _db.onversionchange = () => { req.result.close(); _db = null; _dbPromise = null; };
       resolve(req.result);
     };
     req.onerror = () => reject(req.error);
@@ -224,11 +229,32 @@ export function idbBatchSync(projectId, batch, onSettled) {
 }
 
 /**
- * Load every module state belonging to a project.
+ * Load every module state belonging to a project. Rejects when IndexedDB stops
+ * answering; a large project may take as long as it needs.
  * @param {string} projectId
+ * @param {number} [limit] longest wait for the next answer, in ms
  * @returns {Promise<Map<string, object>>} instanceId → state
  */
-export async function idbGetAllForProject(projectId) {
+export async function idbGetAllForProject(projectId, limit = READ_LIMIT) {
+  let timer;
+  let fail;
+  const stalled = new Promise((_, reject) => { fail = reject; });
+  const answered = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fail(new Error('IndexedDB does not answer')), limit);
+  };
+  answered();
+  try {
+    return await Promise.race([_readAll(projectId, answered), stalled]);
+  } finally { clearTimeout(timer); }
+}
+
+/**
+ * @param {string} projectId
+ * @param {() => void} answered called for every state read
+ * @returns {Promise<Map<string, object>>}
+ */
+async function _readAll(projectId, answered) {
   const db = await openDB();
   const tx = db.transaction(STORE, 'readonly');
   const store = tx.objectStore(STORE);
@@ -242,6 +268,7 @@ export async function idbGetAllForProject(projectId) {
     req.onsuccess = () => {
       const cursor = req.result;
       if (!cursor) { resolve(out); return; }
+      answered();
       const split = _splitKey(String(cursor.key));
       if (split) out.set(split[1], cursor.value);
       cursor.continue();

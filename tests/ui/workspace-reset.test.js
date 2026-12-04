@@ -141,6 +141,20 @@ suite('Workspace — ausstehende Modulspeicherung', () => {
     assertEqual(writes.length, 0, 'kein Rückschreiben des alten Stands');
   });
 
+  test('die Ansicht eines anderen Projekts wird nicht in das aktive geschrieben', async () => {
+    const { ws, hooks, writes } = makeWs();
+    let active = 'P';
+    ws._stateManager.getActiveProjectId = () => active;
+    await ws.reset(); // gebaut für P
+    ws._instances.set('a', { getState: () => ({ n: 'P' }) });
+    active = 'Q'; // gleiche Instanz-id, z. B. zweimal importiert
+    hooks[0]();
+    assertEqual(writes.length, 0);
+    active = 'P';
+    hooks[0]();
+    assertEqual(writes.length, 1);
+  });
+
   test('nach reset() schreibt der Haken neu eingehängte Instanzen wieder', async () => {
     const { ws, hooks, writes, eventBus } = makeWs();
     ws._instances.set('a', { getState: () => ({ n: 'alt' }) });

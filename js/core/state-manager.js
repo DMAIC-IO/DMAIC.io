@@ -50,6 +50,7 @@ const GLOBAL_PREFIX = `dmike_v${stripPatch(VERSION)}_`;
 const AUTOSAVE_DELAY = 2000;      // debounce for localStorage-backed top-level state
 const IDB_FLUSH_DELAY = 500;      // debounce for IDB write-behind of module states
 const RETRY_DELAY = 10000;        // next attempt after a failed save
+const WRITE_LIMIT = 15000;        // longest wait for pending writes on a project change
 
 const copy = (value) => JSON.parse(JSON.stringify(value));
 
@@ -148,6 +149,7 @@ export class StateManager {
     /** @type {Promise<unknown>} end of the last queued project operation */
     this._operations = Promise.resolve();
     this._exportIncomplete = false;
+    this._writeLimit = WRITE_LIMIT;
     this._adapter.onStatusChange?.(() => this._reportStorageStatus());
 
     this._installUnloadFlush();
@@ -1144,7 +1146,11 @@ export class StateManager {
       const id = this.getProjects().some((p) => p.id === projectId) ? projectId : this._findActiveProject();
       if (id === this._projectId) return;
       this.save();
-      await this.flushNow();
+      // A write that hangs must not block the change: what is not stored stays
+      // in memory (leaveProject).
+      let timer;
+      await Promise.race([this.flushNow(), new Promise((resolve) => { timer = setTimeout(resolve, this._writeLimit); })]);
+      clearTimeout(timer);
       await this._open(id, () => this._leaveFor(id));
     });
   }
@@ -1238,6 +1244,8 @@ export class StateManager {
 
   /** @private */
   async _replaceOpenProject(data) {
+    // Deleted by this tab, the next project is not open yet.
+    if (!this.getProjects().some((p) => p.id === this._projectId)) throw new ImportError('projectDeleted');
     if (this.isCompleted()) throw new ImportError('projectCompleted');
     if (this._adapter.getStatus?.(this._projectId).conflict) throw new ImportError('otherTab');
 

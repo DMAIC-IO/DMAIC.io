@@ -829,6 +829,34 @@ suite('Changing the project while something else is running', () => {
     assertEqual(tab.sm.get('projectMeta.name'), 'P');
   });
 
+  test('an import into a project being deleted is refused', async () => {
+    const release = holdBack(tab.adapter._idb, 'idbDeleteAllForProject');
+    const deleted = tab.sm.deleteProject(P);
+    const result = rejection(tab.sm.importJSON(fileWith('file')));
+    const switched = tab.sm.switchProject(Q); // as the project menu does
+    await moment();
+    release();
+    await Promise.all([deleted, switched]);
+    assertEqual((await result)?.code, 'projectDeleted');
+    assertEqual(localStorage.getItem(`${PREFIX}p_${P}_projectMeta`), null);
+    assertEqual(db.states.has(P), false);
+    assertDeepEqual(stored(Q), untouchedQ);
+  });
+
+  test('a write that never finishes does not block the project change', async () => {
+    tab.sm._writeLimit = 20;
+    const release = holdBack(tab.adapter._idb, 'idbBatch');
+    tab.sm.setModuleState('P1', { text: 'edited' });
+    const opened = tab.sm.switchProject(Q).then(() => true);
+    assertTrue(await Promise.race([opened, new Promise((r) => { setTimeout(() => r(false), 500); })]), 'project change hangs');
+    assertEqual(tab.sm.get('projectMeta.name'), 'Q');
+    assertEqual(tab.sm.hasUnsavedEdits(), true);
+    release();
+    await tab.sm.flushNow();
+    assertDeepEqual(db.states.get(P).get('P1'), { text: 'edited' });
+    assertDeepEqual(stored(Q), untouchedQ);
+  });
+
   test('a failed operation does not block the next one', async () => {
     db.fail = true;
     assertEqual((await rejection(tab.sm.importJSON(fileWith('file'))))?.code, 'notStored');
