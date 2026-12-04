@@ -33,6 +33,7 @@ import { parseCsvText } from '../../../core/parser/csv.js';
 import { defaultColumnFormat, retypeForWrite, reinferRoleAfterRetype } from '../../../core/worksheet-write.js';
 import { inferRole, defaultRoleForType } from '../../../core/datagrid/datagrid-roles.js';
 import { uid } from '../../../core/uid.js';
+import { readLink } from '../../../core/table-link/link-meta.js';
 import { COLUMN_SHAPE, fitsType } from './columns.js';
 
 /**
@@ -84,6 +85,24 @@ export function columnIndex(sheet, columnId) {
 export function requireUnlocked(head) {
   const lock = head.meta?.lock;
   if (lock) throw new Error(`column "${head.id}" is locked (${lock})`);
+}
+
+/**
+ * Does the sheet hold columns of a linked table?
+ * @param {any} sheet @returns {boolean}
+ */
+export function hasLinkedColumns(sheet) {
+  return sheet.columns.some((/** @type {any} */ c) => readLink(c) !== null);
+}
+
+/**
+ * Links write by row number, so the rows of their sheet stay where they are.
+ * @param {any} sheet
+ * @throws {Error} `sheet "<id>" has linked columns`
+ */
+export function requireFreeRows(sheet) {
+  if (!hasLinkedColumns(sheet)) return;
+  throw Object.assign(new Error(`sheet "${sheet.id}" has linked columns`), { hintKey: 'linkedSheetRows' });
 }
 
 /**
@@ -670,6 +689,7 @@ export const cellCommands = {
     returns: object({ columns: number(), rows: number() }),
     run({ sheetId, csvText }) {
       const sheet = sheetOf(this, sheetId);
+      requireFreeRows(sheet);
       let parsed;
       try {
         parsed = parseCsvText(csvText, { hasHeader: 'auto' }).sheets[0];

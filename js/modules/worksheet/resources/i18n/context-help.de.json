@@ -163,6 +163,14 @@
         "command": "Das Kommando als ein Objekt mit sheetId, columnId und meta."
       }
     },
+    "removeTableLink": {
+      "help": "Löst die Verknüpfung einer verknüpften Tabelle. Alle Spalten dieser Verknüpfung behalten ihre Werte, werden bearbeitbar und aktualisieren sich nicht mehr. Solange ein Blatt verknüpfte Spalten hat, lassen sich seine Zeilen nicht einfügen, löschen, verschieben oder sortieren. Eine Spalte ohne Verknüpfung ist ein Fehler.",
+      "params": {
+        "sheetId": "Die id des Blatts; die Liste steht im Lesezustand unter sheets.",
+        "columnId": "Die id einer Spalte der Verknüpfung, wie read().columns[].id sie nennt.",
+        "command": "Das Kommando als ein Objekt mit sheetId und columnId."
+      }
+    },
     "setColumnRole": {
       "help": "Setzt die Rolle einer Spalte des Blatts oder bestätigt die erkannte, wie der Rollen-Dialog vor einem Diagrammvorschlag; danach ist read().columns[].roleConfirmed true. Welche Rollen erlaubt sind, hängt vom Spaltentyp ab: numeric, currency, percent → continuous, categorical, ordinal, identifier; text → categorical, ordinal, identifier, freeText; binary → categorical; date, time → date. Gesperrte Spalten lassen sich nicht ändern. Rückgängig stellt die alte Rolle und ihre Bestätigung wieder her.",
       "params": {

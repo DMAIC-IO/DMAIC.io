@@ -116,6 +116,7 @@
   "fnRad": "Grad → Bogenmaß",
   "fnDeg": "Bogenmaß → Grad",
   "importUnsupported": "Dateiformat nicht unterstützt: .{ext}",
+  "linkedSheetRows": "Dieses Blatt enthält eine verknüpfte Tabelle. Seine Zeilen lassen sich nicht einfügen, löschen, verschieben, sortieren oder durch einen Import ersetzen.",
   "importFailed": "Die Datei konnte nicht gelesen werden.",
   "importDone": "{name}: {cols} Spalten × {rows} Zeilen",
   "invariants": {

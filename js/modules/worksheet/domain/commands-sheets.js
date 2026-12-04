@@ -32,6 +32,7 @@
 import { command, text, number, object, recordInverse, markTableChanged } from '../../../core/model.js';
 import { requireIndex, requireForm } from '../../../core/validate.js';
 import { TableData } from '../../../core/table-data.js';
+import { metaWithoutLink } from '../../../core/table-link/link-meta.js';
 import { sheetOf } from './commands-cells.js';
 import { SHEET_SHAPE, GRID_VIEW_SHAPE, FALLBACK_SHEET_NAME, FALLBACK_COPY_WORD, newSheetState } from './sheet.js';
 
@@ -168,6 +169,7 @@ export const sheetCommands = {
   /**
    * Ein Blatt mit Zellen, Formeln und Spalteneinstellungen kopieren. Die
    * Kopie kommt ans Ende, heißt ohne Namen „<Name> (Copy)“ und wird aktiv.
+   * Verknüpfte Spalten werden in der Kopie gewöhnliche Spalten.
    * Liefert ihre id.
    */
   duplicateSheet: command({
@@ -179,6 +181,7 @@ export const sheetCommands = {
       const json = sheetJSON(src);
       const copy = {
         ...json,
+        columns: json.columns.map((c) => ({ ...c, meta: metaWithoutLink(c) })),
         id: copyId,
         name: sheetName(name, copyId, `${src.name} (${FALLBACK_COPY_WORD})`),
         data: TableData.fromJSON(json.data),

@@ -15,6 +15,7 @@ import { COLUMN_TYPES, isNumericType, formatCellValue, renderColTypeBadge } from
 import { defaultRoleForType } from '../datagrid-roles.js';
 import { evaluateFormula } from '../datagrid-formula.js';
 import { formulaGrid } from '../table/formulas.js';
+import { lockTitle } from './lock-text.js';
 
 const BUFFER = 10;
 const FALLBACK_ROW_H = 30;
@@ -90,7 +91,7 @@ export function createGridView(host, { t = (k) => k.split('.').pop(), lang = 'en
   const lockTooltip = (col) => {
     if (!col.lock) return '';
     const tt = (k) => t(`ui.datagrid.${k}`);
-    const head = col.lock === 'hard' ? tt('lockHardTitle') : tt('lockSoftTitle');
+    const head = lockTitle(col, tt);
     const reason = col.reason ? tt(`lockReason.${col.reason}`) : null;
     const managed = col.managedBy ? `${tt('lockManagedBy')}: ${col.managedBy}` : null;
     return [head, reason, managed].filter(Boolean).join(' — ');

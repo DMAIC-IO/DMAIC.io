@@ -163,6 +163,14 @@
         "command": "The command as one object with sheetId, columnId and meta."
       }
     },
+    "removeTableLink": {
+      "help": "Removes the link of a linked table. All columns of that link keep their values, become editable and no longer update. While a sheet has linked columns, its rows cannot be inserted, deleted, moved or sorted. A column without a link is an error.",
+      "params": {
+        "sheetId": "The id of the sheet, listed under sheets in the read state.",
+        "columnId": "The id of any column of the link, as read().columns[].id names it.",
+        "command": "The command as one object with sheetId and columnId."
+      }
+    },
     "setColumnRole": {
       "help": "Sets the role of a column on the sheet, or confirms the detected one, like the role dialog before a chart suggestion; afterwards read().columns[].roleConfirmed is true. Which roles are allowed depends on the column type: numeric, currency, percent → continuous, categorical, ordinal, identifier; text → categorical, ordinal, identifier, freeText; binary → categorical; date, time → date. Locked columns cannot be changed. Undo restores the previous role and its confirmation.",
       "params": {

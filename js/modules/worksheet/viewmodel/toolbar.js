@@ -15,6 +15,7 @@ import { importKind, readImportText } from '../io/import.js';
 import { commandErrorText } from '../../../core/command-directives.js';
 import { openInstance } from '../../../core/instance-handoff.js';
 import { readOnlyError } from '../../../core/write-guard.js';
+import { hasLinkedColumns } from '../domain/commands-cells.js';
 import { activeSheetOf } from './sheets.js';
 
 /** Rollen des Rasters → Kommandos (Model; `gridView`, `openFormulaEditor`, `exportAs`: Viewmodel). */
@@ -25,8 +26,13 @@ const GRID_COMMANDS = Object.freeze({
   renameColumn: 'renameColumn', addRows: 'addRows', removeRows: 'removeRows', moveRow: 'moveRow',
   sortRows: 'sortRows', setColumnType: 'setColumnType', setColumnFormat: 'setColumnFormat',
   setColumnRole: 'setColumnRole', gridView: 'gridView', openFormulaEditor: 'openFormulaEditor',
-  exportAs: 'exportAs',
+  exportAs: 'exportAs', removeTableLink: 'removeTableLink',
 });
+
+/** The same without the row roles: rows of a linked sheet stay where they are. */
+const LINKED_GRID_COMMANDS = Object.freeze(Object.fromEntries(
+  Object.entries(GRID_COMMANDS).filter(([role]) => !['addRows', 'removeRows', 'moveRow', 'sortRows'].includes(role)),
+));
 
 /** Alle Merkmale des Rasters an, Formelzellen öffnen den Formel-Editor des Moduls. */
 const GRID_FEATURES = Object.freeze({
@@ -134,11 +140,14 @@ export function toolbarView(ctx) {
         // reaktiv über `project:status-changed`, ohne Neuladen.
         readOnly: this.state.projectCompleted,
         features: GRID_FEATURES,
-        commands: GRID_COMMANDS,
+        commands: hasLinkedColumns(sheet) ? LINKED_GRID_COMMANDS : GRID_COMMANDS,
         commandArgs: { sheetId: sheet.id },
         view: { colWidths: view?.colWidths ?? {}, selection: view?.selection ?? null },
       };
     },
+
+    /** Does the active sheet hold a linked table? Locks the row button. */
+    get rowsFixed() { return hasLinkedColumns(activeSheetOf(this)); },
 
     // ─── Verlauf (Kern) ──────────────────────────────────────
     /** Kann zurückgenommen werden? Sperrt den Knopf. */

@@ -17,6 +17,7 @@ import {
 import { validRolesForType } from '../datagrid-roles.js';
 import { shortcutRegistry } from '../../shortcut-registry.js';
 import { attachRoving } from '../../roving.js';
+import { lockTitle } from './lock-text.js';
 
 /**
  * @typedef {{ id: string, label: string, danger?: boolean, action: () => void }} MenuItem
@@ -136,7 +137,7 @@ export function createGridMenus({ t, getLang, dialog }) {
    * Einträge am Spaltenkopf (`_onHeaderContextMenu`).
    * @param {{ col: any, readOnly: boolean, can: (role: string) => boolean,
    *   on: { rename: Function, sort: (dir: string) => void, insert: (offset: number) => void,
-   *   remove: Function, stats: Function|null, scan: Function|null } }} ctx
+   *   remove: Function, unlink: Function, stats: Function|null, scan: Function|null } }} ctx
    * @returns {MenuEntry[]}
    */
   function headerItems({ col, readOnly, can, on }) {
@@ -156,6 +157,9 @@ export function createGridMenus({ t, getLang, dialog }) {
         { id: 'insertColRight', label: tt('insertColRight'), action: () => on.insert(1) }, { sep: true });
     }
     items.push(...views);
+    if (col.reason?.startsWith('linked-table') && can('removeTableLink')) {
+      items.push({ sep: true }, { id: 'removeTableLink', label: tt('removeTableLink'), action: on.unlink });
+    }
     if (col.lock !== 'hard' && can('removeColumn')) {
       items.push({ sep: true }, { id: 'deleteColumn', label: tt('deleteColumn'), danger: true, action: on.remove });
     }
@@ -256,7 +260,7 @@ export function createGridMenus({ t, getLang, dialog }) {
     const dis = locked ? ' attr-picker__col--disabled' : '';
     const parts = [h('div', { class: 'attr-picker__title' }, colLabel(col))];
     if (locked) {
-      const head = col.lock === 'hard' ? tt('lockHardTitle') : tt('lockSoftTitle');
+      const head = lockTitle(col, tt);
       const reason = col.reason ? tt(`lockReason.${col.reason}`) : null;
       parts.push(h('div', { class: 'attr-picker__lock-note' }, [head, reason].filter(Boolean).join(' — ')));
     }

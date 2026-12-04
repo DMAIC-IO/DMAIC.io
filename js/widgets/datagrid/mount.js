@@ -38,7 +38,7 @@ const READONLY = 'dmike--readonly';
 const ROLES = new Set([
   'setCells', 'setFormula', 'pasteBlock', 'fillRange', 'moveCells', 'clearRange', 'addColumn', 'removeColumn',
   'moveColumn', 'renameColumn', 'addRows', 'removeRows', 'moveRow', 'sortRows', 'setColumnType',
-  'setColumnFormat', 'setColumnRole', 'undo', 'redo', 'gridView', 'contextMenu', 'openFormulaEditor', 'exportAs',
+  'setColumnFormat', 'setColumnRole', 'removeTableLink', 'undo', 'redo', 'gridView', 'contextMenu', 'openFormulaEditor', 'exportAs',
   'openInWorksheet',
 ]);
 

@@ -39,7 +39,8 @@ import { reinferRoleAfterRetype } from '../../../core/worksheet-write.js';
 import { isCell } from '../../../core/table-data.js';
 import { uid } from '../../../core/uid.js';
 import { COLUMN_SHAPE, fitsType, checkColumnMeta, FORMAT_KEYS_BY_TYPE } from './columns.js';
-import { sheetOf, columnIndex, requireUnlocked, copyHead, changedRun, commit } from './commands-cells.js';
+import { readLink, metaWithoutLink } from '../../../core/table-link/link-meta.js';
+import { sheetOf, columnIndex, requireUnlocked, requireFreeRows, copyHead, changedRun, commit } from './commands-cells.js';
 
 /** Zeilen, die `addRows` ohne `count` anfügt (wie der Knopf der Leiste). */
 export const DEFAULT_ADD_ROWS = 10;
@@ -362,6 +363,24 @@ export const structureCommands = {
   }),
 
   /**
+   * Remove the link of a linked table: every column of that link keeps its
+   * values and becomes editable. Any of its columns names the link.
+   */
+  removeTableLink: command({
+    params: { sheetId: text(), columnId: text() },
+    run({ sheetId, columnId }) {
+      const sheet = sheetOf(this, sheetId);
+      const link = readLink(sheet.columns[columnIndex(sheet, columnId)]);
+      if (!link) throw new Error(`column "${columnId}" is not linked`);
+      const cols = sheet.columns
+        .map((/** @type {any} */ c, /** @type {number} */ index) => ({ index, head: { ...copyHead(c), meta: metaWithoutLink(c) }, id: readLink(c)?.ref.id }))
+        .filter((/** @type {any} */ c) => c.id === link.ref.id)
+        .map(({ index, head }) => ({ index, head }));
+      commit(this, sheet, { rowCount: sheet.data.rowCount, columnCount: sheet.columns.length, cols });
+    },
+  }),
+
+  /**
    * Die Rolle einer Spalte setzen oder die erkannte bestätigen (dieselbe
    * Rolle noch einmal); danach gilt sie als von Hand gesetzt. Die Rolle muss
    * zum Spaltentyp passen; jede Sperre lehnt ab.
@@ -459,6 +478,7 @@ export const structureCommands = {
     },
     run({ sheetId, count, position }) {
       const sheet = sheetOf(this, sheetId);
+      requireFreeRows(sheet);
       const rows = sheet.data.rowCount;
       if (position !== undefined) requireIndex('position', position, rows);
       const n = count ?? DEFAULT_ADD_ROWS;
@@ -480,6 +500,7 @@ export const structureCommands = {
     returns: number({ integer: true }),
     run({ sheetId, startRow, count }) {
       const sheet = sheetOf(this, sheetId);
+      requireFreeRows(sheet);
       const rows = sheet.data.rowCount;
       requireIndex('startRow', startRow, rows, { existing: true });
       const n = requireNumber('count', count, { min: 1, max: rows - startRow, integer: true });
@@ -502,6 +523,7 @@ export const structureCommands = {
     returns: boolean(),
     run({ sheetId, fromRow, toRow }) {
       const sheet = sheetOf(this, sheetId);
+      requireFreeRows(sheet);
       const rows = sheet.data.rowCount;
       requireIndex('fromRow', fromRow, rows, { existing: true });
       requireIndex('toRow', toRow, rows, { existing: true });
@@ -525,6 +547,7 @@ export const structureCommands = {
     returns: boolean(),
     run({ sheetId, columnId, direction }) {
       const sheet = sheetOf(this, sheetId);
+      requireFreeRows(sheet);
       const ci = columnIndex(sheet, columnId);
       const perm = sortPermutation(sheet.data.columns[ci], direction);
       if (perm.every((v, i) => v === i)) return false;

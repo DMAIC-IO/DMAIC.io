@@ -20,7 +20,7 @@
       <span x-text="t('column')"></span>
     </button>
     <button type="button" class="btn btn--ghost toolbar__btn" data-action="add-rows"
-            x-command="addRows" :data-arg-sheet-id="model.activeSheetId" :title="t('addRows')">
+            x-command="addRows" :data-arg-sheet-id="model.activeSheetId" :title="t('addRows')" :disabled="rowsFixed">
       <span class="icon icon--sm" data-icon="action.add" aria-hidden="true"></span>
       <span x-text="t('rows')"></span>
     </button>

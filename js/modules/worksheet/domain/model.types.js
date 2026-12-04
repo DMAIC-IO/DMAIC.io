@@ -121,6 +121,12 @@
  */
 
 /**
+ * @typedef {object} RemoveTableLinkCommand
+ * @property {string} sheetId
+ * @property {string} columnId
+ */
+
+/**
  * @typedef {object} SetColumnRoleCommand
  * @property {string} sheetId
  * @property {string} columnId
@@ -259,6 +265,7 @@
  *   renameColumn(cmd: RenameColumnCommand): string,
  *   moveColumn(cmd: MoveColumnCommand): boolean,
  *   setColumnMeta(cmd: SetColumnMetaCommand): void,
+ *   removeTableLink(cmd: RemoveTableLinkCommand): void,
  *   setColumnRole(cmd: SetColumnRoleCommand): void,
  *   setColumnType(cmd: SetColumnTypeCommand): boolean,
  *   setColumnFormat(cmd: SetColumnFormatCommand): void,
@@ -277,7 +284,7 @@
  *   restoreSheet(cmd: RestoreSheetCommand): void,
  *   dropSheet(cmd: DropSheetCommand): void,
  *   restoreSheetName(cmd: RestoreSheetNameCommand): void,
- *   execute(cmd: ({ type: 'setCells' } & SetCellsCommand) | ({ type: 'setFormula' } & SetFormulaCommand) | ({ type: 'writeColumns' } & WriteColumnsCommand) | ({ type: 'importCsv' } & ImportCsvCommand) | ({ type: 'pasteBlock' } & PasteBlockCommand) | ({ type: 'fillRange' } & FillRangeCommand) | ({ type: 'moveCells' } & MoveCellsCommand) | ({ type: 'clearRange' } & ClearRangeCommand) | ({ type: 'restoreCells' } & RestoreCellsCommand) | ({ type: 'addColumn' } & AddColumnCommand) | ({ type: 'removeColumn' } & RemoveColumnCommand) | ({ type: 'renameColumn' } & RenameColumnCommand) | ({ type: 'moveColumn' } & MoveColumnCommand) | ({ type: 'setColumnMeta' } & SetColumnMetaCommand) | ({ type: 'setColumnRole' } & SetColumnRoleCommand) | ({ type: 'setColumnType' } & SetColumnTypeCommand) | ({ type: 'setColumnFormat' } & SetColumnFormatCommand) | ({ type: 'addRows' } & AddRowsCommand) | ({ type: 'removeRows' } & RemoveRowsCommand) | ({ type: 'moveRow' } & MoveRowCommand) | ({ type: 'sortRows' } & SortRowsCommand) | ({ type: 'applyRowPermutation' } & ApplyRowPermutationCommand) | ({ type: 'restoreColumn' } & RestoreColumnCommand) | ({ type: 'restoreRows' } & RestoreRowsCommand) | ({ type: 'addSheet' } & AddSheetCommand) | ({ type: 'renameSheet' } & RenameSheetCommand) | ({ type: 'duplicateSheet' } & DuplicateSheetCommand) | ({ type: 'insertSheetBefore' } & InsertSheetBeforeCommand) | ({ type: 'removeSheet' } & RemoveSheetCommand) | ({ type: 'restoreSheet' } & RestoreSheetCommand) | ({ type: 'dropSheet' } & DropSheetCommand) | ({ type: 'restoreSheetName' } & RestoreSheetNameCommand)): unknown,
+ *   execute(cmd: ({ type: 'setCells' } & SetCellsCommand) | ({ type: 'setFormula' } & SetFormulaCommand) | ({ type: 'writeColumns' } & WriteColumnsCommand) | ({ type: 'importCsv' } & ImportCsvCommand) | ({ type: 'pasteBlock' } & PasteBlockCommand) | ({ type: 'fillRange' } & FillRangeCommand) | ({ type: 'moveCells' } & MoveCellsCommand) | ({ type: 'clearRange' } & ClearRangeCommand) | ({ type: 'restoreCells' } & RestoreCellsCommand) | ({ type: 'addColumn' } & AddColumnCommand) | ({ type: 'removeColumn' } & RemoveColumnCommand) | ({ type: 'renameColumn' } & RenameColumnCommand) | ({ type: 'moveColumn' } & MoveColumnCommand) | ({ type: 'setColumnMeta' } & SetColumnMetaCommand) | ({ type: 'removeTableLink' } & RemoveTableLinkCommand) | ({ type: 'setColumnRole' } & SetColumnRoleCommand) | ({ type: 'setColumnType' } & SetColumnTypeCommand) | ({ type: 'setColumnFormat' } & SetColumnFormatCommand) | ({ type: 'addRows' } & AddRowsCommand) | ({ type: 'removeRows' } & RemoveRowsCommand) | ({ type: 'moveRow' } & MoveRowCommand) | ({ type: 'sortRows' } & SortRowsCommand) | ({ type: 'applyRowPermutation' } & ApplyRowPermutationCommand) | ({ type: 'restoreColumn' } & RestoreColumnCommand) | ({ type: 'restoreRows' } & RestoreRowsCommand) | ({ type: 'addSheet' } & AddSheetCommand) | ({ type: 'renameSheet' } & RenameSheetCommand) | ({ type: 'duplicateSheet' } & DuplicateSheetCommand) | ({ type: 'insertSheetBefore' } & InsertSheetBeforeCommand) | ({ type: 'removeSheet' } & RemoveSheetCommand) | ({ type: 'restoreSheet' } & RestoreSheetCommand) | ({ type: 'dropSheet' } & DropSheetCommand) | ({ type: 'restoreSheetName' } & RestoreSheetNameCommand)): unknown,
  *   toJSON(): object,
  *   hasContent(): boolean,
  *   readonly context: import('../../../core/model.js').ModelContext,

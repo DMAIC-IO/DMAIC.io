@@ -116,6 +116,7 @@
   "fnRad": "Degrees → Radians",
   "fnDeg": "Radians → Degrees",
   "importUnsupported": "File format not supported: .{ext}",
+  "linkedSheetRows": "This sheet contains a linked table. Its rows cannot be inserted, deleted, moved, sorted or replaced by an import.",
   "importFailed": "The file could not be read.",
   "importDone": "{name}: {cols} columns × {rows} rows",
   "invariants": {

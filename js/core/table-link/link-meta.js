@@ -33,6 +33,17 @@ export function linkMeta({ id, source, table, params, lang }, columnKey, sourceT
 }
 
 /**
+ * The metadata of a column without its link; other columns keep theirs.
+ * @param {{ meta?: any }} column
+ * @returns {object|null}
+ */
+export function metaWithoutLink(column) {
+  if (!readLink(column)) return column.meta ?? null;
+  const { categoricalCoding } = column.meta;
+  return categoricalCoding ? { categoricalCoding } : null;
+}
+
+/**
  * The link a column belongs to.
  * @param {{ meta?: any }} column
  * @returns {{ ref: LinkRef, key: string, state: LinkState }|null}

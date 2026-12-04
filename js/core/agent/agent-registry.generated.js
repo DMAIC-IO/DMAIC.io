@@ -24366,6 +24366,31 @@ export const AGENT_REGISTRY = {
           }
         }
       },
+      "removeTableLink": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeTableLink",
+        "keysHelp": "actions.removeTableLink.params",
+        "keys": {
+          "sheetId": {
+            "type": "string",
+            "help": ""
+          },
+          "columnId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
       "setColumnRole": {
         "target": "model",
         "params": [

@@ -1462,6 +1462,8 @@
       "openInWorksheet": "In Datensammlung öffnen",
       "lockSoftTitle": "Geschützte Hilfsspalte",
       "lockHardTitle": "Schreibgeschützte Designspalte",
+      "lockReadOnlyTitle": "Schreibgeschützte Spalte",
+      "removeTableLink": "Verknüpfung lösen",
       "lockManagedBy": "Verwaltet von",
       "lockReason": {
         "design-factor": "Faktor-Spalte des Versuchsplans",
@@ -1469,7 +1471,10 @@
         "replicate-aggregate": "Aggregat aus Replikat-Werten",
         "run-order": "Versuchsreihenfolge",
         "std-order": "Standardreihenfolge",
-        "block-column": "Blockspalte"
+        "block-column": "Blockspalte",
+        "linked-table": "Verknüpfte Tabelle",
+        "linked-table-missing": "Verknüpfte Tabelle, Quelle gelöscht",
+        "linked-table-loop": "Aktualisierung angehalten: Kreisbezug"
       },
       "roleContinuous": "Stetig",
       "roleCategorical": "Kategorial",

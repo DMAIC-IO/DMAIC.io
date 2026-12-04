@@ -22,6 +22,7 @@ import { formatGridLossless } from '../datagrid-utils.js';
 import { parseClipboard } from '../table/paste.js';
 import * as S from './selection.js';
 import { createGridMenus } from './grid-menus.js';
+import { lockTitle } from './lock-text.js';
 
 /**
  * Why a locked column refuses an edit, in the language of the app.
@@ -32,7 +33,7 @@ import { createGridMenus } from './grid-menus.js';
 export function lockMessage({ lock, reason, managedBy }, t) {
   const tt = (/** @type {string} */ k) => t(`ui.datagrid.${k}`);
   return [
-    lock === 'hard' ? tt('lockHardTitle') : tt('lockSoftTitle'),
+    lockTitle({ lock, reason }, tt),
     reason ? tt(`lockReason.${reason}`) : null,
     managedBy ? `${tt('lockManagedBy')}: ${managedBy}` : null,
   ].filter(Boolean).join(' — ');
@@ -105,7 +106,7 @@ let lastGridCopy = null;
  * `addRows { count, position }`, `removeRows { startRow, count }`,
  * `moveRow { fromRow, toRow }`, `sortRows { columnId, direction }`,
  * `setColumnType { columnId, columnType }`, `setColumnFormat { columnId, key, value }`,
- * `setColumnRole { columnId, role }`, `gridView { colWidths, selection }`,
+ * `setColumnRole { columnId, role }`, `removeTableLink { columnId }`, `gridView { colWidths, selection }`,
  * `contextMenu { id, columnId, row }` (Zusatzeintrag aus `contextMenu`),
  * `openFormulaEditor { columnId, row, text? }`.
  *
@@ -1010,6 +1011,7 @@ export function createGridInput(view, {
       sort: (dir) => sortByHeader(c, dir),
       insert: (offset) => send('addColumn', { position: c + offset }),
       remove: () => send('removeColumn', { columnId: columns[c].id }),
+      unlink: () => send('removeTableLink', { columnId: columns[c].id }),
       ...columnViews(c),
     },
   });

@@ -1462,6 +1462,8 @@
       "openInWorksheet": "Open in Data Collection",
       "lockSoftTitle": "Protected helper column",
       "lockHardTitle": "Read-only design column",
+      "lockReadOnlyTitle": "Read-only column",
+      "removeTableLink": "Remove link",
       "lockManagedBy": "Managed by",
       "lockReason": {
         "design-factor": "Design-of-experiments factor column",
@@ -1469,7 +1471,10 @@
         "replicate-aggregate": "Aggregate of replicate measurements",
         "run-order": "Experimental run order",
         "std-order": "Standard order",
-        "block-column": "Block column"
+        "block-column": "Block column",
+        "linked-table": "Linked table",
+        "linked-table-missing": "Linked table, source deleted",
+        "linked-table-loop": "Updates stopped: circular link"
       },
       "roleContinuous": "Continuous",
       "roleCategorical": "Categorical",
