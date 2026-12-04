@@ -432,3 +432,19 @@ suite('Histogram colours in both themes', () => {
     for (const [c, ratio] of got) assertTrue(ratio >= 3, `${c}: ${ratio.toFixed(2)}`);
   });
 });
+
+suite('Histogram export', () => {
+  test('the exported SVG holds resolved colours, no CSS variables', async () => {
+    const series = [s('A', A, { fillColor: CHART_COLORS_RGBA[0], borderColor: BORDER_COLORS[0], pattern: '/' })];
+    const m = mount({ series, binWidth: 1, pareto: true, boxplotStrip: true, showLegend: true });
+    const svg = m.chart.toSVGString();
+    // exportPNG rasterises the drawn svg; read what it hands to the image.
+    const png = new XMLSerializer().serializeToString(m.svg);
+    const fill = resolveColor(CHART_COLORS_RGBA[0]);
+    unmount(m);
+    for (const out of [svg, png]) {
+      assertTrue(out.includes(`fill="${fill}"`), fill);
+      assertEqual(out.match(/.{0,60}var\(.{0,40}/)?.[0] ?? '', '');
+    }
+  });
+});

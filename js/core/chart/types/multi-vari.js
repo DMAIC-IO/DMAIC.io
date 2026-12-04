@@ -175,7 +175,7 @@ export default class MultiVariChartType extends ChartBase {
 
     const panelW = plotArea.w / panels.length;
     const dividerColor = resolveColor(this.config.dividerColor);
-    const bandColor = resolveColor(this.config.bandColor);
+    const labelColor = this._textColors().secondary;
     const bandTop = plotArea.y - BAND_H;
 
     // ── Label band (above the plot area, therefore unclipped) ──
@@ -201,7 +201,7 @@ export default class MultiVariChartType extends ChartBase {
         svgText(panel.panelLevel, {
           x: x0 + panelW / 2, y: bandTop + BAND_H - 6,
           'text-anchor': 'middle', 'font-size': `${this.config.tickSize}px`,
-          fill: bandColor, class: 'tick-label', 'data-mv-panel-label': String(i),
+          fill: labelColor, class: 'tick-label', 'data-mv-panel-label': String(i),
         }, svg);
       }
     });
@@ -213,7 +213,7 @@ export default class MultiVariChartType extends ChartBase {
       svgText(this.config.rowLabel, {
         x: plotArea.x + 6, y: plotArea.y + 14,
         'text-anchor': 'start', 'font-size': '11px', 'font-weight': 600,
-        fill: bandColor, 'data-mv-row-label': '1',
+        fill: labelColor, 'data-mv-row-label': '1',
       }, plotGroup);
     }
 
@@ -230,7 +230,7 @@ export default class MultiVariChartType extends ChartBase {
         if (this.config.refLabel) {
           svgText(this.config.refLabel, {
             x: plotArea.x + plotArea.w - 6, y: yRef - 5,
-            'text-anchor': 'end', 'font-size': '10px', 'font-weight': 500, fill: refColor,
+            'text-anchor': 'end', 'font-size': '10px', 'font-weight': 500, fill: labelColor,
           }, plotGroup);
         }
       }

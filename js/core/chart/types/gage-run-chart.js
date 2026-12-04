@@ -61,7 +61,6 @@ export default class GageRunChartType extends ChartBase {
       lineWidth: 1.4,
       refColor: 'var(--color-text-secondary)',
       dividerColor: 'var(--color-border)',
-      bandColor: 'var(--color-text-secondary)',
 
       // The x axis carries part panels, not numbers — no numeric ticks or grid.
       categoricalX: true,
@@ -158,7 +157,7 @@ export default class GageRunChartType extends ChartBase {
 
     const panelW = plotArea.w / panels.length;
     const dividerColor = resolveColor(this.config.dividerColor);
-    const bandColor = resolveColor(this.config.bandColor);
+    const labelColor = this._textColors().secondary;
 
     // ── Part label band (above the plot area, therefore unclipped) ──
     const bandTop = plotArea.y - BAND_H;
@@ -186,7 +185,7 @@ export default class GageRunChartType extends ChartBase {
       svgText(panel.part, {
         x: x0 + panelW / 2, y: bandTop + BAND_H - 6,
         'text-anchor': 'middle', 'font-size': `${this.config.tickSize}px`,
-        fill: bandColor, class: 'tick-label',
+        fill: labelColor, class: 'tick-label',
       }, svg);
     });
 
@@ -204,7 +203,7 @@ export default class GageRunChartType extends ChartBase {
         if (this.config.refLabel) {
           svgText(this.config.refLabel, {
             x: plotArea.x + plotArea.w - 6, y: yRef - 5,
-            'text-anchor': 'end', 'font-size': '10px', 'font-weight': 500, fill: refColor,
+            'text-anchor': 'end', 'font-size': '10px', 'font-weight': 500, fill: labelColor,
           }, plotGroup);
         }
       }

@@ -60,3 +60,17 @@ suite('Gage run chart type — hover', () => {
     host.remove();
   });
 });
+
+suite('Gage run chart type — text on an own background', () => {
+  test('dark theme, light background: labels are dark', () => {
+    const root = document.documentElement;
+    const before = root.dataset.theme;
+    root.dataset.theme = 'dark';
+    const { host } = mount({ ...fixtureConfig(), refLabel: 'Ref', bgColor: '#eef6ff' });
+    const texts = [...host.querySelectorAll('svg text')];
+    const fills = ['P1', 'P2', 'Ref'].map((k) => getComputedStyle(texts.find((t) => t.textContent === k)).fill);
+    host.remove();
+    if (before === undefined) delete root.dataset.theme; else root.dataset.theme = before;
+    for (const fill of fills) assertEqual(fill, 'rgb(29, 29, 31)');
+  });
+});
