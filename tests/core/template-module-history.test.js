@@ -338,6 +338,19 @@ suite('createModule history', () => {
 suite('createModule history — Modus inverse', () => {
   const opts = { Model: Vals, html: '<span x-text="model.vals.join()"></span>', initial: { vals: [0, 0, 0] } };
 
+  test('restartHistory drops the steps and keeps the state; later steps count again', async () => {
+    const { mod, data } = await mount({ mode: 'inverse' }, opts);
+    data().model.set({ i: 0, v: 1 });
+    await flush();
+    mod.restartHistory();
+    assertEqual(mod.historyCan('undo'), false);
+    assertDeepEqual([...data().model.vals], [1, 0, 0]);
+    data().model.set({ i: 1, v: 2 });
+    await flush();
+    assertTrue(mod.historyStep('undo'));
+    assertDeepEqual([...data().model.vals], [1, 0, 0]);
+  });
+
   test('drei Kommandos: dreimal zurück zum Ausgang, dreimal vor zum Endstand, ohne toJSON', async () => {
     const { mod, data } = await mount({ mode: 'inverse' }, opts);
     const m = data().model;

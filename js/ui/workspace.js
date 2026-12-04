@@ -943,6 +943,16 @@ export class Workspace {
   }
 
   /**
+   * Restart the undo history of a mounted instance after a background update.
+   * An instance that is not mounted does so itself when it is mounted again.
+   * @param {string} instanceId
+   * @returns {void}
+   */
+  restartHistory(instanceId) {
+    this._instances.get(instanceId)?.restartHistory?.();
+  }
+
+  /**
    * Läuft für die Instanz gerade eine Einhängung?
    * @param {string} instanceId
    * @returns {boolean}

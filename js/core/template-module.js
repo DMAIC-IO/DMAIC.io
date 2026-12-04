@@ -1300,6 +1300,11 @@ export function createModule(base) {
       this._syncHistoryFlags();
     },
 
+    /** The core wrote into the mounted instance outside the user's steps: start the history anew. */
+    restartHistory() {
+      this._resetHistory(this.getActionData()?.model);
+    },
+
     _resetHistory(model) {
       if (!this._history || typeof model?.toJSON !== 'function') return;
       if (inverseHistory) {

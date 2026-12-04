@@ -7,7 +7,8 @@
  * as short as possible (it never blocks the boot).
  * The order keeps the one of the original app.js bootstrap:
  * storage notice → deeplink → cross-version prompt → migration notice → viewport guard →
- * auto-save → ZEG sheet sync → e2e handle → agent surface.
+ * auto-save → ZEG sheet sync → e2e handle → agent surface → linked tables
+ * (they write through the agent surface as soon as they start).
  */
 import storageNotice from './storage-notice.js';
 import exampleDeeplink from './example-deeplink.js';
@@ -18,6 +19,7 @@ import autosave from './autosave.js';
 import zegSheetSync from './zeg-sheet-sync.js';
 import e2eHandle from './e2e-handle.js';
 import agentSurface from './agent-surface.js';
+import tableLinks from './table-links.js';
 
 export const startupTasks = [
   storageNotice,
@@ -29,4 +31,5 @@ export const startupTasks = [
   zegSheetSync,
   e2eHandle,
   agentSurface,
+  tableLinks,
 ];
