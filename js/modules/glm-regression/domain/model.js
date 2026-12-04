@@ -150,6 +150,7 @@ const MODEL_RECORD = {
  * @typedef {object} HosmerLemeshow
  * @property {number|null} statistic  χ²-Statistik
  * @property {number|null} pValue  p-Wert
+ * @property {'hlTooFewObservations'|'hlTooFewGroups'} [reason]  Grund, wenn es keinen Test gibt
  */
 
 /**

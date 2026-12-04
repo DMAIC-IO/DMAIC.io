@@ -203,8 +203,24 @@ suite('calc: capabilityOf', () => {
     assertEqual(capabilityOf([], 4, 16, 'mean').reason, 'needData');
     assertEqual(capabilityOf([10], null, null, 'ucl').reason, 'needN2');
   });
-  test('Cp bei σ = 0 ist unendlich', () => {
-    assertEqual(v('cp', [5, 5, 5]), Infinity);
+  test('equal values: no capability figure but a reason, also on and outside a limit', () => {
+    const types = ['cp', 'cpk', 'pp', 'ppk', 'sigma', 'dpmo', 'yield', 'zscore'];
+    // 0.1 is the awkward one: rounding in the mean leaves s = 1.7e-17 instead of 0.
+    for (const [c, lo, hi] of [[5, 1, 9], [5, 5, 9], [5, 1, 5], [5, 6, 9], [0.1, 0, 1]]) {
+      for (const type of types) {
+        assertDeepEqual(capabilityOf([c, c, c], lo, hi, type), { value: null, percent: null, reason: 'allEqual' }, `${type} ${c} ${lo}..${hi}`);
+      }
+    }
+    assertEqual(capabilityOf([5, 5, 5], 1, null, 'cp').reason, 'needDataAndLimits');
+    assertEqual(v('mean', [5, 5, 5]), 5);
+    assertEqual(v('std', [5, 5, 5]), 0);
+  });
+  test('a small spread still computes (reference: numpy)', () => {
+    const d = [5, 5, 5, 5.01];
+    assertAlmostEqual(v('cp', d, 4.9, 5.1), 11.28, 1e-9);
+    assertAlmostEqual(v('cpk', d, 4.9, 5.1), 10.998, 1e-9);
+    assertAlmostEqual(v('pp', d, 4.9, 5.1), 6.6666666667, 1e-9);
+    assertAlmostEqual(v('ppk', d, 4.9, 5.1), 6.5, 1e-9);
   });
 });
 

@@ -101,7 +101,6 @@ export function anovaView(r, alpha, lang) {
   const a = anovaOf(r);
   if (!a) return null;
   const reg = sigClasses(a.regression.p, alpha);
-  const prefix = r.blocks?.length > 0 ? 'b' : 'c';
   const int = (/** @type {number|null|undefined} */ v) => (v == null ? '' : formatNumber(v, lang));
   return {
     regRowClass: reg.trClass, pSig: reg.pSig,
@@ -112,7 +111,7 @@ export function anovaView(r, alpha, lang) {
     termRows: a.terms.map((row) => {
       const c = sigClasses(row.p, alpha);
       return {
-        id: `${prefix}-${row.term}`, label: row.term,
+        id: row.term, label: row.term,
         ss: fmt(row.ss, lang), df: int(row.df), ms: fmt(row.ms, lang), f: fmt(row.f, lang),
         p: Number.isFinite(row.p) ? fmtP(row.p, lang) : EN_DASH,
         pSig: c.pSig, trClass: `${c.trClass} reg__tr--term`.trim(),

@@ -140,7 +140,7 @@
       "pseudoR2": "The three pseudo coefficients of determination McFadden, Nagelkerke and Cox-Snell, which compare the model's log-likelihood with that of the intercept-only model.",
       "coefficients": "The coefficient table, one row per term, Intercept first, then the predictors; a categorical predictor gets one dummy row per level.",
       "auc": "Area under the ROC curve, tile AUC, between 0 and 1: 0.5 is guessing, 1 a perfect separation. The tile is green from 0.8, yellow from 0.6, red below. Only with a binomial result, otherwise empty.",
-      "hosmerLemeshow": "Hosmer-Lemeshow goodness-of-fit test: the observations are split into 10 groups by estimated probability (fewer with little data, at least 4) and observed and expected events are compared by χ² with groups − 2 degrees of freedom; a small p-value speaks against the fit. With fewer than 20 observations (trials for grouped data) the test is skipped and then shows statistic 0 and p = 1. Only with a binomial result, otherwise empty.",
+      "hosmerLemeshow": "Hosmer-Lemeshow goodness-of-fit test: the observations are split into 10 groups by estimated probability (fewer with little data, at least 4) and observed and expected events are compared by χ² with groups − 2 degrees of freedom; a small p-value speaks against the fit. With fewer than 20 observations (trials for grouped data) or with fewer than 3 groups (at most two different estimated probabilities, such as with a single two-level predictor) there is no test; the reason then stands in place of the numbers. Only with a binomial result, otherwise empty.",
       "overdispersionRatio": "χ²/df (Overdispersion): Pearson χ² divided by n − p; the same value as the ratio of the overdispersion check. Above 1.5 the Poisson fit counts as overdispersed. Only for Poisson, otherwise empty.",
       "overdispersion": "The overdispersion check on the Diagnostics tab with Pearson χ², degrees of freedom and their ratio. Only for Poisson, otherwise empty.",
       "vif": "Variance inflation factors of the predictors, table VIF, same order as vifTerms; the first value belongs to the first predictor after the intercept, i.e. the second row of the coefficient table. Above 5 the cell is marked, above 10 a warning is shown. Only with two or more predictor columns, otherwise empty; a single value is empty when it cannot be computed.",
@@ -179,8 +179,9 @@
       "upper": "Upper limit of the ratio, exp of the coefficient's upper confidence limit."
     },
     "HosmerLemeshow": {
-      "statistic": "The χ² statistic of the Hosmer-Lemeshow test, the sum over the groups of (observed − expected)² divided by the expected variance; 0 when the test was skipped.",
-      "pValue": "p-value of the Hosmer-Lemeshow test from the χ² distribution with groups − 2 degrees of freedom; below α it speaks against the fit. 1 when the test was skipped."
+      "statistic": "The χ² statistic of the Hosmer-Lemeshow test, the sum over the groups of (observed − expected)² divided by the expected variance; empty when there is no test.",
+      "pValue": "p-value of the Hosmer-Lemeshow test from the χ² distribution with groups − 2 degrees of freedom; below α it speaks against the fit. Empty when there is no test.",
+      "reason": "Why there is no test, as a text key: hlTooFewObservations (fewer than 20 observations or trials) or hlTooFewGroups (fewer than 3 groups). Missing when the test was computed."
     },
     "Overdispersion": {
       "pearsonChi2": "Pearson χ²: the sum of the squared Pearson residuals of the Poisson fit, row Pearson χ².",

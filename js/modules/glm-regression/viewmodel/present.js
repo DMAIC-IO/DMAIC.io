@@ -8,7 +8,7 @@
  * hier wird nur formatiert und mit Klassen versehen. Kein DOM.
  */
 import { formatNumber, decimalSeparator } from '../../../core/number-format.js';
-import { overdispersionOf } from '../domain/analyze.js';
+import { overdispersionOf, hosmerLemeshowOf } from '../domain/analyze.js';
 
 /** @typedef {(key: string, params?: object) => string} T */
 
@@ -99,19 +99,20 @@ export function kpisOf(r, lang) {
 
 /**
  * Die Modellgüte (Altform `qualityItems`) als Werte; HL und χ²/df nur, wo es sie gibt.
- * @param {any} r @param {string} lang
+ * @param {any} r @param {T} t @param {string} lang
  * @returns {{ deviance: string, nullDeviance: string, logLikelihood: string, coxSnell: string,
  *   hosmerLemeshow: string|null, overdispersionRatio: string|null }}
  */
-export function qualityOf(r, lang) {
+export function qualityOf(r, t, lang) {
+  const hl = hosmerLemeshowOf(r._hl);
   const od = overdispersionOf(r._overdispersion);
   return {
     deviance: fmt(r.deviance, lang),
     nullDeviance: fmt(r.nullDeviance, lang),
     logLikelihood: fmt(r.logLikelihood, lang),
     coxSnell: fmt(r.pseudoR2.coxSnell, lang),
-    hosmerLemeshow: r.family.name === 'binomial' && r._hl
-      ? `χ² = ${fmt(r._hl.statistic, lang, 3)}, p = ${fmtP(r._hl.pValue, lang)}` : null,
+    hosmerLemeshow: hl && (hl.reason ? t(hl.reason)
+      : `χ² = ${fmt(hl.statistic, lang, 3)}, p = ${fmtP(/** @type {number} */ (hl.pValue), lang)}`),
     overdispersionRatio: od ? fmt(od.ratio, lang, 3) : null,
   };
 }

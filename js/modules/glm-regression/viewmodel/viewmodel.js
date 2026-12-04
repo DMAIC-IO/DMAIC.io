@@ -21,6 +21,7 @@ import { requireEnum } from '../../../core/validate.js';
 import { uid } from '../../../core/uid.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
+import { finiteOrNull as num } from '../../../core/agent/agent-results.js';
 import { analyze, predictFor, equationOf, warningsOf, warningText } from '../domain/analyze.js';
 import { refKey } from '../domain/columns.js';
 import { buildRecord } from '../domain/record.js';
@@ -331,7 +332,7 @@ export default createModule({
       get hasAuc() { return Boolean(this.kpis?.auc); },
       /** Die Modellgüte. */
       get quality() {
-        return this.fit ? qualityOf(this.fit, lang()) : { deviance: '', nullDeviance: '', logLikelihood: '', coxSnell: '', hosmerLemeshow: null, overdispersionRatio: null };
+        return this.fit ? qualityOf(this.fit, this.t, lang()) : { deviance: '', nullDeviance: '', logLikelihood: '', coxSnell: '', hosmerLemeshow: null, overdispersionRatio: null };
       },
       /** Die Modellgleichung. */
       get equation() { return this.fit ? equationOf(this.fit, lang()) : ''; },
@@ -347,8 +348,6 @@ export default createModule({
       coefTableExport() {
         const r = /** @type {any} */ (this.fit);
         if (!r || !Array.isArray(r.terms) || r.terms.length === 0) return null;
-        /** @param {unknown} v @returns {number|null} */
-        const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
         const isBinomial = r.family.name === 'binomial';
         const isCount = r.family.name === 'poisson' || r.family.name === 'negbin';
         const ratioHeader = isBinomial ? this.t('oddsRatioShort') : (isCount ? this.t('rateRatioShort') : '');
@@ -413,7 +412,7 @@ export default createModule({
         return {
           title: this.t('common.sym.vif'),
           columns: [{ label: this.t('term'), type: 'text' }, { label: this.t('common.sym.vif'), type: 'numeric' }],
-          rows: r._vifs.map((/** @type {number} */ v, /** @type {number} */ j) => [r.terms[j + 1], Number.isFinite(v) ? v : null]),
+          rows: r._vifs.map((/** @type {number} */ v, /** @type {number} */ j) => [r.terms[j + 1], num(v)]),
         };
       },
       /** Die Überdispersionsprüfung; `null` ohne. */

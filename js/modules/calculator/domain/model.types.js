@@ -108,7 +108,7 @@
  *   switchMode(cmd: SwitchModeCommand): boolean,
  *   calculate(cmd: CalculateCommand): { value: number|null, reason: 'error'|'notFinite'|null, expression: string },
  *   calcStat(cmd: CalcStatCommand): { value: number|null, modes: number[]|null, reason: 'noData'|'noMode'|'needN2'|'needN3'|'allEqual'|'notFinite'|null },
- *   calcSS(cmd: CalcSSCommand): { value: number|null, percent: number|null, reason: 'needData'|'needN2'|'needDataAndLimits'|'notFinite'|null },
+ *   calcSS(cmd: CalcSSCommand): { value: number|null, percent: number|null, reason: 'needData'|'needN2'|'needDataAndLimits'|'allEqual'|'notFinite'|null },
  *   addData(cmd: AddDataCommand): number|null,
  *   addDataValue(cmd: AddDataValueCommand): number,
  *   removeLast(cmd: RemoveLastCommand): void,

@@ -202,7 +202,7 @@ export class State extends defineModel({
       returns: object({
         value: number({ nullable: true }),
         percent: number({ nullable: true }),
-        reason: oneOf(['needData', 'needN2', 'needDataAndLimits', 'notFinite'], { nullable: true }),
+        reason: oneOf(['needData', 'needN2', 'needDataAndLimits', 'allEqual', 'notFinite'], { nullable: true }),
       }),
       run({ type }) {
         const r = capabilityOf(this.ssDataset, this.lsl, this.usl, type);

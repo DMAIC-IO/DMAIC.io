@@ -45,6 +45,8 @@
   "nullDeviance": "Null-Devianz",
   "logLikelihood": "Log-Likelihood",
   "hosmerLemeshow": "Hosmer-Lemeshow",
+  "hlTooFewObservations": "Nicht berechnet: unter 20 Beobachtungen",
+  "hlTooFewGroups": "Nicht berechnet: unter 3 Gruppen",
   "overdispersionRatio": "χ²/df (Überdispersion)",
   "term": "Term",
   "coefficient": "Koeffizient",

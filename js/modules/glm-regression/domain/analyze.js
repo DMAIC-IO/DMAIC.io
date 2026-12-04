@@ -16,6 +16,7 @@ import {
 } from '../../../engines/glm-engine.js';
 import { formatNumber, roundTo, decimalSeparator } from '../../../core/number-format.js';
 import { parseDecimalInput } from '../../../core/parse-decimal.js';
+import { finiteOrNull as num } from '../../../core/agent/agent-results.js';
 import { readInputs, fitDataOf } from './columns.js';
 
 /** @typedef {import('../../../core/source-reader.js').Source} Source */
@@ -192,9 +193,6 @@ export function analyze(m, src) {
   return value;
 }
 
-/** @param {unknown} v @returns {number|null} */
-export const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
-
 /**
  * Eine Zahl wie die Altform (`fmt`): feste Stellen, sehr groß oder klein in
  * Exponentialschreibweise; Gedankenstrich ohne Wert.
@@ -274,6 +272,20 @@ export function overdispersionOf(od) {
 }
 
 /**
+ * The Hosmer-Lemeshow test as numbers; `null` without a binomial fit. Where no
+ * test exists the numbers are `null` and `reason` (an i18n key) says why: the
+ * engine skipped it, or fewer than three groups leave no degree of freedom.
+ * @param {any} hl
+ * @returns {import('./model.js').HosmerLemeshow|null}
+ */
+export function hosmerLemeshowOf(hl) {
+  if (!hl) return null;
+  if (hl.skipped) return { statistic: null, pValue: null, reason: 'hlTooFewObservations' };
+  if (hl.groups < 3) return { statistic: null, pValue: null, reason: 'hlTooFewGroups' };
+  return { statistic: num(hl.statistic), pValue: num(hl.pValue) };
+}
+
+/**
  * Der Fit als Zahlen für `read()` (Altform `_agentResult`). Warnungen und
  * Gleichung in der Sprache `lang`.
  * @param {Analysis} a
@@ -322,7 +334,7 @@ export function agentResult(a, t, lang) {
       ratio: ratioOf(j),
     })),
     auc: num(r._roc?.auc),
-    hosmerLemeshow: r._hl ? { statistic: num(r._hl.statistic), pValue: num(r._hl.pValue) } : null,
+    hosmerLemeshow: hosmerLemeshowOf(r._hl),
     overdispersionRatio: num(r._overdispersion?.ratio),
     overdispersion: overdispersionOf(r._overdispersion),
     vif: Array.isArray(r._vifs) ? r._vifs.map(num) : null,

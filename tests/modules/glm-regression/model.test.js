@@ -187,6 +187,25 @@ suite('glm-regression: Ableitungen', () => {
     assertAlmostEqual(c.tp + c.fn + c.fp + c.tn, 16 * 20, 1e-6);
   });
 
+  test('Hosmer-Lemeshow ohne Test: Grund statt Statistik 0 und p = 1', () => {
+    // Unter 20 Beobachtungen überspringt die Engine den Test.
+    assertDeepEqual(derived(make(['x1'], 'bin', { method: 'binomial' })).result.hosmerLemeshow,
+      { statistic: null, pValue: null, reason: 'hlTooFewObservations' });
+    // Je Stufe von X 20 Zeilen; Zahl der Ereignisse je Stufe.
+    const levels = (/** @type {number[]} */ events) => source({
+      x: { name: 'X', type: 'numeric', values: events.flatMap((_, i) => Array(20).fill(i)) },
+      y: { name: 'Y', type: 'numeric', values: events.flatMap((k) => Array.from({ length: 20 }, (_, i) => (i < k ? 1 : 0))) },
+    });
+    const hl = (/** @type {number[]} */ events) => derived(make(['x'], 'y', { method: 'binomial' }), undefined, levels(events)).result.hosmerLemeshow;
+    // Zwei Gruppen: 0 Freiheitsgrade, es gibt keinen Test.
+    assertDeepEqual(hl([8, 12]), { statistic: null, pValue: null, reason: 'hlTooFewGroups' });
+    // Drei Gruppen, Referenz statsmodels (Fit) und scipy (χ² mit 1 Freiheitsgrad).
+    const three = hl([4, 13, 12]);
+    assertDeepEqual(Object.keys(three), ['statistic', 'pValue']);
+    assertAlmostEqual(three.statistic, 3.6362189924, 1e-6);
+    assertAlmostEqual(three.pValue, 0.0565351893, 1e-6);
+  });
+
   test('Versuchszahl auf Y oder unter den X (ohne Mount gesetzt) zählt nicht als Gewicht', () => {
     const plainFit = derived(make(['x1'], 'bin', { method: 'binomial' }));
     const onY = derived(make(['x1'], 'bin', { method: 'binomial', trialsRef: ref('bin') }));

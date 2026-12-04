@@ -48,7 +48,14 @@ export const INPUT_RE = /^[0-9.+\-×÷^()πe]+$/;
 export const STAT_REASONS = Object.freeze(['noData', 'noMode', 'needN2', 'needN3', 'allEqual']);
 
 /** Gründe, aus denen ein Prozess-Kennwert nicht rechenbar ist. */
-export const SS_REASONS = Object.freeze(['needData', 'needN2', 'needDataAndLimits']);
+export const SS_REASONS = Object.freeze(['needData', 'needN2', 'needDataAndLimits', 'allEqual']);
+
+/**
+ * No spread at all. Compared exactly: s of equal decimal fractions can be tiny
+ * instead of 0.
+ * @param {number[]} d @returns {boolean}
+ */
+const allEqual = (d) => d.every((v) => v === d[0]);
 
 /** Standardabweichung der Grundgesamtheit. @param {number[]} d @returns {number} */
 function stdPop(d) {
@@ -177,8 +184,7 @@ export function statOf(d, type) {
     case 'iqr': return val(quantile(d, 0.75) - quantile(d, 0.25));
     case 'skew':
       if (d.length < 3) return no('needN3');
-      // Exact comparison: s of equal decimal fractions can be tiny instead of 0.
-      return d.every((v) => v === d[0]) ? no('allEqual') : val(skewness(d));
+      return allEqual(d) ? no('allEqual') : val(skewness(d));
     default: throw new Error(`invalid type ${JSON.stringify(type)}`);
   }
 }
@@ -213,6 +219,7 @@ export function capabilityOf(d, lsl, usl, type) {
   }
   if (!SS_TYPES.includes(type)) throw new Error(`invalid type ${JSON.stringify(type)}`);
   if (!ready) return no('needDataAndLimits');
+  if (allEqual(d)) return no('allEqual'); // every figure below divides by σ
   const lo = /** @type {number} */ (lsl);
   const hi = /** @type {number} */ (usl);
   const m = mean(d);

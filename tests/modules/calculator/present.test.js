@@ -51,9 +51,12 @@ suite('calculator Presenter — Anzeige je Kommando', () => {
     assertDeepEqual(shown(s, ms), ['Schiefe', 'Alle Werte gleich']);
     assertEqual(isError(s), false);
     const mc = model({ mode: 'sixsigma', ssDataset: [5, 5] });
-    const c = nextDisplay(null, 'calcSS', { type: 'cp' }, { value: Infinity, percent: null, reason: 'notFinite' }, mc);
-    assertDeepEqual(shown(c, mc), ['Cp', 'Infinity']);
+    const c = nextDisplay(null, 'calcSS', { type: 'zscore' }, { value: Infinity, percent: null, reason: 'notFinite' }, mc);
+    assertDeepEqual(shown(c, mc), ['Z-Score', 'Infinity']);
     assertEqual(isError(c), false);
+    const e = nextDisplay(null, 'calcSS', { type: 'cp' }, { value: null, percent: null, reason: 'allEqual' }, mc);
+    assertDeepEqual(shown(e, mc), ['Cp', 'Alle Werte gleich']);
+    assertEqual(isError(e), false);
   });
   test('ohne Anzeige und leerer Zeile: das letzte Ergebnis statt 0', () => {
     assertDeepEqual(shown(null, model({ lastResult: 1234.5 })), ['', '1.234,5']);

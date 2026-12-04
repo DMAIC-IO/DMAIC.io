@@ -258,11 +258,9 @@ suite('calculator Model — Kennwerte', () => {
     assertTrue(r.percent > 99.7 && r.percent < 99.8);
     assertEqual(m.lastResult, null);
   });
-  test('Cp bei σ = 0: Unendlich im Ergebnis, gemerkt null', () => {
-    const m = load({ ...EMPTY, ssDataset: [5, 5, 5], lsl: 1, usl: 9 });
-    const r = m.calcSS({ type: 'cp' });
-    assertEqual(r.value, Infinity);
-    assertEqual(r.reason, 'notFinite');
+  test('Cp bei lauter gleichen Werten: ein Grund, kein Wert, gemerkt null', () => {
+    const m = load({ ...EMPTY, ssDataset: [5, 5, 5], lsl: 1, usl: 9, lastResult: 7 });
+    assertDeepEqual(plain(m.calcSS({ type: 'cp' })), { value: null, percent: null, reason: 'allEqual' });
     assertEqual(m.lastResult, null);
   });
   test('endlicher Kennwert ohne Grund, nicht endlicher mit notFinite', () => {

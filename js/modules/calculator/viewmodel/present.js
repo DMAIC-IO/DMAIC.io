@@ -92,8 +92,8 @@ const SS_KEYS = {
   lcl: { key: 'keyLcl' },
 };
 
-/** Gründe des Statistikbereichs, die als Hinweis (ohne Fehlerfarbe) erscheinen. */
-const SOFT_REASONS = ['needN2', 'needN3', 'noMode', 'allEqual'];
+/** Gründe je Bereich, die als Hinweis (ohne Fehlerfarbe) erscheinen. */
+const SOFT_REASONS = { stat: ['needN2', 'needN3', 'noMode', 'allEqual'], ss: ['allEqual'] };
 
 /**
  * Beschriftung einer Kennwerttaste.
@@ -211,7 +211,7 @@ export function nextDisplay(prev, command, args, result, m) {
       const kind = command === 'calcStat' ? 'stat' : 'ss';
       const labelTop = /** @type {Top} */ ({ kind, text: '', type: args?.type ?? '' });
       if (result?.reason && result.reason !== NOT_FINITE) {
-        const soft = kind === 'stat' && SOFT_REASONS.includes(result.reason);
+        const soft = SOFT_REASONS[kind].includes(result.reason);
         return soft
           ? out(labelTop, main({ kind: 'reason', key: result.reason }))
           : out(top, main({ kind: 'reason', key: result.reason, error: true }));

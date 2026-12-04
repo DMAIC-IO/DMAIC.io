@@ -1418,7 +1418,7 @@ export const AGENT_REGISTRY = {
             "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
           }
         ],
-        "returns": "{ value: number|null, percent: number|null, reason: 'needData'|'needN2'|'needDataAndLimits'|'notFinite'|null }",
+        "returns": "{ value: number|null, percent: number|null, reason: 'needData'|'needN2'|'needDataAndLimits'|'allEqual'|'notFinite'|null }",
         "help": "",
         "keysOf": "calcSS",
         "keysHelp": "actions.calcSS.params",
@@ -6439,6 +6439,11 @@ export const AGENT_REGISTRY = {
               "pValue": {
                 "type": "number|null",
                 "help": "p-Wert"
+              },
+              "reason": {
+                "type": "'hlTooFewObservations'|'hlTooFewGroups'",
+                "help": "Grund, wenn es keinen Test gibt",
+                "optional": true
               }
             }
           },
