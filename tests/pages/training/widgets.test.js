@@ -5,6 +5,21 @@ import { suite, test, assertDeepEqual, assertEqual, assertTrue } from '../../tes
 import { WIDGETS } from '../../../js/pages/training/widgets/index.js';
 import { WIDGET_COMPONENTS } from '../../../js/pages/training/widgets/registry.js';
 
+/**
+ * Run `fn` with a counter as the source of the default seeds. Widgets show
+ * rounded values, so two random seeds sometimes looked the same.
+ * @param {() => void} fn
+ */
+function withCountedSeeds(fn) {
+  let seed = 0;
+  // An own property hides the method of the prototype until it is deleted.
+  Object.defineProperty(crypto, 'getRandomValues', {
+    configurable: true,
+    value: (array) => { seed += 1; return array.fill(seed); },
+  });
+  try { fn(); } finally { delete crypto.getRandomValues; }
+}
+
 suite('course widgets', () => {
   test('every widget name has exactly one Alpine component and vice versa', () => {
     assertDeepEqual(Object.keys(WIDGET_COMPONENTS).sort(), [...WIDGETS].sort());
@@ -56,7 +71,7 @@ suite('course widgets', () => {
     };
     assertEqual(run({ seed: 42 }), run({ seed: 42 }), 'same injected seed, same draws');
     assertTrue(run({ seed: 42 }) !== run({ seed: 43 }), 'different seeds differ');
-    assertTrue(run({}) !== run({}), 'default seeds are random per mount');
+    withCountedSeeds(() => assertTrue(run({}) !== run({}), 'every mount draws its own seed'));
   });
 
   test('sampling-distribution widget releases every chart it created', async () => {
@@ -127,7 +142,7 @@ suite('value-distribution widget', () => {
     };
     assertEqual(run({ seed: 42 }), run({ seed: 42 }), 'same injected seed, same values');
     assertTrue(run({ seed: 42 }) !== run({ seed: 43 }), 'different seeds differ');
-    assertTrue(run({}) !== run({}), 'default seeds are random per mount');
+    withCountedSeeds(() => assertTrue(run({}) !== run({}), 'every mount draws its own seed'));
   });
 
   test('value widget releases every chart it created', async () => {
@@ -253,7 +268,7 @@ suite('sample-estimate widget', () => {
     };
     assertEqual(run({ seed: 42 }), run({ seed: 42 }), 'same injected seed, same values');
     assertTrue(run({ seed: 42 }) !== run({ seed: 43 }), 'different seeds differ');
-    assertTrue(run({}) !== run({}), 'default seeds are random per mount');
+    withCountedSeeds(() => assertTrue(run({}) !== run({}), 'every mount draws its own seed'));
   });
 
   test('estimate widget releases every chart it created', async () => {
@@ -305,7 +320,7 @@ suite('variance-check widget', () => {
     };
     assertEqual(run({ seed: 42 }), run({ seed: 42 }), 'same injected seed, same values');
     assertTrue(run({ seed: 42 }) !== run({ seed: 43 }), 'different seeds differ');
-    assertTrue(run({}) !== run({}), 'default seeds are random per mount');
+    withCountedSeeds(() => assertTrue(run({}) !== run({}), 'every mount draws its own seed'));
   });
 
   test('variance widget creates no chart', async () => {
@@ -403,7 +418,7 @@ suite('interval-coverage widget', () => {
     };
     assertEqual(run({ seed: 42 }), run({ seed: 42 }), 'same injected seed, same values');
     assertTrue(run({ seed: 42 }) !== run({ seed: 43 }), 'different seeds differ');
-    assertTrue(run({}) !== run({}), 'default seeds are random per mount');
+    withCountedSeeds(() => assertTrue(run({}) !== run({}), 'every mount draws its own seed'));
   });
 
   test('interval widget releases every chart it created', async () => {
@@ -520,7 +535,7 @@ suite('null-distribution widget', () => {
     };
     assertEqual(run({ seed: 42 }), run({ seed: 42 }), 'same injected seed, same values');
     assertTrue(run({ seed: 42 }) !== run({ seed: 43 }), 'different seeds differ');
-    assertTrue(run({}) !== run({}), 'default seeds are random per mount');
+    withCountedSeeds(() => assertTrue(run({}) !== run({}), 'every mount draws its own seed'));
   });
 
   test('null widget releases every chart it created', async () => {
@@ -709,7 +724,7 @@ suite('test-errors widget', () => {
     };
     assertEqual(run({ seed: 42 }), run({ seed: 42 }), 'same injected seed, same values');
     assertTrue(run({ seed: 42 }) !== run({ seed: 43 }), 'different seeds differ');
-    assertTrue(run({}) !== run({}), 'default seeds are random per mount');
+    withCountedSeeds(() => assertTrue(run({}) !== run({}), 'every mount draws its own seed'));
   });
 
   test('errors widget releases every chart it created', async () => {

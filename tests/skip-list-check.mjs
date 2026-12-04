@@ -7,9 +7,32 @@
  * two together, so a file listed only in SKIP ran nowhere — silently. This
  * module turns that into a hard failure of the node runner.
  *
- * The opposite drift (a DOM file only in runner.html) already fails loudly:
- * the node runner imports it and hits `document is not defined`.
+ * The opposite drift (a suite starts to need the DOM but is not in SKIP) makes
+ * the node runner fail with `document is not defined`; `domHint` turns that
+ * into the name of the missing entry.
  */
+
+/** Globals that exist in the browser only; node throws a ReferenceError. */
+const DOM_GLOBALS = new Set([
+  'document', 'window', 'MutationObserver', 'ResizeObserver', 'IntersectionObserver',
+  'HTMLElement', 'SVGElement', 'Element', 'Node', 'DOMParser', 'XMLSerializer', 'Image',
+  'customElements', 'getComputedStyle', 'requestAnimationFrame', 'indexedDB',
+  'KeyboardEvent', 'MouseEvent', 'PointerEvent', 'DragEvent', 'InputEvent',
+]);
+
+/**
+ * The remedy for a suite that failed in node because it needs the DOM.
+ *
+ * @param {string} file - Test file relative to tests/.
+ * @param {string} message - Message of the import or test error.
+ * @returns {string|null} Null when the error has another cause.
+ */
+export function domHint(file, message) {
+  const name = /\b([A-Za-z]+) is not defined/.exec(message ?? '')?.[1];
+  if (!name || !DOM_GLOBALS.has(name)) return null;
+  return `${file} needs the DOM (${name}): add it to SKIP in tests/run-node.mjs`
+    + ' and to testFiles in tests/runner.html, or remove the DOM access';
+}
 
 /**
  * Extract the entries of the `testFiles` array from tests/runner.html.

@@ -1,11 +1,10 @@
 /**
- * Tests for core/agent/agent-argcheck.js — requireNumber.
- *
- * Die übrigen Prüfer sind über die Paritätsspecs der Module belegt; requireNumber
- * hat eine Zwischenform (Zahl oder Zahlentext), die hier direkt gesichert wird.
+ * Tests for core/agent/agent-argcheck.js — accepted values and the shape of the
+ * messages (list word plus list), which is part of the agent contract.
  */
 import { suite, test, assertEqual, assertThrows } from '../../test-utils.js';
-import { requireNumber, requireConfLevel, requireBoolean, requireNumericText, requireIndex, requireEnum }
+import { requireNumber, requireConfLevel, requireBoolean, requireNumericText, requireIndex, requireEnum,
+  requireKnownId, requireArity, requireText }
   from '../../../js/core/agent/agent-argcheck.js';
 
 suite('agent-argcheck requireNumber', () => {
@@ -147,5 +146,34 @@ suite('agent-argcheck requireEnum numeric', () => {
     assertThrows(() => requireEnum('value', 5, ['6', '5.15'], { numeric: true }), /allowed: 6, 5\.15$/);
     assertThrows(() => requireEnum('value', true, [1, 2], { numeric: true }), /allowed: 1, 2$/);
     assertThrows(() => requireEnum('value', '0x2', [1, 2], { numeric: true }), /allowed: 1, 2$/);
+  });
+});
+
+suite('agent-argcheck requireKnownId', () => {
+  test('accepts a known id', () => {
+    requireKnownId('rowId', 'r2', ['r1', 'r2']);
+  });
+  test('rejects an unknown id and lists the available ones', () => {
+    assertThrows(() => requireKnownId('rowId', 'r9', ['r1', 'r2']), /^unknown rowId "r9"; available: r1, r2$/);
+  });
+});
+
+suite('agent-argcheck requireText', () => {
+  test('accepts any string', () => {
+    for (const s of ['', 'abc']) requireText('name', s);
+  });
+  test('rejects other types and names what is allowed', () => {
+    assertThrows(() => requireText('name', 5), /^invalid name 5; allowed: any string, "" clears it$/);
+  });
+});
+
+suite('agent-argcheck requireArity', () => {
+  const params = [{ name: 'id' }, { name: 'value', optional: true }];
+  test('accepts a call without the optional argument', () => {
+    requireArity('setValue', ['a'], params);
+  });
+  test('names the missing argument and lists all parameters', () => {
+    assertThrows(() => requireArity('setValue', [], params),
+      /^missing argument "id" of setValue; expected: id, \[value\]$/);
   });
 });

@@ -20,7 +20,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join, relative } from 'node:path';
-import { checkSkipList, parseRunnerFiles } from './skip-list-check.mjs';
+import { checkSkipList, domHint, parseRunnerFiles } from './skip-list-check.mjs';
 import { formatSummary } from './run-summary.mjs';
 
 const TESTS_DIR = dirname(fileURLToPath(import.meta.url));
@@ -374,16 +374,19 @@ if (files.length === 0) {
 
 // Importing a test file registers its suite()/test() calls in the shared
 // registry inside test-utils.js.
+const { runAll, suiteCount } = await import('./test-utils.js');
 const importErrors = [];
+const suiteFiles = []; // file of each suite, in registration order
 for (const file of files) {
+  const rel = relative(TESTS_DIR, file);
   try {
     await import(pathToFileURL(file).href);
   } catch (err) {
-    importErrors.push({ file: relative(TESTS_DIR, file), error: err });
+    importErrors.push({ file: rel, error: err });
   }
+  while (suiteFiles.length < suiteCount()) suiteFiles.push(rel);
 }
 
-const { runAll } = await import('./test-utils.js');
 const results = await runAll();
 
 // ─── Report ──────────────────────────────────────────────────────────────────
@@ -392,13 +395,16 @@ const GREEN = '\x1b[32m';
 const DIM = '\x1b[2m';
 const RESET = '\x1b[0m';
 
-for (const suite of results.suites) {
+const domHints = new Set(importErrors.map(({ file, error }) => domHint(file, error.message)));
+
+for (const [i, suite] of results.suites.entries()) {
   if (suite.failed === 0) continue;
   console.log(`\n${RED}✗ ${suite.name}${RESET}`);
   for (const t of suite.tests) {
     if (t.status !== 'failed') continue;
     console.log(`  ${RED}✗${RESET} ${t.name}`);
     console.log(`    ${DIM}${t.error}${RESET}`);
+    domHints.add(domHint(suiteFiles[i], t.error));
   }
 }
 
@@ -406,6 +412,9 @@ for (const { file, error } of importErrors) {
   console.log(`\n${RED}✗ failed to import ${file}${RESET}`);
   console.log(`  ${DIM}${error.message}${RESET}`);
 }
+
+domHints.delete(null);
+for (const hint of domHints) console.log(`\n${RED}${hint}${RESET}`);
 
 const failedAny = results.failed > 0 || importErrors.length > 0;
 console.log(`\n${failedAny ? RED : GREEN}${formatSummary({

@@ -504,16 +504,6 @@ suite('agent runtime — the seven ops', () => {
     assertDeepEqual(calls, [undefined]);
   });
 
-  test('a method missing from the LIVE viewmodel reports unknown_method with what is there', async () => {
-    const { runtime } = makeRuntime({ viewmodel: { somethingElse: () => 1 } });
-    const out = await runtime.interact([
-      { id: 'a1', op: 'module.add', module: 'worksheet', phase: 'data' },
-      { id: 'a2', op: 'instance.call', instance: { $from: 'a1', path: 'instanceId' }, method: 'read' },
-    ]);
-    assertEqual(out.results[1].error, 'unknown_method');
-    assertDeepEqual(out.results[1].available, ['somethingElse']);
-  });
-
   // ── Welcher Satz kommt beim Agenten an? (N1) ───────────────────────
   // Beide Zweige melden `unknown_method` mit derselben `available`-Gestalt —
   // sie sagen aber Verschiedenes: der Katalogwächter weist ein Mitglied ab,
@@ -556,6 +546,7 @@ suite('agent runtime — the seven ops', () => {
     assertEqual(last.error, 'unknown_method');
     assertTrue(last.message.startsWith('agent.errors.unknownMethod|'),
       `der Stale-Detektor muss unknownMethod melden, nicht: ${last.message}`);
+    assertDeepEqual(last.available, ['somethingElse']);
   });
 });
 

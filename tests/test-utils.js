@@ -53,6 +53,13 @@ export function afterAll(fn)   { if (_currentSuite) _currentSuite.afterAll = fn;
 // ─── Runner ────────────────────────────────────────────────────
 
 /**
+ * Number of suites registered so far. A runner that imports one file at a time
+ * uses it to tell which file a suite came from.
+ * @returns {number}
+ */
+export function suiteCount() { return _suites.length; }
+
+/**
  * Run all registered test suites.
  * @returns {Promise<object>} results
  */
