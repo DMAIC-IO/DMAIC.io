@@ -19,7 +19,7 @@
             "**Dynamisierung:** starr → gelenkig → elastisch → flüssig → Feld (z.B. Stahlträger → Federelement → Hydraulik → Elektromagnet).",
             "**Skala:** Makro → Meso → Mikro → Nano (z.B. mechanische Pumpe → MEMS-Pumpe → molekularer Transport).",
             "**Automatisierung:** manuell → mechanisiert → automatisch → autonom (z.B. Drehknopf → Stellmotor → Regler → KI-Steuerung).",
-            "**Vollständigkeit:** Motor → Übertragung → Werkzeug → Steuerung — das System bekommt nacheinander alle vier Subfunktionen integriert.",
+            "**Vollständigkeit:** Werkzeug → Übertragung → Motor → Steuerung — das System bekommt nacheinander alle vier Subfunktionen integriert.",
             "**Steuerbarkeit:** offene Steuerung → Messung → Anpassung → smart (z.B. fester Vorschub → Vorschubsensor → adaptive Regelung → lernend).",
             "**Anpassung an die Nische:** Universal → einstellbar → individuell → selbstadaptierend (z.B. Standard-Schuh → orthopädischer Schuh → Maßschuh → selbstanpassende Sohle).",
             "**Ungleichmäßige Entwicklung:** welches Subsystem hinkt nach? Klassisches Bottleneck-Phänomen — eine Komponente bestimmt den Fortschritt des ganzen Systems."

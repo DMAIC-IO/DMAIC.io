@@ -2,6 +2,6 @@
   "_schema": { "name": "triz-contradiction-matrix", "version": "1.0" },
   "improving": 9,
   "worsening": 39,
-  "problemNote": "Wir wollen die Pizza schneller ausliefern (Speed ↑), ohne dass die Produktivität pro Schicht sinkt. Klassischer TRIZ-Konflikt im Lieferprozess — siehe Inventive Principles 35 (Eigenschaften ändern) und 18 (Mechanische Vibration / Pulsation, hier sinngemäß: gepufferter Takt).",
+  "problemNote": "Wir wollen die Pizza schneller ausliefern (Geschwindigkeit ↑), ohne dass die Produktivität pro Schicht sinkt. Für dieses Paar (9/39) ist die Matrix leer — dann hilft Umformulieren: Wer schneller fährt, nimmt weniger Pizzen je Tour mit (26 Stoffmenge ↓). Die Zelle 9/26 nennt die Prinzipien 10, 19, 29 und 38.",
   "showMatrix": true
 }

@@ -53,7 +53,7 @@
     },
     "completeness": {
       "name": "Vollständigkeit",
-      "description": "Ein technisches System bekommt nacheinander alle vier Subfunktionen Motor / Übertragung / Werkzeug / Steuerung integriert.",
+      "description": "Ein technisches System bekommt nacheinander alle vier Subfunktionen Werkzeug / Übertragung / Motor / Steuerung integriert.",
       "stages": [
         "Werkzeug — passive Komponente, externe Energiequelle.",
         "+ Übertragung — Kraftübertragung integriert.",

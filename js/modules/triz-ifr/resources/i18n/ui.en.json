@@ -28,5 +28,5 @@
   "obstaclesHint": "What blocks the system from reaching the IFR today? This list is the actual task list.",
   "obstaclesPlaceholder": "• particle size distribution too wide\n• transition angle too steep\n• …",
   "openResources": "Open Resources Checklist",
-  "openResourcesHint": "Add the \"Resources Checklist (TRIZ)\" module from the extras tile (⋯) — IFR-3 asks for exactly these resources."
+  "openResourcesHint": "Add the \"Resources Checklist (TRIZ)\" module: under \"Corrective Actions\" in the 8D cycle, otherwise from the \"More\" tile (⋯). IFR-3 asks for exactly these resources."
 }

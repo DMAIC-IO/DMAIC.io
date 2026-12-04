@@ -4,7 +4,7 @@
 import { suite, test, assertEqual, assertTrue } from '../test-utils.js';
 import { ExamplesRegistry, parseScenarioItem } from '../../js/core/examples-registry.js';
 import { getPhaseIds } from '../../js/core/cycles/cycles.js';
-import { EXAMPLES } from '../../js/modules/catalog.generated.js';
+import { EXAMPLES, MODULES } from '../../js/modules/catalog.generated.js';
 
 const EXPECTED_SCENARIOS = [
   'scenario-hubschrauber-full', 'scenario-hubschrauber-starter',
@@ -126,6 +126,18 @@ suite('shipped scenario catalog', () => {
       assertEqual(typeof scenario.description.de, 'string', `${scenario.id}: description.de`);
       assertEqual(typeof scenario.description.en, 'string', `${scenario.id}: description.en`);
       assertEqual(scenario.modules, undefined, `${scenario.id}: must not carry modules`);
+    }
+  });
+
+  test('every scenario module has a phase in the cycle of the scenario', async () => {
+    const reg = await loadedRegistry();
+    for (const { id, cycle, items } of reg.getScenarios()) {
+      for (const item of items) {
+        const { exampleId, moduleId } = parseScenarioItem(item);
+        const owner = MODULES.find((m) => m.id === (moduleId ?? EXAMPLES[exampleId]));
+        if (!owner?.cycles) continue;
+        assertTrue(!!owner.cycles[cycle], `${id}: ${owner.id} has no phase in ${cycle}`);
+      }
     }
   });
 

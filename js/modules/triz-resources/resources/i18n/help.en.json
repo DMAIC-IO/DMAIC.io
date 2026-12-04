@@ -50,7 +50,7 @@
         {
           "type": "list",
           "items": [
-            "Name the system clearly (top row) — that is the middle row of the hierarchy.",
+            "Name the system clearly (top row) — that is the middle column of the grid.",
             "Work row by row: inventory all substances first (sub / system / supersystem), then fields, then space, …",
             "Include \"trivial\" resources — gravity, ambient air, waste heat, sensor self-noise. The most elegant solutions often live there.",
             "Set the status: each cell gets a rating at the end of the pass. Unused or unknown cells are the most valuable — that is where solution potential sits.",

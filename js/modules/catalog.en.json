@@ -362,7 +362,7 @@
   },
   "triz-sufield": {
     "name": "Substance-Field Analysis (TRIZ)",
-    "description": "Model the interaction as an S1-S2-field triangle and apply Altshuller's 76 standard solutions",
+    "description": "Model the interaction as an S1-S2-field triangle and apply Altshuller's standard solutions",
     "whenToUse": "When an action between two substances is too weak, too strong, harmful or missing altogether and the matching TRIZ standard solutions are to be found; not to resolve a contradiction between two parameters — that is what the contradiction matrix is for."
   },
   "unit-converter": {

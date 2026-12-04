@@ -25,7 +25,7 @@
     "time": {
       "name": "Separation in time",
       "question": "Can the parameter take different values at different moments?",
-      "example": "Folding wing — long for take-off, short at cruise. Also: landing gear, airbag, saw blade (cut vs. return stroke)."
+      "example": "Swing wing — wide span for take-off, narrow at high speed. Also: landing gear, airbag, saw blade (cut vs. return stroke)."
     },
     "space": {
       "name": "Separation in space",

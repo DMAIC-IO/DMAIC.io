@@ -25,7 +25,7 @@
         },
         {
           "type": "paragraph",
-          "content": "Each edge of the triangle carries a **quality**: useful, insufficient, excessive, harmful — or missing. From that configuration Altshuller's **76 standard solutions** prescribe what to do. They are organised in five classes:"
+          "content": "Each edge of the triangle carries a **quality**: useful, insufficient, excessive, harmful — or missing. From that configuration Altshuller's **76 standard solutions** prescribe what to do. The module lists 78: group 2.3 has two more (2.3.4 and 2.3.5). They are organised in five classes:"
         },
         {
           "type": "list",
@@ -73,11 +73,11 @@
         {
           "type": "list",
           "items": [
-            "**Incomplete model** (S1 or S2 missing, or no field) → class 1.1 (synthesis).",
+            "**Incomplete model** (S1, S2, field or interaction missing) → class 1, mainly group 1.1 (synthesis).",
             "**Complete & useful** → class 2 (development) and class 3 (next-generation jump).",
             "**Complete & insufficient** → class 2 (strengthen / dynamise the field).",
             "**Complete & excessive** → class 2 + class 5 (helper standards, often phase change / self-controlled transitions).",
-            "**Complete & harmful** → class 1.2 (destruction of the harmful Su-Field) + class 5 (helper standards)."
+            "**Complete & harmful** → class 1, mainly group 1.2 (destruction of the harmful Su-Field), + class 5 (helper standards)."
           ]
         },
         {

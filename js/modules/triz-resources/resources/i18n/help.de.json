@@ -50,7 +50,7 @@
         {
           "type": "list",
           "items": [
-            "System klar benennen (Titelzeile) — das ist die mittlere Zeile der Hierarchie.",
+            "System klar benennen (Titelzeile) — das ist die mittlere Spalte im Raster.",
             "Zeilenweise vorgehen: erst alle Stoffe inventarisieren (Sub-/System-/Supersystem), dann Felder, dann Raum, …",
             "Auch „triviale“ Ressourcen aufnehmen — Schwerkraft, Umgebungsluft, Abwärme, Eigenrauschen eines Sensors. Genau dort liegen oft die elegantesten Lösungen.",
             "Status setzen: jede Zelle bekommt am Ende des Durchgangs eine Bewertung. Ungenutzte oder unbekannte Zellen sind die wertvollsten — dort steckt Lösungspotenzial.",

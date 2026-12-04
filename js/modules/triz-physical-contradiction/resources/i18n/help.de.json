@@ -56,7 +56,7 @@
         {
           "type": "definition",
           "term": "1. Trennung in der Zeit",
-          "content": "Der Parameter ist A zum Zeitpunkt t₁ und ¬A zum Zeitpunkt t₂. Beispiel: Klapptragwerk — der Flügel ist im Reiseflug kurz, beim Start lang. Auch: Fahrwerk ein-/ausfahrbar, Airbag entfaltet sich nur im Crash, Sägeblatt entfernt Material beim Schnitt, nicht beim Rückhub."
+          "content": "Der Parameter ist A zum Zeitpunkt t₁ und ¬A zum Zeitpunkt t₂. Beispiel: Schwenkflügel — die Spannweite ist beim Start groß, im Schnellflug klein. Auch: Fahrwerk ein-/ausfahrbar, Airbag entfaltet sich nur im Crash, Sägeblatt entfernt Material beim Schnitt, nicht beim Rückhub."
         },
         {
           "type": "definition",

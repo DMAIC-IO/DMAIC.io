@@ -1,7 +1,7 @@
 {
   "$schema": "../../../../../schemas/module-ui.schema.json",
   "name": "Substance-Field Analysis (TRIZ)",
-  "description": "Model the interaction as an S1-S2-field triangle and apply Altshuller's 76 standard solutions",
+  "description": "Model the interaction as an S1-S2-field triangle and apply Altshuller's standard solutions",
   "whenToUse": "When an action between two substances is too weak, too strong, harmful or missing altogether and the matching TRIZ standard solutions are to be found; not to resolve a contradiction between two parameters — that is what the contradiction matrix is for.",
   "s1Label": "Tool (S1)",
   "s1Placeholder": "e.g. drill",
@@ -31,7 +31,7 @@
   "suggestedClasses": "Suggested classes",
   "situation": {
     "partial": "S1 or S2 missing — please name both substances.",
-    "incomplete": "Incomplete model (no field) — a new interaction must be built.",
+    "incomplete": "Incomplete model (field or interaction missing) — a new interaction must be built.",
     "complete-useful": "Complete, useful — improvement & next-generation jump possible.",
     "complete-insufficient": "Complete but insufficient — strengthen or dynamise the field.",
     "complete-excessive": "Complete but excessive — damp the action / self-limit.",

@@ -53,7 +53,7 @@
     },
     "completeness": {
       "name": "Completeness",
-      "description": "A technical system gradually internalises all four sub-functions: engine / transmission / tool / control.",
+      "description": "A technical system gradually internalises all four sub-functions: tool / transmission / engine / control.",
       "stages": [
         "Tool — passive component, external energy source.",
         "+ Transmission — power transmission integrated.",

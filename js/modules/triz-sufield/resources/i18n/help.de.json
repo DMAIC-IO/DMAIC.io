@@ -25,7 +25,7 @@
         },
         {
           "type": "paragraph",
-          "content": "Jede Kante des Dreiecks bekommt eine **Qualität**: nützlich, unzureichend, exzessiv, schädlich — oder fehlend. Aus dieser Konstellation schreiben Altschullers **76 Standardlösungen** vor, was zu tun ist. Sie sind in fünf Klassen organisiert:"
+          "content": "Jede Kante des Dreiecks bekommt eine **Qualität**: nützlich, unzureichend, exzessiv, schädlich — oder fehlend. Aus dieser Konstellation schreiben Altschullers **76 Standardlösungen** vor, was zu tun ist. Das Modul führt 78: In Gruppe 2.3 kommen zwei hinzu (2.3.4 und 2.3.5). Sie sind in fünf Klassen organisiert:"
         },
         {
           "type": "list",
@@ -73,11 +73,11 @@
         {
           "type": "list",
           "items": [
-            "**Unvollständiges Modell** (S1 oder S2 fehlt, oder kein Feld) → Klasse 1.1 (Synthese).",
+            "**Unvollständiges Modell** (S1, S2, Feld oder Wirkung fehlt) → Klasse 1, vor allem Gruppe 1.1 (Synthese).",
             "**Vollständig & nützlich** → Klasse 2 (Entwicklung) und Klasse 3 (nächster Sprung).",
             "**Vollständig & unzureichend** → Klasse 2 (Feld verstärken, dynamisieren).",
             "**Vollständig & exzessiv** → Klasse 2 + Klasse 5 (Hilfsstandards, oft Phasenwechsel / selbstgesteuerte Übergänge).",
-            "**Vollständig & schädlich** → Klasse 1.2 (Zerstörung des schädlichen Su-Fields) + Klasse 5 (Hilfsstandards)."
+            "**Vollständig & schädlich** → Klasse 1, vor allem Gruppe 1.2 (Zerstörung des schädlichen Su-Fields), + Klasse 5 (Hilfsstandards)."
           ]
         },
         {

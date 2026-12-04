@@ -1,8 +1,9 @@
 /**
  * Tests for modules/triz-contradiction-matrix/domain/matrix.js — Form der
- * 39×39-Tabelle, Stichproben, die Diagonalzellen mit Listen, `lookup` und
+ * 39×39-Tabelle, Stichproben, die leere Diagonale, `lookup` und
  * `recommendationOf` je Zustand und eine Prüfsumme über die ganze Tabelle
- * (gebildet aus der früheren Quelldatei `matrix.json`, mit ihr tief gleich).
+ * (gebildet nach dem Abgleich mit den veröffentlichten Tabellen, Spec
+ * `2026-12-04-triz-content-errors-design.md`).
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { cyrb53 } from '../../../js/core/hash.js';
@@ -29,8 +30,8 @@ suite('triz-contradiction-matrix Tabelle — Form', () => {
         for (const id of cell) assertTrue(Number.isInteger(id) && id >= 1 && id <= PRINCIPLE_COUNT, `id ${id}`);
       }
     }
-    assertEqual(filled, 1243);
-    assertEqual(empty, 278);
+    assertEqual(filled, 1248);
+    assertEqual(empty, 273);
   });
   test('eingefroren bis in die Zellen', () => {
     assertTrue(Object.isFrozen(MATRIX));
@@ -45,18 +46,26 @@ suite('triz-contradiction-matrix Tabelle — Form', () => {
     assertEqual(MATRIX[0][1], null);
     assertEqual(MATRIX[8][38], null);
   });
-  test('die Diagonale ist leer bis auf die Zellen 32, 33, 34, 36 und 37 (unverändert aus der Quelle)', () => {
-    const lists = {};
-    MATRIX.forEach((row, i) => { if (row[i] !== null) lists[i + 1] = [...row[i]]; });
-    assertDeepEqual(lists, {
-      32: [2, 5, 13, 16], 33: [2, 13, 15], 34: [7, 1, 4, 16], 36: [12, 26], 37: [34, 27, 25],
-    });
+  test('die Diagonale ist leer', () => {
+    assertTrue(MATRIX.every((row, i) => row[i] === null));
+  });
+  // Diese Zeilen waren ab einer Spalte verschoben.
+  test('Stichproben wie in der veröffentlichten Tabelle', () => {
+    const cells = {
+      '15/39': [35, 17, 14, 19], '20/18': [19, 2, 35, 32], '23/24': null, '23/39': [28, 35, 10, 23],
+      '32/33': [2, 5, 13, 16], '32/39': [35, 1, 10, 28], '33/34': [12, 26, 1, 32], '34/32': [1, 35, 11, 10],
+      '35/34': [1, 16, 7, 4], '36/39': [12, 17, 28], '37/39': [35, 18],
+    };
+    for (const [key, want] of Object.entries(cells)) {
+      const [i, j] = key.split('/').map(Number);
+      assertDeepEqual(MATRIX[i - 1][j - 1], want, key);
+    }
   });
 });
 
 suite('triz-contradiction-matrix Tabelle — Prüfsumme', () => {
-  test('cyrb53 über JSON der Tabelle gleicht der früheren Quelldatei', () => {
-    assertEqual(cyrb53(JSON.stringify(MATRIX)), 1461895991295664);
+  test('cyrb53 über JSON der Tabelle', () => {
+    assertEqual(cyrb53(JSON.stringify(MATRIX)), 7730094995040899);
   });
 });
 
@@ -74,7 +83,7 @@ suite('triz-contradiction-matrix Tabelle — lookup', () => {
     assertEqual(lookup(1, null), null);
     assertEqual(lookup(null, null), null);
   });
-  test('gleiches Paar → null, auch auf einer Diagonalzelle mit Liste', () => {
+  test('gleiches Paar → null, auch in den früher gefüllten Diagonalzellen', () => {
     assertEqual(lookup(5, 5), null);
     assertEqual(lookup(32, 32), null);
   });

@@ -56,7 +56,7 @@
         {
           "type": "definition",
           "term": "1. Separation in time",
-          "content": "The parameter is A at moment t₁ and ¬A at moment t₂. Example: a folding wing — short at cruise, long at take-off. Also: retractable landing gear, airbags that deploy only on impact, saw teeth that remove material on the cutting stroke and not on the return."
+          "content": "The parameter is A at moment t₁ and ¬A at moment t₂. Example: a swing wing — wide span at take-off, narrow at high speed. Also: retractable landing gear, airbags that deploy only on impact, saw teeth that remove material on the cutting stroke and not on the return."
         },
         {
           "type": "definition",

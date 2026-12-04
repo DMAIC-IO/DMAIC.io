@@ -206,8 +206,8 @@
         "de": "Ideales Endresultat und Ressourcen-Checkliste zur selben Aufgabenstellung.",
         "en": "Ideal final result and resource checklist for the same problem."
       },
-      "cycle": "dmaic",
-      "startPhase": "improve",
+      "cycle": "eightd",
+      "startPhase": "corrective",
       "tags": [
         "scenario",
         "triz"
@@ -228,8 +228,8 @@
         "de": "Nur das ideale Endresultat als Ausgangspunkt.",
         "en": "Only the ideal final result as a starting point."
       },
-      "cycle": "dmaic",
-      "startPhase": "improve",
+      "cycle": "eightd",
+      "startPhase": "corrective",
       "tags": [
         "scenario",
         "triz"

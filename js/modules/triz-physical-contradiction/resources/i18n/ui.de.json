@@ -25,7 +25,7 @@
     "time": {
       "name": "Trennung in der Zeit",
       "question": "Kann der Parameter zu unterschiedlichen Zeitpunkten verschiedene Werte annehmen?",
-      "example": "Klapptragwerk — Flügel lang beim Start, kurz im Reiseflug. Auch: Fahrwerk, Airbag, Sägeblatt (Hin- vs. Rückhub)."
+      "example": "Schwenkflügel — Spannweite groß beim Start, klein im Schnellflug. Auch: Fahrwerk, Airbag, Sägeblatt (Hin- vs. Rückhub)."
     },
     "space": {
       "name": "Trennung im Raum",

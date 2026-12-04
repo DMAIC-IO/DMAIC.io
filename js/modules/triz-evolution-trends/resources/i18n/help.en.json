@@ -19,7 +19,7 @@
             "**Dynamism:** rigid → jointed → elastic → fluid → field (e.g. steel beam → spring element → hydraulics → electromagnet).",
             "**Scale:** macro → meso → micro → nano (e.g. mechanical pump → MEMS pump → molecular transport).",
             "**Automation:** manual → mechanised → automatic → autonomous (e.g. knob → servo → controller → AI control).",
-            "**Completeness:** engine → transmission → tool → control — the system gradually internalises all four sub-functions.",
+            "**Completeness:** tool → transmission → engine → control — the system gradually internalises all four sub-functions.",
             "**Controllability:** open loop → measured → adaptive → smart (e.g. fixed feed rate → feed sensor → adaptive control → learning).",
             "**Niche matching:** universal → adjustable → individually fitted → self-adapting (e.g. off-the-shelf shoe → orthotic shoe → custom-made → self-fitting sole).",
             "**Uneven development:** which subsystem lags? The classical bottleneck phenomenon — one component dictates the progress of the whole system."
