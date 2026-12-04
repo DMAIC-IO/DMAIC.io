@@ -30,12 +30,12 @@
         {
           "type": "definition",
           "term": "Zu wenige Punkte je Teil",
-          "content": "Mit ein oder zwei Werten je Teil ist σ̂_j unzuverlässig. Faustregel: mindestens 5 Punkte je Teil, bevor die Standardisierung sinnvoll wird. Teile ohne Streuung (ein einziger Wert oder lauter gleiche Werte, σ̂_j = 0) lassen sich nicht standardisieren: Ihre Werte gehen mit z = 0 ein, die Warnung über den Karten nennt ihre Zahl."
+          "content": "Mit ein oder zwei Werten je Teil ist σ̂_j unzuverlässig. Faustregel: mindestens 5 Punkte je Teil, bevor die Standardisierung sinnvoll wird. Teile ohne Streuung (ein einziger Wert oder lauter gleiche Werte, σ̂_j = 0) lassen sich nicht standardisieren: Ihre Werte erscheinen auf der Z-Karte bei z = 0, die Warnung über den Karten nennt ihre Zahl."
         },
         {
           "type": "definition",
           "term": "Teile ohne Streuung in der MR-Karte",
-          "content": "Die mit z = 0 eingesetzten Werte zählen in der MR-Karte mit: Sie bilden gleitende Spannweiten zu ihren Nachbarn und gehen in MR̄_z und damit in die Grenzen ein. Viele solche Werte verschieben die Grenzen der MR-Karte. Solche Teile besser weglassen oder erst mit mehr Werten aufnehmen."
+          "content": "Ohne Streuung gibt es keinen z-Wert und damit keine gleitende Spannweite. Die MR-Karte behandelt diese Werte wie fehlende: Sie und der Wert direkt danach haben dort keinen Punkt, und MR̄_z und die Grenzen entstehen nur aus den übrigen Werten."
         },
         {
           "type": "definition",
@@ -45,12 +45,12 @@
         {
           "type": "definition",
           "term": "Teile, die wiederkommen",
-          "content": "Ein Teil, das an mehreren Stellen der Reihe vorkommt (zum Beispiel A, B, A), wird als ein Teil gerechnet: ein Mittelwert, ein σ̂ und eine Zeile in der Tabelle. Die Trennlinien liegen dann nach den Stückzahlen der Teile in der Reihenfolge ihres ersten Auftretens, nicht an den Zeilen, an denen das Teil wechselt; bei A×4, B×4, A×4 steht eine Linie nach Punkt 8, die nach Punkt 4 fehlt. Wer je Serie getrennt rechnen und richtige Linien sehen will, benennt die Serien eigens (zum Beispiel A-1 und A-2)."
+          "content": "Ein Teil, das an mehreren Stellen der Reihe vorkommt (zum Beispiel A, B, A), wird als ein Teil gerechnet: ein Mittelwert, ein σ̂ und eine Zeile in der Tabelle. Die Trennlinien stehen an jedem Wechsel des Teils, bei A×4, B×4, A×4 also nach Punkt 4 und nach Punkt 8. Wer je Serie getrennt rechnen will, benennt die Serien eigens (zum Beispiel A-1 und A-2)."
         },
         {
           "type": "definition",
           "term": "Bezug ist der Mittelwert des Teils, nicht der Sollwert",
-          "content": "Das Modul zentriert nicht auf einen Nennwert, sondern auf den Mittelwert der eigenen Werte jedes Teils, und teilt durch dessen eigenes σ̂. Liegt ein ganzes Teil neben seinem Sollwert, zeigt die Karte das nicht; sie meldet nur Abweichungen innerhalb eines Teils. Die Beschreibung des mitgelieferten Beispiels spricht von Nominal-Zentrierung und σ ≈ 0,05; gerechnet wird aber je Teil mit eigenem Mittelwert und σ̂ (dort etwa 0,024, 0,040 und 0,075). Die Z-Karte des Beispiels zeigt ein Signal an Beobachtung 8."
+          "content": "Das Modul zentriert nicht auf einen Nennwert, sondern auf den Mittelwert der eigenen Werte jedes Teils, und teilt durch dessen eigenes σ̂. Liegt ein ganzes Teil neben seinem Sollwert, zeigt die Karte das nicht; sie meldet nur Abweichungen innerhalb eines Teils."
         },
         {
           "type": "definition",

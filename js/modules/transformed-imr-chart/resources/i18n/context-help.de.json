@@ -13,6 +13,9 @@
     "chart": {
       "help": "Die Einstellungen aus dem Diagramm-Editor der Regelkarte (Titel, Achsentitel, Schriftgrößen, Hintergrund, Bezugslinien, Punktfarbe, -symbol, -größe und -rand der Reihe); leer, solange nichts geändert ist."
     },
+    "mrChart": {
+      "help": "Die Einstellungen aus dem Diagramm-Editor der MR-Karte, wie bei chart; leer, solange nichts geändert wurde."
+    },
     "exampleWorksheetId": {
       "help": "Die id des Beispielblatts, aus dem dieses Modul geladen wurde; leer, wenn es nicht aus einem Beispiel stammt."
     },
@@ -35,7 +38,7 @@
   },
   "asyncTasks": {
     "analysis": {
-      "help": "Rechnet die transformierte Einzelwertkarte aus der Messwertspalte und dem λ-Modus; läuft von selbst nach jeder Änderung an Spalte, λ-Modus oder, im Modus 'manual', an lambdaManual und nach Änderungen im Arbeitsblatt (zusammengefasst, 120 ms Verzögerung). Der Wert ist { result, points, error, message }: result das Ergebnis (jede Kennzahl unter keys einzeln beschrieben), points je verwerteter Zahl eine Zeile { transformed, signal } in Datenfolge. Ohne Spalte, bei einer gelöschten Spalte oder mit weniger als 5 Zahlen ist result null, points leer und error null. Ist ein Wert kleiner oder gleich 0, nennt error den Grund 'errPositiveOnly'; scheitert die Rechnung (auch bei nicht endlichen transformierten Werten oder Grenzen), 'errCompute'. message ist dann der Text der Fehlermeldung in der Sprache der Oberfläche, sonst null."
+      "help": "Rechnet die transformierte Einzelwertkarte aus der Messwertspalte und dem λ-Modus; läuft von selbst nach jeder Änderung an Spalte, λ-Modus oder, im Modus 'manual', an lambdaManual und nach Änderungen im Arbeitsblatt (zusammengefasst, 120 ms Verzögerung). Der Wert ist { result, points, error, message }: result das Ergebnis (jede Kennzahl unter keys einzeln beschrieben), points je verwerteter Zahl eine Zeile { transformed, mr, signal, signalMR } in Datenfolge. Ohne Spalte, bei einer gelöschten Spalte oder mit weniger als 5 Zahlen ist result null, points leer und error null. Ist ein Wert kleiner oder gleich 0, nennt error den Grund 'errPositiveOnly'; scheitert die Rechnung (auch bei nicht endlichen transformierten Werten oder Grenzen), 'errCompute'. message ist dann der Text der Fehlermeldung in der Sprache der Oberfläche, sonst null."
     }
   },
   "types": {
@@ -46,7 +49,8 @@
       "i": "Die Einzelwertkarte auf der transformierten Skala y: Mittellinie, obere und untere Eingriffsgrenze und Streuung σ̂. Das sind die Werte der Spalte „transformiert (y)“ in der Tabelle.",
       "iOriginal": "Dieselben Grenzen der Einzelwertkarte, zurück auf die Originalskala gerechnet: x = (λ·y + 1)^(1/λ), bei der Log-Transformation x = e^y. Sie liegen nicht symmetrisch um die Mittellinie. Ein Wert fehlt (leer, in der Tabelle „–“), wenn λ·y + 1 ≤ 0 ist, die Rücktransformation dort also nicht definiert ist; das trifft typischerweise die untere Grenze bei λ > 0.",
       "mr": "Die Karte der gleitenden Spannweiten der transformierten Werte: Mittellinie MR̄ (Mittel der Beträge |yᵢ − yᵢ₋₁| aufeinanderfolgender Werte), obere Eingriffsgrenze 3,267 · MR̄, untere 0. Es gibt sie nur auf der transformierten Skala.",
-      "signals": "Nummern (gezählt ab 0 unter den verwerteten Zahlen) der Punkte, deren transformierter Wert über der UCL oder unter der LCL der Einzelwertkarte liegt. Die Kachel „Signale“ zeigt ihre Anzahl."
+      "signals": "Nummern (gezählt ab 0 unter den verwerteten Zahlen) der Punkte, deren transformierter Wert über der UCL oder unter der LCL der Einzelwertkarte liegt. Zonen-, Lauf- und Trendregeln werden nicht geprüft. Die Kachel „Signale“ zählt diese und die Signale der MR-Karte zusammen.",
+      "signalsMR": "Nummern (gezählt ab 0 unter den verwerteten Zahlen, ab der zweiten) der Punkte, deren gleitende Spannweite über der oberen Grenze der MR-Karte liegt."
     },
     "IndividualLimits": {
       "cl": "Mittellinie der Einzelwertkarte auf der transformierten Skala: der Mittelwert ȳ aller transformierten Werte (Kachel CL (y)). Die Unterzeile der Kachel zeigt die Streuung σ̂.",
@@ -61,7 +65,9 @@
     },
     "Point": {
       "transformed": "Der transformierte Wert y einer verwerteten Zahl, in der Reihenfolge der Spalte; so wird er gezeichnet.",
-      "signal": "Wahr, wenn der transformierte Wert über der UCL oder unter der LCL der Einzelwertkarte liegt."
+      "mr": "Die gleitende Spannweite |yᵢ − yᵢ₋₁| zum vorigen transformierten Wert, gezeichnet in der MR-Karte; in der ersten Zeile ohne Wert.",
+      "signal": "Wahr, wenn der transformierte Wert über der UCL oder unter der LCL der Einzelwertkarte liegt.",
+      "signalMR": "Wahr, wenn die gleitende Spannweite über der oberen Grenze der MR-Karte liegt."
     }
   }
 }

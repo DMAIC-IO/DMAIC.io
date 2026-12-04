@@ -79,7 +79,7 @@ const LEGACY_RESULT = {
   i: { cl: 3.611341686152775, ucl: 6.880092160823472, lcl: 0.3425912114820777, sigma: 1.0895834915568992 },
   mr: { cl: 1.229050178476182, ucl: 4.015306933081686, lcl: 0 },
   iOriginal: { cl: 13.110066936701209, ucl: 54.73817719553579, lcl: 1.3891713921762856 },
-  signals: [23],
+  signals: [23], signalsMR: [23],
 };
 
 /** `read().result` der Altform für das Beispiel im Modus `auto`. */
@@ -88,7 +88,7 @@ const EXAMPLE_AUTO_RESULT = {
   i: { cl: 3.6587076170624835, ucl: 6.671647655761603, lcl: 0.6457675783633636, sigma: 1.00431334623304 },
   mr: { cl: 1.132865454550869, ucl: 3.7010714400176887, lcl: 0 },
   iOriginal: { cl: 10.543116638978987, ucl: 31.23115655832991, lcl: 1.7899825322494618 },
-  signals: [],
+  signals: [], signalsMR: [2, 20],
 };
 
 /** `read().result` der Altform für das Beispiel im Modus `manual`, λ = 0,5. */
@@ -97,7 +97,7 @@ const EXAMPLE_MANUAL_RESULT = {
   i: { cl: 4.538510328562812, ucl: 8.824247748251015, lcl: 0.25277290887460957, sigma: 1.4285791398960674 },
   mr: { cl: 1.611437269802764, ucl: 5.26456556044563, lcl: 0 },
   iOriginal: { cl: 10.688029329180644, ucl: 29.291084828879292, lcl: 1.2687464447398424 },
-  signals: [],
+  signals: [], signalsMR: [2, 20],
 };
 
 const SHEET = (cols = [{ id: 'c0', name: 'Standzeit', values: STANDZEIT }, { id: 'c1', name: 'Beispiel', values: EXAMPLE }]) => ({
@@ -173,7 +173,7 @@ async function mount(model, { sheet = SHEET(), chartEdits = {} } = {}) {
   return {
     states, charts, container, chartEdits, vm,
     /** Die Konfiguration, die das Diagramm zuletzt zeigt. */
-    shown: () => charts.at(-1)?.config ?? null,
+    shown: () => charts.filter((c) => c.el.closest('[data-ref="plot"]')).at(-1)?.config ?? null,
     q: (sel) => container.querySelector(sel),
     qa: (sel) => [...container.querySelectorAll(sel)],
   };
@@ -210,7 +210,7 @@ suite('transformed-imr-chart: Viewmodel im Browser', () => {
     assertDeepClose(plain(vm.result), LEGACY_RESULT);
     assertDeepEqual(plain(vm.kpi), {
       lambdaText: '0,250', lambdaLabel: 'λ (manuell)', clText: '3,611', sigmaText: 'σ̂ = 1,090',
-      signals: 1, signalsSub: 'von 30 Datenpunkten', signalsClass: 'dmike-kpi--bad',
+      signals: 2, signalsSub: 'von 30 Datenpunkten', signalsClass: 'dmike-kpi--bad',
     });
     assertDeepEqual(plain(vm.badge), { text: tr('unstable', { count: 1 }), cls: 'timr__badge--unstable', stable: false, unstable: true });
     assertDeepEqual(plain(vm.limitRows), [
@@ -231,7 +231,7 @@ suite('transformed-imr-chart: Viewmodel im Browser', () => {
     assertEqual(vm.legacyEditKey, 'control-chart');
     // Vorlage: drei Kacheln in alter Reihenfolge, Kopfzeile mit Warn-Icon, ein Diagramm, drei Grenzzeilen.
     assertEqual(h.qa('[data-ref="stats-bar"] .dmike-kpi').length, 3);
-    assertDeepEqual(h.qa('.dmike-kpi-value').map(text), ['0,250', '3,611', '1']);
+    assertDeepEqual(h.qa('.dmike-kpi-value').map(text), ['0,250', '3,611', '2']);
     assertDeepEqual(h.qa('.dmike-kpi-label').map(text), ['λ (manuell)', 'CL (y)', tr('statSignals')]);
     assertDeepEqual(h.qa('.dmike-kpi-sub').map(text), [tr('boxCoxLabel'), 'σ̂ = 1,090', 'von 30 Datenpunkten']);
     assertDeepEqual(h.qa('.dmike-kpi-label').map((el) => el.getAttribute('data-help-key')), [
@@ -240,10 +240,13 @@ suite('transformed-imr-chart: Viewmodel im Browser', () => {
     assertTrue(h.qa('.dmike-kpi')[2].classList.contains('dmike-kpi--bad'), 'Klasse der dritten Kachel');
     assertEqual(text(h.q('.timr__chart-title')), 'Box-Cox I — Standzeit (λ = 0,25)');
     assertTrue(h.q('.timr__badge').classList.contains('timr__badge--unstable'), 'Klasse des Abzeichens');
-    assertEqual(h.qa('.timr__badge [data-icon="status.warning"]').length, 1);
+    assertEqual(text(h.qa('.timr__chart-title')[1]), 'Box-Cox MR — Standzeit (λ = 0,25)');
+    assertEqual(h.qa('.timr__badge [data-icon="status.warning"]').length, 2);
     assertEqual(h.qa('.timr__badge [data-icon="status.ok"]').length, 0);
-    assertEqual(h.charts.length, 1);
+    assertEqual(h.charts.length, 2);
     assertEqual(h.charts[0].type, 'control-chart');
+    assertTrue(h.charts[1].el.closest('[data-ref="mr-plot"]') !== null, 'MR chart not in its host');
+    assertDeepEqual([...h.charts[1].config.violationIndices], [23]);
     assertTrue(h.charts[0].el.closest('[data-ref="plot"]') !== null, 'Diagramm nicht im Wirt');
     assertEqual(h.shown().showZones, true);
     assertDeepEqual([...h.shown().violationIndices], [23]);
@@ -280,7 +283,7 @@ suite('transformed-imr-chart: Viewmodel im Browser', () => {
     const out = vm.read();
     assertDeepClose(plain(out.asyncTasks.analysis.value.result), LEGACY_RESULT);
     assertEqual(out.asyncTasks.analysis.value.points.length, 30);
-    assertDeepEqual(plain(out.asyncTasks.analysis.value.points[23]), { transformed: points[23].transformed, signal: true });
+    assertDeepEqual(plain(out.asyncTasks.analysis.value.points[23]), { transformed: points[23].transformed, signal: true, mr: points[23].mr, signalMR: true });
     assertEqual(out.asyncTasks.analysis.value.error, null);
     assertDeepEqual(plain(out.activeParams), ['lambdaMode', 'lambdaManual']);
     assertDeepEqual(plain(out.activeColumnSlots), ['columnRef']);
@@ -292,9 +295,10 @@ suite('transformed-imr-chart: Viewmodel im Browser', () => {
     assertDeepClose(plain(vm.result), EXAMPLE_AUTO_RESULT);
     assertEqual(vm.kpi.lambdaText, '0,350');
     assertEqual(vm.kpi.lambdaLabel, 'λ (auto)');
-    assertEqual(vm.kpi.signalsClass, 'dmike-kpi--good');
+    assertEqual(vm.kpi.signalsClass, 'dmike-kpi--bad', 'two MR signals');
     assertDeepEqual(plain(vm.badge), { text: tr('stable'), cls: 'timr__badge--stable', stable: true, unstable: false });
     assertEqual(h.qa('.timr__badge [data-icon="status.ok"]').length, 1);
+    assertEqual(vm.mrBadge.text, tr('unstable', { count: 2 }));
     assertEqual(vm.chartTitle, 'Box-Cox I — Beispiel (λ = 0,35)');
     assertEqual(vm.autoLambda, 0.35);
     assertEqual(vm.lambdaShownText, '0,35');
@@ -319,6 +323,7 @@ suite('transformed-imr-chart: Viewmodel im Browser', () => {
     assertDeepEqual(vm.limitRows, []);
     assertEqual(vm.limitsTableExport(), null);
     assertEqual(vm.plot, null);
+    assertEqual(vm.mrPlot, null);
     assertEqual(vm.chartTitle, '');
     assertEqual(vm.errorText, '');
     assertDeepEqual(plain(taskValue(vm)), { result: null, points: [], error: null, message: null });
@@ -499,16 +504,16 @@ suite('transformed-imr-chart: Viewmodel im Browser', () => {
     assertEqual(h.shown().bgColor, '#eef6ff');
     assertEqual(h.shown().yLabel, 'y (Box-Cox)');
     assertDeepClose(plain(vm.result), LEGACY_RESULT);
-    assertDeepEqual(h.qa('.dmike-kpi-value').map(text), ['0,250', '3,611', '1']);
+    assertDeepEqual(h.qa('.dmike-kpi-value').map(text), ['0,250', '3,611', '2']);
     assertEqual(h.q('[data-ref="lambda-manual"]').value, '0,25');
     assertEqual(h.q('[data-ref="lambda-mode"]').value, 'manual');
     assertEqual(mod.historyCan('undo'), false);
     // Eine Zeichenfläche und ein Diagramm, auch nach erneutem Öffnen des gespeicherten Stands.
     assertEqual(h.qa('[data-ref="plot"]').length, 1);
-    assertEqual(h.charts.length, 1, 'mehr als ein Diagramm');
+    assertEqual(h.charts.length, 2, 'mehr als ein Diagramm je Karte');
     const again = await mount(plain(h.states[INST]), { chartEdits: h.chartEdits });
     assertEqual(again.qa('[data-ref="plot"]').length, 1);
-    assertEqual(again.charts.length, 1, 'mehr als ein Diagramm nach dem Neuöffnen');
+    assertEqual(again.charts.length, 2, 'mehr als ein Diagramm nach dem Neuöffnen');
     assertEqual(again.shown().title, 'Legacy');
     assertEqual(again.vm().model.chart.yLabel, 'y (Box-Cox)');
     assertEqual(mod.historyCan('undo'), false);

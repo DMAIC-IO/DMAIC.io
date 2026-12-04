@@ -3,15 +3,20 @@
  *
  * Die Beispiele `spc-time-weighted-ewma` und `spc-time-weighted-cusum` liegen
  * samt Arbeitsblatt `spc-time-weighted-drift` in der Modulablage, laden ohne
- * Reparatur, und `derived.result` gleicht dem `read().result` der Altform für
- * dasselbe Beispiel (Literale aus `analyze.test.js`).
+ * Reparatur und liefern das in der Beschreibung genannte Ergebnis.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue, assertDeepClose } from '../../test-utils.js';
 import { rewriteColumnRefs } from '../../../js/core/model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
 import { State } from '../../../js/modules/time-weighted-chart/domain/model.js';
 import { storedSource } from '../../helpers/stored-source.js';
-import { EXAMPLE_EWMA_RESULT, EXAMPLE_CUSUM_RESULT } from './analyze.test.js';
+import { EXAMPLE_CUSUM_RESULT } from './analyze.test.js';
+
+/** Reference values: NumPy EWMA with target and MR̄/1.128 of the first 30 values. */
+const EWMA_RESULT = {
+  chartType: 'ewma', n: 60, target: 10.000310000000002, sigma: 0.11002384446074835, lambda: 0.2, L: 3,
+  cl: 10.000310000000002, sigmaSteady: 0.11002384446074835 / 3, signals: [49, 50, 52, 53, 54, 55, 56, 57, 58, 59],
+};
 
 const BASE = '../../../js/modules/time-weighted-chart/resources/examples/';
 const T = (k) => k;
@@ -55,22 +60,22 @@ suite('time-weighted-chart: Beispiele', () => {
     }
   });
 
-  test('spc-time-weighted-ewma: lädt ohne Reparatur, Ergebnis wie in der Altform', async () => {
+  test('spc-time-weighted-ewma: lädt ohne Reparatur, Signale ab Punkt 50', async () => {
     const { data, model, src } = await loadExample('spc-time-weighted-ewma');
-    assertDeepEqual(Object.keys(data).sort(), ['_schema', 'columnRef', 'params']);
+    assertDeepEqual(Object.keys(data).sort(), ['_schema', 'baselineCount', 'columnRef', 'params']);
     assertEqual(model.chartTypeId, 'ewma');
     assertDeepEqual(plain(model.columnRef), REF);
     assertEqual(model.sigmaMethod, 'mr');
-    assertEqual(model.baselineCount, null);
+    assertEqual(model.baselineCount, 30);
     assertEqual(model.targetOverride, null);
     assertEqual(model.sigmaOverride, null);
     assertDeepEqual(plain(model.params), PARAMS);
     assertEqual(model.exampleWorksheetId, null);
     assertDeepEqual(plain(model.charts), {});
     const { result, points } = evaluateDerived(model, src, undefined, T);
-    assertDeepClose(plain(result), EXAMPLE_EWMA_RESULT);
+    assertDeepClose(plain(result), EWMA_RESULT);
     assertEqual(points.length, 60);
-    assertDeepEqual(points.flatMap((p, i) => (p.signal ? [i] : [])), EXAMPLE_EWMA_RESULT.signals);
+    assertDeepEqual(points.flatMap((p, i) => (p.signal ? [i] : [])), EWMA_RESULT.signals);
   });
 
   test('spc-time-weighted-cusum: lädt ohne Reparatur, Ergebnis wie in der Altform', async () => {

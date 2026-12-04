@@ -70,12 +70,12 @@ export function fmt(v, lang) {
 }
 
 /**
- * Die drei Kacheln der KPI-Leiste.
+ * Die drei Kacheln der KPI-Leiste; die dritte zählt die Signale beider Karten.
  * @param {Result} r @param {Translate} t @param {string} lang
  * @returns {{ lambdaText: string, lambdaLabel: string, clText: string, sigmaText: string, signals: number, signalsSub: string, signalsClass: string }}
  */
 export function kpiOf(r, t, lang) {
-  const signals = r.signals.length;
+  const signals = r.signals.length + r.signalsMR.length;
   return {
     lambdaText: fmt(r.lambda, lang),
     lambdaLabel: `${t('lambdaLabel')} ${t(r.lambdaAuto ? 'lambdaAutoTag' : 'lambdaManualTag')}`,
@@ -89,11 +89,10 @@ export function kpiOf(r, t, lang) {
 
 /**
  * Das Abzeichen in der Kopfzeile: stabil ohne Signal, sonst die Zahl der Signale.
- * @param {Result} r @param {Translate} t
+ * @param {number} count Signale der Karte @param {Translate} t
  * @returns {{ text: string, cls: string, stable: boolean, unstable: boolean }}
  */
-export function badgeOf(r, t) {
-  const count = r.signals.length;
+export function badgeOf(count, t) {
   const stable = count === 0;
   return {
     text: stable ? t('stable') : t('unstable', { count }),
@@ -118,10 +117,11 @@ export function limitRowsOf(r, t, lang) {
  * Kopfzeile des Diagrammabschnitts: Spaltenname und λ in der Sprache der
  * Oberfläche, ohne feste Stellen.
  * @param {Result} r @param {string} col @param {Translate} t @param {string} lang
+ * @param {'chartTitle'|'chartTitleMr'} [key] Textschlüssel der Karte
  * @returns {string}
  */
-export function chartTitleOf(r, col, t, lang) {
-  return t('chartTitle', { col, lambda: formatNumber(r.lambda, lang) });
+export function chartTitleOf(r, col, t, lang, key = 'chartTitle') {
+  return t(key, { col, lambda: formatNumber(r.lambda, lang) });
 }
 
 /**
@@ -147,5 +147,26 @@ export function chartConfig(r, points, t) {
     usl: null,
     lsl: null,
     showZones: true,
+  };
+}
+
+/**
+ * Konfiguration der MR-Karte: die gleitenden Spannweiten der transformierten
+ * Werte (ohne Wert in der ersten Zeile) mit ihren Grenzen, ohne Zonen.
+ * @param {Result} r @param {Point[]} points @param {Translate} t
+ * @returns {object}
+ */
+export function mrChartConfig(r, points, t) {
+  const { cl, ucl, lcl } = r.mr;
+  return {
+    ...chartConfig(r, points, t),
+    yLabel: t('yLabelMr'),
+    values: points.map((p) => p.mr),
+    cl: [cl],
+    ucl: [ucl],
+    lcl: [lcl],
+    sigma: [(Number(ucl) - Number(cl)) / 3],
+    violationIndices: [...r.signalsMR],
+    showZones: false,
   };
 }

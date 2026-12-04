@@ -96,7 +96,7 @@ export function badgeOf(count, t) {
 /**
  * Konfiguration des Regelkarten-Widgets für eine Teilkarte. z-Karte: die
  * z-Werte, CL 0, UCL 3, LCL −3, σ 1, mit Zonen. MR-Karte: die gleitenden
- * Spannweiten der z-Werte (ohne Wert in der ersten Zeile), MR̄, UCL und LCL
+ * Spannweiten der z-Werte (ohne Wert in der ersten Zeile und an Teilen ohne Streuung), MR̄, UCL und LCL
  * der MR-Karte, σ als ein Drittel des Abstands UCL − MR̄, ohne Zonen. Grenzen
  * als einelementige Listen, die Signale sortiert, Trennlinien zwischen den
  * Teilen in beiden Karten gleich. Farben sind Vorgaben des Typs.

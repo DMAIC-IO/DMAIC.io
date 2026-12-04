@@ -32,7 +32,7 @@ suite('transformed-imr-chart: Model — Schema und Vorgaben', () => {
 
   test('Felder und Ansicht', () => {
     assertDeepEqual(Object.keys(State.schema.fields).sort(), ['columnRef', 'lambdaManual', 'lambdaMode']);
-    assertDeepEqual(Object.keys(State.schema.view).sort(), ['chart', 'exampleWorksheetId']);
+    assertDeepEqual(Object.keys(State.schema.view).sort(), ['chart', 'exampleWorksheetId', 'mrChart']);
     assertEqual(State.schema.view.chart.kind, controlChart.edits().kind);
   });
 

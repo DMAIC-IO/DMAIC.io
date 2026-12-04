@@ -20,10 +20,10 @@
       "help": "The computed result, each figure described individually under keys; empty without one of the columns, with a deleted column, with fewer than 4 usable pairs of measurement and part or when the computation fails (the interface then shows “Computation failed.”)."
     },
     "points": {
-      "help": "One row per usable pair in data order with the z value, the moving range of the z values (without a value in the first row) and one flag each telling whether the point is a signal on the Z chart and on the MR chart. Empty without a result. read({ fields: ['points'] }) returns them in full."
+      "help": "One row per usable pair in data order with the z value, the moving range of the z values (without a value in the first row and at parts without spread) and one flag each telling whether the point is a signal on the Z chart and on the MR chart. Empty without a result. read({ fields: ['points'] }) returns them in full."
     },
     "warningMsg": {
-      "help": "The notice above the charts, as the interface shows it: measurements from parts without spread (a single value or all values equal, σ̂ = 0) could not be standardised and enter both charts at z = 0. Empty when there are no such values or there is no result."
+      "help": "The notice above the charts, as the interface shows it: measurements from parts without spread (a single value or all values equal, σ̂ = 0) could not be standardised and are drawn at z = 0 on the Z chart; they do not enter the MR chart and its limits. Empty when there are no such values or there is no result."
     },
     "activeColumnSlots": {
       "help": "The column fields that are currently in effect: valuesRef and groupsRef."
@@ -32,10 +32,10 @@
   "types": {
     "Result": {
       "n": "Number of usable pairs of measurement and part; rows with an empty or non-numeric measurement or an empty part are already removed. A result exists from 4 pairs on. The numbers of the signal points count these pairs from 0, not the worksheet rows. The sub-lines of the Parts and Signals tiles show this number.",
-      "skipped": "Number of measurements that could not be standardised because their part has no spread (σ̂ = 0: a single value or all values equal). They are drawn at z = 0 and so also enter the moving ranges and the limits of the MR chart; the interface warns about it.",
+      "skipped": "Number of measurements that could not be standardised because their part has no spread (σ̂ = 0: a single value or all values equal). They are drawn at z = 0 on the Z chart and do not enter the moving ranges and the limits of the MR chart; the interface points this out.",
       "groups": "The figures per part, in the order in which the parts first occur; this is the table below the charts. The Parts tile shows their count, its sub-line the number of measurements.",
       "z": "The limits of the Z chart: center line 0, upper limit +3, lower −3. Each value is standardised within its part to z = (x − x̄)/σ̂, with the mean x̄ and spread σ̂ of the part; for a stable process z is then approximately standard normal.",
-      "mr": "The limits of the MR chart of the z values: center line MR̄ (mean of the absolute differences |zᵢ − zᵢ₋₁| of consecutive values, also across a change of part), upper limit 3.267 · MR̄, lower 0. The MR̄ (z) tile shows the center line, its sub-line the upper limit (UCL_MR).",
+      "mr": "The limits of the MR chart of the z values: center line MR̄ (mean of the absolute differences |zᵢ − zᵢ₋₁| of consecutive values, also across a change of part, leaving out parts without spread), upper limit 3.267 · MR̄, lower 0. The MR̄ (z) tile shows the center line, its sub-line the upper limit (UCL_MR).",
       "signalsZ": "Numbers (counted from 0 among the usable pairs) of the points whose z value lies strictly above +3 or below −3. The Signals tile counts these together with the signals of the MR chart, its sub-line shows the number of data points.",
       "signalsMR": "Numbers (counted from 0 among the usable pairs, from the second point on) of the points whose moving range of the z values lies strictly above the upper limit of the MR chart (UCL_MR)."
     },
@@ -53,7 +53,7 @@
     },
     "Point": {
       "z": "The standardised value z = (x − x̄)/σ̂ with the mean and σ̂ of its part; 0 for parts without spread.",
-      "mr": "The moving range |zᵢ − zᵢ₋₁| to the previous pair, also across a change of part; without a value in the first row.",
+      "mr": "The moving range |zᵢ − zᵢ₋₁| to the previous pair, also across a change of part; without a value in the first row and when one of the two pairs is from a part without spread.",
       "signalZ": "True when the z value lies strictly above +3 or below −3.",
       "signalMR": "True when the moving range lies strictly above the upper limit of the MR chart."
     }

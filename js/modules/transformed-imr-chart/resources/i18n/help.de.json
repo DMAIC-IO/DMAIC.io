@@ -16,7 +16,7 @@
         {
           "type": "definition",
           "term": "Karte und Grenzen",
-          "content": "Die Karte plottet auf der transformierten Skala — dort sind UCL/LCL und Zonen statistisch sinnvoll. Die Tabelle zeigt Grenzen auf beiden Skalen, damit Operatoren Grenzwerte in den Originaleinheiten ablesen können."
+          "content": "Beide Karten, Einzelwerte und gleitende Spannweiten (MR), plotten auf der transformierten Skala — dort sind UCL/LCL und Zonen statistisch sinnvoll. Ein Signal ist nur ein Punkt außerhalb der Grenzen; die Zonen helfen beim Ablesen, Zonen-, Lauf- und Trendregeln prüft das Modul nicht. Die Tabelle zeigt die Grenzen der Einzelwertkarte auf beiden Skalen, damit Operatoren Grenzwerte in den Originaleinheiten ablesen können."
         },
         {
           "type": "paragraph",
@@ -40,7 +40,7 @@
         {
           "type": "definition",
           "term": "λ ändert sich mit jedem neuen Punkt",
-          "content": "Im Live-Modus passt sich λ an neue Daten an. Für Phase-II-Monitoring λ einfrieren (manueller Modus mit dem Phase-I-λ)."
+          "content": "Im Auto-Modus passt sich λ an neue Daten an. Für die laufende Überwachung λ festhalten: Der Wechsel auf „manuell“ übernimmt das geschätzte λ. Mittellinie und Grenzen rechnet das Modul weiter aus allen Werten der Spalte; eine getrennte Referenzphase (Phase I) gibt es hier nicht."
         }
       ]
     }

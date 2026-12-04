@@ -44,7 +44,7 @@ suite('short-run-chart: Presenter', () => {
     const en = await translator('en');
     const de = await translator('de');
     assertDeepEqual(plain(kpiOf(LEGACY, en, 'en')), {
-      groups: 3, totalText: '20 values', mrBarText: '1.054', uclMrText: 'UCL_MR 3.444', signals: 3,
+      groups: 3, totalText: '20 values', mrBarText: '1.080', uclMrText: 'UCL_MR 3.528', signals: 3,
       ofText: 'of 20 data points', signalsClass: 'dmike-kpi--bad',
     });
     assertDeepEqual(plain(kpiOf(EXAMPLE, de, 'de')), {
@@ -118,7 +118,8 @@ suite('short-run-chart: Presenter', () => {
     assertEqual(c.yLabel, 'MR (z)');
     assertEqual(c.values.length, 20);
     assertEqual(c.values[0], null);
-    assertTrue(c.values.slice(1).every((v) => Number.isFinite(v)), 'MR nicht endlich');
+    assertEqual(c.values[19], null, 'part without spread');
+    assertTrue(c.values.slice(1, 19).every((v) => Number.isFinite(v)), 'MR nicht endlich');
     assertDeepEqual(c.cl, [LEGACY_RESULT.mr.cl]);
     assertDeepEqual(c.ucl, [LEGACY_RESULT.mr.ucl]);
     assertDeepEqual(c.lcl, [0]);

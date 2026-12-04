@@ -7,7 +7,7 @@
   "chartType": "Chart Type",
   "type_g": "g chart (opportunities between events)",
   "type_t": "t chart (time between events)",
-  "typeHint_g": "Geometrically distributed count of units between two events.",
+  "typeHint_g": "Geometrically distributed count of units between two events. Signals unusually long gaps, not clusters (LCL = 0).",
   "typeHint_t": "Time span between events with the Nelson power transform.",
   "sectionData": "Data Source",
   "dataColumn": "Values Column",

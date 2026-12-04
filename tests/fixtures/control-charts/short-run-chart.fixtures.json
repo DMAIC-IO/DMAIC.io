@@ -68,6 +68,29 @@
       }
     },
     {
+      "id": "src_constant_part",
+      "tier": "edge",
+      "description": "Constant part K between two runs of part A — its values have no z and stay out of the MR limits",
+      "reference": "NumPy: constant part as missing values, nanmean of |diff(z)|",
+      "inputs": {
+        "mode": "z-mr",
+        "values": [10, 10.2, 10.1, 10.3, 5, 5, 5, 10.1, 10.4, 10.2, 10],
+        "groups": ["A", "A", "A", "A", "K", "K", "K", "A", "A", "A", "A"]
+      },
+      "tolerance_override": "spc_constants",
+      "expected": {
+        "z.cl": 0,
+        "z.ucl": 3,
+        "z.lcl": -3,
+        "mr.cl": 1.128,
+        "mr.ucl": 3.685176,
+        "mr.lcl": 0,
+        "signal_count": 0,
+        "group_count": 2,
+        "skipped": 3
+      }
+    },
+    {
       "id": "src_edge_single_group",
       "tier": "edge",
       "description": "edge tier",

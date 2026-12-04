@@ -78,6 +78,23 @@
           <div class="timr__plot-wrap" data-ref="plot" x-widget="control-chart" x-widget-config="plot" x-widget-value="model.chart" x-widget-legacy-edit-key="legacyEditKey"></div>
         </div>
       </template>
+      <template x-if="hasResult">
+        <div class="timr__chart-section">
+          <div class="timr__chart-header">
+            <span class="timr__chart-title" x-text="mrChartTitle"></span>
+            <span class="timr__badge" :class="mrBadge.cls">
+              <template x-if="mrBadge.stable">
+                <span class="icon icon--sm icon--text" data-icon="status.ok" aria-hidden="true"></span>
+              </template>
+              <template x-if="mrBadge.unstable">
+                <span class="icon icon--sm icon--text" data-icon="status.warning" aria-hidden="true"></span>
+              </template>
+              <span x-text="mrBadge.text"></span>
+            </span>
+          </div>
+          <div class="timr__plot-wrap" data-ref="mr-plot" x-widget="control-chart" x-widget-config="mrPlot" x-widget-value="model.mrChart"></div>
+        </div>
+      </template>
     </div>
     <div data-ref="limits-wrap" x-table-export="limitsTableExport">
       <template x-if="hasResult">

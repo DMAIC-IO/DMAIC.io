@@ -3,8 +3,8 @@
  *
  * Gespeichert werden die Messwertspalte, die Art, λ zu bestimmen
  * (`lambdaMode`), und das vorgegebene λ (`lambdaManual`, wirkt nur im Modus
- * `manual`). Ansicht: die Editor-Einstellungen des Diagramms und das
- * Beispielblatt. Gerechnet wird nicht hier: Ergebnis und Punkte liefert der
+ * `manual`). Ansicht: die Editor-Einstellungen der Einzelwertkarte
+ * (`chart`) und der MR-Karte (`mrChart`) und das Beispielblatt. Gerechnet wird nicht hier: Ergebnis und Punkte liefert der
  * auto-Task `analysis` des Viewmodels (`analyze.js`, die Schätzung von λ ist
  * zu teuer für eine Ableitung).
  */
@@ -26,6 +26,7 @@ export const State = defineModel({
   view: {
     exampleWorksheetId: text({ nullable: true }),
     chart: controlChart.edits(),
+    mrChart: controlChart.edits(),
   },
   derived: {
     /**

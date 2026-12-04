@@ -28,6 +28,7 @@ export const MIN_VALUES = 5;
  * @property {Limits} mr  Karte der gleitenden Spannweiten, transformiert
  * @property {Limits} iOriginal  Einzelwertkarte, zurücktransformiert
  * @property {number[]} signals  Signalpunkte der Einzelwertkarte
+ * @property {number[]} signalsMR  Signalpunkte der MR-Karte
  */
 
 /**
@@ -49,7 +50,9 @@ export const MIN_VALUES = 5;
  * Ein verwerteter Wert in Datenfolge.
  * @typedef {object} Point
  * @property {number|null} transformed  der transformierte Wert
+ * @property {number|null} mr  gleitende Spannweite der transformierten Werte; in der ersten Zeile ohne Wert
  * @property {boolean} signal  außerhalb der Grenzen der Einzelwertkarte
+ * @property {boolean} signalMR  über der oberen Grenze der MR-Karte
  */
 
 /**
@@ -156,7 +159,7 @@ function compute(values, lambda) {
     return { status: 'error', reason: 'errCompute' };
   }
   const { cl, ucl, lcl } = fit.iLimits;
-  if (!fit.transformed.every(finite) || ![cl, ucl, lcl].every(finite)) {
+  if (!fit.transformed.every(finite) || ![cl, ucl, lcl, fit.mrLimits.ucl].every(finite)) {
     console.warn('transformed-imr-chart: nicht endliche transformierte Werte oder Grenzen', { lambda: fit.lambda, cl, ucl, lcl });
     return { status: 'error', reason: 'errCompute' };
   }
@@ -187,6 +190,7 @@ export function resultOf(analysis) {
     mr: limits(r.mrLimits, ['cl', 'ucl', 'lcl']),
     iOriginal: limits(r.iLimitsOriginal, ['cl', 'ucl', 'lcl']),
     signals: [...r.signalsI],
+    signalsMR: [...r.signalsMR],
   };
 }
 
@@ -197,7 +201,10 @@ export function resultOf(analysis) {
  */
 export function pointsOf(analysis) {
   if (analysis?.status !== 'ok') return [];
-  return /** @type {Point[]} */ (zipPoints({ transformed: analysis.fit.transformed }, { signal: analysis.fit.signalsI }).rows);
+  return /** @type {Point[]} */ (zipPoints(
+    { transformed: analysis.fit.transformed, mr: analysis.fit.mr },
+    { signal: analysis.fit.signalsI, signalMR: analysis.fit.signalsMR },
+  ).rows);
 }
 
 /**

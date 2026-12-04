@@ -83,7 +83,9 @@ export function findOptimalLambda(data) {
  * @property {{cl, ucl, lcl, sigma}} iLimits        — limits on transformed (y) scale
  * @property {{cl, ucl, lcl, sigma}} mrLimits       — MR limits on y scale
  * @property {{cl, ucl, lcl}} iLimitsOriginal       — back-transformed I limits
+ * @property {(number|null)[]} mr      — moving ranges of y, leading null
  * @property {number[]} signalsI       — indices outside transformed I limits
+ * @property {number[]} signalsMR      — indices whose moving range exceeds the MR limit
  */
 
 /**
@@ -129,10 +131,14 @@ export function computeTransformedIMR(values, options = {}) {
     if (transformed[i] > iLimits.ucl || transformed[i] < iLimits.lcl) signalsI.push(i);
   }
 
+  const mr = sub.mr.values;
+  const signalsMR = [];
+  for (let i = 1; i < mr.length; i++) if (mr[i] > mrLimits.ucl) signalsMR.push(i);
+
   return {
-    lambda, lambdaAuto, transformed,
+    lambda, lambdaAuto, transformed, mr,
     iLimits, mrLimits, iLimitsOriginal,
-    signalsI,
+    signalsI, signalsMR,
   };
 }
 

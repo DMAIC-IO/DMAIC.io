@@ -13,7 +13,7 @@
   "dataColumn": "Values Column",
   "baselineCount": "Baseline Count",
   "baselineAll": "all",
-  "baselineHint": "Number of points used to estimate target and σ (empty = all).",
+  "baselineHint": "Number of points used to estimate target and σ. Empty = all: a shift in the data then pulls both along.",
   "sectionEstimation": "Target and Spread",
   "targetOverride": "Target μ₀",
   "targetAuto": "auto",

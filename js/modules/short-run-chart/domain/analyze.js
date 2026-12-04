@@ -51,7 +51,7 @@ export const MIN_PAIRS = 4;
  * Ein verwertetes Paar in Datenfolge.
  * @typedef {object} Point
  * @property {number|null} z  standardisierter Wert
- * @property {number|null} mr  gleitende Spannweite der z-Werte; in der ersten Zeile ohne Wert
+ * @property {number|null} mr  gleitende Spannweite der z-Werte; in der ersten Zeile und an Teilen ohne Streuung ohne Wert
  * @property {boolean} signalZ  Signal der z-Karte
  * @property {boolean} signalMR  Signal der MR-Karte
  */
@@ -171,23 +171,22 @@ const finite = (v) => typeof v === 'number' && Number.isFinite(v);
 
 /**
  * Ob alle gezeichneten Zahlen endlich sind: jedes z, jede gleitende
- * Spannweite außer der führenden Lücke, Mittellinie und Grenzen der
- * MR-Karte.
+ * Spannweite (Lücken sind `null`), Mittellinie und Grenzen der MR-Karte.
  * @param {any} fit
  * @returns {boolean}
  */
 function plottable(fit) {
   return !!fit && Array.isArray(fit.z) && Array.isArray(fit.mr)
     && fit.z.every(finite)
-    && fit.mr.every((/** @type {unknown} */ v, /** @type {number} */ i) => (i === 0 ? v === null : finite(v)))
+    && fit.mr.every((/** @type {unknown} */ v, /** @type {number} */ i) => (v === null || (i > 0 && finite(v))))
     && finite(fit.mrBarZ) && finite(fit.uclMR) && finite(fit.lclMR);
 }
 
 /**
  * Die Rechnung selbst, ohne Merker, mit wählbarer Engine (Tests stubben sie,
  * um Würfe und nicht endliche Werte zu prüfen). Ein Wurf der Engine und ein
- * nicht endlicher gezeichneter Wert (jedes z, jedes MR außer der führenden
- * Lücke, MR̄ der z-Werte, UCL und LCL der MR-Karte) werden zum Grund
+ * nicht endlicher gezeichneter Wert (jedes z, jedes MR außer den
+ * Lücken, MR̄ der z-Werte, UCL und LCL der MR-Karte) werden zum Grund
  * `errCompute` (Ursache per `console.warn`). Nicht endliche Kennzahlen nur
  * eines Teils (Mittelwert, σ̂, MR̄) sind kein Fehler.
  * @param {(values: number[], groups: Array<string|number>) => any} engine
@@ -214,23 +213,17 @@ export function analyzeWith(engine, inputs) {
 }
 
 /**
- * Die Trennlinien zwischen den Teilen: die kumulierten Teilegrößen in
- * Reihenfolge des ersten Auftretens, ohne die letzte (wie die Altform). Bei
- * Teilen, die später wiederkommen, liegen sie nach Stückzahl, nicht am
- * Wechsel.
+ * Die Trennlinien zwischen den Teilen: eine an jedem Wechsel des Teils in
+ * Datenfolge, als Zahl der Punkte davor.
  * @param {Fit|null|undefined} fit
  * @returns {number[]} leer ohne Ergebnis
  */
 export function stageBoundariesOf(fit) {
   if (!fit) return [];
-  /** @type {number[]} */
-  const out = [];
-  let cumulative = 0;
-  for (let i = 0; i < fit.groups.length - 1; i++) {
-    cumulative += fit.groups[i].count;
-    out.push(cumulative);
-  }
-  return out;
+  /** @type {string[]} */
+  const part = [];
+  for (const g of fit.groups) for (const i of g.indices) part[i] = g.group;
+  return part.flatMap((g, i) => (i > 0 && g !== part[i - 1] ? [i] : []));
 }
 
 /**
@@ -261,7 +254,7 @@ export function resultOf(analysis) {
 
 /**
  * Je verwertetem Paar `{ z, mr, signalZ, signalMR }` in Datenfolge; `mr` in
- * der ersten Zeile `null`.
+ * der ersten Zeile und an Teilen ohne Streuung `null`.
  * @param {Analysis|null} analysis
  * @returns {Point[]} leer ohne Ergebnis oder bei Fehler
  */
@@ -272,7 +265,7 @@ export function pointsOf(analysis) {
 }
 
 /**
- * Wie viele Werte aus Teilen ohne Streuung als z = 0 gezählt wurden.
+ * Wie viele Werte aus Teilen ohne Streuung stammen (z = 0 gezeichnet, ohne MR).
  * @param {Analysis|null} analysis
  * @returns {number} 0 ohne Ergebnis oder bei Fehler
  */

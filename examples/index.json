@@ -287,8 +287,8 @@
         "en": "Box-Cox I-MR chart: lognormal lifetimes"
       },
       "description": {
-        "de": "50 lognormal-verteilte Standzeiten. Eine plain I-MR-Karte produziert wegen der Rechtsschiefe Fehlalarme. Nach Box-Cox-Transformation (λ ≈ 0) sind die Residuen wieder annähernd normal.",
-        "en": "50 lognormally distributed lifetimes. A plain I-MR chart raises false alarms because of the right skew. After Box-Cox transformation (λ ≈ 0) the residuals become approximately normal."
+        "de": "50 rechtsschiefe (lognormal verteilte) Standzeiten. Eine I-MR-Karte ohne Transformation hätte eine negative Untergrenze (−4,0). Mit Box-Cox (geschätztes λ = 0,35) liegt sie bei 1,8; kein Einzelwert verlässt die Grenzen, die MR-Karte meldet die Sprünge an den Beobachtungen 3 und 21.",
+        "en": "50 right-skewed (lognormally distributed) lifetimes. An I-MR chart without transformation would have a negative lower limit (−4.0). With Box-Cox (estimated λ = 0.35) it is 1.8; no single value leaves the limits, the MR chart signals the jumps at observations 3 and 21."
       },
       "source": "Qprovement synthetisch, NumPy default_rng, Seed=707",
       "license": "public-domain",

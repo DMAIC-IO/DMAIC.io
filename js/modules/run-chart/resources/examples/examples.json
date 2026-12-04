@@ -9,8 +9,8 @@
         "en": "Run-Chart with shift"
       },
       "description": {
-        "de": "I-MR-Datensatz: Beobachtungen 1–29 stabil bei μ=10, ab Beobachtung 30 Sprung auf μ=10,18. Western-Electric- / Nelson-Regeln markieren den Shift.",
-        "en": "I-MR series: observations 1–29 stable at μ=10, from obs. 30 shift to μ=10.18. Western Electric / Nelson rules flag the shift."
+        "de": "50 Einzelwerte: Beobachtungen 1–29 stabil bei μ=10, ab Beobachtung 30 Sprung auf μ=10,18. Der Clustering-Test schlägt an: 12 Runs um den Median statt der erwarteten 26 (p < 0,001).",
+        "en": "50 individual values: observations 1–29 stable at μ=10, from observation 30 a shift to μ=10.18. The clustering test flags it: 12 runs about the median instead of the expected 26 (p < 0.001)."
       },
       "source": "Qprovement synthetisch, NumPy default_rng, Seed=502",
       "license": "public-domain",

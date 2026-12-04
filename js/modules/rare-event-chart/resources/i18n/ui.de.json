@@ -7,7 +7,7 @@
   "chartType": "Kartentyp",
   "type_g": "g-Karte (Gelegenheiten zwischen Ereignissen)",
   "type_t": "t-Karte (Zeit zwischen Ereignissen)",
-  "typeHint_g": "Geometrisch verteilte Anzahl von Einheiten zwischen zwei Ereignissen.",
+  "typeHint_g": "Geometrisch verteilte Anzahl von Einheiten zwischen zwei Ereignissen. Meldet ungewöhnlich lange Abstände, keine Häufungen (LCL = 0).",
   "typeHint_t": "Zeitspanne zwischen Ereignissen mit Nelson-Potenztransformation.",
   "sectionData": "Datenquelle",
   "dataColumn": "Werte-Spalte",

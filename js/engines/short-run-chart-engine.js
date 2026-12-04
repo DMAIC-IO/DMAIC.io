@@ -12,6 +12,9 @@
  * Limits on z: CL=0, UCL=3, LCL=−3 (z is N(0,1) under stable conditions).
  * Limits on MR_z: CL=MR̄_z, UCL=D₄·MR̄_z, LCL=D₃·MR̄_z (D₃[2]=0, D₄[2]=3.267).
  *
+ * A part without spread (σ̂ = 0) has no z. Its values are drawn at z = 0 and
+ * treated as missing in the MR chart: no moving range from or to them.
+ *
  * No DOM, no state — pure stateless functions.
  */
 
@@ -32,7 +35,8 @@ const D4_N2 = 3.267;
 /**
  * @typedef {Object} ZMRResult
  * @property {number[]} z         — standardized values, one per input row
- * @property {(number|null)[]} mr — moving range of z, leading null
+ * @property {(number|null)[]} mr — moving range of z; null in the first row and
+ *                                  wherever one of the two values has no z (σ̂ = 0)
  * @property {GroupStat[]} groups — per-group statistics, in encounter order
  * @property {number} clZ
  * @property {number} uclZ
@@ -97,6 +101,7 @@ export function computeZMR(values, groups) {
 
   // Standardize
   let skipped = 0;
+  const hasZ = new Array(n).fill(true);
   const z = new Array(n);
   for (let i = 0; i < n; i++) {
     const g = String(groups[i]);
@@ -105,6 +110,7 @@ export function computeZMR(values, groups) {
       // Group has 0 or 1 point — cannot estimate σ. Output 0 (centered) and
       // count the skip in the diagnostics so the UI can warn.
       z[i] = 0;
+      hasZ[i] = false;
       skipped++;
     } else {
       z[i] = (values[i] - meanByGroup[g]) / s;
@@ -113,8 +119,8 @@ export function computeZMR(values, groups) {
 
   // MR of z
   const mr = [null];
-  for (let i = 1; i < n; i++) mr.push(Math.abs(z[i] - z[i - 1]));
-  const mrClean = mr.slice(1).filter(v => v !== null);
+  for (let i = 1; i < n; i++) mr.push(hasZ[i] && hasZ[i - 1] ? Math.abs(z[i] - z[i - 1]) : null);
+  const mrClean = mr.filter(v => v !== null);
   const mrBarZ = mrClean.length > 0 ? mrClean.reduce((a, b) => a + b, 0) / mrClean.length : 0;
   const uclMR = D4_N2 * mrBarZ;
   const lclMR = D3_N2 * mrBarZ;

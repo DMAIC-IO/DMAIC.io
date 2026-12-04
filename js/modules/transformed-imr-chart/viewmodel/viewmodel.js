@@ -6,7 +6,7 @@
  * Schätzung von λ ist zu teuer für eine Ableitung. `analyze` merkt sich die
  * letzte Eingabe, ein Neustart ohne geänderte Eingabe rechnet nicht neu. Der
  * Presenter (`present.js`) macht aus dem Task-Wert KPI-Leiste, Abzeichen,
- * Grenzentabelle und die Konfiguration des Regelkarten-Widgets (`plot`).
+ * Grenzentabelle und die Konfiguration des Regelkarten-Widgets (`plot`, `mrPlot`).
  */
 import { createModule } from '../../../core/template-module.js';
 import { asyncTask } from '../../../core/async-task.js';
@@ -15,7 +15,7 @@ import { formatNumber } from '../../../core/number-format.js';
 import descriptor from '../module.js';
 import { State, LAMBDA_MODES } from '../domain/model.js';
 import { inputValues, lambdaOf, shownLambda } from '../domain/analyze.js';
-import { analysisRun, kpiOf, badgeOf, limitRowsOf, chartTitleOf, chartConfig } from './present.js';
+import { analysisRun, kpiOf, badgeOf, limitRowsOf, chartTitleOf, chartConfig, mrChartConfig } from './present.js';
 
 /** @typedef {import('../domain/analyze.js').Result} Result */
 /** @typedef {import('../domain/analyze.js').AnalysisValue} AnalysisValue */
@@ -36,7 +36,7 @@ export default createModule({
     const shown = new WeakMap();
     /**
      * @param {any} vm Viewmodel
-     * @returns {{ kpi: ReturnType<typeof kpiOf>, badge: ReturnType<typeof badgeOf>, rows: ReturnType<typeof limitRowsOf> }|null}
+     * @returns {{ kpi: ReturnType<typeof kpiOf>, badge: ReturnType<typeof badgeOf>, mrBadge: ReturnType<typeof badgeOf>, rows: ReturnType<typeof limitRowsOf> }|null}
      */
     const display = (vm) => {
       /** @type {Result|null} */
@@ -45,7 +45,10 @@ export default createModule({
       const lang = ctx.i18n.getLanguage();
       const hit = shown.get(r);
       if (hit && hit.lang === lang) return hit.value;
-      const value = { kpi: kpiOf(r, vm.t, lang), badge: badgeOf(r, vm.t), rows: limitRowsOf(r, vm.t, lang) };
+      const value = {
+        kpi: kpiOf(r, vm.t, lang), badge: badgeOf(r.signals.length, vm.t),
+        mrBadge: badgeOf(r.signalsMR.length, vm.t), rows: limitRowsOf(r, vm.t, lang),
+      };
       shown.set(r, { lang, value });
       return value;
     };
@@ -74,8 +77,10 @@ export default createModule({
       },
       /** Die drei Kacheln der KPI-Leiste; `null` ohne Ergebnis. */
       get kpi() { return display(this)?.kpi ?? null; },
-      /** Das Abzeichen der Kopfzeile; `null` ohne Ergebnis. */
+      /** Das Abzeichen der Einzelwertkarte; `null` ohne Ergebnis. */
       get badge() { return display(this)?.badge ?? null; },
+      /** Das Abzeichen der MR-Karte; `null` ohne Ergebnis. */
+      get mrBadge() { return display(this)?.mrBadge ?? null; },
       /** Die Zeilen der Grenzentabelle; leer ohne Ergebnis. */
       get limitRows() { return display(this)?.rows ?? []; },
       /**
@@ -104,10 +109,20 @@ export default createModule({
         if (!this.result) return '';
         return chartTitleOf(this.result, columnName(ctx.source, this.model.columnRef) ?? '?', this.t, ctx.i18n.getLanguage());
       },
-      /** Konfiguration der Regelkarte; `null` ohne Ergebnis. */
+      /** Kopfzeile der MR-Karte mit Spaltenname und λ. */
+      get mrChartTitle() {
+        if (!this.result) return '';
+        return chartTitleOf(this.result, columnName(ctx.source, this.model.columnRef) ?? '?', this.t, ctx.i18n.getLanguage(), 'chartTitleMr');
+      },
+      /** Konfiguration der Einzelwertkarte; `null` ohne Ergebnis. */
       get plot() {
         if (!this.result) return null;
         return chartConfig(this.result, this.analysis.points, this.t);
+      },
+      /** Konfiguration der MR-Karte; `null` ohne Ergebnis. */
+      get mrPlot() {
+        if (!this.result) return null;
+        return mrChartConfig(this.result, this.analysis.points, this.t);
       },
       /** Schlüssel der Editor-Einstellungen in den alten `chartEdits`. */
       get legacyEditKey() { return 'control-chart'; },

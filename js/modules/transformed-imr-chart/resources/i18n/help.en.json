@@ -16,7 +16,7 @@
         {
           "type": "definition",
           "term": "Chart and limits",
-          "content": "The chart plots on the transformed scale — there UCL/LCL and zones are statistically meaningful. A table shows limits on both scales so operators can read action limits in the original units."
+          "content": "Both charts, individual values and moving ranges (MR), plot on the transformed scale — there UCL/LCL and zones are statistically meaningful. Only a point outside the limits is a signal; the zones help with reading, the module does not check zone, run or trend rules. The table shows the limits of the individuals chart on both scales so operators can read action limits in the original units."
         },
         {
           "type": "paragraph",
@@ -40,7 +40,7 @@
         {
           "type": "definition",
           "term": "λ drifts with new data",
-          "content": "In live mode λ adapts to new data. For Phase-II monitoring freeze λ (manual mode with the Phase-I λ)."
+          "content": "In auto mode λ adapts to new data. For ongoing monitoring keep λ fixed: switching to “manual” adopts the estimated λ. The module still computes center line and limits from all values of the column; it has no separate baseline phase (Phase I)."
         }
       ]
     }

@@ -18546,7 +18546,7 @@ export const AGENT_REGISTRY = {
           },
           "mr": {
             "type": "number|null",
-            "help": "gleitende Spannweite der z-Werte; in der ersten Zeile ohne Wert"
+            "help": "gleitende Spannweite der z-Werte; in der ersten Zeile und an Teilen ohne Streuung ohne Wert"
           },
           "signalZ": {
             "type": "boolean",
@@ -20782,7 +20782,8 @@ export const AGENT_REGISTRY = {
     ],
     "viewFields": [
       "exampleWorksheetId",
-      "chart"
+      "chart",
+      "mrChart"
     ],
     "settable": [
       "columnRef",

@@ -30,12 +30,12 @@
         {
           "type": "definition",
           "term": "Too few points per part",
-          "content": "With one or two values per part σ̂_j is unreliable. Rule of thumb: at least 5 points per part before standardisation becomes meaningful. Parts without spread (a single value or all values equal, σ̂_j = 0) cannot be standardised: their values enter at z = 0, and the notice above the charts states their number."
+          "content": "With one or two values per part σ̂_j is unreliable. Rule of thumb: at least 5 points per part before standardisation becomes meaningful. Parts without spread (a single value or all values equal, σ̂_j = 0) cannot be standardised: their values appear on the Z chart at z = 0, and the notice above the charts states their number."
         },
         {
           "type": "definition",
           "term": "Parts without spread in the MR chart",
-          "content": "The values set to z = 0 count in the MR chart: they form moving ranges with their neighbours and enter MR̄_z and thus the limits. Many such values shift the limits of the MR chart. Better leave such parts out or include them only once they have more values."
+          "content": "Without spread there is no z value and therefore no moving range. The MR chart treats these values as missing: they and the value directly after them have no point there, and MR̄_z and the limits come from the remaining values only."
         },
         {
           "type": "definition",
@@ -45,12 +45,12 @@
         {
           "type": "definition",
           "term": "Parts that recur",
-          "content": "A part that occurs at several places in the series (for example A, B, A) is computed as one part: one mean, one σ̂ and one row in the table. The dividing lines are then placed by the counts of the parts in the order of their first occurrence, not at the rows where the part changes; with A×4, B×4, A×4 there is a line after point 8, the one after point 4 is missing. To compute each run separately and see correct lines, name the runs separately (for example A-1 and A-2)."
+          "content": "A part that occurs at several places in the series (for example A, B, A) is computed as one part: one mean, one σ̂ and one row in the table. The dividing lines stand at every change of part, so with A×4, B×4, A×4 after point 4 and after point 8. To compute each run separately, name the runs separately (for example A-1 and A-2)."
         },
         {
           "type": "definition",
           "term": "The reference is the part mean, not the nominal value",
-          "content": "The module does not center on a nominal value but on the mean of each part's own values, and divides by that part's own σ̂. If a whole part sits off its nominal value, the chart does not show it; it only reports deviations within a part. The description of the bundled example speaks of nominal centering and σ ≈ 0.05; the computation, however, uses each part's own mean and σ̂ (there about 0.024, 0.040 and 0.075). The Z chart of the example shows a signal at observation 8."
+          "content": "The module does not center on a nominal value but on the mean of each part's own values, and divides by that part's own σ̂. If a whole part sits off its nominal value, the chart does not show it; it only reports deviations within a part."
         },
         {
           "type": "definition",

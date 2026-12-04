@@ -7,6 +7,7 @@
     "sheetId": "sheet-spc-drift",
     "columnId": "c-wert"
   },
+  "baselineCount": 30,
   "params": {
     "ewma": {
       "lambda": 0.2,

@@ -233,14 +233,14 @@ suite('short-run-chart: Viewmodel im Browser', () => {
     assertEqual(text(h.q('[data-ref="warning-area"] .src__warning')), tr('warningSkipped', { count: 1 }));
     // KPI-Leiste mit festen Ankern.
     assertDeepEqual(plain(vm.kpi), {
-      groups: 3, totalText: '20 Messwerte', mrBarText: '1,054', uclMrText: 'UCL_MR 3,444', signals: 3,
+      groups: 3, totalText: '20 Messwerte', mrBarText: '1,080', uclMrText: 'UCL_MR 3,528', signals: 3,
       ofText: 'von 20 Datenpunkten', signalsClass: 'dmike-kpi--bad',
     });
     assertEqual(vm.kpi, vm.kpi, 'KPI-Leiste bei gleicher Rechnung neu gebaut');
     assertEqual(h.qa('[data-ref="stats-bar"] .dmike-kpi').length, 3);
-    assertDeepEqual(h.qa('.dmike-kpi-value').map(text), ['3', '1,054', '3']);
+    assertDeepEqual(h.qa('.dmike-kpi-value').map(text), ['3', '1,080', '3']);
     assertDeepEqual(h.qa('.dmike-kpi-label').map(text), [tr('statGroups'), 'MR̄ (z)', tr('statSignals')]);
-    assertDeepEqual(h.qa('.dmike-kpi-sub').map(text), ['20 Messwerte', 'UCL_MR 3,444', 'von 20 Datenpunkten']);
+    assertDeepEqual(h.qa('.dmike-kpi-sub').map(text), ['20 Messwerte', 'UCL_MR 3,528', 'von 20 Datenpunkten']);
     assertDeepEqual(h.qa('.dmike-kpi-label').map((el) => el.getAttribute('data-help-key')), [
       `modules.${ID}.types.Result.groups`, `modules.${ID}.types.Result.mr`, `modules.${ID}.types.Result.signalsZ`,
     ]);
@@ -495,7 +495,7 @@ suite('short-run-chart: Viewmodel im Browser', () => {
     assertEqual(mr.bgColor, undefined);
     assertEqual(mr.yLabel, tr('yLabel_mrZ'));
     assertEqual(mr.values.filter((v) => v !== null).length, 19);
-    assertDeepEqual(h.qa('.dmike-kpi-value').map(text), ['3', '1,054', '3']);
+    assertDeepEqual(h.qa('.dmike-kpi-value').map(text), ['3', '1,080', '3']);
     assertEqual(text(h.q('.src__warning')), tr('warningSkipped', { count: 1 }));
     assertEqual(h.live().length, 2);
     // Erneutes Öffnen des gespeicherten Stands: eine Zeichnung je Teilkarte, Einstellungen aus dem Model.

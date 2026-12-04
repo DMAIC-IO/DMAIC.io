@@ -67,7 +67,7 @@ export const State = defineModel({
     },
     /**
      * Je verwertetem Paar der z-Wert, die gleitende Spannweite (in der
-     * ersten Zeile ohne Wert) und ob einer davon ein Signal ist. Leer ohne
+     * ersten Zeile und an Teilen ohne Streuung ohne Wert) und ob einer davon ein Signal ist. Leer ohne
      * Ergebnis.
      *
      * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
@@ -78,7 +78,7 @@ export const State = defineModel({
       return pointsOf(analysisOf(this, src));
     },
     /**
-     * Der Hinweis auf Werte aus Teilen ohne Streuung (als z = 0 gezählt) in
+     * Der Hinweis auf Werte aus Teilen ohne Streuung (als z = 0 gezeichnet) in
      * der aktiven Sprache, wie ihn die Oberfläche zeigt; `null` ohne Hinweis.
      *
      * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts

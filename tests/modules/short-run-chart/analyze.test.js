@@ -1,9 +1,9 @@
 /**
  * Kurzserien-Regelkarte (Z-MR): die Rechnung (domain/analyze.js) gegen die
  * Altrechnung. Die Literale haben die Form von `read().result` des Altmoduls
- * (`_agentResult`) und sind mit der unveränderten Engine gerechnet: das
- * Altprojekt (drei Teile, eines mit nur einem Wert, ein Ausreißer), das
- * Beispiel `spc-short-run-zmr` und `test_data_short_run.csv`.
+ * (`_agentResult`); die MR-Grenzen sind mit NumPy gegengerechnet, Teile ohne
+ * Streuung als fehlende Werte. Daten: das Altprojekt (drei Teile, eines mit
+ * nur einem Wert, ein Ausreißer), das Beispiel `spc-short-run-zmr` und `test_data_short_run.csv`.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue, assertDeepClose } from '../../test-utils.js';
 import {
@@ -48,7 +48,7 @@ export const LEGACY_RESULT = {
     { group: 'C', count: 1, mean: 7.5, sigma: 0, mrBar: 0 },
   ],
   z: { cl: 0, ucl: 3, lcl: -3 },
-  mr: { cl: 1.0541889970208544, ucl: 3.4440354532671313, lcl: 0 },
+  mr: { cl: 1.0797663731656186, ucl: 3.527596741132076, lcl: 0 },
   signalsZ: [16],
   signalsMR: [16, 17],
 };
@@ -76,7 +76,7 @@ export const CSV_RESULT = {
     { group: 'C', count: 1, mean: 15.5, sigma: 0, mrBar: 0 },
   ],
   z: { cl: 0, ucl: 3, lcl: -3 },
-  mr: { cl: 1.0479240408415835, ucl: 3.4235678414294535, lcl: 0 },
+  mr: { cl: 1.0856185643564351, ucl: 3.5467158497524736, lcl: 0 },
   signalsZ: [11],
   signalsMR: [11, 12],
 };
@@ -196,7 +196,6 @@ suite('short-run-chart: analyze', () => {
       [{ ...fit, z: fit.z.map((v, i) => (i === 3 ? NaN : v)) }, 'z NaN'],
       [{ ...fit, z: fit.z.map((v, i) => (i === 0 ? -Infinity : v)) }, 'z −Infinity'],
       [{ ...fit, mr: fit.mr.map((v, i) => (i === 5 ? Infinity : v)) }, 'mr Infinity'],
-      [{ ...fit, mr: fit.mr.map((v, i) => (i === 5 ? null : v)) }, 'mr Lücke mitten in der Reihe'],
       [{ ...fit, mr: [0, ...fit.mr.slice(1)] }, 'mr ohne führende Lücke'],
       [{ ...fit, mrBarZ: NaN }, 'mrBarZ'],
       [{ ...fit, uclMR: Infinity }, 'uclMR'],
@@ -336,6 +335,21 @@ suite('short-run-chart: Merker', () => {
   });
 });
 
+suite('short-run-chart: parts without spread', () => {
+  // Reference values: NumPy, with the constant part as missing values (nanmean).
+  test('a constant part between two runs leaves the MR limits unchanged', () => {
+    const a = analyzeWith(computeZMR, pairs(
+      [10, 10.2, 10.1, 10.3, 5, 5, 5, 10.1, 10.4, 10.2, 10],
+      [...rep('A', 4), ...rep('K', 3), ...rep('A', 4)],
+    ));
+    const r = resultOf(a);
+    assertEqual(r.skipped, 3);
+    assertDeepClose(r.mr, { cl: 1.128, ucl: 3.685176, lcl: 0 });
+    assertDeepEqual(pointsOf(a).map((p) => p.mr === null), [true, false, false, false, true, true, true, true, false, false, false]);
+    assertDeepEqual(stageBoundariesOf(a.fit), [4, 7]);
+  });
+});
+
 suite('short-run-chart: stageBoundariesOf', () => {
   test('Blöcke: kumulierte Teilegrößen ohne die letzte', () => {
     assertDeepEqual(stageBoundariesOf(run(LEGACY_MODEL).fit), [9, 19]);
@@ -343,12 +357,12 @@ suite('short-run-chart: stageBoundariesOf', () => {
     assertDeepEqual(stageBoundariesOf(run(CSV_MODEL).fit), [8, 16]);
   });
 
-  test('verschachtelt A, B, A: nach Stückzahl in Reihenfolge des Auftretens, wie die Altform', () => {
+  test('interleaved A, B, A: a line at every change of part', () => {
     const values = [10, 10.1, 9.9, 10.05, 20, 20.2, 19.8, 20.1, 10.02, 9.97, 10.08, 9.95];
     const groups = [...rep('A', 4), ...rep('B', 4), ...rep('A', 4)];
     const a = analyzeWith(computeZMR, pairs(values, groups));
     assertDeepEqual(resultOf(a).groups.map((g) => [g.group, g.count]), [['A', 8], ['B', 4]]);
-    assertDeepEqual(stageBoundariesOf(a.fit), [8]);
+    assertDeepEqual(stageBoundariesOf(a.fit), [4, 8]);
   });
 
   test('ein Teil: keine Trennlinie; ohne Ergebnis leer', () => {
@@ -373,7 +387,7 @@ suite('short-run-chart: resultOf gleich der Altform', () => {
 
   test('Literale der Altform (KPIs und Tabelle auf drei Stellen)', () => {
     const l = resultOf(run(LEGACY_MODEL));
-    assertDeepEqual([l.mr.cl, l.mr.ucl].map((v) => v.toFixed(3)), ['1.054', '3.444']);
+    assertDeepEqual([l.mr.cl, l.mr.ucl].map((v) => v.toFixed(3)), ['1.080', '3.528']);
     assertDeepEqual(l.groups.map((g) => [g.group, g.count, ...[g.mean, g.sigma, g.mrBar].map((v) => v.toFixed(3))]), [
       ['A', 9, '10.003', '0.028', '0.031'],
       ['B', 10, '25.042', '0.104', '0.118'],
@@ -383,7 +397,7 @@ suite('short-run-chart: resultOf gleich der Altform', () => {
     const e = resultOf(run(EXAMPLE_MODEL));
     assertDeepEqual([e.mr.cl, e.mr.ucl].map((v) => v.toFixed(7)), ['1.2162753', '3.9735713']);
     const c = resultOf(run(CSV_MODEL));
-    assertDeepEqual([c.mr.cl, c.mr.ucl].map((v) => v.toFixed(7)), ['1.0479240', '3.4235678']);
+    assertDeepEqual([c.mr.cl, c.mr.ucl].map((v) => v.toFixed(7)), ['1.0856186', '3.5467158']);
   });
 
   test('gegengerechnet wie `_runAnalysis` der Altform (Engine direkt)', () => {
@@ -417,7 +431,8 @@ suite('short-run-chart: pointsOf', () => {
     assertEqual(p.length, 20);
     assertDeepEqual(Object.keys(p[0]), ['z', 'mr', 'signalZ', 'signalMR']);
     assertEqual(p[0].mr, null);
-    assertTrue(p.slice(1).every((r) => Number.isFinite(r.mr)));
+    assertTrue(p.slice(1, 19).every((r) => Number.isFinite(r.mr)));
+    assertEqual(p[19].mr, null, 'part C has no spread: no moving range');
     assertDeepEqual(p.flatMap((r, i) => (r.signalZ ? [i] : [])), [16]);
     assertDeepEqual(p.flatMap((r, i) => (r.signalMR ? [i] : [])), [16, 17]);
     assertEqual(p[16].z, a.fit.z[16]);

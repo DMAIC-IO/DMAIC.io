@@ -34,7 +34,7 @@ const LEGACY_RESULT = {
   i: { cl: 3.611341686152775, ucl: 6.880092160823472, lcl: 0.3425912114820777, sigma: 1.0895834915568992 },
   mr: { cl: 1.229050178476182, ucl: 4.015306933081686, lcl: 0 },
   iOriginal: { cl: 13.110066936701209, ucl: 54.73817719553579, lcl: 1.3891713921762856 },
-  signals: [23],
+  signals: [23], signalsMR: [23],
 };
 
 /** `read().result` der Altform für das Beispiel im Modus `auto`. */
@@ -43,7 +43,7 @@ const EXAMPLE_AUTO_RESULT = {
   i: { cl: 3.6587076170624835, ucl: 6.671647655761603, lcl: 0.6457675783633636, sigma: 1.00431334623304 },
   mr: { cl: 1.132865454550869, ucl: 3.7010714400176887, lcl: 0 },
   iOriginal: { cl: 10.543116638978987, ucl: 31.23115655832991, lcl: 1.7899825322494618 },
-  signals: [],
+  signals: [], signalsMR: [2, 20],
 };
 
 /** `read().result` der Altform für das Beispiel im Modus `manual`, λ = 0,5. */
@@ -52,7 +52,7 @@ const EXAMPLE_MANUAL_RESULT = {
   i: { cl: 4.538510328562812, ucl: 8.824247748251015, lcl: 0.25277290887460957, sigma: 1.4285791398960674 },
   mr: { cl: 1.611437269802764, ucl: 5.26456556044563, lcl: 0 },
   iOriginal: { cl: 10.688029329180644, ucl: 29.291084828879292, lcl: 1.2687464447398424 },
-  signals: [],
+  signals: [], signalsMR: [2, 20],
 };
 
 const ref = (c) => ({ instanceId: 'ws1', sheetId: 's1', columnId: c });
@@ -210,8 +210,10 @@ suite('transformed-imr-chart: pointsOf', () => {
   test('je Wert eine Zeile in Datenfolge, Signal markiert', () => {
     const p = pointsOf(analyze(STANDZEIT, 0.25));
     assertEqual(p.length, 30);
-    assertDeepEqual(Object.keys(p[0]), ['transformed', 'signal']);
+    assertDeepEqual(Object.keys(p[0]), ['transformed', 'mr', 'signal', 'signalMR']);
     assertEqual(p[23].signal, true);
+    assertEqual(p[23].signalMR, true);
+    assertEqual(p[0].mr, null);
     assertEqual(p.filter((r) => r.signal).length, 1);
     assertEqual(p[23].transformed.toFixed(4), '7.3137');
   });

@@ -6,7 +6,7 @@
  */
 import { suite, test, assertEqual, assertDeepEqual, assertDeepClose, assertTrue } from '../../test-utils.js';
 import {
-  RERUN_DELAY, pause, analysisValueOf, analysisRun, fmt, kpiOf, badgeOf, limitRowsOf, chartTitleOf, chartConfig,
+  RERUN_DELAY, pause, analysisValueOf, analysisRun, fmt, kpiOf, badgeOf, limitRowsOf, chartTitleOf, chartConfig, mrChartConfig,
 } from '../../../js/modules/transformed-imr-chart/viewmodel/present.js';
 import { analyze, resultOf, pointsOf } from '../../../js/modules/transformed-imr-chart/domain/analyze.js';
 
@@ -24,7 +24,7 @@ const LEGACY_RESULT = {
   i: { cl: 3.611341686152775, ucl: 6.880092160823472, lcl: 0.3425912114820777, sigma: 1.0895834915568992 },
   mr: { cl: 1.229050178476182, ucl: 4.015306933081686, lcl: 0 },
   iOriginal: { cl: 13.110066936701209, ucl: 54.73817719553579, lcl: 1.3891713921762856 },
-  signals: [23],
+  signals: [23], signalsMR: [23],
 };
 
 /** Übersetzer aus `ui.<lang>.json` des Moduls. */
@@ -54,26 +54,27 @@ suite('transformed-imr-chart: Presenter — Anzeige', () => {
     const t = await translator('en');
     assertDeepEqual(kpiOf(LEGACY_RESULT, t, 'en'), {
       lambdaText: '0.250', lambdaLabel: 'λ (manual)', clText: '3.611', sigmaText: 'σ̂ = 1.090',
-      signals: 1, signalsSub: 'of 30 data points', signalsClass: 'dmike-kpi--bad',
+      signals: 2, signalsSub: 'of 30 data points', signalsClass: 'dmike-kpi--bad',
     });
   });
 
   test('KPI-Leiste im Deutschen mit Dezimalkomma; ohne Signal gut, geschätztes λ mit (auto)', async () => {
     const t = await translator('de');
-    const k = kpiOf({ ...LEGACY_RESULT, lambda: 0.35, lambdaAuto: true, signals: [] }, t, 'de');
+    const k = kpiOf({ ...LEGACY_RESULT, lambda: 0.35, lambdaAuto: true, signals: [], signalsMR: [] }, t, 'de');
     assertEqual(k.lambdaText, '0,350');
     assertEqual(k.lambdaLabel, 'λ (auto)');
     assertEqual(k.clText, '3,611');
     assertEqual(k.sigmaText, 'σ̂ = 1,090');
     assertEqual(k.signals, 0);
+    assertEqual(kpiOf({ ...LEGACY_RESULT, signals: [], signalsMR: [2] }, t, 'de').signalsClass, 'dmike-kpi--bad');
     assertEqual(k.signalsClass, 'dmike-kpi--good');
     assertEqual(k.signalsSub, 'von 30 Datenpunkten');
   });
 
   test('Abzeichen: stabil ohne Signal, sonst die Zahl der Signale', async () => {
     const t = await translator('en');
-    assertDeepEqual(badgeOf(LEGACY_RESULT, t), { text: '1 signals', cls: 'timr__badge--unstable', stable: false, unstable: true });
-    assertDeepEqual(badgeOf({ ...LEGACY_RESULT, signals: [] }, t), { text: 'STABLE', cls: 'timr__badge--stable', stable: true, unstable: false });
+    assertDeepEqual(badgeOf(1, t), { text: '1 signals', cls: 'timr__badge--unstable', stable: false, unstable: true });
+    assertDeepEqual(badgeOf(0, t), { text: 'STABLE', cls: 'timr__badge--stable', stable: true, unstable: false });
   });
 
   test('Grenzentabelle der Altprojekt-Fixture (en) wie die Altform; fehlende Grenze als „–“', async () => {
@@ -91,6 +92,7 @@ suite('transformed-imr-chart: Presenter — Anzeige', () => {
   test('Kopfzeile: λ ohne feste Stellen in der Sprache der Oberfläche', async () => {
     assertEqual(chartTitleOf(LEGACY_RESULT, 'Standzeit', await translator('en'), 'en'), 'Box-Cox I — Standzeit (λ = 0.25)');
     assertEqual(chartTitleOf(LEGACY_RESULT, 'Standzeit', await translator('de'), 'de'), 'Box-Cox I — Standzeit (λ = 0,25)');
+    assertEqual(chartTitleOf(LEGACY_RESULT, 'Standzeit', await translator('en'), 'en', 'chartTitleMr'), 'Box-Cox MR — Standzeit (λ = 0.25)');
   });
 
   test('Diagrammkonfiguration: transformierte Werte, Grenzen als einelementige Listen, Signale sortiert ohne Doppelte', async () => {
@@ -107,6 +109,21 @@ suite('transformed-imr-chart: Presenter — Anzeige', () => {
     });
     assertEqual(c.values.length, 30);
     assertDeepEqual(chartConfig({ ...r, signals: [7, 2, 7] }, points, t).violationIndices, [2, 7]);
+  });
+});
+
+suite('transformed-imr-chart: presenter — MR chart', () => {
+  test('moving ranges of y with a gap in the first row, own limits and signals, no zones', async () => {
+    const a = analyze(STANDZEIT, 0.25);
+    const r = resultOf(a);
+    const c = mrChartConfig(r, pointsOf(a), await translator('en'));
+    assertEqual(c.yLabel, 'MR (y)');
+    assertEqual(c.values.length, 30);
+    assertEqual(c.values[0], null);
+    // NumPy: |diff(y)| at λ = 0.25.
+    assertDeepClose([c.values[1], c.values[23], c.cl[0], c.ucl[0], c.lcl[0]], [0.758022526, 4.291222328, 1.229050178, 4.015306933, 0], { rel: 1e-8 });
+    assertDeepEqual(c.violationIndices, [23]);
+    assertEqual(c.showZones, false);
   });
 });
 

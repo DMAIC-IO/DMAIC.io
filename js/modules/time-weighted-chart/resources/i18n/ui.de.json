@@ -13,7 +13,7 @@
   "dataColumn": "Werte-Spalte",
   "baselineCount": "Baseline-Anzahl",
   "baselineAll": "alle",
-  "baselineHint": "Anzahl Punkte, aus denen Sollwert und σ geschätzt werden (leer = alle).",
+  "baselineHint": "Anzahl Punkte, aus denen Sollwert und σ geschätzt werden. Leer = alle: Eine Verschiebung in den Daten zieht dann beide mit.",
   "sectionEstimation": "Sollwert und Streuung",
   "targetOverride": "Sollwert μ₀",
   "targetAuto": "auto",

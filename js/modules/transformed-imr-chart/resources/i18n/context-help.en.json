@@ -13,6 +13,9 @@
     "chart": {
       "help": "The settings from the chart editor of the control chart (title, axis titles, font sizes, background, reference lines, point color, symbol, size and outline of the series); empty as long as nothing was changed."
     },
+    "mrChart": {
+      "help": "The settings from the chart editor of the MR chart, as with chart; empty as long as nothing was changed."
+    },
     "exampleWorksheetId": {
       "help": "The id of the example worksheet this module was loaded from; empty if it does not come from an example."
     },
@@ -35,7 +38,7 @@
   },
   "asyncTasks": {
     "analysis": {
-      "help": "Computes the transformed individuals chart from the measured column and the λ mode; runs by itself after every change of the column, the λ mode or, in 'manual' mode, lambdaManual and after changes in the worksheet (batched, 120 ms delay). The value is { result, points, error, message }: result is the result (each figure described individually under keys), points one row { transformed, signal } per usable number in data order. Without a column, with a deleted column or with fewer than 5 numbers result is null, points is empty and error is null. If a value is less than or equal to 0, error gives the reason 'errPositiveOnly'; if the computation fails (also with non-finite transformed values or limits), 'errCompute'. message is then the text of the error message in the language of the interface, otherwise null."
+      "help": "Computes the transformed individuals chart from the measured column and the λ mode; runs by itself after every change of the column, the λ mode or, in 'manual' mode, lambdaManual and after changes in the worksheet (batched, 120 ms delay). The value is { result, points, error, message }: result is the result (each figure described individually under keys), points one row { transformed, mr, signal, signalMR } per usable number in data order. Without a column, with a deleted column or with fewer than 5 numbers result is null, points is empty and error is null. If a value is less than or equal to 0, error gives the reason 'errPositiveOnly'; if the computation fails (also with non-finite transformed values or limits), 'errCompute'. message is then the text of the error message in the language of the interface, otherwise null."
     }
   },
   "types": {
@@ -46,7 +49,8 @@
       "i": "The individuals chart on the transformed scale y: center line, upper and lower control limit and spread σ̂. These are the values of the “transformed (y)” column in the table.",
       "iOriginal": "The same limits of the individuals chart, converted back to the original scale: x = (λ·y + 1)^(1/λ), for the log transformation x = e^y. They are not symmetric around the center line. A value is missing (empty, “–” in the table) when λ·y + 1 ≤ 0, so the back-transformation is undefined there; typically that hits the lower limit for λ > 0.",
       "mr": "The moving range chart of the transformed values: center line MR̄ (mean of the absolute differences |yᵢ − yᵢ₋₁| of consecutive values), upper control limit 3.267 · MR̄, lower 0. It exists on the transformed scale only.",
-      "signals": "Numbers (counted from 0 among the usable numbers) of the points whose transformed value lies above the UCL or below the LCL of the individuals chart. The “Signals” tile shows their count."
+      "signals": "Numbers (counted from 0 among the usable numbers) of the points whose transformed value lies above the UCL or below the LCL of the individuals chart. Zone, run and trend rules are not checked. The “Signals” tile counts these and the signals of the MR chart together.",
+      "signalsMR": "Numbers (counted from 0 among the usable numbers, from the second on) of the points whose moving range lies above the upper limit of the MR chart."
     },
     "IndividualLimits": {
       "cl": "Center line of the individuals chart on the transformed scale: the mean ȳ of all transformed values (tile CL (y)). The tile's sub-line shows the spread σ̂.",
@@ -61,7 +65,9 @@
     },
     "Point": {
       "transformed": "The transformed value y of a usable number, in the order of the column; this is what is plotted.",
-      "signal": "True when the transformed value lies above the UCL or below the LCL of the individuals chart."
+      "mr": "The moving range |yᵢ − yᵢ₋₁| to the previous transformed value, drawn in the MR chart; without a value in the first row.",
+      "signal": "True when the transformed value lies above the UCL or below the LCL of the individuals chart.",
+      "signalMR": "True when the moving range lies above the upper limit of the MR chart."
     }
   }
 }

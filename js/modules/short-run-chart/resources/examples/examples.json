@@ -9,8 +9,8 @@
         "en": "Short-Run Z-MR chart"
       },
       "description": {
-        "de": "Drei kurze Setups mit unterschiedlichen Mittelwerten (10, 25, 7,5), je 8 Messungen. Nach Nominal-Zentrierung gemeinsam vergleichbar (σ ≈ 0,05).",
-        "en": "Three short setups with different means (10, 25, 7.5), 8 measurements each. After nominal centering they form one comparable process (σ ≈ 0.05)."
+        "de": "Drei kurze Setups mit unterschiedlichen Mittelwerten (10, 25, 7,5) und Streuungen, je 8 Messungen. Mit Mittelwert und σ̂ des eigenen Setups (0,024, 0,040, 0,075) standardisiert, passen alle auf eine Karte; Beobachtung 8 ist ein Signal.",
+        "en": "Three short setups with different means (10, 25, 7.5) and spreads, 8 measurements each. Standardised with the mean and σ̂ of their own setup (0.024, 0.040, 0.075), they share one chart; observation 8 is a signal."
       },
       "source": "Qprovement synthetisch, NumPy default_rng, Seed=706",
       "license": "public-domain",

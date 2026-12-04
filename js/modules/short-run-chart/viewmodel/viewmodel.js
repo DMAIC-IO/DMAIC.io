@@ -70,7 +70,7 @@ export default createModule({
         const reason = errorOf(/** @type {any} */ (this.analysis));
         return reason ? this.t(reason) : '';
       },
-      /** Hinweis auf Werte aus Teilen ohne Streuung (als z = 0 gezählt); sonst leer. */
+      /** Hinweis auf Werte aus Teilen ohne Streuung (als z = 0 gezeichnet); sonst leer. */
       get warningText() {
         const count = skippedOf(/** @type {any} */ (this.analysis));
         return count > 0 ? this.t('warningSkipped', { count }) : '';

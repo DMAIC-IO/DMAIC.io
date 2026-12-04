@@ -21,7 +21,7 @@ const LEGACY_RESULT = {
   i: { cl: 3.6587076170624835, ucl: 6.671647655761603, lcl: 0.6457675783633636, sigma: 1.00431334623304 },
   mr: { cl: 1.132865454550869, ucl: 3.7010714400176887, lcl: 0 },
   iOriginal: { cl: 10.543116638978987, ucl: 31.23115655832991, lcl: 1.7899825322494618 },
-  signals: [],
+  signals: [], signalsMR: [2, 20],
 };
 
 async function fetchJson(relPath) {
