@@ -116,6 +116,7 @@ const SKIP = new Set([
   'core/chart/run-chart.test.js',
   'core/chart/scatter-connect-line.test.js',
   'core/chart/scatter-fills.test.js',
+  'core/chart/scatter-fill-editor.test.js',
   'core/chart/scatter-labels.test.js',
   'core/chart/trend.test.js',
   'core/chunks.test.js',

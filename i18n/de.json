@@ -1255,6 +1255,31 @@
       },
       "scatter": {
         "marker": "Marker",
+        "fill": {
+          "title": "Flächen",
+          "add": "Fläche hinzufügen",
+          "between": "Zwischen",
+          "and": "und",
+          "top": "Oberer Rand",
+          "bottom": "Unterer Rand",
+          "xMin": "X von",
+          "xMax": "X bis",
+          "zone": "Färben",
+          "zones": {
+            "all": "Überall",
+            "above": "Nur darüber",
+            "below": "Nur darunter",
+            "split": "Darüber/darunter"
+          },
+          "colorAbove": "Darüber",
+          "colorBelow": "Darunter",
+          "problems": {
+            "missing": "Die Datenreihe ist nicht mehr vorhanden.",
+            "hidden": "Die Datenreihe ist ausgeblendet.",
+            "order": "Die X-Werte laufen vor und zurück. Im Arbeitsblatt nach X sortieren.",
+            "noOverlap": "Kein gemeinsamer X-Bereich."
+          }
+        },
         "markerForSeries": "Marker — {name}",
         "connectLine": "Verbindungslinie",
         "showLine": "Anzeigen",

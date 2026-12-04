@@ -11,6 +11,8 @@ import {
   dataExtent, formatNum, createPattern, getChartColors
 } from '../chart-core.js';
 import { edCheckboxRow, edSelectRow } from '../chart-editor.js';
+import { openColorPicker } from '../../color-picker.js';
+import { edFillsSection } from '../fill-editor.js';
 import { fillPolygons, fillProblem, fillRange, findSeries } from '../fill-geometry.js';
 
 /** Line styles offered for a series' connecting line, in menu order. */
@@ -542,6 +544,18 @@ export default class ScatterChart extends ChartBase {
       get: line.color,
       set: (c) => line.write({ color: c }),
     }];
+  }
+
+  /** @override With `config.editFills`, the section of filled areas. */
+  _buildTypeEditor(inner, t, onUpdate) {
+    const cfg = this.config;
+    if (!cfg.editFills) return;
+    if (!Array.isArray(cfg.fills)) cfg.fills = [];
+    inner.appendChild(edFillsSection(cfg.fills, cfg.series || [], {
+      problemOf: (fill) => this._fillProblem(fill),
+      onUpdate,
+      onOpenColorPicker: openColorPicker,
+    }, t, (key) => this._ts(`fill.${key}`), this._numberField()));
   }
 
   /* ── Series Descriptors (for base editor) ────────────────── */

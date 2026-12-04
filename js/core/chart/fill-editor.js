@@ -1,0 +1,124 @@
+/**
+ * D.Mike — Editor section "filled areas" of the scatter chart (fill-editor.js)
+ *
+ * Writes `config.fills` in place, like the sections of reference lines and
+ * areas; the chart stores the change through its editor callbacks.
+ */
+import { parseHex, parseRGBA, rgbaStr } from '../color-picker.js';
+import { resolveColor } from './chart-core.js';
+import { edBtnAdd, edInlineNum, edPairRow, edRefItemHeader, edSection, edSelectRow } from './chart-editor.js';
+
+const COLOR_BELOW = 'rgba(192,57,43,0.25)';
+
+/** @param {any} s @returns {string} */
+const keyOf = (s) => s.key ?? s.name;
+
+/** Colour of a series, semi-transparent. @param {any} s @returns {string} */
+function softColor(s) {
+  const color = resolveColor(s.color);
+  return rgbaStr({ ...(parseHex(color) ?? parseRGBA(color)), a: 0.25 });
+}
+
+/** Mark the control of an editor row. @param {HTMLElement} row @param {string} key @returns {HTMLElement} */
+function keyed(row, key) {
+  /** @type {HTMLElement} */ (row.querySelector('select, input')).dataset.key = key;
+  return row;
+}
+
+/**
+ * Series as select options; a series that no longer exists stays selectable
+ * under its key while an area refers to it.
+ * @param {any[]} series @param {string|undefined} current
+ * @returns {{ value: string, label: string }[]}
+ */
+function seriesOptions(series, current) {
+  const list = series.map((s) => ({ value: keyOf(s), label: s.name }));
+  if (current !== undefined && !list.some((o) => o.value === current)) list.push({ value: current, label: current });
+  return list;
+}
+
+/**
+ * Build the section with add, edit and delete.
+ * @param {any[]} fills - mutated in place
+ * @param {any[]} series
+ * @param {{ problemOf: (fill: any) => string|null, onUpdate: () => void, onOpenColorPicker: Function }} callbacks
+ * @param {(key: string) => string} t - chart.editor.<key>
+ * @param {(key: string) => string} tf - chart.editor.scatter.fill.<key>
+ * @param {{ lang: string, hint: string }} field - options of the number fields
+ * @returns {HTMLElement}
+ */
+export function edFillsSection(fills, series, callbacks, t, tf, field) {
+  const sec = edSection(tf('title'));
+  sec.dataset.edSection = 'fills';
+  const optional = { ...field, optional: true };
+
+  fills.forEach((fill, idx) => {
+    const set = (/** @type {Record<string, any>} */ patch) => { Object.assign(fill, patch); callbacks.onUpdate(); };
+    const item = document.createElement('div');
+    item.className = 'dmike-chart-ed-ref-item';
+    item.dataset.fillRow = String(idx);
+
+    item.appendChild(edRefItemHeader(fill, () => {
+      fills.splice(idx, 1);
+      callbacks.onUpdate();
+    }, callbacks, t, () => (fill.zone !== 'split' ? {} : {
+      mainLabel: tf('colorAbove'),
+      targets: [{
+        key: 'below', label: tf('colorBelow'),
+        get: () => fill.colorBelow ?? COLOR_BELOW,
+        set: (/** @type {string} */ c) => set({ colorBelow: c }),
+      }],
+    })));
+
+    const editor = document.createElement('div');
+    editor.className = 'dmike-chart-ed-inline-editor open';
+    editor.appendChild(keyed(edSelectRow(tf('between'), seriesOptions(series, fill.series), fill.series, (v) => {
+      set(fill.to === 'series' && fill.toSeries === v ? { series: v, to: 'value', value: 0 } : { series: v });
+    }), 'fillSeries'));
+
+    const others = seriesOptions(series, fill.to === 'series' ? fill.toSeries : undefined)
+      .filter((o) => o.value !== fill.series)
+      .map((o) => ({ value: `series:${o.value}`, label: o.label }));
+    editor.appendChild(keyed(edSelectRow(tf('and'), [
+      { value: 'value', label: t('value') },
+      { value: 'top', label: tf('top') },
+      { value: 'bottom', label: tf('bottom') },
+      ...others,
+    ], fill.to === 'series' ? `series:${fill.toSeries}` : fill.to, (v) => {
+      set(v.startsWith('series:') ? { to: 'series', toSeries: v.slice('series:'.length) } : { to: v });
+    }), 'fillTo'));
+    if (fill.to === 'value') {
+      editor.appendChild(keyed(edInlineNum(t('value'), fill.value, (v) => set({ value: v }), field), 'fillValue'));
+    }
+
+    editor.appendChild(edPairRow(
+      keyed(edInlineNum(tf('xMin'), fill.xMin, (v) => set({ xMin: v }), optional), 'fillXMin'),
+      keyed(edInlineNum(tf('xMax'), fill.xMax, (v) => set({ xMax: v }), optional), 'fillXMax'),
+    ));
+    editor.appendChild(keyed(edSelectRow(tf('zone'), ['all', 'above', 'below', 'split']
+      .map((value) => ({ value, label: tf(`zones.${value}`) })), fill.zone, (v) => {
+      set(v === 'split' && !fill.colorBelow ? { zone: v, colorBelow: COLOR_BELOW } : { zone: v });
+    }), 'fillZone'));
+
+    const problem = callbacks.problemOf(fill);
+    if (problem) {
+      const hint = document.createElement('div');
+      hint.className = 'dmike-chart-ed-hint';
+      hint.dataset.fillProblem = problem;
+      hint.textContent = tf(`problems.${problem}`);
+      editor.appendChild(hint);
+    }
+    item.appendChild(editor);
+    sec.appendChild(item);
+  });
+
+  if (series.length) {
+    const add = edBtnAdd(`+ ${tf('add')}`, () => {
+      fills.push({ series: keyOf(series[0]), to: 'value', value: 0, zone: 'all', color: softColor(series[0]) });
+      callbacks.onUpdate();
+    });
+    add.dataset.key = 'addFill';
+    sec.appendChild(add);
+  }
+  return sec;
+}

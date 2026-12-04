@@ -1255,6 +1255,31 @@
       },
       "scatter": {
         "marker": "Marker",
+        "fill": {
+          "title": "Areas",
+          "add": "Add area",
+          "between": "Between",
+          "and": "and",
+          "top": "Top border",
+          "bottom": "Bottom border",
+          "xMin": "X from",
+          "xMax": "X to",
+          "zone": "Colour",
+          "zones": {
+            "all": "Everywhere",
+            "above": "Only above",
+            "below": "Only below",
+            "split": "Above/below"
+          },
+          "colorAbove": "Above",
+          "colorBelow": "Below",
+          "problems": {
+            "missing": "The data series no longer exists.",
+            "hidden": "The data series is hidden.",
+            "order": "The X values run back and forth. Sort the worksheet by X.",
+            "noOverlap": "No common X range."
+          }
+        },
         "markerForSeries": "Marker — {name}",
         "connectLine": "Connecting Line",
         "showLine": "Show",

@@ -228,7 +228,7 @@ export function edCheckboxRow(label, checked, onChange, key) {
  * @param {HTMLElement} right
  * @returns {HTMLElement}
  */
-function edPairRow(left, right) {
+export function edPairRow(left, right) {
   const r = document.createElement('div');
   r.className = 'dmike-chart-ed-pair-row';
   r.append(left, right);
@@ -335,17 +335,17 @@ function numberInput(integer = false) {
 
 /**
  * Create a label + number field row (fires on 'change'). The field reads a
- * decimal comma or point and shows the number in the app language. Empty or
- * invalid input is marked and not reported.
+ * decimal comma or point and shows the number in the app language. Invalid
+ * input is marked and not reported, and so is an empty field unless `optional`.
  * @param {string} label
  * @param {number} value
- * @param {function(number): void} onChange
- * @param {{ lang?: string, hint?: string, integer?: boolean }} [field] - app language,
- *   reason shown on invalid input, whole numbers (keyboard only); chart types pass
- *   `this._numberField()`
+ * @param {function(number|null): void} onChange - `null` only from an `optional` field
+ * @param {{ lang?: string, hint?: string, integer?: boolean, optional?: boolean }} [field] - app
+ *   language, reason shown on invalid input, whole numbers (keyboard only), empty field
+ *   allowed; chart types pass `this._numberField()`
  * @returns {HTMLElement}
  */
-export function edInlineNum(label, value, onChange, { lang = 'en', hint = '', integer = false } = {}) {
+export function edInlineNum(label, value, onChange, { lang = 'en', hint = '', integer = false, optional = false } = {}) {
   const row = document.createElement('div');
   row.className = 'dmike-chart-ed-inline-row';
   const lbl = document.createElement('label');
@@ -354,7 +354,7 @@ export function edInlineNum(label, value, onChange, { lang = 'en', hint = '', in
   showNumber(inp, value, lang);
   inp.addEventListener('change', () => {
     const n = readNumber(inp);
-    const ok = n !== null && !Number.isNaN(n);
+    const ok = n === null ? optional : !Number.isNaN(n);
     setInvalid(inp, ok ? null : hint);
     if (!ok) return;
     showNumber(inp, n, lang);
@@ -1115,7 +1115,7 @@ function axisFormatRows(config, onChange, t, caps) {
  * @param {() => Object} [pickerOpts]
  * @returns {HTMLElement}
  */
-function edRefItemHeader(item, onDelete, callbacks, t, pickerOpts) {
+export function edRefItemHeader(item, onDelete, callbacks, t, pickerOpts) {
   const header = document.createElement('div');
   header.className = 'dmike-chart-ed-ref-header';
   const swatch = edColorSwatch(item.color, (e) => {
