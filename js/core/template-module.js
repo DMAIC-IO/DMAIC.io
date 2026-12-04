@@ -826,7 +826,7 @@ export function createModule(base) {
                     instanceId: context.instanceId, moduleId: id,
                     dialog: context.dialog, notify: (...args) => context.notify?.(...args),
                     coreTasks: context.coreTasks ?? null,
-                    history: history ? { amend: (/** @type {() => void} */ fn) => module.historyAmend(fn) } : null,
+                    history: history ? { amend: (/** @type {() => void} */ fn, /** @type {{ everyStep?: boolean }} */ opts) => module.historyAmend(fn, opts) } : null,
                   },
                   moduleId: id,
                   instanceId: context.instanceId,
@@ -1211,17 +1211,20 @@ export function createModule(base) {
      * werden. Eine noch nicht aufgezeichnete Änderung wird zuerst ihr eigener
      * Schritt. Nur im Abzugsmodus; sonst läuft `fn` einfach.
      * @param {() => void} change
+     * @param {{ everyStep?: boolean }} [opts] `everyStep`: the change also goes into all recorded states (undo keeps it)
      */
-    historyAmend(change) {
+    historyAmend(change, { everyStep = false } = {}) {
       const fn = () => this._asFollowUp(change);
       const live = this.getActionData()?.model;
       if (!this._history || !live || inverseHistory || this._amendingHistory) { fn(); return; }
       this._recordHistory(live);
       this._amendingHistory = true;
+      const before = everyStep ? live.toJSON() : null;
       try {
         fn();
       } finally {
         this._amendingHistory = false;
+        if (before) this._history?.carry(before, live.toJSON());
         this._history?.amend(JSON.stringify(live.toJSON()));
       }
     },

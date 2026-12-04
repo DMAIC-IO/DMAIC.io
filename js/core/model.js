@@ -1152,25 +1152,27 @@ function withInverseInvariants(root, fn, invariants, names, inv, inv0) {
  * Bei Verletzung wird der Wert des Feldes von vorher wiederhergestellt und `invariantError`
  * geworfen (`param`, `invariant`). Innerhalb eines Kommandos prüft das Kommando selbst.
  * @param {object} model das Model @param {string} rootField Name des Wurzelfelds @param {() => any} fn
+ * @param {() => void} [undo] takes back what `fn` wrote; without it the whole root field is replaced by a copy
  * @returns {any}
  */
-export function checkInvariantsAfter(model, rootField, fn) {
+export function checkInvariantsAfter(model, rootField, fn, undo) {
   if (Object.hasOwn(schemaOf(model)?.fields ?? {}, rootField)) requireWritable(model);
   const invariants = schemaOf(model)?.invariants;
   const names = liveInvariants(invariants).filter((n) => invariants[n].fields.includes(rootField));
   if (names.length === 0 || (model._run ?? 0) > 0) return fn();
-  const before = copyValue(model._v[rootField]);
+  const before = undo ? null : copyValue(model._v[rootField]);
+  const restore = undo ?? (() => { model._v[rootField] = before; });
   let result;
   try {
     result = fn();
   } catch (err) {
-    model._v[rootField] = before;
+    restore();
     throw err;
   }
   const broken = brokenInvariant(model, invariants, names);
   if (broken !== null) {
     const err = invariantError(rootField, model._v[rootField], broken);
-    model._v[rootField] = before;
+    restore();
     throw err;
   }
   return result;

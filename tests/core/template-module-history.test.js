@@ -4,8 +4,9 @@
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../test-utils.js';
 import Alpine from '../../vendor/alpinejs/csp.js';
 import { registerCommandDirectives } from '../../js/core/command-directives.js';
+import { registerFieldDirective } from '../../js/core/field-directive.js';
 import { createModule } from '../../js/core/template-module.js';
-import { defineModel, command, text, number, boolean, list, index, recordInverse, table } from '../../js/core/model.js';
+import { defineModel, command, text, number, boolean, list, object, index, recordInverse, table } from '../../js/core/model.js';
 
 const Doc = defineModel({
   fields: { name: text({ default: '' }), n: number({ default: 0 }) },
@@ -544,6 +545,24 @@ suite('createModule onCommand und ctx.history', () => {
     assertEqual(plain.data()._ui.services.history, null);
   });
 
+  test('amend with everyStep: undo and redo keep what was adopted, and only that', async () => {
+    const Adopt = defineModel({
+      fields: { name: text({ default: '' }) },
+      view: { edits: object({ title: text({ optional: true }), note: text({ optional: true }) }, { optional: true }) },
+    });
+    const { mod, data } = await mount(true, { Model: Adopt, html: '<span x-text="model.name"></span>', initial: { name: 'start', edits: { note: 'old' } } });
+    const state = () => [data().model.name, data().model.edits.title, data().model.edits.note];
+    data().model.edits = { note: 'new' }; await flush();
+    data().model.name = 'one'; await flush();
+    data().model.name = 'two'; await flush();
+    mod.historyStep('undo'); await flush();
+    data()._ui.services.history.amend(() => { data().model.edits = { ...data().model.edits, title: 'Alt' }; }, { everyStep: true });
+    await flush();
+    mod.historyStep('redo'); await flush();
+    assertDeepEqual(state(), ['two', 'Alt', 'new']);
+    assertDeepEqual(await undoAll(mod, state), [['one', 'Alt', 'new'], ['start', 'Alt', 'new'], ['start', 'Alt', 'old']]);
+  });
+
   test('ctx.history ist null ohne history', async () => {
     let hist;
     await mount(undefined, { ...opts, base: { view(ctx) { return { init() { hist = ctx.history; } }; } } });
@@ -678,6 +697,22 @@ suite('createModule history: every user action is one step', () => {
     await type(input, 'abc');
     leave(input);
     assertDeepEqual(await undoAll(mod, () => [data().model.name, data().model.rows.length]), [['ab', 1], ['ab', 0], ['start', 0]]);
+  });
+
+  test('x-field: rejected typing goes back to the old value and leaves no step', async () => {
+    registerFieldDirective(Alpine, { i18n: { t: (k) => k, getLanguage: () => 'en' } });
+    const Capped = defineModel({ fields: { n: number({ min: 1, max: 100, default: 50 }) } });
+    const { mod, container, data } = await mount(true, { Model: Capped, html: '<input class="f" x-field="model.n">', initial: { n: 50 } });
+    const input = container.querySelector('.f');
+    await type(input, '3');
+    await type(input, '30');
+    await type(input, '300');
+    assertEqual(data().model.n, 30);
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    leave(input);
+    await flush();
+    assertEqual(data().model.n, 50);
+    assertEqual(mod.historyCan('undo'), false);
   });
 
   test('a field removed while typing leaves no open step', async () => {

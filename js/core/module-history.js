@@ -13,6 +13,26 @@
  */
 /** @typedef {{ undo: object[], redo: object[] }} InverseStep */
 
+/** @param {any} v @returns {boolean} */
+const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+/**
+ * `state` with every key that differs between `before` and `after` set as in
+ * `after`; objects key by key, anything else as a whole. Key order as in `after`.
+ * @param {any} state @param {any} before @param {any} after
+ * @returns {any}
+ */
+function withChanges(state, before, after) {
+  /** @type {Record<string, any>} */
+  const out = {};
+  for (const [k, v] of Object.entries(after)) {
+    if (JSON.stringify(v) === JSON.stringify(before[k])) { if (k in state) out[k] = state[k]; }
+    else if (isObject(v)) out[k] = withChanges(isObject(state[k]) ? state[k] : {}, isObject(before[k]) ? before[k] : {}, v);
+    else out[k] = v;
+  }
+  return { ...out, ...Object.fromEntries(Object.entries(state).filter(([k]) => !(k in after))) };
+}
+
 export class ModuleHistory {
   /** @param {{ depth?: number }} [opts] Höchstzahl der Rückgängig-Schritte (Vorgabe 50) */
   constructor({ depth = 50 } = {}) {
@@ -110,6 +130,19 @@ export class ModuleHistory {
   amend(json) {
     this._moved = null;
     this._current = json;
+  }
+
+  /**
+   * Carries the difference between two states into every stored state of both
+   * stacks (settings adopted from an older storage place: undo must keep them).
+   * Inverse steps hold no states and stay as they are.
+   * @param {object} before @param {object} after
+   */
+  carry(before, after) {
+    const patch = (/** @type {string|InverseStep} */ step) => (typeof step === 'string'
+      ? JSON.stringify(withChanges(JSON.parse(step), before, after)) : step);
+    this._undo = this._undo.map(patch);
+    this._redo = this._redo.map(patch);
   }
 
   /** @param {string} json @returns {boolean} ob `json` der aktuelle Stand ist */

@@ -690,3 +690,93 @@ suite('x-field — Zahlen nach App-Sprache', () => {
     assertEqual(model.alpha, 0.3);
   });
 });
+
+const Factors = defineModel({
+  fields: {
+    size: number({ min: 1, max: 100, default: 50 }),
+    factors: list(object({ min: number(), max: number() })),
+  },
+  invariants: { range: { fields: ['factors'], test(m) { return m.factors.every((f) => f.min <= f.max); } } },
+});
+
+async function mountFactors(html) {
+  registerFieldDirective(Alpine, { i18n: I18N });
+  if (!Alpine.version) Alpine.start();
+  const name = `fieldFactors${++n}`;
+  const model = Factors.fromJSON({ factors: [{ min: 1, max: 200 }, { min: 5, max: 6 }] });
+  Alpine.data(name, () => ({ model, moduleId: 'ff' }));
+  const host = document.createElement('div');
+  host.innerHTML = `<div x-data="${name}">${html}</div>`;
+  document.body.append(host);
+  Alpine.initTree(host);
+  await flush();
+  return { host, model: Alpine.$data(host.firstElementChild).model, input: host.querySelector('input') };
+}
+
+/** Type `text` character by character, like a user. */
+async function typeText(el, text) {
+  el.focus();
+  for (let i = 1; i <= text.length; i++) { type(el, text.slice(0, i)); await flush(); }
+}
+
+const ALIAS = '<template x-for="(factor, i) in model.factors" :key="i"><input x-field="factor.min"></template>';
+const PATH = '<template x-for="(factor, i) in model.factors" :key="i"><input x-field="model.factors[i].min"></template>';
+
+suite('x-field — alias of a list entry and invariants', () => {
+  test('input and change in one task: the second write is rejected too', async () => {
+    const { host, model, input } = await mountFactors(ALIAS);
+    type(input, '300');
+    change(input, '300');
+    assertEqual(input.value, '1');
+    assertEqual(input.getAttribute('aria-invalid'), 'true');
+    assertEqual(model.factors[0].min, 1);
+    change(input, '7');
+    assertEqual(model.factors[0].min, 7, 'the field still writes into the model');
+    host.remove();
+  });
+});
+
+suite('x-field — rejected typing restores the value before the input', () => {
+  for (const [label, html, read] of [
+    ['model field', '<input x-field="model.size">', (m) => m.size],
+    ['alias', ALIAS, (m) => m.factors[0].min],
+    ['path', PATH, (m) => m.factors[0].min],
+  ]) {
+    test(`${label}: partial values are live, the rejected end restores`, async () => {
+      const { host, model, input } = await mountFactors(html);
+      const before = read(model);
+      await typeText(input, '30');
+      assertEqual(read(model), 30, 'live while typing');
+      type(input, '300');
+      await flush();
+      assertEqual(input.value, '300', 'typed text stays');
+      change(input, '300');
+      await flush();
+      assertEqual(read(model), before);
+      assertEqual(input.value, String(before));
+      assertEqual(input.getAttribute('aria-invalid'), 'true');
+      host.remove();
+    });
+  }
+
+  test('an accepted change is the new value to return to', async () => {
+    const { host, model, input } = await mountFactors('<input x-field="model.size">');
+    await typeText(input, '20');
+    change(input, '20');
+    await typeText(input, '300');
+    change(input, '300');
+    assertEqual(model.size, 20);
+    host.remove();
+  });
+
+  test('a value written by someone else while typing stays', async () => {
+    const { host, model, input } = await mountFactors('<input x-field="model.size">');
+    await typeText(input, '30');
+    model.size = 77;
+    await flush();
+    change(input, '300');
+    assertEqual(model.size, 77);
+    assertEqual(input.value, '77');
+    host.remove();
+  });
+});

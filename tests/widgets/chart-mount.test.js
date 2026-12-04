@@ -294,11 +294,22 @@ suite('Diagramm-Widgets (chart-mount)', () => {
     a.root.remove();
   });
 
+  test('Übernahme alter chartEdits: ein ungültiger Wert hält die übrigen nicht auf und bleibt gespeichert', async () => {
+    const tpl = '<div x-widget="histogram-chart" x-widget-config="histogram" x-widget-value="model.chartEdits" x-widget-legacy-edit-key="legacy"></div>';
+    const sm = fakeState({ title: 'Alt', binMethod: 'sqrt', showYTicks: true });
+    const a = await host(tpl, { cm: fakeManager(), sm });
+    assertDeepEqual(JSON.parse(JSON.stringify(a.data.model.chartEdits)), { title: 'Alt', showYTicks: true });
+    assertDeepEqual(sm.log.cleared.map((c) => c[2]), ['title', 'showYTicks']);
+    assertEqual(a.root.querySelector('[aria-invalid]'), null, 'keine Ablehnung am Diagramm');
+    a.root.remove();
+  });
+
   test('Übernahme alter chartEdits: mit Verlauf über amend', async () => {
     const tpl = '<div x-widget="histogram-chart" x-widget-config="histogram" x-widget-value="model.chartEdits" x-widget-legacy-edit-key="legacy"></div>';
     let amends = 0;
     let inAmend = false;
-    const history = { amend(fn) { amends++; inAmend = true; try { fn(); } finally { inAmend = false; } } };
+    let opts = null;
+    const history = { amend(fn, o) { amends++; opts = o; inAmend = true; try { fn(); } finally { inAmend = false; } } };
     const writes = [];
     const Model = class extends Doc {
       get chartEdits() { return super.chartEdits; }
@@ -308,6 +319,7 @@ suite('Diagramm-Widgets (chart-mount)', () => {
     const a = await host(tpl, { cm: fakeManager(), sm, Model, history });
     assertDeepEqual(JSON.parse(JSON.stringify(a.data.model.chartEdits)), { title: 'Alt' });
     assertEqual(amends, 1);
+    assertDeepEqual(opts, { everyStep: true });
     assertEqual(writes.at(-1), true, 'Übernahme im amend');
     assertEqual(sm.log.cleared.length, 1);
     a.root.remove();

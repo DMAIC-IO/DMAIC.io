@@ -265,7 +265,13 @@ export function resolveTarget(Alpine, el, expr, directive = 'x-field') {
     set: (raw) => {
       const model = scope().model;
       const next = checkValue(fspec, name, raw, { root: model, context: contextOf(model) });
-      checkInvariantsAfter(model, rootField, () => { owner()[field] = next; });
+      const entry = owner();
+      const had = Object.hasOwn(entry, field);
+      const before = entry[field];
+      // Only this value goes back: a copy of the list would leave the x-for
+      // alias on an entry that is no longer in the model.
+      checkInvariantsAfter(model, rootField, () => { entry[field] = next; },
+        () => { if (had) entry[field] = before; else delete entry[field]; });
     },
   };
 }

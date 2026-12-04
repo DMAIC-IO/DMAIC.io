@@ -36,7 +36,7 @@
  * über `Alpine.$data` gelesen.
  */
 import { widgetForKind, mountWidget } from './widget-directive.js';
-import { openChannel, anchorHelp, rejectionHint, invariantHint, isNumeric } from './value-channel.js';
+import { openChannel, anchorHelp, rejectionHint, invariantHint, isBug, isNumeric } from './value-channel.js';
 import { bindChoiceGroup, isChoiceGroup } from './choice-group.js';
 import { contextOf } from './model.js';
 import { parseNumber, formatNumber } from './number-format.js';
@@ -149,8 +149,24 @@ export function registerFieldDirective(Alpine, { i18n, widgets }) {
       const errors = fieldErrors();
       if (errors && !errors.message(expression)) clearRejection(el);
     });
+    // Typing writes partial values live. `typing` holds the value before the
+    // input and the last one it wrote; a rejected change goes back to the first.
+    /** @type {{ before: any, written: any }|null} */
+    let typing = null;
+    const takeBack = () => {
+      // Written by someone else meanwhile (undo, command, agent): that value stays.
+      if (!typing || Object.is(typing.before, typing.written) || !Object.is(ch.get(), typing.written)) return;
+      try {
+        ch.rawSet(typing.before);
+      } catch (err) {
+        if (isBug(err)) throw err; // no longer valid: the last valid value stays
+      }
+    };
     const commit = (live) => {
+      if (live && !typing) { const value = ch.get(); typing = { before: value, written: value }; }
       if (ch.set(readElement(el, spec))) {
+        if (live) typing.written = ch.get();
+        else typing = null;
         liveRejected = false;
         clearRejection(el);
         fieldErrors()?.clear(expression);
@@ -158,6 +174,8 @@ export function registerFieldDirective(Alpine, { i18n, widgets }) {
         liveRejected = true;
       } else {
         liveRejected = false;
+        takeBack();
+        typing = null;
         show();
         markRejection(el, ch.rejected.message);
         fieldErrors()?.set(expression, {
@@ -172,7 +190,7 @@ export function registerFieldDirective(Alpine, { i18n, widgets }) {
     const live = el.type !== 'checkbox' && el.tagName !== 'SELECT';
     // Beim Verlassen zeigt das Feld den Model-Wert in der Sprache der App:
     // „1.234“ in de ergibt 1,234 im Model, der Effect läuft bei gleichem Wert nicht erneut.
-    const onBlur = () => show();
+    const onBlur = () => { typing = null; show(); };
     if (live) el.addEventListener('input', onInput);
     if (live) el.addEventListener('blur', onBlur);
     el.addEventListener('change', onChange);

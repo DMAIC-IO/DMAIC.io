@@ -8,6 +8,7 @@
  * Hosts (Modul: nichts speichern, Kachel: Kachelbindung).
  */
 import { isReadOnlyError } from '../core/write-guard.js';
+import { checkValue } from '../core/model.js';
 import { applyEdits, diffEdits, ownedKeys, pickShown } from './chart-edits.js';
 import { LABEL_EDIT_KEYS } from '../core/chart/instance-chart-manager.js';
 
@@ -74,9 +75,10 @@ export function chartMount(widget, toChart = (c) => c) {
     // Die Übernahme ist keine Bedienung: mit Verlauf läuft sie über `amend` und wird
     // nie ein eigener Schritt, auch wenn das Widget erst nach einer Bedienung einhängt.
     // Ohne Alteintrag kein `amend`: es zeichnete sonst eine offene Änderung vorzeitig auf.
-    const old = legacyEntry(props, value, services);
+    const old = legacyEntry(props, value, services, editable);
     const amend = services.history?.amend;
-    if (old && amend) amend(() => adoptLegacy(props, value, services, editable, old));
+    // `everyStep`: der Alteintrag ist danach weg, Rückgängig muss die Einstellungen behalten.
+    if (old && amend) amend(() => adoptLegacy(props, value, services, editable, old), { everyStep: true });
     else if (old) adoptLegacy(props, value, services, editable, old);
 
     /** Konfiguration ohne die Rollenzuordnung (sie gehört nicht zum Diagrammtyp). @returns {any} */
@@ -238,16 +240,28 @@ function resetToDefaults(chart, patch, keys, cfg) {
 
 /**
  * Der nicht leere Eintrag aus `chartEdits` der Projektebene, den das Widget
- * übernehmen soll; sonst null.
- * @param {any} props @param {any} value @param {any} services
+ * übernehmen soll; sonst null. Eine Einstellung, die das Schema nicht annimmt,
+ * gehört nicht dazu: sie bleibt auf der Projektebene und hält die übrigen nicht auf.
+ * @param {any} props @param {any} value @param {any} services @param {{ base: readonly string[] }} editable
  * @returns {Record<string, any>|null}
  */
-function legacyEntry(props, value, services) {
+function legacyEntry(props, value, services, editable) {
   const key = props.legacyEditKey;
   const sm = services.stateManager;
   if (!value || !key || !sm?.getChartEdits) return null;
   const old = sm.getChartEdits(services.instanceId, key);
-  return old && Object.keys(old).length > 0 ? old : null;
+  const usable = Object.entries(old ?? {}).filter(([k, v]) => !editable.base.includes(k) || isValidEdit(value, k, v));
+  return usable.length > 0 ? Object.fromEntries(usable) : null;
+}
+
+/** @param {any} value @param {string} key @param {any} v @returns {boolean} does the schema accept this one setting? */
+function isValidEdit(value, key, v) {
+  try {
+    checkValue(value.spec, value.name, { [key]: v });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**
