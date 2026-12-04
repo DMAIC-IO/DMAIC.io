@@ -8,11 +8,14 @@ export class Model {
   scenarioTitle = '';
   newCount = 0;
   worksheetCount = 0;
+  /** Names of the modules that are already there and exist at most once. @type {string[]} */
+  skipped = [];
 
   apply(init = {}) {
     this.scenarioTitle = init.scenarioTitle ?? '';
     this.newCount = init.newCount ?? 0;
     this.worksheetCount = init.worksheetCount ?? 0;
+    this.skipped = init.skipped ?? [];
     return this;
   }
 

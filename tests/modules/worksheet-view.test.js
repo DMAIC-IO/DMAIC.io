@@ -486,14 +486,14 @@ suite('worksheet: Viewmodel der Zielform im Browser', () => {
     assertEqual(h.vm().model.sheets[0].data.columns[1][2], null, 'nichts geschrieben');
   });
 
-  test('Formel-Editor auf einer gesperrten Spalte: schließt still, nichts geschrieben', async () => {
+  test('Formel-Editor auf einer gesperrten Spalte: meldet den Grund und bleibt offen, nichts geschrieben', async () => {
     const h = await mount(twoSheets());
     const sheet = h.vm().model.sheets[0];
     h.vm().model.setColumnMeta({ sheetId: sheet.id, columnId: sheet.columns[1].id, meta: { lock: 'hard' } });
     h.vm().state.formulaTarget = { sheetId: sheet.id, columnId: sheet.columns[1].id, row: 0 };
     h.vm().state.formulaText = '=1+1';
-    assertEqual(h.vm().applyFormula(), true, 'Dialog schließt');
-    assertEqual(h.notes.length, 0, `keine Meldung: ${JSON.stringify(h.notes)}`);
+    assertEqual(h.vm().applyFormula(), false, 'Dialog bleibt offen');
+    assertDeepEqual(h.notes, [['ui.datagrid.lockHardTitle', 'warning']]);
     assertEqual(h.vm().model.sheets[0].data.columns[1][0], null);
   });
 

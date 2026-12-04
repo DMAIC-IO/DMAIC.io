@@ -333,6 +333,7 @@
     "confirmTitle": "Load scenario — {title}",
     "confirmNew": "Will be created: {count} modules. Modules you already have open stay untouched; the scenario only ever creates its own instances.",
     "confirmWorksheets": "Data collections: {count}",
+    "confirmSkipped": "Already there and skipped: {modules} (at most one per project).",
     "confirmButton": "Load scenario"
   },
   "training": {

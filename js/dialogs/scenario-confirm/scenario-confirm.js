@@ -20,12 +20,14 @@ import { Model } from './scenario-confirm-model.js';
  * tests/dialogs/scenario-confirm-model.test.js.
  * @param {(key: string, params?: object) => string} t
  * @returns {{ newLine: (this: {model: Model}) => string,
- *             worksheetLine: (this: {model: Model}) => string }}
+ *             worksheetLine: (this: {model: Model}) => string,
+ *             skippedLine: (this: {model: Model}) => string }}
  */
 export function scenarioConfirmData(t) {
   return {
     newLine() { return t('confirmNew', { count: this.model.newCount }); },
     worksheetLine() { return t('confirmWorksheets', { count: this.model.worksheetCount }); },
+    skippedLine() { return t('confirmSkipped', { modules: this.model.skipped.join(', ') }); },
   };
 }
 

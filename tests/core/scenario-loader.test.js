@@ -331,18 +331,39 @@ suite('loadScenario', () => {
 });
 
 suite('describeScenario', () => {
-  test('every item counts as a newly created module', () => {
-    const info = describeScenario({
-      scenario: { id: 's', items: ['ex-sipoc', 'ex-reg', 'ex-corr'] },
+  /** describeScenario over the fakes, with `charter` and `calendar` as singletons. */
+  function describe(items, phases = {}, isCompleted = false) {
+    const examples = { 'ex-charter': 'charter', 'ex-charter-2': 'charter', 'ex-calendar': 'calendar', 'ex-sipoc': 'sipoc' };
+    return describeScenario({
+      scenario: { id: 's', items },
+      examplesRegistry: { get: async (id) => ({ id, modules: [examples[id]] }) },
+      moduleRegistry: {
+        get: (id) => ({ id, phase: 'define', cycles: { dmaic: { phase: 'define' } }, singleton: id !== 'sipoc' }),
+        getActiveCycle: () => 'dmaic',
+      },
+      stateManager: {
+        get: (key) => (key === 'phases' ? phases : phases[key.slice('phases.'.length)]),
+        isCompleted: () => isCompleted,
+      },
     });
-    assertEqual(info.total, 3);
-    assertEqual(info.newCount, 3);
+  }
+
+  test('every item counts as a newly created module', async () => {
+    assertDeepEqual(await describe(['ex-sipoc', 'ex-sipoc', 'ex-charter']), { total: 3, newCount: 3, skipped: [] });
   });
 
-  test('reports zero for a scenario without items', () => {
-    const info = describeScenario({ scenario: { id: 's' } });
-    assertEqual(info.total, 0);
-    assertEqual(info.newCount, 0);
+  test('a singleton the project already has is not created', async () => {
+    const phases = { define: [{ instanceId: 'a', moduleId: 'charter' }, { instanceId: 'b', moduleId: 'sipoc' }] };
+    assertDeepEqual(await describe(['ex-charter', 'ex-sipoc', 'ex-calendar'], phases),
+      { total: 3, newCount: 2, skipped: ['charter'] });
+  });
+
+  test('a second singleton within the scenario is not created either', async () => {
+    assertDeepEqual(await describe(['ex-charter', 'ex-charter-2']), { total: 2, newCount: 1, skipped: ['charter'] });
+  });
+
+  test('reports zero for a scenario without items', async () => {
+    assertDeepEqual(await describe(undefined), { total: 0, newCount: 0, skipped: [] });
   });
 });
 

@@ -26,4 +26,10 @@ suite('scenario-confirm data(t) line helpers', () => {
     const view = scenarioConfirmData(stubT);
     assertEqual(view.worksheetLine.call({ model }), '[confirmWorksheets] {"count":2}');
   });
+
+  test('skippedLine names the modules that are already there', () => {
+    const model = new Model().apply({ skipped: ['Projektauftrag', 'Kalender'] });
+    const view = scenarioConfirmData(stubT);
+    assertEqual(view.skippedLine.call({ model }), '[confirmSkipped] {"modules":"Projektauftrag, Kalender"}');
+  });
 });

@@ -55,7 +55,7 @@
         "help": "The number of center points in the Box-Behnken design, integer from 1 to 100."
       },
       "taguchiArray": {
-        "help": "The name of the chosen Taguchi array, e.g. L4, L8 or L9; empty without a choice. Set it with selectTaguchi."
+        "help": "The name of the chosen Taguchi array, e.g. L4, L8 or L9. Without a choice, or when it no longer fits the factors, the smallest fitting array is used. Set it with selectTaguchi."
       },
       "optimalRuns": {
         "help": "The run count of the optimal design; at least as many as the model has terms, plus one. With a source worksheet only the new runs count; 0 until an optimal design type is chosen."

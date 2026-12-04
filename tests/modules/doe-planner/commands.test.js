@@ -183,6 +183,29 @@ suite('doe-planner commands — design choice', () => {
     s.selectTaguchi({ name: 'L4' });
     assertEqual(s.options.taguchiArray, 'L4');
   });
+
+  test('taguchi without a choice: the design is the preselected array', () => {
+    const three = (id) => ({ id, name: `F${id}`, unit: '', kind: 'continuous', levels: ['1', '2', '3'] });
+    const s = planned();
+    s.factors = [1, 2, 3, 4, 5].map(three);
+    s.selectDesignType({ type: 'taguchi' });
+    s.regenerate({});
+    // Five three-level factors: L18 comes before L27 in the list.
+    assertEqual(s.design.resolution, 'L18');
+    assertEqual(s.design.actualMatrix.length, 18);
+    assertEqual(s.options.taguchiArray, '', 'the choice itself stays open');
+  });
+
+  test('choosing the preselected array keeps the design; another one makes it pending', () => {
+    const s = planned();
+    s.selectDesignType({ type: 'taguchi' });
+    s.regenerate({});
+    s.selectTaguchi({ name: 'L4' });
+    assertEqual(s.options.taguchiArray, 'L4');
+    assertEqual(s.design.configSignature, configSignature(s));
+    s.selectTaguchi({ name: 'L8' });
+    assert(s.design.configSignature !== configSignature(s), 'pending');
+  });
 });
 
 suite('doe-planner commands — optimal design', () => {

@@ -14,6 +14,7 @@
  */
 import { shortcutRegistry } from '../../../core/shortcut-registry.js';
 import { isFormula, evaluateFormula } from '../../../core/datagrid/datagrid-formula.js';
+import { lockMessage } from '../../../core/datagrid/view/grid-input.js';
 import { formulaGrid } from '../../../core/datagrid/table/formulas.js';
 import { activeSheetOf } from './sheets.js';
 
@@ -303,8 +304,8 @@ export function dialogsView(ctx) {
 
     /**
      * Den Entwurf in die Zielzelle schreiben: mit „=“ als Formel, sonst als
-     * Wert. Eine gesperrte Spalte schreibt nichts und schließt still (wie die
-     * Altform); sonst abgelehnt bleibt der Dialog offen, mit übersetzter Meldung.
+     * Wert. Abgelehnt — auch bei einer gesperrten Spalte — bleibt der Dialog
+     * offen, mit übersetzter Meldung.
      * @returns {boolean} `false` hält den Dialog offen
      */
     applyFormula() {
@@ -313,7 +314,11 @@ export function dialogsView(ctx) {
       const text = this.state.formulaText.trim();
       const sheet = this.model.sheets.find((/** @type {{ id: string }} */ s) => s.id === target.sheetId);
       const col = sheet?.columns.find((/** @type {{ id: string }} */ c) => c.id === target.columnId);
-      if (!col || col.meta?.lock) return true;
+      if (!col) return true;
+      if (col.meta?.lock) {
+        ctx.notify(lockMessage(col.meta, (key) => ctx.i18n.t(key)), 'warning');
+        return false;
+      }
       try {
         if (isFormula(text)) {
           this.model.setFormula({ sheetId: target.sheetId, columnId: target.columnId, row: target.row, formula: text });

@@ -333,6 +333,7 @@
     "confirmTitle": "Szenario laden — {title}",
     "confirmNew": "Neu angelegt werden: {count} Module. Bereits geöffnete Module bleiben unverändert; das Szenario legt ausschließlich eigene Instanzen an.",
     "confirmWorksheets": "Datensammlungen: {count}",
+    "confirmSkipped": "Schon vorhanden und übersprungen: {modules} (höchstens einmal je Projekt).",
     "confirmButton": "Szenario laden"
   },
   "training": {

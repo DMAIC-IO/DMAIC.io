@@ -14,7 +14,7 @@
  */
 
 import { parseScenarioItem } from './examples-registry.js';
-import { createInstance } from './router/instance-ops.js';
+import { createInstance, canAddInstance, defaultPhaseFor, instanceWorld } from './router/instance-ops.js';
 
 /**
  * Resolve the module a scenario item targets.
@@ -60,18 +60,39 @@ function removeFailedInstance(stateManager, eventBus, instanceId) {
  * Summarise what loading a scenario into the current project would do.
  * Feeds the confirmation dialog — performs no side effects.
  *
- * Loading a scenario is purely additive: every item gets its own fresh module
- * instance, nothing the user already has is overwritten. `newCount` therefore
- * always equals `total`; it stays a separate field so the dialog reads as a
- * summary rather than a bare item count.
+ * Every item gets its own fresh module instance, nothing the user already has
+ * is overwritten. An item the project refuses (`canAddInstance`, the rule
+ * `createInstance` applies while loading) does not count as new; `skipped`
+ * names the modules that exist at most once and are already there.
  *
  * @param {object} args
  * @param {object} args.scenario
- * @returns {{ total: number, newCount: number }}
+ * @param {object} args.examplesRegistry
+ * @param {object} args.moduleRegistry
+ * @param {object} args.stateManager
+ * @returns {Promise<{ total: number, newCount: number, skipped: string[] }>}
  */
-export function describeScenario({ scenario }) {
-  const total = scenario?.items?.length ?? 0;
-  return { total, newCount: total };
+export async function describeScenario({ scenario, examplesRegistry, moduleRegistry, stateManager }) {
+  const items = scenario?.items ?? [];
+  const cycle = moduleRegistry.getActiveCycle();
+  const world = instanceWorld(stateManager, cycle, stateManager.isCompleted?.());
+  const skipped = new Set();
+  let newCount = 0;
+  for (const [i, item] of items.entries()) {
+    const { moduleId } = await resolveItem(item, examplesRegistry);
+    const def = moduleId ? moduleRegistry.get(moduleId) : null;
+    if (!def) continue;
+    const phase = defaultPhaseFor(def, cycle);
+    const verdict = canAddInstance(def, phase, world);
+    if (verdict.ok) {
+      newCount += 1;
+      // The next items meet this one, as they will while loading.
+      world.instances.set(`scenario-item-${i}`, { module: moduleId, phase });
+    } else if (verdict.reason === 'singleton') {
+      skipped.add(moduleId);
+    }
+  }
+  return { total: items.length, newCount, skipped: [...skipped] };
 }
 
 /**

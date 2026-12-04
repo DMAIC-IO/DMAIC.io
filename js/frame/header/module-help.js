@@ -108,11 +108,12 @@ export function initModuleHelp(
     scenarioBusy = true;
 
     // `confirmed` alone needs an initializer: the finally below reads it on
-    // every path, including a throw before the dialog resolves. The other
-    // three are assigned before their first read, so seeding them would be a
+    // every path, including a throw before the dialog resolves. The others
+    // are assigned before their first read, so seeding them would be a
     // dead store (eslint no-useless-assignment).
     let confirmed = null;
     let worksheetCount;
+    let summary;
     let scenario;
     let scenarioTitle;
     try {
@@ -125,12 +126,14 @@ export function initModuleHelp(
       progress?.open({ title: i18n.t('actions.loadingScenario'), subtitle: scenarioTitle });
       try {
         worksheetCount = await countScenarioWorksheets({ scenario, examplesRegistry });
+        summary = await describeScenario({ scenario, examplesRegistry, moduleRegistry, stateManager });
       } finally {
         progress?.close();
       }
 
       confirmed = await scenarioConfirmDialog.open(dialog, {
-        scenarioTitle, newCount: describeScenario({ scenario }).newCount, worksheetCount,
+        scenarioTitle, newCount: summary.newCount, worksheetCount,
+        skipped: summary.skipped.map((id) => i18n.t(`modules.${id}.name`)),
       }, {
         title: i18n.t('scenarios.confirmTitle', { title: scenarioTitle }),
         confirmLabel: i18n.t('scenarios.confirmButton'),

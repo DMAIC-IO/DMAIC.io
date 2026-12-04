@@ -650,7 +650,10 @@ export class State extends defineModel({
         requireForm('name', name, this.designType === 'taguchi', 'an orthogonal array; select design type taguchi first');
         const names = taguchi.candidates(this).map((c) => c.name);
         requireForm('name', name, names.includes(name), names.join(', '));
+        // Choosing the array already in use keeps the design and the values typed into its preview.
+        const same = name === taguchi.selected(this) && this.design?.configSignature === configSignature(this);
         this.options.taguchiArray = name;
+        if (same) this.design = { ...this.design, configSignature: configSignature(this) };
       },
     }),
     setTerm: command({

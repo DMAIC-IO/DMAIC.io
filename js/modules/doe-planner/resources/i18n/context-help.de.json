@@ -55,7 +55,7 @@
         "help": "Die Zahl der Zentralpunkte im Box-Behnken-Plan, ganze Zahl von 1 bis 100."
       },
       "taguchiArray": {
-        "help": "Der Name des gewählten Taguchi-Arrays, z. B. L4, L8 oder L9; leer ohne Auswahl. Setzen über selectTaguchi."
+        "help": "Der Name des gewählten Taguchi-Arrays, z. B. L4, L8 oder L9. Ohne Auswahl oder wenn es nicht mehr zu den Faktoren passt, gilt das kleinste passende Array. Setzen über selectTaguchi."
       },
       "optimalRuns": {
         "help": "Die Laufzahl des optimalen Plans; mindestens so viele, wie das Modell Terme hat, plus eins. Mit Quell-Worksheet zählen nur die neuen Läufe; 0 bis zur Wahl eines optimalen Plantyps."

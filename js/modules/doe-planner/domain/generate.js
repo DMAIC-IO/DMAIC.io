@@ -9,6 +9,7 @@
  */
 import { generateDesign, augmentOptimalDesign, minRunsForTerms } from '../../../engines/doe-planner-engine.js';
 import optimal from './designs/optimal.js';
+import taguchiType from './designs/taguchi.js';
 import { activeTerms, isOptimal } from './design.js';
 import { codedToActualRows } from './runtable.js';
 
@@ -92,7 +93,7 @@ export function designFor(m, source) {
     alphaType: o.alphaType,
     ccdCenterPoints: o.ccdCenterPoints,
     bbCenterPoints: o.bbCenterPoints,
-    taguchiArray: o.taguchiArray || undefined,
+    taguchiArray: m.designType === 'taguchi' ? /** @type {any} */ (taguchiType).selected(m) : undefined,
     optimalRuns: o.optimalRuns || undefined,
     optimalActiveTerms: opt ? activeTerms(m) : undefined,
     forbiddenVertices: o.forbiddenVertices,

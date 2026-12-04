@@ -23,6 +23,21 @@ import { parseClipboard } from '../table/paste.js';
 import * as S from './selection.js';
 import { createGridMenus } from './grid-menus.js';
 
+/**
+ * Why a locked column refuses an edit, in the language of the app.
+ * @param {{ lock?: string, reason?: string, managedBy?: string }} lock the lock of the column head
+ * @param {(key: string) => string} t
+ * @returns {string}
+ */
+export function lockMessage({ lock, reason, managedBy }, t) {
+  const tt = (/** @type {string} */ k) => t(`ui.datagrid.${k}`);
+  return [
+    lock === 'hard' ? tt('lockHardTitle') : tt('lockSoftTitle'),
+    reason ? tt(`lockReason.${reason}`) : null,
+    managedBy ? `${tt('lockManagedBy')}: ${managedBy}` : null,
+  ].filter(Boolean).join(' — ');
+}
+
 /** Merkmal (P7 `features`), ohne das eine Rolle aus ist. Rollen ohne Eintrag hängen an keinem Merkmal. */
 const FEATURE_OF_ROLE = Object.freeze({
   setFormula: 'formulas',
@@ -156,18 +171,11 @@ export function createGridInput(view, {
   const nCols = () => columns.length;
   const nRows = () => (table ? table.rowCount : 0);
 
-  function lockMessage(col) {
-    const tt = (k) => t(`ui.datagrid.${k}`);
-    const head = col.lock === 'hard' ? tt('lockHardTitle') : tt('lockSoftTitle');
-    const reason = col.reason ? tt(`lockReason.${col.reason}`) : null;
-    const managed = col.managedBy ? `${tt('lockManagedBy')}: ${col.managedBy}` : null;
-    return [head, reason, managed].filter(Boolean).join(' — ');
-  }
   /** Meldung wie im Altgitter (`cell:edit-blocked`, `column:edit-blocked`), als DOM-Ereignis. */
   function blocked(type, col, detail) {
     el.dispatchEvent(new CustomEvent(type, {
       bubbles: true,
-      detail: { columnId: col.id, lock: col.lock, reason: col.reason, ...detail, message: lockMessage(col) },
+      detail: { columnId: col.id, lock: col.lock, reason: col.reason, ...detail, message: lockMessage(col, t) },
     }));
   }
 
