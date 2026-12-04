@@ -24,9 +24,9 @@ import { effCat } from './tree.js';
  * @typedef {object} RowDiff
  * @property {string} stableId
  * @property {string} name
- * @property {number} before  score in the snapshot, 0 without one
- * @property {number} after  score now, 0 without one
- * @property {number} delta  after − before
+ * @property {number|null} before  score in the snapshot, null if nobody had rated
+ * @property {number|null} after  score now, null if nobody has rated
+ * @property {number|null} delta  after − before, null if one of them is null
  */
 
 /**
@@ -63,9 +63,9 @@ export function paretoItems(rows) {
 }
 
 /**
- * Zeilen, deren Score sich gegenüber den Snapshot-Zeilen um mehr als 0,01
- * geändert hat (über die stableId gepaart; fehlender Score zählt als 0), in
- * Listenreihenfolge der aktuellen Zeilen.
+ * Zeilen, deren Score sich gegenüber den Snapshot-Zeilen geändert hat (über
+ * die stableId gepaart), in Listenreihenfolge der aktuellen Zeilen. „Nicht
+ * bewertet“ (`null`) ist ein anderer Stand als der Score 0.
  * @param {ReadonlyArray<ScoredRow>} rows aktuelle Zeilen
  * @param {ReadonlyArray<ScoredRow>} snapRows Zeilen des Snapshots
  * @returns {RowDiff[]}
@@ -76,9 +76,10 @@ export function diffRows(rows, snapRows) {
   for (const r of rows) {
     const old = r.stableId ? before.get(r.stableId) : undefined;
     if (!old) continue;
-    const b = scoreOf(old) || 0;
-    const a = scoreOf(r) || 0;
-    if (Math.abs(b - a) > 0.01) out.push({ stableId: r.stableId, name: displayName(r), before: b, after: a, delta: a - b });
+    const b = scoreOf(old);
+    const a = scoreOf(r);
+    if (a === b) continue;
+    out.push({ stableId: r.stableId, name: displayName(r), before: b, after: a, delta: a === null || b === null ? null : a - b });
   }
   return out;
 }

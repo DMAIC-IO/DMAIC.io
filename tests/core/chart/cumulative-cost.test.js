@@ -280,12 +280,11 @@ suite('Cumulative-Cost type — Farben und leere Daten', () => {
     chart.destroy();
   });
 
-  test('variables.css defines both series colours (same values) in light and dark; no hex in the type', async () => {
+  test('variables.css defines both series colours, lighter ones in dark; no hex in the type', async () => {
     const css = await (await fetch(new URL('../../../css/variables.css', import.meta.url))).text();
     const [light, dark] = css.split('[data-theme="dark"] {');
-    for (const part of [light, dark]) {
-      assertTrue(/--chart-cost-money:\s*#16a34a/.test(part) && /--chart-cost-hours:\s*#2563eb/.test(part), 'both variables per theme, unchanged colours');
-    }
+    assertTrue(/--chart-cost-money:\s*#16a34a/.test(light) && /--chart-cost-hours:\s*#2563eb/.test(light), 'light');
+    assertTrue(/--chart-cost-money:\s*#4ade80/.test(dark) && /--chart-cost-hours:\s*#60a5fa/.test(dark), 'dark');
     const src = await (await fetch(new URL('../../../js/core/chart/types/cumulative-cost.js', import.meta.url))).text();
     assertTrue(!/#[0-9a-fA-F]{3,6}\b/.test(src), 'no hex colour in cumulative-cost.js');
   });

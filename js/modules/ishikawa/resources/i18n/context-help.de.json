@@ -70,10 +70,10 @@
         "help": "Die Bewertungen: id des Mitglieds → ganze Zahl von 0 (unwahrscheinlich) bis 9 (sehr wahrscheinlich). Ein Mitglied ohne Eintrag hat nicht bewertet."
       },
       "status": {
-        "help": "Wie weit die Prüfung ist: open (offen), testing (in Prüfung), confirmed (bestätigt) oder rejected (verworfen)."
+        "help": "Wie weit die Prüfung ist: open (offen), testing (in Prüfung), confirmed (bestätigt) oder rejected (verworfen). Das Team setzt ihn selbst; der Status der Experimente ändert ihn nicht."
       },
       "avgScore": {
-        "help": "Mittelwert der Bewertungen aller Mitglieder des Expertenteams, von 0 bis 9; im Vergleich mit einem Snapshot steht die Änderung daneben."
+        "help": "Mittelwert der abgegebenen Bewertungen, von 0 bis 9; wer nicht bewertet hat, zählt nicht mit. Im Vergleich mit einem Snapshot steht die Änderung daneben."
       }
     },
     "snapshots": {
@@ -112,7 +112,7 @@
         "help": "Erster Tag des Experiments als JJJJ-MM-TT oder leer."
       },
       "endDate": {
-        "help": "Letzter Tag des Experiments als JJJJ-MM-TT oder leer."
+        "help": "Letzter Tag des Experiments, er zählt mit; als JJJJ-MM-TT oder leer."
       },
       "costMoney": {
         "help": "Ausgegebenes Geld in Euro; leer ohne Angabe."
@@ -143,10 +143,10 @@
       }
     },
     "paretoChart": {
-      "help": "Das Pareto-Diagramm der bewerteten Ursachen, aktuell oder aus einem Snapshot: Balken je Ursache absteigend nach Score in der Farbe ihrer Kategorie, dazu die kumulierte Summe in Prozent."
+      "help": "Das Pareto-Diagramm der bewerteten Ursachen, aktuell oder aus einem Snapshot: Balken je Ursache absteigend nach Score in der Farbe ihrer Kategorie, dazu die kumulierte Summe in Prozent aller Mittelwerte. Sie ist nicht der Anteil am Problem."
     },
     "diff": {
-      "help": "Der Vergleich des aktuellen Stands mit dem gewählten Snapshot: neue und entfernte Ursachen und jede Ursache, deren Score sich geändert hat. Ohne Vergleich leer."
+      "help": "Der Vergleich des aktuellen Stands mit dem gewählten Snapshot: neue und entfernte Ursachen und jede Ursache, deren Score sich geändert hat; „nicht bewertet“ ist nicht 0. Ohne Vergleich leer."
     },
     "trendChart": {
       "help": "Der Trend der Scores je Ursache über alle Snapshots bis zum aktuellen Stand, eine Linie je Ursache. Nur bei geöffnetem Trend."
@@ -158,7 +158,7 @@
       "help": "Kosten in Euro und Aufwand in Stunden aller Experimente, über die Zeit aufsummiert."
     },
     "costRateChart": {
-      "help": "Kosten in Euro und Aufwand in Stunden je Tag, über die Laufzeit der Experimente verteilt."
+      "help": "Kosten in Euro und Aufwand in Stunden je Tag, gleichmäßig über alle Kalendertage der Experimente verteilt, auch Wochenenden."
     },
     "paretoEdits": {
       "help": "Die Editor-Einstellungen des Pareto-Diagramms (Achsen, Schwellenwert, Balken, Linie); sie werden mit dem Modul gespeichert."
@@ -295,7 +295,7 @@
       }
     },
     "compareSnapshot": {
-      "help": "Den aktuellen Stand mit einem Snapshot vergleichen. Die Tabelle markiert neue und geänderte Ursachen; die Rückgabe nennt neue, entfernte und geänderte Ursachen mit altem und neuem Mittelwert.",
+      "help": "Den aktuellen Stand mit einem Snapshot vergleichen. Die Tabelle markiert neue und geänderte Ursachen; die Rückgabe nennt neue, entfernte und geänderte Ursachen mit altem und neuem Mittelwert (null: nicht bewertet).",
       "params": {
         "snapshotId": "Der Snapshot.",
         "command": "Das Kommando als ein Objekt mit snapshotId."

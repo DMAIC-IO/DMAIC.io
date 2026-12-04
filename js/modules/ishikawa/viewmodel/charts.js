@@ -141,13 +141,30 @@ const COST_LAYOUT = Object.freeze({ labelW: 220, padL: 8, padR: 48, padT: 16, pa
 /** ms der lokalen Mitternacht eines Datums `JJJJ-MM-TT`. @param {string} s @returns {number} */
 const dayStart = (s) => new Date(`${s}T00:00:00`).getTime();
 
+/**
+ * Mitternacht `n` Kalendertage später; Tage mit Zeitumstellung dauern 23 oder 25 Stunden.
+ * @param {number} t Mitternacht in ms @param {number} n @returns {number}
+ */
+function addDays(t, n) {
+  const d = new Date(t);
+  d.setDate(d.getDate() + n);
+  return d.getTime();
+}
+
+/**
+ * Ende eines Experiments: die Mitternacht nach seinem letzten Tag, der
+ * mitzählt; liegt er vor dem Start, dauert es einen Tag.
+ * @param {ExperimentLike} x @returns {number}
+ */
+const endOf = (x) => addDays(Math.max(dayStart(x.endDate), dayStart(x.startDate)), 1);
+
 /** Hat Start und Ende als gültige Daten. @param {ExperimentLike} x @returns {boolean} */
 const isDated = (x) => Boolean(x.startDate && x.endDate) && Number.isFinite(dayStart(x.startDate)) && Number.isFinite(dayStart(x.endDate));
 
 /**
  * Teilung und Teilstriche der Zeitachse: täglich bis 14 Tage, wöchentlich bis
- * 60, monatlich bis 365, sonst quartalsweise; ab Mitternacht des Beginns.
- * @param {number} minT @param {number} maxT @param {string} lang
+ * 60, monatlich bis 365, sonst quartalsweise.
+ * @param {number} minT Mitternacht des ersten Tags @param {number} maxT @param {string} lang
  * @returns {{ stepDays: number, ticks: number[], tickLabels: string[] }}
  */
 function timeTicks(minT, maxT, lang) {
@@ -157,15 +174,12 @@ function timeTicks(minT, maxT, lang) {
   else if (spanDays <= 60) stepDays = 7;
   else if (spanDays <= 365) stepDays = 30;
   const ticks = [];
-  const first = new Date(minT);
-  first.setHours(0, 0, 0, 0);
-  for (let d = first.getTime(); d <= maxT; d += stepDays * DAY) ticks.push(d);
+  for (let t = minT; t <= maxT; t = addDays(t, stepDays)) ticks.push(t);
   return { stepDays, ticks, tickLabels: ticks.map((t) => dayMonth(t, lang)) };
 }
 
 /**
- * Zeitplan der Experimente mit Start und Ende; ein Balken dauert mindestens
- * einen Tag. Ohne Titel heißt ein Balken `#<Position in der Liste>`.
+ * Zeitplan der Experimente mit Start und Ende; der letzte Tag zählt mit. Ohne Titel heißt ein Balken `#<Position in der Liste>`.
  * @param {ReadonlyArray<ExperimentLike>} experiments
  * @param {{ now: number, lang: string, todayLabel: string }} opts
  * @returns {GanttConfig|null} `null` ohne datiertes Experiment
@@ -174,10 +188,9 @@ export function ganttConfig(experiments, { now, lang, todayLabel }) {
   const tasks = [];
   experiments.forEach((x, i) => {
     if (!isDated(x)) return;
-    const start = dayStart(x.startDate);
     tasks.push({
-      start,
-      end: Math.max(dayStart(x.endDate), start + DAY),
+      start: dayStart(x.startDate),
+      end: endOf(x),
       label: (x.title && x.title.trim()) || `#${i + 1}`,
       status: x.status,
       color: `var(--ishikawa-status-${x.status})`,
@@ -201,8 +214,8 @@ export function ganttConfig(experiments, { now, lang, todayLabel }) {
 }
 
 /**
- * Geld und Stunden der datierten Experimente, gleichmäßig über ihre Tage
- * verteilt: `cumulative` summiert auf (beginnt bei 0), `rate` zeigt je Tag
+ * Geld und Stunden der datierten Experimente, gleichmäßig über ihre
+ * Kalendertage verteilt (Wochenenden und letzter Tag zählen mit): `cumulative` summiert auf (beginnt bei 0), `rate` zeigt je Tag
  * eine Stufe. Fehlende Kosten zählen als 0.
  * @param {ReadonlyArray<ExperimentLike>} experiments
  * @param {'cumulative'|'rate'} mode
@@ -214,7 +227,7 @@ export function costConfig(experiments, mode, { now, lang, moneyUnit, hoursUnit,
   if (!dated.some((x) => (x.costMoney ?? 0) > 0 || (x.costHours ?? 0) > 0)) return null;
   const items = dated.map((x) => {
     const start = dayStart(x.startDate);
-    const end = Math.max(dayStart(x.endDate), start + DAY);
+    const end = endOf(x);
     const days = Math.max(1, Math.round((end - start) / DAY));
     return { start, end, money: (x.costMoney ?? 0) / days, hours: (x.costHours ?? 0) / days };
   });
@@ -233,7 +246,8 @@ export function costConfig(experiments, mode, { now, lang, moneyUnit, hoursUnit,
     hoursPts.push({ t: minT, v: 0 });
   }
   for (let d = 0; d < totalDays; d++) {
-    const t = minT + d * DAY;
+    const t = addDays(minT, d);
+    const next = addDays(minT, d + 1);
     let money = 0;
     let hours = 0;
     for (const it of items) {
@@ -242,11 +256,11 @@ export function costConfig(experiments, mode, { now, lang, moneyUnit, hoursUnit,
     if (mode === 'cumulative') {
       cumMoney += money;
       cumHours += hours;
-      moneyPts.push({ t: t + DAY, v: cumMoney });
-      hoursPts.push({ t: t + DAY, v: cumHours });
+      moneyPts.push({ t: next, v: cumMoney });
+      hoursPts.push({ t: next, v: cumHours });
     } else {
-      moneyPts.push({ t, v: money }, { t: t + DAY, v: money });
-      hoursPts.push({ t, v: hours }, { t: t + DAY, v: hours });
+      moneyPts.push({ t, v: money }, { t: next, v: money });
+      hoursPts.push({ t, v: hours }, { t: next, v: hours });
       peakMoney = Math.max(peakMoney, money);
       peakHours = Math.max(peakHours, hours);
     }

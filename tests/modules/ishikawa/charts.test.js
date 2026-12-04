@@ -169,14 +169,14 @@ suite('ishikawa charts: ganttConfig — Auswahl', () => {
 });
 
 suite('ishikawa charts: ganttConfig — Zeitachse und Balken', () => {
-  test('xDomain vom frühesten Start bis zum spätesten Ende', () => {
+  test('xDomain vom frühesten Start bis nach dem spätesten letzten Tag', () => {
     const cfg = ganttConfig([
       exp({ startDate: '2020-03-01', endDate: '2020-03-20' }),
       exp({ startDate: '2020-01-10', endDate: '2020-02-10' }),
       exp({ startDate: '2020-02-01', endDate: '2020-05-01' }),
     ], G);
     assertEqual(cfg.xDomain.minT, ms('2020-01-10'));
-    assertEqual(cfg.xDomain.maxT, ms('2020-05-01'));
+    assertEqual(cfg.xDomain.maxT, ms('2020-05-02'));
   });
 
   test('Spanne mindestens ein Tag', () => {
@@ -184,10 +184,10 @@ suite('ishikawa charts: ganttConfig — Zeitachse und Balken', () => {
     assertEqual(cfg.xDomain.maxT - cfg.xDomain.minT, DAY);
   });
 
-  test('Balken von Start bis Ende', () => {
+  test('Balken vom ersten bis einschließlich letzten Tag', () => {
     const t = ganttConfig([exp({ startDate: '2020-01-05', endDate: '2020-01-20', status: 'running' })], G).tasks[0];
     assertEqual(t.start, ms('2020-01-05'));
-    assertEqual(t.end, ms('2020-01-20'));
+    assertEqual(t.end, ms('2020-01-21'));
     assertEqual(t.startDate, '2020-01-05');
     assertEqual(t.endDate, '2020-01-20');
   });
@@ -312,6 +312,16 @@ suite('ishikawa charts: costConfig — kumuliert', () => {
     for (let i = 1; i < cfg.moneyPts.length; i++) assertTrue(cfg.moneyPts[i].v >= cfg.moneyPts[i - 1].v, 'monoton');
   });
 
+  test('Ende der Sommerzeit (in Zeitzonen mit Umstellung): kein Tag geht verloren', () => {
+    const cfg = costConfig([
+      exp({ startDate: '2026-10-20', endDate: '2026-10-22', costMoney: 100 }),
+      exp({ startDate: '2026-10-27', endDate: '2026-10-29', costMoney: 100 }),
+    ], 'cumulative', C);
+    assertAlmostEqual(cfg.peakMoney, 200, 1e-9, 'Summe');
+    assertEqual(cfg.moneyPts.at(-1).t, cfg.xDomain.max);
+    assertDeepEqual(cfg.tickLabels.slice(-4), ['27.10.', '28.10.', '29.10.', '30.10.']);
+  });
+
   test('überlappende Experimente summieren sich', () => {
     const cfg = costConfig([
       exp({ startDate: '2020-01-01', endDate: '2020-01-11', costMoney: 1000 }),
@@ -322,10 +332,11 @@ suite('ishikawa charts: costConfig — kumuliert', () => {
 });
 
 suite('ishikawa charts: costConfig — je Tag', () => {
-  test('zwei Stufenpunkte je Tag, gleicher Wert', () => {
+  test('zwei Stufenpunkte je Tag, gleicher Wert; der letzte Tag zählt mit', () => {
     const cfg = costConfig([exp({ startDate: '2020-01-01', endDate: '2020-01-05', costMoney: 400 })], 'rate', CR);
-    assertEqual(cfg.moneyPts.length, 8);
-    for (let d = 0; d < 4; d++) assertEqual(cfg.moneyPts[d * 2].v, cfg.moneyPts[d * 2 + 1].v);
+    assertEqual(cfg.moneyPts.length, 10);
+    assertAlmostEqual(cfg.peakMoney, 80, 1e-9, '400 über 5 Tage');
+    for (let d = 0; d < 5; d++) assertEqual(cfg.moneyPts[d * 2].v, cfg.moneyPts[d * 2 + 1].v);
   });
 
   test('Stufenpunkte am Tagesbeginn und einen Tag später', () => {
@@ -335,7 +346,7 @@ suite('ishikawa charts: costConfig — je Tag', () => {
   });
 
   test('Spitze = höchste Tagesrate', () => {
-    const cfg = costConfig([exp({ startDate: '2020-01-01', endDate: '2020-01-03', costMoney: 200, costHours: 16 })], 'rate', CR);
+    const cfg = costConfig([exp({ startDate: '2020-01-01', endDate: '2020-01-02', costMoney: 200, costHours: 16 })], 'rate', CR);
     assertAlmostEqual(cfg.peakMoney, 100, 1e-6, 'Geld je Tag');
     assertAlmostEqual(cfg.peakHours, 8, 1e-6, 'Stunden je Tag');
   });

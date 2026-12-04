@@ -40,7 +40,7 @@ suite('ishikawa/domain/scores', () => {
     assertDeepEqual(paretoItems(rows).map((i) => i.stableId), ['H-001', 'H-002']);
   });
 
-  test('diffRows: Änderung über 0,01, fehlender Score zählt als 0, nur gemeinsame Zeilen', () => {
+  test('diffRows: geänderter Score, nur gemeinsame Zeilen', () => {
     const snap = [row(1, { ratings: { 1: 4 } }), row(2, { ratings: { 1: 5 } }), row(3, { ratings: { 1: 2 } }), row(9)];
     const now = [
       row(1, { ratings: { 1: 6 } }),
@@ -50,22 +50,28 @@ suite('ishikawa/domain/scores', () => {
     ];
     assertDeepEqual(diffRows(now, snap), [
       { stableId: 'H-001', name: 'R1', before: 4, after: 6, delta: 2 },
-      { stableId: 'H-003', name: 'R3', before: 2, after: 0, delta: -2 },
+      { stableId: 'H-003', name: 'R3', before: 2, after: null, delta: null },
     ]);
   });
 
-  test('diffRows: Unterschied von höchstens 0,01 zählt nicht', () => {
-    const snap = [row(1, { ratings: { 1: 4, 2: 5 } })];
-    const now = [row(1, { ratings: { 1: 4, 2: 5 } })];
-    assertDeepEqual(diffRows(now, snap), []);
+  test('diffRows: gleicher Mittelwert zählt nicht, auch aus anderen Bewertungen', () => {
+    const snap = [row(1, { ratings: { 1: 1, 2: 0, 3: 0 } })];
+    assertDeepEqual(diffRows([row(1, { ratings: { 1: 1, 2: 0, 3: 0 } })], snap), []);
+    assertDeepEqual(diffRows([row(1, { ratings: { 1: 2, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 } })], snap), []);
   });
 
-  test('diffRows: Grenze — genau 0,01 zählt nicht, 0,02 zählt', () => {
+  test('diffRows: jede Änderung des Mittelwerts zählt, auch eine kleine', () => {
     const zeros = Object.fromEntries(Array.from({ length: 100 }, (_, i) => [i + 1, 0]));
-    const snap = [row(1, { ratings: zeros })];
-    assertDeepEqual(diffRows([row(1, { ratings: { ...zeros, 1: 1 } })], snap), []);
-    assertDeepEqual(diffRows([row(1, { ratings: { ...zeros, 1: 1, 2: 1 } })], snap),
-      [{ stableId: 'H-001', name: 'R1', before: 0, after: 0.02, delta: 0.02 }]);
+    assertDeepEqual(diffRows([row(1, { ratings: { ...zeros, 1: 1 } })], [row(1, { ratings: zeros })]),
+      [{ stableId: 'H-001', name: 'R1', before: 0, after: 0.01, delta: 0.01 }]);
+  });
+
+  test('diffRows: „nicht bewertet“ ist nicht 0', () => {
+    const none = row(1);
+    const zero = row(1, { ratings: { 1: 0 } });
+    assertDeepEqual(diffRows([zero], [none]), [{ stableId: 'H-001', name: 'R1', before: null, after: 0, delta: null }]);
+    assertDeepEqual(diffRows([none], [zero]), [{ stableId: 'H-001', name: 'R1', before: 0, after: null, delta: null }]);
+    assertDeepEqual(diffRows([none], [none]), []);
   });
 
   test('compareRows: neue und entfernte stableIds, dazu die Score-Änderungen', () => {

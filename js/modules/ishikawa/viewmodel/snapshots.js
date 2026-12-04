@@ -120,11 +120,22 @@ export const snapshotsView = (ctx) => {
       return this.diff?.changed.find((c) => c.stableId === vr.row.stableId) ?? null;
     },
 
-    /** Klasse der Score-Änderung. @param {{ delta: number }} d @returns {string} */
-    deltaClass(d) { return d.delta > 0 ? 'ishikawa__delta-up' : 'ishikawa__delta-down'; },
+    /** Klasse der Score-Änderung; keine, wenn ein Stand nicht bewertet ist. @param {{ delta: number|null }} d @returns {string} */
+    deltaClass(d) {
+      if (d.delta === null) return '';
+      return d.delta > 0 ? 'ishikawa__delta-up' : 'ishikawa__delta-down';
+    },
 
-    /** Score-Änderung mit Vorzeichen im Zahlformat der Sprache. @param {{ delta: number }} d @returns {string} */
-    deltaText(d) { return (d.delta > 0 ? '+' : '') + this.num(d.delta, 1); },
+    /**
+     * Score-Änderung mit Vorzeichen im Zahlformat der Sprache; ist ein Stand
+     * nicht bewertet, beide Stände: „– → 5,0“.
+     * @param {import('../domain/scores.js').RowDiff} d @returns {string}
+     */
+    deltaText(d) {
+      if (d.delta !== null) return (d.delta > 0 ? '+' : '') + this.num(d.delta, 1);
+      const shown = (/** @type {number|null} */ s) => (s === null ? '–' : this.num(s, 1));
+      return `${shown(d.before)} → ${shown(d.after)}`;
+    },
 
     // ── Trend ─────────────────────────────────────────────────
 

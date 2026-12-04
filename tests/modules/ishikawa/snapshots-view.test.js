@@ -338,6 +338,18 @@ suite('ishikawa snapshots: Vergleich', () => {
     assertTrue(!h.$('tr[data-id="5"]').className.includes('ishikawa__diff'), 'keine Diff-Klasse mehr');
   });
 
+  test('gelöschte Bewertungen: Zeile markiert, alter Score steht neben dem „–“', async () => {
+    const h = await mount(withSnapshot());
+    for (const expertId of Object.keys(h.vm().model.rows.find((r) => r.id === 1).ratings)) {
+      h.vm().model.setRating({ rowId: 1, expertId: Number(expertId), value: null });
+    }
+    const { changed } = h.vm().compareSnapshot({ snapshotId: 1 });
+    assertDeepEqual(JSON.parse(JSON.stringify(changed)), [{ stableId: 'H-001', oldScore: 8, newScore: null, delta: null }]);
+    await settle();
+    assertEqual(h.$('tr[data-id="1"] .ishikawa__score-badge').textContent, '–');
+    assertEqual(h.$('tr[data-id="1"] .ishikawa__score-delta').textContent, `${h.vm().num(8, 1)} → –`);
+  });
+
   test('compareSnapshot liefert den Diff; Score steigt: Klasse „up“ mit Pluszeichen; closeCompare über den Knopf', async () => {
     const h = await mount(withSnapshot());
     const diff = h.vm().compareSnapshot({ snapshotId: 1 });
@@ -348,6 +360,8 @@ suite('ishikawa snapshots: Vergleich', () => {
     });
     assertEqual(h.vm().deltaClass({ delta: 0.5 }), 'ishikawa__delta-up');
     assertEqual(h.vm().deltaText({ delta: 0.5 }), `+${h.vm().num(0.5, 1)}`);
+    assertEqual(h.vm().deltaClass({ delta: null }), '');
+    assertEqual(h.vm().deltaText({ before: null, after: 5, delta: null }), `– → ${h.vm().num(5, 1)}`);
     await settle();
     h.$('[data-ref="diffCloseBtn"]').click();
     await settle();

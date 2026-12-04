@@ -121,7 +121,12 @@ export const commands = {
     returns: object({
       added: list(text()),
       removed: list(text()),
-      changed: list(object({ stableId: text(), oldScore: number(), newScore: number(), delta: number() })),
+      changed: list(object({
+        stableId: text(),
+        oldScore: number({ nullable: true }),
+        newScore: number({ nullable: true }),
+        delta: number({ nullable: true }),
+      })),
     }),
     run({ snapshotId }) {
       this.state.compareSnapId = snapshotId;

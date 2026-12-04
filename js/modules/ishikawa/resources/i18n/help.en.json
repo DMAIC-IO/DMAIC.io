@@ -16,7 +16,7 @@
         {
           "type": "definition",
           "term": "Main bones (categories)",
-          "content": "The large diagonal lines — the classic 6M are: Man, Machine, Method, Material, Mother Nature (environment), Measurement. In services, 6P are often used (People, Process, Place, Product, Procedures, Policies)."
+          "content": "The large diagonal lines — the classic 6M are: Man, Machine, Method, Material, Mother Nature (environment), Measurement. In services, 6P are often used (People, Process, Place, Product, Procedures, Policies). The module has six categories; the pencil icon next to the filters renames them."
         },
         {
           "type": "definition",
@@ -26,7 +26,7 @@
         {
           "type": "definition",
           "term": "Depth (level of detail)",
-          "content": "Multi-level bones allow you to dig deeper by repeated \"why?\". Three levels are usually enough — anything beyond becomes confusing. For deeper root-cause analysis, use the 5-Why module."
+          "content": "Multi-level bones allow you to dig deeper by repeated \"why?\". Three levels are usually enough — anything beyond becomes confusing; the module sets no limit. For deeper root-cause analysis, use the 5-Why module."
         },
         {
           "type": "paragraph",
@@ -50,12 +50,12 @@
         {
           "type": "definition",
           "term": "Hypotheses",
-          "content": "The cause tree: main causes carry one of the six categories, sub-causes inherit it. Every member of the expert team rates every cause from 0 (unlikely) to 9 (very likely); the mean orders the Pareto. A snapshot keeps the state, the comparison marks new and changed causes, the trend shows the means across several snapshots."
+          "content": "The cause tree: main causes carry one of the six categories, sub-causes inherit it. Every member of the expert team rates every cause from 0 (unlikely) to 9 (very likely); the mean of the ratings given orders the Pareto. The Pareto shows the judgement of the team: main causes and sub-causes stand side by side, each with its own rating, and the cumulative line is the share of all means, not the share of the problem. A snapshot keeps the state, the comparison marks new and changed causes, the trend shows the means across several snapshots."
         },
         {
           "type": "definition",
           "term": "Experiments",
-          "content": "Each experiment tests one or more causes, with a person responsible, a period and cost. The Gantt chart and the cost charts show plan and effort."
+          "content": "Each experiment tests one or more causes, with a person responsible, a period and cost. The Gantt chart and the cost charts show plan and effort. The team records what the experiment showed as the status of the cause."
         },
         {
           "type": "paragraph",
@@ -70,7 +70,7 @@
           "type": "list",
           "items": [
             "Phrase the effect precisely — a concrete, measurable deviation, not a vague goal.",
-            "Pick main categories: 6M for manufacturing, 6P for services, or your own fitting categories.",
+            "Set the main categories: 6M for manufacturing; for services (6P) or cases of your own, rename the six categories and leave empty those you do not need.",
             "In the workshop, give everyone a voice — brainstorming without judgment.",
             "Collect causes per category — first volume, then order.",
             "For important causes, drill down with \"why?\" until a concrete root becomes visible.",

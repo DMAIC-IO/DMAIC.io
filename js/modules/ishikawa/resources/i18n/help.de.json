@@ -16,7 +16,7 @@
         {
           "type": "definition",
           "term": "Hauptgräten (Kategorien)",
-          "content": "Die großen Diagonal-Linien — die klassischen 6M sind: Mensch, Maschine, Methode, Material, Mitwelt (Umfeld), Messung. Im Dienstleistungsbereich werden oft die 6P verwendet (People, Process, Place, Product, Procedures, Policies)."
+          "content": "Die großen Diagonal-Linien — die klassischen 6M sind: Mensch, Maschine, Methode, Material, Mitwelt (Umfeld), Messung. Im Dienstleistungsbereich werden oft die 6P verwendet (People, Process, Place, Product, Procedures, Policies). Das Modul hat sechs Kategorien; das Stiftsymbol neben den Filtern benennt sie um."
         },
         {
           "type": "definition",
@@ -26,7 +26,7 @@
         {
           "type": "definition",
           "term": "Tiefe (Detaillierungsgrad)",
-          "content": "Mehrstufige Gräten erlauben es, durch wiederholtes „Warum?\" tiefer zu graben. Drei Ebenen reichen meist aus — alles darunter wird unübersichtlich. Für tiefere Wurzelursachen-Analyse das 5-Why-Modul nutzen."
+          "content": "Mehrstufige Gräten erlauben es, durch wiederholtes „Warum?\" tiefer zu graben. Drei Ebenen reichen meist aus — alles darunter wird unübersichtlich; das Modul setzt keine Grenze. Für tiefere Wurzelursachen-Analyse das 5-Why-Modul nutzen."
         },
         {
           "type": "paragraph",
@@ -50,12 +50,12 @@
         {
           "type": "definition",
           "term": "Hypothesen",
-          "content": "Der Ursachenbaum: Hauptursachen tragen eine der sechs Kategorien, Unterursachen erben sie. Jedes Mitglied des Expertenteams bewertet jede Ursache von 0 (unwahrscheinlich) bis 9 (sehr wahrscheinlich); der Mittelwert ordnet das Pareto. Ein Snapshot hält den Stand fest, der Vergleich markiert neue und geänderte Ursachen, der Trend zeigt die Mittelwerte über mehrere Snapshots."
+          "content": "Der Ursachenbaum: Hauptursachen tragen eine der sechs Kategorien, Unterursachen erben sie. Jedes Mitglied des Expertenteams bewertet jede Ursache von 0 (unwahrscheinlich) bis 9 (sehr wahrscheinlich); der Mittelwert der abgegebenen Bewertungen ordnet das Pareto. Das Pareto zeigt die Einschätzung des Teams: Haupt- und Unterursachen stehen mit ihrer je eigenen Bewertung nebeneinander, und die Summenlinie ist der Anteil an allen Mittelwerten, nicht der Anteil am Problem. Ein Snapshot hält den Stand fest, der Vergleich markiert neue und geänderte Ursachen, der Trend zeigt die Mittelwerte über mehrere Snapshots."
         },
         {
           "type": "definition",
           "term": "Experimente",
-          "content": "Jedes Experiment prüft eine oder mehrere Ursachen, mit Verantwortlichem, Zeitraum und Kosten. Gantt-Diagramm und Kostenverlauf zeigen Plan und Aufwand."
+          "content": "Jedes Experiment prüft eine oder mehrere Ursachen, mit Verantwortlichem, Zeitraum und Kosten. Gantt-Diagramm und Kostenverlauf zeigen Plan und Aufwand. Was das Experiment ergeben hat, trägt das Team als Status der Ursache ein."
         },
         {
           "type": "paragraph",
@@ -70,7 +70,7 @@
           "type": "list",
           "items": [
             "Wirkung präzise formulieren — eine konkrete, messbare Abweichung, kein vages Ziel.",
-            "Hauptkategorien wählen: 6M für Fertigung, 6P für Service, oder eigene passende Kategorien.",
+            "Hauptkategorien festlegen: 6M für Fertigung; für Service (6P) oder eigene Fälle die sechs Kategorien umbenennen und nicht benötigte leer lassen.",
             "Im Workshop alle Beteiligten zu Wort kommen lassen — Brainstorming ohne Bewertung.",
             "Ursachen pro Kategorie sammeln — erst quantitativ, dann ordnen.",
             "Bei wichtigen Ursachen mit „Warum?\" weiter aufgliedern, bis eine konkrete Wurzel sichtbar wird.",

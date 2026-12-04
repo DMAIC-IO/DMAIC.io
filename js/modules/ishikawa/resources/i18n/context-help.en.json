@@ -70,10 +70,10 @@
         "help": "The ratings: member id → integer from 0 (unlikely) to 9 (very likely). A member without an entry has not rated."
       },
       "status": {
-        "help": "How far the check has come: open, testing, confirmed or rejected."
+        "help": "How far the check has come: open, testing, confirmed or rejected. The team sets it; the status of the experiments does not change it."
       },
       "avgScore": {
-        "help": "Mean of the ratings of all members of the expert team, from 0 to 9; while comparing with a snapshot, the change stands beside it."
+        "help": "Mean of the ratings given, from 0 to 9; a member who has not rated does not count. While comparing with a snapshot, the change stands beside it."
       }
     },
     "snapshots": {
@@ -112,7 +112,7 @@
         "help": "First day of the experiment as YYYY-MM-DD or empty."
       },
       "endDate": {
-        "help": "Last day of the experiment as YYYY-MM-DD or empty."
+        "help": "Last day of the experiment, which counts; as YYYY-MM-DD or empty."
       },
       "costMoney": {
         "help": "Money spent in euros; empty if not given."
@@ -143,10 +143,10 @@
       }
     },
     "paretoChart": {
-      "help": "The Pareto chart of the rated causes, current or from a snapshot: one bar per cause in descending order of score, coloured by its category, plus the cumulative sum in percent."
+      "help": "The Pareto chart of the rated causes, current or from a snapshot: one bar per cause in descending order of score, coloured by its category, plus the cumulative sum in percent of all means. It is not the share of the problem."
     },
     "diff": {
-      "help": "The comparison of the current state with the chosen snapshot: new and removed causes and every cause whose score changed. Empty without a comparison."
+      "help": "The comparison of the current state with the chosen snapshot: new and removed causes and every cause whose score changed; “not rated” is not 0. Empty without a comparison."
     },
     "trendChart": {
       "help": "The trend of each cause's score across all snapshots up to the current state, one line per cause. Only while the trend is open."
@@ -158,7 +158,7 @@
       "help": "Cost in euros and effort in hours of all experiments, summed up over time."
     },
     "costRateChart": {
-      "help": "Cost in euros and effort in hours per day, spread over the duration of the experiments."
+      "help": "Cost in euros and effort in hours per day, spread evenly over all calendar days of the experiments, weekends included."
     },
     "paretoEdits": {
       "help": "The editor settings of the Pareto chart (axes, threshold, bars, line); they are saved with the module."
@@ -295,7 +295,7 @@
       }
     },
     "compareSnapshot": {
-      "help": "Compare the current state with a snapshot. The table marks new and changed causes; the return value names new, removed and changed causes with old and new mean.",
+      "help": "Compare the current state with a snapshot. The table marks new and changed causes; the return value names new, removed and changed causes with old and new mean (null: not rated).",
       "params": {
         "snapshotId": "The snapshot.",
         "command": "The command as one object with snapshotId."

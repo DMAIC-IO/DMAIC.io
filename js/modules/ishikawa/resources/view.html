@@ -249,7 +249,12 @@
                 </template>
                 <td class="ishikawa__col-score">
                   <template x-if="vr.score === null">
-                    <span class="ishikawa__score-badge">–</span>
+                    <div class="ishikawa__score-bar-wrap">
+                      <span class="ishikawa__score-badge">–</span>
+                      <template x-if="scoreDelta(vr)">
+                        <span class="ishikawa__score-delta" x-text="deltaText(scoreDelta(vr))"></span>
+                      </template>
+                    </div>
                   </template>
                   <template x-if="vr.score !== null">
                     <div class="ishikawa__score-bar-wrap">
