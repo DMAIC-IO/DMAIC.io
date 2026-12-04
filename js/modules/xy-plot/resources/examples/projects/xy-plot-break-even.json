@@ -1,0 +1,50 @@
+{
+  "_schema": { "version": "1.1" },
+  "datasets": [
+    {
+      "x":     { "instanceId": "__source__", "sheetId": "sheet-break-even", "columnId": "c-absatz" },
+      "y":     { "instanceId": "__source__", "sheetId": "sheet-break-even", "columnId": "c-umsatz" },
+      "group": null,
+      "size":  null,
+      "errorBars": { "mode": "none" }
+    },
+    {
+      "x":     { "instanceId": "__source__", "sheetId": "sheet-break-even", "columnId": "c-absatz" },
+      "y":     { "instanceId": "__source__", "sheetId": "sheet-break-even", "columnId": "c-kosten" },
+      "group": null,
+      "size":  null,
+      "errorBars": { "mode": "none" }
+    }
+  ],
+  "showLines": true,
+  "showMarkers": false,
+  "showStats": false,
+  "chart": {
+    "yLabel": "Euro je Monat",
+    "fills": [
+      {
+        "series": "Umsatz_€",
+        "to": "series",
+        "value": 0,
+        "toSeries": "Kosten_€",
+        "zone": "above",
+        "color": "rgba(39,174,96,0.25)",
+        "label": "Gewinn"
+      },
+      {
+        "series": "Umsatz_€",
+        "to": "series",
+        "value": 0,
+        "toSeries": "Kosten_€",
+        "zone": "below",
+        "color": "rgba(192,57,43,0.25)",
+        "label": "Verlust"
+      }
+    ],
+    "axisRange": { "xMin": 0, "xMax": 1000, "yMin": 0, "yMax": 30000 },
+    "refLines": [
+      { "dir": "v", "value": 550, "label": "Break-even: 550 Stück", "showLabel": true, "dash": "dash", "width": 1.5, "color": "#7f8c8d" }
+    ]
+  },
+  "sourceWorksheetFile": "worksheets/break-even.json"
+}

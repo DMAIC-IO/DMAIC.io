@@ -150,6 +150,27 @@
         "doe-training",
         "error-bars"
       ]
+    },
+    {
+      "id": "xy-plot-break-even",
+      "type": "project",
+      "title": {
+        "de": "Break-even — Gewinn und Verlust (XY-Plot, eingefärbte Flächen)",
+        "en": "Break-even — Profit and Loss (XY Plot, Filled Areas)"
+      },
+      "description": {
+        "de": "Umsatz und Kosten eines Produkts über der Absatzmenge. Die Fläche zwischen den beiden Linien ist bis 550 Stück rot (Verlust) und darüber grün (Gewinn) — die Farbe wechselt genau am Schnittpunkt.",
+        "en": "Revenue and costs of a product over the sales volume. The area between the two lines is red up to 550 units (loss) and green beyond (profit) — the colour changes exactly where the lines cross."
+      },
+      "source": "Qprovement synthetisch, Preis 25 €, variable Kosten 10 € je Stück, Fixkosten 8250 €",
+      "license": "public-domain",
+      "file": "projects/xy-plot-break-even.json",
+      "format": "json",
+      "tags": [
+        "xy-plot",
+        "filled-areas",
+        "break-even"
+      ]
     }
   ]
 }
