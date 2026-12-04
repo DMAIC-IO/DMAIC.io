@@ -1120,6 +1120,7 @@
     "renderError": "Diagramm konnte nicht gezeichnet werden.",
     "exportError": "Das Bild konnte nicht exportiert werden.",
     "fitSuffix": "— Fit",
+    "nelsonRule": "Nelson-Regel",
     "pareto": {
       "other": "Sonstige"
     },

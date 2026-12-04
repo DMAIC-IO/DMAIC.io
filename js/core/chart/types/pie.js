@@ -145,9 +145,7 @@ export default class PieChart extends ChartBase {
     svg.replaceChildren();
     svg.style.background = this.config.bgColor || '';
 
-    const styles = getComputedStyle(document.documentElement);
-    const textPrimary = styles.getPropertyValue('--color-text-primary').trim() || '#1a1a2e';
-    const textSecondary = styles.getPropertyValue('--color-text-secondary').trim() || '#5a6270';
+    const { primary: textPrimary, secondary: textSecondary } = this._textColors();
 
     const styleEl = svgEl('style', {}, svg);
     styleEl.textContent = `text { font-family: ${FONT_MAIN}; }`;
@@ -359,8 +357,7 @@ export default class PieChart extends ChartBase {
           document.createTextNode(pct),
         );
         this._tooltip.classList.add('visible');
-        this._tooltip.style.left = `${mx + 14  }px`;
-        this._tooltip.style.top = `${my - 10  }px`;
+        this._placeTooltip(mx, my);
       }
     } else {
       if (this._hoveredSlice !== -1) {

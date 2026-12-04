@@ -135,3 +135,87 @@ suite('Control-chart type — Lücken (null) in values', () => {
     });
   }
 });
+
+suite('Control-chart type — tooltip', () => {
+  const CFG = { values: VALUES, cl: 10, ucl: 12, lcl: 8, sigma: 0.667, violationIndices: [7] };
+
+  /** Move the pointer onto point `i`; returns the tooltip element. */
+  function hover(chart, i) {
+    const r = chart._svgWrap.getBoundingClientRect();
+    chart._svgWrap.dispatchEvent(new MouseEvent('mousemove', {
+      bubbles: true, clientX: r.left + chart._xScale(i + 1), clientY: r.top + chart._yScale(VALUES[i]),
+    }));
+    return chart._tooltip;
+  }
+
+  test('the rule hint comes from i18n', () => {
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    const i18n = { t: (k) => (k === 'chart.nelsonRule' ? 'Nelson-Regel' : k) };
+    const chart = new ControlChartType(host, CFG, { language: 'de', i18n });
+    const [hit] = chart._findNearby(8, VALUES[7], 1);
+    assertTrue(hit.node.textContent.endsWith('⚑ Nelson-Regel'), hit.node.textContent);
+    chart.destroy();
+    host.remove();
+  });
+
+  test('an update hides the tooltip', () => {
+    const { host, chart } = mount(CFG);
+    const tip = hover(chart, 2);
+    assertTrue(tip.classList.contains('visible'), 'shown on hover');
+    chart.update({ values: VALUES.map((v) => v + 1) });
+    assertEqual(tip.classList.contains('visible'), false);
+    chart.destroy();
+    host.remove();
+  });
+
+  test('the tooltip stays inside the chart at the right, upper and lower edge', () => {
+    const { host, chart } = mount({ ...CFG, values: VALUES.map((v, i) => (i === 7 ? 8 : v)) });
+    const tip = hover(chart, 7);
+    const wrap = chart._svgWrap;
+    const inside = (what) => {
+      const t = tip.getBoundingClientRect();
+      const w = wrap.getBoundingClientRect();
+      assertTrue(t.left >= w.left && t.right <= w.right && t.top >= w.top && t.bottom <= w.bottom,
+        `${what}: ${JSON.stringify([t, w])}`);
+    };
+    inside('last point');
+    for (const [x, y] of [[799, 1], [799, 339], [1, 339]]) {
+      chart._placeTooltip(x, y);
+      inside(`${x}/${y}`);
+    }
+    chart.destroy();
+    host.remove();
+  });
+});
+
+suite('Control-chart type — value axis of quantities that cannot be negative', () => {
+  const yTicks = (cfg) => {
+    const { host, chart } = mount(cfg);
+    const out = { ticks: chart._yTick.ticks, min: chart._yDomain.min, zeroY: chart._yScale(0), bottom: chart._plotArea.y + chart._plotArea.h };
+    chart.destroy();
+    host.remove();
+    return out;
+  };
+  const P = { values: [0.05, 0, 0.08, 0.02], cl: 0.04, ucl: 0.12, lcl: 0, sigma: 0.027 };
+
+  test('p chart: no negative tick, a point at 0 is still drawn in full', () => {
+    const y = yTicks(P);
+    assertEqual(y.ticks[0], 0);
+    assertTrue(y.bottom - y.zeroY >= 6, `zero line ${y.bottom - y.zeroY} px above the frame`);
+  });
+
+  test('variable limits count as well', () => {
+    const y = yTicks({ ...P, ucl: [0.12, 0.1, 0.12, 0.1], lcl: [0, 0, 0, 0], sigma: [0.027, 0.02, 0.027, 0.02] });
+    assertEqual(y.ticks[0], 0);
+  });
+
+  test('a negative limit or value keeps the negative part of the axis', () => {
+    assertTrue(yTicks({ ...P, lcl: -0.04 }).ticks[0] < 0);
+    assertTrue(yTicks({ ...P, values: [0.05, -0.05, 0.08] }).ticks[0] < 0);
+  });
+
+  test('an axis range set in the editor wins', () => {
+    assertEqual(yTicks({ ...P, axisRange: { yMin: -0.2 } }).min, -0.2);
+  });
+});

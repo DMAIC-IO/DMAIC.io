@@ -6,6 +6,8 @@
 import { suite, test, assertEqual, assertAlmostEqual, assertTrue } from '../../test-utils.js';
 import HistogramChart from '../../../js/core/chart/types/histogram.js';
 import { binTooltip } from '../../../js/core/chart/histogram-series-draw.js';
+import { CHART_COLORS_RGBA, BORDER_COLORS } from '../../../js/core/chart/chart-colors.js';
+import { resolveColor, parseRGBA } from '../../../js/core/chart/chart-core.js';
 
 const A = [1, 2, 2, 3, 3, 3, 4, 4, 5];
 const B = [3, 4, 4, 5, 5, 5, 6, 6, 7];
@@ -407,5 +409,26 @@ suite('Histogram type — percentages follow the locale (Bug 11)', () => {
     assertEqual(ticks(de).join('|'), ['0', '25', '50', '75', '100'].map(p => `${p}\u00a0%`).join('|'));
     assertEqual(ticks(en).join('|'), '0%|25%|50%|75%|100%');
     unmount(de); unmount(en);
+  });
+});
+
+suite('Histogram colours in both themes', () => {
+  test('fill and border of every series stand out from the dark background', () => {
+    const root = document.documentElement;
+    const before = root.dataset.theme;
+    root.dataset.theme = 'dark';
+    const rgba = (c) => { const p = parseRGBA(resolveColor(c)); return [p.r, p.g, p.b, p.a]; };
+    const lum = (rgb) => {
+      const [r, g, b] = rgb.map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const bg = [28, 28, 30];
+    const contrast = (c) => {
+      const [r, g, b, a] = rgba(c);
+      return (lum([r, g, b].map((v, i) => v * a + bg[i] * (1 - a))) + 0.05) / (lum(bg) + 0.05);
+    };
+    const got = [...CHART_COLORS_RGBA, ...BORDER_COLORS].map((c) => [c, contrast(c)]);
+    if (before === undefined) delete root.dataset.theme; else root.dataset.theme = before;
+    for (const [c, ratio] of got) assertTrue(ratio >= 3, `${c}: ${ratio.toFixed(2)}`);
   });
 });

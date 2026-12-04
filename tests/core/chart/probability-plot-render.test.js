@@ -48,3 +48,29 @@ suite('Probability plot — percentages follow the locale (Bug 11)', () => {
     unmount(m);
   });
 });
+
+suite('Probability plot — legend and editor colours match the drawn series', () => {
+  test('a hidden or too short series does not shift the colours of the following ones', () => {
+    const host = document.createElement('div');
+    host.style.width = '900px';
+    host.style.height = '480px';
+    document.body.appendChild(host);
+    const series = [
+      { name: 'A', values: DATA, visible: false },
+      { name: 'B', values: [1] },
+      { name: 'C', values: DATA },
+      { name: 'D', values: DATA.map((v) => v + 1) },
+    ];
+    const chart = new ProbabilityPlot(host, { series }, { language: 'en' });
+    chart.render();
+    const drawn = chart._renderableSeries().map((s, i) => chart._seriesColors(s, i).fillColor);
+    const legend = chart._getLegendItems().filter((it) => it.type === 'marker');
+    const ofLegend = (n) => legend.find((it) => it.label === n).color;
+    assertEqual([ofLegend('C'), ofLegend('D')].join(), drawn.join());
+    const desc = chart._getSeriesDescriptors();
+    const ofEditor = (n) => desc.find((d) => d.getName() === n).getColor();
+    assertEqual([ofEditor('C'), ofEditor('D')].join(), drawn.join());
+    chart.destroy();
+    host.remove();
+  });
+});

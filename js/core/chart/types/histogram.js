@@ -588,9 +588,9 @@ export default class HistogramChart extends ChartBase {
       return this.config.series.map((s, index) => ({
         index,
         getName: () => s.name, setName: (v) => { s.name = v; },
-        getColor: () => s.fillColor, setColor: (c) => { s.fillColor = c; },
+        getColor: () => resolveColor(s.fillColor), setColor: (c) => { s.fillColor = c; },
         isVisible: () => s.visible !== false, setVisible: (v) => { s.visible = v; },
-        getStroke: () => s.borderColor, setStroke: (c) => { s.borderColor = c; },
+        getStroke: () => resolveColor(s.borderColor), setStroke: (c) => { s.borderColor = c; },
         getStrokeWidth: () => s.borderWidth ?? 1, setStrokeWidth: (v) => { s.borderWidth = v; },
       }));
     }

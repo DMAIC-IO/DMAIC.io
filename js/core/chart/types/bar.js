@@ -373,7 +373,7 @@ export default class BarChart extends ChartBase {
       xTick.ticks = xTick.ticks.filter(t => Math.abs(t - Math.round(t)) < 1e-9).map(Math.round);
     }
     if (this.config.showXTicks !== false) return;
-    const tickColor = resolveColor('var(--color-text-secondary)');
+    const tickColor = this._textColors().secondary;
     const fontSize = this.config.tickSize || 11;
     const labels = xTick.ticks.map((v) => this._axisTickLabel(v, 'x'));
     const keep = new Set(thinTickLabels(labels, xTick.ticks.map(v => xScale(v)), { fontSize }));

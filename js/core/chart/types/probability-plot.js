@@ -176,6 +176,18 @@ export default class ProbabilityPlot extends ChartBase {
     );
   }
 
+  /**
+   * Palette index of series `i`: its position among the drawn series, so
+   * legend and editor show the colours of points, lines and table.
+   * @private
+   * @param {number} i index in `_resolveSeries()`
+   * @returns {number}
+   */
+  _colorIndex(i) {
+    const drawn = new Set(this._renderableSeries());
+    return this._resolveSeries().slice(0, i).filter((s) => drawn.has(s)).length;
+  }
+
   /** Resolved fill / line color for a series, falling back through palette. */
   _seriesColors(s, idx) {
     const chartColors = getChartColors();
@@ -226,7 +238,7 @@ export default class ProbabilityPlot extends ChartBase {
 
     // ── Custom probability Y-axis ticks & grid ──
     const styles = getComputedStyle(document.documentElement);
-    const tickColor = styles.getPropertyValue('--color-text-secondary').trim() || '#5a6270';
+    const tickColor = this._textColors().secondary;
     const gridColor = styles.getPropertyValue('--color-border').trim() || '#e0e0e0';
 
     for (const pct of PROB_TICKS) {
@@ -329,7 +341,7 @@ export default class ProbabilityPlot extends ChartBase {
     for (let i = 0; i < series.length; i++) {
       const s = series[i];
       if (s.visible === false) continue;
-      const { fillColor, lineColor } = this._seriesColors(s, i);
+      const { fillColor, lineColor } = this._seriesColors(s, this._colorIndex(i));
       items.push({
         type: 'marker',
         symbol: s.markerSymbol || this.config.markerSymbol || 'circle',
@@ -354,7 +366,7 @@ export default class ProbabilityPlot extends ChartBase {
 
     for (let i = 0; i < series.length; i++) {
       const idx = i;
-      const fallbackFill = chartColors[i % chartColors.length] || 'rgba(76,114,176,1)';
+      const fallbackFill = () => chartColors[this._colorIndex(idx) % chartColors.length] || 'rgba(76,114,176,1)';
       const s = series[i];
 
       // Marker descriptor
@@ -362,7 +374,7 @@ export default class ProbabilityPlot extends ChartBase {
         index: descriptors.length,
         getName: () => s.name || `Series ${idx + 1}`,
         setName: (v) => { s.name = v; },
-        getColor: () => s.color || fallbackFill,
+        getColor: () => s.color || fallbackFill(),
         setColor: (c) => { s.color = c; },
         isVisible: () => s.visible !== false,
         setVisible: (v) => { s.visible = v; },
@@ -381,11 +393,11 @@ export default class ProbabilityPlot extends ChartBase {
         index: descriptors.length,
         getName: () => `${s.name || `Series ${idx + 1}`} ${this._fitSuffix()}`,
         setName: () => {},
-        getColor: () => s.lineColor || s.color || fallbackFill,
+        getColor: () => s.lineColor || s.color || fallbackFill(),
         setColor: (c) => { s.lineColor = c; },
         isVisible: () => s.visible !== false,
         setVisible: () => {},
-        getStroke: () => s.lineColor || s.color || fallbackFill,
+        getStroke: () => s.lineColor || s.color || fallbackFill(),
         setStroke: (c) => { s.lineColor = c; },
       });
     }

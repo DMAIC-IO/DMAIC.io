@@ -230,7 +230,7 @@ export default class TrendChart extends ChartBase {
     const series = this.config.series || [];
     if (!series.length) return;
 
-    const textSecondary = resolveColor('var(--color-text-secondary)');
+    const textSecondary = this._textColors().secondary;
     const hidden = this._hiddenSet();
 
     // Flow legend items across the bottom gutter (below the x labels).

@@ -114,6 +114,18 @@ export default class ControlChartType extends ChartBase {
     };
   }
 
+  /**
+   * @override Without a negative value, limit or reference the quantity
+   * (proportion, count, range) starts at 0; the ±3σ zones below 0 are not shown.
+   */
+  _yAxisFloor() {
+    const refs = [
+      ...this._allRefLines().filter((l) => l.dir === 'h').map((l) => l.value),
+      ...this._allRefAreas().filter((a) => a.dir === 'y').map((a) => a.min),
+    ];
+    return [...this._axisExtentValues('y'), ...refs].some((v) => v < 0) ? null : 0;
+  }
+
   /** @override The value axis may switch to log10. */
   _logAxes() {
     return { x: false, y: true };
@@ -374,7 +386,7 @@ export default class ControlChartType extends ChartBase {
           h('br'),
           formatNum(values[i], null, this.locale),
           isViol ? h('br') : null,
-          isViol ? h('span', { style: `color:${resolveColor('var(--color-error)')}` }, '⚑ Nelson Rule') : null,
+          isViol ? h('span', { style: `color:${resolveColor('var(--color-error)')}` }, `⚑ ${this.context?.i18n?.t('chart.nelsonRule') ?? 'chart.nelsonRule'}`) : null,
         );
         results.push({
           node,

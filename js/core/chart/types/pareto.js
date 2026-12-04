@@ -48,6 +48,9 @@ const CUM_COLOR = '#ef4444';
 /** Margins — extra right for %-axis label, extra bottom for rotated labels */
 const PARETO_MARGIN = { top: 48, right: 72, bottom: 90, left: 72 };
 
+/** Gap chart-base.js leaves between plot area and legend */
+const LEGEND_GAP = 12;
+
 /** Extra bottom space reserved when an x-axis title is present (below the rotated labels) */
 const PARETO_X_LABEL_EXTRA = 24;
 
@@ -139,15 +142,22 @@ export default class ParetoChart extends ChartBase {
   _getPlotArea() {
     const size = this._getSize();
     const bottom = PARETO_MARGIN.bottom + (this.config.xLabel ? PARETO_X_LABEL_EXTRA : 0);
+    const hasLegend = this.config.showLegend && this._getAllLegendLabels().length > 0;
+    const right = PARETO_MARGIN.right + (hasLegend ? this._measureLegendWidth() : 0);
     return {
       x: PARETO_MARGIN.left,
       y: PARETO_MARGIN.top,
-      w: size.w - PARETO_MARGIN.left - PARETO_MARGIN.right,
+      w: size.w - PARETO_MARGIN.left - right,
       h: size.h - PARETO_MARGIN.top - bottom,
       totalW: size.w,
       totalH: size.h,
-      rMargin: PARETO_MARGIN.right,
+      rMargin: right,
     };
+  }
+
+  /** @override Legend starts right of the %-axis strip. */
+  _drawLegend(svg, pa, size, textColor) {
+    super._drawLegend(svg, { ...pa, w: pa.w + PARETO_MARGIN.right - LEGEND_GAP }, size, textColor);
   }
 
   // ── Data helpers ───────────────────────────────────────────────
@@ -285,9 +295,7 @@ export default class ParetoChart extends ChartBase {
     const cumColor = resolveColor(cfg.cumulativeColor || CUM_COLOR);
 
     // Read theme colors
-    const styles = getComputedStyle(document.documentElement);
-    const textSecondary = styles.getPropertyValue('--color-text-secondary').trim() || '#5a6270';
-    const textPrimary = styles.getPropertyValue('--color-text-primary').trim() || '#1a1a2e';
+    const { primary: textPrimary, secondary: textSecondary } = this._textColors();
 
     // ── Bars ────────────────────────────────────────────────────
     const defaultOpacity = cfg.barOpacity ?? 0.75;
@@ -355,7 +363,7 @@ export default class ParetoChart extends ChartBase {
         'text-anchor': 'middle',
         'font-size': '10px',
         'font-weight': '700',
-        fill: d.segments ? resolveColor('var(--color-text-primary)') : color,
+        fill: d.segments ? textPrimary : color,
       }, plotGroup);
     });
 
@@ -439,7 +447,7 @@ export default class ParetoChart extends ChartBase {
 
       // Right Y-axis label (rotated): same gap to its tick labels as on the left
       const rLabelX = Math.min(
-        plotArea.totalW - this._axisTitleMetrics().ascent,
+        plotArea.x + plotArea.w + PARETO_MARGIN.right - this._axisTitleMetrics().ascent,
         plotArea.x + plotArea.w + this._yTitleOffset(this._rightTickLabelWidth()),
       );
       const rLabelY = plotArea.y + plotArea.h / 2;

@@ -291,7 +291,7 @@ export default class ScatterChart extends ChartBase {
           svgEl('text', {
             class: 'chart-point-label', x: left ? cx - r - 4 : cx + r + 4, y: cy,
             'text-anchor': left ? 'end' : 'start', 'dominant-baseline': 'middle',
-            'font-size': `${this.config.tickSize}px`, fill: resolveColor('var(--color-text-primary)'),
+            'font-size': `${this.config.tickSize}px`, fill: this._textColors().primary,
             'pointer-events': 'none',
           }, plotGroup).textContent = text;
         }

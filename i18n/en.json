@@ -1120,6 +1120,7 @@
     "renderError": "The chart could not be drawn.",
     "exportError": "The image could not be exported.",
     "fitSuffix": "— Fit",
+    "nelsonRule": "Nelson rule",
     "pareto": {
       "other": "Other"
     },

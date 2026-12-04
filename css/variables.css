@@ -290,6 +290,28 @@
   --chart-cost-hours: #2563eb;
   --chart-bar-default: #94a3b8;
 
+  /* Histogram series: translucent fills with their borders */
+  --chart-fill-1: rgb(44 95 138 / 55%);
+  --chart-fill-2: rgb(192 57 43 / 55%);
+  --chart-fill-3: rgb(39 174 96 / 55%);
+  --chart-fill-4: rgb(142 68 173 / 55%);
+  --chart-fill-5: rgb(243 156 18 / 55%);
+  --chart-fill-6: rgb(22 160 133 / 55%);
+  --chart-fill-7: rgb(41 128 185 / 55%);
+  --chart-fill-8: rgb(231 76 60 / 55%);
+  --chart-fill-9: rgb(46 204 113 / 55%);
+  --chart-fill-10: rgb(155 89 182 / 55%);
+  --chart-border-1: #1e4668;
+  --chart-border-2: #962d22;
+  --chart-border-3: #1e8449;
+  --chart-border-4: #6c3483;
+  --chart-border-5: #b9770e;
+  --chart-border-6: #117a65;
+  --chart-border-7: #1f618d;
+  --chart-border-8: #b03a2e;
+  --chart-border-9: #239b56;
+  --chart-border-10: #76448a;
+
   /* Randfarbe der Punkte im Streudiagramm: folgt dem Seitenhintergrund (hell weiß). */
   --chart-marker-stroke: var(--color-bg-primary);
 }
@@ -329,6 +351,28 @@
   --chart-cost-money: #4ade80;
   --chart-cost-hours: #60a5fa;
   --chart-bar-default: #94a3b8;
+
+  /* Histogram series: at least 3:1 on --color-bg-primary */
+  --chart-fill-1: rgb(124 173 213 / 55%);
+  --chart-fill-2: rgb(228 145 137 / 55%);
+  --chart-fill-3: rgb(43 193 106 / 55%);
+  --chart-fill-4: rgb(195 150 214 / 55%);
+  --chart-fill-5: rgb(243 156 18 / 55%);
+  --chart-fill-6: rgb(26 191 159 / 55%);
+  --chart-fill-7: rgb(165 208 239 / 55%);
+  --chart-fill-8: rgb(245 186 179 / 55%);
+  --chart-fill-9: rgb(123 224 165 / 55%);
+  --chart-fill-10: rgb(220 195 232 / 55%);
+  --chart-border-1: #7cadd5;
+  --chart-border-2: #e49189;
+  --chart-border-3: #2bc16a;
+  --chart-border-4: #c396d6;
+  --chart-border-5: #f39c12;
+  --chart-border-6: #1abf9f;
+  --chart-border-7: #a5d0ef;
+  --chart-border-8: #f5bab3;
+  --chart-border-9: #7be0a5;
+  --chart-border-10: #dcc3e8;
 
   /* Column-role palette (dark theme — brighter fg, low-luminance bg). */
   --color-role-continuous-fg:  #60a5fa;  /* blue-400  */

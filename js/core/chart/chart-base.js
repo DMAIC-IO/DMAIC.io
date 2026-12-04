@@ -24,6 +24,7 @@ import { icon } from '../icon.js';
 import { formatNumber } from '../number-format.js';
 import { h } from '../dom.js';
 import { debounce } from '../debounce.js';
+import { rgbLuminance } from './color-schemes.js';
 
 /** Font families embedded in SVG for export fidelity */
 export const FONT_MAIN = "'Segoe UI', 'Helvetica Neue', Arial, sans-serif";
@@ -45,6 +46,8 @@ const LEGEND_WIDTH = 90;
 // plus a little breathing room.
 const Y_LABEL_PAD = 14;
 const PROXIMITY_PX = 12;
+/** Pixels below the floor of a value axis (`_yAxisFloor`): a marker on it is drawn in full. */
+const FLOOR_ROOM = 10;
 
 /**
  * Indices of the x tick labels to draw so that neighbouring labels do not
@@ -764,8 +767,7 @@ export default class ChartBase {
           this._tooltip.append(p.node);
         });
         this._tooltip.classList.add('visible');
-        this._tooltip.style.left = `${mx + 12  }px`;
-        this._tooltip.style.top = `${my - 10  }px`;
+        this._placeTooltip(mx, my);
 
         // Highlight rings
         if (this._highlightGroup) {
@@ -791,13 +793,28 @@ export default class ChartBase {
             document.createTextNode(refValue || ''),
           );
           this._tooltip.classList.add('visible');
-          this._tooltip.style.left = `${mx + 12  }px`;
-          this._tooltip.style.top = `${my - 10  }px`;
+          this._placeTooltip(mx, my);
         } else {
           this._tooltip.classList.remove('visible');
         }
       }
     }
+  }
+
+  /**
+   * Put the filled tooltip next to the pointer, inside the chart area (which
+   * clips): left of the pointer where the right side has no room.
+   * @protected
+   * @param {number} mx pointer position in the svg wrap
+   * @param {number} my
+   */
+  _placeTooltip(mx, my) {
+    const tip = this._tooltip;
+    const maxLeft = this._svgWrap.clientWidth - tip.offsetWidth;
+    const maxTop = this._svgWrap.clientHeight - tip.offsetHeight;
+    const left = mx + 12 <= maxLeft ? mx + 12 : mx - 12 - tip.offsetWidth;
+    tip.style.left = `${Math.max(0, Math.min(left, maxLeft))}px`;
+    tip.style.top = `${Math.max(0, Math.min(my - 10, maxTop))}px`;
   }
 
   /** @private */
@@ -1099,6 +1116,16 @@ export default class ChartBase {
       if (hi !== undefined) out[`${a}Max`] = hi;
     }
     return out;
+  }
+
+  /**
+   * Smallest value the y axis can show, e.g. 0 for a quantity that is never
+   * negative; null = no floor.
+   * @protected
+   * @returns {number|null}
+   */
+  _yAxisFloor() {
+    return null;
   }
 
   /**
@@ -1448,13 +1475,42 @@ export default class ChartBase {
   }
 
   /**
+   * Theme text colours of the chart. On an own background colour
+   * (`config.bgColor`) that the theme's text does not stand out from, both
+   * are the inverse text colour.
+   * @protected
+   * @returns {{ primary: string, secondary: string }}
+   */
+  _textColors() {
+    const styles = getComputedStyle(document.documentElement);
+    const get = (prop) => styles.getPropertyValue(prop).trim();
+    const primary = get('--color-text-primary') || '#1a1a2e';
+    const secondary = get('--color-text-secondary') || '#5a6270';
+    const inverse = get('--color-text-inverse');
+    if (!this.config.bgColor || !inverse) return { primary, secondary };
+    const canvas = document.createElement('canvas');
+    canvas.width = 1;
+    canvas.height = 1;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    // Painted in order, so a translucent colour mixes with what is below it.
+    const luminance = (...colors) => {
+      for (const c of colors) { ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1); }
+      const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+      return rgbLuminance([r, g, b]);
+    };
+    const bg = luminance(get('--color-bg-primary') || '#ffffff', resolveColor(this.config.bgColor));
+    const readable = Math.abs(luminance(primary) - bg) >= Math.abs(luminance(inverse) - bg);
+    return readable ? { primary, secondary } : { primary: inverse, secondary: inverse };
+  }
+
+  /**
    * Colour of the tick and category labels: the editor's `tickColor`, else
    * the secondary theme text colour. Tick marks keep the axis colour.
    * @protected
    * @returns {string}
    */
   _tickTextColor() {
-    return this.config.tickColor || resolveColor('var(--color-text-secondary)');
+    return this.config.tickColor || this._textColors().secondary;
   }
 
   /**
@@ -1577,8 +1633,7 @@ export default class ChartBase {
     const get = (prop) => styles.getPropertyValue(prop).trim();
     const gridColor = get('--color-border-secondary') || '#e8ebef';
     const axisColor = get('--color-border-primary') || '#c8cdd3';
-    const textPrimary = get('--color-text-primary') || '#1a1a2e';
-    const textSecondary = get('--color-text-secondary') || '#5a6270';
+    const { primary: textPrimary, secondary: textSecondary } = this._textColors();
     const tickColor = textSecondary;
     const tickTextColor = this.config.tickColor || textSecondary;
 
@@ -1658,6 +1713,15 @@ export default class ChartBase {
       };
       if (user.xMin !== undefined || user.xMax !== undefined) pin(xTick, user.xMin, user.xMax);
       if (user.yMin !== undefined || user.yMax !== undefined) pin(yTick, user.yMin, user.yMax);
+    }
+
+    // A value axis with a floor shows no ticks below it, only room for the
+    // markers on the floor itself. An explicit lower end wins.
+    const floor = this._yAxisFloor();
+    if (floor !== null && yType === 'linear' && yTick.min < floor && !this._viewState && !this.config.yExact
+      && this.config.yMin === null && this._userAxisRange().yMin === undefined) {
+      yTick.ticks = yTick.ticks.filter((t) => t >= floor);
+      yTick.min = floor - (yTick.max - floor) * FLOOR_ROOM / Math.max(pa.h - FLOOR_ROOM, FLOOR_ROOM);
     }
 
     // Scale domain. A log axis is padded by 3 % of its decade span in log
@@ -2580,10 +2644,13 @@ export default class ChartBase {
   }
 
   /**
-   * Merge new config values and re-render.
+   * Merge new config values and re-render. Tooltip and crosshair show the old
+   * values, so they disappear until the pointer moves again.
    * @param {Object} configPatch
    */
   update(configPatch) {
+    this._tooltip.classList.remove('visible');
+    this._crosshair.style.display = 'none';
     Object.assign(this.config, configPatch);
     this.render();
   }

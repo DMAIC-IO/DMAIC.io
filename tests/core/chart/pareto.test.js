@@ -231,3 +231,71 @@ suite('Pareto type — colours', () => {
     scope.remove();
   });
 });
+
+suite('Pareto type — legend next to the right axis', () => {
+  const groups = [{ name: 'Early shift', values: [6, 2] }, { name: 'Late shift with a long name', values: [3, 4] }];
+  const plotRight = (m) => m.chart._plotArea.x + m.chart._plotArea.w;
+
+  test('the legend starts right of the axis strip and ends inside the image', () => {
+    const m = mount({ categories: ['a', 'b'], groups, showLegend: true });
+    const items = [...m.host.querySelectorAll('[data-legend-item]')];
+    assertEqual(items.length, 2);
+    const ticks = [...m.host.querySelectorAll('text.tick-label')].filter((t) => /%/.test(t.textContent));
+    const stripEnd = Math.max(...ticks.map((t) => t.getBBox().x + t.getBBox().width));
+    for (const it of items) {
+      const box = it.getBBox();
+      assertTrue(box.x - 20 > stripEnd, `legend icon at ${box.x - 20}, ticks end at ${stripEnd}`);
+      assertTrue(box.x + box.width <= 900, `legend text ends at ${box.x + box.width}`);
+    }
+    unmount(m);
+  });
+
+  test('without legend entries the plot keeps its width', () => {
+    const items = [{ name: 'a', value: 3 }];
+    const off = mount({ items, showLegend: false });
+    const on = mount({ items, showLegend: true });
+    assertEqual(plotRight(on), plotRight(off));
+    unmount(off);
+    unmount(on);
+  });
+});
+
+suite('Pareto type — text on an own background colour', () => {
+  const fills = (theme, cfg) => {
+    const root = document.documentElement;
+    const before = root.dataset.theme;
+    root.dataset.theme = theme;
+    const m = mount({ items: [{ name: 'a', value: 3 }], title: 'T', yLabel: 'Y', xLabel: 'X', rightYLabel: 'R', ...cfg });
+    const out = Object.fromEntries(['T', 'Y', 'X', 'R', 'a'].map((k) => {
+      const el = [...m.host.querySelectorAll('svg text')].find((t) => t.textContent === k);
+      return [k, getComputedStyle(el).fill];
+    }));
+    unmount(m);
+    if (before === undefined) delete root.dataset.theme; else root.dataset.theme = before;
+    return out;
+  };
+  const DARK = 'rgb(29, 29, 31)';
+
+  test('dark theme, light background: title and axis texts are dark', () => {
+    const got = fills('dark', { bgColor: '#fff8e1' });
+    for (const k of Object.keys(got)) assertEqual(got[k], DARK, k);
+  });
+
+  test('light theme, dark background: title and axis texts are light', () => {
+    const got = fills('light', { bgColor: 'rgba(20,20,40,1)' });
+    for (const k of Object.keys(got)) assertEqual(got[k], 'rgb(255, 255, 255)', k);
+  });
+
+  test('a background that suits the theme, or a transparent one, changes nothing', () => {
+    for (const theme of ['light', 'dark']) {
+      const plain = fills(theme, {});
+      assertEqual(fills(theme, { bgColor: theme === 'dark' ? '#202020' : '#fff8e1' }).T, plain.T);
+      assertEqual(fills(theme, { bgColor: 'rgba(255,255,255,0)' }).T, plain.T);
+      assertEqual(fills(theme, { bgColor: 'rgba(0,0,0,0)' }).T, plain.T);
+    }
+  });
+
+  test('a colour chosen in the editor wins', () => {
+    assertEqual(fills('dark', { bgColor: '#fff8e1', titleColor: 'rgb(1, 2, 3)' }).T, 'rgb(1, 2, 3)');
+  });
+});
