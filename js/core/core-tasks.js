@@ -27,11 +27,11 @@ const plainArgs = (v) => JSON.parse(JSON.stringify(v ?? {}));
  * @param {{ defs: Record<string, AsyncTaskDef>, names?: readonly string[],
  *   reactive: (o: object) => any,
  *   reactivity: { effect: (fn: () => void) => any, release: (handle: any) => void },
- *   notify?: (message: string) => void }} opts
+ *   errorText: (error: unknown) => string, notify?: (message: string) => void }} opts
  *   `names`, when given, must equal the keys of `defs` as a set.
  * @returns {CoreTaskHost}
  */
-export function createCoreTasks({ defs, names, reactive, reactivity, notify = () => {} }) {
+export function createCoreTasks({ defs, names, reactive, reactivity, errorText, notify = () => {} }) {
   const keys = Object.keys(defs);
   if (names) {
     const want = [...names].sort();
@@ -43,7 +43,7 @@ export function createCoreTasks({ defs, names, reactive, reactivity, notify = ()
   const slots = {};
   defineAsyncTaskSlots(slots, keys);
   const vm = reactive(slots);
-  const host = createAsyncTasks({ defs, vm, reactivity, checkArgs: (_n, _p, args) => plainArgs(args), notify });
+  const host = createAsyncTasks({ defs, vm, reactivity, checkArgs: (_n, _p, args) => plainArgs(args), errorText, notify });
   /** @param {string} name @returns {void} */
   const known = (name) => {
     if (!Object.hasOwn(defs, name)) throw new Error(`invalid core task ${name}; allowed: ${keys.join(', ')}`);

@@ -16,7 +16,7 @@ function deferred() {
 function setup(defs, extra = {}) {
   const rx = createReactivity();
   const notified = [];
-  const host = createCoreTasks({ defs, reactive: rx.reactive, reactivity: rx, notify: (m) => notified.push(m), ...extra });
+  const host = createCoreTasks({ defs, reactive: rx.reactive, reactivity: rx, notify: (m) => notified.push(m), errorText: () => 'failed', ...extra });
   return { host, notified, rx };
 }
 
@@ -69,7 +69,7 @@ suite('core-tasks', () => {
     const { host, notified } = setup({ t: asyncTask({ run: () => { throw new Error('boom'); } }) });
     const out = await host.start('t', {});
     assertEqual(out.status, 'failed');
-    assertDeepEqual(notified, ['boom']);
+    assertDeepEqual(notified, ['failed']);
   });
 
   test('unknown name throws', () => {

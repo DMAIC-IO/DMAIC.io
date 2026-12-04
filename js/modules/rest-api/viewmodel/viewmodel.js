@@ -13,6 +13,7 @@
  * startet sie neu, ein Tick startet den Lauf und fällt aus, solange einer
  * läuft. Wechsel des Schalters melden „Zeitplan gestartet/gestoppt“.
  */
+import { userError } from '../../../core/user-error.js';
 import { createModule } from '../../../core/template-module.js';
 import { asyncTask } from '../../../core/async-task.js';
 import { idOf } from '../../../core/model.js';
@@ -39,7 +40,7 @@ export default createModule({
       async run({ endpointId }, { signal }) {
         // Stand vor dem ersten await: URL und Kopfzeilen des Endpunkts.
         const ep = this.model.endpoints.find((/** @type {Endpoint} */ e) => e.id === endpointId);
-        if (!ep.url) throw new Error(this.t('errorNoUrl'));
+        if (!ep.url) throw userError(this.t('errorNoUrl'));
         const request = { url: ep.url, headers: ep.headers.map((/** @type {{ key: string, value: string }} */ h) => ({ key: h.key, value: h.value })) };
         this.state.runningId = endpointId;
         this.state.responses = this.state.responses.filter((r) => r.endpointId !== endpointId);
@@ -214,15 +215,19 @@ export default createModule({
       get showResponse() { return this.hasResponse && !this.activeLoading; },
       get responseStatus() { return this.activeResponse ? statusText(this.activeResponse) : ''; },
       get statusClass() { return `rest-api__status rest-api__status--${this.activeResponse?.ok ? 'ok' : 'err'}`; },
-      get responseBody() { return this.activeResponse?.body ?? ''; },
+      get responseBody() {
+        const r = this.activeResponse;
+        // Status 0: no answer, the body is the error text of the browser.
+        return r?.status === 0 ? this.t('noResponse') : r?.body ?? '';
+      },
       /**
        * Antwort in die Zwischenablage. Ohne Zwischenablage (unsicherer
        * Kontext) oder abgelehnt: Fehler-Toast statt eines stillen Fehlers.
        * @returns {Promise<void>}
        */
       async copyResponse() {
-        const body = this.activeResponse?.body;
-        if (body === undefined) return;
+        if (!this.hasResponse) return;
+        const body = this.responseBody;
         try {
           if (!navigator.clipboard?.writeText) throw new Error('clipboard unavailable');
           await navigator.clipboard.writeText(body);

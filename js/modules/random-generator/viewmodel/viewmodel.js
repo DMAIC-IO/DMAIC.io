@@ -11,7 +11,7 @@
  * als Stapel ans Arbeitsblatt schickt. Export: die Werte als Spalte `Value`.
  */
 import { createModule } from '../../../core/template-module.js';
-import { asyncTask } from '../../../core/async-task.js';
+import { asyncTask, rejectedText } from '../../../core/async-task.js';
 import { text } from '../../../core/model.js';
 import { formatNumber } from '../../../core/number-format.js';
 import { worksheetWrite, commitWorksheetWrite } from '../../../core/worksheet-write.js';
@@ -172,7 +172,7 @@ export default createModule({
       },
 
       get hasResults() { return this.samples.values.length > 0; },
-      get errorText() { return this.samples.error ? this.t('errGenerate', { message: this.samples.error }) : ''; },
+      get errorText() { return this.samples.error ? this.t('errGenerate') : ''; },
       get dataCount() { return countLabel(this.samples.values.length, lang()); },
       get legacyHistogramKey() { return 'histogram'; },
       get legacyParetoKey() { return 'pareto'; },
@@ -205,7 +205,7 @@ export default createModule({
         // Scheitert der Lauf, meldet ihn der Kern (Meldung des Fehlers).
         const out = await this._asyncTaskHost.start('toWorksheet', { target });
         if (out.status === 'rejected') {
-          ctx.notify(ctx.i18n.t('common.asyncTask.rejected', { reason: out.reason }), 'error');
+          ctx.notify(rejectedText(ctx.i18n, out), 'error');
           return;
         }
         const instanceId = out.status === 'done' ? out.value?.instanceId : null;

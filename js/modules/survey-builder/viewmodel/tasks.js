@@ -24,6 +24,8 @@
  * `setKanoTarget`, `markVocTaken`) are steps of the stack. A failure ends the run with the
  * module's own text; the cause goes to the console.
  */
+import { userError } from '../../../core/user-error.js';
+import { rejectedText } from '../../../core/async-task.js';
 import { downloadBlob } from '../../../core/export-utils.js';
 import { buildSurveyHtml, surveyFileName, runnerStringsOf } from '../io/questionnaire.js';
 import { documentOrder } from '../domain/conditions.js';
@@ -59,7 +61,7 @@ export async function buildFile(survey, recipient, failed) {
       content: buildSurveyHtml(survey, strings, { recipientId: recipient ? recipient.id : null }),
     };
   } catch (err) {
-    throw new Error(failed, { cause: err });
+    throw userError(failed, { cause: err });
   }
 }
 
@@ -71,7 +73,7 @@ export async function buildFile(survey, recipient, failed) {
  */
 export async function startTask(vm, ctx, name, args) {
   const out = await vm._asyncTaskHost.start(name, args);
-  if (out.status === 'rejected') ctx.notify(ctx.i18n.t('common.asyncTask.rejected', { reason: out.reason }), 'error');
+  if (out.status === 'rejected') ctx.notify(rejectedText(ctx.i18n, out), 'error');
   return out;
 }
 
@@ -100,7 +102,7 @@ export async function downloadBuiltFile(vm, ctx, name, args) {
 export function failure(message, where, cause, { signal, notify, warned = false }) {
   if (!warned) console.warn(`[survey-builder] ${where} failed`, cause);
   if (signal.aborted) notify(message, 'error');
-  return new Error(message, { cause });
+  return userError(message, { cause });
 }
 
 /**

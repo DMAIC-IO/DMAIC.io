@@ -120,7 +120,7 @@ suite('x-async-task', () => {
     await mod.destroy(); container.remove();
   });
 
-  test('abgewiesener Start meldet common.asyncTask.rejected mit dem Grund', async () => {
+  test('abgewiesener Start meldet den übersetzten Grund', async () => {
     control.fail = false;
     const { $, notified, mod, container } = await mount();
     $('.start').click(); await flush();
@@ -128,7 +128,7 @@ suite('x-async-task', () => {
     $('.start').disabled = false; // die Sperre umgehen: der Kern weist den Doppelstart ab
     $('.start').click(); await flush();
     assertEqual(notified.length, 1);
-    assertEqual(notified[0][0], 'common.asyncTask.rejected:{"reason":"asyncTask calc is already running"}');
+    assertEqual(notified[0][0], 'common.asyncTask.running');
     assertEqual(notified[0][1], 'error');
     control.gate(); await flush();
     await mod.destroy(); container.remove();
@@ -140,9 +140,9 @@ suite('x-async-task', () => {
     $('.start').click(); await flush();
     control.gate(); await flush(); await flush();
     assertEqual($('.err').hidden, false);
-    assertEqual($('.err').textContent, 'kaputt');
+    assertEqual($('.err').textContent, 'common.actionFailed');
     assertEqual(notified.length, 1, 'genau eine Meldung für den Fehler');
-    assertEqual(notified[0][0], 'kaputt');
+    assertEqual(notified[0][0], 'common.actionFailed');
     assertEqual(notified[0][1], 'error');
     control.fail = false;
     await mod.destroy(); container.remove();

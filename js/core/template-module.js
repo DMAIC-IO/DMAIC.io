@@ -11,7 +11,7 @@ import { attachGesture } from './interaction/attach.js';
 import { isGesture } from './interaction/define.js';
 import { requireKnownId } from './validate.js';
 import { formatsOf } from './exporter.js';
-import { openDialogSafely } from './command-directives.js';
+import { openDialogSafely, commandErrorText } from './command-directives.js';
 import { defineComputedSlots, bindComputed } from './computed.js';
 import { derivedAccessor, evaluateDerived } from './derived.js';
 import { checkAsyncTasks, defineAsyncTaskSlots, createAsyncTasks } from './async-task.js';
@@ -675,6 +675,8 @@ export function createModule(base) {
 
       const module = this;
       const _t = module._context.i18n.tf(i18nKey);
+      /** @param {unknown} err @returns {string} its text for the user */
+      const errorText = (err) => commandErrorText({ i18n: context.i18n, moduleId: id }, err);
 
       const dataCtxTarget = {};
       let dataResult;
@@ -879,6 +881,7 @@ export function createModule(base) {
                   reactivity: { effect: (fn) => Alpine.effect(fn), release: (h) => Alpine.release(h) },
                   checkArgs: (name, params, args) => checkParams(name, params, args, vm.model),
                   notify: (message) => context.notify?.(message, 'error'),
+                  errorText,
                 });
               }
               dataInit?.call(this);
@@ -954,6 +957,7 @@ export function createModule(base) {
           execute: (name, args) => executeCommand(currentVm(), vmCommands, name, args),
           notify: (message, type) => context.notify?.(message, type),
           t: _t,
+          errorText,
         };
         module._gestureDetach = gestures.map((g) => attachGesture(container, g, currentVm, gestureEnv));
         module._tmpl = {

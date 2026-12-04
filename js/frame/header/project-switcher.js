@@ -298,13 +298,15 @@ export function initProjectSwitcher({ stateManager, eventBus, i18n }) {
         const delBtn = document.createElement('button');
         delBtn.className = 'app-header__project-action-btn app-header__project-action-btn--danger';
         delBtn.title = i18n.t('app.projectDelete');
+        // The core asks before the click gets here (core/delete-confirm.js).
+        delBtn.dataset.confirmDelete = '';
+        delBtn.dataset.confirmMessage = i18n.t('app.projectDeleteConfirm', { name: p.name });
         delBtn.replaceChildren(icon('action.close', { size: 'sm' }));
         delBtn.addEventListener('click', async (e) => {
           e.stopPropagation();
-          const ok = window.confirm(i18n.t('app.projectDeleteConfirm', { name: p.name }));
-          if (!ok) return;
+          const wasActive = p.id === stateManager.getActiveProjectId();
           await stateManager.deleteProject(p.id);
-          if (p.id === activeId) {
+          if (wasActive) {
             const remaining = stateManager.getProjects();
             await stateManager.switchProject(remaining[0].id);
             await rehydrate();
@@ -372,9 +374,11 @@ export function initProjectSwitcher({ stateManager, eventBus, i18n }) {
     else openDropdown();
   });
 
-  // Close on outside click
+  // Close on outside click; answering the delete question is none. Its dialog is
+  // gone from the document by now, hence the event's path.
   document.addEventListener('click', (e) => {
-    if (dropdownOpen && !dropdown.contains(e.target)) closeDropdown();
+    const inDialog = e.composedPath().some((n) => n instanceof Element && n.classList.contains('dialog'));
+    if (dropdownOpen && !inDialog && !dropdown.contains(e.target)) closeDropdown();
   });
 
   // ── Inline rename (active project) ──

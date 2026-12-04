@@ -30,7 +30,7 @@ import { registerFileDropDirective } from './core/file-drop-directive.js';
 import { registerRichTextDirective } from './core/rich-text-directive.js';
 import { registerFitDirective } from './core/fit-directive.js';
 import { registerFieldDirective } from './core/field-directive.js';
-import { registerCommandDirectives } from './core/command-directives.js';
+import { registerCommandDirectives, commandErrorText } from './core/command-directives.js';
 import { registerAsyncTaskDirectives } from './core/async-task-directives.js';
 import { registerTableExportDirective } from './core/table-export/directive.js';
 import { registerWidgetDirective } from './core/widget-directive.js';
@@ -100,6 +100,7 @@ async function init() {
     reactive: Alpine.reactive,
     reactivity: { effect: Alpine.effect, release: Alpine.release },
     notify: (m) => notify(m, 'error'),
+    errorText: (err) => commandErrorText({ i18n, moduleId: 'core' }, err),
   });
 
   const dmaicTiles = new DmaicTiles(

@@ -3,7 +3,7 @@
   "name": "Random Generator",
   "description": "Generate reproducible samples from statistical distributions",
   "whenToUse": "When random data from a known distribution or from weighted categories is needed — for practice, simulations or test data — reproducible through the seed.",
-  "errGenerate": "The values could not be generated: {message}",
+  "errGenerate": "The values could not be generated.",
   "catContinuous": "Continuous Distributions",
   "catDiscrete": "Discrete Distributions",
   "distNormal": "Normal Distribution",

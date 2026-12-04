@@ -16,6 +16,7 @@
  * button in the corner of the grid (role `exportAs`) downloads the preview
  * with its head as `data.xlsx`, `data.csv` or `data.json`, like the legacy grid.
  */
+import { rejectedText } from '../../../core/async-task.js';
 import { formatNumber } from '../../../core/number-format.js';
 import { TableData } from '../../../core/table-data.js';
 import { command, text, number, list, object, boolean, oneOf } from '../../../core/model.js';
@@ -227,7 +228,7 @@ export const runsView = (ctx) => {
      */
     async startRun(name, args) {
       const out = await this._asyncTaskHost.start(name, args);
-      if (out.status === 'rejected') ctx.notify(ctx.i18n.t('common.asyncTask.rejected', { reason: out.reason }), 'error');
+      if (out.status === 'rejected') ctx.notify(rejectedText(ctx.i18n, out), 'error');
       return out.status === 'done' ? out.value : null;
     },
 

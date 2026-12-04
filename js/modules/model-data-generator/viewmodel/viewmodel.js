@@ -10,7 +10,7 @@
  * Daten als Stapel in ein neues Arbeitsblatt schreibt.
  */
 import { createModule } from '../../../core/template-module.js';
-import { asyncTask } from '../../../core/async-task.js';
+import { asyncTask, rejectedText } from '../../../core/async-task.js';
 import { command, oneOf } from '../../../core/model.js';
 import { formatNumber, parseNumber } from '../../../core/number-format.js';
 import { TableData } from '../../../core/table-data.js';
@@ -201,7 +201,7 @@ export default createModule({
       async sendToWorksheet() {
         const out = await this._asyncTaskHost.start('toWorksheet', {});
         if (out.status === 'rejected') {
-          ctx.notify(ctx.i18n.t('common.asyncTask.rejected', { reason: out.reason }), 'error');
+          ctx.notify(rejectedText(ctx.i18n, out), 'error');
           return;
         }
         const instanceId = out.status === 'done' ? out.value?.instanceId : null;

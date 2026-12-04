@@ -273,7 +273,7 @@ suite('datagrid widget über table()', () => {
     assertEqual(root.querySelector('.cell-editor'), null, 'Editor zu');
     assertEqual(td(root, 0, 1).textContent, '2', 'alter Wert');
     assertEqual(notes.length, 1, 'eine Meldung');
-    assertTrue(notes[0][0].includes('invalid number "abc"'), `Meldung: ${notes[0][0]}`);
+    assertEqual(notes[0][0], 'common.widget.commandRejected');
     assertEqual(notes[0][1], 'error');
   });
 

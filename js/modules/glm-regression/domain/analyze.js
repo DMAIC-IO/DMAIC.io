@@ -152,6 +152,7 @@ function compute(m, fd) {
       }
     }
   } catch (err) {
+    console.warn('[glm-regression]', err);
     return fail('errorFit', { message: /** @type {Error} */ (err)?.message ?? String(err) }, base);
   }
   if (!r.converged) return fail('errorNoConverge', null, base);

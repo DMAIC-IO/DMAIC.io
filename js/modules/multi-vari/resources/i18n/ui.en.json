@@ -63,7 +63,7 @@
   "warnDroppedRows": "{count} row(s) skipped: empty factor level or non-numeric measurement.",
   "errNeedFactors": "Select at least two factors.",
   "errNoData": "No usable measurements in the selected columns.",
-  "errCompute": "Variance components could not be computed: {msg}",
+  "errCompute": "Variance components could not be computed.",
   "invariants": {
     "factorIds": "Every factor row needs its own, non-empty id.",
     "factorCount": "There must be at least two and at most four factor rows."

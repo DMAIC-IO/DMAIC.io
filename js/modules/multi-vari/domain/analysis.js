@@ -197,6 +197,7 @@ export function analyze({ measurement, factors, modelForm, estimator }) {
   try {
     g = computeMultiVari({ measurements: measurement.values, factors, modelForm });
   } catch (err) {
+    console.warn('[multi-vari]', err);
     return { result: null, error: 'errCompute', message: String(err.message || err) };
   }
   if (g.n === 0) return { result: null, error: 'errNoData' };
@@ -205,6 +206,9 @@ export function analyze({ measurement, factors, modelForm, estimator }) {
     factorNames: factors.map((f) => f.name), modelForm, estimator,
   });
   if (!Number.isFinite(result.grandMean)) result.grandMean = null;
-  if (vcError) return { result, error: 'errCompute', message: String(vcError.message || vcError) };
+  if (vcError) {
+    console.warn('[multi-vari]', vcError);
+    return { result, error: 'errCompute', message: String(vcError.message || vcError) };
+  }
   return { result, error: null };
 }

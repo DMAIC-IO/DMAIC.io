@@ -1016,6 +1016,9 @@
     "back": "Zurück",
     "algoLabTitle": "Algorithm Lab",
     "error": "Fehler",
+    "actionFailed": "Die Aktion ist fehlgeschlagen.",
+    "exportFailed": "Der Export ist fehlgeschlagen.",
+    "moduleFailed": "Das Modul konnte nicht geladen werden.",
     "ruleLabel": "Regel {n}",
     "pointLabel": "#{n}",
     "nelson": {
@@ -1073,7 +1076,9 @@
       "ciTitle": "{n}%-Konfidenzintervall"
     },
     "asyncTask": {
-      "rejected": "Start nicht möglich: {reason}"
+      "rejected": "Start nicht möglich: {reason}",
+      "running": "Der Vorgang läuft bereits.",
+      "notStarted": "Der Vorgang lässt sich nicht starten."
     },
     "widget": {
       "bindError": "Bedienelement falsch gebunden: {message}",

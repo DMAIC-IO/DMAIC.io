@@ -178,8 +178,8 @@ suite('interaction/attach — Zeiger', () => {
     const { host, notes, btn } = setup({ execute: () => { throw new Error('invalid to "b"; allowed: a'); } });
     drag(btn('x'), 50, 10, 170, 15);
     assertEqual(host.previews.at(-1), null);
-    assertEqual(live(), 'common.gesture.rejected(reason=invalid to "b"; allowed: a)');
-    assertDeepEqual(notes, [['invalid to "b"; allowed: a', 'error']]);
+    assertEqual(live(), 'common.gesture.rejected(reason=common.actionFailed())');
+    assertDeepEqual(notes, [['common.actionFailed()', 'error']]);
   });
 
   test('Ablegen sagt die Position an', () => {

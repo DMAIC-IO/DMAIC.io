@@ -12,6 +12,7 @@
  * Y unter die X gerät, und das Rechnen einer offenen Versuchsvorgabe
  * (`pendingDesignTerms`), sobald die Daten sie tragen.
  */
+import { userError } from '../../../core/user-error.js';
 import { createModule } from '../../../core/template-module.js';
 import { asyncTask } from '../../../core/async-task.js';
 import { command, map, text, cell, object, number, setFields } from '../../../core/model.js';
@@ -59,7 +60,7 @@ const cellsByKey = (cells) => Object.fromEntries(cells.map((c) => [c.key, c]));
  */
 function failure(message, cause) {
   console.warn('[regression] saveAsModel failed', cause);
-  return new Error(message, { cause });
+  return userError(message, { cause });
 }
 
 /**

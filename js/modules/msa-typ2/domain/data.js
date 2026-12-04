@@ -54,6 +54,7 @@ export function computeAnalysis(data, opts, engine = { validate, analyze }) {
     if (!v.valid) return { invalid: { key: v.errorKey, vars: v.errorVars || null } };
     return engine.analyze(data, engineOpts);
   } catch (err) {
+    console.warn('[msa-typ2]', err);
     return { error: err.message };
   }
 }

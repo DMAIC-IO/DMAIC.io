@@ -25,6 +25,7 @@ import { bindKeyboard } from './keyboard.js';
  * @property {(name: string, args: object) => any} execute führt das Kommando aus; wirft bei Ablehnung
  * @property {(message: string, type: string) => void} [notify]
  * @property {(key: string, params?: object) => string} [t]
+ * @property {(error: unknown) => string} [errorText] the text of a refusal for the user
  */
 
 /**
@@ -154,8 +155,9 @@ function createController(root, def, host, env) {
     try {
       env.execute(name, args);
     } catch (err) {
-      say('rejected', { reason: err.message });
-      env.notify?.(err.message, 'error');
+      const reason = env.errorText?.(err) ?? t('common.actionFailed');
+      say('rejected', { reason });
+      env.notify?.(reason, 'error');
       return;
     }
     say('dropped', { position });

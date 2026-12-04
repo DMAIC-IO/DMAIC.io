@@ -10,6 +10,7 @@
  * menu was cut off below short tables. In the top layer it is placed with
  * fixed coordinates next to the button and closes on any scroll or resize.
  */
+import { rejectedText } from '../async-task.js';
 import { cloneTemplate } from '../dom.js';
 import { icon } from '../icon.js';
 import { isReadOnly } from '../readonly-lock.js';
@@ -187,7 +188,7 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
       const sheet = out.value.sheetName ?? d.title;
       ui.notify(t('common.tableExport.toWorksheetDone', { table: d.title, worksheet, sheet }), 'success');
     } else if (out.status === 'rejected') {
-      ui.notify(t('common.asyncTask.rejected', { reason: out.reason }), 'error');
+      ui.notify(rejectedText(ui.i18n, out), 'error');
     }
   };
 

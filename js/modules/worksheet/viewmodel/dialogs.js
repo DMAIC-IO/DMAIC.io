@@ -12,6 +12,7 @@
  * `toolbar.js`; Typ, Rolle und Format einer Spalte wählt das Raster selbst
  * (Typ-Kürzel im Spaltenkopf).
  */
+import { userError } from '../../../core/user-error.js';
 import { shortcutRegistry } from '../../../core/shortcut-registry.js';
 import { isFormula, evaluateFormula } from '../../../core/datagrid/datagrid-formula.js';
 import { lockMessage } from '../../../core/datagrid/view/grid-input.js';
@@ -258,7 +259,7 @@ export function dialogsView(ctx) {
         if (sel) { ci = sel.activeCol; r = sel.activeRow; }
       }
       const col = ci === undefined ? undefined : sheet.columns[ci];
-      if (!col || r === undefined) throw new Error(this.t('selectCellFirst'));
+      if (!col || r === undefined) throw userError(this.t('selectCellFirst'));
       const cellRef = `${col.shortName}[${r + 1}]`;
       const cellLabel = col.name && col.name !== col.shortName
         ? `${this.t('feCell')} ${cellRef} · ${col.name}` : `${this.t('feCell')} ${cellRef}`;

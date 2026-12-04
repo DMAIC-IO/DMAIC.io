@@ -62,6 +62,7 @@ function host() {
     vm,
     reactivity: { effect: (fn) => effect(fn), release: (h) => stop(h) },
     checkArgs: () => ({}),
+    errorText: () => 'failed',
   });
   return { vm, sheet, calls, tasks, reads: () => columnReads };
 }
@@ -196,12 +197,12 @@ suite('Multi-Vari Viewmodel — Fehlertext', () => {
     assertEqual(errorTextOf({ result: null, error: null, message: null }, null, t), '');
     assertEqual(errorTextOf({ result: null, error: 'errNeedFactors', message: null }, null, t), 'errNeedFactors');
     assertEqual(errorTextOf({ result: null, error: 'errNoData', message: null }, null, t), 'errNoData');
-    // Gruppierung wirft: auch dann steht der übersetzte Satz um die Meldung der Engine.
-    assertEqual(errorTextOf({ result: null, error: 'errCompute', message: 'kaputt' }, null, t), 'errCompute{"msg":"kaputt"}');
-    // Zerlegung scheitert, das Ergebnis bleibt: errCompute mit der Meldung.
-    assertEqual(errorTextOf({ result: resultWith(1), error: 'errCompute', message: 'singulär' }, null, t), 'errCompute{"msg":"singulär"}');
+    // Gruppierung wirft: der übersetzte Satz, ohne den Text der Engine.
+    assertEqual(errorTextOf({ result: null, error: 'errCompute', message: 'kaputt' }, null, t), 'errCompute');
+    // Zerlegung scheitert, das Ergebnis bleibt.
+    assertEqual(errorTextOf({ result: resultWith(1), error: 'errCompute', message: 'singulär' }, null, t), 'errCompute');
     // Der Lauf selbst wirft.
-    assertEqual(errorTextOf(null, 'Absturz', t), 'errCompute{"msg":"Absturz"}');
+    assertEqual(errorTextOf(null, 'Absturz', t), 'errCompute');
   });
 });
 

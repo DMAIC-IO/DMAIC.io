@@ -166,7 +166,7 @@ suite('MSA Typ 5 Viewmodel — levels und analysis', () => {
     const engine = { analyze: () => { throw new Error('kaputt'); } };
     const h = await host('msa-typ5-binary-good', { engine });
     assertEqual(resultOf(h.vm.analysis), null);
-    assertEqual(analysisMessage(h.vm.analysis, h.vm.model, t), t('errCompute', { msg: 'kaputt' }));
+    assertEqual(analysisMessage(h.vm.analysis, h.vm.model, t), t('errCompute'));
     h.release();
   });
 

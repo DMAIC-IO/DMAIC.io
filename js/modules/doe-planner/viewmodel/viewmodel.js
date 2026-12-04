@@ -25,6 +25,7 @@
  * to the console. Opening the datasheet or the regression afterwards is up
  * to the button, not to the run.
  */
+import { userError } from '../../../core/user-error.js';
 import { createModule } from '../../../core/template-module.js';
 import { asyncTask } from '../../../core/async-task.js';
 import { number, index, setFields } from '../../../core/model.js';
@@ -80,7 +81,7 @@ const plain = (v) => (v === undefined || v === null ? v : JSON.parse(JSON.string
  */
 function failure(text, where, cause) {
   console.warn(`[doe-planner] ${where} failed`, cause);
-  return new Error(text, { cause });
+  return userError(text, { cause });
 }
 
 /**
@@ -237,10 +238,10 @@ export default createModule({
       blocked() { return this.valid ? null : this.t('noEvaluation'); },
       async run(_args, { signal }) {
         // First let a pending design be made: a change just before must not write the old design.
-        if (!(await this._asyncTaskHost.settle(SETTLE_MS))) throw new Error(this.t('noEvaluation'));
+        if (!(await this._asyncTaskHost.settle(SETTLE_MS))) throw userError(this.t('noEvaluation'));
         signal.throwIfAborted();
         const m = this.model;
-        if (!m.design || this.pending) throw new Error(this.t('noEvaluation'));
+        if (!m.design || this.pending) throw userError(this.t('noEvaluation'));
         const old = m.worksheetRef && this.hasWorksheet(m.worksheetRef.instanceId) ? m.worksheetRef.instanceId : null;
         const design = applyEdits(plain(m.design), m.previewEdits, m.factors, m.responses.length);
         const factors = plain(m.factors);
@@ -295,9 +296,9 @@ export default createModule({
       },
       async run({ runs }, { signal }) {
         // First let pending runs end: a response just renamed must not be written back over the new runs.
-        if (!(await this._asyncTaskHost.settle(SETTLE_MS))) throw new Error(this.t('augmentFailed'));
+        if (!(await this._asyncTaskHost.settle(SETTLE_MS))) throw userError(this.t('augmentFailed'));
         signal.throwIfAborted();
-        if (this.staleness !== 'bound') throw new Error(this.t('needsCurrentDatasheet'));
+        if (this.staleness !== 'bound') throw userError(this.t('needsCurrentDatasheet'));
         const m = this.model;
         const ref = plain(m.worksheetRef);
         const sheet = this.sheetOf(ref);

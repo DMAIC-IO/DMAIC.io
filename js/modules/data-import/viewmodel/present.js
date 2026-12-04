@@ -5,6 +5,7 @@
  * Parse-Ergebnisses für die Lesefläche, Vorschau-Zeilen und Beschriftungen
  * der Spaltentypen und Auswahlwerte.
  */
+import { userError } from '../../../core/user-error.js';
 import { ChunkLoadError } from '../../../core/chunks.js';
 
 /** Wartezeit vor dem Parsen: eine schnelle Folge von Änderungen parst einmal. */
@@ -56,7 +57,7 @@ export function fmtBytes(n) {
 /**
  * Die Meldung zu einem Parse-Fehler. Ein gescheitertes Nachladen bekommt die
  * übersetzte Meldung der App, ein Fehler mit Code dessen Text, sonst der
- * Fehlertext im Satz `parseErrorDetail`.
+ * allgemeine Satz `parseErrorDetail`.
  * @param {*} err der geworfene Wert
  * @param {Translate} t Übersetzer des Moduls
  * @param {(key: string) => string} tApp Übersetzer der App
@@ -66,9 +67,17 @@ export function parseErrorMessage(err, t, tApp) {
   if (err instanceof ChunkLoadError) return tApp('app.chunkLoadFailed');
   const code = err && err.code;
   if (code) return t(code);
-  const msg = (err && err.message) || String(err);
-  return t('parseErrorDetail', { message: msg });
+  return t('parseErrorDetail');
 }
+
+/**
+ * The error a parse ends with: translated for the user, precise for agents.
+ * @param {*} err der geworfene Wert
+ * @param {Translate} t Übersetzer des Moduls
+ * @param {(key: string) => string} tApp Übersetzer der App
+ * @returns {Error}
+ */
+export const parseFailure = (err, t, tApp) => userError(parseErrorMessage(err, t, tApp), { cause: err, message: err?.message || String(err) });
 
 /**
  * Die Zusammenfassung eines Parse-Ergebnisses, ohne Werte.

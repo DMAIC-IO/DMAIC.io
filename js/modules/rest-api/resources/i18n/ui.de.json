@@ -25,6 +25,7 @@
   "copied": "In Zwischenablage kopiert",
   "copyFailed": "Kopieren in die Zwischenablage fehlgeschlagen",
   "loading": "Anfrage wird gesendet…",
+  "noResponse": "Keine Antwort vom Server.",
   "errorNoUrl": "Bitte eine URL eingeben.",
   "schedule": "Zeitplan",
   "scheduleEnabled": "Automatische Abfrage",

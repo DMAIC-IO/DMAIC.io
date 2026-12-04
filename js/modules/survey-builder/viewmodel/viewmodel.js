@@ -11,6 +11,7 @@
  * files and do the hand-overs to other modules; what they share is in
  * tasks.js, which also says how the hand-overs work.
  */
+import { userError } from '../../../core/user-error.js';
 import { createModule } from '../../../core/template-module.js';
 import { setFields, cloneJSON, idOf, list, text } from '../../../core/model.js';
 import { uid } from '../../../core/uid.js';
@@ -84,7 +85,7 @@ export default createModule({
         const failed = this.t('recipientFileFailed');
         const file = await buildFile(survey, recipient, failed);
         signal.throwIfAborted();
-        if (!model.recipients.some((/** @type {any} */ r) => r.id === recipientId)) throw new Error(failed);
+        if (!model.recipients.some((/** @type {any} */ r) => r.id === recipientId)) throw userError(failed);
         model.markExported();
         model.markSent({ recipientId });
         return file;

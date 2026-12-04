@@ -136,7 +136,7 @@
     "missFaNotRated": "Miss- und Fehlalarm-Rate nicht bewertet – die Referenz stammt aus dem Konsens der Prüfer."
   },
   "verdictDriver": "Ausschlaggebend: {criterion}{appraiser} {value}",
-  "errCompute": "MSA Typ 5 konnte nicht berechnet werden: {msg}",
+  "errCompute": "MSA Typ 5 konnte nicht berechnet werden.",
   "invariants": {
     "uniqueRatings": "Jede Bewertungsspalte darf nur einmal gewählt sein"
   }

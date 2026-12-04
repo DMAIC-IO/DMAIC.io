@@ -121,11 +121,11 @@ suite('MSA Typ 2 Viewmodel — analysis', () => {
     h.release();
   });
 
-  test('analyze wirft: errCompute mit der Meldung', () => {
+  test('analyze wirft: errCompute ohne den Text der Engine', () => {
     const engine = { validate: () => ({ valid: true }), analyze: () => { throw new Error('kaputt'); } };
     const h = host({ engine });
     assertEqual(resultOf(h.vm.analysis), null);
-    assertEqual(analysisMessage(h.vm.analysis, t), t('errCompute', { msg: 'kaputt' }));
+    assertEqual(analysisMessage(h.vm.analysis, t), t('errCompute'));
     h.release();
   });
 });

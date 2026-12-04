@@ -26,6 +26,7 @@
  * gewählten Zelle, sonst `null`. Abonnent: die Tip-Engine (`core/tips/tips.json`).
  */
 import Alpine from '@alpinejs/csp';
+import { commandErrorText } from '../../core/command-directives.js';
 import { TableData } from '../../core/table-data.js';
 import { createGridView } from '../../core/datagrid/view/grid-view.js';
 import { createGridInput } from '../../core/datagrid/view/grid-input.js';
@@ -161,7 +162,9 @@ export function mount(root, { props, services, effect, command }) {
     const name = cfg?.commands?.[role];
     if (!name) return;
     const r = await command(name, { ...(cfg.commandArgs ?? EMPTY), ...args });
-    if (alive && r && r.ok === false && !r.cancelled) notify(r.error?.message ?? String(r.error), 'error');
+    if (!alive || !r || r.ok !== false || r.cancelled) return;
+    console.info(`datagrid: command ${name} failed`, r.error);
+    notify(commandErrorText({ i18n, moduleId }, r.error, t('common.widget.commandRejected')), 'error');
   };
 
   /**

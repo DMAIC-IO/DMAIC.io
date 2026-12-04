@@ -71,14 +71,12 @@ export function notifyExported({ stateManager, i18n, notify }) {
 }
 
 /**
- * Fehler-Toast eines gescheiterten Exports, wie beim Import:
- * „Fehler: <Meldung>“.
+ * Fehler-Toast eines gescheiterten Exports; die Ursache geht in die Konsole.
  * @param {{ i18n: object, notify?: Function }} deps
  * @param {unknown} err
  * @returns {void}
  */
 export function notifyExportFailed({ i18n, notify }, err) {
   console.error('[export]', err);
-  const message = err instanceof Error ? err.message : String(err);
-  notify?.(`${i18n.t('common.error')}: ${message}`, 'error');
+  notify?.(i18n.t('common.exportFailed'), 'error');
 }

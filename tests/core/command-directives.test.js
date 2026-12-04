@@ -7,6 +7,7 @@ import { suite, test, assertEqual, assertTrue, assertDeepEqual, assertThrows } f
 import Alpine from '../../vendor/alpinejs/csp.js';
 import { registerFieldDirective } from '../../js/core/field-directive.js';
 import { registerCommandDirectives, runUiCommand, openDialogAt, commandErrorText } from '../../js/core/command-directives.js';
+import { userError } from '../../js/core/user-error.js';
 import { defineModel, defineForm, command, text, number, oneOf, index, list, record, runCommand } from '../../js/core/model.js';
 
 const COLS = ['a', 'b'];
@@ -288,8 +289,7 @@ suite('x-command', () => {
     const { $, notified } = await mount('<button x-command="removeItem" data-arg-col="a" data-arg-idx="5">x</button>', { columns: { a: ['eins'] } });
     $('button').click();
     await flush();
-    assertTrue(/^invalid idx 5/.test(notified[0][0]));
-    assertEqual(notified[0][1], 'error');
+    assertDeepEqual(notified, [['common.actionFailed', 'error']]);
   });
 
   test('Ablehnung mit eigenem Hinweis (hintKey): der Modulhinweis statt des Prüftexts', async () => {
@@ -299,11 +299,21 @@ suite('x-command', () => {
     assertDeepEqual(notified, [['modules.ct.lastItem', 'error']]);
   });
 
-  test('commandErrorText: Modulhinweis, sonst der Rohtext wie bisher', () => {
+  test('commandErrorText: Text für den Nutzer, nie der Rohtext', () => {
     const ui = { i18n: I18N, moduleId: 'ct' };
     assertEqual(commandErrorText(ui, Object.assign(new Error('roh'), { hintKey: 'lastItem' })), 'modules.ct.lastItem');
-    assertEqual(commandErrorText(ui, new Error('roh')), 'roh');
-    assertEqual(commandErrorText(ui, 'nur Text'), 'nur Text');
+    assertEqual(commandErrorText(ui, userError('Erst eine Zelle wählen')), 'Erst eine Zelle wählen');
+    assertEqual(commandErrorText(ui, Object.assign(new Error('roh'), { invariant: 'noGo' })), 'modules.ct.invariants.noGo');
+    assertEqual(commandErrorText(ui, new Error('roh'), 'Text des Aufrufers'), 'Text des Aufrufers');
+    const logged = [];
+    const orig = console.info;
+    console.info = (...a) => logged.push(a);
+    const raw = new Error('roh');
+    try {
+      assertEqual(commandErrorText(ui, raw), 'common.actionFailed');
+      assertEqual(commandErrorText(ui, 'nur Text'), 'common.actionFailed');
+    } finally { console.info = orig; }
+    assertDeepEqual(logged.map((a) => a.at(-1)), [raw, 'nur Text'], 'the cause stays in the console');
   });
 
   test('Anker aus dem Kommando, vorhandener bleibt', async () => {
@@ -330,7 +340,7 @@ suite('x-command', () => {
     $('button').click();
     await flush();
     assertEqual(vm.picked.length, 0);
-    assertTrue(/^invalid type "line"/.test(notified[0][0]));
+    assertEqual(notified[0][0], 'common.actionFailed');
     assertEqual(notified[0][1], 'error');
   });
 
@@ -829,7 +839,7 @@ suite('x-dialog: Fehler beim Öffnen und Argumente des Formulars', () => {
     assertEqual(dialog.open, null);
     assertEqual(notified.length, 1);
     assertEqual(notified[0][1], 'error');
-    assertEqual(notified[0][0], 'Eintrag gibt es nicht mehr');
+    assertEqual(notified[0][0], 'common.actionFailed');
     typeIn($('input'), 'neu');
     $('form').requestSubmit();
     await flush();
@@ -916,7 +926,7 @@ suite('Startwerte data-default-arg-*', () => {
     await flush();
     assertEqual(dialog.open, null);
     assertEqual(notified.length, 1);
-    assertTrue(/invalid col "z"/.test(notified[0][0]));
+    assertEqual(notified[0][0], 'common.actionFailed');
   });
 });
 

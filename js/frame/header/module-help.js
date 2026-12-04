@@ -281,7 +281,7 @@ export function initModuleHelp(
       if (superseded()) return;
       console.error('[ModuleHelp] Failed to load help for', info.moduleId, err);
       helpPanel.showWithTabs(moduleName, {
-        helpNode: h('p', { style: 'color:var(--color-error)' }, `${i18n.t('moduleHelp.loadError')}: ${err.message}`),
+        helpNode: h('p', { style: 'color:var(--color-error)' }, i18n.t('moduleHelp.loadError')),
         examples: tabExamples,
         onLoadExample: loadExampleAndApply,
         scenarios: tabScenarios,

@@ -136,7 +136,7 @@
     "missFaNotRated": "Miss and false-alarm rate not rated — the reference is the appraisers' consensus."
   },
   "verdictDriver": "Decisive: {criterion}{appraiser} {value}",
-  "errCompute": "MSA type 5 could not be computed: {msg}",
+  "errCompute": "MSA type 5 could not be computed.",
   "invariants": {
     "uniqueRatings": "Each rating column may be chosen only once"
   }

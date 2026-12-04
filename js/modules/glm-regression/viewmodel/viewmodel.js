@@ -12,6 +12,7 @@
  * `saveAsModel` (Momentaufnahme ins eigene Model) und das Leeren von Y bzw.
  * der Versuchszahl, wenn sie unter die X bzw. auf Y geraten.
  */
+import { userError } from '../../../core/user-error.js';
 import { createModule } from '../../../core/template-module.js';
 import { asyncTask } from '../../../core/async-task.js';
 import { command, map, text, cell, object, number, setFields } from '../../../core/model.js';
@@ -73,7 +74,7 @@ export default createModule({
       params: {},
       run() {
         const info = /** @type {{ success: number, failure: number }|null} */ (this.successClassInfo);
-        if (!info) throw new Error(this.t('swapUnavailable'));
+        if (!info) throw userError(this.t('swapUnavailable'));
         setFields(this.model, { successClass: info.failure });
       },
     }),
@@ -122,9 +123,9 @@ export default createModule({
           record = buildRecord(inputs, a, new Date().toISOString());
         } catch (err) {
           console.warn('[glm-regression] saveAsModel failed', err);
-          throw new Error(this.t('saveFailed'), { cause: err });
+          throw userError(this.t('saveFailed'), { cause: err });
         }
-        if (!record) throw new Error(this.t('saveFailed'));
+        if (!record) throw userError(this.t('saveFailed'));
         const id = model.savedModelId ?? uid();
         setFields(model, { savedModelId: id, savedModelName: name, modelRecord: record });
         notify(this.t('modelSaved'), 'success');
@@ -274,6 +275,8 @@ export default createModule({
       /** Grund ohne Ergebnis als Text; leer ohne Grund. */
       get errorText() {
         const e = /** @type {any} */ (this.error);
+        // Its message carries the text of the engine, for agents.
+        if (e?.reason === 'errorFit') return this.t('errorFit');
         return e && typeof e.message === 'string' ? e.message : '';
       },
       /** Es gibt einen Grund. */

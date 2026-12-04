@@ -129,7 +129,7 @@ suite('createModule mit gestures', () => {
     assertEqual(executed(events).length, 0);
     assertEqual(notes.length, 1);
     assertEqual(notes[0][1], 'error');
-    assertTrue(/invalid x 4/.test(notes[0][0]), notes[0][0]);
+    assertEqual(notes[0][0], 'common.actionFailed');
     assertEqual(container.querySelector('.gt-x').textContent, '3');
   });
 

@@ -37,7 +37,7 @@
   "errCsvEmpty": "The file contains no readable data rows.",
   "parsing": "Reading file…",
   "parseError": "Could not read file",
-  "parseErrorDetail": "An error occurred while reading the file: {message}",
+  "parseErrorDetail": "An error occurred while reading the file.",
   "noColumns": "No data columns were found in this file.",
   "preview": "Preview",
   "sheetCount": "{count} sheet(s)",

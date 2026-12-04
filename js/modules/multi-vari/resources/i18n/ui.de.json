@@ -63,7 +63,7 @@
   "warnDroppedRows": "{count} Zeile(n) übersprungen: leere Faktorstufe oder nicht-numerischer Messwert.",
   "errNeedFactors": "Mindestens zwei Einflussgrößen wählen.",
   "errNoData": "Keine verwertbaren Messwerte in den gewählten Spalten.",
-  "errCompute": "Varianzkomponenten konnten nicht berechnet werden: {msg}",
+  "errCompute": "Varianzkomponenten konnten nicht berechnet werden.",
   "invariants": {
     "factorIds": "Jede Faktorzeile braucht eine eigene, nicht leere id.",
     "factorCount": "Es braucht mindestens zwei und höchstens vier Faktorzeilen."

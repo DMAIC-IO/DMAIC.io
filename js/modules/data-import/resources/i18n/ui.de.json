@@ -37,7 +37,7 @@
   "errCsvEmpty": "Die Datei enthält keine lesbaren Datenzeilen.",
   "parsing": "Datei wird gelesen…",
   "parseError": "Datei konnte nicht gelesen werden",
-  "parseErrorDetail": "Beim Einlesen ist ein Fehler aufgetreten: {message}",
+  "parseErrorDetail": "Beim Einlesen ist ein Fehler aufgetreten.",
   "noColumns": "In dieser Datei wurden keine Datenspalten gefunden.",
   "preview": "Vorschau",
   "sheetCount": "{count} Tabelle(n)",

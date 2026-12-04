@@ -6,7 +6,7 @@
 import { suite, test, assertEqual, assertDeepEqual } from '../test-utils.js';
 import { exportAllProjects, notifyExportFailed } from '../../js/core/export-all.js';
 
-const i18n = { t: (key) => (key === 'common.error' ? 'Fehler' : key) };
+const i18n = { t: (key) => key };
 
 /** console.error während `fn` stummschalten. */
 async function quiet(fn) {
@@ -23,13 +23,13 @@ suite('core/export-all', () => {
     const eventBus = { emit: (name) => emitted.push(name) };
     const ok = await quiet(() => exportAllProjects({ stateManager, eventBus, i18n, notify: (...a) => toasts.push(a) }));
     assertEqual(ok, false);
-    assertDeepEqual(toasts, [['Fehler: [ModuleRegistry] rest-api: redact nicht geladen', 'error']]);
+    assertDeepEqual(toasts, [['common.exportFailed', 'error']]);
     assertDeepEqual(emitted, []);
   });
 
   test('notifyExportFailed: auch ohne Error-Objekt eine Meldung', async () => {
     const toasts = [];
     await quiet(() => notifyExportFailed({ i18n, notify: (...a) => toasts.push(a) }, 'kaputt'));
-    assertDeepEqual(toasts, [['Fehler: kaputt', 'error']]);
+    assertDeepEqual(toasts, [['common.exportFailed', 'error']]);
   });
 });

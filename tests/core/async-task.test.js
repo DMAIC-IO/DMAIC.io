@@ -2,7 +2,8 @@
  * Asynchrone Abläufe (core/async-task.js) — Lebenszyklus mit steuerbaren Promises.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue, assertThrows } from '../test-utils.js';
-import { asyncTask, isAsyncTask, checkAsyncTasks, defineAsyncTaskSlots, createAsyncTasks } from '../../js/core/async-task.js';
+import { asyncTask, isAsyncTask, rejectedText, checkAsyncTasks, defineAsyncTaskSlots, createAsyncTasks } from '../../js/core/async-task.js';
+import { userError, userTextOf } from '../../js/core/user-error.js';
 import { createReactivity } from './fake-reactivity.js';
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
@@ -32,6 +33,7 @@ function setup(defs, { model = { a: 1, b: 10 } } = {}) {
       return { ...given };
     },
     notify: (m) => notified.push(m),
+    errorText: (err) => userTextOf(err) ?? 'failed',
   });
   return { vm, host, notified, rx };
 }
@@ -134,8 +136,36 @@ suite('asyncTask: manueller Lauf', () => {
     assertEqual(out.status, 'failed');
     assertEqual(out.error.message, 'kaputt');
     assertEqual(vm.calc, null);
-    assertEqual(vm._asyncTasks.calc.error, 'kaputt');
-    assertDeepEqual(notified, ['kaputt']);
+    assertEqual(vm._asyncTasks.calc.error, 'failed', 'the interface never shows the raw message');
+    assertDeepEqual(notified, ['failed']);
+    assertEqual(host.readStatus().calc.error, 'kaputt', 'agents read the precise text');
+  });
+  test('userError: its text for the interface, its message for agents', async () => {
+    const { vm, host, notified } = setup({ calc: asyncTask({ run() { throw userError('Zu wenig Daten', { message: 'n = 1, needs 2' }); } }) });
+    await host.start('calc');
+    assertEqual(vm._asyncTasks.calc.error, 'Zu wenig Daten');
+    assertDeepEqual(notified, ['Zu wenig Daten']);
+    assertEqual(host.readStatus().calc.error, 'n = 1, needs 2');
+  });
+  test('a refused start: precise reason for agents, translated text for the interface', async () => {
+    const i18n = { t: (k, p) => (p ? `${k}:${p.reason}` : k) };
+    const gate = deferred();
+    const { host } = setup({
+      calc: asyncTask({ params: {}, async run() { await gate.promise; } }),
+      shut: asyncTask({ blocked() { return 'zu wenig Daten'; }, run() {} }),
+      bug: asyncTask({ blocked() { throw new Error('x is undefined'); }, run() {} }),
+    });
+    const bad = await host.start('calc', { zz: 1 });
+    assertEqual(rejectedText(i18n, bad), 'common.asyncTask.notStarted');
+    const first = host.start('calc');
+    assertEqual(rejectedText(i18n, await host.start('calc')), 'common.asyncTask.running');
+    assertEqual(rejectedText(i18n, await host.start('shut')), 'common.asyncTask.rejected:zu wenig Daten');
+    const bug = await host.start('bug');
+    assertEqual(bug.reason, 'x is undefined');
+    assertEqual(rejectedText(i18n, bug), 'common.asyncTask.notStarted');
+    assertEqual(host.blockedReason('bug'), 'failed', 'the tooltip of the button');
+    gate.resolve();
+    await first;
   });
   test('synchroner Wurf in run zählt als Fehler', async () => {
     const { host } = setup({ calc: asyncTask({ run() { throw new Error('sofort'); } }) });
@@ -228,7 +258,8 @@ suite('asyncTask: auto', () => {
   test('Fehler eines auto-Tasks: error gesetzt, keine Meldung', async () => {
     const { vm, host, notified } = setup({ live: asyncTask({ auto: true, async run() { throw new Error('nein'); } }) });
     await flush();
-    assertEqual(vm._asyncTasks.live.error, 'nein');
+    assertEqual(vm._asyncTasks.live.error, 'failed');
+    assertEqual(host.readStatus().live.error, 'nein');
     assertEqual(vm.live, null);
     assertDeepEqual(notified, []);
     host.release();
@@ -254,17 +285,17 @@ suite('asyncTask: auto', () => {
   });
   test('AbortError lässt einen gesetzten Fehler unverändert', async () => {
     let n = 0;
-    const { vm, host } = setup({ calc: asyncTask({ async run(_a, { signal }) {
+    const { host } = setup({ calc: asyncTask({ async run(_a, { signal }) {
       n += 1;
       if (n === 1) throw new Error('erst kaputt');
       await waitFor(deferred(), signal);
     } }) });
     await host.start('calc');
-    assertEqual(vm._asyncTasks.calc.error, 'erst kaputt');
+    assertEqual(host.readStatus().calc.error, 'erst kaputt');
     const p = host.start('calc');
     host.cancel('calc');
     assertEqual((await p).status, 'cancelled');
-    assertEqual(vm._asyncTasks.calc.error, 'erst kaputt');
+    assertEqual(host.readStatus().calc.error, 'erst kaputt');
   });
   test('settle mit Zeitgrenze kehrt mit false zurück', async () => {
     const { host } = setup({ live: asyncTask({ auto: true, run() { return new Promise(() => {}); } }) });

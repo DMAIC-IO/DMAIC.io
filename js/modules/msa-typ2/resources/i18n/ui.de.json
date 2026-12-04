@@ -83,7 +83,7 @@
   "errTooFewReplicates": "Mindestens 2 Wiederholungen pro Zelle benötigt (aktuell: {n}).",
   "errUslLeqLsl": "OSG muss größer als USG sein.",
   "errHistSigmaInvalid": "Historisches Prozess-σ muss eine positive Zahl sein.",
-  "errCompute": "Gage R&R konnte nicht berechnet werden: {msg}",
+  "errCompute": "Gage R&R konnte nicht berechnet werden.",
   "invariants": {
     "limitsOrder": "USG muss kleiner als OSG sein"
   }

@@ -258,7 +258,7 @@ export class ModuleRegistry {
       moduleExport = await this.loadModule(moduleId);
     } catch (err) {
       console.error(`[ModuleRegistry] Failed to load module "${moduleId}":`, err);
-      this._renderErrorCard(container, moduleId, err);
+      this._renderErrorCard(container, moduleId, context.i18n);
       throw err;
     }
 
@@ -269,7 +269,7 @@ export class ModuleRegistry {
       await instance.init(container, context);
     } catch (err) {
       console.error(`[ModuleRegistry] Failed to initialize module "${moduleId}":`, err);
-      this._renderErrorCard(container, moduleId, err);
+      this._renderErrorCard(container, moduleId, context.i18n);
       throw err;
     }
 
@@ -278,12 +278,12 @@ export class ModuleRegistry {
 
   // ─── Internal ───────────────────────────────────────────────
 
-  _renderErrorCard(container, moduleId, err) {
+  _renderErrorCard(container, moduleId, i18n) {
     container.replaceChildren(
       h('div', { class: 'module-error' },
         h('div', { class: 'module-error__icon' }, icon('status.warning')),
-        h('div', { class: 'module-error__title' }, 'Module failed to load'),
-        h('div', { class: 'module-error__message' }, `${moduleId}: ${err.message}`),
+        h('div', { class: 'module-error__title' }, i18n.t('common.moduleFailed')),
+        h('div', { class: 'module-error__message' }, moduleId),
       ),
     );
   }

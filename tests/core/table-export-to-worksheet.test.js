@@ -41,7 +41,7 @@ function setup(answer) {
   useStoredWorksheetReader(stateManager);
   const def = createTableToWorksheetTask({ instances, stateManager, i18n: { t: (k) => k } });
   const rx = createReactivity();
-  const host = createCoreTasks({ defs: { tableToWorksheet: def }, reactive: rx.reactive, reactivity: rx, notify: (m) => notified.push(m) });
+  const host = createCoreTasks({ defs: { tableToWorksheet: def }, reactive: rx.reactive, reactivity: rx, notify: (m) => notified.push(m), errorText: () => 'failed' });
   return { host, stacks, notified };
 }
 
@@ -142,7 +142,7 @@ suite('table-export-to-worksheet', () => {
     };
     const def = createTableToWorksheetTask({ instances, stateManager, i18n: { t: (k) => k } });
     const rx = createReactivity();
-    const host = createCoreTasks({ defs: { tableToWorksheet: def }, reactive: rx.reactive, reactivity: rx, notify: () => {} });
+    const host = createCoreTasks({ defs: { tableToWorksheet: def }, reactive: rx.reactive, reactivity: rx, notify: () => {}, errorText: () => 'failed' });
     const out = await host.start('tableToWorksheet', args({ target: { kind: 'sheet', instanceId: 'ws1' } }));
     assertEqual(out.status, 'done');
     assertDeepEqual(reads, ['ws1']);

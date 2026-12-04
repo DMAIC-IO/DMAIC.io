@@ -11,8 +11,9 @@
  * λ-Platzhalter und Schieber), Diagrammkonfiguration und der Zielwähler
  * (UI-State `target`). Kommando `copyExport`: Werte in die Zwischenablage.
  */
+import { userError } from '../../../core/user-error.js';
 import { createModule } from '../../../core/template-module.js';
-import { asyncTask } from '../../../core/async-task.js';
+import { asyncTask, rejectedText } from '../../../core/async-task.js';
 import { command, text } from '../../../core/model.js';
 import { formatNumber } from '../../../core/number-format.js';
 import { columnName } from '../../../core/source-columns.js';
@@ -45,9 +46,9 @@ export default createModule({
     copyExport: command({
       run() {
         const s = this.series;
-        if (!s) throw new Error(this.t('nothingToCopy'));
+        if (!s) throw userError(this.t('nothingToCopy'));
         const clipboard = globalThis.navigator?.clipboard;
-        if (!clipboard?.writeText) throw new Error(this.t('copyFailed'));
+        if (!clipboard?.writeText) throw userError(this.t('copyFailed'));
         const copied = this.t('copied');
         const failed = this.t('copyFailed');
         clipboard.writeText(exportText(s.transformed)).then(
@@ -71,7 +72,7 @@ export default createModule({
           out = analyze(values, m);
         } catch (err) {
           this.keepSeries(null);
-          throw new Error(failureText(/** @type {Error} */ (err), this._ui.services.i18n.getLanguage(), this.t), { cause: err });
+          throw userError(failureText(/** @type {Error} */ (err), this._ui.services.i18n.getLanguage(), this.t), { cause: err });
         }
         this.keepSeries(out ? { original: values, transformed: out.transformed } : null);
         return out ? out.result : null;
@@ -83,10 +84,10 @@ export default createModule({
         if (target !== null) requireTarget(target, this.targetOptions());
         const services = this._ui.services;
         // Erst die Rechnung abwarten: eine eben geänderte Eingabe darf keine alten Werte senden.
-        if (!(await this._asyncTaskHost.settle(SETTLE_MS))) throw new Error(this.t('analysisTimeout'));
+        if (!(await this._asyncTaskHost.settle(SETTLE_MS))) throw userError(this.t('analysisTimeout'));
         signal.throwIfAborted();
         // The source may have changed while waiting.
-        if (target !== null && this.sourceColumns().has(target)) throw new Error(this.t('targetIsSource'));
+        if (target !== null && this.sourceColumns().has(target)) throw userError(this.t('targetIsSource'));
         const s = this.series;
         const result = /** @type {Result|null} */ (this.analysis);
         if (!s || !result) return null;
@@ -264,7 +265,7 @@ export default createModule({
         // Scheitert der Lauf, meldet ihn der Kern (Meldung des Fehlers).
         const out = await this._asyncTaskHost.start('toWorksheet', { target });
         if (out.status === 'rejected') {
-          ctx.notify(ctx.i18n.t('common.asyncTask.rejected', { reason: out.reason }), 'error');
+          ctx.notify(rejectedText(ctx.i18n, out), 'error');
           return;
         }
         const instanceId = out.status === 'done' ? out.value?.instanceId : null;

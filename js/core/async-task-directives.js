@@ -9,6 +9,7 @@
  * `x-async-task-progress` (`<progress>`, ohne Wert unbestimmt),
  * `x-async-task-error` (Meldung des letzten Fehlers).
  */
+import { rejectedText } from './async-task.js';
 import { readFixedArgs, setHelpKey } from './command-directives.js';
 
 const registered = new WeakSet();
@@ -86,7 +87,7 @@ export function registerAsyncTaskDirectives(Alpine, { i18n }) {
       const live = data._asyncTaskHost;
       if (!live) return;
       const out = await live.start(name, readFixedArgs(el, params, data.model));
-      if (out.status === 'rejected') ui.notify(i18n.t('common.asyncTask.rejected', { reason: out.reason }), 'error');
+      if (out.status === 'rejected') ui.notify(rejectedText(i18n, out), 'error');
     };
     el.addEventListener('click', onClick);
     cleanup(() => el.removeEventListener('click', onClick));

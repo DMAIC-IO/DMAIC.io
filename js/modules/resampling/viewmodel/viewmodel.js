@@ -5,6 +5,7 @@
  * `asyncTasks.compute` rechnet Bootstrap und Permutationstest mit
  * Fortschritt und Abbruch und schreibt das Ergebnis ins Model.
  */
+import { userError } from '../../../core/user-error.js';
 import { createModule } from '../../../core/template-module.js';
 import { setFields } from '../../../core/model.js';
 import { asyncTask } from '../../../core/async-task.js';
@@ -54,7 +55,7 @@ const mod = createModule({
           }
         } catch (err) {
           if (err?.name === 'AbortError') throw err;
-          throw new Error(this.t(err?.code ? errorKeyForCode(err.code, snap.statisticId) : 'errUnexpected'), { cause: err });
+          throw userError(this.t(err?.code ? errorKeyForCode(err.code, snap.statisticId) : 'errUnexpected'), { cause: err });
         }
         // Ein Abbruch nach dem letzten Teil-Lauf darf kein Ergebnis mehr schreiben.
         signal.throwIfAborted();

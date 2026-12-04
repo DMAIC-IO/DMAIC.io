@@ -140,8 +140,8 @@ suite('interaction/keyboard — Aufnahme-Modus', () => {
     key(btn('x'), 'ArrowRight');
     key(btn('x'), ' ');
     assertEqual(host.previews.at(-1), null);
-    assertDeepEqual(notes, [['invalid to "b"; allowed: a', 'error']]);
-    assertEqual(live(), 'common.gesture.rejected(reason=invalid to "b"; allowed: a)');
+    assertDeepEqual(notes, [['common.actionFailed()', 'error']]);
+    assertEqual(live(), 'common.gesture.rejected(reason=common.actionFailed())');
   });
 
   test('während einer Zeiger-Geste wird die Tastatur ignoriert; Esc bricht sie ab', () => {

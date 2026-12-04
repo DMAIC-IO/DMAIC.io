@@ -50,6 +50,7 @@ import { bindChoiceGroup, focusChoice, isChoiceGroup } from './choice-group.js';
 import { isDeleteButton } from './delete-confirm.js';
 import { readOnlyReason, requireWritable } from './write-guard.js';
 import { setReadonlyLock } from './readonly-lock.js';
+import { userTextOf } from './user-error.js';
 
 const registered = new WeakSet();
 /** Formular-Element → Steuerung. */
@@ -110,26 +111,35 @@ function buttonCommandDef(ui, name) {
  * Der eigene Hinweis einer Ablehnung: Ein Kommando kann am Fehler
  * `hintKey` setzen, einen Schlüssel unter `modules.<id>` (wie `confirm`).
  * Das Formular zeigt dann diesen Text statt des allgemeinen Hinweises.
- * Der Kern nennt in `commonKey` einen vollständigen Schlüssel.
+ * Der Kern nennt in `commonKey` einen vollständigen Schlüssel, ein `userError`
+ * bringt den fertigen Text mit.
  * @param {{ i18n: { t: (key: string) => string }, moduleId: string }} ui @param {any} error
  * @returns {string|null}
  */
 function ownHint(ui, error) {
   if (typeof error?.commonKey === 'string') return ui.i18n.t(error.commonKey);
+  const text = userTextOf(error);
+  if (text !== null) return text;
   return typeof error?.hintKey === 'string' ? ui.i18n.t(`modules.${ui.moduleId}.${error.hintKey}`) : null;
 }
 
 /**
- * Die Meldung einer Ablehnung für den Nutzer: der eigene Hinweis des Moduls
- * (`hintKey`, siehe `ownHint`), sonst `fallback`, ohne ihn der Prüftext des Fehlers. Für
- * `x-command`, den Löschen-Knopf eines `x-dialog` und die Aktionsknöpfe der
- * Werkzeugleiste (`runActionCommand` in js/ui/workspace.js).
+ * Die Meldung eines Fehlers für den Nutzer: der eigene Hinweis (`ownHint`) oder
+ * der Text der verletzten Invariante, sonst `fallback`, ohne ihn ein allgemeiner
+ * Satz. Nie `error.message`: der Prüftext ist für Agenten und geht beim
+ * allgemeinen Satz in die Konsole.
  * @param {{ i18n: { t: (key: string) => string }, moduleId: string }} ui @param {any} error
  * @param {string} [fallback] translated text of the caller
  * @returns {string}
  */
 export function commandErrorText(ui, error, fallback) {
-  return ownHint(ui, error) ?? fallback ?? error?.message ?? String(error);
+  const own = ownHint(ui, error)
+    ?? (typeof error?.invariant === 'string' ? invariantHint(ui.i18n, ui.moduleId, error.invariant) : null)
+    ?? fallback;
+  if (own !== undefined) return own;
+  // A refusal is no fault of the app: not a warning.
+  console.info(`[${ui.moduleId}]`, error);
+  return ui.i18n.t('common.actionFailed');
 }
 
 /** Setzt den Hilfeanker, sofern das Element keinen trägt. @param {HTMLElement} el @param {string} key */
@@ -637,7 +647,7 @@ export async function openDialogSafely(Alpine, anchor, ref, opts) {
     await openDialogAt(Alpine, anchor, ref, opts);
   } catch (err) {
     const current = Alpine.$data(anchor)?._ui;
-    if (err instanceof StartStateError && current) current.notify(err.message, 'error');
+    if (err instanceof StartStateError && current) current.notify(commandErrorText(current, err.cause), 'error');
     else console.error(err);
   }
 }

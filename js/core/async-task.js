@@ -18,7 +18,7 @@ const ASYNC_TASK = Symbol('asyncTask');
  * @typedef {Readonly<{ params: Record<string, object>, auto: boolean,
  *   blocked: ((this: any) => string|null)|null,
  *   run: (this: any, args: any, ctl: { signal: AbortSignal, progress: (p: number) => void }) => any }>} AsyncTaskDef
- * @typedef {{ status: 'done', value: any } | { status: 'cancelled' } | { status: 'failed', error: Error } | { status: 'rejected', reason: string }} TaskOutcome
+ * @typedef {{ status: 'done', value: any } | { status: 'cancelled' } | { status: 'failed', error: Error } | { status: 'rejected', reason: string, textKey?: string }} TaskOutcome
  * @typedef {{ running: boolean, progress: number|null, error: string|null, value: any }} TaskStatus
  */
 
@@ -94,6 +94,16 @@ export function defineAsyncTaskSlots(comp, names) {
 const isAbort = (err) => /** @type {any} */ (err)?.name === 'AbortError';
 /** @param {unknown} err @returns {Error} */
 const asError = (err) => (err instanceof Error ? err : new Error(String(err)));
+
+/**
+ * The text for the user of a start that was refused. `reason` alone is the
+ * translated text of `blocked()`; with `textKey` it is written for agents.
+ * @param {{ t: (key: string, params?: object) => string }} i18n
+ * @param {{ reason: string, textKey?: string }} outcome
+ * @returns {string}
+ */
+export const rejectedText = (i18n, { reason, textKey }) => (textKey ? i18n.t(textKey) : i18n.t('common.asyncTask.rejected', { reason }));
+
 /** @param {any} v @returns {any} */
 const plain = (v) => (v === undefined ? null : JSON.parse(JSON.stringify(v)));
 
@@ -102,14 +112,17 @@ const plain = (v) => (v === undefined ? null : JSON.parse(JSON.stringify(v)));
  * @param {{ defs: Record<string, AsyncTaskDef>, vm: any,
  *   reactivity: { effect: (fn: () => void) => any, release: (handle: any) => void },
  *   checkArgs: (name: string, params: Record<string, object>, args: any) => object,
- *   notify?: (message: string) => void }} opts
+ *   errorText: (error: unknown) => string, notify?: (message: string) => void }} opts
+ *   `errorText`: the text of an error for the user; agents read its message
  * @returns {AsyncTaskHost}
  */
-export function createAsyncTasks({ defs, vm, reactivity, checkArgs, notify = () => {} }) {
+export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, notify = () => {} }) {
   /** @type {Record<string, TaskStatus>} */
   const statuses = vm._asyncTasks;
   /** @type {Record<string, { token: number, controller: AbortController, outcome: Promise<TaskOutcome>, resolve: (o: TaskOutcome) => void }>} */
   const live = {};
+  /** @type {Record<string, string>} message of the last error, for agents */
+  const messages = {};
   const handles = [];
   let gen = 0;
   let released = false;
@@ -151,9 +164,11 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, notify = () 
       st.error = null;
     } else if (out.status === 'failed') {
       st.value = null;
-      st.error = out.error.message;
+      messages[name] = out.error.message;
+      const text = errorText(out.error);
+      st.error = text;
       console.error(`[asyncTask] ${name}:`, out.error);
-      if (!defs[name].auto) notify(out.error.message);
+      if (!defs[name].auto) notify(text);
     }
     run.resolve(out);
   }
@@ -199,21 +214,22 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, notify = () 
     return outcome;
   }
 
-  /** @param {string} name @returns {string|null} */
-  function blockedReason(name) {
+  /** @param {string} name @returns {{ reason: string, error?: Error }|null} `error`: `blocked()` itself failed */
+  function blockedBy(name) {
     const def = defOf(name);
     if (!def.blocked) return null;
     try {
       const reason = def.blocked.call(vm);
-      return typeof reason === 'string' && reason !== '' ? reason : null;
+      return typeof reason === 'string' && reason !== '' ? { reason } : null;
     } catch (err) {
       console.error(`[asyncTask] ${name} blocked():`, err);
-      return asError(err).message;
+      const error = asError(err);
+      return { reason: error.message, error };
     }
   }
 
-  /** @param {string} reason @returns {Promise<TaskOutcome>} */
-  const rejected = (reason) => Promise.resolve({ status: 'rejected', reason });
+  /** @param {string} reason @param {string} [textKey] @returns {Promise<TaskOutcome>} */
+  const rejected = (reason, textKey) => Promise.resolve({ status: 'rejected', reason, ...(textKey ? { textKey } : {}) });
 
   for (const [name, def] of Object.entries(defs)) {
     if (!def.auto) continue;
@@ -231,24 +247,28 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, notify = () 
     start(name, args) {
       const def = defOf(name);
       if (def.auto) throw new Error(`asyncTask ${name} is an auto task; it starts on its own`);
-      if (released) return rejected(`asyncTask ${name} is no longer available`);
-      if (live[name]) return rejected(`asyncTask ${name} is already running`);
+      if (released) return rejected(`asyncTask ${name} is no longer available`, 'common.asyncTask.notStarted');
+      if (live[name]) return rejected(`asyncTask ${name} is already running`, 'common.asyncTask.running');
       let checked;
       try {
         checked = checkArgs(name, def.params, args);
       } catch (err) {
-        return rejected(asError(err).message);
+        return rejected(asError(err).message, 'common.asyncTask.notStarted');
       }
-      const reason = blockedReason(name);
-      if (reason !== null) return rejected(reason);
+      const blocked = blockedBy(name);
+      if (blocked) return rejected(blocked.reason, blocked.error ? 'common.asyncTask.notStarted' : undefined);
       return launch(name, checked);
     },
     cancel(name) { defOf(name); return stop(name); },
-    blockedReason,
+    /** The reason as a text for the user. */
+    blockedReason(name) {
+      const blocked = blockedBy(name);
+      return blocked?.error ? errorText(blocked.error) : blocked?.reason ?? null;
+    },
     readStatus() {
       return Object.fromEntries(Object.keys(defs).map((name) => {
         const st = statuses[name];
-        const base = { running: st.running, progress: st.progress, error: st.error };
+        const base = { running: st.running, progress: st.progress, error: st.error === null ? null : messages[name] };
         return [name, defs[name].auto ? { ...base, value: plain(st.value) } : base];
       }));
     },

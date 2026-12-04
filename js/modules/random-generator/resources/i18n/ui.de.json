@@ -3,7 +3,7 @@
   "name": "Zufallszahlen-Generator",
   "description": "Erzeugt reproduzierbare Stichproben aus statistischen Verteilungen",
   "whenToUse": "Wenn Zufallsdaten aus einer bekannten Verteilung oder aus gewichteten Kategorien gebraucht werden — zum Üben, für Simulationen oder als Testdaten — reproduzierbar über den Startwert.",
-  "errGenerate": "Die Werte konnten nicht erzeugt werden: {message}",
+  "errGenerate": "Die Werte konnten nicht erzeugt werden.",
   "catContinuous": "Stetige Verteilungen",
   "catDiscrete": "Diskrete Verteilungen",
   "distNormal": "Normalverteilung",

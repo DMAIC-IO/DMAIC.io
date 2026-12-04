@@ -264,7 +264,7 @@ suite('asyncTask: auto-Start in Alpines Durchlauf', () => {
         if (first) { first = false; return null; }
         return new Promise(() => {});
       } }) },
-      vm, reactivity: { effect: Alpine.effect, release: Alpine.release }, checkArgs: () => ({}),
+      vm, reactivity: { effect: Alpine.effect, release: Alpine.release }, checkArgs: () => ({}), errorText: () => 'failed',
     });
     await flush();
     assertEqual(seen, '1:false');

@@ -53,7 +53,7 @@ export function resultOf(a) {
 export function analysisMessage(a, t) {
   if (!a) return '';
   if (a.invalid) return t(a.invalid.key, a.invalid.vars ?? undefined);
-  if (a.error != null) return t('errCompute', { msg: a.error });
+  if (a.error != null) return t('errCompute');
   return '';
 }
 

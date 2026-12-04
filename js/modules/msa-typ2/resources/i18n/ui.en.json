@@ -83,7 +83,7 @@
   "errTooFewReplicates": "At least 2 replicates per cell required (currently: {n}).",
   "errUslLeqLsl": "USL must be greater than LSL.",
   "errHistSigmaInvalid": "Historical process σ must be a positive number.",
-  "errCompute": "Gage R&R could not be computed: {msg}",
+  "errCompute": "Gage R&R could not be computed.",
   "invariants": {
     "limitsOrder": "LSL must be less than USL"
   }

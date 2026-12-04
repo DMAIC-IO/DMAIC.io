@@ -1016,6 +1016,9 @@
     "back": "Back",
     "algoLabTitle": "Algorithm Lab",
     "error": "Error",
+    "actionFailed": "The action failed.",
+    "exportFailed": "The export failed.",
+    "moduleFailed": "The module could not be loaded.",
     "ruleLabel": "Rule {n}",
     "pointLabel": "#{n}",
     "nelson": {
@@ -1073,7 +1076,9 @@
       "ciTitle": "{n}% confidence interval"
     },
     "asyncTask": {
-      "rejected": "Cannot start: {reason}"
+      "rejected": "Cannot start: {reason}",
+      "running": "This is already running.",
+      "notStarted": "This cannot be started."
     },
     "widget": {
       "bindError": "Control is bound incorrectly: {message}",

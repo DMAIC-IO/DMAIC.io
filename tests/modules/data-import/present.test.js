@@ -17,7 +17,7 @@ suite('data-import present — parseErrorMessage', () => {
 
   test('ein Fehler mit Code nutzt den Code als Schlüssel, sonst den Satz mit dem Fehlertext', () => {
     assertEqual(parseErrorMessage({ code: 'bad' }, t, tApp), 'bad:');
-    assertEqual(parseErrorMessage(new Error('boom'), t, tApp), 'parseErrorDetail:boom');
+    assertEqual(parseErrorMessage(new Error('boom'), t, tApp), 'parseErrorDetail:');
   });
 });
 

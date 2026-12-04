@@ -9,6 +9,7 @@
  * eigenen Phase, wie die Altform). Die Auswahl des Rasters steht als
  * Ansichtszustand in `model.gridView[<Blatt-id>]`.
  */
+import { userError } from '../../../core/user-error.js';
 import { validRolesForType } from '../../../core/datagrid/datagrid-roles.js';
 import { importKind, readImportText } from '../io/import.js';
 import { commandErrorText } from '../../../core/command-directives.js';
@@ -259,7 +260,7 @@ export function toolbarView(ctx) {
      */
     startChartSuggestion() {
       this.flushGridView();
-      if (!this.canSuggest) throw new Error(this.t('suggestChartNoSelection'));
+      if (!this.canSuggest) throw userError(this.t('suggestChartNoSelection'));
       const sheet = activeSheetOf(this);
       const idx = suggestColumns(sheet, this.activeView?.selection);
       const unconfirmed = idx.filter((i) => sheet.columns[i].roleManual !== true);

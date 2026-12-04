@@ -119,6 +119,7 @@ export function readAnalysis(m, src, engine = { analyze }) {
       params: { alpha: m.alpha, weights: m.weights, ruleSet: m.ruleSet },
     });
   } catch (err) {
+    console.warn('[msa-typ5]', err);
     return { error: err.message };
   }
 }

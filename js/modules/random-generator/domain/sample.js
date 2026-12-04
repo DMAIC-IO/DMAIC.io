@@ -132,6 +132,7 @@ export function samplesOf(m) {
         m.count, effectiveSeed(m.seed));
     result = { values, error: null };
   } catch (err) {
+    console.warn('[random-generator]', err);
     result = { values: [], error: err instanceof Error ? err.message : String(err) };
   }
   memo = { key, result };

@@ -11,6 +11,7 @@
  * Einhängen lädt die Ansicht die Module der Besitzer nach, deren Modell noch
  * nicht lesbar ist.
  */
+import { userError } from '../../../core/user-error.js';
 import { createModule } from '../../../core/template-module.js';
 import { asyncTask } from '../../../core/async-task.js';
 import { setFields } from '../../../core/model.js';
@@ -101,14 +102,14 @@ export default createModule({
         const lang = this.lang;
         const failText = this.t('optimizeFailed');
         const models = ids.map((id) => records.find((r) => r.id === id)).filter((r) => r !== undefined);
-        if (models.length === 0) throw new Error(this.t('noModelSelected'));
+        if (models.length === 0) throw userError(this.t('noModelSelected'));
         try {
           // Auch das Schreiben: ein nicht endliches Ergebnis (Modell ohne
           // Koeffizienten, Überlauf der Link-Umkehr) lehnt das Schema ab.
           setFields(model, { optimization: optimize(models, specs) });
         } catch (err) {
           console.warn('[response-optimization] runOptimize failed', err);
-          throw new Error(failText, { cause: err });
+          throw userError(failText, { cause: err });
         }
         const optimization = model.optimization;
         this.state.contourXId = null;

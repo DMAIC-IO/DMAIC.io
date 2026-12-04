@@ -158,17 +158,16 @@ export function buildStrips(result, opts) {
 }
 
 /**
- * Fehlertext unter den Eingaben. Wirft die Rechnung oder der Lauf, steht der
- * Text der Engine im übersetzten Satz `errCompute`.
+ * Fehlertext unter den Eingaben. Der Text der Engine steht nur in der Konsole
+ * und in `message` (für Agenten).
  * @param {Analysis|null} value Wert des Laufs
  * @param {string|null} runError Fehler des Laufs
  * @param {Translate} t
  * @returns {string}
  */
 export function errorTextOf(value, runError, t) {
-  if (runError) return t('errCompute', { msg: runError });
-  if (!value?.error) return '';
-  return value.error === 'errCompute' ? t('errCompute', { msg: value.message ?? '' }) : t(value.error);
+  if (runError) return t('errCompute');
+  return value?.error ? t(value.error) : '';
 }
 
 /** @param {number} v @param {string} lang @returns {string} vier Nachkommastellen oder Gedankenstrich */

@@ -12,6 +12,7 @@
  * Dateiauswahl und Ablegen laufen über `x-file-drop` an der Wurzel der
  * Vorlage (`handleFile`).
  */
+import { userError } from '../../../core/user-error.js';
 import { createModule } from '../../../core/template-module.js';
 import { asyncTask } from '../../../core/async-task.js';
 import { command, number, text, oneOf, setFields } from '../../../core/model.js';
@@ -22,7 +23,7 @@ import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { UiState } from './state.js';
 import {
-  RERUN_DELAY, OPTION_LABEL_KEYS, pause, fmtBytes, parseErrorMessage, summarize, clampSheet,
+  RERUN_DELAY, OPTION_LABEL_KEYS, pause, fmtBytes, parseFailure, summarize, clampSheet,
   previewColumns, previewRows, moreRows,
 } from './present.js';
 
@@ -70,9 +71,9 @@ export default createModule({
         }
         await pause(RERUN_DELAY, signal);
         const tApp = (key) => this._ui.i18n.t(key);
-        if (source.error) throw new Error(parseErrorMessage(source.error, this.t, tApp));
+        if (source.error) throw parseFailure(source.error, this.t, tApp);
         const fmt = FORMATS.find((f) => f.id === formatId);
-        if (!fmt) throw new Error(this.t('format_unknown'));
+        if (!fmt) throw userError(this.t('format_unknown'));
         const isText = file.source === 'text';
         const opts = {
           filename: isText ? `text.${fmt.id}` : file.name,
@@ -85,7 +86,7 @@ export default createModule({
         } catch (err) {
           signal.throwIfAborted();
           this.keepParsed(null);
-          throw new Error(parseErrorMessage(err, this.t, tApp), { cause: err });
+          throw parseFailure(err, this.t, tApp);
         }
         // Ein abgelöster Lauf darf sein Ergebnis nicht mehr zeigen.
         signal.throwIfAborted();
@@ -98,7 +99,7 @@ export default createModule({
       async run({ text: content, format }) {
         const buffer = new TextEncoder().encode(content).buffer;
         this.loadSource({ buffer }, { name: this.t('textInputName'), size: buffer.byteLength, formatId: format, source: 'text' });
-        if (!(await this._asyncTaskHost.settle(SETTLE_MS))) throw new Error(this.t('parseTimeout'));
+        if (!(await this._asyncTaskHost.settle(SETTLE_MS))) throw userError(this.t('parseTimeout'));
         const summary = this.parse;
         return summary ? { sheets: summary.sheets.length } : null;
       },
@@ -106,7 +107,7 @@ export default createModule({
     sendToWorksheet: asyncTask({
       async run(_args, { signal }) {
         // Erst das Parsen abwarten: eine eben geänderte Option darf kein altes Ergebnis senden.
-        if (!(await this._asyncTaskHost.settle(SETTLE_MS))) throw new Error(this.t('parseTimeout'));
+        if (!(await this._asyncTaskHost.settle(SETTLE_MS))) throw userError(this.t('parseTimeout'));
         signal.throwIfAborted();
         const sheet = this.shownSheet;
         if (!sheet) return null;

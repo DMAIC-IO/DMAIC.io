@@ -64,7 +64,7 @@ function translateCode({ code, params }, prefix, t) {
  */
 export function analysisMessage(a, m, t) {
   if (a?.invalid) return t(a.invalid.key, a.invalid.vars ?? undefined);
-  if (a && a.error != null) return t('errCompute', { msg: a.error });
+  if (a && a.error != null) return t('errCompute');
   if (a?.verdict) return '';
   const err = a?.meta?.errors?.[0];
   if (err) return translateCode(err, 'err', t);
