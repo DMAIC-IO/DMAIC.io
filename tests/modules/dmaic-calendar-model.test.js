@@ -126,7 +126,7 @@ suite('dmaic-calendar Migration 1.0→1.1', () => {
 suite('dmaic-calendar TodoEventForm', () => {
   test('fromParams: Ende aus Beginn und Dauer, ohne Beschreibung und Phase', () => {
     assertDeepEqual(TodoEventForm.fromParams({ title: 'A', date: '2026-11-09', time: '08:00', duration: 45 }),
-      { title: 'A', date: '2026-11-09', time: '08:00', end: '08:45' });
+      { title: 'A', date: '2026-11-09', time: '08:00', end: '08:45', saved: { time: '08:00', duration: 45 } });
   });
   test('toParams: Dauer aus Ende minus Beginn; Ende vor Beginn wirft mit param end', () => {
     assertDeepEqual(TodoEventForm.toParams({ title: 'A', date: '2026-11-09', time: '08:00', end: '09:15' }),
@@ -141,10 +141,20 @@ suite('dmaic-calendar EventForm', () => {
     assertEqual(v.end, '10:15');
     assertEqual(v.time, '09:30');
   });
-  test('fromParams: Ende bis Mitternacht bleibt auf dem 5-Minuten-Raster', () => {
-    const v = EventForm.fromParams({ title: 'A', date: '2026-11-09', time: '23:00', duration: 60, desc: '', phase: 'define' });
-    assertEqual(v.end, '23:55');
-  });
+  for (const [name, Form] of [['EventForm', EventForm], ['TodoEventForm', TodoEventForm]]) {
+    const open = (time, duration) => Form.fromParams({ title: 'A', date: '2026-11-09', time, duration });
+    test(`${name}: an event up to or past midnight keeps its duration`, () => {
+      assertEqual(open('23:00', 60).end, '00:00');
+      for (const [time, duration] of [['23:00', 60], ['23:55', 5], ['23:00', 120], ['09:00', 1440]]) {
+        assertEqual(Form.toParams({ ...open(time, duration), title: 'B' }).duration, duration, `${time} + ${duration}`);
+      }
+    });
+    test(`${name}: end 00:00 is the end of the day`, () => {
+      assertEqual(Form.toParams({ ...open('23:00', 60), time: '22:00' }).duration, 120);
+      assertEqual(Form.toParams({ ...open('09:00', 60), end: '00:00' }).duration, 900);
+      assertEqual(errOf(() => Form.toParams({ ...open('09:00', 60), end: '08:00' })).param, 'end');
+    });
+  }
   test('toParams: Dauer aus Ende minus Beginn; Ende vor Beginn wirft mit param end', () => {
     assertDeepEqual(EventForm.toParams({ title: 'A', date: '2026-11-09', time: '09:00', end: '10:30', desc: 'd', phase: 'measure' }),
       { title: 'A', date: '2026-11-09', time: '09:00', duration: 90, desc: 'd', phase: 'measure' });

@@ -768,18 +768,18 @@ suite('Diagramm-Widgets: Streudiagramm toChart', () => {
     assertEqual(c.xTickFormat(NaN), '');
     assertTrue(!('xAxis' in c));
   });
-  test('xAxis date mit xDateFormat short: TT.MM.JJ (de) bzw. TT/MM/JJ (en), NaN leer', () => {
+  test('xAxis date mit xDateFormat short: TT.MM.JJ (de) bzw. MM/TT/JJ (en), NaN leer', () => {
     const at = Date.UTC(2026, 2, 2, 12);
     const de = scatterToChart({ xAxis: 'date', xDateFormat: 'short', series: [] }, { i18n: { getLanguage: () => 'de' } });
     assertEqual(de.xTickFormat(at), '02.03.26');
     assertEqual(de.xTickFormat(NaN), '');
     const en = scatterToChart({ xAxis: 'date', xDateFormat: 'short', series: [] }, { i18n: { getLanguage: () => 'en' } });
-    assertEqual(en.xTickFormat(at), '02/03/26');
+    assertEqual(en.xTickFormat(at), '03/02/26');
     assertTrue(!('xDateFormat' in de) && !('xAxis' in de));
   });
   test('xDateFormat iso bzw. ohne Dienste: ISO wie ohne den Schlüssel', () => {
     assertEqual(scatterToChart({ xAxis: 'date', xDateFormat: 'iso', series: [] }, { i18n: { getLanguage: () => 'de' } }).xTickFormat(Date.UTC(2026, 0, 5)), '2026-01-05');
-    assertEqual(scatterToChart({ xAxis: 'date', xDateFormat: 'short', series: [] }).xTickFormat(Date.UTC(2026, 0, 5, 12)), '05/01/26');
+    assertEqual(scatterToChart({ xAxis: 'date', xDateFormat: 'short', series: [] }).xTickFormat(Date.UTC(2026, 0, 5, 12)), '01/05/26');
   });
   test('Widget reicht die Dienste an toChart: Achse nach Sprache', async () => {
     const cm = fakeManager();

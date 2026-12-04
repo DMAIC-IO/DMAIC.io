@@ -5,6 +5,7 @@
  * language:changed. Moved verbatim from app.js `_initFooter` (no behavior change).
  */
 import { VERSION } from '../../core/version.js';
+import { localeOf } from '../../core/locale.js';
 
 /** @param {object} kernel - { stateManager, eventBus, i18n } */
 export function initFooter({ stateManager, eventBus, i18n }) {
@@ -33,7 +34,7 @@ export function initFooter({ stateManager, eventBus, i18n }) {
     if (!iso) return null;
     const d = new Date(iso);
     if (isNaN(d.getTime())) return null;
-    const locale = i18n.getLanguage() === 'en' ? 'en-US' : 'de-DE';
+    const locale = localeOf(i18n.getLanguage());
     const now = new Date();
     const sameDay = d.toDateString() === now.toDateString();
     const time = d.toLocaleTimeString(locale);

@@ -96,7 +96,7 @@
   "forms": {
     "EventForm": {
       "end": {
-        "help": "Das Ende des Termins als HH:MM. Es muss nach dem Beginn liegen; die Dauer ergibt sich aus Ende minus Beginn."
+        "help": "Das Ende des Termins als HH:MM. Es muss nach dem Beginn liegen, 00:00 steht für Mitternacht am Ende des Tages; die Dauer ergibt sich aus Ende minus Beginn."
       }
     },
     "TodoEventForm": {
@@ -110,7 +110,7 @@
         "help": "Der Beginn des Aufgabentermins als HH:MM im 5-Minuten-Raster; ohne Angabe 09:00."
       },
       "end": {
-        "help": "Das Ende des Aufgabentermins als HH:MM. Es muss nach dem Beginn liegen; die Dauer ergibt sich aus Ende minus Beginn. Die Änderung gilt für die Aufgabe in der Aufgabenliste."
+        "help": "Das Ende des Aufgabentermins als HH:MM. Es muss nach dem Beginn liegen, 00:00 steht für Mitternacht am Ende des Tages; die Dauer ergibt sich aus Ende minus Beginn. Die Änderung gilt für die Aufgabe in der Aufgabenliste."
       }
     }
   },

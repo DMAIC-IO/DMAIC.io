@@ -437,9 +437,10 @@
 
 /* Week events */
 .module-calendar__week-ev {
+  /* Overlapping events share the column: lane --lane of --lanes. */
   position: absolute;
-  left: 3px;
-  right: 3px;
+  left: calc(3px + (100% - 6px) * var(--lane, 0) / var(--lanes, 1));
+  right: calc(3px + (100% - 6px) * (var(--lanes, 1) - 1 - var(--lane, 0)) / var(--lanes, 1));
   border-radius: 5px;
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);

@@ -4,15 +4,16 @@
  * Uhrzeiten in der App-Sprache, Klassen und Texte der Statusanzeigen und
  * die Namen fehlender Zugangsdaten. Rein, ohne DOM.
  */
+import { localeOf } from '../../../core/locale.js';
 
 /**
- * Uhrzeit eines Zeitpunkts mit Sekunden, Deutsch `de-DE`, sonst `en-US`.
+ * Uhrzeit eines Zeitpunkts mit Sekunden.
  * @param {number} ts ms seit Epoche
  * @param {string} lang App-Sprache
  * @returns {string}
  */
 export function formatTime(ts, lang) {
-  return new Date(ts).toLocaleTimeString(lang === 'de' ? 'de-DE' : 'en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  return new Date(ts).toLocaleTimeString(localeOf(lang), { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 }
 
 /**

@@ -17,10 +17,12 @@ import { createModule } from '../../../core/template-module.js';
 import { activeContext, command, text, date, time, number } from '../../../core/model.js';
 import { CYCLES, getPhaseIds } from '../../../core/cycles/cycles.js';
 import { addDaysISO, todayISO } from '../../../core/local-date.js';
+import { localeOf } from '../../../core/locale.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import {
   MIN_DUR, isoOf, dateOf, isoDow, mondayOf, mtt, ttm, fmtDur, fmt2, byPhase, nextEvents, monthCells,
+  lanesOf, weekTitle, endTime, formDuration,
   dayRange, hourList, slotList, weekDates, shiftWeek, minToPx,
 } from '../domain/layout.js';
 import { draw } from '../interaction/draw.js';
@@ -37,7 +39,6 @@ const tint = (p, pct) => `color-mix(in srgb, ${phaseVar(p)} ${pct}%, transparent
 
 /** @type {import('./state.types.js').DmaicCalendarViewFn} */
 function calendarView(ctx) {
-  const locale = () => (ctx.i18n.getLanguage() === 'en' ? 'en-GB' : 'de-DE');
   return {
     init() {
       const now = new Date();
@@ -95,7 +96,7 @@ function calendarView(ctx) {
     upcomingStyle(ev) { return `border-left-color:${phaseVar(ev.phase)}`; },
     /** @param {{ date: string, time: string }} ev @returns {string} */
     upcomingDateLabel(ev) {
-      return `${dateOf(ev.date).toLocaleDateString(locale(), { day: 'numeric', month: 'short' })} · ${ev.time}`;
+      return `${dateOf(ev.date).toLocaleDateString(localeOf(ctx.i18n.getLanguage()), { day: 'numeric', month: 'short' })} · ${ev.time}`;
     },
     /** @returns {string} */
     get newEventLabel() { return `+ ${this.t('newEvent')}`; },
@@ -136,12 +137,7 @@ function calendarView(ctx) {
       if (this.isMonth) return this.t(`monthName.${this.state.viewMonth}`);
       const days = this.weekDates;
       if (!days.length) return '';
-      const first = dateOf(days[0]);
-      const last = dateOf(days[days.length - 1]);
-      const m = (d) => this.t(`monthName.${d.getMonth()}`);
-      return first.getMonth() === last.getMonth()
-        ? `${first.getDate()}. – ${last.getDate()}. ${m(first)}`
-        : `${first.getDate()}. ${m(first)} – ${last.getDate()}. ${m(last)}`;
+      return weekTitle(dateOf(days[0]), dateOf(days[days.length - 1]), ctx.i18n.getLanguage());
     },
     /** @returns {string} */
     get calTitleYear() {
@@ -209,16 +205,20 @@ function calendarView(ctx) {
       const mv = this.state.movePreview;
       return { start: mv && mv.id === ev.id ? mv.min : ttm(ev.time), duration: ev.duration };
     },
-    /** @param {{ id: string, time: string, duration: number, phase: string }} ev @returns {string} */
+    /** @param {{ id: string, time: string, duration: number, phase: string, date: string }} ev @returns {string} */
     weekEvStyle(ev) {
       const { start, duration } = this.span(ev);
+      // Not part of the x-for items: Alpine runs an effect once per flush, so a
+      // copied event would keep its old text after a gesture.
+      const { lane, lanes } = lanesOf(this.weekEventsForDay(ev.date)).get(ev.id) ?? { lane: 0, lanes: 1 };
       return `top:${minToPx(start, this.model.axisFrom)}px;height:${Math.max(duration, 16)}px;`
-        + `background:${tint(ev.phase, 10)};color:${phaseVar(ev.phase)};border-left-color:${phaseVar(ev.phase)};`;
+        + `background:${tint(ev.phase, 10)};color:${phaseVar(ev.phase)};border-left-color:${phaseVar(ev.phase)};`
+        + `--lane:${lane};--lanes:${lanes};`;
     },
     /** @param {{ id: string, time: string, duration: number }} ev @returns {string} */
     weekEvTimeText(ev) {
       const { start, duration } = this.span(ev);
-      return `${mtt(start)} – ${mtt(start + duration)}`;
+      return `${mtt(start)} – ${endTime(start, duration)}`;
     },
     /** @param {{ id: string }} ev @returns {boolean} */
     showResizeDur(ev) { return this.state.resizePreview?.id === ev.id; },
@@ -239,9 +239,11 @@ function calendarView(ctx) {
     get nowLineStyle() { return `top:${this.nowOffsetPx}px`; },
 
     // ─── Dialog ────────────────────────────────────────
-    /** Dauer aus Beginn und Ende des Formulars. @param {string} start @param {string} end @returns {string} */
-    durationText(start, end) {
-      const d = ttm(end) - ttm(start);
+    /** Dauer eines neuen Termins ab Minute `m`: eine Stunde, höchstens bis Mitternacht. @param {number} m @returns {number} */
+    newDuration(m) { return Math.min(60, 1440 - m); },
+    /** Dauer aus Beginn und Ende des Formulars. @param {Parameters<typeof formDuration>[0]} form @returns {string} */
+    durationText(form) {
+      const d = formDuration(form);
       return d >= MIN_DUR ? fmtDur(d) : '—';
     },
   };

@@ -6,7 +6,7 @@
  */
 import { suite, test, assertEqual } from '../../test-utils.js';
 import {
-  fmtUnit, resultText, formulaText, zoneTime, zoneDate, zoneIsoDate, tzAbbr, tzDiffText, localeOf,
+  fmtUnit, resultText, formulaText, zoneTime, zoneDate, zoneIsoDate, tzAbbr, tzDiffText,
 } from '../../../js/modules/unit-converter/viewmodel/present.js';
 import { utcFromInput } from '../../../js/modules/unit-converter/domain/convert.js';
 
@@ -59,11 +59,6 @@ suite('unit-converter present: Zahlen', () => {
 
 suite('unit-converter present: Zeitzonen', () => {
   const at = new Date('2026-01-12T00:00:00Z');
-
-  test('Gebietsschema: de-DE, sonst en-US', () => {
-    assertEqual(localeOf('de'), 'de-DE');
-    assertEqual(localeOf('en'), 'en-US');
-  });
 
   test('Uhrzeit 24 h in beiden Sprachen, Sekunden für die Weltzeituhr', () => {
     assertEqual(zoneTime(at, 'America/New_York', 'de'), '19:00');

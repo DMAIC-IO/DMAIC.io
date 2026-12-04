@@ -6,6 +6,7 @@
  * `axisFrom * 60`.
  */
 import { addDaysISO, isIsoDate } from '../../../core/local-date.js';
+import { localeOf } from '../../../core/locale.js';
 
 /** Minutenraster der Termine. */
 export const SNAP = 5;
@@ -45,6 +46,22 @@ export function ttm(t) {
   return h * 60 + m;
 }
 
+/** End of an event as `HH:MM`; midnight is `00:00`. @param {number} start minutes @param {number} duration @returns {string} */
+export const endTime = (start, duration) => mtt((start + duration) % 1440);
+
+/**
+ * Duration of the event form in minutes. `end` 00:00 is the end of the day.
+ * Start and end as they were opened keep the saved duration: an event past
+ * midnight has no end the field could express.
+ * @param {{ time: string, end: string, saved?: { time: string, duration: number }|null }} form
+ * @returns {number} 0 or less when the end is not after the start
+ */
+export function formDuration({ time, end, saved }) {
+  const start = ttm(time);
+  if (saved && saved.time === time && endTime(start, saved.duration) === end) return saved.duration;
+  return (ttm(end) || 1440) - start;
+}
+
 /** Dauer als `30min`, `1h`, `1h 30min`. @param {number} m @returns {string} */
 export function fmtDur(m) {
   if (m < 60) return `${m}min`;
@@ -72,6 +89,39 @@ export function nextEvents(events, today, n = 5) {
   return events.filter((e) => !e.done && e.date >= today)
     .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time))
     .slice(0, n);
+}
+
+/** A block is 16 px high at least; its last pixel may touch the next event. */
+const MIN_BLOCK = 15;
+
+/**
+ * Places side by side for the events of one day: events that overlap in time,
+ * directly or through a third one, share the width in `lanes` equal lanes.
+ * @param {{ id: string, time: string, duration: number }[]} events
+ * @returns {Map<string, { lane: number, lanes: number }>} by event id
+ */
+export function lanesOf(events) {
+  const out = new Map();
+  /** @type {{ lane: number, lanes: number }[]} */
+  let group = [];
+  /** @type {number[]} end of the last event in each lane */
+  let laneEnds = [];
+  const close = () => {
+    for (const p of group) p.lanes = laneEnds.length;
+    group = [];
+    laneEnds = [];
+  };
+  for (const e of events.slice().sort((x, y) => ttm(x.time) - ttm(y.time))) {
+    const start = ttm(e.time);
+    if (laneEnds.every((end) => end <= start)) close();
+    const free = laneEnds.findIndex((end) => end <= start);
+    const place = { lane: free < 0 ? laneEnds.length : free, lanes: 1 };
+    laneEnds[place.lane] = start + Math.max(e.duration, MIN_BLOCK);
+    group.push(place);
+    out.set(e.id, place);
+  }
+  close();
+  return out;
 }
 
 /**
@@ -119,6 +169,13 @@ export function slotList(axisFrom, axisTo) {
 /** Sichtbare Tage der Woche ab `weekStart` (Montag) als ISO-Datum. @param {string} weekStart @param {number} dayFrom @param {number} dayTo @returns {string[]} */
 export function weekDates(weekStart, dayFrom, dayTo) {
   return dayRange(dayFrom, dayTo).map((i) => addDaysISO(weekStart, i));
+}
+
+/** First and last day of a week without the year. @param {Date} first @param {Date} last @param {string} lang @returns {string} */
+export function weekTitle(first, last, lang) {
+  const label = (/** @type {Date} */ d) => d.toLocaleDateString(localeOf(lang), { day: 'numeric', month: 'long' });
+  const short = lang === 'de' && first.getMonth() === last.getMonth();
+  return `${short ? `${first.getDate()}.` : label(first)} – ${label(last)}`;
 }
 
 /** @param {string} iso @param {number} weeks @returns {string} */

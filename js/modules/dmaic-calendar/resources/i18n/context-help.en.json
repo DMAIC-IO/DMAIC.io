@@ -96,7 +96,7 @@
   "forms": {
     "EventForm": {
       "end": {
-        "help": "The end of the appointment as HH:MM. It must come after the start; the duration is end minus start."
+        "help": "The end of the appointment as HH:MM. It must come after the start, 00:00 stands for midnight at the end of the day; the duration is end minus start."
       }
     },
     "TodoEventForm": {
@@ -110,7 +110,7 @@
         "help": "The start of the task appointment as HH:MM on the 5-minute grid; 09:00 if not given."
       },
       "end": {
-        "help": "The end of the task appointment as HH:MM. It must be after the start; the duration is the end minus the start. The change applies to the task in the to-do list."
+        "help": "The end of the task appointment as HH:MM. It must be after the start, 00:00 stands for midnight at the end of the day; the duration is the end minus the start. The change applies to the task in the to-do list."
       }
     }
   },

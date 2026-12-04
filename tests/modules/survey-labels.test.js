@@ -3,12 +3,11 @@
  */
 import { suite, test, assertEqual, assertTrue } from '../test-utils.js';
 import {
-  localeOf, typeLabel, questionLabel, sectionPlaceholder, optionText, catLabel,
+  typeLabel, questionLabel, sectionPlaceholder, optionText, catLabel,
   recipientName, formatDateTime, fmtPct, fmtNum,
 } from '../../js/modules/survey-builder/domain/labels.js';
 
 const t = (key, params) => (params ? `${key}|${JSON.stringify(params)}` : key);
-const i18n = (lang) => ({ getLanguage: () => lang });
 
 suite('survey-labels — questions and options', () => {
   test('questionLabel trims the text and numbers an empty question in document order', () => {
@@ -47,11 +46,6 @@ suite('survey-labels — kano and recipients', () => {
 });
 
 suite('survey-labels — formatting', () => {
-  test('localeOf follows the app language', () => {
-    assertEqual(localeOf(i18n('en')), 'en-US');
-    assertEqual(localeOf(i18n('de')), 'de-DE');
-  });
-
   test('fmtPct rounds to whole percent and shows a dash without base', () => {
     assertEqual(fmtPct(0.424), '42 %');
     assertEqual(fmtPct(null), '—');

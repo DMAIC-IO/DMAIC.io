@@ -92,8 +92,9 @@ async function mount({ ok = true } = {}) {
         if (gate.held) return new Promise((resolve) => gate.held.push(() => resolve(value)));
         return Promise.resolve(value);
       },
-      interact: async (stack) => {
+      interact: async (stack, opts) => {
         stacks.push(stack);
+        assertDeepEqual(opts, { quiet: true }, 'no background toast');
         if (!ok) return { ok: false, error: { code: 'rejected' } };
         for (const op of stack) {
           const items = todos[op.instance];

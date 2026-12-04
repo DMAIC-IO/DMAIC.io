@@ -49,6 +49,7 @@ import { evaluationView } from './evaluation.js';
 import { analysisView } from './analysis.js';
 import { evopView } from './evop.js';
 import { runsView, previewCommands } from './runs.js';
+import { localeOf } from '../../../core/locale.js';
 
 /** Pause before a run reacts to a change (debounce of typing). */
 const RERUN_DELAY = 600;
@@ -249,7 +250,7 @@ export default createModule({
         const { columns, ids } = designColumns(design, factors, responses, {
           names: this.columnNames, managedRef: `doe:${this._ui.instanceId}`,
         });
-        let write = worksheetWrite().newWorksheet({ name: m.doeName ? `DoE: ${m.doeName}` : `DoE ${new Date().toLocaleDateString()}`, fitRows: true });
+        let write = worksheetWrite().newWorksheet({ name: m.doeName ? `DoE: ${m.doeName}` : `DoE ${new Date().toLocaleDateString(localeOf(this._ui.i18n.getLanguage()))}`, fitRows: true });
         for (const c of columns) {
           /** @type {any} */
           const input = { name: c.name, type: c.type, unit: c.unit, values: c.values, formulas: c.formulas, role: c.role };

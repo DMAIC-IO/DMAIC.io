@@ -73,7 +73,7 @@ function opShapes() {
  *   ein frischer (Naht für Unit-Tests)
  * @returns {{
  *   interact: (input?: object|object[]) => Promise<object>,
- *   interactAsModule: (input: object|object[], caller: { instanceId: string|null, moduleId: string }) => Promise<object>,
+ *   interactAsModule: (input: object|object[], caller: { instanceId: string|null, moduleId: string, quiet?: boolean }) => Promise<object>,
  * }}
  */
 export function createAgentRuntime(deps) {
@@ -445,7 +445,7 @@ export function createAgentRuntime(deps) {
    * @param {boolean} [opts.consent]  Einwilligungstor fragen (Agent)
    * @param {boolean} [opts.revisions]  Lesen vor Schreiben prüfen und
    *   vermerken (Agent)
-   * @param {{ instanceId: string, moduleId: string }} [opts.caller]  das
+   * @param {{ instanceId: string|null, moduleId: string, quiet?: boolean }} [opts.caller]  das
    *   aufrufende Modul (Modulweg)
    * @param {object} [opts.run]  der Lauf aus `newRun()`; ohne Angabe ein frischer
    * @param {boolean} [opts.inline]  im laufenden Stapel wiedereingetreten:
@@ -651,7 +651,8 @@ export function createAgentRuntime(deps) {
     // Ein Kerndienst (`interactAsKernel`, Aufrufer ohne Instanz) schreibt im
     // Auftrag des Nutzers, etwa die ZEG-Synchronisation nach einer
     // Stift-Eingabe: kein Agent hat etwas geändert, also kein Toast.
-    const toast = (ids) => { if (!(caller && caller.instanceId === null)) notifyBackground(ids); };
+    // Ebenso ein Modul mit `quiet`: es zeigt die Änderung selbst.
+    const toast = (ids) => { if (!(caller && (caller.instanceId === null || caller.quiet))) notifyBackground(ids); };
 
     // Ganz oder gar nicht: nach einem Laufzeitfehler alles zurück, was der
     // Stapel geschrieben hat — auch das innerer Stapel. Danach gibt es keine
@@ -823,8 +824,9 @@ export function createAgentRuntime(deps) {
      * eigener Prüfung, Speichern am Ende des äußeren); jeder andere
      * Aufruf reiht sich hinten ein.
      * @param {object|object[]} input
-     * @param {{ instanceId: string|null, moduleId: string }} caller  `instanceId`
-     *   null für einen Kerndienst (`Workspace#interactAsKernel`)
+     * @param {{ instanceId: string|null, moduleId: string, quiet?: boolean }} caller  `instanceId`
+     *   null für einen Kerndienst (`Workspace#interactAsKernel`); `quiet`
+     *   unterdrückt den Hintergrund-Toast (im Wiedereintritt gilt der äußere Stapel)
      * @returns {Promise<object>}
      */
     interactAsModule(input, caller) {

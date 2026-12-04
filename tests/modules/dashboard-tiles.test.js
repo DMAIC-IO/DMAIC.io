@@ -822,7 +822,7 @@ function fakeChartManager() {
 
 suite('dashboard tiles: zeg-timeline', () => {
   const args = (cm, sm, settings = { showLegend: true }) =>
-    ({ tileId: 'zeg-timeline', instanceId: null, state: null, settings, i18n: { t: (k) => k, language: 'de' },
+    ({ tileId: 'zeg-timeline', instanceId: null, state: null, settings, i18n: { t: (k) => k, getLanguage: () => 'de' },
       theme: 'light', chartManager: cm, stateManager: sm });
 
   test('always enumerates one tile and refreshes on achievement changes', async () => {
@@ -865,6 +865,16 @@ suite('dashboard tiles: zeg-timeline', () => {
     const sm = zegStateManager({ define: [{ t: 1, v: 10 }, { t: 2, v: 20 }] });
     await mountTile(zegTile, args(cm, sm, { showLegend: false }), host);
     assertEqual(cm.made[0].cfg.showLegend, false);
+  });
+
+  test('the date axis follows the app language', async () => {
+    const at = new Date(2026, 2, 9, 12).getTime();
+    for (const [lang, text] of [['de', '09.03.26'], ['en', '03/09/26']]) {
+      const host = document.createElement('div'); const cm = fakeChartManager();
+      const a = args(cm, zegStateManager({ define: [{ t: at, v: 10 }] }));
+      await mountTile(zegTile, { ...a, i18n: { ...a.i18n, getLanguage: () => lang } }, host);
+      assertEqual(cm.made[0].cfg.xTickFormat(at), text);
+    }
   });
 
   test('a second render destroys the first chart', async () => {

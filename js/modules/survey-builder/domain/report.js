@@ -13,6 +13,7 @@ import {
   filterResponses, questionStats, responseRate, ratingRanking,
   kanoOverview, freeTextSummary, groupComparison,
 } from './stats.js';
+import { localeOf } from '../../../core/locale.js';
 
 export const REPORT_CSS = `
 body { font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1f2328; background: #fff; margin: 0; }
@@ -77,7 +78,7 @@ export function reportStrings(t) {
  */
 export function buildReportHtml(data, strings, options) {
   const { survey, recipients } = data;
-  const locale = options.locale || 'de-DE';
+  const locale = options.locale || localeOf('de');
   const lang = locale.toLowerCase().startsWith('en') ? 'en' : 'de';
   const e = escAttr;
   const num = (v, dec) => (v === null || v === undefined ? '—'

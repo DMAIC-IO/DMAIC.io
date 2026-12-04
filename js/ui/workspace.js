@@ -128,7 +128,7 @@ export class Workspace {
     this._router = null;
     /** @type {import('../core/instances.js').InstancesService|null} (set via setInstances) */
     this._instanceService = null;
-    /** @type {((stack: object[], caller: { instanceId: string|null, moduleId: string }) => Promise<object>)|null} (set via setModuleInteract) */
+    /** @type {((stack: object[], caller: { instanceId: string|null, moduleId: string, quiet?: boolean }) => Promise<object>)|null} (set via setModuleInteract) */
     this._moduleInteract = null;
   }
 
@@ -148,7 +148,7 @@ export class Workspace {
   /**
    * Den Stapelweg der Agentenfläche für Module verdrahten
    * (`ctx.instances.interact`). Vor dem Setzen meldet `interact` `surface_failed`.
-   * @param {(stack: object[], caller: { instanceId: string|null, moduleId: string }) => Promise<object>} fn
+   * @param {(stack: object[], caller: { instanceId: string|null, moduleId: string, quiet?: boolean }) => Promise<object>} fn
    */
   setModuleInteract(fn) { this._moduleInteract = fn; }
 
@@ -183,7 +183,7 @@ export class Workspace {
   /**
    * Gemeinsamer Stapelweg für Module und Kerndienste.
    * @param {object[]} stack
-   * @param {{ instanceId: string|null, moduleId: string }} caller
+   * @param {{ instanceId: string|null, moduleId: string, quiet?: boolean }} caller
    * @returns {Promise<object>}
    */
   async _interactAs(stack, caller) {
@@ -1017,7 +1017,7 @@ export class Workspace {
     const svc = this._instanceService;
     // Lesen direkt; Schreiben nur als Stapel über die Agentenfläche, mit
     // gebundenem Aufrufer. Das Verdrahten kann später erfolgen als der Mount.
-    const interact = (stack) => this._interactAs(stack, { instanceId, moduleId });
+    const interact = (stack, { quiet = false } = {}) => this._interactAs(stack, { instanceId, moduleId, ...(quiet ? { quiet } : {}) });
     return {
       instanceId,
       instances: svc ? Object.freeze({ list: svc.list, read: svc.read, readSync: svc.readSync, interact }) : undefined,

@@ -12,6 +12,7 @@ import { DEFAULT_CYCLE } from '../../core/cycles/cycles.js';
 import { updateReadOnlyMode } from '../helpers.js';
 import { rehydrateProject } from '../project-rehydrate.js';
 import { icon } from '../../core/icon.js';
+import { localeOf } from '../../core/locale.js';
 
 /**
  * Router wired after boot (app.js, post-initRouter). When set, a user project
@@ -224,7 +225,7 @@ export function initProjectSwitcher({ stateManager, eventBus, i18n }) {
       const dateEl = document.createElement('span');
       dateEl.className = 'app-header__project-item-date';
       const mod = p.modified ? new Date(p.modified) : null;
-      dateEl.textContent = mod ? mod.toLocaleDateString() : '';
+      dateEl.textContent = mod ? mod.toLocaleDateString(localeOf(i18n.getLanguage())) : '';
       if (p.status === 'completed') {
         dateEl.append(icon('action.confirm', { size: 'sm', variant: 'success' }));
       }

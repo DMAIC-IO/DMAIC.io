@@ -13,7 +13,8 @@
 import { runUiCommand } from '../../../core/command-directives.js';
 import { documentOrder, findQuestion } from '../domain/conditions.js';
 import { otherKey } from '../domain/stats.js';
-import { catLabel, fmtNum, fmtPct, localeOf, optionText, questionLabel, recipientName } from '../domain/labels.js';
+import { catLabel, fmtNum, fmtPct, optionText, questionLabel, recipientName } from '../domain/labels.js';
+import { localeOf } from '../../../core/locale.js';
 
 /** „Top-Prioritäten“ shows this many rows until opened. */
 const RANKING_TOP = 10;
@@ -30,7 +31,7 @@ export const resultsView = (ctx) => ({
   kanoCategory(code) { return catLabel(code, (key) => this.t(`kano.${key}`)); },
 
   /** @param {number|null} value @param {number} decimals @returns {string} localised, '—' when empty */
-  num(value, decimals) { return fmtNum(value, decimals, localeOf(ctx.i18n)); },
+  num(value, decimals) { return fmtNum(value, decimals, localeOf(ctx.i18n.getLanguage())); },
 
   /**
    * Runs a model command of the evaluation; a failure is logged and reported.

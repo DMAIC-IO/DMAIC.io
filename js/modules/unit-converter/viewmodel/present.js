@@ -7,16 +7,11 @@
  * einer Zeitzone.
  */
 import { formatNumber, decimalSeparator, roundTo } from '../../../core/number-format.js';
+import { localeOf } from '../../../core/locale.js';
 import { formatTzDiff, tzOffsetMinutes } from '../domain/convert.js';
 
 /** Strich für „kein Wert“. */
 export const DASH = '—';
-
-/**
- * Das Gebietsschema für Datum und Uhrzeit: Deutsch `de-DE`, sonst `en-US`.
- * @param {string} lang @returns {string}
- */
-export const localeOf = (lang) => (lang === 'de' ? 'de-DE' : 'en-US');
 
 /**
  * Eine Zahl in Anzeigeform: ab 1e12 und unter 1e-6 als Exponent mit sechs

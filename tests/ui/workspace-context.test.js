@@ -32,6 +32,9 @@ suite('workspace ctx.instances.interact', () => {
     assertEqual(calls[0].stack, stack);
     assertEqual(calls[0].caller.instanceId, 'i7');
     assertEqual(calls[0].caller.moduleId, 'opportunity-flowchart');
+    assertEqual(calls[0].caller.quiet, undefined);
+    await ctx.instances.interact(stack, { quiet: true });
+    assertEqual(calls[1].caller.quiet, true);
   });
 
   test('interact before surface ready returns surface_failed', async () => {

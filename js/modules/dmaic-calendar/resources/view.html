@@ -155,7 +155,7 @@
               <div class="module-calendar__week-day-col" :class="weekColClass(iso)" :data-col-idx="ci" :data-date="iso">
                 <template x-for="m in slotsList" :key="'sl' + m">
                   <div class="module-calendar__week-slot" :class="slotClass(iso, m)" :data-date="iso" :data-min="m" data-help-key=""
-                    x-dialog.dblclick="eventForm" :data-default-arg-date="iso" :data-default-arg-time="mtt(m)" :data-dialog-title="t('newEvent')"></div>
+                    x-dialog.dblclick="eventForm" :data-default-arg-date="iso" :data-default-arg-time="mtt(m)" :data-default-arg-duration="newDuration(m)" :data-dialog-title="t('newEvent')"></div>
                 </template>
                 <template x-if="showNowLine(iso)">
                   <div class="module-calendar__now-line" :style="nowLineStyle">
@@ -232,7 +232,7 @@
       </div>
       <div class="field-group">
         <label data-help-key="modules.dmaic-calendar.fields.events.duration.help" x-text="t('duration')"></label>
-        <input type="text" class="field field--inline" data-ref="evDurationInfo" :value="durationText(form.time, form.end)" disabled>
+        <input type="text" class="field field--inline" data-ref="evDurationInfo" :value="durationText(form)" disabled>
       </div>
       <div class="field-group">
         <label data-help-key="modules.dmaic-calendar.fields.events.phase.help" x-text="t('phase')"></label>
@@ -272,7 +272,7 @@
       </div>
       <div class="field-group">
         <label data-help-key="modules.dmaic-calendar.fields.events.duration.help" x-text="t('duration')"></label>
-        <input type="text" class="field field--inline" data-ref="todoEvDurationInfo" :value="durationText(form.time, form.end)" disabled>
+        <input type="text" class="field field--inline" data-ref="todoEvDurationInfo" :value="durationText(form)" disabled>
       </div>
     </form>
   </div>

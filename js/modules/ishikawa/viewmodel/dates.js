@@ -5,11 +5,7 @@
  * jede andere Sprache `en-US` (Monat vor Tag). So zeigen Snapshot-Liste, Vorgabename
  * eines Snapshots, Trend, Zeitplan und Kostenverlauf dasselbe Format.
  */
-
-/** @param {string} lang Sprache der App @returns {'de-DE'|'en-US'} */
-export function localeOf(lang) {
-  return lang === 'de' ? 'de-DE' : 'en-US';
-}
+import { localeOf } from '../../../core/locale.js';
 
 /** @param {Date|number|string} value @returns {Date|null} gültiges Datum oder `null` */
 function toDate(value) {

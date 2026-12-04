@@ -50,6 +50,27 @@ suite('dmaic-calendar layout: Monat und Woche', () => {
     assertEqual(L.minToPx(540, 8), 60);
   });
 
+  test('weekTitle: German day before month, English month before day', () => {
+    const [a, b, c] = [new Date(2026, 11, 1), new Date(2026, 11, 6), new Date(2027, 0, 3)];
+    assertEqual(L.weekTitle(a, b, 'de'), '1. – 6. Dezember');
+    assertEqual(L.weekTitle(b, c, 'de'), '6. Dezember – 3. Januar');
+    assertEqual(L.weekTitle(a, b, 'en'), 'December 1 – December 6');
+  });
+
+  test('lanesOf: overlapping events share the width', () => {
+    const lanes = (...evs) => evs.map((e) => [e.id, ...Object.values(L.lanesOf(evs).get(e.id))]);
+    const at = (id, time, duration) => EV(id, '2026-11-03', time, 'define', duration);
+    assertDeepEqual(lanes(at('a', '09:00', 60), at('b', '10:00', 60)), [['a', 0, 1], ['b', 0, 1]]);
+    assertDeepEqual(lanes(at('b', '09:30', 60), at('a', '09:00', 60)), [['b', 1, 2], ['a', 0, 2]]);
+    // c starts when a has ended and takes its lane; the whole group keeps two lanes.
+    assertDeepEqual(lanes(at('a', '09:00', 60), at('b', '09:30', 90), at('c', '10:00', 60), at('d', '11:00', 30)),
+      [['a', 0, 2], ['b', 1, 2], ['c', 0, 2], ['d', 0, 1]]);
+    assertDeepEqual(lanes(at('a', '09:00', 60), at('b', '09:00', 60), at('c', '09:00', 60)), [['a', 0, 3], ['b', 1, 3], ['c', 2, 3]]);
+    // A block is at least 16 px high: five-minute events in a row do not cover each other.
+    assertDeepEqual(lanes(at('a', '09:00', 5), at('b', '09:05', 5)), [['a', 0, 2], ['b', 1, 2]]);
+    assertDeepEqual(lanes(at('a', '09:00', 15), at('b', '09:15', 15)), [['a', 0, 1], ['b', 0, 1]]);
+  });
+
   test('slotAt und clampStart', () => {
     assertEqual(L.slotAt(150, 6, 22), 510);
     assertEqual(L.slotAt(-10, 6, 22), 360);

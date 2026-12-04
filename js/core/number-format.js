@@ -10,6 +10,7 @@
  */
 
 import { requireEnum } from './validate.js';
+import { localeOf } from './locale.js';
 
 /** German thousands grouping with a decimal comma, e.g. "1.234,5". */
 const DE_GROUPED = /^[+-]?\d{1,3}(\.\d{3})+,\d*$/;
@@ -183,7 +184,7 @@ export function registerCurrency(code, opts) {
 export function formatCurrency(value, currency, lang) {
   requireEnum('currency', currency, [..._currencies.keys()]);
   if (value === null || value === undefined || !Number.isFinite(value)) return formatNumber(value, lang);
-  const locale = langOf(lang) === 'de' ? 'de-DE' : 'en-US';
+  const locale = localeOf(lang);
   const key = `${locale}|${currency}`;
   let fmt = _currencyFormatters.get(key);
   if (!fmt) {

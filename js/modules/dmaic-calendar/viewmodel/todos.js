@@ -123,12 +123,13 @@ export function todosView(ctx) {
 
     /**
      * Einen Aufruf an eine Aufgabenliste schicken, ohne zu warten; danach neu
-     * lesen, bei einer Ablehnung ein Hinweis.
+     * lesen, bei einer Ablehnung ein Hinweis. Ohne Hintergrund-Toast: die
+     * Änderung steht schon im Kalender.
      * @param {string} instanceId @param {'updateTodo'|'removeTodo'} method @param {object} args
      */
     sendTodoCall(instanceId, method, args) {
       if (!ctx.instances) return;
-      ctx.instances.interact([{ op: 'instance.call', module: 'todo', instance: instanceId, method, args: [args] }])
+      ctx.instances.interact([{ op: 'instance.call', module: 'todo', instance: instanceId, method, args: [args] }], { quiet: true })
         .then((res) => {
           if (/** @type {any} */ (res)?.ok !== true) {
             console.warn('[dmaic-calendar] writing todo failed', res);

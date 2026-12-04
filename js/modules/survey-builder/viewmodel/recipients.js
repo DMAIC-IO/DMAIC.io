@@ -10,7 +10,8 @@
  * file; the run marks the recipient as sent with the version it settles on.
  */
 import { downloadBuiltFile } from './tasks.js';
-import { formatDateTime, fmtPct, localeOf } from '../domain/labels.js';
+import { formatDateTime, fmtPct } from '../domain/labels.js';
+import { localeOf } from '../../../core/locale.js';
 
 /**
  * @typedef {import('../domain/model.types.js').SurveyModelFields['recipients'][number]} Recipient
@@ -52,7 +53,7 @@ export const recipientsView = (ctx) => ({
   /** @param {Recipient} r @returns {string} „date · Version n“, '–' when never sent */
   sentLabel(r) {
     if (!r.sentAt) return '–';
-    return this.t('sentLabel', { date: formatDateTime(r.sentAt, localeOf(ctx.i18n)), version: r.sentVersion });
+    return this.t('sentLabel', { date: formatDateTime(r.sentAt, localeOf(ctx.i18n.getLanguage())), version: r.sentVersion });
   },
 
   /**

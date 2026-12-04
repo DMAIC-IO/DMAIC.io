@@ -18,12 +18,6 @@ const TYPE_LABELS = {
 export const KANO_CATEGORIES = ['M', 'O', 'A', 'I', 'R', 'Q'];
 
 /**
- * @param {{getLanguage: function(): string}} i18n
- * @returns {'de-DE'|'en-US'} locale of the app language
- */
-export function localeOf(i18n) { return i18n.getLanguage() === 'en' ? 'en-US' : 'de-DE'; }
-
-/**
  * @param {string} type question type
  * @param {function(string, object=): string} t translation function of the module
  * @returns {string} translated question type

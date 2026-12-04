@@ -7,6 +7,7 @@
  * @property {string} date
  * @property {string} time
  * @property {string} end
+ * @property {{ time: string, duration: number }|null} saved
  * @property {string} desc
  * @property {string} phase
  */
@@ -17,6 +18,7 @@
  * @property {string} date
  * @property {string} time
  * @property {string} end
+ * @property {{ time: string, duration: number }|null} saved
  */
 
 export {};

@@ -1592,6 +1592,16 @@ suite('agent runtime — Toast für Änderungen im Hintergrund', () => {
     assertDeepEqual(notified, [['ws-2', 'ws-1', 'ws-3']]);
   });
 
+  test('a module stack reports the change; with quiet it does not', async () => {
+    const { runtime, notified } = make();
+    const stack = [{ ...write('ws-1'), module: 'worksheet' }];
+    const caller = { instanceId: 'cal', moduleId: 'dmaic-calendar' };
+    assertEqual((await runtime.interactAsModule(stack, { ...caller, quiet: true })).ok, true);
+    assertDeepEqual(notified, []);
+    await runtime.interactAsModule(stack, caller);
+    assertDeepEqual(notified, [['ws-1']]);
+  });
+
   test('die angezeigte Instanz meldet nichts, entschieden am Ende des Aufrufs', async () => {
     const { runtime, notified } = make({ displayed: (id) => id === 'ws-1' });
     await runtime.interact([write('ws-1')]);

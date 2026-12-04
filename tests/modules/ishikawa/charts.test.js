@@ -6,7 +6,7 @@
  */
 import { suite, test, assertEqual, assertTrue, assertDeepEqual, assertAlmostEqual } from '../../test-utils.js';
 import { trendConfig, ganttConfig, costConfig } from '../../../js/modules/ishikawa/viewmodel/charts.js';
-import { localeOf, dayMonth, dateText, dateTimeText } from '../../../js/modules/ishikawa/viewmodel/dates.js';
+import { dayMonth, dateText, dateTimeText } from '../../../js/modules/ishikawa/viewmodel/dates.js';
 import trendWidget from '../../../js/widgets/trend-chart/schema.js';
 import ganttWidget from '../../../js/widgets/gantt-chart/schema.js';
 import costWidget from '../../../js/widgets/cumulative-cost-chart/schema.js';
@@ -122,12 +122,6 @@ const C = { now: ms('2020-06-15'), lang: 'de', moneyUnit: '€', hoursUnit: 'h',
 const CR = { ...C, moneyUnit: '€/Tag', hoursUnit: 'h/Tag' };
 
 suite('ishikawa charts: Datumsregel des Moduls', () => {
-  test('de → de-DE (Tag vor Monat), sonst en-US (Monat vor Tag)', () => {
-    assertEqual(localeOf('de'), 'de-DE');
-    assertEqual(localeOf('en'), 'en-US');
-    assertEqual(localeOf('fr'), 'en-US');
-  });
-
   test('Tag und Monat, Datum, Datum mit Uhrzeit', () => {
     const d = new Date(2026, 2, 9, 14, 5);
     assertEqual(dayMonth(d.getTime(), 'de'), '09.03.');

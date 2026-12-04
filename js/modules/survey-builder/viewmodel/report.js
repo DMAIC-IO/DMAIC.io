@@ -10,7 +10,7 @@
  */
 import { buildReportHtml, reportStrings } from '../domain/report.js';
 import { legacyResponses } from '../domain/answers.js';
-import { localeOf } from '../domain/labels.js';
+import { localeOf } from '../../../core/locale.js';
 import { sanitizeFileNamePart } from '../io/questionnaire.js';
 
 /** @param {any} v @returns {any} a plain deep copy */
@@ -42,7 +42,7 @@ export function reportDocument(vm) {
     responses: legacyResponses({ survey, responses: plain(model.responses) }),
     answeredRecipientIds: plain(model.answeredRecipientIds),
   }, reportStrings((/** @type {string} */ key) => vm.t(key)), {
-    locale: localeOf(vm._ui.i18n),
+    locale: localeOf(vm._ui.i18n.getLanguage()),
     withNames: !survey.anonymous && Boolean(model.ui.reportWithNames),
     filter: results.filter ? plain(results.filter) : null,
     groupBy: results.groupBy,

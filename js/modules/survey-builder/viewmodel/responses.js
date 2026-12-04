@@ -22,7 +22,8 @@ import { runUiCommand } from '../../../core/command-directives.js';
 import { documentOrder, isVisible } from '../domain/conditions.js';
 import { legacyAnswers } from '../domain/answers.js';
 import { formatAnswer } from '../domain/stats.js';
-import { formatDateTime, localeOf, questionLabel, recipientName, KANO_CATEGORIES } from '../domain/labels.js';
+import { formatDateTime, questionLabel, recipientName, KANO_CATEGORIES } from '../domain/labels.js';
+import { localeOf } from '../../../core/locale.js';
 
 /**
  * @typedef {import('../domain/model.types.js').SurveyModelFields['responses'][number]} Response
@@ -140,7 +141,7 @@ export const responsesView = (ctx) => {
 
     /** @returns {Array<{ id: string, date: string, who: string }>} in import order */
     get responseRows() {
-      const locale = localeOf(ctx.i18n);
+      const locale = localeOf(ctx.i18n.getLanguage());
       return this.model.responses.map((r) => ({ id: r.id, date: formatDateTime(r.submittedAt, locale), who: this.respondent(r) }));
     },
 

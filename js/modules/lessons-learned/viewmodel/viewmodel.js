@@ -24,6 +24,7 @@ import { toExport } from '../io/export.js';
 import { fromExample } from '../io/example.js';
 import { UiState } from './state.js';
 import * as forms from './forms.js';
+import { localeOf } from '../../../core/locale.js';
 
 /** @typedef {import('../domain/model.types.js').StateModel} LessonsModel */
 /** @typedef {import('../domain/model.types.js').StateFields['lessons'][number]} Lesson */
@@ -158,7 +159,7 @@ export default createModule({
       /** Zeitstempel als Datum in der Sprache der App; 0 leer. @param {number} ts @returns {string} */
       formatDate(ts) {
         if (!ts) return '';
-        return new Date(ts).toLocaleDateString(ctx.i18n.getLanguage() === 'de' ? 'de-DE' : 'en-US');
+        return new Date(ts).toLocaleDateString(localeOf(ctx.i18n.getLanguage()));
       },
       /** @param {Lesson} l @returns {boolean} */
       hasActions(l) { return l.actions.length > 0; },
