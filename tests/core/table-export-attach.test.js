@@ -141,12 +141,13 @@ suite('table-export-attach', () => {
       f.button.click();
       assertTrue(!f.menu().hidden, 'menu open');
       assertEqual(f.button.getAttribute('aria-expanded'), 'true');
+      assertDeepEqual(f.items().map((b) => b.getAttribute('data-export')), ['copy', 'worksheet', 'xlsx', 'csv', 'json']);
+      assertEqual(f.host.querySelector('[data-help-key="common.tableExport.toLinkedHelp"]'), null, 'no help for a missing item');
+      f.state.table = LINKABLE();
+      await tick();
       assertDeepEqual(f.items().map((b) => b.getAttribute('data-export')), ['copy', 'worksheet', 'link', 'xlsx', 'csv', 'json']);
       assertDeepEqual(f.items().map((b) => b.textContent.trim()),
         ['Kopieren', 'Ins Arbeitsblatt …', 'Verknüpft ins Arbeitsblatt …', 'Excel (.xlsx)', 'CSV', 'JSON']);
-      assertTrue(!f.item('link').checkVisibility(), 'hidden without a link');
-      f.state.table = LINKABLE();
-      await tick();
       assertTrue(f.item('link').checkVisibility(), 'shown with a link');
       f.button.click();
       assertTrue(f.menu().hidden, 'second click closes');

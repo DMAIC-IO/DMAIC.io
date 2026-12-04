@@ -228,6 +228,59 @@ suite('table-link sync', () => {
     assertEqual(w.value(), 42);
   });
 
+  test('a link that reads another linked table follows every user change', async () => {
+    const w = setup();
+    await w.sync.idle();
+    w.sources.other = Source.fromJSON({ _schema: { version: '1.0' }, n: 1 });
+    w.modules.set('out2', sheetState({ id: 'z', meta: linkMeta({ ...REF, id: 'l2', source: 'other', params: { twice: true } }, 'v', 'Other', 'ok') }));
+    w.state.phases.data.push({ instanceId: 'out2', moduleId: 'worksheet' });
+    w.table = (c) => (c.params.twice
+      ? { title: 'T', columns: [{ key: 'v', label: 'L', type: 'numeric' }], rows: [[c.src.read('out', { columns: ['y'] }).columns[0].values[0] * 2]] }
+      : stats(c));
+    w.emit('module:added', { instanceId: 'out2', moduleId: 'worksheet' });
+    await w.sync.idle();
+    const second = () => readWorksheetStored(w.modules.get('out2'), { columns: ['z'] }).columns[0];
+    for (let i = 1; i <= 8; i++) {
+      w.setRaw(i * 10);
+      await w.sync.idle();
+      assertEqual(w.value(), i * 10 + 1);
+      assertEqual(second().values[0], (i * 10 + 1) * 2, `change ${i}`);
+      assertEqual(readLink(second()).state, 'ok');
+    }
+  });
+
+  test('a link restored by undo catches up with its source', async () => {
+    const w = setup();
+    await w.sync.idle();
+    const linked = w.modules.get('out');
+    const store = async (state) => {
+      w.modules.set('out', state);
+      w.emit('worksheet:dataChanged', { instanceId: 'out' });
+      await w.sync.idle();
+    };
+    await store(sheetState({ id: 'y' }));
+    w.sources.src.setN({ n: 8 });
+    w.emit('data:changed', 'module:src');
+    await w.sync.idle();
+    await store(linked);
+    assertEqual(w.value(), 8);
+  });
+
+  test('a source change just before completing reaches the link after reopening', async () => {
+    const w = setup();
+    await w.sync.idle();
+    w.sources.src.setN({ n: 6 });
+    w.emit('data:changed', 'module:src');
+    w.completed = true;
+    w.emit('project:status-changed');
+    await w.sync.idle();
+    assertEqual(w.value(), 1);
+    w.completed = false;
+    w.emit('project:status-changed');
+    await w.sync.idle();
+    assertEqual(w.value(), 6);
+  });
+
   test('a completed project is never written', async () => {
     const w = setup({ completed: true });
     await w.sync.idle();

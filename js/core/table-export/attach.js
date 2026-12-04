@@ -52,6 +52,7 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
   /** @type {HTMLButtonElement[]} */
   const items = [...menu.querySelectorAll('[role="menuitem"]')];
   const item = (fmt) => items.find((b) => b.getAttribute('data-export') === fmt);
+  const linkRow = /** @type {HTMLElement} */ (item('link').parentElement);
   for (const b of items) b.textContent = t(b.getAttribute('data-table-export-label'));
 
   // The button lives in a narrow last header cell of the host's table, so it
@@ -98,7 +99,10 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
     const empty = !hasRows(d);
     button.disabled = empty;
     setTitle(button, empty ? t('common.tableExport.empty') : null);
-    /** @type {HTMLElement} */ (item('link').parentElement).hidden = !d?.link;
+    // Only in the document while the table can be linked: its help mark would
+    // otherwise show up at every result table.
+    if (!d?.link) linkRow.remove();
+    else if (!menu.contains(linkRow)) /** @type {HTMLElement} */ (item('worksheet').parentElement).after(linkRow);
   };
   const refreshWorksheet = () => {
     const reason = worksheetBlocked({ ui, readOnly: isReadOnly(host), tasks: TABLE_TASKS });
@@ -108,7 +112,7 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
     }
   };
   /** Items the keyboard can reach. */
-  const usable = () => items.filter((b) => !b.disabled && !b.parentElement.hidden);
+  const usable = () => items.filter((b) => !b.disabled && menu.contains(b));
 
   effect(() => {
     if (destroyed) return;

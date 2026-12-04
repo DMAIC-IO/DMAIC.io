@@ -16,12 +16,15 @@ const SOURCE = 'table-link';
 const DEBOUNCE = 300;
 /** How long after a write a change event of that worksheet still counts as its echo (ms). */
 const ECHO = 500;
-/** Updates in a row that only a write of this service caused, before a link counts as circular. */
-const MAX_ECHOES = 5;
+/**
+ * Writes of this service that may follow from one user change, each caused by
+ * the one before. A longer chain counts as circular.
+ */
+const MAX_DEPTH = 5;
 
 /**
  * @typedef {{ instanceId: string, sheetId: string, ref: import('./link-meta.js').LinkRef, title: string }} Link
- * @typedef {{ reads: Set<string>|null, echoes: number }} LinkMemory
+ * @typedef {{ reads: Set<string>|null }} LinkMemory
  *   `reads`: what the last evaluation depended on; null: compare with the next change
  */
 
@@ -57,10 +60,10 @@ export function installTableLinks(services, { debounce = DEBOUNCE } = {}) {
   const links = new Map();
   /** @type {Map<string, LinkMemory>} */
   const memories = new Map();
-  /** @type {Map<string, boolean>} changed instance → was it only the echo of an own write? */
+  /** @type {Map<string, number>} changed instance → own writes that led to the change, 0 for a user change */
   let changed = new Map();
-  /** @type {Map<string, number>} worksheet → until when its events are echoes */
-  const echoUntil = new Map();
+  /** @type {Map<string, { until: number, depth: number }>} worksheet → until when its events are echoes, and of what depth */
+  const echoes = new Map();
   let projectId = stateManager.getActiveProjectId();
   let epoch = 0;
   /** @type {any} */ let timer = null;
@@ -82,8 +85,8 @@ export function installTableLinks(services, { debounce = DEBOUNCE } = {}) {
     queue = queue.then(() => run(batch, mine)).catch((err) => console.warn('[table-link] update failed', err));
   }
 
-  function note(id, echo = false) {
-    changed.set(id, (changed.get(id) ?? true) && echo);
+  function note(id, depth = 0) {
+    changed.set(id, Math.min(changed.get(id) ?? Infinity, depth));
     schedule();
   }
 
@@ -93,7 +96,7 @@ export function installTableLinks(services, { debounce = DEBOUNCE } = {}) {
     projectId = stateManager.getActiveProjectId();
     links.clear();
     memories.clear();
-    echoUntil.clear();
+    echoes.clear();
     changed = new Map();
     schedule();
   }
@@ -111,33 +114,49 @@ export function installTableLinks(services, { debounce = DEBOUNCE } = {}) {
     });
   }
 
-  /** @param {Map<string, boolean>} batch @param {number} mine */
-  async function run(batch, mine) {
-    if (stateManager.getActiveProjectId() !== projectId) { reset(); return; }
-    if (!current(mine)) return;
-    for (const link of allLinks()) {
-      if (!current(mine)) return;
-      const key = `${link.instanceId}|${link.sheetId}|${link.ref.id}`;
-      if (!memories.has(key)) memories.set(key, { reads: null, echoes: 0 });
-      const memory = memories.get(key);
-      const causes = [...batch].filter(([id]) => memory.reads?.has(id));
-      if (memory.reads && causes.length === 0) continue;
-      const echo = causes.length > 0 && causes.every(([, e]) => e);
-      if (!echo) memory.echoes = 0;
-      if (memory.echoes > MAX_ECHOES) continue;
-      await update(link, memory, echo, mine);
+  /** @param {Link} link */
+  const keyOf = (link) => `${link.instanceId}|${link.sheetId}|${link.ref.id}`;
+
+  /**
+   * Forget removed links: one that undo restores is compared again.
+   * @param {Link[]} all
+   */
+  function prune(all) {
+    const keys = new Set(all.map(keyOf));
+    for (const key of memories.keys()) {
+      const id = key.slice(0, key.indexOf('|'));
+      if (!keys.has(key) && (links.has(id) || !isWorksheet(id))) memories.delete(key);
     }
   }
 
-  /** @param {Link} link @param {LinkMemory} memory @param {boolean} echo @param {number} mine */
-  async function update(link, memory, echo, mine) {
+  /** @param {Map<string, number>} batch @param {number} mine */
+  async function run(batch, mine) {
+    if (stateManager.getActiveProjectId() !== projectId) { reset(); return; }
+    if (!current(mine)) return;
+    const all = allLinks();
+    prune(all);
+    for (const link of all) {
+      if (!current(mine)) return;
+      const key = keyOf(link);
+      if (!memories.has(key)) memories.set(key, { reads: null });
+      const memory = memories.get(key);
+      const causes = [...batch].filter(([id]) => !memory.reads || memory.reads.has(id));
+      if (memory.reads && causes.length === 0) continue;
+      const depth = causes.length ? Math.min(...causes.map(([, d]) => d)) : 0;
+      if (depth > MAX_DEPTH + 1) continue;
+      await update(link, memory, depth, mine);
+    }
+  }
+
+  /** @param {Link} link @param {LinkMemory} memory @param {number} depth @param {number} mine */
+  async function update(link, memory, depth, mine) {
     const { instanceId, sheetId, ref } = link;
     /** @type {import('./link-meta.js').LinkState} */ let state = 'ok';
     let result = { descriptor: null, sourceTitle: link.title, yesNo: /** @type {[string, string]} */ (['', '']) };
     if (!instances.list().some((e) => e.instanceId === ref.source)) {
       state = 'missing';
       memory.reads = new Set([ref.source]);
-    } else if (echo && memory.echoes === MAX_ECHOES) {
+    } else if (depth > MAX_DEPTH) {
       state = 'loop';
     } else {
       try {
@@ -156,10 +175,9 @@ export function installTableLinks(services, { debounce = DEBOUNCE } = {}) {
     if (!sheet) return;
     const stack = planLinkUpdate({ instanceId, sheetId, columns: sheet.columns, ref, state, ...result });
     if (stack.length === 0) return;
-    if (echo) memory.echoes++;
-    echoUntil.set(instanceId, Infinity);
+    echoes.set(instanceId, { until: Infinity, depth: depth + 1 });
     const out = await workspace.interactAsKernel(stack, SOURCE);
-    echoUntil.set(instanceId, Date.now() + ECHO);
+    echoes.set(instanceId, { until: Date.now() + ECHO, depth: depth + 1 });
     if (out?.ok !== true) {
       console.warn('[table-link] writing the linked columns failed', out);
       memory.reads = null;
@@ -171,7 +189,8 @@ export function installTableLinks(services, { debounce = DEBOUNCE } = {}) {
   const onSheet = ({ instanceId } = {}) => {
     if (!instanceId) return;
     links.delete(instanceId);
-    note(instanceId, Date.now() <= (echoUntil.get(instanceId) ?? 0));
+    const echo = echoes.get(instanceId);
+    note(instanceId, echo && Date.now() <= echo.until ? echo.depth : 0);
   };
   const onInstance = ({ instanceId } = {}) => { if (instanceId) { links.delete(instanceId); note(instanceId); } };
   /** @type {Record<string, (payload?: any) => void>} */
@@ -185,7 +204,7 @@ export function installTableLinks(services, { debounce = DEBOUNCE } = {}) {
     'module:added': onInstance,
     'module:removed': onInstance,
     'state:remote-changed': (p) => { for (const instanceId of p?.instanceIds ?? []) onInstance({ instanceId }); },
-    'project:status-changed': schedule,
+    'project:status-changed': reset,
     'project:switched': reset,
     'project:imported': reset,
     'project:rehydrated': reset,
