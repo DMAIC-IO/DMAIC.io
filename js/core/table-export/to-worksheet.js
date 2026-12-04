@@ -23,7 +23,7 @@ import { checkTableDescriptor } from './descriptor.js';
  * @param {string} name
  * @returns {string}
  */
-function uniqueName(taken, name) {
+export function uniqueName(taken, name) {
   if (!name || !taken.includes(name)) return name;
   let n = 2;
   while (taken.includes(`${name} (${n})`)) n++;
@@ -31,7 +31,23 @@ function uniqueName(taken, name) {
 }
 
 /**
- * One builder column per descriptor column; booleans become yes/no text.
+ * Type and cells of one descriptor column for a worksheet; booleans become
+ * yes/no text.
+ * @param {import('./descriptor.js').TableDescriptor} d checked descriptor
+ * @param {number} i column index
+ * @param {[string, string]} yesNo
+ * @returns {{ type: string, values: (string|number|null)[] }}
+ */
+export function worksheetCells(d, i, yesNo) {
+  const values = d.rows.map((row) => row[i]);
+  return {
+    type: values.some((v) => typeof v === 'boolean') ? 'text' : d.columns[i].type,
+    values: values.map((v) => (typeof v === 'boolean' ? (v ? yesNo[0] : yesNo[1]) : v)),
+  };
+}
+
+/**
+ * One builder column per descriptor column.
  * Duplicate labels get unique names — the target sheet is always new, so
  * only the stack's own names can collide.
  * @param {import('./descriptor.js').TableDescriptor} d checked descriptor
@@ -41,15 +57,9 @@ function uniqueName(taken, name) {
 function columnsOf(d, yesNo) {
   const taken = [];
   return d.columns.map((c, i) => {
-    const values = d.rows.map((row) => row[i]);
-    const hasBool = values.some((v) => typeof v === 'boolean');
     const name = uniqueName(taken, c.label);
     if (name) taken.push(name);
-    return {
-      name,
-      type: hasBool ? 'text' : c.type,
-      values: values.map((v) => (typeof v === 'boolean' ? (v ? yesNo[0] : yesNo[1]) : v)),
-    };
+    return { name, ...worksheetCells(d, i, yesNo) };
   });
 }
 
