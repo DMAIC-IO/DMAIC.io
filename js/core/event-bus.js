@@ -15,7 +15,7 @@
  *   project:before-import {}  (importJSON: gespeichert, vor dem Ersetzen im Speicher der Seite)
  *   project:imported  { data }
  *   state:saved       {}
- *   storage:status    { unsaved, conflict }  (StateManager.getStorageStatus)
+ *   storage:status    { unsaved, conflict, restorable }  (StateManager.getStorageStatus)
  */
 export class EventBus {
   constructor() {

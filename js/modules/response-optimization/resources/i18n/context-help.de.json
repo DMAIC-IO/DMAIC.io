@@ -74,7 +74,7 @@
       "help": "Die wählbaren Modelle als Verweise mit Kennung, Name und Besitzerinstanz, ohne Koeffizienten; ein Modell liest man in der Instanz, die es gespeichert hat. Diese Kennungen nimmt das Setzen einer Vorgabe als Modell."
     },
     "effectiveSpecs": {
-      "help": "Die wirksame Vorgabe je wählbarem Modell: die gespeicherten Werte, ergänzt um die Werte aus den Daten des Modells. Mit diesen Vorgaben rechnet das Optimieren."
+      "help": "Die wirksame Vorgabe je wählbarem Modell, abgelegt unter der Kennung des Modells: die gespeicherten Werte, ergänzt um die Werte aus den Daten des Modells. Mit diesen Vorgaben rechnet das Optimieren."
     },
     "missingModels": {
       "help": "Kennungen gespeicherter Vorgaben, zu denen es kein Modell mehr gibt (die Besitzerinstanz wurde gelöscht oder hat das Modell nicht mehr). Leer, solange noch ein Besitzer ungelesen ist."

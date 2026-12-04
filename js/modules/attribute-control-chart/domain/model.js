@@ -13,6 +13,10 @@ import { analyzeState, resultOf, pointsOf } from './analyze.js';
 import { readColumn } from '../../../core/source-columns.js';
 import controlChart from '../../../widgets/control-chart/schema.js';
 
+/** @typedef {import('./analyze.js').Analysis} Analysis */
+/** @typedef {import('./analyze.js').Result} Result */
+/** @typedef {import('./analyze.js').Point} Point */
+
 export const State = defineModel({
   version: '1.0',
   fields: {
@@ -33,7 +37,7 @@ export const State = defineModel({
      *
      * @param {import('../../../core/source-reader.js').Source} src Leser der Arbeitsblätter
      * @this {import('./model.types.js').StateModel}
-     * @returns {ReturnType<typeof analyzeState>}
+     * @returns {Analysis|null}
      */
     analysis(src) { return analyzeState(this, (ref) => readColumn(src, ref)?.values ?? []); },
     /**
@@ -42,7 +46,7 @@ export const State = defineModel({
      * @param {import('../../../core/source-reader.js').Source} _src Leser der Arbeitsblätter
      * @param {{ analysis: any }} d
      * @this {import('./model.types.js').StateModel}
-     * @returns {ReturnType<typeof resultOf>}
+     * @returns {Result|null}
      */
     result(_src, d) { return resultOf(d.analysis, this.chartTypeId); },
     /**
@@ -50,7 +54,7 @@ export const State = defineModel({
      *
      * @param {import('../../../core/source-reader.js').Source} _src Leser der Arbeitsblätter
      * @param {{ analysis: any }} d
-     * @returns {ReturnType<typeof pointsOf>}
+     * @returns {Point[]}
      */
     points(_src, d) { return pointsOf(d.analysis); },
     /**

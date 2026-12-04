@@ -69,14 +69,6 @@
       "titleKey": "The translation key of the title; the user interface shows it in the active language.",
       "noteKey": "The translation key of the note, or null without one.",
       "vars": "The values for the placeholders in the title and the note."
-    },
-    "AgentRead": {
-      "selection": "The selected columns with their roles and the sheet they come from. The values stay in the worksheet.",
-      "suggestions": "The charts that fit the roles, in rank order, each with title and note.",
-      "selectedChartType": "The chosen chart, shown in the preview on the right.",
-      "openTarget": "The module openInModule creates, or null when the chosen type exists only as a preview.",
-      "pickableColumns": "The columns setColumns accepts, each { key, name }; the key is instanceId|sheetId|columnId.",
-      "preview": "The chart data of the shown preview: one chart, a panel set or none."
     }
   }
 }

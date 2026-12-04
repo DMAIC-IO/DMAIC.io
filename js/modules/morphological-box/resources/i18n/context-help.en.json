@@ -148,16 +148,6 @@
       "id": "The id of the concept.",
       "complete": "true when every parameter with options is picked.",
       "conflicts": "The incompatible pairs inside the concept, in box order."
-    },
-    "AgentRead": {
-      "parameters": "The parameters with their options, in box order.",
-      "optionIds": "The ids of all options, in box order.",
-      "conflicts": "The incompatible option pairs.",
-      "concepts": "The concepts with their picks.",
-      "combinationCount": "All combinations of one option per parameter.",
-      "consistentCount": "Combinations without an incompatible pair.",
-      "consistentExact": "false when consistentCount is only a lower bound.",
-      "conceptChecks": "Per concept: id, complete and conflicts."
     }
   }
 }

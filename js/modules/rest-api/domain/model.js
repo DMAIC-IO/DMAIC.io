@@ -27,7 +27,13 @@ import { uid } from '../../../core/uid.js';
 import { from0 } from './migrations.js';
 import { MASK, isSecretHeader, unmaskedValue } from './headers.js';
 
-/** @typedef {{ endpointId: string, index: number, key: string }} SecretGap */
+/**
+ * Ein geheimer Header ohne Wert.
+ * @typedef {object} SecretGap
+ * @property {string} endpointId  Kennung des Endpunkts
+ * @property {number} index  Position des Headers, ab 0
+ * @property {string} key  Name des Headers
+ */
 
 /** Kleinster und größter Abstand des Zeitplans. */
 export const INTERVAL_MIN = 1;

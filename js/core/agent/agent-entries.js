@@ -47,7 +47,7 @@ export function createEntryResolver(registry, loadModule) {
 }
 
 /**
- * Übernimmt den Schlüsselbaum (`keys`/`keysOf`) abgeleiteter Felder aus dem
+ * Übernimmt den Schlüsselbaum (`keys`/`keysOf`) und Typ abgeleiteter Felder aus dem
  * erzeugten Registereintrag: das Laufzeitschema kennt ihn nicht, der Build
  * liest ihn aus dem `@returns` der Ableitung. Neue Objekte, nichts wird verändert.
  * @param {object} entry  der Laufzeiteintrag
@@ -60,7 +60,7 @@ function withGeneratedKeys(entry, base) {
     const target = entry.fields?.[name];
     if (!target || !field?.keys || !field.keysOf) continue;
     fields ??= { ...entry.fields };
-    fields[name] = { ...target, keysOf: field.keysOf, keys: field.keys };
+    fields[name] = { ...target, ...(field.type && { type: field.type }), keysOf: field.keysOf, keys: field.keys };
   }
   return fields ? { ...entry, fields } : entry;
 }

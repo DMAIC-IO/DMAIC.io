@@ -414,20 +414,131 @@ export const AGENT_REGISTRY = {
         "type": "object|null",
         "help": "",
         "bulk": false,
-        "derived": true
+        "derived": true,
+        "keysOf": "Analysis",
+        "keys": {
+          "result": {
+            "type": "any",
+            "help": "result of the engine"
+          },
+          "ct": {
+            "type": "any",
+            "help": "definition of the chart type"
+          },
+          "violations": {
+            "type": "Violation[]",
+            "help": "violated rules",
+            "keysOf": "Violation",
+            "keys": {
+              "index": {
+                "type": "number",
+                "help": "point, counted from 0"
+              },
+              "ruleId": {
+                "type": "number",
+                "help": "the rule"
+              }
+            }
+          },
+          "n": {
+            "type": "number[]|number|null",
+            "help": "sample sizes"
+          },
+          "valid": {
+            "type": "number",
+            "help": "usable points"
+          }
+        }
       },
       "result": {
         "type": "object|null",
         "help": "",
         "bulk": false,
-        "derived": true
+        "derived": true,
+        "keysOf": "Result",
+        "keys": {
+          "chartType": {
+            "type": "string",
+            "help": "chart type"
+          },
+          "statistic": {
+            "type": "string",
+            "help": "plotted quantity"
+          },
+          "valid": {
+            "type": "number",
+            "help": "usable points"
+          },
+          "cl": {
+            "type": "number|null",
+            "help": "center line"
+          },
+          "ucl": {
+            "type": "number|null",
+            "help": "upper limit, null when it varies per point"
+          },
+          "lcl": {
+            "type": "number|null",
+            "help": "lower limit, null when it varies per point"
+          },
+          "sigma": {
+            "type": "number|null",
+            "help": "spread, null when it varies per point"
+          },
+          "variableLimits": {
+            "type": "boolean",
+            "help": "limits vary per point"
+          },
+          "violations": {
+            "type": "Violation[]",
+            "help": "violated rules, once per point and rule",
+            "keysOf": "Violation",
+            "keys": {
+              "index": {
+                "type": "number",
+                "help": "point, counted from 0"
+              },
+              "ruleId": {
+                "type": "number",
+                "help": "the rule"
+              }
+            }
+          },
+          "signals": {
+            "type": "number[]",
+            "help": "violating points"
+          }
+        }
       },
       "points": {
         "type": "object[]",
         "help": "",
         "bulk": true,
         "bulkKind": "table",
-        "derived": true
+        "derived": true,
+        "keysOf": "Point",
+        "keys": {
+          "value": {
+            "type": "number|null",
+            "help": "plotted value"
+          },
+          "n": {
+            "type": "number|null",
+            "help": "sample size"
+          },
+          "ucl": {
+            "type": "number|null",
+            "help": "upper limit at this point"
+          },
+          "lcl": {
+            "type": "number|null",
+            "help": "lower limit at this point"
+          },
+          "signal": {
+            "type": "boolean",
+            "help": "violates a rule"
+          }
+        }
       },
       "activeColumnSlots": {
         "type": "object|null",
@@ -17881,10 +17992,37 @@ export const AGENT_REGISTRY = {
         }
       },
       "effectiveSpecs": {
-        "type": "object|null",
+        "type": "Object<string, Spec>",
         "help": "",
         "bulk": false,
-        "derived": true
+        "derived": true,
+        "keysOf": "Spec",
+        "keys": {
+          "selected": {
+            "type": "boolean",
+            "help": "einbezogen"
+          },
+          "kind": {
+            "type": "'max'|'min'|'target'",
+            "help": "Wunschfunktion"
+          },
+          "lower": {
+            "type": "number",
+            "help": "Untergrenze"
+          },
+          "upper": {
+            "type": "number",
+            "help": "Obergrenze"
+          },
+          "target": {
+            "type": "number",
+            "help": "Zielwert"
+          },
+          "weight": {
+            "type": "number",
+            "help": "Gewicht"
+          }
+        }
       },
       "missingModels": {
         "type": "object|null",
@@ -18269,7 +18407,22 @@ export const AGENT_REGISTRY = {
         "type": "object|null",
         "help": "",
         "bulk": false,
-        "derived": true
+        "derived": true,
+        "keysOf": "SecretGap",
+        "keys": {
+          "endpointId": {
+            "type": "string",
+            "help": "Kennung des Endpunkts"
+          },
+          "index": {
+            "type": "number",
+            "help": "Position des Headers, ab 0"
+          },
+          "key": {
+            "type": "string",
+            "help": "Name des Headers"
+          }
+        }
       },
       "asyncTasks": {
         "type": "object",
@@ -20510,7 +20663,50 @@ export const AGENT_REGISTRY = {
         "help": "",
         "bulk": true,
         "bulkKind": "table",
-        "derived": true
+        "derived": true,
+        "keysOf": "Point",
+        "keys": {
+          "ewma": {
+            "type": "number|null",
+            "help": "der EWMA-Wert z",
+            "optional": true
+          },
+          "ucl": {
+            "type": "number|null",
+            "help": "obere Grenze an diesem Punkt",
+            "optional": true
+          },
+          "lcl": {
+            "type": "number|null",
+            "help": "untere Grenze an diesem Punkt",
+            "optional": true
+          },
+          "signal": {
+            "type": "boolean",
+            "help": "außerhalb der Grenzen",
+            "optional": true
+          },
+          "cPlus": {
+            "type": "number|null",
+            "help": "obere Summe C⁺",
+            "optional": true
+          },
+          "cMinus": {
+            "type": "number|null",
+            "help": "untere Summe C⁻",
+            "optional": true
+          },
+          "signalHigh": {
+            "type": "boolean",
+            "help": "C⁺ über h",
+            "optional": true
+          },
+          "signalLow": {
+            "type": "boolean",
+            "help": "C⁻ über h",
+            "optional": true
+          }
+        }
       },
       "activeParams": {
         "type": "object|null",

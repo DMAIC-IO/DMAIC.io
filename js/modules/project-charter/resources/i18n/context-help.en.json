@@ -199,12 +199,5 @@
         "command": "The command as one object with id, parentId and index."
       }
     }
-  },
-  "types": {
-    "OrgNodeStyle": {
-      "bg": "Background colour of this position; empty takes over the org chart style.",
-      "borderColor": "Border colour of this position; empty takes over the org chart style.",
-      "borderStyle": "Border style of this position: dashed or dotted; empty, shown as solid in the list, takes over the org chart style."
-    }
   }
 }

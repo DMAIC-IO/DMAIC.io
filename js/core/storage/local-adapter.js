@@ -4,13 +4,16 @@ import { VERSION } from '../version.js';
 import { stripPatch } from '../version-utils.js';
 import { DEFAULT_CYCLE, getCycle } from '../cycles/cycles.js';
 import { cyrb53 } from '../hash.js';
-import { openDB, idbGetAllForProject, idbBatch, idbBatchSync, idbDeleteAllForProject, idbReplaceProjects } from '../idb-store.js';
+import { ANSWER_LIMIT, openDB, idbGetAllForProject, idbBatch, idbBatchSync, idbDeleteAllForProject, idbReplaceProjects } from '../idb-store.js';
 import { readItem, writeItem, writeAll, storageKeys } from './local-store.js';
 
 const genId = () => uid();
 
 /** The IndexedDB functions the adapter works with; tests pass their own. */
 const IDB = { openDB, idbGetAllForProject, idbBatch, idbBatchSync, idbDeleteAllForProject, idbReplaceProjects };
+
+/** Longest wait for an answer, in ms, after IndexedDB did not answer a read. */
+const SHORT_LIMIT = 3000;
 
 /** Marks a deleted instance in `_unstored`. */
 const DELETED = Symbol('deleted');
@@ -58,8 +61,10 @@ export class LocalAdapter extends StorageAdapter {
     this._base = new Map();
     /** @type {Set<string>} projects another tab changed or deleted */
     this._conflicts = new Set();
-    /** @type {Set<string>} projects whose module states could not be read */
-    this._unreadable = new Set();
+    /** @type {Map<string, boolean>} projects whose module states could not be read → whether they can be by now */
+    this._unreadable = new Map();
+    this._limit = ANSWER_LIMIT;
+    this._stalled = false; // the last read failed
     /** @type {Set<string>} projects being replaced right now */
     this._replacing = new Set();
     /** @type {Set<string>} projects deleted by this tab; late writes are dropped */
@@ -103,10 +108,18 @@ export class LocalAdapter extends StorageAdapter {
 
   /**
    * Resolve once the IDB connection is open (or its open has failed), so that
-   * flushSync() has a connection to write through. See the constructor.
+   * flushSync() has a connection to write through. See the constructor. A
+   * database that does not open must not keep the app from starting.
    * @returns {Promise<void>}
    */
-  async ready() { await this._warm; }
+  async ready() {
+    let timer;
+    const late = new Promise((resolve) => {
+      timer = setTimeout(() => { this._stalled = true; resolve(undefined); }, this._limit);
+    });
+    await Promise.race([this._warm, late]);
+    clearTimeout(timer);
+  }
 
   _pp(id) { return `${this._P}p_${id}_`; }
 
@@ -170,7 +183,7 @@ export class LocalAdapter extends StorageAdapter {
   getStatus(id) {
     let conflict = null;
     if (this._isOutdated(id)) conflict = this._registry().some((p) => p.id === id) ? 'changed' : 'deleted';
-    return { failing: this._failures.size > 0, conflict };
+    return { failing: this._failures.size > 0, conflict, restorable: this._unreadable.get(id) === true };
   }
 
   /** @override */
@@ -281,7 +294,7 @@ export class LocalAdapter extends StorageAdapter {
   async retry() {
     if (this._registryChanges.size) this._storeRegistry();
     for (const [id, doc] of this._held) this.saveProjectMeta(id, doc);
-    for (const id of [...this._unreadable]) {
+    for (const id of [...this._unreadable.keys()]) {
       if (await this._isReadable(id)) this._setFailure(`modules:${id}`, Boolean(this._unstored.get(id)?.size));
     }
     await this.flush();
@@ -331,7 +344,7 @@ export class LocalAdapter extends StorageAdapter {
     if (held) { this._held.delete(id); return held; }
     const rev = readItem(this._revKey(id));
     this._unreadable.delete(id);
-    const doc = await this._readDoc(id, () => this._unreadable.add(id));
+    const doc = await this._readDoc(id, () => this._unreadable.set(id, false));
     // Modules that could not be read start empty: writing them would replace
     // the stored states.
     this._setFailure(`modules:${id}`, this._unreadable.has(id));
@@ -345,6 +358,19 @@ export class LocalAdapter extends StorageAdapter {
     return doc;
   }
 
+  /**
+   * Once IndexedDB did not answer, every further read gets less time, so that
+   * the waits of several projects do not add up.
+   * @private
+   */
+  async _readStates(id) {
+    try {
+      const states = await this._idb.idbGetAllForProject(id, this._stalled ? SHORT_LIMIT : undefined);
+      this._stalled = false;
+      return states;
+    } catch (err) { this._stalled = true; throw err; }
+  }
+
   /** @private */
   async _readDoc(id, onUnreadable = () => {}) {
     if (!this._registry().some(p => p.id === id)) return null;
@@ -352,7 +378,7 @@ export class LocalAdapter extends StorageAdapter {
     const j = (k) => { const v = readItem(`${p}${k}`); return v ? JSON.parse(v) : null; };
     const moduleStates = {};
     try {
-      for (const [instanceId, state] of await this._idb.idbGetAllForProject(id)) moduleStates[instanceId] = state;
+      for (const [instanceId, state] of await this._readStates(id)) moduleStates[instanceId] = state;
     } catch (err) {
       console.error('[LocalAdapter] IDB read failed', id, err);
       onUnreadable();
@@ -516,8 +542,10 @@ export class LocalAdapter extends StorageAdapter {
       const batch = this._takeQueue(id);
       if (!batch) continue;
       this._announceModules(id, batch);
+      const ended = this._watchWrite(id);
       const error = await this._idb.idbBatch(id, batch)
         .then(() => null, (err) => err ?? new Error('IndexedDB transaction aborted'));
+      ended();
       this._settle(id, batch, error);
     }
   }
@@ -528,11 +556,28 @@ export class LocalAdapter extends StorageAdapter {
    * @private
    */
   async _isReadable(id) {
-    try {
-      if ((await this._idb.idbGetAllForProject(id)).size > 0) return false;
-      this._unreadable.delete(id);
-      return true;
-    } catch { return false; }
+    let stored = null;
+    try { stored = (await this._readStates(id)).size; } catch { /* still no answer */ }
+    if (stored === 0) { this._unreadable.delete(id); return true; }
+    // Gone from the map: the project is being opened again right now.
+    if (this._unreadable.has(id)) {
+      this._unreadable.set(id, stored !== null);
+      this._notifyStatus();
+    }
+    return false;
+  }
+
+  /**
+   * Report a write without an answer as not stored; `_settle` takes that back.
+   * @returns {() => void} call it once the write has ended
+   * @private
+   */
+  _watchWrite(id) {
+    const timer = setTimeout(() => {
+      if (this._unstored.get(id)?.size) this._setFailure(`modules:${id}`, true);
+    }, this._limit);
+    /** @type {any} */ (timer).unref?.(); // node: do not keep the test run alive
+    return () => clearTimeout(timer);
   }
 
   /** @private */
@@ -623,8 +668,10 @@ export class LocalAdapter extends StorageAdapter {
       if (!batch) continue;
       this._announceModules(id, batch);
       const done = new Promise((resolve) => {
-        const settled = (err) => { this._settle(id, batch, err); resolve(undefined); };
+        const ended = this._watchWrite(id);
+        const settled = (err) => { ended(); this._settle(id, batch, err); resolve(undefined); };
         if (this._idb.idbBatchSync(id, batch, settled)) return;
+        ended();
         this._requeue(id, batch); // not open yet: the async flush() can retry
         resolve(undefined);
       });
@@ -640,8 +687,11 @@ export class LocalAdapter extends StorageAdapter {
     this._changeRegistry(`delete:${id}`, (list) => list.filter((p) => p.id !== id));
     const prefix = this._pp(id);
     for (const k of storageKeys()) if (k.startsWith(prefix)) localStorage.removeItem(k);
-    try { await this._idb.idbDeleteAllForProject(id); }
-    catch (err) { console.error('[LocalAdapter] IDB delete failed', err); }
+    try {
+      await this._idb.openDB();
+      // That may have taken long: another tab may have kept the project.
+      if (!this._registry().some((p) => p.id === id)) await this._idb.idbDeleteAllForProject(id);
+    } catch (err) { console.error('[LocalAdapter] IDB delete failed', err); }
   }
 
   /** @override */

@@ -66,6 +66,8 @@ export const CHART_TYPES = Object.freeze({
  * @property {boolean} signalLow  C⁻ über h
  */
 
+/** @typedef {EwmaPoint|CusumPoint} Point */
+
 /**
  * Grund, warum nicht gerechnet wurde (i18n-Schlüssel des Moduls).
  * @typedef {'errCompute'} Reason
@@ -265,7 +267,7 @@ export function resultOf(analysis, model) {
  * Je verwertetem Wert eine Zeile in Datenfolge: EWMA `{ ewma, ucl, lcl,
  * signal }`, CUSUM `{ cPlus, cMinus, signalHigh, signalLow }`.
  * @param {Analysis|null} analysis
- * @returns {Array<EwmaPoint|CusumPoint>} leer ohne Ergebnis oder bei Fehler
+ * @returns {Point[]} leer ohne Ergebnis oder bei Fehler
  */
 export function pointsOf(analysis) {
   if (analysis?.status !== 'ok') return [];

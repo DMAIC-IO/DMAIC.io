@@ -148,16 +148,6 @@
       "id": "Die id des Konzepts.",
       "complete": "true, wenn jeder Parameter mit Ausprägungen gewählt ist.",
       "conflicts": "Die unverträglichen Paare innerhalb des Konzepts in Kastenreihenfolge."
-    },
-    "AgentRead": {
-      "parameters": "Die Parameter mit ihren Ausprägungen, in Kastenreihenfolge.",
-      "optionIds": "Die ids aller Ausprägungen in Kastenreihenfolge.",
-      "conflicts": "Die unverträglichen Paare von Ausprägungen.",
-      "concepts": "Die Konzepte mit ihren Wahlen.",
-      "combinationCount": "Alle Kombinationen aus je einer Ausprägung pro Parameter.",
-      "consistentCount": "Die Kombinationen ohne unverträgliches Paar.",
-      "consistentExact": "false, wenn consistentCount nur eine Untergrenze ist.",
-      "conceptChecks": "Je Konzept: id, complete und conflicts."
     }
   }
 }

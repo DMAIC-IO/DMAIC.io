@@ -74,6 +74,20 @@
     "Violation": {
       "index": "Der verletzende Punkt, gezählt ab 0 über die verwerteten Punkte (nach dem Aussortieren leerer Zeilen), nicht über die Zeilen des Arbeitsblatts.",
       "ruleId": "Die verletzte Regel: 1, 2, 3, 5 oder 6 (Bedeutung bei den angehakten Regeln)."
+    },
+    "Analysis": {
+      "result": "Das ungerundete Ergebnis des Kartentyps: die gezeichneten Werte, Mittellinie, Grenzen und σ; Grenzen und σ stehen als Liste je Punkt, wenn sie wechseln.",
+      "ct": "Die Beschreibung des Kartentyps, mit dem gerechnet wurde.",
+      "violations": "Die Regelverletzungen nach den angehakten Regeln. Ein Paar aus Punkt und Regel kann mehrfach vorkommen; ohne Doppelte stehen sie im Ergebnis.",
+      "n": "Die Stichprobenumfänge: bei p und u einer je Punkt, bei np der eine für alle Punkte, bei c leer.",
+      "valid": "Die Zahl der verwerteten Punkte."
+    },
+    "Point": {
+      "value": "Der gezeichnete Wert des Punkts: Anteil (p), Anzahl (np, c) oder Fehler je Einheit (u).",
+      "n": "Der Stichprobenumfang des Punkts; leer bei der c-Karte.",
+      "ucl": "Die obere Eingriffsgrenze an diesem Punkt.",
+      "lcl": "Die untere Eingriffsgrenze an diesem Punkt.",
+      "signal": "Wahr, wenn der Punkt mindestens eine der angehakten Regeln verletzt."
     }
   }
 }

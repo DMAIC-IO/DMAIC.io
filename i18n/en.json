@@ -62,6 +62,7 @@
     },
     "storage": {
       "notSaved": "Changes are not being saved: the browser storage is full or unavailable. Please export the project before you close this page.",
+      "restorable": "The browser storage did not answer when the project was opened, so saved content is missing. It can be read again now. Loading it discards the changes you have made since opening; please export them first if you need them.",
       "changed": "This project was saved in another tab. Changes in this tab are no longer being saved.",
       "deleted": "This project was deleted in another tab. Changes in this tab are no longer being saved.",
       "reload": "Load saved version",
@@ -345,6 +346,7 @@
       "new": "new",
       "started": "started",
       "done": "completed",
+      "newerProgress": "Your learning progress was saved by a newer version of the app. This version cannot show it and does not save new progress. The saved progress is kept.",
       "prerequisite": "Prerequisite: {lessons}",
       "stepOf": "Step {current} of {total}",
       "prev": "Back",

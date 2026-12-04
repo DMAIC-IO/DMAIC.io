@@ -2,7 +2,7 @@
  * Tests for js/core/idb-store.js on real IndexedDB. Browser runner only.
  */
 import { suite, test, assertEqual, assertTrue } from '../test-utils.js';
-import { openDB, idbPut, idbGet, idbGetAllForProject, idbDeleteAllForProject } from '../../js/core/idb-store.js';
+import { openDB, idbPut, idbGet, idbGetAllForProject, idbDeleteAllForProject, idbReplaceProjects } from '../../js/core/idb-store.js';
 
 suite('idb-store', () => {
   test('a read without an answer fails instead of waiting forever', async () => {
@@ -16,6 +16,27 @@ suite('idb-store', () => {
       ]);
     } catch (err) { error = err; } finally { IDBObjectStore.prototype.openCursor = real; }
     assertTrue(error instanceof Error, 'read hangs');
+  });
+
+  test('replacing projects without an answer fails and changes nothing, also later', async () => {
+    await idbPut('idb-test', 'i1', { text: 'kept' });
+    // Another tab's transaction that does not end keeps the store locked.
+    const store = (await openDB()).transaction('moduleStates', 'readwrite').objectStore('moduleStates');
+    let locked = true;
+    const keepAlive = () => { store.count().onsuccess = () => { if (locked) keepAlive(); }; };
+    keepAlive();
+    let error = null;
+    let committed = false;
+    try {
+      await Promise.race([
+        idbReplaceProjects(new Map([['idb-test', { i1: { text: 'new' } }]]), () => { committed = true; }, 30),
+        new Promise((resolve) => { setTimeout(resolve, 1000); }),
+      ]);
+    } catch (err) { error = err; } finally { locked = false; }
+    assertTrue(error instanceof Error, 'import hangs');
+    assertEqual(/** @type {any} */ (await idbGet('idb-test', 'i1')).text, 'kept');
+    assertEqual(committed, false);
+    await idbDeleteAllForProject('idb-test');
   });
 
   test('a newer app version can upgrade the database while this tab is open', async () => {

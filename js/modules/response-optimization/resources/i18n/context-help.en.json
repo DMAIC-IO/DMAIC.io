@@ -74,7 +74,7 @@
       "help": "The selectable models as references with id, name and owning instance, without coefficients; read a model in the instance that saved it. Setting a specification takes these ids as the model."
     },
     "effectiveSpecs": {
-      "help": "The effective specification per selectable model: the stored values, completed by values from the model data. Optimising computes with these specifications."
+      "help": "The effective specification per selectable model, stored under the model id: the stored values, completed by values from the model data. Optimising computes with these specifications."
     },
     "missingModels": {
       "help": "Ids of stored specifications without a model (the owning instance was deleted or no longer has the model). Empty while an owner is still unread."

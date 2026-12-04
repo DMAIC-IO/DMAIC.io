@@ -13,7 +13,7 @@ import { renderInlineMath } from '../../core/katex-loader.js';
 import { COURSES, findLesson, quizIds } from './courses/index.js';
 import { emptyStepCounts, mergeCounts, isGateOpen, gateHint } from './gates.js';
 import { mergeSummary } from './populations.js';
-import { emptyLesson, loadLesson, saveLesson, resetLesson as clearStoredLesson, lessonStatus } from './progress-store.js';
+import { emptyLesson, loadLesson, saveLesson, resetLesson as clearStoredLesson, lessonStatus, hasNewerProgress } from './progress-store.js';
 import { WIDGETS } from './widgets/index.js';
 
 /**
@@ -55,6 +55,7 @@ export function lessonViewData(t, i18n, dialog) {
 
     // ---------- overview ----------
 
+    isProgressNewer() { return hasNewerProgress(); },
     courses() {
       const lang = this.lang();
       return COURSES.map((course) => ({

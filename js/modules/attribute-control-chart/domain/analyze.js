@@ -8,6 +8,48 @@
 import { getAttributeChartType, evaluateAttributeRules } from '../../../engines/attribute-control-chart-engine.js';
 import { finiteOrNull, zipPoints } from '../../../core/agent/agent-results.js';
 
+/**
+ * A violated rule at a point.
+ * @typedef {object} Violation
+ * @property {number} index  point, counted from 0
+ * @property {number} ruleId  the rule
+ */
+
+/**
+ * The raw analysis.
+ * @typedef {object} Analysis
+ * @property {any} result  result of the engine
+ * @property {any} ct  definition of the chart type
+ * @property {Violation[]} violations  violated rules
+ * @property {number[]|number|null} n  sample sizes
+ * @property {number} valid  usable points
+ */
+
+/**
+ * The result as numbers.
+ * @typedef {object} Result
+ * @property {string} chartType  chart type
+ * @property {string} statistic  plotted quantity
+ * @property {number} valid  usable points
+ * @property {number|null} cl  center line
+ * @property {number|null} ucl  upper limit, null when it varies per point
+ * @property {number|null} lcl  lower limit, null when it varies per point
+ * @property {number|null} sigma  spread, null when it varies per point
+ * @property {boolean} variableLimits  limits vary per point
+ * @property {Violation[]} violations  violated rules, once per point and rule
+ * @property {number[]} signals  violating points
+ */
+
+/**
+ * A plotted point.
+ * @typedef {object} Point
+ * @property {number|null} value  plotted value
+ * @property {number|null} n  sample size
+ * @property {number|null} ucl  upper limit at this point
+ * @property {number|null} lcl  lower limit at this point
+ * @property {boolean} signal  violates a rule
+ */
+
 /** Raw column → numbers, everything else null (keeps positions for pairing). */
 function numericColumn(readColumn, ref) {
   return readColumn(ref).map(v => (typeof v === 'number' && !isNaN(v)) ? v : null);
@@ -17,7 +59,7 @@ function numericColumn(readColumn, ref) {
  * Run the attribute control chart analysis for a model state.
  * @param {{ chartTypeId: string, defectsRef: object|null, sizeRef: object|null, constantN: number, baselineCount: number|null, enabledRules: readonly number[] }} state
  * @param {(ref: object) => any[]} readColumn - raw worksheet column values
- * @returns {{ result: object, ct: object, violations: Array<{index: number, ruleId: number}>, n: number[]|number|null, valid: number }|null}
+ * @returns {Analysis|null}
  *   null without a defects column, without a size column (p, u), with fewer
  *   than two usable points or when the computation throws (logged)
  */
@@ -111,11 +153,9 @@ const scalar = (v) => (Array.isArray(v) ? null : finiteOrNull(v));
 /**
  * Das Ergebnis als Zahlen: Kartentyp, Größe, verwertete Punkte, Grenzen
  * (`null`, wenn sie je Punkt wechseln), Verletzungen und verletzende Punkte.
- * @param {ReturnType<typeof analyzeState>} analysis
+ * @param {Analysis|null} analysis
  * @param {string} chartTypeId
- * @returns {{ chartType: string, statistic: string, valid: number, cl: number|null, ucl: number|null,
- *   lcl: number|null, sigma: number|null, variableLimits: boolean,
- *   violations: { index: number, ruleId: number }[], signals: number[] }|null}
+ * @returns {Result|null}
  */
 export function resultOf(analysis, chartTypeId) {
   if (!analysis?.result) return null;
@@ -137,12 +177,12 @@ export function resultOf(analysis, chartTypeId) {
 
 /**
  * Je gezeichnetem Punkt eine Zeile `{ value, n, ucl, lcl, signal }`.
- * @param {ReturnType<typeof analyzeState>} analysis
- * @returns {object[]}
+ * @param {Analysis|null} analysis
+ * @returns {Point[]}
  */
 export function pointsOf(analysis) {
   if (!analysis?.result) return [];
   const r = analysis.result;
-  return zipPoints({ value: r.values, n: analysis.n, ucl: r.ucl, lcl: r.lcl },
-    { signal: signalIndices(analysis.violations) }).rows;
+  return /** @type {Point[]} */ (zipPoints({ value: r.values, n: analysis.n, ucl: r.ucl, lcl: r.lcl },
+    { signal: signalIndices(analysis.violations) }).rows);
 }

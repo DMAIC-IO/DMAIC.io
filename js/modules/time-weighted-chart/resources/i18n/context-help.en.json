@@ -78,13 +78,11 @@
       "signalsHigh": "CUSUM only: the numbers of the points at which the upper sum C⁺ = max(0, x − target − k + previous C⁺) is greater than h, that is signals upward. The numbers count the used numbers from 0, not the worksheet rows. The tile “Signals” counts these together with the downward signals.",
       "signalsLow": "CUSUM only: the numbers of the points at which the lower sum C⁻ = max(0, target − x − k + previous C⁻) is greater than h, that is signals downward. The numbers count the used numbers from 0, not the worksheet rows. The tile “Signals” counts these together with the upward signals."
     },
-    "EwmaPoint": {
+    "Point": {
       "ewma": "The EWMA value z of the point, zᵢ = λ·xᵢ + (1 − λ)·zᵢ₋₁ with z₀ = target; it is plotted as such. Missing when it is not finite.",
       "ucl": "The upper limit at this point, target + L·σ_zᵢ; it widens at first and approaches target + L·σ_z. Missing when it is not finite.",
       "lcl": "The lower limit at this point, target − L·σ_zᵢ. Missing when it is not finite.",
-      "signal": "True when the EWMA value lies strictly outside the limits of this point."
-    },
-    "CusumPoint": {
+      "signal": "True when the EWMA value lies strictly outside the limits of this point.",
       "cPlus": "The upper sum C⁺ of the point, max(0, x − target − k + previous C⁺), starting at 0; it is plotted as such in the upper sub-chart. Missing when it is not finite.",
       "cMinus": "The lower sum C⁻ of the point, max(0, target − x − k + previous C⁻), starting at 0; it is plotted as such in the lower sub-chart. Missing when it is not finite.",
       "signalHigh": "True when C⁺ is greater than h at this point (signal upward).",

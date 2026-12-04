@@ -190,7 +190,7 @@ export class State extends defineModel({
      * @param {Source} _src
      * @param {any} d
      * @this {import('./model.types.js').StateModel}
-     * @returns {Record<string, Spec>}
+     * @returns {Object<string, Spec>}
      */
     effectiveSpecs(_src, d) {
       /** @type {Record<string, Spec>} */

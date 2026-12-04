@@ -78,13 +78,11 @@
       "signalsHigh": "Nur CUSUM: die Nummern der Punkte, an denen die obere Summe C⁺ = max(0, x − Ziel − k + C⁺ des Vorpunkts) größer als h ist, also Signale nach oben. Die Nummern zählen die verwerteten Zahlen ab 0, nicht die Zeilen des Arbeitsblatts. Die Kachel „Signale“ zählt diese und die Signale nach unten zusammen.",
       "signalsLow": "Nur CUSUM: die Nummern der Punkte, an denen die untere Summe C⁻ = max(0, Ziel − x − k + C⁻ des Vorpunkts) größer als h ist, also Signale nach unten. Die Nummern zählen die verwerteten Zahlen ab 0, nicht die Zeilen des Arbeitsblatts. Die Kachel „Signale“ zählt diese und die Signale nach oben zusammen."
     },
-    "EwmaPoint": {
+    "Point": {
       "ewma": "Der EWMA-Wert z des Punkts, zᵢ = λ·xᵢ + (1 − λ)·zᵢ₋₁ mit z₀ = Ziel; so wird er gezeichnet. Leer, wenn er nicht endlich ist.",
       "ucl": "Die obere Grenze an diesem Punkt, Ziel + L·σ_zᵢ; sie weitet sich anfangs und nähert sich Ziel + L·σ_z. Leer, wenn sie nicht endlich ist.",
       "lcl": "Die untere Grenze an diesem Punkt, Ziel − L·σ_zᵢ. Leer, wenn sie nicht endlich ist.",
-      "signal": "Wahr, wenn der EWMA-Wert strikt außerhalb der Grenzen dieses Punkts liegt."
-    },
-    "CusumPoint": {
+      "signal": "Wahr, wenn der EWMA-Wert strikt außerhalb der Grenzen dieses Punkts liegt.",
       "cPlus": "Die obere Summe C⁺ des Punkts, max(0, x − Ziel − k + C⁺ des Vorpunkts), beginnend bei 0; so wird sie in der oberen Teilkarte gezeichnet. Leer, wenn sie nicht endlich ist.",
       "cMinus": "Die untere Summe C⁻ des Punkts, max(0, Ziel − x − k + C⁻ des Vorpunkts), beginnend bei 0; so wird sie in der unteren Teilkarte gezeichnet. Leer, wenn sie nicht endlich ist.",
       "signalHigh": "Wahr, wenn C⁺ an diesem Punkt größer als h ist (Signal nach oben).",

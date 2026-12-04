@@ -62,6 +62,7 @@
     },
     "storage": {
       "notSaved": "Änderungen werden nicht gespeichert: Der Browserspeicher ist voll oder nicht verfügbar. Bitte exportieren Sie das Projekt, bevor Sie diese Seite schließen.",
+      "restorable": "Beim Öffnen des Projekts hat der Browserspeicher nicht geantwortet, deshalb fehlen gespeicherte Inhalte. Sie sind jetzt wieder lesbar. Beim Laden gehen die Änderungen verloren, die Sie seit dem Öffnen gemacht haben; bitte exportieren Sie sie bei Bedarf vorher.",
       "changed": "Dieses Projekt wurde in einem anderen Tab gespeichert. Änderungen in diesem Tab werden nicht mehr gespeichert.",
       "deleted": "Dieses Projekt wurde in einem anderen Tab gelöscht. Änderungen in diesem Tab werden nicht mehr gespeichert.",
       "reload": "Gespeicherten Stand laden",
@@ -345,6 +346,7 @@
       "new": "neu",
       "started": "begonnen",
       "done": "abgeschlossen",
+      "newerProgress": "Der Lernfortschritt wurde mit einer neueren Version der App gespeichert. Diese Version kann ihn nicht anzeigen und speichert keinen neuen Fortschritt. Der gespeicherte Stand bleibt erhalten.",
       "prerequisite": "Voraussetzung: {lessons}",
       "stepOf": "Schritt {current} von {total}",
       "prev": "Zurück",

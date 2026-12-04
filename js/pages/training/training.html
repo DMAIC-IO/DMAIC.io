@@ -14,6 +14,9 @@
   </header>
   <template x-if="isOverview()">
     <div class="training-area__content training-course">
+      <template x-if="isProgressNewer()">
+        <p class="training-lesson__note" role="status" data-training-newer x-text="t('course.newerProgress')"></p>
+      </template>
       <template x-for="c in courses()" :key="c.id">
         <article class="training-course__card">
           <h3 x-text="c.title"></h3>

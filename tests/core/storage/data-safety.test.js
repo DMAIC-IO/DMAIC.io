@@ -905,3 +905,105 @@ suite('Changing the project while something else is running', () => {
     assertEqual(other.sm.hasSecondVersion(), false);
   });
 });
+
+suite('IndexedDB stops answering', () => {
+  let db; let tab; let first;
+  const never = () => new Promise(() => {});
+  /** Whether the promise settles although the storage hangs. */
+  const ends = (promise) => Promise.race([
+    Promise.resolve(promise).then(() => true),
+    new Promise((resolve) => { setTimeout(() => resolve(false), 500); }),
+  ]);
+
+  beforeEach(async () => {
+    clear();
+    db = memoryIdb();
+    tab = await openTab(db);
+    tab.sm._writeLimit = 20;
+    tab.adapter._limit = 20;
+    first = tab.sm.getActiveProjectId();
+    tab.sm.setModuleState('i1', { text: 'stored' });
+    tab.sm.save();
+    await tab.sm.flushNow();
+  });
+  afterEach(clear);
+
+  test('a hanging write is reported, closing the page asks, until it is stored', async () => {
+    const release = holdBack(tab.adapter._idb, 'idbBatch');
+    tab.sm.setModuleState('i1', { text: 'edited' });
+    assertEqual(tab.sm.getStorageStatus().unsaved, false);
+    await new Promise((resolve) => { setTimeout(resolve, 40); });
+    assertEqual(tab.sm.getStorageStatus().unsaved, true);
+    assertEqual(tab.sm.hasUnsavedEdits(), true);
+    release();
+    await tab.sm.flushNow();
+    assertEqual(tab.sm.getStorageStatus().unsaved, false);
+    assertDeepEqual(db.states.get(first).get('i1'), { text: 'edited' });
+  });
+
+  test('exporting all projects goes on and holds the edit that is not stored', async () => {
+    tab.adapter._idb.idbBatch = never;
+    tab.sm.setModuleState('i1', { text: 'edited' });
+    let json = null;
+    assertTrue(await ends(tab.sm.exportAllJSON().then((text) => { json = text; })), 'export hangs');
+    assertDeepEqual(JSON.parse(json).projects[0].moduleStates, { i1: { text: 'edited' } });
+  });
+
+  test('an import whose data is stored ends although an older write hangs', async () => {
+    tab.adapter._idb.idbBatch = never;
+    tab.sm.setModuleState('i1', { text: 'edited' });
+    assertTrue(await ends(tab.sm.importJSON(fileWith('file'))), 'import hangs');
+    assertDeepEqual(db.states.get(first).get('i1'), { text: 'file' });
+  });
+
+  test('deleting a project goes on', async () => {
+    tab.sm.createProject('Second');
+    tab.adapter._idb.idbDeleteAllForProject = never;
+    assertTrue(await ends(tab.sm.deleteProject(first)), 'deletion hangs');
+    assertDeepEqual(tab.sm.getProjects().map((p) => p.name), ['Second']);
+  });
+
+  test('a late deletion spares a project another tab kept in the meantime', async () => {
+    const other = await openTab(db);
+    tab.sm.createProject('Second');
+    const release = holdBack(tab.adapter._idb, 'openDB');
+    await tab.sm.deleteProject(first);
+    await other.sm.keepThisVersion();
+    release();
+    await moment();
+    assertDeepEqual(db.states.get(first)?.get('i1'), { text: 'stored' });
+  });
+
+  test('the app starts although the database does not open', async () => {
+    const adapter = new LocalAdapter(PREFIX, { ...db.api, openDB: never });
+    adapter._limit = 20;
+    assertTrue(await ends(adapter.ready()), 'start hangs');
+  });
+
+  test('after a read without an answer, the next one gives up sooner, until one succeeds', async () => {
+    const limits = [];
+    const { idbGetAllForProject } = tab.adapter._idb;
+    tab.adapter._idb.idbGetAllForProject = async (id, limit) => { limits.push(limit); return idbGetAllForProject(id); };
+    db.fail = true;
+    await tab.adapter.exportProjectDocs([first]);
+    db.fail = false;
+    await tab.adapter.exportProjectDocs([first, first]);
+    assertDeepEqual(limits, [undefined, 3000, undefined]);
+  });
+
+  test('a project opened empty can be loaded once the storage answers again', async () => {
+    db.fail = true;
+    const late = await openTab(db);
+    late.sm.setModuleState('i1', { text: '' }); // the workspace writes what opened empty
+    await late.sm.retrySaving();
+    assertEqual(late.sm.getStorageStatus().restorable, false);
+    db.fail = false;
+    await late.sm.retrySaving();
+    assertEqual(late.sm.getStorageStatus().restorable, true);
+    assertEqual(late.events.at(-1).restorable, true);
+    assertDeepEqual(db.states.get(first).get('i1'), { text: 'stored' });
+    late.sm.prepareReload();
+    assertEqual(late.sm.hasUnsavedEdits(), false);
+    assertDeepEqual((await openTab(db)).sm.getModuleState('i1'), { text: 'stored' });
+  });
+});

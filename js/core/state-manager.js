@@ -50,7 +50,7 @@ const GLOBAL_PREFIX = `dmike_v${stripPatch(VERSION)}_`;
 const AUTOSAVE_DELAY = 2000;      // debounce for localStorage-backed top-level state
 const IDB_FLUSH_DELAY = 500;      // debounce for IDB write-behind of module states
 const RETRY_DELAY = 10000;        // next attempt after a failed save
-const WRITE_LIMIT = 15000;        // longest wait for pending writes on a project change
+const WRITE_LIMIT = 15000;        // longest wait for pending writes inside an operation
 
 const copy = (value) => JSON.parse(JSON.stringify(value));
 
@@ -140,8 +140,8 @@ export class StateManager {
     this._settingsFailed = false;
     /** Project status as this tab knows it; counts while another tab's version is stored. */
     this._knownStatus = 'active';
-    /** @type {{ unsaved: boolean, conflict: null|'changed'|'deleted' }} last reported */
-    this._storageStatus = { unsaved: false, conflict: null };
+    /** @type {{ unsaved: boolean, conflict: null|'changed'|'deleted', restorable: boolean }} last reported */
+    this._storageStatus = { unsaved: false, conflict: null, restorable: false };
     this._retryTimer = null;
     this._reloading = false;
     /** True until the first project is open: the defaults must not be stored over it. */
@@ -169,6 +169,19 @@ export class StateManager {
     const result = this._operations.then(operation);
     this._operations = result.catch(() => {}); // an error must not stop the next one
     return result;
+  }
+
+  /**
+   * Wait for a write inside an operation, but not for one that hangs: it must
+   * not block this and all later operations. What is not stored stays in memory.
+   * @param {Promise<unknown>} writing
+   * @returns {Promise<void>}
+   * @private
+   */
+  async _withinLimit(writing) {
+    let timer;
+    const limit = new Promise((resolve) => { timer = setTimeout(resolve, this._writeLimit); });
+    try { await Promise.race([writing, limit]); } finally { clearTimeout(timer); }
   }
 
   // ─── Default State ──────────────────────────────────────────
@@ -503,13 +516,15 @@ export class StateManager {
   // ─── When saving does not work ──────────────────────────────
 
   /**
-   * @returns {{ unsaved: boolean, conflict: null|'changed'|'deleted' }}
+   * @returns {{ unsaved: boolean, conflict: null|'changed'|'deleted', restorable: boolean }}
    *   unsaved: the browser does not store changes; conflict: another tab
-   *   changed or deleted the open project, this tab no longer writes it
+   *   changed or deleted the open project, this tab no longer writes it;
+   *   restorable: the open project lacks its stored module states, and a
+   *   reload would show them
    */
   getStorageStatus() {
-    const { failing, conflict } = this._adapter.getStatus?.(this._projectId) ?? { failing: false, conflict: null };
-    return { unsaved: failing || this._settingsFailed, conflict };
+    const { failing, conflict, restorable = false } = this._adapter.getStatus?.(this._projectId) ?? { failing: false, conflict: null };
+    return { unsaved: failing || this._settingsFailed, conflict, restorable };
   }
 
   /** Emit `storage:status` on a change and keep retrying while saving fails. @private */
@@ -523,7 +538,7 @@ export class StateManager {
       /** @type {any} */ (this._retryTimer).unref?.(); // node: do not keep the test run alive
     }
     const last = this._storageStatus;
-    if (status.unsaved === last.unsaved && status.conflict === last.conflict) return;
+    if (status.unsaved === last.unsaved && status.conflict === last.conflict && status.restorable === last.restorable) return;
     this._storageStatus = status;
     this._eventBus.emit('storage:status', status);
   }
@@ -565,7 +580,7 @@ export class StateManager {
 
   /** @private */
   async _keepThisVersion() {
-    await this._adapter.retry?.(); // may find that nothing stored is missing
+    await this._withinLimit(this._adapter.retry?.()); // may find that nothing stored is missing
     if (this._adapter.isPartlyLoaded?.(this._projectId)) {
       throw Object.assign(new Error('Project only partly loaded'), { code: 'partlyLoaded' });
     }
@@ -774,7 +789,7 @@ export class StateManager {
   async _persistAdoptedModels(projectId, adopted) {
     const states = /** @type {any} */ (adopted.doc).moduleStates || {};
     for (const id of adopted.changed) this._adapter.putModule(projectId, id, states[id]);
-    await this._adapter.flush();
+    await this._withinLimit(this._adapter.flush());
     this._adapter.saveProjectMeta(projectId, this._projectDoc(adopted.doc));
   }
 
@@ -935,7 +950,7 @@ export class StateManager {
 
     // Adapter removes per-project storage (localStorage + IDB) and the
     // registry entry, and drains its pending writes for this project.
-    await this._adapter.deleteProject(projectId);
+    await this._withinLimit(this._adapter.deleteProject(projectId));
 
     return true;
   }
@@ -994,7 +1009,7 @@ export class StateManager {
 
   /** @private */
   async _exportAllJSON() {
-    await this.flushNow();
+    await this._withinLimit(this.flushNow());
     // The export reads the top-level state back from the adapter, not from
     // memory — a change still waiting in the save debounce would be missing.
     this.saveNow();
@@ -1146,11 +1161,7 @@ export class StateManager {
       const id = this.getProjects().some((p) => p.id === projectId) ? projectId : this._findActiveProject();
       if (id === this._projectId) return;
       this.save();
-      // A write that hangs must not block the change: what is not stored stays
-      // in memory (leaveProject).
-      let timer;
-      await Promise.race([this.flushNow(), new Promise((resolve) => { timer = setTimeout(resolve, this._writeLimit); })]);
-      clearTimeout(timer);
+      await this._withinLimit(this.flushNow());
       await this._open(id, () => this._leaveFor(id));
     });
   }
@@ -1282,7 +1293,7 @@ export class StateManager {
     this._moduleCache = new Map(Object.entries(moduleStates));
 
     this.save();
-    await this.flushNow();
+    await this._withinLimit(this.flushNow());
     this._eventBus.emit('project:imported', { data });
   }
 

@@ -3,7 +3,7 @@
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import {
-  STORAGE_KEY, SCHEMA, emptyLesson, loadLesson, saveLesson, resetLesson, lessonStatus,
+  STORAGE_KEY, SCHEMA, emptyLesson, loadLesson, saveLesson, resetLesson, lessonStatus, hasNewerProgress,
 } from '../../../js/pages/training/progress-store.js';
 
 /** In-memory storage double. */
@@ -72,6 +72,15 @@ suite('progress store', () => {
       resetLesson('a', s);
       assertEqual(s.getItem(STORAGE_KEY), text);
     }
+  });
+
+  test('tells when a newer app version stored the progress', () => {
+    const stored = (text) => hasNewerProgress(memoryStorage(text ? { [STORAGE_KEY]: text } : {}));
+    assertEqual(stored(JSON.stringify({ schema: SCHEMA + 1, courses: [] })), true);
+    assertEqual(stored(JSON.stringify({ schema: SCHEMA, lessons: {} })), false);
+    assertEqual(stored('{'), false);
+    assertEqual(stored(null), false);
+    assertEqual(hasNewerProgress(throwingStorage()), false);
   });
 
   test('survives a throwing storage', () => {

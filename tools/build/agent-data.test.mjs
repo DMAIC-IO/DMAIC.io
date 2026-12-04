@@ -8,7 +8,8 @@ import { collectAgentData, renderAgentRegistryModule, readDerivedReturns } from 
 import { readHelpTables, lookup, helpExists, helpKeys, STRUCTURE_JARGON } from './agent-report.mjs';
 import { ANCHORED_PAGES } from './anchor-coverage.mjs';
 import { helpKeysInTemplates, helpKeysInPage, helpKeysInScripts, helpKeysInSharedSources,
-  BOUND_HELP_KEY_FAMILIES, typedefHelpSuffixes } from './help-anchors.mjs';
+  BOUND_HELP_KEY_FAMILIES, anchorKeysOf, typedefHelpSuffixes } from './help-anchors.mjs';
+import { TYPE_TEXT_EXEMPTIONS } from './type-text-exemptions.mjs';
 import { CONVERTED_MODULES } from './converted-modules.mjs';
 import { readViewmodelCommands } from './module-gates.mjs';
 
@@ -200,6 +201,27 @@ test('i18n-Tor: jede Aktion, jeder Parameter und jedes Feld eines freigegebenen 
     }
   }
   assert.deepEqual(missing, [], `fehlende i18n-Schlüssel:\n${missing.join('\n')}`);
+});
+
+test('i18n gate: every text under types.* belongs to a result key or a help anchor', async () => {
+  // An unused text mostly means that the generator cannot resolve the type of a
+  // derived field: the agent then gets the field without its keys.
+  const appDir = join(import.meta.dirname, '..', '..');
+  const { modules } = await collectAgentData(appDir);
+  const unused = new Set();
+  const leaves = (node, path) => (typeof node === 'string' ? [path]
+    : Object.entries(node).flatMap(([key, child]) => leaves(child, `${path}.${key}`)));
+  for (const [id, entry] of Object.entries(modules)) {
+    const file = join(appDir, 'js', 'modules', id, 'resources', 'i18n', 'context-help.de.json');
+    const types = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).types ?? {} : {};
+    const used = new Set([...typedefHelpSuffixes(entry).map((s) => `modules.${id}.${s}`), ...await anchorKeysOf(appDir, id)]);
+    for (const [type, texts] of Object.entries(types)) {
+      if (leaves(texts, `modules.${id}.types.${type}`).some((key) => !used.has(key))) unused.add(`${id}: ${type}`);
+    }
+  }
+  const exempt = TYPE_TEXT_EXEMPTIONS.flatMap((e) => e.types.map((type) => `${e.module}: ${type}`));
+  assert.deepEqual([...unused].filter((t) => !exempt.includes(t)), [], 'types with unused texts');
+  assert.deepEqual(exempt.filter((t) => !unused.has(t)), [], 'exemptions no longer needed');
 });
 
 test('i18n-Tor: jeder Anker-Schlüssel (Vorlage, Modul-JS, geteilter Baustein) löst in BEIDEN Sprachdateien auf', async () => {
@@ -513,6 +535,28 @@ export {};
   }
   // A type over several comment lines arrives without the comment's line starts.
   assert.equal(modules.demo.fields.one.keys.ranges.type, 'Array<{ low: number, high: number }>');
+});
+
+test('converted module: a map of a typedef keeps its type, so that the agent sees the map', async () => {
+  const model = MODEL_WITH_COMMAND.replace('export const State = defineModel({', `/**
+ * @typedef {object} Spec
+ * @property {number} lower lower limit
+ */
+export const State = defineModel({
+  derived: {
+    /** @returns {Object<string, Spec>} */
+    specs() { return {}; },
+    /** @returns {Spec|null} */
+    one() { return null; },
+  },`);
+  const root = fixture({}, {
+    'js/modules/demo/module.js': "export default { id: 'demo', load: () => null };",
+    'js/modules/demo/domain/model.js': model,
+    'js/modules/demo/viewmodel/viewmodel.js': VM_WITH_COMPUTED,
+  });
+  const { fields } = (await collectAgentData(root, { converted: ['demo'] })).modules.demo;
+  assert.deepEqual([fields.specs.type, fields.specs.keysOf], ['Object<string, Spec>', 'Spec']);
+  assert.deepEqual([fields.one.type, fields.one.keysOf], ['object|null', 'Spec']);
 });
 
 const MODEL_WITH_DERIVED = `import { defineModel, number } from '${CORE_MODEL_URL}';

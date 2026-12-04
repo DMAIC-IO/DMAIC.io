@@ -22,8 +22,8 @@ const DB_NAME = `dmike_v${stripPatch(VERSION)}`;
 const DB_VERSION = 1;
 const STORE = 'moduleStates';
 const KEY_SEP = '::';
-/** A read that gets no answer for this long has failed. */
-const READ_LIMIT = 15000;
+/** An operation that gets no answer for this long has failed. */
+export const ANSWER_LIMIT = 15000;
 
 let _dbPromise = null;
 /**
@@ -235,17 +235,29 @@ export function idbBatchSync(projectId, batch, onSettled) {
  * @param {number} [limit] longest wait for the next answer, in ms
  * @returns {Promise<Map<string, object>>} instanceId → state
  */
-export async function idbGetAllForProject(projectId, limit = READ_LIMIT) {
+export function idbGetAllForProject(projectId, limit = ANSWER_LIMIT) {
+  return _whileAnswering(limit, (answered) => _readAll(projectId, answered));
+}
+
+/**
+ * Run an operation; reject once IndexedDB gives no answer for `limit` ms.
+ * @template T
+ * @param {number} limit
+ * @param {(answered: () => void) => Promise<T>} run calls `answered` for every answer
+ * @param {() => boolean} [giveUp] called before rejecting; false: go on waiting
+ * @returns {Promise<T>}
+ */
+async function _whileAnswering(limit, run, giveUp = () => true) {
   let timer;
   let fail;
   const stalled = new Promise((_, reject) => { fail = reject; });
   const answered = () => {
     clearTimeout(timer);
-    timer = setTimeout(() => fail(new Error('IndexedDB does not answer')), limit);
+    timer = setTimeout(() => { if (giveUp()) fail(new Error('IndexedDB does not answer')); }, limit);
   };
   answered();
   try {
-    return await Promise.race([_readAll(projectId, answered), stalled]);
+    return await Promise.race([run(answered), stalled]);
   } finally { clearTimeout(timer); }
 }
 
@@ -302,11 +314,37 @@ export async function idbDeleteAllForProject(projectId) {
  * @param {Map<string, Record<string, object>>} projects projectId → instanceId → state
  * @param {() => void} beforeCommit runs synchronously once every write was
  *   accepted; if it throws, the transaction is rolled back
- * @returns {Promise<void>} rejects when nothing was changed
+ * @param {number} [limit] longest wait for the next answer, in ms
+ * @returns {Promise<void>} rejects when nothing was changed, also when IndexedDB
+ *   stops answering: the transaction is taken back then
  */
-export async function idbReplaceProjects(projects, beforeCommit) {
-  const db = await openDB();
-  const tx = db.transaction(STORE, 'readwrite');
+export function idbReplaceProjects(projects, beforeCommit, limit = ANSWER_LIMIT) {
+  /** @type {IDBTransaction|null} */
+  let tx = null;
+  let givenUp = false;
+  const begin = (db) => {
+    if (givenUp) throw new Error('IndexedDB opened too late');
+    tx = db.transaction(STORE, 'readwrite');
+    return tx;
+  };
+  return _whileAnswering(limit, (answered) => _replaceAll(projects, beforeCommit, begin, answered), () => {
+    // A transaction that is already committing cannot be taken back: only its
+    // own end tells whether the data is stored.
+    try { tx?.abort(); } catch { return false; }
+    givenUp = true;
+    return true;
+  });
+}
+
+/**
+ * @param {Map<string, Record<string, object>>} projects
+ * @param {() => void} beforeCommit
+ * @param {(db: IDBDatabase) => IDBTransaction} begin
+ * @param {() => void} answered called for every accepted write
+ * @returns {Promise<void>}
+ */
+async function _replaceAll(projects, beforeCommit, begin, answered) {
+  const tx = begin(await openDB());
   const store = tx.objectStore(STORE);
   return new Promise((resolve, reject) => {
     let failure = null;
@@ -320,6 +358,7 @@ export async function idbReplaceProjects(projects, beforeCommit) {
         last = store.delete(IDBKeyRange.bound(prefix, `${prefix}\uffff`, false, false));
         for (const [instanceId, state] of Object.entries(states)) {
           last = store.put(state, _key(projectId, instanceId));
+          last.onsuccess = answered;
         }
       }
       // Requests finish in order: after the last one, all were accepted.

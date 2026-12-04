@@ -151,25 +151,6 @@ export class I18n {
   }
 
   /**
-   * Return a deep copy of a translation subtree in a given language,
-   * independent of the active language. Keys missing in `lang` are filled
-   * from English. For strings that leave the app in a language other than the active one.
-   * @param {string} key dot-separated path, e.g. 'modules.kano'
-   * @param {string} lang
-   * @returns {Promise<object>}
-   */
-  async section(key, lang) {
-    for (const l of new Set([lang, 'en'])) {
-      if (!this._cache.has(l)) {
-        try { await this.loadLanguage(l); } catch { /* fall back to what is cached */ }
-      }
-    }
-    const en = this._resolve(key, 'en');
-    const own = lang === 'en' ? undefined : this._resolve(key, lang);
-    return JSON.parse(JSON.stringify(mergeTree(mergeTree({}, en), own)));
-  }
-
-  /**
    * Register module translations at runtime.
    * @param {string} moduleId
    * @param {{ de: object, en: object }} translations

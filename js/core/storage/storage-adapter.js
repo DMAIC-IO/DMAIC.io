@@ -69,9 +69,10 @@ export class StorageAdapter {
 
   /**
    * @param {string} _id
-   * @returns {{ failing: boolean, conflict: null|'changed'|'deleted' }}
+   * @returns {{ failing: boolean, conflict: null|'changed'|'deleted', restorable?: boolean }}
    *   failing: something could not be stored; conflict: another tab changed or
-   *   deleted the project, this one no longer writes it
+   *   deleted the project, this one no longer writes it; restorable: the project
+   *   was opened without its module states, and they can be read by now
    */
   getStatus(_id) { return { failing: false, conflict: null }; }
   /**

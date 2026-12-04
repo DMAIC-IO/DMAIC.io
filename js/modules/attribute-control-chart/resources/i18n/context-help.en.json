@@ -74,6 +74,20 @@
     "Violation": {
       "index": "The violating point, counted from 0 over the usable points (after empty rows are dropped), not over the worksheet rows.",
       "ruleId": "The violated rule: 1, 2, 3, 5 or 6 (meaning under the checked rules)."
+    },
+    "Analysis": {
+      "result": "The unrounded result of the chart type: the plotted values, center line, limits and σ; limits and σ are a list with one entry per point when they vary.",
+      "ct": "The description of the chart type used.",
+      "violations": "The rule violations under the checked rules. A pair of point and rule can occur more than once; the result lists them without duplicates.",
+      "n": "The sample sizes: for p and u one per point, for np the one for all points, empty for c.",
+      "valid": "The number of usable points."
+    },
+    "Point": {
+      "value": "The plotted value of the point: fraction (p), count (np, c) or defects per unit (u).",
+      "n": "The sample size of the point; empty for the c chart.",
+      "ucl": "The upper control limit at this point.",
+      "lcl": "The lower control limit at this point.",
+      "signal": "True when the point violates at least one of the checked rules."
     }
   }
 }

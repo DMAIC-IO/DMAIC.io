@@ -121,7 +121,7 @@ async function convertedEntry(appDir, id) {
  * Hängt den Schlüsselbaum an abgeleitete Felder, deren Methode (`derived` im
  * Model) ein JSDoc-`@returns {T}` trägt. `T` darf
  * eine Typedef derselben Datei oder ein `import('./x.js').T` sein, beide auch
- * mit `|null` und als Liste `T[]`;
+ * mit `|null` und als Liste `T[]`, dazu eine Map `Object<string, T>`;
  * Vereinigungen werden in `typedefKeys` gelöst.
  * @param {{ fields: Record<string, object> }} entry
  * @param {string} text  Quelltext der Datei mit den Methoden
@@ -145,7 +145,9 @@ function attachComputedKeys(entry, text, file, returns) {
       if (keys) entry.fields[name] = { ...field, keysOf: ref.name, keys };
       return;
     }
-    entry.fields[name] = { ...field, ...nestedKeys(sf, type, new Set()) };
+    const nested = nestedKeys(sf, type, new Set());
+    // `keys` describe one entry of a map; only the type says that it is one.
+    entry.fields[name] = { ...field, ...(nested.keys && /\bObject</.test(type) ? { type } : {}), ...nested };
   });
 }
 

@@ -16,8 +16,7 @@ import { CHART_TYPES, inputValues, inputsOf, analyze, resultOf, pointsOf } from 
 import { from0 } from './migrations.js';
 
 /** @typedef {import('./analyze.js').Result} Result */
-/** @typedef {import('./analyze.js').EwmaPoint} EwmaPoint */
-/** @typedef {import('./analyze.js').CusumPoint} CusumPoint */
+/** @typedef {import('./analyze.js').Point} Point */
 
 /** Die Kartentypen (gleich dem Literal im Schema und den Schlüsseln von `CHART_TYPES`). */
 export const CHART_TYPE_IDS = Object.freeze(['ewma', 'cusum']);
@@ -97,7 +96,7 @@ export const State = defineModel({
      *
      * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
      * @this {import('./model.types.js').StateModel}
-     * @returns {Array<EwmaPoint|CusumPoint>}
+     * @returns {Point[]}
      */
     points(src) {
       return pointsOf(analysisOf(this, src));

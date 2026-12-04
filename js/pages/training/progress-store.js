@@ -102,6 +102,16 @@ function writeDocument(storage, doc) {
 }
 
 /**
+ * Whether a newer app version stored the progress: this version can neither
+ * show nor save it. Never throws.
+ * @param {Storage} [storage]
+ * @returns {boolean}
+ */
+export function hasNewerProgress(storage = defaultStorage()) {
+  return Boolean(storage) && readDocument(storage).schema > SCHEMA;
+}
+
+/**
  * Loads the progress of one lesson. Never throws.
  * @param {string} lessonId
  * @param {Storage} [storage]

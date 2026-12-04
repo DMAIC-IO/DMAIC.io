@@ -199,12 +199,5 @@
         "command": "Das Kommando als ein Objekt mit id, parentId und index."
       }
     }
-  },
-  "types": {
-    "OrgNodeStyle": {
-      "bg": "Hintergrundfarbe dieser Position; leer übernimmt den Stil des Organigramms.",
-      "borderColor": "Rahmenfarbe dieser Position; leer übernimmt den Stil des Organigramms.",
-      "borderStyle": "Rahmenstil dieser Position: gestrichelt oder gepunktet; leer, in der Auswahl durchgezogen, übernimmt den Stil des Organigramms."
-    }
   }
 }

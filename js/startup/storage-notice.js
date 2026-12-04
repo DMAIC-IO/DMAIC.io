@@ -26,11 +26,11 @@ export default createStartup({
     const render = () => {
       for (const toast of shown) toast.remove();
       shown = [];
-      const { unsaved, conflict } = stateManager.getStorageStatus();
+      const { unsaved, conflict, restorable } = stateManager.getStorageStatus();
       if (unsaved) {
-        shown.push(notify(t('notSaved'), 'error', 'status.warning', {
+        shown.push(notify(t(restorable ? 'restorable' : 'notSaved'), 'error', 'status.warning', {
           persistent: true,
-          actions: [{ label: i18n.t('app.export'), onClick: () => exportAllProjects({ stateManager, eventBus, i18n, notify }) }],
+          actions: [...(restorable ? [{ label: t('reload'), onClick: reload }] : []), { label: i18n.t('app.export'), onClick: () => exportAllProjects({ stateManager, eventBus, i18n, notify }) }],
         }));
       }
       if (conflict) {

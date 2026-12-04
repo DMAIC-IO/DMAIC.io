@@ -69,14 +69,6 @@
       "titleKey": "Der Übersetzungsschlüssel des Titels; die Oberfläche zeigt ihn in der aktiven Sprache.",
       "noteKey": "Der Übersetzungsschlüssel des Hinweises, oder null ohne Hinweis.",
       "vars": "Die Werte für die Platzhalter in Titel und Hinweis."
-    },
-    "AgentRead": {
-      "selection": "Die gewählten Spalten mit ihrer Rolle und das Blatt, aus dem sie stammen.",
-      "suggestions": "Die zu den Rollen passenden Diagramme in Rangfolge, jeweils mit Titel und Hinweis.",
-      "selectedChartType": "Das gewählte Diagramm, dessen Vorschau rechts steht.",
-      "openTarget": "Das Modul, das openInModule anlegt, oder null, wenn der gewählte Typ nur als Vorschau existiert.",
-      "pickableColumns": "Die Spalten, die setColumns annimmt, jeweils { key, name }; der Schlüssel ist instanceId|sheetId|columnId.",
-      "preview": "Die Diagrammdaten der gezeigten Vorschau: ein Diagramm, mehrere Felder oder keine Vorschau."
     }
   }
 }
