@@ -632,3 +632,36 @@ test('index.dist.html links every stylesheet under js/ (except converted modules
   const missing = walk('js').filter((href) => !linked.has(href) && !own.includes(href));
   assert.deepEqual(missing, []);
 });
+
+test('the watch rebuild sees a change in a file that domain/model.js imports', async () => {
+  const dir = copySources();
+  try {
+    const load = (rel) => import(pathToFileURL(join(dir, rel)).href);
+    const { runBuildInChild } = await load('tools/build/build.mjs');
+    const { loadModelSchema } = await load('tools/build/model-types.mjs');
+    const module = join(dir, 'js', 'modules', 'data-transformation', 'domain');
+    const types = join(module, 'model.types.js');
+    // The watcher has imported the model, and with it transforms.js, before.
+    await loadModelSchema(join(module, 'model.js'));
+    const transforms = join(module, 'transforms.js');
+    const before = readFileSync(transforms, 'utf8');
+    const after = before.replace('gamma: number({ default: 0,', 'gamma: number({ nullable: true, default: 0,');
+    assert.notEqual(after, before, 'the test still finds the field to change');
+    writeFileSync(transforms, after);
+    await runBuildInChild();
+    assert.match(readFileSync(types, 'utf8'), /gamma: number\|null/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a failed watch rebuild rejects', async () => {
+  const dir = copySources();
+  try {
+    const { runBuildInChild } = await import(pathToFileURL(join(dir, 'tools', 'build', 'build.mjs')).href);
+    rmSync(join(dir, 'index.dist.html'));
+    await assert.rejects(() => runBuildInChild({ stdio: 'ignore' }), /build failed/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

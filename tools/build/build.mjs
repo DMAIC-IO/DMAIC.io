@@ -10,6 +10,7 @@
  *   node tools/build/build.mjs --watch   # rebuild on change (dev daemon)
  */
 import { build as esbuild } from 'esbuild';
+import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync, unlinkSync, existsSync, mkdirSync, renameSync, readdirSync, statSync, watch } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join, dirname, resolve, sep } from 'node:path';
@@ -610,13 +611,28 @@ export function watchSourceTree(root, onChange) {
   return close;
 }
 
+/**
+ * Run the full build in a new process. Node keeps imported modules for the life
+ * of a process, so a watcher that builds itself would read the model schemas
+ * with outdated imports.
+ * @param {{ stdio?: import('node:child_process').StdioOptions }} [options]
+ * @returns {Promise<void>} rejects when the build fails
+ */
+export function runBuildInChild({ stdio = 'inherit' } = {}) {
+  return new Promise((done, failed) => {
+    const child = spawn(process.execPath, [fileURLToPath(import.meta.url)], { stdio });
+    child.on('error', failed);
+    child.on('close', (code) => (code === 0 ? done() : failed(new Error(`build failed (exit code ${code})`))));
+  });
+}
+
 async function main() {
   const args = process.argv.slice(2);
 
   if (args.includes('--watch')) {
     const { context } = await import('esbuild');
     // Use write:false so the context does not write app.min.js directly;
-    // the full runBuild() (which calls bundleJs) owns all writes.
+    // the full build (runBuildInChild) owns all writes.
     const ctx = await context({
       entryPoints: [join(APP_DIR, 'js', 'app.js')],
       bundle: true,
@@ -631,7 +647,7 @@ async function main() {
         setup(b) {
           b.onEnd(async () => {
             try {
-              await runBuild(APP_DIR, { check: false });
+              await runBuildInChild();
               console.log('build: refreshed');
             } catch (e) {
               console.error(e.message);

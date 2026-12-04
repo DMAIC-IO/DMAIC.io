@@ -53,7 +53,9 @@ export function collectModelFiles(appDir) {
 
 /**
  * Den einen Export mit Schema laden. Der Zeitstempel im Query hält den
- * Import im Watch-Modus frisch (nur für diese Datei, nicht für ihre Importe).
+ * Import frisch, wenn derselbe Prozess die Datei zweimal lädt. Für ihre Importe
+ * gilt das nicht; der Watch-Modus baut deshalb in einem eigenen Prozess
+ * (`runBuildInChild` in build.mjs).
  * @param {string} file
  * @returns {Promise<{ name: string, schema: object, readFields: object|null }>}
  */
