@@ -11,7 +11,7 @@ import {
   mean, std as stdSample, median, skewness,
 } from '../../../engines/distribution-fit-engine.js';
 import { evalExpr } from '../../../engines/expression-eval.js';
-import { sigmaWithinMovingRange, normalUpperTail, zBench } from '../../../engines/process-capability-engine.js';
+import { sigmaWithinMovingRange, benchmarkZ } from '../../../engines/process-capability-engine.js';
 import { factorial } from '../../../engines/factorial.js';
 
 /** Die Rechenbereiche: wissenschaftlich, Statistik, Prozessfähigkeit. */
@@ -65,20 +65,6 @@ function stdPop(d) {
   if (allEqual(d)) return 0;
   const m = mean(d);
   return Math.sqrt(d.reduce((a, v) => a + (v - m) ** 2, 0) / d.length);
-}
-
-/**
- * Benchmark Z: −Φ⁻¹ of the total fraction outside the limits. Far out, where
- * that fraction falls below the number range, from its leading term.
- * @param {number} below distance of the lower limit in σ @param {number} above same for the upper limit
- * @returns {number}
- */
-function benchmarkZ(below, above) {
-  const p = normalUpperTail(below) + normalUpperTail(above);
-  if (p > 1e-300) return zBench(p);
-  const near = Math.min(below, above);
-  const far = Math.max(below, above);
-  return near - Math.log1p(Math.exp((near - far) * (near + far) / 2)) / near;
 }
 
 /** Linear interpoliertes Quantil. @param {number[]} d @param {number} q @returns {number} */

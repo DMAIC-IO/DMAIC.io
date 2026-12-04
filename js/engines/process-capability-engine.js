@@ -142,7 +142,7 @@ export function zBench(p) {
  * @param {number} above - same for the upper limit
  * @returns {number} Infinity or NaN without spread, like `zBench`
  */
-function benchmarkZ(below, above) {
+export function benchmarkZ(below, above) {
   const p = normalUpperTail(below) + normalUpperTail(above);
   const near = Math.min(below, above);
   if (!(p <= 1e-300) || near === Infinity) return zBench(p);
