@@ -1456,6 +1456,7 @@
       "roleIdentifierTooltip": "Eindeutige Kennung eines Datensatzes (z. B. Probennummer, Seriennummer, Charge). Wird in Ergebnistabellen und beim Drill-Down (z. B. markierte Ausreißer) als Zeilen-Label ausgegeben, damit ein Befund bis zur physischen Probe rückverfolgbar ist. Geht nicht in statistische Berechnungen ein.",
       "roleFreeTextTooltip": "Unstrukturierter Text wie Notizen oder Kommentare. Geht nicht in Berechnungen ein.",
       "roleMenuTitle": "Spaltenrolle",
+      "columnAttrs": "Typ, Rolle und Format der Spalte",
       "typeMenuTitle": "Spaltentyp",
       "formatMenuTitle": "Format",
       "decimalsAuto": "Auto",

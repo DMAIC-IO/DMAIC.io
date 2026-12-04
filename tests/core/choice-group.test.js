@@ -95,6 +95,23 @@ suite('x-set an einer Knopfgruppe', () => {
     host.remove();
   });
 
+  test('radio buttons: one tab stop, arrow keys change the value', async () => {
+    const { host, vm, $$ } = await mount(
+      '<div role="radiogroup" x-set="model.mode"><button type="button" role="radio" value="month">M</button><button type="button" role="radio" value="week">W</button></div>');
+    const opts = $$('[role="radio"]');
+    assertDeepEqual(opts.map((o) => o.tabIndex), [0, -1]);
+    opts[0].focus();
+    opts[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+    assertEqual(vm.model.mode, 'week');
+    assertTrue(document.activeElement === opts[1]);
+    await flush();
+    assertDeepEqual(opts.map((o) => o.tabIndex), [-1, 0]);
+    vm.model.mode = 'month';
+    await flush();
+    assertDeepEqual(opts.map((o) => o.tabIndex), [0, -1], 'follows a change from elsewhere');
+    host.remove();
+  });
+
   test('Reiter in einer tablist: aria-selected und roving tabindex statt aria-checked', async () => {
     const { host, vm, $$ } = await mount(
       '<div role="tablist" x-set="model.mode"><button type="button" role="tab" value="month">M</button><button type="button" role="tab" value="week">W</button></div>');

@@ -170,9 +170,9 @@
       </div>
     </template>
 
-    <div class="doe__design-options" role="radiogroup" :aria-label="t('stepDesignType')">
+    <div class="doe__design-options" role="radiogroup" x-roving :aria-label="t('stepDesignType')">
       <template x-for="dt in designTypes" :key="dt.key">
-        <button class="doe__design-opt" role="radio" :aria-checked="isDesignType(dt)"
+        <button class="doe__design-opt" role="radio" data-roving-item :aria-checked="isDesignType(dt)"
                 :class="designOptClass(dt)" :data-type="dt.key" type="button" data-help-key=""
                 :disabled="designOptDisabled(dt)" :title="designOptTip(dt)"
                 x-command="selectDesignType" :data-arg-type="dt.key" :data-arg-source-row-count="sourceRowCount">
@@ -630,7 +630,7 @@
             <div class="doe__eval-compact">
               <div class="doe__eval-detail">
                 <div class="doe__eval-section">
-                  <h4 class="doe__eval-heading" data-help-key="modules.doe-planner.types.Evaluation.efficiency" x-text="t('efficiencyTitle')"></h4>
+                  <h4 class="doe__eval-heading"><span data-help-key="modules.doe-planner.types.Evaluation.efficiency" x-text="t('efficiencyTitle')"></span></h4>
                   <div class="dmike-kpi-strip">
                     <template x-for="(c, ci) in shownAssessment.cards" :key="ci">
                       <div class="dmike-kpi" :class="c.cls">

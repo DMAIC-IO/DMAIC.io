@@ -6,8 +6,9 @@
  * `<option>`. Klick bzw. `change` auf eine Option schreibt; der Wert setzt
  * `aria-checked` bzw. `checked`. Reiter (`<button role="tab" value>` in einer
  * `role="tablist"`) bekommen statt `aria-checked` `aria-selected` und einen
- * roving `tabindex` (0 am gewählten, -1 an den übrigen). Elementart, Rollen, Klassen, Aussehen und
- * Tastatur legt die View fest; hier entstehen nur der Zustand und bei Radios
+ * roving `tabindex` (0 am gewählten, -1 an den übrigen). Knöpfe mit `role="radio"` sind zusammen
+ * ein Tab-Stopp, Pfeiltasten wählen (`core/roving.js`). Elementart, Rollen, Klassen und Aussehen
+ * legt die View fest; hier entstehen nur der Zustand und bei Radios
  * ein gemeinsames `name`. Optionen, die später erscheinen (`x-for`), werden
  * erfasst und geprüft. Ein Klick auf die aktive Option ändert nichts.
  *
@@ -18,6 +19,7 @@
  */
 import { checkValue, fromAttr, idsFromAttr } from './model.js';
 import { clearRejection, markRejection } from './param-input.js';
+import { attachRoving } from './roving.js';
 
 const FORM_TAGS = new Set(['INPUT', 'SELECT', 'TEXTAREA']);
 
@@ -125,10 +127,13 @@ export function bindChoiceGroup(group, { spec, name, radioName, read, write, hin
     render();
   });
   observer.observe(group, { childList: true, subtree: true, attributes: true, attributeFilter: ['value'] });
+  const radioButtons = () => options().filter((o) => o.tagName === 'BUTTON' && o.getAttribute('role') === 'radio');
+  const detachRoving = attachRoving(group, { items: radioButtons });
   group.addEventListener('click', onClick);
   group.addEventListener('change', onChange);
   cleanup(() => {
     observer.disconnect();
+    detachRoving();
     group.removeEventListener('click', onClick);
     group.removeEventListener('change', onChange);
   });

@@ -102,6 +102,18 @@ suite('flowchart/interaction — Kettengeste', () => {
     assertDeepEqual(calls, [['moveStep', { id: 's1', index: 0, side: 'nva' }]]);
   });
 
+  test('announces the band by its visible label', () => {
+    const { root, grip } = setupChain();
+    for (const [band, text] of [['va', 'Value'], ['nva', 'Waste']]) {
+      const label = el('div', { 'data-band-label': band }, 'position:absolute;');
+      label.textContent = ` ${text} `;
+      root.append(label);
+    }
+    keys(grip('s1'), ['Enter', 'ArrowDown']);
+    assertEqual(live(), 'common.gesture.positionInGroup(group=Waste,pos=1,total=3)');
+    key(grip('s1'), 'Escape');
+  });
+
   test('Tastatur: Vorschau in state.chainPreview, Grenzen halten', () => {
     const { host, grip } = setupChain();
     keys(grip('s1'), ['Enter', 'ArrowUp', 'ArrowLeft']);

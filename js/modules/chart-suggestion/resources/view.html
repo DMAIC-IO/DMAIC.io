@@ -23,10 +23,10 @@
             </span>
           </template>
         </div>
-        <ul class="chart-suggestion__cards" data-ref="cards" role="radiogroup" :aria-label="t('sectionSuggestions')">
+        <ul class="chart-suggestion__cards" data-ref="cards" role="radiogroup" x-roving :aria-label="t('sectionSuggestions')">
           <template x-for="s in suggestionCards" :key="s.type">
             <li role="none">
-              <button type="button" class="chart-suggestion__card" role="radio"
+              <button type="button" class="chart-suggestion__card" role="radio" data-roving-item
                       :class="isActive(s) ? 'chart-suggestion__card--active' : ''" :aria-checked="isActive(s) ? 'true' : 'false'"
                       :data-chart-type="s.type" data-help-key="" x-command="pickChart" :data-arg-type="s.type">
                 <div class="chart-suggestion__card-thumb" aria-hidden="true">

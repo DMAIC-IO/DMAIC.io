@@ -13,7 +13,8 @@
  * Markup-Vertrag: jede Spalte trägt `data-step-id` und `data-step-index`, ein
  * Slot eines Bands `data-band`; der Griff liegt in Spalte und Slot seines
  * Schritts. Zeiger: Index aus den Spaltenmitten, Band aus dem Slot unter dem
- * Zeiger. Tastatur: ←/→ Index ±1, ↑/↓ Band ±1 (nur mit Bändern).
+ * Zeiger. Tastatur: ←/→ Index ±1, ↑/↓ Band ±1 (nur mit Bändern). Den Namen
+ * des Bands für die Ansage liefert der Text von `[data-band-label="<band>"]`.
  */
 import { defineGesture } from '../../interaction/define.js';
 
@@ -102,7 +103,10 @@ export function chainGesture({ handle, bands = [], bandParam = 'side' }) {
     },
 
     announce(pos, t, ctx) {
-      return t('common.gesture.position', { pos: pos.index + 1, total: columnsOf(ctx.root).length });
+      const at = { pos: pos.index + 1, total: columnsOf(ctx.root).length };
+      const label = pos.band && ctx.root.querySelector(`[data-band-label="${CSS.escape(pos.band)}"]`);
+      const group = label ? label.textContent.trim() : '';
+      return group ? t('common.gesture.positionInGroup', { group, ...at }) : t('common.gesture.position', at);
     },
   });
 }

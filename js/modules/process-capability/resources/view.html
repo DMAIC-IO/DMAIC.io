@@ -131,7 +131,7 @@
     <div data-ref="results">
       <template x-if="result">
         <div>
-          <div class="pc__status-bar" data-help-key="modules.process-capability.types.Result.overall" :class="statusBarClass">
+          <div class="pc__status-bar context-help-anchor--overlay" data-help-key="modules.process-capability.types.Result.overall" :class="statusBarClass">
             <span class="pc__status-label" x-text="statusLabel"></span>
             <span class="pc__status-detail">— <span x-text="featureName"></span> — n = <span x-text="result.n"></span></span>
           </div>

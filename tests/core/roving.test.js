@@ -89,6 +89,33 @@ suite('core/roving', () => {
     assertEqual(document.activeElement.id, 'o1');
   });
 
+  test('radios: the checked one is the tab stop, arrows move the choice and wrap', async () => {
+    const $ = mount(`<div x-roving role="radiogroup">
+      <button id="r1" role="radio" aria-checked="false" data-roving-item>1</button>
+      <button id="r2" role="radio" aria-checked="true" data-roving-item>2</button>
+      <button id="r3" role="radio" aria-checked="false" data-roving-item disabled>3</button></div>`);
+    const radios = ['r1', 'r2', 'r3'].map($);
+    host.addEventListener('click', (e) => radios.forEach((r) => r.setAttribute('aria-checked', String(r === e.target))));
+    assertEqual(stops(), 'r2');
+    $('r2').focus();
+    press('ArrowDown');
+    await Promise.resolve();
+    assertEqual(document.activeElement.id, 'r1', 'wraps and skips the disabled one');
+    assertEqual($('r1').getAttribute('aria-checked'), 'true');
+    assertEqual(stops(), 'r1');
+    press('ArrowLeft');
+    assertEqual(document.activeElement.id, 'r2');
+  });
+
+  test('a single radio does not choose itself', () => {
+    const $ = mount('<div x-roving><button id="r" role="radio" data-roving-item>1</button></div>');
+    let n = 0;
+    $('r').addEventListener('click', () => { n++; });
+    $('r').focus();
+    press('ArrowRight');
+    assertEqual(n, 0);
+  });
+
   test('x-roving.menu takes the focus and gives it back', () => {
     const opener = document.createElement('button');
     document.body.append(opener);

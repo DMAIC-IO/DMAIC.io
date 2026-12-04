@@ -962,10 +962,14 @@ export function createGridInput(view, {
     const badge = /** @type {HTMLElement} */ (e.target).closest('thead .col-type-badge');
     if (!badge || readOnly) return;
     e.stopPropagation();
-    const c = Number(badge.dataset.colIdx);
+    openAttrPicker(Number(badge.dataset.colIdx), badge.getBoundingClientRect());
+  }
+
+  /** Typ-, Rollen- und Formatauswahl einer Spalte. @param {number} c @param {DOMRect} anchor */
+  function openAttrPicker(c, anchor) {
     const columnId = columns[c]?.id;
     if (!columnId) return;
-    menus.openAttrPicker(badge.getBoundingClientRect(), {
+    menus.openAttrPicker(anchor, {
       getCol: () => columns.find((col) => col.id === columnId) || null,
       can,
       setType: (columnType) => send('setColumnType', { columnId, columnType }),
@@ -991,25 +995,74 @@ export function createGridInput(view, {
     return { stats, scan };
   }
 
+  /** Menüeinträge am Kopf der Spalte. @param {number} c */
+  const headerEntries = (c) => menus.headerItems({
+    col: columns[c], readOnly, can,
+    on: {
+      rename: () => startHeaderEdit(c),
+      sort: (dir) => sortByHeader(c, dir),
+      insert: (offset) => send('addColumn', { position: c + offset }),
+      remove: () => send('removeColumn', { columnId: columns[c].id }),
+      ...columnViews(c),
+    },
+  });
+
+  /** Menüeinträge einer Zelle. @param {number} c @param {number} r */
+  function cellEntries(c, r) {
+    const col = columns[c];
+    return menus.cellItems({
+      canEdit: Boolean(col && !col.lock && (can('setCells') || can('setFormula'))),
+      can,
+      extra: can('contextMenu') && contextMenu.length ? contextMenu.map((x) => ({ id: x.id, label: t(x.labelKey) })) : [],
+      on: {
+        edit: () => startEdit(c, r),
+        clear,
+        insert: (offset) => send('addRows', { count: 1, position: r + offset }),
+        removeRows: () => {
+          if (!sel) return;
+          const rng = S.rangeOf(sel);
+          send('removeRows', { startRow: rng.r0, count: rng.r1 - rng.r0 + 1 });
+        },
+        extra: (id) => send('contextMenu', { id, columnId: col.id, row: r }),
+      },
+    });
+  }
+
+  /**
+   * Menütaste bzw. Umschalt+F10: ein Menü an der aktiven Zelle. Köpfe haben
+   * keinen Fokus, darum stehen ihre Einträge und die Typauswahl mit darin.
+   */
+  function openMenuByKey() {
+    if (!nCols()) return;
+    if (!sel && nRows()) setSel(S.single(0, 0));
+    const c = sel?.activeCol ?? 0;
+    const r = sel?.activeRow ?? 0;
+    revealCell(c, r);
+    const box = boxOf(c, r, c, r);
+    const at = el.getBoundingClientRect();
+    const anchor = new DOMRect(at.left + el.clientLeft + box.left - el.scrollLeft,
+      at.top + el.clientTop + box.top - el.scrollTop, box.width, box.height);
+    const attrs = ['setColumnType', 'setColumnRole', 'setColumnFormat'].some(can)
+      ? [{ sep: true }, { id: 'columnAttrs', label: t('ui.datagrid.columnAttrs'), action: () => openAttrPicker(c, anchor) }] : [];
+    menus.open(anchor.left, anchor.bottom, [
+      ...(readOnly || !nRows() ? [] : cellEntries(c, r)), ...attrs, { sep: true }, ...headerEntries(c),
+    ]);
+  }
+
   function onContextMenu(e) {
     const target = /** @type {HTMLElement} */ (e.target);
     if (target.closest('.datagrid__editor, .col-name-editor')) return;
+    // Von der Tastatur kommt das Ereignis am fokussierten Raster an, ohne rechte Maustaste.
+    if (target === el && e.button !== 2) {
+      e.preventDefault();
+      openMenuByKey();
+      return;
+    }
     const head = target.closest('thead th[data-col-idx]');
     if (head) {
       e.preventDefault();
       const c = Number(head.dataset.colIdx);
-      const col = columns[c];
-      if (!col) return;
-      menus.open(e.clientX, e.clientY, menus.headerItems({
-        col, readOnly, can,
-        on: {
-          rename: () => startHeaderEdit(c),
-          sort: (dir) => sortByHeader(c, dir),
-          insert: (offset) => send('addColumn', { position: c + offset }),
-          remove: () => send('removeColumn', { columnId: col.id }),
-          ...columnViews(c),
-        },
-      }));
+      if (columns[c]) menus.open(e.clientX, e.clientY, headerEntries(c));
       return;
     }
     const td = target.closest('tbody td');
@@ -1026,24 +1079,8 @@ export function createGridInput(view, {
       return;
     }
     const c = Number(td.dataset.colIdx);
-    const col = columns[c];
     if (!S.contains(sel, c, r)) setSel(S.single(c, r), { reveal: false });
-    menus.open(e.clientX, e.clientY, menus.cellItems({
-      canEdit: Boolean(col && !col.lock && (can('setCells') || can('setFormula'))),
-      can,
-      extra: can('contextMenu') && contextMenu.length ? contextMenu.map((x) => ({ id: x.id, label: t(x.labelKey) })) : [],
-      on: {
-        edit: () => startEdit(c, r),
-        clear,
-        insert: (offset) => send('addRows', { count: 1, position: r + offset }),
-        removeRows: () => {
-          if (!sel) return;
-          const rng = S.rangeOf(sel);
-          send('removeRows', { startRow: rng.r0, count: rng.r1 - rng.r0 + 1 });
-        },
-        extra: (id) => send('contextMenu', { id, columnId: col.id, row: r }),
-      },
-    }));
+    menus.open(e.clientX, e.clientY, cellEntries(c, r));
   }
 
   function onMouseOver(e) {

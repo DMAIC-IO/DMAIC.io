@@ -365,6 +365,77 @@ suite('GridInput — Bedienung meldet Kommandos', () => {
     } finally { s.done(); }
   });
 
+  /** The menu key fires `contextmenu` at the focused grid, without a mouse button. */
+  const menuKey = (s) => {
+    s.el.focus();
+    const ev = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 0 });
+    s.el.dispatchEvent(ev);
+    return ev;
+  };
+  const focusedId = () => document.activeElement.dataset.menuId;
+
+  test('menu key: opens at the active cell, with the column, arrows and focus back', async () => {
+    const s = await setup();
+    try {
+      clickCell(s, 1, 4);
+      assertTrue(menuKey(s).defaultPrevented, 'not the menu of the browser');
+      const ids = [...document.querySelectorAll('.context-menu [role="menuitem"]')].map((m) => m.dataset.menuId);
+      for (const id of ['editCell', 'insertRowAbove', 'renameColumn', 'sortAsc', 'columnAttrs', 'deleteColumn']) {
+        assertTrue(ids.includes(id), id);
+      }
+      assertEqual(focusedId(), 'editCell');
+      const menu = document.querySelector('.context-menu').getBoundingClientRect();
+      const at = cell(s, 1, 4).getBoundingClientRect();
+      assertTrue(Math.abs(menu.left - at.left) < 3 && Math.abs(menu.top - at.bottom) < 3, 'below the cell');
+      key(document.activeElement, 'ArrowDown');
+      assertEqual(focusedId(), 'clearSelection');
+      key(document.activeElement, 'Escape');
+      assertTrue(document.activeElement === s.el, 'focus back on the grid');
+    } finally { s.done(); }
+  });
+
+  test('menu key without a selection starts at the first cell; read-only offers nothing to edit', async () => {
+    const s = await setup();
+    const ro = await setup({ readOnly: true });
+    try {
+      menuKey(s);
+      assertTrue(cell(s, 0, 0).classList.contains('cell-active'));
+      key(document.activeElement, 'Escape');
+      menuKey(ro);
+      assertEqual(document.querySelector('.context-menu'), null);
+    } finally { s.done(); ro.done(); }
+  });
+
+  test('type picker from the menu: focus on the current type, kept after a redraw', async () => {
+    const s = await setup();
+    try {
+      clickCell(s, 1, 4);
+      menuKey(s);
+      document.querySelector('[data-menu-id="columnAttrs"]').click();
+      assertEqual(document.activeElement.dataset.type, 'text');
+      key(document.activeElement, 'ArrowDown');
+      const type = document.activeElement.dataset.type;
+      assertTrue(Boolean(type) && type !== 'text', 'next type');
+      document.activeElement.click();
+      assertDeepEqual(s.calls.filter((c) => c[0] === 'setColumnType'), [['setColumnType', { columnId: 'b', columnType: type }]]);
+      s.input.setView({ table: s.table, columns: s.cols.map((c) => (c.id === 'b' ? { ...c, type } : c)), formulas: {}, colWidths: {}, selection: null, lang: 'en' });
+      assertEqual(document.activeElement.dataset.type, type);
+      key(document.activeElement, 'Escape');
+      assertEqual(document.querySelector('.attr-picker'), null);
+      assertTrue(document.activeElement === s.el, 'focus back on the grid');
+    } finally { s.done(); }
+  });
+
+  test('Tab closes the menu', async () => {
+    const s = await setup();
+    try {
+      clickCell(s, 1, 4);
+      menuKey(s);
+      key(document.activeElement, 'Tab');
+      assertEqual(document.querySelector('.context-menu'), null);
+    } finally { s.done(); }
+  });
+
   test('offener Scan rechnet nur neu, wenn sich die Spalte ändert', async () => {
     let shows = 0;
     const handle = { close() {}, setTitle() {} };

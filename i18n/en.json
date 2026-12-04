@@ -1456,6 +1456,7 @@
       "roleIdentifierTooltip": "Unique identifier of a record (e.g. sample ID, serial number, batch). Used as the row label in result tables and drill-downs (e.g. flagged outliers) so a finding can be traced back to the physical sample. Excluded from statistical calculations.",
       "roleFreeTextTooltip": "Unstructured text such as notes or comments. Excluded from calculations.",
       "roleMenuTitle": "Column role",
+      "columnAttrs": "Column type, role and format",
       "typeMenuTitle": "Column type",
       "formatMenuTitle": "Format",
       "decimalsAuto": "Auto",

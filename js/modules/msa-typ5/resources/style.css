@@ -195,6 +195,7 @@
 
 .msa-typ5__filter {
   display: flex;
+  width: fit-content; /* the help badge sits at the right edge of the label */
   align-items: center;
   gap: var(--spacing-xs);
   margin-bottom: var(--spacing-sm);

@@ -6,6 +6,7 @@
  * Spaltenscan. Die Menüs ändern keine Daten: jeder Eintrag ruft einen
  * Rückruf der Bedienung (grid-input.js), die daraus eine Rolle meldet.
  * Einträge, deren Rolle fehlt (`can(role)` falsch), erscheinen nicht.
+ * Tastatur über `core/roving.js`: Pfeile, Enter; Escape und Tab schließen.
  */
 import { h } from '../../dom.js';
 import { icon } from '../../icon.js';
@@ -15,6 +16,7 @@ import {
 } from '../datagrid-utils.js';
 import { validRolesForType } from '../datagrid-roles.js';
 import { shortcutRegistry } from '../../shortcut-registry.js';
+import { attachRoving } from '../../roving.js';
 
 /**
  * @typedef {{ id: string, label: string, danger?: boolean, action: () => void }} MenuItem
@@ -36,6 +38,9 @@ function tidy(items) {
   return out;
 }
 
+/** @param {HTMLElement} el @returns {HTMLElement[]} */
+const buttonsOf = (el) => [...el.querySelectorAll('button')];
+
 /**
  * @param {{ t: (key: string) => string, getLang: () => string, dialog?: any }} opts
  */
@@ -55,6 +60,8 @@ export function createGridMenus({ t, getLang, dialog }) {
 
   let menu = null;
   let picker = null;
+  /** Gibt den Fokus des offenen Menüs bzw. der offenen Auswahl zurück. */
+  let releaseFocus = () => {};
   let stats = null;
   let scan = null;
 
@@ -63,7 +70,14 @@ export function createGridMenus({ t, getLang, dialog }) {
     if (picker && !picker.el.contains(ev.target)) closePicker();
   };
   const onDocKey = (ev) => {
-    if (!(menu || picker) || !shortcutRegistry.matches(ev, 'datagrid.cancelEdit')) return;
+    if (!(menu || picker)) return;
+    if (ev.key === 'Tab') {
+      // Der Fokus geht zurück; Tab läuft von dort weiter.
+      close();
+      closePicker();
+      return;
+    }
+    if (!shortcutRegistry.matches(ev, 'datagrid.cancelEdit')) return;
     ev.preventDefault();
     ev.stopPropagation();
     close();
@@ -73,11 +87,15 @@ export function createGridMenus({ t, getLang, dialog }) {
   document.addEventListener('keydown', onDocKey, true);
 
   function close() {
-    menu?.remove();
+    if (!menu) return;
+    releaseFocus();
+    menu.remove();
     menu = null;
   }
   function closePicker() {
-    picker?.el.remove();
+    if (!picker) return;
+    releaseFocus();
+    picker.el.remove();
     picker = null;
   }
 
@@ -93,8 +111,8 @@ export function createGridMenus({ t, getLang, dialog }) {
     menu = h('div', { class: 'context-menu', role: 'menu', style: `left:${x}px;top:${y}px` });
     for (const it of items) {
       if ('sep' in it) { menu.append(h('div', { class: 'context-menu__sep' })); continue; }
-      const el = h('div', {
-        class: `context-menu__item${it.danger ? ' context-menu__item--danger' : ''}`,
+      const el = h('button', {
+        type: 'button', class: `plain-button plain-button--block context-menu__item${it.danger ? ' context-menu__item--danger' : ''}`,
         role: 'menuitem', 'data-menu-id': it.id,
       }, h('span', null, it.label));
       el.addEventListener('click', (ev) => {
@@ -106,6 +124,7 @@ export function createGridMenus({ t, getLang, dialog }) {
     }
     document.body.append(menu);
     const m = menu;
+    releaseFocus = attachRoving(m, { menu: true, items: () => buttonsOf(m) });
     requestAnimationFrame(() => {
       const r = m.getBoundingClientRect();
       if (r.right > window.innerWidth) m.style.left = `${window.innerWidth - r.width - 8}px`;
@@ -196,10 +215,11 @@ export function createGridMenus({ t, getLang, dialog }) {
     closePicker();
     const col = ctx.getCol();
     if (!col) return;
-    const el = h('div', { class: `attr-picker${col.lock ? ` attr-picker--locked-${col.lock}` : ''}` });
+    const el = h('div', { class: `attr-picker${col.lock ? ` attr-picker--locked-${col.lock}` : ''}`, role: 'menu', 'aria-label': colLabel(col) });
     picker = { el, ctx };
     renderPicker();
     document.body.append(el);
+    releaseFocus = attachRoving(el, { menu: true, items: () => buttonsOf(el) });
     requestAnimationFrame(() => {
       const r = el.getBoundingClientRect();
       let top = anchorRect.bottom + 4;
@@ -212,8 +232,9 @@ export function createGridMenus({ t, getLang, dialog }) {
   }
 
   function pickerItem({ data, active, locked, children, title, onClick }) {
-    const item = h('div', {
-      class: `attr-picker__item${active ? ' active' : ''}${locked ? ' attr-picker__item--disabled' : ''}`,
+    const item = h('button', {
+      type: 'button', disabled: locked, role: 'menuitemradio', 'aria-checked': String(Boolean(active)),
+      class: `plain-button plain-button--block attr-picker__item${active ? ' active' : ''}${locked ? ' attr-picker__item--disabled' : ''}`,
       title: title || null, ...data,
     }, ...children);
     if (active) item.append(icon('action.confirm', { size: 'sm', cls: 'attr-picker__item-check' }));
@@ -269,7 +290,10 @@ export function createGridMenus({ t, getLang, dialog }) {
     const formatCol = ctx.can('setColumnFormat') ? renderFormatColumn(col, locked, dis, ctx) : null;
     if (formatCol) cols.append(formatCol);
     parts.push(cols);
+    // Neuzeichnen ersetzt die Knöpfe: der Fokus bleibt auf derselben Stelle.
+    const focused = buttonsOf(el).findIndex((b) => b === document.activeElement);
     el.replaceChildren(...parts);
+    buttonsOf(el)[focused]?.focus({ preventScroll: true });
   }
 
   function renderFormatColumn(col, locked, dis, ctx) {
@@ -357,7 +381,8 @@ export function createGridMenus({ t, getLang, dialog }) {
     if (!dialog) return;
     scan?.handle.close();
     const body = h('div', { class: 'column-scan__body' });
-    const handle = dialog.show({ title: tt('scanTitle'), content: body, onClose: () => { scan = null; } });
+    const detach = attachRoving(body, { items: () => [...body.querySelectorAll('[data-row]')] });
+    const handle = dialog.show({ title: tt('scanTitle'), content: body, onClose: () => { scan = null; detach(); } });
     scan = { handle, body, src, version: null };
     renderScan();
   }
@@ -396,7 +421,7 @@ export function createGridMenus({ t, getLang, dialog }) {
       parts.push(bar, types);
     }
     const jumpEl = (attrs, activeCls, ...children) => {
-      const el = h('div', attrs, ...children);
+      const el = h('div', { ...attrs, role: 'button' }, ...children);
       el.addEventListener('click', () => {
         src.jump(colIdx, Number(attrs['data-row']));
         body.querySelectorAll(`.${activeCls}`).forEach((x) => x.classList.remove(activeCls));
