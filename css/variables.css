@@ -390,13 +390,13 @@
 
   /* Shared category palette: at least 3:1 on --color-bg-primary, also at 75 % opacity */
   --chart-palette-1: #8fbce6;
-  --chart-palette-2: #27ae60;
+  --chart-palette-2: #35c274;
   --chart-palette-3: #f0624f;
   --chart-palette-4: #f39c12;
   --chart-palette-5: #c08ad6;
   --chart-palette-6: #3498db;
   --chart-palette-7: #e67e22;
-  --chart-palette-8: #1abc9c;
+  --chart-palette-8: #2fd3c0;
   --chart-palette-9: #f1c40f;
   --chart-palette-10: #e8a39b;
   --chart-palette-11: #d3dce6;
