@@ -383,13 +383,13 @@ test('Domänen-Tor: die erklärten Wertemengen des Hypothesentests sind GENAU di
   }
 });
 
-test('calculator führt alle neun Modellfelder aus dem Schema, ohne eigene Setter je Feld', async () => {
+test('calculator führt alle acht Inhaltsfelder aus dem Schema, ohne eigene Setter je Feld', async () => {
   const appDir = join(import.meta.dirname, '..', '..');
   const { modules } = await collectAgentData(appDir);
   const calc = modules.calculator;
   assert.equal(calc.schema, true);
   assert.deepEqual(Object.keys(calc.fields).sort(),
-    ['angleMode', 'dataset', 'expression', 'lastResult', 'lsl', 'memory', 'mode', 'ssDataset', 'usl']);
+    ['angleMode', 'dataset', 'expression', 'lastResult', 'lsl', 'memory', 'ssDataset', 'usl']);
   assert.equal(calc.fields.lsl.type, 'number|null');
   for (const name of ['setAngleMode', 'setMemory', 'setLsl', 'setUsl', 'toggleAngle']) {
     assert.ok(!Object.hasOwn(calc.actions, name), name);

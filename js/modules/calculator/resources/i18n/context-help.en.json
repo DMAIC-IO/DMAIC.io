@@ -69,10 +69,11 @@
       }
     },
     "switchMode": {
-      "help": "Switches between the tabs Scientific, Statistics and 6 Sigma and clears the input line. The tab already active keeps the input. Returns whether the tab changed.",
+      "help": "Switches between the tabs Scientific, Statistics and 6 Sigma and clears the input line, unless keepInput is set. The tab already active keeps the input. Returns whether the tab changed.",
       "params": {
         "m": "sci computes scientifically, stats evaluates the statistics data set, sixsigma the process data set. Any other value is an error.",
-        "command": "The command as an object with m."
+        "keepInput": "true leaves the input line as it is. A closed project needs this if the line holds anything.",
+        "command": "The command as an object with m and optionally keepInput."
       }
     },
     "calculate": {

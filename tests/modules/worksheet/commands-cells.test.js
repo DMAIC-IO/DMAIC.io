@@ -271,6 +271,27 @@ suite('worksheet: setFormula', () => {
     assertDeepEqual(sheet(w).formulas, { a: { 0: '=1/0' } });
   });
 
+  test('an automatic role categorical is withdrawn once the results contradict it; undo restores it', () => {
+    const cells = [Array.from({ length: 12 }, (_, i) => i + 1), [0.5, ...new Array(11).fill(null)]];
+    const heads = (over) => [col('a', { shortName: 'C1' }), col('b', { shortName: 'C2', type: 'percent', role: 'categorical', ...over })];
+    const formulaAt = (row) => ({ type: 'setFormula', sheetId: 's1', columnId: 'b', row, formula: `=C1[${row + 1}]/10` });
+
+    const w = setup({ heads: heads(), cells: structuredClone(cells) });
+    roundTrip(w, formulaAt(1));
+    assertEqual(sheet(w).columns[1].role, 'categorical');
+    for (let row = 2; row < 12; row++) roundTrip(w, formulaAt(row));
+    assertEqual(sheet(w).columns[1].role, 'continuous');
+
+    const manual = setup({ heads: heads({ roleManual: true }), cells: structuredClone(cells) });
+    for (let row = 1; row < 12; row++) manual.m.execute(formulaAt(row));
+    assertEqual(sheet(manual).columns[1].role, 'categorical');
+
+    const filled = setup({ heads: heads(), cells: structuredClone(cells) });
+    filled.m.execute(formulaAt(0));
+    roundTrip(filled, { type: 'fillRange', sheetId: 's1', source: { c0: 1, r0: 0, c1: 1, r1: 0 }, target: { c0: 1, r0: 0, c1: 1, r1: 11 } });
+    assertEqual(sheet(filled).columns[1].role, 'continuous');
+  });
+
   test('ungültige Formel, Zeile und Sperre', () => {
     const w = setup({ heads: [col('a', { shortName: 'C1' }), col('b', { shortName: 'C2', meta: { lock: 'hard' } })] });
     rejects(w, () => w.m.setFormula({ sheetId: 's1', columnId: 'a', row: 0, formula: 'x' }), 'invalid formula "x"; allowed: a text starting with "="');

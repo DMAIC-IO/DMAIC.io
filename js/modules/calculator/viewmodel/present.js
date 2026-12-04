@@ -203,7 +203,7 @@ export function nextDisplay(prev, command, args, result, m) {
     case 'clear': case 'clearData': case 'clearSSData':
       return out(TOP_NONE, main({ kind: 'zero' }));
     case 'switchMode':
-      return result === true ? out(TOP_NONE, main({ kind: 'zero' })) : null;
+      return result === true && !args?.keepInput ? out(TOP_NONE, main({ kind: 'zero' })) : null;
     case 'calculate':
       if (result?.reason && result.reason !== NOT_FINITE) return out(top, main({ kind: 'reason', key: 'error', error: true }));
       return out({ kind: 'expr', text: result.expression, type: '' }, main({ kind: 'calc', value: result.value }));

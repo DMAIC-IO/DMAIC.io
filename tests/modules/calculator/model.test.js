@@ -15,8 +15,8 @@ setModelName(State, 'calculator');
 
 const SCHEMA = { _schema: { name: 'calculator', version: '1.0' } };
 const EMPTY = {
-  ...SCHEMA, mode: 'sci', expression: '', lastResult: null, memory: 0, angleMode: 'DEG',
-  dataset: [], ssDataset: [], lsl: null, usl: null,
+  ...SCHEMA, expression: '', lastResult: null, memory: 0, angleMode: 'DEG',
+  dataset: [], ssDataset: [], lsl: null, usl: null, mode: 'sci',
 };
 const plain = (v) => JSON.parse(JSON.stringify(v));
 const json = (v) => JSON.stringify(v);
@@ -44,11 +44,11 @@ function expectRejected(m, fn, param) {
 }
 
 suite('calculator Model — Schema und Vorgaben', () => {
-  test('neun Felder, kein Ansichtsfeld, alle Kommandos der Altform ohne Setter', () => {
+  test('acht Felder, der Rechenbereich als Ansichtsfeld, alle Kommandos der Altform ohne Setter', () => {
     assertDeepEqual(Object.keys(State.schema.fields), [
-      'mode', 'expression', 'lastResult', 'memory', 'angleMode', 'dataset', 'ssDataset', 'lsl', 'usl',
+      'expression', 'lastResult', 'memory', 'angleMode', 'dataset', 'ssDataset', 'lsl', 'usl',
     ]);
-    assertDeepEqual(Object.keys(State.schema.view), []);
+    assertDeepEqual(Object.keys(State.schema.view), ['mode']);
     assertDeepEqual(Object.keys(State.schema.commands), [
       'inputText', 'inputFn', 'backspace', 'clear', 'memStore', 'memRecall', 'switchMode', 'calculate',
       'calcStat', 'calcSS', 'addData', 'addDataValue', 'removeLast', 'clearData',
@@ -293,10 +293,10 @@ suite('calculator Model — Inhalt, Lesefläche, Katalog', () => {
     assertEqual(load({ ...EMPTY, lsl: 0 }).hasContent(), true);
     assertEqual(load({ ...EMPTY, mode: 'stats', angleMode: 'RAD' }).hasContent(), false);
   });
-  test('read() liefert die neun Felder, Grenzen als Zahl oder null', () => {
+  test('read() liefert die acht Inhaltsfelder, Grenzen als Zahl oder null', () => {
     const m = load({ ...EMPTY, lsl: 1.5, dataset: [2] });
     const r = readSchemaModel(schemaAgentEntry(State), m, undefined, evaluateDerived(m, /** @type {any} */ (undefined)));
-    assertDeepEqual(Object.keys(r).sort(), ['angleMode', 'dataset', 'expression', 'lastResult', 'lsl', 'memory', 'mode', 'ssDataset', 'usl']);
+    assertDeepEqual(Object.keys(r).sort(), ['angleMode', 'dataset', 'expression', 'lastResult', 'lsl', 'memory', 'ssDataset', 'usl']);
     assertEqual(r.lsl, 1.5);
     assertEqual(r.usl, null);
   });

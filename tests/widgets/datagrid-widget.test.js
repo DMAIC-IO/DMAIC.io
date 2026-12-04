@@ -126,7 +126,7 @@ async function host(opts = {}) {
   registerWidgetDirective(Alpine, { i18n, widgets: WIDGETS });
   const notes = [];
   const services = {
-    eventBus: opts.eventBus ?? null, stateManager: null, i18n: { ...i18n, getLanguage: () => opts.lang ?? 'en' }, chartManager: null, instanceId: 'i1', moduleId: 'demo',
+    eventBus: opts.eventBus ?? null, stateManager: opts.stateManager ?? null, i18n: { ...i18n, getLanguage: () => opts.lang ?? 'en' }, chartManager: null, instanceId: 'i1', moduleId: 'demo',
     notify: (message, type) => notes.push([message, type]), dialog: opts.dialog ?? null,
   };
   const model = Sheet.fromJSON({ data: { rowCount: 3, columns: opts.data ?? [[1, 2, 3], ['x', 'y', 'z'], [10, 20, 30]] } });
@@ -297,6 +297,24 @@ suite('datagrid widget über table()', () => {
     assertTrue(!root.querySelector('.widget-datagrid').classList.contains('dmike--readonly'));
     mouse(td(root, 0, 0), 'dblclick');
     assertTrue(root.querySelector('.cell-editor') !== null, 'Editor wieder da');
+  });
+
+  test('a closed project makes the grid read-only, whatever its config says', async () => {
+    let completed = true;
+    const listeners = new Set();
+    const eventBus = {
+      on: (ev, cb) => { if (ev === 'project:status-changed') listeners.add(cb); },
+      off: (ev, cb) => { listeners.delete(cb); },
+      emit: () => {},
+    };
+    const { root } = await host({ eventBus, stateManager: { isCompleted: () => completed } });
+    mouse(td(root, 0, 0), 'dblclick');
+    assertEqual(root.querySelector('.cell-editor'), null);
+    completed = false;
+    listeners.forEach((cb) => cb());
+    await settle();
+    mouse(td(root, 0, 0), 'dblclick');
+    assertTrue(root.querySelector('.cell-editor') !== null, 'reopened');
   });
 
   test('Zusatzeintrag im Kontextmenü → config.commands.contextMenu mit { id, columnId, row }', async () => {

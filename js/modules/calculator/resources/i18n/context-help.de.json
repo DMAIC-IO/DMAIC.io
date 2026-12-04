@@ -69,10 +69,11 @@
       }
     },
     "switchMode": {
-      "help": "Wechselt zwischen den Reitern Wissenschaftlich, Statistik und 6 Sigma und leert dabei die Eingabezeile. Der schon aktive Reiter behält die Eingabe. Liefert, ob der Reiter gewechselt hat.",
+      "help": "Wechselt zwischen den Reitern Wissenschaftlich, Statistik und 6 Sigma und leert dabei die Eingabezeile, außer mit keepInput. Der schon aktive Reiter behält die Eingabe. Liefert, ob der Reiter gewechselt hat.",
       "params": {
         "m": "sci rechnet wissenschaftlich, stats wertet den Statistikdatensatz aus, sixsigma den Prozessdatensatz. Jeder andere Wert ist ein Fehler.",
-        "command": "Das Kommando als ein Objekt mit m."
+        "keepInput": "true lässt die Eingabezeile stehen. Im abgeschlossenen Projekt ist das nötig, wenn dort etwas steht.",
+        "command": "Das Kommando als ein Objekt mit m und wahlweise keepInput."
       }
     },
     "calculate": {

@@ -37,8 +37,8 @@ import { from0 } from './migrations.js';
  * @property {number} range  Spannweite
  * @property {number} q1  erstes Quartil
  * @property {number} q3  drittes Quartil
- * @property {number} skewness  Schiefe
- * @property {number} kurtosis  Kurtosis
+ * @property {number|null} skewness  Schiefe
+ * @property {number|null} kurtosis  Kurtosis
  */
 
 /**

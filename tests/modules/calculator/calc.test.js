@@ -243,7 +243,7 @@ suite('calc: capabilityOf', () => {
 suite('calc: Wertemengen gleich dem Schema', () => {
   const C = State.schema.commands;
   test('Bereiche, Winkel, Funktionen, Kennwerte', () => {
-    assertDeepEqual([...State.schema.fields.mode.values], [...MODES]);
+    assertDeepEqual([...State.schema.view.mode.values], [...MODES]);
     assertDeepEqual([...State.schema.fields.angleMode.values], [...ANGLE_MODES]);
     assertDeepEqual([...C.switchMode.params.m.values], [...MODES]);
     assertDeepEqual([...C.inputFn.params.fn.values], [...FN_TOKENS]);

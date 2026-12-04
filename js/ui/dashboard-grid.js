@@ -18,6 +18,9 @@
  *   onTitleChanged(id, title)    – called after an inline title edit
  *   onSettingsRequested(id)      – called when a tile's gear is clicked
  *   onDuplicateRequested(id)     – called when a tile's duplicate button is clicked
+ *
+ * `canEdit()` (optional) is asked before the user moves, resizes, renames or
+ * removes a tile; `false` refuses.
  */
 
 // ── DOM → Image export helpers ──────────────────────────────────
@@ -170,6 +173,7 @@ export class DashboardGrid {
     this.onTitleChanged = null;
     this.onSettingsRequested = null;
     this.onDuplicateRequested = null;
+    this.canEdit = null;
 
     /** @type {Map<string, {def: object, layout: {x:number,y:number,w:number,h:number}, el: HTMLElement, bodyEl: HTMLElement}>} */
     this._tiles = new Map();
@@ -437,7 +441,7 @@ export class DashboardGrid {
     );
 
     el.querySelector('.dashboard-grid__tile-remove')
-      .addEventListener('click', (e) => { e.stopPropagation(); this.removeTile(def.id); });
+      .addEventListener('click', (e) => { e.stopPropagation(); if (this._mayEdit()) this.removeTile(def.id); });
     el.querySelector('.dashboard-grid__tile-settings-btn')
       ?.addEventListener('click', (e) => { e.stopPropagation(); this.onSettingsRequested?.(def.id); });
     el.querySelector('.dashboard-grid__tile-duplicate-btn')
@@ -450,7 +454,7 @@ export class DashboardGrid {
     const titleEl = el.querySelector('.dashboard-grid__tile-title');
     titleEl.addEventListener('dblclick', (e) => {
       e.stopPropagation();
-      this._startTitleEdit(def.id, titleEl);
+      if (this._mayEdit()) this._startTitleEdit(def.id, titleEl);
     });
 
     el.querySelectorAll('[data-export]').forEach(btn => {
@@ -528,6 +532,8 @@ export class DashboardGrid {
     this.container.style.minHeight = `${gh}px`;
   }
 
+  _mayEdit() { return this.canEdit?.() !== false; }
+
   _notifyChange() {
     this.onLayoutChange?.(this.getLayout());
   }
@@ -540,6 +546,7 @@ export class DashboardGrid {
     if (!entry) return;
     ev.preventDefault();
     ev.stopPropagation();
+    if (!this._mayEdit()) return;
 
     const startPt = { x: ev.clientX, y: ev.clientY };
     const startLayout = { ...entry.layout };

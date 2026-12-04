@@ -180,7 +180,7 @@ export default createModule({
         openColorPicker(ev, this.styleColor(key), (value) => {
           this.state.styleDraft = { key, value };
         }, {
-          onClose: () => {
+          onCommit: () => {
             const d = this.state.styleDraft;
             this.state.styleDraft = null;
             const s = this.model.styles;

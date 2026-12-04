@@ -157,6 +157,12 @@ export function mount(root, { props, services, effect, command }) {
   const drawn = { table: null, rev: -1, columns: null, formulas: null, config: null, lang: '' };
   let alive = true;
 
+  // A closed project makes every grid read-only, whatever its config says.
+  const isCompleted = () => services.stateManager?.isCompleted?.() === true;
+  const project = Alpine.reactive({ completed: isCompleted() });
+  const onStatus = () => { project.completed = isCompleted(); };
+  services.eventBus?.on?.('project:status-changed', onStatus);
+
   /** Bedienung meldet eine Rolle: Kommando des Moduls, Fehler über notify. */
   const emit = async (role, args) => {
     const name = cfg?.commands?.[role];
@@ -177,15 +183,16 @@ export function mount(root, { props, services, effect, command }) {
     const contextMenu = (cfg.contextMenu ?? []).map(({ id, labelKey }) => ({
       id, labelKey: moduleId ? `modules.${moduleId}.${labelKey}` : labelKey,
     }));
-    const sig = JSON.stringify([cfg.readOnly, cfg.features ?? null, roles, contextMenu]);
+    const readOnly = cfg.readOnly || project.completed;
+    const sig = JSON.stringify([readOnly, cfg.features ?? null, roles, contextMenu]);
     if (input && sig === inputSig) return false;
     input?.destroy();
     input = createGridInput(view, {
       emit: (role, args) => { emit(role, args); },
-      features: cfg.features ?? {}, readOnly: cfg.readOnly, contextMenu, t, dialog: services.dialog ?? null, roles,
+      features: cfg.features ?? {}, readOnly, contextMenu, t, dialog: services.dialog ?? null, roles,
     });
     inputSig = sig;
-    slot.classList.toggle(READONLY, cfg.readOnly);
+    slot.classList.toggle(READONLY, readOnly);
     return true;
   };
 
@@ -214,6 +221,7 @@ export function mount(root, { props, services, effect, command }) {
 
   return {
     destroy: () => {
+      services.eventBus?.off?.('project:status-changed', onStatus);
       input?.destroy();
       alive = false;
       input = null;

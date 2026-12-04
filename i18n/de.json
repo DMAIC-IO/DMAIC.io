@@ -1486,8 +1486,8 @@
           "range": "Spannweite = größter minus kleinster Wert. Die Tabelle rundet auf vier Nachkommastellen.",
           "q1": "Erstes Quartil: die Grenze, unter der ein Viertel der sortierten Werte liegt, mit linearer Interpolation zwischen benachbarten Werten. Die Tabelle zeigt es nicht.",
           "q3": "Drittes Quartil: die Grenze, unter der drei Viertel der sortierten Werte liegen, mit linearer Interpolation zwischen benachbarten Werten. Die Tabelle zeigt es nicht.",
-          "skewness": "Schiefe g₁ = m₃ / m₂^1,5 mit den zentrierten Momenten m₂ = Σ(x − x̄)² / n und m₃ = Σ(x − x̄)³ / n (Nenner n, nicht korrigiert). Positiv: der lange Ausläufer liegt rechts, negativ: links; 0 bei symmetrischen Werten und bei einer Reihe ohne Streuung. Die Tabelle rundet auf vier Nachkommastellen.",
-          "kurtosis": "Kurtosis als Exzess: m₄ / m₂² − 3 mit m₂ = Σ(x − x̄)² / n und m₄ = Σ(x − x̄)⁴ / n (Nenner n, nicht korrigiert). 0 entspricht der Normalverteilung, positiv heißt spitzer mit schweren Rändern, negativ flacher; 0 bei einer Reihe ohne Streuung. Die Tabelle rundet auf vier Nachkommastellen."
+          "skewness": "Schiefe g₁ = m₃ / m₂^1,5 mit den zentrierten Momenten m₂ = Σ(x − x̄)² / n und m₃ = Σ(x − x̄)³ / n (Nenner n, nicht korrigiert). Positiv: der lange Ausläufer liegt rechts, negativ: links; 0 bei symmetrischen Werten, leer bei einer Reihe ohne Streuung. Die Tabelle rundet auf vier Nachkommastellen.",
+          "kurtosis": "Kurtosis als Exzess: m₄ / m₂² − 3 mit m₂ = Σ(x − x̄)² / n und m₄ = Σ(x − x̄)⁴ / n (Nenner n, nicht korrigiert). 0 entspricht der Normalverteilung, positiv heißt spitzer mit schweren Rändern, negativ flacher; leer bei einer Reihe ohne Streuung. Die Tabelle rundet auf vier Nachkommastellen."
         },
         "StatsCi": {
           "mean": "Konfidenzintervall für den Mittelwert: x̄ ± t · s / √n mit dem t-Quantil zu n − 1 Freiheitsgraden. Fehlt bei weniger als zwei Werten oder ohne Streuung.",

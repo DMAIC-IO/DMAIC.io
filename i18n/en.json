@@ -1486,8 +1486,8 @@
           "range": "Range = largest minus smallest value. The table rounds to four decimals.",
           "q1": "First quartile: the limit below which a quarter of the sorted values lie, with linear interpolation between neighbouring values. The table does not show it.",
           "q3": "Third quartile: the limit below which three quarters of the sorted values lie, with linear interpolation between neighbouring values. The table does not show it.",
-          "skewness": "Skewness g₁ = m₃ / m₂^1.5 with the central moments m₂ = Σ(x − x̄)² / n and m₃ = Σ(x − x̄)³ / n (denominator n, not corrected). Positive: the long tail is on the right, negative: on the left; 0 for symmetric values and for a series without spread. The table rounds to four decimals.",
-          "kurtosis": "Kurtosis as excess: m₄ / m₂² − 3 with m₂ = Σ(x − x̄)² / n and m₄ = Σ(x − x̄)⁴ / n (denominator n, not corrected). 0 matches the normal distribution, positive means more peaked with heavy tails, negative flatter; 0 for a series without spread. The table rounds to four decimals."
+          "skewness": "Skewness g₁ = m₃ / m₂^1.5 with the central moments m₂ = Σ(x − x̄)² / n and m₃ = Σ(x − x̄)³ / n (denominator n, not corrected). Positive: the long tail is on the right, negative: on the left; 0 for symmetric values, empty for a series without spread. The table rounds to four decimals.",
+          "kurtosis": "Kurtosis as excess: m₄ / m₂² − 3 with m₂ = Σ(x − x̄)² / n and m₄ = Σ(x − x̄)⁴ / n (denominator n, not corrected). 0 matches the normal distribution, positive means more peaked with heavy tails, negative flatter; empty for a series without spread. The table rounds to four decimals."
         },
         "StatsCi": {
           "mean": "Confidence interval for the mean: x̄ ± t · s / √n with the t quantile at n − 1 degrees of freedom. Missing for fewer than two values or without spread.",

@@ -34,7 +34,8 @@ const page = createPage({
   },
 
   mount(containerEl, ctx) {
-    const { eventBus, stateManager, i18n, chartManager, themeManager, moduleRegistry, dialog } = ctx;
+    const { eventBus, stateManager, i18n, chartManager, themeManager, moduleRegistry, notify } = ctx;
+    const dialog = ctx.dialog?.forView?.() ?? ctx.dialog;
     const gridAnchor = containerEl.querySelector('[data-ref="grid"]');
     // Der Leser fremder Instanzen für die Kacheln (ctx.source, derived).
     const source = deferredSource(stateManager);
@@ -42,6 +43,18 @@ const page = createPage({
     const handle = { grid: null, addMenuEl: null, _onDocClick: null, _unsubs: [], render: null, _renderGen: 0, _toolbarWired: false, _allTilesLoaded: false, _refreshUnsubs: [], _lastLayout: [], tileModules: [] };
 
     const theme = () => themeManager?.getTheme?.() ?? 'light';
+
+    /** Storage drops writes of a closed project: refuse before anything changes on screen. @returns {boolean} */
+    const canEdit = () => {
+      if (stateManager.isCompleted?.() !== true) return true;
+      notify?.(i18n.t('app.projectReadOnly'), 'info');
+      return false;
+    };
+    /** Close an open settings dialog with the page: saved later, it would reach whichever project is active then. */
+    const closeDialogs = () => {
+      if (dialog?.viewGone?.()) notify?.(i18n.t('common.dialogInputNotSaved'), 'info');
+    };
+    handle.closeDialogs = closeDialogs;
 
     let descriptors = [];
     const descriptorFor = (tileId) => descriptors.find(d => d.id === tileId);
@@ -83,7 +96,8 @@ const page = createPage({
     // copy has no enumerated instance, so its `_source` is always stored.
     const openTileSettings = async (tileId) => {
       const d = descriptorFor(tileId);
-      if (!d?.tile || !dialog) return;
+      if (!d?.tile || !dialog || !canEdit()) return;
+      dialog.viewReady?.();
       const ownSchema = schemaOf(d.tile);
       const capable = isSourceCapable(d);
       const schema = capable
@@ -127,7 +141,7 @@ const page = createPage({
     // descriptor exist before addTile, whose layout save prunes unknown ids.
     const duplicateTile = async (tileId) => {
       const d = descriptorFor(tileId);
-      if (!isSourceCapable(d) || !handle.grid) return;
+      if (!isSourceCapable(d) || !handle.grid || !canEdit()) return;
       const id = copyId(d.kind);
       const copy = copyDescriptor({ moduleId: d.moduleId, tile: d.tile, kind: d.kind }, id, d.instanceId, ctx);
       if (!copy) return;
@@ -258,7 +272,7 @@ const page = createPage({
       addBtn?.addEventListener('click', (e) => {
         e.stopPropagation();
         if (handle.addMenuEl) closeAddMenu();
-        else openAddMenu(toolbar);
+        else if (canEdit()) openAddMenu(toolbar);
       });
       const slug = () => (stateManager.get('projectMeta.name') || 'dashboard').replace(/[^a-zA-Z0-9äöüÄÖÜß-]/g, '_');
       containerEl.querySelector('[data-ref="export-png-btn"]')?.addEventListener('click', () => handle.grid?.exportAllAsPng(`${slug()}.png`));
@@ -340,6 +354,7 @@ const page = createPage({
           descriptors = enumerateTiles(handle.tileModules, ctx);
         }
       };
+      handle.grid.canEdit = canEdit;
       handle.grid.onSettingsRequested = (tileId) => { openTileSettings(tileId); };
       handle.grid.onDuplicateRequested = (tileId) => { duplicateTile(tileId); };
       handle.grid.onTitleChanged = (tileId, newTitle) => {
@@ -402,6 +417,7 @@ const page = createPage({
 
   onHide(_containerEl, _ctx) {
     const handle = page.mountHandle();
+    handle?.closeDialogs?.();
     if (handle?.addMenuEl) {
       handle.addMenuEl.remove();
       handle.addMenuEl = null;

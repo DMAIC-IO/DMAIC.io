@@ -253,6 +253,24 @@ export function commit(model, sheet, change, onError) {
   markTableChanged(model, sheet.data);
 }
 
+/**
+ * `commit` for formulas and fills: their values are known only after the
+ * calculation, so an automatic role `categorical` is checked afterwards. The
+ * change carries the old head, so undo restores the role.
+ * @param {any} model @param {any} sheet @param {Change} change
+ * @param {(c: number, r: number, error: string) => void} [onError]
+ * @returns {void}
+ */
+function commitCalculated(model, sheet, change, onError) {
+  const guessed = change.cols.filter((e) => isAutoCategorical(sheet.columns[e.index]));
+  for (const e of guessed) e.head = copyHead(sheet.columns[e.index]);
+  commit(model, sheet, change, onError);
+  for (const { index } of guessed) {
+    const head = sheet.columns[index];
+    head.role = inferRole({ type: head.type, values: sheet.data.columns[index] });
+  }
+}
+
 // ─── Zelleingabe ─────────────────────────────────────────────────
 
 /**
@@ -297,6 +315,9 @@ function switchType(st, row, detected, raw) {
   reinferRoleAfterRetype(st);
 }
 
+/** @param {{ role: any, roleManual: boolean }|undefined} head @returns {boolean} */
+const isAutoCategorical = (head) => head?.role === 'categorical' && !head.roleManual;
+
 /**
  * Eine automatische Rolle `categorical` zurücknehmen, sobald die eingegebenen
  * Werte etwas anderes sagen: ein Typwechsel
@@ -305,8 +326,7 @@ function switchType(st, row, detected, raw) {
  * @param {Work} st
  */
 function withdrawAutoCategorical(st) {
-  if (st.roleManual || st.role !== 'categorical') return;
-  st.role = inferRole(st);
+  if (isAutoCategorical(st)) st.role = inferRole(st);
 }
 
 /**
@@ -541,7 +561,7 @@ export const cellCommands = {
       }
       const f = formula.trim();
       let error = null;
-      commit(this, sheet, {
+      commitCalculated(this, sheet, {
         rowCount: Math.max(sheet.data.rowCount, row + 1),
         columnCount: sheet.columns.length,
         cols: [{ index: ci, start: row, values: [null], formulas: { [row]: f } }],
@@ -821,7 +841,7 @@ export const cellCommands = {
         for (const [c, { values, formulas }] of byCol) cols.push({ index: c, start: s.r0, values, formulas });
       }
       if (written === 0) return 0;
-      commit(this, sheet, { rowCount, columnCount: numCols, cols });
+      commitCalculated(this, sheet, { rowCount, columnCount: numCols, cols });
       return written;
     },
   }),

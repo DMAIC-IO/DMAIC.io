@@ -8,6 +8,7 @@
  * die Tastenbeschriftungen, das Zahlformat und die Tastatur.
  */
 import { createModule } from '../../../core/template-module.js';
+import { readOnlyReason } from '../../../core/write-guard.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { UiState } from './state.js';
@@ -126,6 +127,14 @@ export default createModule({
       tabIndex(m) { return this.isMode(m) ? 0 : -1; },
       /** @param {string} m @returns {string} */
       panelClass(m) { return this.isMode(m) ? '' : 'module-calculator__panel--hidden'; },
+      /**
+       * Wechselt den Rechenbereich. Im abgeschlossenen Projekt bleibt die
+       * Eingabezeile stehen: sie ist Inhalt, der Rechenbereich nur Ansicht.
+       * @param {'sci'|'stats'|'sixsigma'} m
+       */
+      selectMode(m) {
+        this.model.switchMode({ m, keepInput: readOnlyReason(this.model) !== null });
+      },
       /** Mausklick auf einen Reiter fokussiert ihn nicht — Enter bleibt eine Rechnertaste. @param {Event} e */
       preventFocus(e) { e.preventDefault(); },
 

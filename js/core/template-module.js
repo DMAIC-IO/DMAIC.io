@@ -20,6 +20,7 @@ import { withoutStoredEdits } from './chart/instance-chart-manager.js';
 import { createFieldErrors } from './field-errors.js';
 import { formatNumber } from './number-format.js';
 import { setWriteGuard } from './write-guard.js';
+import { closeColorPickersIn } from './color-picker.js';
 
 /**
  * Was `view(ctx)` bekommt: die Kontextdienste und die Kennungen der Instanz.
@@ -933,7 +934,10 @@ export function createModule(base) {
             },
             destroy() {
               // Every way out passes here: phase change, project switch, removal, language change, setState.
-              if (context.dialog?.viewGone?.()) context.notify?.(context.i18n.t('common.dialogInputNotSaved'), 'info');
+              const inputDropped = context.dialog?.viewGone?.();
+              // After the dialogs: a form on loan is back in the container by now.
+              const colorDropped = closeColorPickersIn(container);
+              if (inputDropped || colorDropped) context.notify?.(context.i18n.t('common.dialogInputNotSaved'), 'info');
               gone = true;
               module._leftAt = { state: context.stateManager.getModuleState(context.instanceId) };
               taskHost?.release(); taskHost = null;

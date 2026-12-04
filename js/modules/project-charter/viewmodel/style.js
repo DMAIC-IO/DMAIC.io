@@ -72,7 +72,7 @@ export const styleView = (_ctx) => ({
     openColorPicker(ev, current, (value) => {
       this.state.styleDraft = { key, value };
     }, {
-      onClose: () => {
+      onCommit: () => {
         const d = this.state.styleDraft;
         this.state.styleDraft = null;
         if (d && d.value !== this.model.orgStyle[d.key]) {

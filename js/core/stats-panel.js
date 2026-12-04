@@ -75,7 +75,7 @@ function fmtCI(v, lang) {
 /**
  * Compute descriptive statistics for a single numeric array.
  * @param {number[]} values - Raw numeric values
- * @returns {Object|null} Stats object or null if empty; nicht endliche Kennzahlen (Varianz, Streuung, Standardfehler bei n = 1) sind null
+ * @returns {Object|null} Stats object or null if empty; nicht endliche Kennzahlen (Varianz, Streuung, Standardfehler bei n = 1; Schiefe und Kurtosis ohne Streuung) sind null
  */
 export function computeStats(values) {
   if (!values || values.length === 0) return null;
@@ -94,8 +94,9 @@ export function computeStats(values) {
     range: finite(ds.max - ds.min),
     q1: finite(percentile(sorted, 25)),
     q3: finite(percentile(sorted, 75)),
-    skewness: finite(ds.skewness),
-    kurtosis: finite(ds.kurtosis),
+    // Undefined (0/0) without spread; the engine reports 0.
+    skewness: ds.max > ds.min ? finite(ds.skewness) : null,
+    kurtosis: ds.max > ds.min ? finite(ds.kurtosis) : null,
   };
 }
 

@@ -130,6 +130,25 @@ function extraSelectRow({ label, options, value, onChange }) {
   return wrap;
 }
 
+/** Open pickers: where each was opened, and how to close it without taking over its choice. */
+const openPickers = new Set();
+
+/**
+ * Close the colour pickers opened inside a view that goes away (phase change,
+ * project switch). Their choice can no longer reach the stored data, so
+ * `onCommit` does not run.
+ * @param {Element} root
+ * @returns {boolean} whether a choice was dropped
+ */
+export function closeColorPickersIn(root) {
+  let dropped = false;
+  for (const picker of [...openPickers]) {
+    if (!picker.origin.some((el) => root.contains(el))) continue;
+    if (picker.abandon()) dropped = true;
+  }
+  return dropped;
+}
+
 /**
  * Open an RGBA color picker popup.
  * @param {MouseEvent} e
@@ -137,6 +156,7 @@ function extraSelectRow({ label, options, value, onChange }) {
  * @param {function} onChange - Called with new rgba() string on each slider change
  * @param {{
  *   onClose?: () => void,
+ *   onCommit?: () => void,
  *   slider?: { label: string, value: number, min: number, max: number, step?: number, onInput: (v: number) => void },
  *   auto?: { label: string, onClick: () => void },
  *   select?: { label: string, options: { value: string, label: string }[], value: string, onChange: (v: string) => void },
@@ -144,7 +164,8 @@ function extraSelectRow({ label, options, value, onChange }) {
  *   mainLabel?: string,
  *   targets?: { key: string, label: string, get: () => string, set: (c: string) => void }[]
  * }} [opts] - `onClose` runs once when the picker closes (overlay click,
- *   Escape or `close()`), e.g. to commit the last chosen colour; `slider` adds
+ *   Escape or `close()`); `onCommit` runs before it, to store the chosen
+ *   colour — but not when the view went away (`closeColorPickersIn`); `slider` adds
  *   one more slider below the colour channels (e.g. a font size), whose
  *   `onInput` gets the number on every move; `auto` adds a button
  *   (`data-cp-auto`) that drops the own colour — `onClick` runs, then the
@@ -173,10 +194,11 @@ export function openColorPicker(e, currentColor, onChange, opts = {}) {
   popup.style.top = `${rect.bottom + 6}px`;
 
   let closed = false;
+  let chosen = false;
   // Colour targets: the own colour first, then opts.targets.
   let mainColor = currentColor;
   const targets = [
-    { key: 'main', label: opts.mainLabel || '', get: () => mainColor, set: (str) => { mainColor = str; onChange(str); } },
+    { key: 'main', label: opts.mainLabel || '', get: () => mainColor, set: (str) => { mainColor = str; chosen = true; onChange(str); } },
     ...(opts.targets || []),
   ];
   let active = targets[0];
@@ -358,17 +380,28 @@ export function openColorPicker(e, currentColor, onChange, opts = {}) {
   };
 
   const self = {};
-  const close = () => {
+  const close = (commit = true) => {
     if (closed) return;
     closed = true;
+    openPickers.delete(entry);
     window.removeEventListener('keydown', onKeydown, true);
     overlay.remove();
     popup.remove();
+    if (commit) opts.onCommit?.();
     opts.onClose?.();
   };
+  // The swatch may be drawn anew while the picker is open; its component stays.
+  const entry = {
+    origin: [e.target, e.target.closest('[x-data]')].filter(Boolean),
+    abandon() {
+      close(false);
+      return Boolean(opts.onCommit) && chosen;
+    },
+  };
+  openPickers.add(entry);
 
   overlay.setAttribute('data-dialog-owns-escape', '');
-  overlay.addEventListener('click', close);
+  overlay.addEventListener('click', () => close());
   window.addEventListener('keydown', onKeydown, true);
   document.body.appendChild(overlay);
   document.body.appendChild(popup);
@@ -378,7 +411,7 @@ export function openColorPicker(e, currentColor, onChange, opts = {}) {
     popup.style.top = `${Math.max(8, window.innerHeight - height - 8)}px`;
   }
 
-  self.close = close;
+  self.close = () => close();
   self.popup = popup;
   self.activeTarget = () => active.key;
   self.selectTarget = (key) => {

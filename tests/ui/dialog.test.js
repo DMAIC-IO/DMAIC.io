@@ -5,7 +5,7 @@ import { suite, test, assertEqual, assertTrue, afterEach } from '../test-utils.j
 import Alpine from '../../vendor/alpinejs/csp.js';
 import { createDialogService, DIALOG_TEMPLATE } from '../../js/ui/dialog/dialog.js';
 import { inlineTileTemplate } from '../modules/tile-test-utils.js';
-import { openColorPicker } from '../../js/core/color-picker.js';
+import { openColorPicker, closeColorPickersIn } from '../../js/core/color-picker.js';
 
 const i18n = { t: (k) => k };
 const tick = () => Alpine.nextTick();
@@ -206,6 +206,37 @@ suite('dialog service — confirm / alert / show', () => {
     } finally {
       document.querySelectorAll('.dmike-chart-ed-cp-overlay, .dmike-chart-ed-cp-popup').forEach((el) => el.remove());
       swatch.remove();
+    }
+  });
+
+  test('a colour picker commits on closing, but not when its view goes away', async () => {
+    const view = document.createElement('div');
+    const swatch = document.createElement('button');
+    view.append(swatch);
+    document.body.append(view);
+    let commits = 0;
+    const open = () => openColorPicker({ target: swatch }, 'rgba(0,0,0,1)', () => {}, { onCommit: () => { commits++; } });
+    const choose = () => {
+      const slider = document.querySelector('.dmike-chart-ed-cp-popup input.dmike-chart-ed-cp-r');
+      slider.value = '9';
+      slider.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    try {
+      const p = open();
+      choose();
+      p.close();
+      assertEqual(commits, 1, 'chosen and closed');
+      open();
+      assertEqual(closeColorPickersIn(document.createElement('div')), false, 'another view');
+      assertEqual(closeColorPickersIn(view), false, 'nothing chosen, nothing dropped');
+      open();
+      choose();
+      assertEqual(closeColorPickersIn(view), true, 'choice dropped');
+      assertEqual(commits, 1);
+      assertEqual(document.querySelector('.dmike-chart-ed-cp-popup'), null);
+    } finally {
+      document.querySelectorAll('.dmike-chart-ed-cp-overlay, .dmike-chart-ed-cp-popup').forEach((el) => el.remove());
+      view.remove();
     }
   });
 

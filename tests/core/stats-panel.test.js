@@ -7,6 +7,17 @@ import { suite, test, assertAlmostEqual, assertEqual } from '../test-utils.js';
 import { computeCI, computeStats, computeSeriesStats, renderStatsTable } from '../../js/core/stats-panel.js';
 
 suite('Stats panel — ein Wert', () => {
+  test('computeStats with equal values: skewness and kurtosis are undefined (0/0), the spread is 0', () => {
+    // 0.1 three times: the mean is not exactly 0.1, so the moments are not exactly 0.
+    for (const values of [[5], [4, 4, 4], [0.1, 0.1, 0.1]]) {
+      const st = computeStats(values);
+      assertEqual(st.skewness, null, `skewness of ${values}`);
+      assertEqual(st.kurtosis, null, `kurtosis of ${values}`);
+      assertEqual(st.range, 0);
+    }
+    assertEqual(computeStats([1, 2, 3]).skewness, 0);
+  });
+
   test('computeStats mit einem Wert: nicht endliche Kennzahlen sind null', () => {
     const st = computeStats([5]);
     assertEqual(st.n, 1);

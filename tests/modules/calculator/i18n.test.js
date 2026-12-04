@@ -35,7 +35,7 @@ suite('calculator Texte in ui.<lang>.json', () => {
 
 suite('calculator Kontexthilfe in context-help.<lang>.json', () => {
   test('jedes Feld hat einen Hilfetext', async () => {
-    const names = Object.keys(State.schema.fields);
+    const names = Object.keys({ ...State.schema.view, ...State.schema.fields });
     for (const lang of LANGS) {
       const { fields } = await contextHelp(lang);
       assertDeepEqual(Object.keys(fields), names, lang);

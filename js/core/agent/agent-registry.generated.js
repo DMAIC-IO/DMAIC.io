@@ -1374,6 +1374,11 @@ export const AGENT_REGISTRY = {
           "m": {
             "type": "'sci'|'stats'|'sixsigma'",
             "help": ""
+          },
+          "keepInput": {
+            "type": "boolean",
+            "help": "",
+            "optional": true
           }
         }
       },
@@ -1575,11 +1580,6 @@ export const AGENT_REGISTRY = {
       }
     },
     "fields": {
-      "mode": {
-        "type": "'sci'|'stats'|'sixsigma'",
-        "help": "",
-        "bulk": false
-      },
       "expression": {
         "type": "string",
         "help": "",
@@ -1622,9 +1622,10 @@ export const AGENT_REGISTRY = {
       }
     },
     "asyncTasks": [],
-    "viewFields": [],
+    "viewFields": [
+      "mode"
+    ],
     "settable": [
-      "mode",
       "memory",
       "angleMode",
       "dataset",
@@ -7474,11 +7475,11 @@ export const AGENT_REGISTRY = {
                 "help": "drittes Quartil"
               },
               "skewness": {
-                "type": "number",
+                "type": "number|null",
                 "help": "Schiefe"
               },
               "kurtosis": {
-                "type": "number",
+                "type": "number|null",
                 "help": "Kurtosis"
               }
             }
@@ -24103,11 +24104,11 @@ export const AGENT_REGISTRY = {
                 "help": "drittes Quartil"
               },
               "skewness": {
-                "type": "number",
+                "type": "number|null",
                 "help": "Schiefe"
               },
               "kurtosis": {
-                "type": "number",
+                "type": "number|null",
                 "help": "Kurtosis"
               }
             }

@@ -67,6 +67,24 @@ suite('DashboardGrid: duplicate button', () => {
   });
 });
 
+suite('DashboardGrid: canEdit', () => {
+  test('a refusal keeps the tile, its title and its place', () => {
+    withGrid((grid, container) => {
+      const tile = container.querySelector('[data-tile-id="a"]');
+      const remove = tile.querySelector('.dashboard-grid__tile-remove');
+      const before = JSON.stringify(grid.getLayout());
+      grid.canEdit = () => false;
+      remove.click();
+      tile.querySelector('.dashboard-grid__tile-title').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+      assertEqual(tile.querySelector('.dashboard-grid__tile-title-input'), null);
+      assertEqual(JSON.stringify(grid.getLayout()), before);
+      grid.canEdit = () => true;
+      remove.click();
+      assertEqual(grid.getLayout().length, 1);
+    });
+  });
+});
+
 suite('DashboardGrid: setTileTitle', () => {
   test('replaces the frame title of one tile in place', () => {
     withGrid((grid, container) => {

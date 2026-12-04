@@ -77,8 +77,6 @@ export class State extends defineModel({
   version: '1.0',
   migrations: { '0→1.0': from0 },
   fields: {
-    /** der aktive Rechenbereich: sci wissenschaftlich, stats Statistik, sixsigma Prozessfähigkeit */
-    mode: oneOf(['sci', 'stats', 'sixsigma'], { default: 'sci' }),
     /** die Eingabezeile, so wie sie in der Anzeige steht */
     expression: text({ agentWrite: false }),
     /** das Ergebnis der letzten Rechnung; null, solange keines vorliegt */
@@ -96,7 +94,10 @@ export class State extends defineModel({
     /** die obere Spezifikationsgrenze; null heißt nicht gesetzt */
     usl: number({ nullable: true }),
   },
-  view: {},
+  view: {
+    /** der aktive Rechenbereich: sci wissenschaftlich, stats Statistik, sixsigma Prozessfähigkeit */
+    mode: oneOf(['sci', 'stats', 'sixsigma'], { default: 'sci' }),
+  },
   commands: {
     inputText: command({
       params: { ch: text() },
@@ -150,12 +151,12 @@ export class State extends defineModel({
       },
     }),
     switchMode: command({
-      params: { m: oneOf(['sci', 'stats', 'sixsigma']) },
+      params: { m: oneOf(['sci', 'stats', 'sixsigma']), keepInput: boolean({ optional: true }) },
       returns: boolean(),
-      run({ m }) {
+      run({ m, keepInput }) {
         if (m === this.mode) return false;
         this.mode = m;
-        this.clearAll();
+        if (!keepInput) this.clearAll();
         return true;
       },
     }),

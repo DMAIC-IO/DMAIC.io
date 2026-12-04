@@ -3,7 +3,6 @@
 
 /**
  * @typedef {object} StateFields
- * @property {'sci'|'stats'|'sixsigma'} mode
  * @property {string} expression
  * @property {number|null} lastResult
  * @property {number} memory
@@ -15,7 +14,8 @@
  */
 
 /**
- * @typedef {{}} StateView
+ * @typedef {object} StateView
+ * @property {'sci'|'stats'|'sixsigma'} mode
  */
 
 /**
@@ -47,6 +47,7 @@
 /**
  * @typedef {object} SwitchModeCommand
  * @property {'sci'|'stats'|'sixsigma'} m
+ * @property {boolean} [keepInput]
  */
 
 /**

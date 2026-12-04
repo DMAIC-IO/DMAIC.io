@@ -220,6 +220,20 @@ suite('calculator Viewmodel — Tasten, Agent, Rückgängig', () => {
     assertEqual(h.result(), '0');
     assertEqual(h.saved().expression, '');
   });
+  test('a closed project still switches the area; the input line stays', async () => {
+    const h = await mount('c1', null);
+    await h.press('4');
+    h.context.stateManager.isCompleted = () => true;
+    h.tab('stats').click();
+    await until(() => h.activeTab() === 'stats');
+    assertEqual(h.activeTab(), 'stats');
+    assertEqual(h.vm().model.expression, '4');
+    assertEqual(h.result(), '4');
+    h.context.stateManager.isCompleted = () => false;
+    h.tab('sixsigma').click();
+    await until(() => h.activeTab() === 'sixsigma');
+    assertEqual(h.vm().model.expression, '');
+  });
   test('Fehler rot, Hinweis ohne Fehlerfarbe, Entfernt', async () => {
     const h = await mount('c1', null);
     await h.press('(', 'calculate');

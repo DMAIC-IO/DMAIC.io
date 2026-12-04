@@ -6,13 +6,13 @@
     <div class="dmike-tabs" role="tablist" x-tablist data-help-key="modules.calculator.actions.switchMode.help">
       <button class="dmike-tab" type="button" role="tab" data-tab="sci" :class="tabClass('sci')"
               :aria-selected="tabSelected('sci')" :tabindex="tabIndex('sci')" data-help-key=""
-              @mousedown="preventFocus($event)" x-command="switchMode" data-arg-m="sci" x-text="t('modeSci')"></button>
+              @mousedown="preventFocus($event)" @click="selectMode('sci')" x-text="t('modeSci')"></button>
       <button class="dmike-tab" type="button" role="tab" data-tab="stats" :class="tabClass('stats')"
               :aria-selected="tabSelected('stats')" :tabindex="tabIndex('stats')" data-help-key=""
-              @mousedown="preventFocus($event)" x-command="switchMode" data-arg-m="stats" x-text="t('modeStats')"></button>
+              @mousedown="preventFocus($event)" @click="selectMode('stats')" x-text="t('modeStats')"></button>
       <button class="dmike-tab" type="button" role="tab" data-tab="sixsigma" :class="tabClass('sixsigma')"
               :aria-selected="tabSelected('sixsigma')" :tabindex="tabIndex('sixsigma')" data-help-key=""
-              @mousedown="preventFocus($event)" x-command="switchMode" data-arg-m="sixsigma" x-text="t('modeSixSigma')"></button>
+              @mousedown="preventFocus($event)" @click="selectMode('sixsigma')" x-text="t('modeSixSigma')"></button>
     </div>
 
     <div class="module-calculator__display">
