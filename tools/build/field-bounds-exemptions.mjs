@@ -5,15 +5,4 @@
  *
  * @type {{ file: string, match: string, reason: string }[]}
  */
-export const FIELD_BOUNDS_EXEMPTIONS = [
-  {
-    file: 'ishikawa/resources/view.html',
-    match: 'ishikawa__rating-input',
-    reason: 'Known defect: the cause rating is not bound with x-field yet.',
-  },
-  {
-    file: 'ishikawa/viewmodel/causes.js',
-    match: 'Math.min(9, n)',
-    reason: 'Known defect: the handler of the same rating field clamps instead of rejecting.',
-  },
-];
+export const FIELD_BOUNDS_EXEMPTIONS = [];
