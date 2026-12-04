@@ -11,4 +11,5 @@ export default {
     eightd: { phase: 'rootcause', allowedPhases: ['rootcause', 'implementation'] },
   },
   load: () => import('./viewmodel/viewmodel.js'),
+  tables: () => import('./domain/tables.js'),
 };

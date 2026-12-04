@@ -10,19 +10,15 @@ import { createModule } from '../../../core/template-module.js';
 import { setFields } from '../../../core/model.js';
 import { columnOptions, sourceColumns } from '../../../core/source-columns.js';
 import { formatNumber, roundTo } from '../../../core/number-format.js';
+import { linkable } from '../../../core/table-link/linkable.js';
 import { SUBGROUP_METHODS } from '../../../engines/sigma-within-engine.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { inputValues, specRefLines } from '../domain/analyze.js';
 import { subgroupAllowed } from '../domain/columns.js';
 import { fmt as fmtIn, fmtZ as fmtZIn, fmtFraction as fmtFractionIn, fmtDec as fmtDecIn } from '../domain/format.js';
+import { ppmTable, statsTable } from '../domain/tables.js';
 import { fromExample } from '../io/example.js';
-
-/**
- * A finite number stays, anything else (NaN, Infinity, undefined, null) becomes `null`.
- * @param {unknown} v @returns {number|null}
- */
-const finiteOrNull = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
 /** Präfix der Kontexthilfe-Sätze an Kennzahlen und Tabellenspalten. */
 const HELP = 'modules.process-capability.types.';
@@ -301,47 +297,18 @@ export default createModule({
       },
 
       /**
-       * Export descriptor of the statistics table: the shown columns with raw
-       * values, one row; `null` without a result.
+       * The statistics table for the table menu; `null` without a result.
        * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
        */
       statsTableExport() {
-        const r = this.result;
-        if (!r) return null;
-        const values = [r.n, r.xbar, r.sigmaWithin, r.s, r.xmin, r.xmax,
-          ...(r.hasLsl ? [r.lsl] : []), ...(r.hasUsl ? [r.usl] : []),
-          ...(r.T != null ? [r.T] : []), ...(r.targetVal != null ? [r.targetVal] : [])];
-        return {
-          title: this.t('statsTitle'),
-          columns: this.statCols.map((c) => ({ label: c.label, type: 'numeric' })),
-          rows: [values.map(finiteOrNull)],
-        };
+        return linkable(statsTable(this.result, this.t, this.withinLabel), { table: 'stats', params: {} });
       },
 
       /**
-       * Export descriptor of the PPM table with raw ppm values; a missing
-       * limit is `null`; `null` without a result.
+       * The PPM table for the table menu; `null` without a result.
        * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
        */
-      ppmTableExport() {
-        const r = this.result;
-        if (!r) return null;
-        const row = (/** @type {string} */ key, /** @type {(number|null|undefined)[]} */ v) => [this.t(key), ...v.map(finiteOrNull)];
-        return {
-          title: this.t('ppmTitle'),
-          columns: [
-            { label: this.t('ppmColKind'), type: 'text' },
-            { label: '< LSL', type: 'numeric' },
-            { label: '> USL', type: 'numeric' },
-            { label: this.t('ppmColTotal'), type: 'numeric' },
-          ],
-          rows: [
-            row('ppmRowObserved', [r.ppmObservedBelowLsl, r.ppmObservedAboveUsl, r.ppmObservedTotal]),
-            row('ppmRowWithin', [r.ppmWithinBelowLsl, r.ppmWithinAboveUsl, r.ppmWithinTotal]),
-            row('ppmRowOverall', [r.ppmBelowLsl, r.ppmAboveUsl, r.ppmTotal]),
-          ],
-        };
-      },
+      ppmTableExport() { return linkable(ppmTable(this.result, this.t), { table: 'ppm', params: {} }); },
 
       /** Formelzeile Z.bench = −Φ⁻¹(p(< LSL) + p(> USL)) = Wert. */
       get zBenchLine() {

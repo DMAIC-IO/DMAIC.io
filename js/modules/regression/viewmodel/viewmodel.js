@@ -20,14 +20,16 @@ import { markRejection, clearRejection } from '../../../core/param-input.js';
 import { formatNumber, parseNumber, roundTo } from '../../../core/number-format.js';
 import { requireEnum } from '../../../core/validate.js';
 import { uid } from '../../../core/uid.js';
+import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
-import { analyze, activeResultOf, degreeAvailability, predictAt, DEGREES, readInputs } from '../domain/analyze.js';
+import { analyze, activeResultOf, activeXOf, degreeAvailability, predictAt, DEGREES, readInputs } from '../domain/analyze.js';
 import { refKey } from '../domain/columns.js';
+import { anovaTable, coefficientTable } from '../domain/tables.js';
 import { plannerExperiments, buildRecord } from '../domain/record.js';
 import { experimentOptions, importArgsOf, pendingPresetFields } from '../domain/design-preset.js';
 import { UiState } from './state.js';
-import { kpisOf, tabsOf, anovaView, coefView, anovaTableOf, coefTableOf, designNoticeLines, predictLine, fmt } from './present.js';
+import { kpisOf, tabsOf, anovaView, coefView, designNoticeLines, predictLine, fmt } from './present.js';
 import {
   scatterConfig, residualsConfig, orderConfig, qqConfig, histogramConfig,
   ssItemsOf, pieConfig, barConfig, mainEffectsCells, interactionCells,
@@ -569,15 +571,25 @@ export default createModule({
       /** Die Koeffiziententabelle. */
       get coefs() { return coefView(this.fit, this.model.alpha, this.model.coefSortByP, lang()); },
       /**
-       * The ANOVA table for export, raw numbers; `null` without a fit.
+       * Mark a table of the shown model for linking; the link stays with this model.
+       * @param {import('../../../core/table-export/descriptor.js').TableDescriptor|null} d
+       * @param {string} table
        * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
        */
-      anovaTableExport() { return this.fit ? anovaTableOf(this.fit, this.t) : null; },
+      ofShownModel(d, table) {
+        const xKey = activeXOf(this.analysis, this.model.activeXKey);
+        return linkable(d, { table, params: { xKey }, ...(xKey ? { suffix: this.fit._nameX } : {}) });
+      },
       /**
-       * The coefficient table for export, raw numbers; `null` without a fit.
+       * The ANOVA table for the table menu; `null` without a fit.
        * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
        */
-      coefTableExport() { return coefTableOf(this.coefs, this.t); },
+      anovaTableExport() { return this.ofShownModel(anovaTable(this.fit, this.t), 'anova'); },
+      /**
+       * The coefficient table for the table menu, in the order shown; `null` without a fit.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      coefTableExport() { return this.ofShownModel(coefficientTable(this.fit, this.t, this.model.coefSortByP), 'coefficients'); },
       /** Klasse des Sortierschalters. */
       get sortClass() { return this.model.coefSortByP ? 'btn--active reg__sort-btn--active' : ''; },
       /**

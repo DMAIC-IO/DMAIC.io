@@ -1,0 +1,163 @@
+/**
+ * D.Mike — Hypothesis test: the result tables (domain/tables.js)
+ *
+ * Table descriptors with raw values, for the table menu and for linked tables.
+ */
+import { finiteOrNull } from '../../../core/agent/agent-results.js';
+
+/**
+ * @typedef {import('../../../core/table-export/descriptor.js').TableDescriptor} TableDescriptor
+ * @typedef {import('../../../core/table-export/descriptor.js').TableColumn} TableColumn
+ * @typedef {import('../../../core/table-export/descriptor.js').TableCell} TableCell
+ * @typedef {import('../../../core/table-link/linkable.js').TableContext} TableContext
+ * @typedef {import('./analyze.js').Analysis} Analysis
+ * @typedef {{ a: any, model: any, t: (key: string, params?: object) => string }} Shown
+ */
+
+/** @param {string} key @param {string} label @returns {TableColumn} */
+const numCol = (key, label) => ({ key, label, type: 'numeric' });
+
+/** @param {string} key @param {string} label @returns {TableColumn} */
+const textCol = (key, label) => ({ key, label, type: 'text' });
+
+/**
+ * A key per sample that stays when other samples come and go. The same column
+ * chosen again gets a number.
+ * @param {{ instanceId: string, sheetId?: string|null, columnId: string }[]} refs
+ * @returns {string[]}
+ */
+function sampleKeys(refs) {
+  /** @type {Map<string, number>} */
+  const seen = new Map();
+  return refs.map((r) => {
+    const key = `${r.instanceId}|${r.sheetId ?? ''}|${r.columnId}`;
+    const n = (seen.get(key) ?? 0) + 1;
+    seen.set(key, n);
+    return n === 1 ? key : `${key}#${n}`;
+  });
+}
+
+/** The tables of a finished analysis; null where the view shows none. */
+const shownTables = {
+  /**
+   * All samples in one table, two normality tests each.
+   * @param {Shown} s @returns {TableDescriptor}
+   */
+  normality({ a, model, t }) {
+    const isPaired = model.testType === 'paired';
+    const label = (/** @type {any} */ s, /** @type {number} */ i) => String(a.isK ? s.name : isPaired ? t('differences') : `S${i + 1}`);
+    const decision = (/** @type {number} */ p) => (p < a.alpha ? t('reject') : t('notReject'));
+    return {
+      title: t('sectionNormality'),
+      columns: [
+        textCol('sample', t('sample')), textCol('test', t('colTest')), numCol('statistic', t('statistic')),
+        numCol('p', t('common.sym.p')), textCol('decision', t('decision')),
+      ],
+      rows: a.samples.flatMap((/** @type {any} */ s, /** @type {number} */ i) => [
+        [label(s, i), 'Shapiro-Wilk', finiteOrNull(s.sw.w), finiteOrNull(s.sw.p), decision(s.sw.p)],
+        [label(s, i), 'Anderson-Darling', finiteOrNull(s.ad.a2), finiteOrNull(s.ad.p), decision(s.ad.p)],
+      ]),
+    };
+  },
+
+  /**
+   * The one-way ANOVA table (k samples, ANOVA route).
+   * @param {Shown} s @returns {TableDescriptor|null}
+   */
+  anova({ a, t }) {
+    const rows = a.anova?.rows;
+    if (!a.isK || !rows || rows.length === 0) return null;
+    /** @type {Record<string, string>} */
+    const SRC = { factor: 'between', error: 'within', total: 'total' };
+    return {
+      title: t('sectionResult'),
+      columns: [
+        textCol('source', t('source')), numCol('ss', t('common.sym.ss')), numCol('df', t('common.sym.df')),
+        numCol('ms', t('common.sym.ms')), numCol('f', t('common.sym.f')), numCol('p', t('common.sym.p')),
+      ],
+      rows: rows.map((/** @type {any} */ row) => [
+        t(SRC[row.source]), finiteOrNull(row.ss), finiteOrNull(row.df), finiteOrNull(row.ms), finiteOrNull(row.f), finiteOrNull(row.p),
+      ]),
+    };
+  },
+
+  /**
+   * The groups (k samples), the interval as two columns; intervals and
+   * grouping letters only when the analysis has them.
+   * @param {Shown} s @returns {TableDescriptor|null}
+   */
+  groups({ a, t }) {
+    const groups = a.anova?.groups;
+    if (!a.isK || !groups || groups.length === 0) return null;
+    const showCi = groups.some((/** @type {any} */ g) => g.ci);
+    const showCld = a.pairwise != null && a.pairwise.letters.length > 0;
+    const ciHeader = t('groupCi', { level: Math.round((1 - a.alpha) * 100) });
+    const columns = [
+      textCol('group', t('group')), numCol('n', t('common.sym.n')), numCol('mean', t('common.sym.xbar')), numCol('variance', t('common.sym.s2')),
+    ];
+    if (showCi) columns.push(numCol('ciLow', `${ciHeader} ${t('ciLower')}`), numCol('ciHigh', `${ciHeader} ${t('ciUpper')}`));
+    if (showCld) columns.push(textCol('letters', t('groupingLabel')));
+    return {
+      title: t('sectionResult'),
+      columns,
+      rows: groups.map((/** @type {any} */ g) => {
+        /** @type {TableCell[]} */
+        const row = [String(g.name), finiteOrNull(g.n), finiteOrNull(g.mean), finiteOrNull(g.variance)];
+        if (showCi) row.push(finiteOrNull(g.ci?.[0]), finiteOrNull(g.ci?.[1]));
+        if (showCld) row.push(g.letters);
+        return row;
+      }),
+    };
+  },
+
+  /**
+   * The pairwise matrix: one row per sample, adjusted p per column above the
+   * diagonal (null on and below it); with intervals, each column adds its
+   * lower and upper limit.
+   * @param {Shown} s @returns {TableDescriptor|null}
+   */
+  pairwise({ a, model, t }) {
+    if (!a.pairwise) return null;
+    const { comparisons } = a.pairwise;
+    const names = a.samples.map((/** @type {any} */ s) => String(s.name));
+    const keys = sampleKeys(model.colRefsK);
+    const anyCi = comparisons.some((/** @type {any} */ c) => c.ci);
+    const find = (/** @type {number} */ i, /** @type {number} */ j) => comparisons.find(
+      (/** @type {any} */ c) => (c.i === i && c.j === j) || (c.i === j && c.j === i));
+    const columns = [textCol('sample', '')];
+    names.forEach((/** @type {string} */ n, /** @type {number} */ i) => {
+      columns.push(numCol(keys[i], n));
+      if (anyCi) columns.push(numCol(`${keys[i]}:ciLow`, `${n} ${t('ciLower')}`), numCol(`${keys[i]}:ciHigh`, `${n} ${t('ciUpper')}`));
+    });
+    return {
+      title: t('sectionPairwise'),
+      columns,
+      rows: names.map((/** @type {string} */ head, /** @type {number} */ i) => {
+        /** @type {TableCell[]} */
+        const row = [head];
+        names.forEach((/** @type {string} */ _, /** @type {number} */ j) => {
+          const c = j > i ? find(i, j) : null;
+          row.push(finiteOrNull(c?.pAdj));
+          if (anyCi) row.push(finiteOrNull(c?.ci?.[0]), finiteOrNull(c?.ci?.[1]));
+        });
+        return row;
+      }),
+    };
+  },
+};
+
+/**
+ * One result table; null without a finished analysis.
+ * @param {keyof typeof shownTables} name
+ * @param {Analysis|null} a @param {any} model @param {Shown['t']} t
+ * @returns {TableDescriptor|null}
+ */
+export function resultTable(name, a, model, t) {
+  return a?.status === 'ok' ? shownTables[name]({ a, model, t }) : null;
+}
+
+/** @param {keyof typeof shownTables} name */
+const linked = (name) => (/** @type {TableContext} */ { d, model, t }) => resultTable(name, d('result'), model, t);
+
+/** The linkable tables. */
+export default { normality: linked('normality'), anova: linked('anova'), groups: linked('groups'), pairwise: linked('pairwise') };

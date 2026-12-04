@@ -206,16 +206,17 @@ suite('process-capability: Viewmodel im Browser', () => {
     const ppm = plain(vm.ppmTableExport());
     assertEqual(ppm.title, tr('ppmTitle'));
     assertDeepEqual(ppm.columns, [
-      { label: tr('ppmColKind'), type: 'text' },
-      { label: '< LSL', type: 'numeric' },
-      { label: '> USL', type: 'numeric' },
-      { label: tr('ppmColTotal'), type: 'numeric' },
+      { key: 'kind', label: tr('ppmColKind'), type: 'text' },
+      { key: 'below', label: '< LSL', type: 'numeric' },
+      { key: 'above', label: '> USL', type: 'numeric' },
+      { key: 'total', label: tr('ppmColTotal'), type: 'numeric' },
     ]);
     assertDeepEqual(ppm.rows, [
       [tr('ppmRowObserved'), r.ppmObservedBelowLsl, r.ppmObservedAboveUsl, r.ppmObservedTotal],
       [tr('ppmRowWithin'), r.ppmWithinBelowLsl, r.ppmWithinAboveUsl, r.ppmWithinTotal],
       [tr('ppmRowOverall'), r.ppmBelowLsl, r.ppmAboveUsl, r.ppmTotal],
     ]);
+    assertDeepEqual([stats.link, ppm.link], [{ table: 'stats', params: {} }, { table: 'ppm', params: {} }]);
     assertTrue(h.container.querySelector('[x-table-export="statsTableExport"] table.pc__stats-table') !== null, 'Kenngrößen ohne x-table-export');
     assertTrue(h.container.querySelector('[x-table-export="ppmTableExport"] table.pc__ppm-table') !== null, 'PPM ohne x-table-export');
 

@@ -329,6 +329,7 @@ suite('regression: Viewmodel im Browser', () => {
     assertDeepEqual(anova.rows.at(-1), [tr('sourceTotal'), r.SST, r.dfTot, null, null, null]);
 
     const coef = plain(vm.coefTableExport());
+    assertDeepEqual([anova.link, coef.link], [{ table: 'anova', params: { xKey: null } }, { table: 'coefficients', params: { xKey: null } }]);
     assertEqual(coef.title, tr('coefTable'));
     const labels = [tr('term'), tr('coefficient'), vm.t('common.tableExport.ciLow'), vm.t('common.tableExport.ciHigh'), tr('stdErrorCoef'), tr('tValue'), tr('pValue')];
     if (vm.coefs.hasVIF) labels.push('VIF');

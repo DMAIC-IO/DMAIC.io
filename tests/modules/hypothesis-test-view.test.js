@@ -231,6 +231,9 @@ suite('hypothesis-test: Viewmodel im Browser', () => {
     const col = (d) => d.columns.map((c) => [c.label, c.type]);
     const decide = (p) => (p < 0.05 ? 'reject' : 'notReject');
 
+    assertDeepEqual(
+      [v.normalityTableExport(), v.anovaTableExport(), v.groupTableExport(), v.pairwiseTableExport()].map((d) => json(d.link)),
+      ['normality', 'anova', 'groups', 'pairwise'].map((table) => ({ table, params: {} })));
     const norm = json(v.normalityTableExport());
     assertEqual(norm.title, 'sectionNormality');
     assertDeepEqual(col(norm), [['sample', 'text'], ['colTest', 'text'], ['statistic', 'numeric'], ['common.sym.p', 'numeric'], ['decision', 'text']]);

@@ -6,11 +6,12 @@
  * die Hypothesenvorschau.
  */
 import { createModule } from '../../../core/template-module.js';
+import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
+import { resultTable } from '../domain/tables.js';
 import {
   presentResult, insufficientText, residualCharts, previewHypotheses,
-  normalityTableDescriptor, anovaTableDescriptor, groupTableDescriptor, pairwiseTableDescriptor,
 } from './present.js';
 
 export default createModule({
@@ -38,32 +39,28 @@ export default createModule({
        * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
        */
       normalityTableExport() {
-        const r = this.result;
-        return r && r.status === 'ok' ? normalityTableDescriptor(r, this.t, this.model) : null;
+        return linkable(resultTable('normality', this.result, this.model, this.t), { table: 'normality', params: {} });
       },
       /**
        * Export descriptor of the ANOVA table, raw values; null unless shown.
        * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
        */
       anovaTableExport() {
-        const r = this.result;
-        return r && r.status === 'ok' ? anovaTableDescriptor(r, this.t) : null;
+        return linkable(resultTable('anova', this.result, this.model, this.t), { table: 'anova', params: {} });
       },
       /**
        * Export descriptor of the group summary table, raw values; null unless shown.
        * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
        */
       groupTableExport() {
-        const r = this.result;
-        return r && r.status === 'ok' ? groupTableDescriptor(r, this.t) : null;
+        return linkable(resultTable('groups', this.result, this.model, this.t), { table: 'groups', params: {} });
       },
       /**
        * Export descriptor of the pairwise comparison matrix, raw values; null unless shown.
        * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
        */
       pairwiseTableExport() {
-        const r = this.result;
-        return r && r.status === 'ok' ? pairwiseTableDescriptor(r, this.t) : null;
+        return linkable(resultTable('pairwise', this.result, this.model, this.t), { table: 'pairwise', params: {} });
       },
       /** Hinweis zu unvollständigen Eingaben oder zur gescheiterten Analyse; sonst leer. */
       get errorText() {
