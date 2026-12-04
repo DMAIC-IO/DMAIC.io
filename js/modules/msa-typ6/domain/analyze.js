@@ -20,7 +20,7 @@ import { parseDecimalInput } from '../../../core/parse-decimal.js';
 
 /**
  * Die Spalten lesen und zeilengleich paaren; `null` ohne Messwertspalte, ohne
- * einen lesbaren Messwert or when a selected column in use was deleted.
+ * einen lesbaren Messwert oder wenn eine gewählte, genutzte Spalte gelöscht ist.
  * @param {{ params: { chartType: string }, columns: { timestamp: ColumnRef|null, value: ColumnRef|null, subgroup: ColumnRef|null } }} m
  * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
  * @returns {Inputs|null}
