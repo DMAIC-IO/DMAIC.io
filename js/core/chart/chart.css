@@ -876,16 +876,6 @@ button.dmike-chart-ed-section-title:focus-visible {
   background: var(--color-bg-primary);
 }
 
-/* Series detail panel (legacy) */
-.dmike-chart-ed-series-detail {
-  display: none;
-  padding: 0 var(--spacing-sm) var(--spacing-sm);
-}
-
-.dmike-chart-ed-series-detail.open {
-  display: block;
-}
-
 /* Series descriptor detail controls (symbol, size, stroke, …) */
 .dmike-chart-ed-series-details {
   padding: var(--spacing-xs) var(--spacing-sm) var(--spacing-sm);
@@ -1088,11 +1078,6 @@ button.dmike-chart-ed-section-title:focus-visible {
   min-width: 0;
 }
 
-/* Chart-type blocks (connecting line) align with the other picker rows. */
-.dmike-chart-ed-cp-content .dmike-chart-ed-series-detail {
-  padding: 0;
-}
-
 .dmike-chart-ed-cp-preview {
   width: 100%;
   height: 32px;
@@ -1113,6 +1098,42 @@ button.dmike-chart-ed-section-title:focus-visible {
   inset: 0;
   border-radius: var(--border-radius-sm);
   border: var(--border-width) solid rgb(0 0 0 / 8%);
+}
+
+/* Style picker in tabs: one section per colour, the colour field beside its hex value */
+.dmike-chart-ed-cp-tabs {
+  margin-bottom: var(--spacing-s);
+}
+
+.dmike-chart-ed-cp-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  min-width: 0;
+}
+
+/* The section title draws the rule between two sections; none above the first. */
+.dmike-chart-ed-cp-section:first-child > .dmike-chart-ed-subsection-title {
+  border-top: none;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.dmike-chart-ed-cp-section .dmike-chart-ed-cp-hex-row,
+.dmike-chart-ed-cp-section .dmike-chart-ed-cp-slider-row {
+  margin-bottom: 0;
+}
+
+.dmike-chart-ed-cp-section .dmike-slider-row .dmike-slider {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.dmike-chart-ed-cp-preview--inline {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  margin-bottom: 0;
 }
 
 /* Hex input row */

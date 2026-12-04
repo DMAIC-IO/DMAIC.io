@@ -320,14 +320,16 @@ suite('Histogram type — series path: editor', () => {
   function styleSelect(m, i, key) {
     m.chart._seriesItemEls[i].querySelector('.dmike-chart-ed-series-header .dmike-chart-ed-color-swatch')
       .dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    return document.querySelector(`.dmike-chart-ed-cp-popup [data-cp-content] select[data-ed="${key}"]`);
+    return document.querySelector(`.dmike-chart-ed-cp-popup [data-cp-section] select[data-ed="${key}"]`);
   }
-  test('per-series pattern colour is a target of the style picker', () => {
+  test('per-series pattern has a tab of its own, with its colour', () => {
     const m = openEditor({ series: [s('A', A)], binWidth: 1 });
     styleSelect(m, 0, 'pattern');
     const popup = document.querySelector('.dmike-chart-ed-cp-popup');
-    popup.querySelector('[data-cp-target="patternColor"]').click();
-    const hex = popup.querySelector('.dmike-chart-ed-cp-hex-input');
+    assertEqual([...popup.querySelectorAll('[role="tab"]')].map((el) => el.dataset.cpTab).join(), 'main,pattern');
+    assertTrue(!!popup.querySelector('[data-cp-section="border"] [data-ed="borderStyle"]'), 'border style in the border section');
+    popup.querySelector('[data-cp-tab="pattern"]').click();
+    const hex = popup.querySelector('[data-cp-section="patternColor"] .dmike-chart-ed-cp-hex-input');
     hex.value = '00ff00';
     hex.dispatchEvent(new Event('input'));
     assertTrue(m.chart.config.series[0].patternColor.includes('255'), 'patternColor written');

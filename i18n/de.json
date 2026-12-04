@@ -1295,6 +1295,7 @@
         "showLine": "Anzeigen",
         "lineStyle": "Linienart",
         "lineWidth": "Dicke",
+        "lineColor": "Farbe",
         "dash": {
           "solid": "Durchgezogen",
           "dash": "Gestrichelt",
@@ -1378,9 +1379,10 @@
         "section": "Datenpunkte",
         "symbol": "Symbol",
         "size": "Größe",
-        "color": "Füllfarbe",
-        "stroke": "Rahmenfarbe",
-        "strokeWidth": "Rahmendicke",
+        "fill": "Füllung",
+        "border": "Rahmen",
+        "width": "Dicke",
+        "bars": "Balken",
         "symbols": {
           "circle": "Kreis",
           "square": "Quadrat",

@@ -1,9 +1,9 @@
 /**
  * D.Mike — chart editor: the series swatch is a style picker. It shows the
  * fill colour framed by the series border, and opens the colour picker with
- * every style row of the series (symbol, size, border width, chart-type
- * rows). The border colour is a colour target of the same picker, no nested
- * picker. Non-style rows stay in the detail box below the header.
+ * every style setting of the series: sections for fill and border, tabs when
+ * the chart type adds one. Non-style rows stay in the detail box below the
+ * header.
  */
 import { suite, test, assertEqual, assertTrue } from '../../test-utils.js';
 import ChartBase from '../../../js/core/chart/chart-base.js';
@@ -23,10 +23,13 @@ class StyledSeries extends ChartBase {
       getStrokeWidth: () => s.strokeWidth, setStrokeWidth: (v) => { s.strokeWidth = v; },
     }];
   }
-  _seriesStyleRows() {
+  _seriesBorderRows() {
     const el = document.createElement('div');
     el.dataset.typeStyle = '';
     return [el];
+  }
+  _seriesStyleTabs() {
+    return this.config.s.extraTab ? [{ key: 'extra', label: 'Extra', sections: [{ key: 'extra', rows: [document.createElement('input')] }] }] : [];
   }
   _seriesDetailRows() {
     const el = document.createElement('div');
@@ -80,13 +83,13 @@ suite('chart editor — series style picker', () => {
     assertTrue(!!item.querySelector('.dmike-chart-ed-series-details [data-type-detail]'), 'detail row stays');
     assertEqual(item.querySelector('[data-type-style]'), null);
     swatchOf(m).dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    const content = popups()[0].querySelector('[data-cp-content]');
-    assertTrue(!!content, 'picker content');
-    assertEqual(content.querySelector('select').value, 'square');
-    assertEqual(content.querySelector('.dmike-chart-ed-color-pair'), null);
-    assertTrue(!!popups()[0].querySelector('[data-cp-target="stroke"]'), 'border colour target');
-    assertEqual(content.querySelectorAll('input[type="range"]').length, 1);
-    assertTrue(!!content.querySelector('[data-type-style]'), 'chart-type style row last');
+    const part = (key) => popups()[0].querySelector(`[data-cp-section="${key}"]`);
+    assertEqual(popups()[0].querySelector('[role="tablist"]'), null);
+    assertEqual(part('general').querySelector('select').value, 'square');
+    assertTrue(!!part('fill').querySelector('.dmike-chart-ed-cp-hex-input'), 'fill colour');
+    assertTrue(!!part('border').querySelector('.dmike-chart-ed-cp-hex-input'), 'border colour');
+    assertTrue(!!part('border').querySelector('.dmike-slider-row input[type="range"]'), 'border width');
+    assertTrue(!!part('border').querySelector('[data-type-style]'), 'chart-type border row');
     done(m);
   });
 
@@ -94,7 +97,7 @@ suite('chart editor — series style picker', () => {
     const s = { color: 'red', symbol: 'circle', stroke: 'rgba(0,0,0,1)', strokeWidth: 1 };
     const m = mount(s);
     swatchOf(m).dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    const range = popups()[0].querySelector('[data-cp-content] input[type="range"]');
+    const range = popups()[0].querySelector('[data-cp-section="border"] .dmike-slider-row input[type="range"]');
     range.value = '3';
     range.dispatchEvent(new Event('input', { bubbles: true }));
     assertEqual(s.strokeWidth, 3);
@@ -102,44 +105,30 @@ suite('chart editor — series style picker', () => {
     done(m);
   });
 
-  test('the target bar switches the channels to the border colour and writes stroke', () => {
+  test('the border section writes the stroke, not the fill', () => {
     const s = { color: 'rgba(255,0,0,1)', symbol: 'circle', stroke: 'rgba(0,0,255,1)', strokeWidth: 2 };
     const m = mount(s);
     swatchOf(m).dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    const popup = popups()[0];
-    const main = popup.querySelector('[data-cp-target="main"]');
-    const stroke = popup.querySelector('[data-cp-target="stroke"]');
-    assertEqual(main.getAttribute('aria-pressed'), 'true');
-    stroke.click();
-    assertEqual(stroke.getAttribute('aria-pressed'), 'true');
-    assertEqual(main.getAttribute('aria-pressed'), 'false');
-    const hex = popup.querySelector('.dmike-chart-ed-cp-hex-input');
-    assertEqual(hex.value.slice(0, 6).toLowerCase(), '0000ff');
+    const hex = popups()[0].querySelector('[data-cp-section="border"] .dmike-chart-ed-cp-hex-input');
+    assertEqual(hex.value, '0000ffff');
     hex.value = '00ff00';
     hex.dispatchEvent(new Event('input'));
-    assertTrue(s.stroke.includes('255'), `stroke written (${s.stroke})`);
+    assertEqual(s.stroke, 'rgba(0,255,0,1.00)');
     assertEqual(s.color, 'rgba(255,0,0,1)');
     assertEqual(swatchOf(m).style.borderColor, 'rgb(0, 255, 0)');
     assertEqual(popups().length, 1);
     done(m);
   });
 
-  test('refreshEditor (module replot) reopens the picker on the same series, target and focus', () => {
-    const s = { color: 'rgba(255,0,0,1)', symbol: 'circle', stroke: 'rgba(0,0,255,1)', strokeWidth: 2 };
-    const m = mount(s);
+  test('refreshEditor (module replot) reopens the picker on the same series, tab and focus', () => {
+    const m = mount({ color: 'rgba(255,0,0,1)', symbol: 'circle', stroke: 'rgba(0,0,255,1)', strokeWidth: 2, extraTab: true });
     swatchOf(m).dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    popups()[0].querySelector('[data-cp-target="stroke"]').click();
-    popups()[0].querySelector('.dmike-chart-ed-cp-hex-input').focus();
+    popups()[0].querySelector('[data-cp-tab="extra"]').click();
+    popups()[0].querySelector('[data-cp-section="extra"] input').focus();
     m.chart.refreshEditor();
     assertEqual(popups().length, 1);
-    const popup = popups()[0];
-    assertEqual(popup.querySelector('[data-cp-target="stroke"]').getAttribute('aria-pressed'), 'true');
-    const hex = popup.querySelector('.dmike-chart-ed-cp-hex-input');
-    assertEqual(document.activeElement, hex);
-    hex.value = '00ff00';
-    hex.dispatchEvent(new Event('input'));
-    assertTrue(s.stroke.includes('255'), `stroke written after refresh (${s.stroke})`);
-    assertEqual(swatchOf(m).style.borderColor, 'rgb(0, 255, 0)');
+    assertEqual(popups()[0].querySelector('[data-cp-tab="extra"]').getAttribute('aria-selected'), 'true');
+    assertEqual(document.activeElement, popups()[0].querySelector('[data-cp-section="extra"] input'));
     done(m);
     assertEqual(popups().length, 0);
   });

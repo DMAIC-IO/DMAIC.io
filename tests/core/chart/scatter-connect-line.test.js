@@ -2,9 +2,8 @@
  * D.Mike — Scatter chart type — connecting line per series in the editor
  *
  * With `editConnectLine` the style picker of each series (opened by its swatch)
- * holds a "connecting line" section (show, line style); its colour is a colour
- * target of the same picker (`data-cp-target="connectLine"`), no nested
- * picker. Without the switch nothing changes.
+ * has a "connecting line" tab: show, line style, width and colour. Without the
+ * switch there are no tabs.
  */
 
 import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../../test-utils.js';
@@ -52,8 +51,11 @@ function openStyle(m, i = 0) {
   return all[all.length - 1];
 }
 
-/** Connecting-line section in the style picker of series `i`. */
-const section = (m, i = 0) => openStyle(m, i).querySelector('[data-ed="connectLine"]');
+/** Connecting-line tab in the style picker of series `i`. */
+const section = (m, i = 0) => openStyle(m, i).querySelector('[data-cp-panel="connectLine"]');
+
+/** Hex field of a picker section. */
+const hexOf = (popup, key) => popup.querySelector(`[data-cp-section="${key}"] .dmike-chart-ed-cp-hex-input`);
 
 function done(m) {
   m.chart.destroy();
@@ -61,35 +63,28 @@ function done(m) {
 }
 
 suite('Scatter type — connecting line editor', () => {
-  test('without editConnectLine the style picker has no connecting-line section', () => {
+  test('without editConnectLine the style picker has no tabs', () => {
     const m = mount();
     assertEqual(section(m), null);
-    assertEqual(document.querySelector('[data-cp-target="connectLine"]'), null);
-    assertEqual(m.inner.querySelectorAll('[data-ed="connectLine"]').length, 0);
+    assertEqual(document.querySelector('.dmike-chart-ed-cp-popup [role="tablist"]'), null);
     done(m);
   });
 
-  test('with editConnectLine the style picker of each series holds the section', () => {
+  test('with editConnectLine the style picker of each series has the tabs symbol and line', () => {
     const m = mount({ editConnectLine: true });
-    assertEqual(m.inner.querySelectorAll('[data-ed="connectLine"]').length, 0);
     for (const i of [0, 1]) {
-      const sec = section(m, i);
-      assertTrue(sec.parentElement.matches('[data-cp-content]'), 'in the picker content');
-      assertTrue(sec.classList.contains('dmike-chart-ed-series-detail') && sec.classList.contains('open'));
-      assertEqual(sec.querySelector('.dmike-chart-ed-subsection-title').textContent, 'Verbindungslinie');
+      const popup = openStyle(m, i);
+      assertDeepEqual([...popup.querySelectorAll('[role="tab"]')].map((el) => el.textContent), ['Symbol', 'Verbindungslinie']);
+      assertDeepEqual([...popup.querySelectorAll('[data-cp-panel="main"] .dmike-chart-ed-subsection-title')].map((el) => el.textContent), ['Füllung', 'Rahmen']);
       assertEqual(popups(), 1);
     }
-    // Order: show, line style, width; no colour row of its own
-    const rows = [...section(m).children].slice(1);
+    const rows = [...section(m).querySelector('[data-cp-section="line"]').children];
     assertEqual(rows.length, 3);
     assertTrue(rows[0].querySelector('input[type="checkbox"]') !== null, 'show first');
-    assertTrue(rows[1].querySelector('select') !== null, 'line style second');
     assertEqual(rows[1].querySelector('label').textContent, 'Linienart');
     assertEqual(rows[2].querySelector('label').textContent, 'Dicke');
     const slider = rows[2].querySelector('input[type="range"]');
     assertDeepEqual([slider.min, slider.max, slider.step], ['0.5', '8', '0.5']);
-    assertEqual(section(m).previousElementSibling, null, 'above symbol, size and border');
-    assertEqual(section(m).querySelector('.dmike-chart-ed-color-swatch'), null);
     done(m);
   });
 
@@ -165,45 +160,31 @@ suite('Scatter type — connecting line editor', () => {
     done(m);
   });
 
-  test('the connecting-line colour is a target of the style picker', () => {
+  test('fill colour changed: the line follows, no own colour stored', () => {
     const m = mount({ editConnectLine: true });
     const popup = openStyle(m);
-    const btn = popup.querySelector('[data-cp-target="connectLine"]');
-    assertTrue(!!btn, 'target button');
-    assertEqual(btn.textContent, 'Verbindungslinie');
-    assertEqual(btn.getAttribute('aria-pressed'), 'false');
-    assertEqual(popup.querySelector('[data-cp-target="main"]').getAttribute('aria-pressed'), 'true');
-    done(m);
-  });
-
-  test('series colour set in the main target: the line follows, no own colour stored', () => {
-    const m = mount({ editConnectLine: true });
-    const popup = openStyle(m);
-    const box = popup.querySelector('[data-ed="connectLine"] input[type="checkbox"]');
+    const box = popup.querySelector('[data-cp-section="line"] input[type="checkbox"]');
     box.checked = true;
     box.dispatchEvent(new Event('change'));
-    const hex = popup.querySelector('.dmike-chart-ed-cp-hex-input');
+    const hex = hexOf(popup, 'fill');
     hex.value = 'ff0000';
     hex.dispatchEvent(new Event('input'));
     const color = m.chart.config.series[0].color;
     assertEqual(m.host.querySelector('svg polyline').getAttribute('stroke'), color);
     assertTrue(!('color' in m.chart.config.series[0].connectLine), 'no connectLine.color');
     assertTrue(color.includes('255'), `new colour applied (${color})`);
-    // The line target's dot (no own colour) shows the new series colour too.
-    const probe = document.createElement('div');
-    probe.style.background = color;
-    const dot = popup.querySelector('[data-cp-target="connectLine"] .dmike-chart-ed-cp-target-dot');
-    assertEqual(dot.style.background, probe.style.background);
+    // The line's own channels (no own colour) show the new series colour too.
+    assertEqual(hexOf(popup, 'lineColor').value, 'ff0000ff');
     done(m);
   });
 
-  test('a colour chosen with the line target is stored on connectLine, not on the series', () => {
+  test('a colour chosen in the line tab is stored on connectLine, not on the series', () => {
     const m = mount({ editConnectLine: true });
     const popup = openStyle(m);
     const before = m.chart.config.series[0].color;
-    popup.querySelector('[data-cp-target="connectLine"]').click();
+    popup.querySelector('[data-cp-tab="connectLine"]').click();
     assertEqual(popups(), 1);
-    const hex = popup.querySelector('.dmike-chart-ed-cp-hex-input');
+    const hex = hexOf(popup, 'lineColor');
     hex.value = '00ff00';
     hex.dispatchEvent(new Event('input'));
     const cl = m.chart.config.series[0].connectLine;
@@ -214,11 +195,11 @@ suite('Scatter type — connecting line editor', () => {
     assertEqual(popups(), 0);
   });
 
-  test('open style picker on the line target, destroy the chart: popup gone, input writes nothing', () => {
+  test('open style picker on the line tab, destroy the chart: popup gone, input writes nothing', () => {
     const m = mount({ editConnectLine: true });
     const popup = openStyle(m);
-    popup.querySelector('[data-cp-target="connectLine"]').click();
-    const hex = popup.querySelector('.dmike-chart-ed-cp-hex-input');
+    popup.querySelector('[data-cp-tab="connectLine"]').click();
+    const hex = hexOf(popup, 'lineColor');
     m.chart.destroy();
     assertEqual(popups(), 0);
     hex.value = '00ff00';
@@ -227,11 +208,11 @@ suite('Scatter type — connecting line editor', () => {
     m.host.remove();
   });
 
-  test('open style picker on the line target, rebuild the editor: popup gone, input writes nothing', () => {
+  test('open style picker on the line tab, rebuild the editor: popup gone, input writes nothing', () => {
     const m = mount({ editConnectLine: true });
     const popup = openStyle(m);
-    popup.querySelector('[data-cp-target="connectLine"]').click();
-    const hex = popup.querySelector('.dmike-chart-ed-cp-hex-input');
+    popup.querySelector('[data-cp-tab="connectLine"]').click();
+    const hex = hexOf(popup, 'lineColor');
     m.chart._buildEditor();
     assertEqual(popups(), 0);
     hex.value = '00ff00';

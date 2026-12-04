@@ -14,6 +14,31 @@ export function parseRGBA(str) {
   return { r: Number(m[1]), g: Number(m[2]), b: Number(m[3]), a: m[4] !== undefined ? Number(m[4]) : 1 };
 }
 
+/**
+ * Read any CSS colour — rgb(), hex, name, `var(--…)`, `oklch()` — as RGBA.
+ * An unreadable value gives the same grey as `parseRGBA`.
+ * @param {string} str
+ * @returns {{ r: number, g: number, b: number, a: number }}
+ */
+export function toRGBA(str) {
+  const plain = /^\s*rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*(,|\))/;
+  if (plain.test(str)) return parseRGBA(str);
+  const probe = document.createElement('div');
+  probe.style.color = str;
+  if (!probe.style.color) return parseRGBA('');
+  probe.style.display = 'none';
+  document.body.appendChild(probe);
+  const computed = getComputedStyle(probe).color;
+  probe.remove();
+  if (plain.test(computed)) return parseRGBA(computed);
+  // Colour spaces the browser keeps as they are: read the painted pixel.
+  const ctx = document.createElement('canvas').getContext('2d');
+  ctx.fillStyle = computed;
+  ctx.fillRect(0, 0, 1, 1);
+  const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+  return { r, g, b, a: a / 255 };
+}
+
 /** { r, g, b, a } → rgba() string */
 export function rgbaStr(c) {
   return `rgba(${c.r},${c.g},${c.b},${c.a.toFixed(2)})`;
@@ -70,6 +95,7 @@ export function rgbaToHex6(rgba) {
 // ── Color Picker ─────────────────────────────────────────────
 
 import { createSliderInput } from './slider.js';
+import { moveTabFocus } from './tablist.js';
 
 /**
  * The optional extra slider of the colour picker (`opts.slider`), set off from
@@ -130,6 +156,193 @@ function extraSelectRow({ label, options, value, onChange }) {
   return wrap;
 }
 
+/**
+ * @typedef {object} PickerSection
+ * @property {string} key
+ * @property {string} [title]
+ * @property {{ get: () => string, set: (c: string) => void }} [color]
+ * @property {HTMLElement[]} [rows] - editor rows below the colour
+ *
+ * @typedef {{ key: string, label: string, sections: PickerSection[] }} PickerTab
+ */
+
+const CHANNELS = [
+  { key: 'r', label: 'R', max: 255 },
+  { key: 'g', label: 'G', max: 255 },
+  { key: 'b', label: 'B', max: 255 },
+  { key: 'a', label: 'A', max: 100 },
+];
+
+/**
+ * The controls of one colour: colour field, hex field and the four channels.
+ * @param {string} color - any CSS colour
+ * @param {(c: string) => void} onInput - gets the new rgba() string
+ * @param {string} [name] - what the colour belongs to, for the accessible names
+ * @returns {{ field: HTMLElement, hexRow: HTMLElement, rows: HTMLElement[], show: (color: string) => void }}
+ *   `show` displays another colour without reporting it
+ */
+function colorChannels(color, onInput, name = '') {
+  const c = toRGBA(color);
+  const field = document.createElement('div');
+  field.className = 'dmike-chart-ed-cp-preview-color';
+
+  const hexRow = document.createElement('div');
+  hexRow.className = 'dmike-chart-ed-cp-hex-row';
+  const hexLabel = document.createElement('span');
+  hexLabel.textContent = '#';
+  const hexInput = document.createElement('input');
+  hexInput.type = 'text';
+  hexInput.className = 'dmike-chart-ed-cp-hex-input';
+  hexInput.spellcheck = false;
+  hexInput.maxLength = 8;
+  if (name) hexInput.setAttribute('aria-label', `${name} #`);
+  hexRow.append(hexLabel, hexInput);
+
+  /** @type {Map<string, { slider: HTMLInputElement, val: HTMLSpanElement }>} */
+  const sliders = new Map();
+  const paint = () => { field.style.background = rgbaStr(c); };
+  const syncHex = () => { hexInput.value = rgbaToHex(c).slice(1); };
+  const syncSliders = () => {
+    for (const [key, { slider, val }] of sliders) {
+      const v = key === 'a' ? Math.round(c.a * 100) : c[key];
+      slider.value = v;
+      val.textContent = v;
+    }
+  };
+
+  const rows = CHANNELS.map((ch) => {
+    const row = document.createElement('div');
+    row.className = 'dmike-chart-ed-cp-slider-row';
+    const span = document.createElement('span');
+    span.textContent = ch.label;
+    const slider = createSliderInput({ value: 0, min: 0, max: ch.max, step: 1, className: `dmike-chart-ed-cp-${ch.key}` });
+    slider.setAttribute('aria-label', name ? `${name} ${ch.label}` : ch.label);
+    const val = document.createElement('span');
+    val.className = 'dmike-chart-ed-cp-val';
+    sliders.set(ch.key, { slider, val });
+    slider.addEventListener('input', () => {
+      val.textContent = slider.value;
+      c[ch.key] = ch.key === 'a' ? Number(slider.value) / 100 : Number(slider.value);
+      paint();
+      syncHex();
+      onInput(rgbaStr(c));
+    });
+    row.append(span, slider, val);
+    return row;
+  });
+
+  hexInput.addEventListener('input', () => {
+    const parsed = parseHex(hexInput.value);
+    if (!parsed) return;
+    Object.assign(c, parsed);
+    syncSliders();
+    paint();
+    onInput(rgbaStr(c));
+  });
+
+  const show = (next) => {
+    Object.assign(c, toRGBA(next));
+    syncSliders();
+    syncHex();
+    paint();
+  };
+  show(color);
+  return { field, hexRow, rows, show };
+}
+
+/**
+ * One section of a tab: title, colour, editor rows.
+ * @param {PickerSection} section
+ * @param {(run: () => void, own: object) => void} onWrite - runs the write of a colour, then refreshes the other colours
+ * @returns {{ el: HTMLElement, block: ReturnType<typeof colorChannels>|null }}
+ */
+function pickerSection({ key, title, color, rows = [] }, onWrite) {
+  const el = document.createElement('div');
+  el.className = 'dmike-chart-ed-cp-section';
+  el.dataset.cpSection = key;
+  if (title) {
+    const head = document.createElement('div');
+    head.className = 'dmike-chart-ed-subsection-title';
+    head.textContent = title;
+    el.appendChild(head);
+  }
+  let block = null;
+  if (color) {
+    block = colorChannels(color.get(), (str) => onWrite(() => color.set(str), block), title);
+    const swatch = document.createElement('div');
+    swatch.className = 'dmike-chart-ed-cp-preview dmike-chart-ed-cp-preview--inline';
+    swatch.appendChild(block.field);
+    block.hexRow.prepend(swatch);
+    el.append(block.hexRow, ...block.rows);
+  }
+  el.append(...rows);
+  return { el, block };
+}
+
+/**
+ * The tabs of a style picker (`opts.tabs`); a single tab has no tab bar.
+ * @param {PickerTab[]} tabs
+ * @param {(run: () => void) => boolean} write - runs a write unless the picker is closed
+ * @param {() => void} onSwitch - after another tab became visible
+ * @returns {{ els: HTMLElement[], active: () => string, select: (key: string) => void }}
+ */
+function pickerTabs(tabs, write, onSwitch) {
+  const colors = [];
+  let active = tabs[0].key;
+  const bar = document.createElement('div');
+  bar.className = 'dmike-tabs dmike-chart-ed-cp-tabs';
+  bar.setAttribute('role', 'tablist');
+  bar.addEventListener('keydown', (ev) => moveTabFocus(bar, ev));
+
+  // A colour may follow another one (connecting line without its own colour).
+  const onWrite = (run, own) => {
+    if (!write(run)) return;
+    for (const { block, get } of colors) if (block !== own) block.show(get());
+  };
+
+  const panels = tabs.map((tb) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'dmike-tab';
+    btn.setAttribute('role', 'tab');
+    btn.dataset.cpTab = tb.key;
+    btn.textContent = tb.label;
+    btn.addEventListener('click', () => select(tb.key));
+    bar.appendChild(btn);
+
+    const panel = document.createElement('div');
+    panel.dataset.cpPanel = tb.key;
+    if (tabs.length > 1) {
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-label', tb.label);
+    }
+    for (const section of tb.sections) {
+      const { el, block } = pickerSection(section, onWrite);
+      if (block) colors.push({ block, get: section.color.get });
+      panel.appendChild(el);
+    }
+    return panel;
+  });
+
+  function show() {
+    for (const btn of bar.children) {
+      const on = btn.dataset.cpTab === active;
+      btn.classList.toggle('dmike-tab--active', on);
+      btn.setAttribute('aria-selected', String(on));
+      btn.tabIndex = on ? 0 : -1;
+    }
+    for (const panel of panels) panel.hidden = panel.dataset.cpPanel !== active;
+  }
+  function select(key) {
+    if (!tabs.some((tb) => tb.key === key)) return;
+    active = key;
+    show();
+    onSwitch();
+  }
+  show();
+  return { els: tabs.length > 1 ? [bar, ...panels] : panels, active: () => active, select };
+}
+
 /** Open pickers: where each was opened, and how to close it without taking over its choice. */
 const openPickers = new Set();
 
@@ -162,7 +375,8 @@ export function closeColorPickersIn(root) {
  *   select?: { label: string, options: { value: string, label: string }[], value: string, onChange: (v: string) => void },
  *   content?: HTMLElement[],
  *   mainLabel?: string,
- *   targets?: { key: string, label: string, get: () => string, set: (c: string) => void }[]
+ *   targets?: { key: string, label: string, get: () => string, set: (c: string) => void }[],
+ *   tabs?: PickerTab[]
  * }} [opts] - `onClose` runs once when the picker closes (overlay click,
  *   Escape or `close()`); `onCommit` runs before it, to store the chosen
  *   colour — but not when the view went away (`closeColorPickersIn`); `slider` adds
@@ -177,13 +391,14 @@ export function closeColorPickersIn(root) {
  *   edit (border, pattern, …): a bar of target buttons (`data-cp-target`,
  *   the own colour is `main`, labelled `mainLabel`) switches which colour the
  *   sliders and the hex field show and write — one picker, no picker inside
- *   a picker. After closing, the picker writes nothing.
- * @returns {{ close: function, popup: HTMLElement, activeTarget: function(): string, selectTarget: function(string): void }}
- *   close() removes the popup; activeTarget() is the key of the colour target the
- *   channels edit (`main` = own colour), selectTarget(key) switches to it
+ *   a picker; `tabs` replaces the own colour by tabs with sections, each with
+ *   its own channels (`currentColor` and `onChange` are unused then). After
+ *   closing, the picker writes nothing.
+ * @returns {{ close: function, popup: HTMLElement, activeTab: function(): (string|null), selectTab: function(string): void }}
+ *   close() removes the popup; activeTab() is the key of the visible tab (null
+ *   without `tabs`), selectTab(key) shows another one
  */
 export function openColorPicker(e, currentColor, onChange, opts = {}) {
-  const c = parseRGBA(currentColor);
   const overlay = document.createElement('div');
   overlay.className = 'dmike-chart-ed-cp-overlay';
   const popup = document.createElement('div');
@@ -195,137 +410,60 @@ export function openColorPicker(e, currentColor, onChange, opts = {}) {
 
   let closed = false;
   let chosen = false;
-  // Colour targets: the own colour first, then opts.targets.
-  let mainColor = currentColor;
-  const targets = [
-    { key: 'main', label: opts.mainLabel || '', get: () => mainColor, set: (str) => { mainColor = str; chosen = true; onChange(str); } },
-    ...(opts.targets || []),
-  ];
-  let active = targets[0];
-  /** @type {Map<string, { btn: HTMLButtonElement, dot: HTMLSpanElement }>} */
-  const targetRefs = new Map();
-  if (targets.length > 1) {
+  const tabs = opts.tabs?.length ? pickerTabs(opts.tabs, (run) => {
+    if (closed) return false;
+    chosen = true;
+    run();
+    return true;
+  }, fit) : null;
+  popup.append(...(tabs ? tabs.els : plainPicker()));
+
+  /** The own colour with its channels, and the bar of further colour targets. */
+  function plainPicker() {
+    let mainColor = currentColor;
+    const targets = [
+      { key: 'main', label: opts.mainLabel || '', get: () => mainColor, set: (str) => { mainColor = str; chosen = true; onChange(str); } },
+      ...(opts.targets || []),
+    ];
+    let active = targets[0];
     const bar = document.createElement('div');
     bar.className = 'dmike-chart-ed-cp-targets';
     bar.setAttribute('role', 'group');
-    for (const tg of targets) {
+    const refs = targets.map((tg) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'dmike-chart-ed-cp-target';
       btn.dataset.cpTarget = tg.key;
       const dot = document.createElement('span');
       dot.className = 'dmike-chart-ed-cp-target-dot';
-      dot.style.background = tg.get();
       const lbl = document.createElement('span');
       lbl.textContent = tg.label;
       btn.append(dot, lbl);
-      btn.setAttribute('aria-pressed', String(tg === active));
-      btn.addEventListener('click', () => selectTarget(tg));
-      targetRefs.set(tg.key, { btn, dot });
+      btn.addEventListener('click', () => {
+        active = tg;
+        channels.show(tg.get());
+        syncTargets();
+      });
       bar.appendChild(btn);
-    }
-    popup.appendChild(bar);
-  }
-
-  const preview = document.createElement('div');
-  preview.className = 'dmike-chart-ed-cp-preview';
-  const previewColor = document.createElement('div');
-  previewColor.className = 'dmike-chart-ed-cp-preview-color';
-  previewColor.style.background = currentColor;
-  preview.appendChild(previewColor);
-  popup.appendChild(preview);
-
-  // Hex input row
-  const hexRow = document.createElement('div');
-  hexRow.className = 'dmike-chart-ed-cp-hex-row';
-  const hexLabel = document.createElement('span');
-  hexLabel.textContent = '#';
-  const hexInput = document.createElement('input');
-  hexInput.type = 'text';
-  hexInput.className = 'dmike-chart-ed-cp-hex-input';
-  hexInput.value = rgbaToHex(c).slice(1);
-  hexInput.spellcheck = false;
-  hexInput.maxLength = 8;
-  hexRow.appendChild(hexLabel);
-  hexRow.appendChild(hexInput);
-  popup.appendChild(hexRow);
-
-  /** @type {Map<string, { slider: HTMLInputElement, val: HTMLSpanElement }>} */
-  const sliderRefs = new Map();
-
-  const syncHexFromSliders = () => {
-    hexInput.value = rgbaToHex(c).slice(1);
-  };
-
-  const update = () => {
-    if (closed) return;
-    const str = rgbaStr(c);
-    previewColor.style.background = str;
-    syncHexFromSliders();
-    active.set(str);
-    syncDots();
-  };
-
-  /**
-   * Repaint every target dot from its getter: a target without a colour of
-   * its own (connecting line) follows the colour just written.
-   */
-  function syncDots() {
-    for (const tg of targets) {
-      const ref = targetRefs.get(tg.key);
-      if (ref) ref.dot.style.background = tg.get();
-    }
-  }
-
-  /** Show the current colour `c` in the sliders, the hex field and the preview. */
-  const syncFromColor = () => {
-    for (const [key, { slider, val }] of sliderRefs) {
-      const v = key === 'a' ? Math.round(c.a * 100) : c[key];
-      slider.value = v;
-      val.textContent = v;
-    }
-    syncHexFromSliders();
-    previewColor.style.background = rgbaStr(c);
-  };
-
-  /** Switch the colour the channels edit. */
-  function selectTarget(tg) {
-    active = tg;
-    Object.assign(c, parseRGBA(tg.get()));
-    syncFromColor();
-    for (const [key, { btn }] of targetRefs) btn.setAttribute('aria-pressed', String(key === tg.key));
-  }
-
-  [
-    { key: 'r', label: 'R', max: 255, cls: 'dmike-chart-ed-cp-r' },
-    { key: 'g', label: 'G', max: 255, cls: 'dmike-chart-ed-cp-g' },
-    { key: 'b', label: 'B', max: 255, cls: 'dmike-chart-ed-cp-b' },
-    { key: 'a', label: 'A', max: 100, cls: 'dmike-chart-ed-cp-a' },
-  ].forEach(ch => {
-    const row = document.createElement('div');
-    row.className = 'dmike-chart-ed-cp-slider-row';
-    const span = document.createElement('span');
-    span.textContent = ch.label;
-    const initVal = ch.key === 'a' ? Math.round(c.a * 100) : c[ch.key];
-    const slider = createSliderInput({
-      value: initVal, min: 0, max: ch.max, step: 1,
-      className: ch.cls,
+      return { tg, btn, dot };
     });
-    const val = document.createElement('span');
-    val.className = 'dmike-chart-ed-cp-val';
-    val.textContent = initVal;
-    sliderRefs.set(ch.key, { slider, val });
-    slider.addEventListener('input', () => {
-      val.textContent = slider.value;
-      if (ch.key === 'a') c.a = Number(slider.value) / 100;
-      else c[ch.key] = Number(slider.value);
-      update();
+    const syncTargets = () => {
+      for (const { tg, btn, dot } of refs) {
+        dot.style.background = tg.get();
+        btn.setAttribute('aria-pressed', String(tg === active));
+      }
+    };
+    const channels = colorChannels(currentColor, (str) => {
+      if (closed) return;
+      active.set(str);
+      syncTargets();
     });
-    row.appendChild(span);
-    row.appendChild(slider);
-    row.appendChild(val);
-    popup.appendChild(row);
-  });
+    syncTargets();
+    const preview = document.createElement('div');
+    preview.className = 'dmike-chart-ed-cp-preview';
+    preview.appendChild(channels.field);
+    return [...(targets.length > 1 ? [bar] : []), preview, channels.hexRow, ...channels.rows];
+  }
 
   if (opts.select) popup.appendChild(extraSelectRow(opts.select));
   if (opts.content && opts.content.length) {
@@ -345,25 +483,6 @@ export function openColorPicker(e, currentColor, onChange, opts = {}) {
     autoBtn.addEventListener('click', () => { opts.auto.onClick(); close(); });
     popup.appendChild(autoBtn);
   }
-
-  // Hex input → update sliders + color
-  hexInput.addEventListener('input', () => {
-    const parsed = parseHex(hexInput.value);
-    if (!parsed) return;
-    c.r = parsed.r;
-    c.g = parsed.g;
-    c.b = parsed.b;
-    c.a = parsed.a;
-    for (const [key, { slider, val }] of sliderRefs) {
-      const v = key === 'a' ? Math.round(c.a * 100) : c[key];
-      slider.value = v;
-      val.textContent = v;
-    }
-    if (closed) return;
-    previewColor.style.background = rgbaStr(c);
-    active.set(rgbaStr(c));
-    syncDots();
-  });
 
   /**
    * Escape closes the picker, and only the picker. The overlay carries
@@ -405,18 +524,19 @@ export function openColorPicker(e, currentColor, onChange, opts = {}) {
   window.addEventListener('keydown', onKeydown, true);
   document.body.appendChild(overlay);
   document.body.appendChild(popup);
-  // A tall style picker would run off the bottom: move it up into view.
-  const height = popup.offsetHeight;
-  if (rect.bottom + 6 + height > window.innerHeight) {
-    popup.style.top = `${Math.max(8, window.innerHeight - height - 8)}px`;
+  fit();
+
+  /** A tall style picker would run off the bottom: move it up into view. */
+  function fit() {
+    const height = popup.offsetHeight;
+    if (popup.getBoundingClientRect().top + height > window.innerHeight) {
+      popup.style.top = `${Math.max(8, window.innerHeight - height - 8)}px`;
+    }
   }
 
   self.close = () => close();
   self.popup = popup;
-  self.activeTarget = () => active.key;
-  self.selectTarget = (key) => {
-    const tg = targets.find((x) => x.key === key);
-    if (tg && !closed) selectTarget(tg);
-  };
+  self.activeTab = () => tabs?.active() ?? null;
+  self.selectTab = (key) => { if (!closed) tabs?.select(key); };
   return self;
 }

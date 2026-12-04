@@ -505,55 +505,37 @@ export default class ScatterChart extends ChartBase {
   }
 
   /**
-   * With `config.editConnectLine`, a "connecting line" block (show, line
-   * style, width) for the series' style picker; its colour is a colour target
-   * (`_seriesColorTargets`). Changing style or width switches the line on.
+   * With `config.editConnectLine`, a "connecting line" tab in the series' style
+   * picker: show, line style, width and colour. Changing style or width
+   * switches the line on.
    * @override
    * @param {object} d - series descriptor
    * @param {function(string): string} _t - chart.editor.<key> lookup
    * @param {function} _onUpdate - re-render and rebuild the editor
    * @param {function} onChange - re-render, keep the editor DOM, notify
-   * @returns {HTMLElement[]}
+   * @returns {import('../../color-picker.js').PickerTab[]}
    */
-  _seriesLeadStyleRows(d, _t, _onUpdate, onChange) {
+  _seriesStyleTabs(d, _t, _onUpdate, onChange) {
     const line = this._connectLineAccess(d.index, onChange);
     if (!line) return [];
     const dashes = CONNECT_LINE_DASHES.map((v) => ({ value: v, label: this._ts(`dash.${v}`) }));
-
-    const detail = document.createElement('div');
-    detail.className = 'dmike-chart-ed-series-detail open';
-    detail.dataset.ed = 'connectLine';
-
-    const title = document.createElement('div');
-    title.className = 'dmike-chart-ed-subsection-title';
-    title.textContent = this._ts('connectLine');
-    detail.appendChild(title);
-
     const show = edCheckboxRow(this._ts('showLine'), Boolean(line.cur().show), (v) => line.write({ show: v }));
     const writeStyle = (patch) => {
       show.querySelector('input').checked = true;
       line.write({ ...patch, show: true });
     };
-    detail.append(
+    const rows = [
       show,
       edSelectRow(this._ts('lineStyle'), dashes, line.cur().dash || 'solid', (v) => writeStyle({ dash: v })),
       edRangeRow(this._ts('lineWidth'), line.cur().width || DEFAULT_CONNECT_WIDTH, (v) => writeStyle({ width: v }), 0.5, 8, 0.5),
-    );
-
-    return [detail];
-  }
-
-  /**
-   * @override With `config.editConnectLine`, the connecting-line colour as a
-   * colour target of the series' style picker.
-   */
-  _seriesColorTargets(d, _t, onChange) {
-    const line = this._connectLineAccess(d.index, onChange);
-    if (!line) return [];
+    ];
     return [{
-      key: 'connectLine', label: this._ts('connectLine'),
-      get: line.color,
-      set: (c) => line.write({ color: c }),
+      key: 'connectLine',
+      label: this._ts('connectLine'),
+      sections: [
+        { key: 'line', rows },
+        { key: 'lineColor', title: this._ts('lineColor'), color: { get: line.color, set: (c) => line.write({ color: c }) } },
+      ],
     }];
   }
 

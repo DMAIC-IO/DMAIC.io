@@ -548,37 +548,37 @@ export default class HistogramChart extends ChartBase {
     return [normal];
   }
 
-  /**
-   * @override Series mode: fill pattern and border style per series, in the
-   * series' style picker.
-   */
-  _seriesStyleRows(d, _t, _onUpdate, onChange) {
+  /** @override Series mode: the border style per series. */
+  _seriesBorderRows(d, _t, _onUpdate, onChange) {
+    const s = this._isSeriesMode() ? this.config.series[d.index] : null;
+    if (!s) return [];
+    const styles = ['solid', 'dash', 'dot', 'none']
+      .map(v => ({ value: v, label: this._th(`style${v[0].toUpperCase()}${v.slice(1)}`) }));
+    const row = edSelectRow(this._th('borderStyle'), styles, s.borderStyle || 'solid', (v) => { s.borderStyle = v; onChange(); });
+    row.querySelector('select').dataset.ed = 'borderStyle';
+    return [row];
+  }
+
+  /** @override Series mode: a tab for the fill pattern per series. */
+  _seriesStyleTabs(d, _t, _onUpdate, onChange) {
     const s = this._isSeriesMode() ? this.config.series[d.index] : null;
     if (!s) return [];
     const th = (k) => this._th(k);
     const patterns = ['', '/', '\\', 'x', '-', '|', '+', '.']
       .map(v => ({ value: v, label: v === '' ? '—' : v === 'x' ? '×' : v === '.' ? '·' : v }));
-    const styles = ['solid', 'dash', 'dot', 'none']
-      .map(v => ({ value: v, label: th(`style${v[0].toUpperCase()}${v.slice(1)}`) }));
     const pat = edSelectRow(th('pattern'), patterns, s.pattern || '', (v) => { s.pattern = v; onChange(); });
     pat.querySelector('select').dataset.ed = 'pattern';
-    const bst = edSelectRow(th('borderStyle'), styles, s.borderStyle || 'solid', (v) => { s.borderStyle = v; onChange(); });
-    bst.querySelector('select').dataset.ed = 'borderStyle';
     const solid = edRangeRow(th('patternSolidity'), s.patternSolidity ?? 0.4, (v) => { s.patternSolidity = v; onChange(); }, 0.1, 1, 0.1);
-    return [pat, bst, solid];
-  }
-
-  /**
-   * @override Series mode: the pattern colour as a colour target of the
-   * series' style picker.
-   */
-  _seriesColorTargets(d, _t, onChange) {
-    const s = this._isSeriesMode() ? this.config.series[d.index] : null;
-    if (!s) return [];
     return [{
-      key: 'patternColor', label: this._th('patternColor'),
-      get: () => s.patternColor || 'rgba(0,0,0,0.5)',
-      set: (c) => { s.patternColor = c; onChange(); },
+      key: 'pattern',
+      label: th('pattern'),
+      sections: [
+        { key: 'pattern', rows: [pat, solid] },
+        {
+          key: 'patternColor', title: th('patternColor'),
+          color: { get: () => s.patternColor || 'rgba(0,0,0,0.5)', set: (c) => { s.patternColor = c; onChange(); } },
+        },
+      ],
     }];
   }
 

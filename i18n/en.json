@@ -1295,6 +1295,7 @@
         "showLine": "Show",
         "lineStyle": "Line style",
         "lineWidth": "Width",
+        "lineColor": "Colour",
         "dash": {
           "solid": "Solid",
           "dash": "Dash",
@@ -1378,9 +1379,10 @@
         "section": "Data Points",
         "symbol": "Symbol",
         "size": "Size",
-        "color": "Fill color",
-        "stroke": "Border color",
-        "strokeWidth": "Border width",
+        "fill": "Fill",
+        "border": "Border",
+        "width": "Width",
+        "bars": "Bars",
         "symbols": {
           "circle": "Circle",
           "square": "Square",

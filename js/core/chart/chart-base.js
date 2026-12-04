@@ -471,19 +471,18 @@ export default class ChartBase {
         const header = document.createElement('div');
         header.className = 'dmike-chart-ed-series-header';
 
-        // The swatch opens a style picker: colour plus every style row of
-        // the series (symbol, size, border, chart-type rows), built fresh on
-        // each open so it shows the current values.
+        // The swatch opens a style picker: every style setting of the series in
+        // sections and tabs, built fresh on each open so it shows the current values.
         const swatch = edColorSwatch(d.getColor(), (e) => {
           this._closeSeriesPicker();
-          const { rows: content, targets } = this._seriesStyleContent(d, t, tm, onUpdate, onChange, () => paintSeriesSwatch(swatch, d));
-          const picker = openColorPicker(e, d.getColor(), (c) => {
+          const setColor = (c) => {
             d.setColor(c);
             paintSeriesSwatch(swatch, d);
             onChange();
-          }, {
-            ...(content.length ? { content } : {}),
-            ...(targets.length ? { targets, mainLabel: tm('color') } : {}),
+          };
+          const tabs = this._seriesPickerTabs(d, setColor, t, tm, onUpdate, onChange, () => paintSeriesSwatch(swatch, d));
+          const picker = openColorPicker(e, d.getColor(), setColor, {
+            ...(tabs ? { tabs } : {}),
             onClose: () => { if (this._seriesPicker === picker) this._seriesPicker = null; },
           });
           this._seriesPicker = picker;
@@ -560,9 +559,9 @@ export default class ChartBase {
 
   /**
    * State of the open series style picker, to reopen it after a rebuild:
-   * series index, colour target, position and the focused control.
+   * series index, tab, position and the focused control.
    * @private
-   * @returns {?{ index: number, target: string, left: string, top: string, focus: number, caret: ?number[] }}
+   * @returns {?{ index: number, tab: ?string, left: string, top: string, focus: number, caret: ?number[] }}
    */
   _captureSeriesPicker() {
     const picker = this._seriesPicker;
@@ -571,12 +570,12 @@ export default class ChartBase {
     const active = document.activeElement;
     const focus = active && picker.popup.contains(active) ? [...picker.popup.querySelectorAll(FOCUSABLE)].indexOf(active) : -1;
     const caret = focus >= 0 && typeof active.selectionStart === 'number' ? [active.selectionStart, active.selectionEnd] : null;
-    return { index: this._seriesPickerIndex, target: picker.activeTarget(), left: picker.popup.style.left, top: picker.popup.style.top, focus, caret };
+    return { index: this._seriesPickerIndex, tab: picker.activeTab(), left: picker.popup.style.left, top: picker.popup.style.top, focus, caret };
   }
 
   /**
    * Reopen the series style picker captured by `_captureSeriesPicker` on the
-   * rebuilt editor: same series, colour target, position and focus. The new
+   * rebuilt editor: same series, tab, position and focus. The new
    * picker's rows close over the new series objects.
    * @private
    * @param {ReturnType<ChartBase['_captureSeriesPicker']>} state
@@ -587,7 +586,7 @@ export default class ChartBase {
     swatch.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     const picker = this._seriesPicker;
     if (!picker?.popup) return;
-    picker.selectTarget(state.target);
+    picker.selectTab(state.tab);
     picker.popup.style.left = state.left;
     picker.popup.style.top = state.top;
     const next = state.focus >= 0 ? picker.popup.querySelectorAll('input, select, textarea, button')[state.focus] : null;
@@ -604,88 +603,78 @@ export default class ChartBase {
   }
 
   /**
-   * Style picker content of one series. Rows: the chart-type rows from
-   * `_seriesLeadStyleRows`, symbol, size, border width (each when the
-   * descriptor has it), then the chart-type rows from `_seriesStyleRows`. Colour targets the picker channels can switch to:
-   * the border colour (when the descriptor has it), then the chart-type
-   * targets from `_seriesColorTargets`.
+   * Tabs of one series' style picker. The main tab follows from the descriptor:
+   * symbol and size, the fill colour, the border; chart types add tabs with
+   * `_seriesStyleTabs` and border rows with `_seriesBorderRows`.
    * @param {object} d - series descriptor
+   * @param {function(string): void} setColor - stores the fill colour
    * @param {function(string): string} t - chart.editor.<key> lookup
    * @param {function(string): string} tm - chart.editor.marker.<key> lookup
    * @param {function} onUpdate
    * @param {function} onChange
    * @param {function} repaint - repaints the series swatch (border changed)
-   * @returns {{ rows: HTMLElement[], targets: { key: string, label: string, get: function, set: function }[] }}
+   * @returns {import('../color-picker.js').PickerTab[]|null} null: only a colour, the plain picker does
    */
-  _seriesStyleContent(d, t, tm, onUpdate, onChange, repaint) {
-    const rows = [...this._seriesLeadStyleRows(d, t, onUpdate, onChange)];
-    const targets = [];
+  _seriesPickerTabs(d, setColor, t, tm, onUpdate, onChange, repaint) {
+    const general = [];
     if (typeof d.getSymbol === 'function') {
-      rows.push(edSelectRow(tm('symbol'), markerSymbolOptions(tm), d.getSymbol() || 'circle', (v) => {
+      general.push(edSelectRow(tm('symbol'), markerSymbolOptions(tm), d.getSymbol() || 'circle', (v) => {
         d.setSymbol(v);
         onChange();
       }));
     }
     if (typeof d.getSize === 'function') {
-      rows.push(edRangeRow(tm('size'), d.getSize() ?? 8, (v) => {
+      general.push(edRangeRow(tm('size'), d.getSize() ?? 8, (v) => {
         d.setSize(v);
         onChange();
       }, 0, 24, 1));
     }
-    if (typeof d.getStroke === 'function') {
-      targets.push({
-        key: 'stroke', label: tm('stroke'),
-        get: () => d.getStroke() || 'rgba(0,0,0,1)',
-        set: (c) => { d.setStroke(c); repaint(); onChange(); },
-      });
-    }
+    const border = this._seriesBorderRows(d, t, onUpdate, onChange);
     if (typeof d.getStrokeWidth === 'function') {
-      rows.push(edRangeRow(tm('strokeWidth'), d.getStrokeWidth() ?? 1, (v) => {
+      border.push(edRangeRow(tm('width'), d.getStrokeWidth() ?? 1, (v) => {
         d.setStrokeWidth(v);
         repaint();
         onChange();
       }, 0, 6, 0.5));
     }
-    rows.push(...this._seriesStyleRows(d, t, onUpdate, onChange));
-    targets.push(...this._seriesColorTargets(d, t, onChange));
-    return { rows, targets };
+    const strokeColor = typeof d.getStroke === 'function' ? {
+      get: () => d.getStroke() || 'rgba(0,0,0,1)',
+      set: (c) => { d.setStroke(c); repaint(); onChange(); },
+    } : null;
+
+    const sections = [
+      ...(general.length ? [{ key: 'general', rows: general }] : []),
+      { key: 'fill', title: tm('fill'), color: { get: () => d.getColor(), set: setColor } },
+      ...(strokeColor || border.length ? [{ key: 'border', title: tm('border'), color: strokeColor, rows: border }] : []),
+    ];
+    const extra = this._seriesStyleTabs(d, t, onUpdate, onChange);
+    if (sections.length === 1 && !extra.length) return null;
+    return [{ key: 'main', label: tm(d.getSymbol ? 'symbol' : 'bars'), sections }, ...extra];
   }
 
   /**
-   * Chart-type colour targets of one series (pattern colour, connecting line
-   * colour, …): the style picker's channels switch to them, no nested picker.
-   * @param {object} _d - series descriptor
+   * Chart-type tabs of one series' style picker, after the main tab (e.g. the
+   * connecting line). Override instead of reaching into the built editor DOM.
+   * @param {object} _d - series descriptor from `_getSeriesDescriptors()`
    * @param {function(string): string} _t - chart.editor.<key> lookup
+   * @param {function} _onUpdate - re-render and rebuild the editor
    * @param {function} _onChange - re-render, keep the editor DOM, notify
-   * @returns {{ key: string, label: string, get: () => string, set: (c: string) => void }[]}
+   * @returns {import('../color-picker.js').PickerTab[]}
    */
-  _seriesColorTargets(_d, _t, _onChange) {
+  _seriesStyleTabs(_d, _t, _onUpdate, _onChange) {
     return [];
   }
 
   /**
-   * Chart-type style rows for one series (e.g. the connecting line), shown in
-   * the series' style picker before the generic rows (symbol, size, border).
+   * Chart-type rows in the border section of one series' style picker, above
+   * the border width (e.g. the border style).
    * @param {object} _d - series descriptor from `_getSeriesDescriptors()`
    * @param {function(string): string} _t - chart.editor.<key> lookup
    * @param {function} _onUpdate - re-render and rebuild the editor
    * @param {function} _onChange - re-render, keep the editor DOM, notify
    * @returns {HTMLElement[]}
    */
-  _seriesLeadStyleRows(_d, _t, _onUpdate, _onChange) {
-    return [];
-  }
-
-  /**
-   * Chart-type style rows for one series (e.g. the pattern), shown in the series' style picker after the generic rows (symbol, size,
-   * border). Override instead of reaching into the built editor DOM.
-   * @param {object} _d - series descriptor from `_getSeriesDescriptors()`
-   * @param {function(string): string} _t - chart.editor.<key> lookup
-   * @param {function} _onUpdate - re-render and rebuild the editor
-   * @param {function} _onChange - re-render, keep the editor DOM, notify
-   * @returns {HTMLElement[]}
-   */
-  _seriesStyleRows(_d, _t, _onUpdate, _onChange) {
+  _seriesBorderRows(_d, _t, _onUpdate, _onChange) {
     return [];
   }
 
