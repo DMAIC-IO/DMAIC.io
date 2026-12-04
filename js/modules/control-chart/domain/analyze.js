@@ -16,7 +16,9 @@ import {
   DEFAULT_ENABLED_RULES,
 } from '../../../engines/control-chart-engine.js';
 import { finiteOrNull, zipPoints } from '../../../core/agent/agent-results.js';
-import { annotationsOf } from './annotations.js';
+import { annotationsOf, sameColumn } from './annotations.js';
+
+export { sameColumn };
 
 /** Unter zwei Werten rechnet das Modul nicht. */
 export const MIN_VALUES = 2;
@@ -210,16 +212,6 @@ export function excludedOf(annotations) {
     .filter((k) => annotations[k]?.excluded)
     .map(Number)
     .sort((a, b) => a - b);
-}
-
-/**
- * Ob zwei Bezüge dieselbe Spalte meinen.
- * @param {any} a @param {any} b
- * @returns {boolean}
- */
-export function sameColumn(a, b) {
-  if (!a || !b) return false;
-  return a.instanceId === b.instanceId && a.sheetId === b.sheetId && a.columnId === b.columnId;
 }
 
 /**

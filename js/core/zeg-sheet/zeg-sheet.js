@@ -28,6 +28,7 @@ const SOURCE = 'zeg-sheet';
  *   i18n: object,
  *   workspace: { interactAsKernel: (stack: object[], source: string) => Promise<any> },
  *   instances: { list: Function, read: Function },
+ *   notify?: (message: string, type?: string, icon?: string|null, options?: object) => void,
  * }} ZegCtx
  */
 
@@ -133,7 +134,7 @@ function readSheet(stateManager, { instanceId, sheetId }) {
  * written: no stack, no save, no events.
  * @param {ZegCtx} ctx
  * @param {{instanceId: string, sheetId: string}} ref
- * @returns {Promise<boolean>} false when the sheet is unreadable or the stack failed
+ * @returns {Promise<boolean>} false when the sheet is unreadable, a locked entry is in the way or the stack failed
  */
 async function rewriteSheet(ctx, ref) {
   const { stateManager, i18n } = ctx;
@@ -142,8 +143,10 @@ async function rewriteSheet(ctx, ref) {
   if (!prev) return false;
   const phaseIds = phaseIdsOf(stateManager);
   const next = buildSheetState(prev, historyRows(stateManager, phaseIds), phaseIds, labelsOf(i18n, phaseIds));
-  const stack = planZegStack(ref.instanceId, ref.sheetId, prev, next);
-  if (stack.length === 0) return true;
+  let conflict = false;
+  const stack = planZegStack(ref.instanceId, ref.sheetId, prev, next, () => { conflict = true; });
+  if (conflict) ctx.notify?.(i18n.t('dashboard.zegSheet.lockConflict'), 'warning', null, { duration: 10000 });
+  if (stack.length === 0) return !conflict;
   const out = await ctx.workspace.interactAsKernel(stack, SOURCE);
   if (out?.ok !== true) console.warn('[zeg-sheet] rewriting the sheet failed', out);
   return out?.ok === true;

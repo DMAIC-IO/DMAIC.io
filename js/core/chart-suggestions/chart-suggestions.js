@@ -36,6 +36,9 @@ function deepFreeze(obj) {
 }
 export const RULES = deepFreeze(RULES_JSON);
 
+/** Roles that carry nothing to plot: such columns do not count in a selection. */
+const NOT_PLOTTED = new Set(['identifier', 'freeText']);
+
 /**
  * Count roles across a selection.
  * @param {Array<{role: string}>} columns
@@ -215,13 +218,15 @@ export function continuousShape(columns) {
 /**
  * Main API. Given a column selection, return ordered chart suggestions.
  *
- * @param {Array<{role: string, type?: string, values?: any[], n?: number, distinctCount?: number}>} columns
+ * @param {Array<{role: string, type?: string, values?: any[], n?: number, distinctCount?: number}>} selection
  * @param {object} [options]
  * @param {object} [options.rules] — override the bundled rule set
  * @returns {Suggestion[]}
  */
-export function getSuggestionsFor(columns, options = {}) {
-  if (!Array.isArray(columns) || columns.length === 0) return [];
+export function getSuggestionsFor(selection, options = {}) {
+  if (!Array.isArray(selection)) return [];
+  const columns = selection.filter((c) => !NOT_PLOTTED.has(c?.role));
+  if (columns.length === 0) return [];
 
   const roleCounts = countRoles(columns);
   const rule = findRule(roleCounts, options.rules || RULES);

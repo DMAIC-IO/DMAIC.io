@@ -341,6 +341,13 @@ suite('chart-suggestions — getSuggestionsFor: no-match cases', () => {
     assertEqual(getSuggestionsFor([]).length, 0);
   });
 
+  test('identifier and free-text columns do not count next to others', () => {
+    const extra = ['identifier', 'freeText'].map((role) => ({ role, type: 'text', values: Array.from({ length: 500 }, (_, i) => `x${i}`) }));
+    for (const own of [[cont(6)], [cont(), cat()], [date(), cont()]]) {
+      assertArrayEqual(getSuggestionsFor([...extra, ...own]), getSuggestionsFor(own));
+    }
+  });
+
   test('selection with only identifier/freeText → no rule fires', () => {
     const identifier = { role: 'identifier', type: 'text', values: ['x'] };
     assertEqual(getSuggestionsFor([identifier]).length, 0);

@@ -292,9 +292,9 @@ function sheetMatches(prev, next) {
  *
  * Without `next.rowOrigin` rows keep their place. Would a cell of a locked
  * user column lose its date anyway (its row dropped, or its date no longer
- * the same), nothing is planned and a warning is logged: the sheet stays
- * stale rather than losing data (P11). Empty if the sheet already matches.
- * Pure apart from that warning.
+ * the same), nothing is planned and `onLockConflict` is called: the sheet
+ * stays stale rather than losing data (P11). Empty if the sheet already
+ * matches.
  *
  * Columns are sheet-state shaped: `{ id, name, type, format, meta, values,
  * formulas? }` with per-column `values`/`formulas` arrays.
@@ -302,9 +302,10 @@ function sheetMatches(prev, next) {
  * @param {string} sheetId the ZEG sheet
  * @param {{columns: object[], rowCount: number}} prev the sheet as read
  * @param {{columns: object[], rowCount: number, rowOrigin?: Array<number|null>}} next the target state
+ * @param {() => void} [onLockConflict]
  * @returns {object[]} the stack, `[]` if nothing differs
  */
-export function planZegStack(instanceId, sheetId, prev, next) {
+export function planZegStack(instanceId, sheetId, prev, next, onLockConflict) {
   if (sheetMatches(prev, next)) return [];
   // Kommandos des Arbeitsblatts nehmen genau ein Objekt (`args: [{ … }]`).
   const call = (method, cmd, id) => ({
@@ -320,7 +321,7 @@ export function planZegStack(instanceId, sheetId, prev, next) {
 
   // Rückfall: eine gesperrte Zelle, die ihr Datum verlöre, wird nicht angefasst.
   if (locksLoseTheirDate(prevCols, next, origin, prevRows)) {
-    console.warn('[zeg-sheet] a locked user cell would lose its date; the sheet is left as it is');
+    onLockConflict?.();
     return [];
   }
 

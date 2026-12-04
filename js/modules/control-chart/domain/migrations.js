@@ -185,3 +185,14 @@ export function from10(json) {
   if (!isObject(annotations) || Object.keys(annotations).length === 0) return json;
   return { ...json, annotations: {}, subgroupAnnotations: { [subgroupOf(json.subgroupSize, chartTypeId)]: annotations } };
 }
+
+/**
+ * '1.1→1.2': annotations belong to a column — the stored ones to the column
+ * the project showed them on.
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export function from11(json) {
+  const annotated = [json.annotations, json.subgroupAnnotations].some((a) => isObject(a) && Object.keys(a).length > 0);
+  return annotated ? { ...json, annotationColumn: json.columnRef ?? null } : json;
+}

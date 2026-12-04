@@ -803,7 +803,8 @@
     "zegSheet": {
       "name": "Goal achievement",
       "date": "Date",
-      "edit": "Edit data"
+      "edit": "Edit data",
+      "lockConflict": "The goal achievement sheet is not up to date: a locked column has an entry on a day that is no longer in the history."
     },
     "fmeaEmpty": "No risks recorded.",
     "fmeaRisks": "Risks",

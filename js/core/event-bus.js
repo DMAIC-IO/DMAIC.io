@@ -9,7 +9,7 @@
  *   theme:changed     { theme: 'dark' }
  *   module:added      { moduleId, phase, instanceId }
  *   module:removed    { moduleId, phase, instanceId }
- *   module:activated  { instanceId }
+ *   module:activated  { instanceId, by }  (`by: 'workspace'`: it has switched; without: bring the instance to the front)
  *   data:changed      { source, key }
  *   project:exported  {}
  *   project:before-import {}  (importJSON: gespeichert, vor dem Ersetzen im Speicher der Seite)

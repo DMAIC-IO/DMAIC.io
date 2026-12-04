@@ -37,6 +37,7 @@
   "annotationExclude": "Exclude point from limit computation",
   "annotationExcludeHint": "Excluded points stay on the chart but no longer influence UCL/LCL. Does not apply with multiple stages or frozen limits.",
   "annotationsOtherSize": "There are annotations for subgroup size n = {sizes}. They and their exclusions apply only there.",
+  "annotationsOtherColumn": "There are annotations for another measurement column. They and their exclusions apply only there.",
   "annotationSave": "Save",
   "annotationAdd": "+ Annotate",
   "sectionSpec": "Specification (optional)",

@@ -13,6 +13,8 @@
  * @property {Array<1|2|3|4|5|6|7|8>} enabledRules
  * @property {Record<string, { comment: string, excluded: boolean }>} annotations
  * @property {Record<string, Record<string, { comment: string, excluded: boolean }>>} subgroupAnnotations
+ * @property {{ instanceId: string, sheetId?: string, columnId: string }|null} annotationColumn
+ * @property {{ columnRef: { instanceId: string, sheetId?: string, columnId: string }, annotations: Record<string, { comment: string, excluded: boolean }>, subgroupAnnotations: Record<string, Record<string, { comment: string, excluded: boolean }>> }[]} columnAnnotations
  * @property {{ chartTypeId: 'i-mr'|'xbar-r'|'xbar-s', subgroupSize: number, columnRef: { instanceId: string, sheetId?: string, columnId: string }|null, baselineEnd: number|null, primary: { cl: number|null, ucl: number|null, lcl: number|null, sigma: number|null }, secondary: { cl: number|null, ucl: number|null, lcl: number|null, sigma: number|null }, excludedIndices: number[] }|null} frozenLimits
  */
 

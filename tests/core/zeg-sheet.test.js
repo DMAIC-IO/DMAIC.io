@@ -340,6 +340,25 @@ suite('core/zeg-sheet sync', () => {
     assertDeepEqual(sheet.columns.find(c => c.id === id).values, ['a', 'c']);
   });
 
+  test('a locked entry on a dropped day: the sheet stays as it is and the user is told', async () => {
+    const fx = makeCtx({ history: {
+      define: [{ t: new Date(2026, 6, 1, 12).getTime(), v: 10 }],
+      improve: [{ t: new Date(2026, 6, 2, 12).getTime(), v: 50 }],
+    } });
+    const toasts = [];
+    fx.ctx.notify = (message, type) => toasts.push([message, type]);
+    const ref = await ensureZegSheet(fx.ctx);
+    const model = WorksheetModel.fromJSON(fx.modules.get(ref.instanceId));
+    const [id] = model.writeColumns({ sheetId: ref.sheetId, columns: [{ to: 'append', name: 'Notiz', type: 'text', values: [null, 'b'] }] });
+    model.setColumnMeta({ sheetId: ref.sheetId, columnId: id, meta: { lock: 'hard' } });
+    fx.modules.set(ref.instanceId, structuredClone(model.toJSON()));
+    const before = JSON.stringify(zegSheet(fx, ref));
+    fx.ctx.stateManager.getProjectCycle = () => 'dmadv';
+    assertEqual(await writeHistoryToSheet(fx.ctx), false);
+    assertEqual(JSON.stringify(zegSheet(fx, ref)), before);
+    assertDeepEqual(toasts, [['lockConflict', 'warning']]);
+  });
+
   test('writeHistoryToSheet without a sheet does nothing', async () => {
     const { ctx, stacks } = makeCtx();
     assertEqual(await writeHistoryToSheet(ctx), false);

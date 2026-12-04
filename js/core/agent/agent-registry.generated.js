@@ -2476,6 +2476,19 @@ export const AGENT_REGISTRY = {
         "help": "",
         "bulk": false
       },
+      "annotationColumn": {
+        "type": "{ instanceId: string, sheetId?: string, columnId: string }|null",
+        "help": "",
+        "bulk": false,
+        "rules": [
+          "columnRef"
+        ]
+      },
+      "columnAnnotations": {
+        "type": "{ columnRef: { instanceId: string, sheetId?: string, columnId: string }, annotations: Record<string, { comment: string, excluded: boolean }>, subgroupAnnotations: Record<string, Record<string, { comment: string, excluded: boolean }>> }[]",
+        "help": "",
+        "bulk": false
+      },
       "frozenLimits": {
         "type": "{ chartTypeId: 'i-mr'|'xbar-r'|'xbar-s', subgroupSize: number, columnRef: { instanceId: string, sheetId?: string, columnId: string }|null, baselineEnd: number|null, primary: { cl: number|null, ucl: number|null, lcl: number|null, sigma: number|null }, secondary: { cl: number|null, ucl: number|null, lcl: number|null, sigma: number|null }, excludedIndices: number[] }|null",
         "help": "",

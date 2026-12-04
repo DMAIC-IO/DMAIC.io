@@ -31,6 +31,12 @@
     "subgroupAnnotations": {
       "help": "The annotations of the X̄ charts: per subgroup size n the annotations of its subgroups, counted from 0, each entry described individually under keys. Only the annotations of the current subgroup size apply, shared by X̄-R and X̄-S; the others stay stored and apply again once that size is chosen. They are written only through the annotation commands. An excluded point takes exactly its subgroup out of the limit computation."
     },
+    "annotationColumn": {
+      "help": "The column that the annotations under annotations and subgroupAnnotations belong to; empty as long as there are none. While another column is selected they do not apply but stay stored."
+    },
+    "columnAnnotations": {
+      "help": "The annotations of further columns: per entry the column and its annotations in the same form as annotations and subgroupAnnotations. Only those of the selected column apply. They are written only through the annotation commands."
+    },
     "frozenLimits": {
       "help": "The limits of both subcharts frozen for Phase II, empty in live mode (Phase I); each entry described individually under keys. They are written only through the Phase II command. They apply only with the same chart type, the same subgroup size and the same column and without stages; whether they currently apply is given by frozen in the result."
     },

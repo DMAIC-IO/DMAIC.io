@@ -8,6 +8,7 @@ import { suite, test, assert, assertEqual, assertDeepEqual, assertThrows, assert
 import {
   State, SUBGROUP_RANGE, CHART_KEYS, clampSubgroup,
 } from '../../../js/modules/control-chart/domain/model.js';
+import { withAnnotation, hasOtherColumnAnnotations } from '../../../js/modules/control-chart/domain/annotations.js';
 import { inputsOf, analyze, freezeLimitsOf, engineRuns } from '../../../js/modules/control-chart/domain/analyze.js';
 import { CHART_TYPES, NELSON_RULES, DEFAULT_ENABLED_RULES } from '../../../js/engines/control-chart-engine.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
@@ -95,7 +96,8 @@ suite('control-chart: Model — Schema gegen die Engine', () => {
 suite('control-chart: Model — Schema und Vorgaben', () => {
   test('Felder, Ansicht, Kommandos, Invarianten', () => {
     assertDeepEqual(Object.keys(State.schema.fields), ['chartTypeId', 'subgroupSize', 'columnRef', 'baselineCount',
-      'stagesText', 'usl', 'lsl', 'enabledRules', 'annotations', 'subgroupAnnotations', 'frozenLimits']);
+      'stagesText', 'usl', 'lsl', 'enabledRules', 'annotations', 'subgroupAnnotations',
+      'annotationColumn', 'columnAnnotations', 'frozenLimits']);
     assertDeepEqual(Object.keys(State.schema.view).sort(), ['charts', 'exampleWorksheetId']);
     assertDeepEqual(Object.keys(State.schema.commands), ['setChartType', 'toggleRule', 'removeAnnotation']);
     assertDeepEqual(Object.keys(State.schema.invariants), ['subgroupRange', 'chartKeys']);
@@ -139,6 +141,8 @@ suite('control-chart: Model — Schema und Vorgaben', () => {
   test('Anmerkungen und eingefrorene Grenzen schreibt der Agent nicht; die übrigen Felder schon', () => {
     assertEqual(writableByAgent(State.schema.fields.annotations), false);
     assertEqual(writableByAgent(State.schema.fields.subgroupAnnotations), false);
+    assertEqual(writableByAgent(State.schema.fields.annotationColumn), false);
+    assertEqual(writableByAgent(State.schema.fields.columnAnnotations), false);
     assertEqual(writableByAgent(State.schema.fields.frozenLimits), false);
     for (const k of ['chartTypeId', 'subgroupSize', 'columnRef', 'baselineCount', 'stagesText', 'usl', 'lsl', 'enabledRules']) {
       assertEqual(writableByAgent(State.schema.fields[k]), true, k);
@@ -150,7 +154,8 @@ suite('control-chart: Model — Schema und Vorgaben', () => {
     const { _schema, ...json } = plain(m.toJSON());
     assertDeepEqual(json, {
       chartTypeId: 'i-mr', subgroupSize: 1, columnRef: null, baselineCount: null, stagesText: '', usl: null, lsl: null,
-      enabledRules: [1], annotations: {}, subgroupAnnotations: {}, frozenLimits: null, exampleWorksheetId: null, charts: {},
+      enabledRules: [1], annotations: {}, subgroupAnnotations: {}, annotationColumn: null, columnAnnotations: [],
+      frozenLimits: null, exampleWorksheetId: null, charts: {},
     });
     assertEqual(m.hasContent(), false);
   });
@@ -343,6 +348,25 @@ suite('control-chart: Model — Kommandos', () => {
     assertDeepEqual(plain(m.subgroupAnnotations), { 2: { 3: { comment: 'Paar', excluded: false } } });
     assertDeepEqual(Object.keys(m.annotations), ['3']);
     assertEqual(thrown(() => m.removeAnnotation({ index: 3 })).param, 'index');
+  });
+
+  test('an annotation belongs to its column: it rests while another column is charted', () => {
+    const excluded = (m) => inputsOf(m, sourceColumns(SRC)).excluded;
+    const point = (comment) => ({ comment, excluded: true });
+    const m = make({ columnRef: ref('durchmesser') });
+    setFields(m, withAnnotation(m, 4, point('tool')));
+    setFields(m, { columnRef: ref('laenge') });
+    assertDeepEqual(excluded(m), []);
+    assertTrue(hasOtherColumnAnnotations(m));
+    assertEqual(thrown(() => m.removeAnnotation({ index: 4 })).param, 'index');
+    setFields(m, withAnnotation(m, 7, point('shift')));
+    assertDeepEqual(excluded(m), [7]);
+    const back = State.fromJSON(plain(m.toJSON()));
+    setFields(back, { columnRef: ref('durchmesser') });
+    assertDeepEqual(excluded(back), [4]);
+    setFields(back, { columnRef: ref('laenge') });
+    back.removeAnnotation({ index: 7 });
+    assertDeepEqual(plain(back.columnAnnotations), []);
   });
 });
 

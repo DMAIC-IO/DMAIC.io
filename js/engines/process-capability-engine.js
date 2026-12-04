@@ -135,6 +135,22 @@ export function zBench(p) {
 }
 
 /**
+ * Benchmark Z from the distances of the limits to the mean. Where the total
+ * fraction outside falls below the number range (beyond about 37 σ), from its
+ * leading term.
+ * @param {number} below - distance of the lower limit in σ; Infinity without one
+ * @param {number} above - same for the upper limit
+ * @returns {number} Infinity or NaN without spread, like `zBench`
+ */
+function benchmarkZ(below, above) {
+  const p = normalUpperTail(below) + normalUpperTail(above);
+  const near = Math.min(below, above);
+  if (!(p <= 1e-300) || near === Infinity) return zBench(p);
+  const far = Math.max(below, above);
+  return near - Math.log1p(Math.exp((near - far) * (near + far) / 2)) / near;
+}
+
+/**
  * Validate input parameters.
  * @param {object} params
  * @param {number|null} params.lsl - Lower spec limit (null = one-sided upper)
@@ -290,8 +306,9 @@ export function analyze(params, values) {
   // ─── Sigma level (benchmark Z) ───────────────
   // Z.bench counts both tails; 3·Cpk looks at the nearer limit only and
   // overstates a two-sided process. +1.5 is the Six Sigma shift convention.
-  const zBenchWithin = zBench(sumTails(pWithin));
-  const zBenchOverall = zBench(sumTails(pOverall));
+  const zOf = (sd) => benchmarkZ(hasLsl ? (xbar - lsl) / sd : Infinity, hasUsl ? (usl - xbar) / sd : Infinity);
+  const zBenchWithin = zOf(sigmaWithin);
+  const zBenchOverall = zOf(s);
   const sigmaLevel = zBenchWithin;
   const sigmaLevelShifted = zBenchOverall + 1.5;
 

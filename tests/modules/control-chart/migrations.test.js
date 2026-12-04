@@ -49,7 +49,7 @@ export const LEGACY_XBAR = {
 /** Die Vorgaben nach dem Laden (ohne `_schema`). */
 const DEFAULTS = {
   chartTypeId: 'i-mr', subgroupSize: 1, columnRef: null, baselineCount: null, stagesText: '', usl: null, lsl: null,
-  enabledRules: [1], annotations: {}, subgroupAnnotations: {}, frozenLimits: null, exampleWorksheetId: null, charts: {},
+  enabledRules: [1], annotations: {}, subgroupAnnotations: {}, annotationColumn: null, columnAnnotations: [], frozenLimits: null, exampleWorksheetId: null, charts: {},
 };
 /** @param {any} m */
 const stored = (m) => { const { _schema, ...rest } = plain(m.toJSON()); return rest; };
@@ -57,12 +57,12 @@ const stored = (m) => { const { _schema, ...rest } = plain(m.toJSON()); return r
 suite('control-chart: Migration — Altprojekte', () => {
   test('Altfixture I-MR: alle Felder übernommen, Teilkarten leer', () => {
     const m = load(LEGACY);
-    assertDeepEqual(stored(m), { ...plain(LEGACY), subgroupAnnotations: {}, charts: {} });
+    assertDeepEqual(stored(m), { ...plain(LEGACY), subgroupAnnotations: {}, annotationColumn: DURCHMESSER, columnAnnotations: [], charts: {} });
     assertEqual(m.hasContent(), true);
   });
 
   test('Altfixture X̄-R: alle Felder übernommen', () => {
-    assertDeepEqual(stored(load(LEGACY_XBAR)), { ...plain(LEGACY_XBAR), subgroupAnnotations: {}, charts: {} });
+    assertDeepEqual(stored(load(LEGACY_XBAR)), { ...plain(LEGACY_XBAR), subgroupAnnotations: {}, annotationColumn: null, columnAnnotations: [], charts: {} });
   });
 
   test('die Altfixtures laden ohne Reparatur auch streng', () => {
@@ -89,7 +89,7 @@ suite('control-chart: Migration 1.0→1.1 — Annotationen je Untergruppengröß
       const m = load(json);
       assertDeepEqual(plain(m.subgroupAnnotations), { 5: ANN });
       assertDeepEqual(plain(m.annotations), {});
-      assertEqual(m.toJSON()._schema.version, '1.1');
+      assertEqual(m.toJSON()._schema.version, '1.2');
     }
   });
 
@@ -104,6 +104,20 @@ suite('control-chart: Migration 1.0→1.1 — Annotationen je Untergruppengröß
     const m = load(v10({ chartTypeId: 'xbar-r', annotations: ANN }));
     assertEqual(m.subgroupSize, 2);
     assertDeepEqual(plain(m.subgroupAnnotations), { 2: ANN });
+  });
+});
+
+suite('control-chart: migration 1.1→1.2 — annotations belong to a column', () => {
+  const v11 = (json) => ({ _schema: { name: 'control-chart', version: '1.1' }, ...json });
+
+  test('stored annotations belong to the column the project showed', () => {
+    assertDeepEqual(plain(load(v11(LEGACY)).annotationColumn), plain(LEGACY.columnRef));
+    const xbar = load(v11({ ...LEGACY_XBAR, subgroupAnnotations: { 5: { 2: { comment: '', excluded: true } } } }));
+    assertDeepEqual(plain(xbar.annotationColumn), plain(LEGACY_XBAR.columnRef));
+  });
+
+  test('without annotations no column is recorded', () => {
+    assertEqual(load(v11({ ...LEGACY, annotations: {} })).annotationColumn, null);
   });
 });
 

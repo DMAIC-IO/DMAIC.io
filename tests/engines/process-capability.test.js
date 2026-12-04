@@ -195,6 +195,20 @@ suite('Process Capability — Z.bench and PPM kinds', () => {
     assert(r.zBenchWithin < 3 * r.Cpk, 'Z.bench within < 3·Cpk');
   });
 
+  // Reference: scipy 1.18, z with log_ndtr(−z) = logaddexp(log_ndtr(−lower), log_ndtr(−upper)).
+  test('limits beyond 37 σ: Z.bench stays finite', () => {
+    const at = (below, above) => {
+      const s = analyze({ lsl: 0, usl: 100 }, ZIGZAG);
+      return analyze({
+        lsl: below == null ? null : s.xbar - below * s.s, usl: above == null ? null : s.xbar + above * s.s,
+      }, ZIGZAG).zBenchOverall;
+    };
+    for (const [below, above, z] of [[37, 37, 36.98127521558946], [40, 40, 39.982678384861636],
+      [40, 40.01, 39.98718357312898], [40, 50, 40], [100, 100, 99.99306898098656], [null, 38, 38], [38, null, 38]]) {
+      rel(at(below, above), z, 1e-6, `${below} / ${above}`);
+    }
+  });
+
   test('observed PPM counts values strictly outside', () => {
     const r = analyze({ lsl: 57, usl: 100 }, ZIGZAG);
     rel(r.ppmTotal, 76870.05, 1e-6, 'ppm overall');

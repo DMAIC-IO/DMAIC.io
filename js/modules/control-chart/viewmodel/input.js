@@ -8,7 +8,7 @@
  */
 import { CHART_TYPES, NELSON_RULES } from '../../../engines/control-chart-engine.js';
 import { frozenInUse } from '../domain/analyze.js';
-import { otherAnnotatedSizes } from '../domain/annotations.js';
+import { otherAnnotatedSizes, hasOtherColumnAnnotations } from '../domain/annotations.js';
 
 /** @typedef {import('../domain/analyze.js').Analysis} Analysis */
 /** @typedef {{ id: number }} Rule */
@@ -63,10 +63,13 @@ export function inputView(ctx) {
     get phase2Target() {
       return this.model.frozenLimits ? 'false' : 'true';
     },
-    /** Note on annotations of other subgroup sizes; empty without any. */
+    /** Note on annotations of other subgroup sizes and columns; empty without any. */
     get otherAnnotations() {
       const sizes = otherAnnotatedSizes(this.model).map((n) => (n === 1 ? `1 (${this.t('tile.typeLabel_i-mr')})` : String(n)));
-      return sizes.length > 0 ? this.t('annotationsOtherSize', { sizes: sizes.join(', ') }) : '';
+      return [
+        sizes.length > 0 ? this.t('annotationsOtherSize', { sizes: sizes.join(', ') }) : '',
+        hasOtherColumnAnnotations(this.model) ? this.t('annotationsOtherColumn') : '',
+      ].filter(Boolean).join(' ');
     },
     /** Die Nelson-Regeln der Engine. */
     get nelsonRules() { return NELSON_RULES; },

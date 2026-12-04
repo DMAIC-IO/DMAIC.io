@@ -31,6 +31,12 @@
     "subgroupAnnotations": {
       "help": "Die Anmerkungen der X̄-Karten: je Stichprobengröße n die Anmerkungen ihrer Untergruppen, gezählt ab 0, jede Angabe unter keys einzeln beschrieben. Es gelten nur die Anmerkungen der aktuellen Stichprobengröße, für X̄-R und X̄-S gemeinsam; die übrigen bleiben gespeichert und gelten wieder, sobald diese Größe gewählt ist. Geschrieben werden sie nur über die Kommandos für Anmerkungen. Ein ausgeschlossener Punkt nimmt genau seine Untergruppe aus der Berechnung der Grenzen."
     },
+    "annotationColumn": {
+      "help": "Die Spalte, zu der die Anmerkungen unter annotations und subgroupAnnotations gehören; leer, solange es keine gibt. Ist eine andere Spalte gewählt, gelten sie nicht, bleiben aber gespeichert."
+    },
+    "columnAnnotations": {
+      "help": "Die Anmerkungen weiterer Spalten: je Eintrag die Spalte und ihre Anmerkungen in derselben Form wie annotations und subgroupAnnotations. Es gelten nur die der gewählten Spalte. Geschrieben werden sie nur über die Kommandos für Anmerkungen."
+    },
     "frozenLimits": {
       "help": "Die für Phase II eingefrorenen Grenzen beider Teilkarten, leer im Live-Betrieb (Phase I); jede Angabe unter keys einzeln beschrieben. Geschrieben werden sie nur über das Kommando für Phase II. Sie gelten nur bei gleichem Kartentyp, gleicher Stichprobengröße und gleicher Spalte und ohne Stages; ob sie gerade gelten, sagt frozen im Ergebnis."
     },

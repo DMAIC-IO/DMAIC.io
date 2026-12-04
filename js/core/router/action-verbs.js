@@ -267,6 +267,7 @@ export function createActionVerbs(ctx) {
     async run() {
       const { instanceId } = await ensureZegSheet({
         stateManager, eventBus: ctx.eventBus, i18n, workspace: ctx.workspace, instances: ctx.instances,
+        notify: ctx.notify,
       });
       return {
         route: { kind: 'module', projectId: stateManager.getActiveProjectId(), instanceId, sub: [] },

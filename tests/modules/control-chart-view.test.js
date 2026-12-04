@@ -658,6 +658,21 @@ suite('control-chart: Viewmodel im Browser', () => {
     assertDeepEqual([...h.in('xbar')[0].config.excludedIndices], [3]);
   });
 
+  test('another column: its points are not excluded, a note names the stored annotations', async () => {
+    const h = await mount(stored());
+    const vm = h.vm();
+    vm.setAnnotation({ index: 3, comment: 'Schicht', excluded: true });
+    await settle();
+    assertDeepEqual([...h.in('i')[0].config.excludedIndices], [3]);
+    setFields(vm.model, { columnRef: ref('len') });
+    await settle();
+    assertDeepEqual([...h.in('i')[0].config.excludedIndices], []);
+    assertEqual(text(h.q('[data-ref="annotations-hint"]')), tr('annotationsOtherColumn'));
+    setFields(vm.model, { columnRef: ref('dm') });
+    await settle();
+    assertDeepEqual([...h.in('i')[0].config.excludedIndices], [3]);
+  });
+
   test('Phase II: Abzeichen, Hinweis und Knopf folgen der Rechnung', async () => {
     const h = await mount(State.fromJSON(LEGACY(), { repair: true }).toJSON());
     const vm = h.vm();

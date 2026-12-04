@@ -84,6 +84,14 @@ export class Router {
       if (!this._currentRoute || this._currentRoute.kind !== 'page' || this._currentRoute.pageId !== pageId) return;
       this.navigateBackFromPage(pageId);
     });
+    // A module (or the deep link) brings an instance to the front. The
+    // workspace reports its own switches with `by`; those are no requests.
+    this._bus.on('module:activated', ({ instanceId, by }) => {
+      const cur = this._currentRoute;
+      if (by || (cur?.kind === 'module' && cur.instanceId === instanceId)) return;
+      if (!findInstancePhase(this._sm, instanceId)) return;
+      this.navigate({ kind: 'module', projectId: this._sm.getActiveProjectId(), instanceId, sub: [] });
+    });
     // Mirror scenario-loader progress into the progress dialog as a LIST: one row
     // per item, newest on top, so the user can read what happened instead of
     // watching a single line flash past. `index` is the row key — the loader

@@ -37,6 +37,7 @@
   "annotationExclude": "Punkt aus Grenzen-Berechnung ausschließen",
   "annotationExcludeHint": "Ausgeschlossene Punkte werden weiterhin in der Karte gezeigt, beeinflussen aber UCL/LCL nicht mehr. Gilt nicht bei mehreren Stages und nicht bei eingefrorenen Grenzen.",
   "annotationsOtherSize": "Es gibt Annotationen für Stichprobengröße n = {sizes}. Sie und ihre Ausschlüsse gelten nur dort.",
+  "annotationsOtherColumn": "Es gibt Annotationen für eine andere Messwerte-Spalte. Sie und ihre Ausschlüsse gelten nur dort.",
   "annotationSave": "Speichern",
   "annotationAdd": "+ Annotation",
   "sectionSpec": "Spezifikation (optional)",

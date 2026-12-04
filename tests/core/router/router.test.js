@@ -5,6 +5,7 @@ import { getPhaseIds } from '../../../js/core/cycles/cycles.js';
 
 function harness(initialHash = '') {
   const emitted = [];
+  const listeners = {};
   const fakeWin = {
     location: { hash: initialHash },
     history: {
@@ -40,7 +41,7 @@ function harness(initialHash = '') {
     },
     eventBus: {
       emit(name, payload) { emitted.push({ n: name, p: payload }); },
-      on() {},
+      on(name, fn) { (listeners[name] ??= []).push(fn); },
       off() {},
     },
     dmaicTiles: {
@@ -56,6 +57,7 @@ function harness(initialHash = '') {
   };
   return {
     deps, emitted, fakeWin,
+    request: (instanceId, by) => listeners['module:activated']?.forEach(fn => fn({ instanceId, by })),
     getActivePhase: () => activePhase,
     setActiveModule: (m) => { activeModule = m; },
   };
@@ -328,5 +330,31 @@ suite('router/Router', () => {
     const newId = ids.find(id => id !== 'old');
     assertEqual(h.fakeWin.location.hash, `#/project/ab12/module/${newId}`);
     assertEqual(h.fakeWin._last, 'replace');
+  });
+});
+
+suite('Router: a module brings another instance to the front', () => {
+  async function started() {
+    const h = harness('#/project/p1/module/i1');
+    h.deps.stateManager._phases.measure = [{ instanceId: 'ws', moduleId: 'worksheet' }];
+    h.deps.stateManager.getActiveProjectId = () => 'p1';
+    await new Router(h.deps).start();
+    return h;
+  }
+
+  test('the hash follows, as a new history entry', async () => {
+    const h = await started();
+    h.request('ws');
+    assertEqual(h.fakeWin.location.hash, '#/project/p1/module/ws');
+    assertEqual(h.fakeWin._last, 'push');
+  });
+
+  test('reports of the workspace, the shown module and unknown instances leave it alone', async () => {
+    const h = await started();
+    h.request('ws', 'workspace');
+    h.request('i1');
+    h.request('gone');
+    assertEqual(h.fakeWin.location.hash, '#/project/p1/module/i1');
+    assertEqual(h.fakeWin._last, null);
   });
 });

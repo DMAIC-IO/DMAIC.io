@@ -803,7 +803,8 @@
     "zegSheet": {
       "name": "Zielerreichungsgrad",
       "date": "Datum",
-      "edit": "Daten bearbeiten"
+      "edit": "Daten bearbeiten",
+      "lockConflict": "Das Blatt „Zielerreichungsgrad“ ist nicht aktuell: Eine gesperrte Spalte hat einen Eintrag an einem Tag, der im Verlauf nicht mehr vorkommt."
     },
     "fmeaEmpty": "Keine Risiken erfasst.",
     "fmeaRisks": "Risiken",

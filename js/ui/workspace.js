@@ -696,7 +696,7 @@ export class Workspace {
     // würde den Listener zurückschalten.
     if (this._activeInstanceId !== instanceId) return;
 
-    this._eventBus.emit('module:activated', { instanceId });
+    this._eventBus.emit('module:activated', { instanceId, by: 'workspace' });
 
     this._renderActions();
   }
