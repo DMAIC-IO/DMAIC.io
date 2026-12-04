@@ -61,7 +61,7 @@ export function descriptiveStats(data) {
 
 import {
   erf, normalCDF, normalPDF,
-  lnGamma, gammaFn, gammainc,
+  lnGamma, gammaFn, gammainc, digamma,
 } from './math-utils.js';
 import { normalUpperTailPrecise } from './normal-precise.js';
 
@@ -195,10 +195,16 @@ function fitExponential(d) {
   return { name: 'Exponential', type: 'cont', params: { '\u03bb': l }, cdf: x => expCDF(x, l), pdf: x => expPDF(x, l) };
 }
 
+/** Maximum likelihood: the shape a solves ln a − ψ(a) = ln(mean) − mean(ln x). */
 function fitGamma(d) {
   const p = d.filter(v => v > 0);
   if (p.length < 3) return null;
-  const m = mean(p), v = variance(p), a = m * m / v, b = m / v;
+  const m = mean(p);
+  const s = mean(p.map(v => (v - m) / m - lnRatio(v, m)));
+  // The start value is off by at most 1.5 %, and exact for s → 0 (Minka 2002).
+  let a = (3 - s + Math.sqrt((s - 3) ** 2 + 24 * s)) / (12 * s);
+  if (s > 1e-5) for (let i = 0; i < 30; i++) a *= (Math.log(a) - digamma(a)) / s;
+  const b = a / m;
   return { name: 'Gamma', type: 'cont', params: { '\u03b1': a, '\u03b2': b }, cdf: x => gammaCDF(x, a, b), pdf: x => gammaPDF(x, a, b) };
 }
 
@@ -237,53 +243,131 @@ function fitPoisson(d) {
   return { name: 'Poisson', type: 'disc', params: { '\u03bb': l }, pmf: k => poissonPMF(k, l) };
 }
 
+/**
+ * Maximum-likelihood n of a binomial distribution with p = mean/n. The
+ * likelihood has a single peak. If the values scatter at least as widely as a
+ * Poisson distribution, it rises for ever (Olkin, Petkau and Zidek 1981): null.
+ * @param {number[]} counts
+ * @returns {number|null}
+ */
+function binomialTrials(counts) {
+  const m = mean(counts), top = counts.reduce((a, b) => Math.max(a, b));
+  if (mean(counts.map(v => (v - m) ** 2)) >= m) return null;
+  const h = y => (y - 1) * Math.log1p(-1 / y);
+  // Mean log-likelihood of n minus that of n − 1, without cancellation.
+  const rises = n => h(n) - h(n - m) - mean(counts.map(v => Math.log1p((m - v) / (n - m)))) > 0;
+  let below = top, above = top + 1;
+  while (rises(above)) {
+    if (above >= Number.MAX_SAFE_INTEGER) return null;
+    below = above;
+    above *= 2;
+  }
+  while (above - below > 1) {
+    const mid = Math.floor((below + above) / 2);
+    if (rises(mid)) below = mid; else above = mid;
+  }
+  return below;
+}
+
 function fitBinomial(d) {
   const i = d.filter(v => v >= 0 && Number.isInteger(v));
-  if (i.length < 3) return null;
-  const n = Math.max(...i);
-  if (n === 0) return null;
+  if (i.length < 3 || i.every(v => v === 0)) return null;
+  const n = binomialTrials(i);
+  if (n === null) return { name: 'Binomial', type: 'disc', params: {} };
   const p = mean(i) / n;
   return { name: 'Binomial', type: 'disc', params: { n, p }, pmf: k => binomialPMF(k, n, p) };
 }
 
 // ─── Goodness-of-Fit Tests ───────────────────────────────────
 
-/** Kolmogorov-Smirnov test for continuous distributions. */
-function ksTest(data, cdfFn) {
-  const sorted = [...data].sort((a, b) => a - b), n = sorted.length;
+/**
+ * Null distribution of the modified K-S statistic z with estimated parameters:
+ * z-score of p as a cubic in ln z, fitted to simulated samples (n = 5 to 1000).
+ * For Gamma the curve lies between two limits, depending on the shape.
+ */
+const KS_NULL = {
+  'Normal': [2.144, 4.679, 1.177, 0.872],
+  'Weibull': [2.195, 4.873, 1.365, 0.992],
+  'Exponential': [1.329, 3.739, 0.597, 0.381],
+  'Gamma': [2.099, 4.689, 1.23, 0.967],
+  'Gamma, shape 0': [1.261, 3.605, 0.422, 0.692],
+};
+
+/**
+ * p-value of the Kolmogorov-Smirnov statistic D for a distribution whose
+ * parameters were estimated from the same n values (Lilliefors 1967; modified
+ * statistics of Stephens 1974).
+ * @param {number} D
+ * @param {number} n
+ * @param {string} name distribution
+ * @param {number} [shape] estimated shape, Gamma only
+ * @returns {number}
+ */
+export function ksPValue(D, n, name, shape = Infinity) {
+  const r = Math.sqrt(n);
+  const x = Math.log(name === 'Exponential' ? (D - 0.2 / n) * (r + 0.26 + 0.5 / r) : D * (r - 0.01 + 0.85 / r));
+  let c = KS_NULL[name === 'Log-Normal' ? 'Normal' : name];
+  if (name === 'Gamma') c = c.map((v, i) => v + (KS_NULL['Gamma, shape 0'][i] - v) / (1 + 4 * shape));
+  return normalUpperTailPrecise(c[0] + x * (c[1] + x * (c[2] + x * c[3])));
+}
+
+/**
+ * Spreads equal values evenly over the rounding unit (the smallest gap). Left
+ * on one spot, they make the K-S test reject rounded measurements of a true
+ * distribution. With a unit above half a standard deviation they stay: those
+ * are counts or categories, not rounded measurements.
+ * @param {number[]} sorted ascending
+ * @returns {number[]}
+ */
+function spreadTies(sorted) {
+  let unit = Infinity;
+  for (let i = 1; i < sorted.length; i++) {
+    if (sorted[i] > sorted[i - 1]) unit = Math.min(unit, sorted[i] - sorted[i - 1]);
+  }
+  if (unit > std(sorted) / 2) return sorted;
+  const out = [];
+  for (let first = 0, end = 0; first < sorted.length; first = end) {
+    while (sorted[end] === sorted[first]) end++;
+    for (let i = first; i < end; i++) out.push(sorted[first] + unit * ((i - first + 0.5) / (end - first) - 0.5));
+  }
+  return out;
+}
+
+/** Kolmogorov-Smirnov test of ascending values against a fitted continuous distribution. */
+function ksTest(sorted, { name, params, cdf }) {
+  const n = sorted.length;
   let dP = 0, dM = 0;
   for (let i = 0; i < n; i++) {
-    const Fn = (i + 1) / n, FnP = i / n, Fx = cdfFn(sorted[i]);
+    const Fn = (i + 1) / n, FnP = i / n, Fx = cdf(sorted[i]);
     dP = Math.max(dP, Fn - Fx);
     dM = Math.max(dM, Fx - FnP);
   }
-  const D = Math.max(dP, dM), sqN = Math.sqrt(n);
-  const z = (sqN + 0.12 + 0.11 / sqN) * D;
-  let p = 0;
-  for (let k = 1; k <= 100; k++) p += 2 * Math.pow(-1, k + 1) * Math.exp(-2 * k * k * z * z);
-  return { D, p: Math.max(0, Math.min(1, p)) };
+  const D = Math.max(dP, dM);
+  return { D, p: ksPValue(D, n, name, params['\u03b1']) };
 }
+
+const UNTESTABLE = Object.freeze({ chi2: null, df: null, p: null });
 
 /**
  * Chi-Squared test for discrete distributions. Neighbouring counts are pooled
  * into classes with an expected count of at least 1 (Cochran 1954); the outer
  * classes take in the tails. One degree of freedom goes to the total, one to
- * the estimated parameter. With fewer than three classes there is no test.
+ * each estimated parameter. Without any left there is no test.
  * Wide distributions are pooled in blocks of at most sd/300 counts, so the cost
  * does not depend on the size of the values.
  * @param {number[]} data
  * @param {(k: number) => number} pmfFn unimodal probability mass function
  * @param {number} mode most probable count
  * @param {number} sd standard deviation of the distribution
+ * @param {number} estimated number of estimated parameters
  * @returns {{ chi2: number|null, df: number|null, p: number|null }}
  */
-function chiSquaredTest(data, pmfFn, mode, sd) {
-  const untestable = { chi2: null, df: null, p: null };
+function chiSquaredTest(data, pmfFn, mode, sd, estimated) {
   const n = data.length;
   const half = Math.floor(sd / 1000), width = 2 * half + 1;
   const reach = width * Math.ceil((10 * sd + 20) / width);
   // Beyond 2^53 neighbouring integers are the same number.
-  if (!(mode + reach < Number.MAX_SAFE_INTEGER)) return untestable;
+  if (!(mode + reach < Number.MAX_SAFE_INTEGER)) return UNTESTABLE;
   const counts = data.filter(v => v >= 0 && Number.isInteger(v)).sort((a, b) => a - b);
   const classes = [];
   let E = 0, seen = 0;
@@ -295,11 +379,12 @@ function chiSquaredTest(data, pmfFn, mode, sd) {
     classes.push({ E, O: seen - first });
     E = 0;
   }
-  if (classes.length < 3) return untestable;
+  const df = classes.length - 1 - estimated;
+  if (df < 1) return UNTESTABLE;
   const last = classes[classes.length - 1];
   last.E += E;
   last.O += counts.length - seen;
-  const chi2 = classes.reduce((s, c) => s + (c.O - c.E) ** 2 / c.E, 0), df = classes.length - 2;
+  const chi2 = classes.reduce((s, c) => s + (c.O - c.E) ** 2 / c.E, 0);
   return { chi2, df, p: Math.max(0, Math.min(1, 1 - gammainc(df / 2, chi2 / 2))) };
 }
 
@@ -374,28 +459,34 @@ export function runDistributionFit(data, dataType = 'auto') {
 
   const results = [];
 
-  if (isContinuous || both) {
-    const fitters = [fitNormal, fitLogNormal, fitWeibull, fitExponential, fitGamma];
-    for (const fitter of fitters) {
-      const fit = fitter(data);
-      if (!fit) continue;
-      const ks = ksTest(data, fit.cdf);
-      results.push({ ...fit, ks, score: ks.p });
-    }
-  }
-
   if (isDiscrete || both) {
     const pois = fitPoisson(data);
     if (pois) {
       const l = pois.params['\u03bb'];
-      const cs = chiSquaredTest(data, pois.pmf, Math.floor(l), Math.sqrt(l));
+      const cs = chiSquaredTest(data, pois.pmf, Math.floor(l), Math.sqrt(l), 1);
       results.push({ ...pois, chi2: cs, score: cs.p });
     }
     const binom = fitBinomial(data);
     if (binom) {
       const { n, p } = binom.params;
-      const cs = chiSquaredTest(data, binom.pmf, Math.min(n, Math.floor((n + 1) * p)), Math.sqrt(n * p * (1 - p)));
+      // An n that cannot go below the largest value is not a free parameter.
+      const cs = n === undefined ? UNTESTABLE : chiSquaredTest(data, binom.pmf,
+        Math.min(n, Math.floor((n + 1) * p)), Math.sqrt(n * p * (1 - p)), n > stats.max ? 2 : 1);
       results.push({ ...binom, chi2: cs, score: cs.p });
+    }
+  }
+
+  if (isContinuous || both) {
+    // Integers that follow a Poisson distribution are counts, others are rounded
+    // measurements. The binomial does not tell: it fits any integers with less scatter.
+    const sorted = [...data].sort((a, b) => a - b);
+    const values = results.some(r => r.name === 'Poisson' && r.score >= 0.05) ? sorted : spreadTies(sorted);
+    const fitters = [fitNormal, fitLogNormal, fitWeibull, fitExponential, fitGamma];
+    for (const fitter of fitters) {
+      const fit = fitter(data);
+      if (!fit) continue;
+      const ks = ksTest(values, fit);
+      results.push({ ...fit, ks, score: ks.p });
     }
   }
 

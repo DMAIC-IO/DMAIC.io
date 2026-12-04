@@ -19,8 +19,8 @@ const SHARED = '../../../examples/';
 
 /** Ergebnis der Altform je Beispiel (`continuous`): Arbeitsblatt, Blatt, n, Namen, beste, Konsens (Klasse, bestanden/gültig). */
 const LEGACY = {
-  'distfit-normal': ['worksheets/distribution-normal.json', 'sheet-dist-normal', 80, ['Normal', 'Weibull', 'Gamma', 'Log-Normal', 'Exponential'], 'good', '4/4'],
-  'distfit-exponential': ['worksheets/distribution-exponential.json', 'sheet-dist-exponential', 80, ['Weibull', 'Gamma', 'Log-Normal', 'Exponential', 'Normal'], 'poor', '0/4'],
+  'distfit-normal': ['worksheets/distribution-normal.json', 'sheet-dist-normal', 80, ['Normal', 'Gamma', 'Weibull', 'Log-Normal', 'Exponential'], 'good', '4/4'],
+  'distfit-exponential': ['worksheets/distribution-exponential.json', 'sheet-dist-exponential', 80, ['Weibull', 'Gamma', 'Exponential', 'Log-Normal', 'Normal'], 'poor', '0/4'],
   'distfit-weibull': ['shared/worksheets/distribution-weibull.json', 'sheet-dist-weibull', 80, ['Normal', 'Weibull', 'Gamma', 'Log-Normal', 'Exponential'], 'poor', '1/4'],
   'distfit-lognormal': ['shared/worksheets/distribution-lognormal.json', 'sheet-dist-lognormal', 80, ['Log-Normal', 'Gamma', 'Weibull', 'Normal', 'Exponential'], 'poor', '0/4'],
 };

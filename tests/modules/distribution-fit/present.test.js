@@ -89,7 +89,7 @@ suite('distribution-fit: Rangliste', () => {
     assertEqual(p.qL, 'fitGood');
     assertEqual(b.isBest, false);
     assertEqual(b.rankClass, 'distfit__rank--2');
-    assertEqual(b.params, 'n=9,0000; p=0,4296');
+    assertEqual(b.params, '', 'a binomial that cannot be estimated has no parameters');
   });
 
   test('stetig: K-S, Rang „other“ ab 4, schlechte Anpassung mit Mindestbalken, p unter 10⁻⁴', () => {
@@ -128,6 +128,16 @@ suite('distribution-fit: Detailkacheln', () => {
     assertEqual(c.df, '');
     assertEqual(c.gofLabel, 'detailGofTest (symKs)');
     assertEqual(c.statRowLabel, 'nddStatistic (symKsD)');
+  });
+});
+
+suite('distribution-fit: no best fit among rejected distributions', () => {
+  test('the first one carries the tag from p = 0.05 on', () => {
+    const tagged = (score) => {
+      const fits = [{ name: 'X', type: 'cont', params: {}, ks: { D: 0.1, p: score }, score }];
+      return [rankRows(fits, t, 'en')[0].isBest, detailTiles(fits, t, 'en')[0].isBest];
+    };
+    assertDeepEqual([0.05, 0.0499].map(tagged), [[true, true], [false, false]]);
   });
 });
 

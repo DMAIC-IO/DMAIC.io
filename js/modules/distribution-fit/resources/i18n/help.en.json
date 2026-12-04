@@ -18,7 +18,7 @@
             "Detect data type: auto-detection (all integers → discrete, otherwise continuous) or manual selection",
             "Parameter estimation: Maximum Likelihood / Method of Moments for each distribution",
             "Goodness-of-Fit: Kolmogorov-Smirnov (continuous) or Chi-Squared (discrete)",
-            "Ranking by p-value: highest p-value = best fit",
+            "Ranking by p-value: highest p-value = best fit, provided p ≥ 0.05",
             "Normality deep-dive: Shapiro-Wilk, Anderson-Darling, Jarque-Bera, D'Agostino-Pearson"
           ]
         },
@@ -131,12 +131,12 @@
             [
               "< 0.05",
               "Poor",
-              "Distribution does not fit — reject"
+              "Distribution does not fit — reject, even in first place"
             ],
             [
               "—",
               "Not testable",
-              "No p-value can be computed, usually because there are too few values — ranks behind all tested distributions"
+              "No p-value can be computed, usually because there are too few values; Binomial also if the values scatter too widely — ranks behind all tested distributions"
             ]
           ]
         },

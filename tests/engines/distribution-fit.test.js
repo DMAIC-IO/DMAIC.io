@@ -1,14 +1,22 @@
 /**
- * D.Mike — Distribution fit engine: probabilities, chi-squared test, Weibull fit, ranking.
+ * D.Mike — Distribution fit engine: probabilities, goodness-of-fit tests, fits, ranking.
  * Reference values: mpmath (60 digits) and SciPy, see `generated_with` and
  * `generator_script` in the fixture.
  */
 import { suite, test, assertAlmostEqual, assertEqual, assertDeepEqual, assertTrue } from '../test-utils.js';
-import { runDistributionFit, poissonPMF, binomialPMF, gammaCDF } from '../../js/engines/distribution-fit-engine.js';
+import { runDistributionFit, ksPValue, poissonPMF, binomialPMF, gammaCDF } from '../../js/engines/distribution-fit-engine.js';
 
 const resp = await fetch(new URL('../fixtures/distributions/distribution-fit.fixtures.json', import.meta.url));
 const fixture = await resp.json();
 const tolerance = fixture.tolerances.default;
+
+/** Mulberry32: the same draws in every run. */
+const seededRandom = (seed) => () => {
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
 
 const FUNCTIONS = {
   poissonPMF: ({ k, lambda }) => poissonPMF(k, lambda),
@@ -29,10 +37,11 @@ suite('distribution-fit engine: chi-squared test against SciPy', () => {
     test(id, () => {
       const { results } = runDistributionFit(inputs.data, 'discrete');
       for (const [name, ref] of Object.entries(expected)) {
-        const { chi2 } = results.find((r) => r.name === name);
+        const { chi2, params } = results.find((r) => r.name === name);
+        if ('n' in ref) assertEqual(params.n ?? null, ref.n, `${name} n: ${params.n}`);
         assertEqual(chi2.df, ref.df, `${name} df: ${chi2.df}`);
         if (ref.df === null) {
-          assertDeepEqual(chi2, ref, name);
+          assertDeepEqual(chi2, { chi2: null, df: null, p: null }, name);
           continue;
         }
         assertAlmostEqual(chi2.chi2, ref.chi2, tolerance, `${name} chi2: ${chi2.chi2}`);
@@ -68,6 +77,78 @@ suite('distribution-fit engine: Weibull fit against mpmath/SciPy', () => {
   }
 });
 
+suite('distribution-fit engine: K-S test with estimated parameters against SciPy', () => {
+  for (const { id, inputs, expected } of fixture.ks_cases) {
+    test(id, () => {
+      const { results } = runDistributionFit(inputs.data, 'continuous');
+      for (const [name, ref] of Object.entries(expected)) {
+        const { ks, params } = results.find((r) => r.name === name);
+        if (ref.shape) assertAlmostEqual(params['α'], ref.shape, tolerance, `${name} shape: ${params['α']}`);
+        assertAlmostEqual(ks.D, ref.D, 1e-5, `${name} D: ${ks.D}`);
+        // The reference is simulated, the engine uses fitted curves.
+        assertTrue(Math.abs(ks.p - ref.p) < 0.003 + 0.08 * ref.p, `${name} p: ${ks.p}, SciPy ${ref.p}`);
+      }
+    });
+  }
+
+  // Percentage points of Stephens (1974), table 1A, for estimated parameters.
+  test('p-values at the published percentage points', () => {
+    const r = Math.sqrt(50);
+    const points = [[0.15, 0.775, 0.926], [0.1, 0.819, 0.99], [0.05, 0.895, 1.094], [0.025, 0.955, 1.19], [0.01, 1.035, 1.308]];
+    for (const [p, normal, exponential] of points) {
+      const pNormal = ksPValue(normal / (r - 0.01 + 0.85 / r), 50, 'Normal');
+      const pExponential = ksPValue(exponential / (r + 0.26 + 0.5 / r) + 0.2 / 50, 50, 'Exponential');
+      assertTrue(Math.abs(pNormal - p) < 0.1 * p, `Normal ${p}: ${pNormal}`);
+      assertTrue(Math.abs(pExponential - p) < 0.15 * p, `Exponential ${p}: ${pExponential}`);
+    }
+  });
+});
+
+suite('distribution-fit engine: rejection rate of true distributions', () => {
+  /** Share of samples from `draw` for which the fit `name` is rejected at 5 %. */
+  const rejected = (name, type, size, draw) => {
+    const random = seededRandom(20261204);
+    let tested = 0, rejections = 0;
+    for (let i = 0; i < 400; i++) {
+      const { score } = runDistributionFit(Array.from({ length: size }, () => draw(random)), type).results
+        .find((r) => r.name === name);
+      if (score === null) continue;
+      tested++;
+      if (score < 0.05) rejections++;
+    }
+    return rejections / tested;
+  };
+  const binomial = (n, p) => (random) => {
+    let k = 0;
+    for (let i = 0; i < n; i++) k += random() < p;
+    return k;
+  };
+  const exponential = (random) => -Math.log(1 - random());
+  const normal = (random) => Math.sqrt(2 * exponential(random)) * Math.cos(2 * Math.PI * random());
+  const CASES = [
+    ['Binomial', 'discrete', 'n = 50, p = 0.3', 50, binomial(50, 0.3)],
+    ['Binomial', 'discrete', 'n = 5, p = 0.5', 50, binomial(5, 0.5)],
+    ['Exponential', 'continuous', 'n = 30', 30, exponential],
+    ['Weibull', 'continuous', 'n = 30', 30, (random) => exponential(random) ** 0.4],
+    ['Gamma', 'continuous', 'n = 30', 30, (random) => exponential(random) + exponential(random)],
+  ];
+
+  // Equal values must not count as a deviation: 34 % were rejected with them on one spot.
+  for (const type of ['continuous', 'auto']) {
+    test(`Normal, rounded to a fifth of the standard deviation, ${type}: at most 5 %`, () => {
+      const rate = rejected('Normal', type, 100, (random) => 500 + Math.round(5 * normal(random)));
+      assertTrue(rate < 0.05, `${rate}`);
+    });
+  }
+
+  for (const [name, type, label, size, draw] of CASES) {
+    test(`${name}, ${label}: close to 5 %`, () => {
+      const rate = rejected(name, type, size, draw);
+      assertTrue(rate > 0.015 && rate < 0.09, `${rate}`);
+    });
+  }
+});
+
 suite('distribution-fit engine: ranking', () => {
   const ranking = (data, type = 'auto') => runDistributionFit(data, type).results;
   const assertTestedFirst = (results) => {
@@ -80,7 +161,20 @@ suite('distribution-fit engine: ranking', () => {
   test('a discrete distribution does not win untested', () => {
     const results = ranking(fixture.fit_cases.find((c) => c.id === 'sparse_small_sample').inputs.data);
     assertTestedFirst(results);
-    assertEqual(results[0].name, 'Normal');
+    assertEqual(results[0].name, 'Exponential');
+  });
+
+  test('counts are not taken for rounded measurements: Poisson wins', () => {
+    const { inputs } = fixture.fit_cases.find((c) => c.id === 'errors_per_day');
+    const [first, second] = ranking(inputs.data);
+    assertEqual(first.name, 'Poisson');
+    assertTrue(second.score < 0.5, `${second.name} ${second.score}`);
+  });
+
+  test('a binomial distribution needs less scatter than a Poisson distribution', () => {
+    const { inputs } = fixture.fit_cases.find((c) => c.id === 'errors_per_day');
+    const binomial = ranking(inputs.data, 'discrete')[1];
+    assertDeepEqual([binomial.name, binomial.score, Object.keys(binomial.params)], ['Binomial', null, []]);
   });
 
   test('too few classes: no p-value, behind every tested distribution', () => {

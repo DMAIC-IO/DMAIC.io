@@ -364,8 +364,8 @@
         "en": "Fit Weibull lifetimes"
       },
       "description": {
-        "de": "80 Bauteil-Lebensdauern aus Weibull(k=2,5; λ=100 h). Klassischer Verschleißfall (β > 1); Weibull sollte als beste Anpassung gelistet werden.",
-        "en": "80 component lifetimes from Weibull(k=2.5, λ=100 h). Classic wear-out case (β > 1); Weibull should rank as best fit."
+        "de": "80 Bauteil-Lebensdauern aus Weibull(k=2,5; λ=100 h). Klassischer Verschleißfall (β > 1); Normal und Weibull passen beide, Gamma, Lognormal und Exponential werden abgelehnt.",
+        "en": "80 component lifetimes from Weibull(k=2.5, λ=100 h). Classic wear-out case (β > 1); Normal and Weibull both fit; gamma, lognormal and exponential are rejected."
       },
       "source": "Qprovement synthetisch, NumPy default_rng, Seed=902",
       "license": "public-domain",
@@ -415,8 +415,8 @@
         "en": "Fit exponential waiting times"
       },
       "description": {
-        "de": "80 Wartezeiten aus Exponential(μ=15 min) — gedächtnislose Verteilung. Exponential und Gamma stehen an der Spitze der Anpassung.",
-        "en": "80 waiting times from Exponential(μ=15 min) — memoryless distribution. Exponential and gamma rank highest."
+        "de": "80 Wartezeiten aus Exponential(μ=15 min) — gedächtnislose Verteilung. Weibull, Gamma und Exponential passen; Normal wird abgelehnt.",
+        "en": "80 waiting times from Exponential(μ=15 min) — memoryless distribution. Weibull, gamma and exponential fit; normal is rejected."
       },
       "source": "Qprovement synthetisch, NumPy default_rng, Seed=904",
       "license": "public-domain",

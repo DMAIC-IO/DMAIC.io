@@ -18,7 +18,7 @@
             "Datentyp erkennen: Auto-Erkennung (ganzzahlig → diskret, sonst stetig) oder manuelle Wahl",
             "Parameterschätzung: Maximum-Likelihood / Momentenmethode für jede Verteilung",
             "Goodness-of-Fit: Kolmogorov-Smirnov (stetige) bzw. Chi²-Anpassungstest (diskrete)",
-            "Ranking nach p-Wert: höchster p-Wert = beste Anpassung",
+            "Ranking nach p-Wert: höchster p-Wert = beste Anpassung, sofern p ≥ 0.05",
             "Normalitäts-Tiefenanalyse: Shapiro-Wilk, Anderson-Darling, Jarque-Bera, D'Agostino-Pearson"
           ]
         },
@@ -131,12 +131,12 @@
             [
               "< 0.05",
               "Schlecht",
-              "Verteilung passt nicht — verwerfen"
+              "Verteilung passt nicht — verwerfen, auch auf Rang 1"
             ],
             [
               "—",
               "Nicht prüfbar",
-              "Kein p-Wert berechenbar, meist wegen zu weniger Werte — steht hinter allen geprüften Verteilungen"
+              "Kein p-Wert berechenbar, meist wegen zu weniger Werte; Binomial auch bei zu großer Streuung — steht hinter allen geprüften Verteilungen"
             ]
           ]
         },

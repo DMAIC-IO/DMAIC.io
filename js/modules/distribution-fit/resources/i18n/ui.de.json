@@ -40,7 +40,7 @@
   "interpGood": "Daten sind konsistent mit dieser Verteilung (p ≥ 0.10). Nicht verwerfen.",
   "interpModerate": "Grenzfall (0.05 ≤ p < 0.10). Mit Vorsicht verwenden.",
   "interpPoor": "Verteilung passt nicht gut zu den Daten (p < 0.05). Verwerfen.",
-  "interpUntestable": "Für diese Verteilung lässt sich kein p-Wert berechnen, meist wegen zu weniger oder zu ähnlicher Werte. Sie steht hinter allen geprüften Verteilungen.",
+  "interpUntestable": "Für diese Verteilung lässt sich kein p-Wert berechnen, meist wegen zu weniger oder zu ähnlicher Werte; eine Binomialverteilung auch dann nicht, wenn die Werte mindestens so stark streuen wie bei einer Poissonverteilung. Sie steht hinter allen geprüften Verteilungen.",
   "detailGofTest": "Anpassungstest",
   "nddTitle": "Normalitäts-Tiefenanalyse (4 Tests)",
   "nddExpand": "Aufklappen",

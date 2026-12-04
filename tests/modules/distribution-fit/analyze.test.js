@@ -28,8 +28,7 @@ const LEGACY_RESULT = {
       chi2: { chi2: 1.1917239716776715, df: 6, p: 0.9772915169330496 }, score: 0.9772915169330496,
     },
     {
-      name: 'Binomial', type: 'disc', params: { n: 9, p: 0.42962962962962964 },
-      chi2: { chi2: 5.3790276132435695, df: 5, p: 0.3713933222248563 }, score: 0.3713933222248563,
+      name: 'Binomial', type: 'disc', params: {}, chi2: { chi2: null, df: null, p: null }, score: null,
     },
   ],
   normalityTests: [
@@ -180,17 +179,18 @@ async function sheetValues(file) {
 
 /**
  * Die geteilten Beispiele (`continuous`), gerechnet am Altmodul: n, Mittelwert,
- * Reihenfolge der Verteilungen, p der besten, p der vier Normalitätstests.
+ * p der vier Normalitätstests. Reihenfolge der Verteilungen wie in SciPy
+ * (goodness_of_fit, Monte Carlo), p der besten dort 0,55, 0,46, 0,78 und 0,34.
  */
 const EXAMPLE_LITERALS = [
   ['worksheets/distribution-normal.json', 80, '10.0738',
-    ['Normal', 'Weibull', 'Gamma', 'Log-Normal', 'Exponential'], '0.8793', ['0.7046', '0.6480', '0.8167', '0.7353']],
+    ['Normal', 'Gamma', 'Weibull', 'Log-Normal', 'Exponential'], '0.5630', ['0.7046', '0.6480', '0.8167', '0.7353']],
   ['worksheets/distribution-exponential.json', 80, '18.4219',
-    ['Weibull', 'Gamma', 'Log-Normal', 'Exponential', 'Normal'], '0.8453', ['0.0000', '0.0000', '0.0000', '0.0000']],
+    ['Weibull', 'Gamma', 'Exponential', 'Log-Normal', 'Normal'], '0.4980', ['0.0000', '0.0000', '0.0000', '0.0000']],
   ['shared/worksheets/distribution-weibull.json', 80, '87.3778',
-    ['Normal', 'Weibull', 'Gamma', 'Log-Normal', 'Exponential'], '0.9611', ['0.0431', '0.4825', '0.0198', '0.0188']],
+    ['Normal', 'Weibull', 'Gamma', 'Log-Normal', 'Exponential'], '0.7910', ['0.0431', '0.4825', '0.0198', '0.0188']],
   ['shared/worksheets/distribution-lognormal.json', 80, '6.7406',
-    ['Log-Normal', 'Gamma', 'Weibull', 'Normal', 'Exponential'], '0.7588', ['0.0000', '0.0000', '0.0000', '0.0000']],
+    ['Log-Normal', 'Gamma', 'Weibull', 'Normal', 'Exponential'], '0.3492', ['0.0000', '0.0000', '0.0000', '0.0000']],
 ];
 
 suite('distribution-fit: Beispiele gegen die Altrechnung', () => {
