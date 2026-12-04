@@ -1,14 +1,50 @@
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, rmSync, mkdirSync, mkdtempSync, readdirSync, symlinkSync, statSync, writeFileSync, appendFileSync, renameSync } from 'node:fs';
+import { cpSync, existsSync, readFileSync, rmSync, mkdirSync, mkdtempSync, readdirSync, symlinkSync, statSync, writeFileSync, appendFileSync, renameSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { bundleJs, assertEvalFree, readCssLinks, bundleCss, hash8, rewriteBlock, buildStylesBlock, buildScriptsBlock, buildChunkManifestBlock, staticClosure, writeOutputAtomic, runBuild, isWatchedSource, watchSourceTree } from './build.mjs';
+import { join, dirname, relative, sep } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { renderIndexHtml } from '../build-templates/build.mjs';
 import { CONVERTED_MODULES } from './converted-modules.mjs';
 
 const APP_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+
+/** Ignored and temporary build outputs; the source copy starts without them. */
+const IGNORED_OUTPUT_RE = /^(index\.html|sw\.js|js\/app\.min\.js.*|js\/chunks|css\/app\.min\.css.*|css\/_bundle_entry\.css|.*\.tmp)$/;
+
+/** Top-level entries the shadow builds only read through a link, never copy. */
+const LINKED_ENTRIES = new Set(['node_modules', 'tests', 'docs']);
+
+/**
+ * Copies the app's sources to a private directory. The shadow builds and their
+ * guard work on this copy: another build of the app directory (the watcher,
+ * `ddev playwright` in a worktree) or an edit during the run changes the real
+ * tree, and the guard would blame the shadow build for it. The build script is
+ * imported from the copy too, so a write to its own app directory lands there
+ * and the guard still sees it.
+ * @returns {string} path of the copy
+ */
+function copySources() {
+  const dir = mkdtempSync(join(tmpdir(), 'dmike-sources-'));
+  for (const name of readdirSync(APP_DIR)) {
+    if (name === '.git' || IGNORED_OUTPUT_RE.test(name)) continue;
+    if (LINKED_ENTRIES.has(name)) {
+      symlinkSync(join(APP_DIR, name), join(dir, name));
+      continue;
+    }
+    cpSync(join(APP_DIR, name), join(dir, name), {
+      recursive: true,
+      filter: (src) => !IGNORED_OUTPUT_RE.test(relative(APP_DIR, src).split(sep).join('/')),
+    });
+  }
+  return dir;
+}
+
+const SOURCE_DIR = copySources();
+after(() => rmSync(SOURCE_DIR, { recursive: true, force: true }));
+
+const { bundleJs, assertEvalFree, readCssLinks, bundleCss, hash8, rewriteBlock, buildStylesBlock, buildScriptsBlock, buildChunkManifestBlock, staticClosure, writeOutputAtomic, runBuild, isWatchedSource, watchSourceTree } =
+  await import(pathToFileURL(join(SOURCE_DIR, 'tools', 'build', 'build.mjs')).href);
 
 test('assertEvalFree throws on eval', () => {
   assert.throws(() => assertEvalFree('var x=eval("1")'), /eval/);
@@ -187,13 +223,13 @@ function mirrorDir(srcDir, dstDir, rel) {
  */
 function makeShadowAppDir() {
   const dir = mkdtempSync(join(tmpdir(), 'dmike-build-'));
-  for (const name of readdirSync(APP_DIR)) {
+  for (const name of readdirSync(SOURCE_DIR)) {
     if (name === 'index.html' || name === 'sw.js' || name === 'THIRD-PARTY-LICENSES.txt') continue;
     if (name === 'js' || name === 'css') {
-      mirrorDir(join(APP_DIR, name), join(dir, name), name);
+      mirrorDir(join(SOURCE_DIR, name), join(dir, name), name);
       continue;
     }
-    symlinkSync(join(APP_DIR, name), join(dir, name));
+    symlinkSync(join(SOURCE_DIR, name), join(dir, name));
   }
   return dir;
 }
@@ -221,7 +257,7 @@ const SNAPSHOT_SKIP = new Set(['.git', 'node_modules', 'docs', 'tests']);
  * @param {string} [root] App-Wurzel, die aufgenommen wird
  * @returns {Map<string, string>} Pfad → Fingerabdruck
  */
-function snapshotBuildTargets(root = APP_DIR) {
+function snapshotBuildTargets(root = SOURCE_DIR) {
   const snap = new Map();
   const fingerprint = (abs) => {
     const st = statSync(abs);
@@ -329,7 +365,7 @@ async function withShadowAppDir(fn) {
 }
 
 test('runBuild schreibt index.html nie im Dev-Entry-Zustand', async () => {
-  const realIndex = join(APP_DIR, 'index.html');
+  const realIndex = join(SOURCE_DIR, 'index.html');
   const realBefore = existsSync(realIndex) ? readFileSync(realIndex, 'utf8') : null;
   await withShadowAppDir(async (dir) => {
     // In der Schatten-Wurzel gibt es noch keine index.html. Gelingt der Build
