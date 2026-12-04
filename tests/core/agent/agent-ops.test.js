@@ -227,6 +227,29 @@ suite('agent ops — Schema-Module', () => {
     assertTrue(out.message.includes('invalid idx 5; allowed: 0..0'), out.message);
   });
 
+  test('a rejected value names its parameter or field in param', async () => {
+    const { deps } = schemaDeps();
+    const ops = createOps(deps);
+    const call = async (...args) => (await ops['instance.call']({ instance: 'b-1', method: 'moveItem', args })).param;
+    assertEqual(await call({ from: 'a', idx: 5, to: 'b' }), 'idx');
+    assertEqual(await call({ from: 'a', idx: 0 }), 'to'); // missing
+    assertEqual(await call({ from: 'a', idx: 0, to: 'b', x: 1 }), 'x'); // unknown
+    const set = async (values) => (await ops['instance.set']({ instance: 'b-1', values })).param;
+    assertEqual(await set({ title: 7 }), 'title');
+    assertEqual(await set({ nope: 7 }), 'nope');
+  });
+
+  test('param never names what the caller cannot send', async () => {
+    const { deps, model } = schemaDeps();
+    const ops = createOps(deps);
+    // A command that trips over another field, and a call without a command object.
+    Object.defineProperty(model, 'moveItem', { value() { throw Object.assign(new Error('invalid title 7'), { param: 'title' }); } });
+    const out = await ops['instance.call']({ instance: 'b-1', method: 'moveItem', args: [{ from: 'a', idx: 0, to: 'b' }] });
+    assertEqual(out.error, 'call_failed');
+    assertEqual('param' in out, false);
+    assertEqual('param' in await ops['instance.call']({ instance: 'b-1', method: 'moveItem', args: ['x'] }), false);
+  });
+
   test('mehr als ein Argument → call_failed', async () => {
     const { deps } = schemaDeps();
     const out = await createOps(deps)['instance.call']({ instance: 'b-1', method: 'moveItem', args: [{}, {}] });
@@ -653,6 +676,7 @@ suite('agent ops — Ablehnung wegen einer Invariante', () => {
       const out = await ops['instance.set']({ instance: 'm-1', values: { lsl: 5, usl: 1 } });
       assertEqual(out.error, 'call_failed', JSON.stringify(out));
       assertEqual(out.invariant, 'limitsOrder');
+      assertEqual(out.param, 'lsl');
       assertTrue(out.message.includes('allowed: USG muss kleiner als OSG sein'), out.message);
       assertTrue(!out.message.includes('a value that keeps'), out.message);
     });

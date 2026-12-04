@@ -6,2159 +6,2144 @@
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'activity-flowchart', instance: InstanceRef, method: 'addStep', args?: [import('../../modules/activity-flowchart/domain/model.types.js').AddStepCommand] }} ModuleCall_activityFlowchart_addStep
+ * @template T
+ * @typedef {{ $from: string, path: string } | (T extends string|number|boolean|null|undefined ? T : { [K in keyof T]: OrRef<T[K]> })} OrRef
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'activity-flowchart', instance: InstanceRef, method: 'addSubstep', args?: [import('../../modules/activity-flowchart/domain/model.types.js').AddSubstepCommand] }} ModuleCall_activityFlowchart_addSubstep
+ * @typedef {{ op: 'instance.call', id?: string, module: 'activity-flowchart', instance: InstanceRef, method: 'addStep', args?: [OrRef<import('../../modules/activity-flowchart/domain/model.types.js').AddStepCommand>] }} ModuleCall_activityFlowchart_addStep
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'activity-flowchart', instance: InstanceRef, method: 'appendSteps', args?: [import('../../modules/activity-flowchart/domain/model.types.js').AppendStepsCommand] }} ModuleCall_activityFlowchart_appendSteps
+ * @typedef {{ op: 'instance.call', id?: string, module: 'activity-flowchart', instance: InstanceRef, method: 'addSubstep', args: [OrRef<import('../../modules/activity-flowchart/domain/model.types.js').AddSubstepCommand>] }} ModuleCall_activityFlowchart_addSubstep
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'activity-flowchart', instance: InstanceRef, method: 'moveStep', args?: [import('../../modules/activity-flowchart/domain/model.types.js').MoveStepCommand] }} ModuleCall_activityFlowchart_moveStep
+ * @typedef {{ op: 'instance.call', id?: string, module: 'activity-flowchart', instance: InstanceRef, method: 'appendSteps', args: [OrRef<import('../../modules/activity-flowchart/domain/model.types.js').AppendStepsCommand>] }} ModuleCall_activityFlowchart_appendSteps
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'activity-flowchart', instance: InstanceRef, method: 'moveSubstep', args?: [import('../../modules/activity-flowchart/domain/model.types.js').MoveSubstepCommand] }} ModuleCall_activityFlowchart_moveSubstep
+ * @typedef {{ op: 'instance.call', id?: string, module: 'activity-flowchart', instance: InstanceRef, method: 'moveStep', args: [OrRef<import('../../modules/activity-flowchart/domain/model.types.js').MoveStepCommand>] }} ModuleCall_activityFlowchart_moveStep
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'activity-flowchart', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_activityFlowchart_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'activity-flowchart', instance: InstanceRef, method: 'moveSubstep', args: [OrRef<import('../../modules/activity-flowchart/domain/model.types.js').MoveSubstepCommand>] }} ModuleCall_activityFlowchart_moveSubstep
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'activity-flowchart', instance: InstanceRef, method: 'removeStep', args?: [import('../../modules/activity-flowchart/domain/model.types.js').RemoveStepCommand] }} ModuleCall_activityFlowchart_removeStep
+ * @typedef {{ op: 'instance.call', id?: string, module: 'activity-flowchart', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_activityFlowchart_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'activity-flowchart', instance: InstanceRef, method: 'removeSubstep', args?: [import('../../modules/activity-flowchart/domain/model.types.js').RemoveSubstepCommand] }} ModuleCall_activityFlowchart_removeSubstep
+ * @typedef {{ op: 'instance.call', id?: string, module: 'activity-flowchart', instance: InstanceRef, method: 'removeStep', args: [OrRef<import('../../modules/activity-flowchart/domain/model.types.js').RemoveStepCommand>] }} ModuleCall_activityFlowchart_removeStep
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'activity-flowchart', instance: InstanceRef, method: 'setDecisionTarget', args?: [import('../../modules/activity-flowchart/domain/model.types.js').SetDecisionTargetCommand] }} ModuleCall_activityFlowchart_setDecisionTarget
+ * @typedef {{ op: 'instance.call', id?: string, module: 'activity-flowchart', instance: InstanceRef, method: 'removeSubstep', args: [OrRef<import('../../modules/activity-flowchart/domain/model.types.js').RemoveSubstepCommand>] }} ModuleCall_activityFlowchart_removeSubstep
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'activity-flowchart', instance: InstanceRef, method: 'setExpanded', args?: [import('../../modules/activity-flowchart/domain/model.types.js').SetExpandedCommand] }} ModuleCall_activityFlowchart_setExpanded
+ * @typedef {{ op: 'instance.call', id?: string, module: 'activity-flowchart', instance: InstanceRef, method: 'setDecisionTarget', args: [OrRef<import('../../modules/activity-flowchart/domain/model.types.js').SetDecisionTargetCommand>] }} ModuleCall_activityFlowchart_setDecisionTarget
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'activity-flowchart', instance: InstanceRef, method: 'setStepBand', args?: [import('../../modules/activity-flowchart/domain/model.types.js').SetStepBandCommand] }} ModuleCall_activityFlowchart_setStepBand
+ * @typedef {{ op: 'instance.call', id?: string, module: 'activity-flowchart', instance: InstanceRef, method: 'setExpanded', args: [OrRef<import('../../modules/activity-flowchart/domain/model.types.js').SetExpandedCommand>] }} ModuleCall_activityFlowchart_setExpanded
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'activity-flowchart', instance: InstanceRef, values: Partial<import('../../modules/activity-flowchart/domain/model.types.js').StateFields> }} ModuleSet_activityFlowchart
+ * @typedef {{ op: 'instance.call', id?: string, module: 'activity-flowchart', instance: InstanceRef, method: 'setStepBand', args: [OrRef<import('../../modules/activity-flowchart/domain/model.types.js').SetStepBandCommand>] }} ModuleCall_activityFlowchart_setStepBand
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'attribute-control-chart', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_attributeControlChart_read
+ * @typedef {{ op: 'instance.set', id?: string, module: 'activity-flowchart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/activity-flowchart/domain/model.types.js').StateFields, 'steps'>>> }} ModuleSet_activityFlowchart
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'attribute-control-chart', instance: InstanceRef, method: 'toggleRule', args?: [import('../../modules/attribute-control-chart/domain/model.types.js').ToggleRuleCommand] }} ModuleCall_attributeControlChart_toggleRule
+ * @typedef {{ op: 'instance.call', id?: string, module: 'attribute-control-chart', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_attributeControlChart_read
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'attribute-control-chart', instance: InstanceRef, values: Partial<import('../../modules/attribute-control-chart/domain/model.types.js').StateFields> }} ModuleSet_attributeControlChart
+ * @typedef {{ op: 'instance.call', id?: string, module: 'attribute-control-chart', instance: InstanceRef, method: 'toggleRule', args: [OrRef<import('../../modules/attribute-control-chart/domain/model.types.js').ToggleRuleCommand>] }} ModuleCall_attributeControlChart_toggleRule
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'attribute-test', instance: InstanceRef, method: 'addCol', args?: [import('../../modules/attribute-test/domain/model.types.js').AddColCommand] }} ModuleCall_attributeTest_addCol
+ * @typedef {{ op: 'instance.set', id?: string, module: 'attribute-control-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/attribute-control-chart/domain/model.types.js').StateFields, 'chartTypeId'|'defectsRef'|'sizeRef'|'constantN'|'baselineCount'|'enabledRules'>>> }} ModuleSet_attributeControlChart
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'attribute-test', instance: InstanceRef, method: 'addRow', args?: [import('../../modules/attribute-test/domain/model.types.js').AddRowCommand] }} ModuleCall_attributeTest_addRow
+ * @typedef {{ op: 'instance.call', id?: string, module: 'attribute-test', instance: InstanceRef, method: 'addCol', args?: [OrRef<import('../../modules/attribute-test/domain/model.types.js').AddColCommand>] }} ModuleCall_attributeTest_addCol
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'attribute-test', instance: InstanceRef, method: 'checkEquivalence', args?: [import('../../modules/attribute-test/domain/model.types.js').CheckEquivalenceCommand] }} ModuleCall_attributeTest_checkEquivalence
+ * @typedef {{ op: 'instance.call', id?: string, module: 'attribute-test', instance: InstanceRef, method: 'addRow', args?: [OrRef<import('../../modules/attribute-test/domain/model.types.js').AddRowCommand>] }} ModuleCall_attributeTest_addRow
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'attribute-test', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_attributeTest_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'attribute-test', instance: InstanceRef, method: 'checkEquivalence', args?: [OrRef<import('../../modules/attribute-test/domain/model.types.js').CheckEquivalenceCommand>] }} ModuleCall_attributeTest_checkEquivalence
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'attribute-test', instance: InstanceRef, method: 'removeCol', args?: [import('../../modules/attribute-test/domain/model.types.js').RemoveColCommand] }} ModuleCall_attributeTest_removeCol
+ * @typedef {{ op: 'instance.call', id?: string, module: 'attribute-test', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_attributeTest_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'attribute-test', instance: InstanceRef, method: 'removeRow', args?: [import('../../modules/attribute-test/domain/model.types.js').RemoveRowCommand] }} ModuleCall_attributeTest_removeRow
+ * @typedef {{ op: 'instance.call', id?: string, module: 'attribute-test', instance: InstanceRef, method: 'removeCol', args: [OrRef<import('../../modules/attribute-test/domain/model.types.js').RemoveColCommand>] }} ModuleCall_attributeTest_removeCol
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'attribute-test', instance: InstanceRef, method: 'setPairCell', args?: [import('../../modules/attribute-test/domain/model.types.js').SetPairCellCommand] }} ModuleCall_attributeTest_setPairCell
+ * @typedef {{ op: 'instance.call', id?: string, module: 'attribute-test', instance: InstanceRef, method: 'removeRow', args: [OrRef<import('../../modules/attribute-test/domain/model.types.js').RemoveRowCommand>] }} ModuleCall_attributeTest_removeRow
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'attribute-test', instance: InstanceRef, method: 'setTableCell', args?: [import('../../modules/attribute-test/domain/model.types.js').SetTableCellCommand] }} ModuleCall_attributeTest_setTableCell
+ * @typedef {{ op: 'instance.call', id?: string, module: 'attribute-test', instance: InstanceRef, method: 'setPairCell', args: [OrRef<import('../../modules/attribute-test/domain/model.types.js').SetPairCellCommand>] }} ModuleCall_attributeTest_setPairCell
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'attribute-test', instance: InstanceRef, method: 'setTableColName', args?: [import('../../modules/attribute-test/domain/model.types.js').SetTableColNameCommand] }} ModuleCall_attributeTest_setTableColName
+ * @typedef {{ op: 'instance.call', id?: string, module: 'attribute-test', instance: InstanceRef, method: 'setTableCell', args: [OrRef<import('../../modules/attribute-test/domain/model.types.js').SetTableCellCommand>] }} ModuleCall_attributeTest_setTableCell
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'attribute-test', instance: InstanceRef, method: 'setTableRowName', args?: [import('../../modules/attribute-test/domain/model.types.js').SetTableRowNameCommand] }} ModuleCall_attributeTest_setTableRowName
+ * @typedef {{ op: 'instance.call', id?: string, module: 'attribute-test', instance: InstanceRef, method: 'setTableColName', args: [OrRef<import('../../modules/attribute-test/domain/model.types.js').SetTableColNameCommand>] }} ModuleCall_attributeTest_setTableColName
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'attribute-test', instance: InstanceRef, values: Partial<import('../../modules/attribute-test/domain/model.types.js').StateFields> }} ModuleSet_attributeTest
+ * @typedef {{ op: 'instance.call', id?: string, module: 'attribute-test', instance: InstanceRef, method: 'setTableRowName', args: [OrRef<import('../../modules/attribute-test/domain/model.types.js').SetTableRowNameCommand>] }} ModuleCall_attributeTest_setTableRowName
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'bar', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_bar_read
+ * @typedef {{ op: 'instance.set', id?: string, module: 'attribute-test', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/attribute-test/domain/model.types.js').StateFields, 'testKind'|'inputMode'|'direction'|'alpha'|'p0'|'pooled'|'ratePooled'|'equiv'|'exposurePerRow'|'summary'|'colRefs'|'eventValue'>>> }} ModuleSet_attributeTest
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'bar', instance: InstanceRef, values: Partial<import('../../modules/bar/domain/model.types.js').StateFields> }} ModuleSet_bar
+ * @typedef {{ op: 'instance.call', id?: string, module: 'bar', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_bar_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'boxplot', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_boxplot_read
+ * @typedef {{ op: 'instance.set', id?: string, module: 'bar', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/bar/domain/model.types.js').StateFields, 'datasets'|'aggregation'|'stacked'>>> }} ModuleSet_bar
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'boxplot', instance: InstanceRef, values: Partial<import('../../modules/boxplot/domain/model.types.js').StateFields> }} ModuleSet_boxplot
+ * @typedef {{ op: 'instance.call', id?: string, module: 'boxplot', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_boxplot_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'addData', args?: [import('../../modules/calculator/domain/model.types.js').AddDataCommand] }} ModuleCall_calculator_addData
+ * @typedef {{ op: 'instance.set', id?: string, module: 'boxplot', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/boxplot/domain/model.types.js').StateFields, 'datasets'>>> }} ModuleSet_boxplot
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'addDataValue', args?: [import('../../modules/calculator/domain/model.types.js').AddDataValueCommand] }} ModuleCall_calculator_addDataValue
+ * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'addData', args?: [OrRef<import('../../modules/calculator/domain/model.types.js').AddDataCommand>] }} ModuleCall_calculator_addData
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'addSSData', args?: [import('../../modules/calculator/domain/model.types.js').AddSSDataCommand] }} ModuleCall_calculator_addSSData
+ * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'addDataValue', args: [OrRef<import('../../modules/calculator/domain/model.types.js').AddDataValueCommand>] }} ModuleCall_calculator_addDataValue
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'addSSDataValue', args?: [import('../../modules/calculator/domain/model.types.js').AddSSDataValueCommand] }} ModuleCall_calculator_addSSDataValue
+ * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'addSSData', args?: [OrRef<import('../../modules/calculator/domain/model.types.js').AddSSDataCommand>] }} ModuleCall_calculator_addSSData
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'backspace', args?: [import('../../modules/calculator/domain/model.types.js').BackspaceCommand] }} ModuleCall_calculator_backspace
+ * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'addSSDataValue', args: [OrRef<import('../../modules/calculator/domain/model.types.js').AddSSDataValueCommand>] }} ModuleCall_calculator_addSSDataValue
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'calcSS', args?: [import('../../modules/calculator/domain/model.types.js').CalcSSCommand] }} ModuleCall_calculator_calcSS
+ * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'backspace', args?: [OrRef<import('../../modules/calculator/domain/model.types.js').BackspaceCommand>] }} ModuleCall_calculator_backspace
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'calcStat', args?: [import('../../modules/calculator/domain/model.types.js').CalcStatCommand] }} ModuleCall_calculator_calcStat
+ * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'calcSS', args: [OrRef<import('../../modules/calculator/domain/model.types.js').CalcSSCommand>] }} ModuleCall_calculator_calcSS
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'calculate', args?: [import('../../modules/calculator/domain/model.types.js').CalculateCommand] }} ModuleCall_calculator_calculate
+ * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'calcStat', args: [OrRef<import('../../modules/calculator/domain/model.types.js').CalcStatCommand>] }} ModuleCall_calculator_calcStat
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'clear', args?: [import('../../modules/calculator/domain/model.types.js').ClearCommand] }} ModuleCall_calculator_clear
+ * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'calculate', args?: [OrRef<import('../../modules/calculator/domain/model.types.js').CalculateCommand>] }} ModuleCall_calculator_calculate
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'clearData', args?: [import('../../modules/calculator/domain/model.types.js').ClearDataCommand] }} ModuleCall_calculator_clearData
+ * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'clear', args?: [OrRef<import('../../modules/calculator/domain/model.types.js').ClearCommand>] }} ModuleCall_calculator_clear
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'clearSSData', args?: [import('../../modules/calculator/domain/model.types.js').ClearSSDataCommand] }} ModuleCall_calculator_clearSSData
+ * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'clearData', args?: [OrRef<import('../../modules/calculator/domain/model.types.js').ClearDataCommand>] }} ModuleCall_calculator_clearData
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'inputFn', args?: [import('../../modules/calculator/domain/model.types.js').InputFnCommand] }} ModuleCall_calculator_inputFn
+ * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'clearSSData', args?: [OrRef<import('../../modules/calculator/domain/model.types.js').ClearSSDataCommand>] }} ModuleCall_calculator_clearSSData
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'inputText', args?: [import('../../modules/calculator/domain/model.types.js').InputTextCommand] }} ModuleCall_calculator_inputText
+ * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'inputFn', args: [OrRef<import('../../modules/calculator/domain/model.types.js').InputFnCommand>] }} ModuleCall_calculator_inputFn
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'memRecall', args?: [import('../../modules/calculator/domain/model.types.js').MemRecallCommand] }} ModuleCall_calculator_memRecall
+ * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'inputText', args: [OrRef<import('../../modules/calculator/domain/model.types.js').InputTextCommand>] }} ModuleCall_calculator_inputText
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'memStore', args?: [import('../../modules/calculator/domain/model.types.js').MemStoreCommand] }} ModuleCall_calculator_memStore
+ * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'memRecall', args?: [OrRef<import('../../modules/calculator/domain/model.types.js').MemRecallCommand>] }} ModuleCall_calculator_memRecall
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_calculator_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'memStore', args?: [OrRef<import('../../modules/calculator/domain/model.types.js').MemStoreCommand>] }} ModuleCall_calculator_memStore
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'removeLast', args?: [import('../../modules/calculator/domain/model.types.js').RemoveLastCommand] }} ModuleCall_calculator_removeLast
+ * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_calculator_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'removeLastSS', args?: [import('../../modules/calculator/domain/model.types.js').RemoveLastSSCommand] }} ModuleCall_calculator_removeLastSS
+ * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'removeLast', args?: [OrRef<import('../../modules/calculator/domain/model.types.js').RemoveLastCommand>] }} ModuleCall_calculator_removeLast
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'switchMode', args?: [import('../../modules/calculator/domain/model.types.js').SwitchModeCommand] }} ModuleCall_calculator_switchMode
+ * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'removeLastSS', args?: [OrRef<import('../../modules/calculator/domain/model.types.js').RemoveLastSSCommand>] }} ModuleCall_calculator_removeLastSS
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'calculator', instance: InstanceRef, values: Partial<import('../../modules/calculator/domain/model.types.js').StateFields> }} ModuleSet_calculator
+ * @typedef {{ op: 'instance.call', id?: string, module: 'calculator', instance: InstanceRef, method: 'switchMode', args: [OrRef<import('../../modules/calculator/domain/model.types.js').SwitchModeCommand>] }} ModuleCall_calculator_switchMode
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'ce-matrix', instance: InstanceRef, method: 'addInput', args?: [import('../../modules/ce-matrix/domain/model.types.js').AddInputCommand] }} ModuleCall_ceMatrix_addInput
+ * @typedef {{ op: 'instance.set', id?: string, module: 'calculator', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/calculator/domain/model.types.js').StateFields, 'memory'|'angleMode'|'dataset'|'ssDataset'|'lsl'|'usl'>>> }} ModuleSet_calculator
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'ce-matrix', instance: InstanceRef, method: 'addOutput', args?: [import('../../modules/ce-matrix/domain/model.types.js').AddOutputCommand] }} ModuleCall_ceMatrix_addOutput
+ * @typedef {{ op: 'instance.call', id?: string, module: 'ce-matrix', instance: InstanceRef, method: 'addInput', args?: [OrRef<import('../../modules/ce-matrix/domain/model.types.js').AddInputCommand>] }} ModuleCall_ceMatrix_addInput
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'ce-matrix', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_ceMatrix_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'ce-matrix', instance: InstanceRef, method: 'addOutput', args?: [OrRef<import('../../modules/ce-matrix/domain/model.types.js').AddOutputCommand>] }} ModuleCall_ceMatrix_addOutput
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'ce-matrix', instance: InstanceRef, method: 'removeInput', args?: [import('../../modules/ce-matrix/domain/model.types.js').RemoveInputCommand] }} ModuleCall_ceMatrix_removeInput
+ * @typedef {{ op: 'instance.call', id?: string, module: 'ce-matrix', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_ceMatrix_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'ce-matrix', instance: InstanceRef, method: 'removeOutput', args?: [import('../../modules/ce-matrix/domain/model.types.js').RemoveOutputCommand] }} ModuleCall_ceMatrix_removeOutput
+ * @typedef {{ op: 'instance.call', id?: string, module: 'ce-matrix', instance: InstanceRef, method: 'removeInput', args: [OrRef<import('../../modules/ce-matrix/domain/model.types.js').RemoveInputCommand>] }} ModuleCall_ceMatrix_removeInput
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'ce-matrix', instance: InstanceRef, method: 'setInputName', args?: [import('../../modules/ce-matrix/domain/model.types.js').SetInputNameCommand] }} ModuleCall_ceMatrix_setInputName
+ * @typedef {{ op: 'instance.call', id?: string, module: 'ce-matrix', instance: InstanceRef, method: 'removeOutput', args: [OrRef<import('../../modules/ce-matrix/domain/model.types.js').RemoveOutputCommand>] }} ModuleCall_ceMatrix_removeOutput
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'ce-matrix', instance: InstanceRef, method: 'setOutputName', args?: [import('../../modules/ce-matrix/domain/model.types.js').SetOutputNameCommand] }} ModuleCall_ceMatrix_setOutputName
+ * @typedef {{ op: 'instance.call', id?: string, module: 'ce-matrix', instance: InstanceRef, method: 'setInputName', args: [OrRef<import('../../modules/ce-matrix/domain/model.types.js').SetInputNameCommand>] }} ModuleCall_ceMatrix_setInputName
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'ce-matrix', instance: InstanceRef, method: 'setScore', args?: [import('../../modules/ce-matrix/domain/model.types.js').SetScoreCommand] }} ModuleCall_ceMatrix_setScore
+ * @typedef {{ op: 'instance.call', id?: string, module: 'ce-matrix', instance: InstanceRef, method: 'setOutputName', args: [OrRef<import('../../modules/ce-matrix/domain/model.types.js').SetOutputNameCommand>] }} ModuleCall_ceMatrix_setOutputName
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'ce-matrix', instance: InstanceRef, method: 'setWeight', args?: [import('../../modules/ce-matrix/domain/model.types.js').SetWeightCommand] }} ModuleCall_ceMatrix_setWeight
+ * @typedef {{ op: 'instance.call', id?: string, module: 'ce-matrix', instance: InstanceRef, method: 'setScore', args: [OrRef<import('../../modules/ce-matrix/domain/model.types.js').SetScoreCommand>] }} ModuleCall_ceMatrix_setScore
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'ce-matrix', instance: InstanceRef, values: Partial<import('../../modules/ce-matrix/domain/model.types.js').StateFields> }} ModuleSet_ceMatrix
+ * @typedef {{ op: 'instance.call', id?: string, module: 'ce-matrix', instance: InstanceRef, method: 'setWeight', args: [OrRef<import('../../modules/ce-matrix/domain/model.types.js').SetWeightCommand>] }} ModuleCall_ceMatrix_setWeight
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'chart-suggestion', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_chartSuggestion_read
+ * @typedef {{ op: 'instance.set', id?: string, module: 'ce-matrix', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/ce-matrix/domain/model.types.js').StateFields, 'inputs'|'outputs'|'scores'|'scale'>>> }} ModuleSet_ceMatrix
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'chart-suggestion', instance: InstanceRef, values: Partial<import('../../modules/chart-suggestion/domain/model.types.js').StateFields> }} ModuleSet_chartSuggestion
+ * @typedef {{ op: 'instance.call', id?: string, module: 'chart-suggestion', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_chartSuggestion_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'contour-plot', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_contourPlot_read
+ * @typedef {{ op: 'instance.set', id?: string, module: 'chart-suggestion', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/chart-suggestion/domain/model.types.js').StateFields, 'columns'|'pick'>>> }} ModuleSet_chartSuggestion
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'contour-plot', instance: InstanceRef, values: Partial<import('../../modules/contour-plot/domain/model.types.js').StateFields> }} ModuleSet_contourPlot
+ * @typedef {{ op: 'instance.call', id?: string, module: 'contour-plot', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_contourPlot_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'control-chart', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_controlChart_read
+ * @typedef {{ op: 'instance.set', id?: string, module: 'contour-plot', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/contour-plot/domain/model.types.js').StateFields, 'modelType'|'b'|'customFormula'|'xLabel'|'yLabel'|'zLabel'|'xMin'|'xMax'|'yMin'|'yMax'|'goal'|'datasets'>>> }} ModuleSet_contourPlot
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'control-chart', instance: InstanceRef, method: 'removeAnnotation', args?: [import('../../modules/control-chart/domain/model.types.js').RemoveAnnotationCommand] }} ModuleCall_controlChart_removeAnnotation
+ * @typedef {{ op: 'instance.call', id?: string, module: 'control-chart', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_controlChart_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'control-chart', instance: InstanceRef, method: 'setChartType', args?: [import('../../modules/control-chart/domain/model.types.js').SetChartTypeCommand] }} ModuleCall_controlChart_setChartType
+ * @typedef {{ op: 'instance.call', id?: string, module: 'control-chart', instance: InstanceRef, method: 'removeAnnotation', args: [OrRef<import('../../modules/control-chart/domain/model.types.js').RemoveAnnotationCommand>] }} ModuleCall_controlChart_removeAnnotation
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'control-chart', instance: InstanceRef, method: 'toggleRule', args?: [import('../../modules/control-chart/domain/model.types.js').ToggleRuleCommand] }} ModuleCall_controlChart_toggleRule
+ * @typedef {{ op: 'instance.call', id?: string, module: 'control-chart', instance: InstanceRef, method: 'setChartType', args: [OrRef<import('../../modules/control-chart/domain/model.types.js').SetChartTypeCommand>] }} ModuleCall_controlChart_setChartType
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'control-chart', instance: InstanceRef, values: Partial<import('../../modules/control-chart/domain/model.types.js').StateFields> }} ModuleSet_controlChart
+ * @typedef {{ op: 'instance.call', id?: string, module: 'control-chart', instance: InstanceRef, method: 'toggleRule', args: [OrRef<import('../../modules/control-chart/domain/model.types.js').ToggleRuleCommand>] }} ModuleCall_controlChart_toggleRule
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'correlation', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_correlation_read
+ * @typedef {{ op: 'instance.set', id?: string, module: 'control-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/control-chart/domain/model.types.js').StateFields, 'chartTypeId'|'subgroupSize'|'columnRef'|'baselineCount'|'stagesText'|'usl'|'lsl'|'enabledRules'>>> }} ModuleSet_controlChart
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'correlation', instance: InstanceRef, values: Partial<import('../../modules/correlation/domain/model.types.js').StateFields> }} ModuleSet_correlation
+ * @typedef {{ op: 'instance.call', id?: string, module: 'correlation', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_correlation_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'data-import', instance: InstanceRef, method: 'applyPreset', args?: [import('../../modules/data-import/domain/model.types.js').ApplyPresetCommand] }} ModuleCall_dataImport_applyPreset
+ * @typedef {{ op: 'instance.set', id?: string, module: 'correlation', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/correlation/domain/model.types.js').StateFields, 'colRefs'|'confidenceLevel'|'matrixMethod'>>> }} ModuleSet_correlation
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'data-import', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_dataImport_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'data-import', instance: InstanceRef, method: 'applyPreset', args: [OrRef<import('../../modules/data-import/domain/model.types.js').ApplyPresetCommand>] }} ModuleCall_dataImport_applyPreset
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'data-import', instance: InstanceRef, values: Partial<import('../../modules/data-import/domain/model.types.js').StateFields> }} ModuleSet_dataImport
+ * @typedef {{ op: 'instance.call', id?: string, module: 'data-import', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_dataImport_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'data-transformation', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_dataTransformation_read
+ * @typedef {{ op: 'instance.set', id?: string, module: 'data-import', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/data-import/domain/model.types.js').StateFields, 'file'|'options'|'activeSheet'>>> }} ModuleSet_dataImport
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'data-transformation', instance: InstanceRef, values: Partial<import('../../modules/data-transformation/domain/model.types.js').StateFields> }} ModuleSet_dataTransformation
+ * @typedef {{ op: 'instance.call', id?: string, module: 'data-transformation', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_dataTransformation_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'deployment-flowchart', instance: InstanceRef, method: 'addLane', args?: [import('../../modules/deployment-flowchart/domain/model.types.js').AddLaneCommand] }} ModuleCall_deploymentFlowchart_addLane
+ * @typedef {{ op: 'instance.set', id?: string, module: 'data-transformation', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/data-transformation/domain/model.types.js').StateFields, 'currentTF'|'columnRef'|'params'>>> }} ModuleSet_dataTransformation
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'deployment-flowchart', instance: InstanceRef, method: 'addStep', args?: [import('../../modules/deployment-flowchart/domain/model.types.js').AddStepCommand] }} ModuleCall_deploymentFlowchart_addStep
+ * @typedef {{ op: 'instance.call', id?: string, module: 'deployment-flowchart', instance: InstanceRef, method: 'addLane', args?: [OrRef<import('../../modules/deployment-flowchart/domain/model.types.js').AddLaneCommand>] }} ModuleCall_deploymentFlowchart_addLane
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'deployment-flowchart', instance: InstanceRef, method: 'addSubstep', args?: [import('../../modules/deployment-flowchart/domain/model.types.js').AddSubstepCommand] }} ModuleCall_deploymentFlowchart_addSubstep
+ * @typedef {{ op: 'instance.call', id?: string, module: 'deployment-flowchart', instance: InstanceRef, method: 'addStep', args?: [OrRef<import('../../modules/deployment-flowchart/domain/model.types.js').AddStepCommand>] }} ModuleCall_deploymentFlowchart_addStep
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'deployment-flowchart', instance: InstanceRef, method: 'appendSteps', args?: [import('../../modules/deployment-flowchart/domain/model.types.js').AppendStepsCommand] }} ModuleCall_deploymentFlowchart_appendSteps
+ * @typedef {{ op: 'instance.call', id?: string, module: 'deployment-flowchart', instance: InstanceRef, method: 'addSubstep', args: [OrRef<import('../../modules/deployment-flowchart/domain/model.types.js').AddSubstepCommand>] }} ModuleCall_deploymentFlowchart_addSubstep
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'deployment-flowchart', instance: InstanceRef, method: 'moveStep', args?: [import('../../modules/deployment-flowchart/domain/model.types.js').MoveStepCommand] }} ModuleCall_deploymentFlowchart_moveStep
+ * @typedef {{ op: 'instance.call', id?: string, module: 'deployment-flowchart', instance: InstanceRef, method: 'appendSteps', args: [OrRef<import('../../modules/deployment-flowchart/domain/model.types.js').AppendStepsCommand>] }} ModuleCall_deploymentFlowchart_appendSteps
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'deployment-flowchart', instance: InstanceRef, method: 'moveSubstep', args?: [import('../../modules/deployment-flowchart/domain/model.types.js').MoveSubstepCommand] }} ModuleCall_deploymentFlowchart_moveSubstep
+ * @typedef {{ op: 'instance.call', id?: string, module: 'deployment-flowchart', instance: InstanceRef, method: 'moveStep', args: [OrRef<import('../../modules/deployment-flowchart/domain/model.types.js').MoveStepCommand>] }} ModuleCall_deploymentFlowchart_moveStep
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'deployment-flowchart', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_deploymentFlowchart_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'deployment-flowchart', instance: InstanceRef, method: 'moveSubstep', args: [OrRef<import('../../modules/deployment-flowchart/domain/model.types.js').MoveSubstepCommand>] }} ModuleCall_deploymentFlowchart_moveSubstep
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'deployment-flowchart', instance: InstanceRef, method: 'removeLane', args?: [import('../../modules/deployment-flowchart/domain/model.types.js').RemoveLaneCommand] }} ModuleCall_deploymentFlowchart_removeLane
+ * @typedef {{ op: 'instance.call', id?: string, module: 'deployment-flowchart', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_deploymentFlowchart_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'deployment-flowchart', instance: InstanceRef, method: 'removeStep', args?: [import('../../modules/deployment-flowchart/domain/model.types.js').RemoveStepCommand] }} ModuleCall_deploymentFlowchart_removeStep
+ * @typedef {{ op: 'instance.call', id?: string, module: 'deployment-flowchart', instance: InstanceRef, method: 'removeLane', args: [OrRef<import('../../modules/deployment-flowchart/domain/model.types.js').RemoveLaneCommand>] }} ModuleCall_deploymentFlowchart_removeLane
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'deployment-flowchart', instance: InstanceRef, method: 'removeSubstep', args?: [import('../../modules/deployment-flowchart/domain/model.types.js').RemoveSubstepCommand] }} ModuleCall_deploymentFlowchart_removeSubstep
+ * @typedef {{ op: 'instance.call', id?: string, module: 'deployment-flowchart', instance: InstanceRef, method: 'removeStep', args: [OrRef<import('../../modules/deployment-flowchart/domain/model.types.js').RemoveStepCommand>] }} ModuleCall_deploymentFlowchart_removeStep
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'deployment-flowchart', instance: InstanceRef, method: 'setExpanded', args?: [import('../../modules/deployment-flowchart/domain/model.types.js').SetExpandedCommand] }} ModuleCall_deploymentFlowchart_setExpanded
+ * @typedef {{ op: 'instance.call', id?: string, module: 'deployment-flowchart', instance: InstanceRef, method: 'removeSubstep', args: [OrRef<import('../../modules/deployment-flowchart/domain/model.types.js').RemoveSubstepCommand>] }} ModuleCall_deploymentFlowchart_removeSubstep
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'deployment-flowchart', instance: InstanceRef, method: 'setLaneForStep', args?: [import('../../modules/deployment-flowchart/domain/model.types.js').SetLaneForStepCommand] }} ModuleCall_deploymentFlowchart_setLaneForStep
+ * @typedef {{ op: 'instance.call', id?: string, module: 'deployment-flowchart', instance: InstanceRef, method: 'setExpanded', args: [OrRef<import('../../modules/deployment-flowchart/domain/model.types.js').SetExpandedCommand>] }} ModuleCall_deploymentFlowchart_setExpanded
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'deployment-flowchart', instance: InstanceRef, values: Partial<import('../../modules/deployment-flowchart/domain/model.types.js').StateFields> }} ModuleSet_deploymentFlowchart
+ * @typedef {{ op: 'instance.call', id?: string, module: 'deployment-flowchart', instance: InstanceRef, method: 'setLaneForStep', args: [OrRef<import('../../modules/deployment-flowchart/domain/model.types.js').SetLaneForStepCommand>] }} ModuleCall_deploymentFlowchart_setLaneForStep
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'distribution-fit', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_distributionFit_read
+ * @typedef {{ op: 'instance.set', id?: string, module: 'deployment-flowchart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/deployment-flowchart/domain/model.types.js').StateFields, 'steps'|'lanes'>>> }} ModuleSet_deploymentFlowchart
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'distribution-fit', instance: InstanceRef, values: Partial<import('../../modules/distribution-fit/domain/model.types.js').StateFields> }} ModuleSet_distributionFit
+ * @typedef {{ op: 'instance.call', id?: string, module: 'distribution-fit', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_distributionFit_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'dmaic-calendar', instance: InstanceRef, method: 'addEvent', args?: [import('../../modules/dmaic-calendar/domain/model.types.js').AddEventCommand] }} ModuleCall_dmaicCalendar_addEvent
+ * @typedef {{ op: 'instance.set', id?: string, module: 'distribution-fit', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/distribution-fit/domain/model.types.js').StateFields, 'columnRef'|'dataType'>>> }} ModuleSet_distributionFit
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'dmaic-calendar', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_dmaicCalendar_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'dmaic-calendar', instance: InstanceRef, method: 'addEvent', args: [OrRef<import('../../modules/dmaic-calendar/domain/model.types.js').AddEventCommand>] }} ModuleCall_dmaicCalendar_addEvent
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'dmaic-calendar', instance: InstanceRef, method: 'removeEvent', args?: [import('../../modules/dmaic-calendar/domain/model.types.js').RemoveEventCommand] }} ModuleCall_dmaicCalendar_removeEvent
+ * @typedef {{ op: 'instance.call', id?: string, module: 'dmaic-calendar', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_dmaicCalendar_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'dmaic-calendar', instance: InstanceRef, method: 'updateEvent', args?: [import('../../modules/dmaic-calendar/domain/model.types.js').UpdateEventCommand] }} ModuleCall_dmaicCalendar_updateEvent
+ * @typedef {{ op: 'instance.call', id?: string, module: 'dmaic-calendar', instance: InstanceRef, method: 'removeEvent', args: [OrRef<import('../../modules/dmaic-calendar/domain/model.types.js').RemoveEventCommand>] }} ModuleCall_dmaicCalendar_removeEvent
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'dmaic-calendar', instance: InstanceRef, values: Partial<import('../../modules/dmaic-calendar/domain/model.types.js').StateFields> }} ModuleSet_dmaicCalendar
+ * @typedef {{ op: 'instance.call', id?: string, module: 'dmaic-calendar', instance: InstanceRef, method: 'updateEvent', args: [OrRef<import('../../modules/dmaic-calendar/domain/model.types.js').UpdateEventCommand>] }} ModuleCall_dmaicCalendar_updateEvent
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'doe-advisor', instance: InstanceRef, method: 'answer', args?: [import('../../modules/doe-advisor/domain/model.types.js').AnswerCommand] }} ModuleCall_doeAdvisor_answer
+ * @typedef {{ op: 'instance.set', id?: string, module: 'dmaic-calendar', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/dmaic-calendar/domain/model.types.js').StateFields, 'events'>>> }} ModuleSet_dmaicCalendar
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'doe-advisor', instance: InstanceRef, method: 'back', args?: [import('../../modules/doe-advisor/domain/model.types.js').BackCommand] }} ModuleCall_doeAdvisor_back
+ * @typedef {{ op: 'instance.call', id?: string, module: 'doe-advisor', instance: InstanceRef, method: 'answer', args: [OrRef<import('../../modules/doe-advisor/domain/model.types.js').AnswerCommand>] }} ModuleCall_doeAdvisor_answer
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'doe-advisor', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_doeAdvisor_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'doe-advisor', instance: InstanceRef, method: 'back', args?: [OrRef<import('../../modules/doe-advisor/domain/model.types.js').BackCommand>] }} ModuleCall_doeAdvisor_back
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'doe-advisor', instance: InstanceRef, method: 'restart', args?: [import('../../modules/doe-advisor/domain/model.types.js').RestartCommand] }} ModuleCall_doeAdvisor_restart
+ * @typedef {{ op: 'instance.call', id?: string, module: 'doe-advisor', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_doeAdvisor_read
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'doe-advisor', instance: InstanceRef, values: Partial<import('../../modules/doe-advisor/domain/model.types.js').StateFields> }} ModuleSet_doeAdvisor
+ * @typedef {{ op: 'instance.call', id?: string, module: 'doe-advisor', instance: InstanceRef, method: 'restart', args?: [OrRef<import('../../modules/doe-advisor/domain/model.types.js').RestartCommand>] }} ModuleCall_doeAdvisor_restart
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'addFactor', args?: [import('../../modules/doe-planner/domain/model.types.js').AddFactorCommand] }} ModuleCall_doePlanner_addFactor
+ * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'addFactor', args?: [OrRef<import('../../modules/doe-planner/domain/model.types.js').AddFactorCommand>] }} ModuleCall_doePlanner_addFactor
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'addForbiddenVertex', args?: [import('../../modules/doe-planner/domain/model.types.js').AddForbiddenVertexCommand] }} ModuleCall_doePlanner_addForbiddenVertex
+ * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'addForbiddenVertex', args: [OrRef<import('../../modules/doe-planner/domain/model.types.js').AddForbiddenVertexCommand>] }} ModuleCall_doePlanner_addForbiddenVertex
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'addResponse', args?: [import('../../modules/doe-planner/domain/model.types.js').AddResponseCommand] }} ModuleCall_doePlanner_addResponse
+ * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'addResponse', args?: [OrRef<import('../../modules/doe-planner/domain/model.types.js').AddResponseCommand>] }} ModuleCall_doePlanner_addResponse
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'applyRecommendation', args?: [import('../../modules/doe-planner/domain/model.types.js').ApplyRecommendationCommand] }} ModuleCall_doePlanner_applyRecommendation
+ * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'applyRecommendation', args?: [OrRef<import('../../modules/doe-planner/domain/model.types.js').ApplyRecommendationCommand>] }} ModuleCall_doePlanner_applyRecommendation
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'completePhase', args?: [import('../../modules/doe-planner/domain/model.types.js').CompletePhaseCommand] }} ModuleCall_doePlanner_completePhase
+ * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'completePhase', args: [OrRef<import('../../modules/doe-planner/domain/model.types.js').CompletePhaseCommand>] }} ModuleCall_doePlanner_completePhase
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'discardPreviewEdits', args?: [import('../../modules/doe-planner/domain/model.types.js').DiscardPreviewEditsCommand] }} ModuleCall_doePlanner_discardPreviewEdits
+ * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'discardPreviewEdits', args?: [OrRef<import('../../modules/doe-planner/domain/model.types.js').DiscardPreviewEditsCommand>] }} ModuleCall_doePlanner_discardPreviewEdits
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'forbidRun', args?: [import('../../modules/doe-planner/domain/model.types.js').ForbidRunCommand] }} ModuleCall_doePlanner_forbidRun
+ * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'forbidRun', args: [OrRef<import('../../modules/doe-planner/domain/model.types.js').ForbidRunCommand>] }} ModuleCall_doePlanner_forbidRun
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'insertLevel', args?: [import('../../modules/doe-planner/domain/model.types.js').InsertLevelCommand] }} ModuleCall_doePlanner_insertLevel
+ * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'insertLevel', args: [OrRef<import('../../modules/doe-planner/domain/model.types.js').InsertLevelCommand>] }} ModuleCall_doePlanner_insertLevel
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'newPhase', args?: [import('../../modules/doe-planner/domain/model.types.js').NewPhaseCommand] }} ModuleCall_doePlanner_newPhase
+ * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'newPhase', args?: [OrRef<import('../../modules/doe-planner/domain/model.types.js').NewPhaseCommand>] }} ModuleCall_doePlanner_newPhase
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_doePlanner_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_doePlanner_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'regenerate', args?: [import('../../modules/doe-planner/domain/model.types.js').RegenerateCommand] }} ModuleCall_doePlanner_regenerate
+ * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'regenerate', args?: [OrRef<import('../../modules/doe-planner/domain/model.types.js').RegenerateCommand>] }} ModuleCall_doePlanner_regenerate
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'removeFactor', args?: [import('../../modules/doe-planner/domain/model.types.js').RemoveFactorCommand] }} ModuleCall_doePlanner_removeFactor
+ * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'removeFactor', args: [OrRef<import('../../modules/doe-planner/domain/model.types.js').RemoveFactorCommand>] }} ModuleCall_doePlanner_removeFactor
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'removeForbiddenVertex', args?: [import('../../modules/doe-planner/domain/model.types.js').RemoveForbiddenVertexCommand] }} ModuleCall_doePlanner_removeForbiddenVertex
+ * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'removeForbiddenVertex', args: [OrRef<import('../../modules/doe-planner/domain/model.types.js').RemoveForbiddenVertexCommand>] }} ModuleCall_doePlanner_removeForbiddenVertex
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'removeLevel', args?: [import('../../modules/doe-planner/domain/model.types.js').RemoveLevelCommand] }} ModuleCall_doePlanner_removeLevel
+ * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'removeLevel', args: [OrRef<import('../../modules/doe-planner/domain/model.types.js').RemoveLevelCommand>] }} ModuleCall_doePlanner_removeLevel
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'removeResponse', args?: [import('../../modules/doe-planner/domain/model.types.js').RemoveResponseCommand] }} ModuleCall_doePlanner_removeResponse
+ * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'removeResponse', args: [OrRef<import('../../modules/doe-planner/domain/model.types.js').RemoveResponseCommand>] }} ModuleCall_doePlanner_removeResponse
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'reshuffle', args?: [import('../../modules/doe-planner/domain/model.types.js').ReshuffleCommand] }} ModuleCall_doePlanner_reshuffle
+ * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'reshuffle', args?: [OrRef<import('../../modules/doe-planner/domain/model.types.js').ReshuffleCommand>] }} ModuleCall_doePlanner_reshuffle
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'selectDesignType', args?: [import('../../modules/doe-planner/domain/model.types.js').SelectDesignTypeCommand] }} ModuleCall_doePlanner_selectDesignType
+ * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'selectDesignType', args: [OrRef<import('../../modules/doe-planner/domain/model.types.js').SelectDesignTypeCommand>] }} ModuleCall_doePlanner_selectDesignType
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'selectPB', args?: [import('../../modules/doe-planner/domain/model.types.js').SelectPBCommand] }} ModuleCall_doePlanner_selectPB
+ * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'selectPB', args: [OrRef<import('../../modules/doe-planner/domain/model.types.js').SelectPBCommand>] }} ModuleCall_doePlanner_selectPB
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'selectResolution', args?: [import('../../modules/doe-planner/domain/model.types.js').SelectResolutionCommand] }} ModuleCall_doePlanner_selectResolution
+ * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'selectResolution', args: [OrRef<import('../../modules/doe-planner/domain/model.types.js').SelectResolutionCommand>] }} ModuleCall_doePlanner_selectResolution
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'selectTaguchi', args?: [import('../../modules/doe-planner/domain/model.types.js').SelectTaguchiCommand] }} ModuleCall_doePlanner_selectTaguchi
+ * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'selectTaguchi', args: [OrRef<import('../../modules/doe-planner/domain/model.types.js').SelectTaguchiCommand>] }} ModuleCall_doePlanner_selectTaguchi
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'setAnalysisResponse', args?: [import('../../modules/doe-planner/domain/model.types.js').SetAnalysisResponseCommand] }} ModuleCall_doePlanner_setAnalysisResponse
+ * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'setAnalysisResponse', args: [OrRef<import('../../modules/doe-planner/domain/model.types.js').SetAnalysisResponseCommand>] }} ModuleCall_doePlanner_setAnalysisResponse
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'setPreviewCell', args?: [import('../../modules/doe-planner/domain/model.types.js').SetPreviewCellCommand] }} ModuleCall_doePlanner_setPreviewCell
+ * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'setPreviewCell', args: [OrRef<import('../../modules/doe-planner/domain/model.types.js').SetPreviewCellCommand>] }} ModuleCall_doePlanner_setPreviewCell
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'setPreviewCells', args?: [import('../../modules/doe-planner/domain/model.types.js').SetPreviewCellsCommand] }} ModuleCall_doePlanner_setPreviewCells
+ * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'setPreviewCells', args: [OrRef<import('../../modules/doe-planner/domain/model.types.js').SetPreviewCellsCommand>] }} ModuleCall_doePlanner_setPreviewCells
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'setProjectMode', args?: [import('../../modules/doe-planner/domain/model.types.js').SetProjectModeCommand] }} ModuleCall_doePlanner_setProjectMode
+ * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'setProjectMode', args: [OrRef<import('../../modules/doe-planner/domain/model.types.js').SetProjectModeCommand>] }} ModuleCall_doePlanner_setProjectMode
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'setSourceWorksheet', args?: [import('../../modules/doe-planner/domain/model.types.js').SetSourceWorksheetCommand] }} ModuleCall_doePlanner_setSourceWorksheet
+ * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'setSourceWorksheet', args: [OrRef<import('../../modules/doe-planner/domain/model.types.js').SetSourceWorksheetCommand>] }} ModuleCall_doePlanner_setSourceWorksheet
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'setTerm', args?: [import('../../modules/doe-planner/domain/model.types.js').SetTermCommand] }} ModuleCall_doePlanner_setTerm
+ * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'setTerm', args: [OrRef<import('../../modules/doe-planner/domain/model.types.js').SetTermCommand>] }} ModuleCall_doePlanner_setTerm
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'setTermGroup', args?: [import('../../modules/doe-planner/domain/model.types.js').SetTermGroupCommand] }} ModuleCall_doePlanner_setTermGroup
+ * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'setTermGroup', args: [OrRef<import('../../modules/doe-planner/domain/model.types.js').SetTermGroupCommand>] }} ModuleCall_doePlanner_setTermGroup
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'viewPhase', args?: [import('../../modules/doe-planner/domain/model.types.js').ViewPhaseCommand] }} ModuleCall_doePlanner_viewPhase
+ * @typedef {{ op: 'instance.call', id?: string, module: 'doe-planner', instance: InstanceRef, method: 'viewPhase', args: [OrRef<import('../../modules/doe-planner/domain/model.types.js').ViewPhaseCommand>] }} ModuleCall_doePlanner_viewPhase
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'doe-planner', instance: InstanceRef, values: Partial<import('../../modules/doe-planner/domain/model.types.js').StateFields> }} ModuleSet_doePlanner
+ * @typedef {{ op: 'instance.set', id?: string, module: 'doe-planner', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/doe-planner/domain/model.types.js').StateFields, 'doeName'|'designType'|'factors'|'responses'|'options'|'seed'|'selectedRes'|'selectedPBIdx'|'previewEdits'|'sourceWorksheet'|'projectMode'|'projectName'>>> }} ModuleSet_doePlanner
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'five-why', instance: InstanceRef, method: 'addChild', args?: [import('../../modules/five-why/domain/model.types.js').AddChildCommand] }} ModuleCall_fiveWhy_addChild
+ * @typedef {{ op: 'instance.call', id?: string, module: 'five-why', instance: InstanceRef, method: 'addChild', args: [OrRef<import('../../modules/five-why/domain/model.types.js').AddChildCommand>] }} ModuleCall_fiveWhy_addChild
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'five-why', instance: InstanceRef, method: 'addRoot', args?: [import('../../modules/five-why/domain/model.types.js').AddRootCommand] }} ModuleCall_fiveWhy_addRoot
+ * @typedef {{ op: 'instance.call', id?: string, module: 'five-why', instance: InstanceRef, method: 'addRoot', args?: [OrRef<import('../../modules/five-why/domain/model.types.js').AddRootCommand>] }} ModuleCall_fiveWhy_addRoot
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'five-why', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_fiveWhy_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'five-why', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_fiveWhy_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'five-why', instance: InstanceRef, method: 'removeNode', args?: [import('../../modules/five-why/domain/model.types.js').RemoveNodeCommand] }} ModuleCall_fiveWhy_removeNode
+ * @typedef {{ op: 'instance.call', id?: string, module: 'five-why', instance: InstanceRef, method: 'removeNode', args: [OrRef<import('../../modules/five-why/domain/model.types.js').RemoveNodeCommand>] }} ModuleCall_fiveWhy_removeNode
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'five-why', instance: InstanceRef, method: 'setAnswer', args?: [import('../../modules/five-why/domain/model.types.js').SetAnswerCommand] }} ModuleCall_fiveWhy_setAnswer
+ * @typedef {{ op: 'instance.call', id?: string, module: 'five-why', instance: InstanceRef, method: 'setAnswer', args: [OrRef<import('../../modules/five-why/domain/model.types.js').SetAnswerCommand>] }} ModuleCall_fiveWhy_setAnswer
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'five-why', instance: InstanceRef, values: Partial<import('../../modules/five-why/domain/model.types.js').StateFields> }} ModuleSet_fiveWhy
+ * @typedef {{ op: 'instance.set', id?: string, module: 'five-why', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/five-why/domain/model.types.js').StateFields, 'problem'|'nodes'>>> }} ModuleSet_fiveWhy
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'fmea', instance: InstanceRef, method: 'addRisk', args?: [import('../../modules/fmea/domain/model.types.js').AddRiskCommand] }} ModuleCall_fmea_addRisk
+ * @typedef {{ op: 'instance.call', id?: string, module: 'fmea', instance: InstanceRef, method: 'addRisk', args?: [OrRef<import('../../modules/fmea/domain/model.types.js').AddRiskCommand>] }} ModuleCall_fmea_addRisk
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'fmea', instance: InstanceRef, method: 'addRiskAction', args?: [import('../../modules/fmea/domain/model.types.js').AddRiskActionCommand] }} ModuleCall_fmea_addRiskAction
+ * @typedef {{ op: 'instance.call', id?: string, module: 'fmea', instance: InstanceRef, method: 'addRiskAction', args: [OrRef<import('../../modules/fmea/domain/model.types.js').AddRiskActionCommand>] }} ModuleCall_fmea_addRiskAction
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'fmea', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_fmea_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'fmea', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_fmea_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'fmea', instance: InstanceRef, method: 'removeRisk', args?: [import('../../modules/fmea/domain/model.types.js').RemoveRiskCommand] }} ModuleCall_fmea_removeRisk
+ * @typedef {{ op: 'instance.call', id?: string, module: 'fmea', instance: InstanceRef, method: 'removeRisk', args: [OrRef<import('../../modules/fmea/domain/model.types.js').RemoveRiskCommand>] }} ModuleCall_fmea_removeRisk
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'fmea', instance: InstanceRef, method: 'removeRiskAction', args?: [import('../../modules/fmea/domain/model.types.js').RemoveRiskActionCommand] }} ModuleCall_fmea_removeRiskAction
+ * @typedef {{ op: 'instance.call', id?: string, module: 'fmea', instance: InstanceRef, method: 'removeRiskAction', args: [OrRef<import('../../modules/fmea/domain/model.types.js').RemoveRiskActionCommand>] }} ModuleCall_fmea_removeRiskAction
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'fmea', instance: InstanceRef, method: 'resetScales', args?: [import('../../modules/fmea/domain/model.types.js').ResetScalesCommand] }} ModuleCall_fmea_resetScales
+ * @typedef {{ op: 'instance.call', id?: string, module: 'fmea', instance: InstanceRef, method: 'resetScales', args?: [OrRef<import('../../modules/fmea/domain/model.types.js').ResetScalesCommand>] }} ModuleCall_fmea_resetScales
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'fmea', instance: InstanceRef, method: 'setActionValue', args?: [import('../../modules/fmea/domain/model.types.js').SetActionValueCommand] }} ModuleCall_fmea_setActionValue
+ * @typedef {{ op: 'instance.call', id?: string, module: 'fmea', instance: InstanceRef, method: 'setActionValue', args: [OrRef<import('../../modules/fmea/domain/model.types.js').SetActionValueCommand>] }} ModuleCall_fmea_setActionValue
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'fmea', instance: InstanceRef, method: 'setRiskValue', args?: [import('../../modules/fmea/domain/model.types.js').SetRiskValueCommand] }} ModuleCall_fmea_setRiskValue
+ * @typedef {{ op: 'instance.call', id?: string, module: 'fmea', instance: InstanceRef, method: 'setRiskValue', args: [OrRef<import('../../modules/fmea/domain/model.types.js').SetRiskValueCommand>] }} ModuleCall_fmea_setRiskValue
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'fmea', instance: InstanceRef, method: 'setScaleValue', args?: [import('../../modules/fmea/domain/model.types.js').SetScaleValueCommand] }} ModuleCall_fmea_setScaleValue
+ * @typedef {{ op: 'instance.call', id?: string, module: 'fmea', instance: InstanceRef, method: 'setScaleValue', args: [OrRef<import('../../modules/fmea/domain/model.types.js').SetScaleValueCommand>] }} ModuleCall_fmea_setScaleValue
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'fmea', instance: InstanceRef, method: 'sortByPriority', args?: [import('../../modules/fmea/domain/model.types.js').SortByPriorityCommand] }} ModuleCall_fmea_sortByPriority
+ * @typedef {{ op: 'instance.call', id?: string, module: 'fmea', instance: InstanceRef, method: 'sortByPriority', args?: [OrRef<import('../../modules/fmea/domain/model.types.js').SortByPriorityCommand>] }} ModuleCall_fmea_sortByPriority
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'fmea', instance: InstanceRef, values: Partial<import('../../modules/fmea/domain/model.types.js').StateFields> }} ModuleSet_fmea
+ * @typedef {{ op: 'instance.set', id?: string, module: 'fmea', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/fmea/domain/model.types.js').StateFields, 'method'|'fmeaType'|'risks'|'scales'>>> }} ModuleSet_fmea
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'gage-run-chart', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_gageRunChart_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'gage-run-chart', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_gageRunChart_read
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'gage-run-chart', instance: InstanceRef, values: Partial<import('../../modules/gage-run-chart/domain/model.types.js').StateFields> }} ModuleSet_gageRunChart
+ * @typedef {{ op: 'instance.set', id?: string, module: 'gage-run-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/gage-run-chart/domain/model.types.js').StateFields, 'part'|'operator'|'measurement'|'refValue'|'partsPerRow'|'connectWithin'|'showOperatorMean'|'gageInfo'>>> }} ModuleSet_gageRunChart
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'glm-regression', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_glmRegression_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'glm-regression', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_glmRegression_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'glm-regression', instance: InstanceRef, method: 'setAlpha', args?: [import('../../modules/glm-regression/domain/model.types.js').SetAlphaCommand] }} ModuleCall_glmRegression_setAlpha
+ * @typedef {{ op: 'instance.call', id?: string, module: 'glm-regression', instance: InstanceRef, method: 'setAlpha', args: [OrRef<import('../../modules/glm-regression/domain/model.types.js').SetAlphaCommand>] }} ModuleCall_glmRegression_setAlpha
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'glm-regression', instance: InstanceRef, method: 'setConfLevel', args?: [import('../../modules/glm-regression/domain/model.types.js').SetConfLevelCommand] }} ModuleCall_glmRegression_setConfLevel
+ * @typedef {{ op: 'instance.call', id?: string, module: 'glm-regression', instance: InstanceRef, method: 'setConfLevel', args: [OrRef<import('../../modules/glm-regression/domain/model.types.js').SetConfLevelCommand>] }} ModuleCall_glmRegression_setConfLevel
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'glm-regression', instance: InstanceRef, values: Partial<import('../../modules/glm-regression/domain/model.types.js').StateFields> }} ModuleSet_glmRegression
+ * @typedef {{ op: 'instance.set', id?: string, module: 'glm-regression', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/glm-regression/domain/model.types.js').StateFields, 'colRefs'|'yRef'|'trialsRef'|'successClass'|'method'|'cutoff'>>> }} ModuleSet_glmRegression
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'heatmap', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_heatmap_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'heatmap', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_heatmap_read
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'heatmap', instance: InstanceRef, values: Partial<import('../../modules/heatmap/domain/model.types.js').StateFields> }} ModuleSet_heatmap
+ * @typedef {{ op: 'instance.set', id?: string, module: 'heatmap', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/heatmap/domain/model.types.js').StateFields, 'datasets'|'aggregation'>>> }} ModuleSet_heatmap
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'histogram', instance: InstanceRef, method: 'clearLegacySeries', args?: [import('../../modules/histogram/domain/model.types.js').ClearLegacySeriesCommand] }} ModuleCall_histogram_clearLegacySeries
+ * @typedef {{ op: 'instance.call', id?: string, module: 'histogram', instance: InstanceRef, method: 'clearLegacySeries', args?: [OrRef<import('../../modules/histogram/domain/model.types.js').ClearLegacySeriesCommand>] }} ModuleCall_histogram_clearLegacySeries
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'histogram', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_histogram_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'histogram', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_histogram_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'histogram', instance: InstanceRef, method: 'setBinMode', args?: [import('../../modules/histogram/domain/model.types.js').SetBinModeCommand] }} ModuleCall_histogram_setBinMode
+ * @typedef {{ op: 'instance.call', id?: string, module: 'histogram', instance: InstanceRef, method: 'setBinMode', args: [OrRef<import('../../modules/histogram/domain/model.types.js').SetBinModeCommand>] }} ModuleCall_histogram_setBinMode
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'histogram', instance: InstanceRef, values: Partial<import('../../modules/histogram/domain/model.types.js').StateFields> }} ModuleSet_histogram
+ * @typedef {{ op: 'instance.set', id?: string, module: 'histogram', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/histogram/domain/model.types.js').StateFields, 'datasets'|'binMode'|'binWidth'|'confLevel'>>> }} ModuleSet_histogram
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'hypothesis-test', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_hypothesisTest_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'hypothesis-test', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_hypothesisTest_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'hypothesis-test', instance: InstanceRef, method: 'setCategory', args?: [import('../../modules/hypothesis-test/domain/model.types.js').SetCategoryCommand] }} ModuleCall_hypothesisTest_setCategory
+ * @typedef {{ op: 'instance.call', id?: string, module: 'hypothesis-test', instance: InstanceRef, method: 'setCategory', args: [OrRef<import('../../modules/hypothesis-test/domain/model.types.js').SetCategoryCommand>] }} ModuleCall_hypothesisTest_setCategory
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'hypothesis-test', instance: InstanceRef, method: 'setTestType', args?: [import('../../modules/hypothesis-test/domain/model.types.js').SetTestTypeCommand] }} ModuleCall_hypothesisTest_setTestType
+ * @typedef {{ op: 'instance.call', id?: string, module: 'hypothesis-test', instance: InstanceRef, method: 'setTestType', args: [OrRef<import('../../modules/hypothesis-test/domain/model.types.js').SetTestTypeCommand>] }} ModuleCall_hypothesisTest_setTestType
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'hypothesis-test', instance: InstanceRef, values: Partial<import('../../modules/hypothesis-test/domain/model.types.js').StateFields> }} ModuleSet_hypothesisTest
+ * @typedef {{ op: 'instance.set', id?: string, module: 'hypothesis-test', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/hypothesis-test/domain/model.types.js').StateFields, 'category'|'testType'|'direction'|'alpha'|'powerGoal'|'targetValue'|'targetType'|'colRef1'|'colRef2'|'colRefsK'|'equalVariances'>>> }} ModuleSet_hypothesisTest
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'individual-value-plot', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_individualValuePlot_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'individual-value-plot', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_individualValuePlot_read
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'individual-value-plot', instance: InstanceRef, values: Partial<import('../../modules/individual-value-plot/domain/model.types.js').StateFields> }} ModuleSet_individualValuePlot
+ * @typedef {{ op: 'instance.set', id?: string, module: 'individual-value-plot', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/individual-value-plot/domain/model.types.js').StateFields, 'datasets'|'confLevel'>>> }} ModuleSet_individualValuePlot
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'addExperiment', args?: [import('../../modules/ishikawa/domain/model.types.js').AddExperimentCommand] }} ModuleCall_ishikawa_addExperiment
+ * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'addExperiment', args?: [OrRef<import('../../modules/ishikawa/domain/model.types.js').AddExperimentCommand>] }} ModuleCall_ishikawa_addExperiment
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'addExpert', args?: [import('../../modules/ishikawa/domain/model.types.js').AddExpertCommand] }} ModuleCall_ishikawa_addExpert
+ * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'addExpert', args: [OrRef<import('../../modules/ishikawa/domain/model.types.js').AddExpertCommand>] }} ModuleCall_ishikawa_addExpert
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'addFact', args?: [import('../../modules/ishikawa/domain/model.types.js').AddFactCommand] }} ModuleCall_ishikawa_addFact
+ * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'addFact', args?: [OrRef<import('../../modules/ishikawa/domain/model.types.js').AddFactCommand>] }} ModuleCall_ishikawa_addFact
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'addRow', args?: [import('../../modules/ishikawa/domain/model.types.js').AddRowCommand] }} ModuleCall_ishikawa_addRow
+ * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'addRow', args?: [OrRef<import('../../modules/ishikawa/domain/model.types.js').AddRowCommand>] }} ModuleCall_ishikawa_addRow
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'addSubRow', args?: [import('../../modules/ishikawa/domain/model.types.js').AddSubRowCommand] }} ModuleCall_ishikawa_addSubRow
+ * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'addSubRow', args: [OrRef<import('../../modules/ishikawa/domain/model.types.js').AddSubRowCommand>] }} ModuleCall_ishikawa_addSubRow
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'loadSnapshot', args?: [import('../../modules/ishikawa/domain/model.types.js').LoadSnapshotCommand] }} ModuleCall_ishikawa_loadSnapshot
+ * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'loadSnapshot', args: [OrRef<import('../../modules/ishikawa/domain/model.types.js').LoadSnapshotCommand>] }} ModuleCall_ishikawa_loadSnapshot
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'moveExperimentBefore', args?: [import('../../modules/ishikawa/domain/model.types.js').MoveExperimentBeforeCommand] }} ModuleCall_ishikawa_moveExperimentBefore
+ * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'moveExperimentBefore', args: [OrRef<import('../../modules/ishikawa/domain/model.types.js').MoveExperimentBeforeCommand>] }} ModuleCall_ishikawa_moveExperimentBefore
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'moveFactBefore', args?: [import('../../modules/ishikawa/domain/model.types.js').MoveFactBeforeCommand] }} ModuleCall_ishikawa_moveFactBefore
+ * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'moveFactBefore', args: [OrRef<import('../../modules/ishikawa/domain/model.types.js').MoveFactBeforeCommand>] }} ModuleCall_ishikawa_moveFactBefore
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'moveRowBefore', args?: [import('../../modules/ishikawa/domain/model.types.js').MoveRowBeforeCommand] }} ModuleCall_ishikawa_moveRowBefore
+ * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'moveRowBefore', args: [OrRef<import('../../modules/ishikawa/domain/model.types.js').MoveRowBeforeCommand>] }} ModuleCall_ishikawa_moveRowBefore
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_ishikawa_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_ishikawa_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'removeExperiment', args?: [import('../../modules/ishikawa/domain/model.types.js').RemoveExperimentCommand] }} ModuleCall_ishikawa_removeExperiment
+ * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'removeExperiment', args: [OrRef<import('../../modules/ishikawa/domain/model.types.js').RemoveExperimentCommand>] }} ModuleCall_ishikawa_removeExperiment
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'removeExpert', args?: [import('../../modules/ishikawa/domain/model.types.js').RemoveExpertCommand] }} ModuleCall_ishikawa_removeExpert
+ * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'removeExpert', args: [OrRef<import('../../modules/ishikawa/domain/model.types.js').RemoveExpertCommand>] }} ModuleCall_ishikawa_removeExpert
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'removeFact', args?: [import('../../modules/ishikawa/domain/model.types.js').RemoveFactCommand] }} ModuleCall_ishikawa_removeFact
+ * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'removeFact', args: [OrRef<import('../../modules/ishikawa/domain/model.types.js').RemoveFactCommand>] }} ModuleCall_ishikawa_removeFact
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'removeImage', args?: [import('../../modules/ishikawa/domain/model.types.js').RemoveImageCommand] }} ModuleCall_ishikawa_removeImage
+ * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'removeImage', args: [OrRef<import('../../modules/ishikawa/domain/model.types.js').RemoveImageCommand>] }} ModuleCall_ishikawa_removeImage
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'removeRow', args?: [import('../../modules/ishikawa/domain/model.types.js').RemoveRowCommand] }} ModuleCall_ishikawa_removeRow
+ * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'removeRow', args: [OrRef<import('../../modules/ishikawa/domain/model.types.js').RemoveRowCommand>] }} ModuleCall_ishikawa_removeRow
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'removeSnapshot', args?: [import('../../modules/ishikawa/domain/model.types.js').RemoveSnapshotCommand] }} ModuleCall_ishikawa_removeSnapshot
+ * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'removeSnapshot', args: [OrRef<import('../../modules/ishikawa/domain/model.types.js').RemoveSnapshotCommand>] }} ModuleCall_ishikawa_removeSnapshot
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'renameExpert', args?: [import('../../modules/ishikawa/domain/model.types.js').RenameExpertCommand] }} ModuleCall_ishikawa_renameExpert
+ * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'renameExpert', args: [OrRef<import('../../modules/ishikawa/domain/model.types.js').RenameExpertCommand>] }} ModuleCall_ishikawa_renameExpert
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'setCauseExperiments', args?: [import('../../modules/ishikawa/domain/model.types.js').SetCauseExperimentsCommand] }} ModuleCall_ishikawa_setCauseExperiments
+ * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'setCauseExperiments', args: [OrRef<import('../../modules/ishikawa/domain/model.types.js').SetCauseExperimentsCommand>] }} ModuleCall_ishikawa_setCauseExperiments
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'setExperimentField', args?: [import('../../modules/ishikawa/domain/model.types.js').SetExperimentFieldCommand] }} ModuleCall_ishikawa_setExperimentField
+ * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'setExperimentField', args: [OrRef<import('../../modules/ishikawa/domain/model.types.js').SetExperimentFieldCommand>] }} ModuleCall_ishikawa_setExperimentField
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'setExperimentHypotheses', args?: [import('../../modules/ishikawa/domain/model.types.js').SetExperimentHypothesesCommand] }} ModuleCall_ishikawa_setExperimentHypotheses
+ * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'setExperimentHypotheses', args: [OrRef<import('../../modules/ishikawa/domain/model.types.js').SetExperimentHypothesesCommand>] }} ModuleCall_ishikawa_setExperimentHypotheses
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'setFactField', args?: [import('../../modules/ishikawa/domain/model.types.js').SetFactFieldCommand] }} ModuleCall_ishikawa_setFactField
+ * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'setFactField', args: [OrRef<import('../../modules/ishikawa/domain/model.types.js').SetFactFieldCommand>] }} ModuleCall_ishikawa_setFactField
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'setImageCaption', args?: [import('../../modules/ishikawa/domain/model.types.js').SetImageCaptionCommand] }} ModuleCall_ishikawa_setImageCaption
+ * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'setImageCaption', args: [OrRef<import('../../modules/ishikawa/domain/model.types.js').SetImageCaptionCommand>] }} ModuleCall_ishikawa_setImageCaption
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'setRating', args?: [import('../../modules/ishikawa/domain/model.types.js').SetRatingCommand] }} ModuleCall_ishikawa_setRating
+ * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'setRating', args: [OrRef<import('../../modules/ishikawa/domain/model.types.js').SetRatingCommand>] }} ModuleCall_ishikawa_setRating
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'setRowField', args?: [import('../../modules/ishikawa/domain/model.types.js').SetRowFieldCommand] }} ModuleCall_ishikawa_setRowField
+ * @typedef {{ op: 'instance.call', id?: string, module: 'ishikawa', instance: InstanceRef, method: 'setRowField', args: [OrRef<import('../../modules/ishikawa/domain/model.types.js').SetRowFieldCommand>] }} ModuleCall_ishikawa_setRowField
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'ishikawa', instance: InstanceRef, values: Partial<import('../../modules/ishikawa/domain/model.types.js').StateFields> }} ModuleSet_ishikawa
+ * @typedef {{ op: 'instance.set', id?: string, module: 'ishikawa', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/ishikawa/domain/model.types.js').StateFields, 'problem'|'experts'|'catLabels'|'rows'|'snapshots'|'experiments'|'facts'>>> }} ModuleSet_ishikawa
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'kano', instance: InstanceRef, method: 'addRespondent', args?: [import('../../modules/kano/domain/model.types.js').AddRespondentCommand] }} ModuleCall_kano_addRespondent
+ * @typedef {{ op: 'instance.call', id?: string, module: 'kano', instance: InstanceRef, method: 'addRespondent', args: [OrRef<import('../../modules/kano/domain/model.types.js').AddRespondentCommand>] }} ModuleCall_kano_addRespondent
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'kano', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_kano_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'kano', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_kano_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'kano', instance: InstanceRef, method: 'removeItem', args?: [import('../../modules/kano/domain/model.types.js').RemoveItemCommand] }} ModuleCall_kano_removeItem
+ * @typedef {{ op: 'instance.call', id?: string, module: 'kano', instance: InstanceRef, method: 'removeItem', args: [OrRef<import('../../modules/kano/domain/model.types.js').RemoveItemCommand>] }} ModuleCall_kano_removeItem
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'kano', instance: InstanceRef, method: 'removeRespondent', args?: [import('../../modules/kano/domain/model.types.js').RemoveRespondentCommand] }} ModuleCall_kano_removeRespondent
+ * @typedef {{ op: 'instance.call', id?: string, module: 'kano', instance: InstanceRef, method: 'removeRespondent', args: [OrRef<import('../../modules/kano/domain/model.types.js').RemoveRespondentCommand>] }} ModuleCall_kano_removeRespondent
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'kano', instance: InstanceRef, method: 'renameRespondent', args?: [import('../../modules/kano/domain/model.types.js').RenameRespondentCommand] }} ModuleCall_kano_renameRespondent
+ * @typedef {{ op: 'instance.call', id?: string, module: 'kano', instance: InstanceRef, method: 'renameRespondent', args: [OrRef<import('../../modules/kano/domain/model.types.js').RenameRespondentCommand>] }} ModuleCall_kano_renameRespondent
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'kano', instance: InstanceRef, method: 'setAnswer', args?: [import('../../modules/kano/domain/model.types.js').SetAnswerCommand] }} ModuleCall_kano_setAnswer
+ * @typedef {{ op: 'instance.call', id?: string, module: 'kano', instance: InstanceRef, method: 'setAnswer', args: [OrRef<import('../../modules/kano/domain/model.types.js').SetAnswerCommand>] }} ModuleCall_kano_setAnswer
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'kano', instance: InstanceRef, method: 'setItems', args?: [import('../../modules/kano/domain/model.types.js').SetItemsCommand] }} ModuleCall_kano_setItems
+ * @typedef {{ op: 'instance.call', id?: string, module: 'kano', instance: InstanceRef, method: 'setItems', args: [OrRef<import('../../modules/kano/domain/model.types.js').SetItemsCommand>] }} ModuleCall_kano_setItems
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'kano', instance: InstanceRef, method: 'setSourceLevel', args?: [import('../../modules/kano/domain/model.types.js').SetSourceLevelCommand] }} ModuleCall_kano_setSourceLevel
+ * @typedef {{ op: 'instance.call', id?: string, module: 'kano', instance: InstanceRef, method: 'setSourceLevel', args: [OrRef<import('../../modules/kano/domain/model.types.js').SetSourceLevelCommand>] }} ModuleCall_kano_setSourceLevel
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'kano', instance: InstanceRef, method: 'setSourceTree', args?: [import('../../modules/kano/domain/model.types.js').SetSourceTreeCommand] }} ModuleCall_kano_setSourceTree
+ * @typedef {{ op: 'instance.call', id?: string, module: 'kano', instance: InstanceRef, method: 'setSourceTree', args: [OrRef<import('../../modules/kano/domain/model.types.js').SetSourceTreeCommand>] }} ModuleCall_kano_setSourceTree
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'kano', instance: InstanceRef, method: 'syncItems', args?: [import('../../modules/kano/domain/model.types.js').SyncItemsCommand] }} ModuleCall_kano_syncItems
+ * @typedef {{ op: 'instance.call', id?: string, module: 'kano', instance: InstanceRef, method: 'syncItems', args: [OrRef<import('../../modules/kano/domain/model.types.js').SyncItemsCommand>] }} ModuleCall_kano_syncItems
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'kano', instance: InstanceRef, values: Partial<import('../../modules/kano/domain/model.types.js').StateFields> }} ModuleSet_kano
+ * @typedef {{ op: 'instance.set', id?: string, module: 'kano', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/kano/domain/model.types.js').StateFields, 'options'>>> }} ModuleSet_kano
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'lessons-learned', instance: InstanceRef, method: 'addAction', args?: [import('../../modules/lessons-learned/domain/model.types.js').AddActionCommand] }} ModuleCall_lessonsLearned_addAction
+ * @typedef {{ op: 'instance.call', id?: string, module: 'lessons-learned', instance: InstanceRef, method: 'addAction', args: [OrRef<import('../../modules/lessons-learned/domain/model.types.js').AddActionCommand>] }} ModuleCall_lessonsLearned_addAction
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'lessons-learned', instance: InstanceRef, method: 'addLesson', args?: [import('../../modules/lessons-learned/domain/model.types.js').AddLessonCommand] }} ModuleCall_lessonsLearned_addLesson
+ * @typedef {{ op: 'instance.call', id?: string, module: 'lessons-learned', instance: InstanceRef, method: 'addLesson', args: [OrRef<import('../../modules/lessons-learned/domain/model.types.js').AddLessonCommand>] }} ModuleCall_lessonsLearned_addLesson
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'lessons-learned', instance: InstanceRef, method: 'importLessons', args?: [import('../../modules/lessons-learned/domain/model.types.js').ImportLessonsCommand] }} ModuleCall_lessonsLearned_importLessons
+ * @typedef {{ op: 'instance.call', id?: string, module: 'lessons-learned', instance: InstanceRef, method: 'importLessons', args: [OrRef<import('../../modules/lessons-learned/domain/model.types.js').ImportLessonsCommand>] }} ModuleCall_lessonsLearned_importLessons
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'lessons-learned', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_lessonsLearned_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'lessons-learned', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_lessonsLearned_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'lessons-learned', instance: InstanceRef, method: 'removeAction', args?: [import('../../modules/lessons-learned/domain/model.types.js').RemoveActionCommand] }} ModuleCall_lessonsLearned_removeAction
+ * @typedef {{ op: 'instance.call', id?: string, module: 'lessons-learned', instance: InstanceRef, method: 'removeAction', args: [OrRef<import('../../modules/lessons-learned/domain/model.types.js').RemoveActionCommand>] }} ModuleCall_lessonsLearned_removeAction
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'lessons-learned', instance: InstanceRef, method: 'removeLesson', args?: [import('../../modules/lessons-learned/domain/model.types.js').RemoveLessonCommand] }} ModuleCall_lessonsLearned_removeLesson
+ * @typedef {{ op: 'instance.call', id?: string, module: 'lessons-learned', instance: InstanceRef, method: 'removeLesson', args: [OrRef<import('../../modules/lessons-learned/domain/model.types.js').RemoveLessonCommand>] }} ModuleCall_lessonsLearned_removeLesson
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'lessons-learned', instance: InstanceRef, method: 'setActionDone', args?: [import('../../modules/lessons-learned/domain/model.types.js').SetActionDoneCommand] }} ModuleCall_lessonsLearned_setActionDone
+ * @typedef {{ op: 'instance.call', id?: string, module: 'lessons-learned', instance: InstanceRef, method: 'setActionDone', args: [OrRef<import('../../modules/lessons-learned/domain/model.types.js').SetActionDoneCommand>] }} ModuleCall_lessonsLearned_setActionDone
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'lessons-learned', instance: InstanceRef, method: 'updateLesson', args?: [import('../../modules/lessons-learned/domain/model.types.js').UpdateLessonCommand] }} ModuleCall_lessonsLearned_updateLesson
+ * @typedef {{ op: 'instance.call', id?: string, module: 'lessons-learned', instance: InstanceRef, method: 'updateLesson', args: [OrRef<import('../../modules/lessons-learned/domain/model.types.js').UpdateLessonCommand>] }} ModuleCall_lessonsLearned_updateLesson
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'lessons-learned', instance: InstanceRef, values: Partial<import('../../modules/lessons-learned/domain/model.types.js').StateFields> }} ModuleSet_lessonsLearned
+ * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'addMudaCategory', args?: [OrRef<import('../../modules/makigami/domain/model.types.js').AddMudaCategoryCommand>] }} ModuleCall_makigami_addMudaCategory
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'addMudaCategory', args?: [import('../../modules/makigami/domain/model.types.js').AddMudaCategoryCommand] }} ModuleCall_makigami_addMudaCategory
+ * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'addRole', args?: [OrRef<import('../../modules/makigami/domain/model.types.js').AddRoleCommand>] }} ModuleCall_makigami_addRole
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'addRole', args?: [import('../../modules/makigami/domain/model.types.js').AddRoleCommand] }} ModuleCall_makigami_addRole
+ * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'addStep', args?: [OrRef<import('../../modules/makigami/domain/model.types.js').AddStepCommand>] }} ModuleCall_makigami_addStep
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'addStep', args?: [import('../../modules/makigami/domain/model.types.js').AddStepCommand] }} ModuleCall_makigami_addStep
+ * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'addTimeUnit', args?: [OrRef<import('../../modules/makigami/domain/model.types.js').AddTimeUnitCommand>] }} ModuleCall_makigami_addTimeUnit
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'addTimeUnit', args?: [import('../../modules/makigami/domain/model.types.js').AddTimeUnitCommand] }} ModuleCall_makigami_addTimeUnit
+ * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'moveRole', args: [OrRef<import('../../modules/makigami/domain/model.types.js').MoveRoleCommand>] }} ModuleCall_makigami_moveRole
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'moveRole', args?: [import('../../modules/makigami/domain/model.types.js').MoveRoleCommand] }} ModuleCall_makigami_moveRole
+ * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'moveStep', args: [OrRef<import('../../modules/makigami/domain/model.types.js').MoveStepCommand>] }} ModuleCall_makigami_moveStep
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'moveStep', args?: [import('../../modules/makigami/domain/model.types.js').MoveStepCommand] }} ModuleCall_makigami_moveStep
+ * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'normalizeStepTime', args: [OrRef<import('../../modules/makigami/domain/model.types.js').NormalizeStepTimeCommand>] }} ModuleCall_makigami_normalizeStepTime
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'normalizeStepTime', args?: [import('../../modules/makigami/domain/model.types.js').NormalizeStepTimeCommand] }} ModuleCall_makigami_normalizeStepTime
+ * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_makigami_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_makigami_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'removeMudaCategory', args: [OrRef<import('../../modules/makigami/domain/model.types.js').RemoveMudaCategoryCommand>] }} ModuleCall_makigami_removeMudaCategory
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'removeMudaCategory', args?: [import('../../modules/makigami/domain/model.types.js').RemoveMudaCategoryCommand] }} ModuleCall_makigami_removeMudaCategory
+ * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'removeRole', args: [OrRef<import('../../modules/makigami/domain/model.types.js').RemoveRoleCommand>] }} ModuleCall_makigami_removeRole
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'removeRole', args?: [import('../../modules/makigami/domain/model.types.js').RemoveRoleCommand] }} ModuleCall_makigami_removeRole
+ * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'removeStep', args: [OrRef<import('../../modules/makigami/domain/model.types.js').RemoveStepCommand>] }} ModuleCall_makigami_removeStep
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'removeStep', args?: [import('../../modules/makigami/domain/model.types.js').RemoveStepCommand] }} ModuleCall_makigami_removeStep
+ * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'removeTimeUnit', args: [OrRef<import('../../modules/makigami/domain/model.types.js').RemoveTimeUnitCommand>] }} ModuleCall_makigami_removeTimeUnit
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'removeTimeUnit', args?: [import('../../modules/makigami/domain/model.types.js').RemoveTimeUnitCommand] }} ModuleCall_makigami_removeTimeUnit
+ * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'resetSettingsToDefaults', args?: [OrRef<import('../../modules/makigami/domain/model.types.js').ResetSettingsToDefaultsCommand>] }} ModuleCall_makigami_resetSettingsToDefaults
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'resetSettingsToDefaults', args?: [import('../../modules/makigami/domain/model.types.js').ResetSettingsToDefaultsCommand] }} ModuleCall_makigami_resetSettingsToDefaults
+ * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'setMuda', args: [OrRef<import('../../modules/makigami/domain/model.types.js').SetMudaCommand>] }} ModuleCall_makigami_setMuda
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'setMuda', args?: [import('../../modules/makigami/domain/model.types.js').SetMudaCommand] }} ModuleCall_makigami_setMuda
+ * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'setMudaCategory', args: [OrRef<import('../../modules/makigami/domain/model.types.js').SetMudaCategoryCommand>] }} ModuleCall_makigami_setMudaCategory
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'setMudaCategory', args?: [import('../../modules/makigami/domain/model.types.js').SetMudaCategoryCommand] }} ModuleCall_makigami_setMudaCategory
+ * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'setParticipation', args: [OrRef<import('../../modules/makigami/domain/model.types.js').SetParticipationCommand>] }} ModuleCall_makigami_setParticipation
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'setParticipation', args?: [import('../../modules/makigami/domain/model.types.js').SetParticipationCommand] }} ModuleCall_makigami_setParticipation
+ * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'setRoleLabel', args: [OrRef<import('../../modules/makigami/domain/model.types.js').SetRoleLabelCommand>] }} ModuleCall_makigami_setRoleLabel
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'setRoleLabel', args?: [import('../../modules/makigami/domain/model.types.js').SetRoleLabelCommand] }} ModuleCall_makigami_setRoleLabel
+ * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'setStepDescription', args: [OrRef<import('../../modules/makigami/domain/model.types.js').SetStepDescriptionCommand>] }} ModuleCall_makigami_setStepDescription
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'setStepDescription', args?: [import('../../modules/makigami/domain/model.types.js').SetStepDescriptionCommand] }} ModuleCall_makigami_setStepDescription
+ * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'setStepNotes', args: [OrRef<import('../../modules/makigami/domain/model.types.js').SetStepNotesCommand>] }} ModuleCall_makigami_setStepNotes
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'setStepNotes', args?: [import('../../modules/makigami/domain/model.types.js').SetStepNotesCommand] }} ModuleCall_makigami_setStepNotes
+ * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'setStepProcessTime', args: [OrRef<import('../../modules/makigami/domain/model.types.js').SetStepProcessTimeCommand>] }} ModuleCall_makigami_setStepProcessTime
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'setStepProcessTime', args?: [import('../../modules/makigami/domain/model.types.js').SetStepProcessTimeCommand] }} ModuleCall_makigami_setStepProcessTime
+ * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'setStepTitle', args: [OrRef<import('../../modules/makigami/domain/model.types.js').SetStepTitleCommand>] }} ModuleCall_makigami_setStepTitle
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'setStepTitle', args?: [import('../../modules/makigami/domain/model.types.js').SetStepTitleCommand] }} ModuleCall_makigami_setStepTitle
+ * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'setStepWaitTime', args: [OrRef<import('../../modules/makigami/domain/model.types.js').SetStepWaitTimeCommand>] }} ModuleCall_makigami_setStepWaitTime
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'setStepWaitTime', args?: [import('../../modules/makigami/domain/model.types.js').SetStepWaitTimeCommand] }} ModuleCall_makigami_setStepWaitTime
+ * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'setTimeUnit', args: [OrRef<import('../../modules/makigami/domain/model.types.js').SetTimeUnitCommand>] }} ModuleCall_makigami_setTimeUnit
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'makigami', instance: InstanceRef, method: 'setTimeUnit', args?: [import('../../modules/makigami/domain/model.types.js').SetTimeUnitCommand] }} ModuleCall_makigami_setTimeUnit
+ * @typedef {{ op: 'instance.set', id?: string, module: 'makigami', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/makigami/domain/model.types.js').StateFields, 'title'|'roles'|'steps'|'mudaCategories'|'timeUnits'>>> }} ModuleSet_makigami
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'makigami', instance: InstanceRef, values: Partial<import('../../modules/makigami/domain/model.types.js').StateFields> }} ModuleSet_makigami
+ * @typedef {{ op: 'instance.call', id?: string, module: 'model-data-generator', instance: InstanceRef, method: 'addFactor', args?: [OrRef<import('../../modules/model-data-generator/domain/model.types.js').AddFactorCommand>] }} ModuleCall_modelDataGenerator_addFactor
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'model-data-generator', instance: InstanceRef, method: 'addFactor', args?: [import('../../modules/model-data-generator/domain/model.types.js').AddFactorCommand] }} ModuleCall_modelDataGenerator_addFactor
+ * @typedef {{ op: 'instance.call', id?: string, module: 'model-data-generator', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_modelDataGenerator_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'model-data-generator', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_modelDataGenerator_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'model-data-generator', instance: InstanceRef, method: 'removeFactor', args: [OrRef<import('../../modules/model-data-generator/domain/model.types.js').RemoveFactorCommand>] }} ModuleCall_modelDataGenerator_removeFactor
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'model-data-generator', instance: InstanceRef, method: 'removeFactor', args?: [import('../../modules/model-data-generator/domain/model.types.js').RemoveFactorCommand] }} ModuleCall_modelDataGenerator_removeFactor
+ * @typedef {{ op: 'instance.call', id?: string, module: 'model-data-generator', instance: InstanceRef, method: 'setBeta', args: [OrRef<import('../../modules/model-data-generator/domain/model.types.js').SetBetaCommand>] }} ModuleCall_modelDataGenerator_setBeta
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'model-data-generator', instance: InstanceRef, method: 'setBeta', args?: [import('../../modules/model-data-generator/domain/model.types.js').SetBetaCommand] }} ModuleCall_modelDataGenerator_setBeta
+ * @typedef {{ op: 'instance.call', id?: string, module: 'model-data-generator', instance: InstanceRef, method: 'setFactor', args: [OrRef<import('../../modules/model-data-generator/domain/model.types.js').SetFactorCommand>] }} ModuleCall_modelDataGenerator_setFactor
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'model-data-generator', instance: InstanceRef, method: 'setFactor', args?: [import('../../modules/model-data-generator/domain/model.types.js').SetFactorCommand] }} ModuleCall_modelDataGenerator_setFactor
+ * @typedef {{ op: 'instance.set', id?: string, module: 'model-data-generator', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/model-data-generator/domain/model.types.js').StateFields, 'betas'|'intercept'|'yName'|'samplingMethod'|'sampleSize'|'noiseStd'|'seed'>>> }} ModuleSet_modelDataGenerator
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'model-data-generator', instance: InstanceRef, values: Partial<import('../../modules/model-data-generator/domain/model.types.js').StateFields> }} ModuleSet_modelDataGenerator
+ * @typedef {{ op: 'instance.call', id?: string, module: 'morphological-box', instance: InstanceRef, method: 'addConcept', args?: [OrRef<import('../../modules/morphological-box/domain/model.types.js').AddConceptCommand>] }} ModuleCall_morphologicalBox_addConcept
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'morphological-box', instance: InstanceRef, method: 'addConcept', args?: [import('../../modules/morphological-box/domain/model.types.js').AddConceptCommand] }} ModuleCall_morphologicalBox_addConcept
+ * @typedef {{ op: 'instance.call', id?: string, module: 'morphological-box', instance: InstanceRef, method: 'addOption', args: [OrRef<import('../../modules/morphological-box/domain/model.types.js').AddOptionCommand>] }} ModuleCall_morphologicalBox_addOption
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'morphological-box', instance: InstanceRef, method: 'addOption', args?: [import('../../modules/morphological-box/domain/model.types.js').AddOptionCommand] }} ModuleCall_morphologicalBox_addOption
+ * @typedef {{ op: 'instance.call', id?: string, module: 'morphological-box', instance: InstanceRef, method: 'addParameter', args?: [OrRef<import('../../modules/morphological-box/domain/model.types.js').AddParameterCommand>] }} ModuleCall_morphologicalBox_addParameter
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'morphological-box', instance: InstanceRef, method: 'addParameter', args?: [import('../../modules/morphological-box/domain/model.types.js').AddParameterCommand] }} ModuleCall_morphologicalBox_addParameter
+ * @typedef {{ op: 'instance.call', id?: string, module: 'morphological-box', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_morphologicalBox_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'morphological-box', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_morphologicalBox_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'morphological-box', instance: InstanceRef, method: 'removeConcept', args: [OrRef<import('../../modules/morphological-box/domain/model.types.js').RemoveConceptCommand>] }} ModuleCall_morphologicalBox_removeConcept
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'morphological-box', instance: InstanceRef, method: 'removeConcept', args?: [import('../../modules/morphological-box/domain/model.types.js').RemoveConceptCommand] }} ModuleCall_morphologicalBox_removeConcept
+ * @typedef {{ op: 'instance.call', id?: string, module: 'morphological-box', instance: InstanceRef, method: 'removeOption', args: [OrRef<import('../../modules/morphological-box/domain/model.types.js').RemoveOptionCommand>] }} ModuleCall_morphologicalBox_removeOption
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'morphological-box', instance: InstanceRef, method: 'removeOption', args?: [import('../../modules/morphological-box/domain/model.types.js').RemoveOptionCommand] }} ModuleCall_morphologicalBox_removeOption
+ * @typedef {{ op: 'instance.call', id?: string, module: 'morphological-box', instance: InstanceRef, method: 'removeParameter', args: [OrRef<import('../../modules/morphological-box/domain/model.types.js').RemoveParameterCommand>] }} ModuleCall_morphologicalBox_removeParameter
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'morphological-box', instance: InstanceRef, method: 'removeParameter', args?: [import('../../modules/morphological-box/domain/model.types.js').RemoveParameterCommand] }} ModuleCall_morphologicalBox_removeParameter
+ * @typedef {{ op: 'instance.call', id?: string, module: 'morphological-box', instance: InstanceRef, method: 'setConceptName', args: [OrRef<import('../../modules/morphological-box/domain/model.types.js').SetConceptNameCommand>] }} ModuleCall_morphologicalBox_setConceptName
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'morphological-box', instance: InstanceRef, method: 'setConceptName', args?: [import('../../modules/morphological-box/domain/model.types.js').SetConceptNameCommand] }} ModuleCall_morphologicalBox_setConceptName
+ * @typedef {{ op: 'instance.call', id?: string, module: 'morphological-box', instance: InstanceRef, method: 'setConceptPick', args: [OrRef<import('../../modules/morphological-box/domain/model.types.js').SetConceptPickCommand>] }} ModuleCall_morphologicalBox_setConceptPick
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'morphological-box', instance: InstanceRef, method: 'setConceptPick', args?: [import('../../modules/morphological-box/domain/model.types.js').SetConceptPickCommand] }} ModuleCall_morphologicalBox_setConceptPick
+ * @typedef {{ op: 'instance.call', id?: string, module: 'morphological-box', instance: InstanceRef, method: 'setConflict', args: [OrRef<import('../../modules/morphological-box/domain/model.types.js').SetConflictCommand>] }} ModuleCall_morphologicalBox_setConflict
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'morphological-box', instance: InstanceRef, method: 'setConflict', args?: [import('../../modules/morphological-box/domain/model.types.js').SetConflictCommand] }} ModuleCall_morphologicalBox_setConflict
+ * @typedef {{ op: 'instance.call', id?: string, module: 'morphological-box', instance: InstanceRef, method: 'setOptionLabel', args: [OrRef<import('../../modules/morphological-box/domain/model.types.js').SetOptionLabelCommand>] }} ModuleCall_morphologicalBox_setOptionLabel
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'morphological-box', instance: InstanceRef, method: 'setOptionLabel', args?: [import('../../modules/morphological-box/domain/model.types.js').SetOptionLabelCommand] }} ModuleCall_morphologicalBox_setOptionLabel
+ * @typedef {{ op: 'instance.call', id?: string, module: 'morphological-box', instance: InstanceRef, method: 'setParameterName', args: [OrRef<import('../../modules/morphological-box/domain/model.types.js').SetParameterNameCommand>] }} ModuleCall_morphologicalBox_setParameterName
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'morphological-box', instance: InstanceRef, method: 'setParameterName', args?: [import('../../modules/morphological-box/domain/model.types.js').SetParameterNameCommand] }} ModuleCall_morphologicalBox_setParameterName
+ * @typedef {{ op: 'instance.set', id?: string, module: 'morphological-box', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/morphological-box/domain/model.types.js').StateFields, 'parameters'|'conflicts'|'concepts'>>> }} ModuleSet_morphologicalBox
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'morphological-box', instance: InstanceRef, values: Partial<import('../../modules/morphological-box/domain/model.types.js').StateFields> }} ModuleSet_morphologicalBox
+ * @typedef {{ op: 'instance.call', id?: string, module: 'mosaic', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_mosaic_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'mosaic', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_mosaic_read
+ * @typedef {{ op: 'instance.set', id?: string, module: 'mosaic', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/mosaic/domain/model.types.js').StateFields, 'datasets'>>> }} ModuleSet_mosaic
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'mosaic', instance: InstanceRef, values: Partial<import('../../modules/mosaic/domain/model.types.js').StateFields> }} ModuleSet_mosaic
+ * @typedef {{ op: 'instance.call', id?: string, module: 'msa-typ1', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_msaTyp1_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'msa-typ1', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_msaTyp1_read
+ * @typedef {{ op: 'instance.set', id?: string, module: 'msa-typ1', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/msa-typ1/domain/model.types.js').StateFields, 'params'|'columnRef'|'exampleWorksheetId'>>> }} ModuleSet_msaTyp1
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'msa-typ1', instance: InstanceRef, values: Partial<import('../../modules/msa-typ1/domain/model.types.js').StateFields> }} ModuleSet_msaTyp1
+ * @typedef {{ op: 'instance.call', id?: string, module: 'msa-typ2', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_msaTyp2_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'msa-typ2', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_msaTyp2_read
+ * @typedef {{ op: 'instance.set', id?: string, module: 'msa-typ2', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/msa-typ2/domain/model.types.js').StateFields, 'part'|'operator'|'measurement'|'lsl'|'usl'|'alpha'|'k'|'verdictBasis'|'sigmaHist'|'exampleWorksheetId'>>> }} ModuleSet_msaTyp2
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'msa-typ2', instance: InstanceRef, values: Partial<import('../../modules/msa-typ2/domain/model.types.js').StateFields> }} ModuleSet_msaTyp2
+ * @typedef {{ op: 'instance.call', id?: string, module: 'msa-typ4', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_msaTyp4_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'msa-typ4', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_msaTyp4_read
+ * @typedef {{ op: 'instance.set', id?: string, module: 'msa-typ4', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/msa-typ4/domain/model.types.js').StateFields, 'params'|'refColumn'|'measColumn'>>> }} ModuleSet_msaTyp4
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'msa-typ4', instance: InstanceRef, values: Partial<import('../../modules/msa-typ4/domain/model.types.js').StateFields> }} ModuleSet_msaTyp4
+ * @typedef {{ op: 'instance.call', id?: string, module: 'msa-typ5', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_msaTyp5_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'msa-typ5', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_msaTyp5_read
+ * @typedef {{ op: 'instance.set', id?: string, module: 'msa-typ5', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/msa-typ5/domain/model.types.js').StateFields, 'type'|'positiveLevel'|'weights'|'alpha'|'ruleSet'|'layout'|'trials'|'part'|'appraiser'|'rating'|'reference'|'replicate'|'ratings'|'exampleWorksheetId'>>> }} ModuleSet_msaTyp5
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'msa-typ5', instance: InstanceRef, values: Partial<import('../../modules/msa-typ5/domain/model.types.js').StateFields> }} ModuleSet_msaTyp5
+ * @typedef {{ op: 'instance.call', id?: string, module: 'msa-typ6', instance: InstanceRef, method: 'adoptTyp1', args: [OrRef<import('../../modules/msa-typ6/domain/model.types.js').AdoptTyp1Command>] }} ModuleCall_msaTyp6_adoptTyp1
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'msa-typ6', instance: InstanceRef, method: 'adoptTyp1', args?: [import('../../modules/msa-typ6/domain/model.types.js').AdoptTyp1Command] }} ModuleCall_msaTyp6_adoptTyp1
+ * @typedef {{ op: 'instance.call', id?: string, module: 'msa-typ6', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_msaTyp6_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'msa-typ6', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_msaTyp6_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'msa-typ6', instance: InstanceRef, method: 'toggleRule', args: [OrRef<import('../../modules/msa-typ6/domain/model.types.js').ToggleRuleCommand>] }} ModuleCall_msaTyp6_toggleRule
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'msa-typ6', instance: InstanceRef, method: 'toggleRule', args?: [import('../../modules/msa-typ6/domain/model.types.js').ToggleRuleCommand] }} ModuleCall_msaTyp6_toggleRule
+ * @typedef {{ op: 'instance.set', id?: string, module: 'msa-typ6', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/msa-typ6/domain/model.types.js').StateFields, 'params'|'columns'|'exampleWorksheetId'>>> }} ModuleSet_msaTyp6
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'msa-typ6', instance: InstanceRef, values: Partial<import('../../modules/msa-typ6/domain/model.types.js').StateFields> }} ModuleSet_msaTyp6
+ * @typedef {{ op: 'instance.call', id?: string, module: 'multi-vari', instance: InstanceRef, method: 'addFactor', args?: [OrRef<import('../../modules/multi-vari/domain/model.types.js').AddFactorCommand>] }} ModuleCall_multiVari_addFactor
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'multi-vari', instance: InstanceRef, method: 'addFactor', args?: [import('../../modules/multi-vari/domain/model.types.js').AddFactorCommand] }} ModuleCall_multiVari_addFactor
+ * @typedef {{ op: 'instance.call', id?: string, module: 'multi-vari', instance: InstanceRef, method: 'moveFactor', args: [OrRef<import('../../modules/multi-vari/domain/model.types.js').MoveFactorCommand>] }} ModuleCall_multiVari_moveFactor
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'multi-vari', instance: InstanceRef, method: 'moveFactor', args?: [import('../../modules/multi-vari/domain/model.types.js').MoveFactorCommand] }} ModuleCall_multiVari_moveFactor
+ * @typedef {{ op: 'instance.call', id?: string, module: 'multi-vari', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_multiVari_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'multi-vari', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_multiVari_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'multi-vari', instance: InstanceRef, method: 'removeFactor', args: [OrRef<import('../../modules/multi-vari/domain/model.types.js').RemoveFactorCommand>] }} ModuleCall_multiVari_removeFactor
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'multi-vari', instance: InstanceRef, method: 'removeFactor', args?: [import('../../modules/multi-vari/domain/model.types.js').RemoveFactorCommand] }} ModuleCall_multiVari_removeFactor
+ * @typedef {{ op: 'instance.call', id?: string, module: 'multi-vari', instance: InstanceRef, method: 'setFactorColumn', args: [OrRef<import('../../modules/multi-vari/domain/model.types.js').SetFactorColumnCommand>] }} ModuleCall_multiVari_setFactorColumn
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'multi-vari', instance: InstanceRef, method: 'setFactorColumn', args?: [import('../../modules/multi-vari/domain/model.types.js').SetFactorColumnCommand] }} ModuleCall_multiVari_setFactorColumn
+ * @typedef {{ op: 'instance.set', id?: string, module: 'multi-vari', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/multi-vari/domain/model.types.js').StateFields, 'measurement'|'factors'|'modelForm'|'estimator'|'showPoints'|'connectMeans'|'showGroupMean'|'showRefLine'|'exampleWorksheetId'>>> }} ModuleSet_multiVari
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'multi-vari', instance: InstanceRef, values: Partial<import('../../modules/multi-vari/domain/model.types.js').StateFields> }} ModuleSet_multiVari
+ * @typedef {{ op: 'instance.call', id?: string, module: 'multivariate-control-chart', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_multivariateControlChart_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'multivariate-control-chart', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_multivariateControlChart_read
+ * @typedef {{ op: 'instance.set', id?: string, module: 'multivariate-control-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/multivariate-control-chart/domain/model.types.js').StateFields, 'columnRefs'|'alpha'|'baselineCount'>>> }} ModuleSet_multivariateControlChart
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'multivariate-control-chart', instance: InstanceRef, values: Partial<import('../../modules/multivariate-control-chart/domain/model.types.js').StateFields> }} ModuleSet_multivariateControlChart
+ * @typedef {{ op: 'instance.call', id?: string, module: 'opportunity-flowchart', instance: InstanceRef, method: 'addStep', args: [OrRef<import('../../modules/opportunity-flowchart/domain/model.types.js').AddStepCommand>] }} ModuleCall_opportunityFlowchart_addStep
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'opportunity-flowchart', instance: InstanceRef, method: 'addStep', args?: [import('../../modules/opportunity-flowchart/domain/model.types.js').AddStepCommand] }} ModuleCall_opportunityFlowchart_addStep
+ * @typedef {{ op: 'instance.call', id?: string, module: 'opportunity-flowchart', instance: InstanceRef, method: 'addSubstep', args: [OrRef<import('../../modules/opportunity-flowchart/domain/model.types.js').AddSubstepCommand>] }} ModuleCall_opportunityFlowchart_addSubstep
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'opportunity-flowchart', instance: InstanceRef, method: 'addSubstep', args?: [import('../../modules/opportunity-flowchart/domain/model.types.js').AddSubstepCommand] }} ModuleCall_opportunityFlowchart_addSubstep
+ * @typedef {{ op: 'instance.call', id?: string, module: 'opportunity-flowchart', instance: InstanceRef, method: 'appendSteps', args: [OrRef<import('../../modules/opportunity-flowchart/domain/model.types.js').AppendStepsCommand>] }} ModuleCall_opportunityFlowchart_appendSteps
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'opportunity-flowchart', instance: InstanceRef, method: 'appendSteps', args?: [import('../../modules/opportunity-flowchart/domain/model.types.js').AppendStepsCommand] }} ModuleCall_opportunityFlowchart_appendSteps
+ * @typedef {{ op: 'instance.call', id?: string, module: 'opportunity-flowchart', instance: InstanceRef, method: 'moveStep', args: [OrRef<import('../../modules/opportunity-flowchart/domain/model.types.js').MoveStepCommand>] }} ModuleCall_opportunityFlowchart_moveStep
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'opportunity-flowchart', instance: InstanceRef, method: 'moveStep', args?: [import('../../modules/opportunity-flowchart/domain/model.types.js').MoveStepCommand] }} ModuleCall_opportunityFlowchart_moveStep
+ * @typedef {{ op: 'instance.call', id?: string, module: 'opportunity-flowchart', instance: InstanceRef, method: 'moveSubstep', args: [OrRef<import('../../modules/opportunity-flowchart/domain/model.types.js').MoveSubstepCommand>] }} ModuleCall_opportunityFlowchart_moveSubstep
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'opportunity-flowchart', instance: InstanceRef, method: 'moveSubstep', args?: [import('../../modules/opportunity-flowchart/domain/model.types.js').MoveSubstepCommand] }} ModuleCall_opportunityFlowchart_moveSubstep
+ * @typedef {{ op: 'instance.call', id?: string, module: 'opportunity-flowchart', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_opportunityFlowchart_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'opportunity-flowchart', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_opportunityFlowchart_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'opportunity-flowchart', instance: InstanceRef, method: 'removeStep', args: [OrRef<import('../../modules/opportunity-flowchart/domain/model.types.js').RemoveStepCommand>] }} ModuleCall_opportunityFlowchart_removeStep
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'opportunity-flowchart', instance: InstanceRef, method: 'removeStep', args?: [import('../../modules/opportunity-flowchart/domain/model.types.js').RemoveStepCommand] }} ModuleCall_opportunityFlowchart_removeStep
+ * @typedef {{ op: 'instance.call', id?: string, module: 'opportunity-flowchart', instance: InstanceRef, method: 'removeSubstep', args: [OrRef<import('../../modules/opportunity-flowchart/domain/model.types.js').RemoveSubstepCommand>] }} ModuleCall_opportunityFlowchart_removeSubstep
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'opportunity-flowchart', instance: InstanceRef, method: 'removeSubstep', args?: [import('../../modules/opportunity-flowchart/domain/model.types.js').RemoveSubstepCommand] }} ModuleCall_opportunityFlowchart_removeSubstep
+ * @typedef {{ op: 'instance.call', id?: string, module: 'opportunity-flowchart', instance: InstanceRef, method: 'setExpanded', args: [OrRef<import('../../modules/opportunity-flowchart/domain/model.types.js').SetExpandedCommand>] }} ModuleCall_opportunityFlowchart_setExpanded
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'opportunity-flowchart', instance: InstanceRef, method: 'setExpanded', args?: [import('../../modules/opportunity-flowchart/domain/model.types.js').SetExpandedCommand] }} ModuleCall_opportunityFlowchart_setExpanded
+ * @typedef {{ op: 'instance.call', id?: string, module: 'opportunity-flowchart', instance: InstanceRef, method: 'setSide', args: [OrRef<import('../../modules/opportunity-flowchart/domain/model.types.js').SetSideCommand>] }} ModuleCall_opportunityFlowchart_setSide
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'opportunity-flowchart', instance: InstanceRef, method: 'setSide', args?: [import('../../modules/opportunity-flowchart/domain/model.types.js').SetSideCommand] }} ModuleCall_opportunityFlowchart_setSide
+ * @typedef {{ op: 'instance.set', id?: string, module: 'opportunity-flowchart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/opportunity-flowchart/domain/model.types.js').StateFields, 'steps'>>> }} ModuleSet_opportunityFlowchart
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'opportunity-flowchart', instance: InstanceRef, values: Partial<import('../../modules/opportunity-flowchart/domain/model.types.js').StateFields> }} ModuleSet_opportunityFlowchart
+ * @typedef {{ op: 'instance.call', id?: string, module: 'outlier-test', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_outlierTest_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'outlier-test', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_outlierTest_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'outlier-test', instance: InstanceRef, method: 'toggleMethod', args: [OrRef<import('../../modules/outlier-test/domain/model.types.js').ToggleMethodCommand>] }} ModuleCall_outlierTest_toggleMethod
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'outlier-test', instance: InstanceRef, method: 'toggleMethod', args?: [import('../../modules/outlier-test/domain/model.types.js').ToggleMethodCommand] }} ModuleCall_outlierTest_toggleMethod
+ * @typedef {{ op: 'instance.set', id?: string, module: 'outlier-test', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/outlier-test/domain/model.types.js').StateFields, 'colRef'|'alpha'|'side'|'tukeyFactor'|'hampelK'|'zThreshold'|'modZThreshold'|'esdMaxOutliers'|'enabled'|'chartMethod'>>> }} ModuleSet_outlierTest
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'outlier-test', instance: InstanceRef, values: Partial<import('../../modules/outlier-test/domain/model.types.js').StateFields> }} ModuleSet_outlierTest
+ * @typedef {{ op: 'instance.call', id?: string, module: 'pairwise-comparison', instance: InstanceRef, method: 'addCriterion', args: [OrRef<import('../../modules/pairwise-comparison/domain/model.types.js').AddCriterionCommand>] }} ModuleCall_pairwiseComparison_addCriterion
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'pairwise-comparison', instance: InstanceRef, method: 'addCriterion', args?: [import('../../modules/pairwise-comparison/domain/model.types.js').AddCriterionCommand] }} ModuleCall_pairwiseComparison_addCriterion
+ * @typedef {{ op: 'instance.call', id?: string, module: 'pairwise-comparison', instance: InstanceRef, method: 'chooseLeft', args?: [OrRef<import('../../modules/pairwise-comparison/domain/model.types.js').ChooseLeftCommand>] }} ModuleCall_pairwiseComparison_chooseLeft
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'pairwise-comparison', instance: InstanceRef, method: 'chooseLeft', args?: [import('../../modules/pairwise-comparison/domain/model.types.js').ChooseLeftCommand] }} ModuleCall_pairwiseComparison_chooseLeft
+ * @typedef {{ op: 'instance.call', id?: string, module: 'pairwise-comparison', instance: InstanceRef, method: 'chooseRight', args?: [OrRef<import('../../modules/pairwise-comparison/domain/model.types.js').ChooseRightCommand>] }} ModuleCall_pairwiseComparison_chooseRight
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'pairwise-comparison', instance: InstanceRef, method: 'chooseRight', args?: [import('../../modules/pairwise-comparison/domain/model.types.js').ChooseRightCommand] }} ModuleCall_pairwiseComparison_chooseRight
+ * @typedef {{ op: 'instance.call', id?: string, module: 'pairwise-comparison', instance: InstanceRef, method: 'cycleCell', args: [OrRef<import('../../modules/pairwise-comparison/domain/model.types.js').CycleCellCommand>] }} ModuleCall_pairwiseComparison_cycleCell
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'pairwise-comparison', instance: InstanceRef, method: 'cycleCell', args?: [import('../../modules/pairwise-comparison/domain/model.types.js').CycleCellCommand] }} ModuleCall_pairwiseComparison_cycleCell
+ * @typedef {{ op: 'instance.call', id?: string, module: 'pairwise-comparison', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_pairwiseComparison_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'pairwise-comparison', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_pairwiseComparison_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'pairwise-comparison', instance: InstanceRef, method: 'removeCriterion', args: [OrRef<import('../../modules/pairwise-comparison/domain/model.types.js').RemoveCriterionCommand>] }} ModuleCall_pairwiseComparison_removeCriterion
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'pairwise-comparison', instance: InstanceRef, method: 'removeCriterion', args?: [import('../../modules/pairwise-comparison/domain/model.types.js').RemoveCriterionCommand] }} ModuleCall_pairwiseComparison_removeCriterion
+ * @typedef {{ op: 'instance.call', id?: string, module: 'pairwise-comparison', instance: InstanceRef, method: 'startComparison', args?: [OrRef<import('../../modules/pairwise-comparison/domain/model.types.js').StartComparisonCommand>] }} ModuleCall_pairwiseComparison_startComparison
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'pairwise-comparison', instance: InstanceRef, method: 'startComparison', args?: [import('../../modules/pairwise-comparison/domain/model.types.js').StartComparisonCommand] }} ModuleCall_pairwiseComparison_startComparison
+ * @typedef {{ op: 'instance.call', id?: string, module: 'pairwise-comparison', instance: InstanceRef, method: 'tieCurrent', args?: [OrRef<import('../../modules/pairwise-comparison/domain/model.types.js').TieCurrentCommand>] }} ModuleCall_pairwiseComparison_tieCurrent
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'pairwise-comparison', instance: InstanceRef, method: 'tieCurrent', args?: [import('../../modules/pairwise-comparison/domain/model.types.js').TieCurrentCommand] }} ModuleCall_pairwiseComparison_tieCurrent
+ * @typedef {{ op: 'instance.call', id?: string, module: 'pareto', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_pareto_read
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'pairwise-comparison', instance: InstanceRef, values: Partial<import('../../modules/pairwise-comparison/domain/model.types.js').StateFields> }} ModuleSet_pairwiseComparison
+ * @typedef {{ op: 'instance.set', id?: string, module: 'pareto', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/pareto/domain/model.types.js').StateFields, 'datasets'|'aggregation'>>> }} ModuleSet_pareto
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'pareto', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_pareto_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'pie-chart', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_pieChart_read
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'pareto', instance: InstanceRef, values: Partial<import('../../modules/pareto/domain/model.types.js').StateFields> }} ModuleSet_pareto
+ * @typedef {{ op: 'instance.set', id?: string, module: 'pie-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/pie-chart/domain/model.types.js').StateFields, 'datasets'>>> }} ModuleSet_pieChart
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'pie-chart', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_pieChart_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'probability-plot', instance: InstanceRef, method: 'clearLegacySeries', args?: [OrRef<import('../../modules/probability-plot/domain/model.types.js').ClearLegacySeriesCommand>] }} ModuleCall_probabilityPlot_clearLegacySeries
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'pie-chart', instance: InstanceRef, values: Partial<import('../../modules/pie-chart/domain/model.types.js').StateFields> }} ModuleSet_pieChart
+ * @typedef {{ op: 'instance.call', id?: string, module: 'probability-plot', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_probabilityPlot_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'probability-plot', instance: InstanceRef, method: 'clearLegacySeries', args?: [import('../../modules/probability-plot/domain/model.types.js').ClearLegacySeriesCommand] }} ModuleCall_probabilityPlot_clearLegacySeries
+ * @typedef {{ op: 'instance.set', id?: string, module: 'probability-plot', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/probability-plot/domain/model.types.js').StateFields, 'datasets'>>> }} ModuleSet_probabilityPlot
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'probability-plot', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_probabilityPlot_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'process-capability', instance: InstanceRef, method: 'clearEmbedded', args?: [OrRef<import('../../modules/process-capability/domain/model.types.js').ClearEmbeddedCommand>] }} ModuleCall_processCapability_clearEmbedded
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'probability-plot', instance: InstanceRef, values: Partial<import('../../modules/probability-plot/domain/model.types.js').StateFields> }} ModuleSet_probabilityPlot
+ * @typedef {{ op: 'instance.call', id?: string, module: 'process-capability', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_processCapability_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'process-capability', instance: InstanceRef, method: 'clearEmbedded', args?: [import('../../modules/process-capability/domain/model.types.js').ClearEmbeddedCommand] }} ModuleCall_processCapability_clearEmbedded
+ * @typedef {{ op: 'instance.set', id?: string, module: 'process-capability', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/process-capability/domain/model.types.js').StateFields, 'params'|'columnRef'|'subgroupColumnRef'|'embeddedValues'|'embeddedLabel'>>> }} ModuleSet_processCapability
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'process-capability', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_processCapability_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'addIO', args: [OrRef<import('../../modules/process-map/domain/model.types.js').AddIOCommand>] }} ModuleCall_processMap_addIO
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'process-capability', instance: InstanceRef, values: Partial<import('../../modules/process-capability/domain/model.types.js').StateFields> }} ModuleSet_processCapability
+ * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'addLoopStep', args: [OrRef<import('../../modules/process-map/domain/model.types.js').AddLoopStepCommand>] }} ModuleCall_processMap_addLoopStep
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'addIO', args?: [import('../../modules/process-map/domain/model.types.js').AddIOCommand] }} ModuleCall_processMap_addIO
+ * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'addStep', args?: [OrRef<import('../../modules/process-map/domain/model.types.js').AddStepCommand>] }} ModuleCall_processMap_addStep
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'addLoopStep', args?: [import('../../modules/process-map/domain/model.types.js').AddLoopStepCommand] }} ModuleCall_processMap_addLoopStep
+ * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'addSubstep', args: [OrRef<import('../../modules/process-map/domain/model.types.js').AddSubstepCommand>] }} ModuleCall_processMap_addSubstep
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'addStep', args?: [import('../../modules/process-map/domain/model.types.js').AddStepCommand] }} ModuleCall_processMap_addStep
+ * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'appendSteps', args: [OrRef<import('../../modules/process-map/domain/model.types.js').AppendStepsCommand>] }} ModuleCall_processMap_appendSteps
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'addSubstep', args?: [import('../../modules/process-map/domain/model.types.js').AddSubstepCommand] }} ModuleCall_processMap_addSubstep
+ * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'cycleInputType', args: [OrRef<import('../../modules/process-map/domain/model.types.js').CycleInputTypeCommand>] }} ModuleCall_processMap_cycleInputType
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'appendSteps', args?: [import('../../modules/process-map/domain/model.types.js').AppendStepsCommand] }} ModuleCall_processMap_appendSteps
+ * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'cycleValueType', args: [OrRef<import('../../modules/process-map/domain/model.types.js').CycleValueTypeCommand>] }} ModuleCall_processMap_cycleValueType
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'cycleInputType', args?: [import('../../modules/process-map/domain/model.types.js').CycleInputTypeCommand] }} ModuleCall_processMap_cycleInputType
+ * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'moveIO', args: [OrRef<import('../../modules/process-map/domain/model.types.js').MoveIOCommand>] }} ModuleCall_processMap_moveIO
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'cycleValueType', args?: [import('../../modules/process-map/domain/model.types.js').CycleValueTypeCommand] }} ModuleCall_processMap_cycleValueType
+ * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'moveStep', args: [OrRef<import('../../modules/process-map/domain/model.types.js').MoveStepCommand>] }} ModuleCall_processMap_moveStep
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'moveIO', args?: [import('../../modules/process-map/domain/model.types.js').MoveIOCommand] }} ModuleCall_processMap_moveIO
+ * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'moveSubstep', args: [OrRef<import('../../modules/process-map/domain/model.types.js').MoveSubstepCommand>] }} ModuleCall_processMap_moveSubstep
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'moveStep', args?: [import('../../modules/process-map/domain/model.types.js').MoveStepCommand] }} ModuleCall_processMap_moveStep
+ * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_processMap_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'moveSubstep', args?: [import('../../modules/process-map/domain/model.types.js').MoveSubstepCommand] }} ModuleCall_processMap_moveSubstep
+ * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'removeIO', args: [OrRef<import('../../modules/process-map/domain/model.types.js').RemoveIOCommand>] }} ModuleCall_processMap_removeIO
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_processMap_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'removeLoop', args: [OrRef<import('../../modules/process-map/domain/model.types.js').RemoveLoopCommand>] }} ModuleCall_processMap_removeLoop
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'removeIO', args?: [import('../../modules/process-map/domain/model.types.js').RemoveIOCommand] }} ModuleCall_processMap_removeIO
+ * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'removeLoopStep', args: [OrRef<import('../../modules/process-map/domain/model.types.js').RemoveLoopStepCommand>] }} ModuleCall_processMap_removeLoopStep
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'removeLoop', args?: [import('../../modules/process-map/domain/model.types.js').RemoveLoopCommand] }} ModuleCall_processMap_removeLoop
+ * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'removeStep', args: [OrRef<import('../../modules/process-map/domain/model.types.js').RemoveStepCommand>] }} ModuleCall_processMap_removeStep
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'removeLoopStep', args?: [import('../../modules/process-map/domain/model.types.js').RemoveLoopStepCommand] }} ModuleCall_processMap_removeLoopStep
+ * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'removeSubstep', args: [OrRef<import('../../modules/process-map/domain/model.types.js').RemoveSubstepCommand>] }} ModuleCall_processMap_removeSubstep
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'removeStep', args?: [import('../../modules/process-map/domain/model.types.js').RemoveStepCommand] }} ModuleCall_processMap_removeStep
+ * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'setExpanded', args: [OrRef<import('../../modules/process-map/domain/model.types.js').SetExpandedCommand>] }} ModuleCall_processMap_setExpanded
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'removeSubstep', args?: [import('../../modules/process-map/domain/model.types.js').RemoveSubstepCommand] }} ModuleCall_processMap_removeSubstep
+ * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'setLoop', args: [OrRef<import('../../modules/process-map/domain/model.types.js').SetLoopCommand>] }} ModuleCall_processMap_setLoop
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'setExpanded', args?: [import('../../modules/process-map/domain/model.types.js').SetExpandedCommand] }} ModuleCall_processMap_setExpanded
+ * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'setLoopTarget', args: [OrRef<import('../../modules/process-map/domain/model.types.js').SetLoopTargetCommand>] }} ModuleCall_processMap_setLoopTarget
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'setLoop', args?: [import('../../modules/process-map/domain/model.types.js').SetLoopCommand] }} ModuleCall_processMap_setLoop
+ * @typedef {{ op: 'instance.set', id?: string, module: 'process-map', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/process-map/domain/model.types.js').StateFields, 'steps'>>> }} ModuleSet_processMap
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'process-map', instance: InstanceRef, method: 'setLoopTarget', args?: [import('../../modules/process-map/domain/model.types.js').SetLoopTargetCommand] }} ModuleCall_processMap_setLoopTarget
+ * @typedef {{ op: 'instance.call', id?: string, module: 'project-charter', instance: InstanceRef, method: 'addGoal', args?: [OrRef<import('../../modules/project-charter/domain/model.types.js').AddGoalCommand>] }} ModuleCall_projectCharter_addGoal
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'process-map', instance: InstanceRef, values: Partial<import('../../modules/process-map/domain/model.types.js').StateFields> }} ModuleSet_processMap
+ * @typedef {{ op: 'instance.call', id?: string, module: 'project-charter', instance: InstanceRef, method: 'addOrgNode', args: [OrRef<import('../../modules/project-charter/domain/model.types.js').AddOrgNodeCommand>] }} ModuleCall_projectCharter_addOrgNode
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'project-charter', instance: InstanceRef, method: 'addGoal', args?: [import('../../modules/project-charter/domain/model.types.js').AddGoalCommand] }} ModuleCall_projectCharter_addGoal
+ * @typedef {{ op: 'instance.call', id?: string, module: 'project-charter', instance: InstanceRef, method: 'moveGoal', args: [OrRef<import('../../modules/project-charter/domain/model.types.js').MoveGoalCommand>] }} ModuleCall_projectCharter_moveGoal
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'project-charter', instance: InstanceRef, method: 'addOrgNode', args?: [import('../../modules/project-charter/domain/model.types.js').AddOrgNodeCommand] }} ModuleCall_projectCharter_addOrgNode
+ * @typedef {{ op: 'instance.call', id?: string, module: 'project-charter', instance: InstanceRef, method: 'moveOrgNode', args: [OrRef<import('../../modules/project-charter/domain/model.types.js').MoveOrgNodeCommand>] }} ModuleCall_projectCharter_moveOrgNode
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'project-charter', instance: InstanceRef, method: 'moveGoal', args?: [import('../../modules/project-charter/domain/model.types.js').MoveGoalCommand] }} ModuleCall_projectCharter_moveGoal
+ * @typedef {{ op: 'instance.call', id?: string, module: 'project-charter', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_projectCharter_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'project-charter', instance: InstanceRef, method: 'moveOrgNode', args?: [import('../../modules/project-charter/domain/model.types.js').MoveOrgNodeCommand] }} ModuleCall_projectCharter_moveOrgNode
+ * @typedef {{ op: 'instance.call', id?: string, module: 'project-charter', instance: InstanceRef, method: 'removeGoal', args: [OrRef<import('../../modules/project-charter/domain/model.types.js').RemoveGoalCommand>] }} ModuleCall_projectCharter_removeGoal
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'project-charter', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_projectCharter_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'project-charter', instance: InstanceRef, method: 'removeOrgNode', args: [OrRef<import('../../modules/project-charter/domain/model.types.js').RemoveOrgNodeCommand>] }} ModuleCall_projectCharter_removeOrgNode
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'project-charter', instance: InstanceRef, method: 'removeGoal', args?: [import('../../modules/project-charter/domain/model.types.js').RemoveGoalCommand] }} ModuleCall_projectCharter_removeGoal
+ * @typedef {{ op: 'instance.call', id?: string, module: 'project-charter', instance: InstanceRef, method: 'setOrgNodeBorderWidth', args: [OrRef<import('../../modules/project-charter/domain/model.types.js').SetOrgNodeBorderWidthCommand>] }} ModuleCall_projectCharter_setOrgNodeBorderWidth
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'project-charter', instance: InstanceRef, method: 'removeOrgNode', args?: [import('../../modules/project-charter/domain/model.types.js').RemoveOrgNodeCommand] }} ModuleCall_projectCharter_removeOrgNode
+ * @typedef {{ op: 'instance.call', id?: string, module: 'project-charter', instance: InstanceRef, method: 'setOrgNodeStyle', args: [OrRef<import('../../modules/project-charter/domain/model.types.js').SetOrgNodeStyleCommand>] }} ModuleCall_projectCharter_setOrgNodeStyle
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'project-charter', instance: InstanceRef, method: 'setOrgNodeBorderWidth', args?: [import('../../modules/project-charter/domain/model.types.js').SetOrgNodeBorderWidthCommand] }} ModuleCall_projectCharter_setOrgNodeBorderWidth
+ * @typedef {{ op: 'instance.call', id?: string, module: 'project-charter', instance: InstanceRef, method: 'updateOrgNode', args: [OrRef<import('../../modules/project-charter/domain/model.types.js').UpdateOrgNodeCommand>] }} ModuleCall_projectCharter_updateOrgNode
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'project-charter', instance: InstanceRef, method: 'setOrgNodeStyle', args?: [import('../../modules/project-charter/domain/model.types.js').SetOrgNodeStyleCommand] }} ModuleCall_projectCharter_setOrgNodeStyle
+ * @typedef {{ op: 'instance.set', id?: string, module: 'project-charter', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/project-charter/domain/model.types.js').StateFields, 'problemStatement'|'goals'|'orgChart'|'orgStyle'>>> }} ModuleSet_projectCharter
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'project-charter', instance: InstanceRef, method: 'updateOrgNode', args?: [import('../../modules/project-charter/domain/model.types.js').UpdateOrgNodeCommand] }} ModuleCall_projectCharter_updateOrgNode
+ * @typedef {{ op: 'instance.call', id?: string, module: 'raci-matrix', instance: InstanceRef, method: 'addActivity', args: [OrRef<import('../../modules/raci-matrix/domain/model.types.js').AddActivityCommand>] }} ModuleCall_raciMatrix_addActivity
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'project-charter', instance: InstanceRef, values: Partial<import('../../modules/project-charter/domain/model.types.js').StateFields> }} ModuleSet_projectCharter
+ * @typedef {{ op: 'instance.call', id?: string, module: 'raci-matrix', instance: InstanceRef, method: 'addStakeholder', args: [OrRef<import('../../modules/raci-matrix/domain/model.types.js').AddStakeholderCommand>] }} ModuleCall_raciMatrix_addStakeholder
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'raci-matrix', instance: InstanceRef, method: 'addActivity', args?: [import('../../modules/raci-matrix/domain/model.types.js').AddActivityCommand] }} ModuleCall_raciMatrix_addActivity
+ * @typedef {{ op: 'instance.call', id?: string, module: 'raci-matrix', instance: InstanceRef, method: 'cycleRole', args: [OrRef<import('../../modules/raci-matrix/domain/model.types.js').CycleRoleCommand>] }} ModuleCall_raciMatrix_cycleRole
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'raci-matrix', instance: InstanceRef, method: 'addStakeholder', args?: [import('../../modules/raci-matrix/domain/model.types.js').AddStakeholderCommand] }} ModuleCall_raciMatrix_addStakeholder
+ * @typedef {{ op: 'instance.call', id?: string, module: 'raci-matrix', instance: InstanceRef, method: 'moveActivity', args: [OrRef<import('../../modules/raci-matrix/domain/model.types.js').MoveActivityCommand>] }} ModuleCall_raciMatrix_moveActivity
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'raci-matrix', instance: InstanceRef, method: 'cycleRole', args?: [import('../../modules/raci-matrix/domain/model.types.js').CycleRoleCommand] }} ModuleCall_raciMatrix_cycleRole
+ * @typedef {{ op: 'instance.call', id?: string, module: 'raci-matrix', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_raciMatrix_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'raci-matrix', instance: InstanceRef, method: 'moveActivity', args?: [import('../../modules/raci-matrix/domain/model.types.js').MoveActivityCommand] }} ModuleCall_raciMatrix_moveActivity
+ * @typedef {{ op: 'instance.call', id?: string, module: 'raci-matrix', instance: InstanceRef, method: 'removeActivity', args: [OrRef<import('../../modules/raci-matrix/domain/model.types.js').RemoveActivityCommand>] }} ModuleCall_raciMatrix_removeActivity
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'raci-matrix', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_raciMatrix_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'raci-matrix', instance: InstanceRef, method: 'removeStakeholder', args: [OrRef<import('../../modules/raci-matrix/domain/model.types.js').RemoveStakeholderCommand>] }} ModuleCall_raciMatrix_removeStakeholder
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'raci-matrix', instance: InstanceRef, method: 'removeActivity', args?: [import('../../modules/raci-matrix/domain/model.types.js').RemoveActivityCommand] }} ModuleCall_raciMatrix_removeActivity
+ * @typedef {{ op: 'instance.call', id?: string, module: 'raci-matrix', instance: InstanceRef, method: 'renameActivity', args: [OrRef<import('../../modules/raci-matrix/domain/model.types.js').RenameActivityCommand>] }} ModuleCall_raciMatrix_renameActivity
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'raci-matrix', instance: InstanceRef, method: 'removeStakeholder', args?: [import('../../modules/raci-matrix/domain/model.types.js').RemoveStakeholderCommand] }} ModuleCall_raciMatrix_removeStakeholder
+ * @typedef {{ op: 'instance.call', id?: string, module: 'raci-matrix', instance: InstanceRef, method: 'renameStakeholder', args: [OrRef<import('../../modules/raci-matrix/domain/model.types.js').RenameStakeholderCommand>] }} ModuleCall_raciMatrix_renameStakeholder
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'raci-matrix', instance: InstanceRef, method: 'renameActivity', args?: [import('../../modules/raci-matrix/domain/model.types.js').RenameActivityCommand] }} ModuleCall_raciMatrix_renameActivity
+ * @typedef {{ op: 'instance.call', id?: string, module: 'raci-matrix', instance: InstanceRef, method: 'setRole', args: [OrRef<import('../../modules/raci-matrix/domain/model.types.js').SetRoleCommand>] }} ModuleCall_raciMatrix_setRole
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'raci-matrix', instance: InstanceRef, method: 'renameStakeholder', args?: [import('../../modules/raci-matrix/domain/model.types.js').RenameStakeholderCommand] }} ModuleCall_raciMatrix_renameStakeholder
+ * @typedef {{ op: 'instance.set', id?: string, module: 'raci-matrix', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/raci-matrix/domain/model.types.js').StateFields, 'activities'|'stakeholders'|'assignments'>>> }} ModuleSet_raciMatrix
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'raci-matrix', instance: InstanceRef, method: 'setRole', args?: [import('../../modules/raci-matrix/domain/model.types.js').SetRoleCommand] }} ModuleCall_raciMatrix_setRole
+ * @typedef {{ op: 'instance.call', id?: string, module: 'random-generator', instance: InstanceRef, method: 'addAttribute', args?: [OrRef<import('../../modules/random-generator/domain/model.types.js').AddAttributeCommand>] }} ModuleCall_randomGenerator_addAttribute
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'raci-matrix', instance: InstanceRef, values: Partial<import('../../modules/raci-matrix/domain/model.types.js').StateFields> }} ModuleSet_raciMatrix
+ * @typedef {{ op: 'instance.call', id?: string, module: 'random-generator', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_randomGenerator_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'random-generator', instance: InstanceRef, method: 'addAttribute', args?: [import('../../modules/random-generator/domain/model.types.js').AddAttributeCommand] }} ModuleCall_randomGenerator_addAttribute
+ * @typedef {{ op: 'instance.call', id?: string, module: 'random-generator', instance: InstanceRef, method: 'removeAttribute', args: [OrRef<import('../../modules/random-generator/domain/model.types.js').RemoveAttributeCommand>] }} ModuleCall_randomGenerator_removeAttribute
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'random-generator', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_randomGenerator_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'random-generator', instance: InstanceRef, method: 'setAttribute', args: [OrRef<import('../../modules/random-generator/domain/model.types.js').SetAttributeCommand>] }} ModuleCall_randomGenerator_setAttribute
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'random-generator', instance: InstanceRef, method: 'removeAttribute', args?: [import('../../modules/random-generator/domain/model.types.js').RemoveAttributeCommand] }} ModuleCall_randomGenerator_removeAttribute
+ * @typedef {{ op: 'instance.set', id?: string, module: 'random-generator', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/random-generator/domain/model.types.js').StateFields, 'currentDist'|'params'|'count'|'seed'|'attributes'|'attrCount'|'attrSeed'>>> }} ModuleSet_randomGenerator
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'random-generator', instance: InstanceRef, method: 'setAttribute', args?: [import('../../modules/random-generator/domain/model.types.js').SetAttributeCommand] }} ModuleCall_randomGenerator_setAttribute
+ * @typedef {{ op: 'instance.call', id?: string, module: 'rare-event-chart', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_rareEventChart_read
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'random-generator', instance: InstanceRef, values: Partial<import('../../modules/random-generator/domain/model.types.js').StateFields> }} ModuleSet_randomGenerator
+ * @typedef {{ op: 'instance.set', id?: string, module: 'rare-event-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/rare-event-chart/domain/model.types.js').StateFields, 'chartTypeId'|'columnRef'>>> }} ModuleSet_rareEventChart
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'rare-event-chart', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_rareEventChart_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'regression', instance: InstanceRef, method: 'importExperiment', args: [OrRef<import('../../modules/regression/domain/model.types.js').ImportExperimentCommand>] }} ModuleCall_regression_importExperiment
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'rare-event-chart', instance: InstanceRef, values: Partial<import('../../modules/rare-event-chart/domain/model.types.js').StateFields> }} ModuleSet_rareEventChart
+ * @typedef {{ op: 'instance.call', id?: string, module: 'regression', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_regression_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'regression', instance: InstanceRef, method: 'importExperiment', args?: [import('../../modules/regression/domain/model.types.js').ImportExperimentCommand] }} ModuleCall_regression_importExperiment
+ * @typedef {{ op: 'instance.call', id?: string, module: 'regression', instance: InstanceRef, method: 'releaseImport', args?: [OrRef<import('../../modules/regression/domain/model.types.js').ReleaseImportCommand>] }} ModuleCall_regression_releaseImport
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'regression', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_regression_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'regression', instance: InstanceRef, method: 'setTerm', args: [OrRef<import('../../modules/regression/domain/model.types.js').SetTermCommand>] }} ModuleCall_regression_setTerm
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'regression', instance: InstanceRef, method: 'releaseImport', args?: [import('../../modules/regression/domain/model.types.js').ReleaseImportCommand] }} ModuleCall_regression_releaseImport
+ * @typedef {{ op: 'instance.set', id?: string, module: 'regression', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/regression/domain/model.types.js').StateFields, 'colRefs'|'yRef'|'regType'|'polyDegree'|'confLevel'|'alpha'|'excludedTerms'>>> }} ModuleSet_regression
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'regression', instance: InstanceRef, method: 'setTerm', args?: [import('../../modules/regression/domain/model.types.js').SetTermCommand] }} ModuleCall_regression_setTerm
+ * @typedef {{ op: 'instance.call', id?: string, module: 'resampling', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_resampling_read
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'regression', instance: InstanceRef, values: Partial<import('../../modules/regression/domain/model.types.js').StateFields> }} ModuleSet_regression
+ * @typedef {{ op: 'instance.call', id?: string, module: 'resampling', instance: InstanceRef, method: 'rollSeed', args?: [OrRef<import('../../modules/resampling/domain/model.types.js').RollSeedCommand>] }} ModuleCall_resampling_rollSeed
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'resampling', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_resampling_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'resampling', instance: InstanceRef, method: 'setMode', args: [OrRef<import('../../modules/resampling/domain/model.types.js').SetModeCommand>] }} ModuleCall_resampling_setMode
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'resampling', instance: InstanceRef, method: 'rollSeed', args?: [import('../../modules/resampling/domain/model.types.js').RollSeedCommand] }} ModuleCall_resampling_rollSeed
+ * @typedef {{ op: 'instance.set', id?: string, module: 'resampling', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/resampling/domain/model.types.js').StateFields, 'mode'|'statisticId'|'statParams'|'contrast'|'direction'|'target'|'colRef1'|'colRef2'|'colRefsK'|'B'|'seed'|'confidence'|'ciMethod'|'result'>>> }} ModuleSet_resampling
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'resampling', instance: InstanceRef, method: 'setMode', args?: [import('../../modules/resampling/domain/model.types.js').SetModeCommand] }} ModuleCall_resampling_setMode
+ * @typedef {{ op: 'instance.call', id?: string, module: 'response-optimization', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_responseOptimization_read
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'resampling', instance: InstanceRef, values: Partial<import('../../modules/resampling/domain/model.types.js').StateFields> }} ModuleSet_resampling
+ * @typedef {{ op: 'instance.call', id?: string, module: 'response-optimization', instance: InstanceRef, method: 'setSpec', args: [OrRef<import('../../modules/response-optimization/domain/model.types.js').SetSpecCommand>] }} ModuleCall_responseOptimization_setSpec
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'response-optimization', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_responseOptimization_read
+ * @typedef {{ op: 'instance.set', id?: string, module: 'response-optimization', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/response-optimization/domain/model.types.js').StateFields, 'specs'>>> }} ModuleSet_responseOptimization
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'response-optimization', instance: InstanceRef, method: 'setSpec', args?: [import('../../modules/response-optimization/domain/model.types.js').SetSpecCommand] }} ModuleCall_responseOptimization_setSpec
+ * @typedef {{ op: 'instance.call', id?: string, module: 'rest-api', instance: InstanceRef, method: 'addEndpoint', args?: [OrRef<import('../../modules/rest-api/domain/model.types.js').AddEndpointCommand>] }} ModuleCall_restApi_addEndpoint
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'response-optimization', instance: InstanceRef, values: Partial<import('../../modules/response-optimization/domain/model.types.js').StateFields> }} ModuleSet_responseOptimization
+ * @typedef {{ op: 'instance.call', id?: string, module: 'rest-api', instance: InstanceRef, method: 'addHeader', args: [OrRef<import('../../modules/rest-api/domain/model.types.js').AddHeaderCommand>] }} ModuleCall_restApi_addHeader
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'rest-api', instance: InstanceRef, method: 'addEndpoint', args?: [import('../../modules/rest-api/domain/model.types.js').AddEndpointCommand] }} ModuleCall_restApi_addEndpoint
+ * @typedef {{ op: 'instance.call', id?: string, module: 'rest-api', instance: InstanceRef, method: 'addMapping', args: [OrRef<import('../../modules/rest-api/domain/model.types.js').AddMappingCommand>] }} ModuleCall_restApi_addMapping
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'rest-api', instance: InstanceRef, method: 'addHeader', args?: [import('../../modules/rest-api/domain/model.types.js').AddHeaderCommand] }} ModuleCall_restApi_addHeader
+ * @typedef {{ op: 'instance.call', id?: string, module: 'rest-api', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_restApi_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'rest-api', instance: InstanceRef, method: 'addMapping', args?: [import('../../modules/rest-api/domain/model.types.js').AddMappingCommand] }} ModuleCall_restApi_addMapping
+ * @typedef {{ op: 'instance.call', id?: string, module: 'rest-api', instance: InstanceRef, method: 'removeEndpoint', args: [OrRef<import('../../modules/rest-api/domain/model.types.js').RemoveEndpointCommand>] }} ModuleCall_restApi_removeEndpoint
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'rest-api', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_restApi_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'rest-api', instance: InstanceRef, method: 'removeHeader', args: [OrRef<import('../../modules/rest-api/domain/model.types.js').RemoveHeaderCommand>] }} ModuleCall_restApi_removeHeader
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'rest-api', instance: InstanceRef, method: 'removeEndpoint', args?: [import('../../modules/rest-api/domain/model.types.js').RemoveEndpointCommand] }} ModuleCall_restApi_removeEndpoint
+ * @typedef {{ op: 'instance.call', id?: string, module: 'rest-api', instance: InstanceRef, method: 'removeMapping', args: [OrRef<import('../../modules/rest-api/domain/model.types.js').RemoveMappingCommand>] }} ModuleCall_restApi_removeMapping
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'rest-api', instance: InstanceRef, method: 'removeHeader', args?: [import('../../modules/rest-api/domain/model.types.js').RemoveHeaderCommand] }} ModuleCall_restApi_removeHeader
+ * @typedef {{ op: 'instance.call', id?: string, module: 'rest-api', instance: InstanceRef, method: 'renameEndpoint', args: [OrRef<import('../../modules/rest-api/domain/model.types.js').RenameEndpointCommand>] }} ModuleCall_restApi_renameEndpoint
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'rest-api', instance: InstanceRef, method: 'removeMapping', args?: [import('../../modules/rest-api/domain/model.types.js').RemoveMappingCommand] }} ModuleCall_restApi_removeMapping
+ * @typedef {{ op: 'instance.call', id?: string, module: 'rest-api', instance: InstanceRef, method: 'setHeader', args: [OrRef<import('../../modules/rest-api/domain/model.types.js').SetHeaderCommand>] }} ModuleCall_restApi_setHeader
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'rest-api', instance: InstanceRef, method: 'renameEndpoint', args?: [import('../../modules/rest-api/domain/model.types.js').RenameEndpointCommand] }} ModuleCall_restApi_renameEndpoint
+ * @typedef {{ op: 'instance.call', id?: string, module: 'rest-api', instance: InstanceRef, method: 'setMapping', args: [OrRef<import('../../modules/rest-api/domain/model.types.js').SetMappingCommand>] }} ModuleCall_restApi_setMapping
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'rest-api', instance: InstanceRef, method: 'setHeader', args?: [import('../../modules/rest-api/domain/model.types.js').SetHeaderCommand] }} ModuleCall_restApi_setHeader
+ * @typedef {{ op: 'instance.set', id?: string, module: 'rest-api', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/rest-api/domain/model.types.js').StateFields, 'endpoints'>>> }} ModuleSet_restApi
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'rest-api', instance: InstanceRef, method: 'setMapping', args?: [import('../../modules/rest-api/domain/model.types.js').SetMappingCommand] }} ModuleCall_restApi_setMapping
+ * @typedef {{ op: 'instance.call', id?: string, module: 'run-chart', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_runChart_read
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'rest-api', instance: InstanceRef, values: Partial<import('../../modules/rest-api/domain/model.types.js').StateFields> }} ModuleSet_restApi
+ * @typedef {{ op: 'instance.set', id?: string, module: 'run-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/run-chart/domain/model.types.js').StateFields, 'columnRef'|'alpha'>>> }} ModuleSet_runChart
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'run-chart', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_runChart_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'sample-size', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_sampleSize_read
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'run-chart', instance: InstanceRef, values: Partial<import('../../modules/run-chart/domain/model.types.js').StateFields> }} ModuleSet_runChart
+ * @typedef {{ op: 'instance.set', id?: string, module: 'sample-size', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/sample-size/domain/model.types.js').StateFields, 'category'|'testType'|'direction'|'alpha'|'power'|'effect'>>> }} ModuleSet_sampleSize
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'sample-size', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_sampleSize_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'short-run-chart', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_shortRunChart_read
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'sample-size', instance: InstanceRef, values: Partial<import('../../modules/sample-size/domain/model.types.js').StateFields> }} ModuleSet_sampleSize
+ * @typedef {{ op: 'instance.set', id?: string, module: 'short-run-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/short-run-chart/domain/model.types.js').StateFields, 'valuesRef'|'groupsRef'>>> }} ModuleSet_shortRunChart
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'short-run-chart', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_shortRunChart_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'sipoc', instance: InstanceRef, method: 'addItem', args: [OrRef<import('../../modules/sipoc/domain/model.types.js').AddItemCommand>] }} ModuleCall_sipoc_addItem
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'short-run-chart', instance: InstanceRef, values: Partial<import('../../modules/short-run-chart/domain/model.types.js').StateFields> }} ModuleSet_shortRunChart
+ * @typedef {{ op: 'instance.call', id?: string, module: 'sipoc', instance: InstanceRef, method: 'moveItem', args: [OrRef<import('../../modules/sipoc/domain/model.types.js').MoveItemCommand>] }} ModuleCall_sipoc_moveItem
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'sipoc', instance: InstanceRef, method: 'addItem', args?: [import('../../modules/sipoc/domain/model.types.js').AddItemCommand] }} ModuleCall_sipoc_addItem
+ * @typedef {{ op: 'instance.call', id?: string, module: 'sipoc', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_sipoc_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'sipoc', instance: InstanceRef, method: 'moveItem', args?: [import('../../modules/sipoc/domain/model.types.js').MoveItemCommand] }} ModuleCall_sipoc_moveItem
+ * @typedef {{ op: 'instance.call', id?: string, module: 'sipoc', instance: InstanceRef, method: 'removeItem', args: [OrRef<import('../../modules/sipoc/domain/model.types.js').RemoveItemCommand>] }} ModuleCall_sipoc_removeItem
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'sipoc', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_sipoc_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'sipoc', instance: InstanceRef, method: 'setItem', args: [OrRef<import('../../modules/sipoc/domain/model.types.js').SetItemCommand>] }} ModuleCall_sipoc_setItem
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'sipoc', instance: InstanceRef, method: 'removeItem', args?: [import('../../modules/sipoc/domain/model.types.js').RemoveItemCommand] }} ModuleCall_sipoc_removeItem
+ * @typedef {{ op: 'instance.set', id?: string, module: 'sipoc', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/sipoc/domain/model.types.js').StateFields, 'columns'>>> }} ModuleSet_sipoc
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'sipoc', instance: InstanceRef, method: 'setItem', args?: [import('../../modules/sipoc/domain/model.types.js').SetItemCommand] }} ModuleCall_sipoc_setItem
+ * @typedef {{ op: 'instance.call', id?: string, module: 'stakeholder-analysis', instance: InstanceRef, method: 'addStakeholder', args: [OrRef<import('../../modules/stakeholder-analysis/domain/model.types.js').AddStakeholderCommand>] }} ModuleCall_stakeholderAnalysis_addStakeholder
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'sipoc', instance: InstanceRef, values: Partial<import('../../modules/sipoc/domain/model.types.js').StateFields> }} ModuleSet_sipoc
+ * @typedef {{ op: 'instance.call', id?: string, module: 'stakeholder-analysis', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_stakeholderAnalysis_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'stakeholder-analysis', instance: InstanceRef, method: 'addStakeholder', args?: [import('../../modules/stakeholder-analysis/domain/model.types.js').AddStakeholderCommand] }} ModuleCall_stakeholderAnalysis_addStakeholder
+ * @typedef {{ op: 'instance.call', id?: string, module: 'stakeholder-analysis', instance: InstanceRef, method: 'removeStakeholder', args: [OrRef<import('../../modules/stakeholder-analysis/domain/model.types.js').RemoveStakeholderCommand>] }} ModuleCall_stakeholderAnalysis_removeStakeholder
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'stakeholder-analysis', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_stakeholderAnalysis_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'stakeholder-analysis', instance: InstanceRef, method: 'updateStakeholder', args: [OrRef<import('../../modules/stakeholder-analysis/domain/model.types.js').UpdateStakeholderCommand>] }} ModuleCall_stakeholderAnalysis_updateStakeholder
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'stakeholder-analysis', instance: InstanceRef, method: 'removeStakeholder', args?: [import('../../modules/stakeholder-analysis/domain/model.types.js').RemoveStakeholderCommand] }} ModuleCall_stakeholderAnalysis_removeStakeholder
+ * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'addItem', args: [OrRef<import('../../modules/survey-builder/domain/model.types.js').AddItemCommand>] }} ModuleCall_surveyBuilder_addItem
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'stakeholder-analysis', instance: InstanceRef, method: 'updateStakeholder', args?: [import('../../modules/stakeholder-analysis/domain/model.types.js').UpdateStakeholderCommand] }} ModuleCall_stakeholderAnalysis_updateStakeholder
+ * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'addQuestion', args: [OrRef<import('../../modules/survey-builder/domain/model.types.js').AddQuestionCommand>] }} ModuleCall_surveyBuilder_addQuestion
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'stakeholder-analysis', instance: InstanceRef, values: Partial<import('../../modules/stakeholder-analysis/domain/model.types.js').StateFields> }} ModuleSet_stakeholderAnalysis
+ * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'addRecipient', args?: [OrRef<import('../../modules/survey-builder/domain/model.types.js').AddRecipientCommand>] }} ModuleCall_surveyBuilder_addRecipient
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'addItem', args?: [import('../../modules/survey-builder/domain/model.types.js').AddItemCommand] }} ModuleCall_surveyBuilder_addItem
+ * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'addSection', args?: [OrRef<import('../../modules/survey-builder/domain/model.types.js').AddSectionCommand>] }} ModuleCall_surveyBuilder_addSection
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'addQuestion', args?: [import('../../modules/survey-builder/domain/model.types.js').AddQuestionCommand] }} ModuleCall_surveyBuilder_addQuestion
+ * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'changeQuestionType', args: [OrRef<import('../../modules/survey-builder/domain/model.types.js').ChangeQuestionTypeCommand>] }} ModuleCall_surveyBuilder_changeQuestionType
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'addRecipient', args?: [import('../../modules/survey-builder/domain/model.types.js').AddRecipientCommand] }} ModuleCall_surveyBuilder_addRecipient
+ * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'importResponse', args: [OrRef<import('../../modules/survey-builder/domain/model.types.js').ImportResponseCommand>] }} ModuleCall_surveyBuilder_importResponse
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'addSection', args?: [import('../../modules/survey-builder/domain/model.types.js').AddSectionCommand] }} ModuleCall_surveyBuilder_addSection
+ * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'markExported', args?: [OrRef<import('../../modules/survey-builder/domain/model.types.js').MarkExportedCommand>] }} ModuleCall_surveyBuilder_markExported
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'changeQuestionType', args?: [import('../../modules/survey-builder/domain/model.types.js').ChangeQuestionTypeCommand] }} ModuleCall_surveyBuilder_changeQuestionType
+ * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'markSent', args: [OrRef<import('../../modules/survey-builder/domain/model.types.js').MarkSentCommand>] }} ModuleCall_surveyBuilder_markSent
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'importResponse', args?: [import('../../modules/survey-builder/domain/model.types.js').ImportResponseCommand] }} ModuleCall_surveyBuilder_importResponse
+ * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'markVocTaken', args: [OrRef<import('../../modules/survey-builder/domain/model.types.js').MarkVocTakenCommand>] }} ModuleCall_surveyBuilder_markVocTaken
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'markExported', args?: [import('../../modules/survey-builder/domain/model.types.js').MarkExportedCommand] }} ModuleCall_surveyBuilder_markExported
+ * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'moveItem', args: [OrRef<import('../../modules/survey-builder/domain/model.types.js').MoveItemCommand>] }} ModuleCall_surveyBuilder_moveItem
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'markSent', args?: [import('../../modules/survey-builder/domain/model.types.js').MarkSentCommand] }} ModuleCall_surveyBuilder_markSent
+ * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'moveQuestion', args: [OrRef<import('../../modules/survey-builder/domain/model.types.js').MoveQuestionCommand>] }} ModuleCall_surveyBuilder_moveQuestion
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'markVocTaken', args?: [import('../../modules/survey-builder/domain/model.types.js').MarkVocTakenCommand] }} ModuleCall_surveyBuilder_markVocTaken
+ * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'moveSection', args: [OrRef<import('../../modules/survey-builder/domain/model.types.js').MoveSectionCommand>] }} ModuleCall_surveyBuilder_moveSection
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'moveItem', args?: [import('../../modules/survey-builder/domain/model.types.js').MoveItemCommand] }} ModuleCall_surveyBuilder_moveItem
+ * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_surveyBuilder_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'moveQuestion', args?: [import('../../modules/survey-builder/domain/model.types.js').MoveQuestionCommand] }} ModuleCall_surveyBuilder_moveQuestion
+ * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'removeItem', args: [OrRef<import('../../modules/survey-builder/domain/model.types.js').RemoveItemCommand>] }} ModuleCall_surveyBuilder_removeItem
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'moveSection', args?: [import('../../modules/survey-builder/domain/model.types.js').MoveSectionCommand] }} ModuleCall_surveyBuilder_moveSection
+ * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'removeQuestion', args: [OrRef<import('../../modules/survey-builder/domain/model.types.js').RemoveQuestionCommand>] }} ModuleCall_surveyBuilder_removeQuestion
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_surveyBuilder_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'removeRecipient', args: [OrRef<import('../../modules/survey-builder/domain/model.types.js').RemoveRecipientCommand>] }} ModuleCall_surveyBuilder_removeRecipient
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'removeItem', args?: [import('../../modules/survey-builder/domain/model.types.js').RemoveItemCommand] }} ModuleCall_surveyBuilder_removeItem
+ * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'removeResponse', args: [OrRef<import('../../modules/survey-builder/domain/model.types.js').RemoveResponseCommand>] }} ModuleCall_surveyBuilder_removeResponse
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'removeQuestion', args?: [import('../../modules/survey-builder/domain/model.types.js').RemoveQuestionCommand] }} ModuleCall_surveyBuilder_removeQuestion
+ * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'removeSection', args: [OrRef<import('../../modules/survey-builder/domain/model.types.js').RemoveSectionCommand>] }} ModuleCall_surveyBuilder_removeSection
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'removeRecipient', args?: [import('../../modules/survey-builder/domain/model.types.js').RemoveRecipientCommand] }} ModuleCall_surveyBuilder_removeRecipient
+ * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'setAnonymous', args: [OrRef<import('../../modules/survey-builder/domain/model.types.js').SetAnonymousCommand>] }} ModuleCall_surveyBuilder_setAnonymous
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'removeResponse', args?: [import('../../modules/survey-builder/domain/model.types.js').RemoveResponseCommand] }} ModuleCall_surveyBuilder_removeResponse
+ * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'setConditions', args: [OrRef<import('../../modules/survey-builder/domain/model.types.js').SetConditionsCommand>] }} ModuleCall_surveyBuilder_setConditions
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'removeSection', args?: [import('../../modules/survey-builder/domain/model.types.js').RemoveSectionCommand] }} ModuleCall_surveyBuilder_removeSection
+ * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'setFilter', args: [OrRef<import('../../modules/survey-builder/domain/model.types.js').SetFilterCommand>] }} ModuleCall_surveyBuilder_setFilter
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'setAnonymous', args?: [import('../../modules/survey-builder/domain/model.types.js').SetAnonymousCommand] }} ModuleCall_surveyBuilder_setAnonymous
+ * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'setGroupBy', args: [OrRef<import('../../modules/survey-builder/domain/model.types.js').SetGroupByCommand>] }} ModuleCall_surveyBuilder_setGroupBy
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'setConditions', args?: [import('../../modules/survey-builder/domain/model.types.js').SetConditionsCommand] }} ModuleCall_surveyBuilder_setConditions
+ * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'setHeader', args: [OrRef<import('../../modules/survey-builder/domain/model.types.js').SetHeaderCommand>] }} ModuleCall_surveyBuilder_setHeader
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'setFilter', args?: [import('../../modules/survey-builder/domain/model.types.js').SetFilterCommand] }} ModuleCall_surveyBuilder_setFilter
+ * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'setItemField', args: [OrRef<import('../../modules/survey-builder/domain/model.types.js').SetItemFieldCommand>] }} ModuleCall_surveyBuilder_setItemField
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'setGroupBy', args?: [import('../../modules/survey-builder/domain/model.types.js').SetGroupByCommand] }} ModuleCall_surveyBuilder_setGroupBy
+ * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'setKanoTarget', args: [OrRef<import('../../modules/survey-builder/domain/model.types.js').SetKanoTargetCommand>] }} ModuleCall_surveyBuilder_setKanoTarget
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'setHeader', args?: [import('../../modules/survey-builder/domain/model.types.js').SetHeaderCommand] }} ModuleCall_surveyBuilder_setHeader
+ * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'setKanoTransfer', args: [OrRef<import('../../modules/survey-builder/domain/model.types.js').SetKanoTransferCommand>] }} ModuleCall_surveyBuilder_setKanoTransfer
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'setItemField', args?: [import('../../modules/survey-builder/domain/model.types.js').SetItemFieldCommand] }} ModuleCall_surveyBuilder_setItemField
+ * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'setQuestionField', args: [OrRef<import('../../modules/survey-builder/domain/model.types.js').SetQuestionFieldCommand>] }} ModuleCall_surveyBuilder_setQuestionField
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'setKanoTarget', args?: [import('../../modules/survey-builder/domain/model.types.js').SetKanoTargetCommand] }} ModuleCall_surveyBuilder_setKanoTarget
+ * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'setQuestionFlag', args: [OrRef<import('../../modules/survey-builder/domain/model.types.js').SetQuestionFlagCommand>] }} ModuleCall_surveyBuilder_setQuestionFlag
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'setKanoTransfer', args?: [import('../../modules/survey-builder/domain/model.types.js').SetKanoTransferCommand] }} ModuleCall_surveyBuilder_setKanoTransfer
+ * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'setRecipientField', args: [OrRef<import('../../modules/survey-builder/domain/model.types.js').SetRecipientFieldCommand>] }} ModuleCall_surveyBuilder_setRecipientField
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'setQuestionField', args?: [import('../../modules/survey-builder/domain/model.types.js').SetQuestionFieldCommand] }} ModuleCall_surveyBuilder_setQuestionField
+ * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'setSectionField', args: [OrRef<import('../../modules/survey-builder/domain/model.types.js').SetSectionFieldCommand>] }} ModuleCall_surveyBuilder_setSectionField
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'setQuestionFlag', args?: [import('../../modules/survey-builder/domain/model.types.js').SetQuestionFlagCommand] }} ModuleCall_surveyBuilder_setQuestionFlag
+ * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'setSurveyLanguage', args: [OrRef<import('../../modules/survey-builder/domain/model.types.js').SetSurveyLanguageCommand>] }} ModuleCall_surveyBuilder_setSurveyLanguage
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'setRecipientField', args?: [import('../../modules/survey-builder/domain/model.types.js').SetRecipientFieldCommand] }} ModuleCall_surveyBuilder_setRecipientField
+ * @typedef {{ op: 'instance.set', id?: string, module: 'survey-builder', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/survey-builder/domain/model.types.js').SurveyModelFields, 'survey'|'recipients'|'responses'|'answeredRecipientIds'|'transfers'|'ui'|'dirtyStructure'|'exportedOnce'>>> }} ModuleSet_surveyBuilder
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'setSectionField', args?: [import('../../modules/survey-builder/domain/model.types.js').SetSectionFieldCommand] }} ModuleCall_surveyBuilder_setSectionField
+ * @typedef {{ op: 'instance.call', id?: string, module: 'time-weighted-chart', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_timeWeightedChart_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'survey-builder', instance: InstanceRef, method: 'setSurveyLanguage', args?: [import('../../modules/survey-builder/domain/model.types.js').SetSurveyLanguageCommand] }} ModuleCall_surveyBuilder_setSurveyLanguage
+ * @typedef {{ op: 'instance.set', id?: string, module: 'time-weighted-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/time-weighted-chart/domain/model.types.js').StateFields, 'chartTypeId'|'columnRef'|'sigmaMethod'|'baselineCount'|'targetOverride'|'sigmaOverride'|'params'>>> }} ModuleSet_timeWeightedChart
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'survey-builder', instance: InstanceRef, values: Partial<import('../../modules/survey-builder/domain/model.types.js').SurveyModelFields> }} ModuleSet_surveyBuilder
+ * @typedef {{ op: 'instance.call', id?: string, module: 'todo', instance: InstanceRef, method: 'addTodo', args?: [OrRef<import('../../modules/todo/domain/model.types.js').AddTodoCommand>] }} ModuleCall_todo_addTodo
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'time-weighted-chart', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_timeWeightedChart_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'todo', instance: InstanceRef, method: 'moveTodo', args: [OrRef<import('../../modules/todo/domain/model.types.js').MoveTodoCommand>] }} ModuleCall_todo_moveTodo
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'time-weighted-chart', instance: InstanceRef, values: Partial<import('../../modules/time-weighted-chart/domain/model.types.js').StateFields> }} ModuleSet_timeWeightedChart
+ * @typedef {{ op: 'instance.call', id?: string, module: 'todo', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_todo_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'todo', instance: InstanceRef, method: 'addTodo', args?: [import('../../modules/todo/domain/model.types.js').AddTodoCommand] }} ModuleCall_todo_addTodo
+ * @typedef {{ op: 'instance.call', id?: string, module: 'todo', instance: InstanceRef, method: 'removeTodo', args: [OrRef<import('../../modules/todo/domain/model.types.js').RemoveTodoCommand>] }} ModuleCall_todo_removeTodo
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'todo', instance: InstanceRef, method: 'moveTodo', args?: [import('../../modules/todo/domain/model.types.js').MoveTodoCommand] }} ModuleCall_todo_moveTodo
+ * @typedef {{ op: 'instance.call', id?: string, module: 'todo', instance: InstanceRef, method: 'setTodoCalendar', args: [OrRef<import('../../modules/todo/domain/model.types.js').SetTodoCalendarCommand>] }} ModuleCall_todo_setTodoCalendar
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'todo', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_todo_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'todo', instance: InstanceRef, method: 'setTodoDue', args: [OrRef<import('../../modules/todo/domain/model.types.js').SetTodoDueCommand>] }} ModuleCall_todo_setTodoDue
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'todo', instance: InstanceRef, method: 'removeTodo', args?: [import('../../modules/todo/domain/model.types.js').RemoveTodoCommand] }} ModuleCall_todo_removeTodo
+ * @typedef {{ op: 'instance.call', id?: string, module: 'todo', instance: InstanceRef, method: 'setTodoOwner', args: [OrRef<import('../../modules/todo/domain/model.types.js').SetTodoOwnerCommand>] }} ModuleCall_todo_setTodoOwner
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'todo', instance: InstanceRef, method: 'setTodoCalendar', args?: [import('../../modules/todo/domain/model.types.js').SetTodoCalendarCommand] }} ModuleCall_todo_setTodoCalendar
+ * @typedef {{ op: 'instance.call', id?: string, module: 'todo', instance: InstanceRef, method: 'setTodoStatus', args: [OrRef<import('../../modules/todo/domain/model.types.js').SetTodoStatusCommand>] }} ModuleCall_todo_setTodoStatus
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'todo', instance: InstanceRef, method: 'setTodoDue', args?: [import('../../modules/todo/domain/model.types.js').SetTodoDueCommand] }} ModuleCall_todo_setTodoDue
+ * @typedef {{ op: 'instance.call', id?: string, module: 'todo', instance: InstanceRef, method: 'setTodoText', args: [OrRef<import('../../modules/todo/domain/model.types.js').SetTodoTextCommand>] }} ModuleCall_todo_setTodoText
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'todo', instance: InstanceRef, method: 'setTodoOwner', args?: [import('../../modules/todo/domain/model.types.js').SetTodoOwnerCommand] }} ModuleCall_todo_setTodoOwner
+ * @typedef {{ op: 'instance.call', id?: string, module: 'todo', instance: InstanceRef, method: 'updateTodo', args: [OrRef<import('../../modules/todo/domain/model.types.js').UpdateTodoCommand>] }} ModuleCall_todo_updateTodo
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'todo', instance: InstanceRef, method: 'setTodoStatus', args?: [import('../../modules/todo/domain/model.types.js').SetTodoStatusCommand] }} ModuleCall_todo_setTodoStatus
+ * @typedef {{ op: 'instance.set', id?: string, module: 'todo', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/todo/domain/model.types.js').StateFields, 'items'>>> }} ModuleSet_todo
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'todo', instance: InstanceRef, method: 'setTodoText', args?: [import('../../modules/todo/domain/model.types.js').SetTodoTextCommand] }} ModuleCall_todo_setTodoText
+ * @typedef {{ op: 'instance.call', id?: string, module: 'transformed-imr-chart', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_transformedImrChart_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'todo', instance: InstanceRef, method: 'updateTodo', args?: [import('../../modules/todo/domain/model.types.js').UpdateTodoCommand] }} ModuleCall_todo_updateTodo
+ * @typedef {{ op: 'instance.call', id?: string, module: 'transformed-imr-chart', instance: InstanceRef, method: 'setLambdaMode', args: [OrRef<import('../../modules/transformed-imr-chart/domain/model.types.js').SetLambdaModeCommand>] }} ModuleCall_transformedImrChart_setLambdaMode
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'todo', instance: InstanceRef, values: Partial<import('../../modules/todo/domain/model.types.js').StateFields> }} ModuleSet_todo
+ * @typedef {{ op: 'instance.set', id?: string, module: 'transformed-imr-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/transformed-imr-chart/domain/model.types.js').StateFields, 'columnRef'|'lambdaMode'|'lambdaManual'>>> }} ModuleSet_transformedImrChart
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'transformed-imr-chart', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_transformedImrChart_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'triz-9-windows', instance: InstanceRef, method: 'clearImage', args: [OrRef<import('../../modules/triz-9-windows/domain/model.types.js').ClearImageCommand>] }} ModuleCall_triz9Windows_clearImage
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'transformed-imr-chart', instance: InstanceRef, method: 'setLambdaMode', args?: [import('../../modules/transformed-imr-chart/domain/model.types.js').SetLambdaModeCommand] }} ModuleCall_transformedImrChart_setLambdaMode
+ * @typedef {{ op: 'instance.call', id?: string, module: 'triz-9-windows', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_triz9Windows_read
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'transformed-imr-chart', instance: InstanceRef, values: Partial<import('../../modules/transformed-imr-chart/domain/model.types.js').StateFields> }} ModuleSet_transformedImrChart
+ * @typedef {{ op: 'instance.call', id?: string, module: 'triz-9-windows', instance: InstanceRef, method: 'setCellText', args: [OrRef<import('../../modules/triz-9-windows/domain/model.types.js').SetCellTextCommand>] }} ModuleCall_triz9Windows_setCellText
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'triz-9-windows', instance: InstanceRef, method: 'clearImage', args?: [import('../../modules/triz-9-windows/domain/model.types.js').ClearImageCommand] }} ModuleCall_triz9Windows_clearImage
+ * @typedef {{ op: 'instance.set', id?: string, module: 'triz-9-windows', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/triz-9-windows/domain/model.types.js').StateFields, 'systemTitle'|'colLabels'|'rowLabels'>>> }} ModuleSet_triz9Windows
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'triz-9-windows', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_triz9Windows_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'triz-contradiction-matrix', instance: InstanceRef, method: 'pickCell', args: [OrRef<import('../../modules/triz-contradiction-matrix/domain/model.types.js').PickCellCommand>] }} ModuleCall_trizContradictionMatrix_pickCell
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'triz-9-windows', instance: InstanceRef, method: 'setCellText', args?: [import('../../modules/triz-9-windows/domain/model.types.js').SetCellTextCommand] }} ModuleCall_triz9Windows_setCellText
+ * @typedef {{ op: 'instance.call', id?: string, module: 'triz-contradiction-matrix', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_trizContradictionMatrix_read
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'triz-9-windows', instance: InstanceRef, values: Partial<import('../../modules/triz-9-windows/domain/model.types.js').StateFields> }} ModuleSet_triz9Windows
+ * @typedef {{ op: 'instance.call', id?: string, module: 'triz-contradiction-matrix', instance: InstanceRef, method: 'swapParams', args?: [OrRef<import('../../modules/triz-contradiction-matrix/domain/model.types.js').SwapParamsCommand>] }} ModuleCall_trizContradictionMatrix_swapParams
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'triz-contradiction-matrix', instance: InstanceRef, method: 'pickCell', args?: [import('../../modules/triz-contradiction-matrix/domain/model.types.js').PickCellCommand] }} ModuleCall_trizContradictionMatrix_pickCell
+ * @typedef {{ op: 'instance.set', id?: string, module: 'triz-contradiction-matrix', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/triz-contradiction-matrix/domain/model.types.js').StateFields, 'improving'|'worsening'|'problemNote'>>> }} ModuleSet_trizContradictionMatrix
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'triz-contradiction-matrix', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_trizContradictionMatrix_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'triz-evolution-trends', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_trizEvolutionTrends_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'triz-contradiction-matrix', instance: InstanceRef, method: 'swapParams', args?: [import('../../modules/triz-contradiction-matrix/domain/model.types.js').SwapParamsCommand] }} ModuleCall_trizContradictionMatrix_swapParams
+ * @typedef {{ op: 'instance.call', id?: string, module: 'triz-evolution-trends', instance: InstanceRef, method: 'setTrendStage', args: [OrRef<import('../../modules/triz-evolution-trends/domain/model.types.js').SetTrendStageCommand>] }} ModuleCall_trizEvolutionTrends_setTrendStage
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'triz-contradiction-matrix', instance: InstanceRef, values: Partial<import('../../modules/triz-contradiction-matrix/domain/model.types.js').StateFields> }} ModuleSet_trizContradictionMatrix
+ * @typedef {{ op: 'instance.set', id?: string, module: 'triz-evolution-trends', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/triz-evolution-trends/domain/model.types.js').StateFields, 'system'|'trends'>>> }} ModuleSet_trizEvolutionTrends
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'triz-evolution-trends', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_trizEvolutionTrends_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'triz-function-analysis', instance: InstanceRef, method: 'addComponent', args: [OrRef<import('../../modules/triz-function-analysis/domain/model.types.js').AddComponentCommand>] }} ModuleCall_trizFunctionAnalysis_addComponent
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'triz-evolution-trends', instance: InstanceRef, method: 'setTrendStage', args?: [import('../../modules/triz-evolution-trends/domain/model.types.js').SetTrendStageCommand] }} ModuleCall_trizEvolutionTrends_setTrendStage
+ * @typedef {{ op: 'instance.call', id?: string, module: 'triz-function-analysis', instance: InstanceRef, method: 'addFunction', args: [OrRef<import('../../modules/triz-function-analysis/domain/model.types.js').AddFunctionCommand>] }} ModuleCall_trizFunctionAnalysis_addFunction
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'triz-evolution-trends', instance: InstanceRef, values: Partial<import('../../modules/triz-evolution-trends/domain/model.types.js').StateFields> }} ModuleSet_trizEvolutionTrends
+ * @typedef {{ op: 'instance.call', id?: string, module: 'triz-function-analysis', instance: InstanceRef, method: 'discardComponentIfEmpty', args: [OrRef<import('../../modules/triz-function-analysis/domain/model.types.js').DiscardComponentIfEmptyCommand>] }} ModuleCall_trizFunctionAnalysis_discardComponentIfEmpty
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'triz-function-analysis', instance: InstanceRef, method: 'addComponent', args?: [import('../../modules/triz-function-analysis/domain/model.types.js').AddComponentCommand] }} ModuleCall_trizFunctionAnalysis_addComponent
+ * @typedef {{ op: 'instance.call', id?: string, module: 'triz-function-analysis', instance: InstanceRef, method: 'moveComponent', args: [OrRef<import('../../modules/triz-function-analysis/domain/model.types.js').MoveComponentCommand>] }} ModuleCall_trizFunctionAnalysis_moveComponent
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'triz-function-analysis', instance: InstanceRef, method: 'addFunction', args?: [import('../../modules/triz-function-analysis/domain/model.types.js').AddFunctionCommand] }} ModuleCall_trizFunctionAnalysis_addFunction
+ * @typedef {{ op: 'instance.call', id?: string, module: 'triz-function-analysis', instance: InstanceRef, method: 'moveLabel', args: [OrRef<import('../../modules/triz-function-analysis/domain/model.types.js').MoveLabelCommand>] }} ModuleCall_trizFunctionAnalysis_moveLabel
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'triz-function-analysis', instance: InstanceRef, method: 'discardComponentIfEmpty', args?: [import('../../modules/triz-function-analysis/domain/model.types.js').DiscardComponentIfEmptyCommand] }} ModuleCall_trizFunctionAnalysis_discardComponentIfEmpty
+ * @typedef {{ op: 'instance.call', id?: string, module: 'triz-function-analysis', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_trizFunctionAnalysis_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'triz-function-analysis', instance: InstanceRef, method: 'moveComponent', args?: [import('../../modules/triz-function-analysis/domain/model.types.js').MoveComponentCommand] }} ModuleCall_trizFunctionAnalysis_moveComponent
+ * @typedef {{ op: 'instance.call', id?: string, module: 'triz-function-analysis', instance: InstanceRef, method: 'removeComponent', args: [OrRef<import('../../modules/triz-function-analysis/domain/model.types.js').RemoveComponentCommand>] }} ModuleCall_trizFunctionAnalysis_removeComponent
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'triz-function-analysis', instance: InstanceRef, method: 'moveLabel', args?: [import('../../modules/triz-function-analysis/domain/model.types.js').MoveLabelCommand] }} ModuleCall_trizFunctionAnalysis_moveLabel
+ * @typedef {{ op: 'instance.call', id?: string, module: 'triz-function-analysis', instance: InstanceRef, method: 'removeFunction', args: [OrRef<import('../../modules/triz-function-analysis/domain/model.types.js').RemoveFunctionCommand>] }} ModuleCall_trizFunctionAnalysis_removeFunction
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'triz-function-analysis', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_trizFunctionAnalysis_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'triz-function-analysis', instance: InstanceRef, method: 'resetLayout', args?: [OrRef<import('../../modules/triz-function-analysis/domain/model.types.js').ResetLayoutCommand>] }} ModuleCall_trizFunctionAnalysis_resetLayout
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'triz-function-analysis', instance: InstanceRef, method: 'removeComponent', args?: [import('../../modules/triz-function-analysis/domain/model.types.js').RemoveComponentCommand] }} ModuleCall_trizFunctionAnalysis_removeComponent
+ * @typedef {{ op: 'instance.call', id?: string, module: 'triz-function-analysis', instance: InstanceRef, method: 'setComponentKind', args: [OrRef<import('../../modules/triz-function-analysis/domain/model.types.js').SetComponentKindCommand>] }} ModuleCall_trizFunctionAnalysis_setComponentKind
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'triz-function-analysis', instance: InstanceRef, method: 'removeFunction', args?: [import('../../modules/triz-function-analysis/domain/model.types.js').RemoveFunctionCommand] }} ModuleCall_trizFunctionAnalysis_removeFunction
+ * @typedef {{ op: 'instance.call', id?: string, module: 'triz-function-analysis', instance: InstanceRef, method: 'setFunctionLevel', args: [OrRef<import('../../modules/triz-function-analysis/domain/model.types.js').SetFunctionLevelCommand>] }} ModuleCall_trizFunctionAnalysis_setFunctionLevel
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'triz-function-analysis', instance: InstanceRef, method: 'resetLayout', args?: [import('../../modules/triz-function-analysis/domain/model.types.js').ResetLayoutCommand] }} ModuleCall_trizFunctionAnalysis_resetLayout
+ * @typedef {{ op: 'instance.call', id?: string, module: 'triz-function-analysis', instance: InstanceRef, method: 'setFunctionType', args: [OrRef<import('../../modules/triz-function-analysis/domain/model.types.js').SetFunctionTypeCommand>] }} ModuleCall_trizFunctionAnalysis_setFunctionType
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'triz-function-analysis', instance: InstanceRef, method: 'setComponentKind', args?: [import('../../modules/triz-function-analysis/domain/model.types.js').SetComponentKindCommand] }} ModuleCall_trizFunctionAnalysis_setComponentKind
+ * @typedef {{ op: 'instance.call', id?: string, module: 'triz-function-analysis', instance: InstanceRef, method: 'setPairState', args: [OrRef<import('../../modules/triz-function-analysis/domain/model.types.js').SetPairStateCommand>] }} ModuleCall_trizFunctionAnalysis_setPairState
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'triz-function-analysis', instance: InstanceRef, method: 'setFunctionLevel', args?: [import('../../modules/triz-function-analysis/domain/model.types.js').SetFunctionLevelCommand] }} ModuleCall_trizFunctionAnalysis_setFunctionLevel
+ * @typedef {{ op: 'instance.call', id?: string, module: 'triz-function-analysis', instance: InstanceRef, method: 'swapDirection', args: [OrRef<import('../../modules/triz-function-analysis/domain/model.types.js').SwapDirectionCommand>] }} ModuleCall_trizFunctionAnalysis_swapDirection
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'triz-function-analysis', instance: InstanceRef, method: 'setFunctionType', args?: [import('../../modules/triz-function-analysis/domain/model.types.js').SetFunctionTypeCommand] }} ModuleCall_trizFunctionAnalysis_setFunctionType
+ * @typedef {{ op: 'instance.set', id?: string, module: 'triz-function-analysis', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/triz-function-analysis/domain/model.types.js').StateFields, 'components'|'interactions'|'exclusions'|'functions'|'positions'|'labels'|'showRanks'>>> }} ModuleSet_trizFunctionAnalysis
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'triz-function-analysis', instance: InstanceRef, method: 'setPairState', args?: [import('../../modules/triz-function-analysis/domain/model.types.js').SetPairStateCommand] }} ModuleCall_trizFunctionAnalysis_setPairState
+ * @typedef {{ op: 'instance.call', id?: string, module: 'triz-ifr', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_trizIfr_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'triz-function-analysis', instance: InstanceRef, method: 'swapDirection', args?: [import('../../modules/triz-function-analysis/domain/model.types.js').SwapDirectionCommand] }} ModuleCall_trizFunctionAnalysis_swapDirection
+ * @typedef {{ op: 'instance.set', id?: string, module: 'triz-ifr', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/triz-ifr/domain/model.types.js').StateFields, 'system'|'usefulFunction'|'harmfulEffect'|'ifr1'|'ifr2'|'ifr3'|'obstacles'>>> }} ModuleSet_trizIfr
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'triz-function-analysis', instance: InstanceRef, values: Partial<import('../../modules/triz-function-analysis/domain/model.types.js').StateFields> }} ModuleSet_trizFunctionAnalysis
+ * @typedef {{ op: 'instance.call', id?: string, module: 'triz-physical-contradiction', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_trizPhysicalContradiction_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'triz-ifr', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_trizIfr_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'triz-physical-contradiction', instance: InstanceRef, method: 'swap', args?: [OrRef<import('../../modules/triz-physical-contradiction/domain/model.types.js').SwapCommand>] }} ModuleCall_trizPhysicalContradiction_swap
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'triz-ifr', instance: InstanceRef, values: Partial<import('../../modules/triz-ifr/domain/model.types.js').StateFields> }} ModuleSet_trizIfr
+ * @typedef {{ op: 'instance.set', id?: string, module: 'triz-physical-contradiction', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/triz-physical-contradiction/domain/model.types.js').StateFields, 'parameter'|'requirementA'|'requirementNotA'|'problemNote'|'principleNotes'|'selectedPrinciple'|'solutionNote'>>> }} ModuleSet_trizPhysicalContradiction
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'triz-physical-contradiction', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_trizPhysicalContradiction_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'triz-resources', instance: InstanceRef, method: 'cycleStatus', args: [OrRef<import('../../modules/triz-resources/domain/model.types.js').CycleStatusCommand>] }} ModuleCall_trizResources_cycleStatus
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'triz-physical-contradiction', instance: InstanceRef, method: 'swap', args?: [import('../../modules/triz-physical-contradiction/domain/model.types.js').SwapCommand] }} ModuleCall_trizPhysicalContradiction_swap
+ * @typedef {{ op: 'instance.call', id?: string, module: 'triz-resources', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_trizResources_read
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'triz-physical-contradiction', instance: InstanceRef, values: Partial<import('../../modules/triz-physical-contradiction/domain/model.types.js').StateFields> }} ModuleSet_trizPhysicalContradiction
+ * @typedef {{ op: 'instance.call', id?: string, module: 'triz-resources', instance: InstanceRef, method: 'setCellStatus', args: [OrRef<import('../../modules/triz-resources/domain/model.types.js').SetCellStatusCommand>] }} ModuleCall_trizResources_setCellStatus
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'triz-resources', instance: InstanceRef, method: 'cycleStatus', args?: [import('../../modules/triz-resources/domain/model.types.js').CycleStatusCommand] }} ModuleCall_trizResources_cycleStatus
+ * @typedef {{ op: 'instance.set', id?: string, module: 'triz-resources', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/triz-resources/domain/model.types.js').StateFields, 'system'|'cells'>>> }} ModuleSet_trizResources
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'triz-resources', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_trizResources_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'triz-sufield', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_trizSufield_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'triz-resources', instance: InstanceRef, method: 'setCellStatus', args?: [import('../../modules/triz-resources/domain/model.types.js').SetCellStatusCommand] }} ModuleCall_trizResources_setCellStatus
+ * @typedef {{ op: 'instance.call', id?: string, module: 'triz-sufield', instance: InstanceRef, method: 'setExpandedClasses', args: [OrRef<import('../../modules/triz-sufield/domain/model.types.js').SetExpandedClassesCommand>] }} ModuleCall_trizSufield_setExpandedClasses
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'triz-resources', instance: InstanceRef, values: Partial<import('../../modules/triz-resources/domain/model.types.js').StateFields> }} ModuleSet_trizResources
+ * @typedef {{ op: 'instance.call', id?: string, module: 'triz-sufield', instance: InstanceRef, method: 'setStandardNote', args: [OrRef<import('../../modules/triz-sufield/domain/model.types.js').SetStandardNoteCommand>] }} ModuleCall_trizSufield_setStandardNote
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'triz-sufield', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_trizSufield_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'triz-sufield', instance: InstanceRef, method: 'setStandardSelected', args: [OrRef<import('../../modules/triz-sufield/domain/model.types.js').SetStandardSelectedCommand>] }} ModuleCall_trizSufield_setStandardSelected
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'triz-sufield', instance: InstanceRef, method: 'setExpandedClasses', args?: [import('../../modules/triz-sufield/domain/model.types.js').SetExpandedClassesCommand] }} ModuleCall_trizSufield_setExpandedClasses
+ * @typedef {{ op: 'instance.set', id?: string, module: 'triz-sufield', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/triz-sufield/domain/model.types.js').StateFields, 's1'|'s2'|'field'|'link'|'problemNote'|'notes'|'selected'>>> }} ModuleSet_trizSufield
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'triz-sufield', instance: InstanceRef, method: 'setStandardNote', args?: [import('../../modules/triz-sufield/domain/model.types.js').SetStandardNoteCommand] }} ModuleCall_trizSufield_setStandardNote
+ * @typedef {{ op: 'instance.call', id?: string, module: 'unit-converter', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_unitConverter_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'triz-sufield', instance: InstanceRef, method: 'setStandardSelected', args?: [import('../../modules/triz-sufield/domain/model.types.js').SetStandardSelectedCommand] }} ModuleCall_trizSufield_setStandardSelected
+ * @typedef {{ op: 'instance.call', id?: string, module: 'unit-converter', instance: InstanceRef, method: 'selectCategory', args: [OrRef<import('../../modules/unit-converter/domain/model.types.js').SelectCategoryCommand>] }} ModuleCall_unitConverter_selectCategory
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'triz-sufield', instance: InstanceRef, values: Partial<import('../../modules/triz-sufield/domain/model.types.js').StateFields> }} ModuleSet_trizSufield
+ * @typedef {{ op: 'instance.call', id?: string, module: 'unit-converter', instance: InstanceRef, method: 'setFromUnit', args: [OrRef<import('../../modules/unit-converter/domain/model.types.js').SetFromUnitCommand>] }} ModuleCall_unitConverter_setFromUnit
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'unit-converter', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_unitConverter_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'unit-converter', instance: InstanceRef, method: 'swapTimezones', args?: [OrRef<import('../../modules/unit-converter/domain/model.types.js').SwapTimezonesCommand>] }} ModuleCall_unitConverter_swapTimezones
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'unit-converter', instance: InstanceRef, method: 'selectCategory', args?: [import('../../modules/unit-converter/domain/model.types.js').SelectCategoryCommand] }} ModuleCall_unitConverter_selectCategory
+ * @typedef {{ op: 'instance.call', id?: string, module: 'unit-converter', instance: InstanceRef, method: 'swapUnits', args?: [OrRef<import('../../modules/unit-converter/domain/model.types.js').SwapUnitsCommand>] }} ModuleCall_unitConverter_swapUnits
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'unit-converter', instance: InstanceRef, method: 'setFromUnit', args?: [import('../../modules/unit-converter/domain/model.types.js').SetFromUnitCommand] }} ModuleCall_unitConverter_setFromUnit
+ * @typedef {{ op: 'instance.call', id?: string, module: 'unit-converter', instance: InstanceRef, method: 'tzSetNow', args?: [OrRef<import('../../modules/unit-converter/domain/model.types.js').TzSetNowCommand>] }} ModuleCall_unitConverter_tzSetNow
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'unit-converter', instance: InstanceRef, method: 'swapTimezones', args?: [import('../../modules/unit-converter/domain/model.types.js').SwapTimezonesCommand] }} ModuleCall_unitConverter_swapTimezones
+ * @typedef {{ op: 'instance.set', id?: string, module: 'unit-converter', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/unit-converter/domain/model.types.js').StateFields, 'activeCat'|'fromUnit'|'toUnit'|'inputVal'|'tzFrom'|'tzTo'|'tzTime'|'tzDate'>>> }} ModuleSet_unitConverter
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'unit-converter', instance: InstanceRef, method: 'swapUnits', args?: [import('../../modules/unit-converter/domain/model.types.js').SwapUnitsCommand] }} ModuleCall_unitConverter_swapUnits
+ * @typedef {{ op: 'instance.call', id?: string, module: 'voc-ctx-tree', instance: InstanceRef, method: 'addDriver', args: [OrRef<import('../../modules/voc-ctx-tree/domain/model.types.js').AddDriverCommand>] }} ModuleCall_vocCtxTree_addDriver
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'unit-converter', instance: InstanceRef, method: 'tzSetNow', args?: [import('../../modules/unit-converter/domain/model.types.js').TzSetNowCommand] }} ModuleCall_unitConverter_tzSetNow
+ * @typedef {{ op: 'instance.call', id?: string, module: 'voc-ctx-tree', instance: InstanceRef, method: 'addNeed', args: [OrRef<import('../../modules/voc-ctx-tree/domain/model.types.js').AddNeedCommand>] }} ModuleCall_vocCtxTree_addNeed
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'unit-converter', instance: InstanceRef, values: Partial<import('../../modules/unit-converter/domain/model.types.js').StateFields> }} ModuleSet_unitConverter
+ * @typedef {{ op: 'instance.call', id?: string, module: 'voc-ctx-tree', instance: InstanceRef, method: 'addRequirement', args: [OrRef<import('../../modules/voc-ctx-tree/domain/model.types.js').AddRequirementCommand>] }} ModuleCall_vocCtxTree_addRequirement
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'voc-ctx-tree', instance: InstanceRef, method: 'addDriver', args?: [import('../../modules/voc-ctx-tree/domain/model.types.js').AddDriverCommand] }} ModuleCall_vocCtxTree_addDriver
+ * @typedef {{ op: 'instance.call', id?: string, module: 'voc-ctx-tree', instance: InstanceRef, method: 'addVoc', args: [OrRef<import('../../modules/voc-ctx-tree/domain/model.types.js').AddVocCommand>] }} ModuleCall_vocCtxTree_addVoc
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'voc-ctx-tree', instance: InstanceRef, method: 'addNeed', args?: [import('../../modules/voc-ctx-tree/domain/model.types.js').AddNeedCommand] }} ModuleCall_vocCtxTree_addNeed
+ * @typedef {{ op: 'instance.call', id?: string, module: 'voc-ctx-tree', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_vocCtxTree_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'voc-ctx-tree', instance: InstanceRef, method: 'addRequirement', args?: [import('../../modules/voc-ctx-tree/domain/model.types.js').AddRequirementCommand] }} ModuleCall_vocCtxTree_addRequirement
+ * @typedef {{ op: 'instance.call', id?: string, module: 'voc-ctx-tree', instance: InstanceRef, method: 'removeDriver', args: [OrRef<import('../../modules/voc-ctx-tree/domain/model.types.js').RemoveDriverCommand>] }} ModuleCall_vocCtxTree_removeDriver
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'voc-ctx-tree', instance: InstanceRef, method: 'addVoc', args?: [import('../../modules/voc-ctx-tree/domain/model.types.js').AddVocCommand] }} ModuleCall_vocCtxTree_addVoc
+ * @typedef {{ op: 'instance.call', id?: string, module: 'voc-ctx-tree', instance: InstanceRef, method: 'removeNeed', args: [OrRef<import('../../modules/voc-ctx-tree/domain/model.types.js').RemoveNeedCommand>] }} ModuleCall_vocCtxTree_removeNeed
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'voc-ctx-tree', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_vocCtxTree_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'voc-ctx-tree', instance: InstanceRef, method: 'removeReq', args: [OrRef<import('../../modules/voc-ctx-tree/domain/model.types.js').RemoveReqCommand>] }} ModuleCall_vocCtxTree_removeReq
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'voc-ctx-tree', instance: InstanceRef, method: 'removeDriver', args?: [import('../../modules/voc-ctx-tree/domain/model.types.js').RemoveDriverCommand] }} ModuleCall_vocCtxTree_removeDriver
+ * @typedef {{ op: 'instance.call', id?: string, module: 'voc-ctx-tree', instance: InstanceRef, method: 'removeVoc', args: [OrRef<import('../../modules/voc-ctx-tree/domain/model.types.js').RemoveVocCommand>] }} ModuleCall_vocCtxTree_removeVoc
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'voc-ctx-tree', instance: InstanceRef, method: 'removeNeed', args?: [import('../../modules/voc-ctx-tree/domain/model.types.js').RemoveNeedCommand] }} ModuleCall_vocCtxTree_removeNeed
+ * @typedef {{ op: 'instance.call', id?: string, module: 'voc-ctx-tree', instance: InstanceRef, method: 'reorderNodes', args: [OrRef<import('../../modules/voc-ctx-tree/domain/model.types.js').ReorderNodesCommand>] }} ModuleCall_vocCtxTree_reorderNodes
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'voc-ctx-tree', instance: InstanceRef, method: 'removeReq', args?: [import('../../modules/voc-ctx-tree/domain/model.types.js').RemoveReqCommand] }} ModuleCall_vocCtxTree_removeReq
+ * @typedef {{ op: 'instance.call', id?: string, module: 'voc-ctx-tree', instance: InstanceRef, method: 'updateDriver', args: [OrRef<import('../../modules/voc-ctx-tree/domain/model.types.js').UpdateDriverCommand>] }} ModuleCall_vocCtxTree_updateDriver
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'voc-ctx-tree', instance: InstanceRef, method: 'removeVoc', args?: [import('../../modules/voc-ctx-tree/domain/model.types.js').RemoveVocCommand] }} ModuleCall_vocCtxTree_removeVoc
+ * @typedef {{ op: 'instance.call', id?: string, module: 'voc-ctx-tree', instance: InstanceRef, method: 'updateNeed', args: [OrRef<import('../../modules/voc-ctx-tree/domain/model.types.js').UpdateNeedCommand>] }} ModuleCall_vocCtxTree_updateNeed
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'voc-ctx-tree', instance: InstanceRef, method: 'reorderNodes', args?: [import('../../modules/voc-ctx-tree/domain/model.types.js').ReorderNodesCommand] }} ModuleCall_vocCtxTree_reorderNodes
+ * @typedef {{ op: 'instance.call', id?: string, module: 'voc-ctx-tree', instance: InstanceRef, method: 'updateRequirement', args: [OrRef<import('../../modules/voc-ctx-tree/domain/model.types.js').UpdateRequirementCommand>] }} ModuleCall_vocCtxTree_updateRequirement
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'voc-ctx-tree', instance: InstanceRef, method: 'updateDriver', args?: [import('../../modules/voc-ctx-tree/domain/model.types.js').UpdateDriverCommand] }} ModuleCall_vocCtxTree_updateDriver
+ * @typedef {{ op: 'instance.call', id?: string, module: 'voc-ctx-tree', instance: InstanceRef, method: 'updateVoc', args: [OrRef<import('../../modules/voc-ctx-tree/domain/model.types.js').UpdateVocCommand>] }} ModuleCall_vocCtxTree_updateVoc
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'voc-ctx-tree', instance: InstanceRef, method: 'updateNeed', args?: [import('../../modules/voc-ctx-tree/domain/model.types.js').UpdateNeedCommand] }} ModuleCall_vocCtxTree_updateNeed
+ * @typedef {{ op: 'instance.set', id?: string, module: 'voc-ctx-tree', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/voc-ctx-tree/domain/model.types.js').StateFields, 'styles'>>> }} ModuleSet_vocCtxTree
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'voc-ctx-tree', instance: InstanceRef, method: 'updateRequirement', args?: [import('../../modules/voc-ctx-tree/domain/model.types.js').UpdateRequirementCommand] }} ModuleCall_vocCtxTree_updateRequirement
+ * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'addColumn', args: [OrRef<import('../../modules/worksheet/domain/model.types.js').AddColumnCommand>] }} ModuleCall_worksheet_addColumn
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'voc-ctx-tree', instance: InstanceRef, method: 'updateVoc', args?: [import('../../modules/voc-ctx-tree/domain/model.types.js').UpdateVocCommand] }} ModuleCall_vocCtxTree_updateVoc
+ * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'addRows', args: [OrRef<import('../../modules/worksheet/domain/model.types.js').AddRowsCommand>] }} ModuleCall_worksheet_addRows
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'voc-ctx-tree', instance: InstanceRef, values: Partial<import('../../modules/voc-ctx-tree/domain/model.types.js').StateFields> }} ModuleSet_vocCtxTree
+ * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'addSheet', args?: [OrRef<import('../../modules/worksheet/domain/model.types.js').AddSheetCommand>] }} ModuleCall_worksheet_addSheet
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'addColumn', args?: [import('../../modules/worksheet/domain/model.types.js').AddColumnCommand] }} ModuleCall_worksheet_addColumn
+ * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'clearRange', args: [OrRef<import('../../modules/worksheet/domain/model.types.js').ClearRangeCommand>] }} ModuleCall_worksheet_clearRange
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'addRows', args?: [import('../../modules/worksheet/domain/model.types.js').AddRowsCommand] }} ModuleCall_worksheet_addRows
+ * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'duplicateSheet', args: [OrRef<import('../../modules/worksheet/domain/model.types.js').DuplicateSheetCommand>] }} ModuleCall_worksheet_duplicateSheet
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'addSheet', args?: [import('../../modules/worksheet/domain/model.types.js').AddSheetCommand] }} ModuleCall_worksheet_addSheet
+ * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'fillRange', args: [OrRef<import('../../modules/worksheet/domain/model.types.js').FillRangeCommand>] }} ModuleCall_worksheet_fillRange
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'clearRange', args?: [import('../../modules/worksheet/domain/model.types.js').ClearRangeCommand] }} ModuleCall_worksheet_clearRange
+ * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'importCsv', args: [OrRef<import('../../modules/worksheet/domain/model.types.js').ImportCsvCommand>] }} ModuleCall_worksheet_importCsv
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'duplicateSheet', args?: [import('../../modules/worksheet/domain/model.types.js').DuplicateSheetCommand] }} ModuleCall_worksheet_duplicateSheet
+ * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'insertSheetBefore', args: [OrRef<import('../../modules/worksheet/domain/model.types.js').InsertSheetBeforeCommand>] }} ModuleCall_worksheet_insertSheetBefore
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'fillRange', args?: [import('../../modules/worksheet/domain/model.types.js').FillRangeCommand] }} ModuleCall_worksheet_fillRange
+ * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'moveCells', args: [OrRef<import('../../modules/worksheet/domain/model.types.js').MoveCellsCommand>] }} ModuleCall_worksheet_moveCells
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'importCsv', args?: [import('../../modules/worksheet/domain/model.types.js').ImportCsvCommand] }} ModuleCall_worksheet_importCsv
+ * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'moveColumn', args: [OrRef<import('../../modules/worksheet/domain/model.types.js').MoveColumnCommand>] }} ModuleCall_worksheet_moveColumn
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'insertSheetBefore', args?: [import('../../modules/worksheet/domain/model.types.js').InsertSheetBeforeCommand] }} ModuleCall_worksheet_insertSheetBefore
+ * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'moveRow', args: [OrRef<import('../../modules/worksheet/domain/model.types.js').MoveRowCommand>] }} ModuleCall_worksheet_moveRow
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'moveCells', args?: [import('../../modules/worksheet/domain/model.types.js').MoveCellsCommand] }} ModuleCall_worksheet_moveCells
+ * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'pasteBlock', args: [OrRef<import('../../modules/worksheet/domain/model.types.js').PasteBlockCommand>] }} ModuleCall_worksheet_pasteBlock
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'moveColumn', args?: [import('../../modules/worksheet/domain/model.types.js').MoveColumnCommand] }} ModuleCall_worksheet_moveColumn
+ * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_worksheet_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'moveRow', args?: [import('../../modules/worksheet/domain/model.types.js').MoveRowCommand] }} ModuleCall_worksheet_moveRow
+ * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'removeColumn', args: [OrRef<import('../../modules/worksheet/domain/model.types.js').RemoveColumnCommand>] }} ModuleCall_worksheet_removeColumn
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'pasteBlock', args?: [import('../../modules/worksheet/domain/model.types.js').PasteBlockCommand] }} ModuleCall_worksheet_pasteBlock
+ * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'removeRows', args: [OrRef<import('../../modules/worksheet/domain/model.types.js').RemoveRowsCommand>] }} ModuleCall_worksheet_removeRows
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_worksheet_read
+ * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'removeSheet', args: [OrRef<import('../../modules/worksheet/domain/model.types.js').RemoveSheetCommand>] }} ModuleCall_worksheet_removeSheet
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'removeColumn', args?: [import('../../modules/worksheet/domain/model.types.js').RemoveColumnCommand] }} ModuleCall_worksheet_removeColumn
+ * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'renameColumn', args: [OrRef<import('../../modules/worksheet/domain/model.types.js').RenameColumnCommand>] }} ModuleCall_worksheet_renameColumn
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'removeRows', args?: [import('../../modules/worksheet/domain/model.types.js').RemoveRowsCommand] }} ModuleCall_worksheet_removeRows
+ * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'renameSheet', args: [OrRef<import('../../modules/worksheet/domain/model.types.js').RenameSheetCommand>] }} ModuleCall_worksheet_renameSheet
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'removeSheet', args?: [import('../../modules/worksheet/domain/model.types.js').RemoveSheetCommand] }} ModuleCall_worksheet_removeSheet
+ * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'setCells', args: [OrRef<import('../../modules/worksheet/domain/model.types.js').SetCellsCommand>] }} ModuleCall_worksheet_setCells
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'renameColumn', args?: [import('../../modules/worksheet/domain/model.types.js').RenameColumnCommand] }} ModuleCall_worksheet_renameColumn
+ * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'setColumnFormat', args: [OrRef<import('../../modules/worksheet/domain/model.types.js').SetColumnFormatCommand>] }} ModuleCall_worksheet_setColumnFormat
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'renameSheet', args?: [import('../../modules/worksheet/domain/model.types.js').RenameSheetCommand] }} ModuleCall_worksheet_renameSheet
+ * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'setColumnMeta', args: [OrRef<import('../../modules/worksheet/domain/model.types.js').SetColumnMetaCommand>] }} ModuleCall_worksheet_setColumnMeta
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'setCells', args?: [import('../../modules/worksheet/domain/model.types.js').SetCellsCommand] }} ModuleCall_worksheet_setCells
+ * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'setColumnRole', args: [OrRef<import('../../modules/worksheet/domain/model.types.js').SetColumnRoleCommand>] }} ModuleCall_worksheet_setColumnRole
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'setColumnFormat', args?: [import('../../modules/worksheet/domain/model.types.js').SetColumnFormatCommand] }} ModuleCall_worksheet_setColumnFormat
+ * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'setColumnType', args: [OrRef<import('../../modules/worksheet/domain/model.types.js').SetColumnTypeCommand>] }} ModuleCall_worksheet_setColumnType
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'setColumnMeta', args?: [import('../../modules/worksheet/domain/model.types.js').SetColumnMetaCommand] }} ModuleCall_worksheet_setColumnMeta
+ * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'setFormula', args: [OrRef<import('../../modules/worksheet/domain/model.types.js').SetFormulaCommand>] }} ModuleCall_worksheet_setFormula
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'setColumnRole', args?: [import('../../modules/worksheet/domain/model.types.js').SetColumnRoleCommand] }} ModuleCall_worksheet_setColumnRole
+ * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'sortRows', args: [OrRef<import('../../modules/worksheet/domain/model.types.js').SortRowsCommand>] }} ModuleCall_worksheet_sortRows
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'setColumnType', args?: [import('../../modules/worksheet/domain/model.types.js').SetColumnTypeCommand] }} ModuleCall_worksheet_setColumnType
+ * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'writeColumns', args: [OrRef<import('../../modules/worksheet/domain/model.types.js').WriteColumnsCommand>] }} ModuleCall_worksheet_writeColumns
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'setFormula', args?: [import('../../modules/worksheet/domain/model.types.js').SetFormulaCommand] }} ModuleCall_worksheet_setFormula
+ * @typedef {{ op: 'instance.call', id?: string, module: 'xy-plot', instance: InstanceRef, method: 'clearLegacySeries', args?: [OrRef<import('../../modules/xy-plot/domain/model.types.js').ClearLegacySeriesCommand>] }} ModuleCall_xyPlot_clearLegacySeries
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'sortRows', args?: [import('../../modules/worksheet/domain/model.types.js').SortRowsCommand] }} ModuleCall_worksheet_sortRows
+ * @typedef {{ op: 'instance.call', id?: string, module: 'xy-plot', instance: InstanceRef, method: 'read', args?: [OrRef<object>?] }} ModuleCall_xyPlot_read
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'worksheet', instance: InstanceRef, method: 'writeColumns', args?: [import('../../modules/worksheet/domain/model.types.js').WriteColumnsCommand] }} ModuleCall_worksheet_writeColumns
+ * @typedef {{ op: 'instance.call', id?: string, module: 'xy-plot', instance: InstanceRef, method: 'setErrorBars', args: [OrRef<import('../../modules/xy-plot/domain/model.types.js').SetErrorBarsCommand>] }} ModuleCall_xyPlot_setErrorBars
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'worksheet', instance: InstanceRef, values: Partial<import('../../modules/worksheet/domain/model.types.js').WorksheetModelFields> }} ModuleSet_worksheet
+ * @typedef {{ op: 'instance.set', id?: string, module: 'xy-plot', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/xy-plot/domain/model.types.js').StateFields, 'datasets'>>> }} ModuleSet_xyPlot
  */
 
 /**
- * @typedef {{ op: 'instance.call', id?: string, module: 'xy-plot', instance: InstanceRef, method: 'clearLegacySeries', args?: [import('../../modules/xy-plot/domain/model.types.js').ClearLegacySeriesCommand] }} ModuleCall_xyPlot_clearLegacySeries
- */
-
-/**
- * @typedef {{ op: 'instance.call', id?: string, module: 'xy-plot', instance: InstanceRef, method: 'read', args?: [object?] }} ModuleCall_xyPlot_read
- */
-
-/**
- * @typedef {{ op: 'instance.call', id?: string, module: 'xy-plot', instance: InstanceRef, method: 'setErrorBars', args?: [import('../../modules/xy-plot/domain/model.types.js').SetErrorBarsCommand] }} ModuleCall_xyPlot_setErrorBars
- */
-
-/**
- * @typedef {{ op: 'instance.set', id?: string, module: 'xy-plot', instance: InstanceRef, values: Partial<import('../../modules/xy-plot/domain/model.types.js').StateFields> }} ModuleSet_xyPlot
- */
-
-/**
- * @typedef {ModuleCall_activityFlowchart_addStep | ModuleCall_activityFlowchart_addSubstep | ModuleCall_activityFlowchart_appendSteps | ModuleCall_activityFlowchart_moveStep | ModuleCall_activityFlowchart_moveSubstep | ModuleCall_activityFlowchart_read | ModuleCall_activityFlowchart_removeStep | ModuleCall_activityFlowchart_removeSubstep | ModuleCall_activityFlowchart_setDecisionTarget | ModuleCall_activityFlowchart_setExpanded | ModuleCall_activityFlowchart_setStepBand | ModuleSet_activityFlowchart | ModuleCall_attributeControlChart_read | ModuleCall_attributeControlChart_toggleRule | ModuleSet_attributeControlChart | ModuleCall_attributeTest_addCol | ModuleCall_attributeTest_addRow | ModuleCall_attributeTest_checkEquivalence | ModuleCall_attributeTest_read | ModuleCall_attributeTest_removeCol | ModuleCall_attributeTest_removeRow | ModuleCall_attributeTest_setPairCell | ModuleCall_attributeTest_setTableCell | ModuleCall_attributeTest_setTableColName | ModuleCall_attributeTest_setTableRowName | ModuleSet_attributeTest | ModuleCall_bar_read | ModuleSet_bar | ModuleCall_boxplot_read | ModuleSet_boxplot | ModuleCall_calculator_addData | ModuleCall_calculator_addDataValue | ModuleCall_calculator_addSSData | ModuleCall_calculator_addSSDataValue | ModuleCall_calculator_backspace | ModuleCall_calculator_calcSS | ModuleCall_calculator_calcStat | ModuleCall_calculator_calculate | ModuleCall_calculator_clear | ModuleCall_calculator_clearData | ModuleCall_calculator_clearSSData | ModuleCall_calculator_inputFn | ModuleCall_calculator_inputText | ModuleCall_calculator_memRecall | ModuleCall_calculator_memStore | ModuleCall_calculator_read | ModuleCall_calculator_removeLast | ModuleCall_calculator_removeLastSS | ModuleCall_calculator_switchMode | ModuleSet_calculator | ModuleCall_ceMatrix_addInput | ModuleCall_ceMatrix_addOutput | ModuleCall_ceMatrix_read | ModuleCall_ceMatrix_removeInput | ModuleCall_ceMatrix_removeOutput | ModuleCall_ceMatrix_setInputName | ModuleCall_ceMatrix_setOutputName | ModuleCall_ceMatrix_setScore | ModuleCall_ceMatrix_setWeight | ModuleSet_ceMatrix | ModuleCall_chartSuggestion_read | ModuleSet_chartSuggestion | ModuleCall_contourPlot_read | ModuleSet_contourPlot | ModuleCall_controlChart_read | ModuleCall_controlChart_removeAnnotation | ModuleCall_controlChart_setChartType | ModuleCall_controlChart_toggleRule | ModuleSet_controlChart | ModuleCall_correlation_read | ModuleSet_correlation | ModuleCall_dataImport_applyPreset | ModuleCall_dataImport_read | ModuleSet_dataImport | ModuleCall_dataTransformation_read | ModuleSet_dataTransformation | ModuleCall_deploymentFlowchart_addLane | ModuleCall_deploymentFlowchart_addStep | ModuleCall_deploymentFlowchart_addSubstep | ModuleCall_deploymentFlowchart_appendSteps | ModuleCall_deploymentFlowchart_moveStep | ModuleCall_deploymentFlowchart_moveSubstep | ModuleCall_deploymentFlowchart_read | ModuleCall_deploymentFlowchart_removeLane | ModuleCall_deploymentFlowchart_removeStep | ModuleCall_deploymentFlowchart_removeSubstep | ModuleCall_deploymentFlowchart_setExpanded | ModuleCall_deploymentFlowchart_setLaneForStep | ModuleSet_deploymentFlowchart | ModuleCall_distributionFit_read | ModuleSet_distributionFit | ModuleCall_dmaicCalendar_addEvent | ModuleCall_dmaicCalendar_read | ModuleCall_dmaicCalendar_removeEvent | ModuleCall_dmaicCalendar_updateEvent | ModuleSet_dmaicCalendar | ModuleCall_doeAdvisor_answer | ModuleCall_doeAdvisor_back | ModuleCall_doeAdvisor_read | ModuleCall_doeAdvisor_restart | ModuleSet_doeAdvisor | ModuleCall_doePlanner_addFactor | ModuleCall_doePlanner_addForbiddenVertex | ModuleCall_doePlanner_addResponse | ModuleCall_doePlanner_applyRecommendation | ModuleCall_doePlanner_completePhase | ModuleCall_doePlanner_discardPreviewEdits | ModuleCall_doePlanner_forbidRun | ModuleCall_doePlanner_insertLevel | ModuleCall_doePlanner_newPhase | ModuleCall_doePlanner_read | ModuleCall_doePlanner_regenerate | ModuleCall_doePlanner_removeFactor | ModuleCall_doePlanner_removeForbiddenVertex | ModuleCall_doePlanner_removeLevel | ModuleCall_doePlanner_removeResponse | ModuleCall_doePlanner_reshuffle | ModuleCall_doePlanner_selectDesignType | ModuleCall_doePlanner_selectPB | ModuleCall_doePlanner_selectResolution | ModuleCall_doePlanner_selectTaguchi | ModuleCall_doePlanner_setAnalysisResponse | ModuleCall_doePlanner_setPreviewCell | ModuleCall_doePlanner_setPreviewCells | ModuleCall_doePlanner_setProjectMode | ModuleCall_doePlanner_setSourceWorksheet | ModuleCall_doePlanner_setTerm | ModuleCall_doePlanner_setTermGroup | ModuleCall_doePlanner_viewPhase | ModuleSet_doePlanner | ModuleCall_fiveWhy_addChild | ModuleCall_fiveWhy_addRoot | ModuleCall_fiveWhy_read | ModuleCall_fiveWhy_removeNode | ModuleCall_fiveWhy_setAnswer | ModuleSet_fiveWhy | ModuleCall_fmea_addRisk | ModuleCall_fmea_addRiskAction | ModuleCall_fmea_read | ModuleCall_fmea_removeRisk | ModuleCall_fmea_removeRiskAction | ModuleCall_fmea_resetScales | ModuleCall_fmea_setActionValue | ModuleCall_fmea_setRiskValue | ModuleCall_fmea_setScaleValue | ModuleCall_fmea_sortByPriority | ModuleSet_fmea | ModuleCall_gageRunChart_read | ModuleSet_gageRunChart | ModuleCall_glmRegression_read | ModuleCall_glmRegression_setAlpha | ModuleCall_glmRegression_setConfLevel | ModuleSet_glmRegression | ModuleCall_heatmap_read | ModuleSet_heatmap | ModuleCall_histogram_clearLegacySeries | ModuleCall_histogram_read | ModuleCall_histogram_setBinMode | ModuleSet_histogram | ModuleCall_hypothesisTest_read | ModuleCall_hypothesisTest_setCategory | ModuleCall_hypothesisTest_setTestType | ModuleSet_hypothesisTest | ModuleCall_individualValuePlot_read | ModuleSet_individualValuePlot | ModuleCall_ishikawa_addExperiment | ModuleCall_ishikawa_addExpert | ModuleCall_ishikawa_addFact | ModuleCall_ishikawa_addRow | ModuleCall_ishikawa_addSubRow | ModuleCall_ishikawa_loadSnapshot | ModuleCall_ishikawa_moveExperimentBefore | ModuleCall_ishikawa_moveFactBefore | ModuleCall_ishikawa_moveRowBefore | ModuleCall_ishikawa_read | ModuleCall_ishikawa_removeExperiment | ModuleCall_ishikawa_removeExpert | ModuleCall_ishikawa_removeFact | ModuleCall_ishikawa_removeImage | ModuleCall_ishikawa_removeRow | ModuleCall_ishikawa_removeSnapshot | ModuleCall_ishikawa_renameExpert | ModuleCall_ishikawa_setCauseExperiments | ModuleCall_ishikawa_setExperimentField | ModuleCall_ishikawa_setExperimentHypotheses | ModuleCall_ishikawa_setFactField | ModuleCall_ishikawa_setImageCaption | ModuleCall_ishikawa_setRating | ModuleCall_ishikawa_setRowField | ModuleSet_ishikawa | ModuleCall_kano_addRespondent | ModuleCall_kano_read | ModuleCall_kano_removeItem | ModuleCall_kano_removeRespondent | ModuleCall_kano_renameRespondent | ModuleCall_kano_setAnswer | ModuleCall_kano_setItems | ModuleCall_kano_setSourceLevel | ModuleCall_kano_setSourceTree | ModuleCall_kano_syncItems | ModuleSet_kano | ModuleCall_lessonsLearned_addAction | ModuleCall_lessonsLearned_addLesson | ModuleCall_lessonsLearned_importLessons | ModuleCall_lessonsLearned_read | ModuleCall_lessonsLearned_removeAction | ModuleCall_lessonsLearned_removeLesson | ModuleCall_lessonsLearned_setActionDone | ModuleCall_lessonsLearned_updateLesson | ModuleSet_lessonsLearned | ModuleCall_makigami_addMudaCategory | ModuleCall_makigami_addRole | ModuleCall_makigami_addStep | ModuleCall_makigami_addTimeUnit | ModuleCall_makigami_moveRole | ModuleCall_makigami_moveStep | ModuleCall_makigami_normalizeStepTime | ModuleCall_makigami_read | ModuleCall_makigami_removeMudaCategory | ModuleCall_makigami_removeRole | ModuleCall_makigami_removeStep | ModuleCall_makigami_removeTimeUnit | ModuleCall_makigami_resetSettingsToDefaults | ModuleCall_makigami_setMuda | ModuleCall_makigami_setMudaCategory | ModuleCall_makigami_setParticipation | ModuleCall_makigami_setRoleLabel | ModuleCall_makigami_setStepDescription | ModuleCall_makigami_setStepNotes | ModuleCall_makigami_setStepProcessTime | ModuleCall_makigami_setStepTitle | ModuleCall_makigami_setStepWaitTime | ModuleCall_makigami_setTimeUnit | ModuleSet_makigami | ModuleCall_modelDataGenerator_addFactor | ModuleCall_modelDataGenerator_read | ModuleCall_modelDataGenerator_removeFactor | ModuleCall_modelDataGenerator_setBeta | ModuleCall_modelDataGenerator_setFactor | ModuleSet_modelDataGenerator | ModuleCall_morphologicalBox_addConcept | ModuleCall_morphologicalBox_addOption | ModuleCall_morphologicalBox_addParameter | ModuleCall_morphologicalBox_read | ModuleCall_morphologicalBox_removeConcept | ModuleCall_morphologicalBox_removeOption | ModuleCall_morphologicalBox_removeParameter | ModuleCall_morphologicalBox_setConceptName | ModuleCall_morphologicalBox_setConceptPick | ModuleCall_morphologicalBox_setConflict | ModuleCall_morphologicalBox_setOptionLabel | ModuleCall_morphologicalBox_setParameterName | ModuleSet_morphologicalBox | ModuleCall_mosaic_read | ModuleSet_mosaic | ModuleCall_msaTyp1_read | ModuleSet_msaTyp1 | ModuleCall_msaTyp2_read | ModuleSet_msaTyp2 | ModuleCall_msaTyp4_read | ModuleSet_msaTyp4 | ModuleCall_msaTyp5_read | ModuleSet_msaTyp5 | ModuleCall_msaTyp6_adoptTyp1 | ModuleCall_msaTyp6_read | ModuleCall_msaTyp6_toggleRule | ModuleSet_msaTyp6 | ModuleCall_multiVari_addFactor | ModuleCall_multiVari_moveFactor | ModuleCall_multiVari_read | ModuleCall_multiVari_removeFactor | ModuleCall_multiVari_setFactorColumn | ModuleSet_multiVari | ModuleCall_multivariateControlChart_read | ModuleSet_multivariateControlChart | ModuleCall_opportunityFlowchart_addStep | ModuleCall_opportunityFlowchart_addSubstep | ModuleCall_opportunityFlowchart_appendSteps | ModuleCall_opportunityFlowchart_moveStep | ModuleCall_opportunityFlowchart_moveSubstep | ModuleCall_opportunityFlowchart_read | ModuleCall_opportunityFlowchart_removeStep | ModuleCall_opportunityFlowchart_removeSubstep | ModuleCall_opportunityFlowchart_setExpanded | ModuleCall_opportunityFlowchart_setSide | ModuleSet_opportunityFlowchart | ModuleCall_outlierTest_read | ModuleCall_outlierTest_toggleMethod | ModuleSet_outlierTest | ModuleCall_pairwiseComparison_addCriterion | ModuleCall_pairwiseComparison_chooseLeft | ModuleCall_pairwiseComparison_chooseRight | ModuleCall_pairwiseComparison_cycleCell | ModuleCall_pairwiseComparison_read | ModuleCall_pairwiseComparison_removeCriterion | ModuleCall_pairwiseComparison_startComparison | ModuleCall_pairwiseComparison_tieCurrent | ModuleSet_pairwiseComparison | ModuleCall_pareto_read | ModuleSet_pareto | ModuleCall_pieChart_read | ModuleSet_pieChart | ModuleCall_probabilityPlot_clearLegacySeries | ModuleCall_probabilityPlot_read | ModuleSet_probabilityPlot | ModuleCall_processCapability_clearEmbedded | ModuleCall_processCapability_read | ModuleSet_processCapability | ModuleCall_processMap_addIO | ModuleCall_processMap_addLoopStep | ModuleCall_processMap_addStep | ModuleCall_processMap_addSubstep | ModuleCall_processMap_appendSteps | ModuleCall_processMap_cycleInputType | ModuleCall_processMap_cycleValueType | ModuleCall_processMap_moveIO | ModuleCall_processMap_moveStep | ModuleCall_processMap_moveSubstep | ModuleCall_processMap_read | ModuleCall_processMap_removeIO | ModuleCall_processMap_removeLoop | ModuleCall_processMap_removeLoopStep | ModuleCall_processMap_removeStep | ModuleCall_processMap_removeSubstep | ModuleCall_processMap_setExpanded | ModuleCall_processMap_setLoop | ModuleCall_processMap_setLoopTarget | ModuleSet_processMap | ModuleCall_projectCharter_addGoal | ModuleCall_projectCharter_addOrgNode | ModuleCall_projectCharter_moveGoal | ModuleCall_projectCharter_moveOrgNode | ModuleCall_projectCharter_read | ModuleCall_projectCharter_removeGoal | ModuleCall_projectCharter_removeOrgNode | ModuleCall_projectCharter_setOrgNodeBorderWidth | ModuleCall_projectCharter_setOrgNodeStyle | ModuleCall_projectCharter_updateOrgNode | ModuleSet_projectCharter | ModuleCall_raciMatrix_addActivity | ModuleCall_raciMatrix_addStakeholder | ModuleCall_raciMatrix_cycleRole | ModuleCall_raciMatrix_moveActivity | ModuleCall_raciMatrix_read | ModuleCall_raciMatrix_removeActivity | ModuleCall_raciMatrix_removeStakeholder | ModuleCall_raciMatrix_renameActivity | ModuleCall_raciMatrix_renameStakeholder | ModuleCall_raciMatrix_setRole | ModuleSet_raciMatrix | ModuleCall_randomGenerator_addAttribute | ModuleCall_randomGenerator_read | ModuleCall_randomGenerator_removeAttribute | ModuleCall_randomGenerator_setAttribute | ModuleSet_randomGenerator | ModuleCall_rareEventChart_read | ModuleSet_rareEventChart | ModuleCall_regression_importExperiment | ModuleCall_regression_read | ModuleCall_regression_releaseImport | ModuleCall_regression_setTerm | ModuleSet_regression | ModuleCall_resampling_read | ModuleCall_resampling_rollSeed | ModuleCall_resampling_setMode | ModuleSet_resampling | ModuleCall_responseOptimization_read | ModuleCall_responseOptimization_setSpec | ModuleSet_responseOptimization | ModuleCall_restApi_addEndpoint | ModuleCall_restApi_addHeader | ModuleCall_restApi_addMapping | ModuleCall_restApi_read | ModuleCall_restApi_removeEndpoint | ModuleCall_restApi_removeHeader | ModuleCall_restApi_removeMapping | ModuleCall_restApi_renameEndpoint | ModuleCall_restApi_setHeader | ModuleCall_restApi_setMapping | ModuleSet_restApi | ModuleCall_runChart_read | ModuleSet_runChart | ModuleCall_sampleSize_read | ModuleSet_sampleSize | ModuleCall_shortRunChart_read | ModuleSet_shortRunChart | ModuleCall_sipoc_addItem | ModuleCall_sipoc_moveItem | ModuleCall_sipoc_read | ModuleCall_sipoc_removeItem | ModuleCall_sipoc_setItem | ModuleSet_sipoc | ModuleCall_stakeholderAnalysis_addStakeholder | ModuleCall_stakeholderAnalysis_read | ModuleCall_stakeholderAnalysis_removeStakeholder | ModuleCall_stakeholderAnalysis_updateStakeholder | ModuleSet_stakeholderAnalysis | ModuleCall_surveyBuilder_addItem | ModuleCall_surveyBuilder_addQuestion | ModuleCall_surveyBuilder_addRecipient | ModuleCall_surveyBuilder_addSection | ModuleCall_surveyBuilder_changeQuestionType | ModuleCall_surveyBuilder_importResponse | ModuleCall_surveyBuilder_markExported | ModuleCall_surveyBuilder_markSent | ModuleCall_surveyBuilder_markVocTaken | ModuleCall_surveyBuilder_moveItem | ModuleCall_surveyBuilder_moveQuestion | ModuleCall_surveyBuilder_moveSection | ModuleCall_surveyBuilder_read | ModuleCall_surveyBuilder_removeItem | ModuleCall_surveyBuilder_removeQuestion | ModuleCall_surveyBuilder_removeRecipient | ModuleCall_surveyBuilder_removeResponse | ModuleCall_surveyBuilder_removeSection | ModuleCall_surveyBuilder_setAnonymous | ModuleCall_surveyBuilder_setConditions | ModuleCall_surveyBuilder_setFilter | ModuleCall_surveyBuilder_setGroupBy | ModuleCall_surveyBuilder_setHeader | ModuleCall_surveyBuilder_setItemField | ModuleCall_surveyBuilder_setKanoTarget | ModuleCall_surveyBuilder_setKanoTransfer | ModuleCall_surveyBuilder_setQuestionField | ModuleCall_surveyBuilder_setQuestionFlag | ModuleCall_surveyBuilder_setRecipientField | ModuleCall_surveyBuilder_setSectionField | ModuleCall_surveyBuilder_setSurveyLanguage | ModuleSet_surveyBuilder | ModuleCall_timeWeightedChart_read | ModuleSet_timeWeightedChart | ModuleCall_todo_addTodo | ModuleCall_todo_moveTodo | ModuleCall_todo_read | ModuleCall_todo_removeTodo | ModuleCall_todo_setTodoCalendar | ModuleCall_todo_setTodoDue | ModuleCall_todo_setTodoOwner | ModuleCall_todo_setTodoStatus | ModuleCall_todo_setTodoText | ModuleCall_todo_updateTodo | ModuleSet_todo | ModuleCall_transformedImrChart_read | ModuleCall_transformedImrChart_setLambdaMode | ModuleSet_transformedImrChart | ModuleCall_triz9Windows_clearImage | ModuleCall_triz9Windows_read | ModuleCall_triz9Windows_setCellText | ModuleSet_triz9Windows | ModuleCall_trizContradictionMatrix_pickCell | ModuleCall_trizContradictionMatrix_read | ModuleCall_trizContradictionMatrix_swapParams | ModuleSet_trizContradictionMatrix | ModuleCall_trizEvolutionTrends_read | ModuleCall_trizEvolutionTrends_setTrendStage | ModuleSet_trizEvolutionTrends | ModuleCall_trizFunctionAnalysis_addComponent | ModuleCall_trizFunctionAnalysis_addFunction | ModuleCall_trizFunctionAnalysis_discardComponentIfEmpty | ModuleCall_trizFunctionAnalysis_moveComponent | ModuleCall_trizFunctionAnalysis_moveLabel | ModuleCall_trizFunctionAnalysis_read | ModuleCall_trizFunctionAnalysis_removeComponent | ModuleCall_trizFunctionAnalysis_removeFunction | ModuleCall_trizFunctionAnalysis_resetLayout | ModuleCall_trizFunctionAnalysis_setComponentKind | ModuleCall_trizFunctionAnalysis_setFunctionLevel | ModuleCall_trizFunctionAnalysis_setFunctionType | ModuleCall_trizFunctionAnalysis_setPairState | ModuleCall_trizFunctionAnalysis_swapDirection | ModuleSet_trizFunctionAnalysis | ModuleCall_trizIfr_read | ModuleSet_trizIfr | ModuleCall_trizPhysicalContradiction_read | ModuleCall_trizPhysicalContradiction_swap | ModuleSet_trizPhysicalContradiction | ModuleCall_trizResources_cycleStatus | ModuleCall_trizResources_read | ModuleCall_trizResources_setCellStatus | ModuleSet_trizResources | ModuleCall_trizSufield_read | ModuleCall_trizSufield_setExpandedClasses | ModuleCall_trizSufield_setStandardNote | ModuleCall_trizSufield_setStandardSelected | ModuleSet_trizSufield | ModuleCall_unitConverter_read | ModuleCall_unitConverter_selectCategory | ModuleCall_unitConverter_setFromUnit | ModuleCall_unitConverter_swapTimezones | ModuleCall_unitConverter_swapUnits | ModuleCall_unitConverter_tzSetNow | ModuleSet_unitConverter | ModuleCall_vocCtxTree_addDriver | ModuleCall_vocCtxTree_addNeed | ModuleCall_vocCtxTree_addRequirement | ModuleCall_vocCtxTree_addVoc | ModuleCall_vocCtxTree_read | ModuleCall_vocCtxTree_removeDriver | ModuleCall_vocCtxTree_removeNeed | ModuleCall_vocCtxTree_removeReq | ModuleCall_vocCtxTree_removeVoc | ModuleCall_vocCtxTree_reorderNodes | ModuleCall_vocCtxTree_updateDriver | ModuleCall_vocCtxTree_updateNeed | ModuleCall_vocCtxTree_updateRequirement | ModuleCall_vocCtxTree_updateVoc | ModuleSet_vocCtxTree | ModuleCall_worksheet_addColumn | ModuleCall_worksheet_addRows | ModuleCall_worksheet_addSheet | ModuleCall_worksheet_clearRange | ModuleCall_worksheet_duplicateSheet | ModuleCall_worksheet_fillRange | ModuleCall_worksheet_importCsv | ModuleCall_worksheet_insertSheetBefore | ModuleCall_worksheet_moveCells | ModuleCall_worksheet_moveColumn | ModuleCall_worksheet_moveRow | ModuleCall_worksheet_pasteBlock | ModuleCall_worksheet_read | ModuleCall_worksheet_removeColumn | ModuleCall_worksheet_removeRows | ModuleCall_worksheet_removeSheet | ModuleCall_worksheet_renameColumn | ModuleCall_worksheet_renameSheet | ModuleCall_worksheet_setCells | ModuleCall_worksheet_setColumnFormat | ModuleCall_worksheet_setColumnMeta | ModuleCall_worksheet_setColumnRole | ModuleCall_worksheet_setColumnType | ModuleCall_worksheet_setFormula | ModuleCall_worksheet_sortRows | ModuleCall_worksheet_writeColumns | ModuleSet_worksheet | ModuleCall_xyPlot_clearLegacySeries | ModuleCall_xyPlot_read | ModuleCall_xyPlot_setErrorBars | ModuleSet_xyPlot | { op: 'module.add', id?: string, module: 'activity-flowchart'|'attribute-control-chart'|'attribute-test'|'bar'|'boxplot'|'calculator'|'ce-matrix'|'chart-suggestion'|'contour-plot'|'control-chart'|'correlation'|'data-import'|'data-transformation'|'deployment-flowchart'|'distribution-fit'|'dmaic-calendar'|'doe-advisor'|'doe-planner'|'five-why'|'fmea'|'gage-run-chart'|'glm-regression'|'heatmap'|'histogram'|'hypothesis-test'|'individual-value-plot'|'ishikawa'|'kano'|'lessons-learned'|'makigami'|'model-data-generator'|'morphological-box'|'mosaic'|'msa-typ1'|'msa-typ2'|'msa-typ4'|'msa-typ5'|'msa-typ6'|'multi-vari'|'multivariate-control-chart'|'opportunity-flowchart'|'outlier-test'|'pairwise-comparison'|'pareto'|'pie-chart'|'probability-plot'|'process-capability'|'process-map'|'project-charter'|'raci-matrix'|'random-generator'|'rare-event-chart'|'regression'|'resampling'|'response-optimization'|'rest-api'|'run-chart'|'sample-size'|'short-run-chart'|'sipoc'|'stakeholder-analysis'|'survey-builder'|'time-weighted-chart'|'todo'|'transformed-imr-chart'|'triz-9-windows'|'triz-contradiction-matrix'|'triz-evolution-trends'|'triz-function-analysis'|'triz-ifr'|'triz-physical-contradiction'|'triz-resources'|'triz-sufield'|'unit-converter'|'voc-ctx-tree'|'worksheet'|'xy-plot', phase?: string } | { op: 'module.remove', id?: string, instance: string }} ModuleAction
+ * @typedef {ModuleCall_activityFlowchart_addStep | ModuleCall_activityFlowchart_addSubstep | ModuleCall_activityFlowchart_appendSteps | ModuleCall_activityFlowchart_moveStep | ModuleCall_activityFlowchart_moveSubstep | ModuleCall_activityFlowchart_read | ModuleCall_activityFlowchart_removeStep | ModuleCall_activityFlowchart_removeSubstep | ModuleCall_activityFlowchart_setDecisionTarget | ModuleCall_activityFlowchart_setExpanded | ModuleCall_activityFlowchart_setStepBand | ModuleSet_activityFlowchart | ModuleCall_attributeControlChart_read | ModuleCall_attributeControlChart_toggleRule | ModuleSet_attributeControlChart | ModuleCall_attributeTest_addCol | ModuleCall_attributeTest_addRow | ModuleCall_attributeTest_checkEquivalence | ModuleCall_attributeTest_read | ModuleCall_attributeTest_removeCol | ModuleCall_attributeTest_removeRow | ModuleCall_attributeTest_setPairCell | ModuleCall_attributeTest_setTableCell | ModuleCall_attributeTest_setTableColName | ModuleCall_attributeTest_setTableRowName | ModuleSet_attributeTest | ModuleCall_bar_read | ModuleSet_bar | ModuleCall_boxplot_read | ModuleSet_boxplot | ModuleCall_calculator_addData | ModuleCall_calculator_addDataValue | ModuleCall_calculator_addSSData | ModuleCall_calculator_addSSDataValue | ModuleCall_calculator_backspace | ModuleCall_calculator_calcSS | ModuleCall_calculator_calcStat | ModuleCall_calculator_calculate | ModuleCall_calculator_clear | ModuleCall_calculator_clearData | ModuleCall_calculator_clearSSData | ModuleCall_calculator_inputFn | ModuleCall_calculator_inputText | ModuleCall_calculator_memRecall | ModuleCall_calculator_memStore | ModuleCall_calculator_read | ModuleCall_calculator_removeLast | ModuleCall_calculator_removeLastSS | ModuleCall_calculator_switchMode | ModuleSet_calculator | ModuleCall_ceMatrix_addInput | ModuleCall_ceMatrix_addOutput | ModuleCall_ceMatrix_read | ModuleCall_ceMatrix_removeInput | ModuleCall_ceMatrix_removeOutput | ModuleCall_ceMatrix_setInputName | ModuleCall_ceMatrix_setOutputName | ModuleCall_ceMatrix_setScore | ModuleCall_ceMatrix_setWeight | ModuleSet_ceMatrix | ModuleCall_chartSuggestion_read | ModuleSet_chartSuggestion | ModuleCall_contourPlot_read | ModuleSet_contourPlot | ModuleCall_controlChart_read | ModuleCall_controlChart_removeAnnotation | ModuleCall_controlChart_setChartType | ModuleCall_controlChart_toggleRule | ModuleSet_controlChart | ModuleCall_correlation_read | ModuleSet_correlation | ModuleCall_dataImport_applyPreset | ModuleCall_dataImport_read | ModuleSet_dataImport | ModuleCall_dataTransformation_read | ModuleSet_dataTransformation | ModuleCall_deploymentFlowchart_addLane | ModuleCall_deploymentFlowchart_addStep | ModuleCall_deploymentFlowchart_addSubstep | ModuleCall_deploymentFlowchart_appendSteps | ModuleCall_deploymentFlowchart_moveStep | ModuleCall_deploymentFlowchart_moveSubstep | ModuleCall_deploymentFlowchart_read | ModuleCall_deploymentFlowchart_removeLane | ModuleCall_deploymentFlowchart_removeStep | ModuleCall_deploymentFlowchart_removeSubstep | ModuleCall_deploymentFlowchart_setExpanded | ModuleCall_deploymentFlowchart_setLaneForStep | ModuleSet_deploymentFlowchart | ModuleCall_distributionFit_read | ModuleSet_distributionFit | ModuleCall_dmaicCalendar_addEvent | ModuleCall_dmaicCalendar_read | ModuleCall_dmaicCalendar_removeEvent | ModuleCall_dmaicCalendar_updateEvent | ModuleSet_dmaicCalendar | ModuleCall_doeAdvisor_answer | ModuleCall_doeAdvisor_back | ModuleCall_doeAdvisor_read | ModuleCall_doeAdvisor_restart | ModuleCall_doePlanner_addFactor | ModuleCall_doePlanner_addForbiddenVertex | ModuleCall_doePlanner_addResponse | ModuleCall_doePlanner_applyRecommendation | ModuleCall_doePlanner_completePhase | ModuleCall_doePlanner_discardPreviewEdits | ModuleCall_doePlanner_forbidRun | ModuleCall_doePlanner_insertLevel | ModuleCall_doePlanner_newPhase | ModuleCall_doePlanner_read | ModuleCall_doePlanner_regenerate | ModuleCall_doePlanner_removeFactor | ModuleCall_doePlanner_removeForbiddenVertex | ModuleCall_doePlanner_removeLevel | ModuleCall_doePlanner_removeResponse | ModuleCall_doePlanner_reshuffle | ModuleCall_doePlanner_selectDesignType | ModuleCall_doePlanner_selectPB | ModuleCall_doePlanner_selectResolution | ModuleCall_doePlanner_selectTaguchi | ModuleCall_doePlanner_setAnalysisResponse | ModuleCall_doePlanner_setPreviewCell | ModuleCall_doePlanner_setPreviewCells | ModuleCall_doePlanner_setProjectMode | ModuleCall_doePlanner_setSourceWorksheet | ModuleCall_doePlanner_setTerm | ModuleCall_doePlanner_setTermGroup | ModuleCall_doePlanner_viewPhase | ModuleSet_doePlanner | ModuleCall_fiveWhy_addChild | ModuleCall_fiveWhy_addRoot | ModuleCall_fiveWhy_read | ModuleCall_fiveWhy_removeNode | ModuleCall_fiveWhy_setAnswer | ModuleSet_fiveWhy | ModuleCall_fmea_addRisk | ModuleCall_fmea_addRiskAction | ModuleCall_fmea_read | ModuleCall_fmea_removeRisk | ModuleCall_fmea_removeRiskAction | ModuleCall_fmea_resetScales | ModuleCall_fmea_setActionValue | ModuleCall_fmea_setRiskValue | ModuleCall_fmea_setScaleValue | ModuleCall_fmea_sortByPriority | ModuleSet_fmea | ModuleCall_gageRunChart_read | ModuleSet_gageRunChart | ModuleCall_glmRegression_read | ModuleCall_glmRegression_setAlpha | ModuleCall_glmRegression_setConfLevel | ModuleSet_glmRegression | ModuleCall_heatmap_read | ModuleSet_heatmap | ModuleCall_histogram_clearLegacySeries | ModuleCall_histogram_read | ModuleCall_histogram_setBinMode | ModuleSet_histogram | ModuleCall_hypothesisTest_read | ModuleCall_hypothesisTest_setCategory | ModuleCall_hypothesisTest_setTestType | ModuleSet_hypothesisTest | ModuleCall_individualValuePlot_read | ModuleSet_individualValuePlot | ModuleCall_ishikawa_addExperiment | ModuleCall_ishikawa_addExpert | ModuleCall_ishikawa_addFact | ModuleCall_ishikawa_addRow | ModuleCall_ishikawa_addSubRow | ModuleCall_ishikawa_loadSnapshot | ModuleCall_ishikawa_moveExperimentBefore | ModuleCall_ishikawa_moveFactBefore | ModuleCall_ishikawa_moveRowBefore | ModuleCall_ishikawa_read | ModuleCall_ishikawa_removeExperiment | ModuleCall_ishikawa_removeExpert | ModuleCall_ishikawa_removeFact | ModuleCall_ishikawa_removeImage | ModuleCall_ishikawa_removeRow | ModuleCall_ishikawa_removeSnapshot | ModuleCall_ishikawa_renameExpert | ModuleCall_ishikawa_setCauseExperiments | ModuleCall_ishikawa_setExperimentField | ModuleCall_ishikawa_setExperimentHypotheses | ModuleCall_ishikawa_setFactField | ModuleCall_ishikawa_setImageCaption | ModuleCall_ishikawa_setRating | ModuleCall_ishikawa_setRowField | ModuleSet_ishikawa | ModuleCall_kano_addRespondent | ModuleCall_kano_read | ModuleCall_kano_removeItem | ModuleCall_kano_removeRespondent | ModuleCall_kano_renameRespondent | ModuleCall_kano_setAnswer | ModuleCall_kano_setItems | ModuleCall_kano_setSourceLevel | ModuleCall_kano_setSourceTree | ModuleCall_kano_syncItems | ModuleSet_kano | ModuleCall_lessonsLearned_addAction | ModuleCall_lessonsLearned_addLesson | ModuleCall_lessonsLearned_importLessons | ModuleCall_lessonsLearned_read | ModuleCall_lessonsLearned_removeAction | ModuleCall_lessonsLearned_removeLesson | ModuleCall_lessonsLearned_setActionDone | ModuleCall_lessonsLearned_updateLesson | ModuleCall_makigami_addMudaCategory | ModuleCall_makigami_addRole | ModuleCall_makigami_addStep | ModuleCall_makigami_addTimeUnit | ModuleCall_makigami_moveRole | ModuleCall_makigami_moveStep | ModuleCall_makigami_normalizeStepTime | ModuleCall_makigami_read | ModuleCall_makigami_removeMudaCategory | ModuleCall_makigami_removeRole | ModuleCall_makigami_removeStep | ModuleCall_makigami_removeTimeUnit | ModuleCall_makigami_resetSettingsToDefaults | ModuleCall_makigami_setMuda | ModuleCall_makigami_setMudaCategory | ModuleCall_makigami_setParticipation | ModuleCall_makigami_setRoleLabel | ModuleCall_makigami_setStepDescription | ModuleCall_makigami_setStepNotes | ModuleCall_makigami_setStepProcessTime | ModuleCall_makigami_setStepTitle | ModuleCall_makigami_setStepWaitTime | ModuleCall_makigami_setTimeUnit | ModuleSet_makigami | ModuleCall_modelDataGenerator_addFactor | ModuleCall_modelDataGenerator_read | ModuleCall_modelDataGenerator_removeFactor | ModuleCall_modelDataGenerator_setBeta | ModuleCall_modelDataGenerator_setFactor | ModuleSet_modelDataGenerator | ModuleCall_morphologicalBox_addConcept | ModuleCall_morphologicalBox_addOption | ModuleCall_morphologicalBox_addParameter | ModuleCall_morphologicalBox_read | ModuleCall_morphologicalBox_removeConcept | ModuleCall_morphologicalBox_removeOption | ModuleCall_morphologicalBox_removeParameter | ModuleCall_morphologicalBox_setConceptName | ModuleCall_morphologicalBox_setConceptPick | ModuleCall_morphologicalBox_setConflict | ModuleCall_morphologicalBox_setOptionLabel | ModuleCall_morphologicalBox_setParameterName | ModuleSet_morphologicalBox | ModuleCall_mosaic_read | ModuleSet_mosaic | ModuleCall_msaTyp1_read | ModuleSet_msaTyp1 | ModuleCall_msaTyp2_read | ModuleSet_msaTyp2 | ModuleCall_msaTyp4_read | ModuleSet_msaTyp4 | ModuleCall_msaTyp5_read | ModuleSet_msaTyp5 | ModuleCall_msaTyp6_adoptTyp1 | ModuleCall_msaTyp6_read | ModuleCall_msaTyp6_toggleRule | ModuleSet_msaTyp6 | ModuleCall_multiVari_addFactor | ModuleCall_multiVari_moveFactor | ModuleCall_multiVari_read | ModuleCall_multiVari_removeFactor | ModuleCall_multiVari_setFactorColumn | ModuleSet_multiVari | ModuleCall_multivariateControlChart_read | ModuleSet_multivariateControlChart | ModuleCall_opportunityFlowchart_addStep | ModuleCall_opportunityFlowchart_addSubstep | ModuleCall_opportunityFlowchart_appendSteps | ModuleCall_opportunityFlowchart_moveStep | ModuleCall_opportunityFlowchart_moveSubstep | ModuleCall_opportunityFlowchart_read | ModuleCall_opportunityFlowchart_removeStep | ModuleCall_opportunityFlowchart_removeSubstep | ModuleCall_opportunityFlowchart_setExpanded | ModuleCall_opportunityFlowchart_setSide | ModuleSet_opportunityFlowchart | ModuleCall_outlierTest_read | ModuleCall_outlierTest_toggleMethod | ModuleSet_outlierTest | ModuleCall_pairwiseComparison_addCriterion | ModuleCall_pairwiseComparison_chooseLeft | ModuleCall_pairwiseComparison_chooseRight | ModuleCall_pairwiseComparison_cycleCell | ModuleCall_pairwiseComparison_read | ModuleCall_pairwiseComparison_removeCriterion | ModuleCall_pairwiseComparison_startComparison | ModuleCall_pairwiseComparison_tieCurrent | ModuleCall_pareto_read | ModuleSet_pareto | ModuleCall_pieChart_read | ModuleSet_pieChart | ModuleCall_probabilityPlot_clearLegacySeries | ModuleCall_probabilityPlot_read | ModuleSet_probabilityPlot | ModuleCall_processCapability_clearEmbedded | ModuleCall_processCapability_read | ModuleSet_processCapability | ModuleCall_processMap_addIO | ModuleCall_processMap_addLoopStep | ModuleCall_processMap_addStep | ModuleCall_processMap_addSubstep | ModuleCall_processMap_appendSteps | ModuleCall_processMap_cycleInputType | ModuleCall_processMap_cycleValueType | ModuleCall_processMap_moveIO | ModuleCall_processMap_moveStep | ModuleCall_processMap_moveSubstep | ModuleCall_processMap_read | ModuleCall_processMap_removeIO | ModuleCall_processMap_removeLoop | ModuleCall_processMap_removeLoopStep | ModuleCall_processMap_removeStep | ModuleCall_processMap_removeSubstep | ModuleCall_processMap_setExpanded | ModuleCall_processMap_setLoop | ModuleCall_processMap_setLoopTarget | ModuleSet_processMap | ModuleCall_projectCharter_addGoal | ModuleCall_projectCharter_addOrgNode | ModuleCall_projectCharter_moveGoal | ModuleCall_projectCharter_moveOrgNode | ModuleCall_projectCharter_read | ModuleCall_projectCharter_removeGoal | ModuleCall_projectCharter_removeOrgNode | ModuleCall_projectCharter_setOrgNodeBorderWidth | ModuleCall_projectCharter_setOrgNodeStyle | ModuleCall_projectCharter_updateOrgNode | ModuleSet_projectCharter | ModuleCall_raciMatrix_addActivity | ModuleCall_raciMatrix_addStakeholder | ModuleCall_raciMatrix_cycleRole | ModuleCall_raciMatrix_moveActivity | ModuleCall_raciMatrix_read | ModuleCall_raciMatrix_removeActivity | ModuleCall_raciMatrix_removeStakeholder | ModuleCall_raciMatrix_renameActivity | ModuleCall_raciMatrix_renameStakeholder | ModuleCall_raciMatrix_setRole | ModuleSet_raciMatrix | ModuleCall_randomGenerator_addAttribute | ModuleCall_randomGenerator_read | ModuleCall_randomGenerator_removeAttribute | ModuleCall_randomGenerator_setAttribute | ModuleSet_randomGenerator | ModuleCall_rareEventChart_read | ModuleSet_rareEventChart | ModuleCall_regression_importExperiment | ModuleCall_regression_read | ModuleCall_regression_releaseImport | ModuleCall_regression_setTerm | ModuleSet_regression | ModuleCall_resampling_read | ModuleCall_resampling_rollSeed | ModuleCall_resampling_setMode | ModuleSet_resampling | ModuleCall_responseOptimization_read | ModuleCall_responseOptimization_setSpec | ModuleSet_responseOptimization | ModuleCall_restApi_addEndpoint | ModuleCall_restApi_addHeader | ModuleCall_restApi_addMapping | ModuleCall_restApi_read | ModuleCall_restApi_removeEndpoint | ModuleCall_restApi_removeHeader | ModuleCall_restApi_removeMapping | ModuleCall_restApi_renameEndpoint | ModuleCall_restApi_setHeader | ModuleCall_restApi_setMapping | ModuleSet_restApi | ModuleCall_runChart_read | ModuleSet_runChart | ModuleCall_sampleSize_read | ModuleSet_sampleSize | ModuleCall_shortRunChart_read | ModuleSet_shortRunChart | ModuleCall_sipoc_addItem | ModuleCall_sipoc_moveItem | ModuleCall_sipoc_read | ModuleCall_sipoc_removeItem | ModuleCall_sipoc_setItem | ModuleSet_sipoc | ModuleCall_stakeholderAnalysis_addStakeholder | ModuleCall_stakeholderAnalysis_read | ModuleCall_stakeholderAnalysis_removeStakeholder | ModuleCall_stakeholderAnalysis_updateStakeholder | ModuleCall_surveyBuilder_addItem | ModuleCall_surveyBuilder_addQuestion | ModuleCall_surveyBuilder_addRecipient | ModuleCall_surveyBuilder_addSection | ModuleCall_surveyBuilder_changeQuestionType | ModuleCall_surveyBuilder_importResponse | ModuleCall_surveyBuilder_markExported | ModuleCall_surveyBuilder_markSent | ModuleCall_surveyBuilder_markVocTaken | ModuleCall_surveyBuilder_moveItem | ModuleCall_surveyBuilder_moveQuestion | ModuleCall_surveyBuilder_moveSection | ModuleCall_surveyBuilder_read | ModuleCall_surveyBuilder_removeItem | ModuleCall_surveyBuilder_removeQuestion | ModuleCall_surveyBuilder_removeRecipient | ModuleCall_surveyBuilder_removeResponse | ModuleCall_surveyBuilder_removeSection | ModuleCall_surveyBuilder_setAnonymous | ModuleCall_surveyBuilder_setConditions | ModuleCall_surveyBuilder_setFilter | ModuleCall_surveyBuilder_setGroupBy | ModuleCall_surveyBuilder_setHeader | ModuleCall_surveyBuilder_setItemField | ModuleCall_surveyBuilder_setKanoTarget | ModuleCall_surveyBuilder_setKanoTransfer | ModuleCall_surveyBuilder_setQuestionField | ModuleCall_surveyBuilder_setQuestionFlag | ModuleCall_surveyBuilder_setRecipientField | ModuleCall_surveyBuilder_setSectionField | ModuleCall_surveyBuilder_setSurveyLanguage | ModuleSet_surveyBuilder | ModuleCall_timeWeightedChart_read | ModuleSet_timeWeightedChart | ModuleCall_todo_addTodo | ModuleCall_todo_moveTodo | ModuleCall_todo_read | ModuleCall_todo_removeTodo | ModuleCall_todo_setTodoCalendar | ModuleCall_todo_setTodoDue | ModuleCall_todo_setTodoOwner | ModuleCall_todo_setTodoStatus | ModuleCall_todo_setTodoText | ModuleCall_todo_updateTodo | ModuleSet_todo | ModuleCall_transformedImrChart_read | ModuleCall_transformedImrChart_setLambdaMode | ModuleSet_transformedImrChart | ModuleCall_triz9Windows_clearImage | ModuleCall_triz9Windows_read | ModuleCall_triz9Windows_setCellText | ModuleSet_triz9Windows | ModuleCall_trizContradictionMatrix_pickCell | ModuleCall_trizContradictionMatrix_read | ModuleCall_trizContradictionMatrix_swapParams | ModuleSet_trizContradictionMatrix | ModuleCall_trizEvolutionTrends_read | ModuleCall_trizEvolutionTrends_setTrendStage | ModuleSet_trizEvolutionTrends | ModuleCall_trizFunctionAnalysis_addComponent | ModuleCall_trizFunctionAnalysis_addFunction | ModuleCall_trizFunctionAnalysis_discardComponentIfEmpty | ModuleCall_trizFunctionAnalysis_moveComponent | ModuleCall_trizFunctionAnalysis_moveLabel | ModuleCall_trizFunctionAnalysis_read | ModuleCall_trizFunctionAnalysis_removeComponent | ModuleCall_trizFunctionAnalysis_removeFunction | ModuleCall_trizFunctionAnalysis_resetLayout | ModuleCall_trizFunctionAnalysis_setComponentKind | ModuleCall_trizFunctionAnalysis_setFunctionLevel | ModuleCall_trizFunctionAnalysis_setFunctionType | ModuleCall_trizFunctionAnalysis_setPairState | ModuleCall_trizFunctionAnalysis_swapDirection | ModuleSet_trizFunctionAnalysis | ModuleCall_trizIfr_read | ModuleSet_trizIfr | ModuleCall_trizPhysicalContradiction_read | ModuleCall_trizPhysicalContradiction_swap | ModuleSet_trizPhysicalContradiction | ModuleCall_trizResources_cycleStatus | ModuleCall_trizResources_read | ModuleCall_trizResources_setCellStatus | ModuleSet_trizResources | ModuleCall_trizSufield_read | ModuleCall_trizSufield_setExpandedClasses | ModuleCall_trizSufield_setStandardNote | ModuleCall_trizSufield_setStandardSelected | ModuleSet_trizSufield | ModuleCall_unitConverter_read | ModuleCall_unitConverter_selectCategory | ModuleCall_unitConverter_setFromUnit | ModuleCall_unitConverter_swapTimezones | ModuleCall_unitConverter_swapUnits | ModuleCall_unitConverter_tzSetNow | ModuleSet_unitConverter | ModuleCall_vocCtxTree_addDriver | ModuleCall_vocCtxTree_addNeed | ModuleCall_vocCtxTree_addRequirement | ModuleCall_vocCtxTree_addVoc | ModuleCall_vocCtxTree_read | ModuleCall_vocCtxTree_removeDriver | ModuleCall_vocCtxTree_removeNeed | ModuleCall_vocCtxTree_removeReq | ModuleCall_vocCtxTree_removeVoc | ModuleCall_vocCtxTree_reorderNodes | ModuleCall_vocCtxTree_updateDriver | ModuleCall_vocCtxTree_updateNeed | ModuleCall_vocCtxTree_updateRequirement | ModuleCall_vocCtxTree_updateVoc | ModuleSet_vocCtxTree | ModuleCall_worksheet_addColumn | ModuleCall_worksheet_addRows | ModuleCall_worksheet_addSheet | ModuleCall_worksheet_clearRange | ModuleCall_worksheet_duplicateSheet | ModuleCall_worksheet_fillRange | ModuleCall_worksheet_importCsv | ModuleCall_worksheet_insertSheetBefore | ModuleCall_worksheet_moveCells | ModuleCall_worksheet_moveColumn | ModuleCall_worksheet_moveRow | ModuleCall_worksheet_pasteBlock | ModuleCall_worksheet_read | ModuleCall_worksheet_removeColumn | ModuleCall_worksheet_removeRows | ModuleCall_worksheet_removeSheet | ModuleCall_worksheet_renameColumn | ModuleCall_worksheet_renameSheet | ModuleCall_worksheet_setCells | ModuleCall_worksheet_setColumnFormat | ModuleCall_worksheet_setColumnMeta | ModuleCall_worksheet_setColumnRole | ModuleCall_worksheet_setColumnType | ModuleCall_worksheet_setFormula | ModuleCall_worksheet_sortRows | ModuleCall_worksheet_writeColumns | ModuleCall_xyPlot_clearLegacySeries | ModuleCall_xyPlot_read | ModuleCall_xyPlot_setErrorBars | ModuleSet_xyPlot | { op: 'module.add', id?: string, module: 'activity-flowchart'|'attribute-control-chart'|'attribute-test'|'bar'|'boxplot'|'calculator'|'ce-matrix'|'chart-suggestion'|'contour-plot'|'control-chart'|'correlation'|'data-import'|'data-transformation'|'deployment-flowchart'|'distribution-fit'|'dmaic-calendar'|'doe-advisor'|'doe-planner'|'five-why'|'fmea'|'gage-run-chart'|'glm-regression'|'heatmap'|'histogram'|'hypothesis-test'|'individual-value-plot'|'ishikawa'|'kano'|'lessons-learned'|'makigami'|'model-data-generator'|'morphological-box'|'mosaic'|'msa-typ1'|'msa-typ2'|'msa-typ4'|'msa-typ5'|'msa-typ6'|'multi-vari'|'multivariate-control-chart'|'opportunity-flowchart'|'outlier-test'|'pairwise-comparison'|'pareto'|'pie-chart'|'probability-plot'|'process-capability'|'process-map'|'project-charter'|'raci-matrix'|'random-generator'|'rare-event-chart'|'regression'|'resampling'|'response-optimization'|'rest-api'|'run-chart'|'sample-size'|'short-run-chart'|'sipoc'|'stakeholder-analysis'|'survey-builder'|'time-weighted-chart'|'todo'|'transformed-imr-chart'|'triz-9-windows'|'triz-contradiction-matrix'|'triz-evolution-trends'|'triz-function-analysis'|'triz-ifr'|'triz-physical-contradiction'|'triz-resources'|'triz-sufield'|'unit-converter'|'voc-ctx-tree'|'worksheet'|'xy-plot', phase?: string } | { op: 'module.remove', id?: string, instance: string }} ModuleAction
  */
 
 /**

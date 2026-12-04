@@ -196,6 +196,8 @@ export function createOps(deps) {
           { available: Object.keys(entry.actions ?? {}).sort() });
       }
       const args = action.args ?? [];
+      // Was der Aufrufer als `param` zurückbekommen darf: seine eigenen Schlüssel und die erklärten.
+      const context = { moduleId: found.module, i18n, names: [...Object.keys(spec.keys ?? {}), ...Object.keys(args[0] ?? {})] };
       // Ohne Ansichtswechsel: `read` jeder Instanz und die Model-Kommandos
       // eines Schema-Moduls. Der Dienst verweist mit `needs_mount` an den
       // alten Weg (Altmodul mit eigenem `read()`). Viewmodel-Kommandos,
@@ -223,7 +225,7 @@ export function createOps(deps) {
               t('agent.errors.unknownMethod', { module: found.module, method: action.method }),
               { available: Object.keys(entry.actions ?? {}).sort() });
           }
-          if (err?.code !== 'needs_mount') return serviceError(t, action, action.method, err, { moduleId: found.module, i18n });
+          if (err?.code !== 'needs_mount') return serviceError(t, action, action.method, err, context);
         }
       }
       const viewmodel = await host.getViewmodel(action.instance);
@@ -241,7 +243,7 @@ export function createOps(deps) {
       // Schema-Kommandos (agent-schema.js) tragen `target`: das Model, das
       // Viewmodel oder `asyncTask` (Ablauf-Host, eigener Zweig darunter).
       // Die Fläche ruft das REAKTIVE Model des Viewmodels.
-      if (spec.target === 'asyncTask') return callAsyncTask(viewmodel, spec, action, found.module, entry, t, i18n);
+      if (spec.target === 'asyncTask') return callAsyncTask(viewmodel, spec, action, entry, t, context);
       const target = spec.target === 'model'
         ? { object: viewmodel.model, name: action.method }
         : callTarget(viewmodel, action.method);
@@ -274,7 +276,7 @@ export function createOps(deps) {
         const shown = action.method === 'read' ? stripPaths(value, entry.viewFields) : value;
         return callResult(action, shown);
       } catch (err) {
-        return callFailedError(t, action.method, err, { moduleId: found.module, i18n });
+        return callFailedError(t, action.method, err, context);
       }
     },
 
@@ -300,6 +302,7 @@ export function createOps(deps) {
         return axiError(ERRORS.CALL_FAILED, t('agent.errors.setNotSettable',
           { fields: closed.join(', '), settable: entry.settable.join(', ') }));
       }
+      const context = { moduleId: found.module, i18n, names: Object.keys(action.values ?? {}) };
       // Alles prüfen, dann alles schreiben — ohne Ansichtswechsel, auf dem
       // lebenden Model oder dem gespeicherten Stand (Besitzer-Regel im Dienst).
       try {
@@ -307,7 +310,7 @@ export function createOps(deps) {
           (model) => setFields(model, action.values));
         return { instanceId: action.instance, values };
       } catch (err) {
-        if (err?.code !== 'needs_mount') return serviceError(t, action, 'instance.set', err, { moduleId: found.module, i18n });
+        if (err?.code !== 'needs_mount') return serviceError(t, action, 'instance.set', err, context);
       }
       const viewmodel = await host.getViewmodel(action.instance);
       if (!viewmodel) {
@@ -319,7 +322,7 @@ export function createOps(deps) {
         const values = setFields(viewmodel.model, action.values);
         return { instanceId: action.instance, values };
       } catch (err) {
-        return callFailedError(t, 'instance.set', err, { moduleId: found.module, i18n });
+        return callFailedError(t, 'instance.set', err, context);
       }
     },
   };
@@ -423,12 +426,15 @@ function callResult(action, value) {
 /**
  * Der Fehler eines geworfenen Aufrufs. Verletzt der Aufruf eine Invariante
  * (`err.invariant`), nennt die Meldung hinter `allowed: ` den Text der Regel
- * statt des Namens, und die Antwort trägt `invariant: <name>`.
+ * statt des Namens, und die Antwort trägt `invariant: <name>`. `param` nennt
+ * den abgelehnten Schlüssel (`err.param`, core/validate.js) — nur einen, den
+ * der Aufruf kennt: ein Kommando kann auch an einem anderen Feld scheitern.
  * @param {Function} t @param {string} method @param {any} err
- * @param {{ moduleId?: string, i18n?: object }} [context] Modul und i18n für den Regeltext
+ * @param {{ moduleId?: string, i18n?: object, names?: string[] }} [context] Modul und i18n für den
+ *   Regeltext, `names` die Schlüssel des Aufrufs
  * @returns {object}
  */
-function callFailedError(t, method, err, { moduleId, i18n } = {}) {
+function callFailedError(t, method, err, { moduleId, i18n, names = [] } = {}) {
   let detail = err?.message ?? String(err);
   const invariant = typeof err?.invariant === 'string' ? err.invariant : null;
   if (invariant !== null && moduleId && i18n) {
@@ -436,8 +442,10 @@ function callFailedError(t, method, err, { moduleId, i18n } = {}) {
     const at = detail.indexOf('allowed: ');
     if (text !== null && at >= 0) detail = `${detail.slice(0, at)}allowed: ${text}`;
   }
-  return axiError(ERRORS.CALL_FAILED, t('agent.errors.callFailed', { method, detail }),
-    invariant !== null ? { invariant } : {});
+  return axiError(ERRORS.CALL_FAILED, t('agent.errors.callFailed', { method, detail }), {
+    ...(names.includes(err?.param) ? { param: err.param } : {}),
+    ...(invariant !== null ? { invariant } : {}),
+  });
 }
 
 /**
@@ -461,13 +469,13 @@ function serviceError(t, action, method, err, context) {
  * Ruft eine Aufgabenaktion (Start oder Abbrechen) am Ablauf-Host des Viewmodels.
  * Der Start wartet bis zum Ende: Wert, `{ cancelled: true }` oder `call_failed`.
  * @param {object} viewmodel @param {object} spec Katalogaktion @param {{ instance: string, method: string, args?: any[] }} action
- * @param {string} moduleId @param {object} entry @param {Function} t @param {object} i18n
+ * @param {object} entry @param {Function} t @param {{ moduleId: string, i18n: object, names: string[] }} context wie bei `callFailedError`
  * @returns {Promise<object>}
  */
-async function callAsyncTask(viewmodel, spec, action, moduleId, entry, t, i18n) {
+async function callAsyncTask(viewmodel, spec, action, entry, t, context) {
   const host = viewmodel._asyncTaskHost;
   if (!host) {
-    return unknownMethodError(t, moduleId, action.method, viewmodel, entry);
+    return unknownMethodError(t, context.moduleId, action.method, viewmodel, entry);
   }
   const args = action.args ?? [];
   try {
@@ -484,6 +492,6 @@ async function callAsyncTask(viewmodel, spec, action, moduleId, entry, t, i18n) 
     }
     return callResult(action, value);
   } catch (err) {
-    return callFailedError(t, action.method, err, { moduleId, i18n });
+    return callFailedError(t, action.method, err, context);
   }
 }

@@ -102,8 +102,8 @@ test('collectAgentData: hypothesis-test ist umgestellt und trägt den Eintrag au
 });
 
 test('collectAgentData: die Vorschau-Adapter des doe-planner stehen nicht auf der Agentenfläche', async () => {
-  // Rollen des datagrid-Widgets, nur für das Raster (`agentWrite: false` an
-  // einem Parameter); ein Agent schreibt über setPreviewCell/setPreviewCells.
+  // Rollen des datagrid-Widgets, nur für das Raster (`agent: false`
+  // am Kommando); ein Agent schreibt über setPreviewCell/setPreviewCells.
   const appDir = join(import.meta.dirname, '..', '..');
   const adapters = ['previewSetCells', 'previewPasteBlock', 'previewClearRange', 'previewFillRange', 'previewContextMenu', 'previewExport'];
   const vmFile = join(appDir, 'js', 'modules', 'doe-planner', 'viewmodel', 'viewmodel.js');
@@ -557,6 +557,32 @@ export const State = defineModel({
   const { fields } = (await collectAgentData(root, { converted: ['demo'] })).modules.demo;
   assert.deepEqual([fields.specs.type, fields.specs.keysOf], ['Object<string, Spec>', 'Spec']);
   assert.deepEqual([fields.one.type, fields.one.keysOf], ['object|null', 'Spec']);
+});
+
+test('converted module: the @returns type of a task gives its result keys', async () => {
+  const vm = `/**
+ * @typedef {object} Value
+ * @property {number} n count
+ */
+export default createModule({
+  asyncTasks: {
+    /** @returns {Value|null} */
+    own: asyncTask({ auto: true, run: make() }),
+    /** @returns {import('../domain/a.js').Answer} */
+    far: asyncTask({ async run() {} }),
+    none: asyncTask({ async run() {} }),
+  },
+});
+`;
+  const root = fixture({}, {
+    'js/modules/demo/module.js': "export default { id: 'demo', load: () => null };",
+    'js/modules/demo/domain/model.js': MODEL_WITH_COMMAND,
+    'js/modules/demo/domain/a.js': '/**\n * @typedef {object} Answer\n * @property {string} body content\n */\nexport {};\n',
+    'js/modules/demo/viewmodel/viewmodel.js': vm,
+  });
+  const { asyncTasks } = (await collectAgentData(root, { converted: ['demo'] })).modules.demo;
+  assert.deepEqual(asyncTasks.map((t) => [t.name, t.keysOf, Object.keys(t.keys ?? {})]),
+    [['own', 'Value', ['n']], ['far', 'Answer', ['body']], ['none', undefined, []]]);
 });
 
 const MODEL_WITH_DERIVED = `import { defineModel, number } from '${CORE_MODEL_URL}';

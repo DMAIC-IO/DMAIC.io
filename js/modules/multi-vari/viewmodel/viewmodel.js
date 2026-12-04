@@ -31,6 +31,7 @@ export default createModule({
   State: UiState,
   gestures: [reorder],
   asyncTasks: {
+    /** @returns {import('./present.js').Analysis} */
     analysis: asyncTask({ auto: true, run: analysisRun() }),
   },
   /** @type {import('./state.types.js').MultiVariViewFn} */

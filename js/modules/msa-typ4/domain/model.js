@@ -155,10 +155,10 @@ export class State extends defineModel({
       tolerance: object({
         LSL: number({ nullable: true }),
         USL: number({ nullable: true }),
-      }),
+      }, { keysOf: 'Tolerance' }),
       sigmaP: number({ nullable: true }),
       alpha: oneOf([0.01, 0.05, 0.1], { default: 0.05 }),
-    }),
+    }, { keysOf: 'Params' }),
     refColumn: columnRef({ types: ['numeric'] }),
     measColumn: columnRef({ types: ['numeric'] }),
   },

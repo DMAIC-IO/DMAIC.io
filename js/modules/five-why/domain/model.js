@@ -179,7 +179,8 @@ export const State = defineModel({
       },
     }),
     toggleCollapse: command({
-      params: { nodeId: number({ integer: true, agentWrite: false }) },
+      agent: false,
+      params: { nodeId: number({ integer: true }) },
       run({ nodeId }) {
         requireKnownId('nodeId', nodeId, allIds(this.nodes));
         this.collapsed = this.collapsed.includes(nodeId)
@@ -188,7 +189,8 @@ export const State = defineModel({
       },
     }),
     setCollapseAll: command({
-      params: { collapsed: boolean({ agentWrite: false }) },
+      agent: false,
+      params: { collapsed: boolean() },
       run({ collapsed }) {
         if (!collapsed) {
           if (this.collapsed.length > 0) this.collapsed = [];

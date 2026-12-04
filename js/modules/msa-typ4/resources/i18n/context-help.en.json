@@ -74,12 +74,13 @@
       "unit": "Unit of the reference and measured values, for example mm. It is only used for labels.",
       "norm": "Assessment standard: AIAG MSA assesses %linearity, the largest %bias and the significance of slope and intercept; VDA 5 assesses the capability figure Q_MS_BI. Both are computed; the standard decides the tiles, the traffic light and the interpretation.",
       "pvMode": "Reference quantity for the percentages %linearity and %bias: the tolerance T = USL − LSL or the process spread 6 · σP.",
-      "tolerance": {
-        "LSL": "Lower specification limit (LSL) of the feature, as a number or empty. Together with the upper limit it gives the tolerance T = USL − LSL. In tolerance mode T is the reference quantity; under VDA 5, T always enters Q_MS_BI, also in 6 · σP mode.",
-        "USL": "Upper specification limit (USL) of the feature, as a number or empty; it must be greater than the lower. Together with the lower limit it gives the tolerance T = USL − LSL. In tolerance mode T is the reference quantity; under VDA 5, T always enters Q_MS_BI, also in 6 · σP mode."
-      },
+      "tolerance": "The specification limits of the feature, lower and upper, each as a number or empty; the lower must be less than the upper.",
       "sigmaP": "Process standard deviation σP, as a number or empty. It applies only in 6 · σP mode; the reference quantity is then 6 · σP.",
       "alpha": "Significance level of the t-tests per reference value and for slope and intercept; it also sets the level of the confidence intervals (1 − α). The choices are 0.01, 0.05 (usual) and 0.1."
+    },
+    "Tolerance": {
+      "LSL": "Lower specification limit (LSL) of the feature, as a number or empty. Together with the upper limit it gives the tolerance T = USL − LSL. In tolerance mode T is the reference quantity; under VDA 5, T always enters Q_MS_BI, also in 6 · σP mode.",
+      "USL": "Upper specification limit (USL) of the feature, as a number or empty; it must be greater than the lower. Together with the lower limit it gives the tolerance T = USL − LSL. In tolerance mode T is the reference quantity; under VDA 5, T always enters Q_MS_BI, also in 6 · σP mode."
     },
     "Result": {
       "ok": "Always true: a result exists only when the computation succeeded.",

@@ -241,7 +241,7 @@ export function worksheetWrite() {
 
       if (target.kind === 'existing' && newSheetName !== null) {
         // Verweis auf das Ergebnis von `addSheet`; die Fläche löst ihn vor dem Aufruf auf.
-        const sheetRef = /** @type {any} */ ({ $from: 'sheet', path: 'value' });
+        const sheetRef = { $from: 'sheet', path: 'value' };
         return {
           created: false,
           sheetId: null,
@@ -367,7 +367,7 @@ export function completeStack(ctx, plan) {
       return { ...action, phase: findOwnPhase(sm, ctx.instanceId) };
     }
     if (action.op === 'instance.call' && (action.method === 'renameSheet' || action.method === 'addSheet')) {
-      const [cmd] = action.args ?? [];
+      const [cmd] = /** @type {any[]} */ (action.args ?? []);
       return /** @type {typeof action} */ (/** @type {any} */ ({ ...action, args: [{ ...cmd, name: uniqueSheetName(sm, cmd?.name) }] }));
     }
     return action;

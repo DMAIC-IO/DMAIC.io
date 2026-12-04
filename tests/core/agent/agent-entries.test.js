@@ -42,6 +42,16 @@ suite('createEntryResolver', () => {
     assertEqual((await r.resolve('demo')), got);
   });
 
+  test('the result keys of a task go over to the runtime entry', async () => {
+    const keys = { n: { type: 'number', help: '' } };
+    const stub = { ...STUB, asyncTasks: [{ name: 'run', auto: true, params: [], keysOf: 'R', keys }, { name: 'send', auto: false, params: [] }] };
+    const runtime = { ...REAL, asyncTasks: [{ name: 'run', auto: true, params: [] }, { name: 'send', auto: false, params: [] }] };
+    const got = await createEntryResolver({ demo: stub }, async () => ({ agentEntry: runtime })).resolve('demo');
+    assertDeepEqual(got.asyncTasks[0], { name: 'run', auto: true, params: [], keysOf: 'R', keys });
+    assertEqual(got.asyncTasks[1], runtime.asyncTasks[1]);
+    assertEqual(runtime.asyncTasks[0].keys, undefined);
+  });
+
   test('scheitert das Laden, ist das Modul nicht verfügbar (und wird später neu versucht)', async () => {
     let fail = true;
     const warn = console.warn; console.warn = () => {};

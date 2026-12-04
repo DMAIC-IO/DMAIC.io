@@ -14,7 +14,7 @@
  * sichern die Invarianten — beim Laden repariert, beim Schreiben abgelehnt.
  * `moveStep.to` und `moveRole.to` sind ENDINDIZES. Auf- und Zuklappen der
  * Karten und des Einstellungsbereichs sind Kommandos nur der Oberfläche
- * (Parameter `agentWrite: false`); der Agent schreibt die Ansichtsfelder
+ * (`agent: false`); der Agent schreibt die Ansichtsfelder
  * nicht (A10). Die Farbe einer Art hat das Format `#rrggbb` (Invariante
  * `mudaColorHex`).
  */
@@ -421,7 +421,8 @@ export const State = defineModel({
       },
     }),
     toggleStepCollapsed: command({
-      params: { stepId: idOf('steps', { agentWrite: false }) },
+      agent: false,
+      params: { stepId: idOf('steps') },
       run({ stepId }) {
         this.collapsed = this.collapsed.includes(stepId)
           ? this.collapsed.filter((/** @type {string} */ id) => id !== stepId)
@@ -429,7 +430,8 @@ export const State = defineModel({
       },
     }),
     setSettingsOpen: command({
-      params: { open: boolean({ agentWrite: false }) },
+      agent: false,
+      params: { open: boolean() },
       run({ open }) {
         if (this.settingsOpen !== open) this.settingsOpen = open;
       },

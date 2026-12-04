@@ -1680,8 +1680,8 @@ export function checkCommandsRef(files, base) {
  * Wie `readViewmodelCommands`, dazu die `commands`-Bezeichner, die sich nicht
  * zu einem Objektliteral auflösen lassen.
  * @param {string} text @param {string} [file]
- * `agentHidden`: ein Parameter trägt das Literal `agentWrite: false` — das
- * Kommando ist nur für die Oberfläche (wie `writableByAgent` zur Laufzeit) und
+ * `agentHidden`: das Kommando trägt `agent: false` oder ein Parameter das
+ * Literal `agentWrite: false` — das Kommando ist nur für die Oberfläche (wie `writableByAgent` zur Laufzeit) und
  * fehlt in der Agentenfläche.
  * @returns {{ commands: Record<string, { params: Record<string, true>, asyncRun?: true, agentHidden?: true }>, unresolved: string[] }}
  */
@@ -1704,6 +1704,7 @@ function readViewmodelCommandsDetail(text, file) {
       out[name] = { params: {} };
       const run = arg && ts.isObjectLiteralExpression(arg) ? arg.properties.find((q) => key(q) === 'run') : null;
       if (run && isAsyncRun(run)) out[name].asyncRun = true;
+      if (arg && ts.isObjectLiteralExpression(arg) && prop(arg, 'agent')?.kind === ts.SyntaxKind.FalseKeyword) out[name].agentHidden = true;
       if (params && ts.isObjectLiteralExpression(params)) {
         for (const q of params.properties) { const k = ts.isPropertyAssignment(q) || ts.isShorthandPropertyAssignment(q) ? key(q) : null; if (k) out[name].params[k] = true; }
         if (params.properties.some((q) => ts.isPropertyAssignment(q) && agentWriteFalse(q.initializer))) out[name].agentHidden = true;

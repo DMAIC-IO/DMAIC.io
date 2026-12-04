@@ -72,6 +72,11 @@
     }
   },
   "types": {
+    "Analysis": {
+      "result": "The result with chart groups and variance components; empty without a measurement column or when nothing could be computed.",
+      "error": "The reason why nothing or only the chart was computed: errNeedFactors (fewer than two filled factor rows), errNoData (no usable row) or errCompute (the computation fails); otherwise empty.",
+      "message": "The English message of the computation for errCompute, otherwise empty."
+    },
     "Result": {
       "strips": "The rows of the chart: one per level of the fourth factor (panel row), exactly one with fewer than four factors.",
       "seriesLevels": "The levels of the second factor (series), in legend order; numbers are ordered numerically (3, 4, 10).",

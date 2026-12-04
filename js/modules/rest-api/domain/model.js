@@ -10,8 +10,8 @@
  * Gespeichert: `{ _schema, endpoints, activeId }`. Eindeutige ids, je
  * Endpunkt jede Spalte höchstens einmal und ein vorhandener aktiver Endpunkt
  * sind Invarianten — beim Laden repariert, beim Schreiben abgelehnt.
- * `selectEndpoint` ist ein Kommando nur der Oberfläche (Parameter
- * `agentWrite: false`); der Agent schreibt `activeId` nicht.
+ * `selectEndpoint` ist ein Kommando nur der Oberfläche (`agent:
+ * false`); der Agent schreibt `activeId` nicht.
  *
  * Header-Werte stehen im Klartext im Model (der Abruf sendet sie). Der
  * Platzhalter `MASK` (`domain/headers.js`), mit dem Lesefläche und Export
@@ -164,7 +164,8 @@ export const State = defineModel({
       },
     }),
     selectEndpoint: command({
-      params: { endpointId: idOf('endpoints', { agentWrite: false }) },
+      agent: false,
+      params: { endpointId: idOf('endpoints') },
       run({ endpointId }) {
         if (this.activeId !== endpointId) this.activeId = endpointId;
       },

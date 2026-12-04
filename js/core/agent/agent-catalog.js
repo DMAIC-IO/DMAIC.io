@@ -265,6 +265,8 @@ export async function describeModule({ moduleRegistry, i18n, registry, getHelp }
       auto: task.auto === true,
       help: contextHelp(i18n, moduleId, `asyncTasks.${task.name}.help`, ''),
       params: [...task.params],
+      // The value of a run, from the `@returns` of the task.
+      ...describeKeys(i18n, moduleId, task, cycle),
     })),
     notes: invariantNotes(i18n, moduleId, entry.invariants),
     sections: sectionList,

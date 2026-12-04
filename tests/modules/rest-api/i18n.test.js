@@ -64,7 +64,7 @@ suite('rest-api Kontexthilfe', () => {
       assertDeepEqual(Object.keys(actions), [...Object.keys(State.schema.commands), 'sendRequest'], lang);
       for (const [name, def] of Object.entries(State.schema.commands)) {
         assertTrue(nonEmpty(actions[name].help), `${lang} ${name}.help`);
-        const uiOnly = Object.keys(def.params).length > 0 && Object.values(def.params).every((p) => p.agentWrite === false);
+        const uiOnly = def.agent === false;
         assertDeepEqual(Object.keys(actions[name].params ?? {}), [...Object.keys(def.params), ...(uiOnly ? [] : ['command'])], `${lang} ${name}`);
       }
       assertTrue(nonEmpty(actions.sendRequest.params.command), `${lang} sendRequest.command`);

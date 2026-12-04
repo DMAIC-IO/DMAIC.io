@@ -74,12 +74,13 @@
       "unit": "Maßeinheit der Referenz- und Messwerte, zum Beispiel mm. Sie dient nur der Beschriftung.",
       "norm": "Bewertungsnorm: AIAG MSA bewertet %Linearität, größten %Bias und die Signifikanz von Steigung und Achsenabschnitt, VDA 5 bewertet den Eignungskennwert Q_MS_BI. Gerechnet werden beide; die Norm bestimmt Kacheln, Ampel und Deutung.",
       "pvMode": "Bezugsgröße der Prozentwerte %Linearität und %Bias: die Toleranz T = OSG − USG oder die Prozessstreuung 6 · σP.",
-      "tolerance": {
-        "LSL": "Untere Toleranzgrenze (USG) des Merkmals, als Zahl oder leer. Mit der oberen ergibt sie die Toleranz T = OSG − USG. Im Toleranzmodus ist T die Bezugsgröße; nach VDA 5 geht T immer in Q_MS_BI ein, auch im Modus 6 · σP.",
-        "USL": "Obere Toleranzgrenze (OSG) des Merkmals, als Zahl oder leer; sie muss größer als die untere sein. Mit der unteren ergibt sie die Toleranz T = OSG − USG. Im Toleranzmodus ist T die Bezugsgröße; nach VDA 5 geht T immer in Q_MS_BI ein, auch im Modus 6 · σP."
-      },
+      "tolerance": "Die Toleranzgrenzen des Merkmals, untere und obere, je als Zahl oder leer; die untere muss kleiner als die obere sein.",
       "sigmaP": "Standardabweichung des Prozesses σP, als Zahl oder leer. Sie wirkt nur im Modus 6 · σP; die Bezugsgröße ist dann 6 · σP.",
       "alpha": "Signifikanzniveau der t-Tests je Referenzwert und für Steigung und Achsenabschnitt; es legt auch das Niveau der Konfidenzintervalle fest (1 − α). Zur Wahl stehen 0,01, 0,05 (üblich) und 0,1."
+    },
+    "Tolerance": {
+      "LSL": "Untere Toleranzgrenze (USG) des Merkmals, als Zahl oder leer. Mit der oberen ergibt sie die Toleranz T = OSG − USG. Im Toleranzmodus ist T die Bezugsgröße; nach VDA 5 geht T immer in Q_MS_BI ein, auch im Modus 6 · σP.",
+      "USL": "Obere Toleranzgrenze (OSG) des Merkmals, als Zahl oder leer; sie muss größer als die untere sein. Mit der unteren ergibt sie die Toleranz T = OSG − USG. Im Toleranzmodus ist T die Bezugsgröße; nach VDA 5 geht T immer in Q_MS_BI ein, auch im Modus 6 · σP."
     },
     "Result": {
       "ok": "Immer wahr: ein Ergebnis entsteht nur, wenn die Rechnung gelungen ist.",

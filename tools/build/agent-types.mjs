@@ -16,6 +16,9 @@
  * Typtexte der Altform sind JSDoc. Übernommen werden Literale, `string`,
  * `number`, `boolean`, `object`, `null`, `any`, Arrays und Unions daraus;
  * alles andere (fremde Typedef-Namen, Objektliterale, `unknown`) wird `any`.
+ *
+ * `OrRef<T>` erlaubt an jeder Stelle eines Werts eine Referenz `{ $from, path }`
+ * auf das Ergebnis einer früheren Aktion — so, wie `resolveRefs` sie auflöst.
  */
 
 /** Einfache Typen, die in der erzeugten Datei ohne Import gelten. */
@@ -116,7 +119,7 @@ const lit = (s) => `'${s.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
  */
 function legacyTuple(params) {
   const parts = params.map((prm, i) => {
-    const type = resolveTypeText(prm.type);
+    const type = `OrRef<${resolveTypeText(prm.type)}>`;
     if (!prm.optional) return type;
     const tailOptional = params.slice(i + 1).every((q) => q.optional);
     return tailOptional ? `${type}?` : `${type}|undefined`;
@@ -152,6 +155,11 @@ export function renderAgentTypes(modules, { modelNames = {} } = {}) {
     '// Typkarte der Agentenfläche: Stapel für ctx.instances.interact, geprüft mit tsc --checkJs.',
     '',
     ...typedef('InstanceRef', 'string | { $from: string, path: string }'),
+    '/**',
+    ' * @template T',
+    ' * @typedef {{ $from: string, path: string } | (T extends string|number|boolean|null|undefined ? T : { [K in keyof T]: OrRef<T[K]> })} OrRef',
+    ' */',
+    '',
   ];
   const members = [];
   for (const id of ids) {
@@ -160,17 +168,23 @@ export function renderAgentTypes(modules, { modelNames = {} } = {}) {
     const mod = lit(id);
     for (const [action, def] of Object.entries(entry.actions ?? {}).sort(([a], [b]) => a.localeCompare(b))) {
       let args;
-      if (def.target === 'model') args = `[${modelTypes(id)}.${pascal(def.keysOf ?? action)}Command]`;
-      else if (def.target === undefined) args = legacyTuple(def.params ?? []);
-      else continue;
+      /** Pflichtparameter: ohne sie darf `args` fehlen. */
+      let required;
+      if (def.target === 'model') {
+        args = `[OrRef<${modelTypes(id)}.${pascal(def.keysOf ?? action)}Command>]`;
+        required = Object.values(def.keys ?? {}).some((k) => !k.optional);
+      } else if (def.target === undefined) {
+        args = legacyTuple(def.params ?? []);
+        required = (def.params ?? []).some((p) => !p.optional);
+      } else continue;
       const name = callName(id, action);
-      lines.push(...typedef(name, `{ op: 'instance.call', id?: string, module: ${mod}, instance: InstanceRef, method: ${lit(action)}, args?: ${args} }`));
+      lines.push(...typedef(name, `{ op: 'instance.call', id?: string, module: ${mod}, instance: InstanceRef, method: ${lit(action)}, args${required ? '' : '?'}: ${args} }`));
       members.push(name);
     }
-    if (entry.schema) {
+    if (entry.schema && entry.settable?.length > 0) {
       const name = `ModuleSet_${camel(id)}`;
       const fields = `${modelTypes(id)}.${modelNames[id] ?? 'State'}Fields`;
-      lines.push(...typedef(name, `{ op: 'instance.set', id?: string, module: ${mod}, instance: InstanceRef, values: Partial<${fields}> }`));
+      lines.push(...typedef(name, `{ op: 'instance.set', id?: string, module: ${mod}, instance: InstanceRef, values: OrRef<Partial<Pick<${fields}, ${entry.settable.map(lit).join('|')}>>> }`));
       members.push(name);
     }
   }

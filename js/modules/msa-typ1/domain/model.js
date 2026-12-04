@@ -125,7 +125,7 @@ export class State extends defineModel({
       usl: number({ nullable: true }),
       k1: oneOf([0.2, 0.15, 0.1], { default: 0.2 }),
       k2: oneOf([3, 4, 6], { default: 3 }),
-    }),
+    }, { keysOf: 'Params' }),
     columnRef: columnRef({ types: ['numeric'] }),
     exampleWorksheetId: text({ nullable: true }),
   },

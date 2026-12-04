@@ -35,6 +35,7 @@ export default createModule({
   State: UiState,
   history: true,
   asyncTasks: {
+    /** @returns {import('../io/fetch.js').Response} */
     sendRequest: asyncTask({
       params: { endpointId: idOf('endpoints') },
       async run({ endpointId }, { signal }) {

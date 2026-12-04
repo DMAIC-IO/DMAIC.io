@@ -48,16 +48,70 @@ const LEGACY_EDIT_KEY = 'multi-vari';
  * @property {number} yMax  größter Wert
  * @property {boolean} balanced  ausgewogener Plan
  * @property {number} panelCount  Panels
- * @property {Array<{ code: string, column: string, count: number, max: number }>} limits  überschrittene Darstellungsgrenzen
+ * @property {Limit[]} limits  überschrittene Darstellungsgrenzen
  * @property {boolean} renderable  darstellbar
- * @property {object|null} vc  Varianzkomponenten
+ * @property {Vc|null} vc  Varianzkomponenten
  */
 
 /**
  * @typedef {object} Strip
  * @property {number} idx  Zeilennummer
  * @property {string} rowLevel  Stufe des Panelzeilenfaktors
- * @property {object[]} panels  Panels
+ * @property {Panel[]} panels  Panels
+ */
+
+/**
+ * @typedef {object} Panel
+ * @property {string} panelLevel  Stufe des Panelspaltenfaktors
+ * @property {Group[]} groups  Gruppen auf der X-Achse
+ */
+
+/**
+ * @typedef {object} Group
+ * @property {string} level  Stufe des X-Faktors
+ * @property {number|null} mean  Gruppenmittel
+ * @property {Series[]} series  besetzte Serien
+ */
+
+/**
+ * @typedef {object} Series
+ * @property {string} level  Stufe des Serienfaktors
+ * @property {number[]} values  Einzelmessungen
+ * @property {number} mean  Mittel der Zelle
+ */
+
+/**
+ * @typedef {object} Limit
+ * @property {string} code  überschrittene Grenze
+ * @property {string} column  verantwortliche Spalte
+ * @property {number} count  tatsächliche Zahl
+ * @property {number} max  erlaubte Zahl
+ */
+
+/**
+ * @typedef {object} Vc
+ * @property {'nested'|'crossed'} modelForm  Modellform
+ * @property {'anova'|'reml'} estimator  Schätzer, der gerechnet hat
+ * @property {boolean} balanced  ausgewogener Plan
+ * @property {number} n  Messwerte
+ * @property {VcTerm[]} terms  Terme, zuletzt der Rest
+ * @property {number} totalVariance  Gesamtvarianz
+ * @property {boolean|null} converged  nur bei REML
+ * @property {number|null} iterations  nur bei REML
+ * @property {string[]} warnings  Warnkennungen
+ */
+
+/**
+ * @typedef {object} VcTerm
+ * @property {string} id  Kennung
+ * @property {string} label  Name
+ * @property {number|null} df  Freiheitsgrade
+ * @property {number|null} ss  Quadratsumme
+ * @property {number|null} ms  mittlere Quadratsumme
+ * @property {number} variance  Varianzkomponente
+ * @property {number} sd  Standardabweichung
+ * @property {number} percent  Anteil an der Gesamtvarianz
+ * @property {boolean} clamped  auf 0 gesetzt
  */
 
 /**

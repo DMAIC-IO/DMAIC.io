@@ -72,6 +72,11 @@
     }
   },
   "types": {
+    "Analysis": {
+      "result": "Das Ergebnis mit Diagrammgruppen und Varianzkomponenten; leer ohne Messwertspalte oder wenn nicht gerechnet werden konnte.",
+      "error": "Der Grund, warum nicht oder nur das Diagramm gerechnet wurde: errNeedFactors (weniger als zwei belegte Faktorzeilen), errNoData (keine verwertbare Zeile) oder errCompute (die Rechnung scheitert); sonst leer.",
+      "message": "Die englische Meldung der Rechnung bei errCompute, sonst leer."
+    },
     "Result": {
       "strips": "Die Zeilen des Diagramms: eine je Stufe der vierten Einflussgröße (Panel-Zeile), bei weniger als vier Einflussgrößen genau eine.",
       "seriesLevels": "Die Stufen der zweiten Einflussgröße (Serie), in der Reihenfolge der Legende; Zahlen werden numerisch geordnet (3, 4, 10).",

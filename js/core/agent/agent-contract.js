@@ -138,7 +138,7 @@ export const OPS = deepFreeze({
       fields:  [{ name: 'string', type: 'string', help: 'string', bulk: 'boolean', bulkKind: 'string',
                   derived: 'boolean', rules: ['string'], slots: { '*': ['string'] },
                   extension: { '*': ['string'] }, keys: [DESCRIBED_KEY] }],
-      asyncTasks: [{ name: 'string', auto: 'boolean', help: 'string', params: ['string'] }],
+      asyncTasks: [{ name: 'string', auto: 'boolean', help: 'string', params: ['string'], keys: [DESCRIBED_KEY] }],
       notes: ['string'],
       sections: [{ id: 'string', title: 'string' }],
       prose: 'any',

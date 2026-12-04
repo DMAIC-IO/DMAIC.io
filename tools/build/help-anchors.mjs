@@ -180,10 +180,10 @@ export async function anchorKeysOf(appDir, moduleId, families = BOUND_HELP_KEY_F
 /**
  * Die i18n-Suffixe aller erklärten Typedef-Properties eines Registry-Eintrags
  * — Setter-Schlüssel (`actions.<a>.keys`) und Kennzahlen von Lesefeldern
- * (`fields.<f>.keys`), verschachtelt. Jede Property genau einmal: eine
+ * (`fields.<f>.keys`) und Läufen (`asyncTasks[].keys`), verschachtelt. Jede Property genau einmal: eine
  * Typedef an zwei Stellen hat EINEN Satz (`types.<Typedef>.<property>`).
  *
- * @param {{ actions?: Record<string, object>, fields?: Record<string, object> }} entry
+ * @param {{ actions?: Record<string, object>, fields?: Record<string, object>, asyncTasks?: object[] }} entry
  * @returns {string[]} sortiert, z. B. `types.Result.Cg`
  */
 export function typedefHelpSuffixes(entry) {
@@ -201,5 +201,6 @@ export function typedefHelpSuffixes(entry) {
   };
   for (const action of Object.values(entry.actions ?? {})) walk(action);
   for (const field of Object.values(entry.fields ?? {})) walk(field);
+  for (const task of entry.asyncTasks ?? []) walk(task);
   return [...out].sort();
 }

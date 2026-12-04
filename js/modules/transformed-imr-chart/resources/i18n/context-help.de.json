@@ -42,6 +42,12 @@
     }
   },
   "types": {
+    "AnalysisValue": {
+      "result": "Das Ergebnis der Karte; leer ohne Spalte, mit weniger als 5 Zahlen oder bei einem Fehler.",
+      "points": "Je verwerteter Zahl eine Zeile in der Reihenfolge der Daten; leer ohne Ergebnis.",
+      "error": "Der Grund, warum nicht gerechnet wurde: errPositiveOnly (ein Wert ist kleiner oder gleich 0) oder errCompute (die Rechnung scheitert); sonst leer.",
+      "message": "Der Text der Fehlermeldung in der Sprache der Oberfläche; leer ohne Fehler."
+    },
     "Result": {
       "n": "Anzahl der verwerteten Zahlen der Reihe; leere und nicht numerische Zellen sind schon aussortiert. Ein Ergebnis gibt es ab 5 Zahlen, die alle größer als 0 sein müssen. Die Nummern der Signalpunkte zählen diese Zahlen ab 0, nicht die Zeilen des Arbeitsblatts.",
       "lambda": "Das verwendete λ der Box-Cox-Transformation y = (x^λ − 1)/λ; bei |λ| < 10⁻⁸ ist es die Log-Transformation y = ln x. Im Modus „auto“ ist es das geschätzte λ (kleinste Anderson-Darling-Statistik im Raster von −3 bis 3, Schritt 0,05, gerundet auf 0,01), im Modus „manuell“ das eingetragene. Die Kachel zeigt es mit drei Nachkommastellen und dem Zusatz (auto) oder (manuell).",

@@ -60,7 +60,7 @@ suite('msa-typ4 Kontexthilfe in context-help.<lang>.json', () => {
       const ch = await contextHelp(lang);
       assertTrue(!('actions' in ch), `${lang} actions entfällt`);
       assertDeepEqual(Object.keys(ch.types.Params), ['name', 'unit', 'norm', 'pvMode', 'tolerance', 'sigmaP', 'alpha'], lang);
-      assertDeepEqual(Object.keys(ch.types.Params.tolerance), ['LSL', 'USL'], lang);
+      assertDeepEqual(Object.keys(ch.types.Tolerance), ['LSL', 'USL'], lang);
       assertTrue(nonEmpty(ch.types.Result.invalid), `${lang} Result.invalid`);
       assertDeepEqual(Object.keys(ch.types.Invalid), ['key', 'vars'], lang);
     }

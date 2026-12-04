@@ -136,7 +136,7 @@ export const State = defineModel({
       withinMethod: oneOf(['', 'pooled', 'rbar', 'sbar', 'averageMR', 'medianMR', 'sqrtMSSD'], { default: '' }),
       unbiased: boolean({ default: true }),
       mrSpan: number({ integer: true, min: 2, max: 100, default: 2 }),
-    }),
+    }, { keysOf: 'Params' }),
     columnRef: columnRef({ types: ['numeric'] }),
     subgroupColumnRef: columnRef(),
     embeddedValues: list(number(), { nullable: true }),

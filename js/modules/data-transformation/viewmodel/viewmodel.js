@@ -59,6 +59,7 @@ export default createModule({
     }),
   },
   asyncTasks: {
+    /** @returns {Result|null} */
     analysis: asyncTask({
       auto: true,
       async run(_args, { signal }) {

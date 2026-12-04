@@ -292,7 +292,8 @@ export const State = defineModel({
       },
     }),
     toggleRiskCollapsed: command({
-      params: { riskId: idOf('risks', { agentWrite: false }) },
+      agent: false,
+      params: { riskId: idOf('risks') },
       run({ riskId }) {
         this.collapsed = this.collapsed.includes(riskId)
           ? this.collapsed.filter((/** @type {string} */ c) => c !== riskId)

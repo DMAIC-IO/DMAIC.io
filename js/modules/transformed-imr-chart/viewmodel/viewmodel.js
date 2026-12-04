@@ -28,6 +28,7 @@ export default createModule({
   Model: State,
   history: true,
   asyncTasks: {
+    /** @returns {import('../domain/analyze.js').AnalysisValue} */
     analysis: asyncTask({ auto: true, run: analysisRun() }),
   },
   /** @type {import('../../../core/template-module.js').ViewFn<import('../domain/model.types.js').StateModel, {}>} */

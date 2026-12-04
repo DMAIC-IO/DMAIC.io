@@ -231,7 +231,8 @@ export const State = defineModel({
       },
     }),
     setActiveVoc: command({
-      params: { vocId: text({ nullable: true, agentWrite: false }) },
+      agent: false,
+      params: { vocId: text({ nullable: true }) },
       run({ vocId }) {
         if (vocId !== null) vocOf(this, vocId);
         this.activeVocId = vocId;

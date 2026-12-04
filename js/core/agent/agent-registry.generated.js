@@ -3501,7 +3501,116 @@ export const AGENT_REGISTRY = {
       {
         "name": "analysis",
         "auto": true,
-        "params": []
+        "params": [],
+        "keysOf": "Result",
+        "keys": {
+          "n": {
+            "type": "number",
+            "help": "Werte"
+          },
+          "transform": {
+            "type": "string",
+            "help": "wirksame Transformation"
+          },
+          "params": {
+            "type": "Record<string, number>",
+            "help": "wirksame Parameter dieser Rechnung (geschätztes λ als Zahl)"
+          },
+          "original": {
+            "type": "Descriptives",
+            "help": "Kennwerte vorher",
+            "keysOf": "Descriptives",
+            "keys": {
+              "mean": {
+                "type": "number|null",
+                "help": "Mittelwert"
+              },
+              "std": {
+                "type": "number|null",
+                "help": "Standardabweichung"
+              },
+              "median": {
+                "type": "number|null",
+                "help": "Median"
+              },
+              "skewness": {
+                "type": "number|null",
+                "help": "Schiefe"
+              },
+              "kurtosis": {
+                "type": "number|null",
+                "help": "Exzess-Wölbung"
+              },
+              "min": {
+                "type": "number|null",
+                "help": "Minimum"
+              },
+              "max": {
+                "type": "number|null",
+                "help": "Maximum"
+              },
+              "adStatAdj": {
+                "type": "number|null",
+                "help": "korrigiertes A² (A²*) Anderson-Darling"
+              },
+              "adPValue": {
+                "type": "number|null",
+                "help": "p-Wert Anderson-Darling"
+              },
+              "normal": {
+                "type": "boolean|null",
+                "help": "Urteil: normal, wenn der p-Wert mindestens α ist"
+              }
+            }
+          },
+          "transformed": {
+            "type": "Descriptives",
+            "help": "Kennwerte nachher",
+            "keysOf": "Descriptives",
+            "keys": {
+              "mean": {
+                "type": "number|null",
+                "help": "Mittelwert"
+              },
+              "std": {
+                "type": "number|null",
+                "help": "Standardabweichung"
+              },
+              "median": {
+                "type": "number|null",
+                "help": "Median"
+              },
+              "skewness": {
+                "type": "number|null",
+                "help": "Schiefe"
+              },
+              "kurtosis": {
+                "type": "number|null",
+                "help": "Exzess-Wölbung"
+              },
+              "min": {
+                "type": "number|null",
+                "help": "Minimum"
+              },
+              "max": {
+                "type": "number|null",
+                "help": "Maximum"
+              },
+              "adStatAdj": {
+                "type": "number|null",
+                "help": "korrigiertes A² (A²*) Anderson-Darling"
+              },
+              "adPValue": {
+                "type": "number|null",
+                "help": "p-Wert Anderson-Darling"
+              },
+              "normal": {
+                "type": "boolean|null",
+                "help": "Urteil: normal, wenn der p-Wert mindestens α ist"
+              }
+            }
+          }
+        }
       },
       {
         "name": "toWorksheet",
@@ -10827,7 +10936,38 @@ export const AGENT_REGISTRY = {
       "params": {
         "type": "{ name: string, unit: string, ref: number|null, lsl: number|null, usl: number|null, k1: 0.2|0.15|0.1, k2: 3|4|6 }",
         "help": "",
-        "bulk": false
+        "bulk": false,
+        "keysOf": "Params",
+        "keys": {
+          "name": {
+            "type": "string",
+            "help": ""
+          },
+          "unit": {
+            "type": "string",
+            "help": ""
+          },
+          "ref": {
+            "type": "number|null",
+            "help": ""
+          },
+          "lsl": {
+            "type": "number|null",
+            "help": ""
+          },
+          "usl": {
+            "type": "number|null",
+            "help": ""
+          },
+          "k1": {
+            "type": "0.2|0.15|0.1",
+            "help": ""
+          },
+          "k2": {
+            "type": "3|4|6",
+            "help": ""
+          }
+        }
       },
       "columnRef": {
         "type": "{ instanceId: string, sheetId?: string, columnId: string }|null",
@@ -11809,7 +11949,49 @@ export const AGENT_REGISTRY = {
       "params": {
         "type": "{ name: string, unit: string, norm: 'AIAG'|'VDA5', pvMode: 'tolerance'|'sixSigma', tolerance: { LSL: number|null, USL: number|null }, sigmaP: number|null, alpha: 0.01|0.05|0.1 }",
         "help": "",
-        "bulk": false
+        "bulk": false,
+        "keysOf": "Params",
+        "keys": {
+          "name": {
+            "type": "string",
+            "help": ""
+          },
+          "unit": {
+            "type": "string",
+            "help": ""
+          },
+          "norm": {
+            "type": "'AIAG'|'VDA5'",
+            "help": ""
+          },
+          "pvMode": {
+            "type": "'tolerance'|'sixSigma'",
+            "help": ""
+          },
+          "tolerance": {
+            "type": "{ LSL: number|null, USL: number|null }",
+            "help": "",
+            "keysOf": "Tolerance",
+            "keys": {
+              "LSL": {
+                "type": "number|null",
+                "help": ""
+              },
+              "USL": {
+                "type": "number|null",
+                "help": ""
+              }
+            }
+          },
+          "sigmaP": {
+            "type": "number|null",
+            "help": ""
+          },
+          "alpha": {
+            "type": "0.01|0.05|0.1",
+            "help": ""
+          }
+        }
       },
       "refColumn": {
         "type": "{ instanceId: string, sheetId?: string, columnId: string }|null",
@@ -13080,12 +13262,81 @@ export const AGENT_REGISTRY = {
       "params": {
         "type": "{ measurementName: string, unit: string, chartType: 'i-mr'|'xbar-r', limitsMode: 'from-study'|'given', baselineK: number, mu0: number|null, sigma0: number|null, enabledRules: Array<1|2|3|4|5|6|7|8>, alpha: 0.01|0.05|0.1 }",
         "help": "",
-        "bulk": false
+        "bulk": false,
+        "keysOf": "Params",
+        "keys": {
+          "measurementName": {
+            "type": "string",
+            "help": ""
+          },
+          "unit": {
+            "type": "string",
+            "help": ""
+          },
+          "chartType": {
+            "type": "'i-mr'|'xbar-r'",
+            "help": ""
+          },
+          "limitsMode": {
+            "type": "'from-study'|'given'",
+            "help": ""
+          },
+          "baselineK": {
+            "type": "number",
+            "help": ""
+          },
+          "mu0": {
+            "type": "number|null",
+            "help": ""
+          },
+          "sigma0": {
+            "type": "number|null",
+            "help": ""
+          },
+          "enabledRules": {
+            "type": "Array<1|2|3|4|5|6|7|8>",
+            "help": "",
+            "rules": [
+              "unique",
+              "sorted"
+            ]
+          },
+          "alpha": {
+            "type": "0.01|0.05|0.1",
+            "help": ""
+          }
+        }
       },
       "columns": {
         "type": "{ timestamp: { instanceId: string, sheetId?: string, columnId: string }|null, value: { instanceId: string, sheetId?: string, columnId: string }|null, subgroup: { instanceId: string, sheetId?: string, columnId: string }|null }",
         "help": "",
-        "bulk": false
+        "bulk": false,
+        "keysOf": "Columns",
+        "keys": {
+          "timestamp": {
+            "type": "{ instanceId: string, sheetId?: string, columnId: string }|null",
+            "help": "",
+            "rules": [
+              "columnRef",
+              "types:numeric,date"
+            ]
+          },
+          "value": {
+            "type": "{ instanceId: string, sheetId?: string, columnId: string }|null",
+            "help": "",
+            "rules": [
+              "columnRef",
+              "types:numeric,currency,percent"
+            ]
+          },
+          "subgroup": {
+            "type": "{ instanceId: string, sheetId?: string, columnId: string }|null",
+            "help": "",
+            "rules": [
+              "columnRef"
+            ]
+          }
+        }
       },
       "sourceTyp1InstanceId": {
         "type": "string|null",
@@ -13580,7 +13831,234 @@ export const AGENT_REGISTRY = {
       {
         "name": "analysis",
         "auto": true,
-        "params": []
+        "params": [],
+        "keysOf": "Analysis",
+        "keys": {
+          "result": {
+            "type": "Result|null",
+            "help": "Ergebnis, oder null ohne Messwertspalte bzw. bei einem Fehler vor der Zerlegung",
+            "keysOf": "Result",
+            "keys": {
+              "strips": {
+                "type": "Strip[]",
+                "help": "Diagrammzeilen",
+                "keysOf": "Strip",
+                "keys": {
+                  "idx": {
+                    "type": "number",
+                    "help": "Zeilennummer"
+                  },
+                  "rowLevel": {
+                    "type": "string",
+                    "help": "Stufe des Panelzeilenfaktors"
+                  },
+                  "panels": {
+                    "type": "Panel[]",
+                    "help": "Panels",
+                    "keysOf": "Panel",
+                    "keys": {
+                      "panelLevel": {
+                        "type": "string",
+                        "help": "Stufe des Panelspaltenfaktors"
+                      },
+                      "groups": {
+                        "type": "Group[]",
+                        "help": "Gruppen auf der X-Achse",
+                        "keysOf": "Group",
+                        "keys": {
+                          "level": {
+                            "type": "string",
+                            "help": "Stufe des X-Faktors"
+                          },
+                          "mean": {
+                            "type": "number|null",
+                            "help": "Gruppenmittel"
+                          },
+                          "series": {
+                            "type": "Series[]",
+                            "help": "besetzte Serien",
+                            "keysOf": "Series",
+                            "keys": {
+                              "level": {
+                                "type": "string",
+                                "help": "Stufe des Serienfaktors"
+                              },
+                              "values": {
+                                "type": "number[]",
+                                "help": "Einzelmessungen"
+                              },
+                              "mean": {
+                                "type": "number",
+                                "help": "Mittel der Zelle"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "seriesLevels": {
+                "type": "string[]",
+                "help": "Stufen des Serienfaktors"
+              },
+              "factorNames": {
+                "type": "string[]",
+                "help": "Faktoren in Rollenreihenfolge"
+              },
+              "grandMean": {
+                "type": "number|null",
+                "help": "Gesamtmittelwert"
+              },
+              "n": {
+                "type": "number",
+                "help": "verwertete Messwerte"
+              },
+              "droppedRows": {
+                "type": "number",
+                "help": "verworfene Zeilen"
+              },
+              "warnings": {
+                "type": "string[]",
+                "help": "Warnkennungen"
+              },
+              "yMin": {
+                "type": "number",
+                "help": "kleinster Wert"
+              },
+              "yMax": {
+                "type": "number",
+                "help": "größter Wert"
+              },
+              "balanced": {
+                "type": "boolean",
+                "help": "ausgewogener Plan"
+              },
+              "panelCount": {
+                "type": "number",
+                "help": "Panels"
+              },
+              "limits": {
+                "type": "Limit[]",
+                "help": "überschrittene Darstellungsgrenzen",
+                "keysOf": "Limit",
+                "keys": {
+                  "code": {
+                    "type": "string",
+                    "help": "überschrittene Grenze"
+                  },
+                  "column": {
+                    "type": "string",
+                    "help": "verantwortliche Spalte"
+                  },
+                  "count": {
+                    "type": "number",
+                    "help": "tatsächliche Zahl"
+                  },
+                  "max": {
+                    "type": "number",
+                    "help": "erlaubte Zahl"
+                  }
+                }
+              },
+              "renderable": {
+                "type": "boolean",
+                "help": "darstellbar"
+              },
+              "vc": {
+                "type": "Vc|null",
+                "help": "Varianzkomponenten",
+                "keysOf": "Vc",
+                "keys": {
+                  "modelForm": {
+                    "type": "'nested'|'crossed'",
+                    "help": "Modellform"
+                  },
+                  "estimator": {
+                    "type": "'anova'|'reml'",
+                    "help": "Schätzer, der gerechnet hat"
+                  },
+                  "balanced": {
+                    "type": "boolean",
+                    "help": "ausgewogener Plan"
+                  },
+                  "n": {
+                    "type": "number",
+                    "help": "Messwerte"
+                  },
+                  "terms": {
+                    "type": "VcTerm[]",
+                    "help": "Terme, zuletzt der Rest",
+                    "keysOf": "VcTerm",
+                    "keys": {
+                      "id": {
+                        "type": "string",
+                        "help": "Kennung"
+                      },
+                      "label": {
+                        "type": "string",
+                        "help": "Name"
+                      },
+                      "df": {
+                        "type": "number|null",
+                        "help": "Freiheitsgrade"
+                      },
+                      "ss": {
+                        "type": "number|null",
+                        "help": "Quadratsumme"
+                      },
+                      "ms": {
+                        "type": "number|null",
+                        "help": "mittlere Quadratsumme"
+                      },
+                      "variance": {
+                        "type": "number",
+                        "help": "Varianzkomponente"
+                      },
+                      "sd": {
+                        "type": "number",
+                        "help": "Standardabweichung"
+                      },
+                      "percent": {
+                        "type": "number",
+                        "help": "Anteil an der Gesamtvarianz"
+                      },
+                      "clamped": {
+                        "type": "boolean",
+                        "help": "auf 0 gesetzt"
+                      }
+                    }
+                  },
+                  "totalVariance": {
+                    "type": "number",
+                    "help": "Gesamtvarianz"
+                  },
+                  "converged": {
+                    "type": "boolean|null",
+                    "help": "nur bei REML"
+                  },
+                  "iterations": {
+                    "type": "number|null",
+                    "help": "nur bei REML"
+                  },
+                  "warnings": {
+                    "type": "string[]",
+                    "help": "Warnkennungen"
+                  }
+                }
+              }
+            }
+          },
+          "error": {
+            "type": "'errNeedFactors'|'errNoData'|'errCompute'|null",
+            "help": "Fehlerschlüssel"
+          },
+          "message": {
+            "type": "string|null",
+            "help": "Text der Engine bei errCompute"
+          }
+        }
       }
     ],
     "viewFields": [
@@ -14966,7 +15444,54 @@ export const AGENT_REGISTRY = {
       "params": {
         "type": "{ name: string, unit: string, lsl: number|null, target: number|null, usl: number|null, confidence: number|null, subgroupMode: 'size'|'column', subgroupSize: number, withinMethod: ''|'pooled'|'rbar'|'sbar'|'averageMR'|'medianMR'|'sqrtMSSD', unbiased: boolean, mrSpan: number }",
         "help": "",
-        "bulk": false
+        "bulk": false,
+        "keysOf": "Params",
+        "keys": {
+          "name": {
+            "type": "string",
+            "help": ""
+          },
+          "unit": {
+            "type": "string",
+            "help": ""
+          },
+          "lsl": {
+            "type": "number|null",
+            "help": ""
+          },
+          "target": {
+            "type": "number|null",
+            "help": ""
+          },
+          "usl": {
+            "type": "number|null",
+            "help": ""
+          },
+          "confidence": {
+            "type": "number|null",
+            "help": ""
+          },
+          "subgroupMode": {
+            "type": "'size'|'column'",
+            "help": ""
+          },
+          "subgroupSize": {
+            "type": "number",
+            "help": ""
+          },
+          "withinMethod": {
+            "type": "''|'pooled'|'rbar'|'sbar'|'averageMR'|'medianMR'|'sqrtMSSD'",
+            "help": ""
+          },
+          "unbiased": {
+            "type": "boolean",
+            "help": ""
+          },
+          "mrSpan": {
+            "type": "number",
+            "help": ""
+          }
+        }
       },
       "columnRef": {
         "type": "{ instanceId: string, sheetId?: string, columnId: string }|null",
@@ -17779,7 +18304,275 @@ export const AGENT_REGISTRY = {
       "result": {
         "type": "{ inputsHash: string, mode: 'one'|'two'|'paired'|'k', statisticId: 'mean'|'median'|'stddev'|'variance'|'trimmedMean'|'quantile'|'cv'|'ppk', contrast: 'difference'|'ratio', direction: 'two-sided'|'greater'|'less', confidence: number, B: number, seed: number, labels: string[], n: number[], boot: { estimate: number|null, se: number|null, bias: number|null, ci: { percentile: Array<number|null>|null, bca: Array<number|null>|null, bcaFallback: boolean }, bins: { x0: number, x1: number, count: number }[] }|null, perm: { observed: number|null, pValue: number|null, exact: boolean, permutations: number, bins: { x0: number, x1: number, count: number }[] }|null, k: { estimate: number|null, observed: number|null, pValue: number|null, exact: boolean, permutations: number, bins: { x0: number, x1: number, count: number }[], groups: Array<{ estimate: number|null, ci: { percentile: Array<number|null>|null, bca: Array<number|null>|null, bcaFallback: boolean } }>, posthoc: Array<{ i: number, j: number, contrast: number|null, ci: { percentile: Array<number|null>|null, bca: Array<number|null>|null, bcaFallback: boolean }, pRaw: number|null, pHolm: number|null, exact: boolean }> }|null }|null",
         "help": "",
-        "bulk": false
+        "bulk": false,
+        "keysOf": "Result",
+        "keys": {
+          "inputsHash": {
+            "type": "string",
+            "help": ""
+          },
+          "mode": {
+            "type": "'one'|'two'|'paired'|'k'",
+            "help": ""
+          },
+          "statisticId": {
+            "type": "'mean'|'median'|'stddev'|'variance'|'trimmedMean'|'quantile'|'cv'|'ppk'",
+            "help": ""
+          },
+          "contrast": {
+            "type": "'difference'|'ratio'",
+            "help": ""
+          },
+          "direction": {
+            "type": "'two-sided'|'greater'|'less'",
+            "help": ""
+          },
+          "confidence": {
+            "type": "number",
+            "help": ""
+          },
+          "B": {
+            "type": "number",
+            "help": ""
+          },
+          "seed": {
+            "type": "number",
+            "help": ""
+          },
+          "labels": {
+            "type": "string[]",
+            "help": ""
+          },
+          "n": {
+            "type": "number[]",
+            "help": ""
+          },
+          "boot": {
+            "type": "{ estimate: number|null, se: number|null, bias: number|null, ci: { percentile: Array<number|null>|null, bca: Array<number|null>|null, bcaFallback: boolean }, bins: { x0: number, x1: number, count: number }[] }|null",
+            "help": "",
+            "keysOf": "Boot",
+            "keys": {
+              "estimate": {
+                "type": "number|null",
+                "help": ""
+              },
+              "se": {
+                "type": "number|null",
+                "help": ""
+              },
+              "bias": {
+                "type": "number|null",
+                "help": ""
+              },
+              "ci": {
+                "type": "{ percentile: Array<number|null>|null, bca: Array<number|null>|null, bcaFallback: boolean }",
+                "help": "",
+                "keysOf": "Intervals",
+                "keys": {
+                  "percentile": {
+                    "type": "Array<number|null>|null",
+                    "help": ""
+                  },
+                  "bca": {
+                    "type": "Array<number|null>|null",
+                    "help": ""
+                  },
+                  "bcaFallback": {
+                    "type": "boolean",
+                    "help": ""
+                  }
+                }
+              },
+              "bins": {
+                "type": "{ x0: number, x1: number, count: number }[]",
+                "help": "",
+                "keysOf": "Bin",
+                "keys": {
+                  "x0": {
+                    "type": "number",
+                    "help": ""
+                  },
+                  "x1": {
+                    "type": "number",
+                    "help": ""
+                  },
+                  "count": {
+                    "type": "number",
+                    "help": ""
+                  }
+                }
+              }
+            }
+          },
+          "perm": {
+            "type": "{ observed: number|null, pValue: number|null, exact: boolean, permutations: number, bins: { x0: number, x1: number, count: number }[] }|null",
+            "help": "",
+            "keysOf": "Perm",
+            "keys": {
+              "observed": {
+                "type": "number|null",
+                "help": ""
+              },
+              "pValue": {
+                "type": "number|null",
+                "help": ""
+              },
+              "exact": {
+                "type": "boolean",
+                "help": ""
+              },
+              "permutations": {
+                "type": "number",
+                "help": ""
+              },
+              "bins": {
+                "type": "{ x0: number, x1: number, count: number }[]",
+                "help": "",
+                "keysOf": "Bin",
+                "keys": {
+                  "x0": {
+                    "type": "number",
+                    "help": ""
+                  },
+                  "x1": {
+                    "type": "number",
+                    "help": ""
+                  },
+                  "count": {
+                    "type": "number",
+                    "help": ""
+                  }
+                }
+              }
+            }
+          },
+          "k": {
+            "type": "{ estimate: number|null, observed: number|null, pValue: number|null, exact: boolean, permutations: number, bins: { x0: number, x1: number, count: number }[], groups: Array<{ estimate: number|null, ci: { percentile: Array<number|null>|null, bca: Array<number|null>|null, bcaFallback: boolean } }>, posthoc: Array<{ i: number, j: number, contrast: number|null, ci: { percentile: Array<number|null>|null, bca: Array<number|null>|null, bcaFallback: boolean }, pRaw: number|null, pHolm: number|null, exact: boolean }> }|null",
+            "help": "",
+            "keysOf": "KResult",
+            "keys": {
+              "estimate": {
+                "type": "number|null",
+                "help": ""
+              },
+              "observed": {
+                "type": "number|null",
+                "help": ""
+              },
+              "pValue": {
+                "type": "number|null",
+                "help": ""
+              },
+              "exact": {
+                "type": "boolean",
+                "help": ""
+              },
+              "permutations": {
+                "type": "number",
+                "help": ""
+              },
+              "bins": {
+                "type": "{ x0: number, x1: number, count: number }[]",
+                "help": "",
+                "keysOf": "Bin",
+                "keys": {
+                  "x0": {
+                    "type": "number",
+                    "help": ""
+                  },
+                  "x1": {
+                    "type": "number",
+                    "help": ""
+                  },
+                  "count": {
+                    "type": "number",
+                    "help": ""
+                  }
+                }
+              },
+              "groups": {
+                "type": "Array<{ estimate: number|null, ci: { percentile: Array<number|null>|null, bca: Array<number|null>|null, bcaFallback: boolean } }>",
+                "help": "",
+                "keysOf": "KGroup",
+                "keys": {
+                  "estimate": {
+                    "type": "number|null",
+                    "help": ""
+                  },
+                  "ci": {
+                    "type": "{ percentile: Array<number|null>|null, bca: Array<number|null>|null, bcaFallback: boolean }",
+                    "help": "",
+                    "keysOf": "Intervals",
+                    "keys": {
+                      "percentile": {
+                        "type": "Array<number|null>|null",
+                        "help": ""
+                      },
+                      "bca": {
+                        "type": "Array<number|null>|null",
+                        "help": ""
+                      },
+                      "bcaFallback": {
+                        "type": "boolean",
+                        "help": ""
+                      }
+                    }
+                  }
+                }
+              },
+              "posthoc": {
+                "type": "Array<{ i: number, j: number, contrast: number|null, ci: { percentile: Array<number|null>|null, bca: Array<number|null>|null, bcaFallback: boolean }, pRaw: number|null, pHolm: number|null, exact: boolean }>",
+                "help": "",
+                "keysOf": "PostHoc",
+                "keys": {
+                  "i": {
+                    "type": "number",
+                    "help": ""
+                  },
+                  "j": {
+                    "type": "number",
+                    "help": ""
+                  },
+                  "contrast": {
+                    "type": "number|null",
+                    "help": ""
+                  },
+                  "ci": {
+                    "type": "{ percentile: Array<number|null>|null, bca: Array<number|null>|null, bcaFallback: boolean }",
+                    "help": "",
+                    "keysOf": "Intervals",
+                    "keys": {
+                      "percentile": {
+                        "type": "Array<number|null>|null",
+                        "help": ""
+                      },
+                      "bca": {
+                        "type": "Array<number|null>|null",
+                        "help": ""
+                      },
+                      "bcaFallback": {
+                        "type": "boolean",
+                        "help": ""
+                      }
+                    }
+                  },
+                  "pRaw": {
+                    "type": "number|null",
+                    "help": ""
+                  },
+                  "pHolm": {
+                    "type": "number|null",
+                    "help": ""
+                  },
+                  "exact": {
+                    "type": "boolean",
+                    "help": ""
+                  }
+                }
+              }
+            }
+          }
+        }
       },
       "validation": {
         "type": "object|null",
@@ -18437,7 +19230,26 @@ export const AGENT_REGISTRY = {
         "auto": false,
         "params": [
           "endpointId"
-        ]
+        ],
+        "keysOf": "Response",
+        "keys": {
+          "status": {
+            "type": "number",
+            "help": "HTTP-Status, 0 bei Netz- oder Lesefehler"
+          },
+          "statusText": {
+            "type": "string",
+            "help": "Statustext, `'Error'` bei Netz- oder Lesefehler"
+          },
+          "ok": {
+            "type": "boolean",
+            "help": "ob der Status 200–299 ist"
+          },
+          "body": {
+            "type": "string",
+            "help": "Inhalt; JSON mit zwei Leerzeichen eingerückt, sonst Text"
+          }
+        }
       }
     ],
     "viewFields": [
@@ -21127,7 +21939,129 @@ export const AGENT_REGISTRY = {
       {
         "name": "analysis",
         "auto": true,
-        "params": []
+        "params": [],
+        "keysOf": "AnalysisValue",
+        "keys": {
+          "result": {
+            "type": "Result|null",
+            "help": "das Ergebnis; null ohne Spalte, unter 5 Zahlen oder bei Fehler",
+            "keysOf": "Result",
+            "keys": {
+              "n": {
+                "type": "number",
+                "help": "verwertete Werte"
+              },
+              "lambda": {
+                "type": "number|null",
+                "help": "verwendetes λ"
+              },
+              "lambdaAuto": {
+                "type": "boolean",
+                "help": "λ geschätzt"
+              },
+              "i": {
+                "type": "IndividualLimits",
+                "help": "Einzelwertkarte, transformiert",
+                "keysOf": "IndividualLimits",
+                "keys": {
+                  "cl": {
+                    "type": "number|null",
+                    "help": "Mittellinie"
+                  },
+                  "ucl": {
+                    "type": "number|null",
+                    "help": "obere Eingriffsgrenze"
+                  },
+                  "lcl": {
+                    "type": "number|null",
+                    "help": "untere Eingriffsgrenze"
+                  },
+                  "sigma": {
+                    "type": "number|null",
+                    "help": "Streuung"
+                  }
+                }
+              },
+              "mr": {
+                "type": "Limits",
+                "help": "Karte der gleitenden Spannweiten, transformiert",
+                "keysOf": "Limits",
+                "keys": {
+                  "cl": {
+                    "type": "number|null",
+                    "help": "Mittellinie"
+                  },
+                  "ucl": {
+                    "type": "number|null",
+                    "help": "obere Eingriffsgrenze"
+                  },
+                  "lcl": {
+                    "type": "number|null",
+                    "help": "untere Eingriffsgrenze"
+                  }
+                }
+              },
+              "iOriginal": {
+                "type": "Limits",
+                "help": "Einzelwertkarte, zurücktransformiert",
+                "keysOf": "Limits",
+                "keys": {
+                  "cl": {
+                    "type": "number|null",
+                    "help": "Mittellinie"
+                  },
+                  "ucl": {
+                    "type": "number|null",
+                    "help": "obere Eingriffsgrenze"
+                  },
+                  "lcl": {
+                    "type": "number|null",
+                    "help": "untere Eingriffsgrenze"
+                  }
+                }
+              },
+              "signals": {
+                "type": "number[]",
+                "help": "Signalpunkte der Einzelwertkarte"
+              },
+              "signalsMR": {
+                "type": "number[]",
+                "help": "Signalpunkte der MR-Karte"
+              }
+            }
+          },
+          "points": {
+            "type": "Point[]",
+            "help": "je verwertetem Wert eine Zeile; leer ohne Ergebnis",
+            "keysOf": "Point",
+            "keys": {
+              "transformed": {
+                "type": "number|null",
+                "help": "der transformierte Wert"
+              },
+              "mr": {
+                "type": "number|null",
+                "help": "gleitende Spannweite der transformierten Werte; in der ersten Zeile ohne Wert"
+              },
+              "signal": {
+                "type": "boolean",
+                "help": "außerhalb der Grenzen der Einzelwertkarte"
+              },
+              "signalMR": {
+                "type": "boolean",
+                "help": "über der oberen Grenze der MR-Karte"
+              }
+            }
+          },
+          "error": {
+            "type": "'errPositiveOnly'|'errCompute'|null",
+            "help": "Grund, warum nicht gerechnet wurde"
+          },
+          "message": {
+            "type": "string|null",
+            "help": "der Text zum Grund in der aktiven Sprache"
+          }
+        }
       }
     ],
     "viewFields": [

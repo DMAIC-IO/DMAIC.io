@@ -762,14 +762,18 @@ test('readViewmodelCommands: commands als Bezeichner, über den relativen Import
   assert.deepEqual(readViewmodelCommands(short), {});
 });
 
-test('readViewmodelCommands: ein Parameter mit agentWrite: false macht das Kommando agentHidden', () => {
+test('readViewmodelCommands: agent: false am Kommando oder agentWrite: false an einem Parameter macht es agentHidden', () => {
   const vm = "export default createModule({ commands: {\n"
     + "  grid: command({ params: { a: text({ agentWrite: false }), b: object({ c: number() }, { optional: true, agentWrite: false }) }, run() {} }),\n"
     + "  open: command({ params: { a: text({ agentWrite: true }) }, run() {} }),\n"
+    + "  own: command({ agent: false, params: { a: text() }, run() {} }),\n"
+    + "  bare: command({ agent: false, run() {} }),\n"
     + "} });\n";
   assert.deepEqual(readViewmodelCommands(vm), {
     grid: { params: { a: true, b: true }, agentHidden: true },
     open: { params: { a: true } },
+    own: { params: { a: true }, agentHidden: true },
+    bare: { params: {}, agentHidden: true },
   });
 });
 

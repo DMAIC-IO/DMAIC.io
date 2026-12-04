@@ -208,7 +208,7 @@ suite('voc-ctx-tree Model — Kundenstimmen', () => {
     m.setActiveVoc({ vocId: null });
     assertEqual(m.activeVocId, null);
     assertEqual(thrown(() => m.setActiveVoc({ vocId: 'zz' }))?.param, 'vocId');
-    assertEqual(State.schema.commands.setActiveVoc.params.vocId.agentWrite, false);
+    assertEqual(State.schema.commands.setActiveVoc.agent, false);
   });
 });
 

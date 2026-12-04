@@ -58,7 +58,7 @@ const PREVIEW_COMMANDS = Object.freeze({
 const PREVIEW_FEATURES = Object.freeze({ clipboard: true, fill: true });
 
 const row0 = () => number({ integer: true, min: 0 });
-const rect = (opts) => object({ c0: row0(), r0: row0(), c1: row0(), r1: row0() }, opts);
+const rect = () => object({ c0: row0(), r0: row0(), c1: row0(), r1: row0() });
 
 /**
  * The model as the run table reads it: the stored design with its settings as numbers.
@@ -348,8 +348,8 @@ export function fillCells(p, s, t, ctrl) {
 }
 
 /**
- * Viewmodel commands of the preview, for the grid only (a parameter with
- * `agentWrite: false` keeps each off the agent surface): the roles of the datagrid widget
+ * Viewmodel commands of the preview, for the grid only
+ * (`agent: false` keeps each off the agent surface): the roles of the datagrid widget
  * (`previewConfig.commands`), turned into the model commands. Their
  * arguments are the arguments of the roles; a text cell becomes a number as
  * the column type says (`previewValue`).
@@ -361,7 +361,8 @@ export const previewCommands = {
    * Grid only (role of the datagrid widget)
    */
   previewSetCells: command({
-    params: { columnId: text({ agentWrite: false }), startRow: row0(), values: list(text({ nullable: true })) },
+    agent: false,
+    params: { columnId: text(), startRow: row0(), values: list(text({ nullable: true })) },
     run({ columnId, startRow, values }) {
       const p = this.previewTable;
       const col = p.columns[columnAt(p, columnId)];
@@ -376,7 +377,8 @@ export const previewCommands = {
    * Grid only (role of the datagrid widget)
    */
   previewPasteBlock: command({
-    params: { columnId: text({ agentWrite: false }), startRow: row0(), rows: list(list(text({ nullable: true }))) },
+    agent: false,
+    params: { columnId: text(), startRow: row0(), rows: list(list(text({ nullable: true }))) },
     run({ columnId, startRow, rows }) {
       const p = this.previewTable;
       const start = columnAt(p, columnId);
@@ -393,7 +395,8 @@ export const previewCommands = {
    * Grid only (role of the datagrid widget)
    */
   previewClearRange: command({
-    params: { c0: number({ integer: true, min: 0, agentWrite: false }), r0: row0(), c1: row0(), r1: row0() },
+    agent: false,
+    params: { c0: number({ integer: true, min: 0 }), r0: row0(), c1: row0(), r1: row0() },
     run({ c0, r0, c1, r1 }) {
       const p = this.previewTable;
       const last = Math.min(r1, p.table.rowCount - 1);
@@ -410,7 +413,8 @@ export const previewCommands = {
    * Grid only (role of the datagrid widget)
    */
   previewFillRange: command({
-    params: { source: rect({ agentWrite: false }), target: rect(), ctrl: boolean({ optional: true }) },
+    agent: false,
+    params: { source: rect(), target: rect(), ctrl: boolean({ optional: true }) },
     run({ source, target, ctrl = false }) {
       const p = this.previewTable;
       const block = fillCells(p, source, target, ctrl);
@@ -424,7 +428,8 @@ export const previewCommands = {
    * Grid only (role of the datagrid widget)
    */
   previewContextMenu: command({
-    params: { id: text({ agentWrite: false }), columnId: text(), row: row0() },
+    agent: false,
+    params: { id: text(), columnId: text(), row: row0() },
     run({ id, row }) {
       if (id !== 'forbidRun') throw new Error(`invalid id ${JSON.stringify(id)}; allowed: forbidRun`);
       return this.model.forbidRun({ row });
@@ -438,7 +443,8 @@ export const previewCommands = {
    * Grid only (role of the datagrid widget)
    */
   previewExport: command({
-    params: { format: oneOf(['xlsx', 'csv', 'json'], { agentWrite: false }) },
+    agent: false,
+    params: { format: oneOf(['xlsx', 'csv', 'json']) },
     run({ format }) {
       const { table, columns } = this.previewTable;
       const ui = this._ui;

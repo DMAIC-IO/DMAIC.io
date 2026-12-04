@@ -49,7 +49,8 @@ export function createEntryResolver(registry, loadModule) {
 /**
  * Übernimmt den Schlüsselbaum (`keys`/`keysOf`) und Typ abgeleiteter Felder aus dem
  * erzeugten Registereintrag: das Laufzeitschema kennt ihn nicht, der Build
- * liest ihn aus dem `@returns` der Ableitung. Neue Objekte, nichts wird verändert.
+ * liest ihn aus dem `@returns` der Ableitung. Dasselbe gilt für die
+ * Ergebnisschlüssel der `asyncTasks`. Neue Objekte, nichts wird verändert.
  * @param {object} entry  der Laufzeiteintrag
  * @param {object} base  der erzeugte Registereintrag
  * @returns {object}
@@ -62,7 +63,16 @@ function withGeneratedKeys(entry, base) {
     fields ??= { ...entry.fields };
     fields[name] = { ...target, ...(field.type && { type: field.type }), keysOf: field.keysOf, keys: field.keys };
   }
-  return fields ? { ...entry, fields } : entry;
+  const keyed = new Map((base.asyncTasks ?? []).filter((t) => t.keys).map((t) => [t.name, t]));
+  if (!fields && keyed.size === 0) return entry;
+  return {
+    ...entry,
+    ...(fields ? { fields } : {}),
+    ...(keyed.size > 0 ? { asyncTasks: entry.asyncTasks.map((t) => {
+      const from = keyed.get(t.name);
+      return from ? { ...t, keysOf: from.keysOf, keys: from.keys } : t;
+    }) } : {}),
+  };
 }
 
 /**

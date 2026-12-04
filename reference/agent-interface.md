@@ -99,8 +99,8 @@ Modul hat sie eigens erklärt".
 **`keys` steht immer da.** An jeder Aktion, jedem Feld und jedem Schlüssel —
 ohne erklärte Struktur als leere Liste, nie abwesend. Ein Eintrag ist
 `{ name, type, help, optional, keys }`: bei einem Kommando je Schlüssel
-seines Arguments, bei einem Ergebnisfeld wie
-`result` je Kennzahl, verschachtelt in `keys` der nächsten Ebene. Eine
+seines Arguments, bei einem Objektfeld wie `params` (`msa-typ1`) je Eingabe,
+bei einem Ergebnisfeld wie `result` je Kennzahl, verschachtelt in `keys` der nächsten Ebene. Eine
 Ebene tiefer ist die Ergebnisform `any` (die Grammatik kennt keine
 Rekursion). `optional: true` heißt, der Schlüssel fehlt in manchen
 Zuständen (je Kartentyp, bei einseitiger Toleranz). Ein `type` der Form
@@ -172,7 +172,7 @@ leer. Verletzt ein Schreiben (`instance.set` oder ein Kommando) eine solche
 Regel, trägt die Ablehnung `invariant` mit dem Namen der Regel, und die Meldung
 nennt hinter `allowed:` ihren Satz:
 
-    { ok: false, error: 'call_failed', invariant: 'limitsOrder',
+    { ok: false, error: 'call_failed', param: 'usl', invariant: 'limitsOrder',
       message: 'Aufruf von "instance.set" ist fehlgeschlagen: invalid usl 1; allowed: USG muss kleiner als OSG sein' }
 
 Spaltenfelder (`columnRef`) nennen eine Arbeitsblattspalte als
@@ -201,7 +201,8 @@ antwortet mit `unknown_method`. Tagesachse und Wochentage sind Ansichtsfelder.
 
 Dauert eine Berechnung (Bootstrap, Permutationstest), führt das Modul sie als
 asynchronen Ablauf (`asyncTask`). `describe` nennt ihn unter `asyncTasks`
-(`{ name, auto, help, params }`) und im Katalog als zwei Aktionen:
+(`{ name, auto, help, params, keys }`; `keys` erklärt den
+Wert des Laufs) und im Katalog als zwei Aktionen:
 
 - `<name>` startet den Ablauf und **wartet bis zum Ende**. Erfolg: `value` ist
   der Rückgabewert des Ablaufs. Fehler im Ablauf: `call_failed` mit dem Text
@@ -374,12 +375,14 @@ Ein Stapel antwortet mit
 
 ```js
 { ok, contract, results: [ { ok: true, id, result }
-                         | { ok: false, id, error, message, available?, invariant? } ] }
+                         | { ok: false, id, error, message, available?, param?, invariant? } ] }
 ```
 
 `ok` ist `true`, wenn jeder Eintrag gelungen ist. `available` nennt, wo
 sinnvoll, die gültigen Möglichkeiten (Modul-ids, Instanzen, Methoden,
-Phasen, Pfadschlüssel). `invariant` steht nur an einem `call_failed`, das eine
+Phasen, Pfadschlüssel). `param` steht nur an einem `call_failed` und nennt den
+abgelehnten, fehlenden oder unbekannten Schlüssel: des Kommandos oder, bei
+`instance.set`, das Feld; es fehlt, wenn kein Schlüssel des Aufrufs schuld ist. `invariant` steht nur an einem `call_failed`, das eine
 Regel über mehrere Felder verletzt hat, und nennt deren Namen (siehe
 „Module mit deklarativem Model“). Ein Fehler sagt, **was** das Problem ist, und nennt
 die Möglichkeiten; einen Lösungsvorschlag gibt er nicht — das ist Sache des
@@ -887,6 +890,11 @@ Invariantentexte (2026-11-11, `contract` bleibt `3`): `module.describe` trägt
 einer solchen Regel trägt `invariant` und nennt den Satz hinter `allowed:` statt
 `a value that keeps <name>`. Neues Antwort- und Fehlerfeld, gleiche Hülle,
 keine neuen Fehlercodes — kein Bruch.
+
+Abgelehnter Schlüssel und weitere `keys` (2026-12-04, `contract` bleibt `4`): ein
+`call_failed` trägt `param`; `module.describe` erklärt die Schlüssel von
+Objektfeldern und unter `asyncTasks` den Wert eines Laufs. Neue Antwort- und
+Fehlerfelder, gleiche Hülle, keine neuen Fehlercodes — kein Bruch.
 
 Aktionsnamen mit Punkt (`draft.addQuestion`) sind ebenfalls kein Bruch: die
 Aktionsform `{ op: 'instance.call', instance, method, args }` bleibt,

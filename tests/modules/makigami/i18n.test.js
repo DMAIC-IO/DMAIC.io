@@ -65,8 +65,8 @@ suite('makigami Kontexthilfe', () => {
       assertDeepEqual(Object.keys(actions), Object.keys(State.schema.commands), lang);
       for (const [name, def] of Object.entries(State.schema.commands)) {
         assertTrue(nonEmpty(actions[name].help), `${lang} ${name}.help`);
-        // Kommandos nur der Oberfläche (alle Parameter `agentWrite: false`) stehen nicht im Agentenkatalog: ohne Kommandoobjekt.
-        const uiOnly = Object.keys(def.params).length > 0 && Object.values(def.params).every((p) => p.agentWrite === false);
+        // Kommandos nur der Oberfläche (`agent: false`) stehen nicht im Agentenkatalog: ohne Kommandoobjekt.
+        const uiOnly = def.agent === false;
         assertDeepEqual(Object.keys(actions[name].params), [...Object.keys(def.params), ...(uiOnly ? [] : ['command'])], `${lang} ${name}`);
       }
     }

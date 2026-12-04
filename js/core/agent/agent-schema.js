@@ -162,21 +162,42 @@ function ruleTokens(spec) {
 }
 
 /**
+ * The keys of an `object` with `keysOf`, also inside a `list`: each key's
+ * sentence is `modules.<id>.types.<keysOf>.<key>`, nested through objects that
+ * name a type themselves. Without `keysOf`: `{}`.
+ * @param {any} spec
+ * @returns {{ keysOf?: string, keys?: Record<string, object> }}
+ */
+function objectKeys(spec) {
+  if (spec.kind === 'list') return objectKeys(spec.item);
+  if (spec.kind !== 'object' || spec.keysOf === undefined) return {};
+  return { keysOf: spec.keysOf, keys: describedKeys(spec.shape) };
+}
+
+/**
+ * Type, rules and nested keys of each entry, for `describe`.
+ * @param {Record<string, any>} shape
+ * @returns {Record<string, object>}
+ */
+function describedKeys(shape) {
+  return Object.fromEntries(Object.entries(shape).map(([name, spec]) => {
+    const rules = ruleTokens(spec);
+    return [name, {
+      type: describeType(spec),
+      help: '',
+      ...(spec.optional === true ? { optional: true } : {}),
+      ...(rules.length ? { rules } : {}),
+      ...objectKeys(spec),
+    }];
+  }));
+}
+
+/**
  * @param {string} name @param {{ params: Record<string, object>, returns: object|null }} def
  * @param {'model'|'viewmodel'} target
  * @returns {object} Aktion in Registry-Form
  */
 function commandAction(name, def, target) {
-  const keys = {};
-  for (const [param, spec] of Object.entries(def.params)) {
-    const rules = ruleTokens(spec);
-    keys[param] = {
-      type: describeType(spec),
-      help: '',
-      ...(spec.optional === true ? { optional: true } : {}),
-      ...(rules.length ? { rules } : {}),
-    };
-  }
   return {
     target,
     params: [{ name: 'command', type: 'object', optional: false, help: COMMAND_PARAM_HELP }],
@@ -184,7 +205,7 @@ function commandAction(name, def, target) {
     help: '',
     keysOf: name,
     keysHelp: `actions.${name}.params`,
-    keys,
+    keys: describedKeys(def.params),
   };
 }
 
@@ -216,7 +237,7 @@ export function schemaAgentEntry(Model, vmCommands = {}, { asyncTasks = {} } = {
   const schema = schemaOf(Model);
   if (!schema) throw new Error('schemaAgentEntry: Model has no schema (defineModel)');
   const actions = { read: READ_ACTION };
-  const callable = (def) => Object.values(def.params ?? {}).every(writableByAgent);
+  const callable = (def) => def.agent !== false && Object.values(def.params ?? {}).every(writableByAgent);
   for (const [name, def] of Object.entries(schema.commands)) {
     if (callable(def)) actions[name] = commandAction(name, def, 'model');
   }
@@ -240,6 +261,7 @@ export function schemaAgentEntry(Model, vmCommands = {}, { asyncTasks = {} } = {
         ? { columns: Object.keys(spec.item.shape) } : {}),
       ...(rules.length > 0 ? { rules } : {}),
       ...(omit.length > 0 ? { omit } : {}),
+      ...objectKeys(spec),
       ...(spec.kind === 'datasets'
         ? { slots: Object.fromEntries(Object.entries(spec.slots).map(([k, v]) => [k, slotTokens(v)])) } : {}),
       ...(spec.kind === 'datasets' && spec.extension

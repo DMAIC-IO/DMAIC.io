@@ -230,7 +230,10 @@ suite('agent catalog — module.describe', () => {
     const reg = { ...makeRegistry(), get: (id) => (id === 'board' ? { id: 'board', phase: 'analyze' } : DEFS.find(d => d.id === id)) };
     const out = await describeModule({ ...deps, moduleRegistry: reg }, 'board');
     assertEqual(out.actions[0].help, 'Rechnet.');
-    assertDeepEqual(out.asyncTasks, [{ name: 'compute', auto: false, help: 'Rechnet.', params: [] }]);
+    assertDeepEqual(out.asyncTasks, [{ name: 'compute', auto: false, help: 'Rechnet.', params: [], keys: [] }]);
+    const task = { ...REGISTRY.board.asyncTasks[0], keysOf: 'R', keys: { n: { type: 'number', help: 'Anzahl' } } };
+    const keyed = await describeModule({ ...deps, moduleRegistry: reg, registry: { board: { ...REGISTRY.board, asyncTasks: [task] } } }, 'board');
+    assertDeepEqual(keyed.asyncTasks[0].keys, [{ name: 'n', type: 'number', help: 'Anzahl', optional: false, keys: [] }]);
     assertDeepEqual((await describeModule(deps, 'five-why')).asyncTasks, []);
   });
 

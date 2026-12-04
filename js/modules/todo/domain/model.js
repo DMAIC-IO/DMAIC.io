@@ -125,7 +125,8 @@ export const State = defineModel({
     // Spaltenkopf: dieselbe Spalte dreht die Richtung, eine andere beginnt
     // aufsteigend. Nur Ansicht; nicht im Agentenkatalog.
     sortBy: command({
-      params: { column: oneOf(['text', 'owner', 'due', 'status'], { agentWrite: false }) },
+      agent: false,
+      params: { column: oneOf(['text', 'owner', 'due', 'status']) },
       run({ column }) {
         if (this.sortCol === column) {
           this.sortAsc = !this.sortAsc;

@@ -374,18 +374,23 @@ const TIME = /^([01]\d|2[0-3]):([0-5]\d)$/;
  * Verlaufs ausführt (Rückgängig/Wiederholen): seine Umkehr-Kommandos sammeln
  * in einen eigenen Sammler, darum entfällt im Modus inverse die Prüfung
  * „Inhalt ohne Umkehrung“; der Beobachter bekommt eine leere Liste.
+ *
+ * `agent: false` keeps the command off the agent surface: it is for the
+ * interface only (`core/agent/agent-schema.js`).
  * @param {{ params?: Record<string, object>, returns?: object|null, run: (this: any, args: any) => any,
  *   current?: (this: any, fixed: any) => object, confirm?: (this: any, args: any) => ({ key: string, params?: object }|null),
- *   historyStep?: boolean }} def
+ *   historyStep?: boolean, agent?: boolean }} def
  * @returns {Readonly<{ params: Record<string, object>, returns: object|null, run: (this: any, args: any) => any,
- *   current?: Function, confirm?: Function, historyStep?: true }>}
+ *   current?: Function, confirm?: Function, historyStep?: true, agent?: false }>}
  */
 export function command(def) {
   if (typeof def?.run !== 'function') throw new Error('command: run must be a function');
   for (const hook of ['current', 'confirm']) {
     if (def[hook] !== undefined && typeof def[hook] !== 'function') throw new Error(`command: ${hook} must be a function`);
   }
-  if (def.historyStep !== undefined && typeof def.historyStep !== 'boolean') throw new Error('command: historyStep must be a boolean');
+  for (const flag of ['historyStep', 'agent']) {
+    if (def[flag] !== undefined && typeof def[flag] !== 'boolean') throw new Error(`command: ${flag} must be a boolean`);
+  }
   return Object.freeze({
     params: Object.freeze({ ...(def.params ?? {}) }),
     returns: def.returns ?? null,
@@ -393,6 +398,7 @@ export function command(def) {
     ...(def.current ? { current: def.current } : {}),
     ...(def.confirm ? { confirm: def.confirm } : {}),
     ...(def.historyStep === true ? { historyStep: true } : {}),
+    ...(def.agent === false ? { agent: false } : {}),
   });
 }
 
@@ -1324,7 +1330,9 @@ export function setFields(model, values) {
   const { fields } = schemaOf(model);
   const names = Object.keys(fields);
   requireForm('values', values, isPlainObject(values), `an object with any of ${names.join(', ')}`);
-  for (const k of Object.keys(values)) requireKnownId('field', k, names);
+  for (const k of Object.keys(values)) {
+    try { requireKnownId('field', k, names); } catch (err) { err.param = k; throw err; }
+  }
   const staged = {};
   for (const k of names) staged[k] = model[k];
   const out = {};

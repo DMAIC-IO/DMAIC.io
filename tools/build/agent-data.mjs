@@ -103,7 +103,7 @@ async function convertedEntry(appDir, id) {
   const { schema, readFields } = await loadModelSchema(modelFile);
   const vmFile = join(dir, 'viewmodel', 'viewmodel.js');
   const vm = readFileSync(vmFile, 'utf8');
-  // Nur-Oberflächen-Kommandos (`agentWrite: false` an einem Parameter) fehlen wie zur Laufzeit.
+  // Nur-Oberflächen-Kommandos (`agentHidden`) fehlen wie zur Laufzeit.
   const commands = Object.fromEntries(Object.entries(readViewmodelCommands(vm, vmFile)).filter(([, c]) => !c.agentHidden));
   const tasks = readViewmodelAsyncTasks(vm);
   // `schemaAgentEntry` liest das Schema über `schemaOf` an einer Klasse.
@@ -113,23 +113,26 @@ async function convertedEntry(appDir, id) {
   // Eigene Lesefläche (createModule `readFields`, Export `READ_FIELDS` in domain/model.js).
   if (readFields) entry.fields = structuredClone(readFields);
   const modelText = readFileSync(modelFile, 'utf8');
-  attachComputedKeys(entry, modelText, modelFile, readDerivedReturns(modelText));
+  attachReturnKeys(entry.fields, modelText, modelFile, readDerivedReturns(modelText));
+  const byName = Object.fromEntries(entry.asyncTasks.map((t) => [t.name, t]));
+  attachReturnKeys(byName, vm, vmFile, readMethodReturns(vm, 'asyncTasks'));
+  entry.asyncTasks = Object.values(byName);
   return entry;
 }
 
 /**
- * Hängt den Schlüsselbaum an abgeleitete Felder, deren Methode (`derived` im
- * Model) ein JSDoc-`@returns {T}` trägt. `T` darf
+ * Hängt den Schlüsselbaum an abgeleitete Felder (`derived` im Model) und
+ * `asyncTasks` (Viewmodel), die ein JSDoc-`@returns {T}` tragen. `T` darf
  * eine Typedef derselben Datei oder ein `import('./x.js').T` sein, beide auch
  * mit `|null` und als Liste `T[]`, dazu eine Map `Object<string, T>`;
  * Vereinigungen werden in `typedefKeys` gelöst.
- * @param {{ fields: Record<string, object> }} entry
+ * @param {Record<string, object>} nodes  Felder bzw. Tasks nach Name; ihre Einträge werden ersetzt
  * @param {string} text  Quelltext der Datei mit den Methoden
  * @param {string} file  Pfad dieser Datei (löst relative Importe auf)
  * @param {Map<string, string>} returns  Name -> Typtext
  * @returns {void}
  */
-function attachComputedKeys(entry, text, file, returns) {
+function attachReturnKeys(nodes, text, file, returns) {
   if (returns.size === 0) return;
   // Importierte Rückgabetypen werden als Alias-Typedef an den Quelltext gehängt, so
   // lösen `typedefKeys` und `findTypedefImport` sie wie jede andere Typedef.
@@ -137,17 +140,17 @@ function attachComputedKeys(entry, text, file, returns) {
   const alias = imports.map((ref, i) => (ref ? `\n/** @typedef {${ref.type}} __Returns${i} */\nexport {};` : '')).join('');
   const sf = ts.createSourceFile(file, text + alias, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
   [...returns].forEach(([name, type], i) => {
-    const field = entry.fields[name];
+    const field = nodes[name];
     if (!field) return;
     const ref = imports[i];
     if (ref) {
       const keys = typedefKeys(sf, `__Returns${i}`);
-      if (keys) entry.fields[name] = { ...field, keysOf: ref.name, keys };
+      if (keys) nodes[name] = { ...field, keysOf: ref.name, keys };
       return;
     }
     const nested = nestedKeys(sf, type, new Set());
     // `keys` describe one entry of a map; only the type says that it is one.
-    entry.fields[name] = { ...field, ...(nested.keys && /\bObject</.test(type) ? { type } : {}), ...nested };
+    nodes[name] = { ...field, ...(nested.keys && /\bObject</.test(type) ? { type } : {}), ...nested };
   });
 }
 
@@ -179,7 +182,7 @@ export function readDerivedReturns(text) {
 /**
  * Die `@returns`-Typen der Glieder des ersten Objektliterals unter `<key>:`.
  * @param {string} text  Quelltext
- * @param {string} key  `derived`
+ * @param {string} key  `derived` oder `asyncTasks`
  * @returns {Map<string, string>}  Name -> Typtext
  */
 function readMethodReturns(text, key) {

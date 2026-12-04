@@ -235,6 +235,57 @@ suite('schemaAgentEntry: derived', () => {
   });
 });
 
+suite('schemaAgentEntry: command({ agent: false })', () => {
+  const ui = () => command({ agent: false, params: { id: text() }, run() {} });
+
+  test('the command is not on the agent surface, its parameter stays writable', () => {
+    const Doc = defineModel({ fields: { a: number() }, commands: { open: ui(), go: command({ run() {} }) } });
+    const entry = schemaAgentEntry(Doc, { pick: ui() });
+    assertDeepEqual(Object.keys(entry.actions), ['read', 'go']);
+    assertEqual(writableByAgent(Doc.schema.commands.open.params.id), true);
+    new Doc().open({ id: 'x' }); // the interface still runs it
+  });
+
+  test('only a boolean is allowed', () => {
+    assertThrows(() => command({ agent: 'no', run() {} }));
+  });
+});
+
+suite('schemaAgentEntry: object with keysOf', () => {
+  const Limits = object({ lower: number({ nullable: true }), note: text({ optional: true }) }, { keysOf: 'Limits' });
+  const Doc = defineModel({
+    fields: {
+      params: object({ name: text(), limits: Limits, rows: list(object({ x: number() }, { keysOf: 'Row' })) }, { keysOf: 'Params' }),
+      plain: object({ a: text() }),
+    },
+    commands: { apply: command({ params: { limits: Limits }, run() {} }) },
+  });
+  const entry = schemaAgentEntry(Doc);
+
+  test('a field names its keys, nested and through lists', () => {
+    const { keysOf, keys } = entry.fields.params;
+    assertEqual(keysOf, 'Params');
+    assertDeepEqual(keys.name, { type: 'string', help: '' });
+    assertEqual(keys.limits.keysOf, 'Limits');
+    assertDeepEqual(keys.limits.keys, { lower: { type: 'number|null', help: '' }, note: { type: 'string', help: '', optional: true } });
+    assertEqual(keys.rows.keysOf, 'Row');
+    assertEqual(entry.fields.plain.keys, undefined);
+  });
+
+  test('so does a command parameter; describe reads the texts of the type', async () => {
+    assertEqual(entry.actions.apply.keys.limits.keysOf, 'Limits');
+    const i18n = { getLanguage: () => 'en', t: (k) => k, exists: (k) => k.startsWith('modules.doc.types.') };
+    const out = await describeModule({
+      moduleRegistry: { get: () => ({ id: 'doc', phase: 'define' }), getAll: () => [], getActiveCycle: () => 'dmaic' },
+      i18n, registry: { doc: entry }, getHelp: async () => null,
+    }, 'doc');
+    const params = out.fields.find((f) => f.name === 'params');
+    assertEqual(params.keys[0].help, 'modules.doc.types.Params.name');
+    const limits = out.actions.find((a) => a.name === 'apply').keys[0];
+    assertEqual(limits.keys[0].help, 'modules.doc.types.Limits.lower');
+  });
+});
+
 suite('schemaAgentEntry: asyncTasks', () => {
   const Doc = defineModel({ fields: { a: number() } });
   const tasks = {

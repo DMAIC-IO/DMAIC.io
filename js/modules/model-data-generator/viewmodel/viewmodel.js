@@ -55,7 +55,8 @@ export default createModule({
      * Grid only (role of the datagrid widget)
      */
     gridExport: command({
-      params: { format: oneOf(['xlsx', 'csv', 'json'], { agentWrite: false }) },
+      agent: false,
+      params: { format: oneOf(['xlsx', 'csv', 'json']) },
       run({ format }) {
         const { table, columns } = this.previewTable;
         const ui = this._ui;
