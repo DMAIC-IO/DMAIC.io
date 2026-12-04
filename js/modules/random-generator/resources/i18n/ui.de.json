@@ -221,6 +221,7 @@
       }
     },
     "mvnormal": {
+      "hint": "Erzeugt wird nur die erste Komponente; μ₂, σ₂ und ρ ändern die Werte nicht.",
       "mu1": {
         "label": "Mittelwert μ₁"
       },

@@ -12,7 +12,7 @@ import {
 } from '../../../core/model.js';
 import { finiteOrNull } from '../../../core/agent/agent-results.js';
 import { uid } from '../../../core/uid.js';
-import { from0 } from './migrations.js';
+import { from0, from1_0 } from './migrations.js';
 import { PARAMS_SHAPE, ATTRIBUTIVE_KEY, isNumericDist } from './distributions.js';
 import { samplesOf, summaryOf } from './sample.js';
 import { targetList } from '../../../core/worksheet-targets.js';
@@ -71,8 +71,8 @@ function repairParams(m, dist, values) {
  */
 
 export class State extends defineModel({
-  version: '1.0',
-  migrations: { '0→1.0': from0 },
+  version: '1.1',
+  migrations: { '0→1.0': from0, '1.0→1.1': from1_0 },
   fields: {
     /** die gewählte Verteilung oder null */
     currentDist: oneOf(DIST_KEY_LIST, { nullable: true, default: null }),

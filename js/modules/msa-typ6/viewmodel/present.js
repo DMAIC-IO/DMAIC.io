@@ -72,6 +72,16 @@ export function meanOf(arr) {
 }
 
 /**
+ * The slope with its unit: per day over dates, else the number alone.
+ * @param {any} result @param {Translate} t @param {string} lang
+ * @returns {string}
+ */
+export function slopeText({ drift }, t, lang) {
+  const slope = fmt(drift.slope, 4, lang);
+  return drift.slopeUnit === 'unit/day' ? t('drift.perDay', { slope }) : slope;
+}
+
+/**
  * Der Deutungssatz; p-Wert und Steigung im Zahlformat der Sprache.
  * @param {any} result @param {Translate} t @param {string} lang
  * @returns {string}
@@ -81,7 +91,7 @@ export function interpretationText(result, t, lang) {
   return t(key, {
     nelsonCount: result.verdict.nelsonCount,
     driftP: fmt(result.verdict.driftP, 4, lang),
-    slope: fmt(result.drift.slope, 4, lang),
+    slope: slopeText(result, t, lang),
   });
 }
 
@@ -196,25 +206,30 @@ export function secondaryChart(result) {
   };
 }
 
+/** Milliseconds per day. */
+const DAY_MS = 86400000;
+
 /**
  * Die Driftgrafik: Punkte der Lagekarte über Zeit oder Nummer und die
- * Regressionsgerade als zweite Reihe aus zwei Endpunkten.
+ * Regressionsgerade als zweite Reihe aus zwei Endpunkten. Dates stand on a
+ * date axis; the regression itself counts days since the first one.
  * @param {any} result
  * @param {import('../domain/analyze.js').Inputs|null} inputs die gepaarten Spalten
  * @param {Translate} t
  * @returns {object|null}
  */
 export function driftChart(result, inputs, t) {
-  if (!result) return null;
-  const { primary, drift } = result;
-  const axis = driftAxis(inputs, primary.series.length);
-  const keep = axis.map((x) => Number.isFinite(x));
-  const x = axis.filter((_, i) => keep[i]);
-  const y = primary.series.filter((/** @type {number} */ _, /** @type {number} */ i) => keep[i]);
-  const tMin = Math.min(...x);
-  const tMax = Math.max(...x);
-  const ends = x.length ? [tMin, tMax] : [];
+  if (!result || !inputs) return null;
+  const { primary, drift, meta } = result;
+  const { t: axis, start } = driftAxis({ ...inputs, chartType: meta.chartType });
+  /** @param {number} v @returns {number} */
+  const toX = (v) => (start === null ? v : start + v * DAY_MS);
+  const days = axis.filter((v) => Number.isFinite(v));
+  const x = days.map(toX);
+  const y = primary.series.filter((/** @type {number} */ _, /** @type {number} */ i) => Number.isFinite(axis[i]));
+  const ends = days.length ? [Math.min(...days), Math.max(...days)] : [];
   return {
+    ...(start === null ? {} : { xAxis: 'date' }),
     showLegend: true,
     xLabel: t('drift.xLabel'),
     yLabel: t('drift.yLabel'),
@@ -223,7 +238,7 @@ export function driftChart(result, inputs, t) {
       {
         name: t('drift.regressionLabel'),
         color: 'var(--color-accent)',
-        x: ends,
+        x: ends.map(toX),
         y: ends.map((v) => drift.intercept + drift.slope * v),
         markerSize: 0,
         connectLine: { show: true, width: 1.5, dash: 'solid', color: 'var(--color-accent)' },

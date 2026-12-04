@@ -146,19 +146,19 @@
       "label": "Kartenart: MR für gleitende Spannweiten, R für Spannweiten der Untergruppen."
     },
     "Drift": {
-      "slope": "Steigung der Regressionsgeraden durch die Punkte der Lagekarte über der Zeit: Änderung je Punkt, wenn keine Zeitspalte gewählt ist, sonst je Einheit der Zeitstempel (bei Datumsangaben je Millisekunde). Ideal ist 0.",
+      "slope": "Steigung der Regressionsgeraden durch die Punkte der Lagekarte über der Zeit: Änderung je Punkt, wenn keine Zeitspalte gewählt ist, sonst je Einheit der Zeitstempel (bei Datumsangaben je Tag). Ideal ist 0.",
       "se": "Standardfehler der Steigung: Wurzel aus Residuenvarianz geteilt durch die Summe der quadrierten Abstände der Zeitpunkte von ihrem Mittel.",
       "tStat": "Prüfgröße für Steigung = 0: Steigung geteilt durch ihren Standardfehler.",
       "pValue": "Zweiseitiger p-Wert des Drift-Tests auf Steigung = 0. Unter α gilt der Drift als signifikant, unter α/10 als stark; ein starker Drift macht das Urteil instabil.",
-      "intercept": "Achsenabschnitt der Regressionsgeraden: ihr Wert beim Zeitpunkt 0.",
-      "df": "Freiheitsgrade des Drift-Tests: Anzahl der Punkte der Lagekarte minus 2.",
+      "intercept": "Achsenabschnitt der Regressionsgeraden: ihr Wert beim Zeitpunkt 0, bei Datumsangaben am ersten Datum.",
+      "df": "Freiheitsgrade des Drift-Tests: Anzahl der Punkte der Lagekarte mit lesbarem Zeitpunkt minus 2.",
       "ciSlope": "Konfidenzintervall der Steigung zum Niveau 1 − α, als untere und obere Grenze. Schließt es 0 ein, ist kein Drift nachweisbar.",
-      "slopeUnit": "Einheitenangabe der Steigung; derzeit immer Messeinheit je Punkt, auch wenn die Zeitachse aus Zeitstempeln stammt.",
+      "slopeUnit": "Einheitenangabe der Steigung: unit/day (Messeinheit je Tag) bei Datumsangaben, sonst unit/point (Messeinheit je Punkt bzw. je Einheit der Zeitspalte).",
       "tScale": "Zeitachse der Regression: die Zeitstempel, wenn eine Zeitspalte gewählt ist, sonst die laufende Nummer der Punkte ab 1."
     },
     "RuleViolation": {
       "primaryIndex": "Position des Punkts in der Lagekarte, ab 0 gezählt.",
-      "time": "Zeitpunkt des Punkts: der Zeitstempel aus der Zeitspalte, bei x̄-R der Mittelwert der Zeitstempel der Untergruppe (Datumsangaben in Millisekunden); ohne Zeitspalte die laufende Nummer ab 1.",
+      "time": "Zeitpunkt des Punkts: der Zeitstempel aus der Zeitspalte, bei x̄-R der Mittelwert der Zeitstempel der Untergruppe (Datumsangaben als JJJJ-MM-TT); ohne Zeitspalte die laufende Nummer ab 1.",
       "value": "Wert des Punkts in der Lagekarte: Einzelwert bei I-MR, Mittelwert der Untergruppe bei x̄-R.",
       "ruleIds": "Die Nummern der Nelson-Regeln, die dieser Punkt verletzt, aufsteigend."
     },

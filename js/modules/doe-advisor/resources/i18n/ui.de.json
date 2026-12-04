@@ -12,7 +12,7 @@
   "ccdTitle": "CCD-Varianten im direkten Vergleich",
   "ccdLead": "Rotatable (CCC, Circumscribed) gegen Face-Centered (CCF) — die beiden meistgenutzten Response-Surface-Designs.",
   "wizardTitle": "Frage-Wizard zur Designauswahl",
-  "wizardStepOf": "Schritt {current} von ca. {total}",
+  "wizardStepOf": "Schritt {current} von höchstens {total}",
   "wizardResultLabel": "Empfehlung",
   "wizardBack": "Zurück",
   "wizardRestart": "Neu starten",

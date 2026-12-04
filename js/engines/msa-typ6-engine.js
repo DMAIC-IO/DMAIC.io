@@ -184,70 +184,74 @@ function _computeLimits(inputs) {
   };
 }
 
-/**
- * Compute a time axis aligned with the primary chart's series (one entry
- * per primary point). Falls back to 1-based point indices when the caller
- * supplies no timestamps. For X̄-R, timestamps are grouped per subgroup
- * (same order as `_computeLimits`) and averaged, since the primary series
- * is one point per subgroup, not per raw value.
- * @param {object} inputs see validate()
- * @param {object} limits return value of _computeLimits(inputs)
- * @returns {Array<number>}
- */
-function _timeAxis(inputs, limits) {
-  if (!Array.isArray(inputs.timestamps)) {
-    return limits.primary.series.map((_, i) => i + 1);
-  }
-  if (inputs.chartType === 'i-mr') return inputs.timestamps.slice();
-  // xbar-r: group timestamps in subgroup order, average each group.
-  const groups = _groupInOrder(inputs.timestamps.map(t => {
-    const ms = typeof t === 'string' ? Date.parse(t) : Number(t);
-    return Number.isFinite(ms) ? ms : NaN;
-  }), inputs.subgroups);
-  return groups.map(g => g.reduce((a, b) => a + b, 0) / g.length);
+/** Milliseconds per day. */
+const DAY_MS = 86400000;
+
+/** @param {unknown} v @returns {number} a time as number (text as date), NaN when missing or unreadable */
+function _timeOf(v) {
+  if (v == null || v === '') return NaN;
+  return typeof v === 'string' ? Date.parse(v) : Number(v);
 }
 
 /**
- * Coerce a `_timeAxis()` result into a purely numeric axis for the drift
- * regression. `_timeAxis()` is intentionally display-oriented for I-MR (it
- * hands back the RAW timestamp values — e.g. ISO date strings — so
- * `ruleViolations[i].time` stays human-readable in the violations table);
- * X̄-R already returns averaged milliseconds. Feeding raw date strings
- * straight into `_driftTest()`'s arithmetic (`t.reduce((a,b)=>a+b)`, `t[i] -
- * tBar`, …) silently produces string concatenation / NaN instead of a
- * numeric regression — `Stt` (sum of squared deviations) then evaluates to
- * NaN, `Stt > 0` is false, and `_driftTest` falls back to `slope = 0` /
- * `pValue = 1` with NO visible error. Bug found via the msa-typ6 E2E suite
- * (Task 19): the `imr-drift` example's date-typed timestamp column made the
- * drift test silently report "no trend" despite an obvious linear drift.
- * Numbers pass through unchanged; date-parsable strings are converted via
- * `Date.parse`; anything else that doesn't parse becomes `NaN` (matches the
- * X̄-R branch's existing coercion).
- * @param {Array<number|string>} axis
- * @returns {number[]}
+ * Time axis of the drift regression, one entry per point of the location
+ * chart: dates as days since the first one, numbers as they are, without
+ * timestamps the running number from 1. For X̄-R the mean of the subgroup's
+ * times. NaN where no time is readable.
+ * @param {{ chartType: string, values: number[], subgroups?: any[]|null, timestamps?: any[]|null }} inputs
+ * @returns {{ t: number[], start: number|null }} `start`: the first date in
+ *   milliseconds, null when the axis holds no dates
  */
-function _toNumericTimeAxis(axis) {
-  return axis.map((t) => {
-    if (typeof t === 'number') return t;
-    const ms = typeof t === 'string' ? Date.parse(t) : Number(t);
-    return Number.isFinite(ms) ? ms : NaN;
+export function driftAxis({ chartType, values, subgroups, timestamps }) {
+  const grouped = chartType === 'xbar-r';
+  if (!Array.isArray(timestamps)) {
+    const points = grouped ? new Set(subgroups).size : values.length;
+    return { t: Array.from({ length: points }, (_, i) => i + 1), start: null };
+  }
+  let t = timestamps.map(_timeOf);
+  if (grouped) {
+    t = _groupInOrder(t, subgroups).map((g) => {
+      const known = g.filter(Number.isFinite);
+      return known.length ? known.reduce((a, b) => a + b, 0) / known.length : NaN;
+    });
+  }
+  if (!timestamps.some((v) => typeof v === 'string')) return { t, start: null };
+  const start = t.reduce((a, b) => (b < a ? b : a), Infinity);
+  return { t: t.map((ms) => (ms - start) / DAY_MS), start };
+}
+
+/**
+ * Time per point as shown with a rule violation: for I-MR the timestamp as
+ * given, for X̄-R the mean of the subgroup (dates as YYYY-MM-DD).
+ * @param {object} inputs see validate()
+ * @param {{ t: number[], start: number|null }} axis
+ * @returns {Array<number|string|null>}
+ */
+function _pointTimes(inputs, { t, start }) {
+  if (Array.isArray(inputs.timestamps) && inputs.chartType === 'i-mr') return inputs.timestamps;
+  return t.map((v) => {
+    if (!Number.isFinite(v)) return null;
+    return start === null ? v : new Date(start + v * DAY_MS).toISOString().slice(0, 10);
   });
 }
 
 /**
  * Drift-Test: einfache lineare Regression des Primär-Kennwerts über die
- * Zeitachse `t`, gefolgt von einem zweiseitigen t-Test auf β₁ = 0.
+ * Zeitachse `t`, gefolgt von einem zweiseitigen t-Test auf β₁ = 0. Points
+ * without a readable time stay out.
  * Formeln decken sich mit `scipy.stats.linregress` — Referenz
  * für den Fixture-Generator.
- * @param {number[]} y — Primär-Serie (i-Werte bzw. x̄-Werte)
- * @param {number[]} t — Zeitachse, siehe {@link _timeAxis}
+ * @param {number[]} series — Primär-Serie (i-Werte bzw. x̄-Werte)
+ * @param {{ t: number[], start: number|null }} axis — Zeitachse, siehe {@link driftAxis}
  * @param {number} alpha — Signifikanzniveau (0.01 | 0.05 | 0.10)
  * @param {string} tScale — 'timestamp', falls die Zeitachse aus echten
  *   Timestamps stammt, sonst 'index' (1..N Punkt-Reihenfolge)
  * @returns {{slope:number, se:number, tStat:number, df:number, pValue:number,
  *   ciSlope:[number,number], intercept:number, slopeUnit:string, tScale:string}}
  */
-function _driftTest(y, t, alpha, tScale) {
+function _driftTest(series, axis, alpha, tScale) {
+  const t = axis.t.filter(Number.isFinite);
+  const y = series.filter((_, i) => Number.isFinite(axis.t[i]));
   const N = y.length;
   const tBar = t.reduce((a, b) => a + b, 0) / N;
   const yBar = y.reduce((a, b) => a + b, 0) / N;
@@ -270,7 +274,7 @@ function _driftTest(y, t, alpha, tScale) {
     slope, se, tStat, df, pValue,
     ciSlope: [slope - tCrit * se, slope + tCrit * se],
     intercept,
-    slopeUnit: 'unit/point', // v1.1: unit/day|week|month, falls Zeitachse aus echten Timestamps skaliert wird
+    slopeUnit: axis.start === null ? 'unit/point' : 'unit/day',
     tScale,
   };
 }
@@ -360,20 +364,16 @@ export function analyze(inputs) {
     if (!byIndex.has(viol.index)) byIndex.set(viol.index, new Set());
     byIndex.get(viol.index).add(viol.ruleId);
   }
-  const timestamps = _timeAxis(inputs, limits);
+  const axis = driftAxis(inputs);
+  const times = _pointTimes(inputs, axis);
   const ruleViolations = [...byIndex.entries()]
     .sort((a, b) => a[0] - b[0])
     .map(([i, rules]) => ({
-      primaryIndex: i, time: timestamps[i], value: limits.primary.series[i],
+      primaryIndex: i, time: times[i], value: limits.primary.series[i],
       ruleIds: [...rules].sort((a, b) => a - b),
     }));
   const tScale = Array.isArray(inputs.timestamps) ? 'timestamp' : 'index';
-  // Drift-Regression braucht eine rein numerische Zeitachse — `timestamps`
-  // (oben) bleibt für I-MR bewusst display-orientiert (rohe Zeitstempel,
-  // damit `ruleViolations[i].time` lesbar bleibt) und wäre für date-typisierte
-  // Spalten sonst Zeichenketten-„Arithmetik" (siehe `_toNumericTimeAxis`).
-  const regressionAxis = _toNumericTimeAxis(timestamps);
-  const drift = _driftTest(limits.primary.series, regressionAxis, inputs.alpha, tScale);
+  const drift = _driftTest(limits.primary.series, axis, inputs.alpha, tScale);
 
   const verdict = _verdict(ruleViolations, drift, inputs.alpha);
   const warnings = _warnings(inputs, limits, ruleViolations);

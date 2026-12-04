@@ -6,8 +6,10 @@
  * repariert) und die goldene Fixture v0.3.0.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
-import { from0 } from '../../../js/modules/random-generator/domain/migrations.js';
+import { from0, from1_0 } from '../../../js/modules/random-generator/domain/migrations.js';
 import { State } from '../../../js/modules/random-generator/domain/model.js';
+import { samplesOf } from '../../../js/modules/random-generator/domain/sample.js';
+import { generateSamples } from '../../../js/engines/random-variates-engine.js';
 import { setModelName } from '../../../js/core/model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
 
@@ -152,5 +154,38 @@ suite('random-generator Migration — goldene Fixture', () => {
     assertDeepEqual(plain(m.params), DEFAULTS.params);
     assertDeepEqual([m.count, m.seed, m.attrCount, m.attrSeed], [1000, 42, 50, 42]);
     assertDeepEqual(plain(m.attributes), DEFAULTS.attributes);
+  });
+});
+
+suite('random-generator migration 1.0→1.1 — counts are whole numbers', () => {
+  /** A state stored as 1.0. @param {object} params */
+  const stored = (currentDist, params) => {
+    const j = plain(new State().toJSON());
+    for (const [dist, v] of Object.entries(params)) j.params[dist] = { ...j.params[dist], ...v };
+    return { ...j, _schema: { name: 'random-generator', version: '1.0' }, currentDist, count: 200, seed: 7 };
+  };
+
+  test('fractions become whole numbers without repair; every other parameter and field stays', () => {
+    const old = stored('binomial', {
+      binomial: { n: 10.5, p: 0.3 }, hypergeometric: { N: 99.5, K: 30.2, n: 99.4 }, integer: { a: -1.5, b: 6.9 },
+      chisquare: { k: 2.5 }, f_dist: { d1: 3.5 }, t_dist: { nu: 4.5 }, negbinomial: { r: 1.5 },
+    });
+    const { m, fields } = repaired(old);
+    assertDeepEqual(fields, []);
+    assertDeepEqual(plain(m.params), {
+      ...old.params, binomial: { n: 11, p: 0.3 }, hypergeometric: { N: 100, K: 31, n: 100 }, integer: { a: -2, b: 6 },
+    });
+    assertDeepEqual([m.currentDist, m.count, m.seed], ['binomial', 200, 7]);
+  });
+
+  test('the values of the binomial and integer distribution do not change', () => {
+    for (const [dist, v] of [['binomial', { n: 10.5 }], ['integer', { a: -1.5, b: 6.9 }]]) {
+      const old = stored(dist, { [dist]: v });
+      assertDeepEqual(samplesOf(repaired(old).m).values, generateSamples(dist, old.params[dist], 200, 7), dist);
+    }
+  });
+
+  test('a state without params passes through', () => {
+    for (const old of [{}, { params: null }, { params: { binomial: { n: 'x' } } }]) assertDeepEqual(from1_0(old), old);
   });
 });

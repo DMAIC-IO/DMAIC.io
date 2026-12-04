@@ -118,6 +118,16 @@ export function nextOf(stepId, a) {
 export const isResultStep = (step) => typeof step === 'string' && step.startsWith(RESULT_PREFIX);
 
 /**
+ * The most questions the advisor can still ask from `step` on, including that
+ * one; 0 on a recommendation.
+ * @param {string} step @returns {number}
+ */
+export function stepsLeft(step) {
+  if (isResultStep(step)) return 0;
+  return 1 + Math.max(...optionsOf(step).map((opt) => stepsLeft(nextOf(step, { [ANSWER_KEYS[step]]: opt }))));
+}
+
+/**
  * Die Antwortmöglichkeiten eines Schritts; leer auf einer Empfehlung.
  * @param {string} step @returns {ReadonlyArray<string>}
  */

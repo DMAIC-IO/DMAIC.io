@@ -146,19 +146,19 @@
       "label": "Chart kind: MR for moving ranges, R for subgroup ranges."
     },
     "Drift": {
-      "slope": "Slope of the regression line through the location chart points over time: change per point when no time column is chosen, otherwise per unit of the timestamps (per millisecond for dates). Ideally 0.",
+      "slope": "Slope of the regression line through the location chart points over time: change per point when no time column is chosen, otherwise per unit of the timestamps (per day for dates). Ideally 0.",
       "se": "Standard error of the slope: square root of the residual variance divided by the sum of squared distances of the time values from their mean.",
       "tStat": "Test statistic for slope = 0: the slope divided by its standard error.",
       "pValue": "Two-sided p-value of the drift test for slope = 0. Below α the drift counts as significant, below α/10 as strong; a strong drift makes the verdict unstable.",
-      "intercept": "Intercept of the regression line: its value at time 0.",
-      "df": "Degrees of freedom of the drift test: number of location chart points minus 2.",
+      "intercept": "Intercept of the regression line: its value at time 0, for dates on the first date.",
+      "df": "Degrees of freedom of the drift test: number of location chart points with a readable time minus 2.",
       "ciSlope": "Confidence interval of the slope at level 1 − α, as lower and upper limit. If it contains 0, no drift can be shown.",
-      "slopeUnit": "Unit label of the slope; currently always measurement unit per point, even when the time axis comes from timestamps.",
+      "slopeUnit": "Unit label of the slope: unit/day (measurement unit per day) for dates, otherwise unit/point (measurement unit per point or per unit of the time column).",
       "tScale": "Time axis of the regression: the timestamps when a time column is chosen, otherwise the running number of the points from 1."
     },
     "RuleViolation": {
       "primaryIndex": "Position of the point on the location chart, counted from 0.",
-      "time": "Time of the point: the timestamp from the time column, for x̄-R the mean of the subgroup's timestamps (dates in milliseconds); without a time column the running number from 1.",
+      "time": "Time of the point: the timestamp from the time column, for x̄-R the mean of the subgroup's timestamps (dates as YYYY-MM-DD); without a time column the running number from 1.",
       "value": "Value of the point on the location chart: individual value for I-MR, subgroup mean for x̄-R.",
       "ruleIds": "The numbers of the Nelson rules this point violates, ascending."
     },

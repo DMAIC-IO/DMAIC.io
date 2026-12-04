@@ -61,7 +61,9 @@
     "xLabel": "Zeit / Punktindex",
     "yLabel": "Messwert",
     "seriesLabel": "Regelkarten-Reihe",
-    "regressionLabel": "Regressionsgerade"
+    "regressionLabel": "Regressionsgerade",
+    "perDay": "{slope} pro Tag",
+    "daysNote": "t = Tage seit dem ersten Zeitstempel"
   },
   "charts": {
     "primaryImr": "Regelkarte — Einzelwerte (I)",

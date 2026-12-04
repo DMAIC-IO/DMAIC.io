@@ -34,6 +34,12 @@ suite('random-generator Verteilungen — Literal gleich Register', () => {
     }
   });
 
+  test('exactly the parameters that count something are whole numbers', () => {
+    const whole = Object.keys(PARAMS_SHAPE).flatMap((key) => Object.entries(PARAMS_SHAPE[key].shape)
+      .filter(([, s]) => s.integer).map(([id]) => `${key}.${id}`));
+    assertDeepEqual(whole, ['binomial.n', 'hypergeometric.N', 'hypergeometric.K', 'hypergeometric.n', 'integer.a', 'integer.b']);
+  });
+
   test('die Verteilungsliste des Schemas gleicht DIST_KEYS', () => {
     const spec = State.schema.fields.currentDist;
     assertDeepEqual([...spec.values], [...DIST_KEYS]);

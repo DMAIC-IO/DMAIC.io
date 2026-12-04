@@ -7,7 +7,7 @@ import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../tes
 import {
   DESIGN_IDS, PHASE_GUIDE_IDS, CCD_ROW_IDS, STEPS, STEP_IDS, ANSWER_KEYS, ALL_OPTIONS, RESULT_DESIGN,
   RESULT_STEPS, FIRST_STEP, nextOf, isResultStep, optionsOf, resultDesignIdOf, answered, wentBack,
-  freshWizard, normalize, sameWizard,
+  freshWizard, normalize, sameWizard, stepsLeft,
 } from '../../../js/modules/doe-advisor/domain/wizard.js';
 import { from1_0 } from '../../../js/modules/doe-advisor/domain/migrations.js';
 
@@ -36,6 +36,23 @@ function walk(opts) {
   for (const o of opts) s = answered(s, o);
   return s;
 }
+
+suite('doe-advisor wizard — longest way to a recommendation', () => {
+  test('stepsLeft matches the longest of the 15 paths from every open question', () => {
+    /** @type {Record<string, number>} */
+    const longest = {};
+    for (const [opts] of PATHS) {
+      let s = freshWizard();
+      opts.forEach((o, i) => {
+        longest[s.currentStep] = Math.max(longest[s.currentStep] ?? 0, opts.length - i);
+        s = answered(s, o);
+      });
+    }
+    assertDeepEqual(Object.keys(longest).sort(), [...STEP_IDS].sort());
+    for (const id of STEP_IDS) assertEqual(stepsLeft(id), longest[id], id);
+    assertEqual(stepsLeft('result:evop'), 0);
+  });
+});
 
 suite('doe-advisor wizard — Tabellen wie die Altform', () => {
   test('Verzeichnis, Phasenleitfaden, CCD-Zeilen', () => {

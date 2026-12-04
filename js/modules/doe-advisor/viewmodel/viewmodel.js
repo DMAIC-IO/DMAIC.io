@@ -12,7 +12,7 @@ import { createModule } from '../../../core/template-module.js';
 import descriptor from '../module.js';
 import { State, TABS } from '../domain/model.js';
 import {
-  DESIGN_IDS, PHASE_GUIDE_IDS, CCD_ROW_IDS, ANSWER_KEYS, isResultStep, resultDesignIdOf,
+  DESIGN_IDS, PHASE_GUIDE_IDS, CCD_ROW_IDS, ANSWER_KEYS, isResultStep, resultDesignIdOf, stepsLeft,
 } from '../domain/wizard.js';
 
 /** @typedef {import('../domain/model.types.js').StateModel & Pick<State, 'hasContent'>} DoeAdvisorModel */
@@ -137,11 +137,11 @@ export default createModule({
       trailKey(stepId, i) { return `${stepId}:${i}`; },
       /** @param {string} opt @param {number} i @returns {string} Schlüssel einer Antwortmöglichkeit */
       optionKey(opt, i) { return `${opt}:${i}`; },
-      /** @returns {string} Fortschritt „Schritt n von ca. m“ oder „Empfehlung“ */
+      /** @returns {string} Fortschritt „Schritt n von höchstens m“ oder „Empfehlung“ */
       stepLabel() {
         if (this.isResult) return this.t('wizardResultLabel');
-        const current = this.model.history.length + 1;
-        return this.t('wizardStepOf', { current, total: Math.max(current + 1, 4) });
+        const done = this.model.history.length;
+        return this.t('wizardStepOf', { current: done + 1, total: done + stepsLeft(this.model.currentStep) });
       },
 
       // ─── Ergebniskarte ────────────────────────────────────

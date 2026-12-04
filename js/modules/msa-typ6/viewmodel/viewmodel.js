@@ -17,7 +17,7 @@ import { readInputs } from '../domain/analyze.js';
 import { UiState } from './state.js';
 import {
   fmt, resultOf, errorText, levelClass, violationsClass, meanOf, interpretationText, warningItems,
-  violationRows, violationsTableDescriptor, typ1Label, primaryChart, secondaryChart, driftChart,
+  violationRows, violationsTableDescriptor, typ1Label, primaryChart, secondaryChart, driftChart, slopeText,
 } from './present.js';
 
 /** Dauer der Zeilenmarkierung nach einem Klick (ms). */
@@ -154,7 +154,7 @@ export default createModule({
       /** Geschätztes σ der Lagekarte. */
       get kpiSigma() { return this.res ? fmt(this.res.primary.sigma, 3, lang()) : ''; },
       /** Steigung des Drifts. */
-      get kpiSlope() { return this.res ? fmt(this.res.drift.slope, 4, lang()) : ''; },
+      get kpiSlope() { return this.res ? slopeText(this.res, this.t, lang()) : ''; },
       /** p-Wert des Drift-Tests. */
       get kpiDriftP() { return this.res ? fmt(this.res.drift.pValue, 4, lang()) : ''; },
       /** Zeilen der Verletzungstabelle. */
@@ -176,6 +176,9 @@ export default createModule({
        * @returns {string}
        */
       driftNum(key, d) { return this.res ? fmt(this.res.drift[key], d, lang()) : ''; },
+
+      /** Whether the drift formula counts days (dates as time axis). */
+      get driftInDays() { return this.res?.drift.slopeUnit === 'unit/day'; },
 
       // ─── Tabelle → Diagramm ────────────────────────────────
       /**

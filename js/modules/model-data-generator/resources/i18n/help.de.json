@@ -16,12 +16,12 @@
         {
           "type": "definition",
           "term": "Beta-Koeffizienten",
-          "content": "Die Modellkoeffizienten für Achsenabschnitt, Haupteffekte, Wechselwirkungen und ggf. quadratische Terme. Sie definieren das „wahre“ Modell — das Generator-Modell, gegen das später Auswertungen verglichen werden."
+          "content": "Die Modellkoeffizienten für Achsenabschnitt, Haupteffekte und Wechselwirkungen; quadratische Terme gibt es nicht. Sie definieren das „wahre“ Modell — das Generator-Modell, gegen das später Auswertungen verglichen werden."
         },
         {
           "type": "definition",
           "term": "Wechselwirkungen",
-          "content": "Produkte zweier oder mehrerer Faktoren (X1·X2, X1·X2·X3, …). Bis zur 5. Ordnung möglich. Wechselwirkungen sind für die Interpretation von DOE-Ergebnissen besonders wichtig."
+          "content": "Produkte aus zwei oder drei Faktoren (X1·X2, X1·X2·X3). Wechselwirkungen sind für die Interpretation von DOE-Ergebnissen besonders wichtig."
         },
         {
           "type": "definition",
@@ -63,12 +63,12 @@
         {
           "type": "definition",
           "term": "Zu viele Wechselwirkungs-Terme",
-          "content": "Modelle mit Wechselwirkungen 4. oder 5. Ordnung sind oft unrealistisch und schwer zu interpretieren. In der Praxis dominieren Haupteffekte und Wechselwirkungen 2. Ordnung — höhere Ordnungen nur einsetzen, wenn dafür ein konkreter Zweck besteht."
+          "content": "Modelle mit vielen Wechselwirkungen aus drei Faktoren sind oft unrealistisch und schwer zu interpretieren. In der Praxis dominieren Haupteffekte und Wechselwirkungen aus zwei Faktoren — solche aus drei Faktoren nur einsetzen, wenn dafür ein konkreter Zweck besteht."
         },
         {
           "type": "definition",
-          "term": "Skalenabhängigkeit der Beta-Koeffizienten",
-          "content": "Ein Beta von 5 hat unterschiedliche Wirkung, je nachdem ob X von 0–1 oder von 0–1000 läuft. Bei der Modellbildung die Faktorbereiche im Auge behalten oder Faktoren intern kodieren."
+          "term": "Beta-Koeffizienten gelten für normierte Faktoren",
+          "content": "Jeder Faktor geht auf 0 bis 1 normiert in die Gleichung ein: x = (X − Min) / (Max − Min). Ohne Wechselwirkungen hebt ein Beta von 5 also Y um 5, wenn X von Min auf Max steigt, gleich wie breit der Bereich ist; eine Regression über die erzeugten Werte findet dann je Einheit von X den Koeffizienten Beta / (Max − Min)."
         },
         {
           "type": "definition",

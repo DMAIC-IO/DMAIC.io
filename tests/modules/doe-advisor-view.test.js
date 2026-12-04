@@ -206,7 +206,7 @@ suite('doe-advisor Viewmodel im Browser', () => {
     const h = await mount('da-1', null);
     await h.click(h.tab('wizard'));
     assertEqual(h.back(), null);
-    assertEqual(h.stepLabel(), 'Schritt 1 von ca. 4');
+    assertEqual(h.stepLabel(), 'Schritt 1 von höchstens 4');
     await h.click(h.option('improve'));
     await until(() => h.options().length === 5);
     assertEqual(h.question(), UI.de.wizard.goal.question);
@@ -216,7 +216,7 @@ suite('doe-advisor Viewmodel im Browser', () => {
     await h.click(h.option('optimization'));
     await h.click(h.option('hard'));
     await until(() => h.options().length === 3);
-    assertEqual(h.stepLabel(), 'Schritt 4 von ca. 5');
+    assertEqual(h.stepLabel(), 'Schritt 4 von höchstens 4');
     await h.click(/** @type {HTMLButtonElement} */ (h.back()));
     await until(() => h.options().length === 2);
     assertDeepEqual(h.saved().history, ['phase', 'goal']);

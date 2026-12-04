@@ -12,7 +12,7 @@
   "ccdTitle": "CCD variants compared head-to-head",
   "ccdLead": "Rotatable (CCC, Circumscribed) versus Face-Centered (CCF) — the two most-used response-surface designs.",
   "wizardTitle": "Question wizard for design selection",
-  "wizardStepOf": "Step {current} of approx. {total}",
+  "wizardStepOf": "Step {current} of at most {total}",
   "wizardResultLabel": "Recommendation",
   "wizardBack": "Back",
   "wizardRestart": "Restart",

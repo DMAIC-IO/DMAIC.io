@@ -5,6 +5,8 @@ import { validate, analyze } from '../../../engines/msa-typ6-engine.js';
 import { columnValues } from '../../../core/source-columns.js';
 import { parseDecimalInput } from '../../../core/parse-decimal.js';
 
+export { driftAxis } from '../../../engines/msa-typ6-engine.js';
+
 /**
  * Die zeilengleich gepaarten Spalten: Messwerte als Zahlen, dazu Zeitstempel
  * und Untergruppe derselben Zeile. Zeilen ohne lesbaren Messwert entfallen
@@ -104,20 +106,4 @@ export function analyzeTyp6(p, inputs) {
     if (e && typeof e.code === 'string') return { invalid: { code: e.code, params: e.params ?? null } };
     throw e;
   }
-}
-
-/**
- * Die Zeitachse der Driftgrafik: bei gleich langer Zeitstempelreihe (nur bei
- * I-MR, eine Zeile je Punkt) die Zeitstempel als Zahl (Text über
- * `Date.parse`), sonst die laufende Nummer ab 1.
- * @param {Inputs|null} inputs
- * @param {number} n Punkte der Lagekarte
- * @returns {number[]}
- */
-export function driftAxis(inputs, n) {
-  const ts = inputs?.timestamps;
-  if (Array.isArray(ts) && ts.length === n) {
-    return ts.map((v) => (typeof v === 'string' ? Date.parse(v) : Number(v)));
-  }
-  return Array.from({ length: n }, (_, i) => i + 1);
 }

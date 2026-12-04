@@ -173,3 +173,34 @@ export function from0(old) {
     attrSeed: seedValue(o.attrSeed),
   };
 }
+
+/**
+ * Whole-number parameters since 1.1 with the rounding that keeps the meaning a
+ * fraction had in 1.0: a started draw counted as one, limits were rounded down.
+ * @type {Readonly<Record<string, Readonly<Record<string, (v: number) => number>>>>}
+ */
+const WHOLE_1_1 = Object.freeze({
+  binomial: { n: Math.ceil },
+  hypergeometric: { N: Math.ceil, K: Math.ceil, n: Math.ceil },
+  integer: { a: Math.floor, b: Math.floor },
+});
+
+/**
+ * '1.0→1.1': the parameters that count something become whole numbers; all
+ * other values stay.
+ * @param {Record<string, any>} old stored state '1.0'
+ * @returns {Record<string, any>}
+ */
+export function from1_0(old) {
+  if (!isObject(old.params)) return old;
+  /** @type {Record<string, any>} */
+  const params = { ...old.params };
+  for (const [dist, rounds] of Object.entries(WHOLE_1_1)) {
+    if (!isObject(params[dist])) continue;
+    params[dist] = { ...params[dist] };
+    for (const [id, round] of Object.entries(rounds)) {
+      if (typeof params[dist][id] === 'number') params[dist][id] = round(params[dist][id]);
+    }
+  }
+  return { ...old, params };
+}

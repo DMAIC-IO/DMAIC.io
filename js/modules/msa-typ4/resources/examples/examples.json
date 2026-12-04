@@ -32,8 +32,8 @@
         "en": "MSA Type 4: bias drift across the range (red)"
       },
       "description": {
-        "de": "Fünf Referenzen (2/4/6/8/10) mit je 10 Wiederholungen; Bias steigt von 0 (Ref 2) auf +1,6 (Ref 10). Deutlicher Linearitätsfehler — %Linearität ≈ 13 %, Q_MS,BI ≈ 27 %, Steigung hochsignifikant. AIAG und VDA 5 schlagen beide rot an. Lehrbuch-Fall eines abzulehnenden Messsystems.",
-        "en": "Five references (2/4/6/8/10) with 10 repeats each; bias grows from 0 (ref 2) to +1.6 (ref 10). Clear linearity error — %Linearity ≈ 13 %, Q_MS,BI ≈ 27 %, slope highly significant. Both AIAG and VDA 5 turn red. Textbook case for rejecting a measurement system."
+        "de": "Fünf Referenzen (2/4/6/8/10) mit je 10 Wiederholungen; Bias steigt von 0 (Ref 2) auf +1,6 (Ref 10). Deutlicher Linearitätsfehler — %Linearität ≈ 13 %, Q_MS,BI ≈ 27 %, Steigung hochsignifikant. AIAG schlägt rot an, VDA 5 gelb (bedingt geeignet). Lehrbuch-Fall eines abzulehnenden Messsystems.",
+        "en": "Five references (2/4/6/8/10) with 10 repeats each; bias grows from 0 (ref 2) to +1.6 (ref 10). Clear linearity error — %Linearity ≈ 13 %, Q_MS,BI ≈ 27 %, slope highly significant. AIAG turns red, VDA 5 yellow (conditionally suitable). Textbook case for rejecting a measurement system."
       },
       "source": "Qprovement synthetisch, NumPy default_rng, Seed=622",
       "license": "public-domain",

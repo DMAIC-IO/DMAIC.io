@@ -3,9 +3,9 @@
  *
  * `buildRequest` und `readResponse` sind rein; `fetchEndpoint` ruft `fetch`
  * (für Tests austauschbar). Antworten mit 4xx/5xx sind Antworten
- * (`ok: false`), kein Fehler. Jeder andere Fehler (Netz, CSP, CORS, ungültiges
- * JSON) wird zur Antwort mit Status 0 und der Fehlermeldung als Inhalt; nur
- * ein Abbruch (`AbortError`) wird weitergeworfen.
+ * (`ok: false`), kein Fehler. Jeder andere Fehler (Netz, CSP, CORS) wird zur
+ * Antwort mit Status 0 und der Fehlermeldung als Inhalt; nur ein Abbruch
+ * (`AbortError`) wird weitergeworfen.
  */
 
 /**
@@ -39,15 +39,24 @@ export function buildRequest(endpoint, signal) {
 }
 
 /**
+ * JSON indented by two spaces; text that is not valid JSON as received, so the
+ * status of the response stays visible.
+ * @param {string} text @returns {string}
+ */
+function indentJson(text) {
+  try { return JSON.stringify(JSON.parse(text), null, 2); } catch { return text; }
+}
+
+/**
  * Die Antwort lesen: Inhaltstyp mit `json` → eingerücktes JSON, sonst Text.
  * @param {{ status: number, statusText: string, ok: boolean, headers: { get(name: string): string|null },
- *   json(): Promise<any>, text(): Promise<string> }} res
+ *   text(): Promise<string> }} res
  * @returns {Promise<Response>}
  */
 export async function readResponse(res) {
   const type = res.headers.get('content-type') || '';
-  const body = type.includes('json') ? JSON.stringify(await res.json(), null, 2) : await res.text();
-  return { status: res.status, statusText: res.statusText, ok: res.ok, body };
+  const text = await res.text();
+  return { status: res.status, statusText: res.statusText, ok: res.ok, body: type.includes('json') ? indentJson(text) : text };
 }
 
 /**

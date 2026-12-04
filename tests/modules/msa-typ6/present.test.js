@@ -5,7 +5,7 @@
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import {
   fmt, resultOf, errorText, levelClass, violationsClass, meanOf, interpretationText, warningItems,
-  violationRows, violationsTableDescriptor, typ1Label, primaryChart, secondaryChart, driftChart,
+  violationRows, violationsTableDescriptor, typ1Label, primaryChart, secondaryChart, driftChart, slopeText,
 } from '../../../js/modules/msa-typ6/viewmodel/present.js';
 import { analyzeTyp6 } from '../../../js/modules/msa-typ6/domain/analyze.js';
 
@@ -113,10 +113,28 @@ suite('MSA Typ 6 present — Diagramme', () => {
   test('Driftgrafik: Zeitstempel als Achse, unlesbare fallen heraus', () => {
     const ts = VALUES.map((_, i) => `2026-01-${String(i + 1).padStart(2, '0')}`);
     ts[3] = 'kaputt';
-    const c = driftChart(R, { ...inputs, timestamps: ts }, t);
+    const timed = { ...inputs, timestamps: ts };
+    const r = analyzeTyp6(P, timed);
+    const c = driftChart(r, timed, t);
     assertEqual(c.series[0].x.length, 29);
     assertEqual(c.series[0].y.length, 29);
     assertEqual(c.series[0].x[0], Date.parse('2026-01-01'));
+    assertEqual(c.xAxis, 'date');
+    assertDeepEqual(c.series[1].x, [Date.parse('2026-01-01'), Date.parse('2026-01-30')]);
+    assertDeepEqual(c.series[1].y, [r.drift.intercept, r.drift.intercept + r.drift.slope * 29]);
+  });
+  test('drift chart for x̄-R: one date per subgroup, the line runs through the points', () => {
+    const day = (i) => `2026-01-${String(Math.floor(i / 3) * 2 + 1).padStart(2, '0')}`;
+    const timed = { values: VALUES, timestamps: VALUES.map((_, i) => day(i)), subgroups: VALUES.map((_, i) => Math.floor(i / 3)) };
+    const r = analyzeTyp6({ ...P, chartType: 'xbar-r', baselineK: 5 }, timed);
+    const c = driftChart(r, timed, t);
+    assertDeepEqual(c.series[0].x, Array.from({ length: 10 }, (_, g) => Date.parse(day(g * 3))));
+    assertEqual(c.series[1].y[1], r.drift.intercept + r.drift.slope * 18);
+  });
+  test('slope over dates carries its unit, over points none', () => {
+    const r = { drift: { slope: 0.0204, slopeUnit: 'unit/day' } };
+    assertEqual(slopeText(r, t, 'de'), 'drift.perDay|{"slope":"0,0204"}');
+    assertEqual(slopeText(R, t, 'de'), fmt(R.drift.slope, 4, 'de'));
   });
 });
 

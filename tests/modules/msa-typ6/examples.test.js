@@ -5,7 +5,7 @@
  * in der Modulablage. Jedes lädt ohne Reparatur und rechnet dasselbe wie die
  * Altform (Urteil, Treiber, Nelson-Zahl, Drift-p und Punktzahl als Literal).
  */
-import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
+import { suite, test, assertClose, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { State } from '../../../js/modules/msa-typ6/domain/model.js';
 import { analyzeTyp6, readInputs } from '../../../js/modules/msa-typ6/domain/analyze.js';
 import { sheetSource } from '../../helpers/sheet-source.js';
@@ -69,7 +69,7 @@ suite('msa-typ6 Beispiele: Laden und Rechnung gleich der Altform', () => {
       assertEqual(result.verdict.level, legacy.level);
       assertEqual(result.verdict.driver, legacy.driver);
       assertEqual(result.verdict.nelsonCount, legacy.nelsonCount);
-      assertEqual(result.verdict.driftP, legacy.driftP);
+      assertClose(result.verdict.driftP, legacy.driftP, 1e-12);
       assertEqual(result.meta.pointCount, legacy.pointCount);
       assertDeepEqual(result.meta.warnings.map((w) => w.code), legacy.warnings);
     });

@@ -16,7 +16,7 @@
         {
           "type": "definition",
           "term": "Attributive mode",
-          "content": "Instead of a continuous distribution, a defect rate can be simulated — e.g. \"2 % defective\" — producing a sequence of 0/1 or \"good/bad\" values for SPC, capability, and sampling examples."
+          "content": "Instead of numbers, categories are drawn by their weight: \"good\" with weight 98 and \"bad\" with weight 2 give 2 % defective parts on average. For a sequence of 0 and 1, pick the Bernoulli distribution."
         },
         {
           "type": "definition",
@@ -76,7 +76,7 @@
         {
           "type": "definition",
           "term": "Confusing attributive and continuous mode",
-          "content": "Attributive mode produces 0/1 values from a defect rate. Expecting a Cpk analysis here yields nonsense — pick a continuous distribution for Cpk."
+          "content": "Attributive mode produces categories as text, not measured values. Expecting a Cpk analysis here yields nonsense — pick a continuous distribution for Cpk."
         }
       ]
     }

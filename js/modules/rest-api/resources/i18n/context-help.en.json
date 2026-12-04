@@ -153,7 +153,7 @@
   },
   "types": {
     "Response": {
-      "status": "The HTTP status of the response, such as 200 or 404; 0 when no response could be read (network error, blocked origin, unreadable JSON).",
+      "status": "The HTTP status of the response, such as 200 or 404; 0 when no response could be read (network error, blocked origin).",
       "statusText": "The status text for the status, such as OK; Error when no response could be read.",
       "ok": "Whether the status is between 200 and 299.",
       "body": "The content of the response: JSON indented by two spaces, otherwise the text; on an error the error message."

@@ -90,14 +90,18 @@ suite('MSA Typ 6 analyze — analyzeTyp6', () => {
 });
 
 suite('MSA Typ 6 analyze — driftAxis', () => {
-  test('gleich lange Zeitstempel: Text über Date.parse, sonst Zahl', () => {
-    assertDeepEqual(driftAxis({ values: [1, 2], timestamps: ['2026-01-01', '2026-01-02'], subgroups: null }, 2),
-      [Date.parse('2026-01-01'), Date.parse('2026-01-02')]);
-    assertDeepEqual(driftAxis({ values: [1, 2], timestamps: [5, '7'], subgroups: null }, 2), [5, Date.parse('7')]);
+  const imr = { chartType: 'i-mr', subgroups: null };
+  test('dates: days since the first readable one', () => {
+    assertDeepEqual(driftAxis({ ...imr, values: [1, 2, 3], timestamps: ['2026-01-03', null, '2026-01-01'] }),
+      { t: [2, NaN, 0], start: Date.parse('2026-01-01') });
   });
-  test('ohne Zeitstempel oder andere Länge (x̄-R): laufende Nummer ab 1', () => {
-    assertDeepEqual(driftAxis({ values: [1, 2, 3], timestamps: null, subgroups: null }, 3), [1, 2, 3]);
-    assertDeepEqual(driftAxis({ values: [1, 2, 3, 4], timestamps: [1, 2, 3, 4], subgroups: [1, 1, 2, 2] }, 2), [1, 2]);
-    assertDeepEqual(driftAxis(null, 2), [1, 2]);
+  test('numbers as they are, without a time column the running number from 1', () => {
+    assertDeepEqual(driftAxis({ ...imr, values: [1, 2], timestamps: [5, 7] }), { t: [5, 7], start: null });
+    assertDeepEqual(driftAxis({ ...imr, values: [1, 2, 3], timestamps: null }), { t: [1, 2, 3], start: null });
+  });
+  test('x̄-R: one entry per subgroup, the mean of its readable times', () => {
+    const xbar = { chartType: 'xbar-r', values: [1, 2, 3, 4], subgroups: [1, 1, 2, 2] };
+    assertDeepEqual(driftAxis({ ...xbar, timestamps: [1, 3, 7, null] }), { t: [2, 7], start: null });
+    assertDeepEqual(driftAxis({ ...xbar, timestamps: null }), { t: [1, 2], start: null });
   });
 });

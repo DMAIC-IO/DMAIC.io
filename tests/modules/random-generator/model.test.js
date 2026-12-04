@@ -1,6 +1,6 @@
 /**
  * Tests for modules/random-generator/domain/model.js — Vorgaben und
- * gespeicherte Form, strenges Laden '1.0', die Invarianten (M5 und
+ * gespeicherte Form, strenges Laden '1.1', die Invarianten (M5 und
  * eindeutige ids: beim Schreiben abgelehnt, beim Laden mit Reparatur geheilt),
  * die Kommandos samt Ablehnungen, die Ableitungen `generated`,
  * `activeParams` und `targetColumns`, `hasContent` und die Lesefläche.
@@ -15,7 +15,7 @@ import { storedSource } from '../../helpers/stored-source.js';
 
 setModelName(State, 'random-generator');
 
-const SCHEMA = { _schema: { name: 'random-generator', version: '1.0' } };
+const SCHEMA = { _schema: { name: 'random-generator', version: '1.1' } };
 const plain = (v) => JSON.parse(JSON.stringify(v));
 /** @param {() => any} fn @returns {any} */
 function thrown(fn) {

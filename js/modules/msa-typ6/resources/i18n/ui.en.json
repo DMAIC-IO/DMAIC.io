@@ -61,7 +61,9 @@
     "xLabel": "Time / point index",
     "yLabel": "Measured value",
     "seriesLabel": "Control chart series",
-    "regressionLabel": "Regression line"
+    "regressionLabel": "Regression line",
+    "perDay": "{slope} per day",
+    "daysNote": "t = days since the first timestamp"
   },
   "charts": {
     "primaryImr": "Control chart — Individuals (I)",

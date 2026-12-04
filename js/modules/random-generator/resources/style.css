@@ -98,6 +98,13 @@
 /* Die Parameter der gewählten Verteilung stehen im Raster neben Umfang und Startwert. */
 .rg-params { display: contents; }
 
+/* Note on a whole distribution: its own row above the parameters. */
+.rg-dist-note {
+  grid-column: 1 / -1;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
 .rg-field-error {
   font-size: var(--font-size-xs);
   color: var(--color-error);

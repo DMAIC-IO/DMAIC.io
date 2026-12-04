@@ -19,7 +19,11 @@ export const NUMERIC_KEYS = Object.freeze(Object.keys(DISTRIBUTIONS));
 /** Alle wählbaren Verteilungen, die attributive am Ende. */
 export const DIST_KEYS = Object.freeze([...NUMERIC_KEYS, ATTRIBUTIVE_KEY]);
 
-/** Die Parameter je Verteilung: Vorgabe und Grenzen wie im Register. */
+/**
+ * Die Parameter je Verteilung: Vorgabe und Grenzen wie im Register. Whole
+ * numbers only where the parameter counts something; degrees of freedom and
+ * `r` are defined for every positive number.
+ */
 export const PARAMS_SHAPE = Object.freeze({
   normal: object({
     mu: number({ default: 0 }),
@@ -93,7 +97,7 @@ export const PARAMS_SHAPE = Object.freeze({
     p: number({ default: 0.5, min: 0, max: 1 }),
   }),
   binomial: object({
-    n: number({ default: 10, min: 1 }),
+    n: number({ integer: true, default: 10, min: 1 }),
     p: number({ default: 0.5, min: 0, max: 1 }),
   }),
   geometric: object({
@@ -104,13 +108,13 @@ export const PARAMS_SHAPE = Object.freeze({
     p: number({ default: 0.5, min: 0.0001, max: 1 }),
   }),
   hypergeometric: object({
-    N: number({ default: 100, min: 1 }),
-    K: number({ default: 30, min: 0 }),
-    n: number({ default: 10, min: 1 }),
+    N: number({ integer: true, default: 100, min: 1 }),
+    K: number({ integer: true, default: 30, min: 0 }),
+    n: number({ integer: true, default: 10, min: 1 }),
   }),
   integer: object({
-    a: number({ default: 1 }),
-    b: number({ default: 6 }),
+    a: number({ integer: true, default: 1 }),
+    b: number({ integer: true, default: 6 }),
   }),
   poisson: object({
     lambda: number({ default: 5, min: 0.01 }),

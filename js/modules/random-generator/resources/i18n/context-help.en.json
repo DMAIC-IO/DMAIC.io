@@ -168,7 +168,7 @@
       "binomial": {
         "help": "The parameters of the distribution “Binomial Distribution”.",
         "n": {
-          "help": "Trials (n): how often the trial is repeated for each generated value; the value counts the successes. Allowed: number from 1, whole numbers are usual; default 10."
+          "help": "Trials (n): how often the trial is repeated for each generated value; the value counts the successes. Allowed: whole number from 1; default 10."
         },
         "p": {
           "help": "Success prob. (p): the probability that a single trial succeeds. Allowed: number from 0 to 1; default 0.5."
@@ -192,22 +192,22 @@
       "hypergeometric": {
         "help": "The parameters of the distribution “Hypergeometric Distribution”.",
         "N": {
-          "help": "Population size (N): the number of all elements drawn from without replacement. Allowed: number from 1, whole numbers are usual; default 100."
+          "help": "Population size (N): the number of all elements drawn from without replacement. Allowed: whole number from 1; default 100."
         },
         "K": {
-          "help": "Success states (K): how many of the N elements are successes; at most as many as N. Allowed: number from 0, whole numbers are usual; default 30."
+          "help": "Success states (K): how many of the N elements are successes; at most as many as N. Allowed: whole number from 0; default 30."
         },
         "n": {
-          "help": "Sample size (n): how many elements are drawn for each generated value, at most as many as N; the value counts the successes among them. Allowed: number from 1, whole numbers are usual; default 10."
+          "help": "Sample size (n): how many elements are drawn for each generated value, at most as many as N; the value counts the successes among them. Allowed: whole number from 1; default 10."
         }
       },
       "integer": {
         "help": "The parameters of the distribution “Integer (Uniform)”.",
         "a": {
-          "help": "Minimum (a): the smallest whole number that can occur; it should not be larger than the maximum. Allowed: any number, decimals are rounded down; default 1."
+          "help": "Minimum (a): the smallest whole number that can occur; it should not be larger than the maximum. Allowed: whole number; default 1."
         },
         "b": {
-          "help": "Maximum (b): the largest whole number that can occur; it should not be smaller than the minimum. Allowed: any number, decimals are rounded down; default 6."
+          "help": "Maximum (b): the largest whole number that can occur; it should not be smaller than the minimum. Allowed: whole number; default 6."
         }
       },
       "poisson": {

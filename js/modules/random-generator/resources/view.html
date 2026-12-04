@@ -360,6 +360,7 @@
           </template>
           <template x-if="isDist('mvnormal')">
             <div class="rg-params">
+              <div class="rg-dist-note" x-text="t('dist.mvnormal.hint')"></div>
               <div class="field-group rg-control-group">
                 <label data-help-key="modules.random-generator.fields.params.mvnormal.mu1.help" x-text="t('dist.mvnormal.mu1.label')"></label>
                 <input class="field field--num" data-ref="param-mu1" x-field="model.params.mvnormal.mu1">

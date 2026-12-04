@@ -168,7 +168,7 @@
       "binomial": {
         "help": "Die Parameter der Verteilung „Binomialverteilung“.",
         "n": {
-          "help": "Versuche (n): wie oft der Versuch je erzeugtem Wert wiederholt wird; der Wert zählt die Erfolge. Zulässig: Zahl ab 1, üblich sind ganze Zahlen; Vorgabe 10."
+          "help": "Versuche (n): wie oft der Versuch je erzeugtem Wert wiederholt wird; der Wert zählt die Erfolge. Zulässig: ganze Zahl ab 1; Vorgabe 10."
         },
         "p": {
           "help": "Erfolgswahrsch. (p): die Wahrscheinlichkeit, dass ein einzelner Versuch gelingt. Zulässig: Zahl von 0 bis 1; Vorgabe 0,5."
@@ -192,22 +192,22 @@
       "hypergeometric": {
         "help": "Die Parameter der Verteilung „Hypergeometrische Verteilung“.",
         "N": {
-          "help": "Populationsgröße (N): die Zahl aller Elemente, aus denen ohne Zurücklegen gezogen wird. Zulässig: Zahl ab 1, üblich sind ganze Zahlen; Vorgabe 100."
+          "help": "Populationsgröße (N): die Zahl aller Elemente, aus denen ohne Zurücklegen gezogen wird. Zulässig: ganze Zahl ab 1; Vorgabe 100."
         },
         "K": {
-          "help": "Erfolgszust. (K): wie viele der N Elemente Erfolge sind; höchstens so viele wie N. Zulässig: Zahl ab 0, üblich sind ganze Zahlen; Vorgabe 30."
+          "help": "Erfolgszust. (K): wie viele der N Elemente Erfolge sind; höchstens so viele wie N. Zulässig: ganze Zahl ab 0; Vorgabe 30."
         },
         "n": {
-          "help": "Stichprobe (n): wie viele Elemente je erzeugtem Wert gezogen werden, höchstens so viele wie N; der Wert zählt die Erfolge darin. Zulässig: Zahl ab 1, üblich sind ganze Zahlen; Vorgabe 10."
+          "help": "Stichprobe (n): wie viele Elemente je erzeugtem Wert gezogen werden, höchstens so viele wie N; der Wert zählt die Erfolge darin. Zulässig: ganze Zahl ab 1; Vorgabe 10."
         }
       },
       "integer": {
         "help": "Die Parameter der Verteilung „Ganze Zahlen (Gleichvert.)“.",
         "a": {
-          "help": "Minimum (a): die kleinste ganze Zahl, die vorkommen kann; sie sollte nicht größer als das Maximum sein. Zulässig: beliebige Zahl, Nachkommastellen werden abgerundet; Vorgabe 1."
+          "help": "Minimum (a): die kleinste ganze Zahl, die vorkommen kann; sie sollte nicht größer als das Maximum sein. Zulässig: ganze Zahl; Vorgabe 1."
         },
         "b": {
-          "help": "Maximum (b): die größte ganze Zahl, die vorkommen kann; sie sollte nicht kleiner als das Minimum sein. Zulässig: beliebige Zahl, Nachkommastellen werden abgerundet; Vorgabe 6."
+          "help": "Maximum (b): die größte ganze Zahl, die vorkommen kann; sie sollte nicht kleiner als das Minimum sein. Zulässig: ganze Zahl; Vorgabe 6."
         }
       },
       "poisson": {

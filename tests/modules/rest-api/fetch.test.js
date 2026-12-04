@@ -1,8 +1,8 @@
 /**
  * REST API: Abruf (io/fetch.js) — Kopfzeilen, JSON und Text, Fehlerstatus,
- * Netzfehler als Status 0, Abbruch weitergeworfen, ungültiges JSON.
+ * Netzfehler als Status 0, Abbruch weitergeworfen, ungültiges JSON mit echtem Status.
  */
-import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
+import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
 import { buildRequest, readResponse, fetchEndpoint } from '../../../js/modules/rest-api/io/fetch.js';
 
 /**
@@ -65,11 +65,19 @@ suite('rest-api fetch: Fehler', () => {
     });
     assertDeepEqual(r, { status: 0, statusText: 'Error', ok: false, body: 'Failed to fetch' });
   });
-  test('ungültiges JSON bei 200 wird Status 0 mit der Parser-Meldung (Altverhalten)', async () => {
-    const r = await fetchEndpoint({ url: 'x', headers: [] }, { fetchImpl: async () => res({ body: '{kaputt' }) });
-    assertEqual(r.status, 0);
-    assertEqual(r.statusText, 'Error');
-    assertTrue(r.body.length > 0, 'Meldung des Parsers');
+  test('invalid JSON keeps the real status and shows the text as received', async () => {
+    const ok = await fetchEndpoint({ url: 'x', headers: [] }, { fetchImpl: async () => res({ body: '{kaputt' }) });
+    assertDeepEqual(ok, { status: 200, statusText: 'OK', ok: true, body: '{kaputt' });
+    const bad = await fetchEndpoint({ url: 'x', headers: [] }, {
+      fetchImpl: async () => res({ status: 502, statusText: 'Bad Gateway', body: '<html>' }),
+    });
+    assertDeepEqual(bad, { status: 502, statusText: 'Bad Gateway', ok: false, body: '<html>' });
+  });
+  test('an empty body declared as JSON is an answer, not an error', async () => {
+    const r = await fetchEndpoint({ url: 'x', headers: [] }, {
+      fetchImpl: async () => res({ status: 204, statusText: 'No Content', body: '' }),
+    });
+    assertDeepEqual(r, { status: 204, statusText: 'No Content', ok: true, body: '' });
   });
   test('Abbruch wird weitergeworfen', async () => {
     const abort = Object.assign(new Error('aborted'), { name: 'AbortError' });

@@ -84,7 +84,7 @@
         {
           "type": "definition",
           "term": "Invalid JSON",
-          "content": "If the server declares JSON as content type but sends invalid content, status 0 appears with the parser message; the actual status of the response is not visible then."
+          "content": "If the server declares JSON as content type but sends invalid content, the content appears unchanged as text, not indented; the status is the one the server sent."
         },
         {
           "type": "definition",

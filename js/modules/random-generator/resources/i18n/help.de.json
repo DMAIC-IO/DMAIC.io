@@ -16,7 +16,7 @@
         {
           "type": "definition",
           "term": "Attributiver Modus",
-          "content": "Statt einer kontinuierlichen Verteilung lässt sich auch ein Anteilswert simulieren — z. B. „2 % defekt“ — und erzeugt eine Folge von 0/1-Werten oder „i.O./n.i.O.“ für SPC-, Fähigkeits- und Stichprobenbeispiele."
+          "content": "Statt Zahlen entstehen Kategorien, gezogen nach ihrem Gewicht: „i.O.“ mit Gewicht 98 und „n.i.O.“ mit Gewicht 2 ergeben im Mittel 2 % defekte Teile. Für eine Folge aus 0 und 1 die Bernoulli-Verteilung wählen."
         },
         {
           "type": "definition",
@@ -76,7 +76,7 @@
         {
           "type": "definition",
           "term": "Attributiv vs. kontinuierlich verwechseln",
-          "content": "Der attributive Modus erzeugt 0/1-Werte mit einem Anteilswert. Wer hier eine Cpk-Analyse erwartet, bekommt unsinnige Ergebnisse — für Cpk eine kontinuierliche Verteilung wählen."
+          "content": "Der attributive Modus erzeugt Kategorien als Text, keine Messwerte. Wer hier eine Cpk-Analyse erwartet, bekommt unsinnige Ergebnisse — für Cpk eine kontinuierliche Verteilung wählen."
         }
       ]
     }

@@ -187,6 +187,7 @@
               <span> + </span><span x-text="driftNum('slope', 4)"></span><span> · t</span>
             </div>
             <div class="module-msa-typ6__drift-stats">
+              <span x-show="driftInDays" x-text="t('drift.daysNote')"></span>
               <span>β₁ ± SE = <span x-text="driftNum('slope', 4)"></span> ± <span x-text="driftNum('se', 4)"></span></span>
               <span>t = <span x-text="driftNum('tStat', 3)"></span>, df = <span x-text="res.drift.df"></span>, p = <span x-text="driftNum('pValue', 4)"></span></span>
             </div>

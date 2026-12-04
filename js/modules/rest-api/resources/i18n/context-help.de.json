@@ -153,7 +153,7 @@
   },
   "types": {
     "Response": {
-      "status": "Der HTTP-Status der Antwort, etwa 200 oder 404; 0, wenn keine Antwort lesbar war (Netzfehler, gesperrter Ursprung, unlesbares JSON).",
+      "status": "Der HTTP-Status der Antwort, etwa 200 oder 404; 0, wenn keine Antwort lesbar war (Netzfehler, gesperrter Ursprung).",
       "statusText": "Der Statustext zum Status, etwa OK; Error, wenn keine Antwort lesbar war.",
       "ok": "Ob der Status zwischen 200 und 299 liegt.",
       "body": "Der Inhalt der Antwort: JSON mit zwei Leerzeichen eingerückt, sonst der Text; bei einem Fehler die Fehlermeldung."

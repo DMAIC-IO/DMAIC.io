@@ -157,6 +157,41 @@ suite('msa-typ6-engine — analyze (Drift-Test)', () => {
   });
 });
 
+suite('msa-typ6-engine — drift over dates', () => {
+  const day = (i) => new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
+
+  test('I-MR: slope per day, intercept at the first date, same test as over the index', () => {
+    const c = CASE('imr-drift').inputs;
+    const byIndex = analyze(c).drift;
+    const r = analyze({ ...c, timestamps: c.values.map((_, i) => day(i)) }).drift;
+    assertClose(r.slope, byIndex.slope, 1e-9);
+    assertClose(r.intercept, byIndex.intercept + byIndex.slope, 1e-9);
+    assertClose(r.pValue, byIndex.pValue, 1e-9);
+    assertEqual(r.slopeUnit, 'unit/day');
+    assertEqual(byIndex.slopeUnit, 'unit/point');
+  });
+
+  test('x̄-R: one mean date per subgroup, also as time of a rule violation', () => {
+    const c = CASE('xbar-r-shift').inputs;
+    const ids = [...new Set(c.subgroups)];
+    const r = analyze({ ...c, timestamps: c.subgroups.map((g) => day(7 * ids.indexOf(g))) });
+    assertClose(r.drift.slope, analyze(c).drift.slope / 7, 1e-9);
+    const v = r.ruleViolations[0];
+    assertEqual(v.time, day(7 * v.primaryIndex));
+  });
+
+  test('a point without a readable time stays out of the regression', () => {
+    const c = CASE('imr-drift').inputs;
+    const timestamps = c.values.map((_, i) => day(i));
+    timestamps[3] = null;
+    timestamps[4] = 'kaputt';
+    const r = analyze({ ...c, timestamps }).drift;
+    assertEqual(r.df, c.values.length - 4);
+    assertClose(r.slope, analyze(c).drift.slope, 5e-3);
+    assert(r.pValue < 0.01, `pValue: ${r.pValue}`);
+  });
+});
+
 suite('msa-typ6-engine — analyze (Ampel-Verdikt + Warnungen)', () => {
   test('imr-stable: verdict stable, driver none', () => {
     const r = analyze(CASE('imr-stable').inputs);

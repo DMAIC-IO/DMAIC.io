@@ -84,7 +84,7 @@
         {
           "type": "definition",
           "term": "Ungültiges JSON",
-          "content": "Meldet der Server JSON als Inhaltstyp, liefert aber keinen gültigen Inhalt, erscheint Status 0 mit der Meldung des Parsers; der eigentliche Status der Antwort ist dann nicht zu sehen."
+          "content": "Meldet der Server JSON als Inhaltstyp, liefert aber keinen gültigen Inhalt, erscheint der Inhalt unverändert als Text, nicht eingerückt; der Status ist der des Servers."
         },
         {
           "type": "definition",

@@ -16,12 +16,12 @@
         {
           "type": "definition",
           "term": "Beta coefficients",
-          "content": "The model coefficients for intercept, main effects, interactions, and optional quadratic terms. They define the \"true\" model — the generator model against which later analyses can be compared."
+          "content": "The model coefficients for intercept, main effects and interactions; there are no quadratic terms. They define the \"true\" model — the generator model against which later analyses can be compared."
         },
         {
           "type": "definition",
           "term": "Interactions",
-          "content": "Products of two or more factors (X1·X2, X1·X2·X3, …). Supported up to 5th order. Interactions are particularly important for interpreting DOE results."
+          "content": "Products of two or three factors (X1·X2, X1·X2·X3). Interactions are particularly important for interpreting DOE results."
         },
         {
           "type": "definition",
@@ -63,12 +63,12 @@
         {
           "type": "definition",
           "term": "Too many interaction terms",
-          "content": "Models with 4th or 5th order interactions are often unrealistic and hard to interpret. In practice main effects and 2nd order interactions dominate — only use higher orders when there is a specific reason."
+          "content": "Models with many three-factor interactions are often unrealistic and hard to interpret. In practice main effects and two-factor interactions dominate — only use three-factor interactions when there is a specific reason."
         },
         {
           "type": "definition",
-          "term": "Scale dependency of beta coefficients",
-          "content": "A beta of 5 has very different impact depending on whether X runs from 0–1 or from 0–1000. Keep factor ranges in mind when designing the model, or code factors internally."
+          "term": "Beta coefficients apply to normalized factors",
+          "content": "Every factor enters the equation normalized to 0 to 1: x = (X − Min) / (Max − Min). Without interactions a beta of 5 therefore raises Y by 5 when X goes from Min to Max, however wide the range is; a regression on the generated values then finds the coefficient beta / (Max − Min) per unit of X."
         },
         {
           "type": "definition",
