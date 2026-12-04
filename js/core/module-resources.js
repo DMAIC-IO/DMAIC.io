@@ -176,6 +176,16 @@ export class ModuleResources {
   }
 
   /**
+   * UI texts of one module in any language, without templates and styles.
+   * @param {string} id
+   * @param {string} lang
+   * @returns {Promise<void>}
+   */
+  loadTexts(id, lang) {
+    return this._uiTexts(id, lang);
+  }
+
+  /**
    * Das Handbuch eines Moduls in einer Sprache (Hilfe-Panel, module.describe).
    * Fehlt deren Datei, gilt die englische, dann die deutsche — dieselbe
    * Reihenfolge wie in `renderModuleHelp`.

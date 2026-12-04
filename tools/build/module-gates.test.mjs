@@ -172,6 +172,20 @@ export default {
   ]);
 });
 
+test('Beschreibung: tables lädt nur aus domain/', () => {
+  const head = `/** @type {import('../../core/module-descriptor.js').ModuleDescriptor} */
+export default {
+  id: 'neu',
+  version: '1.0.0',
+  icon: 'module.neu',
+  load: () => import('./viewmodel/viewmodel.js'),
+`;
+  assert.deepEqual(checkDescriptor('neu', `${head}  tables: () => import('./domain/routing.js'),\n};\n`, CTX), []);
+  assert.deepEqual(checkDescriptor('neu', `${head}  tables: () => import('./io/export.js'),\n};\n`, CTX), [
+    'descriptor: module.js: tables: Ziel ./io/export.js nicht erlaubt (erwartet ./domain/<name>.js)',
+  ]);
+});
+
 test('Beschreibung: export default ohne Objektliteral', () => {
   assert.deepEqual(checkDescriptor('neu', 'export default makeIt();\n', CTX), [
     'descriptor: module.js: genau eine Anweisung: export default { … } (kein import, keine weiteren Anweisungen)',

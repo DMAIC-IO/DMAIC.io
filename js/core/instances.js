@@ -33,6 +33,7 @@ import { stripPaths } from './view-fields.js';
  *   readSync: (instanceId: string, options?: object) => object,
  *   load: (instanceId: string) => Promise<boolean>,
  *   write: (instanceId: string, fn: (model: any) => any) => Promise<{ mounted: boolean, result: any }>,
+ *   withModel: (instanceId: string, fn: (model: any) => any) => Promise<any>,
  * }} InstancesService
  */
 /**
@@ -282,5 +283,23 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
     return { mounted: false, result };
   }
 
-  return { list, read, readSync, load, write };
+  /**
+   * Read through the model itself: `fn(model)` runs synchronously on the live
+   * model when mounted, else on a detached one. It must not change the model;
+   * nothing is ever saved.
+   * @param {string} instanceId
+   * @param {(model: any) => any} fn
+   * @returns {Promise<any>} what `fn` returns
+   * @throws {Error} `unknown_instance`; `needs_mount` for a module of the old form
+   */
+  async function withModel(instanceId, fn) {
+    const { record } = locate(instanceId);
+    const m = await moduleRegistry.loadModule(record.moduleId);
+    if (!isTargetForm(m)) throw codeError('needs_mount');
+    await settle(instanceId);
+    const vm = workspace.getLiveViewmodel(instanceId);
+    return fn(vm ? vm.model : m.loadDetached(stateManager.getModuleState(instanceId), { instanceId, eventBus, stateManager }));
+  }
+
+  return { list, read, readSync, load, write, withModel };
 }

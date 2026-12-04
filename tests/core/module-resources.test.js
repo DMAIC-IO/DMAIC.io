@@ -104,6 +104,16 @@ suite('ModuleResources', () => {
     cleanup();
   });
 
+  test('loadTexts: Texte eines Moduls in einer nicht aktiven Sprache, ohne Templates', async () => {
+    cleanup();
+    const i18n = makeI18n('de');
+    const res = new ModuleResources({ manifest: MANIFEST, i18n });
+    await res.loadTexts('probe', 'en');
+    assertTrue(typeof i18n._resolve('modules.probe.col', 'en') === 'string');
+    assertEqual(i18n._resolve('modules.probe.col', 'de'), undefined);
+    assertEqual(document.querySelector('template[data-tpl^="js/modules/probe/"]'), null);
+  });
+
   test('prepare lädt je Modul nur einmal', async () => {
     cleanup();
     let docs = 0;

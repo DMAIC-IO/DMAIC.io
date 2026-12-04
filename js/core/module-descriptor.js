@@ -29,6 +29,9 @@
  * @property {() => Promise<{ default: (state: any) => any }>} [redact]  `() => import('./domain/<name>.js')`:
  *   reine Umformung für Lesen und Export (`core/redact.js`), z. B. Zugangsdaten maskieren;
  *   nie beim Speichern, im Verlauf oder im eigenen Viewmodel
+ * @property {() => Promise<{ default: Record<string, (c: import('./table-link/linkable.js').TableContext) =>
+ *   import('./table-export/descriptor.js').TableDescriptor|null> }>} [tables]  `() => import('./domain/<name>.js')`:
+ *   Tabellen, die sich in ein Arbeitsblatt verknüpfen lassen (`core/table-link/`)
  */
 
 export {};

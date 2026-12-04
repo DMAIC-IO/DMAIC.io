@@ -100,10 +100,11 @@ export class I18n {
    * Translate a key with optional interpolation.
    * @param {string} key - dot-separated, e.g. 'app.lastSaved'
    * @param {object} [params] - placeholder values, e.g. { time: '14:30' }
+   * @param {string} [lang] - default: the active language
    * @returns {string}
    */
-  t(key, params) {
-    let value = this._resolve(key, this._lang)
+  t(key, params, lang = this._lang) {
+    let value = this._resolve(key, lang)
              ?? this._resolve(key, 'en')
              ?? key;
 
@@ -116,7 +117,7 @@ export class I18n {
       const pluralKey = params.count === 0 ? `${key}_zero`
                       : params.count === 1 ? `${key}_one`
                       : `${key}_other`;
-      const pluralValue = this._resolve(pluralKey, this._lang)
+      const pluralValue = this._resolve(pluralKey, lang)
                        ?? this._resolve(pluralKey, 'en');
       if (pluralValue) {
         value = pluralValue.replace(/\{(\w+)\}/g, (_, name) => params[name] ?? `{${name}}`);
@@ -130,13 +131,14 @@ export class I18n {
    * Create a prefix-aware translation function for a module.
    * The returned function tries `prefix.key` first, then falls back to bare `key`.
    * @param {string} prefix - e.g. 'modules.triz-resources'
+   * @param {string} [lang] - default: the language active at each call
    * @returns {(key: string, params?: object) => string}
    */
-  tf(prefix) {
+  tf(prefix, lang) {
     return (key, params) => {
       const prefixed = `${prefix  }.${  key}`;
-      const result = this.t(prefixed, params);
-      return result !== prefixed ? result : this.t(key, params);
+      const result = this.t(prefixed, params, lang);
+      return result !== prefixed ? result : this.t(key, params, lang);
     };
   }
 

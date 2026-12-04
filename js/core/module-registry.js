@@ -65,7 +65,7 @@ export class ModuleRegistry {
       console.warn(`[ModuleRegistry] Duplicate module id: "${definition.id}"`);
       return;
     }
-    const normalized = { ...definition, _loaded: null, _tile: null, _redact: null };
+    const normalized = { ...definition, _loaded: null, _tile: null, _redact: null, _tables: null };
     if (definition.phase !== 'data' && !definition.cycles) {
       normalized.cycles = {
         [DEFAULT_CYCLE]: {
@@ -204,6 +204,19 @@ export class ModuleRegistry {
       definition._redact = fn;
     }
     return definition._redact;
+  }
+
+  /**
+   * Load a module's linkable tables (descriptor field `tables`, `core/table-link/`),
+   * once per module and without its viewmodel. Failures are not cached.
+   * @param {string} moduleId
+   * @returns {Promise<Record<string, Function>|null>} null without the hook or for unknown ids
+   */
+  async loadTables(moduleId) {
+    const definition = this._registry.get(moduleId);
+    if (typeof definition?.tables !== 'function') return null;
+    if (!definition._tables) definition._tables = (await definition.tables()).default;
+    return definition._tables;
   }
 
   /**

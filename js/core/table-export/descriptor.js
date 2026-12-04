@@ -9,7 +9,7 @@ import { sheetName } from '../exporter.js';
 
 /**
  * @typedef {number|string|boolean|null} TableCell
- * @typedef {{ label: string, type: 'numeric'|'text' }} TableColumn
+ * @typedef {{ label: string, type: 'numeric'|'text', key?: string, role?: string }} TableColumn
  * @typedef {{ title: string, columns: TableColumn[], rows: TableCell[][] }} TableDescriptor
  */
 
@@ -22,7 +22,8 @@ const isCell = (v) => v === null || typeof v === 'number' || typeof v === 'strin
 /**
  * Validate a descriptor and return a normalised copy in which every column
  * has a `type`: given, else `numeric` when all non-null values are finite
- * numbers, else `text`.
+ * numbers, else `text`. `key` (stable name for links, unique) and `role`
+ * (worksheet column role) are kept when given.
  * @param {any} d
  * @returns {TableDescriptor}
  * @throws {TypeError} on any structural fault
@@ -37,6 +38,9 @@ export function checkTableDescriptor(d) {
     if (!c || typeof c.label !== 'string') fail(`column ${i} needs a string label`);
     if (c.type !== undefined && c.type !== 'numeric' && c.type !== 'text') fail(`column ${i} has unknown type ${c.type}`);
   });
+  const keys = d.columns.map((c) => c.key).filter((k) => k !== undefined);
+  const twice = keys.find((k, i) => keys.indexOf(k) !== i);
+  if (twice !== undefined) fail(`duplicate column key ${twice}`);
   const rows = d.rows.map((row, r) => {
     if (!Array.isArray(row)) fail(`row ${r} is not an array`);
     if (row.length !== width) fail(`row ${r} has ${row.length} cells, expected ${width}`);
@@ -49,6 +53,8 @@ export function checkTableDescriptor(d) {
   const columns = d.columns.map((c, i) => ({
     label: c.label,
     type: c.type ?? (rows.every((row) => row[i] === null || typeof row[i] === 'number') ? 'numeric' : 'text'),
+    ...(c.key === undefined ? {} : { key: c.key }),
+    ...(c.role === undefined ? {} : { role: c.role }),
   }));
   return { title: d.title, columns, rows };
 }
