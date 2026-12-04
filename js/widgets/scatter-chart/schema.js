@@ -5,14 +5,27 @@ import { chartWidget } from '../chart-parts.js';
 const opt = { optional: true };
 const ed = { optional: true, editable: true };
 
+/**
+ * Filled area between a series and a second edge, as the chart editor writes
+ * it. `series` and `toSeries` hold a series `key`.
+ */
+const FILL = object({
+  series: text(), to: oneOf(['value', 'series', 'top', 'bottom']), value: number(), toSeries: text(opt),
+  xMin: number({ ...opt, nullable: true }), xMax: number({ ...opt, nullable: true }),
+  zone: oneOf(['all', 'above', 'below', 'split']),
+  color: text(), colorBelow: text(opt), label: text(opt), hidden: boolean(opt),
+});
+
 export default chartWidget({
   name: 'scatter-chart',
   type: 'scatter',
   keys: { xTicks: list(number(), opt), xTickLabels: list(text(), opt), xAxis: oneOf(['number', 'date'], opt), xDateFormat: oneOf(['iso', 'short'], opt), editConnectLine: boolean(opt),
+    fills: list(FILL, ed), editFills: boolean(opt),
     // Nachkommastellen der Achsen und des Fadenkreuzes (ChartBase); nicht im Editor.
     xDec: number({ optional: true, nullable: true, integer: true, min: 0 }), yDec: number({ optional: true, nullable: true, integer: true, min: 0 }) },
   series: {
-    name: text(), x: list(number()), y: list(number({ nullable: true })), labels: list(text(), opt),
+    // `key`: name in the module configuration; filled areas refer to it, it outlives renaming.
+    name: text(), key: text(opt), x: list(number()), y: list(number({ nullable: true })), labels: list(text(), opt),
     connectLine: object({ show: boolean(), dash: text(opt), width: number(opt), color: text(opt), foreground: boolean(opt) }, ed),
     sizes: list(number({ nullable: true }), opt), sizeValues: list(number(), opt), sizeLabel: text(opt),
     errorBars: object({

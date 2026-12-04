@@ -11,12 +11,16 @@ import {
   dataExtent, formatNum, createPattern, getChartColors
 } from '../chart-core.js';
 import { edCheckboxRow, edSelectRow } from '../chart-editor.js';
+import { fillPolygons, fillProblem, fillRange, findSeries } from '../fill-geometry.js';
 
 /** Line styles offered for a series' connecting line, in menu order. */
 const CONNECT_LINE_DASHES = ['solid', 'dash', 'dot', 'dashdot', 'longdash'];
 
 
 export default class ScatterChart extends ChartBase {
+  /** @override */
+  static editorKeys = [...ChartBase.editorKeys, 'fills'];
+
   /**
    * @param {HTMLElement} container
    * @param {Object} config
@@ -25,6 +29,7 @@ export default class ScatterChart extends ChartBase {
   constructor(container, config, context) {
     const defaults = {
       series: [],
+      fills: [],
     };
     super(container, Object.assign(defaults, config), context);
   }
@@ -87,6 +92,66 @@ export default class ScatterChart extends ChartBase {
    */
   _pointDrawable(s, i) {
     return this._isDrawable(s.x[i], 'x') && this._isDrawable(s.y[i], 'y');
+  }
+
+  // ── Filled Areas ─────────────────────────────────────────────────
+
+  /**
+   * Why an area cannot be drawn, `null` when it can.
+   * @param {object} fill - entry of `config.fills`
+   * @returns {null|'missing'|'hidden'|'order'|'noOverlap'}
+   */
+  _fillProblem(fill) {
+    return fillProblem(fill, this.config.series || []);
+  }
+
+  /** Areas that are drawn, each with its index in `config.fills`. @private */
+  _drawnFills() {
+    return (this.config.fills || [])
+      .map((fill, index) => ({ fill, index }))
+      .filter(({ fill }) => !fill.hidden && !this._fillProblem(fill));
+  }
+
+  /** @override Filled areas, below grid, lines and markers. */
+  _renderUnderlay(group, xScale, yScale, plotArea) {
+    const top = plotArea.y;
+    const bottom = plotArea.y + plotArea.h;
+    const edge = (key) => this._lineSegments(findSeries(this.config.series, key), xScale, yScale);
+    const xAt = (v) => {
+      if (!Number.isFinite(v)) return v;
+      return this._isDrawable(v, 'x') ? xScale(v) : -Infinity;
+    };
+    const second = (fill) => {
+      if (fill.to === 'series') return edge(fill.toSeries);
+      if (fill.to === 'top') return top;
+      return fill.to === 'value' && this._isDrawable(fill.value, 'y') ? yScale(fill.value) : bottom;
+    };
+    this._drawnFills().forEach(({ fill, index }) => {
+      const areas = fillPolygons(edge(fill.series), second(fill), fillRange(fill).map(xAt));
+      ['above', 'below'].forEach((zone) => {
+        if (fill.zone !== zone && (fill.zone === 'above' || fill.zone === 'below')) return;
+        const color = zone === 'below' && fill.zone === 'split' ? fill.colorBelow || fill.color : fill.color;
+        areas[zone].forEach((points) => svgEl('polygon', {
+          class: 'chart-fill', 'data-fill': index, 'data-zone': zone,
+          points: points.map((p) => p.join(',')).join(' '), fill: resolveColor(color), stroke: 'none',
+        }, group));
+      });
+    });
+  }
+
+  /**
+   * Points of a series in pixels, as connected; a point that cannot be drawn
+   * breaks the line into segments.
+   * @private
+   * @returns {[number, number][][]}
+   */
+  _lineSegments(s, xScale, yScale) {
+    const segments = [[]];
+    for (let i = 0; i < s.x.length; i++) {
+      if (this._pointDrawable(s, i)) segments[segments.length - 1].push([xScale(s.x[i]), yScale(s.y[i])]);
+      else segments.push([]);
+    }
+    return segments.filter((pts) => pts.length >= 2);
   }
 
   // ── Abstract Implementation: Render Data ─────────────────────────
@@ -238,16 +303,10 @@ export default class ScatterChart extends ChartBase {
       if (Boolean(cl.foreground) !== foregroundOnly) return;
       if (s.x.length < 2) return;
 
-      // A skipped (non-drawable) point breaks the line into segments.
-      const segments = [[]];
-      for (let i = 0; i < s.x.length; i++) {
-        if (!this._pointDrawable(s, i)) { segments.push([]); continue; }
-        segments[segments.length - 1].push(`${xScale(s.x[i])},${yScale(s.y[i])}`);
-      }
       const da = dashArray(cl.dash || 'solid', cl.width || 1.5);
-      segments.filter((pts) => pts.length >= 2).forEach((pts) => {
+      this._lineSegments(s, xScale, yScale).forEach((pts) => {
         const lineAttrs = {
-          points: pts.join(' '),
+          points: pts.map((p) => p.join(',')).join(' '),
           fill: 'none',
           stroke: resolveColor(cl.color || s.color),
           'stroke-width': cl.width || 1.5
@@ -315,7 +374,15 @@ export default class ScatterChart extends ChartBase {
         label: s.name || 'Series'
       });
     });
+    this._drawnFills().filter(({ fill }) => fill.label).forEach(({ fill }) => {
+      items.push({ type: 'rect', color: fill.color, label: fill.label, key: `f:${fill.label}` });
+    });
     return items;
+  }
+
+  /** @override Named areas count for the legend width, drawn or not. */
+  _getAllLegendLabels() {
+    return [...super._getAllLegendLabels(), ...(this.config.fills || []).map((f) => f.label).filter(Boolean)];
   }
 
   // ── Abstract Implementation: Find Nearby ─────────────────────────

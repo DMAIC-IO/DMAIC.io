@@ -4,6 +4,7 @@ import histogramChart from '../../js/widgets/histogram-chart/schema.js';
 import controlChart from '../../js/widgets/control-chart/schema.js';
 import probabilityPlotChart from '../../js/widgets/probability-plot-chart/schema.js';
 import scatterChart from '../../js/widgets/scatter-chart/schema.js';
+import ScatterChartType from '../../js/core/chart/types/scatter.js';
 import barChart from '../../js/widgets/bar-chart/schema.js';
 import mosaicChart from '../../js/widgets/mosaic-chart/schema.js';
 import runChart from '../../js/widgets/run-chart/schema.js';
@@ -135,6 +136,16 @@ suite('Diagramm-Widgets: Schemas', () => {
     checkValue(scatterChart.props.config, 'c', { series: [{ name: 'R', x: [1], y: [2], color: 'var(--color-chart-3)', markerSize: 4, strokeWidth: 0.75, symbol: 'circle' }], refLines: [{ dir: 'h', value: 0, dash: 'dash', width: 1, color: 'var(--color-error)', label: '0' }] });
     checkValue(probabilityPlotChart.props.config, 'c', { series: [{ name: 'R', values: [0.1, -0.2], color: 'var(--color-chart-5)' }] });
     assertDeepEqual(scatterChart.editable.series, ['connectLine', 'color', 'visible', 'symbol', 'markerSize', 'stroke', 'strokeWidth']);
+  });
+
+  test('Streudiagramm: Flächen bearbeitbar, Schalter editFills nur in der Konfiguration', () => {
+    const fill = { series: 'A', to: 'series', value: 0, toSeries: 'B', xMin: null, xMax: 4, zone: 'split', color: 'rgba(1,2,3,0.25)', colorBelow: 'red', label: 'F' };
+    assertDeepEqual(checkValue(scatterChart.edits(), 'e', { fills: [fill] }), { fills: [fill] });
+    assertDeepEqual(checkValue(scatterChart.edits(), 'e', {}), {});
+    assertTrue(!scatterChart.editable.base.includes('editFills'));
+    assertDeepEqual(scatterChart.editable.base, ScatterChartType.editorKeys);
+    const cfg = { editFills: true, series: [{ name: 'R', key: 'K', x: [1], y: [2] }] };
+    assertDeepEqual(checkValue(scatterChart.props.config, 'c', cfg), cfg);
   });
 
   test('Streudiagramm: Verbindungslinie je Reihe bearbeitbar, Schalter editConnectLine nur in der Konfiguration', () => {
