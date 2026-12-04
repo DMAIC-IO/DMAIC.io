@@ -26,7 +26,7 @@
         {
           "type": "definition",
           "term": "Sample statistics & histogram",
-          "content": "Right after generation, {{term:mittelwert|mean}}, {{term:standardabweichung|standard deviation}}, {{term:schiefe|skewness}}, min/max, and a histogram of the produced values are displayed — letting you check at a glance whether the sample matches the theoretical distribution."
+          "content": "For the generated values, {{term:mittelwert|mean}}, {{term:standardabweichung|standard deviation}}, {{term:schiefe|skewness}}, min/max, and a histogram are displayed — letting you check at a glance whether the sample matches the theoretical distribution."
         }
       ]
     },
@@ -38,9 +38,9 @@
           "items": [
             "Pick a distribution and enter its parameters.",
             "Set the sample size n — typically between 10 and several thousand.",
-            "Optionally set a seed (e.g. 42) for reproducibility.",
-            "Click \"Generate\" — histogram and statistics appear immediately.",
-            "Use \"Send to worksheet\" to write the generated values as a new column into the worksheet.",
+            "Change the seed for a different sample; the same seed reproduces the same values.",
+            "Values, histogram, and statistics follow every change at once.",
+            "Choose a target next to \"Worksheet\" and click \"Worksheet\": the values go to a new worksheet or into a column of an existing one.",
             "Optional: export as CSV for external tools."
           ]
         },
@@ -70,8 +70,8 @@
         },
         {
           "type": "definition",
-          "term": "Not reproducible without a seed",
-          "content": "Without a fixed seed, every click produces a different dataset. For comparisons, training, or tests, document the seed."
+          "term": "Always the same values",
+          "content": "The same settings and the same seed always give the same dataset; an empty field counts as 42. For independent samples, enter a different seed for each one."
         },
         {
           "type": "definition",

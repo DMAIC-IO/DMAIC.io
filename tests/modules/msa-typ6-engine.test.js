@@ -190,6 +190,52 @@ suite('msa-typ6-engine — drift over dates', () => {
     assertClose(r.slope, analyze(c).drift.slope, 5e-3);
     assert(r.pValue < 0.01, `pValue: ${r.pValue}`);
   });
+
+  test('a perfect line is drift, not p = 1', () => {
+    const r = analyze({ ...CASE('imr-drift').inputs, values: Array.from({ length: 50 }, (_, i) => i + 1) });
+    assertEqual(r.drift.se, 0);
+    assertEqual(r.drift.pValue, 0);
+    assert(r.verdict.driver === 'both', r.verdict.driver);
+  });
+});
+
+suite('msa-typ6-engine — no drift test possible', () => {
+  const day = (i) => new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
+  const c = CASE('imr-stable').inputs;
+  const codes = (r) => r.meta.warnings.map((w) => w.code);
+  const CASES = {
+    W_DRIFT_NO_TIMES: () => 'n/a',
+    W_DRIFT_TOO_FEW_TIMES: (i) => (i < 2 ? day(i) : null),
+    W_DRIFT_EQUAL_TIMES: () => day(0),
+  };
+  for (const [code, time] of Object.entries(CASES)) {
+    test(`${code}: no slope and no p, the control chart decides`, () => {
+      const r = analyze({ ...c, timestamps: c.values.map((_, i) => time(i)) });
+      for (const key of ['slope', 'se', 'tStat', 'pValue', 'intercept', 'ciSlope']) assertEqual(r.drift[key], null, key);
+      assertEqual(r.verdict.driftP, null);
+      assertEqual(r.verdict.level, 'stable');
+      assertEqual(r.interpretation.textKey, 'modules.msa-typ6.interpretation.stable.noDriftTest');
+      assertDeepEqual(codes(r), [code]);
+    });
+  }
+
+  test('rule violations keep their verdict', () => {
+    const one = CASE('imr-outlier-rule1').inputs;
+    const r = analyze({ ...one, timestamps: one.values.map(() => '') });
+    assertEqual(r.verdict.level, 'marginal');
+    assertEqual(r.interpretation.textKey, 'modules.msa-typ6.interpretation.marginal.noDriftTest');
+  });
+
+  test('the order warning looks at readable times only and changes no value', () => {
+    const timestamps = c.values.map((_, i) => day(i));
+    timestamps[3] = null;
+    timestamps[4] = 'n/a';
+    assertDeepEqual(codes(analyze({ ...c, timestamps })), []);
+    const swapped = c.values.map((_, i) => day(i === 5 ? 6 : i === 6 ? 5 : i));
+    const r = analyze({ ...c, timestamps: swapped });
+    assertDeepEqual(codes(r), ['W_TIMESTAMPS_NON_MONOTONIC']);
+    assertDeepEqual(r.primary.series, c.values);
+  });
 });
 
 suite('msa-typ6-engine — analyze (Ampel-Verdikt + Warnungen)', () => {

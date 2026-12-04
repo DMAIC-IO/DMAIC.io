@@ -181,7 +181,7 @@
         <div class="module-msa-typ6__drift">
           <div class="module-msa-typ6__chart-host" data-chart-host="drift" x-widget="scatter-chart" x-widget-config="driftConfig"
                x-widget-value="model.driftChart" x-widget-legacy-edit-key="legacyDriftKey"></div>
-          <div class="module-msa-typ6__drift-info">
+          <div class="module-msa-typ6__drift-info" x-show="hasDriftTest">
             <div class="module-msa-typ6__drift-eq">
               <span>y = </span><span x-text="driftNum('intercept', 3)"></span>
               <span> + </span><span x-text="driftNum('slope', 4)"></span><span> · t</span>

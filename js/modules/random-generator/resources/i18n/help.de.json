@@ -26,7 +26,7 @@
         {
           "type": "definition",
           "term": "Stichprobenstatistik & Histogramm",
-          "content": "Direkt nach der Generierung werden {{term:mittelwert|Mittelwert}}, {{term:standardabweichung|Standardabweichung}}, {{term:schiefe|Schiefe}}, Min/Max und ein {{term:histogramm|Histogramm}} der erzeugten Werte angezeigt — so lässt sich auf einen Blick prüfen, ob die Stichprobe der theoretischen Verteilung entspricht."
+          "content": "Zu den erzeugten Werten werden {{term:mittelwert|Mittelwert}}, {{term:standardabweichung|Standardabweichung}}, {{term:schiefe|Schiefe}}, Min/Max und ein {{term:histogramm|Histogramm}} angezeigt — so lässt sich auf einen Blick prüfen, ob die Stichprobe der theoretischen Verteilung entspricht."
         }
       ]
     },
@@ -38,9 +38,9 @@
           "items": [
             "Verteilung wählen und die zugehörigen Parameter eintragen.",
             "Stichprobenumfang n festlegen — typischerweise zwischen 10 und mehreren tausend.",
-            "Optional einen Seed setzen (z. B. 42) für {{term:reproduzierbarkeit|Reproduzierbarkeit}}.",
-            "Auf „Generieren“ klicken — Histogramm und Statistik erscheinen sofort.",
-            "Mit „In Worksheet übernehmen“ werden die erzeugten Werte als neue Spalte ins Arbeitsblatt geschrieben.",
+            "Für eine andere Stichprobe den Seed ändern; derselbe Seed sorgt für {{term:reproduzierbarkeit|Reproduzierbarkeit}}.",
+            "Werte, Histogramm und Statistik folgen jeder Änderung sofort.",
+            "Neben „Arbeitsblatt“ ein Ziel wählen und auf „Arbeitsblatt“ klicken: Die Werte landen in einem neuen Arbeitsblatt oder als Spalte in einem bestehenden.",
             "Optional: Export als CSV für externe Tools."
           ]
         },
@@ -70,8 +70,8 @@
         },
         {
           "type": "definition",
-          "term": "Nicht reproduzierbar ohne Seed",
-          "content": "Ohne festen Seed entsteht bei jedem Klick ein anderer Datensatz. Für Vergleiche, Schulungen oder Tests den Seed dokumentieren."
+          "term": "Immer dieselben Werte",
+          "content": "Gleiche Einstellungen und gleicher Seed ergeben immer denselben Datensatz; ein leeres Feld gilt als 42. Für unabhängige Stichproben je Stichprobe einen anderen Seed eintragen."
         },
         {
           "type": "definition",

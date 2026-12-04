@@ -65,7 +65,7 @@
         {
           "type": "definition",
           "term": "Signifikanzniveau α für den Drift-Test",
-          "content": "Steuert, ab welchem p-Wert der lineare {{term:drift-test|Drift-Test}} einen Trend als signifikant einstuft (0,01 · 0,05 Default · 0,10). Ein *starker* Trend (p &lt; α/10) wiegt in der Ampel-Bewertung schwerer als ein nur knapp signifikanter."
+          "content": "Steuert, ab welchem p-Wert der lineare {{term:drift-test|Drift-Test}} einen Trend als signifikant einstuft (0,01 · 0,05 Default · 0,10). Ein *starker* Trend (p &lt; α/10) wiegt in der Ampel-Bewertung schwerer als ein nur knapp signifikanter. Der Test braucht mindestens drei Punkte mit lesbarem Zeitpunkt, die nicht alle gleich sind; sonst nennt ein Hinweis den Grund, und das Urteil folgt allein der {{term:regelkarte|Regelkarte}}."
         },
         {
           "type": "definition",

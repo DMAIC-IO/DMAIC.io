@@ -236,9 +236,22 @@ function _pointTimes(inputs, { t, start }) {
 }
 
 /**
+ * Why the time axis allows no drift test.
+ * @param {{ t: number[] }} axis see {@link driftAxis}
+ * @returns {string|null} warning code, null when the test is possible
+ */
+function _noDriftTest(axis) {
+  const t = axis.t.filter(Number.isFinite);
+  if (!t.length) return 'W_DRIFT_NO_TIMES';
+  if (t.length < 3) return 'W_DRIFT_TOO_FEW_TIMES';
+  return t.every((v) => v === t[0]) ? 'W_DRIFT_EQUAL_TIMES' : null;
+}
+
+/**
  * Drift-Test: einfache lineare Regression des Primär-Kennwerts über die
  * Zeitachse `t`, gefolgt von einem zweiseitigen t-Test auf β₁ = 0. Points
- * without a readable time stay out.
+ * without a readable time stay out; with fewer than three points or a single
+ * time there is no test, and every figure is null (reason: {@link _noDriftTest}).
  * Formeln decken sich mit `scipy.stats.linregress` — Referenz
  * für den Fixture-Generator.
  * @param {number[]} series — Primär-Serie (i-Werte bzw. x̄-Werte)
@@ -246,10 +259,18 @@ function _pointTimes(inputs, { t, start }) {
  * @param {number} alpha — Signifikanzniveau (0.01 | 0.05 | 0.10)
  * @param {string} tScale — 'timestamp', falls die Zeitachse aus echten
  *   Timestamps stammt, sonst 'index' (1..N Punkt-Reihenfolge)
- * @returns {{slope:number, se:number, tStat:number, df:number, pValue:number,
- *   ciSlope:[number,number], intercept:number, slopeUnit:string, tScale:string}}
+ * @returns {{slope:number|null, se:number|null, tStat:number|null, df:number|null,
+ *   pValue:number|null, ciSlope:[number,number]|null, intercept:number|null,
+ *   slopeUnit:string, tScale:string}} `tStat` is also null for a perfect line
  */
 function _driftTest(series, axis, alpha, tScale) {
+  const slopeUnit = axis.start === null ? 'unit/point' : 'unit/day';
+  if (_noDriftTest(axis)) {
+    return {
+      slope: null, se: null, tStat: null, df: null, pValue: null,
+      ciSlope: null, intercept: null, slopeUnit, tScale,
+    };
+  }
   const t = axis.t.filter(Number.isFinite);
   const y = series.filter((_, i) => Number.isFinite(axis.t[i]));
   const N = y.length;
@@ -260,22 +281,21 @@ function _driftTest(series, axis, alpha, tScale) {
     Stt += (t[i] - tBar) ** 2;
     Sty += (t[i] - tBar) * (y[i] - yBar);
   }
-  const slope = Stt > 0 ? Sty / Stt : 0;
+  const slope = Sty / Stt;
   const intercept = yBar - slope * tBar;
   let rss = 0;
   for (let i = 0; i < N; i++) rss += (y[i] - intercept - slope * t[i]) ** 2;
   const df = N - 2;
-  const s2 = df > 0 ? rss / df : 0;
-  const se = Stt > 0 ? Math.sqrt(s2 / Stt) : 0;
+  const se = Math.sqrt(rss / df / Stt);
+  // Without scatter around the line, t is infinite (a slope) or 0 (none).
+  const perfect = se === 0 && slope !== 0;
   const tStat = se > 0 ? slope / se : 0;
-  const pValue = df > 0 ? tPValue(tStat, df) : 1;
-  const tCrit = df > 0 ? tInv(1 - alpha / 2, df) : 0;
+  const pValue = perfect ? 0 : tPValue(tStat, df);
+  const tCrit = tInv(1 - alpha / 2, df);
   return {
-    slope, se, tStat, df, pValue,
+    slope, se, tStat: perfect ? null : tStat, df, pValue,
     ciSlope: [slope - tCrit * se, slope + tCrit * se],
-    intercept,
-    slopeUnit: axis.start === null ? 'unit/point' : 'unit/day',
-    tScale,
+    intercept, slopeUnit, tScale,
   };
 }
 
@@ -283,19 +303,20 @@ function _driftTest(series, axis, alpha, tScale) {
  * Ampel-Bewertung (Verdikt) aus Nelson-Verletzungen und Drift-Test. `stable` nur bei 0 Verletzungen und ohne signifikanten
  * Drift; `unstable` bei ≥ 3 Verletzungen oder starkem Trend (p < α/10);
  * alles dazwischen ist `marginal`. `driver` benennt den Ausschlag-Grund für
- * UI-Text (Interpretation-Textbaustein).
+ * UI-Text (Interpretation-Textbaustein). Without a drift test the rule
+ * violations alone decide.
  * @param {Array} ruleViolations — aufbereitete Verletzungen aus analyze()
  * @param {object} drift — Rückgabe von _driftTest()
  * @param {number} alpha — Signifikanzniveau
- * @returns {{level:string, driver:string, nelsonCount:number, driftP:number,
+ * @returns {{level:string, driver:string, nelsonCount:number, driftP:number|null,
  *   thresholds:{nelsonUnstable:number, driftStrong:number, alpha:number}}}
  */
 function _verdict(ruleViolations, drift, alpha) {
   const nelsonCount = ruleViolations.length;
   const strong = alpha / 10;
   const nelsonBad = nelsonCount >= 3;
-  const driftStrong = drift.pValue < strong;
-  const driftAny = drift.pValue < alpha;
+  const driftStrong = drift.pValue !== null && drift.pValue < strong;
+  const driftAny = drift.pValue !== null && drift.pValue < alpha;
   const thresholds = { nelsonUnstable: 3, driftStrong: strong, alpha };
 
   if (nelsonCount === 0 && !driftAny) {
@@ -314,24 +335,28 @@ function _verdict(ruleViolations, drift, alpha) {
 /**
  * Aggregate `meta.warnings`: Basis zu klein
  * (`W_BASELINE_LT_20`), nicht-monotone Zeitstempel
- * (`W_TIMESTAMPS_NON_MONOTONIC`), oder Nelson-Verletzung innerhalb der
+ * (`W_TIMESTAMPS_NON_MONOTONIC`; the data keeps its row order), no drift test
+ * possible (`W_DRIFT_…`, see {@link _noDriftTest}), oder Nelson-Verletzung innerhalb der
  * Basis-Untergruppen (`W_LIMITS_FROM_UNSTABLE_BASELINE`, Grenzen ggf.
  * kontaminiert).
  * @param {object} inputs see validate()
  * @param {object} limits Rückgabe von _computeLimits(inputs) (derzeit ungenutzt,
  *   für künftige limits-abhängige Warnungen im Signature behalten)
  * @param {Array} ruleViolations — aufbereitete Verletzungen aus analyze()
+ * @param {{ t: number[] }} axis see {@link driftAxis}
  * @returns {Array<{code:string, params?:object}>}
  */
-function _warnings(inputs, limits, ruleViolations) {
+function _warnings(inputs, limits, ruleViolations, axis) {
   const w = [];
   if (inputs.limitsMode === 'from-study' && inputs.baselineK < 20) {
     w.push({ code: 'W_BASELINE_LT_20', params: { k: inputs.baselineK } });
   }
   if (Array.isArray(inputs.timestamps)) {
-    const ts = inputs.timestamps.map(t => (typeof t === 'string' ? Date.parse(t) : Number(t)));
+    const ts = inputs.timestamps.map(_timeOf).filter(Number.isFinite);
     const monotonic = ts.every((v, i) => i === 0 || v >= ts[i - 1]);
     if (!monotonic) w.push({ code: 'W_TIMESTAMPS_NON_MONOTONIC' });
+    const noTest = _noDriftTest(axis);
+    if (noTest) w.push({ code: noTest });
   }
   if (inputs.limitsMode === 'from-study') {
     const inBase = ruleViolations.some(v => v.primaryIndex < inputs.baselineK);
@@ -376,13 +401,15 @@ export function analyze(inputs) {
   const drift = _driftTest(limits.primary.series, axis, inputs.alpha, tScale);
 
   const verdict = _verdict(ruleViolations, drift, inputs.alpha);
-  const warnings = _warnings(inputs, limits, ruleViolations);
+  const warnings = _warnings(inputs, limits, ruleViolations, axis);
+  // "no significant drift" may only be said after a test
+  const reason = drift.pValue === null && verdict.level !== 'unstable' ? 'noDriftTest' : verdict.driver;
   const interpretation = {
-    textKey: `modules.msa-typ6.interpretation.${verdict.level}.${verdict.driver}`,
+    textKey: `modules.msa-typ6.interpretation.${verdict.level}.${reason}`,
     params: {
       nelsonCount: verdict.nelsonCount,
-      driftP: verdict.driftP.toFixed(4),
-      slope: drift.slope.toFixed(4),
+      driftP: verdict.driftP?.toFixed(4) ?? null,
+      slope: drift.slope?.toFixed(4) ?? null,
     },
   };
 

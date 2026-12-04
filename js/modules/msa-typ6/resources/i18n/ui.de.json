@@ -74,10 +74,12 @@
   },
   "interpretation": {
     "stable": {
-      "none": "Keine Nelson-Verletzungen und kein signifikanter Drift (p = {driftP}). Das Messsystem verhält sich über die Zeit stabil."
+      "none": "Keine Nelson-Verletzungen und kein signifikanter Drift (p = {driftP}). Das Messsystem verhält sich über die Zeit stabil.",
+      "noDriftTest": "Keine Nelson-Verletzungen. Ein Drift-Test war nicht möglich; das Urteil stützt sich allein auf die Regelkarte."
     },
     "marginal": {
       "nelson": "{nelsonCount} Nelson-Verletzung(en), aber kein signifikanter Drift (p = {driftP}). Grenzwertig — Ursache der Verletzung(en) prüfen.",
+      "noDriftTest": "{nelsonCount} Nelson-Verletzung(en). Ein Drift-Test war nicht möglich; das Urteil stützt sich allein auf die Regelkarte. Grenzwertig — Ursache der Verletzung(en) prüfen.",
       "drift": "Kein Muster in den Nelson-Regeln, aber ein schwacher Trend zeichnet sich ab (Steigung {slope}, p = {driftP}). Grenzwertig — Entwicklung weiter beobachten."
     },
     "unstable": {
@@ -88,7 +90,10 @@
   },
   "warnings": {
     "W_BASELINE_LT_20": "Basis-Untergruppen k = {k} < 20 — die berechneten Regelgrenzen sind statistisch weniger belastbar.",
-    "W_TIMESTAMPS_NON_MONOTONIC": "Zeitstempel sind nicht monoton steigend; die Reihe wurde automatisch nach Zeit sortiert.",
+    "W_TIMESTAMPS_NON_MONOTONIC": "Die Zeitstempel steigen nicht durchgehend an. Regelkarte und Nelson-Regeln folgen der Reihenfolge der Zeilen; die Daten bei Bedarf im Arbeitsblatt nach Zeit sortieren.",
+    "W_DRIFT_NO_TIMES": "Kein Drift-Test: Die Zeitspalte enthält keinen lesbaren Zeitpunkt. Eine andere Spalte wählen oder die Auswahl leeren; dann zählt die laufende Nummer.",
+    "W_DRIFT_TOO_FEW_TIMES": "Kein Drift-Test: Weniger als drei Punkte der Regelkarte haben einen lesbaren Zeitpunkt.",
+    "W_DRIFT_EQUAL_TIMES": "Kein Drift-Test: Alle Punkte der Regelkarte haben denselben Zeitpunkt.",
     "W_LIMITS_FROM_UNSTABLE_BASELINE": "Eine Nelson-Verletzung liegt innerhalb der Basis-Untergruppen — die daraus berechneten Regelgrenzen können kontaminiert sein."
   },
   "errors": {

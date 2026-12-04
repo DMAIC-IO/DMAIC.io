@@ -197,6 +197,18 @@ async function mount(instanceId, model, { sheet = SHEET(), chartEdits = {}, keep
 }
 
 suite('msa-typ6: Viewmodel im Browser', () => {
+  test('time column without a readable time: dash, reason as warning, no formula', async () => {
+    const sheet = SHEET();
+    sheet.sheets[0].state.columns.push({ id: 'd', name: 'Datum', type: 'text', values: VALUES.map(() => 'n/a') });
+    const h = await mount('t6-no-times', stored({}, { columns: { timestamp: ref('d'), value: ref('v'), subgroup: null } }), { sheet });
+    assertEqual(h.vm().kpiDriftP, '—');
+    assertEqual(h.vm().kpiSlope, '—');
+    const warnings = [...h.container.querySelectorAll('.dmike-infobox--warn .dmike-infobox__detail')].map((el) => el.textContent);
+    assertTrue(warnings.some((w) => w.startsWith('Kein Drift-Test:')), warnings.join(' | '));
+    assertEqual(h.q('.module-msa-typ6__drift-info').style.display, 'none');
+    assertEqual(h.vm().driftConfig.series.length, 1);
+  });
+
   test('Kennzahlen, Deutung und Warnung im deutschen Zahlformat; drei Diagramme', async () => {
     const h = await mount('t6-1', stored());
     const vm = h.vm();

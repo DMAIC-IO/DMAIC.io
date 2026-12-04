@@ -49,10 +49,10 @@
             "Faktoren anlegen — Name, Min und Max für jede Eingangsgröße eintragen.",
             "Beta-Koeffizienten setzen: Achsenabschnitt, Haupteffekte und gewünschte Wechselwirkungs-Terme.",
             "Sampling-Methode wählen: Monte Carlo für schnelle Streuung, LHS für gleichmäßige Abdeckung, vollfaktoriell für DOE-Schulungen.",
-            "Stichprobenumfang n bzw. Stufenzahl festlegen.",
+            "Anzahl n festlegen. Vollfaktoriell ergibt sich die Stufenzahl aus der Zahl der Faktoren, und n bestimmt nur, wie oft der Plan wiederholt wird.",
             "Noise-Stärke (z. B. σ = 0,5) eintragen — bestimmt die Streuung der {{term:zielgroesse|Antwortgröße}}.",
-            "Optional Seed setzen, dann „Generieren“.",
-            "Mit „In Worksheet übernehmen“ wird der Datensatz als neue Tabelle ins Arbeitsblatt geschrieben."
+            "Optional den Seed ändern, dann auf „Daten generieren“ klicken.",
+            "An der Vorschautabelle „In Datensammlung öffnen“ wählen: Der Datensatz wird als neues Arbeitsblatt angelegt."
           ]
         }
       ]
@@ -78,7 +78,7 @@
         {
           "type": "definition",
           "term": "Vollfaktoriell explodiert mit Faktoren",
-          "content": "Bei k Faktoren mit l Stufen entstehen l^k Versuchspunkte — bei 5 Faktoren und 5 Stufen schon 3 125. Vollfaktoriell nur für kleine Faktorenzahlen einsetzen."
+          "content": "Bis 4 Faktoren hat jeder 3 Stufen, ab 5 Faktoren 2. Bei k Faktoren entstehen also 3^k bzw. 2^k Versuchspunkte: 81 bei 4 Faktoren, 1 024 bei 10. Jeder Punkt kommt mindestens einmal vor, auch wenn n kleiner ist; die Zeilenzahl ist immer ein Vielfaches des Plans."
         },
         {
           "type": "definition",

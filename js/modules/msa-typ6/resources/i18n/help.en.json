@@ -65,7 +65,7 @@
         {
           "type": "definition",
           "term": "Significance level α for the drift test",
-          "content": "Controls the p-value threshold at which the linear {{term:drift-test|drift test}} classifies a trend as significant (0.01 · 0.05 default · 0.10). A *strong* trend (p &lt; α/10) weighs more heavily in the verdict than one that is only barely significant."
+          "content": "Controls the p-value threshold at which the linear {{term:drift-test|drift test}} classifies a trend as significant (0.01 · 0.05 default · 0.10). A *strong* trend (p &lt; α/10) weighs more heavily in the verdict than one that is only barely significant. The test needs at least three points with a readable time, not all of them equal; otherwise a warning gives the reason, and the verdict follows the {{term:regelkarte|control chart}} alone."
         },
         {
           "type": "definition",

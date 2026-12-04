@@ -177,6 +177,9 @@ export default createModule({
        */
       driftNum(key, d) { return this.res ? fmt(this.res.drift[key], d, lang()) : ''; },
 
+      /** Whether a drift test exists; a warning names the reason if not. */
+      get hasDriftTest() { return this.res != null && this.res.drift.pValue !== null; },
+
       /** Whether the drift formula counts days (dates as time axis). */
       get driftInDays() { return this.res?.drift.slopeUnit === 'unit/day'; },
 

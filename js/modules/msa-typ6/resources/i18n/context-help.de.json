@@ -119,14 +119,14 @@
       "subgroupCount": "Anzahl der Punkte der Lagekarte: Einzelwerte bei I-MR, Untergruppen bei x̄-R.",
       "pointCount": "Anzahl aller ausgewerteten Messwerte.",
       "baselineK": "Die eingestellte Zahl k der Basis-Untergruppen; sie wirkt nur, wenn die Grenzen aus den Studiendaten stammen.",
-      "warnings": "Hinweise zur Belastbarkeit: weniger als 20 Basis-Untergruppen, nicht monoton steigende Zeitstempel oder eine Regelverletzung innerhalb der Basis, die die daraus berechneten Grenzen verfälschen kann."
+      "warnings": "Hinweise zur Belastbarkeit: weniger als 20 Basis-Untergruppen, nicht monoton steigende Zeitstempel, ein nicht möglicher Drift-Test oder eine Regelverletzung innerhalb der Basis, die die daraus berechneten Grenzen verfälschen kann."
     },
     "Warning": {
-      "code": "Kennung der Warnung: W_BASELINE_LT_20 (weniger als 20 Basis-Untergruppen), W_TIMESTAMPS_NON_MONOTONIC (Zeitstempel nicht monoton steigend) oder W_LIMITS_FROM_UNSTABLE_BASELINE (Regelverletzung innerhalb der Basis).",
+      "code": "Kennung der Warnung: W_BASELINE_LT_20 (weniger als 20 Basis-Untergruppen), W_TIMESTAMPS_NON_MONOTONIC (Zeitstempel nicht monoton steigend), W_DRIFT_NO_TIMES, W_DRIFT_TOO_FEW_TIMES oder W_DRIFT_EQUAL_TIMES (kein Drift-Test: kein Zeitpunkt lesbar, weniger als drei, alle gleich) oder W_LIMITS_FROM_UNSTABLE_BASELINE (Regelverletzung innerhalb der Basis).",
       "params": "Werte, die der Warnungstext einsetzt; nur bei zu kleiner Basis vorhanden, dann mit der Zahl k der Basis-Untergruppen."
     },
     "PrimaryChart": {
-      "series": "Die Punkte der Lagekarte in Zeitreihenfolge: die Einzelwerte bei I-MR, die Mittelwerte der Untergruppen bei x̄-R. Die Kachel Mittelwert zeigt den Mittelwert dieser Punkte.",
+      "series": "Die Punkte der Lagekarte in der Reihenfolge der Zeilen: die Einzelwerte bei I-MR, die Mittelwerte der Untergruppen bei x̄-R. Die Kachel Mittelwert zeigt den Mittelwert dieser Punkte.",
       "cl": "Mittellinie der Lagekarte: Mittelwert der Basis bei Grenzen aus den Studiendaten, sonst der Sollmittelwert μ₀.",
       "ucl": "Obere Eingriffsgrenze der Lagekarte: Mittellinie + 3 · σ.",
       "lcl": "Untere Eingriffsgrenze der Lagekarte: Mittellinie − 3 · σ.",
@@ -139,7 +139,7 @@
       "ruleId": "Nummer der verletzten Nelson-Regel, 1 bis 8."
     },
     "SecondaryChart": {
-      "series": "Die Spannweiten in Zeitreihenfolge: bei I-MR der Betrag der Differenz zweier aufeinanderfolgender Werte, wobei der erste Wert fehlt; bei x̄-R größter minus kleinster Wert je Untergruppe.",
+      "series": "Die Spannweiten in der Reihenfolge der Zeilen: bei I-MR der Betrag der Differenz zweier aufeinanderfolgender Werte, wobei der erste Wert fehlt; bei x̄-R größter minus kleinster Wert je Untergruppe.",
       "cl": "Mittellinie der Streuungskarte: mittlere Spannweite der Basis bei Grenzen aus den Studiendaten, sonst d₂ · σ₀.",
       "ucl": "Obere Eingriffsgrenze der Streuungskarte: D₄ · Mittellinie.",
       "lcl": "Untere Eingriffsgrenze der Streuungskarte: D₃ · Mittellinie; bei Untergruppen bis 6 Werten ist sie 0.",
@@ -149,7 +149,7 @@
       "slope": "Steigung der Regressionsgeraden durch die Punkte der Lagekarte über der Zeit: Änderung je Punkt, wenn keine Zeitspalte gewählt ist, sonst je Einheit der Zeitstempel (bei Datumsangaben je Tag). Ideal ist 0.",
       "se": "Standardfehler der Steigung: Wurzel aus Residuenvarianz geteilt durch die Summe der quadrierten Abstände der Zeitpunkte von ihrem Mittel.",
       "tStat": "Prüfgröße für Steigung = 0: Steigung geteilt durch ihren Standardfehler.",
-      "pValue": "Zweiseitiger p-Wert des Drift-Tests auf Steigung = 0. Unter α gilt der Drift als signifikant, unter α/10 als stark; ein starker Drift macht das Urteil instabil.",
+      "pValue": "Zweiseitiger p-Wert des Drift-Tests auf Steigung = 0. Unter α gilt der Drift als signifikant, unter α/10 als stark; ein starker Drift macht das Urteil instabil. Leer, wenn kein Test möglich ist; den Grund nennt eine Warnung.",
       "intercept": "Achsenabschnitt der Regressionsgeraden: ihr Wert beim Zeitpunkt 0, bei Datumsangaben am ersten Datum.",
       "df": "Freiheitsgrade des Drift-Tests: Anzahl der Punkte der Lagekarte mit lesbarem Zeitpunkt minus 2.",
       "ciSlope": "Konfidenzintervall der Steigung zum Niveau 1 − α, als untere und obere Grenze. Schließt es 0 ein, ist kein Drift nachweisbar.",
@@ -166,7 +166,7 @@
       "level": "Urteil zur Stabilität: stabil ohne Regelverletzung und ohne signifikanten Drift (p ≥ α); instabil ab 3 verletzten Punkten oder bei starkem Drift (p < α/10); dazwischen grenzwertig.",
       "driver": "Auslöser des Urteils: keiner, Nelson-Verletzungen, Drift oder beides.",
       "nelsonCount": "Anzahl der Punkte, die mindestens eine Nelson-Regel verletzen. Ab 3 lautet das Urteil instabil, ab 1 mindestens grenzwertig.",
-      "driftP": "p-Wert des Drift-Tests, derselbe wie in der Drift-Regression.",
+      "driftP": "p-Wert des Drift-Tests, derselbe wie in der Drift-Regression; leer ohne Test, dann entscheiden allein die Regelverletzungen.",
       "thresholds": "Die Grenzen, nach denen geurteilt wurde: instabil ab 3 verletzten Punkten oder bei starkem Drift mit p < α/10; signifikanter Drift bei p < α."
     },
     "Thresholds": {

@@ -125,13 +125,13 @@ export const DEFAULT_ENABLED_RULES = [1, 2, 3, 4, 5, 6];
 
 /**
  * @typedef {object} Drift
- * @property {number} slope  Steigung je Punkt
- * @property {number} se  Standardfehler
- * @property {number} tStat  Prüfgröße
- * @property {number} pValue  p-Wert
- * @property {number} intercept  Achsenabschnitt
- * @property {number} df  Freiheitsgrade
- * @property {number[]} ciSlope  Konfidenzintervall der Steigung
+ * @property {number|null} slope  Steigung je Punkt
+ * @property {number|null} se  Standardfehler
+ * @property {number|null} tStat  Prüfgröße
+ * @property {number|null} pValue  p-Wert
+ * @property {number|null} intercept  Achsenabschnitt
+ * @property {number|null} df  Freiheitsgrade
+ * @property {number[]|null} ciSlope  Konfidenzintervall der Steigung
  * @property {string} slopeUnit  Einheit der Steigung
  * @property {'timestamp'|'index'} tScale  Zeitachse
  */
@@ -149,7 +149,7 @@ export const DEFAULT_ENABLED_RULES = [1, 2, 3, 4, 5, 6];
  * @property {'stable'|'marginal'|'unstable'} level  Urteil
  * @property {'none'|'nelson'|'drift'|'both'} driver  Auslöser
  * @property {number} nelsonCount  verletzte Punkte
- * @property {number} driftP  p-Wert des Drift-Tests
+ * @property {number|null} driftP  p-Wert des Drift-Tests
  * @property {Thresholds} thresholds  Urteilsgrenzen
  */
 
@@ -169,8 +169,8 @@ export const DEFAULT_ENABLED_RULES = [1, 2, 3, 4, 5, 6];
 /**
  * @typedef {object} InterpretationParams
  * @property {number} nelsonCount  verletzte Punkte
- * @property {string} driftP  p-Wert als Text
- * @property {string} slope  Steigung als Text
+ * @property {string|null} driftP  p-Wert als Text
+ * @property {string|null} slope  Steigung als Text
  */
 
 /** Die neun Parameter in der Reihenfolge der Altform. @type {(keyof Params)[]} */

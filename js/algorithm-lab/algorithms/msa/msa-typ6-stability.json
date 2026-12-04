@@ -69,8 +69,8 @@
         "en": "A single {{term:referenzteil|reference part}} is measured repeatedly with the same measurement system over the whole study duration (multiple reference parts → multiple Type 6 instances side by side)"
       },
       {
-        "de": "Messreihenfolge ist zeitlich geordnet; bei echten Zeitstempeln sollten diese monoton steigen (sonst Warnung, Engine sortiert automatisch)",
-        "en": "The measurement order is time-ordered; real timestamps should be monotonically increasing (otherwise a warning fires; the engine sorts automatically)"
+        "de": "Messreihenfolge ist zeitlich geordnet; bei echten Zeitstempeln sollten diese monoton steigen (sonst Warnung; die Engine sortiert nicht)",
+        "en": "The measurement order is time-ordered; real timestamps should be monotonically increasing (otherwise a warning fires; the engine does not sort)"
       },
       {
         "de": "Für den Drift-Test wird ein linearer Trend unterstellt — zyklische oder stufenförmige Drifts werden vom t-Test nicht zuverlässig erkannt, wohl aber von den Nelson-Regeln",

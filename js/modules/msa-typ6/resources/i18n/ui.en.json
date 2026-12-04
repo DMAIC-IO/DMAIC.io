@@ -74,10 +74,12 @@
   },
   "interpretation": {
     "stable": {
-      "none": "No Nelson violations and no significant drift (p = {driftP}). The measurement system behaves stably over time."
+      "none": "No Nelson violations and no significant drift (p = {driftP}). The measurement system behaves stably over time.",
+      "noDriftTest": "No Nelson violations. A drift test was not possible; the verdict rests on the control chart alone."
     },
     "marginal": {
       "nelson": "{nelsonCount} Nelson violation(s), but no significant drift (p = {driftP}). Marginal — investigate the cause of the violation(s).",
+      "noDriftTest": "{nelsonCount} Nelson violation(s). A drift test was not possible; the verdict rests on the control chart alone. Marginal — investigate the cause of the violation(s).",
       "drift": "No pattern in the Nelson rules, but a weak trend is emerging (slope {slope}, p = {driftP}). Marginal — keep monitoring the development."
     },
     "unstable": {
@@ -88,7 +90,10 @@
   },
   "warnings": {
     "W_BASELINE_LT_20": "Baseline subgroups k = {k} < 20 — the computed control limits are statistically less robust.",
-    "W_TIMESTAMPS_NON_MONOTONIC": "Timestamps are not monotonically increasing; the series was automatically sorted by time.",
+    "W_TIMESTAMPS_NON_MONOTONIC": "The timestamps do not increase throughout. The control chart and the Nelson rules follow the row order; sort the data by time in the worksheet if needed.",
+    "W_DRIFT_NO_TIMES": "No drift test: the time column contains no readable time. Choose another column or clear the selection; the running number then counts.",
+    "W_DRIFT_TOO_FEW_TIMES": "No drift test: fewer than three points of the control chart have a readable time.",
+    "W_DRIFT_EQUAL_TIMES": "No drift test: all points of the control chart have the same time.",
     "W_LIMITS_FROM_UNSTABLE_BASELINE": "A Nelson violation lies within the baseline subgroups — the control limits computed from them may be contaminated."
   },
   "errors": {

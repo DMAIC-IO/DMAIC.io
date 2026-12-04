@@ -12991,31 +12991,31 @@ export const AGENT_REGISTRY = {
             "keysOf": "Drift",
             "keys": {
               "slope": {
-                "type": "number",
+                "type": "number|null",
                 "help": "Steigung je Punkt"
               },
               "se": {
-                "type": "number",
+                "type": "number|null",
                 "help": "Standardfehler"
               },
               "tStat": {
-                "type": "number",
+                "type": "number|null",
                 "help": "Prüfgröße"
               },
               "pValue": {
-                "type": "number",
+                "type": "number|null",
                 "help": "p-Wert"
               },
               "intercept": {
-                "type": "number",
+                "type": "number|null",
                 "help": "Achsenabschnitt"
               },
               "df": {
-                "type": "number",
+                "type": "number|null",
                 "help": "Freiheitsgrade"
               },
               "ciSlope": {
-                "type": "number[]",
+                "type": "number[]|null",
                 "help": "Konfidenzintervall der Steigung"
               },
               "slopeUnit": {
@@ -13069,7 +13069,7 @@ export const AGENT_REGISTRY = {
                 "help": "verletzte Punkte"
               },
               "driftP": {
-                "type": "number",
+                "type": "number|null",
                 "help": "p-Wert des Drift-Tests"
               },
               "thresholds": {
@@ -13112,11 +13112,11 @@ export const AGENT_REGISTRY = {
                     "help": "verletzte Punkte"
                   },
                   "driftP": {
-                    "type": "string",
+                    "type": "string|null",
                     "help": "p-Wert als Text"
                   },
                   "slope": {
-                    "type": "string",
+                    "type": "string|null",
                     "help": "Steigung als Text"
                   }
                 }

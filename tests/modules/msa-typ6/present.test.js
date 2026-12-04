@@ -136,6 +136,14 @@ suite('MSA Typ 6 present — Diagramme', () => {
     assertEqual(slopeText(r, t, 'de'), 'drift.perDay|{"slope":"0,0204"}');
     assertEqual(slopeText(R, t, 'de'), fmt(R.drift.slope, 4, 'de'));
   });
+  test('without a drift test: a dash for the slope, no regression line', () => {
+    const timed = { ...inputs, timestamps: VALUES.map(() => '2026-01-01') };
+    const r = analyzeTyp6(P, timed);
+    assertEqual(slopeText(r, t, 'de'), '—');
+    const c = driftChart(r, timed, t);
+    assertEqual(c.series.length, 1);
+    assertEqual(c.series[0].x.length, 30);
+  });
 });
 
 suite('MSA Typ 6 present — Tabellenexport', () => {

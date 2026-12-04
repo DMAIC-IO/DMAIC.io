@@ -49,10 +49,10 @@
             "Add factors — name, min, and max for each input.",
             "Set the beta coefficients: intercept, main effects, and the interaction terms you want.",
             "Pick a sampling method: Monte Carlo for fast scatter, LHS for even coverage, full factorial for DOE training.",
-            "Set the sample size n or the number of levels.",
+            "Set the count n. For full factorial the number of levels follows from the number of factors, and n only decides how often the design is repeated.",
             "Enter the noise level (e.g. σ = 0.5) — this controls the spread of the response.",
-            "Optionally set a seed, then click \"Generate\".",
-            "Use \"Send to worksheet\" to write the dataset as a new table into the worksheet."
+            "Optionally change the seed, then click \"Generate Data\".",
+            "Choose \"Open in Data Collection\" at the preview table: the dataset is created as a new worksheet."
           ]
         }
       ]
@@ -78,7 +78,7 @@
         {
           "type": "definition",
           "term": "Full factorial explodes with factors",
-          "content": "With k factors at l levels, you get l^k design points — 5 factors at 5 levels already gives 3 125. Only use full factorial for small factor counts."
+          "content": "Up to 4 factors have 3 levels each, 5 or more have 2. With k factors you therefore get 3^k or 2^k design points: 81 with 4 factors, 1,024 with 10. Every point occurs at least once, even if n is smaller; the number of rows is always a multiple of the design."
         },
         {
           "type": "definition",

@@ -72,13 +72,14 @@ export function meanOf(arr) {
 }
 
 /**
- * The slope with its unit: per day over dates, else the number alone.
+ * The slope with its unit: per day over dates, else the number alone; a dash
+ * without a drift test.
  * @param {any} result @param {Translate} t @param {string} lang
  * @returns {string}
  */
 export function slopeText({ drift }, t, lang) {
   const slope = fmt(drift.slope, 4, lang);
-  return drift.slopeUnit === 'unit/day' ? t('drift.perDay', { slope }) : slope;
+  return drift.slope !== null && drift.slopeUnit === 'unit/day' ? t('drift.perDay', { slope }) : slope;
 }
 
 /**
@@ -212,7 +213,8 @@ const DAY_MS = 86400000;
 /**
  * Die Driftgrafik: Punkte der Lagekarte über Zeit oder Nummer und die
  * Regressionsgerade als zweite Reihe aus zwei Endpunkten. Dates stand on a
- * date axis; the regression itself counts days since the first one.
+ * date axis; the regression itself counts days since the first one. Without a
+ * drift test there is no line.
  * @param {any} result
  * @param {import('../domain/analyze.js').Inputs|null} inputs die gepaarten Spalten
  * @param {Translate} t
@@ -235,14 +237,14 @@ export function driftChart(result, inputs, t) {
     yLabel: t('drift.yLabel'),
     series: [
       { name: t('drift.seriesLabel'), color: 'var(--color-text-primary)', x, y, symbol: 'circle', strokeWidth: 1.5 },
-      {
+      ...(drift.pValue === null ? [] : [{
         name: t('drift.regressionLabel'),
         color: 'var(--color-accent)',
         x: ends.map(toX),
         y: ends.map((v) => drift.intercept + drift.slope * v),
         markerSize: 0,
         connectLine: { show: true, width: 1.5, dash: 'solid', color: 'var(--color-accent)' },
-      },
+      }]),
     ],
   };
 }

@@ -119,14 +119,14 @@
       "subgroupCount": "Number of points on the location chart: individual values for I-MR, subgroups for x̄-R.",
       "pointCount": "Number of all analysed measured values.",
       "baselineK": "The set number k of baseline subgroups; it only takes effect when the limits come from the study data.",
-      "warnings": "Notes on reliability: fewer than 20 baseline subgroups, timestamps that do not increase monotonically, or a rule violation within the baseline that can distort the limits computed from it."
+      "warnings": "Notes on reliability: fewer than 20 baseline subgroups, timestamps that do not increase monotonically, a drift test that is not possible, or a rule violation within the baseline that can distort the limits computed from it."
     },
     "Warning": {
-      "code": "Identifier of the warning: W_BASELINE_LT_20 (fewer than 20 baseline subgroups), W_TIMESTAMPS_NON_MONOTONIC (timestamps not monotonically increasing) or W_LIMITS_FROM_UNSTABLE_BASELINE (rule violation within the baseline).",
+      "code": "Identifier of the warning: W_BASELINE_LT_20 (fewer than 20 baseline subgroups), W_TIMESTAMPS_NON_MONOTONIC (timestamps not monotonically increasing), W_DRIFT_NO_TIMES, W_DRIFT_TOO_FEW_TIMES or W_DRIFT_EQUAL_TIMES (no drift test: no readable time, fewer than three, all equal) or W_LIMITS_FROM_UNSTABLE_BASELINE (rule violation within the baseline).",
       "params": "Values filled into the warning text; present only for a too small baseline, then with the number k of baseline subgroups."
     },
     "PrimaryChart": {
-      "series": "The points of the location chart in time order: the individual values for I-MR, the subgroup means for x̄-R. The mean tile shows the mean of these points.",
+      "series": "The points of the location chart in row order: the individual values for I-MR, the subgroup means for x̄-R. The mean tile shows the mean of these points.",
       "cl": "Center line of the location chart: mean of the baseline when the limits come from the study data, otherwise the target mean μ₀.",
       "ucl": "Upper control limit of the location chart: center line + 3 · σ.",
       "lcl": "Lower control limit of the location chart: center line − 3 · σ.",
@@ -139,7 +139,7 @@
       "ruleId": "Number of the violated Nelson rule, 1 to 8."
     },
     "SecondaryChart": {
-      "series": "The ranges in time order: for I-MR the absolute difference of two consecutive values, with the first value missing; for x̄-R the largest minus the smallest value per subgroup.",
+      "series": "The ranges in row order: for I-MR the absolute difference of two consecutive values, with the first value missing; for x̄-R the largest minus the smallest value per subgroup.",
       "cl": "Center line of the spread chart: mean range of the baseline when the limits come from the study data, otherwise d₂ · σ₀.",
       "ucl": "Upper control limit of the spread chart: D₄ · center line.",
       "lcl": "Lower control limit of the spread chart: D₃ · center line; for subgroups of up to 6 values it is 0.",
@@ -149,7 +149,7 @@
       "slope": "Slope of the regression line through the location chart points over time: change per point when no time column is chosen, otherwise per unit of the timestamps (per day for dates). Ideally 0.",
       "se": "Standard error of the slope: square root of the residual variance divided by the sum of squared distances of the time values from their mean.",
       "tStat": "Test statistic for slope = 0: the slope divided by its standard error.",
-      "pValue": "Two-sided p-value of the drift test for slope = 0. Below α the drift counts as significant, below α/10 as strong; a strong drift makes the verdict unstable.",
+      "pValue": "Two-sided p-value of the drift test for slope = 0. Below α the drift counts as significant, below α/10 as strong; a strong drift makes the verdict unstable. Empty when no test is possible; a warning gives the reason.",
       "intercept": "Intercept of the regression line: its value at time 0, for dates on the first date.",
       "df": "Degrees of freedom of the drift test: number of location chart points with a readable time minus 2.",
       "ciSlope": "Confidence interval of the slope at level 1 − α, as lower and upper limit. If it contains 0, no drift can be shown.",
@@ -166,7 +166,7 @@
       "level": "Stability verdict: stable without rule violations and without significant drift (p ≥ α); unstable from 3 violating points or with strong drift (p < α/10); marginal in between.",
       "driver": "What drives the verdict: nothing, Nelson violations, drift or both.",
       "nelsonCount": "Number of points that violate at least one Nelson rule. From 3 the verdict is unstable, from 1 at least marginal.",
-      "driftP": "p-value of the drift test, the same as in the drift regression.",
+      "driftP": "p-value of the drift test, the same as in the drift regression; empty without a test, then the rule violations alone decide.",
       "thresholds": "The limits the verdict was judged by: unstable from 3 violating points or with strong drift at p < α/10; significant drift at p < α."
     },
     "Thresholds": {
