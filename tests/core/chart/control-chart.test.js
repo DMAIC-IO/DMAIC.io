@@ -237,13 +237,13 @@ suite('Control-chart type — sample axis and hover distance', () => {
     }
   });
 
-  test('the sample axis ends at the last sample', () => {
-    for (const xOffset of [0, 80]) {
-      const { host, chart } = mount({ ...CFG, xOffset });
+  test('the sample axis ends at the last sample, with room for the zone letters', () => {
+    for (const [xOffset, showZones, px] of /** @type {[number, boolean, number][]} */ ([[0, true, 24], [80, true, 24], [0, false, 10]])) {
+      const { host, chart } = mount({ ...CFG, xOffset, showZones });
       const last = xOffset + many.length;
       const room = chart._plotArea.x + chart._plotArea.w - chart._xScale(last);
       assertTrue(chart._xTick.ticks.at(-1) <= last, `last tick ${chart._xTick.ticks.at(-1)}`);
-      assertTrue(room >= 10 - 1e-6 && room < 20, `${room} px right of sample ${last}`);
+      assertTrue(room >= px - 0.5 && room < px + 8, `${room} px right of sample ${last}`);
       chart.destroy();
       host.remove();
     }

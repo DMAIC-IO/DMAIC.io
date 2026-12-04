@@ -132,6 +132,12 @@ export default class ControlChartType extends ChartBase {
     return values.length ? [xOffset + 1, xOffset + values.length] : null;
   }
 
+  /** @override The zone letters stand at the right edge; the ring of a violation must not touch them. */
+  _sampleEndRoom() {
+    const { showZones, sigma } = this.config;
+    return showZones && sigma > 0 ? 24 : super._sampleEndRoom();
+  }
+
   /** @override The value axis may switch to log10. */
   _logAxes() {
     return { x: false, y: true };

@@ -1140,6 +1140,15 @@ export default class ChartBase {
   }
 
   /**
+   * Pixels kept free right of the last sample.
+   * @protected
+   * @returns {number}
+   */
+  _sampleEndRoom() {
+    return FLOOR_ROOM;
+  }
+
+  /**
    * Axes that may switch to a log10 scale. Opt-in per chart type: a type that
    * returns true for an axis must also implement `_axisValues(axis)`.
    * @protected
@@ -1749,11 +1758,12 @@ export default class ChartBase {
       const cutMax = xTick.max > last && this.config.xMax === null && user.xMax === undefined && !refs.some((v) => v > last);
       const lo = cutMin ? first : xTick.min;
       const hi = cutMax ? last : xTick.max;
-      const inner = pa.w - FLOOR_ROOM * (Number(cutMin) + Number(cutMax));
-      const room = Math.max(0.5, (hi - lo) * FLOOR_ROOM / Math.max(inner, FLOOR_ROOM));
+      const left = cutMin ? FLOOR_ROOM : 0;
+      const right = cutMax ? this._sampleEndRoom() : 0;
+      const perPx = (hi - lo) / Math.max(pa.w - left - right, FLOOR_ROOM);
       xTick.ticks = xTick.ticks.filter((t) => t >= lo && t <= hi);
-      if (cutMin) xTick.min = first - room;
-      if (cutMax) xTick.max = last + room;
+      if (cutMin) xTick.min = first - Math.max(0.5, left * perPx);
+      if (cutMax) xTick.max = last + Math.max(0.5, right * perPx);
     }
 
     // Scale domain. A log axis is padded by 3 % of its decade span in log
