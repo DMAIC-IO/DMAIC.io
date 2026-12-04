@@ -645,11 +645,11 @@ test('the watch rebuild sees a change in a file that domain/model.js imports', a
     await loadModelSchema(join(module, 'model.js'));
     const transforms = join(module, 'transforms.js');
     const before = readFileSync(transforms, 'utf8');
-    const after = before.replace('gamma: number({ default: 0,', 'gamma: number({ nullable: true, default: 0,');
+    const after = before.replace('gamma: number({ nullable: true, default: null,', 'gamma: number({ default: 0,');
     assert.notEqual(after, before, 'the test still finds the field to change');
     writeFileSync(transforms, after);
     await runBuildInChild();
-    assert.match(readFileSync(types, 'utf8'), /gamma: number\|null/);
+    assert.match(readFileSync(types, 'utf8'), /gamma: number,/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
