@@ -13,7 +13,8 @@ import { userError } from '../../../core/user-error.js';
 import { validRolesForType } from '../../../core/datagrid/datagrid-roles.js';
 import { importKind, readImportText } from '../io/import.js';
 import { commandErrorText } from '../../../core/command-directives.js';
-import { openOrActivateInstance } from '../../../core/instance-handoff.js';
+import { openInstance } from '../../../core/instance-handoff.js';
+import { readOnlyError } from '../../../core/write-guard.js';
 import { activeSheetOf } from './sheets.js';
 
 /** Rollen des Rasters → Kommandos (Model; `gridView`, `openFormulaEditor`, `exportAs`: Viewmodel). */
@@ -324,26 +325,31 @@ export function toolbarView(ctx) {
     },
 
     /**
-     * `chart-suggestion` in der eigenen Phase öffnen (vorhandene Instanz oder
-     * neue) und die Spalten übergeben, wie die Altform.
+     * Opens `chart-suggestion` with these columns: the instance in the own
+     * phase, or a new one.
      * @param {string} sheetId @param {number[]} indices
      */
     openChartSuggestion(sheetId, indices) {
       const sheet = this.model.sheets.find((/** @type {{ id: string }} */ s) => s.id === sheetId);
       if (!sheet) return;
-      const columns = indices.map((i) => {
-        const col = sheet.columns[i];
-        return {
-          id: col.id, name: col.name || col.shortName || `C${i + 1}`, role: col.role, type: col.type,
-          values: (sheet.data.columns[i] ?? []).slice(),
-        };
-      });
-      const selection = { sourceInstanceId: ctx.instanceId, sourceSheetId: sheetId, ts: Date.now(), columns };
-      openOrActivateInstance(this._ui.services, {
-        moduleId: 'chart-suggestion',
-        state: { selection, selectedChartType: null },
-        loadEvent: { name: 'chart-suggestion:load', detail: { selection } },
-      });
+      const columns = indices.map((i) => ({ instanceId: ctx.instanceId, sheetId, columnId: sheet.columns[i].id }));
+      const instances = ctx.instances.list();
+      const phase = instances.find((i) => i.instanceId === ctx.instanceId)?.phase;
+      const target = instances.find((i) => i.moduleId === 'chart-suggestion' && i.phase === phase);
+      if (!target) {
+        openInstance(this._ui.services, { moduleId: 'chart-suggestion', state: { columns } });
+        return;
+      }
+      if (this.state.projectCompleted) throw readOnlyError(ctx.i18n.t('app.projectReadOnly'));
+      const failed = (/** @type {unknown} */ cause) => {
+        console.warn('[worksheet] handing columns to chart-suggestion failed', cause);
+        ctx.notify(this.t('suggestChartFailed'), 'error');
+      };
+      // Opening is part of the stack: nothing is written here after the view has changed.
+      ctx.instances.interact([
+        { op: 'instance.set', module: 'chart-suggestion', instance: target.instanceId, values: { columns } },
+        { op: 'instance.open', instance: target.instanceId },
+      ], { quiet: true }).then((res) => { if (/** @type {any} */ (res)?.ok !== true) failed(res); }, failed);
     },
   };
 }

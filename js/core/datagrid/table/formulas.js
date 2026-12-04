@@ -60,6 +60,39 @@ class RowSpans {
 const lastPass = new WeakMap();
 
 /**
+ * Reuses the result of a function call like `AVG(C1)` for all formulas of one
+ * pass, until a column it read changes.
+ * @param {Set<number>} seen columns the running formula reads; a reused result adds its own
+ * @returns {{ once: (call: string, run: () => object) => object, changed: (c: number) => void }}
+ */
+function resultsOfPass(seen) {
+  /** @type {Map<string, { result: object, reads: number[], at: number }>} */
+  const results = new Map();
+  /** @type {number[]} per column the time of its last change */
+  const changedAt = [];
+  let now = 0;
+  return {
+    changed(c) { changedAt[c] = ++now; },
+    once(call, run) {
+      const known = results.get(call);
+      if (known && !known.reads.some((c) => changedAt[c] > known.at)) {
+        for (const c of known.reads) seen.add(c);
+        return known.result;
+      }
+      const before = [...seen];
+      seen.clear();
+      try {
+        const result = run();
+        results.set(call, { result, reads: [...seen], at: now });
+        return result;
+      } finally {
+        for (const c of before) seen.add(c);
+      }
+    },
+  };
+}
+
+/**
  * The cells a formula reads, if its text names single cells only (`C2[5]`).
  * @param {string} formula
  * @returns {number[]|null} triples as in `FormulaCell`; null for anything else
@@ -94,9 +127,10 @@ function singleCells(formula) {
 export function recalcFormulas(columns, table, formulas, onError, written) {
   let n = 0;
   if (!formulas) return n;
-  const grid = formulaGrid(columns, table, formulas);
   /** @type {Set<number>} columns the running formula reads */
   const seen = new Set();
+  const results = resultsOfPass(seen);
+  const grid = { ...formulaGrid(columns, table, formulas), once: results.once };
   grid.columns.forEach((col, i) => Object.defineProperty(col, 'values', { get() { seen.add(i); return table.columns[i]; } }));
   const changed = new RowSpans(columns.length);
 
@@ -109,6 +143,7 @@ export function recalcFormulas(columns, table, formulas, onError, written) {
     if (!Object.is(table.columns[c][r], value)) {
       table.columns[c][r] = value;
       changed.add(c, r, r);
+      results.changed(c);
     }
     if (error && onError) onError(c, r, error);
     cell.reads = singleCells(formula) ?? [...seen].flatMap((i) => [i, 0, Infinity]);

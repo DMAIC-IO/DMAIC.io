@@ -22,6 +22,7 @@
   "suggestChart": "Diagramm vorschlagen",
   "suggestChartTitle": "Vorschläge für die ausgewählte Spalte(n)",
   "suggestChartNoSelection": "Erst Spalte(n) auswählen, dann Vorschlag anfordern",
+  "suggestChartFailed": "Die Spalten ließen sich nicht an den Diagrammvorschlag übergeben.",
   "dialogClosedByAgent": "Ein offener Dialog wurde geschlossen, weil der Agent auf ein anderes Blatt schreibt. Die Eingabe wurde nicht übernommen.",
   "confirmRolesTitle": "Spaltenrollen bestätigen",
   "confirmRolesIntro": "Die Rolle der folgenden Spalten wurde automatisch erkannt. Bitte bestätige oder korrigiere sie — sie steuert, welche Diagramme vorgeschlagen werden.",

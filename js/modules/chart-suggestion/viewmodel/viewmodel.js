@@ -5,8 +5,8 @@
  * live über den Leser `ctx.source`. Auswahl, Rangliste, gezeigte Wahl und Zielmodul
  * sind Ableitungen des Models, die Vorschau ist `computed`; die Vorschau zeichnen Diagramm-Widgets.
  *
- * Eingang: `chart-suggestion:load` { instanceId, selection } von der
- * Datensammlung. Ausgang: `module:added` beim Öffnen im eigenen Modul.
+ * Die Datensammlung setzt die Spalten über `ctx.instances`. Ausgang:
+ * `module:added` beim Öffnen im eigenen Modul.
  */
 import { createModule } from '../../../core/template-module.js';
 import { command, list, columnRef, text, object, setFields } from '../../../core/model.js';
@@ -15,7 +15,6 @@ import { getSuggestionsFor } from '../../../core/chart-suggestions/chart-suggest
 import { openInstance } from '../../../core/instance-handoff.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
-import { refsFromSelection } from '../domain/migrations.js';
 import { liveColumns, checkRefs, shownType } from '../domain/columns.js';
 import { columnOptions } from '../../../core/source-columns.js';
 import { prefillFor } from '../domain/prefill.js';
@@ -88,25 +87,7 @@ export default createModule({
   },
   /** @type {import('../../../core/template-module.js').ViewFn<import('../domain/model.types.js').StateModel, {}>} */
   view(ctx) {
-    /** @type {((payload: { instanceId?: string, selection?: unknown }) => void)|null} */
-    let onLoad = null;
     return {
-      init() {
-        // Eingang aus der Datensammlung: unbekannte oder fremde Bezüge ergeben eine leere Auswahl, die Wahl bleibt.
-        onLoad = ({ instanceId, selection } = {}) => {
-          if (instanceId !== ctx.instanceId) return;
-          const refs = refsFromSelection(selection);
-          let valid = true;
-          try { checkRefs(refs, this.pickableKeys()); } catch { valid = false; }
-          setFields(this.model, { columns: valid ? refs : [] });
-        };
-        ctx.eventBus.on('chart-suggestion:load', onLoad);
-      },
-      destroy() {
-        if (onLoad) ctx.eventBus.off('chart-suggestion:load', onLoad);
-        onLoad = null;
-      },
-
       computed: {
         /**
          * Die Spalten, die setColumns annimmt.

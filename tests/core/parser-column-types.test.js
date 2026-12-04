@@ -53,6 +53,20 @@ suite('parser/column-types — detectColumnType', () => {
     assertEqual(detectColumnType(['8:30', '9:15']).type, 'time');
   });
 
+  test('numbers are detected like their text', () => {
+    const numbers = [0, -0, 1.5, -2, 1e21, 1e-7, 1234.567, Infinity];
+    assertDeepEqual(detectColumnType(numbers), detectColumnType(numbers.map(String)));
+    assertEqual(Object.is(detectColumnType([-0]).values[0], 0), true);
+    assertDeepEqual(detectColumnType([1, 2, 3, NaN]).values, [1, 2, 3, null]);
+  });
+
+  test('a text column with dates, amounts and numbers stays text', () => {
+    const input = ['a', '1.2.2026', '3 €', '4', 5, '12:30', ' 7 ', '10 %'];
+    const r = detectColumnType(input);
+    assertEqual(r.type, 'text');
+    assertDeepEqual(r.values, input.map(String));
+  });
+
   test('nur null: Ergebnis null', () => {
     assertEqual(detectColumnType([null, null]), null);
     assertEqual(detectColumnType([]), null);

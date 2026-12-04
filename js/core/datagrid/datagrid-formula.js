@@ -16,7 +16,8 @@ export function isFormula(value) {
 /**
  * Evaluate a formula string in the context of a grid.
  * @param {string} formulaStr
- * @param {{ columns: object[], rowCount: number, getColumnByIndex: Function }} grid
+ * @param {{ columns: object[], rowCount: number, getColumnByIndex: Function, once?: (call: string, run: () => object) => any }} grid
+ *   `once` may answer a function call that reads whole columns (`AVG(C1)`) with an earlier result
  * @returns {{ result: number|string|null, error: string|null }}
  */
 export function evaluateFormula(formulaStr, grid) {
@@ -335,6 +336,13 @@ function _evalExpr(rawExpr, grid) {
 
   const fnName = fnMatch[1].toUpperCase();
   const argsRaw = fnMatch[2].trim();
+  // A row reference (`C1[5]`) makes the call different in every row.
+  if (!grid.once || argsRaw.includes('[')) return _callFunction(fnName, argsRaw, grid);
+  return grid.once(expr, () => _callFunction(fnName, argsRaw, grid));
+}
+
+/** @param {string} fnName @param {string} argsRaw @param {any} grid */
+function _callFunction(fnName, argsRaw, grid) {
   const argTokens = _splitArgs(argsRaw);
 
   switch (fnName) {

@@ -12,6 +12,17 @@ import {
 const THRESHOLD = 0.7;
 
 /**
+ * `detectInputType` of a cell; a number needs no parsing.
+ * @param {any} v
+ * @returns {{ type: string, value: any }|null}
+ */
+function detectCell(v) {
+  // `+ 0` turns -0 into 0, as its text would.
+  if (typeof v === 'number' && !Number.isNaN(v)) return { type: 'numeric', value: v + 0 };
+  return detectInputType(String(v));
+}
+
+/**
  * Erkennt den Typ einer Spalte und wandelt die Werte entsprechend um.
  * Die Eingaben werden nicht verändert.
  *
@@ -26,7 +37,7 @@ export function detectColumnType(values, { format = {} } = {}) {
 
   const counts = { numeric: 0, currency: 0, percent: 0, date: 0, time: 0, text: 0 };
   for (const v of vals) {
-    const detected = detectInputType(String(v));
+    const detected = detectCell(v);
     if (detected) counts[detected.type]++;
     else counts.text++;
   }
@@ -54,7 +65,7 @@ export function detectColumnType(values, { format = {} } = {}) {
   if (isNumericType(bestType)) {
     outValues = values.map(v => {
       if (v == null) return null;
-      const d = detectInputType(String(v));
+      const d = detectCell(v);
       if (d && typeof d.value === 'number') return d.value;
       const n = parseNumeric(v);
       return n !== null ? n : null;

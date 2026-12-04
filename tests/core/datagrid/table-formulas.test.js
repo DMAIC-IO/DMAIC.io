@@ -44,6 +44,43 @@ suite('Tabellenformeln', () => {
     assertEqual(t.columns[1][0], null); // Spalte c war beim Rechnen von b noch leer
   });
 
+  test('mean and standard deviation of a column are calculated once for all rows', () => {
+    const t = mk();
+    let reads = 0;
+    t.columns[0] = new Proxy(t.columns[0], {
+      get(cells, k) {
+        if (typeof k === 'string' && /^\d+$/.test(k)) reads++;
+        return Reflect.get(cells, k);
+      },
+    });
+    const rows = t.columns[0].map((_, r) => [r, `=(C1[${r + 1}]-AVG(C1))/STDEV(C1)`]);
+    reads = 0;
+    recalcFormulas(heads, t, { c: Object.fromEntries(rows) });
+    // Seven cells for AVG, seven for STDEV, one per formula.
+    assertEqual(reads, 21);
+    assertEqual(t.columns[2][3], 0);
+  });
+
+  test('a result is not reused after a column it read has changed', () => {
+    const fs = ['=SUM(C3)+1', '=SUM(C3)+1', '=SUM(C3)+SUM(C1)', "=AVG('A')+COUNT(C3)", "=AVG('A')+COUNT(C3)",
+      '=IF(SUM(C3)>3;C3;C1)+1', '=ROUND(SUM(C3)/COUNT(C3);2)'];
+    const formulas = { b: {}, c: {} };
+    fs.forEach((f, i) => { formulas.b[i] = f; formulas.c[i] = f; });
+    const t = mk();
+    const plain = mk();
+    const grid = formulaGrid(heads, plain, formulas);
+    for (let pass = 0; pass < 3; pass++) {
+      recalcFormulas(heads, t, formulas);
+      for (const c of [1, 2]) {
+        fs.forEach((f, r) => {
+          const { result, error } = evaluateFormula(f, grid);
+          plain.columns[c][r] = error ? null : result;
+        });
+      }
+      assertDeepEqual(t.columns, plain.columns);
+    }
+  });
+
   test('formulaGrid teilt die Spaltenarrays ohne Kopie', () => {
     const t = mk();
     const g = formulaGrid(heads, t, {});

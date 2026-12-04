@@ -88,6 +88,16 @@ suite('worksheet: formulas a command calculates', () => {
     assertEqual(value(m, 2, 2), 93);
   });
 
+  test('mean and standard deviation of a column follow in every row', () => {
+    const m = load();
+    for (let r = 0; r < 4; r++) step(m, ...formula('c', r, `=(C1[${r + 1}]-AVG(C1))/STDEV(C1)`));
+    step(m, ...set('b', 0, 11));
+    // Every row follows the column, also one that took over the result of another.
+    step(m, ...set('a', 3, 8));
+    assertEqual(Math.round(value(m, 2, 3) * 1000), 1447);
+    step(m, ...set('a', 0, 5));
+  });
+
   test('chains to the right and down a column follow at once', () => {
     const m = load();
     step(m, ...formula('c', 0, '=C1[1]*2'));
