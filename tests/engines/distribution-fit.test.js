@@ -91,8 +91,9 @@ suite('distribution-fit engine: K-S test with estimated parameters against SciPy
     });
   }
 
-  // Percentage points of Stephens (1974), table 1A, for estimated parameters.
-  test('p-values at the published percentage points', () => {
+  // Percentage points as usually cited from Stephens (1974) for estimated
+  // parameters; entered from memory, not checked against the paper.
+  test('p-values at the percentage points cited from Stephens', () => {
     const r = Math.sqrt(50);
     const points = [[0.15, 0.775, 0.926], [0.1, 0.819, 0.99], [0.05, 0.895, 1.094], [0.025, 0.955, 1.19], [0.01, 1.035, 1.308]];
     for (const [p, normal, exponential] of points) {
