@@ -7,7 +7,7 @@
   "category": "regression",
   "subcategory": "goodness-of-fit",
   "status": "validated",
-  "version": "1.1.0",
+  "version": "1.2.0",
 
   "description": {
     "short": {
@@ -62,6 +62,7 @@
       { "de": "Gruppen basieren auf Quantilen der vorhergesagten Wahrscheinlichkeiten", "en": "Groups are based on predicted probability quantiles" }
     ],
     "limitations": [
+      { "de": "Kein Test unter 3 Gruppen (keine Freiheitsgrade) oder unter 20 Beobachtungen: χ² und p-Wert bleiben leer", "en": "No test with fewer than 3 groups (no degrees of freedom) or fewer than 20 observations: χ² and p-value stay empty" },
       { "de": "Empfindlich gegenüber der Anzahl Gruppen G — Ergebnisse können erheblich variieren", "en": "Sensitive to number of groups G — results can vary significantly" },
       { "de": "Geringe Teststärke bei kleinen Stichproben", "en": "Low power for small sample sizes" },
       { "de": "Gruppen mit wenigen Beobachtungen können die χ²-Approximation ungültig machen", "en": "Groups with few observations may invalidate χ² approximation" },
@@ -160,6 +161,16 @@
   },
 
   "changelog": [
+    {
+      "version": "1.2.0",
+      "date": "2026-12-04",
+      "type": "fix",
+      "description": {
+        "de": "Ohne Test (unter 3 Gruppen oder unter 20 Beobachtungen) bleiben χ² und p-Wert leer. Vorher stand dort ein p-Wert nahe 1, der wie eine sehr gute Anpassung aussah.",
+        "en": "Without a test (fewer than 3 groups or fewer than 20 observations) χ² and p-value stay empty. Previously a p-value near 1 was shown, which looked like a very good fit."
+      },
+      "breaking": false
+    },
     {
       "version": "1.1.0",
       "date": "2026-10-03",

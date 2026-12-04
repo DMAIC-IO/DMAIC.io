@@ -19,7 +19,7 @@ import { columnName } from '../../../core/source-columns.js';
 import { worksheetWrite, commitWorksheetWrite } from '../../../core/worksheet-write.js';
 import { targetGroups, requireTarget, parseTarget, NEW_COLUMN_ID } from '../../../core/worksheet-targets.js';
 import descriptor from '../module.js';
-import { State, TARGET_FILTER, sourceValues, sourceKey, sendTargets } from '../domain/model.js';
+import { State, TARGET_FILTER, sourceValues, sourceKeys, sendTargets } from '../domain/model.js';
 import { TRANSFORMS, transformOf } from '../domain/transforms.js';
 import { analyze } from '../domain/analyze.js';
 import { toRows, exportText, FILE_NAME } from '../io/export.js';
@@ -86,7 +86,7 @@ export default createModule({
         if (!(await this._asyncTaskHost.settle(SETTLE_MS))) throw new Error(this.t('analysisTimeout'));
         signal.throwIfAborted();
         // The source may have changed while waiting.
-        if (target !== null && target === sourceKey(this.model)) throw new Error(this.t('targetIsSource'));
+        if (target !== null && this.sourceColumns().has(target)) throw new Error(this.t('targetIsSource'));
         const s = this.series;
         const result = /** @type {Result|null} */ (this.analysis);
         if (!s || !result) return null;
@@ -124,6 +124,8 @@ export default createModule({
        * @param {{ original: number[], transformed: number[] }|null} next @returns {void}
        */
       keepSeries(next) { kept = next; },
+      /** The source column and those it is calculated from, never a target. @returns {Set<string>} */
+      sourceColumns() { return sourceKeys(ctx.source, this.model); },
       /** Die Ziele, die der Lauf annimmt (wie `read().targetColumns`). */
       targetOptions() { return sendTargets(ctx.source, this.model); },
 
@@ -193,20 +195,25 @@ export default createModule({
           const r = /** @type {Result|null} */ (this.analysis);
           return r ? { orig: normRow(r.original, lang(), this.t), trans: normRow(r.transformed, lang(), this.t) } : null;
         },
-        /** Text des Exportkastens (sechs Nachkommastellen, wie die Zwischenablage). */
+        /** Text des Exportkastens (wie die Zwischenablage). */
         exportText() { return this.series ? exportText(this.series.transformed) : ''; },
+        /** End of the sliders for ξ and λ of Johnson: 100, for larger values the next power of ten. */
+        sliderMax() {
+          const top = this.sourceNumbers().reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+          return top < 100 ? 100 : 10 ** (Math.floor(Math.log10(top)) + 1);
+        },
         /** Die Fehlermeldung des Laufs, leer ohne Fehler. */
         errorText() { return this._asyncTasks.analysis.error ?? ''; },
         /** Box-Cox ist gewählt, gerechnet wird mit Yeo-Johnson. */
         fallbackActive() { return this.model.currentTF === 'boxcox' && this.effectiveTF === 'yeojohnson'; },
-        /** Zielwähler: je Blatt seine Spalten außer der Quelle und „neue Spalte“. */
+        /** Zielwähler: je Blatt seine Spalten außer denen der Quelle und „neue Spalte“. */
         targetGroups() {
-          const source = sourceKey(this.model);
+          const source = this.sourceColumns();
           return targetGroups(ctx.source, TARGET_FILTER).map((g) => ({
             key: g.newColumnKey,
             label: g.sheetName,
             options: [
-              ...g.columns.filter((c) => c.key !== source).map((c) => ({ value: c.key, label: `${c.shortName} ${c.name} (n=${formatNumber(c.valueCount, lang())})` })),
+              ...g.columns.filter((c) => !source.has(c.key)).map((c) => ({ value: c.key, label: `${c.shortName} ${c.name} (n=${formatNumber(c.valueCount, lang())})` })),
               { value: g.newColumnKey, label: `+ ${ctx.i18n.t('ui.columnPicker.newColumn')}` },
             ],
           }));
@@ -245,7 +252,7 @@ export default createModule({
           return;
         }
         const target = choice === NEW_WORKSHEET ? null : choice;
-        if (target !== null && target === sourceKey(this.model)) {
+        if (target !== null && this.sourceColumns().has(target)) {
           ctx.notify(this.t('targetIsSource'), 'warning');
           return;
         }

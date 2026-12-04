@@ -89,7 +89,7 @@
       }
     },
     "calcSS": {
-      "help": "Computes a metric over the process data set and remembers it as the last result. Returns the value, for Yield % the fraction good in percent, or the reason it cannot be computed: needData (no values), needN2 (fewer than 2 values), needDataAndLimits (too few values or a spec limit is missing), allEqual (nothing but equal values: without spread there is no capability figure). Without a number the last result becomes empty. An infinite value (such as the Z-Score when the computed defect fraction is 0) is shown but not remembered; the value then comes with the reason notFinite.",
+      "help": "Computes a metric over the process data set and remembers it as the last result. Returns the value, for Yield % the fraction good in percent, or the reason it cannot be computed: needData (no values), needN2 (fewer than 2 values), needDataAndLimits (too few values or a spec limit is missing), allEqual (nothing but equal values: without spread there is no capability figure). Without a number the last result becomes empty. An infinite value is shown but not remembered; the value then comes with the reason notFinite.",
       "params": {
         "type": "Which statistic; each is described individually under keys. Any other value is an error.",
         "command": "The command as an object with type."

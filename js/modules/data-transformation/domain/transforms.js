@@ -18,8 +18,8 @@ import { std } from '../../../engines/distribution-fit-engine.js';
  * @property {string} key  Schlüssel des Parameters
  * @property {string} labelKey  Schlüssel der Beschriftung
  * @property {number} default  Wert vor der ersten Schätzung bzw. Vorgabe
- * @property {number} min  kleinster Wert
- * @property {number} max  größter Wert
+ * @property {number} min  kleinster Wert (ξ und λ von Johnson: nur des Schiebers)
+ * @property {number} max  größter Wert (ebenso)
  * @property {number} step  Schrittweite des Schiebers
  */
 
@@ -67,6 +67,7 @@ export const LAMBDA_TRANSFORMS = Object.freeze(['boxcox', 'yeojohnson']);
 /**
  * Die Parameter je Transformation mit Parametern: Vorgabe und Bereich wie im
  * Register; λ von Box-Cox und Yeo-Johnson ist nullbar (leer heißt geschätzt).
+ * ξ und λ von Johnson tragen die Einheit der Daten und haben keine Obergrenze.
  */
 export const PARAMS_SHAPE = Object.freeze({
   boxcox: object({
@@ -78,14 +79,14 @@ export const PARAMS_SHAPE = Object.freeze({
   johnson_su: object({
     gamma: number({ default: 0, min: -5, max: 5 }),
     delta: number({ default: 1, min: 0.1, max: 10 }),
-    xi: number({ default: 0, min: -100, max: 100 }),
-    lambdaJ: number({ default: 1, min: 0.1, max: 100 }),
+    xi: number({ default: 0 }),
+    lambdaJ: number({ default: 1, exclusiveMin: 0 }),
   }),
   johnson_sb: object({
     gamma: number({ default: 0, min: -5, max: 5 }),
     delta: number({ default: 1, min: 0.1, max: 10 }),
-    xi: number({ default: 0, min: -100, max: 100 }),
-    lambdaJ: number({ default: 1, min: 0.1, max: 100 }),
+    xi: number({ default: 0 }),
+    lambdaJ: number({ default: 1, exclusiveMin: 0 }),
   }),
 });
 

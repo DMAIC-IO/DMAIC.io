@@ -87,8 +87,8 @@
     {
       "id": "hl_standard_poor_fit",
       "tier": "standard",
-      "description": "Constant probability 0.5 for 50/50 split. Model predicts same for everyone → statistic significant.",
-      "reference": "Qprovement glm-engine.js",
+      "description": "Constant probability 0.5: a single group, G − 2 leaves no degree of freedom, so no test.",
+      "reference": "df = G − 2 (Hosmer, Lemeshow, Sturdivant, Applied Logistic Regression)",
       "inputs": {
         "yTrue": [
           0,
@@ -137,10 +137,73 @@
         "g": 5
       },
       "expected": {
-        "statistic": 0,
-        "df": 1,
-        "pValue": 1,
-        "groups": 1
+        "statistic": null,
+        "df": 0,
+        "pValue": null,
+        "groups": 1,
+        "skipped": true,
+        "reason": "fewer than 3 groups"
+      }
+    },
+    {
+      "id": "hl_edge_two_groups",
+      "tier": "edge",
+      "description": "Two distinct probabilities (one two-level predictor): two groups, df = 0, no test.",
+      "reference": "df = G − 2 (Hosmer, Lemeshow, Sturdivant, Applied Logistic Regression)",
+      "inputs": {
+        "yTrue": [
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          1,
+          0
+        ],
+        "probs": [
+          0.3,
+          0.3,
+          0.3,
+          0.3,
+          0.3,
+          0.3,
+          0.3,
+          0.3,
+          0.3,
+          0.3,
+          0.6,
+          0.6,
+          0.6,
+          0.6,
+          0.6,
+          0.6,
+          0.6,
+          0.6,
+          0.6,
+          0.6
+        ],
+        "g": 4
+      },
+      "expected": {
+        "statistic": null,
+        "df": 0,
+        "pValue": null,
+        "groups": 2,
+        "skipped": true,
+        "reason": "fewer than 3 groups"
       }
     },
     {
@@ -234,9 +297,9 @@
         "g": 5
       },
       "expected": {
-        "statistic": 0,
+        "statistic": null,
         "df": 0,
-        "pValue": 1,
+        "pValue": null,
         "groups": 0
       }
     },
@@ -2328,9 +2391,9 @@
         "g": 10
       },
       "expected": {
-        "statistic": 0,
+        "statistic": null,
         "df": 0,
-        "pValue": 1,
+        "pValue": null,
         "groups": 0,
         "skipped": true,
         "reason": "sample too small for HL test"
@@ -2353,9 +2416,9 @@
         "g": 5
       },
       "expected": {
-        "statistic": 0,
+        "statistic": null,
         "df": 0,
-        "pValue": 1,
+        "pValue": null,
         "groups": 0,
         "skipped": true,
         "reason": "sample too small for HL test"

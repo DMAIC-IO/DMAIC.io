@@ -12,6 +12,7 @@ import descriptor from '../module.js';
 import { State, BIN_MODES } from '../domain/model.js';
 import { buildSeries } from '../domain/analyze.js';
 import { sourceColumns } from '../../../core/source-columns.js';
+import { nameList } from '../../../core/name-list.js';
 import { fromExample } from '../io/example.js';
 
 /** @param {any} s @returns {boolean} */
@@ -42,7 +43,7 @@ export default createModule({
         );
       },
       computed: {
-        /** Reihen mit Darstellung, oder `{ error, params }`. */
+        /** Reihen mit Darstellung, dazu die Namen der nicht gezeichneten. */
         series() {
           return buildSeries(this.model, sourceColumns(ctx.source));
         },
@@ -54,11 +55,14 @@ export default createModule({
         },
       },
       get hasSeries() { return hasSeriesKey(this.series) && this.series.series.length > 0; },
-      /** Eigener Fehler mit Parametern übersetzt, eine Ausnahme als Meldung; sonst leer. */
+      /** Names the series that are not drawn, with the reason, whether or not others are. */
       get errorText() {
         const s = this.series;
-        if (!s || typeof s !== 'object' || !('error' in s) || !s.error) return '';
-        return s.params ? this.t(s.error, s.params) : String(s.error);
+        if (!hasSeriesKey(s)) return '';
+        return [['errTooFew', s.omitted], ['errNoGroupLevels', s.noLevels]]
+          .filter(([, names]) => names.length > 0)
+          .map(([key, names]) => this.t(key, { names: nameList(names) }))
+          .join(' ');
       },
       get isManual() { return this.model.binMode === 'manual'; },
       get binModeOptions() {

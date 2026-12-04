@@ -5,8 +5,9 @@
  * `activeColumnSlots`, `targetColumns` (alle Spalten je Blatt) und die
  * Lesefläche.
  */
-import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
+import { suite, test, assertEqual, assertAlmostEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { State, sourceValues } from '../../../js/modules/data-transformation/domain/model.js';
+import { analyze } from '../../../js/modules/data-transformation/domain/analyze.js';
 import { requireTarget } from '../../../js/core/worksheet-targets.js';
 import { setModelName, setFields } from '../../../js/core/model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
@@ -84,6 +85,25 @@ suite('data-transformation Model — Vorgaben und Form', () => {
     assertEqual(m.params.johnson_sb.delta, 1);
   });
 
+  test('Johnson: ξ and λ fit data of any size, λ stays above 0', () => {
+    const m = new State();
+    const p = plain(m.params);
+    for (const tf of ['johnson_su', 'johnson_sb']) {
+      Object.assign(p[tf], { xi: 900, lambdaJ: 250 });
+      setFields(m, { params: p });
+      assertEqual(m.params[tf].xi, 900);
+      Object.assign(p[tf], { xi: -1e6, lambdaJ: 0.002 });
+      setFields(m, { params: p });
+      assertEqual(m.params[tf].lambdaJ, 0.002);
+      p[tf].lambdaJ = 0;
+      assertTrue(thrown(() => setFields(m, { params: p })) !== null);
+      p[tf].lambdaJ = 1;
+    }
+    const values = [1010, 1040, 1055, 1090];
+    const out = analyze(values, { currentTF: 'johnson_sb', params: { ...p, johnson_sb: { gamma: 0, delta: 1, xi: 1000, lambdaJ: 100 } } });
+    out.transformed.forEach((v, i) => assertAlmostEqual(v, Math.log((values[i] - 1000) / (1100 - values[i])), 1e-12));
+  });
+
   test('unbekannte Transformation abgelehnt', () => {
     assertTrue(thrown(() => setFields(new State(), { currentTF: 'cube' })) !== null);
   });
@@ -147,6 +167,18 @@ suite('data-transformation Model — Ableitungen', () => {
     assertDeepEqual(derived(m).targetColumns.map((t) => t.key), ['w1|s1|c2', 'w1|s1|c3', 'w1|s1|__new__', 'w1|s2|c4', 'w1|s2|__new__']);
     setFields(m, { columnRef: { instanceId: 'w1', sheetId: 's2', columnId: 'c4' } });
     assertDeepEqual(derived(m).targetColumns.slice(-1).map((t) => t.key), ['w1|s2|__new__']);
+  });
+
+  test('targetColumns: no column the source is calculated from, also through other formulas', () => {
+    const col = (id, name, formulas) => ({ id, name, type: 'numeric', values: [1, 2, 3], formulas });
+    const s = storedSource({ w1: { sheets: [{ id: 's1', name: 'A', state: { columns: [
+      col('c1', 'Roh'), col('c2', 'Mitte', ["='Roh'[1]+1"]), col('c3', 'Quelle', [null, '=C2[2]*2']), col('c4', 'Folge', ['=C3[1]']),
+    ] } }] } });
+    const m = new State();
+    setFields(m, { columnRef: ref('c3') });
+    assertDeepEqual(derived(m, s).targetColumns.map((t) => t.key), ['w1|s1|c4', 'w1|s1|__new__']);
+    setFields(m, { columnRef: ref('c1') });
+    assertDeepEqual(derived(m, s).targetColumns.map((t) => t.key), ['w1|s1|c2', 'w1|s1|c3', 'w1|s1|c4', 'w1|s1|__new__']);
   });
 });
 

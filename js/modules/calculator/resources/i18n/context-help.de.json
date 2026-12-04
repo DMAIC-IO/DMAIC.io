@@ -89,7 +89,7 @@
       }
     },
     "calcSS": {
-      "help": "Rechnet einen Kennwert über den Prozessdatensatz und merkt ihn als letztes Ergebnis. Liefert den Wert, bei Yield % den Anteil gut in Prozent, oder den Grund, warum er nicht rechenbar ist: needData (keine Werte), needN2 (weniger als 2 Werte), needDataAndLimits (zu wenige Werte oder eine Spezifikationsgrenze fehlt), allEqual (lauter gleiche Werte: ohne Streuung gibt es keine Fähigkeitskennzahl). Ohne Zahl wird das letzte Ergebnis leer. Ein unendlicher Wert (etwa der Z-Score bei einem Fehleranteil von rechnerisch 0) wird angezeigt, aber nicht gemerkt; dann steht neben dem Wert der Grund notFinite.",
+      "help": "Rechnet einen Kennwert über den Prozessdatensatz und merkt ihn als letztes Ergebnis. Liefert den Wert, bei Yield % den Anteil gut in Prozent, oder den Grund, warum er nicht rechenbar ist: needData (keine Werte), needN2 (weniger als 2 Werte), needDataAndLimits (zu wenige Werte oder eine Spezifikationsgrenze fehlt), allEqual (lauter gleiche Werte: ohne Streuung gibt es keine Fähigkeitskennzahl). Ohne Zahl wird das letzte Ergebnis leer. Ein unendlicher Wert wird angezeigt, aber nicht gemerkt; dann steht neben dem Wert der Grund notFinite.",
       "params": {
         "type": "Welcher Kennwert; jeder ist unter keys einzeln beschrieben. Jeder andere Wert ist ein Fehler.",
         "command": "Das Kommando als ein Objekt mit type."

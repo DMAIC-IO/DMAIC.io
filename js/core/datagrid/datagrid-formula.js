@@ -112,6 +112,32 @@ export function remapColumnRefs(formula, mapCol) {
   return out;
 }
 
+/** One column in a formula: `C2` or `'Name'`, also with a row. */
+const COLUMN = String.raw`(?:'[^']+'|(?<![\w.])C\d+(?![\w(]))(?:\[\d+\])?`;
+/** A string literal (skipped), a column or a range of columns. */
+const COLUMN_RANGE = new RegExp(String.raw`"[^"]*"|(${COLUMN})(?:\s*:\s*(${COLUMN}))?`, 'gi');
+
+/**
+ * The columns a formula reads, as 0-based indices.
+ * @param {string} formula
+ * @param {{ name?: string|null }[]} columns column heads of the sheet
+ * @returns {Set<number>}
+ */
+export function referencedColumns(formula, columns) {
+  const out = new Set();
+  const indexOf = (token) => (token[0] === "'"
+    ? columns.findIndex((c) => c.name === token.slice(1, token.lastIndexOf("'")))
+    : parseInt(token.slice(1), 10) - 1);
+  for (const [, from, to] of stripAbsoluteMarkers(formula).matchAll(COLUMN_RANGE)) {
+    if (!from) continue;
+    const a = indexOf(from);
+    const b = to ? indexOf(to) : a;
+    if (a < 0 || b < 0) continue;
+    for (let i = Math.min(a, b); i <= Math.min(Math.max(a, b), columns.length - 1); i++) out.add(i);
+  }
+  return out;
+}
+
 /**
  * Read a cell reference (`C2[5]`, `$C2[$5]`, `'Name'[5]`) at `i`.
  * @returns {{len:number, named:boolean, name?:string, quoted?:string,

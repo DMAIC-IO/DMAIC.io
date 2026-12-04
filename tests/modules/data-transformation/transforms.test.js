@@ -42,8 +42,13 @@ suite('data-transformation Register', () => {
       assertDeepEqual(Object.keys(shape), t.params.map((p) => p.key), t.id);
       for (const p of t.params) {
         const s = shape[p.key];
-        assertEqual(s.min, p.min, `${t.id}.${p.key} min`);
-        assertEqual(s.max, p.max, `${t.id}.${p.key} max`);
+        // ξ and λ of Johnson carry the unit of the data: only the slider has a range.
+        if (p.key === 'xi' || p.key === 'lambdaJ') {
+          assertEqual(s.max, undefined, `${t.id}.${p.key} max`);
+        } else {
+          assertEqual(s.min, p.min, `${t.id}.${p.key} min`);
+          assertEqual(s.max, p.max, `${t.id}.${p.key} max`);
+        }
         if (p.key === 'lambda') {
           assertEqual(s.nullable, true, `${t.id}.lambda nullable`);
           assertEqual(s.default, null, `${t.id}.lambda leer`);

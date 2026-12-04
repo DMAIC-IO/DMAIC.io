@@ -52,13 +52,24 @@ export const State = defineModel({
      * @returns {{ name: string, color: string, stats: Record<string, number>|null, ci: Record<string, number[]> }[]}
      */
     stats(src) {
-      const built = buildSeries(this, sourceColumns(src));
-      if (!('series' in built)) return [];
-      const shown = applyEdits({ series: built.series }, this.histogramChart ?? {}, histogramChart.editable, new Set()).series;
+      const { series } = buildSeries(this, sourceColumns(src));
+      const shown = applyEdits({ series }, this.histogramChart ?? {}, histogramChart.editable, new Set()).series;
       return computeSeriesStats(
         shown.map((/** @type {any} */ r) => ({ name: r.name, values: r.values, color: r.fillColor, visible: r.visible })),
         this.confLevel / 100,
       );
+    },
+    /**
+     * Namen der Reihen und Gruppen, die nicht gezeichnet sind: weniger als zwei
+     * Werte oder eine Gruppenspalte ohne Werte. Leer, wenn alle gezeichnet sind.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
+     * @this {import('./model.types.js').StateModel}
+     * @returns {string[]}
+     */
+    omitted(src) {
+      const { omitted, noLevels } = buildSeries(this, sourceColumns(src));
+      return [...omitted, ...noLevels];
     },
   },
   invariants: {

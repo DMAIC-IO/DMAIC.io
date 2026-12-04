@@ -215,6 +215,21 @@ suite('calc: capabilityOf', () => {
     assertEqual(v('mean', [5, 5, 5]), 5);
     assertEqual(v('std', [5, 5, 5]), 0);
   });
+  test('equal decimal fractions have no spread: s is 0, not 1.7e-17', () => {
+    for (const type of ['stdS', 'stdP', 'varS', 'varP']) assertEqual(statOf([0.1, 0.1, 0.1], type).value, 0, type);
+    assertEqual(v('std', [0.1, 0.1, 0.1]), 0);
+    assertEqual(v('ucl', [0.1, 0.1, 0.1]), v('mean', [0.1, 0.1, 0.1]));
+  });
+  test('very wide limits: the Z figures stay finite (reference: mpmath)', () => {
+    const d = [4.9, 5, 5.1, 5.02];
+    for (const [lo, hi, zscore, sigma] of [
+      [4.3, 5.7, 8.41368987408, 8.3638433635], [4, 6.2, 12.2173965445, 12.1461428571],
+      [-50, 60, 668.552958173, 664.653857143], [-1000, 1010.01, 12217.4572708, 12146.2032286],
+    ]) {
+      assertAlmostEqual(v('zscore', d, lo, hi), zscore, 1e-6 * zscore);
+      assertAlmostEqual(v('sigma', d, lo, hi), sigma, 1e-6 * sigma);
+    }
+  });
   test('a small spread still computes (reference: numpy)', () => {
     const d = [5, 5, 5, 5.01];
     assertAlmostEqual(v('cp', d, 4.9, 5.1), 11.28, 1e-9);

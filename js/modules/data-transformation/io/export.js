@@ -21,10 +21,10 @@ export function toRows(original, transformed, header) {
 
 /**
  * Der Text des Exportkastens und der Zwischenablage: je Wert eine Zeile mit
- * sechs Nachkommastellen und Punkt, zeichengleich mit der Altform (ein
- * fremdes Programm liest ihn beim Einfügen).
+ * Punkt und voller Genauigkeit wie im CSV-Export (ein fremdes Programm liest
+ * ihn beim Einfügen).
  * @param {ReadonlyArray<number>} transformed @returns {string}
  */
 export function exportText(transformed) {
-  return transformed.map((v) => v.toFixed(6)).join('\n');
+  return transformed.map(String).join('\n');
 }

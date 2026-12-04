@@ -6,7 +6,7 @@
  * Zahlanfang der Eingabezeile. Symbole, Beschriftungen und Zahlformat macht
  * der Presenter (`viewmodel/present.js`).
  */
-import { normalCDF, normalQuantile } from '../../../engines/math-utils.js';
+import { normalCDF } from '../../../engines/math-utils.js';
 import {
   mean, std as stdSample, median, skewness,
 } from '../../../engines/distribution-fit-engine.js';
@@ -57,10 +57,28 @@ export const SS_REASONS = Object.freeze(['needData', 'needN2', 'needDataAndLimit
  */
 const allEqual = (d) => d.every((v) => v === d[0]);
 
+/** Standardabweichung der Stichprobe. @param {number[]} d @returns {number} */
+const std = (d) => (allEqual(d) ? 0 : stdSample(d));
+
 /** Standardabweichung der Grundgesamtheit. @param {number[]} d @returns {number} */
 function stdPop(d) {
+  if (allEqual(d)) return 0;
   const m = mean(d);
   return Math.sqrt(d.reduce((a, v) => a + (v - m) ** 2, 0) / d.length);
+}
+
+/**
+ * Benchmark Z: −Φ⁻¹ of the total fraction outside the limits. Far out, where
+ * that fraction falls below the number range, from its leading term.
+ * @param {number} below distance of the lower limit in σ @param {number} above same for the upper limit
+ * @returns {number}
+ */
+function benchmarkZ(below, above) {
+  const p = normalUpperTail(below) + normalUpperTail(above);
+  if (p > 1e-300) return zBench(p);
+  const near = Math.min(below, above);
+  const far = Math.max(below, above);
+  return near - Math.log1p(Math.exp((near - far) * (near + far) / 2)) / near;
 }
 
 /** Linear interpoliertes Quantil. @param {number[]} d @param {number} q @returns {number} */
@@ -171,9 +189,9 @@ export function statOf(d, type) {
       return m === null ? no('noMode') : { value: null, modes: m, reason: null };
     }
     case 'range': return val(Math.max(...d) - Math.min(...d));
-    case 'stdS': return d.length < 2 ? no('needN2') : val(stdSample(d));
+    case 'stdS': return d.length < 2 ? no('needN2') : val(std(d));
     case 'stdP': return val(stdPop(d));
-    case 'varS': return d.length < 2 ? no('needN2') : val(stdSample(d) ** 2);
+    case 'varS': return d.length < 2 ? no('needN2') : val(std(d) ** 2);
     case 'varP': return val(stdPop(d) ** 2);
     case 'sum': return val(d.reduce((a, b) => a + b, 0));
     case 'min': return val(Math.min(...d));
@@ -212,9 +230,9 @@ export function capabilityOf(d, lsl, usl, type) {
   // Pp/Ppk/DPMO/Yield/Z-Score: Stichproben-Standardabweichung (n − 1).
   switch (type) {
     case 'mean': return d.length ? val(mean(d)) : no('needData');
-    case 'std': return hasData ? val(stdSample(d)) : no('needN2');
-    case 'ucl': return hasData ? val(mean(d) + 3 * stdSample(d)) : no('needN2');
-    case 'lcl': return hasData ? val(mean(d) - 3 * stdSample(d)) : no('needN2');
+    case 'std': return hasData ? val(std(d)) : no('needN2');
+    case 'ucl': return hasData ? val(mean(d) + 3 * std(d)) : no('needN2');
+    case 'lcl': return hasData ? val(mean(d) - 3 * std(d)) : no('needN2');
     default: break;
   }
   if (!SS_TYPES.includes(type)) throw new Error(`invalid type ${JSON.stringify(type)}`);
@@ -236,8 +254,7 @@ export function capabilityOf(d, lsl, usl, type) {
     }
     case 'sigma': {
       const s = sigmaWithinMovingRange(d);
-      const p = normalUpperTail((m - lo) / s) + normalUpperTail((hi - m) / s);
-      return val(zBench(p));
+      return val(benchmarkZ((m - lo) / s, (hi - m) / s));
     }
     case 'dpmo': {
       const s = stdSample(d);
@@ -252,9 +269,7 @@ export function capabilityOf(d, lsl, usl, type) {
     }
     default: {
       const s = stdSample(d);
-      const pBelow = normalCDF((lo - m) / s);
-      const pAbove = 1 - normalCDF((hi - m) / s);
-      return val(-normalQuantile(pBelow + pAbove));
+      return val(benchmarkZ((m - lo) / s, (hi - m) / s));
     }
   }
 }

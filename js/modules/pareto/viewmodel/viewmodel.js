@@ -42,6 +42,8 @@ export default createModule({
         },
       },
       get hasData() { return hasData(this.chartData); },
+      /** Whether there is a bar to draw; negative categories have none. */
+      get hasBars() { return this.hasData && this.paretoChart.items?.length !== 0; },
       /** Ob die Auswahl „Aggregation“ wirkt (nur mit Wertespalte). */
       get showAggregation() { return !!this.activeParams?.includes('aggregation'); },
       /** Whether a chosen group column has no effect because the bars cannot be stacked. */
@@ -122,8 +124,8 @@ export default createModule({
       get statsTotalLabel() { return this.isMean ? this.t('statTotalMean') : this.t('statTotal'); },
       /** Summe aller Werte, als Text. */
       get statsTotal() { return formatNum(statsRows(this.chartData).grandTotal, null, lang()); },
-      /** Kumulierter Anteil der Summe (100 %), als Text. */
-      get statsTotalPct() { return formatPct(1, 1, lang()); },
+      /** Kumulierter Anteil der Summe (100 %, ohne Summe 0 %), als Text. */
+      get statsTotalPct() { return formatPct(statsRows(this.chartData).grandTotal > 0 ? 1 : 0, 1, lang()); },
       /**
        * Export descriptor of the stats table: categories in descending order
        * plus the total row, raw values; the cumulative share stays on the
@@ -136,7 +138,7 @@ export default createModule({
         const { rows, grandTotal } = statsRows(this.chartData);
         /** @type {import('../../../core/table-export/descriptor.js').TableCell[][]} */
         const out = rows.map((r) => [String(r.name), finite(r.value), finite(r.cumPct)]);
-        out.push([this.statsTotalLabel, finite(grandTotal), 100]);
+        out.push([this.statsTotalLabel, finite(grandTotal), grandTotal > 0 ? 100 : 0]);
         return {
           title: this.t('statsTitle'),
           columns: [

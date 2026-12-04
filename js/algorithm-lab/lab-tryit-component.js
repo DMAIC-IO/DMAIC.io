@@ -159,11 +159,11 @@ export function createTryItComponent({ registry, i18n, eventBus }) {
         const fmt = format[key];
         const decimals = fmt?.decimals ?? 6;
         const label = fmt?.label ? this.loc(fmt.label) : key;
-        const displayVal = typeof val === 'number' ? val.toFixed(decimals) : String(val);
+        const displayVal = typeof val === 'number' ? val.toFixed(decimals) : String(val ?? '—');
         const row = { key, label, displayVal, primary: key === primary, hasExpected: out.hasExpected };
         if (out.hasExpected && expectedResult[key] !== undefined) {
           const exp = expectedResult[key];
-          row.displayExp = typeof exp === 'number' ? exp.toFixed(decimals) : String(exp);
+          row.displayExp = typeof exp === 'number' ? exp.toFixed(decimals) : String(exp ?? '—');
           row.pass = tolerances ? compare(val, exp, tolerances) : val === exp;
           row.matchIcon = row.pass ? 'status.ok' : 'status.error';
         } else if (out.hasExpected) {

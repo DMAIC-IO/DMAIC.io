@@ -247,6 +247,18 @@ suite('pareto: Viewmodel im Browser', () => {
     assertTrue(box.style.display !== 'none', 'message hidden');
   });
 
+  test('only negative categories: no empty chart frame, message and table stay', async () => {
+    const sheet = SHEET();
+    sheet.sheets[0].state.columns[1].values = [-1, -2, -3, -4, -5, -6];
+    const h = await mount(stored({ x: ref('cx'), y: ref('cy'), g: null }), { sheet });
+    assertEqual(h.container.querySelector('[data-ref="chart-wrap"]'), null);
+    assertTrue(h.container.querySelector('[data-ref="error-box"]').textContent.includes('A, B, C'), 'names missing');
+    assertEqual(h.vm().statsRows.length, 3);
+    // No total, so no share of it either.
+    assertEqual(h.vm().statsTotalPct, h.vm().statsRows.at(-1).cumPct);
+    assertEqual(h.vm().statsTableExport().rows.at(-1)[2], 0);
+  });
+
   test('categories without a mean show a dash, the chart gets 0', async () => {
     const sheet = SHEET();
     sheet.sheets[0].state.columns[1].values[3] = null;

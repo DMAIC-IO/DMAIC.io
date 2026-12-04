@@ -22,7 +22,7 @@ const TEXTS = {
   chartTitle: 'Histogramm',
   xLabel: 'Messwert',
   yLabel: 'Häufigkeit',
-  errTooFew: 'Zu wenig Werte für Spalte "{col}".',
+  errTooFew: 'Weniger als 2 Werte: {names}',
 };
 const fill = (s, p) => (p ? s.replace(/\{(\w+)\}/g, (_, k) => String(p[k])) : s);
 
@@ -151,7 +151,7 @@ suite('histogram: Viewmodel im Browser', () => {
 
   test('ein Wert: errorText aus errTooFew, bleibt stehen, bis die Daten passen', async () => {
     const { vm, states, bus, container } = await mount(one(), { ws1: sheetWith([7]) });
-    assertEqual(vm().errorText, 'Zu wenig Werte für Spalte "Spalte 0".');
+    assertEqual(vm().errorText, 'Weniger als 2 Werte: Spalte 0');
     assertEqual(vm().hasSeries, false);
     assertDeepEqual(vm().stats, []);
     await new Promise((r) => setTimeout(r, 50));
@@ -161,6 +161,16 @@ suite('histogram: Viewmodel im Browser', () => {
     await flush();
     assertEqual(vm().errorText, '');
     assertEqual(vm().hasSeries, true);
+  });
+
+  test('one short series: the others are drawn, the message names it', async () => {
+    const { vm, container } = await mount(
+      { datasets: [{ valueRef: ref(0), groupRef: null }, { valueRef: ref(1), groupRef: null }] },
+      { ws1: sheetWith([7], [1, 2, 3, 4]) },
+    );
+    assertDeepEqual(vm().histogram.series.map((s) => s.name), ['Spalte 1']);
+    assertEqual(vm().errorText, 'Weniger als 2 Werte: Spalte 0');
+    assertTrue(shown(container.querySelector('[data-ref="error-box"]')), 'message hidden');
   });
 
   test('setBinMode manual mit Breite → binWidth in der Konfiguration; auto → ohne', async () => {

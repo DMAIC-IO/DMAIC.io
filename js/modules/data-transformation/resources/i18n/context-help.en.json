@@ -30,10 +30,10 @@
           "help": "The shape factor δ of the Johnson transformation, label δ, range 0.1 to 10, default 1; it multiplies the asinh term (SU, unbounded) or the ln term (SB, bounded) in γ + δ·asinh((x − ξ)/λ) or γ + δ·ln(z/(1 − z)). δ is not estimated but set by hand."
         },
         "xi": {
-          "help": "The location ξ of the Johnson transformation, label ξ, range −100 to 100, default 0; it is subtracted from every value before scaling, z = (x − ξ)/λ. Johnson SU (unbounded) accepts any values. For Johnson SB (bounded) all values must lie strictly between ξ and ξ + λ, a value exactly on a limit does not suffice; otherwise the calculation fails with a message that names the range of the data. ξ is not estimated but set by hand."
+          "help": "The location ξ of the Johnson transformation, label ξ, any number in the unit of the values, default 0; it is subtracted from every value before scaling, z = (x − ξ)/λ. Johnson SU (unbounded) accepts any values. For Johnson SB (bounded) all values must lie strictly between ξ and ξ + λ, a value exactly on a limit does not suffice; otherwise the calculation fails with a message that names the range of the data. ξ is not estimated but set by hand."
         },
         "lambdaJ": {
-          "help": "The scale λ of the Johnson transformation, label λ, range 0.1 to 100, default 1; values are divided by it, z = (x − ξ)/λ. For Johnson SB (bounded), ξ + λ is the upper limit that no value may reach; Johnson SU (unbounded) has no limit. λ is not estimated but set by hand; not to be confused with the λ of Box-Cox and Yeo-Johnson."
+          "help": "The scale λ of the Johnson transformation, label λ, greater than 0, in the unit of the values, default 1; values are divided by it, z = (x − ξ)/λ. For Johnson SB (bounded), ξ + λ is the upper limit that no value may reach; Johnson SU (unbounded) has no limit. λ is not estimated but set by hand; not to be confused with the λ of Box-Cox and Yeo-Johnson."
         }
       },
       "johnson_sb": {
@@ -45,10 +45,10 @@
           "help": "The shape factor δ of the Johnson transformation, label δ, range 0.1 to 10, default 1; it multiplies the asinh term (SU, unbounded) or the ln term (SB, bounded) in γ + δ·asinh((x − ξ)/λ) or γ + δ·ln(z/(1 − z)). δ is not estimated but set by hand."
         },
         "xi": {
-          "help": "The location ξ of the Johnson transformation, label ξ, range −100 to 100, default 0; it is subtracted from every value before scaling, z = (x − ξ)/λ. Johnson SU (unbounded) accepts any values. For Johnson SB (bounded) all values must lie strictly between ξ and ξ + λ, a value exactly on a limit does not suffice; otherwise the calculation fails with a message that names the range of the data. ξ is not estimated but set by hand."
+          "help": "The location ξ of the Johnson transformation, label ξ, any number in the unit of the values, default 0; it is subtracted from every value before scaling, z = (x − ξ)/λ. Johnson SU (unbounded) accepts any values. For Johnson SB (bounded) all values must lie strictly between ξ and ξ + λ, a value exactly on a limit does not suffice; otherwise the calculation fails with a message that names the range of the data. ξ is not estimated but set by hand."
         },
         "lambdaJ": {
-          "help": "The scale λ of the Johnson transformation, label λ, range 0.1 to 100, default 1; values are divided by it, z = (x − ξ)/λ. For Johnson SB (bounded), ξ + λ is the upper limit that no value may reach; Johnson SU (unbounded) has no limit. λ is not estimated but set by hand; not to be confused with the λ of Box-Cox and Yeo-Johnson."
+          "help": "The scale λ of the Johnson transformation, label λ, greater than 0, in the unit of the values, default 1; values are divided by it, z = (x − ξ)/λ. For Johnson SB (bounded), ξ + λ is the upper limit that no value may reach; Johnson SU (unbounded) has no limit. λ is not estimated but set by hand; not to be confused with the λ of Box-Cox and Yeo-Johnson."
         }
       }
     },
@@ -77,7 +77,7 @@
       "help": "The column fields that take effect in the current state (always columnRef)."
     },
     "targetColumns": {
-      "help": "The targets toWorksheet accepts, each { key, name }: per sheet all its columns except the source column (their values are overwritten), followed by an entry with columnId __new__ that appends a new column (name is the sheet name); a null target creates a new worksheet."
+      "help": "The targets toWorksheet accepts, each { key, name }: per sheet all its columns except the source column and those it is calculated from (their values are overwritten), followed by an entry with columnId __new__ that appends a new column (name is the sheet name); a null target creates a new worksheet."
     },
     "series": {
       "help": "The original and the transformed values of the last calculation; empty without a result."
@@ -97,8 +97,11 @@
     "fallbackActive": {
       "help": "Box-Cox is chosen, the calculation uses Yeo-Johnson because the column has a value ≤ 0."
     },
+    "sliderMax": {
+      "help": "The end of the sliders for ξ and λ of Johnson: 100, for larger values in the column the next power of ten. The number fields next to them are not bound to it."
+    },
     "targetGroups": {
-      "help": "The targets in the target picker: per sheet its columns except the source column, and a new column."
+      "help": "The targets in the target picker: per sheet its columns except the source column and those it is calculated from, and a new column."
     },
     "histOrigChart": {
       "help": "The histogram of the original values."
@@ -120,7 +123,7 @@
       }
     },
     "copyExport": {
-      "help": "Copies the transformed values to the clipboard, one value per line with six decimals and a point, as the box shows them. Rejected without values or when the browser offers no clipboard API. If the browser refuses the write, the agent still reports success and an error toast appears.",
+      "help": "Copies the transformed values to the clipboard, one value per line with a decimal point and full precision, as the box shows them. Rejected without values or when the browser offers no clipboard API. If the browser refuses the write, the agent still reports success and an error toast appears.",
       "params": {
         "command": "The command as an empty object; it takes no input."
       }
@@ -134,9 +137,9 @@
       }
     },
     "toWorksheet": {
-      "help": "Sends the transformed series to a new worksheet, into an existing column (overwrites its values; the source column is excluded as a target) or as a new column to an existing sheet and returns the receiving worksheet. It first waits until the calculation is finished and sends its result; a start right after a parameter change therefore already sends the new values. The column name is “<source column> (<effective transformation>)”. Without a result nothing is sent and nothing is returned.",
+      "help": "Sends the transformed series to a new worksheet, into an existing column (overwrites its values; the source column and those it is calculated from are excluded as targets) or as a new column to an existing sheet and returns the receiving worksheet. It first waits until the calculation is finished and sends its result; a start right after a parameter change therefore already sends the new values. The column name is “<source column> (<effective transformation>)”. Without a result nothing is sent and nothing is returned.",
       "params": {
-        "target": "The target: a new worksheet, a column of a sheet (its values are overwritten) or a new column on a sheet; the target picker offers all columns per sheet except the source column."
+        "target": "The target: a new worksheet, a column of a sheet (its values are overwritten) or a new column on a sheet; the target picker offers all columns per sheet except the source column and those it is calculated from."
       },
       "cancel": {
         "help": "Cancels sending while nothing has been written yet."

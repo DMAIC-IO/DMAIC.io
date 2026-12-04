@@ -22,6 +22,7 @@ import { WIDGETS } from '../../js/widgets/registry.js';
 import { WIDGET_I18N } from '../widget-i18n.js';
 import { withStoredWorksheetReader } from '../helpers/worksheet-reader.js';
 import mod from '../../js/modules/data-transformation/viewmodel/viewmodel.js';
+import { State } from '../../js/modules/data-transformation/domain/model.js';
 
 const ID = 'data-transformation';
 const TPL_KEY = `js/modules/${ID}/resources/view.html`;
@@ -249,7 +250,7 @@ suite('data-transformation: Viewmodel im Browser', () => {
     assertTrue(rows[0].includes('A² = 0,6846, p ≈ 0,0738'), rows[0]);
     assertTrue(rows[1].includes('A² = 0,0894, p ≈ 0,9979'), rows[1]);
     assertEqual(h.q('.dt-normality__alpha').textContent, `α = 0,05 | H₀: ${tr('h0Normal')}`);
-    assertEqual(h.q('[data-ref="export-box"]').textContent.split('\n')[0], '0.722490');
+    assertEqual(h.q('[data-ref="export-box"]').textContent.split('\n')[0], '0.7224902258526392');
     assertEqual(h.vm().model.params.boxcox.lambda, null);
     assertEqual(h.q('[data-ref="fallback-hint"]').style.display, 'none');
   });
@@ -413,6 +414,20 @@ suite('data-transformation: Viewmodel im Browser', () => {
     setFields(h.vm().model, { columnRef: ref('c1') });
     assertEqual((await sending).status, 'failed');
     assertEqual(h.stacks.length, 0);
+  });
+
+  test('Johnson SB on values around 1000: the sliders reach the stored ξ and λ', async () => {
+    const sheet = SHEET();
+    sheet.sheets[0].state.columns[0].values = [1010, 1040, 1055, 1090];
+    const stored = plain(new State().toJSON());
+    Object.assign(stored, { currentTF: 'johnson_sb', columnRef: ref('c1') });
+    Object.assign(stored.params.johnson_sb, { xi: 1000, lambdaJ: 120 });
+    const h = await mount('dt-1', stored, { sheet });
+    await until(() => h.vm().analysis !== null);
+    assertEqual(h.vm().analysis.transform, 'johnson_sb');
+    assertEqual(h.q('[data-range-for="xi"]').value, '1000');
+    assertEqual(h.q('[data-range-for="lambdaJ"]').max, '10000');
+    assertEqual(h.q('[data-range-for="xi"]').min, '-10000');
   });
 
   test('errors name the data range in the app language; overflow shows no numbers', async () => {

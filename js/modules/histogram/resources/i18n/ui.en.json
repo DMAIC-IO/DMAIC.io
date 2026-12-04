@@ -6,7 +6,7 @@
   "sectionData": "Data Source",
   "sectionBinning": "Binning",
   "sectionOptions": "Options",
-  "errNoGroupLevels": "Dataset {n}: the grouping column has no valid values.",
+  "errNoGroupLevels": "Not plotted, the grouping column has no valid values: {names}",
   "binMode": "Mode",
   "binAuto": "Automatic (Sturges)",
   "binManual": "Manual",
@@ -16,7 +16,7 @@
   "showStats": "Statistics table",
   "chartTitle": "Histogram",
   "placeholderText": "Select at least one numeric column to create a histogram.",
-  "errTooFew": "Too few values for column \"{col}\".",
+  "errTooFew": "Not plotted, fewer than 2 values: {names}",
   "xLabel": "Value",
   "yLabel": "Frequency",
   "invariants": {

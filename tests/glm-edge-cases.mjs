@@ -152,7 +152,7 @@ console.log('\n11. HL with n < 5·g_eff → skipped, not erroring');
   const yT = [0, 1, 0, 1];
   const r = hosmerLemeshow(yT, probs, 10);
   expect(r.skipped === true, `skipped: ${r.skipped}`);
-  expect(r.groups === 0 && r.statistic === 0, `groups=0, statistic=0`);
+  expect(r.groups === 0 && r.statistic === null, `groups=0, no statistic`);
 }
 
 // ─── 12. ROC with all-equal probabilities → AUC = 0.5 ─────────────

@@ -889,14 +889,15 @@ export function classificationTable(yTrue, probs, cutoff = 0.5, weights) {
  * observed and expected counts are summed in trials. The result equals the
  * test on the data expanded to individual 0/1 outcomes (C2-003).
  *
- * Skipped when n is too small for the test to be meaningful (n < 4·g and
- * adaptive g < 4).
+ * Skipped, without statistic and p-value, when n is too small for the test to
+ * be meaningful (n < 4·g and adaptive g < 4) or when tied probabilities leave
+ * fewer than three groups: G − 2 is then no degree of freedom.
  *
  * @param {number[]} yTrue - Binary 0/1 values, or proportions with `weights`
  * @param {number[]} probs
  * @param {number} [g=10] requested group count; auto-reduced for small n
  * @param {number[]} [weights] - Trials per row (grouped binomial)
- * @returns {{ statistic, df, pValue, groups, skipped?: boolean, reason?: string }}
+ * @returns {{ statistic: number|null, df: number, pValue: number|null, groups: number, skipped?: boolean, reason?: string }}
  */
 export function hosmerLemeshow(yTrue, probs, g = 10, weights) {
   const rows = yTrue.length;
@@ -910,7 +911,7 @@ export function hosmerLemeshow(yTrue, probs, g = 10, weights) {
   let gEff = g;
   if (n < 5 * gEff) gEff = Math.max(4, Math.floor(n / 5));
   if (n < 5 * gEff) {
-    return { statistic: 0, df: 0, pValue: 1, groups: 0, skipped: true, reason: 'sample too small for HL test' };
+    return { statistic: null, df: 0, pValue: null, groups: 0, skipped: true, reason: 'sample too small for HL test' };
   }
 
   // Stable ascending sort with secondary key on index — pair tied probs by
@@ -938,6 +939,9 @@ export function hosmerLemeshow(yTrue, probs, g = 10, weights) {
   if (i < rows) groups.push([i, rows]);
 
   const groupsActual = groups.length;
+  if (groupsActual < 3) {
+    return { statistic: null, df: 0, pValue: null, groups: groupsActual, skipped: true, reason: 'fewer than 3 groups' };
+  }
   let stat = 0;
   for (const [start, end] of groups) {
     let nj = 0, obs = 0, exp = 0;
@@ -953,7 +957,7 @@ export function hosmerLemeshow(yTrue, probs, g = 10, weights) {
     }
   }
 
-  const df = Math.max(groupsActual - 2, 1);
+  const df = groupsActual - 2;
   const pValue = 1 - chi2CDF(stat, df);
   return { statistic: stat, df, pValue, groups: groupsActual };
 }

@@ -67,13 +67,13 @@
           <div class="dt-param">
             <label class="dt-param__label" data-help-key="modules.data-transformation.fields.params.johnson_su.xi.help" x-text="t('paramXi')"></label>
             <input class="field field--num field--inline dt-param__number" data-param-key="xi" x-field="model.params.johnson_su.xi">
-            <input class="dt-param__range" type="range" min="-100" max="100" step="0.5" data-range-for="xi" data-help-key="" x-field="model.params.johnson_su.xi">
+            <input class="dt-param__range" type="range" :min="-sliderMax" :max="sliderMax" step="0.5" data-range-for="xi" data-help-key="" x-field="model.params.johnson_su.xi">
           </div>
           <span class="dt-field-error" x-text="fieldError('model.params.johnson_su.xi')"></span>
           <div class="dt-param">
             <label class="dt-param__label" data-help-key="modules.data-transformation.fields.params.johnson_su.lambdaJ.help" x-text="t('paramLambdaJ')"></label>
             <input class="field field--num field--inline dt-param__number" data-param-key="lambdaJ" x-field="model.params.johnson_su.lambdaJ">
-            <input class="dt-param__range" type="range" min="0.1" max="100" step="0.5" data-range-for="lambdaJ" data-help-key="" x-field="model.params.johnson_su.lambdaJ">
+            <input class="dt-param__range" type="range" min="0.1" :max="sliderMax" step="0.5" data-range-for="lambdaJ" data-help-key="" x-field="model.params.johnson_su.lambdaJ">
           </div>
           <span class="dt-field-error" x-text="fieldError('model.params.johnson_su.lambdaJ')"></span>
         </div>
@@ -99,13 +99,13 @@
           <div class="dt-param">
             <label class="dt-param__label" data-help-key="modules.data-transformation.fields.params.johnson_sb.xi.help" x-text="t('paramXi')"></label>
             <input class="field field--num field--inline dt-param__number" data-param-key="xi" x-field="model.params.johnson_sb.xi">
-            <input class="dt-param__range" type="range" min="-100" max="100" step="0.5" data-range-for="xi" data-help-key="" x-field="model.params.johnson_sb.xi">
+            <input class="dt-param__range" type="range" :min="-sliderMax" :max="sliderMax" step="0.5" data-range-for="xi" data-help-key="" x-field="model.params.johnson_sb.xi">
           </div>
           <span class="dt-field-error" x-text="fieldError('model.params.johnson_sb.xi')"></span>
           <div class="dt-param">
             <label class="dt-param__label" data-help-key="modules.data-transformation.fields.params.johnson_sb.lambdaJ.help" x-text="t('paramLambdaJ')"></label>
             <input class="field field--num field--inline dt-param__number" data-param-key="lambdaJ" x-field="model.params.johnson_sb.lambdaJ">
-            <input class="dt-param__range" type="range" min="0.1" max="100" step="0.5" data-range-for="lambdaJ" data-help-key="" x-field="model.params.johnson_sb.lambdaJ">
+            <input class="dt-param__range" type="range" min="0.1" :max="sliderMax" step="0.5" data-range-for="lambdaJ" data-help-key="" x-field="model.params.johnson_sb.lambdaJ">
           </div>
           <span class="dt-field-error" x-text="fieldError('model.params.johnson_sb.lambdaJ')"></span>
         </div>

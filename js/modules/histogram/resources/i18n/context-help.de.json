@@ -32,8 +32,11 @@
     "stats": {
       "help": "Je gezeichneter Reihe ihre Kennzahlen und Konfidenzintervalle, aufgebaut wie modules.shared.types.SeriesStats; leer, solange nichts gerechnet werden kann."
     },
+    "omitted": {
+      "help": "Die Namen der Reihen und Gruppen, die nicht gezeichnet sind, weil sie weniger als zwei Werte haben oder die Gruppenspalte leer ist; leer, wenn alle gezeichnet sind. Die übrigen Reihen bleiben davon unberührt."
+    },
     "series": {
-      "help": "Die Reihen aus den Datenzeilen mit Darstellung (Name, Werte, Farben, Normalkurve), oder ein Objekt mit „error“ und „params“, wenn sich keine Reihen bilden lassen."
+      "help": "Die Reihen aus den Datenzeilen mit Darstellung (Name, Werte, Farben, Normalkurve), dazu die Namen der nicht gezeichneten Reihen."
     },
     "shown": {
       "help": "Die Reihen nach den Editor-Einstellungen des Diagramms. Leer, solange es keine Reihen gibt; im Editor ausgeblendete Reihen sind enthalten, aber nicht sichtbar."

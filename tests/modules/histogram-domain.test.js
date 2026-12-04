@@ -1,6 +1,6 @@
 import { suite, test, assertEqual, assertDeepEqual, assertThrows } from '../test-utils.js';
 import { State } from '../../js/modules/histogram/domain/model.js';
-import { buildGroups } from '../../js/modules/histogram/domain/analyze.js';
+import { buildGroups, buildSeries } from '../../js/modules/histogram/domain/analyze.js';
 import { evaluateDerived } from '../../js/core/derived.js';
 import { storedSource } from '../helpers/stored-source.js';
 import { spySource } from '../helpers/sheet-source.js';
@@ -43,19 +43,26 @@ suite('histogram: Model', () => {
 
 suite('histogram: buildGroups', () => {
   test('ohne Gruppe: nur Zahlen, Name der Spalte', () => {
-    assertDeepEqual(buildGroups([{ valueRef: ref('a'), groupRef: null }], read), { groups: [{ col: 'A', level: null, values: [1, 2, 3] }] });
+    assertDeepEqual(buildGroups([{ valueRef: ref('a'), groupRef: null }], read), { groups: [{ col: 'A', level: null, values: [1, 2, 3] }], omitted: [], noLevels: [] });
   });
   test('Zeilen ohne valueRef zählen nicht', () => {
-    assertDeepEqual(buildGroups([{ valueRef: null, groupRef: null }], read), { groups: [] });
+    assertDeepEqual(buildGroups([{ valueRef: null, groupRef: null }], read), { groups: [], omitted: [], noLevels: [] });
   });
-  test('zu wenige Werte', () => {
-    assertDeepEqual(buildGroups([{ valueRef: ref('b'), groupRef: null }], read), { error: 'errTooFew', params: { col: 'B' } });
+  test('a short series keeps its place and is named', () => {
+    assertDeepEqual(buildGroups([{ valueRef: ref('b'), groupRef: null }], read),
+      { groups: [{ col: 'B', level: null, values: [] }], omitted: ['B'], noLevels: [] });
   });
   test('Gruppen: Stufen mit mindestens zwei Werten', () => {
-    assertDeepEqual(buildGroups([{ valueRef: ref('a'), groupRef: ref('g') }], read), { groups: [{ col: 'A', level: 'm', values: [1, 2] }] });
+    assertDeepEqual(buildGroups([{ valueRef: ref('a'), groupRef: ref('g') }], read), { groups: [{ col: 'A', level: 'm', values: [1, 2] }], omitted: ['A — w'], noLevels: [] });
   });
   test('Gruppe ohne Stufen', () => {
-    assertDeepEqual(buildGroups([{ valueRef: ref('a'), groupRef: ref('e') }], read), { error: 'errNoGroupLevels', params: { n: 1 } });
+    assertDeepEqual(buildGroups([{ valueRef: ref('a'), groupRef: ref('e') }], read), { groups: [], omitted: [], noLevels: ['A'] });
+  });
+  test('one unusable series leaves the others, with their colours', () => {
+    const rows = ['b', 'a'].map((c) => ({ valueRef: ref(c), groupRef: null }));
+    const out = buildSeries({ datasets: rows, legacySeries: [{}, { borderWidth: 3 }] }, read);
+    assertDeepEqual(out.series.map((s) => [s.name, s.fillColor, s.borderWidth]), [['A', CHART_COLORS_RGBA[1], 3]]);
+    assertDeepEqual(out.omitted, ['B']);
   });
 });
 
@@ -112,5 +119,14 @@ suite('histogram: Model — derived stats', () => {
     assertDeepEqual(evaluateDerived(new State(), data).stats, []);
     const m = State.fromJSON({ datasets: [{ valueRef: ref('e'), groupRef: null }] });
     assertDeepEqual(evaluateDerived(m, wsOf({ v: [7] })).stats, []);
+  });
+
+  test('omitted names what is not drawn, the rest is computed', () => {
+    const m = State.fromJSON({ datasets: [
+      { valueRef: ref('v'), groupRef: null }, { valueRef: ref('x'), groupRef: null }, { valueRef: ref('v'), groupRef: ref('e') },
+    ] });
+    const d = evaluateDerived(m, wsOf({ ...cols, x: [1], e: [''] }));
+    assertDeepEqual(d.stats.map((r) => r.name), ['V']);
+    assertDeepEqual(d.omitted, ['X', 'V']);
   });
 });

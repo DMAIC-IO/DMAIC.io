@@ -273,15 +273,14 @@ export function overdispersionOf(od) {
 
 /**
  * The Hosmer-Lemeshow test as numbers; `null` without a binomial fit. Where no
- * test exists the numbers are `null` and `reason` (an i18n key) says why: the
- * engine skipped it, or fewer than three groups leave no degree of freedom.
+ * test exists the numbers are `null` and `reason` (an i18n key) says why: too
+ * few observations, or fewer than three groups.
  * @param {any} hl
  * @returns {import('./model.js').HosmerLemeshow|null}
  */
 export function hosmerLemeshowOf(hl) {
   if (!hl) return null;
-  if (hl.skipped) return { statistic: null, pValue: null, reason: 'hlTooFewObservations' };
-  if (hl.groups < 3) return { statistic: null, pValue: null, reason: 'hlTooFewGroups' };
+  if (hl.skipped) return { statistic: null, pValue: null, reason: hl.groups === 0 ? 'hlTooFewObservations' : 'hlTooFewGroups' };
   return { statistic: num(hl.statistic), pValue: num(hl.pValue) };
 }
 

@@ -24,7 +24,9 @@
     <div data-ref="placeholder" class="pareto-module__placeholder" x-show="!hasData" x-text="t('placeholderPickX')"></div>
     <template x-if="hasData">
       <div class="pareto-module__chart-area" data-ref="chart-area">
-        <div class="pareto-module__chart-wrap" data-ref="chart-wrap" x-widget="pareto-chart" x-widget-config="paretoChart" x-widget-value="model.chart" x-widget-legacy-edit-key="legacyEditKey"></div>
+        <template x-if="hasBars">
+          <div class="pareto-module__chart-wrap" data-ref="chart-wrap" x-widget="pareto-chart" x-widget-config="paretoChart" x-widget-value="model.chart" x-widget-legacy-edit-key="legacyEditKey"></div>
+        </template>
         <div class="pareto-module__stats-panel" data-ref="stats-panel">
           <div x-table-export="statsTableExport">
             <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('statsTitle')"></span></div>

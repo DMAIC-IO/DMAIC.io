@@ -11,6 +11,7 @@
  */
 import { defineModel, oneOf, columnRef, object, text } from '../../../core/model.js';
 import { columnValues, numericValues, refToKey } from '../../../core/source-columns.js';
+import { inputColumns } from '../../../core/datagrid/table/formulas.js';
 import { targetList } from '../../../core/worksheet-targets.js';
 import histogramChart from '../../../widgets/histogram-chart/schema.js';
 import probabilityPlotChart from '../../../widgets/probability-plot-chart/schema.js';
@@ -18,7 +19,7 @@ import { from0 } from './migrations.js';
 import { PARAMS_SHAPE } from './transforms.js';
 import { effectiveTransform } from './analyze.js';
 
-/** Ziele zum Senden: jede Spalte eines Blatts außer der Quelle nimmt die Werte auf (sie werden überschrieben). */
+/** Ziele zum Senden: jede Spalte, die nicht in die Quelle eingeht (`sourceKeys`), nimmt die Werte auf (sie werden überschrieben). */
 export const TARGET_FILTER = Object.freeze({});
 
 /**
@@ -33,23 +34,34 @@ export function sourceValues(src, ref) {
 }
 
 /**
- * The key of the source column in the form of a target key; empty without one.
- * @param {{ columnRef: { instanceId: string, sheetId?: string, columnId: string }|null }} m @returns {string}
+ * The keys of the source column and of every column it is calculated from, in
+ * the form of target keys. Writing to one of them changes the source.
+ * @param {import('../../../core/source-reader.js').Source} src
+ * @param {{ columnRef: { instanceId: string, sheetId?: string, columnId: string }|null }} m
+ * @returns {Set<string>}
  */
-export function sourceKey(m) {
-  return refToKey(/** @type {any} */ (m.columnRef));
+export function sourceKeys(src, m) {
+  const ref = /** @type {any} */ (m.columnRef);
+  if (!ref) return new Set();
+  let ids = new Set([ref.columnId]);
+  try {
+    const { columns, formulas } = /** @type {any} */ (src.read(ref.instanceId, { sheetId: ref.sheetId, fields: ['columns', 'formulas'] }));
+    ids = inputColumns(ref.columnId, columns, formulas);
+  } catch { /* unreadable source: nothing is calculated from it */ }
+  return new Set([...ids].map((columnId) => refToKey({ ...ref, columnId })));
 }
 
 /**
- * The targets for sending the transformed values: every column except the
- * source (the module would transform its own output), and a new column per
- * sheet.
+ * The targets for sending the transformed values: every column except those of
+ * `sourceKeys` (the module would transform its own output), and a new column
+ * per sheet.
  * @param {import('../../../core/source-reader.js').Source} src
- * @param {Parameters<typeof sourceKey>[0]} m
+ * @param {Parameters<typeof sourceKeys>[1]} m
  * @returns {TargetColumn[]}
  */
 export function sendTargets(src, m) {
-  return targetList(src, TARGET_FILTER).filter((t) => t.key !== sourceKey(m));
+  const source = sourceKeys(src, m);
+  return targetList(src, TARGET_FILTER).filter((t) => !source.has(t.key));
 }
 
 /**
@@ -111,7 +123,7 @@ export const State = defineModel({
     activeColumnSlots() { return ['columnRef']; },
     /**
      * Die Ziele, die der Lauf `toWorksheet` annimmt: je Blatt seine Spalten
-     * außer der Quelle, danach ein Eintrag „neue Spalte“.
+     * außer der Quelle und denen, aus denen sie gerechnet ist, danach „neue Spalte“.
      * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
      * @this {import('./model.types.js').StateModel}
      * @returns {TargetColumn[]}

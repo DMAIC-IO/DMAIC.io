@@ -6,7 +6,7 @@
  * (datagrid-formula.js); die Tabelle ist die Datenquelle, es gibt kein
  * Abhängigkeitsverzeichnis.
  */
-import { evaluateFormula } from '../datagrid-formula.js';
+import { evaluateFormula, referencedColumns } from '../datagrid-formula.js';
 
 /**
  * @typedef {{ id: string, name?: string|null, shortName?: string }} ColumnHead
@@ -53,6 +53,26 @@ export function recalcFormulas(columns, table, formulas, onError) {
     }
   }
   return n;
+}
+
+/**
+ * The column and every column it is calculated from, also through the formulas
+ * of other columns.
+ * @param {string} columnId
+ * @param {ColumnHead[]} columns
+ * @param {{ columnId: string, formula: string }[]} formulas
+ * @returns {Set<string>} column ids
+ */
+export function inputColumns(columnId, columns, formulas) {
+  const found = new Set([columnId]);
+  // A Set also visits the ids added while iterating.
+  for (const id of found) {
+    for (const f of formulas) {
+      if (f.columnId !== id) continue;
+      for (const i of referencedColumns(f.formula, columns)) found.add(columns[i].id);
+    }
+  }
+  return found;
 }
 
 /**

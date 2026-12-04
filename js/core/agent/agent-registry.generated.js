@@ -6967,6 +6967,12 @@ export const AGENT_REGISTRY = {
         "help": "",
         "bulk": false,
         "derived": true
+      },
+      "omitted": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       }
     },
     "asyncTasks": [],

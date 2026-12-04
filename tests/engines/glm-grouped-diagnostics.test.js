@@ -101,6 +101,20 @@ suite('GLM Engine — grouped binomial diagnostics (C2-003)', () => {
     assertAlmostEqual(g.pValue, e.pValue, 1e-9);
   });
 
+  test('Hosmer–Lemeshow: fewer than three groups leave no degree of freedom, so no test', () => {
+    const y = Array.from({ length: 40 }, (_, i) => (i % 3 === 0 ? 1 : 0));
+    for (const [levels, groups] of [[1, 1], [2, 2]]) {
+      const r = hosmerLemeshow(y, y.map((_, i) => (i < 40 / levels ? 0.3 : 0.6)));
+      assertEqual(r.groups, groups);
+      assertEqual(r.skipped, true);
+      assertEqual(r.statistic, null);
+      assertEqual(r.pValue, null);
+    }
+    const few = hosmerLemeshow([1, 0, 1], [0.2, 0.3, 0.4]);
+    assertEqual(few.groups, 0);
+    assertEqual(few.pValue, null);
+  });
+
   test('Hosmer–Lemeshow: 15 groups with thousands of trials are not skipped', () => {
     const d15 = groupedData(15);
     const p15 = d15.x.map(x => 1 / (1 + Math.exp(-(-4.8 + 0.265 * x))));
