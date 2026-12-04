@@ -371,7 +371,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'distribution-fit', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/distribution-fit/domain/model.types.js').StateFields, 'columnRef'|'dataType'>>> }} ModuleSet_distributionFit
+ * @typedef {{ op: 'instance.set', id?: string, module: 'distribution-fit', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/distribution-fit/domain/model.types.js').StateFields, 'columnRef'|'dataType'|'trials'>>> }} ModuleSet_distributionFit
  */
 
 /**
