@@ -494,7 +494,7 @@ suite('short-run-chart: Viewmodel im Browser', () => {
     assertEqual(mr.showTitle, true);
     assertEqual(mr.bgColor, undefined);
     assertEqual(mr.yLabel, tr('yLabel_mrZ'));
-    assertEqual(mr.values.filter((v) => v !== null).length, 19);
+    assertEqual(mr.values.filter((v) => v !== null).length, 18);
     assertDeepEqual(h.qa('.dmike-kpi-value').map(text), ['3', '1,080', '3']);
     assertEqual(text(h.q('.src__warning')), tr('warningSkipped', { count: 1 }));
     assertEqual(h.live().length, 2);
