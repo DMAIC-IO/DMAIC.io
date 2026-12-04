@@ -1,0 +1,45 @@
+/**
+ * D.Mike — From a table into a worksheet (table-export/worksheet-flow.js)
+ *
+ * The steps both table tasks share: ask for the target, start the core task,
+ * show the worksheet, report the outcome.
+ */
+import { rejectedText } from '../async-task.js';
+
+/**
+ * Why a table cannot go to a worksheet now, as a translated text.
+ * @param {{ ui: any, readOnly: boolean, tasks: string[] }} opts `tasks`: the core tasks that must be idle
+ * @returns {string|null}
+ */
+export function worksheetBlocked({ ui, readOnly, tasks }) {
+  if (readOnly) return ui.i18n.t('common.tableExport.readOnly');
+  const running = tasks.some((name) => ui.services?.coreTasks?.status(name)?.running);
+  return running ? ui.i18n.t('common.tableExport.running') : null;
+}
+
+/**
+ * @param {{ ui: any, task: string, title: string, args: object,
+ *   choose: (opts: object) => Promise<object|null>, accepts?: (instanceId: string) => boolean,
+ *   refocus: () => void, isGone: () => boolean }} opts
+ * @returns {Promise<void>}
+ */
+export async function tableToWorksheet({ ui, task, title, args, choose, accepts, refocus, isGone }) {
+  const t = (key, params) => ui.i18n.t(key, params);
+  const { instances, coreTasks, eventBus } = ui.services ?? {};
+  let target;
+  try {
+    target = await choose({ dialog: ui.dialog, instances, i18n: ui.i18n, tableTitle: title, ...(accepts ? { accepts } : {}) });
+  } finally {
+    if (!isGone()) refocus();
+  }
+  if (!target || isGone()) return;
+  const out = await coreTasks.start(task, { sourceInstanceId: ui.instanceId, ...args, target });
+  if (out.status === 'done') {
+    const id = out.value.instanceId;
+    eventBus?.emit('module:activated', { instanceId: id });
+    const worksheet = instances?.list?.().find((e) => e.instanceId === id)?.title || t('modules.worksheet.name');
+    ui.notify(t('common.tableExport.toWorksheetDone', { table: title, worksheet, sheet: out.value.sheetName ?? title }), 'success');
+  } else if (out.status === 'rejected') {
+    ui.notify(rejectedText(ui.i18n, out), 'error');
+  }
+}

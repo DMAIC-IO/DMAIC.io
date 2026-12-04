@@ -16,11 +16,12 @@ const RADIO = 'input[type="radio"][name="table-export-target"]';
  * @param {{ dialog: { form: (opts: object) => Promise<true|false|'deleted'> },
  *   instances: { list: (filter: { modules: string[] }) => { instanceId: string, title?: string }[] },
  *   i18n: { t: (key: string, params?: object) => string },
- *   tableTitle: string }} args
+ *   tableTitle: string, accepts?: (instanceId: string) => boolean }} args
+ *   `accepts`: which worksheets are offered, by default all
  * @returns {Promise<{ kind: 'new' } | { kind: 'sheet', instanceId: string } | null>}
  *   `null` when cancelled.
  */
-export async function chooseWorksheetTarget({ dialog, instances, i18n, tableTitle }) {
+export async function chooseWorksheetTarget({ dialog, instances, i18n, tableTitle, accepts = () => true }) {
   const content = document.createElement('div');
   content.append(...cloneTemplate(TARGET_DIALOG_TEMPLATE));
   const fieldset = /** @type {HTMLFieldSetElement} */ (content.querySelector('fieldset'));
@@ -29,6 +30,7 @@ export async function chooseWorksheetTarget({ dialog, instances, i18n, tableTitl
   setLabel(first, i18n.t('common.tableExport.target.new.label'));
 
   for (const ws of instances.list({ modules: ['worksheet'] })) {
+    if (!accepts(ws.instanceId)) continue;
     const option = /** @type {HTMLLabelElement} */ (first.cloneNode(true));
     const radio = /** @type {HTMLInputElement} */ (option.querySelector(RADIO));
     radio.value = ws.instanceId;

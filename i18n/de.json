@@ -961,12 +961,18 @@
   },
   "common": {
     "coreTasks": {
-      "tableToWorksheet": { "label": "Tabelle ins Arbeitsblatt" }
+      "tableToWorksheet": { "label": "Tabelle ins Arbeitsblatt" },
+      "linkTable": { "label": "Tabelle verknüpfen" }
     },
     "tableExport": {
-      "button": "Tabelle exportieren",
-      "help": "Exportiert diese Tabelle in ein Arbeitsblatt oder als Excel-, CSV- oder JSON-Datei.",
+      "button": "Tabellenfunktionen",
+      "help": "Kopiert diese Tabelle, überträgt sie in ein Arbeitsblatt oder speichert sie als Excel-, CSV- oder JSON-Datei.",
+      "copy": "Kopieren",
+      "copied": "Tabelle kopiert.",
+      "copyFailed": "Der Browser hat den Zugriff auf die Zwischenablage abgelehnt.",
       "toWorksheet": "Ins Arbeitsblatt …",
+      "toLinked": "Verknüpft ins Arbeitsblatt …",
+      "toLinkedHelp": "Das Arbeitsblatt übernimmt neue Werte automatisch. Filter und Auswahl gelten so, wie sie jetzt eingestellt sind. Daneben eingetippte Werte gehören zu ihrer Zeilennummer und wandern nicht mit.",
       "xlsx": "Excel (.xlsx)",
       "csv": "CSV",
       "json": "JSON",

@@ -6,6 +6,7 @@
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../test-utils.js';
 import { attachTableExport, MENU_TEMPLATE } from '../../js/core/table-export/attach.js';
 import { registerTableExportDirective } from '../../js/core/table-export/directive.js';
+import { registerTableLinkDirective } from '../../js/core/table-link/link-directive.js';
 import { createReactivity } from './fake-reactivity.js';
 
 /** Inline the real menu template as `<template data-tpl>` once. */
@@ -19,8 +20,12 @@ async function ensureTemplate() {
 }
 
 const TEXTS = {
-  'common.tableExport.button': 'Tabelle exportieren',
+  'common.tableExport.button': 'Tabellenfunktionen',
+  'common.tableExport.copy': 'Kopieren',
+  'common.tableExport.copied': 'Tabelle kopiert.',
+  'common.tableExport.copyFailed': 'Kopieren nicht möglich.',
   'common.tableExport.toWorksheet': 'Ins Arbeitsblatt …',
+  'common.tableExport.toLinked': 'Verknüpft ins Arbeitsblatt …',
   'common.tableExport.xlsx': 'Excel (.xlsx)',
   'common.tableExport.csv': 'CSV',
   'common.tableExport.json': 'JSON',
@@ -60,9 +65,9 @@ function setup(o = {}) {
   host.append(table);
   root.append(host);
   document.body.append(root);
-  const calls = { runExport: [], choose: [], start: [], notify: [], emit: [], errors: [] };
+  const calls = { runExport: [], choose: [], copy: [], start: [], notify: [], emit: [], errors: [] };
   const coreTasks = {
-    status: (name) => { assertEqual(name, 'tableToWorksheet'); return status; },
+    status: (name) => { assertTrue(['tableToWorksheet', 'linkTable'].includes(name), name); return status; },
     start: async (name, args) => {
       calls.start.push({ name, args });
       return o.outcome ?? { status: 'done', value: { instanceId: 'ws9', sheetId: 's1', sheetName: 'Statistik 1', created: true } };
@@ -82,6 +87,10 @@ function setup(o = {}) {
     },
   };
   const io = {
+    copyTable: async (descriptor, opts) => {
+      calls.copy.push({ descriptor, opts });
+      if (o.copyError) throw o.copyError;
+    },
     runExport: async (exportUi, fmt) => { calls.runExport.push({ ui: exportUi, fmt }); },
     chooseWorksheetTarget: async (args) => {
       calls.choose.push(args);
@@ -94,8 +103,11 @@ function setup(o = {}) {
   const item = (fmt) => items().find((b) => b.getAttribute('data-export') === fmt);
   const menu = () => /** @type {HTMLElement} */ (host.querySelector('[role="menu"]'));
   const cleanup = () => { handle.destroy(); root.remove(); };
-  return { rx, state, status, root, host, table, button, items, item, menu, calls, handle, cleanup, ui };
+  return { rx, state, status, root, host, table, button, items, item, menu, calls, handle, cleanup, ui, io };
 }
+
+/** A table that can be linked. */
+const LINKABLE = () => ({ ...TABLE(), link: { table: 'stats', params: { q: 1 }, suffix: 'Nord' } });
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
 const key = (el, k) => el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
@@ -113,15 +125,15 @@ suite('table-export-attach', () => {
       assertTrue(f.button.hasAttribute('data-export'));
       assertEqual(f.button.type, 'button');
       assertEqual(f.button.getAttribute('aria-haspopup'), 'menu');
-      assertEqual(f.button.getAttribute('aria-label'), 'Tabelle exportieren');
+      assertEqual(f.button.getAttribute('aria-label'), 'Tabellenfunktionen');
       assertEqual(f.button.getAttribute('data-help-key'), 'common.tableExport.help');
       const ic = f.button.querySelector('.icon');
-      assertEqual(ic?.getAttribute('data-icon'), 'action.download');
+      assertEqual(ic?.getAttribute('data-icon'), 'action.more');
       assertTrue(ic.classList.contains('icon--sm'));
     } finally { f.cleanup(); }
   });
 
-  test('menu lists four items in order', async () => {
+  test('menu lists its items in order; the link item only for linkable tables', async () => {
     await ensureTemplate();
     const f = setup();
     try {
@@ -129,8 +141,13 @@ suite('table-export-attach', () => {
       f.button.click();
       assertTrue(!f.menu().hidden, 'menu open');
       assertEqual(f.button.getAttribute('aria-expanded'), 'true');
-      assertDeepEqual(f.items().map((b) => b.getAttribute('data-export')), ['worksheet', 'xlsx', 'csv', 'json']);
-      assertDeepEqual(f.items().map((b) => b.textContent.trim()), ['Ins Arbeitsblatt …', 'Excel (.xlsx)', 'CSV', 'JSON']);
+      assertDeepEqual(f.items().map((b) => b.getAttribute('data-export')), ['copy', 'worksheet', 'link', 'xlsx', 'csv', 'json']);
+      assertDeepEqual(f.items().map((b) => b.textContent.trim()),
+        ['Kopieren', 'Ins Arbeitsblatt …', 'Verknüpft ins Arbeitsblatt …', 'Excel (.xlsx)', 'CSV', 'JSON']);
+      assertTrue(!f.item('link').checkVisibility(), 'hidden without a link');
+      f.state.table = LINKABLE();
+      await tick();
+      assertTrue(f.item('link').checkVisibility(), 'shown with a link');
       f.button.click();
       assertTrue(f.menu().hidden, 'second click closes');
     } finally { f.cleanup(); }
@@ -208,6 +225,89 @@ suite('table-export-attach', () => {
       await tick();
       assertTrue(!f.item('worksheet').disabled);
     } finally { f.cleanup(); }
+  });
+
+  test('link item disabled in a read-only project and while a task runs', async () => {
+    await ensureTemplate();
+    const f = setup({ readOnly: true, data: LINKABLE() });
+    try {
+      f.button.click();
+      assertTrue(f.item('link').disabled);
+      assertEqual(f.item('link').title, 'Das Projekt ist abgeschlossen.');
+    } finally { f.cleanup(); }
+    const g = setup({ data: LINKABLE() });
+    try {
+      g.status.running = true;
+      await tick();
+      g.button.click();
+      assertTrue(g.item('link').disabled);
+    } finally { g.cleanup(); }
+  });
+
+  test('link flow starts the core task with the fixed link and the language', async () => {
+    await ensureTemplate();
+    const f = setup({ data: LINKABLE() });
+    try {
+      f.button.click();
+      f.item('link').click();
+      await tick(); await tick();
+      assertEqual(typeof f.calls.choose[0].accepts, 'function', 'the dialog offers only worksheets with links');
+      const { name, args } = f.calls.start[0];
+      assertEqual(name, 'linkTable');
+      assertDeepEqual(args, {
+        sourceInstanceId: 'src1', link: { table: 'stats', params: { q: 1 }, suffix: 'Nord' }, lang: 'de', target: { kind: 'new' },
+      });
+      assertDeepEqual(f.calls.emit, [{ name: 'module:activated', payload: { instanceId: 'ws9' } }]);
+      assertEqual(f.calls.notify[0].type, 'success');
+    } finally { f.cleanup(); }
+  });
+
+  test('copy works in a read-only project and reports a refused clipboard', async () => {
+    await ensureTemplate();
+    const f = setup({ readOnly: true });
+    try {
+      f.button.click();
+      f.item('copy').click();
+      await tick();
+      assertEqual(f.calls.copy[0].descriptor.title, 'Statistik');
+      assertDeepEqual(f.calls.copy[0].opts, { lang: 'de', yesNo: ['Ja', 'Nein'] });
+      assertDeepEqual(f.calls.notify, [{ message: 'Tabelle kopiert.', type: 'success' }]);
+    } finally { f.cleanup(); }
+    const g = setup({ copyError: new Error('denied') });
+    try {
+      g.button.click();
+      g.item('copy').click();
+      await tick();
+      assertDeepEqual(g.calls.notify, [{ message: 'Kopieren nicht möglich.', type: 'error' }]);
+    } finally { g.cleanup(); }
+  });
+
+  test('directive: x-table-link links on click and is disabled without rows', async () => {
+    await ensureTemplate();
+    const f = setup({ data: LINKABLE() });
+    const el = document.createElement('button');
+    f.root.append(el);
+    /** @type {any} */
+    let handler = null;
+    registerTableLinkDirective({
+      directive: (name, fn) => { assertEqual(name, 'table-link'); handler = fn; },
+      $data: () => ({ _ui: f.ui, answers: () => f.state.table }),
+    }, f.io);
+    const cleanups = [];
+    try {
+      handler(el, { expression: 'answers' }, { effect: f.rx.effect, cleanup: (fn) => cleanups.push(fn) });
+      assertTrue(!el.disabled);
+      el.click();
+      await tick(); await tick();
+      assertEqual(f.calls.start[0].name, 'linkTable');
+      f.state.table = { ...LINKABLE(), rows: [] };
+      await tick();
+      assertTrue(el.disabled);
+      assertEqual(el.title, 'Keine Daten zum Exportieren');
+    } finally {
+      for (const fn of cleanups) fn();
+      f.cleanup();
+    }
   });
 
   test('worksheet flow starts the core task and activates the target', async () => {
@@ -296,7 +396,7 @@ suite('table-export-attach', () => {
       assertEqual(document.activeElement, f.items()[1]);
       key(document.activeElement, 'ArrowUp');
       key(document.activeElement, 'ArrowUp');
-      assertEqual(document.activeElement, f.items()[3], 'ArrowUp wraps to the last item');
+      assertEqual(document.activeElement, f.item('json'), 'ArrowUp wraps to the last item');
       key(document.activeElement, 'Escape');
       assertTrue(f.menu().hidden);
       assertEqual(document.activeElement, f.button);

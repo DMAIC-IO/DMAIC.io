@@ -34,11 +34,13 @@ import { registerFieldDirective } from './core/field-directive.js';
 import { registerCommandDirectives, commandErrorText } from './core/command-directives.js';
 import { registerAsyncTaskDirectives } from './core/async-task-directives.js';
 import { registerTableExportDirective } from './core/table-export/directive.js';
+import { registerTableLinkDirective } from './core/table-link/link-directive.js';
 import { registerWidgetDirective } from './core/widget-directive.js';
 import { WIDGETS } from './widgets/registry.js';
 import { installWorksheetRevisions, registerReader, createSource } from './core/source.js';
 import { createInstances } from './core/instances.js';
 import { createTableToWorksheetTask } from './core/table-export/to-worksheet.js';
+import { createLinkTableTask } from './core/table-link/link-table-task.js';
 import { createCoreTasks } from './core/core-tasks.js';
 import { CORE_TASK_NAMES } from './core/core-task-names.js';
 
@@ -47,7 +49,7 @@ async function init() {
 
   const kernel = await bootKernel();
   const {
-    eventBus, stateManager, i18n, moduleRegistry,
+    eventBus, stateManager, i18n, moduleRegistry, moduleResources,
     chartManager, examplesRegistry, glossaryRegistry,
   } = kernel;
   // Chunk imports (lazy libraries, the Lab) report failures as one toast.
@@ -68,6 +70,7 @@ async function init() {
   registerCommandDirectives(Alpine);
   registerAsyncTaskDirectives(Alpine, { i18n });
   registerTableExportDirective(Alpine);
+  registerTableLinkDirective(Alpine);
   installWorksheetRevisions(eventBus, {
     isWorksheet: (id) => Object.values(stateManager.get('phases') || {})
       .some((list) => Array.isArray(list) && list.some((e) => e?.instanceId === id && e.moduleId === 'worksheet')),
@@ -85,18 +88,17 @@ async function init() {
 
   // Core tasks (ADR architecture/core-tasks): started by the core, not by a module.
   // `workspace` is created below; the facade only reaches it when a task runs.
+  const taskInstances = {
+    interact: (stack, from) => workspace.interactAsInstance(stack, from),
+    // `instances` is created below; reached only when a task runs.
+    list: (o) => instances.list(o),
+    read: (id, o) => instances.read(id, o),
+    withModel: (id, fn) => instances.withModel(id, fn),
+  };
   const coreTasks = createCoreTasks({
     defs: {
-      tableToWorksheet: createTableToWorksheetTask({
-        instances: {
-          interact: (stack, from) => workspace.interactAsInstance(stack, from),
-          // `instances` is created below; reached only when a task runs.
-          list: (o) => instances.list(o),
-          read: (id, o) => instances.read(id, o),
-        },
-        stateManager,
-        i18n,
-      }),
+      tableToWorksheet: createTableToWorksheetTask({ instances: taskInstances, stateManager, i18n }),
+      linkTable: createLinkTableTask({ instances: taskInstances, stateManager, i18n, moduleRegistry, moduleResources }),
     },
     names: CORE_TASK_NAMES,
     reactive: Alpine.reactive,

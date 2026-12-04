@@ -31,6 +31,7 @@ export const PREFIXES = {
   'param-input.js': ['param'],
   'router/route-store.js': ['route'],
   'table-export/directive.js': ['table-export'],
+  'table-link/link-directive.js': ['table-link'],
 };
 
 const SHARED = ['arg', 'default-arg', 'help-key', 'ref', 'id'];

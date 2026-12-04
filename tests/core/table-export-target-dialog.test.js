@@ -97,6 +97,16 @@ suite('table-export-target-dialog', () => {
     assertDeepEqual(out, { kind: 'sheet', instanceId: 'ws2' });
   });
 
+  test('offers only accepted worksheets', async () => {
+    await ensureTemplate();
+    const dialog = fakeDialog(() => false);
+    await chooseWorksheetTarget({
+      dialog, i18n, tableTitle: 'Statistik', accepts: (id) => id === 'ws2',
+      instances: instancesWith([{ instanceId: 'ws1', title: 'A' }, { instanceId: 'ws2', title: 'B' }]),
+    });
+    assertDeepEqual(radios(dialog.seen.body).map((r) => r.value), ['new', 'ws2']);
+  });
+
   test('cancel returns null', async () => {
     await ensureTemplate();
     const dialog = fakeDialog(() => false);

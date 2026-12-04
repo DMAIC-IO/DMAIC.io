@@ -1,27 +1,29 @@
 /**
- * D.Mike — Export button of a result table (core/table-export/attach.js)
+ * D.Mike — Menu of a result table (core/table-export/attach.js)
  *
- * One button in a narrow last header cell of the table opens a menu: to a worksheet (core task
- * `tableToWorksheet`), or as an xlsx, csv or json file (runExport). The table
- * itself is read from `read()` at click time, never cached.
+ * One button in a narrow last header cell of the table opens a menu: copy, to
+ * a worksheet as a snapshot or linked (core tasks), or as an xlsx, csv or json
+ * file (runExport). The table itself is read from `read()` at click time,
+ * never cached.
  *
  * The menu is a manual popover: hosts are often horizontally scrolling panels,
  * and `overflow-x: auto` clips vertically too, so an absolutely positioned
  * menu was cut off below short tables. In the top layer it is placed with
  * fixed coordinates next to the button and closes on any scroll or resize.
  */
-import { rejectedText } from '../async-task.js';
 import { cloneTemplate } from '../dom.js';
 import { icon } from '../icon.js';
 import { isReadOnly } from '../readonly-lock.js';
 import { runExport } from '../exporter.js';
 import { checkTableDescriptor, hasRows, descriptorExports, exportFileName } from './descriptor.js';
 import { chooseWorksheetTarget } from './target-dialog.js';
+import { copyTable } from './clipboard.js';
+import { tableToWorksheet, worksheetBlocked } from './worksheet-flow.js';
+import { linkTable, TABLE_TASKS } from '../table-link/link-flow.js';
 
 /** Inlined template key of the menu. */
 export const MENU_TEMPLATE = 'js/core/table-export/menu.html';
 
-const TASK = 'tableToWorksheet';
 const FILE_FORMATS = new Set(['xlsx', 'csv', 'json']);
 
 /**
@@ -29,13 +31,11 @@ const FILE_FORMATS = new Set(['xlsx', 'csv', 'json']);
  *
  * @param {HTMLElement} host
  * @param {{ read: () => any, ui: any, effect: (fn: () => void) => any,
- *   io?: { runExport: Function, chooseWorksheetTarget: Function } }} opts
+ *   io?: { runExport: Function, chooseWorksheetTarget: (opts: any) => Promise<object|null>, copyTable: Function } }} opts
  * @returns {{ destroy(): void }}
  */
-export function attachTableExport(host, { read, ui, effect, io = { runExport, chooseWorksheetTarget } }) {
+export function attachTableExport(host, { read, ui, effect, io = { runExport, chooseWorksheetTarget, copyTable } }) {
   const t = (key, params) => ui.i18n.t(key, params);
-  const coreTasks = ui.services?.coreTasks;
-  const status = () => coreTasks?.status(TASK) ?? { running: false };
   let destroyed = false;
 
   const button = document.createElement('button');
@@ -46,7 +46,7 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
   button.setAttribute('aria-expanded', 'false');
   button.setAttribute('aria-label', t('common.tableExport.button'));
   button.setAttribute('data-help-key', 'common.tableExport.help');
-  button.append(icon('action.download', { size: 'sm' }));
+  button.append(icon('action.more', { size: 'sm' }));
 
   const menu = /** @type {HTMLUListElement} */ (cloneTemplate(MENU_TEMPLATE).find((n) => n.nodeType === 1));
   /** @type {HTMLButtonElement[]} */
@@ -93,18 +93,22 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
   const setTitle = (el, title) => { if (title) el.title = title; else el.removeAttribute('title'); };
 
   const refreshButton = () => {
-    let empty;
-    try { empty = !hasRows(read()); } catch { empty = true; }
+    let d = null;
+    try { d = read(); } catch { /* shown as empty */ }
+    const empty = !hasRows(d);
     button.disabled = empty;
     setTitle(button, empty ? t('common.tableExport.empty') : null);
+    /** @type {HTMLElement} */ (item('link').parentElement).hidden = !d?.link;
   };
   const refreshWorksheet = () => {
-    const ws = item('worksheet');
-    const reason = isReadOnly(host) ? t('common.tableExport.readOnly')
-      : status().running ? t('common.tableExport.running') : null;
-    ws.disabled = reason !== null;
-    setTitle(ws, reason);
+    const reason = worksheetBlocked({ ui, readOnly: isReadOnly(host), tasks: TABLE_TASKS });
+    for (const b of [item('worksheet'), item('link')]) {
+      b.disabled = reason !== null;
+      setTitle(b, reason);
+    }
   };
+  /** Items the keyboard can reach. */
+  const usable = () => items.filter((b) => !b.disabled && !b.parentElement.hidden);
 
   effect(() => {
     if (destroyed) return;
@@ -134,7 +138,7 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
     window.addEventListener('scroll', onViewportChange, true);
     window.addEventListener('resize', onViewportChange);
     button.setAttribute('aria-expanded', 'true');
-    items.find((b) => !b.disabled)?.focus();
+    usable()[0]?.focus();
   };
   function close(refocus = false) {
     if (!isOpen()) return;
@@ -154,10 +158,11 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
   const yesNo = () => /** @type {[string, string]} */ ([t('common.tableExport.yes'), t('common.tableExport.no')]);
   const emptyLabel = (n) => t('common.tableExport.emptyLabel', { n });
 
-  /** The descriptor at this moment, or null after notifying an invalid one. */
+  /** The descriptor at this moment with its link, or null after notifying an invalid one. */
   const current = () => {
     try {
-      return checkTableDescriptor(read());
+      const d = read();
+      return { descriptor: checkTableDescriptor(d), link: d.link };
     } catch (err) {
       console.error('table export: invalid table descriptor', err);
       ui.notify(t('common.tableExport.invalid'), 'error');
@@ -170,27 +175,18 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
     await io.runExport({ ...ui, exports, component: null }, fmt);
   };
 
-  const toWorksheet = async (d) => {
-    const instances = ui.services?.instances;
-    let target;
+  const copy = async (d) => {
     try {
-      target = await io.chooseWorksheetTarget({ dialog: ui.dialog, instances, i18n: ui.i18n, tableTitle: d.title });
-    } finally {
-      if (!destroyed) button.focus();
-    }
-    if (!target || destroyed) return;
-    const out = await coreTasks.start(TASK, { sourceInstanceId: ui.instanceId, descriptor: d, yesNo: yesNo(), target });
-    if (out.status === 'done') {
-      const id = out.value.instanceId;
-      ui.services?.eventBus?.emit('module:activated', { instanceId: id });
-      const entry = instances?.list?.().find((e) => e.instanceId === id);
-      const worksheet = entry?.title || t('modules.worksheet.name');
-      const sheet = out.value.sheetName ?? d.title;
-      ui.notify(t('common.tableExport.toWorksheetDone', { table: d.title, worksheet, sheet }), 'success');
-    } else if (out.status === 'rejected') {
-      ui.notify(rejectedText(ui.i18n, out), 'error');
+      await io.copyTable(d, { lang: ui.i18n.getLanguage(), yesNo: yesNo() });
+      ui.notify(t('common.tableExport.copied'), 'success');
+    } catch (err) {
+      console.warn('table export: clipboard refused', err);
+      ui.notify(t('common.tableExport.copyFailed'), 'error');
     }
   };
+
+  const refocus = () => { if (!destroyed) button.focus(); };
+  const flow = { ui, choose: io.chooseWorksheetTarget, refocus, isGone: () => destroyed };
 
   const onButtonClick = () => { if (isOpen()) close(); else open(); };
   /** @param {MouseEvent} e */
@@ -199,17 +195,21 @@ export function attachTableExport(host, { read, ui, effect, io = { runExport, ch
     const choice = /** @type {HTMLButtonElement|null} */ (target.closest?.('[role="menuitem"]'));
     if (!choice || choice.disabled) return;
     const fmt = choice.getAttribute('data-export');
-    if (fmt === 'worksheet') refreshWorksheet();
+    if (fmt === 'worksheet' || fmt === 'link') refreshWorksheet();
     if (choice.disabled) return;
     close();
-    const d = current();
-    if (!d) { button.focus(); return; }
-    if (fmt === 'worksheet') void toWorksheet(d);
-    else if (FILE_FORMATS.has(fmt)) void exportFile(fmt, d).finally(() => { if (!destroyed) button.focus(); });
+    const now = current();
+    if (!now) { button.focus(); return; }
+    const { descriptor, link } = now;
+    if (fmt === 'worksheet') {
+      void tableToWorksheet({ ...flow, task: 'tableToWorksheet', title: descriptor.title, args: { descriptor, yesNo: yesNo() } });
+    } else if (fmt === 'link') void linkTable({ ...flow, title: descriptor.title, link });
+    else if (fmt === 'copy') void copy(descriptor).finally(refocus);
+    else if (FILE_FORMATS.has(fmt)) void exportFile(fmt, descriptor).finally(refocus);
   };
   /** @param {KeyboardEvent} e */
   const onMenuKey = (e) => {
-    const enabled = items.filter((b) => !b.disabled);
+    const enabled = usable();
     const i = enabled.indexOf(/** @type {HTMLButtonElement} */ (document.activeElement));
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();

@@ -961,12 +961,18 @@
   },
   "common": {
     "coreTasks": {
-      "tableToWorksheet": { "label": "Table to worksheet" }
+      "tableToWorksheet": { "label": "Table to worksheet" },
+      "linkTable": { "label": "Link table" }
     },
     "tableExport": {
-      "button": "Export table",
-      "help": "Exports this table to a worksheet or as an Excel, CSV or JSON file.",
+      "button": "Table functions",
+      "help": "Copies this table, transfers it to a worksheet or saves it as an Excel, CSV or JSON file.",
+      "copy": "Copy",
+      "copied": "Table copied.",
+      "copyFailed": "The browser refused access to the clipboard.",
       "toWorksheet": "To worksheet …",
+      "toLinked": "Linked to worksheet …",
+      "toLinkedHelp": "The worksheet takes over new values automatically. Filter and selection stay as they are set now. Values you type beside it belong to their row number and do not move.",
       "xlsx": "Excel (.xlsx)",
       "csv": "CSV",
       "json": "JSON",
