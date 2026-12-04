@@ -7,6 +7,15 @@
 import { worksheetColumns } from '../stats.js';
 import { legacyResponses } from '../answers.js';
 
+/** Schlüssel unter `ws.*`: die Spaltennamen des Arbeitsblatts. */
+const WS_KEYS = ['responseId', 'submittedAt', 'recipient', 'other', 'functional', 'dysfunctional', 'importance', 'category', 'question'];
+
+/**
+ * Die Spaltennamen in der Sprache von `t`.
+ * @param {(key: string) => string} t @returns {any}
+ */
+export const worksheetStrings = (t) => Object.fromEntries(WS_KEYS.map((k) => [k, t(`ws.${k}`)]));
+
 /**
  * Die Spalten des Arbeitsblatts zu allen Antworten, ohne Filter.
  * @param {{ survey: object, responses: ReadonlyArray<Record<string, any>>, recipients: ReadonlyArray<{ id: string, name: string }> }} data
@@ -16,5 +25,5 @@ import { legacyResponses } from '../answers.js';
  * @returns {Array<{ name: string, type: 'numeric'|'text', role: string, values: Array<number|string|null> }>}
  */
 export function worksheetColumnsFor(data, strings) {
-  return worksheetColumns(data.survey, legacyResponses(data), [...data.recipients], strings);
+  return worksheetColumns(data.survey, legacyResponses(data), [...data.recipients], strings).map(({ key: _key, ...c }) => c);
 }

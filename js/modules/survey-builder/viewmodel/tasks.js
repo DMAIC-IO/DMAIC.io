@@ -31,9 +31,6 @@ import { buildSurveyHtml, surveyFileName, runnerStringsOf } from '../io/question
 import { documentOrder } from '../domain/conditions.js';
 import { loadTexts } from './texts.js';
 
-/** Keys of `ws.*`, the column names of the worksheet. */
-export const WS_KEYS = ['responseId', 'submittedAt', 'recipient', 'other', 'functional', 'dysfunctional', 'importance', 'category', 'question'];
-
 /** What the hand-over reads from Kano. */
 export const KANO_FIELDS = ['items', 'respondents', 'options', 'source'];
 

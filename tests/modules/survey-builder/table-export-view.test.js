@@ -6,6 +6,7 @@
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { mount, stored, de } from './view-harness.js';
+import tables from '../../../js/modules/survey-builder/domain/tables.js';
 
 /** @param {string} path relative to this file @returns {Promise<any>} */
 async function loadJson(path) {
@@ -105,6 +106,23 @@ suite('survey-builder table export', () => {
         assertDeepEqual(d.rows, raw.options.map((o) => [o.text, ...o.shares]));
       }
     }
+  });
+
+  test('a link reproduces the table shown, with the filter and grouping of the view', async () => {
+    const h = await mount(example({ filter: { questionId: 'q-group', optionId: 'o-handel' }, groupBy: 'q-group' }));
+    const vm = h.vm();
+    const block = (id) => vm.blocks.find((b) => b.key === id);
+    const shown = [
+      vm.rateGroupsTableExport(), vm.rankingTableExport(), vm.kanoOverviewTableExport(), vm.answersTableExport(),
+      ...vm.comparisonParts.map((part) => vm.comparisonTableExport(part)),
+      vm.choiceTableExport(block('q-group')), vm.ratingTableExport(block('q-rating')), vm.kanoTableExport(block('q-kano')),
+    ].map(plain);
+    for (const { link, ...d } of shown) {
+      assertDeepEqual(plain(tables[link.table]({ model: vm.model, t: vm.t, params: link.params })), d, link.table);
+    }
+    assertEqual(shown[1].link.suffix, 'Handel', 'the filter names the sheet');
+    assertEqual(shown[0].link.suffix, undefined, 'the response rate is not filtered');
+    assertEqual(vm.recipientsTableExport().link, undefined);
   });
 
   test('recipients and responses: raw dates and version, null without data', async () => {

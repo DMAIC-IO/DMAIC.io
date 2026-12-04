@@ -2,12 +2,14 @@
  * D.Mike — Survey builder: view part "table exports" (viewmodel/table-exports.js)
  *
  * One TableDescriptor per table of the recipients and results tabs, for the
- * core table export (`x-table-export`, js/core/table-export/). Raw values:
- * shares as fractions, means unrounded, dates as ISO strings, the five
- * counts of a rating distribution as five columns, `null` where a figure is
- * missing. The ranking exports all rows, not only the ten shown. Texts are
- * the module's own, as in the tables.
+ * core table menu (`x-table-export`, js/core/table-export/). The tables of the
+ * evaluation come from domain/tables.js and can be linked; a link keeps the
+ * filter and the grouping the view has when it is created.
  */
+import { linkable } from '../../../core/table-link/linkable.js';
+import { findQuestion } from '../domain/conditions.js';
+import { optionText } from '../domain/labels.js';
+import { answersTable, surveyTables } from '../domain/tables.js';
 
 /**
  * @typedef {import('../../../core/table-export/descriptor.js').TableDescriptor} TableDescriptor
@@ -52,125 +54,53 @@ export const tableExportsView = () => ({
     };
   },
 
-  /** @returns {TableDescriptor|null} the response rate per recipient group */
+  /**
+   * A table of the evaluation as the view shows it, with its link.
+   * @param {keyof typeof surveyTables} table
+   * @param {{ questionId?: string, groupBy?: string|null }} [params] what the table depends on besides the filter
+   * @returns {TableDescriptor|null}
+   */
+  evaluationTable(table, params = {}) {
+    const { survey } = this.model;
+    const { results } = this;
+    const { filter } = results;
+    const option = filter && findQuestion(survey, filter.questionId).options.find((/** @type {any} */ o) => o.id === filter.optionId);
+    return linkable(surveyTables[table]({ survey, results, t: this.t }, /** @type {string} */ (params.questionId)), {
+      table,
+      params: { filter: filter ? { ...filter } : null, ...params },
+      ...(option ? { suffix: optionText(option, this.t) } : {}),
+    });
+  },
+
+  /** @returns {TableDescriptor|null} the response rate per recipient group, over all responses */
   rateGroupsTableExport() {
-    const groups = this.results.responseRate.groups;
-    if (!groups.length) return null;
-    return {
-      title: this.t('report.rateTitle'),
-      columns: [text(this.t('report.colGroup')), numeric(this.t('report.colSent')), numeric(this.t('report.colAnswered')), numeric(this.t('report.colRate'))],
-      rows: groups.map((g) => [g.group || this.t('report.groupNone'), num(g.sent), num(g.answered), num(g.rate)]),
-    };
+    const { survey } = this.model;
+    return linkable(surveyTables.rateGroups({ survey, results: this.results, t: this.t }), { table: 'rateGroups', params: {} });
   },
 
   /** @returns {TableDescriptor|null} every ranked rating row, best first */
-  rankingTableExport() {
-    const all = this.results.ratingRanking;
-    if (!all.length) return null;
-    return {
-      title: this.t('report.topTitle'),
-      columns: [text(this.t('report.colItem')), numeric(this.t('report.colN')), numeric(this.t('report.colMean')), numeric(this.t('report.colTop'))],
-      rows: all.map((r) => [r.text, num(r.n), num(r.mean), num(r.topShare)]),
-    };
-  },
+  rankingTableExport() { return this.evaluationTable('ranking'); },
 
   /** @returns {TableDescriptor|null} the Kano overview */
-  kanoOverviewTableExport() {
-    const all = this.results.kanoOverview;
-    if (!all.length) return null;
-    return {
-      title: this.t('report.kanoTitle'),
-      columns: [text(this.t('report.colItem')), text(this.t('report.colCategory')), numeric(this.t('report.colBetter')), numeric(this.t('report.colWorse'))],
-      rows: all.map((k) => [k.text, this.kanoCategory(k.category), num(k.cs), num(k.ds)]),
-    };
-  },
+  kanoOverviewTableExport() { return this.evaluationTable('kanoOverview'); },
 
   /**
-   * One question of the group comparison: a row per option or item, a
-   * column per group — shares of a choice, means of a rating, categories of
-   * a Kano question.
-   * @param {{ questionId: string, title: string }} part entry of `comparisonParts`
-   * @returns {TableDescriptor|null}
+   * @param {{ questionId: string }} part entry of `comparisonParts`
+   * @returns {TableDescriptor|null} one question of the group comparison
    */
   comparisonTableExport(part) {
-    const cmp = this.results.groupComparison;
-    const raw = cmp?.questions.find((/** @type {any} */ q) => q.questionId === part?.questionId);
-    if (!cmp || !raw) return null;
-    const groups = cmp.groups.map((/** @type {any} */ g) => g.text);
-    if (raw.type === 'rating') {
-      return {
-        title: part.title,
-        columns: [text(this.t('report.colItem')), ...groups.map(numeric), numeric(this.t('report.colMean'))],
-        rows: raw.rows.map((/** @type {any} */ row) => [row.text, ...row.cells.map((/** @type {any} */ c) => num(c.mean)), num(row.overall)]),
-      };
-    }
-    if (raw.type === 'kano') {
-      return {
-        title: part.title,
-        columns: [text(this.t('report.colItem')), ...groups.map(text)],
-        rows: raw.rows.map((/** @type {any} */ row) => [row.text, ...row.categories.map((/** @type {string|null} */ c) => (c ? this.kanoCategory(c) : null))]),
-      };
-    }
-    return {
-      title: part.title,
-      columns: [text(this.t('colOption')), ...groups.map(numeric)],
-      rows: raw.options.map((/** @type {any} */ o) => [o.text, ...o.shares.map(num)]),
-    };
+    return part ? this.evaluationTable('comparison', { groupBy: this.results.groupBy, questionId: part.questionId }) : null;
   },
 
-  /**
-   * A single or multiple choice: count and share per option, „Sonstiges“ last.
-   * @param {Block} b @returns {TableDescriptor|null}
-   */
-  choiceTableExport(b) {
-    if (!b) return null;
-    const s = b.stats;
-    const rows = s.options.map((/** @type {any} */ o) => [o.text, num(o.count), num(o.share)]);
-    if (this.hasOther(b)) rows.push([this.t('answerOther'), num(s.otherCount), s.n ? num(s.otherCount / s.n) : null]);
-    return {
-      title: b.title,
-      columns: [text(this.t('colOption')), numeric(this.t('colCount')), numeric(this.t('colShare'))],
-      rows,
-    };
-  },
+  /** @param {Block} b @returns {TableDescriptor|null} a single or multiple choice */
+  choiceTableExport(b) { return b ? this.evaluationTable('choice', { questionId: b.key }) : null; },
 
-  /**
-   * A rating matrix: n, mean, median, the counts of the values 1 to 5 and
-   * the „k. A.“ answers per item.
-   * @param {Block} b @returns {TableDescriptor|null}
-   */
-  ratingTableExport(b) {
-    if (!b) return null;
-    const dist = [1, 2, 3, 4, 5].map((value) => numeric(this.t('colDistValue', { value })));
-    return {
-      title: b.title,
-      columns: [
-        text(this.t('report.colItem')), numeric(this.t('report.colN')), numeric(this.t('report.colMean')),
-        numeric(this.t('report.colMedian')), ...dist, numeric(this.t('report.colNa')),
-      ],
-      rows: b.stats.rows.map((/** @type {any} */ r) => [r.text, num(r.n), num(r.mean), num(r.median), ...r.dist.map(num), num(r.na)]),
-    };
-  },
+  /** @param {Block} b @returns {TableDescriptor|null} a rating matrix */
+  ratingTableExport(b) { return b ? this.evaluationTable('rating', { questionId: b.key }) : null; },
 
-  /**
-   * A Kano question: category, Better, Worse, n and — when asked — the mean
-   * importance per item.
-   * @param {Block} b @returns {TableDescriptor|null}
-   */
-  kanoTableExport(b) {
-    if (!b) return null;
-    const importance = this.hasImportance(b);
-    return {
-      title: b.title,
-      columns: [
-        text(this.t('report.colItem')), text(this.t('report.colCategory')), numeric(this.t('report.colBetter')),
-        numeric(this.t('report.colWorse')), numeric(this.t('report.colN')),
-        ...(importance ? [numeric(this.t('report.colImportance'))] : []),
-      ],
-      rows: b.stats.rows.map((/** @type {any} */ r) => [
-        r.text, r.category ? this.kanoCategory(r.category) : null, num(r.cs), num(r.ds), num(r.n),
-        ...(importance ? [num(r.importanceMean)] : []),
-      ]),
-    };
-  },
+  /** @param {Block} b @returns {TableDescriptor|null} a Kano question */
+  kanoTableExport(b) { return b ? this.evaluationTable('kano', { questionId: b.key }) : null; },
+
+  /** @returns {TableDescriptor|null} all answers, one row per response */
+  answersTableExport() { return linkable(answersTable(this.model, this.t), { table: 'answers', params: {} }); },
 });

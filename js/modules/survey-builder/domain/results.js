@@ -193,13 +193,14 @@ export function activeGroupBy(survey, groupBy) {
  * @param {{ survey: object, recipients: ReadonlyArray<object>, responses: ReadonlyArray<object>,
  *   answeredRecipientIds: ReadonlyArray<string>, transfers: { vocTree: { responseKeys: ReadonlyArray<string> } },
  *   ui: { filter: { questionId: string, optionId: string }|null, groupBy: string|null } }} model
+ * @param {{ filter: { questionId: string, optionId: string }|null, groupBy: string|null }} [view] Vorgabe: Filter und Gruppierung des Models
  * @returns {SurveyResults}
  */
-export function resultsSnapshot(model) {
+export function resultsSnapshot(model, view = model.ui) {
   const survey = plain(model.survey);
   const all = legacyResponses(model);
-  const filter = activeFilter(survey, model.ui.filter);
-  const groupBy = activeGroupBy(survey, model.ui.groupBy);
+  const filter = activeFilter(survey, view.filter);
+  const groupBy = activeGroupBy(survey, view.groupBy);
   const responses = filterResponses(survey, all, filter);
   /** @type {QuestionStat[]} */
   const questions = [];

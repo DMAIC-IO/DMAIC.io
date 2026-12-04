@@ -290,52 +290,53 @@ export function groupComparison(survey, responses, groupByQuestionId) {
 
 /**
  * Columns for "Als Worksheet": one row per response.
+ * `key` stays the same when a text changes.
  * @param {object} survey
  * @param {object[]} responses
  * @param {Array<{id: string, name: string}>} recipients
  * @param {{responseId, submittedAt, recipient, other, functional, dysfunctional, importance, category, question}} strings
- * @returns {Array<{name: string, type: 'numeric'|'text', role: string, values: Array<number|string|null>}>}
+ * @returns {Array<{key: string, name: string, type: 'numeric'|'text', role: string, values: Array<number|string|null>}>}
  */
 export function worksheetColumns(survey, responses, recipients, strings) {
   const cols = [];
-  const add = (name, type, role, valueOf) => cols.push({ name, type, role, values: responses.map(valueOf) });
+  const add = (key, name, type, role, valueOf) => cols.push({ key, name, type, role, values: responses.map(valueOf) });
   const names = new Map(recipients.map((r) => [r.id, r.name]));
 
-  add(strings.responseId, 'text', ROLE.IDENTIFIER, (r) => r.id);
-  add(strings.submittedAt, 'text', ROLE.IDENTIFIER, (r) => r.submittedAt || null);
-  if (!survey.anonymous) add(strings.recipient, 'text', ROLE.CATEGORICAL, (r) => names.get(r.recipientId) || null);
+  add('responseId', strings.responseId, 'text', ROLE.IDENTIFIER, (r) => r.id);
+  add('submittedAt', strings.submittedAt, 'text', ROLE.IDENTIFIER, (r) => r.submittedAt || null);
+  if (!survey.anonymous) add('recipient', strings.recipient, 'text', ROLE.CATEGORICAL, (r) => names.get(r.recipientId) || null);
 
   documentOrder(survey).forEach(({ question: q }, index) => {
     const label = q.text.trim() || `${strings.question} ${index + 1}`;
     // Value of one column for one response; null when the question was hidden.
-    const col = (name, type, role, pick) => add(name, type, role,
+    const col = (part, name, type, role, pick) => add(part ? `${q.id}:${part}` : q.id, name, type, role,
       (r) => (isVisible(q, r.answers, survey) ? pick(r.answers?.[q.id]) : null));
 
     if (q.type === 'single') {
       const text = new Map(q.options.map((o) => [o.id, o.text]));
-      col(label, 'text', ROLE.CATEGORICAL, (a) => (typeof a === 'string' ? text.get(a) ?? null : (a?.other || null)));
+      col('', label, 'text', ROLE.CATEGORICAL, (a) => (typeof a === 'string' ? text.get(a) ?? null : (a?.other || null)));
     } else if (q.type === 'multi') {
       for (const o of q.options) {
-        col(`${label}: ${o.text}`, 'numeric', ROLE.CATEGORICAL, (a) => (Array.isArray(a?.ids) && a.ids.includes(o.id) ? 1 : 0));
+        col(o.id, `${label}: ${o.text}`, 'numeric', ROLE.CATEGORICAL, (a) => (Array.isArray(a?.ids) && a.ids.includes(o.id) ? 1 : 0));
       }
-      if (q.other) col(`${label}: ${strings.other}`, 'text', ROLE.FREE_TEXT, (a) => a?.other || null);
+      if (q.other) col(':other', `${label}: ${strings.other}`, 'text', ROLE.FREE_TEXT, (a) => a?.other || null);
     } else if (q.type === 'rating') {
       for (const row of q.rows) {
-        col(`${label}: ${row.text}`, 'numeric', ROLE.ORDINAL, (a) => (Number.isInteger(a?.[row.id]) ? a[row.id] : null));
+        col(row.id, `${label}: ${row.text}`, 'numeric', ROLE.ORDINAL, (a) => (Number.isInteger(a?.[row.id]) ? a[row.id] : null));
       }
     } else if (q.type === 'kano') {
       for (const row of q.rows) {
         const cell = (a) => a?.[row.id] || {};
-        col(`${label}: ${row.text} (${strings.functional})`, 'numeric', ROLE.ORDINAL, (a) => cell(a).f ?? null);
-        col(`${label}: ${row.text} (${strings.dysfunctional})`, 'numeric', ROLE.ORDINAL, (a) => cell(a).d ?? null);
-        if (q.importance) col(`${label}: ${row.text} (${strings.importance})`, 'numeric', ROLE.ORDINAL, (a) => cell(a).w ?? null);
-        col(`${label}: ${row.text} (${strings.category})`, 'text', ROLE.CATEGORICAL, (a) => {
+        col(`${row.id}:f`, `${label}: ${row.text} (${strings.functional})`, 'numeric', ROLE.ORDINAL, (a) => cell(a).f ?? null);
+        col(`${row.id}:d`, `${label}: ${row.text} (${strings.dysfunctional})`, 'numeric', ROLE.ORDINAL, (a) => cell(a).d ?? null);
+        if (q.importance) col(`${row.id}:w`, `${label}: ${row.text} (${strings.importance})`, 'numeric', ROLE.ORDINAL, (a) => cell(a).w ?? null);
+        col(`${row.id}:c`, `${label}: ${row.text} (${strings.category})`, 'text', ROLE.CATEGORICAL, (a) => {
           const { f, d } = cell(a);
           return Number.isInteger(f) && Number.isInteger(d) ? classify(f, d) : null;
         });
       }
     } else if (q.type === 'text') {
-      col(label, 'text', ROLE.FREE_TEXT, (a) => (typeof a === 'string' && a.trim() ? a : null));
+      col('', label, 'text', ROLE.FREE_TEXT, (a) => (typeof a === 'string' && a.trim() ? a : null));
     }
   });
   return cols;

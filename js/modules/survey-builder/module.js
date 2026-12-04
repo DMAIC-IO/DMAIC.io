@@ -12,4 +12,5 @@ export default {
   },
   uses: ['kano', 'voc-ctx-tree', 'worksheet'],
   load: () => import('./viewmodel/viewmodel.js'),
+  tables: () => import('./domain/tables.js'),
 };

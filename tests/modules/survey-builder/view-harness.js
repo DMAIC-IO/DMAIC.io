@@ -49,8 +49,8 @@ function tr(key, params) {
 /** German text of the module. @param {string} key @param {object} [params] @returns {string} */
 export const de = (key, params) => tr(key, params);
 
-/** @param {string} key help key without `modules.survey-builder.` @returns {any} the context help entry */
-export const helpEntry = (key) => at(HELP, key);
+/** @param {string} key help key without `modules.survey-builder.` @returns {any} the help entry; the app merges both files */
+export const helpEntry = (key) => at(HELP, key) ?? at(UI, key);
 
 /** @param {string} file under resources/ @returns {string} */
 const resourceUrl = (file) => new URL(`../../../js/modules/${ID}/resources/${file}`, import.meta.url).href;

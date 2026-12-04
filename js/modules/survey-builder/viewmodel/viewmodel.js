@@ -23,11 +23,11 @@ import { worksheetWrite, commitWorksheetWrite, completeStack, WriteError } from 
 import { requireKnownId } from '../../../core/agent/agent-argcheck.js';
 import { findQuestion } from '../domain/conditions.js';
 import { legacyResponses } from '../domain/answers.js';
-import { worksheetColumnsFor } from '../domain/handover/worksheet.js';
+import { worksheetColumnsFor, worksheetStrings } from '../domain/handover/worksheet.js';
 import { vocStack, openTexts } from '../domain/handover/voc.js';
 import { kanoOwnEntries, kanoStack } from '../domain/handover/kano.js';
 import {
-  WS_KEYS, KANO_FIELDS, HTML_TYPE, plain, buildFile, failure, send, resultOf, kanoQuestionIds, snapshot, titleOf,
+  KANO_FIELDS, HTML_TYPE, plain, buildFile, failure, send, resultOf, kanoQuestionIds, snapshot, titleOf,
 } from './tasks.js';
 import { reportDocument, reportFileName } from './report.js';
 import { outlineView } from './outline.js';
@@ -110,7 +110,7 @@ export default createModule({
         const services = this._ui.services;
         const data = snapshot(this.model);
         const failed = this.t('handoverFailed');
-        const strings = /** @type {any} */ (Object.fromEntries(WS_KEYS.map((k) => [k, this.t(`ws.${k}`)])));
+        const strings = worksheetStrings((k) => this.t(k));
         let plan;
         try {
           let write = worksheetWrite().newWorksheet({ name: titleOf(data, (k) => this.t(k)), fitRows: true });
