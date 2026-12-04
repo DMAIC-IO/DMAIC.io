@@ -240,7 +240,7 @@
                 </div></td>
                 <template x-for="e in model.experts" :key="e.id">
                   <td class="ishikawa__col-expert">
-                    <input type="number" class="field field--sm ishikawa__rating-input" min="0" max="9"
+                    <input type="number" class="field field--sm ishikawa__rating-input" :min="ratingRange.min" :max="ratingRange.max"
                            :class="ratingClass(vr.row.ratings[e.id])"
                            :value="ratingVal(vr.row, e.id)" placeholder="–"
                            :data-rating-row="vr.row.id" :data-rating-exp="e.id"

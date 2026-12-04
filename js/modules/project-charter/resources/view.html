@@ -62,7 +62,7 @@
                   </td>
                   <td class="pc__col-zeg">
                     <div class="pc__zeg-wrap" :class="zegClass(g)">
-                      <input class="field field--sm field--ghost pc__zeg-input" type="number" min="0" max="100" data-field="achievementLevel" data-help-key=""
+                      <input class="field field--sm field--ghost pc__zeg-input" type="number" data-field="achievementLevel" data-help-key=""
                         :aria-label="t('goalAchievementFull')" :title="t('goalAchievementTooltip')"
                         @change="clampLevel($event)" x-field="g.achievementLevel">
                       <div class="pc__zeg-bar-track">
@@ -257,7 +257,7 @@
       <div class="field-group field-group--inline">
         <label class="pc__form-label" data-help-key="modules.project-charter.actions.updateOrgNode.params.borderWidth" x-text="t('editor.borderWidth')"></label>
         <div class="pc__width-field">
-          <input type="number" class="field field--num" data-field="borderWidth" data-help-key="" min="0" max="8" step="1" x-param="borderWidth" :aria-label="t('editor.borderWidth')">
+          <input type="number" class="field field--num" data-field="borderWidth" data-help-key="" x-param="borderWidth" :aria-label="t('editor.borderWidth')">
           <span class="pc__inherit-hint" data-field="borderWidth-hint" x-show="inheritsWidth(form.borderWidth)" x-text="inheritLabel('nodeBorderWidth')"></span>
         </div>
       </div>

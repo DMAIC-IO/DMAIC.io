@@ -2,8 +2,15 @@
  * Unit tests for contour-plot domain/formula.js — the whitelisted custom-formula scope
  * (evalFormula) and validation (validateFormula) over the expression engine.
  */
-import { suite, test, assertEqual, assertAlmostEqual } from '../../test-utils.js';
+import { suite, test, assertEqual, assertAlmostEqual, assertThrows } from '../../test-utils.js';
 import { evalFormula, validateFormula } from '../../../js/modules/contour-plot/domain/formula.js';
+
+suite('contour-plot formula — unexpected errors', () => {
+  test('only an error of the expression counts as "no value"', () => {
+    assertThrows(() => evalFormula(/** @type {any} */ (null), 1, 1), /null/);
+    assertThrows(() => validateFormula(/** @type {any} */ (null)), /null/);
+  });
+});
 
 suite('contour-plot formula — evalFormula', () => {
   test('arithmetic x+y', () => assertEqual(evalFormula('x+y', 2, 3), 5));

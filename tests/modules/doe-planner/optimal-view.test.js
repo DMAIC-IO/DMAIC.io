@@ -104,11 +104,14 @@ suite('doe-planner optimal: runs and terms', () => {
     assertEqual(h.vm().model.options.optimalRuns, 12);
     assertEqual(h.$('.doe__optimal-hint').textContent, de('optimalMinRuns', { min: h.vm().optimalMinNew }));
     assertEqual(h.$('.doe__optimal-info').textContent, de('optimalInfo_dopt'));
-    typeIn(input, 'abc');
-    await settle();
-    assertEqual(h.vm().model.options.optimalRuns, 12);
-    assertEqual(input.getAttribute('aria-invalid'), 'true');
-    assertEqual(input.value, '12');
+    for (const invalid of ['abc', '', '-1', '9,5']) {
+      typeIn(input, '12');
+      typeIn(input, invalid);
+      await settle();
+      assertEqual(h.vm().model.options.optimalRuns, 12, invalid);
+      assertEqual(input.getAttribute('aria-invalid'), 'true', invalid);
+      assertEqual(input.value, '12', invalid);
+    }
   });
 
   test('a run count below the minimum is raised to the minimum, as before', async () => {

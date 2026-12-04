@@ -15,7 +15,7 @@
 import { userError } from '../../../core/user-error.js';
 import { createModule } from '../../../core/template-module.js';
 import { asyncTask } from '../../../core/async-task.js';
-import { command, map, text, cell, object, number, setFields } from '../../../core/model.js';
+import { checkValue, command, map, text, cell, object, number, setFields } from '../../../core/model.js';
 import { markRejection, clearRejection } from '../../../core/param-input.js';
 import { formatNumber, parseNumber, roundTo } from '../../../core/number-format.js';
 import { requireEnum } from '../../../core/validate.js';
@@ -72,13 +72,17 @@ function throwIfAborted(signal) {
 }
 
 /**
- * Eine Prozenteingabe als Anteil in (0; 1); `null`, wenn sie nicht gilt.
- * @param {string} raw @returns {number|null}
+ * Eine Prozenteingabe als Anteil im Bereich des Feldes; `null`, wenn sie nicht gilt.
+ * @param {'confLevel'|'alpha'} field @param {string} raw @returns {number|null}
  */
-function percentToFraction(raw) {
+function percentToFraction(field, raw) {
   const v = parseNumber(String(raw).replace('%', '').trim());
-  if (typeof v !== 'number' || !Number.isFinite(v) || v <= 0 || v >= 100) return null;
-  return roundTo(v / 100, 8);
+  if (typeof v !== 'number' || !Number.isFinite(v)) return null;
+  try {
+    return checkValue(State.schema.fields[field], field, roundTo(v / 100, 8));
+  } catch {
+    return null;
+  }
 }
 
 export default createModule({
@@ -365,7 +369,7 @@ export default createModule({
        */
       commitPercent(field, event) {
         const el = /** @type {HTMLInputElement} */ (event.target);
-        const v = percentToFraction(el.value);
+        const v = percentToFraction(field, el.value);
         const shown = () => (field === 'confLevel' ? this.confDisplay : this.alphaDisplay);
         if (v === null) {
           markRejection(el, this.t('confRejected'));

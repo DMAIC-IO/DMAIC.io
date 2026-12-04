@@ -12,6 +12,10 @@
 import { ordered, subtreeIds, depthOf, effCat, numbering } from '../domain/tree.js';
 import { scoreOf, paretoItems } from '../domain/scores.js';
 import { CAT_KEYS } from '../domain/constants.js';
+import { State } from '../domain/model.js';
+
+/** Bereich einer Bewertung aus dem Schema. */
+const RATING = /** @type {{ min: number, max: number }} */ (State.schema.fields.rows.item.shape.ratings.value);
 
 /** Tiefste Stufe der Tiefenklassen im CSS (`ishikawa__depth-<n>`). */
 const MAX_DEPTH_CLASS = 3;
@@ -278,20 +282,23 @@ export const causesView = (ctx) => {
     /** Farbklasse einer Bewertung; ohne Bewertung leer. @param {number|undefined|null} v @returns {string} */
     ratingClass(v) { return typeof v === 'number' ? `ishikawa__rating--${v}` : ''; },
 
+    /** Bereich des Bewertungsfelds. @returns {{ min: number, max: number }} */
+    get ratingRange() { return RATING; },
+
     /** Nur Ziffern im Bewertungsfeld. @param {KeyboardEvent} $event */
     ratingKeydown($event) {
       if (['e', 'E', '+', '-', '.', ','].includes($event.key)) $event.preventDefault();
     },
 
     /**
-     * Getippte Bewertung übernehmen: auf 0–9 begrenzt, leer oder keine Zahl
+     * Getippte Bewertung übernehmen: auf den Bereich des Schemas begrenzt, leer oder keine Zahl
      * löscht sie; das Feld zeigt danach den gespeicherten Wert.
      * @param {number} rowId @param {number} expertId @param {Event} $event
      */
     ratingChanged(rowId, expertId, $event) {
       const input = /** @type {HTMLInputElement} */ ($event.target);
       const n = parseInt(input.value, 10);
-      const value = Number.isNaN(n) ? null : Math.max(0, Math.min(9, n));
+      const value = Number.isNaN(n) ? null : Math.max(RATING.min, Math.min(RATING.max, n));
       this.model.setRating({ rowId: /** @type {any} */ (rowId), expertId: /** @type {any} */ (expertId), value });
       input.value = String(value ?? '');
     },
@@ -300,7 +307,7 @@ export const causesView = (ctx) => {
     scoreClass(score) { return `ishikawa__score-${scoreLevel(score)}`; },
 
     /** Balken unter dem Score: Stufe und Breite in Prozent. @param {number} score @returns {{ level: string, pct: number }} */
-    scoreBar(score) { return { level: scoreLevel(score), pct: score / 9 * 100 }; },
+    scoreBar(score) { return { level: scoreLevel(score), pct: score / RATING.max * 100 }; },
 
     /** Klasse des Score-Balkens. @param {number} score @returns {string} */
     scoreBarClass(score) { return `ishikawa__score-bar--${scoreLevel(score)}`; },

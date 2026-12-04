@@ -1,4 +1,4 @@
-import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../test-utils.js';
+import { suite, test, assertEqual, assertDeepEqual, assertTrue, assertThrows } from '../test-utils.js';
 import { State } from '../../js/modules/attribute-control-chart/domain/model.js';
 import {
   analyzeState, uniqueViolations, signalIndices, baselineEndOf, resultOf, pointsOf,
@@ -37,6 +37,11 @@ suite('Attribute CC analysis — analyzeState', () => {
     assertEqual(a.valid, 3);
     assertEqual(a.n, null);
     assertEqual(analyzeState(State.fromJSON({ chartTypeId: 'c', defectsRef: D_REF }), reader({ d: [3] })), null);
+  });
+
+  test('an unexpected error is not "nothing to calculate": it is thrown', () => {
+    // n = 0 cannot be stored (schema); reaching the engine with it is a bug.
+    assertThrows(() => analyzeState({ ...base, chartTypeId: 'np', constantN: 0 }, reader({ d: [1, 2, 3] })), /n \(constant subgroup size\)/);
   });
 
   test('a point beyond the limits is a violation (rule 1)', () => {

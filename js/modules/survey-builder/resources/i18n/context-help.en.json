@@ -503,6 +503,24 @@
       "importanceMean": "The mean importance from 1 to 9.",
       "importanceN": "How many answers carry an importance."
     },
+    "StatRow": {
+      "id": "The id of the row.",
+      "text": "The rated row.",
+      "n": "How many responses count for the row.",
+      "mean": "The mean rating from 1 to 5.",
+      "median": "The median rating.",
+      "dist": "How often each level from 1 to 5 was chosen.",
+      "na": "How often no answer was chosen.",
+      "topShare": "Share of ratings 4 and 5.",
+      "counts": "How many answers fall into each Kano category M, O, A, I, R and Q.",
+      "unanswered": "How many answers could not be classified.",
+      "category": "The Kano category of the row, determined from the answer pairs.",
+      "tie": "Whether several categories are equally frequent.",
+      "cs": "Satisfaction coefficient: how much the feature delights when present, from 0 to 1.",
+      "ds": "Dissatisfaction coefficient: how much its absence annoys; the larger the magnitude, the stronger.",
+      "importanceMean": "The mean importance from 1 to 9.",
+      "importanceN": "How many answers carry an importance."
+    },
     "TextEntry": {
       "responseId": "The response the text comes from.",
       "recipientId": "The recipient, if known.",

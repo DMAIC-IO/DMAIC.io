@@ -277,7 +277,7 @@ suite('ishikawa experiments: Experimente', () => {
     h.$('[data-xp-del="1"]').click();
     await settle();
     assertEqual(h.confirms.length, 1);
-    assertEqual(h.confirms[0].message, 'modules.ishikawa.delExperimentConfirm{"name":"A"}');
+    assertEqual(h.confirms[0].message, 'modules.ishikawa.confirm.removeExperiment{"name":"A"}');
     assertEqual(h.vm().model.experiments.length, 2);
     h.dialog.answer = true;
     h.$('[data-xp-del="1"]').click();
@@ -334,7 +334,7 @@ suite('ishikawa experiments: Fakten', () => {
     assertDeepEqual(h.$$('#ishikawa-fact-owner-list-ish-1 option').map((o) => o.value), ['Anna Schmidt', 'Bo']);
     h.$('[data-fact-del="1"]').click();
     await settle();
-    assertEqual(h.confirms[0].message, 'modules.ishikawa.delFactConfirm{"name":"Stau"}');
+    assertEqual(h.confirms[0].message, 'modules.ishikawa.confirm.removeFact{"name":"Stau"}');
     assertEqual(h.vm().model.facts.length, 0);
   });
 

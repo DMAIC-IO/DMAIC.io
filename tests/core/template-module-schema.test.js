@@ -512,6 +512,25 @@ async function mountStateful(Model, saved, events = []) {
   return { mod, container, data: () => Alpine.$data(container.querySelector('[x-data]')) };
 }
 
+suite('createModule: two instances of one module', () => {
+  test('each returns its own state, also after loadExample', async () => {
+    // Like ModuleRegistry.instantiate: an instance is a copy of the module object.
+    const base = createModule({ config: { id: 'schema-two', engine: 'alpine', phase: 'define' }, Model: Ctx, data: () => ({}) });
+    const [a, b] = ['a', 'b'].map((id) => {
+      const inst = { ...base };
+      inst._context = { ...ctxContext([]), instanceId: id };
+      return inst;
+    });
+    a.setState({ title: 'one' });
+    b.setState({ title: 'two' });
+    assertEqual(a.getState().title, 'one');
+    assertEqual(b.getState().title, 'two');
+    await a.loadExample({ meta: { id: 'ex' }, data: { title: 'example' } });
+    assertEqual(a.getState().title, 'example');
+    assertEqual(b.getState().title, 'two');
+  });
+});
+
 suite('createModule: Laden mit Kontext, genau einmal', () => {
   test('setState lädt mit Kontext und genau einmal', async () => {
     const { mod, data } = await mountStateful(Ctx, { title: 'abc' });

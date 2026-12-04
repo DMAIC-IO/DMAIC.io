@@ -332,12 +332,12 @@ suite('ishikawa causes: Baum', () => {
     assertEqual(h.vm().model.rows.find((r) => r.id === 9).name, 'Ofen (Kopie)');
   });
 
-  test('Löschen fragt mit delRowConfirmWithSubs, danach ist der Teilbaum weg', async () => {
+  test('Löschen fragt mit confirm.removeRowWithSubs, danach ist der Teilbaum weg', async () => {
     const h = await mount(tree({ experiments: [] }));
     h.vm().state.collapsed = [2];
     h.$('[data-del-row="1"]').click();
     await until(() => h.vm().model.rows.length === 2);
-    assertTrue(h.confirms[0].message.startsWith('modules.ishikawa.delRowConfirmWithSubs'), h.confirms[0].message);
+    assertTrue(h.confirms[0].message.startsWith('modules.ishikawa.confirm.removeRowWithSubs'), h.confirms[0].message);
     assertDeepEqual(ids(h), [4, 5]);
     assertDeepEqual([...h.vm().state.collapsed], []);
   });
@@ -407,6 +407,7 @@ suite('ishikawa causes: Bewertungen', () => {
   test('Eingabe begrenzt auf 0–9, leer löscht; Klasse der Stufe am Feld', async () => {
     const h = await mount(tree());
     const cell = h.$('[data-rating-row="5"][data-rating-exp="1"]');
+    assertEqual(`${cell.min}–${cell.max}`, '0–9', 'range of the schema');
     cell.value = '12';
     cell.dispatchEvent(new Event('change', { bubbles: true }));
     await settle();

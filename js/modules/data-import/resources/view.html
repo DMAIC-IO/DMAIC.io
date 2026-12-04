@@ -73,7 +73,7 @@
         <template x-if="shows('options.csv.skipRows')">
           <label class="data-import__option">
             <span class="data-import__option-label" data-help-key="modules.data-import.fields.options.csv.skipRows.help" x-text="t('csv_skipRows')"></span>
-            <input type="number" min="0" step="1" data-csv-opt="skipRows" class="data-import__num-input" data-help-key=""
+            <input type="number" data-csv-opt="skipRows" class="data-import__num-input" data-help-key=""
               x-field="model.options.csv.skipRows">
           </label>
         </template>

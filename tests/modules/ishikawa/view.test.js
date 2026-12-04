@@ -251,7 +251,7 @@ suite('ishikawa view: Gerüst, Reiter, Problem', () => {
     h.$('.ishikawa__img-gallery--in .ishikawa__img-del').click();
     await until(() => h.vm().model.images.inScope.length === 0);
     assertEqual(h.confirms.length, 1);
-    assertTrue(JSON.stringify(h.confirms[0]).includes('delImageConfirm'), JSON.stringify(h.confirms[0]));
+    assertTrue(JSON.stringify(h.confirms[0]).includes('confirm.removeImage'), JSON.stringify(h.confirms[0]));
     assertEqual(h.vm().model.images.inScope.length, 0);
     assertDeepEqual(h.notes.filter(([, type]) => type === 'error'), []);
   });

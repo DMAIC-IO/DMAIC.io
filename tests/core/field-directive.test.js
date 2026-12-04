@@ -78,6 +78,21 @@ suite('x-field — Attribute aus dem Schema', () => {
     assertEqual(el.type, 'range');
   });
 
+  test('type="number"/"range": min and max come from the schema, a literal stays', () => {
+    const bounds = (type, spec, attrs = {}) => {
+      const el = document.createElement('input');
+      for (const [k, v] of Object.entries({ type, ...attrs })) el.setAttribute(k, v);
+      applyAttributes(el, spec);
+      return [el.getAttribute('min'), el.getAttribute('max')];
+    };
+    const { alpha, beta, count } = M.schema.fields;
+    assertDeepEqual(bounds('number', beta), ['0', '10']);
+    assertDeepEqual(bounds('range', beta), ['0', '10']);
+    assertDeepEqual(bounds('number', count), ['1', null]);
+    assertDeepEqual(bounds('number', alpha), [null, null], 'an exclusive bound has no attribute');
+    assertDeepEqual(bounds('range', beta, { max: '5' }), ['0', '5'], 'a narrower control keeps its own end');
+  });
+
   test('data-help-key aus dem Feldnamen, vorhandener bleibt', async () => {
     const { els } = await mount();
     assertEqual(els.alpha.getAttribute('data-help-key'), 'modules.ft.fields.alpha.help');

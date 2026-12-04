@@ -60,8 +60,9 @@ function numericColumn(readColumn, ref) {
  * @param {{ chartTypeId: string, defectsRef: object|null, sizeRef: object|null, constantN: number, baselineCount: number|null, enabledRules: readonly number[] }} state
  * @param {(ref: object) => any[]} readColumn - raw worksheet column values
  * @returns {Analysis|null}
- *   null without a defects column, without a size column (p, u), with fewer
- *   than two usable points or when the computation throws (logged)
+ *   null without a defects column, without a size column (p, u) or with
+ *   fewer than two usable points
+ * @throws {Error} when the engine fails; the derived field then reads `{ error }`
  */
 export function analyzeState(state, readColumn) {
   if (!state.defectsRef) return null;
@@ -73,37 +74,32 @@ export function analyzeState(state, readColumn) {
   const baselineEnd = state.baselineCount;
 
   let result, n, valid;
-  try {
-    if (typeId === 'p' || typeId === 'u') {
-      if (!state.sizeRef) return null;
-      const sizesRaw = numericColumn(readColumn, state.sizeRef);
-      const pairs = [];
-      const len = Math.min(defectsRaw.length, sizesRaw.length);
-      for (let i = 0; i < len; i++) {
-        if (defectsRaw[i] != null && sizesRaw[i] != null && sizesRaw[i] > 0) pairs.push([defectsRaw[i], sizesRaw[i]]);
-      }
-      if (pairs.length < 2) return null;
-      const defects = pairs.map(p => p[0]);
-      const sizes = pairs.map(p => p[1]);
-      result = ct.compute({ defects, n: sizes, baselineEnd });
-      n = sizes;
-      valid = pairs.length;
-    } else if (typeId === 'np') {
-      const defects = defectsRaw.filter(v => v != null);
-      if (defects.length < 2) return null;
-      result = ct.compute({ defects, n: state.constantN, baselineEnd });
-      n = result.n;
-      valid = defects.length;
-    } else { // c
-      const defects = defectsRaw.filter(v => v != null);
-      if (defects.length < 2) return null;
-      result = ct.compute({ defects, baselineEnd });
-      n = null;
-      valid = defects.length;
+  if (typeId === 'p' || typeId === 'u') {
+    if (!state.sizeRef) return null;
+    const sizesRaw = numericColumn(readColumn, state.sizeRef);
+    const pairs = [];
+    const len = Math.min(defectsRaw.length, sizesRaw.length);
+    for (let i = 0; i < len; i++) {
+      if (defectsRaw[i] != null && sizesRaw[i] != null && sizesRaw[i] > 0) pairs.push([defectsRaw[i], sizesRaw[i]]);
     }
-  } catch (err) {
-    console.error('attribute-control-chart compute error', err);
-    return null;
+    if (pairs.length < 2) return null;
+    const defects = pairs.map(p => p[0]);
+    const sizes = pairs.map(p => p[1]);
+    result = ct.compute({ defects, n: sizes, baselineEnd });
+    n = sizes;
+    valid = pairs.length;
+  } else if (typeId === 'np') {
+    const defects = defectsRaw.filter(v => v != null);
+    if (defects.length < 2) return null;
+    result = ct.compute({ defects, n: state.constantN, baselineEnd });
+    n = result.n;
+    valid = defects.length;
+  } else { // c
+    const defects = defectsRaw.filter(v => v != null);
+    if (defects.length < 2) return null;
+    result = ct.compute({ defects, baselineEnd });
+    n = null;
+    valid = defects.length;
   }
 
   const violations = evaluateAttributeRules(

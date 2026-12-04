@@ -21152,9 +21152,89 @@ export const AGENT_REGISTRY = {
                 }
               },
               "rows": {
-                "type": "Array<RatingStatRow|KanoStatRow>",
+                "type": "StatRow[]",
                 "help": "Zeilen (rating, kano)",
-                "optional": true
+                "optional": true,
+                "keysOf": "StatRow",
+                "keys": {
+                  "id": {
+                    "type": "string",
+                    "help": "Id der Zeile"
+                  },
+                  "text": {
+                    "type": "string",
+                    "help": "Text der Zeile"
+                  },
+                  "n": {
+                    "type": "number",
+                    "help": "Antworten mit einer Bewertung von 1 bis 5"
+                  },
+                  "mean": {
+                    "type": "number|null",
+                    "help": "Mittelwert",
+                    "optional": true
+                  },
+                  "median": {
+                    "type": "number|null",
+                    "help": "Median",
+                    "optional": true
+                  },
+                  "dist": {
+                    "type": "number[]",
+                    "help": "Häufigkeit der Stufen 1 bis 5",
+                    "optional": true
+                  },
+                  "na": {
+                    "type": "number",
+                    "help": "Antworten mit keine Angabe",
+                    "optional": true
+                  },
+                  "topShare": {
+                    "type": "number|null",
+                    "help": "Anteil der Bewertungen 4 und 5",
+                    "optional": true
+                  },
+                  "counts": {
+                    "type": "Record<string, number>",
+                    "help": "Antworten je Kano-Kategorie M, O, A, I, R, Q",
+                    "optional": true
+                  },
+                  "unanswered": {
+                    "type": "number",
+                    "help": "Antworten ohne Einordnung",
+                    "optional": true
+                  },
+                  "category": {
+                    "type": "string|null",
+                    "help": "häufigste Kategorie",
+                    "optional": true
+                  },
+                  "tie": {
+                    "type": "boolean",
+                    "help": "ob mehrere Kategorien gleich häufig sind",
+                    "optional": true
+                  },
+                  "cs": {
+                    "type": "number|null",
+                    "help": "Zufriedenheitskoeffizient von 0 bis 1",
+                    "optional": true
+                  },
+                  "ds": {
+                    "type": "number|null",
+                    "help": "Unzufriedenheitskoeffizient von -1 bis 0",
+                    "optional": true
+                  },
+                  "importanceMean": {
+                    "type": "number|null",
+                    "help": "mittlere Wichtigkeit von 1 bis 9",
+                    "optional": true
+                  },
+                  "importanceN": {
+                    "type": "number",
+                    "help": "Antworten mit Wichtigkeit",
+                    "optional": true
+                  }
+                }
               },
               "answers": {
                 "type": "TextEntry[]",

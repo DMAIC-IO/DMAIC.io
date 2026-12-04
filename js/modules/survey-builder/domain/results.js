@@ -35,7 +35,7 @@ import { legacyResponses } from './answers.js';
  */
 
 /**
- * Eine Bewertungszeile. Sätze unter `types.RatingStatRow.<name>`.
+ * Eine Bewertungszeile. Sätze unter `types.StatRow.<name>`.
  *
  * @typedef {object} RatingStatRow
  * @property {string} id  Id der Zeile
@@ -49,7 +49,7 @@ import { legacyResponses } from './answers.js';
  */
 
 /**
- * Eine Kano-Zeile. Sätze unter `types.KanoStatRow.<name>`.
+ * Eine Kano-Zeile. Sätze unter `types.StatRow.<name>`.
  *
  * @typedef {object} KanoStatRow
  * @property {string} id  Id der Zeile
@@ -75,6 +75,11 @@ import { legacyResponses } from './answers.js';
  */
 
 /**
+ * Eine Zeile einer Bewertungs- oder Kano-Frage.
+ * @typedef {RatingStatRow|KanoStatRow} StatRow
+ */
+
+/**
  * Kennzahlen einer Frage unter dem aktiven Filter. Welche Teile vorkommen,
  * hängt vom Typ ab. Sätze unter `types.QuestionStat.<name>`.
  *
@@ -86,7 +91,7 @@ import { legacyResponses } from './answers.js';
  * @property {OptionStat[]} [options]  Optionen mit Häufigkeit (single, multi)
  * @property {number} [otherCount]  Antworten mit Sonstige-Text (single, multi)
  * @property {TextEntry[]} [otherTexts]  die Sonstige-Texte (single, multi)
- * @property {Array<RatingStatRow|KanoStatRow>} [rows]  Zeilen (rating, kano)
+ * @property {StatRow[]} [rows]  Zeilen (rating, kano)
  * @property {TextEntry[]} [answers]  die Freitexte (text)
  */
 

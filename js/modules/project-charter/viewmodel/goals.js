@@ -8,18 +8,22 @@
  */
 import { parseNumber } from '../../../core/number-format.js';
 import { zegLevel, isDateInPast } from '../domain/goals.js';
+import { State } from '../domain/model.js';
+
+/** Bereich der Zielerreichung aus dem Schema. */
+const LEVEL = /** @type {{ min: number, max: number }} */ (State.schema.fields.goals.item.shape.achievementLevel);
 
 /** @typedef {import('../domain/model.types.js').StateModel['goals'][number]} Goal */
 
 /**
- * Wert eines Eingabefelds als Zielerreichung: ganze Zahl in 0..100; was keine
+ * Wert eines Eingabefelds als Zielerreichung: ganze Zahl im Bereich des Schemas; was keine
  * Zahl ist, wird 0.
  * @param {string} raw @returns {number}
  */
 function clampPercent(raw) {
   const n = parseNumber(raw);
   const v = typeof n === 'number' && Number.isFinite(n) ? Math.trunc(n) : 0;
-  return Math.max(0, Math.min(100, v));
+  return Math.max(LEVEL.min, Math.min(LEVEL.max, v));
 }
 
 /** @type {import('./state.types.js').ProjectCharterViewFn} */

@@ -92,7 +92,7 @@ suite('survey-builder commands — sections', () => {
 
   test('removeSection asks with the number of questions, an empty section without asking', () => {
     const m = load(MIXED);
-    assertDeepEqual(confirmOf(m, 'removeSection', { sectionId: 's2' }), { key: 'confirmSectionDelete', params: { count: 4 } });
+    assertDeepEqual(confirmOf(m, 'removeSection', { sectionId: 's2' }), { key: 'confirm.removeSection', params: { count: 4 } });
     const id = m.addSection();
     assertEqual(confirmOf(m, 'removeSection', { sectionId: id }), null);
   });
@@ -135,8 +135,8 @@ suite('survey-builder commands — questions', () => {
 
   test('removeQuestion asks only when responses answered it', () => {
     const m = load(MIXED);
-    assertDeepEqual(confirmOf(m, 'removeQuestion', { questionId: 'q3' }), { key: 'confirmDeleteAffected', params: { count: 3 } });
-    assertDeepEqual(confirmOf(m, 'removeQuestion', { questionId: 'q4' }), { key: 'confirmDeleteAffected', params: { count: 2 } });
+    assertDeepEqual(confirmOf(m, 'removeQuestion', { questionId: 'q3' }), { key: 'confirm.removeWithAnswers', params: { count: 3 } });
+    assertDeepEqual(confirmOf(m, 'removeQuestion', { questionId: 'q4' }), { key: 'confirm.removeWithAnswers', params: { count: 2 } });
     assertEqual(confirmOf(m, 'removeQuestion', { questionId: 'q6' }), null);
   });
 
@@ -182,7 +182,7 @@ suite('survey-builder commands — questions', () => {
 
   test('changeQuestionType asks only when responses answered it', () => {
     const m = load(MIXED);
-    assertDeepEqual(confirmOf(m, 'changeQuestionType', { questionId: 'q5', type: 'info' }), { key: 'confirmChangeType', params: { count: 1 } });
+    assertDeepEqual(confirmOf(m, 'changeQuestionType', { questionId: 'q5', type: 'info' }), { key: 'confirm.changeQuestionType', params: { count: 1 } });
     assertEqual(confirmOf(m, 'changeQuestionType', { questionId: 'q6', type: 'text' }), null);
   });
 });
@@ -235,8 +235,8 @@ suite('survey-builder commands — options and rows', () => {
 
   test('removeItem asks only when responses chose the option or rated the row', () => {
     const m = load(MIXED);
-    assertDeepEqual(confirmOf(m, 'removeItem', { questionId: 'q2', itemId: 'm2' }), { key: 'confirmDeleteAffected', params: { count: 2 } });
-    assertDeepEqual(confirmOf(m, 'removeItem', { questionId: 'q4', itemId: 'k1' }), { key: 'confirmDeleteAffected', params: { count: 2 } });
+    assertDeepEqual(confirmOf(m, 'removeItem', { questionId: 'q2', itemId: 'm2' }), { key: 'confirm.removeWithAnswers', params: { count: 2 } });
+    assertDeepEqual(confirmOf(m, 'removeItem', { questionId: 'q4', itemId: 'k1' }), { key: 'confirm.removeWithAnswers', params: { count: 2 } });
     assertEqual(confirmOf(m, 'removeItem', { questionId: 'q4', itemId: 'k2' }) !== null, true);
     m.addItem({ questionId: 'q3' });
     const fresh = m.survey.sections[1].questions[0].rows[2].id;
@@ -343,10 +343,10 @@ suite('survey-builder commands — recipients', () => {
 
   test('removeRecipient asks only for an answered recipient', () => {
     const m = load(MIXED);
-    assertDeepEqual(confirmOf(m, 'removeRecipient', { recipientId: 'rec-a' }), { key: 'confirmRecipientDelete', params: { name: 'Anna' } });
+    assertDeepEqual(confirmOf(m, 'removeRecipient', { recipientId: 'rec-a' }), { key: 'confirm.removeRecipient', params: { name: 'Anna' } });
     assertEqual(confirmOf(m, 'removeRecipient', { recipientId: 'rec-b' }), null);
     m.setRecipientField({ recipientId: 'rec-a', field: 'name', value: '  ' });
-    assertDeepEqual(confirmOf(m, 'removeRecipient', { recipientId: 'rec-a' }), { key: 'confirmRecipientDeleteUnnamed' });
+    assertDeepEqual(confirmOf(m, 'removeRecipient', { recipientId: 'rec-a' }), { key: 'confirm.removeRecipientUnnamed' });
   });
 
   test('markSent stamps time and version', () => {
@@ -407,7 +407,7 @@ suite('survey-builder commands — responses', () => {
   });
 
   test('removeResponse always asks', () => {
-    assertDeepEqual(confirmOf(load(MIXED), 'removeResponse', { responseId: 'resp-b' }), { key: 'confirmResponseDelete' });
+    assertDeepEqual(confirmOf(load(MIXED), 'removeResponse', { responseId: 'resp-b' }), { key: 'confirm.removeResponse' });
   });
 });
 

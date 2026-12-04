@@ -54,11 +54,7 @@
   "diffRemoved": "removed",
   "diffChanged": "Score Δ",
   "endCompare": "End comparison",
-  "loadSnapConfirm": "Overwrite current state with this snapshot?",
   "loadSnapFailed": "The snapshot could not be loaded.",
-  "delRowConfirm": "Really delete hypothesis \"{name}\"?",
-  "delRowConfirmWithSubs": "Really delete hypothesis \"{name}\"? This will also delete {count} sub-hypothesis.",
-  "delRowConfirmWithSubs_other": "Really delete hypothesis \"{name}\"? This will also delete {count} sub-hypotheses.",
   "renameCatsTitle": "Rename 6M categories",
   "renameCatsHint": "Optionally provide a case-specific term for each category. Leave empty to use the default name.",
   "renameCatsDuplicate": "Category names must be unique.",
@@ -93,7 +89,6 @@
   "noImages": "No images added yet.",
   "captionPlaceholder": "Caption (optional)…",
   "openImage": "Open image",
-  "delImageConfirm": "Really delete image \"{name}\"?",
   "imageTooLarge": "\"{name}\" could not be compressed below 100 KB — please choose a smaller image.",
   "imageLoadFailed": "\"{name}\" could not be loaded.",
   "fact": "Fact",
@@ -105,7 +100,6 @@
   "factOwner": "Owner",
   "factOwnerPlaceholder": "Name…",
   "noFacts": "No facts recorded yet. Click \"+ Fact\" to add the first one.",
-  "delFactConfirm": "Really delete fact \"{name}\"?",
   "experiment": "Experiment",
   "experimentTitle": "Title",
   "experimentTitlePlaceholder": "Experiment title…",
@@ -134,7 +128,6 @@
   "costRateChartTitle": "Daily cost & effort",
   "costChartNoData": "No experiments with cost or effort.",
   "today": "Today",
-  "delExperimentConfirm": "Really delete experiment \"{name}\"?",
   "linkExperimentsTitle": "Link experiments",
   "linkedExperimentsTooltip": "{count} linked experiment(s) – click to edit",
   "chooseExperimentsHint": "Select the experiments that help verify hypothesis \"{name}\".",
@@ -160,5 +153,14 @@
   "tileEmpty": "No hypotheses recorded yet.",
   "tileHypotheses": "Hypotheses",
   "tileExperts": "Experts",
-  "tileTopScored": "Top Scored"
+  "tileTopScored": "Top Scored",
+  "confirm": {
+    "loadSnapshot": "Overwrite current state with this snapshot?",
+    "removeRowWithSubs_other": "Really delete hypothesis \"{name}\"? This will also delete {count} sub-hypotheses.",
+    "removeRowWithSubs": "Really delete hypothesis \"{name}\"? This will also delete {count} sub-hypothesis.",
+    "removeRow": "Really delete hypothesis \"{name}\"?",
+    "removeImage": "Really delete image \"{name}\"?",
+    "removeFact": "Really delete fact \"{name}\"?",
+    "removeExperiment": "Really delete experiment \"{name}\"?"
+  }
 }

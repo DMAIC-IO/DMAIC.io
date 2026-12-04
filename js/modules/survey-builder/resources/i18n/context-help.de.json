@@ -503,6 +503,24 @@
       "importanceMean": "Die mittlere Wichtigkeit von 1 bis 9.",
       "importanceN": "Wie viele Antworten eine Wichtigkeit tragen."
     },
+    "StatRow": {
+      "id": "Die Id der Zeile.",
+      "text": "Die bewertete Zeile.",
+      "n": "Wie viele Antworten in die Zeile eingehen.",
+      "mean": "Der Mittelwert der Bewertung von 1 bis 5.",
+      "median": "Der Median der Bewertung.",
+      "dist": "Wie oft jede Stufe von 1 bis 5 gewählt wurde.",
+      "na": "Wie oft keine Angabe gewählt wurde.",
+      "topShare": "Anteil der Bewertungen 4 und 5.",
+      "counts": "Wie viele Antworten in jede Kano-Kategorie M, O, A, I, R und Q fallen.",
+      "unanswered": "Wie viele Antworten sich nicht einordnen ließen.",
+      "category": "Die Kano-Kategorie der Zeile, aus den Antwortpaaren ermittelt.",
+      "tie": "Ob mehrere Kategorien gleich häufig sind.",
+      "cs": "Zufriedenheitskoeffizient: wie stark das Merkmal begeistert, wenn es vorhanden ist, von 0 bis 1.",
+      "ds": "Unzufriedenheitskoeffizient: wie stark sein Fehlen stört; je größer der Betrag, desto stärker.",
+      "importanceMean": "Die mittlere Wichtigkeit von 1 bis 9.",
+      "importanceN": "Wie viele Antworten eine Wichtigkeit tragen."
+    },
     "TextEntry": {
       "responseId": "Die Antwort, aus der der Text stammt.",
       "recipientId": "Der Empfänger, falls bekannt.",

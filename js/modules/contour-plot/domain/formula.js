@@ -8,7 +8,7 @@
  * faithful JS semantics (`Math.log` = natural). No DOM, no i18n, no Alpine.
  */
 
-import { evalExpr } from '../../../engines/expression-eval.js';
+import { evalExpr, ExprError } from '../../../engines/expression-eval.js';
 import { factorial } from '../../../engines/factorial.js';
 
 // Bare-name vocabulary — mirrors the calculator (trig in RADIANS).
@@ -48,13 +48,14 @@ const CONSTANTS = { ...BARE_CONSTS, ...MATH_CONSTS };
  * @param {string} formula
  * @param {number} x
  * @param {number} y
- * @returns {number|null} a finite number, or null on any error, NaN or ±Infinity.
+ * @returns {number|null} a finite number, or null on an error of the expression, NaN or ±Infinity.
  */
 export function evalFormula(formula, x, y) {
   try {
     const v = evalExpr(formula, { functions: FUNCTIONS, constants: CONSTANTS, variables: { x, y } });
     return Number.isFinite(v) ? v : null;
-  } catch {
+  } catch (e) {
+    if (!(e instanceof ExprError)) throw e;
     return null;
   }
 }
@@ -69,6 +70,7 @@ export function validateFormula(formula) {
     evalExpr(formula, { functions: FUNCTIONS, constants: CONSTANTS, variables: { x: 1, y: 1 } });
     return { ok: true };
   } catch (e) {
-    return { ok: false, code: e.code || 'SYNTAX', token: e.token };
+    if (!(e instanceof ExprError)) throw e;
+    return { ok: false, code: e.code, token: e.token };
   }
 }

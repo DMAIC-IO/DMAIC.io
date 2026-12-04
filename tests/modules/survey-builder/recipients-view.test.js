@@ -104,19 +104,19 @@ suite('survey-builder recipients: list', () => {
 
   test('deleting an answered recipient asks with its name, another one the generic question; declined it stays, confirmed its answer stays without recipient', async () => {
     const no = await mount(withRecipients(), { confirm: false });
-    row(no, 'rc1').querySelector('[data-action="deleteRecipient"]').click();
+    row(no, 'rc1').querySelector('[data-action="removeRecipient"]').click();
     await settle();
-    assertDeepEqual(no.confirms.map((c) => c.message), [de('confirmRecipientDelete', { name: 'Anna' })]);
+    assertDeepEqual(no.confirms.map((c) => c.message), [de('confirm.removeRecipient', { name: 'Anna' })]);
     assertEqual(no.vm().model.recipients.length, 2);
     const yes = await mount(withRecipients());
-    row(yes, 'rc1').querySelector('[data-action="deleteRecipient"]').click();
+    row(yes, 'rc1').querySelector('[data-action="removeRecipient"]').click();
     await settle();
     assertDeepEqual(yes.vm().model.recipients.map((r) => r.id), ['rc2']);
     assertEqual(yes.vm().model.responses[0].recipientId, null);
-    row(yes, 'rc2').querySelector('[data-action="deleteRecipient"]').click();
+    row(yes, 'rc2').querySelector('[data-action="removeRecipient"]').click();
     await settle();
     // Every delete asks (generic delete confirmation): without an answer the generic question.
-    assertDeepEqual(yes.confirms.map((c) => c.message), [de('confirmRecipientDelete', { name: 'Anna' }), 'common.confirmDelete']);
+    assertDeepEqual(yes.confirms.map((c) => c.message), [de('confirm.removeRecipient', { name: 'Anna' }), 'common.confirmDelete']);
     assertEqual(yes.vm().model.recipients.length, 0);
   });
 });
@@ -128,9 +128,9 @@ suite('survey-builder recipients: unnamed', () => {
       responses: [...base.responses, { id: 'r9', surveyVersion: 1, recipientId: 'rc2', viaRecipient: true, submittedAt: '2026-10-03T08:00:00.000Z', answers: {} }],
       answeredRecipientIds: ['rc1', 'rc2'],
     }), { confirm: false });
-    row(h, 'rc2').querySelector('[data-action="deleteRecipient"]').click();
+    row(h, 'rc2').querySelector('[data-action="removeRecipient"]').click();
     await settle();
-    assertDeepEqual(h.confirms.map((c) => c.message), [de('confirmRecipientDeleteUnnamed')]);
+    assertDeepEqual(h.confirms.map((c) => c.message), [de('confirm.removeRecipientUnnamed')]);
     assertEqual(h.vm().model.recipients.length, 2);
   });
 });
@@ -352,14 +352,14 @@ suite('survey-builder recipients: responses', () => {
 
   test('deleting a response asks; confirmed, the recipient falls back from answered and the row closes', async () => {
     const no = await mount(withRecipients({ tab: 'results' }), { confirm: false });
-    no.$('[data-response-id="r1"] [data-action="deleteResponse"]').click();
+    no.$('[data-response-id="r1"] [data-action="removeResponse"]').click();
     await settle();
-    assertDeepEqual(no.confirms.map((c) => c.message), [de('confirmResponseDelete')]);
+    assertDeepEqual(no.confirms.map((c) => c.message), [de('confirm.removeResponse')]);
     assertEqual(no.vm().model.responses.length, 1);
     const h = await mount(withRecipients({ tab: 'results' }));
     h.$('[data-response-id="r1"] [data-action="toggleResponse"]').click();
     await settle();
-    h.$('[data-response-id="r1"] [data-action="deleteResponse"]').click();
+    h.$('[data-response-id="r1"] [data-action="removeResponse"]').click();
     await settle();
     assertEqual(h.vm().model.responses.length, 0);
     assertEqual(h.vm().model.recipientStatus('rc1'), 'sent');
@@ -394,7 +394,7 @@ suite('survey-builder recipients: help badges', () => {
         assertTrue(key === '' || key === `modules.survey-builder.actions.${cmd}.help`, `${cmd}: ${key}`);
       }
     }
-    for (const sel of ['[data-action="exportRecipient"]', '[data-action="deleteRecipient"]', '[data-action="toggleResponse"]', '[data-action="deleteResponse"]']) {
+    for (const sel of ['[data-action="exportRecipient"]', '[data-action="removeRecipient"]', '[data-action="toggleResponse"]', '[data-action="removeResponse"]']) {
       assertTrue(h.$$(sel).length > 0 && h.$$(sel).every((el) => el.getAttribute('data-help-key') === ''), sel);
     }
     assertEqual(h.$('[data-ref="addRecipient"]').getAttribute('data-help-key'), 'modules.survey-builder.actions.addRecipient.help');

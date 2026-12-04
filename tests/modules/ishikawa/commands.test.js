@@ -384,11 +384,11 @@ suite('ishikawa Kommandos — Bilder', () => {
 });
 
 suite('ishikawa Kommandos — Rückfragen', () => {
-  test('removeRow: delRowConfirmWithSubs mit count bei Unterursachen, sonst delRowConfirm', () => {
+  test('removeRow: confirm.removeRowWithSubs mit count bei Unterursachen, sonst confirm.removeRow', () => {
     const m = load({ rows: [row(1, { name: ' Ofen ' }), row(2, { parentId: 1 }), row(3, { parentId: 2 }), row(4, { name: '' })] });
     assertDeepEqual(confirmOf(m, 'removeRow', { rowId: 1 }),
-      { key: 'delRowConfirmWithSubs', params: { name: 'Ofen', count: 2 } });
-    assertDeepEqual(confirmOf(m, 'removeRow', { rowId: 4 }), { key: 'delRowConfirm', params: { name: 'H-004' } });
+      { key: 'confirm.removeRowWithSubs', params: { name: 'Ofen', count: 2 } });
+    assertDeepEqual(confirmOf(m, 'removeRow', { rowId: 4 }), { key: 'confirm.removeRow', params: { name: 'H-004' } });
   });
 
   test('loadSnapshot, removeExperiment, removeFact, removeImage fragen; Name sonst #Position', () => {
@@ -398,12 +398,12 @@ suite('ishikawa Kommandos — Rückfragen', () => {
       facts: [fact(1, { name: '' })],
       images: { inScope: [], outScope: [{ id: 1, dataUrl: IMG, caption: '' }, { id: 2, dataUrl: IMG, caption: 'Plan' }] },
     });
-    assertDeepEqual(confirmOf(m, 'loadSnapshot', { snapshotId: 1 }), { key: 'loadSnapConfirm' });
-    assertDeepEqual(confirmOf(m, 'removeExperiment', { experimentId: 1 }), { key: 'delExperimentConfirm', params: { name: 'Test' } });
-    assertDeepEqual(confirmOf(m, 'removeExperiment', { experimentId: 2 }), { key: 'delExperimentConfirm', params: { name: '#2' } });
-    assertDeepEqual(confirmOf(m, 'removeFact', { factId: 1 }), { key: 'delFactConfirm', params: { name: '#1' } });
-    assertDeepEqual(confirmOf(m, 'removeImage', { scope: 'outScope', id: 1 }), { key: 'delImageConfirm', params: { name: '#1' } });
-    assertDeepEqual(confirmOf(m, 'removeImage', { scope: 'outScope', id: 2 }), { key: 'delImageConfirm', params: { name: 'Plan' } });
+    assertDeepEqual(confirmOf(m, 'loadSnapshot', { snapshotId: 1 }), { key: 'confirm.loadSnapshot' });
+    assertDeepEqual(confirmOf(m, 'removeExperiment', { experimentId: 1 }), { key: 'confirm.removeExperiment', params: { name: 'Test' } });
+    assertDeepEqual(confirmOf(m, 'removeExperiment', { experimentId: 2 }), { key: 'confirm.removeExperiment', params: { name: '#2' } });
+    assertDeepEqual(confirmOf(m, 'removeFact', { factId: 1 }), { key: 'confirm.removeFact', params: { name: '#1' } });
+    assertDeepEqual(confirmOf(m, 'removeImage', { scope: 'outScope', id: 1 }), { key: 'confirm.removeImage', params: { name: '#1' } });
+    assertDeepEqual(confirmOf(m, 'removeImage', { scope: 'outScope', id: 2 }), { key: 'confirm.removeImage', params: { name: 'Plan' } });
   });
 
   test('ohne Rückfrage: removeSnapshot, removeExpert', () => {

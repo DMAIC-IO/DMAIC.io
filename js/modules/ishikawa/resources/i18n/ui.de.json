@@ -54,11 +54,7 @@
   "diffRemoved": "entfernt",
   "diffChanged": "Score Δ",
   "endCompare": "Vergleich beenden",
-  "loadSnapConfirm": "Aktuellen Zustand mit diesem Snapshot überschreiben?",
   "loadSnapFailed": "Der Snapshot konnte nicht geladen werden.",
-  "delRowConfirm": "Hypothese „{name}\" wirklich löschen?",
-  "delRowConfirmWithSubs": "Hypothese „{name}\" wirklich löschen? Dabei wird auch {count} Sub-Hypothese mitgelöscht.",
-  "delRowConfirmWithSubs_other": "Hypothese „{name}\" wirklich löschen? Dabei werden auch {count} Sub-Hypothesen mitgelöscht.",
   "renameCatsTitle": "6M-Kategorien umbenennen",
   "renameCatsHint": "Optional pro Kategorie einen fall-spezifischen Begriff vergeben. Leer lassen, um den Standardnamen zu verwenden.",
   "renameCatsDuplicate": "Kategoriennamen müssen eindeutig sein.",
@@ -93,7 +89,6 @@
   "noImages": "Noch keine Bilder hinzugefügt.",
   "captionPlaceholder": "Bildunterschrift (optional)…",
   "openImage": "Bild öffnen",
-  "delImageConfirm": "Bild „{name}\" wirklich löschen?",
   "imageTooLarge": "„{name}\" konnte nicht unter 100 KB komprimiert werden — bitte ein kleineres Bild wählen.",
   "imageLoadFailed": "„{name}\" konnte nicht geladen werden.",
   "fact": "Fakt",
@@ -105,7 +100,6 @@
   "factOwner": "Owner",
   "factOwnerPlaceholder": "Name…",
   "noFacts": "Noch keine Fakten erfasst. Klicken Sie auf „+ Fakt\", um den ersten anzulegen.",
-  "delFactConfirm": "Fakt „{name}\" wirklich löschen?",
   "experiment": "Versuch",
   "experimentTitle": "Titel",
   "experimentTitlePlaceholder": "Titel des Versuchs…",
@@ -134,7 +128,6 @@
   "costRateChartTitle": "Kosten und Personalaufwand pro Tag",
   "costChartNoData": "Keine Versuche mit Kosten oder Aufwand.",
   "today": "Heute",
-  "delExperimentConfirm": "Versuch „{name}\" wirklich löschen?",
   "linkExperimentsTitle": "Versuche verknüpfen",
   "linkedExperimentsTooltip": "{count} verknüpfte Versuche – klicken zum Bearbeiten",
   "chooseExperimentsHint": "Wählen Sie die Versuche, die zur Verifizierung der Hypothese „{name}\" beitragen.",
@@ -160,5 +153,14 @@
   "tileEmpty": "Noch keine Hypothesen erfasst.",
   "tileHypotheses": "Hypothesen",
   "tileExperts": "Experten",
-  "tileTopScored": "Top-bewertet"
+  "tileTopScored": "Top-bewertet",
+  "confirm": {
+    "loadSnapshot": "Aktuellen Zustand mit diesem Snapshot überschreiben?",
+    "removeRowWithSubs_other": "Hypothese „{name}\" wirklich löschen? Dabei werden auch {count} Sub-Hypothesen mitgelöscht.",
+    "removeRowWithSubs": "Hypothese „{name}\" wirklich löschen? Dabei wird auch {count} Sub-Hypothese mitgelöscht.",
+    "removeRow": "Hypothese „{name}\" wirklich löschen?",
+    "removeImage": "Bild „{name}\" wirklich löschen?",
+    "removeFact": "Fakt „{name}\" wirklich löschen?",
+    "removeExperiment": "Versuch „{name}\" wirklich löschen?"
+  }
 }

@@ -32,9 +32,6 @@
   "moveDown": "Nach unten",
   "edit": "Bearbeiten",
   "delete": "Löschen",
-  "confirmSectionDelete": "Abschnitt mit {count} Fragen löschen?",
-  "confirmDeleteAffected": "{count} eingelesene Antworten enthalten Angaben dazu. Trotzdem löschen? Diese Angaben fallen dann aus der Auswertung.",
-  "confirmChangeType": "{count} eingelesene Antworten enthalten Angaben zu dieser Frage. Beim Typwechsel gehen Einträge und Antwortbezug verloren. Fortfahren?",
   "conditionsRemoved": "Entfernte Bedingungen: {count} (ihre Quellfrage fehlt oder steht nicht mehr davor).",
   "propertiesTitle": "Eigenschaften",
   "propertiesEmpty": "Abschnitt oder Frage auswählen, um sie zu bearbeiten.",
@@ -85,7 +82,6 @@
   "recipientsEmpty": "Noch keine Empfänger. Jeder Empfänger bekommt eine eigene HTML-Datei – so lässt sich verfolgen, wer geantwortet hat.",
   "anonymousInfo": "Dieser Fragebogen wird anonym ausgewertet: Die Liste dient nur dem Rücklauf, Namen erscheinen nicht in der Auswertung.",
   "recipientUnnamed": "(ohne Namen)",
-  "confirmRecipientDelete": "„{name}“ hat bereits geantwortet. Trotzdem löschen? Die Antwort bleibt erhalten, dann ohne Empfänger.",
   "importAnswers": "Antworten einlesen",
   "importOlder": "eingelesen – ältere Fragebogen-Version",
   "importDuplicate": "schon eingelesen – übersprungen",
@@ -102,7 +98,6 @@
   "respWithoutRecipient": "ohne Empfänger",
   "respAnonymous": "anonym",
   "showDetails": "Antworten anzeigen",
-  "confirmResponseDelete": "Diese Antwort löschen? Sie fließt dann nicht mehr in die Auswertung ein.",
   "evaluationTitle": "Auswertung",
   "filterLabel": "Auswerten für",
   "filterAll": "alle Antworten",
@@ -223,7 +218,6 @@
     "validSelection": "Die ausgewählte Frage muss im Fragebogen vorkommen, sonst ist keine ausgewählt.",
     "answeredRecipients": "Nur vorhandene Empfänger gelten als beantwortet."
   },
-  "confirmRecipientDeleteUnnamed": "„(ohne Namen)“ hat bereits geantwortet. Trotzdem löschen? Die Antwort bleibt erhalten, dann ohne Empfänger.",
   "handoverFailed": "Die Übergabe ist fehlgeschlagen. Es wurde nichts verändert.",
   "kano": {
     "scale1": "Das würde mich sehr freuen",
@@ -242,5 +236,13 @@
     "catQ": "Widersprüchlich",
     "chartX": "Worse (|DS|)",
     "chartY": "Better (CS)"
+  },
+  "confirm": {
+    "removeSection": "Abschnitt mit {count} Fragen löschen?",
+    "removeWithAnswers": "{count} eingelesene Antworten enthalten Angaben dazu. Trotzdem löschen? Diese Angaben fallen dann aus der Auswertung.",
+    "changeQuestionType": "{count} eingelesene Antworten enthalten Angaben zu dieser Frage. Beim Typwechsel gehen Einträge und Antwortbezug verloren. Fortfahren?",
+    "removeRecipientUnnamed": "„(ohne Namen)“ hat bereits geantwortet. Trotzdem löschen? Die Antwort bleibt erhalten, dann ohne Empfänger.",
+    "removeRecipient": "„{name}“ hat bereits geantwortet. Trotzdem löschen? Die Antwort bleibt erhalten, dann ohne Empfänger.",
+    "removeResponse": "Diese Antwort löschen? Sie fließt dann nicht mehr in die Auswertung ein."
   }
 }

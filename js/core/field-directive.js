@@ -8,7 +8,8 @@
  * (`aria-invalid` + Hinweis mit Bereich) und setzt das Feld bei einer
  * abgelehnten Eingabe auf den gültigen Wert zurück. Zahlen liest `parseNumber`
  * (Komma oder Punkt) und zeigt `formatNumber` in der App-Sprache (Profil
- * `input`); ein ausdrückliches `type="number"`/`"range"` bekommt `String(value)`.
+ * `input`); ein ausdrückliches `type="number"`/`"range"` bekommt `String(value)`
+ * und die Grenzen `min`/`max` aus dem Schema, sofern das Template keine nennt.
  * Fehlt ein `data-help-key`, entsteht er aus dem
  * Feldnamen. Ersetzt für Schema-Module das param-input-Mixin.
  *
@@ -63,6 +64,12 @@ export function applyAttributes(el, spec) {
   if (!el.hasAttribute('type')) {
     el.setAttribute('type', 'text');
     el.setAttribute('inputmode', spec.integer || spec.kind === 'index' ? 'numeric' : 'decimal');
+  }
+  // Spinner, Pfeiltasten und Regler brauchen den Bereich; ein engerer aus dem Template bleibt.
+  if (el.type === 'number' || el.type === 'range') {
+    for (const key of ['min', 'max']) {
+      if (spec[key] !== undefined && !el.hasAttribute(key)) el.setAttribute(key, String(spec[key]));
+    }
   }
 }
 

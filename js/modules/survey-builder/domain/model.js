@@ -286,7 +286,7 @@ export class SurveyModel extends defineModel({
       returns: object({ removedConditions: number({ integer: true }) }),
       confirm({ sectionId }) {
         const count = this.section(sectionId).questions.length;
-        return count > 0 ? { key: 'confirmSectionDelete', params: { count } } : null;
+        return count > 0 ? { key: 'confirm.removeSection', params: { count } } : null;
       },
       run({ sectionId }) {
         const gone = new Set(this.section(sectionId).questions.map((q) => q.id));
@@ -338,7 +338,7 @@ export class SurveyModel extends defineModel({
       confirm({ questionId }) {
         this._requireQuestion(questionId);
         const count = this.countAffectedResponses(questionId);
-        return count > 0 ? { key: 'confirmDeleteAffected', params: { count } } : null;
+        return count > 0 ? { key: 'confirm.removeWithAnswers', params: { count } } : null;
       },
       run({ questionId }) {
         this._requireQuestion(questionId);
@@ -368,7 +368,7 @@ export class SurveyModel extends defineModel({
       confirm({ questionId }) {
         this._requireQuestion(questionId);
         const count = this.countAffectedResponses(questionId);
-        return count > 0 ? { key: 'confirmChangeType', params: { count } } : null;
+        return count > 0 ? { key: 'confirm.changeQuestionType', params: { count } } : null;
       },
       run({ questionId, type }) {
         const q = this._requireQuestion(questionId);
@@ -423,7 +423,7 @@ export class SurveyModel extends defineModel({
       confirm({ questionId, itemId }) {
         this._requireItem(questionId, itemId);
         const count = this.countAffectedResponses(questionId, itemId);
-        return count > 0 ? { key: 'confirmDeleteAffected', params: { count } } : null;
+        return count > 0 ? { key: 'confirm.removeWithAnswers', params: { count } } : null;
       },
       run({ questionId, itemId }) {
         const { q, kind } = this._requireItem(questionId, itemId);
@@ -486,7 +486,7 @@ export class SurveyModel extends defineModel({
       confirm({ recipientId }) {
         if (this.recipientStatus(recipientId) !== 'answered') return null;
         const name = recipientName(this.recipients, recipientId);
-        return name ? { key: 'confirmRecipientDelete', params: { name } } : { key: 'confirmRecipientDeleteUnnamed' };
+        return name ? { key: 'confirm.removeRecipient', params: { name } } : { key: 'confirm.removeRecipientUnnamed' };
       },
       run({ recipientId }) {
         this.recipients = this.recipients.filter((r) => r.id !== recipientId);
@@ -531,7 +531,7 @@ export class SurveyModel extends defineModel({
     }),
     removeResponse: command({
       params: { responseId: idOf('responses') },
-      confirm() { return { key: 'confirmResponseDelete' }; },
+      confirm() { return { key: 'confirm.removeResponse' }; },
       run({ responseId }) {
         const recipientId = this.responses.find((r) => r.id === responseId).recipientId;
         this.responses = this.responses.filter((r) => r.id !== responseId);

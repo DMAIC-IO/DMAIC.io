@@ -276,8 +276,8 @@ export class State extends defineModel({
         const name = row.name.trim() || row.stableId;
         const count = subtreeIds(this.rows, rowId).length;
         return count > 0
-          ? { key: 'delRowConfirmWithSubs', params: { name, count } }
-          : { key: 'delRowConfirm', params: { name } };
+          ? { key: 'confirm.removeRowWithSubs', params: { name, count } }
+          : { key: 'confirm.removeRow', params: { name } };
       },
       run({ rowId }) {
         const gone = new Set([rowId, ...subtreeIds(this.rows, rowId)]);
@@ -326,7 +326,7 @@ export class State extends defineModel({
     }),
     loadSnapshot: command({
       params: { snapshotId: idOf('snapshots') },
-      confirm() { return { key: 'loadSnapConfirm' }; },
+      confirm() { return { key: 'confirm.loadSnapshot' }; },
       run({ snapshotId }) {
         const data = cloneJSON(this.snapshots.find((s) => s.id === snapshotId).data);
         const experts = new Set(data.experts.map((e) => String(e.id)));
@@ -377,7 +377,7 @@ export class State extends defineModel({
       params: { experimentId: idOf('experiments') },
       confirm({ experimentId }) {
         const x = this.experiments.find((e) => e.id === experimentId);
-        return { key: 'delExperimentConfirm', params: { name: confirmName(this.experiments, x, x.title) } };
+        return { key: 'confirm.removeExperiment', params: { name: confirmName(this.experiments, x, x.title) } };
       },
       run({ experimentId }) {
         this.experiments = this.experiments.filter((x) => x.id !== experimentId);
@@ -436,7 +436,7 @@ export class State extends defineModel({
       params: { factId: idOf('facts') },
       confirm({ factId }) {
         const f = this.facts.find((x) => x.id === factId);
-        return { key: 'delFactConfirm', params: { name: confirmName(this.facts, f, f.name) } };
+        return { key: 'confirm.removeFact', params: { name: confirmName(this.facts, f, f.name) } };
       },
       run({ factId }) {
         this.facts = this.facts.filter((f) => f.id !== factId);
@@ -462,7 +462,7 @@ export class State extends defineModel({
       confirm({ scope, id }) {
         const list = this.images[scope];
         const img = list.find((i) => i.id === id);
-        return { key: 'delImageConfirm', params: { name: confirmName(list, img, img.caption) } };
+        return { key: 'confirm.removeImage', params: { name: confirmName(list, img, img.caption) } };
       },
       run({ scope, id }) {
         this.images[scope] = this.images[scope].filter((i) => i.id !== id);

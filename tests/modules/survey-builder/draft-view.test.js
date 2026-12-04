@@ -89,7 +89,7 @@ suite('survey-builder draft: outline', () => {
     const added = h.vm().model.survey.sections[1].id;
     h.$(`.survey-builder__section[data-section-id="${added}"] [data-action="editSection"]`).click();
     await settle();
-    h.$(`.survey-builder__section[data-section-id="${added}"] [data-action="deleteSection"]`).click();
+    h.$(`.survey-builder__section[data-section-id="${added}"] [data-action="removeSection"]`).click();
     await settle();
     assertEqual(h.vm().model.survey.sections.length, 1);
     assertEqual(h.vm().selectedQuestion, null);
@@ -101,7 +101,7 @@ suite('survey-builder draft: outline', () => {
 
   test('deleting a question another one refers to tells „1 condition removed“ — also when an agent deletes', async () => {
     const h = await mount(linked());
-    h.$('.survey-builder__question[data-question-id="q1"] [data-action="deleteQuestion"]').click();
+    h.$('.survey-builder__question[data-question-id="q1"] [data-action="removeQuestion"]').click();
     await settle();
     assertDeepEqual(h.vm().model.survey.sections[0].questions.map((q) => q.id), ['q2', 'q3']);
     assertEqual(h.vm().model.question('q2').when, null);
@@ -137,7 +137,7 @@ suite('survey-builder draft: properties', () => {
     pick(sel, 'text');
     await settle();
     assertEqual(h.confirms.length, 1);
-    assertEqual(h.confirms[0].message, de('confirmChangeType', { count: 1 }));
+    assertEqual(h.confirms[0].message, de('confirm.changeQuestionType', { count: 1 }));
     assertEqual(h.vm().model.question('q1').type, 'single');
     assertEqual(h.$('[data-ref="questionType"]').value, 'single');
     assertEqual(h.calls('changeQuestionType').length, 0);
@@ -335,7 +335,7 @@ suite('survey-builder draft: help badges', () => {
       const cmd = el.getAttribute('x-command');
       assertTrue(key === '' || key === `modules.survey-builder.actions.${cmd}.help`, `${cmd}: ${key}`);
     }
-    for (const sel of ['[data-action="moveSectionUp"]', '[data-action="deleteSection"]', '[data-action="deleteQuestion"]', '[data-action="deleteItem"]']) {
+    for (const sel of ['[data-action="moveSectionUp"]', '[data-action="removeSection"]', '[data-action="removeQuestion"]', '[data-action="removeItem"]']) {
       assertTrue(h.$$(sel).every((el) => el.getAttribute('data-help-key') === ''), sel);
     }
     assertEqual(h.$('[data-ref="addSection"]').getAttribute('data-help-key'), 'modules.survey-builder.actions.addSection.help');

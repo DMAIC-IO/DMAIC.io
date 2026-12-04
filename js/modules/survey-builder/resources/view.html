@@ -40,7 +40,7 @@
                         x-command="moveSection" :data-arg-section-id="sec.id" data-arg-direction="up"><span class="icon icon--sm" data-icon="nav.arrow-up" aria-hidden="true"></span></button>
                 <button class="btn btn--icon-sm" type="button" data-action="moveSectionDown" :title="t('moveDown')" data-help-key=""
                         x-command="moveSection" :data-arg-section-id="sec.id" data-arg-direction="down"><span class="icon icon--sm" data-icon="nav.arrow-down" aria-hidden="true"></span></button>
-                <button class="btn btn--icon-sm btn--danger" type="button" data-action="deleteSection" :title="t('delete')" data-help-key=""
+                <button class="btn btn--icon-sm btn--danger" type="button" data-action="removeSection" :title="t('delete')" data-help-key=""
                         x-command="removeSection" :data-arg-section-id="sec.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
               </div>
               <ul class="survey-builder__questions">
@@ -57,7 +57,7 @@
                             x-command="moveQuestion" :data-arg-question-id="q.id" data-arg-direction="up"><span class="icon icon--sm" data-icon="nav.arrow-up" aria-hidden="true"></span></button>
                     <button class="btn btn--icon-sm" type="button" data-action="moveQuestionDown" :title="t('moveDown')" data-help-key=""
                             x-command="moveQuestion" :data-arg-question-id="q.id" data-arg-direction="down"><span class="icon icon--sm" data-icon="nav.arrow-down" aria-hidden="true"></span></button>
-                    <button class="btn btn--icon-sm btn--danger" type="button" data-action="deleteQuestion" :title="t('delete')" data-help-key=""
+                    <button class="btn btn--icon-sm btn--danger" type="button" data-action="removeQuestion" :title="t('delete')" data-help-key=""
                             x-command="removeQuestion" :data-arg-question-id="q.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
                   </li>
                 </template>
@@ -151,7 +151,7 @@
                                     x-command="moveItem" :data-arg-question-id="q.id" :data-arg-item-id="item.id" data-arg-direction="up"><span class="icon icon--sm" data-icon="nav.arrow-up" aria-hidden="true"></span></button>
                             <button class="btn btn--icon-sm" type="button" data-action="moveItemDown" :title="t('moveDown')" data-help-key=""
                                     x-command="moveItem" :data-arg-question-id="q.id" :data-arg-item-id="item.id" data-arg-direction="down"><span class="icon icon--sm" data-icon="nav.arrow-down" aria-hidden="true"></span></button>
-                            <button class="btn btn--icon-sm btn--danger" type="button" data-action="deleteItem" :title="t('delete')" data-help-key=""
+                            <button class="btn btn--icon-sm btn--danger" type="button" data-action="removeItem" :title="t('delete')" data-help-key=""
                                     x-command="removeItem" :data-arg-question-id="q.id" :data-arg-item-id="item.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
                           </div>
                         </template>
@@ -171,7 +171,7 @@
                                     x-command="moveItem" :data-arg-question-id="q.id" :data-arg-item-id="item.id" data-arg-direction="up"><span class="icon icon--sm" data-icon="nav.arrow-up" aria-hidden="true"></span></button>
                             <button class="btn btn--icon-sm" type="button" data-action="moveItemDown" :title="t('moveDown')" data-help-key=""
                                     x-command="moveItem" :data-arg-question-id="q.id" :data-arg-item-id="item.id" data-arg-direction="down"><span class="icon icon--sm" data-icon="nav.arrow-down" aria-hidden="true"></span></button>
-                            <button class="btn btn--icon-sm btn--danger" type="button" data-action="deleteItem" :title="t('delete')" data-help-key=""
+                            <button class="btn btn--icon-sm btn--danger" type="button" data-action="removeItem" :title="t('delete')" data-help-key=""
                                     x-command="removeItem" :data-arg-question-id="q.id" :data-arg-item-id="item.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
                           </div>
                         </template>
@@ -287,7 +287,7 @@
                   <button class="btn btn--sm btn--secondary" type="button" data-action="exportRecipient" data-help-key="" @click="exportForRecipient(r.id)">
                     <span class="icon icon--sm" data-icon="action.download" aria-hidden="true"></span><span x-text="t('exportRecipient')"></span>
                   </button>
-                  <button class="btn btn--icon-sm btn--danger" type="button" data-action="deleteRecipient" :title="t('delete')" data-help-key=""
+                  <button class="btn btn--icon-sm btn--danger" type="button" data-action="removeRecipient" :title="t('delete')" data-help-key=""
                           x-command="removeRecipient" :data-arg-recipient-id="r.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
                 </td>
               </tr>
@@ -320,7 +320,7 @@
                 <td class="survey-builder__nowrap">
                   <button class="btn btn--icon-sm" type="button" data-action="toggleResponse" :title="t('showDetails')" data-help-key=""
                           @click="toggleResponse(row.id)"><span class="icon icon--sm" data-icon="action.show" aria-hidden="true"></span></button>
-                  <button class="btn btn--icon-sm btn--danger" type="button" data-action="deleteResponse" :title="t('delete')" data-help-key=""
+                  <button class="btn btn--icon-sm btn--danger" type="button" data-action="removeResponse" :title="t('delete')" data-help-key=""
                           x-command="removeResponse" :data-arg-response-id="row.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
                 </td>
               </tr>
@@ -545,9 +545,9 @@
                   <table class="dmike-table survey-builder__stats">
                     <thead>
                       <tr>
-                        <th><span data-help-key="modules.survey-builder.types.RatingStatRow.text" x-text="t('report.colItem')"></span></th><th><span data-help-key="modules.survey-builder.types.RatingStatRow.n" x-text="t('report.colN')"></span></th>
-                        <th><span data-help-key="modules.survey-builder.types.RatingStatRow.mean" x-text="t('report.colMean')"></span></th><th><span data-help-key="modules.survey-builder.types.RatingStatRow.median" x-text="t('report.colMedian')"></span></th>
-                        <th><span data-help-key="modules.survey-builder.types.RatingStatRow.dist" x-text="t('colDist')"></span></th><th><span data-help-key="modules.survey-builder.types.RatingStatRow.na" x-text="t('report.colNa')"></span></th>
+                        <th><span data-help-key="modules.survey-builder.types.StatRow.text" x-text="t('report.colItem')"></span></th><th><span data-help-key="modules.survey-builder.types.StatRow.n" x-text="t('report.colN')"></span></th>
+                        <th><span data-help-key="modules.survey-builder.types.StatRow.mean" x-text="t('report.colMean')"></span></th><th><span data-help-key="modules.survey-builder.types.StatRow.median" x-text="t('report.colMedian')"></span></th>
+                        <th><span data-help-key="modules.survey-builder.types.StatRow.dist" x-text="t('colDist')"></span></th><th><span data-help-key="modules.survey-builder.types.StatRow.na" x-text="t('report.colNa')"></span></th>
                       </tr>
                     </thead>
                     <tbody>
@@ -577,10 +577,10 @@
                   <table class="dmike-table survey-builder__stats">
                     <thead>
                       <tr>
-                        <th><span data-help-key="modules.survey-builder.types.KanoStatRow.text" x-text="t('report.colItem')"></span></th><th><span data-help-key="modules.survey-builder.types.KanoStatRow.category" x-text="t('report.colCategory')"></span></th>
-                        <th><span data-help-key="modules.survey-builder.types.KanoStatRow.cs" x-text="t('report.colBetter')"></span></th><th><span data-help-key="modules.survey-builder.types.KanoStatRow.ds" x-text="t('report.colWorse')"></span></th>
-                        <th><span data-help-key="modules.survey-builder.types.KanoStatRow.n" x-text="t('report.colN')"></span></th>
-                        <th x-show="hasImportance(b)"><span data-help-key="modules.survey-builder.types.KanoStatRow.importanceMean" x-text="t('report.colImportance')"></span></th>
+                        <th><span data-help-key="modules.survey-builder.types.StatRow.text" x-text="t('report.colItem')"></span></th><th><span data-help-key="modules.survey-builder.types.StatRow.category" x-text="t('report.colCategory')"></span></th>
+                        <th><span data-help-key="modules.survey-builder.types.StatRow.cs" x-text="t('report.colBetter')"></span></th><th><span data-help-key="modules.survey-builder.types.StatRow.ds" x-text="t('report.colWorse')"></span></th>
+                        <th><span data-help-key="modules.survey-builder.types.StatRow.n" x-text="t('report.colN')"></span></th>
+                        <th x-show="hasImportance(b)"><span data-help-key="modules.survey-builder.types.StatRow.importanceMean" x-text="t('report.colImportance')"></span></th>
                       </tr>
                     </thead>
                     <tbody>

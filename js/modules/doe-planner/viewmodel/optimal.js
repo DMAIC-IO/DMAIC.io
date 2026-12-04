@@ -11,13 +11,14 @@
  * count of the source sheet.
  */
 import { enumerateTerms, termDisplay } from '../../../engines/doe-terms.js';
-import { setFields } from '../../../core/model.js';
+import { checkValue, setFields } from '../../../core/model.js';
 import { parseNumber, formatNumber } from '../../../core/number-format.js';
 import { markRejection, clearRejection } from '../../../core/param-input.js';
 import optimalType from '../domain/designs/optimal.js';
 import { sourceData } from '../domain/source.js';
 import { readSheet, readSheets } from '../../../core/source-columns.js';
 import { letter, activeTerms } from '../domain/design.js';
+import { State } from '../domain/model.js';
 
 /** The optimal design type with its own helpers. */
 const optimal = /** @type {any} */ (optimalType);
@@ -54,15 +55,17 @@ export const optimalView = (ctx) => ({
   },
 
   /**
-   * Takes a typed run count: a whole number from 0; anything else is rejected and the field shows
+   * Takes a typed run count within the bounds of the schema; anything else is rejected and the field shows
    * the stored count again. A count below the minimum is raised to the minimum, as before.
    * @param {Event} event change of the field
    * @returns {void}
    */
   optimalRunsChanged(event) {
     const el = /** @type {HTMLInputElement} */ (event.target);
-    const n = parseNumber(el.value);
-    if (n === null || !Number.isInteger(n) || n < 0) {
+    let n;
+    try {
+      n = checkValue(State.schema.fields.options.shape.optimalRuns, 'optimalRuns', parseNumber(el.value));
+    } catch {
       el.value = this.optimalRunsText;
       markRejection(el, ctx.i18n.t('common.inputRejectedPlain'));
       return;
