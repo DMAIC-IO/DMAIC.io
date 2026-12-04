@@ -127,8 +127,9 @@ export default class ControlChartType extends ChartBase {
   }
 
   /** @override */
-  _firstSample() {
-    return this.config.values.length ? this.config.xOffset + 1 : null;
+  _sampleRange() {
+    const { values, xOffset } = this.config;
+    return values.length ? [xOffset + 1, xOffset + values.length] : null;
   }
 
   /** @override The value axis may switch to log10. */

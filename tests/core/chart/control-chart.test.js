@@ -237,6 +237,31 @@ suite('Control-chart type — sample axis and hover distance', () => {
     }
   });
 
+  test('the sample axis ends at the last sample', () => {
+    for (const xOffset of [0, 80]) {
+      const { host, chart } = mount({ ...CFG, xOffset });
+      const last = xOffset + many.length;
+      const room = chart._plotArea.x + chart._plotArea.w - chart._xScale(last);
+      assertTrue(chart._xTick.ticks.at(-1) <= last, `last tick ${chart._xTick.ticks.at(-1)}`);
+      assertTrue(room >= 10 - 1e-6 && room < 20, `${room} px right of sample ${last}`);
+      chart.destroy();
+      host.remove();
+    }
+  });
+
+  test('a reference line or area after the last sample or an own range keeps the right end', () => {
+    for (const extra of [
+      { refLines: [{ dir: 'v', value: 65, label: 'x' }] },
+      { refAreas: [{ dir: 'x', min: 40, max: 65, label: 'x' }] },
+      { axisRange: { xMax: 65 } },
+    ]) {
+      const { host, chart } = mount({ ...CFG, ...extra });
+      assertTrue(chart._xDomain.max >= 65, `${chart._xDomain.max}`);
+      chart.destroy();
+      host.remove();
+    }
+  });
+
   test('a reference line before the first sample or an own range keeps the axis', () => {
     for (const extra of [{ refLines: [{ dir: 'v', value: -5, label: 'x' }] }, { axisRange: { xMin: -5 } }]) {
       const { host, chart } = mount({ ...CFG, ...extra });

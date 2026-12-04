@@ -46,7 +46,7 @@ const LEGEND_WIDTH = 90;
 // plus a little breathing room.
 const Y_LABEL_PAD = 14;
 const PROXIMITY_PX = 12;
-/** Pixels before the floor of an axis (`_yAxisFloor`, `_firstSample`): a marker on it is drawn in full. */
+/** Pixels before the floor of an axis (`_yAxisFloor`, `_sampleRange`): a marker on it is drawn in full. */
 const FLOOR_ROOM = 10;
 
 /**
@@ -1131,11 +1131,11 @@ export default class ChartBase {
   }
 
   /**
-   * Number of the first sample when the x axis counts samples; null = another axis.
+   * Numbers of the first and the last sample when the x axis counts samples; null = another axis.
    * @protected
-   * @returns {number|null}
+   * @returns {[number, number]|null}
    */
-  _firstSample() {
+  _sampleRange() {
     return null;
   }
 
@@ -1735,16 +1735,25 @@ export default class ChartBase {
       yTick.min = floor - (yTick.max - floor) * FLOOR_ROOM / Math.max(pa.h - FLOOR_ROOM, FLOOR_ROOM);
     }
 
-    // An axis of sample numbers starts half a step before the first sample,
-    // unless a reference line or area, a zoom or an explicit end lies before it.
-    const first = this._firstSample();
-    const before = first !== null && (this._allRefLines().some((l) => l.dir === 'v' && l.value < first)
-      || this._allRefAreas().some((a) => a.dir === 'x' && a.min < first));
-    if (first !== null && !before && xTick.min < first && !this._viewState && !this.config.xExact
-      && this.config.xMin === null && this._userAxisRange().xMin === undefined) {
-      const room = (xTick.max - first) * FLOOR_ROOM / Math.max(pa.w - FLOOR_ROOM, FLOOR_ROOM);
-      xTick.ticks = xTick.ticks.filter((t) => t >= first);
-      xTick.min = first - Math.max(0.5, room);
+    // An axis of sample numbers reaches half a step beyond the first and the last
+    // sample, unless a reference line or area, a zoom or an explicit end lies beyond.
+    const samples = this._sampleRange();
+    if (samples && !this._viewState && !this.config.xExact) {
+      const [first, last] = samples;
+      const user = this._userAxisRange();
+      const refs = [
+        ...this._allRefLines().filter((l) => l.dir === 'v').map((l) => l.value),
+        ...this._allRefAreas().filter((a) => a.dir === 'x').flatMap((a) => [a.min, a.max]),
+      ];
+      const cutMin = xTick.min < first && this.config.xMin === null && user.xMin === undefined && !refs.some((v) => v < first);
+      const cutMax = xTick.max > last && this.config.xMax === null && user.xMax === undefined && !refs.some((v) => v > last);
+      const lo = cutMin ? first : xTick.min;
+      const hi = cutMax ? last : xTick.max;
+      const inner = pa.w - FLOOR_ROOM * (Number(cutMin) + Number(cutMax));
+      const room = Math.max(0.5, (hi - lo) * FLOOR_ROOM / Math.max(inner, FLOOR_ROOM));
+      xTick.ticks = xTick.ticks.filter((t) => t >= lo && t <= hi);
+      if (cutMin) xTick.min = first - room;
+      if (cutMax) xTick.max = last + room;
     }
 
     // Scale domain. A log axis is padded by 3 % of its decade span in log

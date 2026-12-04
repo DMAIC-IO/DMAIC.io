@@ -156,8 +156,8 @@ export default class RunChartType extends ChartBase {
   }
 
   /** @override */
-  _firstSample() {
-    return this.config.values.length ? 1 : null;
+  _sampleRange() {
+    return this.config.values.length ? [1, this.config.values.length] : null;
   }
 
   /** @override */

@@ -82,9 +82,11 @@ suite('Run chart type — data-part', () => {
 suite('Run chart type — sample axis and hover distance', () => {
   const values = Array.from({ length: 50 }, (_, i) => 1000 + (i % 7) * 40);
 
-  test('the sample axis starts at the first observation', () => {
+  test('the sample axis spans the observations', () => {
     const { host, chart } = mount({ values, median: 1120 });
     const room = chart._xScale(1) - chart._plotArea.x;
+    const after = chart._plotArea.x + chart._plotArea.w - chart._xScale(values.length);
+    assertTrue(after >= 10 - 1e-6 && after < 20, `${after} px right of the last point`);
     assertTrue(chart._xTick.ticks[0] >= 1, `first tick ${chart._xTick.ticks[0]}`);
     assertTrue(room >= 10 - 1e-6 && room < 20, `${room} px left of the first point`);
     chart.destroy();
