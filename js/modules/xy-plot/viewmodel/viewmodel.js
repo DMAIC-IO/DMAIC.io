@@ -77,7 +77,9 @@ export default createModule({
           xLabel: (xRef ? sourceColumns(ctx.source).name(xRef) : null) ?? '',
           yLabel: '',
           editConnectLine: true,
-          series,
+          editFills: true,
+          // Filled areas refer to the configured name; the editor may rename the series.
+          series: series.map((/** @type {any} */ s) => ({ ...s, key: s.name })),
         };
       },
       /**

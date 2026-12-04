@@ -103,7 +103,8 @@
             "Multiple datasets: use \"Add dataset\" to lay down more X/Y pairs for group comparisons.",
             "Markers or lines: global toggles \"Show lines\" and \"Show markers\" control the appearance of all datasets.",
             "Per dataset, color, symbol, line width, and name can be customized in the editor.",
-            "Reference lines and bands can be added in the editor panel — ideal for specification limits, target values, or trend lines."
+            "Reference lines and bands can be added in the editor panel — ideal for specification limits, target values, or trend lines.",
+            "Fill areas: under \"Areas\" in the editor, fill the area between a data series and a value, a plot border or a second series. The X values must be sorted for this."
           ]
         },
         {

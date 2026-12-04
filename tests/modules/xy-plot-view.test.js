@@ -152,6 +152,8 @@ suite('xy-plot: Viewmodel im Browser', () => {
     assertEqual(vm.scatter.yLabel, '');
     assertEqual(vm.scatter.title, '');
     assertEqual(vm.scatter.editConnectLine, true);
+    assertEqual(vm.scatter.editFills, true);
+    assertEqual(vm.scatter.series[0].key, 'Spalte 1', 'filled areas refer to the configured name');
     assertEqual(vm.legacyEditKey, 'scatter');
     assertEqual(h.charts.length, 1);
     assertEqual(h.charts[0].type, 'scatter');

@@ -103,7 +103,8 @@
             "Mehrere Datensätze: Über „Datensatz hinzufügen\" weitere X/Y-Paare auflegen, um Gruppen zu vergleichen.",
             "Punkte oder Linie: Globaler Schalter „Linien zeigen\" und „Punkte zeigen\" steuert das Erscheinungsbild aller Datensätze.",
             "Pro Datensatz lassen sich Farbe, Symbol, Strichstärke und Name im Editor anpassen.",
-            "Referenzlinien und -bereiche im Editor-Panel ergänzen — ideal für {{term:spezifikationsgrenzen|Spezifikationsgrenzen}}, Soll-Werte oder Trendlinien."
+            "Referenzlinien und -bereiche im Editor-Panel ergänzen — ideal für {{term:spezifikationsgrenzen|Spezifikationsgrenzen}}, Soll-Werte oder Trendlinien.",
+            "Flächen einfärben: Im Editor unter „Flächen“ die Fläche zwischen einer Datenreihe und einem Wert, einem Diagrammrand oder einer zweiten Reihe füllen. Die X-Werte müssen dafür sortiert sein."
           ]
         },
         {
