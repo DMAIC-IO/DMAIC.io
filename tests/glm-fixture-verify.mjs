@@ -13,7 +13,7 @@ import {
 let passed = 0, failed = 0;
 
 function compare(actual, expected, tol) {
-  if (typeof expected === 'boolean') return actual === expected;
+  if (expected === null || typeof expected === 'boolean') return actual === expected;
   if (typeof expected === 'string') {
     if (expected === 'Infinity') return actual === Infinity;
     if (expected === '-Infinity') return actual === -Infinity;
