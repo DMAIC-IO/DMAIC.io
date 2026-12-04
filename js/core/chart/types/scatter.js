@@ -10,13 +10,16 @@ import {
   svgEl, drawMarker, dashArray, resolveColor, resolveError,
   dataExtent, formatNum, createPattern, getChartColors
 } from '../chart-core.js';
-import { edCheckboxRow, edSelectRow } from '../chart-editor.js';
+import { edCheckboxRow, edRangeRow, edSelectRow } from '../chart-editor.js';
 import { openColorPicker } from '../../color-picker.js';
 import { edFillsSection } from '../fill-editor.js';
 import { fillPolygons, fillProblem, fillRange, findSeries } from '../fill-geometry.js';
 
 /** Line styles offered for a series' connecting line, in menu order. */
 const CONNECT_LINE_DASHES = ['solid', 'dash', 'dot', 'dashdot', 'longdash'];
+
+/** Drawn width (px) of a connecting line stored without one. */
+const DEFAULT_CONNECT_WIDTH = 1.5;
 
 
 export default class ScatterChart extends ChartBase {
@@ -305,13 +308,13 @@ export default class ScatterChart extends ChartBase {
       if (Boolean(cl.foreground) !== foregroundOnly) return;
       if (s.x.length < 2) return;
 
-      const da = dashArray(cl.dash || 'solid', cl.width || 1.5);
+      const da = dashArray(cl.dash || 'solid', cl.width || DEFAULT_CONNECT_WIDTH);
       this._lineSegments(s, xScale, yScale).forEach((pts) => {
         const lineAttrs = {
           points: pts.map((p) => p.join(',')).join(' '),
           fill: 'none',
           stroke: resolveColor(cl.color || s.color),
-          'stroke-width': cl.width || 1.5
+          'stroke-width': cl.width || DEFAULT_CONNECT_WIDTH
         };
         if (da !== 'none') lineAttrs['stroke-dasharray'] = da;
         svgEl('polyline', lineAttrs, plotGroup);
@@ -493,7 +496,7 @@ export default class ScatterChart extends ChartBase {
       s.connectLine = {
         show: Boolean(next.show),
         dash: next.dash || 'solid',
-        width: next.width ?? 2,
+        width: next.width ?? DEFAULT_CONNECT_WIDTH,
         ...(next.color ? { color: next.color } : {}),
       };
       onChange();
@@ -503,16 +506,16 @@ export default class ScatterChart extends ChartBase {
 
   /**
    * With `config.editConnectLine`, a "connecting line" block (show, line
-   * style) for the series' style picker; its colour is a colour target
-   * (`_seriesColorTargets`).
+   * style, width) for the series' style picker; its colour is a colour target
+   * (`_seriesColorTargets`). Changing style or width switches the line on.
    * @override
    * @param {object} d - series descriptor
-   * @param {function(string): string} t - chart.editor.<key> lookup
+   * @param {function(string): string} _t - chart.editor.<key> lookup
    * @param {function} _onUpdate - re-render and rebuild the editor
    * @param {function} onChange - re-render, keep the editor DOM, notify
    * @returns {HTMLElement[]}
    */
-  _seriesStyleRows(d, t, _onUpdate, onChange) {
+  _seriesLeadStyleRows(d, _t, _onUpdate, onChange) {
     const line = this._connectLineAccess(d.index, onChange);
     if (!line) return [];
     const dashes = CONNECT_LINE_DASHES.map((v) => ({ value: v, label: this._ts(`dash.${v}`) }));
@@ -526,8 +529,16 @@ export default class ScatterChart extends ChartBase {
     title.textContent = this._ts('connectLine');
     detail.appendChild(title);
 
-    detail.appendChild(edCheckboxRow(this._ts('showLine'), Boolean(line.cur().show), (v) => line.write({ show: v })));
-    detail.appendChild(edSelectRow(t('lineStyle'), dashes, line.cur().dash || 'solid', (v) => line.write({ dash: v })));
+    const show = edCheckboxRow(this._ts('showLine'), Boolean(line.cur().show), (v) => line.write({ show: v }));
+    const writeStyle = (patch) => {
+      show.querySelector('input').checked = true;
+      line.write({ ...patch, show: true });
+    };
+    detail.append(
+      show,
+      edSelectRow(this._ts('lineStyle'), dashes, line.cur().dash || 'solid', (v) => writeStyle({ dash: v })),
+      edRangeRow(this._ts('lineWidth'), line.cur().width || DEFAULT_CONNECT_WIDTH, (v) => writeStyle({ width: v }), 0.5, 8, 0.5),
+    );
 
     return [detail];
   }

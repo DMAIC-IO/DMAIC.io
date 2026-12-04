@@ -1284,6 +1284,8 @@
         "markerForSeries": "Marker — {name}",
         "connectLine": "Connecting Line",
         "showLine": "Show",
+        "lineStyle": "Line style",
+        "lineWidth": "Width",
         "dash": {
           "solid": "Solid",
           "dash": "Dash",

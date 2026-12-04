@@ -79,11 +79,16 @@ suite('Scatter type — connecting line editor', () => {
       assertEqual(sec.querySelector('.dmike-chart-ed-subsection-title').textContent, 'Verbindungslinie');
       assertEqual(popups(), 1);
     }
-    // Order: show, line style; no colour row of its own
+    // Order: show, line style, width; no colour row of its own
     const rows = [...section(m).children].slice(1);
-    assertEqual(rows.length, 2);
+    assertEqual(rows.length, 3);
     assertTrue(rows[0].querySelector('input[type="checkbox"]') !== null, 'show first');
     assertTrue(rows[1].querySelector('select') !== null, 'line style second');
+    assertEqual(rows[1].querySelector('label').textContent, 'Linienart');
+    assertEqual(rows[2].querySelector('label').textContent, 'Dicke');
+    const slider = rows[2].querySelector('input[type="range"]');
+    assertDeepEqual([slider.min, slider.max, slider.step], ['0.5', '8', '0.5']);
+    assertEqual(section(m).previousElementSibling, null, 'above symbol, size and border');
     assertEqual(section(m).querySelector('.dmike-chart-ed-color-swatch'), null);
     done(m);
   });
@@ -111,6 +116,43 @@ suite('Scatter type — connecting line editor', () => {
     assertEqual(m.chart.config.series[0].connectLine.dash, 'dashdot');
     const line = m.host.querySelector('svg polyline');
     assertTrue(line.hasAttribute('stroke-dasharray'), 'dashed');
+    done(m);
+  });
+
+  test('the width slider writes the width and switches the line on', () => {
+    const m = mount({ editConnectLine: true });
+    const sec = section(m);
+    const slider = sec.querySelector('input[type="range"]');
+    assertEqual(slider.value, '2');
+    slider.value = '4.5';
+    slider.dispatchEvent(new Event('input'));
+    assertDeepEqual(m.chart.config.series[0].connectLine, { show: true, dash: 'solid', width: 4.5 });
+    assertEqual(sec.querySelector('input[type="checkbox"]').checked, true);
+    assertEqual(m.host.querySelector('svg polyline').getAttribute('stroke-width'), '4.5');
+    done(m);
+  });
+
+  test('choosing a line style switches the line on', () => {
+    const m = mount({ editConnectLine: true });
+    const sec = section(m);
+    const sel = sec.querySelector('select');
+    sel.value = 'dot';
+    sel.dispatchEvent(new Event('change'));
+    assertEqual(m.chart.config.series[0].connectLine.show, true);
+    assertEqual(sec.querySelector('input[type="checkbox"]').checked, true);
+    assertEqual(m.host.querySelectorAll('svg polyline').length, 1);
+    done(m);
+  });
+
+  test('a stored line without a width keeps its drawn width when the style changes', () => {
+    const m = mount({ editConnectLine: true });
+    m.chart.config.series[0].connectLine = { show: true };
+    const sec = section(m);
+    assertEqual(sec.querySelector('input[type="range"]').value, '1.5');
+    const sel = sec.querySelector('select');
+    sel.value = 'dash';
+    sel.dispatchEvent(new Event('change'));
+    assertEqual(m.chart.config.series[0].connectLine.width, 1.5);
     done(m);
   });
 

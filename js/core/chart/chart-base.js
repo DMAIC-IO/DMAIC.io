@@ -604,9 +604,9 @@ export default class ChartBase {
   }
 
   /**
-   * Style picker content of one series. Rows: symbol, size, border width
-   * (each when the descriptor has it), then the chart-type rows from
-   * `_seriesStyleRows`. Colour targets the picker channels can switch to:
+   * Style picker content of one series. Rows: the chart-type rows from
+   * `_seriesLeadStyleRows`, symbol, size, border width (each when the
+   * descriptor has it), then the chart-type rows from `_seriesStyleRows`. Colour targets the picker channels can switch to:
    * the border colour (when the descriptor has it), then the chart-type
    * targets from `_seriesColorTargets`.
    * @param {object} d - series descriptor
@@ -618,7 +618,7 @@ export default class ChartBase {
    * @returns {{ rows: HTMLElement[], targets: { key: string, label: string, get: function, set: function }[] }}
    */
   _seriesStyleContent(d, t, tm, onUpdate, onChange, repaint) {
-    const rows = [];
+    const rows = [...this._seriesLeadStyleRows(d, t, onUpdate, onChange)];
     const targets = [];
     if (typeof d.getSymbol === 'function') {
       rows.push(edSelectRow(tm('symbol'), markerSymbolOptions(tm), d.getSymbol() || 'circle', (v) => {
@@ -664,8 +664,20 @@ export default class ChartBase {
   }
 
   /**
-   * Chart-type style rows for one series (pattern, connecting line, …),
-   * shown in the series' style picker after the generic rows (symbol, size,
+   * Chart-type style rows for one series (e.g. the connecting line), shown in
+   * the series' style picker before the generic rows (symbol, size, border).
+   * @param {object} _d - series descriptor from `_getSeriesDescriptors()`
+   * @param {function(string): string} _t - chart.editor.<key> lookup
+   * @param {function} _onUpdate - re-render and rebuild the editor
+   * @param {function} _onChange - re-render, keep the editor DOM, notify
+   * @returns {HTMLElement[]}
+   */
+  _seriesLeadStyleRows(_d, _t, _onUpdate, _onChange) {
+    return [];
+  }
+
+  /**
+   * Chart-type style rows for one series (e.g. the pattern), shown in the series' style picker after the generic rows (symbol, size,
    * border). Override instead of reaching into the built editor DOM.
    * @param {object} _d - series descriptor from `_getSeriesDescriptors()`
    * @param {function(string): string} _t - chart.editor.<key> lookup

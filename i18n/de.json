@@ -1284,6 +1284,8 @@
         "markerForSeries": "Marker — {name}",
         "connectLine": "Verbindungslinie",
         "showLine": "Anzeigen",
+        "lineStyle": "Linienart",
+        "lineWidth": "Dicke",
         "dash": {
           "solid": "Durchgezogen",
           "dash": "Gestrichelt",
