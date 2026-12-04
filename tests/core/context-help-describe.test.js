@@ -1,5 +1,5 @@
 import { suite, test, assertEqual, beforeEach, afterEach } from '../test-utils.js';
-import { setContextHelpConfig, augmentContextHelp, describeElement } from '../../js/core/context-help.js';
+import { setContextHelpConfig, augmentContextHelp, describeElement, startContextHelp } from '../../js/core/context-help.js';
 
 /** Eine i18n-Attrappe mit wählbarer Tabelle. */
 function fakeI18n(table) {
@@ -54,6 +54,50 @@ suite('Kontexthilfe — title und aria-describedby', () => {
     assertEqual(target !== null, true, `Ziel ${id} existiert nicht`);
     assertEqual(target.textContent, 'Der beobachtete Problemtext.');
     assertEqual(target.classList.contains('dmike-sr-only'), true, 'das Ziel ist nicht verborgen');
+  });
+
+  /** Label and field markup, swept once; returns the host's label and first control. */
+  function sweep(html) {
+    setContextHelpConfig({ i18n: fakeI18n({ 'm.a.help': 'Satz A.', 'm.b.help': 'Satz B.', 'contextHelp.ariaLabel': 'x „{label}"' }) });
+    host.innerHTML = html;
+    augmentContextHelp(host);
+    return { label: host.querySelector('label'), field: host.querySelector('input, select, textarea') };
+  }
+  const descriptionOf = (el) => document.getElementById(el.getAttribute('aria-describedby'))?.textContent ?? null;
+
+  test('the description of a label goes to its field: connected, wrapped, sibling, inside a picker host', () => {
+    for (const html of [
+      '<input id="ch-x"><label for="ch-x" data-help-key="m.a.help">A</label>',
+      '<label data-help-key="m.a.help"><input type="checkbox"> A</label>',
+      '<label data-help-key="m.a.help">A</label><input>',
+      '<label data-help-key="m.a.help">A</label><div><select></select></div>',
+    ]) {
+      const { label, field } = sweep(html);
+      assertEqual(descriptionOf(field), 'Satz A.', html);
+      assertEqual(label.hasAttribute('aria-describedby'), false, html);
+      assertEqual(label.getAttribute('title'), 'Satz A.', html);
+      assertEqual(field.hasAttribute('title'), false, html);
+    }
+  });
+
+  test('a field with its own help key keeps its own sentence', () => {
+    const { field } = sweep('<div class="field-group"><label data-help-key="m.a.help">A</label><input data-help-key="m.b.help"></div>');
+    assertEqual(descriptionOf(field), 'Satz B.');
+  });
+
+  test('a label never describes the field of the next label, nor one of several', () => {
+    const next = sweep('<label data-help-key="m.a.help">A</label><button></button><label>B</label><input>');
+    assertEqual(next.field.hasAttribute('aria-describedby'), false);
+    const several = sweep('<label data-help-key="m.a.help">A</label><div><input type="radio"><input type="radio"></div>');
+    assertEqual(several.field.hasAttribute('aria-describedby'), false);
+  });
+
+  test('a redrawn picker gets the description again', async () => {
+    startContextHelp();
+    sweep('<div class="field-group"><label data-help-key="m.a.help">A</label><div class="host"><select></select></div></div>');
+    host.querySelector('.host').replaceChildren(document.createElement('select'));
+    await new Promise((r) => setTimeout(r, 0));
+    assertEqual(descriptionOf(host.querySelector('select')), 'Satz A.');
   });
 
   test('das Beschreibungsziel ist ein Geschwister, kein Kind des Ankers', () => {

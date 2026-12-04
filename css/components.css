@@ -2386,6 +2386,11 @@ body.dmike-context-help-armed .context-help__btn {
   overflow-y: auto;
 }
 
+/* Focused only so that a screen reader reads it; it is no control. */
+.context-help__panel:focus {
+  outline: none;
+}
+
 /* Help texts may carry line breaks (lists in the DoE planner tips). */
 .context-help__panel-body {
   white-space: pre-line;

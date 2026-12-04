@@ -50,6 +50,25 @@ suite('Registries: Module in neuer Form', () => {
     assertDeepEqual(r.asked, ['neu:en']);
   }));
 
+  test('a handbook in only one language counts, whichever it is', async () => {
+    connectHelpResources({ url: (id, file) => (file === 'i18n/help.en.json' ? 'u' : undefined), help: async () => ({ moduleId: 'x' }) });
+    try {
+      assertTrue(hasModuleHelp('nur-en'));
+      assertEqual((await getModuleHelp('nur-en', 'de')).moduleId, 'x');
+    } finally { connectHelpResources(null); }
+  });
+
+  test('module.describe: a German-only handbook reaches an English reader', async () => {
+    const i18n = new I18n('en');
+    i18n._cache.set('en', {});
+    const defs = [{ id: 'neu', form: 'module', phase: 'define', cycles: { dmaic: { phase: 'define' } } }];
+    const moduleRegistry = { get: (id) => defs.find((d) => d.id === id), getAll: () => defs, getActiveCycle: () => 'dmaic' };
+    const getHelp = async () => ({ moduleId: 'neu', sections: { overview: { de: { title: 'Überblick', blocks: [] } } } });
+    const out = await describeModule({ moduleRegistry, i18n, registry: {}, getHelp }, 'neu', ['overview']);
+    assertDeepEqual(out.sections, [{ id: 'overview', title: 'Überblick' }]);
+    assertEqual(out.prose.overview.title, 'Überblick');
+  });
+
   test('module.describe: Abschnittsliste und Prosa aus der Hilfe der aktiven Sprache', () => withResources(async () => {
     const i18n = new I18n('en');
     i18n._cache.set('en', {});

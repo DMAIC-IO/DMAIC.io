@@ -13,7 +13,7 @@ import { initFooter }          from './footer/footer.js';
 import { initDevTools }        from './dev-tools.js';
 import { updateReadOnlyMode, initCollapsibleSections } from './helpers.js';
 import { startGlossaryAugmenter } from '../core/glossary-inline.js';
-import { setContextHelpConfig, startContextHelp } from '../core/context-help.js';
+import { setContextHelpConfig, startContextHelp, refreshContextHelp } from '../core/context-help.js';
 import { initBugReporter }     from './bug-reporter/bug-reporter.js';
 
 /**
@@ -54,6 +54,7 @@ export function buildFrame(kernel, ui) {
   // module.describe an den Agenten gibt.
   setContextHelpConfig({ i18n: kernel.i18n });
   startContextHelp();
+  kernel.eventBus.on('language:changed', refreshContextHelp);
 
   initProjectSwitcher(kernel);
   initGlossaryInline(kernel, ui);

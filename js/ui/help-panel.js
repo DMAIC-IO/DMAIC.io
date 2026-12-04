@@ -282,6 +282,29 @@ export class HelpPanel {
     this._container.classList.remove('help-panel--hidden');
   }
 
+  /**
+   * Replace only the content of the help tab (the handbook arrives after the
+   * panel is shown). The other tabs keep their nodes: redrawing them would
+   * swallow a click on a button that is being replaced.
+   * @param {Node} node
+   */
+  setHelpNode(node) {
+    this._content.replaceChildren(node);
+  }
+
+  /**
+   * Whether the panel is still being filled (`aria-busy`).
+   * @param {boolean} busy
+   */
+  setBusy(busy) {
+    this._container.setAttribute('aria-busy', String(busy));
+  }
+
+  /** @returns {boolean} */
+  isBusy() {
+    return this._container.getAttribute('aria-busy') === 'true';
+  }
+
   hide() {
     this._container.classList.add('help-panel--hidden');
   }

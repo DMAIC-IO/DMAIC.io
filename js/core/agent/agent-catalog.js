@@ -192,10 +192,12 @@ export async function describeModule({ moduleRegistry, i18n, registry, getHelp }
   const help = await getHelp(moduleId);
   const lang = i18n.getLanguage();
 
+  const sectionIn = (id) => help.sections[id]?.[lang] ?? help.sections[id]?.en ?? help.sections[id]?.de ?? null;
+
   const sectionIds = help?.sections ? Object.keys(help.sections) : [];
   const sectionList = sectionIds.map(id => ({
     id,
-    title: help.sections[id]?.[lang]?.title ?? help.sections[id]?.en?.title ?? id,
+    title: sectionIn(id)?.title ?? id,
   }));
 
   let prose = null;
@@ -208,7 +210,7 @@ export async function describeModule({ moduleRegistry, i18n, registry, getHelp }
     }
     prose = {};
     for (const id of sections) {
-      prose[id] = help.sections[id]?.[lang] ?? help.sections[id]?.en ?? null;
+      prose[id] = sectionIn(id);
     }
   }
 

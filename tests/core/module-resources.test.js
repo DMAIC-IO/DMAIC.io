@@ -241,6 +241,13 @@ suite('ModuleResources', () => {
     assertEqual(await noHelp.help('probe', 'de'), null);
   });
 
+  test('help: a missing language falls back to the existing one', async () => {
+    const only = (lang) => new ModuleResources({ i18n: makeI18n(),
+      manifest: { probe: { ...MANIFEST.probe, files: { [`i18n/help.${lang}.json`]: FIX(`help.${lang}.json`) } } } });
+    assertEqual((await only('de').help('probe', 'en')).sections.overview.de.title, 'Überblick');
+    assertEqual((await only('en').help('probe', 'de')).sections.overview.en.title, 'Overview');
+  });
+
   test('help: Fehlschlag wird nicht gespeichert', async () => {
     let fail = true;
     const res = new ModuleResources({ manifest: MANIFEST, i18n: makeI18n(),

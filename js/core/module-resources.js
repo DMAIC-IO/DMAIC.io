@@ -177,15 +177,18 @@ export class ModuleResources {
 
   /**
    * Das Handbuch eines Moduls in einer Sprache (Hilfe-Panel, module.describe).
+   * Fehlt deren Datei, gilt die englische, dann die deutsche — dieselbe
+   * Reihenfolge wie in `renderModuleHelp`.
    * @param {string} id
    * @param {string} lang
    * @returns {Promise<object|null>} `{ moduleId, sections: { <sec>: { [lang]: { title, blocks } } } }`, ohne Datei null
    */
   help(id, lang) {
-    const url = this.url(id, `i18n/help.${lang}.json`);
-    if (!url) return Promise.resolve(null);
-    return this._once(this._help, `${id}:${lang}`,
-      () => this._fetchJson(url).then((file) => helpDefFromFile(id, lang, withoutSchema(file))));
+    const found = [lang, 'en', 'de'].find((l) => this.url(id, `i18n/help.${l}.json`));
+    if (!found) return Promise.resolve(null);
+    return this._once(this._help, `${id}:${found}`,
+      () => this._fetchJson(this.url(id, `i18n/help.${found}.json`))
+        .then((file) => helpDefFromFile(id, found, withoutSchema(file))));
   }
 
   /**

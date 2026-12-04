@@ -39,20 +39,23 @@ const ANCHOR_SELECTOR = '[data-help-key]:not(.context-help__btn)';
 /* Felder, die keine Kindknoten darstellen — Anker ohne Fragezeichen. */
 const NO_BADGE_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
 
+/* A control that can be focused and described. */
+const FIELD_SELECTOR = 'input:not([type="hidden"]), select, textarea';
+
 const STATE = {
   /** @type {object|null} i18n-Instanz, gesetzt über setContextHelpConfig */
   i18n: null,
   /** @type {MutationObserver|null} */
   observer: null,
-  /** @type {{ panel: HTMLElement, backdrop: HTMLElement }|null} */
+  /** @type {{ panel: HTMLElement, backdrop: HTMLElement, returnTo: Element|null }|null} */
   open: null,
   /** ob die Tasten- und Klickbehandlung schon hängt */
   wired: false,
 };
 
 /**
- * i18n-Instanz binden. Beim Rahmenaufbau einmal, bei Sprachwechsel erneut —
- * die Texte werden beim Öffnen gelesen, ein erneuter Aufruf genügt also.
+ * i18n-Instanz binden, einmal beim Rahmenaufbau. Einen Sprachwechsel zieht
+ * `refreshContextHelp` nach.
  * @param {{ i18n?: object }} cfg
  */
 export function setContextHelpConfig(cfg = {}) {
@@ -87,8 +90,18 @@ export function startContextHelp() {
 }
 
 /**
+ * Re-apply every text after a language change. An open window closes: its
+ * text is in the old language.
+ */
+export function refreshContextHelp() {
+  closeContextHelp();
+  augmentContextHelp(document);
+}
+
+/**
  * Das Kontextfenster zu einem Knopf öffnen. Es ist immer höchstens eines
- * offen — zwei übereinander wären unlesbar.
+ * offen — zwei übereinander wären unlesbar. Der Fokus geht ins Fenster und
+ * beim Schließen zurück.
  * @param {HTMLElement} button  der `.context-help__btn`
  */
 export function openContextHelp(button) {
@@ -104,33 +117,54 @@ export function openContextHelp(button) {
   panel.className = 'context-help__panel';
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-modal', 'false');
+  panel.tabIndex = -1;
 
   const anchor = button.parentElement?.closest(ANCHOR_SELECTOR);
   const label = anchor ? anchorLabel(anchor) : '';
   if (label) {
     const title = document.createElement('div');
     title.className = 'context-help__panel-title';
+    title.id = PANEL_TITLE_ID;
     title.textContent = label;
     panel.appendChild(title);
   }
   const body = document.createElement('div');
   body.className = 'context-help__panel-body';
+  body.id = PANEL_BODY_ID;
   body.textContent = STATE.i18n.t(key);
   panel.appendChild(body);
+  // Without a title the sentence itself is the name.
+  panel.setAttribute('aria-labelledby', label ? PANEL_TITLE_ID : PANEL_BODY_ID);
+  if (label) panel.setAttribute('aria-describedby', PANEL_BODY_ID);
+  // Nothing inside takes the focus: Tab closes the window, the focus returns
+  // and the browser's own Tab step continues from there.
+  panel.addEventListener('keydown', (event) => {
+    if (event.key === 'Tab') closeContextHelp();
+  });
 
   document.body.appendChild(backdrop);
   document.body.appendChild(panel);
   position(panel, button);
-  STATE.open = { panel, backdrop };
+  STATE.open = { panel, backdrop, returnTo: document.activeElement };
+  panel.focus({ preventScroll: true });
 }
 
 /** Das offene Kontextfenster schließen. Ohne offenes Fenster ein No-op. */
 export function closeContextHelp() {
   if (!STATE.open) return;
-  STATE.open.panel.remove();
-  STATE.open.backdrop.remove();
+  const { panel, backdrop, returnTo } = STATE.open;
   STATE.open = null;
+  // A press on the backdrop has already moved the focus to <body>. Anything
+  // else means the user focused another element: leave it there.
+  const active = document.activeElement;
+  const giveBack = !active || active === document.body || panel.contains(active);
+  panel.remove();
+  backdrop.remove();
+  if (giveBack && returnTo?.isConnected) /** @type {HTMLElement} */ (returnTo).focus?.({ preventScroll: true });
 }
+
+const PANEL_TITLE_ID = 'dmike-context-help-title';
+const PANEL_BODY_ID = 'dmike-context-help-body';
 
 const DESCRIPTIONS_ID = 'dmike-context-help-descriptions';
 
@@ -177,12 +211,8 @@ function hasOwnTitle(el) {
  *   Satz über `aria-describedby`.
  *
  *   `aria-describedby` — wirkt nur an Elementen, die auch FOKUSSIERT werden:
- *   Knöpfe und Eingabefelder. An einem `<label>` ohne `for` (five-why
- *   „Problemstellung", die sechs Labels des Hypothesentests) liest es
- *   niemand vor — das Label bekommt keinen Fokus, und das Eingabefeld daneben
- *   erbt die Beschreibung nicht. Diese Anker tragen den Satz faktisch nur über
- *   `title`. Die Label-Verknüpfung nachzuziehen ist ein eigenes Stück Arbeit
- *   (ROADMAP-Eintrag über Task 19), kein Teil dieser Stufe.
+ *   Knöpfe und Eingabefelder. An einem `<label>` liest es niemand vor; dort
+ *   reicht `describeLabelledField` den Verweis an das Feld weiter.
  *
  * Beide werden bei JEDEM Aufruf neu gesetzt, nicht beim ersten eingefroren —
  * aus demselben Grund wie das `aria-label` am Fragezeichen.
@@ -272,6 +302,9 @@ function buildBadge(key) {
   // die Tastatur bleibt der Hilfetext über das Handbuch erreichbar.
   button.tabIndex = -1;
   button.appendChild(icon('status.help', { size: 'sm' }));
+  // The press must not take the focus: closing the window returns it to where
+  // the user was, and this badge is invisible by then.
+  button.addEventListener('mousedown', (event) => event.preventDefault());
   // Der Griff MUSS am Knopf selbst hängen, nicht nur am Dokument: ist der
   // Anker ein Knopf mit eigenem `@click` (Alpine hängt direkt am Element),
   // liefe dessen Griff in der Bubble-Phase VOR dem Dokumentgriff — ein
@@ -302,6 +335,37 @@ function hasLabelledLabel(field) {
     if (prev.matches('label[data-help-key]')) return true;
   }
   return false;
+}
+
+/**
+ * The field a label names: the connected one (`for` or wrapped), otherwise the
+ * single control among the following siblings before the next label.
+ * @param {HTMLLabelElement} label
+ * @returns {Element|null} `null` without a field or with several
+ */
+function labelledField(label) {
+  if (label.control) return label.control;
+  for (let el = label.nextElementSibling; el && el.tagName !== 'LABEL'; el = el.nextElementSibling) {
+    const fields = el.matches(FIELD_SELECTOR) ? [el] : [...el.querySelectorAll(FIELD_SELECTOR)];
+    if (fields.length === 0 && !el.querySelector('label')) continue;
+    // A field inside or after another label belongs to that one.
+    return fields.length === 1 && !el.querySelector('label') && !fields[0].labels?.length ? fields[0] : null;
+  }
+  return null;
+}
+
+/**
+ * Hand the description of a label on to its field: a label is never focused,
+ * so nobody would hear it there. A field with its own help key keeps its own.
+ * @param {HTMLElement} anchor
+ */
+function describeLabelledField(anchor) {
+  if (anchor.tagName !== 'LABEL') return;
+  const field = labelledField(/** @type {HTMLLabelElement} */ (anchor));
+  if (!field) return;
+  const id = anchor.getAttribute('aria-describedby');
+  anchor.removeAttribute('aria-describedby');
+  if (!field.getAttribute('data-help-key')) field.setAttribute('aria-describedby', id);
 }
 
 /**
@@ -396,6 +460,7 @@ function augmentOne(anchor) {
   );
 
   describeElement(anchor, key);
+  describeLabelledField(anchor);
 
   anchor.classList.add('context-help-anchor');
   // Nur noch Markierung für Diagnose und E2E — die Idempotenz hängt oben am
@@ -419,6 +484,8 @@ function anchorLabel(anchor) {
 }
 
 function handleMutations(records) {
+  // Collected first: one pass per place, however many records name it.
+  const places = new Set();
   for (const record of records) {
     if (record.type !== 'childList') continue;
     for (const node of record.addedNodes) {
@@ -426,15 +493,24 @@ function handleMutations(records) {
         // Ein Textknoten statt eines Elements — das ist der Abdruck von
         // `el.textContent = …` (Alpines `x-text`). Dabei verschwindet der
         // Knopf aus dem Anker; ohne diesen Zweig käme er nie zurück, weil
-        // Merkmalsänderungen hier nicht beobachtet werden.
-        if (record.target?.nodeType === 1) augmentContextHelp(record.target);
+        // Merkmalsänderungen hier nicht beobachtet werden. Der Text darf auch
+        // in einem Kind des Ankers stehen (`<label><span x-text>`).
+        const anchor = record.target.nodeType === 1 && record.target.closest(ANCHOR_SELECTOR);
+        if (anchor) places.add(anchor);
         continue;
       }
       // Eigene Einspritzungen nicht erneut anfassen.
       if (node.classList?.contains('context-help__btn')) continue;
-      augmentContextHelp(node);
+      places.add(node);
+      // A redrawn control (column picker) has lost the description its label
+      // had handed on.
+      if (node.matches(FIELD_SELECTOR) || node.querySelector(FIELD_SELECTOR)) {
+        const group = node.parentElement?.closest('.field-group');
+        if (group) places.add(group);
+      }
     }
   }
+  for (const place of places) augmentContextHelp(place);
 }
 
 function wireGlobalHandlers() {
@@ -452,8 +528,15 @@ function wireGlobalHandlers() {
       placeFieldBadges();
       watchFieldBadges();
     }
-    if (event.key === 'Escape') closeContextHelp();
   });
+  // Capture phase: the window lies on top of every dialog and popout, so its
+  // Escape must not reach theirs.
+  window.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !STATE.open) return;
+    event.stopImmediatePropagation();
+    event.preventDefault();
+    closeContextHelp();
+  }, true);
   const disarm = () => {
     document.body.classList.remove(ARMED_CLASS);
     unwatchFieldBadges();

@@ -5,9 +5,10 @@
  * hier als Kontexthilfe am Label. Die Fläche braucht ein Dokument
  * und läuft deshalb nur im Browser-Runner.
  */
-import { suite, test, beforeEach, assertEqual, assertTrue } from '../test-utils.js';
+import { suite, test, beforeEach, afterEach, assertEqual, assertTrue } from '../test-utils.js';
 import {
   setContextHelpConfig, augmentContextHelp, openContextHelp, closeContextHelp, startContextHelp,
+  refreshContextHelp,
 } from '../../js/core/context-help.js';
 
 const HELP = {
@@ -31,6 +32,8 @@ suite('context help', () => {
     document.body.appendChild(host);
     setContextHelpConfig({ i18n: i18nStub });
   });
+  // An open window takes the Escape of every suite that runs later.
+  afterEach(closeContextHelp);
 
   test('augments an anchor whose help key exists', () => {
     const label = document.createElement('label');
@@ -282,6 +285,99 @@ suite('context help', () => {
     closeContextHelp();
     assertEqual(document.querySelector('.context-help__panel'), null);
     assertEqual(document.querySelector('.context-help__backdrop'), null);
+  });
+
+  /** An input the user works in, and a described label; returns both plus the badge. */
+  function openFrom() {
+    const field = document.createElement('input');
+    const label = document.createElement('span');
+    label.setAttribute('data-help-key', KEY);
+    label.textContent = 'Problem';
+    host.append(field, label);
+    augmentContextHelp(host);
+    field.focus();
+    const badge = label.querySelector('.context-help__btn');
+    openContextHelp(badge);
+    return { field, badge, panel: document.querySelector('.context-help__panel') };
+  }
+
+  test('the window is named, takes the focus and gives it back on close', () => {
+    const { field, panel } = openFrom();
+    assertEqual(document.activeElement, panel);
+    assertEqual(document.getElementById(panel.getAttribute('aria-labelledby')).textContent, 'Problem');
+    assertEqual(document.getElementById(panel.getAttribute('aria-describedby')).textContent, HELP[KEY]);
+
+    closeContextHelp();
+    assertEqual(document.activeElement, field);
+  });
+
+  test('closing does not take the focus from an element the user has chosen meanwhile', () => {
+    openFrom();
+    const other = document.createElement('input');
+    host.appendChild(other);
+    other.focus();
+
+    closeContextHelp();
+    assertEqual(document.activeElement, other);
+  });
+
+  test('a mouse press on the badge leaves the focus where it is', () => {
+    const { badge } = openFrom();
+    const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    badge.dispatchEvent(press);
+    assertTrue(press.defaultPrevented);
+  });
+
+  test('Tab closes the window and continues from the returned element', () => {
+    const { field, panel } = openFrom();
+    const tab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+    panel.dispatchEvent(tab);
+    assertEqual(document.querySelector('.context-help__panel'), null);
+    assertEqual(document.activeElement, field);
+    assertEqual(tab.defaultPrevented, false);
+  });
+
+  test('Escape closes the window and reaches nothing underneath', () => {
+    startContextHelp();
+    const { panel } = openFrom();
+    let heard = 0;
+    const listener = () => { heard += 1; };
+    window.addEventListener('keydown', listener, true);
+    try {
+      panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      assertEqual(document.querySelector('.context-help__panel'), null);
+      assertEqual(heard, 0);
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+      assertEqual(heard, 1, 'without an open window Escape passes');
+    } finally {
+      window.removeEventListener('keydown', listener, true);
+    }
+  });
+
+  test('refreshContextHelp re-applies the texts and closes the open window', () => {
+    const { badge } = openFrom();
+    setContextHelpConfig({ i18n: { ...i18nStub, t: (key) => `en:${key}` } });
+
+    refreshContextHelp();
+
+    assertEqual(document.querySelector('.context-help__panel'), null);
+    assertEqual(badge.getAttribute('aria-label'), 'en:contextHelp.ariaLabel');
+  });
+
+  test('a new text in a child of the anchor updates the aria-label', async () => {
+    startContextHelp();
+    const label = document.createElement('label');
+    label.setAttribute('data-help-key', KEY);
+    const text = document.createElement('span');
+    text.textContent = 'Problem';
+    label.appendChild(text);
+    host.appendChild(label);
+    augmentContextHelp(host);
+
+    text.textContent = 'Issue';
+    await new Promise((r) => setTimeout(r, 0));
+
+    assertEqual(label.querySelector('.context-help__btn').getAttribute('aria-label'), 'contextHelp.ariaLabel:{"label":"Issue"}');
   });
 
   test('only one panel is open at a time', () => {

@@ -202,7 +202,12 @@ export function initModuleHelp(
 
   /** Generation of the latest populatePanel call (see there). */
   let populateGen = 0;
-  eventBus.on('overlay:opened', (id) => { if (id !== 'help-panel') populateGen++; });
+  /** Stop a running populate: its content is no longer wanted. */
+  const cancelPopulate = () => {
+    populateGen++;
+    helpPanel.setBusy(false);
+  };
+  eventBus.on('overlay:opened', (id) => { if (id !== 'help-panel') cancelPopulate(); });
 
   // Populate the panel for the CURRENT active module. Shared by the button
   // click and the module-switch subscription so both render identical content.
@@ -213,9 +218,22 @@ export function initModuleHelp(
   // closed starts a new one. After every `await` a superseded call stops —
   // otherwise the handbook, arriving late, re-opened the panel over the
   // dashboard (or after the user had closed it) and re-lit the button.
+  // The panel is `aria-busy` until the latest call is through.
   async function populatePanel(preferredTab) {
     const gen = ++populateGen;
-    const superseded = () => gen !== populateGen;
+    helpPanel.setBusy(true);
+    try {
+      await fillPanel(preferredTab, () => gen !== populateGen);
+    } finally {
+      if (gen === populateGen) helpPanel.setBusy(false);
+    }
+  }
+
+  /**
+   * @param {string|undefined} preferredTab
+   * @param {() => boolean} superseded  whether a newer call has taken over
+   */
+  async function fillPanel(preferredTab, superseded) {
     const { info, hasHelp, examples, canLoadExample, glossary, scenarios, videos } = await _activeContext();
     const references = info?.instance?.references ? await info.instance.references() : [];
     if (superseded()) return;
@@ -234,20 +252,16 @@ export function initModuleHelp(
       return;
     }
 
-    const moduleName = i18n.t(`modules.${info.moduleId}.name`);
-    const tabExamples = canLoadExample ? examples : [];
-    const tabScenarios = canLoadExample ? scenarios : [];
-
     // Loading placeholder for help tab.
     const helpPlaceholder = hasHelp
       ? h('p', null, i18n.t('moduleHelp.loading'))
       : h('p', { style: 'color:var(--color-text-secondary)' }, i18n.t('moduleHelp.notAvailable'));
 
-    helpPanel.showWithTabs(moduleName, {
+    helpPanel.showWithTabs(i18n.t(`modules.${info.moduleId}.name`), {
       helpNode: helpPlaceholder,
-      examples: tabExamples,
+      examples: canLoadExample ? examples : [],
       onLoadExample: loadExampleAndApply,
-      scenarios: tabScenarios,
+      scenarios: canLoadExample ? scenarios : [],
       onLoadScenario: loadScenarioAndApply,
       glossary,
       glossaryGet,
@@ -263,36 +277,11 @@ export function initModuleHelp(
       const mod = await info.instance.help();
       if (superseded()) return;
       const helpDef = mod?.default || mod;
-      const node = renderModuleHelp(helpDef, i18n.getLanguage(), references, (k) => i18n.t(k));
-      helpPanel.showWithTabs(moduleName, {
-        helpNode: node,
-        examples: tabExamples,
-        onLoadExample: loadExampleAndApply,
-        scenarios: tabScenarios,
-        onLoadScenario: loadScenarioAndApply,
-        glossary,
-        glossaryGet,
-        references,
-        videos,
-      videosModuleId: info.moduleId,
-        preferredTab: preferredTab || 'help',
-      });
+      helpPanel.setHelpNode(renderModuleHelp(helpDef, i18n.getLanguage(), references, (k) => i18n.t(k)));
     } catch (err) {
       if (superseded()) return;
       console.error('[ModuleHelp] Failed to load help for', info.moduleId, err);
-      helpPanel.showWithTabs(moduleName, {
-        helpNode: h('p', { style: 'color:var(--color-error)' }, i18n.t('moduleHelp.loadError')),
-        examples: tabExamples,
-        onLoadExample: loadExampleAndApply,
-        scenarios: tabScenarios,
-        onLoadScenario: loadScenarioAndApply,
-        glossary,
-        glossaryGet,
-        references,
-        videos,
-      videosModuleId: info.moduleId,
-        ...tabPref,
-      });
+      helpPanel.setHelpNode(h('p', { style: 'color:var(--color-error)' }, i18n.t('moduleHelp.loadError')));
     }
   }
 
@@ -313,7 +302,7 @@ export function initModuleHelp(
     const tab = helpPanel.getActiveTab?.();
     const ownsPanel = helpPanel.isVisible() && (tab === 'help' || tab === 'examples' || tab === 'references' || tab === 'glossary' || tab === 'videos');
     if (ownsPanel) {
-      populateGen++;
+      cancelPopulate();
       helpPanel.hide();
       btn.classList.remove('btn--active');
       return;
@@ -328,11 +317,13 @@ export function initModuleHelp(
 
   // When the active module changes while our panel is open on one of its own
   // tabs, re-render the panel for the new module — keeping the current tab —
-  // so help / examples / glossary always reflect the active module.
+  // so help / examples / glossary always reflect the active module. The same
+  // while the panel is still opening: it would show the previous module.
   eventBus.on('module:activated', () => {
     const tab = helpPanel.getActiveTab?.();
     const ownsPanel = helpPanel.isVisible() && (tab === 'help' || tab === 'examples' || tab === 'references' || tab === 'glossary' || tab === 'videos');
     if (ownsPanel) populatePanel(tab);
+    else if (helpPanel.isBusy()) populatePanel();
   });
 
   // A phase with no modules has no active module either — closing the last
@@ -343,8 +334,8 @@ export function initModuleHelp(
   eventBus.on('module:deactivated', () => {
     const tab = helpPanel.getActiveTab?.();
     const ownsPanel = helpPanel.isVisible() && (tab === 'help' || tab === 'examples' || tab === 'references' || tab === 'glossary' || tab === 'videos');
-    if (!ownsPanel) return;
-    populateGen++;
+    if (!ownsPanel && !helpPanel.isBusy()) return;
+    cancelPopulate();
     helpPanel.hide();
     btn.classList.remove('btn--active');
   });
@@ -360,7 +351,7 @@ export function initModuleHelp(
       btn.classList.toggle('btn--active', ownsPanel);
       // Closed by any path (its own close button included): a populate still
       // waiting for the handbook must not open it again.
-      if (!helpPanel.isVisible()) populateGen++;
+      if (!helpPanel.isVisible()) cancelPopulate();
     });
     observer.observe(helpEl, { attributes: true, attributeFilter: ['class', 'data-active-tab'] });
   }

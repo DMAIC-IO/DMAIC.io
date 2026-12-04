@@ -17,20 +17,24 @@ export function connectHelpResources(r) {
   resources = r;
 }
 
+/** @param {string} id @returns {boolean} whether a handbook file exists in any language */
+const hasFile = (id) => ['de', 'en'].some((lang) => Boolean(resources?.url(id, `i18n/help.${lang}.json`)));
+
 /**
  * Resolve a handbook, or null if there is none under that id.
- * Old form: the `<id>-help.js` default export (all languages). New form: only `lang`.
+ * Old form: the `<id>-help.js` default export (all languages). New form: only
+ * `lang`, or the language that exists (ModuleResources.help).
  * @param {string} id - module id
  * @param {string} [lang] - active language; new form without it: 'en'
  * @returns {Promise<object|null>}
  */
 export function getModuleHelp(id, lang) {
   if (Object.hasOwn(HELP, id)) return Promise.resolve(HELP[id]);
-  if (resources?.url(id, 'i18n/help.de.json')) return resources.help(id, lang ?? 'en');
+  if (hasFile(id)) return resources.help(id, lang ?? 'en');
   return Promise.resolve(null);
 }
 
 /** @param {string} id @returns {boolean} whether a handbook exists under that id. */
 export function hasModuleHelp(id) {
-  return Object.hasOwn(HELP, id) || Boolean(resources?.url(id, 'i18n/help.de.json'));
+  return Object.hasOwn(HELP, id) || hasFile(id);
 }
