@@ -286,12 +286,10 @@ export function dialogsView(ctx) {
           cancelLabel: ctx.i18n.t('common.cancel'),
           onMount: (/** @type {HTMLElement} */ _body, /** @type {any} */ dialogApi) => {
             api = dialogApi;
-            requestAnimationFrame(() => {
-              const ta = /** @type {HTMLTextAreaElement|undefined} */ (this.$refs.formulaText);
-              if (!ta) return;
-              ta.focus();
-              ta.setSelectionRange(ta.value.length, ta.value.length);
-            });
+            // At once: a frame later the user may already be typing.
+            const ta = /** @type {HTMLTextAreaElement} */ (this.$refs.formulaText);
+            ta.focus();
+            ta.setSelectionRange(ta.value.length, ta.value.length);
           },
           onConfirm: () => this.applyFormula(),
         });
