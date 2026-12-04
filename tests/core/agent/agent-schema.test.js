@@ -54,9 +54,7 @@ suite('schemaAgentEntry', () => {
 
   test('Kopf des Eintrags', () => {
     assertEqual(entry.available, true);
-    assertEqual(entry.tagged, true);
     assertEqual(entry.schema, true);
-    assertDeepEqual(entry.violations, []);
     assertDeepEqual(entry.viewFields, ['mode']);
     assertDeepEqual(entry.settable, ['title', 'alpha', 'columns', 'rows']);
   });

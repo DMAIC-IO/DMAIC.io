@@ -163,9 +163,26 @@ suite('settings stats — settings:changed mit den Schlüsseln confidenceLevel u
     assertEqual(JSON.stringify(events), JSON.stringify([['settings:changed', { key: 'power', value: 85 }]]));
   });
 
+  test('onAlpha speichert und meldet confidenceLevel', () => {
+    const { data, store, events } = setup();
+    data.alpha = 10;
+    data.onAlpha();
+    assertEqual(JSON.stringify(store), JSON.stringify({ 'settings.confidenceLevel': 90 }));
+    assertEqual(JSON.stringify(events), JSON.stringify([['settings:changed', { key: 'confidenceLevel', value: 90 }]]));
+  });
+
+  test('onBeta speichert und meldet power', () => {
+    const { data, store, events } = setup();
+    data.beta = 15;
+    data.onBeta();
+    assertEqual(JSON.stringify(store), JSON.stringify({ 'settings.power': 85 }));
+    assertEqual(JSON.stringify(events), JSON.stringify([['settings:changed', { key: 'power', value: 85 }]]));
+  });
+
   test('resetStats meldet beide Schlüssel', () => {
-    const { data, events } = setup();
+    const { data, store, events } = setup();
     data.resetStats();
+    assertEqual(JSON.stringify(store), JSON.stringify({ 'settings.confidenceLevel': 95, 'settings.power': 80 }));
     assertEqual(JSON.stringify(events), JSON.stringify([
       ['settings:changed', { key: 'confidenceLevel', value: 95 }],
       ['settings:changed', { key: 'power', value: 80 }],

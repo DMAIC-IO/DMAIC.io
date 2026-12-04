@@ -21,7 +21,6 @@
  * bleibt dem Kern vorbehalten. `interact` schickt einen Stapel der
  * Agentenfläche an andere Instanzen; die Workspace bindet den Aufrufer.
  */
-import { AGENT_REGISTRY } from './agent/agent-registry.generated.js';
 import { stripPaths } from './view-fields.js';
 
 /**
@@ -74,14 +73,12 @@ function isCurrentVersion(saved, Model) {
 }
 
 /**
- * Die Ansichtsfelder eines Moduls: Zielform aus dem Schema, Altform aus der
- * generierten Registry.
- * @param {string} moduleId @param {any} m
+ * Die Ansichtsfelder eines Moduls.
+ * @param {any} m geladenes Modulobjekt
  * @returns {string[]}
  */
-function viewFieldsOf(moduleId, m) {
-  if (isTargetForm(m)) return Object.keys(m.Model.schema.view ?? {});
-  return AGENT_REGISTRY[moduleId]?.viewFields ?? [];
+function viewFieldsOf(m) {
+  return Object.keys(m.Model.schema.view ?? {});
 }
 
 /**
@@ -158,7 +155,7 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
 
   /**
    * Der Lesezustand einer Instanz in der Form ihres `read()`, ohne
-   * Ansichtsfelder. Eine nicht gemountete Instanz in Zielform, deren
+   * Ansichtsfelder. Eine nicht gemountete Instanz, deren
    * normalisierte Form (Migration, Reparatur) vom gespeicherten Stand
    * abweicht, wird dabei zurückgeschrieben — sonst änderte erst das spätere
    * Einhängen die Revision. Das gilt auch ohne gespeicherten Stand: dann wird
@@ -167,9 +164,7 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
    * @param {string} instanceId
    * @param {object} [options] `{ fields?, rows? }`
    * @returns {Promise<object>}
-   * @throws {Error} `unknown_instance`; `needs_mount` für ein Altmodul mit eigenem `read()`,
-   *   außer es hat den Haken `readStored` (dann liest es den gespeicherten Stand;
-   *   ein Zielform-Modul nur ohne Mount, siehe `readNow`)
+   * @throws {Error} `unknown_instance`
    */
   async function read(instanceId, options) {
     const { record } = locate(instanceId);
@@ -179,21 +174,19 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
     await settle(instanceId);
     const vm = workspace.getLiveViewmodel(instanceId);
     // Eingehängt: `vm.read` zuerst, Agenten bekommen den Flush offener Eingaben.
-    if (vm) return redacted(redact, stripPaths(await vm.read(options), viewFieldsOf(moduleId, m)));
+    if (vm) return redacted(redact, stripPaths(await vm.read(options), viewFieldsOf(m)));
     return redacted(redact, readNow(record, m, options, { live: false }));
   }
 
   /**
    * Wie `read`, aber synchron und nur für ein bereits geladenes Modul. Wartet
-   * nie auf einen Mount: im Einhängen liest es den gespeicherten Stand. Ein
-   * Altmodul mit Haken `readStored` liest immer den gespeicherten Stand (kein
-   * `vm.read`, kein Flush); ein Zielform-Modul eingehängt `vm.read`. Schreibt
-   * nie zurück, außer bei der einmaligen Migration einer Zielform-Instanz
-   * (nicht im abgeschlossenen Projekt).
+   * nie auf einen Mount: im Einhängen liest es den gespeicherten Stand,
+   * eingehängt `vm.read`. Schreibt nie zurück, außer bei der einmaligen
+   * Migration (nicht im abgeschlossenen Projekt).
    * @param {string} instanceId
    * @param {object} [options]
    * @returns {object}
-   * @throws {Error} `unknown_instance`, `not_loaded`, `needs_mount`, `async_read`
+   * @throws {Error} `unknown_instance`, `not_loaded`, `async_read`
    */
   function readSync(instanceId, options) {
     const { record } = locate(instanceId);
@@ -218,12 +211,10 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
   /**
    * Der gemeinsame, synchrone Rumpf von `read` und `readSync`.
    * Reihenfolge:
-   * 1. Altform mit `readStored`: der gespeicherte Stand.
-   * 2. Lebendes Viewmodel (nur `live`): `vm.read`.
-   * 3. Zielform ohne Mount: mit `readStored` und einem Stand der aktuellen
-   *    Version ohne Model (`readStored`); sonst `loadDetached`, die
-   *    normalisierte Form einmal zurückschreiben, `readDetached`.
-   * 4. Sonst `needs_mount`.
+   * 1. Lebendes Viewmodel (nur `live`): `vm.read`.
+   * 2. Ohne Mount: mit `readStored` und einem Stand der aktuellen Version ohne
+   *    Model (`readStored`); sonst `loadDetached`, die normalisierte Form
+   *    einmal zurückschreiben, `readDetached`.
    * @param {{ instanceId: string, moduleId: string }} record
    * @param {any} m geladenes Modulobjekt
    * @param {object|undefined} options
@@ -231,32 +222,25 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
    * @returns {object}
    */
   function readNow(record, m, options, { live, sync = false }) {
-    const { instanceId, moduleId } = record;
-    const viewFields = viewFieldsOf(moduleId, m);
-    const saved = stateManager.getModuleState(instanceId);
-    const target = isTargetForm(m);
-    const stored = typeof m?.readStored === 'function';
-    // Altform: `readStored` gilt immer (F1.14a P1). Zielform: nur ohne Mount,
-    // eingehängt ist der gespeicherte Stand bis zur Entprellung alt (P5).
-    if (stored && !target) return stripPaths(m.readStored(saved, options), viewFields);
+    const { instanceId } = record;
+    const viewFields = viewFieldsOf(m);
+    // Eingehängt ist der gespeicherte Stand bis zur Entprellung alt (P5).
     const vm = live ? workspace.getLiveViewmodel(instanceId) : null;
     if (vm) {
       const out = vm.read(options);
       if (sync && typeof out?.then === 'function') throw codeError('async_read');
       return stripPaths(out, viewFields);
     }
-    if (target) {
-      // Stand der aktuellen Version: ohne Model aus dem gespeicherten Stand.
-      if (stored && isCurrentVersion(saved, m.Model)) return stripPaths(m.readStored(saved, options), viewFields);
-      // Sonst einmal migrieren (oder die Vorgabe anlegen) und zurückschreiben.
-      const model = m.loadDetached(saved, { instanceId, eventBus, stateManager });
-      const json = model.toJSON();
-      if (!stateManager.isCompleted() && JSON.stringify(json) !== JSON.stringify(saved)) {
-        stateManager.setModuleState(instanceId, json);
-      }
-      return stripPaths(m.readDetached(model, createSource(), options, i18n), viewFields);
+    const saved = stateManager.getModuleState(instanceId);
+    // Stand der aktuellen Version: ohne Model aus dem gespeicherten Stand.
+    if (typeof m.readStored === 'function' && isCurrentVersion(saved, m.Model)) return stripPaths(m.readStored(saved, options), viewFields);
+    // Sonst einmal migrieren (oder die Vorgabe anlegen) und zurückschreiben.
+    const model = m.loadDetached(saved, { instanceId, eventBus, stateManager });
+    const json = model.toJSON();
+    if (!stateManager.isCompleted() && JSON.stringify(json) !== JSON.stringify(saved)) {
+      stateManager.setModuleState(instanceId, json);
     }
-    throw codeError('needs_mount');
+    return stripPaths(m.readDetached(model, createSource(), options, i18n), viewFields);
   }
 
   /**

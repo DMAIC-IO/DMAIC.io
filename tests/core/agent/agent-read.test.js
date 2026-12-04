@@ -332,7 +332,7 @@ suite('agent read projection', () => {
     const out = projectReadState(source, schema, { fields: ['rows'], rows: { from: 5, to: 2 } });
 
     // Der Marker trägt nur die Meldung und KEINEN Fehlercode: der einzige
-    // Konsument (`readAgentState`) prüft die Wahrheitswertigkeit und wirft
+    // Konsument (`readSchemaModel`) prüft die Wahrheitswertigkeit und wirft
     // `$message`; beim Agenten kommt der Code der Fläche an (`call_failed`),
     // nie dieser hier. Ein Code an dieser Stelle war toter Inhalt — und
     // `wrong_type` für eine verdrehte Bereichsgrenze zudem schief.

@@ -4,11 +4,8 @@
 /** @type {Record<string, import('./agent-contract.js').AgentModuleEntry>} */
 export const AGENT_REGISTRY = {
   "activity-flowchart": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -321,11 +318,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "attribute-control-chart": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -569,11 +563,8 @@ export const AGENT_REGISTRY = {
     "invariants": []
   },
   "attribute-test": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -1070,11 +1061,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "bar": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -1182,11 +1170,8 @@ export const AGENT_REGISTRY = {
     "invariants": []
   },
   "boxplot": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -1343,11 +1328,8 @@ export const AGENT_REGISTRY = {
     "invariants": []
   },
   "calculator": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -1747,11 +1729,8 @@ export const AGENT_REGISTRY = {
     "invariants": []
   },
   "ce-matrix": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -1995,11 +1974,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "chart-suggestion": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -2182,11 +2158,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "contour-plot": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -2391,11 +2364,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "control-chart": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -2747,11 +2717,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "correlation": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -3176,11 +3143,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "data-import": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -3366,11 +3330,8 @@ export const AGENT_REGISTRY = {
     "invariants": []
   },
   "data-transformation": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -3635,11 +3596,8 @@ export const AGENT_REGISTRY = {
     "invariants": []
   },
   "deployment-flowchart": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -3945,11 +3903,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "distribution-fit": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -4182,11 +4137,8 @@ export const AGENT_REGISTRY = {
     "invariants": []
   },
   "dmaic-calendar": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -4370,11 +4322,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "doe-advisor": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -4504,11 +4453,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "doe-planner": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -5638,11 +5584,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "five-why": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -5793,11 +5736,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "fmea": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -6218,11 +6158,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "gage-run-chart": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -6413,11 +6350,8 @@ export const AGENT_REGISTRY = {
     "invariants": []
   },
   "glm-regression": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -7078,11 +7012,8 @@ export const AGENT_REGISTRY = {
     "invariants": []
   },
   "heatmap": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -7186,11 +7117,8 @@ export const AGENT_REGISTRY = {
     "invariants": []
   },
   "histogram": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -7310,11 +7238,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "hypothesis-test": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -7676,11 +7601,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "individual-value-plot": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -7856,11 +7778,8 @@ export const AGENT_REGISTRY = {
     "invariants": []
   },
   "ishikawa": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -8735,11 +8654,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "kano": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -9187,11 +9103,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "lessons-learned": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -9548,11 +9461,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "makigami": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -10188,11 +10098,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "model-data-generator": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -10473,11 +10380,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "morphological-box": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -10821,11 +10725,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "mosaic": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -10919,11 +10820,8 @@ export const AGENT_REGISTRY = {
     "invariants": []
   },
   "msa-typ1": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -11225,11 +11123,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "msa-typ2": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -11932,11 +11827,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "msa-typ4": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -12310,11 +12202,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "msa-typ5": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -13189,11 +13078,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "msa-typ6": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -13664,11 +13550,8 @@ export const AGENT_REGISTRY = {
     "invariants": []
   },
   "multi-vari": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -14087,11 +13970,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "multivariate-control-chart": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -14230,11 +14110,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "opportunity-flowchart": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -14493,11 +14370,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "outlier-test": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -14788,11 +14662,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "pairwise-comparison": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -15010,11 +14881,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "pareto": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -15122,11 +14990,8 @@ export const AGENT_REGISTRY = {
     "invariants": []
   },
   "pie-chart": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -15212,11 +15077,8 @@ export const AGENT_REGISTRY = {
     "invariants": []
   },
   "probability-plot": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -15411,11 +15273,8 @@ export const AGENT_REGISTRY = {
     "invariants": []
   },
   "process-capability": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -15820,11 +15679,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "process-map": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -16302,11 +16158,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "project-charter": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -16624,11 +16477,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "raci-matrix": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -16923,11 +16773,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "random-generator": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -17221,11 +17068,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "rare-event-chart": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -17363,11 +17207,8 @@ export const AGENT_REGISTRY = {
     "invariants": []
   },
   "regression": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -18157,11 +17998,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "resampling": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -18647,11 +18485,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "response-optimization": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -18930,11 +18765,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "rest-api": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -19287,11 +19119,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "run-chart": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -19413,11 +19242,8 @@ export const AGENT_REGISTRY = {
     "invariants": []
   },
   "sample-size": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -19522,11 +19348,8 @@ export const AGENT_REGISTRY = {
     "invariants": []
   },
   "short-run-chart": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -19705,11 +19528,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "sipoc": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -19862,11 +19682,8 @@ export const AGENT_REGISTRY = {
     "invariants": []
   },
   "stakeholder-analysis": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -20072,11 +19889,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "survey-builder": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -21441,11 +21255,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "time-weighted-chart": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -21653,11 +21464,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "todo": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -21951,11 +21759,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "transformed-imr-chart": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -22178,11 +21983,8 @@ export const AGENT_REGISTRY = {
     "invariants": []
   },
   "triz-9-windows": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -22290,11 +22092,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "triz-contradiction-matrix": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -22411,11 +22210,8 @@ export const AGENT_REGISTRY = {
     "invariants": []
   },
   "triz-evolution-trends": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -22478,11 +22274,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "triz-function-analysis": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -22999,11 +22792,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "triz-ifr": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -23069,11 +22859,8 @@ export const AGENT_REGISTRY = {
     "invariants": []
   },
   "triz-physical-contradiction": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -23155,11 +22942,8 @@ export const AGENT_REGISTRY = {
     "invariants": []
   },
   "triz-resources": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -23249,11 +23033,8 @@ export const AGENT_REGISTRY = {
     "invariants": []
   },
   "triz-sufield": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -23444,11 +23225,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "unit-converter": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -23664,11 +23442,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "voc-ctx-tree": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -24180,11 +23955,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "worksheet": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [
@@ -25130,11 +24902,8 @@ export const AGENT_REGISTRY = {
     ]
   },
   "xy-plot": {
-    "tagged": true,
     "available": true,
     "schema": true,
-    "violations": [],
-    "reported": [],
     "actions": {
       "read": {
         "params": [

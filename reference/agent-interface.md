@@ -79,14 +79,11 @@ eindeutig sein (`duplicate_id`).
 | `instance.set` | `instance`, `values`, `module?` | `{ instanceId, values }` | ja |
 
 **Ansichtswechsel.** `instance.call` mit `method: 'read'`, `instance.set` und
-die Model-Kommandos eines Moduls mit deklarativem Model wechseln die Ansicht
+die Model-Kommandos eines Moduls wechseln die Ansicht
 nicht: sie gehen über den Kerndienst `instances` und wirken in jeder Phase,
 auch auf eine Instanz, die in dieser Sitzung nie eingehängt war. Mit
 Ansichtswechsel (Anzeigen und Einhängen der Zielinstanz) laufen weiter:
-Kommandos des Viewmodels, `asyncTask`-Aktionen samt `.cancel`, alle Aktionen
-eines Altmoduls und das `read()` eines Altmoduls mit eigenem `read()`, dieses
-aber nur, wenn die Instanz nicht eingehängt ist (andere Phase oder nie
-geöffnet); eine Instanz der angezeigten Phase liest es ohne Ansichtswechsel.
+Kommandos des Viewmodels und `asyncTask`-Aktionen samt `.cancel`.
 `instance.open` ist der ausdrückliche Weg, eine Instanz anzuzeigen.
 
 `module.describe` liefert je Aktion `{ name, help, returns, params, keys }`
@@ -545,8 +542,7 @@ in dieser Reihenfolge, jede mit `values` (Zellwerte ab Zeile 0, genau
 Wert im gespeicherten Stand, gilt die Länge der längsten Spalte). `columns`,
 das kein Array aus Texten ist, wirft `columns must be an array of column ids`;
 eine unbekannte Id wirft `unknown_column: <id>`. Ohne eingehängtes
-Arbeitsblatt liest `read` den gespeicherten Stand (`readStored`) statt
-`needs_mount` zu melden.
+Arbeitsblatt liest `read` den gespeicherten Stand (`readStored`).
 
 **Ausgelassene Teilwerte.** Große Teilwerte, die ein Agent nicht braucht
 (Bild-Daten-URLs, Vollkopien in Snapshots), stehen in `read()` als
@@ -641,9 +637,7 @@ nimmt die Fläche alles zurück, was der Stapel bis dahin bewirkt hat:
 - die Projektstruktur: mit `module.add` angelegte Instanzen verschwinden
   wieder, mit `module.remove` entfernte kommen zurück.
 
-Nicht zurückgenommen werden rohe Nebenwirkungen von Aktionen eines Altmoduls
-in dritten Instanzen oder in projektweiten Schlüsseln, ebenso Ansicht und
-Navigation. Die Antwort ist `{ ok: false, contract, results, rolledBack }`
+Nicht zurückgenommen werden Ansicht und Navigation. Die Antwort ist `{ ok: false, contract, results, rolledBack }`
 (siehe „Antwort- und Fehlerform"). Nach einer Rücknahme gibt es keinen Toast
 „Anzeigen"; gespeichert wird trotzdem, damit der alte Stand auch auf der
 Platte steht. Ist `rolledBack` `false`, ist die Rücknahme gescheitert.
@@ -672,10 +666,9 @@ Fehlercodes und dieselbe Kette wie `interact()` des Agenten; Unterschiede:
 - Kein Einwilligungstor und keine Revisionsprüfung. Ein Schreiben eines Moduls
   macht die Instanz für den Agenten veraltet (`stale_revision` bis zum
   nächsten `read`), wie jede fremde Änderung.
-- An einem umgestellten Ziel ist nur die Model-Seite erreichbar: `read`,
+- Am Ziel ist nur die Model-Seite erreichbar: `read`,
   `instance.set`, Model-Kommandos. Ein Viewmodel-Kommando oder eine
-  `asyncTask`-Aktion antwortet `not_module_surface`. Bei einem Altmodul sind
-  dessen Aktionen übergangsweise erlaubt.
+  `asyncTask`-Aktion antwortet `not_module_surface`.
 - Ein abgeschlossenes Projekt antwortet wie beim Agenten
   (`validation_failed` mit `cause.error` `project_completed`); es entsteht
   keine Rückgängig-Gruppe.
@@ -701,16 +694,13 @@ Aufruf `{ ok: false, error: 'surface_failed' }`.
 `read`, aber synchron — für `derived`, Getter und `computed`, die nicht warten
 können. Signal zum Neulesen ist der Broadcast `worksheet:dataChanged`.
 `readSync` lädt nichts nach, wartet auf keinen Mount und schreibt nie zurück
-(außer bei der einmaligen Migration einer Zielform-Instanz, nie im
-abgeschlossenen Projekt). Ein Altmodul mit Haken `readStored` (das
-Arbeitsblatt) liest immer den gespeicherten Stand, auch eingehängt — kein
-Flush einer offenen Zelleingabe. Fehlercodes (`err.code`):
+(außer bei der einmaligen Migration, nie im abgeschlossenen Projekt).
+Fehlercodes (`err.code`):
 
 | Code | Bedeutung |
 |---|---|
 | `unknown_instance` | die Id steht in keiner Phase des Projekts |
 | `not_loaded` | der Code des Moduls ist (noch) nicht geladen — „weiß ich nicht", nicht „gibt es nicht" |
-| `needs_mount` | ein Altmodul ohne `readStored`, das nur eingehängt lesen kann |
 | `async_read` | das eingehängte Viewmodel liest nur asynchron |
 
 Die Arbeitsblatt-Fassade (`ctx.data`, `resolveColumnRef`, `discoverColumns`,
@@ -815,8 +805,8 @@ seit der Umstellung flache Aktionsnamen ohne Teil-Präfix).
   antwortet `instance.call` mit `module_not_agent_ready`. Der Katalog ist
   dennoch vollständig — der Agent kann beraten, welches Werkzeug jetzt
   richtig ist, und den Nutzer es bedienen lassen.
-- `instance.call` auf ein Viewmodel-Kommando, eine `asyncTask`-Aktion oder
-  eine Aktion eines Altmoduls **wechselt die Ansicht**: es zeigt die
+- `instance.call` auf ein Viewmodel-Kommando oder eine
+  `asyncTask`-Aktion **wechselt die Ansicht**: es zeigt die
   Zielinstanz an, bevor es die Methode aufruft, weil das Viewmodel nur
   eingehängt lebt. Ein Stapel über mehrere solcher Instanzen wechselt
   entsprechend oft. Lesen, `instance.set` und Model-Kommandos wechseln die

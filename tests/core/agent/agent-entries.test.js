@@ -5,8 +5,8 @@
 import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
 import { createEntryResolver, referencedModules } from '../../../js/core/agent/agent-entries.js';
 
-const STUB = { tagged: true, available: true, schema: true, violations: [], reported: [], actions: {}, fields: {} };
-const LEGACY = { tagged: true, available: true, violations: [], reported: [], actions: { read: { params: [] } }, fields: {} };
+const STUB = { available: true, schema: true, actions: {}, fields: {} };
+const LEGACY = { available: true, actions: { read: { params: [] } }, fields: {} };
 const REAL = { ...STUB, actions: { read: { params: [] }, moveItem: { target: 'model', params: [] } } };
 
 suite('createEntryResolver', () => {

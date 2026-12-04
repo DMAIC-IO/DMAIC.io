@@ -146,6 +146,11 @@ export function copyToClipboardFallback(text) {
  * @returns {object} Alpine data members (confidence, power, alpha, beta, handlers)
  */
 export function statsSettingsData({ stateManager, eventBus }) {
+  /** Store all values, then announce each under the key it is stored with. @param {Record<string, number>} values */
+  const save = (values) => {
+    for (const [key, value] of Object.entries(values)) stateManager.set(`settings.${key}`, value);
+    for (const [key, value] of Object.entries(values)) eventBus.emit('settings:changed', { key, value });
+  };
   return {
     confidence: stateManager.get('settings.confidenceLevel') == null
       ? STAT_DEFAULTS.confidenceLevel : stateManager.get('settings.confidenceLevel'),
@@ -156,39 +161,30 @@ export function statsSettingsData({ stateManager, eventBus }) {
       const v = clampConfPower(this.confidence, 95);
       this.confidence = v;
       this.alpha = linkedAlpha(v);
-      stateManager.set('settings.confidenceLevel', v);
-      eventBus.emit('settings:changed', { key: 'confidenceLevel', value: v });
+      save({ confidenceLevel: v });
     },
     onAlpha() {
       const v = clampRisk(this.alpha, 5);
-      const conf = Number((100 - v).toFixed(2));
-      this.confidence = conf;
-      stateManager.set('settings.confidenceLevel', conf);
-      eventBus.emit('settings:changed', { key: 'confidenceLevel', value: conf });
+      this.confidence = Number((100 - v).toFixed(2));
+      save({ confidenceLevel: this.confidence });
     },
     onPower() {
       const v = clampConfPower(this.power, 80);
       this.power = v;
       this.beta = linkedBeta(v);
-      stateManager.set('settings.power', v);
-      eventBus.emit('settings:changed', { key: 'power', value: v });
+      save({ power: v });
     },
     onBeta() {
       const v = clampRisk(this.beta, 20);
-      const power = Number((100 - v).toFixed(2));
-      this.power = power;
-      stateManager.set('settings.power', power);
-      eventBus.emit('settings:changed', { key: 'power', value: power });
+      this.power = Number((100 - v).toFixed(2));
+      save({ power: this.power });
     },
     resetStats() {
       this.confidence = STAT_DEFAULTS.confidenceLevel;
       this.power = STAT_DEFAULTS.power;
       this.alpha = linkedAlpha(this.confidence);
       this.beta = linkedBeta(this.power);
-      stateManager.set('settings.confidenceLevel', STAT_DEFAULTS.confidenceLevel);
-      stateManager.set('settings.power', STAT_DEFAULTS.power);
-      eventBus.emit('settings:changed', { key: 'confidenceLevel', value: STAT_DEFAULTS.confidenceLevel });
-      eventBus.emit('settings:changed', { key: 'power', value: STAT_DEFAULTS.power });
+      save({ confidenceLevel: this.confidence, power: this.power });
     },
   };
 }

@@ -85,23 +85,9 @@ suite('instances.read', () => {
     assertEqual(sm.writes.length, 0);
   });
 
-  test('Altform mit eigenem read(): needs_mount', async () => {
-    const { svc } = setup({ states: { k1: {} } });
-    let err = null;
-    try { await svc.read('k1'); } catch (e) { err = e; }
-    assertEqual(err?.message, 'needs_mount');
-    assertEqual(err?.code, 'needs_mount');
-  });
-
   test('unbekannte Instanz: unknown_instance', async () => {
     const { svc } = setup();
     await assertRejects(() => svc.read('nope'), /unknown_instance/);
-  });
-
-  test('readStored-Modul nicht eingehängt: readStored(saved, options) statt needs_mount', async () => {
-    const readStored = (saved, o) => ({ saved, o });
-    const { svc } = setup({ states: { k1: { a: 1 } }, modules: { kano: { id: 'kano', readStored } } });
-    assertDeepEqual(await svc.read('k1', { fields: [] }), { saved: { a: 1 }, o: { fields: [] } });
   });
 });
 
@@ -177,16 +163,6 @@ suite('instances.readSync', () => {
     assertEqual(svc.readSync('d1').n, 5);
   });
 
-  test('readStored-Modul eingehängt: vm.read und flushPendingWork bleiben ungerufen', () => {
-    const vm = {
-      read: () => { throw new Error('vm.read unerwartet'); },
-      flushPendingWork: () => { throw new Error('flush unerwartet'); },
-    };
-    const readStored = (saved, o) => ({ saved, o });
-    const { svc } = setup({ states: { k1: { a: 1 } }, modules: { kano: { id: 'kano', readStored } }, live: new Map([['k1', vm]]) });
-    assertDeepEqual(svc.readSync('k1', { fields: [] }), { saved: { a: 1 }, o: { fields: [] } });
-  });
-
   test('Zielform mit readStored eingehängt: readSync ruft vm.read, nicht readStored', () => {
     const vm = { model: Doc.fromJSON({ n: 4 }), read: (o) => ({ n: 4, zoom: 3, live: true, o }) };
     const readStored = () => { throw new Error('readStored unerwartet'); };
@@ -232,11 +208,6 @@ suite('instances.readSync', () => {
     const mod = { ...targetModule(), readStored: (saved) => ({ stored: saved.n }) };
     const { svc } = setup({ states: { d1: { _schema: { version: '1.0' }, n: 5 } }, modules: { sipoc: mod }, workspace: ws });
     assertDeepEqual(svc.readSync('d1'), { stored: 5 });
-  });
-
-  test('Altform ohne readStored und ohne Mixin → needs_mount', () => {
-    const { svc } = setup({ states: { k1: {} } });
-    assertEqual(caught(() => svc.readSync('k1'))?.code, 'needs_mount');
   });
 
   test('vm.read liefert ein Promise → async_read', () => {

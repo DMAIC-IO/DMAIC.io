@@ -11,8 +11,7 @@
  * Schlüssel stehen in `keys`, ihre Hilfe unter
  * `modules.<id>.actions.<kommando>.params.<param>` (`keysHelp`).
  *
- * Rein: kein DOM. Importiert NICHT agent-read-mixin.js (zöge die generierte
- * Registry ins Bundle).
+ * Rein: kein DOM. Importiert die generierte Registry nicht (zöge sie ins Bundle).
  */
 import { describeType, schemaOf } from '../model.js';
 import { projectReadState } from './agent-read.js';
@@ -280,11 +279,8 @@ export function schemaAgentEntry(Model, vmCommands = {}, { asyncTasks = {} } = {
   }
   if (Object.keys(asyncTasks).length > 0) fields.asyncTasks = { type: 'object', help: '', bulk: false, derived: true };
   return {
-    tagged: true,
     available: true,
     schema: true,
-    violations: [],
-    reported: [],
     actions,
     fields,
     asyncTasks: Object.entries(asyncTasks).map(([name, def]) => ({

@@ -64,12 +64,12 @@ const I18N = {
 };
 
 const REGISTRY = {
-  'worksheet':  { tagged: true, available: true, violations: [], actions: { read: { params: [{ name: 'options', type: 'object', optional: true, help: 'JSDoc-Prosa zu options' }], returns: 'object', help: 'Liest alles' }, importCsv: { params: [{ name: 'csv', type: 'string', optional: false, help: 'CSV-Text' }], returns: 'boolean', help: '' } }, fields: { rows: { type: 'any[][]', help: 'Zeilen', bulk: true, derived: true } } },
-  'five-why':   { tagged: false, available: false, violations: [], actions: {}, fields: { problem: { type: 'string', help: 'Problemstellung', bulk: false } } },
-  'regression': { tagged: false, available: false, violations: [], actions: {}, fields: {} },
-  'board':      { tagged: true, available: true, violations: [], actions: { compute: { target: 'asyncTask', task: 'compute', op: 'start', params: [], returns: 'any', help: '', helpKey: 'asyncTasks.compute.help' }, 'compute.cancel': { target: 'asyncTask', task: 'compute', op: 'cancel', params: [], returns: '{ cancelled: boolean }', help: '', helpKey: 'asyncTasks.compute.cancel.help' } }, fields: {}, asyncTasks: [{ name: 'compute', auto: false, params: [] }] },
-  'hist':       { tagged: true, available: true, violations: [], actions: {}, fields: { datasets: { type: 'any[]', help: '', bulk: false, rules: ['datasets', 'multi'], slots: { valueRef: ['columnRef', 'required'] } } } },
-  'kano':       { tagged: false, available: false, violations: [], actions: {}, fields: {} },
+  'worksheet':  { available: true, actions: { read: { params: [{ name: 'options', type: 'object', optional: true, help: 'JSDoc-Prosa zu options' }], returns: 'object', help: 'Liest alles' }, importCsv: { params: [{ name: 'csv', type: 'string', optional: false, help: 'CSV-Text' }], returns: 'boolean', help: '' } }, fields: { rows: { type: 'any[][]', help: 'Zeilen', bulk: true, derived: true } } },
+  'five-why':   { available: false, actions: {}, fields: { problem: { type: 'string', help: 'Problemstellung', bulk: false } } },
+  'regression': { available: false, actions: {}, fields: {} },
+  'board':      { available: true, actions: { compute: { target: 'asyncTask', task: 'compute', op: 'start', params: [], returns: 'any', help: '', helpKey: 'asyncTasks.compute.help' }, 'compute.cancel': { target: 'asyncTask', task: 'compute', op: 'cancel', params: [], returns: '{ cancelled: boolean }', help: '', helpKey: 'asyncTasks.compute.cancel.help' } }, fields: {}, asyncTasks: [{ name: 'compute', auto: false, params: [] }] },
+  'hist':       { available: true, actions: {}, fields: { datasets: { type: 'any[]', help: '', bulk: false, rules: ['datasets', 'multi'], slots: { valueRef: ['columnRef', 'required'] } } } },
+  'kano':       { available: false, actions: {}, fields: {} },
 };
 
 function makeRegistry() {
@@ -253,7 +253,7 @@ suite('agent catalog — module.describe', () => {
   test('describe: Phasenfeld und Phasenparameter nennen die Phasen des aktiven Zyklus', async () => {
     const registry = {
       ...REGISTRY,
-      'cal': { tagged: true, available: true, violations: [], actions: { addEvent: { params: [], returns: 'string', help: '', keysOf: 'Cmd', keysHelp: 'actions.addEvent.params', keys: { phase: { type: 'string', help: '', rules: ['phase'] } } } }, fields: { focus: { type: 'string', help: '', bulk: false, rules: ['phase'] } } },
+      'cal': { available: true, actions: { addEvent: { params: [], returns: 'string', help: '', keysOf: 'Cmd', keysHelp: 'actions.addEvent.params', keys: { phase: { type: 'string', help: '', rules: ['phase'] } } } }, fields: { focus: { type: 'string', help: '', bulk: false, rules: ['phase'] } } },
     };
     const reg = (cycle) => ({ ...makeRegistry(), getActiveCycle: () => cycle, get: (id) => (id === 'cal' ? { id: 'cal', phase: 'define' } : DEFS.find(d => d.id === id)) });
     const dmaic = await describeModule({ ...deps, registry, moduleRegistry: reg('dmaic') }, 'cal');
@@ -264,7 +264,7 @@ suite('agent catalog — module.describe', () => {
   });
 
   test('describe reicht bulkKind eines Massenfelds durch', async () => {
-    const registry = { ...REGISTRY, 'tree': { tagged: true, available: true, violations: [], actions: {}, fields: { nodes: { type: 'object', help: '', bulk: true, bulkKind: 'tree' }, rows: { type: 'any[]', help: '', bulk: true, bulkKind: 'table' }, plain: { type: 'string', help: '', bulk: false } } } };
+    const registry = { ...REGISTRY, 'tree': { available: true, actions: {}, fields: { nodes: { type: 'object', help: '', bulk: true, bulkKind: 'tree' }, rows: { type: 'any[]', help: '', bulk: true, bulkKind: 'table' }, plain: { type: 'string', help: '', bulk: false } } } };
     const reg = { ...makeRegistry(), get: (id) => (id === 'tree' ? { id: 'tree', phase: 'define' } : DEFS.find(d => d.id === id)) };
     const out = await describeModule({ ...deps, registry, moduleRegistry: reg }, 'tree');
     assertEqual(out.fields[0].bulkKind, 'tree');

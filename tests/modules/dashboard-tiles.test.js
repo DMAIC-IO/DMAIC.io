@@ -821,6 +821,8 @@ function fakeChartManager() {
 }
 
 suite('dashboard tiles: zeg-timeline', () => {
+  if (!Alpine.version) Alpine.start();
+  registerWidgetDirective(Alpine, { i18n: WIDGET_I18N, widgets: WIDGETS });
   const args = (cm, sm, settings = { showLegend: true }) =>
     ({ tileId: 'zeg-timeline', instanceId: null, state: null, settings, i18n: { t: (k) => k, getLanguage: () => 'de' },
       theme: 'light', chartManager: cm, stateManager: sm });
@@ -893,20 +895,20 @@ suite('dashboard tiles: zeg-timeline', () => {
       create: (el, type, cfg) => new Promise(r => { const c = { cfg, config: { ...cfg } }; made.push(c); pending.push(() => r(c)); }),
       destroy: (c) => destroyed.push(c),
     };
-    const first = mountTile(zegTile, args(cm, sm), host);
+    await mountTile(zegTile, args(cm, sm), host);
     await waitFor(() => pending.length === 1);
-    const second = mountTile(zegTile, args(cm, sm), host);
+    await mountTile(zegTile, args(cm, sm), host);
     await waitFor(() => pending.length === 2);
-    pending[1](); await second;
-    pending[0](); await first;
-    assertTrue(destroyed.includes(made[0]), 'stale chart destroyed');
+    pending[1]();
+    pending[0]();
+    await waitFor(() => destroyed.includes(made[0]));
     assertTrue(!destroyed.includes(made[1]), 'current chart kept');
   });
 
   test('dispose destroys the chart', async () => {
     const host = document.createElement('div'); const cm = fakeChartManager();
     await mountTile(zegTile, args(cm, zegStateManager({ define: [{ t: 1, v: 10 }] })), host);
-    zegTile.dispose(host, { tileId: 'zeg-timeline' });
+    disposeTile(zegTile, host, { tileId: 'zeg-timeline' });
     assertDeepEqual(cm.destroyed, [cm.made[0]]);
   });
 
@@ -932,7 +934,6 @@ suite('dashboard tiles: zeg-timeline', () => {
     assertEqual(vm.editLabel, 'dashboard.zegSheet.edit');
     assertEqual(vm.chart.showLegend, false);
     assertEqual(vm.chart.yMax, 100);
-    assertEqual(vm.chart.xTickFormat, undefined);
   });
 
   test('viewModel: empty history and read-only project without sheet', () => {
@@ -942,11 +943,9 @@ suite('dashboard tiles: zeg-timeline', () => {
     assertEqual(vm.showEdit, false);
   });
 
-  test('mount adds the localized date tick format', async () => {
-    const host = document.createElement('div'); const cm = fakeChartManager();
-    await mountTile(zegTile, args(cm, zegStateManager({ define: [{ t: 1, v: 10 }] })), host);
-    assertEqual(typeof cm.made[0].cfg.xTickFormat, 'function');
-    assertEqual(cm.made[0].cfg.xTickFormat(Date.UTC(2026, 9, 14, 12)), '14.10.26');
+  test('the view model fits the scatter widget', () => {
+    const vm = vmOf(zegTile, null, {}, { stateManager: zegStateManager({ define: [{ t: 1, v: 10 }], measure: [{ t: 2, v: 0 }, { t: 3, v: 55.5 }] }) });
+    checkValue(WIDGETS['scatter-chart'].schema.props.config, 'config', vm.chart);
   });
 });
 

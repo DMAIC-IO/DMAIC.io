@@ -6,7 +6,7 @@
  * binds { vm } as Alpine scope — or, for a tile built with createTile
  * (core/template-tile.js, scope marked `_templateTile`), the scope itself —
  * and lets the optional mount() add imperative
- * parts (charts, hand-drawn SVG) into [data-tile-slot] elements. A failing
+ * parts (hand-drawn SVG) into [data-tile-slot] elements; charts are widgets. A failing
  * step shows a placeholder instead of breaking the dashboard; a render that
  * is superseded or disposed while its viewModel is pending is dropped.
  * This file is the tile contract: what a tile file exports is what it consumes.
@@ -19,19 +19,30 @@ import { h, cloneTemplate, stripBlankText } from '../../core/dom.js';
 const renders = new WeakMap();
 
 /**
+ * Scope of a host tile: the vm, and the services `x-widget` needs (createTile sets its own).
+ * @param {object} vm
+ * @param {{ i18n: object, stateManager?: object|null, chartManager?: object|null, instanceId?: string|null }} args
+ * @returns {object}
+ */
+function hostScope(vm, { i18n, stateManager = null, chartManager = null, instanceId = null }) {
+  return { vm, _ui: { services: { eventBus: null, stateManager, i18n, chartManager, instanceId, moduleId: null } } };
+}
+
+/**
  * Replace the body content with a fresh clone of the template, scoped to vm.
  * @param {HTMLElement} body
  * @param {string} key  inlined-template key
  * @param {object} vm  a vm with the `_templateTile` mark is bound as the scope itself
+ * @param {object} args  render args
  */
-function mountTemplate(body, key, vm) {
+function mountTemplate(body, key, vm, args) {
   Alpine.destroyTree(body);
   const fragment = document.createDocumentFragment();
   fragment.append(...cloneTemplate(key));
   stripBlankText(fragment);
   const nodes = [...fragment.children];
   body.replaceChildren(...nodes);
-  const scope = vm?._templateTile === true ? vm : { vm };
+  const scope = vm?._templateTile === true ? vm : hostScope(vm, args);
   for (const node of nodes) {
     Alpine.addScopeToNode(node, scope);
     Alpine.initTree(node);
@@ -67,7 +78,7 @@ export async function renderTileSafely(tile, body, args, i18n) {
   try {
     const vm = await tile.viewModel(args);
     if (stale()) return false;
-    mountTemplate(body, tile.template, vm);
+    mountTemplate(body, tile.template, vm, args);
     await tile.mount?.(body, vm, args);
     return true;
   } catch (err) {

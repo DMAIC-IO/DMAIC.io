@@ -10,8 +10,7 @@
 
 import { getPhaseIds } from '../../../core/cycles/cycles.js';
 import { findZegSheet } from '../../../core/zeg-sheet/zeg-sheet.js';
-import { showLegend, chartSlot } from '../../../ui/tile-kit.js';
-import { localeOf } from '../../../core/locale.js';
+import { showLegend } from '../../../ui/tile-kit.js';
 
 /**
  * Resolve the CSS colour of a phase.
@@ -96,14 +95,9 @@ export default {
         series,
         yMin: 0,
         yMax: 100,
+        xAxis: 'date',
+        xDateFormat: 'short',
       },
     };
   },
-
-  ...chartSlot('scatter', (vm, { i18n }) => ({
-    ...vm.chart,
-    xTickFormat: (ts) => new Date(ts).toLocaleDateString(localeOf(i18n.getLanguage()), {
-      day: '2-digit', month: '2-digit', year: '2-digit',
-    }),
-  })),
 };

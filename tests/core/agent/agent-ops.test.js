@@ -20,7 +20,7 @@ const DEFS = [
 ];
 
 const REGISTRY = {
-  'five-why': { tagged: false, available: false, violations: [], actions: {}, fields: {} },
+  'five-why': { available: false, actions: {}, fields: {} },
 };
 
 const I18N = {
@@ -124,7 +124,7 @@ suite('agent ops — Teil-Viewmodels', () => {
   }
   const registry = {
     'survey-builder': {
-      available: true, violations: [], fields: {},
+      available: true, fields: {},
       actions: {
         read: { params: [] },
         'draft.addQuestion': { params: [{ name: 'text' }] },
@@ -192,7 +192,7 @@ suite('agent ops — Schema-Module', () => {
   });
   const VM_COMMANDS = { label: command({ params: {}, run() { return `#${this.model.title}`; } }) };
   const ENTRY = schemaAgentEntry(Board, VM_COMMANDS);
-  const STUB = { tagged: true, available: true, schema: true, violations: [], reported: [], actions: {}, fields: {} };
+  const STUB = { available: true, schema: true, actions: {}, fields: {} };
 
   function schemaDeps() {
     const model = Board.fromJSON({ title: 'T', columns: { a: ['x'], b: [] }, mode: 'week' });
@@ -358,7 +358,7 @@ suite('agent ops — Schema-Module', () => {
   test('instance.set auf einem Modul ohne Schema → call_failed setNotSupported', async () => {
     const deps = makeDeps({ completed: false });
     // Vor createOps setzen: createOps liest deps.registry beim Erzeugen.
-    deps.registry = { 'five-why': { tagged: true, available: true, violations: [], actions: { read: { params: [] } }, fields: {} } };
+    deps.registry = { 'five-why': { available: true, actions: { read: { params: [] } }, fields: {} } };
     const out = await createOps(deps)['instance.set']({ instance: 'fw-1', values: { problem: 'x' } });
     assertEqual(out.error, 'call_failed');
     assertTrue(out.message.startsWith('agent.errors.setNotSupported'), out.message);
@@ -374,7 +374,7 @@ suite('agent ops — Schema-Module', () => {
 suite('agent ops — asynchrone Abläufe', () => {
   const Board = defineModel({ fields: { title: text() } });
   const ENTRY_T = schemaAgentEntry(Board, {}, { asyncTasks: { compute: asyncTask({ params: {}, run() { return 1; } }) } });
-  const STUB = { tagged: true, available: true, schema: true, violations: [], reported: [], actions: {}, fields: {} };
+  const STUB = { available: true, schema: true, actions: {}, fields: {} };
 
   function setup(outcomes, vmExtra = null) {
     const cancelled = [];
@@ -455,7 +455,7 @@ suite('agent ops — Lesen und Schreiben ohne Ansichtswechsel', () => {
   const VM_COMMANDS = { label: command({ params: {}, run() { return `#${this.model.title}`; } }) };
   const ENTRY = schemaAgentEntry(Board, VM_COMMANDS,
     { asyncTasks: { compute: asyncTask({ params: {}, run() { return 1; } }) } });
-  const STUB = { tagged: true, available: true, schema: true, violations: [], reported: [], actions: {}, fields: {} };
+  const STUB = { available: true, schema: true, actions: {}, fields: {} };
 
   /**
    * Ein Host, der jede Navigation protokolliert, und ein `instances`-Dienst,
@@ -615,7 +615,7 @@ suite('agent ops — Lesen und Schreiben ohne Ansichtswechsel', () => {
   });
 
   test('Aktion eines Altmoduls bleibt beim Ansichtswechsel', async () => {
-    const legacyEntry = { tagged: true, available: true, violations: [], fields: {},
+    const legacyEntry = { available: true, fields: {},
       actions: { read: { params: [] }, doIt: { params: [] } } };
     const { ops, log } = setup({ registry: { 'old-mod': legacyEntry }, moduleId: 'old-mod' });
     const out = await ops['instance.call']({ instance: 'b-1', method: 'doIt', args: [] });
@@ -649,7 +649,7 @@ suite('agent ops — Ablehnung wegen einer Invariante', () => {
       stateManager: { get: (p) => (p === 'phases' ? phases : p.startsWith('phases.') ? phases[p.slice(7)] : undefined) },
       moduleRegistry: { getAll: () => defs, get: (id) => defs.find(d => d.id === id), getActiveCycle: () => 'dmaic' },
       i18n,
-      registry: { 'msa-typ2': { tagged: true, available: true, schema: true, violations: [], reported: [], actions: {}, fields: {} } },
+      registry: { 'msa-typ2': { available: true, schema: true, actions: {}, fields: {} } },
       loadModule: async () => ({ agentEntry: schemaAgentEntry(MsaTyp2State) }),
       getHelp: async () => null,
       appVersion: '1.2.3',
@@ -709,7 +709,7 @@ suite('agent ops — Ablehnung wegen einer Invariante', () => {
       stateManager: { get: () => ({}) },
       moduleRegistry: { getAll: () => defs, get: (id) => defs.find(d => d.id === id), getActiveCycle: () => 'dmaic' },
       i18n: lazy,
-      registry: { 'msa-typ2': { tagged: true, available: true, schema: true, violations: [], reported: [], actions: {}, fields: {} } },
+      registry: { 'msa-typ2': { available: true, schema: true, actions: {}, fields: {} } },
       loadModule: async () => {
         texts['modules.msa-typ2.invariants.limitsOrder'] = TABLE['modules.msa-typ2.invariants.limitsOrder'];
         return { agentEntry: schemaAgentEntry(MsaTyp2State) };

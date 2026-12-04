@@ -35,10 +35,10 @@
  *   Ein kaputter Bereich ist ein kaputter AUFRUF: dann kommt statt der
  *   Projektion `{ $invalidCall: '<Meldung>' }` zurück — die Meldung allein,
  *   ohne Fehlercode. Der Code der Fläche entsteht erst am Fang-Punkt
- *   (`call_failed`, siehe `agent-read-mixin.js`); ein zweiter Code hier wäre
+ *   (`call_failed`, siehe `readSchemaModel`); ein zweiter Code hier wäre
  *   toter Inhalt. Diese Funktion ist rein und kennt `i18n` nicht — sie wirft
  *   nicht (auch nicht bei einem Zyklus im Baum, siehe `treeExtent`), der
- *   Aufrufer (`readAgentState`) macht aus dem Marker einen benannten Fehler.
+ *   Aufrufer (`readSchemaModel`) macht aus dem Marker einen benannten Fehler.
  *
  *   Die Spalten eines tabellarischen Massenfeldes hängen am SCHEMA, nicht an
  *   der Momentaufnahme: führt ein Modul zwei tabellarische Massenfelder,

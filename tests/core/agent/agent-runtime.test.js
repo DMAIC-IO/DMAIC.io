@@ -22,18 +22,18 @@ const DEFS = [
 ];
 
 const REGISTRY = {
-  worksheet: { tagged: true, available: true, violations: [],
+  worksheet: { available: true, 
                actions: { read: { params: [], returns: 'object', help: 'liest' },
                           importCsv: { params: [{ name: 'csv', type: 'string', optional: false, help: '' }],
                                        returns: 'boolean', help: '' } },
                fields: {} },
-  'five-why': { tagged: false, available: false, violations: [], actions: {}, fields: {} },
-  sipoc:      { tagged: false, available: false, violations: [], actions: {}, fields: {} },
+  'five-why': { available: false, actions: {}, fields: {} },
+  sipoc:      { available: false, actions: {}, fields: {} },
 };
 
 /** five-why als freigegebenes Modul mit Ansichtsfeldern. */
 const releasedFiveWhy = (viewFields) => ({
-  tagged: true, available: true, violations: [],
+  available: true, 
   actions: { read: { params: [], returns: 'object', help: 'liest' } },
   fields: {}, viewFields,
 });
@@ -485,7 +485,7 @@ suite('agent runtime — the seven ops', () => {
       viewmodel: { addRows: (count) => { calls.push(count); return true; } },
       registry: {
         worksheet: {
-          tagged: true, available: true, violations: [], fields: {},
+          available: true, fields: {},
           actions: {
             read: { params: [], returns: 'object', help: 'liest' },
             addRows: { params: [{ name: 'count', type: 'number', optional: true, help: '' }],
@@ -926,7 +926,7 @@ suite('agent runtime — the singleton rule applies to the agent path (I1)', () 
         getActiveCycle: () => 'dmaic',
       },
       i18n: I18N,
-      registry: { ...REGISTRY, 'project-charter': { tagged: false, available: false, violations: [], actions: {}, fields: {} } },
+      registry: { ...REGISTRY, 'project-charter': { available: false, actions: {}, fields: {} } },
       revisions: alreadyReadEverything(),
       getHelp: async () => null,
       appVersion: '1.2.3',
@@ -1097,7 +1097,7 @@ suite('agent runtime — Abbruch-Stapel umgehen die Kette', () => {
     'compute.cancel': { target: 'asyncTask', task: 'compute', op: 'cancel', params: [], returns: '{ cancelled: boolean }', help: '' },
     'sub.cancel': { params: [], returns: 'void', help: '' },
   };
-  const registry = { 'five-why': { tagged: true, available: true, violations: [], actions: taskActions, fields: {} } };
+  const registry = { 'five-why': { available: true, actions: taskActions, fields: {} } };
   const settleWithin = (p, ms = 300) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('hängt in der Kette')), ms))]);
 
   /** Ein Viewmodel, dessen Task `hang` bis zum Abbruch hängt, sonst nach ein paar Ticks endet. */
@@ -1329,7 +1329,7 @@ suite('agent runtime — ok heißt „angewandt und gespeichert"', () => {
   // REGISTRY oben), damit `instance.call` gegen `fw-1` die Validierung
   // passiert und der Unterschied lesend/schreibend überhaupt sichtbar wird.
   const FLUSH_REGISTRY = {
-    'five-why': { tagged: true, available: true, violations: [],
+    'five-why': { available: true, 
                   actions: { read: { params: [], returns: 'object', help: 'liest' },
                              setProblem: { params: [{ name: 'text', type: 'string', optional: false, help: '' }],
                                            returns: 'boolean', help: '' } },
@@ -1542,7 +1542,7 @@ suite('agent runtime — Lesen ohne gespeicherten Zustand', () => {
     });
     const runtime = createAgentRuntime({
       stateManager: sm, moduleRegistry, i18n: I18N, getHelp: async () => null, appVersion: '1.2.3',
-      registry: { doc: { tagged: true, available: true, schema: true, violations: [], reported: [], actions: {}, fields: {} } },
+      registry: { doc: { available: true, schema: true, actions: {}, fields: {} } },
       instances,
       consent: { ensure: async () => ({ ok: true }) },
       host: {

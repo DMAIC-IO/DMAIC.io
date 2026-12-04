@@ -209,9 +209,9 @@ suite('agent-briefing — der echte Agententext', () => {
         assertEqual(text.includes(word), true, `${word}: ${text}`);
       }
     }
-    assertEqual(de.includes('Altmodul'), true, de);
+    assertEqual(de.includes('Altmodul'), false, de);
     assertEqual(de.includes('Abläufe'), true, de);
-    assertEqual(en.includes('legacy module'), true, en);
+    assertEqual(en.includes('legacy module'), false, en);
     assertEqual(en.includes('async tasks'), true, en);
   });
 });

@@ -194,10 +194,7 @@ export const OPS = deepFreeze({
 /**
  * Form eines Eintrags in `agent-registry.generated.js` (Task 5 erzeugt sie).
  * @typedef {object} AgentModuleEntry
- * @property {boolean} tagged         Modul-Tag `@agent` am Modulkopf vorhanden
- * @property {boolean} available      tagged && keine Verstöße
- * @property {string[]} violations    harte Verstöße (leer, wenn available)
- * @property {string[]} reported      alle Befunde, auch die ohne Modul-Tag
+ * @property {boolean} available      für Agenten freigegeben
  * @property {Record<string, { params: Array<{name:string,type:string,optional:boolean,help:string}>,
  *                             returns: string, help: string,
  *                             keysOf?: string, keys?: Record<string, AgentTypedefKey>,
