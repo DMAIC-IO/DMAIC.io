@@ -57,7 +57,8 @@ suite('msa-typ1 Beispiele: Ablage und Katalog', () => {
     assertEqual(data.sourceWorksheetFile, 'shared/worksheets/msa-typ1-hubschrauber-flyer.json');
     const catalog = await fetchJson(`${GLOBAL}index.json`);
     assertEqual(catalog.examples.filter((x) => x.id === 'msa-typ1-hubschrauber-flyer').length, 0);
-    const ws = catalog.examples.find((x) => x.id === 'worksheet-msa-typ1-hubschrauber-flyer');
+    const worksheets = await fetchJson('../../../js/modules/worksheet/resources/examples/examples.json');
+    const ws = worksheets.examples.find((x) => x.id === 'worksheet-msa-typ1-hubschrauber-flyer');
     assertEqual(ws.file, 'shared/worksheets/msa-typ1-hubschrauber-flyer.json');
   });
 

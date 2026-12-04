@@ -65,6 +65,18 @@ test('fehlende file und fehlendes sourceWorksheetFile, je mit ihrer Basis', () =
   ]);
 });
 
+test('file unter shared/ zählt ab examples/, auch bei einem Modulbeispiel', () => {
+  const app = (file) => goodApp({
+    'js/modules/neu/resources/examples/examples.json': { examples: [
+      { id: 'neu-p', type: 'project', file, format: 'json' },
+      { id: 'neu-d', type: 'dataset', file: 'd.csv', format: 'csv' },
+    ] },
+  });
+  assert.deepEqual(checkExamples(app('shared/worksheets/w.json'), ['andere', 'neu']), []);
+  assert.deepEqual(checkExamples(app('shared/worksheets/weg.json'), ['andere', 'neu']),
+    ['examples: js/modules/neu/resources/examples/examples.json: neu-p: Datei fehlt: examples/shared/worksheets/weg.json']);
+});
+
 test('Szenario-Item: unbekanntes Beispiel und #modul, das nicht zum Beispiel gehört', () => {
   const root = goodApp({ 'examples/shared/scenarios.json': { scenarios: [{ id: 's', type: 'scenario', items: ['nope', 'alt#sipoc', 'neu-p#neu'] }] } });
   assert.deepEqual(checkExamples(root, ['andere', 'neu']), [

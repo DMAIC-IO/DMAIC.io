@@ -136,11 +136,10 @@ suite('resampling — catalog examples', () => {
     }
   });
   test('the Rüstzeit worksheet is registered with 12 pairs', async () => {
-    const catalog = await fetchJson('../../examples/index.json');
+    const catalog = await fetchJson('../../js/modules/worksheet/resources/examples/examples.json');
     const entry = catalog.examples.find((e) => e.id === 'worksheet-resampling-ruestzeit');
     assertTrue(Boolean(entry), 'registered');
     assertEqual(entry.file, 'shared/worksheets/resampling-ruestzeit.json');
-    assertEqual(entry.modules.join(','), 'worksheet');
     const ws = await fetchJson('../../examples/shared/worksheets/resampling-ruestzeit.json');
     assertEqual(ws.sheets[0].state.rowCount, 12);
     assertEqual(ws.sheets[0].state.columns.map((c) => c.id).join(','), 'c-vorher,c-nachher');

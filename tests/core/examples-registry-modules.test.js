@@ -107,6 +107,26 @@ suite('ExamplesRegistry: Beispiele der neuen Form', () => {
     assertEqual(csv.data.columns[0].name, 'a');
   });
 
+  test('load: file unter shared/ liegt in ./examples/; worksheetKey gleich dem eines Analysebeispiels', async () => {
+    const file = { examples: [
+      { id: 'neu-ws', type: 'project', file: 'shared/worksheets/pizza.json', format: 'json' },
+      { id: 'neu-p', type: 'project', file: 'projects/p.json', format: 'json' },
+    ] };
+    stubFetch({
+      'mod/worksheet/examples/examples.json': { json: file },
+      './examples/shared/worksheets/pizza.json': { json: { sheets: [{ id: 's1' }] } },
+      'mod/worksheet/examples/projects/p.json': { json: { sourceWorksheetFile: 'shared/worksheets/pizza.json' } },
+    });
+    const reg = new ExamplesRegistry({
+      resources: { url: (id, f) => `mod/${id}/${f}` },
+      catalog: { examples: { 'neu-ws': 'worksheet', 'neu-p': 'worksheet' }, exampleRefs: {} },
+    });
+    const ws = await reg.load('neu-ws');
+    assertDeepEqual(ws.data, { sheets: [{ id: 's1' }] });
+    assertEqual(ws.worksheetKey, 'shared/worksheets/pizza.json');
+    assertEqual((await reg.load('neu-p')).worksheetKey, ws.worksheetKey);
+  });
+
   test('load: Datei fehlt in #module-resources → Fehler mit Pfad', async () => {
     stubFetch({ 'mod/neu/examples/examples.json': { json: NEU_FILE } });
     const reg = new ExamplesRegistry({

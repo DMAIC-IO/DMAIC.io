@@ -110,7 +110,8 @@ suite('shipped scenario catalog', () => {
       if (meta.type === 'generator') continue;
       assertTrue(typeof meta.file === 'string' && meta.file.length > 0,
         `${id}: missing file field`);
-      const res = await fetch(new URL(`../../${MODULE_EXAMPLE_DIRS.get(id) ?? 'examples'}/${meta.file}`, import.meta.url),
+      const dir = meta.file.startsWith('shared/') ? 'examples' : MODULE_EXAMPLE_DIRS.get(id) ?? 'examples';
+      const res = await fetch(new URL(`../../${dir}/${meta.file}`, import.meta.url),
         { cache: 'no-cache' });
       assertTrue(res.ok, `${id}: file ${meta.file} not reachable (HTTP ${res.status})`);
     }

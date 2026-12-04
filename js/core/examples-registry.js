@@ -138,6 +138,19 @@ export class ExamplesRegistry {
   }
 
   /**
+   * URL and dedup key of an example file. A path under `shared/` is relative to
+   * `examples/` for every entry, so a worksheet example and the projects built on
+   * the same file get the same key; any other path of a module example is
+   * relative to `resources/examples/` of its owner.
+   * @param {string|null} owner @param {string} file
+   * @returns {{ url: string, key: string }}
+   */
+  _source(owner, file) {
+    if (!owner || file.startsWith('shared/')) return { url: `${BASE_PATH}${file}`, key: file };
+    return { url: this._moduleUrl(owner, file), key: `modules/${owner}/${file}` };
+  }
+
+  /**
    * Load the example catalog. Called once at app bootstrap.
    * Failures are non-fatal — the registry just stays empty.
    * @returns {Promise<void>}
@@ -270,8 +283,7 @@ export class ExamplesRegistry {
     if (!meta.file) throw new Error(`Example "${exampleId}" has no file`);
 
     const owner = this._ownerOf(exampleId);
-    const url = owner ? this._moduleUrl(owner, meta.file) : `${BASE_PATH}${meta.file}`;
-    const fileKey = owner ? `modules/${owner}/${meta.file}` : meta.file;
+    const { url, key: fileKey } = this._source(owner, meta.file);
     const res = await fetch(url, { cache: 'no-cache' });
     if (!res.ok) throw new Error(`Failed to fetch ${url}: HTTP ${res.status}`);
 
@@ -284,10 +296,8 @@ export class ExamplesRegistry {
       // straight into setState().
       let worksheetKey = null;
       if (data && typeof data.sourceWorksheetFile === 'string') {
-        const ws = data.sourceWorksheetFile;
-        const own = owner && !ws.startsWith('shared/');
-        worksheetKey = own ? `modules/${owner}/${ws}` : ws;
-        const wsUrl = own ? this._moduleUrl(owner, ws) : `${BASE_PATH}${ws}`;
+        const { url: wsUrl, key } = this._source(owner, data.sourceWorksheetFile);
+        worksheetKey = key;
         try {
           const wsRes = await fetch(wsUrl, { cache: 'no-cache' });
           if (wsRes.ok) {

@@ -252,9 +252,11 @@ export async function loadExamples(repoRoot, catalog) {
   for (const { ex, base, owner } of sources) {
     const enriched = { ...ex };
     if (ex.file && base) {
-      enriched.sourcePath = path.join(base, ex.file);
+      // `shared/…` is relative to examples/ for every entry, also for a module example.
+      const shared = ex.file.startsWith('shared/');
+      enriched.sourcePath = path.join(shared ? path.join(repoRoot, 'examples') : base, ex.file);
       const name = path.basename(ex.file);
-      enriched.downloadName = owner ? `${owner}/${name}` : name;
+      enriched.downloadName = owner && !shared ? `${owner}/${name}` : name;
     }
     if (ex.type === 'dataset' && enriched.sourcePath) {
       try {

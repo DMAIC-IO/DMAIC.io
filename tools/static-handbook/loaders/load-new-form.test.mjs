@@ -82,3 +82,17 @@ test('loadExamples: Index, Szenarien und Modulbeispiele; sourcePath, Vorschau, m
   assert.equal(byId.alt.sourcePath, path.join(root, 'examples/projects/alt.json'));
   assert.deepEqual(byId['neu-d'].previewData.rows, [['1']]);
 });
+
+test('loadExamples: file unter shared/ kommt aus examples/, Download-Name ohne Modul', async () => {
+  const root = await mkdtemp(path.join(tmpdir(), 'handbook-shared-'));
+  await write(root, 'examples/shared/worksheets/w.json', {});
+  await write(root, 'js/modules/neu/resources/examples/examples.json', { examples: [
+    { id: 'neu-w', type: 'project', file: 'shared/worksheets/w.json', format: 'json' },
+    { id: 'neu-o', type: 'project', file: 'worksheets/o.json', format: 'json' },
+  ] });
+  const { entries } = await loadExamples(root, { converted: ['neu'], examples: {}, exampleRefs: {} });
+  assert.deepEqual(entries.map((e) => [e.sourcePath, e.downloadName]), [
+    [path.join(root, 'examples/shared/worksheets/w.json'), 'w.json'],
+    [path.join(root, 'js/modules/neu/resources/examples/worksheets/o.json'), 'neu/o.json'],
+  ]);
+});

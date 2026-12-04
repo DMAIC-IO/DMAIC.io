@@ -1,0 +1,238 @@
+{
+  "$schema": "../../../../../schemas/module-examples.schema.json",
+  "examples": [
+    {
+      "id": "worksheet-vollbeispiel",
+      "type": "project",
+      "title": {
+        "de": "Prüfprotokoll (alle Spaltentypen)",
+        "en": "Inspection Log (all column types)"
+      },
+      "description": {
+        "de": "15-zeiliges Prüfprotokoll, das alle sieben Spaltentypen der Datensammlung verwendet: Text (Prüf-ID, Schicht), Datum, Uhrzeit, Zahl (Durchmesser in mm), Währung (Stückkosten €), Prozent (Schwund) und Binär (IO 0/1). Enthält bewusst einige Lücken (null), um den Umgang mit fehlenden Werten zu zeigen.",
+        "en": "15-row inspection log that exercises all seven worksheet column types: text (inspection ID, shift), date, time, numeric (diameter in mm), currency (unit cost €), percent (scrap rate) and binary (OK 0/1). Includes a few null cells on purpose to show how missing values are handled."
+      },
+      "source": "Qprovement Lehrkonfiguration",
+      "license": "public-domain",
+      "file": "worksheets/vollbeispiel.json",
+      "format": "json",
+      "tags": [
+        "worksheet",
+        "all-column-types",
+        "didactic"
+      ]
+    },
+    {
+      "id": "worksheet-multisheet-quartal",
+      "type": "project",
+      "title": {
+        "de": "Produktion Q1–Q3 (Mehrblatt-Demo)",
+        "en": "Production Q1–Q3 (multi-sheet demo)"
+      },
+      "description": {
+        "de": "Drei Tabellenblätter (Q1/Q2/Q3) mit Produktionsdaten je 10 Chargen. Demonstriert die Mehrblatt-Funktion der Datensammlung — Tabs unten zum Wechseln.",
+        "en": "Three sheets (Q1/Q2/Q3) with production data of 10 batches each. Demonstrates the multi-sheet feature of the worksheet — switch via tabs at the bottom."
+      },
+      "source": "Qprovement Lehrkonfiguration",
+      "license": "public-domain",
+      "file": "worksheets/multisheet-quartal.json",
+      "format": "json",
+      "tags": [
+        "worksheet",
+        "multi-sheet",
+        "didactic"
+      ]
+    },
+    {
+      "id": "worksheet-formula-demo",
+      "type": "project",
+      "title": {
+        "de": "Bestellungen mit Formelspalten",
+        "en": "Orders with Formula Columns"
+      },
+      "description": {
+        "de": "10 Bestellzeilen mit Anzahl, Preis (€), berechneter Gesamtsumme (=Anzahl·Preis), Rabatt (%) und Endpreis (=Gesamt·(1-Rabatt)). Demonstriert Zell-Referenz-Formeln und Currency-/Percent-Spalten.",
+        "en": "10 order rows with quantity, unit price (€), calculated total (=qty·price), discount (%) and final price (=total·(1-discount)). Demonstrates cell-reference formulas and currency/percent columns."
+      },
+      "source": "Qprovement Lehrkonfiguration",
+      "license": "public-domain",
+      "file": "worksheets/formula-demo.json",
+      "format": "json",
+      "tags": [
+        "worksheet",
+        "formulas",
+        "currency",
+        "didactic"
+      ]
+    },
+    {
+      "id": "worksheet-hubschrauber-flyer",
+      "type": "project",
+      "title": {
+        "de": "Papier-Hubschrauber — Flugzeiten (Datensammlung)",
+        "en": "Paper helicopter — flight times (data collection)"
+      },
+      "description": {
+        "de": "Rohdaten des Messestand-Projekts in drei Blättern: Baseline (L = 8 cm, C = 0), 3² Voll-Faktoriell mit 2 Replikaten (18 Läufe) und Bestätigungsläufe (L = 6 cm, C = 1).",
+        "en": "Raw data of the trade-fair project in three sheets: baseline (L = 8 cm, C = 0), 3² full factorial with 2 replicates (18 runs) and confirmation runs (L = 6 cm, C = 1)."
+      },
+      "source": "Qprovement synthetisch, Physik-Modell, Seed=1305",
+      "license": "public-domain",
+      "file": "shared/worksheets/hubschrauber-flyer.json",
+      "format": "json",
+      "tags": [
+        "worksheet",
+        "helicopter",
+        "rohdaten"
+      ]
+    },
+    {
+      "id": "worksheet-msa-typ1-hubschrauber-flyer",
+      "type": "project",
+      "title": {
+        "de": "Papier-Hubschrauber — Stoppuhr-MSA (Datensammlung)",
+        "en": "Paper helicopter — stopwatch MSA (data collection)"
+      },
+      "description": {
+        "de": "Rohdaten der MSA Typ 1: wiederholte Zeitstopps gegen eine Metronom-Referenz von 2,000 s.",
+        "en": "Raw MSA type 1 data: repeated stopwatch readings against a 2.000 s metronome reference."
+      },
+      "source": "Qprovement synthetisch, Physik-Modell, Seed=1305",
+      "license": "public-domain",
+      "file": "shared/worksheets/msa-typ1-hubschrauber-flyer.json",
+      "format": "json",
+      "tags": [
+        "worksheet",
+        "helicopter",
+        "msa",
+        "rohdaten"
+      ]
+    },
+    {
+      "id": "worksheet-pizza-lieferungen",
+      "type": "project",
+      "title": {
+        "de": "Pizza-Lieferungen (Datensammlung)",
+        "en": "Pizza deliveries (data collection)"
+      },
+      "description": {
+        "de": "Rohdaten der Pizza-Lieferungen: Lieferzeit, Entfernung, Anzahl Pizzen, Fahrer.",
+        "en": "Raw pizza delivery data: delivery time, distance, number of pizzas, driver."
+      },
+      "source": "Qprovement Lehrcase",
+      "license": "public-domain",
+      "file": "shared/worksheets/pizza-delivery.json",
+      "format": "json",
+      "tags": [
+        "worksheet",
+        "pizza",
+        "rohdaten"
+      ]
+    },
+    {
+      "id": "worksheet-pizza-fahrer",
+      "type": "project",
+      "title": {
+        "de": "Lieferzeit pro Fahrer (Datensammlung)",
+        "en": "Delivery time per driver (data collection)"
+      },
+      "description": {
+        "de": "Rohdaten der Lieferzeiten, gruppiert nach Fahrer.",
+        "en": "Raw delivery-time data, grouped by driver."
+      },
+      "source": "Qprovement Lehrcase",
+      "license": "public-domain",
+      "file": "shared/worksheets/hypothesis-pizza-fahrer.json",
+      "format": "json",
+      "tags": [
+        "worksheet",
+        "pizza",
+        "rohdaten"
+      ]
+    },
+    {
+      "id": "worksheet-resampling-ruestzeit",
+      "type": "project",
+      "title": {
+        "de": "Rüstzeit vorher/nachher (Datensammlung)",
+        "en": "Setup time before/after (data collection)"
+      },
+      "description": {
+        "de": "Rüstzeiten an 12 Maschinen vor und nach einem SMED-Workshop.",
+        "en": "Setup times on 12 machines before and after a SMED workshop."
+      },
+      "source": "Qprovement Lehrcase",
+      "license": "public-domain",
+      "file": "shared/worksheets/resampling-ruestzeit.json",
+      "format": "json",
+      "tags": [
+        "worksheet",
+        "ruestzeit",
+        "rohdaten"
+      ]
+    },
+    {
+      "id": "worksheet-bolzendurchmesser",
+      "type": "project",
+      "title": {
+        "de": "Bolzendurchmesser (Datensammlung)",
+        "en": "Bolt diameter (data collection)"
+      },
+      "description": {
+        "de": "Messreihe der Bolzendurchmesser mit eingestreuten Ausreißern.",
+        "en": "Bolt diameter measurement series with a few embedded outliers."
+      },
+      "source": "Qprovement synthetisch",
+      "license": "public-domain",
+      "file": "shared/worksheets/outlier-bolzen-grubbs.json",
+      "format": "json",
+      "tags": [
+        "worksheet",
+        "bolzen",
+        "rohdaten"
+      ]
+    },
+    {
+      "id": "worksheet-motorversuche",
+      "type": "project",
+      "title": {
+        "de": "Motor-Versuche (Datensammlung)",
+        "en": "Engine trials (data collection)"
+      },
+      "description": {
+        "de": "Rohdaten der Motor-Versuchsreihe mit mehreren kollinearen Einflussgrößen.",
+        "en": "Raw engine-trial data with several collinear predictors."
+      },
+      "source": "Qprovement synthetisch",
+      "license": "public-domain",
+      "file": "shared/worksheets/regression-collinear.json",
+      "format": "json",
+      "tags": [
+        "worksheet",
+        "regression",
+        "rohdaten"
+      ]
+    },
+    {
+      "id": "worksheet-spritverbrauch",
+      "type": "project",
+      "title": {
+        "de": "Spritverbrauch (Datensammlung)",
+        "en": "Fuel consumption (data collection)"
+      },
+      "description": {
+        "de": "Rohdaten des Spritverbrauchs mit eingestreuten Ausreißern.",
+        "en": "Raw fuel-consumption data with a few embedded outliers."
+      },
+      "source": "Qprovement synthetisch",
+      "license": "public-domain",
+      "file": "shared/worksheets/regression-outliers.json",
+      "format": "json",
+      "tags": [
+        "worksheet",
+        "regression",
+        "rohdaten"
+      ]
+    }
+  ]
+}

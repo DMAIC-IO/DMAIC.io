@@ -2,7 +2,7 @@
  * Gates der Beispiele (Spec A2/A3 §5.5), zusätzlich zur Schema-Prüfung
  * (json-schemas.mjs):
  *   - Beispiel- und Szenario-Ids sind global eindeutig,
- *   - jede `file` existiert (relativ zu ihrer Basis),
+ *   - jede `file` existiert (relativ zu ihrer Basis; `shared/…` immer relativ zu `examples/`),
  *   - jedes `sourceWorksheetFile` existiert,
  *   - jedes Szenario-Item verweist auf ein Beispiel; ein `#modul` ist eines seiner Module.
  * Das `exampleRefs`-Ziel prüft checkDescriptor (module-gates.mjs).
@@ -38,6 +38,12 @@ function allExamples(appDir, converted) {
 }
 
 /**
+ * Datei eines Beispiels relativ zu `app/dev/`; `shared/…` liegt unter `examples/`.
+ * @param {string} base @param {string} file @returns {string}
+ */
+const pathOf = (base, file) => `${file.startsWith('shared/') ? 'examples' : base}/${file}`;
+
+/**
  * Alle Beispiel-Gates.
  * @param {string} [appDir]
  * @param {readonly string[]} [converted]
@@ -55,14 +61,14 @@ export function checkExamples(appDir = join(import.meta.dirname, '..', '..'), co
     else seen.set(entry.id, where);
   }
 
-  for (const { entry, where, base, owner } of examples) {
+  for (const { entry, where, base } of examples) {
     if (!entry.file) continue;
-    const rel = `${base}/${entry.file}`;
+    const rel = pathOf(base, entry.file);
     if (!exists(rel)) { out.push(`examples: ${where}: ${entry.id}: Datei fehlt: ${rel}`); continue; }
     if (entry.format !== 'json') continue;
     const ws = readJsonFile(join(appDir, ...rel.split('/')))?.sourceWorksheetFile;
     if (typeof ws !== 'string') continue;
-    const wsRel = owner && !ws.startsWith('shared/') ? `${base}/${ws}` : `examples/${ws}`;
+    const wsRel = pathOf(base, ws);
     if (!exists(wsRel)) out.push(`examples: ${where}: ${entry.id}: sourceWorksheetFile fehlt: ${wsRel}`);
   }
 
