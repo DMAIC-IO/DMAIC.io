@@ -7,7 +7,7 @@
  */
 
 /**
- * Number of `runner.html?shard=k/n` pages — the same split as the Playwright
+ * Number of `runner.html?shard=k/n` pages — split by the same rule as in the Playwright
  * unit-test bridge (see `selectShard` in tests/runner.html).
  */
 export const SHARDS = 4;
