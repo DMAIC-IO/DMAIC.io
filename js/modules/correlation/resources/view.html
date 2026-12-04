@@ -122,7 +122,7 @@
             </div>
 
             <div class="corr__matrix-wrap">
-              <table class="corr__matrix-table"
+              <table class="corr__matrix-table" x-roving
                 @mouseover="matrixHover($event)" @mouseleave="matrixHoverClear()"
                 @click="matrixClick($event)">
                 <thead>
@@ -142,7 +142,8 @@
                           :data-row="i" :data-col="j">
                           <template x-if="cell.kind === 'value'">
                             <span class="corr__matrix-cell-inner">
-                              <span class="corr__matrix-r" x-text="cell.val"></span>
+                              <span class="corr__matrix-r" role="button" data-roving-item
+                                :aria-label="cellLabel(cell, i, j)" x-text="cell.val"></span>
                               <template x-if="cell.pStr">
                                 <span class="corr__matrix-p" x-text="cellPText(cell)"></span>
                               </template>
@@ -192,8 +193,8 @@
                   <template x-for="(pair, key) in filteredPairs" :key="key">
                     <div class="corr__matrix-plot-card" :data-pair="key"
                       :class="plotCardClass(pair)" :style="plotCardDisplay(pair)">
-                      <div class="corr__matrix-plot-header" data-action="toggle-plot"
-                        @click="togglePlot(key)">
+                      <button type="button" class="plain-button plain-button--block corr__matrix-plot-header" data-action="toggle-plot"
+                        :aria-expanded="!isCollapsed(key)" @click="togglePlot(key)">
                         <span x-text="pair.titleText"></span>
                         <span class="corr__matrix-plot-header-right">
                           <span class="corr__matrix-plot-r" :style="pairRStyle(pair)" x-text="pairRText(pair)"></span>
@@ -203,7 +204,7 @@
                           <span class="corr__matrix-plot-meta" x-text="pairPText(pair)"></span>
                           <span class="corr__matrix-plot-chevron icon icon--sm" :data-icon="chevronIcon(pair)" aria-hidden="true"></span>
                         </span>
-                      </div>
+                      </button>
                       <div class="corr__matrix-plot-area" :data-ref="'matrix-plot-' + key"
                            x-widget="scatter-chart" x-widget-config="pair.config"
                            x-widget-value="model.matrixEdits[key]"

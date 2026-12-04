@@ -5,10 +5,11 @@
         <div class="dmike-split__section-title" x-text="t('phases')"></div>
         <div class="module-calendar__phase-legend" data-ref="phaseLegend">
           <template x-for="p in phaseIds" :key="p">
-            <div class="module-calendar__phase-tag" :class="phaseTagClass(p)" @click="togglePhaseFilter(p)">
+            <button type="button" class="plain-button plain-button--block module-calendar__phase-tag" :class="phaseTagClass(p)"
+              data-readonly-allow :aria-pressed="state.phaseFilter === p" @click="togglePhaseFilter(p)">
               <span class="module-calendar__phase-dot" :style="phaseDotStyle(p)"></span>
               <span x-text="phaseName(p)"></span>
-            </div>
+            </button>
           </template>
         </div>
       </div>
@@ -57,21 +58,21 @@
       </div>
       <div>
         <div class="dmike-split__section-title"><span data-help-key="modules.dmaic-calendar.fields.events.help" x-text="t('upcoming')"></span></div>
-        <div class="module-calendar__upcoming" data-ref="upcoming">
+        <div class="module-calendar__upcoming" data-ref="upcoming" x-roving>
           <template x-if="!upcoming.length">
             <div class="module-calendar__upcoming-empty" x-text="t('noEvents')"></div>
           </template>
           <template x-for="ev in upcoming" :key="ev.id">
             <div class="module-calendar__ev-slot">
               <template x-if="isOwnEvent(ev)">
-                <div class="module-calendar__upcoming-item" :style="upcomingStyle(ev)" data-help-key=""
+                <div class="module-calendar__upcoming-item" role="button" data-roving-item :style="upcomingStyle(ev)" data-help-key=""
                   x-dialog="eventForm" data-dialog-command="updateEvent" :data-arg-id="ev.id" data-dialog-delete="removeEvent" :data-dialog-title="t('editEvent')">
                   <div class="module-calendar__upcoming-date" x-text="upcomingDateLabel(ev)"></div>
                   <div class="module-calendar__upcoming-title" x-text="ev.title"></div>
                 </div>
               </template>
               <template x-if="isTodoEvent(ev)">
-                <div class="module-calendar__upcoming-item module-calendar__upcoming-item--todo" :style="upcomingStyle(ev)" data-help-key=""
+                <div class="module-calendar__upcoming-item module-calendar__upcoming-item--todo" role="button" data-roving-item :style="upcomingStyle(ev)" data-help-key=""
                   x-dialog="todoEventForm" data-dialog-command="editTodoEvent" data-dialog-delete="removeTodoEvent" :data-arg-instance-id="ev.todo.instanceId" :data-arg-item-id="ev.todo.itemId" :data-dialog-title="t('editTodoEvent')">
                   <div class="module-calendar__upcoming-date" x-text="upcomingDateLabel(ev)"></div>
                   <div class="module-calendar__upcoming-title" x-text="ev.title"></div>
@@ -101,7 +102,7 @@
       </div>
     </div>
 
-    <div class="module-calendar__grid" data-ref="calGrid" :style="monthGridStyle" x-show="isMonth">
+    <div class="module-calendar__grid" data-ref="calGrid" x-roving :style="monthGridStyle" x-show="isMonth">
       <template x-for="i in dayHeads" :key="'h' + i">
         <div :class="headClass(i)" x-text="dayAbbr(i)"></div>
       </template>
@@ -114,11 +115,11 @@
               <template x-for="ev in firstEvents(cell)" :key="ev.id">
                 <div class="module-calendar__ev-slot">
                   <template x-if="isOwnEvent(ev)">
-                    <div class="module-calendar__day-ev" :style="monthEvStyle(ev)" x-text="ev.title" data-help-key=""
+                    <div class="module-calendar__day-ev" role="button" data-roving-item :style="monthEvStyle(ev)" x-text="ev.title" data-help-key=""
                       x-dialog="eventForm" data-dialog-command="updateEvent" :data-arg-id="ev.id" data-dialog-delete="removeEvent" :data-dialog-title="t('editEvent')"></div>
                   </template>
                   <template x-if="isTodoEvent(ev)">
-                    <div class="module-calendar__day-ev module-calendar__day-ev--todo" :style="monthEvStyle(ev)" x-text="ev.title" data-help-key=""
+                    <div class="module-calendar__day-ev module-calendar__day-ev--todo" role="button" data-roving-item :style="monthEvStyle(ev)" x-text="ev.title" data-help-key=""
                       x-dialog="todoEventForm" data-dialog-command="editTodoEvent" data-dialog-delete="removeTodoEvent" :data-arg-instance-id="ev.todo.instanceId" :data-arg-item-id="ev.todo.itemId" :data-dialog-title="t('editTodoEvent')"></div>
                   </template>
                 </div>
@@ -167,7 +168,7 @@
                       <div class="module-calendar__week-ev" :data-id="ev.id" :data-ev-id="ev.id" :data-date="ev.date" :data-time="ev.time" :data-duration="ev.duration"
                         :style="weekEvStyle(ev)" data-help-key=""
                         x-dialog="eventForm" data-dialog-command="updateEvent" :data-arg-id="ev.id" data-dialog-delete="removeEvent" :data-dialog-title="t('editEvent')">
-                        <div class="module-calendar__week-ev-content" tabindex="0">
+                        <div class="module-calendar__week-ev-content" tabindex="0" @keydown.f2.prevent="$el.click()">
                           <div class="module-calendar__we-time" x-text="weekEvTimeText(ev)"></div>
                           <div class="module-calendar__we-title" x-text="ev.title"></div>
                         </div>
@@ -185,7 +186,7 @@
                         :data-todo-instance="ev.todo.instanceId" :data-todo-item="ev.todo.itemId"
                         :style="weekEvStyle(ev)" data-help-key=""
                         x-dialog="todoEventForm" data-dialog-command="editTodoEvent" data-dialog-delete="removeTodoEvent" :data-arg-instance-id="ev.todo.instanceId" :data-arg-item-id="ev.todo.itemId" :data-dialog-title="t('editTodoEvent')">
-                        <div class="module-calendar__week-ev-content" tabindex="0">
+                        <div class="module-calendar__week-ev-content" tabindex="0" @keydown.f2.prevent="$el.click()">
                           <div class="module-calendar__we-time" x-text="weekEvTimeText(ev)"></div>
                           <div class="module-calendar__we-title" x-text="ev.title"></div>
                         </div>

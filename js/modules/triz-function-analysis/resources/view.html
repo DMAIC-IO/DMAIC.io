@@ -118,7 +118,8 @@
                 </button>
               </header>
               <template x-for="fn in g.functions" :key="fn.id">
-                <article class="tfa__fn" :class="fnClass(fn)" data-role="function" :data-id="fn.id" x-command="select" :data-arg-id="fn.id" data-arg-toggle="false" data-confirm-delete="off" data-help-key="">
+                <article class="tfa__fn" :class="fnClass(fn)" data-role="function" :data-id="fn.id" x-command="select" :data-arg-id="fn.id" data-arg-toggle="false" data-confirm-delete="off" data-help-key=""
+                  @keyup.tab="$el.click()">
                   <div class="tfa__fn-row">
                     <button type="button" class="btn btn--sm btn--secondary tfa__dir" data-role="fn-swap" :title="t('swapDirection')" data-help-key=""
                       :aria-label="directionLabel(fn)" x-command="swapDirection" :data-arg-id="fn.id" @click.stop>
@@ -190,10 +191,10 @@
         <template x-for="g in disadvantageGroups" :key="g.kind">
           <div class="tfa__dis-group" :data-kind="g.kind">
             <h4 class="tfa__dis-title" x-text="g.title"></h4>
-            <ul class="tfa__dis-list">
+            <ul class="tfa__dis-list" x-roving>
               <template x-for="d in g.items" :key="d.functionId">
                 <li class="tfa__dis" data-role="disadvantage" :data-id="d.functionId" x-command="select" :data-arg-id="d.functionId" data-help-key="">
-                  <span x-text="d.carrier"></span> <strong x-text="d.verb"></strong> <span x-text="d.object"></span><span class="tfa__dis-param" x-text="paramText(d)"></span>
+                  <span role="button" data-roving-item><span x-text="d.carrier"></span> <strong x-text="d.verb"></strong> <span x-text="d.object"></span><span class="tfa__dis-param" x-text="paramText(d)"></span></span>
                 </li>
               </template>
             </ul>

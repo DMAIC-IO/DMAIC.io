@@ -33,7 +33,7 @@
     <!-- Lane canvas: the chain runs left to right (one column per step), the
          lane is the vertical position. Only the column carries
          data-step-index; each slot carries its lane as data-band. -->
-    <div class="df__canvas fc-swimlanes" data-ref="flow" :style="laneCountStyle()">
+    <div class="df__canvas fc-swimlanes" data-ref="flow" x-roving :style="laneCountStyle()">
       <template x-if="model.lanes.length === 0">
         <p class="df__empty-hint" x-text="t('emptyHint')"></p>
       </template>
@@ -64,7 +64,7 @@
                      data-action="insert-step" :data-idx="i" :data-gap="i"
                      x-command="addStep" :data-arg-index="i" :data-arg-lane-id="lane.id" data-help-key=""
                      :title="t('insertHere')">
-                  <span class="fc-connector__arrow">&raquo;</span>
+                  <span class="fc-connector__arrow" role="button" data-roving-item :aria-label="t('insertHere')">&raquo;</span>
                 </div>
               </template>
 

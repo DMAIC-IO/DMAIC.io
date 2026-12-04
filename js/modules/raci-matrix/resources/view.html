@@ -30,7 +30,7 @@
 
     <template x-if="model.activities.length > 0 || model.stakeholders.length > 0">
       <div class="raci__table-wrap">
-        <table class="raci__table">
+        <table class="raci__table" x-roving>
           <thead>
             <tr>
               <th class="raci__th-corner"><span data-help-key="modules.raci-matrix.actions.cycleRole.help" x-text="cornerLabel"></span></th>
@@ -40,6 +40,7 @@
                         x-show="!isRenaming('stakeholder', sh.id)"
                         :title="renameTitle(sh.name)"
                         data-rename="stakeholder" :data-idx="sIdx"
+                        role="button" data-roving-item @keydown.enter.prevent="startRename('stakeholder', sh.id)"
                         @dblclick="startRename('stakeholder', sh.id)"
                         x-text="sh.name"></span>
                   <template x-if="isRenaming('stakeholder', sh.id)">
@@ -69,6 +70,7 @@
                         x-show="!isRenaming('activity', act.id)"
                         :title="renameTitle(act.name)"
                         data-rename="activity" :data-idx="aIdx"
+                        role="button" data-roving-item @keydown.enter.prevent="startRename('activity', act.id)"
                         @dblclick="startRename('activity', act.id)"
                         x-text="act.name"></span>
                   <template x-if="isRenaming('activity', act.id)">

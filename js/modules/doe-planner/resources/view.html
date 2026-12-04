@@ -200,7 +200,7 @@
         <div class="dmike-split__section-title"><span data-help-key="modules.doe-planner.actions.selectResolution.help" x-text="t('resTableTitle')"></span></div>
         <div class="doe__res-info" x-text="resInfoText"></div>
         <div class="doe__res-table-wrap">
-          <table class="doe__res-table">
+          <table class="doe__res-table" x-roving>
             <thead>
               <tr>
                 <th class="doe__res-corner" x-text="t('runs')"></th>
@@ -220,7 +220,8 @@
                   <template x-for="c in row.cells" :key="c.k">
                     <td>
                       <template x-if="c.selectable">
-                        <span class="doe__res-cell" :class="c.cls" data-help-key=""
+                        <span class="doe__res-cell" :class="c.cls" data-help-key="" role="button" data-roving-item
+                              :aria-label="t('runs') + ' ' + c.runs + ', ' + t('factors') + ' ' + c.k + ': ' + c.label"
                               :data-k="c.k" :data-runs="c.runs" :data-res="c.res" :data-p="c.p"
                               x-command="selectResolution" :data-arg-k="c.k" :data-arg-runs="c.runs"
                               x-text="c.label"></span>
@@ -288,13 +289,13 @@
       <div class="doe__sub-panel">
         <div class="dmike-split__section-title"><span data-help-key="modules.doe-planner.actions.selectPB.help" x-text="t('pbTitle')"></span></div>
         <div class="doe__pb-info" x-text="pbInfoText"></div>
-        <table class="doe__pb-table">
+        <table class="doe__pb-table" x-roving>
           <thead><tr><th></th><th x-text="t('factors')"></th><th x-text="t('runs')"></th></tr></thead>
           <tbody>
             <template x-for="(d, di) in pbDesigns" :key="di">
               <tr class="doe__pb-row" :class="pbRowClass(di)" :data-idx="di" data-help-key=""
                   x-command="selectPB" :data-arg-index="di">
-                <td><span class="doe__pb-radio"></span></td>
+                <td><span class="doe__pb-radio" role="button" data-roving-item :aria-label="d.label"></span></td>
                 <td x-text="d.label"></td>
                 <td x-text="d.runs"></td>
               </tr>
@@ -325,7 +326,7 @@
         <div class="dmike-split__section-title"><span data-help-key="modules.doe-planner.actions.selectTaguchi.help" x-text="t('taguchiTitle')"></span></div>
         <div class="doe__taguchi-info" x-text="taguchiInfoText"></div>
         <template x-if="hasTaguchiCandidates">
-          <table class="doe__taguchi-table">
+          <table class="doe__taguchi-table" x-roving>
             <thead><tr>
               <th></th>
               <th x-text="t('taguchiArray')"></th>
@@ -336,7 +337,7 @@
               <template x-for="(oa, i) in taguchiList" :key="taguchiKey(oa, i)">
                 <tr class="doe__taguchi-row" :class="taguchiRowClass(oa)" :data-oa="oa.name" data-help-key=""
                     x-command="selectTaguchi" :data-arg-name="oa.name">
-                  <td><span class="doe__taguchi-radio"></span></td>
+                  <td><span class="doe__taguchi-radio" role="button" data-roving-item :aria-label="oa.name"></span></td>
                   <td><strong x-text="oa.name"></strong></td>
                   <td x-text="oa.runs"></td>
                   <td x-text="oa.maxFactors"></td>

@@ -299,6 +299,16 @@ export default createModule({
       if (!this.state.pickBand) return '';
       return this.isPickTarget(step) ? 'af__step--pickable' : 'af__step--dimmed';
     },
+    /** Tab-Stopp einer Karte: nur als wählbarer Wiedereinstieg. @param {ViewStep} step @returns {number|null} */
+    pickTab(step) { return this.isPickTarget(step) ? 0 : null; },
+    /** Keine Schaltfläche: die Karte enthält selbst welche (u. a. Löschen). @param {ViewStep} step @returns {string|null} */
+    pickRole(step) { return this.isPickTarget(step) ? 'group' : null; },
+    /** Name der wählbaren Karte für Vorleseprogramme. @param {ViewStep} step @returns {string|null} */
+    pickLabel(step) {
+      if (!this.isPickTarget(step)) return null;
+      const text = this.isDecision(step) ? step.decision?.label : step.title;
+      return `${this.t('pickEntry')}: ${this.stepNum(this.model.steps.findIndex((s) => s.id === step.id))} ${text ?? ''}`.trim();
+    },
     /**
      * Klick auf eine Karte: im Auswahlmodus wird sie Wiedereinstieg, sonst nichts.
      * @param {ViewStep} step

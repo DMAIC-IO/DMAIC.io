@@ -95,9 +95,9 @@
       <div class="settings-section">
         <label class="settings-section__label" x-text="t('chartBgColor')"></label>
         <div class="settings-bg-color-row">
-          <div class="settings-bg-color-swatch" id="settings-bg-color-swatch"
+          <button type="button" class="settings-bg-color-swatch" id="settings-bg-color-swatch" :aria-label="t('chartBgColor')"
                :class="bgIsNone() ? 'settings-bg-color-swatch--none' : ''"
-               :style="bgStyle()" @click="pickBgColor($event)"></div>
+               :style="bgStyle()" @click="pickBgColor($event)"></button>
           <button class="btn btn--sm btn--ghost" id="settings-bg-color-reset" @click="resetBgColor()" x-text="t('chartBgColorReset')"></button>
         </div>
       </div>
@@ -113,7 +113,8 @@
           <template x-for="(c, i) in colors" :key="i">
             <div class="settings-color-item">
               <span class="settings-color-index" x-text="i + 1"></span>
-              <div class="settings-color-swatch" :style="colorStyle(i)" :data-color="c" @click="pickColor(i, $event)"></div>
+              <button type="button" class="settings-color-swatch" :style="colorStyle(i)" :data-color="c"
+                      :aria-label="t('chartSeriesColors') + ' ' + (i + 1)" @click="pickColor(i, $event)"></button>
             </div>
           </template>
         </div>

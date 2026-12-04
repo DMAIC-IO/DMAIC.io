@@ -233,7 +233,7 @@ suite('ishikawa snapshots: Liste', () => {
     assertEqual(h.$('.ishikawa__snap-item .ishikawa__snap-name').textContent, 'Stand B');
     assertEqual(h.$('.ishikawa__snap-item .ishikawa__snap-badge').textContent, '5 Hyp.');
     assertEqual(h.$('.ishikawa__snap-item .ishikawa__snap-date').textContent, h.vm().snapDate(h.vm().model.snapshots[0]));
-    assertEqual(h.$('.ishikawa__snap-item').title, 'Klick: Vergleichen · Doppelklick: Laden');
+    assertEqual(h.$('.ishikawa__snap-item').title, 'Klick oder Enter: Vergleichen · Doppelklick oder Umschalt+Enter: Laden');
     assertEqual(h.$('.ishikawa__snap-items .ishikawa__no-items'), null);
   });
 

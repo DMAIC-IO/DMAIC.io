@@ -55,11 +55,11 @@
         </div>
         <div class="lab__category-cards">
           <template x-for="cat in categories" :key="cat.id">
-            <div class="lab__category-card" @click="navigateFirstAlgo(cat)">
-              <div class="lab__category-card-name" x-text="loc(cat.name)"></div>
-              <div class="lab__category-card-count"
-                   x-text="cat.algos.length + ' ' + t('lab.overview.totalAlgorithms')"></div>
-            </div>
+            <button type="button" class="plain-button lab__category-card" @click="navigateFirstAlgo(cat)">
+              <span class="lab__category-card-name" x-text="loc(cat.name)"></span>
+              <span class="lab__category-card-count"
+                   x-text="cat.algos.length + ' ' + t('lab.overview.totalAlgorithms')"></span>
+            </button>
           </template>
         </div>
       </div>

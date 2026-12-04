@@ -1,7 +1,7 @@
 <div class="module-container pmap" x-data="processMap" data-ref="root">
   <div class="module-container__body">
     <div class="pmap__canvas">
-      <div class="pmap__flow" data-ref="flow" @click.capture="noteClick($event)">
+      <div class="pmap__flow" data-ref="flow" x-roving @click.capture="noteClick($event)">
 
         <!-- Empty state: no in-canvas add button (the toolbar covers it). With
              a SIPOC in the project it offers the import instead of opening the
@@ -27,12 +27,12 @@
                 <template x-for="step in model.steps" :key="'in-' + step.id">
                   <td class="pmap__cell pmap__cell--io pmap__cell--io-input" :data-step-id="step.id">
                     <div class="pmap__io-panel pmap__io-panel--input">
-                      <div class="pmap__io-label" data-action="add-io" :data-step-id="step.id" data-io-type="inputs"
+                      <button type="button" class="plain-button plain-button--block pmap__io-label" data-action="add-io" :data-step-id="step.id" data-io-type="inputs"
                            @click="addIOAt(step.id, 'inputs')">
                         <span class="pmap__io-label-text pmap__io-label-text--input">
                           <span class="pmap__io-dot pmap__io-dot--input"></span> <span data-help-key="modules.process-map.actions.addIO.help" x-text="ioLabelIn()"></span>
                         </span>
-                      </div>
+                      </button>
                       <div class="pmap__io-list" :data-reorder-group="ioGroup(step, 'inputs')" data-reorder-closed
                            :data-io-step="step.id" data-io-type="inputs">
                         <template x-for="(io, j) in step.inputs" :key="io.id">
@@ -72,7 +72,7 @@
                       <div class="pmap__connector pmap__connector--leading pmap__connector--clickable fc-connector fc-connector--clickable"
                            :class="gapClass(0)" data-action="insert-step" data-idx="0" data-gap="0"
                            :title="t('insertHere')" @click="addStepAt(0)">
-                        <span class="pmap__connector-arrow fc-connector__arrow"
+                        <span class="pmap__connector-arrow fc-connector__arrow" role="button" data-roving-item :aria-label="t('insertHere')"
                               data-help-key="modules.process-map.actions.addStep.help">&raquo;</span>
                       </div>
                     </template>
@@ -115,7 +115,7 @@
                     <div class="pmap__connector pmap__connector--trailing pmap__connector--clickable fc-connector fc-connector--clickable"
                          :class="gapClassAfter(i)" data-action="insert-step" :data-idx="gapAfter(i)" :data-gap="gapAfter(i)"
                          :title="t('insertHere')" @click="addStepAt(gapAfter(i))">
-                      <span class="pmap__connector-arrow fc-connector__arrow"
+                      <span class="pmap__connector-arrow fc-connector__arrow" role="button" data-roving-item :aria-label="t('insertHere')"
                             data-help-key="modules.process-map.actions.addStep.help">&raquo;</span>
                     </div>
                   </td>
@@ -127,12 +127,12 @@
                 <template x-for="step in model.steps" :key="'out-' + step.id">
                   <td class="pmap__cell pmap__cell--io pmap__cell--io-output" :data-step-id="step.id">
                     <div class="pmap__io-panel pmap__io-panel--output">
-                      <div class="pmap__io-label" data-action="add-io" :data-step-id="step.id" data-io-type="outputs"
+                      <button type="button" class="plain-button plain-button--block pmap__io-label" data-action="add-io" :data-step-id="step.id" data-io-type="outputs"
                            @click="addIOAt(step.id, 'outputs')">
                         <span class="pmap__io-label-text pmap__io-label-text--output">
                           <span class="pmap__io-dot pmap__io-dot--output"></span> <span data-help-key="modules.process-map.actions.addIO.help" x-text="ioLabelOut()"></span>
                         </span>
-                      </div>
+                      </button>
                       <div class="pmap__io-list" :data-reorder-group="ioGroup(step, 'outputs')" data-reorder-closed
                            :data-io-step="step.id" data-io-type="outputs">
                         <template x-for="(io, j) in step.outputs" :key="io.id">

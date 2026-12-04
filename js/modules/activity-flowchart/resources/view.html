@@ -3,7 +3,7 @@
     <!-- A click on the canvas closes the insert menu and the picker; the
          controls that must not close them stop the event. Escape does the
          same, unless the gesture already took it (defaultPrevented). -->
-    <div class="af__canvas fc-swimlanes" data-ref="flow"
+    <div class="af__canvas fc-swimlanes" data-ref="flow" x-roving
          :class="canvasClass()"
          :style="bandGridStyle()"
          @click="closeOverlays($event)"
@@ -45,6 +45,8 @@
              :data-step-index="i"
              :data-band-id="step.branchId"
              :data-id="step.id"
+             :tabindex="pickTab(step)" :role="pickRole(step)" :aria-label="pickLabel(step)"
+             @keydown.enter.self.prevent="pickStep(step)" @keydown.space.self.prevent="pickStep(step)"
              @click="pickStep(step)">
 
           <!-- Gap 0: rail in front of the first card, only while a step is moved. -->
@@ -62,7 +64,8 @@
                  data-action="insert-step" :data-idx="i" :data-gap="i" data-help-key=""
                  :title="t('insertHere')"
                  @click.stop="toggleInsertMenu(step)">
-              <span class="af__connector-arrow fc-connector__arrow" :class="arrowClass(i)">&raquo;</span>
+              <span class="af__connector-arrow fc-connector__arrow" :class="arrowClass(i)" role="button" data-roving-item
+                    :aria-label="t('insertHere')" :aria-expanded="isInsertMenuOpen(step)">&raquo;</span>
               <template x-if="isInsertMenuOpen(step)">
                 <div class="af__insert-menu" @click.stop="closeInsertMenu()">
                   <button type="button" class="btn btn--ghost btn--xs" data-insert="activity" data-help-key=""

@@ -3,6 +3,21 @@
    Buttons, inputs, modals, tables, badges, toasts, etc.
    ============================================================ */
 
+/* A <button> that looks like the text or box it stands for: browser defaults
+   off, at zero specificity, so the component's own class decides the look. */
+:where(.plain-button) {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+:where(.plain-button--block) { width: 100%; }
+
 /* ===== Buttons =====
    Rollen statt Farben: Fläche, Rahmen und Schrift kommen nur von hier, Module
    wählen eine Rolle (primary, secondary, ghost, icon-sm, danger, segment) und

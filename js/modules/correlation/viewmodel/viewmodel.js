@@ -298,6 +298,11 @@ export default createModule({
        */
       cellClass(cell, i, j) { return cell.cls + this.hoverClass(i, j) + this.selectClass(i, j); },
       /**
+       * Name einer Zelle für Vorleseprogramme: beide Spalten und der Wert.
+       * @param {{ val: string }} cell @param {number} i @param {number} j @returns {string}
+       */
+      cellLabel(cell, i, j) { return `${this.matrixName(i)}, ${this.matrixName(j)}: ${cell.val}`; },
+      /**
        * Klasse eines Kopfes (Hover).
        * @param {number} i @param {number} j @returns {string}
        */

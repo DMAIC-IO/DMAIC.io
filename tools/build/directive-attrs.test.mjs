@@ -24,6 +24,7 @@ export const PREFIXES = {
   'fit-directive.js': ['fit'],
   'field-directive.js': ['field', 'set'],
   'rich-text-directive.js': ['rich-text'],
+  'roving.js': ['roving'],
   'tablist.js': ['tablist'],
   'widget-directive.js': ['widget'],
   'choice-group.js': ['param'],

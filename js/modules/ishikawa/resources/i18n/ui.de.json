@@ -15,7 +15,7 @@
   "saveSnapshot": "Speichern",
   "trend": "Trend",
   "noSnapshots": "Noch keine Snapshots gespeichert.",
-  "snapClickHint": "Klick: Vergleichen · Doppelklick: Laden",
+  "snapClickHint": "Klick oder Enter: Vergleichen · Doppelklick oder Umschalt+Enter: Laden",
   "hyp": "Hyp.",
   "hypothesis": "Hypothese",
   "expandAll": "Aufklappen",

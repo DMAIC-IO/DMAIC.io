@@ -154,7 +154,7 @@
         <!-- Verletzungstabelle: Klick auf eine Zeile scrollt zur Lagekarte und markiert die Zeile kurz. -->
         <div class="dmike-split__output-section module-msa-typ6__violations-section" x-show="hasViolations"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('violations.title')"></span></div>
         <div x-table-export="violationsTableExport">
-          <table class="dmike-table module-msa-typ6__violations" x-show="hasViolations">
+          <table class="dmike-table module-msa-typ6__violations" x-roving x-show="hasViolations">
             <thead>
               <tr>
                 <th><span data-help-key="modules.msa-typ6.types.RuleViolation.time" x-text="t('violations.time')"></span></th>
@@ -166,7 +166,7 @@
             <tbody>
               <template x-for="v in violationRows" :key="v.index">
                 <tr class="module-msa-typ6__violation-row" :class="rowClass(v.index)" @click="highlight(v.index)">
-                  <td x-text="v.time"></td>
+                  <td><span role="button" data-roving-item x-text="v.time"></span></td>
                   <td x-text="v.value"></td>
                   <td x-text="v.rules"></td>
                   <td x-text="v.description"></td>

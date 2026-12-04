@@ -171,6 +171,8 @@ export function sheetsView(ctx) {
 
     /** Ist das Kontextmenü offen? */
     get tabMenuOpen() { return this.state.tabMenu !== null; },
+    /** Kontextmenü schließen (Esc, Tab). */
+    closeTabMenu() { this.state.tabMenu = null; },
 
     /** Menü: Umbenennen. */
     tabMenuRename() {

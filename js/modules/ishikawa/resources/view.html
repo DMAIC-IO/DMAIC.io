@@ -335,7 +335,7 @@
             <button type="button" class="btn btn--sm btn--secondary" data-ref="trendBtn" @click="toggleTrend()" x-text="t('trend')"></button>
           </form>
           <div class="ishikawa__snapshot-list">
-            <div class="ishikawa__snap-items">
+            <div class="ishikawa__snap-items" x-roving>
               <template x-if="model.snapshots.length === 0">
                 <span class="ishikawa__no-items" x-text="t('noSnapshots')"></span>
               </template>
@@ -344,7 +344,8 @@
                      :data-snap-id="s.id" :title="t('snapClickHint')"
                      @click="snapClick(s.id, $event)" @dblclick="loadFromList(s.id)">
                   <span class="ishikawa__snap-date" x-text="snapDate(s)"></span>
-                  <span class="ishikawa__snap-name" x-text="s.name"></span>
+                  <span class="ishikawa__snap-name" role="button" data-roving-item :title="t('snapClickHint')"
+                        @keydown.shift.enter.prevent="loadFromList(s.id)" x-text="s.name"></span>
                   <span class="ishikawa__snap-badge" x-text="snapBadge(s)"></span>
                   <button type="button" class="ishikawa__snap-del" :data-snap-del="s.id" :title="t('common.delete')" data-help-key=""
                           data-confirm-delete x-command="removeSnapshot" :data-arg-snapshot-id="s.id"><span class="icon icon--sm" data-icon="action.close" aria-hidden="true"></span></button>

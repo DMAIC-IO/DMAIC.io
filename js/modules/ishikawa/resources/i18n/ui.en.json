@@ -15,7 +15,7 @@
   "saveSnapshot": "Save",
   "trend": "Trend",
   "noSnapshots": "No snapshots saved yet.",
-  "snapClickHint": "Click: Compare · Double-click: Load",
+  "snapClickHint": "Click or Enter: Compare · Double-click or Shift+Enter: Load",
   "hyp": "Hyp.",
   "hypothesis": "Hypothesis",
   "expandAll": "Expand all",

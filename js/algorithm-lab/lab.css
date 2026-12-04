@@ -650,6 +650,8 @@
 }
 
 .lab__category-card {
+  display: flex;
+  flex-direction: column;
   padding: var(--spacing-md);
   background: var(--color-bg-primary);
   border: var(--border-width) solid var(--color-border-secondary);

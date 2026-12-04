@@ -67,11 +67,11 @@
     </div>
     <span class="field-hint" x-text="t('specHint')"></span>
 
-    <div class="dmike-split__section-title control-chart__collapsible" data-ref="nelson-toggle"
-      :class="nelsonToggleClass" @click="toggleNelson()">
+    <button type="button" class="plain-button plain-button--block dmike-split__section-title control-chart__collapsible" data-ref="nelson-toggle"
+      :class="nelsonToggleClass" :aria-expanded="!state.nelsonCollapsed" @click="toggleNelson()">
       <span data-help-key="modules.control-chart.fields.enabledRules.help" x-text="t('sectionNelson')"></span>
       <span class="control-chart__chevron icon icon--sm" :data-icon="nelsonChevron" aria-hidden="true"></span>
-    </div>
+    </button>
     <div class="field-checks" data-ref="nelson-panel" :class="nelsonPanelClass">
       <template x-for="rule in nelsonRules" :key="rule.id">
         <label class="field-check">

@@ -8,7 +8,7 @@
     <!-- Swimlanes: the chain runs left to right; the band (value-added on
          top, rework below) is only the vertical position of a card. Columns
          must be direct children of .fc-swimlanes. -->
-    <div class="of__canvas fc-swimlanes" data-ref="flow">
+    <div class="of__canvas fc-swimlanes" data-ref="flow" x-roving>
 
       <div class="fc-swimlane-labels">
         <div class="fc-swimlane-label of__label--va">
@@ -37,7 +37,8 @@
                 <div class="of__connector fc-connector fc-connector--clickable" :class="gapClass(i)"
                      data-action="insert-step" :data-idx="i" :data-gap="i"
                      :title="t('insertHere')" @click="toggleInsertMenu(i)">
-                  <span class="fc-connector__arrow">&raquo;</span>
+                  <span class="fc-connector__arrow" role="button" data-roving-item
+                        :aria-label="t('insertHere')" :aria-expanded="isInsertOpen(i)">&raquo;</span>
                   <template x-if="isInsertOpen(i)">
                     <div class="of__insert-menu">
                       <button type="button" class="btn btn--ghost" x-command="addStep" :data-arg-index="i" data-arg-side="va"

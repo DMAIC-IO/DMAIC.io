@@ -26,6 +26,7 @@ import worksheetPreload from './startup/worksheet-preload.js';
 import { initRouteDirectives, initRouter, createAppActionVerbs } from './core/router/index.js';
 import { setCreatePageRouter } from './core/create-page.js';
 import { registerTablistDirective } from './core/tablist.js';
+import { registerRovingDirective } from './core/roving.js';
 import { registerFileDropDirective } from './core/file-drop-directive.js';
 import { registerRichTextDirective } from './core/rich-text-directive.js';
 import { registerFitDirective } from './core/fit-directive.js';
@@ -58,6 +59,7 @@ async function init() {
   // ─── Alpine.js Bootstrap ─────────────────────────────────
   const routeDirectives = initRouteDirectives(Alpine);
   registerTablistDirective(Alpine);
+  registerRovingDirective(Alpine);
   registerFileDropDirective(Alpine);
   registerRichTextDirective(Alpine);
   registerFitDirective(Alpine);

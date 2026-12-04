@@ -108,44 +108,47 @@
 
   <!-- ═══ Kontextmenü eines Reiters ═══ -->
   <template x-if="tabMenuOpen">
-    <div class="context-menu worksheet__tab-menu" role="menu" :style="tabMenuStyle" x-init="placeTabMenu($el)">
-      <div class="context-menu__item" role="menuitem" data-menu-id="rename" @click="tabMenuRename()">
+    <div class="context-menu worksheet__tab-menu" role="menu" x-roving.menu
+         @keydown.escape.stop.prevent="closeTabMenu()" @keydown.tab="closeTabMenu()" :style="tabMenuStyle" x-init="placeTabMenu($el)">
+      <button type="button" class="plain-button plain-button--block context-menu__item" role="menuitem" data-roving-item data-menu-id="rename" @click="tabMenuRename()">
         <span x-text="t('renameSheet')"></span>
-      </div>
-      <div class="context-menu__item" role="menuitem" data-menu-id="duplicate" @click="tabMenuDuplicate()">
+      </button>
+      <button type="button" class="plain-button plain-button--block context-menu__item" role="menuitem" data-roving-item data-menu-id="duplicate" @click="tabMenuDuplicate()">
         <span x-text="t('duplicateSheet')"></span>
-      </div>
+      </button>
       <div class="context-menu__sep"></div>
-      <div class="context-menu__item" role="menuitem" data-menu-id="insert-before" @click="tabMenuInsertBefore()">
+      <button type="button" class="plain-button plain-button--block context-menu__item" role="menuitem" data-roving-item data-menu-id="insert-before" @click="tabMenuInsertBefore()">
         <span x-text="t('insertSheetBefore')"></span>
-      </div>
+      </button>
       <div class="context-menu__sep"></div>
-      <div class="context-menu__item context-menu__item--danger" role="menuitem" data-menu-id="delete" @click="tabMenuDelete()">
+      <button type="button" class="plain-button plain-button--block context-menu__item context-menu__item--danger" role="menuitem" data-roving-item data-menu-id="delete" @click="tabMenuDelete()">
         <span x-text="t('deleteSheet')"></span>
-      </div>
+      </button>
     </div>
   </template>
 
   <!-- Formel-Editor und Rollenbestätigung: versteckt, dem Dialogdienst geliehen. -->
   <div class="worksheet__modal-forms" hidden>
     <div class="formula-editor" x-ref="formulaForm" @click="closeChipMenu()">
-      <div class="formula-editor__fn-bar">
+      <div class="formula-editor__fn-bar" role="toolbar" :aria-label="t('feFunctions')" x-roving>
         <div class="formula-editor__fn-label" x-text="t('feFunctions')"></div>
         <template x-for="chip in formulaChips" :key="chip.id">
           <span class="worksheet__chip-slot">
             <template x-if="!hasMenu(chip)">
-              <span class="fn-chip" :class="chipClass(chip)" :title="chipTitle(chip)"
-                    x-text="chip.label" @click="insertChip(chip, $event)"></span>
+              <button type="button" class="plain-button fn-chip" :class="chipClass(chip)" :title="chipTitle(chip)" data-roving-item
+                      x-text="chip.label" @click="insertChip(chip, $event)"></button>
             </template>
             <template x-if="hasMenu(chip)">
               <span class="fn-chip-group" :class="chipGroupClass(chip)">
-                <span class="fn-chip fn-chip--has-menu" :class="chipClass(chip)" @click="toggleChipMenu(chip, $event)">
+                <button type="button" class="plain-button fn-chip fn-chip--has-menu" :class="chipClass(chip)" data-roving-item
+                        :aria-expanded="state.formulaMenu === chip.id" @click="toggleChipMenu(chip, $event)">
                   <span x-text="chip.label"></span>
                   <span class="icon icon--sm fn-chip__arrow" data-icon="nav.expand-down" aria-hidden="true"></span>
-                </span>
-                <span class="fn-chip-group__menu" :style="formulaMenuStyle">
+                </button>
+                <span class="fn-chip-group__menu" x-roving :style="formulaMenuStyle">
                   <template x-for="entry in chip.items" :key="entry.name">
-                    <span class="fn-chip-group__item" x-text="menuItemLabel(entry)" @click="insertChip(entry, $event)"></span>
+                    <button type="button" class="plain-button plain-button--block fn-chip-group__item" data-roving-item
+                            x-text="menuItemLabel(entry)" @click="insertChip(entry, $event)"></button>
                   </template>
                 </span>
               </span>
@@ -153,15 +156,16 @@
           </span>
         </template>
       </div>
-      <div class="formula-editor__cols-bar">
+      <div class="formula-editor__cols-bar" role="toolbar" :aria-label="t('feColumnRefs')" x-roving>
         <div class="formula-editor__cols-label" x-text="t('feColumnRefs')"></div>
         <template x-for="col in formulaColumns" :key="col.id">
-          <span class="col-ref-pill" :title="columnPillTitle(col)" @click="insertColumnRef(col)">
+          <button type="button" class="plain-button col-ref-pill" :title="columnPillTitle(col)" data-roving-item
+                  @click="insertColumnRef(col)">
             <span x-text="pillName(col)"></span>
             <template x-if="col.name">
               <span class="col-ref-pill__short" x-text="col.shortName"></span>
             </template>
-          </span>
+          </button>
         </template>
       </div>
       <div class="formula-editor__body">
