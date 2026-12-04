@@ -506,6 +506,8 @@ export function openColorPicker(e, currentColor, onChange, opts = {}) {
     window.removeEventListener('keydown', onKeydown, true);
     overlay.remove();
     popup.remove();
+    // Editor rows have their own handlers: late input must not reach them.
+    for (const type of ['input', 'change']) popup.addEventListener(type, (ev) => ev.stopImmediatePropagation(), true);
     if (commit) opts.onCommit?.();
     opts.onClose?.();
   };

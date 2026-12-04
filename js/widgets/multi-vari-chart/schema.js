@@ -1,6 +1,6 @@
 /** Multi-Vari-Diagramm (Typ `multi-vari`): Streifen mit Feldern, Gruppen und Serien. */
 import { text, number, boolean, list, object } from '../../core/model.js';
-import { chartWidget } from '../chart-parts.js';
+import { chartWidget, SERIES_STYLES } from '../chart-parts.js';
 
 const opt = { optional: true };
 const ed = { optional: true, editable: true };
@@ -27,5 +27,6 @@ export default chartWidget({
     connectMeans: boolean(opt),
     showGroupMean: boolean(opt),
     pointSize: number({ ...ed, min: 0 }), pointStrokeWidth: number({ ...ed, min: 0 }),
+    seriesStyles: SERIES_STYLES,
   },
 });

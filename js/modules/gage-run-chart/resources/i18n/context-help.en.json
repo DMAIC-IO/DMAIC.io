@@ -41,7 +41,7 @@
       }
     },
     "runStripEdits": {
-      "help": "The settings from the chart editor per strip, under the strip's number from 0 (title, axis titles, font sizes, background, legend, reference lines); empty while nothing has been changed. They belong to the number, not to the parts in the strip: when the number of strips changes, a setting stays on the strip with the same number. Point size and stroke width from the editor are not stored."
+      "help": "The settings from the chart editor per strip, under the strip's number from 0 (title, axis titles, font sizes, background, legend, reference lines, point size, and per appraiser the name, colour, symbol and visibility); empty while nothing has been changed. They belong to the number, not to the parts in the strip: when the number of strips changes, a setting stays on the strip with the same number."
     },
     "exampleWorksheetId": {
       "help": "The id of the example sheet this module was loaded from; empty if it does not come from an example."

@@ -27,6 +27,7 @@
 import ChartBase, { DEFAULT_MARGIN } from '../chart-base.js';
 import { h } from '../../dom.js';
 import { svgEl, svgText, resolveColor, formatNum, drawMarker, getChartColors } from '../chart-core.js';
+import { seriesStyle, styledSeriesDescriptors } from '../series-styles.js';
 
 /** Symbol sequence cycled per appraiser, mirroring Minitab's default. */
 const OPERATOR_SYMBOLS = ['circle', 'square', 'diamond', 'triangle', 'triangle-down', 'cross', 'star'];
@@ -36,7 +37,7 @@ const BAND_H = 20;
 
 export default class GageRunChartType extends ChartBase {
   /** Chart-level settings the editor writes (persisted for module charts). */
-  static editorKeys = [...ChartBase.editorKeys, 'pointSize', 'pointStrokeWidth'];
+  static editorKeys = [...ChartBase.editorKeys, 'pointSize', 'pointStrokeWidth', 'seriesStyles'];
 
   constructor(container, config, context) {
     const defaults = {
@@ -74,12 +75,17 @@ export default class GageRunChartType extends ChartBase {
   /** Resolved colour for appraiser index i. */
   _operatorColor(i) {
     const colors = getChartColors();
-    return resolveColor(colors[i % colors.length]);
+    return resolveColor(this._styleAt(i).color || colors[i % colors.length]);
   }
 
   /** Symbol for appraiser index i. */
   _operatorSymbol(i) {
-    return OPERATOR_SYMBOLS[i % OPERATOR_SYMBOLS.length];
+    return this._styleAt(i).symbol || OPERATOR_SYMBOLS[i % OPERATOR_SYMBOLS.length];
+  }
+
+  /** Editor settings of series i. */
+  _styleAt(i) {
+    return seriesStyle(this.config, (this.config.operators || [])[i]);
   }
 
   /**
@@ -223,6 +229,7 @@ export default class GageRunChartType extends ChartBase {
       }
 
       for (const [, group] of bySeries) {
+        if (this._styleAt(group[0].opIndex).visible === false) continue;
         const color = this._operatorColor(group[0].opIndex);
         const symbol = this._operatorSymbol(group[0].opIndex);
 
@@ -263,8 +270,8 @@ export default class GageRunChartType extends ChartBase {
       type: 'marker',
       symbol: this._operatorSymbol(i),
       color: this._operatorColor(i),
-      label: op,
-    }));
+      label: this._styleAt(i).label ?? op,
+    })).filter((_, i) => this._styleAt(i).visible !== false);
   }
 
   /** @override */
@@ -282,12 +289,14 @@ export default class GageRunChartType extends ChartBase {
     panels.forEach((panel, i) => {
       const slots = this._layoutPanel(panel, pa.x + i * panelW, panelW);
       for (const slot of slots) {
+        const style = this._styleAt(slot.opIndex);
+        if (style.visible === false) continue;
         const sy = this._yScale(slot.value);
         const dist = Math.hypot(slot.x - px, sy - py);
         if (dist > proximityPx * 2) continue;
         const node = h('div', null,
           h('strong', null, panel.part),
-          slot.operator ? ` · ${slot.operator}` : '',
+          slot.operator ? ` · ${style.label ?? slot.operator}` : '',
           h('br'),
           formatNum(slot.value, null, this.locale),
         );
@@ -307,23 +316,7 @@ export default class GageRunChartType extends ChartBase {
 
   /** @override — one editable descriptor per appraiser. */
   _getSeriesDescriptors() {
-    const cfg = this.config;
-    const operators = cfg.operators || [];
-    return operators.map((op, i) => ({
-      index: i,
-      getName: () => op,
-      setName: () => {},
-      getColor: () => this._operatorColor(i),
-      setColor: () => {},
-      isVisible: () => true,
-      setVisible: () => {},
-      getSymbol: () => this._operatorSymbol(i),
-      setSymbol: () => {},
-      getSize: () => cfg.pointSize,
-      setSize: (v) => { cfg.pointSize = v; },
-      getStrokeWidth: () => cfg.pointStrokeWidth,
-      setStrokeWidth: (v) => { cfg.pointStrokeWidth = v; },
-    }));
+    return styledSeriesDescriptors(this.config, this.config.operators || [], (i) => this._operatorColor(i), (i) => this._operatorSymbol(i));
   }
 
   /** @override — the panel band is drawn BAND_H above the plot. */

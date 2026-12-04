@@ -41,7 +41,7 @@
       }
     },
     "runStripEdits": {
-      "help": "Die Einstellungen aus dem Diagramm-Editor je Streifen, unter der Nummer des Streifens ab 0 (Titel, Achsentitel, Schriftgrößen, Hintergrund, Legende, Bezugslinien); leer, solange nichts geändert ist. Sie hängen an der Nummer, nicht an den Teilen darin: Ändert sich die Zahl der Streifen, bleibt eine Einstellung auf dem Streifen mit derselben Nummer. Punktgröße und Randbreite aus dem Editor werden nicht gespeichert."
+      "help": "Die Einstellungen aus dem Diagramm-Editor je Streifen, unter der Nummer des Streifens ab 0 (Titel, Achsentitel, Schriftgrößen, Hintergrund, Legende, Bezugslinien, Punktgröße, dazu Name, Farbe, Symbol und Sichtbarkeit je Prüfer); leer, solange nichts geändert ist. Sie hängen an der Nummer, nicht an den Teilen darin: Ändert sich die Zahl der Streifen, bleibt eine Einstellung auf dem Streifen mit derselben Nummer."
     },
     "exampleWorksheetId": {
       "help": "Die id des Beispielblatts, aus dem dieses Modul geladen wurde; leer, wenn es nicht aus einem Beispiel stammt."

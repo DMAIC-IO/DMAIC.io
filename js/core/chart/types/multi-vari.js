@@ -29,6 +29,7 @@
 import ChartBase, { DEFAULT_MARGIN } from '../chart-base.js';
 import { h } from '../../dom.js';
 import { svgEl, svgText, resolveColor, formatNum, drawMarker, getChartColors } from '../chart-core.js';
+import { seriesStyle, styledSeriesDescriptors } from '../series-styles.js';
 
 /** Symbol sequence cycled per series, as in the gage run chart. */
 const SERIES_SYMBOLS = ['circle', 'square', 'diamond', 'triangle', 'triangle-down', 'cross', 'star'];
@@ -38,7 +39,7 @@ const BAND_H = 20;
 
 export default class MultiVariChartType extends ChartBase {
   /** Chart-level settings the editor writes (persisted for module charts). */
-  static editorKeys = [...ChartBase.editorKeys, 'pointSize', 'pointStrokeWidth'];
+  static editorKeys = [...ChartBase.editorKeys, 'pointSize', 'pointStrokeWidth', 'seriesStyles'];
 
   constructor(container, config, context) {
     const defaults = {
@@ -80,12 +81,17 @@ export default class MultiVariChartType extends ChartBase {
   /** Resolved colour for series index i. */
   _seriesColor(i) {
     const colors = getChartColors();
-    return resolveColor(colors[i % colors.length]);
+    return resolveColor(this._styleAt(i).color || colors[i % colors.length]);
   }
 
   /** Symbol for series index i. */
   _seriesSymbol(i) {
-    return SERIES_SYMBOLS[i % SERIES_SYMBOLS.length];
+    return this._styleAt(i).symbol || SERIES_SYMBOLS[i % SERIES_SYMBOLS.length];
+  }
+
+  /** Editor settings of series i. */
+  _styleAt(i) {
+    return seriesStyle(this.config, (this.config.seriesLevels || [])[i]);
   }
 
   // ── Geometry ──────────────────────────────────────────────────────
@@ -266,6 +272,7 @@ export default class MultiVariChartType extends ChartBase {
       }
 
       for (const [seriesLevel, group] of bySeries) {
+        if (this._styleAt(group[0].seriesIndex).visible === false) continue;
         const color = this._seriesColor(group[0].seriesIndex);
         const symbol = this._seriesSymbol(group[0].seriesIndex);
 
@@ -305,8 +312,8 @@ export default class MultiVariChartType extends ChartBase {
       type: 'marker',
       symbol: this._seriesSymbol(i),
       color: this._seriesColor(i),
-      label: level,
-    }));
+      label: this._styleAt(i).label ?? level,
+    })).filter((_, i) => this._styleAt(i).visible !== false);
   }
 
   /** @override */
@@ -323,6 +330,8 @@ export default class MultiVariChartType extends ChartBase {
     panels.forEach((panel, i) => {
       const slots = this._layoutPanel(panel, pa.x + i * panelW, panelW);
       for (const slot of slots) {
+        const style = this._styleAt(slot.seriesIndex);
+        if (style.visible === false) continue;
         for (const v of slot.values) {
           const sy = this._yScale(v);
           const dist = Math.hypot(slot.x - px, sy - py);
@@ -332,7 +341,7 @@ export default class MultiVariChartType extends ChartBase {
             panel.panelLevel ? ` · ${panel.panelLevel}` : '',
             this.config.rowLabel ? ` · ${this.config.rowLabel}` : '',
             h('br'),
-            `${slot.seriesLevel}: `,
+            `${style.label ?? slot.seriesLevel}: `,
             formatNum(v, null, this.locale),
           );
           results.push({
@@ -352,22 +361,7 @@ export default class MultiVariChartType extends ChartBase {
 
   /** @override — one editable descriptor per series. */
   _getSeriesDescriptors() {
-    const cfg = this.config;
-    return (cfg.seriesLevels || []).map((level, i) => ({
-      index: i,
-      getName: () => level,
-      setName: () => {},
-      getColor: () => this._seriesColor(i),
-      setColor: () => {},
-      isVisible: () => true,
-      setVisible: () => {},
-      getSymbol: () => this._seriesSymbol(i),
-      setSymbol: () => {},
-      getSize: () => cfg.pointSize,
-      setSize: (v) => { cfg.pointSize = v; },
-      getStrokeWidth: () => cfg.pointStrokeWidth,
-      setStrokeWidth: (v) => { cfg.pointStrokeWidth = v; },
-    }));
+    return styledSeriesDescriptors(this.config, this.config.seriesLevels || [], (i) => this._seriesColor(i), (i) => this._seriesSymbol(i));
   }
 
   /** @override — the panel band is drawn BAND_H above the plot. */

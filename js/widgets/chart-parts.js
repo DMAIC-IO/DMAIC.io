@@ -24,6 +24,11 @@ export const REF_AREA = object({
   label: text(opt), color: text(opt), hidden: boolean(opt),
 });
 
+/** Editor settings of series that come from the data, keyed by their name (core/chart/series-styles.js). */
+export const SERIES_STYLES = list(object({
+  name: text(), label: text(opt), color: text(opt), symbol: text(opt), visible: boolean(opt),
+}), ed);
+
 /** Achsenbereich aus dem Diagramm-Editor: eine gesetzte Seite legt die Achse fest. */
 export const AXIS_RANGE = object({
   xMin: number({ ...opt, nullable: true }), xMax: number({ ...opt, nullable: true }),

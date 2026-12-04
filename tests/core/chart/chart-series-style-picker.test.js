@@ -145,6 +145,22 @@ suite('chart editor — series style picker', () => {
     done(m);
   });
 
+  test('after close the symbol and border width write nothing either', () => {
+    const s = { color: 'rgba(255,0,0,1)', symbol: 'circle', stroke: 'rgba(0,0,255,1)', strokeWidth: 2 };
+    const m = mount(s);
+    swatchOf(m).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    const symbol = popups()[0].querySelector('[data-cp-section="general"] select');
+    const width = popups()[0].querySelector('[data-cp-section="border"] .dmike-slider-row input[type="range"]');
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    symbol.value = 'star';
+    symbol.dispatchEvent(new Event('change'));
+    width.value = '5';
+    width.dispatchEvent(new Event('input'));
+    assertEqual(s.symbol, 'circle');
+    assertEqual(s.strokeWidth, 2);
+    done(m);
+  });
+
   test('after close the picker writes nothing', () => {
     const s = { color: 'rgba(255,0,0,1)', symbol: 'circle', stroke: 'rgba(0,0,255,1)', strokeWidth: 2 };
     const m = mount(s);
