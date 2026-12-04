@@ -41,7 +41,8 @@ function seriesOptions(series, current) {
  * Build the section with add, edit and delete.
  * @param {any[]} fills - mutated in place
  * @param {any[]} series
- * @param {{ problemOf: (fill: any) => string|null, onUpdate: () => void, onOpenColorPicker: Function }} callbacks
+ * @param {{ problemOf: (fill: any) => string|null, onUpdate: () => void, onChange: () => void, onOpenColorPicker: Function }} callbacks
+ *   `onUpdate` rebuilds the editor, `onChange` keeps its elements
  * @param {(key: string) => string} t - chart.editor.<key>
  * @param {(key: string) => string} tf - chart.editor.scatter.fill.<key>
  * @param {{ lang: string, hint: string }} field - options of the number fields
@@ -54,6 +55,20 @@ export function edFillsSection(fills, series, callbacks, t, tf, field) {
 
   fills.forEach((fill, idx) => {
     const set = (/** @type {Record<string, any>} */ patch) => { Object.assign(fill, patch); callbacks.onUpdate(); };
+    const hint = document.createElement('div');
+    hint.className = 'dmike-chart-ed-hint';
+    const showProblem = () => {
+      const problem = callbacks.problemOf(fill);
+      hint.hidden = !problem;
+      if (problem) hint.dataset.fillProblem = problem; else delete hint.dataset.fillProblem;
+      hint.textContent = problem ? tf(`problems.${problem}`) : '';
+    };
+    // A number field reports on leaving it: a rebuild would take away the field the focus moves to.
+    const setNumber = (/** @type {Record<string, any>} */ patch) => {
+      Object.assign(fill, patch);
+      callbacks.onChange();
+      showProblem();
+    };
     const item = document.createElement('div');
     item.className = 'dmike-chart-ed-ref-item';
     item.dataset.fillRow = String(idx);
@@ -73,7 +88,7 @@ export function edFillsSection(fills, series, callbacks, t, tf, field) {
     const editor = document.createElement('div');
     editor.className = 'dmike-chart-ed-inline-editor open';
     editor.appendChild(keyed(edSelectRow(tf('between'), seriesOptions(series, fill.series), fill.series, (v) => {
-      set(fill.to === 'series' && fill.toSeries === v ? { series: v, to: 'value', value: 0 } : { series: v });
+      set(fill.to === 'series' && fill.toSeries === v ? { series: v, toSeries: fill.series } : { series: v });
     }), 'fillSeries'));
 
     const others = seriesOptions(series, fill.to === 'series' ? fill.toSeries : undefined)
@@ -88,26 +103,20 @@ export function edFillsSection(fills, series, callbacks, t, tf, field) {
       set(v.startsWith('series:') ? { to: 'series', toSeries: v.slice('series:'.length) } : { to: v });
     }), 'fillTo'));
     if (fill.to === 'value') {
-      editor.appendChild(keyed(edInlineNum(t('value'), fill.value, (v) => set({ value: v }), field), 'fillValue'));
+      editor.appendChild(keyed(edInlineNum(t('value'), fill.value, (v) => setNumber({ value: v }), field), 'fillValue'));
     }
 
     editor.appendChild(edPairRow(
-      keyed(edInlineNum(tf('xMin'), fill.xMin, (v) => set({ xMin: v }), optional), 'fillXMin'),
-      keyed(edInlineNum(tf('xMax'), fill.xMax, (v) => set({ xMax: v }), optional), 'fillXMax'),
+      keyed(edInlineNum(tf('xMin'), fill.xMin, (v) => setNumber({ xMin: v }), optional), 'fillXMin'),
+      keyed(edInlineNum(tf('xMax'), fill.xMax, (v) => setNumber({ xMax: v }), optional), 'fillXMax'),
     ));
     editor.appendChild(keyed(edSelectRow(tf('zone'), ['all', 'above', 'below', 'split']
       .map((value) => ({ value, label: tf(`zones.${value}`) })), fill.zone, (v) => {
       set(v === 'split' && !fill.colorBelow ? { zone: v, colorBelow: COLOR_BELOW } : { zone: v });
     }), 'fillZone'));
 
-    const problem = callbacks.problemOf(fill);
-    if (problem) {
-      const hint = document.createElement('div');
-      hint.className = 'dmike-chart-ed-hint';
-      hint.dataset.fillProblem = problem;
-      hint.textContent = tf(`problems.${problem}`);
-      editor.appendChild(hint);
-    }
+    showProblem();
+    editor.appendChild(hint);
     item.appendChild(editor);
     sec.appendChild(item);
   });

@@ -547,15 +547,25 @@ export default class ScatterChart extends ChartBase {
   }
 
   /** @override With `config.editFills`, the section of filled areas. */
-  _buildTypeEditor(inner, t, onUpdate) {
+  _buildTypeEditor(inner, t, onUpdate, onChange) {
     const cfg = this.config;
+    this._refreshFillSection = null;
     if (!cfg.editFills) return;
     if (!Array.isArray(cfg.fills)) cfg.fills = [];
-    inner.appendChild(edFillsSection(cfg.fills, cfg.series || [], {
+    const build = () => edFillsSection(cfg.fills, cfg.series || [], {
       problemOf: (fill) => this._fillProblem(fill),
       onUpdate,
+      onChange,
       onOpenColorPicker: openColorPicker,
-    }, t, (key) => this._ts(`fill.${key}`), this._numberField()));
+    }, t, (key) => this._ts(`fill.${key}`), this._numberField());
+    let section = build();
+    inner.appendChild(section);
+    // Renaming a series keeps the editor, but this section lists the names.
+    this._refreshFillSection = () => {
+      const next = build();
+      section.replaceWith(next);
+      section = next;
+    };
   }
 
   /* ── Series Descriptors (for base editor) ────────────────── */
@@ -568,7 +578,7 @@ export default class ScatterChart extends ChartBase {
     return series.map((s, i) => ({
       index: i,
       getName: () => s.name || `Series ${i + 1}`,
-      setName: (v) => { s.name = v; },
+      setName: (v) => { s.name = v; this._refreshFillSection?.(); },
       getColor: () => s.color || chartColors[i % chartColors.length],
       setColor: (c) => { s.color = c; },
       isVisible: () => s.visible !== false,

@@ -79,12 +79,21 @@ suite('Scatter type — filled areas in the editor', () => {
     });
   });
 
-  test('choosing the second edge as the first one falls back to 0', () => {
+  test('choosing the second edge as the first one swaps the edges', () => {
     withEditor({ fills: [fill({ to: 'series', toSeries: 'B', value: 7 })] }, (m) => {
       m.change('fillSeries', 'B');
-      assertEqual(m.fills()[0].series, 'B');
-      assertEqual(m.fills()[0].to, 'value');
-      assertEqual(m.fills()[0].value, 0);
+      assertDeepEqual(m.fills()[0], fill({ series: 'B', to: 'series', toSeries: 'A', value: 7 }));
+    });
+  });
+
+  test('renaming a series renames it in the edge selects', () => {
+    withEditor({ fills: [fill({ series: 'B' })] }, (m) => {
+      const name = m.chart._editorInner.querySelector('.dmike-chart-ed-series-header input');
+      name.value = 'Umsatz';
+      name.dispatchEvent(new Event('change'));
+      assertDeepEqual(options(m.ctl('fillSeries')), ['Umsatz', 'B', 'C']);
+      assertTrue(options(m.ctl('fillTo')).includes('Umsatz'));
+      assertTrue(name.isConnected, 'the name field stays, so does its focus');
     });
   });
 
