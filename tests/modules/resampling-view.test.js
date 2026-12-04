@@ -229,6 +229,8 @@ suite('resampling: Viewmodel im Browser', () => {
     await flush();
     const done = vm()._asyncTaskHost.start('compute');
     await flush();
+    calls.shift().resolve(); await flush();
+    assertEqual(calls[0].job.kind, 'permutationTwo', 'der zweite Teil-Lauf läuft');
     vm()._asyncTaskHost.cancel('compute');
     assertEqual((await done).status, 'cancelled');
     await flush();

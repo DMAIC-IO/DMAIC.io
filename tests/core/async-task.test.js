@@ -264,6 +264,31 @@ suite('asyncTask: auto', () => {
     assertDeepEqual(notified, []);
     host.release();
   });
+  test('cancel refuses an auto task, the run goes on', async () => {
+    const gate = deferred();
+    const { vm, host } = setup({ live: asyncTask({ auto: true, async run() { await gate.promise; return 7; } }) });
+    assertThrows(() => host.cancel('live'), /asyncTask live is an auto task/);
+    gate.resolve(); await flush();
+    assertEqual(vm.live, 7);
+    host.release();
+  });
+  test('readStatus: an auto value without JSON form is null with a reason', async () => {
+    const cyclic = {};
+    cyclic.self = cyclic;
+    const { host } = setup({
+      loop: asyncTask({ auto: true, run() { return cyclic; } }),
+      big: asyncTask({ auto: true, run() { return 1n; } }),
+      ok: asyncTask({ auto: true, run() { return 1; } }),
+    });
+    await flush();
+    const status = host.readStatus();
+    for (const name of ['loop', 'big']) {
+      assertEqual(status[name].value, null);
+      assertTrue(/^value has no JSON form: /.test(status[name].error), status[name].error);
+    }
+    assertDeepEqual(status.ok, { running: false, progress: null, error: null, value: 1 });
+    host.release();
+  });
   test('settle wartet auf laufende auto-Tasks', async () => {
     const gate = deferred();
     const { vm, host } = setup({ live: asyncTask({ auto: true, async run() { await gate.promise; return 7; } }) });

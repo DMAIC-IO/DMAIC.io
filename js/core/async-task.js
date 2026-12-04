@@ -104,8 +104,20 @@ const asError = (err) => (err instanceof Error ? err : new Error(String(err)));
  */
 export const rejectedText = (i18n, { reason, textKey }) => (textKey ? i18n.t(textKey) : i18n.t('common.asyncTask.rejected', { reason }));
 
-/** @param {any} v @returns {any} */
-const plain = (v) => (v === undefined ? null : JSON.parse(JSON.stringify(v)));
+/**
+ * The value of an `auto` task as `read()` delivers it. A value without JSON
+ * form (cycle, BigInt) must not break the whole read.
+ * @param {any} v
+ * @returns {{ value: any, problem: string|null }}
+ */
+function readableValue(v) {
+  if (v === undefined) return { value: null, problem: null };
+  try {
+    return { value: JSON.parse(JSON.stringify(v)), problem: null };
+  } catch (err) {
+    return { value: null, problem: `value has no JSON form: ${asError(err).message.split('\n')[0]}` };
+  }
+}
 
 /**
  * Den Laufzustand der Tasks einer Instanz führen.
@@ -259,7 +271,11 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, n
       if (blocked) return rejected(blocked.reason, blocked.error ? 'common.asyncTask.notStarted' : undefined);
       return launch(name, checked);
     },
-    cancel(name) { defOf(name); return stop(name); },
+    cancel(name) {
+      // Without its run an auto task would show the previous value as current.
+      if (defOf(name).auto) throw new Error(`asyncTask ${name} is an auto task; it cannot be cancelled`);
+      return stop(name);
+    },
     /** The reason as a text for the user. */
     blockedReason(name) {
       const blocked = blockedBy(name);
@@ -269,7 +285,9 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, n
       return Object.fromEntries(Object.keys(defs).map((name) => {
         const st = statuses[name];
         const base = { running: st.running, progress: st.progress, error: st.error === null ? null : messages[name] };
-        return [name, defs[name].auto ? { ...base, value: plain(st.value) } : base];
+        if (!defs[name].auto) return [name, base];
+        const { value, problem } = readableValue(st.value);
+        return [name, { ...base, error: base.error ?? problem, value }];
       }));
     },
     async settle(timeoutMs) {

@@ -257,13 +257,18 @@
   transition: background var(--transition-speed), transform 100ms;
 }
 
-.dmike-btn-run:hover {
+.dmike-btn-run:hover:where(:not(:disabled)) {
   background: var(--color-accent-hover);
   transform: translateY(-1px);
 }
 
 .dmike-btn-run:active {
   transform: translateY(0);
+}
+
+.dmike-btn-run:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 /* ===== Error card (shown when module fails to initialize) ===== */

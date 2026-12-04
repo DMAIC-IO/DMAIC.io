@@ -416,24 +416,23 @@ suite('Morphological Box Model — writes are checked, never repaired', () => {
 });
 
 suite('Morphological Box — concept source for solution selection', () => {
-  test('listMorphologicalConcepts lists the concepts of every box in phase order', () => {
+  test('listMorphologicalConcepts reads every box through the instance service', async () => {
     const box = sampleBox();
     box.setConflict({ optionA: 'a2', optionB: 'b1', incompatible: true });
     const k = box.addConcept({});
     box.setConceptName({ conceptId: k, name: 'Schnell' });
     box.setConceptPick({ conceptId: k, parameterId: 'p1', optionId: 'a2' });
     box.setConceptPick({ conceptId: k, parameterId: 'p2', optionId: 'b1' });
-    const states = { i1: box.toJSON(), i2: { foo: 1 } };
-    const sm = {
-      get: (path) => ({
-        phases: { define: [], improve: [{ instanceId: 'i2', moduleId: 'todo' }, { instanceId: 'i1', moduleId: 'morphological-box' }] },
-        'phases.define': [],
-        'phases.improve': [{ instanceId: 'i2', moduleId: 'todo' }, { instanceId: 'i1', moduleId: 'morphological-box' }],
-      })[path],
-      getModuleState: (id) => states[id],
+    const boxes = { i1: new State(), i2: box };
+    const instances = {
+      list: ({ modules }) => {
+        assertDeepEqual(modules, ['morphological-box']);
+        return Object.keys(boxes).map((instanceId) => ({ instanceId, moduleId: 'morphological-box', phase: 'improve', title: '' }));
+      },
+      read: async (id) => ({ ...boxes[id].toJSON(), ...evaluateDerived(boxes[id], {}) }),
     };
-    assertDeepEqual(listMorphologicalConcepts(sm), [{
-      instanceId: 'i1',
+    assertDeepEqual(await listMorphologicalConcepts(instances), [{
+      instanceId: 'i2',
       conceptId: k,
       name: 'Schnell',
       picks: [

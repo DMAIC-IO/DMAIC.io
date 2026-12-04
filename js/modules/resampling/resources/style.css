@@ -27,8 +27,10 @@
 
 .resampling__chart-block { display: block; }
 
-/* Die Leiste ist immer da; Fortschritt und Abbrechen blenden sich über hidden selbst ein. */
-.resampling__running {
+/* Nur im Lauf: leer ließe die Leiste ihren Abstand stehen. */
+.resampling__running { display: none; }
+
+[data-async-task-running] > .resampling__running {
   display: flex;
   align-items: center;
   gap: var(--spacing-sm);
@@ -37,10 +39,6 @@
 
 .resampling__progress {
   flex: 1;
-}
-
-.resampling__running [hidden] {
-  display: none;
 }
 
 .resampling__validation,

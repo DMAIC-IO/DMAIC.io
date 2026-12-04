@@ -67,7 +67,7 @@ suite('Diagramm-Widgets: Schemas', () => {
     const cfg = { data: [], bins: [{ x0: 0, x1: 1, count: 2 }], refLines: [{ dir: 'v', value: 1, label: 'a', showLabel: true }] };
     assertDeepEqual(checkValue(histogramChart.props.config, 'c', cfg), cfg);
     assertTrue(!histogramChart.editable.base.includes('bins'));
-    assertDeepEqual(Object.keys(histogramChart.edits().fields || {}).filter((k) => k === 'bins'), []);
+    assertThrows(() => checkValue(histogramChart.edits(), 'e', { bins: [] }), /unknown e key "bins"/);
   });
 
   test('edits(): Reihen nehmen label an (angezeigter Name), editable.series kennt es nicht', () => {

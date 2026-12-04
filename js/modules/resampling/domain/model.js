@@ -99,12 +99,7 @@ export const State = defineModel({
   invariants: {
     statisticForMode: {
       fields: ['statisticId', 'mode'],
-      test(m) {
-        const allowed = m.mode === 'paired' ? ['mean', 'median', 'trimmedMean']
-          : m.mode === 'k' ? ['mean', 'median', 'stddev', 'variance', 'trimmedMean', 'quantile', 'cv']
-            : ['mean', 'median', 'stddev', 'variance', 'trimmedMean', 'quantile', 'cv', 'ppk'];
-        return allowed.includes(m.statisticId);
-      },
+      test(m) { return STATS_BY_MODE[m.mode].includes(m.statisticId); },
     },
   },
   commands: {

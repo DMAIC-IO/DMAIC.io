@@ -74,6 +74,7 @@ suite('x-async-task', () => {
     assertEqual($('.cancel').hidden, true);
     assertEqual($('.prog').hidden, true);
     assertEqual($('.err').hidden, true);
+    assertEqual($('.err').getAttribute('role'), 'alert');
     assertEqual($('.box').hasAttribute('data-async-task-running'), false);
     assertEqual($('.start').disabled, false);
     assertEqual($('.start').getAttribute('data-help-key'), `modules.${ID}.asyncTasks.calc.help`);
@@ -185,6 +186,7 @@ suite('x-async-task Fehlbindungen', () => {
     assertThrows(() => stubMount('<button x-async-task-start>x</button>'), /x-async-task-start needs an enclosing x-async-task/);
     assertThrows(() => stubMount('<div x-async-task="nope"></div>'), /invalid asyncTask nope; allowed: calc/);
     assertThrows(() => stubMount('<div x-async-task="calc"><button x-async-task-start>x</button></div>', { auto: true }), /x-async-task-start: calc is an auto task/);
+    assertThrows(() => stubMount('<div x-async-task="calc"><button x-async-task-cancel>x</button></div>', { auto: true }), /x-async-task-cancel: calc is an auto task/);
     assertThrows(() => stubMount('<div x-async-task="calc"><div x-async-task-progress></div></div>'), /x-async-task-progress must sit on a <progress>, got <div>/);
   });
 });

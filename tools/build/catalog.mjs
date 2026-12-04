@@ -86,7 +86,8 @@ const sortKeys = (obj) => Object.fromEntries(Object.entries(obj).sort(([a], [b])
 /**
  * Beispiel-Zuordnung der Module in neuer Form: wem ein Beispiel gehört
  * (resources/examples/examples.json) und welche Module es per `exampleRefs`
- * (module.js) nutzen.
+ * (module.js) nutzen. `examples` behält die Reihenfolge der examples.json: so
+ * listet sie das Hilfepanel.
  * @param {string} appDir
  * @param {readonly string[]} converted  sortiert
  * @returns {{ examples: Record<string, string>, exampleRefs: Record<string, string[]> }}
@@ -103,7 +104,7 @@ export function collectExampleCatalog(appDir, converted) {
       exampleRefs[ex].push(id);
     }
   }
-  return { examples: sortKeys(examples), exampleRefs: sortKeys(exampleRefs) };
+  return { examples, exampleRefs: sortKeys(exampleRefs) };
 }
 
 /**

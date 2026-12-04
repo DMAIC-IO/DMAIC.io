@@ -131,7 +131,7 @@ test('eingecheckter Katalog ist aktuell', () => {
   }
 });
 
-test('collectExampleCatalog: Besitzer aus examples.json, Nutzer aus exampleRefs, sortiert', () => {
+test('collectExampleCatalog: Besitzer aus examples.json in Dateireihenfolge, Nutzer aus exampleRefs sortiert', () => {
   const desc = (id, refs) => `/** @type {import('../../core/module-descriptor.js').ModuleDescriptor} */\nexport default { id: '${id}', version: '1.0.0', icon: 'module.x', exampleRefs: ${JSON.stringify(refs)}, load: () => import('./viewmodel/viewmodel.js') };\n`;
   const root = appWith({
     'js/modules/beta/module.js': desc('beta', ['b-2', 'alt-1']),
@@ -140,8 +140,8 @@ test('collectExampleCatalog: Besitzer aus examples.json, Nutzer aus exampleRefs,
   });
   const cat = collectExampleCatalog(root, ['alpha', 'beta']);
   assert.deepEqual(cat, { examples: { 'b-1': 'beta', 'b-2': 'beta' }, exampleRefs: { 'alt-1': ['beta'], 'b-1': ['alpha'], 'b-2': ['beta'] } });
-  assert.deepEqual(Object.keys(cat.examples), ['b-1', 'b-2']);
+  assert.deepEqual(Object.keys(cat.examples), ['b-2', 'b-1']);
   const src = renderCatalogModule(['alpha', 'beta'], cat);
-  assert.match(src, /export const EXAMPLES = Object\.freeze\(\{"b-1":"beta","b-2":"beta"\}\);/);
+  assert.match(src, /export const EXAMPLES = Object\.freeze\(\{"b-2":"beta","b-1":"beta"\}\);/);
   assert.match(src, /export const EXAMPLE_REFS = Object\.freeze\(\{"alt-1":\["beta"\],"b-1":\["alpha"\],"b-2":\["beta"\]\}\);/);
 });

@@ -7,7 +7,7 @@
  * `x-async-task-start` (`<button>`, feste Argumente aus `data-arg-*`),
  * `x-async-task-cancel` (`<button>`, nur im Lauf sichtbar),
  * `x-async-task-progress` (`<progress>`, ohne Wert unbestimmt),
- * `x-async-task-error` (Meldung des letzten Fehlers).
+ * `x-async-task-error` (Meldung des letzten Fehlers, `role="alert"`).
  */
 import { rejectedText } from './async-task.js';
 import { readFixedArgs, setHelpKey } from './command-directives.js';
@@ -97,6 +97,7 @@ export function registerAsyncTaskDirectives(Alpine, { i18n }) {
     requireTag(el, 'button', 'x-async-task-cancel');
     const name = taskOf(el, 'x-async-task-cancel');
     const { host, ui, data } = hostOf(Alpine, el, 'x-async-task-cancel');
+    if (host.isAuto(name)) throw new Error(`x-async-task-cancel: ${name} is an auto task`);
     host.params(name);
     setHelpKey(el, `modules.${ui.moduleId}.asyncTasks.${name}.cancel.help`);
     effect(() => { el.hidden = !statusOf(data, name).running; });
@@ -124,6 +125,7 @@ export function registerAsyncTaskDirectives(Alpine, { i18n }) {
     const name = taskOf(el, 'x-async-task-error');
     const { host, data } = hostOf(Alpine, el, 'x-async-task-error');
     host.params(name);
+    if (!el.hasAttribute('role')) el.setAttribute('role', 'alert');
     effect(() => {
       const error = statusOf(data, name).error;
       el.textContent = error ?? '';

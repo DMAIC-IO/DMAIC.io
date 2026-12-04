@@ -7,8 +7,8 @@
  * `x-field`), das Verschieben die Gesten (interaction/gestures.js).
  * Exporte: Mapper nach Datenform, Menü und Dateien baut der Kern.
  * Hier bleiben: Bänder, Lücken und Schienen der Kette, das Einfügemenü, die
- * Vorschau der Gesten, die Höhe der Textfelder und der Importdialog über den
- * Instanzendienst.
+ * Vorschau der Gesten und der Importdialog über den Instanzendienst.
+ * Die Höhe der Textfelder regelt CSS (`field-sizing: content`).
  */
 import { createModule } from '../../../core/template-module.js';
 import { substepsView } from '../../../core/flowchart/substeps-view.js';
@@ -21,22 +21,8 @@ import { UiState } from './state.js';
 
 /** Bänder von oben nach unten: wertschöpfend, nicht wertschöpfend. */
 const BANDS = Object.freeze(['va', 'nva']);
-const AUTOSIZE = 'textarea.fc-card__title, textarea.fc-card__description';
 /** Platz neben einer neuen Karte beim Hineinscrollen (Verbinder davor, Lücke danach). */
 const REVEAL_PAD = 48;
-
-/**
- * Ein Textfeld genau auf die Höhe seines Inhalts bringen; unter
- * `box-sizing: border-box` kommen die Ränder dazu, sonst schneidet die
- * letzte Zeile an.
- * @param {HTMLTextAreaElement} el
- */
-function fitToContent(el) {
-  el.style.height = 'auto';
-  // offsetHeight − clientHeight sind die Ränder (kein Rollbalken: overflow hidden)
-  const borders = getComputedStyle(el).boxSizing === 'border-box' ? el.offsetHeight - el.clientHeight : 0;
-  el.style.height = `${el.scrollHeight + borders}px`;
-}
 
 /**
  * Den Canvas so weit scrollen, dass die Karte eines neuen Schritts sichtbar
@@ -86,16 +72,11 @@ export default createModule({
   view: [substepsView, /** @type {import('./state.types.js').OpportunityFlowchartViewFn} */ ((ctx) => ({
     init() {
       let known = new Set(this.model.steps.map((s) => s.id));
-      const fitAll = () => this.$root.querySelectorAll(AUTOSIZE).forEach(fitToContent);
-      this.$nextTick(fitAll);
-      this.$watch(() => JSON.stringify(this.model.steps), () => {
+      this.$watch(() => JSON.stringify(this.model.steps.map((s) => s.id)), () => {
         const ids = this.model.steps.map((s) => s.id);
         const added = ids.find((id) => !known.has(id));
         known = new Set(ids);
-        this.$nextTick(() => {
-          fitAll();
-          if (added) revealStep(this.$root, added);
-        });
+        if (added) this.$nextTick(() => revealStep(this.$root, added));
       });
     },
 

@@ -171,7 +171,7 @@ suite('resampling-present — chart configs', () => {
     const cfg = permChartConfig(two(), t);
     assertDeepEqual(cfg.bins, BINS);
     assertEqual(cfg.xLabel, '[chartPermX]');
-    assertEqual(cfg.moduleRefLines.map((l) => l.value).join(','), '0.8,-0.8');
+    assertDeepEqual(cfg.moduleRefLines.map(({ dir, value }) => ({ dir, value })), [{ dir: 'v', value: 0.8 }, { dir: 'v', value: -0.8 }]);
     assertEqual(permChartConfig(two({ direction: 'greater' }), t).moduleRefLines.length, 1);
     assertEqual(permChartConfig(kSummary(), t).moduleRefLines.map((l) => l.value).join(','), '12.5');
     assertEqual(permChartConfig(one(), t), null);

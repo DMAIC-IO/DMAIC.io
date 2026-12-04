@@ -1,15 +1,11 @@
 /**
  * D.Mike — Morphologischer Kasten: Konzepte für die Lösungsauswahl.
  *
- * Die Übergabe an die Lösungsauswahl: eine reine Funktion, die alle Konzepte
- * aller morphologischen Kästen des Projekts auflistet, damit ein
- * Auswahlmodul sie als Alternativen holen kann (dasselbe Holmuster wie der
- * SIPOC-Import der Prozesslandkarte). Zum Testen genügt ein Stub mit
- * `{ get, getModuleState }`.
+ * Die Übergabe an die Lösungsauswahl: listet alle Konzepte aller
+ * morphologischen Kästen des Projekts auf, damit ein Auswahlmodul sie als
+ * Alternativen holen kann (dasselbe Holmuster wie der SIPOC-Import der
+ * Prozesslandkarte). Gelesen wird über den Instanzendienst.
  */
-import { readModel } from '../../../core/model.js';
-import { State } from './model.js';
-
 const MODULE_ID = 'morphological-box';
 
 /**
@@ -25,28 +21,34 @@ const MODULE_ID = 'morphological-box';
 
 /**
  * Die Konzepte aller morphologischen Kästen auflisten, in Phasen- und Instanzreihenfolge.
- * @param {{ get: (path: string) => any, getModuleState: (id: string) => any }} sm
+ * @param {{ list: (opts: { modules: string[] }) => Array<{ instanceId: string }>, read: (id: string) => Promise<any> }} instances
+ *   der Instanzendienst (`ctx.instances`)
+ * @returns {Promise<MorphologicalConcept[]>}
+ */
+export async function listMorphologicalConcepts(instances) {
+  const boxes = await Promise.all(instances.list({ modules: [MODULE_ID] })
+    .map(async ({ instanceId }) => conceptsFromRead(instanceId, await instances.read(instanceId))));
+  return boxes.flat();
+}
+
+/**
+ * Die Konzepte eines Kastens aus seiner `read()`-Form.
+ * @param {string} instanceId @param {any} box
  * @returns {MorphologicalConcept[]}
  */
-export function listMorphologicalConcepts(sm) {
-  const out = [];
-  for (const phaseId of Object.keys(sm.get('phases') || {})) {
-    for (const inst of sm.get(`phases.${phaseId}`) ?? []) {
-      if (inst.moduleId !== MODULE_ID) continue;
-      const box = readModel(State, sm.getModuleState(inst.instanceId));
-      for (const c of box.concepts) {
-        out.push({
-          instanceId: inst.instanceId,
-          conceptId: c.id,
-          name: c.name,
-          picks: box.parameters
-            .filter(p => c.picks[p.id])
-            .map(p => ({ parameter: p.name, option: box.findOption(c.picks[p.id]).label })),
-          complete: box.isConceptComplete(c.id),
-          conflictCount: box.conceptConflicts(c.id).length,
-        });
-      }
-    }
-  }
-  return out;
+function conceptsFromRead(instanceId, box) {
+  const labels = new Map(box.parameters.flatMap((p) => p.options.map((o) => [o.id, o.label])));
+  return box.concepts.map((c) => {
+    const check = box.conceptChecks.find((x) => x.id === c.id);
+    return {
+      instanceId,
+      conceptId: c.id,
+      name: c.name,
+      picks: box.parameters
+        .filter((p) => c.picks[p.id])
+        .map((p) => ({ parameter: p.name, option: labels.get(c.picks[p.id]) })),
+      complete: check.complete,
+      conflictCount: check.conflicts.length,
+    };
+  });
 }

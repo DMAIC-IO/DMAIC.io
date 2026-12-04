@@ -65,6 +65,20 @@
    of alternating sides rather than two far-apart lists. */
 .of__cell--va .of__card { margin-left: auto; }
 
+/* ── Textfelder wachsen mit dem Inhalt ──────────────────────────────────
+   `field-sizing: content` statt Messung per JavaScript; ohne Unterstützung
+   bleibt die Grundhöhe und ein Scrollbalken statt abgeschnittenem Text.
+   `field-sizing` gilt auch für die Breite: feste Titelbreite und `contain`
+   halten die Karte schmal, der Text bricht um. Grundhöhen aus flowchart.css. */
+.of textarea.of__step-title,
+.of textarea.of__step-description {
+  field-sizing: content;
+  overflow-y: auto;
+}
+
+.of textarea.of__step-title { width: 11.5em; min-width: 11.5em; }
+.of textarea.of__step-description { contain: inline-size; }
+
 /* Height/line-box come from textarea.fc-card__title. */
 .of__side-toggle:hover { color: var(--color-accent); background: transparent; }
 
