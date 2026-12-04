@@ -371,6 +371,11 @@
   overflow: hidden;
 }
 
+/* Space around the chart: its frame must stand clear of the window's edge. */
+.dmike-chart-popout--maximized .dmike-chart-popout-body {
+  padding: var(--spacing-m);
+}
+
 .dmike-chart-popout-body .dmike-chart-card {
   height: 100%;
 }
