@@ -111,6 +111,7 @@ const SKIP = new Set([
   'core/chart/mosaic.test.js',
   'core/chart/multi-vari.test.js',
   'core/chart/node-diagram.test.js',
+  'core/chart/chart-palette.test.js',
   'core/chart/pareto.test.js',
   'core/chart/pie.test.js',
   'core/chart/probability-plot-render.test.js',

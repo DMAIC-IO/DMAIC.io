@@ -57,6 +57,15 @@ function arcPath(cx, cy, outerR, innerR, startAngle, endAngle) {
   return `M ${cx} ${cy} L ${ox1} ${oy1} A ${outerR} ${outerR} 0 ${large} 1 ${ox2} ${oy2} Z`;
 }
 
+/**
+ * Colour of a slice: the shared palette (`--chart-*`) is resolved, because the
+ * label colour and the hover shade are computed from it.
+ * @param {string} color @returns {string}
+ */
+function sliceColor(color) {
+  return color.startsWith('var(--chart-') ? resolveColor(color) : color;
+}
+
 function darken(rgbaString, amount) {
   const c = parseRGBA(rgbaString);
   c.r = Math.max(0, Math.round(c.r * (1 - amount)));
@@ -112,7 +121,7 @@ export default class PieChart extends ChartBase {
     const slices = (this.config.slices || []).map((s, i) => ({
       ...s,
       origIdx: i,
-      color: s.color || colors[i % colors.length],
+      color: sliceColor(s.color || colors[i % colors.length]),
     }));
     if (this.config.sortSlices === 'desc') slices.sort((a, b) => b.value - a.value);
     else if (this.config.sortSlices === 'asc') slices.sort((a, b) => a.value - b.value);

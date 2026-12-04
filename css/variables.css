@@ -312,6 +312,20 @@
   --chart-border-9: #239b56;
   --chart-border-10: #76448a;
 
+  /* Shared category palette (PALETTE in core/chart/chart-data-prep.js) */
+  --chart-palette-1: #2c5f8a;
+  --chart-palette-2: #27ae60;
+  --chart-palette-3: #e74c3c;
+  --chart-palette-4: #f39c12;
+  --chart-palette-5: #8e44ad;
+  --chart-palette-6: #3498db;
+  --chart-palette-7: #e67e22;
+  --chart-palette-8: #1abc9c;
+  --chart-palette-9: #f1c40f;
+  --chart-palette-10: #c0392b;
+  --chart-palette-11: #2c3e50;
+  --chart-palette-12: #7f8c8d;
+
   /* Randfarbe der Punkte im Streudiagramm: folgt dem Seitenhintergrund (hell weiß). */
   --chart-marker-stroke: var(--color-bg-primary);
 }
@@ -373,6 +387,20 @@
   --chart-border-8: #f5bab3;
   --chart-border-9: #7be0a5;
   --chart-border-10: #dcc3e8;
+
+  /* Shared category palette: at least 3:1 on --color-bg-primary, also at 75 % opacity */
+  --chart-palette-1: #8fbce6;
+  --chart-palette-2: #27ae60;
+  --chart-palette-3: #f0624f;
+  --chart-palette-4: #f39c12;
+  --chart-palette-5: #c08ad6;
+  --chart-palette-6: #3498db;
+  --chart-palette-7: #e67e22;
+  --chart-palette-8: #1abc9c;
+  --chart-palette-9: #f1c40f;
+  --chart-palette-10: #e8a39b;
+  --chart-palette-11: #d3dce6;
+  --chart-palette-12: #8a9899;
 
   /* Column-role palette (dark theme — brighter fg, low-luminance bg). */
   --color-role-continuous-fg:  #60a5fa;  /* blue-400  */

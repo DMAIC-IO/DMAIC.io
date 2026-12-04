@@ -22,8 +22,24 @@
 
 import ChartBase, { X_TICKS_BOTTOM } from '../chart-base.js';
 import { h } from '../../dom.js';
-import { svgEl, svgText, resolveColor, formatNum, formatPct, getChartColors } from '../chart-core.js';
+import { svgEl, svgText, resolveColor, formatNum, formatPct, getChartColors, parseRGBA } from '../chart-core.js';
+import { rgbLuminance } from '../color-schemes.js';
 import { edSection, edCheckboxRow, edRangeRow } from '../chart-editor.js';
+
+/**
+ * Text colour on a cell: the theme's, or the inverse one where both the
+ * theme's text and the cell are light (dark theme).
+ * @param {string} fill - resolved colour of the cell
+ * @returns {string}
+ */
+function cellTextColor(fill) {
+  const text = resolveColor('var(--color-text-primary)');
+  const isLight = (/** @type {string} */ color) => {
+    const { r, g, b } = parseRGBA(color);
+    return rgbLuminance([r, g, b]) > 0.54;
+  };
+  return isLight(text) && isLight(fill) ? resolveColor('var(--color-text-inverse)') : text;
+}
 
 export default class MosaicChart extends ChartBase {
   /** Base editor keys plus this type's own editor settings. */
@@ -124,7 +140,7 @@ export default class MosaicChart extends ChartBase {
                 'text-anchor': 'middle',
                 'font-size': `${this.config.tickSize || 11}px`,
                 'font-weight': 500,
-                fill: resolveColor('var(--color-text-primary)'),
+                fill: cellTextColor(fill),
                 'pointer-events': 'none',
               }, plotGroup);
             }
@@ -168,7 +184,7 @@ export default class MosaicChart extends ChartBase {
       index: i,
       getName: () => g.name || `Group ${i + 1}`,
       setName: (v) => { g.name = v; },
-      getColor: () => g.color || chartColors[i % chartColors.length],
+      getColor: () => resolveColor(g.color || chartColors[i % chartColors.length]),
       setColor: (c) => { g.color = c; },
       isVisible: () => g.visible !== false,
       setVisible: (v) => { g.visible = v; },
