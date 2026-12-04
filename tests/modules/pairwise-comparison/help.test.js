@@ -47,6 +47,6 @@ suite('pairwise-comparison: Handbuch aus help.<lang>.json', () => {
     const all = JSON.stringify(de.sections);
     assertTrue(/[äöüÄÖÜß]/.test(JSON.stringify(de.sections.overview)), 'Kein Unicode-Umlaut im deutschen Überblick gefunden');
     assertTrue(!all.includes('\\"'), 'ASCII-Anführungszeichen im deutschen Handbuch');
-    assertEqual((all.match(/„[^“]*“/g) ?? []).length, 7, 'typografische Zitate');
+    assertEqual((all.match(/„[^“]*“/g) ?? []).length, 8, 'typografische Zitate');
   });
 });

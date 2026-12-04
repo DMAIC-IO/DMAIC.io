@@ -232,6 +232,27 @@ suite('raci-matrix: Viewmodel im Browser', () => {
     unmountAll();
   });
 
+  test('nur Stakeholder: die Tabelle zeigt sie samt Hinweis auf fehlende Aktivitäten', async () => {
+    const h = await mount('rm-1', null);
+    await h.add('stakeholder', 'Leitung');
+    await until(() => h.heads().length === 1);
+    assertDeepEqual(h.heads(), ['Leitung']);
+    assertEqual(h.q('.raci__empty'), null);
+    assertEqual(h.q('.raci__hint').textContent, tr('addActivityHint'));
+    unmountAll();
+  });
+
+  test('Zellen per Tastatur: fokussierbar, Enter und Leertaste schalten die Rolle', async () => {
+    const h = await mount('rm-1', { activities: ['A1'], stakeholders: ['S1'], assignments: {} });
+    const key = (k) => h.cell(0, 0).dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+    assertEqual(h.cell(0, 0).tabIndex, 0);
+    key('Enter');
+    await until(() => h.cell(0, 0).textContent === 'R');
+    key(' ');
+    await until(() => h.cell(0, 0).textContent === 'A');
+    unmountAll();
+  });
+
   test('Anlegen: Enter und Knopf legen an, das Feld wird leer, je ein Schritt; Leerzeichen abgelehnt, leeres Feld still; Rückgängig/Wiederholen', async () => {
     const h = await mount('rm-1', null);
     await h.add('activity', '  Planen  ');
@@ -520,7 +541,7 @@ suite('raci-matrix: Viewmodel im Browser', () => {
     setFields(h.vm().model, { stakeholders: [], assignments: {} });
     await until(() => h.qa('.raci__row-warn').length === 0);
     assertEqual(h.qa('.raci__row--warn').length, 0);
-    assertEqual(h.vm().warnings.length, 3);
+    assertEqual(h.vm().warnings.length, 0);
     unmountAll();
   });
 

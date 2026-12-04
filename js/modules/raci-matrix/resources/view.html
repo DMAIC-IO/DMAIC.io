@@ -28,7 +28,7 @@
       </form>
     </div>
 
-    <template x-if="model.activities.length > 0">
+    <template x-if="model.activities.length > 0 || model.stakeholders.length > 0">
       <div class="raci__table-wrap">
         <table class="raci__table">
           <thead>
@@ -91,7 +91,8 @@
                 </td>
                 <template x-for="(sh, sIdx) in model.stakeholders" :key="cellKeyOf(act, sh)">
                   <td class="raci__cell" :class="roleClass(roleOf(act, sh))"
-                      :data-a="aIdx" :data-s="sIdx" data-help-key=""
+                      :data-a="aIdx" :data-s="sIdx" data-help-key="" tabindex="0"
+                      @keydown.enter.prevent="$event.target.click()" @keydown.space.prevent="$event.target.click()"
                       x-command="cycleRole" :data-arg-activity-id="act.id" :data-arg-stakeholder-id="sh.id"
                       x-text="roleOf(act, sh)"></td>
                 </template>
@@ -102,12 +103,16 @@
       </div>
     </template>
 
-    <template x-if="model.activities.length === 0">
+    <template x-if="model.activities.length === 0 && model.stakeholders.length === 0">
       <div class="raci__empty"></div>
     </template>
 
     <template x-if="model.activities.length > 0 && model.stakeholders.length === 0">
       <p class="raci__hint" x-text="t('addStakeholderHint')"></p>
+    </template>
+
+    <template x-if="model.activities.length === 0 && model.stakeholders.length > 0">
+      <p class="raci__hint" x-text="t('addActivityHint')"></p>
     </template>
   </div>
 </div>

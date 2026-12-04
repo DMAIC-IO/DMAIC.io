@@ -6,32 +6,22 @@
       "blocks": [
         {
           "type": "paragraph",
-          "content": "Eine {{term:process-map|Prozesskarte}} (Process Map, Flowchart) bildet einen Ablauf grafisch ab — Schritte, Entscheidungen, Inputs und Outputs werden in einer logischen Reihenfolge dargestellt. Während ein SIPOC nur den Rahmen zeigt, beschreibt die Prozesskarte die tatsächliche Reihenfolge und die Verzweigungen."
+          "content": "Eine {{term:process-map|Prozesskarte}} (Process Map, Flowchart) bildet einen Ablauf als Kette von Schritten ab, jeder mit seinen Inputs und Outputs. Während ein SIPOC nur den Rahmen zeigt, beschreibt die Prozesskarte die tatsächliche Reihenfolge und die Rücksprünge."
         },
         {
           "type": "definition",
-          "term": "Aktivität (Rechteck)",
-          "content": "Ein einzelner Arbeitsschritt — z. B. „Bauteil messen\", „Auftrag eingeben\". Aktivitäten verändern den Zustand des Prozesses."
+          "term": "Schritt (Karte)",
+          "content": "Ein einzelner Arbeitsschritt — z. B. „Bauteil messen“, „Auftrag eingeben“ — mit Titel, Beschreibung und aufklappbaren Detail-Schritten. Über der Karte stehen die Inputs, darunter die Outputs."
         },
         {
           "type": "definition",
-          "term": "Entscheidung (Raute)",
-          "content": "Ein Verzweigungspunkt mit Ja/Nein- oder Mehrfach-Antworten. Aus einer Entscheidung gehen mindestens zwei Pfade hervor."
+          "term": "Reihenfolge (Pfeile)",
+          "content": "Die Schritte laufen von links nach rechts; der erste ist der Start, der letzte das Ende. Ein Klick auf einen Pfeil fügt dort einen Schritt ein."
         },
         {
           "type": "definition",
-          "term": "Start- und Endpunkte (Ovale)",
-          "content": "Definieren den Anfang und das Ende des Prozesses. Eine saubere Karte hat genau einen Start und mindestens einen Endpunkt."
-        },
-        {
-          "type": "definition",
-          "term": "Pfeile (Flussrichtung)",
-          "content": "Pfeile geben die Reihenfolge vor. Sie sollten ohne Überschneidungen lesbar sein — sonst lieber das Layout neu sortieren."
-        },
-        {
-          "type": "definition",
-          "term": "Swim Lanes",
-          "content": "Optionale horizontale oder vertikale Bahnen, die zeigen, welche Rolle, Abteilung oder welches System für einen Schritt verantwortlich ist. Macht Übergaben und Schnittstellen sofort sichtbar."
+          "term": "Entscheidungen und Verantwortlichkeiten",
+          "content": "Rauten mit Ja/Nein-Ausgängen und Swim Lanes zeichnet dieses Modul nicht. Für Verzweigungen gibt es das Activity Flowchart, für Rollen und Übergaben das Deployment Flowchart."
         },
         {
           "type": "paragraph",
@@ -61,10 +51,9 @@
           "type": "list",
           "items": [
             "Zuerst Start und Ende festlegen — was ist der Auslöser, was das Endergebnis?",
-            "Hauptschritte als Aktivitäten (Rechtecke) eintragen — keine Entscheidungen, nur Ablauf.",
-            "Verzweigungen als Rauten ergänzen — typischerweise an den Stellen, an denen „es kommt darauf an\".",
-            "Pfeile verbinden — auf konsistente Flussrichtung achten (oben → unten oder links → rechts).",
-            "Bei Bedarf Swim Lanes für Verantwortlichkeiten einführen.",
+            "Hauptschritte in ihrer Reihenfolge eintragen.",
+            "Inputs und Outputs je Schritt ergänzen und die Wertschöpfung einstufen.",
+            "Nacharbeit als Loop zum früheren Schritt eintragen — mit der Bedingung, die ihn auslöst.",
             "Karte mit den Ausführenden gegenlesen — Was-ist vs. Soll-Zustand klar trennen."
           ]
         },
@@ -85,7 +74,7 @@
         {
           "type": "definition",
           "term": "Übergaben nicht sichtbar",
-          "content": "Schwachstellen liegen oft an den Schnittstellen zwischen Abteilungen. Ohne Swim Lanes bleiben diese unsichtbar."
+          "content": "Schwachstellen liegen oft an den Schnittstellen zwischen Abteilungen. Eine Schrittkette zeigt sie nicht — dafür das Deployment Flowchart mit Swim Lanes nutzen."
         },
         {
           "type": "definition",

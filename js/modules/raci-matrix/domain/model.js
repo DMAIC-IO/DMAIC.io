@@ -199,7 +199,7 @@ export const State = defineModel({
   derived: {
     /**
      * Die Befunde je Aktivität mit Befund, in Zeilenreihenfolge. Ohne
-     * Beteiligte hat jede Aktivität noR und noA.
+     * Beteiligte keine.
      *
      * @this {import('./model.types.js').StateModel}
      * @returns {RowWarning[]}

@@ -16,6 +16,7 @@
   "removeActivity": "Remove activity",
   "removeStakeholder": "Remove stakeholder",
   "addStakeholderHint": "Now add stakeholders to assign roles.",
+  "addActivityHint": "Now add activities to assign roles.",
   "warn_noR": "No Responsible (R) assigned",
   "warn_noA": "No Accountable (A) assigned",
   "warn_multiA": "Multiple Accountable (A) — only one allowed",

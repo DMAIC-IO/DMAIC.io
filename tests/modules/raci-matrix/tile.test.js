@@ -3,7 +3,7 @@
  * Kachel-Id `raci:<id>`, Größe, Präfix und Einstellungen samt Etikett, die
  * Anzeige-Daten gegen die Werte der Altkachel (gespeicherter Stand in
  * Altform, die Kachel migriert beim Lesen), `topN`, `showLegend`, den
- * Leerzustand und dass `multiA` nicht in der Liste steht.
+ * Leerzustand und dass die Kachel dieselben Befunde zeigt wie das Modul.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import tile from '../../../js/modules/raci-matrix/tile/tile.js';
@@ -144,20 +144,23 @@ suite('raci-matrix Kachel: Anzeige', () => {
     assertEqual(vm.warnLabel, null);
   });
 
-  test('ohne Beteiligte fehlen jeder Aktivität R und A', () => {
+  test('ohne Beteiligte keine Warnungen, wie im Modul', () => {
     const vm = vmOf({ activities: ['X'], stakeholders: [], assignments: {} });
-    assertDeepEqual(vm.warnItems.map((w) => w.role), ['R', 'A']);
+    assertEqual(vm.warnLabel, null);
+    assertDeepEqual(vm.warnItems, []);
   });
 
-  test('Altprojekt: Abdeckung gerundet, multiA nicht in der Liste, Namen über die id', () => {
+  test('Altprojekt: Abdeckung gerundet, multiA in der Liste und eigene Überschrift, Namen über die id', () => {
     const vm = vmOf(LEGACY_STATE);
     assertEqual(vm.summary[2].value, '67%');
     assertDeepEqual(vm.legend.map((l) => l.text), ['R: 2', 'A: 4', 'C: 1', 'I: 1']);
     assertDeepEqual(vm.warnItems.map((w) => [w.role, w.text]), [
       ['R', ' dashboard.raciMissing: Lieferantenbewertung für alle Zulieferer der Baugruppe Getriebegehäuse durchführen'],
+      ['A', ' dashboard.raciMultiple: Prüfplan für Öl & Späne <Größe "M3"> freigeben'],
       ['R', ' dashboard.raciMissing: Abschlussbericht schreiben'],
       ['A', ' dashboard.raciMissing: Abschlussbericht schreiben'],
     ]);
+    assertEqual(vm.warnLabel, 'dashboard.raciIssues');
     assertEqual(vm.more, null);
   });
 

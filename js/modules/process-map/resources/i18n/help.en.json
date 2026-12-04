@@ -6,32 +6,22 @@
       "blocks": [
         {
           "type": "paragraph",
-          "content": "A {{term:process-map|process map}} (flowchart) graphically depicts a workflow — steps, decisions, inputs, and outputs are arranged in logical order. While a SIPOC only shows the frame, the process map describes the actual sequence and branches."
+          "content": "A {{term:process-map|process map}} (flowchart) depicts a workflow as a chain of steps, each with its inputs and outputs. While a SIPOC only shows the frame, the process map describes the actual sequence and the feedback loops."
         },
         {
           "type": "definition",
-          "term": "Activity (rectangle)",
-          "content": "A single work step — e.g. \"Measure part\", \"Enter order\". Activities change the state of the process."
+          "term": "Step (card)",
+          "content": "A single work step — e.g. \"Measure part\", \"Enter order\" — with a title, a description, and detail steps that can be expanded. Its inputs are above the card, its outputs below."
         },
         {
           "type": "definition",
-          "term": "Decision (diamond)",
-          "content": "A branching point with yes/no or multi-answer outcomes. At least two paths leave a decision."
+          "term": "Order (arrows)",
+          "content": "The steps run from left to right; the first one is the start, the last one the end. Click an arrow to insert a step there."
         },
         {
           "type": "definition",
-          "term": "Start and end (ovals)",
-          "content": "Define the beginning and end of the process. A clean map has exactly one start and at least one end."
-        },
-        {
-          "type": "definition",
-          "term": "Arrows (flow direction)",
-          "content": "Arrows give the order. They should be readable without crossings — otherwise re-sort the layout."
-        },
-        {
-          "type": "definition",
-          "term": "Swim lanes",
-          "content": "Optional horizontal or vertical lanes showing which role, department, or system owns a step. Makes hand-offs and interfaces immediately visible."
+          "term": "Decisions and responsibilities",
+          "content": "This module does not draw diamonds with yes/no exits or swim lanes. Use the Activity Flowchart for branches and the Deployment Flowchart for roles and hand-offs."
         },
         {
           "type": "paragraph",
@@ -61,10 +51,9 @@
           "type": "list",
           "items": [
             "Define start and end first — what triggers the process, what is the end result?",
-            "Add the main steps as activities (rectangles) — no decisions yet, only flow.",
-            "Add decisions as diamonds — typically at points where \"it depends\".",
-            "Connect with arrows — keep flow direction consistent (top → bottom or left → right).",
-            "If useful, add swim lanes for responsibilities.",
+            "Add the main steps in their order.",
+            "Add inputs and outputs to each step and classify its value.",
+            "Add rework as a loop back to the earlier step — with the condition that triggers it.",
             "Review the map with the people who do the work — clearly separate as-is from to-be."
           ]
         },
@@ -85,7 +74,7 @@
         {
           "type": "definition",
           "term": "Hand-offs invisible",
-          "content": "Weak spots often sit at the interfaces between departments. Without swim lanes they stay invisible."
+          "content": "Weak spots often sit at the interfaces between departments. A chain of steps does not show them — use the Deployment Flowchart with swim lanes for that."
         },
         {
           "type": "definition",

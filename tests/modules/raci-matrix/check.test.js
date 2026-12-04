@@ -57,9 +57,8 @@ suite('raci-matrix check — checkRows', () => {
     const m = matrix(['a', 'b', 'c'], ['p', 'q'], { 'a:p': 'R', 'a:q': 'A', 'b:p': 'A', 'c:p': 'R' });
     assertDeepEqual(checkRows(m), [{ activityId: 'b', issues: ['noR'] }, { activityId: 'c', issues: ['noA'] }]);
   });
-  test('ohne Beteiligte: jede Aktivität mit noR und noA', () => {
-    assertDeepEqual(checkRows(matrix(['a', 'b'], [])),
-      [{ activityId: 'a', issues: ['noR', 'noA'] }, { activityId: 'b', issues: ['noR', 'noA'] }]);
+  test('ohne Beteiligte: keine Befunde', () => {
+    assertDeepEqual(checkRows(matrix(['a', 'b'], [])), []);
   });
   test('ohne Aktivitäten: keine Befunde', () => {
     assertDeepEqual(checkRows(matrix([], ['p'])), []);

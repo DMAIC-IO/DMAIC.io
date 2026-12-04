@@ -23,7 +23,7 @@
   "scale_0-3-7-10": "0 / 3 / 7 / 10",
   "scoreRejected": "“{value}” is not on the scale — allowed: {allowed}.",
   "scoreAllowed": "Allowed: {allowed}",
-  "offScale": "{count} rating(s) are not on the new scale and are marked.",
+  "offScale": "{count} rating(s) are not on the new scale. They are marked and keep counting until you rate them again.",
   "lastInput": "The last input cannot be removed.",
   "lastOutput": "The last output cannot be removed.",
   "invariants": {

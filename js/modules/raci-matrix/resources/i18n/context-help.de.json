@@ -23,7 +23,7 @@
       "help": "Die gesetzten Rollen, je Zelle mit Rolle ein Eintrag. Der Schlüssel verbindet die Kennung der Aktivität und die des Stakeholders mit einem Doppelpunkt, etwa a1:s2. Der Wert ist R (Responsible, führt aus), A (Accountable, verantwortet), C (Consulted, wird gefragt) oder I (Informed, wird informiert). Eine Zelle ohne Rolle hat keinen Eintrag."
     },
     "warnings": {
-      "help": "Die Prüfung je Aktivität, nur Aktivitäten mit Befund, in Zeilenreihenfolge: kein R, kein A oder mehr als ein A. Ohne Stakeholder hat jede Aktivität die Befunde kein R und kein A; die Oberfläche zeigt die Warnsymbole erst, wenn es Stakeholder gibt."
+      "help": "Die Prüfung je Aktivität, nur Aktivitäten mit Befund, in Zeilenreihenfolge: kein R, kein A oder mehr als ein A. Ohne Stakeholder gibt es keine Befunde."
     }
   },
   "actions": {
@@ -89,7 +89,7 @@
       }
     },
     "cycleRole": {
-      "help": "Schaltet die Rolle einer Zelle einen Schritt weiter, wie ein Klick auf die Zelle: ohne Rolle zu R, R zu A, A zu C, C zu I, I zurück zu ohne Rolle. R führt aus, A verantwortet, C wird gefragt, I wird informiert.",
+      "help": "Schaltet die Rolle einer Zelle einen Schritt weiter, wie ein Klick auf die Zelle oder Enter bzw. Leertaste auf der fokussierten Zelle: ohne Rolle zu R, R zu A, A zu C, C zu I, I zurück zu ohne Rolle. R führt aus, A verantwortet, C wird gefragt, I wird informiert.",
       "params": {
         "activityId": "Die Kennung der Aktivität, die Zeile der Zelle. Eine unbekannte Kennung ist ein Fehler.",
         "stakeholderId": "Die Kennung des Stakeholders, die Spalte der Zelle. Eine unbekannte Kennung ist ein Fehler.",
@@ -100,7 +100,7 @@
   "tile": {
     "settings": {
       "topN": {
-        "help": "Wie viele fehlende Zuweisungen die Kachel höchstens zeigt, von 1 bis 20."
+        "help": "Wie viele Warnungen (fehlendes R, fehlendes A, mehr als ein A) die Kachel höchstens zeigt, von 1 bis 20."
       },
       "showLegend": {
         "help": "Zeigt unter dem Balken die Legende der Rollen R, A, C und I mit ihrer Zahl."

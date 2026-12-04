@@ -23,7 +23,7 @@
       "help": "The roles that are set, one entry per cell with a role. The key joins the id of the activity and the id of the stakeholder with a colon, such as a1:s2. The value is R (responsible, does the work), A (accountable), C (consulted) or I (informed). A cell without a role has no entry."
     },
     "warnings": {
-      "help": "The check per activity, only activities with a finding, in row order: no R, no A or more than one A. Without stakeholders every activity has the findings no R and no A; the interface shows the warning symbols only once there are stakeholders."
+      "help": "The check per activity, only activities with a finding, in row order: no R, no A or more than one A. Without stakeholders there are no findings."
     }
   },
   "actions": {
@@ -89,7 +89,7 @@
       }
     },
     "cycleRole": {
-      "help": "Advances the role of a cell by one step, like a click on the cell: no role to R, R to A, A to C, C to I, I back to no role. R does the work, A is accountable, C is consulted, I is informed.",
+      "help": "Advances the role of a cell by one step, like a click on the cell, or Enter or Space on the focused cell: no role to R, R to A, A to C, C to I, I back to no role. R does the work, A is accountable, C is consulted, I is informed.",
       "params": {
         "activityId": "The id of the activity, the row of the cell. An unknown id is an error.",
         "stakeholderId": "The id of the stakeholder, the column of the cell. An unknown id is an error.",
@@ -100,7 +100,7 @@
   "tile": {
     "settings": {
       "topN": {
-        "help": "How many missing assignments the tile shows at most, from 1 to 20."
+        "help": "How many warnings (missing R, missing A, more than one A) the tile shows at most, from 1 to 20."
       },
       "showLegend": {
         "help": "Shows the legend of the roles R, A, C and I with their count below the bar."

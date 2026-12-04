@@ -138,6 +138,8 @@ export default createModule({
       matrixCellText(i, j) { return i === j ? '—' : fmt(this.model.matrix[i]?.[j]); },
       /** @param {number} i @param {number} j @returns {string|null} */
       cellTitle(i, j) { return i === j ? null : this.t('matrixCellHint'); },
+      /** Die Diagonale ist keine Bewertung und nicht fokussierbar. @param {number} i @param {number} j @returns {string|null} */
+      cellTab(i, j) { return i === j ? null : '0'; },
       get legendWinText() { return `${fmt(1)} = ${this.t('legendWin')}`; },
       get legendTieText() { return `${fmt(0.5)} = ${this.t('legendTie')}`; },
       get legendLoseText() { return `${fmt(0)} = ${this.t('legendLose')}`; },

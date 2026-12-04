@@ -21,12 +21,12 @@
         {
           "type": "definition",
           "term": "Bewertungsskala",
-          "content": "Pro Vergleich wird entweder binär (A oder B) oder gewichtet (z. B. 1–9 nach Saaty) entschieden. Binär ist schneller, gewichtet liefert feinere Differenzierung."
+          "content": "Jeder Vergleich hat drei mögliche Ausgänge: 1 Punkt für das wichtigere Objekt, 0 für das andere, 0,5 für beide bei „Gleichwertig“. Um wie viel wichtiger ein Objekt ist, wird nicht bewertet."
         },
         {
           "type": "definition",
           "term": "Ergebnis",
-          "content": "Pro Objekt wird gezählt, wie oft es als wichtiger gewählt wurde. Die Summen ergeben die Rangfolge — höchste Punktzahl = höchste Priorität."
+          "content": "Pro Objekt werden die Punkte aus allen Vergleichen addiert. Die Summen ergeben die Rangfolge — höchste Punktzahl = höchste Priorität."
         },
         {
           "type": "paragraph",
@@ -42,7 +42,6 @@
           "items": [
             "Liste der zu priorisierenden Objekte aufstellen — eindeutig und klar formuliert.",
             "Bewertungskriterium festlegen: „wichtiger für …“, „dringender als …“, „mehr Wirkung als …“.",
-            "Skala wählen: binär (einfach) oder gewichtet (Saaty 1–9).",
             "Im Team alle Paare durchgehen — jede Entscheidung kurz begründen.",
             "Punktsummen pro Objekt berechnen.",
             "Ergebnis als Rangfolge präsentieren und mit dem Team auf Plausibilität prüfen."
@@ -65,8 +64,8 @@
         },
         {
           "type": "definition",
-          "term": "Unentschieden zulassen",
-          "content": "Wer „beide gleich wichtig“ wählen kann, vermeidet Entscheidungen — das macht das Verfahren wirkungslos. Im Zweifel zwingen, sich für eines zu entscheiden."
+          "term": "Zu viele Unentschieden",
+          "content": "Wer oft „Gleichwertig“ wählt, vermeidet Entscheidungen — das macht das Verfahren wirkungslos. Im Zweifel zwingen, sich für eines zu entscheiden."
         },
         {
           "type": "definition",

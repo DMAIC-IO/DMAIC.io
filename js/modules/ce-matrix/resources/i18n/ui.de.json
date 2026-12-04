@@ -23,7 +23,7 @@
   "scale_0-3-7-10": "0 / 3 / 7 / 10",
   "scoreRejected": "„{value}“ liegt nicht auf der Skala — erlaubt: {allowed}.",
   "scoreAllowed": "Erlaubt: {allowed}",
-  "offScale": "{count} Bewertung(en) liegen nicht auf der neuen Skala und sind markiert.",
+  "offScale": "{count} Bewertung(en) liegen nicht auf der neuen Skala. Sie sind markiert und zählen weiter, bis Sie sie neu bewerten.",
   "lastInput": "Die letzte Eingangsgröße kann nicht entfernt werden.",
   "lastOutput": "Die letzte Ergebnisgröße kann nicht entfernt werden.",
   "invariants": {

@@ -830,6 +830,8 @@
     "raciCoverage": "Coverage",
     "raciWarnings": "Missing Assignments",
     "raciMissing": "missing for",
+    "raciIssues": "Check Assignments",
+    "raciMultiple": "more than one for",
     "addTile": "Add tile",
     "addTileEmpty": "All tiles already added",
     "moveTile": "Move",

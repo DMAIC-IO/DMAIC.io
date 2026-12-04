@@ -10,14 +10,14 @@ import { isIsoDate } from '../../../core/local-date.js';
 /**
  * @typedef {{ instanceId: string, phase: string, items: unknown }} TodoRead
  * @typedef {{ id: string, todo: { instanceId: string, itemId: string }, title: string,
- *   date: string, time: string, duration: number, phase: string }} TodoAppointment
+ *   date: string, time: string, duration: number, phase: string, done?: boolean }} TodoAppointment
  */
 
 /**
  * Je vorgemerkter Aufgabe (`cal`) mit nichtleerem Text und Zieldatum
  * `JJJJ-MM-TT` ein Termin, in der Folge der Lesungen und Einträge. Beginn
  * und Dauer ohne Angabe: 09:00 und 30 Minuten; die Phase ist die der
- * Aufgabenliste.
+ * Aufgabenliste; eine erledigte Aufgabe trägt `done`.
  * @param {ReadonlyArray<TodoRead>} reads
  * @returns {TodoAppointment[]}
  */
@@ -37,6 +37,7 @@ export function todoAppointments(reads) {
         time: typeof item.time === 'string' ? item.time : '09:00',
         duration: Number.isInteger(item.duration) ? item.duration : 30,
         phase: r.phase,
+        ...(item.status === 'done' ? { done: true } : {}),
       });
     }
   }

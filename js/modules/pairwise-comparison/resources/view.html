@@ -144,7 +144,8 @@
                               <td class="pairwise__matrix-cell"
                                   :class="matrixCellClass(i, j)"
                                   :data-i="i" :data-j="j" data-help-key=""
-                                  :title="cellTitle(i, j)"
+                                  :title="cellTitle(i, j)" :tabindex="cellTab(i, j)"
+                                  @keydown.enter.prevent="$event.target.click()" @keydown.space.prevent="$event.target.click()"
                                   x-command="cycleCell" :data-arg-i="i" :data-arg-j="j"
                                   x-text="matrixCellText(i, j)"></td>
                             </template>

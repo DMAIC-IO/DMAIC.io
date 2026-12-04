@@ -19,7 +19,7 @@
         "help": "The state of the task: open, in progress, done or blocked. The checkbox at the start of the row sets it to done and back to open. Clicking the column header sorts the list by it; a second click reverses the direction."
       },
       "cal": {
-        "help": "Whether the task appears in the project calendar. It shows there on its due date once it has a text and a date; the column only exists when the project has a calendar."
+        "help": "Whether the task appears in the project calendar. It shows there on its due date once it has a text and a date, also after completion; the column only exists when the project has a calendar."
       },
       "time": {
         "help": "Start of the task's appointment in the calendar as a time on a five-minute grid; without it the appointment starts at 09:00. The interface sets it in the calendar; an agent sets it via updateTodo."

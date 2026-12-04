@@ -21,7 +21,7 @@
         {
           "type": "definition",
           "term": "Calendar",
-          "content": "Use the calendar icon to show a task in the project calendar. Requires both text and due date to be filled in."
+          "content": "If the project has a calendar, the list shows a column with the calendar icon. Use it to mark a task for the calendar; it appears there on its due date once text and due date are filled in. Completed tasks stay on their day but no longer count as upcoming events."
         },
         {
           "type": "definition",

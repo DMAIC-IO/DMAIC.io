@@ -21,12 +21,12 @@
         {
           "type": "definition",
           "term": "Rating scale",
-          "content": "Each comparison is decided either binary (A or B) or weighted (e.g. 1–9 Saaty scale). Binary is faster, weighted gives finer differentiation."
+          "content": "Each comparison has three possible outcomes: 1 point for the more important item, 0 for the other, 0.5 for both when they are equal. How much more important an item is, is not rated."
         },
         {
           "type": "definition",
           "term": "Result",
-          "content": "For each item, count how often it was chosen as more important. The sums give the ranking — highest score = highest priority."
+          "content": "For each item, the points from all comparisons are added up. The sums give the ranking — highest score = highest priority."
         },
         {
           "type": "paragraph",
@@ -42,7 +42,6 @@
           "items": [
             "List the items to prioritize — uniquely and clearly phrased.",
             "Define the comparison criterion: \"more important for …\", \"more urgent than …\", \"higher impact than …\".",
-            "Choose scale: binary (simple) or weighted (Saaty 1–9).",
             "Walk through all pairs as a team — briefly justify each decision.",
             "Calculate the score totals per item.",
             "Present the result as a ranking and sanity-check it with the team."
@@ -65,8 +64,8 @@
         },
         {
           "type": "definition",
-          "term": "Allowing ties",
-          "content": "Letting people pick \"both equally important\" avoids decisions — and makes the method ineffective. When in doubt, force a choice."
+          "term": "Too many ties",
+          "content": "Choosing \"equal\" often avoids decisions — and makes the method ineffective. When in doubt, force a choice."
         },
         {
           "type": "definition",

@@ -20,7 +20,7 @@ export const UiState = defineState({
     instanceId: text(),
     phase: text(),
     items: list(object({
-      id: text(), text: text(), due: text(), cal: boolean(),
+      id: text(), text: text(), due: text(), cal: boolean(), status: text(),
       time: text({ optional: true }), duration: number({ integer: true, optional: true }),
     })),
   })),

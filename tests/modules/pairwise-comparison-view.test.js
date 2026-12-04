@@ -419,6 +419,18 @@ suite('pairwise-comparison: Viewmodel im Browser', () => {
     unmountAll();
   });
 
+  test('Matrixzellen per Tastatur: Enter und Leertaste schalten weiter, die Diagonale ist nicht fokussierbar', async () => {
+    const h = await mount('pc-1', plain(LEGACY));
+    const key = (k) => h.cell(1, 0).dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+    assertEqual(h.cell(1, 0).tabIndex, 0);
+    assertEqual(h.cell(2, 2).tabIndex, -1);
+    key('Enter');
+    await until(() => h.cell(1, 0).textContent === '0,5');
+    key(' ');
+    await until(() => h.cell(1, 0).textContent === '1');
+    unmountAll();
+  });
+
   test('STOPP 6 Zelle: Zyklus samt Gegenzelle, Summen und Rangliste folgen, Diagonale nicht klickbar; Rückgängig stellt beide Zellen zurück; Agent cycleCell', async () => {
     const h = await mount('pc-1', plain(LEGACY));
     assertDeepEqual(h.grid()[1], ['0', '—', '0', '1', '1,0']);

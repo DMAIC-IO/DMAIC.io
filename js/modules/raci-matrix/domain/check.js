@@ -30,13 +30,14 @@ export function nextRole(role) {
 
 /**
  * Die Befunde je Aktivität, in Zeilenreihenfolge; nur Zeilen mit Befund. Die
- * Codes stehen in der Reihenfolge `noR`, `noA`, `multiA`. Ohne Beteiligte hat
- * jede Aktivität `noR` und `noA`.
+ * Codes stehen in der Reihenfolge `noR`, `noA`, `multiA`. Ohne Beteiligte gibt
+ * es nichts zu prüfen und keine Befunde.
  * @param {{ activities: ReadonlyArray<{ id: string }>, stakeholders: ReadonlyArray<{ id: string }>, assignments: Readonly<Record<string, string>> }} m
  * @returns {{ activityId: string, issues: string[] }[]}
  */
 export function checkRows(m) {
   const out = [];
+  if (m.stakeholders.length === 0) return out;
   for (const a of m.activities) {
     const count = { R: 0, A: 0 };
     for (const s of m.stakeholders) {

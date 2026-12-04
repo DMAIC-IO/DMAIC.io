@@ -23,7 +23,7 @@
       }
     },
     "scores": {
-      "help": "Die gesetzten Bewertungen, je bewertete Kreuzung ein Eintrag. Der Schlüssel verbindet die Kennung der Eingangsgröße und die der Ergebnisgröße mit einem Doppelpunkt, etwa i1:o2. Eine Kreuzung ohne Eintrag zählt in den Summen als 0. Eine Bewertung, die nach einem Skalenwechsel nicht auf der Skala liegt, bleibt stehen und wird markiert."
+      "help": "Die gesetzten Bewertungen, je bewertete Kreuzung ein Eintrag. Der Schlüssel verbindet die Kennung der Eingangsgröße und die der Ergebnisgröße mit einem Doppelpunkt, etwa i1:o2. Eine Kreuzung ohne Eintrag zählt in den Summen als 0. Eine Bewertung, die nach einem Skalenwechsel nicht auf der Skala liegt, bleibt stehen, wird markiert und zählt weiter in den Summen."
     },
     "scale": {
       "help": "Die aktive Bewertungsskala: 0-10 (jede ganze Zahl von 0 bis 10), 0-1-3-9 oder 0-3-7-10. Ein Wechsel lässt die vorhandenen Bewertungen stehen."

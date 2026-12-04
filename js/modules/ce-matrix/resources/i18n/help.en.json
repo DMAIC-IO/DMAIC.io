@@ -21,7 +21,7 @@
         {
           "type": "definition",
           "term": "Rating (cell)",
-          "content": "In each cell, rate how strongly the input affects the output. Choose the scale below the matrix: 0–10, 0/1/3/9 or 0/3/7/10. 0 = no impact, the top value = very strong impact. Values outside the chosen scale are rejected and marked red, never silently changed."
+          "content": "In each cell, rate how strongly the input affects the output. Choose the scale below the matrix: 0–10, 0/1/3/9 or 0/3/7/10. 0 = no impact, the top value = very strong impact. Values outside the chosen scale are rejected while typing and marked red, never silently changed. If you change the scale later, existing ratings stay: values that are not on the new scale are marked and keep counting in the sums and the Pareto until you rate them again."
         },
         {
           "type": "definition",

@@ -21,7 +21,7 @@
         {
           "type": "definition",
           "term": "Kalender",
-          "content": "Über das Kalender-Symbol kann eine Aufgabe im Projektkalender angezeigt werden. Voraussetzung: Text und Zieldatum sind ausgefüllt."
+          "content": "Hat das Projekt einen Kalender, zeigt die Liste eine Spalte mit dem Kalender-Symbol. Damit merken Sie eine Aufgabe für den Kalender vor; sie erscheint dort am Zieldatum, sobald Text und Zieldatum ausgefüllt sind. Erledigte Aufgaben bleiben an ihrem Tag stehen, zählen aber nicht mehr zu den nächsten Terminen."
         },
         {
           "type": "definition",

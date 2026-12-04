@@ -17,7 +17,7 @@
       "file": "projects/ce-matrix-pizza-lieferzeit.json",
       "format": "json",
       "tags": [
-        "measure",
+        "analyze",
         "ce-matrix",
         "pizza-lehrcase"
       ]

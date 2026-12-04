@@ -19,7 +19,7 @@
         "help": "Der Stand der Aufgabe: offen, in Bearbeitung, erledigt oder blockiert. Das Kästchen am Zeilenanfang setzt sie auf erledigt und wieder auf offen. Ein Klick auf den Spaltenkopf sortiert die Liste danach, ein zweiter Klick dreht die Richtung."
       },
       "cal": {
-        "help": "Ob die Aufgabe im Projektkalender erscheint. Sie steht dort am Zieldatum, sobald sie einen Text und ein Datum hat; die Spalte gibt es nur, wenn das Projekt einen Kalender hat."
+        "help": "Ob die Aufgabe im Projektkalender erscheint. Sie steht dort am Zieldatum, sobald sie einen Text und ein Datum hat, auch nach dem Erledigen; die Spalte gibt es nur, wenn das Projekt einen Kalender hat."
       },
       "time": {
         "help": "Beginn des Aufgabentermins im Kalender als Uhrzeit im Fünf-Minuten-Raster; ohne Angabe steht er um 09:00. Die Oberfläche setzt ihn im Kalender; ein Agent setzt ihn über updateTodo."

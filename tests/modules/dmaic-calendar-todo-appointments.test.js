@@ -5,6 +5,7 @@
  * Aufgabenliste; alles andere fällt weg.
  */
 import { suite, test, assertDeepEqual } from '../test-utils.js';
+import { monthCells, nextEvents, upcomingEvents } from '../../js/modules/dmaic-calendar/domain/layout.js';
 import { todoAppointments } from '../../js/modules/dmaic-calendar/domain/todo-appointments.js';
 
 const item = (over) => ({ id: 'a', text: 'Audit', owner: '', due: '2026-06-05', status: 'open', cal: true, ...over });
@@ -28,6 +29,14 @@ suite('dmaic-calendar: Aufgabentermine', () => {
       item({ id: 'x4', due: '' }), item({ id: 'x5', due: '05.06.2026' }), item({ id: 'ok', status: 'done' }),
     ];
     assertDeepEqual(todoAppointments([{ instanceId: 'L', phase: 'define', items }]).map((e) => e.id), ['todo:L:ok']);
+  });
+
+  test('eine erledigte Aufgabe bleibt an ihrem Tag stehen, steht aber nicht unter den nächsten Terminen', () => {
+    const events = todoAppointments([{ instanceId: 'L', phase: 'define', items: [item({ id: 'x', status: 'done' }), item({ id: 'y' })] }]);
+    const cell = monthCells(events, 2026, 5, null).find((c) => c.iso === '2026-06-05');
+    assertDeepEqual(cell.events.map((e) => e.id), ['todo:L:x', 'todo:L:y']);
+    assertDeepEqual(nextEvents(events, '2026-06-01', 5).map((e) => e.id), ['todo:L:y']);
+    assertDeepEqual(upcomingEvents(events, '2026-06-01', 14).map((e) => e.id), ['todo:L:y']);
   });
 
   test('mehrere Listen in Folge; kaputte Lesungen fallen weg', () => {

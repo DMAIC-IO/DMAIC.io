@@ -21,12 +21,12 @@
         {
           "type": "definition",
           "term": "Treiber (Driver)",
-          "content": "Konkrete Eigenschaften des Prozesses oder Produkts, die das Bedürfnis adressieren. Aus „schnelle Lieferung“ wird z. B. „{{term:durchlaufzeit|Bearbeitungszeit}}“, „Versandzeit“, „Lagerverfügbarkeit“."
+          "content": "Konkrete Eigenschaften des Prozesses oder Produkts, die das Bedürfnis adressieren. Aus „schnelle Lieferung“ wird z. B. „{{term:durchlaufzeit|Bearbeitungszeit}}“, „Versandzeit“, „Lagerverfügbarkeit“. Am Treiber wählen Sie die Art: CTQ (Qualität), CTD (Lieferung) oder CTC (Kosten). Sie gilt für alle Anforderungen darunter."
         },
         {
           "type": "definition",
           "term": "Critical-to-X (CTQ, CTC, CTD)",
-          "content": "Messbare, spezifizierte Anforderungen — meist Critical-to-Quality (CTQ), Critical-to-Cost (CTC) oder Critical-to-Delivery (CTD). Beispiel: „Lieferzeit ≤ 30 Min in 95 % der Fälle“. Mit Sollwert, Toleranz und Messmethode."
+          "content": "Die messbaren, spezifizierten Anforderungen unter einem Treiber. Ob sie Critical-to-Quality (CTQ), Critical-to-Cost (CTC) oder Critical-to-Delivery (CTD) sind, sagt die Art ihres Treibers. Beispiel: „Lieferzeit ≤ 30 Min in 95 % der Fälle“. Mit Sollwert, Toleranz und Messmethode."
         },
         {
           "type": "paragraph",

@@ -21,7 +21,7 @@
         {
           "type": "definition",
           "term": "Bewertung (Zelle)",
-          "content": "In jeder Zelle wird bewertet, wie stark der jeweilige Input auf den jeweiligen Output wirkt. Die Skala wählen Sie unter der Matrix: 0–10, 0/1/3/9 oder 0/3/7/10. 0 = kein Einfluss, der höchste Wert = sehr starker Einfluss. Werte außerhalb der gewählten Skala werden abgelehnt und rot markiert, nicht still verändert."
+          "content": "In jeder Zelle wird bewertet, wie stark der jeweilige Input auf den jeweiligen Output wirkt. Die Skala wählen Sie unter der Matrix: 0–10, 0/1/3/9 oder 0/3/7/10. 0 = kein Einfluss, der höchste Wert = sehr starker Einfluss. Werte außerhalb der gewählten Skala werden beim Tippen abgelehnt und rot markiert, nicht still verändert. Wechseln Sie die Skala später, bleiben vorhandene Bewertungen stehen: Werte, die nicht auf der neuen Skala liegen, sind markiert und zählen weiter in den Summen und im Pareto, bis Sie sie neu bewerten."
         },
         {
           "type": "definition",

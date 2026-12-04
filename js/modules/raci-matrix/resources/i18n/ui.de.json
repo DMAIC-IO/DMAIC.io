@@ -16,6 +16,7 @@
   "removeActivity": "Aktivität entfernen",
   "removeStakeholder": "Stakeholder entfernen",
   "addStakeholderHint": "Fügen Sie jetzt Stakeholder hinzu, um Rollen zuzuweisen.",
+  "addActivityHint": "Fügen Sie jetzt Aktivitäten hinzu, um Rollen zuzuweisen.",
   "warn_noR": "Kein Responsible (R) zugewiesen",
   "warn_noA": "Kein Accountable (A) zugewiesen",
   "warn_multiA": "Mehrere Accountable (A) — nur einer erlaubt",

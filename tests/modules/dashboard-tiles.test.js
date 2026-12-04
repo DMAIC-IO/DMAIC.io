@@ -589,7 +589,7 @@ suite('dashboard tiles: raci', () => {
     const vm = vmOf(raciTile, { ...RACI_STATE, assignments: { ...RACI_STATE.assignments, '9:0': 'R', '0:5': 'A' } });
     assertDeepEqual(vm.summary[2], { label: 'dashboard.raciCoverage: ', value: '50%' });
     assertDeepEqual(vm.segments.map(s => s.title), ['C: 1', 'I: 1']);
-    assertEqual(vm.missing.length, 8);
+    assertEqual(vm.issues.length, 8);
   });
 });
 

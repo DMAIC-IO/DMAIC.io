@@ -30,11 +30,12 @@ suite('fmea Texte in ui.<lang>.json', () => {
       for (const n of names) assertTrue(nonEmpty(invariants[n]), `${lang} ${n}`);
     }
   });
-  test('Ratentexte der Auftretensskala wortgleich in beiden Sprachen (wie die Altform)', async () => {
+  test('Ratentexte der Auftretensskala: gleiche Zahlen, Tausenderzeichen der Sprache', async () => {
     const de = await ui('de');
     const en = await ui('en');
-    for (const k of RATES) assertEqual(en[k], de[k], k);
+    for (const k of RATES) assertEqual(en[k].replaceAll(',', '.'), de[k], k);
     assertEqual(de.occUnlikelyRate, '< 1 / 1.500.000');
+    assertEqual(en.occUnlikelyRate, '< 1 / 1,500,000');
   });
   test('Ja/Nein des Exports', async () => {
     const de = await ui('de');

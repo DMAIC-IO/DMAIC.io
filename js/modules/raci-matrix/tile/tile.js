@@ -2,7 +2,7 @@
  * D.Mike — RACI-Kachel
  *
  * Zahl der Aktivitäten und Beteiligten, Abdeckung der Matrix, Verteilung der
- * Rollen und die Aktivitäten ohne R bzw. ohne A. Eine Kachel je Instanz
+ * Rollen und dieselben Befunde wie im Modul (ohne R, ohne A, mehr als ein A). Eine Kachel je Instanz
  * (`raci:<instanceId>`). Form: createTile (core/template-tile.js);
  * Einstellungen in settings.js, Markup in resources/tile.html.
  */
@@ -22,8 +22,8 @@ const ROLE_COLORS = {
   I: 'var(--color-success)',
 };
 
-/** Fehlende Rolle je Befund; `multiA` zeigt die Kachel nicht. */
-const MISSING = [['noR', 'R'], ['noA', 'A']];
+/** Je Befund die Rolle und der Textschlüssel der Anzeigezeile. */
+const ISSUES = [['noR', 'R', 'raciMissing'], ['noA', 'A', 'raciMissing'], ['multiA', 'A', 'raciMultiple']];
 
 export default createTile({
   descriptor,
@@ -78,31 +78,34 @@ export default createTile({
       get segments() { return this.roles.segments; },
       /** Legende der Rollen oder null. */
       get legend() { return this.settings.showLegend ? this.roles.legend : null; },
-      /** Je Aktivität ohne R bzw. ohne A ein Eintrag, in Zeilenreihenfolge, R vor A. */
-      get missing() {
+      /** Je Befund ein Eintrag, in Zeilenreihenfolge, R vor A. */
+      get issues() {
         const list = Array.isArray(this.warnings) ? this.warnings : [];
         const names = new Map(this.model.activities.map((a) => [a.id, a.name]));
         const out = [];
         for (const w of list) {
-          for (const [issue, role] of MISSING) {
-            if (w.issues.includes(issue)) out.push({ name: names.get(w.activityId) ?? '', role });
+          for (const [issue, role, key] of ISSUES) {
+            if (w.issues.includes(issue)) out.push({ name: names.get(w.activityId) ?? '', role, key });
           }
         }
         return out;
       },
-      /** Überschrift der Warnliste oder null. */
-      get warnLabel() { return this.missing.length ? g('raciWarnings') : null; },
+      /** Überschrift der Warnliste oder null; „Fehlende Zuweisungen“ nur, wenn alle fehlen. */
+      get warnLabel() {
+        if (!this.issues.length) return null;
+        return g(this.issues.some((i) => i.key === 'raciMultiple') ? 'raciIssues' : 'raciWarnings');
+      },
       /** Die ersten topN Warnungen als Anzeigezeilen. */
       get warnItems() {
-        return this.missing.slice(0, this.settings.topN).map((m) => ({
+        return this.issues.slice(0, this.settings.topN).map((m) => ({
           role: m.role,
           style: `color:${ROLE_COLORS[m.role]}`,
-          text: ` ${g('raciMissing')}: ${m.name}`,
+          text: ` ${g(m.key)}: ${m.name}`,
         }));
       },
       /** „… +n“ für die übrigen Warnungen oder null. */
       get more() {
-        const rest = this.missing.length - this.settings.topN;
+        const rest = this.issues.length - this.settings.topN;
         return rest > 0 ? `… +${rest}` : null;
       },
     };

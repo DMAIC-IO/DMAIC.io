@@ -31,6 +31,7 @@ function pickItems(items) {
       text: typeof i.text === 'string' ? i.text : '',
       due: typeof i.due === 'string' ? i.due : '',
       cal: i.cal === true,
+      status: typeof i.status === 'string' ? i.status : '',
       ...(typeof i.time === 'string' ? { time: i.time } : {}),
       ...(Number.isInteger(i.duration) ? { duration: i.duration } : {}),
     }));

@@ -63,14 +63,11 @@ export default createModule({
       renameTitle(name) { return `${name} — ${this.t('renameHint')}`; },
 
       // ─── Prüfung ──────────────────────────────────────────
-      /** Die Ansicht zeigt Befunde erst, wenn es Aktivitäten und Stakeholder gibt. */
-      get warningsActive() { return this.model.activities.length > 0 && this.model.stakeholders.length > 0; },
       /**
-       * Der Befund einer Aktivität, wenn die Ansicht ihn zeigt.
+       * Der Befund einer Aktivität, sonst null.
        * @param {Entry} act @returns {{ activityId: string, issues: string[] }|null}
        */
       warningFor(act) {
-        if (!this.warningsActive) return null;
         const list = this.warnings;
         return Array.isArray(list) ? (list.find((w) => w.activityId === act.id) ?? null) : null;
       },

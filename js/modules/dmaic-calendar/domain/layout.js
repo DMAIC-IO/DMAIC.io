@@ -54,7 +54,7 @@ export function fmtDur(m) {
 }
 
 /**
- * @typedef {{ id: string, title: string, date: string, time: string, duration: number, desc?: string, phase: string, todo?: { instanceId: string, itemId: string } }} CalendarEvent
+ * @typedef {{ id: string, title: string, date: string, time: string, duration: number, desc?: string, phase: string, todo?: { instanceId: string, itemId: string }, done?: boolean }} CalendarEvent
  */
 
 /** Termine einer Phase; `null` → alle. @param {CalendarEvent[]} events @param {string|null} filter @returns {CalendarEvent[]} */
@@ -69,7 +69,7 @@ export function eventsOn(events, iso, filter) {
 
 /** Die nächsten `n` Termine ab `today`. @param {CalendarEvent[]} events @param {string} today @param {number} [n] @returns {CalendarEvent[]} */
 export function nextEvents(events, today, n = 5) {
-  return events.filter((e) => e.date >= today)
+  return events.filter((e) => !e.done && e.date >= today)
     .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time))
     .slice(0, n);
 }
@@ -139,12 +139,12 @@ export function clampStart(min, duration, axisFrom, axisTo) {
 }
 
 /**
- * Termine von `today` (einschließlich) bis `today + horizonDays` (ausschließlich), nach Datum und Zeit.
+ * Termine von `today` (einschließlich) bis `today + horizonDays` (ausschließlich), nach Datum und Zeit; ohne erledigte Aufgaben.
  * @param {CalendarEvent[]} events @param {string} today @param {number} horizonDays @returns {CalendarEvent[]}
  */
 export function upcomingEvents(events, today, horizonDays) {
   const end = addDaysISO(today, horizonDays);
   return events
-    .filter((e) => isIsoDate(e.date) && e.date >= today && e.date < end)
+    .filter((e) => !e.done && isIsoDate(e.date) && e.date >= today && e.date < end)
     .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 }

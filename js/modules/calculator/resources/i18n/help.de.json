@@ -16,12 +16,12 @@
         {
           "type": "definition",
           "term": "Modus „Statistik\"",
-          "content": "Eingabe einer Werteliste; ausgegeben werden {{term:mittelwert|Mittelwert}}, {{term:median|Median}}, {{term:standardabweichung|Standardabweichung}}, {{term:varianz|Varianz}}, Minimum, Maximum, {{term:schiefe|Schiefe}} und Stichprobenumfang. Praktisch für eine schnelle Beschreibung kleiner Datensätze."
+          "content": "Werte einzeln zu einem Datensatz sammeln; je Taste ein Kennwert, etwa {{term:mittelwert|Mittelwert}}, {{term:median|Median}}, {{term:standardabweichung|Standardabweichung}}, {{term:varianz|Varianz}}, Minimum, Maximum, Quartile, {{term:schiefe|Schiefe}} und Anzahl. Praktisch für eine schnelle Beschreibung kleiner Datensätze."
         },
         {
           "type": "definition",
-          "term": "Modus „Six Sigma\"",
-          "content": "Berechnet Cp und Cpk aus Mittelwert, Standardabweichung sowie unterer und oberer Spezifikationsgrenze. Wandelt zudem zwischen DPMO, {{term:sigma-niveau|Sigma-Niveau}} und Yield um."
+          "term": "Modus „6 Sigma“",
+          "content": "Berechnet aus einzeln eingegebenen Prozesswerten und den beiden Spezifikationsgrenzen Cp, Cpk, Pp, Ppk, {{term:sigma-niveau|Sigma-Niveau}}, DPMO und Yield, dazu die Kontrollgrenzen. Mittelwert und Standardabweichung rechnet er aus den Werten; eine Umrechnung zwischen DPMO, Sigma-Niveau und Yield gibt es nicht."
         },
         {
           "type": "paragraph",
@@ -35,11 +35,10 @@
         {
           "type": "list",
           "items": [
-            "Modus oben über die Tabs auswählen (Wissenschaftlich / Statistik / Six Sigma).",
+            "Modus oben über die Tabs auswählen (Wissenschaftlich / Statistik / 6 Sigma).",
             "Zahlen und Operatoren über die Tasten oder die Tastatur eingeben.",
-            "Im Statistik-Modus die Werte komma- oder zeilengetrennt einfügen — auch Copy & Paste aus dem Worksheet funktioniert.",
-            "Im Six-Sigma-Modus die {{term:spezifikationsgrenzen|Spezifikationsgrenzen}}, Mittelwert und Standardabweichung eintragen — Cp/Cpk werden sofort angezeigt.",
-            "DPMO ↔ Sigma-Niveau ↔ Yield: einen der drei Werte eintragen, die anderen werden automatisch berechnet."
+            "Im Statistik-Modus jeden Wert eintippen und mit Enter oder „+ Wert“ übernehmen, dann die Taste des Kennwerts drücken. Einfügen aus der Zwischenablage geht nicht.",
+            "Im 6-Sigma-Modus die Prozesswerte ebenso sammeln, die {{term:spezifikationsgrenzen|Spezifikationsgrenzen}} (USG, OSG) eintragen und die Taste der Kennzahl drücken, z. B. Cpk oder DPMO."
           ]
         }
       ]
@@ -50,12 +49,12 @@
         {
           "type": "definition",
           "term": "Stichproben- vs. Populations-Standardabweichung",
-          "content": "Der Statistik-Modus verwendet die Stichproben-Standardabweichung (Teiler n−1). Das ist der Standard für reale Messdaten — bei Vergleichen mit anderer Software prüfen, welche Variante dort eingestellt ist."
+          "content": "Der Statistik-Modus bietet beide Varianten als eigene Taste. Für reale Messdaten ist die Stichproben-Standardabweichung (Teiler n−1) der Standard — bei Vergleichen mit anderer Software prüfen, welche Variante dort eingestellt ist."
         },
         {
           "type": "definition",
           "term": "Cp/Cpk ohne Normalverteilungsprüfung",
-          "content": "Der Six-Sigma-Modus rechnet ohne Verteilungsannahme zu prüfen. Bei nicht-normalen Daten ist das Ergebnis irreführend — vorher mit {{term:wahrscheinlichkeitsnetz|Wahrscheinlichkeitsnetz}} oder Verteilungsanpassung absichern."
+          "content": "Der 6-Sigma-Modus rechnet ohne Verteilungsannahme zu prüfen. Bei nicht-normalen Daten ist das Ergebnis irreführend — vorher mit {{term:wahrscheinlichkeitsnetz|Wahrscheinlichkeitsnetz}} oder Verteilungsanpassung absichern."
         },
         {
           "type": "definition",
@@ -65,12 +64,12 @@
         {
           "type": "definition",
           "term": "Trigonometrische Eingabe",
-          "content": "Der Modus „Wissenschaftlich\" erwartet Argumente in Radiant, sofern nicht explizit auf Grad umgeschaltet. Bei unerwarteten Ergebnissen den Winkelmodus prüfen."
+          "content": "Der Modus „Wissenschaftlich\" rechnet in Grad (DEG), sofern nicht auf Radiant (RAD) umgeschaltet. Bei unerwarteten Ergebnissen den Winkelmodus prüfen."
         },
         {
           "type": "definition",
           "term": "Kein Audit-Trail",
-          "content": "Berechnungen werden nicht ins Projekt gespeichert. Wichtige Zwischenergebnisse direkt ins Worksheet oder den {{term:project-charter|Project Charter}} übertragen, sonst gehen sie beim Schließen verloren."
+          "content": "Gespeichert werden nur die letzte Eingabe und ihr Ergebnis, der Speicher, die Datensätze und die Grenzen — kein Verlauf der Rechnungen. Wichtige Zwischenergebnisse direkt ins Worksheet oder den {{term:project-charter|Project Charter}} übertragen."
         }
       ]
     }

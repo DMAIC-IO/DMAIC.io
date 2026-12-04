@@ -443,9 +443,11 @@ suite('raci-matrix Model — Ableitung warnings', () => {
     m.setRole({ activityId: 'a3', stakeholderId: 's3', role: '' });
     assertDeepEqual(warnings(m), [{ activityId: 'a4', issues: ['noR', 'noA'] }]);
   });
-  test('ohne Beteiligte: jede Aktivität mit noR und noA; leer → []', () => {
+  test('ohne Beteiligte keine Befunde, mit dem ersten noR und noA; leer → []', () => {
     const m = new State();
     const id = m.addActivity({ text: 'T' });
+    assertDeepEqual(warnings(m), []);
+    m.addStakeholder({ text: 'S' });
     assertDeepEqual(warnings(m), [{ activityId: id, issues: ['noR', 'noA'] }]);
     assertDeepEqual(warnings(new State()), []);
   });

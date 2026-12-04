@@ -830,6 +830,8 @@
     "raciCoverage": "Abdeckung",
     "raciWarnings": "Fehlende Zuweisungen",
     "raciMissing": "fehlt bei",
+    "raciIssues": "Zuweisungen prüfen",
+    "raciMultiple": "mehrfach bei",
     "addTile": "Kachel hinzufügen",
     "addTileEmpty": "Alle Kacheln bereits vorhanden",
     "moveTile": "Verschieben",

@@ -21,12 +21,12 @@
         {
           "type": "definition",
           "term": "Driver",
-          "content": "Concrete properties of the process or product that address the need. \"Fast delivery\" becomes e.g. \"processing time\", \"shipping time\", \"inventory availability\"."
+          "content": "Concrete properties of the process or product that address the need. \"Fast delivery\" becomes e.g. \"processing time\", \"shipping time\", \"inventory availability\". You choose the type at the driver: CTQ (quality), CTD (delivery) or CTC (cost). It applies to all requirements below it."
         },
         {
           "type": "definition",
           "term": "Critical-to-X (CTQ, CTC, CTD)",
-          "content": "Measurable, specified requirements — usually Critical-to-Quality (CTQ), Critical-to-Cost (CTC), or Critical-to-Delivery (CTD). Example: \"Delivery time ≤ 30 min in 95% of cases\". With target, tolerance, and measurement method."
+          "content": "The measurable, specified requirements below a driver. Whether they are Critical-to-Quality (CTQ), Critical-to-Cost (CTC), or Critical-to-Delivery (CTD) follows from the type of their driver. Example: \"Delivery time ≤ 30 min in 95% of cases\". With target, tolerance, and measurement method."
         },
         {
           "type": "paragraph",
