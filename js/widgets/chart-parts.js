@@ -51,6 +51,8 @@ export const BASE = Object.freeze({
   xLabelColor: text(ed), yLabelColor: text(ed),
   tickSize: number({ ...ed, min: 6, max: 48 }), tickColor: text(ed), legendSize: number({ ...ed, min: 6, max: 48 }),
   showXTicks: boolean(ed), showYTicks: boolean(ed), showXGrid: boolean(ed), showYGrid: boolean(ed), bgColor: text({ ...ed, nullable: true }),
+  // Frame around the whole chart; without frameColor the theme colour applies.
+  frameStyle: oneOf(['none', 'solid', 'dash', 'dot', 'longdash'], ed), frameColor: text(ed), frameWidth: number({ ...ed, min: 0.5, max: 10 }),
   refLines: list(REF_LINE, ed), refAreas: list(REF_AREA, ed),
   // Vom Modul berechnete Linien/Bereiche: gezeichnet vor denen des Editors,
   // nicht im Editor, nicht gespeichert (ChartBase._allRefLines).

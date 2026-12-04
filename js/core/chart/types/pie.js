@@ -72,7 +72,7 @@ export default class PieChart extends ChartBase {
   static editorKeys = [
     'title', 'showTitle', 'titleColor', 'showLegend', 'showLabels', 'labelMode', 'labelSize',
     'innerRadius', 'padAngle', 'startAngle', 'explodeDistance', 'strokeWidth',
-    'sortSlices', 'centerLabel', 'centerSub', 'bgColor',
+    'sortSlices', 'centerLabel', 'centerSub', 'bgColor', 'frameStyle', 'frameColor', 'frameWidth',
     'chartWidth', 'chartHeight', 'sizeExportOnly',
   ];
 
@@ -149,6 +149,7 @@ export default class PieChart extends ChartBase {
 
     const styleEl = svgEl('style', {}, svg);
     styleEl.textContent = `text { font-family: ${FONT_MAIN}; }`;
+    this._drawFrame(svg, size);
 
     const cfg = this.config;
     const slices = this._getSortedSlices();
@@ -403,11 +404,11 @@ export default class PieChart extends ChartBase {
     const onUpdate = () => { this.render(); this._rebuildEditor(); this._notifyEditorChange(); };
     const onSlide = () => { this.render(); this._notifyEditorChange(); };
 
-    // Chart section: plot size, background
+    // Chart section: plot size, background, frame
     inner.appendChild(edChartSection(cfg, onSlide, (changes) => {
       Object.assign(cfg, changes);
       onSlide();
-    }, (ev, color, cb) => openColorPicker(ev, color, cb), tBase, this.locale));
+    }, openColorPicker, tBase, this.locale));
 
     // Title
     inner.appendChild(edTitleSection(cfg, onSlide, tBase,

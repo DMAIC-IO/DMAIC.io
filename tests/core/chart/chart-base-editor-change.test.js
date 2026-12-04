@@ -144,7 +144,7 @@ suite('ChartBase — editor changes reach _onEditorChange', () => {
       'title', 'showTitle', 'xLabel', 'yLabel', 'showXLabel', 'showYLabel',
       'showLegend', 'titleSize', 'titleColor', 'labelSize', 'xLabelSize', 'yLabelSize',
       'xLabelColor', 'yLabelColor', 'tickSize', 'tickColor', 'legendSize', 'showXTicks', 'showYTicks',
-      'showXGrid', 'showYGrid', 'bgColor', 'refLines', 'refAreas', 'axisRange',
+      'showXGrid', 'showYGrid', 'bgColor', 'frameStyle', 'frameColor', 'frameWidth', 'refLines', 'refAreas', 'axisRange',
       'axisFormat', 'chartWidth', 'chartHeight', 'sizeExportOnly', 'legendOrder', 'legendHidden',
     ]);
   });

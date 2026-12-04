@@ -84,7 +84,7 @@ export default class ChartBase {
   static editorKeys = [
     'title', 'showTitle', 'xLabel', 'yLabel', 'showXLabel', 'showYLabel',
     'showLegend', 'titleSize', 'titleColor', 'labelSize', 'xLabelSize', 'yLabelSize', 'xLabelColor', 'yLabelColor', 'tickSize', 'tickColor', 'legendSize', 'showXTicks', 'showYTicks',
-    'showXGrid', 'showYGrid', 'bgColor', 'refLines', 'refAreas', 'axisRange', 'axisFormat',
+    'showXGrid', 'showYGrid', 'bgColor', 'frameStyle', 'frameColor', 'frameWidth', 'refLines', 'refAreas', 'axisRange', 'axisFormat',
     'chartWidth', 'chartHeight', 'sizeExportOnly', 'legendOrder', 'legendHidden',
   ];
 
@@ -358,11 +358,11 @@ export default class ChartBase {
     const onEdit = (key, value) => this._onLabelEdit?.(key, value);
     const auto = this._autoLabels || {};
 
-    // Chart section: plot size (screen + export, or export only), background
+    // Chart section: plot size (screen + export, or export only), background, frame
     inner.appendChild(edChartSection(cfg, onChange, (changes) => {
       Object.assign(cfg, changes);
       onChange();
-    }, (e, color, cb) => openColorPicker(e, color, cb), t, this.locale));
+    }, openColorPicker, t, this.locale));
 
     // Title section
     inner.appendChild(edTitleSection(cfg, onChange, t, onEdit, auto, { fontSize: true }));
@@ -1643,6 +1643,26 @@ export default class ChartBase {
   // ── Render ───────────────────────────────────────────────────────
 
   /**
+   * Frame around the whole chart (chart editor, section "Chart"): drawn behind
+   * the content and completely inside the chart area, so no edge is cut off.
+   * @protected
+   * @param {SVGSVGElement} svg
+   * @param {{ w: number, h: number }} size
+   */
+  _drawFrame(svg, size) {
+    const { frameStyle, frameColor, frameWidth } = this.config;
+    if (!frameStyle || frameStyle === 'none') return;
+    const width = frameWidth || 1;
+    const dash = dashArray(frameStyle, width);
+    svgEl('rect', {
+      x: width / 2, y: width / 2, width: Math.max(0, size.w - width), height: Math.max(0, size.h - width),
+      fill: 'none', stroke: resolveColor(frameColor || 'var(--color-border-primary)'), 'stroke-width': width,
+      ...(dash === 'none' ? {} : { 'stroke-dasharray': dash }),
+      'pointer-events': 'none', 'data-part': 'chart-frame',
+    }, svg);
+  }
+
+  /**
    * Full re-render. Called on config change, resize, zoom, pan, theme change.
    */
   render() {
@@ -1672,6 +1692,7 @@ export default class ChartBase {
     // Embed style for font-family (survives export)
     const styleEl = svgEl('style', {}, svg);
     styleEl.textContent = `text { font-family: ${FONT_MAIN}; } .tick-label { font-family: ${FONT_MONO}; }`;
+    this._drawFrame(svg, size);
 
     // Measure legend width dynamically (all series incl. hidden, so toggling
     // visibility doesn't change the plot width).

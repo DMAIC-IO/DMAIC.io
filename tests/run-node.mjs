@@ -88,6 +88,7 @@ const SKIP = new Set([
   'core/chart/chart-editor-title-section.test.js',
   'core/chart/chart-series-style-picker.test.js',
   'core/chart/chart-fixed-size.test.js',
+  'core/chart/chart-frame.test.js',
   'core/chart/chart-legend-order.test.js',
   'core/chart/chart-module-ref-lines.test.js',
   'core/chart/chart-title-center.test.js',

@@ -842,14 +842,14 @@ function edTickStyleRow(config, onUpdate, t, pick) {
 /**
  * Build the chart section (first in the editor): the plot size — width and
  * height in px side by side in one row (100–4000, empty = auto) — the
- * "export only" checkbox and the background colour. A typed size is rounded
- * and clamped, and the input shows the stored value afterwards; invalid text
+ * "export only" checkbox, the background colour and the frame around the
+ * whole chart (`edFrameRow`). A typed size is rounded and clamped, and the input shows the stored value afterwards; invalid text
  * is marked and changes nothing.
  *
- * @param {{ chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, bgColor?: string|null }} config - Mutated in-place
- * @param {function} onChange - Called after a size edit
+ * @param {{ chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, bgColor?: string|null, frameStyle?: string, frameColor?: string, frameWidth?: number }} config - Mutated in-place
+ * @param {function} onChange - Called after a size or frame edit
  * @param {function(Object): void} onBgChange - Called with `{ bgColor }` after a colour pick
- * @param {function} onOpenColorPicker - (event, currentColor, callback)
+ * @param {function} onOpenColorPicker - (event, currentColor, callback, opts), see openColorPicker
  * @param {function} t - Translator for `chart.editor.*` keys
  * @param {string} [lang] - app language of the number fields
  * @returns {HTMLElement}
@@ -900,8 +900,68 @@ export function edChartSection(config, onChange, onBgChange, onOpenColorPicker, 
       onBgChange({ bgColor: c });
     });
   });
-  sec.appendChild(el);
+  sec.append(el, edFrameRow(config, onChange, onOpenColorPicker, t));
   return sec;
+}
+
+/**
+ * Build the frame row of the chart section: a swatch whose colour picker holds
+ * the frame's colour, line style and width. Choosing a colour or width while
+ * there is no frame turns on a solid one; "Automatic" drops both again.
+ * @param {{ frameStyle?: string, frameColor?: string, frameWidth?: number }} config - Mutated in-place
+ * @param {function} onChange
+ * @param {function} pick - see openColorPicker
+ * @param {function} t
+ * @returns {HTMLElement}
+ */
+function edFrameRow(config, onChange, pick, t) {
+  const row = document.createElement('div');
+  row.className = 'dmike-chart-ed-color-pair';
+  const lbl = document.createElement('label');
+  lbl.textContent = t('chartFrame');
+  const swatch = document.createElement('button');
+  swatch.type = 'button';
+  swatch.className = 'dmike-chart-ed-color-swatch';
+  swatch.dataset.key = 'chartFrame';
+  swatch.title = t('chartFrame');
+  swatch.setAttribute('aria-label', t('chartFrame'));
+  const paint = () => { swatch.style.background = config.frameColor || 'var(--color-border-primary)'; };
+  paint();
+
+  swatch.addEventListener('click', (e) => {
+    const styleRow = edSelectRow(t('lineStyle'), [
+      { value: 'none', label: t('frameNone') },
+      { value: 'solid', label: t('dashSolid') }, { value: 'dash', label: t('dashDash') },
+      { value: 'dot', label: t('dashDot') }, { value: 'longdash', label: t('dashLongdash') },
+    ], config.frameStyle || 'none', (v) => { config.frameStyle = v; onChange(); });
+    const select = styleRow.querySelector('select');
+    select.setAttribute('aria-label', t('lineStyle'));
+    const set = (key, value) => {
+      config[key] = value;
+      if (!config.frameStyle || config.frameStyle === 'none') {
+        config.frameStyle = 'solid';
+        select.value = 'solid';
+      }
+      paint();
+      onChange();
+    };
+    pick(e, config.frameColor || themeTextColor('--color-border-primary'), (c) => set('frameColor', c), {
+      content: [styleRow],
+      slider: { label: t('frameWidth'), value: config.frameWidth ?? 1, min: 0.5, max: 10, step: 0.5, onInput: (v) => set('frameWidth', v) },
+      auto: {
+        label: t('autoColor'),
+        onClick: () => {
+          delete config.frameColor;
+          delete config.frameWidth;
+          paint();
+          onChange();
+        },
+      },
+    });
+  });
+  lbl.addEventListener('click', () => swatch.click());
+  row.append(lbl, swatch);
+  return row;
 }
 
 /**
