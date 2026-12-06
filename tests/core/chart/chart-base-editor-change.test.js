@@ -206,3 +206,34 @@ suite('ChartBase — series editor colour', () => {
     m.host.remove();
   });
 });
+
+/** One series whose legend entry is its name. */
+class NamedSeries extends TwoSeries {
+  _getLegendItems() { return [{ type: 'rect', color: 'red', label: this.config.s.name }]; }
+}
+
+suite('ChartBase — series rename updates the legend order list', () => {
+  test('the order list shows the new name at once, the name field stays', () => {
+    const host = document.createElement('div');
+    host.style.width = '700px';
+    host.style.height = '400px';
+    document.body.appendChild(host);
+    const chart = new NamedSeries(host, { s: { name: 'A', visible: true } }, { language: 'de' });
+    try {
+      chart.render();
+      chart._editorOpen = true;
+      chart._buildEditor();
+      const inner = chart._editorInner;
+      const labels = () => [...inner.querySelectorAll('[data-ed-section="legendOrder"] .dmike-chart-ed-legend-label')]
+        .map((el) => el.textContent);
+      assertDeepEqual(labels(), ['A']);
+      const inp = inner.querySelector('.dmike-chart-ed-series-header input');
+      inp.value = 'Renamed';
+      inp.dispatchEvent(new Event('change'));
+      assertDeepEqual(labels(), ['Renamed']);
+      assertTrue(inp.isConnected, 'editor rows kept (Tab moves on)');
+    } finally {
+      chart.destroy(); host.remove();
+    }
+  });
+});

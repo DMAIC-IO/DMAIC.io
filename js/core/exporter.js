@@ -145,6 +145,38 @@ export function fontFaces() {
 const DEFAULT_IO = { downloadFile, downloadBlob, ensureXLSX, svgStringToPngBlob, fontFaces };
 
 /**
+ * CSV-Datei aus Zeilen herunterladen: `toCsvText`, mit BOM, `text/csv`.
+ * Auch für Exporte außerhalb von `runExport` (Diagramm-Modebar).
+ * @param {(string|number|null|undefined)[][]} rows erste Zeile = Kopf
+ * @param {string} name Dateiname mit Endung
+ * @param {string} lang App-Sprache (`de` | `en`)
+ * @param {Pick<ExportIo, 'downloadFile'>} [io] Ein-/Ausgabe (Tests)
+ */
+export function writeCsv(rows, name, lang, io = DEFAULT_IO) {
+  io.downloadFile(toCsvText(rows, lang), name, 'text/csv;charset=utf-8');
+}
+
+/**
+ * Arbeitsmappe herunterladen: ein Blatt je Eintrag (Name über `sheetName`),
+ * Zeilen über `aoa_to_sheet`. SheetJS wird erst hier geladen.
+ * @param {Record<string, unknown[][]>} sheets Blattname → Zeilen
+ * @param {string} name Dateiname mit Endung
+ * @param {Pick<ExportIo, 'ensureXLSX'>} [io] Ein-/Ausgabe (Tests)
+ * @returns {Promise<boolean>} false, wenn SheetJS nicht lud (schon gemeldet
+ *   von core/chunks.js) — dann keine Datei
+ */
+export async function writeWorkbook(sheets, name, io = DEFAULT_IO) {
+  let XLSX;
+  try { XLSX = await io.ensureXLSX(); } catch { return false; }
+  const wb = XLSX.utils.book_new();
+  for (const [sheet, rows] of Object.entries(sheets)) {
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), sheetName(sheet));
+  }
+  XLSX.writeFile(wb, name);
+  return true;
+}
+
+/**
  * Eine Datei aus den Mappern eines Moduls bauen und herunterladen. Wirft
  * nie: Erfolg und Fehler gehen per `ui.notify`. Liefert `table()`, `tables()`,
  * `tree()` oder `image()` `null`, gibt es nichts zu exportieren: keine Datei,
@@ -166,7 +198,7 @@ export async function runExport(ui, fmt, io = DEFAULT_IO) {
     if (fmt === 'csv') {
       const rows = await call('table');
       if (rows === null) return; // nichts zu exportieren: keine Datei, keine Meldung
-      io.downloadFile(toCsvText(rows, i18n.getLanguage()), name, 'text/csv;charset=utf-8');
+      writeCsv(rows, name, i18n.getLanguage(), io);
     } else if (fmt === 'json') {
       const tree = await call('tree');
       if (tree === null) return;
@@ -182,13 +214,7 @@ export async function runExport(ui, fmt, io = DEFAULT_IO) {
         if (rows === null) return;
         sheets = { [i18n.t(`modules.${moduleId}.name`)]: rows };
       }
-      let XLSX;
-      try { XLSX = await io.ensureXLSX(); } catch { return; } // Ladefehler hat core/chunks.js schon gemeldet
-      const wb = XLSX.utils.book_new();
-      for (const [sheet, rows] of Object.entries(sheets)) {
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), sheetName(sheet));
-      }
-      XLSX.writeFile(wb, name);
+      if (!(await writeWorkbook(sheets, name, io))) return; // Ladefehler hat core/chunks.js schon gemeldet
     } else if (fmt === 'svg') {
       const svg = await call('image');
       if (svg == null) return; // nichts zu zeichnen: keine Datei, keine Meldung

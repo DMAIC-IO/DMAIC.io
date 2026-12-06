@@ -19,9 +19,8 @@ import {
   edColorSwatch, edVisToggle, paintSeriesSwatch,
   markerSymbolOptions, normalizeChartSize,
 } from './chart-editor.js';
-import { ensureXLSX as _ensureXLSX } from '../export-utils.js';
+import { writeCsv, writeWorkbook } from '../exporter.js';
 import { icon } from '../icon.js';
-import { formatNumber } from '../number-format.js';
 import { h } from '../dom.js';
 import { debounce } from '../debounce.js';
 import { rgbLuminance } from './color-schemes.js';
@@ -510,9 +509,10 @@ export default class ChartBase {
 
         const nameInp = document.createElement('input');
         nameInp.value = d.getName();
+        // The legend order list shows the name: refresh it, keep the rows.
         nameInp.addEventListener('change', () => {
           d.setName(nameInp.value);
-          onChange();
+          onLegendChange();
         });
 
         const eyeBtn = edVisToggle(d.isVisible(), () => {
@@ -2468,47 +2468,27 @@ export default class ChartBase {
   }
 
   /**
-   * Export chart data as CSV file download.
+   * Export chart data as CSV file download — same text as every other CSV
+   * export (`writeCsv` in core/exporter.js: `sep=;`, quoted texts, numbers
+   * in the chart's language, BOM).
+   * @param {object} [io] download functions (tests)
    */
-  exportCSV() {
+  exportCSV(io) {
     const { headers, rows } = this._getExportData();
     if (headers.length === 0) return;
-
-    const escapeCSV = (v) => {
-      if (v == null) return '';
-      const s = typeof v === 'number' ? formatNumber(v, this.locale, { profile: 'input' }) : String(v);
-      if (s.includes(';') || s.includes('"') || s.includes('\n')) {
-        return `"${  s.replace(/"/g, '""')  }"`;
-      }
-      return s;
-    };
-
-    const lines = ['sep=;', headers.map(escapeCSV).join(';')];
-    for (const row of rows) {
-      lines.push(row.map(escapeCSV).join(';'));
-    }
-    const blob = new Blob([`\ufeff${  lines.join('\n')}`], { type: 'text/csv;charset=utf-8' });
-    const a = document.createElement('a');
-    a.download = `${this._getFileName()  }.csv`;
-    a.href = URL.createObjectURL(blob);
-    a.click();
-    URL.revokeObjectURL(a.href);
+    writeCsv([headers, ...rows], `${this._getFileName()}.csv`, this.locale, io);
   }
 
   /**
-   * Export chart data as XLSX file download. Lazy-loads SheetJS on first call.
+   * Export chart data as XLSX file download, one sheet "Data" (`writeWorkbook`
+   * in core/exporter.js). SheetJS loads only when there is data.
+   * @param {object} [io] download functions (tests)
+   * @returns {Promise<void>}
    */
-  async exportXLSX() {
-    const XLSX = await _ensureXLSX();
-
+  async exportXLSX(io) {
     const { headers, rows } = this._getExportData();
     if (headers.length === 0) return;
-
-    const wb = XLSX.utils.book_new();
-    const aoa = [headers, ...rows];
-    const ws = XLSX.utils.aoa_to_sheet(aoa);
-    XLSX.utils.book_append_sheet(wb, ws, 'Data');
-    XLSX.writeFile(wb, `${this._getFileName()  }.xlsx`);
+    await writeWorkbook({ Data: [headers, ...rows] }, `${this._getFileName()}.xlsx`, io);
   }
 
   // ── Popout ──────────────────────────────────────────────────────

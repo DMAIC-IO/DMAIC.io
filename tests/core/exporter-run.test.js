@@ -3,7 +3,7 @@
  * Fehlerpfad. Ein-/Ausgabe über einen Ersatz für io — kein echter Download.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../test-utils.js';
-import { runExport } from '../../js/core/exporter.js';
+import { runExport, writeCsv, writeWorkbook } from '../../js/core/exporter.js';
 
 /** Fake-Umgebung; `log` hält jede Aktion in Reihenfolge. */
 function setup(exportsDef, { failRaster = false, failXlsx = false, lang = 'en' } = {}) {
@@ -200,6 +200,27 @@ suite('runExport', () => {
     const orig = console.error; console.error = () => {};
     try { await runExport(ui, 'json', io); } finally { console.error = orig; }
     assertDeepEqual(log, [['notify', 'export.failed|{"format":"JSON"}', 'error']]);
+    assertDeepEqual(Object.keys(files), []);
+  });
+});
+
+suite('writeCsv / writeWorkbook', () => {
+  test('writeCsv: toCsvText in the given language, download with BOM', async () => {
+    const { io, files } = setup({});
+    writeCsv([['a', 1.5], [null]], 'x.csv', 'de', io);
+    assertEqual(files['x.csv'].content, 'sep=;\n"a";1,5\n""\n');
+    assertEqual(files['x.csv'].mime, 'text/csv;charset=utf-8');
+  });
+
+  test('writeWorkbook: one sheet per entry, names cleaned; true when written', async () => {
+    const { io, files } = setup({});
+    assertEqual(await writeWorkbook({ 'A:B': [['x']], Data: [[1]] }, 'x.xlsx', io), true);
+    assertDeepEqual(files['x.xlsx'].sheets, [['AB', [['x']]], ['Data', [[1]]]]);
+  });
+
+  test('writeWorkbook: a load error of SheetJS ends silently with false', async () => {
+    const { io, files } = setup({}, { failXlsx: true });
+    assertEqual(await writeWorkbook({ Data: [[1]] }, 'x.xlsx', io), false);
     assertDeepEqual(Object.keys(files), []);
   });
 });
