@@ -174,5 +174,9 @@
   "2.5.1": {
     "de": "Aufgeräumter Stil-Editor für Datenreihen, Korrekturen in Diagrammen",
     "en": "Tidier style editor for data series, fixes in charts"
+  },
+  "2.5.2": {
+    "de": "Tab im Diagramm-Editor, Bedienelemente im Dunkelmodus, einheitliche Diagramm-Exporte",
+    "en": "Tab in the chart editor, controls in dark mode, consistent chart exports"
   }
 }

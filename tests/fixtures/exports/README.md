@@ -214,3 +214,7 @@ Die v2.5.1-Fixture ist die v2.5.0-Fixture mit auf 2.5.1 gesetzten
 Versionsfeldern. 2.5.1 ergänzt in den Diagramm-Einstellungen von
 `gage-run-chart`, `multi-vari`, `msa-typ2` und `msa-typ5` das optionale Feld
 `seriesStyles`; kein Migrationsschritt.
+
+Die v2.5.2-Fixture ist die v2.5.1-Fixture mit auf 2.5.2 gesetzten
+Versionsfeldern. 2.5.2 ändert nur Bedienung, Darstellung und Tests; das
+Exportformat bleibt gleich, kein Migrationsschritt.
