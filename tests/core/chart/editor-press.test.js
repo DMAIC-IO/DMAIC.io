@@ -61,8 +61,22 @@ suite('chart editor — press on an editor element', () => {
   test('without a press the editor is rebuilt at once', () => {
     const m = mount();
     const eye = m.eye();
-    edit(m, '5')();
+    // The direction still rebuilds the editor; the value field no longer does
+    // (it keeps the editor so Tab can move on, see the next test).
+    const sel = m.select();
+    sel.value = 'h';
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+    assertEqual(m.chart.config.refLines[0].dir, 'h');
     assertTrue(!eye.isConnected);
+    m.done();
+  });
+
+  test('a committed value keeps the editor, so Tab reaches the next control', () => {
+    const m = mount();
+    const eye = m.eye();
+    edit(m, '5')();
+    assertEqual(m.chart.config.refLines[0].value, 5);
+    assertTrue(eye.isConnected);
     m.done();
   });
 
