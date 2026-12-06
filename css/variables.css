@@ -6,6 +6,9 @@
 
 /* ===== Light Theme (default) ===== */
 :root {
+  /* Native controls (selects, date/time fields, scrollbars) follow the theme */
+  color-scheme: light;
+
   /* Layout dimensions */
   --header-height: 48px;
   --sidebar-width: 240px;
@@ -332,6 +335,8 @@
 
 /* ===== Dark Theme ===== */
 [data-theme="dark"] {
+  color-scheme: dark;
+
   --color-bg-primary: #1c1c1e;
   --color-bg-secondary: #2c2c2e;
   --color-bg-tertiary: #3a3a3c;
