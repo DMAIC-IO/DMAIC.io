@@ -548,7 +548,8 @@ export default class ScatterChart extends ChartBase {
     const build = () => edFillsSection(cfg.fills, cfg.series || [], {
       problemOf: (fill) => this._fillProblem(fill),
       onUpdate,
-      onChange,
+      // Name and x range decide the legend entry of an area.
+      onChange: () => { onChange(); this._refreshLegendSection(); },
       onOpenColorPicker: openColorPicker,
     }, t, (key) => this._ts(`fill.${key}`), this._numberField());
     let section = build();

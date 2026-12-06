@@ -368,10 +368,11 @@ export default class ChartBase {
     inner.appendChild(edTitleSection(cfg, onChange, t, onEdit, auto, { fontSize: true }));
 
     // Legend: show toggle and entry order
-    const hasLegend = this._getLegendItems().length > 0 || this._allRefLines().length > 0 || this._allRefAreas().length > 0;
-    if (hasLegend) {
+    const legendSection = () => {
+      const hasLegend = this._getLegendItems().length > 0 || this._allRefLines().length > 0 || this._allRefAreas().length > 0;
+      if (!hasLegend) return document.createComment('legend');
       const show = cfg.showLegend !== false;
-      inner.appendChild(edLegendSection({
+      return edLegendSection({
         show,
         entries: show ? this._legendEntries() : [],
         onToggle: (v) => {
@@ -396,8 +397,23 @@ export default class ChartBase {
         // onChange re-renders without rebuilding the editor (slider drag).
         size: cfg.legendSize,
         onSize: (v) => { cfg.legendSize = v; onChange(); },
-      }, t));
-    }
+      }, t);
+    };
+    let legend = legendSection();
+    inner.appendChild(legend);
+    // The order list shows names and drawn items: after an edit of those,
+    // only this section is rebuilt (see `_refreshLegendSection`).
+    this._refreshLegend = () => {
+      const next = legendSection();
+      legend.replaceWith(next);
+      legend = next;
+    };
+    // Re-render after an edit of a name or a value that keeps the editor's
+    // rows: a rebuild would take away the field the Tab key moves to.
+    const onLegendChange = () => {
+      onChange();
+      this._refreshLegendSection();
+    };
 
     // Axis titles with their eyes and font size
     inner.appendChild(edAxisLabelSection(cfg, onChange, t, onEdit, auto, { fontSize: true }));
@@ -441,12 +457,14 @@ export default class ChartBase {
     // Reference lines
     inner.appendChild(edRefLinesSection(cfg.refLines, {
       onUpdate,
+      onChange: onLegendChange,
       onOpenColorPicker: (e, color, cb, opts) => openColorPicker(e, color, cb, opts),
     }, t, this.locale));
 
     // Reference areas
     inner.appendChild(edRefAreasSection(cfg.refAreas, {
       onUpdate,
+      onChange: onLegendChange,
       onOpenColorPicker: (e, color, cb, opts) => openColorPicker(e, color, cb, opts),
     }, t, this.locale));
 
@@ -534,6 +552,16 @@ export default class ChartBase {
    */
   _rebuildEditor() {
     if (!this.holdDuringEditorPress(this._refreshHeldEditor)) this._buildEditor();
+  }
+
+  /**
+   * Rebuild only the legend section of the open editor, in place. For edits
+   * that keep the other rows but change a legend entry (a name, the value
+   * of an unnamed reference line, whether a filled area is drawn).
+   * @protected
+   */
+  _refreshLegendSection() {
+    this._refreshLegend?.();
   }
 
   /**

@@ -1168,9 +1168,12 @@ function axisFormatRows(config, onChange, t, caps) {
  * item in the chart (`item.hidden`) and the delete button. `pickerOpts`
  * builds extra picker options on each open (e.g. the line style select),
  * which makes the colour picker a style picker.
+ * The name reports through `callbacks.onChange` when given: it changes no
+ * editor row, and a rebuild would take away the control the Tab key moves to.
  * @param {{ color: string, label?: string, hidden?: boolean }} item - Mutated in-place
  * @param {function} onDelete
- * @param {{ onUpdate: function, onOpenColorPicker: function }} callbacks
+ * @param {{ onUpdate: function, onChange?: function, onOpenColorPicker: function }} callbacks
+ *   `onUpdate` rebuilds the editor, `onChange` keeps its elements
  * @param {function} t
  * @param {() => Object} [pickerOpts]
  * @returns {HTMLElement}
@@ -1190,7 +1193,7 @@ export function edRefItemHeader(item, onDelete, callbacks, t, pickerOpts) {
   nameInp.value = item.label || '';
   nameInp.placeholder = t('label');
   nameInp.setAttribute('aria-label', t('label'));
-  nameInp.addEventListener('change', () => { item.label = nameInp.value; callbacks.onUpdate(); });
+  nameInp.addEventListener('change', () => { item.label = nameInp.value; (callbacks.onChange ?? callbacks.onUpdate)(); });
   const eye = edVisToggle(!item.hidden, () => {
     if (item.hidden) delete item.hidden; else item.hidden = true;
     setVisToggle(eye, !item.hidden);
@@ -1208,12 +1211,15 @@ export function edRefItemHeader(item, onDelete, callbacks, t, pickerOpts) {
 /**
  * Build reference lines section with add/remove/edit.
  * @param {Array} refLines
- * @param {Object} callbacks - { onUpdate, onOpenColorPicker }
+ * @param {Object} callbacks - { onUpdate, onChange?, onOpenColorPicker }; name and
+ *   value report through `onChange` when given (see edRefItemHeader)
  * @param {function} t
  * @param {string} [lang] - app language of the number fields
  * @returns {HTMLElement}
  */
 export function edRefLinesSection(refLines, callbacks, t, lang = 'en') {
+  // Name and number fields keep the editor's elements (see edRefItemHeader).
+  const keep = () => (callbacks.onChange ?? callbacks.onUpdate)();
   const field = { lang, hint: t('numberInvalid') };
   const sec = edSection(t('refLines'));
   sec.dataset.edSection = 'refLines';
@@ -1245,7 +1251,7 @@ export function edRefLinesSection(refLines, callbacks, t, lang = 'en') {
         { value: 'v', label: `X (${t('vertical')})` },
         { value: 'h', label: `Y (${t('horizontal')})` },
       ], line.dir, (v) => { line.dir = v; callbacks.onUpdate(); }),
-      edInlineNum(t('value'), line.value, (v) => { line.value = v; callbacks.onUpdate(); }, field),
+      edInlineNum(t('value'), line.value, (v) => { line.value = v; keep(); }, field),
     ));
 
     item.appendChild(editor);
@@ -1364,12 +1370,15 @@ export function edMarkerSection(title, a, t, opts = {}) {
 /**
  * Build reference areas section with add/remove/edit.
  * @param {Array} refAreas
- * @param {Object} callbacks - { onUpdate, onOpenColorPicker }
+ * @param {Object} callbacks - { onUpdate, onChange?, onOpenColorPicker }; name and
+ *   limits report through `onChange` when given (see edRefItemHeader)
  * @param {function} t
  * @param {string} [lang] - app language of the number fields
  * @returns {HTMLElement}
  */
 export function edRefAreasSection(refAreas, callbacks, t, lang = 'en') {
+  // Name and number fields keep the editor's elements (see edRefItemHeader).
+  const keep = () => (callbacks.onChange ?? callbacks.onUpdate)();
   const field = { lang, hint: t('numberInvalid') };
   const sec = edSection(t('refAreas'));
   sec.dataset.edSection = 'refAreas';
@@ -1390,8 +1399,8 @@ export function edRefAreasSection(refAreas, callbacks, t, lang = 'en') {
       { value: 'y', label: `Y (${t('horizontal')})` },
     ], area.dir, (v) => { area.dir = v; callbacks.onUpdate(); }));
     editor.appendChild(edPairRow(
-      edInlineNum(t('rangeMin'), area.min, (v) => { area.min = v; callbacks.onUpdate(); }, field),
-      edInlineNum(t('rangeMax'), area.max, (v) => { area.max = v; callbacks.onUpdate(); }, field),
+      edInlineNum(t('rangeMin'), area.min, (v) => { area.min = v; keep(); }, field),
+      edInlineNum(t('rangeMax'), area.max, (v) => { area.max = v; keep(); }, field),
     ));
 
     item.appendChild(editor);

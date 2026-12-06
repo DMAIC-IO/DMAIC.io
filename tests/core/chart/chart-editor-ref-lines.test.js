@@ -122,4 +122,24 @@ suite('chart editor — reference lines', () => {
     assertEqual(area.label, 'Neu');
     assertEqual(updates(), 2);
   });
+
+  test('with onChange, name and number fields keep the editor (Tab moves on)', () => {
+    const line = { dir: 'v', value: 1, label: '', color: 'red', dash: 'dash' };
+    const area = { dir: 'x', min: 1, max: 2, label: '', color: 'red' };
+    let updates = 0;
+    let changes = 0;
+    const callbacks = { onUpdate: () => updates++, onChange: () => changes++, onOpenColorPicker: () => {} };
+    const edit = (inp, value) => { inp.value = value; inp.dispatchEvent(new Event('change')); };
+    const lines = edRefLinesSection([line], callbacks, t);
+    edit(lines.querySelector('.dmike-chart-ed-ref-header input'), 'LSL');
+    edit(lines.querySelector('input.dmike-chart-ed-num'), '3');
+    const areas = edRefAreasSection([area], callbacks, t);
+    edit(areas.querySelector('.dmike-chart-ed-ref-header input'), 'Zone');
+    const [min, max] = areas.querySelectorAll('input.dmike-chart-ed-num');
+    edit(min, '4');
+    edit(max, '6');
+    assertEqual(`${line.label} ${line.value} ${area.label} ${area.min} ${area.max}`, 'LSL 3 Zone 4 6');
+    assertEqual(changes, 5);
+    assertEqual(updates, 0);
+  });
 });
