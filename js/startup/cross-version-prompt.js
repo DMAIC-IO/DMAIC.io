@@ -7,20 +7,16 @@ import { createStartup } from '../core/create-startup.js';
 import { findOtherVersions, importFromVersion } from '../core/cross-version-import.js';
 import { buildCrossVersionImportDialog } from '../dialogs/cross-version-import/cross-version-import.js';
 import { importErrorText } from '../core/import-file.js';
-import { readItem, writeItem } from '../core/storage/local-store.js';
+import { writeItem } from '../core/storage/local-store.js';
+import { CROSS_VERSION_DISMISSED_KEY, shouldOfferCrossVersionImport } from './cross-version-guard.js';
 import { VERSION } from '../core/version.js';
 
-export const CROSS_VERSION_DISMISSED_KEY =
-  `dmike_v${VERSION.split('.').slice(0, 2).join('.')}_crossVersionPromptDismissed`;
+export { CROSS_VERSION_DISMISSED_KEY };
 
 export default createStartup({
   id: 'cross-version-prompt',
 
-  shouldRun({ stateManager }) {
-    if (findOtherVersions().length === 0) return false;
-    if (readItem(CROSS_VERSION_DISMISSED_KEY) === '1') return false;
-    return _isFreshInstall(stateManager);
-  },
+  shouldRun: shouldOfferCrossVersionImport,
 
   run({ stateManager, dialog, notify, i18n, eventBus }) {
     const others = findOtherVersions();
@@ -69,10 +65,3 @@ export default createStartup({
     });
   },
 });
-
-function _isFreshInstall(stateManager) {
-  const projects = stateManager.getProjects();
-  if (projects.length !== 1) return false;
-  const phases = stateManager.get('phases') || {};
-  return Object.values(phases).every(arr => !arr || arr.length === 0);
-}

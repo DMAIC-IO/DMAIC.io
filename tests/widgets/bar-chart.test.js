@@ -2,8 +2,9 @@
  * D.Mike — Widget bar-chart: Farbe je Balken (`groups[].colors`), wie sie die
  * Regression für die Quadratsummen braucht (Balken in der Farbe ihres
  * Kreisstücks).
+ * Schema checks (DOM-free) run in node: bar-chart-schema.test.js.
  */
-import { suite, test, assertDeepEqual, assertThrows, assertEqual } from '../test-utils.js';
+import { suite, test, assertDeepEqual, assertEqual } from '../test-utils.js';
 import { checkValue } from '../../js/core/model.js';
 import barChart from '../../js/widgets/bar-chart/schema.js';
 import BarChart from '../../js/core/chart/types/bar.js';
@@ -14,14 +15,6 @@ suite('bar-chart: colors je Balken', () => {
     groups: [{ name: 'SS', values: [3, 2, 1], colors: ['rgb(255, 0, 0)', 'rgb(0, 128, 0)', 'rgb(0, 0, 255)'] }],
     showLegend: false,
   };
-
-  test('Schema nimmt eine Liste von Farbtexten an', () => {
-    assertDeepEqual(checkValue(barChart.props.config, 'c', cfg), cfg);
-  });
-
-  test('Schema lehnt Nicht-Texte in colors ab', () => {
-    assertThrows(() => checkValue(barChart.props.config, 'c', { groups: [{ name: 'g', values: [1], colors: [1] }] }), /colors/);
-  });
 
   test('jeder Balken trägt seine Farbe; ohne Eintrag gilt color der Gruppe', () => {
     /** @param {object} config @returns {string[]} */

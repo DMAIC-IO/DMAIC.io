@@ -3,7 +3,7 @@
  */
 import { suite, test, assertEqual, assertDeepEqual } from '../test-utils.js';
 import { buildChartConfig } from '../../js/modules/chart-suggestion/domain/charts.js';
-import { WIDGETS } from '../../js/widgets/registry.js';
+import { WIDGET_SCHEMAS } from '../../js/widgets/schemas.js';
 import { checkValue } from '../../js/core/model.js';
 
 const L = {
@@ -21,7 +21,7 @@ const ramp = (n) => Array.from({ length: n }, (_, i) => 10 + ((i * 7) % 5) + i *
 /** Baut, prüft gegen das Widget-Schema und liefert das Ergebnis. */
 function built(type, cols) {
   const r = buildChartConfig(type, cols, L);
-  if (r) checkValue(WIDGETS[r.widget].schema.props.config, 'c', r.config);
+  if (r) checkValue(WIDGET_SCHEMAS[r.widget].props.config, 'c', r.config);
   return r;
 }
 

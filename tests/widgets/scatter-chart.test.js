@@ -2,30 +2,14 @@
  * D.Mike — Widget scatter-chart: Konfigurationsschlüssel xDec/yDec
  * (Nachkommastellen der Achsen, nicht editierbar) und ihre Wirkung auf die
  * gezeichneten Achsenbeschriftungen.
+ * Schema checks (DOM-free) run in node: scatter-chart-schema.test.js.
  */
-import { suite, test, assertDeepEqual, assertThrows, assertTrue } from '../test-utils.js';
+import { suite, test, assertTrue } from '../test-utils.js';
 import { checkValue } from '../../js/core/model.js';
 import scatterChart from '../../js/widgets/scatter-chart/schema.js';
 import ScatterChart from '../../js/core/chart/types/scatter.js';
 
 suite('scatter-chart: xDec/yDec', () => {
-  test('Schema nimmt ganze Zahlen ab 0 und null an', () => {
-    for (const cfg of [{ xDec: 0, yDec: 0 }, { xDec: 2, yDec: null }, {}]) {
-      assertDeepEqual(checkValue(scatterChart.props.config, 'c', cfg), cfg);
-    }
-  });
-
-  test('Schema lehnt negative und gebrochene Stellenzahlen ab', () => {
-    assertThrows(() => checkValue(scatterChart.props.config, 'c', { yDec: -1 }), /yDec/);
-    assertThrows(() => checkValue(scatterChart.props.config, 'c', { xDec: 1.5 }), /xDec/);
-  });
-
-  test('xDec/yDec sind nicht editierbar (die Altform speicherte sie nicht)', () => {
-    assertTrue(!scatterChart.editable.base.includes('xDec'));
-    assertTrue(!scatterChart.editable.base.includes('yDec'));
-    assertThrows(() => checkValue(scatterChart.edits(), 'e', { yDec: 0 }), /yDec/);
-  });
-
   test('yDec bestimmt die Stellen der y-Achse', () => {
     /** @param {number} yDec @returns {string[]} */
     const yLabels = (yDec) => {
@@ -58,15 +42,6 @@ suite('scatter-chart: connectLine.foreground', () => {
       { name: 'L', x: [1, 4], y: [1, 4], markerSize: 0, connectLine: { show: true, dash: 'solid', width: 2, color: 'red', foreground: true } },
     ],
   };
-
-  test('Schema nimmt foreground: true an', () => {
-    assertDeepEqual(checkValue(scatterChart.props.config, 'c', cfg), cfg);
-  });
-
-  test('Schema lehnt foreground als Nicht-Wahrheitswert ab', () => {
-    const bad = { series: [{ name: 'L', x: [1], y: [1], connectLine: { show: true, foreground: 'ja' } }] };
-    assertThrows(() => checkValue(scatterChart.props.config, 'c', bad), /foreground/);
-  });
 
   test('foreground: die Linie liegt im SVG nach den Punkten, ohne davor', () => {
     /** @param {boolean} foreground @returns {{ line: number, marker: number }} */

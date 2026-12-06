@@ -1,5 +1,5 @@
 import { suite, test, assertEqual } from '../test-utils.js';
-import { scenarioConfirmData } from '../../js/dialogs/scenario-confirm/scenario-confirm.js';
+import { scenarioConfirmData } from '../../js/dialogs/scenario-confirm/scenario-confirm-data.js';
 import { Model } from '../../js/dialogs/scenario-confirm/scenario-confirm-model.js';
 
 /**

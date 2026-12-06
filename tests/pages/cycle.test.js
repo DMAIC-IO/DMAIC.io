@@ -1,5 +1,5 @@
 import { suite, test, assertEqual } from '../test-utils.js';
-import { computeSwitchImpact } from '../../js/pages/cycle/cycle.js';
+import { computeSwitchImpact } from '../../js/pages/cycle/switch-impact.js';
 
 // Fake registry: id → def. project-charter maps to dmadv; triz only to eightd.
 const registry = {

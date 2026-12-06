@@ -1,5 +1,6 @@
 /**
- * Tests for js/startup/cross-version-prompt.js (shouldRun guard).
+ * Tests for js/startup/cross-version-guard.js — the shouldRun guard of
+ * js/startup/cross-version-prompt.js.
  *
  * findOtherVersions() reads sibling-version localStorage keys; in the test
  * environment none exist by default, so it returns [] in the clean env.
@@ -12,7 +13,7 @@
  * Full run() flow is covered by the cross-version E2E spec.
  */
 import { suite, test, assertEqual, assertTrue, afterEach } from '../test-utils.js';
-import crossVersionPrompt, { CROSS_VERSION_DISMISSED_KEY } from '../../js/startup/cross-version-prompt.js';
+import { CROSS_VERSION_DISMISSED_KEY, shouldOfferCrossVersionImport } from '../../js/startup/cross-version-guard.js';
 
 // A sibling-version key that makes findOtherVersions() return a non-empty list.
 const SIBLING_PROJECTS_KEY = 'dmike_v0.8_projects';
@@ -42,7 +43,7 @@ suite('startup/cross-version-prompt', () => {
 
   test('shouldRun is false when no other versions exist', () => {
     // Clean test env: findOtherVersions() finds no sibling-version storage.
-    assertEqual(crossVersionPrompt.shouldRun(makeCtx()), false);
+    assertEqual(shouldOfferCrossVersionImport(makeCtx()), false);
   });
 
   // ── sibling present → dismissed flag branch ──────────────────────────────────
@@ -52,14 +53,14 @@ suite('startup/cross-version-prompt', () => {
     localStorage.setItem(SIBLING_PROJECTS_KEY, SIBLING_PROJECTS_VAL);
     // Now set the dismissed flag — shouldRun must return false at the second guard.
     localStorage.setItem(CROSS_VERSION_DISMISSED_KEY, '1');
-    assertEqual(crossVersionPrompt.shouldRun(makeCtx()), false);
+    assertEqual(shouldOfferCrossVersionImport(makeCtx()), false);
   });
 
   test('shouldRun is true when others present, not dismissed, and fresh install (1 project, all phases empty)', () => {
     localStorage.setItem(SIBLING_PROJECTS_KEY, SIBLING_PROJECTS_VAL);
     // No dismissed flag, 1 project, phases all empty → fresh install.
     const ctx = makeCtx([{ id: 'p1' }], { define: [], measure: [] });
-    assertEqual(crossVersionPrompt.shouldRun(ctx), true);
+    assertEqual(shouldOfferCrossVersionImport(ctx), true);
   });
 
   // ── sibling present → fresh-install branch ───────────────────────────────────
@@ -68,17 +69,13 @@ suite('startup/cross-version-prompt', () => {
     localStorage.setItem(SIBLING_PROJECTS_KEY, SIBLING_PROJECTS_VAL);
     // Two projects → _isFreshInstall returns false.
     const ctx = makeCtx([{ id: 'p1' }, { id: 'p2' }], {});
-    assertEqual(crossVersionPrompt.shouldRun(ctx), false);
+    assertEqual(shouldOfferCrossVersionImport(ctx), false);
   });
 
   test('shouldRun is false when others present, not dismissed, but non-fresh (phase has instances)', () => {
     localStorage.setItem(SIBLING_PROJECTS_KEY, SIBLING_PROJECTS_VAL);
     // 1 project but define phase has a module instance → not fresh.
     const ctx = makeCtx([{ id: 'p1' }], { define: [{ id: 'inst-1', moduleId: 'sipoc' }] });
-    assertEqual(crossVersionPrompt.shouldRun(ctx), false);
-  });
-
-  test('id is cross-version-prompt', () => {
-    assertEqual(crossVersionPrompt.id, 'cross-version-prompt');
+    assertEqual(shouldOfferCrossVersionImport(ctx), false);
   });
 });

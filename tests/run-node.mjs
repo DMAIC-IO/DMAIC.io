@@ -134,7 +134,6 @@ const SKIP = new Set([
   'core/datagrid/grid-view.test.js',
   'core/context-language.test.js',
   'core/dom.test.js',
-  'core/exporter-run.test.js',
   'core/table-export-attach.test.js',
   'core/table-export-clipboard.test.js',
   'core/table-export-target-dialog.test.js',
@@ -162,7 +161,6 @@ const SKIP = new Set([
   'core/stats-panel.test.js',
   'core/state-manager-idb.test.js',
   'core/storage/local-adapter-idb.test.js',
-  'core/template-module-route.test.js',
   'core/template-module-descriptor.test.js',
   'core/interaction/announce.test.js',
   'core/interaction/auto-scroll.test.js',
@@ -190,13 +188,8 @@ const SKIP = new Set([
   'core/worksheet-pool.test.js',
   'core/worksheet-preload.test.js',
   'core/workspace-detached.test.js',
-  'dialogs/scenario-confirm-data.test.js',
   'modules/attribute-control-chart-view.test.js',
-  // Ziehen über js/widgets/registry.js das Widget datagrid (F1.14) und damit
-  // Alpine CSP herein, das beim Import MutationObserver anfasst. Laufen im
-  // Browser-Runner (tests/runner.html).
-  'modules/chart-suggestion-charts.test.js',
-  'modules/chart-suggestion-panels.test.js',
+  // Module views: mount the viewmodel with Alpine CSP and the real template.
   'modules/contour-plot/viewmodel.test.js',
   'modules/dashboard-tiles.test.js',
   'modules/dmaic-calendar-example.test.js',
@@ -294,12 +287,10 @@ const SKIP = new Set([
   'core/rich-text-directive.test.js',
   'modules/survey-runner-dom.test.js',
   'core/zeg-sheet-stack.test.js',
-  'pages/cycle.test.js',
   'pages/settings.test.js',
   'pages/tile-render.test.js',
   'pages/tile-settings-form.test.js',
   'pages/training.test.js',
-  'startup/cross-version-prompt.test.js',
   'startup/example-deeplink.test.js',
   'ui/column-picker-filter.test.js',
   'ui/column-picker-sync-value.test.js',

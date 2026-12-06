@@ -1,5 +1,7 @@
 import { suite, test, assertEqual, assertThrows } from '../test-utils.js';
-import { h, svg, s, templateKey, cloneTemplate } from '../../js/core/dom.js';
+import { h, svg, templateKey, cloneTemplate } from '../../js/core/dom.js';
+
+// s() (inline-CSS serializer) needs no DOM and runs in node: core/dom-style.test.js.
 
 suite('dom: h() builder', () => {
   test('creates element with tag', () => {
@@ -61,24 +63,6 @@ suite('dom: svg() builder', () => {
   test('null/undefined/false children skipped; arrays flattened', () => {
     const g = svg('g', null, null, false, [svg('a'), svg('b')], undefined);
     assertEqual(g.childNodes.length, 2, 'two element children');
-  });
-});
-
-suite('dom: s() inline-CSS serializer', () => {
-  test('camelCase → dash-case', () => {
-    assertEqual(s({ strokeWidth: 2 }), 'stroke-width:2', 'one prop');
-  });
-  test('multiple props joined with semicolons', () => {
-    assertEqual(s({ fill: 'red', strokeWidth: 1 }), 'fill:red;stroke-width:1', 'joined');
-  });
-  test('skips null and undefined values', () => {
-    assertEqual(s({ fill: 'red', stroke: null, opacity: undefined }), 'fill:red', 'skips nullish');
-  });
-  test('keeps already-dashed keys', () => {
-    assertEqual(s({ 'stroke-dasharray': '6 4' }), 'stroke-dasharray:6 4', 'dashed key kept');
-  });
-  test('empty object → empty string', () => {
-    assertEqual(s({}), '', 'empty');
   });
 });
 

@@ -1,5 +1,6 @@
 import Alpine from '@alpinejs/csp';
 import { cloneTemplate, templateKey } from './dom.js';
+import { shouldApplyRoute } from './route-gate.js';
 import { getModuleHelp, hasModuleHelp } from './help-registry.js';
 import { getModuleReferences, hasModuleReferences } from './references-registry.js';
 import { initialModel, loadModel } from './initial-model.js';
@@ -82,19 +83,6 @@ import { closeColorPickersIn } from './color-picker.js';
  *   image?: () => string|null|undefined|Promise<string|null|undefined>,
  *   document?: () => string|Promise<string> } & ThisType<Record<string, any> & ExportThis<M, S>>} ExportsDef
  */
-
-/**
- * Pure gate: returns true iff the given route store state belongs to the
- * specified module instance.  Used by createModule's generic onRouteChanged
- * wiring and exported for unit-testing without a live Alpine mount.
- *
- * @param {{ instanceId?: string, sub?: unknown } | null | undefined} store
- * @param {string} instanceId
- * @returns {boolean}
- */
-export function shouldApplyRoute(store, instanceId) {
-  return Boolean(store && store.instanceId === instanceId);
-}
 
 /**
  * Eigenschaften samt Gettern/Settern übertragen. Spread und

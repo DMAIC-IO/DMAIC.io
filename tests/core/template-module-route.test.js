@@ -1,11 +1,11 @@
 import { suite, test, assertEqual } from '../test-utils.js';
-import { shouldApplyRoute } from '../../js/core/template-module.js';
+import { shouldApplyRoute } from '../../js/core/route-gate.js';
 
 // Approach: pure-helper tests.
 //
 // A full Alpine mount is impractical in the headless unit harness (the
 // template-module.test.js sibling never mounts Alpine either).  Instead,
-// `shouldApplyRoute(store, instanceId)` is exported from template-module.js
+// `shouldApplyRoute(store, instanceId)` lives in core/route-gate.js (used by template-module.js)
 // as a side-effect-free predicate that encapsulates the correctness keystone
 // of the generic onRouteChanged wiring: only the currently-routed instance
 // reacts; all hidden sibling instances stay silent.

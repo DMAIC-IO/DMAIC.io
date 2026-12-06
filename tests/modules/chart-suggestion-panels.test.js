@@ -3,7 +3,7 @@
  */
 import { suite, test, assertEqual, assertDeepEqual } from '../test-utils.js';
 import { buildPreview } from '../../js/modules/chart-suggestion/domain/panels.js';
-import { WIDGETS } from '../../js/widgets/registry.js';
+import { WIDGET_SCHEMAS } from '../../js/widgets/schemas.js';
 import { CHART_COLORS } from '../../js/core/chart/chart-colors.js';
 import { checkValue } from '../../js/core/model.js';
 
@@ -22,9 +22,9 @@ const ramp = (n, k = 1) => Array.from({ length: n }, (_, i) => 10 + ((i * 7 * k)
 /** Baut die Vorschau und prüft jede Zelle gegen ihr Widget-Schema. */
 function built(type, cols) {
   const p = buildPreview(type, cols, L);
-  if (p.kind === 'single') checkValue(WIDGETS[p.widget].schema.props.config, 'c', p.config);
+  if (p.kind === 'single') checkValue(WIDGET_SCHEMAS[p.widget].props.config, 'c', p.config);
   if (p.kind === 'panels') {
-    for (const c of p.cells) if (c.widget) checkValue(WIDGETS[c.widget].schema.props.config, c.key, c.config);
+    for (const c of p.cells) if (c.widget) checkValue(WIDGET_SCHEMAS[c.widget].props.config, c.key, c.config);
     assertEqual(new Set(p.cells.map((c) => c.key)).size, p.cells.length, `${type} Schlüssel eindeutig`);
     assertDeepEqual(buildPreview(type, cols, L), p, `${type} deterministisch`);
   }
