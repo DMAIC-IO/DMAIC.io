@@ -409,7 +409,7 @@
               <div class="training-correlation__bar" x-show="hasLayer('sumsBar')"></div>
               <table class="training-values__stats training-correlation__stats">
                 <template x-for="row in rows()" :key="row.key">
-                  <tr><th><span class="context-help-anchor--overlay" :data-help-key="rowHelpKey(row.key)" x-text="row.label"></span></th><td :data-stat="row.key" x-text="cell(row.key)"></td></tr>
+                  <tr><th><span class="context-help-anchor--overlay" :data-help-key="rowHelpKey(row.key)" x-effect="renderLabel($el, row.label)"></span></th><td :data-stat="row.key" x-text="cell(row.key)"></td></tr>
                 </template>
               </table>
             </div>

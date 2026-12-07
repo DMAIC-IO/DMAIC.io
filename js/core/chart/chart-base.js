@@ -1905,6 +1905,14 @@ export default class ChartBase {
     const plotGroup = svgEl('g', { 'clip-path': `url(#${clipId})` }, svg);
     this._renderData(svg, plotGroup, xScale, yScale, xTick, yTick, pa, defs);
 
+    // Static reference line labels: unclipped, above the data, so a label is
+    // never cut off by the plot clip path nor hidden behind markers.
+    const refLabelGroup = svgEl('g', {}, svg);
+    this._allRefLines().forEach((line) => {
+      this._drawRefLineLabel(refLabelGroup, line, xScale, yScale, pa);
+    });
+    if (!refLabelGroup.hasChildNodes()) refLabelGroup.remove();
+
     // Highlight group (hover rings)
     this._highlightGroup = svgEl('g', { 'clip-path': `url(#${clipId})` }, svg);
 
@@ -2026,26 +2034,41 @@ export default class ChartBase {
     const da = dashArray(line.dash, line.width);
     if (da !== 'none') lineAttrs['stroke-dasharray'] = da;
     svgEl('line', lineAttrs, parent);
+  }
 
-    // Static label (e.g. for spec limits — always-visible USL/LSL/Target markers).
-    // Vertical lines: label above the top edge, centered on x. Horizontal lines:
-    // label inside the plot at the left edge, just above the line.
-    if (line.showLabel && line.label) {
-      const labelColor = resolveColor(line.color);
-      if (line.dir === 'h') {
-        svgEl('text', {
-          x: pa.x + 4, y: yScale(line.value) - 3,
-          'text-anchor': 'start', 'font-size': '10px', 'font-weight': '600',
-          fill: labelColor, 'pointer-events': 'none',
-        }, parent).textContent = line.label;
-      } else {
-        svgEl('text', {
-          x: xScale(line.value), y: pa.y - 4,
-          'text-anchor': 'middle', 'font-size': '10px', 'font-weight': '600',
-          fill: labelColor, 'pointer-events': 'none',
-        }, parent).textContent = line.label;
-      }
+  /**
+   * Static label of a reference line (showLabel: true), e.g. USL/LSL or x̄.
+   * Drawn inside the plot area so the plot clip never hides it: a vertical
+   * line gets its label at the top, beside the line (flipped to the left near
+   * the right edge); a horizontal line gets it at the left edge, above the
+   * line (below it near the top edge). A halo in the background colour keeps
+   * the text readable over grid lines and tinted areas.
+   * @private
+   */
+  _drawRefLineLabel(parent, line, xScale, yScale, pa) {
+    if (!line.showLabel || !line.label) return;
+    if (!this._isDrawable(line.value, line.dir === 'h' ? 'y' : 'x')) return;
+    const fontSize = 12;
+    const pad = 4;
+    let x, y, anchor;
+    if (line.dir === 'h') {
+      const ly = yScale(line.value);
+      x = pa.x + pad;
+      anchor = 'start';
+      y = ly - pad < pa.y + fontSize ? ly + fontSize + pad / 2 : ly - pad;
+    } else {
+      const lx = xScale(line.value);
+      const nearRight = lx > pa.x + pa.w * 0.75;
+      x = nearRight ? lx - pad : lx + pad;
+      anchor = nearRight ? 'end' : 'start';
+      y = pa.y + fontSize + pad / 2;
     }
+    svgEl('text', {
+      x, y, 'text-anchor': anchor, 'font-size': `${fontSize}px`, 'font-weight': '600',
+      fill: resolveColor(line.color), stroke: this.config.bgColor ? resolveColor(this.config.bgColor) : (getComputedStyle(document.documentElement).getPropertyValue('--color-bg-primary').trim() || '#ffffff'), 'stroke-width': 3,
+      'stroke-linejoin': 'round', 'paint-order': 'stroke', 'pointer-events': 'none',
+      'data-ref-static-label': line.dir === 'h' ? 'h' : 'v',
+    }, parent).textContent = line.label;
   }
 
   // ── Reference Areas ──────────────────────────────────────────────

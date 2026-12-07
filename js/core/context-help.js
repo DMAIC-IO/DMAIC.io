@@ -125,7 +125,10 @@ export function openContextHelp(button) {
     const title = document.createElement('div');
     title.className = 'context-help__panel-title';
     title.id = PANEL_TITLE_ID;
-    title.textContent = label;
+    // A rendered formula is shown as it is; anything else (a label may hold
+    // its input field) as plain text.
+    if (anchor.querySelector('.katex')) title.append(...anchorLabelNodes(anchor));
+    else title.textContent = label;
     panel.appendChild(title);
   }
   const body = document.createElement('div');
@@ -476,11 +479,25 @@ function augmentOne(anchor) {
  */
 function anchorLabel(anchor) {
   let text = '';
-  for (const node of anchor.childNodes) {
-    if (node.nodeType === 1 && node.classList?.contains('context-help__btn')) continue;
+  for (const node of anchorLabelNodes(anchor)) {
+    // A KaTeX formula carries its text three times (MathML, the LaTeX
+    // annotation, the visual HTML); only the MathML reads as plain text.
+    if (node.nodeType === 1) node.querySelectorAll('.katex-html, annotation').forEach((n) => n.remove());
     text += node.textContent ?? '';
   }
   return text.trim();
+}
+
+/**
+ * Copies of the anchor's label nodes without the injected button — the help
+ * panel title shows them as they are, rendered formulas included.
+ * @param {HTMLElement} anchor
+ * @returns {Node[]}
+ */
+function anchorLabelNodes(anchor) {
+  return [...anchor.childNodes]
+    .filter((node) => !(node.nodeType === 1 && node.classList?.contains('context-help__btn')))
+    .map((node) => node.cloneNode(true));
 }
 
 function handleMutations(records) {

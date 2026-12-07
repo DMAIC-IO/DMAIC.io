@@ -64,7 +64,7 @@ export default {
       {
         title: 'Die Mitte und vier Felder',
         blocks: [
-          { type: 'paragraph', content: 'Was heißt „groß“? Größer als der Durchschnitt. Blende die {{term:mittelwert|Mittelwerte}} ein: x̄ für die Körpergröße, ȳ für die Schuhgröße.' },
+          { type: 'paragraph', content: 'Was heißt „groß“? Größer als der Durchschnitt. Blende die {{term:mittelwert|Mittelwerte}} ein: $\\bar{x}$ für die Körpergröße, $\\bar{y}$ für die Schuhgröße.' },
           { type: 'paragraph', content: 'Die beiden Linien teilen das Bild in vier Felder. Die Tabelle zählt, wie viele Punkte in jedem Feld liegen.' },
           { type: 'simulation', widget: PLOT, params: params.quadrants },
           { type: 'insight', id: 'quadrants', revealAfterEachValue: { of: 'means', k: 1, min: 1 }, paragraphs: [
@@ -77,10 +77,10 @@ export default {
         title: 'Abweichungen',
         blocks: [
           { type: 'paragraph', content: 'Zählen allein reicht nicht: Ein Punkt knapp neben der Mitte zählt genauso wie einer weit draußen. Darum messen wir, wie weit jeder Punkt von der Mitte entfernt ist.' },
-          { type: 'paragraph', content: 'Wähle einen Punkt. Zwei Pfeile zeigen seine Abweichungen: waagrecht xᵢ − x̄, senkrecht yᵢ − ȳ. Die Tabelle nennt beide mit Vorzeichen. Wähle Punkte in verschiedenen Feldern.' },
+          { type: 'paragraph', content: 'Wähle einen Punkt. Zwei Pfeile zeigen seine Abweichungen: waagrecht $x_i - \\bar{x}$, senkrecht $y_i - \\bar{y}$. Die Tabelle nennt beide mit Vorzeichen. Wähle Punkte in verschiedenen Feldern.' },
           { type: 'simulation', widget: PLOT, params: params.deviations },
           { type: 'insight', id: 'signs', revealAfterEachValue: { of: 'quadrant', k: 3, min: 1 }, paragraphs: [
-            'Das Vorzeichen hängt am Feld: Rechts von x̄ ist xᵢ − x̄ positiv, links negativ. Über ȳ ist yᵢ − ȳ positiv, darunter negativ.',
+            'Das Vorzeichen hängt am Feld: Rechts von $\\bar{x}$ ist $x_i - \\bar{x}$ positiv, links negativ. Über $\\bar{y}$ ist $y_i - \\bar{y}$ positiv, darunter negativ.',
             'Oben rechts sind also beide Abweichungen positiv, unten links beide negativ. In den anderen beiden Feldern haben sie verschiedene Vorzeichen.',
           ] },
         ],
@@ -88,7 +88,7 @@ export default {
       {
         title: 'Das Produkt als Rechteck',
         blocks: [
-          { type: 'paragraph', content: 'Jetzt multiplizieren wir die beiden Abweichungen: (xᵢ − x̄)(yᵢ − ȳ). Im Bild ist das ein Rechteck zwischen dem Punkt und der Mitte – seine Fläche ist das Produkt.' },
+          { type: 'paragraph', content: 'Jetzt multiplizieren wir die beiden Abweichungen: $(x_i - \\bar{x})(y_i - \\bar{y})$. Im Bild ist das ein Rechteck zwischen dem Punkt und der Mitte – seine Fläche ist das Produkt.' },
           { type: 'paragraph', content: 'Haben beide Abweichungen dasselbe Vorzeichen, ist das Produkt positiv und das Rechteck grün. Sind die Vorzeichen verschieden, ist es negativ und rot. Auch die Punkte selbst tragen jetzt diese Farbe. Wähle einige Punkte, dann „alle zeigen“.' },
           { type: 'simulation', widget: PLOT, params: params.rects },
           { type: 'insight', id: 'rectangles', revealAfterEachValue: { of: 'showAll', k: 1, min: 1 }, paragraphs: [
@@ -105,9 +105,9 @@ export default {
           { type: 'paragraph', content: 'Grün ergibt etwa 420,98, Rot etwa −12,33. Zusammen sind das 408,65. Diese Summe aller Produkte schreibt man so:' },
           { type: 'definition', term: 'Summe der Produkte', formula: NUMERATOR },
           { type: 'paragraph', content: 'Sie wird der Zähler der Kennzahl, die wir suchen: positiv, wenn die Punkte von links unten nach rechts oben laufen, negativ, wenn sie fallen, und nahe null, wenn sich grüne und rote Rechtecke aufheben.' },
-          { type: 'paragraph', content: 'Teilt man die Summe durch n − 1, erhält man das mittlere Rechteck. Es heißt {{term:kovarianz|Kovarianz}}:' },
+          { type: 'paragraph', content: 'Teilt man die Summe durch $n - 1$, erhält man das mittlere Rechteck. Es heißt {{term:kovarianz|Kovarianz}}:' },
           { type: 'definition', term: 'Kovarianz', formula: COVARIANCE, glossary: 'kovarianz' },
-          { type: 'paragraph', content: 'Für unsere 17 Personen ist das 408,6 ÷ 16 ≈ 25,5.' },
+          { type: 'paragraph', content: 'Für unsere 17 Personen ist das $s_{xy} = 408{,}65 \\div 16 \\approx 25{,}5$.' },
         ],
       },
       {
@@ -118,23 +118,23 @@ export default {
           { type: 'simulation', widget: PLOT, params: params.unit },
           { type: 'insight', id: 'unit', revealAfterEachValue: { of: 'unit', k: 2, min: 1 }, paragraphs: [
             'Das Bild sieht genau gleich aus, aber der Zähler wird zehnmal so groß: aus rund 408,6 werden rund 4086. Jede Abweichung in x ist in mm zehnmal so lang, also auch jedes Rechteck.',
-            'Der Zähler hängt also an der Einheit – und an n: Mit mehr Personen kommen mehr Rechtecke dazu. Das Teilen durch n − 1 behebt nur das Zweite. Als Maß dafür, wie stark der Zusammenhang ist, taugt die Summe allein nicht.',
+            'Der Zähler hängt also an der Einheit – und an $n$: Mit mehr Personen kommen mehr Rechtecke dazu. Das Teilen durch $n - 1$ behebt nur das Zweite. Als Maß dafür, wie stark der Zusammenhang ist, taugt die Summe allein nicht.',
           ] },
         ],
       },
       {
         title: 'Der Nenner',
         blocks: [
-          { type: 'paragraph', content: 'Wir brauchen einen Maßstab, der mit der Einheit mitwächst. Den kennst du aus der Lektion „Streuung und Verteilungen“: die {{term:standardabweichung|Standardabweichung}} s, die typische Abweichung vom Mittelwert. Hier ist sₓ ≈ 9,7 cm und s_y ≈ 2,9 Schuhgrößen.' },
-          { type: 'paragraph', content: 'Schalte „in Standardabweichungen messen“ ein: Jede Abweichung wird durch ihr s geteilt. Aus den Achsen werden z-Werte – „so viele s vom Mittelwert entfernt“. Wechsle dann die Einheit.' },
+          { type: 'paragraph', content: 'Wir brauchen einen Maßstab, der mit der Einheit mitwächst. Den kennst du aus der Lektion „Streuung und Verteilungen“: die {{term:standardabweichung|Standardabweichung}} $s$, die typische Abweichung vom Mittelwert. Hier ist $s_x \\approx 9{,}7$ cm und $s_y \\approx 2{,}9$ Schuhgrößen.' },
+          { type: 'paragraph', content: 'Schalte „in Standardabweichungen messen“ ein: Jede Abweichung wird durch ihr $s$ geteilt. Aus den Achsen werden z-Werte – „so viele $s$ vom Mittelwert entfernt“. Wechsle dann die Einheit.' },
           { type: 'simulation', widget: PLOT, params: params.standard },
           { type: 'insight', id: 'standard', revealAfterEachValue: { of: 'standardUnit', k: 2, min: 1 }, paragraphs: [
-            'In Standardabweichungen gemessen ist das Ergebnis in cm und in mm dasselbe: Die Einheit kürzt sich heraus, weil s in derselben Einheit gemessen wird wie die Abweichung.',
-            'Teilt man die Summe der Rechtecke in Standardeinheiten durch n − 1, erhält man das mittlere Rechteck in Standardeinheiten. Diese Zahl liegt immer zwischen −1 und +1 – hier bei 0,91.',
+            'In Standardabweichungen gemessen ist das Ergebnis in cm und in mm dasselbe: Die Einheit kürzt sich heraus, weil $s$ in derselben Einheit gemessen wird wie die Abweichung.',
+            'Teilt man die Summe der Rechtecke in Standardeinheiten durch $n - 1$, erhält man das mittlere Rechteck in Standardeinheiten. Diese Zahl liegt immer zwischen $-1$ und $+1$ – hier bei 0,91.',
           ] },
           { type: 'paragraph', content: 'Als Formel: Jede Abweichung, geteilt durch ihre Standardabweichung, ergibt einen z-Wert.' },
           { type: 'definition', term: 'z-Wert', formula: Z_SCORE },
-          { type: 'paragraph', content: 'Das mittlere Rechteck in Standardeinheiten ist der {{term:korrelation|Korrelationskoeffizient}} r nach Pearson:' },
+          { type: 'paragraph', content: 'Das mittlere Rechteck in Standardeinheiten ist der {{term:korrelation|Korrelationskoeffizient}} $r$ nach Pearson:' },
           { type: 'definition', term: 'Korrelationskoeffizient', formula: R_STANDARD, glossary: 'korrelation' },
           { type: 'paragraph', content: 'Setzt man die z-Werte ein, steht im Zähler wieder die Summe der Produkte aus Schritt 6. Der Nenner teilt durch beide Streuungen. So wird die Formel meist gedruckt:' },
           { type: 'definition', term: 'Korrelationskoeffizient (übliche Form)', formula: R_PRINTED, glossary: 'korrelation' },
@@ -148,7 +148,7 @@ export default {
           { type: 'simulation', widget: PLOT, params: params.tryOut },
           { type: 'insight', id: 'line-not-slope', revealAfterEachValue: { of: 'preset', k: 4, min: 1 }, paragraphs: [
             'Die steile und die flache Linie haben beide r = 1. r misst also nicht, wie steil die Punkte liegen, sondern wie gut sie auf einer Geraden liegen.',
-            'Das Vorzeichen zeigt die Richtung: Bei der fallenden Linie ist r = −1. Bei der Wolke heben sich grüne und rote Rechtecke auf, und r liegt nahe 0.',
+            'Das Vorzeichen zeigt die Richtung: Bei der fallenden Linie ist $r = -1$. Bei der Wolke heben sich grüne und rote Rechtecke auf, und $r$ liegt nahe 0.',
           ] },
         ],
       },
@@ -159,22 +159,26 @@ export default {
           { type: 'simulation', widget: PLOT, params: params.deceptive },
           { type: 'insight', id: 'deceptive', revealAfterEachValue: { of: 'preset', k: 2, min: 1 }, paragraphs: [
             'Ein einziger Punkt bewegt r stark: Mit dem Ausreißer fällt r von 0,91 auf etwa 0,67. Sein großes rotes Rechteck frisst einen guten Teil der grünen Fläche. Schau dir deshalb immer das Streudiagramm an, nicht nur die Zahl.',
-            'Bei der U-Form hängen die Punkte eng zusammen – aber nicht entlang einer Geraden. Links und rechts heben sich die Rechtecke auf, und r liegt nahe 0. r = 0 heißt also: kein linearer Zusammenhang, nicht: gar kein Zusammenhang.',
+            'Bei der U-Form hängen die Punkte eng zusammen – aber nicht entlang einer Geraden. Links und rechts heben sich die Rechtecke auf, und $r$ liegt nahe 0. r = 0 heißt also: kein linearer Zusammenhang, nicht: gar kein Zusammenhang.',
           ] },
         ],
       },
       {
         title: 'Korrelation ist nicht Kausalität',
         blocks: [
-          { type: 'paragraph', content: 'r = 0,91 sagt: Körpergröße und Schuhgröße hängen eng zusammen. Es sagt nicht, dass das eine das andere bewirkt. Wer größere Schuhe kauft, wächst nicht.' },
-          { type: 'paragraph', content: 'Beide Größen haben eine gemeinsame Ursache: das Wachstum des Körpers. Eine solche dritte Größe im Hintergrund kann einen starken Zusammenhang erzeugen, ohne dass eine der beiden die andere beeinflusst. Ob eine Ursache dahintersteckt, klärt erst ein Versuch oder Wissen über die Sache – nicht r.' },
-          { type: 'note', content: 'Ausblick: Wie groß ist jemand mit Schuhgröße 44 vermutlich? r sagt nur, wie gut eine Gerade passt, nicht welche. Die passende Gerade sucht die nächste Lektion.' },
+          { type: 'paragraph', content: '$r = 0{,}91$ sagt: Körpergröße und Schuhgröße hängen eng zusammen. Es sagt nicht, dass das eine das andere bewirkt. Wer größere Schuhe kauft, wächst nicht.' },
+          { type: 'paragraph', content: 'Beide Größen haben eine gemeinsame Ursache: das Wachstum des Körpers. Eine solche dritte Größe im Hintergrund kann einen starken Zusammenhang erzeugen, ohne dass eine der beiden die andere beeinflusst. Ob eine Ursache dahintersteckt, klärt erst ein Versuch oder Wissen über die Sache – nicht $r$.' },
+          { type: 'heading', content: 'Das Rätsel der Störche' },
+          { type: 'paragraph', content: 'Das klassische Beispiel: Wo viele Störche brüten, werden viele Kinder geboren. Robert Matthews hat das im Jahr 2000 für 17 europäische Länder nachgerechnet – Zahl der Storchenpaare gegen Zahl der Geburten im Jahr. Er fand $r \\approx 0{,}62$, einen deutlichen Zusammenhang. Bringt also doch der Storch die Kinder?' },
+          { type: 'paragraph', content: 'Die Auflösung ist eine dritte Größe: die Fläche des Landes. Ein großes Land wie Polen oder die Türkei bietet mehr Platz für Storchennester und hat zugleich mehr Einwohner – also mehr Geburten. Ein kleines Land wie die Niederlande hat von beidem weniger. Die Fläche schiebt beide Zahlen in dieselbe Richtung; zwischen Storch und Kind besteht keine Verbindung.' },
+          { type: 'paragraph', content: 'Das Muster ist dasselbe wie bei Körper- und Schuhgröße: zwei Größen, eine gemeinsame Ursache im Hintergrund. Vergleicht man Störche und Geburten je Quadratkilometer statt als Gesamtzahl, ist die Fläche herausgerechnet – erst dann kann man fragen, ob noch ein Zusammenhang übrig bleibt.' },
+          { type: 'note', content: 'Ausblick: Wie groß ist jemand mit Schuhgröße 44 vermutlich? $r$ sagt nur, wie gut eine Gerade passt, nicht welche. Die passende Gerade sucht die nächste Lektion.' },
         ],
       },
       {
         title: 'Quiz',
         blocks: [
-          { type: 'quiz', id: 'q-sign', question: 'Ein Punkt liegt im Feld oben links: kleiner als der Durchschnitt, aber mit größeren Füßen. Welches Vorzeichen hat sein Produkt (xᵢ − x̄)(yᵢ − ȳ)?', options: [
+          { type: 'quiz', id: 'q-sign', question: 'Ein Punkt liegt im Feld oben links: kleiner als der Durchschnitt, aber mit größeren Füßen. Welches Vorzeichen hat sein Produkt $(x_i - \\bar{x})(y_i - \\bar{y})$?', options: [
             { text: 'positiv', correct: false, feedback: 'Positiv wird das Produkt nur, wenn beide Abweichungen dasselbe Vorzeichen haben – oben rechts oder unten links.' },
             { text: 'negativ', correct: true, feedback: 'Genau: xᵢ − x̄ ist negativ, yᵢ − ȳ positiv. Das Produkt ist negativ, das Rechteck rot.' },
             { text: 'null', correct: false, feedback: 'Null wird es nur, wenn der Punkt auf einer der Mittelwertlinien liegt. Oben links sind beide Abweichungen ungleich null.' },
@@ -224,7 +228,7 @@ export default {
       {
         title: 'The middle and four fields',
         blocks: [
-          { type: 'paragraph', content: 'What does “tall” mean? Taller than average. Show the {{term:mittelwert|means}}: x̄ for height, ȳ for shoe size.' },
+          { type: 'paragraph', content: 'What does “tall” mean? Taller than average. Show the {{term:mittelwert|means}}: $\\bar{x}$ for height, $\\bar{y}$ for shoe size.' },
           { type: 'paragraph', content: 'The two lines split the picture into four fields. The table counts how many points lie in each field.' },
           { type: 'simulation', widget: PLOT, params: params.quadrants },
           { type: 'insight', id: 'quadrants', revealAfterEachValue: { of: 'means', k: 1, min: 1 }, paragraphs: [
@@ -237,10 +241,10 @@ export default {
         title: 'Deviations',
         blocks: [
           { type: 'paragraph', content: 'Counting alone is not enough: a point just beside the middle counts as much as one far out. So we measure how far each point lies from the middle.' },
-          { type: 'paragraph', content: 'Select a point. Two arrows show its deviations: horizontally xᵢ − x̄, vertically yᵢ − ȳ. The table gives both with their sign. Select points in different fields.' },
+          { type: 'paragraph', content: 'Select a point. Two arrows show its deviations: horizontally $x_i - \\bar{x}$, vertically $y_i - \\bar{y}$. The table gives both with their sign. Select points in different fields.' },
           { type: 'simulation', widget: PLOT, params: params.deviations },
           { type: 'insight', id: 'signs', revealAfterEachValue: { of: 'quadrant', k: 3, min: 1 }, paragraphs: [
-            'The sign depends on the field: right of x̄, xᵢ − x̄ is positive, left of it negative. Above ȳ, yᵢ − ȳ is positive, below it negative.',
+            'The sign depends on the field: right of $\\bar{x}$, $x_i - \\bar{x}$ is positive, left of it negative. Above $\\bar{y}$, $y_i - \\bar{y}$ is positive, below it negative.',
             'Top right, both deviations are positive; bottom left, both are negative. In the other two fields they have different signs.',
           ] },
         ],
@@ -248,7 +252,7 @@ export default {
       {
         title: 'The product as a rectangle',
         blocks: [
-          { type: 'paragraph', content: 'Now we multiply the two deviations: (xᵢ − x̄)(yᵢ − ȳ). In the picture this is a rectangle between the point and the middle – its area is the product.' },
+          { type: 'paragraph', content: 'Now we multiply the two deviations: $(x_i - \\bar{x})(y_i - \\bar{y})$. In the picture this is a rectangle between the point and the middle – its area is the product.' },
           { type: 'paragraph', content: 'If both deviations have the same sign, the product is positive and the rectangle green. If the signs differ, it is negative and red. The points themselves now carry that colour too. Select a few points, then “show all”.' },
           { type: 'simulation', widget: PLOT, params: params.rects },
           { type: 'insight', id: 'rectangles', revealAfterEachValue: { of: 'showAll', k: 1, min: 1 }, paragraphs: [
@@ -265,9 +269,9 @@ export default {
           { type: 'paragraph', content: 'Green adds up to about 420.98, red to about −12.33. Together that is 408.65. This sum of all products is written like this:' },
           { type: 'definition', term: 'Sum of products', formula: NUMERATOR },
           { type: 'paragraph', content: 'It becomes the numerator of the figure we are looking for: positive when the points run from bottom left to top right, negative when they fall, and close to zero when green and red rectangles cancel out.' },
-          { type: 'paragraph', content: 'Dividing the sum by n − 1 gives the average rectangle. It is called the {{term:kovarianz|covariance}}:' },
+          { type: 'paragraph', content: 'Dividing the sum by $n - 1$ gives the average rectangle. It is called the {{term:kovarianz|covariance}}:' },
           { type: 'definition', term: 'Covariance', formula: COVARIANCE, glossary: 'kovarianz' },
-          { type: 'paragraph', content: 'For our 17 people that is 408.6 ÷ 16 ≈ 25.5.' },
+          { type: 'paragraph', content: 'For our 17 people that is $s_{xy} = 408.65 \\div 16 \\approx 25.5$.' },
         ],
       },
       {
@@ -278,23 +282,23 @@ export default {
           { type: 'simulation', widget: PLOT, params: params.unit },
           { type: 'insight', id: 'unit', revealAfterEachValue: { of: 'unit', k: 2, min: 1 }, paragraphs: [
             'The picture looks exactly the same, but the numerator grows tenfold: about 408.6 becomes about 4086. Every deviation in x is ten times as long in mm, and so is every rectangle.',
-            'So the numerator depends on the unit – and on n: more people add more rectangles. Dividing by n − 1 fixes only the second. On its own, the sum is no measure of how strong the relation is.',
+            'So the numerator depends on the unit – and on $n$: more people add more rectangles. Dividing by $n - 1$ fixes only the second. On its own, the sum is no measure of how strong the relation is.',
           ] },
         ],
       },
       {
         title: 'The denominator',
         blocks: [
-          { type: 'paragraph', content: 'We need a yardstick that grows with the unit. You know it from the lesson “Variation and distributions”: the {{term:standardabweichung|standard deviation}} s, the typical deviation from the mean. Here sₓ ≈ 9.7 cm and s_y ≈ 2.9 shoe sizes.' },
-          { type: 'paragraph', content: 'Switch on “measure in standard deviations”: every deviation is divided by its s. The axes turn into z values – “this many s away from the mean”. Then switch the unit.' },
+          { type: 'paragraph', content: 'We need a yardstick that grows with the unit. You know it from the lesson “Variation and distributions”: the {{term:standardabweichung|standard deviation}} $s$, the typical deviation from the mean. Here $s_x \\approx 9.7$ cm and $s_y \\approx 2.9$ shoe sizes.' },
+          { type: 'paragraph', content: 'Switch on “measure in standard deviations”: every deviation is divided by its $s$. The axes turn into z values – “this many $s$ away from the mean”. Then switch the unit.' },
           { type: 'simulation', widget: PLOT, params: params.standard },
           { type: 'insight', id: 'standard', revealAfterEachValue: { of: 'standardUnit', k: 2, min: 1 }, paragraphs: [
-            'Measured in standard deviations, the result is the same in cm and in mm: the unit cancels, because s is measured in the same unit as the deviation.',
-            'Dividing the sum of the rectangles in standard units by n − 1 gives the average rectangle in standard units. This number always lies between −1 and +1 – here at 0.91.',
+            'Measured in standard deviations, the result is the same in cm and in mm: the unit cancels, because $s$ is measured in the same unit as the deviation.',
+            'Dividing the sum of the rectangles in standard units by $n - 1$ gives the average rectangle in standard units. This number always lies between $-1$ and $+1$ – here at 0.91.',
           ] },
           { type: 'paragraph', content: 'As a formula: each deviation divided by its standard deviation gives a z value.' },
           { type: 'definition', term: 'z value', formula: Z_SCORE },
-          { type: 'paragraph', content: 'The average rectangle in standard units is Pearson’s {{term:korrelation|correlation coefficient}} r:' },
+          { type: 'paragraph', content: 'The average rectangle in standard units is Pearson’s {{term:korrelation|correlation coefficient}} $r$:' },
           { type: 'definition', term: 'Correlation coefficient', formula: R_STANDARD, glossary: 'korrelation' },
           { type: 'paragraph', content: 'Insert the z values and the numerator is once more the sum of products from step 6, while the denominator divides by both spreads. This is how the formula is usually printed:' },
           { type: 'definition', term: 'Correlation coefficient (usual form)', formula: R_PRINTED, glossary: 'korrelation' },
@@ -308,7 +312,7 @@ export default {
           { type: 'simulation', widget: PLOT, params: params.tryOut },
           { type: 'insight', id: 'line-not-slope', revealAfterEachValue: { of: 'preset', k: 4, min: 1 }, paragraphs: [
             'The steep and the flat line both have r = 1. So r does not measure how steep the points lie, but how well they lie on a straight line.',
-            'The sign shows the direction: the falling line has r = −1. In the cloud, green and red rectangles cancel out and r is close to 0.',
+            'The sign shows the direction: the falling line has $r = -1$. In the cloud, green and red rectangles cancel out and $r$ is close to 0.',
           ] },
         ],
       },
@@ -319,22 +323,26 @@ export default {
           { type: 'simulation', widget: PLOT, params: params.deceptive },
           { type: 'insight', id: 'deceptive', revealAfterEachValue: { of: 'preset', k: 2, min: 1 }, paragraphs: [
             'A single point moves r a lot: with the outlier, r drops from 0.91 to about 0.67. Its big red rectangle eats a good part of the green area. So always look at the scatter plot, not just the number.',
-            'In the U shape the points are tightly related – but not along a straight line. Left and right, the rectangles cancel out and r is close to 0. So r = 0 means: no linear relation, not: no relation at all.',
+            'In the U shape the points are tightly related – but not along a straight line. Left and right, the rectangles cancel out and $r$ is close to 0. So r = 0 means: no linear relation, not: no relation at all.',
           ] },
         ],
       },
       {
         title: 'Correlation is not causation',
         blocks: [
-          { type: 'paragraph', content: 'r = 0.91 says: height and shoe size are closely related. It does not say that one causes the other. Buying bigger shoes does not make you grow.' },
-          { type: 'paragraph', content: 'Both have a common cause: the growth of the body. Such a third quantity in the background can create a strong relation without either of the two influencing the other. Whether there is a cause behind it is settled by an experiment or by knowing the subject – not by r.' },
-          { type: 'note', content: 'Outlook: how tall is someone with shoe size 44 likely to be? r only says how well a straight line fits, not which one. The next lesson looks for that line.' },
+          { type: 'paragraph', content: '$r = 0.91$ says: height and shoe size are closely related. It does not say that one causes the other. Buying bigger shoes does not make you grow.' },
+          { type: 'paragraph', content: 'Both have a common cause: the growth of the body. Such a third quantity in the background can create a strong relation without either of the two influencing the other. Whether there is a cause behind it is settled by an experiment or by knowing the subject – not by $r$.' },
+          { type: 'heading', content: 'The riddle of the storks' },
+          { type: 'paragraph', content: 'The classic example: where many storks breed, many children are born. Robert Matthews checked this in 2000 for 17 European countries – number of stork pairs against number of births per year. He found $r \\approx 0.62$, a clear relation. So does the stork bring the babies after all?' },
+          { type: 'paragraph', content: 'The answer is a third quantity: the area of the country. A large country such as Poland or Turkey offers more room for stork nests and also has more inhabitants – hence more births. A small country such as the Netherlands has less of both. Area pushes both numbers in the same direction; there is no link between stork and child.' },
+          { type: 'paragraph', content: 'The pattern is the same as with height and shoe size: two quantities, one common cause in the background. Comparing storks and births per square kilometre instead of as totals takes the area out – only then can one ask whether any relation is left.' },
+          { type: 'note', content: 'Outlook: how tall is someone with shoe size 44 likely to be? $r$ only says how well a straight line fits, not which one. The next lesson looks for that line.' },
         ],
       },
       {
         title: 'Quiz',
         blocks: [
-          { type: 'quiz', id: 'q-sign', question: 'A point lies in the top-left field: shorter than average, but with bigger feet. Which sign does its product (xᵢ − x̄)(yᵢ − ȳ) have?', options: [
+          { type: 'quiz', id: 'q-sign', question: 'A point lies in the top-left field: shorter than average, but with bigger feet. Which sign does its product $(x_i - \\bar{x})(y_i - \\bar{y})$ have?', options: [
             { text: 'positive', correct: false, feedback: 'The product is positive only if both deviations have the same sign – top right or bottom left.' },
             { text: 'negative', correct: true, feedback: 'Right: xᵢ − x̄ is negative, yᵢ − ȳ positive. The product is negative, the rectangle red.' },
             { text: 'zero', correct: false, feedback: 'It is zero only if the point lies on one of the mean lines. Top left, both deviations are non-zero.' },

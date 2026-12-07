@@ -16,6 +16,8 @@
 
 import { PRESETS, PRESET_IDS, correlationStats, quadrantOf, toUnit } from '../correlation-data.js';
 import { numberFormatter } from './number-format.js';
+import { parseInline } from '../../../core/markdown-parser.js';
+import { renderInlineMath } from '../../../core/katex-loader.js';
 
 /** Every layer a lesson may switch on. */
 export const LAYERS = ['means', 'quadrants', 'quadrantCounts', 'deviations', 'rects', 'signColors', 'sums', 'sumsBar', 'unitSwitch', 'standardUnits', 'r'];
@@ -129,6 +131,17 @@ export function correlationPlotComponent(ctx) {
     // ---------- template helpers ----------
 
     label(key, vars) { return t(key, vars); },
+    /**
+     * Render a table row label; `$…$` parts become KaTeX formulas.
+     * @param {HTMLElement} el
+     * @param {string} text
+     */
+    renderLabel(el, text) {
+      // The row label is a context help anchor: keep its injected help button.
+      const button = el.querySelector(':scope > .context-help__btn');
+      el.replaceChildren(...parseInline(text), ...(button ? [button] : []));
+      renderInlineMath(el);
+    },
     presetLabel(id) { return t(`preset.${id}`); },
     rowHelpKey,
     /** @param {string} name layer name */
