@@ -102,7 +102,7 @@ export default {
         blocks: [
           { type: 'paragraph', content: 'Aus dem Bild wird jetzt eine Zahl: Wir zählen alle Rechtecke zusammen, die grünen positiv, die roten negativ. Die Tabelle und die zwei Balken zeigen beide Teile.' },
           { type: 'simulation', widget: PLOT, params: params.sums },
-          { type: 'paragraph', content: 'Grün ergibt etwa 421,0, Rot etwa −12,3. Zusammen sind das rund 408,6. Diese Summe aller Produkte schreibt man so:' },
+          { type: 'paragraph', content: 'Grün ergibt etwa 420,98, Rot etwa −12,33. Zusammen sind das 408,65. Diese Summe aller Produkte schreibt man so:' },
           { type: 'definition', term: 'Summe der Produkte', formula: NUMERATOR },
           { type: 'paragraph', content: 'Sie wird der Zähler der Kennzahl, die wir suchen: positiv, wenn die Punkte von links unten nach rechts oben laufen, negativ, wenn sie fallen, und nahe null, wenn sich grüne und rote Rechtecke aufheben.' },
           { type: 'paragraph', content: 'Teilt man die Summe durch n − 1, erhält man das mittlere Rechteck. Es heißt {{term:kovarianz|Kovarianz}}:' },
@@ -181,13 +181,13 @@ export default {
           ] },
           { type: 'quiz', id: 'q-unit', question: 'Du misst die Körpergröße in mm statt in cm. Was passiert mit r?', options: [
             { text: 'r wird zehnmal so groß.', correct: false, feedback: 'Das passiert mit dem Zähler. r teilt aber durch sₓ, und sₓ wird in mm ebenfalls zehnmal so groß.' },
-            { text: 'r wird zehnmal so klein.', correct: false, feedback: 'Zähler und Nenner wachsen beide um den Faktor 10 – das Verhältnis bleibt gleich.' },
+            { text: 'r wird auf ein Zehntel verkleinert.', correct: false, feedback: 'Zähler und Nenner wachsen beide um den Faktor 10 – das Verhältnis bleibt gleich.' },
             { text: 'r bleibt gleich.', correct: true, feedback: 'Genau: In Standardabweichungen gemessen fällt die Einheit heraus. Das hast du in Schritt 8 gesehen.' },
           ] },
           { type: 'quiz', id: 'q-flat', question: 'Alle Punkte liegen genau auf einer flach ansteigenden Geraden. Welchen Wert hat r?', options: [
             { text: 'r = 1', correct: true, feedback: 'Genau: r misst, wie gut die Punkte auf einer Geraden liegen, nicht ihre Steigung. Die flache Linie hatte r = 1 wie die steile.' },
             { text: 'r nahe 0, weil die Gerade flach ist', correct: false, feedback: 'Eine flache Steigung macht r nicht klein. r nahe 0 bedeutet: Die Punkte folgen keiner Geraden.' },
-            { text: 'r gleich der Steigung der Geraden', correct: false, feedback: 'r hat keine Einheit und hängt nicht von der Steigung ab. Die Steigung ist Thema der nächsten Lektion.' },
+            { text: 'r gleich der Steigung der Geraden', correct: false, feedback: 'r hat keine Einheit und hängt nicht davon ab, wie steil die Gerade ist – nur ihre Richtung bestimmt das Vorzeichen.' },
           ] },
           { type: 'quiz', id: 'q-cause', question: 'Zwischen Körpergröße und Schuhgröße ist r = 0,91. Was folgt daraus?', options: [
             { text: 'Große Füße machen Menschen groß.', correct: false, feedback: 'r sagt nichts über die Richtung einer Ursache. Hier haben beide eine gemeinsame Ursache: das Wachstum.' },
@@ -262,7 +262,7 @@ export default {
         blocks: [
           { type: 'paragraph', content: 'Now the picture becomes a number: we add up all rectangles, the green ones positive, the red ones negative. The table and the two bars show both parts.' },
           { type: 'simulation', widget: PLOT, params: params.sums },
-          { type: 'paragraph', content: 'Green adds up to about 421.0, red to about −12.3. Together that is about 408.6. This sum of all products is written like this:' },
+          { type: 'paragraph', content: 'Green adds up to about 420.98, red to about −12.33. Together that is 408.65. This sum of all products is written like this:' },
           { type: 'definition', term: 'Sum of products', formula: NUMERATOR },
           { type: 'paragraph', content: 'It becomes the numerator of the figure we are looking for: positive when the points run from bottom left to top right, negative when they fall, and close to zero when green and red rectangles cancel out.' },
           { type: 'paragraph', content: 'Dividing the sum by n − 1 gives the average rectangle. It is called the {{term:kovarianz|covariance}}:' },
@@ -341,13 +341,13 @@ export default {
           ] },
           { type: 'quiz', id: 'q-unit', question: 'You measure height in mm instead of cm. What happens to r?', options: [
             { text: 'r becomes ten times as large.', correct: false, feedback: 'That happens to the numerator. But r divides by sₓ, and sₓ also becomes ten times as large in mm.' },
-            { text: 'r becomes ten times as small.', correct: false, feedback: 'Numerator and denominator both grow by a factor of 10 – the ratio stays the same.' },
+            { text: 'r shrinks to a tenth.', correct: false, feedback: 'Numerator and denominator both grow by a factor of 10 – the ratio stays the same.' },
             { text: 'r stays the same.', correct: true, feedback: 'Right: measured in standard deviations, the unit drops out. You saw that in step 8.' },
           ] },
           { type: 'quiz', id: 'q-flat', question: 'All points lie exactly on a gently rising straight line. What is r?', options: [
             { text: 'r = 1', correct: true, feedback: 'Right: r measures how well the points lie on a straight line, not its slope. The flat line had r = 1 just like the steep one.' },
             { text: 'r close to 0, because the line is flat', correct: false, feedback: 'A gentle slope does not make r small. r close to 0 means: the points follow no straight line.' },
-            { text: 'r equals the slope of the line', correct: false, feedback: 'r has no unit and does not depend on the slope. The slope is the topic of the next lesson.' },
+            { text: 'r equals the slope of the line', correct: false, feedback: 'r has no unit and does not depend on how steep the line is – only its direction sets the sign.' },
           ] },
           { type: 'quiz', id: 'q-cause', question: 'Between height and shoe size, r = 0.91. What follows from that?', options: [
             { text: 'Big feet make people tall.', correct: false, feedback: 'r says nothing about the direction of a cause. Here both have a common cause: growth.' },

@@ -197,7 +197,10 @@ export function correlationPlotComponent(ctx) {
       const s = this.standard ? correlationStats(stats.zx, stats.zy) : correlationStats(toUnit(data.x, this.unit), data.y);
       const x = this.standard ? stats.zx : toUnit(data.x, this.unit);
       const y = this.standard ? stats.zy : data.y;
-      return { x, y, meanX: s.meanX, meanY: s.meanY, dx: s.dx, dy: s.dy, positiveSum: s.positiveSum, negativeSum: s.negativeSum, numerator: s.numerator };
+      // z scores average to zero only up to rounding noise, which would print as a signed zero.
+      const meanX = this.standard ? 0 : s.meanX;
+      const meanY = this.standard ? 0 : s.meanY;
+      return { x, y, meanX, meanY, dx: s.dx, dy: s.dy, positiveSum: s.positiveSum, negativeSum: s.negativeSum, numerator: s.numerator };
     },
 
     // ---------- interaction ----------

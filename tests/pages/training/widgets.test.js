@@ -862,6 +862,18 @@ suite('correlation-plot widget', () => {
     assertEqual(cfg.xLabel, 'training.course.correlation.axis.xMm');
   });
 
+  test('standard units show the means as exactly 0, never a signed zero', () => {
+    for (const unit of ['cm', 'mm']) {
+      const { sim } = mount({ layers: ALL }, { i18n: { t: (k) => k, getLanguage: () => 'de' } });
+      sim.setUnit(unit);
+      sim.toggleStandard();
+      assertEqual(sim.cell('meanX'), '0,00', `meanX in ${unit}`);
+      assertEqual(sim.cell('meanY'), '0,00', `meanY in ${unit}`);
+      const labels = sim.chartConfig().refLines.map((l) => l.label);
+      assertDeepEqual(labels, ['x̄ = 0,00', 'ȳ = 0,00'], `mean lines in ${unit}`);
+    }
+  });
+
   test('standard units disable movePoint role', () => {
     const { sim, last } = mount({ layers: ALL, drag: true });
     assertDeepEqual(sim.chartConfig().commandRoles, ['selectPoint', 'movePoint']);

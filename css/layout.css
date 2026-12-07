@@ -3097,6 +3097,7 @@ body.training-area-open .dmaic-tiles {
 .training-correlation__stepper { display: flex; align-items: center; gap: var(--spacing-xs); }
 .training-correlation__point { color: var(--color-text-secondary); font-size: var(--font-size-sm); font-variant-numeric: tabular-nums; }
 .training-correlation__field .btn-group { flex-wrap: wrap; }
+
 /* The r box sits over the bottom right of the plot area, as in the reference picture. */
 .training-correlation__plot { position: relative; min-width: 0; }
 .training-correlation__chart { height: 380px; min-width: 0; }
