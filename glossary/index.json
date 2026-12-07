@@ -96,6 +96,11 @@
       "file": "terms/varianz.json"
     },
     {
+      "id": "kovarianz",
+      "category": "descriptive",
+      "file": "terms/kovarianz.json"
+    },
+    {
       "id": "freiheitsgrade",
       "category": "descriptive",
       "file": "terms/freiheitsgrade.json"

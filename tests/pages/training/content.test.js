@@ -5,8 +5,13 @@ import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../tes
 import { COURSES, findLesson, quizIds } from '../../../js/pages/training/courses/index.js';
 import { WIDGETS } from '../../../js/pages/training/widgets/index.js';
 import { GLOSSARY_TERMS } from '../../../js/core/glossary-data.generated.js';
+import { LAYERS } from '../../../js/pages/training/widgets/correlation-plot.js';
+import de from '../../../i18n/de.json' with { type: 'json' };
+import en from '../../../i18n/en.json' with { type: 'json' };
 
 const LANGS = ['de', 'en'];
+/** Widget settings a `revealAfterEachValue` gate may count; each needs a de and en hint. */
+const EACH_VALUE_OF = ['drift', 'n', 'alpha', 'means', 'quadrant', 'showAll', 'unit', 'standardUnit', 'preset'];
 const GATE_FIELDS = ['revealAfter', 'revealAfterN', 'revealAfterShapes', 'revealAfterValues', 'revealAfterEach', 'revealAfterSamples', 'revealAfterSettings', 'revealAfterChoices', 'revealAfterChecks', 'revealAfterEachValue'];
 
 /** All built lessons as {course, ref, lesson}. */
@@ -31,13 +36,18 @@ function strings(value, acc = []) {
 const blocksOf = (lesson, lang) => lesson[lang].steps.flatMap((s) => s.blocks);
 
 suite('course content', () => {
-  test('registry has the statistics-basics course with six lessons in order', () => {
+  test('registry has the statistics-basics course with six lessons in order, then relationships', () => {
     const course = COURSES.find((c) => c.id === 'statistics-basics');
     assertTrue(!!course, 'course missing');
     assertDeepEqual(course.lessons.map((l) => l.id), [
       'variation', 'sampling', 'sampling-distribution',
       'confidence-interval', 'hypothesis-test', 'errors-power',
     ]);
+    assertEqual(COURSES[0].id, 'statistics-basics');
+    assertEqual(COURSES[1].id, 'relationships');
+    assertDeepEqual(COURSES[1].lessons.map((l) => l.id), ['correlation', 'regression', 'regression-fit']);
+    assertDeepEqual(COURSES[1].lessons.filter((l) => l.content).map((l) => l.id), ['correlation']);
+    assertEqual(findLesson('correlation').course.id, 'relationships');
     const hit = findLesson('sampling-distribution');
     assertEqual(hit.course.id, 'statistics-basics');
     assertEqual(hit.lesson.id, 'sampling-distribution');
@@ -136,12 +146,21 @@ suite('course content', () => {
           });
           if (b.revealAfterEachValue != null) {
             const { of, k, min, ...rest } = b.revealAfterEachValue;
-            assertTrue(['drift', 'n', 'alpha'].includes(of), `${b.id}: revealAfterEachValue.of is a widget setting`);
+            assertTrue(EACH_VALUE_OF.includes(of), `${b.id}: revealAfterEachValue.of is a widget setting`);
             assertTrue(Number.isInteger(k) && k > 0 && Number.isInteger(min) && min > 0,
               `${b.id}: revealAfterEachValue k and min positive integers`);
             assertDeepEqual(Object.keys(rest), [], `${b.id}: revealAfterEachValue has only of, k, min`);
           }
         }
+      }
+    }
+  });
+
+  test('every revealAfterEachValue setting has a de and en hint', () => {
+    for (const of of EACH_VALUE_OF) {
+      for (const [lang, dict] of [['de', de], ['en', en]]) {
+        const hint = dict.training.course.insightLockedEachValue[of];
+        assertTrue(typeof hint === 'string' && hint.length > 0, `${lang}: insightLockedEachValue.${of}`);
       }
     }
   });
@@ -256,6 +275,92 @@ suite('course content', () => {
       assertEqual(quizIds(lesson).length, 4);
       assertTrue(!strings(lesson[lang]).some((x) => /Prozessfähigkeit|process capability/i.test(x)), 'no capability mention');
       assertTrue(!strings(steps.slice(0, 4)).some((x) => /σ\s*\/\s*√n|\\sigma\s*\/\s*\\sqrt|\\frac\{\\sigma\}\{\\sqrt/.test(x)), 'sigma/sqrt(n) only from the standard error step on');
+    }
+  });
+
+  test('lesson correlation follows the approved structure', () => {
+    const found = findLesson('correlation');
+    const lesson = found && found.lesson;
+    assertTrue(!!lesson, 'correlation lesson is built');
+    assertEqual(found.course.id, 'relationships');
+    assertDeepEqual(found.ref.prerequisites, []);
+    const titles = [
+      'Die Ausgangsfrage', 'Die Punktwolke', 'Die Mitte und vier Felder', 'Abweichungen',
+      'Das Produkt als Rechteck', 'Der Zähler', 'Das Problem mit dem Zähler', 'Der Nenner',
+      'Selbst ausprobieren', 'Wo r täuscht', 'Korrelation ist nicht Kausalität', 'Quiz',
+    ];
+    assertDeepEqual(lesson.de.steps.map((s) => s.title), titles, 'de step titles');
+    const expectedGates = [
+      null,
+      { revealAfterChoices: 3 },
+      { revealAfterEachValue: { of: 'means', k: 1, min: 1 } },
+      { revealAfterEachValue: { of: 'quadrant', k: 3, min: 1 } },
+      { revealAfterEachValue: { of: 'showAll', k: 1, min: 1 } },
+      null,
+      { revealAfterEachValue: { of: 'unit', k: 2, min: 1 } },
+      { revealAfterEachValue: { of: 'standardUnit', k: 2, min: 1 } },
+      { revealAfterEachValue: { of: 'preset', k: 4, min: 1 } },
+      { revealAfterEachValue: { of: 'preset', k: 2, min: 1 } },
+      null,
+      null,
+    ];
+    const withPlot = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+    const definitions = (step) => step.blocks.filter((b) => b.type === 'definition');
+    for (const lang of LANGS) {
+      const steps = lesson[lang].steps;
+      assertEqual(steps.length, 12, `${lang} step count`);
+      steps.forEach((step, i) => {
+        const insights = step.blocks.filter((b) => b.type === 'insight');
+        const want = expectedGates[i];
+        if (!want) { assertEqual(insights.length, 0, `${lang}: step ${i + 1} has no insight`); return; }
+        assertEqual(insights.length, 1, `${lang}: step ${i + 1} has one insight`);
+        const gate = Object.fromEntries(Object.entries(insights[0]).filter(([k]) => k.startsWith('revealAfter')));
+        assertDeepEqual(gate, want, `${lang}: step ${i + 1} gate`);
+      });
+      const sims = steps.map((s) => s.blocks.filter((b) => b.type === 'simulation'));
+      sims.forEach((list, i) => {
+        assertEqual(list.length, withPlot.includes(i) ? 1 : 0, `${lang}: step ${i + 1} simulation count`);
+        list.forEach((b) => assertEqual(b.widget, 'correlation-plot', `${lang}: step ${i + 1} widget`));
+      });
+      assertDeepEqual(sims[8][0].params.presets, ['original', 'line-steep', 'line-flat', 'line-falling', 'cloud'],
+        `${lang}: step 9 presets`);
+      assertEqual(sims[8][0].params.drag, true, `${lang}: step 9 drag`);
+      assertDeepEqual(sims[9][0].params.presets, ['original', 'outlier', 'u-shape'], `${lang}: step 10 presets`);
+      // Experience first: r is named from step 8 on, and the formulas wait for their step.
+      assertDeepEqual(strings(steps.slice(0, 7)).filter((x) => /Korrelationskoeffizient|correlation coefficient|\br\b\s*[=≈]|\{\{term:korrelation/i.test(x)), [],
+        `${lang}: r is not named before step 8`);
+      assertDeepEqual(strings(steps.slice(0, 5)).filter((x) => /Kovarianz|covariance|\\sum/i.test(x)), [],
+        `${lang}: no sum or covariance before step 6`);
+      const formulas6 = definitions(steps[5]).map((b) => b.formula);
+      assertTrue(formulas6.includes('\\sum (x_i-\\bar{x})(y_i-\\bar{y})'), `${lang}: step 6 numerator`);
+      assertTrue(formulas6.includes('s_{xy} = \\frac{\\sum (x_i-\\bar{x})(y_i-\\bar{y})}{n-1}'), `${lang}: step 6 covariance`);
+      assertTrue(definitions(steps[5]).some((b) => b.glossary === 'kovarianz'), `${lang}: step 6 glossary kovarianz`);
+      const formulas8 = definitions(steps[7]).map((b) => b.formula);
+      assertTrue(formulas8.includes('r = \\frac{1}{n-1}\\sum z_{x,i}\\, z_{y,i}'), `${lang}: step 8 z form`);
+      assertTrue(formulas8.includes('r = \\frac{\\sum (x_i-\\bar{x})(y_i-\\bar{y})}{\\sqrt{\\sum (x_i-\\bar{x})^2 \\, \\sum (y_i-\\bar{y})^2}}'),
+        `${lang}: step 8 printed form`);
+      const refs = (step) => strings(step).flatMap((x) => [...x.matchAll(/\{\{term:([^|}]+)/g)].map((m) => m[1]))
+        .concat(definitions(step).map((b) => b.glossary).filter(Boolean));
+      const wanted = { 1: 'streudiagramm', 2: 'mittelwert', 5: 'kovarianz', 7: 'standardabweichung' };
+      for (const [i, id] of Object.entries(wanted)) assertTrue(refs(steps[i]).includes(id), `${lang}: step ${+i + 1} links ${id}`);
+      assertTrue(refs(steps[7]).includes('korrelation'), `${lang}: step 8 links korrelation`);
+      const quizzes = steps[11].blocks.filter((b) => b.type === 'quiz');
+      assertTrue(quizzes.length >= 3 && quizzes.length <= 4, `${lang}: 3–4 quiz questions`);
+    }
+  });
+
+  test('correlation layers are cumulative and known to the widget', () => {
+    const { lesson } = findLesson('correlation');
+    for (const lang of LANGS) {
+      let prev = [];
+      lesson[lang].steps.forEach((step, i) => {
+        for (const b of step.blocks.filter((x) => x.type === 'simulation' && x.widget === 'correlation-plot')) {
+          const layers = b.params.layers || [];
+          layers.forEach((l) => assertTrue(LAYERS.includes(l), `${lang}: step ${i + 1} unknown layer ${l}`));
+          prev.forEach((l) => assertTrue(layers.includes(l), `${lang}: step ${i + 1} drops layer ${l}`));
+          prev = layers;
+        }
+      });
     }
   });
 

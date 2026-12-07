@@ -5,9 +5,10 @@
  */
 
 import statisticsBasics from './statistics-basics.js';
+import relationships from './relationships.js';
 
 /** @type {object[]} All courses. */
-export const COURSES = [statisticsBasics];
+export const COURSES = [statisticsBasics, relationships];
 
 /**
  * Find a lesson (manifest entry plus course) by id.

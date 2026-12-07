@@ -1,0 +1,69 @@
+{
+  "id": "kovarianz",
+  "category": "descriptive",
+  "title": {
+    "de": "Kovarianz",
+    "en": "Covariance"
+  },
+  "short": {
+    "de": "Mittleres Produkt der Abweichungen zweier Variablen von ihren Mittelwerten — positiv bei gleichläufigem, negativ bei gegenläufigem Zusammenhang.",
+    "en": "Average product of two variables’ deviations from their means — positive when they move together, negative when they move in opposite directions."
+  },
+  "definition": {
+    "de": [
+      {
+        "type": "paragraph",
+        "text": "Die **Kovarianz** $s_{xy}$ beschreibt, ob zwei Variablen gemeinsam über oder unter ihren Mittelwerten liegen. Für jeden Datenpunkt werden die Abweichungen $x_i - \\bar{x}$ und $y_i - \\bar{y}$ multipliziert; die Kovarianz ist die Summe dieser Produkte, geteilt durch $n - 1$."
+      },
+      {
+        "type": "formula",
+        "latex": "s_{xy} = \\frac{\\sum_{i} (x_i - \\bar{x})(y_i - \\bar{y})}{n - 1}"
+      },
+      {
+        "type": "list",
+        "items": [
+          "**$s_{xy} > 0$** — große x-Werte gehen eher mit großen y-Werten einher",
+          "**$s_{xy} < 0$** — große x-Werte gehen eher mit kleinen y-Werten einher",
+          "**$s_{xy} \\approx 0$** — kein linearer Zusammenhang erkennbar"
+        ]
+      },
+      {
+        "type": "note",
+        "text": "**Grenze:** Die Kovarianz trägt die Einheiten beider Variablen (z. B. cm · Schuhgröße). Ihr Betrag ändert sich mit der Einheit — in mm statt cm wird sie zehnmal so groß — und ist daher kein Maß für die Stärke eines Zusammenhangs. Teilt man sie durch die beiden Standardabweichungen, entsteht die einheitenlose {{term:korrelation|Korrelation}} $r$."
+      }
+    ],
+    "en": [
+      {
+        "type": "paragraph",
+        "text": "The **covariance** $s_{xy}$ describes whether two variables lie above or below their means together. For each data point the deviations $x_i - \\bar{x}$ and $y_i - \\bar{y}$ are multiplied; the covariance is the sum of these products divided by $n - 1$."
+      },
+      {
+        "type": "formula",
+        "latex": "s_{xy} = \\frac{\\sum_{i} (x_i - \\bar{x})(y_i - \\bar{y})}{n - 1}"
+      },
+      {
+        "type": "list",
+        "items": [
+          "**$s_{xy} > 0$** — large x values tend to go with large y values",
+          "**$s_{xy} < 0$** — large x values tend to go with small y values",
+          "**$s_{xy} \\approx 0$** — no linear relation visible"
+        ]
+      },
+      {
+        "type": "note",
+        "text": "**Limit:** The covariance carries the units of both variables (e.g. cm · shoe size). Its size changes with the unit — in mm instead of cm it becomes ten times as large — so it is no measure of how strong a relation is. Dividing it by both standard deviations gives the unit-free {{term:korrelation|correlation}} $r$."
+      }
+    ]
+  },
+  "aliases": {
+    "de": ["Stichprobenkovarianz", "empirische Kovarianz"],
+    "en": ["sample covariance"]
+  },
+  "seeAlso": ["korrelation", "varianz", "standardabweichung", "streudiagramm"],
+  "modules": ["correlation"],
+  "algoLab": [],
+  "sources": [
+    { "label": "Fahrmeir, L., Künstler, R., Pigeot, I. & Tutz, G. — Statistik: Der Weg zur Datenanalyse, Springer", "url": null },
+    { "label": "Montgomery, D. C. & Runger, G. C. — Applied Statistics and Probability for Engineers, Wiley", "url": null }
+  ]
+}

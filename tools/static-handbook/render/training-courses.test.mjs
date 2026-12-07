@@ -19,20 +19,30 @@ function itemTitles(html) {
   return [...html.matchAll(/<li class="handbook-course__lesson"[^>]*>\s*<strong>([^<]*)<\/strong>/g)].map((m) => m[1]);
 }
 
-test('de page lists the six lesson titles in order', () => {
+/** Lesson titles of every course, in course and lesson order. */
+const allTitles = (lang) => COURSES.flatMap((c) => c.lessons.map((l) => l[lang].title));
+
+test('de page lists the six lesson titles in order, then the relationships course', () => {
   const page = renderTrainingCoursesPage({ lang: 'de', courses: COURSES });
   assert.equal(page.pathFromRoot, '/de/training/courses.html');
   const expected = COURSES[0].lessons.map((l) => l.de.title);
   assert.equal(expected.length, 6);
-  assert.deepEqual(itemTitles(page.html), expected);
+  assert.deepEqual(itemTitles(page.html).slice(0, 6), expected);
+  assert.deepEqual(itemTitles(page.html), allTitles('de'));
   assert.deepEqual(COURSES[0].lessons.map((l) => l.id), LESSON_IDS);
   assert.match(page.html, /Statistik-Grundlagen/);
+  assert.match(page.html, /Zusammenhänge/);
+  assert.equal(COURSES[1].lessons.length, 3);
 });
 
-test('no lesson carries the "in Vorbereitung" label', () => {
+test('only the two unbuilt relationships lessons carry the "in Vorbereitung" label', () => {
   const page = renderTrainingCoursesPage({ lang: 'de', courses: COURSES });
-  assert.equal((page.html.match(/in Vorbereitung/g) || []).length, 0);
-  for (const id of ['variation', 'sampling', 'sampling-distribution', 'confidence-interval', 'hypothesis-test', 'errors-power']) {
+  assert.equal((page.html.match(/in Vorbereitung/g) || []).length, 2);
+  for (const id of ['regression', 'regression-fit']) {
+    const planned = page.html.match(new RegExp(`<li class="handbook-course__lesson"[^>]*data-lesson-id="${id}"[\\s\\S]*?<\\/li>`))[0];
+    assert.match(planned, /in Vorbereitung/);
+  }
+  for (const id of [...LESSON_IDS, 'correlation']) {
     const built = page.html.match(new RegExp(`<li class="handbook-course__lesson"[^>]*data-lesson-id="${id}"[\\s\\S]*?<\\/li>`))[0];
     assert.doesNotMatch(built, /in Vorbereitung/);
   }
@@ -54,10 +64,12 @@ test('no step text of a lesson appears on the page', () => {
 test('en page uses English titles and link label', () => {
   const page = renderTrainingCoursesPage({ lang: 'en', courses: COURSES });
   assert.equal(page.pathFromRoot, '/en/training/courses.html');
-  assert.deepEqual(itemTitles(page.html), COURSES[0].lessons.map((l) => l.en.title));
+  assert.deepEqual(itemTitles(page.html).slice(0, 6), COURSES[0].lessons.map((l) => l.en.title));
+  assert.deepEqual(itemTitles(page.html), allTitles('en'));
   assert.match(page.html, /Statistics basics/);
+  assert.match(page.html, /Relationships/);
   assert.match(page.html, />Open in app/);
-  assert.doesNotMatch(page.html, /in preparation/);
+  assert.equal((page.html.match(/in preparation/g) || []).length, 2);
   assert.equal(page.altPathFromRoot, '/de/training/courses.html');
 });
 

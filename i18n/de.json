@@ -368,9 +368,15 @@
       "insightLockedEachValue": {
         "drift": "Probiere mindestens {k} Verschiebungen mit je mindestens {min} Prüfungen aus – dann steht hier, was du gesehen hast.",
         "n": "Probiere mindestens {k} Packungszahlen mit je mindestens {min} Prüfungen aus – dann steht hier, was du gesehen hast.",
-        "alpha": "Probiere mindestens {k} Werte für α mit je mindestens {min} Prüfungen aus – dann steht hier, was du gesehen hast."
+        "alpha": "Probiere mindestens {k} Werte für α mit je mindestens {min} Prüfungen aus – dann steht hier, was du gesehen hast.",
+        "means": "Blende die Mittelwerte ein – dann steht hier, was du gesehen hast.",
+        "quadrant": "Wähle Punkte in mindestens {k} verschiedenen Feldern – dann steht hier, was du gesehen hast.",
+        "showAll": "Lass dir alle Rechtecke zeigen – dann steht hier, was du gesehen hast.",
+        "unit": "Schau dir das Bild in beiden Einheiten an, in cm und in mm – dann steht hier, was du gesehen hast.",
+        "standardUnit": "Miss in Standardabweichungen, einmal in cm und einmal in mm – dann steht hier, was du gesehen hast.",
+        "preset": "Lade mindestens {k} Datensätze außer „Original“ – dann steht hier, was du gesehen hast."
       },
-      "insightLockedChoicesOnly": "Probiere alle {k} beobachteten Mittelwerte aus – dann steht hier, was du gesehen hast.",
+      "insightLockedChoicesOnly": "Wähle mindestens {k} verschiedene Punkte aus – dann steht hier, was du gesehen hast.",
       "quizCorrect": "Richtig.",
       "quizWrong": "Noch nicht.",
       "estimate": {
