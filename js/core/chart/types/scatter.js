@@ -21,6 +21,13 @@ const CONNECT_LINE_DASHES = ['solid', 'dash', 'dot', 'dashdot', 'longdash'];
 /** Drawn width (px) of a connecting line stored without one. */
 const DEFAULT_CONNECT_WIDTH = 1.5;
 
+/** Length (px) of the arrow head of a `shapes` segment. */
+const ARROW_HEAD_LENGTH = 8;
+
+/** Default stroke and width of a shape stored without them. */
+const DEFAULT_SHAPE_STROKE = 'var(--color-text-secondary)';
+const DEFAULT_SHAPE_WIDTH = 1.5;
+
 
 export default class ScatterChart extends ChartBase {
   /** @override */
@@ -117,7 +124,7 @@ export default class ScatterChart extends ChartBase {
       .filter(({ fill }) => !fill.hidden && !this._fillProblem(fill));
   }
 
-  /** @override Filled areas, below grid, lines and markers. */
+  /** @override Filled areas and shape rectangles, below grid, lines and markers. */
   _renderUnderlay(group, xScale, yScale, plotArea) {
     const top = plotArea.y;
     const bottom = plotArea.y + plotArea.h;
@@ -142,6 +149,71 @@ export default class ScatterChart extends ChartBase {
         }, group));
       });
     });
+    this._renderShapes(group, ['rect'], xScale, yScale);
+  }
+
+  /**
+   * Draw the `config.shapes` of the given kinds (data coordinates, never part
+   * of the data extent). Called twice: rectangles from the underlay, then
+   * segments from the data layer; the data-layer call also draws every label.
+   * @private
+   * @param {SVGElement} group
+   * @param {string[]} kinds - 'rect' and/or 'segment'
+   * @param {function} xScale
+   * @param {function} yScale
+   */
+  _renderShapes(group, kinds, xScale, yScale) {
+    const shapes = Array.isArray(this.config.shapes) ? this.config.shapes : [];
+    const drawable = (x, y) => this._isDrawable(x, 'x') && this._isDrawable(y, 'y');
+    const labels = [];
+    shapes.forEach((shape) => {
+      if (!shape) return;
+      const draw = kinds.includes(shape.kind);
+      const common = {
+        class: 'chart-shape', 'data-shape-kind': shape.kind, 'pointer-events': 'none',
+        ...(shape.key ? { 'data-shape-key': shape.key } : {}),
+      };
+      const stroke = resolveColor(shape.stroke || DEFAULT_SHAPE_STROKE);
+      const strokeWidth = shape.strokeWidth ?? DEFAULT_SHAPE_WIDTH;
+      const da = dashArray(shape.dash || 'solid', strokeWidth);
+      const dashAttrs = da !== 'none' ? { 'stroke-dasharray': da } : {};
+      if (shape.kind === 'rect') {
+        if (!drawable(shape.x0, shape.y0) || !drawable(shape.x1, shape.y1)) return;
+        const xa = xScale(shape.x0), xb = xScale(shape.x1);
+        const ya = yScale(shape.y0), yb = yScale(shape.y1);
+        if (draw) svgEl('rect', {
+          ...common, x: Math.min(xa, xb), y: Math.min(ya, yb),
+          width: Math.abs(xb - xa), height: Math.abs(yb - ya),
+          fill: shape.fill ? resolveColor(shape.fill) : 'none',
+          stroke: shape.stroke ? stroke : 'none', 'stroke-width': strokeWidth, ...dashAttrs,
+        }, group);
+        if (shape.label) {
+          labels.push({ text: shape.label, x: (xa + xb) / 2, y: Math.min(ya, yb) - 4 });
+        }
+      } else if (shape.kind === 'segment') {
+        if (!drawable(shape.x0, shape.y0) || !drawable(shape.x1, shape.y1)) return;
+        const x0 = xScale(shape.x0), y0 = yScale(shape.y0);
+        const x1 = xScale(shape.x1), y1 = yScale(shape.y1);
+        const g = draw ? svgEl('g', common, group) : null;
+        if (draw) svgEl('line', { x1: x0, y1: y0, x2: x1, y2: y1, stroke, 'stroke-width': strokeWidth, ...dashAttrs }, g);
+        if (draw && shape.arrow === 'end') {
+          const angle = Math.atan2(y1 - y0, x1 - x0);
+          const wing = (delta) => [
+            x1 - ARROW_HEAD_LENGTH * Math.cos(angle + delta),
+            y1 - ARROW_HEAD_LENGTH * Math.sin(angle + delta),
+          ].join(',');
+          svgEl('polygon', {
+            points: `${x1},${y1} ${wing(Math.PI / 7)} ${wing(-Math.PI / 7)}`, fill: stroke, stroke: 'none',
+          }, g);
+        }
+        if (shape.label) labels.push({ text: shape.label, x: (x0 + x1) / 2, y: (y0 + y1) / 2 - 4 });
+      }
+    });
+    if (!kinds.includes('segment')) return;
+    labels.forEach(({ text, x, y }) => svgEl('text', {
+      class: 'chart-shape-label', x, y, 'text-anchor': 'middle',
+      'font-size': `${this.config.tickSize}px`, fill: this._textColors().primary, 'pointer-events': 'none',
+    }, group).textContent = text);
   }
 
   /**
@@ -172,6 +244,9 @@ export default class ScatterChart extends ChartBase {
 
     // 2) Error bars (whiskers + caps)
     this._renderErrorBars(plotGroup, series, xScale, yScale);
+
+    // 2b) Shape segments and all shape labels (rectangles live in the underlay)
+    this._renderShapes(plotGroup, ['segment'], xScale, yScale);
 
     // 3) Connecting lines (background)
     this._renderConnectLines(plotGroup, series, xScale, yScale, false);
@@ -327,7 +402,7 @@ export default class ScatterChart extends ChartBase {
    * @private
    */
   _renderMarkers(plotGroup, series, xScale, yScale, markerR, plotArea) {
-    series.forEach((s) => {
+    series.forEach((s, si) => {
       if (s.visible === false) return;
       // Per-series markerSize overrides global
       if (s.markerSize !== undefined && s.markerSize <= 0) return;
@@ -346,8 +421,9 @@ export default class ScatterChart extends ChartBase {
           ? (Number.isFinite(sizes[i]) && sizes[i] > 0 ? sizes[i] / 2 + 1 : 0)
           : baseR;
         if (r <= 0) continue;
-        drawMarker(plotGroup, sym, cx, cy, r,
-          resolveColor(s.color), strokeC, strokeW, {});
+        const fill = resolveColor(Array.isArray(s.colors) && s.colors[i] ? s.colors[i] : s.color);
+        drawMarker(plotGroup, sym, cx, cy, r, fill, strokeC, strokeW,
+          { 'data-series': si, 'data-index': i });
         const text = Array.isArray(s.labels) ? s.labels[i] : '';
         if (text) {
           // Right half: label left of the marker so it stays inside the plot.
