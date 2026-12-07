@@ -182,5 +182,9 @@
   "2.5.3": {
     "de": "Kurs Korrelation, Theme nach System, letztes Modul beim Projektwechsel",
     "en": "Correlation course, theme follows the system, last module on project switch"
+  },
+  "2.5.4": {
+    "de": "Beschriftete Referenzlinien, Formeln im Korrelationskurs, schmalere Export-Spalte",
+    "en": "Labelled reference lines, formulas in the correlation course, narrower export column"
   }
 }
