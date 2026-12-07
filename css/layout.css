@@ -2999,7 +2999,7 @@ body.training-area-open .dmaic-tiles {
 .training-insight__head { display: flex; align-items: center; gap: var(--spacing-xs); color: var(--color-warning); margin-bottom: var(--spacing-xs); }
 .training-insight__head strong { color: var(--color-text-primary); }
 .training-insight p { margin: var(--spacing-xs) 0; }
-.training-insight__locked { color: var(--color-text-secondary); font-style: italic; }
+.training-insight-hint { margin: var(--spacing-md) 0; color: var(--color-text-secondary); font-style: italic; }
 
 .training-sim {
   border: var(--border-width) solid var(--color-border-primary);

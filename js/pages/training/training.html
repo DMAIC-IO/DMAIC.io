@@ -93,13 +93,15 @@
             </div>
           </template>
           <template x-if="isType(b, 'insight')">
-            <aside class="training-insight" :data-insight-id="b.id">
+            <p class="training-insight-hint" :data-insight-id="b.id" x-show="insightLocked(b)" x-text="insightHint(b)"></p>
+          </template>
+          <template x-if="isType(b, 'insight')">
+            <aside class="training-insight" :data-insight-id="b.id" x-show="insightOpen(b)">
               <div class="training-insight__head">
                 <span class="icon" data-icon="status.insight"></span>
                 <strong x-text="insightTitle()"></strong>
               </div>
-              <p class="training-insight__locked" x-show="insightLocked(b)" x-text="insightHint(b)"></p>
-              <div class="training-insight__body" x-show="insightOpen(b)">
+              <div class="training-insight__body">
                 <template x-for="(para, pi) in b.paragraphs" :key="pi"><p x-effect="renderInline($el, para)"></p></template>
               </div>
             </aside>
