@@ -852,9 +852,11 @@ suite('correlation-plot widget', () => {
   test('standard units disable movePoint role', () => {
     const { sim, last } = mount({ layers: ALL, drag: true });
     assertDeepEqual(sim.chartConfig().commandRoles, ['selectPoint', 'movePoint']);
+    select(sim, 3);
     const r = sim.rAttr();
     sim.toggleStandard();
     assertEqual(sim.standardAttr(), '1');
+    assertEqual(sim.selectedAttr(), '3', 'standard units keep the selection');
     const cfg = sim.chartConfig();
     assertDeepEqual(cfg.commandRoles, ['selectPoint']);
     assertDeepEqual([cfg.xMin, cfg.xMax, cfg.yMin, cfg.yMax], [-3.5, 3.5, -3.5, 3.5]);
@@ -862,6 +864,7 @@ suite('correlation-plot widget', () => {
     assertEqual(sim.rAttr(), r);
     sim.setUnit('mm');
     assertEqual(sim.rAttr(), r, 'the unit no longer changes anything');
+    assertEqual(sim.selectedAttr(), '3', 'the unit switch in standard units keeps the selection');
     assertDeepEqual(last().values.standardUnit, { cm: 1, mm: 1 });
     cfg.onCommand('movePoint', { series: 0, index: 0, x: 3, y: 3 });
     assertEqual(sim.rAttr(), r, 'no move while standard units are on');
