@@ -783,3 +783,186 @@ suite('course widgets: number format', () => {
     assertEqual(mount('interval-coverage', 'en', { seed: 1, levelChoices: [0.9, 0.95, 0.99] }).levelText(0.95), '95 %');
   });
 });
+
+suite('correlation-plot widget', () => {
+  const ALL = ['means', 'quadrants', 'quadrantCounts', 'deviations', 'rects', 'signColors', 'sums', 'sumsBar', 'unitSwitch', 'standardUnits', 'r'];
+  const mount = (params, ctx = {}) => {
+    const sim = WIDGET_COMPONENTS['correlation-plot'].factory({ i18n: { t: (k) => k }, ...ctx });
+    const events = [];
+    sim.setup({ dispatchEvent: (e) => events.push(e) }, params);
+    return { sim, events, last: () => events[events.length - 1].detail };
+  };
+  const select = (sim, index) => sim.chartConfig().onCommand('selectPoint', { series: 0, index });
+
+  test('WIDGETS and WIDGET_COMPONENTS both list correlation-plot', () => {
+    assertTrue(WIDGETS.includes('correlation-plot'));
+    assertEqual(WIDGET_COMPONENTS['correlation-plot'].component, 'trainingCorrelationPlot');
+  });
+
+  test('setup drops unknown layers and presets', () => {
+    const { sim, last } = mount({ layers: ['means', 'bogus', 'r'], presets: ['cloud', 'nope', 'original'] });
+    assertDeepEqual([...sim.layers], ['means', 'r']);
+    assertDeepEqual([...sim.presetChoices], ['cloud', 'original']);
+    assertEqual(sim.preset, 'cloud', 'the first preset is the start data');
+    assertDeepEqual(last(), { count: 0, choices: 0, values: {} });
+    const plain = mount({}).sim;
+    assertDeepEqual([...plain.layers], []);
+    assertEqual(plain.preset, 'original');
+    assertEqual(plain.rAttr(), '0.9106');
+  });
+
+  test('selectPoint records distinct choices and quadrants', () => {
+    const { sim, last } = mount({ layers: ['means'] });
+    for (const i of [0, 0, 16, 4]) select(sim, i);
+    assertEqual(last().choices, 3);
+    assertDeepEqual(last().values.quadrant, { bl: 1, tr: 1, tl: 1 });
+    assertEqual(sim.selectedAttr(), '4');
+  });
+
+  test('prev and next step the selection with wrap-around and count as choices', () => {
+    const { sim, last } = mount({});
+    assertEqual(sim.selectedAttr(), '');
+    sim.prevPoint();
+    assertEqual(sim.selectedAttr(), '16', 'prev without selection starts at the last point');
+    sim.nextPoint();
+    assertEqual(sim.selectedAttr(), '0', 'next wraps to the first point');
+    sim.nextPoint();
+    assertEqual(last().choices, 3);
+    assertDeepEqual(last().values.quadrant, { tr: 1, bl: 1 });
+  });
+
+  test('unit switch keeps r and selection, scales numerator ×10', () => {
+    const { sim, last } = mount({ layers: ALL });
+    select(sim, 3);
+    const r = sim.rAttr();
+    const cm = Number(sim.numeratorAttr());
+    assertTrue(Math.abs(cm - 408.65) < 0.01, `numerator ${cm}`);
+    sim.setUnit('mm');
+    assertEqual(sim.unit, 'mm');
+    assertEqual(sim.rAttr(), r);
+    assertEqual(sim.selectedAttr(), '3');
+    assertTrue(Math.abs(Number(sim.numeratorAttr()) - 10 * cm) < 0.1, `mm numerator ${sim.numeratorAttr()}`);
+    assertDeepEqual(last().values.unit, { cm: 1, mm: 1 });
+    const cfg = sim.chartConfig();
+    assertEqual(cfg.xMin, 1500);
+    assertEqual(cfg.xMax, 2000);
+    assertEqual(cfg.xLabel, 'training.course.correlation.axis.xMm');
+  });
+
+  test('standard units disable movePoint role', () => {
+    const { sim, last } = mount({ layers: ALL, drag: true });
+    assertDeepEqual(sim.chartConfig().commandRoles, ['selectPoint', 'movePoint']);
+    const r = sim.rAttr();
+    sim.toggleStandard();
+    assertEqual(sim.standardAttr(), '1');
+    const cfg = sim.chartConfig();
+    assertDeepEqual(cfg.commandRoles, ['selectPoint']);
+    assertDeepEqual([cfg.xMin, cfg.xMax, cfg.yMin, cfg.yMax], [-3.5, 3.5, -3.5, 3.5]);
+    assertEqual(cfg.xLabel, 'training.course.correlation.axis.xStandard');
+    assertEqual(sim.rAttr(), r);
+    sim.setUnit('mm');
+    assertEqual(sim.rAttr(), r, 'the unit no longer changes anything');
+    assertDeepEqual(last().values.standardUnit, { cm: 1, mm: 1 });
+    cfg.onCommand('movePoint', { series: 0, index: 0, x: 3, y: 3 });
+    assertEqual(sim.rAttr(), r, 'no move while standard units are on');
+    assertDeepEqual(mount({ layers: ALL }).sim.chartConfig().commandRoles, ['selectPoint'], 'no drag param, no movePoint');
+  });
+
+  test('movePoint updates the point and r; preset resets', () => {
+    const { sim } = mount({ layers: ALL, drag: true, presets: ['original', 'cloud'] });
+    sim.chartConfig().onCommand('movePoint', { series: 0, index: 0, x: 190, y: 37 });
+    const moved = sim.rAttr();
+    assertTrue(moved !== '0.9106', `r after move ${moved}`);
+    assertEqual(sim.chartConfig().series[0].x[0], 190);
+    sim.setUnit('mm');
+    sim.chartConfig().onCommand('movePoint', { series: 0, index: 1, x: 1580, y: 38 });
+    sim.setUnit('cm');
+    assertEqual(sim.chartConfig().series[0].x[1], 158, 'a move in mm is stored in cm');
+    sim.setPreset('cloud');
+    assertEqual(sim.preset, 'cloud');
+    sim.setPreset('original');
+    assertEqual(sim.rAttr(), '0.9106');
+  });
+
+  test('original preset is not reported in values.preset', () => {
+    const { sim, last } = mount({ presets: ['original', 'line-steep', 'cloud'] });
+    sim.setPreset('original');
+    assertEqual(last().values.preset, undefined);
+    sim.setPreset('line-steep');
+    sim.setPreset('bogus');
+    assertDeepEqual(last().values.preset, { 'line-steep': 1 });
+    assertEqual(sim.rAttr(), '1.0000');
+  });
+
+  test('toggles report means and show-all', () => {
+    const step3 = mount({ layers: ['means'] });
+    step3.sim.toggleMeans();
+    assertDeepEqual(step3.last().values.means, { on: 1 });
+    const step5 = mount({ layers: ['means', 'rects'] });
+    assertEqual(step5.sim.meansShown, true, 'rectangles need the means: they start shown');
+    step5.sim.toggleShowAll();
+    assertDeepEqual(step5.last().values.showAll, { on: 1 });
+    assertEqual(step5.last().values.means, undefined, 'only a toggle by the learner counts');
+  });
+
+  test('chart config draws the layers of the reference picture', () => {
+    const { sim } = mount({ layers: ['means', 'quadrants', 'deviations', 'rects', 'signColors'] });
+    let cfg = sim.chartConfig();
+    assertEqual(cfg.showModebar, false);
+    assertEqual(cfg.showLegend, false);
+    assertEqual(cfg.xExact && cfg.yExact, true);
+    assertDeepEqual([cfg.xMin, cfg.xMax, cfg.yMin, cfg.yMax], [150, 200, 35, 49]);
+    assertEqual(cfg.refLines.length, 2, 'later layers start with the means shown');
+    assertTrue(cfg.refLines.every((l) => l.dash === 'dash' && l.showLabel), 'dashed, labelled mean lines');
+    assertEqual(cfg.refLines[0].label, 'x̄ = 175.53');
+    const quadrants = cfg.shapes.filter((s) => String(s.key).startsWith('quadrant-'));
+    assertEqual(quadrants.length, 4);
+    const colors = cfg.series[0].colors;
+    assertEqual(colors.filter((c) => c === 'var(--color-error)').length, 4, 'four red points');
+    select(sim, 4);
+    cfg = sim.chartConfig();
+    const segments = cfg.shapes.filter((s) => s.kind === 'segment');
+    assertEqual(segments.length, 2);
+    assertTrue(segments.every((s) => s.arrow === 'end'));
+    let rects = cfg.shapes.filter((s) => String(s.key).startsWith('rect-'));
+    assertEqual(rects.length, 1);
+    assertEqual(rects[0].label, 'training.course.correlation.rectLabel');
+    sim.toggleShowAll();
+    rects = sim.chartConfig().shapes.filter((s) => String(s.key).startsWith('rect-'));
+    assertEqual(rects.length, 17);
+    assertEqual(rects.filter((s) => s.label).length, 1, 'only the selected rectangle is labelled');
+  });
+
+  test('step 3 starts with hidden means until the toggle', () => {
+    const { sim } = mount({ layers: ['means', 'quadrants', 'quadrantCounts'] });
+    assertEqual(sim.chartConfig().refLines.length, 0);
+    assertEqual(sim.cell('tr'), '–');
+    sim.toggleMeans();
+    assertEqual(sim.chartConfig().refLines.length, 2);
+    const counts = ['tr', 'tl', 'bl', 'br'].map((q) => Number(sim.cell(q)));
+    assertEqual(counts[0] + counts[2], 13);
+    assertEqual(counts.reduce((a, b) => a + b, 0), 17);
+  });
+
+  test('table rows follow the layers', () => {
+    const keys = (layers) => mount({ layers }).sim.rows().map((r) => r.key);
+    assertDeepEqual(keys([]), ['n']);
+    assertDeepEqual(keys(ALL), ['n', 'meanX', 'meanY', 'tr', 'tl', 'bl', 'br', 'dx', 'dy', 'product', 'positiveSum', 'negativeSum', 'numerator', 'r']);
+  });
+
+  test('correlation widget releases every chart it created', async () => {
+    const live = new Set();
+    const types = [];
+    const chartManager = {
+      create: async (el, type) => { const c = {}; types.push(type); live.add(c); return c; },
+      update: () => {},
+      destroy: (c) => live.delete(c),
+    };
+    const root = { querySelector: () => ({}), dispatchEvent: () => {} };
+    const sim = WIDGET_COMPONENTS['correlation-plot'].factory({ i18n: { t: (k) => k }, chartManager });
+    await sim.setup(root, { layers: ['sums', 'sumsBar'] });
+    assertDeepEqual(types, ['scatter', 'bar']);
+    sim.destroy();
+    assertEqual(live.size, 0);
+  });
+});

@@ -13,6 +13,7 @@ import { intervalCoverageComponent } from './interval-coverage.js';
 import { nullDistributionComponent } from './null-distribution.js';
 import { testErrorsComponent } from './test-errors.js';
 import { normalTailsComponent } from './normal-tails.js';
+import { correlationPlotComponent } from './correlation-plot.js';
 
 /**
  * Widget name -> Alpine component name and factory.
@@ -27,4 +28,5 @@ export const WIDGET_COMPONENTS = {
   'null-distribution': { component: 'trainingNullDistribution', factory: nullDistributionComponent },
   'test-errors': { component: 'trainingTestErrors', factory: testErrorsComponent },
   'normal-tails': { component: 'trainingNormalTails', factory: normalTailsComponent },
+  'correlation-plot': { component: 'trainingCorrelationPlot', factory: correlationPlotComponent },
 };

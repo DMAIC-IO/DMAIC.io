@@ -6,4 +6,4 @@
  */
 
 /** Registered simulation widget names. */
-export const WIDGETS = ['sampling-distribution', 'value-distribution', 'sample-estimate', 'variance-check', 'interval-coverage', 'null-distribution', 'test-errors', 'normal-tails'];
+export const WIDGETS = ['sampling-distribution', 'value-distribution', 'sample-estimate', 'variance-check', 'interval-coverage', 'null-distribution', 'test-errors', 'normal-tails', 'correlation-plot'];

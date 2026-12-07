@@ -375,6 +375,45 @@
               </p>
             </div>
           </template>
+          <template x-if="isWidget(b, 'correlation-plot')">
+            <div class="training-correlation" x-data="trainingCorrelationPlot" x-init="setup($el, b.params)" :data-r="rAttr()" :data-numerator="numeratorAttr()" :data-unit="unit" :data-preset="preset" :data-standard="standardAttr()" :data-selected="selectedAttr()">
+              <div class="training-correlation__controls">
+                <div class="training-correlation__stepper" role="group">
+                  <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" data-correlation-action="prev-point" data-help-key="training.course.correlation.help.prevPoint" @click="prevPoint()" x-text="label('prevPoint')"></button>
+                  <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" data-correlation-action="next-point" data-help-key="training.course.correlation.help.nextPoint" @click="nextPoint()" x-text="label('nextPoint')"></button>
+                  <span class="training-correlation__point" aria-live="polite" x-text="pointText()"></span>
+                </div>
+                <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" x-show="hasLayer('means')" data-correlation-action="means" data-help-key="training.course.correlation.help.means" :aria-pressed="meansShown ? 'true' : 'false'" @click="toggleMeans()" x-text="label('means')"></button>
+                <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" x-show="hasLayer('rects')" data-correlation-action="show-all" data-help-key="training.course.correlation.help.showAll" :aria-pressed="showAll ? 'true' : 'false'" @click="toggleShowAll()" x-text="label('showAll')"></button>
+                <div class="training-correlation__field" x-show="hasLayer('unitSwitch')">
+                  <span class="context-help-anchor--overlay" data-help-key="training.course.correlation.help.unit" x-text="label('unit')"></span>
+                  <div class="btn-group" role="radiogroup">
+                    <button type="button" role="radio" class="btn--segment" data-unit-choice="cm" :aria-checked="isUnit('cm') ? 'true' : 'false'" @click="setUnit('cm')">cm</button>
+                    <button type="button" role="radio" class="btn--segment" data-unit-choice="mm" :aria-checked="isUnit('mm') ? 'true' : 'false'" @click="setUnit('mm')">mm</button>
+                  </div>
+                </div>
+                <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" x-show="hasLayer('standardUnits')" data-correlation-action="standard" data-help-key="training.course.correlation.help.standard" :aria-pressed="standard ? 'true' : 'false'" @click="toggleStandard()" x-text="label('standard')"></button>
+              </div>
+              <div class="training-correlation__field" x-show="showPresets()">
+                <span class="context-help-anchor--overlay" data-help-key="training.course.correlation.help.presets" x-text="label('presets')"></span>
+                <div class="btn-group" role="radiogroup">
+                  <template x-for="pid in presetChoices" :key="pid">
+                    <button type="button" role="radio" class="btn--segment" :data-preset-choice="pid" :aria-checked="isPreset(pid) ? 'true' : 'false'" @click="setPreset(pid)" x-text="presetLabel(pid)"></button>
+                  </template>
+                </div>
+              </div>
+              <div class="training-correlation__plot">
+                <div class="training-correlation__chart"></div>
+                <div class="training-correlation__r-box" x-show="hasLayer('r')" x-text="rBoxText()"></div>
+              </div>
+              <div class="training-correlation__bar" x-show="hasLayer('sumsBar')"></div>
+              <table class="training-values__stats training-correlation__stats">
+                <template x-for="row in rows()" :key="row.key">
+                  <tr><th><span class="context-help-anchor--overlay" :data-help-key="rowHelpKey(row.key)" x-text="row.label"></span></th><td :data-stat="row.key" x-text="cell(row.key)"></td></tr>
+                </template>
+              </table>
+            </div>
+          </template>
           <template x-if="isType(b, 'quiz')">
             <div class="training-quiz" :data-quiz-id="b.id" x-data="trainingQuiz" x-init="setup(b, lessonApi())">
               <p class="training-quiz__question" x-effect="renderInline($el, b.question)"></p>
