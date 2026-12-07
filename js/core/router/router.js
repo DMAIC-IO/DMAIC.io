@@ -169,7 +169,7 @@ export class Router {
             this._blank = true;
           }
         }
-        if (missing) { await this._showLastRoute(); return; }
+        if (missing) { await this._showPhase(this._tiles.getActivePhase?.()); return; }
       }
 
       setRouteStore(this._Alpine, route);
