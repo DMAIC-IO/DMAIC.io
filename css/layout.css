@@ -3101,6 +3101,7 @@ body.training-area-open .dmaic-tiles {
 /* The r box sits over the bottom right of the plot area, as in the reference picture. */
 .training-correlation__plot { position: relative; min-width: 0; }
 .training-correlation__chart { height: 380px; min-width: 0; }
+
 .training-correlation__r-box {
   position: absolute; right: var(--spacing-xl); bottom: calc(var(--spacing-xl) * 2);
   padding: var(--spacing-xs) var(--spacing-sm);
