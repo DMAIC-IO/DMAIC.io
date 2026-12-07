@@ -965,6 +965,11 @@ export const AGENT_REGISTRY = {
             "help": "Konfidenzintervall [unten, oben], null ohne Intervall",
             "optional": true
           },
+          "ratioCi": {
+            "type": "Array<number|null>|null",
+            "help": "nur zwei Raten: Konfidenzintervall des Ratenverhältnisses [unten, oben], null ohne Verhältnis",
+            "optional": true
+          },
           "decision": {
             "type": "'reject'|'keep'|'equivalent'|'notEquivalent'",
             "help": "Entscheidung gegen α",

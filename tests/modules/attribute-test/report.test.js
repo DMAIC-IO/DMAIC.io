@@ -123,6 +123,25 @@ suite('attribute-test: Bericht', () => {
     assertTrue(has(buildReport(st({ ratePooled: true }), { ...norm, diff0: 0.02 })));
     assertTrue(!has(buildReport(st({ ratePooled: true }), norm)));
   });
+  test('zwei Raten: ratioCi als Zahlen wie die Kennzahlzeile, nur bei zwei Raten', () => {
+    // Reference: exact conditional (Clopper-Pearson) interval, as R poisson.test(c(37, 20), c(120, 110))$conf.int.
+    const norm = { ok: true, kind: 'rate2', x1: 37, t1: 120, x2: 20, t2: 110, diff0: 0, groups: null, missing: 0 };
+    const r = buildReport(st(), norm);
+    assertTrue(Math.abs(r.ratioCi[0] - 0.9591094111462616) < 1e-12);
+    assertTrue(Math.abs(r.ratioCi[1] - 3.0837011256660496) < 1e-12);
+    assertEqual(r.stats.find((s) => s.key === 'ratioCi').value, '[0.9591, 3.0837]');
+    // One-sided: the open bound is null like in `ci`.
+    const greater = buildReport(st({ direction: 'greater' }), norm);
+    assertEqual(greater.ratioCi[1], null);
+    assertTrue(greater.ratioCi[0] > 0);
+    // No event in group 2: no ratio row, so no ratio interval.
+    const noRatio = buildReport(st(), { ...norm, x2: 0 });
+    assertTrue(!noRatio.stats.some((s) => s.key === 'ratioCi'));
+    assertEqual(noRatio.ratioCi, null);
+    // Other kinds do not carry the key.
+    assertTrue(!('ratioCi' in buildReport(st(), { ok: true, kind: 'rate1', x: 12, t: 40, lambda0: 0.2, missing: 0 })));
+    assertTrue(!('ratioCi' in buildReport(st(), twoNorm())));
+  });
   test('McNemar: ohne abweichende Paare ein Hinweis, Zeilen, Bezeichnungen', () => {
     const pair = (table, labels = { before: '', after: '' }) => ({ ok: true, kind: 'mcnemar', table, labels, missing: 0 });
     assertDeepEqual(buildReport(st(), pair([[5, 0], [0, 5]])), { error: 'noteNoDiscordant', hint: true });

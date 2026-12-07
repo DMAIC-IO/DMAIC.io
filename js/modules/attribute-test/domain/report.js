@@ -48,6 +48,7 @@ import { finiteOrNull, warning } from '../../../core/agent/agent-results.js';
  * @property {Warning[]} noteDetails
  * @property {number|null} pValue
  * @property {number[]|null} ci
+ * @property {Array<number|null>|null} [ratioCi]  only rate2: the interval of the stat row ratioCi, null without that row
  * @property {'reject'|'keep'|'equivalent'|'notEquivalent'} decision
  * @property {{ lower: number, upper: number, unit: string, alpha: number }} [decisionRaw]
  * @property {string} basisKey
@@ -72,6 +73,7 @@ import { finiteOrNull, warning } from '../../../core/agent/agent-results.js';
  * @property {Warning[]} [noteDetails]  die Hinweise als Codes mit ungerundeten Zahlen
  * @property {number|null} [pValue]  p-Wert der Entscheidung als Zahl
  * @property {number[]|null} [ci]  Konfidenzintervall [unten, oben], null ohne Intervall
+ * @property {Array<number|null>|null} [ratioCi]  nur zwei Raten: Konfidenzintervall des Ratenverhältnisses [unten, oben], null ohne Verhältnis
  * @property {'reject'|'keep'|'equivalent'|'notEquivalent'} [decision]  Entscheidung gegen α
  * @property {object} [decisionParams]  Platzhalter der Entscheidung, nur Äquivalenz
  * @property {string} [basisKey]  Grundlage der Entscheidung
@@ -289,11 +291,14 @@ function reportRate2(s, norm) {
     stat('rate2', 'pValue', 'statPValue', pv(r.pValue), undefined, r.pValue),
   ];
   if (r.pExactCond != null) stats.push(stat('rate2', 'pExactCond', 'statPExactCond', pv(r.pExactCond), undefined, r.pExactCond));
+  // The ratio interval as numbers exactly when its stat row is shown (no ratio when x2 = 0).
+  let ratioCi = null;
   if (r.ratio != null) {
     stats.push(
       stat('rate2', 'ratio', 'statRateRatio', fix(r.ratio), undefined, r.ratio),
       stat('rate2', 'ratioCi', 'statCiRatio', ci(r.ratioLower, r.ratioUpper), { level }),
     );
+    ratioCi = ciOf(r, 'ratioLower', 'ratioUpper');
   }
   return {
     kind: 'rate2',
@@ -301,6 +306,7 @@ function reportRate2(s, norm) {
     notes,
     pValue: finiteOrNull(r.pValue),
     ci: ciOf(r),
+    ratioCi,
     decision: r.reject ? 'reject' : 'keep',
     basisKey: 'basisZRate',
     table: null,

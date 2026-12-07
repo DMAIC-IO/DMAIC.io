@@ -131,6 +131,7 @@ export function toReadResult(raw) {
     noteDetails: raw.noteDetails.map((w) => ({ code: w.code, values: { ...w.values } })),
     decision: raw.decision,
   };
+  if (raw.kind === 'rate2') out.ratioCi = raw.ratioCi ? [...raw.ratioCi] : null;
   if (raw.decisionRaw) {
     const d = raw.decisionRaw;
     out.decisionParams = {
