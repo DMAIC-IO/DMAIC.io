@@ -858,6 +858,14 @@ select.input {
   padding: 0;
 }
 
+/* The glyph is a vertical ellipsis, about 3px wide: the icon box keeps the
+   full glyph height (fixed mask size, centred) but is only as wide as the
+   dots, so the export column stays narrow. */
+.dmike-table-export__button > .icon {
+  width: 8px;
+  mask-size: var(--icon-size, 20px) var(--icon-size, 20px);
+}
+
 /* The help circle of the last heading sits right of its text (Alt held);
    the heading reserves that room in its own end padding, so the circle
    does not reach into the export cell, where the button's circle would
@@ -902,11 +910,14 @@ select.input {
 /* The button's help circle sits ON the button, not beside it: the button
    is flush with the host's right edge, and a circle beyond that edge (even
    while `visibility: hidden`) widens the scrollable area of a host with
-   `overflow-x: auto` — a horizontal scrollbar under every such table. */
+   `overflow-x: auto` — a horizontal scrollbar under every such table.
+   The button is narrower than the circle, so the circle is pinned to the
+   button's right edge and reaches left over the heading instead. */
 .dmike-table-export__button.context-help-anchor > .context-help__btn {
-  left: 50%;
+  left: auto;
+  right: 0;
   margin-left: 0;
-  transform: translate(-50%, -50%);
+  transform: translateY(-50%);
 }
 
 /* The menu is a manual popover in the top layer (attach.js), so no scrolling

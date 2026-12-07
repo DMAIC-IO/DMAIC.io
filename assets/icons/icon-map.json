@@ -33,7 +33,7 @@
   "action.undo": "lucide:undo-2",
   "action.redo": "lucide:redo-2",
   "action.copy": "lucide:copy",
-  "action.more": "lucide:ellipsis",
+  "action.more": "lucide:ellipsis-vertical",
   "action.calendar": "lucide:calendar",
   "action.theme-light": "lucide:sun",
   "action.theme-dark": "lucide:moon",
