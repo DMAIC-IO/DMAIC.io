@@ -104,3 +104,185 @@ suite('scatter-chart: shapes and point colours', () => {
     });
   });
 });
+
+/**
+ * Mount a scatter chart with real layout, run the async check, clean up.
+ * @param {object} config
+ * @param {function(ScatterChart, HTMLElement): (void|Promise<void>)} check
+ * @returns {Promise<void>}
+ */
+async function withLiveChart(config, check) {
+  const host = document.createElement('div');
+  host.style.width = '600px';
+  host.style.height = '400px';
+  document.body.appendChild(host);
+  const chart = new ScatterChart(host, config, { language: 'de' });
+  chart.render();
+  try {
+    await check(chart, host);
+  } finally {
+    chart.destroy();
+    host.remove();
+  }
+}
+
+/** @param {Element} el @returns {{x: number, y: number}} client centre of an element */
+function centre(el) {
+  const r = el.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+}
+
+/** @param {EventTarget} target @param {string} type @param {{x: number, y: number}} p */
+function fire(target, type, p) {
+  target.dispatchEvent(new PointerEvent(type, {
+    bubbles: true, cancelable: true, button: 0, clientX: p.x, clientY: p.y,
+  }));
+}
+
+/** @param {ScatterChart} chart @returns {Element} the first marker */
+function firstMarker(chart) {
+  return chart._svg.querySelector('[data-series="0"][data-index="0"]');
+}
+
+const roleBase = {
+  xMin: 0, xMax: 10, yMin: 0, yMax: 10, xExact: true, yExact: true,
+  series: [{ name: 'P', x: [5], y: [5] }],
+};
+
+suite('scatter-chart: point roles', () => {
+  test('click on a marker reports selectPoint', async () => {
+    const calls = [];
+    const config = {
+      ...roleBase, series: [{ name: 'P', x: [2, 8], y: [2, 8] }],
+      commandRoles: ['selectPoint'], onCommand: (role, payload) => calls.push({ role, payload }),
+    };
+    await withLiveChart(config, (chart) => {
+      const m = chart._svg.querySelector('[data-series="0"][data-index="1"]');
+      const p = centre(m);
+      fire(m, 'pointerdown', p);
+      fire(window, 'pointerup', p);
+      assertEqual(calls.length, 1);
+      assertEqual(calls[0].role, 'selectPoint');
+      assertEqual(calls[0].payload.series, 0);
+      assertEqual(calls[0].payload.index, 1);
+    });
+  });
+
+  test('drag reports movePoint with data coordinates', async () => {
+    const calls = [];
+    const config = {
+      ...roleBase, commandRoles: ['selectPoint', 'movePoint'],
+      onCommand: (role, payload) => { calls.push({ role, payload }); },
+    };
+    await withLiveChart(config, (chart) => {
+      const m = firstMarker(chart);
+      const p = centre(m);
+      const q = { x: p.x + 40, y: p.y };
+      fire(m, 'pointerdown', p);
+      fire(window, 'pointermove', q);
+      fire(window, 'pointerup', q);
+      assertEqual(calls.length, 1);
+      assertEqual(calls[0].role, 'movePoint');
+      assertEqual(calls[0].payload.index, 0);
+      assertTrue(calls[0].payload.x > 5);
+      assertTrue(calls[0].payload.x <= 10);
+      assertTrue(Math.abs(calls[0].payload.y - 5) < 0.1);
+    });
+  });
+
+  test('movePoint rounds to xDec and yDec', async () => {
+    const calls = [];
+    const config = {
+      ...roleBase, xDec: 0, yDec: 1, commandRoles: ['movePoint'],
+      onCommand: (role, payload) => { calls.push(payload); },
+    };
+    await withLiveChart(config, (chart) => {
+      const m = firstMarker(chart);
+      const p = centre(m);
+      const q = { x: p.x + 33, y: p.y - 17 };
+      fire(m, 'pointerdown', p);
+      fire(window, 'pointermove', q);
+      fire(window, 'pointerup', q);
+      assertEqual(calls[0].x, Math.round(calls[0].x));
+      assertEqual(calls[0].y, Math.round(calls[0].y * 10) / 10);
+    });
+  });
+
+  test('drag beyond the plot clamps to the axis range', async () => {
+    const calls = [];
+    const config = {
+      ...roleBase, commandRoles: ['movePoint'], onCommand: (role, payload) => { calls.push(payload); },
+    };
+    await withLiveChart(config, (chart) => {
+      const m = firstMarker(chart);
+      const p = centre(m);
+      const q = { x: p.x + 5000, y: p.y };
+      fire(m, 'pointerdown', p);
+      fire(window, 'pointermove', q);
+      fire(window, 'pointerup', q);
+      assertEqual(calls[0].x, 10);
+    });
+  });
+
+  test('the dragged marker follows the pointer until the command settles', async () => {
+    let settle;
+    const config = {
+      ...roleBase, commandRoles: ['movePoint'],
+      onCommand: () => new Promise((resolve) => { settle = resolve; }),
+    };
+    await withLiveChart(config, async (chart) => {
+      const m = firstMarker(chart);
+      const p = centre(m);
+      const q = { x: p.x + 40, y: p.y };
+      fire(m, 'pointerdown', p);
+      fire(window, 'pointermove', q);
+      assertTrue(centre(firstMarker(chart)).x > p.x + 20);
+      fire(window, 'pointerup', q);
+      assertTrue(centre(firstMarker(chart)).x > p.x + 20);
+      settle();
+      await new Promise((r) => setTimeout(r, 0));
+      assertTrue(Math.abs(centre(firstMarker(chart)).x - p.x) < 1);
+    });
+  });
+
+  test('Escape aborts without a command', async () => {
+    const calls = [];
+    const config = {
+      ...roleBase, commandRoles: ['selectPoint', 'movePoint'], onCommand: (role) => { calls.push(role); },
+    };
+    await withLiveChart(config, (chart) => {
+      const m = firstMarker(chart);
+      const p = centre(m);
+      const q = { x: p.x + 40, y: p.y };
+      fire(m, 'pointerdown', p);
+      fire(window, 'pointermove', q);
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      fire(window, 'pointerup', q);
+      assertEqual(calls.length, 0);
+      assertTrue(Math.abs(centre(firstMarker(chart)).x - p.x) < 1);
+    });
+  });
+
+  test('without commandRoles a marker pointerdown does nothing', async () => {
+    const calls = [];
+    const config = { ...roleBase, onCommand: (role) => { calls.push(role); } };
+    await withLiveChart(config, (chart) => {
+      const m = firstMarker(chart);
+      const p = centre(m);
+      fire(m, 'pointerdown', p);
+      fire(window, 'pointerup', p);
+      assertEqual(calls.length, 0);
+    });
+  });
+
+  test('without commandRoles a mousedown on the plot still starts the base zoom drag', async () => {
+    await withLiveChart(roleBase, (chart) => {
+      const m = firstMarker(chart);
+      const p = centre(m);
+      fire(m, 'pointerdown', p);
+      m.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0, clientX: p.x, clientY: p.y }));
+      assertTrue(chart._isZoomDragging === true);
+      window.dispatchEvent(new MouseEvent('mouseup', { clientX: p.x, clientY: p.y }));
+    });
+  });
+});

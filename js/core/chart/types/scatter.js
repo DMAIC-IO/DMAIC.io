@@ -28,6 +28,9 @@ const ARROW_HEAD_LENGTH = 8;
 const DEFAULT_SHAPE_STROKE = 'var(--color-text-secondary)';
 const DEFAULT_SHAPE_WIDTH = 1.5;
 
+/** Pointer travel (px) from which a press on a marker is a drag, not a click. */
+const POINT_DRAG_THRESHOLD = 4;
+
 
 export default class ScatterChart extends ChartBase {
   /** @override */
@@ -44,6 +47,129 @@ export default class ScatterChart extends ChartBase {
       fills: [],
     };
     super(container, Object.assign(defaults, config), context);
+  }
+
+  // ── Point roles: selectPoint / movePoint ─────────────────────────
+
+  /** @override */
+  _setupInteractions() {
+    super._setupInteractions();
+    this._onPointPointerDown = (ev) => this._startPointGesture(ev);
+    this.container.addEventListener('pointerdown', this._onPointPointerDown);
+  }
+
+  /** @private @param {string} role @returns {boolean} */
+  _hasRole(role) {
+    return typeof this.config.onCommand === 'function' && (this.config.commandRoles || []).includes(role);
+  }
+
+  /**
+   * Pointer down on a marker: below the threshold it is a click (`selectPoint`),
+   * beyond it the marker follows the pointer (`movePoint`). Listeners for the
+   * rest of the gesture sit on `window`, so a redraw cannot lose them. Without
+   * a bound role nothing happens and the base zoom/pan stays untouched.
+   * @private
+   * @param {PointerEvent} ev
+   */
+  _startPointGesture(ev) {
+    if (ev.button !== 0 || this._pointGesture) return;
+    const canMove = this._hasRole('movePoint'), canSelect = this._hasRole('selectPoint');
+    if (!canMove && !canSelect) return;
+    const marker = ev.target.closest?.('[data-series][data-index]');
+    if (!marker || !this._xScale || !this._yScale) return;
+    const series = Number(marker.getAttribute('data-series'));
+    const index = Number(marker.getAttribute('data-index'));
+    const s = (this.config.series || [])[series];
+    if (!s || !Number.isInteger(index)) return;
+    // The base zoom/pan must not start on a marker.
+    ev.preventDefault();
+    ev.stopPropagation();
+    // Scales and domains at gesture start: the preview redraw may rescale.
+    const xInv = this._xScaleInv, yInv = this._yScaleInv;
+    const xd = { ...this._xDomain }, yd = { ...this._yDomain };
+    const px0 = this._xScale(s.x[index]), py0 = this._yScale(s.y[index]);
+    const g = { sx: ev.clientX, sy: ev.clientY, moved: false, x: s.x[index], y: s.y[index] };
+    const clamp = (v, d) => Math.max(d.min, Math.min(d.max, v));
+    const round = (v, dec) => {
+      const f = 10 ** (dec !== null && dec !== undefined ? dec : 2);
+      return Math.round(v * f) / f;
+    };
+    const onMove = (e) => {
+      const dx = e.clientX - g.sx, dy = e.clientY - g.sy;
+      if (!g.moved && Math.hypot(dx, dy) < POINT_DRAG_THRESHOLD) return;
+      g.moved = true;
+      if (!canMove) return;
+      g.x = round(clamp(xInv(px0 + dx), xd), this.config.xDec);
+      g.y = round(clamp(yInv(py0 + dy), yd), this.config.yDec);
+      this._pointPreview = { series, index, x: g.x, y: g.y };
+      this.render();
+    };
+    const onUp = () => {
+      if (!g.moved || !canMove) {
+        this._endPointGesture();
+        if (!g.moved && canSelect) this.config.onCommand('selectPoint', { series, index });
+        return;
+      }
+      // The preview stays until the command is settled, so the marker does not jump back meanwhile.
+      g.stop();
+      this._pointGesture = null;
+      const pv = this._pointPreview;
+      const settle = () => {
+        if (this._pointPreview !== pv) return;
+        this._pointPreview = null;
+        if (this._svg) this.render();
+      };
+      Promise.resolve(this.config.onCommand('movePoint', { series, index, x: g.x, y: g.y })).then(settle, settle);
+    };
+    const onCancel = () => this._endPointGesture(true);
+    const onKey = (e) => { if (e.key === 'Escape') onCancel(); };
+    g.stop = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onCancel);
+      window.removeEventListener('keydown', onKey);
+    };
+    this._pointGesture = g;
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onCancel);
+    window.addEventListener('keydown', onKey);
+  }
+
+  /** Remove the gesture listeners; with `redraw` the unchanged model is drawn again. @private */
+  _endPointGesture(redraw = false) {
+    const g = this._pointGesture;
+    if (!g) return;
+    g.stop();
+    this._pointGesture = null;
+    const hadPreview = !!this._pointPreview;
+    this._pointPreview = null;
+    if (redraw && hadPreview && this._svg) this.render();
+  }
+
+  /**
+   * The series to draw: the model, with the dragged point at its preview position.
+   * @private
+   * @returns {object[]}
+   */
+  _drawSeries() {
+    const series = this.config.series || [];
+    const pv = this._pointPreview;
+    if (!pv || !series[pv.series]) return series;
+    return series.map((s, si) => {
+      if (si !== pv.series) return s;
+      const x = s.x.slice(), y = s.y.slice();
+      x[pv.index] = pv.x;
+      y[pv.index] = pv.y;
+      return { ...s, x, y };
+    });
+  }
+
+  /** @override */
+  destroy() {
+    this._endPointGesture();
+    this.container.removeEventListener('pointerdown', this._onPointPointerDown);
+    super.destroy();
   }
 
   // ── Abstract Implementation: Data Extent ─────────────────────────
@@ -235,7 +361,7 @@ export default class ScatterChart extends ChartBase {
 
   /** @override */
   _renderData(svg, plotGroup, xScale, yScale, xTick, yTick, plotArea, defs) {
-    const series = this.config.series || [];
+    const series = this._drawSeries();
     const rawMs = this.config.markerSize;
     const markerR = (rawMs !== undefined && rawMs <= 0) ? 0 : (rawMs || 0) / 2 + 1;
 
