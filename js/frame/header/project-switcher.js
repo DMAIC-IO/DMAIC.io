@@ -74,6 +74,14 @@ export function initProjectSwitcher({ stateManager, eventBus, i18n }) {
     // routine gets consistent chrome — not just this module's own callers.
   };
 
+  // Open another project where the user last was in it: the router switches,
+  // rebuilds the UI and shows the remembered module (same path as a click on
+  // the project's row).
+  const openProject = async (id) => {
+    if (!_router) { await stateManager.switchProject(id); await rehydrate(); return; }
+    await _router.navigate({ kind: 'project', projectId: id });
+  };
+
   // Cycle picker/switch is event-driven (pages/cycle owns the dialogs). Track
   // the in-flight request so the async replies know how to react.
   let cyclePending = null; // { currentCycle }
@@ -242,9 +250,8 @@ export function initProjectSwitcher({ stateManager, eventBus, i18n }) {
         e.stopPropagation();
         closeDropdown();
         if (p.id !== activeId) {
-          await stateManager.switchProject(p.id);
+          await openProject(p.id);
           eventBus.emit('project:switched', { id: p.id });
-          await rehydrate();
           return;
         }
         // Inline rename for active project
@@ -264,10 +271,7 @@ export function initProjectSwitcher({ stateManager, eventBus, i18n }) {
         e.stopPropagation();
         closeDropdown();
         // Switch to project first if needed (consistent with rename UX).
-        if (p.id !== activeId) {
-          await stateManager.switchProject(p.id);
-          await rehydrate();
-        }
+        if (p.id !== activeId) await openProject(p.id);
         const currentCycle = stateManager.getProjectCycle();
         cyclePending = { currentCycle };
         eventBus.emit('cycle:pick-requested', { context: 'switch', currentCycle });
@@ -309,8 +313,7 @@ export function initProjectSwitcher({ stateManager, eventBus, i18n }) {
           await stateManager.deleteProject(p.id);
           if (wasActive) {
             const remaining = stateManager.getProjects();
-            await stateManager.switchProject(remaining[0].id);
-            await rehydrate();
+            await openProject(remaining[0].id);
           } else {
             renderDropdown();
           }
