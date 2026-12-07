@@ -102,7 +102,7 @@
                       :title="t('removeConcept')" x-command="removeConcept" :data-arg-concept-id="c.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
             </div>
             <div class="morphological-box__concept-status" :class="conceptStatusClass(c)" data-concept-status><span class="context-help-anchor--overlay" data-help-key="modules.morphological-box.fields.conceptChecks.help" x-text="conceptStatus(c)"></span></div>
-            <template x-for="text in conflictTexts(c)" :key="text">
+            <template x-for="(text, i) in conflictTexts(c)" :key="text + ':' + i">
               <div class="morphological-box__concept-conflict" data-concept-conflict x-text="text"></div>
             </template>
           </div>

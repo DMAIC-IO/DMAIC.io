@@ -140,3 +140,24 @@ suite('morphological-box table export', () => {
     unmountAll();
   });
 });
+
+suite('morphological-box concept conflicts', () => {
+  test('two conflicts with the same text both show (loop key rule 2)', async () => {
+    const h = await mount({
+      _schema: { name: ID, version: '1.0' },
+      parameters: [
+        { id: 'p1', name: 'Antrieb', options: [{ id: 'a1', label: 'Elektro' }] },
+        { id: 'p2', name: 'Fahrzeug', options: [{ id: 'b1', label: '' }] },
+        { id: 'p3', name: 'Box', options: [{ id: 'c1', label: '' }] },
+      ],
+      conflicts: [['a1', 'b1'], ['a1', 'c1']],
+      concepts: [{ id: 'k1', name: 'K', picks: { p1: 'a1', p2: 'b1', p3: 'c1' } }],
+      activeConceptId: 'k1',
+      view: 'box',
+    });
+    const texts = [...h.container.querySelectorAll('[data-concept-conflict]')].map((el) => el.textContent);
+    const line = `Elektro ↔ ${tr('unnamedOption')}`;
+    assertDeepEqual(texts, [line, line]);
+    unmountAll();
+  });
+});
