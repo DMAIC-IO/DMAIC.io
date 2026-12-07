@@ -577,7 +577,7 @@ export function buildEffectCodedColumns(labels, levels, reference) {
   return labels.map(label => {
     if (label === reference) return new Array(nonRef.length).fill(-1);
     const j = nonRef.indexOf(label);
-    if (j < 0) throw new Error(`unknown level ${JSON.stringify(label)}`);
+    if (j < 0) throw new ModelDataError('unknownLevel', `unknown level ${JSON.stringify(label)}`);
     const row = new Array(nonRef.length).fill(0);
     row[j] = 1;
     return row;
@@ -699,6 +699,25 @@ export function blockTypeIIISS(ols, columnIndices) {
  */
 
 /**
+ * A value in the data that the model cannot take: a level the predictor does
+ * not have (`unknownLevel`) or a continuous value that is not a finite number
+ * (`nonFinite`). Any other error of `compileModelSpec` is an error of the spec
+ * itself. Extends Error and keeps the messages, so callers that only read
+ * `.message` keep working.
+ */
+export class ModelDataError extends Error {
+  /**
+   * @param {'unknownLevel'|'nonFinite'} code
+   * @param {string} message
+   */
+  constructor(code, message) {
+    super(message);
+    this.name = 'ModelDataError';
+    this.code = code;
+  }
+}
+
+/**
  * @typedef {object} CompiledSpec
  * @property {number[][]} X           Model matrix, rows aligned to data.
  * @property {BlockEntry[]} blockMap  One entry per term (intercept first if present).
@@ -715,9 +734,10 @@ export function blockTypeIIISS(ols, columnIndices) {
  *   categorical. All columns must share the same length. (`y` is optional and
  *   only inspected for length-consistency, not used for matrix construction.)
  * @returns {CompiledSpec}
- * @throws if a predictor is referenced by a term but not declared, if column
- *   lengths disagree, if a categorical value is not in its predictor's levels,
- *   or if a continuous column has non-finite values.
+ * @throws {ModelDataError} if a categorical value is not in its predictor's
+ *   levels, or if a continuous column has non-finite values
+ * @throws {Error} if a predictor is referenced by a term but not declared, or
+ *   if column lengths disagree
  */
 export function compileModelSpec(spec, data) {
   if (!spec || !Array.isArray(spec.predictors) || !Array.isArray(spec.terms)) {
@@ -748,7 +768,7 @@ export function compileModelSpec(spec, data) {
       // Validate numeric.
       for (let i = 0; i < n; i++) {
         if (!Number.isFinite(colData[i])) {
-          throw new Error(`compileModelSpec: non-finite value in continuous predictor "${pred.id}" at row ${i}`);
+          throw new ModelDataError('nonFinite', `compileModelSpec: non-finite value in continuous predictor "${pred.id}" at row ${i}`);
         }
       }
       expansions.set(pred.id, { kind: 'continuous', linear: colData.map(v => Number(v)), powerCache: new Map() });

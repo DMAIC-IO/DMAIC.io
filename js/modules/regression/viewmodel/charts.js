@@ -239,7 +239,7 @@ function interactionPredictors(r) {
 /**
  * Die Linie der Vorhersage über X `xi` (übrige X auf festen Werten).
  * @param {any} r @param {number} xi @param {number[]} base
- * @returns {{ x: number[], y: number[] }|null} `null`, wenn die Engine nicht vorhersagen kann
+ * @returns {{ x: number[], y: number[] }|null} `null`, wenn eine Vorhersage nicht endlich ist
  */
 function effectLine(r, xi, base) {
   const col = r.xMatrix[xi];
@@ -248,16 +248,13 @@ function effectLine(r, xi, base) {
   const step = (hi - lo) / (STEPS - 1);
   const x = [];
   const y = [];
-  try {
-    for (let s = 0; s < STEPS; s++) {
-      const v = lo + s * step;
-      const vals = [...base];
-      vals[xi] = v;
-      x.push(v);
-      y.push(predictMulti(r, vals).yHat);
-    }
-  } catch {
-    return null;
+  // predictMulti has no error of the input: a value it cannot take is NaN or ±Infinity.
+  for (let s = 0; s < STEPS; s++) {
+    const v = lo + s * step;
+    const vals = [...base];
+    vals[xi] = v;
+    x.push(v);
+    y.push(predictMulti(r, vals).yHat);
   }
   return y.every((v) => Number.isFinite(v)) ? { x, y } : null;
 }

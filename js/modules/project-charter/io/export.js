@@ -32,7 +32,7 @@ function setIf(target, key, value) {
  * @returns {{ nodes: object[], links: object[], padding: number }}
  */
 export function orgExportConfig(model, { heights, cssVars, collapsed = [] }) {
-  const style = model.orgStyle ?? {};
+  const style = model.orgStyle;
   const theme = cssVars(EXPORT_CSS_VARS);
   const { positions, links } = layoutOrg(model.orgChart, { heights, collapsed });
   const dashFor = (s) => DASH[s];
@@ -47,7 +47,7 @@ export function orgExportConfig(model, { heights, cssVars, collapsed = [] }) {
         { text: n.title, size: 13, weight: 600 },
         ...(n.desc ? [{ text: n.desc, size: 11, muted: true }] : []),
       ],
-      strokeWidth: n.borderWidth || style.nodeBorderWidth || 1,
+      strokeWidth: n.borderWidth || style.nodeBorderWidth,
       padX: 12, padY: 8, lineHeight: 18,
     };
     setIf(node, 'fill', n.bg || style.nodeBg || theme.nodeFill);
@@ -57,7 +57,7 @@ export function orgExportConfig(model, { heights, cssVars, collapsed = [] }) {
   }
 
   const out = links.map((l) => {
-    const link = { ...l, width: style.lineWidth || 2 };
+    const link = { ...l, width: style.lineWidth };
     setIf(link, 'color', style.lineColor || theme.link);
     setIf(link, 'dash', dashFor(style.lineStyle));
     return link;

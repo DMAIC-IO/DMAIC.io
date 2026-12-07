@@ -16,9 +16,10 @@
  * ANOVA rows.
  */
 
-import { suite, test, assertAlmostEqual, assertEqual } from '../test-utils.js';
+import { suite, test, assertAlmostEqual, assertEqual, assertTrue } from '../test-utils.js';
 import {
   compileModelSpec,
+  ModelDataError,
   olsRegression,
   blockTypeIIISS,
 } from '../../js/engines/regression-engine.js';
@@ -301,5 +302,29 @@ suite('compileModelSpec — validation', () => {
     );
     assertEqual(X[0].length, 1);                      // only the X column
     assertEqual(blockMap[0].id, 'X');                 // no Intercept block
+  });
+});
+
+suite('compileModelSpec — errors', () => {
+  const spec = {
+    predictors: [{ id: 'A', kind: 'continuous' }, { id: 'G', kind: 'categorical', levels: ['a', 'b'], reference: 'a' }],
+    terms: [{ id: 'A', factors: [{ id: 'A', degree: 1 }] }, { id: 'G', factors: [{ id: 'G', degree: 1 }] }],
+  };
+  /** @param {() => void} fn @returns {any} */
+  const caught = (fn) => { try { fn(); } catch (e) { return e; } return null; };
+  test('a value outside the model is a ModelDataError with a code', () => {
+    const level = caught(() => compileModelSpec(spec, { columns: { A: [1], G: ['zz'] } }));
+    assertTrue(level instanceof ModelDataError, 'unknown level');
+    assertEqual(level.code, 'unknownLevel');
+    assertEqual(level.message, 'unknown level "zz"');
+    const nan = caught(() => compileModelSpec(spec, { columns: { A: [Number.NaN], G: ['a'] } }));
+    assertTrue(nan instanceof ModelDataError, 'not a number');
+    assertEqual(nan.code, 'nonFinite');
+  });
+  test('an error of the spec itself is a plain Error', () => {
+    const bad = { ...spec, terms: [{ id: 'Q', factors: [{ id: 'Q', degree: 1 }] }] };
+    const e = caught(() => compileModelSpec(bad, { columns: { A: [1], G: ['a'] } }));
+    assertTrue(e !== null, 'throws');
+    assertTrue(e instanceof Error && !(e instanceof ModelDataError), 'unknown predictor');
   });
 });

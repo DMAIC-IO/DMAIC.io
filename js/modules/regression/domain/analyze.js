@@ -11,7 +11,7 @@
  */
 import {
   runRegression, computeVIF, generatePolynomialTerms, fitFromSpec,
-  compileModelSpec, estimableTerms, predictMulti, predictValue,
+  compileModelSpec, ModelDataError, estimableTerms, predictMulti, predictValue,
 } from '../../../engines/regression-engine.js';
 import { tInv } from '../../../engines/math-utils.js';
 import { parseDecimalInput } from '../../../core/parse-decimal.js';
@@ -439,6 +439,7 @@ export function predictorsOf(r) {
  * @param {any} r
  * @param {Record<string, number|string>} values je Prädiktor-id der Wert
  * @returns {{ yHat: number, piLow: number|null, piHigh: number|null }|null} `null` bei fehlender oder ungültiger Eingabe
+ * @throws {Error} when the model itself is broken (an error of the spec, not of the input)
  */
 export function predictAt(r, values) {
   if (!r) return null;
@@ -453,7 +454,13 @@ export function predictAt(r, values) {
       columns[p.id] = [v];
     }
     let row;
-    try { row = compileModelSpec(r.spec, { columns }).X[0]; } catch { return null; }
+    try {
+      row = compileModelSpec(r.spec, { columns }).X[0];
+    } catch (e) {
+      // A value the model cannot take has no prediction; an error of the model itself is thrown.
+      if (!(e instanceof ModelDataError)) throw e;
+      return null;
+    }
     const beta = r._coefficients ?? r.fit?.ols?.beta;
     if (!Array.isArray(beta) || beta.length !== row.length) return null;
     let yHat = 0;

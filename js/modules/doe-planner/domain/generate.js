@@ -89,7 +89,7 @@ export function designFor(m, source) {
     selectedRes: m.selectedRes,
     randomize: o.randomize,
     centerPoints: o.centerPoints,
-    replicates: o.replicates || 1,
+    replicates: o.replicates,
     alphaType: o.alphaType,
     ccdCenterPoints: o.ccdCenterPoints,
     bbCenterPoints: o.bbCenterPoints,

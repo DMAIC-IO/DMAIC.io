@@ -205,7 +205,7 @@ export function dispersionOf(m, src, staleness, progress) {
   });
   if (!result.ok) {
     if (result.reason === 'no-replicates' || result.reason === 'insufficient-data') {
-      if ((m.options.replicates || 1) < 2) return null;
+      if (m.options.replicates < 2) return null;
       return { noReplicates: true };
     }
     return null;

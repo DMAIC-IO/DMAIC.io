@@ -125,6 +125,10 @@ suite('response-optimization: Wirkungsfläche', () => {
     assertEqual(other.point, null);
     assertEqual(/** @type {any} */ (contourOf(cat, r, { fixings: { G: 'zz' } })).fixings[0].value, 'b');
   });
+  test('an error of the model is thrown, not read as "no surface"', () => {
+    const broken = lin({ spec: { ...lin().spec, terms: [{ id: 'Q', factors: [{ id: 'Q', degree: 1 }] }] } });
+    assertThrows(() => contourOf(broken, result));
+  });
   test('ohne Spezifikation oder mit weniger als zwei stetigen Faktoren keine Fläche', () => {
     assertEqual(contourOf(lin({ spec: null }), result), null);
     assertEqual(contourOf(null, result), null);

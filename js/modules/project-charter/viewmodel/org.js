@@ -14,13 +14,14 @@
  */
 import { layoutOrg, MODULE_LAYOUT } from '../domain/layout.js';
 import { childrenOf, moveNode } from '../domain/tree.js';
+import { UiState } from './state.js';
 
 /** Rand um den Inhalt im Fenster (px). */
 const PAD = 40;
 /** Grundhöhe des Fensters (px); es wächst mit dem Inhalt. */
 const MIN_H = 420;
-const ZOOM_MIN = 0.1;
-const ZOOM_MAX = 3;
+/** Zoom range: the schema of the UI state. */
+const { min: ZOOM_MIN, max: ZOOM_MAX } = UiState.schema.fields.zoom;
 
 /** @typedef {import('../domain/model.types.js').StateModel['orgChart'][number]} OrgNode */
 
@@ -127,7 +128,7 @@ export const orgView = (ctx) => {
         if (byPointer && pos[p.id]) {
           const slot = pos[p.id];
           if (preview && childrenOf(arranged, p.parentId).length > 1) drop = { x: slot.x + slot.w / 2, y: slot.y, h: slot.h };
-          const z = this.state.zoom || 1;
+          const z = this.state.zoom;
           pos[p.id] = { ...slot, x: pressed.x + (p.x - pressed.cx) / z, y: pressed.y + (p.y - pressed.cy) / z };
         }
 

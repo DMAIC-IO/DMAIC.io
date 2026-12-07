@@ -13,10 +13,10 @@ const ccd = {
   check() { return OK; },
   /** @param {object} model @param {{sourceRowCount: number}} env @returns {boolean} */
   isValid(model, env) { return ccd.check(model, env).ok; },
-  /** @param {object} model @returns {number} 2^k + 2k + CCD center points (default 3) */
+  /** @param {object} model @returns {number} 2^k + 2k + CCD center points */
   runs(model) {
     const k = model.factors.length;
-    return Math.pow(2, k) + 2 * k + (model.options.ccdCenterPoints || 3);
+    return Math.pow(2, k) + 2 * k + model.options.ccdCenterPoints;
   },
   /** @returns {string} */
   resolution() { return 'CCD'; },

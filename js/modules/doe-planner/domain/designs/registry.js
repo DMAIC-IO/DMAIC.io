@@ -73,5 +73,5 @@ export function plannedRuns(model) {
   const type = designOf(model);
   const runs = type ? type.runs(model) : null;
   if (typeof runs !== 'number') return null;
-  return runs * (model.options.replicates || 1);
+  return runs * model.options.replicates;
 }

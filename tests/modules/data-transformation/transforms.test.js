@@ -24,17 +24,17 @@ suite('data-transformation Register', () => {
   });
 
   test('Parameter je Transformation wie die Altform', () => {
-    assertDeepEqual(transformOf('boxcox')?.params.map((p) => [p.key, p.default, p.min, p.max, p.step]), [['lambda', 0, -5, 5, 0.1]]);
+    assertDeepEqual(transformOf('boxcox')?.params.map((p) => [p.key, p.default]), [['lambda', 0]]);
     assertDeepEqual(transformOf('yeojohnson')?.params.map((p) => [p.key, p.default]), [['lambda', 1]]);
     for (const id of ['johnson_su', 'johnson_sb']) {
-      assertDeepEqual(transformOf(id)?.params.map((p) => [p.key, p.default, p.min, p.max, p.step]), [
-        ['gamma', 0, -5, 5, 0.1], ['delta', 1, 0.1, 10, 0.1], ['xi', 0, -100, 100, 0.5], ['lambdaJ', 1, 0.1, 100, 0.5],
+      assertDeepEqual(transformOf(id)?.params.map((p) => [p.key, p.default]), [
+        ['gamma', 0], ['delta', 1], ['xi', 0], ['lambdaJ', 1],
       ], id);
     }
     for (const id of ['log', 'log10', 'sqrt', 'inverse', 'square']) assertEqual(transformOf(id)?.params.length, 0, id);
   });
 
-  test('PARAMS_SHAPE gleicht dem Register: je Transformation mit Parametern dieselben Schlüssel und Grenzen', () => {
+  test('PARAMS_SHAPE gleicht dem Register: je Transformation mit Parametern dieselben Schlüssel; Grenzen nur im Schema', () => {
     const withParams = TRANSFORMS.filter((t) => t.params.length > 0);
     assertDeepEqual(Object.keys(PARAMS_SHAPE), withParams.map((t) => t.id));
     for (const t of withParams) {
@@ -42,12 +42,13 @@ suite('data-transformation Register', () => {
       assertDeepEqual(Object.keys(shape), t.params.map((p) => p.key), t.id);
       for (const p of t.params) {
         const s = shape[p.key];
+        // The range is the schema's only: the register carries none.
+        assertDeepEqual(Object.keys(p), ['key', 'labelKey', 'default'], `${t.id}.${p.key}`);
         // ξ and λ of Johnson carry the unit of the data: only the slider has a range.
         if (p.key === 'xi' || p.key === 'lambdaJ') {
           assertEqual(s.max, undefined, `${t.id}.${p.key} max`);
         } else {
-          assertEqual(s.min, p.min, `${t.id}.${p.key} min`);
-          assertEqual(s.max, p.max, `${t.id}.${p.key} max`);
+          assertDeepEqual([s.min, s.max], p.key === 'delta' ? [0.1, 10] : [-5, 5], `${t.id}.${p.key} range`);
         }
         assertEqual(s.nullable, true, `${t.id}.${p.key} nullable`);
         assertEqual(s.default, null, `${t.id}.${p.key} leer`);

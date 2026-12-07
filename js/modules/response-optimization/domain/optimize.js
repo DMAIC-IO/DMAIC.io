@@ -65,8 +65,8 @@ export function optimize(records, specs) {
 
 /**
  * Die Wirkungsfläche des ersten Modells eines Ergebnisses; `null` ohne
- * Spezifikation, mit weniger als zwei stetigen Faktoren oder wenn die Fläche
- * nicht rechenbar ist. Das Raster hat Zeile 0 oben. Das Optimum ist ein Punkt,
+ * Spezifikation oder mit weniger als zwei stetigen Faktoren. Ein Fehler des
+ * Modells selbst wird geworfen (das computed `contour` liest dann `{ error }`). Das Raster hat Zeile 0 oben. Das Optimum ist ein Punkt,
  * wenn die kategorialen Festwerte zu ihm passen und es in der Fläche liegt.
  * @param {ModelRecord|null|undefined} record
  * @param {OptResult} result
@@ -92,12 +92,9 @@ export function contourOf(record, result, choice = {}) {
     fixed[p.id] = fromUi != null && levels.includes(fromUi) ? fromUi
       : typeof optVal === 'string' ? optVal : (p.reference ?? levels[0] ?? '');
   }
-  let surface;
-  try {
-    surface = buildResponseSurface(record, { xId, yId, fixings: fixed, gridSize: CONTOUR_GRID });
-  } catch {
-    return null;
-  }
+  // The axes are continuous predictors of the spec, so what the engine throws here is an error of
+  // the model. A setting it cannot take is a NaN cell (`predictFromModel`), shown as a gap.
+  const surface = buildResponseSurface(record, { xId, yId, fixings: fixed, gridSize: CONTOUR_GRID });
   const matches = categorical.every((p) => xOpt[idx(p.id)] === fixed[p.id]);
   const xv = xOpt[idx(xId)];
   const yv = xOpt[idx(yId)];

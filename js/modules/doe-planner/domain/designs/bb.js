@@ -16,10 +16,10 @@ const bb = {
   check(model) { return bb.available(model) ? OK : fail('bbUnavailable'); },
   /** @param {object} model @param {{sourceRowCount: number}} env @returns {boolean} */
   isValid(model, env) { return bb.check(model, env).ok; },
-  /** @param {object} model @returns {number|'?'} pairs × 4 + BB center points (default 3) */
+  /** @param {object} model @returns {number|'?'} pairs × 4 + BB center points */
   runs(model) {
     const pairs = BOX_BEHNKEN[model.factors.length];
-    return pairs ? pairs.length * 4 + (model.options.bbCenterPoints || 3) : '?';
+    return pairs ? pairs.length * 4 + model.options.bbCenterPoints : '?';
   },
   /** @returns {string} */
   resolution() { return 'BB'; },

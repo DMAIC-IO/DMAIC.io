@@ -19,9 +19,9 @@ import { normalUpperTailPrecise } from '../../../engines/normal-precise.js';
  * @property {string} key  Schlüssel des Parameters
  * @property {string} labelKey  Schlüssel der Beschriftung
  * @property {number} default  Wert vor der ersten Schätzung bzw. Vorgabe
- * @property {number} min  kleinster Wert (ξ und λ von Johnson: nur des Schiebers)
- * @property {number} max  größter Wert (ebenso)
- * @property {number} step  Schrittweite des Schiebers
+ *
+ * The range of a parameter is in `PARAMS_SHAPE` only; `x-field` gives it to
+ * the slider. The slider's step is in the template.
  */
 
 /**
@@ -34,21 +34,21 @@ import { normalUpperTailPrecise } from '../../../engines/normal-precise.js';
 
 /** Die Parameter der Johnson-Transformationen. */
 const JOHNSON_PARAMS = Object.freeze([
-  { key: 'gamma', labelKey: 'paramGamma', default: 0, min: -5, max: 5, step: 0.1 },
-  { key: 'delta', labelKey: 'paramDelta', default: 1, min: 0.1, max: 10, step: 0.1 },
-  { key: 'xi', labelKey: 'paramXi', default: 0, min: -100, max: 100, step: 0.5 },
-  { key: 'lambdaJ', labelKey: 'paramLambdaJ', default: 1, min: 0.1, max: 100, step: 0.5 },
+  { key: 'gamma', labelKey: 'paramGamma', default: 0 },
+  { key: 'delta', labelKey: 'paramDelta', default: 1 },
+  { key: 'xi', labelKey: 'paramXi', default: 0 },
+  { key: 'lambdaJ', labelKey: 'paramLambdaJ', default: 1 },
 ]);
 
 /** @type {ReadonlyArray<TransformDef>} */
 export const TRANSFORMS = Object.freeze([
   {
     id: 'boxcox', nameKey: 'tfBoxCox', descKey: 'tfBoxCoxDesc',
-    params: [{ key: 'lambda', labelKey: 'paramLambda', default: 0, min: -5, max: 5, step: 0.1 }],
+    params: [{ key: 'lambda', labelKey: 'paramLambda', default: 0 }],
   },
   {
     id: 'yeojohnson', nameKey: 'tfYeoJohnson', descKey: 'tfYeoJohnsonDesc',
-    params: [{ key: 'lambda', labelKey: 'paramLambda', default: 1, min: -5, max: 5, step: 0.1 }],
+    params: [{ key: 'lambda', labelKey: 'paramLambda', default: 1 }],
   },
   { id: 'johnson_su', nameKey: 'tfJohnsonSU', descKey: 'tfJohnsonSUDesc', params: [...JOHNSON_PARAMS] },
   { id: 'johnson_sb', nameKey: 'tfJohnsonSB', descKey: 'tfJohnsonSBDesc', params: [...JOHNSON_PARAMS] },

@@ -410,6 +410,18 @@ suite('regression: Spalten und Vorhersage', () => {
     assertEqual(predictAt(r, { X1: 'abc', X2: 3 }), null);
   });
 
+  test('prediction with a spec: an error of the model is thrown, not read as "no value"', () => {
+    const r = {
+      multiX: true,
+      _coefficients: [1, 2],
+      spec: { predictors: [{ id: 'A', kind: 'continuous' }], terms: [{ id: 'A', factors: [{ id: 'A', degree: 1 }] }] },
+    };
+    assertEqual(predictAt(r, { A: 3 })?.yHat, 1 + 2 * 3);
+    assertEqual(predictAt(r, { A: '' }), null);
+    const broken = { ...r, spec: { ...r.spec, terms: [{ id: 'Q', factors: [{ id: 'Q', degree: 1 }] }] } };
+    assertThrows(() => predictAt(broken, { A: 3 }));
+  });
+
   test('Vorhersage beim Einzelmodell wie predictValue, ohne Intervall', () => {
     const m = make(['x1'], 'ey', { regType: 'exponential' });
     const r = activeResultOf(analyze(m, SRC), null);

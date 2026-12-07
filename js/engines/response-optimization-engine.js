@@ -23,7 +23,7 @@
  * saved, read through the instance reader) and factor bound arrays.
  */
 
-import { compileModelSpec } from './regression-engine.js';
+import { compileModelSpec, ModelDataError } from './regression-engine.js';
 
 // ─── Desirability functions ───────────────────────────────────────
 
@@ -230,7 +230,8 @@ function applyInverseLink(eta, family) {
  *
  * @param {object} model — saved model record (`savedModel` of a regression / GLM instance)
  * @param {number[]|Record<string, number|string>} x
- * @returns {number} predicted ŷ
+ * @returns {number} predicted ŷ; NaN for a setting the model cannot take (`ModelDataError`)
+ * @throws {Error} when the model itself is broken (e.g. a term names an unknown predictor)
  */
 export function predictFromModel(model, x) {
   if (!model?.coef) return NaN;
@@ -262,7 +263,9 @@ export function predictFromModel(model, x) {
     let compiled;
     try {
       compiled = compileModelSpec(model.spec, { columns });
-    } catch {
+    } catch (e) {
+      // A setting the model cannot take has no prediction; an error of the model itself is thrown.
+      if (!(e instanceof ModelDataError)) throw e;
       return NaN;
     }
     const row = compiled.X[0];

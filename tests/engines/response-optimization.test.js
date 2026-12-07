@@ -10,7 +10,7 @@
  *   - Pareto frontier filter
  */
 
-import { suite, test, assertEqual, assertAlmostEqual } from '../test-utils.js';
+import { suite, test, assertEqual, assertAlmostEqual, assertTrue, assertThrows } from '../test-utils.js';
 import {
   desirabilityMax, desirabilityMin, desirabilityTarget,
   combinedDesirability,
@@ -111,6 +111,22 @@ suite('predictFromModel', () => {
   test('Intercept and "1" both treated as constant', () => {
     const m = { termSet: ['1'], coef: [7], factorSpec: [] };
     assertAlmostEqual(predictFromModel(m, []), 7);
+  });
+  const specModel = (terms) => ({
+    coef: [1, 2, 3],
+    spec: {
+      predictors: [{ id: 'A', kind: 'continuous' }, { id: 'G', kind: 'categorical', levels: ['a', 'b'], reference: 'a' }],
+      terms,
+    },
+  });
+  const goodTerms = [{ id: 'A', factors: [{ id: 'A', degree: 1 }] }, { id: 'G', factors: [{ id: 'G', degree: 1 }] }];
+  test('spec model: a value the model cannot take gives NaN', () => {
+    assertAlmostEqual(predictFromModel(specModel(goodTerms), { A: 1, G: 'b' }), 1 + 2 + 3);
+    assertTrue(Number.isNaN(predictFromModel(specModel(goodTerms), { A: 1, G: 'zz' })), 'unknown level');
+    assertTrue(Number.isNaN(predictFromModel(specModel(goodTerms), { A: Number.NaN, G: 'a' })), 'not a number');
+  });
+  test('spec model: an error of the model itself is thrown, not read as NaN', () => {
+    assertThrows(() => predictFromModel(specModel([{ id: 'Q', factors: [{ id: 'Q', degree: 1 }] }]), { A: 1, G: 'a' }));
   });
 });
 
