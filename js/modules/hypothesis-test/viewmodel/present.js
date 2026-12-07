@@ -310,6 +310,9 @@ function mainResult(a, model, t, tip, lang) {
   ];
   if (r.df != null) {
     metrics.push({ label: t('common.sym.df'), value: (typeof r.df === 'number' && r.df % 1) ? f(r.df, 1) : String(r.df), valueClass: '', title: tip('df') });
+  } else if (x.df1 != null && r.df2 != null) {
+    // F-Test: zähler- und nennerseitige Freiheitsgrade, wie bei k Stichproben
+    metrics.push({ label: t('common.sym.df'), value: `${x.df1} / ${r.df2}`, valueClass: '', title: tip('df') });
   }
   const level = Math.round((1 - alpha) * 100);
   const isMeanDiff = !isVariance && isTwo && r.ci != null;

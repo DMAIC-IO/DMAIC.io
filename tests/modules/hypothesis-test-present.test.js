@@ -50,6 +50,18 @@ suite('presentResult — Zwei Stichproben', () => {
   });
 });
 
+suite('presentResult — Varianz, zwei Stichproben', () => {
+  // Zahlenebene: numeric.df/df2 tragen beim F-Test beide Freiheitsgrade,
+  // die Karte zeigte bisher keinen (r.df fehlt, die Engine liefert df1/df2).
+  test('F-Test-Karte zeigt df als df1 / df2', () => {
+    const r = show({ category: 'variance', testType: 'two', samples: [{ name: 'A', values: A }, { name: 'B', values: B }] });
+    assertEqual(r.route.name, 'F-Test');
+    assertEqual(metric(r.main.metrics, 'df'), '4 / 4');
+    assertEqual(r.numeric.df, 4);
+    assertEqual(r.numeric.df2, 4);
+  });
+});
+
 suite('presentResult — k-Gruppen-Anzeige', () => {
   test('Welch-Karte zeigt df als df1 / df2 mit df2 auf zwei Stellen', () => {
     assertEqual(metric(runK(NORMAL_GROUPS).main.metrics, 'df'), '2 / 11.53');

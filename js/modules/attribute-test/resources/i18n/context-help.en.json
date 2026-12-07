@@ -239,7 +239,7 @@
       "table": "The cross table of the association test with observed and expected counts and each cell's contribution to χ²; empty for one and two proportions.",
       "noteDetails": "The notes as a code with the inserted numbers, in the same order as notes; the numbers are unrounded, for example the share for warnShareBelow5 as a value between 0 and 1.",
       "pValue": "The p-value the decision rests on, as a number: exact for one proportion, McNemar and the Poisson rate, z-test for two proportions and two rates, TOST for equivalence, Pearson chi-square for the association test. Null when it cannot be computed.",
-      "ci": "The confidence interval as [lower, upper] in the unit of the statistic, unrounded; a non-finite bound is null. Null for the association test, which has no interval. For equivalence it is the (1 − 2α) TOST interval. The number is always a fraction or rate, never percent."
+      "ci": "The confidence interval of the figure row ci as [lower, upper], unrounded; a non-finite bound is null. For one proportion and one rate it belongs to the proportion or the rate, for two proportions, McNemar and two rates to the difference, which can be negative. The interval of the rate ratio λ̂₁ / λ̂₂ is not here; it is given only as text in the figure row ratioCi. For equivalence it is the (1 − 2α) TOST interval of the proportion or the difference. Null for the association test, which has no interval. Proportions are given as fractions, rates as events per unit of exposure, never percent."
     },
     "Stat": {
       "key": "Identifier of the figure row, unique within one test type; the same identifier can mean different things in different test types.",
