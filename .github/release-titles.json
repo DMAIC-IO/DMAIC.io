@@ -178,5 +178,9 @@
   "2.5.2": {
     "de": "Tab im Diagramm-Editor, Bedienelemente im Dunkelmodus, einheitliche Diagramm-Exporte",
     "en": "Tab in the chart editor, controls in dark mode, consistent chart exports"
+  },
+  "2.5.3": {
+    "de": "Kurs Korrelation, Theme nach System, letztes Modul beim Projektwechsel",
+    "en": "Correlation course, theme follows the system, last module on project switch"
   }
 }
