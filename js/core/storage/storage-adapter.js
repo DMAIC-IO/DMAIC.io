@@ -3,6 +3,8 @@ import { writeAll } from './local-store.js';
 /**
  * @typedef {{ id: string, name: string, cycle?: string, created: string, modified: string, status: string }} ProjectEntry
  * @typedef {{ projectMeta: object, phases: object, phaseAchievement: object, phaseAchievementHistory: object, chartEdits: object, dashboard: object|null, version: string, moduleStates: Object<string,object> }} ProjectDoc
+ * @typedef {{ kind: 'phase', phaseId: string } | { kind: 'module', instanceId: string, phaseId: string }} LastRoute
+ *   The phase or module last shown in a project.
  * @typedef {ProjectDoc & { models?: object, optimizations?: object }} LoadedProjectDoc
  *   Gelesenes Dokument: trägt die Altschlüssel `models`/`optimizations`, solange
  *   ein Altstand sie im Speicher hat (Eingabe von `core/project-models.js`).
@@ -44,6 +46,23 @@ export class StorageAdapter {
    * @returns {void}
    */
   flushSync() {}
+
+  /**
+   * Where the user last was in a project (view position, not project data):
+   * never part of the project document or its export.
+   * Default: nothing remembered.
+   * @param {string} _id project id
+   * @returns {LastRoute|null}
+   */
+  readLastRoute(_id) { return null; }
+
+  /**
+   * Remember where the user is in a project. Default: not remembered.
+   * @param {string} _id project id
+   * @param {LastRoute} _route
+   * @returns {void}
+   */
+  writeLastRoute(_id, _route) {}
 
   /**
    * Resolve once the adapter is ready for synchronous writes. Adapters backed

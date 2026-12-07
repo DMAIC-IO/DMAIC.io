@@ -233,6 +233,28 @@ export class LocalAdapter extends StorageAdapter {
 
   _revKey(id) { return `${this._pp(id)}rev`; }
 
+  /** Under the project's prefix, so deleteProject() removes it too. @private */
+  _lastRouteKey(id) { return `${this._pp(id)}lastRoute`; }
+
+  /** @override */
+  readLastRoute(id) {
+    let route;
+    try { route = JSON.parse(readItem(this._lastRouteKey(id)) ?? 'null'); } catch { return null; }
+    if (typeof route?.phaseId !== 'string') return null;
+    if (route.kind === 'phase') return { kind: 'phase', phaseId: route.phaseId };
+    if (route.kind === 'module' && typeof route.instanceId === 'string') {
+      return { kind: 'module', instanceId: route.instanceId, phaseId: route.phaseId };
+    }
+    return null;
+  }
+
+  /** @override */
+  writeLastRoute(id, route) {
+    const { kind, phaseId, instanceId } = route;
+    const value = kind === 'module' ? { kind, instanceId, phaseId } : { kind, phaseId };
+    writeItem(this._lastRouteKey(id), JSON.stringify(value)); // not stored: today's behaviour
+  }
+
   /** Tell other tabs that the project changed. @private */
   _bumpRevision(id) {
     const rev = uid();

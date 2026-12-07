@@ -1152,6 +1152,25 @@ export class StateManager {
   }
 
   /**
+   * The phase or module last shown in a project, kept in this browser only.
+   * @param {string} projectId
+   * @returns {import('./storage/storage-adapter.js').LastRoute|null}
+   */
+  getLastRoute(projectId) {
+    return this._adapter.readLastRoute?.(projectId) ?? null;
+  }
+
+  /**
+   * Remember the phase or module shown in a project.
+   * @param {string} projectId
+   * @param {import('./storage/storage-adapter.js').LastRoute} route
+   * @returns {void}
+   */
+  setLastRoute(projectId, route) {
+    if (projectId) this._adapter.writeLastRoute?.(projectId, route);
+  }
+
+  /**
    * Switch to a different project. An unknown id opens the active project.
    * @param {string} projectId
    * @returns {Promise<void>}

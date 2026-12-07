@@ -8,7 +8,7 @@
 import { parseHash, serializeRoute } from './route-path.js';
 import { findInstancePhase, createInstance } from './instance-ops.js';
 import { setRouteStore } from './route-store.js';
-import { getPhaseIds } from '../cycles/cycles.js';
+import { getPhaseIds, getAllPhaseIds } from '../cycles/cycles.js';
 
 /** @typedef {import('./route-path.js').Route} Route */
 
@@ -205,6 +205,8 @@ export class Router {
           this._blank = false;
           // Forward to active/first module instance if the phase is non-empty.
           const phaseInstances = this._sm.get(`phases.${route.phaseId}`) ?? [];
+          // A phase with modules forwards to one; that module route is remembered.
+          if (phaseInstances.length === 0) this._rememberRoute({ kind: 'phase', phaseId: route.phaseId });
           if (phaseInstances.length > 0) {
             // Prefer the module the workspace selected for this phase (it
             // reopens the one last used there). Ask for the id, not the
@@ -231,6 +233,7 @@ export class Router {
             return;
           }
           this._blank = false;
+          this._rememberRoute({ kind: 'module', instanceId: route.instanceId, phaseId });
           this._hideAllPages();
           // Only (re)activate when switching to a DIFFERENT module. If it is
           // already active, only the sub-route changed (e.g. a tab) —
@@ -328,7 +331,7 @@ export class Router {
           break;
         }
         case 'project':
-          if (this._blank) await this._showPhase(); // otherwise no view change
+          if (this._blank) await this._showLastRoute(); // otherwise no view change
           break;
         default:
           break; // root / invalid: no view change
@@ -336,6 +339,36 @@ export class Router {
     } finally {
       this._applying = false;
     }
+  }
+
+  /**
+   * Remember the phase or module just shown, for the next switch back to the
+   * open project.
+   * @param {import('../storage/storage-adapter.js').LastRoute} route
+   */
+  _rememberRoute(route) {
+    this._sm.setLastRoute?.(this._sm.getActiveProjectId?.(), route);
+  }
+
+  /**
+   * Show where the user last was in the open project: the remembered module,
+   * else its phase, else the first phase. A module removed since, or a phase
+   * no longer in the cycle, never leaves a dead route.
+   */
+  async _showLastRoute() {
+    const last = this._sm.getLastRoute?.(this._sm.getActiveProjectId?.());
+    if (last?.kind === 'module' && findInstancePhase(this._sm, last.instanceId)) {
+      this._applying = false;                        // allow the nested navigate to run
+      await this.navigate({
+        kind: 'module',
+        projectId: this._sm.getActiveProjectId(),
+        instanceId: last.instanceId,
+        sub: [],
+      }, { replace: true });
+      return;
+    }
+    const phases = getAllPhaseIds(this._sm.getProjectCycle());
+    await this._showPhase(last && phases.includes(last.phaseId) ? last.phaseId : undefined);
   }
 
   /**

@@ -328,7 +328,7 @@ export function initProjectSwitcher({ stateManager, eventBus, i18n }) {
         if (p.id === activeId) { closeDropdown(); return; }
         closeDropdown();
         if (_router) {
-          // The router switches the project, rebuilds the UI and shows the first phase.
+          // The router switches the project, rebuilds the UI and shows where the user last was.
           await _router.navigate({ kind: 'project', projectId: p.id });
           eventBus.emit('project:switched', { id: p.id });
         } else {
