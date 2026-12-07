@@ -45,13 +45,29 @@
                   "levels": [
                     "A",
                     "B"
-                  ]
+                  ],
+                  "reference": "A"
                 }
               ],
               "terms": [
-                "Intercept",
-                "x1",
-                "x2[B]"
+                {
+                  "id": "x1",
+                  "factors": [
+                    {
+                      "id": "x1",
+                      "degree": 1
+                    }
+                  ]
+                },
+                {
+                  "id": "x2",
+                  "factors": [
+                    {
+                      "id": "x2",
+                      "degree": 1
+                    }
+                  ]
+                }
               ]
             },
             "coef": [
@@ -84,9 +100,13 @@
       },
       "tolerance_override": "optimization_seeded",
       "expected": {
-        "D": 0,
+        "D": 0.875,
         "isHybrid": true,
-        "iter": 48
+        "iter": 60,
+        "xOptByName": {
+          "x1": 1,
+          "x2": "B"
+        }
       }
     },
     {
@@ -113,13 +133,29 @@
                   "levels": [
                     "A",
                     "B"
-                  ]
+                  ],
+                  "reference": "A"
                 }
               ],
               "terms": [
-                "Intercept",
-                "x1",
-                "x2[B]"
+                {
+                  "id": "x1",
+                  "factors": [
+                    {
+                      "id": "x1",
+                      "degree": 1
+                    }
+                  ]
+                },
+                {
+                  "id": "x2",
+                  "factors": [
+                    {
+                      "id": "x2",
+                      "degree": 1
+                    }
+                  ]
+                }
               ]
             },
             "coef": [
@@ -152,9 +188,13 @@
       },
       "tolerance_override": "optimization_seeded",
       "expected": {
-        "D": 0,
+        "D": 1,
         "isHybrid": true,
-        "iter": 48
+        "iter": 54,
+        "xOptByName": {
+          "x1": 1,
+          "x2": "A"
+        }
       }
     },
     {
@@ -181,13 +221,29 @@
                   "levels": [
                     "A",
                     "B"
-                  ]
+                  ],
+                  "reference": "A"
                 }
               ],
               "terms": [
-                "Intercept",
-                "x1",
-                "x2[B]"
+                {
+                  "id": "x1",
+                  "factors": [
+                    {
+                      "id": "x1",
+                      "degree": 1
+                    }
+                  ]
+                },
+                {
+                  "id": "x2",
+                  "factors": [
+                    {
+                      "id": "x2",
+                      "degree": 1
+                    }
+                  ]
+                }
               ]
             },
             "coef": [
@@ -220,9 +276,13 @@
       },
       "tolerance_override": "optimization_seeded",
       "expected": {
-        "D": 0,
+        "D": 0.875,
         "isHybrid": true,
-        "iter": 48
+        "iter": 56,
+        "xOptByName": {
+          "x1": -1,
+          "x2": "A"
+        }
       }
     },
     {
@@ -249,13 +309,29 @@
                   "levels": [
                     "A",
                     "B"
-                  ]
+                  ],
+                  "reference": "A"
                 }
               ],
               "terms": [
-                "Intercept",
-                "x1",
-                "x2[B]"
+                {
+                  "id": "x1",
+                  "factors": [
+                    {
+                      "id": "x1",
+                      "degree": 1
+                    }
+                  ]
+                },
+                {
+                  "id": "x2",
+                  "factors": [
+                    {
+                      "id": "x2",
+                      "degree": 1
+                    }
+                  ]
+                }
               ]
             },
             "coef": [
@@ -288,9 +364,13 @@
       },
       "tolerance_override": "optimization_seeded",
       "expected": {
-        "D": 0,
+        "D": 0.875,
         "isHybrid": true,
-        "iter": 34
+        "iter": 38,
+        "xOptByName": {
+          "x1": 1,
+          "x2": "B"
+        }
       }
     },
     {
@@ -328,7 +408,8 @@
                     "A",
                     "B",
                     "C"
-                  ]
+                  ],
+                  "reference": "A"
                 },
                 {
                   "id": "c2",
@@ -337,17 +418,56 @@
                   "levels": [
                     "X",
                     "Y"
-                  ]
+                  ],
+                  "reference": "X"
                 }
               ],
               "terms": [
-                "Intercept",
-                "x1",
-                "x2",
-                "x3",
-                "c1[B]",
-                "c1[C]",
-                "c2[Y]"
+                {
+                  "id": "x1",
+                  "factors": [
+                    {
+                      "id": "x1",
+                      "degree": 1
+                    }
+                  ]
+                },
+                {
+                  "id": "x2",
+                  "factors": [
+                    {
+                      "id": "x2",
+                      "degree": 1
+                    }
+                  ]
+                },
+                {
+                  "id": "x3",
+                  "factors": [
+                    {
+                      "id": "x3",
+                      "degree": 1
+                    }
+                  ]
+                },
+                {
+                  "id": "c1",
+                  "factors": [
+                    {
+                      "id": "c1",
+                      "degree": 1
+                    }
+                  ]
+                },
+                {
+                  "id": "c2",
+                  "factors": [
+                    {
+                      "id": "c2",
+                      "degree": 1
+                    }
+                  ]
+                }
               ]
             },
             "coef": [
@@ -392,9 +512,16 @@
       },
       "tolerance_override": "optimization_seeded",
       "expected": {
-        "D": 0,
+        "D": 0.7300000000000001,
         "isHybrid": true,
-        "iter": 102
+        "iter": 168,
+        "xOptByName": {
+          "x1": 1,
+          "x2": -1,
+          "x3": 1,
+          "c1": "B",
+          "c2": "Y"
+        }
       }
     },
     {

@@ -423,7 +423,7 @@
         "reference": "A"
       },
       "expected_error": {
-        "type": "Error",
+        "type": "ModelDataError",
         "message_contains": "unknown level"
       }
     },

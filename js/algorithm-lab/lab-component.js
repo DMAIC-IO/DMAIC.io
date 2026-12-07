@@ -217,7 +217,7 @@ export function createLabComponent({ registry, i18n, eventBus }) {
       const start = performance.now();
       let result = null, error = null;
       try { result = fn(...mapArgs(this.selectedAlgo, prepareInputs(tc.inputs))); }
-      catch (e) { error = { type: e.constructor.name, message: e.message }; }
+      catch (e) { error = { type: e.name, message: e.message }; }
       const duration = performance.now() - start;
 
       let pass = false, details = '';
