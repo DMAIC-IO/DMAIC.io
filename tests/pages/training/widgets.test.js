@@ -811,6 +811,19 @@ suite('correlation-plot widget', () => {
     assertEqual(plain.rAttr(), '0.9106');
   });
 
+  test('setup bumps revision so root attributes bound before setup re-evaluate', () => {
+    const sim = WIDGET_COMPONENTS['correlation-plot'].factory({ i18n: { t: (k) => k } });
+    const before = sim.revision;
+    sim.setup({ dispatchEvent: () => {} }, { layers: ['sums', 'r'] });
+    assertTrue(sim.revision !== before, 'revision changed during setup');
+    assertEqual(sim.rAttr(), '0.9106');
+    assertEqual(sim.numeratorAttr(), '408.65');
+    assertEqual(sim.preset, 'original');
+    assertEqual(sim.unit, 'cm');
+    assertEqual(sim.standardAttr(), '0');
+    assertEqual(sim.selectedAttr(), '');
+  });
+
   test('selectPoint records distinct choices and quadrants', () => {
     const { sim, last } = mount({ layers: ['means'] });
     for (const i of [0, 0, 16, 4]) select(sim, i);

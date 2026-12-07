@@ -94,6 +94,9 @@ export function correlationPlotComponent(ctx) {
       values = {};
       if (this.hasLayer('unitSwitch')) record('unit', this.unit);
       this.load(this.presetChoices[0]);
+      // Root attributes (data-r, data-numerator) were bound before setup and read
+      // non-reactive stats: bump the revision so Alpine re-evaluates them.
+      this.revision++;
       this.report();
       await this.createCharts();
     },
