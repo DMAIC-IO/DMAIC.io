@@ -3,7 +3,8 @@
  * Manages dark/light mode switching.
  * Applies theme via data-theme attribute on <html>.
  * Persists preference via StateManager.
- * Detects system preference on first visit.
+ * Without a saved preference (`settings.theme` null or absent — the default
+ * for new users) it follows the system theme and its changes.
  */
 
 export class ThemeManager {

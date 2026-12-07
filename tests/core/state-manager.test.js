@@ -35,6 +35,12 @@ suite('StateManager', () => {
 
   // ─── Cycle awareness (v0.3) ───────────────────────────────────
 
+  test('default state: no theme chosen, so the system theme applies', () => {
+    const sm = new StateManager(new EventBus());
+    assertEqual(sm.get('settings.theme'), null);
+    assertTrue('theme' in sm.get('settings'), 'key stays in the settings (export shape)');
+  });
+
   test('default state: projectMeta.cycle is dmaic', () => {
     const sm = new StateManager(new EventBus());
     assertEqual(sm.get('projectMeta.cycle'), 'dmaic');

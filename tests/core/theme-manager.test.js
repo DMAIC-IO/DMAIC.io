@@ -52,4 +52,24 @@ suite('ThemeManager — system theme', () => {
       assertDeepEqual(manager.getTheme(), 'light');
     });
   });
+
+  test('no saved theme (null): starts with the system theme and follows it', () => {
+    withSystemTheme((change) => {
+      const { manager, seen } = start(null);
+      assertDeepEqual(manager.getTheme(), 'light');
+      change(true);
+      assertDeepEqual(seen, [{ theme: 'dark' }]);
+      assertDeepEqual(manager.getTheme(), 'dark');
+    });
+  });
+
+  test('after setTheme the system theme is ignored', () => {
+    withSystemTheme((change) => {
+      const { manager, seen } = start(null);
+      manager.setTheme('light');
+      change(true);
+      assertDeepEqual(seen, [{ theme: 'light' }]);
+      assertDeepEqual(manager.getTheme(), 'light');
+    });
+  });
 });

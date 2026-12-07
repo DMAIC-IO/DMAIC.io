@@ -44,6 +44,13 @@ suite('readImportFile', () => {
     assertEqual(verdict({ appVersion: VERSION, projects: [{}] }), 'accepted');
   });
 
+  test('accepts settings without a chosen theme (null or absent)', () => {
+    assertEqual(verdict(project({ settings: { language: 'de', theme: null } })), 'accepted');
+    assertEqual(verdict(project({ settings: { language: 'de' } })), 'accepted');
+    const { data } = readImportFile(JSON.stringify({ appVersion: VERSION, settings: { theme: null }, projects: [project()] }));
+    assertEqual(data.settings.theme, null, 'kept as null, not replaced by a theme');
+  });
+
   test('accepts every export format ever shipped', async () => {
     const files = ['v0.2.0_single_project', 'v0.2.0_all_projects', 'v0.3.0_single_project', 'v0.3.0_all_projects',
       'v0.5.0_8d_project', 'v0.9.0_single_project', 'v1.0.0_single_project', 'v1.5.0_single_project',

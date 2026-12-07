@@ -206,7 +206,9 @@ export class StateManager {
       version: VERSION,
       settings: {
         language: 'de',
-        theme: 'light',
+        // null = none chosen: the theme manager follows the system theme
+        // until the user picks one (setTheme stores it).
+        theme: null,
         chartTitleSize: 15,
         chartLabelSize: 12,
         chartTickSize: 11,
