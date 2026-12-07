@@ -70,6 +70,7 @@ function checkPair(x, n) {
 /** @returns {{ p0: number }|{ error: string }} */
 function readP0(state) {
   const p0 = state.p0;
+  // Repeats the schema bound of p0 (model.js); parity: tests/modules/attribute-test/bounds.test.js
   if (typeof p0 !== 'number' || !Number.isFinite(p0) || p0 <= 0 || p0 >= 1) return { error: 'errP0Range' };
   return { p0 };
 }

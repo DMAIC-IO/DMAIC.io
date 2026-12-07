@@ -96,6 +96,7 @@ export function validateInputs(state, inputs) {
   const allowed = STATS_BY_MODE[state.mode] || [];
   if (!allowed.includes(state.statisticId)) return 'errStatisticMode';
   const params = statParamsFor(state);
+  // trim, p, confidence and seed repeat the schema bounds (model.js); parity: tests/modules/resampling-bounds.test.js
   if (state.statisticId === 'trimmedMean' && (typeof params.trim !== 'number' || !(params.trim >= 0 && params.trim < 0.5))) return 'errTrim';
   if (state.statisticId === 'quantile' && !(params.p > 0 && params.p < 1)) return 'errQuantileP';
   if (state.statisticId === 'ppk') {

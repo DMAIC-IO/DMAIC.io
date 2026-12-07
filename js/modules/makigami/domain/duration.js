@@ -43,6 +43,7 @@ function sanitizeUnits(timeUnits) {
       && typeof u.label === 'string'
       && u.label.length > 0
       && Number.isFinite(Number(u.factorSeconds))
+      // Repeats the schema bound of factorSeconds (model.js); parity: tests/modules/makigami/bounds.test.js
       && Number(u.factorSeconds) > 0);
 }
 
