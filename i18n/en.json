@@ -680,6 +680,7 @@
           "y": "Shoe size (EU)",
           "residual": "Residual (shoe sizes)"
         },
+        "bar": {"total": "SS total", "regression": "Regression (explained)", "error": "Error (rest)", "axis": "Sum of squares"},
         "row": {
           "ssTotal": "SS total $\\sum (y_i-\\bar{y})^2$",
           "ssReg": "SS regression $\\sum (\\hat{y}_i-\\bar{y})^2$",

@@ -162,4 +162,49 @@ suite('fit-plot widget', () => {
       assertTrue(html.includes(`data-help-key="training.course.fit.help.${key}"`), key);
     }
   });
+
+  test('ss bar stacks regression and error', () => {
+    const { sim } = mount({ ssBar: true });
+    const cfg = sim.ssBarConfig();
+    assertEqual(cfg.stacked, true);
+    assertEqual(cfg.categories.length, 1);
+    assertEqual(cfg.groups.length, 2);
+    assertTrue(Math.abs(cfg.groups[0].values[0] - 110.72040240433147) < 1e-9);
+    assertTrue(Math.abs(cfg.groups[1].values[0] - 22.809009360374414) < 1e-9);
+  });
+
+  test('residual plot mirrors residuals and selection', () => {
+    const { sim } = mount({ residuals: true, residualPlot: true });
+    const before = sim.residualConfig().series[0];
+    assertEqual(before.y.length, 17);
+    assertTrue(Math.abs(before.y[12] - sim.selectedPartsAt(12).residual) < 1e-12);
+    sim.select(4);
+    const colors = sim.residualConfig().series[0].colors;
+    assertTrue(colors[4] !== colors[3], 'selected point highlighted');
+    assertEqual(colors[3], colors[5]);
+  });
+
+  test('selectPoint from the residual chart selects in both', () => {
+    const { sim } = mount({ residuals: true, residualPlot: true });
+    sim.residualConfig().onCommand('selectPoint', { series: 0, index: 7 });
+    assertEqual(sim.selectedAttr(), '7');
+    assertTrue(sim.chartConfig().shapes.some((s) => s.key === 'residual-7' && s.strokeWidth > 2));
+  });
+
+  test('residual y range is symmetric and covers the outlier', () => {
+    const { sim } = mount({ residualPlot: true, presets: ['outlier'] });
+    const cfg = sim.residualConfig();
+    const top = Math.max(...cfg.series[0].y.map(Math.abs));
+    assertEqual(cfg.yMin, -cfg.yMax);
+    assertTrue(cfg.yMax >= top && cfg.yMax >= 3);
+    assertEqual(cfg.xMin, 150);
+    assertEqual(cfg.xMax, 200);
+  });
+
+  test('NaN fit gives an empty residual plot', () => {
+    const { sim } = mount({ residualPlot: true, drag: true });
+    const cmd = sim.chartConfig().onCommand;
+    for (let i = 0; i < 17; i++) cmd('movePoint', { series: 0, index: i, x: 170, y: 40 + (i % 3) });
+    assertEqual(sim.residualConfig().series[0].y.length, 0);
+  });
 });

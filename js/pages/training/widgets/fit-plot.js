@@ -37,6 +37,9 @@ const HANDLE_COLOR = 'var(--color-text-primary)';
 const NEUTRAL = 'var(--color-text-secondary)';
 const EXPLAINED = 'var(--color-accent)';
 const MUTED = 'color-mix(in srgb, var(--color-text-secondary) 35%, transparent)';
+const SELECTED = 'var(--color-text-primary)';
+/** Smallest half-height of the residual plot's y axis (shoe sizes). */
+const RESIDUAL_MIN_SPAN = 3;
 /** Rounding noise around zero (e.g. R² of the ȳ line) is shown as exactly 0. */
 const clean = (v) => (Math.abs(v) < 1e-12 ? 0 : v);
 const attr = (v, digits = 4) => (Number.isFinite(v) ? clean(v).toFixed(digits) : '');
@@ -118,6 +121,15 @@ export function fitPlotComponent(ctx) {
       if (destroyed) { cm.destroy(plot); return; }
       charts.plot = plot;
       this.measure();
+      const extra = [['ssBar', '.training-fit__bar', 'bar', 'bar', () => this.ssBarConfig()],
+        ['residualPlot', '.training-fit__residuals', 'scatter', 'residuals', () => this.residualConfig()]];
+      for (const [opt, selector, type, slot, config] of extra) {
+        const el = this.hasOpt(opt) ? root.querySelector(selector) : null;
+        if (!el) continue;
+        const chart = await cm.create(el, type, config());
+        if (destroyed) { cm.destroy(chart); return; }
+        charts[slot] = chart;
+      }
       if (typeof ResizeObserver === 'function') {
         observer = new ResizeObserver(() => requestAnimationFrame(() => this.measure()));
         observer.observe(plotEl);
@@ -165,6 +177,7 @@ export function fitPlotComponent(ctx) {
     hasWindow() { return xWindow !== null; },
     showPresets() { return this.presetChoices.length > 1; },
     isPreset(id) { return id === this.preset; },
+    showBar() { return this.hasOpt('ssBar') && this.lineMode === 'ls'; },
     showStepper() { return this.hasOpt('residuals') || this.hasOpt('residualSquares') || this.hasOpt('totalSquares') || this.hasOpt('decomposition') || this.hasOpt('residualPlot'); },
 
     ssTotalAttr() { return this.revision >= 0 ? attr(fit.ssTotal) : ''; },
@@ -259,8 +272,9 @@ export function fitPlotComponent(ctx) {
       return this.residuals().filter((e, i) => inside[i] && Math.abs(e) <= 2 * fit.s).length;
     },
     /** Deviation of the selected point from ȳ, split at ŷ. @returns {{dev: number, explained: number, residual: number}} */
-    selectedParts() {
-      const i = this.selected;
+    selectedParts() { return this.selectedPartsAt(this.selected); },
+    /** @param {number} i point index @returns {{dev: number, explained: number, residual: number}} */
+    selectedPartsAt(i) {
       if (i < 0 || i >= data.x.length) return { dev: NaN, explained: NaN, residual: NaN };
       const l = this.currentLine();
       const yHat = l.a + l.b * data.x[i];
@@ -392,6 +406,8 @@ export function fitPlotComponent(ctx) {
     redraw() {
       const cm = ctx.chartManager;
       if (cm && charts.plot) cm.update(charts.plot, this.chartConfig());
+      if (cm && charts.bar) cm.update(charts.bar, this.ssBarConfig());
+      if (cm && charts.residuals) cm.update(charts.residuals, this.residualConfig());
     },
 
     /** Announce distinct selected points and the settings tried in this mount. */
@@ -463,6 +479,57 @@ export function fitPlotComponent(ctx) {
         across({ b: line.b, a: line.a - 2 * fit.s }, 'band-lower', band);
       }
       return shapes;
+    },
+
+    /** One stacked bar: SS total = SS regression + SS error (least-squares line only). */
+    ssBarConfig() {
+      return {
+        categories: [t('bar.total')],
+        groups: [
+          { name: t('bar.regression'), values: [fit.ssReg], color: EXPLAINED },
+          { name: t('bar.error'), values: [fit.ssError], color: NEUTRAL },
+        ],
+        stacked: true,
+        yLabel: t('bar.axis'),
+        showModebar: false,
+        showLegend: true,
+      };
+    },
+
+    /** Residuals over height with a zero line; the selected point is highlighted, clicks select. */
+    residualConfig() {
+      const box = this.range();
+      const line = this.currentLine();
+      const ok = Number.isFinite(line.b) && Number.isFinite(line.a);
+      const res = ok ? this.residuals() : [];
+      const idx = res.map((_, k) => k).filter((k) => inside[k]);
+      const top = Math.max(RESIDUAL_MIN_SPAN, Math.ceil(Math.max(0, ...idx.map((k) => Math.abs(res[k])))));
+      return {
+        series: [{
+          name: t('series'),
+          x: idx.map((k) => data.x[k]),
+          y: idx.map((k) => res[k]),
+          color: POINT_COLOR,
+          colors: idx.map((k) => (k === this.selected ? SELECTED : '')),
+        }],
+        xLabel: t('axis.x'),
+        yLabel: t('axis.residual'),
+        xMin: box.xMin,
+        xMax: box.xMax,
+        yMin: -top,
+        yMax: top,
+        xExact: true,
+        yExact: true,
+        xDec: null,
+        yDec: null,
+        showModebar: false,
+        showLegend: false,
+        refLines: [{ dir: 'h', value: 0, dash: 'solid', width: 1, color: NEUTRAL }],
+        commandRoles: ['selectPoint'],
+        onCommand: (role, payload) => {
+          if (role === 'selectPoint' && payload && payload.series === 0) this.select(idx[payload.index]);
+        },
+      };
     },
 
     chartConfig() {
