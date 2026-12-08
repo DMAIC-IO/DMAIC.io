@@ -325,7 +325,7 @@ suite('hypothesis-test: Viewmodel im Browser', () => {
 
   test('equivalence: equivDisplay, plot and table instead of display', async () => {
     const { vm } = await mount({
-      category: 'equivalence', testType: 'two', alpha: 0.05, colRef1: ref(0), colRef2: ref(1),
+      _schema: { version: '1.1' }, category: 'equivalence', testType: 'two', alpha: 0.05, colRef1: ref(0), colRef2: ref(1),
       equivHypothesis: 'interval', equivSymmetric: true, equivDelta: 5,
     }, { ws1: sheetWith(A, B) });
     const v = vm();

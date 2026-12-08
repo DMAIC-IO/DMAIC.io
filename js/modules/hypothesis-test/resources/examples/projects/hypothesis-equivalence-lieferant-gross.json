@@ -1,4 +1,7 @@
 {
+  "_schema": {
+    "version": "1.1"
+  },
   "category": "equivalence",
   "testType": "two",
   "direction": "two-sided",
