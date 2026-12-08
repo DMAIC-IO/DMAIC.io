@@ -13,6 +13,7 @@
  *   - Paired t-Test              — μ_d of row-wise differences (pairDifferences)
  *   - Two-Sample t-Test (pooled) — μ₁ vs μ₂ with equal variances
  *   - Welch t-Test               — μ₁ vs μ₂ with unequal variances
+ *   - Mean equivalence (TOST)    — meanEquivalenceTest, one/two/paired
  *   - Wilcoxon Signed-Rank Test  — nonparametric one-sample location
  *   - Mann-Whitney U Test        — nonparametric two-sample location
  *   - Hodges-Lehmann estimate     — shift η₁−η₂ with CI (order statistics)
@@ -417,6 +418,103 @@ export function welchTTest(data1, data2, direction = 'two-sided', alpha = 0.05) 
     n2,
     alpha,
     direction,
+  };
+}
+
+/**
+ * Equivalence test for means (TOST, two one-sided t-tests).
+ *
+ * Tests whether the difference `diff` lies within the equivalence limits
+ * (`lower`, `upper`) relative to the target. `diff` is mean − target for
+ * one sample, mean₁ − mean₂ for two samples and mean(d) − target for paired
+ * data (`data1`/`data2` are already paired arrays, see pairDifferences).
+ * Welch is the default for two samples; `equalVariances` selects pooled.
+ *
+ * Reference: statsmodels ttost_ind / ttost_paired / DescrStatsW.ttost_mean.
+ * `ci` is the 1−2α interval used by TOST; `ciMinitab` widens it to include 0
+ * (Minitab's display convention).
+ *
+ * @param {{ kind: 'one'|'two'|'paired', data1: number[], data2?: number[],
+ *   target?: number, lower: number|null, upper: number|null,
+ *   hypothesis: 'interval'|'greater'|'less', alpha: number, equalVariances?: boolean }} input
+ * @returns {{ testName: string, kind: string, method: 'one'|'welch'|'pooled'|'paired',
+ *   n: number[], mean1: number, mean2: number|null, diff: number, se: number, df: number,
+ *   tLower: number|null, pLower: number|null, tUpper: number|null, pUpper: number|null,
+ *   pValue: number, ci: [number|null, number|null], ciMinitab: [number|null, number|null],
+ *   equivalent: boolean }}
+ * @throws {Error} For alpha ≥ 0.5, missing/invalid limits or a standard error that is not > 0
+ */
+export function meanEquivalenceTest(input) {
+  const { kind, data1, data2, lower, upper, hypothesis, alpha, equalVariances = false } = input;
+  const target = input.target ?? 0;
+
+  if (!(alpha < 0.5)) throw new Error('alpha must be below 0.5 for an equivalence test');
+  const needLower = hypothesis === 'interval' || hypothesis === 'greater';
+  const needUpper = hypothesis === 'interval' || hypothesis === 'less';
+  if ((needLower && lower == null) || (needUpper && upper == null)) {
+    throw new Error('Equivalence limits missing for the chosen hypothesis');
+  }
+  if (hypothesis === 'interval' && !(lower < upper)) {
+    throw new Error('Lower equivalence limit must be below the upper limit');
+  }
+
+  let method, n, mean1, mean2 = null, diff, se, df, testName;
+  if (kind === 'two') {
+    const n1 = data1.length, n2 = data2.length;
+    if (n1 < 2 || n2 < 2) throw new Error('At least 2 data points per sample required');
+    mean1 = mean(data1); mean2 = mean(data2);
+    diff = mean1 - mean2;
+    const v1 = variance(data1), v2 = variance(data2);
+    n = [n1, n2];
+    testName = 'Equivalence Test (2 samples)';
+    if (equalVariances) {
+      method = 'pooled';
+      df = n1 + n2 - 2;
+      const sp2 = ((n1 - 1) * v1 + (n2 - 1) * v2) / df;
+      se = Math.sqrt(sp2 * (1 / n1 + 1 / n2));
+    } else {
+      method = 'welch';
+      se = Math.sqrt(v1 / n1 + v2 / n2);
+      df = (v1 / n1 + v2 / n2) ** 2 / ((v1 / n1) ** 2 / (n1 - 1) + (v2 / n2) ** 2 / (n2 - 1));
+    }
+  } else {
+    if (data1.length < 2) throw new Error('At least 2 data points required');
+    if (kind === 'paired') {
+      if (!data2 || data2.length !== data1.length) throw new Error('Paired samples must have equal length');
+      const d = data1.map((v, i) => v - data2[i]);
+      mean1 = mean(data1); mean2 = mean(data2);
+      diff = mean(d) - target;
+      se = Math.sqrt(variance(d) / d.length);
+      method = 'paired';
+      testName = 'Equivalence Test (paired)';
+    } else {
+      mean1 = mean(data1);
+      diff = mean1 - target;
+      se = Math.sqrt(variance(data1) / data1.length);
+      method = 'one';
+      testName = 'Equivalence Test (1 sample)';
+    }
+    n = [data1.length];
+    df = data1.length - 1;
+  }
+  if (!(se > 0)) throw new Error('Standard error must be greater than 0 (constant data)');
+
+  let tLower = null, pLower = null, tUpper = null, pUpper = null;
+  if (needLower) { tLower = (diff - lower) / se; pLower = 1 - tCDF(tLower, df); }
+  if (needUpper) { tUpper = (diff - upper) / se; pUpper = tCDF(tUpper, df); }
+  const pValue = Math.max(pLower ?? 0, pUpper ?? 0);
+
+  const tCrit = tInv(1 - alpha, df);
+  const ci = [needLower ? diff - tCrit * se : null, needUpper ? diff + tCrit * se : null];
+  const ciMinitab = [
+    ci[0] === null ? null : Math.min(0, ci[0]),
+    ci[1] === null ? null : Math.max(0, ci[1]),
+  ];
+
+  return {
+    testName, kind, method, n, mean1, mean2, diff, se, df,
+    tLower, pLower, tUpper, pUpper, pValue, ci, ciMinitab,
+    equivalent: pValue < alpha,
   };
 }
 

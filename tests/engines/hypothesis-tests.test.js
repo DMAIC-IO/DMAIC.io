@@ -6,7 +6,7 @@
 import { suite, test, assertAlmostEqual, assertEqual } from '../test-utils.js';
 import {
   chiSquareVarianceTest, fTest, leveneTest,
-  oneSampleTTest, pairedTTest, twoSampleTTest, welchTTest,
+  oneSampleTTest, pairedTTest, twoSampleTTest, welchTTest, meanEquivalenceTest,
   wilcoxonSignedRank, mannWhitneyU, hodgesLehmann,
   powerOneSampleT, powerTwoSampleT, findRequiredN,
 } from '../../js/engines/hypothesis-test-engine.js';
@@ -174,6 +174,38 @@ suite('Hypothesis — Welch t-Test (fixture validation)', () => {
       });
     }
   }
+});
+
+// ─── Mean equivalence (TOST) ───────────────────────────────────
+
+const eqtFixtures = await loadFixture('../fixtures/hypothesis/equivalence-t-test.fixtures.json');
+const EQT_A = [10.1, 10.4, 9.8, 10.2, 10.0];
+const EQT_B = [10.9, 11.2, 10.7, 11.0, 10.8];
+
+suite('Hypothesis — Mean equivalence (fixture validation)', () => {
+  for (const tc of eqtFixtures.test_cases) {
+    if (tc.expected && Object.keys(tc.expected).length > 0) {
+      test(`${tc.id}: ${tc.description}`, () => {
+        const result = meanEquivalenceTest(tc.inputs);
+        assertFields(result, tc.expected, getTol(tc, eqtFixtures.tolerances), tc.id);
+      });
+    }
+    if (tc.expected_error) {
+      test(`${tc.id}: should throw — ${tc.description}`, () => {
+        let threw = false;
+        try { meanEquivalenceTest(tc.inputs); } catch (e) { threw = true; }
+        if (!threw) throw new Error(`${tc.id}: expected an error`);
+      });
+    }
+  }
+
+  test('ciMinitab widens the 1−2α interval to include 0', () => {
+    const r = meanEquivalenceTest({ kind: 'two', data1: EQT_A, data2: EQT_B, lower: -1, upper: 1, hypothesis: 'interval', alpha: 0.05 });
+    assertAlmostEqual(r.ci[0], -1.0660031345750525, 1e-9);
+    assertAlmostEqual(r.ci[1], -0.5739968654249444, 1e-9);
+    assertAlmostEqual(r.ciMinitab[1], 0, 0);
+    assertEqual(r.method, 'welch');
+  });
 });
 
 // ─── Mann-Whitney U ────────────────────────────────────────────

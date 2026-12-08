@@ -1,0 +1,201 @@
+{
+  "id": "equivalence-t-test",
+  "name": {
+    "de": "Äquivalenztest für Mittelwerte (TOST)",
+    "en": "Equivalence Test for Means (TOST)"
+  },
+  "category": "hypothesis",
+  "subcategory": "mean",
+  "status": "validated",
+  "version": "1.0.0",
+
+  "description": {
+    "short": {
+      "de": "Prüft mit zwei einseitigen t-Tests, ob ein Mittelwert oder eine Mittelwertdifferenz innerhalb von Äquivalenzgrenzen liegt.",
+      "en": "Uses two one-sided t-tests to check whether a mean or mean difference lies within equivalence limits."
+    },
+    "long": {
+      "de": "Der TOST (two one-sided tests) belegt Gleichwertigkeit statt Unterschied: Beide Nullhypothesen „Differenz ≤ untere Grenze“ und „Differenz ≥ obere Grenze“ müssen abgelehnt werden. Der p-Wert ist das Maximum beider einseitigen p-Werte. Verfügbar für eine Stichprobe, zwei unabhängige Stichproben (Welch oder gepoolt) und gepaarte Daten, auch einseitig (nur eine Grenze).",
+      "en": "The TOST (two one-sided tests) demonstrates equivalence rather than difference: both null hypotheses 'difference ≤ lower limit' and 'difference ≥ upper limit' must be rejected. The p-value is the larger of the two one-sided p-values. Available for one sample, two independent samples (Welch or pooled) and paired data, also one-sided (a single limit)."
+    }
+  },
+
+  "documentation": {
+    "formulas": [
+      {
+        "label": "t_L, t_U",
+        "latex": "t_L = \\frac{\\Delta - \\theta_L}{SE}, \\quad t_U = \\frac{\\Delta - \\theta_U}{SE}",
+        "description": {
+          "de": "Teststatistiken gegen untere und obere Äquivalenzgrenze",
+          "en": "Test statistics against the lower and upper equivalence limit"
+        }
+      },
+      {
+        "label": "p",
+        "latex": "p = \\max(p_L, p_U), \\quad p_L = 1 - F_t(t_L), \\; p_U = F_t(t_U)",
+        "description": {
+          "de": "Gleichwertig bei p < α",
+          "en": "Equivalent if p < α"
+        }
+      },
+      {
+        "label": "CI",
+        "latex": "\\Delta \\pm t_{1-\\alpha,\\,df} \\cdot SE",
+        "description": {
+          "de": "(1 − 2α)-Konfidenzintervall der TOST-Entscheidung",
+          "en": "(1 − 2α) confidence interval matching the TOST decision"
+        }
+      }
+    ],
+    "assumptions": [
+      { "de": "Stichproben sind normalverteilt (bzw. die Differenzen bei gepaarten Daten)", "en": "Samples are normally distributed (differences for paired data)" },
+      { "de": "Bei zwei Stichproben: unabhängig", "en": "For two samples: independent" }
+    ],
+    "limitations": [
+      { "de": "Nur ein bestandener TOST belegt Gleichwertigkeit, ein nicht bestandener belegt sie nicht.", "en": "Only a passed TOST shows equivalence; a failed one does not." },
+      { "de": "Die Äquivalenzgrenzen müssen vor der Auswertung sachlich festgelegt werden.", "en": "Equivalence limits must be set on subject-matter grounds before the analysis." }
+    ],
+    "references": [
+      { "source": "Schuirmann, D. J. (1987), A comparison of the two one-sided tests procedure and the power approach for assessing the equivalence of average bioavailability, J. Pharmacokinetics and Biopharmaceutics, 15(6), 657–680" },
+      { "source": "statsmodels 0.14.6: statsmodels.stats.weightstats.ttost_ind, ttost_paired, DescrStatsW.ttost_mean" }
+    ],
+    "minitab_equivalent": "Stat > Equivalence Tests > Equivalence Test (1 Sample / 2 Sample / Paired)"
+  },
+
+  "source": {
+    "function_name": "meanEquivalenceTest",
+    "file_path": "js/engines/hypothesis-test-engine.js",
+    "signature": {
+      "parameters": [
+        {
+          "name": "input",
+          "type": "object",
+          "required": true,
+          "description": {
+            "de": "{kind: 'one'|'two'|'paired', data1, data2?, target?, lower, upper, hypothesis: 'interval'|'greater'|'less', alpha, equalVariances?}",
+            "en": "{kind: 'one'|'two'|'paired', data1, data2?, target?, lower, upper, hypothesis: 'interval'|'greater'|'less', alpha, equalVariances?}"
+          }
+        }
+      ],
+      "returns": {
+        "type": "object",
+        "properties": {
+          "diff": { "type": "number", "description": { "de": "Differenz zum Ziel bzw. zwischen den Mittelwerten", "en": "Difference to target or between means" } },
+          "se": { "type": "number", "description": { "de": "Standardfehler", "en": "Standard error" } },
+          "df": { "type": "number", "description": { "de": "Freiheitsgrade", "en": "Degrees of freedom" } },
+          "pValue": { "type": "number", "description": { "de": "p-Wert (Maximum beider Tests)", "en": "p-value (larger of both tests)" } },
+          "ci": { "type": "array", "description": { "de": "(1 − 2α)-Konfidenzintervall der Differenz", "en": "(1 − 2α) confidence interval of the difference" } },
+          "equivalent": { "type": "boolean", "description": { "de": "Gleichwertig?", "en": "Equivalent?" } }
+        }
+      }
+    },
+    "code_snippet": null
+  },
+
+  "try_it": {
+    "input_schema": {
+      "fields": [
+        {
+          "name": "kind",
+          "label": { "de": "Variante", "en": "Variant" },
+          "type": "select",
+          "options": [
+            { "value": "one", "label": { "de": "Eine Stichprobe", "en": "One sample" } },
+            { "value": "two", "label": { "de": "Zwei Stichproben", "en": "Two samples" } },
+            { "value": "paired", "label": { "de": "Gepaart", "en": "Paired" } }
+          ],
+          "parse_as": "string",
+          "required": true
+        },
+        {
+          "name": "data1",
+          "label": { "de": "Stichprobe 1", "en": "Sample 1" },
+          "type": "textarea",
+          "placeholder": { "de": "Werte der ersten Stichprobe", "en": "Values of first sample" },
+          "parse_as": "number_array",
+          "required": true
+        },
+        {
+          "name": "data2",
+          "label": { "de": "Stichprobe 2", "en": "Sample 2" },
+          "type": "textarea",
+          "placeholder": { "de": "Werte der zweiten Stichprobe (zwei Stichproben, gepaart)", "en": "Values of second sample (two samples, paired)" },
+          "parse_as": "number_array",
+          "required": false
+        },
+        {
+          "name": "target",
+          "label": { "de": "Ziel", "en": "Target" },
+          "type": "number",
+          "placeholder": { "de": "0", "en": "0" },
+          "parse_as": "number",
+          "required": false
+        },
+        {
+          "name": "lower",
+          "label": { "de": "Untere Grenze", "en": "Lower limit" },
+          "type": "number",
+          "placeholder": { "de": "z.B. -1", "en": "e.g. -1" },
+          "parse_as": "number",
+          "required": true
+        },
+        {
+          "name": "upper",
+          "label": { "de": "Obere Grenze", "en": "Upper limit" },
+          "type": "number",
+          "placeholder": { "de": "z.B. 1", "en": "e.g. 1" },
+          "parse_as": "number",
+          "required": true
+        },
+        {
+          "name": "hypothesis",
+          "label": { "de": "Hypothese", "en": "Hypothesis" },
+          "type": "select",
+          "options": [
+            { "value": "interval", "label": { "de": "Zwischen den Grenzen", "en": "Between the limits" } },
+            { "value": "greater", "label": { "de": "Größer als untere Grenze", "en": "Greater than lower limit" } },
+            { "value": "less", "label": { "de": "Kleiner als obere Grenze", "en": "Less than upper limit" } }
+          ],
+          "parse_as": "string",
+          "required": true
+        },
+        {
+          "name": "alpha",
+          "label": { "de": "Signifikanzniveau α", "en": "Significance Level α" },
+          "type": "number",
+          "placeholder": { "de": "0.05", "en": "0.05" },
+          "parse_as": "number",
+          "required": true
+        }
+      ]
+    },
+    "output_schema": {
+      "display_fields": ["diff", "se", "df", "tLower", "pLower", "tUpper", "pUpper", "pValue", "ci", "equivalent"],
+      "primary_field": "pValue",
+      "format": {
+        "diff": { "decimals": 6, "label": "Δ" },
+        "se": { "decimals": 6, "label": "SE" },
+        "df": { "decimals": 2, "label": "df" },
+        "tLower": { "decimals": 6, "label": "t_L" },
+        "pLower": { "decimals": 6, "label": "p_L" },
+        "tUpper": { "decimals": 6, "label": "t_U" },
+        "pUpper": { "decimals": 6, "label": "p_U" },
+        "pValue": { "decimals": 6, "label": "p-Value" },
+        "equivalent": { "decimals": 0, "label": { "de": "Gleichwertig", "en": "Equivalent" } }
+      }
+    }
+  },
+
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-08",
+      "type": "initial",
+      "description": {
+        "de": "Erstimplementierung: TOST für eine Stichprobe, zwei Stichproben (Welch/gepoolt) und gepaarte Daten",
+        "en": "Initial implementation: TOST for one sample, two samples (Welch/pooled) and paired data"
+      },
+      "breaking": false
+    }
+  ]
+}

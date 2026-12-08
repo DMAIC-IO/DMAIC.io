@@ -33,6 +33,7 @@
     { "id": "bonett-ratio", "path": "js/algorithm-lab/algorithms/hypothesis/bonett-ratio.json" },
     { "id": "two-sample-t-test", "path": "js/algorithm-lab/algorithms/hypothesis/two-sample-t-test.json" },
     { "id": "welch-t-test", "path": "js/algorithm-lab/algorithms/hypothesis/welch-t-test.json" },
+    { "id": "equivalence-t-test", "path": "js/algorithm-lab/algorithms/hypothesis/equivalence-t-test.json" },
     { "id": "wilcoxon-signed-rank", "path": "js/algorithm-lab/algorithms/hypothesis/wilcoxon-signed-rank.json" },
     { "id": "mann-whitney-u", "path": "js/algorithm-lab/algorithms/hypothesis/mann-whitney-u.json" },
     { "id": "hodges-lehmann", "path": "js/algorithm-lab/algorithms/hypothesis/hodges-lehmann.json" },
