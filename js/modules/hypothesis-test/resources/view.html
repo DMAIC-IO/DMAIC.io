@@ -12,6 +12,9 @@
       <button class="btn--segment hyptest__toggle-btn" data-cat="mean"
         :class="activeClass('category', 'mean')"
         data-help-key="" x-command="setCategory" data-arg-category="mean">μ <span x-text="t('catMean')"></span></button>
+      <button class="btn--segment hyptest__toggle-btn" data-cat="equivalence"
+        :class="activeClass('category', 'equivalence')"
+        data-help-key="" x-command="setCategory" data-arg-category="equivalence">≈ <span x-text="t('catEquivalence')"></span></button>
     </div>
 
     <div class="dmike-split__section-title" x-text="t('sectionTestType')"></div>
@@ -23,14 +26,16 @@
       <button class="btn--segment hyptest__toggle-btn" data-type="two"
         :class="activeClass('testType', 'two')"
         data-help-key="" x-command="setTestType" data-arg-test-type="two" x-text="t('twoSample')"></button>
-      <template x-if="model.category === 'mean'">
+      <template x-if="showPairedButton">
         <button class="btn--segment hyptest__toggle-btn" data-type="paired"
           :class="activeClass('testType', 'paired')"
           data-help-key="" x-command="setTestType" data-arg-test-type="paired" x-text="t('pairedSample')"></button>
       </template>
-      <button class="btn--segment hyptest__toggle-btn" data-type="k"
-        :class="activeClass('testType', 'k')"
-        data-help-key="" x-command="setTestType" data-arg-test-type="k" x-text="t('kSample')"></button>
+      <template x-if="showKButton">
+        <button class="btn--segment hyptest__toggle-btn" data-type="k"
+          :class="activeClass('testType', 'k')"
+          data-help-key="" x-command="setTestType" data-arg-test-type="k" x-text="t('kSample')"></button>
+      </template>
     </div>
 
     <div class="dmike-split__section-title" x-text="t('sectionData')"></div>
@@ -86,7 +91,7 @@
           </div>
         </template>
 
-        <template x-if="model.category === 'mean'">
+        <template x-if="showMeanTarget">
           <div class="field-grid field-grid--3">
             <div class="field-group">
               <label data-help-key="modules.hypothesis-test.fields.targetValue.help">μ₀</label>
@@ -112,9 +117,54 @@
       </div>
     </template>
 
+    <!-- Equivalence bounds (category equivalence only) -->
+    <template x-if="showBounds">
+      <div class="hyptest__contents">
+        <div class="dmike-split__section-title" x-text="t('sectionBounds')"></div>
+        <template x-if="showBoundsMode">
+          <div class="btn-group hyptest__toggle-row" role="radiogroup" data-ref="equiv-bounds-mode"
+            data-help-key="modules.hypothesis-test.fields.equivSymmetric.help" x-set="model.equivSymmetric">
+            <button type="button" role="radio" class="btn--segment hyptest__toggle-btn" data-help-key="" value="true"
+              :class="activeClass('equivSymmetric', true)" x-text="t('boundsSymmetric')"></button>
+            <button type="button" role="radio" class="btn--segment hyptest__toggle-btn" data-help-key="" value="false"
+              :class="activeClass('equivSymmetric', false)" x-text="t('boundsSeparate')"></button>
+          </div>
+        </template>
+        <div class="field-row">
+          <template x-if="showDelta">
+            <div class="hyptest__field field-group field-group--minor">
+              <label data-help-key="modules.hypothesis-test.fields.equivDelta.help" x-text="t('equivDeltaLabel')"></label>
+              <input class="field field--num" data-ref="equiv-delta" data-help-key="" x-field="model.equivDelta">
+            </div>
+          </template>
+          <template x-if="showLower">
+            <div class="hyptest__field field-group field-group--minor">
+              <label data-help-key="modules.hypothesis-test.fields.equivLower.help" x-text="t('equivLowerLabel')"></label>
+              <input class="field field--num" data-ref="equiv-lower" data-help-key="" x-field="model.equivLower">
+            </div>
+          </template>
+          <template x-if="showUpper">
+            <div class="hyptest__field field-group field-group--minor">
+              <label data-help-key="modules.hypothesis-test.fields.equivUpper.help" x-text="t('equivUpperLabel')"></label>
+              <input class="field field--num" data-ref="equiv-upper" data-help-key="" x-field="model.equivUpper">
+            </div>
+          </template>
+        </div>
+      </div>
+    </template>
+
     <div class="dmike-split__section-title" x-text="t('sectionHypothesis')"></div>
+    <template x-if="showEquivalence">
+      <fieldset class="field-radios hyptest__equiv-hypothesis" data-ref="equiv-hypothesis" role="radiogroup"
+        data-help-key="" x-set="model.equivHypothesis">
+        <legend data-help-key="modules.hypothesis-test.fields.equivHypothesis.help" x-text="t('equivHypothesisLabel')"></legend>
+        <label data-help-key=""><input type="radio" value="interval"><span x-text="t('equivHypInterval')"></span></label>
+        <label data-help-key=""><input type="radio" value="greater"><span x-text="t('equivHypGreater')"></span></label>
+        <label data-help-key=""><input type="radio" value="less"><span x-text="t('equivHypLess')"></span></label>
+      </fieldset>
+    </template>
     <div class="field-row">
-      <template x-if="model.testType !== 'k'">
+      <template x-if="showDirection">
         <div class="hyptest__field field-group field-group--major">
           <label data-help-key="modules.hypothesis-test.fields.direction.help"
                  x-text="t('direction')"></label>
@@ -130,7 +180,7 @@
         <input data-ref="alpha" class="field field--num"
           x-field="model.alpha">
       </div>
-      <template x-if="model.testType !== 'k'">
+      <template x-if="showDirection">
         <div class="hyptest__field field-group field-group--minor">
           <label data-help-key="modules.hypothesis-test.fields.powerGoal.help"
                  x-text="t('powerGoal')"></label>
@@ -165,7 +215,7 @@
   <!-- ─── Output (right) ───────────────────────────────────────── -->
   <div class="hyptest__output dmike-split__output">
 
-    <div class="hyptest__placeholder" data-ref="placeholder" x-show="!display">
+    <div class="hyptest__placeholder" data-ref="placeholder" x-show="showPlaceholder">
       <span class="icon icon--lg icon--empty-state" data-icon="status.no-data" aria-hidden="true"></span>
       <p x-text="t('placeholderText')"></p>
     </div>
@@ -295,6 +345,15 @@
             </div>
             <template x-if="display.main.ciNote">
               <div class="hyptest__decision hyptest__decision--warn" data-ref="ci-note" x-text="display.main.ciNote"></div>
+            </template>
+            <!-- Pointer to the equivalence test: two-sided μ test without a significant difference -->
+            <template x-if="display.offerEquivalence">
+              <div class="hyptest__decision hyptest__decision--warn hyptest__equiv-pointer" data-ref="equiv-pointer">
+                <span data-help-key="modules.hypothesis-test.types.Analysis.offerEquivalence" x-text="t('noteNotEquivalentIsNotEqual')"></span>
+                <button type="button" class="btn btn--secondary btn--sm" data-ref="check-equivalence"
+                  data-help-key="modules.hypothesis-test.actions.checkEquivalence.help"
+                  x-command="checkEquivalence" x-text="t('actionCheckEquivalence')"></button>
+              </div>
             </template>
 
             <!-- ANOVA table (k-sample mean, ANOVA route) -->
@@ -474,6 +533,92 @@
             </div>
           </template>
 
+        </div>
+      </template>
+    </div>
+
+    <!-- ─── Equivalence result (category equivalence) ─────────── -->
+    <div data-ref="equiv-results" x-show="equivDisplay">
+      <template x-if="equivDisplay">
+        <div>
+          <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('sectionNormality')"></span></div>
+          <template x-if="pairedNote">
+            <p class="field-hint field-hint--warn" data-ref="equiv-paired-note" x-text="pairedNote"></p>
+          </template>
+          <div class="hyptest__contents" x-table-export="normalityTableExport">
+            <template x-for="(card, j) in equivDisplay.normCards" :key="card.label + ':' + j">
+              <div class="hyptest__result-card">
+                <div class="hyptest__card-header">
+                  <span x-text="card.label"></span>
+                  <span class="hyptest__badge" :class="card.badgeClass" x-text="card.badgeText"></span>
+                </div>
+                <table class="dmike-table">
+                  <thead><tr>
+                    <th><span data-help-key="modules.hypothesis-test.types.NormRow.name" x-text="t('colTest')"></span></th><th><span data-help-key="modules.hypothesis-test.types.NormRow.stat" x-text="t('statistic')"></span></th><th><span data-help-key="modules.hypothesis-test.types.NormRow.p" x-text="t('common.sym.p')"></span></th><th><span data-help-key="modules.hypothesis-test.types.NormRow.decisionText" x-text="t('decision')"></span></th>
+                  </tr></thead>
+                  <tbody>
+                    <template x-for="(row, i) in card.rows" :key="row.name + ':' + i">
+                      <tr>
+                        <td>
+                          <span x-text="row.name"></span>
+                          <span x-widget="algo-lab-link" x-widget-algo-id="row.algoId"></span>
+                        </td>
+                        <td x-text="row.stat"></td>
+                        <td :class="row.pClass" x-text="row.p"></td>
+                        <td>
+                          <span class="icon icon--sm icon--text" :data-icon="row.decisionIcon" aria-hidden="true"></span>
+                          <span x-text="row.decisionText"></span>
+                        </td>
+                      </tr>
+                    </template>
+                  </tbody>
+                </table>
+                <div class="hyptest__metrics hyptest__metrics--sm">
+                  <template x-for="(m, i) in card.metrics" :key="m.label + ':' + i">
+                    <div class="hyptest__metric" :title="m.title">
+                      <div class="hyptest__metric-label" x-text="m.label"></div>
+                      <div class="hyptest__metric-value" x-text="m.value"></div>
+                      <template x-if="m.ci">
+                        <div class="hyptest__metric-ci" x-text="m.ci"></div>
+                      </template>
+                    </div>
+                  </template>
+                </div>
+              </div>
+            </template>
+          </div>
+
+          <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('sectionEquivalence')"></span></div>
+          <div class="hyptest__result-card" data-ref="equiv-result">
+            <div class="hyptest__decision" :class="equivDisplay.decisionClass" data-ref="equiv-decision">
+              <strong data-help-key="modules.hypothesis-test.types.EquivDisplay.decisionText" x-text="equivDisplay.decisionText"></strong>
+            </div>
+            <div x-table-export="equivalenceTableExport">
+              <table class="dmike-table hyptest__equiv-table" data-ref="equiv-metrics">
+                <thead><tr>
+                  <th><span data-help-key="modules.hypothesis-test.types.EquivDisplay.metrics" x-text="t('colMetric')"></span></th><th><span data-help-key="" x-text="t('colValue')"></span></th>
+                </tr></thead>
+                <tbody>
+                  <template x-for="(m, i) in equivDisplay.metrics" :key="m.label + ':' + i">
+                    <tr :title="m.title">
+                      <td x-text="m.label"></td>
+                      <td :class="m.valueClass">
+                        <span x-text="m.value"></span>
+                        <span x-widget="algo-lab-link" x-widget-algo-id="m.algoId"></span>
+                      </td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+            <template x-if="equivDisplay.notes">
+              <div class="hyptest__decision hyptest__decision--warn" data-ref="equiv-notes">
+                <span data-help-key="modules.hypothesis-test.types.EquivDisplay.notes" x-text="equivDisplay.notes"></span>
+              </div>
+            </template>
+            <div class="hyptest__model-summary-title"><span data-help-key="modules.hypothesis-test.types.EquivDisplay.chart" x-text="t('equivChartTitle')"></span></div>
+            <div class="hyptest__equiv-chart" data-ref="chart-equiv" x-widget="interval-stack-chart" x-widget-config="equivChartConfig" x-widget-value="model.equivChart"></div>
+          </div>
         </div>
       </template>
     </div>

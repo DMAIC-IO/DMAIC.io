@@ -341,3 +341,124 @@ suite('presentResult — required n at the search limit', () => {
     assertTrue(line(0.03962, 'de').includes(': > 5.000 —'), line(0.03962, 'de'));
   });
 });
+
+// ── Equivalence (TOST) ───────────────────────────────────────
+
+/** German module translator from the real texts (core de.json + ui.de.json). */
+async function loadRealDeT() {
+  const { I18n } = await import('../../js/core/i18n.js');
+  const [core, ui] = await Promise.all([
+    fetch(new URL('../../i18n/de.json', import.meta.url)).then((r) => r.json()),
+    fetch(new URL('../../js/modules/hypothesis-test/resources/i18n/ui.de.json', import.meta.url)).then((r) => r.json()),
+  ]);
+  const i18n = new I18n('de');
+  i18n._cache.set('de', core);
+  i18n.mergeModule('hypothesis-test', 'de', ui);
+  return i18n.tf('modules.hypothesis-test');
+}
+
+const { presentEquivalence, equivalenceChart } = await import('../../js/modules/hypothesis-test/viewmodel/present-equivalence.js');
+
+suite('presentEquivalence', () => {
+  const smp = (...cols) => cols.map((values, i) => ({ name: `C${i + 1}`, values }));
+  const equiv = (input) => analyze({ ...base, category: 'equivalence', hypothesis: 'interval', ...input });
+  const present = (a, tr = t, testType = 'two', lang = 'en') => presentEquivalence(a, tr, { category: 'equivalence', testType, direction: 'two-sided', targetType: 'variance' }, lang);
+  const welch = () => equiv({ testType: 'two', bounds: { lower: -1, upper: 1 }, samples: smp(A, B) });
+  const paired = () => equiv({ testType: 'paired', target: 0, bounds: { lower: -1, upper: -0.6 }, samples: smp(A, B) });
+
+  test('Welch A/B ±1: not shown, the CI reaches over the lower bound', () => {
+    const a = welch();
+    assertEqual(a.decision, 'notEquivalent');
+    const d = present(a);
+    assertEqual(d.decisionText, t('equivFailed', { bounds: t('equivCrossLower', { value: '-1.0000' }) }));
+    assertEqual(d.decisionClass, 'hyptest__decision--reject');
+    assertTrue(d.metrics.some((m) => m.label === t('equivCiLabel', { level: '90' })), d.metrics.map((m) => m.label).join(' | '));
+    assertTrue(d.metrics.some((m) => m.label === t('ciMinitabLabel', { level: '95' })));
+    const method = d.metrics.find((m) => m.label === t('testMethod'));
+    assertEqual(method.algoId, 'equivalence-t-test');
+    assertEqual(d.normCards.length, 2);
+  });
+
+  test('paired −1/−0.6: equivalent within the bounds', () => {
+    const a = paired();
+    assertEqual(a.decision, 'equivalent');
+    const d = present(a, t, 'paired');
+    assertEqual(d.decisionText, t('equivPassed', { lo: '-1.0000', hi: '-0.6000', p: fmt(a.p) }));
+    assertEqual(d.decisionClass, 'hyptest__decision--accept');
+    assertEqual(d.normCards.length, 1);
+    assertEqual(d.pairInfo.n, 5);
+  });
+
+  test('greater: shown larger than the lower bound, only t_L/p_L', () => {
+    const a = equiv({ testType: 'paired', target: 0, hypothesis: 'greater', bounds: { lower: -1, upper: null }, samples: smp(A, B) });
+    const d = present(a, t, 'paired');
+    assertEqual(d.decisionText, t('equivPassedGreater', { lo: '-1.0000', p: fmt(a.p) }));
+    assertTrue(d.metrics.some((m) => m.label === 't_L'));
+    assertTrue(!d.metrics.some((m) => m.label === 't_U'));
+  });
+
+  test('failed result: no German text says „gleich“ (except „Gleichwertigkeit nicht nachgewiesen“)', async () => {
+    const de = await loadRealDeT();
+    const d = present(welch(), de, 'two', 'de');
+    const strings = [];
+    const walk = (x) => {
+      if (typeof x === 'string') strings.push(x);
+      else if (Array.isArray(x)) x.forEach(walk);
+      else if (x && typeof x === 'object') Object.values(x).forEach(walk);
+    };
+    walk(d);
+    assertTrue(d.decisionText.startsWith('Gleichwertigkeit nicht nachgewiesen'), d.decisionText);
+    const bad = strings.map((s) => s.replace('Gleichwertigkeit nicht nachgewiesen', '')).filter((s) => /gleich/i.test(s));
+    assertEqual(bad.length, 0, bad.join(' | '));
+  });
+
+  test('equivApprox: the note text is the real one in both languages', async () => {
+    const de = await loadRealDeT();
+    const a = { ...welch(), notes: [{ code: 'equivApprox', values: { n: 5 } }] };
+    assertTrue(present(a, de, 'two', 'de').notes.includes('Näherung'), present(a, de, 'two', 'de').notes);
+    const en = await loadRealT();
+    assertTrue(present(a, en).notes.includes('approximate'), present(a, en).notes);
+  });
+
+  test('equivalenceChart: domain covers 0, the bounds and the CI (bounds 0.2/0.8, D −0.1)', () => {
+    const a = { kind: 'equivalence', bounds: { lower: 0.2, upper: 0.8 }, diff: -0.1, ci: [-0.3, 0.1], decision: 'notEquivalent' };
+    const c = equivalenceChart(a, t);
+    assertTrue(c.xDomain[0] < -0.1 && c.xDomain[0] < -0.3, String(c.xDomain));
+    assertTrue(c.xDomain[1] > 0.8, String(c.xDomain));
+    assertTrue(c.xDomain[0] < 0 && c.xDomain[1] > 0);
+    assertEqual(c.rows.length, 1);
+    assertEqual(c.rows[0].segments[0].mark, -0.1);
+    assertEqual(c.rows[0].segments[0].hit, false);
+    assertEqual(c.band.lo, 0.2);
+    assertEqual(c.band.hi, 0.8);
+    assertEqual(c.reference.value, 0);
+  });
+
+  test('equivalenceChart: an open CI side runs to the plot edge, band open on that side', () => {
+    const a = { kind: 'equivalence', bounds: { lower: -1, upper: null }, diff: -0.5, ci: [-0.7, null], decision: 'equivalent' };
+    const c = equivalenceChart(a, t);
+    assertEqual(c.rows[0].segments[0].hi, c.xDomain[1]);
+    assertEqual(c.band.hi, null);
+    assertEqual(c.rows[0].segments[0].hit, true);
+    assertEqual(equivalenceChart({ status: 'ok' }, t), null);
+  });
+
+  test('μ result with offerEquivalence → display.offerEquivalence', () => {
+    const overlap = [10.0, 10.5, 9.7, 10.3, 10.1];
+    const r = show({ testType: 'two', samples: [{ name: 'A', values: A }, { name: 'B', values: overlap }] });
+    assertEqual(r.offerEquivalence, true);
+    assertEqual(show({ testType: 'two', samples: [{ name: 'A', values: A }, { name: 'B', values: B }] }).offerEquivalence, false);
+  });
+
+  test('insufficient: bounds and alpha have a text', () => {
+    assertEqual(insufficientText({ status: 'insufficient', reason: 'bounds' }, t), t('equivBoundsMissing'));
+    assertEqual(insufficientText({ status: 'insufficient', reason: 'alpha' }, t), t('equivAlphaTooLarge'));
+  });
+
+  test('previewHypotheses: interval, greater and less', () => {
+    const m = { category: 'equivalence', testType: 'two', direction: 'two-sided', equivHypothesis: 'interval' };
+    assertEqual(previewHypotheses(m, t).h1, 'H₁: L < μ₁ − μ₂ < U');
+    assertEqual(previewHypotheses({ ...m, equivHypothesis: 'greater' }, t).h1, 'H₁: μ₁ − μ₂ > L');
+    assertEqual(previewHypotheses({ ...m, testType: 'paired', equivHypothesis: 'less' }, t).h0, 'H₀: μ_d − μ_d₀ ≥ U');
+  });
+});

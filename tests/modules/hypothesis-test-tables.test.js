@@ -48,4 +48,27 @@ suite('hypothesis-test linkable tables', () => {
     for (const name of ['anova', 'groups', 'pairwise']) assertEqual(build(two, name), null, name);
     for (const name of ['normality', 'anova', 'groups', 'pairwise']) assertEqual(build(new State(), name), null, name);
   });
+
+  test('equivalence: one row with the raw diff, p and CI; the μ tables are null', () => {
+    const m = State.fromJSON({
+      _schema: { version: '1.1' }, category: 'equivalence', testType: 'two', colRef1: ref('a'), colRef2: ref('b'),
+      equivHypothesis: 'interval', equivSymmetric: true, equivDelta: 1,
+    });
+    const a = derivedReader(m, SRC, t)('result');
+    assertEqual(a.kind, 'equivalence');
+    const d = build(m, 'equivalence');
+    assertEqual(d.rows.length, 1);
+    const cell = (key) => d.rows[0][d.columns.findIndex((c) => c.key === key)];
+    assertEqual(cell('diff'), a.diff);
+    assertEqual(cell('p'), a.p);
+    assertEqual(cell('ciLow'), a.ci[0]);
+    assertEqual(cell('ciHigh'), a.ci[1]);
+    assertEqual(cell('lower'), -1);
+    assertEqual(cell('upper'), 1);
+    assertEqual(typeof cell('se'), 'number');
+    for (const name of ['anova', 'groups', 'pairwise']) assertEqual(build(m, name), null, name);
+    assertEqual(build(m, 'normality').rows.length, 4);
+    // a μ result has no equivalence table
+    assertEqual(build(State.fromJSON({ _schema: { version: '1.0' }, category: 'mean', testType: 'two', colRef1: ref('a'), colRef2: ref('b') }), 'equivalence'), null);
+  });
 });

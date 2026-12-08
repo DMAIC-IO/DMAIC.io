@@ -420,3 +420,27 @@
 
 /* Wirtselement der Spaltenauswahl (x-field) */
 .hyptest__picker { display: block; }
+
+/* ── Equivalence test (TOST): hypothesis choice, pointer, metrics, plot ── */
+
+.hyptest__equiv-hypothesis {
+  margin-bottom: var(--spacing-sm);
+}
+
+.hyptest__equiv-pointer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  font-size: var(--font-size-xs);
+}
+
+.hyptest__equiv-table td:last-child {
+  white-space: nowrap;
+}
+
+.hyptest__equiv-chart {
+  height: 160px;
+  min-width: 0;
+  margin-top: var(--spacing-xs);
+}

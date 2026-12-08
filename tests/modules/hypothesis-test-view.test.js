@@ -295,18 +295,50 @@ suite('hypothesis-test: Viewmodel im Browser', () => {
 
   test('Vorlage: jede Tabelle sitzt in ihrem x-table-export', async () => {
     const html = await (await fetch(new URL(`../../${TPL_KEY}`, import.meta.url), { cache: 'no-cache' })).text();
-    const names = ['normalityTableExport', 'anovaTableExport', 'groupTableExport', 'pairwiseTableExport'];
+    const names = ['normalityTableExport', 'anovaTableExport', 'groupTableExport', 'pairwiseTableExport',
+      'normalityTableExport', 'equivalenceTableExport'];
     assertEqual((html.match(/<table/g) || []).length, names.length);
     assertEqual((html.match(/x-table-export=/g) || []).length, names.length);
     let last = -1;
     for (const name of names) {
-      const at = html.indexOf(`x-table-export="${name}"`);
+      const at = html.indexOf(`x-table-export="${name}"`, last + 1);
       assertTrue(at > last, `${name} fehlt oder in falscher Reihenfolge`);
       const table = html.indexOf('<table', at);
       assertTrue(table > at, `${name}: keine Tabelle danach`);
       assertEqual(html.slice(at + 1, table).includes('x-table-export'), false, `${name}: Tabelle gehört zu einem anderen Export`);
       last = table;
     }
+  });
+
+  test('template: every label and legend carries a help anchor, the equivalence parts included', async () => {
+    const html = await (await fetch(new URL(`../../${TPL_KEY}`, import.meta.url), { cache: 'no-cache' })).text();
+    // Option labels of a radio group take their help from the group's legend.
+    const tags = [...html.matchAll(/<(label|legend)\b[^>]*>(?!<input type="radio")/g)].map((m) => m[0]);
+    assertTrue(tags.length > 0);
+    const bare = tags.filter((tag) => !/data-help-key="[^"]+"/.test(tag));
+    assertDeepEqual(bare, []);
+    for (const key of ['fields.equivSymmetric.help', 'fields.equivDelta.help', 'fields.equivLower.help',
+      'fields.equivUpper.help', 'fields.equivHypothesis.help', 'actions.checkEquivalence.help']) {
+      assertTrue(html.includes(`data-help-key="modules.hypothesis-test.${key}"`), key);
+    }
+  });
+
+  test('equivalence: equivDisplay, plot and table instead of display', async () => {
+    const { vm } = await mount({
+      category: 'equivalence', testType: 'two', alpha: 0.05, colRef1: ref(0), colRef2: ref(1),
+      equivHypothesis: 'interval', equivSymmetric: true, equivDelta: 5,
+    }, { ws1: sheetWith(A, B) });
+    const v = vm();
+    assertEqual(v.result.kind, 'equivalence');
+    assertEqual(v.display, null);
+    assertTrue(v.equivDisplay != null);
+    assertEqual(v.showPlaceholder, false);
+    assertDeepEqual(JSON.parse(JSON.stringify(v.equivChartConfig.band)), { lo: -5, hi: 5 });
+    assertEqual(JSON.parse(JSON.stringify(v.equivalenceTableExport().link)).table, 'equivalence');
+    assertEqual(v.showEquivalence, true);
+    assertEqual(v.showDirection, false);
+    assertEqual(v.showKButton, false);
+    assertEqual([v.sample1Label, v.sample2Label].join('|'), 'equivTestColumn|equivReferenceColumn');
   });
 
   test('describe: result ist ein abgeleitetes Feld vom Typ object|null', () => {

@@ -144,6 +144,35 @@ const shownTables = {
       }),
     };
   },
+
+  /**
+   * The equivalence test (TOST): one row with D, SE, df, the interval, both
+   * one-sided tests, p, the bounds, α, the method and the decision.
+   * @param {Shown} s @returns {TableDescriptor|null}
+   */
+  equivalence({ a, t }) {
+    if (a.kind !== 'equivalence') return null;
+    const level = Math.round(a.ciLevel * 1000) / 10;
+    const ci = t('equivCiLabel', { level });
+    return {
+      title: t('sectionEquivalence'),
+      columns: [
+        numCol('diff', 'D'), numCol('se', 'SE'), numCol('df', t('common.sym.df')),
+        numCol('ciLow', `${ci} ${t('ciLower')}`), numCol('ciHigh', `${ci} ${t('ciUpper')}`),
+        numCol('tLower', 't_L'), numCol('pLower', 'p_L'), numCol('tUpper', 't_U'), numCol('pUpper', 'p_U'),
+        numCol('p', t('common.sym.p')), numCol('lower', t('equivLowerLabel')), numCol('upper', t('equivUpperLabel')),
+        numCol('alpha', t('symAlpha')), textCol('method', t('testMethod')), textCol('decision', t('decision')),
+      ],
+      rows: [[
+        finiteOrNull(a.diff), finiteOrNull(a.se), finiteOrNull(a.df),
+        finiteOrNull(a.ci[0]), finiteOrNull(a.ci[1]),
+        finiteOrNull(a.tLower), finiteOrNull(a.pLower), finiteOrNull(a.tUpper), finiteOrNull(a.pUpper),
+        finiteOrNull(a.p), finiteOrNull(a.bounds.lower), finiteOrNull(a.bounds.upper),
+        finiteOrNull(a.alpha), String(a.route.name),
+        t(a.decision === 'equivalent' ? 'equivDecisionShown' : 'equivDecisionNotShown'),
+      ]],
+    };
+  },
 };
 
 /**
@@ -160,4 +189,7 @@ export function resultTable(name, a, model, t) {
 const linked = (name) => (/** @type {TableContext} */ { d, model, t }) => resultTable(name, d('result'), model, t);
 
 /** The linkable tables. */
-export default { normality: linked('normality'), anova: linked('anova'), groups: linked('groups'), pairwise: linked('pairwise') };
+export default {
+  normality: linked('normality'), anova: linked('anova'), groups: linked('groups'), pairwise: linked('pairwise'),
+  equivalence: linked('equivalence'),
+};

@@ -94,7 +94,11 @@ export function analyzeEquivalence(input) {
       hypothesis, alpha, equalVariances: input.equalVariances === true,
     });
   } catch (err) {
-    console.error('[hypothesis-test] equivalence computation failed:', err);
+    // The engines reject data with a plain Error (constant sample, SE = 0):
+    // expected user input, no log. Anything else (TypeError, …) is a bug.
+    if (!(err instanceof Error) || err.constructor !== Error) {
+      console.error('[hypothesis-test] equivalence computation failed:', err);
+    }
     return insufficient('notComputable');
   }
 

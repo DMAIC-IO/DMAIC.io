@@ -13,7 +13,7 @@ import { algoIdOf } from '../domain/analyze.js';
 /** @typedef {import('../domain/analyze.js').SampleStats} SampleStats */
 /** @typedef {import('../domain/analyze.js').TestOutcome} TestOutcome */
 /** @typedef {(key: string, params?: Record<string, unknown>) => string} Translate */
-/** @typedef {{ category: string, testType: string, direction: string, targetType?: string }} PresentModel */
+/** @typedef {{ category: string, testType: string, direction: string, targetType?: string, equivHypothesis?: string }} PresentModel */
 
 /**
  * Das Anzeigemodell des Ergebnisses (`display` des Viewmodels). Alle
@@ -35,6 +35,7 @@ import { algoIdOf } from '../domain/analyze.js';
  * @property {PairwiseSection|null} pairwise  Paarvergleiche, nur bei k ≥ 3
  * @property {ResidualPlot|null} residualPlot  Residuen der einfaktoriellen ANOVA, nur Fisher- und Welch-Weg
  * @property {{ n: number, dropped: number }} [pairInfo]  nur gepaart: Paare und verworfene Zeilen
+ * @property {boolean} offerEquivalence  μ test kept two-sided: show the pointer to the equivalence test
  */
 
 /**
@@ -185,8 +186,9 @@ export function fmt(v, d = 4, lang = 'en') { return v != null && isFinite(v) ? f
  * Formatierer für eine Sprache: Zahl mit festen Nachkommastellen (`f`) und
  * Intervall als Text `[unten; oben]` (`fCi`), in beiden Sprachen gleich.
  * @param {string} lang
+ * @returns {{ f: (v: number|null|undefined, d?: number) => string, fCi: (ci: Array<number|null>) => string }}
  */
-function formatters(lang) {
+export function formatters(lang) {
   const f = (v, d) => fmt(v, d, lang);
   return { f, fCi: (ci) => `[${f(ci[0])}; ${f(ci[1])}]` };
 }
@@ -211,7 +213,7 @@ function sym1(direction) {
  * @param {Translate} t
  * @returns {(label: string) => string}
  */
-function tipper(t) {
+export function tipper(t) {
   const ci = t('tipConfidenceInterval');
   const map = new Map([
     [t('testMethod'), t('tipTestMethod')],
@@ -250,8 +252,17 @@ function tipper(t) {
 
 // ── Normalitätskarte ─────────────────────────────────────────
 
-/** @param {SampleStats} s @returns {NormCard} */
-function normCard(label, s, alpha, t, tip, lang) {
+/**
+ * Die Normalitätskarte einer Stichprobe.
+ * @param {string} label  Beschriftung der Karte
+ * @param {SampleStats} s
+ * @param {number} alpha
+ * @param {Translate} t
+ * @param {(label: string) => string} tip  aus `tipper`
+ * @param {string} lang
+ * @returns {NormCard}
+ */
+export function normCard(label, s, alpha, t, tip, lang) {
   const { f, fCi } = formatters(lang);
   const ciSd = s.ciVariance ? [Math.sqrt(s.ciVariance[0]), Math.sqrt(s.ciVariance[1])] : null;
   // Normalitätsannahme je Test: Ablehnen von H₀ (✗) heißt, die Annahme
@@ -638,6 +649,7 @@ export function presentResult(analysis, t, model, lang = 'en') {
     power: a.power ? powerInfo(a.power, a.alpha, t, tip, lang) : null,
     pairwise: a.pairwise ? pairwiseSection(a, t, lang) : null,
     residualPlot: a.residualPlot,
+    offerEquivalence: a.offerEquivalence === true,
   };
   if (a.pairInfo) result.pairInfo = a.pairInfo;
   return result;
@@ -655,6 +667,8 @@ export function insufficientText(analysis, t) {
   if (analysis.reason === 'paired') return t('pairedTooFew', { count: analysis.count, n: analysis.count });
   if (analysis.reason === 'noVariation') return t('pairedNoVariation');
   if (analysis.reason === 'notComputable') return t('testNotComputable');
+  if (analysis.reason === 'bounds') return t('equivBoundsMissing');
+  if (analysis.reason === 'alpha') return t('equivAlphaTooLarge');
   return '';
 }
 
@@ -721,6 +735,7 @@ export function residualCharts(result, t) {
  * @returns {{ h0: string, h1: string }}
  */
 export function previewHypotheses(model, t) {
+  if (model.category === 'equivalence') return previewEquivalence(model);
   const s0 = sym0(model.direction);
   const s1 = sym1(model.direction);
   const isMean = model.category === 'mean';
@@ -740,4 +755,25 @@ export function previewHypotheses(model, t) {
   return isTwo
     ? { h0: `H₀: μ₁ ${s0} μ₂`, h1: `H₁: μ₁ ${s1} μ₂` }
     : { h0: `H₀: μ ${s0} μ₀`, h1: `H₁: μ ${s1} μ₀` };
+}
+
+/**
+ * The tested difference D as a formula, per test type.
+ * @param {string} testType
+ * @returns {string}
+ */
+export function diffSymbol(testType) {
+  return testType === 'paired' ? 'μ_d − μ_d₀' : testType === 'two' ? 'μ₁ − μ₂' : 'μ − μ₀';
+}
+
+/**
+ * H₀ and H₁ of the equivalence test with the bounds as L and U.
+ * @param {PresentModel} model
+ * @returns {{ h0: string, h1: string }}
+ */
+function previewEquivalence(model) {
+  const d = diffSymbol(model.testType);
+  if (model.equivHypothesis === 'greater') return { h0: `H₀: ${d} ≤ L`, h1: `H₁: ${d} > L` };
+  if (model.equivHypothesis === 'less') return { h0: `H₀: ${d} ≥ U`, h1: `H₁: ${d} < U` };
+  return { h0: `H₀: ${d} ≤ L ∨ ${d} ≥ U`, h1: `H₁: L < ${d} < U` };
 }

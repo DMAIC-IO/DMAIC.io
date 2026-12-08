@@ -38,7 +38,7 @@
       "help": "Form der Äquivalenzhypothese: 'interval' (Unterschied liegt im Intervall), 'greater' (nicht kleiner als die untere Grenze) oder 'less' (nicht größer als die obere Grenze)."
     },
     "equivSymmetric": {
-      "help": "Ob das Intervall symmetrisch ±δ um null liegt (true) oder getrennte untere und obere Grenze gelten (false)."
+      "help": "Ob das Intervall symmetrisch ±δ um 0 liegt (true) oder getrennte untere und obere Grenze gelten (false). Gilt nur für die Hypothese 'interval'; bei 'greater' und 'less' zählt allein die jeweilige Grenze."
     },
     "equivDelta": {
       "help": "Äquivalenzgrenze δ des symmetrischen Intervalls, größer als 0, in der Einheit der Messwerte."
@@ -95,7 +95,8 @@
       "pairwise": "Paarvergleiche nach dem Gesamttest (nur k Stichproben) mit Verfahren, Vergleichen und Gruppenbuchstaben.",
       "residualPlot": "Residuen und Anpassungswerte für die Residuendiagramme; leer, wenn es keine gibt.",
       "notes": "Hinweise zum Intervall als Codes mit eingesetzten Zahlen.",
-      "pairInfo": "Nur gepaart: Anzahl der Paare und der verworfenen Zeilen."
+      "pairInfo": "Nur gepaart: Anzahl der Paare und der verworfenen Zeilen.",
+      "offerEquivalence": "Wahr nach einem zweiseitigen Mittelwerttest ohne signifikanten Unterschied (eine, zwei oder gepaarte Stichproben): Dann weist die Oberfläche auf den Äquivalenztest hin."
     },
     "Numeric": {
       "statistic": "Prüfgröße des Tests.",
@@ -154,6 +155,12 @@
     },
     "Result": {
       "route": "Das gewählte Hauptverfahren, wie der Weg unter „Algorithmus-Routing“ es zeigt. Normalität entscheidet allein der Anderson-Darling-Test mit p ≥ α. Bei Varianzen: eine Stichprobe immer der χ²-Varianztest, zwei Stichproben der F-Test, wenn alle normal sind, sonst Levene (Brown-Forsythe), k Stichproben Bartlett bzw. Levene. Bei Mittelwerten: sind alle Stichproben normal, der parametrische Test; sonst bleibt er, wenn jede Stichprobe n ≥ 20 hat (der Rangtest kommt als Vergleich hinzu); sonst der Rangweg. Parametrisch heißt das Ein-Stichproben-t-Test, Welch-t-Test (gepoolter t-Test nur, wenn gleiche Varianzen angenommen sind) oder einfaktorielle ANOVA; der Rangweg Wilcoxon-Vorzeichen-Rang, Mann-Whitney-U oder Kruskal-Wallis."
+    },
+    "EquivDisplay": {
+      "decisionText": "Die Entscheidung des Äquivalenztests: gleichwertig innerhalb der Grenzen bzw. nachweislich größer oder kleiner als die Grenze, wenn das Konfidenzintervall ganz auf der richtigen Seite liegt; sonst „Gleichwertigkeit nicht nachgewiesen“ mit der Grenze, über die das Intervall reicht.",
+      "metrics": "Kennzahlen des Äquivalenztests: Verfahren, Differenz D, Standardfehler, Freiheitsgrade, Konfidenzintervall zum Niveau 1 − 2α und Minitabs Intervall, die beiden einseitigen Tests t_L/p_L und t_U/p_U, der p-Wert (der größere der beiden), die Grenzen und α.",
+      "chart": "Das Konfidenzintervall der Differenz mit dem Schätzwert D als Strich, dahinter das Band der Äquivalenzgrenzen und eine Linie bei 0. Liegt das Intervall ganz im Band, ist die Äquivalenz gezeigt.",
+      "notes": "Hinweis, dass das Ergebnis nur eine Näherung ist: Die Normalverteilung ist abgelehnt und eine Stichprobe hat weniger als 20 Werte."
     }
   }
 }

@@ -13,6 +13,7 @@ import { resultTable } from '../domain/tables.js';
 import {
   presentResult, insufficientText, residualCharts, previewHypotheses,
 } from './present.js';
+import { presentEquivalence, equivalenceChart } from './present-equivalence.js';
 
 export default createModule({
   descriptor,
@@ -22,11 +23,26 @@ export default createModule({
   view(ctx) {
     /** Anzeigemodell je Ergebnisobjekt, einmal gebaut. */
     const shown = new WeakMap();
+    /** Equivalence display and plot config per result object, built once. */
+    const shownEquiv = new WeakMap();
+    /**
+     * Display and plot config of an equivalence result, cached per result and translator.
+     * @param {any} r @param {any} t @param {any} model
+     */
+    const equivOf = (r, t, model) => {
+      const hit = shownEquiv.get(r);
+      if (hit && hit.t === t) return hit;
+      const entry = { t, display: presentEquivalence(r, t, model, ctx.context.language), chart: equivalenceChart(r, t) };
+      shownEquiv.set(r, entry);
+      return entry;
+    };
+    /** @param {any} r @returns {boolean} the result is an equivalence analysis */
+    const isEquiv = (r) => r != null && r.status === 'ok' && r.kind === 'equivalence';
     return {
-      /** Anzeigemodell (Texte, Klassen, Tooltips) oder null. */
+      /** Anzeigemodell (Texte, Klassen, Tooltips) oder null; null auch beim Äquivalenztest (siehe equivDisplay). */
       get display() {
         const r = this.result;
-        if (!r || r.status !== 'ok') return null;
+        if (!r || r.status !== 'ok' || r.kind === 'equivalence') return null;
         const hit = shown.get(r);
         if (hit && hit.t === this.t) return hit.value;
         const value = presentResult(r, this.t, this.model, ctx.context.language);
@@ -62,6 +78,54 @@ export default createModule({
       pairwiseTableExport() {
         return linkable(resultTable('pairwise', this.result, this.model, this.t), { table: 'pairwise', params: {} });
       },
+      /**
+       * Display model of the equivalence test (decision, metrics, normality cards, notes); null unless the result is one.
+       * @returns {import('./present-equivalence.js').EquivDisplay|null}
+       */
+      get equivDisplay() {
+        const r = this.result;
+        return isEquiv(r) ? equivOf(r, this.t, this.model).display : null;
+      },
+      /** Config of the equivalence plot (interval-stack); null without an equivalence result. */
+      get equivChartConfig() {
+        const r = this.result;
+        return isEquiv(r) ? equivOf(r, this.t, this.model).chart : null;
+      },
+      /**
+       * Export descriptor of the equivalence test, raw values; null unless shown.
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+       */
+      equivalenceTableExport() {
+        return linkable(resultTable('equivalence', this.result, this.model, this.t), { table: 'equivalence', params: {} });
+      },
+      /** No result to show yet: the placeholder is visible. */
+      get showPlaceholder() { return !this.display && !this.equivDisplay; },
+      /** Category equivalence is chosen. */
+      get showEquivalence() { return this.model.category === 'equivalence'; },
+      /** The bounds section (equivalence only). */
+      get showBounds() { return this.showEquivalence; },
+      /** Symmetric/separate switch: only for the interval hypothesis. */
+      get showBoundsMode() { return this.showEquivalence && this.model.equivHypothesis === 'interval'; },
+      /** Input δ: interval hypothesis with symmetric bounds. */
+      get showDelta() { return this.showBoundsMode && this.model.equivSymmetric; },
+      /** Input L: separate bounds or hypothesis „greater“. */
+      get showLower() {
+        const m = this.model;
+        return this.showEquivalence && (m.equivHypothesis === 'greater' || (m.equivHypothesis === 'interval' && !m.equivSymmetric));
+      },
+      /** Input U: separate bounds or hypothesis „less“. */
+      get showUpper() {
+        const m = this.model;
+        return this.showEquivalence && (m.equivHypothesis === 'less' || (m.equivHypothesis === 'interval' && !m.equivSymmetric));
+      },
+      /** Direction select and power goal: not for k samples and not in equivalence (the hypothesis replaces it). */
+      get showDirection() { return this.model.testType !== 'k' && !this.showEquivalence; },
+      /** The k button: hidden in equivalence (at most two samples). */
+      get showKButton() { return !this.showEquivalence; },
+      /** The paired button: means and equivalence. */
+      get showPairedButton() { return this.model.category !== 'variance'; },
+      /** Target input for μ₀ (one sample: means and equivalence). */
+      get showMeanTarget() { return this.model.category !== 'variance'; },
       /** Hinweis zu unvollständigen Eingaben oder zur gescheiterten Analyse; sonst leer. */
       get errorText() {
         const r = this.result;
@@ -85,23 +149,33 @@ export default createModule({
       /** Rasterklasse der Testart-Reihe (Mittelwert hat vier Schaltflächen). */
       get testTypeRowClass() { return this.model.category === 'mean' ? 'hyptest__toggle-row--grid' : ''; },
       /** Beschriftung der ersten Stichprobenspalte. */
-      get sample1Label() { return this.t(this.model.testType === 'paired' ? 'pairedColumn1' : 'sample1Column'); },
+      get sample1Label() {
+        if (this.showEquivalence && this.model.testType === 'two') return this.t('equivTestColumn');
+        return this.t(this.model.testType === 'paired' ? 'pairedColumn1' : 'sample1Column');
+      },
       /** Beschriftung der zweiten Stichprobenspalte. */
-      get sample2Label() { return this.t(this.model.testType === 'paired' ? 'pairedColumn2' : 'sample2Column'); },
+      get sample2Label() {
+        if (this.showEquivalence && this.model.testType === 'two') return this.t('equivReferenceColumn');
+        return this.t(this.model.testType === 'paired' ? 'pairedColumn2' : 'sample2Column');
+      },
       /** Zwei Stichproben (ungepaart oder gepaart): zweite Spalte nötig. */
       get needsSecondColumn() { return this.model.testType === 'two' || this.model.testType === 'paired'; },
       /** Überschrift des Zielwerts beim Einstichprobentest. */
-      get targetTitle() { return this.t(this.model.category === 'mean' ? 'targetMean' : 'targetVariance'); },
+      get targetTitle() {
+        const c = this.model.category;
+        return this.t(c === 'mean' ? 'targetMean' : c === 'equivalence' ? 'targetReference' : 'targetVariance');
+      },
       /** Annahme gleicher Varianzen ist wählbar (Mittelwerte, zwei oder k Stichproben). */
       get showEqualVariances() {
         const m = this.model;
-        return m.category === 'mean' && (m.testType === 'two' || m.testType === 'k');
+        return (m.category === 'mean' && (m.testType === 'two' || m.testType === 'k'))
+          || (m.category === 'equivalence' && m.testType === 'two');
       },
       /** Beschriftung der Varianzannahme. */
       get equalVariancesLabel() { return this.t(this.model.testType === 'k' ? 'assumeEqualVariancesK' : 'assumeEqualVariances'); },
       /** Hinweis, wie viele Paare wegen fehlender Werte entfielen; sonst leer. */
       get pairedNote() {
-        const info = this.display?.pairInfo;
+        const info = (this.display ?? this.equivDisplay)?.pairInfo;
         if (!info || !(info.dropped > 0)) return '';
         return this.t('pairedDropped', { count: info.dropped, n: info.n, k: info.dropped });
       },

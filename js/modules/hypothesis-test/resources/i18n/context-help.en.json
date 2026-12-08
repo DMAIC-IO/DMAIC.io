@@ -38,7 +38,7 @@
       "help": "Shape of the equivalence hypothesis: 'interval' (the difference lies within the interval), 'greater' (not below the lower bound) or 'less' (not above the upper bound)."
     },
     "equivSymmetric": {
-      "help": "Whether the interval is symmetric, plus or minus delta around zero (true), or separate lower and upper bounds apply (false)."
+      "help": "Whether the interval lies symmetrically ±δ around zero (true) or separate lower and upper bounds apply (false). Applies only to the hypothesis 'interval'; for 'greater' and 'less' only the respective bound counts."
     },
     "equivDelta": {
       "help": "Equivalence bound delta of the symmetric interval, greater than 0, in the unit of the measurements."
@@ -95,7 +95,8 @@
       "pairwise": "Pairwise comparisons after the overall test (k samples only) with procedure, comparisons and grouping letters.",
       "residualPlot": "Residuals and fitted values for the residual plots; empty when there are none.",
       "notes": "Notes on the interval as codes with the numbers filled in.",
-      "pairInfo": "Paired only: number of pairs and of dropped rows."
+      "pairInfo": "Paired only: number of pairs and of dropped rows.",
+      "offerEquivalence": "True after a two-sided means test without a significant difference (one, two or paired samples): the interface then points to the equivalence test."
     },
     "Numeric": {
       "statistic": "Test statistic.",
@@ -154,6 +155,12 @@
     },
     "Result": {
       "route": "The chosen main procedure, as the route under “Algorithm Routing” shows it. Normality is decided by the Anderson-Darling test alone, with p ≥ α. For variances: one sample always uses the χ² variance test, two samples the F-test when all are normal, otherwise Levene (Brown-Forsythe), k samples Bartlett or Levene. For means: when all samples are normal, the parametric test; otherwise it stays when every sample has n ≥ 20 (the rank test is added as a cross-check); otherwise the rank route. Parametric means the one-sample t-test, the Welch t-test (pooled t-test only when equal variances are assumed) or one-way ANOVA; the rank route means Wilcoxon signed-rank, Mann-Whitney U or Kruskal-Wallis."
+    },
+    "EquivDisplay": {
+      "decisionText": "The decision of the equivalence test: equivalent within the bounds, or shown to be greater or less than the bound, when the confidence interval lies entirely on the right side; otherwise “Equivalence not demonstrated” with the bound the interval reaches over.",
+      "metrics": "Measures of the equivalence test: method, difference D, standard error, degrees of freedom, confidence interval at level 1 − 2α and Minitab's interval, the two one-sided tests t_L/p_L and t_U/p_U, the p-value (the larger of the two), the bounds and α.",
+      "chart": "The confidence interval of the difference with the estimate D as a tick, behind it the band of the equivalence bounds and a line at 0. If the interval lies entirely within the band, equivalence is shown.",
+      "notes": "Notice that the result is only approximate: normality is rejected and a sample has fewer than 20 values."
     }
   }
 }
