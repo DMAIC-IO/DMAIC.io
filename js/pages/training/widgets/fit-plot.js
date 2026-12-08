@@ -39,7 +39,7 @@ const EXPLAINED = 'var(--color-accent)';
 const MUTED = 'color-mix(in srgb, var(--color-text-secondary) 35%, transparent)';
 const SELECTED = 'var(--color-text-primary)';
 /** Smallest half-height of the residual plot's y axis (shoe sizes). */
-const RESIDUAL_MIN_SPAN = 3;
+const RESIDUAL_MIN_SPAN = 1;
 /** Rounding noise around zero (e.g. R² of the ȳ line) is shown as exactly 0. */
 const clean = (v) => (Math.abs(v) < 1e-12 ? 0 : v);
 const attr = (v, digits = 4) => (Number.isFinite(v) ? clean(v).toFixed(digits) : '');

@@ -492,6 +492,9 @@ suite('course content', () => {
       assertTrue(refs(steps[7]).includes('residuenplot'), `${lang}: step 8 links residuenplot`);
       assertTrue(strings(steps[0]).some((x) => /44[,.]3/.test(x)), `${lang}: step 1 recalls the prediction 44.3`);
       assertTrue(steps[6].blocks.some((b) => b.type === 'note'), `${lang}: step 7 note on the band`);
+      // The ±2S band describes the data, never the accuracy of a prediction (spec non-goal).
+      const bandInsight = strings(steps[6].blocks.filter((b) => b.type === 'insight'));
+      assertDeepEqual(bandInsight.filter((x) => /Vorhersage[^.]*genau|prediction[^.]*good to/i.test(x)), [], `${lang}: band not sold as prediction accuracy`);
       assertTrue(steps[9].blocks.some((b) => b.type === 'note'), `${lang}: step 10 outlook note`);
       // Experience first: R² is neither shown as a formula nor named before step 5.
       assertDeepEqual(strings(steps.slice(0, 4)).filter((x) => /R\^2|R²|\{\{term:r-quadrat/.test(x)), [], `${lang}: no R² before step 5`);

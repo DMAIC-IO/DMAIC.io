@@ -128,7 +128,7 @@ export default {
           { type: 'simulation', widget: PLOT, params: params.s },
           { type: 'insight', id: 'typical', ...gates.s, paragraphs: [
             'Hier ist $S \\approx 1{,}23$ Schuhgrößen. Ohne Gerade wäre der typische Fehler die Standardabweichung der Schuhgrößen, $s_y \\approx 2{,}89$. Die Gerade mehr als halbiert ihn.',
-            'Im Band von $\\pm 2S$ um die Gerade liegen 16 der 17 Punkte. Die Vorhersage 44,3 bei 185 cm ist also auf etwa ± 2,5 Schuhgrößen genau.',
+            'Im Band von $\\pm 2S$ um die Gerade liegen 16 der 17 Punkte: Die meisten Personen tragen höchstens etwa 2,5 Schuhgrößen mehr oder weniger, als die Gerade angibt.',
           ] },
           { type: 'note', content: 'Warum $n - 2$ und nicht $n - 1$? Die Gerade hat zwei Zahlen aus den Daten verbraucht, $a$ und $b$. Mehr dazu in der nächsten Lektion. Das Band ist kein Vorhersageintervall – das berücksichtigt zusätzlich, wie unsicher die Gerade selbst ist.' },
         ],
@@ -277,7 +277,7 @@ export default {
           { type: 'simulation', widget: PLOT, params: params.s },
           { type: 'insight', id: 'typical', ...gates.s, paragraphs: [
             'Here $S \\approx 1.23$ shoe sizes. Without the line, the typical miss would be the standard deviation of the shoe sizes, $s_y \\approx 2.89$. The line more than halves it.',
-            '16 of the 17 points lie in the band of $\\pm 2S$ around the line. So the prediction 44.3 at 185 cm is good to about ± 2.5 shoe sizes.',
+            '16 of the 17 points lie in the band of $\\pm 2S$ around the line: most people wear at most about 2.5 shoe sizes more or less than the line says.',
           ] },
           { type: 'note', content: 'Why $n - 2$ and not $n - 1$? The line used up two numbers from the data, $a$ and $b$. More in the next lesson. The band is no prediction interval – that one also accounts for how uncertain the line itself is.' },
         ],

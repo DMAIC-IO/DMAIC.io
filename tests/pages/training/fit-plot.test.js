@@ -201,6 +201,14 @@ suite('fit-plot widget', () => {
     assertEqual(cfg.xMax, 200);
   });
 
+  test('residual y range fits a small bow instead of a fixed ±3', () => {
+    const { sim } = mount({ residualPlot: true, presets: ['curve'] });
+    const cfg = sim.residualConfig();
+    const top = Math.max(...cfg.series[0].y.map(Math.abs));
+    assertTrue(cfg.yMax >= top, `yMax ${cfg.yMax} covers ${top}`);
+    assertTrue(cfg.yMax <= 2 * top, `yMax ${cfg.yMax} at most twice the largest residual ${top}`);
+  });
+
   test('NaN fit gives an empty residual plot', () => {
     const { sim } = mount({ residualPlot: true, drag: true });
     const cmd = sim.chartConfig().onCommand;
