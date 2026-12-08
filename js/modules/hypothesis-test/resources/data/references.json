@@ -4,8 +4,8 @@
     {
       "book": "melzer-2019",
       "note": {
-        "de": "Abgleich der Power-Berechnung: Die Power der t-Tests folgt exakt der nichtzentralen t-Verteilung. Äquivalenztest: Der Fall der Schicht-Varianzanalyse (S. 91) schließt aus p ≥ α auf „gleich“; der Äquivalenztest ist das passende Werkzeug dafür.",
-        "en": "Cross-check of the power calculation: t-test power follows the noncentral t distribution exactly. Equivalence test: the shift ANOVA case (p. 91) concludes \"the same\" from p ≥ α; the equivalence test is the right tool for that."
+        "de": "Abgleich der Power-Berechnung: Die Power der t-Tests folgt exakt der nichtzentralen t-Verteilung. Äquivalenztest: Der Fall der Schicht-Varianzanalyse (S. 91) schließt aus p ≥ α, dass der Unterschied „nicht groß sein kann“; der Äquivalenztest ist das passende Werkzeug dafür.",
+        "en": "Cross-check of the power calculation: t-test power follows the noncentral t distribution exactly. Equivalence test: the shift ANOVA case (p. 91) concludes from p ≥ α that the difference \"cannot be large\"; the equivalence test is the right tool for that."
       }
     },
     {

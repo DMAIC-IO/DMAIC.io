@@ -102,7 +102,7 @@
         {
           "type": "definition",
           "term": "Why p ≥ α is no proof",
-          "content": "A non-significant mean test only shows that the data do not prove a difference — with a small n or large scatter that holds for large differences too. Scenarios such as the shift comparison by ANOVA ({{ref:melzer-2019|Melzer 2019, p. 91}}) or the re-inspection case ({{ref:melzer-2019|Melzer 2019, ch. 13.4}}) are typical situations where \"not significant\" is hastily read as \"the same\". The equivalence test reverses the burden of proof: it requires the data to rule out large differences."
+          "content": "A non-significant mean test only shows that the data do not prove a difference — with a small n or large scatter that holds for large differences too. Scenarios such as the shift comparison by ANOVA ({{ref:melzer-2019|Melzer 2019, p. 91}}) are typical situations where \"not significant\" is hastily read as \"the same\". The re-inspection case ({{ref:melzer-2019|Melzer 2019, ch. 13.4}}) compares two proportions, not means; the equivalence test for proportions is in the \"Attribute Tests\" module. The equivalence test reverses the burden of proof: it requires the data to rule out large differences."
         },
         {
           "type": "definition",
@@ -112,7 +112,7 @@
         {
           "type": "definition",
           "term": "90 % interval and the Minitab line",
-          "content": "At α = 5 % the interval of the equivalence test is a 90 % interval (1 − 2α): two one-sided tests of 5 % each correspond exactly to it. By default Minitab shows a different interval that always includes 0 ({{ref:minitab-equivalence-methods|Minitab: Methods and Formulas}}); the module lists it as an extra line so results can be compared. The decision does not change."
+          "content": "At α = 5 % the interval of the equivalence test is a 90 % interval (1 − 2α): two one-sided tests of 5 % each correspond exactly to it. By default Minitab shows a different interval that, according to its documentation ([min(C, Dl), max(C, Du)]), includes the reference value 0 ({{ref:minitab-equivalence-methods|Minitab: Methods and Formulas}}); the module lists it as an extra line so results can be compared. The decision does not change."
         },
         {
           "type": "definition",

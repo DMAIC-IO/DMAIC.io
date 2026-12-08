@@ -102,7 +102,7 @@
         {
           "type": "definition",
           "term": "Warum p ≥ α kein Beweis ist",
-          "content": "Ein nicht signifikanter Mittelwerttest zeigt nur, dass die Daten keinen Unterschied belegen — bei kleinem n oder großer Streuung gilt das auch für große Unterschiede. Szenarien wie der Schichtvergleich per Varianzanalyse ({{ref:melzer-2019|Melzer 2019, S. 91}}) oder die Wiederholungsprüfung ({{ref:melzer-2019|Melzer 2019, Kap. 13.4}}) sind typische Fälle, in denen aus „nicht signifikant“ vorschnell „gleich“ wird. Der Äquivalenztest dreht die Beweislast um: Er verlangt, dass die Daten große Differenzen ausschließen."
+          "content": "Ein nicht signifikanter Mittelwerttest zeigt nur, dass die Daten keinen Unterschied belegen — bei kleinem n oder großer Streuung gilt das auch für große Unterschiede. Szenarien wie der Schichtvergleich per Varianzanalyse ({{ref:melzer-2019|Melzer 2019, S. 91}}) sind typische Fälle, in denen aus „nicht signifikant“ vorschnell „gleich“ wird. Die Wiederholungsprüfung ({{ref:melzer-2019|Melzer 2019, Kap. 13.4}}) vergleicht zwei Anteile, keine Mittelwerte; den Äquivalenztest für Anteile bietet das Modul „Attributtests“. Der Äquivalenztest dreht die Beweislast um: Er verlangt, dass die Daten große Differenzen ausschließen."
         },
         {
           "type": "definition",
@@ -112,7 +112,7 @@
         {
           "type": "definition",
           "term": "90 %-Intervall und Minitab-Zeile",
-          "content": "Bei α = 5 % ist das Intervall des Äquivalenztests ein 90 %-Intervall (1 − 2α): Zwei einseitige Tests zu je 5 % entsprechen genau diesem Intervall. Minitab zeigt standardmäßig ein anderes Intervall, das immer die 0 einschließt ({{ref:minitab-equivalence-methods|Minitab: Methods and Formulas}}); das Modul gibt es als zusätzliche Zeile an, damit sich Ergebnisse vergleichen lassen. Die Entscheidung ändert sich dadurch nicht."
+          "content": "Bei α = 5 % ist das Intervall des Äquivalenztests ein 90 %-Intervall (1 − 2α): Zwei einseitige Tests zu je 5 % entsprechen genau diesem Intervall. Minitab zeigt standardmäßig ein anderes Intervall, das laut Dokumentation ([min(C, Dl), max(C, Du)]) den Referenzwert 0 einschließt ({{ref:minitab-equivalence-methods|Minitab: Methods and Formulas}}); das Modul gibt es als zusätzliche Zeile an, damit sich Ergebnisse vergleichen lassen. Die Entscheidung ändert sich dadurch nicht."
         },
         {
           "type": "definition",
