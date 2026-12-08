@@ -414,6 +414,60 @@
               </table>
             </div>
           </template>
+          <template x-if="isWidget(b, 'regression-plot')">
+            <div class="training-regression" x-data="trainingRegressionPlot" x-init="setup($el, b.params, lessonApi())" :data-b="bAttr()" :data-a="aAttr()" :data-sse="sseAttr()" :data-residual-sum="residualSumAttr()" :data-prediction="predictionAttr()" :data-predict-x="predictXAttr()" :data-preset="preset" :data-line-mode="lineMode" :data-selected="selectedAttr()">
+              <div class="training-regression__controls">
+                <div class="training-regression__stepper" role="group" x-show="hasOpt('residuals') || hasOpt('squares')">
+                  <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" data-regression-action="prev-point" data-help-key="training.course.regression.help.prevPoint" @click="prevPoint()" x-text="label('prevPoint')"></button>
+                  <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" data-regression-action="next-point" data-help-key="training.course.regression.help.nextPoint" @click="nextPoint()" x-text="label('nextPoint')"></button>
+                  <span class="training-regression__point" aria-live="polite" x-text="pointText()"></span>
+                </div>
+                <div class="training-regression__stepper" role="group" x-show="isLine('free')">
+                  <span class="context-help-anchor--overlay" data-help-key="training.course.regression.help.leftHandle" x-text="label('leftHandle')"></span>
+                  <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" data-regression-action="left-down" data-help-key="training.course.regression.help.handleDown" @click="stepHandle('left', -0.1)" x-text="label('down')"></button>
+                  <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" data-regression-action="left-up" data-help-key="training.course.regression.help.handleUp" @click="stepHandle('left', 0.1)" x-text="label('up')"></button>
+                  <span class="context-help-anchor--overlay" data-help-key="training.course.regression.help.rightHandle" x-text="label('rightHandle')"></span>
+                  <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" data-regression-action="right-down" data-help-key="training.course.regression.help.handleDown" @click="stepHandle('right', -0.1)" x-text="label('down')"></button>
+                  <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" data-regression-action="right-up" data-help-key="training.course.regression.help.handleUp" @click="stepHandle('right', 0.1)" x-text="label('up')"></button>
+                </div>
+                <div class="training-regression__stepper" role="group" x-show="isLine('pivot')">
+                  <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" data-regression-action="slope-down" data-help-key="training.course.regression.help.slopeDown" @click="stepSlope(-0.01)" x-text="label('slopeDown')"></button>
+                  <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" data-regression-action="slope-up" data-help-key="training.course.regression.help.slopeUp" @click="stepSlope(0.01)" x-text="label('slopeUp')"></button>
+                </div>
+                <div class="training-regression__field" x-show="hasOpt('suggestions')">
+                  <span class="context-help-anchor--overlay" data-help-key="training.course.regression.help.suggestions" x-text="label('suggestions')"></span>
+                  <div class="btn-group">
+                    <template x-for="i in suggestionIndexes()" :key="i">
+                      <button type="button" class="btn btn--sm btn--secondary" :data-suggestion="i" @click="showSuggestion(i)" x-text="suggestionLabel(i)"></button>
+                    </template>
+                  </div>
+                </div>
+                <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" x-show="hasOpt('squares')" data-regression-action="all-squares" data-help-key="training.course.regression.help.allSquares" :aria-pressed="allSquares ? 'true' : 'false'" @click="toggleAllSquares()" x-text="label('allSquares')"></button>
+                <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" x-show="hasOpt('lsButton')" data-regression-action="ls" data-help-key="training.course.regression.help.lsButton" @click="snapToLs()" x-text="label('lsButton')"></button>
+                <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" x-show="hasOpt('reverseLine')" data-regression-action="reverse" data-help-key="training.course.regression.help.reverse" :aria-pressed="reverseShown ? 'true' : 'false'" @click="toggleReverse()" x-text="label('reverse')"></button>
+                <div class="training-regression__stepper" role="group" x-show="hasOpt('predict')">
+                  <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" data-regression-action="predict-down" data-help-key="training.course.regression.help.predictDown" @click="stepPredict(-1)" x-text="label('predictDown')"></button>
+                  <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" data-regression-action="predict-up" data-help-key="training.course.regression.help.predictUp" @click="stepPredict(1)" x-text="label('predictUp')"></button>
+                  <span class="training-regression__point" aria-live="polite" x-text="predictText()"></span>
+                </div>
+              </div>
+              <div class="training-regression__field" x-show="showPresets()">
+                <span class="context-help-anchor--overlay" data-help-key="training.course.regression.help.presets" x-text="label('presets')"></span>
+                <div class="btn-group" role="radiogroup">
+                  <template x-for="pid in presetChoices" :key="pid">
+                    <button type="button" role="radio" class="btn--segment" :data-preset-choice="pid" :aria-checked="isPreset(pid) ? 'true' : 'false'" @click="setPreset(pid)" x-text="presetLabel(pid)"></button>
+                  </template>
+                </div>
+              </div>
+              <div class="training-regression__chart"></div>
+              <div class="training-regression__curve" x-show="hasOpt('sseCurve')"></div>
+              <table class="training-values__stats training-regression__stats">
+                <template x-for="row in rows()" :key="row.key">
+                  <tr><th><span class="context-help-anchor--overlay" :data-help-key="rowHelpKey(row.key)" x-effect="renderLabel($el, row.label)"></span></th><td :data-stat="row.key" x-text="cell(row.key)"></td></tr>
+                </template>
+              </table>
+            </div>
+          </template>
           <template x-if="isType(b, 'quiz')">
             <div class="training-quiz" :data-quiz-id="b.id" x-data="trainingQuiz" x-init="setup(b, lessonApi())">
               <p class="training-quiz__question" x-effect="renderInline($el, b.question)"></p>

@@ -15,7 +15,7 @@ import { correlationStats } from './correlation-data.js';
 export const HANDLE_X = [158, 192];
 
 /** Slopes of the suggestion lines through the mean point (step 3). */
-export const SUGGESTION_SLOPES = [0.12, 0.27, 0.42];
+export const SUGGESTION_SLOPES = [0.1, 0.27, 0.36];
 
 /**
  * Residuals yᵢ − (a + b·xᵢ) of a line.

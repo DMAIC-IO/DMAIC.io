@@ -994,3 +994,191 @@ suite('correlation-plot widget', () => {
     assertEqual(live.size, 0);
   });
 });
+
+suite('regression-plot widget', () => {
+  const mount = (params, api) => {
+    const sim = WIDGET_COMPONENTS['regression-plot'].factory({ i18n: { t: (k) => k } });
+    const events = [];
+    sim.setup({ dispatchEvent: (e) => events.push(e) }, params, api);
+    return { sim, events, last: () => events[events.length - 1].detail };
+  };
+  const shapesOf = (sim, prefix) => sim.chartConfig().shapes.filter((s) => s.key && s.key.startsWith(prefix));
+  const move = (sim, series, index, x, y) => sim.chartConfig().onCommand('movePoint', { series, index, x, y });
+
+  test('WIDGETS and WIDGET_COMPONENTS both list regression-plot', () => {
+    assertTrue(WIDGETS.includes('regression-plot'));
+    assertEqual(WIDGET_COMPONENTS['regression-plot'].component, 'trainingRegressionPlot');
+  });
+
+  test('setup drops unknown options and presets', () => {
+    const { sim, last } = mount({ line: 'free', residuals: true, bogus: true, presets: ['cloud', 'nope', 'original'] });
+    assertTrue(sim.hasOpt('residuals'));
+    assertTrue(!sim.hasOpt('bogus'));
+    assertDeepEqual([...sim.presetChoices], ['cloud', 'original']);
+    assertEqual(sim.preset, 'cloud');
+    assertEqual(sim.lineMode, 'free');
+    assertDeepEqual(last(), { count: 0, choices: 0, values: {} });
+    assertEqual(mount({ line: 'weird' }).sim.lineMode, 'ls');
+  });
+
+  test('free line: handle steps change b and count choices', () => {
+    const { sim, last } = mount({ line: 'free' });
+    const b0 = Number(sim.bAttr());
+    sim.stepHandle('right', 0.1);
+    sim.stepHandle('right', 0.1);
+    sim.stepHandle('left', -0.1);
+    assertTrue(Number(sim.bAttr()) > b0);
+    assertEqual(last().choices, 3);
+  });
+
+  test('handles clamp to the y range', () => {
+    const { sim } = mount({ line: 'free', sse: true });
+    for (let i = 0; i < 200; i++) sim.stepHandle('right', 0.1);
+    assertEqual(sim.handles[1], 49);
+    assertTrue(Number.isFinite(Number(sim.sseAttr())));
+    move(sim, 1, 0, 170, 10);
+    assertEqual(sim.handles[0], 35);
+  });
+
+  test('pivot slope clamps to the reachable span and passes the mean point', () => {
+    const { sim } = mount({ line: 'pivot' });
+    for (let i = 0; i < 200; i++) sim.stepSlope(0.01);
+    const line = sim.currentLine();
+    assertTrue(Math.abs(line.a + line.b * 192 - 49) < 1e-9, 'right handle at the top');
+    assertTrue(Math.abs(line.a + line.b * 175.52941176470588 - 41.705882352941174) < 1e-9, 'through the mean');
+  });
+
+  test('suggestions give zero residual sum', () => {
+    const { sim, last } = mount({ line: 'free', residualSum: true, suggestions: true });
+    for (const i of [0, 1, 2]) {
+      sim.showSuggestion(i);
+      assertTrue(Math.abs(Number(sim.residualSumAttr())) <= 0.005, `suggestion ${i}`);
+      const [l, r] = sim.handles;
+      assertTrue(l >= 35 && r <= 49, `suggestion ${i} inside the y range`);
+    }
+    assertDeepEqual(Object.keys(last().values.suggestion).sort(), ['0', '1', '2']);
+  });
+
+  test('nearBest reported within 10 % of the minimum; side reports below and above', () => {
+    const free = mount({ line: 'free', sse: true, bestSoFar: true });
+    free.sim.stepHandle('left', 0.1);
+    assertTrue(!free.last().values.nearBest, 'start line is far off');
+    free.sim.showSuggestion(1);
+    assertDeepEqual(free.last().values.nearBest, { yes: 1 });
+    const pivot = mount({ line: 'pivot' });
+    pivot.sim.stepSlope(0.01);
+    assertDeepEqual(Object.keys(pivot.last().values.side), ['below']);
+    for (let i = 0; i < 20; i++) pivot.sim.stepSlope(0.01);
+    assertDeepEqual(Object.keys(pivot.last().values.side).sort(), ['above', 'below']);
+  });
+
+  test('ls line matches reference', () => {
+    const { sim } = mount({ line: 'ls', predictAt: 185 });
+    assertEqual(sim.bAttr(), '0.2709');
+    assertEqual(sim.predictionAttr(), '44.27');
+    assertEqual(sim.predictXAttr(), '185');
+  });
+
+  test('movePoint on handle series ignores x', () => {
+    const { sim } = mount({ line: 'free' });
+    move(sim, 1, 1, 160, 46);
+    assertEqual(sim.handles[1], 46);
+    const line = sim.currentLine();
+    assertTrue(Math.abs(line.a + line.b * 192 - 46) < 1e-9);
+  });
+
+  test('points move only with drag', () => {
+    const fixed = mount({ line: 'ls' });
+    move(fixed.sim, 0, 0, 158, 47);
+    assertEqual(fixed.sim.bAttr(), '0.2709');
+    const free = mount({ line: 'ls', drag: true });
+    move(free.sim, 0, 0, 158, 47);
+    assertTrue(free.sim.bAttr() !== '0.2709');
+  });
+
+  test('preset recomputes prediction and resets best', () => {
+    const { sim } = mount({ line: 'ls', predict: true, predictAt: 185, presets: ['original', 'outlier'] });
+    sim.stepPredict(1);
+    sim.setPreset('outlier');
+    assertEqual(sim.predictXAttr(), '186');
+    assertEqual(sim.predictionAttr(), (5.853914289435978 + 0.20183665494333725 * 186).toFixed(2));
+    const free = mount({ line: 'free', bestSoFar: true, presets: ['original', 'cloud'] });
+    free.sim.showSuggestion(1);
+    assertTrue(Number.isFinite(free.sim.bestSse()));
+    free.sim.setPreset('cloud');
+    assertTrue(!Number.isFinite(free.sim.bestSse()), 'best resets with the data');
+  });
+
+  test('NaN line draws no line shape', () => {
+    const { sim } = mount({ line: 'ls', drag: true, sse: true });
+    for (let i = 0; i < 17; i++) move(sim, 0, i, 170, 40 + (i % 5));
+    assertEqual(shapesOf(sim, 'line').length, 0);
+    assertEqual(sim.cell('sse'), '–');
+    assertEqual(sim.bAttr(), '');
+  });
+
+  test('pitfall values', () => {
+    const { sim, last } = mount({ line: 'ls', predict: true, predictAt: 185, presets: ['original', 'outlier', 'u-shape'] });
+    sim.setPreset('outlier');
+    sim.setPreset('u-shape');
+    for (let i = 0; i < 10; i++) sim.stepPredict(1);
+    assertDeepEqual(Object.keys(last().values.pitfall).sort(), ['outlier', 'outside', 'u-shape']);
+    assertEqual(sim.predictXAttr(), '195');
+  });
+
+  test('prediction counts distinct x as choices and clamps to the plot', () => {
+    const { sim, last } = mount({ line: 'ls', predict: true, predictAt: 185 });
+    sim.stepPredict(1);
+    sim.stepPredict(-1);
+    sim.stepPredict(-1);
+    assertEqual(last().choices, 2);
+    for (let i = 0; i < 100; i++) sim.stepPredict(-1);
+    assertEqual(sim.predictXAttr(), '150');
+  });
+
+  test('residual colours follow the sign until squares are on', () => {
+    const plain = mount({ line: 'ls', residuals: true });
+    const segs = shapesOf(plain.sim, 'residual-');
+    assertEqual(segs.length, 17);
+    assertTrue(segs.some((s) => s.stroke === 'var(--color-success)') && segs.some((s) => s.stroke === 'var(--color-error)'));
+    const sq = mount({ line: 'ls', residuals: true, squares: 'all' });
+    assertTrue(shapesOf(sq.sim, 'residual-').every((s) => !/success|error/.test(s.stroke)));
+    assertEqual(shapesOf(sq.sim, 'square-').length, 17);
+  });
+
+  test('squares: selected only until all are shown', () => {
+    const { sim, last } = mount({ line: 'ls', squares: true });
+    assertEqual(shapesOf(sim, 'square-').length, 0);
+    sim.chartConfig().onCommand('selectPoint', { series: 0, index: 3 });
+    assertEqual(shapesOf(sim, 'square-').length, 1);
+    sim.toggleAllSquares();
+    assertEqual(shapesOf(sim, 'square-').length, 17);
+    assertDeepEqual(last().values.allSquares, { on: 1 });
+  });
+
+  test('square width uses the pixel ratio', () => {
+    const { sim } = mount({ line: 'ls', squares: 'all' });
+    sim.setPixelRatio(2);
+    const sq = shapesOf(sim, 'square-')[0];
+    assertTrue(Math.abs(Math.abs(sq.x1 - sq.x0) - 2 * Math.abs(sq.y1 - sq.y0)) < 1e-9);
+  });
+
+  test('means wait for the insight in the best-so-far step', () => {
+    let open = false;
+    const { sim } = mount({ line: 'free', means: true, bestSoFar: true }, { insightOpen: () => open });
+    assertEqual(sim.chartConfig().refLines.length, 0);
+    open = true;
+    assertEqual(sim.chartConfig().refLines.length, 2);
+    assertEqual(mount({ line: 'pivot', means: true }).sim.chartConfig().refLines.length, 2);
+  });
+
+  test('reverse reported per preset, not for original', () => {
+    const { sim, last } = mount({ line: 'ls', reverseLine: true, presets: ['original', 'line-steep', 'cloud'] });
+    sim.toggleReverse();
+    assertTrue(!last().values.reverse);
+    assertEqual(shapesOf(sim, 'reverse').length, 1);
+    sim.setPreset('line-steep');
+    sim.setPreset('cloud');
+    assertDeepEqual(Object.keys(last().values.reverse).sort(), ['cloud', 'line-steep']);
+  });
+});

@@ -14,6 +14,7 @@ import { nullDistributionComponent } from './null-distribution.js';
 import { testErrorsComponent } from './test-errors.js';
 import { normalTailsComponent } from './normal-tails.js';
 import { correlationPlotComponent } from './correlation-plot.js';
+import { regressionPlotComponent } from './regression-plot.js';
 
 /**
  * Widget name -> Alpine component name and factory.
@@ -29,4 +30,5 @@ export const WIDGET_COMPONENTS = {
   'test-errors': { component: 'trainingTestErrors', factory: testErrorsComponent },
   'normal-tails': { component: 'trainingNormalTails', factory: normalTailsComponent },
   'correlation-plot': { component: 'trainingCorrelationPlot', factory: correlationPlotComponent },
+  'regression-plot': { component: 'trainingRegressionPlot', factory: regressionPlotComponent },
 };

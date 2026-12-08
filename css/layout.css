@@ -3071,7 +3071,8 @@ body.training-area-open .dmaic-tiles {
 .training-null,
 .training-errors,
 .training-tails,
-.training-correlation {
+.training-correlation,
+.training-regression {
   display: flex; flex-direction: column; gap: var(--spacing-sm);
   border: var(--border-width) solid var(--color-border-primary);
   border-radius: var(--radius-md, 6px);
@@ -3083,20 +3084,27 @@ body.training-area-open .dmaic-tiles {
 .training-interval__controls,
 .training-null__controls,
 .training-errors__controls,
-.training-correlation__controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-md); }
+.training-correlation__controls,
+.training-regression__controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-md); }
 
 .training-interval__field,
 .training-null__field,
 .training-errors__field,
-.training-correlation__field { display: flex; align-items: center; gap: var(--spacing-xs); color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+.training-correlation__field,
+.training-regression__field { display: flex; align-items: center; gap: var(--spacing-xs); color: var(--color-text-secondary); font-size: var(--font-size-sm); }
 
 .training-interval__chart,
 .training-null__chart,
 .training-errors__chart { height: 320px; min-width: 0; }
 .training-tails__chart { height: 240px; min-width: 0; }
-.training-correlation__stepper { display: flex; align-items: center; gap: var(--spacing-xs); }
-.training-correlation__point { color: var(--color-text-secondary); font-size: var(--font-size-sm); font-variant-numeric: tabular-nums; }
-.training-correlation__field .btn-group { flex-wrap: wrap; }
+.training-correlation__stepper,
+.training-regression__stepper { display: flex; align-items: center; gap: var(--spacing-xs); }
+.training-correlation__point,
+.training-regression__point { color: var(--color-text-secondary); font-size: var(--font-size-sm); font-variant-numeric: tabular-nums; }
+.training-correlation__field .btn-group,
+.training-regression__field .btn-group { flex-wrap: wrap; }
+.training-regression__chart { height: 380px; min-width: 0; }
+.training-regression__curve { height: 200px; min-width: 0; }
 
 /* The r box sits over the bottom right of the plot area, as in the reference picture. */
 .training-correlation__plot { position: relative; min-width: 0; }
