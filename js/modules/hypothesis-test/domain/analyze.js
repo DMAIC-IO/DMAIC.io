@@ -19,19 +19,22 @@ import { tInv, chi2Inv } from '../../../engines/math-utils.js';
 import { isNormalByAD, meanRoute, kMeanRoute, varianceRoute, isConstant, ciContains } from './routing.js';
 import { computePower } from './power.js';
 import { simultaneousPairwise, bonferroniPairwise } from './posthoc.js';
+import { analyzeEquivalence } from './equivalence.js';
 
 /**
  * Die Eingabe der Analyse: Konfiguration plus Stichproben. Das Ziel ist
  * schon aufgelöst (σ₀ → σ²₀ macht der Aufrufer).
  *
  * @typedef {object} AnalysisInput
- * @property {'variance'|'mean'} category
+ * @property {'variance'|'mean'|'equivalence'} category
  * @property {'one'|'two'|'paired'|'k'} testType
  * @property {'two-sided'|'greater'|'less'} direction
  * @property {number} alpha
  * @property {number} powerGoal
  * @property {number|null} target
  * @property {'variance'|'stddev'} targetType
+ * @property {'interval'|'greater'|'less'} [hypothesis]  nur Äquivalenz
+ * @property {{ lower: number|null, upper: number|null }|null} [bounds]  nur Äquivalenz, aufgelöst; null: Grenzen fehlen
  * @property {boolean} equalVariances
  * @property {{ name: string, values: Array<number|null>|null }[]} samples  bei `one` ein Eintrag,
  *   bei `two`/`paired` zwei, bei `k` alle gewählten. `values: null` heißt: keine Spalte gewählt.
@@ -42,14 +45,15 @@ import { simultaneousPairwise, bonferroniPairwise } from './posthoc.js';
 /**
  * Unvollständige oder nicht rechenbare Eingaben. Gründe:
  * `columns` (Spalte fehlt; k: weniger als zwei Gruppen), `min3` (eine
- * Stichprobe hat weniger als drei Werte), `target` (Zielwert fehlt),
+ * Stichprobe hat weniger als drei Werte), `target` (Zielwert fehlt), `bounds` (Äquivalenzgrenzen fehlen),
+ * `alpha` (Äquivalenz: α ≥ 0,5),
  * `paired` (weniger als drei vollständige Paare, `count` = Anzahl Paare),
  * `noVariation` (die Paardifferenzen streuen nicht), `notComputable`
  * (eine Engine lehnt die Daten ab).
  *
  * @typedef {object} AnalysisInsufficient
  * @property {'insufficient'} status
- * @property {'columns'|'min3'|'target'|'paired'|'noVariation'|'notComputable'} reason
+ * @property {'columns'|'min3'|'target'|'bounds'|'alpha'|'paired'|'noVariation'|'notComputable'} reason
  * @property {number} [count]  nur bei `paired`
  */
 
@@ -120,6 +124,7 @@ import { simultaneousPairwise, bonferroniPairwise } from './posthoc.js';
  * @property {{ residuals: number[], fitted: number[] }|null} residualPlot
  * @property {Warning[]} notes  Hinweise zum Intervall, gleich `numeric.notes`
  * @property {{ n: number, dropped: number }} [pairInfo]  nur gepaart: Paare und verworfene Zeilen
+ * @property {boolean} offerEquivalence  μ-Test zweiseitig ohne Abweichung: Hinweis auf den Äquivalenztest
  */
 
 /** @typedef {AnalysisOk|AnalysisInsufficient} Analysis */
@@ -146,6 +151,9 @@ const ALGO_LAB_IDS = {
   'Kruskal-Wallis Test': 'kruskal-wallis',
   "Bartlett's Test": 'bartlett-test',
   'Hodges-Lehmann': 'hodges-lehmann',
+  'Equivalence Test (1 sample)': 'equivalence-t-test',
+  'Equivalence Test (2 samples)': 'equivalence-t-test',
+  'Equivalence Test (paired)': 'equivalence-t-test',
 };
 
 /**
@@ -163,8 +171,12 @@ const EXTRA_FIELDS = [
   'variance1', 'variance2', 'pooledVariance', 'k', 'N',
 ];
 
-/** @returns {AnalysisInsufficient} */
-function insufficient(reason, more = {}) {
+/**
+ * @param {AnalysisInsufficient['reason']} reason
+ * @param {object} [more]
+ * @returns {AnalysisInsufficient}
+ */
+export function insufficient(reason, more = {}) {
   return { status: 'insufficient', reason, ...more };
 }
 
@@ -187,7 +199,7 @@ function ciVariance(variance, n, alpha) {
 }
 
 /** Kennzahlen und Normalitätsurteil einer Stichprobe. @returns {SampleStats} */
-function sampleStats(name, data, sw, ad, normal, alpha) {
+export function sampleStats(name, data, sw, ad, normal, alpha) {
   const { mean, stdDev: sd, variance } = descriptiveStats(data);
   const n = data.length;
   return {
@@ -350,8 +362,21 @@ function analyzePaired(input) {
     pairwise: null,
     residualPlot: null,
     notes: numeric.notes,
+    offerEquivalence: offersEquivalence(input, numeric.decision),
     pairInfo: { n: d.length, dropped },
   };
+}
+
+/**
+ * Whether the μ result should point to the equivalence test: a two-sided
+ * one-, two-sample or paired mean test that kept H₀ (any route).
+ * @param {AnalysisInput} input
+ * @param {'reject'|'keep'} decision
+ * @returns {boolean}
+ */
+function offersEquivalence(input, decision) {
+  return input.category === 'mean' && ['one', 'two', 'paired'].includes(input.testType)
+    && input.direction === 'two-sided' && decision === 'keep';
 }
 
 const VARIANCE_ALGOS = {
@@ -484,6 +509,7 @@ function analyzeOneTwo(input) {
     pairwise: null,
     residualPlot: null,
     notes: numeric.notes,
+    offerEquivalence: offersEquivalence(input, numeric.decision),
   };
 }
 
@@ -585,6 +611,7 @@ function analyzeK(input, deps) {
     pairwise,
     residualPlot: hasResiduals ? { residuals: r.residuals, fitted: r.fitted } : null,
     notes: numeric.notes,
+    offerEquivalence: false,
   };
 }
 
@@ -600,6 +627,7 @@ function analyzeK(input, deps) {
  * @returns {Analysis}
  */
 export function analyze(input, deps = {}) {
+  if (input.category === 'equivalence') return analyzeEquivalence(/** @type {any} */ (input));
   if (input.testType === 'k') return analyzeK(input, { simultaneousPairwise, ...deps });
   if (input.testType === 'paired') return analyzePaired(input);
   return analyzeOneTwo(input);

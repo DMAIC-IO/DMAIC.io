@@ -320,3 +320,64 @@ suite('analyze — Streuung null (kein NaN, ein Hinweis)', () => {
     assertAllFinite(analyze({ ...VAR, testType: 'two', samples: smp(A, B) }).power);
   });
 });
+
+suite('analyze — equivalence', () => {
+  const eq = { ...base, category: 'equivalence', hypothesis: 'interval', bounds: { lower: -1, upper: 1 } };
+  const smp = (...cols) => cols.map((values, i) => ({ name: `C${i + 1}`, values }));
+
+  test('Welch A/B, bounds ±1 → notEquivalent, crosses lower, 90 % CI', () => {
+    const r = analyze({ ...eq, testType: 'two', samples: smp(A, B) });
+    assertEqual(r.status, 'ok');
+    assertEqual(r.kind, 'equivalence');
+    assertEqual(r.decision, 'notEquivalent');
+    assertClose(r.p, 0.10516529530534277, 1e-9);
+    assertDeepEqual(r.crosses, ['lower']);
+    assertClose(r.ciLevel, 0.9, 1e-12);
+    assertEqual(r.method, 'welch');
+    assertEqual(r.route.algoId, 'equivalence-t-test');
+  });
+
+  test('paired A/B, band without 0 → equivalent, no crossing, pairInfo', () => {
+    const r = analyze({ ...eq, testType: 'paired', bounds: { lower: -1.0, upper: -0.6 }, samples: smp(A, B) });
+    assertEqual(r.decision, 'equivalent');
+    assertDeepEqual(r.crosses, []);
+    assertEqual(r.method, 'paired');
+    assertDeepEqual(r.pairInfo, { n: 5, dropped: 0 });
+    assertEqual(r.samples.length, 1);
+  });
+
+  test('insufficient reasons: target, bounds, alpha, min3', () => {
+    assertDeepEqual(analyze({ ...eq, testType: 'one', target: null, samples: smp(A) }), { status: 'insufficient', reason: 'target' });
+    assertDeepEqual(analyze({ ...eq, testType: 'one', target: 10, bounds: null, samples: smp(A) }), { status: 'insufficient', reason: 'bounds' });
+    assertDeepEqual(analyze({ ...eq, testType: 'two', alpha: 0.5, samples: smp(A, B) }), { status: 'insufficient', reason: 'alpha' });
+    assertDeepEqual(analyze({ ...eq, testType: 'two', samples: smp(A, [1, 2]) }), { status: 'insufficient', reason: 'min3' });
+  });
+
+  test('constant paired differences → noVariation; constant sample → notComputable', () => {
+    assertDeepEqual(analyze({ ...eq, testType: 'paired', samples: smp(A, A.map(v => v + 1)) }), { status: 'insufficient', reason: 'noVariation' });
+    assertDeepEqual(analyze({ ...eq, testType: 'one', target: 5, samples: smp([5, 5, 5]) }), { status: 'insufficient', reason: 'notComputable' });
+  });
+
+  test('greater with lower bound only → pUpper null, p === pLower', () => {
+    const r = analyze({ ...eq, testType: 'two', hypothesis: 'greater', bounds: { lower: -1, upper: null }, samples: smp(A, B) });
+    assertEqual(r.pUpper, null);
+    assertEqual(r.p, r.pLower);
+    assertClose(r.ciLevel, 0.95, 1e-12);
+  });
+
+  test('skewed small sample → note equivApprox', () => {
+    const r = analyze({ ...eq, testType: 'one', target: 3, bounds: { lower: -5, upper: 5 }, samples: smp(SKEWED_GROUPS[0]) });
+    assertEqual(r.status, 'ok');
+    assertTrue(r.notes.some(n => n.code === 'equivApprox'));
+  });
+
+  test('μ pointer: offerEquivalence only for kept two-sided one/two/paired', () => {
+    const overlap = [10.0, 10.5, 9.7, 10.3, 10.1];
+    const two = { ...base, testType: 'two', samples: smp(A, overlap) };
+    assertEqual(analyze(two).offerEquivalence, true);
+    assertEqual(analyze({ ...two, direction: 'greater' }).offerEquivalence, false);
+    assertEqual(analyze({ ...base, testType: 'two', samples: smp(A, B) }).offerEquivalence, false);
+    assertEqual(analyze({ ...base, category: 'variance', testType: 'two', samples: smp(A, overlap) }).offerEquivalence, false);
+    assertEqual(analyze({ ...base, testType: 'k', samples: smp(A, overlap, A) }).offerEquivalence, false);
+  });
+});

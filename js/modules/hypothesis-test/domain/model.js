@@ -82,6 +82,7 @@ export const State = defineModel({
         category: m.category, testType: m.testType, direction: m.direction,
         alpha: m.alpha, powerGoal: m.powerGoal, target: resolveTarget(m), targetType: m.targetType,
         equalVariances: m.equalVariances, samples,
+        hypothesis: m.equivHypothesis, bounds: resolveBounds(m),
       });
     },
   },
