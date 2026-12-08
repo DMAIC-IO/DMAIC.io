@@ -28,6 +28,7 @@ import {
   lineThroughMean,
   pivotSlopeRange,
   reverseLine,
+  sseCurve,
 } from '../regression-data.js';
 import { numberFormatter } from './number-format.js';
 import { parseInline } from '../../../core/markdown-parser.js';
@@ -42,6 +43,8 @@ const FREE_START = [40, 44];
 const PIVOT_START = 0.1;
 /** Within this factor of the least sum of squares a line counts as "near the best". */
 const NEAR_BEST = 1.1;
+/** Samples of the sum-of-squares curve. */
+const CURVE_STEPS = 100;
 const POINT_COLOR = 'var(--color-accent)';
 const LINE_COLOR = 'var(--color-accent)';
 const HANDLE_COLOR = 'var(--color-text-primary)';
@@ -143,6 +146,14 @@ export function regressionPlotComponent(ctx) {
       if (destroyed) { cm.destroy(plot); return; }
       charts.plot = plot;
       this.measure();
+      if (this.hasOpt('sseCurve')) {
+        const curveEl = root.querySelector('.training-regression__curve');
+        if (curveEl) {
+          const curve = await cm.create(curveEl, 'scatter', this.curveConfig());
+          if (destroyed) { cm.destroy(curve); return; }
+          charts.curve = curve;
+        }
+      }
       if (typeof ResizeObserver === 'function') {
         observer = new ResizeObserver(() => requestAnimationFrame(() => this.measure()));
         observer.observe(plotEl);
@@ -345,6 +356,13 @@ export function regressionPlotComponent(ctx) {
       this.lineChanged();
     },
 
+    /** Turn the pivot line to the least-squares slope (not counted as a try). */
+    snapToLs() {
+      if (this.lineMode !== 'pivot' || !Number.isFinite(stats.b)) return;
+      this.slope = stats.b;
+      this.changed();
+    },
+
     /** @param {number} i suggestion line through the mean point */
     showSuggestion(i) {
       if (this.lineMode !== 'free' || !Number.isInteger(i) || i < 0 || i >= SUGGESTION_SLOPES.length) return;
@@ -445,6 +463,7 @@ export function regressionPlotComponent(ctx) {
     redraw() {
       const cm = ctx.chartManager;
       if (cm && charts.plot) cm.update(charts.plot, this.chartConfig());
+      if (cm && charts.curve) cm.update(charts.curve, this.curveConfig());
     },
 
     /** Announce line changes or predictions and the settings tried in this mount. */
@@ -506,6 +525,34 @@ export function regressionPlotComponent(ctx) {
         );
       }
       return shapes;
+    },
+
+    /** Sum of squares over the slope of lines through the mean, with the current slope marked. */
+    curveConfig() {
+      const [lo, hi] = pivotSlopeRange(stats, PRESETS[this.preset].yRange);
+      const curve = sseCurve(data.x, data.y, stats, lo, hi, CURVE_STEPS);
+      const now = this.currentLine();
+      const open = !!(api && typeof api.insightOpen === 'function' && api.insightOpen());
+      const top = Math.max(...curve.sse.filter(Number.isFinite));
+      return {
+        series: [
+          { name: t('curveSeries'), x: curve.b, y: curve.sse, color: LINE_COLOR, markerSize: 0, connectLine: { show: true, dash: 'solid', width: 2 } },
+          { name: t('curveNow'), x: [now.b], y: [this.lineSse()], color: HANDLE_COLOR, markerSize: 10 },
+        ],
+        xLabel: t('axis.curveX'),
+        yLabel: t('axis.curveY'),
+        xMin: lo,
+        xMax: hi,
+        yMin: 0,
+        yMax: Number.isFinite(top) ? top : 1,
+        xExact: true,
+        yExact: true,
+        showModebar: false,
+        showLegend: false,
+        refLines: open && Number.isFinite(stats.b)
+          ? [{ dir: 'v', value: stats.b, label: `b = ${fmt(stats.b, 3)}`, showLabel: true, dash: 'dash', width: 1.5, color: MEAN_COLOR }]
+          : [],
+      };
     },
 
     chartConfig() {

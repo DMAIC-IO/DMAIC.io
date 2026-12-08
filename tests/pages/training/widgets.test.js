@@ -1181,4 +1181,51 @@ suite('regression-plot widget', () => {
     sim.setPreset('cloud');
     assertDeepEqual(Object.keys(last().values.reverse).sort(), ['cloud', 'line-steep']);
   });
+
+  test('curve config spans the reachable slopes and marks the current slope', () => {
+    const { sim } = mount({ line: 'pivot', sseCurve: true });
+    const lo = (35 - 41.705882352941174) / (192 - 175.52941176470588);
+    const hi = (49 - 41.705882352941174) / (192 - 175.52941176470588);
+    sim.stepSlope(0.05);
+    const cfg = sim.curveConfig();
+    const xs = cfg.series[0].x;
+    assertTrue(Math.abs(xs[0] - lo) < 1e-9 && Math.abs(xs[xs.length - 1] - hi) < 1e-9, 'curve spans the pivot range');
+    assertTrue(cfg.series[0].connectLine && cfg.series[0].connectLine.show, 'curve is a connected line');
+    assertTrue(Math.abs(cfg.series[1].x[0] - 0.15) < 1e-9, 'marker at the current slope');
+  });
+
+  test('curve shows optimum line only after the insight', () => {
+    let open = false;
+    const { sim } = mount({ line: 'pivot', sseCurve: true }, { insightOpen: () => open });
+    assertEqual(sim.curveConfig().refLines.length, 0);
+    open = true;
+    const ref = sim.curveConfig().refLines;
+    assertEqual(ref.length, 1);
+    assertTrue(Math.abs(ref[0].value - 0.27094383775351016) < 1e-9);
+  });
+
+  test('snapToLs sets slope b', () => {
+    const { sim, last } = mount({ line: 'pivot', lsButton: true });
+    sim.stepSlope(0.01);
+    const side = { ...last().values.side };
+    sim.snapToLs();
+    assertEqual(sim.bAttr(), '0.2709');
+    assertDeepEqual(last().values.side, side);
+  });
+
+  test('formula table values', () => {
+    const { sim } = mount({ line: 'pivot', formulaTable: true });
+    assertDeepEqual(sim.rows().map((r) => r.key), ['numerator', 'ssx', 'b', 'a', 'r', 'sx', 'sy']);
+    assertEqual(sim.cell('numerator'), '408.65');
+    assertEqual(sim.cell('b'), '0.2709');
+    assertEqual(sim.cell('r'), '0.9106');
+  });
+
+  test('reverse line on line-steep coincides', () => {
+    const { sim } = mount({ line: 'ls', reverseLine: true, presets: ['line-steep'] });
+    sim.toggleReverse();
+    const [line] = shapesOf(sim, 'line');
+    const [rev] = shapesOf(sim, 'reverse');
+    for (const k of ['x0', 'y0', 'x1', 'y1']) assertTrue(Math.abs(line[k] - rev[k]) < 1e-9, k);
+  });
 });
