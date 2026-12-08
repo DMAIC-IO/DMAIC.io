@@ -28,10 +28,12 @@ function makeWorkspace(phases, eventBus = { on: () => {}, emit: () => {} }, cont
     modal: () => {}, notify: () => {}, helpPanel: null,
     chartManager: null, examples: null, glossary: null,
   });
-  // Phase memory does not need the tab DOM. None of these tests needs to
-  // fetch or mount a real module.
-  if (!renderTabs) ws._renderTab = () => {};
-  ws._instantiateModule = async (id) => { ws._containers.set(id, document.createElement('div')); };
+  // Phase memory does not need the tab or module DOM. The empty-view test
+  // uses both with the registry stub above, without fetching a module.
+  if (!renderTabs) {
+    ws._renderTab = () => {};
+    ws._instantiateModule = async (id) => { ws._containers.set(id, document.createElement('div')); };
+  }
   ws.render();
   return ws;
 }
@@ -67,7 +69,7 @@ suite('Workspace — last active module per phase', () => {
     assertEqual(ws._activeInstanceId, 'm1');
   });
 
-  test('silently adding to the visible empty phase preserves its empty selection', () => {
+  test('silently adding to the visible empty phase keeps its empty view until the new tab is clicked', async () => {
     const bus = new EventBus();
     const container = document.createElement('div');
     const workspace = makeWorkspace({ extras: [] }, bus, container, true);
@@ -76,10 +78,21 @@ suite('Workspace — last active module per phase', () => {
     const id = createInstance(workspace._stateManager, registry, bus, 'sample', { id: 'sample', cycles: {} }, {
       silent: true, preserveSelection: true,
     });
+    const tab = container.querySelector(`[role="tab"][data-instance-id="${id}"]`);
+    const area = container.querySelector('.workspace__module-area');
+    const empty = area.querySelector(':scope > .workspace__empty');
     assertEqual(workspace.getActiveModuleInfo(), null);
-    assertEqual(container.querySelector(`[role="tab"][data-instance-id="${id}"]`)?.dataset.moduleId, 'sample');
+    assertEqual(tab?.dataset.moduleId, 'sample');
     assertEqual(container.querySelector('.workspace__tab--active'), null);
-    assertEqual(container.querySelector('.workspace__empty')?.textContent, 'workspace.emptyState');
+    assertEqual(empty?.textContent, 'workspace.emptyState');
+
+    tab.click();
+    await workspace.whenInstanceReady(id);
+
+    assertEqual(workspace.getActiveModuleInfo()?.instanceId, id);
+    assertEqual(container.querySelector('.workspace__tab--active'), tab);
+    assertEqual(area.querySelector(':scope > [data-module-ready="1"]')?.dataset.instanceId, id);
+    assertEqual(empty.parentNode, null, 'the empty view must be detached when the module becomes active');
   });
 
   test('a remembered module that was removed falls back to the first module', async () => {

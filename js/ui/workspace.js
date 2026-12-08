@@ -687,6 +687,10 @@ export class Workspace {
     this._activeInstanceId = instanceId;
     this._lastActiveByPhase.set(this._activePhase, instanceId);
 
+    // A silent add can leave the empty view in place until the first tab is
+    // selected. Detach just that placeholder, not the cached module views.
+    this._moduleArea.querySelectorAll(':scope > .workspace__empty').forEach(view => view.remove());
+
     // Instantiate module if not yet done. Zwei konkurrierende
     // `_activateTab`-Läufe für dieselbe neue Instanz dürfen KEINE zweite
     // Hülle anlegen (add-via-router feuert module:added → phase:selected →
