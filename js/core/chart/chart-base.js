@@ -110,6 +110,8 @@ export default class ChartBase {
       // `sizeExportOnly` limits it to the export.
       chartWidth: null, chartHeight: null, sizeExportOnly: false,
       xDec: null, yDec: null,
+      // Decimals of `movePoint` results; null falls back to xDec / yDec.
+      xDragDec: null, yDragDec: null,
       titleSize: 15, labelSize: 12, tickSize: 11, legendSize: 11,
       markerSize: 8,
       // Editor lines/areas (persisted per instance) — `moduleRefLines` /

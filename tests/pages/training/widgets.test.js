@@ -794,6 +794,17 @@ suite('correlation-plot widget', () => {
   };
   const select = (sim, index) => sim.chartConfig().onCommand('selectPoint', { series: 0, index });
 
+  test('drag rounds to whole units, the display does not', () => {
+    const { sim } = mount({ layers: ['standardUnits'], presets: ['line-flat'], drag: true });
+    const cfg = sim.chartConfig();
+    assertEqual(cfg.xDec, null);
+    assertEqual(cfg.yDec, null);
+    assertEqual(cfg.xDragDec, 0);
+    assertEqual(cfg.yDragDec, 0);
+    sim.toggleStandard();
+    assertEqual(sim.chartConfig().xDragDec, null);
+  });
+
   test('WIDGETS and WIDGET_COMPONENTS both list correlation-plot', () => {
     assertTrue(WIDGETS.includes('correlation-plot'));
     assertEqual(WIDGET_COMPONENTS['correlation-plot'].component, 'trainingCorrelationPlot');

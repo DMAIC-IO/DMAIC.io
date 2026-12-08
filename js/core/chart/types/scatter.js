@@ -99,8 +99,8 @@ export default class ScatterChart extends ChartBase {
       if (!g.moved && Math.hypot(dx, dy) < POINT_DRAG_THRESHOLD) return;
       g.moved = true;
       if (!canMove) return;
-      g.x = round(clamp(xInv(px0 + dx), xd), this.config.xDec);
-      g.y = round(clamp(yInv(py0 + dy), yd), this.config.yDec);
+      g.x = round(clamp(xInv(px0 + dx), xd), this.config.xDragDec ?? this.config.xDec);
+      g.y = round(clamp(yInv(py0 + dy), yd), this.config.yDragDec ?? this.config.yDec);
       this._pointPreview = { series, index, x: g.x, y: g.y };
       this.render();
     };
