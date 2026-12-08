@@ -78,7 +78,7 @@
   "types": {
     "Analysis": {
       "status": "Outcome of the analysis: “ok” when it was computed, “insufficient” while inputs are missing.",
-      "reason": "Only for “insufficient”: why nothing was computed (columns missing, fewer than 3 values, target missing, pairing, no variation, not computable).",
+      "reason": "Only for “insufficient”: why nothing was computed (columns missing, fewer than 3 values, target missing, equivalence bounds missing or invalid, α of 0.5 or more for the equivalence test, pairing, no variation, not computable).",
       "count": "Only for “insufficient” with paired data: number of usable pairs.",
       "isK": "True with more than two samples (ANOVA branch).",
       "allNormal": "True when every sample passes the normality test (Anderson-Darling against α).",
@@ -94,9 +94,26 @@
       "power": "Power, size of the effect and required sample size; empty when not computed. The power follows the sign of the effect in the data. requiredN is empty when the effect does not lie in the chosen test direction: no sample size is enough then.",
       "pairwise": "Pairwise comparisons after the overall test (k samples only) with procedure, comparisons and grouping letters.",
       "residualPlot": "Residuals and fitted values for the residual plots; empty when there are none.",
-      "notes": "Notes on the interval as codes with the numbers filled in.",
+      "notes": "Notices as codes with their numbers: about the interval; for the equivalence test “equivApprox” (normality rejected and n < 20, the result is approximate).",
       "pairInfo": "Paired only: number of pairs and of dropped rows.",
-      "offerEquivalence": "True after a two-sided means test without a significant difference (one, two or paired samples): the interface then points to the equivalence test."
+      "offerEquivalence": "True after a two-sided means test without a significant difference (one, two or paired samples): the interface then points to the equivalence test.",
+      "kind": "Equivalence test only: “equivalence”. Absent for variance and means tests.",
+      "hypothesis": "Equivalence test only: the tested hypothesis, “interval” (lower bound < D < upper bound), “greater” (D > lower bound) or “less” (D < upper bound).",
+      "bounds": "Equivalence test only: the bounds as differences, lower and upper; for a one-sided hypothesis the bound not needed is empty.",
+      "method": "Equivalence test only: how the standard error is formed, “one” (one sample), “welch”, “pooled” (equal variances assumed) or “paired”.",
+      "diff": "Equivalence test only: the estimated difference D (x̄ − target, x̄₁ − x̄₂ or mean pair difference − target).",
+      "se": "Equivalence test only: standard error of the difference D.",
+      "df": "Equivalence test only: degrees of freedom of the t distribution (fractional for Welch).",
+      "tLower": "Equivalence test only: test statistic against the lower bound, (D − L) / SE; empty for the hypothesis “less”.",
+      "pLower": "Equivalence test only: p-value against the lower bound (H₁: D > L); empty for the hypothesis “less”.",
+      "tUpper": "Equivalence test only: test statistic against the upper bound, (D − U) / SE; empty for the hypothesis “greater”.",
+      "pUpper": "Equivalence test only: p-value against the upper bound (H₁: D < U); empty for the hypothesis “greater”.",
+      "p": "Equivalence test only: p-value of the decision; for the interval the larger of the two one-sided p-values.",
+      "ci": "Equivalence test only: confidence interval of the difference [lower, upper] at level ciLevel; one-sided, the open side is empty.",
+      "ciLevel": "Equivalence test only: level of the interval as a share, 1 − 2α for the interval, else 1 − α.",
+      "ciMinitab": "Equivalence test only: Minitab's interval for equivalence, the interval extended to 0, at level 1 − α.",
+      "decision": "Equivalence test only: “equivalent” when the interval lies entirely within the bounds (p < α), else “notEquivalent”.",
+      "crosses": "Equivalence test only: the bounds the interval reaches over, “lower” and/or “upper”; empty when equivalent."
     },
     "Numeric": {
       "statistic": "Test statistic.",

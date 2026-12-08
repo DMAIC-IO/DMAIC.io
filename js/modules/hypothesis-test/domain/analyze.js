@@ -127,7 +127,8 @@ import { analyzeEquivalence } from './equivalence.js';
  * @property {boolean} offerEquivalence  μ-Test zweiseitig ohne Abweichung: Hinweis auf den Äquivalenztest
  */
 
-/** @typedef {AnalysisOk|AnalysisInsufficient} Analysis */
+/** @typedef {import('./equivalence.js').EquivalenceAnalysis} EquivalenceAnalysis */
+/** @typedef {AnalysisOk|AnalysisInsufficient|EquivalenceAnalysis} Analysis */
 
 /** Mapping: Verfahrensname → Kennung im Algorithm Lab. */
 const ALGO_LAB_IDS = {

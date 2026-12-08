@@ -78,7 +78,7 @@
   "types": {
     "Analysis": {
       "status": "Ausgang der Analyse: „ok“, wenn gerechnet wurde, „insufficient“, solange Eingaben fehlen.",
-      "reason": "Nur bei „insufficient“: warum nicht gerechnet wurde (Spalten fehlen, weniger als 3 Werte, Zielwert fehlt, Paarbildung, keine Streuung, nicht berechenbar).",
+      "reason": "Nur bei „insufficient“: warum nicht gerechnet wurde (Spalten fehlen, weniger als 3 Werte, Zielwert fehlt, Äquivalenzgrenzen fehlen oder sind ungültig, α ab 0,5 beim Äquivalenztest, Paarbildung, keine Streuung, nicht berechenbar).",
       "count": "Nur bei „insufficient“ und gepaarten Daten: Anzahl der verwertbaren Paare.",
       "isK": "Wahr bei mehr als zwei Stichproben (ANOVA-Zweig).",
       "allNormal": "Wahr, wenn jede Stichprobe den Normalitätstest (Anderson-Darling gegen α) besteht.",
@@ -94,9 +94,26 @@
       "power": "Teststärke, Größe des Effekts und benötigter Stichprobenumfang; leer, wenn nicht berechnet. Die Teststärke folgt dem Vorzeichen des Effekts in den Daten. requiredN ist leer, wenn der Effekt nicht in der gewählten Testrichtung liegt: Dann reicht kein Stichprobenumfang.",
       "pairwise": "Paarvergleiche nach dem Gesamttest (nur k Stichproben) mit Verfahren, Vergleichen und Gruppenbuchstaben.",
       "residualPlot": "Residuen und Anpassungswerte für die Residuendiagramme; leer, wenn es keine gibt.",
-      "notes": "Hinweise zum Intervall als Codes mit eingesetzten Zahlen.",
+      "notes": "Hinweise als Codes mit eingesetzten Zahlen: zum Intervall, beim Äquivalenztest „equivApprox“ (Normalverteilung abgelehnt und n < 20, das Ergebnis ist eine Näherung).",
       "pairInfo": "Nur gepaart: Anzahl der Paare und der verworfenen Zeilen.",
-      "offerEquivalence": "Wahr nach einem zweiseitigen Mittelwerttest ohne signifikanten Unterschied (eine, zwei oder gepaarte Stichproben): Dann weist die Oberfläche auf den Äquivalenztest hin."
+      "offerEquivalence": "Wahr nach einem zweiseitigen Mittelwerttest ohne signifikanten Unterschied (eine, zwei oder gepaarte Stichproben): Dann weist die Oberfläche auf den Äquivalenztest hin.",
+      "kind": "Nur beim Äquivalenztest: „equivalence“. Fehlt bei Varianz- und Mittelwerttests.",
+      "hypothesis": "Nur beim Äquivalenztest: die geprüfte Hypothese, „interval“ (untere Grenze < D < obere Grenze), „greater“ (D > untere Grenze) oder „less“ (D < obere Grenze).",
+      "bounds": "Nur beim Äquivalenztest: die Grenzen als Differenzen, lower und upper; bei einseitiger Hypothese ist die nicht benötigte Grenze leer.",
+      "method": "Nur beim Äquivalenztest: wie der Standardfehler entsteht, „one“ (eine Stichprobe), „welch“, „pooled“ (gleiche Varianzen angenommen) oder „paired“.",
+      "diff": "Nur beim Äquivalenztest: die geschätzte Differenz D (x̄ − Zielwert, x̄₁ − x̄₂ oder mittlere Paardifferenz − Zielwert).",
+      "se": "Nur beim Äquivalenztest: Standardfehler der Differenz D.",
+      "df": "Nur beim Äquivalenztest: Freiheitsgrade der t-Verteilung (Welch gebrochen).",
+      "tLower": "Nur beim Äquivalenztest: Prüfgröße gegen die untere Grenze, (D − L) / SE; leer bei der Hypothese „less“.",
+      "pLower": "Nur beim Äquivalenztest: p-Wert gegen die untere Grenze (H₁: D > L); leer bei der Hypothese „less“.",
+      "tUpper": "Nur beim Äquivalenztest: Prüfgröße gegen die obere Grenze, (D − U) / SE; leer bei der Hypothese „greater“.",
+      "pUpper": "Nur beim Äquivalenztest: p-Wert gegen die obere Grenze (H₁: D < U); leer bei der Hypothese „greater“.",
+      "p": "Nur beim Äquivalenztest: p-Wert der Entscheidung, beim Intervall der größere der beiden einseitigen p-Werte.",
+      "ci": "Nur beim Äquivalenztest: Konfidenzintervall der Differenz [unten, oben] zum Niveau ciLevel; einseitig ist die offene Seite leer.",
+      "ciLevel": "Nur beim Äquivalenztest: Niveau des Intervalls als Anteil, 1 − 2α beim Intervall, sonst 1 − α.",
+      "ciMinitab": "Nur beim Äquivalenztest: Minitabs Intervall für Äquivalenz, das Intervall bis 0 erweitert, zum Niveau 1 − α.",
+      "decision": "Nur beim Äquivalenztest: „equivalent“, wenn das Intervall ganz in den Grenzen liegt (p < α), sonst „notEquivalent“.",
+      "crosses": "Nur beim Äquivalenztest: die Grenzen, über die das Intervall reicht, „lower“ und/oder „upper“; leer bei Äquivalenz."
     },
     "Numeric": {
       "statistic": "Prüfgröße des Tests.",

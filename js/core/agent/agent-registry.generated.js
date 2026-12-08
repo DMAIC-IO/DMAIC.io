@@ -7445,7 +7445,7 @@ export const AGENT_REGISTRY = {
             "optional": true
           },
           "samples": {
-            "type": "SampleStats[]",
+            "type": "SampleStats[]|import('./analyze.js').SampleStats[]",
             "help": "gepaart: eine Stichprobe, die Differenzen",
             "keysOf": "SampleStats",
             "keys": {
@@ -7588,7 +7588,7 @@ export const AGENT_REGISTRY = {
             "optional": true
           },
           "notes": {
-            "type": "Warning[]",
+            "type": "Warning[]|import('./analyze.js').Warning[]",
             "help": "Hinweise zum Intervall, gleich `numeric.notes`",
             "keysOf": "Warning",
             "keys": {
@@ -7621,6 +7621,91 @@ export const AGENT_REGISTRY = {
           "count": {
             "type": "number",
             "help": "nur bei `paired`",
+            "optional": true
+          },
+          "kind": {
+            "type": "'equivalence'",
+            "help": "",
+            "optional": true
+          },
+          "hypothesis": {
+            "type": "'interval'|'greater'|'less'",
+            "help": "",
+            "optional": true
+          },
+          "bounds": {
+            "type": "{ lower: number|null, upper: number|null }",
+            "help": "",
+            "optional": true
+          },
+          "method": {
+            "type": "'one'|'welch'|'pooled'|'paired'",
+            "help": "",
+            "optional": true
+          },
+          "diff": {
+            "type": "number",
+            "help": "",
+            "optional": true
+          },
+          "se": {
+            "type": "number",
+            "help": "",
+            "optional": true
+          },
+          "df": {
+            "type": "number",
+            "help": "",
+            "optional": true
+          },
+          "tLower": {
+            "type": "number|null",
+            "help": "",
+            "optional": true
+          },
+          "pLower": {
+            "type": "number|null",
+            "help": "",
+            "optional": true
+          },
+          "tUpper": {
+            "type": "number|null",
+            "help": "",
+            "optional": true
+          },
+          "pUpper": {
+            "type": "number|null",
+            "help": "",
+            "optional": true
+          },
+          "p": {
+            "type": "number",
+            "help": "",
+            "optional": true
+          },
+          "ci": {
+            "type": "[number|null, number|null]",
+            "help": "",
+            "optional": true
+          },
+          "ciLevel": {
+            "type": "number",
+            "help": "1 − 2α (interval) or 1 − α (one-sided)",
+            "optional": true
+          },
+          "ciMinitab": {
+            "type": "[number|null, number|null]",
+            "help": "",
+            "optional": true
+          },
+          "decision": {
+            "type": "'equivalent'|'notEquivalent'",
+            "help": "",
+            "optional": true
+          },
+          "crosses": {
+            "type": "('lower'|'upper')[]",
+            "help": "bounds the CI reaches over; empty when equivalent",
             "optional": true
           }
         }

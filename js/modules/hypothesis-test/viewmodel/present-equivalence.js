@@ -40,23 +40,26 @@ function fOpen(f, ci) {
 }
 
 /**
- * The decision line.
- * @param {EquivalenceAnalysis} a @param {Translate} t @param {(v: number|null|undefined) => string} f
+ * The decision line. The bounds are user input and keep their own precision
+ * (no padding to four decimals); p has four decimals.
+ * @param {EquivalenceAnalysis} a @param {Translate} t
+ * @param {(v: number|null|undefined) => string} f  number with four decimals
+ * @param {(v: number|null|undefined) => string} fb  bound in its own precision
  * @returns {string}
  */
-function decisionTextOf(a, t, f) {
+function decisionTextOf(a, t, f, fb) {
   const { lower, upper } = a.bounds;
   const p = f(a.p);
   if (a.decision === 'equivalent') {
-    if (a.hypothesis === 'greater') return t('equivPassedGreater', { lo: f(lower), p });
-    if (a.hypothesis === 'less') return t('equivPassedLess', { hi: f(upper), p });
-    return t('equivPassed', { lo: f(lower), hi: f(upper), p });
+    if (a.hypothesis === 'greater') return t('equivPassedGreater', { lo: fb(lower), p });
+    if (a.hypothesis === 'less') return t('equivPassedLess', { hi: fb(upper), p });
+    return t('equivPassed', { lo: fb(lower), hi: fb(upper), p });
   }
   const lo = a.crosses.includes('lower');
   const hi = a.crosses.includes('upper');
-  if (lo && hi) return t('equivFailed', { bounds: t('equivCrossBoth', { lower: f(lower), upper: f(upper) }) });
-  if (lo) return t('equivFailed', { bounds: t('equivCrossLower', { value: f(lower) }) });
-  if (hi) return t('equivFailed', { bounds: t('equivCrossUpper', { value: f(upper) }) });
+  if (lo && hi) return t('equivFailed', { bounds: t('equivCrossBoth', { lower: fb(lower), upper: fb(upper) }) });
+  if (lo) return t('equivFailed', { bounds: t('equivCrossLower', { value: fb(lower) }) });
+  if (hi) return t('equivFailed', { bounds: t('equivCrossUpper', { value: fb(upper) }) });
   return t('equivFailedPlain', { p });
 }
 
@@ -74,6 +77,7 @@ export function presentEquivalence(a, t, model, lang = 'en') {
   const pass = (/** @type {number|null} */ p) => (p != null && p < a.alpha ? 'hyptest__metric-value--success' : 'hyptest__metric-value--danger');
   const level = (/** @type {number} */ x) => formatNumber(roundTo(x * 100, 1), lang);
   const method = METHOD_KEYS[a.method];
+  const fb = (/** @type {number|null|undefined} */ v) => (v == null ? '–' : formatNumber(v, lang));
 
   /** @type {Metric[]} */
   const metrics = [
@@ -97,14 +101,14 @@ export function presentEquivalence(a, t, model, lang = 'en') {
   }
   metrics.push(
     { label: t('common.sym.p'), value: f(a.p), valueClass: pass(a.p), title: t('tipEquivP'), algoId: '' },
-    { label: t('equivBoundsLabel'), value: fOpen(f, [a.bounds.lower, a.bounds.upper]), valueClass: 'hyptest__metric-value--sm', title: t('tipEquivBounds'), algoId: '' },
+    { label: t('equivBoundsLabel'), value: fOpen(fb, [a.bounds.lower, a.bounds.upper]), valueClass: 'hyptest__metric-value--sm', title: t('tipEquivBounds'), algoId: '' },
     { label: t('symAlpha'), value: formatNumber(a.alpha, lang), valueClass: '', title: tip('α'), algoId: '' },
   );
 
   const isPaired = model.testType === 'paired';
   /** @type {EquivDisplay} */
   const display = {
-    decisionText: decisionTextOf(a, t, f),
+    decisionText: decisionTextOf(a, t, f, fb),
     decisionClass: a.decision === 'equivalent' ? 'hyptest__decision--accept' : 'hyptest__decision--reject',
     metrics,
     normCards: a.samples.map((s, i) => normCard(isPaired ? t('differences') : `S${i + 1}`, s, a.alpha, t, tip, lang)),

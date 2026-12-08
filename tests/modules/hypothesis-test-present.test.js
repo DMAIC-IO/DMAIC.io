@@ -370,7 +370,7 @@ suite('presentEquivalence', () => {
     const a = welch();
     assertEqual(a.decision, 'notEquivalent');
     const d = present(a);
-    assertEqual(d.decisionText, t('equivFailed', { bounds: t('equivCrossLower', { value: '-1.0000' }) }));
+    assertEqual(d.decisionText, t('equivFailed', { bounds: t('equivCrossLower', { value: '-1' }) }));
     assertEqual(d.decisionClass, 'hyptest__decision--reject');
     assertTrue(d.metrics.some((m) => m.label === t('equivCiLabel', { level: '90' })), d.metrics.map((m) => m.label).join(' | '));
     assertTrue(d.metrics.some((m) => m.label === t('ciMinitabLabel', { level: '95' })));
@@ -379,11 +379,18 @@ suite('presentEquivalence', () => {
     assertEqual(d.normCards.length, 2);
   });
 
+  test('decision line: bounds keep their own precision (real texts)', async () => {
+    const en = await loadRealT();
+    assertTrue(present(welch(), en).decisionText.endsWith('the lower bound -1'), present(welch(), en).decisionText);
+    const de = await loadRealDeT();
+    assertTrue(present(paired(), de, 'paired', 'de').decisionText.startsWith('Gleichwertig innerhalb [-1; -0,6] (p = '), present(paired(), de, 'paired', 'de').decisionText);
+  });
+
   test('paired −1/−0.6: equivalent within the bounds', () => {
     const a = paired();
     assertEqual(a.decision, 'equivalent');
     const d = present(a, t, 'paired');
-    assertEqual(d.decisionText, t('equivPassed', { lo: '-1.0000', hi: '-0.6000', p: fmt(a.p) }));
+    assertEqual(d.decisionText, t('equivPassed', { lo: '-1', hi: '-0.6', p: fmt(a.p) }));
     assertEqual(d.decisionClass, 'hyptest__decision--accept');
     assertEqual(d.normCards.length, 1);
     assertEqual(d.pairInfo.n, 5);
@@ -392,7 +399,7 @@ suite('presentEquivalence', () => {
   test('greater: shown larger than the lower bound, only t_L/p_L', () => {
     const a = equiv({ testType: 'paired', target: 0, hypothesis: 'greater', bounds: { lower: -1, upper: null }, samples: smp(A, B) });
     const d = present(a, t, 'paired');
-    assertEqual(d.decisionText, t('equivPassedGreater', { lo: '-1.0000', p: fmt(a.p) }));
+    assertEqual(d.decisionText, t('equivPassedGreater', { lo: '-1', p: fmt(a.p) }));
     assertTrue(d.metrics.some((m) => m.label === 't_L'));
     assertTrue(!d.metrics.some((m) => m.label === 't_U'));
   });
