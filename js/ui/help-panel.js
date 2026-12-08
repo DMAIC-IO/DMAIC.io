@@ -7,6 +7,14 @@ import { chapterForModule } from '../core/videos-registry.js';
 import { SIDEBAR_EXTENSION_ACTIVATED, validateExtensionIds } from '../frame/extensions.js';
 import { uid } from '../core/uid.js';
 
+const BUILT_IN_TAB_LABELS = {
+  help: 'moduleHelp.tabHelp',
+  examples: 'moduleHelp.tabExamples',
+  references: 'moduleHelp.tabReferences',
+  glossary: 'moduleHelp.tabGlossary',
+  videos: 'moduleHelp.tabVideos',
+};
+
 /**
  * DMAIC.io — Help Panel (help-panel.js)
  * Right-side panel for module handbooks, example data, and glossary terms.
@@ -120,23 +128,23 @@ export class HelpPanel {
         h('button', {
           class: 'help-panel__tab help-panel__tab--active',
           'data-tab': 'help', role: 'tab', 'aria-selected': 'true',
-        }, t('moduleHelp.tabHelp')),
+        }, t(BUILT_IN_TAB_LABELS.help)),
         h('button', {
           class: 'help-panel__tab',
           'data-tab': 'examples', role: 'tab', 'aria-selected': 'false',
-        }, t('moduleHelp.tabExamples')),
+        }, t(BUILT_IN_TAB_LABELS.examples)),
         h('button', {
           class: 'help-panel__tab',
           'data-tab': 'references', role: 'tab', 'aria-selected': 'false',
-        }, t('moduleHelp.tabReferences')),
+        }, t(BUILT_IN_TAB_LABELS.references)),
         h('button', {
           class: 'help-panel__tab',
           'data-tab': 'glossary', role: 'tab', 'aria-selected': 'false',
-        }, t('moduleHelp.tabGlossary')),
+        }, t(BUILT_IN_TAB_LABELS.glossary)),
         h('button', {
           class: 'help-panel__tab',
           'data-tab': 'videos', role: 'tab', 'aria-selected': 'false',
-        }, t('moduleHelp.tabVideos')),
+        }, t(BUILT_IN_TAB_LABELS.videos)),
         ...extensionNodes.map(({ tab }) => tab),
       ),
       h('div', { class: 'help-panel__body' },
@@ -373,8 +381,13 @@ export class HelpPanel {
     this._container.querySelector(`[data-tab="${id}"]`).focus();
   }
 
-  /** Relabel contributors in place and refresh the currently visible pane. */
+  /** Relabel the shared tab strip in place and refresh the visible contribution. */
   refreshExtensions() {
+    if (this._extensions.size) {
+      for (const [id, key] of Object.entries(BUILT_IN_TAB_LABELS)) {
+        this._container.querySelector(`[data-tab="${id}"]`).textContent = this._i18n.t(key);
+      }
+    }
     for (const [id, extension] of this._extensions) {
       this._container.querySelector(`[data-tab="${id}"]`).textContent = extension.label();
     }
