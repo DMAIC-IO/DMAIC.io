@@ -87,6 +87,45 @@
         }
       ]
     },
+    "equivalence": {
+      "title": "Äquivalenz (TOST)",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "Ein Mittelwerttest beantwortet die Frage „Gibt es einen Unterschied?“. Wer wissen will, ob zwei Mittelwerte praktisch gleich sind — etwa nach einem Lieferantenwechsel —, braucht den Äquivalenztest. Er prüft mit zwei einseitigen t-Tests (TOST, {{ref:schuirmann-1987|Schuirmann 1987}}), ob die Differenz D innerhalb vorgegebener Grenzen [L; U] liegt. Ist beides nachgewiesen, gilt die Differenz als irrelevant klein: Gleichwertigkeit ist gezeigt."
+        },
+        {
+          "type": "definition",
+          "term": "Grenze δ wählen",
+          "content": "Die Grenze δ ist eine fachliche Entscheidung, keine statistische: Wie groß darf die Differenz sein, ohne dass sie für Kunde, Prozess oder Sicherheit eine Rolle spielt? Sie gehört vor die Datenerhebung festgelegt, in der Einheit der Daten (z. B. ±0,1 mm). Wer δ erst nach dem Blick auf die Daten wählt, schreibt sich das Ergebnis zurecht. Standard ist die symmetrische Grenze ±δ; getrennte Grenzen L und U sind möglich."
+        },
+        {
+          "type": "definition",
+          "term": "Warum p ≥ α kein Beweis ist",
+          "content": "Ein nicht signifikanter Mittelwerttest zeigt nur, dass die Daten keinen Unterschied belegen — bei kleinem n oder großer Streuung gilt das auch für große Unterschiede. Szenarien wie der Schichtvergleich per Varianzanalyse ({{ref:melzer-2019|Melzer 2019, S. 91}}) oder die Wiederholungsprüfung ({{ref:melzer-2019|Melzer 2019, Kap. 13.4}}) sind typische Fälle, in denen aus „nicht signifikant“ vorschnell „gleich“ wird. Der Äquivalenztest dreht die Beweislast um: Er verlangt, dass die Daten große Differenzen ausschließen."
+        },
+        {
+          "type": "definition",
+          "term": "Das Diagramm lesen",
+          "content": "Der Balken zeigt das Konfidenzintervall der Differenz, das schattierte Band die Grenzen, die Linie bei 0 die Gleichheit. Liegt der Balken ganz im Band, ist Gleichwertigkeit nachgewiesen. Ragt er über eine Grenze, ist sie nicht nachgewiesen — das heißt nicht „unterschiedlich“, sondern: Die Daten reichen nicht, um Differenzen jenseits der Grenze auszuschließen. Mehr Daten oder weniger Streuung verkürzen den Balken."
+        },
+        {
+          "type": "definition",
+          "term": "90 %-Intervall und Minitab-Zeile",
+          "content": "Bei α = 5 % ist das Intervall des Äquivalenztests ein 90 %-Intervall (1 − 2α): Zwei einseitige Tests zu je 5 % entsprechen genau diesem Intervall. Minitab zeigt standardmäßig ein anderes Intervall, das immer die 0 einschließt ({{ref:minitab-equivalence-methods|Minitab: Methods and Formulas}}); das Modul gibt es als zusätzliche Zeile an, damit sich Ergebnisse vergleichen lassen. Die Entscheidung ändert sich dadurch nicht."
+        },
+        {
+          "type": "definition",
+          "term": "Näherungshinweis",
+          "content": "Der Test setzt annähernd normalverteilte Daten voraus. Wird die Normalverteilung abgelehnt und ist eine Stichprobe kleiner als n = 20, ist das t-basierte Ergebnis nur eine Näherung; das Modul weist darauf hin. Einen nichtparametrischen Äquivalenztest gibt es nicht."
+        },
+        {
+          "type": "definition",
+          "term": "Einseitige Hypothesen",
+          "content": "Neben der Gleichwertigkeit (L < D < U) lassen sich „D größer als L“ (nicht schlechter, Non-Inferiority) und „D kleiner als U“ prüfen; dann zählt nur die jeweilige Grenze. Äquivalenz gibt es für eine Stichprobe (gegen einen Sollwert), zwei Stichproben (Test minus Referenz) und gepaarte Daten, nicht für k Gruppen."
+        }
+      ]
+    },
     "pitfalls": {
       "title": "Stolperfallen",
       "blocks": [

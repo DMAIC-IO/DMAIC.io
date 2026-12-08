@@ -111,6 +111,51 @@
         "large-n",
         "non-normal"
       ]
+    },
+    {
+      "id": "hypothesis-equivalence-lieferant-klein",
+      "type": "project",
+      "title": {
+        "de": "Lieferantenwechsel, zu wenig Daten (Äquivalenztest, nicht nachgewiesen)",
+        "en": "Supplier change, too little data (equivalence test, not shown)"
+      },
+      "description": {
+        "de": "Wandstärke (mm) von je 8 Teilen des alten und des neuen Lieferanten, Grenze δ = ±0,1 mm. Der Mittelwerttest ist nicht signifikant (p ≈ 0,64) — und doch ist Gleichwertigkeit nicht nachgewiesen: Das 90 %-Intervall (−0,09 bis 0,16 mm) reicht über die obere Grenze. Lernziel: kein Unterschied nachgewiesen ist nicht gleichwertig.",
+        "en": "Wall thickness (mm) of 8 parts each from the old and the new supplier, limit δ = ±0.1 mm. The mean test is not significant (p ≈ 0.64) — yet equivalence is not shown: the 90 % interval (−0.09 to 0.16 mm) reaches past the upper limit. Goal: no difference shown is not the same as equivalent."
+      },
+      "source": "Qprovement synthetisch, Mulberry32, Seed=1",
+      "license": "public-domain",
+      "file": "projects/hypothesis-equivalence-lieferant-klein.json",
+      "format": "json",
+      "tags": [
+        "hypothesis",
+        "equivalence",
+        "tost",
+        "two-sample",
+        "small-n"
+      ]
+    },
+    {
+      "id": "hypothesis-equivalence-lieferant-gross",
+      "type": "project",
+      "title": {
+        "de": "Lieferantenwechsel, Gleichwertigkeit nachgewiesen (Äquivalenztest)",
+        "en": "Supplier change, equivalence shown (equivalence test)"
+      },
+      "description": {
+        "de": "Wandstärke (mm) von je 40 Teilen des alten und des neuen Lieferanten, Grenze δ = ±0,1 mm. Das 90 %-Intervall der Differenz (−0,03 bis 0,03 mm) liegt vollständig in den Grenzen: Gleichwertigkeit ist nachgewiesen (p < 0,001).",
+        "en": "Wall thickness (mm) of 40 parts each from the old and the new supplier, limit δ = ±0.1 mm. The 90 % interval of the difference (−0.03 to 0.03 mm) lies completely within the limits: equivalence is shown (p < 0.001)."
+      },
+      "source": "Qprovement synthetisch, Mulberry32, Seed=5",
+      "license": "public-domain",
+      "file": "projects/hypothesis-equivalence-lieferant-gross.json",
+      "format": "json",
+      "tags": [
+        "hypothesis",
+        "equivalence",
+        "tost",
+        "two-sample"
+      ]
     }
   ]
 }

@@ -7445,7 +7445,7 @@ export const AGENT_REGISTRY = {
             "optional": true
           },
           "samples": {
-            "type": "SampleStats[]|import('./analyze.js').SampleStats[]",
+            "type": "SampleStats[]",
             "help": "gepaart: eine Stichprobe, die Differenzen",
             "keysOf": "SampleStats",
             "keys": {
@@ -7588,7 +7588,7 @@ export const AGENT_REGISTRY = {
             "optional": true
           },
           "notes": {
-            "type": "Warning[]|import('./analyze.js').Warning[]",
+            "type": "Warning[]",
             "help": "Hinweise zum Intervall, gleich `numeric.notes`",
             "keysOf": "Warning",
             "keys": {

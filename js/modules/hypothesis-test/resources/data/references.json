@@ -4,8 +4,8 @@
     {
       "book": "melzer-2019",
       "note": {
-        "de": "Abgleich der Power-Berechnung: Die Power der t-Tests folgt exakt der nichtzentralen t-Verteilung.",
-        "en": "Cross-check of the power calculation: t-test power follows the noncentral t distribution exactly."
+        "de": "Abgleich der Power-Berechnung: Die Power der t-Tests folgt exakt der nichtzentralen t-Verteilung. Äquivalenztest: Der Fall der Schicht-Varianzanalyse (S. 91) schließt aus p ≥ α auf „gleich“; der Äquivalenztest ist das passende Werkzeug dafür.",
+        "en": "Cross-check of the power calculation: t-test power follows the noncentral t distribution exactly. Equivalence test: the shift ANOVA case (p. 91) concludes \"the same\" from p ≥ α; the equivalence test is the right tool for that."
       }
     },
     {
@@ -37,6 +37,78 @@
       "note": {
         "de": "Hodges-Lehmann-Schätzer der Lageverschiebung zum Mann-Whitney-Test.",
         "en": "Hodges-Lehmann estimate of the location shift for the Mann-Whitney test."
+      }
+    },
+    {
+      "id": "schuirmann-1987",
+      "type": "article-journal",
+      "author": [
+        {
+          "family": "Schuirmann",
+          "given": "D. J."
+        }
+      ],
+      "title": "A comparison of the two one-sided tests procedure and the power approach for assessing the equivalence of average bioavailability",
+      "container-title": "Journal of Pharmacokinetics and Biopharmaceutics",
+      "volume": "15",
+      "issue": "6",
+      "page": "657–680",
+      "issued": {
+        "date-parts": [
+          [
+            1987
+          ]
+        ]
+      },
+      "DOI": "10.1007/BF01068419",
+      "note": {
+        "de": "Grundlage des Äquivalenztests aus zwei einseitigen t-Tests (TOST).",
+        "en": "Basis of the equivalence test as two one-sided t-tests (TOST)."
+      }
+    },
+    {
+      "id": "minitab-equivalence-methods",
+      "type": "webpage",
+      "title": "Minitab Methods and Formulas: 2-Sample Equivalence Test (Test mean - reference mean)",
+      "author": [
+        {
+          "literal": "Minitab, LLC"
+        }
+      ],
+      "URL": "https://support.minitab.com/en-us/minitab/help-and-how-to/statistics/equivalence-tests/how-to/2-sample-equivalence-test/methods-and-formulas/test-mean---reference-mean",
+      "note": {
+        "de": "Methodenabgleich des Äquivalenztests (Welch als Vorgabe) und der Äquivalenz-Intervalle. Das Modul zeigt das 1 − 2α-Intervall und zusätzlich Minitabs Standard-Intervall, das 0 einschließt; dessen genaue Formel ist hier nicht nachprüfbar.",
+        "en": "Method cross-check of the equivalence test (Welch by default) and the equivalence intervals. The module shows the 1 − 2α interval and additionally Minitab's default interval that includes 0; its exact formula could not be verified here."
+      }
+    },
+    {
+      "id": "statsmodels-ttost",
+      "type": "webpage",
+      "title": "statsmodels: ttost_ind, ttost_paired, DescrStatsW.ttost_mean",
+      "author": [
+        {
+          "literal": "statsmodels developers"
+        }
+      ],
+      "URL": "https://www.statsmodels.org/stable/generated/statsmodels.stats.weightstats.ttost_ind.html",
+      "note": {
+        "de": "Referenzwerte für die TOST-Rechnung (Python).",
+        "en": "Reference values for the TOST calculation (Python)."
+      }
+    },
+    {
+      "id": "r-toster",
+      "type": "webpage",
+      "title": "TOSTER: Two One-Sided Tests (TOST) Equivalence Testing (R-Paket)",
+      "author": [
+        {
+          "literal": "Lakens, D., Caldwell, A. R."
+        }
+      ],
+      "URL": "https://cran.r-project.org/package=TOSTER",
+      "note": {
+        "de": "Referenzwerte für die TOST-Rechnung (R).",
+        "en": "Reference values for the TOST calculation (R)."
       }
     }
   ]

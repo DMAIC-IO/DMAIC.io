@@ -1,0 +1,24 @@
+{
+  "category": "equivalence",
+  "testType": "two",
+  "direction": "two-sided",
+  "alpha": 0.05,
+  "powerGoal": 0.8,
+  "targetValue": "",
+  "targetType": "variance",
+  "equivHypothesis": "interval",
+  "equivSymmetric": true,
+  "equivDelta": 0.1,
+  "colRef1": {
+    "instanceId": "__source__",
+    "sheetId": "sheet-wandstaerke",
+    "columnId": "c-neu"
+  },
+  "colRef2": {
+    "instanceId": "__source__",
+    "sheetId": "sheet-wandstaerke",
+    "columnId": "c-alt"
+  },
+  "colRefsK": [],
+  "sourceWorksheetFile": "worksheets/hypothesis-equivalence-lieferant-gross.json"
+}

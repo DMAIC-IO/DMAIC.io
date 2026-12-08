@@ -9,13 +9,16 @@ import { shapiroWilk, andersonDarling } from '../../../engines/normality-test-en
 import { isNormalByAD, isConstant, LARGE_SAMPLE_N } from './routing.js';
 import { algoIdOf, insufficient, sampleStats } from './analyze.js';
 
+/** @typedef {import('./analyze.js').SampleStats} SampleStats */
+/** @typedef {import('./analyze.js').Warning} Warning */
+
 /**
  * @typedef {object} EquivalenceAnalysis
  * @property {'ok'} status @property {'equivalence'} kind
  * @property {'interval'|'greater'|'less'} hypothesis
  * @property {{ lower: number|null, upper: number|null }} bounds
  * @property {number} alpha @property {number|null} target
- * @property {import('./analyze.js').SampleStats[]} samples  paired: one entry, the differences
+ * @property {SampleStats[]} samples  paired: one entry, the differences
  * @property {boolean} allNormal
  * @property {{ name: string, algoId: string|null }} route
  * @property {'one'|'welch'|'pooled'|'paired'} method
@@ -26,7 +29,7 @@ import { algoIdOf, insufficient, sampleStats } from './analyze.js';
  * @property {[number|null, number|null]} ciMinitab
  * @property {'equivalent'|'notEquivalent'} decision
  * @property {('lower'|'upper')[]} crosses  bounds the CI reaches over; empty when equivalent
- * @property {import('./analyze.js').Warning[]} notes  `equivApprox` when AD rejects and some n < LARGE_SAMPLE_N
+ * @property {Warning[]} notes  `equivApprox` when AD rejects and some n < LARGE_SAMPLE_N
  * @property {{ n: number, dropped: number }} [pairInfo]
  */
 
@@ -81,7 +84,7 @@ export function analyzeEquivalence(input) {
 
   const tested = diffs ? [diffs] : (d2 ? [d1, d2] : [d1]);
   const names = diffs ? [pairName(input.samples)] : input.samples.map(s => s?.name ?? '');
-  /** @type {import('./analyze.js').SampleStats[]} */ let samples;
+  /** @type {SampleStats[]} */ let samples;
   let r;
   try {
     samples = tested.map((data, i) => {

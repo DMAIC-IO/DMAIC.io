@@ -434,6 +434,13 @@ export function welchTTest(data1, data2, direction = 'two-sided', alpha = 0.05) 
  * `ci` is the 1−2α interval used by TOST; `ciMinitab` widens it to include 0
  * (Minitab's display convention).
  *
+ * Minitab check (2026-12-08): the Methods and Formulas page
+ * https://support.minitab.com/en-us/minitab/help-and-how-to/statistics/equivalence-tests/how-to/2-sample-equivalence-test/methods-and-formulas/test-mean---reference-mean
+ * gives the default interval as [min(C, Dl), max(C, Du)] and the alternative
+ * (1−2α) interval as [Dl, Du]. The expressions for C, Dl and Du are images,
+ * so the exact C is not verifiable here; the structure matches the
+ * [min(0, lo), max(0, hi)] used below (not contradicted, not confirmed).
+ *
  * @param {{ kind: 'one'|'two'|'paired', data1: number[], data2?: number[],
  *   target?: number, lower: number|null, upper: number|null,
  *   hypothesis: 'interval'|'greater'|'less', alpha: number, equalVariances?: boolean }} input

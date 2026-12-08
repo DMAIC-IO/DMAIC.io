@@ -1,7 +1,7 @@
 /** @type {import('../../core/module-descriptor.js').ModuleDescriptor} */
 export default {
   id: 'hypothesis-test',
-  version: '1.2.0',
+  version: '1.3.0',
   icon: 'module.hypothesis-test',
   phase: 'analyze',
   group: 'statistics',

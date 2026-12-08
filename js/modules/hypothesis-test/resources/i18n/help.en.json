@@ -87,6 +87,45 @@
         }
       ]
     },
+    "equivalence": {
+      "title": "Equivalence (TOST)",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "A mean test answers \"Is there a difference?\". To find out whether two means are practically the same — for example after a supplier change — you need the equivalence test. It uses two one-sided t-tests (TOST, {{ref:schuirmann-1987|Schuirmann 1987}}) to check whether the difference D lies within given limits [L; U]. If both are shown, the difference counts as irrelevantly small: equivalence is demonstrated."
+        },
+        {
+          "type": "definition",
+          "term": "Choosing the limit δ",
+          "content": "The limit δ is a practical decision, not a statistical one: how large may the difference be before it matters to the customer, the process or safety? Set it before collecting data, in the unit of the data (e.g. ±0.1 mm). Choosing δ after looking at the data tailors the result. The default is the symmetric limit ±δ; separate limits L and U are possible."
+        },
+        {
+          "type": "definition",
+          "term": "Why p ≥ α is no proof",
+          "content": "A non-significant mean test only shows that the data do not prove a difference — with a small n or large scatter that holds for large differences too. Scenarios such as the shift comparison by ANOVA ({{ref:melzer-2019|Melzer 2019, p. 91}}) or the re-inspection case ({{ref:melzer-2019|Melzer 2019, ch. 13.4}}) are typical situations where \"not significant\" is hastily read as \"the same\". The equivalence test reverses the burden of proof: it requires the data to rule out large differences."
+        },
+        {
+          "type": "definition",
+          "term": "Reading the plot",
+          "content": "The bar shows the confidence interval of the difference, the shaded band the limits, the line at 0 equality. If the bar lies completely inside the band, equivalence is shown. If it reaches past a limit, equivalence is not shown — that does not mean \"different\", only that the data cannot rule out differences beyond the limit. More data or less scatter shortens the bar."
+        },
+        {
+          "type": "definition",
+          "term": "90 % interval and the Minitab line",
+          "content": "At α = 5 % the interval of the equivalence test is a 90 % interval (1 − 2α): two one-sided tests of 5 % each correspond exactly to it. By default Minitab shows a different interval that always includes 0 ({{ref:minitab-equivalence-methods|Minitab: Methods and Formulas}}); the module lists it as an extra line so results can be compared. The decision does not change."
+        },
+        {
+          "type": "definition",
+          "term": "Approximation notice",
+          "content": "The test assumes approximately normal data. If normality is rejected and a sample is smaller than n = 20, the t-based result is only an approximation; the module says so. There is no nonparametric equivalence test."
+        },
+        {
+          "type": "definition",
+          "term": "One-sided hypotheses",
+          "content": "Besides equivalence (L < D < U) you can test \"D greater than L\" (not worse, non-inferiority) and \"D less than U\"; then only the respective limit counts. Equivalence is available for one sample (against a target), two samples (test minus reference) and paired data, not for k groups."
+        }
+      ]
+    },
     "pitfalls": {
       "title": "Pitfalls",
       "blocks": [
