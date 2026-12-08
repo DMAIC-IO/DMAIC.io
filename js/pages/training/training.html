@@ -470,6 +470,41 @@
               </table>
             </div>
           </template>
+          <template x-if="isWidget(b, 'fit-plot')">
+            <div class="training-fit" x-data="trainingFitPlot" x-init="setup($el, b.params, lessonApi())" :data-ss-total="ssTotalAttr()" :data-ss-reg="ssRegAttr()" :data-ss-error="ssErrorAttr()" :data-r2="r2Attr()" :data-r2-reverse="r2ReverseAttr()" :data-s="sAttr()" :data-band-count="bandCountAttr()" :data-preset="preset" :data-line-mode="lineMode" :data-with-line="withLineAttr()" :data-window="windowAttr()" :data-selected="selectedAttr()">
+              <div class="training-fit__controls">
+                <div class="training-fit__stepper" role="group" x-show="showStepper()">
+                  <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" data-fit-action="prev-point" data-help-key="training.course.fit.help.prevPoint" @click="prevPoint()" x-text="label('prevPoint')"></button>
+                  <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" data-fit-action="next-point" data-help-key="training.course.fit.help.nextPoint" @click="nextPoint()" x-text="label('nextPoint')"></button>
+                  <span class="training-fit__point" aria-live="polite" x-text="pointText()"></span>
+                </div>
+                <div class="training-fit__stepper" role="group" x-show="isLine('pivot')">
+                  <span class="context-help-anchor--overlay" data-help-key="training.course.fit.help.slopeLabel" x-text="label('slopeLabel')"></span>
+                  <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" data-fit-action="slope-down" data-help-key="training.course.fit.help.slopeDown" @click="stepSlope(-0.01)" x-text="label('slopeDown')"></button>
+                  <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" data-fit-action="slope-up" data-help-key="training.course.fit.help.slopeUp" @click="stepSlope(0.01)" x-text="label('slopeUp')"></button>
+                </div>
+                <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" x-show="hasOpt('withLine')" data-fit-action="with-line" data-help-key="training.course.fit.help.withLine" :aria-pressed="withLineOn ? 'true' : 'false'" @click="toggleWithLine()" x-text="label('withLine')"></button>
+                <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" x-show="hasOpt('totalSquares') || hasOpt('residualSquares')" data-fit-action="all-squares" data-help-key="training.course.fit.help.allSquares" :aria-pressed="allSquares ? 'true' : 'false'" @click="toggleAllSquares()" x-text="label('allSquares')"></button>
+                <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" x-show="hasOpt('reverseLine')" data-fit-action="reverse" data-help-key="training.course.fit.help.reverse" :aria-pressed="reverseOn ? 'true' : 'false'" @click="toggleReverse()" x-text="label('reverse')"></button>
+                <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" x-show="hasOpt('band')" data-fit-action="band" data-help-key="training.course.fit.help.band" :aria-pressed="bandOn ? 'true' : 'false'" @click="toggleBand()" x-text="label('band')"></button>
+                <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" x-show="hasWindow()" data-fit-action="window" data-help-key="training.course.fit.help.window" :aria-pressed="windowOn ? 'true' : 'false'" @click="toggleWindow()" x-text="windowLabel()"></button>
+              </div>
+              <div class="training-fit__field" x-show="showPresets()">
+                <span class="context-help-anchor--overlay" data-help-key="training.course.fit.help.presets" x-text="label('presets')"></span>
+                <div class="btn-group" role="radiogroup">
+                  <template x-for="pid in presetChoices" :key="pid">
+                    <button type="button" role="radio" class="btn--segment" :data-preset-choice="pid" :aria-checked="isPreset(pid) ? 'true' : 'false'" @click="setPreset(pid)" x-text="presetLabel(pid)"></button>
+                  </template>
+                </div>
+              </div>
+              <div class="training-fit__chart"></div>
+              <table class="training-values__stats training-fit__stats">
+                <template x-for="row in rows()" :key="row.key">
+                  <tr><th><span class="context-help-anchor--overlay" :data-help-key="rowHelpKey(row.key)" x-effect="renderLabel($el, row.label)"></span></th><td :data-stat="row.key" x-text="cell(row.key)"></td></tr>
+                </template>
+              </table>
+            </div>
+          </template>
           <template x-if="isType(b, 'quiz')">
             <div class="training-quiz" :data-quiz-id="b.id" x-data="trainingQuiz" x-init="setup(b, lessonApi())">
               <p class="training-quiz__question" x-effect="renderInline($el, b.question)"></p>
