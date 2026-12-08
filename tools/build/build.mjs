@@ -11,9 +11,9 @@
  */
 import { build as esbuild } from 'esbuild';
 import { spawn } from 'node:child_process';
-import { readFileSync, writeFileSync, unlinkSync, existsSync, mkdirSync, renameSync, readdirSync, statSync, watch } from 'node:fs';
+import { readFileSync, writeFileSync, unlinkSync, existsSync, mkdirSync, renameSync, readdirSync, realpathSync, statSync, watch } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
-import { join, dirname, resolve, sep } from 'node:path';
+import { join, dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { renderIndexHtml } from '../build-templates/build.mjs';
@@ -29,12 +29,13 @@ import { collectGlossaryData, renderGlossaryDataModule } from './glossary-data.m
 import { collectLicenseData, renderLicenseDataModule, renderLicenseText } from '../license-report/license-report.mjs';
 import { writeModuleTemplates, writeModuleStyles, linkedModuleCss, collectModuleResources, buildModuleResourcesBlock, moduleResourceUrls } from './module-assets.mjs';
 import {
-  renderCatalogModule, collectExampleCatalog, collectCatalogTexts, renderCatalogTexts, catalogConflicts, moduleOrderDiff, readLegacyIds, CATALOG_LANGS,
+  renderCatalogModule, collectExampleCatalog, collectCatalogTexts, renderCatalogTexts, catalogConflicts, moduleOrderDiff, readLegacyIds, withAdditionalModules, CATALOG_LANGS,
 } from './catalog.mjs';
 import { validateValue } from './json-schemas.mjs';
 import { collectPrecache, precacheVersion, bundleServiceWorker } from './service-worker.mjs';
 
 export const APP_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const DEFAULT_ENTRY = 'js/app.js';
 
 /** Throw if bundled output would violate the strict CSP (no eval / new Function). */
 export function assertEvalFree(code) {
@@ -158,15 +159,15 @@ export function moduleEntryPoints(appDir, id) {
 /**
  * esbuild options for the app bundle — shared by build, check and tests.
  * @param {string} [appDir]
- * @param {{ converted?: readonly string[] }} [opts]
+ * @param {{ converted?: readonly string[], entry?: string }} [opts]
  */
-export function jsBuildOptions(appDir = APP_DIR, { converted = CONVERTED_MODULES } = {}) {
+export function jsBuildOptions(appDir = APP_DIR, { converted = CONVERTED_MODULES, entry = DEFAULT_ENTRY } = {}) {
   return {
     absWorkingDir: appDir,
     // Der App-Einstieg heißt bei esbuild app-<HASH>.min.js (entryNames gilt
     // für alle Einstiege); bundleJs benennt ihn in app.min.js um.
     entryPoints: [
-      { in: join(appDir, 'js', 'app.js'), out: 'app' },
+      { in: join(appDir, entry), out: 'app' },
       ...converted.flatMap((id) => moduleEntryPoints(appDir, id)),
     ],
     bundle: true,
@@ -240,17 +241,18 @@ export function staticClosure(metafile, entryOut = 'js/app.min.js') {
 }
 
 /**
- * Bundle js/app.js into js/app.min.js plus js/chunks/*.min.js.
+ * Bundle the app entry into js/app.min.js plus js/chunks/*.min.js.
  * Every JS output is checked eval-free. With write:true new files are written
  * first and stale chunks removed afterwards, so the chunk set on disk is never
  * incomplete (a watcher-triggered rebuild during a test run).
  * @param {string} appDir
- * @param {{ write?: boolean, converted?: readonly string[] }} opts  write:false → in-memory only, no file written
+ * @param {{ write?: boolean, writeOutput?: typeof writeOutputAtomic, converted?: readonly string[], entry?: string }} opts
+ *   write:false → in-memory only, no file written
  * @returns {Promise<{ outfile: string, code: string, chunks: string[], metafile: object, outputFiles: object[] }>}
  */
-export async function bundleJs(appDir = APP_DIR, { write = true, writeOutput = writeOutputAtomic, converted = CONVERTED_MODULES } = {}) {
+export async function bundleJs(appDir = APP_DIR, { write = true, writeOutput = writeOutputAtomic, converted = CONVERTED_MODULES, entry } = {}) {
   const outfile = join(appDir, 'js', 'app.min.js');
-  const result = renameAppEntry(await esbuild(jsBuildOptions(appDir, { converted })), appDir);
+  const result = renameAppEntry(await esbuild(jsBuildOptions(appDir, { converted, entry })), appDir);
   const chunkDir = join(appDir, 'js', 'chunks');
   const chunks = [];
   let code = '';
@@ -330,6 +332,22 @@ export function writeFileAtomicSync(path, text) {
   }
 }
 
+/** A source must resolve to a file inside the build tree, also through symlinks. */
+function assertSourceFile(appDir, path, kind) {
+  const inside = (root, file) => {
+    const rel = relative(root, file);
+    return rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel);
+  };
+  if (typeof path === 'string' && path && !isAbsolute(path)) {
+    const file = resolve(appDir, path);
+    if (inside(appDir, file) && existsSync(file)) {
+      const actual = realpathSync(file);
+      if (inside(realpathSync(appDir), actual) && statSync(actual).isFile()) return;
+    }
+  }
+  throw new Error(`invalid build ${kind}: ${path}`);
+}
+
 /**
  * Full build orchestrator.
  *
@@ -345,13 +363,29 @@ export function writeFileAtomicSync(path, text) {
  * In check mode (check:true): regenerates the git-ignored index.html, and compares
  * the build artifacts (app.min.js, js/chunks/*.min.js, app.min.css, generated modules)
  * without writing them; returns the list of stale committed artifacts.
- * Returns { changed: string[] } — empty array means everything is up to date.
+ * `changed` is empty when there are no stale artifacts. The other fields
+ * describe the resulting catalog, resource manifest and service worker inputs.
  *
  * @param {string} [appDir]
- * @param {{ check?: boolean, converted?: readonly string[] }} [opts]
- * @returns {Promise<{ changed: string[] }>}
+ * @param {{ check?: boolean, converted?: readonly string[], extraModuleIds?: readonly string[],
+ *   entry?: string, extensionSources?: readonly string[] }} [opts]
+ * @returns {Promise<{ changed: string[], moduleIds: string[], moduleResources: ReturnType<typeof collectModuleResources>,
+ *   chunks: string[], precache: string[] }>}
  */
-export async function runBuild(appDir = APP_DIR, { check = false, converted = CONVERTED_MODULES } = {}) {
+export async function runBuild(appDir = APP_DIR, {
+  check = false, converted = CONVERTED_MODULES, extraModuleIds = [], entry, extensionSources = [],
+} = {}) {
+  const legacyIds = await readLegacyIds(appDir);
+  const { allConverted, order } = withAdditionalModules(appDir, legacyIds, converted, extraModuleIds);
+  const problems = [...catalogConflicts(legacyIds, allConverted), ...moduleOrderDiff(legacyIds, allConverted, order)];
+  if (problems.length) throw new Error(problems.join('\n'));
+  const hasAdditionalInputs = extraModuleIds.length || extensionSources.length;
+  // The implicit entry on the standard build can be mirrored through a
+  // symlink by existing consumers. An additional-input build must be staged.
+  if (entry !== undefined || hasAdditionalInputs) {
+    assertSourceFile(appDir, entry === undefined ? DEFAULT_ENTRY : entry, 'entry');
+  }
+  for (const source of extensionSources) assertSourceFile(appDir, source, 'extension source');
   const changed = [];
 
   // 0. templates — die fertige Shell NUR in den Speicher rendern. Geschrieben
@@ -359,7 +393,7 @@ export async function runBuild(appDir = APP_DIR, { check = false, converted = CO
   //    Datei zwischendurch im Dev-Entry-Zustand (Script-Tag auf js/app.js mit
   //    blanken Specifiern) und ein parallel laufender Testlauf sieht eine tote
   //    App-Shell.
-  let html = renderIndexHtml(appDir, { converted });
+  let html = renderIndexHtml(appDir, { converted: allConverted });
 
   // 1. lab-data
   const labData = renderLabDataModule(await collectLabData(appDir));
@@ -375,7 +409,7 @@ export async function runBuild(appDir = APP_DIR, { check = false, converted = CO
   emit(join(appDir, 'js', 'core', 'references-registry.generated.js'), referencesRegistry, check, changed);
 
   // 1b3. agent registry (JSDoc-derived action/field schema per module)
-  const agentData = await collectAgentData(appDir);
+  const agentData = await collectAgentData(appDir, { converted: allConverted });
   const agentRegistry = renderAgentRegistryModule(agentData);
   emit(join(appDir, 'js', 'core', 'agent', 'agent-registry.generated.js'), agentRegistry, check, changed);
 
@@ -412,11 +446,16 @@ export async function runBuild(appDir = APP_DIR, { check = false, converted = CO
   if (widgetSchemas.size > 0) emit(join(appDir, 'js', 'widgets', 'widget-props.types.js'), renderWidgetProps(widgetSchemas), check, changed);
 
   // 1b9. Prüfdateien der Widget-Bindungen auf Getter/computed (je Template der umgestellten Module)
-  for (const id of CONVERTED_MODULES) {
+  for (const id of allConverted) {
     for (const { out, text } of bindingChecks(appDir, id, widgetSchemas)) {
       if (text !== null) emit(out, text, check, changed);
       else if (existsSync(out)) { if (check) changed.push(out); else unlinkSync(out); }
     }
+  }
+
+  if (hasAdditionalInputs) {
+    const { assertAdditionalModules } = await import('./variant-gates.mjs');
+    await assertAdditionalModules(appDir, { ids: extraModuleIds, converted: allConverted, agentData, extensionSources });
   }
 
   // 1c. glossary data (catalog + all terms inlined; no runtime fetch)
@@ -431,17 +470,14 @@ export async function runBuild(appDir = APP_DIR, { check = false, converted = CO
 
   // 1e. Modulkatalog: Registry-Einträge alt + neu,
   //     dazu je Sprache name/description/whenToUse der umgestellten Module.
-  const legacyIds = await readLegacyIds(appDir);
-  const problems = [...catalogConflicts(legacyIds, converted), ...moduleOrderDiff(legacyIds, converted)];
-  if (problems.length) throw new Error(problems.join('\n'));
-  emit(join(appDir, 'js', 'modules', 'catalog.generated.js'), renderCatalogModule(converted, collectExampleCatalog(appDir, converted)), check, changed);
+  emit(join(appDir, 'js', 'modules', 'catalog.generated.js'), renderCatalogModule(allConverted, collectExampleCatalog(appDir, allConverted), order), check, changed);
   for (const lang of CATALOG_LANGS) {
     emit(join(appDir, 'js', 'modules', `catalog.${lang}.json`),
-      renderCatalogTexts(collectCatalogTexts(appDir, converted, lang)), check, changed);
+      renderCatalogTexts(collectCatalogTexts(appDir, allConverted, lang)), check, changed);
   }
 
   // 2. JS bundle (in check mode: in-memory only — compare, do not write)
-  const { code: jsCode, chunks, outputFiles } = await bundleJs(appDir, { write: !check, converted });
+  const { code: jsCode, chunks, outputFiles } = await bundleJs(appDir, { write: !check, converted: allConverted, entry });
   if (check) {
     for (const f of outputFiles) {
       if (!f.path.endsWith('.js')) continue;
@@ -464,7 +500,7 @@ export async function runBuild(appDir = APP_DIR, { check = false, converted = CO
   //    Bundle-Link.
   const indexPath = join(appDir, 'index.html');
   const hrefs = readCssLinks(html);
-  const linked = linkedModuleCss(hrefs, converted);
+  const linked = linkedModuleCss(hrefs, allConverted);
   if (linked.length) throw new Error(linked.join('\n'));
   const minCssPath = join(appDir, 'css', 'app.min.css');
   let cssCode;
@@ -474,10 +510,10 @@ export async function runBuild(appDir = APP_DIR, { check = false, converted = CO
 
   // 3b. Templates je umgestelltem Modul (js/chunks/templates/, gitignored —
   //     immer geschrieben, auch im Prüfmodus, nie in changed[]).
-  const moduleTemplates = writeModuleTemplates(appDir, converted);
+  const moduleTemplates = writeModuleTemplates(appDir, allConverted);
 
   // 3c. CSS je umgestelltem Modul (js/chunks/styles/, gitignored).
-  const moduleStyles = await writeModuleStyles(appDir, converted);
+  const moduleStyles = await writeModuleStyles(appDir, allConverted);
 
   // 4. index rewrite with content hashes — always write (index.html is git-ignored).
   //    index.html is NOT a committed artifact; it is never added to changed[].
@@ -487,7 +523,7 @@ export async function runBuild(appDir = APP_DIR, { check = false, converted = CO
   // i18n.js holt beide mit demselben ?v=.
   const i18nHash = hash8(['i18n/de.json', 'i18n/en.json', 'js/modules/catalog.de.json', 'js/modules/catalog.en.json']
     .map((rel) => readFileSync(join(appDir, ...rel.split('/')), 'utf8')).join(''));
-  const moduleResources = collectModuleResources(appDir, converted, { templates: moduleTemplates, styles: moduleStyles });
+  const moduleResources = collectModuleResources(appDir, allConverted, { templates: moduleTemplates, styles: moduleStyles });
   // Die Liste ist keine Datei und trägt kein $schema — geprüft wird das Build-Ergebnis.
   const resourcesCheck = validateValue(moduleResources, 'module-resources');
   if (!resourcesCheck.ok) throw new Error(resourcesCheck.errors.map((e) => `module-resources: ${e}`).join('\n'));
@@ -513,7 +549,7 @@ export async function runBuild(appDir = APP_DIR, { check = false, converted = CO
   assertEvalFree(swCode);
   writeFileAtomicSync(join(appDir, 'sw.js'), swCode);
 
-  return { changed };
+  return { changed, moduleIds: order, moduleResources, chunks, precache };
 }
 
 /** Outputs of runBuild — changes to them must never retrigger the watcher. */
