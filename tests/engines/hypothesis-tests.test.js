@@ -207,7 +207,7 @@ suite('Hypothesis — Mean equivalence (fixture validation)', () => {
     const ok = { kind: 'two', data1: EQT_A, data2: EQT_B, lower: -1, upper: 1, hypothesis: 'interval', alpha: 0.05 };
     for (const bad of [{ hypothesis: 'both' }, { kind: 'three' }, { alpha: 0 }, { alpha: -0.1 }, { alpha: 0.5 }]) {
       let threw = false;
-      try { meanEquivalenceTest({ ...ok, ...bad }); } catch (e) { threw = true; }
+      try { meanEquivalenceTest({ ...ok, ...bad }); } catch { threw = true; }
       if (!threw) throw new Error(`expected an error for ${JSON.stringify(bad)}`);
     }
   });
