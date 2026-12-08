@@ -16,6 +16,7 @@ import { mount as mountScatterChart } from './scatter-chart/mount.js';
 import { mount as mountBarChart } from './bar-chart/mount.js';
 import { mount as mountMosaicChart } from './mosaic-chart/mount.js';
 import { mount as mountRunChart } from './run-chart/mount.js';
+import { mount as mountIntervalStackChart } from './interval-stack-chart/mount.js';
 import { mount as mountParetoChart } from './pareto-chart/mount.js';
 import { mount as mountBoxplotChart } from './boxplot-chart/mount.js';
 import { mount as mountIndividualValuePlotChart } from './individual-value-plot-chart/mount.js';
@@ -48,6 +49,7 @@ export const WIDGETS = Object.freeze({
   'bar-chart': { schema: WIDGET_SCHEMAS['bar-chart'], mount: mountBarChart },
   'mosaic-chart': { schema: WIDGET_SCHEMAS['mosaic-chart'], mount: mountMosaicChart },
   'run-chart': { schema: WIDGET_SCHEMAS['run-chart'], mount: mountRunChart },
+  'interval-stack-chart': { schema: WIDGET_SCHEMAS['interval-stack-chart'], mount: mountIntervalStackChart },
   'pareto-chart': { schema: WIDGET_SCHEMAS['pareto-chart'], mount: mountParetoChart },
   'boxplot-chart': { schema: WIDGET_SCHEMAS['boxplot-chart'], mount: mountBoxplotChart },
   'individual-value-plot-chart': { schema: WIDGET_SCHEMAS['individual-value-plot-chart'], mount: mountIndividualValuePlotChart },

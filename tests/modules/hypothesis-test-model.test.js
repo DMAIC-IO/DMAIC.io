@@ -37,16 +37,16 @@ suite('hypothesis-test Model', () => {
       targetValue: '', targetType: 'variance', colRef1: null, colRef2: null, colRefsK: [], equalVariances: false,
       equivHypothesis: 'interval', equivSymmetric: true, equivDelta: null, equivLower: null, equivUpper: null,
       exampleWorksheetId: null,
-      residFittedChart: {}, residProbChart: {}, residHistChart: {}, residOrderChart: {},
+      residFittedChart: {}, residProbChart: {}, residHistChart: {}, residOrderChart: {}, equivChart: {},
     });
     assertEqual(m.hasContent(), false);
   });
 
   test('gespeicherter Stand ohne Diagramm-Schlüssel lädt unverändert; Diagrammeinstellungen sind kein Inhalt', () => {
     const saved = new State({ cycle: 'dmaic' }).toJSON();
-    for (const k of ['residFittedChart', 'residProbChart', 'residHistChart', 'residOrderChart']) delete saved[k];
+    for (const k of ['residFittedChart', 'residProbChart', 'residHistChart', 'residOrderChart', 'equivChart']) delete saved[k];
     const old = State.fromJSON(saved);
-    for (const k of ['residFittedChart', 'residProbChart', 'residHistChart', 'residOrderChart']) assertDeepEqual(old.toJSON()[k], {});
+    for (const k of ['residFittedChart', 'residProbChart', 'residHistChart', 'residOrderChart', 'equivChart']) assertDeepEqual(old.toJSON()[k], {});
     const edited = State.fromJSON({ ...old.toJSON(), residHistChart: { title: 'X' } });
     assertEqual(edited.residHistChart.title, 'X');
     assertEqual(edited.hasContent(), false);

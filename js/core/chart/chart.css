@@ -1290,6 +1290,19 @@ button.dmike-chart-ed-section-title:focus-visible {
   stroke-dasharray: 4 3;
 }
 
+/* Band (e.g. equivalence region) behind the rows, and the point mark on a segment. */
+.chart-interval__band {
+  fill: var(--color-success);
+  fill-opacity: 0.12;
+  stroke: none;
+}
+
+.chart-interval__marker {
+  stroke: var(--color-text-primary);
+  stroke-width: 2;
+  stroke-linecap: butt;
+}
+
 .chart-interval__tick { stroke: var(--color-text-tertiary); }
 
 .chart-interval__tick-label {

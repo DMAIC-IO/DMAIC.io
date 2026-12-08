@@ -12,6 +12,7 @@ import { readColumn, columnLabel, numericValues } from '../../../core/source-col
 import histogramChart from '../../../widgets/histogram-chart/schema.js';
 import probabilityPlotChart from '../../../widgets/probability-plot-chart/schema.js';
 import scatterChart from '../../../widgets/scatter-chart/schema.js';
+import intervalStackChart from '../../../widgets/interval-stack-chart/schema.js';
 
 /** @type {readonly ('variance'|'mean'|'equivalence')[]} */
 export const CATEGORIES = Object.freeze(['variance', 'mean', 'equivalence']);
@@ -57,6 +58,7 @@ export const State = defineModel({
     residProbChart: probabilityPlotChart.edits(),
     residHistChart: histogramChart.edits(),
     residOrderChart: scatterChart.edits(),
+    equivChart: intervalStackChart.edits(),
   },
   derived: {
     /**

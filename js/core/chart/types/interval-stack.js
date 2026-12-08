@@ -16,7 +16,8 @@
  *   {
  *     xDomain: [lo, hi], xLabel: string,
  *     reference: { value: number, label: string },
- *     rows: [{ segments: [{ lo, hi, hit: boolean, kind?: string }] }],
+ *     band?: { lo: number|null, hi: number|null },  // shaded rect behind the rows; null = plot edge
+ *     rows: [{ segments: [{ lo, hi, hit: boolean, kind?: string, mark?: number }] }],  // mark: tick at x
  *     capacity?: number,                 // row slots reserved (default rows.length)
  *     legend?: [{ kind: string, label: string }],
  *   }
@@ -89,6 +90,15 @@ export default class IntervalStackChart extends ChartBase {
       }, svg);
     });
 
+    // ── Band behind the rows; a null side runs to the plot edge ──
+    if (cfg.band) {
+      const bx0 = Number.isFinite(cfg.band.lo) ? xPos(cfg.band.lo) : pa.x;
+      const bx1 = Number.isFinite(cfg.band.hi) ? xPos(cfg.band.hi) : pa.x + pa.w;
+      svgEl('rect', {
+        class: 'chart-interval__band', x: Math.min(bx0, bx1), y: pa.y, width: Math.abs(bx1 - bx0), height: pa.h,
+      }, plotGroup);
+    }
+
     // ── Rows: newest on top, one line per segment within the row ──
     const rows = cfg.rows || [];
     const slots = Math.max(cfg.capacity || 0, rows.length, 1);
@@ -105,6 +115,13 @@ export default class IntervalStackChart extends ChartBase {
         svgEl('line', {
           class: cls.join(' '), x1: xPos(seg.lo), y1: y, x2: xPos(seg.hi), y2: y, 'stroke-width': width,
         }, plotGroup);
+        if (Number.isFinite(seg.mark)) {
+          const mx = xPos(seg.mark);
+          const half = Math.max(3, Math.min(8, slotH * 0.3));
+          svgEl('line', {
+            class: 'chart-interval__marker', x1: mx, y1: y - half, x2: mx, y2: y + half,
+          }, plotGroup);
+        }
       });
     });
 

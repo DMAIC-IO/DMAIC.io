@@ -14,6 +14,7 @@ import scatterChart from './scatter-chart/schema.js';
 import barChart from './bar-chart/schema.js';
 import mosaicChart from './mosaic-chart/schema.js';
 import runChart from './run-chart/schema.js';
+import intervalStackChart from './interval-stack-chart/schema.js';
 import paretoChart from './pareto-chart/schema.js';
 import boxplotChart from './boxplot-chart/schema.js';
 import individualValuePlotChart from './individual-value-plot-chart/schema.js';
@@ -46,6 +47,7 @@ export const WIDGET_SCHEMAS = Object.freeze({
   'bar-chart': barChart,
   'mosaic-chart': mosaicChart,
   'run-chart': runChart,
+  'interval-stack-chart': intervalStackChart,
   'pareto-chart': paretoChart,
   'boxplot-chart': boxplotChart,
   'individual-value-plot-chart': individualValuePlotChart,

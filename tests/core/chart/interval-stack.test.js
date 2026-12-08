@@ -109,3 +109,43 @@ suite('Interval-stack type — structure', () => {
     chart.destroy(); host.remove();
   });
 });
+
+suite('Interval-stack type — band and marker', () => {
+  const row = () => ({ segments: [{ lo: 499, hi: 501, hit: true }] });
+
+  test('without band/mark nothing extra is drawn and the element count is unchanged', () => {
+    const base = mount(fixtureConfig([row(), row()]));
+    assertEqual(base.svg.querySelectorAll('.chart-interval__band').length, 0);
+    assertEqual(base.svg.querySelectorAll('.chart-interval__marker').length, 0);
+    const withNull = mount(fixtureConfig([row(), row()], { band: null }));
+    assertEqual(withNull.svg.querySelectorAll('*').length, base.svg.querySelectorAll('*').length);
+    base.chart.destroy(); base.host.remove(); withNull.chart.destroy(); withNull.host.remove();
+  });
+
+  test('band lo…hi is one rect on the local scale, drawn before the rows', () => {
+    const { chart, host, svg } = mount(fixtureConfig([row()], { band: { lo: 497, hi: 503 } }));
+    const bands = svg.querySelectorAll('.chart-interval__band');
+    assertEqual(bands.length, 1);
+    const pa = chart._plotArea;
+    const b = bands[0];
+    assertTrue(Math.abs(num(b, 'x') - (pa.x + (3 / 12) * pa.w)) < 0.5, 'x at lo');
+    assertTrue(Math.abs(num(b, 'width') - (6 / 12) * pa.w) < 0.5, 'width lo..hi');
+    assertTrue(!!(b.compareDocumentPosition(segments(svg)[0]) & Node.DOCUMENT_POSITION_FOLLOWING), 'band precedes the rows');
+    chart.destroy(); host.remove();
+  });
+
+  test('a null side extends to the plot edge', () => {
+    const { chart, host, svg } = mount(fixtureConfig([row()], { band: { lo: 500, hi: null } }));
+    const b = svg.querySelector('.chart-interval__band');
+    const pa = chart._plotArea;
+    assertTrue(Math.abs(num(b, 'x') + num(b, 'width') - (pa.x + pa.w)) < 0.5, 'right edge');
+    chart.destroy(); host.remove();
+  });
+
+  test('a segment with mark draws one marker', () => {
+    const r = { segments: [{ lo: 499, hi: 501, hit: true, mark: 500.2 }] };
+    const { chart, host, svg } = mount(fixtureConfig([r, row()]));
+    assertEqual(svg.querySelectorAll('.chart-interval__marker').length, 1);
+    chart.destroy(); host.remove();
+  });
+});

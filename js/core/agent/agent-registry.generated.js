@@ -7608,8 +7608,13 @@ export const AGENT_REGISTRY = {
             "help": "nur gepaart: Paare und verworfene Zeilen",
             "optional": true
           },
+          "offerEquivalence": {
+            "type": "boolean",
+            "help": "μ-Test zweiseitig ohne Abweichung: Hinweis auf den Äquivalenztest",
+            "optional": true
+          },
           "reason": {
-            "type": "'columns'|'min3'|'target'|'paired'|'noVariation'|'notComputable'",
+            "type": "'columns'|'min3'|'target'|'bounds'|'alpha'|'paired'|'noVariation'|'notComputable'",
             "help": "",
             "optional": true
           },
@@ -7627,7 +7632,8 @@ export const AGENT_REGISTRY = {
       "residFittedChart",
       "residProbChart",
       "residHistChart",
-      "residOrderChart"
+      "residOrderChart",
+      "equivChart"
     ],
     "settable": [
       "category",
