@@ -36,14 +36,19 @@ export function initModuleHelp(
   const scenarioConfirmDialog = buildScenarioConfirmDialog({ i18n, eventBus });
   scenarioConfirmDialog.prewarm?.();
 
-  const _activeContext = async () => {
-    const info = workspace.getActiveModuleInfo();
-    if (!info) {
-      return {
-        info: null, hasHelp: false, examples: [], canLoadExample: false, glossary: [], scenarios: [], videos: [],
-      };
-    }
-    const hasHelp = typeof info.instance?.help === 'function';
+  const activeScope = () => ({
+    info: workspace.getActiveModuleInfo(),
+    projectId: stateManager?.getActiveProjectId?.(),
+  });
+  const stillInScope = ({ info, projectId }) => {
+    const current = activeScope();
+    return current.projectId === projectId && current.info?.instance === info?.instance
+      && current.info?.instanceId === info?.instanceId && current.info?.moduleId === info?.moduleId;
+  };
+  // Detect leaving a context and returning while an example is in flight.
+  let contextRevision = 0;
+
+  const moduleResources = async (info) => {
     const examples = examplesRegistry?.hasExamples(info.moduleId) ? await examplesRegistry.getForModule(info.moduleId) : [];
     const canLoadExample = typeof info.instance?.loadExample === 'function';
     const glossary = glossaryRegistry ? glossaryRegistry.getForModule(info.moduleId) : [];
@@ -61,7 +66,7 @@ export function initModuleHelp(
       description: s.description?.[i18n.getLanguage()] || s.description?.en || '',
     }));
 
-    return { info, hasHelp, examples, canLoadExample, glossary, scenarios, videos };
+    return { examples, canLoadExample, glossary, scenarios, videos };
   };
 
   // The button is ALWAYS visible: glossary (full catalog) is always available
@@ -70,19 +75,24 @@ export function initModuleHelp(
   // the icon's slot stable instead.
   btn.style.display = '';
 
-  const loadExampleAndApply = async (exampleId) => {
-    const { info, canLoadExample } = await _activeContext();
-    if (!info || !canLoadExample || !examplesRegistry) return;
+  const loadExampleAndApply = async (exampleId, scope) => {
+    if (!stillInScope(scope)) return;
+    const { info } = scope;
+    const revision = contextRevision;
+    const current = () => contextRevision === revision && stillInScope(scope);
 
     try {
       const payload = await examplesRegistry.load(exampleId);
+      if (!current()) return;
       await info.instance.loadExample(payload);
+      if (!current()) return;
       const title = payload.meta?.title?.[i18n.getLanguage()] || payload.meta?.title?.en || exampleId;
       if (typeof workspace.notify === 'function') {
         // Workspace doesn't expose notify directly; emit a simple event instead.
       }
       eventBus?.emit?.('example:loaded', { moduleId: info.moduleId, exampleId, title });
     } catch (err) {
+      if (!current()) return;
       console.error('[ModuleHelp] Failed to load example', exampleId, err);
       eventBus?.emit?.('example:loadFailed', { exampleId, error: err.message });
     }
@@ -207,10 +217,6 @@ export function initModuleHelp(
     populateGen++;
     helpPanel.setBusy(false);
   };
-  eventBus.on('overlay:opened', (id, source) => {
-    if (id !== 'help-panel' || source?.fromSidebarExtension) cancelPopulate();
-  });
-
   // Populate the panel for the CURRENT active module. Shared by the button
   // click and the module-switch subscription so both render identical content.
   // `preferredTab` (optional) keeps the user on their current tab across a
@@ -220,58 +226,71 @@ export function initModuleHelp(
   // closed starts a new one. After every `await` a superseded call stops —
   // otherwise the handbook, arriving late, re-opened the panel over the
   // dashboard (or after the user had closed it) and re-lit the button.
-  // The panel is `aria-busy` until the latest call is through.
-  async function populatePanel(preferredTab) {
+  // A background population only changes built-in content on a visible panel.
+  async function populatePanel(preferredTab, { background = false } = {}) {
     const gen = ++populateGen;
-    helpPanel.setBusy(true);
+    const scope = activeScope();
+    const superseded = () => gen !== populateGen || !stillInScope(scope) || (background && !helpPanel.isVisible());
+    helpPanel.setBusy(!background);
     try {
-      await fillPanel(preferredTab, () => gen !== populateGen);
+      await fillPanel(scope, { preferredTab, background }, superseded);
+    } catch (err) {
+      if (superseded()) return;
+      if (!background) throw err;
+      console.error('[ModuleHelp] Failed to prepare built-in tabs:', err);
+      helpPanel.setHelpNode(h('p', { style: 'color:var(--color-error)' }, i18n.t('moduleHelp.loadError')));
     } finally {
       if (gen === populateGen) helpPanel.setBusy(false);
     }
   }
 
   /**
-   * @param {string|undefined} preferredTab
+   * @param {ReturnType<typeof activeScope>} scope
+   * @param {{preferredTab: string|undefined, background: boolean}} options
    * @param {() => boolean} superseded  whether a newer call has taken over
    */
-  async function fillPanel(preferredTab, superseded) {
-    const { info, hasHelp, examples, canLoadExample, glossary, scenarios, videos } = await _activeContext();
-    if (superseded()) return;
-    const references = info?.instance?.references ? await info.instance.references() : [];
-    if (superseded()) return;
-    const tabPref = preferredTab ? { preferredTab } : {};
-
+  async function fillPanel(scope, { preferredTab, background }, superseded) {
+    const { info } = scope;
+    const options = { glossaryGet, preferredTab, keepExtension: background };
     if (!info) {
       // No active module: still offer the glossary tab (full catalog via
       // search), so the panel always has content.
       helpPanel.showWithTabs(i18n.t('moduleHelp.title'), {
         helpNode: h('p', { style: 'color:var(--color-text-secondary)' }, i18n.t('moduleHelp.noActiveModule')),
-        glossary: [],
-        glossaryGet,
-        videos: [],
-        ...tabPref,
+        ...options,
       });
       return;
     }
 
     // Loading placeholder for help tab.
-    const helpPlaceholder = hasHelp
+    const hasHelp = typeof info.instance?.help === 'function';
+    const helpPlaceholder = () => hasHelp
       ? h('p', null, i18n.t('moduleHelp.loading'))
       : h('p', { style: 'color:var(--color-text-secondary)' }, i18n.t('moduleHelp.notAvailable'));
 
-    helpPanel.showWithTabs(i18n.t(`modules.${info.moduleId}.name`), {
-      helpNode: helpPlaceholder,
+    const title = i18n.t(`modules.${info.moduleId}.name`);
+    // Drop old handbook/example DOM before any await. The current Help and
+    // Glossary tabs are usable while this module's other resources arrive.
+    if (background) helpPanel.showWithTabs(title, { ...options, helpNode: helpPlaceholder() });
+
+    const { examples, canLoadExample, glossary, scenarios, videos } = await moduleResources(info);
+    if (superseded()) return;
+    const references = info.instance?.references ? await info.instance.references() : [];
+    if (superseded()) return;
+
+    helpPanel.showWithTabs(title, {
+      ...options,
+      helpNode: helpPlaceholder(),
       examples: canLoadExample ? examples : [],
-      onLoadExample: loadExampleAndApply,
+      onLoadExample: canLoadExample && examplesRegistry ? (id) => {
+        if (examples.some(example => example.id === id)) return loadExampleAndApply(id, scope);
+      } : null,
       scenarios: canLoadExample ? scenarios : [],
       onLoadScenario: loadScenarioAndApply,
       glossary,
-      glossaryGet,
       references,
       videos,
       videosModuleId: info.moduleId,
-      ...tabPref,
     });
 
     if (!hasHelp) return;
@@ -288,6 +307,17 @@ export function initModuleHelp(
     }
   }
 
+  const ownsPanel = () => helpPanel.isVisible() && !helpPanel.isExtensionActive();
+  const prepareBuiltIns = () => populatePanel(undefined, { background: true });
+
+  eventBus.on('overlay:opened', (id, source) => {
+    if (id !== 'help-panel') cancelPopulate();
+    else if (source?.fromSidebarExtension) {
+      cancelPopulate();
+      prepareBuiltIns();
+    }
+  });
+
   // Inline `{{ref:id}}` citations inside the handbook jump into the
   // references tab. Delegated on the panel so it survives every re-render.
   const helpPanelEl = document.getElementById('help-panel');
@@ -302,9 +332,7 @@ export function initModuleHelp(
     // Toggle closed only when this panel is already open on one of its own
     // tabs (help / examples / glossary). The standalone glossary button has
     // been removed — all three tabs belong to this single sidebar button.
-    const tab = helpPanel.getActiveTab?.();
-    const ownsPanel = helpPanel.isVisible() && (tab === 'help' || tab === 'examples' || tab === 'references' || tab === 'glossary' || tab === 'videos');
-    if (ownsPanel) {
+    if (ownsPanel()) {
       cancelPopulate();
       helpPanel.hide();
       btn.classList.remove('btn--active');
@@ -323,10 +351,10 @@ export function initModuleHelp(
   // so help / examples / glossary always reflect the active module. The same
   // while the panel is still opening: it would show the previous module.
   eventBus.on('module:activated', () => {
-    const tab = helpPanel.getActiveTab?.();
-    const ownsPanel = helpPanel.isVisible() && (tab === 'help' || tab === 'examples' || tab === 'references' || tab === 'glossary' || tab === 'videos');
-    if (ownsPanel) populatePanel(tab);
+    contextRevision++;
+    if (ownsPanel()) populatePanel(helpPanel.getActiveTab());
     else if (helpPanel.isBusy()) populatePanel();
+    else if (helpPanel.isExtensionActive()) prepareBuiltIns();
   });
 
   // A phase with no modules has no active module either — closing the last
@@ -335,12 +363,22 @@ export function initModuleHelp(
   // "no active module" placeholder that nobody asked to see, so the panel
   // closes and the button gives up its active state with it.
   eventBus.on('module:deactivated', () => {
-    const tab = helpPanel.getActiveTab?.();
-    const ownsPanel = helpPanel.isVisible() && (tab === 'help' || tab === 'examples' || tab === 'references' || tab === 'glossary' || tab === 'videos');
-    if (!ownsPanel && !helpPanel.isBusy()) return;
+    contextRevision++;
+    if (helpPanel.isExtensionActive()) {
+      prepareBuiltIns();
+      return;
+    }
+    if (!ownsPanel() && !helpPanel.isBusy()) return;
     cancelPopulate();
     helpPanel.hide();
     btn.classList.remove('btn--active');
+  });
+  eventBus.on('project:rehydrated', () => {
+    contextRevision++;
+    if (helpPanel.isExtensionActive()) prepareBuiltIns();
+  });
+  eventBus.on('language:changed', () => {
+    if (helpPanel.isExtensionActive()) prepareBuiltIns();
   });
 
   // Sync button active state with the panel. The help/examples/glossary tabs
@@ -349,9 +387,7 @@ export function initModuleHelp(
   const helpEl = document.getElementById('help-panel');
   if (helpEl) {
     const observer = new MutationObserver(() => {
-      const tab = helpPanel.getActiveTab?.();
-      const ownsPanel = helpPanel.isVisible() && (tab === 'help' || tab === 'examples' || tab === 'references' || tab === 'glossary' || tab === 'videos');
-      btn.classList.toggle('btn--active', ownsPanel);
+      btn.classList.toggle('btn--active', ownsPanel());
       // Closed by any path (its own close button included): a populate still
       // waiting for the handbook must not open it again.
       if (!helpPanel.isVisible()) cancelPopulate();

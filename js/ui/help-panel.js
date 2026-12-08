@@ -230,12 +230,16 @@ export class HelpPanel {
    *                                     ob ein Video über ein Kapitel hereinkommt und der
    *                                     Link dorthin springen muss
    * @param {'help'|'examples'|'references'|'glossary'|'videos'=} opts.preferredTab
+   * @param {boolean} [opts.keepExtension=false] Refresh built-ins without
+   *   changing the title, selection or focus of a visible contribution.
    */
   showWithTabs(title, {
     helpNode, examples, onLoadExample, scenarios, onLoadScenario, glossary, glossaryGet, references, videos,
-    videosModuleId, preferredTab,
+    videosModuleId, preferredTab, keepExtension = false,
   } = {}) {
-    this._setBuiltInTitle(title);
+    const keepSelection = keepExtension && this.isExtensionActive();
+    if (keepSelection) this._builtInTitle = title;
+    else this._setBuiltInTitle(title);
 
     this._hasHelp = Boolean(helpNode);
     if (this._hasHelp) this._content.replaceChildren(helpNode);
@@ -286,6 +290,7 @@ export class HelpPanel {
     else this._videosPane.replaceChildren();
 
     this._updateTabVisibility();
+    if (keepSelection) return;
 
     // Tab selection priority:
     //   1. Current built-in tab is visible and still has content → keep it
@@ -347,6 +352,11 @@ export class HelpPanel {
   /** Currently active tab. @returns {string} */
   getActiveTab() {
     return this._activeTab;
+  }
+
+  /** Whether a visible contribution currently owns the panel. */
+  isExtensionActive() {
+    return this.isVisible() && this._extensions.has(this._activeTab);
   }
 
   /**
