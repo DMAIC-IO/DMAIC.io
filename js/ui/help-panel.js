@@ -4,6 +4,16 @@ import { parseInline } from '../core/markdown-parser.js';
 import { icon } from '../core/icon.js';
 import { renderReferences } from '../core/references-renderer.js';
 import { chapterForModule } from '../core/videos-registry.js';
+import { SIDEBAR_EXTENSION_ACTIVATED, validateExtensionIds } from '../frame/extensions.js';
+import { uid } from '../core/uid.js';
+
+const BUILT_IN_TAB_LABELS = {
+  help: 'moduleHelp.tabHelp',
+  examples: 'moduleHelp.tabExamples',
+  references: 'moduleHelp.tabReferences',
+  glossary: 'moduleHelp.tabGlossary',
+  videos: 'moduleHelp.tabVideos',
+};
 
 /**
  * DMAIC.io — Help Panel (help-panel.js)
@@ -18,8 +28,8 @@ import { chapterForModule } from '../core/videos-registry.js';
  *                      TAB öffnen. Abgespielt wird hier nichts: das Panel ist
  *                      360 px breit, ein Player darin ist unbrauchbar.
  *
- * Backwards-compat: the original `show(title, html)` API still works
- * (it shows the Help tab, hides the other tabs).
+ * The original `show(title, node)` API shows the Help tab and hides other
+ * built-in tabs. Optional sidebar contributions share this tablist.
  */
 
 /**
@@ -38,11 +48,18 @@ export class HelpPanel {
   /**
    * @param {HTMLElement} container
    * @param {import('../core/i18n.js').I18n} i18n
+   * @param {import('../frame/extensions.js').SidebarTab[]} [sidebarTabs]
    */
-  constructor(container, i18n) {
+  constructor(container, i18n, sidebarTabs = []) {
     this._container = container;
     this._i18n = i18n;
-    /** @type {'help'|'examples'|'references'|'glossary'|'videos'} */
+    if (sidebarTabs.length) validateExtensionIds({ sidebarIds: sidebarTabs.map(({ id }) => id) });
+    this._extensions = new Map(sidebarTabs.map(tab => [tab.id, tab]));
+    /** @type {Map<string, import('../frame/extensions.js').SidebarContent>} */
+    this._extensionContents = new Map();
+    /** @type {HTMLElement|null} */
+    this._extensionTrigger = null;
+    this._builtInTitle = '';
     this._activeTab = 'help';
     this._hasHelp = false;
     this._hasExamples = false;
@@ -80,11 +97,27 @@ export class HelpPanel {
 
   render() {
     const t = (k) => this._i18n.t(k);
+    this._builtInTitle = t('moduleHelp.title');
+    const extensionNodes = Array.from(this._extensions.values(), ({ id, label }) => {
+      const tabId = uid();
+      const paneId = uid();
+      return {
+        tab: h('button', {
+          type: 'button', class: 'help-panel__tab', id: tabId, 'data-tab': id,
+          role: 'tab', 'aria-selected': 'false', 'aria-controls': paneId, tabindex: -1,
+        }, label()),
+        pane: h('div', {
+          class: 'help-panel__content', id: paneId, 'data-pane': id,
+          role: 'tabpanel', 'aria-labelledby': tabId, hidden: true,
+        }),
+      };
+    });
+    this._extensionContents.clear();
 
     this._container.className = 'help-panel help-panel--hidden';
     this._container.replaceChildren(
       h('div', { class: 'help-panel__header' },
-        h('span', { class: 'help-panel__title' }, t('moduleHelp.title')),
+        h('span', { class: 'help-panel__title' }, this._builtInTitle),
         h('button', {
           class: 'btn btn--icon btn--ghost',
           id: 'help-close-btn',
@@ -95,23 +128,24 @@ export class HelpPanel {
         h('button', {
           class: 'help-panel__tab help-panel__tab--active',
           'data-tab': 'help', role: 'tab', 'aria-selected': 'true',
-        }, t('moduleHelp.tabHelp')),
+        }, t(BUILT_IN_TAB_LABELS.help)),
         h('button', {
           class: 'help-panel__tab',
           'data-tab': 'examples', role: 'tab', 'aria-selected': 'false',
-        }, t('moduleHelp.tabExamples')),
+        }, t(BUILT_IN_TAB_LABELS.examples)),
         h('button', {
           class: 'help-panel__tab',
           'data-tab': 'references', role: 'tab', 'aria-selected': 'false',
-        }, t('moduleHelp.tabReferences')),
+        }, t(BUILT_IN_TAB_LABELS.references)),
         h('button', {
           class: 'help-panel__tab',
           'data-tab': 'glossary', role: 'tab', 'aria-selected': 'false',
-        }, t('moduleHelp.tabGlossary')),
+        }, t(BUILT_IN_TAB_LABELS.glossary)),
         h('button', {
           class: 'help-panel__tab',
           'data-tab': 'videos', role: 'tab', 'aria-selected': 'false',
-        }, t('moduleHelp.tabVideos')),
+        }, t(BUILT_IN_TAB_LABELS.videos)),
+        ...extensionNodes.map(({ tab }) => tab),
       ),
       h('div', { class: 'help-panel__body' },
         h('div', { class: 'help-panel__content', 'data-pane': 'help', role: 'tabpanel' }),
@@ -119,6 +153,7 @@ export class HelpPanel {
         h('div', { class: 'help-panel__references', 'data-pane': 'references', role: 'tabpanel', hidden: true }),
         h('div', { class: 'help-panel__glossary', 'data-pane': 'glossary', role: 'tabpanel', hidden: true }),
         h('div', { class: 'help-panel__videos', 'data-pane': 'videos', role: 'tabpanel', hidden: true }),
+        ...extensionNodes.map(({ pane }) => pane),
       ),
     );
 
@@ -129,7 +164,10 @@ export class HelpPanel {
     this._videosPane    = this._container.querySelector('[data-pane="videos"]');
     this._titleEl       = this._container.querySelector('.help-panel__title');
 
-    this._container.querySelector('#help-close-btn').addEventListener('click', () => this.hide());
+    this._container.querySelector('#help-close-btn').addEventListener('click', () => this._close());
+    if (this._extensions.size) {
+      this._container.onkeydown = (event) => this._handleExtensionKeys(event);
+    }
 
     this._container.querySelectorAll('.help-panel__tab').forEach(btn => {
       btn.addEventListener('click', () => this._setActiveTab(btn.dataset.tab));
@@ -163,12 +201,12 @@ export class HelpPanel {
   }
 
   /**
-   * Backwards-compatible single-tab show: fills the Help tab and hides the others.
+   * Backwards-compatible single-tab show: fills the Help tab and hides other built-ins.
    * @param {string} title
    * @param {Node} helpNode
    */
   show(title, helpNode) {
-    this._titleEl.textContent = title;
+    this._setBuiltInTitle(title);
     this._content.replaceChildren(helpNode || document.createDocumentFragment());
     this._hasHelp = true;
     this._hasExamples = false;
@@ -200,12 +238,16 @@ export class HelpPanel {
    *                                     ob ein Video über ein Kapitel hereinkommt und der
    *                                     Link dorthin springen muss
    * @param {'help'|'examples'|'references'|'glossary'|'videos'=} opts.preferredTab
+   * @param {boolean} [opts.keepExtension=false] Refresh built-ins without
+   *   changing the title, selection or focus of a visible contribution.
    */
   showWithTabs(title, {
     helpNode, examples, onLoadExample, scenarios, onLoadScenario, glossary, glossaryGet, references, videos,
-    videosModuleId, preferredTab,
+    videosModuleId, preferredTab, keepExtension = false,
   } = {}) {
-    this._titleEl.textContent = title;
+    const keepSelection = keepExtension && this.isExtensionActive();
+    if (keepSelection) this._builtInTitle = title;
+    else this._setBuiltInTitle(title);
 
     this._hasHelp = Boolean(helpNode);
     if (this._hasHelp) this._content.replaceChildren(helpNode);
@@ -256,13 +298,14 @@ export class HelpPanel {
     else this._videosPane.replaceChildren();
 
     this._updateTabVisibility();
+    if (keepSelection) return;
 
     // Tab selection priority:
-    //   1. Panel currently visible AND current tab still has content → keep it
+    //   1. Current built-in tab is visible and still has content → keep it
     //   2. preferredTab if it has content
     //   3. First tab that has content (help → examples → references → videos → glossary)
     let target;
-    if (this.isVisible() && this._tabHasContent(this._activeTab)) {
+    if (this.isVisible() && !this._extensions.has(this._activeTab) && this._tabHasContent(this._activeTab)) {
       target = this._activeTab;
     } else if (preferredTab && this._tabHasContent(preferredTab)) {
       target = preferredTab;
@@ -307,15 +350,59 @@ export class HelpPanel {
 
   hide() {
     this._container.classList.add('help-panel--hidden');
+    this._extensionTrigger = null;
   }
 
   isVisible() {
     return !this._container.classList.contains('help-panel--hidden');
   }
 
-  /** Currently active tab. @returns {'help'|'examples'|'references'|'glossary'|'videos'} */
+  /** Currently active tab. @returns {string} */
   getActiveTab() {
     return this._activeTab;
+  }
+
+  /** Whether a visible contribution currently owns the panel. */
+  isExtensionActive() {
+    return this.isVisible() && this._extensions.has(this._activeTab);
+  }
+
+  /**
+   * Show an available contributed tab and focus it from its opener.
+   * @param {string} id
+   * @param {HTMLElement} trigger
+   */
+  openExtension(id, trigger) {
+    if (!this._extensions.has(id) || !this._tabHasContent(id)) return;
+    this._extensionTrigger = trigger;
+    const reopen = !this.isVisible();
+    this._container.classList.remove('help-panel--hidden');
+    this._setActiveTab(id, { reopen });
+    this._container.querySelector(`[data-tab="${id}"]`).focus();
+  }
+
+  /** Relabel the shared tab strip in place and refresh the visible contribution. */
+  refreshExtensions() {
+    if (this._extensions.size) {
+      for (const [id, key] of Object.entries(BUILT_IN_TAB_LABELS)) {
+        this._container.querySelector(`[data-tab="${id}"]`).textContent = this._i18n.t(key);
+      }
+    }
+    for (const [id, extension] of this._extensions) {
+      this._container.querySelector(`[data-tab="${id}"]`).textContent = extension.label();
+    }
+    this._updateTabVisibility();
+
+    const active = this._extensions.get(this._activeTab);
+    if (!this.isVisible() || !active) return;
+    if (!this._tabHasContent(active.id)) {
+      const next = this._visibleTabs()[0];
+      if (next) this._setActiveTab(next.dataset.tab);
+      else this._close();
+      return;
+    }
+    this._titleEl.textContent = active.label();
+    this._extensionContents.get(active.id)?.refresh();
   }
 
   /**
@@ -343,7 +430,7 @@ export class HelpPanel {
    */
   openGlossaryCatalog(items, title) {
     const t = (k) => this._i18n.t(k);
-    this._titleEl.textContent = title || t('moduleHelp.tabGlossary') || 'Glossar';
+    this._setBuiltInTitle(title || t('moduleHelp.tabGlossary') || 'Glossar');
     this._glossaryItems = Array.isArray(items) ? items : [];
     this._hasGlossary = this._glossaryItems.length > 0;
     // Adopt the bootstrap fallback loader so list-item clicks resolve the
@@ -431,27 +518,79 @@ export class HelpPanel {
 
   // ─── Internal ─────────────────────────────────────────────
 
-  _setActiveTab(tab) {
-    if (!['help', 'examples', 'references', 'glossary', 'videos'].includes(tab)) return;
+  _setBuiltInTitle(title) {
+    this._builtInTitle = title;
+    this._titleEl.textContent = title;
+  }
+
+  _close() {
+    const trigger = this._extensionTrigger;
+    this.hide();
+    if (trigger?.isConnected) trigger.focus();
+  }
+
+  _visibleTabs() {
+    return Array.from(this._container.querySelectorAll('.help-panel__tab')).filter(tab => tab.style.display !== 'none');
+  }
+
+  _handleExtensionKeys(event) {
+    if (!this.isVisible() || event.defaultPrevented) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      this._close();
+      return;
+    }
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    const tabs = this._visibleTabs();
+    const current = tabs.indexOf(event.target);
+    if (current < 0) return;
+    const last = tabs.length - 1;
+    const index = event.key === 'Home' ? 0
+      : event.key === 'End' ? last
+      : event.key === 'ArrowLeft' ? (current + last) % tabs.length
+      : (current + 1) % tabs.length;
+    event.preventDefault();
+    const next = tabs[index];
+    this._setActiveTab(next.dataset.tab);
+    next.focus();
+  }
+
+  _setActiveTab(tab, { reopen = false } = {}) {
     if (!this._tabHasContent(tab)) return;
+    const newlyShown = reopen || this._activeTab !== tab;
     this._activeTab = tab;
 
     this._container.querySelectorAll('.help-panel__tab').forEach(b => {
       const active = b.dataset.tab === tab;
       b.classList.toggle('help-panel__tab--active', active);
       b.setAttribute('aria-selected', active ? 'true' : 'false');
+      if (this._extensions.size) b.tabIndex = active ? 0 : -1;
     });
 
-    this._content.hidden        = tab !== 'help';
-    this._examplesPane.hidden   = tab !== 'examples';
-    this._referencesPane.hidden = tab !== 'references';
-    this._glossaryPane.hidden   = tab !== 'glossary';
-    this._videosPane.hidden     = tab !== 'videos';
+    this._container.querySelectorAll('.help-panel__body > [data-pane]').forEach(pane => {
+      pane.hidden = pane.dataset.pane !== tab;
+    });
 
     // Mirror the active tab on the container so external observers (header
     // icon-menu mutual exclusivity) can sync without listening to every
     // internal class change.
     this._container.setAttribute('data-active-tab', tab);
+    if (this._extensions.size) {
+      const extension = this._extensions.get(tab);
+      this._titleEl.textContent = extension?.label() ?? this._builtInTitle;
+      this._updateTabVisibility();
+      // Announce a successful selection synchronously, including a tab click
+      // or a repeated open while a built-in request could be pending.
+      if (extension) this._container.dispatchEvent(new Event(SIDEBAR_EXTENSION_ACTIVATED));
+      if (extension && newlyShown) {
+        if (!this._extensionContents.has(tab)) {
+          const pane = this._container.querySelector(`[data-pane="${tab}"]`);
+          this._extensionContents.set(tab, extension.mount(pane));
+        }
+        this._extensionContents.get(tab).show();
+      }
+    }
   }
 
   _tabHasContent(tab) {
@@ -460,26 +599,21 @@ export class HelpPanel {
     if (tab === 'references') return this._hasReferences;
     if (tab === 'glossary')   return this._hasGlossary;
     if (tab === 'videos')     return this._hasVideos;
-    return false;
+    return this._extensions.has(tab) && (this._extensions.get(tab).available?.() ?? true);
   }
 
   _updateTabVisibility() {
     const tabs = this._container.querySelector('.help-panel__tabs');
-    const visibleCount = [this._hasHelp, this._hasExamples, this._hasReferences, this._hasGlossary, this._hasVideos]
-      .filter(Boolean).length;
-    // Tab bar only makes sense when at least two tabs are visible.
-    tabs.style.display = visibleCount >= 2 ? '' : 'none';
-
-    // Per-tab show/hide so a single-tab visible state stays consistent.
-    const setTab = (name, on) => {
-      const btn = tabs.querySelector(`.help-panel__tab[data-tab="${name}"]`);
-      if (btn) btn.style.display = on ? '' : 'none';
-    };
-    setTab('help',       this._hasHelp);
-    setTab('examples',   this._hasExamples);
-    setTab('references', this._hasReferences);
-    setTab('glossary',   this._hasGlossary);
-    setTab('videos',     this._hasVideos);
+    let visibleCount = 0;
+    tabs.querySelectorAll('.help-panel__tab').forEach(button => {
+      const available = this._tabHasContent(button.dataset.tab);
+      button.style.display = available ? '' : 'none';
+      if (available) visibleCount++;
+    });
+    // A contributed tab can be the sole pane, but its opener still focuses
+    // the tab itself. Keep that tablist visible when the contribution is active.
+    const activeExtension = this._extensions.has(this._activeTab) && this._tabHasContent(this._activeTab);
+    tabs.style.display = visibleCount >= 2 || activeExtension ? '' : 'none';
   }
 
   _renderExamplesList(examples) {

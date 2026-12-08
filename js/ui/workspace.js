@@ -276,7 +276,7 @@ export class Workspace {
 
   // ─── Internal ───────────────────────────────────────────────
 
-  _showPhase(phase) {
+  _showPhase(phase, { activateFallback = true } = {}) {
     // Persist all live module states before switching phase
     this._persistAllModuleStates();
 
@@ -326,6 +326,12 @@ export class Workspace {
     // otherwise reopen the module last used in this phase, otherwise the
     // first tab.
     const ids = instances.map(i => i.instanceId);
+    if (!activateFallback && !ids.includes(this._activeInstanceId)) {
+      // The silent add exposes the new tab without replacing the empty view.
+      this._activeInstanceId = null;
+      this._renderEmptyState();
+      return;
+    }
     const remembered = this._lastActiveByPhase.get(phase);
     const keepId = ids.includes(this._activeInstanceId) ? this._activeInstanceId
       : ids.includes(remembered) ? remembered
@@ -680,6 +686,10 @@ export class Workspace {
 
     this._activeInstanceId = instanceId;
     this._lastActiveByPhase.set(this._activePhase, instanceId);
+
+    // A silent add can leave the empty view in place until the first tab is
+    // selected. Detach just that placeholder, not the cached module views.
+    this._moduleArea.querySelectorAll(':scope > .workspace__empty').forEach(view => view.remove());
 
     // Instantiate module if not yet done. Zwei konkurrierende
     // `_activateTab`-Läufe für dieselbe neue Instanz dürfen KEINE zweite
@@ -1296,13 +1306,13 @@ export class Workspace {
 
   _subscribeEvents() {
     this._eventBus.on('phase:selected', ({ phase }) => this._showPhase(phase));
-    this._eventBus.on('module:added', ({ phase, instanceId, silent }) => {
+    this._eventBus.on('module:added', ({ phase, instanceId, silent, preserveSelection }) => {
       if (silent) {
         // Silent add: refresh phase tabs without switching the active module
         if (this._activePhase === phase) {
-          this._showPhase(phase);
+          this._showPhase(phase, { activateFallback: !preserveSelection });
           // Re-activate the tab that was active before
-          if (this._activeInstanceId) {
+          if (!preserveSelection && this._activeInstanceId) {
             this._activateTab(this._activeInstanceId);
           }
         }

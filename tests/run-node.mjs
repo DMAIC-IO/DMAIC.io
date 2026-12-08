@@ -308,6 +308,7 @@ const SKIP = new Set([
   'frame/bug-reporter/capture-dom.test.js',
   'ui/help-panel-references.test.js',
   'ui/help-panel-videos.test.js',
+  'ui/help-panel-extensions.test.js',
   'ui/layout-primitives.test.js',
   'ui/split-layout.test.js',
   'ui/workspace-action-help.test.js',

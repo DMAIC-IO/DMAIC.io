@@ -11,7 +11,7 @@
  * - `EXAMPLES` / `EXAMPLE_REFS` in catalog.generated.js: wem ein Beispiel
  *   gehört und welche Module es per `exampleRefs` nutzen.
  */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseDescriptor } from './module-gates.mjs';
@@ -46,6 +46,26 @@ export const MODULE_ORDER = Object.freeze([
   'morphological-box', 'triz-physical-contradiction', 'triz-ifr', 'triz-resources',
   'triz-evolution-trends', 'triz-sufield', 'triz-function-analysis',
 ]);
+
+/**
+ * Zusätzliche Module erweitern die Katalogreihenfolge, ohne den Bestand zu ersetzen.
+ * @param {string} appDir
+ * @param {readonly string[]} legacyIds
+ * @param {readonly string[]} converted
+ * @param {readonly string[]} extraModuleIds
+ * @returns {{ allConverted: string[], order: string[] }}
+ */
+export function withAdditionalModules(appDir, legacyIds, converted, extraModuleIds) {
+  const known = new Set([...legacyIds, ...converted]);
+  for (const id of extraModuleIds) {
+    if (!/^[a-z][a-z0-9-]*$/.test(id)) throw new Error(`invalid module id: ${id}`);
+    if (known.has(id)) throw new Error(`duplicate module id: ${id}`);
+    const descriptor = join(appDir, 'js', 'modules', id, 'module.js');
+    if (!statSync(descriptor, { throwIfNoEntry: false })?.isFile()) throw new Error(`unknown module id: ${id}`);
+    known.add(id);
+  }
+  return { allConverted: [...converted, ...extraModuleIds], order: [...MODULE_ORDER, ...extraModuleIds] };
+}
 
 /**
  * Quelltext von js/modules/catalog.generated.js.

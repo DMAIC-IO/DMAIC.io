@@ -4,10 +4,11 @@
  * instead of jumping to the first tab.
  */
 import { suite, test, assertEqual } from '../test-utils.js';
+import { EventBus } from '../../js/core/event-bus.js';
+import { createInstance } from '../../js/core/router/instance-ops.js';
 import { Workspace } from '../../js/ui/workspace.js';
 
-function makeWorkspace(phases, eventBus = { on: () => {}, emit: () => {} }) {
-  const container = document.createElement('div');
+function makeWorkspace(phases, eventBus = { on: () => {}, emit: () => {} }, container = document.createElement('div'), renderTabs = false) {
   const get = (path) => {
     if (path === 'phases') return phases;
     if (path.startsWith('phases.')) return phases[path.slice('phases.'.length)];
@@ -15,6 +16,7 @@ function makeWorkspace(phases, eventBus = { on: () => {}, emit: () => {} }) {
   };
   const stateManager = {
     get,
+    set: (path, value) => { phases[path.slice('phases.'.length)] = value; },
     getModuleState: () => ({}),
     setModuleState: () => {},
     isCompleted: () => false,
@@ -26,9 +28,12 @@ function makeWorkspace(phases, eventBus = { on: () => {}, emit: () => {} }) {
     modal: () => {}, notify: () => {}, helpPanel: null,
     chartManager: null, examples: null, glossary: null,
   });
-  // Tab DOM and module mounting are not under test here.
-  ws._renderTab = () => {};
-  ws._instantiateModule = async (id) => { ws._containers.set(id, document.createElement('div')); };
+  // Phase memory does not need the tab or module DOM. The empty-view test
+  // uses both with the registry stub above, without fetching a module.
+  if (!renderTabs) {
+    ws._renderTab = () => {};
+    ws._instantiateModule = async (id) => { ws._containers.set(id, document.createElement('div')); };
+  }
   ws.render();
   return ws;
 }
@@ -62,6 +67,32 @@ suite('Workspace — last active module per phase', () => {
     const ws = makeWorkspace(PHASES);
     ws._showPhase('measure');
     assertEqual(ws._activeInstanceId, 'm1');
+  });
+
+  test('silently adding to the visible empty phase keeps its empty view until the new tab is clicked', async () => {
+    const bus = new EventBus();
+    const container = document.createElement('div');
+    const workspace = makeWorkspace({ extras: [] }, bus, container, true);
+    bus.emit('phase:selected', { phase: 'extras' });
+    const registry = { getActiveCycle: () => 'dmaic' };
+    const id = createInstance(workspace._stateManager, registry, bus, 'sample', { id: 'sample', cycles: {} }, {
+      silent: true, preserveSelection: true,
+    });
+    const tab = container.querySelector(`[role="tab"][data-instance-id="${id}"]`);
+    const area = container.querySelector('.workspace__module-area');
+    const empty = area.querySelector(':scope > .workspace__empty');
+    assertEqual(workspace.getActiveModuleInfo(), null);
+    assertEqual(tab?.dataset.moduleId, 'sample');
+    assertEqual(container.querySelector('.workspace__tab--active'), null);
+    assertEqual(empty?.textContent, 'workspace.emptyState');
+
+    tab.click();
+    await workspace.whenInstanceReady(id);
+
+    assertEqual(workspace.getActiveModuleInfo()?.instanceId, id);
+    assertEqual(container.querySelector('.workspace__tab--active'), tab);
+    assertEqual(area.querySelector(':scope > [data-module-ready="1"]')?.dataset.instanceId, id);
+    assertEqual(empty.parentNode, null, 'the empty view must be detached when the module becomes active');
   });
 
   test('a remembered module that was removed falls back to the first module', async () => {
