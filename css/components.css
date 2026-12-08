@@ -591,13 +591,13 @@ select.input {
   accent-color: var(--color-accent);
 }
 
-/* Optional second line under the label text */
 /* Disabled checkbox row: dimmed like a disabled button, the row keeps its hover title */
 .field-check:has(input[type="checkbox"]:disabled) {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
+/* Optional second line under the label text */
 .field-check__desc {
   font-size: var(--font-size-xs);
   color: var(--color-text-secondary);
