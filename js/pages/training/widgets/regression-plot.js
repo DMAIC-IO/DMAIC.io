@@ -31,6 +31,7 @@ import {
   sseCurve,
 } from '../regression-data.js';
 import { numberFormatter } from './number-format.js';
+import { measurePixelRatio, squareShape, cycleIndex, clampPivotSlope, tidy } from './regression-shared.js';
 import { parseInline } from '../../../core/markdown-parser.js';
 import { renderInlineMath } from '../../../core/katex-loader.js';
 
@@ -54,11 +55,8 @@ const MEAN_COLOR = 'var(--color-accent)';
 const NEUTRAL = 'var(--color-text-secondary)';
 const POSITIVE = 'var(--color-success)';
 const NEGATIVE = 'var(--color-error)';
-const tint = (color, pct) => `color-mix(in srgb, ${color} ${pct}%, transparent)`;
 const signColor = (v) => (v > 0 ? POSITIVE : v < 0 ? NEGATIVE : NEUTRAL);
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-/** Steppers add decimals; keep the stored values on their grid. */
-const tidy = (v) => Math.round(v * 1e6) / 1e6;
 
 /**
  * Alpine component factory (registered as `trainingRegressionPlot`).
@@ -174,14 +172,8 @@ export function regressionPlotComponent(ctx) {
 
     /** Read the plot area's pixel size so squares come out square on screen. */
     measure() {
-      if (destroyed || !root || !root.querySelector) return;
-      const rect = root.querySelector('.training-regression__chart clipPath rect');
-      if (!rect) return;
-      const w = Number(rect.getAttribute('width'));
-      const h = Number(rect.getAttribute('height'));
-      if (!(w > 0 && h > 0)) return;
-      const box = this.range();
-      this.setPixelRatio((h / (box.yMax - box.yMin)) / (w / (box.xMax - box.xMin)));
+      if (destroyed) return;
+      this.setPixelRatio(measurePixelRatio(root, '.training-regression__chart', this.range()));
     },
 
     /**
@@ -357,7 +349,7 @@ export function regressionPlotComponent(ctx) {
 
     /** @param {number} b new pivot slope, clamped to what the handle can reach */
     setSlope(b) {
-      this.slope = clamp(tidy(b), ...pivotSlopeRange(stats, PRESETS[this.preset].yRange));
+      this.slope = clampPivotSlope(stats, b, PRESETS[this.preset].yRange);
       if (Number.isFinite(stats.b) && this.slope !== stats.b) record('side', this.slope < stats.b ? 'below' : 'above');
       this.lineChanged();
     },
@@ -421,12 +413,11 @@ export function regressionPlotComponent(ctx) {
     },
 
     prevPoint() {
-      const n = data.x.length;
-      this.select(this.selected < 0 ? n - 1 : (this.selected - 1 + n) % n);
+      this.select(cycleIndex(this.selected, data.x.length, -1));
     },
 
     nextPoint() {
-      this.select(this.selected < 0 ? 0 : (this.selected + 1) % data.x.length);
+      this.select(cycleIndex(this.selected, data.x.length, 1));
     },
 
     /**
@@ -512,11 +503,7 @@ export function regressionPlotComponent(ctx) {
       if (squaresOn) {
         const shown = this.allSquares ? res.map((_, k) => k) : this.selected >= 0 ? [this.selected] : [];
         for (const k of shown) {
-          const yHat = data.y[k] - res[k];
-          shapes.push({
-            kind: 'rect', x0: data.x[k], x1: data.x[k] + Math.abs(res[k]) * pixelRatio, y0: yHat, y1: data.y[k],
-            fill: tint(POINT_COLOR, 18), stroke: tint(POINT_COLOR, 60), strokeWidth: 1, key: `square-${k}`,
-          });
+          shapes.push(squareShape(data.x[k], data.y[k] - res[k], data.y[k], pixelRatio, `square-${k}`));
         }
       }
       if (this.hasOpt('residuals')) {
