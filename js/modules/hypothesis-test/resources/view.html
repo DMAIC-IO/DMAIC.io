@@ -220,10 +220,10 @@
       <p x-text="t('placeholderText')"></p>
     </div>
 
-    <div data-ref="results" x-show="display">
-      <template x-if="display">
+    <div data-ref="results" x-show="hasResult">
+      <!-- ── Section 1: Normality (shared by the μ/σ² and the equivalence result) ── -->
+      <template x-if="hasResult">
         <div>
-          <!-- ── Section 1: Normality ── -->
           <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('sectionNormality')"></span></div>
           <!-- After the title: a leading <template> would cost the title its :first-child margin rule -->
           <template x-if="pairedNote">
@@ -232,7 +232,7 @@
 
           <!-- k-sample: grid of per-group cards; otherwise stacked S1/S2 cards -->
           <div :class="normLayoutClass" x-table-export="normalityTableExport">
-            <template x-for="(card, j) in display.normCards" :key="card.label + ':' + j">
+            <template x-for="(card, j) in normCards" :key="card.label + ':' + j">
               <div class="hyptest__result-card">
                 <div class="hyptest__card-header">
                   <span x-text="card.label"></span>
@@ -274,6 +274,11 @@
             </template>
           </div>
 
+        </div>
+      </template>
+
+      <template x-if="display">
+        <div>
           <!-- Routing trail -->
           <div class="hyptest__route-card">
             <div class="hyptest__route-title"><span data-help-key="modules.hypothesis-test.types.Result.route" x-text="t('algoRouting')"></span></div>
@@ -535,59 +540,10 @@
 
         </div>
       </template>
-    </div>
 
-    <!-- ─── Equivalence result (category equivalence) ─────────── -->
-    <div data-ref="equiv-results" x-show="equivDisplay">
+      <!-- ─── Equivalence result (category equivalence) ─────────── -->
       <template x-if="equivDisplay">
-        <div>
-          <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('sectionNormality')"></span></div>
-          <template x-if="pairedNote">
-            <p class="field-hint field-hint--warn" data-ref="equiv-paired-note" x-text="pairedNote"></p>
-          </template>
-          <div class="hyptest__contents" x-table-export="normalityTableExport">
-            <template x-for="(card, j) in equivDisplay.normCards" :key="card.label + ':' + j">
-              <div class="hyptest__result-card">
-                <div class="hyptest__card-header">
-                  <span x-text="card.label"></span>
-                  <span class="hyptest__badge" :class="card.badgeClass" x-text="card.badgeText"></span>
-                </div>
-                <table class="dmike-table">
-                  <thead><tr>
-                    <th><span data-help-key="modules.hypothesis-test.types.NormRow.name" x-text="t('colTest')"></span></th><th><span data-help-key="modules.hypothesis-test.types.NormRow.stat" x-text="t('statistic')"></span></th><th><span data-help-key="modules.hypothesis-test.types.NormRow.p" x-text="t('common.sym.p')"></span></th><th><span data-help-key="modules.hypothesis-test.types.NormRow.decisionText" x-text="t('decision')"></span></th>
-                  </tr></thead>
-                  <tbody>
-                    <template x-for="(row, i) in card.rows" :key="row.name + ':' + i">
-                      <tr>
-                        <td>
-                          <span x-text="row.name"></span>
-                          <span x-widget="algo-lab-link" x-widget-algo-id="row.algoId"></span>
-                        </td>
-                        <td x-text="row.stat"></td>
-                        <td :class="row.pClass" x-text="row.p"></td>
-                        <td>
-                          <span class="icon icon--sm icon--text" :data-icon="row.decisionIcon" aria-hidden="true"></span>
-                          <span x-text="row.decisionText"></span>
-                        </td>
-                      </tr>
-                    </template>
-                  </tbody>
-                </table>
-                <div class="hyptest__metrics hyptest__metrics--sm">
-                  <template x-for="(m, i) in card.metrics" :key="m.label + ':' + i">
-                    <div class="hyptest__metric" :title="m.title">
-                      <div class="hyptest__metric-label" x-text="m.label"></div>
-                      <div class="hyptest__metric-value" x-text="m.value"></div>
-                      <template x-if="m.ci">
-                        <div class="hyptest__metric-ci" x-text="m.ci"></div>
-                      </template>
-                    </div>
-                  </template>
-                </div>
-              </div>
-            </template>
-          </div>
-
+        <div data-ref="equiv-results">
           <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('sectionEquivalence')"></span></div>
           <div class="hyptest__result-card" data-ref="equiv-result">
             <div class="hyptest__decision" :class="equivDisplay.decisionClass" data-ref="equiv-decision">

@@ -55,6 +55,9 @@ function decisionTextOf(a, t, f, fb) {
     if (a.hypothesis === 'less') return t('equivPassedLess', { hi: fb(upper), p });
     return t('equivPassed', { lo: fb(lower), hi: fb(upper), p });
   }
+  // One-sided: name the claim that was not shown, never „Gleichwertigkeit“.
+  if (a.hypothesis === 'greater') return t('equivFailedGreater', { lo: fb(lower), p });
+  if (a.hypothesis === 'less') return t('equivFailedLess', { hi: fb(upper), p });
   const lo = a.crosses.includes('lower');
   const hi = a.crosses.includes('upper');
   if (lo && hi) return t('equivFailed', { bounds: t('equivCrossBoth', { lower: fb(lower), upper: fb(upper) }) });

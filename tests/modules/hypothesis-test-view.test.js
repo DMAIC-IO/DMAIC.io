@@ -295,8 +295,9 @@ suite('hypothesis-test: Viewmodel im Browser', () => {
 
   test('Vorlage: jede Tabelle sitzt in ihrem x-table-export', async () => {
     const html = await (await fetch(new URL(`../../${TPL_KEY}`, import.meta.url), { cache: 'no-cache' })).text();
+    // One shared normality block serves the μ/σ² and the equivalence result.
     const names = ['normalityTableExport', 'anovaTableExport', 'groupTableExport', 'pairwiseTableExport',
-      'normalityTableExport', 'equivalenceTableExport'];
+      'equivalenceTableExport'];
     assertEqual((html.match(/<table/g) || []).length, names.length);
     assertEqual((html.match(/x-table-export=/g) || []).length, names.length);
     let last = -1;
@@ -333,6 +334,8 @@ suite('hypothesis-test: Viewmodel im Browser', () => {
     assertEqual(v.display, null);
     assertTrue(v.equivDisplay != null);
     assertEqual(v.showPlaceholder, false);
+    assertEqual(v.hasResult, true);
+    assertEqual(v.normCards.length, 2, 'shared normality block shows the equivalence samples');
     assertDeepEqual(JSON.parse(JSON.stringify(v.equivChartConfig.band)), { lo: -5, hi: 5 });
     assertEqual(JSON.parse(JSON.stringify(v.equivalenceTableExport().link)).table, 'equivalence');
     assertEqual(v.showEquivalence, true);

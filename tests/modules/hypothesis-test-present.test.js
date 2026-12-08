@@ -396,6 +396,15 @@ suite('presentEquivalence', () => {
     assertEqual(d.pairInfo.n, 5);
   });
 
+  test('one-sided failure names its own claim, not „Gleichwertigkeit“', () => {
+    const g = equiv({ testType: 'two', hypothesis: 'greater', bounds: { lower: 0, upper: null }, samples: smp(A, B) });
+    assertEqual(g.decision, 'notEquivalent');
+    assertEqual(present(g).decisionText, t('equivFailedGreater', { lo: '0', p: fmt(g.p) }));
+    const l = equiv({ testType: 'two', hypothesis: 'less', bounds: { lower: null, upper: -1 }, samples: smp(A, B) });
+    assertEqual(l.decision, 'notEquivalent');
+    assertEqual(present(l).decisionText, t('equivFailedLess', { hi: '-1', p: fmt(l.p) }));
+  });
+
   test('greater: shown larger than the lower bound, only t_L/p_L', () => {
     const a = equiv({ testType: 'paired', target: 0, hypothesis: 'greater', bounds: { lower: -1, upper: null }, samples: smp(A, B) });
     const d = present(a, t, 'paired');

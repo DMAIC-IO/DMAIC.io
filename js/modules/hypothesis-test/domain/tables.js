@@ -184,8 +184,10 @@ const EQUIV_METHOD_KEYS = { one: 'equivMethodOne', welch: 'equivMethodWelch', po
  * @returns {string}
  */
 function equivDecisionKey(a) {
-  if (a.decision !== 'equivalent') return 'equivDecisionNotShown';
-  return { greater: 'equivDecisionGreater', less: 'equivDecisionLess' }[a.hypothesis] ?? 'equivDecisionShown';
+  const shown = a.decision === 'equivalent';
+  if (a.hypothesis === 'greater') return shown ? 'equivDecisionGreater' : 'equivDecisionGreaterNotShown';
+  if (a.hypothesis === 'less') return shown ? 'equivDecisionLess' : 'equivDecisionLessNotShown';
+  return shown ? 'equivDecisionShown' : 'equivDecisionNotShown';
 }
 
 /**
