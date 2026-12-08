@@ -142,3 +142,57 @@ export function sseCurve(x, y, stats, bMin, bMax, steps = 100) {
   }
   return { b, sse };
 }
+
+/**
+ * Least-squares fit with the split of the variation (R² lesson):
+ * SS total = Σ(yᵢ−ȳ)², SS error = Σeᵢ², SS regression = Σ(ŷᵢ−ȳ)², R² = SS reg / SS total,
+ * S = √(SS error / (n−2)), s_y = √(SS total / (n−1)).
+ * NaN: S for n < 3; R² when y has no spread; fitted, SS reg, SS error, R², S when x has no spread.
+ * @param {number[]} x
+ * @param {number[]} y
+ * @returns {ReturnType<typeof regressionStats> & {fitted: number[], ssTotal: number, ssReg: number, ssError: number, r2: number, s: number, sy: number}}
+ */
+export function fitStats(x, y) {
+  const st = regressionStats(x, y);
+  const defined = Number.isFinite(st.b) && Number.isFinite(st.a);
+  const fitted = x.map((v) => (defined ? st.a + st.b * v : NaN));
+  const ssTotal = st.ssy;
+  const ssReg = defined ? fitted.reduce((s, v) => s + (v - st.meanY) ** 2, 0) : NaN;
+  const ssError = st.sse;
+  return {
+    ...st,
+    fitted,
+    ssTotal,
+    ssReg,
+    ssError,
+    r2: defined && ssTotal > 0 ? ssReg / ssTotal : NaN,
+    s: defined && st.n >= 3 ? Math.sqrt(ssError / (st.n - 2)) : NaN,
+    sy: st.n >= 2 ? Math.sqrt(ssTotal / (st.n - 1)) : NaN,
+  };
+}
+
+/**
+ * R² of an arbitrary line, 1 − SSE(line) / SS total; NaN when y has no spread.
+ * Equals SS reg / SS total only for the least-squares line.
+ * @param {number[]} x
+ * @param {number[]} y
+ * @param {{b: number, a: number}} line
+ * @returns {number}
+ */
+export function r2For(x, y, line) {
+  const meanY = y.reduce((s, v) => s + v, 0) / y.length;
+  const ssTotal = y.reduce((s, v) => s + (v - meanY) ** 2, 0);
+  return ssTotal > 0 ? 1 - sseFor(x, y, line) / ssTotal : NaN;
+}
+
+/**
+ * Points with lo ≤ x ≤ hi.
+ * @param {number[]} x
+ * @param {number[]} y
+ * @param {[number, number]} range
+ * @returns {{x: number[], y: number[], inside: boolean[]}} `inside` per original index
+ */
+export function windowed(x, y, [lo, hi]) {
+  const inside = x.map((v) => v >= lo && v <= hi);
+  return { x: x.filter((_, i) => inside[i]), y: y.filter((_, i) => inside[i]), inside };
+}
