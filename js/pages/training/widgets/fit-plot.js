@@ -310,7 +310,7 @@ export function fitPlotComponent(ctx) {
     /** @param {number} b new pivot slope, clamped to PIVOT_SPAN and the reachable range */
     setSlope(b) {
       this.slope = clampPivotSlope(fit, b, PRESETS[this.preset].yRange, PIVOT_SPAN);
-      if (Number.isFinite(fit.b) && this.slope !== fit.b) record('side', this.slope < fit.b ? 'below' : 'above');
+      if (Number.isFinite(fit.b) && this.slope !== fit.b) record('turn', this.slope < fit.b ? 'below' : 'above');
       this.changed();
     },
 
@@ -322,7 +322,7 @@ export function fitPlotComponent(ctx) {
 
     toggleAllSquares() {
       this.allSquares = !this.allSquares;
-      if (this.allSquares) record('allSquares', 'on');
+      if (this.allSquares) record('showSquares', 'on');
       this.changed();
     },
 

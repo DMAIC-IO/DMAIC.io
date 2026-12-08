@@ -382,7 +382,12 @@
         "pitfall": "Load “Outlier” and “U shape” and predict at a height outside the people measured – then this shows what you saw.",
         "reverse": "Switch on the second line and compare “Steep line” and “Cloud” – then this shows what you saw.",
         "lineTry": "Change the line at least {k} times – then this shows what you saw.",
-        "predictX": "Try at least {k} other heights – then this shows what you saw."
+        "predictX": "Try at least {k} other heights – then this shows what you saw.",
+        "showSquares": "Show all squares and select at least three points – then this shows what you saw.",
+        "withLine": "Switch on “With line” – then this shows what you saw.",
+        "turn": "Turn the line once flatter and once steeper than the least-squares line – then this shows what you saw.",
+        "band": "Show the band ± 2S – then this shows what you saw.",
+        "window": "Limit the data to the narrow height range – then this shows what you saw."
       },
       "insightLockedChoicesOnly": "Select at least {k} different points – then this shows what you saw.",
       "quizCorrect": "Correct.",

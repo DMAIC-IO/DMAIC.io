@@ -382,7 +382,12 @@
         "pitfall": "Lade „Ausreißer“ und „U-Form“ und lass eine Körpergröße außerhalb der gemessenen Personen vorhersagen – dann steht hier, was du gesehen hast.",
         "reverse": "Schalte die zweite Gerade ein und vergleiche „Linie steil“ und „Wolke“ – dann steht hier, was du gesehen hast.",
         "lineTry": "Verändere die Gerade mindestens {k}-mal – dann steht hier, was du gesehen hast.",
-        "predictX": "Probiere mindestens {k} andere Körpergrößen aus – dann steht hier, was du gesehen hast."
+        "predictX": "Probiere mindestens {k} andere Körpergrößen aus – dann steht hier, was du gesehen hast.",
+        "showSquares": "Zeige alle Quadrate und wähle mindestens drei Punkte aus – dann steht hier, was du gesehen hast.",
+        "withLine": "Schalte „Mit Gerade“ ein – dann steht hier, was du gesehen hast.",
+        "turn": "Drehe die Gerade einmal flacher und einmal steiler als die Kleinste-Quadrate-Gerade – dann steht hier, was du gesehen hast.",
+        "band": "Blende das Band ± 2S ein – dann steht hier, was du gesehen hast.",
+        "window": "Beschränke die Daten auf den schmalen Größenbereich – dann steht hier, was du gesehen hast."
       },
       "insightLockedChoicesOnly": "Wähle mindestens {k} verschiedene Punkte aus – dann steht hier, was du gesehen hast.",
       "quizCorrect": "Richtig.",

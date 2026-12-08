@@ -32,17 +32,17 @@ test('de page lists the six lesson titles in order, then the relationships cours
   assert.deepEqual(COURSES[0].lessons.map((l) => l.id), LESSON_IDS);
   assert.match(page.html, /Statistik-Grundlagen/);
   assert.match(page.html, /Zusammenhänge/);
-  assert.equal(COURSES[1].lessons.length, 3);
+  assert.equal(COURSES[1].lessons.length, 4);
 });
 
 test('only the unbuilt relationships lesson carries the "in Vorbereitung" label', () => {
   const page = renderTrainingCoursesPage({ lang: 'de', courses: COURSES });
   assert.equal((page.html.match(/in Vorbereitung/g) || []).length, 1);
-  for (const id of ['regression-fit']) {
+  for (const id of ['regression-anova']) {
     const planned = page.html.match(new RegExp(`<li class="handbook-course__lesson"[^>]*data-lesson-id="${id}"[\\s\\S]*?<\\/li>`))[0];
     assert.match(planned, /in Vorbereitung/);
   }
-  for (const id of [...LESSON_IDS, 'correlation', 'regression']) {
+  for (const id of [...LESSON_IDS, 'correlation', 'regression', 'regression-fit']) {
     const built = page.html.match(new RegExp(`<li class="handbook-course__lesson"[^>]*data-lesson-id="${id}"[\\s\\S]*?<\\/li>`))[0];
     assert.doesNotMatch(built, /in Vorbereitung/);
   }

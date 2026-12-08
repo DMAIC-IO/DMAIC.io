@@ -59,7 +59,7 @@ suite('fit-plot widget', () => {
     assertEqual(shapesOf(sim, 'total-square-').length, 0);
     assertEqual(sim.withLineAttr(), 'on');
     assertEqual(last().values.withLine.on, 1);
-    assertEqual(last().values.allSquares.on, 1);
+    assertEqual(last().values.showSquares.on, 1);
   });
 
   test('only the selected point gets a square until all are shown', () => {
@@ -97,7 +97,7 @@ suite('fit-plot widget', () => {
     for (let i = 0; i < 100; i++) sim.stepSlope(0.01);
     assertEqual(sim.slope, 0.44);
     assertEqual(sim.r2Attr(), '0.5064');
-    assertDeepEqual(Object.keys(last().values.side).sort(), ['above', 'below']);
+    assertDeepEqual(Object.keys(last().values.turn).sort(), ['above', 'below']);
     assertTrue(!sim.rows().some((r) => r.key === 'ssReg'), 'no SS regression row in pivot mode');
   });
 
