@@ -49,6 +49,8 @@ Aktueller Stand:
 | v2.4.0_single_project.json      | 1        | 11              |
 | v2.5.0_single_project.json      | 1        | 11              |
 | v2.5.1_single_project.json      | 1        | 11              |
+| v2.5.2_single_project.json      | 1        | 11              |
+| v2.6.0_single_project.json      | 1        | 11              |
 
 Die v0.3-Fixtures decken zusammen **alle produktiven Module** aus
 `js/modules/manifest.js` mindestens einmal ab. Wenn ein neues Modul hinzukommt,
@@ -218,3 +220,9 @@ Versionsfeldern. 2.5.1 ergänzt in den Diagramm-Einstellungen von
 Die v2.5.2-Fixture ist die v2.5.1-Fixture mit auf 2.5.2 gesetzten
 Versionsfeldern. 2.5.2 ändert nur Bedienung, Darstellung und Tests; das
 Exportformat bleibt gleich, kein Migrationsschritt.
+
+Die v2.6.0-Fixture ist die v2.5.2-Fixture mit auf 2.6.0 gesetzten
+Versionsfeldern. 2.6 ergänzt den Zustand von `hypothesis-test` um die
+Kategorie „Äquivalenz“ (TOST) mit ihren Grenzen; das Modul hebt ältere
+Zustände beim Öffnen selbst an (`domain/migrations.js`, `1.0→1.1`). Deshalb
+gibt es keinen Migrationsschritt `2.5→2.6`.

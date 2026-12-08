@@ -186,5 +186,9 @@
   "2.5.4": {
     "de": "Beschriftete Referenzlinien, Formeln im Korrelationskurs, schmalere Export-Spalte",
     "en": "Labelled reference lines, formulas in the correlation course, narrower export column"
+  },
+  "2.6.0": {
+    "de": "Äquivalenztests im Hypothesentest, Lektionen zur Regressionsgeraden und zu R²",
+    "en": "Equivalence tests in the hypothesis test, lessons on the regression line and on R²"
   }
 }

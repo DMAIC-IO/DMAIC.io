@@ -45,6 +45,7 @@ const KNOWN_FIXTURES = [
   { file: 'v2.5.0_single_project.json', kind: 'single' },
   { file: 'v2.5.1_single_project.json', kind: 'single' },
   { file: 'v2.5.2_single_project.json', kind: 'single' },
+  { file: 'v2.6.0_single_project.json', kind: 'single' },
 ];
 
 async function loadFixture(file) {

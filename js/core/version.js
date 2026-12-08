@@ -3,4 +3,4 @@
  * Single source of truth for the version number.
  * All other parts of the application import from here.
  */
-export const VERSION = '2.5.4';
+export const VERSION = '2.6.0';
