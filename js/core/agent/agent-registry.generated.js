@@ -7740,8 +7740,7 @@ export const AGENT_REGISTRY = {
     ],
     "invariants": [
       "pairedMeansOnly",
-      "equivalenceNoK",
-      "equivBoundsOrdered"
+      "equivalenceNoK"
     ]
   },
   "individual-value-plot": {

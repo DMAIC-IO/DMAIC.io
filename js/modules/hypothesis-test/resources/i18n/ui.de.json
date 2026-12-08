@@ -233,7 +233,6 @@
   "tipEquivBounds": "Die Äquivalenzgrenzen L und U als Differenzen, in der Einheit der Messwerte",
   "invariants": {
     "pairedMeansOnly": "Gepaarte Stichproben gibt es nur beim Mittelwertvergleich.",
-    "equivalenceNoK": "Der Äquivalenztest vergleicht höchstens zwei Stichproben; für k Gruppen gibt es ihn nicht.",
-    "equivBoundsOrdered": "Die untere Äquivalenzgrenze muss kleiner sein als die obere."
+    "equivalenceNoK": "Der Äquivalenztest vergleicht höchstens zwei Stichproben; für k Gruppen gibt es ihn nicht."
   }
 }

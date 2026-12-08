@@ -44,10 +44,10 @@
       "help": "Äquivalenzgrenze δ des symmetrischen Intervalls, größer als 0, in der Einheit der Messwerte."
     },
     "equivLower": {
-      "help": "Untere Äquivalenzgrenze, in der Einheit der Messwerte; muss kleiner sein als die obere."
+      "help": "Untere Äquivalenzgrenze, in der Einheit der Messwerte; für ein Ergebnis kleiner als die obere (L ≥ U wird gespeichert, ergibt aber keinen Test)."
     },
     "equivUpper": {
-      "help": "Obere Äquivalenzgrenze, in der Einheit der Messwerte; muss größer sein als die untere."
+      "help": "Obere Äquivalenzgrenze, in der Einheit der Messwerte; für ein Ergebnis größer als die untere (L ≥ U wird gespeichert, ergibt aber keinen Test)."
     },
     "result": {
       "help": "Das Ergebnis der Analyse als Zahlen: Route, Normalitätsbefunde, Haupttest (Statistik, Freiheitsgrade, p, Intervall, Entscheidung), Teststärke, Paarvergleiche und Residuen; `{ status: 'insufficient', reason }`, solange die Eingaben nicht reichen."

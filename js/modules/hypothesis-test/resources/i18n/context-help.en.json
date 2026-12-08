@@ -44,10 +44,10 @@
       "help": "Equivalence bound delta of the symmetric interval, greater than 0, in the unit of the measurements."
     },
     "equivLower": {
-      "help": "Lower equivalence bound, in the unit of the measurements; must be smaller than the upper bound."
+      "help": "Lower equivalence bound, in the unit of the measurements; smaller than the upper bound for a result (L ≥ U is stored but gives no test)."
     },
     "equivUpper": {
-      "help": "Upper equivalence bound, in the unit of the measurements; must be larger than the lower bound."
+      "help": "Upper equivalence bound, in the unit of the measurements; larger than the lower bound for a result (L ≥ U is stored but gives no test)."
     },
     "result": {
       "help": "The result of the analysis as numbers: route, normality findings, main test (statistic, degrees of freedom, p, interval, decision), power, pairwise comparisons and residuals; `{ status: 'insufficient', reason }` while the inputs are not sufficient."

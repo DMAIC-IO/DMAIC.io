@@ -97,15 +97,6 @@ export const State = defineModel({
       fields: ['category', 'testType'],
       test(m) { return !(m.category === 'equivalence' && m.testType === 'k'); },
     },
-    equivBoundsOrdered: {
-      fields: ['equivLower', 'equivUpper'],
-      // Only an edit of L/U in separate interval mode is ordered; switching the hypothesis
-      // or the mode never rejects (a stale L ≥ U then resolves to no bounds).
-      test(m) {
-        if (m.equivHypothesis !== 'interval' || m.equivSymmetric) return true;
-        return m.equivLower === null || m.equivUpper === null || m.equivLower < m.equivUpper;
-      },
-    },
   },
   commands: {
     setCategory: command({
@@ -149,7 +140,9 @@ export function resolveTarget(m) {
 /**
  * Die Äquivalenzgrenzen als Zahlen. Intervall: symmetrisch ±δ, sonst [L, U];
  * `greater`: nur die untere Grenze, `less`: nur die obere. `null`, solange ein
- * benötigter Wert fehlt.
+ * benötigter Wert fehlt oder getrennte Grenzen nicht L < U erfüllen. L ≥ U ist
+ * bewusst keine Invariante: der Zustand wird gespeichert und nur angezeigt
+ * (ADR heal-on-read), sonst setzte das Laden beide Grenzen zurück.
  * @param {{ equivHypothesis: string, equivSymmetric: boolean, equivDelta: number|null, equivLower: number|null, equivUpper: number|null }} m
  * @returns {{ lower: number|null, upper: number|null }|null}
  */

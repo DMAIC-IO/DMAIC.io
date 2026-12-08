@@ -233,7 +233,6 @@
   "tipEquivBounds": "The equivalence bounds L and U as differences, in the unit of the measurements",
   "invariants": {
     "pairedMeansOnly": "Paired samples are only available for comparing means.",
-    "equivalenceNoK": "The equivalence test compares at most two samples; it is not available for k groups.",
-    "equivBoundsOrdered": "The lower equivalence bound must be smaller than the upper bound."
+    "equivalenceNoK": "The equivalence test compares at most two samples; it is not available for k groups."
   }
 }
