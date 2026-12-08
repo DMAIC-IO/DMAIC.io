@@ -64,9 +64,10 @@ export function instanceWorld(stateManager, activeCycle, completed) {
  * @param {object} def  Module definition (has .phase and .cycles)
  * @param {object} [options]
  * @param {boolean} [options.silent=false]  When true, emit `module:added` with
- *   `silent: true` so the workspace refreshes tabs WITHOUT eagerly mounting or
- *   activating a live instance (used by headless Dev-Tools seeding, so the
- *   persisted example is only read when the user later opens the tab).
+ *   `silent: true` so the workspace refreshes tabs without switching phases
+ *   or replacing an existing selection.
+ * @param {boolean} [options.preserveSelection=false] Also keep an empty
+ *   selection when a silent add creates the first tab in the current phase.
  * @param {string} [options.phase]  Zielphase, die die Ableitung überschreibt.
  *   Genutzt von der Agentenfläche: dort hat der Prüfer die Phase bereits
  *   gegen `allowedPhases` geprüft, bevor irgendein Seiteneffekt passiert.
@@ -76,7 +77,7 @@ export function instanceWorld(stateManager, activeCycle, completed) {
  * @throws {Error} wenn `canAddInstance` ablehnt; der Fehler trägt `reason`
  *   (`'completed'|'wrongPhase'|'singleton'`) und ggf. `allowedPhases`.
  */
-export function createInstance(stateManager, moduleRegistry, eventBus, moduleId, def, { silent = false, phase, callerPhase = null } = {}) {
+export function createInstance(stateManager, moduleRegistry, eventBus, moduleId, def, { silent = false, preserveSelection = false, phase, callerPhase = null } = {}) {
   // Keine eigene Ableitung mehr: die Vorgabephase ist die, die auch das
   // Anlegemenü anbietet. Der ausdrückliche `phase`-Überschreiber bleibt —
   // ihn braucht die Agentenfläche für die 26 mehrdeutigen Paare.
@@ -95,7 +96,10 @@ export function createInstance(stateManager, moduleRegistry, eventBus, moduleId,
   const phases = stateManager.get(`phases.${targetPhase}`) ?? [];
   phases.push({ instanceId, moduleId, order: phases.length, state: {} });
   stateManager.set(`phases.${targetPhase}`, phases);
-  eventBus.emit('module:added', { moduleId, phase: targetPhase, instanceId, silent });
+  eventBus.emit('module:added', {
+    moduleId, phase: targetPhase, instanceId, silent,
+    ...(preserveSelection ? { preserveSelection: true } : {}),
+  });
   return instanceId;
 }
 

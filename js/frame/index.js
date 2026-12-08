@@ -1,7 +1,7 @@
 /**
  * D.Mike — Frame Composition Root (frame/index.js)
  * Wires the application chrome (header controls, glossary, footer) against the
- * static anchors in index.html. Called once from app.js after the core UI
+ * static anchors in index.html. Called once from start-app.js after the core UI
  * widgets (dialog, dmaicTiles, helpPanel, workspace) have been constructed.
  */
 
@@ -15,6 +15,8 @@ import { updateReadOnlyMode, initCollapsibleSections } from './helpers.js';
 import { startGlossaryAugmenter } from '../core/glossary-inline.js';
 import { setContextHelpConfig, startContextHelp, refreshContextHelp } from '../core/context-help.js';
 import { initBugReporter }     from './bug-reporter/bug-reporter.js';
+import { h } from '../core/dom.js';
+import { icon } from '../core/icon.js';
 
 /**
  * Build the application chrome.
@@ -22,7 +24,7 @@ import { initBugReporter }     from './bug-reporter/bug-reporter.js';
  * @param {object} kernel - bootKernel() services container (eventBus,
  *   stateManager, i18n, themeManager, moduleRegistry, chartManager,
  *   examplesRegistry, glossaryRegistry, tipEngine, shortcutRegistry).
- * @param {object} ui - UI widgets built in app.js.
+ * @param {object} ui - UI widgets built at startup.
  * @param {object} ui.dialog - Dialog service (ui/dialog/dialog.js).
  * @param {object} ui.dmaicTiles - DMAIC phase tiles.
  * @param {object} ui.helpPanel - Help panel instance.
@@ -31,8 +33,9 @@ import { initBugReporter }     from './bug-reporter/bug-reporter.js';
  * @param {object} [ui.progress] - Progress dialog controller
  *   (from dialog.progress()). The SAME instance the router uses and feeds
  *   with scenario item events.
+ * @param {import('./extensions.js').ShellExtensions} [extensions]
  */
-export function buildFrame(kernel, ui) {
+export function buildFrame(kernel, ui, extensions) {
   // Glossary wiring on the help panel:
   // Permanent loader so [data-glossary-term] clicks work even before any
   // module-help has been opened (e.g. clicking "Varianz" in a stats table).
@@ -66,4 +69,41 @@ export function buildFrame(kernel, ui) {
   updateReadOnlyMode(kernel.stateManager, kernel.i18n);
   initCollapsibleSections();
   initBugReporter(kernel, ui);
+
+  if (extensions?.headerActions?.length) {
+    initHeaderActions(kernel.eventBus, ui.helpPanel, extensions.headerActions);
+  }
+  if (extensions?.sidebarTabs?.length) {
+    const refresh = () => ui.helpPanel.refreshExtensions();
+    kernel.eventBus.on('project:rehydrated', refresh);
+    kernel.eventBus.on('language:changed', refresh);
+  }
+}
+
+/**
+ * @param {import('../core/event-bus.js').EventBus} eventBus
+ * @param {import('../ui/help-panel.js').HelpPanel} helpPanel
+ * @param {import('./extensions.js').HeaderAction[]} actions
+ */
+function initHeaderActions(eventBus, helpPanel, actions) {
+  const container = document.querySelector('.app-header__actions');
+  const openSidebar = (id, trigger) => {
+    eventBus.emit('overlay:opened', 'help-panel');
+    helpPanel.openExtension(id, trigger);
+  };
+  const refreshLabels = actions.map(({ id, label, icon: iconName, helpKey, run }) => {
+    const button = h('button', {
+      type: 'button', class: 'btn btn--icon btn--ghost', id, 'data-help-key': helpKey,
+    }, icon(iconName));
+    const refreshLabel = () => {
+      const text = label();
+      button.setAttribute('aria-label', text);
+      button.title = text;
+    };
+    refreshLabel();
+    button.addEventListener('click', () => run({ openSidebar, trigger: button }));
+    container.append(button);
+    return refreshLabel;
+  });
+  eventBus.on('language:changed', () => refreshLabels.forEach(refresh => refresh()));
 }
