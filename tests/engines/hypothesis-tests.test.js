@@ -192,12 +192,25 @@ suite('Hypothesis — Mean equivalence (fixture validation)', () => {
     }
     if (tc.expected_error) {
       test(`${tc.id}: should throw — ${tc.description}`, () => {
-        let threw = false;
-        try { meanEquivalenceTest(tc.inputs); } catch (e) { threw = true; }
-        if (!threw) throw new Error(`${tc.id}: expected an error`);
+        let message = null;
+        try { meanEquivalenceTest(tc.inputs); } catch (e) { message = e.message; }
+        if (message === null) throw new Error(`${tc.id}: expected an error`);
+        const needle = tc.expected_error.message_contains;
+        if (needle && !message.includes(needle)) {
+          throw new Error(`${tc.id}: message "${message}" does not contain "${needle}"`);
+        }
       });
     }
   }
+
+  test('rejects unknown hypothesis, unknown kind and alpha outside (0, 0.5)', () => {
+    const ok = { kind: 'two', data1: EQT_A, data2: EQT_B, lower: -1, upper: 1, hypothesis: 'interval', alpha: 0.05 };
+    for (const bad of [{ hypothesis: 'both' }, { kind: 'three' }, { alpha: 0 }, { alpha: -0.1 }, { alpha: 0.5 }]) {
+      let threw = false;
+      try { meanEquivalenceTest({ ...ok, ...bad }); } catch (e) { threw = true; }
+      if (!threw) throw new Error(`expected an error for ${JSON.stringify(bad)}`);
+    }
+  });
 
   test('ciMinitab widens the 1−2α interval to include 0', () => {
     const r = meanEquivalenceTest({ kind: 'two', data1: EQT_A, data2: EQT_B, lower: -1, upper: 1, hypothesis: 'interval', alpha: 0.05 });

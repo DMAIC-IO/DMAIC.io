@@ -448,7 +448,9 @@ export function meanEquivalenceTest(input) {
   const { kind, data1, data2, lower, upper, hypothesis, alpha, equalVariances = false } = input;
   const target = input.target ?? 0;
 
-  if (!(alpha < 0.5)) throw new Error('alpha must be below 0.5 for an equivalence test');
+  if (!(alpha > 0 && alpha < 0.5)) throw new Error('alpha must be between 0 and 0.5 for an equivalence test');
+  if (!['one', 'two', 'paired'].includes(kind)) throw new Error(`Unknown kind: ${kind}`);
+  if (!['interval', 'greater', 'less'].includes(hypothesis)) throw new Error(`Unknown hypothesis: ${hypothesis}`);
   const needLower = hypothesis === 'interval' || hypothesis === 'greater';
   const needUpper = hypothesis === 'interval' || hypothesis === 'less';
   if ((needLower && lower == null) || (needUpper && upper == null)) {
@@ -497,7 +499,7 @@ export function meanEquivalenceTest(input) {
     n = [data1.length];
     df = data1.length - 1;
   }
-  if (!(se > 0)) throw new Error('Standard error must be greater than 0 (constant data)');
+  if (!(se > 0)) throw new Error('The standard error must be greater than 0 (constant data)');
 
   let tLower = null, pLower = null, tUpper = null, pUpper = null;
   if (needLower) { tLower = (diff - lower) / se; pLower = 1 - tCDF(tLower, df); }
