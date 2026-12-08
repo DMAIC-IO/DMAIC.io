@@ -3097,10 +3097,13 @@ body.training-area-open .dmaic-tiles {
 .training-null__chart,
 .training-errors__chart { height: 320px; min-width: 0; }
 .training-tails__chart { height: 240px; min-width: 0; }
+
 .training-correlation__stepper,
 .training-regression__stepper { display: flex; align-items: center; gap: var(--spacing-xs); }
+
 .training-correlation__point,
 .training-regression__point { color: var(--color-text-secondary); font-size: var(--font-size-sm); font-variant-numeric: tabular-nums; }
+
 .training-correlation__field .btn-group,
 .training-regression__field .btn-group { flex-wrap: wrap; }
 .training-regression__chart { height: 380px; min-width: 0; }
