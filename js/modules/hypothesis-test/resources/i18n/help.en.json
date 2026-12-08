@@ -122,7 +122,7 @@
         {
           "type": "definition",
           "term": "One-sided hypotheses",
-          "content": "Besides equivalence (L < D < U) you can test \"D greater than L\" (not worse, non-inferiority) and \"D less than U\"; then only the respective limit counts. Equivalence is available for one sample (against a target), two samples (test minus reference) and paired data, not for k groups."
+          "content": "Besides equivalence (L < D < U) you can test \"D greater than L\" (non-inferiority, when larger is better) and \"D less than U\"; then only the respective limit counts. Equivalence is available for one sample (against a target), two samples (test minus reference) and paired data, not for k groups."
         }
       ]
     },

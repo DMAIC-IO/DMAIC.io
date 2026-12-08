@@ -76,8 +76,9 @@ export function analyzeEquivalence(input) {
       if (d2.length < 3) return insufficient('min3');
     }
   }
-  const target = kind === 'one' ? input.target : null;
-  if (kind === 'one' && target == null) return insufficient('target');
+  // one sample: μ₀; paired: μ_d₀ (empty text resolves to 0); two samples: none
+  const target = kind === 'two' ? null : input.target;
+  if (kind !== 'two' && target == null) return insufficient('target');
   if (!bounds) return insufficient('bounds');
   if (!(alpha < 0.5)) return insufficient('alpha');
   if (diffs && isConstant(diffs)) return insufficient('noVariation');

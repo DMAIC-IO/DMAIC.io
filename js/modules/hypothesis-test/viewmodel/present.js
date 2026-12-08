@@ -656,18 +656,31 @@ export function presentResult(analysis, t, model, lang = 'en') {
 }
 
 /**
+ * Bounds hint per hypothesis; the generic text without a model.
+ * @param {{ equivHypothesis?: string, equivSymmetric?: boolean }} [model]
+ * @returns {string}
+ */
+function boundsMissingKey(model) {
+  if (model?.equivHypothesis === 'greater') return 'equivBoundsMissingGreater';
+  if (model?.equivHypothesis === 'less') return 'equivBoundsMissingLess';
+  if (model?.equivHypothesis === 'interval') return model.equivSymmetric ? 'equivBoundsMissingDelta' : 'equivBoundsMissingSeparate';
+  return 'equivBoundsMissing';
+}
+
+/**
  * Der Hinweistext zu unvollständigen Eingaben, wie bisher `errorText`:
  * leer, wo die Oberfläche nur auf Eingaben wartet.
  * @param {Analysis} analysis
  * @param {Translate} t
+ * @param {{ equivHypothesis?: string, equivSymmetric?: boolean }} [model]  picks the bounds hint
  * @returns {string}
  */
-export function insufficientText(analysis, t) {
+export function insufficientText(analysis, t, model) {
   if (analysis.status !== 'insufficient') return '';
   if (analysis.reason === 'paired') return t('pairedTooFew', { count: analysis.count, n: analysis.count });
   if (analysis.reason === 'noVariation') return t('pairedNoVariation');
   if (analysis.reason === 'notComputable') return t('testNotComputable');
-  if (analysis.reason === 'bounds') return t('equivBoundsMissing');
+  if (analysis.reason === 'bounds') return t(boundsMissingKey(model));
   if (analysis.reason === 'alpha') return t('equivAlphaTooLarge');
   return '';
 }

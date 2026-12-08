@@ -71,4 +71,18 @@ suite('hypothesis-test linkable tables', () => {
     // a μ result has no equivalence table
     assertEqual(build(State.fromJSON({ _schema: { version: '1.0' }, category: 'mean', testType: 'two', colRef1: ref('a'), colRef2: ref('b') }), 'equivalence'), null);
   });
+
+  test('equivalence: decision text and method follow the hypothesis and the test', () => {
+    const mk = (extra) => State.fromJSON({
+      _schema: { version: '1.1' }, category: 'equivalence', testType: 'two', colRef1: ref('a'), colRef2: ref('b'),
+      equivSymmetric: false, equivLower: -3, equivUpper: 3, ...extra,
+    });
+    const cellOf = (m, key) => { const d = build(m, 'equivalence'); return d.rows[0][d.columns.findIndex((c) => c.key === key)]; };
+    assertEqual(cellOf(mk({ equivHypothesis: 'interval' }), 'decision'), 'equivDecisionShown');
+    assertEqual(cellOf(mk({ equivHypothesis: 'greater' }), 'decision'), 'equivDecisionGreater');
+    assertEqual(cellOf(mk({ equivHypothesis: 'less' }), 'decision'), 'equivDecisionLess');
+    assertEqual(cellOf(mk({ equivHypothesis: 'interval', equivLower: -0.01, equivUpper: 0.01 }), 'decision'), 'equivDecisionNotShown');
+    assertEqual(cellOf(mk({}), 'method'), 'equivMethodWelch');
+    assertEqual(cellOf(mk({ equalVariances: true }), 'method'), 'equivMethodPooled');
+  });
 });

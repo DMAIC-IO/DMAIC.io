@@ -99,7 +99,12 @@ export const State = defineModel({
     },
     equivBoundsOrdered: {
       fields: ['equivLower', 'equivUpper'],
-      test(m) { return m.equivLower === null || m.equivUpper === null || m.equivLower < m.equivUpper; },
+      // Only an edit of L/U in separate interval mode is ordered; switching the hypothesis
+      // or the mode never rejects (a stale L ≥ U then resolves to no bounds).
+      test(m) {
+        if (m.equivHypothesis !== 'interval' || m.equivSymmetric) return true;
+        return m.equivLower === null || m.equivUpper === null || m.equivLower < m.equivUpper;
+      },
     },
   },
   commands: {
@@ -152,5 +157,6 @@ export function resolveBounds(m) {
   if (m.equivHypothesis === 'greater') return m.equivLower === null ? null : { lower: m.equivLower, upper: null };
   if (m.equivHypothesis === 'less') return m.equivUpper === null ? null : { lower: null, upper: m.equivUpper };
   if (m.equivSymmetric) return m.equivDelta === null ? null : { lower: -m.equivDelta, upper: m.equivDelta };
-  return m.equivLower === null || m.equivUpper === null ? null : { lower: m.equivLower, upper: m.equivUpper };
+  if (m.equivLower === null || m.equivUpper === null || m.equivLower >= m.equivUpper) return null;
+  return { lower: m.equivLower, upper: m.equivUpper };
 }

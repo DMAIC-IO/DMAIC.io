@@ -261,11 +261,31 @@ suite('hypothesis-test Model — equivalence', () => {
 
   test('equivLower >= equivUpper ist abgelehnt (Invariante)', () => {
     const m = equivModel();
+    m.equivSymmetric = false;
     m.equivLower = 0.2;
     assertThrows(() => { m.equivUpper = 0.1; }, /equivBoundsOrdered/);
     assertThrows(() => { m.equivUpper = 0.2; }, /equivBoundsOrdered/);
     m.equivUpper = 0.5;
     assertEqual(m.equivUpper, 0.5);
+  });
+
+  test('Invariante gilt nur im Intervall mit getrennten Grenzen: Wechsel wird nie abgelehnt', () => {
+    const m = equivModel();
+    m.equivSymmetric = false;
+    m.equivLower = -0.3;
+    m.equivUpper = 0.5;
+    m.equivHypothesis = 'greater';
+    m.equivLower = 0.6; // above the hidden U, but only L counts now
+    assertEqual(m.equivLower, 0.6);
+    m.equivHypothesis = 'interval'; // stale L >= U: switching is accepted
+    assertEqual(m.equivHypothesis, 'interval');
+    assertEqual(resolveBounds(m), null);
+    assertThrows(() => { m.equivLower = 0.7; }, /equivBoundsOrdered/);
+    m.equivSymmetric = true;
+    m.equivDelta = 0.5;
+    assertDeepEqual(resolveBounds(m), { lower: -0.5, upper: 0.5 });
+    m.equivSymmetric = false; // stale again, mode switch accepted
+    assertEqual(resolveBounds(m), null);
   });
 
   test('resolveBounds in allen Formen', () => {

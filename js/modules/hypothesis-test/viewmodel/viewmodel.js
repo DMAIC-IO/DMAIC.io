@@ -131,7 +131,7 @@ export default createModule({
         const r = this.result;
         if (!r) return '';
         if (r.error != null) return this.t('analysisFailed', { message: r.error });
-        return r.status === 'ok' ? '' : insufficientText(r, this.t);
+        return r.status === 'ok' ? '' : insufficientText(r, this.t, this.model);
       },
       /** Alter Schlüssel je Residuendiagramm, unter dem früher gespeichert wurde. */
       legacyEditKeys: {

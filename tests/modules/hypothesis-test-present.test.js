@@ -462,6 +462,15 @@ suite('presentEquivalence', () => {
     assertEqual(insufficientText({ status: 'insufficient', reason: 'alpha' }, t), t('equivAlphaTooLarge'));
   });
 
+  test('insufficient bounds: the hint names what the hypothesis needs', () => {
+    const bounds = { status: 'insufficient', reason: 'bounds' };
+    const text = (m) => insufficientText(bounds, t, m);
+    assertEqual(text({ equivHypothesis: 'interval', equivSymmetric: true }), t('equivBoundsMissingDelta'));
+    assertEqual(text({ equivHypothesis: 'interval', equivSymmetric: false }), t('equivBoundsMissingSeparate'));
+    assertEqual(text({ equivHypothesis: 'greater', equivSymmetric: true }), t('equivBoundsMissingGreater'));
+    assertEqual(text({ equivHypothesis: 'less', equivSymmetric: false }), t('equivBoundsMissingLess'));
+  });
+
   test('previewHypotheses: interval, greater and less', () => {
     const m = { category: 'equivalence', testType: 'two', direction: 'two-sided', equivHypothesis: 'interval' };
     assertEqual(previewHypotheses(m, t).h1, 'H₁: L < μ₁ − μ₂ < U');

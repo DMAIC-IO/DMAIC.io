@@ -5,7 +5,7 @@
     "scipy": "1.18.0",
     "numpy": "2.5.1"
   },
-  "generated_at": "2026-12-08T07:05:41.626632+00:00",
+  "generated_at": "2026-12-08T09:10:43.070742+00:00",
   "generator_script": "tools/fixture-generator/generate_fixtures.py",
   "generator_version": "1.0.0",
   "tolerances": {
@@ -70,6 +70,59 @@
         ],
         "ciMinitab": [
           -1.0660031345750525,
+          0.0
+        ],
+        "equivalent": false
+      }
+    },
+    {
+      "id": "eqt_two_welch_alpha010",
+      "tier": "standard",
+      "description": "Two samples, Welch, band +-1, alpha 0.10 (80 % interval)",
+      "reference": "statsmodels.stats.weightstats.ttost_ind(x1, x2, -1, 1, usevar='unequal')",
+      "inputs": {
+        "kind": "two",
+        "data1": [
+          10.1,
+          10.4,
+          9.8,
+          10.2,
+          10.0
+        ],
+        "data2": [
+          10.9,
+          11.2,
+          10.7,
+          11.0,
+          10.8
+        ],
+        "lower": -1,
+        "upper": 1,
+        "hypothesis": "interval",
+        "alpha": 0.1
+      },
+      "expected": {
+        "method": "welch",
+        "n": [
+          5,
+          5
+        ],
+        "mean1": 10.1,
+        "mean2": 10.919999999999998,
+        "diff": -0.8199999999999985,
+        "se": 0.13190905958272908,
+        "df": 7.825277849573533,
+        "tLower": 1.3645764784420387,
+        "pLower": 0.10516529530534277,
+        "tUpper": -13.797384393136042,
+        "pUpper": 4.52409796753291e-07,
+        "pValue": 0.10516529530534277,
+        "ci": [
+          -1.0046221600111824,
+          -0.6353778399888145
+        ],
+        "ciMinitab": [
+          -1.0046221600111824,
           0.0
         ],
         "equivalent": false
@@ -223,6 +276,59 @@
         ],
         "ciMinitab": [
           -0.8626369357265322,
+          0.0
+        ],
+        "equivalent": true
+      }
+    },
+    {
+      "id": "eqt_paired_target",
+      "tier": "standard",
+      "description": "Paired with target difference -0.5, bounds -0.5..0.5 on D = mean(d) - target",
+      "reference": "statsmodels.stats.weightstats.ttost_paired(x1, x2, -0.5 + -0.5, -0.5 + 0.5)",
+      "inputs": {
+        "kind": "paired",
+        "data1": [
+          10.1,
+          10.4,
+          9.8,
+          10.2,
+          10.0
+        ],
+        "data2": [
+          10.9,
+          11.2,
+          10.7,
+          11.0,
+          10.8
+        ],
+        "target": -0.5,
+        "lower": -0.5,
+        "upper": 0.5,
+        "hypothesis": "interval",
+        "alpha": 0.05
+      },
+      "expected": {
+        "method": "paired",
+        "n": [
+          5
+        ],
+        "mean1": 10.1,
+        "mean2": 10.919999999999998,
+        "diff": -0.31999999999999995,
+        "se": 0.019999999999999664,
+        "df": 4.0,
+        "tLower": 9.000000000000155,
+        "pLower": 0.00042191625880061125,
+        "tUpper": -41.00000000000069,
+        "pUpper": 1.0574635902912174e-06,
+        "pValue": 0.00042191625880061125,
+        "ci": [
+          -0.3626369357265322,
+          -0.2773630642734677
+        ],
+        "ciMinitab": [
+          -0.3626369357265322,
           0.0
         ],
         "equivalent": true

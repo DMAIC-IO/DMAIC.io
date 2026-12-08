@@ -122,7 +122,7 @@
         {
           "type": "definition",
           "term": "Einseitige Hypothesen",
-          "content": "Neben der Gleichwertigkeit (L < D < U) lassen sich „D größer als L“ (nicht schlechter, Non-Inferiority) und „D kleiner als U“ prüfen; dann zählt nur die jeweilige Grenze. Äquivalenz gibt es für eine Stichprobe (gegen einen Sollwert), zwei Stichproben (Test minus Referenz) und gepaarte Daten, nicht für k Gruppen."
+          "content": "Neben der Gleichwertigkeit (L < D < U) lassen sich „D größer als L“ (Non-Inferiority, wenn größer besser ist) und „D kleiner als U“ prüfen; dann zählt nur die jeweilige Grenze. Äquivalenz gibt es für eine Stichprobe (gegen einen Sollwert), zwei Stichproben (Test minus Referenz) und gepaarte Daten, nicht für k Gruppen."
         }
       ]
     },

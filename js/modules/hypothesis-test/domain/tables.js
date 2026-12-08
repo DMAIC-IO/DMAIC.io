@@ -168,12 +168,25 @@ const shownTables = {
         finiteOrNull(a.ci[0]), finiteOrNull(a.ci[1]),
         finiteOrNull(a.tLower), finiteOrNull(a.pLower), finiteOrNull(a.tUpper), finiteOrNull(a.pUpper),
         finiteOrNull(a.p), finiteOrNull(a.bounds.lower), finiteOrNull(a.bounds.upper),
-        finiteOrNull(a.alpha), String(a.route.name),
-        t(a.decision === 'equivalent' ? 'equivDecisionShown' : 'equivDecisionNotShown'),
+        finiteOrNull(a.alpha), t(EQUIV_METHOD_KEYS[a.method]),
+        t(equivDecisionKey(a)),
       ]],
     };
   },
 };
+
+/** Translation key of the method column per equivalence method. */
+const EQUIV_METHOD_KEYS = { one: 'equivMethodOne', welch: 'equivMethodWelch', pooled: 'equivMethodPooled', paired: 'equivMethodPaired' };
+
+/**
+ * The decision text key: a one-sided hypothesis never claims equivalence.
+ * @param {{ decision: string, hypothesis: string }} a
+ * @returns {string}
+ */
+function equivDecisionKey(a) {
+  if (a.decision !== 'equivalent') return 'equivDecisionNotShown';
+  return { greater: 'equivDecisionGreater', less: 'equivDecisionLess' }[a.hypothesis] ?? 'equivDecisionShown';
+}
 
 /**
  * One result table; null without a finished analysis.

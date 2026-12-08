@@ -338,7 +338,7 @@ suite('analyze — equivalence', () => {
   });
 
   test('paired A/B, band without 0 → equivalent, no crossing, pairInfo', () => {
-    const r = analyze({ ...eq, testType: 'paired', bounds: { lower: -1.0, upper: -0.6 }, samples: smp(A, B) });
+    const r = analyze({ ...eq, testType: 'paired', target: 0, bounds: { lower: -1.0, upper: -0.6 }, samples: smp(A, B) });
     assertEqual(r.decision, 'equivalent');
     assertDeepEqual(r.crosses, []);
     assertEqual(r.method, 'paired');
@@ -353,8 +353,18 @@ suite('analyze — equivalence', () => {
     assertDeepEqual(analyze({ ...eq, testType: 'two', samples: smp(A, [1, 2]) }), { status: 'insufficient', reason: 'min3' });
   });
 
+  test('paired target μ_d₀ shifts D; invalid target → reason target', () => {
+    const base0 = { ...eq, testType: 'paired', samples: smp(A, B) };
+    const r0 = analyze({ ...base0, target: 0 });
+    const r5 = analyze({ ...base0, target: 0.5 });
+    assertEqual(r0.status, 'ok');
+    assertClose(r5.diff, r0.diff - 0.5, 1e-12);
+    assertEqual(r5.target, 0.5);
+    assertDeepEqual(analyze({ ...base0, target: null }), { status: 'insufficient', reason: 'target' });
+  });
+
   test('constant paired differences → noVariation; constant sample → notComputable', () => {
-    assertDeepEqual(analyze({ ...eq, testType: 'paired', samples: smp(A, A.map(v => v + 1)) }), { status: 'insufficient', reason: 'noVariation' });
+    assertDeepEqual(analyze({ ...eq, testType: 'paired', target: 0, samples: smp(A, A.map(v => v + 1)) }), { status: 'insufficient', reason: 'noVariation' });
     assertDeepEqual(analyze({ ...eq, testType: 'one', target: 5, samples: smp([5, 5, 5]) }), { status: 'insufficient', reason: 'notComputable' });
   });
 
