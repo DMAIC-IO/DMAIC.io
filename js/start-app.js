@@ -44,15 +44,18 @@ import { createLinkTableTask } from './core/table-link/link-table-task.js';
 import { createCoreTasks } from './core/core-tasks.js';
 import { CORE_TASK_NAMES } from './core/core-task-names.js';
 
+export const supportsRegisterOfflineWorker = true;
+
 /**
  * Start the application with optional Shell contributions.
  * @param {object} [options]
  * @param {(context: { kernel: Awaited<ReturnType<typeof bootKernel>>, notify: typeof notify }) =>
  *   import('./frame/extensions.js').ShellExtensions |
  *   Promise<import('./frame/extensions.js').ShellExtensions>} [options.createExtensions]
+ * @param {boolean} [options.registerOfflineWorker=true] Register the service worker for offline reloads.
  * @returns {Promise<void>}
  */
-export async function startApp({ createExtensions } = {}) {
+export async function startApp({ createExtensions, registerOfflineWorker = true } = {}) {
   // ─── Core Services ───────────────────────────────────────
 
   const kernel = await bootKernel();
@@ -210,7 +213,7 @@ export async function startApp({ createExtensions } = {}) {
   prefetchChunks();
   // Offline after a reload: the worker precaches every runtime file. Until its
   // install finishes, the prefetch above covers the open page.
-  registerServiceWorker();
+  if (registerOfflineWorker) registerServiceWorker();
 
   console.log(`Qprovement v${VERSION} ready.`);
 }
