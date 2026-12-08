@@ -284,7 +284,11 @@ export function regressionPlotComponent(ctx) {
       return { b: stats.b, a: stats.a };
     },
     residuals() { return residualsFor(data.x, data.y, this.currentLine()); },
-    residualSum() { return this.residuals().reduce((s, e) => s + e, 0); },
+    /** Sum of residuals; rounding noise of a line through the mean counts as exactly 0. */
+    residualSum() {
+      const sum = this.residuals().reduce((s, e) => s + e, 0);
+      return Math.abs(sum) < 1e-9 ? 0 : sum;
+    },
     lineSse() { return this.residuals().reduce((s, e) => s + e * e, 0); },
     prediction() {
       if (this.predictX === null) return NaN;
@@ -582,8 +586,9 @@ export function regressionPlotComponent(ctx) {
         ...box,
         xExact: true,
         yExact: true,
-        xDec: 0,
-        yDec: 0,
+        // Automatic tick precision; a drag is rounded to two decimals, not to whole cm or sizes.
+        xDec: null,
+        yDec: null,
         showModebar: false,
         showLegend: false,
         refLines,

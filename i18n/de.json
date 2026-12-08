@@ -563,7 +563,9 @@
           "r": "Korrelationskoeffizient aus Lektion 1.",
           "sx": "Standardabweichung der Körpergrößen.",
           "sy": "Standardabweichung der Schuhgrößen.",
-          "curve": "Summe der Quadrate für jede Steigung einer Geraden durch den Mittelpunkt. Der Punkt zeigt deine aktuelle Steigung."
+          "curve": "Summe der Quadrate für jede Steigung einer Geraden durch den Mittelpunkt. Der Punkt zeigt deine aktuelle Steigung.",
+          "slopeLabel": "Die Steigung der Geraden durch den Schnittpunkt der Mittelwertlinien. Ändere sie mit „flacher“ und „steiler“ oder ziehe den Anfasser rechts.",
+          "predictLabel": "Die Körpergröße, für die die Gerade eine Schuhgröße vorhersagt. Ändere sie mit den Knöpfen um je 1 cm."
         },
         "prevPoint": "‹ voriger Punkt",
         "nextPoint": "nächster Punkt ›",
@@ -575,6 +577,8 @@
         "down": "tiefer",
         "slopeUp": "steiler",
         "slopeDown": "flacher",
+        "slopeLabel": "Steigung",
+        "predictLabel": "Körpergröße",
         "suggestions": "Vorschläge",
         "suggestion": "Vorschlag {i}",
         "allSquares": "Alle Quadrate",

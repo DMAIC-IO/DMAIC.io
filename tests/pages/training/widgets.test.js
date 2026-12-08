@@ -1182,6 +1182,27 @@ suite('regression-plot widget', () => {
     assertDeepEqual(Object.keys(last().values.reverse).sort(), ['cloud', 'line-steep']);
   });
 
+  test('a residual sum of zero shows without sign', () => {
+    const { sim } = mount({ line: 'free', residualSum: true, suggestions: true });
+    for (const i of [0, 1, 2]) {
+      sim.showSuggestion(i);
+      assertEqual(sim.cell('residualSum'), '0.00', `suggestion ${i}`);
+      assertEqual(sim.residualSumAttr(), '0.00', `suggestion ${i} attribute`);
+    }
+  });
+
+  test('dragged heights are not rounded to whole shoe sizes', () => {
+    const { sim } = mount({ line: 'free' });
+    assertTrue(sim.chartConfig().yDec !== 0, 'yDec 0 would snap a dragged handle to whole sizes');
+    assertTrue(sim.chartConfig().xDec !== 0, 'xDec 0 would snap a dragged point to whole cm');
+  });
+
+  test('prediction and slope steppers carry a label with a help anchor', async () => {
+    const html = await (await fetch(new URL('../../../js/pages/training/training.html', import.meta.url))).text();
+    assertTrue(html.includes('data-help-key="training.course.regression.help.predictLabel"'), 'prediction stepper label');
+    assertTrue(html.includes('data-help-key="training.course.regression.help.slopeLabel"'), 'slope stepper label');
+  });
+
   test('line tries and prediction heights are recorded as values', () => {
     const free = mount({ line: 'free' });
     for (let i = 0; i < 8; i++) free.sim.stepHandle('left', 0.1);

@@ -431,6 +431,7 @@
                   <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" data-regression-action="right-up" data-help-key="training.course.regression.help.handleUp" @click="stepHandle('right', 0.1)" x-text="label('up')"></button>
                 </div>
                 <div class="training-regression__stepper" role="group" x-show="isLine('pivot')">
+                  <span class="context-help-anchor--overlay" data-help-key="training.course.regression.help.slopeLabel" x-text="label('slopeLabel')"></span>
                   <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" data-regression-action="slope-down" data-help-key="training.course.regression.help.slopeDown" @click="stepSlope(-0.01)" x-text="label('slopeDown')"></button>
                   <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" data-regression-action="slope-up" data-help-key="training.course.regression.help.slopeUp" @click="stepSlope(0.01)" x-text="label('slopeUp')"></button>
                 </div>
@@ -446,6 +447,7 @@
                 <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" x-show="hasOpt('lsButton')" data-regression-action="ls" data-help-key="training.course.regression.help.lsButton" @click="snapToLs()" x-text="label('lsButton')"></button>
                 <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" x-show="hasOpt('reverseLine')" data-regression-action="reverse" data-help-key="training.course.regression.help.reverse" :aria-pressed="reverseShown ? 'true' : 'false'" @click="toggleReverse()" x-text="label('reverse')"></button>
                 <div class="training-regression__stepper" role="group" x-show="hasOpt('predict')">
+                  <span class="context-help-anchor--overlay" data-help-key="training.course.regression.help.predictLabel" x-text="label('predictLabel')"></span>
                   <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" data-regression-action="predict-down" data-help-key="training.course.regression.help.predictDown" @click="stepPredict(-1)" x-text="label('predictDown')"></button>
                   <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" data-regression-action="predict-up" data-help-key="training.course.regression.help.predictUp" @click="stepPredict(1)" x-text="label('predictUp')"></button>
                   <span class="training-regression__point" aria-live="polite" x-text="predictText()"></span>

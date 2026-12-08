@@ -563,7 +563,9 @@
           "r": "Correlation coefficient from lesson 1.",
           "sx": "Standard deviation of the heights.",
           "sy": "Standard deviation of the shoe sizes.",
-          "curve": "Sum of squares for every slope of a line through the mean point. The marker shows your current slope."
+          "curve": "Sum of squares for every slope of a line through the mean point. The marker shows your current slope.",
+          "slopeLabel": "The slope of the line through the crossing of the mean lines. Change it with “flatter” and “steeper” or drag the handle on the right.",
+          "predictLabel": "The height at which the line predicts a shoe size. Change it with the buttons by 1 cm at a time."
         },
         "prevPoint": "‹ previous point",
         "nextPoint": "next point ›",
@@ -575,6 +577,8 @@
         "down": "lower",
         "slopeUp": "steeper",
         "slopeDown": "flatter",
+        "slopeLabel": "Slope",
+        "predictLabel": "Height",
         "suggestions": "Suggestions",
         "suggestion": "Suggestion {i}",
         "allSquares": "All squares",
