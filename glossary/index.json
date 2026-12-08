@@ -366,6 +366,11 @@
       "file": "terms/lineare-regression.json"
     },
     {
+      "id": "kleinste-quadrate",
+      "category": "regression",
+      "file": "terms/kleinste-quadrate.json"
+    },
+    {
       "id": "r-quadrat",
       "category": "regression",
       "file": "terms/r-quadrat.json"

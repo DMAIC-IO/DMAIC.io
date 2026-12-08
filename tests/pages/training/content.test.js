@@ -11,7 +11,7 @@ import en from '../../../i18n/en.json' with { type: 'json' };
 
 const LANGS = ['de', 'en'];
 /** Widget settings a `revealAfterEachValue` gate may count; each needs a de and en hint. */
-const EACH_VALUE_OF = ['drift', 'n', 'alpha', 'means', 'quadrant', 'showAll', 'unit', 'standardUnit', 'preset'];
+const EACH_VALUE_OF = ['drift', 'n', 'alpha', 'means', 'quadrant', 'showAll', 'unit', 'standardUnit', 'preset', 'suggestion', 'allSquares', 'nearBest', 'side', 'pitfall', 'reverse', 'lineTry', 'predictX'];
 const GATE_FIELDS = ['revealAfter', 'revealAfterN', 'revealAfterShapes', 'revealAfterValues', 'revealAfterEach', 'revealAfterSamples', 'revealAfterSettings', 'revealAfterChoices', 'revealAfterChecks', 'revealAfterEachValue'];
 
 /** All built lessons as {course, ref, lesson}. */
@@ -46,7 +46,7 @@ suite('course content', () => {
     assertEqual(COURSES[0].id, 'statistics-basics');
     assertEqual(COURSES[1].id, 'relationships');
     assertDeepEqual(COURSES[1].lessons.map((l) => l.id), ['correlation', 'regression', 'regression-fit']);
-    assertDeepEqual(COURSES[1].lessons.filter((l) => l.content).map((l) => l.id), ['correlation']);
+    assertDeepEqual(COURSES[1].lessons.filter((l) => l.content).map((l) => l.id), ['correlation', 'regression']);
     assertEqual(findLesson('correlation').course.id, 'relationships');
     const hit = findLesson('sampling-distribution');
     assertEqual(hit.course.id, 'statistics-basics');
@@ -362,6 +362,84 @@ suite('course content', () => {
         }
       });
     }
+  });
+
+  test('lesson regression follows the approved structure', () => {
+    const found = findLesson('regression');
+    const lesson = found && found.lesson;
+    assertTrue(!!lesson, 'regression lesson is built');
+    assertEqual(found.course.id, 'relationships');
+    assertDeepEqual(found.ref.prerequisites, ['correlation']);
+    const titles = [
+      'Die Ausgangsfrage', 'Eine Gerade nach Augenmaß', 'Die Abweichungen', 'Warum quadrieren?',
+      'Die kleinste Fläche suchen', 'Durch die Mitte drehen', 'Die Formel', 'Die Vorhersage',
+      'Wo die Gerade täuscht', 'Andersherum ist eine andere Gerade', 'Quiz',
+    ];
+    assertDeepEqual(lesson.de.steps.map((s) => s.title), titles, 'de step titles');
+    const expected = [
+      null,
+      { params: { line: 'free', predictAt: 185 }, gate: { revealAfterEachValue: { of: 'lineTry', k: 3, min: 1 } } },
+      { params: { line: 'free', predictAt: 185, residuals: true, residualSum: true, suggestions: true }, gate: { revealAfterEachValue: { of: 'suggestion', k: 2, min: 1 } } },
+      { params: { line: 'free', residuals: true, squares: true, sse: true }, gate: { revealAfterEachValue: { of: 'allSquares', k: 1, min: 1 }, revealAfterChoices: 1 } },
+      { params: { line: 'free', residuals: true, squares: 'all', sse: true, bestSoFar: true, means: true }, gate: { revealAfterEachValue: { of: 'nearBest', k: 1, min: 1 } } },
+      { params: { line: 'pivot', means: true, squares: 'all', sse: true, sseCurve: true }, gate: { revealAfterEachValue: { of: 'side', k: 2, min: 1 } } },
+      { params: { line: 'pivot', means: true, sse: true, lsButton: true, formulaTable: true }, gate: null },
+      { params: { line: 'ls', predict: true, predictAt: 185 }, gate: { revealAfterEachValue: { of: 'predictX', k: 3, min: 1 } } },
+      { params: { line: 'ls', residuals: true, squares: 'all', predict: true, predictAt: 185, presets: ['original', 'outlier', 'u-shape'], drag: true }, gate: { revealAfterEachValue: { of: 'pitfall', k: 3, min: 1 } } },
+      { params: { line: 'ls', means: true, reverseLine: true, presets: ['original', 'line-steep', 'cloud'] }, gate: { revealAfterEachValue: { of: 'reverse', k: 2, min: 1 } } },
+      null,
+    ];
+    const definitions = (step) => step.blocks.filter((b) => b.type === 'definition');
+    for (const lang of LANGS) {
+      const steps = lesson[lang].steps;
+      assertEqual(steps.length, 11, `${lang} step count`);
+      steps.forEach((step, i) => {
+        const sims = step.blocks.filter((b) => b.type === 'simulation');
+        const insights = step.blocks.filter((b) => b.type === 'insight');
+        const want = expected[i];
+        if (!want) {
+          assertEqual(sims.length, 0, `${lang}: step ${i + 1} has no simulation`);
+          assertEqual(insights.length, 0, `${lang}: step ${i + 1} has no insight`);
+          return;
+        }
+        assertEqual(sims.length, 1, `${lang}: step ${i + 1} has one simulation`);
+        assertEqual(sims[0].widget, 'regression-plot', `${lang}: step ${i + 1} widget`);
+        assertDeepEqual(sims[0].params, want.params, `${lang}: step ${i + 1} params`);
+        if (!want.gate) { assertEqual(insights.length, 0, `${lang}: step ${i + 1} has no insight`); return; }
+        assertEqual(insights.length, 1, `${lang}: step ${i + 1} has one insight`);
+        const gate = Object.fromEntries(Object.entries(insights[0]).filter(([k]) => k.startsWith('revealAfter')));
+        assertDeepEqual(gate, want.gate, `${lang}: step ${i + 1} gate`);
+      });
+      const formulas7 = definitions(steps[6]).map((b) => b.formula);
+      assertDeepEqual(formulas7, [
+        'b = \\frac{\\sum (x_i-\\bar{x})(y_i-\\bar{y})}{\\sum (x_i-\\bar{x})^2}',
+        'a = \\bar{y} - b\\,\\bar{x}',
+        'b = r \\cdot \\frac{s_y}{s_x}',
+      ], `${lang}: step 7 formulas`);
+      const refs = (step) => strings(step).flatMap((x) => [...x.matchAll(/\{\{term:([^|}]+)/g)].map((m) => m[1]))
+        .concat(definitions(step).map((b) => b.glossary).filter(Boolean));
+      assertTrue(refs(steps[2]).includes('residuen'), `${lang}: step 3 links residuen`);
+      assertTrue(refs(steps[5]).includes('kleinste-quadrate'), `${lang}: step 6 links kleinste-quadrate`);
+      assertTrue(refs(steps[6]).includes('kovarianz') && refs(steps[6]).includes('regression'), `${lang}: step 7 links kovarianz and regression`);
+      assertTrue(strings(steps[0]).some((x) => x.includes('185 cm')), `${lang}: step 1 asks about 185 cm`);
+      assertTrue(strings(steps[8]).some((x) => /21[,.]2/.test(x)), `${lang}: step 9 child example`);
+      assertTrue(steps[9].blocks.some((b) => b.type === 'note'), `${lang}: step 10 outlook note`);
+      // Experience first: no slope formula and no least-squares term before their steps.
+      assertDeepEqual(strings(steps.slice(0, 6)).filter((x) => /\\frac\{\\sum/.test(x)), [], `${lang}: no slope formula before step 7`);
+      assertDeepEqual(strings(steps.slice(0, 5)).filter((x) => /\{\{term:kleinste-quadrate/.test(x)), [], `${lang}: least squares named from step 6 on`);
+      const quizzes = steps[10].blocks.filter((b) => b.type === 'quiz');
+      assertEqual(quizzes.length, 4, `${lang}: four quiz questions`);
+      const positions = new Set(quizzes.map((q) => q.options.findIndex((o) => o.correct)));
+      assertTrue(positions.size >= 2, `${lang}: correct option position varies`);
+      quizzes.forEach((q) => assertEqual(q.options.filter((o) => o.correct).length, 1, `${lang}: ${q.id} one correct option`));
+    }
+  });
+
+  test('correlation outlook asks about 185 cm', () => {
+    const { lesson } = findLesson('correlation');
+    const note = (lang) => lesson[lang].steps[10].blocks.filter((b) => b.type === 'note').map((b) => b.content).join(' ');
+    assertTrue(note('de').includes('185 cm') && !note('de').includes('Schuhgröße 44'), 'de outlook');
+    assertTrue(note('en').includes('185 cm') && !note('en').includes('shoe size 44'), 'en outlook');
   });
 
   test('lesson 1 follows the approved structure', () => {

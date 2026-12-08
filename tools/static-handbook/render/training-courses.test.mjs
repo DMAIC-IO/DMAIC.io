@@ -35,14 +35,14 @@ test('de page lists the six lesson titles in order, then the relationships cours
   assert.equal(COURSES[1].lessons.length, 3);
 });
 
-test('only the two unbuilt relationships lessons carry the "in Vorbereitung" label', () => {
+test('only the unbuilt relationships lesson carries the "in Vorbereitung" label', () => {
   const page = renderTrainingCoursesPage({ lang: 'de', courses: COURSES });
-  assert.equal((page.html.match(/in Vorbereitung/g) || []).length, 2);
-  for (const id of ['regression', 'regression-fit']) {
+  assert.equal((page.html.match(/in Vorbereitung/g) || []).length, 1);
+  for (const id of ['regression-fit']) {
     const planned = page.html.match(new RegExp(`<li class="handbook-course__lesson"[^>]*data-lesson-id="${id}"[\\s\\S]*?<\\/li>`))[0];
     assert.match(planned, /in Vorbereitung/);
   }
-  for (const id of [...LESSON_IDS, 'correlation']) {
+  for (const id of [...LESSON_IDS, 'correlation', 'regression']) {
     const built = page.html.match(new RegExp(`<li class="handbook-course__lesson"[^>]*data-lesson-id="${id}"[\\s\\S]*?<\\/li>`))[0];
     assert.doesNotMatch(built, /in Vorbereitung/);
   }
@@ -69,7 +69,7 @@ test('en page uses English titles and link label', () => {
   assert.match(page.html, /Statistics basics/);
   assert.match(page.html, /Relationships/);
   assert.match(page.html, />Open in app/);
-  assert.equal((page.html.match(/in preparation/g) || []).length, 2);
+  assert.equal((page.html.match(/in preparation/g) || []).length, 1);
   assert.equal(page.altPathFromRoot, '/de/training/courses.html');
 });
 

@@ -43,6 +43,8 @@ const FREE_START = [40, 44];
 const PIVOT_START = 0.1;
 /** Within this factor of the least sum of squares a line counts as "near the best". */
 const NEAR_BEST = 1.1;
+/** Line tries are reported as values up to this count (gate `lineTry`). */
+const MAX_TRIES = 5;
 /** Samples of the sum-of-squares curve. */
 const CURVE_STEPS = 100;
 const POINT_COLOR = 'var(--color-accent)';
@@ -375,6 +377,7 @@ export function regressionPlotComponent(ctx) {
     /** Count a change of the learner's line and track the best sum of squares. */
     lineChanged() {
       lineChanges++;
+      if (lineChanges <= MAX_TRIES) record('lineTry', String(lineChanges));
       const sse = this.lineSse();
       if (Number.isFinite(sse) && sse < best) best = sse;
       if (Number.isFinite(stats.sse) && sse <= stats.sse * NEAR_BEST) record('nearBest', 'yes');
@@ -386,7 +389,10 @@ export function regressionPlotComponent(ctx) {
       if (!this.hasOpt('predict') || this.predictX === null) return;
       const [lo, hi] = PRESETS[this.preset].xRange;
       this.predictX = clamp(Math.round(this.predictX + delta), lo, hi);
-      if (this.predictX !== this.predictStart) predictXs.add(this.predictX);
+      if (this.predictX !== this.predictStart) {
+        predictXs.add(this.predictX);
+        record('predictX', String(this.predictX));
+      }
       if (this.predictX < HANDLE_X[0] || this.predictX > HANDLE_X[1]) record('pitfall', 'outside');
       this.changed();
     },

@@ -374,7 +374,15 @@
         "showAll": "Show all rectangles – then this shows what you saw.",
         "unit": "Look at the picture in both units, cm and mm – then this shows what you saw.",
         "standardUnit": "Measure in standard deviations, once in cm and once in mm – then this shows what you saw.",
-        "preset": "Load at least {k} datasets other than “Original” – then this shows what you saw."
+        "preset": "Load at least {k} datasets other than “Original” – then this shows what you saw.",
+        "suggestion": "Try at least {k} suggestions – then this shows what you saw.",
+        "allSquares": "Show all squares and move the line – then this shows what you saw.",
+        "nearBest": "Bring the sum of squares close to its smallest value – then this shows what you saw.",
+        "side": "Try one slope below and one above the curve's lowest point – then this shows what you saw.",
+        "pitfall": "Load “Outlier” and “U shape” and predict at a height outside the people measured – then this shows what you saw.",
+        "reverse": "Switch on the second line and compare “Steep line” and “Cloud” – then this shows what you saw.",
+        "lineTry": "Change the line at least {k} times – then this shows what you saw.",
+        "predictX": "Try at least {k} other heights – then this shows what you saw."
       },
       "insightLockedChoicesOnly": "Select at least {k} different points – then this shows what you saw.",
       "quizCorrect": "Correct.",

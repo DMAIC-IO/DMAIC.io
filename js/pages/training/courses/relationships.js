@@ -6,6 +6,7 @@
  */
 
 import correlation from '../lessons/correlation.js';
+import regression from '../lessons/regression.js';
 
 export default {
   id: 'relationships',
@@ -30,6 +31,7 @@ export default {
       de: { title: 'Die Regressionsgerade: kleinste Quadrate', summary: 'Welche Gerade am besten durch die Punktwolke passt – und warum.' },
       en: { title: 'The regression line: least squares', summary: 'Which line fits the scatter best – and why.' },
       prerequisites: ['correlation'],
+      content: regression,
     },
     {
       id: 'regression-fit',

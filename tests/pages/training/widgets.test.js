@@ -1182,6 +1182,17 @@ suite('regression-plot widget', () => {
     assertDeepEqual(Object.keys(last().values.reverse).sort(), ['cloud', 'line-steep']);
   });
 
+  test('line tries and prediction heights are recorded as values', () => {
+    const free = mount({ line: 'free' });
+    for (let i = 0; i < 8; i++) free.sim.stepHandle('left', 0.1);
+    assertDeepEqual(Object.keys(free.last().values.lineTry).sort(), ['1', '2', '3', '4', '5'], 'tries counted up to five');
+    const pred = mount({ line: 'ls', predict: true, predictAt: 185 });
+    pred.sim.stepPredict(1);
+    pred.sim.stepPredict(-1);
+    pred.sim.stepPredict(-1);
+    assertDeepEqual(Object.keys(pred.last().values.predictX).sort(), ['184', '186']);
+  });
+
   test('curve config spans the reachable slopes and marks the current slope', () => {
     const { sim } = mount({ line: 'pivot', sseCurve: true });
     const lo = (35 - 41.705882352941174) / (192 - 175.52941176470588);

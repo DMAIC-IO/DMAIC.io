@@ -374,7 +374,15 @@
         "showAll": "Lass dir alle Rechtecke zeigen – dann steht hier, was du gesehen hast.",
         "unit": "Schau dir das Bild in beiden Einheiten an, in cm und in mm – dann steht hier, was du gesehen hast.",
         "standardUnit": "Miss in Standardabweichungen, einmal in cm und einmal in mm – dann steht hier, was du gesehen hast.",
-        "preset": "Lade mindestens {k} Datensätze außer „Original“ – dann steht hier, was du gesehen hast."
+        "preset": "Lade mindestens {k} Datensätze außer „Original“ – dann steht hier, was du gesehen hast.",
+        "suggestion": "Probiere mindestens {k} Vorschläge aus – dann steht hier, was du gesehen hast.",
+        "allSquares": "Zeige alle Quadrate und verschiebe die Gerade – dann steht hier, was du gesehen hast.",
+        "nearBest": "Bring die Summe der Quadrate nah an ihren kleinsten Wert – dann steht hier, was du gesehen hast.",
+        "side": "Probiere eine Steigung unterhalb und eine oberhalb des tiefsten Punkts der Kurve – dann steht hier, was du gesehen hast.",
+        "pitfall": "Lade „Ausreißer“ und „U-Form“ und lass eine Körpergröße außerhalb der gemessenen Personen vorhersagen – dann steht hier, was du gesehen hast.",
+        "reverse": "Schalte die zweite Gerade ein und vergleiche „Linie steil“ und „Wolke“ – dann steht hier, was du gesehen hast.",
+        "lineTry": "Verändere die Gerade mindestens {k}-mal – dann steht hier, was du gesehen hast.",
+        "predictX": "Probiere mindestens {k} andere Körpergrößen aus – dann steht hier, was du gesehen hast."
       },
       "insightLockedChoicesOnly": "Wähle mindestens {k} verschiedene Punkte aus – dann steht hier, was du gesehen hast.",
       "quizCorrect": "Richtig.",
