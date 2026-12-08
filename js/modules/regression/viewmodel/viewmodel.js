@@ -31,7 +31,7 @@ import { experimentOptions, importArgsOf, pendingPresetFields } from '../domain/
 import { UiState } from './state.js';
 import { kpisOf, tabsOf, anovaView, coefView, designNoticeLines, predictLine, fmt } from './present.js';
 import {
-  scatterConfig, residualsConfig, orderConfig, qqConfig, histogramConfig,
+  scatterConfig, bandsUnavailable, residualsConfig, orderConfig, qqConfig, histogramConfig,
   ssItemsOf, pieConfig, barConfig, mainEffectsCells, interactionCells,
 } from './charts.js';
 
@@ -276,6 +276,15 @@ export default createModule({
       get fit() { return activeResultOf(this.analysis, this.model.activeXKey); },
       /** Es gibt ein gezeigtes Ergebnis. */
       get hasFit() { return this.fit != null; },
+      /** Why the shown result has no bands (`multiX`, `categorical`, `type`), else `null`. */
+      get bandsReason() { return bandsUnavailable(this.fit); },
+      /** The band checkboxes have no effect on the shown plot. */
+      get bandsDisabled() { return this.bandsReason !== null; },
+      /** Hover text of the disabled band checkboxes; empty when they work. */
+      get bandsTitle() {
+        const key = { multiX: 'bandsUnavailableMultiX', categorical: 'bandsUnavailableCategorical', type: 'bandsUnavailableType' }[/** @type {string} */ (this.bandsReason)];
+        return key ? this.t(key) : '';
+      },
       /** Die Form ist ein Polynom. */
       get isPolynomial() { return this.model.regType === 'polynomial'; },
       /** Die Prädiktoren der Prognose (Ableitung, ohne Fehlerobjekt). */

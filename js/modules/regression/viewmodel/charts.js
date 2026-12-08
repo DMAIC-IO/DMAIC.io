@@ -38,6 +38,22 @@ const lineSeries = (name, x, y, line) => ({
 const pct = (conf, lang) => formatNumber(conf * 100, lang, { decimals: 0 });
 
 /**
+ * Why the plot of a result has no confidence/prediction bands: the engine
+ * computes them only along the curve of a polynomial in one numeric X.
+ * With several X the interval width depends on the point's position in
+ * X space (leverage), not on ŷ, so "actual vs. fitted" has no continuous band.
+ * @param {any} r full result
+ * @returns {'multiX'|'categorical'|'type'|null} `null` when bands can be drawn
+ */
+export function bandsUnavailable(r) {
+  if (!r) return null;
+  if (!r.multiX) return 'type';
+  if (r.xCount > 1) return 'multiX';
+  if (typeof r.reg?.predict !== 'function') return 'categorical';
+  return null;
+}
+
+/**
  * Reiter „Regression“ bzw. „Ist vs. Soll“.
  * @param {any} r volles Ergebnis
  * @param {{ showCI: boolean, showPI: boolean, t: T, lang: string }} o

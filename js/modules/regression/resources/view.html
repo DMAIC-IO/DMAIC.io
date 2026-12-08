@@ -75,12 +75,12 @@
     </div>
 
     <div class="field-checks">
-      <label class="field-check">
-        <input type="checkbox" data-action="toggle-ci" data-help-key="" x-model="model.showCI">
+      <label class="field-check" :title="bandsTitle">
+        <input type="checkbox" data-action="toggle-ci" data-help-key="" x-model="model.showCI" :disabled="bandsDisabled">
         <span data-help-key="modules.regression.fields.showCI.help" x-text="t('showCI')"></span>
       </label>
-      <label class="field-check">
-        <input type="checkbox" data-action="toggle-pi" data-help-key="" x-model="model.showPI">
+      <label class="field-check" :title="bandsTitle">
+        <input type="checkbox" data-action="toggle-pi" data-help-key="" x-model="model.showPI" :disabled="bandsDisabled">
         <span data-help-key="modules.regression.fields.showPI.help" x-text="t('showPI')"></span>
       </label>
     </div>
