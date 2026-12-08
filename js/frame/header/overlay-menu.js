@@ -7,6 +7,7 @@
  */
 
 import { isGlossaryInlineEnabled } from '../../core/glossary-inline.js';
+import { SIDEBAR_EXTENSION_ACTIVATED } from '../extensions.js';
 
 /**
  * Initialize the header glossary button and the global delegated
@@ -66,5 +67,10 @@ export function initHeaderCoordinator({ eventBus }, { helpPanel }) {
   eventBus.on('overlay:opened', (id) => {
     if (id === 'help-panel') return;
     if (helpPanel.isVisible()) helpPanel.hide();
+  });
+  // An extension shares the panel's overlay but takes ownership away from
+  // built-in help. Announce it only after the panel accepts the selection.
+  document.getElementById('help-panel')?.addEventListener(SIDEBAR_EXTENSION_ACTIVATED, () => {
+    eventBus.emit('overlay:opened', 'help-panel', { fromSidebarExtension: true });
   });
 }

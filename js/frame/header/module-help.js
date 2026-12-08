@@ -207,7 +207,9 @@ export function initModuleHelp(
     populateGen++;
     helpPanel.setBusy(false);
   };
-  eventBus.on('overlay:opened', (id) => { if (id !== 'help-panel') cancelPopulate(); });
+  eventBus.on('overlay:opened', (id, source) => {
+    if (id !== 'help-panel' || source?.fromSidebarExtension) cancelPopulate();
+  });
 
   // Populate the panel for the CURRENT active module. Shared by the button
   // click and the module-switch subscription so both render identical content.
@@ -235,6 +237,7 @@ export function initModuleHelp(
    */
   async function fillPanel(preferredTab, superseded) {
     const { info, hasHelp, examples, canLoadExample, glossary, scenarios, videos } = await _activeContext();
+    if (superseded()) return;
     const references = info?.instance?.references ? await info.instance.references() : [];
     if (superseded()) return;
     const tabPref = preferredTab ? { preferredTab } : {};

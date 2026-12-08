@@ -1,6 +1,8 @@
 const SIDEBAR_IDS = ['help', 'examples', 'references', 'glossary', 'videos'];
 const EXTENSION_ID = /^[a-z][a-z0-9-]*$/;
 
+export const SIDEBAR_EXTENSION_ACTIVATED = 'help-panel:extension-activated';
+
 /**
  * @typedef {object} HeaderAction
  * @property {string} id

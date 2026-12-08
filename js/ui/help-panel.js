@@ -4,7 +4,7 @@ import { parseInline } from '../core/markdown-parser.js';
 import { icon } from '../core/icon.js';
 import { renderReferences } from '../core/references-renderer.js';
 import { chapterForModule } from '../core/videos-registry.js';
-import { validateExtensionIds } from '../frame/extensions.js';
+import { SIDEBAR_EXTENSION_ACTIVATED, validateExtensionIds } from '../frame/extensions.js';
 import { uid } from '../core/uid.js';
 
 /**
@@ -557,6 +557,9 @@ export class HelpPanel {
       const extension = this._extensions.get(tab);
       this._titleEl.textContent = extension?.label() ?? this._builtInTitle;
       this._updateTabVisibility();
+      // Announce a successful selection synchronously, including a tab click
+      // or a repeated open while a built-in request could be pending.
+      if (extension) this._container.dispatchEvent(new Event(SIDEBAR_EXTENSION_ACTIVATED));
       if (extension && newlyShown) {
         if (!this._extensionContents.has(tab)) {
           const pane = this._container.querySelector(`[data-pane="${tab}"]`);

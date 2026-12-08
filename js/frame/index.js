@@ -87,10 +87,7 @@ export function buildFrame(kernel, ui, extensions) {
  */
 function initHeaderActions(eventBus, helpPanel, actions) {
   const container = document.querySelector('.app-header__actions');
-  const openSidebar = (id, trigger) => {
-    eventBus.emit('overlay:opened', 'help-panel');
-    helpPanel.openExtension(id, trigger);
-  };
+  const openSidebar = (id, trigger) => helpPanel.openExtension(id, trigger);
   const refreshLabels = actions.map(({ id, label, icon: iconName, helpKey, run }) => {
     const button = h('button', {
       type: 'button', class: 'btn btn--icon btn--ghost', id, 'data-help-key': helpKey,
