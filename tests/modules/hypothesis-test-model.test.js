@@ -1,5 +1,5 @@
 import { suite, test, assertEqual, assertDeepEqual, assertThrows } from '../test-utils.js';
-import { State, resolveTarget } from '../../js/modules/hypothesis-test/domain/model.js';
+import { State, resolveTarget, resolveBounds, CATEGORIES } from '../../js/modules/hypothesis-test/domain/model.js';
 import { analyze } from '../../js/modules/hypothesis-test/domain/analyze.js';
 import { storedSource } from '../helpers/stored-source.js';
 import { evaluateDerived } from '../../js/core/derived.js';
@@ -35,6 +35,7 @@ suite('hypothesis-test Model', () => {
     assertDeepEqual(json, {
       category: 'variance', testType: 'one', direction: 'two-sided', alpha: 0.05, powerGoal: 0.8,
       targetValue: '', targetType: 'variance', colRef1: null, colRef2: null, colRefsK: [], equalVariances: false,
+      equivHypothesis: 'interval', equivSymmetric: true, equivDelta: null, equivLower: null, equivUpper: null,
       exampleWorksheetId: null,
       residFittedChart: {}, residProbChart: {}, residHistChart: {}, residOrderChart: {},
     });
@@ -153,7 +154,7 @@ suite('hypothesis-test Model', () => {
     assertDeepEqual(m.colRefsK, [ref('a')]);
     assertEqual(m.equalVariances, false);
     assertEqual(m.exampleWorksheetId, 'ws1');
-    assertEqual(m.toJSON()._schema.version, '1.0');
+    assertEqual(m.toJSON()._schema.version, '1.1');
   });
 
   test('Migration: leerer Altstand und alpha/powerGoal außerhalb des Bereichs', () => {
@@ -186,6 +187,114 @@ suite('hypothesis-test Model', () => {
       assertEqual(m.exampleWorksheetId, '12');
       assertDeepEqual(seen, []);
     } finally { console.warn = warn; }
+  });
+});
+
+suite('hypothesis-test Model — equivalence', () => {
+  const equivModel = () => { const m = new State(); m.setCategory({ category: 'equivalence' }); return m; };
+
+  test('CATEGORIES enthält equivalence', () => {
+    assertEqual(CATEGORIES.includes('equivalence'), true);
+  });
+
+  test('Migration 1.0→1.1: ergänzt die fünf Felder, behält den Rest', () => {
+    const old = {
+      _schema: { version: '1.0' },
+      category: 'mean', testType: 'two', direction: 'greater', alpha: 0.1, powerGoal: 0.9,
+      targetValue: '4', targetType: 'variance', colRef1: ref('a'), colRef2: ref('b'), colRefsK: [],
+      equalVariances: true, exampleWorksheetId: 'ws1',
+    };
+    const m = State.fromJSON(old);
+    assertEqual(m.equivHypothesis, 'interval');
+    assertEqual(m.equivSymmetric, true);
+    assertEqual(m.equivDelta, null);
+    assertEqual(m.equivLower, null);
+    assertEqual(m.equivUpper, null);
+    assertEqual(m.category, 'mean');
+    assertEqual(m.alpha, 0.1);
+    assertEqual(m.targetValue, '4');
+    assertDeepEqual(m.colRef2, ref('b'));
+    assertEqual(m.equalVariances, true);
+    assertEqual(m.toJSON()._schema.version, '1.1');
+  });
+
+  test('setCategory equivalence: k wird zu two', () => {
+    const m = new State();
+    m.setCategory({ category: 'mean' });
+    m.setTestType({ testType: 'k' });
+    m.setCategory({ category: 'equivalence' });
+    assertEqual(m.category, 'equivalence');
+    assertEqual(m.testType, 'two');
+  });
+
+  test('setTestType k ist in equivalence abgelehnt', () => {
+    const m = equivModel();
+    assertThrows(() => m.setTestType({ testType: 'k' }), /equivalenceNoK/);
+  });
+
+  test('checkEquivalence behält Spalten, Zielwert und alpha', () => {
+    const m = new State();
+    m.setCategory({ category: 'mean' });
+    m.setTestType({ testType: 'two' });
+    m.colRef1 = ref('a'); m.colRef2 = ref('b'); m.targetValue = '5'; m.alpha = 0.1;
+    m.checkEquivalence();
+    assertEqual(m.category, 'equivalence');
+    assertDeepEqual(m.colRef1, ref('a'));
+    assertDeepEqual(m.colRef2, ref('b'));
+    assertEqual(m.targetValue, '5');
+    assertEqual(m.alpha, 0.1);
+  });
+
+  test('checkEquivalence bei testType k ist abgelehnt', () => {
+    const m = new State();
+    m.setCategory({ category: 'mean' });
+    m.setTestType({ testType: 'k' });
+    assertThrows(() => m.checkEquivalence(), /equivalenceNoK/);
+    assertEqual(m.category, 'mean');
+  });
+
+  test('equivDelta 0 ist abgelehnt', () => {
+    const m = equivModel();
+    assertThrows(() => { m.equivDelta = 0; }, /invalid equivDelta/);
+    assertThrows(() => { m.equivDelta = -1; }, /invalid equivDelta/);
+  });
+
+  test('equivLower >= equivUpper ist abgelehnt (Invariante)', () => {
+    const m = equivModel();
+    m.equivLower = 0.2;
+    assertThrows(() => { m.equivUpper = 0.1; }, /equivBoundsOrdered/);
+    assertThrows(() => { m.equivUpper = 0.2; }, /equivBoundsOrdered/);
+    m.equivUpper = 0.5;
+    assertEqual(m.equivUpper, 0.5);
+  });
+
+  test('resolveBounds in allen Formen', () => {
+    const m = equivModel();
+    assertEqual(resolveBounds(m), null);
+    m.equivDelta = 0.5;
+    assertDeepEqual(resolveBounds(m), { lower: -0.5, upper: 0.5 });
+    m.equivSymmetric = false;
+    assertEqual(resolveBounds(m), null);
+    m.equivLower = -0.2;
+    assertEqual(resolveBounds(m), null);
+    m.equivUpper = 0.4;
+    assertDeepEqual(resolveBounds(m), { lower: -0.2, upper: 0.4 });
+    m.equivHypothesis = 'greater';
+    assertDeepEqual(resolveBounds(m), { lower: -0.2, upper: null });
+    m.equivHypothesis = 'less';
+    assertDeepEqual(resolveBounds(m), { lower: null, upper: 0.4 });
+    m.equivUpper = null;
+    assertEqual(resolveBounds(m), null);
+  });
+
+  test('Umschalten der Hypothese behält die Eingaben (Review Focus 3)', () => {
+    const m = equivModel();
+    m.equivDelta = 0.5;
+    m.equivHypothesis = 'greater';
+    m.equivLower = -0.3;
+    assertDeepEqual(resolveBounds(m), { lower: -0.3, upper: null });
+    m.equivHypothesis = 'interval';
+    assertDeepEqual(resolveBounds(m), { lower: -0.5, upper: 0.5 });
   });
 });
 

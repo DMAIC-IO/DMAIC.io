@@ -72,3 +72,16 @@ export function from0(json) {
   if ((out.category ?? 'variance') === 'variance' && out.testType === 'paired') out.testType = 'two';
   return out;
 }
+
+/**
+ * '1.0→1.1': ergänzt die Äquivalenzfelder mit ihren Vorgaben; alles andere bleibt.
+ * @param {Record<string, any>} json Kopie des gespeicherten Zustands
+ * @returns {Record<string, any>}
+ */
+export function from1_0(json) {
+  return {
+    ...json,
+    equivHypothesis: 'interval', equivSymmetric: true,
+    equivDelta: null, equivLower: null, equivUpper: null,
+  };
+}

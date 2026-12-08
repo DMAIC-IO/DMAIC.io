@@ -3,7 +3,7 @@
 
 /**
  * @typedef {object} StateFields
- * @property {'variance'|'mean'} category
+ * @property {'variance'|'mean'|'equivalence'} category
  * @property {'one'|'two'|'paired'|'k'} testType
  * @property {'two-sided'|'greater'|'less'} direction
  * @property {number} alpha
@@ -14,6 +14,11 @@
  * @property {{ instanceId: string, sheetId?: string, columnId: string }|null} colRef2
  * @property {{ instanceId: string, sheetId?: string, columnId: string }[]} colRefsK
  * @property {boolean} equalVariances
+ * @property {'interval'|'greater'|'less'} equivHypothesis
+ * @property {boolean} equivSymmetric
+ * @property {number|null} equivDelta
+ * @property {number|null} equivLower
+ * @property {number|null} equivUpper
  */
 
 /**
@@ -27,7 +32,7 @@
 
 /**
  * @typedef {object} SetCategoryCommand
- * @property {'variance'|'mean'} category
+ * @property {'variance'|'mean'|'equivalence'} category
  */
 
 /**
@@ -36,10 +41,15 @@
  */
 
 /**
+ * @typedef {{}} CheckEquivalenceCommand
+ */
+
+/**
  * @typedef {StateFields & StateView & {
  *   setCategory(cmd: SetCategoryCommand): void,
  *   setTestType(cmd: SetTestTypeCommand): void,
- *   execute(cmd: ({ type: 'setCategory' } & SetCategoryCommand) | ({ type: 'setTestType' } & SetTestTypeCommand)): unknown,
+ *   checkEquivalence(cmd: CheckEquivalenceCommand): void,
+ *   execute(cmd: ({ type: 'setCategory' } & SetCategoryCommand) | ({ type: 'setTestType' } & SetTestTypeCommand) | ({ type: 'checkEquivalence' } & CheckEquivalenceCommand)): unknown,
  *   toJSON(): object,
  *   hasContent(): boolean,
  *   readonly context: import('../../../core/model.js').ModelContext,

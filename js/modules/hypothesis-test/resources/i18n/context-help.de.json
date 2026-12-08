@@ -2,7 +2,7 @@
   "$schema": "../../../../../schemas/module-context-help.schema.json",
   "fields": {
     "category": {
-      "help": "Was geprüft wird: 'variance' (Streuung) oder 'mean' (Lage)."
+      "help": "Was geprüft wird: 'variance' (Streuung), 'mean' (Lage) oder 'equivalence' (Äquivalenz der Mittelwerte, TOST)."
     },
     "testType": {
       "help": "Stichprobenlage: 'one', 'two' oder 'k'."
@@ -34,6 +34,21 @@
     "equalVariances": {
       "help": "Ob gleiche Varianzen angenommen werden: bei zwei Stichproben der gepoolte t-Test statt Welch, bei k die ANOVA nach Fisher statt Welch."
     },
+    "equivHypothesis": {
+      "help": "Form der Äquivalenzhypothese: 'interval' (Unterschied liegt im Intervall), 'greater' (nicht kleiner als die untere Grenze) oder 'less' (nicht größer als die obere Grenze)."
+    },
+    "equivSymmetric": {
+      "help": "Ob das Intervall symmetrisch ±δ um null liegt (true) oder getrennte untere und obere Grenze gelten (false)."
+    },
+    "equivDelta": {
+      "help": "Äquivalenzgrenze δ des symmetrischen Intervalls, größer als 0, in der Einheit der Messwerte."
+    },
+    "equivLower": {
+      "help": "Untere Äquivalenzgrenze, in der Einheit der Messwerte; muss kleiner sein als die obere."
+    },
+    "equivUpper": {
+      "help": "Obere Äquivalenzgrenze, in der Einheit der Messwerte; muss größer sein als die untere."
+    },
     "result": {
       "help": "Das Ergebnis der Analyse als Zahlen: Route, Normalitätsbefunde, Haupttest (Statistik, Freiheitsgrade, p, Intervall, Entscheidung), Teststärke, Paarvergleiche und Residuen; `{ status: 'insufficient', reason }`, solange die Eingaben nicht reichen."
     }
@@ -42,8 +57,14 @@
     "setCategory": {
       "help": "Wählt, was geprüft wird: die Streuung (Varianzen) oder die Lage (Mittelwerte). Das Ergebnis wird aus den neuen Einstellungen neu berechnet.",
       "params": {
-        "category": "'variance' oder 'mean'. Jeder andere Wert ist ein Fehler.",
+        "category": "'variance', 'mean' oder 'equivalence'. Jeder andere Wert ist ein Fehler.",
         "command": "Das Kommando als ein Objekt mit category."
+      }
+    },
+    "checkEquivalence": {
+      "help": "Schaltet auf den Äquivalenztest der Mittelwerte (TOST) um und behält Spalten, Zielwert und Signifikanzniveau. Bei k Stichproben wird sie abgelehnt; zuerst die Stichprobenlage wählen.",
+      "params": {
+        "command": "Das Kommando als ein leeres Objekt; es nimmt keine Angaben."
       }
     },
     "setTestType": {

@@ -6,15 +6,15 @@
  */
 import { defineModel, command, text, number, boolean, oneOf, list, columnRef } from '../../../core/model.js';
 import { parseNumber, roundTo } from '../../../core/number-format.js';
-import { from0 } from './migrations.js';
+import { from0, from1_0 } from './migrations.js';
 import { analyze } from './analyze.js';
 import { readColumn, columnLabel, numericValues } from '../../../core/source-columns.js';
 import histogramChart from '../../../widgets/histogram-chart/schema.js';
 import probabilityPlotChart from '../../../widgets/probability-plot-chart/schema.js';
 import scatterChart from '../../../widgets/scatter-chart/schema.js';
 
-/** @type {readonly ('variance'|'mean')[]} */
-export const CATEGORIES = Object.freeze(['variance', 'mean']);
+/** @type {readonly ('variance'|'mean'|'equivalence')[]} */
+export const CATEGORIES = Object.freeze(['variance', 'mean', 'equivalence']);
 /** @type {readonly ('one'|'two'|'paired'|'k')[]} */
 export const TEST_TYPES = Object.freeze(['one', 'two', 'paired', 'k']);
 /** @type {readonly ('two-sided'|'greater'|'less')[]} */
@@ -23,10 +23,10 @@ export const DIRECTIONS = Object.freeze(['two-sided', 'greater', 'less']);
 export const TARGET_TYPES = Object.freeze(['variance', 'stddev']);
 
 export const State = defineModel({
-  version: '1.0',
-  migrations: { '0→1.0': from0 },
+  version: '1.1',
+  migrations: { '0→1.0': from0, '1.0→1.1': from1_0 },
   fields: {
-    category: oneOf(['variance', 'mean']),
+    category: oneOf(['variance', 'mean', 'equivalence']),
     testType: oneOf(['one', 'two', 'paired', 'k']),
     direction: oneOf(['two-sided', 'greater', 'less']),
     alpha: number({
@@ -45,6 +45,11 @@ export const State = defineModel({
     colRef2: columnRef({ types: ['numeric'], minCount: 3 }),
     colRefsK: list(columnRef({ types: ['numeric'], minCount: 3, nullable: false })),
     equalVariances: boolean(),
+    equivHypothesis: oneOf(['interval', 'greater', 'less'], { default: 'interval' }),
+    equivSymmetric: boolean({ default: true }),
+    equivDelta: number({ nullable: true, exclusiveMin: 0 }),
+    equivLower: number({ nullable: true }),
+    equivUpper: number({ nullable: true }),
   },
   view: {
     exampleWorksheetId: text({ nullable: true }),
@@ -85,11 +90,20 @@ export const State = defineModel({
       fields: ['category', 'testType'],
       test(m) { return !(m.category === 'variance' && m.testType === 'paired'); },
     },
+    equivalenceNoK: {
+      fields: ['category', 'testType'],
+      test(m) { return !(m.category === 'equivalence' && m.testType === 'k'); },
+    },
+    equivBoundsOrdered: {
+      fields: ['equivLower', 'equivUpper'],
+      test(m) { return m.equivLower === null || m.equivUpper === null || m.equivLower < m.equivUpper; },
+    },
   },
   commands: {
     setCategory: command({
-      params: { category: oneOf(['variance', 'mean']) },
+      params: { category: oneOf(['variance', 'mean', 'equivalence']) },
       run({ category }) {
+        if (category === 'equivalence' && this.testType === 'k') this.testType = 'two';
         this.category = category;
         if (category === 'variance' && this.testType === 'paired') this.testType = 'two';
       },
@@ -100,6 +114,9 @@ export const State = defineModel({
         if ((testType === 'paired') !== (this.testType === 'paired')) this.targetValue = '';
         this.testType = testType;
       },
+    }),
+    checkEquivalence: command({
+      run() { this.category = 'equivalence'; },
     }),
   },
 });
@@ -119,4 +136,18 @@ export function resolveTarget(m) {
   }
   if (tv === null || isNaN(tv)) return null;
   return tv;
+}
+
+/**
+ * Die Äquivalenzgrenzen als Zahlen. Intervall: symmetrisch ±δ, sonst [L, U];
+ * `greater`: nur die untere Grenze, `less`: nur die obere. `null`, solange ein
+ * benötigter Wert fehlt.
+ * @param {{ equivHypothesis: string, equivSymmetric: boolean, equivDelta: number|null, equivLower: number|null, equivUpper: number|null }} m
+ * @returns {{ lower: number|null, upper: number|null }|null}
+ */
+export function resolveBounds(m) {
+  if (m.equivHypothesis === 'greater') return m.equivLower === null ? null : { lower: m.equivLower, upper: null };
+  if (m.equivHypothesis === 'less') return m.equivUpper === null ? null : { lower: null, upper: m.equivUpper };
+  if (m.equivSymmetric) return m.equivDelta === null ? null : { lower: -m.equivDelta, upper: m.equivDelta };
+  return m.equivLower === null || m.equivUpper === null ? null : { lower: m.equivLower, upper: m.equivUpper };
 }

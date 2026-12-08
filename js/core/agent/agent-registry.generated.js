@@ -7274,7 +7274,7 @@ export const AGENT_REGISTRY = {
         "keysHelp": "actions.setCategory.params",
         "keys": {
           "category": {
-            "type": "'variance'|'mean'",
+            "type": "'variance'|'mean'|'equivalence'",
             "help": ""
           }
         }
@@ -7299,11 +7299,27 @@ export const AGENT_REGISTRY = {
             "help": ""
           }
         }
+      },
+      "checkEquivalence": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "checkEquivalence",
+        "keysHelp": "actions.checkEquivalence.params",
+        "keys": {}
       }
     },
     "fields": {
       "category": {
-        "type": "'variance'|'mean'",
+        "type": "'variance'|'mean'|'equivalence'",
         "help": "",
         "bulk": false
       },
@@ -7369,6 +7385,31 @@ export const AGENT_REGISTRY = {
       },
       "equalVariances": {
         "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
+      "equivHypothesis": {
+        "type": "'interval'|'greater'|'less'",
+        "help": "",
+        "bulk": false
+      },
+      "equivSymmetric": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
+      "equivDelta": {
+        "type": "number|null",
+        "help": "",
+        "bulk": false
+      },
+      "equivLower": {
+        "type": "number|null",
+        "help": "",
+        "bulk": false
+      },
+      "equivUpper": {
+        "type": "number|null",
         "help": "",
         "bulk": false
       },
@@ -7599,10 +7640,17 @@ export const AGENT_REGISTRY = {
       "colRef1",
       "colRef2",
       "colRefsK",
-      "equalVariances"
+      "equalVariances",
+      "equivHypothesis",
+      "equivSymmetric",
+      "equivDelta",
+      "equivLower",
+      "equivUpper"
     ],
     "invariants": [
-      "pairedMeansOnly"
+      "pairedMeansOnly",
+      "equivalenceNoK",
+      "equivBoundsOrdered"
     ]
   },
   "individual-value-plot": {
