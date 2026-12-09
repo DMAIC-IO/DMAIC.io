@@ -105,12 +105,16 @@ function _wrap(req) {
  * Read a single module state.
  * @param {string} projectId
  * @param {string} instanceId
+ * @param {number} [limit] optional timeout in ms when no answer is received
  * @returns {Promise<object | undefined>}
  */
-export async function idbGet(projectId, instanceId) {
-  const db = await openDB();
-  const tx = db.transaction(STORE, 'readonly');
-  return _wrap(tx.objectStore(STORE).get(_key(projectId, instanceId)));
+export function idbGet(projectId, instanceId, limit) {
+  async function read() {
+    const db = await openDB();
+    const tx = db.transaction(STORE, 'readonly');
+    return _wrap(tx.objectStore(STORE).get(_key(projectId, instanceId)));
+  }
+  return limit === undefined ? read() : _whileAnswering(limit, read);
 }
 
 /**

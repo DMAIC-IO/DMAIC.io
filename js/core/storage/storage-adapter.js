@@ -10,6 +10,8 @@ import { writeAll } from './local-store.js';
  *   ein Altstand sie im Speicher hat (Eingabe von `core/project-models.js`).
  */
 
+/** @typedef {'current'|'stale'|'pending'|'unavailable'} StoredModuleStatus */
+
 const NI = (name) => { throw new Error(`StorageAdapter.${name}() not implemented`); };
 
 /**
@@ -54,6 +56,17 @@ export class StorageAdapter {
    * @returns {string|null} null when no reliable local binding is available
    */
   readLocalProjectBinding(_id) { return null; }
+
+  /**
+   * Opt-in comparison of one cached module with its committed value. Adapters
+   * without such a read or a reliable scope must not claim equality.
+   * @param {string} _id
+   * @param {string} _instanceId
+   * @param {object|null} _expected
+   * @param {() => boolean} _stillCurrent whether the caller still owns this check
+   * @returns {Promise<StoredModuleStatus>}
+   */
+  async checkStoredModuleState(_id, _instanceId, _expected, _stillCurrent) { return 'unavailable'; }
 
   /**
    * Opaque LocalStorage key for a named, non-portable project metadata slot.

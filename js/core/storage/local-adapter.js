@@ -4,13 +4,13 @@ import { VERSION } from '../version.js';
 import { stripPatch } from '../version-utils.js';
 import { DEFAULT_CYCLE, getCycle } from '../cycles/cycles.js';
 import { cyrb53 } from '../hash.js';
-import { ANSWER_LIMIT, openDB, idbGetAllForProject, idbBatch, idbBatchSync, idbDeleteAllForProject, idbReplaceProjects } from '../idb-store.js';
+import { ANSWER_LIMIT, openDB, idbGet, idbGetAllForProject, idbBatch, idbBatchSync, idbDeleteAllForProject, idbReplaceProjects } from '../idb-store.js';
 import { readItem, writeItem, writeAll, storageKeys } from './local-store.js';
 
 const genId = () => uid();
 
 /** The IndexedDB functions the adapter works with; tests pass their own. */
-const IDB = { openDB, idbGetAllForProject, idbBatch, idbBatchSync, idbDeleteAllForProject, idbReplaceProjects };
+const IDB = { openDB, idbGet, idbGetAllForProject, idbBatch, idbBatchSync, idbDeleteAllForProject, idbReplaceProjects };
 
 /** Longest wait for an answer, in ms, after IndexedDB did not answer a read. */
 const SHORT_LIMIT = 3000;
@@ -271,6 +271,33 @@ export class LocalAdapter extends StorageAdapter {
     const base = this._base.get(id);
     if (!base || this._replacing.has(id) || this._unreadable.has(id) || this._isOutdated(id)) return null;
     return this._bindingForRevision(id, base.rev);
+  }
+
+  /** @override */
+  async checkStoredModuleState(id, instanceId, expected, stillCurrent) {
+    const base = this._base.get(id);
+    if (!base || !stillCurrent()) return 'unavailable';
+    const binding = this.readLocalProjectBinding(id);
+    if (!binding) return 'unavailable';
+    const revision = base.rev;
+    try {
+      const stored = await this._idb.idbGet(id, instanceId, this._stalled ? SHORT_LIMIT : this._limit);
+      if (!stillCurrent() || this._base.get(id) !== base || base.rev !== revision || this.readLocalProjectBinding(id) !== binding) return 'unavailable';
+      if (JSON.stringify(stored ?? null) === JSON.stringify(expected)) return 'current';
+      const previous = base.modules.get(instanceId);
+      const committed = stored === undefined ? undefined : hashOf(stored);
+      // In flight, the base hash is unknown. A queued local edit can also
+      // legitimately differ from the last committed version. A queued rewrite
+      // of the very snapshot we loaded is not a local edit.
+      if (this._unstored.get(id)?.has(instanceId)
+          && (previous === null || (previous === committed && previous !== (expected === null ? undefined : hashOf(expected))))) return 'pending';
+      // A revision is announced before its IDB transaction starts. A tab may
+      // have loaded that revision with the preceding module value. Use the
+      // existing conflict guard so ordinary flush/reload cannot replace it.
+      this._conflicts.add(id);
+      this._notifyStatus();
+      return 'stale';
+    } catch { return 'unavailable'; }
   }
 
   /** Under the project's prefix, so deleteProject() removes it too. @private */

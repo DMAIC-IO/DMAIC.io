@@ -342,6 +342,25 @@ export class StateManager {
   }
 
   /**
+   * Compare this activation's cached module with its committed storage value.
+   * Callers with an async write lease can opt in before mutating the model.
+   * @param {string} instanceId
+   * @param {() => boolean} [authorized] whether the caller still owns its scope
+   * @returns {Promise<import('./storage/storage-adapter.js').StoredModuleStatus>}
+   */
+  async verifyModuleState(instanceId, authorized = () => true) {
+    const id = this._projectId;
+    const epoch = this._projectEpoch;
+    const binding = this.getLocalProjectBinding();
+    const cached = this.getModuleState(instanceId);
+    const stillCurrent = () => Boolean(id && binding && authorized() && id === this._projectId
+      && epoch === this._projectEpoch && this.getModuleState(instanceId) === cached && this.getLocalProjectBinding() === binding);
+    if (!stillCurrent()) return 'unavailable';
+    const status = await this._adapter.checkStoredModuleState?.(id, instanceId, cached, stillCurrent) ?? 'unavailable';
+    return status === 'current' && !stillCurrent() ? 'unavailable' : status;
+  }
+
+  /**
    * Revision einer Modulinstanz: ein Hash über ihren gespeicherten Inhalt.
    *
    * Gleicher Inhalt ergibt dieselbe Revision. Deshalb macht das Neuschreiben
