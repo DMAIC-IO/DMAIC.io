@@ -4,12 +4,14 @@
  * Least-squares line of the correlation course's dataset (height in cm on x,
  * EU shoe size on y), residuals and sums of squares of arbitrary lines, the
  * line handles and pivot slopes the lesson lets the learner move, the reverse
- * regression (x on y) drawn on the same axes, and the sum-of-squares curve
- * over the slope. A line is `{b, a}` with y = a + b·x.
+ * regression (x on y) drawn on the same axes, the sum-of-squares curve over
+ * the slope, and the ANOVA and coefficients tables with a permutation draw
+ * (lesson 4). A line is `{b, a}` with y = a + b·x.
  * Pure logic, no DOM, no chart.
  */
 
 import { correlationStats } from './correlation-data.js';
+import { fPValue, fQuantile, tPValue } from '../../engines/math-utils.js';
 
 /** Fixed x (cm) of the two line handles: the ends of the people's data range. */
 export const HANDLE_X = [158, 192];
@@ -195,4 +197,88 @@ export function r2For(x, y, line) {
 export function windowed(x, y, [lo, hi]) {
   const inside = x.map((v) => v >= lo && v <= hi);
   return { x: x.filter((_, i) => inside[i]), y: y.filter((_, i) => inside[i]), inside };
+}
+
+/**
+ * The regression ANOVA table of the least-squares line, with S, R², R²(adj)
+ * and R²(pred). F is Infinity when the points lie exactly on the line; every
+ * value that cannot be computed (n < 3, no spread in x or y) is NaN.
+ * @param {number[]} x
+ * @param {number[]} y
+ * @returns {{n: number, df: {reg: number, err: number, total: number},
+ *   ss: {reg: number, err: number, total: number},
+ *   ms: {reg: number, err: number, total: number},
+ *   f: number, p: number, fCrit: number, s: number, r2: number, r2adj: number, r2pred: number}}
+ */
+export function anovaTable(x, y) {
+  const st = fitStats(x, y);
+  const n = st.n;
+  const df = { reg: 1, err: n - 2, total: n - 1 };
+  const ss = { reg: st.ssReg, err: st.ssError, total: st.ssTotal };
+  const ms = {
+    reg: ss.reg / df.reg,
+    err: df.err > 0 ? ss.err / df.err : NaN,
+    total: df.total > 0 ? ss.total / df.total : NaN,
+  };
+  let f = NaN;
+  if (df.err > 0 && Number.isFinite(ss.reg)) f = ss.err > 0 ? ms.reg / ms.err : (ss.reg > 0 ? Infinity : NaN);
+  const p = Number.isFinite(f) ? fPValue(f, 1, df.err) : (f === Infinity ? 0 : NaN);
+  const fCrit = df.err > 0 ? fQuantile(0.95, 1, df.err) : NaN;
+  let press = NaN;
+  if (Number.isFinite(st.b) && st.ssx > 0) {
+    press = x.reduce((sum, v, i) => {
+      const h = 1 / n + (v - st.meanX) ** 2 / st.ssx;
+      return sum + ((y[i] - st.fitted[i]) / (1 - h)) ** 2;
+    }, 0);
+  }
+  const total = ss.total > 0 ? ss.total : NaN;
+  return {
+    n, df, ss, ms, f, p, fCrit,
+    s: st.s,
+    r2: st.r2,
+    r2adj: 1 - ms.err / (ms.total > 0 ? ms.total : NaN),
+    r2pred: 1 - press / total,
+  };
+}
+
+/**
+ * Coefficients table of the least-squares line: coefficient, standard error,
+ * t and two-sided p for the intercept and the slope.
+ * @param {number[]} x
+ * @param {number[]} y
+ * @returns {{term: 'intercept'|'slope', coef: number, se: number, t: number, p: number}[]}
+ */
+export function coefficientsTable(x, y) {
+  const st = fitStats(x, y);
+  const n = st.n;
+  const sxx = st.ssx > 0 ? st.ssx : NaN;
+  const seB = st.s / Math.sqrt(sxx);
+  const seA = st.s * Math.sqrt(1 / n + st.meanX ** 2 / sxx);
+  const row = (term, coef, se) => {
+    const t = coef / se;
+    let p = NaN;
+    if (Number.isFinite(t)) p = tPValue(t, n - 2);
+    else if (Math.abs(t) === Infinity) p = 0;
+    return { term, coef, se, t, p };
+  };
+  return [row('intercept', st.a, seA), row('slope', st.b, seB)];
+}
+
+/**
+ * R² or F of x against a shuffled copy of y (Fisher–Yates with `rng`): one
+ * draw of the null distribution "x tells nothing about y".
+ * @param {number[]} x
+ * @param {number[]} y
+ * @param {() => number} rng uniform in [0, 1)
+ * @param {'r2'|'f'} statistic
+ * @returns {number}
+ */
+export function permutationStat(x, y, rng, statistic) {
+  const shuffled = y.slice();
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  const table = anovaTable(x, shuffled);
+  return statistic === 'f' ? table.f : table.r2;
 }
