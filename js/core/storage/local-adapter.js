@@ -233,6 +233,39 @@ export class LocalAdapter extends StorageAdapter {
 
   _revKey(id) { return `${this._pp(id)}rev`; }
 
+  /** @private */
+  _localBindingKey(id) { return `${this._pp(id)}localBinding`; }
+
+  /** @private */
+  _bindingForRevision(id, revision) {
+    try {
+      const record = JSON.parse(readItem(this._localBindingKey(id)) ?? 'null');
+      return record?.revision === revision && typeof record.binding === 'string' ? record.binding : null;
+    } catch { return null; }
+  }
+
+  /**
+   * Record that this adapter produced the revision, preserving the local
+   * identity only for ordinary writes. Older compatible builds can still edit
+   * the project, but their unpaired revision must not revive its authority.
+   * @private
+   * @returns {Array<[string, string]>}
+   */
+  _revisionEntries(id, revision, renewLocalBinding = false) {
+    const previous = renewLocalBinding ? null : this._bindingForRevision(id, readItem(this._revKey(id)));
+    return [
+      [this._localBindingKey(id), JSON.stringify({ binding: previous ?? uid(), revision })],
+      [this._revKey(id), revision],
+    ];
+  }
+
+  /** @override */
+  readLocalProjectBinding(id) {
+    const base = this._base.get(id);
+    if (!base || this._replacing.has(id) || this._unreadable.has(id) || this._isOutdated(id)) return null;
+    return this._bindingForRevision(id, base.rev);
+  }
+
   /** Under the project's prefix, so deleteProject() removes it too. @private */
   _lastRouteKey(id) { return `${this._pp(id)}lastRoute`; }
 
@@ -259,7 +292,10 @@ export class LocalAdapter extends StorageAdapter {
   _bumpRevision(id) {
     const rev = uid();
     const base = this._base.get(id);
-    if (writeItem(this._revKey(id), rev) && base) base.rev = rev;
+    try {
+      writeAll(this._revisionEntries(id, rev));
+      if (base) base.rev = rev;
+    } catch { /* revision notification is best effort, as before */ }
   }
 
   /** @override */
@@ -371,6 +407,11 @@ export class LocalAdapter extends StorageAdapter {
     // the stored states.
     this._setFailure(`modules:${id}`, this._unreadable.has(id));
     if (doc) {
+      // Seed an identity on first load, or after a compatible older writer
+      // changed the revision without updating the browser-only binding.
+      if (!this._unreadable.has(id) && readItem(this._revKey(id)) === rev && !this._bindingForRevision(id, rev)) {
+        writeItem(this._localBindingKey(id), JSON.stringify({ binding: uid(), revision: rev }));
+      }
       this._base.set(id, {
         entry, rev, meta: null,
         modules: new Map(Object.entries(doc.moduleStates).map(([k, state]) => [k, hashOf(state)])),
@@ -461,7 +502,7 @@ export class LocalAdapter extends StorageAdapter {
     // them are stored.
     if (!this._unstored.get(id)?.size && !this._unreadable.has(id)) entries.push(...this._legacyEntries(id));
     const rev = base?.meta === meta ? null : uid();
-    if (rev) entries.push([this._revKey(id), rev]);
+    if (rev) entries.push(...this._revisionEntries(id, rev));
     try {
       writeAll(entries);
       if (base) { base.meta = meta; if (rev) base.rev = rev; }
@@ -761,8 +802,9 @@ export class LocalAdapter extends StorageAdapter {
           }
           entries.push([`${this._P}projects`, JSON.stringify(list)]);
         }
-        for (const { id, doc } of items) {
-          entries.push(...this._metaEntries(id, doc), ...this._legacyEntries(id), [this._revKey(id), revs.get(id)]);
+        for (const { id, doc, renewLocalBinding } of items) {
+          entries.push(...this._metaEntries(id, doc), ...this._legacyEntries(id),
+            ...this._revisionEntries(id, revs.get(id), renewLocalBinding));
         }
         undo = writeAll(entries);
       });

@@ -808,6 +808,15 @@ export class StateManager {
   }
 
   /**
+   * Read a browser-local identity for the open project. It is not export data
+   * and changes when a file replaces the project, even with the same project ID.
+   * @returns {string|null}
+   */
+  getLocalProjectBinding() {
+    return this._projectId ? this._adapter.readLocalProjectBinding?.(this._projectId) ?? null : null;
+  }
+
+  /**
    * Generation of the open project data, including replacements under the same id.
    * @returns {number}
    */
@@ -1171,7 +1180,7 @@ export class StateManager {
   /** @private */
   async _storeImport(items, settings) {
     try {
-      await this._adapter.replaceProjects(items,
+      await this._adapter.replaceProjects(items.map((item) => ({ ...item, renewLocalBinding: true })),
         settings ? [[`${GLOBAL_PREFIX}settings`, JSON.stringify(settings)]] : []);
     } catch (cause) {
       console.error('[StateManager] Import not stored:', cause);

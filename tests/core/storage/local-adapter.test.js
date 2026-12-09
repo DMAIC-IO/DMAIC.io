@@ -5,6 +5,7 @@
  */
 import { suite, test, assertEqual } from '../../test-utils.js';
 import { LocalAdapter } from '../../../js/core/storage/local-adapter.js';
+import { uid } from '../../../js/core/uid.js';
 import { VERSION } from '../../../js/core/version.js';
 import { stripPatch } from '../../../js/core/version-utils.js';
 
@@ -172,5 +173,74 @@ suite('LocalAdapter', () => {
     assertEqual(localStorage.getItem(`${projectPrefix}projectMeta`) !== null, true); // migrated to namespace
     assertEqual(localStorage.getItem(`${projectPrefix}phases`) !== null, true); // migrated to namespace
     assertEqual(localStorage.getItem(`${projectPrefix}module_inst1`), JSON.stringify({ v: 1 })); // module_* swept
+  });
+});
+
+suite('LocalAdapter local project binding', () => {
+  test('reload keeps local identity and normal document replacement does not rotate it', async () => {
+    const prefix = 'test_local_binding_reload_';
+    const idb = {
+      openDB: async () => {},
+      idbGetAllForProject: async () => new Map(),
+      idbReplaceProjects: async (_docs, writeMetadata) => writeMetadata(),
+    };
+    const first = new LocalAdapter(prefix, idb);
+    const id = first.createProject('Original', 'dmaic');
+    await first.loadProjectDoc(id);
+    assertEqual(typeof first.readLocalProjectBinding, 'function');
+    const original = first.readLocalProjectBinding(id);
+    assertEqual(typeof original, 'string');
+    const second = new LocalAdapter(prefix, idb);
+    await second.loadProjectDoc(id);
+    assertEqual(second.readLocalProjectBinding(id), original);
+    await second.replaceProjects([{ id, doc: { projectMeta: { name: 'Replacement' }, moduleStates: {} } }]);
+    assertEqual(second.readLocalProjectBinding(id), original);
+    assertEqual(first.readLocalProjectBinding(id), null, 'conflicted tab');
+  });
+
+  test('a revision from a compatible old writer invalidates the remembered binding', async () => {
+    const prefix = 'test_local_binding_old_writer_';
+    const idb = { openDB: async () => {}, idbGetAllForProject: async () => new Map() };
+    const first = new LocalAdapter(prefix, idb);
+    const id = first.createProject('Original', 'dmaic');
+    await first.loadProjectDoc(id);
+    const original = first.readLocalProjectBinding(id);
+
+    // Prior LocalAdapters wrote a fresh uid here on both edits and replacements,
+    // with no corresponding write of local authority metadata.
+    localStorage.setItem(`${prefix}p_${id}_rev`, uid());
+    assertEqual(first.readLocalProjectBinding(id), null, 'open tab sees a conflict');
+    const reopened = new LocalAdapter(prefix, idb);
+    await reopened.loadProjectDoc(id);
+    const next = reopened.readLocalProjectBinding(id);
+    assertEqual(typeof next, 'string');
+    assertEqual(next === original, false, 'a new tab must not revive the old binding');
+  });
+
+  test('file replacement changes local identity only after an atomic save', async () => {
+    const prefix = 'test_local_binding_file_';
+    let abort = true;
+    const idb = {
+      openDB: async () => {},
+      idbGetAllForProject: async () => new Map(),
+      idbReplaceProjects: async (_docs, writeMetadata) => {
+        writeMetadata();
+        if (abort) throw new Error('abort after metadata');
+      },
+    };
+    const a = new LocalAdapter(prefix, idb);
+    const id = a.createProject('Original', 'dmaic');
+    await a.loadProjectDoc(id);
+    assertEqual(typeof a.readLocalProjectBinding, 'function');
+    const original = a.readLocalProjectBinding(id);
+    const item = { id, doc: { projectMeta: { name: 'Replacement' }, moduleStates: {} }, renewLocalBinding: true };
+    let failed = false;
+    try { await a.replaceProjects([item]); } catch { failed = true; }
+    assertEqual(failed, true);
+    assertEqual(a.readLocalProjectBinding(id), original);
+    abort = false;
+    await a.replaceProjects([item]);
+    assertEqual(a.readLocalProjectBinding(id) === original, false);
+    assertEqual(JSON.stringify(await a.loadProjectDoc(id)).includes(original), false);
   });
 });

@@ -48,6 +48,14 @@ export class StorageAdapter {
   flushSync() {}
 
   /**
+   * Non-portable browser identity of the loaded project. Local adapters
+   * invalidate it when a project file replaces that project.
+   * @param {string} _id
+   * @returns {string|null} null when no reliable local binding is available
+   */
+  readLocalProjectBinding(_id) { return null; }
+
+  /**
    * Where the user last was in a project (view position, not project data):
    * never part of the project document or its export.
    * Default: nothing remembered.
@@ -117,8 +125,9 @@ export class StorageAdapter {
 
   /**
    * Replace projects completely. LocalAdapter changes all or nothing.
-   * @param {Array<{ id: string, doc: ProjectDoc, entry?: ProjectEntry }>} items
-   *   entry: added to the registry or merged into the existing entry
+   * @param {Array<{ id: string, doc: ProjectDoc, entry?: ProjectEntry, renewLocalBinding?: boolean }>} items
+   *   entry: added to the registry or merged into the existing entry.
+   *   renewLocalBinding: replace the browser identity together with a file import.
    * @param {Array<[string, string]>} [extra] localStorage keys written along
    * @returns {Promise<void>} rejects when nothing was changed
    */
