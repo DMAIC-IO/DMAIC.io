@@ -236,6 +236,13 @@ export class LocalAdapter extends StorageAdapter {
   /** @private */
   _localBindingKey(id) { return `${this._pp(id)}localBinding`; }
 
+  /** @override */
+  localProjectMetadataKey(id, name) {
+    if (typeof name !== 'string' || name.trim().length === 0) return null;
+    try { return `${this._pp(id)}localMeta:${encodeURIComponent(name)}`; }
+    catch { return null; }
+  }
+
   /** @private */
   _bindingForRevision(id, revision) {
     try {

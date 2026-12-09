@@ -591,7 +591,9 @@ export class StateManager {
     const { name, created, modified, cycle } = this._state.projectMeta;
     const entry = { id: this._projectId, name, created, modified, cycle: cycle || DEFAULT_CYCLE, status: this._knownStatus };
     try {
-      await this._adapter.replaceProjects([{ id: this._projectId, doc: this._fullProjectDoc(), entry }]);
+      await this._adapter.replaceProjects([{
+        id: this._projectId, doc: this._fullProjectDoc(), entry, renewLocalBinding: true,
+      }]);
     } finally {
       // What was edited while writing.
       this._scheduleSave({ quiet: true });
@@ -809,11 +811,21 @@ export class StateManager {
 
   /**
    * Read a browser-local identity for the open project. It is not export data
-   * and changes when a file replaces the project, even with the same project ID.
+   * and changes when the project's contents are replaced under the same ID.
    * @returns {string|null}
    */
   getLocalProjectBinding() {
     return this._projectId ? this._adapter.readLocalProjectBinding?.(this._projectId) ?? null : null;
+  }
+
+  /**
+   * Resolve a browser-only metadata slot cleaned up with the current project.
+   * The slot is not part of project imports or exports.
+   * @param {string} name
+   * @returns {string|null}
+   */
+  getLocalProjectMetadataKey(name) {
+    return this._projectId ? this._adapter.localProjectMetadataKey?.(this._projectId, name) ?? null : null;
   }
 
   /**
