@@ -207,6 +207,18 @@ export class ModuleRegistry {
   }
 
   /**
+   * Load the same redactor for file import only after an explicit opt-in.
+   * @param {string} moduleId
+   * @returns {Promise<((state: any) => any)|null>}
+   */
+  async loadImportRedactor(moduleId) {
+    if (this._registry.get(moduleId)?.redactOnImport !== true) return null;
+    const redact = await this.loadRedactor(moduleId);
+    if (!redact) throw new Error(`[ModuleRegistry] ${moduleId}: redactOnImport requires redact`);
+    return redact;
+  }
+
+  /**
    * Load a module's linkable tables (descriptor field `tables`, `core/table-link/`),
    * once per module and without its viewmodel. Failures are not cached.
    * @param {string} moduleId

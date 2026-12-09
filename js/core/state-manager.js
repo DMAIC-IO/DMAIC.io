@@ -30,7 +30,7 @@ import { stripPaths } from './view-fields.js';
 import { VERSION } from './version.js';
 import { stripPatch } from './version-utils.js';
 import { ImportError, readImportFile } from './import-file.js';
-import { redactModuleStates } from './redact.js';
+import { redactImportedModuleStates, redactModuleStates } from './redact.js';
 import { adoptProjectModels, hasLegacyProjectModels } from './project-models.js';
 import { idbDeleteAllForProject } from './idb-store.js';
 import { LocalAdapter } from './storage/local-adapter.js';
@@ -1093,7 +1093,10 @@ export class StateManager {
    */
   async importAllJSON(jsonString) {
     const { items, settings } = this._readAllJSON(jsonString);
-    await this._enqueue(() => this._storeImport(items, settings));
+    await this._enqueue(async () => {
+      for (const item of items) item.doc = await this._redactImport(item.doc);
+      await this._storeImport(items, settings);
+    });
   }
 
   /**
@@ -1150,6 +1153,19 @@ export class StateManager {
     try {
       return adoptProjectModels(project, { phaseFor: (m) => this._phaseFor(m, project.projectMeta?.cycle) }).doc;
     } catch (cause) { throw new ImportError('notExport', { cause }); }
+  }
+
+  /** @private */
+  async _redactImport(doc) {
+    const reg = this._moduleRegistry;
+    if (!reg?.loadImportRedactor || !doc.moduleStates) return doc;
+    try {
+      const moduleStates = await redactImportedModuleStates(doc.moduleStates, doc.phases, (id) => reg.loadImportRedactor(id));
+      return { ...doc, moduleStates };
+    } catch {
+      // Reject the file if its required protection fails.
+      throw new ImportError('notExport');
+    }
   }
 
   /** @private */
@@ -1280,7 +1296,7 @@ export class StateManager {
     const id = this._projectId;
     await this._enqueue(async () => {
       if (this._projectId !== id) throw new ImportError('projectChanged');
-      await this._replaceOpenProject(data);
+      await this._replaceOpenProject(await this._redactImport(data));
     });
   }
 

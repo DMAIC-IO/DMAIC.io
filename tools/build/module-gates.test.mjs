@@ -1928,3 +1928,12 @@ test('Knöpfe/Chips: Modul-CSS setzt keine Knopf-/Chip-Farben', () => {
   const stale = BUTTON_COLOR_EXEMPTIONS.filter((e) => !e.doc && !used.has(e)).map((e) => `${e.module}: ${e.selector}`);
   assert.deepEqual(stale, [], 'Ausnahme trifft nichts mehr — aus BUTTON_COLOR_EXEMPTIONS entfernen');
 });
+
+test('Beschreibung: redactOnImport requires a declared redactor', () => {
+  const descriptor = DESCRIPTOR.replace('  tile:', '  redactOnImport: true,\n  tile:');
+  assert.deepEqual(checkDescriptor('neu', descriptor, CTX), [
+    'descriptor: module.js: redactOnImport: redact fehlt',
+  ]);
+  assert.deepEqual(checkDescriptor('neu',
+    descriptor.replace('  redactOnImport:', "  redact: () => import('./domain/routing.js'),\n  redactOnImport:"), CTX), []);
+});
