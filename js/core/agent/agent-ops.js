@@ -42,6 +42,7 @@ const MOUNT_ONLY = Object.freeze({
  *   and `instances` (core/instances.js: Lesen und Schreiben ohne Mount)
  * @returns {Record<string, (action: object, options?: { callerPhase?: string|null,
  *   assertDispatch?: () => void, canDispatch?: () => boolean, isCurrentProject?: () => boolean,
+ *   taskSignal?: AbortSignal,
  *   onRemoveCommit?: () => void, mountOptions?: { activateFallback?: boolean } }) => Promise<any>>}
  */
 export function createOps(deps) {
@@ -159,7 +160,7 @@ export function createOps(deps) {
       return opened;
     },
 
-    'instance.call': async (action, { assertDispatch, isCurrentProject, mountOptions } = {}) => {
+    'instance.call': async (action, { assertDispatch, isCurrentProject, mountOptions, taskSignal } = {}) => {
       const instances = buildInstanceList({ stateManager, i18n });
       const found = instances.find(i => i.id === action.instance);
       if (!found) {
@@ -250,7 +251,7 @@ export function createOps(deps) {
       // Schema-Kommandos (agent-schema.js) tragen `target`: das Model, das
       // Viewmodel oder `asyncTask` (Ablauf-Host, eigener Zweig darunter).
       // Die Fläche ruft das REAKTIVE Model des Viewmodels.
-      if (spec.target === 'asyncTask') return callAsyncTask(viewmodel, spec, action, entry, t, context);
+      if (spec.target === 'asyncTask') return callAsyncTask(viewmodel, spec, action, entry, t, context, taskSignal);
       const target = spec.target === 'model'
         ? { object: viewmodel.model, name: action.method }
         : callTarget(viewmodel, action.method);
@@ -482,9 +483,10 @@ function serviceError(t, action, method, err, context) {
  * Der Start wartet bis zum Ende: Wert, `{ cancelled: true }` oder `call_failed`.
  * @param {object} viewmodel @param {object} spec Katalogaktion @param {{ instance: string, method: string, args?: any[] }} action
  * @param {object} entry @param {Function} t @param {{ moduleId: string, i18n: object, names: string[] }} context wie bei `callFailedError`
+ * @param {AbortSignal} [taskSignal]
  * @returns {Promise<object>}
  */
-async function callAsyncTask(viewmodel, spec, action, entry, t, context) {
+async function callAsyncTask(viewmodel, spec, action, entry, t, context, taskSignal) {
   const host = viewmodel._asyncTaskHost;
   if (!host) {
     return unknownMethodError(t, context.moduleId, action.method, viewmodel, entry);
@@ -496,7 +498,7 @@ async function callAsyncTask(viewmodel, spec, action, entry, t, context) {
     if (spec.op === 'cancel') {
       value = { cancelled: host.cancel(spec.task) };
     } else {
-      const out = await host.start(spec.task, args[0]);
+      const out = await host.start(spec.task, args[0], taskSignal);
       if (out.status === 'done') value = out.value;
       else if (out.status === 'cancelled') value = { cancelled: true };
       else if (out.status === 'failed') throw out.error;

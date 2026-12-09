@@ -85,6 +85,33 @@ suite('asyncTask: manueller Lauf', () => {
     gate.resolve();
     assertEqual((await first).status, 'done');
   });
+  test('an expired owner cannot start a task', async () => {
+    const { vm, host } = setup({ calc: asyncTask({ run() { return 42; } }) });
+    const owner = new AbortController();
+    owner.abort();
+    assertDeepEqual(await host.start('calc', {}, owner.signal), { status: 'cancelled' });
+    assertEqual(vm.calc, null);
+  });
+  test('an abort signal cannot cancel a task that it did not start or that replaced its own', async () => {
+    let gate = deferred();
+    const { host } = setup({ calc: asyncTask({ async run(_a, { signal }) { await waitFor(gate, signal); return 42; } }) });
+    const refused = new AbortController();
+    const user = host.start('calc');
+    assertEqual((await host.start('calc', {}, refused.signal)).status, 'rejected');
+    refused.abort();
+    gate.resolve();
+    assertDeepEqual(await user, { status: 'done', value: 42 });
+
+    gate = deferred();
+    const replaced = new AbortController();
+    const scoped = host.start('calc', {}, replaced.signal);
+    host.cancel('calc');
+    assertEqual((await scoped).status, 'cancelled');
+    const newer = host.start('calc');
+    replaced.abort();
+    gate.resolve();
+    assertDeepEqual(await newer, { status: 'done', value: 42 });
+  });
   test('blocked() verhindert den Start mit seinem Grund', async () => {
     let reason = 'zu wenig Daten';
     let runs = 0;

@@ -50,7 +50,7 @@ const EXACT_ACTIVATION = Object.freeze({ activateFallback: false });
 /**
  * @typedef {{ projectId: string, authorized: () => boolean, signal?: AbortSignal }} LocalAgentScope
  * @typedef {{ interact: (input?: object|object[]) => Promise<object> }} LocalAgentClient
- * @typedef {{ isAuthorized: () => boolean, isCurrentProject: () => boolean, assertAuthorized: () => void }} LocalAgentGuard
+ * @typedef {{ isAuthorized: () => boolean, isCurrentProject: () => boolean, assertAuthorized: () => void, signal?: AbortSignal }} LocalAgentGuard
  */
 
 /**
@@ -642,7 +642,7 @@ export function createAgentRuntime(deps) {
             assertDispatch?.();
             outcome = await ops[action.op](resolved.value, {
               callerPhase, assertDispatch, isCurrentProject, canDispatch: local?.isAuthorized, onRemoveCommit,
-              mountOptions: local ? EXACT_ACTIVATION : undefined,
+              mountOptions: local ? EXACT_ACTIVATION : undefined, taskSignal: local?.signal,
             });
           } finally {
             // Schleife: ein innerer Stapel kann selbst weitere anstoßen.
@@ -703,11 +703,12 @@ export function createAgentRuntime(deps) {
     // wirksame Änderung mehr, also keinen Toast; gespeichert wird trotzdem,
     // damit der alte Stand auch auf Platte wieder steht.
     let rolledBack = false;
-    // Nach einem Projektwechsel gehören Journal und Speicherstand noch zum
-    // alten Projekt. Beides darf nicht auf das neue angewandt werden.
-    if (!allOk && run.journal && isCurrentProject?.() !== false) {
+    // Revocation is not a transactional error. Keep applied local changes
+    // in Undo instead of replacing newer user edits with a stale snapshot.
+    // Recheck during an authorized rollback too, as settling can await.
+    if (!allOk && run.journal && (!local || local.isAuthorized())) {
       try {
-        rolledBack = await run.journal.rollback(isCurrentProject);
+        rolledBack = await run.journal.rollback(local?.isAuthorized);
       } catch (err) {
         console.warn('[agent] rollback failed', err);
       }
@@ -872,6 +873,7 @@ export function createAgentRuntime(deps) {
       const localScope = {
         isAuthorized,
         isCurrentProject,
+        signal,
         assertAuthorized() {
           if (!isAuthorized()) throw new Error(ERRORS.CONSENT_DENIED);
         },

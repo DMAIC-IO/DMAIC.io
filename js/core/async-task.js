@@ -131,7 +131,7 @@ function readableValue(v) {
 export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, notify = () => {} }) {
   /** @type {Record<string, TaskStatus>} */
   const statuses = vm._asyncTasks;
-  /** @type {Record<string, { token: number, controller: AbortController, outcome: Promise<TaskOutcome>, resolve: (o: TaskOutcome) => void }>} */
+  /** @type {Record<string, { token: number, controller: AbortController, outcome: Promise<TaskOutcome>, resolve: (o: TaskOutcome) => void, unlinkAbort?: () => void }>} */
   const live = {};
   /** @type {Record<string, string>} message of the last error, for agents */
   const messages = {};
@@ -154,11 +154,12 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, n
     const run = live[name];
     if (!run) return false;
     delete live[name];
-    run.controller.abort();
+    run.unlinkAbort?.();
     if (!restart) {
       statuses[name].running = false;
       statuses[name].progress = null;
     }
+    run.controller.abort();
     run.resolve({ status: 'cancelled' });
     return true;
   }
@@ -168,6 +169,7 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, n
     const run = live[name];
     if (!run || run.token !== token) return;
     delete live[name];
+    run.unlinkAbort?.();
     const st = statuses[name];
     st.running = false;
     st.progress = null;
@@ -192,8 +194,10 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, n
    * im selben Durchlauf schon liefen (Alpines Warteschlange verwirft ihren
    * Weckruf), und ein `computed` über dem Zustand bliebe für sie veraltet.
    * @param {string} name @param {object} args @param {boolean} [fromEffect]
+   * @param {AbortSignal} [ownerSignal] cancels only this run
    */
-  function launch(name, args, fromEffect = false) {
+  function launch(name, args, fromEffect = false, ownerSignal) {
+    if (ownerSignal?.aborted) return Promise.resolve(/** @type {TaskOutcome} */ ({ status: 'cancelled' }));
     const def = defs[name];
     stop(name, fromEffect);
     const controller = new AbortController();
@@ -201,6 +205,11 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, n
     let resolve;
     const outcome = new Promise((r) => { resolve = r; });
     live[name] = { token, controller, outcome, resolve };
+    if (ownerSignal) {
+      const abort = () => { if (live[name]?.token === token) stop(name); };
+      ownerSignal.addEventListener('abort', abort, { once: true });
+      live[name].unlinkAbort = () => ownerSignal.removeEventListener('abort', abort);
+    }
     const st = statuses[name];
     const markRunning = () => {
       if (live[name]?.token !== token) return;
@@ -256,7 +265,7 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, n
     names: Object.keys(defs),
     isAuto: (name) => defOf(name).auto,
     params: (name) => defOf(name).params,
-    start(name, args) {
+    start(name, args, ownerSignal) {
       const def = defOf(name);
       if (def.auto) throw new Error(`asyncTask ${name} is an auto task; it starts on its own`);
       if (released) return rejected(`asyncTask ${name} is no longer available`, 'common.asyncTask.notStarted');
@@ -269,7 +278,7 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, n
       }
       const blocked = blockedBy(name);
       if (blocked) return rejected(blocked.reason, blocked.error ? 'common.asyncTask.notStarted' : undefined);
-      return launch(name, checked);
+      return launch(name, checked, false, ownerSignal);
     },
     cancel(name) {
       // Without its run an auto task would show the previous value as current.
@@ -318,7 +327,7 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, n
 }
 /**
  * @typedef {{ names: string[], isAuto: (name: string) => boolean, params: (name: string) => Record<string, object>,
- *   start: (name: string, args?: any) => Promise<TaskOutcome>, cancel: (name: string) => boolean,
+ *   start: (name: string, args?: any, ownerSignal?: AbortSignal) => Promise<TaskOutcome>, cancel: (name: string) => boolean,
  *   blockedReason: (name: string) => string|null,
  *   readStatus: () => Record<string, { running: boolean, progress: number|null, error: string|null, value?: any }>,
  *   settle: (timeoutMs: number) => Promise<boolean>, release: () => void }} AsyncTaskHost

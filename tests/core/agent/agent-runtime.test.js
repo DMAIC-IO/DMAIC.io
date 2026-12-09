@@ -2153,6 +2153,17 @@ suite('agent runtime — ganz oder gar nicht', () => {
     assertDeepEqual(moduleStates.get('ws1'), { rows: 1 });
   });
 
+  test('an authorized scoped stack rolls back on ordinary runtime failure', async () => {
+    const { runtime, moduleStates } = setup();
+    const client = runtime.createLocalAgentClient({ projectId: 'p-1', authorized: () => true });
+    const read = (instance) => ({ op: 'instance.call', instance, method: 'read' });
+    assertEqual((await client.interact([read('ws1'), read('ws2')])).ok, true);
+    const out = await client.interact([write('ws1'), write('ws2')]);
+    assertEqual(out.results?.[1]?.error, ERRORS.CALL_FAILED, JSON.stringify(out));
+    assertEqual(out.rolledBack, true);
+    assertDeepEqual(moduleStates.get('ws1'), { rows: 1 });
+  });
+
   test('a successful stack keeps its writes and has no rolledBack', async () => {
     const { runtime, moduleStates, live } = setup();
     const out = await runtime.interact([write('ws1')]);
