@@ -507,6 +507,67 @@
               </table>
             </div>
           </template>
+          <template x-if="isWidget(b, 'anova-table')">
+            <div class="training-anova" x-data="trainingAnovaTable" x-init="setup($el, b.params, lessonApi())" :data-dataset="datasetAttr()" :data-layout="layoutAttr()" :data-f="fAttr()" :data-p="pAttr()" :data-df-err="dfErrAttr()" :data-r2adj="r2adjAttr()" :data-t-slope="tSlopeAttr()">
+              <div class="training-anova__controls" x-show="hasWindow()">
+                <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay training-anova__dataset" data-help-key="training.course.anova.help.dataset" :aria-pressed="windowOn() ? 'true' : 'false'" @click="toggleDataset()" x-text="windowLabel()"></button>
+              </div>
+              <table class="training-anova__table" data-anova-part="anova" x-show="showAnova()">
+                <caption class="training-anova__caption" x-text="label('anovaTitle')"></caption>
+                <thead><tr>
+                  <template x-for="h in headers()" :key="h.key">
+                    <th scope="col" :class="isHighlight(h.key) ? 'training-anova__cell--new' : ''" :data-col="h.key"><span class="context-help-anchor--overlay" :data-help-key="h.helpKey" x-text="h.label"></span><span class="training-anova__cue" x-show="isHighlight(h.key)" x-text="newCue()"></span></th>
+                  </template>
+                </tr></thead>
+                <tbody>
+                  <template x-for="r in sourceRows()" :key="r.key">
+                    <tr :data-row="r.key">
+                      <th scope="row"><span class="context-help-anchor--overlay" :data-help-key="r.helpKey" x-text="r.label"></span></th>
+                      <template x-for="col in columns" :key="col">
+                        <td :class="isHighlight(col) ? 'training-anova__cell--new' : ''" :data-col="col" x-text="cell(r.key, col)"></td>
+                      </template>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+              <table class="training-anova__table" data-anova-part="summary" x-show="showSummary()" :class="isHighlight('summary') ? 'training-anova__table--new' : ''">
+                <caption class="training-anova__caption"><span x-text="label('summaryTitle')"></span><span class="training-anova__cue" x-show="isHighlight('summary')" x-text="newCue()"></span></caption>
+                <tbody>
+                  <template x-for="r in summaryRows()" :key="r.key">
+                    <tr :data-row="r.key"><th scope="row"><span class="context-help-anchor--overlay" :data-help-key="r.helpKey" x-text="r.label"></span></th><td :data-stat="r.key" x-text="summaryCell(r.key)"></td></tr>
+                  </template>
+                </tbody>
+              </table>
+              <table class="training-anova__table" data-anova-part="coefficients" x-show="showCoefficients()" :class="isHighlight('coefficients') ? 'training-anova__table--new' : ''">
+                <caption class="training-anova__caption"><span x-text="label('coefTitle')"></span><span class="training-anova__cue" x-show="isHighlight('coefficients')" x-text="newCue()"></span></caption>
+                <thead><tr>
+                  <template x-for="h in coefColumns()" :key="h.key">
+                    <th scope="col" :data-col="h.key"><span class="context-help-anchor--overlay" :data-help-key="h.helpKey" x-text="h.label"></span></th>
+                  </template>
+                </tr></thead>
+                <tbody>
+                  <template x-for="r in coefRows()" :key="r.key">
+                    <tr :data-row="r.key">
+                      <th scope="row"><span class="context-help-anchor--overlay" :data-help-key="r.helpKey" x-text="r.label"></span></th>
+                      <td data-col="coef" x-text="coefCell(r.key, 'coef')"></td>
+                      <td data-col="se" x-text="coefCell(r.key, 'se')"></td>
+                      <td data-col="t" x-text="coefCell(r.key, 't')"></td>
+                      <td data-col="p" x-text="coefCell(r.key, 'p')"></td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+              <p class="training-anova__tsquared" x-show="tSquared" x-text="tSquaredText()"></p>
+              <table class="training-anova__table training-anova__legend" data-anova-part="legend" x-show="isModule()">
+                <caption class="training-anova__caption"><span class="context-help-anchor--overlay" data-help-key="training.course.anova.help.legend" x-text="label('legendTitle')"></span></caption>
+                <tbody>
+                  <template x-for="l in legend()" :key="l.key">
+                    <tr><th scope="row"><span class="context-help-anchor--overlay" :data-help-key="l.helpKey" x-text="l.lesson"></span></th><td x-text="l.module"></td></tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+          </template>
           <template x-if="isType(b, 'quiz')">
             <div class="training-quiz" :data-quiz-id="b.id" x-data="trainingQuiz" x-init="setup(b, lessonApi())">
               <p class="training-quiz__question" x-effect="renderInline($el, b.question)"></p>

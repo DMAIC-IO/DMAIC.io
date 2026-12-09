@@ -627,6 +627,93 @@
           "sy": "$s_y$"
         }
       },
+      "anova": {
+        "window": "only {lo}–{hi} cm",
+        "newCue": "new",
+        "tSquared": "t² of the slope: {t}² = {t2} – exactly F = {f}",
+        "legendTitle": "In this lesson – in the Regression module",
+        "anovaTitle": "Analysis of variance",
+        "summaryTitle": "Model fit",
+        "coefTitle": "Coefficients",
+        "col": {
+          "source": "Source",
+          "ss": "SS",
+          "df": "DF",
+          "ms": "MS",
+          "f": "F",
+          "p": "p"
+        },
+        "row": {
+          "reg": "Regression",
+          "err": "Error",
+          "total": "Total"
+        },
+        "sum": {
+          "s": "S",
+          "r2": "R²",
+          "r2adj": "R²(adj)",
+          "r2pred": "R²(pred)"
+        },
+        "coef": {
+          "term": "Term",
+          "coef": "Coefficient",
+          "se": "SE",
+          "t": "t",
+          "p": "p"
+        },
+        "term": {
+          "intercept": "Constant",
+          "slope": "Height"
+        },
+        "module": {
+          "source": "Source",
+          "sourceRegression": "Regression",
+          "sourceResiduals": "Residuals",
+          "sourceTotal": "Total",
+          "pValue": "p-value",
+          "term": "Term",
+          "coefficient": "Coefficient",
+          "stdErrorCoef": "Std. Error",
+          "tValue": "t-Value",
+          "adjR2": "Adj. R²",
+          "predR2": "R²(pred)",
+          "stdError": "Std. Error"
+        },
+        "help": {
+          "dataset": "Switches between all 17 people and the 6 people between 170 and 180 cm. The table recomputes each time.",
+          "legend": "Maps the terms of this lesson to the labels in the Regression module. The numbers are the same.",
+          "col": {
+            "source": "Where the variation comes from: the line (regression), what is left over (error), or all of it.",
+            "ss": "Sum of squares: total = Σ(yᵢ − ȳ)², regression = Σ(ŷᵢ − ȳ)², error = Σ(yᵢ − ŷᵢ)².",
+            "df": "Degrees of freedom: how many deviations are free. Total n − 1, regression 1 (the slope), error n − 2.",
+            "ms": "Mean square: SS divided by DF – the variation per degree of freedom. MS error is S².",
+            "f": "F = MS regression / MS error: explained variation per degree of freedom compared with the noise per degree of freedom.",
+            "p": "How likely an F at least this large would be if height told nothing about shoe size."
+          },
+          "row": {
+            "reg": "The part of the variation the line explains.",
+            "err": "The part of the variation left around the line (the residuals).",
+            "total": "All the variation of shoe sizes around their mean."
+          },
+          "sum": {
+            "s": "The typical distance of the points from the line, in shoe sizes: S = √MS error.",
+            "r2": "Share of the variation the line explains: SS regression / SS total.",
+            "r2adj": "Like R², but with MS instead of SS: 1 − MS error / MS total. Penalises few points.",
+            "r2pred": "How well the line predicts points it was not fitted on."
+          },
+          "term": {
+            "intercept": "The constant a: the line's value at x = 0. Here a height of 0 cm – a number without meaning.",
+            "slope": "The slope b: by how many shoe sizes the line rises per centimetre of height."
+          },
+          "coef": {
+            "term": "The part of the line y = a + b·x: constant a or slope b.",
+            "coef": "The estimated value of a or b.",
+            "se": "Standard error: how much the estimate would vary from sample to sample.",
+            "t": "t = coefficient / SE. With one predictor, t² = F for the slope.",
+            "p": "How likely a |t| at least this large would be if the true value were 0."
+          }
+        }
+      },
       "fit": {
         "help": {
           "prevPoint": "Selects the previous point – like clicking it in the chart.",

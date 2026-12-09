@@ -627,6 +627,93 @@
           "sy": "$s_y$"
         }
       },
+      "anova": {
+        "window": "nur {lo}–{hi} cm",
+        "newCue": "neu",
+        "tSquared": "t² der Steigung: {t}² = {t2} – genau F = {f}",
+        "legendTitle": "In dieser Lektion – im Modul Regression",
+        "anovaTitle": "Varianztabelle",
+        "summaryTitle": "Modellgüte",
+        "coefTitle": "Koeffizienten",
+        "col": {
+          "source": "Quelle",
+          "ss": "SS",
+          "df": "DF",
+          "ms": "MS",
+          "f": "F",
+          "p": "p"
+        },
+        "row": {
+          "reg": "Regression",
+          "err": "Fehler",
+          "total": "Gesamt"
+        },
+        "sum": {
+          "s": "S",
+          "r2": "R²",
+          "r2adj": "R²(korr)",
+          "r2pred": "R²(prog)"
+        },
+        "coef": {
+          "term": "Term",
+          "coef": "Koeffizient",
+          "se": "SE",
+          "t": "t",
+          "p": "p"
+        },
+        "term": {
+          "intercept": "Konstante",
+          "slope": "Körpergröße"
+        },
+        "module": {
+          "source": "Quelle",
+          "sourceRegression": "Regression",
+          "sourceResiduals": "Residuen",
+          "sourceTotal": "Gesamt",
+          "pValue": "p-Wert",
+          "term": "Term",
+          "coefficient": "Koeffizient",
+          "stdErrorCoef": "Std.-Fehler",
+          "tValue": "t-Wert",
+          "adjR2": "Adj. R²",
+          "predR2": "R²(prog)",
+          "stdError": "Std.-Fehler"
+        },
+        "help": {
+          "dataset": "Schaltet zwischen allen 17 Personen und den 6 Personen zwischen 170 und 180 cm um. Die Tabelle rechnet jeweils neu.",
+          "legend": "Ordnet die Begriffe dieser Lektion den Beschriftungen im Modul Regression zu. Die Zahlen sind dieselben.",
+          "col": {
+            "source": "Woher die Streuung kommt: von der Geraden (Regression), aus dem, was übrig bleibt (Fehler), oder insgesamt.",
+            "ss": "Summe der Quadrate: Gesamt = Σ(yᵢ − ȳ)², Regression = Σ(ŷᵢ − ȳ)², Fehler = Σ(yᵢ − ŷᵢ)².",
+            "df": "Freiheitsgrade: wie viele Abweichungen frei sind. Gesamt n − 1, Regression 1 (die Steigung), Fehler n − 2.",
+            "ms": "Mittleres Quadrat: SS geteilt durch DF – die Streuung je Freiheitsgrad. MS Fehler ist S².",
+            "f": "F = MS Regression / MS Fehler: erklärte Streuung je Freiheitsgrad im Verhältnis zum Rauschen je Freiheitsgrad.",
+            "p": "Wie wahrscheinlich ein F mindestens so groß wäre, wenn die Körpergröße nichts über die Schuhgröße verriete."
+          },
+          "row": {
+            "reg": "Der Teil der Streuung, den die Gerade erklärt.",
+            "err": "Der Teil der Streuung, der um die Gerade übrig bleibt (die Residuen).",
+            "total": "Die ganze Streuung der Schuhgrößen um ihren Mittelwert."
+          },
+          "sum": {
+            "s": "Die typische Abweichung der Punkte von der Geraden, in Schuhgrößen: S = √MS Fehler.",
+            "r2": "Anteil der Streuung, den die Gerade erklärt: SS Regression / SS Gesamt.",
+            "r2adj": "Wie R², aber mit MS statt SS: 1 − MS Fehler / MS Gesamt. Bestraft wenige Punkte.",
+            "r2pred": "Wie gut die Gerade Punkte vorhersagt, mit denen sie nicht berechnet wurde."
+          },
+          "term": {
+            "intercept": "Die Konstante a: der Wert der Geraden bei x = 0. Hier eine Körpergröße von 0 cm – eine Zahl ohne Bedeutung.",
+            "slope": "Die Steigung b: um wie viele Schuhgrößen die Gerade je Zentimeter Körpergröße steigt."
+          },
+          "coef": {
+            "term": "Der Teil der Geradengleichung y = a + b·x: Konstante a oder Steigung b.",
+            "coef": "Der geschätzte Wert von a bzw. b.",
+            "se": "Standardfehler: wie stark die Schätzung von Stichprobe zu Stichprobe schwanken würde.",
+            "t": "t = Koeffizient / SE. Bei einem Prädiktor gilt für die Steigung t² = F.",
+            "p": "Wie wahrscheinlich ein |t| mindestens so groß wäre, wenn der wahre Wert 0 wäre."
+          }
+        }
+      },
       "fit": {
         "help": {
           "prevPoint": "Wählt den vorherigen Punkt aus – wie ein Klick auf ihn im Diagramm.",

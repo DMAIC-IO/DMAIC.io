@@ -3073,7 +3073,8 @@ body.training-area-open .dmaic-tiles {
 .training-tails,
 .training-correlation,
 .training-regression,
-.training-fit {
+.training-fit,
+.training-anova {
   display: flex; flex-direction: column; gap: var(--spacing-sm);
   border: var(--border-width) solid var(--color-border-primary);
   border-radius: var(--radius-md, 6px);
@@ -3115,6 +3116,18 @@ body.training-area-open .dmaic-tiles {
 .training-fit__chart { height: 380px; min-width: 0; }
 .training-fit__bar { height: 160px; min-width: 0; }
 .training-fit__residuals { height: 200px; min-width: 0; }
+
+.training-anova__controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-md); }
+.training-anova__table { border-collapse: collapse; font-size: var(--font-size-sm); }
+.training-anova__table th,
+.training-anova__table td { padding: var(--spacing-xs) var(--spacing-sm); border-bottom: var(--border-width) solid var(--color-border-primary); }
+.training-anova__table th { text-align: left; font-weight: normal; color: var(--color-text-secondary); }
+.training-anova__table td { text-align: right; font-variant-numeric: tabular-nums; }
+.training-anova__caption { text-align: left; font-weight: 600; padding-bottom: var(--spacing-xs); }
+.training-anova__cell--new,
+.training-anova__table--new { background: color-mix(in srgb, var(--color-accent) 12%, transparent); }
+.training-anova__cue { margin-left: var(--spacing-xs); color: var(--color-accent); font-size: var(--font-size-xs); }
+.training-anova__tsquared { margin: 0; font-variant-numeric: tabular-nums; }
 .training-regression__chart { height: 380px; min-width: 0; }
 .training-regression__curve { height: 200px; min-width: 0; }
 
