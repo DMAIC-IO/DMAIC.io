@@ -731,6 +731,7 @@
           "r2": "R² der gemischten Daten",
           "f": "F der gemischten Daten"
         },
+        "axisOverflow": "F der gemischten Daten – letzter Balken: F ≥ {value}",
         "axis": {
           "x": "Körpergröße (cm)",
           "y": "Schuhgröße (EU)"

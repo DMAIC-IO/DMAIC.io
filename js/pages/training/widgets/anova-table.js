@@ -206,7 +206,9 @@ export function anovaTableComponent(ctx) {
     tSquaredText() {
       if (this.revision < 0) return '';
       const tb = coefs[1].t;
-      return t('tSquared', { t: fmt(tb, 2), t2: fmt(tb * tb, 2), f: fmt(table.f, 2) });
+      // t² and F are the same number; one source keeps rounding noise from showing 5,62 next to 5,63.
+      const f = fmt(table.f, 2);
+      return t('tSquared', { t: fmt(tb, 2), t2: f, f });
     },
 
     datasetAttr() { return this.dataset; },

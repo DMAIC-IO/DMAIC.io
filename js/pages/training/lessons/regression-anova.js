@@ -110,7 +110,7 @@ export default {
         blocks: [
           { type: 'paragraph', content: 'Jetzt lassen sich beide Teile vergleichen: die erklärte Streuung je Freiheitsgrad mit dem Rauschen je Freiheitsgrad. Ihr Verhältnis heißt F.' },
           { type: 'definition', term: 'F-Statistik', formula: F_DE },
-          { type: 'paragraph', content: 'Verriete die Körpergröße nichts, wäre die erklärte Streuung je Freiheitsgrad etwa so groß wie das Rauschen – F läge um 1.' },
+          { type: 'paragraph', content: 'Verriete die Körpergröße nichts, wäre die erklärte Streuung je Freiheitsgrad etwa so groß wie das Rauschen – F läge im Mittel um 1.' },
           { type: 'simulation', widget: TABLE, params: params.f },
           { type: 'insight', id: 'f', ...gates.seenBoth, paragraphs: [
             'Bei allen 17 Personen ist F = 72,8: Die Gerade erklärt je Freiheitsgrad das 73-Fache des Rauschens. Im schmalen Bereich ist F = 5,6.',
@@ -161,7 +161,7 @@ export default {
           { type: 'definition', term: 'Standardfehler und t-Wert der Steigung', formula: SE_B },
           { type: 'simulation', widget: TABLE, params: params.coefficients },
           { type: 'insight', id: 't', ...gates.seenBoth, paragraphs: [
-            'Für die Steigung ist t = 0,2709 / 0,0318 = 8,53, und $8{,}53^2 = 72{,}8$ – genau F, mit demselben p. Bei einer einzigen Einflussgröße sind der t-Test der Steigung und der F-Test derselbe Test.',
+            'Für die Steigung ist t = 0,27094 / 0,03175 = 8,53, und $8{,}53^2 = 72{,}8$ – genau F, mit demselben p. Bei einer einzigen Einflussgröße sind der t-Test der Steigung und der F-Test derselbe Test.',
             'Die Konstante hat p = 0,31. Sie prüft, ob die Gerade bei 0 cm Körpergröße durch Schuhgröße 0 geht – eine Frage, die niemand stellt.',
           ] },
         ],
@@ -265,7 +265,7 @@ export default {
         blocks: [
           { type: 'paragraph', content: 'Now both parts can be compared: the explained variation per degree of freedom against the noise per degree of freedom. Their ratio is called F.' },
           { type: 'definition', term: 'F statistic', formula: F_EN },
-          { type: 'paragraph', content: 'If height told nothing, the explained variation per degree of freedom would be about as large as the noise – F would be around 1.' },
+          { type: 'paragraph', content: 'If height told nothing, the explained variation per degree of freedom would be about as large as the noise – F would be around 1 on average.' },
           { type: 'simulation', widget: TABLE, params: params.f },
           { type: 'insight', id: 'f', ...gates.seenBoth, paragraphs: [
             'For all 17 people F = 72.8: per degree of freedom the line explains 73 times the noise. In the narrow range F = 5.6.',
@@ -316,7 +316,7 @@ export default {
           { type: 'definition', term: 'Standard error and t-value of the slope', formula: SE_B },
           { type: 'simulation', widget: TABLE, params: params.coefficients },
           { type: 'insight', id: 't', ...gates.seenBoth, paragraphs: [
-            'For the slope t = 0.2709 / 0.0318 = 8.53, and $8.53^2 = 72.8$ – exactly F, with the same p. With a single predictor the t test of the slope and the F test are the same test.',
+            'For the slope t = 0.27094 / 0.03175 = 8.53, and $8.53^2 = 72.8$ – exactly F, with the same p. With a single predictor the t test of the slope and the F test are the same test.',
             'The constant has p = 0.31. It tests whether the line passes through shoe size 0 at a height of 0 cm – a question nobody asks.',
           ] },
         ],

@@ -91,6 +91,12 @@ suite('shuffle-f widget', () => {
     assertEqual(r2[r2.length - 1].x1, 1);
   });
 
+  test('F axis label names the overflow bin', () => {
+    const { sim } = mount({ statistic: 'f', seed: 2 });
+    assertEqual(sim.histConfig().xLabel, 'training.course.shuffle.axisOverflow:15');
+    assertEqual(mount({ statistic: 'r2' }).sim.histConfig().xLabel, 'training.course.shuffle.stat.r2');
+  });
+
   test('curve shows exact p and a density curve', () => {
     const { sim } = mount({ statistic: 'f', window: [170, 180], curve: true, seed: 4 });
     sim.toggleDataset();

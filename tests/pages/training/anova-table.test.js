@@ -118,6 +118,13 @@ suite('anova-table widget', () => {
     assertEqual(Number(sim.tSlopeAttr()).toFixed(3), '8.533');
   });
 
+  test('tSquared shows the same number for t² and F in the window', () => {
+    const { sim } = mount({ coefficients: true, tSquared: true, window: [170, 180] }, 'de');
+    sim.toggleDataset();
+    const nums = sim.tSquaredText().match(/\d+,\d+/g);
+    assertEqual(nums[1], nums[2], `t² and F must read the same: ${sim.tSquaredText()}`);
+  });
+
   test('tSquared shows t² next to F', () => {
     const { sim } = mount({ coefficients: true, tSquared: true }, 'de');
     const text = sim.tSquaredText();

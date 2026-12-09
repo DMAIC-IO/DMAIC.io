@@ -295,7 +295,7 @@ export function shuffleFComponent(ctx) {
         densityCurves.push({ points, color: CURVE_COLOR, label: t('curveLabel', { df }) });
       }
       return {
-        xLabel: this.statLabel(),
+        xLabel: a.overflow ? t('axisOverflow', { value: fmt(a.max, 0) }) : this.statLabel(),
         bins: this.bins(),
         xMin: 0,
         xMax,
