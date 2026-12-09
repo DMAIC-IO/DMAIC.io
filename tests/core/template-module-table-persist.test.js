@@ -39,6 +39,7 @@ async function mount({ project } = {}) {
       setModuleState: (_id, s) => { calls.push(s); },
       getProjectCycle: () => 'dmaic',
       getActiveProjectId: () => project?.id,
+      getProjectEpoch: () => project?.epoch,
       get: () => undefined,
     },
     i18n: { t: (k) => k, tf: () => (k) => k, getLanguage: () => 'de' },
@@ -137,6 +138,16 @@ suite('createModule table() — entprelltes Speichern', () => {
     await flush();
     project.id = 'p2';
     await wait(250);
+    assertEqual(calls.length, 0);
+  });
+
+  test('destroy cannot flush a pending model into a reopened copy of its own project', async () => {
+    const project = { id: 'p1', epoch: 1 };
+    const { mod, data, calls } = await mount({ project });
+    data().model.setCell({ r: 0, v: 9 });
+    await flush();
+    project.epoch += 2;
+    await mod.destroy();
     assertEqual(calls.length, 0);
   });
 

@@ -159,6 +159,25 @@ suite('StateManager', () => {
     }
   });
 
+  test('a visit to another project invalidates the epoch even after returning to the same id', async () => {
+    const sm = new StateManager(new EventBus());
+    await sm.load();
+    const original = sm.getActiveProjectId();
+    const epoch = sm.getProjectEpoch();
+    const other = sm.createProject('__project_epoch__', 'dmaic');
+    try {
+      await sm.switchProject(other);
+      await sm.switchProject(original);
+      assertEqual(sm.getActiveProjectId(), original);
+      assertTrue(sm.getProjectEpoch() !== epoch);
+      const current = sm.getProjectEpoch();
+      sm.set('projectMeta.name', sm.get('projectMeta.name'));
+      assertEqual(sm.getProjectEpoch(), current);
+    } finally {
+      await sm.deleteProject(other);
+    }
+  });
+
   test('beforeunload: die Haken laufen vor dem Unload-Flush des Speichers', () => {
     if (typeof window === 'undefined') return;
     const sm = new StateManager(new EventBus());

@@ -38,7 +38,7 @@
  *   touchInstance: (instanceId: string) => void,
  *   touchStructure: () => void,
  *   noteAdded: (instanceId: string) => void,
- *   noteRemoved: (entry: RemovedEntry) => void,
+ *   prepareRemoval: (entry: RemovedEntry) => () => void,
  *   rollback: (isCurrentProject?: () => boolean) => Promise<boolean>,
  * }}
  */
@@ -62,6 +62,12 @@ export function createJournal({ stateManager, host }) {
     return index >= 0 ? { record: structuredClone(items[index]), index } : {};
   }
 
+  function prepareRemoval(entry) {
+    const saved = structuredClone(entry);
+    const chartEdits = structuredClone(stateManager.get('chartEdits')?.[entry.instanceId] ?? null);
+    return () => changes.push({ kind: 'removed', entry: saved, chartEdits });
+  }
+
   return {
     /** Ob der Zustand der Instanz schon festgehalten ist. */
     touches(instanceId) {
@@ -82,9 +88,7 @@ export function createJournal({ stateManager, host }) {
       changes.push({ kind: 'added', instanceId });
     },
 
-    noteRemoved(entry) {
-      changes.push({ kind: 'removed', entry: structuredClone(entry) });
-    },
+    prepareRemoval,
 
     async rollback(isCurrentProject) {
       const added = new Set();
@@ -94,7 +98,10 @@ export function createJournal({ stateManager, host }) {
           added.add(change.instanceId);
           await host.removeInstance(change.instanceId, isCurrentProject);
         } else {
-          const { entry } = change;
+          const { entry, chartEdits } = change;
+          if (chartEdits !== null) {
+            stateManager.set('chartEdits', { ...stateManager.get('chartEdits'), [entry.instanceId]: chartEdits });
+          }
           await host.restoreInstance({ ...entry, ...savedPlace(entry.instanceId, entry.phase) });
         }
       }
@@ -125,7 +132,9 @@ export function createJournal({ stateManager, host }) {
         host.applyLiveState(instanceId, saved);
       }
       if (isCurrentProject?.() === false) return false;
-      if (phases !== undefined) stateManager.set('phases', structuredClone(phases));
+      if (phases !== undefined && JSON.stringify(stateManager.get('phases')) !== JSON.stringify(phases)) {
+        stateManager.set('phases', structuredClone(phases));
+      }
       return true;
     },
   };

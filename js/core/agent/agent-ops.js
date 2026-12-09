@@ -41,7 +41,7 @@ const MOUNT_ONLY = Object.freeze({
  *   plus optional `entries` (Auflöser, agent-entries.js), `loadModule` (for the default resolver)
  *   and `instances` (core/instances.js: Lesen und Schreiben ohne Mount)
  * @returns {Record<string, (action: object, options?: { callerPhase?: string|null,
- *   assertDispatch?: () => void, isCurrentProject?: () => boolean }) => Promise<any>>}
+ *   assertDispatch?: () => void, canDispatch?: () => boolean, isCurrentProject?: () => boolean }) => Promise<any>>}
  */
 export function createOps(deps) {
   const { stateManager, moduleRegistry, i18n, registry, getHelp, host, appVersion } = deps;
@@ -129,7 +129,7 @@ export function createOps(deps) {
       return added;
     },
 
-    'module.remove': async (action, { isCurrentProject } = {}) => {
+    'module.remove': async (action, { isCurrentProject, canDispatch } = {}) => {
       const instances = buildInstanceList({ stateManager, i18n });
       // Erst der ehrliche Grund: im abgeschlossenen Projekt gibt der
       // Workspace `false` zurück, und das als „Instanz unbekannt" MIT dieser
@@ -141,7 +141,7 @@ export function createOps(deps) {
         // auseinanderzulaufen.
         return axiError(ERRORS.PROJECT_COMPLETED, t('app.projectReadOnly'));
       }
-      const removed = await host.removeInstance(action.instance, isCurrentProject);
+      const removed = await host.removeInstance(action.instance, isCurrentProject, canDispatch);
       if (!removed) {
         return unknownInstanceError(t, instances, action.instance);
       }
@@ -209,7 +209,7 @@ export function createOps(deps) {
           let value;
           if (action.method === 'read') {
             requireArity(action.method, args, spec.params ?? []);
-            value = await instancesService.read(action.instance, args[0]);
+            value = await instancesService.read(action.instance, args[0], assertDispatch);
           } else {
             requireForm('args', args, args.length <= 1, `one command object for ${action.method}`);
             ({ result: value } = await instancesService.write(action.instance, (model) => {
@@ -218,7 +218,7 @@ export function createOps(deps) {
                 throw Object.assign(new Error('unknown_method'), { code: 'unknown_method' });
               }
               return model[action.method](args[0]);
-            }));
+            }, assertDispatch));
           }
           return callResult(action, value);
         } catch (err) {
@@ -315,7 +315,7 @@ export function createOps(deps) {
         const { result: values } = await instancesService.write(action.instance, (model) => {
           assertDispatch?.();
           return setFields(model, action.values);
-        });
+        }, assertDispatch);
         return { instanceId: action.instance, values };
       } catch (err) {
         if (err?.code !== 'needs_mount') return serviceError(t, action, 'instance.set', err, context);

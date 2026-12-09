@@ -29,10 +29,10 @@ import { stripPaths } from './view-fields.js';
 /**
  * @typedef {{
  *   list: (opts?: { modules?: string[] }) => InstanceInfo[],
- *   read: (instanceId: string, options?: object) => Promise<object>,
+ *   read: (instanceId: string, options?: object, assertScope?: () => void) => Promise<object>,
  *   readSync: (instanceId: string, options?: object) => object,
  *   load: (instanceId: string) => Promise<boolean>,
- *   write: (instanceId: string, fn: (model: any) => any) => Promise<{ mounted: boolean, result: any }>,
+ *   write: (instanceId: string, fn: (model: any) => any, assertScope?: () => void) => Promise<{ mounted: boolean, result: any }>,
  *   withModel: (instanceId: string, fn: (model: any) => any) => Promise<any>,
  * }} InstancesService
  */
@@ -164,18 +164,26 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
    * sie ablegt. Im abgeschlossenen Projekt unterbleibt das.
    * @param {string} instanceId
    * @param {object} [options] `{ fields?, rows? }`
+   * @param {() => void} [assertScope] cancels a scoped read after async preparation, before any project access
    * @returns {Promise<object>}
    * @throws {Error} `unknown_instance`
    */
-  async function read(instanceId, options) {
+  async function read(instanceId, options, assertScope) {
     const { record } = locate(instanceId);
     const moduleId = record.moduleId;
     const m = await moduleRegistry.loadModule(moduleId);
+    assertScope?.();
     const redact = await moduleRegistry.loadRedactor?.(moduleId) ?? null;
+    assertScope?.();
     await settle(instanceId);
+    assertScope?.();
     const vm = workspace.getLiveViewmodel(instanceId);
     // Eingehängt: `vm.read` zuerst, Agenten bekommen den Flush offener Eingaben.
-    if (vm) return redacted(redact, stripPaths(await vm.read(options), viewFieldsOf(m)));
+    if (vm) {
+      const value = await vm.read(options);
+      assertScope?.();
+      return redacted(redact, stripPaths(value, viewFieldsOf(m)));
+    }
     return redacted(redact, readNow(record, m, options, { live: false }));
   }
 
@@ -265,20 +273,25 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
    * sonst der Dienst. Im abgeschlossenen Projekt wird nichts angewandt.
    * @param {string} instanceId
    * @param {(model: any) => any} fn
+   * @param {() => void} [assertScope]
    * @returns {Promise<{ mounted: boolean, result: any }>}
    * @throws {Error} `project_completed`; `unknown_instance`; `needs_mount` für ein Altmodul
    */
-  async function write(instanceId, fn) {
+  async function write(instanceId, fn, assertScope) {
     if (stateManager.isCompleted()) throw codeError('project_completed');
     const { record } = locate(instanceId);
     const m = await moduleRegistry.loadModule(record.moduleId);
+    assertScope?.();
     if (!isTargetForm(m)) throw codeError('needs_mount');
     await settle(instanceId);
+    assertScope?.();
+    if (assertScope && stateManager.isCompleted()) throw codeError('project_completed');
     const vm = workspace.getLiveViewmodel(instanceId);
     if (vm) return { mounted: true, result: fn(vm.model) };
     // Ab hier kein `await`: Laden, Anwenden und Speichern in einem Zug.
     const model = m.loadDetached(stateManager.getModuleState(instanceId), { instanceId, eventBus, stateManager });
     const result = fn(model);
+    assertScope?.();
     stateManager.setModuleState(instanceId, model.toJSON());
     return { mounted: false, result };
   }

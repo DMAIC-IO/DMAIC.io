@@ -10,6 +10,7 @@
  */
 import { suite, test, assertEqual, assertTrue } from '../test-utils.js';
 import { Workspace } from '../../js/ui/workspace.js';
+import { ModuleRegistry } from '../../js/core/module-registry.js';
 
 /**
  * Minimaler Workspace ohne Render: nur der Einhängepfad wird geprüft.
@@ -44,6 +45,40 @@ function makeWorkspace({ reject = false } = {}) {
 }
 
 suite('workspace instance ready', () => {
+  test('an old mount never initializes after opening a new generation of the same project', async () => {
+    const { ws } = makeWorkspace();
+    let epoch = 1;
+    ws._stateManager.getActiveProjectId = () => 'p1';
+    ws._stateManager.getProjectEpoch = () => epoch;
+    const { promise: loading, resolve: releaseLoad } = Promise.withResolvers();
+    const initialized = [];
+    const registry = new ModuleRegistry();
+    registry.register({ id: 'five-why', phase: 'define', load: () => loading });
+    ws._moduleRegistry = registry;
+    const mounting = ws._ensureInstantiated('i1');
+    epoch += 2;
+    releaseLoad({ default: { init: () => { initialized.push(epoch); } } });
+    await mounting;
+    assertEqual(initialized.length, 0);
+    assertEqual(ws._instances.has('i1'), false);
+  });
+
+  test('an old completion does not publish over a remount with the same instance id', async () => {
+    const { ws } = makeWorkspace();
+    const { promise: first, resolve: releaseFirst } = Promise.withResolvers();
+    let attempts = 0;
+    let disposed = 0;
+    ws._moduleRegistry.instantiate = () => ++attempts === 1 ? first : Promise.resolve({ id: 'new' });
+    ws._lastActiveByPhase = new Map();
+    const old = ws._ensureInstantiated('i1');
+    await ws.reset();
+    ws._activePhase = 'define';
+    await ws._ensureInstantiated('i1');
+    releaseFirst({ id: 'old', destroy: () => { disposed++; } });
+    await old;
+    assertEqual(ws._instances.get('i1')?.id, 'new');
+    assertEqual(disposed, 1);
+  });
   test('eine laufende Einhängung wird abgewartet, nicht übersprungen', async () => {
     const { ws, calls, release } = makeWorkspace();
     const first = ws._ensureInstantiated('i1');

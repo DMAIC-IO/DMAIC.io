@@ -234,6 +234,7 @@ export class Workspace {
     this._offPendingWork = this._stateManager.registerPendingWork?.(() => this._persistAllModuleStates());
 
     this._builtFor = this._stateManager.getActiveProjectId?.();
+    this._builtEpoch = this._stateManager.getProjectEpoch?.();
     this._subscribeEvents();
     this._showPhase('define');
   }
@@ -246,6 +247,9 @@ export class Workspace {
    * @returns {Promise<void>}
    */
   async reset() {
+    // Invalidate pending mounts before waiting for anything to tear down.
+    this._mountGeneration = (this._mountGeneration ?? 0) + 1;
+    this._resetting = true;
     for (const [, instance] of this._instances) {
       try { await instance?.destroy?.(); } catch { /* ignore module destroy errors */ }
     }
@@ -272,6 +276,8 @@ export class Workspace {
     this._moduleArea?.replaceChildren();
     /** The project the mounted modules belong to. */
     this._builtFor = this._stateManager.getActiveProjectId?.();
+    this._builtEpoch = this._stateManager.getProjectEpoch?.();
+    this._resetting = false;
   }
 
   // ─── Internal ───────────────────────────────────────────────
@@ -664,6 +670,7 @@ export class Workspace {
   }
 
   async _activateTab(instanceId) {
+    if (!this._isProjectViewCurrent()) return;
     // Persist all live module states so other modules can read them
     this._persistAllModuleStates();
 
@@ -699,12 +706,15 @@ export class Workspace {
     // zweite Lauf sofort zurückkam, obwohl das Einhängen noch lief, und
     // `getInstance()` danach `null` lieferte. Jetzt wartet er auf dieselbe
     // laufende Einhängung, statt sie zu überspringen.
-    await this._ensureInstantiated(instanceId);
+    const sameView = this._captureMountScope();
+    const mounting = this._ensureInstantiated(instanceId);
+    const container = this._containers.get(instanceId);
+    await mounting;
 
     // Der Nutzer kann während des Einhängens (erster Chunk-Load) einen
     // anderen Tab gewählt haben. Jetzt noch `module:activated` zu melden
     // würde den Listener zurückschalten.
-    if (this._activeInstanceId !== instanceId) return;
+    if (!sameView() || this._containers.get(instanceId) !== container || this._activeInstanceId !== instanceId) return;
 
     this._eventBus.emit('module:activated', { instanceId, by: 'workspace' });
 
@@ -720,7 +730,8 @@ export class Workspace {
    * instance ids may be the same in both (the same file imported twice).
    */
   _persistAllModuleStates() {
-    if (this._builtFor !== this._stateManager.getActiveProjectId?.()) return;
+    if (this._builtFor !== this._stateManager.getActiveProjectId?.()
+        || this._builtEpoch !== this._stateManager.getProjectEpoch?.()) return;
     const phases = this._stateManager.get('phases') || {};
     const live = new Set();
     for (const arr of Object.values(phases)) {
@@ -801,6 +812,8 @@ export class Workspace {
    *   wenn das Einhängen scheiterte oder die Frist riss
    */
   async whenInstanceReady(instanceId, { timeoutMs = MOUNT_TIMEOUT_MS } = {}) {
+    if (!this._isProjectViewCurrent()) return null;
+    const sameView = this._captureMountScope();
     const deadline = Date.now() + timeoutMs;
     // In einer Schleife: während des Wartens kann `_showPhase` die Hülle neu
     // einhängen, dann steht eine ZWEITE Einhängung im Flug. Die Frist gilt
@@ -819,15 +832,31 @@ export class Workspace {
         new Promise((resolve) => { timer = setTimeout(() => resolve(true), left); }),
       ]);
       clearTimeout(timer);
-      if (timedOut) return null;
+      if (timedOut || !sameView()) return null;
     }
     return this._instances.get(instanceId) ?? null;
+  }
+
+  /** Capture the lifetime of the workspace and the project it currently shows. */
+  _captureMountScope() {
+    const generation = this._mountGeneration;
+    const project = this._stateManager?.getActiveProjectId?.();
+    const epoch = this._stateManager?.getProjectEpoch?.();
+    return () => this._mountGeneration === generation && this._stateManager?.getActiveProjectId?.() === project
+      && this._stateManager?.getProjectEpoch?.() === epoch;
+  }
+
+  /** @returns {boolean} whether this workspace can serve the active project */
+  _isProjectViewCurrent() {
+    return !this._resetting && (this._builtFor === undefined || (
+      this._builtFor === this._stateManager.getActiveProjectId?.()
+      && this._builtEpoch === this._stateManager.getProjectEpoch?.()));
   }
 
   async _instantiateModule(instanceId) {
     // Idempotency guard: never mount a second container for an instance that
     // already has one (defends against concurrent activation races).
-    if (this._containers.has(instanceId)) return;
+    if (!this._isProjectViewCurrent() || this._containers.has(instanceId)) return;
     const phase = this._activePhase;
     const instances = this._stateManager.get(`phases.${phase}`) ?? [];
     const record = instances.find(i => i.instanceId === instanceId);
@@ -841,9 +870,16 @@ export class Workspace {
     this._containers.set(instanceId, moduleContainer);
 
     const context = this._buildContext(instanceId, moduleContainer, record.moduleId);
+    const sameView = this._captureMountScope();
+    const isCurrentMount = () => sameView() && this._containers.get(instanceId) === moduleContainer;
 
     try {
-      const instance = await this._moduleRegistry.instantiate(record.moduleId, moduleContainer, context);
+      const instance = await this._moduleRegistry.instantiate(record.moduleId, moduleContainer, context, isCurrentMount);
+      if (!isCurrentMount()) {
+        await instance?.destroy?.();
+        return;
+      }
+      if (!instance) return;
       this._instances.set(instanceId, instance);
 
       // Restore saved state
@@ -863,6 +899,11 @@ export class Workspace {
       moduleContainer.dataset.moduleReady = '1';
     } catch {
       // Error card already rendered by module registry
+    } finally {
+      if (!isCurrentMount() && this._containers.get(instanceId) === moduleContainer) {
+        this._containers.delete(instanceId);
+        moduleContainer.remove();
+      }
     }
   }
 
@@ -946,7 +987,7 @@ export class Workspace {
    * @returns {object|null}
    */
   getLiveViewmodel(instanceId) {
-    if (this._containers.get(instanceId)?.isConnected !== true) return null;
+    if (!this._isProjectViewCurrent() || this._containers.get(instanceId)?.isConnected !== true) return null;
     // Wieder eingehängt, aber von Alpine noch nicht neu aufgebaut: ohne Model kein Besitzer.
     const vm = this._instances.get(instanceId)?.getActionData?.();
     return vm?.model ? vm : null;
@@ -968,7 +1009,7 @@ export class Workspace {
    * @returns {boolean}
    */
   isPending(instanceId) {
-    return this._pending.has(instanceId);
+    return this._isProjectViewCurrent() && this._pending.has(instanceId);
   }
 
   /**
@@ -981,11 +1022,11 @@ export class Workspace {
    *
    * @param {string} instanceId
    * @param {() => boolean} [isCurrentProject] guard for an operation bound to a project
-   * @returns {Promise<boolean>} false, wenn es nichts zu entfernen gab oder
-   *   das Projekt abgeschlossen oder gewechselt ist
+   * @param {() => boolean} [canCommit] authorization check for a scoped removal
+   * @returns {Promise<boolean>} false if the removal could not be committed
    */
-  async removeInstance(instanceId, isCurrentProject) {
-    if (isCurrentProject?.() === false || this._stateManager.isCompleted()) return false;
+  async removeInstance(instanceId, isCurrentProject, canCommit) {
+    if (isCurrentProject?.() === false || canCommit?.() === false || this._stateManager.isCompleted()) return false;
     const phase = findInstancePhase(this._stateManager, instanceId);
     if (!phase) return false;
     const items = this._stateManager.get(`phases.${phase}`) ?? [];
@@ -995,6 +1036,19 @@ export class Workspace {
     const instance = this._instances.get(instanceId);
     try { await instance?.destroy?.(); } catch { /* ignore destroy errors */ }
     if (isCurrentProject?.() === false) return false;
+    if (canCommit && (!canCommit() || this._stateManager.isCompleted())) {
+      // Teardown may already have cleared the view. Keep the saved instance
+      // and recover its active view, without publishing a removal or navigating.
+      if (instance && this._instances.get(instanceId) === instance && this._containers.has(instanceId)) {
+        this._instances.delete(instanceId);
+        this._containers.get(instanceId).remove();
+        this._containers.delete(instanceId);
+        if (this._activePhase === phase && this._activeInstanceId === instanceId) {
+          void this._ensureInstantiated(instanceId);
+        }
+      }
+      return false;
+    }
 
     this._instances.delete(instanceId);
     this._pending.delete(instanceId);

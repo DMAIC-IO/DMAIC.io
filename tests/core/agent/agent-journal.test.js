@@ -7,12 +7,13 @@ import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
 import { createJournal } from '../../../js/core/agent/agent-journal.js';
 
 /** stateManager und Host als Fakes; `calls` protokolliert die Host-Aufrufe. */
-function setup({ phases, states = {}, mounted = [], liveStates = {} } = {}) {
+function setup({ phases, states = {}, mounted = [], liveStates = {}, chartEdits = {} } = {}) {
   const state = {
     phases: structuredClone(phases ?? {
       data: [{ instanceId: 'ws1', moduleId: 'worksheet', order: 0 }],
       define: [{ instanceId: 'fw1', moduleId: 'five-why', order: 0, customName: 'Warum' }],
     }),
+    chartEdits: structuredClone(chartEdits),
   };
   const moduleStates = new Map(Object.entries(structuredClone(states)));
   const calls = [];
@@ -36,6 +37,7 @@ function setup({ phases, states = {}, mounted = [], liveStates = {} } = {}) {
         if (i >= 0) items.splice(i, 1);
       }
       moduleStates.delete(id);
+      delete state.chartEdits[id];
       return true;
     },
     restoreInstance: async (entry) => {
@@ -95,14 +97,27 @@ suite('agent journal — Rücknahme', () => {
     const { journal, state, host, calls, moduleStates } = setup({ states: { fw1: { why: ['a'] } } });
     const before = structuredClone(state.phases);
     journal.touchStructure();
-    journal.noteRemoved({ instanceId: 'fw1', module: 'five-why', phase: 'define', state: { why: ['a'] } });
+    const record = journal.prepareRemoval({ instanceId: 'fw1', module: 'five-why', phase: 'define', state: { why: ['a'] } });
     await host.removeInstance('fw1');
+    record();
     calls.length = 0;
     await journal.rollback();
     assertDeepEqual(calls, [['restore', 'fw1']]);
     assertDeepEqual(moduleStates.get('fw1'), { why: ['a'] });
     // Derselbe Eintrag an derselben Stelle, Name inklusive.
     assertDeepEqual(state.phases, before);
+  });
+
+  test('rollback restores chart edits deleted with a removed instance, leaving other edits alone', async () => {
+    const edits = { chart: { title: 'Edited title' } };
+    const { journal, state, host } = setup({ chartEdits: { fw1: edits, ws1: { chart: { title: 'Before' } } } });
+    journal.touchStructure();
+    const record = journal.prepareRemoval({ instanceId: 'fw1', module: 'five-why', phase: 'define', state: null });
+    await host.removeInstance('fw1');
+    record();
+    state.chartEdits.ws1.chart.title = 'New';
+    await journal.rollback();
+    assertDeepEqual(state.chartEdits, { fw1: edits, ws1: { chart: { title: 'New' } } });
   });
 
   test('rollback applies live state to mounted legacy instance', async () => {
@@ -153,7 +168,7 @@ suite('agent journal — Rücknahme', () => {
     journal.touchStructure();
     state.phases.data.push({ instanceId: 'ws2', moduleId: 'worksheet', order: 1 });
     journal.noteAdded('ws2');
-    journal.noteRemoved({ instanceId: 'ws2', module: 'worksheet', phase: 'data', state: null });
+    journal.prepareRemoval({ instanceId: 'ws2', module: 'worksheet', phase: 'data', state: null })();
     state.phases.data.pop();
     await journal.rollback();
     assertDeepEqual(calls.map(([kind]) => kind), ['restore', 'remove']);

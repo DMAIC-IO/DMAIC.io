@@ -121,6 +121,7 @@ export class StateManager {
     this._state = this._defaultState();
     this._saveTimer = null;
     this._projectId = null;
+    this._projectEpoch = 0;
     /** @type {import('./module-registry.js').ModuleRegistry | null} */
     this._moduleRegistry = null;
 
@@ -642,6 +643,7 @@ export class StateManager {
     }
 
     leave();
+    this._projectEpoch++;
     this._projectId = projectId;
     this._starting = false;
     try {
@@ -803,6 +805,14 @@ export class StateManager {
    */
   getActiveProjectId() {
     return this._projectId;
+  }
+
+  /**
+   * Generation of the open project data, including replacements under the same id.
+   * @returns {number}
+   */
+  getProjectEpoch() {
+    return this._projectEpoch;
   }
 
   /**
@@ -1309,6 +1319,7 @@ export class StateManager {
     // Stand den Import derselben Instanz-ids.
     this._eventBus.emit('project:before-import');
     this._adapter.dropPending(this._projectId);
+    this._projectEpoch++;
     this._state = next;
     this._settingsBase = copy(next.settings);
     this._moduleCache = new Map(Object.entries(moduleStates));
@@ -1345,6 +1356,7 @@ export class StateManager {
     // resurrect the data we just wiped.
     this._adapter.dropPending(this._projectId);
 
+    this._projectEpoch++;
     this._state = this._defaultState();
     this._moduleCache.clear();
   }

@@ -403,7 +403,7 @@ export function createAgentRuntime(deps) {
    * @param {string} op
    * @param {object} params  die Aktion mit aufgelösten Referenzen
    * @param {LocalAgentGuard|null} local
-   * @returns {Promise<void>}
+   * @returns {Promise<(() => void)|undefined>} records a removal once it succeeds
    */
   async function journalBefore(journal, op, params, local) {
     const settleLive = async (id) => {
@@ -429,7 +429,7 @@ export function createAgentRuntime(deps) {
     if (!found) return;
     await settleLive(found.id);
     local?.assertAuthorized();
-    journal.noteRemoved({
+    return journal.prepareRemoval({
       instanceId: found.id, module: found.module, phase: found.phase,
       state: stateManager.getModuleState(found.id),
     });
@@ -613,6 +613,7 @@ export function createAgentRuntime(deps) {
       // `interact` ist das Netz für alles davor und danach.
       let outcome;
       try {
+        let recordRemoval;
         const stale = revisions ? staleRevision(action.op, resolved.value, revisions) : null;
         if (stale) {
           outcome = stale;
@@ -622,7 +623,7 @@ export function createAgentRuntime(deps) {
             // Ein Lauf ohne Journal ist ein Task-Abbruch neben der Kette: die
             // Verlaufsgruppe der Instanz gehört dem Stapel, der gerade läuft.
             if (run.journal) {
-              await journalBefore(run.journal, action.op, resolved.value, local);
+              recordRemoval = await journalBefore(run.journal, action.op, resolved.value, local);
               assertDispatch?.();
               openHistory(run, action.op, resolved.value);
             }
@@ -635,7 +636,9 @@ export function createAgentRuntime(deps) {
           run.inOp = inOp;
           try {
             assertDispatch?.();
-            outcome = await ops[action.op](resolved.value, { callerPhase, assertDispatch, isCurrentProject });
+            outcome = await ops[action.op](resolved.value, {
+              callerPhase, assertDispatch, isCurrentProject, canDispatch: local?.isAuthorized,
+            });
           } finally {
             // Schleife: ein innerer Stapel kann selbst weitere anstoßen.
             while (inOp.pending.length > 0) await Promise.allSettled(inOp.pending.splice(0));
@@ -643,6 +646,7 @@ export function createAgentRuntime(deps) {
           }
           // Ein gescheiterter innerer Stapel lässt die Aktion scheitern,
           // auch wenn die Op darüber hinweggeht.
+          if (outcome?.removed === true) recordRemoval?.();
           if (inOp.failed && !(outcome && outcome.ok === false)) outcome = nestedFailure(action.op, inOp.failed);
           if (action.op === 'module.add' && outcome && outcome.ok !== false && typeof outcome.instanceId === 'string') {
             run.journal?.noteAdded(outcome.instanceId);
@@ -844,8 +848,9 @@ export function createAgentRuntime(deps) {
      */
     createLocalAgentClient({ projectId, authorized, signal }) {
       const revisions = createRevisionTracker(stateManager, ignorePathsOf);
+      const projectEpoch = stateManager.getProjectEpoch?.();
       const isCurrentProject = () => typeof projectId === 'string' && projectId !== ''
-        && stateManager.getActiveProjectId() === projectId;
+        && stateManager.getActiveProjectId() === projectId && stateManager.getProjectEpoch?.() === projectEpoch;
       let invalidated = false;
       const isAuthorized = () => {
         if (!invalidated) {

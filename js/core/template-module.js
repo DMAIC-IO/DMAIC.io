@@ -658,6 +658,7 @@ export function createModule(base) {
       this._context = context;
       // Das Projekt, dem die Instanz gehört: nach einem Wechsel schreibt ihr Abbau nicht ins neue.
       this._ownProject = context?.stateManager?.getActiveProjectId?.();
+      this._ownProjectEpoch = context?.stateManager?.getProjectEpoch?.();
       if (history && alpine) {
         this._history = new ModuleHistory({ depth: history === true ? undefined : history.depth });
         this._historyFlags = Alpine.reactive({ canUndo: false, canRedo: false });
@@ -1327,10 +1328,13 @@ export function createModule(base) {
 
     _persist(model) {
       if (this._applyingRemote) return;
+      const stateManager = this._context.stateManager;
+      if (this._ownProject !== stateManager.getActiveProjectId?.()
+          || this._ownProjectEpoch !== stateManager.getProjectEpoch?.()) return;
       const state = model.toJSON();
       if (this._remoteJson !== null && JSON.stringify(state) === this._remoteJson) return;
       this._remoteJson = null;
-      this._context.stateManager.setModuleState(this._context.instanceId, state);
+      stateManager.setModuleState(this._context.instanceId, state);
     },
 
     /** Speichern in 150 ms (Models mit table()); weitere Änderungen davor verlängern nicht. */

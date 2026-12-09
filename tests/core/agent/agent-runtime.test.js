@@ -272,6 +272,57 @@ suite('agent runtime — scoped local clients', () => {
     }
   });
 
+  test('an old client cannot return to a newly opened copy of the same project', async () => {
+    let active = 'p-1';
+    let epoch = 0;
+    const { client, writes } = setup({
+      stateManager: { getActiveProjectId: () => active, getProjectEpoch: () => epoch },
+    });
+    const old = client();
+    assertEqual((await old.interact(read)).ok, true);
+    active = 'p-2';
+    epoch++;
+    active = 'p-1';
+    epoch++;
+    assertEqual((await old.interact(set)).error, 'consent_denied');
+    assertDeepEqual(writes, []);
+    assertEqual((await client().interact(read)).ok, true);
+  });
+
+  test('a read suspended in the real instances service cannot normalize data into a different project', async () => {
+    const { promise: entered, resolve: enterRead } = Promise.withResolvers();
+    const { promise: redactor, resolve: releaseRead } = Promise.withResolvers();
+    let active = 'p-1';
+    const phaseRows = { data: [{ instanceId: instance, moduleId: 'worksheet' }] };
+    const writes = [];
+    const sm = {
+      getActiveProjectId: () => active,
+      get: (path) => path === 'phases' ? phaseRows : phaseRows[path.slice(7)],
+      isCompleted: () => false,
+      getModuleState: () => null,
+      setModuleState: (...args) => { writes.push([active, ...args]); },
+    };
+    const Model = defineModel({ fields: { name: text({ default: 'alt' }) } });
+    const instancesService = createInstances({
+      stateManager: sm,
+      moduleRegistry: {
+        loadModule: async () => ({ Model, loadDetached: () => new Model(), readDetached: (m) => m.toJSON() }),
+        loadRedactor: () => { enterRead(); return redactor; },
+      },
+      workspace: { isPending: () => false, getLiveViewmodel: () => null },
+      createSource: () => ({}),
+    });
+    const { client } = setup({ stateManager: sm, instancesService });
+    const pending = client().interact(read);
+    await Promise.race([entered, pending.then((out) => {
+      throw new Error(`The read stopped before reaching the redactor: ${JSON.stringify(out)}`);
+    })]);
+    active = 'p-2';
+    releaseRead(null);
+    assertEqual((await pending).error, 'consent_denied');
+    assertDeepEqual(writes, []);
+  });
+
   test('revocation during write preparation prevents the model mutation', async () => {
     let authorized = true;
     const { promise: enteredWrite, resolve: enterWrite } = Promise.withResolvers();

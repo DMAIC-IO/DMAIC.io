@@ -42,7 +42,7 @@ const SETTLE_TASKS_TIMEOUT_MS = 20000;
  *   notifyBackgroundChange: (instanceIds: string[]) => void,
  *   addInstance: (moduleId: string, phase?: string, opts?: { callerPhase?: string|null,
  *     isCurrentProject?: () => boolean }) => Promise<{ instanceId: string, module: string, phase: string }|null>,
- *   removeInstance: (instanceId: string, isCurrentProject?: () => boolean) => Promise<boolean>,
+ *   removeInstance: (instanceId: string, isCurrentProject?: () => boolean, canCommit?: () => boolean) => Promise<boolean>,
  *   restoreInstance: (entry: { instanceId: string, module: string, phase: string, state: object|null,
  *     record?: object, index?: number }) => Promise<void>,
  *   applyLiveState: (instanceId: string, state: object|null) => void,
@@ -241,9 +241,9 @@ export function createAgentHost({ stateManager, moduleRegistry, eventBus, router
       return found;
     },
 
-    removeInstance(instanceId, isCurrentProject) {
+    removeInstance(instanceId, isCurrentProject, canCommit) {
       if (this.isCompleted()) return Promise.resolve(false);
-      return workspace.removeInstance(instanceId, isCurrentProject);
+      return workspace.removeInstance(instanceId, isCurrentProject, canCommit);
     },
 
     /**

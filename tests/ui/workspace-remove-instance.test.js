@@ -84,6 +84,22 @@ suite('workspace removeInstance', () => {
     assertDeepEqual(removedStates, []);
   });
 
+  test('revocation during destroy prevents deletion and removal events in the same project', async () => {
+    const { ws, events, removedStates, shown, state } = makeWorkspace();
+    const before = structuredClone(state.define);
+    const { promise: destroying, resolve: releaseDestroy } = Promise.withResolvers();
+    ws._instances.set('fw-1', { destroy: () => destroying });
+    const controller = new AbortController();
+    const pending = ws.removeInstance('fw-1', () => true, () => !controller.signal.aborted);
+    controller.abort();
+    releaseDestroy();
+    assertEqual(await pending, false);
+    assertDeepEqual(state.define, before);
+    assertDeepEqual(events, []);
+    assertDeepEqual(removedStates, []);
+    assertDeepEqual(shown, []);
+  });
+
   test('liefert false für eine unbekannte Instanz und verändert nichts', async () => {
     const { ws, events, state } = makeWorkspace();
     assertEqual(await ws.removeInstance('nope'), false);
