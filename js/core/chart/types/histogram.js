@@ -141,6 +141,8 @@ export default class HistogramChart extends ChartBase {
       showNormalCurve: false,
       normalCurveColor: null,
       normalCurves: [],
+      // Arbitrary density curves [{ points: [[x, density], …], color?, label? }]
+      densityCurves: [],
       // Series path (histogram module) — used only when series is a non-empty array
       series: null,
       binWidth: null,
@@ -267,6 +269,13 @@ export default class HistogramChart extends ChartBase {
       denMax = Math.max(denMax, normalPdf(curve.mean, curve.mean, curve.stdDev));
       valMin = Math.min(valMin, curve.mean - 4 * curve.stdDev);
       valMax = Math.max(valMax, curve.mean + 4 * curve.stdDev);
+    }
+    for (const curve of this._getDensityCurves()) {
+      for (const [v, d] of curve.points) {
+        denMax = Math.max(denMax, d);
+        valMin = Math.min(valMin, v);
+        valMax = Math.max(valMax, v);
+      }
     }
 
     // Horizontal: bin values on Y, density on X. Vertical (default): the other way.
@@ -457,6 +466,33 @@ export default class HistogramChart extends ChartBase {
       if (curve.lineStyle === 'dashed') attrs['stroke-dasharray'] = '6,3';
       svgEl('polyline', attrs, plotGroup);
     }
+
+    // Arbitrary density curves, already in data and density units.
+    this._getDensityCurves().forEach((curve, i) => {
+      const color = resolveColor(curve.color || chartColors[(i + 1) % chartColors.length] || 'var(--color-chart-2)');
+      const points = curve.points.map(([v, d]) => (isHorizontal
+        ? `${densityScale(d)},${valueScale(v)}`
+        : `${valueScale(v)},${densityScale(d)}`));
+      svgEl('polyline', {
+        points: points.join(' '),
+        class: 'chart-histogram__density-curve',
+        fill: 'none',
+        stroke: color,
+        'stroke-width': 2,
+      }, plotGroup);
+    });
+  }
+
+  /**
+   * Valid entries of `densityCurves`: at least two finite [x, density] points.
+   * @returns {{points: Array<[number, number]>, color?: string, label?: string}[]}
+   */
+  _getDensityCurves() {
+    const list = Array.isArray(this.config.densityCurves) ? this.config.densityCurves : [];
+    return list
+      .filter((c) => c && Array.isArray(c.points))
+      .map((c) => ({ ...c, points: c.points.filter((pt) => Array.isArray(pt) && Number.isFinite(pt[0]) && Number.isFinite(pt[1])) }))
+      .filter((c) => c.points.length >= 2);
   }
 
   // ── Type-Specific Editor ──────────────────────────────────────
@@ -693,6 +729,10 @@ export default class HistogramChart extends ChartBase {
       if (!curve || !Number.isFinite(curve.mean) || !Number.isFinite(curve.stdDev) || curve.stdDev <= 0) return;
       const color = curve.color || chartColors[(i + 2) % chartColors.length] || 'var(--color-chart-3)';
       items.push({ type: 'line', color, label: curve.label || `Normal ${i + 1}` });
+    });
+    this._getDensityCurves().forEach((curve, i) => {
+      if (!curve.label) return;
+      items.push({ type: 'line', color: curve.color || chartColors[(i + 1) % chartColors.length] || 'var(--color-chart-2)', label: curve.label });
     });
 
     return items;
