@@ -100,6 +100,7 @@ suite('agent journal — Rücknahme', () => {
     const record = journal.prepareRemoval({ instanceId: 'fw1', module: 'five-why', phase: 'define', state: { why: ['a'] } });
     await host.removeInstance('fw1');
     record();
+    record(); // A commit notification and a successful result may both report it.
     calls.length = 0;
     await journal.rollback();
     assertDeepEqual(calls, [['restore', 'fw1']]);

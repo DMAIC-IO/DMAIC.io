@@ -614,12 +614,14 @@ export function createAgentRuntime(deps) {
       let outcome;
       try {
         let recordRemoval;
+        const isRemove = action.op === 'module.remove';
+        const onRemoveCommit = isRemove ? () => { run.wrote = true; recordRemoval?.(); } : undefined;
         const stale = revisions ? staleRevision(action.op, resolved.value, revisions) : null;
         if (stale) {
           outcome = stale;
         } else {
           if (isWritingAction(action)) {
-            run.wrote = true;
+            if (!local || !isRemove) run.wrote = true;
             // Ein Lauf ohne Journal ist ein Task-Abbruch neben der Kette: die
             // Verlaufsgruppe der Instanz gehört dem Stapel, der gerade läuft.
             if (run.journal) {
@@ -637,7 +639,7 @@ export function createAgentRuntime(deps) {
           try {
             assertDispatch?.();
             outcome = await ops[action.op](resolved.value, {
-              callerPhase, assertDispatch, isCurrentProject, canDispatch: local?.isAuthorized,
+              callerPhase, assertDispatch, isCurrentProject, canDispatch: local?.isAuthorized, onRemoveCommit,
             });
           } finally {
             // Schleife: ein innerer Stapel kann selbst weitere anstoßen.
@@ -646,7 +648,9 @@ export function createAgentRuntime(deps) {
           }
           // Ein gescheiterter innerer Stapel lässt die Aktion scheitern,
           // auch wenn die Op darüber hinweggeht.
-          if (outcome?.removed === true) recordRemoval?.();
+          // Host implementations without a synchronous marker still report
+          // a successful removal through the operation result.
+          if (outcome?.removed === true) onRemoveCommit?.();
           if (inOp.failed && !(outcome && outcome.ok === false)) outcome = nestedFailure(action.op, inOp.failed);
           if (action.op === 'module.add' && outcome && outcome.ok !== false && typeof outcome.instanceId === 'string') {
             run.journal?.noteAdded(outcome.instanceId);

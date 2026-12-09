@@ -65,39 +65,74 @@ suite('workspace removeInstance', () => {
     assertDeepEqual(state.define, []);
   });
 
-  test('a scoped removal cannot write to a different project after destroy awaits', async () => {
+  test('a scoped removal cannot write to a different project after mount preparation awaits', async () => {
     const newRecord = { instanceId: 'other-1', moduleId: 'five-why', order: 0 };
     const { ws, events, removedStates, state } = makeWorkspace({
       define: [{ instanceId: 'fw-1', moduleId: 'five-why', order: 0 },
         { instanceId: 'old-2', moduleId: 'five-why', order: 1 }],
     });
-    const { promise: destroying, resolve: releaseDestroy } = Promise.withResolvers();
-    ws._instances.set('fw-1', { destroy: () => destroying });
+    const { promise: preparing, resolve: releasePreparation } = Promise.withResolvers();
+    ws._pending.set('fw-1', preparing);
     let active = 'p-1';
     const pending = ws.removeInstance('fw-1', () => active === 'p-1');
     active = 'p-2';
     state.define = [newRecord];
-    releaseDestroy();
+    ws._pending.delete('fw-1');
+    releasePreparation();
     assertEqual(await pending, false);
     assertDeepEqual(state.define, [newRecord]);
     assertDeepEqual(events, []);
     assertDeepEqual(removedStates, []);
   });
 
-  test('revocation during destroy prevents deletion and removal events in the same project', async () => {
+  test('revocation during preparation prevents even beginning teardown', async () => {
     const { ws, events, removedStates, shown, state } = makeWorkspace();
     const before = structuredClone(state.define);
-    const { promise: destroying, resolve: releaseDestroy } = Promise.withResolvers();
-    ws._instances.set('fw-1', { destroy: () => destroying });
+    const { promise: preparing, resolve: releasePreparation } = Promise.withResolvers();
+    ws._pending.set('fw-1', preparing);
+    let destroyed = false;
+    const inst = { destroy: () => { destroyed = true; } };
+    ws._instances.set('fw-1', inst);
     const controller = new AbortController();
     const pending = ws.removeInstance('fw-1', () => true, () => !controller.signal.aborted);
     controller.abort();
-    releaseDestroy();
+    ws._pending.delete('fw-1');
+    releasePreparation();
     assertEqual(await pending, false);
+    assertEqual(ws.getInstance('fw-1'), inst);
+    assertEqual(destroyed, false);
     assertDeepEqual(state.define, before);
     assertDeepEqual(events, []);
     assertDeepEqual(removedStates, []);
     assertDeepEqual(shown, []);
+  });
+
+  test('scoped removal commits and marks the journal before starting asynchronous cleanup', async () => {
+    const { ws, events, removedStates, state } = makeWorkspace();
+    const { promise: cleanup, resolve: finishCleanup } = Promise.withResolvers();
+    const { promise: started, resolve: startCleanup } = Promise.withResolvers();
+    const timeline = [];
+    ws._instances.set('fw-1', {
+      disarmPersistence: () => { timeline.push('disarmed'); },
+      destroy: async () => {
+        timeline.push('destroy');
+        startCleanup();
+        await cleanup;
+        timeline.push('clean');
+      },
+    });
+    const ctrl = new AbortController();
+    const removing = ws.removeInstance('fw-1', () => true, () => !ctrl.signal.aborted, () => { timeline.push('marked'); });
+    await Promise.race([started, removing]);
+    const removed = await Promise.race([removing, Promise.resolve('blocked by cleanup')]);
+    ctrl.abort();
+    finishCleanup();
+    await cleanup;
+    assertEqual(removed, true);
+    assertDeepEqual(timeline, ['disarmed', 'marked', 'destroy', 'clean']);
+    assertDeepEqual(state.define, []);
+    assertDeepEqual(removedStates, ['fw-1']);
+    assertDeepEqual(events, [['module:removed', { moduleId: 'five-why', phase: 'define', instanceId: 'fw-1' }]]);
   });
 
   test('liefert false für eine unbekannte Instanz und verändert nichts', async () => {

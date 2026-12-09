@@ -41,7 +41,8 @@ const MOUNT_ONLY = Object.freeze({
  *   plus optional `entries` (Auflöser, agent-entries.js), `loadModule` (for the default resolver)
  *   and `instances` (core/instances.js: Lesen und Schreiben ohne Mount)
  * @returns {Record<string, (action: object, options?: { callerPhase?: string|null,
- *   assertDispatch?: () => void, canDispatch?: () => boolean, isCurrentProject?: () => boolean }) => Promise<any>>}
+ *   assertDispatch?: () => void, canDispatch?: () => boolean, isCurrentProject?: () => boolean,
+ *   onRemoveCommit?: () => void }) => Promise<any>>}
  */
 export function createOps(deps) {
   const { stateManager, moduleRegistry, i18n, registry, getHelp, host, appVersion } = deps;
@@ -129,7 +130,7 @@ export function createOps(deps) {
       return added;
     },
 
-    'module.remove': async (action, { isCurrentProject, canDispatch } = {}) => {
+    'module.remove': async (action, { isCurrentProject, canDispatch, onRemoveCommit } = {}) => {
       const instances = buildInstanceList({ stateManager, i18n });
       // Erst der ehrliche Grund: im abgeschlossenen Projekt gibt der
       // Workspace `false` zurück, und das als „Instanz unbekannt" MIT dieser
@@ -141,8 +142,9 @@ export function createOps(deps) {
         // auseinanderzulaufen.
         return axiError(ERRORS.PROJECT_COMPLETED, t('app.projectReadOnly'));
       }
-      const removed = await host.removeInstance(action.instance, isCurrentProject, canDispatch);
+      const removed = await host.removeInstance(action.instance, isCurrentProject, canDispatch, onRemoveCommit);
       if (!removed) {
+        if (canDispatch && host.isCompleted()) return axiError(ERRORS.PROJECT_COMPLETED, t('app.projectReadOnly'));
         return unknownInstanceError(t, instances, action.instance);
       }
       return { instanceId: action.instance, removed: true };

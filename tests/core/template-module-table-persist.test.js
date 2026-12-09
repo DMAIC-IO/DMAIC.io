@@ -151,6 +151,29 @@ suite('createModule table() — entprelltes Speichern', () => {
     assertEqual(calls.length, 0);
   });
 
+  test('tearing down a committed scoped removal cannot flush its pending model', async () => {
+    const { mod, container, context, data, calls } = await mount();
+    const id = context.instanceId;
+    const phases = { define: [{ instanceId: id, moduleId: mod.id }] };
+    const removed = [];
+    const ws = Object.assign(Object.create(Workspace.prototype), {
+      _instances: new Map([[id, mod]]), _containers: new Map([[id, container]]), _pending: new Map(),
+      _eventBus: context.eventBus, _showPhase: () => {},
+      _stateManager: {
+        isCompleted: () => false,
+        get: (path) => path === 'phases' ? phases : phases[path.slice(7)],
+        set: (path, value) => { phases[path.slice(7)] = value; },
+        removeModuleState: (instanceId) => { removed.push(instanceId); },
+      },
+    });
+    data().model.setCell({ r: 0, v: 9 });
+    await flush();
+    assertEqual(await ws.removeInstance(id, () => true, () => true), true);
+    await flush();
+    assertDeepEqual(removed, [id]);
+    assertDeepEqual(calls, []);
+  });
+
   test('Projektwechsel innerhalb der Entprellung: destroy schreibt nicht ins neue Projekt', async () => {
     const project = { id: 'p1' };
     const { mod, data, calls } = await mount({ project });

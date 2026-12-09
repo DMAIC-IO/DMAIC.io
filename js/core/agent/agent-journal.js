@@ -65,7 +65,12 @@ export function createJournal({ stateManager, host }) {
   function prepareRemoval(entry) {
     const saved = structuredClone(entry);
     const chartEdits = structuredClone(stateManager.get('chartEdits')?.[entry.instanceId] ?? null);
-    return () => changes.push({ kind: 'removed', entry: saved, chartEdits });
+    let committed = false;
+    return () => {
+      if (committed) return;
+      committed = true;
+      changes.push({ kind: 'removed', entry: saved, chartEdits });
+    };
   }
 
   return {

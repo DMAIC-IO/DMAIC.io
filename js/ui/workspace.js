@@ -1023,10 +1023,20 @@ export class Workspace {
    * @param {string} instanceId
    * @param {() => boolean} [isCurrentProject] guard for an operation bound to a project
    * @param {() => boolean} [canCommit] authorization check for a scoped removal
+   * @param {() => void} [onCommit] records a committed removal before cleanup
    * @returns {Promise<boolean>} false if the removal could not be committed
    */
-  async removeInstance(instanceId, isCurrentProject, canCommit) {
-    if (isCurrentProject?.() === false || canCommit?.() === false || this._stateManager.isCompleted()) return false;
+  async removeInstance(instanceId, isCurrentProject, canCommit, onCommit) {
+    const refused = () => isCurrentProject?.() === false || canCommit?.() === false || this._stateManager.isCompleted();
+    if (refused()) return false;
+    const scoped = Boolean(isCurrentProject || canCommit);
+    if (scoped) {
+      // Waiting for a mount is non-destructive. Destroying it here would
+      // irreversibly clear Undo and the live actions of a cancelled removal.
+      await this.whenInstanceReady(instanceId);
+      if (refused() || this.isPending(instanceId)) return false;
+    }
+
     const phase = findInstancePhase(this._stateManager, instanceId);
     if (!phase) return false;
     const items = this._stateManager.get(`phases.${phase}`) ?? [];
@@ -1034,21 +1044,11 @@ export class Workspace {
     if (!record) return false;
 
     const instance = this._instances.get(instanceId);
-    try { await instance?.destroy?.(); } catch { /* ignore destroy errors */ }
-    if (isCurrentProject?.() === false) return false;
-    if (canCommit && (!canCommit() || this._stateManager.isCompleted())) {
-      // Teardown may already have cleared the view. Keep the saved instance
-      // and recover its active view, without publishing a removal or navigating.
-      if (instance && this._instances.get(instanceId) === instance && this._containers.has(instanceId)) {
-        this._instances.delete(instanceId);
-        this._containers.get(instanceId).remove();
-        this._containers.delete(instanceId);
-        if (this._activePhase === phase && this._activeInstanceId === instanceId) {
-          void this._ensureInstantiated(instanceId);
-        }
-      }
-      return false;
-    }
+    const destroy = async () => {
+      try { await instance?.destroy?.(); } catch { /* ignore destroy errors */ }
+    };
+    if (!scoped) await destroy();
+    else instance?.disarmPersistence?.();
 
     this._instances.delete(instanceId);
     this._pending.delete(instanceId);
@@ -1057,7 +1057,10 @@ export class Workspace {
 
     this._stateManager.set(`phases.${phase}`, items.filter(i => i.instanceId !== instanceId));
     this._stateManager.removeModuleState(instanceId);
+    onCommit?.();
 
+    // At this point no cleanup may write as the owner of the old record.
+    if (scoped) void destroy();
     this._eventBus.emit('module:removed', { moduleId: record.moduleId, phase, instanceId });
     this._showPhase(phase);
     return true;

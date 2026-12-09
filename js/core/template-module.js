@@ -656,6 +656,7 @@ export function createModule(base) {
     async init(container, context) {
       this._container = container;
       this._context = context;
+      this._persistenceDisarmed = false;
       // Das Projekt, dem die Instanz gehört: nach einem Wechsel schreibt ihr Abbau nicht ins neue.
       this._ownProject = context?.stateManager?.getActiveProjectId?.();
       this._ownProjectEpoch = context?.stateManager?.getProjectEpoch?.();
@@ -1327,7 +1328,7 @@ export function createModule(base) {
     },
 
     _persist(model) {
-      if (this._applyingRemote) return;
+      if (this._persistenceDisarmed || this._applyingRemote) return;
       const stateManager = this._context.stateManager;
       if (this._ownProject !== stateManager.getActiveProjectId?.()
           || this._ownProjectEpoch !== stateManager.getProjectEpoch?.()) return;
@@ -1339,7 +1340,7 @@ export function createModule(base) {
 
     /** Speichern in 150 ms (Models mit table()); weitere Änderungen davor verlängern nicht. */
     _schedulePersist() {
-      if (this._applyingRemote || this._persistTimer) return;
+      if (this._persistenceDisarmed || this._applyingRemote || this._persistTimer) return;
       this._persistProject = this._context?.stateManager?.getActiveProjectId?.();
       this._persistTimer = setTimeout(() => { this._persistTimer = null; this._persistLive(); }, PERSIST_DEBOUNCE_MS);
     },
@@ -1349,6 +1350,12 @@ export function createModule(base) {
       if (!this._persistTimer) return;
       clearTimeout(this._persistTimer);
       this._persistTimer = null;
+    },
+
+    /** Retire the model from persistence before removing its project record. */
+    disarmPersistence() {
+      this._persistenceDisarmed = true;
+      this.cancelPersist();
     },
 
     /** Das lebende Model jetzt speichern (ohne Model: nichts). */
@@ -1382,6 +1389,7 @@ export function createModule(base) {
      * @returns {void}
      */
     flushPersist() {
+      if (this._persistenceDisarmed) return;
       const flushed = this.flushViews();
       if (!this._persistTimer && !flushed) return;
       if (!this._persistTimer) {
