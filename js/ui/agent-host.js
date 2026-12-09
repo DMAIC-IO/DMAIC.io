@@ -35,17 +35,17 @@ const SETTLE_TASKS_TIMEOUT_MS = 20000;
  * @returns {{
  *   isCompleted: () => boolean,
  *   getCurrentView: () => ({ instanceId: string, module: string, phase: string }|null),
- *   openInstance: (instanceId: string) => Promise<{ instanceId: string, module: string, phase: string }|null>,
- *   getViewmodel: (instanceId: string, isCurrentProject?: () => boolean) => Promise<object|null>,
+ *   openInstance: (instanceId: string, options?: { activateFallback?: boolean }) => Promise<{ instanceId: string, module: string, phase: string }|null>,
+ *   getViewmodel: (instanceId: string, isCurrentProject?: () => boolean, options?: { activateFallback?: boolean }) => Promise<object|null>,
  *   isMounted: (instanceId: string) => boolean,
  *   isDisplayed: (instanceId: string) => boolean,
  *   notifyBackgroundChange: (instanceIds: string[]) => void,
  *   addInstance: (moduleId: string, phase?: string, opts?: { callerPhase?: string|null,
  *     isCurrentProject?: () => boolean }) => Promise<{ instanceId: string, module: string, phase: string }|null>,
  *   removeInstance: (instanceId: string, isCurrentProject?: () => boolean, canCommit?: () => boolean,
- *     onCommit?: () => void) => Promise<boolean>,
+ *     onCommit?: () => void, options?: { activateFallback?: boolean }) => Promise<boolean>,
  *   restoreInstance: (entry: { instanceId: string, module: string, phase: string, state: object|null,
- *     record?: object, index?: number }) => Promise<void>,
+ *     record?: object, index?: number }, options?: { activateFallback?: boolean }) => Promise<void>,
  *   applyLiveState: (instanceId: string, state: object|null) => void,
  *   historyBegin: (instanceId: string) => void,
  *   historyEnd: (instanceId: string, isCurrentProject?: () => boolean) => void,
@@ -136,14 +136,14 @@ export function createAgentHost({ stateManager, moduleRegistry, eventBus, router
       return locatePublic(info.instanceId);
     },
 
-    async openInstance(instanceId) {
+    async openInstance(instanceId, options) {
       const found = locatePublic(instanceId);
       if (!found) return null;
       await router.navigate({
         kind: 'module',
         projectId: stateManager.getActiveProjectId(),
         instanceId,
-      });
+      }, options);
       return found;
     },
 
@@ -196,7 +196,7 @@ export function createAgentHost({ stateManager, moduleRegistry, eventBus, router
       });
     },
 
-    async getViewmodel(instanceId, isCurrentProject) {
+    async getViewmodel(instanceId, isCurrentProject, options) {
       // Der Weg mit Ansichtswechsel: für Viewmodel-Kommandos, Abläufe und
       // Aktionen von Altmodulen, die das lebende Viewmodel brauchen. Lesen und
       // Model-Kommandos gehen ohne ihn über den Dienst `instances`.
@@ -204,7 +204,8 @@ export function createAgentHost({ stateManager, moduleRegistry, eventBus, router
       // (workspace._instantiateModule), und nur solange ihre Phase angezeigt
       // wird, lebt ihr Viewmodel. Eine nie geöffnete Instanz hat keins. Öffnen ist daher Teil des Zugriffs, nicht eine
       // Vorbedingung, die der Agent selbst erfüllen müsste.
-      const opened = await this.openInstance(instanceId);
+      if (isCurrentProject?.() === false) return null;
+      const opened = await this.openInstance(instanceId, options);
       if (!opened || isCurrentProject?.() === false) return null;
       // Und auf das Ende des Einhängens warten. `router.navigate()` kommt
       // zurück, sobald der Router seine Schicht abgearbeitet hat — das
@@ -242,9 +243,9 @@ export function createAgentHost({ stateManager, moduleRegistry, eventBus, router
       return found;
     },
 
-    removeInstance(instanceId, isCurrentProject, canCommit, onCommit) {
+    removeInstance(instanceId, isCurrentProject, canCommit, onCommit, options) {
       if (this.isCompleted()) return Promise.resolve(false);
-      return workspace.removeInstance(instanceId, isCurrentProject, canCommit, onCommit);
+      return workspace.removeInstance(instanceId, isCurrentProject, canCommit, onCommit, options);
     },
 
     /**
@@ -253,10 +254,11 @@ export function createAgentHost({ stateManager, moduleRegistry, eventBus, router
      * Entfernen. Die Ansicht springt nicht hin.
      * @param {{ instanceId: string, module: string, phase: string, state: object|null,
      *   record?: object, index?: number }} entry
+     * @param {{ activateFallback?: boolean }} [options]
      * @returns {Promise<void>}
      */
-    async restoreInstance(entry) {
-      await workspace.restoreInstance(entry);
+    async restoreInstance(entry, options) {
+      await workspace.restoreInstance(entry, options);
     },
 
     /**

@@ -122,9 +122,9 @@ export class Router {
   /**
    * Navigation entry point: write the canonical hash, then apply.
    * @param {Route} route
-   * @param {{ replace?: boolean }} [opts]
+   * @param {{ replace?: boolean, activateFallback?: boolean }} [opts]
    */
-  async navigate(route, { replace = false } = {}) {
+  async navigate(route, { replace = false, activateFallback = true } = {}) {
     if (this._applying) return; // re-entrancy guard (in-app handlers)
     const hash = serializeRoute(route);
     if (replace) {
@@ -132,15 +132,16 @@ export class Router {
     } else {
       this._win.history.pushState(null, '', hash);
     }
-    await this._applyRoute(route);
+    await this._applyRoute(route, activateFallback);
   }
 
   /**
    * Internal layer chain: kernel → frame/UI → module.
    * Sets _applying guard to prevent re-entrancy.
    * @param {Route} route
+   * @param {boolean} [activateFallback] Allow phase selection before exact module activation.
    */
-  async _applyRoute(route) {
+  async _applyRoute(route, activateFallback = true) {
     this._applying = true;
     try {
       // Track current route and remember last non-page route for revert.
@@ -243,7 +244,10 @@ export class Router {
           // module:activated (module re-render / re-analysis).
           const active = this._ws?.getActiveModuleInfo?.();
           if (!active || active.instanceId !== route.instanceId) {
-            if (this._tiles.getActivePhase?.() !== phaseId) {
+            // The workspace can select the exact module before it announces
+            // the phase. Scoped navigation must not mount a different tab
+            // by first selecting the phase as a separate user action.
+            if (activateFallback && this._tiles.getActivePhase?.() !== phaseId) {
               this._tiles.selectPhase(phaseId);
             }
             this._bus.emit('module:activated', { instanceId: route.instanceId });

@@ -45,6 +45,8 @@ import { createEntryResolver, referencedModules } from './agent-entries.js';
 import { createRevisionTracker } from './agent-revisions.js';
 import { createJournal } from './agent-journal.js';
 
+const EXACT_ACTIVATION = Object.freeze({ activateFallback: false });
+
 /**
  * @typedef {{ projectId: string, authorized: () => boolean, signal?: AbortSignal }} LocalAgentScope
  * @typedef {{ interact: (input?: object|object[]) => Promise<object> }} LocalAgentClient
@@ -342,7 +344,7 @@ export function createAgentRuntime(deps) {
       // `failed`: die Antwort des ersten davon, der scheiterte.
       inOp: null,
       // Was der Lauf geschrieben hat, für die Rücknahme.
-      journal: journal ? createJournal({ stateManager, host }) : null,
+      journal: journal ? createJournal({ stateManager, host, mountOptions: localScope ? EXACT_ACTIVATION : undefined }) : null,
       // Ein Stapel, der geschrieben hat, flusht EINMAL am Ende des Laufs.
       wrote: false,
       // Ids der wirksam geänderten Instanzen, in der Reihenfolge der ersten
@@ -640,6 +642,7 @@ export function createAgentRuntime(deps) {
             assertDispatch?.();
             outcome = await ops[action.op](resolved.value, {
               callerPhase, assertDispatch, isCurrentProject, canDispatch: local?.isAuthorized, onRemoveCommit,
+              mountOptions: local ? EXACT_ACTIVATION : undefined,
             });
           } finally {
             // Schleife: ein innerer Stapel kann selbst weitere anstoßen.

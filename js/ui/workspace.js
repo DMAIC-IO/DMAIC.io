@@ -297,23 +297,6 @@ export class Workspace {
     // memory. This avoids the stale-empty-state and wrong-phase-container bugs.
     this._moduleArea.replaceChildren();
 
-    if (instances.length === 0) {
-      this._actionEffectDisposers.forEach((dispose) => { try { dispose(); } catch { /* noop */ } });
-      this._actionEffectDisposers = [];
-      this._actionsEl.replaceChildren();
-      // There is no tab left to be active, and nothing announces that on its
-      // own — `_activateTab` is what emits `module:activated`, and it is never
-      // reached from here. A stale `_activeInstanceId` is worse than untidy:
-      // `getActiveModuleInfo()` keeps answering with it, so the help panel
-      // goes on showing the handbook of a module this phase does not have —
-      // one that was just deleted, or one that lives in another phase
-      // entirely. Clear it and say so.
-      this._activeInstanceId = null;
-      this._renderEmptyState();
-      this._eventBus.emit('module:deactivated', { phase });
-      return;
-    }
-
     instances.forEach(({ instanceId, moduleId }) => {
       this._renderTab(instanceId, moduleId, phase);
       // Re-attach the container for this instance if it already exists.
@@ -332,10 +315,16 @@ export class Workspace {
     // otherwise reopen the module last used in this phase, otherwise the
     // first tab.
     const ids = instances.map(i => i.instanceId);
-    if (!activateFallback && !ids.includes(this._activeInstanceId)) {
-      // The silent add exposes the new tab without replacing the empty view.
+    if (ids.length === 0 || (!activateFallback && !ids.includes(this._activeInstanceId))) {
+      this._actionEffectDisposers.forEach((dispose) => { try { dispose(); } catch { /* noop */ } });
+      this._actionEffectDisposers = [];
+      this._actionsEl.replaceChildren();
+      // No tab is selected, either because the phase is empty or because a
+      // scoped operation must not choose a replacement. Clear the old
+      // selection as well as chrome such as the module help.
       this._activeInstanceId = null;
       this._renderEmptyState();
+      this._eventBus.emit('module:deactivated', { phase });
       return;
     }
     const remembered = this._lastActiveByPhase.get(phase);
@@ -1024,9 +1013,10 @@ export class Workspace {
    * @param {() => boolean} [isCurrentProject] guard for an operation bound to a project
    * @param {() => boolean} [canCommit] authorization check for a scoped removal
    * @param {() => void} [onCommit] records a committed removal before cleanup
+   * @param {{ activateFallback?: boolean }} [options]
    * @returns {Promise<boolean>} false if the removal could not be committed
    */
-  async removeInstance(instanceId, isCurrentProject, canCommit, onCommit) {
+  async removeInstance(instanceId, isCurrentProject, canCommit, onCommit, { activateFallback = true } = {}) {
     const refused = () => isCurrentProject?.() === false || canCommit?.() === false || this._stateManager.isCompleted();
     if (refused()) return false;
     const scoped = Boolean(isCurrentProject || canCommit);
@@ -1062,7 +1052,7 @@ export class Workspace {
     // At this point no cleanup may write as the owner of the old record.
     if (scoped) void destroy();
     this._eventBus.emit('module:removed', { moduleId: record.moduleId, phase, instanceId });
-    this._showPhase(phase);
+    if (activateFallback || this._activePhase === phase) this._showPhase(phase, { activateFallback });
     return true;
   }
 
@@ -1075,10 +1065,11 @@ export class Workspace {
    * springt nicht.
    * @param {{ instanceId: string, module: string, phase: string, state: object|null,
    *   record?: object, index?: number }} entry
+   * @param {{ activateFallback?: boolean }} [options]
    * @returns {Promise<boolean>} false, wenn es die Id schon gibt oder das
    *   Projekt abgeschlossen ist
    */
-  async restoreInstance({ instanceId, module, phase, state, record, index }) {
+  async restoreInstance({ instanceId, module, phase, state, record, index }, { activateFallback = true } = {}) {
     if (this._stateManager.isCompleted()) return false;
     if (findInstancePhase(this._stateManager, instanceId)) return false;
     const items = [...(this._stateManager.get(`phases.${phase}`) ?? [])];
@@ -1087,7 +1078,10 @@ export class Workspace {
     items.splice(at, 0, entry);
     if (state !== null && state !== undefined) this._stateManager.setModuleState(instanceId, state);
     this._stateManager.set(`phases.${phase}`, items);
-    this._eventBus.emit('module:added', { moduleId: entry.moduleId, phase, instanceId, silent: true });
+    this._eventBus.emit('module:added', {
+      moduleId: entry.moduleId, phase, instanceId, silent: true,
+      ...(!activateFallback ? { preserveSelection: true } : {}),
+    });
     return true;
   }
 

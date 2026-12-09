@@ -29,10 +29,12 @@
  * @param {{ get: (path: string) => any, set: (path: string, value: any) => void,
  *   getModuleState: (id: string) => object|null, setModuleState: (id: string, state: object) => void,
  *   removeModuleState: (id: string) => void }} deps.stateManager
- * @param {{ removeInstance: (id: string, isCurrentProject?: () => boolean) => Promise<boolean>,
- *   restoreInstance: (entry: RemovedEntry & { record?: object, index?: number }) => Promise<void>,
+ * @param {{ removeInstance: (id: string, isCurrentProject?: () => boolean, canCommit?: () => boolean,
+ *     onCommit?: () => void, options?: { activateFallback?: boolean }) => Promise<boolean>,
+ *   restoreInstance: (entry: RemovedEntry & { record?: object, index?: number }, options?: { activateFallback?: boolean }) => Promise<void>,
  *   applyLiveState: (id: string, state: object|null) => void,
  *   isMounted: (id: string) => boolean, settle: (id: string, isCurrentProject?: () => boolean) => Promise<void> }} deps.host
+ * @param {{ activateFallback?: boolean }} [deps.mountOptions]
  * @returns {{
  *   touches: (instanceId: string) => boolean,
  *   touchInstance: (instanceId: string) => void,
@@ -42,7 +44,7 @@
  *   rollback: (isCurrentProject?: () => boolean) => Promise<boolean>,
  * }}
  */
-export function createJournal({ stateManager, host }) {
+export function createJournal({ stateManager, host, mountOptions }) {
   /** Instanz → gespeicherter Zustand beim ersten Berühren (null: keiner). */
   const touched = new Map();
   /** Die Phasen beim ersten Berühren der Struktur; undefined: unberührt. */
@@ -101,13 +103,13 @@ export function createJournal({ stateManager, host }) {
         if (isCurrentProject?.() === false) return false;
         if (change.kind === 'added') {
           added.add(change.instanceId);
-          await host.removeInstance(change.instanceId, isCurrentProject);
+          await host.removeInstance(change.instanceId, isCurrentProject, undefined, undefined, mountOptions);
         } else {
           const { entry, chartEdits } = change;
           if (chartEdits !== null) {
             stateManager.set('chartEdits', { ...stateManager.get('chartEdits'), [entry.instanceId]: chartEdits });
           }
-          await host.restoreInstance({ ...entry, ...savedPlace(entry.instanceId, entry.phase) });
+          await host.restoreInstance({ ...entry, ...savedPlace(entry.instanceId, entry.phase) }, mountOptions);
         }
       }
       for (const [instanceId, saved] of touched) {

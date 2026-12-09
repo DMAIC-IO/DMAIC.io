@@ -42,7 +42,7 @@ const MOUNT_ONLY = Object.freeze({
  *   and `instances` (core/instances.js: Lesen und Schreiben ohne Mount)
  * @returns {Record<string, (action: object, options?: { callerPhase?: string|null,
  *   assertDispatch?: () => void, canDispatch?: () => boolean, isCurrentProject?: () => boolean,
- *   onRemoveCommit?: () => void }) => Promise<any>>}
+ *   onRemoveCommit?: () => void, mountOptions?: { activateFallback?: boolean } }) => Promise<any>>}
  */
 export function createOps(deps) {
   const { stateManager, moduleRegistry, i18n, registry, getHelp, host, appVersion } = deps;
@@ -130,7 +130,7 @@ export function createOps(deps) {
       return added;
     },
 
-    'module.remove': async (action, { isCurrentProject, canDispatch, onRemoveCommit } = {}) => {
+    'module.remove': async (action, { isCurrentProject, canDispatch, onRemoveCommit, mountOptions } = {}) => {
       const instances = buildInstanceList({ stateManager, i18n });
       // Erst der ehrliche Grund: im abgeschlossenen Projekt gibt der
       // Workspace `false` zurück, und das als „Instanz unbekannt" MIT dieser
@@ -142,7 +142,7 @@ export function createOps(deps) {
         // auseinanderzulaufen.
         return axiError(ERRORS.PROJECT_COMPLETED, t('app.projectReadOnly'));
       }
-      const removed = await host.removeInstance(action.instance, isCurrentProject, canDispatch, onRemoveCommit);
+      const removed = await host.removeInstance(action.instance, isCurrentProject, canDispatch, onRemoveCommit, mountOptions);
       if (!removed) {
         if (canDispatch && host.isCompleted()) return axiError(ERRORS.PROJECT_COMPLETED, t('app.projectReadOnly'));
         return unknownInstanceError(t, instances, action.instance);
@@ -150,16 +150,16 @@ export function createOps(deps) {
       return { instanceId: action.instance, removed: true };
     },
 
-    'instance.open': async (action) => {
+    'instance.open': async (action, { mountOptions } = {}) => {
       const instances = buildInstanceList({ stateManager, i18n });
-      const opened = await host.openInstance(action.instance);
+      const opened = await host.openInstance(action.instance, mountOptions);
       if (!opened) {
         return unknownInstanceError(t, instances, action.instance);
       }
       return opened;
     },
 
-    'instance.call': async (action, { assertDispatch, isCurrentProject } = {}) => {
+    'instance.call': async (action, { assertDispatch, isCurrentProject, mountOptions } = {}) => {
       const instances = buildInstanceList({ stateManager, i18n });
       const found = instances.find(i => i.id === action.instance);
       if (!found) {
@@ -234,7 +234,7 @@ export function createOps(deps) {
         }
       }
       assertDispatch?.();
-      const viewmodel = await host.getViewmodel(action.instance, isCurrentProject);
+      const viewmodel = await host.getViewmodel(action.instance, isCurrentProject, mountOptions);
       assertDispatch?.();
       if (!viewmodel) {
         // Derselbe Vertragscode wie „Instanz unbekannt" (ERRORS.UNKNOWN_INSTANCE) —
@@ -287,7 +287,7 @@ export function createOps(deps) {
       }
     },
 
-    'instance.set': async (action, { assertDispatch, isCurrentProject } = {}) => {
+    'instance.set': async (action, { assertDispatch, isCurrentProject, mountOptions } = {}) => {
       const instances = buildInstanceList({ stateManager, i18n });
       const found = instances.find(i => i.id === action.instance);
       if (!found) return unknownInstanceError(t, instances, action.instance);
@@ -323,7 +323,7 @@ export function createOps(deps) {
         if (err?.code !== 'needs_mount') return serviceError(t, action, 'instance.set', err, context);
       }
       assertDispatch?.();
-      const viewmodel = await host.getViewmodel(action.instance, isCurrentProject);
+      const viewmodel = await host.getViewmodel(action.instance, isCurrentProject, mountOptions);
       assertDispatch?.();
       if (!viewmodel) {
         return axiError(ERRORS.UNKNOWN_INSTANCE,
