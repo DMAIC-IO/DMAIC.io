@@ -714,6 +714,43 @@
           }
         }
       },
+      "shuffle": {
+        "assumption": "Assumption: height and shoe size have nothing to do with each other. Then it does not matter who has which shoe size – so we shuffle them.",
+        "draw": "Shuffle {k}×",
+        "drawOne": "Shuffle once",
+        "window": "only {lo}–{hi} cm",
+        "curve": "Show F distribution",
+        "curveLabel": "F(1, {df})",
+        "series": "Shuffled shoe sizes",
+        "observedMarker": "observed: {value}",
+        "observedBeyond": "observed: {value} (off to the right)",
+        "shareValue": "{k} of {n} ({pct} %)",
+        "stat": {
+          "r2": "R² of the shuffled data",
+          "f": "F of the shuffled data"
+        },
+        "axis": {
+          "x": "Height (cm)",
+          "y": "Shoe size (EU)"
+        },
+        "row": {
+          "drawn": "Shuffles",
+          "observed": "Observed value",
+          "far": "At least as large as observed",
+          "share": "Share",
+          "p": "p from the F distribution"
+        },
+        "help": {
+          "draw": "Hands the shoe sizes out to the people at random and fits the line for each shuffle. Each shuffle is one entry in the histogram.",
+          "dataset": "Switches between all 17 people and the 6 people between 170 and 180 cm. Each dataset keeps its own shuffles.",
+          "curve": "Lays the F distribution with 1 and n − 2 degrees of freedom over the histogram – the curve you get without shuffling if the residuals are normally distributed.",
+          "drawn": "How often this dataset has been shuffled so far.",
+          "observed": "R² or F of the real, unshuffled data.",
+          "far": "How many shuffles gave a value at least as large as the observed one.",
+          "share": "The share of those shuffles – the simulated p value.",
+          "p": "The p value from the F distribution: the area under the curve to the right of the observed F."
+        }
+      },
       "fit": {
         "help": {
           "prevPoint": "Selects the previous point – like clicking it in the chart.",

@@ -714,6 +714,43 @@
           }
         }
       },
+      "shuffle": {
+        "assumption": "Annahme: Körpergröße und Schuhgröße haben nichts miteinander zu tun. Dann ist es egal, wer welche Schuhgröße hat – also mischen wir sie.",
+        "draw": "{k}× mischen",
+        "drawOne": "1× mischen",
+        "window": "nur {lo}–{hi} cm",
+        "curve": "F-Verteilung zeigen",
+        "curveLabel": "F(1, {df})",
+        "series": "Gemischte Schuhgrößen",
+        "observedMarker": "beobachtet: {value}",
+        "observedBeyond": "beobachtet: {value} (rechts außerhalb)",
+        "shareValue": "{k} von {n} ({pct} %)",
+        "stat": {
+          "r2": "R² der gemischten Daten",
+          "f": "F der gemischten Daten"
+        },
+        "axis": {
+          "x": "Körpergröße (cm)",
+          "y": "Schuhgröße (EU)"
+        },
+        "row": {
+          "drawn": "Mischungen",
+          "observed": "Beobachteter Wert",
+          "far": "Mindestens so groß wie beobachtet",
+          "share": "Anteil",
+          "p": "p aus der F-Verteilung"
+        },
+        "help": {
+          "draw": "Verteilt die Schuhgrößen zufällig neu auf die Personen und rechnet für jede Mischung die Gerade. Jede Mischung ist ein Punkt im Histogramm.",
+          "dataset": "Schaltet zwischen allen 17 Personen und den 6 Personen zwischen 170 und 180 cm um. Jeder Datensatz behält seine eigenen Mischungen.",
+          "curve": "Legt die F-Verteilung mit 1 und n − 2 Freiheitsgraden über das Histogramm – die Kurve, die ohne Mischen herauskommt, wenn die Residuen normalverteilt sind.",
+          "drawn": "Wie oft in diesem Datensatz schon gemischt wurde.",
+          "observed": "R² bzw. F der echten, ungemischten Daten.",
+          "far": "Wie viele Mischungen einen Wert mindestens so groß wie den beobachteten ergaben.",
+          "share": "Der Anteil dieser Mischungen – der simulierte p-Wert.",
+          "p": "Der p-Wert aus der F-Verteilung: die Fläche der Kurve rechts vom beobachteten F."
+        }
+      },
       "fit": {
         "help": {
           "prevPoint": "Wählt den vorherigen Punkt aus – wie ein Klick auf ihn im Diagramm.",

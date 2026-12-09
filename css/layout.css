@@ -3074,7 +3074,8 @@ body.training-area-open .dmaic-tiles {
 .training-correlation,
 .training-regression,
 .training-fit,
-.training-anova {
+.training-anova,
+.training-shuffle {
   display: flex; flex-direction: column; gap: var(--spacing-sm);
   border: var(--border-width) solid var(--color-border-primary);
   border-radius: var(--radius-md, 6px);
@@ -3117,6 +3118,7 @@ body.training-area-open .dmaic-tiles {
 .training-fit__bar { height: 160px; min-width: 0; }
 .training-fit__residuals { height: 200px; min-width: 0; }
 
+.training-shuffle__controls,
 .training-anova__controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-md); }
 .training-anova__table { border-collapse: collapse; font-size: var(--font-size-sm); }
 .training-anova__table th,
@@ -3128,6 +3130,9 @@ body.training-area-open .dmaic-tiles {
 .training-anova__table--new { background: color-mix(in srgb, var(--color-accent) 12%, transparent); }
 .training-anova__cue { margin-left: var(--spacing-xs); color: var(--color-accent); font-size: var(--font-size-xs); }
 .training-anova__tsquared { margin: 0; font-variant-numeric: tabular-nums; }
+.training-shuffle__charts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--spacing-md); }
+.training-shuffle__scatter { height: 260px; min-width: 0; }
+.training-shuffle__hist { height: 260px; min-width: 0; }
 .training-regression__chart { height: 380px; min-width: 0; }
 .training-regression__curve { height: 200px; min-width: 0; }
 
@@ -3148,6 +3153,7 @@ body.training-area-open .dmaic-tiles {
 .training-tails__legend { display: flex; align-items: center; gap: var(--spacing-xs); margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-sm); }
 
 .training-null__assumption,
+.training-shuffle__assumption,
 .training-errors__assumption { margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-sm); }
 .training-estimate__note { margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-sm); }
 .training-estimate__history { display: flex; flex-direction: column; gap: var(--spacing-xs); }
@@ -3157,23 +3163,28 @@ body.training-area-open .dmaic-tiles {
 .training-variance__stats,
 .training-interval__stats,
 .training-null__stats,
+.training-shuffle__stats,
 .training-errors__stats { align-self: flex-start; border-collapse: collapse; font-size: var(--font-size-sm); }
 
 .training-estimate__stats th,
 .training-variance__stats th,
 .training-interval__stats th,
 .training-null__stats th,
+.training-shuffle__stats th,
 .training-errors__stats th { text-align: left; font-weight: normal; color: var(--color-text-secondary); padding-right: var(--spacing-md); }
 
 .training-estimate__stats td,
 .training-variance__stats td,
 .training-interval__stats td,
 .training-null__stats td,
+.training-shuffle__stats td,
 .training-errors__stats td { padding-right: var(--spacing-md); font-variant-numeric: tabular-nums; }
 .training-variance__latest { display: flex; flex-wrap: wrap; gap: var(--spacing-sm); margin: 0; font-variant-numeric: tabular-nums; }
 
 .training-null__exact th,
 .training-null__exact td,
+.training-shuffle__exact th,
+.training-shuffle__exact td,
 .training-errors__exact th,
 .training-errors__exact td { font-weight: 600; color: var(--color-text-primary); }
 

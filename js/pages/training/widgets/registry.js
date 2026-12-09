@@ -17,6 +17,7 @@ import { correlationPlotComponent } from './correlation-plot.js';
 import { regressionPlotComponent } from './regression-plot.js';
 import { fitPlotComponent } from './fit-plot.js';
 import { anovaTableComponent } from './anova-table.js';
+import { shuffleFComponent } from './shuffle-f.js';
 
 /**
  * Widget name -> Alpine component name and factory.
@@ -35,4 +36,5 @@ export const WIDGET_COMPONENTS = {
   'regression-plot': { component: 'trainingRegressionPlot', factory: regressionPlotComponent },
   'fit-plot': { component: 'trainingFitPlot', factory: fitPlotComponent },
   'anova-table': { component: 'trainingAnovaTable', factory: anovaTableComponent },
+  'shuffle-f': { component: 'trainingShuffleF', factory: shuffleFComponent },
 };

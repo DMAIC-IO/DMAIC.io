@@ -507,6 +507,33 @@
               </table>
             </div>
           </template>
+          <template x-if="isWidget(b, 'shuffle-f')">
+            <div class="training-shuffle" x-data="trainingShuffleF" x-init="setup($el, b.params, lessonApi())" :data-statistic="statistic" :data-dataset="datasetAttr()" :data-observed="observedAttr()" :data-count="countAttr()" :data-far="farAttr()" :data-p-exact="pExactAttr()" :data-curve="curveAttr()">
+              <p class="training-shuffle__assumption" x-text="label('assumption')"></p>
+              <div class="training-shuffle__controls">
+                <div class="btn-group">
+                  <template x-for="k in drawSizes" :key="k">
+                    <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay" data-help-key="training.course.shuffle.help.draw" :data-draw="k" @click="draw(k)" x-text="drawLabel(k)"></button>
+                  </template>
+                </div>
+                <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay training-shuffle__dataset" x-show="hasWindow()" data-help-key="training.course.shuffle.help.dataset" :aria-pressed="windowOn() ? 'true' : 'false'" @click="toggleDataset()" x-text="windowLabel()"></button>
+                <button type="button" class="btn btn--sm btn--secondary context-help-anchor--overlay training-shuffle__curve" x-show="curveOffered()" data-help-key="training.course.shuffle.help.curve" :aria-pressed="curveOn ? 'true' : 'false'" @click="toggleCurve()" x-text="label('curve')"></button>
+              </div>
+              <div class="training-shuffle__charts">
+                <div class="training-shuffle__scatter"></div>
+                <div class="training-shuffle__hist"></div>
+              </div>
+              <table class="training-shuffle__stats">
+                <tr><th><span class="context-help-anchor--overlay" data-help-key="training.course.shuffle.help.drawn" x-text="label('row.drawn')"></span></th><td data-stat="drawn" x-text="cell('drawn')"></td></tr>
+                <tr><th><span class="context-help-anchor--overlay" data-help-key="training.course.shuffle.help.observed" x-text="label('row.observed')"></span></th><td data-stat="observed" x-text="cell('observed')"></td></tr>
+                <tr><th><span class="context-help-anchor--overlay" data-help-key="training.course.shuffle.help.far" x-text="label('row.far')"></span></th><td data-stat="far" x-text="cell('far')"></td></tr>
+                <tr><th><span class="context-help-anchor--overlay" data-help-key="training.course.shuffle.help.share" x-text="label('row.share')"></span></th><td data-stat="share" x-text="cell('share')"></td></tr>
+                <template x-if="curveOn">
+                  <tr class="training-shuffle__exact"><th><span class="context-help-anchor--overlay" data-help-key="training.course.shuffle.help.p" x-text="label('row.p')"></span></th><td data-stat="p" x-text="cell('p')"></td></tr>
+                </template>
+              </table>
+            </div>
+          </template>
           <template x-if="isWidget(b, 'anova-table')">
             <div class="training-anova" x-data="trainingAnovaTable" x-init="setup($el, b.params, lessonApi())" :data-dataset="datasetAttr()" :data-layout="layoutAttr()" :data-f="fAttr()" :data-p="pAttr()" :data-df-err="dfErrAttr()" :data-r2adj="r2adjAttr()" :data-t-slope="tSlopeAttr()">
               <div class="training-anova__controls" x-show="hasWindow()">
