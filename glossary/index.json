@@ -1119,6 +1119,11 @@
       "id": "t-verteilung",
       "category": "descriptive",
       "file": "terms/t-verteilung.json"
+    },
+    {
+      "id": "f-verteilung",
+      "category": "descriptive",
+      "file": "terms/f-verteilung.json"
     }
   ]
 }

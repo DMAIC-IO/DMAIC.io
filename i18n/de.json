@@ -366,6 +366,8 @@
       "insightLockedChoices": "Zieh mindestens {n} Stichproben und probiere alle {k} beobachteten Mittelwerte aus – dann steht hier, was du gesehen hast.",
       "insightLockedChecks": "Führe erst Prüfungen durch (mindestens {k}) – dann steht hier, was du gesehen hast.",
       "insightLockedEachValue": {
+        "dataset": "Schalte einmal auf „nur 170–180 cm“ um – dann steht hier, was du gesehen hast.",
+        "shuffled": "Mische mindestens {min}-mal mit allen 17 Personen und ebenso oft mit den 6 Personen aus dem schmalen Bereich – dann steht hier, was du gesehen hast.",
         "drift": "Probiere mindestens {k} Verschiebungen mit je mindestens {min} Prüfungen aus – dann steht hier, was du gesehen hast.",
         "n": "Probiere mindestens {k} Packungszahlen mit je mindestens {min} Prüfungen aus – dann steht hier, was du gesehen hast.",
         "alpha": "Probiere mindestens {k} Werte für α mit je mindestens {min} Prüfungen aus – dann steht hier, was du gesehen hast.",

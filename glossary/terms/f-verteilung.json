@@ -1,0 +1,66 @@
+{
+  "id": "f-verteilung",
+  "category": "descriptive",
+  "title": {
+    "de": "F-Verteilung",
+    "en": "F-distribution"
+  },
+  "short": {
+    "de": "Verteilung des Verhältnisses zweier Streuungen; Grundlage des F-Tests in Varianzanalyse und Regression.",
+    "en": "Distribution of the ratio of two variances; the basis of the F test in analysis of variance and regression."
+  },
+  "definition": {
+    "de": [
+      {
+        "type": "paragraph",
+        "text": "Die **F-Verteilung** beschreibt, wie das Verhältnis zweier mittlerer Quadrate streut, wenn beide nur Zufall messen. In der {{term:anova|Varianzanalyse}} und der Regression ist das die Teststatistik"
+      },
+      {
+        "type": "formula",
+        "latex": "F = \\frac{MS_{Regression}}{MS_{Fehler}}"
+      },
+      {
+        "type": "paragraph",
+        "text": "Sie hat zwei {{term:freiheitsgrade|Freiheitsgrade}}: die des Zählers ($d_1$, bei einer Geraden 1) und die des Nenners ($d_2$, bei einer Geraden $n - 2$). Unter der {{term:nullhypothese|Nullhypothese}} liegt F meist um 1; der {{term:p-wert|p-Wert}} ist die Fläche rechts vom beobachteten F."
+      },
+      {
+        "type": "note",
+        "text": "Die F-Verteilung setzt normalverteilte Residuen voraus. Bei wenigen Werten ist sie nur eine Näherung; ein {{term:permutationstest|Permutationstest}} kommt ohne diese Annahme aus. Mit einer einzigen Einflussgröße gilt $F = t^2$ für den t-Wert der Steigung."
+      }
+    ],
+    "en": [
+      {
+        "type": "paragraph",
+        "text": "The **F-distribution** describes how the ratio of two mean squares varies when both measure only chance. In {{term:anova|analysis of variance}} and regression this is the test statistic"
+      },
+      {
+        "type": "formula",
+        "latex": "F = \\frac{MS_{regression}}{MS_{error}}"
+      },
+      {
+        "type": "paragraph",
+        "text": "It has two {{term:freiheitsgrade|degrees of freedom}}: the numerator's ($d_1$, 1 for a straight line) and the denominator's ($d_2$, $n - 2$ for a straight line). Under the {{term:nullhypothese|null hypothesis}} F is mostly around 1; the {{term:p-wert|p-value}} is the area to the right of the observed F."
+      },
+      {
+        "type": "note",
+        "text": "The F-distribution assumes normally distributed residuals. With few values it is only an approximation; a {{term:permutationstest|permutation test}} needs no such assumption. With a single predictor, $F = t^2$ for the t-value of the slope."
+      }
+    ]
+  },
+  "aliases": {
+    "de": ["Fisher-Verteilung", "F-Test-Verteilung"],
+    "en": ["Fisher distribution", "Snedecor's F-distribution"]
+  },
+  "seeAlso": ["anova", "freiheitsgrade", "t-verteilung", "p-wert"],
+  "modules": ["regression"],
+  "sources": [
+    {
+      "label": "Montgomery, D.C.: Introduction to Statistical Quality Control, 8th ed., Wiley, 2020 — Kap. 4",
+      "url": null
+    },
+    {
+      "label": "DIN ISO 3534-1: Statistik — Begriffe und Formelzeichen, Teil 1",
+      "url": null
+    }
+  ]
+}

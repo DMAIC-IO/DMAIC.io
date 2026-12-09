@@ -11,7 +11,7 @@ import en from '../../../i18n/en.json' with { type: 'json' };
 
 const LANGS = ['de', 'en'];
 /** Widget settings a `revealAfterEachValue` gate may count; each needs a de and en hint. */
-const EACH_VALUE_OF = ['drift', 'n', 'alpha', 'means', 'quadrant', 'showAll', 'unit', 'standardUnit', 'preset', 'suggestion', 'allSquares', 'nearBest', 'side', 'pitfall', 'reverse', 'lineTry', 'predictX', 'showSquares', 'withLine', 'turn', 'band', 'window'];
+const EACH_VALUE_OF = ['drift', 'n', 'alpha', 'means', 'quadrant', 'showAll', 'unit', 'standardUnit', 'preset', 'suggestion', 'allSquares', 'nearBest', 'side', 'pitfall', 'reverse', 'lineTry', 'predictX', 'showSquares', 'withLine', 'turn', 'band', 'window', 'dataset', 'shuffled'];
 const GATE_FIELDS = ['revealAfter', 'revealAfterN', 'revealAfterShapes', 'revealAfterValues', 'revealAfterEach', 'revealAfterSamples', 'revealAfterSettings', 'revealAfterChoices', 'revealAfterChecks', 'revealAfterEachValue'];
 
 /** All built lessons as {course, ref, lesson}. */
@@ -46,7 +46,7 @@ suite('course content', () => {
     assertEqual(COURSES[0].id, 'statistics-basics');
     assertEqual(COURSES[1].id, 'relationships');
     assertDeepEqual(COURSES[1].lessons.map((l) => l.id), ['correlation', 'regression', 'regression-fit', 'regression-anova']);
-    assertDeepEqual(COURSES[1].lessons.filter((l) => l.content).map((l) => l.id), ['correlation', 'regression', 'regression-fit']);
+    assertDeepEqual(COURSES[1].lessons.filter((l) => l.content).map((l) => l.id), ['correlation', 'regression', 'regression-fit', 'regression-anova']);
     assertDeepEqual(COURSES[1].lessons[3].prerequisites, ['regression-fit']);
     assertEqual(findLesson('correlation').course.id, 'relationships');
     const hit = findLesson('sampling-distribution');
@@ -499,6 +499,87 @@ suite('course content', () => {
       // Experience first: R² is neither shown as a formula nor named before step 5.
       assertDeepEqual(strings(steps.slice(0, 4)).filter((x) => /R\^2|R²|\{\{term:r-quadrat/.test(x)), [], `${lang}: no R² before step 5`);
       const quizzes = steps[10].blocks.filter((b) => b.type === 'quiz');
+      assertEqual(quizzes.length, 4, `${lang}: four quiz questions`);
+      const positions = new Set(quizzes.map((q) => q.options.findIndex((o) => o.correct)));
+      assertTrue(positions.size >= 2, `${lang}: correct option position varies`);
+      quizzes.forEach((q) => assertEqual(q.options.filter((o) => o.correct).length, 1, `${lang}: ${q.id} one correct option`));
+    }
+  });
+
+  test('lesson regression-anova follows the approved structure', () => {
+    const found = findLesson('regression-anova');
+    const lesson = found && found.lesson;
+    assertTrue(!!lesson, 'regression-anova lesson is built');
+    assertEqual(found.course.id, 'relationships');
+    assertDeepEqual(found.ref.prerequisites, ['regression-fit']);
+    const titles = [
+      'Die Ausgangsfrage', 'Angenommen, es gibt keinen Zusammenhang', 'Mit wenigen Punkten', 'Freiheitsgrade',
+      'Mittlere Quadrate', 'Die F-Statistik', 'F unter der Nullhypothese', 'p-Wert und Entscheidung', 'R²(korr)',
+      'Die Koeffiziententabelle', 'Die ganze Ausgabe', 'Quiz',
+    ];
+    assertDeepEqual(lesson.de.steps.map((s) => s.title), titles, 'de step titles');
+    const W = [170, 180];
+    const ALL = ['ss', 'df', 'ms', 'f', 'p'];
+    const seen = { revealAfterEachValue: { of: 'dataset', k: 2, min: 1 } };
+    const shuffled = { revealAfterEachValue: { of: 'shuffled', k: 2, min: 1000 } };
+    const expected = [
+      null,
+      { widget: 'shuffle-f', params: { statistic: 'r2' }, gate: { revealAfterSamples: 1000 } },
+      { widget: 'shuffle-f', params: { statistic: 'r2', window: W }, gate: shuffled },
+      { widget: 'anova-table', params: { columns: ['ss', 'df'], highlight: 'df', window: W }, gate: seen },
+      { widget: 'anova-table', params: { columns: ['ss', 'df', 'ms'], highlight: 'ms', sRow: true, window: W }, gate: seen },
+      { widget: 'anova-table', params: { columns: ['ss', 'df', 'ms', 'f'], highlight: 'f', window: W }, gate: seen },
+      { widget: 'shuffle-f', params: { statistic: 'f', window: W, curve: true }, gate: shuffled },
+      { widget: 'anova-table', params: { columns: ALL, highlight: 'p', window: W }, gate: seen },
+      { widget: 'anova-table', params: { columns: ALL, summary: ['s', 'r2', 'r2adj', 'r2pred'], highlight: 'summary', window: W }, gate: seen },
+      { widget: 'anova-table', params: { coefficients: true, tSquared: true, highlight: 'coefficients', window: W }, gate: seen },
+      { widget: 'anova-table', params: { layout: 'module', columns: ALL, summary: ['s', 'r2', 'r2adj', 'r2pred'], coefficients: true }, gate: null },
+      null,
+    ];
+    const definitions = (step) => step.blocks.filter((b) => b.type === 'definition');
+    const refs = (step) => strings(step).flatMap((x) => [...x.matchAll(/\{\{term:([^|}]+)/g)].map((m) => m[1]))
+      .concat(definitions(step).map((b) => b.glossary).filter(Boolean));
+    for (const lang of LANGS) {
+      const steps = lesson[lang].steps;
+      assertEqual(steps.length, 12, `${lang} step count`);
+      steps.forEach((step, i) => {
+        const sims = step.blocks.filter((b) => b.type === 'simulation');
+        const insights = step.blocks.filter((b) => b.type === 'insight');
+        const want = expected[i];
+        if (!want) {
+          assertEqual(sims.length, 0, `${lang}: step ${i + 1} has no simulation`);
+          assertEqual(insights.length, 0, `${lang}: step ${i + 1} has no insight`);
+          return;
+        }
+        assertEqual(sims.length, 1, `${lang}: step ${i + 1} has one simulation`);
+        assertEqual(sims[0].widget, want.widget, `${lang}: step ${i + 1} widget`);
+        assertDeepEqual(sims[0].params, want.params, `${lang}: step ${i + 1} params`);
+        if (!want.gate) {
+          assertEqual(insights.length, 0, `${lang}: step ${i + 1} has no insight`);
+          return;
+        }
+        assertEqual(insights.length, 1, `${lang}: step ${i + 1} has one insight`);
+        const gate = Object.fromEntries(Object.entries(insights[0]).filter(([k]) => k.startsWith('revealAfter')));
+        assertDeepEqual(gate, want.gate, `${lang}: step ${i + 1} gate`);
+      });
+      const text = (i) => strings(steps[i]).join(' ');
+      assertTrue(/hypothes/i.test(text(0)), `${lang}: step 1 refers to the hypothesis-test lesson`);
+      assertTrue(definitions(steps[5]).some((b) => /MS/.test(b.formula)), `${lang}: step 6 defines F`);
+      assertTrue(/72[,.]8/.test(text(5)) && /5[,.]6/.test(text(5)), `${lang}: step 6 names both F`);
+      assertTrue(/12 ?%/.test(text(2)) && /12 ?%/.test(text(6)), `${lang}: steps 3 and 7 name the 12 % share`);
+      assertTrue(/7[,.]7 ?%/.test(text(6)), `${lang}: step 7 names the curve's 7.7 %`);
+      assertTrue(/0[,.]077/.test(text(7)), `${lang}: step 8 names p = 0.077`);
+      assertTrue(/0[,.]818/.test(text(8)) && /0[,.]481/.test(text(8)), `${lang}: step 9 names both R²(adj)`);
+      assertTrue(/8[,.]53/.test(text(9)), `${lang}: step 10 names t = 8.53`);
+      for (const id of ['nullhypothese', 'permutationstest']) assertTrue(refs(steps[1]).includes(id), `${lang}: step 2 links ${id}`);
+      assertTrue(refs(steps[3]).includes('freiheitsgrade'), `${lang}: step 4 links freiheitsgrade`);
+      assertTrue(refs(steps[6]).includes('f-verteilung'), `${lang}: step 7 links f-verteilung`);
+      for (const id of ['p-wert', 'signifikanzniveau']) assertTrue(refs(steps[7]).includes(id), `${lang}: step 8 links ${id}`);
+      assertTrue(refs(steps[8]).includes('adjustiertes-r-quadrat'), `${lang}: step 9 links adjustiertes-r-quadrat`);
+      assertTrue(refs(steps[9]).includes('standardfehler'), `${lang}: step 10 links standardfehler`);
+      // Experience first: F is neither named nor defined before step 6.
+      assertDeepEqual(strings(steps.slice(0, 5)).filter((x) => /F-Statisti|F statisti|MS_\{?Reg/.test(x)), [], `${lang}: no F before step 6`);
+      const quizzes = steps[11].blocks.filter((b) => b.type === 'quiz');
       assertEqual(quizzes.length, 4, `${lang}: four quiz questions`);
       const positions = new Set(quizzes.map((q) => q.options.findIndex((o) => o.correct)));
       assertTrue(positions.size >= 2, `${lang}: correct option position varies`);
