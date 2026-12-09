@@ -108,6 +108,14 @@ suite('shuffle-f widget', () => {
     assertTrue(sim.histConfig().densityCurves[0].points[10][1] !== windowPeak, 'F(1, 15) differs from F(1, 4)');
   });
 
+  test('exact p uses the module p rule (floor below 0.0001)', () => {
+    const { sim } = mount({ statistic: 'f', window: [170, 180], curve: true, seed: 4 });
+    sim.toggleCurve();
+    assertEqual(sim.cell('p'), '< 0.0001');
+    sim.toggleDataset();
+    assertEqual(sim.cell('p'), '0.0767');
+  });
+
   test('curve is not offered for R²', () => {
     const { sim } = mount({ statistic: 'r2', curve: true });
     assertTrue(!sim.curveOffered());

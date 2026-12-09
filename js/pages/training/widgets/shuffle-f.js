@@ -35,6 +35,8 @@ const CURVE_POINTS = 200;
 /** F densities of one numerator DF are infinite at 0; the curve starts here. */
 const CURVE_FROM = 0.1;
 const EPS = 1e-9;
+/** Below this the exact p shows as „< 0,0001“, as in the regression module. */
+const P_FLOOR = 1e-4;
 const OBSERVED_COLOR = 'var(--color-error)';
 const CURVE_COLOR = 'var(--color-accent)';
 const POINT_COLOR = 'var(--color-accent)';
@@ -162,7 +164,11 @@ export function shuffleFComponent(ctx) {
         if (!pile.count) return '–';
         return t('shareValue', { k: pile.far, n: pile.count, pct: fmt(100 * pile.far / pile.count, 1) });
       }
-      if (key === 'p') return this.curveOn ? fmt(this.pExact(), 4) : '';
+      if (key === 'p') {
+        if (!this.curveOn) return '';
+        const p = this.pExact();
+        return p < P_FLOOR ? `< ${fmt(P_FLOOR, 4)}` : fmt(p, 4);
+      }
       return '';
     },
 
