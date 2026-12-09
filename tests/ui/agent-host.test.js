@@ -103,6 +103,19 @@ suite('agent host — add', () => {
     assertEqual(added[2].instanceId, r.instanceId);
     assertEqual(added[2].phase, 'data');
   });
+
+  test('a scoped add does not persist the mounted instance into a new project', async () => {
+    const { promise: mounting, resolve: releaseMount } = Promise.withResolvers();
+    const { host, state, calls } = makeHost({ ready: () => mounting });
+    let active = 'p-1';
+    const pending = host.addInstance('worksheet', undefined, { isCurrentProject: () => active === 'p-1' });
+    // The creation itself is synchronous in the original project.
+    assertEqual(state.data.length, 1);
+    active = 'p-2';
+    releaseMount({ getState: () => ({ value: 'old project' }) });
+    await pending;
+    assertDeepEqual(calls.filter(([op]) => op === 'persist'), []);
+  });
 });
 
 suite('agent host — open and viewmodel', () => {

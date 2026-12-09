@@ -47,7 +47,8 @@ import { CORE_TASK_NAMES } from './core/core-task-names.js';
 /**
  * Start the application with optional Shell contributions.
  * @param {object} [options]
- * @param {(context: { kernel: Awaited<ReturnType<typeof bootKernel>>, notify: typeof notify }) =>
+ * @param {(context: { kernel: Awaited<ReturnType<typeof bootKernel>>, notify: typeof notify,
+ *   createLocalAgentClient: ReturnType<typeof import('./core/agent/agent-runtime.js').createAgentRuntime>['createLocalAgentClient'] }) =>
  *   import('./frame/extensions.js').ShellExtensions |
  *   Promise<import('./frame/extensions.js').ShellExtensions>} [options.createExtensions]
  * @returns {Promise<void>}
@@ -121,7 +122,15 @@ export async function startApp({ createExtensions } = {}) {
   );
   dmaicTiles.render();
 
-  const extensions = await createExtensions?.({ kernel, notify });
+  let localAgentFactory;
+  const extensions = await createExtensions?.({
+    kernel,
+    notify,
+    createLocalAgentClient: (scope) => {
+      if (!localAgentFactory) throw new Error('Local agent client is not available before startup');
+      return localAgentFactory(scope);
+    },
+  });
   if (extensions) {
     validateExtensionIds({
       headerIds: extensions.headerActions?.map(({ id }) => id),
@@ -195,7 +204,10 @@ export async function startApp({ createExtensions } = {}) {
   setCreatePageRouter(router);
 
   // ─── Startup concerns (deeplink, prompts, viewport, auto-save, e2e, agent) ───
-  const startupCtx = { ...kernel, dialog, notify, workspace, exportReminder, router, instances };
+  const startupCtx = {
+    ...kernel, dialog, notify, workspace, exportReminder, router, instances,
+    bindLocalAgentClient: (factory) => { localAgentFactory = factory; },
+  };
   for (const task of startupTasks) await task.init(startupCtx);
 
   // ─── Update title ────────────────────────────────────────

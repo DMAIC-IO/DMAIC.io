@@ -66,7 +66,7 @@ function makeRuntime({ denied = false, viewmodel = null, completed = false, slow
                       getHelp = async () => null, stateManager: stateManagerOverrides,
                       registry: registryOverrides, primed = true, instances = [], defaultRevisions = false,
                       onSettle = () => {}, instancesService, isMounted = () => true,
-                      displayed = () => false, notifyThrows = false, historyThrows = false } = {}) {
+                      displayed = () => false, notifyThrows = false, historyThrows = false, loadModule } = {}) {
   const notified = [];
   const log = [];
   const settles = [];
@@ -114,7 +114,7 @@ function makeRuntime({ denied = false, viewmodel = null, completed = false, slow
   }
   const runtime = createAgentRuntime({
     stateManager,
-    moduleRegistry: { getAll: () => DEFS, get: (id) => DEFS.find(d => d.id === id), getActiveCycle: () => 'dmaic' },
+    moduleRegistry: { getAll: () => DEFS, get: (id) => DEFS.find(d => d.id === id), getActiveCycle: () => 'dmaic', loadModule },
     i18n: I18N,
     registry: { ...REGISTRY, ...registryOverrides },
     revisions: defaultRevisions ? undefined : revisions,
@@ -192,6 +192,114 @@ suite('agent runtime — consent gate', () => {
     const out = await runtime.interact([{ op: 'module.add', module: 'worksheet' }]);
     assertEqual(out.error, 'consent_denied');
     assertDeepEqual(log, ['consent']);
+  });
+});
+
+suite('agent runtime — scoped local clients', () => {
+  const instance = 'ws-1';
+  const read = [{ op: 'instance.call', instance, method: 'read' }];
+  const set = [{ op: 'instance.set', instance, values: { name: 'neu' } }];
+  const entry = { ...REGISTRY.worksheet, fields: { name: { type: 'string' } }, settable: ['name'] };
+
+  function setup(options = {}) {
+    const writes = [];
+    const { runtime, log } = makeRuntime({
+      denied: true,
+      instances: [{ instanceId: instance, moduleId: 'worksheet', order: 0 }],
+      registry: { worksheet: entry },
+      instancesService: {
+        read: async () => ({ name: 'alt' }),
+        write: async (id) => {
+          writes.push(id);
+          return { mounted: false, result: { name: 'neu' } };
+        },
+      },
+      isMounted: () => false,
+      ...options,
+    });
+    const client = (scope = {}) => runtime.createLocalAgentClient({
+      projectId: 'p-1', authorized: () => true, ...scope,
+    });
+    return { client, writes, runtime, log };
+  }
+
+  test('a read grants a revision only to its own client, without opening external consent', async () => {
+    const { client, writes, runtime, log } = setup();
+    const a = client();
+    const b = client();
+    assertEqual((await a.interact(read)).ok, true);
+    assertEqual((await b.interact(set)).results?.[0]?.error, 'stale_revision');
+    assertDeepEqual(writes, []);
+    assertEqual((await a.interact(set)).ok, true);
+    assertDeepEqual(writes, [instance]);
+    assertDeepEqual(log, []);
+    assertEqual((await runtime.interact()).error, 'consent_denied');
+    assertDeepEqual(log, ['consent']);
+  });
+
+  test('a project switch during entry loading prevents dispatch to the write port', async () => {
+    let active = 'p-1';
+    const { promise: enteredLoad, resolve: enterLoad } = Promise.withResolvers();
+    const { promise: loading, resolve: releaseLoad } = Promise.withResolvers();
+    const { client, writes } = setup({
+      stateManager: { getActiveProjectId: () => active },
+      registry: { worksheet: { schema: true, available: true } },
+      loadModule: async () => {
+        enterLoad();
+        await loading;
+        return { agentEntry: entry };
+      },
+    });
+    const pending = client().interact(set);
+    await Promise.race([enteredLoad, pending.then((out) => {
+      throw new Error(`The write stopped before entry loading: ${JSON.stringify(out)}`);
+    })]);
+    active = 'p-2';
+    releaseLoad();
+    assertEqual((await pending).error, 'consent_denied');
+    assertDeepEqual(writes, []);
+  });
+
+  test('an aborted or unauthorized client cannot read project data', async () => {
+    const { client } = setup();
+    const controller = new AbortController();
+    const aborted = client({ signal: controller.signal });
+    controller.abort();
+    for (const blocked of [aborted, client({ authorized: () => false }), client({ projectId: 'p-2' })]) {
+      const out = await blocked.interact();
+      assertEqual(out.error, 'consent_denied');
+      assertEqual(out.instances, undefined);
+    }
+  });
+
+  test('revocation during write preparation prevents the model mutation', async () => {
+    let authorized = true;
+    const { promise: enteredWrite, resolve: enterWrite } = Promise.withResolvers();
+    const { promise: writing, resolve: releaseWrite } = Promise.withResolvers();
+    const Model = defineModel({ fields: { name: text({ default: 'alt' }) } });
+    const writes = [];
+    const { client } = setup({
+      instancesService: {
+        read: async () => ({ name: 'alt' }),
+        write: async (id, apply) => {
+          enterWrite();
+          await writing;
+          const value = apply(new Model());
+          writes.push(id);
+          return { mounted: false, result: value };
+        },
+      },
+    });
+    const run = client({ authorized: () => authorized });
+    assertEqual((await run.interact(read)).ok, true);
+    const pending = run.interact(set);
+    await Promise.race([enteredWrite, pending.then((out) => {
+      throw new Error(`The write stopped before preparing the model: ${JSON.stringify(out)}`);
+    })]);
+    authorized = false;
+    releaseWrite();
+    assertEqual((await pending).error, 'consent_denied');
+    assertDeepEqual(writes, []);
   });
 });
 

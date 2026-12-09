@@ -980,11 +980,12 @@ export class Workspace {
    * Aufrufer — es gibt keine zweite Entfernungslogik.
    *
    * @param {string} instanceId
+   * @param {() => boolean} [isCurrentProject] guard for an operation bound to a project
    * @returns {Promise<boolean>} false, wenn es nichts zu entfernen gab oder
-   *   das Projekt abgeschlossen ist
+   *   das Projekt abgeschlossen oder gewechselt ist
    */
-  async removeInstance(instanceId) {
-    if (this._stateManager.isCompleted()) return false;
+  async removeInstance(instanceId, isCurrentProject) {
+    if (isCurrentProject?.() === false || this._stateManager.isCompleted()) return false;
     const phase = findInstancePhase(this._stateManager, instanceId);
     if (!phase) return false;
     const items = this._stateManager.get(`phases.${phase}`) ?? [];
@@ -993,6 +994,7 @@ export class Workspace {
 
     const instance = this._instances.get(instanceId);
     try { await instance?.destroy?.(); } catch { /* ignore destroy errors */ }
+    if (isCurrentProject?.() === false) return false;
 
     this._instances.delete(instanceId);
     this._pending.delete(instanceId);

@@ -34,7 +34,7 @@ import { VERSION } from '../core/version.js';
 export default createStartup({
   id: 'agent-surface',
 
-  run({ stateManager, moduleRegistry, eventBus, i18n, dialog, notify, workspace, router, instances }) {
+  run({ stateManager, moduleRegistry, eventBus, i18n, dialog, notify, workspace, router, instances, bindLocalAgentClient }) {
     const consentDialog = buildAgentConsentDialog({ i18n, eventBus });
 
     const consent = createConsentGate({
@@ -78,5 +78,6 @@ export default createStartup({
     window.qprovement = Object.freeze({
       interact: (actions) => runtime.interact(actions),
     });
+    bindLocalAgentClient?.(runtime.createLocalAgentClient);
   },
 });

@@ -65,6 +65,25 @@ suite('workspace removeInstance', () => {
     assertDeepEqual(state.define, []);
   });
 
+  test('a scoped removal cannot write to a different project after destroy awaits', async () => {
+    const newRecord = { instanceId: 'other-1', moduleId: 'five-why', order: 0 };
+    const { ws, events, removedStates, state } = makeWorkspace({
+      define: [{ instanceId: 'fw-1', moduleId: 'five-why', order: 0 },
+        { instanceId: 'old-2', moduleId: 'five-why', order: 1 }],
+    });
+    const { promise: destroying, resolve: releaseDestroy } = Promise.withResolvers();
+    ws._instances.set('fw-1', { destroy: () => destroying });
+    let active = 'p-1';
+    const pending = ws.removeInstance('fw-1', () => active === 'p-1');
+    active = 'p-2';
+    state.define = [newRecord];
+    releaseDestroy();
+    assertEqual(await pending, false);
+    assertDeepEqual(state.define, [newRecord]);
+    assertDeepEqual(events, []);
+    assertDeepEqual(removedStates, []);
+  });
+
   test('liefert false für eine unbekannte Instanz und verändert nichts', async () => {
     const { ws, events, state } = makeWorkspace();
     assertEqual(await ws.removeInstance('nope'), false);

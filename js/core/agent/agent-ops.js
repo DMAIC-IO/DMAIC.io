@@ -40,7 +40,8 @@ const MOUNT_ONLY = Object.freeze({
  * @param {object} deps  { stateManager, moduleRegistry, i18n, registry, getHelp, host, appVersion }
  *   plus optional `entries` (Auflöser, agent-entries.js), `loadModule` (for the default resolver)
  *   and `instances` (core/instances.js: Lesen und Schreiben ohne Mount)
- * @returns {Record<string, (action: object) => Promise<any>>}
+ * @returns {Record<string, (action: object, options?: { callerPhase?: string|null,
+ *   assertDispatch?: () => void, isCurrentProject?: () => boolean }) => Promise<any>>}
  */
 export function createOps(deps) {
   const { stateManager, moduleRegistry, i18n, registry, getHelp, host, appVersion } = deps;
@@ -67,7 +68,7 @@ export function createOps(deps) {
       return describeModule({ moduleRegistry, i18n, registry: entries.view(), getHelp }, action.module, action.sections);
     },
 
-    'module.add': async (action, { callerPhase = null } = {}) => {
+    'module.add': async (action, { callerPhase = null, isCurrentProject } = {}) => {
       // Stufe 5 des Prüfers fängt ein unbekanntes Modul schon vorher ab —
       // dieser Zweig bleibt als Verteidigung, weil die Laufzeit prinzipiell
       // auch ohne Prüfer aufrufbar ist.
@@ -118,7 +119,7 @@ export function createOps(deps) {
           t('agent.errors.moduleSingleton', { module: action.module, instance: existing?.id }));
       }
 
-      const added = await host.addInstance(action.module, action.phase, { callerPhase });
+      const added = await host.addInstance(action.module, action.phase, { callerPhase, isCurrentProject });
       if (!added) {
         // Kein Rückfall auf eine erfundene Id: findet der Host die Instanz
         // nicht wieder, hat nichts stattgefunden.
@@ -128,7 +129,7 @@ export function createOps(deps) {
       return added;
     },
 
-    'module.remove': async (action) => {
+    'module.remove': async (action, { isCurrentProject } = {}) => {
       const instances = buildInstanceList({ stateManager, i18n });
       // Erst der ehrliche Grund: im abgeschlossenen Projekt gibt der
       // Workspace `false` zurück, und das als „Instanz unbekannt" MIT dieser
@@ -140,7 +141,7 @@ export function createOps(deps) {
         // auseinanderzulaufen.
         return axiError(ERRORS.PROJECT_COMPLETED, t('app.projectReadOnly'));
       }
-      const removed = await host.removeInstance(action.instance);
+      const removed = await host.removeInstance(action.instance, isCurrentProject);
       if (!removed) {
         return unknownInstanceError(t, instances, action.instance);
       }
@@ -156,7 +157,7 @@ export function createOps(deps) {
       return opened;
     },
 
-    'instance.call': async (action) => {
+    'instance.call': async (action, { assertDispatch, isCurrentProject } = {}) => {
       const instances = buildInstanceList({ stateManager, i18n });
       const found = instances.find(i => i.id === action.instance);
       if (!found) {
@@ -165,6 +166,7 @@ export function createOps(deps) {
       // Die Freigabe wird hier ERNEUT geprüft: der Prüfer kommt an sie nur
       // heran, wenn die Modulidentität statisch bekannt war.
       const entry = await entries.resolve(found.module);
+      assertDispatch?.();
       if (entry?.available !== true) {
         return axiError(ERRORS.MODULE_NOT_AGENT_READY,
           t('agent.errors.moduleNotAgentReady', { module: found.module }));
@@ -211,6 +213,7 @@ export function createOps(deps) {
           } else {
             requireForm('args', args, args.length <= 1, `one command object for ${action.method}`);
             ({ result: value } = await instancesService.write(action.instance, (model) => {
+              assertDispatch?.();
               if (typeof model?.[action.method] !== 'function') {
                 throw Object.assign(new Error('unknown_method'), { code: 'unknown_method' });
               }
@@ -228,7 +231,9 @@ export function createOps(deps) {
           if (err?.code !== 'needs_mount') return serviceError(t, action, action.method, err, context);
         }
       }
-      const viewmodel = await host.getViewmodel(action.instance);
+      assertDispatch?.();
+      const viewmodel = await host.getViewmodel(action.instance, isCurrentProject);
+      assertDispatch?.();
       if (!viewmodel) {
         // Derselbe Vertragscode wie „Instanz unbekannt" (ERRORS.UNKNOWN_INSTANCE) —
         // die echte Ursache ist hier eine andere: die Instanz
@@ -280,11 +285,12 @@ export function createOps(deps) {
       }
     },
 
-    'instance.set': async (action) => {
+    'instance.set': async (action, { assertDispatch, isCurrentProject } = {}) => {
       const instances = buildInstanceList({ stateManager, i18n });
       const found = instances.find(i => i.id === action.instance);
       if (!found) return unknownInstanceError(t, instances, action.instance);
       const entry = await entries.resolve(found.module);
+      assertDispatch?.();
       if (entry?.available !== true) {
         return axiError(ERRORS.MODULE_NOT_AGENT_READY,
           t('agent.errors.moduleNotAgentReady', { module: found.module }));
@@ -306,13 +312,17 @@ export function createOps(deps) {
       // Alles prüfen, dann alles schreiben — ohne Ansichtswechsel, auf dem
       // lebenden Model oder dem gespeicherten Stand (Besitzer-Regel im Dienst).
       try {
-        const { result: values } = await instancesService.write(action.instance,
-          (model) => setFields(model, action.values));
+        const { result: values } = await instancesService.write(action.instance, (model) => {
+          assertDispatch?.();
+          return setFields(model, action.values);
+        });
         return { instanceId: action.instance, values };
       } catch (err) {
         if (err?.code !== 'needs_mount') return serviceError(t, action, 'instance.set', err, context);
       }
-      const viewmodel = await host.getViewmodel(action.instance);
+      assertDispatch?.();
+      const viewmodel = await host.getViewmodel(action.instance, isCurrentProject);
+      assertDispatch?.();
       if (!viewmodel) {
         return axiError(ERRORS.UNKNOWN_INSTANCE,
           t('agent.errors.viewmodelNotAlive', { instance: action.instance }), { available: [] });
