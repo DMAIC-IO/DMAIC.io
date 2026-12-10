@@ -103,8 +103,9 @@ export function createInstance(stateManager, moduleRegistry, eventBus, moduleId,
  * Duplicate an instance: a new instance of the same module, inserted into the
  * same phase directly after the original, with a deep copy of its state and
  * chart edits. Cross-instance references inside the state stay as they are.
- * Same refusal rule as `createInstance` (`canAddInstance`), plus
- * `unknownInstance` for an id that is in no phase.
+ * Refused in a completed project and for singleton modules; no phase check
+ * (the original already sits in that phase). `unknownInstance` for an id
+ * that is in no phase. The phase's `order` is renumbered to match.
  * @param {object} stateManager
  * @param {object} moduleRegistry
  * @param {object} eventBus
@@ -127,22 +128,27 @@ export function duplicateInstance(stateManager, moduleRegistry, eventBus, instan
     throw Object.assign(new Error(`duplicateInstance: unknown instance ${instanceId}`), { ok: false, reason: 'unknownInstance' });
   }
   const original = items[index];
-  const def = moduleRegistry.get(original.moduleId);
-  const cycle = moduleRegistry.getActiveCycle();
-  const verdict = canAddInstance(def, phase, instanceWorld(stateManager, cycle, stateManager.isCompleted?.()));
-  if (!verdict.ok) {
-    throw Object.assign(new Error(`duplicateInstance: ${original.moduleId} refused (${verdict.reason})`), verdict);
-  }
+  // No phase check: the original's phase is legitimate because the original
+  // is already there (e.g. a worksheet a module stack created in its own
+  // phase, or a record from another cycle). Only the two rules that make a
+  // second instance wrong apply.
+  const refuse = (reason) => {
+    throw Object.assign(new Error(`duplicateInstance: ${original.moduleId} refused (${reason})`), { ok: false, reason });
+  };
+  if (stateManager.isCompleted?.() === true) refuse('completed');
+  if (moduleRegistry.get(original.moduleId)?.singleton === true) refuse('singleton');
 
   const newId = uid();
   const state = liveState ?? stateManager.getModuleState(instanceId);
   if (state !== null && state !== undefined) stateManager.setModuleState(newId, structuredClone(state));
   stateManager.copyChartEdits(instanceId, newId);
   items.splice(index + 1, 0, {
-    instanceId: newId, moduleId: original.moduleId, order: items.length, state: {},
+    instanceId: newId, moduleId: original.moduleId, order: 0, state: {},
     customName: copyName(original.customName ?? null, original.moduleId),
   });
-  stateManager.set(`phases.${phase}`, items);
+  // `instances.list()` sorts by `order`: renumber so it agrees with the tabs.
+  const renumbered = items.map((record, i) => (record.order === i ? record : { ...record, order: i }));
+  stateManager.set(`phases.${phase}`, renumbered);
   eventBus.emit('module:added', { moduleId: original.moduleId, phase, instanceId: newId, silent });
   return newId;
 }

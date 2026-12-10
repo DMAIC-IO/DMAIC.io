@@ -251,6 +251,21 @@ suite('router/instance-ops duplicateInstance', () => {
     assertEqual(sm.get('phases.define').length, 1);
   });
 
+  test('renumbers order so the copy also sorts right after the original', () => {
+    const sm = dupState({ define: [rec('a', { order: 0 }), rec('b', { order: 1 }), rec('c', { order: 2 })] });
+    const { newId } = dup(sm, 'a');
+    const items = sm.get('phases.define');
+    assertDeepEqual(items.map((r) => r.instanceId), ['a', newId, 'b', 'c']);
+    assertDeepEqual(items.map((r) => r.order), [0, 1, 2, 3]);
+  });
+
+  test('duplicates an instance in a phase its module is not offered in (e.g. a granted worksheet)', () => {
+    const wsDef = { id: 'worksheet', phase: 'data', cycles: { dmaic: { phase: 'data' } } };
+    const sm = dupState({ analyze: [{ instanceId: 'ws', moduleId: 'worksheet', order: 0, state: {} }] });
+    const { newId } = dup(sm, 'ws', { def: wsDef });
+    assertDeepEqual(sm.get('phases.analyze').map((r) => r.instanceId), ['ws', newId]);
+  });
+
   test('refuses an unknown id', () => {
     const sm = dupState({ define: [rec('a')] });
     let err = null;
