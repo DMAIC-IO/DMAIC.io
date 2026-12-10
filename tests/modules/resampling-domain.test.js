@@ -53,8 +53,10 @@ suite('resampling: Model', () => {
     assertThrows(() => { m.B = 1.5; });
     assertThrows(() => { m.seed = SEED_MAX + 1; });
     assertThrows(() => { m.statParams = { ...m.statParams, trim: 0.5 }; });
-    m.B = 500;
-    assertEqual(m.B, 500, 'B unter 1000 ist ein Hinweis, keine Ablehnung');
+    assertThrows(() => { m.B = 999; }, /a whole number from 1000 to 100000/);
+    assertThrows(() => { m.B = 100001; }, /a whole number from 1000 to 100000/);
+    m.B = 1000;
+    assertEqual(m.B, 1000);
   });
   test('Invariante statisticForMode und setMode', () => {
     const m = new State();
@@ -147,7 +149,6 @@ suite('resampling: Model — derived', () => {
     assertEqual(evaluateDerived(State.fromJSON({ mode: 'two', colRef1: ref('a') }), data).validation, 'errMinValues');
     assertEqual(evaluateDerived(State.fromJSON({ mode: 'one', statisticId: 'ppk', colRef1: ref('a') }), data).validation, 'errLimitsMissing');
     assertEqual(evaluateDerived(State.fromJSON({ mode: 'k', colRefsK: [ref('a'), ref('b')] }), data).validation, 'errMinGroups');
-    assertEqual(evaluateDerived(State.fromJSON({ mode: 'one', colRef1: ref('a'), B: 500 }), data).validation, 'errB');
   });
 
   test('validation liest nur über src.read', () => {

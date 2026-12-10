@@ -12,6 +12,8 @@ const CI_METHODS = ['bca', 'percentile'];
 const ALL = ['mean', 'median', 'stddev', 'variance', 'trimmedMean', 'quantile', 'cv', 'ppk'];
 const STATS = { one: ALL, two: ALL, paired: ['mean', 'median', 'trimmedMean'], k: ALL.filter((s) => s !== 'ppk') };
 const SEED_MAX = 2147483647;
+const B_MIN = 1000;
+const B_MAX = 100000;
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isAbsent = (v) => v === null || v === undefined;
@@ -112,4 +114,16 @@ export function from0(json) {
   out.exampleWorksheetId = typeof d.exampleWorksheetId === 'string' ? d.exampleWorksheetId : null;
   out.result = normalizeResult(d.result);
   return out;
+}
+
+/**
+ * '1.0→1.1': B is bounded to 1000 … 100000 by the schema (before: any integer > 0,
+ * the range was only checked before computing). A stored B outside is moved to the
+ * nearest bound; everything else stays.
+ * @param {Record<string, any>} json Kopie des gespeicherten Zustands
+ * @returns {Record<string, any>}
+ */
+export function from1_0(json) {
+  if (typeof json.B !== 'number') return { ...json };
+  return { ...json, B: Math.min(B_MAX, Math.max(B_MIN, json.B)) };
 }
