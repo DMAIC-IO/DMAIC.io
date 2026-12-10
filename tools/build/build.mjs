@@ -11,7 +11,8 @@
  */
 import { build as esbuild } from 'esbuild';
 import { spawn } from 'node:child_process';
-import { readFileSync, writeFileSync, unlinkSync, existsSync, mkdirSync, renameSync, readdirSync, statSync, watch } from 'node:fs';
+import { readFileSync, writeFileSync, unlinkSync, existsSync, mkdirSync, mkdtempSync, rmSync, renameSync, readdirSync, statSync, watch } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join, dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -71,9 +72,15 @@ const VENDOR_CSS = [
 
 export async function bundleCss(appDir = APP_DIR, hrefs, { write = true } = {}) {
   const outfile = join(appDir, 'css', 'app.min.css');
-  const entryFile = join(appDir, 'css', '_bundle_entry.css');
+  // Own temp directory per run: a shared css/_bundle_entry.css was deleted by
+  // whichever of two concurrent builds (DDEV build:watch + a test run's
+  // build) finished first, while the other's esbuild still had to read it.
+  // Outside css/ the entry also never triggers the watcher.
+  const entryDir = mkdtempSync(join(tmpdir(), 'dmike-css-entry-'));
+  const entryFile = join(entryDir, '_bundle_entry.css');
   // Temporary entry that @imports each app stylesheet in cascade order, then
-  // the vendor CSS from node_modules. esbuild resolves KaTeX's url(fonts/…)
+  // the vendor CSS from node_modules. The @imports are absolute paths, so the
+  // entry's location does not matter for resolution. esbuild resolves KaTeX's url(fonts/…)
   // and copies the font files to css/fonts/ (assetNames below), rewriting the
   // url() to a relative path that resolves next to app.min.css at runtime.
   const imports = [
@@ -101,7 +108,7 @@ export async function bundleCss(appDir = APP_DIR, hrefs, { write = true } = {}) 
       code = result.outputFiles.find(f => f.path.endsWith('.css')).text;
     }
   } finally {
-    try { unlinkSync(entryFile); } catch { /* temp entry already removed */ }
+    rmSync(entryDir, { recursive: true, force: true });
   }
   return { outfile, code };
 }

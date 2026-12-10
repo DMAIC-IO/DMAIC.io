@@ -128,6 +128,21 @@ test('bundled CSS includes katex + prism rules and copies katex fonts', async ()
   });
 });
 
+test('concurrent CSS bundles in one app dir do not delete each other\'s entry', async () => {
+  // tom-ki: the DDEV build:watch daemon and a test run's `npm run build` share
+  // app/dev; one removed the shared css/_bundle_entry.css while the other's
+  // esbuild still had to resolve it ("Could not resolve …/_bundle_entry.css").
+  // Deterministic form: the entry of a run still in progress (simulated by a
+  // file at the old shared path) must survive another run finishing.
+  const html = readFileSync(join(APP_DIR, 'index.dist.html'), 'utf8');
+  await withShadowAppDir(async (dir) => {
+    const otherRunsEntry = join(dir, 'css', '_bundle_entry.css');
+    writeFileSync(otherRunsEntry, '/* entry of a build still running */', 'utf8');
+    await bundleCss(dir, readCssLinks(html), { write: false });
+    assert.equal(readFileSync(otherRunsEntry, 'utf8'), '/* entry of a build still running */');
+  });
+});
+
 test('built index.html contains the pre-JS loading overlay', async () => {
   // index.html ist erzeugt und gitignored: in einem frischen Checkout — also
   // in CI — gibt es die Datei vor dem ersten Build gar nicht, der Test fiel
