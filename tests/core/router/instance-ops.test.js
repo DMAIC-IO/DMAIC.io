@@ -1,6 +1,6 @@
 // app/dev/tests/core/router/instance-ops.test.js
-import { suite, test, assertEqual, assertTrue } from '../../test-utils.js';
-import { findExistingInstance, findInstancePhase, createInstance, instanceWorld } from '../../../js/core/router/instance-ops.js';
+import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../../test-utils.js';
+import { findExistingInstance, findInstancePhase, createInstance, duplicateInstance, instanceWorld } from '../../../js/core/router/instance-ops.js';
 
 function fakeState(phases = {}) {
   return {
@@ -152,5 +152,109 @@ suite('router/instance-ops', () => {
     createInstance(sm, moduleRegistry, eventBus, 'histogram', { phase: 'data' });
 
     assertEqual(sm.get('phases.data').length, 1);
+  });
+});
+
+/**
+ * Fake state manager with module states and chart-edit copies, for duplicateInstance.
+ * @param {object} phases
+ * @param {{ states?: object, completed?: boolean }} [opts]
+ */
+function dupState(phases, { states = {}, completed = false } = {}) {
+  const sm = fakeState(phases);
+  sm.states = structuredClone(states);
+  sm.copied = [];
+  sm.isCompleted = () => completed;
+  sm.getModuleState = (id) => sm.states[id] ?? null;
+  sm.setModuleState = (id, v) => { sm.states[id] = v; };
+  sm.copyChartEdits = (from, to) => sm.copied.push([from, to]);
+  return sm;
+}
+
+const sipocDef = { id: 'sipoc', phase: 'define', cycles: { dmaic: { phase: 'define' } } };
+const rec = (instanceId, extra = {}) => ({ instanceId, moduleId: 'sipoc', order: 0, state: {}, ...extra });
+
+/** @param {object} sm @param {string} id @param {object} [opts] */
+function dup(sm, id, opts = {}) {
+  const events = [];
+  const registry = { getActiveCycle: () => 'dmaic', get: () => opts.def ?? sipocDef };
+  const newId = duplicateInstance(sm, registry, { emit: (...a) => events.push(a) }, id, {
+    copyName: (custom, moduleId) => `${custom ?? moduleId} (copy)`, ...opts,
+  });
+  return { newId, events };
+}
+
+suite('router/instance-ops duplicateInstance', () => {
+  test('inserts the copy right after the original', () => {
+    const sm = dupState({ define: [rec('a'), rec('b'), rec('c')] });
+    const { newId } = dup(sm, 'b');
+    assertTrue(typeof newId === 'string' && newId !== 'b', 'new id');
+    assertDeepEqual(sm.get('phases.define').map((r) => r.instanceId), ['a', 'b', newId, 'c']);
+    assertEqual(sm.get('phases.define')[2].moduleId, 'sipoc');
+  });
+
+  test('copies the stored state as a deep copy', () => {
+    const sm = dupState({ define: [rec('a')] }, { states: { a: { items: [{ text: 'x' }] } } });
+    const { newId } = dup(sm, 'a');
+    assertDeepEqual(sm.states[newId], { items: [{ text: 'x' }] });
+    sm.states[newId].items[0].text = 'changed';
+    assertEqual(sm.states.a.items[0].text, 'x');
+  });
+
+  test('live state wins over stored state', () => {
+    const sm = dupState({ define: [rec('a')] }, { states: { a: { x: 1 } } });
+    const { newId } = dup(sm, 'a', { liveState: { x: 2 } });
+    assertDeepEqual(sm.states[newId], { x: 2 });
+  });
+
+  test('writes no state when there is none', () => {
+    const sm = dupState({ define: [rec('a')] });
+    const { newId } = dup(sm, 'a');
+    assertEqual(newId in sm.states, false);
+  });
+
+  test('copies the chart edits of the original', () => {
+    const sm = dupState({ define: [rec('a')] });
+    const { newId } = dup(sm, 'a');
+    assertDeepEqual(sm.copied, [['a', newId]]);
+  });
+
+  test('names the copy from customName, else from the module', () => {
+    const sm = dupState({ define: [rec('a', { customName: 'Mein SIPOC' }), rec('b')] });
+    const { newId: n1 } = dup(sm, 'a');
+    const { newId: n2 } = dup(sm, 'b');
+    const byId = Object.fromEntries(sm.get('phases.define').map((r) => [r.instanceId, r]));
+    assertEqual(byId[n1].customName, 'Mein SIPOC (copy)');
+    assertEqual(byId[n2].customName, 'sipoc (copy)');
+  });
+
+  test('emits module:added for the new id', () => {
+    const sm = dupState({ define: [rec('a')] });
+    const { newId, events } = dup(sm, 'a');
+    assertDeepEqual(events, [['module:added', { moduleId: 'sipoc', phase: 'define', instanceId: newId, silent: false }]]);
+  });
+
+  test('refuses a singleton and changes nothing', () => {
+    const sm = dupState({ define: [rec('a')] }, { states: { a: { x: 1 } } });
+    let err = null;
+    try { dup(sm, 'a', { def: { ...sipocDef, singleton: true } }); } catch (e) { err = e; }
+    assertEqual(err?.reason, 'singleton');
+    assertEqual(sm.get('phases.define').length, 1);
+    assertDeepEqual(Object.keys(sm.states), ['a']);
+  });
+
+  test('refuses in a completed project', () => {
+    const sm = dupState({ define: [rec('a')] }, { completed: true });
+    let err = null;
+    try { dup(sm, 'a'); } catch (e) { err = e; }
+    assertEqual(err?.reason, 'completed');
+    assertEqual(sm.get('phases.define').length, 1);
+  });
+
+  test('refuses an unknown id', () => {
+    const sm = dupState({ define: [rec('a')] });
+    let err = null;
+    try { dup(sm, 'nope'); } catch (e) { err = e; }
+    assertEqual(err?.reason, 'unknownInstance');
   });
 });

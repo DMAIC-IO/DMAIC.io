@@ -549,6 +549,21 @@ suite('StateManager remote sync', () => {
 });
 
 suite('StateManager chartEdits', () => {
+  test('copyChartEdits copies the edits of one instance to another', () => {
+    const sm = new StateManager(new EventBus());
+    sm.setChartEdit('i1', 'scatter', 'xLabel', 'Temp');
+    sm.copyChartEdits('i1', 'i2');
+    assertDeepEqual(sm.getChartEdits('i2', 'scatter'), { xLabel: 'Temp' });
+    sm.setChartEdit('i2', 'scatter', 'xLabel', 'Druck');
+    assertDeepEqual(sm.getChartEdits('i1', 'scatter'), { xLabel: 'Temp' });
+  });
+
+  test('copyChartEdits without edits leaves no entry', () => {
+    const sm = new StateManager(new EventBus());
+    sm.copyChartEdits('i1', 'i2');
+    assertDeepEqual(sm.get('chartEdits'), {});
+  });
+
   test('default state has empty chartEdits', () => {
     const sm = new StateManager(new EventBus());
     assertDeepEqual(sm.get('chartEdits'), {});

@@ -435,6 +435,18 @@ export class StateManager {
   }
 
   /**
+   * Copy the chart edits of one instance to another (duplicating an
+   * instance). No entry for `toId` when `fromId` has none.
+   * @param {string} fromId
+   * @param {string} toId
+   */
+  copyChartEdits(fromId, toId) {
+    const edits = this._state.chartEdits?.[fromId];
+    if (!edits) return;
+    this.set('chartEdits', { ...this._state.chartEdits, [toId]: structuredClone(edits) });
+  }
+
+  /**
    * Remove state for a module instance (called on module:removed).
    * @param {string} instanceId
    */

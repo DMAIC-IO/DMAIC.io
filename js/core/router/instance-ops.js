@@ -100,6 +100,54 @@ export function createInstance(stateManager, moduleRegistry, eventBus, moduleId,
 }
 
 /**
+ * Duplicate an instance: a new instance of the same module, inserted into the
+ * same phase directly after the original, with a deep copy of its state and
+ * chart edits. Cross-instance references inside the state stay as they are.
+ * Same refusal rule as `createInstance` (`canAddInstance`), plus
+ * `unknownInstance` for an id that is in no phase.
+ * @param {object} stateManager
+ * @param {object} moduleRegistry
+ * @param {object} eventBus
+ * @param {string} instanceId  the original
+ * @param {object} options
+ * @param {object|null} [options.liveState]  state of the mounted original;
+ *   wins over the stored state, so an edit still in the debounce is copied
+ * @param {(customName: string|null, moduleId: string) => string} options.copyName
+ *   name of the copy, built from the original's custom name (or its module)
+ * @param {boolean} [options.silent=false]  passed on with `module:added`
+ * @returns {string} the new instanceId
+ * @throws {Error} on refusal; the error carries `reason`
+ *   (`'unknownInstance'|'completed'|'singleton'`)
+ */
+export function duplicateInstance(stateManager, moduleRegistry, eventBus, instanceId, { liveState = null, copyName, silent = false }) {
+  const phase = findInstancePhase(stateManager, instanceId);
+  const items = phase ? [...(stateManager.get(`phases.${phase}`) ?? [])] : [];
+  const index = items.findIndex(i => i.instanceId === instanceId);
+  if (!phase || index < 0) {
+    throw Object.assign(new Error(`duplicateInstance: unknown instance ${instanceId}`), { ok: false, reason: 'unknownInstance' });
+  }
+  const original = items[index];
+  const def = moduleRegistry.get(original.moduleId);
+  const cycle = moduleRegistry.getActiveCycle();
+  const verdict = canAddInstance(def, phase, instanceWorld(stateManager, cycle, stateManager.isCompleted?.()));
+  if (!verdict.ok) {
+    throw Object.assign(new Error(`duplicateInstance: ${original.moduleId} refused (${verdict.reason})`), verdict);
+  }
+
+  const newId = uid();
+  const state = liveState ?? stateManager.getModuleState(instanceId);
+  if (state !== null && state !== undefined) stateManager.setModuleState(newId, structuredClone(state));
+  stateManager.copyChartEdits(instanceId, newId);
+  items.splice(index + 1, 0, {
+    instanceId: newId, moduleId: original.moduleId, order: items.length, state: {},
+    customName: copyName(original.customName ?? null, original.moduleId),
+  });
+  stateManager.set(`phases.${phase}`, items);
+  eventBus.emit('module:added', { moduleId: original.moduleId, phase, instanceId: newId, silent });
+  return newId;
+}
+
+/**
  * Die Phasen, in denen dieses Modul in diesem Zyklus angelegt werden darf.
  *
  * Die EINZIGE Quelle dieser Regel. Sie gewinnt nicht aus Geschmack, sondern
