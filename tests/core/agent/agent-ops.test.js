@@ -72,6 +72,29 @@ suite('agent ops — runtime defence for a completed project', () => {
     assertEqual(out.error, 'project_completed');
   });
 
+  test('module.duplicate reports project_completed and never calls host.duplicateInstance', async () => {
+    const deps = makeDeps({ completed: true });
+    deps.host.duplicateInstance = async () => { throw new Error('must not be called in a completed project'); };
+    const out = await createOps(deps)['module.duplicate']({ instance: 'fw-1' });
+    assertEqual(out.ok, false);
+    assertEqual(out.error, 'project_completed');
+  });
+
+  test('control: module.duplicate returns the copy in a project that is not completed', async () => {
+    const deps = makeDeps({ completed: false });
+    deps.host.duplicateInstance = async (id) => ({ instanceId: `${id}-copy`, module: 'five-why', phase: 'define', source: id });
+    const out = await createOps(deps)['module.duplicate']({ instance: 'fw-1' });
+    assertDeepEqual(out, { instanceId: 'fw-1-copy', module: 'five-why', phase: 'define', source: 'fw-1' });
+  });
+
+  test('module.duplicate of an unknown instance reports unknown_instance', async () => {
+    const deps = makeDeps({ completed: false });
+    deps.host.duplicateInstance = async () => null;
+    const out = await createOps(deps)['module.duplicate']({ instance: 'nope' });
+    assertEqual(out.ok, false);
+    assertEqual(out.error, 'unknown_instance');
+  });
+
   test('falsche Phase im abgeschlossenen Projekt meldet project_completed', async () => {
     const ops = createOps(makeDeps({ completed: true }));
     const out = await ops['module.add']({ module: 'five-why', phase: 'measure' });

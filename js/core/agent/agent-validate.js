@@ -53,7 +53,7 @@ const UNIVERSAL_FIELDS = new Set(['id', 'op']);
  * `CONDITIONAL_WRITE_OPS` unten für die feinere Regel. `instance.set`
  * schreibt immer.
  */
-export const WRITE_OPS = new Set(['module.add', 'module.remove', 'instance.set']);
+export const WRITE_OPS = new Set(['module.add', 'module.remove', 'module.duplicate', 'instance.set']);
 
 /**
  * `instance.call` schreibt NUR, wenn die aufgerufene Methode nicht `read`
@@ -263,6 +263,16 @@ export function validateBatch(input, world) {
       return fail(i, axiError(ERRORS.UNKNOWN_INSTANCE,
         world.t('agent.errors.unknownInstance', { instance: a.instance }),
         { available: [...world.instances.keys()] }));
+    }
+
+    // A copy of a singleton would be its second instance — same rule as
+    // `module.add`; `agent-ops.js` checks again at run time.
+    if (a.op === 'module.duplicate' && !world.completed && typeof a.instance === 'string') {
+      const source = world.instances.get(a.instance);
+      if (world.modules.get(source.module)?.singleton) {
+        return fail(i, axiError(ERRORS.MODULE_SINGLETON,
+          world.t('agent.errors.moduleSingleton', { module: source.module, instance: a.instance })));
+      }
     }
 
     if (a.op === 'instance.call' || a.op === 'instance.set') {

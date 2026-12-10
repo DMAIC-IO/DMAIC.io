@@ -148,6 +148,15 @@ function makeRuntime({ denied = false, viewmodel = null, completed = false, slow
         structureRev += 1;
         return { instanceId, module: moduleId, phase: target };
       },
+      duplicateInstance: async (id) => {
+        log.push(`duplicate:${id}`);
+        const phase = Object.keys(phases).find((p) => phases[p].some((r) => r.instanceId === id));
+        const source = phases[phase].find((r) => r.instanceId === id);
+        const instanceId = `${id}-copy`;
+        phases[phase] = [...phases[phase], { instanceId, moduleId: source.moduleId, order: 0 }];
+        structureRev += 1;
+        return { instanceId, module: source.moduleId, phase, source: id };
+      },
       // Entfernt nicht aus `phases` (siehe „nach module.remove ist die Instanz vergessen").
       removeInstance: async (id) => { log.push(`remove:${id}`); structureRev += 1; return true; },
       restoreInstance: async (entry) => {
@@ -616,6 +625,14 @@ suite('agent runtime — Lesen vor Schreiben (stale_revision)', () => {
     assertEqual(r.message, 'agent.errors.staleRevision|ws-1');
     assertDeepEqual(Object.keys(r).sort(), ['error', 'id', 'message', 'ok']);
     assertEqual(log.some(e => e.startsWith('vm:')), false, 'die Op lief nicht');
+  });
+
+  test('module.duplicate without a prior project.read fails with stale_revision', async () => {
+    const { runtime, log } = setup();
+    const out = await runtime.interact([{ op: 'module.duplicate', instance: 'ws-1' }]);
+    assertEqual(out.ok, false);
+    assertEqual(out.results[0].error, 'stale_revision');
+    assertEqual(log.some(e => e.startsWith('duplicate:')), false, 'nothing duplicated');
   });
 
   test('instance.set verlangt wie instance.call eine gelesene Revision', async () => {
@@ -2010,6 +2027,25 @@ suite('agent runtime — ganz oder gar nicht', () => {
     assertEqual(out.rolledBack, true, JSON.stringify(out));
     assertTrue(log.includes('remove:worksheet-new'), JSON.stringify(log));
     assertDeepEqual(phases, before);
+  });
+
+  test('rollback removes the instance added by module.duplicate', async () => {
+    const { runtime, log, phases } = setup();
+    const before = structuredClone(phases);
+    const out = await runtime.interact([{ op: 'module.duplicate', instance: 'ws1' }, write('ws2')]);
+    assertEqual(out.rolledBack, true, JSON.stringify(out));
+    assertTrue(log.includes('remove:ws1-copy'), JSON.stringify(log));
+    assertDeepEqual(phases, before);
+  });
+
+  test('module.duplicate counts as read: a write to the copy needs no read first', async () => {
+    const { runtime, moduleStates } = setup();
+    const out = await runtime.interact([
+      { op: 'module.duplicate', id: 'copy', instance: 'ws1' },
+      write({ $from: 'copy', path: 'instanceId' }),
+    ]);
+    assertEqual(out.ok, true, JSON.stringify(out));
+    assertDeepEqual(moduleStates.get('ws1-copy'), { rows: 1 });
   });
 
   test('rollback brings back the instance removed by module.remove', async () => {

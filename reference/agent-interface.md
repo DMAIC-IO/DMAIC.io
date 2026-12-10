@@ -74,6 +74,7 @@ eindeutig sein (`duplicate_id`).
 | `module.describe` | `module`, `sections?` | `{ module, name, whenToUse, available, phase, actions, fields, asyncTasks, notes, sections, prose }` | nein |
 | `module.add` | `module`, `phase?` | `{ instanceId, module, phase }` | ja |
 | `module.remove` | `instance` | `{ instanceId, removed }` | ja |
+| `module.duplicate` | `instance` | `{ instanceId, module, phase, source }` | ja |
 | `instance.open` | `instance` | `{ instanceId, module, phase }` | nein |
 | `instance.call` | `instance`, `method`, `args?`, `module?` | `{ instanceId, method, value }` | ja, außer `method: 'read'` |
 | `instance.set` | `instance`, `values`, `module?` | `{ instanceId, values }` | ja |
@@ -336,7 +337,16 @@ Arbeitsblatt in der Phase der aufrufenden Instanz anlegen (siehe
 
 Ein Modul mit `def.singleton` darf nur **eine** Instanz haben — für den
 Agenten wie für die Oberfläche. Ein zweites `module.add` scheitert mit
-`module_singleton`, auch wenn beide im **selben** Stapel stehen.
+`module_singleton`, auch wenn beide im **selben** Stapel stehen; ebenso
+`module.duplicate` auf eine Instanz eines solchen Moduls.
+
+### Duplizieren
+
+`module.duplicate` legt eine Kopie der Instanz in **derselben** Phase direkt
+hinter dem Original an: gleicher Zustand (bei einer eingehängten Instanz der
+lebende, nach dem Abwarten ihrer Persistenz), gleiche Diagramm-Anpassungen,
+Name „‹Name› (Kopie)“. Verweise auf andere Instanzen bleiben unverändert.
+`source` im Ergebnis ist die Id des Originals.
 
 ## Referenzen
 
@@ -634,8 +644,9 @@ nimmt die Fläche alles zurück, was der Stapel bis dahin bewirkt hat:
 - die Zustände der Instanzen, an denen der Stapel Aktionen hatte, auch wenn
   sie dafür eingehängt waren (ein angezeigtes Arbeitsblatt zeigt danach den
   alten Stand);
-- die Projektstruktur: mit `module.add` angelegte Instanzen verschwinden
-  wieder, mit `module.remove` entfernte kommen zurück.
+- die Projektstruktur: mit `module.add` angelegte und mit `module.duplicate`
+  kopierte Instanzen verschwinden wieder, mit `module.remove` entfernte
+  kommen zurück.
 
 Nicht zurückgenommen werden Ansicht und Navigation. Die Antwort ist `{ ok: false, contract, results, rolledBack }`
 (siehe „Antwort- und Fehlerform"). Nach einer Rücknahme gibt es keinen Toast
@@ -740,6 +751,7 @@ Endpunkt, ein Schreiben auf ein Blatt macht es sichtbar.
 | eigenes `instance.call` (nicht `read`), erfolgreich | der Instanz, auf die Revision nach der Aktion |
 | eigenes `instance.set`, erfolgreich | der Instanz, auf die Revision nach der Aktion |
 | eigenes `module.add`, erfolgreich | der Projektstruktur und der neuen Instanz |
+| eigenes `module.duplicate`, erfolgreich | der Projektstruktur und der Kopie |
 | eigenes `module.remove`, erfolgreich | der Projektstruktur; der Merker der Instanz entfällt |
 
 Vor dem Merken wartet die Fläche bei einer eingehängten Instanz, bis die
@@ -751,7 +763,7 @@ gespeichert, der gespeicherte Stand ist der Stand.
 
 Geprüft wird zur Ausführungszeit, Aktion für Aktion: `instance.call` mit
 `method !== 'read'` und `instance.set` verlangen, dass der Merker der Instanz vorhanden und gleich
-ihrer aktuellen Revision ist; `module.add` und `module.remove` verlangen das
+ihrer aktuellen Revision ist; `module.add`, `module.duplicate` und `module.remove` verlangen das
 für die Projektstruktur. Sonst antwortet die Aktion mit `stale_revision` —
 ohne Token und ohne `available`; die Meldung nennt den Aufruf, der es
 behebt (`read` bzw. `project.read`). Der Stapel bricht ab wie bei jedem
@@ -771,7 +783,7 @@ also nicht halb und scheitert dann am Schreibschutz:
 
 | Aktion | im abgeschlossenen Projekt |
 |---|---|
-| `module.add`, `module.remove` | abgelehnt (`project_completed`) |
+| `module.add`, `module.duplicate`, `module.remove` | abgelehnt (`project_completed`) |
 | `instance.call` mit `method !== 'read'` | abgelehnt (`project_completed`) |
 | `instance.set` | abgelehnt (`project_completed`) |
 | `instance.call` mit `method: 'read'` | **erlaubt** |

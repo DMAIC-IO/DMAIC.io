@@ -78,7 +78,7 @@ suite('agent validate — Stufe 2: op existiert', () => {
     assertEqual(r.ok, false);
     assertEqual(r.cause.error, 'unknown_op');
     assertTrue(r.cause.available.includes('instance.call'));
-    assertEqual(r.cause.available.length, 8);
+    assertEqual(r.cause.available.length, 9);
   });
 
   test('nothing in the batch validates once one op is unknown — the LAST entry counts too', () => {
@@ -363,6 +363,24 @@ suite('agent validate — Stufe 5: die Singleton-Regel', () => {
   test('a non-singleton module may be added even though an instance exists', () => {
     const r = validateBatch([{ op: 'module.add', module: 'five-why', phase: 'define' }], singletonWorld());
     assertTrue(r.ok, JSON.stringify(r));
+  });
+
+  test('duplicating a singleton instance is rejected and names it', () => {
+    const r = validateBatch([{ op: 'module.duplicate', instance: 'pc-1' }], singletonWorld());
+    assertEqual(r.ok, false);
+    assertEqual(r.cause.error, 'module_singleton');
+    assertEqual(r.cause.message, 'agent.errors.moduleSingleton|module=project-charter,instance=pc-1');
+  });
+
+  test('duplicating a non-singleton instance passes', () => {
+    const r = validateBatch([{ op: 'module.duplicate', instance: 'fw-1' }], singletonWorld());
+    assertTrue(r.ok, JSON.stringify(r));
+  });
+
+  test('duplicating an unknown instance is rejected with unknown_instance', () => {
+    const r = validateBatch([{ op: 'module.duplicate', instance: 'nope' }], singletonWorld());
+    assertEqual(r.ok, false);
+    assertEqual(r.cause.error, 'unknown_instance');
   });
 
   test('the rule applies to module.add only — describing a singleton stays allowed', () => {

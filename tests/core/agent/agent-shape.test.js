@@ -126,10 +126,10 @@ suite('agent contract', () => {
     assertEqual(CONTRACT_VERSION, 4);
   });
 
-  test('exactly the eight core ops are declared', () => {
+  test('exactly the nine core ops are declared', () => {
     assertDeepEqual(Object.keys(OPS).sort(), [
       'catalog.read', 'instance.call', 'instance.open', 'instance.set',
-      'module.add', 'module.describe', 'module.remove', 'project.read',
+      'module.add', 'module.describe', 'module.duplicate', 'module.remove', 'project.read',
     ]);
   });
 
