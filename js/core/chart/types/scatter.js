@@ -571,7 +571,8 @@ export default class ScatterChart extends ChartBase {
   _getLegendItems() {
     const items = [];
     (this.config.series || []).forEach((s) => {
-      if (s.visible === false) return;
+      // `name: ''` marks a helper line (diagonal, lower band edge): no entry.
+      if (s.visible === false || s.name === '') return;
       items.push({
         type: 'marker',
         color: s.color,

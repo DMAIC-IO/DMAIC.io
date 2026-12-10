@@ -2119,8 +2119,9 @@ export default class ChartBase {
   _getAllLegendLabels() {
     const labels = [];
     // series (scatter, xy-plot)
+    // `name: ''` marks a helper line without a legend entry.
     (this.config.series || []).forEach(s => {
-      labels.push(s.name || 'Series');
+      if (s.name !== '') labels.push(s.name || 'Series');
     });
     // groups (boxplot, bar)
     (this.config.groups || []).forEach((g, i) => {
