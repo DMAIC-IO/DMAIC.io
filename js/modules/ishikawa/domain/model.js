@@ -25,6 +25,7 @@ import { from0 } from './migrations.js';
 import { EXP_COLS } from './constants.js';
 import { nextId, nextStableId, subtreeIds, siblingsOf } from './tree.js';
 import { scoreOf, paretoItems } from './scores.js';
+import { categoryCounts, statusCounts } from './counts.js';
 
 /**
  * Ein Eintrag des Pareto-Diagramms.
@@ -35,6 +36,9 @@ import { scoreOf, paretoItems } from './scores.js';
  * @property {string} category  effective category key: own, or inherited from the main cause; '' without one
  * @property {number} score  mean of the given ratings
  */
+
+/** @typedef {import('./counts.js').CategoryCounts} CategoryCounts */
+/** @typedef {import('./counts.js').CauseStatusCounts} CauseStatusCounts */
 
 /**
  * @typedef {object} Row
@@ -492,6 +496,22 @@ export class State extends defineModel({
      */
     paretoItems() {
       return paretoItems(this.rows);
+    },
+    /**
+     * Causes per effective category; sub-causes in the category of their main cause, without one under `none`.
+     * @this {State}
+     * @returns {CategoryCounts}
+     */
+    categoryCounts() {
+      return categoryCounts(this.rows);
+    },
+    /**
+     * Causes per status.
+     * @this {State}
+     * @returns {CauseStatusCounts}
+     */
+    statusCounts() {
+      return statusCounts(this.rows);
     },
   },
   invariants: {

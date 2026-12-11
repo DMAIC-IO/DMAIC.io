@@ -168,6 +168,12 @@
     },
     "paretoItems": {
       "help": "The rated causes in descending order of score, each with identifier, name, effective category and score; sub-causes appear in the category of their main cause."
+    },
+    "categoryCounts": {
+      "help": "The number of causes per category (6M) over the whole tree; a sub-cause counts in the category of its main cause, a cause without an effective category under none. It is counted from the causes and is not stored; the tile shows it as a bar."
+    },
+    "statusCounts": {
+      "help": "The number of causes per status over the whole tree. It is counted from the causes and is not stored; the tile shows it as a legend."
     }
   },
   "actions": {
@@ -494,6 +500,21 @@
       "name": "The name of the cause without surrounding spaces; if it is empty, the identifier.",
       "category": "The effective category: its own or that of the main cause; empty without either.",
       "score": "The mean of the ratings given, from 0 to 9."
+    },
+    "CategoryCounts": {
+      "man": "The number of causes in the category man (Man).",
+      "machine": "The number of causes in the category machine (Machine).",
+      "environment": "The number of causes in the category environment (Environment).",
+      "material": "The number of causes in the category material (Material).",
+      "measurement": "The number of causes in the category measurement (Measurement).",
+      "method": "The number of causes in the category method (Method).",
+      "none": "The number of causes without an effective category, for example a sub-cause whose main cause is missing; usually 0."
+    },
+    "CauseStatusCounts": {
+      "open": "The number of causes with the status open (Open).",
+      "testing": "The number of causes with the status testing (Testing).",
+      "confirmed": "The number of causes with the status confirmed (Confirmed).",
+      "rejected": "The number of causes with the status rejected (Rejected)."
     }
   }
 }

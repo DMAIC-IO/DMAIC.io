@@ -168,6 +168,12 @@
     },
     "paretoItems": {
       "help": "Die bewerteten Ursachen absteigend nach Score, je mit Kennung, Name, wirksamer Kategorie und Score; Unterursachen stehen in der Kategorie ihrer Hauptursache."
+    },
+    "categoryCounts": {
+      "help": "Die Zahl der Ursachen je Kategorie (6M) über den ganzen Baum; eine Unterursache zählt in der Kategorie ihrer Hauptursache, eine Ursache ohne wirksame Kategorie unter none. Sie wird aus den Ursachen gezählt und nicht gespeichert; die Kachel zeigt sie als Balken."
+    },
+    "statusCounts": {
+      "help": "Die Zahl der Ursachen je Status über den ganzen Baum. Sie wird aus den Ursachen gezählt und nicht gespeichert; die Kachel zeigt sie als Legende."
     }
   },
   "actions": {
@@ -494,6 +500,21 @@
       "name": "Der Name der Ursache ohne Randleerzeichen; ist er leer, die Kennung.",
       "category": "Die wirksame Kategorie: die eigene oder die der Hauptursache; leer ohne beide.",
       "score": "Der Mittelwert der abgegebenen Bewertungen, von 0 bis 9."
+    },
+    "CategoryCounts": {
+      "man": "Die Zahl der Ursachen in der Kategorie man (Mensch).",
+      "machine": "Die Zahl der Ursachen in der Kategorie machine (Maschine).",
+      "environment": "Die Zahl der Ursachen in der Kategorie environment (Mitwelt).",
+      "material": "Die Zahl der Ursachen in der Kategorie material (Material).",
+      "measurement": "Die Zahl der Ursachen in der Kategorie measurement (Messung).",
+      "method": "Die Zahl der Ursachen in der Kategorie method (Methode).",
+      "none": "Die Zahl der Ursachen ohne wirksame Kategorie, etwa eine Unterursache, deren Hauptursache fehlt; meist 0."
+    },
+    "CauseStatusCounts": {
+      "open": "Die Zahl der Ursachen mit dem Status open (Offen).",
+      "testing": "Die Zahl der Ursachen mit dem Status testing (In Prüfung).",
+      "confirmed": "Die Zahl der Ursachen mit dem Status confirmed (Bestätigt).",
+      "rejected": "Die Zahl der Ursachen mit dem Status rejected (Verworfen)."
     }
   }
 }
