@@ -47,6 +47,15 @@ const KNOWN_FIXTURES = [
   { file: 'v2.5.2_single_project.json', kind: 'single' },
   { file: 'v2.6.0_single_project.json', kind: 'single' },
   { file: 'v2.7.0_single_project.json', kind: 'single' },
+  // The form v2.x really wrote (`_schema` per module state), one per distinct
+  // form; restored word for word in golden-schema-exports.test.js.
+  { file: 'v2.0.0_schema_project.json', kind: 'single' },
+  { file: 'v2.3.0_schema_project.json', kind: 'single' },
+  { file: 'v2.4.0_schema_project.json', kind: 'single' },
+  { file: 'v2.5.0_schema_project.json', kind: 'single' },
+  { file: 'v2.5.3_schema_project.json', kind: 'single' },
+  { file: 'v2.6.0_schema_project.json', kind: 'single' },
+  { file: 'v2.7.0_schema_project.json', kind: 'single' },
 ];
 
 async function loadFixture(file) {

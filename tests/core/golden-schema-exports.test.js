@@ -1,0 +1,149 @@
+/**
+ * Golden exports in the form v2.x really wrote: every module state carries
+ * `_schema: { name, version }` (core/model.js `toJSON`). One file per distinct
+ * form, named after the first release that wrote it, generated from that
+ * release's code by tools/golden-exports/generate.mjs (fixtures README).
+ *
+ * Each file goes the way a user's file goes: `readImportFile` (check and
+ * project migration chain), then every instance is restored like
+ * `createModule` does it (`setModelName`, `loadModel` in the project's
+ * context). The restored state must be the saved state word for word when the
+ * saved `_schema.version` is the current one (plus the defaults of fields a
+ * release added without a version bump); an older version must come out as
+ * the state the current release writes for the same input (newest golden).
+ * All goldens share their input data, so this compares migration against a
+ * real current save.
+ */
+import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../test-utils.js';
+import { readImportFile } from '../../js/core/import-file.js';
+import { loadModel } from '../../js/core/initial-model.js';
+import { setModelName, activeContext } from '../../js/core/model.js';
+import { CONVERTED } from '../../js/modules/catalog.generated.js';
+import { VERSION } from '../../js/core/version.js';
+
+/** Every distinct v2 form, oldest first; the last one is the current form. */
+const SCHEMA_GOLDENS = [
+  'v2.0.0_schema_project.json',
+  'v2.3.0_schema_project.json',
+  'v2.4.0_schema_project.json',
+  'v2.5.0_schema_project.json',
+  'v2.5.3_schema_project.json',
+  'v2.6.0_schema_project.json',
+  'v2.7.0_schema_project.json',
+];
+const CURRENT = SCHEMA_GOLDENS[SCHEMA_GOLDENS.length - 1];
+
+/** @param {string} file @returns {Promise<string>} */
+async function fetchText(file) {
+  const res = await fetch(new URL(`../fixtures/exports/${file}`, import.meta.url), { cache: 'no-cache' });
+  assertTrue(res.ok, `could not fetch ${file}: HTTP ${res.status}`);
+  return res.text();
+}
+
+const models = new Map();
+/** The module's model class, named as createModule names it. @param {string} id @returns {Promise<any>} */
+async function modelOf(id) {
+  if (!models.has(id)) {
+    const mod = await import(`../../js/modules/${id}/domain/model.js`);
+    const classes = Object.values(mod).filter((x) => typeof x === 'function' && x.schema && typeof x.fromJSON === 'function');
+    const Model = mod.State && classes.includes(mod.State) ? mod.State : classes[0];
+    assertTrue(Boolean(Model), `${id}: domain/model.js exports no model`);
+    // Named like createModule names it, on a subclass: naming the shared class
+    // would change toJSON() for every other suite in this run.
+    const Named = class extends Model {};
+    setModelName(Named, id);
+    models.set(id, Named);
+  }
+  return models.get(id);
+}
+
+/** @param {any} doc @returns {{ instanceId: string, moduleId: string, saved: any }[]} */
+function instances(doc) {
+  return Object.values(doc.phases).flat().map((e) => ({ ...e, saved: doc.moduleStates[e.instanceId] }));
+}
+
+/**
+ * Import the file and restore every instance.
+ * @param {string} file
+ * @returns {Promise<{ data: any, restored: Map<string, { saved: any, json: any, warnings: string[] }> }>}
+ */
+async function importAndRestore(file) {
+  const { data, multi } = readImportFile(await fetchText(file));
+  assertEqual(multi, false, `${file} is a single-project export`);
+  const context = activeContext({ getProjectCycle: () => data.projectMeta.cycle, get: (p) => p.split('.').reduce((o, k) => o?.[k], data) });
+  const restored = new Map();
+  for (const { moduleId, saved } of instances(data)) {
+    const Model = await modelOf(moduleId);
+    const warnings = [];
+    const warn = console.warn;
+    console.warn = (...a) => warnings.push(a.join(' '));
+    try {
+      restored.set(moduleId, { saved, json: JSON.parse(JSON.stringify(loadModel(Model, saved, context).toJSON())), warnings });
+    } finally { console.warn = warn; }
+  }
+  return { data, restored };
+}
+
+/**
+ * Fields a release added without raising the module's schema version: an
+ * older state lacks them and gets their default on load. Per module: the
+ * release that added them and the restored values.
+ */
+const ADDED_WITHOUT_BUMP = {
+  'transformed-imr-chart': { since: '2.4.0', fields: { mrChart: {} } },
+  'distribution-fit': { since: '2.5.0', fields: { trials: null } },
+};
+
+/** @param {string} a @param {string} b @returns {number} */
+const cmp = (a, b) => {
+  const [x, y] = [a, b].map((v) => v.split('.').map(Number));
+  return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+};
+
+suite('Golden exports v2 (_schema form) — files', () => {
+  test('cover every module, each state named after its module', async () => {
+    for (const file of SCHEMA_GOLDENS) {
+      const doc = JSON.parse(await fetchText(file));
+      const list = instances(doc);
+      assertDeepEqual(list.map((i) => i.moduleId).sort(), [...CONVERTED].sort(), `${file}: one instance per module`);
+      for (const { moduleId, saved } of list) assertEqual(saved?._schema?.name, moduleId, `${file}: ${moduleId}`);
+    }
+  });
+
+  test('named after the release that wrote them', async () => {
+    for (const file of SCHEMA_GOLDENS) {
+      const doc = JSON.parse(await fetchText(file));
+      assertEqual(`v${doc.appVersion}_schema_project.json`, file);
+    }
+  });
+
+  test(`${CURRENT} carries every module's current schema version (regenerate on a bump)`, async () => {
+    const doc = JSON.parse(await fetchText(CURRENT));
+    assertEqual(doc.appVersion, VERSION, 'newest golden is the current release');
+    for (const { moduleId, saved } of instances(doc)) {
+      assertEqual(saved._schema.version, (await modelOf(moduleId)).schema.version, moduleId);
+    }
+  });
+});
+
+suite('Golden exports v2 (_schema form) — import and restore', () => {
+  for (const file of SCHEMA_GOLDENS) {
+    test(`${file}: every module restores without repair, word for word`, async () => {
+      const { data, restored } = await importAndRestore(file);
+      assertEqual(data.appVersion, VERSION, 'went through the migration chain');
+      const current = file === CURRENT ? null : JSON.parse(await fetchText(CURRENT)).moduleStates;
+      const written = JSON.parse(await fetchText(file)).appVersion;
+      for (const [moduleId, { saved, json, warnings }] of restored) {
+        assertDeepEqual(warnings, [], `${file}: ${moduleId} loads strictly`);
+        const Model = await modelOf(moduleId);
+        if (saved._schema.version === Model.schema.version) {
+          const added = ADDED_WITHOUT_BUMP[moduleId];
+          const expected = added && cmp(written, added.since) < 0 ? { ...saved, ...added.fields } : saved;
+          assertDeepEqual(json, expected, `${file}: ${moduleId} unchanged`);
+          continue;
+        }
+        assertDeepEqual(json, current[`g2-${moduleId}`], `${file}: ${moduleId} ${saved._schema.version}→${Model.schema.version}`);
+      }
+    });
+  }
+});
