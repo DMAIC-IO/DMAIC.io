@@ -34,7 +34,7 @@
   "bandsUnavailableMultiX": "With several X there is no band: the interval width depends on the point's position in X space, not on ŷ, so the actual-vs-predicted plot has no continuous line. Bands are available with one numeric X.",
   "bandsUnavailableCategorical": "A categorical X has no curve and therefore no band. Bands are available with one numeric X.",
   "scaleNoteY": "Statistics on the ln scale (ln y)",
-  "scaleNoteX": "Statistics on the ln scale (ln x)",
+  "scaleNoteX": "Model fitted on ln x, statistics on y",
   "scaleNoteXY": "Statistics on the ln scale (ln y, ln x)",
   "prediction": "Prediction",
   "predictXValue": "X Value",

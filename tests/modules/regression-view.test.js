@@ -265,7 +265,7 @@ suite('regression: Viewmodel im Browser', () => {
     type(h.q('[data-ref="predict-x"]'), '4');
     await until(() => vm.predictInterval !== '');
     type(h.q('[data-ref="reg-type"]'), 'logarithmic');
-    await until(() => text(note()) === 'Kennzahlen auf der ln-Skala (ln x)');
+    await until(() => text(note()) === 'Modell mit ln x gerechnet, Kennzahlen auf y');
     type(h.q('[data-ref="reg-type"]'), 'power');
     await until(() => text(note()) === 'Kennzahlen auf der ln-Skala (ln y, ln x)');
     type(h.q('[data-ref="reg-type"]'), 'polynomial');

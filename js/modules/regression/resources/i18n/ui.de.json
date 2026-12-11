@@ -34,7 +34,7 @@
   "bandsUnavailableMultiX": "Bei mehreren X gibt es kein Band: Die Breite des Intervalls hängt von der Lage des Punkts im X-Raum ab, nicht von ŷ – im Diagramm „Ist vs. Soll“ ergibt das keine durchgehende Linie. Bänder gibt es bei einem numerischen X.",
   "bandsUnavailableCategorical": "Bei einem kategorialen X gibt es keine Kurve und damit kein Band. Bänder gibt es bei einem numerischen X.",
   "scaleNoteY": "Kennzahlen auf der ln-Skala (ln y)",
-  "scaleNoteX": "Kennzahlen auf der ln-Skala (ln x)",
+  "scaleNoteX": "Modell mit ln x gerechnet, Kennzahlen auf y",
   "scaleNoteXY": "Kennzahlen auf der ln-Skala (ln y, ln x)",
   "prediction": "Prognose",
   "predictXValue": "X-Wert",

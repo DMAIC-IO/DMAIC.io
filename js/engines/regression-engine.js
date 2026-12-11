@@ -1262,10 +1262,12 @@ const ID = (v) => v;
 function exponentialRegression(data) {
   const filtered = data.filter(d => d.y > 0);
   const lr = linearRegression(filtered.map(d => ({ x: d.x, y: Math.log(d.y) })));
-  const a = Math.exp(lr.coeffs[0]), b = lr.coeffs[1];
+  // Keep ln(a): e^b0 under- or overflows for large x (e.g. years).
+  const lnA = lr.coeffs[0], b = lr.coeffs[1];
   return {
-    coeffs: [a, b],
-    predict: x => a * Math.exp(b * x),
+    coeffs: [Math.exp(lnA), b],
+    lnA,
+    predict: x => Math.exp(lnA + b * x),
     terms: ['ln(a)', 'b'],
     p: 2,
     type: 'exponential',
@@ -1300,10 +1302,11 @@ function logarithmicRegression(data) {
 function powerRegression(data) {
   const filtered = data.filter(d => d.x > 0 && d.y > 0);
   const lr = linearRegression(filtered.map(d => ({ x: Math.log(d.x), y: Math.log(d.y) })));
-  const a = Math.exp(lr.coeffs[0]), b = lr.coeffs[1];
+  const lnA = lr.coeffs[0], b = lr.coeffs[1];
   return {
-    coeffs: [a, b],
-    predict: x => a * Math.pow(x, b),
+    coeffs: [Math.exp(lnA), b],
+    lnA,
+    predict: x => Math.exp(lnA + b * Math.log(x)),
     terms: ['ln(a)', 'b'],
     p: 2,
     type: 'power',
@@ -1586,7 +1589,7 @@ export function runRegression(xValues, yValues, type, confLevel) {
   const uMean = mean(us);
   const vMean = mean(vs);
   const sxx = sum(us.map(u => (u - uMean) ** 2));
-  const b0 = reg.yScale === 'ln' ? Math.log(reg.coeffs[0]) : reg.coeffs[0];
+  const b0 = reg.yScale === 'ln' ? reg.lnA : reg.coeffs[0];
   const b1 = reg.coeffs[1];
   const yHat = us.map(u => b0 + b1 * u);
   const residuals = vs.map((v, i) => v - yHat[i]);
@@ -1777,7 +1780,10 @@ function _transformedBand(result, xVal, isPrediction) {
   const v = b0 + b1 * u;
   const tCrit = tInv((1 + result.confLevel) / 2, result.dfRes);
   const se = result.Se * Math.sqrt((isPrediction ? 1 : 0) + 1 / result.n + (u - result.uMean) ** 2 / result.sxx);
-  return { upper: reg.hInv(v + tCrit * se), lower: reg.hInv(v - tCrit * se) };
+  const upper = reg.hInv(v + tCrit * se);
+  const lower = reg.hInv(v - tCrit * se);
+  // exp overflows far outside the data: no band point rather than Infinity.
+  return Number.isFinite(upper) && Number.isFinite(lower) ? { upper, lower } : null;
 }
 
 function _polyBand(result, xVal, isPrediction) {

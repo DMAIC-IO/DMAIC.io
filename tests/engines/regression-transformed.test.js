@@ -150,6 +150,28 @@ suite('Regression — exp/log/power on the transformed scale (Minitab)', () => {
     });
   }
 
+  test('years as X: exponential and power stay finite when a = e^b0 underflows', () => {
+    const xs = [2018, 2019, 2020, 2021, 2022, 2023];
+    const ys = xs.map((x, i) => 100 * 1.45 ** i * (1 + 0.02 * ((i % 2) ? 1 : -1)));
+    for (const type of ['exponential', 'power']) {
+      const r = runRegression(xs, ys, type, 0.95);
+      for (const k of ['R2', 'adjR2', 'Se', 'Fstat']) assert(Number.isFinite(r[k]), `${type} ${k} = ${r[k]}`);
+      for (const c of r.coefDetails) assert(Number.isFinite(c.coeff) && Number.isFinite(c.se), `${type} ${c.term}`);
+      assert(r.residuals.every(Number.isFinite) && r.yHat.every(Number.isFinite), `${type} residuals`);
+      const p = predictValue(r, 2024);
+      assert([p.yHat, p.piLow, p.piHigh].every(Number.isFinite), `${type} prediction ${JSON.stringify(p)}`);
+      assert(p.piLow < p.yHat && p.yHat < p.piHigh, `${type} PI around ŷ`);
+    }
+    const r = runRegression(xs, ys, 'exponential', 0.95);
+    assertAlmostEqual(r.R2, 0.99, 0.01, 'exponential growth fits');
+  });
+
+  test('band null when the back-transformed limit overflows', () => {
+    const r = runRegression(X, Y, 'exponential', 0.95);
+    assert(confidenceBand(r, 5000) === null, 'CI at x = 5000');
+    assert(predictionBand(r, 5000) === null, 'PI at x = 5000');
+  });
+
   test('perfect fit keeps t and p null', () => {
     const ys = X.map((x) => 2 * Math.exp(0.5 * x));
     const r = runRegression(X, ys, 'exponential', 0.95);
