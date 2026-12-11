@@ -10,6 +10,10 @@
  * Nutzer. Geladen wird die Datei über `ModuleResources.url`, ohne das Modul zu
  * laden. `get`, `getForModule`, `load` sind `async`; Szenarien synchron.
  *
+ * Every example file is read once per page and kept in memory (`load` hands
+ * out a copy). `prefetch()` reads them all after boot, on idle, so an example
+ * loads offline even without a service worker.
+ *
  * Three entry types:
  *   - dataset:   tabular data shipped as CSV/JSON file
  *   - project:   pre-filled module-state snapshot (passes through to setState)
@@ -22,6 +26,7 @@ import { withoutSchema } from './json-file.js';
 import { rewriteColumnRefs, activeContext } from './model.js';
 import { loadModel } from './initial-model.js';
 import { EXAMPLES, EXAMPLE_REFS } from '../modules/catalog.generated.js';
+import { onIdle, warmEach } from './idle-warm.js';
 
 const CATALOG_URL = './examples/index.json';
 const BASE_PATH = './examples/';
@@ -62,6 +67,8 @@ export class ExamplesRegistry {
    * @param {{ examples: Record<string, string>, exampleRefs: Record<string, string[]> }} [opts.catalog]
    */
   constructor({ resources = null, catalog = { examples: EXAMPLES, exampleRefs: EXAMPLE_REFS } } = {}) {
+    /** @type {Map<string, Promise<any>>} url → parsed JSON or CSV text of an example file */
+    this._files = new Map();
     /** @type {object[]} */
     this._examples = [];
     /** @type {object[]} */
@@ -149,6 +156,65 @@ export class ExamplesRegistry {
   _source(owner, file) {
     if (!owner || file.startsWith('shared/')) return { url: `${BASE_PATH}${file}`, key: file };
     return { url: this._moduleUrl(owner, file), key: `modules/${owner}/${file}` };
+  }
+
+  /**
+   * An example file, read once; a failure is not kept, the next call reads
+   * again. JSON comes back as a fresh copy on every call — `load` hands it to
+   * the module, which may change it.
+   * @param {string} url
+   * @param {'json'|'text'} as
+   * @returns {Promise<any>}
+   */
+  async _read(url, as) {
+    let pending = this._files.get(url);
+    if (!pending) {
+      pending = fetch(url, { cache: 'no-cache' }).then((res) => {
+        if (!res.ok) throw new Error(`Failed to fetch ${url}: HTTP ${res.status}`);
+        return as === 'json' ? res.json() : res.text();
+      });
+      pending.catch(() => this._files.delete(url));
+      this._files.set(url, pending);
+    }
+    const value = await pending;
+    return as === 'json' ? structuredClone(value) : value;
+  }
+
+  /**
+   * Read every example file on idle — the examples.json of each owner, each
+   * entry's file and the worksheet file a project refers to — so that `load`
+   * needs no network afterwards. Failures are dropped (`load` reads again);
+   * once everything settled `data-examples-prefetched="1"` is set on <html>.
+   * @param {{ schedule?: (fn: () => void) => void, concurrency?: number, doc?: Document }} [opts]
+   *   schedule: when to start (default: requestIdleCallback);
+   *   concurrency: files in flight at once (default 4)
+   * @returns {Promise<void>}
+   */
+  prefetch({ schedule = onIdle, concurrency = 4, doc = globalThis.document } = {}) {
+    return new Promise((resolve) => schedule(async () => {
+      const owners = [...new Set(Object.values(this._catalog.examples))];
+      await warmEach(owners, (owner) => this._ownedBy(owner), concurrency);
+      const entries = [...this._examples, ...this._loaded.values()]
+        .filter((e) => e.type !== 'generator' && typeof e.file === 'string');
+      await warmEach(entries, (meta) => this._warmFiles(meta), concurrency);
+      if (doc?.documentElement) doc.documentElement.dataset.examplesPrefetched = '1';
+      resolve();
+    }));
+  }
+
+  /**
+   * Read the file of one example and, for a project, the worksheet file it refers to.
+   * @param {object} meta
+   * @returns {Promise<void>}
+   */
+  async _warmFiles(meta) {
+    const owner = this._ownerOf(meta.id);
+    const { url } = this._source(owner, meta.file);
+    if (meta.format !== 'json') { await this._read(url, 'text'); return; }
+    const data = await this._read(url, 'json');
+    if (data && typeof data.sourceWorksheetFile === 'string') {
+      await this._read(this._source(owner, data.sourceWorksheetFile).url, 'json');
+    }
   }
 
   /**
@@ -285,11 +351,9 @@ export class ExamplesRegistry {
 
     const owner = this._ownerOf(exampleId);
     const { url, key: fileKey } = this._source(owner, meta.file);
-    const res = await fetch(url, { cache: 'no-cache' });
-    if (!res.ok) throw new Error(`Failed to fetch ${url}: HTTP ${res.status}`);
 
     if (meta.format === 'json') {
-      const data = await res.json();
+      const data = await this._read(url, 'json');
       // Resolve sourceWorksheetFile reference → inline as sourceWorksheetData.
       // Lets multiple project snapshots share one worksheet definition. The
       // worksheet file path doubles as the dedup key for scenario loads. It
@@ -300,12 +364,7 @@ export class ExamplesRegistry {
         const { url: wsUrl, key } = this._source(owner, data.sourceWorksheetFile);
         worksheetKey = key;
         try {
-          const wsRes = await fetch(wsUrl, { cache: 'no-cache' });
-          if (wsRes.ok) {
-            data.sourceWorksheetData = await wsRes.json();
-          } else {
-            console.warn(`[ExamplesRegistry] Worksheet file ${wsUrl} HTTP ${wsRes.status}`);
-          }
+          data.sourceWorksheetData = await this._read(wsUrl, 'json');
         } catch (err) {
           console.warn(`[ExamplesRegistry] Failed to fetch worksheet file ${wsUrl}:`, err.message);
         }
@@ -318,7 +377,7 @@ export class ExamplesRegistry {
     }
 
     // Default: CSV — the source file is the dedup key.
-    const text = await res.text();
+    const text = await this._read(url, 'text');
     const data = parseCsv(text);
     return { meta, data, worksheetKey: fileKey };
   }

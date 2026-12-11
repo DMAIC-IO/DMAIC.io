@@ -52,6 +52,7 @@ function cleanup() {
   document.querySelectorAll('template[data-tpl^="js/modules/probe/"]').forEach((t) => t.remove());
   document.querySelectorAll(`link[href="${FIX('style.css')}"]`).forEach((l) => l.remove());
   delete document.documentElement.dataset.moduleResourcesPrefetched;
+  delete document.documentElement.dataset.moduleTextsPrefetched;
 }
 
 /**
@@ -378,6 +379,66 @@ suite('ModuleResources', () => {
     const res = new ModuleResources({ manifest, i18n: makeI18n(), loaders: { fetchDocument: fetchDoc } });
     await res.prefetch({ schedule: (fn) => fn(), concurrency: 2 });
     assertEqual(peak, 2);
+    cleanup();
+  });
+
+  test('prefetch warms handbook and references of the active language; the help panel then needs no network', async () => {
+    cleanup();
+    const net = { offline: false, calls: 0 };
+    const res = new ModuleResources({ manifest: MANIFEST, i18n: makeI18n('de'), loaders: offlineLoaders(net) });
+    await res.prefetch({ schedule: (fn) => fn() });
+    net.offline = true;
+    net.calls = 0;
+    assertEqual((await res.help('probe', 'de')).sections.overview.de.title, 'Überblick');
+    assertDeepEqual((await res.references('probe')).map((r) => r.id), ['melzer-2019', 'nelson-1984']);
+    assertEqual(net.calls, 0, 'no loader called');
+    cleanup();
+  });
+
+  test('help offline: a handbook already loaded in another language stands in', async () => {
+    const net = { offline: false, calls: 0 };
+    const res = new ModuleResources({ manifest: MANIFEST, i18n: makeI18n('de'), loaders: offlineLoaders(net) });
+    await res.help('probe', 'de');
+    net.offline = true;
+    assertEqual((await res.help('probe', 'en')).sections.overview.de.title, 'Überblick');
+    net.offline = false;
+    assertEqual((await res.help('probe', 'en')).sections.overview.en.title, 'Overview', 'online again: the real language');
+    const cold = new ModuleResources({ manifest: MANIFEST, i18n: makeI18n('de'), loaders: offlineLoaders({ offline: true, calls: 0 }) });
+    let threw = false;
+    try { await cold.help('probe', 'en'); } catch { threw = true; }
+    assertTrue(threw, 'nothing loaded: the failure stands');
+  });
+
+  test('prefetchTexts(lang) warms the texts of every module in that language without switching', async () => {
+    cleanup();
+    const i18n = makeI18n('de');
+    const net = { offline: false, calls: 0 };
+    const res = new ModuleResources({ manifest: MANIFEST, i18n, loaders: offlineLoaders(net) });
+    let scheduled = null;
+    const done = res.prefetchTexts(['en'], { schedule: (fn) => { scheduled = fn; } });
+    assertEqual(net.calls, 0, 'nothing before idle');
+    scheduled();
+    await done;
+    assertEqual(i18n.getLanguage(), 'de');
+    assertEqual(i18n._resolve('modules.probe.col', 'en'), 'Column');
+    assertEqual(document.documentElement.dataset.moduleTextsPrefetched, '1');
+    net.offline = true;
+    net.calls = 0;
+    await res.loadLanguage('en');
+    assertEqual(net.calls, 0, 'switch needs no network');
+    cleanup();
+  });
+
+  test('after prefetch a language switch warms the handbook of every module in the new language', async () => {
+    cleanup();
+    const net = { offline: false, calls: 0 };
+    const res = new ModuleResources({ manifest: MANIFEST, i18n: makeI18n('de'), loaders: offlineLoaders(net) });
+    await res.prefetch({ schedule: (fn) => fn() });
+    await res.loadLanguage('en');
+    for (let i = 0; i < 50 && !res._help.has('probe:en'); i++) await new Promise((r) => setTimeout(r, 10));
+    await res._help.get('probe:en');
+    net.offline = true;
+    assertEqual((await res.help('probe', 'en')).sections.overview.en.title, 'Overview');
     cleanup();
   });
 

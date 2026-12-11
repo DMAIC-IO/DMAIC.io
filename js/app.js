@@ -192,16 +192,26 @@ async function init() {
 
   // App is interactive — remove the pre-JS loading overlay.
   document.getElementById('app-loading')?.remove();
-  // Warm every chunk on idle, then every module's template, stylesheet and
-  // texts of the active language (ModuleResources.prefetch). Once both
-  // settled, the open page works offline even without a service worker:
-  // data-chunks-prefetched and data-module-resources-prefetched="1" only say
-  // all settled (failures included). The resources wait for the chunks so the
-  // code comes first.
-  void prefetchChunks().then(() => moduleResources.prefetch());
+  // Warm on idle, one stage after the other so the code comes first: every
+  // chunk; every module's template, stylesheet, texts and handbook of the
+  // active language plus its references (ModuleResources.prefetch); every
+  // example file (ExamplesRegistry.prefetch); last the module texts of the
+  // other languages (ModuleResources.prefetchTexts) — the core catalogs of
+  // both languages are loaded at boot already (kernel.js). Once all settled,
+  // the open page works offline even without a service worker, the help
+  // panel and a language switch included; a handbook not loaded in the new
+  // language is stood in for by the one at hand. The markers
+  // data-chunks-prefetched, data-module-resources-prefetched,
+  // data-examples-prefetched and data-module-texts-prefetched="1" only say
+  // all settled (failures included).
+  void prefetchChunks()
+    .then(() => moduleResources.prefetch())
+    .then(() => examplesRegistry.prefetch())
+    .then(() => moduleResources.prefetchTexts(
+      i18n.getLoadedLanguages().filter((lang) => lang !== i18n.getLanguage())));
   // Offline after a reload: the worker precaches every runtime file. Until its
   // install finishes — or where there is no worker (plain http on a foreign
-  // host, an old browser) — the two prefetches above cover the open page.
+  // host, an old browser) — the prefetches above cover the open page.
   registerServiceWorker();
 
   console.log(`Qprovement v${VERSION} ready.`);

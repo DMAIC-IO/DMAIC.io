@@ -147,6 +147,73 @@ suite('ExamplesRegistry: Beispiele der neuen Form', () => {
     assertEqual((await reg.load('alt-1')).worksheetKey, 'shared/worksheets/w.json');
   });
 
+  const OFFLINE_SET = () => ({
+    'mod/neu/examples/examples.json': { json: NEU_FILE },
+    'mod/neu/examples/projects/p.json': { json: { sourceWorksheetFile: 'shared/worksheets/pizza.json' } },
+    './examples/shared/worksheets/pizza.json': { json: { sheets: [{ id: 's1' }] } },
+    'mod/neu/examples/projects/w.json': { json: { sourceWorksheetFile: 'eigen.json' } },
+    'mod/neu/examples/eigen.json': { json: { sheets: [] } },
+    'mod/neu/examples/d.csv': { text: 'a,b\n1,2\n' },
+    './examples/projects/a.json': { json: { title: 'alt' } },
+  });
+
+  test('prefetch warms every example file (worksheet references included); load then needs no network', async () => {
+    stubFetch(OFFLINE_SET());
+    const reg = makeRegistry();
+    await reg.prefetch({ schedule: (fn) => fn() });
+    assertEqual(new Set(calls).size, calls.length, 'each file fetched once');
+    assertEqual(calls.length, 7);
+    stubFetch({});
+    const p = await reg.load('neu-p');
+    assertDeepEqual(p.data.sourceWorksheetData, { sheets: [{ id: 's1' }] });
+    assertEqual(p.worksheetKey, 'shared/worksheets/pizza.json');
+    assertEqual((await reg.load('neu-ws')).worksheetKey, 'modules/neu/eigen.json');
+    assertEqual((await reg.load('neu-csv')).data.columns[0].name, 'a');
+    assertEqual((await reg.load('alt-1')).data.title, 'alt');
+    assertDeepEqual((await reg.getForModule('neu')).map((e) => e.id), ['alt-1', 'neu-p', 'neu-csv', 'neu-ws']);
+    assertDeepEqual(calls, [], 'no fetch after the prefetch');
+  });
+
+  test('load hands out a fresh copy: a second load of a warmed example is not mutated by the first', async () => {
+    stubFetch(OFFLINE_SET());
+    const reg = makeRegistry();
+    const first = await reg.load('neu-p');
+    first.data.sourceWorksheetData.sheets.push({ id: 'changed' });
+    const second = await reg.load('neu-p');
+    assertDeepEqual(second.data.sourceWorksheetData, { sheets: [{ id: 's1' }] });
+    assertEqual(second.data.sourceWorksheetFile, undefined);
+    assertTrue(first.data !== second.data);
+  });
+
+  test('prefetch waits for schedule() and settles despite failures; load retries', async () => {
+    stubFetch({ ...OFFLINE_SET(), 'mod/neu/examples/d.csv': { reject: true } });
+    const reg = makeRegistry();
+    let scheduled = null;
+    const done = reg.prefetch({ schedule: (fn) => { scheduled = fn; } });
+    assertDeepEqual(calls, [], 'nothing before idle');
+    scheduled();
+    await done;
+    stubFetch({ 'mod/neu/examples/d.csv': { text: 'x\n3\n' } });
+    assertEqual((await reg.load('neu-csv')).data.columns[0].name, 'x');
+  });
+
+  test('prefetch keeps at most `concurrency` files in flight', async () => {
+    const set = OFFLINE_SET();
+    let inFlight = 0;
+    let peak = 0;
+    globalThis.fetch = async (url) => {
+      inFlight++;
+      peak = Math.max(peak, inFlight);
+      await new Promise((r) => setTimeout(r, 5));
+      inFlight--;
+      const entry = set[url];
+      return { ok: true, status: 200, json: async () => structuredClone(entry.json), text: async () => entry.text };
+    };
+    const reg = makeRegistry();
+    await reg.prefetch({ schedule: (fn) => fn(), concurrency: 2 });
+    assertEqual(peak, 2);
+  });
+
   test('Standard-Katalog ist der eingecheckte: sipoc-Beispiele gehören sipoc', async () => {
     const { EXAMPLES } = await import('../../js/modules/catalog.generated.js');
     assertEqual(EXAMPLES['sipoc-pizza-lieferprozess'], 'sipoc');

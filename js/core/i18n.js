@@ -90,6 +90,14 @@ export class I18n {
   }
 
   /**
+   * Languages whose core catalog is loaded (both at boot, see kernel.js).
+   * @returns {string[]}
+   */
+  getLoadedLanguages() {
+    return [...this._cache.keys()];
+  }
+
+  /**
    * Get the current language code.
    * @returns {string}
    */
