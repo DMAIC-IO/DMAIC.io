@@ -1253,33 +1253,34 @@ function linearRegression(data) {
   return { coeffs: [a, b], predict: x => a + b * x, terms: ['Intercept', 'x'], p: 2, type: 'linear' };
 }
 
+const ID = (v) => v;
+
 /**
- * Exponential regression: y = a · e^(bx)
+ * Exponential regression: y = a · e^(bx), fitted as ln y = ln(a) + b·x.
  * @param {Array<{x:number,y:number}>} data
  */
 function exponentialRegression(data) {
   const filtered = data.filter(d => d.y > 0);
-  const logData = filtered.map(d => ({ x: d.x, y: Math.log(d.y) }));
-  const lr = linearRegression(logData);
+  const lr = linearRegression(filtered.map(d => ({ x: d.x, y: Math.log(d.y) })));
   const a = Math.exp(lr.coeffs[0]), b = lr.coeffs[1];
   return {
     coeffs: [a, b],
     predict: x => a * Math.exp(b * x),
-    terms: ['a', 'b'],
+    terms: ['ln(a)', 'b'],
     p: 2,
     type: 'exponential',
     transformedData: filtered,
+    g: ID, h: Math.log, hInv: Math.exp, xScale: 'identity', yScale: 'ln',
   };
 }
 
 /**
- * Logarithmic regression: y = a + b·ln(x)
+ * Logarithmic regression: y = a + b·ln(x).
  * @param {Array<{x:number,y:number}>} data
  */
 function logarithmicRegression(data) {
   const filtered = data.filter(d => d.x > 0);
-  const logData = filtered.map(d => ({ x: Math.log(d.x), y: d.y }));
-  const lr = linearRegression(logData);
+  const lr = linearRegression(filtered.map(d => ({ x: Math.log(d.x), y: d.y })));
   const a = lr.coeffs[0], b = lr.coeffs[1];
   return {
     coeffs: [a, b],
@@ -1288,25 +1289,26 @@ function logarithmicRegression(data) {
     p: 2,
     type: 'logarithmic',
     transformedData: filtered,
+    g: Math.log, h: ID, hInv: ID, xScale: 'ln', yScale: 'identity',
   };
 }
 
 /**
- * Power regression: y = a · x^b
+ * Power regression: y = a · x^b, fitted as ln y = ln(a) + b·ln(x).
  * @param {Array<{x:number,y:number}>} data
  */
 function powerRegression(data) {
   const filtered = data.filter(d => d.x > 0 && d.y > 0);
-  const logData = filtered.map(d => ({ x: Math.log(d.x), y: Math.log(d.y) }));
-  const lr = linearRegression(logData);
+  const lr = linearRegression(filtered.map(d => ({ x: Math.log(d.x), y: Math.log(d.y) })));
   const a = Math.exp(lr.coeffs[0]), b = lr.coeffs[1];
   return {
     coeffs: [a, b],
     predict: x => a * Math.pow(x, b),
-    terms: ['a', 'b'],
+    terms: ['ln(a)', 'b'],
     p: 2,
     type: 'power',
     transformedData: filtered,
+    g: Math.log, h: Math.log, hInv: Math.exp, xScale: 'ln', yScale: 'ln',
   };
 }
 
@@ -1577,11 +1579,19 @@ export function runRegression(xValues, yValues, type, confLevel) {
 
   const xs = useData.map(d => d.x);
   const ys = useData.map(d => d.y);
-  const yHat = useData.map(d => reg.predict(d.x));
-  const residuals = ys.map((y, i) => y - yHat[i]);
-  const yMean = mean(ys);
+  // All statistics live on the transformed scale (u, v) = (g(x), h(y)),
+  // as in Minitab's fitted line with log transforms.
+  const us = xs.map(reg.g);
+  const vs = ys.map(reg.h);
+  const uMean = mean(us);
+  const vMean = mean(vs);
+  const sxx = sum(us.map(u => (u - uMean) ** 2));
+  const b0 = reg.yScale === 'ln' ? Math.log(reg.coeffs[0]) : reg.coeffs[0];
+  const b1 = reg.coeffs[1];
+  const yHat = us.map(u => b0 + b1 * u);
+  const residuals = vs.map((v, i) => v - yHat[i]);
 
-  const SST = sum(ys.map(y => (y - yMean) ** 2));
+  const SST = sum(vs.map(v => (v - vMean) ** 2));
   const SSE = sum(residuals.map(r => r ** 2));
   const SSR = SST - SSE;
   const dfReg = p - 1;
@@ -1595,11 +1605,34 @@ export function runRegression(xValues, yValues, type, confLevel) {
   const Se = Math.sqrt(MSE);
   const fPVal = dfReg > 0 && MSE > 0 ? fPValue(Fstat, dfReg, dfRes) : 1;
 
-  // Coefficient details (no SE/t/p for non-linear transforms)
-  const coefDetails = reg.terms.map((term, j) => ({
-    term, coeff: reg.coeffs[j],
-    se: null, t: null, pval: null, ciLow: null, ciHigh: null,
-  }));
+  // PRESS / R²(pred) via leverage h_ii = 1/n + (u_i − ū)²/Sxx
+  let PRESS = null;
+  let R2pred = null;
+  if (sxx > 0) {
+    PRESS = 0;
+    for (let i = 0; i < n; i++) {
+      const hii = 1 / n + (us[i] - uMean) ** 2 / sxx;
+      const denom = 1 - hii;
+      PRESS += denom > 1e-12 ? (residuals[i] / denom) ** 2 : 0;
+    }
+    R2pred = SST > 0 ? 1 - PRESS / SST : null;
+  }
+
+  // Coefficient inference on the transformed scale; t, p and CI need S > 0.
+  const tCrit = dfRes > 0 ? tInv((1 + confLevel) / 2, dfRes) : 0;
+  const ses = sxx > 0 ? [Se * Math.sqrt(1 / n + uMean ** 2 / sxx), Se / Math.sqrt(sxx)] : [null, null];
+  const coefDetails = reg.terms.map((term, j) => {
+    const coeff = j === 0 ? b0 : b1;
+    const se = ses[j];
+    if (se == null || !(se > 1e-12 * Math.max(1, Math.abs(coeff)))) {
+      return { term, coeff, se, t: null, pval: null, ciLow: null, ciHigh: null };
+    }
+    const t = coeff / se;
+    return {
+      term, coeff, se, t, pval: tPValue(t, dfRes),
+      ciLow: coeff - tCrit * se, ciHigh: coeff + tCrit * se,
+    };
+  });
 
   // Durbin-Watson
   let dw = 0;
@@ -1614,8 +1647,9 @@ export function runRegression(xValues, yValues, type, confLevel) {
 
   return {
     type, multiX: false, reg, n, p, residuals, yHat, xs, ys,
+    yScale: reg.yScale, xScale: reg.xScale, us, uMean, sxx,
     SST, SSR, SSE, dfReg, dfRes, dfTot, MSR, MSE, Fstat,
-    R2, adjR2, Se, fPVal, dw, confLevel, coefDetails, equation,
+    R2, adjR2, R2pred, PRESS, Se, fPVal, dw, confLevel, coefDetails, equation,
   };
 }
 
