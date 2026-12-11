@@ -100,6 +100,46 @@ export function createInstance(stateManager, moduleRegistry, eventBus, moduleId,
 }
 
 /**
+ * Is this a refusal by the instance rules (`createInstance`,
+ * `duplicateInstance`), as opposed to an unexpected error? A refusal is a
+ * domain answer the user gets told about; anything else is a bug and belongs
+ * in the error log.
+ * @param {unknown} err
+ * @returns {boolean}
+ */
+export function isInstanceRefusal(err) {
+  return err instanceof Error
+    && /** @type {any} */ (err).ok === false
+    && typeof /** @type {any} */ (err).reason === 'string';
+}
+
+/**
+ * The user-facing text for a refusal, from the texts the tile menu and the
+ * agent surface already use for the same reasons. An unknown reason falls
+ * back to the error message.
+ * @param {Error & { reason?: string, allowedPhases?: string[] }} err  a refusal (`isInstanceRefusal`)
+ * @param {string} moduleId
+ * @param {(key: string, params?: object) => string} t  i18n lookup
+ * @returns {string}
+ */
+export function refusalMessage(err, moduleId, t) {
+  const name = () => t(`modules.${moduleId}.name`);
+  switch (err.reason) {
+    case 'completed':
+      return t('app.projectReadOnly');
+    case 'singleton':
+      return t('phases.singletonExists', { name: name() });
+    case 'wrongPhase':
+      return t('phases.wrongPhase', {
+        name: name(),
+        phases: (err.allowedPhases ?? []).map(p => t(`phases.${p}`)).join(', '),
+      });
+    default:
+      return err.message;
+  }
+}
+
+/**
  * Duplicate an instance: a new instance of the same module, inserted into the
  * same phase directly after the original, with a deep copy of its state and
  * chart edits. Cross-instance references inside the state stay as they are.

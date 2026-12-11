@@ -1,5 +1,5 @@
 // app/dev/tests/core/dev-tools-seeder.test.js
-import { suite, test, assertEqual, assertTrue } from '../test-utils.js';
+import { suite, test, assertEqual, assertTrue, assertRejects } from '../test-utils.js';
 import { seedAllModules } from '../../js/core/dev-tools-seeder.js';
 
 /** Minimal stateManager backing `phases` (mirrors instance-ops.test.js). */
@@ -122,6 +122,45 @@ suite('core/dev-tools-seeder', () => {
     assertEqual(res.examplesLoaded.length, 1);             // only ppk succeeded
     assertEqual(res.examplesLoaded[0], 'ppk');
     assertEqual(ws.calls.dispose.length, 2);               // both disposed (finally)
+  });
+
+  test('completed project: every module is refused, counted as skipped, nothing written', async () => {
+    const sm = fakeState({ define: [], measure: [] });
+    sm.isCompleted = () => true;
+    const reg = fakeRegistry([
+      { id: 'sipoc', phase: 'define', cycles: { dmaic: { phase: 'define' } } },
+      { id: 'cpk', phase: 'measure', cycles: { dmaic: { phase: 'measure' } } },
+    ]);
+    const ws = fakeWorkspace();
+    const origWarn = console.warn;
+    console.warn = () => {};
+    let res;
+    try {
+      res = await seedAllModules({
+        moduleRegistry: reg, examplesRegistry: fakeExamples({ cpk: [{ id: 'a' }] }), stateManager: sm, eventBus, workspace: ws,
+      });
+    } finally {
+      console.warn = origWarn;
+    }
+
+    assertEqual(res.added.length, 0);
+    assertEqual(res.skipped.join(','), 'sipoc,cpk');       // run went through both
+    assertEqual(sm.get('phases.define').length, 0);
+    assertEqual(sm.get('phases.measure').length, 0);
+    assertEqual(ws.calls.instantiate.length, 0);
+  });
+
+  test('an unexpected error is no refusal: the run rejects instead of skipping', async () => {
+    const sm = fakeState({ define: [] });
+    sm.set = () => { throw new Error('storage broke'); };
+    const reg = fakeRegistry([{ id: 'sipoc', phase: 'define', cycles: { dmaic: { phase: 'define' } } }]);
+
+    await assertRejects(
+      () => seedAllModules({
+        moduleRegistry: reg, examplesRegistry: fakeExamples({}), stateManager: sm, eventBus, workspace: fakeWorkspace(),
+      }),
+      /storage broke/,
+    );
   });
 
   test('seeds silently: module:added is emitted with silent:true', async () => {

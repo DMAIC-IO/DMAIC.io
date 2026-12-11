@@ -116,3 +116,100 @@ suite('DmaicTiles._canAdd', () => {
     tiles._closeMenu();
   });
 });
+
+/**
+ * Tiles whose state double records writes and whose bus records events —
+ * for the fallback creation path `_addModule` (no router wired).
+ * @param {object} [options]
+ * @param {Record<string, object[]>} [options.phases]
+ * @param {boolean} [options.completed]
+ * @param {object[]} [options.modules]
+ */
+function makeWritableTiles({ phases = {}, completed = false, modules = [] } = {}) {
+  const emitted = [];
+  const stateManager = {
+    get: (key) => {
+      if (key === 'projectMeta.cycle') return 'dmaic';
+      if (key === 'phases') return phases;
+      const m = /^phases\.(.+)$/.exec(key);
+      return m ? phases[m[1]] : null;
+    },
+    set: (key, val) => {
+      const m = /^phases\.(.+)$/.exec(key);
+      if (m) phases[m[1]] = val;
+    },
+    getProjectCycle: () => 'dmaic',
+    isCompleted: () => completed,
+  };
+  const tiles = new DmaicTiles(document.createElement('div'), {
+    eventBus: { on: () => {}, emit: (name, payload) => emitted.push({ name, payload }) },
+    stateManager,
+    i18n: { t: (k) => k, getLanguage: () => 'de' },
+    moduleRegistry: {
+      getAll: () => modules,
+      setActiveCycle: () => {},
+      getActiveCycle: () => 'dmaic',
+      get: (id) => modules.find(m => m.id === id) ?? null,
+      getByCycleAndPhase: () => [],
+    },
+  });
+  return { tiles, emitted, phases, stateManager };
+}
+
+suite('DmaicTiles._addModule', () => {
+  const ishikawa = { id: 'ishikawa', phase: 'analyze',
+                     cycles: { dmaic: { phase: 'analyze', allowedPhases: ['measure'] } } };
+  const charter = { id: 'project-charter', phase: 'define', singleton: true,
+                    cycles: { dmaic: { phase: 'define' } } };
+
+  test('creates the instance in the given phase and announces it', () => {
+    const { tiles, emitted, phases } = makeWritableTiles({ modules: [ishikawa] });
+
+    tiles._addModule('ishikawa', 'measure');
+
+    assertEqual(phases.measure.length, 1, 'the menu phase, not the default phase');
+    const added = emitted.filter(e => e.name === 'module:added');
+    assertEqual(added.length, 1);
+    assertEqual(added[0].payload.phase, 'measure');
+    assertEqual(added[0].payload.instanceId, phases.measure[0].instanceId);
+  });
+
+  test('completed project: nothing written, nothing announced, no throw', () => {
+    const { tiles, emitted, phases } = makeWritableTiles({ modules: [ishikawa], completed: true });
+
+    tiles._addModule('ishikawa', 'analyze');
+
+    assertEqual(phases.analyze, undefined);
+    assertEqual(emitted.length, 0);
+  });
+
+  test('existing singleton: no second instance', () => {
+    const { tiles, emitted, phases } = makeWritableTiles({
+      modules: [charter], phases: { define: [{ instanceId: 'c1', moduleId: 'project-charter' }] },
+    });
+
+    tiles._addModule('project-charter', 'define');
+
+    assertEqual(phases.define.length, 1);
+    assertEqual(emitted.length, 0);
+  });
+
+  test('unknown module: nothing written', () => {
+    const { tiles, emitted, phases } = makeWritableTiles();
+
+    tiles._addModule('does-not-exist', 'define');
+
+    assertEqual(phases.define, undefined);
+    assertEqual(emitted.length, 0);
+  });
+
+  test('an unexpected error is no refusal and is not swallowed', () => {
+    const { tiles, stateManager } = makeWritableTiles({ modules: [ishikawa] });
+    stateManager.set = () => { throw new Error('storage broke'); };
+
+    let thrown = null;
+    try { tiles._addModule('ishikawa', 'analyze'); } catch (err) { thrown = err; }
+
+    assertEqual(thrown?.message, 'storage broke');
+  });
+});

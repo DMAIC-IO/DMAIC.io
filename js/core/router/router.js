@@ -6,7 +6,7 @@
  * hash and applying it without re-writing.
  */
 import { parseHash, serializeRoute } from './route-path.js';
-import { findInstancePhase, createInstance } from './instance-ops.js';
+import { findInstancePhase, createInstance, isInstanceRefusal, refusalMessage } from './instance-ops.js';
 import { setRouteStore } from './route-store.js';
 import { getPhaseIds, getAllPhaseIds } from '../cycles/cycles.js';
 
@@ -315,12 +315,22 @@ export class Router {
           try {
             newId = createInstance(this._sm, this._reg, this._bus, route.moduleType, def);
           } catch (err) {
-            if (err.reason === 'completed') this._notify?.(this._i18n?.t('app.projectReadOnly') ?? err.message, 'info');
-            // `canAddInstance` lehnt ab (abgeschlossenes Projekt, vorhandenes
-            // Singleton, Vorgabephase nicht angeboten): zurück zum Projekt,
-            // wie beim unbekannten Modultyp.
+            // Either way back to the project, like an unknown module type —
+            // a dead `module/new/…` hash would retry on every reload.
+            const refused = isInstanceRefusal(err);
+            if (refused) {
+              // `canAddInstance` refused (completed project, existing
+              // singleton, default phase not offered): tell the user why.
+              const t = this._i18n?.t?.bind(this._i18n);
+              this._notify?.(t ? refusalMessage(err, route.moduleType, t) : err.message, 'info');
+            } else {
+              console.error('[Router] creating a module failed', route.moduleType, err);
+            }
             this._applying = false;                  // allow the nested navigate to run
             await this.navigate({ kind: 'project', projectId: route.projectId }, { replace: true });
+            // A bug is not a refusal: the caller's promise rejects, so the
+            // error log records it instead of it vanishing here.
+            if (!refused) throw err;
             return;
           }
           this._applying = false;                    // allow the nested navigate to run

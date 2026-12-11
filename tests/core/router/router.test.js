@@ -274,6 +274,67 @@ suite('router/Router', () => {
     assertEqual(h.fakeWin._last, 'replace');
   });
 
+  /** Router with a recording notify and a key-echo i18n. */
+  function routerWithNotices(h) {
+    const notices = [];
+    const r = new Router(h.deps);
+    r.setActionVerbs(new Map(), { open() {}, close() {} },
+      (msg, level) => notices.push({ msg, level }),
+      { t: (key, params) => (params ? `${key} ${JSON.stringify(params)}` : key) });
+    return { r, notices };
+  }
+
+  test('navigate(module-new): completed project → read-only notice', async () => {
+    const h = harness();
+    h.deps.stateManager.isCompleted = () => true;
+    h.deps.moduleRegistry.get = (id) => (id === 'ce-matrix'
+      ? { id: 'ce-matrix', phase: 'analyze', cycles: { dmaic: { phase: 'analyze' } } } : undefined);
+    h.deps.stateManager._phases.analyze = [];
+    const { r, notices } = routerWithNotices(h);
+    await r.navigate({ kind: 'module-new', projectId: 'ab12', moduleType: 'ce-matrix' });
+    assertEqual(notices.length, 1);
+    assertEqual(notices[0].msg, 'app.projectReadOnly');
+    assertEqual(notices[0].level, 'info');
+  });
+
+  test('navigate(module-new): existing singleton → singleton notice, not silence', async () => {
+    const h = harness();
+    h.deps.moduleRegistry.get = (id) => (id === 'sipoc'
+      ? { id: 'sipoc', singleton: true, phase: 'define', cycles: { dmaic: { phase: 'define' } } } : undefined);
+    const { r, notices } = routerWithNotices(h);
+    await r.navigate({ kind: 'module-new', projectId: 'ab12', moduleType: 'sipoc' });
+    assertEqual(h.deps.stateManager._phases.define.length, 1);
+    assertEqual(notices.length, 1);
+    assertEqual(notices[0].msg, 'phases.singletonExists {"name":"modules.sipoc.name"}');
+    assertEqual(notices[0].level, 'info');
+    assertEqual(h.fakeWin.location.hash, '#/project/ab12');
+  });
+
+  test('navigate(module-new): an unexpected error is no refusal — no notice, lands on the project, rethrows', async () => {
+    const h = harness();
+    h.deps.moduleRegistry.get = (id) => (id === 'ce-matrix'
+      ? { id: 'ce-matrix', phase: 'analyze', cycles: { dmaic: { phase: 'analyze' } } } : undefined);
+    h.deps.stateManager._phases.analyze = [];
+    h.deps.stateManager.set = () => { throw new Error('storage broke'); };
+    const { r, notices } = routerWithNotices(h);
+    const origError = console.error;
+    const logged = [];
+    console.error = (...args) => logged.push(args);
+    let thrown = null;
+    try {
+      await r.navigate({ kind: 'module-new', projectId: 'ab12', moduleType: 'ce-matrix' });
+    } catch (err) {
+      thrown = err;
+    } finally {
+      console.error = origError;
+    }
+    assertEqual(thrown?.message, 'storage broke');
+    assertEqual(notices.length, 0);
+    assertEqual(logged.length, 1);
+    assertEqual(h.fakeWin.location.hash, '#/project/ab12');
+    assertEqual(h.fakeWin._last, 'replace');
+  });
+
   test('_hideAllPages: navigate(phase) hides open page overlays', async () => {
     const h = harness();
     // Open the settings page first

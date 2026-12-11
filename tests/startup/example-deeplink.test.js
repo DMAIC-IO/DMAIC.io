@@ -93,6 +93,57 @@ suite('startup/example-deeplink', () => {
     assertEqual(ctx.emitted.length, 0);
   });
 
+  /** Runs `fn` with console.warn/error captured; returns the captured calls. */
+  async function withConsole(fn) {
+    const calls = { warn: [], error: [] };
+    const orig = { warn: console.warn, error: console.error };
+    console.warn = (...a) => calls.warn.push(a);
+    console.error = (...a) => calls.error.push(a);
+    try { await fn(); } finally { console.warn = orig.warn; console.error = orig.error; }
+    return calls;
+  }
+
+  test('completed project: deeplink to a new module shows the read-only notice, creates nothing', async () => {
+    setSearch('module=process-capability');
+    const ctx = makeCtx();
+    ctx.stateManager.isCompleted = () => true;
+    const calls = await withConsole(async () => {
+      exampleDeeplink.run(ctx);
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    assertEqual(ctx.emitted.some(e => e.ev === 'module:added'), false);
+    assertEqual(ctx.stateManager._store.phases.measure, undefined);
+    assertEqual(ctx.notified.length, 1);
+    assertEqual(ctx.notified[0].msg, 'app.projectReadOnly');
+    assertEqual(ctx.notified[0].level, 'info');
+    assertEqual(calls.error.length, 0, 'a refusal is no error');
+  });
+
+  test('completed project: an existing instance is still opened, no notice', async () => {
+    setSearch('module=process-capability');
+    const ctx = makeCtx({ stateManager: makeStateManager({ measure: [{ instanceId: 'pc1', moduleId: 'process-capability' }] }) });
+    ctx.stateManager.isCompleted = () => true;
+    exampleDeeplink.run(ctx);
+    await new Promise((r) => setTimeout(r, 0));
+    const activated = ctx.emitted.find(e => e.ev === 'module:activated');
+    assertEqual(activated?.p.instanceId, 'pc1');
+    assertEqual(ctx.notified.length, 0);
+  });
+
+  test('an unexpected error is no refusal: logged as an error, no refusal notice, nothing emitted', async () => {
+    setSearch('module=process-capability');
+    const ctx = makeCtx();
+    ctx.stateManager.set = () => { throw new Error('storage broke'); };
+    const calls = await withConsole(async () => {
+      exampleDeeplink.run(ctx);
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    assertEqual(ctx.emitted.length, 0);
+    assertEqual(ctx.notified.length, 0);
+    assertEqual(calls.error.length, 1);
+    assertEqual(calls.error[0][calls.error[0].length - 1]?.message, 'storage broke');
+  });
+
   test('shouldRun is true when the scenario param is present', () => {
     setSearch('scenario=scenario-hubschrauber-full');
     assertTrue(!!exampleDeeplink.shouldRun(makeCtx()));

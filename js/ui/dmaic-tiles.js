@@ -21,11 +21,10 @@ import {
   getAllPhaseIds,
   getPhaseDef,
 } from '../core/cycles/cycles.js';
-import { canAddInstance, instanceWorld } from '../core/router/instance-ops.js';
+import { canAddInstance, createInstance, instanceWorld, isInstanceRefusal } from '../core/router/instance-ops.js';
 import { h } from '../core/dom.js';
 import { icon } from '../core/icon.js';
 import { resolveCollapsed, resolveTight } from './dmaic-tiles-layout.js';
-import { uid } from '../core/uid.js';
 
 /** Minimum gap (px) between a flyout and the viewport edge. */
 const FLYOUT_MARGIN_PX = 8;
@@ -455,15 +454,24 @@ export class DmaicTiles {
     };
   }
 
+  /**
+   * Fallback creation path when no router is wired: the same single path as
+   * router, agent surface and deeplink (`createInstance`), into the phase
+   * whose menu was used. A refusal stays silent — the menu item is already
+   * disabled with a tooltip that names the reason; any other error is a bug
+   * and propagates.
+   * @param {string} moduleId
+   * @param {string} phase  the menu's phase
+   * @returns {void}
+   */
   _addModule(moduleId, phase) {
-    if (this._stateManager.isCompleted()) return;
     const def = this._moduleRegistry.get(moduleId);
-    if (def && !this._canAdd(def, phase).ok) return;
-    const instanceId = uid();
-    const phases = this._stateManager.get(`phases.${phase}`) ?? [];
-    phases.push({ instanceId, moduleId, order: phases.length, state: {} });
-    this._stateManager.set(`phases.${phase}`, phases);
-    this._eventBus.emit('module:added', { moduleId, phase, instanceId });
+    if (!def) return;
+    try {
+      createInstance(this._stateManager, this._moduleRegistry, this._eventBus, moduleId, def, { phase });
+    } catch (err) {
+      if (!isInstanceRefusal(err)) throw err;
+    }
   }
 
   // ─── Progress Editor ───────────────────────────────────────

@@ -1,6 +1,7 @@
 // app/dev/tests/core/router/instance-ops.test.js
 import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../../test-utils.js';
-import { findExistingInstance, findInstancePhase, createInstance, duplicateInstance, instanceWorld } from '../../../js/core/router/instance-ops.js';
+import { findExistingInstance, findInstancePhase, createInstance, duplicateInstance, instanceWorld,
+  isInstanceRefusal, refusalMessage } from '../../../js/core/router/instance-ops.js';
 
 function fakeState(phases = {}) {
   return {
@@ -271,5 +272,59 @@ suite('router/instance-ops duplicateInstance', () => {
     let err = null;
     try { dup(sm, 'nope'); } catch (e) { err = e; }
     assertEqual(err?.reason, 'unknownInstance');
+  });
+});
+
+suite('router/instance-ops refusals', () => {
+  /** i18n double: key plus its parameters, so the test sees what was asked. */
+  const t = (key, params) => (params ? `${key} ${JSON.stringify(params)}` : key);
+
+  function refusalFrom(phases, def, completed = false) {
+    const sm = fakeState(phases);
+    sm.isCompleted = () => completed;
+    const reg = { getActiveCycle: () => 'dmaic' };
+    try {
+      createInstance(sm, reg, { emit() {} }, def.id, def);
+    } catch (err) {
+      return err;
+    }
+    return null;
+  }
+
+  test('isInstanceRefusal: true for what createInstance throws on refusal', () => {
+    const err = refusalFrom({ define: [] }, { id: 'sipoc', cycles: { dmaic: { phase: 'define' } } }, true);
+    assertTrue(err instanceof Error);
+    assertEqual(isInstanceRefusal(err), true);
+  });
+
+  test('isInstanceRefusal: false for an unexpected error and for non-errors', () => {
+    assertEqual(isInstanceRefusal(new Error('boom')), false);
+    assertEqual(isInstanceRefusal(Object.assign(new Error('x'), { reason: 'completed' })), false);
+    assertEqual(isInstanceRefusal({ ok: false, reason: 'completed' }), false);
+    assertEqual(isInstanceRefusal(null), false);
+  });
+
+  test('refusalMessage: completed project → the read-only text', () => {
+    const err = refusalFrom({ define: [] }, { id: 'sipoc', cycles: { dmaic: { phase: 'define' } } }, true);
+    assertEqual(refusalMessage(err, 'sipoc', t), 'app.projectReadOnly');
+  });
+
+  test('refusalMessage: singleton → the tile tooltip text with the module name', () => {
+    const def = { id: 'project-charter', singleton: true, cycles: { dmaic: { phase: 'define' } } };
+    const err = refusalFrom({ define: [{ instanceId: 'a', moduleId: 'project-charter' }] }, def);
+    assertEqual(err.reason, 'singleton');
+    assertEqual(refusalMessage(err, 'project-charter', t),
+      'phases.singletonExists {"name":"modules.project-charter.name"}');
+  });
+
+  test('refusalMessage: wrong phase → names the allowed phases', () => {
+    const err = Object.assign(new Error('x'), { ok: false, reason: 'wrongPhase', allowedPhases: ['analyze', 'measure'] });
+    assertEqual(refusalMessage(err, 'ishikawa', t),
+      'phases.wrongPhase {"name":"modules.ishikawa.name","phases":"phases.analyze, phases.measure"}');
+  });
+
+  test('refusalMessage: an unknown reason falls back to the error message', () => {
+    const err = Object.assign(new Error('raw text'), { ok: false, reason: 'unknownInstance' });
+    assertEqual(refusalMessage(err, 'sipoc', t), 'raw text');
   });
 });
