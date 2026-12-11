@@ -17588,6 +17588,10 @@ export const AGENT_REGISTRY = {
             "type": "'polynomial'|'exponential'|'logarithmic'|'power'",
             "help": "gerechnete Modellform"
           },
+          "scale": {
+            "type": "{ y: 'ln'|'identity', x: 'ln'|'identity' }",
+            "help": "Skala der Kennzahlen, Residuen und Koeffiziententests (ln bei Exponentiell, Logarithmisch, Potenz)"
+          },
           "equation": {
             "type": "string|null",
             "help": "Modellgleichung"
