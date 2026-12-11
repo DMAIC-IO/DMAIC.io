@@ -8773,6 +8773,68 @@ export const AGENT_REGISTRY = {
             "help": "mean of the given ratings"
           }
         }
+      },
+      "categoryCounts": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "CategoryCounts",
+        "keys": {
+          "man": {
+            "type": "number",
+            "help": "causes in category man"
+          },
+          "machine": {
+            "type": "number",
+            "help": "causes in category machine"
+          },
+          "environment": {
+            "type": "number",
+            "help": "causes in category environment"
+          },
+          "material": {
+            "type": "number",
+            "help": "causes in category material"
+          },
+          "measurement": {
+            "type": "number",
+            "help": "causes in category measurement"
+          },
+          "method": {
+            "type": "number",
+            "help": "causes in category method"
+          },
+          "none": {
+            "type": "number",
+            "help": "causes without an effective category (orphans, cycles)"
+          }
+        }
+      },
+      "statusCounts": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "CauseStatusCounts",
+        "keys": {
+          "open": {
+            "type": "number",
+            "help": "causes with status open"
+          },
+          "testing": {
+            "type": "number",
+            "help": "causes with status testing"
+          },
+          "confirmed": {
+            "type": "number",
+            "help": "causes with status confirmed"
+          },
+          "rejected": {
+            "type": "number",
+            "help": "causes with status rejected"
+          }
+        }
       }
     },
     "asyncTasks": [],
@@ -16900,6 +16962,52 @@ export const AGENT_REGISTRY = {
             "help": "noR: no R in the row, noA: no A, multiA: more than one A; in this order"
           }
         }
+      },
+      "coverage": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "RaciCoverage",
+        "keys": {
+          "cells": {
+            "type": "number",
+            "help": "cells of the matrix: activities × stakeholders"
+          },
+          "filled": {
+            "type": "number",
+            "help": "cells with a role"
+          },
+          "percent": {
+            "type": "number",
+            "help": "filled / cells × 100; 0 without cells"
+          }
+        }
+      },
+      "roleCounts": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "RoleCounts",
+        "keys": {
+          "R": {
+            "type": "number",
+            "help": "cells with role R (Responsible)"
+          },
+          "A": {
+            "type": "number",
+            "help": "cells with role A (Accountable)"
+          },
+          "C": {
+            "type": "number",
+            "help": "cells with role C (Consulted)"
+          },
+          "I": {
+            "type": "number",
+            "help": "cells with role I (Informed)"
+          }
+        }
       }
     },
     "asyncTasks": [],
@@ -20026,6 +20134,43 @@ export const AGENT_REGISTRY = {
             "help": "manage-closely, keep-satisfied, keep-informed or monitor"
           }
         }
+      },
+      "quadrantCounts": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      },
+      "supportCounts": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "SupportCounts",
+        "keys": {
+          "supporter": {
+            "type": "number",
+            "help": "stakeholders with attitude supporter"
+          },
+          "neutral": {
+            "type": "number",
+            "help": "stakeholders with attitude neutral"
+          },
+          "critic": {
+            "type": "number",
+            "help": "stakeholders with attitude critic"
+          },
+          "other": {
+            "type": "number",
+            "help": "stakeholders with an attitude outside the three values (import)"
+          }
+        }
+      },
+      "keyCriticIds": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       }
     },
     "asyncTasks": [],
@@ -21888,6 +22033,12 @@ export const AGENT_REGISTRY = {
           "time",
           "duration"
         ]
+      },
+      "statusCounts": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       }
     },
     "asyncTasks": [],
@@ -24085,6 +24236,43 @@ export const AGENT_REGISTRY = {
         "type": "{ borderWidth: number, colors: Record<'voc'|'need'|'ctq'|'ctd'|'ctc'|'req', string> }",
         "help": "",
         "bulk": false
+      },
+      "treeCounts": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "TreeCounts",
+        "keys": {
+          "vocs": {
+            "type": "number",
+            "help": "customer voices"
+          },
+          "needs": {
+            "type": "number",
+            "help": "needs over all voices"
+          },
+          "drivers": {
+            "type": "number",
+            "help": "drivers over all needs"
+          },
+          "ctq": {
+            "type": "number",
+            "help": "drivers of type CTQ"
+          },
+          "ctd": {
+            "type": "number",
+            "help": "drivers of type CTD"
+          },
+          "ctc": {
+            "type": "number",
+            "help": "drivers of type CTC"
+          },
+          "requirements": {
+            "type": "number",
+            "help": "requirements over all drivers"
+          }
+        }
       }
     },
     "asyncTasks": [],

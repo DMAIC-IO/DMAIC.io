@@ -22,6 +22,14 @@ import { State as FmeaState } from '../../js/modules/fmea/domain/model.js';
 import { rating, rpn } from '../../js/modules/fmea/domain/rating.js';
 import attrTile from '../../js/modules/attribute-control-chart/tile/tile.js';
 import { State as AttrState } from '../../js/modules/attribute-control-chart/domain/model.js';
+import todoTile from '../../js/modules/todo/tile/tile.js';
+import { State as TodoState } from '../../js/modules/todo/domain/model.js';
+import vocTile from '../../js/modules/voc-ctx-tree/tile/tile.js';
+import { State as VocState } from '../../js/modules/voc-ctx-tree/domain/model.js';
+import raciTile from '../../js/modules/raci-matrix/tile/tile.js';
+import { State as RaciState } from '../../js/modules/raci-matrix/domain/model.js';
+import stakeholderTile from '../../js/modules/stakeholder-analysis/tile/tile.js';
+import { State as StakeholderState } from '../../js/modules/stakeholder-analysis/domain/model.js';
 
 const i18n = { t: (k) => k, getLanguage: () => 'en' };
 
@@ -72,6 +80,17 @@ suite('tiles read derived: ishikawa', () => {
     assertDeepEqual(top.map((t) => [t.name, t.score]),
       paretoItems.slice(0, top.length).map((p) => [names.get(p.stableId), formatNumber(p.score, 'en', { decimals: 1 })]));
     assertDeepEqual(top.map((t) => t.name), ['A', 'B1', 'B']);
+  });
+
+  test('the category bar and the status legend are the derived categoryCounts and statusCounts', () => {
+    const { categoryCounts, statusCounts } = derivedOf(IshikawaState, STATE);
+    const vm = vmOf(ishikawaTile, STATE);
+    const count = (x) => (x.title ?? x.text).split(': ').pop();
+    assertDeepEqual(vm.segments.map((x) => [x.key, count(x)]),
+      Object.entries(categoryCounts).filter(([k, n]) => k !== 'none' && n > 0).map(([k, n]) => [k, String(n)]));
+    assertDeepEqual(vm.statusLegend.map((x) => [x.key, count(x)]),
+      Object.entries(statusCounts).filter(([, n]) => n > 0).map(([k, n]) => [k, String(n)]));
+    assertDeepEqual(vm.segments.map((x) => x.key), ['man', 'machine', 'material']);
   });
 });
 
@@ -141,5 +160,106 @@ suite('tiles read derived: attribute-control-chart', () => {
     assertDeepEqual(vm.signals, result.signals);
     assertDeepEqual(vm.signals, [9]);
     assertEqual(vm.metric.value, '1');
+  });
+});
+
+suite('tiles read derived: stakeholder-analysis', () => {
+  const sh = (id, name, power, interest, support, role = '') => ({ id, name, role, power, interest, support, category: 'intern', notes: '' });
+  const STATE = { stakeholders: [
+    sh('a', 'Anna', 5, 5, 'critic', 'CFO'), sh('b', 'Ben', 5, 1, 'supporter'), sh('c', 'Cleo', 2, 5, 'neutral'),
+    sh('d', 'Dan', 1, 1, 'resistor'), sh('e', 'Eva', 4, 4, 'critic'), sh('f', 'Finn', 4, 5, 'supporter'),
+  ] };
+
+  test('the matrix counts are the derived quadrantCounts', () => {
+    const { quadrantCounts } = derivedOf(StakeholderState, STATE);
+    const cells = vmOf(stakeholderTile, STATE).quadCells;
+    assertDeepEqual(cells.map((c) => [c.quadrant, c.count]), Object.entries(quadrantCounts).map(([q, n]) => [q, String(n)]));
+    assertDeepEqual(cells.map((c) => c.count), ['3', '1', '1', '1']);
+  });
+
+  test('the attitude counts are the derived supportCounts; other only when present', () => {
+    const { supportCounts } = derivedOf(StakeholderState, STATE);
+    const shown = vmOf(stakeholderTile, STATE).support;
+    assertDeepEqual(shown.map((x) => [x.key, x.count]), Object.entries(supportCounts).map(([k, n]) => [k, String(n)]));
+    assertDeepEqual(shown.map((x) => x.count), ['2', '1', '2', '1']);
+    const plain = { stakeholders: STATE.stakeholders.filter((x) => x.support !== 'resistor') };
+    assertDeepEqual(vmOf(stakeholderTile, plain).support.map((x) => x.key), ['supporter', 'neutral', 'critic']);
+  });
+
+  test('the critics list follows the derived keyCriticIds', () => {
+    const { keyCriticIds } = derivedOf(StakeholderState, STATE);
+    assertDeepEqual(keyCriticIds, ['a', 'e']);
+    assertDeepEqual(vmOf(stakeholderTile, STATE).critics, [{ name: 'Anna', role: 'CFO' }, { name: 'Eva', role: null }]);
+  });
+});
+
+suite('tiles read derived: todo', () => {
+  const item = (id, status) => ({ id, text: id, owner: '', due: '', status, cal: false });
+  const STATE = { items: [item('a', 'open'), item('b', 'done'), item('c', 'in-progress'), item('d', 'open'), item('e', 'blocked'), item('f', 'done')] };
+
+  for (const showDone of [false, true]) {
+    test(`counters and bar are the derived statusCounts (showDone ${showDone})`, () => {
+      const { statusCounts } = derivedOf(TodoState, STATE);
+      const settings = resolveSettings(validateSchema(todoTile.settings), { showDone });
+      const vm = vmOf(todoTile, STATE, { settings });
+      const shown = ['open', 'in-progress', 'done', 'blocked'].filter((s) => showDone || s !== 'done');
+      assertDeepEqual(vm.summary.map((x) => [x.status, x.count]), shown.map((s) => [s, String(statusCounts[s])]));
+      assertDeepEqual(vm.segments.map((x) => [x.key, x.title.split(': ').pop()]),
+        shown.filter((s) => statusCounts[s] > 0).map((s) => [s, String(statusCounts[s])]));
+    });
+  }
+
+  test('the counts themselves', () => {
+    assertDeepEqual(derivedOf(TodoState, STATE).statusCounts, { open: 2, 'in-progress': 1, done: 2, blocked: 1 });
+  });
+});
+
+suite('tiles read derived: voc-ctx-tree', () => {
+  const drv = (id, type, reqs) => ({ id, text: id, type, requirements: Array.from({ length: reqs }, (_, i) => ({ id: `${id}r${i}`, text: 'r', target: '', measure: '' })) });
+  const STATE = { vocs: [
+    { id: 'v1', text: 'Cold', source: 'Survey', needs: [
+      { id: 'n1', text: 'Hot', drivers: [drv('d1', 'ctq', 2), drv('d2', 'ctq', 0), drv('d3', 'ctd', 1)] },
+      { id: 'n2', text: 'Fast', drivers: [drv('d4', 'ctc', 3)] },
+    ] },
+    { id: 'v2', text: 'Price', source: '', needs: [{ id: 'n3', text: 'Cheap', drivers: [] }] },
+  ] };
+
+  test('the four figures and the driver bar are the derived treeCounts', () => {
+    const { treeCounts } = derivedOf(VocState, STATE);
+    assertDeepEqual(treeCounts, { vocs: 2, needs: 3, drivers: 4, ctq: 2, ctd: 1, ctc: 1, requirements: 6 });
+    const vm = vmOf(vocTile, STATE);
+    assertDeepEqual(vm.stats.map((x) => x.value),
+      [treeCounts.vocs, treeCounts.needs, treeCounts.drivers, treeCounts.requirements].map(String));
+    assertDeepEqual(vm.segments.map((x) => [x.key, x.title.split(': ').pop()]),
+      ['ctq', 'ctd', 'ctc'].map((k) => [k, String(treeCounts[k])]));
+  });
+
+  test('without voices: no figures, no bar', () => {
+    const vm = vmOf(vocTile, { vocs: [] });
+    assertDeepEqual([vm.stats, vm.segments, vm.legend], [[], [], null]);
+  });
+});
+
+suite('tiles read derived: raci-matrix', () => {
+  const STATE = {
+    _schema: { name: 'raci-matrix', version: '1.0' },
+    activities: [{ id: 'a1', name: 'Plan' }, { id: 'a2', name: 'Build' }, { id: 'a3', name: 'Ship' }],
+    stakeholders: [{ id: 's1', name: 'Lead' }, { id: 's2', name: 'QA' }],
+    assignments: { 'a1:s1': 'R', 'a1:s2': 'A', 'a2:s1': 'R', 'a3:s2': 'C' },
+  };
+
+  test('the coverage figure is the derived coverage', () => {
+    const { coverage } = derivedOf(RaciState, STATE);
+    const summary = vmOf(raciTile, STATE).summary;
+    assertDeepEqual(summary.map((x) => x.value), ['3', '2', `${formatNumber(coverage.percent, 'en', { decimals: 0 })}%`]);
+    assertEqual(summary[2].value, '67%');
+  });
+
+  test('the role bar is the derived roleCounts', () => {
+    const { roleCounts } = derivedOf(RaciState, STATE);
+    const segs = vmOf(raciTile, STATE).segments;
+    assertDeepEqual(segs.map((x) => [x.key, x.title.split(': ').pop()]),
+      Object.entries(roleCounts).filter(([, n]) => n > 0).map(([k, n]) => [k, String(n)]));
+    assertDeepEqual(roleCounts, { R: 2, A: 1, C: 1, I: 0 });
   });
 });
