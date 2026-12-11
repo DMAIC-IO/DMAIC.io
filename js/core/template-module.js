@@ -6,7 +6,7 @@ import { getModuleReferences, hasModuleReferences } from './references-registry.
 import { initialModel, loadModel } from './initial-model.js';
 import { ModuleHistory } from './module-history.js';
 import { trackFieldSteps } from './history-fields.js';
-import { schemaOf, checkParams, setModelName, setCommandObserver, replaceFields, runCommand, cloneJSON, setModelContext, activeContext, setHistoryMode, collectInverses, jsonWithoutTables, schemaHasTable } from './model.js';
+import { schemaOf, checkParams, setModelName, setCommandObserver, replaceFields, runCommand, cloneJSON, setModelContext, activeContext, setHistoryMode, collectInverses, jsonWithoutTables, schemaHasTable, tableCellCount } from './model.js';
 import { schemaAgentEntry, readSchemaModel } from './agent/agent-schema.js';
 import { attachGesture } from './interaction/attach.js';
 import { isGesture } from './interaction/define.js';
@@ -280,8 +280,19 @@ function executeCommand(vm, vmCommands, name, args) {
 
 /** Glieder, die createModule selbst setzt — kein view-Glied, computed, Feld, Kommando oder Task darf so heißen. */
 const RESERVED_MEMBERS = Object.freeze(['model', 'state', 't', 'fieldError', 'moduleId', 'read', 'cssVars', 'chartSVG', 'changeRoute', '_ui', '_asyncTasks', '_asyncTaskHost', 'asyncTasks']);
-/** Entprellung des Speicherns bei Models mit `table()` (ms). */
+/** Window of the coalesced save for models with `table()` (ms). */
 const PERSIST_DEBOUNCE_MS = 150;
+/**
+ * Up to this many table cells the first change after a pause is saved at once
+ * (leading edge), so a reload right after it cannot lose it; further changes
+ * within the window end in one trailing save. A save copies every table
+ * (`toJSON`, then `structuredClone` in the stateManager and again in IndexedDB):
+ * 100 000 cells cost a few ms, 2 000 000 (100 000 × 20) some 50 ms in Node and more
+ * in the browser. Above the limit the save stays trailing only, as before, so it
+ * does not run inside the change before the paint and is never paid twice per
+ * burst; the unload flush (`stateManager` → `flushPendingWork`) covers the window.
+ */
+const PERSIST_AT_ONCE_MAX_CELLS = 100_000;
 /** Lebenszyklus des view-Blocks — als Name eines computed, Felds, Kommandos oder Tasks gesperrt. */
 const LIFECYCLE = Object.freeze(['init', 'destroy']);
 
@@ -814,14 +825,18 @@ export function createModule(base) {
                 notify: (...args) => context.notify?.(...args),
                 dialog: context.dialog,
                 i18n: context.i18n,
-                services: {
+                // Frozen: Alpine's reactivity leaves a non-extensible object unwrapped, so
+                // `this._ui.services.stateManager` read through the component proxy is the raw
+                // StateManager. Called through a reactive proxy, its storage adapter drained the
+                // write queue as proxies and IndexedDB refused them (DataCloneError).
+                services: Object.freeze({
                   eventBus: context.eventBus, stateManager: context.stateManager, i18n: context.i18n,
                   chartManager: storedEditsOff, instances: context.instances,
                   instanceId: context.instanceId, moduleId: id,
                   dialog: context.dialog, notify: (...args) => context.notify?.(...args),
                   coreTasks: context.coreTasks ?? null,
                   history: history ? { amend: (/** @type {() => void} */ fn, /** @type {{ everyStep?: boolean }} */ opts) => module.historyAmend(fn, opts) } : null,
-                },
+                }),
                 moduleId: id,
                 instanceId: context.instanceId,
                 forms,
@@ -897,7 +912,7 @@ export function createModule(base) {
               this.$watch(
                 () => [this.model.$tableRev, jsonWithoutTables(this.model)],
                 () => {
-                  module._schedulePersist();
+                  module._schedulePersist(tableCellCount(this.model));
                   module._recordHistory(this.model);
                 }
               );
@@ -1307,15 +1322,32 @@ export function createModule(base) {
       this._context.stateManager.setModuleState(this._context.instanceId, state);
     },
 
-    /** Speichern in 150 ms (Models mit table()); weitere Änderungen davor verlängern nicht. */
-    _schedulePersist() {
-      if (this._applyingRemote || this._persistTimer) return;
+    /**
+     * Save a change of a model with `table()`. The first change after a pause
+     * is saved at once if the tables hold at most `PERSIST_AT_ONCE_MAX_CELLS`
+     * cells; it opens a window of `PERSIST_DEBOUNCE_MS`, and every further change
+     * within it ends in one save when the window closes (later changes do not
+     * extend it). Larger tables save only when the window closes.
+     * @param {number} [cells] table cells of the model (default: large)
+     */
+    _schedulePersist(cells = Infinity) {
+      if (this._applyingRemote) return;
+      if (this._persistTimer) { this._persistPending = true; return; }
       this._persistProject = this._context?.stateManager?.getActiveProjectId?.();
-      this._persistTimer = setTimeout(() => { this._persistTimer = null; this._persistLive(); }, PERSIST_DEBOUNCE_MS);
+      const atOnce = cells <= PERSIST_AT_ONCE_MAX_CELLS;
+      this._persistPending = !atOnce;
+      this._persistTimer = setTimeout(() => {
+        this._persistTimer = null;
+        if (!this._persistPending) return;
+        this._persistPending = false;
+        this._persistLive();
+      }, PERSIST_DEBOUNCE_MS);
+      if (atOnce) this._persistLive();
     },
 
     /** Verwirft eine ausstehende Speicherung (wer ohnehin gleich selbst schreibt). */
     cancelPersist() {
+      this._persistPending = false;
       if (!this._persistTimer) return;
       clearTimeout(this._persistTimer);
       this._persistTimer = null;
@@ -1353,8 +1385,8 @@ export function createModule(base) {
      */
     flushPersist() {
       const flushed = this.flushViews();
-      if (!this._persistTimer && !flushed) return;
-      if (!this._persistTimer) {
+      if (!this._persistPending && !flushed) return;
+      if (!this._persistPending) {
         if (this._ownProject !== this._context?.stateManager?.getActiveProjectId?.()) return;
         const model = this.getActionData?.()?.model;
         if (model) this._persist(model);

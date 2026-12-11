@@ -444,6 +444,22 @@ export function cloneJSONWithoutTables(v) {
 }
 
 /**
+ * Number of cells in every `TableData` inside `v` (rows × columns, summed).
+ * Walks only the structure around the tables, not their contents.
+ * @param {any} v @returns {number}
+ */
+export function tableCellCount(v) {
+  if (v instanceof TableData) return v.rowCount * v.columns.length;
+  if (Array.isArray(v)) return v.reduce((n, x) => n + tableCellCount(x), 0);
+  if (v !== null && typeof v === 'object') {
+    let n = 0;
+    for (const k of Object.keys(v)) n += tableCellCount(v[k]);
+    return n;
+  }
+  return 0;
+}
+
+/**
  * Wie `model.toJSON()` ohne `_schema`, aber ohne Tabelleninhalt (siehe `cloneJSONWithoutTables`).
  * Liest die Felder über das übergebene Model, damit Alpines Reaktivität sie verfolgt.
  * @param {any} model @returns {Record<string, any>}

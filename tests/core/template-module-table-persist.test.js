@@ -25,7 +25,10 @@ let seq = 0;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const flush = async () => { await wait(0); await wait(0); };
 
-async function mount({ project } = {}) {
+/** Rows of a table above the at-once limit (100 000 cells): saved only after the delay. */
+const LARGE = 100_001;
+
+async function mount({ project, rows = 3 } = {}) {
   if (!Alpine.version) Alpine.start();
   const id = `tbl-persist-${++seq}`;
   const key = `js/modules/${id}/resources/view.html`;
@@ -38,7 +41,7 @@ async function mount({ project } = {}) {
     instanceId: `${id}-1`,
     instances: Object.freeze({ list: () => [], read: async () => ({}), interact: async () => ({ ok: true }) }),
     stateManager: {
-      getModuleState: () => ({ data: { rowCount: 3, columns: [[1, 2, 3]] }, n: 0 }),
+      getModuleState: () => ({ data: { rowCount: rows, columns: [Array.from({ length: rows }, (_, i) => i + 1)] }, n: 0 }),
       setModuleState: (_id, s) => { calls.push(s); },
       getProjectCycle: () => 'dmaic',
       getActiveProjectId: () => project?.id,
@@ -72,26 +75,55 @@ suite('createModule table() — entprelltes Speichern', () => {
     assertTrue(schemaHasTable(defineModel({ fields: { l: list(object({ t: table() })) } }).schema));
   });
 
-  test('nach setCell steht nichts sofort im stateManager, nach 150 ms schon', async () => {
+  test('small table: the first change after a pause is saved at once', async () => {
     const { data, calls } = await mount();
     data().model.setCell({ r: 0, v: 9 });
     await flush();
-    assertEqual(calls.length, 0, 'noch nicht');
+    assertEqual(calls.length, 1, 'saved without the delay');
+    assertEqual(calls[0].data.columns[0][0], 9);
+    await wait(250);
+    assertEqual(calls.length, 1, 'a single change is not saved a second time');
+  });
+
+  test('small table: further changes within the window end in one trailing save', async () => {
+    const { data, calls } = await mount();
+    for (let k = 0; k < 10; k++) { data().model.setCell({ r: k % 3, v: k }); await wait(5); }
+    await wait(300);
+    assertEqual(calls.length, 2, 'the first change at once, the rest together');
+    assertEqual(calls[0].data.columns[0][0], 0);
+    assertDeepEqual(calls[1].data.columns[0], [9, 7, 8]);
+  });
+
+  test('small table: after the pause the next change is saved at once again', async () => {
+    const { data, calls } = await mount();
+    data().model.setCell({ r: 0, v: 9 });
+    await wait(250);
+    data().model.setCell({ r: 1, v: 8 });
+    await flush();
+    assertEqual(calls.length, 2);
+    assertEqual(calls[1].data.columns[0][1], 8);
+  });
+
+  test('large table: nothing is saved at once, after 150 ms it is', async () => {
+    const { data, calls } = await mount({ rows: LARGE });
+    data().model.setCell({ r: 0, v: 9 });
+    await flush();
+    assertEqual(calls.length, 0, 'not yet');
     await wait(250);
     assertEqual(calls.length, 1);
     assertEqual(calls[0].data.columns[0][0], 9);
   });
 
-  test('zehn Aufrufe innerhalb von 100 ms ergeben genau ein setModuleState', async () => {
-    const { data, calls } = await mount();
+  test('large table: ten changes within 100 ms end in exactly one setModuleState', async () => {
+    const { data, calls } = await mount({ rows: LARGE });
     for (let k = 0; k < 10; k++) { data().model.setCell({ r: k % 3, v: k }); await wait(5); }
     await wait(300);
     assertEqual(calls.length, 1);
-    assertDeepEqual(calls[0].data.columns[0], [9, 7, 8]);
+    assertDeepEqual(calls[0].data.columns[0].slice(0, 3), [9, 7, 8]);
   });
 
   test('flushPersist schreibt sofort', async () => {
-    const { mod, data, calls } = await mount();
+    const { mod, data, calls } = await mount({ rows: LARGE });
     data().model.setCell({ r: 1, v: 5 });
     await flush();
     mod.flushPersist();
@@ -102,7 +134,7 @@ suite('createModule table() — entprelltes Speichern', () => {
   });
 
   test('destroy innerhalb der Entprellung schreibt', async () => {
-    const { mod, data, calls } = await mount();
+    const { mod, data, calls } = await mount({ rows: LARGE });
     data().model.setCell({ r: 2, v: 4 });
     await flush();
     assertEqual(calls.length, 0);
@@ -123,7 +155,7 @@ suite('createModule table() — entprelltes Speichern', () => {
   });
 
   test('der gespeicherte Stand teilt keine Arrays mit dem Model', async () => {
-    const { mod, data, calls } = await mount();
+    const { mod, data, calls } = await mount({ rows: LARGE });
     data().model.setCell({ r: 0, v: 9 });
     await flush();
     mod.flushPersist();
@@ -135,7 +167,7 @@ suite('createModule table() — entprelltes Speichern', () => {
 
   test('Projektwechsel innerhalb der Entprellung: der Timer schreibt nicht ins neue Projekt', async () => {
     const project = { id: 'p1' };
-    const { data, calls } = await mount({ project });
+    const { data, calls } = await mount({ project, rows: LARGE });
     data().model.setCell({ r: 0, v: 9 });
     await flush();
     project.id = 'p2';
@@ -145,7 +177,7 @@ suite('createModule table() — entprelltes Speichern', () => {
 
   test('Projektwechsel innerhalb der Entprellung: destroy schreibt nicht ins neue Projekt', async () => {
     const project = { id: 'p1' };
-    const { mod, data, calls } = await mount({ project });
+    const { mod, data, calls } = await mount({ project, rows: LARGE });
     data().model.setCell({ r: 0, v: 9 });
     await flush();
     project.id = 'p2';
@@ -154,7 +186,7 @@ suite('createModule table() — entprelltes Speichern', () => {
   });
 
   test('cancelPersist verwirft die ausstehende Speicherung', async () => {
-    const { mod, data, calls } = await mount();
+    const { mod, data, calls } = await mount({ rows: LARGE });
     data().model.setCell({ r: 0, v: 9 });
     await flush();
     mod.cancelPersist();
@@ -228,6 +260,16 @@ suite('createModule table() — entprelltes Speichern', () => {
     ws._persistAllModuleStates();
     assertEqual(saved.length, 1);
     assertEqual(saved[0][1].n, 9, 'die gemeldete Ansicht ist im Stand');
+  });
+
+  // openInstance (core/instance-handoff.js) writes through `_ui.services.stateManager`.
+  // Read through Alpine's proxy it was reactive: the storage adapter then drained its
+  // queue through the proxy and IndexedDB refused the proxied states (DataCloneError).
+  test('_ui.services hands out the raw services, not reactive proxies', async () => {
+    const { data, context } = await mount();
+    const { services } = data()._ui;
+    assertTrue(services.stateManager === context.stateManager, 'stateManager is the raw object');
+    assertTrue(services.eventBus === context.eventBus, 'eventBus is the raw object');
   });
 
   test('flushPersist ohne Ausstehendes schreibt nichts', async () => {

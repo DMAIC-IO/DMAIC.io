@@ -2,7 +2,7 @@
  * Tests for core/model.js — Feldart table().
  */
 import { suite, test, assertEqual, assertDeepEqual, assertThrows, assertTrue } from '../test-utils.js';
-import { defineModel, list, object, text, number, command, table, describeType, setFields, markTableChanged, replaceFields, checkInvariantsAfter, cell, unchecked, fromAttr } from '../../js/core/model.js';
+import { defineModel, list, object, text, number, command, table, describeType, setFields, markTableChanged, replaceFields, checkInvariantsAfter, cell, unchecked, fromAttr, tableCellCount } from '../../js/core/model.js';
 import { TableData } from '../../js/core/table-data.js';
 
 const M = defineModel({ fields: { sheets: list(object({ id: text(), data: table() })) } });
@@ -171,5 +171,16 @@ suite('cell() und unchecked()', () => {
     assertThrows(() => defineModel({ fields: { l: list(object({ u: unchecked() })) } }), /unchecked.*only.*command param/);
     assertThrows(() => defineModel({ fields: {}, view: { u: unchecked() } }), /unchecked.*only.*command param/);
     assertThrows(() => fromAttr(unchecked(), 'x'), /fromAttr: unchecked/);
+  });
+});
+
+suite('tableCellCount', () => {
+  test('sums rows × columns of every table in the model', () => {
+    const m = M.fromJSON({ sheets: [
+      { id: 'a', data: { rowCount: 3, columns: [[1, 2, 3], [4, 5, 6]] } },
+      { id: 'b', data: { rowCount: 4, columns: [[1, 2, 3, 4]] } },
+    ] });
+    assertEqual(tableCellCount(m), 10);
+    assertEqual(tableCellCount({ x: 1, y: [null, 'a'] }), 0);
   });
 });
