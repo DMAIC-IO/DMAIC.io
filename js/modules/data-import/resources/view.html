@@ -126,7 +126,7 @@
             </div>
 
             <template x-if="hasMultipleSheets">
-              <div class="data-import__sheet-tabs" data-help-key="modules.data-import.actions.selectSheet.help">
+              <div class="data-import__sheet-tabs context-help-anchor--inset" data-help-key="modules.data-import.actions.selectSheet.help">
                 <template x-for="(tab, i) in sheetTabs" :key="i">
                   <button class="data-import__sheet-tab" type="button" data-help-key=""
                     :class="sheetTabClass(i)" :data-sheet-idx="i" x-command="selectSheet" :data-arg-index="i">

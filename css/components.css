@@ -1185,8 +1185,12 @@ select.input {
    statt je Reiter, sonst läge jeder Kreis auf dem Nachbarreiter. Die Leiste
    ist so breit wie ihr Modul; der Kreis liegt deshalb innen am rechten Rand,
    über dem Leerraum des letzten (zentriert beschrifteten) Reiters, mit
-   eigenem Hintergrund. Absolut positioniert: kein Layouteinfluss. */
-.dmike-tabs.context-help-anchor > .context-help__btn {
+   eigenem Hintergrund. Absolut positioniert: kein Layouteinfluss.
+   `.context-help-anchor--inset` is the same placement as a class for any
+   full-width strip whose edge clips or scrolls (e.g. the data-import sheet
+   tabs, `overflow-x: auto`). */
+.dmike-tabs.context-help-anchor > .context-help__btn,
+.context-help-anchor.context-help-anchor--inset > .context-help__btn {
   top: 50%;
   left: auto;
   right: var(--spacing-xs);
