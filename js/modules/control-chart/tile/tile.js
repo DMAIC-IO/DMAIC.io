@@ -7,9 +7,12 @@
  * `control-chart`). Form: createTile (core/template-tile.js); Einstellungen
  * in settings.js, Markup in resources/tile.html.
  *
- * The tile shows the module's own computation (`analyze`), so both show the
- * same numbers; with stages the figures are those of the last stage, and the
- * tile says so. The worksheet is read through `ctx.source` only.
+ * The figures (limits, violations, chart type) are the model's derived
+ * `result`; the chart, the stage note, the spec check and Cpk read the
+ * module's shared computation (`analyze`, memoised on its inputs, so the
+ * derived and the tile run the engine once). With stages the figures are those
+ * of the last stage, and the tile says so. The worksheet is read through
+ * `ctx.source` only.
  */
 import { createTile } from '../../../core/template-tile.js';
 import { sourceColumns } from '../../../core/source-columns.js';
@@ -17,7 +20,7 @@ import { formatNumber } from '../../../core/number-format.js';
 import { windowed } from '../../../ui/tile-chart-window.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
-import { analyze, inputsOf, resultOf, specCheckOf } from '../domain/analyze.js';
+import { analyze, inputsOf, specCheckOf } from '../domain/analyze.js';
 import { chartConfig } from '../viewmodel/present.js';
 import { Settings } from './settings.js';
 
@@ -70,13 +73,15 @@ export default createTile({
     const lang = () => ctx.i18n.getLanguage();
     /** @param {any} scope @returns {any} die Rechnung der Kachel, wenn sie gelang, sonst null */
     const okOf = (scope) => { const a = scope.analysis; return a && a.status === 'ok' ? a : null; };
+    /** @param {any} scope @returns {any} the derived `result`, null without a result or when it threw */
+    const resultOfScope = (scope) => { const r = scope.result; return r && !r.error ? r : null; };
     // The scope is a snapshot per render: the computation is asked for once.
     /** @type {any} */
     let memo;
     /** Ein Kennwert der ersten Teilkarte mit vier Nachkommastellen. @param {any} scope @param {string} key @param {string} label @returns {{ label: string, value: string }} */
     const stat = (scope, key, label) => {
-      const a = okOf(scope);
-      const limits = a ? /** @type {any} */ (resultOf(a)).subcharts[a.ct.subcharts[0].id] : null;
+      const r = resultOfScope(scope);
+      const limits = r ? Object.values(r.subcharts)[0] : null;
       return { label: scope.t(label), value: fmt(limits?.[key], 4, lang()) };
     };
     return {
@@ -88,11 +93,11 @@ export default createTile({
       /** Leertext, sonst null; ein Rechenfehler zählt wie „keine Daten“. */
       get empty() {
         if (!this.model.columnRef) return ctx.i18n.t('dashboard.spcEmpty');
-        return okOf(this) ? null : ctx.i18n.t('dashboard.spcNoData');
+        return resultOfScope(this) ? null : ctx.i18n.t('dashboard.spcNoData');
       },
       get typeLabel() {
-        const a = okOf(this);
-        return a ? this.t(`tile.typeLabel_${a.ct.id}`) : '';
+        const r = resultOfScope(this);
+        return r ? this.t(`tile.typeLabel_${r.chartType}`) : '';
       },
       /** With several stages: which one the figures describe; empty otherwise. */
       get stageNote() {
@@ -111,7 +116,7 @@ export default createTile({
       get stats() { return [this.statCL, this.statUCL, this.statLCL, this.statSigma]; },
       /** Verletzende Punkte (ohne Doppelte). */
       get violations() {
-        const r = resultOf(okOf(this));
+        const r = resultOfScope(this);
         const n = r?.signals.length ?? 0;
         return {
           modifier: `dashboard-spc__metric--${n === 0 ? 'ok' : 'bad'}`,

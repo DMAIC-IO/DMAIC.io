@@ -4,13 +4,13 @@
  * Zahl der Erfahrungen je Kategorie, offene Maßnahmen und die Erfahrungen mit
  * hoher Wirkung, die noch offene Maßnahmen haben. Form: createTile
  * (core/template-tile.js); Einstellungen in settings.js, Markup in
- * resources/tile.html.
+ * resources/tile.html. The counts are the derived `stats` of the model.
  */
 
 import { createTile } from '../../../core/template-tile.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
-import { statsOf, openHighImpact } from '../domain/lessons.js';
+import { openHighImpact } from '../domain/lessons.js';
 import { Settings } from './settings.js';
 
 export default createTile({
@@ -30,7 +30,9 @@ export default createTile({
       },
       /** Zahl je Kategorie und offene Maßnahmen, je mit Beschriftung. */
       get statItems() {
-        const s = statsOf(this.model.lessons);
+        // The derived `stats` of the model (getter of createTile); a throw arrives as `{ error }` and counts as zero.
+        const st = this.stats;
+        const s = st && !st.error ? st : { success: 0, problem: 0, improve: 0, openActions: 0 };
         /** @param {'success'|'problem'|'improve'|'openActions'} key @param {string} label @param {string} [modifier] */
         const item = (key, label, modifier = '') => ({ key, label: `${label}: `, value: String(s[key]), modifier });
         return [

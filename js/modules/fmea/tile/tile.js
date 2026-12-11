@@ -44,13 +44,19 @@ export default createTile({
           ? { high: g('fmeaApHigh'), medium: g('fmeaApMedium'), low: g('fmeaApLow'), none: g('fmeaNotRated') }
           : { critical: g('fmeaCritical'), high: g('fmeaHigh'), medium: g('fmeaMedium'), low: g('fmeaLow'), none: g('fmeaNotRated') };
       },
-      /** Zahl der Risiken je Kategorie. @returns {Record<string, number>} */
+      /** The derived `stats` of the model, null when it threw. @returns {any} */
+      get ratingStats() { const st = /** @type {any} */ (this.stats); return st && !st.error ? st : null; },
+      /**
+       * Number of risks per category, from the derived `stats`; `none` is the rest.
+       * @returns {Record<string, number>}
+       */
       get catCounts() {
-        const r = rating(this.model.method);
-        /** @type {Record<string, number>} */
-        const cats = { critical: 0, high: 0, medium: 0, low: 0, none: 0 };
-        for (const risk of this.model.risks) cats[r.category(risk)]++;
-        return cats;
+        const st = this.ratingStats;
+        const total = this.model.risks.length;
+        if (!st) return { critical: 0, high: 0, medium: 0, low: 0, none: total };
+        const critical = st.critical ?? 0;
+        const rated = critical + st.high + st.medium + st.low;
+        return { critical, high: st.high, medium: st.medium, low: st.low, none: total - rated };
       },
       /** Die Kategorien im Balken. @returns {string[]} */
       get barCats() { return this.isAp ? ['high', 'medium', 'low'] : ['critical', 'high', 'medium', 'low']; },
@@ -62,12 +68,12 @@ export default createTile({
         if (this.isAp) {
           out.push({ label: `${labels.high}: `, value: String(this.catCounts.high), style: `color:${catTextColor('high')}`, modifier: '' });
         } else {
-          const maxRPN = Math.max(0, ...this.model.risks.map((r) => rpn(r)));
+          const maxRPN = this.ratingStats?.max ?? 0;
           out.push({ label: `${g('fmeaMaxRPN')}: `, value: maxRPN ? String(maxRPN) : '—',
             style: `color:${catTextColor(rpnCategory(maxRPN))}`, modifier: '' });
         }
-        const st = /** @type {any} */ (this.stats);
-        const flags = st && !st.error ? (this.isAp ? st.unjustified : st.highSeverity) ?? 0 : 0;
+        const st = this.ratingStats;
+        const flags = st ? (this.isAp ? st.unjustified : st.highSeverity) ?? 0 : 0;
         out.push({
           label: `${g(this.isAp ? 'fmeaUnjustified' : 'fmeaSevere')}: `,
           value: String(flags),

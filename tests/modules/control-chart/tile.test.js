@@ -10,6 +10,7 @@ import { engineRuns, analyze, inputsOf, resultOf } from '../../../js/modules/con
 import { State } from '../../../js/modules/control-chart/domain/model.js';
 import { kpiOf } from '../../../js/modules/control-chart/viewmodel/present.js';
 import { createSource } from '../../../js/core/source-reader.js';
+import { evaluateDerived } from '../../../js/core/derived.js';
 import { sourceColumns } from '../../../js/core/source-columns.js';
 import { readSettings, checkValue } from '../../../js/core/model.js';
 import { Settings } from '../../../js/modules/control-chart/tile/settings.js';
@@ -220,6 +221,22 @@ suite('control-chart Kachel: dieselben Zahlen wie das Modul', () => {
     const n = engineRuns();
     shown(vmOf(LEGACY, sm));
     assertEqual(engineRuns(), n);
+  });
+});
+
+suite('control-chart tile: figures are the derived result', () => {
+  test('chart type, limits and violations equal evaluateDerived(...).result', async () => {
+    await prepare();
+    const sm = stateManagerOf(LEGACY_SHEETS);
+    for (const state of [LEGACY, LEGACY_XBAR]) {
+      const { result } = evaluateDerived(State.fromJSON(state, { repair: true }), createSource(sm), ['result']);
+      const vm = vmOf(state, sm);
+      const p = Object.values(result.subcharts)[0];
+      assertEqual(vm.typeLabel, lookup(UI.en, `tile.typeLabel_${result.chartType}`));
+      assertDeepEqual(vm.stats.map((s) => s.value), [p.cl, p.ucl, p.lcl, p.sigma].map((v) => v.toFixed(4)));
+      assertEqual(vm.violations.value, String(result.signals.length));
+      assertEqual(vm.violations.sub, `dashboard.spcOf`);
+    }
   });
 });
 

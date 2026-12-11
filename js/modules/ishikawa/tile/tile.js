@@ -14,7 +14,6 @@ import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { CAT_KEYS, STATUS_KEYS } from '../domain/constants.js';
 import { effCat } from '../domain/tree.js';
-import { paretoItems } from '../domain/scores.js';
 import { Settings } from './settings.js';
 import { formatNumber } from '../../../core/number-format.js';
 
@@ -80,7 +79,9 @@ export default createTile({
       /** Die topN am höchsten bewerteten Ursachen; Score mit einer Nachkommastelle in der App-Sprache. */
       get top() {
         const byStable = new Map(this.model.rows.map((r) => [r.stableId, r]));
-        return paretoItems(this.model.rows).slice(0, this.settings.topN).map((p) => ({
+        // The derived `paretoItems` of the model (getter of createTile); a throw arrives as `{ error }` and shows no list.
+        const items = Array.isArray(this.paretoItems) ? this.paretoItems : [];
+        return items.slice(0, this.settings.topN).map((p) => ({
           name: byStable.get(p.stableId)?.name || '—',
           score: formatNumber(p.score, ctx.i18n.getLanguage(), { decimals: 1 }),
           style: `color:${p.category ? catColor(p.category) : 'var(--color-text-secondary)'}`,
