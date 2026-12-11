@@ -42,6 +42,9 @@
     },
     "sortAsc": {
       "help": "Ob die Liste aufsteigend oder absteigend sortiert ist."
+    },
+    "statusCounts": {
+      "help": "Die Zahl der Aufgaben je Status, mit den Schlüsseln open (Offen), in-progress (In Bearbeitung), done (Erledigt) und blocked (Blockiert); ein Status ohne Aufgabe zählt 0. Sie wird aus den Aufgaben gezählt, nicht gespeichert, und gilt unabhängig von Filter und Suche; die Kachel zeigt sie als Zähler und Balken."
     }
   },
   "actions": {

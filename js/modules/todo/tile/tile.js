@@ -4,14 +4,15 @@
  * Zahl der Aufgaben je Status, ein Statusbalken und die nächsten fälligen
  * offenen Aufgaben; überfällige rot. Eine Kachel je Instanz
  * (`todo:<instanceId>`). Form: createTile (core/template-tile.js);
- * Einstellungen in settings.js, Markup in resources/tile.html.
+ * Einstellungen in settings.js, Markup in resources/tile.html. The counts
+ * are the model's derived `statusCounts`.
  */
 import { createTile } from '../../../core/template-tile.js';
 import { todayISO, isIsoDate } from '../../../core/local-date.js';
 import { distribution } from '../../../ui/tile-kit.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
-import { STATUSES, statusCounts, nextDueItems, isOverdue } from '../domain/list.js';
+import { STATUSES, nextDueItems, isOverdue } from '../domain/list.js';
 import { Settings } from './settings.js';
 import { localeOf } from '../../../core/locale.js';
 
@@ -35,6 +36,9 @@ function dueLabel(due, lang) {
   return new Date(y, m - 1, d).toLocaleDateString(localeOf(lang), { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
+/** Zero per status; shown when the derived threw. */
+const NO_COUNTS = Object.freeze(Object.fromEntries(STATUSES.map((s) => [s, 0])));
+
 export default createTile({
   descriptor,
   Model: State,
@@ -51,16 +55,21 @@ export default createTile({
       get empty() { return this.model.items.length === 0 ? g('todoEmpty') : null; },
       /** Die gezeigten Status: ohne `done`, außer mit showDone. */
       get shownStatuses() { return STATUSES.filter((s) => this.settings.showDone || s !== 'done'); },
+      /** The derived `statusCounts` of the model; a throw arrives as `{ error }` and counts as zero. */
+      get counts() {
+        const c = this.statusCounts;
+        return c && !c.error ? c : NO_COUNTS;
+      },
       /** Zähler je gezeigtem Status. */
       get summary() {
         if (this.empty) return [];
-        const counts = statusCounts(this.model.items);
+        const counts = this.counts;
         return this.shownStatuses.map((s) => ({ status: s, label: `${this.t(`status_${s}`)}: `, count: String(counts[s]) }));
       },
       /** Balkensegmente je gezeigtem Status. */
       get segments() {
         if (this.empty) return [];
-        const counts = statusCounts(this.model.items);
+        const counts = this.counts;
         return distribution(this.shownStatuses.map((s) => ({ key: s, label: this.t(`status_${s}`), count: counts[s], color: STATUS_COLOR[s] }))).segments;
       },
       /** Die nächsten topN offenen Aufgaben als Anzeigezeilen. */

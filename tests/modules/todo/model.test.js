@@ -11,6 +11,7 @@ import { State } from '../../../js/modules/todo/domain/model.js';
 import { setModelName, setFields } from '../../../js/core/model.js';
 import { loadModel } from '../../../js/core/initial-model.js';
 import { schemaAgentEntry, readSchemaModel } from '../../../js/core/agent/agent-schema.js';
+import { evaluateDerived } from '../../../js/core/derived.js';
 
 setModelName(State, 'todo');
 
@@ -62,6 +63,7 @@ suite('todo Model — Schema und Vorgaben', () => {
     assertDeepEqual(Object.keys(State.schema.view), ['filterStatus', 'filterOwner', 'search', 'sortCol', 'sortAsc']);
     assertEqual(State.schema.version, '1.0');
     assertDeepEqual(Object.keys(State.schema.migrations), ['0→1.0']);
+    assertDeepEqual(Object.keys(State.schema.derived), ['statusCounts']);
   });
   test('Vorgaben: leer, Filter „alle“, Sortierung nach Zieldatum aufsteigend; kein Inhalt', () => {
     const m = new State();
@@ -268,14 +270,28 @@ suite('todo Model — sortBy', () => {
   });
 });
 
+suite('todo Model — statusCounts', () => {
+  test('the number of items per status follows the commands and is not stored', () => {
+    const m = legacy();
+    const counts = () => evaluateDerived(m, /** @type {any} */ (undefined), ['statusCounts']).statusCounts;
+    assertDeepEqual(counts(), { open: 3, 'in-progress': 1, done: 1, blocked: 1 });
+    m.setTodoStatus({ itemId: 't-a', status: 'done' });
+    assertDeepEqual(counts(), { open: 2, 'in-progress': 1, done: 2, blocked: 1 });
+    assertDeepEqual(evaluateDerived(new State(), /** @type {any} */ (undefined)).statusCounts, { open: 0, 'in-progress': 0, done: 0, blocked: 0 });
+    assertEqual('statusCounts' in plain(m.toJSON()), false);
+  });
+});
+
 suite('todo Model — Lesefläche und Agentenkatalog', () => {
   const entry = schemaAgentEntry(State);
   /** @param {object} m @param {object} [options] */
-  const read = (m, options) => readSchemaModel(entry, m, options);
+  const read = (m, options) => readSchemaModel(entry, m, options, evaluateDerived(m, /** @type {any} */ (undefined)));
 
-  test('read() ohne Ansichtsfelder; items ohne Parameter nur als Umfang', () => {
+  test('read() ohne Ansichtsfelder; items ohne Parameter nur als Umfang; statusCounts derived', () => {
     const lean = read(legacy());
-    assertDeepEqual(Object.keys(lean), ['items']);
+    assertDeepEqual(Object.keys(lean), ['items', 'statusCounts']);
+    assertDeepEqual(lean.statusCounts, { open: 3, 'in-progress': 1, done: 1, blocked: 1 });
+    assertEqual(entry.fields.statusCounts.derived, true);
     assertEqual(lean.items.$bulk, true);
     assertEqual(lean.items.rowCount, 6);
     const full = read(legacy(), { fields: ['items'] });
