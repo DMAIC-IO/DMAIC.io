@@ -4,7 +4,9 @@
  * The worker (built to sw.js next to index.html, scope = the deployment
  * directory) makes the app work offline after a reload. Without service
  * worker support — plain http on a non-localhost host, an old browser — the
- * app runs as before; prefetchChunks() still covers the open page.
+ * app runs as before; prefetchChunks() and ModuleResources.prefetch() still
+ * cover the open page: chunks, module templates, styles and texts of the
+ * active language.
  */
 
 const SW_URL = 'sw.js';

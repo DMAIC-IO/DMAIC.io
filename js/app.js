@@ -192,11 +192,16 @@ async function init() {
 
   // App is interactive — remove the pre-JS loading overlay.
   document.getElementById('app-loading')?.remove();
-  // Warm every chunk on idle. Once every link loaded, the app works offline;
-  // data-chunks-prefetched="1" only says all settled (failures included).
-  prefetchChunks();
+  // Warm every chunk on idle, then every module's template, stylesheet and
+  // texts of the active language (ModuleResources.prefetch). Once both
+  // settled, the open page works offline even without a service worker:
+  // data-chunks-prefetched and data-module-resources-prefetched="1" only say
+  // all settled (failures included). The resources wait for the chunks so the
+  // code comes first.
+  void prefetchChunks().then(() => moduleResources.prefetch());
   // Offline after a reload: the worker precaches every runtime file. Until its
-  // install finishes, the prefetch above covers the open page.
+  // install finishes — or where there is no worker (plain http on a foreign
+  // host, an old browser) — the two prefetches above cover the open page.
   registerServiceWorker();
 
   console.log(`Qprovement v${VERSION} ready.`);

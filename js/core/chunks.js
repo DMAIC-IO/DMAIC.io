@@ -115,7 +115,8 @@ const onIdle = (fn) => (typeof requestIdleCallback === 'function'
 /**
  * On idle, append a modulepreload link per manifest chunk. Resolves when
  * every link has loaded or failed and then sets `data-chunks-prefetched="1"`
- * on <html> — the point from which the offline promise holds.
+ * on <html> — from there the code works offline; module templates, styles
+ * and texts follow with ModuleResources.prefetch().
  * @param {{ doc?: Document, schedule?: (fn: () => void) => void }} [opts]
  * @returns {Promise<void>}
  */
