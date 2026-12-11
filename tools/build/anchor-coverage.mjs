@@ -107,7 +107,7 @@ function countFiles(out, id, dir, files, own) {
 }
 
 /** Pages (`js/pages/<id>/<id>.html`) whose captions need an anchor like those of modules. */
-export const ANCHORED_PAGES = ['training'];
+export const ANCHORED_PAGES = ['training', 'settings'];
 
 /**
  * Captions with an anchor on the checked pages. Exemptions live under `pages/<id>`.

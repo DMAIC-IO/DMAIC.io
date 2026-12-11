@@ -12,7 +12,7 @@
     <div class="settings-tab-content" :class="isTab('appearance') ? 'settings-tab-content--active' : ''"
          data-tab-content="appearance" x-show="isTab('appearance')">
       <div class="settings-section">
-        <label class="settings-section__label" x-text="t('language')"></label>
+        <label class="settings-section__label"><span class="context-help-anchor--overlay" data-help-key="settings.help.language" x-text="t('language')"></span></label>
         <div class="lang-toggle" role="group" aria-label="Sprache / Language">
           <button :class="langClass('de')" data-lang="de" aria-label="Deutsch" @click="setLang('de')">DE</button>
           <button :class="langClass('en')" data-lang="en" aria-label="English" @click="setLang('en')">EN</button>
@@ -35,20 +35,20 @@
       <div class="settings-section">
         <label class="settings-section__label">
           <input type="checkbox" id="settings-show-algo-links" x-model="showAlgoLinks" @change="onAlgoLinksToggle()">
-          <span x-text="t('showAlgoLabLinks')"></span>
+          <span class="context-help-anchor--overlay" data-help-key="settings.help.showAlgoLabLinks" x-text="t('showAlgoLabLinks')"></span>
         </label>
       </div>
       <div class="settings-section">
         <label class="settings-section__label">
           <input type="checkbox" id="settings-tips-enabled" x-model="tipsEnabled" @change="onTipsToggle()">
-          <span x-text="t('tipsEnabled')"></span>
+          <span class="context-help-anchor--overlay" data-help-key="settings.help.tipsEnabled" x-text="t('tipsEnabled')"></span>
         </label>
         <button class="btn btn--sm btn--ghost" id="settings-tips-reset" @click="resetTips()" x-text="t('tipsResetDismissed')"></button>
       </div>
       <div class="settings-section">
         <label class="settings-section__label">
           <input type="checkbox" id="settings-glossary-inline-enabled" x-model="glossaryInline" @change="onGlossaryToggle()">
-          <span x-text="t('glossaryInlineLinks')"></span>
+          <span class="context-help-anchor--overlay" data-help-key="settings.help.glossaryInlineLinks" x-text="t('glossaryInlineLinks')"></span>
         </label>
         <p class="settings-hint" x-text="t('glossaryInlineLinksHint')"></p>
       </div>
@@ -56,11 +56,11 @@
         <label class="settings-section__label" x-text="t('exportReminderTitle')"></label>
         <label class="settings-checkbox-row">
           <input type="checkbox" id="settings-export-reminder-enabled" x-model="reminderEnabled" @change="onReminderToggle()">
-          <span x-text="t('exportReminderEnabled')"></span>
+          <span class="context-help-anchor--overlay" data-help-key="settings.help.exportReminderEnabled" x-text="t('exportReminderEnabled')"></span>
         </label>
         <div class="settings-stat-row">
           <div class="settings-stat-field">
-            <label class="settings-stat-field__label" for="settings-export-reminder-minutes" x-text="t('exportReminderMinutesLabel')"></label>
+            <label class="settings-stat-field__label" for="settings-export-reminder-minutes"><span class="context-help-anchor--overlay" data-help-key="settings.help.exportReminderMinutes" x-text="t('exportReminderMinutesLabel')"></span></label>
             <div class="settings-stat-input-group">
               <input type="number" id="settings-export-reminder-minutes" class="field settings-stat-input"
                      min="1" max="1440" step="1" x-model="reminderMinutes" @change="onReminderMinutes()">
@@ -71,7 +71,7 @@
         <p class="settings-hint" x-text="t('exportReminderHint')"></p>
       </div>
       <div class="settings-section" id="settings-agent">
-        <label class="settings-section__label" x-text="agentTitle"></label>
+        <label class="settings-section__label"><span class="context-help-anchor--overlay" data-help-key="settings.help.agent" x-text="agentTitle"></span></label>
         <p class="settings-hint" x-text="agentStatusText()"></p>
         <p class="settings-hint" data-testid="agent-coverage" x-text="agentCoverage"></p>
         <button type="button" class="btn btn--sm btn--ghost" id="settings-agent-revoke"
@@ -85,7 +85,7 @@
     <div class="settings-tab-content" :class="isTab('charts') ? 'settings-tab-content--active' : ''"
          data-tab-content="charts" x-show="isTab('charts')">
       <div class="settings-section">
-        <label class="settings-section__label" x-text="t('chartFontSizes')"></label>
+        <label class="settings-section__label"><span class="context-help-anchor--overlay" data-help-key="settings.help.chartFontSizes" x-text="t('chartFontSizes')"></span></label>
         <template x-for="(f, idx) in fontSliders" :key="f.key">
           <div class="settings-font-row">
             <span class="settings-font-preview" :data-preview="f.key" :style="previewStyle(idx)" x-text="t(fontPreviewKey(f.key))"></span>
@@ -96,7 +96,7 @@
         </template>
       </div>
       <div class="settings-section">
-        <label class="settings-section__label" x-text="t('chartBgColor')"></label>
+        <label class="settings-section__label"><span class="context-help-anchor--overlay" data-help-key="settings.help.chartBgColor" x-text="t('chartBgColor')"></span></label>
         <div class="settings-bg-color-row">
           <button type="button" class="settings-bg-color-swatch" id="settings-bg-color-swatch" :aria-label="t('chartBgColor')"
                :class="bgIsNone() ? 'settings-bg-color-swatch--none' : ''"
@@ -107,11 +107,11 @@
       <div class="settings-section">
         <label class="settings-checkbox-row">
           <input type="checkbox" id="settings-show-legend" x-model="showLegend" @change="onLegendToggle()">
-          <span x-text="t('chartShowLegend')"></span>
+          <span class="context-help-anchor--overlay" data-help-key="settings.help.chartShowLegend" x-text="t('chartShowLegend')"></span>
         </label>
       </div>
       <div class="settings-section">
-        <label class="settings-section__label" x-text="t('chartSeriesColors')"></label>
+        <label class="settings-section__label"><span class="context-help-anchor--overlay" data-help-key="settings.help.chartSeriesColors" x-text="t('chartSeriesColors')"></span></label>
         <div class="settings-color-grid" id="settings-color-grid">
           <template x-for="(c, i) in colors" :key="i">
             <div class="settings-color-item">
@@ -132,7 +132,7 @@
         <label class="settings-section__label" x-text="t('statConfidence')"></label>
         <div class="settings-stat-row">
           <div class="settings-stat-field">
-            <label class="settings-stat-field__label" x-text="t('statConfidenceLevel')"></label>
+            <label class="settings-stat-field__label"><span class="context-help-anchor--overlay" data-help-key="settings.help.confidenceLevel" x-text="t('statConfidenceLevel')"></span></label>
             <div class="settings-stat-input-group">
               <input type="number" id="settings-confidence" class="field settings-stat-input" min="50" max="99.99" x-model="confidence" @input="onConfidence()">
               <span class="settings-stat-unit">%</span>
@@ -140,7 +140,7 @@
           </div>
           <span class="settings-stat-link">&harr;</span>
           <div class="settings-stat-field">
-            <label class="settings-stat-field__label" x-text="t('statAlpha')"></label>
+            <label class="settings-stat-field__label"><span class="context-help-anchor--overlay" data-help-key="settings.help.alpha" x-text="t('statAlpha')"></span></label>
             <div class="settings-stat-input-group">
               <input type="number" id="settings-alpha" class="field settings-stat-input" min="0.01" max="50" x-model="alpha" @input="onAlpha()">
               <span class="settings-stat-unit">%</span>
@@ -152,7 +152,7 @@
         <label class="settings-section__label" x-text="t('statPowerSection')"></label>
         <div class="settings-stat-row">
           <div class="settings-stat-field">
-            <label class="settings-stat-field__label" x-text="t('statPower')"></label>
+            <label class="settings-stat-field__label"><span class="context-help-anchor--overlay" data-help-key="settings.help.power" x-text="t('statPower')"></span></label>
             <div class="settings-stat-input-group">
               <input type="number" id="settings-power" class="field settings-stat-input" min="50" max="99.99" x-model="power" @input="onPower()">
               <span class="settings-stat-unit">%</span>
@@ -160,7 +160,7 @@
           </div>
           <span class="settings-stat-link">&harr;</span>
           <div class="settings-stat-field">
-            <label class="settings-stat-field__label" x-text="t('statBeta')"></label>
+            <label class="settings-stat-field__label"><span class="context-help-anchor--overlay" data-help-key="settings.help.beta" x-text="t('statBeta')"></span></label>
             <div class="settings-stat-input-group">
               <input type="number" id="settings-beta" class="field settings-stat-input" min="0.01" max="50" x-model="beta" @input="onBeta()">
               <span class="settings-stat-unit">%</span>
@@ -176,14 +176,14 @@
         <label class="settings-section__label" x-text="t('fmeaSection')"></label>
         <div class="settings-stat-row">
           <div class="settings-stat-field">
-            <label class="settings-stat-field__label" for="settings-fmea-method" x-text="t('fmeaDefaultMethod')"></label>
+            <label class="settings-stat-field__label" for="settings-fmea-method"><span class="context-help-anchor--overlay" data-help-key="settings.help.fmeaDefaultMethod" x-text="t('fmeaDefaultMethod')"></span></label>
             <select id="settings-fmea-method" class="field" x-model="fmeaDefaultMethod" @change="onFmeaDefaultMethod()">
               <option value="ap" x-text="t('fmeaMethodAp')"></option>
               <option value="rpn" x-text="t('fmeaMethodRpn')"></option>
             </select>
           </div>
           <div class="settings-stat-field">
-            <label class="settings-stat-field__label" for="settings-fmea-type" x-text="t('fmeaDefaultType')"></label>
+            <label class="settings-stat-field__label" for="settings-fmea-type"><span class="context-help-anchor--overlay" data-help-key="settings.help.fmeaDefaultType" x-text="t('fmeaDefaultType')"></span></label>
             <select id="settings-fmea-type" class="field" x-model="fmeaDefaultType" @change="onFmeaDefaultType()">
               <option value="process" x-text="t('fmeaTypeProcess')"></option>
               <option value="design" x-text="t('fmeaTypeDesign')"></option>

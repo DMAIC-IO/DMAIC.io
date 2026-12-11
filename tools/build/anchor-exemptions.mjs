@@ -16,6 +16,12 @@ export const ANCHOR_EXEMPTIONS = {
   'pages/training': [
     { match: ':style="thStyle(col)" x-text="col.label"', reason: 'Nachschlagetabellen der Methodenreiter mit festem Text; keine Kennzahl', count: 1 },
   ],
+  'pages/settings': [
+    { match: "x-text=\"t('exportReminderTitle')\"", reason: 'Gruppenüberschrift über Schalter und Minutenfeld; beide tragen ihren eigenen Anker', count: 1 },
+    { match: "x-text=\"t('statConfidence')\"", reason: 'Gruppenüberschrift mit demselben Wortlaut wie das Feld Konfidenzniveau darunter; Feld und α-Risiko tragen ihren eigenen Anker', count: 1 },
+    { match: "x-text=\"t('statPowerSection')\"", reason: 'Gruppenüberschrift über Power und β-Risiko; beide tragen ihren eigenen Anker', count: 1 },
+    { match: "x-text=\"t('fmeaSection')\"", reason: 'Gruppenüberschrift über Bewertungsmethode und FMEA-Art; beide tragen ihren eigenen Anker', count: 1 },
+  ],
   'project-charter': [
     { match: ':aria-label="t(\'reorder\')">#</th>', reason: 'Spaltenkopf der laufenden Nummer, nur das Zeichen #; kein eigenes Feld', count: 1 },
   ],
