@@ -12,6 +12,19 @@
  *
  * @type {Record<string, Array<{ match: string, reason: string, count?: number }>>}
  */
+/*
+ * Reasons for KPI sub lines (`.dmike-kpi-sub`) without an anchor of their own, rule R6 in
+ * the context help (KPI sub lines): a sub line that only places the card's figure needs no second „?“.
+ */
+/** Grenzwert und Urteil der Kachelzahl. */
+const SUB_VERDICT = 'Unterzeile mit Grenzwert und Urteil der Kachelzahl; beide nennt der Satz am Kachelnamen';
+/** Eine Anzahl mit ihrem Nomen. */
+const SUB_COUNT = 'Unterzeile mit einer Anzahl samt Nomen, auf der die Kachelzahl beruht; sie erklärt sich selbst';
+/** Bezugsgröße einer Prozentzahl. */
+const SUB_BASIS = 'Unterzeile mit der Bezugsgröße der Prozentzahl; der Satz am Kachelnamen nennt sie';
+/** Eine Angabe ohne eigenen Satz, die der Satz am Kachelnamen ausdrücklich nennt. */
+const SUB_NAMED = 'Unterzeile ohne eigenen Satz; der Satz am Kachelnamen nennt sie ausdrücklich';
+
 export const ANCHOR_EXEMPTIONS = {
   'pages/training': [
     { match: ':style="thStyle(col)" x-text="col.label"', reason: 'Nachschlagetabellen der Methodenreiter mit festem Text; keine Kennzahl', count: 1 },
@@ -59,21 +72,28 @@ export const ANCHOR_EXEMPTIONS = {
     { match: 'mosaic-module__stats-color', reason: 'Kopf je Gruppe (Name aus den Daten); die Tabelle ist an der Ecke (Kategorien) und am Summenkopf (Summen) verankert', count: 1 },
   ],
   'attribute-control-chart': [
+    { match: 'class="dmike-kpi-sub" x-text="centerFor"', reason: SUB_NAMED, count: 1 },
+    { match: 'class="dmike-kpi-sub" x-text="validText"', reason: SUB_COUNT, count: 1 },
     { match: ':data-rule="rule.id"', reason: 'je Regel ein Kästchen; der Satz zur Regelauswahl steht am Abschnittstitel', count: 1 },
   ],
   fmea: [
     { match: 'fmea__rating-label', reason: 'Gruppenüberschrift über S, O und D; jede Stufe trägt ihren eigenen Anker, die Abzeichen den Satz zu riskRatings', count: 1 },
   ],
   'control-chart': [
+    { match: 'class="dmike-kpi-sub" x-text="kpi.ofText"', reason: SUB_COUNT, count: 1 },
     { match: ':data-rule="rule.id"', reason: 'je Regel ein Kästchen; der Satz zur Regelauswahl steht am Abschnittstitel', count: 1 },
   ],
   'transformed-imr-chart': [
+    { match: 'class="dmike-kpi-sub" x-text="t(\'boxCoxLabel\')"', reason: SUB_NAMED, count: 1 },
+    { match: 'class="dmike-kpi-sub" x-text="kpi.signalsSub"', reason: SUB_COUNT, count: 1 },
     { match: "t('thLimit')", reason: 'Spalte der Zeilennamen UCL, CL, LCL; die Sätze stehen an den beiden Wertspalten', count: 1 },
   ],
   'glm-regression': [
     { match: ":name=\"fieldId('method')\"", reason: 'Wahlmöglichkeit der Verfahrensgruppe; der Satz steht am Abschnittstitel Verfahren', count: 4 },
   ],
   'msa-typ4': [
+    { match: 'class="dmike-kpi-sub" x-text="kpiAiag.verdict"', reason: SUB_VERDICT, count: 1 },
+    { match: 'class="dmike-kpi-sub" x-text="kpiVda.verdict"', reason: SUB_VERDICT, count: 1 },
     { match: 'class="msa-typ4__choice"', reason: 'Wahlmöglichkeit einer Gruppe; der Satz steht am Gruppentitel', count: 4 },
   ],
   'msa-typ6': [
@@ -82,6 +102,8 @@ export const ANCHOR_EXEMPTIONS = {
     { match: "t('violations.description')", reason: 'Klartext der Regeln derselben Zeile; der Satz steht an der Spalte Regeln', count: 1 },
   ],
   'msa-typ5': [
+    { match: 'class="dmike-kpi-sub" x-text="overallBetweenSub"', reason: 'Unterzeile mit Zähler und Nenner des Anteils der Kachel; sie erklärt sich selbst', count: 1 },
+    { match: 'class="dmike-kpi-sub" x-text="overallVsRefSub"', reason: 'Unterzeile mit Zähler und Nenner des Anteils der Kachel; sie erklärt sich selbst', count: 1 },
     { match: 'class="msa-typ5__choice"', reason: 'Wahlmöglichkeit einer Gruppe; der Satz steht am Gruppentitel', count: 5 },
     { match: "t('table.verdict')", reason: 'Ampel aus κ nach den Richtwerten derselben Zeile, kein eigener Wert; der Satz steht an der κ-Spalte', count: 2 },
     { match: '<th x-text="a">', reason: 'eine Spalte je Prüfer, Kopf ist der Prüfername (Daten, keine Beschriftung)', count: 1 },
@@ -157,5 +179,37 @@ export const ANCHOR_EXEMPTIONS = {
     { match: "t('mainEffects')", reason: 'Kopf der VIF-Tabelle, deren Überschrift an der VIF-Bewertung verankert ist', count: 1 },
     { match: "t('interactions')", reason: 'Kopf der VIF-Tabelle, deren Überschrift an der VIF-Bewertung verankert ist', count: 1 },
     { match: '<th>VIF</th>', reason: 'Wertspalte der VIF-Tabelle, deren Überschrift an der VIF-Bewertung verankert ist', count: 2 },
+  ],
+  'gage-run-chart': [
+    { match: 'class="dmike-kpi-sub" x-text="kpi.partsText"', reason: SUB_COUNT, count: 1 },
+    { match: 'class="dmike-kpi-sub" x-text="kpi.rowsText"', reason: SUB_COUNT, count: 1 },
+    { match: 'class="dmike-kpi-sub" x-text="kpi.refSubText"', reason: SUB_NAMED, count: 1 },
+  ],
+  'msa-typ1': [
+    { match: '<span x-text="thresholdPass"></span> · ', reason: SUB_VERDICT, count: 2 },
+  ],
+  'msa-typ2': [
+    { match: 'class="dmike-kpi-sub" x-text="grrKpiSub(', reason: 'Unterzeile mit Grenzwert und Urteil der Kachelzahl, beim anderen Bezug nur mit dessen Namen; der Satz am Kachelnamen nennt beides', count: 2 },
+    { match: 'class="dmike-kpi-sub" x-text="ndcSub"', reason: SUB_VERDICT, count: 1 },
+    { match: 'class="dmike-kpi-sub" x-text="t(\'ofStudyVar\')"', reason: SUB_BASIS, count: 2 },
+  ],
+  'multi-vari': [
+    { match: 'class="dmike-kpi-sub" x-text="statFactorsText"', reason: SUB_COUNT, count: 1 },
+    { match: 'class="dmike-kpi-sub" x-text="statSpanText"', reason: SUB_NAMED, count: 1 },
+    { match: 'class="dmike-kpi-sub" x-text="vc.largestLabel"', reason: SUB_NAMED, count: 1 },
+  ],
+  'multivariate-control-chart': [
+    { match: 'class="dmike-kpi-sub" x-text="kpi.ofText"', reason: SUB_COUNT, count: 1 },
+  ],
+  'rare-event-chart': [
+    { match: 'class="dmike-kpi-sub" x-text="kpi.ofText"', reason: SUB_COUNT, count: 1 },
+  ],
+  'short-run-chart': [
+    { match: 'class="dmike-kpi-sub" x-text="kpi.totalText"', reason: SUB_COUNT, count: 1 },
+    { match: 'class="dmike-kpi-sub" x-text="kpi.uclMrText"', reason: SUB_NAMED, count: 1 },
+    { match: 'class="dmike-kpi-sub" x-text="kpi.ofText"', reason: SUB_COUNT, count: 1 },
+  ],
+  'time-weighted-chart': [
+    { match: 'class="dmike-kpi-sub" x-text="kpi.ofText"', reason: SUB_COUNT, count: 2 },
   ],
 };

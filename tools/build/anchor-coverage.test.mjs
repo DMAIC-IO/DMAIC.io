@@ -52,6 +52,21 @@ test('scanCaptions: KPI-Beschriftung mit Anker im Inhalt zählt als verankert', 
   ]);
 });
 
+test('scanCaptions: a KPI sub line counts as its own caption, with or without anchor', async () => {
+  const html = `
+    <div class="dmike-kpi-sub" data-help-key="modules.foo.types.Result.sigma" x-text="kpi.sigmaText"></div>
+    <div class="dmike-kpi-sub" x-text="kpi.ofText"></div>
+    <div class="dmike-kpi-sub"><span x-text="t('threshold')"></span>: ≥ 1,33</div>
+    <div class="dmike-kpi-sub"></div>`;
+  assert.deepEqual(scanCaptions(html).map(c => [c.kind, c.anchored]), [
+    ['kpi-sub', true], ['kpi-sub', false], ['kpi-sub', false],
+  ]);
+});
+
+test('scanCaptions: dmike-kpi-subtitle or similar classes are not KPI sub lines', async () => {
+  assert.deepEqual(scanCaptions('<div class="dmike-kpi-subtitle">X</div>'), []);
+});
+
 test('scanCaptions: ein Label, das nur sein Kontrollkästchen umschließt und keinen Text hat, zählt nicht', async () => {
   assert.deepEqual(scanCaptions('<label><input type="checkbox"></label>'), []);
 });

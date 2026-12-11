@@ -185,6 +185,21 @@ suite('process-capability: Viewmodel im Browser', () => {
     assertTrue(!!h.container.querySelector('[data-ref="kpi-main"] [data-kpi="cpk"]'), 'Cpk-Kachel fehlt');
   });
 
+  test('KPI sub lines: the confidence interval anchors its own sentence, other sub lines carry none', async () => {
+    const h = await mount(stored());
+    const vm = h.vm();
+    const subHelp = Object.fromEntries([...vm.mainKpis, ...vm.perfKpis].map((k) => [k.key, k.subHelp]));
+    assertEqual(subHelp.cp, 'modules.process-capability.types.Result.CpCI');
+    assertEqual(subHelp.cpk, 'modules.process-capability.types.Result.CpkCI');
+    assertEqual(subHelp.pp, 'modules.process-capability.types.Result.PpCI');
+    assertEqual(subHelp.ppk, 'modules.process-capability.types.Result.PpkCI');
+    assertEqual(subHelp.cpl, '');
+    assertEqual(subHelp.ppm, '');
+    assertEqual(subHelp.sigma, '');
+    const sub = h.container.querySelector('[data-kpi="cpk"] .dmike-kpi-sub');
+    assertEqual(sub?.getAttribute('data-help-key'), 'modules.process-capability.types.Result.CpkCI');
+  });
+
   test('Konfidenzniveau steht ungerundet an den Intervallen', async () => {
     const h = await mount(stored());
     h.vm().model.params.confidence = 99.9;

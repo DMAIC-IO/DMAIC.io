@@ -24,17 +24,17 @@
           <div class="dmike-kpi">
             <div class="dmike-kpi-value" x-text="kpi.medianText"></div>
             <div class="dmike-kpi-label" data-help-key="modules.run-chart.types.Result.median" x-text="t('statMedian')"></div>
-            <div class="dmike-kpi-sub" x-text="kpi.nText"></div>
+            <div class="dmike-kpi-sub" data-help-key="modules.run-chart.types.Result.n" x-text="kpi.nText"></div>
           </div>
           <div class="dmike-kpi">
             <div class="dmike-kpi-value" x-text="kpi.runsAbout"></div>
             <div class="dmike-kpi-label" data-help-key="modules.run-chart.types.Result.runsAboutMedian" x-text="t('statRunsAbout')"></div>
-            <div class="dmike-kpi-sub" x-text="kpi.runsUpDownText"></div>
+            <div class="dmike-kpi-sub" data-help-key="modules.run-chart.types.Result.runsUpDown" x-text="kpi.runsUpDownText"></div>
           </div>
           <div class="dmike-kpi" :class="kpi.flaggedClass">
             <div class="dmike-kpi-value" x-text="kpi.flagged"></div>
             <div class="dmike-kpi-label" data-help-key="modules.run-chart.types.Result.flagged" x-text="t('statFlagged')"></div>
-            <div class="dmike-kpi-sub" x-text="kpi.alphaText"></div>
+            <div class="dmike-kpi-sub" data-help-key="modules.run-chart.fields.alpha.help" x-text="kpi.alphaText"></div>
           </div>
         </div>
       </template>

@@ -34,7 +34,9 @@ const KPI_CLASS = { pass: 'dmike-kpi--good', warn: 'dmike-kpi--warn', fail: 'dmi
 const keyOf = (ref) => (ref ? `${ref.instanceId}|${ref.sheetId ?? ''}|${ref.columnId}` : '');
 
 /**
- * @typedef {{ key: string, help: string, mod?: string, label: string, value: string, sub: string }} Kpi
+ * @typedef {{ key: string, help: string, mod?: string, label: string, value: string, sub: string, subHelp: string }} Kpi
+ *   `subHelp`: help key of the sub line — the confidence interval's sentence where the line shows one,
+ *   else '' (verdict, formula and the PPM/Z.bench parts are named by the card's sentence; rule R6).
  * @typedef {{ label: string, help: string, value: string }} StatCol
  * @typedef {{ key: string, label: string, below: string, above: string, total: string }} PpmRow
  */
@@ -182,17 +184,19 @@ export default createModule({
         const cells = [];
         if (r.Cp != null) {
           cells.push({ key: 'cp', help: `${HELP}Result.Cp`, mod: KPI_CLASS[r.cpStatus ?? ''] || '',
-            label: `Cp (${this.t('potential')})`, value: fmt(r.Cp), sub: this._verdictSub(r.cpStatus, r.CpCI) });
+            label: `Cp (${this.t('potential')})`, value: fmt(r.Cp), sub: this._verdictSub(r.cpStatus, r.CpCI),
+            subHelp: r.CpCI ? `${HELP}Result.CpCI` : '' });
         }
         cells.push({ key: 'cpk', help: `${HELP}Result.Cpk`, mod: KPI_CLASS[r.cpkStatus] || '',
-          label: `Cpk (${this.t('actual')})`, value: fmt(r.Cpk), sub: this._verdictSub(r.cpkStatus, r.CpkCI) });
+          label: `Cpk (${this.t('actual')})`, value: fmt(r.Cpk), sub: this._verdictSub(r.cpkStatus, r.CpkCI),
+          subHelp: r.CpkCI ? `${HELP}Result.CpkCI` : '' });
         if (r.CPL != null) {
           cells.push({ key: 'cpl', help: `${HELP}Result.CPL`, mod: '',
-            label: `CPL (${this.t('lower')})`, value: fmt(r.CPL), sub: `(x̄ − LSL) / 3 ${this.t('sigmaWithinSym')}` });
+            label: `CPL (${this.t('lower')})`, value: fmt(r.CPL), sub: `(x̄ − LSL) / 3 ${this.t('sigmaWithinSym')}`, subHelp: '' });
         }
         if (r.CPU != null) {
           cells.push({ key: 'cpu', help: `${HELP}Result.CPU`, mod: '',
-            label: `CPU (${this.t('upper')})`, value: fmt(r.CPU), sub: `(USL − x̄) / 3 ${this.t('sigmaWithinSym')}` });
+            label: `CPU (${this.t('upper')})`, value: fmt(r.CPU), sub: `(USL − x̄) / 3 ${this.t('sigmaWithinSym')}`, subHelp: '' });
         }
         return cells;
       },
@@ -205,18 +209,22 @@ export default createModule({
         const cells = [];
         if (r.Pp != null) {
           cells.push({ key: 'pp', help: `${HELP}Result.Pp`, label: `Pp (${this.t('overallPotential')})`,
-            value: fmt(r.Pp), sub: `${this.t('longTerm')}${r.PpCI ? ` · ${this.ciLabel(r.PpCI)}` : ''}` });
+            value: fmt(r.Pp), sub: `${this.t('longTerm')}${r.PpCI ? ` · ${this.ciLabel(r.PpCI)}` : ''}`,
+            subHelp: r.PpCI ? `${HELP}Result.PpCI` : '' });
         }
         if (r.Ppk != null) {
           cells.push({ key: 'ppk', help: `${HELP}Result.Ppk`, label: `Ppk (${this.t('overallActual')})`,
-            value: fmt(r.Ppk), sub: `${this.t('longTerm')}${r.PpkCI ? ` · ${this.ciLabel(r.PpkCI)}` : ''}` });
+            value: fmt(r.Ppk), sub: `${this.t('longTerm')}${r.PpkCI ? ` · ${this.ciLabel(r.PpkCI)}` : ''}`,
+            subHelp: r.PpkCI ? `${HELP}Result.PpkCI` : '' });
         }
         cells.push({ key: 'ppm', help: `${HELP}Result.ppmTotal`, label: `PPM (${this.t('defective')})`,
           value: fmt(r.ppmTotal ?? NaN),
-          sub: `${this.t('perMillion')} · ${this.t('ppmObservedShort')} ${fmt(r.ppmObservedTotal ?? NaN, 0)} · ${this.t('ppmWithinShort')} ${fmt(r.ppmWithinTotal ?? NaN, 0)}` });
+          sub: `${this.t('perMillion')} · ${this.t('ppmObservedShort')} ${fmt(r.ppmObservedTotal ?? NaN, 0)} · ${this.t('ppmWithinShort')} ${fmt(r.ppmWithinTotal ?? NaN, 0)}`,
+          subHelp: '' });
         cells.push({ key: 'sigma', help: `${HELP}Result.sigmaLevel`, label: this.t('sigmaLevel'),
           value: `${fmtZ(r.sigmaLevel ?? NaN)}σ`,
-          sub: `${this.t('zBenchOverall')} ${fmtZ(r.zBenchOverall ?? NaN, 2)} · ${this.t('sixSigmaConvention')} ${fmtZ(r.sigmaLevelShifted ?? NaN, 2)}` });
+          sub: `${this.t('zBenchOverall')} ${fmtZ(r.zBenchOverall ?? NaN, 2)} · ${this.t('sixSigmaConvention')} ${fmtZ(r.sigmaLevelShifted ?? NaN, 2)}`,
+          subHelp: '' });
         return cells;
       },
 

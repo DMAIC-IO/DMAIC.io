@@ -2,9 +2,12 @@
  * Abdeckungszahl „Beschriftungen mit Anker“.
  *
  * Zählt in den Vorlagen der freigegebenen Module (`*.html` im Modulordner und unter `resources/`) jede sichtbare Beschriftung
- * — `<label>`, `.dmike-kpi-label`, `<th>` — und prüft, ob sie ein
+ * — `<label>`, `.dmike-kpi-label`, `.dmike-kpi-sub`, `<th>` — und prüft, ob sie ein
  * Fragezeichen bekommt (`data-help-key` bzw. `:data-help-key` am Element
- * oder darin; bei `<th>` nur darin). `agent:report` gibt die Zeile aus; hart prüft sie der
+ * oder darin; bei `<th>` nur darin). A KPI sub line counts on its own: it
+ * either names a figure with its own sentence (anchor) or only qualifies the
+ * card's figure (exemption with reason) — context-help rule R6 (KPI sub lines).
+ * `agent:report` gibt die Zeile aus; hart prüft sie der
  * Test im echten Baum in `anchor-coverage.test.mjs` (keine Lücke, keine
  * Ausnahme ohne oder mit falscher Trefferzahl).
  *
@@ -21,8 +24,8 @@ const PAIRED = [
   ['label', /<label\b([^>]*)>([\s\S]*?)<\/label>/g],
   ['th', /<th\b([^>]*)>([\s\S]*?)<\/th>/g],
 ];
-/** KPI-Beschriftung bis zu ihrem schließenden Tag (gleicher Tagname, nicht verschachtelt). */
-const KPI = /<([a-z][\w-]*)\b([^>]*\bclass="[^"]*\bdmike-kpi-label\b[^"]*"[^>]*)>([\s\S]*?)<\/\1>/g;
+/** KPI caption or KPI sub line up to its closing tag (same tag name, not nested); group 2 is the class. */
+const KPI = /<([a-z][\w-]*)\b([^>]*\bclass="[^"]*\b(dmike-kpi-(?:label|sub))(?=[\s"])[^"]*"[^>]*)>([\s\S]*?)<\/\1>/g;
 const SNIPPET_MAX = 120;
 
 /** Hat das Element sichtbaren Text — wörtlich oder per `x-text`? */
@@ -48,9 +51,10 @@ function lineAt(html, index) {
 }
 
 /**
- * Alle zählbaren Beschriftungen einer Vorlage, in der Reihenfolge Label, Kopfzelle, KPI.
+ * Alle zählbaren Beschriftungen einer Vorlage, in der Reihenfolge Label, Kopfzelle, KPI
+ * (caption and sub line in document order).
  * @param {string} html
- * @returns {Array<{ kind: 'label'|'kpi'|'th', snippet: string, line: number, anchored: boolean }>}
+ * @returns {Array<{ kind: 'label'|'kpi'|'kpi-sub'|'th', snippet: string, line: number, anchored: boolean }>}
  *   `snippet` ist das Element mit Inhalt (zusammengezogen, gekappt), `line` die Zeile seines öffnenden Tags.
  */
 export function scanCaptions(html) {
@@ -69,9 +73,11 @@ export function scanCaptions(html) {
     }
   }
   for (const m of html.matchAll(KPI)) {
-    const [, tag, attrs, inner] = m;
+    const [, tag, attrs, cls, inner] = m;
+    const kind = cls === 'dmike-kpi-sub' ? 'kpi-sub' : 'kpi';
+    if (kind === 'kpi-sub' && !hasCaption(attrs, inner)) continue;
     out.push({
-      kind: 'kpi', snippet: snippetOf(tag, attrs, inner), line: lineAt(html, m.index),
+      kind, snippet: snippetOf(tag, attrs, inner), line: lineAt(html, m.index),
       anchored: HELP_ATTR.test(attrs) || HELP_ATTR.test(inner),
     });
   }

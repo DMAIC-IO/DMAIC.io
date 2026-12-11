@@ -94,12 +94,12 @@
           <div class="dmike-kpi">
             <div class="dmike-kpi-value" x-text="kpi.cl"></div>
             <div class="dmike-kpi-label" data-help-key="modules.control-chart.types.SubchartLimits.cl"><span x-text="t('statCL')"></span><template x-if="kpi.stageHint"><span class="field-hint" x-text="kpi.stageHint"></span></template></div>
-            <div class="dmike-kpi-sub" x-text="kpi.sigmaText"></div>
+            <div class="dmike-kpi-sub" data-help-key="modules.control-chart.types.SubchartLimits.sigma" x-text="kpi.sigmaText"></div>
           </div>
           <div class="dmike-kpi">
             <div class="dmike-kpi-value" x-text="kpi.ucl"></div>
             <div class="dmike-kpi-label" data-help-key="modules.control-chart.types.SubchartLimits.ucl"><span x-text="t('statLimits')"></span></div>
-            <div class="dmike-kpi-sub" x-text="kpi.lcl"></div>
+            <div class="dmike-kpi-sub" data-help-key="modules.control-chart.types.SubchartLimits.lcl" x-text="kpi.lcl"></div>
           </div>
           <div class="dmike-kpi" :class="kpi.violationsClass">
             <div class="dmike-kpi-value" x-text="kpi.violations"></div>
@@ -110,7 +110,7 @@
             <div class="dmike-kpi" :class="kpi.cpkClass">
               <div class="dmike-kpi-value" x-text="kpi.cpk"></div>
               <div class="dmike-kpi-label" data-help-key="modules.control-chart.types.Capability.cpk"><span x-text="t('statCpk')"></span></div>
-              <div class="dmike-kpi-sub" x-text="kpi.cpText"></div>
+              <div class="dmike-kpi-sub" data-help-key="modules.control-chart.types.Capability.cp" x-text="kpi.cpText"></div>
             </div>
           </template>
         </div>
