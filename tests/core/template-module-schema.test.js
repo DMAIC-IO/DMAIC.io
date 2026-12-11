@@ -9,6 +9,9 @@ import { createModule } from '../../js/core/template-module.js';
 import { runUiCommand } from '../../js/core/command-directives.js';
 import { defineModel, command, text, number, oneOf, index, list, record, boolean, columnRef } from '../../js/core/model.js';
 
+/** A Model of its own per module: `createModule` names the Model after the module id. */
+const own = (M) => class extends M {};
+
 const COLS = ['a', 'b'];
 const Board = defineModel({
   fields: { title: text(), columns: record(COLS, list(text())) },
@@ -23,7 +26,7 @@ const Board = defineModel({
 });
 
 const ID = 'schema-test';
-const TPL_KEY = `js/modules/${ID}/${ID}.html`;
+const TPL_KEY = `js/modules/${ID}/resources/view.html`;
 
 function ensureTemplate() {
   if (!Alpine.version) Alpine.start();
@@ -41,9 +44,8 @@ const templateData = () => ({
 
 function makeModule() {
   return createModule({
-    config: { id: ID, engine: 'alpine', phase: 'define',
-      templateUrl: new URL(TPL_KEY, document.baseURI).href },
-    Model: Board,
+    descriptor: { id: ID, phase: 'define' },
+    Model: own(Board),
     commands: {
       label: command({ params: { upper: boolean() }, returns: text(),
         run({ upper }) { return upper ? this.model.title.toUpperCase() : this.model.title; } }),
@@ -150,12 +152,12 @@ suite('createModule mit Schema-Model', () => {
   });
 
   test('Model- und Viewmodel-Kommando mit demselben Namen wirft', () => {
-    assertThrows(() => createModule({ config: { id: 'x-clash', engine: 'alpine' }, Model: Board,
+    assertThrows(() => createModule({ descriptor: { id: 'x-clash' }, Model: own(Board),
       commands: { moveItem: command({ run() {} }) }, data: () => ({}) }), /command moveItem is both a model and a viewmodel command/);
   });
 
   test('commands ohne Schema-Model wirft', () => {
-    assertThrows(() => createModule({ config: { id: 'x-legacy', engine: 'alpine' }, Model: class {},
+    assertThrows(() => createModule({ descriptor: { id: 'x-legacy' }, Model: class {},
       commands: { a: command({ run() {} }) }, data: () => ({}) }), /commands need a defineModel Model/);
   });
 
@@ -175,8 +177,8 @@ function sourcedModule({ answer }) {
   const store = { phases: { data: [] } };
   const states = {};
   const mod = createModule({
-    config: { id: 'schema-sourced', engine: 'alpine', phase: 'analyze' },
-    Model: Sourced,
+    descriptor: { id: 'schema-sourced', phase: 'analyze' },
+    Model: own(Sourced),
     data: () => ({}),
     beforeLoadExample(data) {
       log.hook.push('called');
@@ -270,8 +272,8 @@ function hookModule(hook) {
   const log = { notes: [], warns: 0 };
   const Plain = defineModel({ fields: { title: text() } });
   const mod = createModule({
-    config: { id: 'schema-hook', engine: 'alpine', phase: 'analyze' },
-    Model: Plain,
+    descriptor: { id: 'schema-hook', phase: 'analyze' },
+    Model: own(Plain),
     data: () => ({}),
     beforeLoadExample: hook,
   });
@@ -331,8 +333,8 @@ function fromExampleModule(fromExample, ModelClass = Sourced) {
   const store = { phases: { data: [] } };
   const states = {};
   const mod = createModule({
-    config: { id: 'schema-from-example', engine: 'alpine', phase: 'analyze' },
-    Model: ModelClass,
+    descriptor: { id: 'schema-from-example', phase: 'analyze' },
+    Model: own(ModelClass),
     data: () => ({}),
     fromExample,
   });
@@ -427,8 +429,8 @@ suite('createModule: fromExample', () => {
 
   test('fromExample und beforeLoadExample schließen sich aus', () => {
     assertThrows(() => createModule({
-      config: { id: 'schema-both', engine: 'alpine', phase: 'analyze' },
-      Model: Sourced, data: () => ({}), fromExample: (d) => d, beforeLoadExample: (d) => d,
+      descriptor: { id: 'schema-both', phase: 'analyze' },
+      Model: own(Sourced), data: () => ({}), fromExample: (d) => d, beforeLoadExample: (d) => d,
     }), /createModule\(schema-both\): fromExample and beforeLoadExample are exclusive/);
   });
 });
@@ -460,7 +462,7 @@ function ctxContext(persisted) {
 suite('createModule: fehlende Felder bekommen die Vorgabe des Projektkontexts', () => {
   test('setState ohne alpha speichert 0,1 bei Konfidenzniveau 90', () => {
     const persisted = [];
-    const mod = createModule({ config: { id: 'schema-ctx', engine: 'alpine', phase: 'define' }, Model: Ctx, data: () => ({}) });
+    const mod = createModule({ descriptor: { id: 'schema-ctx', phase: 'define' }, Model: own(Ctx), data: () => ({}) });
     mod._context = ctxContext(persisted);
     mod.setState({ title: 'neu' });
     assertEqual(persisted.at(-1).alpha, 0.1);
@@ -471,8 +473,7 @@ suite('createModule: fehlende Felder bekommen die Vorgabe des Projektkontexts', 
     ensureTemplate();
     while (mounted.length) mounted.pop().remove();
     const persisted = [];
-    const mod = createModule({ config: { id: ID, engine: 'alpine', phase: 'define',
-      templateUrl: new URL(TPL_KEY, document.baseURI).href }, Model: Ctx, data: templateData });
+    const mod = createModule({ descriptor: { id: ID, phase: 'define' }, Model: own(Ctx), data: templateData });
     const container = document.createElement('div');
     document.body.append(container);
     mounted.push(container);
@@ -499,8 +500,7 @@ async function mountStateful(Model, saved, events = []) {
   ensureTemplate();
   while (mounted.length) mounted.pop().remove();
   const states = { 'ctx-1': saved };
-  const mod = createModule({ config: { id: ID, engine: 'alpine', phase: 'define',
-    templateUrl: new URL(TPL_KEY, document.baseURI).href }, Model, data: templateData });
+  const mod = createModule({ descriptor: { id: ID, phase: 'define' }, Model: own(Model), data: templateData });
   const container = document.createElement('div');
   document.body.append(container);
   mounted.push(container);
@@ -515,7 +515,7 @@ async function mountStateful(Model, saved, events = []) {
 suite('createModule: two instances of one module', () => {
   test('each returns its own state, also after loadExample', async () => {
     // Like ModuleRegistry.instantiate: an instance is a copy of the module object.
-    const base = createModule({ config: { id: 'schema-two', engine: 'alpine', phase: 'define' }, Model: Ctx, data: () => ({}) });
+    const base = createModule({ descriptor: { id: 'schema-two', phase: 'define' }, Model: own(Ctx), data: () => ({}) });
     const [a, b] = ['a', 'b'].map((id) => {
       const inst = { ...base };
       inst._context = { ...ctxContext([]), instanceId: id };

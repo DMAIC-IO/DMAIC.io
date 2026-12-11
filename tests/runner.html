@@ -103,6 +103,13 @@
 
 <script type="module">
   import { runAll, suite, test } from './test-utils.js';
+  import Alpine from '@alpinejs/csp';
+  import { provideAlpine } from '../js/core/alpine-instance.js';
+  // Like app.js: the reader counters become reactive and the reader hooks are set.
+  import '../js/core/source.js';
+
+  // Like app.js: module definitions stay Alpine-free, their mounts read Alpine from here.
+  provideAlpine(Alpine);
 
   // Auto-import all test files
   const testFiles = [

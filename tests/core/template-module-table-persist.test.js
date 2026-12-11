@@ -8,6 +8,9 @@ import { defineModel, table, number, command, markTableChanged, schemaHasTable, 
 import { TableData } from '../../js/core/table-data.js';
 import { Workspace } from '../../js/ui/workspace.js';
 
+/** A Model of its own per module: `createModule` names the Model after the module id. */
+const own = (M) => class extends M {};
+
 const Doc = defineModel({
   fields: { data: table(), n: number({ default: 0 }) },
   commands: {
@@ -25,7 +28,7 @@ const flush = async () => { await wait(0); await wait(0); };
 async function mount({ project } = {}) {
   if (!Alpine.version) Alpine.start();
   const id = `tbl-persist-${++seq}`;
-  const key = `js/modules/${id}/${id}.html`;
+  const key = `js/modules/${id}/resources/view.html`;
   const tpl = document.createElement('template');
   tpl.setAttribute('data-tpl', key);
   tpl.innerHTML = `<div x-data="${id.replace(/-(\w)/g, (_, c) => c.toUpperCase())}"><input class="n" x-model="model.n"></div>`;
@@ -49,8 +52,8 @@ async function mount({ project } = {}) {
     language: 'de',
   };
   const mod = createModule({
-    config: { id, engine: 'alpine', phase: 'define', templateUrl: new URL(key, document.baseURI).href },
-    Model: Doc,
+    descriptor: { id, phase: 'define' },
+    Model: own(Doc),
     view: () => ({}),
   });
   const container = document.createElement('div');
@@ -161,8 +164,8 @@ suite('createModule table() — entprelltes Speichern', () => {
 
   test('history: true mit table() im Schema wird abgelehnt, mode inverse nicht', () => {
     const mk = (history) => createModule({
-      config: { id: 'tbl-hist', engine: 'alpine', phase: 'define', templateUrl: 'x.html' },
-      Model: Doc, view() { return {}; }, history,
+      descriptor: { id: 'tbl-hist', phase: 'define' },
+      Model: own(Doc), view() { return {}; }, history,
     });
     let err = null;
     try { mk(true); } catch (e) { err = e; }

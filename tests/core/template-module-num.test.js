@@ -11,7 +11,7 @@ import { defineModel, number } from '../../js/core/model.js';
 const Doc = defineModel({ fields: { v: number() } });
 
 const ID = 'num-test';
-const TPL_KEY = `js/modules/${ID}/${ID}.html`;
+const TPL_KEY = `js/modules/${ID}/resources/view.html`;
 const flush = () => new Promise(r => setTimeout(r, 0));
 
 function ensureTemplate() {
@@ -40,7 +40,7 @@ suite('template-module: num()', () => {
       get language() { return lang; },
     };
     const mod = createModule({
-      config: { id: ID, engine: 'alpine', phase: 'define', templateUrl: new URL(TPL_KEY, document.baseURI).href },
+      descriptor: { id: ID, phase: 'define' },
       Model: Doc,
       view: () => ({}),
     });

@@ -7,12 +7,15 @@ import Alpine from '../../vendor/alpinejs/csp.js';
 import { createModule } from '../../js/core/template-module.js';
 import { defineModel, text } from '../../js/core/model.js';
 
+/** A Model of its own per module: `createModule` names the Model after the module id. */
+const own = (M) => class extends M {};
+
 const Doc = defineModel({ fields: { title: text() } });
 const ID = 'exports-test';
-const TPL_KEY = `js/modules/${ID}/${ID}.html`;
+const TPL_KEY = `js/modules/${ID}/resources/view.html`;
 const make = (exportsDef, extra = {}) => createModule({
-  config: { id: ID, engine: 'alpine', phase: 'define', templateUrl: new URL(TPL_KEY, document.baseURI).href, ...extra.config },
-  Model: Doc,
+  descriptor: { id: ID, phase: 'define' }, config: { ...extra.config },
+  Model: own(Doc),
   view: extra.view ?? (() => ({})),
   data: extra.data,
   exports: exportsDef,
@@ -56,7 +59,7 @@ const f = () => [];
 
 suite('createModule mit exports: Prüfungen', () => {
   test('nur mit view', () => {
-    assertThrows(() => createModule({ config: { id: 'x-ex', engine: 'alpine' }, Model: Doc, data: () => ({}), exports: { table: f } }),
+    assertThrows(() => createModule({ descriptor: { id: 'x-ex' }, Model: own(Doc), data: () => ({}), exports: { table: f } }),
       /^createModule\(x-ex\): exports requires view$/);
   });
   test('exports: null ist kein Objekt', () => {
@@ -98,8 +101,8 @@ suite('createModule mit exports: Menü', () => {
   });
   test('ownToolbar: Verlauf und Export bleiben Aktionen, aber verborgen; eigene Aktionen sichtbar', () => {
     const mod = createModule({
-      config: { id: 'x-own', engine: 'alpine', actions: [{ icon: 'action.add', title: 'x', onClick: () => {} }] },
-      Model: Doc, view: () => ({}), exports: { table: f }, history: true, ownToolbar: true,
+      descriptor: { id: 'x-own' }, config: { actions: [{ icon: 'action.add', title: 'x', onClick: () => {} }] },
+      Model: own(Doc), view: () => ({}), exports: { table: f }, history: true, ownToolbar: true,
     });
     const actions = mod.getActions();
     assertDeepEqual(actions.map((a) => [a.title, a.hidden === true]), [
@@ -108,12 +111,12 @@ suite('createModule mit exports: Menü', () => {
     assertTrue(actions.some((a) => a.history), 'Strg+Z des Arbeitsbereichs findet den Verlauf weiter');
   });
   test('ownToolbar muss ein Wahrheitswert sein; ohne Angabe ist nichts verborgen', () => {
-    assertThrows(() => createModule({ config: { id: 'x-own2', engine: 'alpine' }, Model: Doc, view: () => ({}), exports: { table: f }, ownToolbar: 'ja' }),
+    assertThrows(() => createModule({ descriptor: { id: 'x-own2' }, Model: own(Doc), view: () => ({}), exports: { table: f }, ownToolbar: 'ja' }),
       /^createModule\(x-own2\): ownToolbar must be a boolean$/);
     assertTrue(make({ table: f }).getActions().every((a) => a.hidden !== true));
   });
   test('ohne exports: Aktionen unverändert', () => {
-    const mod = createModule({ config: { id: 'x-plain', engine: 'alpine', actions: [] }, Model: Doc, view: () => ({}) });
+    const mod = createModule({ descriptor: { id: 'x-plain' }, config: { actions: [] }, Model: own(Doc), view: () => ({}) });
     assertDeepEqual(mod.getActions(), []);
   });
 });

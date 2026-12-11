@@ -5,11 +5,11 @@
  * Fremdstand) und einmal beim Einhängen eines neuen oder migrierten Stands
  * sendet das Modul `worksheet:dataChanged { instanceId }`, zusammengefasst je
  * Frame. Ansichtskommandos senden nicht. Den Revisionszähler der Leser
- * (`core/source.js`) erhöht es sofort, nicht erst mit dem Ereignis: ein
+ * (`core/source-revisions.js`) erhöht es sofort, nicht erst mit dem Ereignis: ein
  * `read()` gleich nach dem Kommando (auch im selben Agentenstapel) liest so
  * schon den neuen Stand.
  */
-import { bumpWorksheetRevision } from '../../../core/source.js';
+import { bumpWorksheetRevision } from '../../../core/source-revisions.js';
 
 /**
  * Kommandos ohne eigenes `worksheet:dataChanged`: die Ansichtskommandos. Ein

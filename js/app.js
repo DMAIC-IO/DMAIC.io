@@ -43,6 +43,10 @@ import { createTableToWorksheetTask } from './core/table-export/to-worksheet.js'
 import { createLinkTableTask } from './core/table-link/link-table-task.js';
 import { createCoreTasks } from './core/core-tasks.js';
 import { CORE_TASK_NAMES } from './core/core-task-names.js';
+import { provideAlpine } from './core/alpine-instance.js';
+
+// Module definitions stay Alpine-free; their mounts read Alpine from here.
+provideAlpine(Alpine);
 
 async function init() {
   // ─── Core Services ───────────────────────────────────────

@@ -11,7 +11,7 @@ const Doc = defineModel({ fields: { title: text() } });
 const Ui = defineState({ tab: oneOf(['a', 'b']), drafts: record(['x', 'y'], text()) });
 
 const ID = 'view-test';
-const TPL_KEY = `js/modules/${ID}/${ID}.html`;
+const TPL_KEY = `js/modules/${ID}/resources/view.html`;
 
 let projectCycle = 'dmaic';
 let projectSettings = {};
@@ -33,7 +33,7 @@ const labelPart = () => ({ label: '' });
 
 function makeModule(extra = {}) {
   return createModule({
-    config: { id: ID, engine: 'alpine', phase: 'define', templateUrl: new URL(TPL_KEY, document.baseURI).href },
+    descriptor: { id: ID, phase: 'define' },
     Model: Doc,
     State: Ui,
     view(ctx) {
@@ -156,12 +156,12 @@ suite('createModule mit view(ctx) und State', () => {
   });
 
   test('data und view zusammen wirft', () => {
-    assertThrows(() => createModule({ config: { id: 'x-both', engine: 'alpine' }, Model: Doc,
+    assertThrows(() => createModule({ descriptor: { id: 'x-both' }, Model: Doc,
       data: () => ({}), view: () => ({}) }), /^createModule\(x-both\): data and view are mutually exclusive$/);
   });
 
   test('State ohne view wirft', () => {
-    assertThrows(() => createModule({ config: { id: 'x-state', engine: 'alpine' }, Model: Doc, State: Ui,
+    assertThrows(() => createModule({ descriptor: { id: 'x-state' }, Model: Doc, State: Ui,
       data: () => ({}) }), /^createModule\(x-state\): State requires view$/);
   });
 
@@ -378,7 +378,7 @@ suite('createModule: view-Block aus Teilen', () => {
 
 suite('createModule: Kollisionen des view-Blocks, auch ohne Tasks', () => {
   const make = (view, extra = {}) => createModule({
-    config: { id: ID, engine: 'alpine', phase: 'define', templateUrl: new URL(TPL_KEY, document.baseURI).href },
+    descriptor: { id: ID, phase: 'define' },
     Model: DocCmd,
     view,
     ...extra,

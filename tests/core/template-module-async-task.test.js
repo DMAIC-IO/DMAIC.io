@@ -10,7 +10,7 @@ import { defineModel, number } from '../../js/core/model.js';
 
 const Doc = defineModel({ fields: { a: number({ default: 1 }) } });
 const ID = 'task-test';
-const TPL_KEY = `js/modules/${ID}/${ID}.html`;
+const TPL_KEY = `js/modules/${ID}/resources/view.html`;
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
 function ensureTemplate() {
@@ -57,7 +57,7 @@ async function mount(extra = {}) {
   ensureTemplate();
   const notified = [];
   const mod = createModule({
-    config: { id: ID, engine: 'alpine', phase: 'define', templateUrl: new URL(TPL_KEY, document.baseURI).href },
+    descriptor: { id: ID, phase: 'define' },
     Model: Doc,
     asyncTasks: tasks,
     view() { return {}; },
@@ -196,7 +196,7 @@ suite('createModule mit asyncTasks', () => {
   });
 
   test('Prüfungen beim Erzeugen', () => {
-    const base = { config: { id: ID, engine: 'alpine', phase: 'define', templateUrl: new URL(TPL_KEY, document.baseURI).href }, Model: Doc };
+    const base = { descriptor: { id: ID, phase: 'define' }, Model: Doc };
     assertThrows(() => createModule({ ...base, asyncTasks: tasks }), /asyncTasks needs view/);
     assertThrows(() => createModule({ ...base, view() { return {}; }, asyncTasks: { x: { run() {} } } }), /asyncTasks.x is not an asyncTask/);
     assertThrows(() => createModule({ ...base, view() { return {}; }, asyncTasks: { a: tasks.calc } }), /asyncTask a collides with field/);
@@ -204,14 +204,14 @@ suite('createModule mit asyncTasks', () => {
 
   test('Kollision mit einem Glied des view-Blocks wirft beim Anlegen', () => {
     assertThrows(() => createModule({
-      config: { id: ID, engine: 'alpine', phase: 'define', templateUrl: new URL(TPL_KEY, document.baseURI).href },
+      descriptor: { id: ID, phase: 'define' },
       Model: Doc, asyncTasks: { calc: tasks.calc },
       view() { return { get calc() { return 1; } }; },
     }), /createModule\(task-test\): asyncTask calc collides with view member$/);
   });
 
   test('Kollision mit einem computed oder reservierten Namen wirft beim Anlegen', () => {
-    const base = { config: { id: ID, engine: 'alpine', phase: 'define', templateUrl: new URL(TPL_KEY, document.baseURI).href }, Model: Doc };
+    const base = { descriptor: { id: ID, phase: 'define' }, Model: Doc };
     assertThrows(() => createModule({ ...base, asyncTasks: { calc: tasks.calc }, view() { return { computed: { calc() { return 1; } } }; } }),
       /createModule\(task-test\): asyncTask calc collides with computed$/);
     assertThrows(() => createModule({ ...base, asyncTasks: { init: tasks.calc }, view() { return {}; } }),
@@ -223,14 +223,14 @@ suite('createModule mit asyncTasks', () => {
   test('Kollision mit einem Kommando wirft beim Anlegen', () => {
     const WithCmd = defineModel({ fields: { a: number({ default: 1 }) }, commands: { calc: { run() {} } } });
     assertThrows(() => createModule({
-      config: { id: ID, engine: 'alpine', phase: 'define', templateUrl: new URL(TPL_KEY, document.baseURI).href },
+      descriptor: { id: ID, phase: 'define' },
       Model: WithCmd, asyncTasks: { calc: tasks.calc }, view() { return {}; },
     }), /createModule\(task-test\): asyncTask calc collides with command$/);
   });
 
   test('Tasks ohne defineModel-Model werfen beim Anlegen', () => {
     assertThrows(() => createModule({
-      config: { id: ID, engine: 'alpine', phase: 'define', templateUrl: new URL(TPL_KEY, document.baseURI).href },
+      descriptor: { id: ID, phase: 'define' },
       asyncTasks: { calc: tasks.calc }, view() { return {}; },
     }), /createModule\(task-test\): asyncTasks need a defineModel Model$/);
   });
@@ -238,7 +238,7 @@ suite('createModule mit asyncTasks', () => {
   test('ein Feld namens asyncTasks wirft beim Anlegen', () => {
     const Bad = defineModel({ fields: { asyncTasks: number({ default: 1 }) } });
     assertThrows(() => createModule({
-      config: { id: ID, engine: 'alpine', phase: 'define', templateUrl: new URL(TPL_KEY, document.baseURI).href },
+      descriptor: { id: ID, phase: 'define' },
       Model: Bad, asyncTasks: { calc: tasks.calc }, view() { return {}; },
     }), /createModule\(task-test\): field asyncTasks is reserved$/);
   });
@@ -246,7 +246,7 @@ suite('createModule mit asyncTasks', () => {
   test('ein Feld namens init wirft beim Anlegen, auch ohne asyncTasks', () => {
     const Bad = defineModel({ fields: { init: number({ default: 1 }) } });
     assertThrows(() => createModule({
-      config: { id: ID, engine: 'alpine', phase: 'define', templateUrl: new URL(TPL_KEY, document.baseURI).href },
+      descriptor: { id: ID, phase: 'define' },
       Model: Bad, view() { return {}; },
     }), /createModule\(task-test\): field init is reserved$/);
   });

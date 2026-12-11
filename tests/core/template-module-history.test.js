@@ -8,6 +8,9 @@ import { registerFieldDirective } from '../../js/core/field-directive.js';
 import { createModule } from '../../js/core/template-module.js';
 import { defineModel, command, text, number, boolean, list, object, index, recordInverse, table } from '../../js/core/model.js';
 
+/** A Model of its own per module: `createModule` names the Model after the module id. */
+const own = (M) => class extends M {};
+
 const Doc = defineModel({
   fields: { name: text({ default: '' }), n: number({ default: 0 }) },
   commands: { inc: command({ params: {}, run() { this.n += 1; } }) },
@@ -69,15 +72,15 @@ const Faulty = defineModel({
 async function mount(history, { Model = Doc, html = '<input class="f" x-model="model.name"><span x-text="model.n"></span>', initial, base = {} } = {}) {
   if (!Alpine.version) Alpine.start();
   const id = `hist-test-${++seq}`;
-  const key = `js/modules/${id}/${id}.html`;
+  const key = `js/modules/${id}/resources/view.html`;
   const tpl = document.createElement('template');
   tpl.setAttribute('data-tpl', key);
   const comp = `histTest${seq}`;
   tpl.innerHTML = `<div x-data="${comp}">${html}</div>`;
   document.body.append(tpl);
   const mod = createModule({
-    config: { id, engine: 'alpine', phase: 'define', templateUrl: new URL(key, document.baseURI).href },
-    Model,
+    descriptor: { id, phase: 'define' },
+    Model: own(Model),
     view() { return {}; },
     ...(history === undefined ? {} : { history }),
     ...base,
@@ -327,8 +330,8 @@ suite('createModule history', () => {
     let err = null;
     try {
       createModule({
-        config: { id: 'hist-mp', engine: 'alpine', phase: 'define', templateUrl: 'x.html', manualPersist: true },
-        Model: Doc, view() { return {}; }, history: true,
+        descriptor: { id: 'hist-mp', phase: 'define' }, config: { manualPersist: true },
+        Model: own(Doc), view() { return {}; }, history: true,
       });
     } catch (e) { err = e; }
     assertTrue(err !== null && /manualPersist/.test(err.message));
@@ -445,8 +448,8 @@ suite('createModule history — Modus inverse', () => {
   test('history mit unbekanntem mode wird abgelehnt', () => {
     let err = null;
     try {
-      createModule({ config: { id: 'hist-mode', engine: 'alpine', phase: 'define', templateUrl: 'x.html' },
-        Model: Vals, view() { return {}; }, history: { mode: 'snapshot' } });
+      createModule({ descriptor: { id: 'hist-mode', phase: 'define' },
+        Model: own(Vals), view() { return {}; }, history: { mode: 'snapshot' } });
     } catch (e) { err = e; }
     assertTrue(err !== null && /history must be/.test(err.message));
   });
@@ -482,8 +485,8 @@ suite('createModule onCommand und ctx.history', () => {
   test('onCommand: auch am Model ohne Mount (loadDetached)', () => {
     const calls = [];
     const mod = createModule({
-      config: { id: 'oncmd-detached', engine: 'alpine', phase: 'define', templateUrl: 'x.html' },
-      Model: Vals, view() { return {}; }, onCommand: (name, ctx) => calls.push([name, ctx.instanceId]),
+      descriptor: { id: 'oncmd-detached', phase: 'define' },
+      Model: own(Vals), view() { return {}; }, onCommand: (name, ctx) => calls.push([name, ctx.instanceId]),
     });
     const bus = { emit: () => {} };
     const m = mod.loadDetached({ vals: [0, 0, 0] }, { instanceId: 'd1', eventBus: bus });
@@ -494,8 +497,8 @@ suite('createModule onCommand und ctx.history', () => {
   test('onCommand muss eine Funktion sein', () => {
     let err = null;
     try {
-      createModule({ config: { id: 'oncmd-bad', engine: 'alpine', phase: 'define', templateUrl: 'x.html' },
-        Model: Vals, view() { return {}; }, onCommand: 'x' });
+      createModule({ descriptor: { id: 'oncmd-bad', phase: 'define' },
+        Model: own(Vals), view() { return {}; }, onCommand: 'x' });
     } catch (e) { err = e; }
     assertTrue(err !== null && /onCommand must be a function/.test(err.message));
   });

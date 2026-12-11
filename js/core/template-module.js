@@ -1,4 +1,4 @@
-import Alpine from '@alpinejs/csp';
+import { alpine } from './alpine-instance.js';
 import { cloneTemplate, templateKey } from './dom.js';
 import { shouldApplyRoute } from './route-gate.js';
 import { getModuleHelp, hasModuleHelp } from './help-registry.js';
@@ -16,7 +16,7 @@ import { openDialogSafely, commandErrorText } from './command-directives.js';
 import { defineComputedSlots, bindComputed } from './computed.js';
 import { derivedAccessor, evaluateDerived } from './derived.js';
 import { checkAsyncTasks, defineAsyncTaskSlots, createAsyncTasks } from './async-task.js';
-import { deferredSource } from './source.js';
+import { deferredSource } from './source-reader.js';
 import { withoutStoredEdits } from './chart/instance-chart-manager.js';
 import { createFieldErrors } from './field-errors.js';
 import { formatNumber } from './number-format.js';
@@ -184,7 +184,7 @@ function keepsAlive(container) {
   if (container.isConnected) return true;
   const root = container.querySelector('[x-data]');
   if (!root) return false;
-  try { return Boolean(Alpine.$data(root)?.model); } catch { return false; }
+  try { return Boolean(alpine().$data(root)?.model); } catch { return false; }
 }
 
 /**
@@ -195,7 +195,7 @@ function keepsAlive(container) {
  */
 function autoTaskValues(vm, defs) {
   const names = vm?._asyncTasks ? Object.keys(defs).filter((name) => defs[name].auto) : [];
-  return Object.fromEntries(names.map((name) => [name, Alpine.raw(vm._asyncTasks[name].value)]));
+  return Object.fromEntries(names.map((name) => [name, alpine().raw(vm._asyncTasks[name].value)]));
 }
 
 /**
@@ -250,7 +250,7 @@ function schemaMembers(moduleId, entry, vmCommands, readNames = [], bulk = [], o
     /** Lesefläche aus dem Schema (agent-schema.js) oder aus `base.read` */
     read(options) {
       // Rohes Model: Lesen in einem Effekt legt keine Abhängigkeit je Kopf, Formel oder Zelle an.
-      if (ownRead) return ownRead(Alpine.raw(this.model), options);
+      if (ownRead) return ownRead(alpine().raw(this.model), options);
       const values = Object.fromEntries(readNames.map((name) => [name, this[name]]));
       return assembleRead(entry, this.model, options, values, bulk,
         this._asyncTaskHost ? this._asyncTaskHost.readStatus() : undefined);
@@ -385,9 +385,9 @@ const NOT_IN_CONFIG = ['id', 'version', 'icon', 'phase', 'allowedPhases', 'engin
 const FROM_DESCRIPTOR = ['id', 'version', 'icon', 'phase', 'allowedPhases'];
 
 // base.createDefault(context) — optional factory for the model of an empty instance.
-// base.descriptor — module.js-Beschreibung (neue Form): liefert
+// base.descriptor — module.js-Beschreibung, Pflicht: liefert
 // id/version/icon/phase/allowedPhases; Template unter resources/view.html;
-// immer Alpine. Ohne descriptor gilt die alte Form (alles in config).
+// immer Alpine (aus core/alpine-instance.js, erst beim Einhängen gelesen).
 // base.view(ctx) — neue Form statt base.data(module, t): liefert Getter und
 // Handler; `this` ist die Komponente mit model, state, t. Auch eine Liste von
 // Teilen `[a, b]`: Glieder und computed werden zusammengeführt, ein Name darf
@@ -422,14 +422,13 @@ const FROM_DESCRIPTOR = ['id', 'version', 'icon', 'phase', 'allowedPhases'];
  */
 export function createModule(base) {
   const { config = {}, descriptor, Model, State: UiState, data, view, afterMount, beforeLoadExample, fromExample, createDefault, gestures = [], forms = {}, exports: exportsDef, asyncTasks: taskDefs = {}, history, onCommand, ownToolbar = false, read: ownRead, readStored, readFields } = base;
-  if (descriptor) {
-    for (const key of NOT_IN_CONFIG) {
-      if (Object.hasOwn(config, key)) {
-        throw new Error(`createModule ${descriptor.id}: config.${key} gehört nicht in config — ${FROM_DESCRIPTOR.includes(key) ? 'steht in module.js' : 'entfällt in der neuen Form'}`);
-      }
+  if (!descriptor) throw new Error('createModule: descriptor (module.js) is required');
+  for (const key of NOT_IN_CONFIG) {
+    if (Object.hasOwn(config, key)) {
+      throw new Error(`createModule ${descriptor.id}: config.${key} gehört nicht in config — ${FROM_DESCRIPTOR.includes(key) ? 'steht in module.js' : 'entfällt in der neuen Form'}`);
     }
   }
-  const id = descriptor ? descriptor.id : config.id;
+  const id = descriptor.id;
   const views = viewParts(id, view);
   if (data && view) throw new Error(`createModule(${id}): data and view are mutually exclusive`);
   if (UiState && !view) throw new Error(`createModule(${id}): State requires view`);
@@ -482,12 +481,8 @@ export function createModule(base) {
   gestures.forEach((g, i) => {
     if (!isGesture(g)) throw new Error(`createModule ${id}: gestures[${i}] is not a defineGesture result`);
   });
-  const alpine = descriptor ? true : config.engine === 'alpine';
-  if (gestures.length > 0 && !alpine) throw new Error(`createModule ${id}: gestures require the Alpine engine`);
-  const placement = descriptor
-    ? { engine: 'alpine', ...Object.fromEntries(FROM_DESCRIPTOR.filter((k) => descriptor[k] !== undefined).map((k) => [k, descriptor[k]])) }
-    : {};
-  if (schema && descriptor) setModelName(Model, id);
+  const placement = { engine: 'alpine', ...Object.fromEntries(FROM_DESCRIPTOR.filter((k) => descriptor[k] !== undefined).map((k) => [k, descriptor[k]])) };
+  if (schema) setModelName(Model, id);
   const vmCommands = base.commands ?? {};
   if (!schema && Object.keys(vmCommands).length > 0) {
     throw new Error(`createModule ${id}: commands need a defineModel Model`);
@@ -540,12 +535,10 @@ export function createModule(base) {
   const i18nKey = `modules.${  id}`;
   // Derive the template URL from document.baseURI so the key is stable whether
   // the app runs unbundled or from app.min.js (where import.meta.url → bundle path).
-  const templateUrl = descriptor
-    ? new URL(`js/modules/${id}/resources/view.html`, document.baseURI).href
-    : config.templateUrl
-      ? config.templateUrl
-      : new URL(`js/modules/${id}/${id}.html`, document.baseURI).href;
-  const tplKey = templateKey(templateUrl);
+  // Resolved at the first mount: the definition alone never touches the document.
+  /** @type {string|null} */
+  let tplKey = null;
+  const templateKeyOnce = () => (tplKey ??= templateKey(new URL(`js/modules/${id}/resources/view.html`, document.baseURI).href));
   // Alpine's CSP build parses the x-data expression, so the component name must be a
   // valid JS identifier — a kebab-case id like "triz-resources" would be read as the
   // subtraction "triz - resources". Register/reference Alpine components in camelCase.
@@ -568,7 +561,7 @@ export function createModule(base) {
    * @returns {Node[]}
    */
   function cloneForInstance(uniqueName) {
-    const nodes = cloneTemplate(tplKey);
+    const nodes = cloneTemplate(templateKeyOnce());
     for (const node of nodes) {
       if (node.nodeType !== 1) continue; // ELEMENT_NODE
       if (node.getAttribute('x-data') === alpineName) node.setAttribute('x-data', uniqueName);
@@ -658,9 +651,9 @@ export function createModule(base) {
       this._context = context;
       // Das Projekt, dem die Instanz gehört: nach einem Wechsel schreibt ihr Abbau nicht ins neue.
       this._ownProject = context?.stateManager?.getActiveProjectId?.();
-      if (history && alpine) {
+      if (history) {
         this._history = new ModuleHistory({ depth: history === true ? undefined : history.depth });
-        this._historyFlags = Alpine.reactive({ canUndo: false, canRedo: false });
+        this._historyFlags = alpine().reactive({ canUndo: false, canRedo: false });
       }
 
       // Per-instance Alpine component name — see cloneForInstance() for why the
@@ -702,7 +695,7 @@ export function createModule(base) {
           source,
           instances: context.instances,
           cssVars: (map) => readCssVars(container.querySelector('[x-data]'), map),
-          openDialog: (ref, opts) => openDialogSafely(Alpine, container.querySelector('[x-data]'), ref, opts),
+          openDialog: (ref, opts) => openDialogSafely(alpine(), container.querySelector('[x-data]'), ref, opts),
           history: history ? {
             step: (dir) => module.historyStep(dir),
             can: (dir) => module.historyCan(dir),
@@ -735,244 +728,242 @@ export function createModule(base) {
         dataResult = data.call(dataCtx, module, _t);
       }
 
-      if (alpine) {
-        dataCtxTarget.t = _t;
-        dataCtxTarget.model = state;
-        copyMembers(dataCtxTarget, dataResult);
+      dataCtxTarget.t = _t;
+      dataCtxTarget.model = state;
+      copyMembers(dataCtxTarget, dataResult);
 
-        // The data-fn may define its own init()/destroy() lifecycle hooks (e.g. async
-        // data loading). The object literal below redefines init/destroy after the
-        // ...dataResult spread, which would shadow them — so capture and invoke them
-        // explicitly. (Mirrors the legacy engine, whose component init ran the data-fn init.)
-        // In der neuen Form: init je Teil in Reihenfolge, destroy umgekehrt.
-        const dataInit = view ? function initParts() { for (const fn of partInits) fn.call(this); } : dataResult.init;
-        const dataDestroy = view ? function destroyParts() { for (const fn of partDestroys) fn.call(this); } : dataResult.destroy;
+      // The data-fn may define its own init()/destroy() lifecycle hooks (e.g. async
+      // data loading). The object literal below redefines init/destroy after the
+      // ...dataResult spread, which would shadow them — so capture and invoke them
+      // explicitly. (Mirrors the legacy engine, whose component init ran the data-fn init.)
+      // In der neuen Form: init je Teil in Reihenfolge, destroy umgekehrt.
+      const dataInit = view ? function initParts() { for (const fn of partInits) fn.call(this); } : dataResult.init;
+      const dataDestroy = view ? function destroyParts() { for (const fn of partDestroys) fn.call(this); } : dataResult.destroy;
 
-        Alpine.data(uniqueName, () => {
-          // Nach `setState` steht das eben geladene Model bereit: nicht erneut laden.
-          const preloaded = module._preloadedModel;
-          module._preloadedModel = null;
-          const freshState = preloaded ?? initialModel(Model,
-            context.stateManager.getModuleState(context.instanceId), createDefault, context);
+      alpine().data(uniqueName, () => {
+        // Nach `setState` steht das eben geladene Model bereit: nicht erneut laden.
+        const preloaded = module._preloadedModel;
+        module._preloadedModel = null;
+        const freshState = preloaded ?? initialModel(Model,
+          context.stateManager.getModuleState(context.instanceId), createDefault, context);
 
-          let offCycle = null;
-          let releaseComputed = null;
-          let taskHost = null;
-          let gone = false;
-          if (schema) {
-            setModelContext(freshState, activeContext(context.stateManager));
-            setWriteGuard(freshState, () => (module._isReadOnly() && !module._followUp ? context.i18n.t('app.projectReadOnly') : null));
-          }
+        let offCycle = null;
+        let releaseComputed = null;
+        let taskHost = null;
+        let gone = false;
+        if (schema) {
+          setModelContext(freshState, activeContext(context.stateManager));
+          setWriteGuard(freshState, () => (module._isReadOnly() && !module._followUp ? context.i18n.t('app.projectReadOnly') : null));
+        }
 
-          if (schema) {
-            // Das Model kennt den Bus nicht; der Beobachter übersetzt. Im Modus
-            // inverse zeichnet er zudem den Verlaufsschritt aus den Umkehrungen auf.
-            setCommandObserver(freshState, (command, args, result, inverses) => {
-              context.eventBus?.emit?.('command:executed', { instanceId: context.instanceId, command, args, result });
-              module._applyingRemote = false;
-              if (inverseHistory && inverses) module._recordInverse(command, args, inverses);
-              onCommand?.(command, { instanceId: context.instanceId, eventBus: context.eventBus });
-            });
-            if (inverseHistory) setHistoryMode(freshState, 'inverse');
-          }
-
-          const comp = {
-            model: freshState,
-            t: _t,
-            /**
-             * Zahl für die Anzeige im Format der App-Sprache (`x-text="num(model.mean, 3)"`).
-             * Liest die Sprache bei jedem Aufruf; `onLanguageChange` baut den Baum neu auf.
-             * @param {number|null|undefined} value
-             * @param {number} [decimals]
-             * @returns {string}
-             */
-            num(value, decimals) {
-              return formatNumber(value, context.language, decimals === undefined ? {} : { decimals });
-            },
-            /** Navigate the active module to a sub-path. Modules may override this. */
-            changeRoute(sub) { this.$route?.go(sub); },
-          };
-          // Neue Form: UI-State je Komponente, frisch aus dem Schema.
-          // Die Ablehnungen der x-field leben ebenso je Komponente und sterben mit ihr.
-          const fieldErrors = view ? createFieldErrors(Alpine) : null;
-          if (view) {
-            Object.assign(comp, { state: UiState ? UiState.create() : {}, moduleId: id });
-            comp.cssVars = function cssVars(map) { return readCssVars(this.$root, map); };
-            comp.chartSVG = (type, config) => context.chartManager.renderSVG(type, config);
-            Object.defineProperty(comp, 'fieldError', {
-              enumerable: false,
-              configurable: true,
-              value: (path) => fieldErrors.message(path),
-            });
-          }
-          if (schema) copyMembers(comp, schemaMembers(id, agentEntry, vmCommands, derivedList, derivedBulk, ownRead));
-          if (schema || exportsDef) {
-            // Griff der Kommando-Primitive (core/command-directives.js) und, für
-            // exports/component, von runExport (core/exporter.js). Nicht
-            // aufzählbar; `this` ist Alpines Proxy, `this.model` also reaktiv.
-            // Den Dialog-Dienst gibt es erst nach Alpine.start() — beim Lesen holen.
-            const storedEditsOff = withoutStoredEdits(context.chartManager ?? null);
-            Object.defineProperty(comp, '_ui', {
-              enumerable: false,
-              configurable: true,
-              get() {
-                return {
-                  model: this.model,
-                  isGone: () => gone,
-                  notify: (...args) => context.notify?.(...args),
-                  dialog: context.dialog,
-                  i18n: context.i18n,
-                  services: {
-                    eventBus: context.eventBus, stateManager: context.stateManager, i18n: context.i18n,
-                    chartManager: storedEditsOff, instances: context.instances,
-                    instanceId: context.instanceId, moduleId: id,
-                    dialog: context.dialog, notify: (...args) => context.notify?.(...args),
-                    coreTasks: context.coreTasks ?? null,
-                    history: history ? { amend: (/** @type {() => void} */ fn, /** @type {{ everyStep?: boolean }} */ opts) => module.historyAmend(fn, opts) } : null,
-                  },
-                  moduleId: id,
-                  instanceId: context.instanceId,
-                  forms,
-                  fieldErrors,
-                  vmCommands,
-                  exports: exportsDef ?? null,
-                  component: this,
-                };
-              },
-            });
-          }
-          copyMembers(comp, dataResult);
-          if (cellNames.length > 0) defineComputedSlots(comp, cellNames);
-          if (taskNames.length > 0) defineAsyncTaskSlots(comp, taskNames);
-          for (const [name, value] of Object.entries(module._keptTaskValues ?? {})) comp._asyncTasks[name].value = value;
-          // Der Griff gehört zur Komponente, nicht zum Alpine-Proxy: im Getter lesen, nicht nachträglich setzen.
-          if (taskNames.length > 0) Object.defineProperty(comp, '_asyncTaskHost', { get: () => taskHost, enumerable: false, configurable: true });
-          return copyMembers(comp, {
-            init() {
-              context.dialog?.viewReady?.();
-              freshState.init?.();
-              if (schema) {
-                // Der Kontext folgt Zyklus und Einstellungen des Projekts (Phasen-Vorgaben, Invarianten, Vorgaben aus dem Kontext).
-                const refresh = () => setModelContext(this.model, activeContext(context.stateManager));
-                const onSettings = (p) => { if (p?.key === 'confidenceLevel' || p?.key === 'power') refresh(); };
-                context.eventBus?.on?.('cycle:changed', refresh);
-                context.eventBus?.on?.('settings:changed', onSettings);
-                offCycle = () => {
-                  context.eventBus?.off?.('cycle:changed', refresh);
-                  context.eventBus?.off?.('settings:changed', onSettings);
-                };
-              }
-              // UI-State ist nicht gespeichert, aber beobachtbar — wie
-              // command:executed für das Model. $watch liest tief.
-              if (UiState) {
-                for (const key of Object.keys(UiState.schema.fields)) {
-                  this.$watch(() => this.state[key], (value) => context.eventBus?.emit?.(
-                    'state:changed', { instanceId: context.instanceId, key, value: cloneJSON(value) }));
-                }
-              }
-              if (cellNames.length > 0) {
-                releaseComputed = bindComputed(Alpine, this, {
-                  ...derivedCells(this, derivedDefs, /** @type {any} */ (source), _t), ...(computedDefs ?? {}),
-                });
-              }
-              // Der Task-Host steht vor view().init() — init darf Tasks starten und lesen.
-              if (taskNames.length > 0) {
-                const vm = this;
-                taskHost = createAsyncTasks({
-                  defs: taskDefs,
-                  vm,
-                  reactivity: { effect: (fn) => Alpine.effect(fn), release: (h) => Alpine.release(h) },
-                  checkArgs: (name, params, args) => checkParams(name, params, args, vm.model),
-                  notify: (message) => context.notify?.(message, 'error'),
-                  errorText,
-                });
-              }
-              dataInit?.call(this);
-              module._resumeHistory(this.model);
-              // Automatic persist-$watch: persists on every model mutation by
-              // deep-cloning model.toJSON() through Alpine's reactivity proxy.
-              //
-              // `config.manualPersist === true` opts OUT of this watch. The module
-              // MUST then call module._persist()/ctx.stateManager.setModuleState()
-              // on every state-changing path itself. Use only for modules that own
-              // debounced persistence over large/opaque state (e.g. worksheet, whose
-              // workbook deep-clone is expensive and already flushed by its own
-              // debounced persister). Default/omitted ⇒ auto-watch registered
-              // (current behaviour, unchanged for all other modules).
-              if (config.manualPersist !== true && tableModel) {
-                // Models mit table(): toJSON() kopiert die Tabellen, das wäre je Änderung O(n).
-                // Beobachtet wird [$tableRev, Felder ohne Tabelleninhalt], gespeichert entprellt.
-                this.$watch(
-                  () => [this.model.$tableRev, jsonWithoutTables(this.model)],
-                  () => {
-                    module._schedulePersist();
-                    module._recordHistory(this.model);
-                  }
-                );
-              } else if (config.manualPersist !== true) {
-                this.$watch(
-                  () => this.model.toJSON(),
-                  () => {
-                    module._persist(this.model);
-                    module._recordHistory(this.model);
-                  }
-                );
-              }
-              // Generic sub-route binding: if the module's data-fn defines
-              // onRouteChanged(sub), wire it to the route store. The gate
-              // `store.instanceId === context.instanceId` is the CORRECTNESS
-              // KEYSTONE — only the currently-routed instance reacts; all hidden
-              // sibling instances of the same module type stay silent.
-              if (typeof this.onRouteChanged === 'function') {
-                const applyRoute = () => {
-                  const store = this.$store.route;
-                  if (!shouldApplyRoute(store, context.instanceId)) return;
-                  this.onRouteChanged(Array.isArray(store.sub) ? store.sub : []);
-                };
-                this.$watch(() => this.$store.route?.sub, applyRoute);
-                this.$watch(() => this.$store.route?.instanceId, applyRoute);
-                applyRoute();
-              }
-            },
-            destroy() {
-              // Every way out passes here: phase change, project switch, removal, language change, setState.
-              const inputDropped = context.dialog?.viewGone?.();
-              // After the dialogs: a form on loan is back in the container by now.
-              const colorDropped = closeColorPickersIn(container);
-              if (inputDropped || colorDropped) context.notify?.(context.i18n.t('common.dialogInputNotSaved'), 'info');
-              gone = true;
-              module._leftAt = { state: context.stateManager.getModuleState(context.instanceId) };
-              taskHost?.release(); taskHost = null;
-              releaseComputed?.(); releaseComputed = null;
-              offCycle?.(); offCycle = null;
-              fieldErrors?.dispose();
-              dataDestroy?.call(this);
-              freshState.destroy?.();
-            }
+        if (schema) {
+          // Das Model kennt den Bus nicht; der Beobachter übersetzt. Im Modus
+          // inverse zeichnet er zudem den Verlaufsschritt aus den Umkehrungen auf.
+          setCommandObserver(freshState, (command, args, result, inverses) => {
+            context.eventBus?.emit?.('command:executed', { instanceId: context.instanceId, command, args, result });
+            module._applyingRemote = false;
+            if (inverseHistory && inverses) module._recordInverse(command, args, inverses);
+            onCommand?.(command, { instanceId: context.instanceId, eventBus: context.eventBus });
           });
-        });
+          if (inverseHistory) setHistoryMode(freshState, 'inverse');
+        }
 
-        container.replaceChildren(...cloneForInstance(uniqueName));
-        Alpine.initTree(container);
-        // Gesten hängen am Container (Delegation) und überleben Sprachwechsel
-        // und setState (die eine laufende Geste abbrechen); das Viewmodel wird
-        // je Geste frisch aufgelöst.
-        module._gestureDetach.forEach((detach) => detach());
-        const currentVm = () => Alpine.$data(container.querySelector('[x-data]'));
-        const gestureEnv = {
-          execute: (name, args) => executeCommand(currentVm(), vmCommands, name, args),
-          notify: (message, type) => context.notify?.(message, type),
+        const comp = {
+          model: freshState,
           t: _t,
-          errorText,
+          /**
+           * Zahl für die Anzeige im Format der App-Sprache (`x-text="num(model.mean, 3)"`).
+           * Liest die Sprache bei jedem Aufruf; `onLanguageChange` baut den Baum neu auf.
+           * @param {number|null|undefined} value
+           * @param {number} [decimals]
+           * @returns {string}
+           */
+          num(value, decimals) {
+            return formatNumber(value, context.language, decimals === undefined ? {} : { decimals });
+          },
+          /** Navigate the active module to a sub-path. Modules may override this. */
+          changeRoute(sub) { this.$route?.go(sub); },
         };
-        module._gestureDetach = gestures.map((g) => attachGesture(container, g, currentVm, gestureEnv));
-        module._tmpl = {
-          _state: state,
-          getState() { return { model: this._state }; }
-        };
-        afterMount?.(module);
-        module._attachHistory();
-      }
+        // Neue Form: UI-State je Komponente, frisch aus dem Schema.
+        // Die Ablehnungen der x-field leben ebenso je Komponente und sterben mit ihr.
+        const fieldErrors = view ? createFieldErrors(alpine()) : null;
+        if (view) {
+          Object.assign(comp, { state: UiState ? UiState.create() : {}, moduleId: id });
+          comp.cssVars = function cssVars(map) { return readCssVars(this.$root, map); };
+          comp.chartSVG = (type, config) => context.chartManager.renderSVG(type, config);
+          Object.defineProperty(comp, 'fieldError', {
+            enumerable: false,
+            configurable: true,
+            value: (path) => fieldErrors.message(path),
+          });
+        }
+        if (schema) copyMembers(comp, schemaMembers(id, agentEntry, vmCommands, derivedList, derivedBulk, ownRead));
+        if (schema || exportsDef) {
+          // Griff der Kommando-Primitive (core/command-directives.js) und, für
+          // exports/component, von runExport (core/exporter.js). Nicht
+          // aufzählbar; `this` ist Alpines Proxy, `this.model` also reaktiv.
+          // Den Dialog-Dienst gibt es erst nach Alpine.start() — beim Lesen holen.
+          const storedEditsOff = withoutStoredEdits(context.chartManager ?? null);
+          Object.defineProperty(comp, '_ui', {
+            enumerable: false,
+            configurable: true,
+            get() {
+              return {
+                model: this.model,
+                isGone: () => gone,
+                notify: (...args) => context.notify?.(...args),
+                dialog: context.dialog,
+                i18n: context.i18n,
+                services: {
+                  eventBus: context.eventBus, stateManager: context.stateManager, i18n: context.i18n,
+                  chartManager: storedEditsOff, instances: context.instances,
+                  instanceId: context.instanceId, moduleId: id,
+                  dialog: context.dialog, notify: (...args) => context.notify?.(...args),
+                  coreTasks: context.coreTasks ?? null,
+                  history: history ? { amend: (/** @type {() => void} */ fn, /** @type {{ everyStep?: boolean }} */ opts) => module.historyAmend(fn, opts) } : null,
+                },
+                moduleId: id,
+                instanceId: context.instanceId,
+                forms,
+                fieldErrors,
+                vmCommands,
+                exports: exportsDef ?? null,
+                component: this,
+              };
+            },
+          });
+        }
+        copyMembers(comp, dataResult);
+        if (cellNames.length > 0) defineComputedSlots(comp, cellNames);
+        if (taskNames.length > 0) defineAsyncTaskSlots(comp, taskNames);
+        for (const [name, value] of Object.entries(module._keptTaskValues ?? {})) comp._asyncTasks[name].value = value;
+        // Der Griff gehört zur Komponente, nicht zum Alpine-Proxy: im Getter lesen, nicht nachträglich setzen.
+        if (taskNames.length > 0) Object.defineProperty(comp, '_asyncTaskHost', { get: () => taskHost, enumerable: false, configurable: true });
+        return copyMembers(comp, {
+          init() {
+            context.dialog?.viewReady?.();
+            freshState.init?.();
+            if (schema) {
+              // Der Kontext folgt Zyklus und Einstellungen des Projekts (Phasen-Vorgaben, Invarianten, Vorgaben aus dem Kontext).
+              const refresh = () => setModelContext(this.model, activeContext(context.stateManager));
+              const onSettings = (p) => { if (p?.key === 'confidenceLevel' || p?.key === 'power') refresh(); };
+              context.eventBus?.on?.('cycle:changed', refresh);
+              context.eventBus?.on?.('settings:changed', onSettings);
+              offCycle = () => {
+                context.eventBus?.off?.('cycle:changed', refresh);
+                context.eventBus?.off?.('settings:changed', onSettings);
+              };
+            }
+            // UI-State ist nicht gespeichert, aber beobachtbar — wie
+            // command:executed für das Model. $watch liest tief.
+            if (UiState) {
+              for (const key of Object.keys(UiState.schema.fields)) {
+                this.$watch(() => this.state[key], (value) => context.eventBus?.emit?.(
+                  'state:changed', { instanceId: context.instanceId, key, value: cloneJSON(value) }));
+              }
+            }
+            if (cellNames.length > 0) {
+              releaseComputed = bindComputed(alpine(), this, {
+                ...derivedCells(this, derivedDefs, /** @type {any} */ (source), _t), ...(computedDefs ?? {}),
+              });
+            }
+            // Der Task-Host steht vor view().init() — init darf Tasks starten und lesen.
+            if (taskNames.length > 0) {
+              const vm = this;
+              taskHost = createAsyncTasks({
+                defs: taskDefs,
+                vm,
+                reactivity: { effect: (fn) => alpine().effect(fn), release: (h) => alpine().release(h) },
+                checkArgs: (name, params, args) => checkParams(name, params, args, vm.model),
+                notify: (message) => context.notify?.(message, 'error'),
+                errorText,
+              });
+            }
+            dataInit?.call(this);
+            module._resumeHistory(this.model);
+            // Automatic persist-$watch: persists on every model mutation by
+            // deep-cloning model.toJSON() through Alpine's reactivity proxy.
+            //
+            // `config.manualPersist === true` opts OUT of this watch. The module
+            // MUST then call module._persist()/ctx.stateManager.setModuleState()
+            // on every state-changing path itself. Use only for modules that own
+            // debounced persistence over large/opaque state (e.g. worksheet, whose
+            // workbook deep-clone is expensive and already flushed by its own
+            // debounced persister). Default/omitted ⇒ auto-watch registered
+            // (current behaviour, unchanged for all other modules).
+            if (config.manualPersist !== true && tableModel) {
+              // Models mit table(): toJSON() kopiert die Tabellen, das wäre je Änderung O(n).
+              // Beobachtet wird [$tableRev, Felder ohne Tabelleninhalt], gespeichert entprellt.
+              this.$watch(
+                () => [this.model.$tableRev, jsonWithoutTables(this.model)],
+                () => {
+                  module._schedulePersist();
+                  module._recordHistory(this.model);
+                }
+              );
+            } else if (config.manualPersist !== true) {
+              this.$watch(
+                () => this.model.toJSON(),
+                () => {
+                  module._persist(this.model);
+                  module._recordHistory(this.model);
+                }
+              );
+            }
+            // Generic sub-route binding: if the module's data-fn defines
+            // onRouteChanged(sub), wire it to the route store. The gate
+            // `store.instanceId === context.instanceId` is the CORRECTNESS
+            // KEYSTONE — only the currently-routed instance reacts; all hidden
+            // sibling instances of the same module type stay silent.
+            if (typeof this.onRouteChanged === 'function') {
+              const applyRoute = () => {
+                const store = this.$store.route;
+                if (!shouldApplyRoute(store, context.instanceId)) return;
+                this.onRouteChanged(Array.isArray(store.sub) ? store.sub : []);
+              };
+              this.$watch(() => this.$store.route?.sub, applyRoute);
+              this.$watch(() => this.$store.route?.instanceId, applyRoute);
+              applyRoute();
+            }
+          },
+          destroy() {
+            // Every way out passes here: phase change, project switch, removal, language change, setState.
+            const inputDropped = context.dialog?.viewGone?.();
+            // After the dialogs: a form on loan is back in the container by now.
+            const colorDropped = closeColorPickersIn(container);
+            if (inputDropped || colorDropped) context.notify?.(context.i18n.t('common.dialogInputNotSaved'), 'info');
+            gone = true;
+            module._leftAt = { state: context.stateManager.getModuleState(context.instanceId) };
+            taskHost?.release(); taskHost = null;
+            releaseComputed?.(); releaseComputed = null;
+            offCycle?.(); offCycle = null;
+            fieldErrors?.dispose();
+            dataDestroy?.call(this);
+            freshState.destroy?.();
+          }
+        });
+      });
+
+      container.replaceChildren(...cloneForInstance(uniqueName));
+      alpine().initTree(container);
+      // Gesten hängen am Container (Delegation) und überleben Sprachwechsel
+      // und setState (die eine laufende Geste abbrechen); das Viewmodel wird
+      // je Geste frisch aufgelöst.
+      module._gestureDetach.forEach((detach) => detach());
+      const currentVm = () => alpine().$data(container.querySelector('[x-data]'));
+      const gestureEnv = {
+        execute: (name, args) => executeCommand(currentVm(), vmCommands, name, args),
+        notify: (message, type) => context.notify?.(message, type),
+        t: _t,
+        errorText,
+      };
+      module._gestureDetach = gestures.map((g) => attachGesture(container, g, currentVm, gestureEnv));
+      module._tmpl = {
+        _state: state,
+        getState() { return { model: this._state }; }
+      };
+      afterMount?.(module);
+      module._attachHistory();
     },
 
     async destroy() {
@@ -986,122 +977,105 @@ export function createModule(base) {
       // completion) can reach destroy() with no mounted container — nothing
       // to tear down.
       if (!this._container) return;
-      if (alpine) {
-        this._gestureDetach.forEach((detach) => detach());
-        this._gestureDetach = [];
-        this._container.querySelectorAll('[x-data]').forEach(root => {
-          Alpine.destroyTree(root);
-        });
-        this._container.replaceChildren();
-        return;
-      }
+      this._gestureDetach.forEach((detach) => detach());
+      this._gestureDetach = [];
       this._container.querySelectorAll('[x-data]').forEach(root => {
-        if (root.__alpineState && typeof root.__alpineState.destroy === 'function') {
-          root.__alpineState.destroy.call(root.__alpineState);
-        }
+        alpine().destroyTree(root);
       });
       this._container.replaceChildren();
     },
 
     onLanguageChange() {
-      if (alpine) {
-        // Eine laufende Geste verlöre mit dem DOM ihren Griff und hielte die Sperre.
-        this._gestureDetach.forEach((detach) => detach.cancel());
-        const revive = keepsAlive(this._container);
-        // The new component shows the results until its own runs are done.
-        this._keptTaskValues = revive ? autoTaskValues(this.getActionData(), taskDefs) : null;
-        Alpine.destroyTree(this._container);
-        this._container.replaceChildren(...cloneForInstance(this._alpineName));
-        // Eine gelöste Hülle (Instanz einer anderen Phase) bleibt unbelebt:
-        // beim Wiedereinhängen baut Alpine sie aus dem gespeicherten Stand neu
-        // auf. Belebt hielte sie ein altes Model, das beim nächsten Speichern
-        // aller Instanzen einen inzwischen gespeicherten Stand überschriebe.
-        try { if (revive) Alpine.initTree(this._container); } finally { this._keptTaskValues = null; }
-      }
+      // Eine laufende Geste verlöre mit dem DOM ihren Griff und hielte die Sperre.
+      this._gestureDetach.forEach((detach) => detach.cancel());
+      const revive = keepsAlive(this._container);
+      // The new component shows the results until its own runs are done.
+      this._keptTaskValues = revive ? autoTaskValues(this.getActionData(), taskDefs) : null;
+      alpine().destroyTree(this._container);
+      this._container.replaceChildren(...cloneForInstance(this._alpineName));
+      // Eine gelöste Hülle (Instanz einer anderen Phase) bleibt unbelebt:
+      // beim Wiedereinhängen baut Alpine sie aus dem gespeicherten Stand neu
+      // auf. Belebt hielte sie ein altes Model, das beim nächsten Speichern
+      // aller Instanzen einen inzwischen gespeicherten Stand überschriebe.
+      try { if (revive) alpine().initTree(this._container); } finally { this._keptTaskValues = null; }
     },
 
     onThemeChange() {},
 
     getState() {
-      if (alpine) {
-        const root = this._container?.querySelector('[x-data]');
-        if (root) {
-          try {
-            return Alpine.$data(root).model?.toJSON?.() ?? null;
-          } catch {
-            return this._tmpl?._state?.toJSON?.() ?? null;
-          }
+      const root = this._container?.querySelector('[x-data]');
+      if (root) {
+        try {
+          return alpine().$data(root).model?.toJSON?.() ?? null;
+        } catch {
+          return this._tmpl?._state?.toJSON?.() ?? null;
         }
-        return this._tmpl?._state?.toJSON?.() ?? null;
       }
+      return this._tmpl?._state?.toJSON?.() ?? null;
     },
 
     getActions() { return actions; },
 
     getActionData() {
-      if (!alpine) return null;
       const root = this._container?.querySelector('[x-data]');
-      return root ? Alpine.$data(root) : null;
+      return root ? alpine().$data(root) : null;
     },
 
     bindEffect(fn) {
-      const handle = Alpine.effect(fn);
-      return () => Alpine.release(handle);
+      const handle = alpine().effect(fn);
+      return () => alpine().release(handle);
     },
 
     setState(state) {
       if (this._isReadOnly()) return;
-      if (alpine) {
-        const model = loadModel(Model, state, schema ? activeContext(this._context?.stateManager) : undefined);
-        this._persist(model);
-        this._resetHistory(model);
-        this._notifyLoaded();
-        // Guard: a detached/aborted instance (init threw or never ran to
-        // completion) has no mounted container. Still persist the state —
-        // it will be read fresh the next time the instance is mounted —
-        // but skip the DOM remount, there is nothing to remount into.
-        if (!this._container) {
-          if (this._tmpl) {
-            this._tmpl._state = model;
-          } else {
-            this._tmpl = { _state: model, getState() { return { model: this._state }; } };
-          }
-          return;
-        }
-        this._gestureDetach.forEach((detach) => detach.cancel());
-        const revive = keepsAlive(this._container);
-        Alpine.destroyTree(this._container);
-        this._container.replaceChildren(...cloneForInstance(this._alpineName));
-        // Gelöste Hülle: gespeichert ist schon, das Wiedereinhängen lädt neu (wie onLanguageChange).
-        if (!revive) {
-          if (this._tmpl) this._tmpl._state = model;
-          return;
-        }
-        this._preloadedModel = model;
-        try { Alpine.initTree(this._container); } finally { this._preloadedModel = null; }
-        const root = this._container.querySelector('[x-data]');
-        if (root) {
-          const alpineData = Alpine.$data(root);
-          this._tmpl = {
-            _state: alpineData.model,
-            getState() { return { model: this._state }; }
-          };
-        } else {
+      const model = loadModel(Model, state, schema ? activeContext(this._context?.stateManager) : undefined);
+      this._persist(model);
+      this._resetHistory(model);
+      this._notifyLoaded();
+      // Guard: a detached/aborted instance (init threw or never ran to
+      // completion) has no mounted container. Still persist the state —
+      // it will be read fresh the next time the instance is mounted —
+      // but skip the DOM remount, there is nothing to remount into.
+      if (!this._container) {
+        if (this._tmpl) {
           this._tmpl._state = model;
+        } else {
+          this._tmpl = { _state: model, getState() { return { model: this._state }; } };
         }
-        this._resetHistory(this._tmpl._state);
+        return;
       }
+      this._gestureDetach.forEach((detach) => detach.cancel());
+      const revive = keepsAlive(this._container);
+      alpine().destroyTree(this._container);
+      this._container.replaceChildren(...cloneForInstance(this._alpineName));
+      // Gelöste Hülle: gespeichert ist schon, das Wiedereinhängen lädt neu (wie onLanguageChange).
+      if (!revive) {
+        if (this._tmpl) this._tmpl._state = model;
+        return;
+      }
+      this._preloadedModel = model;
+      try { alpine().initTree(this._container); } finally { this._preloadedModel = null; }
+      const root = this._container.querySelector('[x-data]');
+      if (root) {
+        const alpineData = alpine().$data(root);
+        this._tmpl = {
+          _state: alpineData.model,
+          getState() { return { model: this._state }; }
+        };
+      } else {
+        this._tmpl._state = model;
+      }
+      this._resetHistory(this._tmpl._state);
     },
 
     applyRemoteState(state) {
-      if (!alpine) return;
       const live = this._restoreState(state);
       if (!live) { this._remoteMissed = true; return; }
       // The persist watch runs later and must not save this very state back.
       // A change the user makes in between is saved all the same.
       if (tableModel) this._applyingRemote = true;
       else this._remoteJson = JSON.stringify(live.toJSON());
-      Alpine.nextTick(() => { this._applyingRemote = false; this._remoteJson = null; });
+      alpine().nextTick(() => { this._applyingRemote = false; this._remoteJson = null; });
       this._resetHistory(live);
       this._notifyLoaded();
     },

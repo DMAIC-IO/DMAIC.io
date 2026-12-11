@@ -4,8 +4,8 @@ import { createModule } from '../../js/core/template-module.js';
 
 suite('createModule: getActions', () => {
   const base = {
-    config: { id: 'x-test', phase: 'define', engine: 'alpine',
-      actions: [{ icon: 'download', title: 'export' }] },
+    descriptor: { id: 'x-test', phase: 'define' },
+    config: { actions: [{ icon: 'download', title: 'export' }] },
     Model: class {},
     data: () => ({}),
   };
@@ -17,7 +17,7 @@ suite('createModule: getActions', () => {
   });
 
   test('getActions defaults to empty array', () => {
-    const m = createModule({ ...base, config: { id: 'x-test2', engine: 'alpine' } });
+    const m = createModule({ ...base, descriptor: { id: 'x-test2' }, config: {} });
     assertDeepEqual(m.getActions(), [], 'no actions → []');
   });
 });
@@ -28,7 +28,7 @@ suite('createModule applyRemoteState', () => {
 
   // Register a minimal <template data-tpl="..."> for the test module id.
   // templateKey() strips up to '/js/' and returns the relative path.
-  const TPL_KEY = 'js/modules/ars-test/ars-test.html';
+  const TPL_KEY = 'js/modules/ars-test/resources/view.html';
   if (!document.querySelector(`template[data-tpl="${TPL_KEY}"]`)) {
     const tpl = document.createElement('template');
     tpl.setAttribute('data-tpl', TPL_KEY);
@@ -64,8 +64,7 @@ suite('createModule applyRemoteState', () => {
   test('applyRemoteState mutates live Alpine model without destroy/init', async () => {
     const persistCalls = [];
     const mod = createModule({
-      config: { id: 'ars-test', engine: 'alpine', phase: 'analyze', meta: import.meta,
-                templateUrl: new URL('js/modules/ars-test/ars-test.html', document.baseURI).href },
+      descriptor: { id: 'ars-test', phase: 'analyze' },
       Model: ArsModel,
       data: () => ({}),
     });

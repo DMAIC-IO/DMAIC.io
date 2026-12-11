@@ -10,7 +10,7 @@ import { stripPaths } from '../../js/core/view-fields.js';
 import { registerReader, bumpWorksheetRevisions } from '../../js/core/source.js';
 
 const ID = 'derived-test';
-const TPL_KEY = `js/modules/${ID}/${ID}.html`;
+const TPL_KEY = `js/modules/${ID}/resources/view.html`;
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
 const Doc = defineModel({
@@ -61,7 +61,7 @@ function fakeContext(saved, emitted = []) {
 
 function makeModule(extra = {}) {
   return createModule({
-    config: { id: ID, engine: 'alpine', phase: 'define', templateUrl: new URL(TPL_KEY, document.baseURI).href },
+    descriptor: { id: ID, phase: 'define' },
     Model: Doc,
     view() { return { computed: { label() { return `n=${this.model.n}`; } } }; },
     ...extra,
