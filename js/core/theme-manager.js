@@ -4,7 +4,8 @@
  * Applies theme via data-theme attribute on <html>.
  * Persists preference via StateManager.
  * Without a saved preference (`settings.theme` null or absent — the default
- * for new users) it follows the system theme and its changes.
+ * for new users, and the choice "System" in Settings) it follows the system
+ * theme and its changes.
  */
 
 export class ThemeManager {
@@ -48,6 +49,26 @@ export class ThemeManager {
    */
   getTheme() {
     return document.documentElement.dataset.theme || 'light';
+  }
+
+  /**
+   * The user's choice: a saved theme, or `'system'` while the app follows the
+   * system theme. Unlike `getTheme()` this is not the applied theme.
+   * @returns {'light' | 'dark' | 'system'}
+   */
+  getPreference() {
+    return this._userHasExplicitPreference ? this.getTheme() : 'system';
+  }
+
+  /**
+   * Drop the saved theme and follow the system theme again (live), emit event.
+   */
+  followSystem() {
+    this._userHasExplicitPreference = false;
+    const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    this._apply(theme);
+    this._stateManager.set('settings.theme', null);
+    this._eventBus.emit('theme:changed', { theme });
   }
 
   /**

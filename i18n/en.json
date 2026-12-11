@@ -240,6 +240,10 @@
     "theme": "Appearance",
     "themeLight": "Light",
     "themeDark": "Dark",
+    "themeSystem": "System",
+    "help": {
+      "theme": "Light and Dark fix the appearance. “System” uses the setting of the operating system and switches along whenever it changes there."
+    },
     "showAlgoLabLinks": "Show code symbols",
     "tipsEnabled": "Show tips",
     "tipsResetDismissed": "Reset dismissed tips",

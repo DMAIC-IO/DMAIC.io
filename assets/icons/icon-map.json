@@ -37,6 +37,7 @@
   "action.calendar": "lucide:calendar",
   "action.theme-light": "lucide:sun",
   "action.theme-dark": "lucide:moon",
+  "action.theme-system": "lucide:monitor",
   "action.report-bug": "lucide:bug",
   "action.draw-frame": "lucide:square",
   "action.draw-circle": "lucide:circle",

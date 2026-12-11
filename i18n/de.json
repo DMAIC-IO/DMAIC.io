@@ -240,6 +240,10 @@
     "theme": "Erscheinungsbild",
     "themeLight": "Hell",
     "themeDark": "Dunkel",
+    "themeSystem": "Wie System",
+    "help": {
+      "theme": "Hell und Dunkel legen das Erscheinungsbild fest. „Wie System“ übernimmt die Einstellung des Betriebssystems und wechselt mit, sobald sie sich dort ändert."
+    },
     "showAlgoLabLinks": "Code-Symbole anzeigen",
     "tipsEnabled": "Tipps anzeigen",
     "tipsResetDismissed": "Abgehakte Tipps zurücksetzen",

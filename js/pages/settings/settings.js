@@ -189,6 +189,30 @@ export function statsSettingsData({ stateManager, eventBus }) {
   };
 }
 
+/**
+ * Data fragment for the theme buttons. The active button shows the user's
+ * choice (`themeManager.getPreference()`), not the applied theme: with
+ * "System" chosen the app is light or dark, but "System" is marked.
+ * @param {{ themeManager: object }} deps
+ * @returns {object} Alpine data members (themeChoices, currentTheme, themeClass, setTheme)
+ */
+export function themeSettingsData({ themeManager }) {
+  return {
+    themeChoices: ['light', 'dark', 'system'],
+    currentTheme: themeManager.getPreference(),
+    themeClass(choice) {
+      return choice === this.currentTheme
+        ? 'settings-theme-btn settings-theme-btn--active'
+        : 'settings-theme-btn';
+    },
+    setTheme(choice) {
+      if (choice === 'system') themeManager.followSystem();
+      else themeManager.setTheme(choice);
+      this.currentTheme = choice;
+    },
+  };
+}
+
 export default createPage({
   id: 'settings',
   templateUrl: new URL('js/pages/settings/settings.html', document.baseURI).href,
@@ -249,16 +273,7 @@ export default createPage({
       },
 
       // ── theme ─────────────────────────────────────────────
-      currentTheme: themeManager.getTheme(),
-      themeClass(theme) {
-        return theme === this.currentTheme
-          ? 'settings-theme-btn settings-theme-btn--active'
-          : 'settings-theme-btn';
-      },
-      setTheme(theme) {
-        themeManager.setTheme(theme);
-        this.currentTheme = theme;
-      },
+      ...themeSettingsData({ themeManager }),
 
       // ── tips ──────────────────────────────────────────────
       tipsEnabled: stateManager.get('settings.tipsEnabled') !== false,

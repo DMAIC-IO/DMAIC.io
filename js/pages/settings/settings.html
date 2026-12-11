@@ -19,13 +19,16 @@
         </div>
       </div>
       <div class="settings-section">
-        <label class="settings-section__label" x-text="t('theme')"></label>
+        <label class="settings-section__label"><span class="context-help-anchor--overlay" data-help-key="settings.help.theme" x-text="t('theme')"></span></label>
         <div class="settings-theme-toggle">
           <button id="theme-toggle-light" :class="themeClass('light')" data-theme="light" @click="setTheme('light')">
             <span class="icon icon--sm settings-theme-icon" data-icon="action.theme-light" aria-hidden="true"></span><span x-text="t('themeLight')"></span>
           </button>
           <button id="theme-toggle-dark" :class="themeClass('dark')" data-theme="dark" @click="setTheme('dark')">
             <span class="icon icon--sm settings-theme-icon" data-icon="action.theme-dark" aria-hidden="true"></span><span x-text="t('themeDark')"></span>
+          </button>
+          <button id="theme-toggle-system" :class="themeClass('system')" data-theme="system" @click="setTheme('system')">
+            <span class="icon icon--sm settings-theme-icon" data-icon="action.theme-system" aria-hidden="true"></span><span x-text="t('themeSystem')"></span>
           </button>
         </div>
       </div>
