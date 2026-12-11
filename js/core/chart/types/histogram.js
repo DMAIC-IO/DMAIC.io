@@ -591,7 +591,7 @@ export default class HistogramChart extends ChartBase {
     if (!s) return [];
     const styles = ['solid', 'dash', 'dot', 'none']
       .map(v => ({ value: v, label: this._th(`style${v[0].toUpperCase()}${v.slice(1)}`) }));
-    const row = edSelectRow(this._th('borderStyle'), styles, s.borderStyle || 'solid', (v) => { s.borderStyle = v; onChange(); });
+    const row = edSelectRow(edCaption(this._th('borderStyle'), 'histogram', 'borderStyle'), styles, s.borderStyle || 'solid', (v) => { s.borderStyle = v; onChange(); });
     row.querySelector('select').dataset.ed = 'borderStyle';
     return [row];
   }
@@ -603,9 +603,9 @@ export default class HistogramChart extends ChartBase {
     const th = (k) => this._th(k);
     const patterns = ['', '/', '\\', 'x', '-', '|', '+', '.']
       .map(v => ({ value: v, label: v === '' ? '—' : v === 'x' ? '×' : v === '.' ? '·' : v }));
-    const pat = edSelectRow(th('pattern'), patterns, s.pattern || '', (v) => { s.pattern = v; onChange(); });
+    const pat = edSelectRow(edCaption(th('pattern'), 'histogram', 'pattern'), patterns, s.pattern || '', (v) => { s.pattern = v; onChange(); });
     pat.querySelector('select').dataset.ed = 'pattern';
-    const solid = edRangeRow(th('patternSolidity'), s.patternSolidity ?? 0.4, (v) => { s.patternSolidity = v; onChange(); }, 0.1, 1, 0.1);
+    const solid = edRangeRow(edCaption(th('patternSolidity'), 'histogram', 'patternSolidity'), s.patternSolidity ?? 0.4, (v) => { s.patternSolidity = v; onChange(); }, 0.1, 1, 0.1);
     return [{
       key: 'pattern',
       label: th('pattern'),

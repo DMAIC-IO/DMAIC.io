@@ -4,7 +4,7 @@
  * swatch's colour picker holds the title colour and, on request, the title
  * font size; there is no "show title" checkbox and no "title text" label.
  */
-import { suite, test, assertEqual, assertTrue } from '../../test-utils.js';
+import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../../test-utils.js';
 import { edTitleSection } from '../../../js/core/chart/chart-editor.js';
 import ChartBase from '../../../js/core/chart/chart-base.js';
 
@@ -55,7 +55,7 @@ suite('chart editor — title section', () => {
     const sec = edTitleSection(cfg, () => { changes++; }, t, undefined, {}, { fontSize: true, openColorPicker: fakePicker });
     assertEqual(sec.querySelector('.dmike-slider-row'), null, 'no section slider');
     sec.querySelector('[data-key="titleStyle"]').click();
-    assertEqual(opts.slider.label, 'titleFontSize');
+    assertDeepEqual(opts.slider.label, { text: 'titleFontSize', help: 'chart.editor.help.titleFontSize' });
     assertEqual(opts.slider.value, 18);
     opts.slider.onInput(22);
     assertEqual(cfg.titleSize, 22);

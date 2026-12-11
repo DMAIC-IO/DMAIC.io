@@ -12,7 +12,7 @@ import {
 
 import { createModebar } from './modebar.js';
 import {
-  edSection, edRangeRow, edSelectRow,
+  edSection, edRangeRow, edSelectRow, edCaption,
   edChartSection, edTitleSection, edAxisLabelSection,
   edAxisTickSection, edRefLinesSection, edRefAreasSection, edLegendSection,
   openColorPicker,
@@ -649,20 +649,20 @@ export default class ChartBase {
   _seriesPickerTabs(d, setColor, t, tm, onUpdate, onChange, repaint) {
     const general = [];
     if (typeof d.getSymbol === 'function') {
-      general.push(edSelectRow(tm('symbol'), markerSymbolOptions(tm), d.getSymbol() || 'circle', (v) => {
+      general.push(edSelectRow(edCaption(tm('symbol'), 'seriesStyle', 'symbol'), markerSymbolOptions(tm), d.getSymbol() || 'circle', (v) => {
         d.setSymbol(v);
         onChange();
       }));
     }
     if (typeof d.getSize === 'function') {
-      general.push(edRangeRow(tm('size'), d.getSize() ?? 8, (v) => {
+      general.push(edRangeRow(edCaption(tm('size'), 'seriesStyle', 'size'), d.getSize() ?? 8, (v) => {
         d.setSize(v);
         onChange();
       }, 0, 24, 1));
     }
     const border = this._seriesBorderRows(d, t, onUpdate, onChange);
     if (typeof d.getStrokeWidth === 'function') {
-      border.push(edRangeRow(tm('width'), d.getStrokeWidth() ?? 1, (v) => {
+      border.push(edRangeRow(edCaption(tm('width'), 'seriesStyle', 'strokeWidth'), d.getStrokeWidth() ?? 1, (v) => {
         d.setStrokeWidth(v);
         repaint();
         onChange();

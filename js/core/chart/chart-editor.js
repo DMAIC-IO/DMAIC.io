@@ -593,7 +593,7 @@ export function edBtnAdd(label, onClick) {
  * `sizeFallback` while unset). The picker's "Automatic" button deletes both
  * keys, so the theme colour and the default size apply again.
  * @param {Object} config - Mutated in-place
- * @param {{ colorKey: string, sizeKey?: string|null, sizeFallback?: number, sizeLabel?: string, styleKey: string }} keys
+ * @param {{ colorKey: string, sizeKey?: string|null, sizeFallback?: number, sizeLabel?: EdCaption, styleKey: string }} keys
  *   `styleKey` names the swatch (`data-key`, i18n key of its label)
  * @param {function} onUpdate - Called after config is mutated
  * @param {function} t
@@ -649,7 +649,7 @@ export function edTitleSection(config, onUpdate, t, onEdit, auto = {}, opts = {}
   row.className = 'dmike-chart-ed-inline-row';
   const swatch = edTextStyleControl(config, {
     colorKey: 'titleColor', sizeKey: opts.fontSize ? 'titleSize' : null,
-    sizeFallback: 15, sizeLabel: t('titleFontSize'), styleKey: 'titleStyle',
+    sizeFallback: 15, sizeLabel: edCaption(t('titleFontSize'), '', 'titleFontSize'), styleKey: 'titleStyle',
   }, onUpdate, t, opts.openColorPicker);
   const inp = document.createElement('input');
   inp.type = 'text';
@@ -708,7 +708,7 @@ function edAxisLabelRow(axis, config, onUpdate, t, onEdit, placeholder, opts = {
   row.className = 'dmike-chart-ed-inline-row';
   const swatch = edTextStyleControl(config, {
     colorKey, sizeKey: opts.fontSize ? sizeKey : null,
-    sizeFallback: config.labelSize ?? 12, sizeLabel: t('labelFontSize'), styleKey: `${axis}LabelStyle`,
+    sizeFallback: config.labelSize ?? 12, sizeLabel: edCaption(t('labelFontSize'), '', 'axisTitleFontSize'), styleKey: `${axis}LabelStyle`,
   }, onUpdate, t, opts.openColorPicker);
   const lbl = document.createElement('label');
   appendCaption(lbl, edCaption(t(`${axis}LabelText`), '', `${axis}AxisTitle`));
@@ -871,7 +871,7 @@ function edTickStyleRow(config, onUpdate, t, pick) {
   row.dataset.edTickStyle = '';
   const swatch = edTextStyleControl(config, {
     colorKey: 'tickColor', sizeKey: 'tickSize', sizeFallback: 11,
-    sizeLabel: t('tickFontSize'), styleKey: 'tickStyle', themeVar: '--color-text-secondary',
+    sizeLabel: edCaption(t('tickFontSize'), '', 'tickFontSize'), styleKey: 'tickStyle', themeVar: '--color-text-secondary',
   }, onUpdate, t, pick);
   const lbl = document.createElement('label');
   appendCaption(lbl, edCaption(t('tickLabels'), '', 'tickLabels'));
@@ -970,7 +970,7 @@ function edFrameRow(config, onChange, pick, t) {
   paint();
 
   swatch.addEventListener('click', (e) => {
-    const styleRow = edSelectRow(t('lineStyle'), [
+    const styleRow = edSelectRow(edCaption(t('lineStyle'), '', 'frameStyle'), [
       { value: 'none', label: t('frameNone') },
       { value: 'solid', label: t('dashSolid') }, { value: 'dash', label: t('dashDash') },
       { value: 'dot', label: t('dashDot') }, { value: 'longdash', label: t('dashLongdash') },
@@ -988,7 +988,7 @@ function edFrameRow(config, onChange, pick, t) {
     };
     pick(e, config.frameColor || themeTextColor('--color-border-primary'), (c) => set('frameColor', c), {
       content: [styleRow],
-      slider: { label: t('frameWidth'), value: config.frameWidth ?? 1, min: 0.5, max: 10, step: 0.5, onInput: (v) => set('frameWidth', v) },
+      slider: { label: edCaption(t('frameWidth'), '', 'frameWidth'), value: config.frameWidth ?? 1, min: 0.5, max: 10, step: 0.5, onInput: (v) => set('frameWidth', v) },
       auto: {
         label: t('autoColor'),
         onClick: () => {
@@ -1277,7 +1277,7 @@ export function edRefLinesSection(refLines, callbacks, t, lang = 'en') {
       callbacks.onUpdate();
     }, callbacks, t, () => ({
       select: {
-        label: t('lineStyle'),
+        label: edCaption(t('lineStyle'), '', 'refLineStyle'),
         options: [
           { value: 'solid', label: t('dashSolid') }, { value: 'dash', label: t('dashDash') },
           { value: 'dot', label: t('dashDot') }, { value: 'longdash', label: t('dashLongdash') },

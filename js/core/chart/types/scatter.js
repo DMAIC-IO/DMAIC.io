@@ -10,7 +10,7 @@ import {
   svgEl, drawMarker, dashArray, resolveColor, resolveError,
   dataExtent, formatNum, createPattern, getChartColors
 } from '../chart-core.js';
-import { edCheckboxRow, edRangeRow, edSelectRow } from '../chart-editor.js';
+import { edCaption, edCheckboxRow, edRangeRow, edSelectRow } from '../chart-editor.js';
 import { openColorPicker } from '../../color-picker.js';
 import { edFillsSection } from '../fill-editor.js';
 import { fillPolygons, fillProblem, fillRange, findSeries } from '../fill-geometry.js';
@@ -723,15 +723,15 @@ export default class ScatterChart extends ChartBase {
     const line = this._connectLineAccess(d.index, onChange);
     if (!line) return [];
     const dashes = CONNECT_LINE_DASHES.map((v) => ({ value: v, label: this._ts(`dash.${v}`) }));
-    const show = edCheckboxRow(this._ts('showLine'), Boolean(line.cur().show), (v) => line.write({ show: v }));
+    const show = edCheckboxRow(edCaption(this._ts('showLine'), 'scatter', 'connectLineShow'), Boolean(line.cur().show), (v) => line.write({ show: v }));
     const writeStyle = (patch) => {
       show.querySelector('input').checked = true;
       line.write({ ...patch, show: true });
     };
     const rows = [
       show,
-      edSelectRow(this._ts('lineStyle'), dashes, line.cur().dash || 'solid', (v) => writeStyle({ dash: v })),
-      edRangeRow(this._ts('lineWidth'), line.cur().width || DEFAULT_CONNECT_WIDTH, (v) => writeStyle({ width: v }), 0.5, 8, 0.5),
+      edSelectRow(edCaption(this._ts('lineStyle'), 'scatter', 'connectLineStyle'), dashes, line.cur().dash || 'solid', (v) => writeStyle({ dash: v })),
+      edRangeRow(edCaption(this._ts('lineWidth'), 'scatter', 'connectLineWidth'), line.cur().width || DEFAULT_CONNECT_WIDTH, (v) => writeStyle({ width: v }), 0.5, 8, 0.5),
     ];
     return [{
       key: 'connectLine',

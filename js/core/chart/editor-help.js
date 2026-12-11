@@ -1,9 +1,9 @@
 /**
  * D.Mike — context help of the chart editor's side panel (editor-help.js)
  *
- * Every caption of the panel leads to its help text (ADR
- * design/help-anchor-on-every-label). The panel is built in JavaScript, so the
- * help keys are listed here: the browser test
+ * Every caption of the panel and of the style popups its swatches open leads
+ * to its help text (ADR design/help-anchor-on-every-label). Both are built in
+ * JavaScript, so the help keys are listed here: the browser test
  * `chart-editor-help-anchors.test.js` checks that each caption carries one of
  * them, and `test:build` (`BOUND_HELP_KEY_FAMILIES`) that each resolves in
  * German and English without structure jargon.
@@ -24,9 +24,19 @@ export const EDITOR_HELP = {
     'ticks', 'gridLines', 'axisMin', 'axisMax', 'scaleType', 'decimals', 'exponent', 'tickLabels',
     'showLegend', 'legendFontSize',
     'refLineDirection', 'refLineValue', 'refAreaDirection', 'refAreaMin', 'refAreaMax',
+    // Style popups: font sizes, frame, reference line style.
+    'titleFontSize', 'axisTitleFontSize', 'tickFontSize', 'frameStyle', 'frameWidth', 'refLineStyle',
   ],
   marker: ['symbol', 'size', 'color', 'stroke', 'strokeWidth'],
-  histogram: ['binMethod', 'binCount', 'showNormalCurve', 'pareto', 'boxplotStrip', 'barGap', 'normal'],
+  // Style popup of one data series (its swatch in the series list).
+  seriesStyle: ['symbol', 'size', 'strokeWidth'],
+  histogram: [
+    'binMethod', 'binCount', 'showNormalCurve', 'pareto', 'boxplotStrip', 'barGap', 'normal',
+    // Series style popup: border style, pattern tab.
+    'borderStyle', 'pattern', 'patternSolidity',
+  ],
+  // Series style popup, tab "connecting line".
+  scatter: ['connectLineShow', 'connectLineStyle', 'connectLineWidth'],
   boxplot: ['showOutliers', 'showMean', 'boxHeight'],
   individualValuePlot: ['showMean', 'showMedian', 'connectMeans', 'showOverallMean', 'jitter'],
   pareto: ['thresholdValue', 'maxItems', 'otherBucket'],
@@ -60,8 +70,9 @@ export function editorHelpKeys() {
 
 /**
  * Caption of an editor row with its context help, for the row builders of
- * `chart-editor.js` (`edCheckboxRow`, `edSelectRow`, …), which take it in
- * place of a plain label text.
+ * `chart-editor.js` (`edCheckboxRow`, `edSelectRow`, …) and the extra slider
+ * and select of the colour picker (`opts.slider.label`, `opts.select.label`),
+ * which take it in place of a plain label text.
  * @param {string} text - shown caption
  * @param {string} ns - namespace from `EDITOR_HELP`
  * @param {string} name - help name within the namespace

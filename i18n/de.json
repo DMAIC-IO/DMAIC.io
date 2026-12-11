@@ -1557,7 +1557,13 @@
         "refLineValue": "Wert auf der gewählten Achse, an dem die Referenzlinie liegt.",
         "refAreaDirection": "Senkrechter Streifen über einen X-Bereich oder waagerechter Streifen über einen Y-Bereich.",
         "refAreaMin": "Untere Grenze des Bereichs auf der gewählten Achse.",
-        "refAreaMax": "Obere Grenze des Bereichs auf der gewählten Achse."
+        "refAreaMax": "Obere Grenze des Bereichs auf der gewählten Achse.",
+        "titleFontSize": "Schriftgröße des Diagrammtitels in Pixeln, 6 bis 30.",
+        "axisTitleFontSize": "Schriftgröße dieses Achsentitels in Pixeln, 6 bis 30; jede Achse hat ihre eigene.",
+        "tickFontSize": "Schriftgröße der Skalenzahlen beider Achsen in Pixeln, 6 bis 30.",
+        "frameStyle": "Linienart des Rahmens: durchgezogen, gestrichelt, gepunktet oder lang gestrichelt. „Kein Rahmen“ blendet ihn aus; wer Farbe oder Dicke wählt, schaltet einen durchgezogenen Rahmen ein.",
+        "frameWidth": "Dicke der Rahmenlinie in Pixeln, 0,5 bis 10. Ist noch kein Rahmen gewählt, schaltet sie einen durchgezogenen ein.",
+        "refLineStyle": "Linienart dieser Referenzlinie: durchgezogen, gestrichelt, gepunktet oder lang gestrichelt."
       },
       "title": "Überschrift",
       "chartSection": "Diagramm",
@@ -1644,7 +1650,10 @@
           "pareto": "Zeigt den kumulierten Anteil in Prozent als Linie mit eigener Achse rechts. Nur bei genau einer sichtbaren Datenreihe.",
           "boxplotStrip": "Zeigt unter dem Diagramm je sichtbarer Datenreihe einen Boxplot auf derselben Skala.",
           "barGap": "Abstand zwischen benachbarten Balken in Pixeln; 0 lässt sie aneinanderstoßen.",
-          "normal": "Legt über die Balken dieser Datenreihe eine Normalverteilungskurve aus ihrem Mittelwert und ihrer Standardabweichung."
+          "normal": "Legt über die Balken dieser Datenreihe eine Normalverteilungskurve aus ihrem Mittelwert und ihrer Standardabweichung.",
+          "borderStyle": "Linienart des Balkenrands dieser Datenreihe: durchgezogen, gestrichelt, gepunktet oder ohne Rand.",
+          "pattern": "Schraffur über den Balken dieser Datenreihe: schräge, waagerechte oder senkrechte Linien, Kreuz, Gitter oder Punkte; „—“ heißt ohne Muster. So bleiben Reihen auch ohne Farbe unterscheidbar, etwa im Schwarz-Weiß-Druck.",
+          "patternSolidity": "Strichstärke des Musters, 0,1 bis 1: größere Werte zeichnen dickere Linien und Punkte, das Muster wirkt dichter."
         },
         "binning": "Klasseneinteilung",
         "binMethod": "Methode",
@@ -1712,6 +1721,11 @@
         "dataPoints": "Datenpunkte"
       },
       "scatter": {
+        "help": {
+          "connectLineShow": "Verbindet die Punkte dieser Datenreihe in der Reihenfolge der Daten mit einer Linie; ein fehlender Wert unterbricht sie.",
+          "connectLineStyle": "Linienart der Verbindungslinie: durchgezogen, gestrichelt, gepunktet, Strich-Punkt oder lang gestrichelt. Eine Wahl schaltet die Linie ein.",
+          "connectLineWidth": "Dicke der Verbindungslinie, 0,5 bis 8. Eine Änderung schaltet die Linie ein."
+        },
         "marker": "Marker",
         "fill": {
           "help": {
@@ -1868,6 +1882,13 @@
         "donutCenter": "Donut-Mitte",
         "centerLine1": "Zeile 1",
         "centerLine2": "Zeile 2"
+      },
+      "seriesStyle": {
+        "help": {
+          "symbol": "Form der Punkte dieser Datenreihe: Kreis, Quadrat, Raute, Dreieck (auf- oder abwärts), Kreuz oder Stern.",
+          "size": "Größe der Punkte dieser Datenreihe, 0 bis 24.",
+          "strokeWidth": "Dicke des Rands um die Balken oder Punkte dieser Datenreihe, 0 bis 6; 0 zeichnet keinen Rand."
+        }
       },
       "marker": {
         "help": {

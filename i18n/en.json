@@ -1557,7 +1557,13 @@
         "refLineValue": "Value on the chosen axis where the reference line lies.",
         "refAreaDirection": "Vertical band over an X range or horizontal band over a Y range.",
         "refAreaMin": "Lower limit of the band on the chosen axis.",
-        "refAreaMax": "Upper limit of the band on the chosen axis."
+        "refAreaMax": "Upper limit of the band on the chosen axis.",
+        "titleFontSize": "Font size of the chart title in pixels, 6 to 30.",
+        "axisTitleFontSize": "Font size of this axis title in pixels, 6 to 30; each axis has its own.",
+        "tickFontSize": "Font size of the scale numbers of both axes in pixels, 6 to 30.",
+        "frameStyle": "Line style of the frame: solid, dashed, dotted or long dashes. “No frame” hides it; choosing a colour or width turns on a solid frame.",
+        "frameWidth": "Width of the frame line in pixels, 0.5 to 10. If no frame is chosen yet, it turns on a solid one.",
+        "refLineStyle": "Line style of this reference line: solid, dashed, dotted or long dashes."
       },
       "title": "Title",
       "chartSection": "Chart",
@@ -1644,7 +1650,10 @@
           "pareto": "Shows the cumulative share in percent as a line with its own axis on the right. Only with exactly one visible data series.",
           "boxplotStrip": "Shows a boxplot per visible data series below the chart, on the same scale.",
           "barGap": "Gap between neighbouring bars in pixels; 0 lets them touch.",
-          "normal": "Draws a normal curve from the mean and standard deviation of this data series over its bars."
+          "normal": "Draws a normal curve from the mean and standard deviation of this data series over its bars.",
+          "borderStyle": "Line style of the bar border of this data series: solid, dashed, dotted or no border.",
+          "pattern": "Hatching over the bars of this data series: diagonal, horizontal or vertical lines, cross, grid or dots; “—” means no pattern. This keeps series apart without colour, for example in black-and-white print.",
+          "patternSolidity": "Line weight of the pattern, 0.1 to 1: larger values draw thicker lines and dots, so the pattern looks denser."
         },
         "binning": "Binning",
         "binMethod": "Method",
@@ -1712,6 +1721,11 @@
         "dataPoints": "Data Points"
       },
       "scatter": {
+        "help": {
+          "connectLineShow": "Connects the points of this data series with a line in data order; a missing value breaks it.",
+          "connectLineStyle": "Line style of the connecting line: solid, dashed, dotted, dash-dot or long dashes. Choosing one turns the line on.",
+          "connectLineWidth": "Width of the connecting line, 0.5 to 8. A change turns the line on."
+        },
         "marker": "Marker",
         "fill": {
           "help": {
@@ -1868,6 +1882,13 @@
         "donutCenter": "Donut Center",
         "centerLine1": "Line 1",
         "centerLine2": "Line 2"
+      },
+      "seriesStyle": {
+        "help": {
+          "symbol": "Shape of the points of this data series: circle, square, diamond, triangle (up or down), cross or star.",
+          "size": "Size of the points of this data series, 0 to 24.",
+          "strokeWidth": "Width of the border around the bars or points of this data series, 0 to 6; 0 draws no border."
+        }
       },
       "marker": {
         "help": {

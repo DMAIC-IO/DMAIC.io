@@ -9,6 +9,13 @@
  * and checks that each `<label>` with text carries a `data-help-key` from the
  * editor's help list (`editor-help.js`), that the key resolves in German and
  * English, and that every key of the list is used by some caption.
+ *
+ * The same rules hold for the style popups the swatches of the panel open
+ * (series symbol, size and border, histogram pattern, scatter connecting line,
+ * frame, reference line style, font sizes): each swatch is clicked, and the
+ * captions of the popup — `<label>`s of its editor rows and the labels of its
+ * extra slider and select — are checked, hidden tabs included. The R/G/B/A
+ * channel letters and section titles are not captions.
  */
 import { suite, test, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { editorHelpKeys } from '../../../js/core/chart/editor-help.js';
@@ -43,6 +50,7 @@ const FIXTURES = {
       series: [{ name: 'S', x: [1, 2, 3], y: [3, 4, 6] }, { name: 'T', x: [1, 2, 3], y: [1, 5, 2] }],
       editFills: true,
       fills: [{ series: 'S', to: 'value', value: 4, zone: 'all', color: 'rgba(0,0,0,0.2)' }],
+      editConnectLine: true,
       ...refs,
     },
   },
@@ -106,8 +114,8 @@ function lookup(tree, key) {
  * @param {HTMLElement} inner
  * @returns {{ text: string, key: string|null }[]}
  */
-function captions(inner) {
-  return [...inner.querySelectorAll('label')]
+function captions(inner, selector = 'label') {
+  return [...inner.querySelectorAll(selector)]
     .filter((lbl) => lbl.textContent.trim() !== '')
     .map((lbl) => {
       const anchor = lbl.matches('[data-help-key]') ? lbl : lbl.querySelector('[data-help-key]');
@@ -118,6 +126,56 @@ function captions(inner) {
 const used = new Set();
 const listed = new Set(editorHelpKeys());
 
+/** Captions of a style popup: editor rows and the extra slider and select. */
+const POPUP_CAPTIONS = 'label, .dmike-chart-ed-cp-extra-label';
+/** Swatches of the panel that open a colour or style popup. */
+const POPUP_OPENERS = '.dmike-chart-ed-color-swatch, .dmike-chart-ed-text-swatch';
+
+/**
+ * Check captions against the four rules; records used keys.
+ * @param {{ text: string, key: string|null }[]} caps
+ * @param {string} where - prefix of each problem line
+ * @returns {string[]} problems
+ */
+function captionProblems(caps, where = '') {
+  const problems = [];
+  for (const { text, key } of caps) {
+    if (!key) { problems.push(`${where}no anchor: ${text}`); continue; }
+    used.add(key);
+    if (!listed.has(key)) problems.push(`${where}not in editor-help.js: ${key}`);
+    for (const [lang, tree] of [['de', de], ['en', en]]) {
+      const help = lookup(tree, key);
+      if (typeof help !== 'string' || help.trim() === '') problems.push(`${where}${lang}: ${key} missing`);
+    }
+  }
+  return problems;
+}
+
+/**
+ * Open the popup of every swatch in the editor, one after the other, and
+ * collect its captions.
+ * @param {object} chart
+ * @returns {{ opened: number, caps: { text: string, key: string|null, where: string }[] }}
+ */
+function popupCaptions(chart) {
+  const out = [];
+  let opened = 0;
+  const count = chart._editorInner.querySelectorAll(POPUP_OPENERS).length;
+  for (let i = 0; i < count; i++) {
+    // Re-query: closing a popup may rebuild the editor.
+    const opener = chart._editorInner.querySelectorAll(POPUP_OPENERS)[i];
+    if (!opener) continue;
+    opener.click();
+    const popup = document.querySelector('.dmike-chart-ed-cp-popup');
+    if (!popup) continue;
+    opened++;
+    const where = `popup of ${opener.dataset.key || opener.getAttribute('aria-label') || opener.className} #${i}: `;
+    for (const cap of captions(popup, POPUP_CAPTIONS)) out.push({ ...cap, where });
+    document.querySelector('.dmike-chart-ed-cp-overlay')?.click();
+  }
+  return { opened, caps: out };
+}
+
 suite('Chart editor — every caption of the side panel has context help', () => {
   for (const [type, fx] of Object.entries(FIXTURES)) {
     test(`${type}: every caption is anchored on a listed key that resolves in de and en`, async () => {
@@ -126,18 +184,24 @@ suite('Chart editor — every caption of the side panel has context help', () =>
       try {
         const caps = captions(chart._editorInner);
         assertTrue(caps.length > 0, `${type}: no captions found`);
-        const problems = [];
-        for (const { text, key } of caps) {
-          if (!key) { problems.push(`no anchor: ${text}`); continue; }
-          used.add(key);
-          if (!listed.has(key)) problems.push(`not in editor-help.js: ${key}`);
-          for (const [lang, tree] of [['de', de], ['en', en]]) {
-            const help = lookup(tree, key);
-            if (typeof help !== 'string' || help.trim() === '') problems.push(`${lang}: ${key} missing`);
-          }
-        }
+        const problems = captionProblems(caps);
         assertDeepEqual(problems, [], `${type}:\n${problems.join('\n')}`);
       } finally {
+        chart.destroy();
+        host.remove();
+      }
+    });
+
+    test(`${type}: every caption of its style popups is anchored on a listed key that resolves in de and en`, async () => {
+      const Ctor = (await fx.load()).default;
+      const { host, chart } = mount(Ctor, fx.config);
+      try {
+        const { opened, caps } = popupCaptions(chart);
+        assertTrue(opened > 0, `${type}: no popup opened`);
+        const problems = caps.flatMap(({ where, ...cap }) => captionProblems([cap], where));
+        assertDeepEqual(problems, [], `${type}:\n${problems.join('\n')}`);
+      } finally {
+        document.querySelector('.dmike-chart-ed-cp-overlay')?.click();
         chart.destroy();
         host.remove();
       }

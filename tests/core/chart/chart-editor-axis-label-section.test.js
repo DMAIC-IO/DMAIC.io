@@ -71,7 +71,7 @@ suite('chart editor — axis label section', () => {
     sec.querySelector('[data-key="yLabelStyle"]').click();
     assertEqual(calls.length, 1);
     const { opts } = calls[0];
-    assertEqual(opts.slider.label, 'labelFontSize');
+    assertDeepEqual(opts.slider.label, { text: 'labelFontSize', help: 'chart.editor.help.axisTitleFontSize' });
     assertEqual(opts.slider.value, 14, 'falls back to the shared labelSize');
     opts.slider.onInput(20);
     assertEqual(cfg.yLabelSize, 20);
@@ -191,7 +191,7 @@ suite('chart editor — axis label section', () => {
     assertEqual(sw.style.getPropertyValue('--text-swatch-color'), 'var(--color-text-secondary)');
     assertEqual(row.querySelector('label').textContent, 'tickLabels');
     sw.click();
-    assertEqual(opts.slider.label, 'tickFontSize');
+    assertDeepEqual(opts.slider.label, { text: 'tickFontSize', help: 'chart.editor.help.tickFontSize' });
     assertEqual(opts.slider.value, 11);
     assertEqual(`${opts.slider.min}-${opts.slider.max}`, '6-30');
     opts.slider.onInput(14);
