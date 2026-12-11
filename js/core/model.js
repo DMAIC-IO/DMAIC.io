@@ -901,7 +901,11 @@ function repairTable(v) {
 
 /**
  * `table`-Wert prüfen (O(n)): eine `TableData` bleibt dieselbe Instanz, die
- * schlichte Form wird zur `TableData`.
+ * schlichte Form wird zur `TableData` mit kopierten Spaltenarrays. Die Kopie
+ * hält den gespeicherten Stand frei von Schreibzugriffen: `getModuleState`
+ * gibt den Cache selbst heraus, und Tabellenkommandos schreiben die Zellen an
+ * Ort und Stelle (bei 100 000 × 20 Zellen rund 10–15 ms je Laden, ein
+ * `structuredClone` je Lesen kostete rund 70 ms).
  * @param {string} name @param {any} value @returns {TableData}
  * @throws {Error} bei ungültiger Form oder Zelle (`<name>.columns[c][r]: invalid cell`)
  */
@@ -920,7 +924,7 @@ function checkTable(name, value) {
       }
     }
   });
-  return isTable ? value : new TableData(rowCount, columns);
+  return isTable ? value : new TableData(rowCount, columns.map((col) => col.slice()));
 }
 
 /**

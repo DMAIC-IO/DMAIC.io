@@ -6,6 +6,7 @@
 import { suite, test, assertEqual, assertDeepEqual, assertTrue, assertRejects } from '../test-utils.js';
 import { createInstances } from '../../js/core/instances.js';
 import { initialModel, loadModel } from '../../js/core/initial-model.js';
+import { defineModel, command, number, table, markTableChanged } from '../../js/core/model.js';
 import { Workspace } from '../../js/ui/workspace.js';
 import { Doc, makeBus, makeState, targetModule, makeWorkspace, PHASES, setup } from '../helpers/instances-setup.js';
 
@@ -246,6 +247,25 @@ suite('instances.write', () => {
     assertEqual(res.mounted, false);
     assertEqual(liveAtWrite, false, 'Mount lag zwischen Laden und Speichern');
     assertEqual(sm.getModuleState('d1').n, 3);
+  });
+
+  test('ohne Mount: wirft fn nach einem Kommando, bleibt der gespeicherte Stand unberührt, auch die Tabellenzellen', async () => {
+    // Schreibt die Zellen an Ort und Stelle, wie die Kommandos des Arbeitsblatts.
+    const Grid = defineModel({ version: '1.0', fields: { grid: table() }, commands: {
+      put: command({
+        params: { r: number({ integer: true }), v: number() },
+        run({ r, v }) { this.grid.columns[0][r] = v; markTableChanged(this, this.grid); },
+      }),
+    } });
+    const sipoc = {
+      Model: Grid,
+      loadDetached: (json, ctx) => initialModel(Grid, json, undefined, ctx),
+      readDetached: (model) => model.toJSON(),
+    };
+    const { svc, sm } = setup({ states: { d1: { _schema: { version: '1.0' }, grid: { rowCount: 2, columns: [[1, 2]] } } }, modules: { sipoc } });
+    await assertRejects(() => svc.write('d1', (m) => { m.put({ r: 0, v: 5 }); throw new Error('later step failed'); }), /later step failed/);
+    assertEqual(sm.writes.length, 0);
+    assertDeepEqual(sm.getModuleState('d1').grid.columns, [[1, 2]], 'halb angewandte Änderung im gespeicherten Stand');
   });
 
   test('ohne gespeicherten Zustand: Model aus createDefault, Wert gespeichert', async () => {

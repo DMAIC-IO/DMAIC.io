@@ -25,6 +25,23 @@ suite('table()', () => {
     assertDeepEqual(m.sheets[0].data.columns, [[1, 'x']]);
   });
 
+  test('fromJSON übernimmt die Spaltenarrays nicht: das Model schreibt nicht in den geladenen Stand', () => {
+    const json = withTable({ rowCount: 2, columns: [[1, 2]] });
+    const m = M.fromJSON(json);
+    assertTrue(m.sheets[0].data.columns !== json.sheets[0].data.columns);
+    assertTrue(m.sheets[0].data.columns[0] !== json.sheets[0].data.columns[0]);
+    m.sheets[0].data.columns[0][0] = 9;
+    m.sheets[0].data.columns.push([3, 4]);
+    assertDeepEqual(json.sheets[0].data.columns, [[1, 2]]);
+  });
+
+  test('eine TableData als Wert bleibt dieselbe Instanz mit denselben Arrays', () => {
+    const t = new TableData(1, [[1]]);
+    const D = defineModel({ fields: { t: table() } });
+    const d = D.fromJSON({ t });
+    assertTrue(d.t === t);
+  });
+
   test('ungültige Zelle wirft mit Spalte und Zeile', () => {
     assertThrows(() => M.fromJSON(withTable({ rowCount: 1, columns: [[{}]] })), /columns\[0\]\[0\]: invalid cell/);
   });

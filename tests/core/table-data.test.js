@@ -12,6 +12,14 @@ suite('TableData', () => {
     assertEqual(t.rev, 0);
   });
 
+  test('fromJSON kopiert die Spalten und lässt die schlichte Form unverändert', () => {
+    const json = { rowCount: 2, columns: [[1], [1, 2]] };
+    const t = TableData.fromJSON(json);
+    t.columns[1][0] = 9;
+    t.columns.push([5, 6]);
+    assertDeepEqual(json, { rowCount: 2, columns: [[1], [1, 2]] });
+  });
+
   test('ist nicht erweiterbar, rev bleibt beschreibbar', () => {
     const t = TableData.empty();
     assertEqual(Object.isExtensible(t), false);

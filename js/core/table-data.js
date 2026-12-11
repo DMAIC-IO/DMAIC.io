@@ -34,12 +34,18 @@ export class TableData {
   }
 
   /**
-   * Übernimmt die Arrays ohne Kopie und füllt fehlende Zellen mit `null` auf `rowCount`.
+   * Kopiert die Spaltenarrays und füllt fehlende Zellen mit `null` auf `rowCount`.
+   * Die schlichte Form bleibt unverändert: sie kann der gespeicherte Stand
+   * sein (`stateManager.getModuleState` gibt den Cache selbst heraus), und die
+   * Kommandos schreiben die Zellen an Ort und Stelle.
    * @param {{ rowCount: number, columns: any[][] }} json @returns {TableData}
    */
   static fromJSON({ rowCount, columns }) {
-    for (const col of columns) while (col.length < rowCount) col.push(null);
-    return new TableData(rowCount, columns);
+    return new TableData(rowCount, columns.map((col) => {
+      const out = col.slice(0, Math.max(rowCount, col.length));
+      while (out.length < rowCount) out.push(null);
+      return out;
+    }));
   }
 
   /** @returns {{ rowCount: number, columns: any[][] }} Form mit Kopien der Spaltenarrays */

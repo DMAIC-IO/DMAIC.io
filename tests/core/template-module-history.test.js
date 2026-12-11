@@ -6,7 +6,7 @@ import Alpine from '../../vendor/alpinejs/csp.js';
 import { registerCommandDirectives } from '../../js/core/command-directives.js';
 import { registerFieldDirective } from '../../js/core/field-directive.js';
 import { createModule } from '../../js/core/template-module.js';
-import { defineModel, command, text, number, boolean, list, object, index, recordInverse, table } from '../../js/core/model.js';
+import { defineModel, command, text, number, boolean, list, object, index, recordInverse, table, markTableChanged } from '../../js/core/model.js';
 
 /** A Model of its own per module: `createModule` names the Model after the module id. */
 const own = (M) => class extends M {};
@@ -808,5 +808,33 @@ suite('createModule history: every user action is one step', () => {
     await attach(container);
     data().model.inc({}); await flush();
     assertDeepEqual(await undoAll(mod, () => [data().model.name, data().model.n]), [['written', 1], ['start', 1], ['start', 0]]);
+  });
+  test('detached instance, inverse history: a write from another module into the table cells restarts the history', async () => {
+    // Writes the cells in place, as the worksheet's commands do.
+    const Grid = defineModel({ fields: { grid: table() }, commands: {
+      put: command({
+        params: { r: number({ integer: true }), v: number() },
+        run({ r, v }) {
+          const col = this.grid.columns[0];
+          recordInverse(this, { type: 'put', r, v: col[r] });
+          col[r] = v;
+          markTableChanged(this, this.grid);
+        },
+      }),
+    } });
+    const { mod, container, context, data } = await mount({ mode: 'inverse' }, {
+      Model: Grid, html: '<span></span>', initial: { grid: { rowCount: 2, columns: [[1, 2]] } },
+    });
+    data().model.put({ r: 0, v: 5 }); await flush();
+    mod.flushPersist();
+    await detach(container);
+    // Another module writes the way core/instances.js does: load the saved state, run a command, save.
+    const { stateManager, instanceId } = context;
+    const other = mod.loadDetached(stateManager.getModuleState(instanceId), { instanceId, stateManager });
+    other.put({ r: 1, v: 9 });
+    stateManager.setModuleState(instanceId, other.toJSON());
+    await attach(container);
+    assertDeepEqual(data().model.grid.columns[0], [5, 9]);
+    assertEqual(mod.historyCan('undo'), false, 'the foreign write went unnoticed: the history was not restarted');
   });
 });
