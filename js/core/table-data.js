@@ -15,6 +15,7 @@ export function isCell(v) {
   return v === null || typeof v === 'string' || typeof v === 'boolean' || (typeof v === 'number' && Number.isFinite(v));
 }
 
+/** Column-wise cell store for large worksheets; inner arrays stay raw (no proxy), callers mark changes with `markTableChanged`. */
 export class TableData {
   /**
    * @param {number} rowCount Anzahl Zeilen

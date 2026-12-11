@@ -93,6 +93,7 @@ export function loadStylesheet(url, doc = document) {
   });
 }
 
+/** Loads the templates, styles and resource files of converted modules from the hashed URLs in the build list `#module-resources`. */
 export class ModuleResources {
   /**
    * @param {object} opts

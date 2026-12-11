@@ -15,6 +15,7 @@ import { h } from '../../dom.js';
 import { icon } from '../../icon.js';
 import { svgEl, resolveColor, formatNum, drawMarker } from '../chart-core.js';
 
+/** Run chart: a numeric series over the sample number with its median line. */
 export default class RunChartType extends ChartBase {
   /** Chart-level settings the editor writes (persisted for module charts). */
   static editorKeys = [...ChartBase.editorKeys, 'pointColor', 'aboveColor', 'pointStroke', 'pointSize', 'pointStrokeWidth', 'pointSymbol'];

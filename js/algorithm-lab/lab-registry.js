@@ -4,6 +4,7 @@
  */
 import { INDEX, ALGOS, FIXTURES } from './lab-data.generated.js';
 
+/** Loads and caches the algorithm index, the algorithm JSON files and their fixtures for the Algorithm Lab. */
 export class LabRegistry {
   constructor() {
     /** @type {Map<string, object>} id → algorithm JSON */

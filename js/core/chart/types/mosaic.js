@@ -41,6 +41,7 @@ function cellTextColor(fill) {
   return isLight(text) && isLight(fill) ? resolveColor('var(--color-text-inverse)') : text;
 }
 
+/** Mosaic plot of two categorical variables: column widths and cell heights proportional to the counts. */
 export default class MosaicChart extends ChartBase {
   /** Base editor keys plus this type's own editor settings. */
   static editorKeys = [...ChartBase.editorKeys, 'showCellLabels', 'columnGap', 'segmentGap'];

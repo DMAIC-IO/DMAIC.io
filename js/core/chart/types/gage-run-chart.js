@@ -35,6 +35,7 @@ const OPERATOR_SYMBOLS = ['circle', 'square', 'diamond', 'triangle', 'triangle-d
 /** Height of the part-label band drawn above the plot area. */
 const BAND_H = 20;
 
+/** Gage run chart: one strip of part panels with every measurement per appraiser and a reference line. */
 export default class GageRunChartType extends ChartBase {
   /** Chart-level settings the editor writes (persisted for module charts). */
   static editorKeys = [...ChartBase.editorKeys, 'pointSize', 'pointStrokeWidth', 'seriesStyles'];

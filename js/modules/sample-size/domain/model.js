@@ -24,6 +24,7 @@ export const ALPHA_RANGE = Object.freeze({ min: 0.0001, max: 0.5 });
 /** Bereich der Ziel-Power (gleich dem Literal im Schema). */
 export const POWER_RANGE = Object.freeze({ min: 0.5, max: 0.9999 });
 
+/** Persisted state of the sample size module: category, test type, direction, α, target power and the effect inputs. */
 export class State extends defineModel({
   version: '1.0',
   migrations: { '0→1.0': from0 },

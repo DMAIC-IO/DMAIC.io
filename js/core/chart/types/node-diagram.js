@@ -272,6 +272,7 @@ export function contentBox(config) {
   return { x: x1 - pad, y: y1 - pad, w: x2 - x1 + 2 * pad, h: y2 - y1 + 2 * pad };
 }
 
+/** Boxes connected by lines at positions the caller computed; no axes, no zoom/pan, no tooltip. */
 export default class NodeDiagram extends ChartBase {
   /**
    * Content size known before rendering (used to size offscreen hosts).

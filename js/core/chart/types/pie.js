@@ -76,6 +76,7 @@ function darken(rgbaString, amount) {
 
 // ── Chart Class ───────────────────────────────────────────────
 
+/** Pie or donut chart of named slices. */
 export default class PieChart extends ChartBase {
   /** Settings of the pie's own editor (see `_buildEditor`); no axis keys. */
   static editorKeys = [

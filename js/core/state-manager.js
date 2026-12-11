@@ -109,6 +109,7 @@ function unwrapProxies(value, seen = new WeakMap()) {
   return out;
 }
 
+/** Central state and persistence: small top-level state in localStorage, module states in IndexedDB behind a synchronous write-behind cache. */
 export class StateManager {
   /**
    * @param {EventBus} eventBus

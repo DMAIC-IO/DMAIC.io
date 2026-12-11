@@ -67,6 +67,7 @@ function boxStats(values) {
 
 /* ── Chart Type ─────────────────────────────────────────────── */
 
+/** Horizontal box plot: one box per group with whiskers at 1.5 × IQR, outliers and mean markers. */
 export default class BoxplotChart extends ChartBase {
   /** Base editor keys plus this type's own editor settings. */
   static editorKeys = [...ChartBase.editorKeys, 'showOutliers', 'showMean', 'boxHeight', 'outlierSymbol', 'outlierSize', 'outlierColor', 'outlierStroke', 'outlierStrokeWidth', 'boxColors', 'boxStrokes', 'boxStrokeWidths'];

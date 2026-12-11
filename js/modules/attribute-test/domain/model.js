@@ -54,6 +54,7 @@ const oneSample = (m) => isKind(m, 'one') || (isKind(m, 'equiv') && m.equiv.samp
 /** Testarten mit den Eingaben zweier Anteile. @param {any} m */
 const twoSample = (m) => isKind(m, 'two') || (isKind(m, 'equiv') && m.equiv.samples === 2);
 
+/** Persisted state of the attribute test: test type, input mode, direction, α, the type options, the summary and the column bindings. */
 export class State extends defineModel({
   version: '1.0',
   migrations: { '0→1.0': from0 },

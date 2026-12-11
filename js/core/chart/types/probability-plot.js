@@ -117,6 +117,7 @@ export function referenceLineOf(values) {
 /** Probability-axis tick percentages for a normal probability plot. */
 const PROB_TICKS = [1, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 99];
 
+/** Normal probability plot: ordered data against normal quantiles with a reference line through Q1 and Q3. */
 export default class ProbabilityPlot extends ChartBase {
   /**
    * @param {HTMLElement} container

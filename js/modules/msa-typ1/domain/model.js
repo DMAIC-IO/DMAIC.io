@@ -113,6 +113,7 @@ export const K2_OPTIONS = [3, 4, 6];
 /** Die sieben Parameter in der Reihenfolge der Altform. @type {(keyof Params)[]} */
 const PARAM_KEYS = ['name', 'ref', 'unit', 'lsl', 'usl', 'k1', 'k2'];
 
+/** Persisted state of MSA type 1: the seven inputs, the measurement column binding and the example worksheet. */
 export class State extends defineModel({
   version: '1.0',
   migrations: { '0→1.0': from0 },

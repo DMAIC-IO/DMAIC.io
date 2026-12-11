@@ -34,6 +34,7 @@ function videosForLanguage(videos, lang) {
   return videos.filter(v => v.video?.[lang]);
 }
 
+/** Right-side help panel with the tabs help, example data, references, glossary and videos of the active module. */
 export class HelpPanel {
   /**
    * @param {HTMLElement} container

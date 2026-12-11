@@ -9,6 +9,7 @@
 
 import { withoutSchema, mergeTree } from './json-file.js';
 
+/** Translation engine: loads the language files, resolves keys with interpolation and the fallback chain, and updates the DOM on a language switch. */
 export class I18n {
   /**
    * @param {string} [defaultLang='de']

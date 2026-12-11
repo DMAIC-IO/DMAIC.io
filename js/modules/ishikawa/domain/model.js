@@ -146,6 +146,7 @@ function cycleMembers(rows) {
   return out;
 }
 
+/** Persisted state of the Ishikawa diagram: problem, expert team, cause tree with ratings, snapshots, experiments, facts and image galleries. */
 export class State extends defineModel({
   version: '1.0',
   migrations: { '0→1.0': from0 },

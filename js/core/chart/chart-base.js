@@ -72,6 +72,7 @@ export function thinTickLabels(labels, positions, { fontSize, minGap = 4 }) {
   return [0];
 }
 
+/** Abstract base class of all chart types: container, axes, grid, legend, title, zoom/pan, tooltip, crosshair, modebar, PNG/SVG export and cleanup. */
 export default class ChartBase {
   /**
    * Config keys the chart editor may change and that are persisted per

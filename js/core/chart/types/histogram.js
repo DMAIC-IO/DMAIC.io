@@ -115,6 +115,7 @@ function normalPdf(x, mean, stdDev) {
   return Math.exp(-0.5 * z * z) / (stdDev * Math.sqrt(2 * Math.PI));
 }
 
+/** Histogram: automatic or given bins, optional normal curve, specification limits; with `config.series` several series on shared bins. */
 export default class HistogramChart extends ChartBase {
   /** Chart-level settings the editor writes (persisted for module charts). */
   static editorKeys = [...ChartBase.editorKeys, 'binMethod', 'binCount', 'showNormalCurve', 'pareto', 'boxplotStrip', 'barGap', 'barColor', 'barBorderColor', 'normalCurveColor'];

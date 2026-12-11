@@ -82,6 +82,7 @@ export function slotFilter(slot) {
 
 // ── DatasetPicker ──────────────────────────────────────────────────
 
+/** Column selection widget for analysis modules with configurable slots and optional several data sets. */
 export class DatasetPicker {
   /**
    * @param {HTMLElement} container

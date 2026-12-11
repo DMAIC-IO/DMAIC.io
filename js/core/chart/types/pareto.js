@@ -67,6 +67,7 @@ const TICK_LABEL_GAP = 10;
 /** Cumulative-% ticks of the right axis */
 const RIGHT_TICKS = [0, 25, 50, 75, 100];
 
+/** Pareto chart: bars sorted by descending value plus the cumulative percentage line on a second y-axis. */
 export default class ParetoChart extends ChartBase {
   /** Base editor keys plus this type's own editor settings. */
   static editorKeys = [

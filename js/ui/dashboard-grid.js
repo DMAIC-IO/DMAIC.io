@@ -156,6 +156,7 @@ function _downloadBlob(blob, filename) {
 import { h } from '../core/dom.js';
 import { icon } from '../core/icon.js';
 
+/** Grid layout engine for draggable and resizable dashboard tiles. */
 export class DashboardGrid {
   /**
    * @param {HTMLElement} container

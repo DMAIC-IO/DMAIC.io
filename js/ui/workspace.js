@@ -86,6 +86,7 @@ function describeAction(el, vm, i18nKey) {
   return describeElement(el, `${i18nKey}.actions.${vm.agentAction}.help`);
 }
 
+/** Workspace area: shows the modules of the active phase as tabs and handles switching, activation and the empty state. */
 export class Workspace {
   /**
    * @param {HTMLElement} container

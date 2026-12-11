@@ -69,6 +69,7 @@ function groupStats(values) {
 
 /* ── Chart Type ─────────────────────────────────────────────── */
 
+/** Individual value plot: one vertical column of jittered points per group, with optional overlays. */
 export default class IndividualValuePlotChart extends ChartBase {
   /** Base editor keys plus this type's own editor settings. */
   static editorKeys = [...ChartBase.editorKeys, 'showMean', 'showMedian', 'connectMeans', 'showOverallMean', 'jitter', 'pointColors', 'pointStrokes', 'pointSize', 'pointStrokeWidth', 'pointSymbol'];

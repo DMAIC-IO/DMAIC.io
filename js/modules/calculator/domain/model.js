@@ -73,6 +73,7 @@ const infinite = (v) => v !== null && v !== undefined && !Number.isFinite(v);
  */
 const notFinite = (r) => (infinite(r.value) || infinite(r.percent) ? { ...r, reason: 'notFinite' } : r);
 
+/** Persisted state of the calculator: area, input line, last result, memory, angle unit, the data sets and the specification limits. */
 export class State extends defineModel({
   version: '1.0',
   migrations: { '0→1.0': from0 },

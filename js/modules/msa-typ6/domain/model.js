@@ -179,6 +179,7 @@ const PARAM_KEYS = ['measurementName', 'unit', 'chartType', 'limitsMode', 'basel
 /** Die drei Spalten-Slots. @type {(keyof Columns)[]} */
 const COLUMN_SLOTS = ['timestamp', 'value', 'subgroup'];
 
+/** Persisted state of MSA type 6: the nine inputs, the three column bindings, the adopted type 1 instance and the example worksheet. */
 export class State extends defineModel({
   version: '1.0',
   migrations: { '0→1.0': from0 },

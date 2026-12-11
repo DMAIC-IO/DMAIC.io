@@ -43,6 +43,7 @@ const fix = (v) => Math.round(v * 100) / 100;
 /** Height : width of the chart; wider containers leave the rest empty. */
 const ASPECT = 0.78;
 
+/** Contour plot of a sampled surface z(x, y): raster fill, contour lines with labels and optional measured points. */
 export default class ContourChart extends ChartBase {
   /** Base editor keys plus this type's own editor settings. */
   static editorKeys = [

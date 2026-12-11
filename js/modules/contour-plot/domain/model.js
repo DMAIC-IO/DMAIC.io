@@ -47,6 +47,7 @@ export const GOALS = Object.freeze(['max', 'min']);
  * @property {number} z  Wert der z-Spalte
  */
 
+/** Persisted state of the contour plot: regression model or own formula, axis ranges and labels, and the columns of the measured points. */
 export class State extends defineModel({
   version: '1.1',
   migrations: { '0→1.0': from0, '1.0→1.1': from1_0 },

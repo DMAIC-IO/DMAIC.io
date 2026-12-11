@@ -32,6 +32,7 @@ const DEFAULT_SHAPE_WIDTH = 1.5;
 const POINT_DRAG_THRESHOLD = 4;
 
 
+/** Scatter plot: several series, marker symbols, connecting lines, error bars and bands, labels. */
 export default class ScatterChart extends ChartBase {
   /** @override */
   static editorKeys = [...ChartBase.editorKeys, 'fills'];

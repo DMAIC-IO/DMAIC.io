@@ -29,6 +29,7 @@ import { resolveCollapsed, resolveTight } from './dmaic-tiles-layout.js';
 /** Minimum gap (px) between a flyout and the viewport edge. */
 const FLYOUT_MARGIN_PX = 8;
 
+/** Renders the phase tiles of the active cycle, framed by the virtual tiles `data` and `extras`. */
 export class DmaicTiles {
   /**
    * @param {HTMLElement} container

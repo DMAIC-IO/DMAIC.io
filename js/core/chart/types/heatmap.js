@@ -29,6 +29,7 @@ import { svgEl, svgText, resolveColor, formatNum } from '../chart-core.js';
 import { edSection, edCheckboxRow, edRangeRow, edInlineNum, edSelectRow, edCaption } from '../chart-editor.js';
 import { getColor, rgbLuminance } from '../color-schemes.js';
 
+/** Heatmap of two categorical factors: one coloured cell per level combination. */
 export default class HeatmapChart extends ChartBase {
   /** Base editor keys plus this type's own editor settings. */
   static editorKeys = [...ChartBase.editorKeys, 'colorScheme', 'showCellLabels', 'cellGap', 'valueDecimals'];

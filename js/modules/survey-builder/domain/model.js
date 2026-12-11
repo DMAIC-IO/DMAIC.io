@@ -157,6 +157,7 @@ function answers(a, itemId) {
 /** @param {'up'|'down'} direction @returns {-1|1} */
 const step = (direction) => (direction === 'up' ? -1 : 1);
 
+/** Persisted state of the survey builder: questionnaire, recipients, imported answers, hand-over markers and the evaluation settings. */
 export class SurveyModel extends defineModel({
   version: '1.0',
   migrations: { '0→1.0': from0 },

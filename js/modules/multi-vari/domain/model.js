@@ -23,6 +23,7 @@ import { from0 } from './migrations.js';
 export const MIN_ROWS = 2;
 export const MAX_ROWS = 4;
 
+/** Persisted state of the multi-vari chart: measurement column, ordered factors (2 to 4), model form, estimator and display switches. */
 export class State extends defineModel({
   version: '1.0',
   fields: {

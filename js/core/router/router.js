@@ -12,6 +12,7 @@ import { getPhaseIds, getAllPhaseIds } from '../cycles/cycles.js';
 
 /** @typedef {import('./route-path.js').Route} Route */
 
+/** Central hash router: the only writer of `location.hash`; applies a route down the layers (kernel, frame/UI, module). */
 export class Router {
   /**
    * @param {{

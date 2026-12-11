@@ -54,6 +54,7 @@ async function fetchCatalogFile(url) {
   }
 }
 
+/** Registry of the example data: loads the example and scenario catalogs at startup and serves their entries to the modules. */
 export class ExamplesRegistry {
   /**
    * @param {object} [opts]

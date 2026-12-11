@@ -42,6 +42,7 @@ const FONT_MONO = "'SF Mono', 'Cascadia Code', Consolas, 'Liberation Mono', mono
 const GRID_COLOR = 'rgba(128,128,128,0.15)';
 const GRID_LABEL = 'rgba(128,128,128,0.5)';
 
+/** Score trend chart: one line per series across an ordered list of states on a fixed 0…9 scale. */
 export default class TrendChart extends ChartBase {
   /**
    * @param {HTMLElement} container

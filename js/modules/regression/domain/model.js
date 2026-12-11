@@ -157,6 +157,7 @@ const COLUMN_TYPES = ['numeric', 'currency', 'percent', 'date', 'time'];
 /** Spaltenarten der Einflussgrößen X: dazu Text als kategorialer Faktor. */
 const X_COLUMN_TYPES = [...COLUMN_TYPES, 'text'];
 
+/** Persisted state of the regression: predictors, response, model form, degree, confidence and α, excluded terms and the saved model. */
 export class State extends defineModel({
   version: '1.0',
   migrations: { '0→1.0': from0 },

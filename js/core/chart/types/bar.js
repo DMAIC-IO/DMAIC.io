@@ -121,6 +121,7 @@ export function numericCategoryPositions(categories) {
   return new Set(out).size === out.length ? out : null;
 }
 
+/** Bar chart: vertical bars per category, grouped side by side or stacked. */
 export default class BarChart extends ChartBase {
   /**
    * @param {HTMLElement} container

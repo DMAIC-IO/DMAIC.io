@@ -32,6 +32,7 @@ const TYPE_MAP = {
   'node-diagram':     () => import('./types/node-diagram.js'),
 };
 
+/** Public API of the chart framework; modules create, update and destroy charts only through this class (`ctx.chartManager`), chart types are loaded on first use. */
 export default class ChartManager {
   /**
    * @param {import('../event-bus.js').default} eventBus

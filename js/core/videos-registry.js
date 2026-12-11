@@ -84,6 +84,7 @@ export function selectForExample(entries, exampleId) {
   return entries.filter(v => v.examples?.includes(exampleId));
 }
 
+/** Registry of the tutorial videos, read at runtime from the generated mirror `videos/index.json`. */
 export class VideosRegistry {
   constructor() {
     /** @type {object[]} */

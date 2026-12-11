@@ -12,6 +12,7 @@ import ChartBase from '../chart-base.js';
 import { h } from '../../dom.js';
 import { svgEl, resolveColor, formatNum, drawMarker } from '../chart-core.js';
 
+/** SPC control chart: one subchart (I, MR, X̄, R or S) with zone bands, control lines and the data line. */
 export default class ControlChartType extends ChartBase {
   /** Chart-level settings the editor writes (persisted for module charts). */
   static editorKeys = [...ChartBase.editorKeys, 'pointColor', 'pointStroke', 'pointSize', 'pointStrokeWidth', 'pointSymbol'];

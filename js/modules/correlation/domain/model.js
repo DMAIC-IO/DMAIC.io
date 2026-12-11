@@ -26,6 +26,7 @@ import { from0 } from './migrations.js';
  */
 export const refKey = (r) => `${r.instanceId}|${r.sheetId ?? ''}|${r.columnId}`;
 
+/** Persisted state of the correlation module: the selected columns in click order, the confidence level and the matrix coefficient. */
 export class State extends defineModel({
   version: '1.0',
   migrations: { '0→1.0': from0 },

@@ -90,6 +90,7 @@ function modelView(src) {
   };
 }
 
+/** Persisted state of the response optimization: the goals per model and the last optimum with the models it was computed from. */
 export class State extends defineModel({
   version: '1.0',
   migrations: { '0→1.0': from0 },
