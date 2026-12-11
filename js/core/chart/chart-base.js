@@ -24,6 +24,7 @@ import { icon } from '../icon.js';
 import { h } from '../dom.js';
 import { debounce } from '../debounce.js';
 import { rgbLuminance } from './color-schemes.js';
+import { matchStoredKeys } from './legend-keys.js';
 
 /** Font families embedded in SVG for export fidelity */
 export const FONT_MAIN = "'Segoe UI', 'Helvetica Neue', Arial, sans-serif";
@@ -387,10 +388,12 @@ export default class ChartBase {
           onEdit('legendOrder', keys);
           onUpdate();
         },
-        hidden: Array.isArray(cfg.legendHidden) ? cfg.legendHidden : [],
+        // Hidden by the key each entry stands for (it may have been renamed outside the editor).
+        hidden: show ? this._legendEntries().filter((e) => (cfg.legendHidden || []).includes(e.storedKey)).map((e) => e.key) : [],
         onToggleEntry: (key) => {
           const prev = Array.isArray(cfg.legendHidden) ? cfg.legendHidden : [];
-          const next = prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key];
+          const stored = this._legendEntries().find((e) => e.key === key)?.storedKey ?? key;
+          const next = prev.includes(stored) ? prev.filter(k => k !== stored) : [...prev, key];
           cfg.legendHidden = next;
           onEdit('legendHidden', next);
           onUpdate();
@@ -2005,7 +2008,7 @@ export default class ChartBase {
     }
 
     // Legend
-    this._legendKeys = this._legendEntries().map((e) => [e.source, e.key]);
+    this._legendKeys = this._legendEntries().map((e) => [e.source, e.storedKey]);
     if (this.config.showLegend) {
       this._drawLegend(svg, pa, size, textSecondary);
     }
@@ -2215,35 +2218,57 @@ export default class ChartBase {
    * name follow at the end in their default order.
    *
    * Keys: an item's own `key`, else `s:<label>`; `l:<label>` for reference
-   * lines, `a:<label>` for reference areas (`a:` alone when unlabelled, so the
-   * key does not depend on the UI language). Repeated keys get a `#n` suffix.
+   * lines (`l:Y=` / `l:X=` when unlabelled, so the key does not depend on a
+   * recalculated value), `a:<label>` for reference areas (`a:` alone when
+   * unlabelled, so the key does not depend on the UI language). Repeated keys
+   * get a `#n` suffix. An unlabelled line also answers to the key older
+   * versions stored (`l:Y=<value>`, `legacyKey`).
+   *
+   * `storedKey` is the key the entry is looked up under in `legendOrder` and
+   * `legendHidden`: its own, or the stored key it took over after a change
+   * outside the editor (see legend-keys.js).
    * @protected
-   * @returns {Array<Object>} legend items, each with a `key` and its `source`
-   *   (the line or area, else position and number of the items)
+   * @returns {Array<Object>} legend items, each with a `key`, a `storedKey`
+   *   and its `source` (the line or area, else position and number of the items)
    */
   _legendEntries() {
     const entries = this._getLegendItems().map((it, i, all) => ({ ...it, key: it.key ?? `s:${it.label}`, source: `${i}/${all.length}` }));
+    /** Key as older versions built it; differs only for unlabelled lines. */
+    const legacy = entries.map((e) => e.key);
     this._allRefLines().forEach((l) => {
       const label = l.label || (l.dir === 'h' ? 'Y=' : 'X=') + l.value;
       entries.push({
         type: 'line', color: resolveColor(l.color), dash: l.dash, width: l.width,
-        label, key: `l:${label}`, source: l,
+        label, key: l.label ? `l:${label}` : `l:${l.dir === 'h' ? 'Y=' : 'X='}`, source: l,
       });
+      legacy.push(`l:${label}`);
     });
     this._allRefAreas().forEach((a) => {
       const label = a.label || this._refAreaDefaultLabel();
       entries.push({ type: 'rect', color: resolveColor(a.color), label, key: `a:${a.label || ''}`, source: a });
+      legacy.push(`a:${a.label || ''}`);
     });
-    const seen = new Map();
-    entries.forEach((e) => {
-      const n = seen.get(e.key) || 0;
-      seen.set(e.key, n + 1);
-      if (n > 0) e.key = `${e.key}#${n + 1}`;
+    const suffix = (keys) => {
+      const seen = new Map();
+      return keys.map((k) => {
+        const n = seen.get(k) || 0;
+        seen.set(k, n + 1);
+        return n > 0 ? `${k}#${n + 1}` : k;
+      });
+    };
+    const keys = suffix(entries.map((e) => e.key));
+    const oldKeys = suffix(legacy);
+    entries.forEach((e, i) => {
+      e.key = keys[i];
+      if (oldKeys[i] !== keys[i]) e.legacyKey = oldKeys[i];
     });
     const order = Array.isArray(this.config.legendOrder) ? this.config.legendOrder : [];
+    const hidden = Array.isArray(this.config.legendHidden) ? this.config.legendHidden : [];
+    const stored = matchStoredKeys(entries, order, hidden);
+    entries.forEach((e, i) => { e.storedKey = stored[i]; });
     if (!order.length) return entries;
     const rank = (e, i) => {
-      const idx = order.indexOf(e.key);
+      const idx = order.indexOf(e.storedKey);
       return idx >= 0 ? idx : order.length + i;
     };
     return entries
@@ -2260,6 +2285,7 @@ export default class ChartBase {
    */
   _followLegendKeys() {
     const now = new Map(this._legendEntries().map((e) => [e.source, e.key]));
+    // The last render's keys are the stored ones the entries stood for.
     const renamed = new Map();
     for (const [source, key] of this._legendKeys || []) {
       const next = now.get(source);
@@ -2280,7 +2306,7 @@ export default class ChartBase {
     // Entries the editor's eye left out (config.legendHidden) are not drawn;
     // the legend width still counts them, like hidden series.
     const hidden = Array.isArray(this.config.legendHidden) ? this.config.legendHidden : [];
-    const items = this._legendEntries().filter(e => !hidden.includes(e.key));
+    const items = this._legendEntries().filter(e => !hidden.includes(e.storedKey));
 
     const lx = pa.x + pa.w + 12 + (this._xExpReserve || 0);
     const ly = pa.y + 4;

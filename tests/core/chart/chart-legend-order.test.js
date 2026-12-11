@@ -272,3 +272,97 @@ suite('ChartBase — legend settings follow an edited entry', () => {
     done(m);
   });
 });
+
+suite('ChartBase — legend settings follow a change outside the editor', () => {
+  class Series extends TwoItems {
+    _getLegendItems() { return this.config.series.map((s) => ({ type: 'rect', color: 'red', label: s })); }
+  }
+  function show(cfg) {
+    const host = document.createElement('div');
+    host.style.cssText = 'width:700px;height:400px';
+    document.body.appendChild(host);
+    const chart = new Series(host, { series: ['A', 'B'], refLines: [{ dir: 'h', value: 5, label: 'Limit' }], refAreas: [], ...cfg }, { language: 'en' });
+    const edits = [];
+    chart._onLabelEdit = (k, v) => edits.push([k, v]);
+    chart.render();
+    return { host, chart, edits };
+  }
+
+  test('a series renamed by the module keeps its place', () => {
+    const m = show({ legendOrder: ['s:A', 'l:Limit', 's:B'] });
+    m.chart.update({ series: ['X', 'B'] });
+    assertDeepEqual(legendTexts(m), ['X', 'Limit', 'B']);
+    assertDeepEqual(m.edits, [], 'nothing is written');
+    done(m);
+  });
+
+  test('a stored order from before the rename applies to a fresh chart', () => {
+    const m = show({ series: ['X', 'B'], legendOrder: ['s:A', 'l:Limit', 's:B'] });
+    assertDeepEqual(legendTexts(m), ['X', 'Limit', 'B']);
+    done(m);
+  });
+
+  test('a hidden series stays hidden after the rename', () => {
+    const m = show({ legendOrder: ['s:A', 's:B', 'l:Limit'], legendHidden: ['s:A'] });
+    m.chart.update({ series: ['X', 'B'] });
+    assertDeepEqual(legendTexts(m), ['B', 'Limit']);
+    done(m);
+  });
+
+  test('two series renamed at once fall back to the end', () => {
+    const m = show({ legendOrder: ['l:Limit', 's:A', 's:B'] });
+    m.chart.update({ series: ['X', 'Y'] });
+    assertDeepEqual(legendTexts(m), ['Limit', 'X', 'Y']);
+    done(m);
+  });
+
+  test('a recalculated unlabelled module line keeps its place (stored in the old form)', () => {
+    const m = show({ refLines: [], moduleRefLines: [{ dir: 'h', value: 5 }], legendOrder: ['l:Y=5', 's:B', 's:A'] });
+    assertDeepEqual(legendTexts(m), ['Y=5', 'B', 'A']);
+    m.chart.update({ moduleRefLines: [{ dir: 'h', value: 7 }] });
+    assertDeepEqual(legendTexts(m), ['Y=7', 'B', 'A']);
+    done(m);
+  });
+
+  test('two recalculated unlabelled lines keep their places', () => {
+    const lines = (a, b) => [{ dir: 'h', value: a }, { dir: 'v', value: b }];
+    const m = show({ refLines: [], moduleRefLines: lines(1, 2) });
+    const keys = m.chart._legendEntries().map((e) => e.key);
+    m.chart.update({ legendOrder: [keys[3], keys[0], keys[2], keys[1]] });
+    assertDeepEqual(legendTexts(m), ['X=2', 'A', 'Y=1', 'B']);
+    m.chart.update({ moduleRefLines: lines(3, 4) });
+    assertDeepEqual(legendTexts(m), ['X=4', 'A', 'Y=3', 'B']);
+    done(m);
+  });
+
+  test('the key of an unlabelled line does not hold its value', () => {
+    const m = show({ refLines: [], moduleRefLines: [{ dir: 'h', value: 5 }] });
+    assertEqual(m.chart._legendEntries()[2].key, 'l:Y=');
+    done(m);
+  });
+
+  test('the eye of a renamed hidden series shows it again and drops the old key', () => {
+    const m = show({ legendOrder: ['s:A', 's:B', 'l:Limit'], legendHidden: ['s:A'] });
+    m.chart.update({ series: ['X', 'B'] });
+    m.chart._editorOpen = true;
+    m.chart._buildEditor();
+    const r = [...m.chart._editorInner.querySelectorAll('[data-ed-section="legendOrder"] .dmike-chart-ed-legend-row')];
+    const eye = r[0].querySelector('[data-key="legendVisible"]');
+    assertEqual(eye.getAttribute('aria-pressed'), 'false');
+    eye.click();
+    assertDeepEqual(m.chart.config.legendHidden, []);
+    assertDeepEqual(legendTexts(m), ['X', 'B', 'Limit']);
+    done(m);
+  });
+
+  test('reordering in the editor stores the current keys', () => {
+    const m = show({ legendOrder: ['s:A', 'l:Limit', 's:B'] });
+    m.chart.update({ series: ['X', 'B'] });
+    m.chart._editorOpen = true;
+    m.chart._buildEditor();
+    const r = [...m.chart._editorInner.querySelectorAll('[data-ed-section="legendOrder"] .dmike-chart-ed-legend-row')];
+    r[2].querySelector('[data-move="up"]').click();
+    assertDeepEqual(m.chart.config.legendOrder, ['s:X', 's:B', 'l:Limit']);
+    done(m);
+  });
+});

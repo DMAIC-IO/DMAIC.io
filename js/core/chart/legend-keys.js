@@ -1,0 +1,57 @@
+/**
+ * D.Mike — Legend keys: which stored key in `legendOrder`/`legendHidden`
+ * stands for which current legend entry. Pure, no DOM.
+ *
+ * Keys come from labels, so a series renamed outside the chart editor (a
+ * renamed column) carries a key nothing is stored under. Read-time rule:
+ * an entry matches its own key, else its `legacyKey` (the form an older
+ * version wrote). Then, per kind (the key's prefix up to the first ':'),
+ * when exactly one key of `legendOrder` matches no entry and exactly one
+ * entry matched no stored key, the entry takes that stored key over.
+ * Anything else is ambiguous and stays as it is. A key stored only in
+ * `legendHidden` is no evidence: it may as well belong to a deleted entry.
+ * Nothing is written; the next legend edit in the editor stores current keys.
+ */
+
+/**
+ * Kind of a key: its prefix up to and including the first ':' (`s:`, `l:`,
+ * `a:`, `f:`), or the whole key when it has none (such a key is never
+ * taken over: no other key shares its kind).
+ * @param {string} key
+ * @returns {string}
+ */
+function kindOf(key) {
+  const i = key.indexOf(':');
+  return i >= 0 ? key.slice(0, i + 1) : key;
+}
+
+/**
+ * The stored key each legend entry stands for, in entry order.
+ * @param {Array<{key: string, legacyKey?: string}>} entries - current legend entries
+ * @param {string[]} order - `config.legendOrder`
+ * @param {string[]} hidden - `config.legendHidden`
+ * @returns {string[]} per entry the key to look up in `order`/`hidden`
+ *   (its own key when nothing is stored for it)
+ */
+export function matchStoredKeys(entries, order, hidden) {
+  const stored = new Set([...order, ...hidden]);
+  /** @type {(string|null)[]} */
+  const out = entries.map((e) => {
+    if (stored.has(e.key)) return e.key;
+    if (e.legacyKey && stored.has(e.legacyKey)) return e.legacyKey;
+    return null;
+  });
+  const claimed = new Set(out.filter((k) => k !== null));
+  /** @type {Map<string, {stale: Set<string>, open: number[]}>} */
+  const kinds = new Map();
+  const kind = (k) => {
+    if (!kinds.has(k)) kinds.set(k, { stale: new Set(), open: [] });
+    return /** @type {{stale: Set<string>, open: number[]}} */ (kinds.get(k));
+  };
+  order.forEach((k) => { if (!claimed.has(k)) kind(kindOf(k)).stale.add(k); });
+  out.forEach((k, i) => { if (k === null) kind(kindOf(entries[i].key)).open.push(i); });
+  for (const { stale, open } of kinds.values()) {
+    if (stale.size === 1 && open.length === 1) out[open[0]] = [...stale][0];
+  }
+  return out.map((k, i) => k ?? entries[i].key);
+}
