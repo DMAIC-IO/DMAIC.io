@@ -7,6 +7,7 @@ import { registerCommandDirectives } from '../../js/core/command-directives.js';
 import { registerFieldDirective } from '../../js/core/field-directive.js';
 import { createModule } from '../../js/core/template-module.js';
 import { defineModel, command, text, number, boolean, list, object, index, recordInverse, table, markTableChanged } from '../../js/core/model.js';
+import { deepFreeze } from '../../js/core/deep-freeze.js';
 
 /** A Model of its own per module: `createModule` names the Model after the module id. */
 const own = (M) => class extends M {};
@@ -24,7 +25,7 @@ function fakeContext(instanceId) {
   return {
     instanceId,
     stateManager: {
-      getModuleState: (id) => stored[id] ?? { name: 'start', n: 0 },
+      getModuleState: (id) => deepFreeze(stored[id] ?? { name: 'start', n: 0 }),
       setModuleState: (id, s) => { stored[id] = JSON.parse(JSON.stringify(s)); },
       getProjectCycle: () => 'dmaic',
       get: () => undefined,

@@ -6,6 +6,7 @@ import { createInstances } from '../../js/core/instances.js';
 import { defineModel, number, command, setCommandObserver } from '../../js/core/model.js';
 import { initialModel } from '../../js/core/initial-model.js';
 import { StateManager } from '../../js/core/state-manager.js';
+import { deepFreeze } from '../../js/core/deep-freeze.js';
 
 /**
  * Ein Modul der Altform (kein `createModule`, kein `readStored`) — synthetisch,
@@ -41,7 +42,9 @@ export function makeState({ phases, states = {}, completed = false, bus }) {
       return undefined;
     },
     getProjectCycle: () => 'dmaic',
-    getModuleState: (id) => cache.get(id) ?? null,
+    // Frozen like the guarded StateManager (`guardModuleCache`): a reader that
+    // writes into the cached state throws instead of changing it.
+    getModuleState: (id) => deepFreeze(cache.get(id) ?? null),
     setModuleState(id, state) {
       // Jeder Versuch zählt, auch im abgeschlossenen Projekt: so prüfen die
       // Tests den Riegel des Dienstes, nicht den des StateManagers.

@@ -14,6 +14,8 @@ export default createStartup({
   },
 
   run({ stateManager, eventBus, moduleRegistry, i18n, themeManager, workspace, chartManager, exportReminder, examplesRegistry, glossaryRegistry, shortcutRegistry }) {
+    // E2E runs enforce "nobody writes into the cached state" (deep-freeze.js).
+    stateManager.guardModuleCache();
     window.__dmike = { stateManager, eventBus, moduleRegistry, i18n, themeManager, workspace, chartManager, exportReminder, examplesRegistry, glossaryRegistry, shortcutRegistry };
   },
 });
