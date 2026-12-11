@@ -38,7 +38,7 @@
       "help": "Die Zahl der Beteiligten je Haltung. Sie wird aus der Beteiligtenliste gezählt und nicht gespeichert."
     },
     "keyCriticIds": {
-      "help": "Die Kennungen der Kritiker im Quadranten Eng managen (hoher Einfluss, hohes Interesse, Haltung critic), in der Reihenfolge der Beteiligten. Sie lösen die Warnung zu Kritikern unter den Schlüsselbeteiligten aus; leer, wenn es keine gibt."
+      "help": "Die Kennungen der Kritiker im Quadranten Eng managen (hoher Einfluss, hohes Interesse, Haltung critic), in der Reihenfolge der Beteiligten; leer, wenn es keine gibt. Sie lösen über der Matrix die Warnung „Kritiker unter den Schlüssel-Stakeholdern“ aus, die jeden von ihnen mit Namen nennt; die Kachel listet sie ebenso. Eine andere Haltung aus einem Import zählt nicht dazu. Wird nicht gespeichert."
     }
   },
   "actions": {

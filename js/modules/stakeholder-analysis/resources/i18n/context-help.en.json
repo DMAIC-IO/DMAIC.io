@@ -38,7 +38,7 @@
       "help": "The number of stakeholders per attitude. It is counted from the stakeholder list and is not stored."
     },
     "keyCriticIds": {
-      "help": "The identifiers of the critics in the Manage Closely quadrant (high power, high interest, attitude critic), in the order of the stakeholders. They trigger the warning about critics among the key stakeholders; empty when there are none."
+      "help": "The identifiers of the critics in the Manage Closely quadrant (high power, high interest, attitude critic), in the order of the stakeholders; empty when there are none. They trigger the warning “Critics among key stakeholders” above the matrix, which names each of them; the tile lists them as well. Another attitude from an import does not count. Not stored."
     }
   },
   "actions": {
