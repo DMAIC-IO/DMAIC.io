@@ -402,6 +402,41 @@ export function command(def) {
   });
 }
 
+/**
+ * Parameter names a command must not declare when its commands are replayed as
+ * objects: `model.execute({ type, ...params })` takes `type` as the command name,
+ * so a parameter of that name never reaches `run`. History mode inverse records
+ * and replays every step this way (`recordInverse`, undo/redo).
+ * @type {readonly string[]}
+ */
+export const RESERVED_COMMAND_PARAMS = Object.freeze(['type']);
+
+/**
+ * Command parameters of a schema whose names are reserved
+ * (`RESERVED_COMMAND_PARAMS`), in declaration order.
+ * @param {{ commands?: Record<string, { params: object }> }|null|undefined} schema `Model.schema`
+ * @returns {{ command: string, param: string }[]} empty without schema or hits
+ */
+export function reservedCommandParams(schema) {
+  const out = [];
+  for (const [name, def] of Object.entries(schema?.commands ?? {})) {
+    for (const param of Object.keys(def.params ?? {})) {
+      if (RESERVED_COMMAND_PARAMS.includes(param)) out.push({ command: name, param });
+    }
+  }
+  return out;
+}
+
+/**
+ * Developer message for a reserved command parameter (`reservedCommandParams`),
+ * shared by `createModule` and the build gate.
+ * @param {{ command: string, param: string }} hit
+ * @returns {string}
+ */
+export function reservedParamText({ command: name, param }) {
+  return `command ${name}: parameter ${param} is reserved in history mode inverse (undo/redo replays { type: <command>, ...params } through execute) — rename it`;
+}
+
 // ─── Werte ──────────────────────────────────────────────────
 
 /** @param {any} v @returns {boolean} ein schlichtes Objekt (auch hinter Alpines Proxy) */

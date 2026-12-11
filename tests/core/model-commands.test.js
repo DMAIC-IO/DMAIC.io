@@ -7,6 +7,7 @@ import {
   defineModel, command, text, number, oneOf, index, boolean, record, list,
   runCommand, setCommandObserver, setFields, replaceFields,
   recordInverse, setHistoryMode, collectInverses, table, markTableChanged,
+  reservedCommandParams, RESERVED_COMMAND_PARAMS,
 } from '../../js/core/model.js';
 
 const COL_KEYS = ['suppliers', 'inputs', 'process'];
@@ -398,5 +399,27 @@ suite('Invarianten im Modus inverse (R9)', () => {
     const m = Guarded.fromJSON({ grid: { rowCount: 2, columns: [[1, 2]] } });
     assertThrows(() => m.put({ r: 1, v: -1 }), /grid/);
     assertDeepEqual(m.grid.columns[0], [1, 2]);
+  });
+});
+
+suite('reservedCommandParams — names taken by the execute envelope', () => {
+  test('type is reserved: execute({ type, ...params }) consumes it as the command name', () => {
+    assertDeepEqual([...RESERVED_COMMAND_PARAMS], ['type']);
+  });
+
+  test('lists every command parameter with a reserved name, in declaration order', () => {
+    const Kinds = defineModel({
+      fields: { kind: text({ default: 'a' }), n: number({ default: 0 }) },
+      commands: {
+        inc: command({ params: { by: number() }, run({ by }) { this.n += by; } }),
+        setKind: command({ params: { id: text(), type: text() }, run({ type }) { this.kind = type; } }),
+      },
+    });
+    assertDeepEqual(reservedCommandParams(Kinds.schema), [{ command: 'setKind', param: 'type' }]);
+  });
+
+  test('no reserved names, no schema: empty list', () => {
+    assertDeepEqual(reservedCommandParams(Board.schema), []);
+    assertDeepEqual(reservedCommandParams(null), []);
   });
 });

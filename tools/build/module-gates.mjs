@@ -15,7 +15,7 @@ import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
 import { TAG, camel, keyOf, parseJs, bodyEnd, X_FOR, xForAliases } from './template-scan.mjs';
-import { parsePath, VERSION, MIGRATION_KEY } from '../../js/core/model.js';
+import { parsePath, VERSION, MIGRATION_KEY, reservedCommandParams, reservedParamText } from '../../js/core/model.js';
 import { parseFieldPath, keyFieldsOf } from '../../js/core/field-path.js';
 import { loadModelSchema, loadSettingsSchema, loadFormSchemas, loadStateSchema } from './model-types.mjs';
 import { checkWidgetBindings, checkAlgoLinkLiterals, loadAlgoIds, loadWidgetSchemas } from './widget-gates.mjs';
@@ -945,11 +945,14 @@ function asyncTaskRuns(text) {
 /**
  * Gate Verlauf: `history` in `createModule({ … })` ist `true` oder ein Objekt mit
  * `depth` (ganze Zahl ≥ 1) und/oder `mode: 'inverse'` (Verlauf mit Umkehrung, P4).
+ * With mode inverse and a schema, no command may declare a reserved parameter
+ * name (`reservedCommandParams`): undo/redo replays commands through `execute`.
  * @param {string} text Text des Viewmodels
  * @param {string} [file]
+ * @param {object|null} [schema] `Model.schema` of the module
  * @returns {string[]}
  */
-export function checkHistoryOption(text, file = 'viewmodel/viewmodel.js') {
+export function checkHistoryOption(text, file = 'viewmodel/viewmodel.js', schema = null) {
   const arg = factoryArgument(ts.createSourceFile('viewmodel.js', text, ts.ScriptTarget.Latest, true));
   const prop = arg?.properties.find((p) => ts.isPropertyAssignment(p) && keyOf(p) === 'history');
   if (!prop || !ts.isPropertyAssignment(prop)) return [];
@@ -959,7 +962,9 @@ export function checkHistoryOption(text, file = 'viewmodel/viewmodel.js') {
     || (keys !== null && keys.length > 0 && keys.every((k) => k === 'depth' || k === 'mode')
       && (!keys.includes('depth') || (Number.isInteger(value.depth) && value.depth >= 1))
       && (!keys.includes('mode') || value.mode === 'inverse'));
-  return ok ? [] : [`history: ${file}: history ist true oder { depth?: ganze Zahl ≥ 1, mode?: 'inverse' }`];
+  if (!ok) return [`history: ${file}: history ist true oder { depth?: ganze Zahl ≥ 1, mode?: 'inverse' }`];
+  if (value === true || value.mode !== 'inverse') return [];
+  return reservedCommandParams(schema).map((hit) => `history: ${file}: ${reservedParamText(hit)}`);
 }
 
 /**
@@ -1963,7 +1968,7 @@ export async function checkConvertedModule(appDir, id, ctx = {}) {
       out.push(...checkCommandRefs(templates, schema, formSchemas, vmCommands));
       const asyncTasks = existsSync(vmFile) ? readViewmodelAsyncTasks(readFileSync(vmFile, 'utf8')) : {};
       out.push(...checkAsyncTaskRefs(templates, asyncTasks));
-      if (existsSync(vmFile)) out.push(...checkHistoryOption(readFileSync(vmFile, 'utf8')));
+      if (existsSync(vmFile)) out.push(...checkHistoryOption(readFileSync(vmFile, 'utf8'), undefined, schema));
       out.push(...checkFileDropRefs(templates, existsSync(vmFile) ? viewMemberNamesOf(tileText('viewmodel/viewmodel.js'), vmFile) : []));
       const lists = checkListBindings(templates, schema);
       out.push(...lists.findings, ...checkDefaultArgRefs(templates, schema), ...checkChoiceGroups(templates));

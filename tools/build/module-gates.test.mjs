@@ -1770,6 +1770,19 @@ test('Verlauf: history ist true oder { depth: ganze Zahl ≥ 1 }', () => {
   assert.equal(checkHistoryOption(vm("{ mode: 'inverse', size: 2 }")).length, 1);
 });
 
+test('history: a command parameter named type is a finding in mode inverse only', () => {
+  const vm = (h) => `export default createModule({ view() { return {}; }, history: ${h} });`;
+  const Kinds = defineModel({
+    fields: { kind: text({ default: 'a' }) },
+    commands: { setKind: command({ params: { type: text() }, run({ type }) { this.kind = type; } }) },
+  });
+  assert.deepEqual(checkHistoryOption(vm("{ mode: 'inverse' }"), undefined, Kinds.schema), [
+    "history: viewmodel/viewmodel.js: command setKind: parameter type is reserved in history mode inverse (undo/redo replays { type: <command>, ...params } through execute) — rename it",
+  ]);
+  assert.deepEqual(checkHistoryOption(vm('true'), undefined, Kinds.schema), []);
+  assert.deepEqual(checkHistoryOption(vm("{ mode: 'inverse' }"), undefined, null), []);
+});
+
 test('Schema-Literal: großes Model — Kommandogruppen aus ./commands-*.js, Formen *_SHAPE aus Geschwistern, onLoad', () => {
   const src = `${MODEL_IMPORT}import { cellCommands } from './commands-cells.js';
 import { otherCommands } from './other.js';

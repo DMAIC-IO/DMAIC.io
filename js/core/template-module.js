@@ -6,7 +6,7 @@ import { getModuleReferences, hasModuleReferences } from './references-registry.
 import { initialModel, loadModel } from './initial-model.js';
 import { ModuleHistory } from './module-history.js';
 import { trackFieldSteps } from './history-fields.js';
-import { schemaOf, checkParams, setModelName, setCommandObserver, replaceFields, runCommand, cloneJSON, setModelContext, activeContext, setHistoryMode, collectInverses, jsonWithoutTables, schemaHasTable, tableCellCount } from './model.js';
+import { schemaOf, checkParams, setModelName, setCommandObserver, replaceFields, runCommand, cloneJSON, setModelContext, activeContext, setHistoryMode, collectInverses, jsonWithoutTables, schemaHasTable, tableCellCount, reservedCommandParams, reservedParamText } from './model.js';
 import { schemaAgentEntry, readSchemaModel } from './agent/agent-schema.js';
 import { attachGesture } from './interaction/attach.js';
 import { isGesture } from './interaction/define.js';
@@ -469,6 +469,10 @@ export function createModule(base) {
   const tableModel = schemaHasTable(schema);
   const inverseHistory = Boolean(history && history !== true && history.mode === 'inverse');
   if (inverseHistory && !schemaOf(Model)) throw new Error(`createModule(${id}): history mode inverse needs a defineModel Model`);
+  if (inverseHistory) {
+    const [hit] = reservedCommandParams(schema);
+    if (hit) throw new Error(`createModule(${id}): ${reservedParamText(hit)}`);
+  }
   if (history && !inverseHistory && schemaHasTable(schema)) throw new Error(`createModule(${id}): a table() schema needs history mode inverse (snapshot history would serialize the tables on every change)`);
   if (history && config.manualPersist === true) throw new Error(`createModule(${id}): history cannot be combined with manualPersist (the history records through the automatic persist)`);
   // ownToolbar: Verlauf und Export stehen in der Werkzeugleiste des Moduls. Die

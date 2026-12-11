@@ -454,6 +454,19 @@ suite('createModule history — Modus inverse', () => {
     } catch (e) { err = e; }
     assertTrue(err !== null && /history must be/.test(err.message));
   });
+
+  test('a command parameter named type is rejected in mode inverse, allowed with snapshot history', () => {
+    const Kinds = defineModel({
+      fields: { kind: text({ default: 'a' }) },
+      commands: { setKind: command({ params: { type: text() }, run({ type }) { this.kind = type; } }) },
+    });
+    const mk = (id, history) => createModule({ descriptor: { id, phase: 'define' }, Model: own(Kinds), view() { return {}; }, history });
+    let err = null;
+    try { mk('hist-reserved', { mode: 'inverse' }); } catch (e) { err = e; }
+    assertTrue(err !== null, 'mode inverse rejects the parameter');
+    assertTrue(/^createModule\(hist-reserved\): command setKind: parameter type is reserved in history mode inverse/.test(err.message), err.message);
+    mk('hist-reserved-snapshot', true);
+  });
 });
 
 suite('createModule onCommand und ctx.history', () => {
