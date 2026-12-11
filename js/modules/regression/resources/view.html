@@ -156,6 +156,9 @@
           </template>
 
           <!-- Kennzahlen -->
+          <div class="field-hint reg__scale-note" data-ref="scale-note" x-show="scaleNote">
+            <span data-help-key="modules.regression.types.Result.scale" x-text="scaleNote"></span>
+          </div>
           <div class="dmike-kpi-strip" data-ref="kpis">
             <div :class="kpiClass('r2')" :title="kpi('r2').tip">
               <div class="dmike-kpi-value" x-text="kpi('r2').value"></div>

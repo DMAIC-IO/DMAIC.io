@@ -396,6 +396,7 @@ export function agentResult(r, regType) {
   const finRow = (/** @type {any} */ o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'number' ? fin(v) : v]));
   return {
     type: /** @type {any} */ (r.multiX || regType === 'polynomial' ? 'polynomial' : regType),
+    scale: { y: r.yScale === 'ln' ? 'ln' : 'identity', x: r.xScale === 'ln' ? 'ln' : 'identity' },
     equation: r.equation ?? null,
     n: fin(r.n), R2: fin(r.R2), adjR2: fin(r.adjR2), R2pred: fin(r.R2pred), Se: fin(r.Se),
     Fstat: fin(r.Fstat), fPVal: fin(r.fPVal), dw: fin(r.dw),

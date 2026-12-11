@@ -12,6 +12,20 @@ import { coefficientRows } from '../domain/tables.js';
 
 /** @typedef {(key: string, params?: object) => string} T */
 
+/**
+ * i18n key of the note that the statistics are on the ln scale;
+ * `null` when neither x nor y is transformed (polynomial, or no result).
+ * @param {any} r full result
+ * @returns {'scaleNoteY'|'scaleNoteX'|'scaleNoteXY'|null}
+ */
+export function scaleNoteKey(r) {
+  const y = r?.yScale === 'ln';
+  const x = r?.xScale === 'ln';
+  if (y && x) return 'scaleNoteXY';
+  if (y) return 'scaleNoteY';
+  return x ? 'scaleNoteX' : null;
+}
+
 /** Strich für fehlende Werte (Altform). */
 export const EN_DASH = '–';
 /** Das Zeichen der Vorhersage. */

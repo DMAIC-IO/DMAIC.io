@@ -39,15 +39,15 @@ const pct = (conf, lang) => formatNumber(conf * 100, lang, { decimals: 0 });
 
 /**
  * Why the plot of a result has no confidence/prediction bands: the engine
- * computes them only along the curve of a polynomial in one numeric X.
+ * computes them along the curve of a model in one numeric X (polynomial, or
+ * a single exponential/logarithmic/power model, back-transformed).
  * With several X the interval width depends on the point's position in
  * X space (leverage), not on ŷ, so "actual vs. fitted" has no continuous band.
  * @param {any} r full result
- * @returns {'multiX'|'categorical'|'type'|null} `null` when bands can be drawn
+ * @returns {'multiX'|'categorical'|null} `null` when bands can be drawn
  */
 export function bandsUnavailable(r) {
-  if (!r) return null;
-  if (!r.multiX) return 'type';
+  if (!r || !r.multiX) return null;
   if (r.xCount > 1) return 'multiX';
   if (typeof r.reg?.predict !== 'function') return 'categorical';
   return null;
@@ -102,11 +102,18 @@ export function scatterConfig(r, { showCI, showPI, t, lang }) {
       series.push(lineSeries(`${label} ${pct(r.confLevel, lang)}%`, upper.map((p) => p.x), upper.map((p) => p.y), line));
       series.push(lineSeries('', lower.map((p) => p.x), lower.map((p) => p.y), line));
     };
-    if (showCI && r.multiX) bands(confidenceBand, 'CI', 'dash', 'var(--color-chart-2)');
-    if (showPI && r.multiX) bands(predictionBand, 'PI', 'dot', 'var(--color-chart-4)');
+    if (showCI) bands(confidenceBand, 'CI', 'dash', 'var(--color-chart-2)');
+    if (showPI) bands(predictionBand, 'PI', 'dot', 'var(--color-chart-4)');
   }
   return { title: `${nameX} → ${nameY}`, xLabel: nameX, yLabel: nameY, showLegend: true, series };
 }
+
+/**
+ * Axis label of a residual plot, naming the ln scale when y is transformed.
+ * @param {any} r @param {T} t @param {string} key
+ * @returns {string}
+ */
+const onScale = (r, t, key) => (r.yScale === 'ln' ? `${t(key)} (ln y)` : t(key));
 
 /** Nulllinie der Residuendiagramme. */
 const ZERO_LINE = Object.freeze([{ dir: 'h', value: 0, dash: 'dash', width: 1, color: 'var(--color-error)', label: '0' }]);
@@ -117,7 +124,7 @@ const ZERO_LINE = Object.freeze([{ dir: 'h', value: 0, dash: 'dash', width: 1, c
  */
 export function residualsConfig(r, t) {
   return {
-    title: t('residualsVsFitted'), xLabel: t('fittedValues'), yLabel: t('residuals'), showLegend: false,
+    title: t('residualsVsFitted'), xLabel: onScale(r, t, 'fittedValues'), yLabel: onScale(r, t, 'residuals'), showLegend: false,
     moduleRefLines: ZERO_LINE.map((l) => ({ ...l })),
     series: [{ name: t('residuals'), color: 'var(--color-chart-3)', markerSize: 4, strokeWidth: 0.75, x: [...r.yHat], y: [...r.residuals], symbol: 'circle' }],
   };
@@ -129,7 +136,7 @@ export function residualsConfig(r, t) {
  */
 export function orderConfig(r, t) {
   return {
-    title: t('residualsVsOrder'), xLabel: t('observationNr'), yLabel: t('residuals'), showLegend: false,
+    title: t('residualsVsOrder'), xLabel: t('observationNr'), yLabel: onScale(r, t, 'residuals'), showLegend: false,
     moduleRefLines: ZERO_LINE.map((l) => ({ ...l })),
     series: [{
       name: t('residuals'), color: 'var(--color-chart-4)', markerSize: 4, strokeWidth: 0.75,
@@ -168,7 +175,7 @@ export function qqConfig(r, t) {
  */
 export function histogramConfig(r, t) {
   return {
-    title: t('histTitle'), xLabel: t('residuals'), yLabel: t('frequency'), showLegend: false,
+    title: t('histTitle'), xLabel: onScale(r, t, 'residuals'), yLabel: t('frequency'), showLegend: false,
     showNormalCurve: true, data: [...r.residuals],
   };
 }

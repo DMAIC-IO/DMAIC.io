@@ -29,7 +29,7 @@ import { anovaTable, coefficientTable } from '../domain/tables.js';
 import { plannerExperiments, buildRecord } from '../domain/record.js';
 import { experimentOptions, importArgsOf, pendingPresetFields } from '../domain/design-preset.js';
 import { UiState } from './state.js';
-import { kpisOf, tabsOf, anovaView, coefView, designNoticeLines, predictLine, fmt } from './present.js';
+import { kpisOf, tabsOf, anovaView, coefView, designNoticeLines, predictLine, fmt, scaleNoteKey } from './present.js';
 import {
   scatterConfig, bandsUnavailable, residualsConfig, orderConfig, qqConfig, histogramConfig,
   ssItemsOf, pieConfig, barConfig, mainEffectsCells, interactionCells,
@@ -276,13 +276,18 @@ export default createModule({
       get fit() { return activeResultOf(this.analysis, this.model.activeXKey); },
       /** Es gibt ein gezeigtes Ergebnis. */
       get hasFit() { return this.fit != null; },
-      /** Why the shown result has no bands (`multiX`, `categorical`, `type`), else `null`. */
+      /** Why the shown result has no bands (`multiX`, `categorical`), else `null`. */
       get bandsReason() { return bandsUnavailable(this.fit); },
       /** The band checkboxes have no effect on the shown plot. */
       get bandsDisabled() { return this.bandsReason !== null; },
       /** Hover text of the disabled band checkboxes; empty when they work. */
       get bandsTitle() {
-        const key = { multiX: 'bandsUnavailableMultiX', categorical: 'bandsUnavailableCategorical', type: 'bandsUnavailableType' }[/** @type {string} */ (this.bandsReason)];
+        const key = { multiX: 'bandsUnavailableMultiX', categorical: 'bandsUnavailableCategorical' }[/** @type {string} */ (this.bandsReason)];
+        return key ? this.t(key) : '';
+      },
+      /** Note that the statistics are on the ln scale; empty when not transformed. */
+      get scaleNote() {
+        const key = scaleNoteKey(this.fit);
         return key ? this.t(key) : '';
       },
       /** Die Form ist ein Polynom. */

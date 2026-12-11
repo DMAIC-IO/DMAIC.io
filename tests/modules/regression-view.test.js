@@ -254,6 +254,24 @@ suite('regression: Viewmodel im Browser', () => {
     await until(() => h.q('[data-ref="degree-field"]').style.display === 'none');
   });
 
+  test('exp/log/power: ln-scale note, band checkboxes enabled, prediction with interval', async () => {
+    const h = await mount(saved({ colRefs: [ref('a')], yRef: ref('g'), regType: 'exponential' }));
+    const vm = h.vm();
+    const note = () => h.q('[data-ref="scale-note"]');
+    await until(() => text(note()) === 'Kennzahlen auf der ln-Skala (ln y)');
+    assertTrue(note().style.display !== 'none', 'note shown');
+    assertEqual(h.q('[data-action="toggle-ci"]').disabled, false);
+    assertEqual(h.q('[data-action="toggle-pi"]').disabled, false);
+    type(h.q('[data-ref="predict-x"]'), '4');
+    await until(() => vm.predictInterval !== '');
+    type(h.q('[data-ref="reg-type"]'), 'logarithmic');
+    await until(() => text(note()) === 'Kennzahlen auf der ln-Skala (ln x)');
+    type(h.q('[data-ref="reg-type"]'), 'power');
+    await until(() => text(note()) === 'Kennzahlen auf der ln-Skala (ln y, ln x)');
+    type(h.q('[data-ref="reg-type"]'), 'polynomial');
+    await until(() => note().style.display === 'none');
+  });
+
   test('Reiter: Klick wählt, Haupteffekte nur bei mehreren X, wirksamer Reiter beim Lesen', async () => {
     const h = await mount(saved({ ...POLY, activeTab: 'interaction' }));
     const vm = h.vm();

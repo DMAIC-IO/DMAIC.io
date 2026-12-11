@@ -50,10 +50,10 @@
       "help": "The coefficient table is sorted by p-value, highest first; otherwise in term order."
     },
     "showCI": {
-      "help": "The confidence band in the regression chart of a polynomial with one X."
+      "help": "The confidence band in the regression chart of a model with one numeric X. For exponential and power it is computed on the ln scale and transformed back, so it lies further from the curve above than below."
     },
     "showPI": {
-      "help": "The prediction band in the regression chart of a polynomial with one X."
+      "help": "The prediction band in the regression chart of a model with one numeric X; for exponential and power transformed back like the confidence band."
     },
     "exampleWorksheetId": {
       "help": "The id of the example sheet this module was loaded from; empty when it does not come from an example."
@@ -179,28 +179,29 @@
   },
   "types": {
     "Result": {
+      "scale": "The scale of the statistics, analysis of variance, residuals and coefficient tests: ln y for exponential and power, ln x for logarithmic and power, otherwise the original values. Minitab does the same; the equation and the bands are in original units.",
       "type": "The model form actually fitted: polynomial for the polynomial type (with one or several X), otherwise exponential, logarithmic or power for the single-X model shown.",
       "equation": "The model equation as text, as shown below the figures, with coefficients rounded to four decimals.",
       "n": "Number of rows used: rows with finite values in all X and in Y; for exponential, logarithmic and power only the rows that meet the condition of the model form (y > 0 or x > 0).",
       "R2": "Coefficient of determination R² = 1 − SSE/SST: the share of the variation in Y the model explains, from 0 to 1. The tile is green from 0.8 and yellow from 0.5, red below.",
       "adjR2": "Adjusted coefficient of determination, tile Adj. R²: 1 − (1 − R²) · (n − 1)/(n − p) with p coefficients including the intercept. It drops when a term costs more degrees of freedom than it explains, so it suits comparing models. The tile takes the colour of R².",
-      "R2pred": "Predicted coefficient of determination, tile R²(pred): 1 − PRESS/SST, where PRESS is the sum of the squared leave-one-out residuals eᵢ/(1 − hᵢᵢ). It measures how well the model predicts new data; well below R² it points to overfitting. Empty for exponential, logarithmic and power; the tile is then missing as well.",
+      "R2pred": "Predicted coefficient of determination, tile R²(pred): 1 − PRESS/SST, where PRESS is the sum of the squared leave-one-out residuals eᵢ/(1 − hᵢᵢ). It measures how well the model predicts new data; well below R² it points to overfitting.",
       "Se": "Standard error of the regression, tile Std. Error: S = √MSE, the typical deviation of the observations from the model, in the units of Y.",
       "Fstat": "F statistic of the overall model, F = MSR/MSE from the Regression row of the ANOVA table; 0 when MSE is 0. The tile shows two decimals.",
       "fPVal": "p-value of the F test, tile p-value (F): the probability of an F at least this large if all coefficients except the intercept were 0, from the F distribution with the degrees of freedom of regression and residuals. Below α the model counts as significant and the tile is green, below 2α yellow. 1 when the model has no degree of freedom or MSE is 0.",
       "dw": "Durbin-Watson statistic Σ(eᵢ − eᵢ₋₁)²/SSE over the residuals in data order, between 0 and 4: around 2 no autocorrelation, below 1.5 positive, above 2.5 negative. 0 when SSE is 0; the tile shows three decimals.",
-      "coefficients": "The coefficient table, one row per estimated coefficient: for the polynomial first Intercept, then the terms; for exponential and power a and b, for logarithmic Intercept and ln(x).",
+      "coefficients": "The coefficient table, one row per estimated coefficient: for the polynomial first Intercept, then the terms; for exponential and power ln(a) and b, for logarithmic Intercept and ln(x) — the coefficients of the straight line on the ln scale.",
       "excludedTerms": "The terms left out of the polynomial, by hand or because of aliasing, each as term name without level.",
       "anova": "The analysis of variance of the model with the rows Regression, one per term, Residuals and Total; the same numbers as in the ANOVA table. For exponential, logarithmic and power there are no term rows."
     },
     "Coefficient": {
       "term": "The coefficient name: Intercept, a column name or a square or interaction term. A categorical predictor gets one row per level, whose name carries the level; including and excluding uses the term name without level.",
       "coeff": "The estimated coefficient b. The Coefficient column also shows the confidence interval next to it, from the lower to the upper confidence limit.",
-      "se": "Standard error of the coefficient, column Std. Error: √(MSE · ((XᵀX)⁻¹)ⱼⱼ). Empty for exponential, logarithmic and power.",
-      "t": "t-value b / Std. Error, tested against 0 with the degrees of freedom of the residuals. Empty for exponential, logarithmic and power.",
-      "pval": "Two-sided p-value of the t test of b = 0; below α the term counts as significant and the row is highlighted. Empty for exponential, logarithmic and power.",
-      "ciLow": "Lower confidence limit b − t · Std. Error, with t the (1 + confidence level)/2 quantile of the t distribution with the degrees of freedom of the residuals. Empty for exponential, logarithmic and power.",
-      "ciHigh": "Upper confidence limit b + t · Std. Error, with the same t as the lower limit. Empty for exponential, logarithmic and power.",
+      "se": "Standard error of the coefficient, column Std. Error: √(MSE · ((XᵀX)⁻¹)ⱼⱼ).",
+      "t": "t-value b / Std. Error, tested against 0 with the degrees of freedom of the residuals.",
+      "pval": "Two-sided p-value of the t test of b = 0; below α the term counts as significant and the row is highlighted.",
+      "ciLow": "Lower confidence limit b − t · Std. Error, with t the (1 + confidence level)/2 quantile of the t distribution with the degrees of freedom of the residuals.",
+      "ciHigh": "Upper confidence limit b + t · Std. Error, with the same t as the lower limit.",
       "vif": "Variance inflation factor 1/(1 − R²ⱼ), with R²ⱼ from regressing the predictor on the other continuous predictors that still have a term in the model. Only main effects of continuous predictors have a value, and only with at least two continuous predictors; otherwise empty. If only one of them still has a term in the model, the value is exactly 1. Above 5 the cell turns yellow, above 10 red; if the value over all chosen predictors differs, it is shown next to it in parentheses."
     },
     "Anova": {

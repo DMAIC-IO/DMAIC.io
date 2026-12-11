@@ -1,7 +1,7 @@
 /**
  * D.Mike — Exponential, logarithmic and power regression on the transformed
- * scale, checked against Minitab 22 (2026-12-11).
- * Spec: docs/superpowers/specs/2026-12-11-regression-transformed-scale-design.md §8.
+ * scale, checked against Minitab 22 (2026-12-11): fitted regression on ln y /
+ * ln x, predictions with 95 % CI and PI at x0 = 2.5, 5 and 12.
  */
 
 import { suite, test, assert, assertAlmostEqual, assertDeepEqual } from '../test-utils.js';

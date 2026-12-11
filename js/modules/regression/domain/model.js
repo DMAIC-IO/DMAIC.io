@@ -34,6 +34,7 @@ const clampFraction = (v) => Math.min(0.9999, Math.max(0.0001, v));
  * Das gerechnete Ergebnis als Zahlen.
  * @typedef {object} Result
  * @property {'polynomial'|'exponential'|'logarithmic'|'power'} type  gerechnete Modellform
+ * @property {{ y: 'ln'|'identity', x: 'ln'|'identity' }} scale  Skala der Kennzahlen, Residuen und Koeffiziententests (ln bei Exponentiell, Logarithmisch, Potenz)
  * @property {string|null} equation  Modellgleichung
  * @property {number|null} n  verwertete Zeilen
  * @property {number|null} R2  Bestimmtheitsmaß

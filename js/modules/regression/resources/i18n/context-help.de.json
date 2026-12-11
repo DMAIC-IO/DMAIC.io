@@ -50,10 +50,10 @@
       "help": "Die Koeffiziententabelle ist nach p-Wert sortiert, höchster zuerst; sonst in der Reihenfolge der Terme."
     },
     "showCI": {
-      "help": "Das Konfidenzband im Regressionsdiagramm eines Polynoms mit einem X."
+      "help": "Das Konfidenzband im Regressionsdiagramm eines Modells mit einem numerischen X. Bei Exponentiell und Potenz wird es auf der ln-Skala gerechnet und zurücktransformiert, deshalb liegt es oben weiter von der Kurve weg als unten."
     },
     "showPI": {
-      "help": "Das Vorhersageband im Regressionsdiagramm eines Polynoms mit einem X."
+      "help": "Das Vorhersageband im Regressionsdiagramm eines Modells mit einem numerischen X; bei Exponentiell und Potenz wie das Konfidenzband zurücktransformiert."
     },
     "exampleWorksheetId": {
       "help": "Die Kennung des Beispielblatts, aus dem dieses Modul geladen wurde; leer, wenn es nicht aus einem Beispiel stammt."
@@ -179,28 +179,29 @@
   },
   "types": {
     "Result": {
+      "scale": "Auf welcher Skala Kennzahlen, Varianzanalyse, Residuen und Koeffiziententests gerechnet sind: ln y bei Exponentiell und Potenz, ln x bei Logarithmisch und Potenz, sonst die Originalwerte. So rechnet auch Minitab; die Gleichung und die Bänder stehen in den Originaleinheiten.",
       "type": "Die tatsächlich gerechnete Modellform: polynomial beim Typ Polynom (mit einem oder mehreren X), sonst exponential, logarithmic oder power für das gerade gezeigte Einzel-X-Modell.",
       "equation": "Die Modellgleichung als Text, wie sie unter den Kennzahlen steht, mit auf vier Nachkommastellen gerundeten Koeffizienten.",
       "n": "Zahl der verwerteten Zeilen: Zeilen mit endlichen Werten in allen X und in Y; bei Exponentiell, Logarithmisch und Potenz nur die Zeilen, die die Bedingung der Modellform erfüllen (y > 0 beziehungsweise x > 0).",
       "R2": "Bestimmtheitsmaß R² = 1 − SSE/SST: der Anteil der Streuung von Y, den das Modell erklärt, von 0 bis 1. Die Kachel ist ab 0,8 grün und ab 0,5 gelb, darunter rot.",
       "adjR2": "Korrigiertes Bestimmtheitsmaß, Kachel Adj. R²: 1 − (1 − R²) · (n − 1)/(n − p) mit p Koeffizienten einschließlich Achsenabschnitt. Es sinkt, wenn ein Term mehr Freiheitsgrad kostet, als er erklärt, und taugt deshalb zum Vergleich von Modellen. Die Kachel übernimmt die Farbe von R².",
-      "R2pred": "Vorhergesagtes Bestimmtheitsmaß, Kachel R²(prog): 1 − PRESS/SST, wobei PRESS die Summe der quadrierten Leave-one-out-Residuen eᵢ/(1 − hᵢᵢ) ist. Es misst, wie gut das Modell neue Daten vorhersagt; liegt es deutlich unter R², deutet das auf Überanpassung. Leer bei Exponentiell, Logarithmisch und Potenz; dann fehlt auch die Kachel.",
+      "R2pred": "Vorhergesagtes Bestimmtheitsmaß, Kachel R²(prog): 1 − PRESS/SST, wobei PRESS die Summe der quadrierten Leave-one-out-Residuen eᵢ/(1 − hᵢᵢ) ist. Es misst, wie gut das Modell neue Daten vorhersagt; liegt es deutlich unter R², deutet das auf Überanpassung.",
       "Se": "Standardfehler der Regression, Kachel Std.-Fehler: S = √MSE, die typische Abweichung der Beobachtungen vom Modell, in den Einheiten von Y.",
       "Fstat": "F-Statistik des Gesamtmodells, F = MSR/MSE aus der Zeile Regression der ANOVA-Tabelle; 0, wenn MSE 0 ist. Die Kachel zeigt zwei Nachkommastellen.",
       "fPVal": "p-Wert des F-Tests, Kachel p-Wert (F): die Wahrscheinlichkeit für ein mindestens so großes F, wenn alle Koeffizienten außer dem Achsenabschnitt 0 wären, aus der F-Verteilung mit den Freiheitsgraden von Regression und Residuen. Unter α gilt das Modell als signifikant und die Kachel ist grün, unter 2α gelb. 1, wenn das Modell keinen Freiheitsgrad hat oder MSE 0 ist.",
       "dw": "Durbin-Watson-Statistik Σ(eᵢ − eᵢ₋₁)²/SSE über die Residuen in Datenreihenfolge, zwischen 0 und 4: um 2 keine Autokorrelation, unter 1,5 positive, über 2,5 negative. 0, wenn SSE 0 ist; die Kachel zeigt drei Nachkommastellen.",
-      "coefficients": "Die Koeffiziententabelle, eine Zeile je geschätztem Koeffizienten: beim Polynom zuerst Intercept, dann die Terme; bei Exponentiell und Potenz a und b, bei Logarithmisch Intercept und ln(x).",
+      "coefficients": "Die Koeffiziententabelle, eine Zeile je geschätztem Koeffizienten: beim Polynom zuerst Intercept, dann die Terme; bei Exponentiell und Potenz ln(a) und b, bei Logarithmisch Intercept und ln(x) — jeweils die Koeffizienten der Geraden auf der ln-Skala.",
       "excludedTerms": "Die Terme, die aus dem Polynom herausgenommen sind, von Hand oder wegen Vermengung, jeweils als Termname ohne Stufe.",
       "anova": "Die Varianzanalyse des Modells mit den Zeilen Regression, je Term, Residuen und Gesamt; dieselben Zahlen wie in der ANOVA-Tabelle. Bei Exponentiell, Logarithmisch und Potenz gibt es keine Termzeilen."
     },
     "Coefficient": {
       "term": "Der Name des Koeffizienten: Intercept, ein Spaltenname oder ein Quadrat- oder Wechselwirkungsterm. Ein kategorialer Prädiktor bekommt je Stufe eine eigene Zeile, deren Name die Stufe trägt; Ein- und Ausschließen geht über den Termnamen ohne Stufe.",
       "coeff": "Der geschätzte Koeffizient b. Die Spalte Koeffizient zeigt daneben zusätzlich das Konfidenzintervall von der unteren bis zur oberen Konfidenzgrenze.",
-      "se": "Standardfehler des Koeffizienten, Spalte Std.-Fehler: √(MSE · ((XᵀX)⁻¹)ⱼⱼ). Leer bei Exponentiell, Logarithmisch und Potenz.",
-      "t": "t-Wert b / Std.-Fehler, geprüft gegen 0 mit den Freiheitsgraden der Residuen. Leer bei Exponentiell, Logarithmisch und Potenz.",
-      "pval": "Zweiseitiger p-Wert des t-Tests auf b = 0; unter α gilt der Term als signifikant und die Zeile wird hervorgehoben. Leer bei Exponentiell, Logarithmisch und Potenz.",
-      "ciLow": "Untere Konfidenzgrenze b − t · Std.-Fehler, mit t als (1 + Konfidenzniveau)/2-Quantil der t-Verteilung mit den Freiheitsgraden der Residuen. Leer bei Exponentiell, Logarithmisch und Potenz.",
-      "ciHigh": "Obere Konfidenzgrenze b + t · Std.-Fehler, mit demselben t wie die untere Grenze. Leer bei Exponentiell, Logarithmisch und Potenz.",
+      "se": "Standardfehler des Koeffizienten, Spalte Std.-Fehler: √(MSE · ((XᵀX)⁻¹)ⱼⱼ).",
+      "t": "t-Wert b / Std.-Fehler, geprüft gegen 0 mit den Freiheitsgraden der Residuen.",
+      "pval": "Zweiseitiger p-Wert des t-Tests auf b = 0; unter α gilt der Term als signifikant und die Zeile wird hervorgehoben.",
+      "ciLow": "Untere Konfidenzgrenze b − t · Std.-Fehler, mit t als (1 + Konfidenzniveau)/2-Quantil der t-Verteilung mit den Freiheitsgraden der Residuen.",
+      "ciHigh": "Obere Konfidenzgrenze b + t · Std.-Fehler, mit demselben t wie die untere Grenze.",
       "vif": "Varianzinflationsfaktor 1/(1 − R²ⱼ), mit R²ⱼ aus der Regression des Prädiktors auf die übrigen stetigen Prädiktoren, die noch einen Term im Modell haben. Nur Haupteffekte stetiger Prädiktoren haben einen Wert, und nur bei mindestens zwei stetigen Prädiktoren; sonst leer. Hat von diesen nur ein Prädiktor noch einen Term im Modell, ist der Wert genau 1. Über 5 wird die Zelle gelb, über 10 rot; weicht der Wert über alle gewählten Prädiktoren ab, steht er in Klammern daneben."
     },
     "Anova": {
