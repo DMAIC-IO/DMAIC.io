@@ -5,7 +5,7 @@
  * der Stimmen, Bedürfnisse, Treiber und Anforderungen, Verteilung der
  * Treiberarten und die ersten Aussagen. Form: createTile
  * (core/template-tile.js); Einstellungen in settings.js, Markup in
- * resources/tile.html.
+ * resources/tile.html. The figures are the model's derived `treeCounts`.
  */
 
 import { createTile } from '../../../core/template-tile.js';
@@ -48,21 +48,11 @@ export default createTile({
       get empty() {
         return this.model.vocs.length === 0 ? g('vocEmpty') : null;
       },
-      /** Zahl der Bedürfnisse, Anforderungen und der Treiber je Art. */
+      /** Zahl der Bedürfnisse, Anforderungen und der Treiber je Art: the derived `treeCounts`; a throw arrives as `{ error }` and counts as zero. */
       get counts() {
-        let needs = 0;
-        let reqs = 0;
-        const byType = { ctq: 0, ctd: 0, ctc: 0 };
-        for (const voc of this.model.vocs) {
-          for (const need of voc.needs) {
-            needs++;
-            for (const drv of need.drivers) {
-              byType[drv.type]++;
-              reqs += drv.requirements.length;
-            }
-          }
-        }
-        return { needs, reqs, byType, drivers: byType.ctq + byType.ctd + byType.ctc };
+        const c = this.treeCounts;
+        const t = c && !(/** @type {any} */ (c)).error ? c : { needs: 0, drivers: 0, ctq: 0, ctd: 0, ctc: 0, requirements: 0 };
+        return { needs: t.needs, reqs: t.requirements, byType: { ctq: t.ctq, ctd: t.ctd, ctc: t.ctc }, drivers: t.drivers };
       },
       /** Die vier Zahlen über dem Balken. */
       get stats() {

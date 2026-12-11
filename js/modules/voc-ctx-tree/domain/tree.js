@@ -134,6 +134,39 @@ export function totalReqs(voc) {
 }
 
 /**
+ * The size of the whole tree.
+ *
+ * @typedef {object} TreeCounts
+ * @property {number} vocs  customer voices
+ * @property {number} needs  needs over all voices
+ * @property {number} drivers  drivers over all needs
+ * @property {number} ctq  drivers of type CTQ
+ * @property {number} ctd  drivers of type CTD
+ * @property {number} ctc  drivers of type CTC
+ * @property {number} requirements  requirements over all drivers
+ */
+
+/**
+ * Count the voices, needs, drivers (in total and per type) and requirements
+ * of the whole tree.
+ * @param {ReadonlyArray<Voc>} vocs @returns {TreeCounts}
+ */
+export function treeCounts(vocs) {
+  const out = { vocs: vocs.length, needs: 0, drivers: 0, ctq: 0, ctd: 0, ctc: 0, requirements: 0 };
+  for (const voc of vocs) {
+    for (const need of voc.needs) {
+      out.needs++;
+      for (const drv of need.drivers) {
+        out.drivers++;
+        if (drv.type === 'ctq' || drv.type === 'ctd' || drv.type === 'ctc') out[drv.type]++;
+        out.requirements += drv.requirements.length;
+      }
+    }
+  }
+  return out;
+}
+
+/**
  * Der Baum als Tabellenzeilen: Kundenstimme, Herkunft, Bedürfnis, Art des
  * Treibers in Großbuchstaben, Treiber, Anforderung, Zielwert, Messgröße.
  * Eine Ebene ohne Kinder ergibt eine Zeile mit leeren Zellen dahinter.
