@@ -99,7 +99,7 @@ suite('rest-api Migration 0→1.0', () => {
 });
 
 suite('rest-api Migration — Golden und Altprojekt', () => {
-  test('v0.3.0_all_projects.json: fremde Form (Header als Objekt, path/colId) geht wie in der Altform verloren', async () => {
+  test('v0.3.0_all_projects.json: Erstform lädt ohne Reparatur, Endpunkt wörtlich', async () => {
     const file = await fetchJSON(new URL('v0.3.0_all_projects.json', FIXTURES));
     const states = [];
     for (const p of file.projects) {
@@ -111,11 +111,8 @@ suite('rest-api Migration — Golden und Altprojekt', () => {
     const { m, fields } = load(states[0]);
     assertDeepEqual(fields, []);
     assertEqual(m.activeId, 'ep1');
-    assertDeepEqual(plain(m.endpoints), [{
-      id: 'ep1', name: '', url: 'https://api.example.com/v1/transactions?limit=100', headers: [],
-      mappings: [{ jsonPath: '', columnRef: null }, { jsonPath: '', columnRef: null }, { jsonPath: '', columnRef: null }],
-      writeMode: 'replace', schedule: { enabled: false, intervalValue: 15, intervalUnit: 'minutes' },
-    }]);
+    assertEqual(states[0]._schema, undefined);
+    assertDeepEqual(plain(m.endpoints), states[0].endpoints);
   });
   test('Altprojekt A lädt ohne Reparatur, Endpunkte gleich dem read() der Altform', async () => {
     const states = (await fetchJSON('./legacy-project.json')).moduleStates;

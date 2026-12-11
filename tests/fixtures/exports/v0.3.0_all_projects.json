@@ -108,18 +108,25 @@
           "endpoints": [
             {
               "id": "ep1",
+              "name": "Transaktionen",
               "url": "https://api.example.com/v1/transactions?limit=100",
-              "method": "GET",
-              "headers": { "Accept": "application/json", "Authorization": "Bearer ${TOKEN}" },
-              "body": "",
-              "auth": { "type": "bearer", "tokenRef": "TOKEN" },
+              "headers": [{ "key": "Accept", "value": "application/json" }],
               "mappings": [
-                { "colId": "c-id",     "path": "$.data[*].id" },
-                { "colId": "c-amount", "path": "$.data[*].amount_cents" },
-                { "colId": "c-cat",    "path": "$.data[*].category" }
+                {
+                  "jsonPath": "$.data[*].id",
+                  "columnRef": { "instanceId": "i-ws-1", "sheetId": "sh-1", "columnId": "c-id" }
+                },
+                {
+                  "jsonPath": "$.data[*].amount",
+                  "columnRef": { "instanceId": "i-ws-1", "sheetId": "sh-1", "columnId": "c-amount" }
+                },
+                {
+                  "jsonPath": "$.data[*].category",
+                  "columnRef": { "instanceId": "i-ws-1", "sheetId": "sh-1", "columnId": "c-cat" }
+                }
               ],
-              "schedule": { "enabled": false, "intervalValue": 15, "intervalUnit": "min" },
-              "writeMode": "replace"
+              "writeMode": "replace",
+              "schedule": { "enabled": false, "intervalValue": 15, "intervalUnit": "minutes" }
             }
           ],
           "activeId": "ep1"
@@ -188,9 +195,36 @@
         },
         "i-stk-1": {
           "stakeholders": [
-            { "id": "s1", "name": "Service-Center-Leitung", "power": 4, "interest": 5, "category": "manage-closely", "notes": "" },
-            { "id": "s2", "name": "Compliance",             "power": 5, "interest": 3, "category": "keep-satisfied", "notes": "BaFin-Reporting" },
-            { "id": "s3", "name": "IT Backoffice",          "power": 3, "interest": 4, "category": "manage-closely", "notes": "" }
+            {
+              "id": "s1",
+              "name": "Service-Center-Leitung",
+              "role": "Sponsor",
+              "power": 4,
+              "interest": 5,
+              "support": "supporter",
+              "category": "intern",
+              "notes": ""
+            },
+            {
+              "id": "s2",
+              "name": "Compliance",
+              "role": "Revision",
+              "power": 5,
+              "interest": 3,
+              "support": "neutral",
+              "category": "intern",
+              "notes": "BaFin-Reporting"
+            },
+            {
+              "id": "s3",
+              "name": "IT Backoffice",
+              "role": "Systembetreuung",
+              "power": 3,
+              "interest": 4,
+              "support": "supporter",
+              "category": "intern",
+              "notes": ""
+            }
           ]
         },
         "i-pm-1": {
@@ -358,8 +392,8 @@
         },
         "j-pair-1": {
           "criteria": ["TTC", "Fehlerrate", "Aufwand", "Compliance"],
-          "matrix":  [ [1, 3, 5, 0.33], [0.33, 1, 3, 0.20], [0.20, 0.33, 1, 0.14], [3, 5, 7, 1] ],
-          "pairs":   [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]],
+          "matrix": [[0, 1, 1, 0], [0, 0, 1, 0], [0, 0, 0, 0], [1, 1, 1, 0]],
+          "pairs": [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]],
           "currentPair": 6,
           "viewPhase": "results"
         },
@@ -376,9 +410,11 @@
           "projectMode": false, "projectName": "", "projectPhases": [], "activePhaseIdx": 0
         },
         "j-doea-1": {
-          "tab": "wizard", "currentStep": "factor-count",
-          "answers": { "factor-count": "5" },
-          "result": null, "history": ["intro", "factor-count"]
+          "tab": "wizard",
+          "currentStep": "factor-count",
+          "answers": { "phase": "improve", "goal": "interactions" },
+          "result": null,
+          "history": ["phase", "goal"]
         },
         "j-reg-1": {
           "colRefs": [

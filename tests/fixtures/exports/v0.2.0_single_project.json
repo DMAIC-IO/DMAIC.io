@@ -90,11 +90,56 @@
     },
     "v2-stakeholders": {
       "stakeholders": [
-        { "id": "s1", "name": "Werksleitung",     "power": 5, "interest": 4, "category": "manage-closely",  "notes": "Sponsor" },
-        { "id": "s2", "name": "QS-Leitung",       "power": 4, "interest": 5, "category": "manage-closely",  "notes": "Owner Prüfprozess" },
-        { "id": "s3", "name": "Schichtmeister",   "power": 3, "interest": 5, "category": "keep-informed",   "notes": "Operativ" },
-        { "id": "s4", "name": "Instandhaltung",   "power": 3, "interest": 3, "category": "keep-satisfied",  "notes": "Werkzeugwechsel" },
-        { "id": "s5", "name": "Betriebsrat",      "power": 4, "interest": 2, "category": "keep-satisfied",  "notes": "" }
+        {
+          "id": "s1",
+          "name": "Werksleitung",
+          "role": "Sponsor",
+          "power": 5,
+          "interest": 4,
+          "support": "supporter",
+          "category": "intern",
+          "notes": "Sponsor"
+        },
+        {
+          "id": "s2",
+          "name": "QS-Leitung",
+          "role": "Prozesseigner",
+          "power": 4,
+          "interest": 5,
+          "support": "supporter",
+          "category": "intern",
+          "notes": "Owner Prüfprozess"
+        },
+        {
+          "id": "s3",
+          "name": "Schichtmeister",
+          "role": "Anwender",
+          "power": 3,
+          "interest": 5,
+          "support": "neutral",
+          "category": "intern",
+          "notes": "Operativ"
+        },
+        {
+          "id": "s4",
+          "name": "Instandhaltung",
+          "role": "Fachexperte",
+          "power": 3,
+          "interest": 3,
+          "support": "neutral",
+          "category": "intern",
+          "notes": "Werkzeugwechsel"
+        },
+        {
+          "id": "s5",
+          "name": "Betriebsrat",
+          "role": "Mitbestimmung",
+          "power": 4,
+          "interest": 2,
+          "support": "critic",
+          "category": "intern",
+          "notes": ""
+        }
       ]
     },
     "v2-todo": {
@@ -160,9 +205,9 @@
       ]
     },
     "v2-msa1": {
-      "params": { "repeats": 25, "tolerance": 0.6, "reference": 3.50, "kCg": 0.2, "kCgk": 0.1 },
+      "params": { "name": "Nahtbreite", "ref": 3.5, "unit": "mm", "lsl": 3.2, "usl": 3.8, "k1": 0.2, "k2": 4 },
       "columnRef": { "instanceId": "v2-worksheet", "sheetId": "vs-sh-1", "columnId": "vc-width" },
-      "lastResult": { "n": 25, "mean": 3.498, "sd": 0.018, "Cg": 1.67, "Cgk": 1.61, "bias": -0.002, "biasPct": -0.057, "passed": true }
+      "lastResult": null
     },
     "v2-cpk": {
       "params": { "lsl": 3.20, "usl": 3.80, "target": 3.50, "subgroupSize": 1 },

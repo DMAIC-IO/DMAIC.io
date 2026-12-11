@@ -146,6 +146,18 @@ fehlt entweder ein Migrationsschritt oder dieser ist fehlerhaft.
 
 ## Konventionen für neue/erweiterte Fixtures
 
+- **Nur gespeicherte Formen**: jeder Modulzustand hat die Form, die die App
+  der jeweiligen Version tatsächlich schrieb (Feldnamen, Wertebereiche,
+  Schlüssel von Auswahllisten) — nachzulesen im `getState`/`toJSON` dieser
+  Version in der Git-Historie. Eine erfundene Form prüft nur eine Migration,
+  die kein Nutzer braucht. Geprüft und angeglichen (2026-12):
+  `pairwise-comparison` (Matrix aus 1/0,5/0, keine AHP-Gewichte),
+  `stakeholder-analysis` (Kategorie aus der Auswahlliste, dazu Rolle und
+  Haltung), `unit-converter` (Größenart `zeit`, Zeitzonen als Positionstext),
+  `msa-typ1` (bis 0.9 Zahlen mit `lastResult`, ab 1.0 Texte mit
+  `exampleWorksheetId`), `doe-advisor` (Schritt-ids des Entscheidungsbaums,
+  `result` als `result:<design>`), `rest-api` (Header als Liste
+  `{ key, value }`, Zuordnung `{ jsonPath, columnRef }`).
 - **Stabile IDs**: `instanceId`-Werte sollen lesbar und stabil sein
   (`inst-charter`, `i-ws-1`, `v2-cpk` …) — nicht zufällige UUIDs. Das macht
   Diff-Reviews und Test-Assertions deutlich einfacher.

@@ -201,7 +201,7 @@ suite('stakeholder-analysis Migration — Altprojekt (E2E-Fixture)', () => {
 
 suite('stakeholder-analysis Migration — goldene Fixtures', () => {
   const FILES = ['v0.2.0_single_project.json', 'v0.2.0_all_projects.json', 'v0.3.0_single_project.json', 'v0.3.0_all_projects.json', 'v0.5.0_8d_project.json'];
-  test('jede Instanz lädt ohne Reparatur; ids, Namen, Stufen, Kategorie und Notizen wörtlich', async () => {
+  test('jede Instanz lädt ohne Reparatur; alle Felder wörtlich', async () => {
     let n = 0;
     for (const file of FILES) {
       for (const old of stakeholderStates(await fetchJSON(new URL(file, FIXTURES)))) {
@@ -209,20 +209,10 @@ suite('stakeholder-analysis Migration — goldene Fixtures', () => {
         assertEqual(old._schema, undefined, file);
         const { m, fields } = repaired(plain(old));
         assertDeepEqual(fields, [], file);
-        const want = old.stakeholders.map((e) => entry({
-          id: e.id, name: e.name, role: e.role ?? '', power: e.power, interest: e.interest,
-          support: e.support || 'neutral', category: e.category || 'intern', notes: e.notes ?? '',
-        }));
-        assertEqual(json(m.toJSON()), json({ ...SCHEMA, stakeholders: want }), file);
+        assertEqual(json(m.toJSON()), json({ ...SCHEMA, stakeholders: old.stakeholders }), file);
       }
     }
     assertTrue(n >= 3, `nur ${n} Instanzen gefunden`);
-  });
-  test('v0.2.0_single_project: der Quadrant als Kategorie bleibt Kategorie', async () => {
-    const [old] = stakeholderStates(await fetchJSON(new URL('v0.2.0_single_project.json', FIXTURES)));
-    const m = State.fromJSON(plain(old));
-    assertEqual(m.stakeholders[0].category, 'manage-closely');
-    assertEqual(m.stakeholders[0].id, 's1');
   });
 });
 

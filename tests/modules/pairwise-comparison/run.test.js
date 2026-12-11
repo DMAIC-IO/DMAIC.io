@@ -60,13 +60,6 @@ suite('pairwise-comparison run — Punkte und Rangfolge', () => {
     assertDeepEqual(scores([]), []);
   });
 
-  test('AHP-Matrix der goldenen Fixture: Summen über die Gewichte', () => {
-    const m = [[1, 3, 5, 0.33], [0.33, 1, 3, 0.2], [0.2, 0.33, 1, 0.14], [3, 5, 7, 1]];
-    const sc = scores(m);
-    assertEqual(sc[0], 3 + 5 + 0.33);
-    assertEqual(sc[3], 15);
-  });
-
   test('Rangfolge absteigend, Gleichstand in Eingabereihenfolge (stabil)', () => {
     const r = ranked(['A', 'B', 'C', 'D', 'E'], [3, 4, 1.5, 0, 1.5]);
     assertDeepEqual(r.map((x) => x.name), ['B', 'A', 'C', 'E', 'D']);
