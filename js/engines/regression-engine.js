@@ -1139,21 +1139,19 @@ export function fitFromSpec(spec, data, opts = {}) {
     });
   }
 
-  // PRESS / R²pred via leverage (h_ii). Falls back to null if X'X is singular,
-  // which can't happen here because we already guarded above — but keep the
-  // null path for callers that disable the diagnostic explicitly later.
+  // PRESS / R²pred via leverage (h_ii); null when a point has leverage 1
+  // (it has no leave-one-out fit).
   let PRESS = 0;
-  for (let i = 0; i < n; i++) {
+  for (let i = 0; i < n && PRESS !== null; i++) {
     let hii = 0;
     for (let a = 0; a < X[i].length; a++) {
       for (let b = 0; b < X[i].length; b++) {
         hii += X[i][a] * ols.XtXinv[a][b] * X[i][b];
       }
     }
-    const denom = 1 - hii;
-    PRESS += denom > 1e-12 ? (ols.residuals[i] / denom) ** 2 : 0;
+    PRESS = pressTerm(PRESS, ols.residuals[i], hii);
   }
-  const R2pred = ols.SST > 0 ? 1 - PRESS / ols.SST : 0;
+  const R2pred = PRESS === null ? null : ols.SST > 0 ? 1 - PRESS / ols.SST : 0;
 
   // Durbin-Watson — measures lag-1 autocorrelation in residuals.
   let dw = 0;
@@ -1318,6 +1316,19 @@ function powerRegression(data) {
 // ── Shared analysis logic ───────────────────────────────────────────
 
 /**
+ * Add one leave-one-out residual to PRESS. A point with leverage 1 has no
+ * leave-one-out fit, so PRESS (and R²(pred)) is then undefined: null.
+ * @param {number} press — running sum
+ * @param {number} residual — eᵢ
+ * @param {number} hii — leverage hᵢᵢ
+ * @returns {number|null}
+ */
+function pressTerm(press, residual, hii) {
+  const denom = 1 - hii;
+  return denom > 1e-12 ? press + (residual / denom) ** 2 : null;
+}
+
+/**
  * Compute ANOVA, R², coefficient details, Durbin-Watson from a design matrix and results.
  * @param {number[][]} X — design matrix (n × p)
  * @param {number[]} ys — response values
@@ -1397,17 +1408,16 @@ function analyzeModel(X, ys, coeffs, terms, confLevel) {
   let R2pred = null;
   if (invXtX) {
     PRESS = 0;
-    for (let i = 0; i < n; i++) {
+    for (let i = 0; i < n && PRESS !== null; i++) {
       let hii = 0;
       for (let j = 0; j < p; j++) {
         for (let k = 0; k < p; k++) {
           hii += X[i][j] * invXtX[j][k] * X[i][k];
         }
       }
-      const denom = 1 - hii;
-      PRESS += denom > 1e-12 ? (residuals[i] / denom) ** 2 : 0;
+      PRESS = pressTerm(PRESS, residuals[i], hii);
     }
-    R2pred = SST > 0 ? 1 - PRESS / SST : 0;
+    if (PRESS !== null) R2pred = SST > 0 ? 1 - PRESS / SST : 0;
   }
 
   return {
@@ -1613,12 +1623,10 @@ export function runRegression(xValues, yValues, type, confLevel) {
   let R2pred = null;
   if (sxx > 0) {
     PRESS = 0;
-    for (let i = 0; i < n; i++) {
-      const hii = 1 / n + (us[i] - uMean) ** 2 / sxx;
-      const denom = 1 - hii;
-      PRESS += denom > 1e-12 ? (residuals[i] / denom) ** 2 : 0;
+    for (let i = 0; i < n && PRESS !== null; i++) {
+      PRESS = pressTerm(PRESS, residuals[i], 1 / n + (us[i] - uMean) ** 2 / sxx);
     }
-    R2pred = SST > 0 ? 1 - PRESS / SST : null;
+    if (PRESS !== null) R2pred = SST > 0 ? 1 - PRESS / SST : null;
   }
 
   // Coefficient inference on the transformed scale; t, p and CI need S > 0.
@@ -1649,7 +1657,7 @@ export function runRegression(xValues, yValues, type, confLevel) {
     dw /= SSE;
   }
 
-  const equation = buildEquation(type, reg.coeffs);
+  const equation = buildEquation(type, reg.coeffs, reg.lnA);
 
   return {
     type, multiX: false, reg, n, p, residuals, yHat, xs, ys,
@@ -1661,19 +1669,26 @@ export function runRegression(xValues, yValues, type, confLevel) {
 
 /**
  * Build display equation string for single-X non-linear types.
+ * Exponential and power print `a = e^(ln a)`; when `a` does not fit the
+ * 4-decimal format (e.g. x in years: e^(−200) shows as 0.0000) they print
+ * the exponent form `ŷ = e^(ln a + b·x)` resp. `ŷ = e^(ln a + b·ln(x))`.
  * @param {string} type
- * @param {number[]} coeffs
+ * @param {number[]} coeffs — [a, b] resp. [intercept, slope]
+ * @param {number} [lnA] — ln(a) for exponential and power
  * @returns {string}
  */
-function buildEquation(type, coeffs) {
+function buildEquation(type, coeffs, lnA) {
   const f = (v) => (v == null || !isFinite(v)) ? '?' : v.toFixed(4);
+  const a = coeffs[0];
+  const aShown = Number.isFinite(a) && Math.abs(a) >= 1e-4 && Math.abs(a) < 1e6;
+  const exponent = (term) => `ŷ = e^(${f(lnA)} ${coeffs[1] >= 0 ? '+' : '−'} ${f(Math.abs(coeffs[1]))}·${term})`;
   switch (type) {
     case 'exponential':
-      return `ŷ = ${f(coeffs[0])} · e^(${f(coeffs[1])}·x)`;
+      return aShown || lnA == null ? `ŷ = ${f(a)} · e^(${f(coeffs[1])}·x)` : exponent('x');
     case 'logarithmic':
-      return `ŷ = ${f(coeffs[0])} + ${f(coeffs[1])}·ln(x)`;
+      return `ŷ = ${f(a)} + ${f(coeffs[1])}·ln(x)`;
     case 'power':
-      return `ŷ = ${f(coeffs[0])} · x^${f(coeffs[1])}`;
+      return aShown || lnA == null ? `ŷ = ${f(a)} · x^${f(coeffs[1])}` : exponent('ln(x)');
     default:
       return '';
   }

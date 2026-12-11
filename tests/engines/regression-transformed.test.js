@@ -5,7 +5,10 @@
  */
 
 import { suite, test, assert, assertAlmostEqual, assertDeepEqual } from '../test-utils.js';
-import { runRegression, predictValue, confidenceBand, predictionBand } from '../../js/engines/regression-engine.js';
+import {
+  runRegression, runMultiRegression, fitFromSpec, generatePolynomialTerms,
+  predictValue, confidenceBand, predictionBand,
+} from '../../js/engines/regression-engine.js';
 
 const X = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const Y = [2.1, 3.0, 4.4, 6.2, 9.5, 13.1, 19.8, 27.5, 41.0, 58.3];
@@ -183,5 +186,68 @@ suite('Regression — exp/log/power on the transformed scale (Minitab)', () => {
       assert(r[k] === null || Number.isFinite(r[k]) || r[k] === Infinity, `${k} not NaN`);
       assert(!Number.isNaN(r[k]), `${k} not NaN`);
     }
+  });
+});
+
+suite('Regression — R²(pred) at leverage 1', () => {
+  // x = 2 occurs once: its leverage is 1, it has no leave-one-out fit.
+  const xs = [1, 1, 2];
+  const ys = [1, 1.2, 3];
+
+  for (const type of ['exponential', 'logarithmic', 'power']) {
+    test(`${type}: PRESS and R²(pred) are null`, () => {
+      const r = runRegression(xs, ys, type, 0.95);
+      assert(r.PRESS === null, `PRESS = ${r.PRESS}`);
+      assert(r.R2pred === null, `R2pred = ${r.R2pred}`);
+      assert(Number.isFinite(r.R2), 'R² still computed');
+    });
+  }
+
+  test('polynomial (runMultiRegression): PRESS and R²(pred) are null', () => {
+    const r = runMultiRegression([xs], ys, 1, 0.95, ['X']);
+    assert(r.PRESS === null, `PRESS = ${r.PRESS}`);
+    assert(r.R2pred === null, `R2pred = ${r.R2pred}`);
+  });
+
+  test('fitFromSpec: PRESS and R²(pred) are null', () => {
+    const predictors = [{ id: 'X', kind: 'continuous' }];
+    const spec = { predictors, terms: generatePolynomialTerms(predictors, 1) };
+    const fit = fitFromSpec(spec, { columns: { X: xs }, y: ys }, { confLevel: 0.95 });
+    assert(fit.diagnostics.PRESS === null, `PRESS = ${fit.diagnostics.PRESS}`);
+    assert(fit.diagnostics.R2pred === null, `R2pred = ${fit.diagnostics.R2pred}`);
+  });
+
+  test('without leverage 1 R²(pred) stays a number', () => {
+    const r = runRegression([1, 1, 2, 2], [1, 1.2, 3, 2.8], 'exponential', 0.95);
+    assert(Number.isFinite(r.R2pred), `R2pred = ${r.R2pred}`);
+  });
+});
+
+suite('Regression — equation when a is not representable', () => {
+  const years = [2018, 2019, 2020, 2021, 2022, 2023];
+  /** Numbers in the printed equation. */
+  const nums = (eq) => (eq.match(/[−-]?\d+\.\d{4}/g) || []).map((v) => Number(v.replace('−', '-')));
+
+  test('exponential with years prints ŷ = e^(ln a + b·x)', () => {
+    const ys = years.map((x, i) => Math.exp(-200 + 0.1 * x + 0.01 * (i % 2)));
+    const r = runRegression(years, ys, 'exponential', 0.95);
+    assert(/^ŷ = e\^\(-?\d+\.\d{4} [+−] \d+\.\d{4}·x\)$/.test(r.equation), r.equation);
+    const [lnA, b] = nums(r.equation);
+    assertAlmostEqual(lnA, r.coefDetails[0].coeff, 1e-4, 'ln a');
+    assertAlmostEqual(b, r.coefDetails[1].coeff, 1e-4, 'b');
+  });
+
+  test('power with years prints ŷ = e^(ln a + b·ln(x))', () => {
+    const ys = years.map((x, i) => Math.exp(-1500 + 200 * Math.log(x) + 0.01 * (i % 2)));
+    const r = runRegression(years, ys, 'power', 0.95);
+    assert(/^ŷ = e\^\(-?\d+\.\d{4} [+−] \d+\.\d{4}·ln\(x\)\)$/.test(r.equation), r.equation);
+    const [lnA, b] = nums(r.equation);
+    assertAlmostEqual(lnA, r.coefDetails[0].coeff, 1e-4, 'ln a');
+    assertAlmostEqual(b, r.coefDetails[1].coeff, 1e-4, 'b');
+  });
+
+  test('representable a keeps ŷ = a · e^(b·x) and ŷ = a · x^b', () => {
+    assert(/^ŷ = \d+\.\d{4} · e\^\(\d+\.\d{4}·x\)$/.test(runRegression(X, Y, 'exponential', 0.95).equation), 'exponential');
+    assert(/^ŷ = \d+\.\d{4} · x\^\d+\.\d{4}$/.test(runRegression(X, Y, 'power', 0.95).equation), 'power');
   });
 });
