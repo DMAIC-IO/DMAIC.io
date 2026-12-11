@@ -88,7 +88,7 @@ export default class ChartManager {
       };
       // Apply global font-size defaults from settings (user config overrides);
       // the chart keeps them to fall back on when the editor drops a size.
-      context.fontDefaults = this._getFontDefaults();
+      context.fontDefaults = this.settingsDefaults();
       const merged = Object.assign({}, context.fontDefaults, config);
       container.querySelector(':scope > .chart-render-error')?.remove();
       // Not reactive: modules keep charts in Alpine view-model data and pass
@@ -258,11 +258,12 @@ export default class ChartManager {
   }
 
   /**
-   * Read global chart defaults from settings (font sizes, background color).
-   * @private
+   * Chart defaults from the Settings (font sizes, background colour, legend)
+   * that `create` lays under every config: the caller's config wins, the
+   * chart type's own defaults lie beneath. Read fresh on every call.
    * @returns {Object} Partial config merged before user config
    */
-  _getFontDefaults() {
+  settingsDefaults() {
     if (!this._stateManager) return {};
     const defaults = {};
     const title = this._stateManager.get('settings.chartTitleSize');

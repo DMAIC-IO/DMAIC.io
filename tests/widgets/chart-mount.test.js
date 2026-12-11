@@ -597,6 +597,64 @@ suite('Diagramm-Widgets (chart-mount)', () => {
     root.remove();
   });
 
+  /** Real chart manager whose Settings carry non-default chart defaults. */
+  async function settingsManager(settings) {
+    const { default: ChartManager } = await import('../../js/core/chart/chart-manager.js');
+    const sm = { get: (k) => settings[k.replace(/^settings\./, '')] };
+    const cm = new ChartManager({ on() {} }, i18n, /** @type {any} */ (sm));
+    const created = [];
+    const create = cm.create.bind(cm);
+    cm.create = async (...a) => { const c = await create(...a); created.push(c); return c; };
+    return { cm, created };
+  }
+
+  test('Rückgängig einer Editor-Schriftgröße: zurück auf die Vorgabe aus den Einstellungen, nicht die des Typs', async () => {
+    const { cm, created } = await settingsManager({ chartTitleSize: 22, chartLabelSize: 17, chartTickSize: 13 });
+    const { root, data } = await host(HIST, { cm });
+    await wait(30);
+    const chart = created[0];
+    assertEqual(chart.config.titleSize, 22);
+    chart.config.titleSize = 31;
+    chart.config.labelSize = 9;
+    chart.config.onEditorChange(chart);
+    await flush();
+    await flush();
+    assertEqual(data.model.chartEdits.titleSize, 31);
+    // Undo of the title size only: the label size edit stays.
+    const { titleSize: _t, ...rest } = data.model.chartEdits;
+    data.model.chartEdits = rest;
+    await flush();
+    await flush();
+    assertEqual(chart.config.titleSize, 22);
+    assertEqual(chart.config.labelSize, 9);
+    assertEqual(chart.config.tickSize, 13);
+    assertEqual(created.length, 1, 'same chart, no re-create');
+    root.remove();
+    cm.destroyAll();
+  });
+
+  test('entfallene Hintergrundfarbe und Legende: zurück auf die Einstellungen, ohne Schreiben in value', async () => {
+    const { cm, created } = await settingsManager({ chartBgColor: '#123456', chartShowLegend: false });
+    const writes = [];
+    const { root, data } = await host(HIST, {
+      cm, Model: countingDoc(writes), model: { chartEdits: { bgColor: '#ffffff', showLegend: true } },
+    });
+    await wait(30);
+    const chart = created[0];
+    assertEqual(chart.config.bgColor, '#ffffff');
+    assertEqual(chart.config.showLegend, true);
+    data.model.chartEdits = {};
+    const n = writes.length;
+    await flush();
+    await flush();
+    assertEqual(chart.config.bgColor, '#123456');
+    assertEqual(chart.config.showLegend, false);
+    assertEqual(writes.length, n, 'reset writes nothing back');
+    assertEqual(created.length, 1, 'same chart, no re-create');
+    root.remove();
+    cm.destroyAll();
+  });
+
   test('eigener Editor-Write löst kein update am Diagramm aus', async () => {
     const cm = fakeManager();
     const { root } = await host(HIST, { cm });

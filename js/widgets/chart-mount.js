@@ -168,7 +168,7 @@ export function chartMount(widget, toChart = (c) => c) {
     const restore = (chart, cfg, after) => {
       const patch = build(cfg, value.get() ?? {});
       const stale = editable.base.filter((/** @type {string} */ k) => after[k] !== undefined && patch[k] === undefined);
-      resetToDefaults(chart, patch, stale, cfg);
+      resetToDefaults(chart, patch, stale, cfg, cm);
       cm.update(chart, patch);
       chart.refreshEditor?.();
       shown = pickShown(chart.config, editable, cfg);
@@ -194,7 +194,7 @@ export function chartMount(widget, toChart = (c) => c) {
       const vanished = editable.base.filter((/** @type {string} */ k) => appliedEdits[k] !== undefined && edits[k] === undefined && !owned.has(k) && !(k in config));
       appliedEdits = edits;
       if (slot.token) {
-        if (slot.chart) { resetToDefaults(slot.chart, config, vanished, cfg); cm.update(slot.chart, config); setAutoLabels(slot.chart, cfg); slot.chart.refreshEditor?.(); shown = pickShown(slot.chart.config, editable, cfg); } else slot.pending = config;
+        if (slot.chart) { resetToDefaults(slot.chart, config, vanished, cfg, cm); cm.update(slot.chart, config); setAutoLabels(slot.chart, cfg); slot.chart.refreshEditor?.(); shown = pickShown(slot.chart.config, editable, cfg); } else slot.pending = config;
         return;
       }
       const token = {};
@@ -220,21 +220,27 @@ export function chartMount(widget, toChart = (c) => c) {
 }
 
 /**
- * Entfallene Einstellungen auf den Wert zurücksetzen, den der Diagrammtyp ohne
- * Einstellung hätte (Vorgabe des Moduls, sonst Vorgabe des Typs). `update`
- * mischt nur; ein fehlender Schlüssel bliebe sonst stehen.
+ * Reset vanished settings (Undo, Reset, Import) to the value the chart would
+ * have without them: the module's value, else what `chartManager.create`
+ * would give a new chart — the Settings defaults (font sizes, `bgColor`,
+ * `showLegend`) over the type's defaults. `update` only merges; a missing key
+ * would otherwise stay. The chart itself is kept (no re-create): identity,
+ * open editor/popout, zoom and listeners stay, and nothing is written back.
  * @param {any} chart @param {any} patch @param {string[]} keys @param {any} cfg
+ * @param {any} cm chart manager of the widget (`settingsDefaults`, if it has one)
  * @returns {void}
  */
-function resetToDefaults(chart, patch, keys, cfg) {
+function resetToDefaults(chart, patch, keys, cfg, cm) {
   if (!keys.length) return;
   /** @type {Record<string, any>} */
   let defaults = {};
   try {
-    const probe = new chart.constructor(document.createElement('div'), {}, chart.context);
+    // Same merge as in create: Settings defaults as config, type defaults beneath.
+    const settings = typeof cm?.settingsDefaults === 'function' ? cm.settingsDefaults() : (chart.context?.fontDefaults ?? {});
+    const probe = new chart.constructor(document.createElement('div'), { ...settings }, chart.context);
     defaults = { ...probe.config };
     probe.destroy?.();
-  } catch { /* ohne Typvorgabe bleibt die Vorgabe des Moduls */ }
+  } catch { /* without type defaults the module's value stays the fallback */ }
   for (const k of keys) patch[k] = cfg[k] !== undefined ? cfg[k] : defaults[k];
 }
 
