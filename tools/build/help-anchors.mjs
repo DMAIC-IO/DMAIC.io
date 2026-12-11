@@ -130,6 +130,15 @@ export function helpKeysInSharedSources(appDir) {
  */
 export const BOUND_HELP_KEY_FAMILIES = [
   {
+    // Captions of the chart editor's side panel, built in JavaScript
+    // (chart-editor-help-anchors.test.js checks that every caption uses one).
+    moduleId: 'core/chart-editor',
+    keys: async () => {
+      const { editorHelpKeys } = await import('../../js/core/chart/editor-help.js');
+      return editorHelpKeys();
+    },
+  },
+  {
     moduleId: 'pages/training',
     keys: async () => {
       const { STAT_KEYS, rowHelpKey } = await import('../../js/pages/training/widgets/value-distribution.js');

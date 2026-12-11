@@ -26,7 +26,7 @@
 import ChartBase, { X_TICKS_BOTTOM } from '../chart-base.js';
 import { h } from '../../dom.js';
 import { svgEl, svgText, resolveColor, formatNum } from '../chart-core.js';
-import { edSection, edCheckboxRow, edRangeRow, edInlineNum, edSelectRow } from '../chart-editor.js';
+import { edSection, edCheckboxRow, edRangeRow, edInlineNum, edSelectRow, edCaption } from '../chart-editor.js';
 import { getColor, rgbLuminance } from '../color-schemes.js';
 
 export default class HeatmapChart extends ChartBase {
@@ -237,7 +237,7 @@ export default class HeatmapChart extends ChartBase {
     preview.className = 'dmike-chart-ed__color-preview';
 
     // Color scheme — same options as the Contour Plot module.
-    sec.appendChild(edSelectRow(th('colorScheme'), [
+    sec.appendChild(edSelectRow(edCaption(th('colorScheme'), 'heatmap', 'colorScheme'), [
       { value: 'viridis', label: 'Viridis' },
       { value: 'plasma', label: 'Plasma' },
       { value: 'thermal', label: 'Thermal' },
@@ -253,17 +253,17 @@ export default class HeatmapChart extends ChartBase {
     sec.appendChild(preview);
     this._updateColorPreview(preview);
 
-    sec.appendChild(edCheckboxRow(th('showCellLabels'), cfg.showCellLabels !== false, (v) => {
+    sec.appendChild(edCheckboxRow(edCaption(th('showCellLabels'), 'heatmap', 'showCellLabels'), cfg.showCellLabels !== false, (v) => {
       cfg.showCellLabels = v;
       onUpdate();
     }));
-    sec.appendChild(edRangeRow(th('cellGap'), cfg.cellGap ?? 1, (v) => {
+    sec.appendChild(edRangeRow(edCaption(th('cellGap'), 'heatmap', 'cellGap'), cfg.cellGap ?? 1, (v) => {
       cfg.cellGap = Math.max(0, Math.round(v));
       // onChange (render + notify) — not onUpdate() — so we don't rebuild the
       // editor (and tear down the live slider element) on every drag step.
       onChange();
     }, 0, 8, 1));
-    sec.appendChild(edInlineNum(th('valueDecimals'), cfg.valueDecimals ?? 1, (v) => {
+    sec.appendChild(edInlineNum(edCaption(th('valueDecimals'), 'heatmap', 'valueDecimals'), cfg.valueDecimals ?? 1, (v) => {
       cfg.valueDecimals = Math.max(0, Math.min(6, Math.round(v)));
       onUpdate();
     }, this._numberField(true)));

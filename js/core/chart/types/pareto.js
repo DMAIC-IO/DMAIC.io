@@ -39,7 +39,7 @@ import {
   svgEl, svgText, resolveColor, formatNum, formatAxisTick, formatPct, dashArray, drawMarker, createPattern, getChartColors,
 } from '../chart-core.js';
 import {
-  edSection, edCheckboxRow, edInlineNum, edRangeRow,
+  edSection, edCheckboxRow, edInlineNum, edRangeRow, edCaption,
 } from '../chart-editor.js';
 
 /** Default cumulative line color */
@@ -527,7 +527,7 @@ export default class ParetoChart extends ChartBase {
 
     // ── Threshold (80 % line) ──
     const thrSec = edSection(tp('threshold'));
-    thrSec.appendChild(edRangeRow(tp('thresholdValue'), cfg.refLineValue ?? 80, (v) => {
+    thrSec.appendChild(edRangeRow(edCaption(tp('thresholdValue'), 'pareto', 'thresholdValue'), cfg.refLineValue ?? 80, (v) => {
       cfg.refLineValue = Math.max(0, Math.min(100, Math.round(v)));
       // onChange (render + notify) — not onUpdate() — so we don't rebuild the
       // editor (and tear down the live slider element) on every drag step.
@@ -537,11 +537,11 @@ export default class ParetoChart extends ChartBase {
 
     // ── Categories (top-N + other bucket) ──
     const catSec = edSection(tp('categories'));
-    catSec.appendChild(edInlineNum(tp('maxItems'), cfg.maxItems ?? 20, (v) => {
+    catSec.appendChild(edInlineNum(edCaption(tp('maxItems'), 'pareto', 'maxItems'), cfg.maxItems ?? 20, (v) => {
       cfg.maxItems = Math.max(1, Math.round(v));
       onUpdate();
     }, this._numberField(true)));
-    catSec.appendChild(edCheckboxRow(tp('otherBucket'), cfg.otherBucket === true, (v) => {
+    catSec.appendChild(edCheckboxRow(edCaption(tp('otherBucket'), 'pareto', 'otherBucket'), cfg.otherBucket === true, (v) => {
       cfg.otherBucket = v;
       onUpdate();
     }));

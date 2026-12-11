@@ -26,7 +26,7 @@
 import ChartBase from '../chart-base.js';
 import { h } from '../../dom.js';
 import { svgEl, drawMarker, dashArray, resolveColor, formatNum } from '../chart-core.js';
-import { edSection, edCheckboxRow, edRangeRow, edSelectRow, edMarkerSection } from '../chart-editor.js';
+import { edSection, edCheckboxRow, edRangeRow, edSelectRow, edMarkerSection, edCaption } from '../chart-editor.js';
 import { getColor } from '../color-schemes.js';
 import { roundTo } from '../../number-format.js';
 import {
@@ -311,7 +311,7 @@ export default class ContourChart extends ChartBase {
     const sec = edSection(th('appearance'));
     const preview = document.createElement('div');
     preview.className = 'dmike-chart-ed__color-preview';
-    sec.appendChild(edSelectRow(th('colorScheme'), [
+    sec.appendChild(edSelectRow(edCaption(th('colorScheme'), 'contour', 'colorScheme'), [
       { value: 'viridis', label: 'Viridis' },
       { value: 'plasma', label: 'Plasma' },
       { value: 'thermal', label: 'Thermal' },
@@ -327,23 +327,23 @@ export default class ContourChart extends ChartBase {
     this._updateColorPreview(preview);
 
     // Sliders call onChange (render + notify) so dragging keeps the slider alive.
-    sec.appendChild(edRangeRow(th('numLevels'), cfg.numLevels ?? CONTOUR_DEFAULTS.numLevels, (v) => {
+    sec.appendChild(edRangeRow(edCaption(th('numLevels'), 'contour', 'numLevels'), cfg.numLevels ?? CONTOUR_DEFAULTS.numLevels, (v) => {
       cfg.numLevels = Math.round(v);
       onChange();
     }, 4, 20, 1));
-    sec.appendChild(edRangeRow(th('gridRes'), cfg.gridRes ?? CONTOUR_DEFAULTS.gridRes, (v) => {
+    sec.appendChild(edRangeRow(edCaption(th('gridRes'), 'contour', 'gridRes'), cfg.gridRes ?? CONTOUR_DEFAULTS.gridRes, (v) => {
       cfg.gridRes = Math.round(v / 10) * 10;
       onChange();
     }, 40, 200, 10));
-    sec.appendChild(edCheckboxRow(th('showLines'), cfg.showLines !== false, (v) => {
+    sec.appendChild(edCheckboxRow(edCaption(th('showLines'), 'contour', 'showLines'), cfg.showLines !== false, (v) => {
       cfg.showLines = v;
       onUpdate();
     }));
-    sec.appendChild(edCheckboxRow(th('showLabels'), cfg.showLabels !== false, (v) => {
+    sec.appendChild(edCheckboxRow(edCaption(th('showLabels'), 'contour', 'showLabels'), cfg.showLabels !== false, (v) => {
       cfg.showLabels = v;
       onUpdate();
     }));
-    sec.appendChild(edCheckboxRow(th('showDataPoints'), !!cfg.showDataPoints, (v) => {
+    sec.appendChild(edCheckboxRow(edCaption(th('showDataPoints'), 'contour', 'showDataPoints'), !!cfg.showDataPoints, (v) => {
       cfg.showDataPoints = v;
       onUpdate();
     }));
@@ -363,7 +363,7 @@ export default class ContourChart extends ChartBase {
       setStrokeWidth: (v) => { cfg.markerStrokeWidth = v; },
       onChange,
     }, tr('marker'), { sizeMin: 2, sizeMax: 24, strokeMin: 0, strokeMax: 6 });
-    marker.appendChild(edSelectRow(th('markerStrokeDash'),
+    marker.appendChild(edSelectRow(edCaption(th('markerStrokeDash'), 'contour', 'markerStrokeDash'),
       DASH_STYLES.map((value) => ({ value, label: th(`dash.${value}`) })),
       cfg.markerStrokeDash || 'solid', (v) => {
         cfg.markerStrokeDash = v;

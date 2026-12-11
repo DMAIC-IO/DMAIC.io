@@ -18,7 +18,7 @@ import {
 } from '../chart-core.js';
 import {
   edSection, edCheckboxRow, edInlineNum,
-  edMarkerSection
+  edMarkerSection, edCaption,
 } from '../chart-editor.js';
 
 /* ── Statistics helpers ─────────────────────────────────────── */
@@ -471,17 +471,17 @@ export default class BoxplotChart extends ChartBase {
     // ── Appearance ──
     const sec = edSection(th('appearance'));
 
-    sec.appendChild(edCheckboxRow(th('showOutliers'), cfg.showOutliers !== false, (v) => {
+    sec.appendChild(edCheckboxRow(edCaption(th('showOutliers'), 'boxplot', 'showOutliers'), cfg.showOutliers !== false, (v) => {
       cfg.showOutliers = v;
       onUpdate();
     }));
 
-    sec.appendChild(edCheckboxRow(th('showMean'), cfg.showMean !== false, (v) => {
+    sec.appendChild(edCheckboxRow(edCaption(th('showMean'), 'boxplot', 'showMean'), cfg.showMean !== false, (v) => {
       cfg.showMean = v;
       onUpdate();
     }));
 
-    sec.appendChild(edInlineNum(th('boxHeight'), (cfg.boxHeight || 0.6) * 100, (v) => {
+    sec.appendChild(edInlineNum(edCaption(th('boxHeight'), 'boxplot', 'boxHeight'), (cfg.boxHeight || 0.6) * 100, (v) => {
       cfg.boxHeight = Math.max(0.1, Math.min(1, v / 100));
       onUpdate();
     }, this._numberField(true)));

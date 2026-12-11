@@ -24,7 +24,7 @@ import ChartBase, { X_TICKS_BOTTOM } from '../chart-base.js';
 import { h } from '../../dom.js';
 import { svgEl, svgText, resolveColor, formatNum, formatPct, getChartColors, parseRGBA } from '../chart-core.js';
 import { rgbLuminance } from '../color-schemes.js';
-import { edSection, edCheckboxRow, edRangeRow } from '../chart-editor.js';
+import { edSection, edCheckboxRow, edRangeRow, edCaption } from '../chart-editor.js';
 
 /**
  * Text colour on a cell: the theme's, or the inverse one where both the
@@ -204,17 +204,17 @@ export default class MosaicChart extends ChartBase {
     };
 
     const sec = edSection(tm('appearance'));
-    sec.appendChild(edCheckboxRow(tm('showCellLabels'), cfg.showCellLabels !== false, (v) => {
+    sec.appendChild(edCheckboxRow(edCaption(tm('showCellLabels'), 'mosaic', 'showCellLabels'), cfg.showCellLabels !== false, (v) => {
       cfg.showCellLabels = v;
       onUpdate();
     }));
-    sec.appendChild(edRangeRow(tm('columnGap'), cfg.columnGap ?? 2, (v) => {
+    sec.appendChild(edRangeRow(edCaption(tm('columnGap'), 'mosaic', 'columnGap'), cfg.columnGap ?? 2, (v) => {
       cfg.columnGap = Math.max(0, Math.round(v));
       // onChange (render + notify) — not onUpdate() — so we don't rebuild the
       // editor (and tear down the live slider element) on every drag step.
       onChange();
     }, 0, 12, 1));
-    sec.appendChild(edRangeRow(tm('segmentGap'), cfg.segmentGap ?? 1, (v) => {
+    sec.appendChild(edRangeRow(edCaption(tm('segmentGap'), 'mosaic', 'segmentGap'), cfg.segmentGap ?? 1, (v) => {
       cfg.segmentGap = Math.max(0, Math.round(v));
       onChange();
     }, 0, 8, 1));

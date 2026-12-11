@@ -25,7 +25,7 @@ import {
 import {
   edSection, edCheckboxRow, edRangeRow, edSelectRow,
   edChartSection, edTitleSection, edInlineInput,
-  openColorPicker,
+  openColorPicker, edCaption,
 } from '../chart-editor.js';
 
 const FONT_MAIN = "'Segoe UI', 'Helvetica Neue', Arial, sans-serif";
@@ -424,7 +424,7 @@ export default class PieChart extends ChartBase {
       (key, value) => this._onLabelEdit?.(key, value), this._autoLabels || {}));
 
     // Legend
-    inner.appendChild(edCheckboxRow(tBase('showLegend'), cfg.showLegend !== false, (v) => {
+    inner.appendChild(edCheckboxRow(edCaption(tBase('showLegend'), '', 'showLegend'), cfg.showLegend !== false, (v) => {
       cfg.showLegend = v;
       this._onLabelEdit?.('showLegend', v);
       onUpdate();
@@ -432,28 +432,28 @@ export default class PieChart extends ChartBase {
 
     // Labels
     const secLabels = edSection(t('labels'));
-    secLabels.appendChild(edCheckboxRow(t('showLabels'), cfg.showLabels !== false, (v) => { cfg.showLabels = v; onUpdate(); }));
-    secLabels.appendChild(edSelectRow(t('labelType'), [
+    secLabels.appendChild(edCheckboxRow(edCaption(t('showLabels'), 'pie', 'showLabels'), cfg.showLabels !== false, (v) => { cfg.showLabels = v; onUpdate(); }));
+    secLabels.appendChild(edSelectRow(edCaption(t('labelType'), 'pie', 'labelType'), [
       { value: 'both', label: t('labelBoth') },
       { value: 'percent', label: t('labelPercent') },
       { value: 'name', label: t('labelName') },
       { value: 'value', label: t('labelValue') },
     ], cfg.labelMode, (v) => { cfg.labelMode = v; onUpdate(); }));
-    secLabels.appendChild(edRangeRow(t('labelSize'), cfg.labelSize, (v) => { cfg.labelSize = v; onSlide(); }, 7, 18, 1));
+    secLabels.appendChild(edRangeRow(edCaption(t('labelSize'), 'pie', 'labelSize'), cfg.labelSize, (v) => { cfg.labelSize = v; onSlide(); }, 7, 18, 1));
     inner.appendChild(secLabels);
 
     // Shape
     const secShape = edSection(t('shapeStyle'));
-    secShape.appendChild(edRangeRow(t('innerRadius'), Math.round((cfg.innerRadius || 0) * 100), (v) => {
+    secShape.appendChild(edRangeRow(edCaption(t('innerRadius'), 'pie', 'innerRadius'), Math.round((cfg.innerRadius || 0) * 100), (v) => {
       const hadDonut = cfg.innerRadius > 0;
       cfg.innerRadius = v / 100;
       if ((cfg.innerRadius > 0) !== hadDonut) onUpdate(); else onSlide();
     }, 0, 85, 1));
-    secShape.appendChild(edRangeRow(t('padAngle'), (cfg.padAngle || 0) * 10, (v) => { cfg.padAngle = v / 10; onSlide(); }, 0, 50, 1));
-    secShape.appendChild(edRangeRow(t('startAngle'), cfg.startAngle || -90, (v) => { cfg.startAngle = v; onSlide(); }, -180, 180, 1));
-    secShape.appendChild(edRangeRow(t('explode'), cfg.explodeDistance || 0, (v) => { cfg.explodeDistance = v; onSlide(); }, 0, 30, 1));
-    secShape.appendChild(edRangeRow(t('strokeWidth'), (cfg.strokeWidth ?? 2) * 2, (v) => { cfg.strokeWidth = v / 2; onSlide(); }, 0, 10, 1));
-    secShape.appendChild(edSelectRow(t('sort'), [
+    secShape.appendChild(edRangeRow(edCaption(t('padAngle'), 'pie', 'padAngle'), (cfg.padAngle || 0) * 10, (v) => { cfg.padAngle = v / 10; onSlide(); }, 0, 50, 1));
+    secShape.appendChild(edRangeRow(edCaption(t('startAngle'), 'pie', 'startAngle'), cfg.startAngle || -90, (v) => { cfg.startAngle = v; onSlide(); }, -180, 180, 1));
+    secShape.appendChild(edRangeRow(edCaption(t('explode'), 'pie', 'explode'), cfg.explodeDistance || 0, (v) => { cfg.explodeDistance = v; onSlide(); }, 0, 30, 1));
+    secShape.appendChild(edRangeRow(edCaption(t('strokeWidth'), 'pie', 'strokeWidth'), (cfg.strokeWidth ?? 2) * 2, (v) => { cfg.strokeWidth = v / 2; onSlide(); }, 0, 10, 1));
+    secShape.appendChild(edSelectRow(edCaption(t('sort'), 'pie', 'sort'), [
       { value: 'none', label: t('sortNone') },
       { value: 'desc', label: t('sortDesc') },
       { value: 'asc', label: t('sortAsc') },
@@ -463,8 +463,8 @@ export default class PieChart extends ChartBase {
     // Center (donut)
     if ((cfg.innerRadius || 0) > 0) {
       const secCenter = edSection(t('donutCenter'));
-      secCenter.appendChild(edInlineInput(t('centerLine1'), 'text', cfg.centerLabel || '', (v) => { cfg.centerLabel = v; onSlide(); }));
-      secCenter.appendChild(edInlineInput(t('centerLine2'), 'text', cfg.centerSub || '', (v) => { cfg.centerSub = v; onSlide(); }));
+      secCenter.appendChild(edInlineInput(edCaption(t('centerLine1'), 'pie', 'centerLine1'), 'text', cfg.centerLabel || '', (v) => { cfg.centerLabel = v; onSlide(); }));
+      secCenter.appendChild(edInlineInput(edCaption(t('centerLine2'), 'pie', 'centerLine2'), 'text', cfg.centerSub || '', (v) => { cfg.centerSub = v; onSlide(); }));
       inner.appendChild(secCenter);
     }
   }

@@ -19,6 +19,44 @@ export { esc };
 import { h } from '../dom.js';
 import { icon } from '../icon.js';
 import { parseNumber, formatNumber } from '../number-format.js';
+import { edCaption } from './editor-help.js';
+export { edCaption };
+
+// ── Captions ─────────────────────────────────────────────────
+
+/**
+ * Caption of an editor row: a plain text, or an `edCaption` (text plus help
+ * key, see editor-help.js).
+ * @typedef {string|{ text: string, help: string }} EdCaption
+ */
+
+/**
+ * Shown text of a caption.
+ * @param {EdCaption} label
+ * @returns {string}
+ */
+function captionText(label) {
+  return label && typeof label === 'object' ? label.text : String(label ?? '');
+}
+
+/**
+ * Append a caption to `lbl`. With a help key the text sits in a span that
+ * anchors its context help; the question mark lies on the end of the text
+ * (`context-help-anchor--overlay`), so it never covers the control beside it.
+ * @param {HTMLElement} lbl
+ * @param {EdCaption} label
+ */
+function appendCaption(lbl, label) {
+  if (!label || typeof label !== 'object' || !label.help) {
+    lbl.append(captionText(label));
+    return;
+  }
+  const span = document.createElement('span');
+  span.className = 'context-help-anchor--overlay';
+  span.dataset.helpKey = label.help;
+  span.textContent = label.text;
+  lbl.append(span);
+}
 
 // ── Chart Size ───────────────────────────────────────────────
 
@@ -102,9 +140,9 @@ export function edSection(title, opts = {}) {
 export function edLegendSection({ show, entries, hidden = [], size, onToggle, onReorder, onToggleEntry, onSize }, t) {
   const sec = edSection(t('legend'));
   sec.dataset.edSection = 'legend';
-  sec.appendChild(edCheckboxRow(t('showLegend'), show, onToggle, 'showLegend'));
+  sec.appendChild(edCheckboxRow(edCaption(t('showLegend'), '', 'showLegend'), show, onToggle, 'showLegend'));
   if (onSize) {
-    sec.appendChild(edRangeRow(t('legendFontSize'), size ?? 11, onSize, FONT_SIZE_MIN, FONT_SIZE_MAX, 1));
+    sec.appendChild(edRangeRow(edCaption(t('legendFontSize'), '', 'legendFontSize'), size ?? 11, onSize, FONT_SIZE_MIN, FONT_SIZE_MAX, 1));
   }
   if (show && entries.length >= 1) sec.appendChild(edLegendOrderList(entries, hidden, onReorder, onToggleEntry, t));
   return sec;
@@ -202,7 +240,7 @@ function edLegendOrderList(entries, hidden, onReorder, onToggleEntry, t) {
 
 /**
  * Create a checkbox row.
- * @param {string} label
+ * @param {EdCaption} label
  * @param {boolean} checked
  * @param {function} onChange - Called with (boolean)
  * @param {string} [key] - config key, set as data-key on the input
@@ -217,7 +255,7 @@ export function edCheckboxRow(label, checked, onChange, key) {
   if (key) inp.dataset.key = key;
   inp.addEventListener('change', () => onChange(inp.checked));
   lbl.appendChild(inp);
-  lbl.appendChild(document.createTextNode(label));
+  appendCaption(lbl, label);
   return lbl;
 }
 
@@ -237,7 +275,7 @@ export function edPairRow(left, right) {
 
 /**
  * Create a label + select row.
- * @param {string} label
+ * @param {EdCaption} label
  * @param {{ value: string, label: string }[]} options
  * @param {string} value - Current value
  * @param {function} onChange - Called with (string)
@@ -247,7 +285,7 @@ export function edSelectRow(label, options, value, onChange) {
   const row = document.createElement('div');
   row.className = 'dmike-chart-ed-inline-row';
   const lbl = document.createElement('label');
-  lbl.textContent = label;
+  appendCaption(lbl, label);
   const sel = document.createElement('select');
   options.forEach(o => {
     const opt = document.createElement('option');
@@ -264,7 +302,7 @@ export function edSelectRow(label, options, value, onChange) {
 
 /**
  * Create a label + input row (fires on 'change').
- * @param {string} label
+ * @param {EdCaption} label
  * @param {string} type
  * @param {string|number} value
  * @param {function} onChange
@@ -274,7 +312,7 @@ export function edInlineInput(label, type, value, onChange) {
   const row = document.createElement('div');
   row.className = 'dmike-chart-ed-inline-row';
   const lbl = document.createElement('label');
-  lbl.textContent = label;
+  appendCaption(lbl, label);
   const inp = document.createElement('input');
   inp.type = type;
   inp.value = value;
@@ -337,7 +375,7 @@ function numberInput(integer = false) {
  * Create a label + number field row (fires on 'change'). The field reads a
  * decimal comma or point and shows the number in the app language. Invalid
  * input is marked and not reported, and so is an empty field unless `optional`.
- * @param {string} label
+ * @param {EdCaption} label
  * @param {number} value
  * @param {function(number|null): void} onChange - `null` only from an `optional` field
  * @param {{ lang?: string, hint?: string, integer?: boolean, optional?: boolean }} [field] - app
@@ -349,7 +387,7 @@ export function edInlineNum(label, value, onChange, { lang = 'en', hint = '', in
   const row = document.createElement('div');
   row.className = 'dmike-chart-ed-inline-row';
   const lbl = document.createElement('label');
-  lbl.textContent = label;
+  appendCaption(lbl, label);
   const inp = numberInput(integer);
   showNumber(inp, value, lang);
   inp.addEventListener('change', () => {
@@ -368,7 +406,7 @@ export function edInlineNum(label, value, onChange, { lang = 'en', hint = '', in
 /**
  * Create a label + range slider + numeric display row.
  * Delegates to the global createSliderRow component.
- * @param {string} label
+ * @param {EdCaption} label
  * @param {number} value - Current value
  * @param {function} onChange - Called with (number)
  * @param {number} [min=1]
@@ -377,13 +415,16 @@ export function edInlineNum(label, value, onChange, { lang = 'en', hint = '', in
  * @returns {HTMLElement}
  */
 export function edRangeRow(label, value, onChange, min = 1, max = 40, step = 1) {
-  const { el } = createSliderRow({ label, value, min, max, step, onChange });
+  const { el } = createSliderRow({ label: captionText(label), value, min, max, step, onChange });
+  const lbl = el.querySelector('label');
+  lbl.replaceChildren();
+  appendCaption(lbl, label);
   return el;
 }
 
 /**
  * Create a label + color swatch pair.
- * @param {string} label
+ * @param {EdCaption} label
  * @param {string} color - rgba() string
  * @param {function} onClick - Called with (MouseEvent)
  * @returns {{ el: HTMLElement, swatch: HTMLElement }}
@@ -392,7 +433,7 @@ export function edColorPair(label, color, onClick) {
   const row = document.createElement('div');
   row.className = 'dmike-chart-ed-color-pair';
   const lbl = document.createElement('label');
-  lbl.textContent = label;
+  appendCaption(lbl, label);
   const swatch = document.createElement('div');
   swatch.className = 'dmike-chart-ed-color-swatch';
   swatch.style.background = color;
@@ -670,7 +711,7 @@ function edAxisLabelRow(axis, config, onUpdate, t, onEdit, placeholder, opts = {
     sizeFallback: config.labelSize ?? 12, sizeLabel: t('labelFontSize'), styleKey: `${axis}LabelStyle`,
   }, onUpdate, t, opts.openColorPicker);
   const lbl = document.createElement('label');
-  lbl.textContent = t(`${axis}LabelText`);
+  appendCaption(lbl, edCaption(t(`${axis}LabelText`), '', `${axis}AxisTitle`));
   const inp = document.createElement('input');
   inp.type = 'text';
   inp.value = config[key] || '';
@@ -778,7 +819,7 @@ export function edAxisTickSection(config, onUpdate, t, onEdit, opts = {}) {
   sec.dataset.edSection = 'axisTicks';
   // Short visible label ("ticks"), full name (`showXTicks`) for screen readers.
   const row = (label, key) => {
-    const el = edCheckboxRow(t(label), config[key] !== false, (v) => {
+    const el = edCheckboxRow(edCaption(t(label), '', label), config[key] !== false, (v) => {
       config[key] = v;
       onEdit?.(key, v);
       onUpdate();
@@ -833,7 +874,7 @@ function edTickStyleRow(config, onUpdate, t, pick) {
     sizeLabel: t('tickFontSize'), styleKey: 'tickStyle', themeVar: '--color-text-secondary',
   }, onUpdate, t, pick);
   const lbl = document.createElement('label');
-  lbl.textContent = t('tickLabels');
+  appendCaption(lbl, edCaption(t('tickLabels'), '', 'tickLabels'));
   lbl.addEventListener('click', () => swatch.click());
   row.append(swatch, lbl);
   return row;
@@ -860,7 +901,7 @@ export function edChartSection(config, onChange, onBgChange, onOpenColorPicker, 
   const sizeRow = document.createElement('div');
   sizeRow.className = 'dmike-chart-ed-inline-row dmike-chart-ed-size-row';
   const sizeLbl = document.createElement('label');
-  sizeLbl.textContent = t('plotSize');
+  appendCaption(sizeLbl, edCaption(t('plotSize'), '', 'plotSize'));
   const input = (key) => {
     const inp = numberInput(true);
     inp.placeholder = t('auto');
@@ -886,14 +927,14 @@ export function edChartSection(config, onChange, onBgChange, onOpenColorPicker, 
   sizeLbl.addEventListener('click', () => w.focus());
   sizeRow.append(sizeLbl, w, times, input('chartHeight'));
   sec.appendChild(sizeRow);
-  sec.appendChild(edCheckboxRow(t('sizeExportOnly'), !!config.sizeExportOnly, (v) => {
+  sec.appendChild(edCheckboxRow(edCaption(t('sizeExportOnly'), '', 'sizeExportOnly'), !!config.sizeExportOnly, (v) => {
     config.sizeExportOnly = v;
     onChange();
   }, 'sizeExportOnly'));
   const divider = document.createElement('hr');
   divider.className = 'dmike-chart-ed-divider';
   sec.appendChild(divider);
-  const { el, swatch } = edColorPair(t('bgColorLabel'), config.bgColor || 'rgba(255,255,255,1)', (e) => {
+  const { el, swatch } = edColorPair(edCaption(t('bgColorLabel'), '', 'background'), config.bgColor || 'rgba(255,255,255,1)', (e) => {
     onOpenColorPicker(e, config.bgColor || 'rgba(255,255,255,1)', (c) => {
       config.bgColor = c;
       swatch.style.background = c;
@@ -918,7 +959,7 @@ function edFrameRow(config, onChange, pick, t) {
   const row = document.createElement('div');
   row.className = 'dmike-chart-ed-color-pair';
   const lbl = document.createElement('label');
-  lbl.textContent = t('chartFrame');
+  appendCaption(lbl, edCaption(t('chartFrame'), '', 'frame'));
   const swatch = document.createElement('button');
   swatch.type = 'button';
   swatch.className = 'dmike-chart-ed-color-swatch';
@@ -1000,7 +1041,8 @@ function axisRangeRows(config, onChange, t, axes, lang) {
     const r = document.createElement('div');
     r.className = 'dmike-chart-ed-inline-row';
     const lbl = document.createElement('label');
-    lbl.textContent = t(key.endsWith('Min') ? 'rangeMin' : 'rangeMax');
+    const min = key.endsWith('Min');
+    appendCaption(lbl, edCaption(t(min ? 'rangeMin' : 'rangeMax'), '', min ? 'axisMin' : 'axisMax'));
     const inp = numberInput();
     inp.setAttribute('aria-label', t(key));
     inp.placeholder = t('auto');
@@ -1093,11 +1135,11 @@ function axisFormatRows(config, onChange, t, caps) {
     el.hidden = text === '';
   };
 
-  const labelRow = (text, control) => {
+  const labelRow = (caption, control) => {
     const r = document.createElement('div');
     r.className = 'dmike-chart-ed-inline-row';
     const lbl = document.createElement('label');
-    lbl.textContent = text;
+    appendCaption(lbl, caption);
     lbl.addEventListener('click', () => control.focus());
     r.append(lbl, control);
     return r;
@@ -1119,7 +1161,7 @@ function axisFormatRows(config, onChange, t, caps) {
       updateHint(a);
       onChange();
     });
-    return labelRow(t('scaleType'), sel);
+    return labelRow(edCaption(t('scaleType'), '', 'scaleType'), sel);
   };
 
   const numRow = (a, kind) => {
@@ -1142,7 +1184,8 @@ function axisFormatRows(config, onChange, t, caps) {
       write(key, value);
       onChange();
     });
-    return labelRow(t(kind === 'Dec' ? 'decimals' : 'exponent'), inp);
+    const name = kind === 'Dec' ? 'decimals' : 'exponent';
+    return labelRow(edCaption(t(name), '', name), inp);
   };
 
   return (a) => {
@@ -1247,11 +1290,11 @@ export function edRefLinesSection(refLines, callbacks, t, lang = 'en') {
     const editor = document.createElement('div');
     editor.className = 'dmike-chart-ed-inline-editor open';
     editor.appendChild(edPairRow(
-      edSelectRow(t('direction'), [
+      edSelectRow(edCaption(t('direction'), '', 'refLineDirection'), [
         { value: 'v', label: `X (${t('vertical')})` },
         { value: 'h', label: `Y (${t('horizontal')})` },
       ], line.dir, (v) => { line.dir = v; callbacks.onUpdate(); }),
-      edInlineNum(t('value'), line.value, (v) => { line.value = v; keep(); }, field),
+      edInlineNum(edCaption(t('value'), '', 'refLineValue'), line.value, (v) => { line.value = v; keep(); }, field),
     ));
 
     item.appendChild(editor);
@@ -1329,18 +1372,18 @@ export function edMarkerSection(title, a, t, opts = {}) {
 
   const sec = edSection(title);
 
-  sec.appendChild(edSelectRow(t('symbol'), markerSymbolOptions(t), a.getSymbol() || 'circle', (v) => {
+  sec.appendChild(edSelectRow(edCaption(t('symbol'), 'marker', 'symbol'), markerSymbolOptions(t), a.getSymbol() || 'circle', (v) => {
     a.setSymbol(v);
     a.onChange();
   }));
 
-  sec.appendChild(edRangeRow(t('size'), a.getSize() ?? 8, (v) => {
+  sec.appendChild(edRangeRow(edCaption(t('size'), 'marker', 'size'), a.getSize() ?? 8, (v) => {
     a.setSize(v);
     a.onChange();
   }, sizeMin, sizeMax, sizeStep));
 
   const fillCol = a.getColor();
-  const { el: fillRow, swatch: fillSw } = edColorPair(t('color'), fillCol, (e) => {
+  const { el: fillRow, swatch: fillSw } = edColorPair(edCaption(t('color'), 'marker', 'color'), fillCol, (e) => {
     openColorPicker(e, a.getColor(), (c) => {
       a.setColor(c);
       fillSw.style.background = c;
@@ -1350,7 +1393,7 @@ export function edMarkerSection(title, a, t, opts = {}) {
   sec.appendChild(fillRow);
 
   const strokeCol = a.getStroke();
-  const { el: strokeRow, swatch: strokeSw } = edColorPair(t('stroke'), strokeCol, (e) => {
+  const { el: strokeRow, swatch: strokeSw } = edColorPair(edCaption(t('stroke'), 'marker', 'stroke'), strokeCol, (e) => {
     openColorPicker(e, a.getStroke(), (c) => {
       a.setStroke(c);
       strokeSw.style.background = c;
@@ -1359,7 +1402,7 @@ export function edMarkerSection(title, a, t, opts = {}) {
   });
   sec.appendChild(strokeRow);
 
-  sec.appendChild(edRangeRow(t('strokeWidth'), a.getStrokeWidth() ?? 1, (v) => {
+  sec.appendChild(edRangeRow(edCaption(t('strokeWidth'), 'marker', 'strokeWidth'), a.getStrokeWidth() ?? 1, (v) => {
     a.setStrokeWidth(v);
     a.onChange();
   }, swMin, swMax, swStep));
@@ -1394,13 +1437,13 @@ export function edRefAreasSection(refAreas, callbacks, t, lang = 'en') {
 
     const editor = document.createElement('div');
     editor.className = 'dmike-chart-ed-inline-editor open';
-    editor.appendChild(edSelectRow(t('direction'), [
+    editor.appendChild(edSelectRow(edCaption(t('direction'), '', 'refAreaDirection'), [
       { value: 'x', label: `X (${t('vertical')})` },
       { value: 'y', label: `Y (${t('horizontal')})` },
     ], area.dir, (v) => { area.dir = v; callbacks.onUpdate(); }));
     editor.appendChild(edPairRow(
-      edInlineNum(t('rangeMin'), area.min, (v) => { area.min = v; keep(); }, field),
-      edInlineNum(t('rangeMax'), area.max, (v) => { area.max = v; keep(); }, field),
+      edInlineNum(edCaption(t('rangeMin'), '', 'refAreaMin'), area.min, (v) => { area.min = v; keep(); }, field),
+      edInlineNum(edCaption(t('rangeMax'), '', 'refAreaMax'), area.max, (v) => { area.max = v; keep(); }, field),
     ));
 
     item.appendChild(editor);

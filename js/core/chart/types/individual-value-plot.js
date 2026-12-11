@@ -28,7 +28,7 @@ import {
   svgEl, svgText, resolveColor, formatNum, getChartColors, drawMarker,
 } from '../chart-core.js';
 import {
-  edSection, edCheckboxRow, edRangeRow,
+  edSection, edCheckboxRow, edRangeRow, edCaption,
 } from '../chart-editor.js';
 
 /* ── Statistics helpers ─────────────────────────────────────── */
@@ -402,19 +402,19 @@ export default class IndividualValuePlotChart extends ChartBase {
 
     const sec = edSection(th('appearance'));
 
-    sec.appendChild(edCheckboxRow(th('showMean'), cfg.showMean !== false, (v) => {
+    sec.appendChild(edCheckboxRow(edCaption(th('showMean'), 'individualValuePlot', 'showMean'), cfg.showMean !== false, (v) => {
       cfg.showMean = v; onUpdate();
     }));
-    sec.appendChild(edCheckboxRow(th('showMedian'), cfg.showMedian === true, (v) => {
+    sec.appendChild(edCheckboxRow(edCaption(th('showMedian'), 'individualValuePlot', 'showMedian'), cfg.showMedian === true, (v) => {
       cfg.showMedian = v; onUpdate();
     }));
-    sec.appendChild(edCheckboxRow(th('connectMeans'), cfg.connectMeans === true, (v) => {
+    sec.appendChild(edCheckboxRow(edCaption(th('connectMeans'), 'individualValuePlot', 'connectMeans'), cfg.connectMeans === true, (v) => {
       cfg.connectMeans = v; onUpdate();
     }));
-    sec.appendChild(edCheckboxRow(th('showOverallMean'), cfg.showOverallMean === true, (v) => {
+    sec.appendChild(edCheckboxRow(edCaption(th('showOverallMean'), 'individualValuePlot', 'showOverallMean'), cfg.showOverallMean === true, (v) => {
       cfg.showOverallMean = v; onUpdate();
     }));
-    sec.appendChild(edRangeRow(th('jitter'), Math.round((cfg.jitter ?? 0.6) * 100), (v) => {
+    sec.appendChild(edRangeRow(edCaption(th('jitter'), 'individualValuePlot', 'jitter'), Math.round((cfg.jitter ?? 0.6) * 100), (v) => {
       cfg.jitter = Math.max(0, Math.min(1, v / 100));
       // onChange (render + notify) — not onUpdate() — so we don't rebuild the
       // editor (and tear down the live slider element) on every drag step.

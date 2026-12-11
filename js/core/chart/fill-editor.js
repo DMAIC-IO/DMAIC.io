@@ -6,7 +6,7 @@
  */
 import { parseHex, parseRGBA, rgbaStr } from '../color-picker.js';
 import { resolveColor } from './chart-core.js';
-import { edBtnAdd, edInlineNum, edPairRow, edRefItemHeader, edSection, edSelectRow } from './chart-editor.js';
+import { edBtnAdd, edInlineNum, edPairRow, edRefItemHeader, edSection, edSelectRow, edCaption } from './chart-editor.js';
 
 const COLOR_BELOW = 'rgba(192,57,43,0.25)';
 
@@ -87,14 +87,14 @@ export function edFillsSection(fills, series, callbacks, t, tf, field) {
 
     const editor = document.createElement('div');
     editor.className = 'dmike-chart-ed-inline-editor open';
-    editor.appendChild(keyed(edSelectRow(tf('between'), seriesOptions(series, fill.series), fill.series, (v) => {
+    editor.appendChild(keyed(edSelectRow(edCaption(tf('between'), 'scatter.fill', 'between'), seriesOptions(series, fill.series), fill.series, (v) => {
       set(fill.to === 'series' && fill.toSeries === v ? { series: v, toSeries: fill.series } : { series: v });
     }), 'fillSeries'));
 
     const others = seriesOptions(series, fill.to === 'series' ? fill.toSeries : undefined)
       .filter((o) => o.value !== fill.series)
       .map((o) => ({ value: `series:${o.value}`, label: o.label }));
-    editor.appendChild(keyed(edSelectRow(tf('and'), [
+    editor.appendChild(keyed(edSelectRow(edCaption(tf('and'), 'scatter.fill', 'and'), [
       { value: 'value', label: t('value') },
       { value: 'top', label: tf('top') },
       { value: 'bottom', label: tf('bottom') },
@@ -103,14 +103,14 @@ export function edFillsSection(fills, series, callbacks, t, tf, field) {
       set(v.startsWith('series:') ? { to: 'series', toSeries: v.slice('series:'.length) } : { to: v });
     }), 'fillTo'));
     if (fill.to === 'value') {
-      editor.appendChild(keyed(edInlineNum(t('value'), fill.value, (v) => setNumber({ value: v }), field), 'fillValue'));
+      editor.appendChild(keyed(edInlineNum(edCaption(t('value'), 'scatter.fill', 'value'), fill.value, (v) => setNumber({ value: v }), field), 'fillValue'));
     }
 
     editor.appendChild(edPairRow(
-      keyed(edInlineNum(tf('xMin'), fill.xMin, (v) => setNumber({ xMin: v }), optional), 'fillXMin'),
-      keyed(edInlineNum(tf('xMax'), fill.xMax, (v) => setNumber({ xMax: v }), optional), 'fillXMax'),
+      keyed(edInlineNum(edCaption(tf('xMin'), 'scatter.fill', 'xMin'), fill.xMin, (v) => setNumber({ xMin: v }), optional), 'fillXMin'),
+      keyed(edInlineNum(edCaption(tf('xMax'), 'scatter.fill', 'xMax'), fill.xMax, (v) => setNumber({ xMax: v }), optional), 'fillXMax'),
     ));
-    editor.appendChild(keyed(edSelectRow(tf('zone'), ['all', 'above', 'below', 'split']
+    editor.appendChild(keyed(edSelectRow(edCaption(tf('zone'), 'scatter.fill', 'zone'), ['all', 'above', 'below', 'split']
       .map((value) => ({ value, label: tf(`zones.${value}`) })), fill.zone, (v) => {
       set(v === 'split' && !fill.colorBelow ? { zone: v, colorBelow: COLOR_BELOW } : { zone: v });
     }), 'fillZone'));

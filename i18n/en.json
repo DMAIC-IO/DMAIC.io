@@ -1536,6 +1536,29 @@
       "cumulative": "Cumulative %"
     },
     "editor": {
+      "help": {
+        "plotSize": "Width and height of the chart in pixels, 100 to 4000 each. An empty field means automatic: the chart fills the space available.",
+        "sizeExportOnly": "When on, the size set above applies only to the export; on screen the chart keeps adapting to the space available.",
+        "background": "Background colour of the chart; clicking the swatch opens the colour picker. It takes precedence over the background colour in the settings.",
+        "frame": "Frame around the whole chart, none at first. Clicking the swatch offers colour, line style and width; choosing a colour or width turns on a solid frame.",
+        "xAxisTitle": "Title of the X axis. While the field is empty, the automatic title shown in grey applies. The swatch in front sets colour and font size; the eye hides the title.",
+        "yAxisTitle": "Title of the Y axis. While the field is empty, the automatic title shown in grey applies. The swatch in front sets colour and font size; the eye hides the title.",
+        "ticks": "Shows the scale of this axis: tick marks and their numbers.",
+        "gridLines": "Draws grid lines across the plot at the scale values of this axis.",
+        "axisMin": "Lower limit of this axis; empty means automatic from the data. An entry resets the zoom. The minimum must be smaller than the maximum.",
+        "axisMax": "Upper limit of this axis; empty means automatic from the data. An entry resets the zoom. The maximum must be larger than the minimum.",
+        "scaleType": "Linear or logarithmic axis (log₁₀). On a logarithmic axis values ≤ 0 are not drawn; if no value is positive, the axis stays linear.",
+        "decimals": "Fixed number of decimal places of the scale numbers, 0 to 10. Empty means automatic.",
+        "exponent": "Divides the scale numbers by 10ⁿ and writes ×10ⁿ at the axis, n from −15 to 15. With −4, 0.00012 becomes 1.2. Empty means no factor.",
+        "tickLabels": "Font of the scale numbers of both axes. A click sets colour and font size; “Automatic” resets both.",
+        "showLegend": "Shows the legend, which matches colours and lines to the data series. Below, its entries can be reordered by dragging and hidden with the eye.",
+        "legendFontSize": "Font size of the legend in pixels.",
+        "refLineDirection": "Vertical line at an X value or horizontal line at a Y value.",
+        "refLineValue": "Value on the chosen axis where the reference line lies.",
+        "refAreaDirection": "Vertical band over an X range or horizontal band over a Y range.",
+        "refAreaMin": "Lower limit of the band on the chosen axis.",
+        "refAreaMax": "Upper limit of the band on the chosen axis."
+      },
       "title": "Title",
       "chartSection": "Chart",
       "showTitle": "Show title",
@@ -1614,6 +1637,15 @@
       "refVisible": "Show in chart",
       "color": "Color",
       "histogram": {
+        "help": {
+          "binMethod": "Rule for the number of bins: Sturges from the number of values, Scott from the standard deviation, Freedman-Diaconis from the interquartile range (robust against outliers), or manual.",
+          "binCount": "Number of bins with manual binning, at least 1.",
+          "showNormalCurve": "Draws a normal curve with the mean and standard deviation of the data over the bars.",
+          "pareto": "Shows the cumulative share in percent as a line with its own axis on the right. Only with exactly one visible data series.",
+          "boxplotStrip": "Shows a boxplot per visible data series below the chart, on the same scale.",
+          "barGap": "Gap between neighbouring bars in pixels; 0 lets them touch.",
+          "normal": "Draws a normal curve from the mean and standard deviation of this data series over its bars."
+        },
         "binning": "Binning",
         "binMethod": "Method",
         "sturges": "Sturges",
@@ -1649,6 +1681,11 @@
         "styleNone": "None"
       },
       "boxplot": {
+        "help": {
+          "showOutliers": "Shows outliers as single points; their look can be set below.",
+          "showMean": "Marks the mean in each box.",
+          "boxHeight": "Thickness of the box across the value axis, in percent of the space per group."
+        },
         "appearance": "Appearance",
         "showOutliers": "Show outliers",
         "showMean": "Show mean",
@@ -1657,6 +1694,13 @@
         "outlierMarker": "Outlier marker"
       },
       "individualValuePlot": {
+        "help": {
+          "showMean": "Marks the mean of each group with a diamond.",
+          "showMedian": "Marks the median of each group with a tick.",
+          "connectMeans": "Connects the means of neighbouring groups with a line.",
+          "showOverallMean": "Draws a horizontal line at the mean of all values of the visible groups.",
+          "jitter": "How far the points are spread sideways so that equal values do not overlap; 0 puts all points of a group on one line."
+        },
         "appearance": "Appearance",
         "showMean": "Show mean diamond",
         "showMedian": "Show median tick",
@@ -1670,6 +1714,14 @@
       "scatter": {
         "marker": "Marker",
         "fill": {
+          "help": {
+            "between": "Data series whose line the area is filled from.",
+            "and": "Second edge of the area: a fixed value, the top or bottom border of the plot, or another data series.",
+            "value": "Y value the area reaches to.",
+            "xMin": "Left edge of the area on the X axis; empty means from the start of the line.",
+            "xMax": "Right edge of the area on the X axis; empty means to the end of the line.",
+            "zone": "Where to colour: everywhere between both edges, only where the data series lies above or below, or both in two colours."
+          },
           "title": "Areas",
           "add": "Add area",
           "between": "Between",
@@ -1712,6 +1764,11 @@
         "marker": "Data Points"
       },
       "pareto": {
+        "help": {
+          "thresholdValue": "Height of the threshold line on the percent axis, usually 80 %. 0 hides it.",
+          "maxItems": "Maximum number of bars. Further, smaller categories are left out or bundled into “Other”.",
+          "otherBucket": "Bundles the categories beyond the maximum into one bar “Other” at the end instead of leaving them out."
+        },
         "cumulativeDots": "Cumulative Dots",
         "threshold": "80% threshold",
         "thresholdValue": "Value (%)",
@@ -1720,12 +1777,23 @@
         "otherBucket": "Bundle tail into \"Other\""
       },
       "mosaic": {
+        "help": {
+          "showCellLabels": "Writes the count into every cell that is large enough.",
+          "columnGap": "Gap between the columns in pixels.",
+          "segmentGap": "Gap between the segments of a column in pixels."
+        },
         "appearance": "Appearance",
         "showCellLabels": "Show cell labels",
         "columnGap": "Column gap (px)",
         "segmentGap": "Segment gap (px)"
       },
       "heatmap": {
+        "help": {
+          "colorScheme": "Colour gradient that colours the values; the strip below shows it from small to large.",
+          "showCellLabels": "Writes the value into each cell.",
+          "cellGap": "Gap between the cells in pixels.",
+          "valueDecimals": "Decimal places of the values in the cells, 0 to 6."
+        },
         "appearance": "Appearance",
         "showCellLabels": "Show cell labels",
         "cellGap": "Cell gap (px)",
@@ -1736,6 +1804,15 @@
         "schemeHue": "Blue–red (hue)"
       },
       "contour": {
+        "help": {
+          "colorScheme": "Colour gradient of the surface; the strip below shows it from small to large.",
+          "numLevels": "Number of contour levels, 4 to 20; more levels show finer steps.",
+          "gridRes": "Number of grid points per axis at which the surface is computed, 40 to 200. A finer grid looks smoother and takes longer.",
+          "showLines": "Draws the contour lines between the levels.",
+          "showLabels": "Labels each contour line once with its value.",
+          "showDataPoints": "Shows the measured points on top of the surface; their look is set in the section “Data Points”.",
+          "markerStrokeDash": "Line style of the border around the data points."
+        },
         "appearance": "Display",
         "colorScheme": "Color scheme",
         "schemeGreen": "Green gradient",
@@ -1757,6 +1834,19 @@
         }
       },
       "pie": {
+        "help": {
+          "showLabels": "Writes a label on each slice.",
+          "labelType": "What the label shows: name and percent, percent only, name only or value only.",
+          "labelSize": "Font size of the labels in pixels.",
+          "innerRadius": "Size of the hole in the middle in percent of the radius. From 1 % on, the pie becomes a ring whose centre can hold text.",
+          "padAngle": "Gap between the slices. The slider counts in tenths of a degree: 10 is 1°.",
+          "startAngle": "Where the first slice starts, in degrees: −90 is at the top, 0 on the right.",
+          "explode": "How far a slice moves outwards while the mouse points at it, in pixels.",
+          "strokeWidth": "Width of the dividing line between the slices. The slider counts in half pixels.",
+          "sort": "Order of the slices: as in the data, descending or ascending by value.",
+          "centerLine1": "First, large line of text in the centre of the ring.",
+          "centerLine2": "Second, smaller line of text in the centre of the ring."
+        },
         "labels": "Labels",
         "showLabels": "Show labels",
         "labelType": "Label type",
@@ -1780,6 +1870,13 @@
         "centerLine2": "Line 2"
       },
       "marker": {
+        "help": {
+          "symbol": "Shape of the points: circle, square, diamond, triangle, cross or star.",
+          "size": "Size of the points.",
+          "color": "Fill colour of the points; a click opens the colour picker.",
+          "stroke": "Colour of the border around each point.",
+          "strokeWidth": "Width of the border around each point; 0 draws no border."
+        },
         "section": "Data Points",
         "symbol": "Symbol",
         "size": "Size",

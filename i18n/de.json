@@ -1536,6 +1536,29 @@
       "cumulative": "Kumulativ %"
     },
     "editor": {
+      "help": {
+        "plotSize": "Breite und Höhe des Diagramms in Pixeln, je 100 bis 4000. Ein leeres Feld heißt automatisch: das Diagramm füllt den verfügbaren Platz.",
+        "sizeExportOnly": "Wenn an, gilt die eingestellte Größe nur beim Export; auf dem Bildschirm passt sich das Diagramm weiter dem Platz an.",
+        "background": "Hintergrundfarbe des Diagramms; ein Klick auf das Farbfeld öffnet die Farbauswahl. Sie hat Vorrang vor der Hintergrundfarbe aus den Einstellungen.",
+        "frame": "Rahmen um das ganze Diagramm, anfangs keiner. Ein Klick auf das Farbfeld bietet Farbe, Linienstil und Dicke; eine Farbe oder Dicke schaltet einen durchgezogenen Rahmen ein.",
+        "xAxisTitle": "Titel der X-Achse. Bleibt das Feld leer, gilt der automatische Titel, der grau darin steht. Das Farbfeld davor wählt Farbe und Schriftgröße, das Auge blendet den Titel aus.",
+        "yAxisTitle": "Titel der Y-Achse. Bleibt das Feld leer, gilt der automatische Titel, der grau darin steht. Das Farbfeld davor wählt Farbe und Schriftgröße, das Auge blendet den Titel aus.",
+        "ticks": "Zeigt die Skala dieser Achse: Teilstriche und ihre Zahlen.",
+        "gridLines": "Zeichnet an den Skalenwerten dieser Achse Rasterlinien quer durch die Zeichenfläche.",
+        "axisMin": "Untere Grenze dieser Achse; leer heißt automatisch aus den Daten. Eine Eingabe setzt den Zoom zurück. Das Minimum muss kleiner als das Maximum sein.",
+        "axisMax": "Obere Grenze dieser Achse; leer heißt automatisch aus den Daten. Eine Eingabe setzt den Zoom zurück. Das Maximum muss größer als das Minimum sein.",
+        "scaleType": "Lineare oder logarithmische Achse (log₁₀). Logarithmisch werden Werte ≤ 0 nicht gezeichnet; gibt es keinen positiven Wert, bleibt die Achse linear.",
+        "decimals": "Feste Anzahl Nachkommastellen der Skalenzahlen, 0 bis 10. Leer heißt automatisch.",
+        "exponent": "Teilt die Skalenzahlen durch 10ⁿ und schreibt ×10ⁿ an die Achse, n von −15 bis 15. Mit −4 wird aus 0,00012 etwa 1,2. Leer heißt ohne Faktor.",
+        "tickLabels": "Schrift der Skalenzahlen beider Achsen. Ein Klick wählt Farbe und Schriftgröße; „Automatisch“ stellt beides zurück.",
+        "showLegend": "Zeigt die Legende, die Farben und Linien den Datenreihen zuordnet. Darunter lassen sich ihre Einträge per Ziehen ordnen und mit dem Auge ausblenden.",
+        "legendFontSize": "Schriftgröße der Legende in Pixeln.",
+        "refLineDirection": "Senkrechte Linie bei einem X-Wert oder waagerechte Linie bei einem Y-Wert.",
+        "refLineValue": "Wert auf der gewählten Achse, an dem die Referenzlinie liegt.",
+        "refAreaDirection": "Senkrechter Streifen über einen X-Bereich oder waagerechter Streifen über einen Y-Bereich.",
+        "refAreaMin": "Untere Grenze des Bereichs auf der gewählten Achse.",
+        "refAreaMax": "Obere Grenze des Bereichs auf der gewählten Achse."
+      },
       "title": "Überschrift",
       "chartSection": "Diagramm",
       "showTitle": "Überschrift anzeigen",
@@ -1614,6 +1637,15 @@
       "refVisible": "Im Diagramm anzeigen",
       "color": "Farbe",
       "histogram": {
+        "help": {
+          "binMethod": "Regel für die Anzahl der Klassen: Sturges nach der Anzahl der Werte, Scott nach der Standardabweichung, Freedman-Diaconis nach dem Interquartilsabstand (robust gegen Ausreißer) oder manuell.",
+          "binCount": "Anzahl der Klassen bei manueller Einteilung, mindestens 1.",
+          "showNormalCurve": "Legt eine Normalverteilungskurve mit Mittelwert und Standardabweichung der Daten über die Balken.",
+          "pareto": "Zeigt den kumulierten Anteil in Prozent als Linie mit eigener Achse rechts. Nur bei genau einer sichtbaren Datenreihe.",
+          "boxplotStrip": "Zeigt unter dem Diagramm je sichtbarer Datenreihe einen Boxplot auf derselben Skala.",
+          "barGap": "Abstand zwischen benachbarten Balken in Pixeln; 0 lässt sie aneinanderstoßen.",
+          "normal": "Legt über die Balken dieser Datenreihe eine Normalverteilungskurve aus ihrem Mittelwert und ihrer Standardabweichung."
+        },
         "binning": "Klasseneinteilung",
         "binMethod": "Methode",
         "sturges": "Sturges",
@@ -1649,6 +1681,11 @@
         "styleNone": "Ohne"
       },
       "boxplot": {
+        "help": {
+          "showOutliers": "Zeigt Ausreißer als einzelne Punkte; darunter lässt sich ihr Aussehen einstellen.",
+          "showMean": "Markiert den Mittelwert in jeder Box.",
+          "boxHeight": "Dicke der Box quer zur Werteachse, in Prozent des Platzes je Gruppe."
+        },
         "appearance": "Darstellung",
         "showOutliers": "Ausreißer anzeigen",
         "showMean": "Mittelwert anzeigen",
@@ -1657,6 +1694,13 @@
         "outlierMarker": "Ausreißer-Marker"
       },
       "individualValuePlot": {
+        "help": {
+          "showMean": "Markiert den Mittelwert jeder Gruppe mit einer Raute.",
+          "showMedian": "Markiert den Median jeder Gruppe mit einem Strich.",
+          "connectMeans": "Verbindet die Mittelwerte benachbarter Gruppen mit einer Linie.",
+          "showOverallMean": "Zeichnet eine waagerechte Linie beim Mittelwert aller Werte der sichtbaren Gruppen.",
+          "jitter": "Wie weit die Punkte zur Seite gestreut werden, damit gleiche Werte nicht aufeinanderliegen; 0 setzt alle Punkte einer Gruppe auf eine Linie."
+        },
         "appearance": "Darstellung",
         "showMean": "Mittelwert-Raute anzeigen",
         "showMedian": "Median-Strich anzeigen",
@@ -1670,6 +1714,14 @@
       "scatter": {
         "marker": "Marker",
         "fill": {
+          "help": {
+            "between": "Datenreihe, von deren Linie aus die Fläche gefüllt wird.",
+            "and": "Zweite Grenze der Fläche: ein fester Wert, der obere oder untere Rand der Zeichenfläche oder eine andere Datenreihe.",
+            "value": "Y-Wert, bis zu dem die Fläche reicht.",
+            "xMin": "Linker Rand der Fläche auf der X-Achse; leer heißt ab dem Beginn der Linie.",
+            "xMax": "Rechter Rand der Fläche auf der X-Achse; leer heißt bis zum Ende der Linie.",
+            "zone": "Wo gefärbt wird: überall zwischen beiden Grenzen, nur wo die Datenreihe darüber oder darunter liegt, oder beides in zwei Farben."
+          },
           "title": "Flächen",
           "add": "Fläche hinzufügen",
           "between": "Zwischen",
@@ -1712,6 +1764,11 @@
         "marker": "Datenpunkte"
       },
       "pareto": {
+        "help": {
+          "thresholdValue": "Höhe der Schwellenlinie auf der Prozentachse, üblich sind 80 %. 0 blendet sie aus.",
+          "maxItems": "Höchstzahl der Balken. Weitere, kleinere Kategorien fallen weg oder werden zu „Sonstige“ gebündelt.",
+          "otherBucket": "Fasst die Kategorien jenseits der Höchstzahl zu einem Balken „Sonstige“ am Ende zusammen, statt sie wegzulassen."
+        },
         "cumulativeDots": "Kumulative Punkte",
         "threshold": "80%-Schwelle",
         "thresholdValue": "Wert (%)",
@@ -1720,12 +1777,23 @@
         "otherBucket": "Tail als „Sonstige“ bündeln"
       },
       "mosaic": {
+        "help": {
+          "showCellLabels": "Schreibt die Anzahl in jede Zelle, die groß genug dafür ist.",
+          "columnGap": "Abstand zwischen den Spalten in Pixeln.",
+          "segmentGap": "Abstand zwischen den Segmenten einer Spalte in Pixeln."
+        },
         "appearance": "Darstellung",
         "showCellLabels": "Zellbeschriftung anzeigen",
         "columnGap": "Spaltenabstand (px)",
         "segmentGap": "Segmentabstand (px)"
       },
       "heatmap": {
+        "help": {
+          "colorScheme": "Farbverlauf, mit dem die Werte eingefärbt werden; die Leiste darunter zeigt ihn von klein nach groß.",
+          "showCellLabels": "Schreibt den Wert in jede Zelle.",
+          "cellGap": "Abstand zwischen den Zellen in Pixeln.",
+          "valueDecimals": "Nachkommastellen der Werte in den Zellen, 0 bis 6."
+        },
         "appearance": "Darstellung",
         "showCellLabels": "Zellbeschriftung anzeigen",
         "cellGap": "Zellabstand (px)",
@@ -1736,6 +1804,15 @@
         "schemeHue": "Blau–Rot (Farbton)"
       },
       "contour": {
+        "help": {
+          "colorScheme": "Farbverlauf der Fläche; die Leiste darunter zeigt ihn von klein nach groß.",
+          "numLevels": "Anzahl der Höhenstufen, 4 bis 20; mehr Stufen zeigen feinere Abstufungen.",
+          "gridRes": "Anzahl der Rasterpunkte je Achse, an denen die Fläche berechnet wird, 40 bis 200. Ein feineres Raster wirkt glatter und rechnet länger.",
+          "showLines": "Zeichnet die Höhenlinien zwischen den Stufen.",
+          "showLabels": "Beschriftet jede Höhenlinie einmal mit ihrem Wert.",
+          "showDataPoints": "Zeigt die gemessenen Punkte über der Fläche; ihr Aussehen steht im Abschnitt „Datenpunkte“.",
+          "markerStrokeDash": "Linienart des Rands um die Datenpunkte."
+        },
         "appearance": "Darstellung",
         "colorScheme": "Farbschema",
         "schemeGreen": "Grün-Verlauf",
@@ -1757,6 +1834,19 @@
         }
       },
       "pie": {
+        "help": {
+          "showLabels": "Schreibt eine Beschriftung an jedes Segment.",
+          "labelType": "Was die Beschriftung zeigt: Name und Prozent, nur Prozent, nur Name oder nur Wert.",
+          "labelSize": "Schriftgröße der Beschriftung in Pixeln.",
+          "innerRadius": "Größe des Lochs in der Mitte in Prozent des Radius. Ab 1 % wird aus dem Kreis ein Ring, dessen Mitte Text tragen kann.",
+          "padAngle": "Lücke zwischen den Segmenten. Der Regler zählt in Zehntelgrad: 10 sind 1°.",
+          "startAngle": "Wo das erste Segment beginnt, in Grad: −90 ist oben, 0 ist rechts.",
+          "explode": "Wie weit ein Segment nach außen rückt, solange die Maus darauf zeigt, in Pixeln.",
+          "strokeWidth": "Breite der Trennlinie zwischen den Segmenten. Der Regler zählt in halben Pixeln.",
+          "sort": "Reihenfolge der Segmente: wie in den Daten, absteigend oder aufsteigend nach Wert.",
+          "centerLine1": "Erste, große Textzeile in der Mitte des Rings.",
+          "centerLine2": "Zweite, kleinere Textzeile in der Mitte des Rings."
+        },
         "labels": "Beschriftung",
         "showLabels": "Segmentbeschriftung",
         "labelType": "Labeltyp",
@@ -1780,6 +1870,13 @@
         "centerLine2": "Zeile 2"
       },
       "marker": {
+        "help": {
+          "symbol": "Form der Punkte: Kreis, Quadrat, Raute, Dreieck, Kreuz oder Stern.",
+          "size": "Größe der Punkte.",
+          "color": "Füllfarbe der Punkte; ein Klick öffnet die Farbauswahl.",
+          "stroke": "Farbe des Rands um jeden Punkt.",
+          "strokeWidth": "Dicke des Rands um jeden Punkt; 0 zeichnet keinen Rand."
+        },
         "section": "Datenpunkte",
         "symbol": "Symbol",
         "size": "Größe",

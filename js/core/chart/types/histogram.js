@@ -12,7 +12,7 @@ import {
   svgEl, resolveColor, formatNum, getChartColors
 } from '../chart-core.js';
 import {
-  edSection, edSelectRow, edCheckboxRow, edInlineNum, edRangeRow,
+  edSection, edSelectRow, edCheckboxRow, edInlineNum, edRangeRow, edCaption,
 } from '../chart-editor.js';
 import { binAll, seriesMoments, cumulativePercent, computeBoxStats } from '../histogram-series.js';
 import {
@@ -523,7 +523,7 @@ export default class HistogramChart extends ChartBase {
     // ── Binning ──
     const binSec = edSection(th('binning'));
 
-    binSec.appendChild(edSelectRow(th('binMethod'), [
+    binSec.appendChild(edSelectRow(edCaption(th('binMethod'), 'histogram', 'binMethod'), [
       { value: 'sturges', label: th('sturges') },
       { value: 'scott', label: th('scott') },
       { value: 'freedman-diaconis', label: th('freedmanDiaconis') },
@@ -534,7 +534,7 @@ export default class HistogramChart extends ChartBase {
     }));
 
     if (cfg.binMethod === 'manual') {
-      binSec.appendChild(edInlineNum(th('binCount'), cfg.binCount || 10, (v) => {
+      binSec.appendChild(edInlineNum(edCaption(th('binCount'), 'histogram', 'binCount'), cfg.binCount || 10, (v) => {
         cfg.binCount = Math.max(1, Math.round(v));
         onUpdate();
       }, this._numberField(true)));
@@ -545,7 +545,7 @@ export default class HistogramChart extends ChartBase {
     // ── Normal Curve ──
     const curveSec = edSection(th('normalCurve'));
 
-    curveSec.appendChild(edCheckboxRow(th('showNormalCurve'), Boolean(cfg.showNormalCurve), (v) => {
+    curveSec.appendChild(edCheckboxRow(edCaption(th('showNormalCurve'), 'histogram', 'showNormalCurve'), Boolean(cfg.showNormalCurve), (v) => {
       cfg.showNormalCurve = v;
       onUpdate();
     }));
@@ -567,9 +567,9 @@ export default class HistogramChart extends ChartBase {
     const th = (k) => this._th(k);
     const disp = edSection(th('display'));
     disp.dataset.edSection = 'display';
-    disp.appendChild(edCheckboxRow(th('pareto'), !!cfg.pareto, (v) => { cfg.pareto = v; onUpdate(); }));
-    disp.appendChild(edCheckboxRow(th('boxplotStrip'), !!cfg.boxplotStrip, (v) => { cfg.boxplotStrip = v; onUpdate(); }));
-    disp.appendChild(edInlineNum(th('barGap'), cfg.barGap ?? 1, (v) => { cfg.barGap = Math.max(0, v); onChange(); }, this._numberField()));
+    disp.appendChild(edCheckboxRow(edCaption(th('pareto'), 'histogram', 'pareto'), !!cfg.pareto, (v) => { cfg.pareto = v; onUpdate(); }));
+    disp.appendChild(edCheckboxRow(edCaption(th('boxplotStrip'), 'histogram', 'boxplotStrip'), !!cfg.boxplotStrip, (v) => { cfg.boxplotStrip = v; onUpdate(); }));
+    disp.appendChild(edInlineNum(edCaption(th('barGap'), 'histogram', 'barGap'), cfg.barGap ?? 1, (v) => { cfg.barGap = Math.max(0, v); onChange(); }, this._numberField()));
     inner.prepend(disp);
   }
 
@@ -579,7 +579,7 @@ export default class HistogramChart extends ChartBase {
   _seriesDetailRows(d, _t, _onUpdate, onChange) {
     const s = this._isSeriesMode() ? this.config.series[d.index] : null;
     if (!s) return [];
-    const normal = edCheckboxRow(this._th('normal'), s.showNormalCurve !== false, (v) => { s.showNormalCurve = v; onChange(); });
+    const normal = edCheckboxRow(edCaption(this._th('normal'), 'histogram', 'normal'), s.showNormalCurve !== false, (v) => { s.showNormalCurve = v; onChange(); });
     normal.querySelector('input').dataset.ed = 'normal';
     return [normal];
   }
