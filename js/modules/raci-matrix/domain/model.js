@@ -17,7 +17,7 @@ import {
 } from '../../../core/model.js';
 import { uid } from '../../../core/uid.js';
 import { from0 } from './migrations.js';
-import { ROLES, cellKey, nextRole, checkRows } from './check.js';
+import { ROLES, cellKey, nextRole, checkRows, coverageOf, roleCounts } from './check.js';
 
 export { ROLES };
 
@@ -84,6 +84,9 @@ function withRole(assignments, key, role) {
  * @property {string} activityId  id of the activity
  * @property {string[]} issues  noR: no R in the row, noA: no A, multiA: more than one A; in this order
  */
+
+/** @typedef {import('./check.js').RaciCoverage} RaciCoverage */
+/** @typedef {import('./check.js').RoleCounts} RoleCounts */
 
 export const State = defineModel({
   version: '1.0',
@@ -206,6 +209,24 @@ export const State = defineModel({
      */
     warnings() {
       return checkRows(this);
+    },
+    /**
+     * How much of the matrix is assigned: cells, assigned cells, share in percent.
+     *
+     * @this {import('./model.types.js').StateModel}
+     * @returns {RaciCoverage}
+     */
+    coverage() {
+      return coverageOf(this);
+    },
+    /**
+     * The number of assignments per role.
+     *
+     * @this {import('./model.types.js').StateModel}
+     * @returns {RoleCounts}
+     */
+    roleCounts() {
+      return roleCounts(this.assignments);
     },
   },
 });

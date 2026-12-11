@@ -4,7 +4,8 @@
  * Zahl der Aktivitäten und Beteiligten, Abdeckung der Matrix, Verteilung der
  * Rollen und dieselben Befunde wie im Modul (ohne R, ohne A, mehr als ein A). Eine Kachel je Instanz
  * (`raci:<instanceId>`). Form: createTile (core/template-tile.js);
- * Einstellungen in settings.js, Markup in resources/tile.html.
+ * Einstellungen in settings.js, Markup in resources/tile.html. Coverage and
+ * role counts are the model's derived `coverage` and `roleCounts`.
  */
 
 import { createTile } from '../../../core/template-tile.js';
@@ -58,10 +59,10 @@ export default createTile({
       /** Zahl der Aktivitäten, der Beteiligten und die Abdeckung in Prozent. */
       get summary() {
         if (this.empty) return [];
-        const { activities, stakeholders, assignments } = this.model;
-        const cells = activities.length * stakeholders.length;
-        const filled = Object.keys(assignments).length;
-        const coverage = cells > 0 ? filled / cells * 100 : 0;
+        const { activities, stakeholders } = this.model;
+        // The derived `coverage` of the model; a throw arrives as `{ error }` and shows 0 %.
+        const cov = this.coverage;
+        const coverage = cov && !(/** @type {any} */ (cov)).error ? cov.percent : 0;
         return [
           { label: `${g('raciActivities')}: `, value: String(activities.length) },
           { label: `${g('raciStakeholders')}: `, value: String(stakeholders.length) },
@@ -70,9 +71,11 @@ export default createTile({
       },
       /** Verteilung der Rollen für Balken und Legende. */
       get roles() {
-        const counts = Object.fromEntries(ROLES.map((r) => [r, 0]));
-        for (const role of Object.values(this.model.assignments)) counts[role] += 1;
-        return distribution(ROLES.map((role) => ({ key: role, label: role, count: counts[role], color: ROLE_COLORS[role] })));
+        // The derived `roleCounts` of the model; a throw arrives as `{ error }` and counts as zero.
+        const rc = this.roleCounts;
+        /** @type {Record<string, number>} */
+        const counts = rc && !(/** @type {any} */ (rc)).error ? /** @type {any} */ (rc) : {};
+        return distribution(ROLES.map((role) => ({ key: role, label: role, count: counts[role] ?? 0, color: ROLE_COLORS[role] })));
       },
       /** Balkensegmente je Rolle. */
       get segments() { return this.roles.segments; },

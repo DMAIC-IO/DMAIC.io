@@ -52,3 +52,46 @@ export function checkRows(m) {
   }
   return out;
 }
+
+/**
+ * How much of the matrix is assigned.
+ *
+ * @typedef {object} RaciCoverage
+ * @property {number} cells  cells of the matrix: activities × stakeholders
+ * @property {number} filled  cells with a role
+ * @property {number} percent  filled / cells × 100; 0 without cells
+ */
+
+/**
+ * Assignments per role.
+ *
+ * @typedef {object} RoleCounts
+ * @property {number} R  cells with role R (Responsible)
+ * @property {number} A  cells with role A (Accountable)
+ * @property {number} C  cells with role C (Consulted)
+ * @property {number} I  cells with role I (Informed)
+ */
+
+/**
+ * The coverage of the matrix: cells, assigned cells and their share in percent.
+ * @param {{ activities: ReadonlyArray<unknown>, stakeholders: ReadonlyArray<unknown>, assignments: Readonly<Record<string, string>> }} m
+ * @returns {RaciCoverage}
+ */
+export function coverageOf(m) {
+  const cells = m.activities.length * m.stakeholders.length;
+  const filled = Object.keys(m.assignments).length;
+  return { cells, filled, percent: cells > 0 ? filled / cells * 100 : 0 };
+}
+
+/**
+ * The number of assignments per role.
+ * @param {Readonly<Record<string, string>>} assignments
+ * @returns {RoleCounts}
+ */
+export function roleCounts(assignments) {
+  const out = { R: 0, A: 0, C: 0, I: 0 };
+  for (const role of Object.values(assignments)) {
+    if (role === 'R' || role === 'A' || role === 'C' || role === 'I') out[role] += 1;
+  }
+  return out;
+}

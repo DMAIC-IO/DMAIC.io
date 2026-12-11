@@ -84,7 +84,7 @@ suite('raci-matrix Model — Schema und Vorgaben', () => {
     assertDeepEqual([...State.schema.invariants.activityIds.fields], ['activities']);
     assertDeepEqual([...State.schema.invariants.stakeholderIds.fields], ['stakeholders']);
     assertDeepEqual([...State.schema.invariants.knownCells.fields], ['assignments', 'activities', 'stakeholders']);
-    assertDeepEqual(Object.keys(State.schema.derived), ['warnings']);
+    assertDeepEqual(Object.keys(State.schema.derived), ['warnings', 'coverage', 'roleCounts']);
   });
   test('Feldarten: Listen von { id, name } ohne trim/nonEmpty, Rollen als map auf R/A/C/I', () => {
     const f = State.schema.fields;
@@ -429,6 +429,23 @@ suite('raci-matrix Model — hasContent', () => {
   });
 });
 
+suite('raci-matrix Model — Ableitungen coverage und roleCounts', () => {
+  const d = (m) => evaluateDerived(m, /** @type {any} */ (undefined), ['coverage', 'roleCounts']);
+  test('Altprojekt: 8 of 12 cells, roles per assignment; not stored', () => {
+    const m = legacy();
+    assertDeepEqual(d(m).coverage, { cells: 12, filled: 8, percent: 8 / 12 * 100 });
+    assertDeepEqual(d(m).roleCounts, { R: 2, A: 4, C: 1, I: 1 });
+    assertDeepEqual(Object.keys(fieldsOf(m)), ['activities', 'stakeholders', 'assignments']);
+  });
+  test('folgen den Kommandos', () => {
+    const m = legacy();
+    m.setRole({ activityId: 'a4', stakeholderId: 's1', role: 'I' });
+    assertDeepEqual(d(m).coverage, { cells: 12, filled: 9, percent: 9 / 12 * 100 });
+    assertDeepEqual(d(m).roleCounts.I, 2);
+    assertDeepEqual(d(new State()).coverage, { cells: 0, filled: 0, percent: 0 });
+  });
+});
+
 suite('raci-matrix Model — Ableitung warnings', () => {
   test('Altprojekt: a2 ohne R, a3 mit zwei A, a4 ohne R und A', () => {
     assertDeepEqual(warnings(legacy()), [
@@ -460,7 +477,7 @@ suite('raci-matrix Model — Lesefläche und Agentenkatalog', () => {
 
   test('read() ohne Parameter: activities, stakeholders, assignments, warnings', () => {
     const out = read(legacy());
-    assertDeepEqual(Object.keys(out), ['activities', 'stakeholders', 'assignments', 'warnings']);
+    assertDeepEqual(Object.keys(out), ['activities', 'stakeholders', 'assignments', 'warnings', 'coverage', 'roleCounts']);
     assertEqual(json(out.activities), json(LEGACY_STATE.activities));
     assertEqual(json(out.stakeholders), json(LEGACY_STATE.stakeholders));
     assertEqual(json(out.assignments), json(LEGACY_STATE.assignments));
