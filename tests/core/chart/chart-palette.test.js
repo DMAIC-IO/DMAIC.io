@@ -9,6 +9,7 @@ import BarChart from '../../../js/core/chart/types/bar.js';
 import MosaicChart from '../../../js/core/chart/types/mosaic.js';
 import ParetoChart from '../../../js/core/chart/types/pareto.js';
 import PieChart from '../../../js/core/chart/types/pie.js';
+import { CHART_COLORS } from '../../../js/core/chart/chart-colors.js';
 
 const DARK_BG = [28, 28, 30];
 
@@ -166,4 +167,48 @@ suite('Shared chart palette — drawing', () => {
       }));
     }
   });
+});
+
+suite('Chart colour sequence (--color-chart-*) in the pie', () => {
+  // Regression and chart suggestion hand the pie `var(--color-chart-N)`.
+  const seq = () => CHART_COLORS.map((color, i) => ({ name: `C${i}`, value: 5, color }));
+  const plain = () => CHART_COLORS.map((_, i) => ({ name: `C${i}`, value: 5 }));
+  const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const THEMES = /** @type {const} */ (['light', 'dark']);
+
+  for (const theme of THEMES) {
+    for (const [what, config] of [['given', seq], ['default', plain]]) {
+      test(`${theme}, ${what} colours: the exported SVG holds resolved colours`, () => {
+        const { svg, first } = inTheme(theme, () => withChart(PieChart, { slices: config() }, (chart) => ({
+          svg: chart.toSVGString(), first: resolveColor(CHART_COLORS[0]),
+        })));
+        assertTrue(svg.includes(`fill="${first}"`), first);
+        assertEqual(svg.match(/.{0,60}var\(.{0,40}/)?.[0] ?? '', '');
+      });
+
+      test(`${theme}, ${what} colours: the label is chosen against the slice colour`, () => {
+        inTheme(theme, () => withChart(PieChart, { slices: config(), showLegend: false }, (chart) => {
+          const labels = [...chart._svg.querySelectorAll('text')];
+          const paths = [...chart._svg.querySelectorAll('path[data-slice]')];
+          assertEqual(labels.length, CHART_COLORS.length);
+          paths.forEach((p, i) => {
+            assertDeepEqual(rgb(p.getAttribute('fill')), rgb(CHART_COLORS[i]));
+            const ratio = contrast(rgb(p.getAttribute('fill')), hexRgb(labels[i].getAttribute('fill')));
+            assertTrue(ratio >= 3, `${i + 1}: ${ratio.toFixed(2)}`);
+          });
+          // Light slices (orange, yellow, pink, …) get the dark label.
+          assertTrue(labels.some((t) => t.getAttribute('fill') !== '#ffffff'), 'every label is white');
+        }));
+      });
+
+      test(`${theme}, ${what} colours: the hovered slice keeps its hue, a shade darker`, () => {
+        inTheme(theme, () => withChart(PieChart, { slices: config() }, (chart) => {
+          chart._hoveredSlice = 1;
+          chart.render();
+          const fill = chart._svg.querySelector('path[data-slice="1"]').getAttribute('fill');
+          assertDeepEqual(rgb(fill), rgb(CHART_COLORS[1]).map((v) => Math.round(v * 0.88)));
+        }));
+      });
+    }
+  }
 });

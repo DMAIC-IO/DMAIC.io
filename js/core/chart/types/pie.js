@@ -20,8 +20,9 @@
 import ChartBase from '../chart-base.js';
 import { h } from '../../dom.js';
 import {
-  svgEl, svgText, resolveColor, formatNum, formatPct, getChartColors, parseRGBA,
+  svgEl, svgText, resolveColor, formatNum, formatPct, parseRGBA,
 } from '../chart-core.js';
+import { CHART_COLORS } from '../chart-colors.js';
 import {
   edSection, edCheckboxRow, edRangeRow, edSelectRow,
   edChartSection, edTitleSection, edInlineInput,
@@ -58,12 +59,14 @@ function arcPath(cx, cy, outerR, innerR, startAngle, endAngle) {
 }
 
 /**
- * Colour of a slice: the shared palette (`--chart-*`) is resolved, because the
- * label colour and the hover shade are computed from it.
- * @param {string} color @returns {string}
+ * Colour of a slice, resolved in the chart's scope: the label colour and the
+ * hover shade are computed from it, and the exported SVG must not hold
+ * `var(--…)`. Covers the shared palette (`--chart-*`) and the chart colour
+ * sequence (`--color-chart-*`) alike.
+ * @param {string} color @param {HTMLElement} host @returns {string}
  */
-function sliceColor(color) {
-  return color.startsWith('var(--chart-') ? resolveColor(color) : color;
+function sliceColor(color, host) {
+  return color.includes('var(') ? resolveColor(color, host) : color;
 }
 
 function darken(rgbaString, amount) {
@@ -118,11 +121,10 @@ export default class PieChart extends ChartBase {
   /* ── Sorted slices ───────────────────────────────────────── */
 
   _getSortedSlices() {
-    const colors = getChartColors();
     const slices = (this.config.slices || []).map((s, i) => ({
       ...s,
       origIdx: i,
-      color: sliceColor(s.color || colors[i % colors.length]),
+      color: sliceColor(s.color || CHART_COLORS[i % CHART_COLORS.length], this.container),
     }));
     if (this.config.sortSlices === 'desc') slices.sort((a, b) => b.value - a.value);
     else if (this.config.sortSlices === 'asc') slices.sort((a, b) => a.value - b.value);
