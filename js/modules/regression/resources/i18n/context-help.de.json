@@ -192,7 +192,7 @@
       "dw": "Durbin-Watson-Statistik Σ(eᵢ − eᵢ₋₁)²/SSE über die Residuen in Datenreihenfolge, zwischen 0 und 4: um 2 keine Autokorrelation, unter 1,5 positive, über 2,5 negative. 0, wenn SSE 0 ist; die Kachel zeigt drei Nachkommastellen.",
       "coefficients": "Die Koeffiziententabelle, eine Zeile je geschätztem Koeffizienten: beim Polynom zuerst Intercept, dann die Terme; bei Exponentiell und Potenz ln(a) und b, bei Logarithmisch Intercept und ln(x) — jeweils die Koeffizienten der Geraden auf der ln-Skala.",
       "excludedTerms": "Die Terme, die aus dem Polynom herausgenommen sind, von Hand oder wegen Vermengung, jeweils als Termname ohne Stufe.",
-      "anova": "Die Varianzanalyse des Modells mit den Zeilen Regression, je Term, Residuen und Gesamt; dieselben Zahlen wie in der ANOVA-Tabelle. Bei Exponentiell, Logarithmisch und Potenz gibt es keine Termzeilen."
+      "anova": "Die Varianzanalyse des Modells mit den Zeilen Regression, je Term, Residuen und Gesamt; dieselben Zahlen wie in der ANOVA-Tabelle. Bei Exponentiell, Logarithmisch und Potenz gibt es eine Termzeile für die Steigung (b bzw. ln(x)) auf der ln-Skala, wie in Minitab."
     },
     "Coefficient": {
       "term": "Der Name des Koeffizienten: Intercept, ein Spaltenname oder ein Quadrat- oder Wechselwirkungsterm. Ein kategorialer Prädiktor bekommt je Stufe eine eigene Zeile, deren Name die Stufe trägt; Ein- und Ausschließen geht über den Termnamen ohne Stufe.",
@@ -206,7 +206,7 @@
     },
     "Anova": {
       "regression": "Die Zeile Regression: die vom Modell erklärte Streuung SSR mit dem F-Test des Gesamtmodells; Freiheitsgrade gleich der Zahl der Koeffizienten, den konstanten Term nicht mitgezählt (bei Polynom und Logarithmisch der Achsenabschnitt, bei Exponentiell und Potenz der Vorfaktor a).",
-      "terms": "Je Term eine eingerückte Zeile. Rechnet das Polynom mit Termblöcken, ist es die Typ-III-Zerlegung je Termblock: die Quadratsumme, die der Block zusätzlich zu allen anderen erklärt, mit dem F-Test des Blocks. Sonst eine Zeile je Koeffizient mit SS = t² · MSE und einem Freiheitsgrad. Bei Exponentiell, Logarithmisch und Potenz leer.",
+      "terms": "Je Term eine eingerückte Zeile. Rechnet das Polynom mit Termblöcken, ist es die Typ-III-Zerlegung je Termblock: die Quadratsumme, die der Block zusätzlich zu allen anderen erklärt, mit dem F-Test des Blocks. Sonst eine Zeile je Koeffizient mit SS = t² · MSE und einem Freiheitsgrad; bei Exponentiell, Logarithmisch und Potenz die eine Zeile der Steigung.",
       "error": "Die Zeile Residuen: die unerklärte Streuung SSE mit n − p Freiheitsgraden und MSE = SSE/(n − p).",
       "total": "Die Zeile Gesamt: die gesamte Streuung SST = Σ(yᵢ − ȳ)² mit n − 1 Freiheitsgraden, die Summe aus Regression und Residuen."
     },

@@ -192,7 +192,7 @@
       "dw": "Durbin-Watson statistic Σ(eᵢ − eᵢ₋₁)²/SSE over the residuals in data order, between 0 and 4: around 2 no autocorrelation, below 1.5 positive, above 2.5 negative. 0 when SSE is 0; the tile shows three decimals.",
       "coefficients": "The coefficient table, one row per estimated coefficient: for the polynomial first Intercept, then the terms; for exponential and power ln(a) and b, for logarithmic Intercept and ln(x) — the coefficients of the straight line on the ln scale.",
       "excludedTerms": "The terms left out of the polynomial, by hand or because of aliasing, each as term name without level.",
-      "anova": "The analysis of variance of the model with the rows Regression, one per term, Residuals and Total; the same numbers as in the ANOVA table. For exponential, logarithmic and power there are no term rows."
+      "anova": "The analysis of variance of the model with the rows Regression, one per term, Residuals and Total; the same numbers as in the ANOVA table. For exponential, logarithmic and power there is one term row for the slope (b or ln(x)) on the ln scale, as in Minitab."
     },
     "Coefficient": {
       "term": "The coefficient name: Intercept, a column name or a square or interaction term. A categorical predictor gets one row per level, whose name carries the level; including and excluding uses the term name without level.",
@@ -206,7 +206,7 @@
     },
     "Anova": {
       "regression": "The Regression row: the variation SSR explained by the model, with the F test of the overall model; degrees of freedom equal to the number of coefficients, not counting the constant term (the intercept for polynomial and logarithmic, the prefactor a for exponential and power).",
-      "terms": "One indented row per term. When the polynomial is fitted with term blocks, this is the Type III decomposition per term block: the sum of squares the block explains in addition to all others, with the F test of the block. Otherwise one row per coefficient with SS = t² · MSE and one degree of freedom. Empty for exponential, logarithmic and power.",
+      "terms": "One indented row per term. When the polynomial is fitted with term blocks, this is the Type III decomposition per term block: the sum of squares the block explains in addition to all others, with the F test of the block. Otherwise one row per coefficient with SS = t² · MSE and one degree of freedom; for exponential, logarithmic and power the single row of the slope.",
       "error": "The Residuals row: the unexplained variation SSE with n − p degrees of freedom and MSE = SSE/(n − p).",
       "total": "The Total row: the total variation SST = Σ(yᵢ − ȳ)² with n − 1 degrees of freedom, the sum of Regression and Residuals."
     },

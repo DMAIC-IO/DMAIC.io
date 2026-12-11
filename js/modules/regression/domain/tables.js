@@ -89,7 +89,7 @@ export function coefficientRows(r, sortByP = false) {
   } else {
     const coefs = new Map(r.coefDetails.map((/** @type {any} */ c) => [c.term, c]));
     const list = (r.allTerms || [...coefs.keys()]).map((/** @type {string} */ term) => ({
-      term, isExcluded: excluded.has(term), isIntercept: term === 'Intercept', coef: coefs.get(term) || null,
+      term, isExcluded: excluded.has(term), isIntercept: term === 'Intercept' || Boolean(coefs.get(term)?.isIntercept), coef: coefs.get(term) || null,
     }));
     if (sortByP && hasDetails) {
       list.sort((/** @type {any} */ a, /** @type {any} */ b) => {

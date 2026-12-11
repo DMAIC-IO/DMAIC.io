@@ -189,7 +189,7 @@ export function histogramConfig(r, t) {
 export function ssItemsOf(r, t) {
   const items = [];
   for (const c of r.coefDetails || []) {
-    if (c.term === 'Intercept') continue;
+    if (c.term === 'Intercept' || c.isIntercept) continue;
     items.push({ label: c.term, ss: c.t != null ? c.t ** 2 * r.MSE : 0 });
   }
   items.push({ label: t('sourceResiduals'), ss: r.SSE });

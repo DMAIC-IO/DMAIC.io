@@ -361,7 +361,7 @@ export function anovaOf(r) {
     }
   } else {
     for (const c of (r.coefDetails || [])) {
-      if (c.term === 'Intercept' || c.t == null) continue;
+      if (c.term === 'Intercept' || c.isIntercept || c.t == null) continue;
       const ss = c.t ** 2 * r.MSE;
       terms.push({ term: c.term, ss, df: 1, ms: ss, f: r.MSE > 0 ? ss / r.MSE : 0, p: c.pval });
     }

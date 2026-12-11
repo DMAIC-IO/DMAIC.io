@@ -1621,15 +1621,18 @@ export function runRegression(xValues, yValues, type, confLevel) {
   // Coefficient inference on the transformed scale; t, p and CI need S > 0.
   const tCrit = dfRes > 0 ? tInv((1 + confLevel) / 2, dfRes) : 0;
   const ses = sxx > 0 ? [Se * Math.sqrt(1 / n + uMean ** 2 / sxx), Se / Math.sqrt(sxx)] : [null, null];
+  // The constant (named 'Intercept' or 'ln(a)') carries `isIntercept`, so
+  // ANOVA, SS items and sorting do not treat it as a term.
   const coefDetails = reg.terms.map((term, j) => {
     const coeff = j === 0 ? b0 : b1;
     const se = ses[j];
+    const base = j === 0 ? { term, isIntercept: true } : { term };
     if (se == null || !(se > 1e-12 * Math.max(1, Math.abs(coeff)))) {
-      return { term, coeff, se, t: null, pval: null, ciLow: null, ciHigh: null };
+      return { ...base, coeff, se, t: null, pval: null, ciLow: null, ciHigh: null };
     }
     const t = coeff / se;
     return {
-      term, coeff, se, t, pval: tPValue(t, dfRes),
+      ...base, coeff, se, t, pval: tPValue(t, dfRes),
       ciLow: coeff - tCrit * se, ciHigh: coeff + tCrit * se,
     };
   });

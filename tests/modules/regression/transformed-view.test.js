@@ -4,10 +4,11 @@
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { runRegression } from '../../../js/engines/regression-engine.js';
-import { bandsUnavailable, scatterConfig, residualsConfig, histogramConfig } from '../../../js/modules/regression/viewmodel/charts.js';
+import { bandsUnavailable, scatterConfig, residualsConfig, histogramConfig, ssItemsOf } from '../../../js/modules/regression/viewmodel/charts.js';
+import { coefficientRows } from '../../../js/modules/regression/domain/tables.js';
 import { scaleNoteKey } from '../../../js/modules/regression/viewmodel/present.js';
 import { State } from '../../../js/modules/regression/domain/model.js';
-import { analyze, activeResultOf } from '../../../js/modules/regression/domain/analyze.js';
+import { analyze, activeResultOf, anovaOf } from '../../../js/modules/regression/domain/analyze.js';
 import { derivedReader } from '../../../js/core/derived.js';
 import { setModelName } from '../../../js/core/model.js';
 import { sheetSource } from '../../helpers/sheet-source.js';
@@ -49,6 +50,18 @@ suite('regression: exp/log/power bands and ln scale in the view', () => {
     const r = runRegression([0.01, 0.5, 1, 2, 3], [1, 2, 3, 4, 4.5], 'logarithmic', 0.95);
     const cfg = scatterConfig(r, { showCI: true, showPI: false, t, lang: 'de' });
     for (const s of cfg.series) assertTrue(s.y.every((v) => Number.isFinite(v)), `finite ${s.name}`);
+  });
+
+  test('ln(a) counts as the intercept: ANOVA and SS items show only the slope', () => {
+    for (const [type, slope] of [['exponential', 'b'], ['power', 'b'], ['logarithmic', 'ln(x)']]) {
+      const r = fit(type);
+      const a = anovaOf(r);
+      assertDeepEqual(a.terms.map((row) => row.term), [slope], `${type} ANOVA terms`);
+      assertTrue(Math.abs(a.terms[0].ss - r.SSR) < 1e-9 * Math.max(1, r.SSR), `${type} slope SS = SSR`);
+      assertDeepEqual(ssItemsOf(r, t).map((it) => it.label), [slope, 'sourceResiduals'], `${type} SS items`);
+      const { rows } = coefficientRows(r, true);
+      assertTrue(rows[0].isIntercept === true, `${type} intercept first when sorted by p`);
+    }
   });
 
   test('scale note key per type', () => {
