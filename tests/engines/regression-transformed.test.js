@@ -5,7 +5,7 @@
  */
 
 import { suite, test, assert, assertAlmostEqual, assertDeepEqual } from '../test-utils.js';
-import { runRegression } from '../../js/engines/regression-engine.js';
+import { runRegression, predictValue, confidenceBand, predictionBand } from '../../js/engines/regression-engine.js';
 
 const X = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const Y = [2.1, 3.0, 4.4, 6.2, 9.5, 13.1, 19.8, 27.5, 41.0, 58.3];
@@ -30,6 +30,25 @@ const REF = {
     S: 0.366528, R2: 0.9053, adjR2: 0.8934, R2pred: 0.7604,
     SSR: 10.2728, SSE: 1.075, F: 76.47,
   },
+};
+
+/** Minitab predictions: [x0, fit, CI low, CI high, PI low, PI high] on the transformed scale. */
+const PRED = {
+  exponential: [
+    [2.5, 1.29250, 1.27167, 1.31334, 1.24241, 1.34260],
+    [5, 2.21955, 2.20493, 2.23418, 2.17170, 2.26741],
+    [12, 4.81530, 4.77965, 4.85094, 4.75745, 4.87314],
+  ],
+  logarithmic: [
+    [2.5, 6.81440, -5.29425, 18.9230, -24.7155, 38.3443],
+    [5, 20.4354, 11.1365, 29.7343, -10.1258, 50.9966],
+    [12, 37.6392, 21.7908, 53.4876, 4.49271, 70.7857],
+  ],
+  power: [
+    [2.5, 1.53900, 1.18745, 1.89055, 0.623589, 2.45441],
+    [5, 2.54925, 2.27928, 2.81923, 1.66197, 3.43654],
+    [12, 3.82524, 3.36511, 4.28537, 2.86290, 4.78758],
+  ],
 };
 
 /** Tolerance of a value Minitab shows with `digits` significant figures. */
@@ -84,6 +103,52 @@ suite('Regression — exp/log/power on the transformed scale (Minitab)', () => {
     assertAlmostEqual(r.residuals.length, 10, 0, 'residuals');
     assertAlmostEqual(r.Se, REF.exponential.S, 1e-6, 'same fit as without the row');
   });
+
+  test('n = 3 gives finite intervals', () => {
+    const r = runRegression([1, 2, 3], [2, 5, 9], 'exponential', 0.95);
+    const p = predictValue(r, 2.5);
+    const ci = confidenceBand(r, 2.5);
+    for (const v of [p.yHat, p.piLow, p.piHigh, ci.lower, ci.upper]) assert(Number.isFinite(v), `finite ${v}`);
+    assert(p.piLow < ci.lower && ci.upper < p.piHigh, 'PI wider than CI');
+  });
+
+  test('band null for x ≤ 0 with ln x', () => {
+    const r = runRegression(X, Y, 'logarithmic', 0.95);
+    for (const x of [0, -1]) {
+      assert(confidenceBand(r, x) === null, `CI at ${x}`);
+      assert(predictionBand(r, x) === null, `PI at ${x}`);
+      const p = predictValue(r, x);
+      assert(p.piLow === null && p.piHigh === null, `prediction PI at ${x}`);
+    }
+  });
+
+  test('exponential CI is asymmetric', () => {
+    const r = runRegression(X, Y, 'exponential', 0.95);
+    const yHat = predictValue(r, 12).yHat;
+    const b = confidenceBand(r, 12);
+    assert(b.upper - yHat > yHat - b.lower, 'wider above');
+  });
+
+  for (const [type, rows] of Object.entries(PRED)) {
+    test(`${type}: CI and PI at x0 like Minitab (transformed scale)`, () => {
+      const r = runRegression(X, Y, type, 0.95);
+      const h = type === 'logarithmic' ? (v) => v : Math.log;
+      // Minitab got ln x0 rounded to 5 decimals: compare relative for ln-x models.
+      const tol = (v) => (type === 'exponential' ? 1e-4 : 1e-3 * Math.max(1, Math.abs(v)));
+      for (const [x0, fit, ciL, ciU, piL, piU] of rows) {
+        const p = predictValue(r, x0);
+        const ci = confidenceBand(r, x0);
+        const pi = predictionBand(r, x0);
+        assertAlmostEqual(h(p.yHat), fit, tol(fit), `${type} fit ${x0}`);
+        assertAlmostEqual(h(ci.lower), ciL, tol(ciL), `${type} CI low ${x0}`);
+        assertAlmostEqual(h(ci.upper), ciU, tol(ciU), `${type} CI high ${x0}`);
+        assertAlmostEqual(h(pi.lower), piL, tol(piL), `${type} PI low ${x0}`);
+        assertAlmostEqual(h(pi.upper), piU, tol(piU), `${type} PI high ${x0}`);
+        assertAlmostEqual(p.piLow, pi.lower, 1e-12, `${type} predictValue = band ${x0}`);
+        assertAlmostEqual(p.piHigh, pi.upper, 1e-12, `${type} predictValue = band ${x0}`);
+      }
+    });
+  }
 
   test('perfect fit keeps t and p null', () => {
     const ys = X.map((x) => 2 * Math.exp(0.5 * x));

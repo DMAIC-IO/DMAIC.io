@@ -1720,36 +1720,61 @@ export function predictMulti(result, xVals) {
 }
 
 /**
- * Predict Y for a single X value (exponential/logarithmic/power — no PI).
+ * Predict Y for a single X value (exponential/logarithmic/power), with the
+ * prediction interval computed on the transformed scale and back-transformed.
  * @param {Object} result — runRegression result
  * @param {number} xVal
  * @returns {{ yHat: number, piLow: number|null, piHigh: number|null }}
  */
 export function predictValue(result, xVal) {
   const yVal = result.reg.predict(xVal);
-  return { yHat: yVal, piLow: null, piHigh: null };
+  const band = _transformedBand(result, xVal, true);
+  return { yHat: yVal, piLow: band ? band.lower : null, piHigh: band ? band.upper : null };
 }
 
 /**
- * Compute confidence band for polynomial regression (single-X only).
- * @param {Object} result — runMultiRegression result with xCount === 1
+ * Compute the confidence band at one X: polynomial in one X, or a single-X
+ * exponential/logarithmic/power result (back-transformed, asymmetric for ln y).
+ * @param {Object} result — runMultiRegression result with xCount === 1, or runRegression result
  * @param {number} xVal
  * @returns {{ upper: number, lower: number }|null}
  */
 export function confidenceBand(result, xVal) {
-  return _polyBand(result, xVal, false);
+  return result.multiX ? _polyBand(result, xVal, false) : _transformedBand(result, xVal, false);
 }
 
 /**
- * Compute prediction band for polynomial regression (single-X only).
+ * Compute the prediction band at one X (see `confidenceBand`).
  * Uses sqrt(1 + hii) — covers the variance of a single new observation,
  * always wider than the confidence band (which uses sqrt(hii)).
- * @param {Object} result — runMultiRegression result with xCount === 1
+ * @param {Object} result — runMultiRegression result with xCount === 1, or runRegression result
  * @param {number} xVal
  * @returns {{ upper: number, lower: number }|null}
  */
 export function predictionBand(result, xVal) {
-  return _polyBand(result, xVal, true);
+  return result.multiX ? _polyBand(result, xVal, true) : _transformedBand(result, xVal, true);
+}
+
+/**
+ * OLS interval on the transformed scale (u = g(x), v = h(y)), limits mapped
+ * back with h⁻¹ — Minitab's fitted line with log transforms does the same.
+ * `null` when x is outside the domain of g or the result has no residual df.
+ * @param {Object} result — runRegression result
+ * @param {number} xVal
+ * @param {boolean} isPrediction
+ * @returns {{ upper: number, lower: number }|null}
+ */
+function _transformedBand(result, xVal, isPrediction) {
+  const reg = result.reg;
+  if (!reg || typeof reg.g !== 'function' || !(result.dfRes >= 1) || !(result.sxx > 0)) return null;
+  const u = reg.g(xVal);
+  if (!Number.isFinite(u)) return null;
+  const b0 = result.coefDetails[0].coeff;
+  const b1 = result.coefDetails[1].coeff;
+  const v = b0 + b1 * u;
+  const tCrit = tInv((1 + result.confLevel) / 2, result.dfRes);
+  const se = result.Se * Math.sqrt((isPrediction ? 1 : 0) + 1 / result.n + (u - result.uMean) ** 2 / result.sxx);
+  return { upper: reg.hInv(v + tCrit * se), lower: reg.hInv(v - tCrit * se) };
 }
 
 function _polyBand(result, xVal, isPrediction) {

@@ -422,12 +422,15 @@ suite('regression: Spalten und Vorhersage', () => {
     assertThrows(() => predictAt(broken, { A: 3 }));
   });
 
-  test('Vorhersage beim Einzelmodell wie predictValue, ohne Intervall', () => {
+  test('single-model prediction equals predictValue, with its prediction interval', () => {
     const m = make(['x1'], 'ey', { regType: 'exponential' });
     const r = activeResultOf(analyze(m, SRC), null);
     const out = predictAt(r, { single: '4,0' });
-    assertAlmostEqual(out.yHat, predictValue(r, 4).yHat, 1e-12);
-    assertEqual(out.piLow, null);
+    const ref = predictValue(r, 4);
+    assertAlmostEqual(out.yHat, ref.yHat, 1e-12);
+    assertAlmostEqual(out.piLow, ref.piLow, 1e-12);
+    assertAlmostEqual(out.piHigh, ref.piHigh, 1e-12);
+    assertTrue(out.piLow < out.yHat && out.yHat < out.piHigh, 'PI around ŷ');
   });
 });
 
