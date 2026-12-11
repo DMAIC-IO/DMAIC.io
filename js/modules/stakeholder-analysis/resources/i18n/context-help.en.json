@@ -30,6 +30,15 @@
     },
     "quadrants": {
       "help": "The priority quadrant of each stakeholder, in the order of the stakeholders. It follows from power and interest (a value of 4 or more counts as high) and is not stored: manage-closely (Manage Closely) for high power and high interest, keep-satisfied (Keep Satisfied) for high power and low interest, keep-informed (Keep Informed) for low power and high interest, monitor (Monitor) for both low."
+    },
+    "quadrantCounts": {
+      "help": "The number of stakeholders per priority quadrant, in the order manage-closely (Manage Closely), keep-satisfied (Keep Satisfied), keep-informed (Keep Informed), monitor (Monitor). It is counted from power and interest and is not stored; the tile shows it as a matrix."
+    },
+    "supportCounts": {
+      "help": "The number of stakeholders per attitude. It is counted from the stakeholder list and is not stored."
+    },
+    "keyCriticIds": {
+      "help": "The identifiers of the critics in the Manage Closely quadrant (high power, high interest, attitude critic), in the order of the stakeholders. They trigger the warning about critics among the key stakeholders; empty when there are none."
     }
   },
   "actions": {
@@ -79,6 +88,12 @@
     "QuadrantEntry": {
       "id": "The identifier of the stakeholder as it appears in the stakeholder list.",
       "quadrant": "The quadrant: manage-closely (Manage Closely), keep-satisfied (Keep Satisfied), keep-informed (Keep Informed) or monitor (Monitor)."
+    },
+    "SupportCounts": {
+      "supporter": "The number of stakeholders with the attitude supporter (Supporter).",
+      "neutral": "The number of stakeholders with the attitude neutral (Neutral).",
+      "critic": "The number of stakeholders with the attitude critic (Critic).",
+      "other": "The number of stakeholders with another attitude, for example from an import; usually 0."
     }
   }
 }

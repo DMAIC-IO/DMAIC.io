@@ -18,7 +18,7 @@ import { requireForm } from '../../../core/validate.js';
 import { uid } from '../../../core/uid.js';
 import { from0, from1_0 } from './migrations.js';
 import {
-  SUPPORT_VALUES, CATEGORY_VALUES, QUAD_ORDER, quadrantOf,
+  SUPPORT_VALUES, CATEGORY_VALUES, QUAD_ORDER, quadrantOf, quadrantCounts, supportCounts, keyCriticIds,
 } from './quadrant.js';
 
 export { SUPPORT_VALUES, CATEGORY_VALUES, QUAD_ORDER };
@@ -53,6 +53,16 @@ function entryOf(m, id) {
  * @typedef {object} QuadrantEntry
  * @property {string} id  id of the stakeholder
  * @property {string} quadrant  manage-closely, keep-satisfied, keep-informed or monitor
+ */
+
+/**
+ * The number of stakeholders per attitude.
+ *
+ * @typedef {object} SupportCounts
+ * @property {number} supporter  stakeholders with attitude supporter
+ * @property {number} neutral  stakeholders with attitude neutral
+ * @property {number} critic  stakeholders with attitude critic
+ * @property {number} other  stakeholders with an attitude outside the three values (import)
  */
 
 export const State = defineModel({
@@ -155,6 +165,34 @@ export const State = defineModel({
      */
     quadrants() {
       return this.stakeholders.map((s) => ({ id: s.id, quadrant: quadrantOf(s) }));
+    },
+    /**
+     * The number of stakeholders per quadrant, keys in priority order
+     * (manage-closely, keep-satisfied, keep-informed, monitor).
+     *
+     * @this {import('./model.types.js').StateModel}
+     * @returns {Record<string, number>}
+     */
+    quadrantCounts() {
+      return quadrantCounts(this.stakeholders);
+    },
+    /**
+     * The number of stakeholders per attitude.
+     *
+     * @this {import('./model.types.js').StateModel}
+     * @returns {SupportCounts}
+     */
+    supportCounts() {
+      return supportCounts(this.stakeholders);
+    },
+    /**
+     * The ids of the critics in "manage closely", in list order.
+     *
+     * @this {import('./model.types.js').StateModel}
+     * @returns {string[]}
+     */
+    keyCriticIds() {
+      return keyCriticIds(this.stakeholders);
     },
   },
   derivedBulk: ['quadrants'],

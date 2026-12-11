@@ -30,6 +30,15 @@
     },
     "quadrants": {
       "help": "Der Vorrangquadrant je Beteiligtem, in der Reihenfolge der Beteiligten. Er folgt aus Einfluss und Interesse (ab 4 gilt ein Wert als hoch) und wird nicht gespeichert: manage-closely (Eng managen) bei hohem Einfluss und hohem Interesse, keep-satisfied (Zufriedenstellen) bei hohem Einfluss und geringem Interesse, keep-informed (Informieren) bei geringem Einfluss und hohem Interesse, monitor (Beobachten) bei beidem gering."
+    },
+    "quadrantCounts": {
+      "help": "Die Zahl der Beteiligten je Vorrangquadrant, in der Rangfolge manage-closely (Eng managen), keep-satisfied (Zufriedenstellen), keep-informed (Informieren), monitor (Beobachten). Sie wird aus Einfluss und Interesse gezählt und nicht gespeichert; die Kachel zeigt sie als Matrix."
+    },
+    "supportCounts": {
+      "help": "Die Zahl der Beteiligten je Haltung. Sie wird aus der Beteiligtenliste gezählt und nicht gespeichert."
+    },
+    "keyCriticIds": {
+      "help": "Die Kennungen der Kritiker im Quadranten Eng managen (hoher Einfluss, hohes Interesse, Haltung critic), in der Reihenfolge der Beteiligten. Sie lösen die Warnung zu Kritikern unter den Schlüsselbeteiligten aus; leer, wenn es keine gibt."
     }
   },
   "actions": {
@@ -79,6 +88,12 @@
     "QuadrantEntry": {
       "id": "Die Kennung des Beteiligten, wie sie in der Beteiligtenliste steht.",
       "quadrant": "Der Quadrant: manage-closely (Eng managen), keep-satisfied (Zufriedenstellen), keep-informed (Informieren) oder monitor (Beobachten)."
+    },
+    "SupportCounts": {
+      "supporter": "Die Zahl der Beteiligten mit der Haltung supporter (Unterstützer).",
+      "neutral": "Die Zahl der Beteiligten mit der Haltung neutral (Neutral).",
+      "critic": "Die Zahl der Beteiligten mit der Haltung critic (Kritiker).",
+      "other": "Die Zahl der Beteiligten mit einer anderen Haltung, etwa aus einem Import; meist 0."
     }
   }
 }

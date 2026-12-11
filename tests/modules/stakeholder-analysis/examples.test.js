@@ -56,6 +56,23 @@ const LEGACY_READ_FLYER = {
   ],
 };
 
+/**
+ * The summaries `read()` carries besides the legacy form (derived
+ * `quadrantCounts`, `supportCounts`, `keyCriticIds`; not stored).
+ */
+const SUMMARY = {
+  pizza: {
+    quadrantCounts: { 'manage-closely': 3, 'keep-satisfied': 1, 'keep-informed': 1, monitor: 2 },
+    supportCounts: { supporter: 3, neutral: 3, critic: 1, other: 0 },
+    keyCriticIds: [],
+  },
+  flyer: {
+    quadrantCounts: { 'manage-closely': 1, 'keep-satisfied': 0, 'keep-informed': 1, monitor: 2 },
+    supportCounts: { supporter: 3, neutral: 1, critic: 0, other: 0 },
+    keyCriticIds: [],
+  },
+};
+
 /** @param {string} relPath */
 async function fetchJson(relPath) {
   const res = await fetch(new URL(BASE + relPath, import.meta.url), { cache: 'no-cache' });
@@ -91,14 +108,14 @@ suite('stakeholder-analysis: Beispiele', () => {
     }
   });
 
-  for (const [name, file, legacy] of [['stakeholders-pizza-lieferung', PIZZA, LEGACY_READ_PIZZA], ['stakeholder-analysis-hubschrauber-flyer', FLYER, LEGACY_READ_FLYER]]) {
-    test(`${name}: ohne _schema, streng ohne Reparatur, read() wie die Altform`, async () => {
+  for (const [name, file, legacy, summary] of [['stakeholders-pizza-lieferung', PIZZA, LEGACY_READ_PIZZA, SUMMARY.pizza], ['stakeholder-analysis-hubschrauber-flyer', FLYER, LEGACY_READ_FLYER, SUMMARY.flyer]]) {
+    test(`${name}: ohne _schema, streng ohne Reparatur, read() wie die Altform plus Zusammenfassungen`, async () => {
       const raw = await fetchJson(file);
       assertEqual(raw._schema, undefined);
       const { m, repairs } = load(raw);
       assertDeepEqual(repairs, []);
       assertDeepEqual(m.stakeholders.map((s) => s.id), legacy.stakeholders.map((s) => s.id));
-      assertEqual(JSON.stringify(plain(read(m, BOTH))), JSON.stringify(legacy));
+      assertEqual(JSON.stringify(plain(read(m, BOTH))), JSON.stringify({ ...legacy, ...summary }));
       const n = legacy.stakeholders.length;
       const desc = plain(read(m));
       assertEqual(desc.stakeholders.rowCount, n);

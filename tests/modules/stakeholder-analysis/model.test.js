@@ -58,7 +58,7 @@ suite('stakeholder-analysis Model — Schema und Vorgaben', () => {
     assertDeepEqual(Object.keys(State.schema.invariants), ['uniqueIds']);
     assertEqual(typeof State.schema.invariants.uniqueIds.repair, 'function');
     assertDeepEqual([...State.schema.invariants.uniqueIds.fields], ['stakeholders']);
-    assertDeepEqual(Object.keys(State.schema.derived), ['quadrants']);
+    assertDeepEqual(Object.keys(State.schema.derived), ['quadrants', 'quadrantCounts', 'supportCounts', 'keyCriticIds']);
     assertDeepEqual([...State.schema.derivedBulk], ['quadrants']);
   });
   test('Feldart: Liste von Objekten mit acht Schlüsseln, Massenfeld, nicht per instance.set', () => {
@@ -266,6 +266,17 @@ suite('stakeholder-analysis Model — hasContent und quadrants', () => {
     assertEqual(quadrants(m)[1].quadrant, 'manage-closely');
     assertEqual(json(quadrants(new State())), json([]));
   });
+  test('quadrantCounts, supportCounts, keyCriticIds: the summaries of the list, following the commands', () => {
+    const m = stored();
+    const d = () => evaluateDerived(m, /** @type {any} */ (undefined), ['quadrantCounts', 'supportCounts', 'keyCriticIds']);
+    assertDeepEqual(d().quadrantCounts, { 'manage-closely': 1, 'keep-satisfied': 1, 'keep-informed': 1, monitor: 0 });
+    assertDeepEqual(d().supportCounts, { supporter: 1, neutral: 0, critic: 1, other: 1 });
+    assertDeepEqual(d().keyCriticIds, []);
+    m.updateStakeholder({ id: 'c', interest: 5 });
+    assertDeepEqual(d().quadrantCounts, { 'manage-closely': 2, 'keep-satisfied': 0, 'keep-informed': 1, monitor: 0 });
+    assertDeepEqual(d().keyCriticIds, ['c']);
+    assertDeepEqual(fieldsOf(m), { stakeholders: plain(m.stakeholders) });
+  });
 });
 
 suite('stakeholder-analysis Model — Lesefläche und Katalog', () => {
@@ -289,7 +300,7 @@ suite('stakeholder-analysis Model — Lesefläche und Katalog', () => {
   test('instance.set: kein Feld; quadrants ist abgeleitet', () => {
     assertDeepEqual(entryOf.settable, []);
     assertDeepEqual(entryOf.invariants, ['uniqueIds']);
-    assertEqual(entryOf.fields.quadrants.derived, true);
+    for (const f of ['quadrants', 'quadrantCounts', 'supportCounts', 'keyCriticIds']) assertEqual(entryOf.fields[f].derived, true, f);
   });
 });
 

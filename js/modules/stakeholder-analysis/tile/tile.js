@@ -4,13 +4,14 @@
  * Zahl der Beteiligten je Quadrant, Verteilung der Haltungen und die
  * Kritiker, die eng zu managen sind. Form: createTile
  * (core/template-tile.js); Einstellungen in settings.js, Markup in
- * resources/tile.html.
+ * resources/tile.html. The counts and critics are the model's derived
+ * `quadrantCounts`, `supportCounts` and `keyCriticIds`.
  */
 
 import { createTile } from '../../../core/template-tile.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
-import { QUAD_ORDER, quadrantCounts, supportCounts, criticalCritics } from '../domain/quadrant.js';
+import { QUAD_ORDER } from '../domain/quadrant.js';
 import { Settings } from './settings.js';
 
 /** Text je Quadrant (unter `modules.stakeholder-analysis`). */
@@ -23,6 +24,12 @@ const QUAD_KEY = {
 
 /** Text je Haltung (unter `modules.stakeholder-analysis`). */
 const SUPPORT_KEY = { supporter: 'supportSupporter', neutral: 'supportNeutral', critic: 'supportCritic' };
+
+/**
+ * A derived value, or `fallback` when it threw (createTile hands a throw over as `{ error }`).
+ * @template T @param {T|{ error: string }|undefined} v @param {T} fallback @returns {T}
+ */
+const orElse = (v, fallback) => (v && !(/** @type {any} */ (v)).error ? /** @type {T} */ (v) : fallback);
 
 export default createTile({
   descriptor,
@@ -41,7 +48,8 @@ export default createTile({
       },
       /** Die vier Zellen der Matrix in Rangfolge, je mit Zahl und Namen. */
       get quadCells() {
-        const counts = quadrantCounts(this.model.stakeholders);
+        /** @type {Record<string, number>} */
+        const counts = orElse(this.quadrantCounts, Object.fromEntries(QUAD_ORDER.map((q) => [q, 0])));
         return QUAD_ORDER.map((q) => ({
           quadrant: q,
           modifier: `dashboard-stakeholder__cell--${q}`,
@@ -51,7 +59,7 @@ export default createTile({
       },
       /** Zahl je Haltung; „Sonstige“ nur, wenn es solche gibt. */
       get support() {
-        const counts = supportCounts(this.model.stakeholders);
+        const counts = orElse(this.supportCounts, { supporter: 0, neutral: 0, critic: 0, other: 0 });
         return Object.keys(counts)
           .filter((k) => k !== 'other' || counts.other > 0)
           .map((k) => ({
@@ -63,7 +71,10 @@ export default createTile({
       /** Die Kritiker in „eng managen“, wenn die Kachel sie zeigt. */
       get critics() {
         if (!this.settings.showCritics) return [];
-        return criticalCritics(this.model.stakeholders).map((s) => ({ name: s.name || '—', role: s.role || null }));
+        const byId = new Map(this.model.stakeholders.map((s) => [s.id, s]));
+        return orElse(this.keyCriticIds, /** @type {string[]} */ ([])).map((id) => byId.get(id))
+          .filter((s) => s !== undefined)
+          .map((s) => ({ name: s.name || '—', role: s.role || null }));
       },
       /** Überschrift der Kritikerliste oder null. */
       get criticsLabel() {
