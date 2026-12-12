@@ -119,7 +119,9 @@ suite('Golden exports v2 (_schema form) — files', () => {
 
   test(`${CURRENT} carries every module's current schema version (regenerate on a bump)`, async () => {
     const doc = JSON.parse(await fetchText(CURRENT));
-    assertEqual(doc.appVersion, VERSION, 'newest golden is the current release');
+    // One golden per form, not per release: a release that keeps the form
+    // (every PATCH) has none of its own, so the newest one may be older.
+    assertTrue(cmp(doc.appVersion, VERSION) <= 0, 'newest golden is not newer than the app');
     for (const { moduleId, saved } of instances(doc)) {
       assertEqual(saved._schema.version, (await modelOf(moduleId)).schema.version, moduleId);
     }

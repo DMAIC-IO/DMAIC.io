@@ -289,7 +289,7 @@ dem ersten Release, das sie schrieb:
 | v2.5.0_schema_project.json | `data-transformation` 1.1, `distribution-fit` `trials`; Worksheet lädt jetzt sein Beispiel | 2.5.1, 2.5.2    |
 | v2.5.3_schema_project.json | Umschlag: `settings.theme` `null` (Systemthema) statt `'light'`            | 2.5.4           |
 | v2.6.0_schema_project.json | `hypothesis-test` 1.1 (Äquivalenz)                                         | —               |
-| v2.7.0_schema_project.json | `resampling` 1.1                                                           | aktueller Stand |
+| v2.7.0_schema_project.json | `resampling` 1.1                                                           | 2.7.1           |
 
 `tests/core/golden-schema-exports.test.js` liest jede Datei über
 `readImportFile` und stellt jede Instanz wie `createModule` wieder her
