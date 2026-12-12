@@ -194,5 +194,9 @@
   "2.7.0": {
     "de": "Module duplizieren, Lektion zur Varianztabelle der Regression",
     "en": "Duplicate modules, lesson on the regression ANOVA table"
+  },
+  "2.7.1": {
+    "de": "Regelkarte zählt Signale beider Teilkarten, Regressionskennzahlen wie in Minitab, Erscheinungsbild nach System",
+    "en": "Control chart counts signals of both subcharts, regression statistics as in Minitab, system appearance"
   }
 }
