@@ -747,7 +747,9 @@ suite('dashboard tiles: spc', () => {
     assertEqual(cfg.baselineEnd, 1);
     host.remove();
     const vm = spcVm({ ...SPC_STATE, baselineCount: 6 }, SPC_SHIFT, { lastN: 5 });
-    assertEqual(vm.violations.value, '1', 'violation count over all points');
+    // Point 7 signals on both charts, point 8 only on the MR chart (MR 3.7 and 4.0 against UCL 0.98).
+    assertEqual(vm.violations.value, '2', 'violation count over all points and both subcharts');
+    assertEqual(vm.violations.sub, 'dashboard.spcOf · modules.control-chart.chartName_mr: 2');
   });
 
   test('xbar-r: the baseline marker counts subgroups', () => {
