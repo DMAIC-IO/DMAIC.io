@@ -123,12 +123,12 @@ export default createTile({
         const n = r?.signals.length ?? 0;
         const second = r ? Object.keys(r.subcharts)[1] : '';
         const inSecond = new Set((r?.violations ?? []).filter((v) => v.subchart === second).map((v) => v.index)).size;
-        const total = ctx.i18n.t('dashboard.spcOf', { total: r?.n ?? 0 });
         return {
           modifier: `dashboard-spc__metric--${n === 0 ? 'ok' : 'bad'}`,
           value: String(n),
           label: ctx.i18n.t('dashboard.spcViolations'),
-          sub: inSecond ? `${total} · ${this.t(`chartName_${second}`)}: ${inSecond}` : total,
+          sub: ctx.i18n.t('dashboard.spcOf', { total: r?.n ?? 0 }),
+          note: inSecond ? `${this.t(`chartName_${second}`)}: ${inSecond}` : '',
         };
       },
       /** Points outside the specification; null without a limit. */

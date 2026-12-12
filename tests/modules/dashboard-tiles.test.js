@@ -682,7 +682,7 @@ suite('dashboard tiles: spc', () => {
     assertEqual(vm.outOfSpec, null, 'no spec: violations only');
     assertEqual(vm.cpk, null);
     assertDeepEqual(vm.violations, { modifier: 'dashboard-spc__metric--ok', value: '0',
-      label: 'dashboard.spcViolations', sub: 'dashboard.spcOf' });
+      label: 'dashboard.spcViolations', sub: 'dashboard.spcOf', note: '' });
     assertEqual(vm.chart.values.length, SPC_VALUES.length);
     assertDeepEqual(vm.chart.violationIndices, []);
     assertEqual(vm.chart.xOffset, 0);
@@ -749,7 +749,7 @@ suite('dashboard tiles: spc', () => {
     const vm = spcVm({ ...SPC_STATE, baselineCount: 6 }, SPC_SHIFT, { lastN: 5 });
     // Point 7 signals on both charts, point 8 only on the MR chart (MR 3.7 and 4.0 against UCL 0.98).
     assertEqual(vm.violations.value, '2', 'violation count over all points and both subcharts');
-    assertEqual(vm.violations.sub, 'dashboard.spcOf · modules.control-chart.chartName_mr: 2');
+    assertEqual(vm.violations.note, 'modules.control-chart.chartName_mr: 2');
   });
 
   test('xbar-r: the baseline marker counts subgroups', () => {

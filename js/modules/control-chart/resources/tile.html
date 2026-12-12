@@ -36,6 +36,9 @@
         <span class="dashboard-spc__metric-value" x-text="violations.value"></span>
         <span class="dashboard-spc__metric-label" data-help-key="modules.control-chart.types.Result.signals" x-text="violations.label"></span>
         <span class="dashboard-spc__metric-sub" x-text="violations.sub"></span>
+        <template x-if="violations.note">
+          <span class="dashboard-spc__metric-sub" x-text="violations.note"></span>
+        </template>
       </div>
       <template x-if="outOfSpec">
         <div class="dashboard-spc__metric" :class="outOfSpec.modifier">

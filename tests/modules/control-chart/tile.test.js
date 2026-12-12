@@ -153,7 +153,7 @@ suite('control-chart Kachel: dieselben Zahlen wie das Modul', () => {
       empty: null, typeLabel: 'I-MR', colName: 'Durchmesser',
       stats: [['CL', '10.0000'], ['UCL', '10.3000'], ['LCL', '9.7000'], ['σ̂', '0.1000']],
       metrics: [
-        ['dashboard-spc__metric--bad', '6', 'dashboard.spcViolations', 'dashboard.spcOf · MR chart: 2'],
+        ['dashboard-spc__metric--bad', '6', 'dashboard.spcViolations', 'dashboard.spcOf'],
         ['dashboard-spc__metric--warn', '1', 'dashboard.spcOutOfSpec', 'dashboard.spcOf'],
         ['dashboard-spc__metric--ok', '1.667', 'Cpk', 'Cp = 1.833'],
       ],
@@ -235,7 +235,8 @@ suite('control-chart tile: figures are the derived result', () => {
       assertEqual(vm.typeLabel, lookup(UI.en, `tile.typeLabel_${result.chartType}`));
       assertDeepEqual(vm.stats.map((s) => s.value), [p.cl, p.ucl, p.lcl, p.sigma].map((v) => v.toFixed(4)));
       assertEqual(vm.violations.value, String(result.signals.length));
-      assertEqual(vm.violations.sub, state === LEGACY ? 'dashboard.spcOf · MR chart: 2' : 'dashboard.spcOf');
+      assertEqual(vm.violations.sub, 'dashboard.spcOf');
+      assertEqual(vm.violations.note, state === LEGACY ? 'MR chart: 2' : '', 'signals of the second subchart are named');
     }
   });
 });
