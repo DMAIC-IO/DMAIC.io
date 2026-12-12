@@ -122,8 +122,8 @@
       "frozen": "True when frozen Phase II limits apply: chart type, subgroup size and column must match the time of freezing, and no stages may be set. The points are then judged against these limits instead of recomputed ones. The Phase II badge shows the same.",
       "subcharts": "The limits per subchart of the chart type: i and mr for I-MR, xbar and r for X̄-R, xbar and s for X̄-S. With stages they hold the limits of the last stage, i.e. the process as it runs now.",
       "capability": "Process capability against USL and LSL, computed from the center line CL and σ̂ of the first subchart, converted to individual values for X̄ charts; with stages from the last stage, with frozen limits from the frozen values. Empty when no specification limit is set or σ̂ = 0. Which figures exist depends on which limits are set.",
-      "violations": "The rule violations of the first subchart (individuals or X̄ chart) under the checked Nelson Rules, once per point and rule, sorted by point. The check of the second subchart only shows in the chart's badge.",
-      "signals": "The points of the first subchart with at least one rule violation, each only once, counted from 0 over the plotted points (subgroups for X̄ charts). The violations tile counts these points, its sub-line gives the number of points. The dashboard tile shows the same number."
+      "violations": "The rule violations of both subcharts under the checked Nelson Rules, once per point, rule and subchart, sorted by point. On the second subchart (MR, R or S chart) only rules 1 to 4 apply.",
+      "signals": "The points with at least one rule violation on either subchart, each only once, counted from 0 over the plotted points (subgroups for X̄ charts). The violations tile counts these points, its sub-line gives the number of points. The dashboard tile shows the same number and names the points of the second subchart separately, because its chart only shows the first."
     },
     "SubchartLimits": {
       "cl": "CL (Center Line) of the subchart: the mean of the baseline points without excluded points, i.e. x̄ on the individuals chart, x̄̄ on the X̄ chart and MR̄, R̄ or S̄ on the dispersion chart. When frozen limits apply (Phase II), CL, UCL, LCL and σ̂ are the values computed at freezing, not those of the current baseline. The CL tile shows the center line of the first subchart, its sub-line σ̂; with several stages the values of the last stage. The dashboard tile shows the same values.",
@@ -138,8 +138,9 @@
       "cpk": "Cpk, the smaller of Cpu and Cpl, with only one limit its value. σ is the within spread: MR̄/d₂ for I-MR, R̄/d₂ for X̄-R, S̄/c₄ for X̄-S (σ̂ of the means times √n); x̄ is the center line of the first subchart, with stages of the last stage; with frozen limits x̄ and σ come from the frozen values. The tile is green (capable) from 1.33, yellow (conditionally capable) from 1.0, red below. The dashboard tile shows the same value."
     },
     "Violation": {
-      "index": "The violating point of the first subchart, counted from 0 over the plotted points: for I-MR the usable numbers without empty cells, for X̄ charts the subgroups.",
-      "ruleId": "The number of the violated Nelson rule, 1 to 8, in the same numbering as the Nelson Rules selection."
+      "index": "The violating point, counted from 0 over the plotted points, the same on both subcharts: for I-MR the usable numbers without empty cells, for X̄ charts the subgroups.",
+      "ruleId": "The number of the violated Nelson rule, 1 to 8, in the same numbering as the Nelson Rules selection.",
+      "subchart": "The subchart on which the point violates the rule: i or mr for I-MR, xbar or r for X̄-R, xbar or s for X̄-S."
     },
     "Annotation": {
       "comment": "Comment / cause for the point, e.g. a tool break on shift 3; empty for none. The point is marked on the chart.",

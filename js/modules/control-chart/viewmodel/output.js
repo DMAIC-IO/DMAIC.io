@@ -67,14 +67,14 @@ export function outputView(ctx) {
       views.set(a, { lang, col, value });
       return value;
     },
-    /** Mit Ergebnis, ohne Verletzung der ersten Teilkarte. */
+    /** Mit Ergebnis, ohne Verletzung auf einer der beiden Teilkarten. */
     get showNoViolations() {
-      return this.hasResult && /** @type {Ok} */ (this.analysis).primaryViolations.length === 0;
+      return this.hasResult && this.violationRows.length === 0;
     },
     /** Die Zeilen der Verletzungsliste; leer ohne Ergebnis. */
     get violationRows() {
       if (!this.hasResult) return [];
-      return violationRowsOf(/** @type {Ok} */ (this.analysis), annotationsOf(this.model), gt);
+      return violationRowsOf(/** @type {Ok} */ (this.analysis), annotationsOf(this.model), this.t, gt);
     },
     /** Es gibt Verletzungen. */
     get showViolations() { return this.violationRows.length > 0; },

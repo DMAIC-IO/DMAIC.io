@@ -2,7 +2,7 @@
  * D.Mike — SPC-Kachel der Regelkarte
  *
  * Eine Kachel je Instanz (`spc:<instanceId>`): Kartentyp und Spalte, CL,
- * Grenzen und σ̂ der ersten Teilkarte, Verletzungen, Werte außerhalb der
+ * Grenzen und σ̂ der ersten Teilkarte, Verletzungen beider Teilkarten, Werte außerhalb der
  * Spezifikation und Cpk sowie eine kompakte Regelkarte (Widget
  * `control-chart`). Form: createTile (core/template-tile.js); Einstellungen
  * in settings.js, Markup in resources/tile.html.
@@ -114,15 +114,21 @@ export default createTile({
       get statSigma() { return stat(this, 'sigma', 'tile.statSigma'); },
       /** Die vier Kennwerte in der Reihenfolge der Kachel. */
       get stats() { return [this.statCL, this.statUCL, this.statLCL, this.statSigma]; },
-      /** Verletzende Punkte (ohne Doppelte). */
+      /**
+       * Violating points of both subcharts, each once. The tile's chart shows
+       * only the first subchart, so signals of the second are named.
+       */
       get violations() {
         const r = resultOfScope(this);
         const n = r?.signals.length ?? 0;
+        const second = r ? Object.keys(r.subcharts)[1] : '';
+        const inSecond = new Set((r?.violations ?? []).filter((v) => v.subchart === second).map((v) => v.index)).size;
+        const total = ctx.i18n.t('dashboard.spcOf', { total: r?.n ?? 0 });
         return {
           modifier: `dashboard-spc__metric--${n === 0 ? 'ok' : 'bad'}`,
           value: String(n),
           label: ctx.i18n.t('dashboard.spcViolations'),
-          sub: ctx.i18n.t('dashboard.spcOf', { total: r?.n ?? 0 }),
+          sub: inSecond ? `${total} · ${this.t(`chartName_${second}`)}: ${inSecond}` : total,
         };
       },
       /** Points outside the specification; null without a limit. */

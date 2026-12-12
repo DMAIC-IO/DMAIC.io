@@ -282,11 +282,11 @@
         },
         {
           "type": "paragraph",
-          "content": "σ ist dabei das σ̂ der jeweiligen Teilkarte. Geprüft wird die Einzelwert- bzw. X̄-Karte mit allen angehakten Regeln; ihre Verletzungen stehen in der Tabelle und in der Kennzahl Verletzungen."
+          "content": "σ ist dabei das σ̂ der jeweiligen Teilkarte. Geprüft werden beide Teilkarten, die Einzelwert- bzw. X̄-Karte mit allen angehakten Regeln. Die Tabelle nennt je Verletzung die Teilkarte; die Kennzahl Verletzungen zählt die Punkte, die auf mindestens einer der beiden Karten auffallen. Stabil ist der Prozess nur, wenn beide Karten ohne Verletzung sind."
         },
         {
           "type": "paragraph",
-          "content": "Auf der MR-, R- und S-Karte gelten nur die Regeln 1–4 (wie in Minitab); ihre Verletzungen zeigt nur das Abzeichen dieser Karte. Die Streuungsgröße ist schief verteilt; Zonen aus (UCL − Mittellinie)/3 hätten dort keine definierte Fehlalarm-Rate."
+          "content": "Auf der MR-, R- und S-Karte gelten nur die Regeln 1–4 (wie in Minitab). Die Streuungsgröße ist schief verteilt; Zonen aus (UCL − Mittellinie)/3 hätten dort keine definierte Fehlalarm-Rate."
         },
         {
           "type": "paragraph",

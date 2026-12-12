@@ -128,7 +128,7 @@
 
 .control-chart__violation-row {
   display: grid;
-  grid-template-columns: 50px 80px 1fr auto;
+  grid-template-columns: 50px 80px 80px 1fr auto;
   gap: var(--spacing-sm);
   padding: var(--spacing-xs) var(--spacing-md);
   border-bottom: var(--border-width) solid var(--color-border-secondary);
@@ -173,6 +173,10 @@
 
 .control-chart__v-idx {
   color: var(--color-text-tertiary);
+}
+
+.control-chart__v-chart {
+  color: var(--color-text-secondary);
 }
 
 .control-chart__v-rule {

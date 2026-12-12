@@ -2662,7 +2662,7 @@ export const AGENT_REGISTRY = {
           },
           "violations": {
             "type": "Violation[]",
-            "help": "Regelverletzungen der ersten Teilkarte",
+            "help": "Regelverletzungen beider Teilkarten",
             "keysOf": "Violation",
             "keys": {
               "index": {
@@ -2672,12 +2672,16 @@ export const AGENT_REGISTRY = {
               "ruleId": {
                 "type": "number",
                 "help": "Nelson-Regel"
+              },
+              "subchart": {
+                "type": "string",
+                "help": "Teilkarte: i, mr, xbar, r oder s"
               }
             }
           },
           "signals": {
             "type": "number[]",
-            "help": "verletzende Punkte ohne Doppelte"
+            "help": "verletzende Punkte beider Teilkarten ohne Doppelte"
           }
         }
       },

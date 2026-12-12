@@ -44,7 +44,7 @@ suite('control-chart: Presenter', () => {
   test('KPI-Leiste Altprojekt I-MR: Texte wie die Altform (en), Dezimalkomma in de', async () => {
     const en = kpiOf(A_IMR, await translator('en'), 'en');
     assertDeepEqual(en, {
-      cl: '10.0000', stageHint: '', sigmaText: 'σ̂ = 0.1000', ucl: '10.300', lcl: '9.700', violations: 5,
+      cl: '10.0000', stageHint: '', sigmaText: 'σ̂ = 0.1000', ucl: '10.300', lcl: '9.700', violations: 6,
       ofText: 'of 30 data points', violationsClass: 'dmike-kpi--bad', cpk: '1.667', cpText: 'Cp = 1.833', cpkClass: 'dmike-kpi--good',
     });
     const de = kpiOf(A_IMR, await translator('de'), 'de');
@@ -141,15 +141,16 @@ suite('control-chart: Presenter', () => {
   });
 
   test('Verletzungsliste: je Paar einmal, nach Punkt, Anmerkung mit ⊘', () => {
-    const rows = violationRowsOf(A_IMR, LEGACY.annotations, gt);
-    assertDeepEqual(rows.map((r) => [r.index, r.ruleId]), [[20, 1], [24, 6], [25, 6], [26, 6], [28, 6]]);
+    const rows = violationRowsOf(A_IMR, LEGACY.annotations, gt, gt);
+    assertDeepEqual(rows.map((r) => [r.index, r.ruleId]), [[20, 1], [20, 1], [21, 1], [24, 6], [25, 6], [26, 6], [28, 6]]);
+    assertDeepEqual(rows.map((r) => r.chart), ['i', 'mr', 'mr', 'i', 'i', 'i', 'i'].map((k) => `chartName_${k}`));
     assertDeepEqual(plain(rows[0]), {
-      index: 20, ruleId: 1, idx: 'common.pointLabel{"n":21}', rule: 'common.ruleLabel{"n":1}', desc: 'common.nelson.1.short',
+      index: 20, ruleId: 1, idx: 'common.pointLabel{"n":21}', chart: 'chartName_i', rule: 'common.ruleLabel{"n":1}', desc: 'common.nelson.1.short',
       hasAnn: true, annText: 'Werkzeugwechsel ⊘', annExcluded: true,
     });
-    assertDeepEqual([rows[4].hasAnn, rows[4].annText, rows[4].annExcluded], [true, 'Messung wiederholt', false]);
-    assertDeepEqual([rows[1].hasAnn, rows[1].annText, rows[1].annExcluded], [false, '', false]);
-    const dup = { ...A_IMR, primaryViolations: [{ index: 3, ruleId: 2 }, { index: 1, ruleId: 5 }, { index: 3, ruleId: 2 }] };
-    assertDeepEqual(violationRowsOf(dup, {}, gt).map((r) => [r.index, r.ruleId]), [[1, 5], [3, 2]]);
+    assertDeepEqual([rows[6].hasAnn, rows[6].annText, rows[6].annExcluded], [true, 'Messung wiederholt', false]);
+    assertDeepEqual([rows[2].hasAnn, rows[2].annText, rows[2].annExcluded], [false, '', false]);
+    const dup = { ...A_IMR, primaryViolations: [{ index: 3, ruleId: 2 }, { index: 1, ruleId: 5 }, { index: 3, ruleId: 2 }], secondaryViolations: [] };
+    assertDeepEqual(violationRowsOf(dup, {}, gt, gt).map((r) => [r.index, r.ruleId]), [[1, 5], [3, 2]]);
   });
 });

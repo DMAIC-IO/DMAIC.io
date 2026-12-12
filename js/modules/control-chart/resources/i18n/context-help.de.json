@@ -122,8 +122,8 @@
       "frozen": "Wahr, wenn eingefrorene Grenzen aus Phase II gelten: dafür müssen Kartentyp, Stichprobengröße und Spalte zum Zeitpunkt des Einfrierens passen, und es dürfen keine Stages gesetzt sein. Dann werden die Punkte an diesen Grenzen gemessen statt an neu gerechneten. Das Abzeichen Phase II zeigt dasselbe.",
       "subcharts": "Die Grenzen je Teilkarte des Kartentyps: i und mr bei I-MR, xbar und r bei X̄-R, xbar und s bei X̄-S. Mit Stages stehen dort die Grenzen der letzten Stage, also des Prozesses, wie er jetzt läuft.",
       "capability": "Die Prozessfähigkeit gegen OSG und USG, gerechnet aus der Mittellinie CL und σ̂ der ersten Teilkarte, bei X̄-Karten auf die Einzelwerte umgerechnet; mit Stages aus der letzten Stage, mit eingefrorenen Grenzen aus den eingefrorenen Werten. Leer, wenn keine Spezifikationsgrenze gesetzt ist oder σ̂ = 0. Welche Kennzahlen es gibt, hängt davon ab, welche Grenzen gesetzt sind.",
-      "violations": "Die Regelverletzungen der ersten Teilkarte (Einzelwert- bzw. X̄-Karte) nach den angehakten Nelson Rules, je Punkt und Regel einmal, nach Punkt sortiert. Die Prüfung der zweiten Teilkarte erscheint nur im Abzeichen der Karte.",
-      "signals": "Die Punkte der ersten Teilkarte mit mindestens einer Regelverletzung, jeder nur einmal, gezählt ab 0 über die gezeichneten Punkte (bei X̄-Karten die Untergruppen). Die Kachel Verletzungen zählt diese Punkte, ihre Unterzeile nennt die Zahl der Punkte. Die Kachel im Dashboard zeigt dieselbe Zahl."
+      "violations": "Die Regelverletzungen beider Teilkarten nach den angehakten Nelson Rules, je Punkt, Regel und Teilkarte einmal, nach Punkt sortiert. Auf der zweiten Teilkarte (MR-, R- bzw. S-Karte) gelten nur die Regeln 1 bis 4.",
+      "signals": "Die Punkte mit mindestens einer Regelverletzung auf einer der beiden Teilkarten, jeder nur einmal, gezählt ab 0 über die gezeichneten Punkte (bei X̄-Karten die Untergruppen). Die Kachel Verletzungen zählt diese Punkte, ihre Unterzeile nennt die Zahl der Punkte. Die Kachel im Dashboard zeigt dieselbe Zahl und nennt die Punkte der zweiten Teilkarte eigens, weil ihr Diagramm nur die erste zeigt."
     },
     "SubchartLimits": {
       "cl": "CL (Mittellinie) der Teilkarte: Mittelwert der Baseline-Punkte ohne ausgeschlossene Punkte, also x̄ bei der Einzelwertkarte, x̄̄ bei der X̄-Karte und MR̄, R̄ oder S̄ bei der Streuungskarte. Gelten eingefrorene Grenzen (Phase II), sind CL, UCL, LCL und σ̂ die beim Einfrieren gerechneten Werte, nicht die der aktuellen Baseline. Die Kachel CL zeigt die Mittellinie der ersten Teilkarte, die Unterzeile σ̂; mit mehreren Stages die Werte der letzten Stage. Die Kachel im Dashboard zeigt dieselben Werte.",
@@ -138,8 +138,9 @@
       "cpk": "Cpk, der kleinere von Cpu und Cpl, mit nur einer Grenze deren Wert. σ ist die Streuung innerhalb: bei I-MR MR̄/d₂, bei X̄-R R̄/d₂, bei X̄-S S̄/c₄ (σ̂ der Mittelwerte mal √n); x̄ ist die Mittellinie der ersten Teilkarte, mit Stages der letzten Stage; mit eingefrorenen Grenzen stammen x̄ und σ aus den eingefrorenen Werten. Die Kachel ist ab 1,33 grün (fähig), ab 1,0 gelb (bedingt fähig), darunter rot. Die Kachel im Dashboard zeigt denselben Wert."
     },
     "Violation": {
-      "index": "Der verletzende Punkt der ersten Teilkarte, gezählt ab 0 über die gezeichneten Punkte: bei I-MR die verwertbaren Zahlen ohne leere Zellen, bei X̄-Karten die Untergruppen.",
-      "ruleId": "Die Nummer der verletzten Nelson-Regel, 1 bis 8, in derselben Nummerierung wie die Auswahl der Nelson Rules."
+      "index": "Der verletzende Punkt, gezählt ab 0 über die gezeichneten Punkte, auf beiden Teilkarten gleich: bei I-MR die verwertbaren Zahlen ohne leere Zellen, bei X̄-Karten die Untergruppen.",
+      "ruleId": "Die Nummer der verletzten Nelson-Regel, 1 bis 8, in derselben Nummerierung wie die Auswahl der Nelson Rules.",
+      "subchart": "Die Teilkarte, auf der der Punkt die Regel verletzt: i oder mr bei I-MR, xbar oder r bei X̄-R, xbar oder s bei X̄-S."
     },
     "Annotation": {
       "comment": "Kommentar / Ursache zum Punkt, etwa ein Werkzeugbruch in Schicht 3; leer für keinen. Der Punkt wird in der Karte markiert.",

@@ -36,8 +36,8 @@ export const MIN_VALUES = 2;
  * @property {boolean} frozen  eingefrorene Grenzen gelten
  * @property {Object<string, SubchartLimits>} subcharts  Grenzen je Teilkarte
  * @property {Capability|null} capability  Prozessfähigkeit
- * @property {Violation[]} violations  Regelverletzungen der ersten Teilkarte
- * @property {number[]} signals  verletzende Punkte ohne Doppelte
+ * @property {Violation[]} violations  Regelverletzungen beider Teilkarten
+ * @property {number[]} signals  verletzende Punkte beider Teilkarten ohne Doppelte
  */
 
 /**
@@ -60,6 +60,7 @@ export const MIN_VALUES = 2;
  * @typedef {object} Violation
  * @property {number} index  Punkt, ab 0
  * @property {number} ruleId  Nelson-Regel
+ * @property {string} subchart  Teilkarte: i, mr, xbar, r oder s
  */
 
 /**
@@ -138,8 +139,9 @@ export const MIN_VALUES = 2;
 /**
  * Was `analyze` liefert: Ergebnis oder Fehlergrund. `ct` ist die
  * Kartendefinition der Engine (Teilkarten-Ids und Achsentexte).
- * @typedef {{ status: 'ok', ct: any, fit: Fit, primaryViolations: Violation[],
- *   secondaryViolations: Violation[], capability: object|null, baselineEnd: number,
+ * @typedef {{ index: number, ruleId: number }} RuleHit  a point violating a rule, within one subchart
+ * @typedef {{ status: 'ok', ct: any, fit: Fit, primaryViolations: RuleHit[],
+ *   secondaryViolations: RuleHit[], capability: object|null, baselineEnd: number,
  *   n: number, stages: number[], frozen: boolean, misaligned: number[] }
  *   | { status: 'error', reason: Reason }} Analysis
  */
@@ -467,9 +469,9 @@ export function analyzeWith(engine, inputs) {
   runs += 1;
   /** @type {Fit} */
   let fit;
-  /** @type {Violation[]} */
+  /** @type {RuleHit[]} */
   let primaryViolations;
-  /** @type {Violation[]} */
+  /** @type {RuleHit[]} */
   let secondaryViolations;
   try {
     const raw = engine(chartTypeId, values, n, baselineEnd, usingStages ? stages : undefined, excluded);
@@ -514,11 +516,11 @@ export function analyzeWith(engine, inputs) {
 /**
  * Je Paar aus Punkt und Regel ein Eintrag, nach Punkt sortiert (gleiche
  * Punkte in Reihenfolge der Prüfung).
- * @param {Violation[]} violations
- * @returns {Violation[]}
+ * @param {RuleHit[]} violations
+ * @returns {RuleHit[]}
  */
 export function uniqueViolations(violations) {
-  /** @type {Violation[]} */
+  /** @type {RuleHit[]} */
   const unique = [];
   const seen = new Set();
   for (const v of violations) {
@@ -526,6 +528,30 @@ export function uniqueViolations(violations) {
     if (!seen.has(k)) { seen.add(k); unique.push({ index: v.index, ruleId: v.ruleId }); }
   }
   return unique.sort((a, b) => a.index - b.index);
+}
+
+/**
+ * The rule violations of both subcharts: one entry per point, rule and
+ * subchart, sorted by point, at the same point the first subchart first. Both
+ * subcharts count their points alike, so an index means the same sample.
+ * @param {Extract<Analysis, { status: 'ok' }>} analysis
+ * @returns {Violation[]}
+ */
+export function allViolations(analysis) {
+  const [first, second] = analysis.ct.subcharts.map((/** @type {{ id: string }} */ s) => s.id);
+  return [
+    ...uniqueViolations(analysis.primaryViolations).map((v) => ({ ...v, subchart: first })),
+    ...uniqueViolations(analysis.secondaryViolations).map((v) => ({ ...v, subchart: second })),
+  ].sort((a, b) => a.index - b.index);
+}
+
+/**
+ * The points violating a rule on at least one subchart, each once, ascending.
+ * @param {Extract<Analysis, { status: 'ok' }>} analysis
+ * @returns {number[]}
+ */
+export function signalsOf(analysis) {
+  return [...new Set(allViolations(analysis).map((v) => v.index))];
 }
 
 /**
@@ -548,7 +574,6 @@ export function resultOf(analysis) {
       lcl: finiteOrNull(lastOf(sc.lcl)), sigma: finiteOrNull(lastOf(sc.sigma)),
     };
   }
-  const violations = uniqueViolations(analysis.primaryViolations);
   const cap = analysis.capability;
   return {
     chartType: ct.id,
@@ -559,15 +584,15 @@ export function resultOf(analysis) {
     frozen: analysis.frozen,
     subcharts,
     capability: cap ? /** @type {Capability} */ (Object.fromEntries(Object.entries(cap).map(([k, v]) => [k, finiteOrNull(v)]))) : null,
-    violations,
-    signals: [...new Set(violations.map((v) => v.index))],
+    violations: allViolations(analysis),
+    signals: signalsOf(analysis),
   };
 }
 
 /**
  * Je Punkt der ersten Teilkarte eine Zeile: je Teilkarte der Punkt und seine
  * Grenzen (`i`, `iCl`, `iUcl`, `iLcl`, `mr`, … bzw. `xbar…`, `r…`/`s…`),
- * dazu `signal`. Genau so viele Zeilen wie Punkte.
+ * dazu `signal` (Verletzung auf einer der beiden Teilkarten). Genau so viele Zeilen wie Punkte.
  * @param {Analysis|null} analysis
  * @returns {Array<Object<string, number|boolean|null>>} leer ohne Ergebnis oder bei Fehler
  */
@@ -583,8 +608,7 @@ export function pointsOf(analysis) {
     cols[`${id}Ucl`] = sc.ucl;
     cols[`${id}Lcl`] = sc.lcl;
   }
-  const signals = [...new Set(uniqueViolations(analysis.primaryViolations).map((v) => v.index))];
-  return zipPoints(cols, { signal: signals }).rows;
+  return zipPoints(cols, { signal: signalsOf(analysis) }).rows;
 }
 
 /**

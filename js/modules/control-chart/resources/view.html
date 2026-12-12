@@ -147,6 +147,7 @@
               <div class="control-chart__violation-row" :data-violation-index="r.index" role="button" tabindex="0"
                 @click="openAnnotation(r)" @keydown="onViolationKey(r, $event)">
                 <span class="control-chart__v-idx" x-text="r.idx"></span>
+                <span class="control-chart__v-chart" x-text="r.chart"></span>
                 <span class="control-chart__v-rule" x-text="r.rule"></span>
                 <span class="control-chart__v-desc" x-text="r.desc"></span>
                 <template x-if="r.hasAnn">

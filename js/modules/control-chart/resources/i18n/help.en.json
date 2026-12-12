@@ -282,11 +282,11 @@
         },
         {
           "type": "paragraph",
-          "content": "σ is the σ̂ of the respective subchart. The individuals or X̄ chart is checked with all checked rules; its violations appear in the table and in the Violations figure."
+          "content": "σ is the σ̂ of the respective subchart. Both subcharts are checked, the individuals or X̄ chart with all selected rules. The table names the subchart of each violation; the Violations figure counts the points that stand out on at least one of the two charts. The process is stable only when neither chart shows a violation."
         },
         {
           "type": "paragraph",
-          "content": "On the MR, R and S chart only rules 1–4 apply (as in Minitab); their violations only show in that chart's badge. The dispersion statistic is skewed, so zones built from (UCL − center line)/3 would have no defined false-alarm rate there."
+          "content": "On the MR, R and S chart only rules 1–4 apply (as in Minitab). The dispersion statistic is skewed, so zones built from (UCL − center line)/3 would have no defined false-alarm rate there."
         },
         {
           "type": "paragraph",

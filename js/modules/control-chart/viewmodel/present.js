@@ -9,11 +9,10 @@
  */
 import { formatNumber } from '../../../core/number-format.js';
 import { annotationsOf } from '../domain/annotations.js';
-import { excludedOf, uniqueViolations } from '../domain/analyze.js';
+import { allViolations, excludedOf, signalsOf } from '../domain/analyze.js';
 
 /** @typedef {import('../domain/analyze.js').Analysis} Analysis */
 /** @typedef {Extract<Analysis, { status: 'ok' }>} Ok */
-/** @typedef {import('../domain/analyze.js').Violation} Violation */
 /** @typedef {import('../domain/analyze.js').LimitValue} LimitValue */
 /** @typedef {(key: string, params?: Record<string, unknown>) => string} Translate */
 
@@ -33,8 +32,8 @@ const idsOf = (a) => a.ct.subcharts.map((/** @type {{ id: string }} */ s) => s.i
 
 /**
  * Die KPI-Leiste: CL der ersten Teilkarte (bei mehreren Stufen die der
- * letzten, mit Zusatz) samt σ̂, UCL und LCL, die Zahl der verletzenden
- * Punkte und, mit Fähigkeit, Cpk samt Cp.
+ * letzten, mit Zusatz) samt σ̂, UCL und LCL, die Zahl der auf
+ * einer der beiden Teilkarten verletzenden Punkte und, mit Fähigkeit, Cpk samt Cp.
  * @param {Ok} a Ergebnis
  * @param {Translate} t
  * @param {string} lang
@@ -43,7 +42,7 @@ const idsOf = (a) => a.ct.subcharts.map((/** @type {{ id: string }} */ s) => s.i
  */
 export function kpiOf(a, t, lang) {
   const p = a.fit.subcharts[idsOf(a)[0]];
-  const count = new Set(a.primaryViolations.map((v) => v.index)).size;
+  const count = signalsOf(a).length;
   const total = p.values.filter((v) => v !== null).length;
   const stages = a.fit.segments?.length ?? 0;
   const cap = /** @type {{ cp?: number|null, cpk?: number|null }|null} */ (a.capability);
@@ -149,6 +148,7 @@ export function chartViewsOf(a, model, col, t, lang) {
  * @property {number} index Punkt, ab 0
  * @property {number} ruleId Nelson-Regel
  * @property {string} idx Beschriftung des Punkts
+ * @property {string} chart Name der Teilkarte
  * @property {string} rule Beschriftung der Regel
  * @property {string} desc Kurztext der Regel
  * @property {boolean} hasAnn der Punkt hat eine Anmerkung
@@ -157,20 +157,22 @@ export function chartViewsOf(a, model, col, t, lang) {
  */
 
 /**
- * Die Verletzungsliste der ersten Teilkarte: je Paar aus Punkt und Regel eine
+ * Die Verletzungsliste beider Teilkarten: je Punkt, Regel und Teilkarte eine
  * Zeile, nach Punkt sortiert, mit der Anmerkung des Punkts.
  * @param {Ok} a
  * @param {Record<string, { comment: string, excluded: boolean }>} annotations
+ * @param {Translate} t
  * @param {Translate} gt globaler Übersetzer (`common.*`)
  * @returns {ViolationRow[]}
  */
-export function violationRowsOf(a, annotations, gt) {
-  return uniqueViolations(a.primaryViolations).map((v) => {
+export function violationRowsOf(a, annotations, t, gt) {
+  return allViolations(a).map((v) => {
     const ann = annotations[v.index];
     return {
       index: v.index,
       ruleId: v.ruleId,
       idx: gt('common.pointLabel', { n: v.index + 1 }),
+      chart: t(`chartName_${v.subchart}`),
       rule: gt('common.ruleLabel', { n: v.ruleId }),
       desc: gt(`common.nelson.${v.ruleId}.short`),
       hasAnn: Boolean(ann),

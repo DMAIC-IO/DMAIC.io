@@ -288,7 +288,7 @@ suite('control-chart: Viewmodel im Browser', () => {
     assertEqual(vm.read({ fields: ['points'] }).points.length, 30);
     // KPI-Leiste: feste Zellen mit festen Ankern, Zahlen mit Dezimalkomma.
     assertEqual(vm.kpi, vm.kpi, 'KPI-Leiste bei gleicher Rechnung neu gebaut');
-    assertDeepEqual(h.qa('.dmike-kpi-value').map(text), ['10,0000', '10,300', '5', '1,667']);
+    assertDeepEqual(h.qa('.dmike-kpi-value').map(text), ['10,0000', '10,300', '6', '1,667']);
     assertDeepEqual(h.qa('.dmike-kpi-label').map(text), [tr('statCL'), 'UCL / LCL', tr('statViolations'), 'Cpk']);
     assertDeepEqual(h.qa('.dmike-kpi-sub').map(text), ['σ̂ = 0,1000', '9,700', 'von 30 Datenpunkten', 'Cp = 1,833']);
     assertDeepEqual(h.qa('.dmike-kpi-label').map((el) => el.getAttribute('data-help-key')), [
@@ -323,14 +323,15 @@ suite('control-chart: Viewmodel im Browser', () => {
     assertDeepEqual([mr.cl, mr.ucl, mr.lcl], [0.1128, 0.3685, 0]);
     assertDeepEqual([mr.usl, mr.lsl], [null, null]);
     // Verletzungsliste mit Anmerkungen.
-    assertEqual(text(h.q('.control-chart__violations-header')), `⚑ ${tr('violationsTitle', { count: 5 })}`);
+    assertEqual(text(h.q('.control-chart__violations-header')), `⚑ ${tr('violationsTitle', { count: 7 })}`);
     const rows = h.qa('.control-chart__violation-row');
-    assertDeepEqual(rows.map((r) => r.getAttribute('data-violation-index')), ['20', '24', '25', '26', '28']);
+    assertDeepEqual(rows.map((r) => r.getAttribute('data-violation-index')), ['20', '20', '21', '24', '25', '26', '28']);
+    assertDeepEqual(rows.map((r) => text(r.querySelector('.control-chart__v-chart'))), ['i', 'mr', 'mr', 'i', 'i', 'i', 'i'].map((k) => tr(`chartName_${k}`)));
     assertEqual(text(rows[0].querySelector('.control-chart__v-ann')), 'Werkzeugwechsel ⊘');
     assertEqual(rows[0].querySelector('.control-chart__v-ann').getAttribute('data-excluded'), '1');
-    assertEqual(text(rows[4].querySelector('.control-chart__v-ann')), 'Messung wiederholt');
-    assertEqual(rows[4].querySelector('.control-chart__v-ann').hasAttribute('data-excluded'), false);
-    assertEqual(text(rows[1].querySelector('.control-chart__v-add')), tr('annotationAdd'));
+    assertEqual(text(rows[6].querySelector('.control-chart__v-ann')), 'Messung wiederholt');
+    assertEqual(rows[6].querySelector('.control-chart__v-ann').hasAttribute('data-excluded'), false);
+    assertEqual(text(rows[2].querySelector('.control-chart__v-add')), tr('annotationAdd'));
     assertEqual(h.q('.control-chart__no-violations'), null);
     // Phase II eingefroren.
     assertEqual(text(h.q('.control-chart__phase2-badge')), tr('phase2_frozen'));
@@ -585,7 +586,7 @@ suite('control-chart: Viewmodel im Browser', () => {
     vm.setAnnotation({ index: 24, comment: '', excluded: false });
     assertEqual(Object.hasOwn(vm.model.annotations, '24'), false);
     // Dialog über die Zeile ohne Anmerkung: leere Startwerte, Fokus auf dem Kommentar, kein Löschknopf.
-    h.qa('.control-chart__violation-row')[1].click();
+    h.qa('.control-chart__violation-row')[3].click();
     await settle();
     assert(h.dialog.open, 'Dialog nicht offen');
     assertEqual(h.dialog.open.opts.title, tr('annotationTitle', { idx: 25 }));
@@ -604,7 +605,7 @@ suite('control-chart: Viewmodel im Browser', () => {
     assertEqual(h.dialog.open, null, 'Dialog nach dem Speichern offen');
     assertDeepEqual(plain(vm.model.annotations[24]), { comment: 'Lauf', excluded: true });
     assertDeepEqual([...h.in('i')[0].config.excludedIndices], [20, 24]);
-    assertEqual(text(h.qa('.control-chart__violation-row')[1].querySelector('.control-chart__v-ann')), 'Lauf ⊘');
+    assertEqual(text(h.qa('.control-chart__violation-row')[3].querySelector('.control-chart__v-ann')), 'Lauf ⊘');
     // Bestehende Anmerkung über Enter: Startwerte aus current, Löschknopf mit allgemeiner Rückfrage.
     h.qa('.control-chart__violation-row')[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     await settle();
@@ -626,7 +627,7 @@ suite('control-chart: Viewmodel im Browser', () => {
     assertEqual(h.dialog.open, null, 'Dialog nach dem Löschen offen');
     assertDeepEqual([...h.in('i')[0].config.excludedIndices], [24]);
     // Unverändert absenden schließt wie Abbrechen.
-    h.qa('.control-chart__violation-row')[1].click();
+    h.qa('.control-chart__violation-row')[3].click();
     await settle();
     const before = plain(vm.model.annotations);
     h.dialog.open.api.confirm();
@@ -760,7 +761,7 @@ suite('control-chart: Viewmodel im Browser', () => {
     const mr = h.in('mr')[0].config;
     assertEqual(mr.title, 'Legacy MR');
     assertEqual(mr.yLabel, 'Gleitende Spannweite');
-    assertDeepEqual(h.qa('.dmike-kpi-value').map(text), ['10,0000', '10,300', '5', '1,667']);
+    assertDeepEqual(h.qa('.dmike-kpi-value').map(text), ['10,0000', '10,300', '6', '1,667']);
     assertEqual(h.live().length, 2);
     const again = await mount(plain(h.states[INST]), { chartEdits: h.chartEdits });
     assertEqual(again.qa('.control-chart__chart-section').length, 2);
