@@ -1,14 +1,15 @@
 <section class="module-container control-plan" x-data="controlPlan">
   <div class="control-plan__import" data-ref="import" x-async-task="importFromFmea">
     <details class="control-plan__pick" data-ref="fmea-pick">
-      <summary class="context-help-anchor--overlay" data-help-key="modules.control-plan.asyncTasks.importFromFmea.help" x-text="t('importFromFmea')"></summary>
+      <summary class="context-help-anchor--overlay" data-help-key="modules.control-plan.actions.importFromFmea.help" x-text="t('importFromFmea')"></summary>
       <ul class="control-plan__pick-list">
         <template x-for="f in fmeaOptions" :key="f.instanceId">
-          <li><button class="btn btn--secondary btn--sm" type="button" data-action="import-fmea" :data-fmea-id="f.instanceId" :data-arg-instance-id="f.instanceId" x-async-task-start x-text="f.label"></button></li>
+          <li><button class="btn btn--secondary btn--sm" type="button" data-action="import-fmea" data-help-key="modules.control-plan.actions.importFromFmea.help" :data-fmea-id="f.instanceId" :data-arg-instance-id="f.instanceId" x-async-task-start x-text="f.label"></button></li>
         </template>
       </ul>
       <p class="control-plan__steps-empty" data-ref="no-fmeas" x-show="!hasFmeas" x-text="t('noFmeas')"></p>
     </details>
+    <button class="btn btn--secondary btn--sm" type="button" data-action="cancel-import" data-help-key="modules.control-plan.actions.importFromFmea.cancel.help" x-async-task-cancel x-text="t('cancelImport')"></button>
     <p class="control-plan__import-note" x-text="t('importHint')"></p>
   </div>
   <p class="control-plan__empty" data-ref="empty" x-show="isEmpty" x-text="t('emptyState')"></p>
@@ -85,11 +86,20 @@
                   <p class="control-plan__steps-empty" x-show="!hasCharts" x-text="t('noCharts')"></p>
                 </details>
               </div>
-              <div class="control-plan__risk" data-ref="risk" x-show="hasRisk(row)">
+              <div class="control-plan__risk" data-ref="risk">
                 <span class="control-plan__steps-title context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.fmea.help" x-text="t('riskTitle')"></span>
                 <span class="control-plan__risk-text" data-ref="risk-text" x-text="riskText(row)"></span>
                 <span class="control-plan__chart-note" data-ref="risk-missing" x-show="riskMissing(row)" x-text="t('riskMissing')"></span>
-                <button class="btn btn--secondary btn--sm" type="button" data-action="unlink-risk" data-help-key="modules.control-plan.actions.linkRisk.help" x-command="linkRisk" :data-arg-row-id="row.id" data-arg-instance-id="" data-arg-risk-id="" x-text="t('unlinkRisk')"></button>
+                <button class="btn btn--secondary btn--sm" type="button" data-action="unlink-risk" data-help-key="modules.control-plan.actions.linkRisk.help" x-show="hasRisk(row)" x-command="linkRisk" :data-arg-row-id="row.id" data-arg-instance-id="" data-arg-risk-id="" x-text="t('unlinkRisk')"></button>
+                <details class="control-plan__pick" data-ref="risk-pick">
+                  <summary class="context-help-anchor--overlay" data-help-key="modules.control-plan.actions.linkRisk.help" x-text="t('linkRisk')"></summary>
+                  <ul class="control-plan__pick-list">
+                    <template x-for="o in riskOptions" :key="o.key">
+                      <li><button class="btn btn--secondary btn--sm" type="button" data-action="link-risk" data-help-key="modules.control-plan.actions.linkRisk.help" :data-risk-id="o.riskId" x-command="linkRisk" :data-arg-row-id="row.id" :data-arg-instance-id="o.instanceId" :data-arg-risk-id="o.riskId" x-text="o.label"></button></li>
+                    </template>
+                  </ul>
+                  <p class="control-plan__steps-empty" x-show="!hasRiskOptions" x-text="t('noRisks')"></p>
+                </details>
               </div>
               <details class="control-plan__log" data-ref="log" x-show="hasLog(row)">
                 <summary class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('signalLog')"></summary>
@@ -152,7 +162,7 @@
     <table class="dmike-table control-plan__log-table">
       <thead>
         <tr>
-          <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('colCharacteristic')"></span></th>
+          <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.characteristic.help" x-text="t('colCharacteristic')"></span></th>
           <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('logPoint')"></span></th>
           <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('logState')"></span></th>
           <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('logRules')"></span></th>

@@ -155,6 +155,13 @@ suite('control-plan: acknowledge a signal', () => {
     unmountAll();
   });
 
+  test('the comment is sent trimmed', async () => {
+    const h = await mount();
+    h.vm().acknowledge(ack('r1', { comment: '  Nozzle cleaned \n' }));
+    assertEqual(h.stacks[0][0][0].args[0].comment, 'Nozzle cleaned');
+    unmountAll();
+  });
+
   test('uses the chart module of the row (attribute chart)', async () => {
     const h = await mount({ rows: [row('r1', 'c2')] });
     h.reads.c2 = { result: {}, signalLog: [entry(2)] };

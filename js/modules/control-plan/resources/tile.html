@@ -14,7 +14,7 @@
     <template x-if="allClear">
       <p class="control-plan-tile__clear" x-text="t('tileAllClear')"></p>
     </template>
-    <ul class="control-plan-tile__list" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help">
+    <ul class="control-plan-tile__list" data-help-key="modules.control-plan.fields.rows.characteristic.help">
       <template x-for="r in names" :key="r.key">
         <li class="control-plan-tile__item"><span class="control-plan-tile__name" x-text="r.name"></span><span class="control-plan-tile__open" x-text="r.text"></span></li>
       </template>

@@ -103,6 +103,22 @@ export function fmeaView(ctx) {
     get fmeaOptions() {
       return this.state.fmeas.map((f) => ({ instanceId: f.instanceId, label: f.title !== '' ? f.title : this.t('fmeaDefaultName') }));
     },
+    /**
+     * Every risk of every FMEA as a pick entry: `FMEA: step / failure mode / cause`.
+     * @returns {Array<{ key: string, instanceId: string, riskId: string, label: string }>}
+     */
+    get riskOptions() {
+      return this.state.fmeaReads.flatMap((read) => {
+        const info = this.state.fmeas.find((f) => f.instanceId === read.instanceId);
+        const name = info && info.title !== '' ? info.title : this.t('fmeaDefaultName');
+        return read.risks.map((r) => ({
+          key: `${read.instanceId}:${r.id}`, instanceId: read.instanceId, riskId: r.id,
+          label: `${name}: ${[r.step, r.failureMode, r.cause].filter((p) => p !== '').join(' / ') || r.id}`,
+        }));
+      });
+    },
+    /** @returns {boolean} there is a risk to link */
+    get hasRiskOptions() { return this.riskOptions.length > 0; },
     /** @param {number} count rows imported @returns {void} tells the user how many rows came in */
     notifyImported(count) {
       ctx.notify(this.t(count === 0 ? 'importNone' : 'importDone', { count }), count === 0 ? 'info' : 'success');

@@ -22,6 +22,7 @@ export default createTile({
   Settings,
   size: { defaultW: 3, defaultH: 8, minW: 2, minH: 5 },
   titlePrefix: 'Control Plan',
+  refreshOn: ['state:saved', 'resize', 'worksheet:dataChanged'],
 
   /** @type {import('./settings.types.js').ControlPlanTileViewFn} */
   view(ctx) {

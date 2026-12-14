@@ -79,5 +79,8 @@
     "rowIds": "Jedes Merkmal hat eine eigene, nicht leere Kennung.",
     "stepIds": "Jeder Reaktionsschritt eines Merkmals hat eine eigene, nicht leere Kennung.",
     "specOrder": "Untere Spezifikationsgrenze, Sollwert und obere Spezifikationsgrenze steigen nicht ab: USG ≤ Sollwert ≤ OSG, soweit gesetzt."
-  }
+  },
+  "linkRisk": "FMEA-Risiko verknüpfen",
+  "noRisks": "Im Projekt gibt es noch kein FMEA-Risiko.",
+  "cancelImport": "Abbrechen"
 }

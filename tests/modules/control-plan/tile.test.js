@@ -2,7 +2,7 @@
  * Control plan tile: number of rows, open signals in total and the rows with
  * open signals by name, read from the linked charts through the source.
  */
-import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
+import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import tile from '../../../js/modules/control-plan/tile/tile.js';
 import { validateSchema, resolveSettings } from '../../../js/pages/dashboard/tile-settings.js';
 
@@ -30,6 +30,11 @@ function vmOf(rows, reads, settings = {}) {
 }
 
 suite('control-plan tile', () => {
+  test('refreshes on worksheet edits, because the signals come from charts that read the worksheet', () => {
+    assertTrue(tile.refreshOn.includes('worksheet:dataChanged'));
+    assertTrue(tile.refreshOn.includes('state:saved'));
+  });
+
   test('without rows the tile is empty', () => {
     assertEqual(vmOf([], {}).empty, true);
   });

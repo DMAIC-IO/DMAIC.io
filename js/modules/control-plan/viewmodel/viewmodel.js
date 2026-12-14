@@ -68,11 +68,16 @@ function planView() {
           text('colMeasuredBy'), text('colChartedBy'), text('colDecisionRule'), text('stepsTitle'),
           text('colRisk'), num('colOpenSignals'),
         ],
-        rows: rows.map((r) => [
-          r.characteristic, kindName(r.kind), r.specialChar, r.lsl, r.target, r.usl,
-          r.method, r.sampleSize, r.frequency, r.measuredBy, r.chartedBy, r.decisionRule, plan(r),
-          this.riskText(r), this.rowView(r).status.state === 'ok' ? this.rowView(r).openCount : null,
-        ]),
+        rows: rows.map((r) => {
+          const view = this.rowView(r);
+          const risk = this.riskView(r);
+          return [
+            r.characteristic, kindName(r.kind), r.specialChar, r.lsl, r.target, r.usl,
+            r.method, r.sampleSize, r.frequency, r.measuredBy, r.chartedBy, r.decisionRule, plan(r),
+            risk.state === 'missing' ? this.t('riskMissing') : risk.text,
+            view.status.state === 'ok' ? view.openCount : null,
+          ];
+        }),
       };
     },
     /**

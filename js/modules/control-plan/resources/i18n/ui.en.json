@@ -79,5 +79,8 @@
     "rowIds": "Every characteristic has its own non-empty identifier.",
     "stepIds": "Every reaction step of a characteristic has its own non-empty identifier.",
     "specOrder": "Lower specification limit, target and upper specification limit do not descend: LSL ≤ target ≤ USL where set."
-  }
+  },
+  "linkRisk": "Link FMEA risk",
+  "noRisks": "There is no FMEA risk in the project yet.",
+  "cancelImport": "Cancel"
 }

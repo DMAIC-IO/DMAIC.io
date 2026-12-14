@@ -49,7 +49,6 @@ function unmountAll() {
   }
 }
 
-
 const row = (id, fmea, chartInstanceId = null) => ({
   id, characteristic: id, kind: '', specialChar: '', lsl: null, target: null, usl: null,
   method: '', sampleSize: '', frequency: '', measuredBy: '', chartedBy: '', decisionRule: '',
@@ -131,12 +130,28 @@ suite('control-plan: FMEA import and risk link', () => {
       ['mode c', 'CC', 'control c', { instanceId: 'f1', riskId: 'c' }],
     ]);
     assertEqual(h.notes.at(-1)[1], 'success');
-    await until(() => h.shown(h.group(rows[0].id).querySelector('[data-ref="risk"]')));
+    await until(() => h.group(rows[0].id).querySelector('[data-ref="risk-text"]').textContent !== '');
     assertEqual(h.group(rows[0].id).querySelector('[data-ref="risk-text"]').textContent, 'step a / mode a / cause a');
     await h.click(pick()[0]);
     await settle();
     assertEqual(h.saved().rows.length, 2, 'linked risks are skipped');
     assertEqual(h.notes.at(-1)[1], 'info');
+    unmountAll();
+  });
+
+  test('the risk pick list links a row to a risk; a later import skips that risk', async () => {
+    const h = await mount({ rows: [row('r1', null)] });
+    const picks = () => [...h.group('r1').querySelectorAll('[data-action="link-risk"]')];
+    assertDeepEqual(picks().map((b) => b.textContent), [
+      'Pizza FMEA: step a / mode a / cause a', 'Pizza FMEA: step b / mode b / cause b', 'Pizza FMEA: step c / mode c / cause c',
+    ]);
+    await h.click(picks()[0]);
+    await until(() => h.saved().rows[0].fmea !== null);
+    assertDeepEqual(h.saved().rows[0].fmea, { instanceId: 'f1', riskId: 'a' });
+    await until(() => h.group('r1').querySelector('[data-ref="risk-text"]').textContent === 'step a / mode a / cause a');
+    await h.click(h.q('[data-ref="fmea-pick"] [data-action="import-fmea"]'));
+    await until(() => h.saved().rows.length === 2);
+    assertDeepEqual(h.saved().rows.map((r) => r.fmea.riskId), ['a', 'c'], 'risk a was linked by hand, only c is new');
     unmountAll();
   });
 
@@ -158,7 +173,8 @@ suite('control-plan: FMEA import and risk link', () => {
     assertEqual(text('r1'), 'step a / mode a / cause a');
     assertTrue(missing('r2'), 'risk gone');
     assertTrue(missing('r3'), 'FMEA gone');
-    assertTrue(!h.shown(h.group('r4').querySelector('[data-ref="risk"]')), 'no link, no risk line');
+    assertEqual(text('r4'), '', 'no link, no risk text');
+    assertTrue(!h.shown(h.group('r4').querySelector('[data-action="unlink-risk"]')), 'nothing to clear');
     assertEqual(h.saved().rows[2].fmea.instanceId, 'gone');
     // deleting the risk in the FMEA turns the live row to "missing"
     h.reads.f1.risks = h.reads.f1.risks.filter((r) => r.id !== 'a');

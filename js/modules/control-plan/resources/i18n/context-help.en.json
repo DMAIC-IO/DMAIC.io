@@ -163,6 +163,10 @@
     "importFromFmea": {
       "params": {
         "command": "The command as an object with instanceId."
+      },
+      "help": "Import from FMEA: choose an FMEA; each risk with a special characteristic (CC/SC) that no row links yet becomes a characteristic linked to the risk. All or nothing.",
+      "cancel": {
+        "help": "Cancels the import from the FMEA; the control plan stays as it was."
       }
     }
   },

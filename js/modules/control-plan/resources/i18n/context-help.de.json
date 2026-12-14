@@ -163,6 +163,10 @@
     "importFromFmea": {
       "params": {
         "command": "Das Kommando als ein Objekt mit instanceId."
+      },
+      "help": "Aus FMEA übernehmen: Wählt eine FMEA; für jedes Risiko mit besonderem Merkmal (CC/SC), das noch keine Zeile verknüpft, entsteht ein Merkmal mit Verknüpfung zum Risiko. Alles oder nichts.",
+      "cancel": {
+        "help": "Bricht das Übernehmen aus der FMEA ab; der Lenkungsplan bleibt, wie er war."
       }
     }
   },
