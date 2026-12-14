@@ -8,9 +8,9 @@
 import { PALETTE, cleanCat } from '../../../core/chart/chart-data-prep.js';
 
 /**
- * @typedef {{ x: object|null, g: object|null }} DatasetRow
+ * @typedef {{ id?: string, x: object|null, g: object|null }} DatasetRow
  * @typedef {{ values: (ref: object) => any[]|null, name: (ref: object) => string|null }} ColumnReader
- * @typedef {{ name: string, values: number[], color: string }} CrossTabGroup
+ * @typedef {{ key?: string, name: string, values: number[], color: string }} CrossTabGroup
  * @typedef {{ categories: string[], groups: CrossTabGroup[] }} CrossTab
  */
 
@@ -19,6 +19,9 @@ import { PALETTE, cleanCat } from '../../../core/chart/chart-data-prep.js';
  * Kategorie und die Farbe aus der gemeinsamen Palette. Leer ohne beide
  * Slots, ohne Werte oder bei einer nicht lesbaren Spalte. Gelesen wird bis
  * zur kürzeren Spalte.
+ *
+ * Stable key: with a row `id` each group carries `key` = `<row id>|<level
+ * value>`. Without an id no key.
  *
  * @param {DatasetRow|undefined} row
  * @param {ColumnReader} read
@@ -59,6 +62,7 @@ export function buildCrossTab(row, read) {
   return {
     categories: xLevels,
     groups: gLevels.map((name, gi) => ({
+      ...(row.id ? { key: `${row.id}|${name}` } : {}),
       name,
       values: xLevels.map((x) => /** @type {number} */ (matrix.get(x)?.get(name))),
       color: PALETTE[gi % PALETTE.length],

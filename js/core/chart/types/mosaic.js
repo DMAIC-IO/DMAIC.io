@@ -173,6 +173,8 @@ export default class MosaicChart extends ChartBase {
         type: 'rect',
         color: g.color || chartColors[i % chartColors.length] || `var(--color-chart-${i + 1})`,
         label: g.name || `Group ${i + 1}`,
+        // A stable group key (row id, `rowId|level` or a role) keeps legend place and eye.
+        ...(g.key != null && { key: `s:${g.key}` }),
       }));
   }
 
