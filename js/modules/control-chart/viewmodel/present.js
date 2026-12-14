@@ -161,7 +161,7 @@ export function chartViewsOf(a, model, col, t, lang) {
 /**
  * Date (in the app locale) and user of an annotation, joined by " · ";
  * empty parts are omitted.
- * @param {{ date?: string, user?: string }|undefined} ann
+ * @param {{ date?: string, user?: string }|null|undefined} ann
  * @param {string} lang
  * @returns {string}
  */
@@ -174,7 +174,7 @@ function annMetaOf(ann, lang) {
  * Die Verletzungsliste beider Teilkarten: je Punkt, Regel und Teilkarte eine
  * Zeile, nach Punkt sortiert, mit der Anmerkung des Punkts.
  * @param {Ok} a
- * @param {Record<string, { comment: string, excluded: boolean }>} annotations
+ * @param {Record<string, { comment: string, excluded: boolean, date?: string, user?: string }>} annotations
  * @param {Translate} t
  * @param {Translate} gt globaler Übersetzer (`common.*`)
  * @param {string} [lang] App-Sprache für das Datum der Anmerkung

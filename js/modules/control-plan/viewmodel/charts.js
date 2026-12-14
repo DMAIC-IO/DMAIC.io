@@ -19,7 +19,13 @@ import { rowStatus, pickSignalLog as pickLog } from '../domain/rows.js';
 import { dateLabel } from '../../../core/local-date.js';
 
 /** The chart modules a row can link. */
-export const CHART_MODULES = Object.freeze(['control-chart', 'attribute-control-chart']);
+export const CHART_MODULES = Object.freeze(/** @type {const} */ (['control-chart', 'attribute-control-chart']));
+
+/**
+ * Type guard: is `id` one of the chart modules the plan can write to?
+ * @param {string} id @returns {id is 'control-chart'|'attribute-control-chart'}
+ */
+const isChartModule = (id) => /** @type {readonly string[]} */ (CHART_MODULES).includes(id);
 
 /** @typedef {import('./state.types.js').UiState['chartReads'][number]} ChartRead */
 /** @typedef {import('../domain/rows.js').SignalLogEntry} SignalLogEntry */
@@ -38,7 +44,7 @@ export function chartsView(ctx) {
   return {
     init() {
       this.reloadCharts();
-      onModules = (e) => { if (!e || CHART_MODULES.includes(/** @type {string} */ (e.moduleId))) this.reloadCharts(); };
+      onModules = (e) => { if (!e || isChartModule(e.moduleId ?? '')) this.reloadCharts(); };
       onData = (path) => {
         const m = typeof path === 'string' ? /^module:([^:]+)$/.exec(path) : null;
         if (m && isChart(m[1])) this.reloadCharts();
@@ -111,7 +117,7 @@ export function chartsView(ctx) {
      * @param {{ index: number, comment: string, date: string, user: string }} args
      */
     sendAnnotate(instanceId, moduleId, args) {
-      if (!ctx.instances) return;
+      if (!ctx.instances || !isChartModule(moduleId)) return;
       const failed = (/** @type {unknown} */ why) => {
         console.warn('[control-plan] acknowledging failed', why);
         ctx.notify(this.t('acknowledgeFailed'), 'error');

@@ -103,6 +103,7 @@
 .attr-cc__v-idx { color: var(--color-text-tertiary); }
 .attr-cc__v-rule { font-weight: var(--font-weight-medium); color: var(--color-error); }
 .attr-cc__v-desc { color: var(--color-text-secondary); }
+
 .attr-cc__v-ann {
   font-style: italic;
   color: var(--color-text-secondary);
@@ -111,10 +112,12 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
 .attr-cc__v-meta {
   color: var(--color-text-tertiary);
   white-space: nowrap;
 }
+
 .attr-cc__v-add {
   color: var(--color-text-tertiary);
   opacity: 0;

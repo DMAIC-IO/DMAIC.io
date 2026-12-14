@@ -67,6 +67,8 @@ export const MIN_VALUES = 2;
  * @typedef {object} Annotation
  * @property {string} comment  Kommentar zum Punkt
  * @property {boolean} excluded  Punkt aus den Grenzen ausgeschlossen
+ * @property {string} date  Datum der Anmerkung (ISO)
+ * @property {string} user  Verfasser der Anmerkung
  */
 
 /**
