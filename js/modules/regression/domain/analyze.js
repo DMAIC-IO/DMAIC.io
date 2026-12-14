@@ -237,7 +237,7 @@ function polynomial(m, xCols, yCol) {
   const poly = {
     spec, blockMap: fit.blockMap, blocks: fit.blocks, fit, hasCategorical,
     type: 'polynomial', degree: m.polyDegree, multiX: true,
-    xCount: predictors.length, xNames, _xNames: [...xNames], _nameY: yName,
+    xCount: predictors.length, xNames, _xNames: [...xNames], _xIds: m.colRefs.map((ref) => ref.columnId), _nameY: yName,
     _termNames: ['Intercept', ...spec.terms.map((/** @type {any} */ t) => t.id)],
     _coefficients: ols.beta, confLevel: m.confLevel,
     R2: fit.diagnostics.R2, adjR2: fit.diagnostics.adjR2, R2pred: fit.diagnostics.R2pred,
