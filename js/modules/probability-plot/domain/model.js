@@ -15,7 +15,7 @@ import { applyEdits } from '../../../core/chart-edits.js';
 import { referenceLineOf } from '../../../core/chart/types/probability-plot.js';
 import probabilityPlotChart from '../../../widgets/probability-plot-chart/schema.js';
 import { buildSeries } from './series.js';
-import { from0 } from './migrations.js';
+import { from0, rowIdsOptional } from './migrations.js';
 
 const opt = { optional: true };
 
@@ -76,8 +76,8 @@ function finiteOrNull(v) {
 }
 
 export const State = defineModel({
-  version: '1.0',
-  migrations: { '0→1.0': from0 },
+  version: '1.1',
+  migrations: { '0→1.0': from0, '1.0→1.1': rowIdsOptional },
   fields: {
     datasets: datasets({
       valueRef: columnRef({ types: ['numeric'], minCount: 2, required: true }),

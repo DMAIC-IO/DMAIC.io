@@ -96,3 +96,13 @@ export function from0(json) {
   out.histogramChart = chart;
   return out;
 }
+
+/**
+ * '2.0→2.1': a dataset row may carry an optional `id`. Identity step: nothing
+ * is written on load, `id` stays absent until a user write assigns it.
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export function rowIdsOptional(json) {
+  return json;
+}

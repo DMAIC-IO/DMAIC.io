@@ -167,3 +167,13 @@ export function from10(json) {
       ? { ...d, errorBars: { mode: 'none' } } : d)),
   };
 }
+
+/**
+ * '1.1→1.2': a dataset row may carry an optional `id`. Identity step: nothing
+ * is written on load, `id` stays absent until a user write assigns it.
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export function rowIdsOptional(json) {
+  return json;
+}

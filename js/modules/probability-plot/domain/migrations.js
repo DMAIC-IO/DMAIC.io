@@ -104,3 +104,13 @@ export function from0(json) {
   if (legacy.length > 0) out.legacySeries = legacy;
   return out;
 }
+
+/**
+ * '1.0→1.1': a dataset row may carry an optional `id`. Identity step: nothing
+ * is written on load, `id` stays absent until a user write assigns it.
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export function rowIdsOptional(json) {
+  return json;
+}

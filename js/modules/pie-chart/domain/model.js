@@ -11,7 +11,7 @@ import { defineModel, text, columnRef, datasets } from '../../../core/model.js';
 import { sourceColumns } from '../../../core/source-columns.js';
 import pieChart from '../../../widgets/pie-chart/schema.js';
 import { buildSlices, sliceStats } from './slices.js';
-import { from0 } from './migrations.js';
+import { from0, rowIdsOptional } from './migrations.js';
 
 /**
  * Summe und Anteile der Segmente.
@@ -29,8 +29,8 @@ import { from0 } from './migrations.js';
  */
 
 export const State = defineModel({
-  version: '1.0',
-  migrations: { '0→1.0': from0 },
+  version: '1.1',
+  migrations: { '0→1.0': from0, '1.0→1.1': rowIdsOptional },
   fields: {
     datasets: datasets({
       value: columnRef({ minCount: 1, required: true }),
