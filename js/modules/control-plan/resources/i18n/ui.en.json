@@ -57,6 +57,7 @@
   "ackUser": "User",
   "ackSave": "Acknowledge",
   "acknowledgeFailed": "The signal could not be acknowledged.",
+  "signalNotOpenAnymore": "The signal is no longer open – the list was updated.",
   "commentRequired": "A comment is required to acknowledge a signal.",
   "notOpenSignal": "Point {point} is not an open signal of this characteristic.",
   "importFromFmea": "Import from FMEA",

@@ -221,6 +221,15 @@ suite('control-plan: live link to the charts', () => {
     unmountAll();
   });
 
+  test('worksheet:dataChanged reads the charts again; destroy unsubscribes', async () => {
+    const h = await mount();
+    h.reads.c1.signalLog = [entry(1), entry(2), entry(3), entry(4)];
+    h.context.eventBus.emit('worksheet:dataChanged', { instanceId: 'w1' });
+    await until(() => h.badge('r1').textContent === 'openSignals:4');
+    assertEqual(h.badge('r1').textContent, 'openSignals:4');
+    unmountAll();
+  });
+
   test('pick list: links a chart, clears the link, lists all charts', async () => {
     const h = await mount({ rows: [row('r1', null)] });
     const picks = () => h.group('r1').querySelectorAll('[data-action="link-chart"]');

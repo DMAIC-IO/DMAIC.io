@@ -187,5 +187,28 @@
         "help": "Wie viele Merkmale mit offenen Signalen die Kachel höchstens namentlich nennt, von 1 bis 10."
       }
     }
+  },
+  "state": {
+    "logSummary": {
+      "help": "Das Signalprotokoll der verknüpften Regelkarte: eine Zeile je Punkt mit Signal; offene Signale stehen zuerst, danach die quittierten, neueste zuerst."
+    },
+    "logPoint": {
+      "help": "Die laufende Nummer des Punktes in der Regelkarte, der eine Regel verletzt."
+    },
+    "logState": {
+      "help": "Offen, solange der Punkt keinen Kommentar trägt; quittiert, sobald ein Kommentar gespeichert ist."
+    },
+    "logRules": {
+      "help": "Die Nummern der Regeln, die der Punkt verletzt."
+    },
+    "logDate": {
+      "help": "Das Datum der Quittierung; leer bei offenen Signalen."
+    },
+    "logUser": {
+      "help": "Wer das Signal quittiert hat; leer bei offenen Signalen."
+    },
+    "logComment": {
+      "help": "Die Anmerkung zum Punkt – was getan wurde. Sie steht in der Regelkarte und wird beim Quittieren dort gespeichert."
+    }
   }
 }

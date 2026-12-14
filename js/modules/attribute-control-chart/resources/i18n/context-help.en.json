@@ -41,7 +41,7 @@
       "help": "The annotations of the points of the charted column pair (defects column and, for p and u, sample size column), counted from 0 over the usable points, each entry with comment, date, user and excluded (always false: attribute charts do not exclude points). They are written only through the annotation commands. The annotations of other column pairs are under pairAnnotations; they rest there and apply again once their columns are charted."
     },
     "annotationPair": {
-      "help": "The pair of columns (defectsRef and sizeRef) that the annotations under annotations belong to; empty as long as there are none. The sample size column only counts for the p and u charts. While another pair is charted they do not apply but stay stored."
+      "help": "The pair of columns (defectsRef and sizeRef) that the annotations under annotations belong to; empty until the first annotation. The sample size column only counts for the p and u charts. While another pair is charted they do not apply but stay stored."
     },
     "pairAnnotations": {
       "help": "The annotations of further column pairs: per entry defectsRef, sizeRef and its annotations in the same form as annotations. Only those of the charted pair apply. They are written only through the annotation commands."

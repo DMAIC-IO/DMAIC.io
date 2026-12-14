@@ -17,7 +17,8 @@
  */
 import { createModule } from '../../../core/template-module.js';
 import { command, number, text, boolean, date, setFields } from '../../../core/model.js';
-import { mergeAnnotation, todayIso, userNameOf } from '../../../core/point-annotations.js';
+import { mergeAnnotation, userNameOf } from '../../../core/point-annotations.js';
+import { todayISO } from '../../../core/local-date.js';
 import { requireIndex } from '../../../core/validate.js';
 import { sourceColumns } from '../../../core/source-columns.js';
 import descriptor from '../module.js';
@@ -106,7 +107,7 @@ export default createModule({
         return {
           comment: ann?.comment ?? '',
           excluded: Boolean(ann?.excluded),
-          date: ann ? (ann.date ?? '') : todayIso(),
+          date: ann ? (ann.date ?? '') : todayISO(),
           user: ann ? (ann.user ?? '') : userNameOf(this._ui?.services?.stateManager),
         };
       },

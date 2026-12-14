@@ -41,7 +41,7 @@
       "help": "Die Anmerkungen der Punkte des gezeichneten Spaltenpaars (Defektspalte und, bei p und u, Stichprobenspalte), gezählt ab 0 über die verwertbaren Punkte, jeder Eintrag mit comment, date, user und excluded (immer false: Attributkarten schließen keine Punkte aus). Geschrieben werden sie nur über die Kommandos für Anmerkungen. Die Anmerkungen anderer Spaltenpaare stehen unter pairAnnotations; sie ruhen dort und gelten wieder, sobald ihre Spalten gezeichnet werden."
     },
     "annotationPair": {
-      "help": "Das Spaltenpaar (defectsRef und sizeRef), zu dem die Anmerkungen unter annotations gehören; leer, solange es keine gibt. Die Stichprobenspalte zählt nur bei den Karten p und u. Solange ein anderes Paar gezeichnet wird, gelten sie nicht, bleiben aber gespeichert."
+      "help": "Das Spaltenpaar (defectsRef und sizeRef), zu dem die Anmerkungen unter annotations gehören; leer bis zur ersten Anmerkung. Die Stichprobenspalte zählt nur bei den Karten p und u. Solange ein anderes Paar gezeichnet wird, gelten sie nicht, bleiben aber gespeichert."
     },
     "pairAnnotations": {
       "help": "Die Anmerkungen weiterer Spaltenpaare: je Eintrag defectsRef, sizeRef und seine Anmerkungen in der Form von annotations. Es gelten nur die des gezeichneten Paars. Geschrieben werden sie nur über die Kommandos für Anmerkungen."

@@ -10,7 +10,8 @@
 import { createModule } from '../../../core/template-module.js';
 import { command, idOf, number, text, date } from '../../../core/model.js';
 import { asyncTask } from '../../../core/async-task.js';
-import { todayIso, userNameOf } from '../../../core/point-annotations.js';
+import { userNameOf } from '../../../core/point-annotations.js';
+import { todayISO } from '../../../core/local-date.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { beforeLoadExample } from './example.js';
@@ -128,7 +129,7 @@ export default createModule({
         user: text({ optional: true }),
       },
       current() {
-        return { comment: '', date: todayIso(), user: userNameOf(this._ui?.services?.stateManager) };
+        return { comment: '', date: todayISO(), user: userNameOf(this._ui?.services?.stateManager) };
       },
       run({ rowId, index, comment, date: day, user }) {
         const row = this.model.rows.find((/** @type {Row} */ r) => r.id === rowId);

@@ -11,7 +11,7 @@
  * gelöscht“ und das Altprojekt mit der Übernahme alter chartEdits je
  * Teilkarte.
  */
-import { todayIso } from '../../js/core/point-annotations.js';
+import { todayISO } from '../../js/core/local-date.js';
 import { suite, test, assert, assertEqual, assertTrue, assertDeepEqual, assertDeepClose } from '../test-utils.js';
 import Alpine from '../../vendor/alpinejs/csp.js';
 import mod from '../../js/modules/control-chart/viewmodel/viewmodel.js';
@@ -576,7 +576,7 @@ suite('control-chart: Viewmodel im Browser', () => {
     const h = await mount(State.fromJSON(LEGACY(), { repair: true }).toJSON(), { userName: ' Anna ' });
     const vm = h.vm();
     // (b) new point, prefilled date/user, no comment and no exclusion: no entry
-    vm.setAnnotation({ index: 24, comment: '', excluded: false, date: todayIso(), user: 'Anna' });
+    vm.setAnnotation({ index: 24, comment: '', excluded: false, date: todayISO(), user: 'Anna' });
     assertEqual(Object.hasOwn(vm.model.annotations, '24'), false);
     // (c) explicit date and user are stored
     vm.setAnnotation({ index: 24, comment: 'x', excluded: false, date: '2026-01-02', user: 'Bo' });
@@ -593,7 +593,7 @@ suite('control-chart: Viewmodel im Browser', () => {
     const vm = h.vm();
     h.qa('.control-chart__violation-row')[3].click();
     await settle();
-    assertEqual(h.dialog.open.body.querySelector('[data-ref="ann-date"]').value, todayIso());
+    assertEqual(h.dialog.open.body.querySelector('[data-ref="ann-date"]').value, todayISO());
     assertEqual(h.dialog.open.body.querySelector('[data-ref="ann-user"]').value, 'Anna');
     h.dialog.open.api.cancel?.();
     await settle();
@@ -636,7 +636,7 @@ suite('control-chart: Viewmodel im Browser', () => {
     h.dialog.open.api.confirm();
     await settle();
     assertEqual(h.dialog.open, null, 'Dialog nach dem Speichern offen');
-    assertDeepEqual(plain(vm.model.annotations[24]), { comment: 'Lauf', excluded: true, date: todayIso(), user: '' });
+    assertDeepEqual(plain(vm.model.annotations[24]), { comment: 'Lauf', excluded: true, date: todayISO(), user: '' });
     assertDeepEqual([...h.in('i')[0].config.excludedIndices], [20, 24]);
     assertEqual(text(h.qa('.control-chart__violation-row')[3].querySelector('.control-chart__v-ann')), 'Lauf ⊘');
     // Bestehende Anmerkung über Enter: Startwerte aus current, Löschknopf mit allgemeiner Rückfrage.

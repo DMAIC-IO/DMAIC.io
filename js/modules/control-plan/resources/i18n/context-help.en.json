@@ -187,5 +187,28 @@
         "help": "How many characteristics with open signals the tile names at most, 1 to 10."
       }
     }
+  },
+  "state": {
+    "logSummary": {
+      "help": "The signal log of the linked control chart: one line per signalling point; open signals first, then the acknowledged ones, newest first."
+    },
+    "logPoint": {
+      "help": "The running number of the point in the control chart that violates a rule."
+    },
+    "logState": {
+      "help": "Open as long as the point carries no comment; acknowledged once a comment is stored."
+    },
+    "logRules": {
+      "help": "The numbers of the rules the point violates."
+    },
+    "logDate": {
+      "help": "The date of the acknowledgement; empty for open signals."
+    },
+    "logUser": {
+      "help": "Who acknowledged the signal; empty for open signals."
+    },
+    "logComment": {
+      "help": "The note on the point – what was done. It lives in the control chart and is stored there when acknowledging."
+    }
   }
 }

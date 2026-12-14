@@ -57,6 +57,7 @@
   "ackUser": "Bearbeiter",
   "ackSave": "Quittieren",
   "acknowledgeFailed": "Das Signal ließ sich nicht quittieren.",
+  "signalNotOpenAnymore": "Das Signal ist nicht mehr offen – die Liste wurde aktualisiert.",
   "commentRequired": "Ein Kommentar ist nötig, um ein Signal zu quittieren.",
   "notOpenSignal": "Punkt {point} ist kein offenes Signal dieses Merkmals.",
   "importFromFmea": "Aus FMEA übernehmen",

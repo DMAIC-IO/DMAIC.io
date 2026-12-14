@@ -12,7 +12,7 @@ import { installWorksheetRevisions } from '../../js/core/worksheet-data.js';
 import { registerWidgetDirective } from '../../js/core/widget-directive.js';
 import { WIDGETS } from '../../js/widgets/registry.js';
 import { checkValue } from '../../js/core/model.js';
-import { todayIso } from '../../js/core/point-annotations.js';
+import { todayISO } from '../../js/core/local-date.js';
 import controlChart from '../../js/widgets/control-chart/schema.js';
 import { WIDGET_I18N } from '../widget-i18n.js';
 import { withStoredWorksheetReader } from '../helpers/worksheet-reader.js';
@@ -194,7 +194,7 @@ suite('attribute-control-chart: Viewmodel im Browser', () => {
     let err = null;
     try { v.setAnnotation({ index: 10, comment: 'x' }); } catch (e) { err = e; }
     assertEqual(err?.param, 'index');
-    v.setAnnotation({ index: 9, comment: '', date: todayIso(), user: 'Anna' });
+    v.setAnnotation({ index: 9, comment: '', date: todayISO(), user: 'Anna' });
     assertEqual(Object.hasOwn(v.model.annotations, '9'), false);
     v.setAnnotation({ index: 9, comment: 'Charge gesperrt', date: '2026-01-02', user: 'Bo' });
     assertDeepEqual(JSON.parse(JSON.stringify(v.model.annotations[9])), { comment: 'Charge gesperrt', excluded: false, date: '2026-01-02', user: 'Bo' });

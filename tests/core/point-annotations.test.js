@@ -3,7 +3,7 @@
  */
 import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../test-utils.js';
 import {
-  annotationEntry, mergeAnnotation, isAcknowledged, signalLogOf, todayIso, userNameOf,
+  annotationEntry, mergeAnnotation, isAcknowledged, signalLogOf, userNameOf,
 } from '../../js/core/point-annotations.js';
 
 suite('point-annotations', () => {
@@ -48,9 +48,6 @@ suite('point-annotations', () => {
     assertTrue(!(log[1].acknowledged));
     assertEqual(log[1].comment, '');
     assertEqual(log[1].user, '');
-  });
-  test('todayIso formats the local date', () => {
-    assertEqual(todayIso(new Date(2026, 0, 5)), '2026-01-05');
   });
   test('userNameOf trims and defaults to empty', () => {
     assertEqual(userNameOf({ get: () => '  Anna ' }), 'Anna');

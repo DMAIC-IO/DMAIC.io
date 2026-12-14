@@ -146,6 +146,7 @@ suite('control-plan: acknowledge a signal', () => {
   test('sends one annotate stack to the chart, quiet, exactly this shape', async () => {
     const h = await mount();
     h.vm().acknowledge(ack('r1'));
+    await until(() => h.stacks.length > 0);
     assertEqual(h.stacks.length, 1);
     assertDeepEqual(h.stacks[0][0], [{
       op: 'instance.call', module: 'control-chart', instance: 'c1', method: 'annotate',
@@ -158,6 +159,7 @@ suite('control-plan: acknowledge a signal', () => {
   test('the comment is sent trimmed', async () => {
     const h = await mount();
     h.vm().acknowledge(ack('r1', { comment: '  Nozzle cleaned \n' }));
+    await until(() => h.stacks.length > 0);
     assertEqual(h.stacks[0][0][0].args[0].comment, 'Nozzle cleaned');
     unmountAll();
   });
@@ -168,6 +170,7 @@ suite('control-plan: acknowledge a signal', () => {
     h.context.eventBus.emit('data:changed', 'module:c2');
     await until(() => h.vm().rowView(h.vm().model.rows[0]).openCount === 1);
     h.vm().acknowledge(ack('r1'));
+    await until(() => h.stacks.length > 0);
     assertEqual(h.stacks[0][0][0].module, 'attribute-control-chart');
     assertEqual(h.stacks[0][0][0].instance, 'c2');
     unmountAll();
@@ -176,6 +179,7 @@ suite('control-plan: acknowledge a signal', () => {
   test('empty user and date are sent as empty strings; excluded is never sent', async () => {
     const h = await mount();
     h.vm().acknowledge(ack('r1', { date: '', user: '' }));
+    await until(() => h.stacks.length > 0);
     const args = h.stacks[0][0][0].args[0];
     assertEqual(args.date, '');
     assertEqual(args.user, '');
@@ -226,6 +230,17 @@ suite('control-plan: acknowledge a signal', () => {
     } finally {
       console.warn = warn;
     }
+    unmountAll();
+  });
+
+  test('re-reads the chart first: a point that is no longer open sends nothing and reports it', async () => {
+    const h = await mount();
+    h.reads.c1.signalLog = [entry(7)]; // index 2 vanished since the plan last read
+    h.vm().acknowledge(ack('r1')); // the plan's list is stale and still accepts it
+    await until(() => h.notes.length > 0);
+    assertDeepEqual(h.notes[0], ['signalNotOpenAnymore', 'error']);
+    assertEqual(h.stacks.length, 0);
+    await until(() => h.badge('r1').textContent === 'openSignals:1');
     unmountAll();
   });
 

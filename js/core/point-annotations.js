@@ -68,16 +68,6 @@ export function signalLogOf(violations, annotations, pointCount) {
 }
 
 /**
- * Local calendar date as ISO string.
- * @param {Date} [now]
- * @returns {string} 'YYYY-MM-DD'
- */
-export function todayIso(now = new Date()) {
-  const p = (n) => String(n).padStart(2, '0');
-  return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
-}
-
-/**
  * The user name from the settings.
  * @param {{get:(path:string)=>*}|null|undefined} stateManager
  * @returns {string} trimmed name, '' when unset

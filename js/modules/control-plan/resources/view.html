@@ -102,16 +102,16 @@
                 </details>
               </div>
               <details class="control-plan__log" data-ref="log" x-show="hasLog(row)">
-                <summary class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('signalLog')"></summary>
+                <summary class="context-help-anchor--overlay" data-help-key="modules.control-plan.state.logSummary.help" x-text="t('signalLog')"></summary>
                 <table class="dmike-table control-plan__log-table">
                   <thead>
                     <tr>
-                      <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('logPoint')"></span></th>
-                      <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('logState')"></span></th>
-                      <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('logRules')"></span></th>
-                      <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('logDate')"></span></th>
-                      <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('logUser')"></span></th>
-                      <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('logComment')"></span></th>
+                      <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.state.logPoint.help" x-text="t('logPoint')"></span></th>
+                      <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.state.logState.help" x-text="t('logState')"></span></th>
+                      <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.state.logRules.help" x-text="t('logRules')"></span></th>
+                      <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.state.logDate.help" x-text="t('logDate')"></span></th>
+                      <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.state.logUser.help" x-text="t('logUser')"></span></th>
+                      <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.state.logComment.help" x-text="t('logComment')"></span></th>
                       <th></th>
                     </tr>
                   </thead>
@@ -144,7 +144,7 @@
                       <input type="text" class="field field--sm field--ghost control-plan__step-text" data-field="stepText" data-help-key="" :aria-label="t('stepText')" :placeholder="t('stepTextPlaceholder')" x-model="step.text">
                       <input type="text" class="field field--sm field--ghost control-plan__step-responsible" data-field="stepResponsible" data-help-key="" :aria-label="t('stepResponsible')" :placeholder="t('stepResponsiblePlaceholder')" x-model="step.responsible">
                       <button class="btn btn--icon-sm" type="button" data-action="step-up" data-help-key="modules.control-plan.actions.moveStep.help" :title="t('moveUp')" :aria-label="t('moveUp')" :disabled="isFirst(si)" x-command="moveStep" :data-arg-row-id="row.id" :data-arg-step-id="step.id" :data-arg-to="upIndex(si)"><span class="icon icon--sm" data-icon="nav.arrow-up" aria-hidden="true"></span></button>
-                      <button class="btn btn--icon-sm" type="button" data-action="step-down" data-help-key="" :title="t('moveDown')" :aria-label="t('moveDown')" :disabled="isLast(row, si)" x-command="moveStep" :data-arg-row-id="row.id" :data-arg-step-id="step.id" :data-arg-to="downIndex(si)"><span class="icon icon--sm" data-icon="nav.arrow-down" aria-hidden="true"></span></button>
+                      <button class="btn btn--icon-sm" type="button" data-action="step-down" data-help-key="modules.control-plan.actions.moveStep.help" :title="t('moveDown')" :aria-label="t('moveDown')" :disabled="isLast(row, si)" x-command="moveStep" :data-arg-row-id="row.id" :data-arg-step-id="step.id" :data-arg-to="downIndex(si)"><span class="icon icon--sm" data-icon="nav.arrow-down" aria-hidden="true"></span></button>
                       <button class="dmike-del-btn" type="button" data-action="delete-step" data-help-key="modules.control-plan.actions.removeStep.help" :title="t('deleteStep')" :aria-label="t('deleteStep')" x-command="removeStep" :data-arg-row-id="row.id" :data-arg-step-id="step.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
                     </li>
                   </template>
@@ -163,12 +163,12 @@
       <thead>
         <tr>
           <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.characteristic.help" x-text="t('colCharacteristic')"></span></th>
-          <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('logPoint')"></span></th>
-          <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('logState')"></span></th>
-          <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('logRules')"></span></th>
-          <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('logDate')"></span></th>
-          <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('logUser')"></span></th>
-          <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('logComment')"></span></th>
+          <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.state.logPoint.help" x-text="t('logPoint')"></span></th>
+          <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.state.logState.help" x-text="t('logState')"></span></th>
+          <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.state.logRules.help" x-text="t('logRules')"></span></th>
+          <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.state.logDate.help" x-text="t('logDate')"></span></th>
+          <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.state.logUser.help" x-text="t('logUser')"></span></th>
+          <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.state.logComment.help" x-text="t('logComment')"></span></th>
         </tr>
       </thead>
       <tbody>

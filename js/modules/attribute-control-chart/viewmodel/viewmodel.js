@@ -7,7 +7,8 @@
  */
 import { createModule } from '../../../core/template-module.js';
 import { command, number, text, date, setFields } from '../../../core/model.js';
-import { mergeAnnotation, todayIso, userNameOf } from '../../../core/point-annotations.js';
+import { mergeAnnotation, userNameOf } from '../../../core/point-annotations.js';
+import { todayISO } from '../../../core/local-date.js';
 import { requireIndex } from '../../../core/validate.js';
 import { getAttributeChartType, ATTRIBUTE_CHART_TYPES, ATTRIBUTE_NELSON_RULES } from '../../../engines/attribute-control-chart-engine.js';
 import { columnOptions, columnName } from '../../../core/source-columns.js';
@@ -41,7 +42,7 @@ export default createModule({
         const ann = index == null ? null : annotationsOf(this.model)[index];
         return {
           comment: ann?.comment ?? '',
-          date: ann ? (ann.date ?? '') : todayIso(),
+          date: ann ? (ann.date ?? '') : todayISO(),
           user: ann ? (ann.user ?? '') : userNameOf(this._ui?.services?.stateManager),
         };
       },

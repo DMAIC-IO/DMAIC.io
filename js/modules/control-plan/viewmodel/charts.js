@@ -11,7 +11,8 @@
  *
  * Acknowledging writes into the chart (`sendAnnotate`): one `annotate` call,
  * sent without waiting (a dialog cannot start a task, ADR
- * architecture/write-path-as-task), then read again; a refusal is reported
+ * architecture/write-path-as-task) after re-reading the chart (the point must
+ * still be an open signal), then read again; a refusal is reported
  * translated. Nothing is written to the plan's own model afterwards.
  */
 import { rowStatus, pickSignalLog as pickLog } from '../domain/rows.js';
@@ -31,6 +32,8 @@ export function chartsView(ctx) {
   let onModules = null;
   /** @type {((path: unknown) => void)|null} */
   let onData = null;
+  /** @type {(() => void)|null} */
+  let onWorksheet = null;
   const isChart = (/** @type {unknown} */ id) => (ctx.instances?.list({ modules: [...CHART_MODULES] }) ?? []).some((i) => i.instanceId === id);
   return {
     init() {
@@ -43,6 +46,9 @@ export function chartsView(ctx) {
       ctx.eventBus.on('module:added', onModules);
       ctx.eventBus.on('module:removed', onModules);
       ctx.eventBus.on('data:changed', onData);
+      // Measurements change the worksheet, not the chart state: read again then too.
+      onWorksheet = () => this.reloadCharts();
+      ctx.eventBus.on('worksheet:dataChanged', onWorksheet);
     },
     destroy() {
       if (onModules) {
@@ -51,6 +57,8 @@ export function chartsView(ctx) {
       }
       if (onData) ctx.eventBus.off('data:changed', onData);
       onModules = null;
+      if (onWorksheet) ctx.eventBus.off('worksheet:dataChanged', onWorksheet);
+      onWorksheet = null;
       onData = null;
       readSeq += 1;
     },
@@ -108,8 +116,20 @@ export function chartsView(ctx) {
         console.warn('[control-plan] acknowledging failed', why);
         ctx.notify(this.t('acknowledgeFailed'), 'error');
       };
-      ctx.instances.interact([{ op: 'instance.call', module: moduleId, instance: instanceId, method: 'annotate', args: [args] }], { quiet: true })
-        .then((res) => { if (/** @type {any} */ (res)?.ok !== true) failed(res); }, failed)
+      const instances = ctx.instances;
+      // The list may be stale (worksheet changed): read the chart again and send
+      // only while the point is still an open signal.
+      instances.read(instanceId, { fields: ['result', 'signalLog'] })
+        .then((r) => {
+          const log = pickLog(/** @type {any} */ (r)?.signalLog);
+          if (!log.some((e) => e.index === args.index && !e.acknowledged)) {
+            ctx.notify(this.t('signalNotOpenAnymore'), 'error');
+            return null;
+          }
+          return instances.interact([{ op: 'instance.call', module: moduleId, instance: instanceId, method: 'annotate', args: [args] }], { quiet: true })
+            .then((res) => { if (/** @type {any} */ (res)?.ok !== true) failed(res); });
+        })
+        .catch(failed)
         .finally(() => this.reloadCharts());
     },
 
