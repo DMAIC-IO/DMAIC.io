@@ -32,6 +32,11 @@
           "type": "definition",
           "term": "Reaction plan (OCAP)",
           "content": "The steps on a signal in a fixed order, each with a responsible person: stop, contain, find the cause, correct, acknowledge."
+        },
+        {
+          "type": "definition",
+          "term": "Import from FMEA",
+          "content": "Adds a row for each risk with a special characteristic (CC/SC) of an FMEA and links it to the risk; risks that are already linked are skipped. The row shows the risk's process step, failure mode and cause; if the risk or the FMEA is deleted, it says \"no longer exists\"."
         }
       ]
     },

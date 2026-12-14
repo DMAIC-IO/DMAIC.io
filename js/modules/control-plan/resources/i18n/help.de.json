@@ -32,6 +32,11 @@
           "type": "definition",
           "term": "Reaktionsplan (OCAP)",
           "content": "Die Schritte bei einem Signal in fester Reihenfolge, je Schritt mit Verantwortlichem: anhalten, sperren, Ursache suchen, korrigieren, quittieren."
+        },
+        {
+          "type": "definition",
+          "term": "Aus FMEA übernehmen",
+          "content": "Legt für jedes Risiko mit besonderem Merkmal (CC/SC) einer FMEA eine Zeile an und verknüpft sie mit dem Risiko; bereits verknüpfte Risiken werden übersprungen. Die Zeile zeigt Prozessschritt, Fehlerart und Ursache des Risikos; ist das Risiko oder die FMEA gelöscht, steht dort „nicht mehr vorhanden“."
         }
       ]
     },

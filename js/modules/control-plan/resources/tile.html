@@ -1,0 +1,23 @@
+<template x-if="empty">
+  <p class="dashboard-area__empty" x-text="t('tileEmpty')"></p>
+</template>
+<template x-if="!empty">
+  <div class="control-plan-tile">
+    <div class="control-plan-tile__metrics" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help">
+      <template x-for="m in metrics" :key="m.key">
+        <div class="control-plan-tile__metric">
+          <span class="control-plan-tile__value" :class="m.modifier" x-text="m.value"></span>
+          <span class="control-plan-tile__label" x-text="m.label"></span>
+        </div>
+      </template>
+    </div>
+    <template x-if="allClear">
+      <p class="control-plan-tile__clear" x-text="t('tileAllClear')"></p>
+    </template>
+    <ul class="control-plan-tile__list" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help">
+      <template x-for="r in names" :key="r.key">
+        <li class="control-plan-tile__item"><span class="control-plan-tile__name" x-text="r.name"></span><span class="control-plan-tile__open" x-text="r.text"></span></li>
+      </template>
+    </ul>
+  </div>
+</template>

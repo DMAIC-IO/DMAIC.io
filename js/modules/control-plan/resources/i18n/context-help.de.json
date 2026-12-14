@@ -159,6 +159,29 @@
         "user": "Wer quittiert hat; ohne Angabe bleibt es leer.",
         "command": "Das Kommando als ein Objekt mit rowId, index, comment und optional date und user."
       }
+    },
+    "importFromFmea": {
+      "params": {
+        "command": "Das Kommando als ein Objekt mit instanceId."
+      }
+    }
+  },
+  "asyncTasks": {
+    "importFromFmea": {
+      "help": "Aus FMEA übernehmen: liest die Risiken der gewählten FMEA und legt für jedes Risiko mit besonderem Merkmal (CC oder SC), das noch kein Merkmal verknüpft, eine Zeile an — Merkmal aus Fehlerart (sonst Prozessschritt), besonderes Merkmal übernommen, Prüfmethode aus der Entdeckungsmaßnahme, Verknüpfung zum Risiko. Alles oder nichts; ein zweiter Lauf überspringt bereits verknüpfte Risiken.",
+      "params": {
+        "instanceId": "Die Instanz-Kennung der FMEA, aus der übernommen wird. Eine unbekannte Kennung ist ein Fehler."
+      },
+      "cancel": {
+        "help": "Bricht das Übernehmen aus der FMEA ab; der Lenkungsplan bleibt, wie er war."
+      }
+    }
+  },
+  "tile": {
+    "settings": {
+      "topN": {
+        "help": "Wie viele Merkmale mit offenen Signalen die Kachel höchstens namentlich nennt, von 1 bis 10."
+      }
     }
   }
 }

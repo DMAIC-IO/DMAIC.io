@@ -203,10 +203,13 @@ suite('control-plan: viewmodel in the browser', () => {
     const h = await mount('cp-1', plain(PLAN));
     await until(() => h.qa('.control-plan__row').length === 1);
     const d = h.vm().rowsTableExport();
-    assertEqual(d.columns.length, 13);
+    assertEqual(d.columns.length, 15);
     assertDeepEqual(d.columns.slice(3, 6).map((c) => c.type), ['numeric', 'numeric', 'numeric']);
     assertDeepEqual(d.rows[0].slice(0, 6), ['Durchmesser', tr('kindKpov'), 'SC', 9.7, 10, 10.3]);
     assertEqual(d.rows[0][12], '1. Anhalten (Werker)\n2. Ursache suchen (Schichtleitung)');
+    assertEqual(d.rows[0][13], '', 'no FMEA risk linked');
+    assertEqual(d.rows[0][14], null, 'no readable chart, no count');
+    assertEqual(h.vm().logTableExport(), null, 'no signal, no log table');
     const e = await mount('cp-2', null);
     assertEqual(e.vm().rowsTableExport(), null);
     unmountAll();

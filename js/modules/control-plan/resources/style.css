@@ -106,6 +106,36 @@
   padding-top: var(--spacing-xs);
 }
 
+.control-plan__risk {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+  padding-top: var(--spacing-xs);
+}
+
+.control-plan__risk-text {
+  font-size: var(--font-size-sm);
+}
+
+.control-plan__import {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+  padding-bottom: var(--spacing-sm);
+}
+
+.control-plan__import-note {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.control-plan__log-all {
+  margin-top: var(--spacing-md);
+}
+
 .control-plan__chart-name {
   font-size: var(--font-size-sm);
 }
@@ -138,4 +168,52 @@
 
 .control-plan__log-table {
   font-size: var(--font-size-sm);
+}
+
+/* Dashboard tile */
+.control-plan-tile__metrics {
+  display: flex;
+  gap: var(--spacing-lg);
+  padding-bottom: var(--spacing-sm);
+}
+
+.control-plan-tile__metric {
+  display: flex;
+  flex-direction: column;
+}
+
+.control-plan-tile__value {
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+}
+
+.control-plan-tile__value--bad {
+  color: var(--color-error);
+}
+
+.control-plan-tile__value--ok {
+  color: var(--color-success-text);
+}
+
+.control-plan-tile__label,
+.control-plan-tile__clear {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.control-plan-tile__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.control-plan-tile__item {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  font-size: var(--font-size-sm);
+}
+
+.control-plan-tile__open {
+  color: var(--color-error);
 }

@@ -1,4 +1,16 @@
 <section class="module-container control-plan" x-data="controlPlan">
+  <div class="control-plan__import" data-ref="import" x-async-task="importFromFmea">
+    <details class="control-plan__pick" data-ref="fmea-pick">
+      <summary class="context-help-anchor--overlay" data-help-key="modules.control-plan.asyncTasks.importFromFmea.help" x-text="t('importFromFmea')"></summary>
+      <ul class="control-plan__pick-list">
+        <template x-for="f in fmeaOptions" :key="f.instanceId">
+          <li><button class="btn btn--secondary btn--sm" type="button" data-action="import-fmea" :data-fmea-id="f.instanceId" :data-arg-instance-id="f.instanceId" x-async-task-start x-text="f.label"></button></li>
+        </template>
+      </ul>
+      <p class="control-plan__steps-empty" data-ref="no-fmeas" x-show="!hasFmeas" x-text="t('noFmeas')"></p>
+    </details>
+    <p class="control-plan__import-note" x-text="t('importHint')"></p>
+  </div>
   <p class="control-plan__empty" data-ref="empty" x-show="isEmpty" x-text="t('emptyState')"></p>
 
   <div class="dmike-table-wrap control-plan__table-wrap" x-show="!isEmpty" x-table-export="rowsTableExport">
@@ -73,6 +85,12 @@
                   <p class="control-plan__steps-empty" x-show="!hasCharts" x-text="t('noCharts')"></p>
                 </details>
               </div>
+              <div class="control-plan__risk" data-ref="risk" x-show="hasRisk(row)">
+                <span class="control-plan__steps-title context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.fmea.help" x-text="t('riskTitle')"></span>
+                <span class="control-plan__risk-text" data-ref="risk-text" x-text="riskText(row)"></span>
+                <span class="control-plan__chart-note" data-ref="risk-missing" x-show="riskMissing(row)" x-text="t('riskMissing')"></span>
+                <button class="btn btn--secondary btn--sm" type="button" data-action="unlink-risk" data-help-key="modules.control-plan.actions.linkRisk.help" x-command="linkRisk" :data-arg-row-id="row.id" data-arg-instance-id="" data-arg-risk-id="" x-text="t('unlinkRisk')"></button>
+              </div>
               <details class="control-plan__log" data-ref="log" x-show="hasLog(row)">
                 <summary class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('signalLog')"></summary>
                 <table class="dmike-table control-plan__log-table">
@@ -127,6 +145,35 @@
           </tr>
         </tbody>
       </template>
+    </table>
+  </div>
+
+  <div class="dmike-table-wrap control-plan__log-all" data-ref="log-all" x-show="hasAnyLog" x-table-export="logTableExport">
+    <table class="dmike-table control-plan__log-table">
+      <thead>
+        <tr>
+          <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('colCharacteristic')"></span></th>
+          <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('logPoint')"></span></th>
+          <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('logState')"></span></th>
+          <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('logRules')"></span></th>
+          <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('logDate')"></span></th>
+          <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('logUser')"></span></th>
+          <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('logComment')"></span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <template x-for="l in allLogLines" :key="l.key">
+          <tr class="control-plan__log-all-line">
+            <td x-text="l.characteristic"></td>
+            <td x-text="l.point"></td>
+            <td x-text="lineState(l.open)"></td>
+            <td x-text="l.rules"></td>
+            <td x-text="l.date"></td>
+            <td x-text="l.user"></td>
+            <td x-text="l.comment"></td>
+          </tr>
+        </template>
+      </tbody>
     </table>
   </div>
 

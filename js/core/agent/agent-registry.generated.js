@@ -3209,6 +3209,39 @@ export const AGENT_REGISTRY = {
             "help": ""
           }
         }
+      },
+      "importFromFmea": {
+        "target": "asyncTask",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "any",
+        "help": "",
+        "keysOf": "importFromFmea",
+        "keysHelp": "asyncTasks.importFromFmea.params",
+        "keys": {
+          "instanceId": {
+            "type": "unknown",
+            "help": ""
+          }
+        },
+        "task": "importFromFmea",
+        "op": "start",
+        "helpKey": "asyncTasks.importFromFmea.help"
+      },
+      "importFromFmea.cancel": {
+        "target": "asyncTask",
+        "task": "importFromFmea",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.importFromFmea.cancel.help"
       }
     },
     "fields": {
@@ -3234,9 +3267,23 @@ export const AGENT_REGISTRY = {
           "chartInstanceId",
           "fmea"
         ]
+      },
+      "asyncTasks": {
+        "type": "object",
+        "help": "",
+        "bulk": false,
+        "derived": true
       }
     },
-    "asyncTasks": [],
+    "asyncTasks": [
+      {
+        "name": "importFromFmea",
+        "auto": false,
+        "params": [
+          "instanceId"
+        ]
+      }
+    ],
     "viewFields": [],
     "settable": [
       "rows"

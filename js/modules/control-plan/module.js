@@ -12,4 +12,5 @@ export default {
     eightd: { phase: 'implementation', allowedPhases: ['implementation', 'prevent'] },
   },
   load: () => import('./viewmodel/viewmodel.js'),
+  tile: () => import('./tile/tile.js'),
 };

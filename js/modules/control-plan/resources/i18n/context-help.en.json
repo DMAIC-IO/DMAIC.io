@@ -159,6 +159,29 @@
         "user": "Who acknowledged; left empty when omitted.",
         "command": "The command as one object with rowId, index, comment and optionally date and user."
       }
+    },
+    "importFromFmea": {
+      "params": {
+        "command": "The command as an object with instanceId."
+      }
+    }
+  },
+  "asyncTasks": {
+    "importFromFmea": {
+      "help": "Import from FMEA: reads the risks of the chosen FMEA and adds a row for each risk with a special characteristic (CC or SC) that no row links yet — characteristic from the failure mode (else the process step), special characteristic copied, measurement method from the detection control, link to the risk. All or nothing; a second run skips risks that are already linked.",
+      "params": {
+        "instanceId": "The instance id of the FMEA to import from. An unknown id is an error."
+      },
+      "cancel": {
+        "help": "Cancels the import from the FMEA; the control plan stays as it was."
+      }
+    }
+  },
+  "tile": {
+    "settings": {
+      "topN": {
+        "help": "How many characteristics with open signals the tile names at most, 1 to 10."
+      }
     }
   }
 }

@@ -9,12 +9,15 @@
  */
 import { createModule } from '../../../core/template-module.js';
 import { command, idOf, number, text, date } from '../../../core/model.js';
+import { asyncTask } from '../../../core/async-task.js';
 import { todayIso, userNameOf } from '../../../core/point-annotations.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { beforeLoadExample } from './example.js';
 import { UiState } from './state.js';
 import { chartsView } from './charts.js';
+import { fmeaView } from './fmea.js';
+import { rowsFromRisks } from '../domain/fmea-import.js';
 
 /** @typedef {import('../domain/model.types.js').StateModel} ControlPlanModel */
 /** @typedef {import('../domain/model.types.js').StateFields['rows'][number]} Row */
@@ -43,8 +46,9 @@ function planView() {
     // ─── Table export (x-table-export) ───────────────────
     /**
      * The rows as in the table, limits as numbers (empty → null), the
-     * type by its name and the reaction plan as one text with numbered
-     * steps (`1. text (responsible)`). Without rows `null`.
+     * type by its name, the reaction plan as one text with numbered
+     * steps (`1. text (responsible)`), the linked FMEA risk and the number
+     * of open signals (null without a readable chart). Without rows `null`.
      * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
      */
     rowsTableExport() {
@@ -62,13 +66,42 @@ function planView() {
           num('colLsl'), num('colTarget'), num('colUsl'),
           text('colMethod'), text('colSampleSize'), text('colFrequency'),
           text('colMeasuredBy'), text('colChartedBy'), text('colDecisionRule'), text('stepsTitle'),
+          text('colRisk'), num('colOpenSignals'),
         ],
         rows: rows.map((r) => [
           r.characteristic, kindName(r.kind), r.specialChar, r.lsl, r.target, r.usl,
           r.method, r.sampleSize, r.frequency, r.measuredBy, r.chartedBy, r.decisionRule, plan(r),
+          this.riskText(r), this.rowView(r).status.state === 'ok' ? this.rowView(r).openCount : null,
         ]),
       };
     },
+    /**
+     * The acknowledgement log of all rows, one line per signal (open and
+     * acknowledged), as the rows show it. Without a signal `null`.
+     * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
+     */
+    logTableExport() {
+      const lines = this.model.rows.flatMap((/** @type {Row} */ r) => this.rowView(r).log.map((e) => [
+        r.characteristic, e.index + 1, this.lineState(!e.acknowledged), e.rules.join(', '), e.date, e.user, e.comment,
+      ]));
+      if (lines.length === 0) return null;
+      const col = (/** @type {string} */ key, /** @type {'text'|'numeric'} */ type = 'text') => ({ label: this.t(key), type });
+      return {
+        title: this.t('signalLog'),
+        columns: [col('colCharacteristic'), col('logPoint', 'numeric'), col('logState'), col('logRules'), col('logDate'), col('logUser'), col('logComment')],
+        rows: lines,
+      };
+    },
+    /**
+     * The log lines of all rows, each with the characteristic of its row.
+     * @returns {Array<{ key: string, characteristic: string, point: string, rules: string, date: string, user: string, comment: string, open: boolean }>}
+     */
+    get allLogLines() {
+      return this.model.rows.flatMap((/** @type {Row} */ r) => this.logLines(r)
+        .map((l) => ({ ...l, key: `${r.id}:${l.key}`, characteristic: r.characteristic })));
+    },
+    /** @returns {boolean} at least one row has a signal to log */
+    get hasAnyLog() { return this.model.rows.some((/** @type {Row} */ r) => this.rowView(r).log.length > 0); },
   };
 }
 
@@ -99,7 +132,29 @@ export default createModule({
         if (!open.some((/** @type {{ index: number }} */ e) => e.index === index)) {
           throw Object.assign(new Error(this.t('notOpenSignal', { point: index + 1 })), { param: 'index' });
         }
-        this.sendAnnotate(row.chartInstanceId, this.chartModuleOf(row), { index, comment, date: day ?? '', user: user ?? '' });
+        this.sendAnnotate(row.chartInstanceId, this.chartModuleOf(row), { index, comment: comment.trim(), date: day ?? '', user: user ?? '' });
+      },
+    }),
+  },
+  asyncTasks: {
+    importFromFmea: asyncTask({
+      params: { instanceId: text({ nonEmpty: true }) },
+      /**
+       * Takes the risks with a special characteristic (CC/SC) of one FMEA that no
+       * row links yet as rows, all or nothing. Everything is read before the
+       * first await; one `importRows` call writes it.
+       * @param {{ instanceId: string }} args
+       * @returns {Promise<number>} the number of rows added
+       */
+      async run({ instanceId }) {
+        const existing = this.model.rows.map((/** @type {Row} */ r) => ({ fmea: r.fmea ? { instanceId: r.fmea.instanceId, riskId: r.fmea.riskId } : null }));
+        const model = this.model;
+        const instances = this._ui.services.instances;
+        const read = await instances.read(instanceId, { fields: ['risks'] });
+        const rows = rowsFromRisks(Array.isArray(read?.risks) ? read.risks : [], existing, instanceId);
+        if (rows.length > 0) model.importRows({ rows });
+        this.notifyImported(rows.length);
+        return rows.length;
       },
     }),
   },
@@ -108,5 +163,5 @@ export default createModule({
       { icon: 'action.add', title: 'addRow', variant: 'primary', command: 'addRow' },
     ],
   },
-  view: [planView, chartsView],
+  view: [planView, chartsView, fmeaView],
 });

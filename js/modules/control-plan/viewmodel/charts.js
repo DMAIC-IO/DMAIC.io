@@ -14,7 +14,7 @@
  * architecture/write-path-as-task), then read again; a refusal is reported
  * translated. Nothing is written to the plan's own model afterwards.
  */
-import { rowStatus } from '../domain/rows.js';
+import { rowStatus, pickSignalLog as pickLog } from '../domain/rows.js';
 import { dateLabel } from '../../../core/local-date.js';
 
 /** The chart modules a row can link. */
@@ -22,24 +22,6 @@ export const CHART_MODULES = Object.freeze(['control-chart', 'attribute-control-
 
 /** @typedef {import('./state.types.js').UiState['chartReads'][number]} ChartRead */
 /** @typedef {import('../domain/rows.js').SignalLogEntry} SignalLogEntry */
-
-/**
- * Only well-formed entries of a read `signalLog`.
- * @param {unknown} log @returns {SignalLogEntry[]}
- */
-function pickLog(log) {
-  return (Array.isArray(log) ? log : [])
-    .filter((e) => e && typeof e === 'object' && Number.isInteger(e.index))
-    .map((e) => ({
-      index: e.index,
-      rules: Array.isArray(e.rules) ? e.rules.filter(Number.isInteger) : [],
-      comment: typeof e.comment === 'string' ? e.comment : '',
-      date: typeof e.date === 'string' ? e.date : '',
-      user: typeof e.user === 'string' ? e.user : '',
-      excluded: e.excluded === true,
-      acknowledged: e.acknowledged === true,
-    }));
-}
 
 /** @type {import('./state.types.js').ControlPlanViewFn} */
 export function chartsView(ctx) {

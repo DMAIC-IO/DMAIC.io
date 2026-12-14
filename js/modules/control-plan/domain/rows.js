@@ -57,3 +57,21 @@ export function rowStatus(row, chartRead, chartInfo) {
     acknowledged: log.filter((e) => e.acknowledged).sort(newestFirst),
   };
 }
+
+/**
+ * Only well-formed entries of a read `signalLog`.
+ * @param {unknown} log @returns {SignalLogEntry[]}
+ */
+export function pickSignalLog(log) {
+  return (Array.isArray(log) ? log : [])
+    .filter((e) => e && typeof e === 'object' && Number.isInteger(e.index))
+    .map((e) => ({
+      index: e.index,
+      rules: Array.isArray(e.rules) ? e.rules.filter(Number.isInteger) : [],
+      comment: typeof e.comment === 'string' ? e.comment : '',
+      date: typeof e.date === 'string' ? e.date : '',
+      user: typeof e.user === 'string' ? e.user : '',
+      excluded: e.excluded === true,
+      acknowledged: e.acknowledged === true,
+    }));
+}

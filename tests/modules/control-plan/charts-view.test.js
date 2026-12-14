@@ -235,6 +235,18 @@ suite('control-plan: live link to the charts', () => {
     unmountAll();
   });
 
+  test('log table export: one line per signal of all rows, raw point numbers and ISO dates', async () => {
+    const h = await mount();
+    await until(() => h.vm().hasAnyLog);
+    const d = h.vm().logTableExport();
+    assertEqual(d.columns.length, 7);
+    assertEqual(d.rows.length, 6, 'three signals on each of the two rows with a chart');
+    assertDeepEqual(d.rows[0], ['r1', 3, 'signalOpen', '1', '', '', '']);
+    assertDeepEqual(d.rows[2], ['r1', 6, 'signalAcknowledged', '1', '2026-12-01', 'Max', 'Tool changed']);
+    await until(() => h.qa('.control-plan__log-all-line').length === 6);
+    unmountAll();
+  });
+
   test('unmounting detaches the listeners', async () => {
     const h = await mount();
     unmountAll();
