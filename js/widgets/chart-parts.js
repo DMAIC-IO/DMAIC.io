@@ -84,7 +84,9 @@ const pick = (shape, keys) => Object.fromEntries(keys.map((k) => [k, shape[k]]))
  * `items` names the config list whose entries the editor styles (`series` by default,
  * `groups` for bar-like types). Their item shape is `series` when given, else the
  * object shape of that list in `keys`; its `editable` props are stored per item in
- * `edits.series`, matched by the item's `key`, else by its `name`.
+ * `edits.series`, matched by the item's `key`, else by its `name`. `name` itself is
+ * never an editable item prop: it identifies the row, and a rename is stored as the
+ * row's `label`.
  * @param {{ name: string, type: string, keys?: Record<string, any>, series?: Record<string, any>|null, editable?: string[], roles?: string[], items?: 'series'|'groups' }} def
  * @returns {Readonly<any>}
  */

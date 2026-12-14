@@ -153,7 +153,7 @@ suite('xy-plot: Viewmodel im Browser', () => {
     assertEqual(vm.scatter.title, '');
     assertEqual(vm.scatter.editConnectLine, true);
     assertEqual(vm.scatter.editFills, true);
-    assertEqual(vm.scatter.series[0].key, 'Spalte 1', 'filled areas refer to the configured name');
+    assertEqual(vm.scatter.series[0].key, undefined, 'no label-derived key');
     assertEqual(vm.legacyEditKey, 'scatter');
     assertEqual(h.charts.length, 1);
     assertEqual(h.charts[0].type, 'scatter');
@@ -240,6 +240,24 @@ suite('xy-plot: Viewmodel im Browser', () => {
     vm.model.chart = { series: [{ name: 'Spalte 1', color: '#123456' }] };
     await settle();
     assertEqual(vm.statsRows[0].color, '#123456');
+  });
+
+  test('hiding a series in the editor removes it from visibleSeries and stats, also over an old name row', async () => {
+    const two = stored({
+      datasets: [{ x: ref(0), y: ref(1), group: null, size: null }, { x: ref(0), y: ref(2), group: null, size: null }],
+      chart: { series: [{ name: 'Spalte 1', visible: true, color: '#123456' }] },
+    });
+    const h = await mount(two);
+    const vm = h.vm();
+    assertDeepEqual(vm.visibleSeries.map((s) => s.name), ['Spalte 1', 'Spalte 2']);
+    const chart = h.charts.at(-1);
+    chart.config.series[0].visible = false;
+    chart.config.onEditorChange(chart);
+    await settle();
+    assertDeepEqual(vm.visibleSeries.map((s) => s.name), ['Spalte 2']);
+    assertDeepEqual(vm.stats.map((r) => r.name), ['Spalte 2']);
+    // No label-derived key is stored: the module gives the series no key yet.
+    assertDeepEqual(JSON.parse(JSON.stringify(vm.model.chart.series)), [{ name: 'Spalte 1', color: '#123456', visible: false }]);
   });
 
   test('legacySeries liegt nach Index über der Reihe, auch der Name; andere Datenreihen leeren sie, Rückgängig holt beides', async () => {

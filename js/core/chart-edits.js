@@ -123,9 +123,12 @@ export function diffEdits(prev, before, after, editable, owned) {
       const name = before.series[i]?.name;
       if (name == null) return;
       const key = before.series[i].key;
+      // Another item that would still read a name row of this name: such a row is copied, not moved.
+      const shared = before.series.some((/** @type {any} */ b, /** @type {number} */ j) => j !== i && b?.name === name
+        && !(b.key != null && rows.some((/** @type {any} */ r) => r.key === b.key)));
       for (const k of [...editable.series, 'label']) {
         if (same(before.series[i][k], s[k])) continue;
-        const row = rowFor(rows, key, name);
+        const row = rowFor(rows, key, name, shared);
         if (s[k] === undefined) delete row[k]; else row[k] = clone(s[k]);
       }
     });
@@ -138,10 +141,14 @@ export function diffEdits(prev, before, after, editable, owned) {
 
 /**
  * The row an edit of an item writes to, created if missing. For a keyed item a
- * name row without key is turned into its key row in place.
- * @param {any[]} rows @param {string|undefined} key @param {string} name @returns {any}
+ * name row without key is turned into its key row in place; with `shared` (another
+ * item still reads that name row) its settings are copied into a new key row and
+ * the name row stays. A key row's `name` is refreshed to the current config name,
+ * so older app versions, which match by name, keep finding it.
+ * @param {any[]} rows @param {string|undefined} key @param {string} name
+ * @param {boolean} [shared] @returns {any}
  */
-function rowFor(rows, key, name) {
+function rowFor(rows, key, name, shared = false) {
   const found = findRow(rows, key, name);
   if (key == null) {
     if (found) return found;
@@ -151,6 +158,6 @@ function rowFor(rows, key, name) {
   }
   if (found?.key === key) { found.name = name; return found; }
   const row = { key, name, ...(found ? Object.fromEntries(Object.entries(found).filter(([k]) => k !== 'name')) : {}) };
-  if (found) rows.splice(rows.indexOf(found), 1, row); else rows.push(row);
+  if (found && !shared) rows.splice(rows.indexOf(found), 1, row); else rows.push(row);
   return row;
 }

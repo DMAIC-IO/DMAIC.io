@@ -152,6 +152,25 @@ suite('Series edits by key', () => {
       { series: [{ key: 'k2', name: 'A', fillColor: 'blue' }, { key: 'k1', name: 'A', fillColor: 'green' }] });
   });
 
+  test('diffEdits: an old name row shared by several same-name items is copied, not moved', () => {
+    const prev = { series: [{ name: 'A', fillColor: 'red' }] };
+    const before = { series: [{ key: 'k1', name: 'A', fillColor: 'red' }, { key: 'k2', name: 'A', fillColor: 'red' }] };
+    const after = { series: [{ key: 'k1', name: 'A', fillColor: 'green' }, { key: 'k2', name: 'A', fillColor: 'red' }] };
+    const { next } = diffEdits(prev, before, after, editable, new Set());
+    assertDeepEqual(next, { series: [{ name: 'A', fillColor: 'red' }, { key: 'k1', name: 'A', fillColor: 'green' }] });
+    const cfg = { series: [{ key: 'k1', name: 'A' }, { key: 'k2', name: 'A' }] };
+    assertDeepEqual(applyEdits(cfg, next, editable, new Set()).series.map((s) => s.fillColor), ['green', 'red']);
+  });
+
+  test('a keyless item ignores a keyed same-name row and writes its own name row', () => {
+    const prev = { series: [{ key: 'k1', name: 'A', fillColor: 'red' }] };
+    assertDeepEqual(applyEdits({ series: [{ name: 'A' }] }, prev, editable, new Set()).series[0].fillColor, undefined);
+    const before = { series: [{ name: 'A' }] };
+    const after = { series: [{ name: 'A', visible: false }] };
+    assertDeepEqual(diffEdits(prev, before, after, editable, new Set()).next,
+      { series: [{ key: 'k1', name: 'A', fillColor: 'red' }, { name: 'A', visible: false }] });
+  });
+
   test("items 'groups': a stored colour reaches groups[i] by key after the groups were reordered", () => {
     const ed = { base: [], series: ['color'], items: 'groups' };
     const cfg = { groups: [{ key: 'g1', name: 'A', values: [1] }, { key: 'g2', name: 'B', values: [2] }] };
