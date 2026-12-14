@@ -198,5 +198,9 @@
   "2.7.1": {
     "de": "Regelkarte zählt Signale beider Teilkarten, Regressionskennzahlen wie in Minitab, Erscheinungsbild nach System",
     "en": "Control chart counts signals of both subcharts, regression statistics as in Minitab, system appearance"
+  },
+  "2.8.0": {
+    "de": "Lenkungsplan",
+    "en": "Control plan"
   }
 }

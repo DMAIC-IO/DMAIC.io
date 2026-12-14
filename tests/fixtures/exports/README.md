@@ -53,6 +53,7 @@ Aktueller Stand:
 | v2.5.2_single_project.json      | 1        | 11              |
 | v2.6.0_single_project.json      | 1        | 11              |
 | v2.7.0_single_project.json      | 1        | 11              |
+| v2.8.0_single_project.json      | 1        | 11              |
 | v2.0.0_schema_project.json      | 1        | 77              |
 | v2.3.0_schema_project.json      | 1        | 77              |
 | v2.4.0_schema_project.json      | 1        | 77              |
@@ -60,6 +61,7 @@ Aktueller Stand:
 | v2.5.3_schema_project.json      | 1        | 77              |
 | v2.6.0_schema_project.json      | 1        | 77              |
 | v2.7.0_schema_project.json      | 1        | 77              |
+| v2.8.0_schema_project.json      | 1        | 78              |
 
 Die v0.3-Fixtures decken zusammen **alle produktiven Module** aus
 `js/modules/manifest.js` mindestens einmal ab. Wenn ein neues Modul hinzukommt,
@@ -262,6 +264,13 @@ Versionsfeldern. 2.7 begrenzt im Modul `resampling` die Wiederholungen B auf
 selbst auf die nächste Grenze (`domain/migrations.js`, `1.0→1.1`). Deshalb gibt
 es keinen Migrationsschritt `2.6→2.7`.
 
+Die v2.8.0-Fixture ist die v2.7.0-Fixture mit auf 2.8.0 gesetzten
+Versionsfeldern. 2.8 bringt mit dem Lenkungsplan (`control-plan`) ein neues
+Modul und Anmerkungen mit Datum und Benutzer in `control-chart` (Schema 1.3)
+und `attribute-control-chart` (Schema 1.1); beide Module heben ältere Zustände
+beim Öffnen selbst an (`domain/migrations.js`). Deshalb gibt es keinen
+Migrationsschritt `2.7→2.8`.
+
 ## v2-Form mit `_schema` (erzeugt)
 
 Die Dateien `v2.x.0_single_project.json` oben sind Kopien der v1.9-Fixture mit
@@ -290,12 +299,13 @@ dem ersten Release, das sie schrieb:
 | v2.5.3_schema_project.json | Umschlag: `settings.theme` `null` (Systemthema) statt `'light'`            | 2.5.4           |
 | v2.6.0_schema_project.json | `hypothesis-test` 1.1 (Äquivalenz)                                         | —               |
 | v2.7.0_schema_project.json | `resampling` 1.1                                                           | 2.7.1           |
+| v2.8.0_schema_project.json | `control-plan` neu (78 Module), `control-chart` 1.3, `attribute-control-chart` 1.1 (Anmerkungen mit Datum und Benutzer) | —   |
 
 `tests/core/golden-schema-exports.test.js` liest jede Datei über
 `readImportFile` und stellt jede Instanz wie `createModule` wieder her
 (`setModelName`, `loadModel`): ohne Reparatur, und Wort für Wort — gleiche
 `_schema.version` ergibt den gespeicherten Zustand (plus Vorgabe der ohne
 Versionssprung ergänzten Felder), eine ältere den Zustand, den das aktuelle
-Release für dieselbe Eingabe schreibt (`v2.7.0_schema_project.json`). Der
+Release für dieselbe Eingabe schreibt (`v2.8.0_schema_project.json`). Der
 Vorgabezustand des Worksheets enthält per `uid()` erzeugte Spalten-ids; ein
 neuer Lauf des Generators ändert sie, die Form nicht.

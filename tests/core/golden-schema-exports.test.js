@@ -30,6 +30,7 @@ const SCHEMA_GOLDENS = [
   'v2.5.3_schema_project.json',
   'v2.6.0_schema_project.json',
   'v2.7.0_schema_project.json',
+  'v2.8.0_schema_project.json',
 ];
 const CURRENT = SCHEMA_GOLDENS[SCHEMA_GOLDENS.length - 1];
 
@@ -101,12 +102,25 @@ const cmp = (a, b) => {
 };
 
 suite('Golden exports v2 (_schema form) — files', () => {
+  // A release golden holds the modules that release had: a module added later
+  // cannot appear in an older one (cf. 4b2748d0 for PATCH releases). So the
+  // newest golden carries exactly every current module, and each older one
+  // only modules the next newer golden still has — no module ever disappears.
   test('cover every module, each state named after its module', async () => {
-    for (const file of SCHEMA_GOLDENS) {
+    /** @type {Set<string>|null} */
+    let newer = null;
+    for (const file of [...SCHEMA_GOLDENS].reverse()) {
       const doc = JSON.parse(await fetchText(file));
       const list = instances(doc);
-      assertDeepEqual(list.map((i) => i.moduleId).sort(), [...CONVERTED].sort(), `${file}: one instance per module`);
+      const ids = list.map((i) => i.moduleId).sort();
+      assertEqual(new Set(ids).size, ids.length, `${file}: one instance per module`);
+      if (newer === null) assertDeepEqual(ids, [...CONVERTED].sort(), `${file}: every current module`);
+      else {
+        const later = newer;
+        assertDeepEqual(ids.filter((id) => !later.has(id)), [], `${file}: only modules the next release still has`);
+      }
       for (const { moduleId, saved } of list) assertEqual(saved?._schema?.name, moduleId, `${file}: ${moduleId}`);
+      newer = new Set(ids);
     }
   });
 
