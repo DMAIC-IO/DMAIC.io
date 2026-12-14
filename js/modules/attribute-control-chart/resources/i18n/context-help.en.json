@@ -36,6 +36,18 @@
     },
     "analysis": {
       "help": "The analysis of the chart type: center line and control limits per sample, the plotted values and the violated rules. It is null without the required columns or with fewer than 2 points."
+    },
+    "annotations": {
+      "help": "The annotations of the points of the charted column pair (defects column and, for p and u, sample size column), counted from 0 over the usable points, each entry with comment, date, user and excluded (always false: attribute charts do not exclude points). They are written only through the annotation commands. The annotations of other column pairs are under pairAnnotations; they rest there and apply again once their columns are charted."
+    },
+    "annotationPair": {
+      "help": "The pair of columns (defectsRef and sizeRef) that the annotations under annotations belong to; empty as long as there are none. The sample size column only counts for the p and u charts. While another pair is charted they do not apply but stay stored."
+    },
+    "pairAnnotations": {
+      "help": "The annotations of further column pairs: per entry defectsRef, sizeRef and its annotations in the same form as annotations. Only those of the charted pair apply. They are written only through the annotation commands."
+    },
+    "signalLog": {
+      "help": "One row per signalling point (a rule violation), ascending by index: index (counted from 0 over the usable points), rules (the violated rule numbers), comment, date, user, excluded (always false: attribute charts do not exclude points) and acknowledged (true when the point carries a non-blank comment). Annotations beyond the number of plotted points are ignored. Empty without a result."
     }
   },
   "actions": {
@@ -45,6 +57,33 @@
         "ruleId": "The rule: 1, 2, 3, 5 or 6 (meaning under enabledRules). Any other value is an error.",
         "on": "true checks, false unchecks.",
         "command": "The command as one object with ruleId and on."
+      }
+    },
+    "setAnnotation": {
+      "help": "Annotates a point with a comment, a date and a user, or changes its annotation. A new point saved without a comment stores nothing; an existing annotation keeps its date and user. In the interface a click on a row of the rule violations opens this dialog.",
+      "params": {
+        "index": "The point, counted from 0 over the usable points; it must exist in the current result.",
+        "comment": "Comment / cause for the point, e.g. a lot put on hold; empty for none. The comment appears in the list of rule violations.",
+        "date": "Date of the annotation as ISO date YYYY-MM-DD; empty for none. In the interface a new annotation gets today's date.",
+        "user": "Name of whoever made the annotation; empty for none. In the interface a new annotation gets the user name from the settings.",
+        "command": "The command as one object with index, comment, date and user."
+      }
+    },
+    "annotate": {
+      "help": "Annotates a point or changes its annotation: only the given values (comment, date, user) are overwritten, the others stay. Without any content the annotation is removed. Unlike setAnnotation the command does not check the point against the result; the signal log ignores annotations beyond the point count.",
+      "params": {
+        "index": "The point, counted from 0, to annotate.",
+        "comment": "Comment / cause for the point; omitted keeps the stored one, empty clears it.",
+        "date": "Date of the annotation (ISO date YYYY-MM-DD); empty for none.",
+        "user": "Name of whoever made the annotation; empty for none.",
+        "command": "The command as one object with index and the values to set."
+      }
+    },
+    "removeAnnotation": {
+      "help": "Removes the annotation of a point. In the interface it is the delete button in the annotation dialog, with a confirmation.",
+      "params": {
+        "index": "The point, counted from 0, that carries an annotation; a point without an annotation is an error.",
+        "command": "The command as one object with index."
       }
     }
   },

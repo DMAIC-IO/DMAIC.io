@@ -124,6 +124,15 @@ export function uniqueViolations(violations) {
 }
 
 /**
+ * Number of plotted points; 0 without an analysis.
+ * @param {Analysis|null} analysis
+ * @returns {number}
+ */
+export function pointCount(analysis) {
+  return analysis?.result ? analysis.result.values.length : 0;
+}
+
+/**
  * Die verletzenden Punkte: Indizes ohne Doppelte, aufsteigend.
  * @param {{ index: number }[]} violations rohe oder entdoppelte Verletzungen
  * @returns {number[]}

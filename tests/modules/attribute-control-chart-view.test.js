@@ -12,6 +12,7 @@ import { installWorksheetRevisions } from '../../js/core/worksheet-data.js';
 import { registerWidgetDirective } from '../../js/core/widget-directive.js';
 import { WIDGETS } from '../../js/widgets/registry.js';
 import { checkValue } from '../../js/core/model.js';
+import { todayIso } from '../../js/core/point-annotations.js';
 import controlChart from '../../js/widgets/control-chart/schema.js';
 import { WIDGET_I18N } from '../widget-i18n.js';
 import { withStoredWorksheetReader } from '../helpers/worksheet-reader.js';
@@ -57,7 +58,7 @@ function ensureTemplate() {
  * @param {object} model gespeicherter Zustand der Instanz
  * @param {Record<string, any>} [sheets] Modulzustände der Arbeitsblätter
  */
-async function mount(model, sheets = {}) {
+async function mount(model, sheets = {}, { userName } = {}) {
   ensureTemplate();
   while (mounted.length) mounted.pop().remove();
   const states = { 'acc-1': model, ...sheets };
@@ -82,6 +83,7 @@ async function mount(model, sheets = {}) {
       setModuleState: () => {},
       getProjectCycle: () => 'dmaic',
       get: (path) => {
+        if (path === 'settings.userName') return userName;
         if (path === 'phases') return PHASES;
         const m = /^phases\.(.+)$/.exec(path);
         return m ? PHASES[m[1]] ?? [] : undefined;
@@ -184,5 +186,34 @@ suite('attribute-control-chart: Viewmodel im Browser', () => {
     vm().ruleChanged({ id: 5 }, { target: { checked: true } });
     vm().ruleChanged({ id: 2 }, { target: { checked: true } });
     assertDeepEqual([...vm().model.enabledRules], [1, 2, 5]);
+  });
+
+  test('setAnnotation: range check, a new point without a comment stores nothing, date and user are stored, an entry keeps date/user on an unchanged save', async () => {
+    const { vm } = await mount(cState, { ws1: sheetWith([2, 2, 2, 2, 2, 2, 2, 2, 2, 30]) }, { userName: ' Anna ' });
+    const v = vm();
+    let err = null;
+    try { v.setAnnotation({ index: 10, comment: 'x' }); } catch (e) { err = e; }
+    assertEqual(err?.param, 'index');
+    v.setAnnotation({ index: 9, comment: '', date: todayIso(), user: 'Anna' });
+    assertEqual(Object.hasOwn(v.model.annotations, '9'), false);
+    v.setAnnotation({ index: 9, comment: 'Charge gesperrt', date: '2026-01-02', user: 'Bo' });
+    assertDeepEqual(JSON.parse(JSON.stringify(v.model.annotations[9])), { comment: 'Charge gesperrt', excluded: false, date: '2026-01-02', user: 'Bo' });
+    v.model.annotate({ index: 9, comment: '' });
+    v.setAnnotation({ index: 9, comment: '' });
+    assertDeepEqual(JSON.parse(JSON.stringify(v.model.annotations[9])), { comment: '', excluded: false, date: '2026-01-02', user: 'Bo' });
+    const log = v.read().signalLog;
+    assertDeepEqual(log.map((e) => e.index), [9]);
+    assertEqual(log[0].acknowledged, false);
+  });
+
+  test('violation rows carry the annotation and its meta', async () => {
+    const { vm } = await mount(cState, { ws1: sheetWith([2, 2, 2, 2, 2, 2, 2, 2, 2, 30]) });
+    const v = vm();
+    v.model.annotate({ index: 9, comment: 'Charge gesperrt', date: '2026-12-14', user: 'Anna' });
+    await flush();
+    const row = v.violationRows[0];
+    assertEqual(row.index, 9);
+    assertEqual(row.annText, 'Charge gesperrt');
+    assertEqual(row.annMeta, '14.12.2026 · Anna');
   });
 });

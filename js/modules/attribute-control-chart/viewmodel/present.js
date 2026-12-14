@@ -7,6 +7,7 @@
 import { uniqueViolations, signalIndices, baselineEndOf } from '../domain/analyze.js';
 import { asList } from '../domain/limits.js';
 import { formatNumber } from '../../../core/number-format.js';
+import { dateLabel } from '../../../core/local-date.js';
 
 /**
  * Mittel einer Grenze (Liste bei je Punkt wechselnden Grenzen), ein Einzelwert
@@ -59,18 +60,37 @@ export function badgeOf(analysis, t) {
 }
 
 /**
- * Zeilen der Verletzungsliste.
+ * Date (in the app locale) and user of an annotation, joined by " · "; empty parts are omitted.
+ * @param {{ date?: string, user?: string }|undefined} ann
+ * @param {string} lang
+ * @returns {string}
+ */
+function annMetaOf(ann, lang) {
+  return [dateLabel(ann?.date ?? '', lang), ann?.user ?? ''].filter(Boolean).join(' · ');
+}
+
+/**
+ * Zeilen der Verletzungsliste, mit der Anmerkung des Punkts.
  * @param {any} analysis
  * @param {(key: string, params?: object) => string} gt globales i18n.t
- * @returns {{ key: string, idx: string, rule: string, desc: string }[]}
+ * @param {Record<string, { comment: string, date?: string, user?: string }>} [annotations] Anmerkungen je Punkt
+ * @param {string} [lang] App-Sprache für das Datum der Anmerkung
+ * @returns {{ key: string, index: number, idx: string, rule: string, desc: string, hasAnn: boolean, annText: string, annMeta: string }[]}
  */
-export function violationRowsOf(analysis, gt) {
-  return uniqueViolations(analysis?.violations ?? []).map((v) => ({
-    key: `${v.index}-${v.ruleId}`,
-    idx: gt('common.pointLabel', { n: v.index + 1 }),
-    rule: gt('common.ruleLabel', { n: v.ruleId }),
-    desc: gt(`common.nelsonAttr.${v.ruleId}.short`),
-  }));
+export function violationRowsOf(analysis, gt, annotations = {}, lang = 'de') {
+  return uniqueViolations(analysis?.violations ?? []).map((v) => {
+    const ann = annotations[v.index];
+    return {
+      key: `${v.index}-${v.ruleId}`,
+      index: v.index,
+      idx: gt('common.pointLabel', { n: v.index + 1 }),
+      rule: gt('common.ruleLabel', { n: v.ruleId }),
+      desc: gt(`common.nelsonAttr.${v.ruleId}.short`),
+      hasAnn: Boolean(ann),
+      annText: ann?.comment ?? '',
+      annMeta: annMetaOf(ann, lang),
+    };
+  });
 }
 
 /**

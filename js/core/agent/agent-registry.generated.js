@@ -357,6 +357,99 @@ export const AGENT_REGISTRY = {
             "help": ""
           }
         }
+      },
+      "removeAnnotation": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeAnnotation",
+        "keysHelp": "actions.removeAnnotation.params",
+        "keys": {
+          "index": {
+            "type": "number",
+            "help": ""
+          }
+        }
+      },
+      "annotate": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "annotate",
+        "keysHelp": "actions.annotate.params",
+        "keys": {
+          "index": {
+            "type": "number",
+            "help": ""
+          },
+          "comment": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "date": {
+            "type": "string",
+            "help": "",
+            "optional": true,
+            "rules": [
+              "date"
+            ]
+          },
+          "user": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
+      "setAnnotation": {
+        "target": "viewmodel",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setAnnotation",
+        "keysHelp": "actions.setAnnotation.params",
+        "keys": {
+          "index": {
+            "type": "unknown",
+            "help": ""
+          },
+          "comment": {
+            "type": "unknown",
+            "help": ""
+          },
+          "date": {
+            "type": "unknown",
+            "help": ""
+          },
+          "user": {
+            "type": "unknown",
+            "help": ""
+          }
+        }
       }
     },
     "fields": {
@@ -403,6 +496,21 @@ export const AGENT_REGISTRY = {
           "unique",
           "sorted"
         ]
+      },
+      "annotations": {
+        "type": "Record<string, { comment: string, excluded: boolean, date: string, user: string }>",
+        "help": "",
+        "bulk": false
+      },
+      "annotationPair": {
+        "type": "{ defectsRef: { instanceId: string, sheetId?: string, columnId: string }|null, sizeRef: { instanceId: string, sheetId?: string, columnId: string }|null }|null",
+        "help": "",
+        "bulk": false
+      },
+      "pairAnnotations": {
+        "type": "Array<{ defectsRef: { instanceId: string, sheetId?: string, columnId: string }|null, sizeRef: { instanceId: string, sheetId?: string, columnId: string }|null, annotations: Record<string, { comment: string, excluded: boolean, date: string, user: string }> }>",
+        "help": "",
+        "bulk": false
       },
       "analysis": {
         "type": "object|null",
@@ -533,6 +641,12 @@ export const AGENT_REGISTRY = {
             "help": "violates a rule"
           }
         }
+      },
+      "signalLog": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "activeColumnSlots": {
         "type": "object|null",

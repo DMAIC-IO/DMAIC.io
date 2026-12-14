@@ -43,5 +43,12 @@
   "statOf": "von {total} Datenpunkten",
   "variableLimits": "variable Grenzen",
   "violationsTitle": "Regelverletzungen ({count})",
-  "noViolations": "Keine Regelverletzungen — Prozess ist stabil."
+  "noViolations": "Keine Regelverletzungen — Prozess ist stabil.",
+  "annotationTitle": "Annotation für Punkt #{idx}",
+  "annotationComment": "Kommentar / Ursache",
+  "annotationPlaceholder": "z. B. „Charge gesperrt“",
+  "annotationDate": "Datum",
+  "annotationUser": "Bearbeiter",
+  "annotationSave": "Speichern",
+  "annotationAdd": "+ Annotation"
 }
