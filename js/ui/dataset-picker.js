@@ -153,7 +153,8 @@ export class DatasetPicker {
 
   /**
    * Wert übernehmen, ohne neu zu zeichnen, wenn er gleich ist oder der Picker
-   * den Fokus hat (sonst ginge eine laufende Auswahl verloren).
+   * den Fokus hat (sonst ginge eine laufende Auswahl verloren). Mit Fokus
+   * übernimmt er nur die Zeilen-ids (by index), die das Model vergeben hat.
    * @param {Array<Object>} rows
    */
   syncValue(rows) {
@@ -165,7 +166,14 @@ export class DatasetPicker {
       ds?.id ?? null,
     ]));
     if (key(list) === key(this._datasets)) return;
-    if (isPickerFocused(this._container)) return;
+    if (isPickerFocused(this._container)) {
+      // Keep the running choice, but take over the row ids the model assigned:
+      // ids are not shown, and a row sent back without its id would get a new one.
+      list.forEach((ds, i) => {
+        if (this._datasets[i] && typeof ds?.id === 'string' && ds.id !== '') this._datasets[i].id = ds.id;
+      });
+      return;
+    }
     this.value = rows;
   }
 

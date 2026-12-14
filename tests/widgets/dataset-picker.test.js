@@ -375,6 +375,23 @@ suite('Widget dataset-picker — Erweiterung aus dem Schema', () => {
     host.remove();
   });
 
+  test('a row id assigned while the select has focus stays with the row on the next choice', async () => {
+    const { host, model } = await mountPicker(Multi);
+    model().datasets = [{ valueRef: null, groupRef: null }];
+    await flush();
+    const sel = host.querySelector('select[data-slot="valueRef"]');
+    sel.focus();
+    choose(sel, 'a');
+    await flush();
+    const id = model().datasets[0].id;
+    assertTrue(typeof id === 'string' && id !== '', 'the write assigns an id');
+    assertTrue(document.activeElement === sel, 'focus stays');
+    choose(sel, 'b');
+    await flush();
+    assertEqual(model().datasets[0].id, id);
+    host.remove();
+  });
+
   test('row ids survive edits and removal; a new row gets a fresh one on the write', async () => {
     const { host, model } = await mountPicker(Multi);
     model().datasets = [{ valueRef: null, groupRef: null, id: 'r1' }, { valueRef: null, groupRef: null, id: 'r2' }];
