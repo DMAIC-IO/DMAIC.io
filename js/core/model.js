@@ -44,6 +44,7 @@ import { isIsoDate } from './local-date.js';
 import { plainLength } from './rich-text.js';
 import { TableData, isCell } from './table-data.js';
 import { readOnlyReason, readOnlyError, requireWritable } from './write-guard.js';
+import { withRowIds } from './dataset-ids.js';
 
 // ─── Feld-Konstruktoren ─────────────────────────────────────
 
@@ -1437,6 +1438,23 @@ function writeAtomically(model, out) {
 }
 
 /**
+ * Run `fn` as an automatic write (a follow-up, not the user's action): its
+ * writes assign no ids to `datasets` rows. Nests.
+ * @template T
+ * @param {object} model @param {() => T} fn
+ * @returns {T} what `fn` returns
+ */
+export function asAutoWrite(model, fn) {
+  const m = /** @type {any} */ (model);
+  m._auto = (m._auto ?? 0) + 1;
+  try {
+    return fn();
+  } finally {
+    m._auto -= 1;
+  }
+}
+
+/**
  * Alle Felder und Ansichtsfelder aus einem anderen Model übernehmen, ohne
  * den Beobachter zu berühren (`applyRemoteState`). `source` ist bereits geprüft.
  * @param {object} model @param {object} source
@@ -1449,7 +1467,7 @@ export function replaceFields(model, source) {
 
 // ─── defineModel ────────────────────────────────────────────
 
-const RESERVED = new Set(['constructor', 'toJSON', 'fromJSON', 'hasContent', 'execute', '$tableRev', '_v', '_obs', '_schema', 'context', '_ctx', '_run', '$contentWrites', '_inv', '_histMode', '_guard']);
+const RESERVED = new Set(['constructor', 'toJSON', 'fromJSON', 'hasContent', 'execute', '$tableRev', '_v', '_obs', '_schema', 'context', '_ctx', '_run', '$contentWrites', '_inv', '_histMode', '_guard', '_auto']);
 
 /**
  * Das Schema eines Models oder einer Model-Klasse.
@@ -1857,6 +1875,8 @@ export function defineModel(schema) {
     constructor(context) {
       this._v = {};
       Object.defineProperty(this, '_run', { value: 0, writable: true, configurable: true, enumerable: false });
+      // Automatic writes running (`asAutoWrite`): they assign no datasets row ids.
+      Object.defineProperty(this, '_auto', { value: 0, writable: true, configurable: true, enumerable: false });
       Object.defineProperty(this, '$tableRev', { value: 0, writable: true, configurable: true, enumerable: false });
       // Schreibzugriffe auf Inhaltsfelder (Setter, markTableChanged): Pflicht zur Umkehrung im Modus inverse.
       Object.defineProperty(this, '$contentWrites', { value: 0, writable: true, configurable: true, enumerable: false });
@@ -1916,7 +1936,8 @@ export function defineModel(schema) {
           // Ohne Invariantenprüfung beim Schreiben: repair arbeitet auf dem Ladezustand.
           const loading = /** @type {any} */ (m);
           loading._run += 1;
-          try { inv.repair.call(m, m); } catch { /* Rückfall auf die Vorgabewerte */ } finally { loading._run -= 1; }
+          loading._auto += 1;
+          try { inv.repair.call(m, m); } catch { /* Rückfall auf die Vorgabewerte */ } finally { loading._run -= 1; loading._auto -= 1; }
           try { healed = inv.test.call(m, m); } catch { healed = false; }
         }
         if (!healed) inv.fields.forEach((f) => { m._v[f] = defaultOf(all[f], contextOf(m), f); });
@@ -1952,6 +1973,8 @@ export function defineModel(schema) {
   }
 
   Model.schema = Object.freeze({ fields, view, commands, version, migrations, invariants, derived, derivedBulk });
+  /** Fields of kind `datasets`: their rows get ids on the user's write (core/dataset-ids.js). */
+  const datasetFields = Object.keys(all).filter((k) => all[k].kind === 'datasets');
   for (const [k, s] of Object.entries(all)) {
     const content = Object.hasOwn(fields, k);
     Object.defineProperty(Model.prototype, k, {
@@ -1967,11 +1990,17 @@ export function defineModel(schema) {
           if (JSON.stringify(cloneJSONWithoutTables(next)) === JSON.stringify(cloneJSONWithoutTables(before))) return;
           throw readOnlyError(reason);
         }
-        this._v[k] = next;
+        const filled = rowIdWrites(this, k, s, next, before);
+        const stored = filled[k] ?? next;
+        const prior = Object.fromEntries(Object.keys(filled).map((f) => [f, this._v[f]]));
+        this._v[k] = stored;
+        for (const [f, rows] of Object.entries(filled)) this._v[f] = rows;
         if (content) this.$contentWrites += 1;
+        for (const f of Object.keys(filled)) if (f !== k && Object.hasOwn(fields, f)) this.$contentWrites += 1;
         if ((this._run ?? 0) > 0 || !invariantsOf[k]) return;
         const broken = brokenInvariant(this, invariants, invariantsOf[k]);
         if (broken !== null) {
+          for (const [f, v] of Object.entries(prior)) this._v[f] = v;
           this._v[k] = before;
           throw invariantError(k, next, broken);
         }
@@ -1979,6 +2008,25 @@ export function defineModel(schema) {
       enumerable: true,
       configurable: true,
     });
+  }
+  /**
+   * Datasets rows that get ids with the write of `next` to field `k`: the field
+   * itself when it is `datasets`, every id-less `datasets` field when the spec
+   * carries `seriesEdits: true`. None for an automatic write or an unchanged value.
+   * @param {any} model @param {string} k @param {any} s @param {any} next @param {any} before
+   * @returns {Record<string, object[]>} field → rows with ids, only fields whose rows change
+   */
+  function rowIdWrites(model, k, s, next, before) {
+    /** @type {Record<string, object[]>} */
+    const out = {};
+    const targets = s.kind === 'datasets' ? [k] : s.seriesEdits === true ? datasetFields : [];
+    if (targets.length === 0 || (model._auto ?? 0) > 0 || JSON.stringify(next) === JSON.stringify(before)) return out;
+    for (const f of targets) {
+      const rows = f === k ? next : model._v[f];
+      const withIds = withRowIds(rows);
+      if (withIds !== rows) out[f] = withIds;
+    }
+    return out;
   }
   for (const [name, def] of Object.entries(commands)) {
     Object.defineProperty(Model.prototype, name, {

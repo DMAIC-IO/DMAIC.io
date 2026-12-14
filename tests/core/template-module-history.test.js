@@ -6,7 +6,7 @@ import Alpine from '../../vendor/alpinejs/csp.js';
 import { registerCommandDirectives } from '../../js/core/command-directives.js';
 import { registerFieldDirective } from '../../js/core/field-directive.js';
 import { createModule } from '../../js/core/template-module.js';
-import { defineModel, command, text, number, boolean, list, object, index, recordInverse, table, markTableChanged } from '../../js/core/model.js';
+import { defineModel, command, text, number, boolean, list, object, index, recordInverse, table, markTableChanged, datasets, columnRef } from '../../js/core/model.js';
 import { deepFreeze } from '../../js/core/deep-freeze.js';
 
 /** A Model of its own per module: `createModule` names the Model after the module id. */
@@ -850,5 +850,35 @@ suite('createModule history: every user action is one step', () => {
     await attach(container);
     assertDeepEqual(data().model.grid.columns[0], [5, 9]);
     assertEqual(mod.historyCan('undo'), false, 'the foreign write went unnoticed: the history was not restarted');
+  });
+});
+
+suite('createModule history — datasets row ids', () => {
+  const ChartDoc = defineModel({
+    fields: {
+      datasets: datasets({ x: columnRef() }, { multi: true }),
+      chart: object({ title: text({ optional: true }) }, { default: () => ({}), seriesEdits: true }),
+    },
+  });
+  const initial = { datasets: [{ x: { instanceId: 'ws', columnId: 'c1' } }, { x: null }], chart: {} };
+  const ids = (data) => data().model.datasets.map((r) => r.id ?? null);
+
+  test('one undo removes the chart edit and the assigned ids together', async () => {
+    const { mod, data } = await mount(true, { Model: ChartDoc, html: '<span></span>', initial });
+    assertDeepEqual(ids(data), [null, null], 'loading writes no id');
+    data().model.chart = { title: 'T' };
+    await flush();
+    assertTrue(ids(data).every((id) => typeof id === 'string'), 'the edit assigns ids');
+    assertTrue(mod.historyStep('undo'));
+    await flush();
+    assertDeepEqual([data().model.chart, ids(data)], [{}, [null, null]]);
+    assertEqual(mod.historyCan('undo'), false, 'edit and ids were one step');
+  });
+
+  test('an automatic change (amend) assigns no ids', async () => {
+    const { mod, data } = await mount(true, { Model: ChartDoc, html: '<span></span>', initial });
+    mod.historyAmend(() => { data().model.chart = { title: 'auto' }; });
+    await flush();
+    assertDeepEqual(ids(data), [null, null]);
   });
 });

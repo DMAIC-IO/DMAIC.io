@@ -1,0 +1,93 @@
+/**
+ * Tests for datasets row ids assigned on the user's write: `withRowIds` and the
+ * two setter rules of the model (datasets field, chart edits field with
+ * `seriesEdits: true`). Loading and automatic writes add no id.
+ */
+import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../test-utils.js';
+import { withRowIds } from '../../js/core/dataset-ids.js';
+import { defineModel, datasets, columnRef, object, text, asAutoWrite } from '../../js/core/model.js';
+
+const ref = (c) => ({ instanceId: 'ws-1', columnId: c });
+
+suite('withRowIds', () => {
+  test('returns the identical array when every row has an id', () => {
+    const rows = [{ x: null, id: 'a' }, { x: null, id: 'b' }];
+    assertTrue(withRowIds(rows, () => 'new') === rows);
+  });
+
+  test('keeps existing ids and fills only the missing ones', () => {
+    let n = 0;
+    const rows = [{ x: 1, id: 'a' }, { x: 2 }, { x: 3 }];
+    const out = withRowIds(rows, () => `n${++n}`);
+    assertDeepEqual(out, [{ x: 1, id: 'a' }, { x: 2, id: 'n1' }, { x: 3, id: 'n2' }]);
+    assertTrue(out[0] === rows[0], 'a row with id is kept as it is');
+    assertTrue(!('id' in rows[1]), 'the input rows are not changed');
+  });
+
+  test('uses uid() by default', () => {
+    const [row] = withRowIds([{ x: 1 }]);
+    assertTrue(/^[0-9a-f-]{36}$/.test(row.id), `uid-shaped id expected, got ${row.id}`);
+  });
+});
+
+const Chart = defineModel({
+  fields: {
+    datasets: datasets({ x: columnRef(), y: columnRef() }, { multi: true }),
+    chart: object({ title: text({ optional: true }) }, { default: () => ({}), seriesEdits: true }),
+    note: text({ default: '' }),
+  },
+});
+
+const OLD = { datasets: [{ x: ref('c1'), y: null }, { x: ref('c2'), y: ref('c3'), id: 'keep' }], chart: {}, note: '' };
+const hasIds = (rows) => rows.every((r) => typeof r.id === 'string' && r.id !== '');
+
+suite('model — datasets row ids on the user write', () => {
+  test('loading id-less rows writes nothing', () => {
+    const m = Chart.fromJSON(OLD);
+    assertEqual(m.$contentWrites, 0);
+    assertDeepEqual(m.toJSON().datasets, OLD.datasets);
+  });
+
+  test('the defaults stay id-less', () => {
+    assertTrue(!('id' in new Chart().datasets[0]));
+  });
+
+  test('writing the datasets field adds ids to id-less rows', () => {
+    const m = Chart.fromJSON(OLD);
+    m.datasets = [...OLD.datasets, { x: ref('c4'), y: null }];
+    assertTrue(hasIds(m.datasets));
+    assertEqual(m.datasets[1].id, 'keep');
+    assertDeepEqual(m.datasets.map(({ id: _id, ...r }) => r), [...OLD.datasets, { x: ref('c4'), y: null }].map(({ id: _id, ...r }) => r));
+  });
+
+  test('writing the chart edits field adds ids to the datasets rows, nothing else lost', () => {
+    const m = Chart.fromJSON({ ...OLD, note: 'n' });
+    m.chart = { title: 'T' };
+    assertTrue(hasIds(m.datasets));
+    assertEqual(m.datasets[1].id, 'keep');
+    assertDeepEqual(m.datasets[0].x, ref('c1'));
+    assertDeepEqual([m.chart, m.note], [{ title: 'T' }, 'n']);
+  });
+
+  test('a field without seriesEdits adds no ids', () => {
+    const m = Chart.fromJSON(OLD);
+    m.note = 'x';
+    assertTrue(!('id' in m.datasets[0]));
+  });
+
+  test('an automatic write adds no ids', () => {
+    const m = Chart.fromJSON(OLD);
+    asAutoWrite(m, () => { m.chart = { title: 'T' }; m.datasets = [{ x: ref('c9'), y: null }]; });
+    assertTrue(!('id' in m.datasets[0]));
+    assertEqual(m._auto, 0, 'the counter is back at 0');
+  });
+
+  test('ids keep their value on the next write', () => {
+    const m = Chart.fromJSON(OLD);
+    m.chart = { title: 'T' };
+    const ids = m.datasets.map((r) => r.id);
+    m.chart = { title: 'U' };
+    m.datasets = [...m.datasets];
+    assertDeepEqual(m.datasets.map((r) => r.id), ids);
+  });
+});

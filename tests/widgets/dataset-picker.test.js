@@ -375,7 +375,7 @@ suite('Widget dataset-picker — Erweiterung aus dem Schema', () => {
     host.remove();
   });
 
-  test('row ids survive edits and removal; a new row has none', async () => {
+  test('row ids survive edits and removal; a new row gets a fresh one on the write', async () => {
     const { host, model } = await mountPicker(Multi);
     model().datasets = [{ valueRef: null, groupRef: null, id: 'r1' }, { valueRef: null, groupRef: null, id: 'r2' }];
     await flush();
@@ -387,7 +387,8 @@ suite('Widget dataset-picker — Erweiterung aus dem Schema', () => {
     host.querySelector('[data-action="add-dataset"]').click();
     await flush();
     assertEqual(model().datasets.length, 2);
-    assertEqual(model().datasets[1].id, undefined);
+    assertEqual(model().datasets[0].id, 'r2');
+    assertTrue(typeof model().datasets[1].id === 'string' && !['r1', 'r2'].includes(model().datasets[1].id));
     host.remove();
   });
 });

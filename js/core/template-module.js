@@ -6,7 +6,7 @@ import { getModuleReferences, hasModuleReferences } from './references-registry.
 import { initialModel, loadModel } from './initial-model.js';
 import { ModuleHistory } from './module-history.js';
 import { trackFieldSteps } from './history-fields.js';
-import { schemaOf, checkParams, setModelName, setCommandObserver, replaceFields, runCommand, cloneJSON, setModelContext, activeContext, setHistoryMode, collectInverses, jsonWithoutTables, schemaHasTable, tableCellCount, reservedCommandParams, reservedParamText } from './model.js';
+import { schemaOf, checkParams, setModelName, setCommandObserver, replaceFields, runCommand, cloneJSON, setModelContext, activeContext, setHistoryMode, collectInverses, jsonWithoutTables, schemaHasTable, tableCellCount, reservedCommandParams, reservedParamText, asAutoWrite } from './model.js';
 import { schemaAgentEntry, readSchemaModel } from './agent/agent-schema.js';
 import { attachGesture } from './interaction/attach.js';
 import { isGesture } from './interaction/define.js';
@@ -1233,11 +1233,15 @@ export function createModule(base) {
     /** Is the project closed? @returns {boolean} */
     _isReadOnly() { return this._context?.stateManager?.isCompleted?.() === true; },
 
-    /** Run an automatic change (no user action): it may adjust the model in memory of a closed project. */
+    /**
+     * Run an automatic change (no user action): it may adjust the model in memory of a
+     * closed project, and its writes assign no datasets row ids (`asAutoWrite`).
+     */
     _asFollowUp(fn) {
       const outer = this._followUp;
       this._followUp = true;
-      try { fn(); } finally { this._followUp = outer; }
+      const live = schema ? this.getActionData()?.model : null;
+      try { if (live) asAutoWrite(live, fn); else fn(); } finally { this._followUp = outer; }
     },
 
     _recordHistory(model) {

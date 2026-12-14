@@ -263,7 +263,10 @@ suite('xy-plot: Viewmodel im Browser', () => {
     assertEqual(vm.model.legacySeries.length, 1, 'Rückgängig leert die Einstellungen nicht erneut');
     assertTrue(mod.historyStep('redo'), 'kein Schritt zum Wiederholen');
     await settle();
-    assertDeepEqual(JSON.parse(JSON.stringify(vm.model.datasets)), [row(0, 2)]);
+    // Redo brings back the user's write with the row id it assigned.
+    const { id, ...redone } = JSON.parse(JSON.stringify(vm.model.datasets))[0];
+    assertDeepEqual([redone], [row(0, 2)]);
+    assertEqual(typeof id, 'string');
     assertEqual(vm.model.legacySeries.length, 0);
   });
 
