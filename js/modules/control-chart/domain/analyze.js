@@ -546,6 +546,15 @@ export function allViolations(analysis) {
 }
 
 /**
+ * Number of plotted points of the first subchart; 0 without an ok analysis.
+ * @param {any} analysis
+ * @returns {number}
+ */
+export function pointCount(analysis) {
+  return analysis?.status === 'ok' ? analysis.fit.subcharts[analysis.ct.subcharts[0].id].values.length : 0;
+}
+
+/**
  * The points violating a rule on at least one subchart, each once, ascending.
  * @param {Extract<Analysis, { status: 'ok' }>} analysis
  * @returns {number[]}

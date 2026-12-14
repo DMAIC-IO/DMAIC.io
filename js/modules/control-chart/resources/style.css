@@ -151,6 +151,10 @@
   white-space: nowrap;
 }
 
+.control-chart__v-meta {
+  color: var(--color-text-tertiary);
+  white-space: nowrap;
+}
 .control-chart__v-ann[data-excluded="1"] {
   color: var(--color-text-tertiary);
   text-decoration: line-through;

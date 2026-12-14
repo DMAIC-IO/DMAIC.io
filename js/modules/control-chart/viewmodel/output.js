@@ -74,7 +74,7 @@ export function outputView(ctx) {
     /** Die Zeilen der Verletzungsliste; leer ohne Ergebnis. */
     get violationRows() {
       if (!this.hasResult) return [];
-      return violationRowsOf(/** @type {Ok} */ (this.analysis), annotationsOf(this.model), this.t, gt);
+      return violationRowsOf(/** @type {Ok} */ (this.analysis), annotationsOf(this.model), this.t, gt, ctx.i18n.getLanguage());
     },
     /** Es gibt Verletzungen. */
     get showViolations() { return this.violationRows.length > 0; },

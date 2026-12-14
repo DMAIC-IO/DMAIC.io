@@ -99,7 +99,7 @@ suite('control-chart: Model — Schema und Vorgaben', () => {
       'stagesText', 'usl', 'lsl', 'enabledRules', 'annotations', 'subgroupAnnotations',
       'annotationColumn', 'columnAnnotations', 'frozenLimits']);
     assertDeepEqual(Object.keys(State.schema.view).sort(), ['charts', 'exampleWorksheetId']);
-    assertDeepEqual(Object.keys(State.schema.commands), ['setChartType', 'toggleRule', 'removeAnnotation']);
+    assertDeepEqual(Object.keys(State.schema.commands), ['setChartType', 'toggleRule', 'removeAnnotation', 'annotate']);
     assertDeepEqual(Object.keys(State.schema.invariants), ['subgroupRange', 'chartKeys']);
     assertDeepEqual([...State.schema.invariants.chartKeys.fields], ['charts']);
     assertDeepEqual([...State.schema.invariants.subgroupRange.fields], ['subgroupSize', 'chartTypeId']);
@@ -127,7 +127,7 @@ suite('control-chart: Model — Schema und Vorgaben', () => {
     assertEqual(a.key.kind, 'number');
     assertEqual(a.key.integer, true);
     assertEqual(a.key.min, 0);
-    assertDeepEqual(Object.keys(a.value.shape), ['comment', 'excluded']);
+    assertDeepEqual(Object.keys(a.value.shape), ['comment', 'excluded', 'date', 'user']);
     const s = State.schema.fields.subgroupAnnotations;
     assertDeepEqual([s.kind, s.key.min, s.value.kind, s.value.key.min], ['map', 2, 'map', 0], 'je Untergruppengröße ab 2');
   });
@@ -162,7 +162,7 @@ suite('control-chart: Model — Schema und Vorgaben', () => {
 
   test('hasContent: jede Abweichung zählt, Ansichtsfelder nicht', () => {
     for (const v of [{ columnRef: ref('value') }, { baselineCount: 5 }, { stagesText: '10' }, { usl: 1 }, { lsl: 1 },
-      { enabledRules: [] }, { enabledRules: [1, 2] }, { annotations: { 3: { comment: 'x', excluded: false } } }]) {
+      { enabledRules: [] }, { enabledRules: [1, 2] }, { annotations: { 3: { comment: 'x', excluded: false, date: '', user: '' } } }]) {
       assertEqual(make(v).hasContent(), true, JSON.stringify(v));
     }
     const s = new State();
@@ -329,7 +329,7 @@ suite('control-chart: Model — Kommandos', () => {
   test('removeAnnotation löscht den Eintrag; ein Index ohne Anmerkung wird mit param index abgelehnt', () => {
     const m = load(LEGACY);
     m.removeAnnotation({ index: 20 });
-    assertDeepEqual(plain(m.annotations), { 28: { comment: 'Messung wiederholt', excluded: false } });
+    assertDeepEqual(plain(m.annotations), { 28: { comment: 'Messung wiederholt', excluded: false, date: '', user: '' } });
     for (const index of [20, 5]) {
       const err = thrown(() => m.removeAnnotation({ index }));
       assertEqual(err.param, 'index', String(index));
@@ -340,19 +340,49 @@ suite('control-chart: Model — Kommandos', () => {
   });
 
   test('removeAnnotation bei X̄ nimmt die Annotation der aktuellen Untergruppengröße', () => {
-    const m = make({ annotations: { 3: { comment: 'Einzelwert', excluded: false } },
-      subgroupAnnotations: { 5: { 3: { comment: 'Untergruppe', excluded: true } }, 2: { 3: { comment: 'Paar', excluded: false } } } });
+    const m = make({ annotations: { 3: { comment: 'Einzelwert', excluded: false, date: '', user: '' } },
+      subgroupAnnotations: { 5: { 3: { comment: 'Untergruppe', excluded: true, date: '', user: '' } }, 2: { 3: { comment: 'Paar', excluded: false, date: '', user: '' } } } });
     m.setChartType({ chartTypeId: 'xbar-r' });
     setFields(m, { subgroupSize: 5 });
     m.removeAnnotation({ index: 3 });
-    assertDeepEqual(plain(m.subgroupAnnotations), { 2: { 3: { comment: 'Paar', excluded: false } } });
+    assertDeepEqual(plain(m.subgroupAnnotations), { 2: { 3: { comment: 'Paar', excluded: false, date: '', user: '' } } });
     assertDeepEqual(Object.keys(m.annotations), ['3']);
     assertEqual(thrown(() => m.removeAnnotation({ index: 3 })).param, 'index');
   });
 
+  test('annotate keeps excluded and sets all fields', () => {
+    const m = make({ annotations: { 5: { comment: '', excluded: true, date: '', user: '' } } });
+    m.annotate({ index: 5, comment: 'Düse gereinigt', date: '2026-12-14', user: 'Anna' });
+    assertDeepEqual(plain(m.annotations), { 5: { comment: 'Düse gereinigt', excluded: true, date: '2026-12-14', user: 'Anna' } });
+  });
+
+  test('annotate with an empty comment removes a comment-only entry; X̄ writes into subgroupAnnotations', () => {
+    const m = make({ annotations: { 5: { comment: 'x', excluded: false, date: '', user: '' } } });
+    m.annotate({ index: 5, comment: '' });
+    assertDeepEqual(plain(m.annotations), {});
+    const x = make({});
+    x.setChartType({ chartTypeId: 'xbar-r' });
+    setFields(x, { subgroupSize: 5 });
+    x.annotate({ index: 5, comment: 'Charge', user: 'Anna' });
+    assertDeepEqual(plain(x.subgroupAnnotations), { 5: { 5: { comment: 'Charge', excluded: false, date: '', user: 'Anna' } } });
+    assertDeepEqual(plain(x.annotations), {});
+  });
+
+  test('signalLog lists the signalling points with their annotation; points beyond the count are ignored', () => {
+    const m = load(LEGACY);
+    m.annotate({ index: 20, date: '2026-12-14', user: 'Anna' });
+    m.annotate({ index: 999, comment: 'ghost' });
+    const log = derived(m, ['signalLog'], LEGACY_SRC).signalLog;
+    assertDeepEqual(log.map((e) => e.index), [20, 21, 24, 25, 26, 28]);
+    assertDeepEqual(plain(log[0]), { index: 20, rules: [1], comment: 'Werkzeugwechsel', date: '2026-12-14', user: 'Anna', excluded: true, acknowledged: true });
+    assertEqual(log[1].acknowledged, false);
+    assertEqual(log.some((e) => e.index === 999), false);
+    assertDeepEqual(derived(make({}), ['signalLog']).signalLog, []);
+  });
+
   test('an annotation belongs to its column: it rests while another column is charted', () => {
     const excluded = (m) => inputsOf(m, sourceColumns(SRC)).excluded;
-    const point = (comment) => ({ comment, excluded: true });
+    const point = (comment) => ({ comment, excluded: true, date: '', user: '' });
     const m = make({ columnRef: ref('durchmesser') });
     setFields(m, withAnnotation(m, 4, point('tool')));
     setFields(m, { columnRef: ref('laenge') });
@@ -372,7 +402,7 @@ suite('control-chart: Model — Kommandos', () => {
 
 suite('control-chart: Model — Form der eingefrorenen Grenzen', () => {
   test('frozenLimits hat die Schlüssel, die freezeLimitsOf baut, und nimmt das Ergebnis an', () => {
-    const m = make({ columnRef: ref('durchmesser'), baselineCount: 20, annotations: { 4: { comment: '', excluded: true } } });
+    const m = make({ columnRef: ref('durchmesser'), baselineCount: 20, annotations: { 4: { comment: '', excluded: true, date: '', user: '' } } });
     const f = freezeLimitsOf(m, analyze(inputsOf(m, sourceColumns(SRC))));
     assertDeepEqual(keyPaths(f).sort(), shapePaths(State.schema.fields.frozenLimits).sort());
     setFields(m, { frozenLimits: f });

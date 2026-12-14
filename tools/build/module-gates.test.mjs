@@ -1331,13 +1331,15 @@ test('checkViewReads: enge Ausnahme je Datei, Glied und Name; übrige Prüfungen
   assert.equal(checkViewReads([vm], base).length, 3);
 });
 
-test('Lesezugriff-Ausnahmen: nur worksheet, je Eintrag Grund, Datei und Glied', () => {
-  assert.deepEqual(Object.keys(VIEW_READ_EXEMPTIONS), ['worksheet']);
-  for (const e of VIEW_READ_EXEMPTIONS.worksheet) {
+test('Lesezugriff-Ausnahmen: nur worksheet und control-chart, je Eintrag Grund, Datei und Glied', () => {
+  assert.deepEqual(Object.keys(VIEW_READ_EXEMPTIONS), ['worksheet', 'control-chart']);
+  for (const e of Object.values(VIEW_READ_EXEMPTIONS).flat()) {
     assert.ok(e.reason.length > 20 && e.file && e.member && e.names.length > 0, JSON.stringify(e));
   }
   assert.deepEqual(VIEW_READ_EXEMPTIONS.worksheet.map((e) => `${e.file} › ${e.member}`),
     ['viewmodel/sheets.js › init', 'viewmodel/toolbar.js › init']);
+  assert.deepEqual(VIEW_READ_EXEMPTIONS['control-chart'].map((e) => `${e.file} › ${e.member}`),
+    ['viewmodel/viewmodel.js › defaultUser']);
 });
 
 test('checkViewReads: nicht auflösbarer view-Teil wird gemeldet', () => {

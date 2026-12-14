@@ -11,6 +11,7 @@
  * gelöscht“ und das Altprojekt mit der Übernahme alter chartEdits je
  * Teilkarte.
  */
+import { todayIso } from '../../js/core/point-annotations.js';
 import { suite, test, assert, assertEqual, assertTrue, assertDeepEqual, assertDeepClose } from '../test-utils.js';
 import Alpine from '../../vendor/alpinejs/csp.js';
 import mod from '../../js/modules/control-chart/viewmodel/viewmodel.js';
@@ -582,7 +583,7 @@ suite('control-chart: Viewmodel im Browser', () => {
     assertTrue(/0\.\.29/.test(err.message), err.message);
     assertDeepEqual(Object.keys(plain(vm.model.annotations)), ['20', '28']);
     vm.setAnnotation({ index: 24, comment: 'Neu', excluded: false });
-    assertDeepEqual(plain(vm.model.annotations[24]), { comment: 'Neu', excluded: false });
+    assertDeepEqual(plain(vm.model.annotations[24]), { comment: 'Neu', excluded: false, date: '', user: '' });
     vm.setAnnotation({ index: 24, comment: '', excluded: false });
     assertEqual(Object.hasOwn(vm.model.annotations, '24'), false);
     // Dialog über die Zeile ohne Anmerkung: leere Startwerte, Fokus auf dem Kommentar, kein Löschknopf.
@@ -603,7 +604,7 @@ suite('control-chart: Viewmodel im Browser', () => {
     h.dialog.open.api.confirm();
     await settle();
     assertEqual(h.dialog.open, null, 'Dialog nach dem Speichern offen');
-    assertDeepEqual(plain(vm.model.annotations[24]), { comment: 'Lauf', excluded: true });
+    assertDeepEqual(plain(vm.model.annotations[24]), { comment: 'Lauf', excluded: true, date: todayIso(), user: '' });
     assertDeepEqual([...h.in('i')[0].config.excludedIndices], [20, 24]);
     assertEqual(text(h.qa('.control-chart__violation-row')[3].querySelector('.control-chart__v-ann')), 'Lauf ⊘');
     // Bestehende Anmerkung über Enter: Startwerte aus current, Löschknopf mit allgemeiner Rückfrage.
@@ -641,7 +642,7 @@ suite('control-chart: Viewmodel im Browser', () => {
     const vm = h.vm();
     vm.setAnnotation({ index: 3, comment: 'Schicht', excluded: true });
     await settle();
-    assertDeepEqual(plain(vm.model.subgroupAnnotations), { 5: { 3: { comment: 'Schicht', excluded: true } } });
+    assertDeepEqual(plain(vm.model.subgroupAnnotations), { 5: { 3: { comment: 'Schicht', excluded: true, date: '', user: '' } } });
     assertDeepEqual([...h.in('xbar')[0].config.excludedIndices], [3]);
     assertEqual(vm.otherAnnotations, '');
     vm.openAnnotation({ index: 3 });

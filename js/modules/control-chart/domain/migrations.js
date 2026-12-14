@@ -196,3 +196,28 @@ export function from11(json) {
   const annotated = [json.annotations, json.subgroupAnnotations].some((a) => isObject(a) && Object.keys(a).length > 0);
   return annotated ? { ...json, annotationColumn: json.columnRef ?? null } : json;
 }
+
+/**
+ * Adds `date` and `user` (empty) to every annotation entry: the plain ones,
+ * those per subgroup size and those of other columns. Existing values are
+ * kept; non-string values become text.
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export function from12(json) {
+  /** @param {unknown} v @returns {unknown} */
+  const entry = (v) => (isObject(v) ? { ...v, date: v.date == null ? '' : String(v.date), user: v.user == null ? '' : String(v.user) } : v);
+  /** @param {unknown} m @returns {unknown} */
+  const entries = (m) => (isObject(m) && !Array.isArray(m) ? Object.fromEntries(Object.entries(m).map(([k, v]) => [k, entry(v)])) : m);
+  /** @param {unknown} m @returns {unknown} */
+  const sized = (m) => (isObject(m) && !Array.isArray(m) ? Object.fromEntries(Object.entries(m).map(([k, v]) => [k, entries(v)])) : m);
+  const out = { ...json };
+  if ('annotations' in out) out.annotations = entries(out.annotations);
+  if ('subgroupAnnotations' in out) out.subgroupAnnotations = sized(out.subgroupAnnotations);
+  if (Array.isArray(out.columnAnnotations)) {
+    out.columnAnnotations = out.columnAnnotations.map((/** @type {any} */ c) => (isObject(c)
+      ? { ...c, annotations: entries(c.annotations), subgroupAnnotations: sized(c.subgroupAnnotations) }
+      : c));
+  }
+  return out;
+}

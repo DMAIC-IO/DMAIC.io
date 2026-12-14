@@ -11,10 +11,10 @@
  * @property {number|null} usl
  * @property {number|null} lsl
  * @property {Array<1|2|3|4|5|6|7|8>} enabledRules
- * @property {Record<string, { comment: string, excluded: boolean }>} annotations
- * @property {Record<string, Record<string, { comment: string, excluded: boolean }>>} subgroupAnnotations
+ * @property {Record<string, { comment: string, excluded: boolean, date: string, user: string }>} annotations
+ * @property {Record<string, Record<string, { comment: string, excluded: boolean, date: string, user: string }>>} subgroupAnnotations
  * @property {{ instanceId: string, sheetId?: string, columnId: string }|null} annotationColumn
- * @property {{ columnRef: { instanceId: string, sheetId?: string, columnId: string }, annotations: Record<string, { comment: string, excluded: boolean }>, subgroupAnnotations: Record<string, Record<string, { comment: string, excluded: boolean }>> }[]} columnAnnotations
+ * @property {{ columnRef: { instanceId: string, sheetId?: string, columnId: string }, annotations: Record<string, { comment: string, excluded: boolean, date: string, user: string }>, subgroupAnnotations: Record<string, Record<string, { comment: string, excluded: boolean, date: string, user: string }>> }[]} columnAnnotations
  * @property {{ chartTypeId: 'i-mr'|'xbar-r'|'xbar-s', subgroupSize: number, columnRef: { instanceId: string, sheetId?: string, columnId: string }|null, baselineEnd: number|null, primary: { cl: number|null, ucl: number|null, lcl: number|null, sigma: number|null }, secondary: { cl: number|null, ucl: number|null, lcl: number|null, sigma: number|null }, excludedIndices: number[] }|null} frozenLimits
  */
 
@@ -41,11 +41,21 @@
  */
 
 /**
+ * @typedef {object} AnnotateCommand
+ * @property {number} index
+ * @property {string} [comment]
+ * @property {boolean} [excluded]
+ * @property {string} [date]
+ * @property {string} [user]
+ */
+
+/**
  * @typedef {StateFields & StateView & {
  *   setChartType(cmd: SetChartTypeCommand): void,
  *   toggleRule(cmd: ToggleRuleCommand): void,
  *   removeAnnotation(cmd: RemoveAnnotationCommand): void,
- *   execute(cmd: ({ type: 'setChartType' } & SetChartTypeCommand) | ({ type: 'toggleRule' } & ToggleRuleCommand) | ({ type: 'removeAnnotation' } & RemoveAnnotationCommand)): unknown,
+ *   annotate(cmd: AnnotateCommand): void,
+ *   execute(cmd: ({ type: 'setChartType' } & SetChartTypeCommand) | ({ type: 'toggleRule' } & ToggleRuleCommand) | ({ type: 'removeAnnotation' } & RemoveAnnotationCommand) | ({ type: 'annotate' } & AnnotateCommand)): unknown,
  *   toJSON(): object,
  *   hasContent(): boolean,
  *   readonly context: import('../../../core/model.js').ModelContext,

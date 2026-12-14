@@ -8,6 +8,8 @@
  * und Darstellungsklassen. Rechnet nichts.
  */
 import { formatNumber } from '../../../core/number-format.js';
+import { isIsoDate } from '../../../core/local-date.js';
+import { localeOf } from '../../../core/locale.js';
 import { annotationsOf } from '../domain/annotations.js';
 import { allViolations, excludedOf, signalsOf } from '../domain/analyze.js';
 
@@ -154,7 +156,24 @@ export function chartViewsOf(a, model, col, t, lang) {
  * @property {boolean} hasAnn der Punkt hat eine Anmerkung
  * @property {string} annText Kommentar, „⊘“ bei Ausschluss
  * @property {boolean} annExcluded der Punkt ist ausgeschlossen
+ * @property {string} annMeta Datum (App-Sprache) und Benutzer der Anmerkung, "" ohne beides
  */
+
+/**
+ * Date (in the app locale) and user of an annotation, joined by " · ";
+ * empty parts are omitted.
+ * @param {{ date?: string, user?: string }|undefined} ann
+ * @param {string} lang
+ * @returns {string}
+ */
+function annMetaOf(ann, lang) {
+  let day = ann?.date ?? '';
+  if (isIsoDate(day)) {
+    const [y, m, d] = day.split('-').map(Number);
+    day = new Date(y, m - 1, d).toLocaleDateString(localeOf(lang), { day: '2-digit', month: '2-digit', year: 'numeric' });
+  }
+  return [day, ann?.user ?? ''].filter(Boolean).join(' · ');
+}
 
 /**
  * Die Verletzungsliste beider Teilkarten: je Punkt, Regel und Teilkarte eine
@@ -163,9 +182,10 @@ export function chartViewsOf(a, model, col, t, lang) {
  * @param {Record<string, { comment: string, excluded: boolean }>} annotations
  * @param {Translate} t
  * @param {Translate} gt globaler Übersetzer (`common.*`)
+ * @param {string} [lang] App-Sprache für das Datum der Anmerkung
  * @returns {ViolationRow[]}
  */
-export function violationRowsOf(a, annotations, t, gt) {
+export function violationRowsOf(a, annotations, t, gt, lang = 'de') {
   return allViolations(a).map((v) => {
     const ann = annotations[v.index];
     return {
@@ -178,6 +198,7 @@ export function violationRowsOf(a, annotations, t, gt) {
       hasAnn: Boolean(ann),
       annText: ann ? (ann.comment || '') + (ann.excluded ? ' ⊘' : '') : '',
       annExcluded: Boolean(ann?.excluded),
+      annMeta: annMetaOf(ann, lang),
     };
   });
 }

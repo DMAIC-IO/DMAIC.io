@@ -16,13 +16,14 @@
  * (`$watch` in `init`, im Schritt der Spaltenänderung).
  */
 import { createModule } from '../../../core/template-module.js';
-import { command, number, text, boolean, setFields } from '../../../core/model.js';
+import { command, number, text, boolean, date, setFields } from '../../../core/model.js';
+import { mergeAnnotation, todayIso, userNameOf } from '../../../core/point-annotations.js';
 import { requireIndex } from '../../../core/validate.js';
 import { sourceColumns } from '../../../core/source-columns.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { annotationsOf, withAnnotation } from '../domain/annotations.js';
-import { inputsOf, analyze, freezeLimitsOf, sameColumn } from '../domain/analyze.js';
+import { inputsOf, analyze, freezeLimitsOf, sameColumn, pointCount } from '../domain/analyze.js';
 import { fromExample } from '../io/example.js';
 import { UiState } from './state.js';
 import { inputView } from './input.js';
@@ -40,14 +41,13 @@ const keyOf = (ref) => (ref ? `${ref.instanceId}|${ref.sheetId ?? ''}|${ref.colu
  */
 const refusal = (t, param, hintKey) => Object.assign(new Error(t(hintKey)), { param, hintKey });
 
-/** Zahl der Punkte der ersten Teilkarte; 0 ohne Ergebnis. @param {any} a @returns {number} */
-const pointCount = (a) => (a?.status === 'ok' ? a.fit.subcharts[a.ct.subcharts[0].id].values.length : 0);
-
 /** @type {import('./state.types.js').ControlChartViewFn} */
 function coreView(ctx) {
   /** @type {null|(() => void)} */
   let unwatch = null;
   return {
+    /** The user name from the settings: prefill of a new annotation. @returns {string} */
+    defaultUser() { return userNameOf(/** @type {any} */ (ctx.context).stateManager); },
     init() {
       // Verworfen wird nur, wenn sich der Bezug ändert und die eingefrorenen
       // Grenzen nicht. Ändern sich beide (Rückgängig, Wiederholen, Laden), bleibt
@@ -96,14 +96,28 @@ export default createModule({
   fromExample,
   commands: {
     setAnnotation: command({
-      params: { index: number({ integer: true, min: 0 }), comment: text(), excluded: boolean() },
+      params: {
+        index: number({ integer: true, min: 0 }),
+        comment: text(),
+        excluded: boolean(),
+        date: date({ empty: true, optional: true }),
+        user: text({ optional: true }),
+      },
       current({ index }) {
         const ann = index == null ? null : annotationsOf(this.model)[index];
-        return { comment: ann?.comment ?? '', excluded: Boolean(ann?.excluded) };
+        return {
+          comment: ann?.comment ?? '',
+          excluded: Boolean(ann?.excluded),
+          date: ann ? (ann.date ?? '') : todayIso(),
+          user: ann ? (ann.user ?? '') : this.defaultUser(),
+        };
       },
-      run({ index, comment, excluded }) {
+      run({ index, comment, excluded, date: day, user }) {
         requireIndex('index', index, pointCount(this.analysis), { existing: true });
-        setFields(this.model, withAnnotation(this.model, index, comment || excluded ? { comment, excluded } : null));
+        const merged = mergeAnnotation(annotationsOf(this.model)[index], { comment, excluded, date: day, user });
+        // The dialog prefills date and user, so they alone are no content.
+        const keep = merged && (merged.comment || merged.excluded) ? merged : null;
+        setFields(this.model, withAnnotation(this.model, index, keep));
       },
     }),
     setPhase2: command({

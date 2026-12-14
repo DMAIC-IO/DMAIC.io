@@ -52,6 +52,9 @@
     "result": {
       "help": "Das gerechnete Ergebnis, jede Kennzahl unter keys einzeln beschrieben; leer ohne Spalte, bei einer gelöschten Spalte, mit weniger als 2 Zahlen oder wenn die Rechnung scheitert (die Oberfläche zeigt dann „Berechnung fehlgeschlagen.“), etwa bei weniger Werten als einer Untergruppe oder bei Werten, deren Grenzen nicht mehr endlich sind."
     },
+    "signalLog": {
+      "help": "Eine Zeile je Signalpunkt (Regelverletzung auf einer der beiden Teilkarten), aufsteigend nach Index: index (gezählt ab 0), rules (die verletzten Nelson-Regeln), comment, date, user, excluded und acknowledged (true, wenn der Punkt einen nicht leeren Kommentar trägt). Anmerkungen jenseits der Zahl gezeichneter Punkte bleiben unberücksichtigt. Leer ohne Ergebnis."
+    },
     "points": {
       "help": "Je gezeichnetem Punkt der ersten Teilkarte (bei X̄-Karten je Untergruppe) eine Zeile mit Wert, Mittellinie, oberer und unterer Grenze jeder Teilkarte (i, iCl, iUcl, iLcl, mr, mrCl, mrUcl, mrLcl bzw. xbar, r oder s mit denselben Endungen) und der Angabe signal, ob der Punkt eine Regel verletzt. Die MR-Karte hat in der ersten Zeile und am Beginn jeder Stage keinen Wert. Leer ohne Ergebnis. read({ fields: ['points'] }) liefert sie vollständig."
     },
@@ -78,6 +81,17 @@
         "command": "Das Kommando als ein Objekt mit ruleId und on."
       }
     },
+    "annotate": {
+      "help": "Merkt einen Punkt an oder ändert die Anmerkung: nur die angegebenen Angaben (Kommentar, Ausschluss, Datum, Benutzer) werden überschrieben, die übrigen bleiben. Ohne Inhalt wird die Anmerkung entfernt. Anders als setAnnotation prüft das Kommando den Punkt nicht gegen das Ergebnis; Anmerkungen jenseits der Punktzahl zeigt das Signalprotokoll nicht.",
+      "params": {
+        "index": "Der Punkt, gezählt ab 0, der angemerkt wird.",
+        "comment": "Kommentar / Ursache zum Punkt; weggelassen bleibt der gespeicherte, leer löscht ihn.",
+        "excluded": "true schließt den Punkt aus der Berechnung der Grenzen aus, false nimmt ihn wieder hinein; weggelassen bleibt der gespeicherte Wert.",
+        "date": "Datum der Anmerkung (ISO-Datum JJJJ-MM-TT); leer für keines.",
+        "user": "Name dessen, der die Anmerkung gemacht hat; leer für keinen.",
+        "command": "Das Kommando als ein Objekt mit index und den zu setzenden Angaben."
+      }
+    },
     "removeAnnotation": {
       "help": "Entfernt die Anmerkung eines Punkts samt Ausschluss; ein ausgeschlossener Punkt geht danach wieder in die Grenzen ein. In der Oberfläche ist es der Löschknopf im Anmerkungsdialog, mit Rückfrage.",
       "params": {
@@ -91,7 +105,9 @@
         "index": "Der Punkt der ersten Teilkarte, gezählt ab 0 (bei X̄-Karten die Untergruppe); er muss im aktuellen Ergebnis vorkommen.",
         "comment": "Kommentar / Ursache zum Punkt, etwa ein Werkzeugbruch in Schicht 3; leer für keinen. Der Punkt wird in der Karte markiert, der Kommentar steht in der Liste der Regelverletzungen.",
         "excluded": "Punkt aus Grenzen-Berechnung ausschließen: Der Punkt bleibt als graues Kreuz in der Karte, beeinflusst Mittellinie, UCL und LCL aber nicht mehr; bei I-MR fallen auch die beiden gleitenden Spannweiten mit ihm aus MR̄. Danach wird neu gerechnet. Gilt nicht mit mehreren Stages und nicht bei eingefrorenen Grenzen. Bei X̄-Karten fällt die angeklickte Untergruppe heraus.",
-        "command": "Das Kommando als ein Objekt mit index, comment und excluded."
+        "date": "Datum der Anmerkung als ISO-Datum JJJJ-MM-TT; leer für keines. In der Oberfläche ist es bei einer neuen Anmerkung das heutige Datum.",
+        "user": "Name dessen, der die Anmerkung gemacht hat; leer für keinen. In der Oberfläche ist es bei einer neuen Anmerkung der Benutzername aus den Einstellungen.",
+        "command": "Das Kommando als ein Objekt mit index, comment, excluded, date und user."
       }
     },
     "setPhase2": {
@@ -143,6 +159,8 @@
       "subchart": "Die Teilkarte, auf der der Punkt die Regel verletzt: i oder mr bei I-MR, xbar oder r bei X̄-R, xbar oder s bei X̄-S."
     },
     "Annotation": {
+      "date": "Datum der Anmerkung als ISO-Datum JJJJ-MM-TT; leer für keines.",
+      "user": "Name dessen, der die Anmerkung gemacht hat; leer für keinen.",
       "comment": "Kommentar / Ursache zum Punkt, etwa ein Werkzeugbruch in Schicht 3; leer für keinen. Der Punkt wird in der Karte markiert.",
       "excluded": "Punkt aus Grenzen-Berechnung ausschließen: Der Punkt bleibt in der Karte sichtbar, beeinflusst UCL und LCL aber nicht mehr. Danach wird neu gerechnet. Gilt nicht mit mehreren Stages und nicht bei eingefrorenen Grenzen. Bei X̄-Karten fällt die annotierte Untergruppe heraus."
     },

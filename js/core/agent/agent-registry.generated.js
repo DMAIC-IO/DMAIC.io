@@ -2451,6 +2451,50 @@ export const AGENT_REGISTRY = {
           }
         }
       },
+      "annotate": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "annotate",
+        "keysHelp": "actions.annotate.params",
+        "keys": {
+          "index": {
+            "type": "number",
+            "help": ""
+          },
+          "comment": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "excluded": {
+            "type": "boolean",
+            "help": "",
+            "optional": true
+          },
+          "date": {
+            "type": "string",
+            "help": "",
+            "optional": true,
+            "rules": [
+              "date"
+            ]
+          },
+          "user": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
       "setAnnotation": {
         "target": "viewmodel",
         "params": [
@@ -2475,6 +2519,14 @@ export const AGENT_REGISTRY = {
             "help": ""
           },
           "excluded": {
+            "type": "unknown",
+            "help": ""
+          },
+          "date": {
+            "type": "unknown",
+            "help": ""
+          },
+          "user": {
             "type": "unknown",
             "help": ""
           }
@@ -2553,12 +2605,12 @@ export const AGENT_REGISTRY = {
         ]
       },
       "annotations": {
-        "type": "Record<string, { comment: string, excluded: boolean }>",
+        "type": "Record<string, { comment: string, excluded: boolean, date: string, user: string }>",
         "help": "",
         "bulk": false
       },
       "subgroupAnnotations": {
-        "type": "Record<string, Record<string, { comment: string, excluded: boolean }>>",
+        "type": "Record<string, Record<string, { comment: string, excluded: boolean, date: string, user: string }>>",
         "help": "",
         "bulk": false
       },
@@ -2571,7 +2623,7 @@ export const AGENT_REGISTRY = {
         ]
       },
       "columnAnnotations": {
-        "type": "{ columnRef: { instanceId: string, sheetId?: string, columnId: string }, annotations: Record<string, { comment: string, excluded: boolean }>, subgroupAnnotations: Record<string, Record<string, { comment: string, excluded: boolean }>> }[]",
+        "type": "{ columnRef: { instanceId: string, sheetId?: string, columnId: string }, annotations: Record<string, { comment: string, excluded: boolean, date: string, user: string }>, subgroupAnnotations: Record<string, Record<string, { comment: string, excluded: boolean, date: string, user: string }>> }[]",
         "help": "",
         "bulk": false
       },
@@ -2690,6 +2742,12 @@ export const AGENT_REGISTRY = {
         "help": "",
         "bulk": true,
         "bulkKind": "table",
+        "derived": true
+      },
+      "signalLog": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
         "derived": true
       },
       "activeColumnSlots": {
