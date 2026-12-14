@@ -141,8 +141,8 @@ suite('resampling-present — chart configs', () => {
     assertDeepEqual(cfg.bins, BINS);
     assertTrue(cfg.bins[0] !== BINS[0], 'bins are copied');
     assertEqual(cfg.xLabel, '[chartBootX]');
-    assertDeepEqual(cfg.moduleRefAreas, [{ dir: 'x', min: 1.1, max: 2.2, color: 'var(--color-accent-light)', label: '[ciLabel]' }]);
-    assertDeepEqual(cfg.moduleRefLines, [{ dir: 'v', value: 1.5, color: 'var(--color-chart-2)', label: 'θ̂', showLabel: true }]);
+    assertDeepEqual(cfg.moduleRefAreas, [{ key: 'a:ci', dir: 'x', min: 1.1, max: 2.2, color: 'var(--color-accent-light)', label: '[ciLabel]' }]);
+    assertDeepEqual(cfg.moduleRefLines, [{ key: 'l:theta-hat', dir: 'v', value: 1.5, color: 'var(--color-chart-2)', label: 'θ̂', showLabel: true }]);
     assertEqual(bootChartConfig(one(), 'percentile', t).moduleRefAreas[0].min, 1);
     assertEqual(bootChartConfig(kSummary(), 'bca', t), null);
     assertEqual(bootChartConfig(null, 'bca', t), null);
@@ -172,6 +172,7 @@ suite('resampling-present — chart configs', () => {
     assertDeepEqual(cfg.bins, BINS);
     assertEqual(cfg.xLabel, '[chartPermX]');
     assertDeepEqual(cfg.moduleRefLines.map(({ dir, value }) => ({ dir, value })), [{ dir: 'v', value: 0.8 }, { dir: 'v', value: -0.8 }]);
+    assertDeepEqual(cfg.moduleRefLines.map((l) => l.key), ['l:observed', 'l:observed#2']);
     assertEqual(permChartConfig(two({ direction: 'greater' }), t).moduleRefLines.length, 1);
     assertEqual(permChartConfig(kSummary(), t).moduleRefLines.map((l) => l.value).join(','), '12.5');
     assertEqual(permChartConfig(one(), t), null);
