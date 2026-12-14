@@ -70,7 +70,7 @@ export default createModule({
           title: '',
           showTitle: false,
           categories: [...categories],
-          groups: groups.map((g) => ({ name: g.name, values: g.values.map((v) => v ?? 0), color: g.color })),
+          groups: groups.map((g) => ({ ...(g.key ? { key: g.key } : {}), name: g.name, values: g.values.map((v) => v ?? 0), color: g.color })),
           xLabel: nameOf(row?.x),
           yLabel,
           stacked: this.model.stacked && canStack(row, this.model.aggregation),
