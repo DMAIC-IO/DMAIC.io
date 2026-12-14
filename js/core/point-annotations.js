@@ -21,10 +21,11 @@ export function annotationEntry() {
  * @returns {{comment:string,excluded:boolean,date:string,user:string}|null} merged entry, null = remove
  */
 export function mergeAnnotation(prev, patch) {
-  const next = {
-    comment: '', excluded: false, date: '', user: '',
-    ...(prev || {}), ...(patch || {}),
-  };
+  const next = { comment: '', excluded: false, date: '', user: '', ...(prev || {}) };
+  // An explicit undefined (optional command param) must not overwrite a stored value.
+  for (const [k, v] of Object.entries(patch || {})) {
+    if (v !== undefined) next[k] = v;
+  }
   const empty = !next.comment && !next.excluded && !next.date && !next.user;
   return empty ? null : next;
 }

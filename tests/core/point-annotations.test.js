@@ -24,6 +24,11 @@ suite('point-annotations', () => {
     assertDeepEqual(mergeAnnotation(undefined, { date: '2026-12-14' }),
       { comment: '', excluded: false, date: '2026-12-14', user: '' });
   });
+  test('mergeAnnotation ignores undefined patch values', () => {
+    const prev = { comment: 'x', excluded: false, date: '', user: '' };
+    assertDeepEqual(mergeAnnotation(prev, { comment: undefined, date: '2026-12-14' }),
+      { comment: 'x', excluded: false, date: '2026-12-14', user: '' });
+  });
   test('isAcknowledged needs a non-blank comment', () => {
     assertTrue(!(isAcknowledged({ comment: '  ' })));
     assertTrue(isAcknowledged({ comment: 'a' }));
