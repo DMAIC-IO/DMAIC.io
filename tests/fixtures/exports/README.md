@@ -11,6 +11,7 @@ können.
 ```
 v{MAJOR.MINOR.PATCH}_single_project.json   ← exportJSON()-Format
 v{MAJOR.MINOR.PATCH}_all_projects.json     ← exportAllJSON()-Format
+v{MAJOR.MINOR.PATCH}_schema_project.json   ← exportJSON(), Modulzustände mit `_schema` (ab v2.0, erzeugt)
 ```
 
 ## Umfang
@@ -49,6 +50,20 @@ Aktueller Stand:
 | v2.4.0_single_project.json      | 1        | 11              |
 | v2.5.0_single_project.json      | 1        | 11              |
 | v2.5.1_single_project.json      | 1        | 11              |
+| v2.5.2_single_project.json      | 1        | 11              |
+| v2.6.0_single_project.json      | 1        | 11              |
+| v2.7.0_single_project.json      | 1        | 11              |
+| v2.8.0_single_project.json      | 1        | 11              |
+| v2.9.0_single_project.json      | 1        | 11              |
+| v2.0.0_schema_project.json      | 1        | 77              |
+| v2.3.0_schema_project.json      | 1        | 77              |
+| v2.4.0_schema_project.json      | 1        | 77              |
+| v2.5.0_schema_project.json      | 1        | 77              |
+| v2.5.3_schema_project.json      | 1        | 77              |
+| v2.6.0_schema_project.json      | 1        | 77              |
+| v2.7.0_schema_project.json      | 1        | 77              |
+| v2.8.0_schema_project.json      | 1        | 78              |
+| v2.9.0_schema_project.json      | 1        | 78              |
 
 Die v0.3-Fixtures decken zusammen **alle produktiven Module** aus
 `js/modules/manifest.js` mindestens einmal ab. Wenn ein neues Modul hinzukommt,
@@ -136,6 +151,14 @@ Jeder MINOR/MAJOR-Bump muss:
    einen echten Export aus dem App-State, der typische Module abdeckt).
 2. Den Eintrag in `tests/core/migrations.test.js` → `KNOWN_FIXTURES` ergänzen.
 3. Den passenden Migrationsschritt in `js/core/migrations.js` schreiben.
+4. Nach dem Tag `node tools/golden-exports/generate.mjs --distinct tests/fixtures/exports`
+   laufen lassen. Hat sich die gespeicherte Form geändert (ein Modul hebt
+   `_schema.version`, ein Feld kommt hinzu, der Umschlag ändert sich), entsteht
+   eine neue `v…_schema_project.json`; sie in `KNOWN_FIXTURES` und
+   `SCHEMA_GOLDENS` (`tests/core/golden-schema-exports.test.js`) eintragen.
+   Vorhandene Dateien lässt der Lauf unverändert. Der Test „carries every module's
+   current schema version“ schlägt fehl, solange die neueste Datei nicht die
+   aktuelle Form trägt.
 
 Die Tests in `migrations.test.js` laden alle Fixtures via `fetch()` und prüfen,
 dass sie sauber bis zur aktuellen Version migrieren. Schlägt der Test fehl,
@@ -143,6 +166,18 @@ fehlt entweder ein Migrationsschritt oder dieser ist fehlerhaft.
 
 ## Konventionen für neue/erweiterte Fixtures
 
+- **Nur gespeicherte Formen**: jeder Modulzustand hat die Form, die die App
+  der jeweiligen Version tatsächlich schrieb (Feldnamen, Wertebereiche,
+  Schlüssel von Auswahllisten) — nachzulesen im `getState`/`toJSON` dieser
+  Version in der Git-Historie. Eine erfundene Form prüft nur eine Migration,
+  die kein Nutzer braucht. Geprüft und angeglichen (2026-12):
+  `pairwise-comparison` (Matrix aus 1/0,5/0, keine AHP-Gewichte),
+  `stakeholder-analysis` (Kategorie aus der Auswahlliste, dazu Rolle und
+  Haltung), `unit-converter` (Größenart `zeit`, Zeitzonen als Positionstext),
+  `msa-typ1` (bis 0.9 Zahlen mit `lastResult`, ab 1.0 Texte mit
+  `exampleWorksheetId`), `doe-advisor` (Schritt-ids des Entscheidungsbaums,
+  `result` als `result:<design>`), `rest-api` (Header als Liste
+  `{ key, value }`, Zuordnung `{ jsonPath, columnRef }`).
 - **Stabile IDs**: `instanceId`-Werte sollen lesbar und stabil sein
   (`inst-charter`, `i-ws-1`, `v2-cpk` …) — nicht zufällige UUIDs. Das macht
   Diff-Reviews und Test-Assertions deutlich einfacher.
@@ -218,3 +253,68 @@ Versionsfeldern. 2.5.1 ergänzt in den Diagramm-Einstellungen von
 Die v2.5.2-Fixture ist die v2.5.1-Fixture mit auf 2.5.2 gesetzten
 Versionsfeldern. 2.5.2 ändert nur Bedienung, Darstellung und Tests; das
 Exportformat bleibt gleich, kein Migrationsschritt.
+
+Die v2.6.0-Fixture ist die v2.5.2-Fixture mit auf 2.6.0 gesetzten
+Versionsfeldern. 2.6 ergänzt den Zustand von `hypothesis-test` um die
+Kategorie „Äquivalenz“ (TOST) mit ihren Grenzen; das Modul hebt ältere
+Zustände beim Öffnen selbst an (`domain/migrations.js`, `1.0→1.1`). Deshalb
+gibt es keinen Migrationsschritt `2.5→2.6`.
+
+Die v2.7.0-Fixture ist die v2.6.0-Fixture mit auf 2.7.0 gesetzten
+Versionsfeldern. 2.7 begrenzt im Modul `resampling` die Wiederholungen B auf
+1 000 … 100 000; das Modul setzt einen gespeicherten Wert außerhalb beim Öffnen
+selbst auf die nächste Grenze (`domain/migrations.js`, `1.0→1.1`). Deshalb gibt
+es keinen Migrationsschritt `2.6→2.7`.
+
+Die v2.8.0-Fixture ist die v2.7.0-Fixture mit auf 2.8.0 gesetzten
+Versionsfeldern. 2.8 bringt mit dem Lenkungsplan (`control-plan`) ein neues
+Modul und Anmerkungen mit Datum und Benutzer in `control-chart` (Schema 1.3)
+und `attribute-control-chart` (Schema 1.1); beide Module heben ältere Zustände
+beim Öffnen selbst an (`domain/migrations.js`). Deshalb gibt es keinen
+Migrationsschritt `2.7→2.8`.
+
+Die v2.9.0-Fixture ist die v2.8.0-Fixture mit auf 2.9.0 gesetzten
+Versionsfeldern. 2.9 gibt Zeilen von `datasets` eine optionale `id` und
+speichert Reihen-Einstellungen nach festem Schlüssel; die Diagramm-Module
+heben dafür ihre Schemaversion an und ältere Zustände beim Öffnen selbst
+(`domain/migrations.js`). Deshalb gibt es keinen Migrationsschritt `2.8→2.9`.
+
+## v2-Form mit `_schema` (erzeugt)
+
+Die Dateien `v2.x.0_single_project.json` oben sind Kopien der v1.9-Fixture mit
+neuen Versionsfeldern. Sie bleiben, denn auch sie sind eine Form, die v2.x
+schrieb: ein Modulzustand wird erst beim Öffnen der Instanz migriert, ein v2-Export
+eines aus v1.9 übernommenen Projekts trägt deshalb die alten Zustände ohne
+`_schema` unverändert weiter (`msa-typ1` prüft diesen Weg über alle v2.x-Kopien).
+
+Die Form, die v2.x für ein geöffnetes Modul schreibt, decken die
+`v…_schema_project.json` ab. Sie sind **nicht von Hand geschrieben**, sondern
+mit `tools/golden-exports/generate.mjs` aus dem Code des jeweiligen Release-Tags
+erzeugt: je Modul eine Instanz, Zustand = `toJSON()` des Modells dieses Releases
+(`_schema: { name, version }`, dann die Felder), Eingabe das erste mitgelieferte
+JSON-Beispiel, das streng lädt und auf kein Worksheet verweist (35 Module, ab 2.5 36),
+sonst der Vorgabezustand; Datumsversätze der Beispiele gegen den festen Tag
+2026-06-01, Umschlag aus `StateManager.exportJSON()` des Releases. Eine Datei
+entsteht nur, wo sich die Form gegenüber dem Release davor ändert, benannt nach
+dem ersten Release, das sie schrieb:
+
+| Datei                      | Neu in dieser Form                                                         | gleiche Form    |
+|----------------------------|----------------------------------------------------------------------------|-----------------|
+| v2.0.0_schema_project.json | erste `_schema`-Form, 77 Module                                            | 2.1.0 … 2.2.1   |
+| v2.3.0_schema_project.json | `contour-plot` 1.1 (`goal`), `control-chart` 1.1 (`subgroupAnnotations`)    | —               |
+| v2.4.0_schema_project.json | `control-chart` 1.2, `random-generator` 1.1, `transformed-imr-chart` `mrChart` | —           |
+| v2.5.0_schema_project.json | `data-transformation` 1.1, `distribution-fit` `trials`; Worksheet lädt jetzt sein Beispiel | 2.5.1, 2.5.2    |
+| v2.5.3_schema_project.json | Umschlag: `settings.theme` `null` (Systemthema) statt `'light'`            | 2.5.4           |
+| v2.6.0_schema_project.json | `hypothesis-test` 1.1 (Äquivalenz)                                         | —               |
+| v2.7.0_schema_project.json | `resampling` 1.1                                                           | 2.7.1           |
+| v2.8.0_schema_project.json | `control-plan` neu (78 Module), `control-chart` 1.3, `attribute-control-chart` 1.1 (Anmerkungen mit Datum und Benutzer) | —   |
+| v2.9.0_schema_project.json | optionale Zeilen-`id` in `datasets`: `bar`, `boxplot`, `heatmap`, `individual-value-plot`, `mosaic`, `pareto`, `pie-chart`, `probability-plot` 1.1, `contour-plot`, `xy-plot` 1.2, `histogram` 2.1 | —   |
+
+`tests/core/golden-schema-exports.test.js` liest jede Datei über
+`readImportFile` und stellt jede Instanz wie `createModule` wieder her
+(`setModelName`, `loadModel`): ohne Reparatur, und Wort für Wort — gleiche
+`_schema.version` ergibt den gespeicherten Zustand (plus Vorgabe der ohne
+Versionssprung ergänzten Felder), eine ältere den Zustand, den das aktuelle
+Release für dieselbe Eingabe schreibt (`v2.9.0_schema_project.json`). Der
+Vorgabezustand des Worksheets enthält per `uid()` erzeugte Spalten-ids; ein
+neuer Lauf des Generators ändert sie, die Form nicht.

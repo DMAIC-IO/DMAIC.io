@@ -17,6 +17,7 @@ import { h } from './dom.js';
 import { icon } from './icon.js';
 import { loadChunk } from './chunks.js';
 
+/** Registry of all available modules: reads the module catalog at startup and loads a module's code on demand. */
 export class ModuleRegistry {
   constructor() {
     /** @type {Map<string, object>} moduleId → definition */

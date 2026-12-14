@@ -271,3 +271,20 @@ suite('MSA Typ 5 Viewmodel — Tabellenexport', () => {
     assertEqual(perPartTableDescriptor(null, t, false), null);
   });
 });
+
+suite('MSA Typ 5 Viewmodel — role keys', () => {
+  test('kappa, effectiveness and signal detection key series and lines by role or appraiser', async () => {
+    const h = await host('msa-typ5-binary-good');
+    const r = resultOf(h.vm.analysis);
+    const kc = kappaChart(r, t, 'de');
+    assertDeepEqual(kc.series.map((s) => s.key), ['kappa']);
+    assertDeepEqual(kc.moduleRefLines.map((l) => l.key), ['l:kappa-good', 'l:kappa-fair', 'l:fleiss-kappa']);
+    const ec = effectivenessChart(r, t);
+    assertDeepEqual(ec.series.map((s) => s.key), ['effectiveness']);
+    assertDeepEqual(ec.moduleRefLines.map((l) => l.key), ['l:eff-90', 'l:eff-80']);
+    const sc = sdtChart(r, t);
+    assertDeepEqual(sc.series.map((s) => s.key), Object.keys(r.signalDetection.perAppraiser));
+    assertDeepEqual(sc.moduleRefLines.map((l) => l.key), ['l:c-zero', 'l:dprime-zero']);
+    h.release();
+  });
+});

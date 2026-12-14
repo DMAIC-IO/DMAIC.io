@@ -214,7 +214,7 @@ const DAY_MS = 86400000;
  * Die Driftgrafik: Punkte der Lagekarte über Zeit oder Nummer und die
  * Regressionsgerade als zweite Reihe aus zwei Endpunkten. Dates stand on a
  * date axis; the regression itself counts days since the first one. Without a
- * drift test there is no line.
+ * drift test there is no line. Role keys: points `drift`, line `drift-fit`.
  * @param {any} result
  * @param {import('../domain/analyze.js').Inputs|null} inputs die gepaarten Spalten
  * @param {Translate} t
@@ -236,8 +236,9 @@ export function driftChart(result, inputs, t) {
     xLabel: t('drift.xLabel'),
     yLabel: t('drift.yLabel'),
     series: [
-      { name: t('drift.seriesLabel'), color: 'var(--color-text-primary)', x, y, symbol: 'circle', strokeWidth: 1.5 },
+      { key: 'drift', name: t('drift.seriesLabel'), color: 'var(--color-text-primary)', x, y, symbol: 'circle', strokeWidth: 1.5 },
       ...(drift.pValue === null ? [] : [{
+        key: 'drift-fit',
         name: t('drift.regressionLabel'),
         color: 'var(--color-accent)',
         x: ends.map(toX),

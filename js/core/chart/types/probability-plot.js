@@ -117,6 +117,7 @@ export function referenceLineOf(values) {
 /** Probability-axis tick percentages for a normal probability plot. */
 const PROB_TICKS = [1, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 99];
 
+/** Normal probability plot: ordered data against normal quantiles with a reference line through Q1 and Q3. */
 export default class ProbabilityPlot extends ChartBase {
   /**
    * @param {HTMLElement} container
@@ -349,8 +350,13 @@ export default class ProbabilityPlot extends ChartBase {
         stroke: s.markerStroke || this.config.markerStroke || 'var(--color-text-primary)',
         strokeWidth: s.markerStrokeWidth ?? this.config.markerStrokeWidth ?? 1,
         label: s.name || `Series ${i + 1}`,
+        // A series with a module key keeps its legend place and eye across renames, so does its fit line.
+        ...(s.key != null && { key: `s:${s.key}` }),
       });
-      items.push({ type: 'line', color: lineColor, label: `${s.name || `Series ${i + 1}`} ${this._fitSuffix()}`, dash: '6,3' });
+      items.push({
+        type: 'line', color: lineColor, label: `${s.name || `Series ${i + 1}`} ${this._fitSuffix()}`, dash: '6,3',
+        ...(s.key != null && { key: `s:${s.key}:fit` }),
+      });
     }
     return items;
   }

@@ -616,7 +616,7 @@ suite('raci-matrix: Viewmodel im Browser', () => {
     unmountAll();
   });
 
-  test('Altprojekt: alle Werte sichtbar, Laden ist kein Verlaufsschritt, read() mit warnings', async () => {
+  test('Altprojekt: alle Werte sichtbar, Laden ist kein Verlaufsschritt, read() mit warnings, coverage, roleCounts', async () => {
     const h = await mount('rm-1', plain(LEGACY));
     assertDeepEqual(h.names(), LEGACY.activities);
     assertDeepEqual(h.heads(), LEGACY.stakeholders);
@@ -625,7 +625,9 @@ suite('raci-matrix: Viewmodel im Browser', () => {
     assertDeepEqual(titles, [null, tr('warn_noR'), tr('warn_multiA'), `${tr('warn_noR')}, ${tr('warn_noA')}`]);
     assertEqual(h.inst.historyCan('undo'), false);
     const read = plain(h.vm().read());
-    assertDeepEqual(Object.keys(read).sort(), ['activities', 'assignments', 'stakeholders', 'warnings']);
+    assertDeepEqual(Object.keys(read).sort(), ['activities', 'assignments', 'coverage', 'roleCounts', 'stakeholders', 'warnings']);
+    assertDeepEqual(read.coverage, { cells: 12, filled: 8, percent: 8 / 12 * 100 });
+    assertDeepEqual(read.roleCounts, { R: 2, A: 4, C: 1, I: 1 });
     assertDeepEqual(read.activities.map((a) => a.id), ['a1', 'a2', 'a3', 'a4']);
     assertDeepEqual(read.stakeholders.map((s) => s.id), ['s1', 's2', 's3']);
     assertEqual(Object.keys(read.assignments).length, 8);

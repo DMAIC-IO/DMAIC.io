@@ -7,7 +7,7 @@
  */
 import { defineModel, command, text, number, boolean, oneOf, list, object, columnRef } from '../../../core/model.js';
 import histogramChart from '../../../widgets/histogram-chart/schema.js';
-import { from0 } from './migrations.js';
+import { from0, from1_0 } from './migrations.js';
 import { MODES, CONTRASTS, DIRECTIONS, CI_METHODS, SEED_MAX, STATISTIC_IDS, STATS_BY_MODE } from './constants.js';
 import { readInputs, validateInputs } from './analyze.js';
 import { bootDecision } from './format.js';
@@ -16,8 +16,8 @@ import { columnValues } from '../../../core/source-columns.js';
 export { MODES, CONTRASTS, DIRECTIONS, CI_METHODS, SEED_MAX, STATISTIC_IDS, STATS_BY_MODE };
 
 export const State = defineModel({
-  version: '1.0',
-  migrations: { '0→1.0': from0 },
+  version: '1.1',
+  migrations: { '0→1.0': from0, '1.0→1.1': from1_0 },
   fields: {
     mode: oneOf(['one', 'two', 'paired', 'k']),
     statisticId: oneOf(['mean', 'median', 'stddev', 'variance', 'trimmedMean', 'quantile', 'cv', 'ppk']),
@@ -33,7 +33,7 @@ export const State = defineModel({
     colRef1: columnRef({ types: ['numeric'], minCount: 2 }),
     colRef2: columnRef({ types: ['numeric'], minCount: 2 }),
     colRefsK: list(columnRef({ types: ['numeric'], minCount: 2, nullable: false })),
-    B: number({ integer: true, exclusiveMin: 0, default: 10000 }),
+    B: number({ integer: true, min: 1000, max: 100000, default: 10000 }),
     seed: number({ integer: true, min: 0, max: 2147483647, default: 42 }),
     confidence: number({ exclusiveMin: 0, exclusiveMax: 1, default: 0.95 }),
     ciMethod: oneOf(['bca', 'percentile']),

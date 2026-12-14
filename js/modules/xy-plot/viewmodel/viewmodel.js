@@ -78,8 +78,9 @@ export default createModule({
           yLabel: '',
           editConnectLine: true,
           editFills: true,
-          // Filled areas refer to the configured name; the editor may rename the series.
-          series: series.map((/** @type {any} */ s) => ({ ...s, key: s.name })),
+          // The series keep their own `key` from buildSeries (the row id): a key never comes
+          // from a name, so editor settings, visibleSeries and stats match the same rows.
+          series: series.map((/** @type {any} */ s) => ({ ...s })),
         };
       },
       /**

@@ -73,7 +73,8 @@ export function chartTitleOf(names, t) {
  * Konfiguration des Regelkarten-Widgets: T² je vollständiger Zeile, CL und
  * UCL als einelementige Liste („ein Wert gilt für alle Punkte“), LCL und σ 0,
  * die Signale sortiert und ohne Doppelte. Folgen Zeilen auf die Baseline,
- * trennt eine Linie die Phasen; die Legende nennt die Linie ihrer Grenze.
+ * trennt eine Linie die Phasen; die Legende nennt die Linie ihrer Grenze
+ * (role key `l:ucl-baseline`).
  * Farben sind Vorgaben des Typs.
  * @param {Fit} fit @param {Translate} t @param {string} lang
  * @returns {object}
@@ -98,6 +99,7 @@ export function chartConfig(fit, t, lang) {
     showZones: false,
     baselineEnd: split ? fit.m : null,
     moduleRefLines: split ? [{
+      key: 'l:ucl-baseline',
       dir: 'h', value: fit.uclBaseline, dash: 'dot', width: 1, color: 'var(--color-error)',
       label: t('lineBaselineUcl', { ucl: formatNumber(fit.uclBaseline, lang, { decimals: 2 }) }),
     }] : [],

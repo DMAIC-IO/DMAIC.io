@@ -80,6 +80,7 @@ function chartTitle(prefix, summary, t) {
 
 /**
  * Histogram config of the bootstrap distribution, or null without one.
+ * Role keys: interval area `a:ci`, estimate line `l:theta-hat`.
  * @param {object|null} summary
  * @param {'bca'|'percentile'} ciMethod
  * @param {(key: string, params?: object) => string} t
@@ -94,28 +95,29 @@ export function bootChartConfig(summary, ciMethod, t) {
     title: chartTitle('chartBootTitle', summary, t),
     xLabel: t('chartBootX'),
     showLegend: false,
-    moduleRefAreas: iv ? [{ dir: 'x', min: iv[0], max: iv[1], color: 'var(--color-accent-light)', label: t('ciLabel') }] : [],
+    moduleRefAreas: iv ? [{ key: 'a:ci', dir: 'x', min: iv[0], max: iv[1], color: 'var(--color-accent-light)', label: t('ciLabel') }] : [],
     moduleRefLines: Number.isFinite(boot.estimate)
-      ? [{ dir: 'v', value: boot.estimate, color: 'var(--color-chart-2)', label: 'θ̂', showLabel: true }]
+      ? [{ key: 'l:theta-hat', dir: 'v', value: boot.estimate, color: 'var(--color-chart-2)', label: 'θ̂', showLabel: true }]
       : [],
   };
 }
 
 /**
  * Histogram config of the permutation distribution (two, paired, k), or null.
- * Marks the observed statistic T, and −T for two-sided two-sample/paired tests.
+ * Marks the observed statistic T, and −T for two-sided two-sample/paired tests
+ * (role keys `l:observed`, `l:observed#2`).
  * @param {object|null} summary
  * @param {(key: string, params?: object) => string} t
  */
 export function permChartConfig(summary, t) {
   const part = summary ? (summary.perm || summary.k) : null;
   if (!part || !part.bins.length) return null;
-  const line = (value) => ({ dir: 'v', value, color: 'var(--color-error)', label: t('observedT'), showLabel: true });
+  const line = (key, value) => ({ key, dir: 'v', value, color: 'var(--color-error)', label: t('observedT'), showLabel: true });
   const refLines = [];
   if (Number.isFinite(part.observed)) {
-    refLines.push(line(part.observed));
+    refLines.push(line('l:observed', part.observed));
     const twoSided = summary.mode !== 'k' && summary.direction === 'two-sided';
-    if (twoSided && part.observed !== 0) refLines.push(line(-part.observed));
+    if (twoSided && part.observed !== 0) refLines.push(line('l:observed#2', -part.observed));
   }
   return {
     data: [],

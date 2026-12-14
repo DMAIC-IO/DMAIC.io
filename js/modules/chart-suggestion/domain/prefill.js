@@ -5,6 +5,8 @@
  * Zielmodule nehmen diese Form an und gleichen sie beim Laden an.
  */
 
+import { withRowIds } from '../../../core/dataset-ids.js';
+
 function _ref(srcId, sheetId, col) {
   return { instanceId: srcId, sheetId, columnId: col.id };
 }
@@ -22,7 +24,8 @@ export const MODULE_PREFILL = {
     return {
       target: 'histogram',
       state: {
-        datasets: cont.map(c => ({ valueRef: _ref(srcId, sheetId, c), groupRef: null })),
+        // New content: the rows get their ids now (core/dataset-ids.js).
+        datasets: withRowIds(cont.map(c => ({ valueRef: _ref(srcId, sheetId, c), groupRef: null }))),
       },
     };
   },
@@ -32,11 +35,11 @@ export const MODULE_PREFILL = {
     return {
       target: 'xy-plot',
       state: {
-        datasets: [{
+        datasets: withRowIds([{
           xRef: _ref(srcId, sheetId, cont[0]),
           yRef: _ref(srcId, sheetId, cont[1]),
           groupRef: null,
-        }],
+        }]),
       },
     };
   },

@@ -1,4 +1,4 @@
-import { suite, test, assertEqual, assertTrue } from '../test-utils.js';
+import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../test-utils.js';
 import { analyze } from '../../js/modules/hypothesis-test/domain/analyze.js';
 import { presentResult, insufficientText, residualCharts, previewHypotheses } from '../../js/modules/hypothesis-test/viewmodel/present.js';
 import { NORMAL_GROUPS, SKEWED_GROUPS, bookGroups, loadT, loadRealT, BONETT_SPLIT_LARGE, BONETT_SPLIT_SMALL } from './hypothesis-test-groups.js';
@@ -138,6 +138,8 @@ suite('residualCharts', () => {
       for (const x of Object.values(c)) { assertEqual(x.type, undefined); assertEqual(x.editKey, undefined); }
       assertTrue(c.hist.showNormalCurve, 'Histogramm mit Normalkurve');
       assertEqual(c.fitted.series[0].x.length, 24);
+      assertDeepEqual([c.fitted, c.prob, c.order].map((x) => x.series.map((s) => s.key)), [['residuals'], ['residuals'], ['residuals']]);
+      assertDeepEqual([c.fitted, c.order].map((x) => x.moduleRefLines.map((l) => l.key)), [['l:zero'], ['l:zero']]);
     });
   }
 
@@ -394,6 +396,15 @@ suite('presentEquivalence', () => {
     assertEqual(d.decisionClass, 'hyptest__decision--accept');
     assertEqual(d.normCards.length, 1);
     assertEqual(d.pairInfo.n, 5);
+  });
+
+  test('one-sided failure names its own claim, not „Gleichwertigkeit“', () => {
+    const g = equiv({ testType: 'two', hypothesis: 'greater', bounds: { lower: 0, upper: null }, samples: smp(A, B) });
+    assertEqual(g.decision, 'notEquivalent');
+    assertEqual(present(g).decisionText, t('equivFailedGreater', { lo: '0', p: fmt(g.p) }));
+    const l = equiv({ testType: 'two', hypothesis: 'less', bounds: { lower: null, upper: -1 }, samples: smp(A, B) });
+    assertEqual(l.decision, 'notEquivalent');
+    assertEqual(present(l).decisionText, t('equivFailedLess', { hi: '-1', p: fmt(l.p) }));
   });
 
   test('greater: shown larger than the lower bound, only t_L/p_L', () => {

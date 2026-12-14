@@ -24,6 +24,12 @@
     },
     "warnings": {
       "help": "Die Prüfung je Aktivität, nur Aktivitäten mit Befund, in Zeilenreihenfolge: kein R, kein A oder mehr als ein A. Ohne Stakeholder gibt es keine Befunde."
+    },
+    "coverage": {
+      "help": "Wie viel der Matrix belegt ist: Zahl der Zellen (Aktivitäten mal Stakeholder), Zahl der Zellen mit Rolle und deren Anteil in Prozent. Sie wird aus der Matrix gezählt und nicht gespeichert; die Kachel zeigt den Anteil als Abdeckung."
+    },
+    "roleCounts": {
+      "help": "Die Zahl der Zuweisungen je Rolle über die ganze Matrix. Sie wird aus den Zuweisungen gezählt und nicht gespeichert; die Kachel zeigt sie als Balken."
     }
   },
   "actions": {
@@ -111,6 +117,17 @@
     "RowWarning": {
       "activityId": "Die Kennung der Aktivität mit Befund.",
       "issues": "Die Befunde der Zeile in dieser Reihenfolge: noR (kein R), noA (kein A), multiA (mehr als ein A)."
+    },
+    "RaciCoverage": {
+      "cells": "Die Zahl der Zellen: Aktivitäten mal Stakeholder.",
+      "filled": "Die Zahl der Zellen mit einer Rolle.",
+      "percent": "Der Anteil der Zellen mit Rolle in Prozent, ungerundet; 0 ohne Zellen."
+    },
+    "RoleCounts": {
+      "R": "Die Zahl der Zellen mit der Rolle R (Responsible, durchführend).",
+      "A": "Die Zahl der Zellen mit der Rolle A (Accountable, verantwortlich).",
+      "C": "Die Zahl der Zellen mit der Rolle C (Consulted, zu befragen).",
+      "I": "Die Zahl der Zellen mit der Rolle I (Informed, zu informieren)."
     }
   }
 }

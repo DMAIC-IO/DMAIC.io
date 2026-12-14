@@ -12,7 +12,7 @@ import {
   svgEl, resolveColor, formatNum, getChartColors
 } from '../chart-core.js';
 import {
-  edSection, edSelectRow, edCheckboxRow, edInlineNum, edRangeRow,
+  edSection, edSelectRow, edCheckboxRow, edInlineNum, edRangeRow, edCaption,
 } from '../chart-editor.js';
 import { binAll, seriesMoments, cumulativePercent, computeBoxStats } from '../histogram-series.js';
 import {
@@ -115,6 +115,7 @@ function normalPdf(x, mean, stdDev) {
   return Math.exp(-0.5 * z * z) / (stdDev * Math.sqrt(2 * Math.PI));
 }
 
+/** Histogram: automatic or given bins, optional normal curve, specification limits; with `config.series` several series on shared bins. */
 export default class HistogramChart extends ChartBase {
   /** Chart-level settings the editor writes (persisted for module charts). */
   static editorKeys = [...ChartBase.editorKeys, 'binMethod', 'binCount', 'showNormalCurve', 'pareto', 'boxplotStrip', 'barGap', 'barColor', 'barBorderColor', 'normalCurveColor'];
@@ -141,6 +142,8 @@ export default class HistogramChart extends ChartBase {
       showNormalCurve: false,
       normalCurveColor: null,
       normalCurves: [],
+      // Arbitrary density curves [{ points: [[x, density], …], color?, label? }]
+      densityCurves: [],
       // Series path (histogram module) — used only when series is a non-empty array
       series: null,
       binWidth: null,
@@ -267,6 +270,13 @@ export default class HistogramChart extends ChartBase {
       denMax = Math.max(denMax, normalPdf(curve.mean, curve.mean, curve.stdDev));
       valMin = Math.min(valMin, curve.mean - 4 * curve.stdDev);
       valMax = Math.max(valMax, curve.mean + 4 * curve.stdDev);
+    }
+    for (const curve of this._getDensityCurves()) {
+      for (const [v, d] of curve.points) {
+        denMax = Math.max(denMax, d);
+        valMin = Math.min(valMin, v);
+        valMax = Math.max(valMax, v);
+      }
     }
 
     // Horizontal: bin values on Y, density on X. Vertical (default): the other way.
@@ -457,6 +467,33 @@ export default class HistogramChart extends ChartBase {
       if (curve.lineStyle === 'dashed') attrs['stroke-dasharray'] = '6,3';
       svgEl('polyline', attrs, plotGroup);
     }
+
+    // Arbitrary density curves, already in data and density units.
+    this._getDensityCurves().forEach((curve, i) => {
+      const color = resolveColor(curve.color || chartColors[(i + 1) % chartColors.length] || 'var(--color-chart-2)');
+      const points = curve.points.map(([v, d]) => (isHorizontal
+        ? `${densityScale(d)},${valueScale(v)}`
+        : `${valueScale(v)},${densityScale(d)}`));
+      svgEl('polyline', {
+        points: points.join(' '),
+        class: 'chart-histogram__density-curve',
+        fill: 'none',
+        stroke: color,
+        'stroke-width': 2,
+      }, plotGroup);
+    });
+  }
+
+  /**
+   * Valid entries of `densityCurves`: at least two finite [x, density] points.
+   * @returns {{points: Array<[number, number]>, color?: string, label?: string}[]}
+   */
+  _getDensityCurves() {
+    const list = Array.isArray(this.config.densityCurves) ? this.config.densityCurves : [];
+    return list
+      .filter((c) => c && Array.isArray(c.points))
+      .map((c) => ({ ...c, points: c.points.filter((pt) => Array.isArray(pt) && Number.isFinite(pt[0]) && Number.isFinite(pt[1])) }))
+      .filter((c) => c.points.length >= 2);
   }
 
   // ── Type-Specific Editor ──────────────────────────────────────
@@ -487,7 +524,7 @@ export default class HistogramChart extends ChartBase {
     // ── Binning ──
     const binSec = edSection(th('binning'));
 
-    binSec.appendChild(edSelectRow(th('binMethod'), [
+    binSec.appendChild(edSelectRow(edCaption(th('binMethod'), 'histogram', 'binMethod'), [
       { value: 'sturges', label: th('sturges') },
       { value: 'scott', label: th('scott') },
       { value: 'freedman-diaconis', label: th('freedmanDiaconis') },
@@ -498,7 +535,7 @@ export default class HistogramChart extends ChartBase {
     }));
 
     if (cfg.binMethod === 'manual') {
-      binSec.appendChild(edInlineNum(th('binCount'), cfg.binCount || 10, (v) => {
+      binSec.appendChild(edInlineNum(edCaption(th('binCount'), 'histogram', 'binCount'), cfg.binCount || 10, (v) => {
         cfg.binCount = Math.max(1, Math.round(v));
         onUpdate();
       }, this._numberField(true)));
@@ -509,7 +546,7 @@ export default class HistogramChart extends ChartBase {
     // ── Normal Curve ──
     const curveSec = edSection(th('normalCurve'));
 
-    curveSec.appendChild(edCheckboxRow(th('showNormalCurve'), Boolean(cfg.showNormalCurve), (v) => {
+    curveSec.appendChild(edCheckboxRow(edCaption(th('showNormalCurve'), 'histogram', 'showNormalCurve'), Boolean(cfg.showNormalCurve), (v) => {
       cfg.showNormalCurve = v;
       onUpdate();
     }));
@@ -531,9 +568,9 @@ export default class HistogramChart extends ChartBase {
     const th = (k) => this._th(k);
     const disp = edSection(th('display'));
     disp.dataset.edSection = 'display';
-    disp.appendChild(edCheckboxRow(th('pareto'), !!cfg.pareto, (v) => { cfg.pareto = v; onUpdate(); }));
-    disp.appendChild(edCheckboxRow(th('boxplotStrip'), !!cfg.boxplotStrip, (v) => { cfg.boxplotStrip = v; onUpdate(); }));
-    disp.appendChild(edInlineNum(th('barGap'), cfg.barGap ?? 1, (v) => { cfg.barGap = Math.max(0, v); onChange(); }, this._numberField()));
+    disp.appendChild(edCheckboxRow(edCaption(th('pareto'), 'histogram', 'pareto'), !!cfg.pareto, (v) => { cfg.pareto = v; onUpdate(); }));
+    disp.appendChild(edCheckboxRow(edCaption(th('boxplotStrip'), 'histogram', 'boxplotStrip'), !!cfg.boxplotStrip, (v) => { cfg.boxplotStrip = v; onUpdate(); }));
+    disp.appendChild(edInlineNum(edCaption(th('barGap'), 'histogram', 'barGap'), cfg.barGap ?? 1, (v) => { cfg.barGap = Math.max(0, v); onChange(); }, this._numberField()));
     inner.prepend(disp);
   }
 
@@ -543,7 +580,7 @@ export default class HistogramChart extends ChartBase {
   _seriesDetailRows(d, _t, _onUpdate, onChange) {
     const s = this._isSeriesMode() ? this.config.series[d.index] : null;
     if (!s) return [];
-    const normal = edCheckboxRow(this._th('normal'), s.showNormalCurve !== false, (v) => { s.showNormalCurve = v; onChange(); });
+    const normal = edCheckboxRow(edCaption(this._th('normal'), 'histogram', 'normal'), s.showNormalCurve !== false, (v) => { s.showNormalCurve = v; onChange(); });
     normal.querySelector('input').dataset.ed = 'normal';
     return [normal];
   }
@@ -554,7 +591,7 @@ export default class HistogramChart extends ChartBase {
     if (!s) return [];
     const styles = ['solid', 'dash', 'dot', 'none']
       .map(v => ({ value: v, label: this._th(`style${v[0].toUpperCase()}${v.slice(1)}`) }));
-    const row = edSelectRow(this._th('borderStyle'), styles, s.borderStyle || 'solid', (v) => { s.borderStyle = v; onChange(); });
+    const row = edSelectRow(edCaption(this._th('borderStyle'), 'histogram', 'borderStyle'), styles, s.borderStyle || 'solid', (v) => { s.borderStyle = v; onChange(); });
     row.querySelector('select').dataset.ed = 'borderStyle';
     return [row];
   }
@@ -566,9 +603,9 @@ export default class HistogramChart extends ChartBase {
     const th = (k) => this._th(k);
     const patterns = ['', '/', '\\', 'x', '-', '|', '+', '.']
       .map(v => ({ value: v, label: v === '' ? '—' : v === 'x' ? '×' : v === '.' ? '·' : v }));
-    const pat = edSelectRow(th('pattern'), patterns, s.pattern || '', (v) => { s.pattern = v; onChange(); });
+    const pat = edSelectRow(edCaption(th('pattern'), 'histogram', 'pattern'), patterns, s.pattern || '', (v) => { s.pattern = v; onChange(); });
     pat.querySelector('select').dataset.ed = 'pattern';
-    const solid = edRangeRow(th('patternSolidity'), s.patternSolidity ?? 0.4, (v) => { s.patternSolidity = v; onChange(); }, 0.1, 1, 0.1);
+    const solid = edRangeRow(edCaption(th('patternSolidity'), 'histogram', 'patternSolidity'), s.patternSolidity ?? 0.4, (v) => { s.patternSolidity = v; onChange(); }, 0.1, 1, 0.1);
     return [{
       key: 'pattern',
       label: th('pattern'),
@@ -646,14 +683,17 @@ export default class HistogramChart extends ChartBase {
     const curves = [];
     this.config.series.forEach((s, si) => {
       if (s.visible === false) return;
-      items.push({ type: 'rect', color: s.fillColor, label: s.name, patternId: s.pattern ? `hist-pat-${this._uid}-${si}` : null });
+      // A series with a module key keeps its legend place and eye across renames, so does its curve.
+      const keyed = s.key != null;
+      items.push({ type: 'rect', color: s.fillColor, label: s.name, patternId: s.pattern ? `hist-pat-${this._uid}-${si}` : null, ...(keyed && { key: `s:${s.key}` }) });
       const { n, sd } = seriesMoments(s.values);
       if (s.showNormalCurve !== false && n >= 2 && sd > 0) {
-        curves.push({ type: 'line', color: s.borderColor, width: 2, label: `${s.name} · ${this._th('normal')}` });
+        curves.push({ type: 'line', color: s.borderColor, width: 2, label: `${s.name} · ${this._th('normal')}`, ...(keyed && { key: `s:${s.key}:normal` }) });
       }
     });
     if (this._paretoSeriesIndex() >= 0) {
-      curves.push({ type: 'line', color: PARETO_COLOR, width: 2, label: this._th('paretoCum') });
+      // Role key: the translated label changes with the language, the place and eye stay.
+      curves.push({ type: 'line', color: PARETO_COLOR, width: 2, label: this._th('paretoCum'), key: 's:cumulative' });
     }
     return [...items, ...curves];
   }
@@ -693,6 +733,10 @@ export default class HistogramChart extends ChartBase {
       if (!curve || !Number.isFinite(curve.mean) || !Number.isFinite(curve.stdDev) || curve.stdDev <= 0) return;
       const color = curve.color || chartColors[(i + 2) % chartColors.length] || 'var(--color-chart-3)';
       items.push({ type: 'line', color, label: curve.label || `Normal ${i + 1}` });
+    });
+    this._getDensityCurves().forEach((curve, i) => {
+      if (!curve.label) return;
+      items.push({ type: 'line', color: curve.color || chartColors[(i + 1) % chartColors.length] || 'var(--color-chart-2)', label: curve.label });
     });
 
     return items;

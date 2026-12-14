@@ -55,6 +55,12 @@ export function legacySeriesFrom(old) {
 }
 
 /**
+ * The row id a new state brings along (a chart-suggestion prefill); none is invented.
+ * @param {any} d @returns {{ id?: string }}
+ */
+const idOf = (d) => (typeof d?.id === 'string' && d.id !== '' ? { id: d.id } : {});
+
+/**
  * '0→2.0': Altstände ohne `_schema` (flache Form, v1 mit `seriesRefs`).
  * Reihen-Einstellungen (`seriesOverrides`) landen je Index in `legacySeries`;
  * die Ansicht legt sie beim Rechnen auf die Reihe gleichen Index.
@@ -64,7 +70,7 @@ export function legacySeriesFrom(old) {
 export function from0(json) {
   const out = {};
   const rows = Array.isArray(json.datasets)
-    ? json.datasets.map((d) => ({ valueRef: refOrNull(d?.valueRef), groupRef: refOrNull(d?.groupRef) }))
+    ? json.datasets.map((d) => ({ valueRef: refOrNull(d?.valueRef), groupRef: refOrNull(d?.groupRef), ...idOf(d) }))
     : (Array.isArray(json.seriesRefs) ? json.seriesRefs.map(refOrNull).filter(Boolean).map((valueRef) => ({ valueRef, groupRef: null })) : null);
   if (rows && rows.length > 0) out.datasets = rows;
   if (BIN_MODES_0.includes(json.binMode)) out.binMode = json.binMode;
@@ -95,4 +101,14 @@ export function from0(json) {
   if (legacy.length > 0) out.legacySeries = legacy;
   out.histogramChart = chart;
   return out;
+}
+
+/**
+ * '2.0→2.1': a dataset row may carry an optional `id`. Identity step: nothing
+ * is written on load, `id` stays absent until a user write assigns it.
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export function rowIdsOptional(json) {
+  return json;
 }

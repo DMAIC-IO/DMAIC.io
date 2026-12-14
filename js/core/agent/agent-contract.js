@@ -155,6 +155,10 @@ export const OPS = deepFreeze({
     params: { instance: { type: 'string', required: true } },
     result: { instanceId: 'string', removed: 'boolean' },
   },
+  'module.duplicate': {
+    params: { instance: { type: 'string', required: true } },
+    result: { instanceId: 'string', module: 'string', phase: 'string', source: 'string' },
+  },
   'instance.open': {
     params: { instance: { type: 'string', required: true } },
     result: { instanceId: 'string', module: 'string', phase: 'string' },

@@ -66,6 +66,10 @@
         {
           "type": "paragraph",
           "content": "Vorhersagen außerhalb des beobachteten X-Bereichs (Extrapolation) sind riskant. Das Modell „weiß\" nichts über das, was es nicht gesehen hat — die lineare Beziehung könnte dort längst zu Ende sein."
+        },
+        {
+          "type": "paragraph",
+          "content": "Exponentiell, Logarithmisch und Potenz rechnen eine Gerade auf der ln-Skala: Exponentiell ln y gegen x, Logarithmisch y gegen ln x, Potenz ln y gegen ln x. R², S, Varianztabelle, Residuen und die Tests der Koeffizienten beziehen sich auf diese Skala — so rechnet auch Minitab. Die Gleichung, die Kurve und die Bänder stehen in den Originaleinheiten. Konfidenz- und Prognoseband werden auf der ln-Skala gerechnet und zurücktransformiert; bei ln y liegen sie deshalb oben weiter von der Kurve weg als unten."
         }
       ]
     },
@@ -101,6 +105,11 @@
           "type": "definition",
           "term": "Kausale Sprache bei beobachteten Daten",
           "content": "Eine Regression auf Beobachtungsdaten beschreibt Zusammenhänge, beweist aber keine Ursache. Kausale Aussagen brauchen ein Experiment ({{term:doe|DoE}}) oder sehr starke Argumente."
+        },
+        {
+          "type": "definition",
+          "term": "R² verschiedener Modellformen vergleichen",
+          "content": "Bei Exponentiell und Potenz misst R² die erklärte Streuung von ln y, beim Polynom die von y. Die beiden Zahlen sind deshalb nicht direkt vergleichbar. Ob eine Form passt, zeigen eher die Residuen und das Regressionsdiagramm."
         }
       ]
     }

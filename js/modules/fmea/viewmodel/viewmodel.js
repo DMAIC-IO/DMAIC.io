@@ -37,9 +37,9 @@ const RPN_HEADS = {
   det: ['scaleValue', 'scaleDetect', 'scaleDescription'],
 };
 
-/** Eine Linie des Burndowns: Punkte mit Verbindung, Plan gestrichelt. */
-const LINE = (/** @type {string} */ name, /** @type {number[]} */ x, /** @type {number[]} */ y, /** @type {string} */ color, /** @type {'dash'|'solid'} */ dash) => ({
-  name, x, y, color, symbol: 'circle',
+/** Eine Linie des Burndowns: Punkte mit Verbindung, Plan gestrichelt; `key` is its role key. */
+const LINE = (/** @type {string} */ key, /** @type {string} */ name, /** @type {number[]} */ x, /** @type {number[]} */ y, /** @type {string} */ color, /** @type {'dash'|'solid'} */ dash) => ({
+  key, name, x, y, color, symbol: 'circle',
   connectLine: { show: true, dash, width: dash === 'solid' ? 2.5 : 2, color },
 });
 
@@ -364,15 +364,15 @@ export default createModule({
           let series = [];
           if (bd?.kind === 'ap') {
             series = [
-              LINE(t('burndownHPlan'), bd.planX, bd.planH ?? [], 'var(--color-warning)', 'dash'),
-              LINE(t('burndownHActual'), bd.actX, bd.actH ?? [], 'var(--color-warning)', 'solid'),
-              LINE(t('burndownHmPlan'), bd.planX, bd.planHM ?? [], 'var(--color-info)', 'dash'),
-              LINE(t('burndownHmActual'), bd.actX, bd.actHM ?? [], 'var(--color-info)', 'solid'),
+              LINE('h-plan', t('burndownHPlan'), bd.planX, bd.planH ?? [], 'var(--color-warning)', 'dash'),
+              LINE('h-actual', t('burndownHActual'), bd.actX, bd.actH ?? [], 'var(--color-warning)', 'solid'),
+              LINE('hm-plan', t('burndownHmPlan'), bd.planX, bd.planHM ?? [], 'var(--color-info)', 'dash'),
+              LINE('hm-actual', t('burndownHmActual'), bd.actX, bd.actHM ?? [], 'var(--color-info)', 'solid'),
             ];
           } else if (bd) {
             series = [
-              LINE(t('burndownPlan'), bd.planX, bd.planY ?? [], 'var(--color-text-tertiary)', 'dash'),
-              LINE(t('burndownActual'), bd.actX, bd.actY ?? [], 'var(--color-accent)', 'solid'),
+              LINE('plan', t('burndownPlan'), bd.planX, bd.planY ?? [], 'var(--color-text-tertiary)', 'dash'),
+              LINE('actual', t('burndownActual'), bd.actX, bd.actY ?? [], 'var(--color-accent)', 'solid'),
             ];
           }
           return {

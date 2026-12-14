@@ -59,11 +59,12 @@ suite('sample-size: Darstellung', () => {
     assertEqual(c.xLabel, 'n (je Gruppe)');
     assertEqual(c.yLabel, 'Power (%)');
     assertDeepEqual([c.showLegend, c.xMin, c.yMin, c.yMax, c.xDec, c.yDec], [false, 0, 0, 100, 0, 0]);
-    assertDeepEqual(c.moduleRefLines, [{ dir: 'h', value: 80, label: 'Ziel-Power: 80%', dash: 'dash', width: 1.5, color: 'var(--color-error)' }]);
+    assertDeepEqual(c.moduleRefLines, [{ key: 'l:target-power', dir: 'h', value: 80, label: 'Ziel-Power: 80%', dash: 'dash', width: 1.5, color: 'var(--color-error)' }]);
     assertEqual(c.series.length, 2);
     assertEqual(c.series[0].name, 'Power');
     assertEqual(c.series[0].x.length, MEAN_TWO.curve.length);
     assertEqual(c.series[1].name, 'n = 42');
+    assertDeepEqual(c.series.map((s) => s.key), ['power', 'n-required']);
     assertDeepEqual([c.series[1].x, c.series[1].y, c.series[1].symbol], [[42], [80], 'diamond']);
     assertEqual(powerChartOf(VAR_ONE, T('en'), 'en').xLabel, 'n');
   });

@@ -72,6 +72,7 @@ function requireLane(lanes, laneId) {
   requireKnownId('laneId', laneId, known);
 }
 
+/** Persisted state of the deployment flowchart: the chain of steps across lanes, with sub-steps. */
 export class State extends defineModel({
   version: '1.0',
   migrations: { '0→1.0': from0 },

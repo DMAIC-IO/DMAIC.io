@@ -43,6 +43,10 @@ import { createTableToWorksheetTask } from './core/table-export/to-worksheet.js'
 import { createLinkTableTask } from './core/table-link/link-table-task.js';
 import { createCoreTasks } from './core/core-tasks.js';
 import { CORE_TASK_NAMES } from './core/core-task-names.js';
+import { provideAlpine } from './core/alpine-instance.js';
+
+// Module definitions stay Alpine-free; their mounts read Alpine from here.
+provideAlpine(Alpine);
 
 export const supportsRegisterOfflineWorker = true;
 
@@ -208,11 +212,26 @@ export async function startApp({ createExtensions, registerOfflineWorker = true 
 
   // App is interactive — remove the pre-JS loading overlay.
   document.getElementById('app-loading')?.remove();
-  // Warm every chunk on idle. Once every link loaded, the app works offline;
-  // data-chunks-prefetched="1" only says all settled (failures included).
-  prefetchChunks();
+  // Warm on idle, one stage after the other so the code comes first: every
+  // chunk; every module's template, stylesheet, texts and handbook of the
+  // active language plus its references (ModuleResources.prefetch); every
+  // example file (ExamplesRegistry.prefetch); last the module texts of the
+  // other languages (ModuleResources.prefetchTexts) — the core catalogs of
+  // both languages are loaded at boot already (kernel.js). Once all settled,
+  // the open page works offline even without a service worker, the help
+  // panel and a language switch included; a handbook not loaded in the new
+  // language is stood in for by the one at hand. The markers
+  // data-chunks-prefetched, data-module-resources-prefetched,
+  // data-examples-prefetched and data-module-texts-prefetched="1" only say
+  // all settled (failures included).
+  void prefetchChunks()
+    .then(() => moduleResources.prefetch())
+    .then(() => examplesRegistry.prefetch())
+    .then(() => moduleResources.prefetchTexts(
+      i18n.getLoadedLanguages().filter((lang) => lang !== i18n.getLanguage())));
   // Offline after a reload: the worker precaches every runtime file. Until its
-  // install finishes, the prefetch above covers the open page.
+  // install finishes — or where there is no worker (plain http on a foreign
+  // host, an old browser) — the prefetches above cover the open page.
   if (registerOfflineWorker) registerServiceWorker();
 
   console.log(`Qprovement v${VERSION} ready.`);

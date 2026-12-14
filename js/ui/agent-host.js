@@ -41,6 +41,7 @@ const SETTLE_TASKS_TIMEOUT_MS = 20000;
  *   isDisplayed: (instanceId: string) => boolean,
  *   notifyBackgroundChange: (instanceIds: string[]) => void,
  *   addInstance: (moduleId: string, phase?: string, opts?: { callerPhase?: string|null }) => Promise<{ instanceId: string, module: string, phase: string }|null>,
+ *   duplicateInstance: (sourceId: string) => Promise<{ instanceId: string, module: string, phase: string, source: string }|null>,
  *   removeInstance: (instanceId: string) => Promise<boolean>,
  *   restoreInstance: (entry: { instanceId: string, module: string, phase: string, state: object|null,
  *     record?: object, index?: number }) => Promise<void>,
@@ -235,6 +236,26 @@ export function createAgentHost({ stateManager, moduleRegistry, eventBus, router
       persistLive(instanceId, await workspace.whenInstanceReady(instanceId));
       applyPendingBegin(instanceId);
       return found;
+    },
+
+    /**
+     * Duplicates an instance through the same path as the tab action
+     * (`workspace.duplicateInstance`). A mounted original is settled first,
+     * so an edit still in the debounce is part of the copy. Like
+     * `addInstance`, the copy's initial state is stored once it is mounted.
+     * @param {string} sourceId
+     * @returns {Promise<{ instanceId: string, module: string, phase: string, source: string }|null>}
+     *   null when refused or unknown
+     */
+    async duplicateInstance(sourceId) {
+      if (this.isCompleted()) return null;
+      if (this.isMounted(sourceId)) await this.settle(sourceId);
+      const instanceId = await workspace.duplicateInstance(sourceId);
+      const found = instanceId ? locatePublic(instanceId) : null;
+      if (!found) return null;
+      persistLive(instanceId, await workspace.whenInstanceReady(instanceId));
+      applyPendingBegin(instanceId);
+      return { ...found, source: sourceId };
     },
 
     removeInstance(instanceId) {

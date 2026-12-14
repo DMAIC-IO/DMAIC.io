@@ -68,10 +68,10 @@ suite('createModule mit descriptor (neue Form)', () => {
     }
   });
 
-  test('alte Form unverändert: ohne descriptor zählt config', () => {
-    const mod = createModule({ config: { id: 'alt-form', engine: 'alpine', version: '1.0.0', phase: 'data',
-      templateUrl: new URL(TPL_KEY, document.baseURI).href }, Model: Note, data: () => ({}) });
-    assertEqual(mod.id, 'alt-form');
-    assertEqual(mod.engine, 'alpine');
+  test('without descriptor createModule throws: the old config form is gone', () => {
+    assertThrows(
+      () => createModule({ config: { id: 'alt-form', engine: 'alpine', phase: 'data' }, Model: Note, data: () => ({}) }),
+      /^createModule: descriptor \(module\.js\) is required/,
+    );
   });
 });

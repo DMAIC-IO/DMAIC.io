@@ -15,8 +15,8 @@ const OWN_PREFIX = 'modules.msa-typ4.';
 /** Ampelklasse je Farbe (die globalen Klassen aus css/components.css). */
 const COLOR_CLASS = { green: 'dmike-kpi--good', yellow: 'dmike-kpi--warn', red: 'dmike-kpi--bad' };
 
-/** Bezugslinie bei 0. */
-const ZERO_LINE = { dir: 'h', value: 0, label: '0', dash: 'dash', width: 1, color: 'var(--color-text-secondary)' };
+/** Bezugslinie bei 0; role key `l:zero` like every computed series and line here. */
+const ZERO_LINE = { key: 'l:zero', dir: 'h', value: 0, label: '0', dash: 'dash', width: 1, color: 'var(--color-text-secondary)' };
 
 /**
  * Zahl mit fester Stellenzahl; Strich für fehlende und nicht endliche Werte.
@@ -213,12 +213,14 @@ export function linearityChart(inputs, band, t) {
     yLabel: t('table.bias'),
     series: [
       {
+        key: 'values',
         name: t('table.bias'),
         color: 'var(--color-accent)',
         x: [...ref], y: ref.map((x, i) => meas[i] - x),
         symbol: 'circle', strokeWidth: 1.5,
       },
       {
+        key: 'fit',
         name: t('charts.fitSeries'),
         color: 'var(--color-info)',
         x: [...band.x], y: [...band.y],
@@ -247,6 +249,7 @@ export function pctBiasChart(r, t) {
     xLabel: t('labels.referenceColumn'),
     yLabel: t('table.percentBias'),
     series: [{
+      key: 'values',
       name: t('table.percentBias'),
       color: 'var(--color-warning)',
       x: r.perReference.map((/** @type {any} */ p) => p.xRef),
@@ -255,8 +258,8 @@ export function pctBiasChart(r, t) {
     }],
     moduleRefLines: [
       ZERO_LINE,
-      { dir: 'h', value: 5, label: '+5 %', dash: 'dot', width: 1.2, color: 'var(--color-success)' },
-      { dir: 'h', value: -5, label: '−5 %', dash: 'dot', width: 1.2, color: 'var(--color-success)' },
+      { key: 'l:plus-5', dir: 'h', value: 5, label: '+5 %', dash: 'dot', width: 1.2, color: 'var(--color-success)' },
+      { key: 'l:minus-5', dir: 'h', value: -5, label: '−5 %', dash: 'dot', width: 1.2, color: 'var(--color-success)' },
     ],
   };
 }
@@ -274,12 +277,14 @@ export function perRefChart(r, inputs, t) {
     yLabel: t('labels.measuredColumn'),
     series: [
       {
+        key: 'values',
         name: t('labels.measuredColumn'),
         color: 'var(--color-accent)',
         x: [...inputs.reference], y: [...inputs.measured],
         symbol: 'circle', strokeWidth: 1.5,
       },
       {
+        key: 'mean',
         name: t('table.mean'),
         color: 'var(--color-text-primary)',
         x: r.perReference.map((/** @type {any} */ p) => p.xRef),
@@ -304,6 +309,7 @@ export function residualChart(r, inputs, t) {
     xLabel: 'ŷ',
     yLabel: t('charts.residuals'),
     series: [{
+      key: 'residuals',
       name: t('charts.residuals'),
       color: 'var(--color-accent)',
       x: yhat,

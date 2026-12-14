@@ -142,9 +142,9 @@ suite('datasets({ extension }) — Vorgabe und Prüfung', () => {
 });
 
 suite('datasets({ extension }) — Typtext', () => {
-  test('ohne extension byte-gleich zur bisherigen Form', () => {
+  test('ohne extension: Slots plus optionale id', () => {
     const r = '{ instanceId: string, sheetId?: string, columnId: string }|null';
-    assertEqual(describeType(plain), `Array<{ x: ${r}, group: ${r} }>`);
+    assertEqual(describeType(plain), `Array<{ x: ${r}, group: ${r}, id?: string }>`);
   });
 
   test('mit extension hängen die Schlüssel am Zeilentyp', () => {
@@ -200,7 +200,9 @@ suite('datasets({ extension }) — Agentenfläche', () => {
     const out = await describeModule({ moduleRegistry, i18n, registry: { board: schemaAgentEntry(M) }, getHelp: async () => null }, 'board');
     const f = out.fields.find((x) => x.name === 'datasets');
     assertDeepEqual(Object.keys(f.extension), ['errorBars']);
-    assertDeepEqual(f.keys.map((k) => k.name), ['x', 'group', 'errorBars']);
+    // The optional row id comes last: read() delivers it on every written row.
+    assertDeepEqual(f.keys.map((k) => k.name), ['x', 'group', 'errorBars', 'id']);
+    assertEqual(f.keys.find((k) => k.name === 'id').optional, true);
     const eb = f.keys.find((k) => k.name === 'errorBars');
     assertEqual(eb.help, 'Fehlerbalken der Reihe');
     const yPlus = eb.keys.find((k) => k.name === 'constant').keys.find((k) => k.name === 'yPlus');

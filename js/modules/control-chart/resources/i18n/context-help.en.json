@@ -52,6 +52,9 @@
     "result": {
       "help": "The computed result, each figure described individually under keys; empty without a column, with a deleted column, with fewer than 2 numbers or when the computation fails (the interface then shows “Computation failed.”), for example with fewer values than one subgroup or with values whose limits are no longer finite."
     },
+    "signalLog": {
+      "help": "One row per signalling point (a rule violation on either subchart), ascending by index: index (counted from 0), rules (the violated Nelson rule numbers), comment, date, user, excluded and acknowledged (true when the point carries a non-blank comment). Annotations beyond the number of plotted points are ignored. Empty without a result."
+    },
     "points": {
       "help": "One row per plotted point of the first subchart (per subgroup for X̄ charts) with the value, center line, upper and lower limit of each subchart (i, iCl, iUcl, iLcl, mr, mrCl, mrUcl, mrLcl, or xbar, r or s with the same suffixes) and signal, whether the point violates a rule. The MR chart has no value in the first row and at the start of each stage. Empty without a result. read({ fields: ['points'] }) returns them in full."
     },
@@ -78,6 +81,17 @@
         "command": "The command as one object with ruleId and on."
       }
     },
+    "annotate": {
+      "help": "Annotates a point or changes its annotation: only the given values (comment, exclusion, date, user) are overwritten, the others stay. Without any content the annotation is removed. Unlike setAnnotation the command does not check the point against the result; the signal log ignores annotations beyond the point count.",
+      "params": {
+        "index": "The point, counted from 0, to annotate.",
+        "comment": "Comment / cause for the point; omitted keeps the stored one, empty clears it.",
+        "excluded": "true excludes the point from the limit computation, false includes it again; omitted keeps the stored value.",
+        "date": "Date of the annotation (ISO date YYYY-MM-DD); empty for none.",
+        "user": "Name of whoever made the annotation; empty for none.",
+        "command": "The command as one object with index and the values to set."
+      }
+    },
     "removeAnnotation": {
       "help": "Removes the annotation of a point together with its exclusion; an excluded point then enters the limits again. In the interface it is the delete button in the annotation dialog, with a confirmation.",
       "params": {
@@ -91,7 +105,9 @@
         "index": "The point of the first subchart, counted from 0 (the subgroup for X̄ charts); it must exist in the current result.",
         "comment": "Comment / cause for the point, e.g. a tool break on shift 3; empty for none. The point is marked on the chart and the comment appears in the list of rule violations.",
         "excluded": "Exclude point from limit computation: the point stays on the chart as a gray cross but no longer influences the center line, UCL and LCL; for I-MR the two moving ranges that involve it also drop out of MR̄. The analysis is then recomputed. Does not apply with multiple stages or when frozen limits are in effect. For X̄ charts the clicked subgroup drops out.",
-        "command": "The command as one object with index, comment and excluded."
+        "date": "Date of the annotation as ISO date YYYY-MM-DD; empty for none. In the interface a new annotation gets today's date.",
+        "user": "Name of whoever made the annotation; empty for none. In the interface a new annotation gets the user name from the settings.",
+        "command": "The command as one object with index, comment, excluded, date and user."
       }
     },
     "setPhase2": {
@@ -122,8 +138,8 @@
       "frozen": "True when frozen Phase II limits apply: chart type, subgroup size and column must match the time of freezing, and no stages may be set. The points are then judged against these limits instead of recomputed ones. The Phase II badge shows the same.",
       "subcharts": "The limits per subchart of the chart type: i and mr for I-MR, xbar and r for X̄-R, xbar and s for X̄-S. With stages they hold the limits of the last stage, i.e. the process as it runs now.",
       "capability": "Process capability against USL and LSL, computed from the center line CL and σ̂ of the first subchart, converted to individual values for X̄ charts; with stages from the last stage, with frozen limits from the frozen values. Empty when no specification limit is set or σ̂ = 0. Which figures exist depends on which limits are set.",
-      "violations": "The rule violations of the first subchart (individuals or X̄ chart) under the checked Nelson Rules, once per point and rule, sorted by point. The check of the second subchart only shows in the chart's badge.",
-      "signals": "The points of the first subchart with at least one rule violation, each only once, counted from 0 over the plotted points (subgroups for X̄ charts). The violations tile counts these points, its sub-line gives the number of points. The dashboard tile shows the same number."
+      "violations": "The rule violations of both subcharts under the checked Nelson Rules, once per point, rule and subchart, sorted by point. On the second subchart (MR, R or S chart) only rules 1 to 4 apply.",
+      "signals": "The points with at least one rule violation on either subchart, each only once, counted from 0 over the plotted points (subgroups for X̄ charts). The violations tile counts these points, its sub-line gives the number of points. The dashboard tile shows the same number and names the points of the second subchart separately, because its chart only shows the first."
     },
     "SubchartLimits": {
       "cl": "CL (Center Line) of the subchart: the mean of the baseline points without excluded points, i.e. x̄ on the individuals chart, x̄̄ on the X̄ chart and MR̄, R̄ or S̄ on the dispersion chart. When frozen limits apply (Phase II), CL, UCL, LCL and σ̂ are the values computed at freezing, not those of the current baseline. The CL tile shows the center line of the first subchart, its sub-line σ̂; with several stages the values of the last stage. The dashboard tile shows the same values.",
@@ -138,10 +154,13 @@
       "cpk": "Cpk, the smaller of Cpu and Cpl, with only one limit its value. σ is the within spread: MR̄/d₂ for I-MR, R̄/d₂ for X̄-R, S̄/c₄ for X̄-S (σ̂ of the means times √n); x̄ is the center line of the first subchart, with stages of the last stage; with frozen limits x̄ and σ come from the frozen values. The tile is green (capable) from 1.33, yellow (conditionally capable) from 1.0, red below. The dashboard tile shows the same value."
     },
     "Violation": {
-      "index": "The violating point of the first subchart, counted from 0 over the plotted points: for I-MR the usable numbers without empty cells, for X̄ charts the subgroups.",
-      "ruleId": "The number of the violated Nelson rule, 1 to 8, in the same numbering as the Nelson Rules selection."
+      "index": "The violating point, counted from 0 over the plotted points, the same on both subcharts: for I-MR the usable numbers without empty cells, for X̄ charts the subgroups.",
+      "ruleId": "The number of the violated Nelson rule, 1 to 8, in the same numbering as the Nelson Rules selection.",
+      "subchart": "The subchart on which the point violates the rule: i or mr for I-MR, xbar or r for X̄-R, xbar or s for X̄-S."
     },
     "Annotation": {
+      "date": "Date of the annotation as ISO date YYYY-MM-DD; empty for none.",
+      "user": "Name of whoever made the annotation; empty for none.",
       "comment": "Comment / cause for the point, e.g. a tool break on shift 3; empty for none. The point is marked on the chart.",
       "excluded": "Exclude point from limit computation: the point stays visible on the chart but no longer influences UCL and LCL. The analysis is then recomputed. Does not apply with multiple stages or when frozen limits are in effect. For X̄ charts the annotated subgroup drops out."
     },

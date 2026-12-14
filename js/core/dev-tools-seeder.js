@@ -6,7 +6,7 @@
  * (which owns the detached mount). Testable with fake registries/workspace.
  */
 
-import { findExistingInstance, createInstance } from './router/instance-ops.js';
+import { findExistingInstance, createInstance, isInstanceRefusal } from './router/instance-ops.js';
 
 /**
  * Add every not-yet-present module to its derived phase and, if the module has
@@ -24,6 +24,9 @@ import { findExistingInstance, createInstance } from './router/instance-ops.js';
  * @param {object}   deps.eventBus
  * @param {object}   deps.workspace        — exposes instantiateDetached(), disposeDetached()
  * @returns {Promise<{ added: string[], examplesLoaded: string[], skipped: string[] }>}
+ *   A module the instance rules refuse (e.g. completed project) is skipped.
+ * @throws {Error} any error from creating an instance that is not a refusal
+ *   (`isInstanceRefusal`) — the run stops there.
  */
 export async function seedAllModules({
   moduleRegistry, examplesRegistry, stateManager, eventBus, workspace,
@@ -40,11 +43,14 @@ export async function seedAllModules({
 
     // `createInstance` wirft bei einer Absage (abgeschlossenes Projekt): das
     // Modul bleibt unangelegt und zählt als übersprungen, der Lauf geht weiter.
+    // Jeder andere Fehler ist keine Absage, sondern ein Fehler: er bricht den
+    // Lauf ab, `frame/dev-tools.js` meldet `settings.devtools.seedError`.
     let instanceId;
     try {
       instanceId = createInstance(stateManager, moduleRegistry, eventBus, def.id, def, { silent: true });
     } catch (err) {
-      console.warn(`[DevTools] Skipped ${def.id}: ${err.reason ?? err.message}`);
+      if (!isInstanceRefusal(err)) throw err;
+      console.warn(`[DevTools] Skipped ${def.id}: ${err.reason}`);
       skipped.push(def.id);
       continue;
     }

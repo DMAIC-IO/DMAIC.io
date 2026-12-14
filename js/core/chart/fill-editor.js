@@ -6,7 +6,8 @@
  */
 import { parseHex, parseRGBA, rgbaStr } from '../color-picker.js';
 import { resolveColor } from './chart-core.js';
-import { edBtnAdd, edInlineNum, edPairRow, edRefItemHeader, edSection, edSelectRow } from './chart-editor.js';
+import { findSeries } from './fill-geometry.js';
+import { edBtnAdd, edInlineNum, edPairRow, edRefItemHeader, edSection, edSelectRow, edCaption } from './chart-editor.js';
 
 const COLOR_BELOW = 'rgba(192,57,43,0.25)';
 
@@ -26,9 +27,21 @@ function keyed(row, key) {
 }
 
 /**
+ * The option value a stored reference stands for: the key of the series it
+ * resolves to (a name reference from before keys included), else the
+ * reference itself. Read only, the fill keeps what is stored until changed.
+ * @param {any[]} series @param {string|undefined} ref
+ * @returns {string|undefined}
+ */
+function resolvedRef(series, ref) {
+  const found = ref === undefined ? undefined : findSeries(series, ref);
+  return found ? keyOf(found) : ref;
+}
+
+/**
  * Series as select options; a series that no longer exists stays selectable
- * under its key while an area refers to it.
- * @param {any[]} series @param {string|undefined} current
+ * under its reference while an area refers to it.
+ * @param {any[]} series @param {string|undefined} current resolved reference
  * @returns {{ value: string, label: string }[]}
  */
 function seriesOptions(series, current) {
@@ -55,6 +68,8 @@ export function edFillsSection(fills, series, callbacks, t, tf, field) {
 
   fills.forEach((fill, idx) => {
     const set = (/** @type {Record<string, any>} */ patch) => { Object.assign(fill, patch); callbacks.onUpdate(); };
+    const first = resolvedRef(series, fill.series);
+    const second = fill.to === 'series' ? resolvedRef(series, fill.toSeries) : undefined;
     const hint = document.createElement('div');
     hint.className = 'dmike-chart-ed-hint';
     const showProblem = () => {
@@ -87,30 +102,30 @@ export function edFillsSection(fills, series, callbacks, t, tf, field) {
 
     const editor = document.createElement('div');
     editor.className = 'dmike-chart-ed-inline-editor open';
-    editor.appendChild(keyed(edSelectRow(tf('between'), seriesOptions(series, fill.series), fill.series, (v) => {
-      set(fill.to === 'series' && fill.toSeries === v ? { series: v, toSeries: fill.series } : { series: v });
+    editor.appendChild(keyed(edSelectRow(edCaption(tf('between'), 'scatter.fill', 'between'), seriesOptions(series, first), first, (v) => {
+      set(second === v ? { series: v, toSeries: first } : { series: v });
     }), 'fillSeries'));
 
-    const others = seriesOptions(series, fill.to === 'series' ? fill.toSeries : undefined)
-      .filter((o) => o.value !== fill.series)
+    const others = seriesOptions(series, second)
+      .filter((o) => o.value !== first)
       .map((o) => ({ value: `series:${o.value}`, label: o.label }));
-    editor.appendChild(keyed(edSelectRow(tf('and'), [
+    editor.appendChild(keyed(edSelectRow(edCaption(tf('and'), 'scatter.fill', 'and'), [
       { value: 'value', label: t('value') },
       { value: 'top', label: tf('top') },
       { value: 'bottom', label: tf('bottom') },
       ...others,
-    ], fill.to === 'series' ? `series:${fill.toSeries}` : fill.to, (v) => {
+    ], fill.to === 'series' ? `series:${second}` : fill.to, (v) => {
       set(v.startsWith('series:') ? { to: 'series', toSeries: v.slice('series:'.length) } : { to: v });
     }), 'fillTo'));
     if (fill.to === 'value') {
-      editor.appendChild(keyed(edInlineNum(t('value'), fill.value, (v) => setNumber({ value: v }), field), 'fillValue'));
+      editor.appendChild(keyed(edInlineNum(edCaption(t('value'), 'scatter.fill', 'value'), fill.value, (v) => setNumber({ value: v }), field), 'fillValue'));
     }
 
     editor.appendChild(edPairRow(
-      keyed(edInlineNum(tf('xMin'), fill.xMin, (v) => setNumber({ xMin: v }), optional), 'fillXMin'),
-      keyed(edInlineNum(tf('xMax'), fill.xMax, (v) => setNumber({ xMax: v }), optional), 'fillXMax'),
+      keyed(edInlineNum(edCaption(tf('xMin'), 'scatter.fill', 'xMin'), fill.xMin, (v) => setNumber({ xMin: v }), optional), 'fillXMin'),
+      keyed(edInlineNum(edCaption(tf('xMax'), 'scatter.fill', 'xMax'), fill.xMax, (v) => setNumber({ xMax: v }), optional), 'fillXMax'),
     ));
-    editor.appendChild(keyed(edSelectRow(tf('zone'), ['all', 'above', 'below', 'split']
+    editor.appendChild(keyed(edSelectRow(edCaption(tf('zone'), 'scatter.fill', 'zone'), ['all', 'above', 'below', 'split']
       .map((value) => ({ value, label: tf(`zones.${value}`) })), fill.zone, (v) => {
       set(v === 'split' && !fill.colorBelow ? { zone: v, colorBelow: COLOR_BELOW } : { zone: v });
     }), 'fillZone'));

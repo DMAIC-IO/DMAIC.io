@@ -34,6 +34,7 @@ const clampFraction = (v) => Math.min(0.9999, Math.max(0.0001, v));
  * Das gerechnete Ergebnis als Zahlen.
  * @typedef {object} Result
  * @property {'polynomial'|'exponential'|'logarithmic'|'power'} type  gerechnete Modellform
+ * @property {{ y: 'ln'|'identity', x: 'ln'|'identity' }} scale  Skala der Kennzahlen, Residuen und Koeffiziententests (ln bei Exponentiell, Logarithmisch, Potenz)
  * @property {string|null} equation  Modellgleichung
  * @property {number|null} n  verwertete Zeilen
  * @property {number|null} R2  Bestimmtheitsmaß
@@ -156,6 +157,7 @@ const COLUMN_TYPES = ['numeric', 'currency', 'percent', 'date', 'time'];
 /** Spaltenarten der Einflussgrößen X: dazu Text als kategorialer Faktor. */
 const X_COLUMN_TYPES = [...COLUMN_TYPES, 'text'];
 
+/** Persisted state of the regression: predictors, response, model form, degree, confidence and α, excluded terms and the saved model. */
 export class State extends defineModel({
   version: '1.0',
   migrations: { '0→1.0': from0 },

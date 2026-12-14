@@ -73,6 +73,8 @@ export const HELP_ANCHOR_EXEMPTIONS = {
     { name: 'actions.setRowField', reason: 'die Oberfläche tippt bzw. wählt direkt in den Zellen der Ursache; die Spaltenköpfe sind an fields.rows.* verankert' },
     { name: 'fields.scores', reason: 'Lesefeld für Agenten; die Oberfläche zeigt den Score in der Spalte Ø Score, verankert an fields.rows.avgScore' },
     { name: 'fields.paretoItems', reason: 'Lesefeld für Agenten; die Oberfläche zeigt die Einträge im Pareto, dessen Überschrift verankert ist' },
+    { name: 'fields.categoryCounts', reason: 'Lesefeld für Agenten; die Zahlen zeigt nur die Dashboard-Kachel als Balken, ohne Beschriftung im Modul' },
+    { name: 'fields.statusCounts', reason: 'Lesefeld für Agenten; die Zahlen zeigt nur die Dashboard-Kachel als Legende, ohne Beschriftung im Modul' },
     { name: 'actions.loadSnapshot', reason: 'Doppelklick je Snapshot; die Liste ist an ihrer Überschrift verankert' },
     { name: 'actions.removeSnapshot', reason: 'Löschknopf je Snapshot; ein Fragezeichen je Eintrag wäre Rauschen' },
     { name: 'actions.compareSnapshot', reason: 'Klick je Snapshot; die Liste ist an ihrer Überschrift verankert' },
@@ -175,6 +177,8 @@ export const HELP_ANCHOR_EXEMPTIONS = {
   ],
   'stakeholder-analysis': [
     { name: 'fields.stakeholders', reason: 'die Liste selbst hat keine Beschriftung (Karten, Matrix, Tabelle); verankert sind ihre Spalten und Formularfelder an fields.stakeholders.<feld>' },
+    { name: 'fields.quadrantCounts', reason: 'Lesefeld für Agenten; die Zahlen zeigt nur die Dashboard-Kachel, das Modul zeigt die Quadranten selbst (verankert an fields.quadrants)' },
+    { name: 'fields.supportCounts', reason: 'Lesefeld für Agenten; die Zahlen zeigt nur die Dashboard-Kachel, ohne Beschriftung im Modul' },
   ],
   'raci-matrix': [
     { name: 'actions.setRole', reason: 'kein Bedienelement; die Oberfläche schaltet die Zelle über cycleRole' },
@@ -185,8 +189,11 @@ export const HELP_ANCHOR_EXEMPTIONS = {
     { name: 'actions.moveActivity', reason: 'die Oberfläche verschiebt über den Griff der Zeile' },
     { name: 'fields.activities', reason: 'Namen aus den Daten in Zeilen- und Spaltenköpfen; Eingaben ohne sichtbare Beschriftung' },
     { name: 'fields.stakeholders', reason: 'Namen aus den Daten in Zeilen- und Spaltenköpfen; Eingaben ohne sichtbare Beschriftung' },
+    { name: 'fields.coverage', reason: 'Lesefeld für Agenten; die Abdeckung zeigt nur die Dashboard-Kachel, ohne Beschriftung im Modul' },
+    { name: 'fields.roleCounts', reason: 'Lesefeld für Agenten; die Zahlen zeigt nur die Dashboard-Kachel als Balken, ohne Beschriftung im Modul' },
   ],
   'todo': [
+    { name: 'fields.statusCounts', reason: 'Lesefeld für Agenten; die Zahlen zeigt nur die Dashboard-Kachel als Zähler und Balken, ohne Beschriftung im Modul' },
     { name: 'actions.addTodo', reason: 'Knopf der Werkzeugleiste; die Hilfe kommt dort als title und aria-describedby, ein Fragezeichen im Knopf schriebe der Rahmen weg' },
     { name: 'actions.removeTodo', reason: 'Mülleimer der Zeile; ein Fragezeichen je Zeile wäre Rauschen' },
     { name: 'actions.moveTodo', reason: 'die Oberfläche verschiebt über den Griff der Zeile' },
@@ -267,6 +274,7 @@ export const HELP_ANCHOR_EXEMPTIONS = {
     { name: 'actions.viewPhase', reason: 'Klick je Phase in der Zeitleiste; die Zeitleiste ist an types.Evop.phases verankert' },
   ],
   'voc-ctx-tree': [
+    { name: 'fields.treeCounts', reason: 'Lesefeld für Agenten; die Zahlen zeigt nur die Dashboard-Kachel, ohne Beschriftung im Modul' },
     { name: 'actions.updateVoc', reason: 'Bearbeiten-Knopf je Karte; ein Fragezeichen je Karte wäre Rauschen, die Formularfelder sind an fields.vocs.<feld> verankert' },
     { name: 'actions.removeVoc', reason: 'Löschknopf je Karte; ein Fragezeichen je Karte wäre Rauschen' },
     { name: 'actions.updateNeed', reason: 'Bearbeiten-Knopf je Knoten; ein Fragezeichen je Knoten wäre Rauschen, die Formularfelder sind verankert' },

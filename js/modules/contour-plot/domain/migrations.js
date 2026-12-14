@@ -162,3 +162,13 @@ export function from1_0(json) {
   const b = Array.isArray(json.b) ? json.b : DEFAULT_B_1_0;
   return b[3] || b[4] ? { ...json, modelType: 'quadratic' } : json;
 }
+
+/**
+ * '1.1→1.2': a dataset row may carry an optional `id`. Identity step: nothing
+ * is written on load, `id` stays absent until a user write assigns it.
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export function rowIdsOptional(json) {
+  return json;
+}

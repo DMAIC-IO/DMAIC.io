@@ -1,0 +1,214 @@
+{
+  "$schema": "../../../../../schemas/module-context-help.schema.json",
+  "fields": {
+    "rows": {
+      "help": "The characteristics of the control plan in display order, each row with an identifier, characteristic, type, special characteristic, specification, method, sample size, frequency, responsible persons, decision rule, reaction plan and the links to a control chart and an FMEA risk. The number counts the rows from the top.",
+      "id": {
+        "help": "The identifier of the row; it stays the same while the row is edited, the commands address the row by it."
+      },
+      "characteristic": {
+        "help": "The monitored product or process characteristic, such as a dimension, a temperature or a defect count."
+      },
+      "kind": {
+        "help": "Whether the characteristic is an input of the process (KPIV, such as temperature or feed rate) or an output (KPOV, such as a dimension of the part); empty means not decided."
+      },
+      "specialChar": {
+        "help": "Special characteristic: CC (critical, safety or legal) or SC (significant, function or fit); empty means no special characteristic. The value matches the marking in the FMEA."
+      },
+      "lsl": {
+        "help": "The lower specification limit as a number in the app's language; empty means no lower limit. It may not lie above the target or the upper limit."
+      },
+      "target": {
+        "help": "The target value as a number; empty means no target. It lies between the lower and upper specification limit where these are set."
+      },
+      "usl": {
+        "help": "The upper specification limit as a number; empty means no upper limit. It may not lie below the target or the lower limit."
+      },
+      "method": {
+        "help": "What is used to measure or inspect and how: gauge, fixture, visual inspection, inspection instruction."
+      },
+      "sampleSize": {
+        "help": "How many parts are measured per check, as free text, such as “5” or “100 %”."
+      },
+      "frequency": {
+        "help": "How often it is checked, as free text, such as “hourly” or “per lot”."
+      },
+      "measuredBy": {
+        "help": "Who measures or inspects, as a name or a role."
+      },
+      "chartedBy": {
+        "help": "Who keeps the control chart and watches for signals, as a name or a role."
+      },
+      "decisionRule": {
+        "help": "When to react, such as which control chart rules apply or from which value parts are blocked."
+      },
+      "steps": {
+        "help": "The reaction plan (OCAP): the steps to take on a signal in their order, each with what to do and who does it.",
+        "id": {
+          "help": "The identifier of the step within its row."
+        },
+        "text": {
+          "help": "What to do in this step."
+        },
+        "responsible": {
+          "help": "Who carries out the step, as a name or a role."
+        }
+      },
+      "chartInstanceId": {
+        "help": "The linked control chart (for variables or for attributes) as the identifier of its instance; empty means no chart. If the chart is deleted, the link stays until it is cleared. The row shows the chart's state: the number of open signals (points that break a rule and carry no comment yet), “no longer exists” for a deleted chart, a note for a chart without a result. The signal log lists point, rules, date, user and comment; open signals come first, then the acknowledged ones, newest first."
+      },
+      "fmea": {
+        "help": "The linked FMEA risk: identifier of the FMEA instance and of the risk in it; empty means no risk. If the risk is deleted, the link stays.",
+        "instanceId": {
+          "help": "The identifier of the FMEA instance."
+        },
+        "riskId": {
+          "help": "The identifier of the risk in that FMEA."
+        }
+      }
+    }
+  },
+  "actions": {
+    "addRow": {
+      "help": "Appends an empty characteristic to the control plan and returns its identifier.",
+      "params": {
+        "command": "The command without parameters."
+      }
+    },
+    "removeRow": {
+      "help": "Removes a characteristic with its reaction plan from the control plan.",
+      "params": {
+        "rowId": "The identifier of the characteristic. An unknown identifier is an error.",
+        "command": "The command as one object with rowId."
+      }
+    },
+    "setRowField": {
+      "help": "Sets a field of a characteristic: a text, the type, the special characteristic, or a specification limit or the target.",
+      "params": {
+        "rowId": "The identifier of the characteristic. An unknown identifier is an error.",
+        "field": "The field: characteristic, kind, specialChar, lsl, target, usl, method, sampleSize, frequency, measuredBy, chartedBy or decisionRule. Any other value is an error.",
+        "value": "The new value: text for the text fields; '', 'kpiv' or 'kpov' for kind; '', 'CC' or 'SC' for specialChar; a finite number, null or '' (empty) for lsl, target and usl. A limit that breaks the order LSL ≤ target ≤ USL is an error.",
+        "command": "The command as one object with rowId, field and value."
+      }
+    },
+    "addStep": {
+      "help": "Appends an empty reaction step to the reaction plan of a characteristic and returns its identifier.",
+      "params": {
+        "rowId": "The identifier of the characteristic. An unknown identifier is an error.",
+        "command": "The command as one object with rowId."
+      }
+    },
+    "setStep": {
+      "help": "Changes the text and/or the responsible person of a reaction step; what is not given stays.",
+      "params": {
+        "rowId": "The identifier of the characteristic. An unknown identifier is an error.",
+        "stepId": "The identifier of the step in this characteristic. An unknown identifier is an error.",
+        "text": "Optional: what to do in the step.",
+        "responsible": "Optional: who carries out the step.",
+        "command": "The command as one object with rowId, stepId and optionally text and responsible."
+      }
+    },
+    "removeStep": {
+      "help": "Removes a reaction step.",
+      "params": {
+        "rowId": "The identifier of the characteristic. An unknown identifier is an error.",
+        "stepId": "The identifier of the step. An unknown identifier is an error.",
+        "command": "The command as one object with rowId and stepId."
+      }
+    },
+    "moveStep": {
+      "help": "Moves a reaction step within its reaction plan.",
+      "params": {
+        "rowId": "The identifier of the characteristic. An unknown identifier is an error.",
+        "stepId": "The identifier of the step. An unknown identifier is an error.",
+        "to": "The position the step has AFTER the move, counted from 0, at most the number of steps − 1.",
+        "command": "The command as one object with rowId, stepId and to."
+      }
+    },
+    "linkChart": {
+      "help": "Links a characteristic to a control chart or clears the link.",
+      "params": {
+        "rowId": "The identifier of the characteristic. An unknown identifier is an error.",
+        "instanceId": "The instance identifier of a control chart (control-chart or attribute-control-chart), or null to clear. An empty text is an error.",
+        "command": "The command as one object with rowId and instanceId."
+      }
+    },
+    "linkRisk": {
+      "help": "Links a characteristic to an FMEA risk or clears the link.",
+      "params": {
+        "rowId": "The identifier of the characteristic. An unknown identifier is an error.",
+        "instanceId": "The instance identifier of the FMEA, or null to clear (then riskId is null too).",
+        "riskId": "The identifier of the risk in that FMEA, or null to clear. Giving only one of the two is an error.",
+        "command": "The command as one object with rowId, instanceId and riskId."
+      }
+    },
+    "importRows": {
+      "help": "Appends several characteristics at once, all or nothing, and returns their new identifiers. Missing fields get the default; the module assigns the identifiers.",
+      "params": {
+        "rows": "The characteristics as a list of objects with the fields of a row without id (all optional); steps as a list of { text, responsible } without id, fmea as { instanceId, riskId } or null. One invalid characteristic rejects the whole list.",
+        "command": "The command as one object with rows."
+      }
+    },
+    "acknowledge": {
+      "help": "Acknowledges an open signal of the linked control chart: writes comment, date and user into the chart as an annotation. The point counts as acknowledged there afterwards; the control plan itself does not change.",
+      "params": {
+        "rowId": "The id of the characteristic with the linked chart. An unknown id is an error.",
+        "index": "The point of the chart, counted from 0. It must be an open signal of the chart, otherwise it is an error.",
+        "comment": "What was done, or the cause. An empty text is an error.",
+        "date": "The date of the acknowledgement as YYYY-MM-DD; empty when none applies. Left empty when omitted.",
+        "user": "Who acknowledged; left empty when omitted.",
+        "command": "The command as one object with rowId, index, comment and optionally date and user."
+      }
+    },
+    "importFromFmea": {
+      "params": {
+        "command": "The command as an object with instanceId."
+      },
+      "help": "Import from FMEA: choose an FMEA; each risk with a special characteristic (CC/SC) that no row links yet becomes a characteristic linked to the risk. All or nothing.",
+      "cancel": {
+        "help": "Cancels the import from the FMEA; the control plan stays as it was."
+      }
+    }
+  },
+  "asyncTasks": {
+    "importFromFmea": {
+      "help": "Import from FMEA: reads the risks of the chosen FMEA and adds a row for each risk with a special characteristic (CC or SC) that no row links yet — characteristic from the failure mode (else the process step), special characteristic copied, measurement method from the detection control, link to the risk. All or nothing; a second run skips risks that are already linked.",
+      "params": {
+        "instanceId": "The instance id of the FMEA to import from. An unknown id is an error."
+      },
+      "cancel": {
+        "help": "Cancels the import from the FMEA; the control plan stays as it was."
+      }
+    }
+  },
+  "tile": {
+    "settings": {
+      "topN": {
+        "help": "How many characteristics with open signals the tile names at most, 1 to 10."
+      }
+    }
+  },
+  "state": {
+    "logSummary": {
+      "help": "The signal log of the linked control chart: one line per signalling point; open signals first, then the acknowledged ones, newest first."
+    },
+    "logPoint": {
+      "help": "The running number of the point in the control chart that violates a rule."
+    },
+    "logState": {
+      "help": "Open as long as the point carries no comment; acknowledged once a comment is stored."
+    },
+    "logRules": {
+      "help": "The numbers of the rules the point violates."
+    },
+    "logDate": {
+      "help": "The date of the acknowledgement; empty for open signals."
+    },
+    "logUser": {
+      "help": "Who acknowledged the signal; empty for open signals."
+    },
+    "logComment": {
+      "help": "The note on the point – what was done. It lives in the control chart and is stored there when acknowledging."
+    }
+  }
+}

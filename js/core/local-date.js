@@ -6,6 +6,8 @@
  * shortly after midnight.
  */
 
+import { localeOf } from './locale.js';
+
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -54,4 +56,17 @@ export function isIsoDate(s) {
   // setUTCFullYear, not Date.UTC: Date.UTC maps years 0–99 to 1900–1999.
   dt.setUTCFullYear(y, m - 1, d);
   return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+/**
+ * An ISO date as `DD.MM.YYYY` in the app locale (`de`) or `MM/DD/YYYY`; a text
+ * that is not an ISO date is returned unchanged.
+ * @param {string} iso `YYYY-MM-DD`
+ * @param {string} lang app language
+ * @returns {string}
+ */
+export function dateLabel(iso, lang) {
+  if (!isIsoDate(iso)) return iso;
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(localeOf(lang), { day: '2-digit', month: '2-digit', year: 'numeric' });
 }

@@ -242,12 +242,12 @@
       "usl": "13.5"
     },
     "inst-units": {
-      "activeCat": "time",
+      "activeCat": "zeit",
       "fromUnit": "h",
       "toUnit": "min",
       "inputVal": "12.4",
-      "tzFrom": "Europe/Berlin",
-      "tzTo": "America/New_York",
+      "tzFrom": "1",
+      "tzTo": "17",
       "tzTime": "09:00",
       "tzDate": "2026-05-02"
     },
@@ -306,11 +306,56 @@
     },
     "inst-stakeholders": {
       "stakeholders": [
-        { "id": "s1", "name": "Logistikleitung",      "power": 5, "interest": 5, "category": "manage-closely",  "notes": "Hauptsponsor, wöchentlicher Status" },
-        { "id": "s2", "name": "Schichtleiter Versand", "power": 3, "interest": 5, "category": "keep-informed",   "notes": "Operative Umsetzung" },
-        { "id": "s3", "name": "IT-Abteilung",          "power": 4, "interest": 2, "category": "keep-satisfied",  "notes": "Anpassung der WMS-Schnittstelle" },
-        { "id": "s4", "name": "Spediteure",            "power": 3, "interest": 3, "category": "manage-closely",  "notes": "SLA-Verhandlungen ausstehend" },
-        { "id": "s5", "name": "Betriebsrat",           "power": 4, "interest": 3, "category": "keep-satisfied",  "notes": "Veränderungen an Arbeitsschritten" }
+        {
+          "id": "s1",
+          "name": "Logistikleitung",
+          "role": "Sponsor",
+          "power": 5,
+          "interest": 5,
+          "support": "supporter",
+          "category": "intern",
+          "notes": "Hauptsponsor, wöchentlicher Status"
+        },
+        {
+          "id": "s2",
+          "name": "Schichtleiter Versand",
+          "role": "Prozesseigner",
+          "power": 3,
+          "interest": 5,
+          "support": "supporter",
+          "category": "intern",
+          "notes": "Operative Umsetzung"
+        },
+        {
+          "id": "s3",
+          "name": "IT-Abteilung",
+          "role": "WMS-Betreuung",
+          "power": 4,
+          "interest": 2,
+          "support": "neutral",
+          "category": "intern",
+          "notes": "Anpassung der WMS-Schnittstelle"
+        },
+        {
+          "id": "s4",
+          "name": "Spediteure",
+          "role": "Transportdienstleister",
+          "power": 3,
+          "interest": 3,
+          "support": "neutral",
+          "category": "lieferant",
+          "notes": "SLA-Verhandlungen ausstehend"
+        },
+        {
+          "id": "s5",
+          "name": "Betriebsrat",
+          "role": "Mitbestimmung",
+          "power": 4,
+          "interest": 3,
+          "support": "critic",
+          "category": "intern",
+          "notes": "Veränderungen an Arbeitsschritten"
+        }
       ]
     },
     "inst-todo": {
@@ -374,18 +419,9 @@
       ]
     },
     "inst-msa1": {
-      "params": { "repeats": 25, "tolerance": 3.5, "reference": 12.0, "kCg": 0.2, "kCgk": 0.1 },
+      "params": { "name": "Lieferzeit", "ref": 12, "unit": "h", "lsl": 10.25, "usl": 13.75, "k1": 0.2, "k2": 4 },
       "columnRef": { "instanceId": "inst-worksheet", "sheetId": "sheet-1", "columnId": "col-time" },
-      "lastResult": {
-        "n": 25,
-        "mean": 12.06,
-        "sd": 0.21,
-        "Cg": 1.39,
-        "Cgk": 1.21,
-        "bias": 0.06,
-        "biasPct": 1.71,
-        "passed": true
-      }
+      "lastResult": null
     },
     "inst-msa2": {
       "params": { "repeats": 3, "alpha": 0.25, "tolerance": 3.5, "method": "anova" },
@@ -529,28 +565,17 @@
     },
     "inst-pair": {
       "criteria": ["Lieferzeit", "Cpk", "Kundenzufriedenheit", "Kosten", "Umsetzungsdauer"],
-      "matrix": [
-        [1,    3,    5,    7,    5   ],
-        [0.33, 1,    3,    5,    3   ],
-        [0.20, 0.33, 1,    3,    1   ],
-        [0.14, 0.20, 0.33, 1,    0.33],
-        [0.20, 0.33, 1,    3,    1   ]
-      ],
-      "pairs": [[0,1],[0,2],[0,3],[0,4],[1,2],[1,3],[1,4],[2,3],[2,4],[3,4]],
+      "matrix": [[0, 1, 1, 1, 1], [0, 0, 1, 1, 1], [0, 0, 0, 1, 0.5], [0, 0, 0, 0, 0], [0, 0, 0.5, 1, 0]],
+      "pairs": [[0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4]],
       "currentPair": 10,
       "viewPhase": "results"
     },
     "inst-doea": {
       "tab": "wizard",
-      "currentStep": "result",
-      "answers": {
-        "factor-count": "3",
-        "interaction-need": "yes",
-        "curvature-check": "no",
-        "budget": "16-32"
-      },
-      "result": "2^k full factorial mit 16 Runs (k=3, 2 Centerpoints)",
-      "history": ["intro", "factor-count", "interaction-need", "budget", "result"]
+      "currentStep": "result:full",
+      "answers": { "phase": "improve", "goal": "interactions", "factorCount": "few", "factorLevels": "two" },
+      "result": "result:full",
+      "history": ["phase", "goal", "factor-count", "factor-levels"]
     },
     "inst-doep": {
       "version": 3,

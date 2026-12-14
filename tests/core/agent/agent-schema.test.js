@@ -231,6 +231,12 @@ suite('schemaAgentEntry: derived', () => {
       groupRef: ['columnRef', 'group'],
     });
   });
+
+  test('datasets: the row id note tells an agent to keep ids when it rewrites the list', () => {
+    const M = defineModel({ fields: { datasets: datasets({ valueRef: columnRef() }, { multi: true }) } });
+    assertEqual(schemaAgentEntry(M).fields.datasets.rowId.note,
+      'set by the app; omit when adding rows; keep id on existing rows when rewriting the list');
+  });
 });
 
 suite('schemaAgentEntry: command({ agent: false })', () => {

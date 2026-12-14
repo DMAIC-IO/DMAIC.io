@@ -37,6 +37,7 @@ const SERIES_SYMBOLS = ['circle', 'square', 'diamond', 'triangle', 'triangle-dow
 /** Height of the label band drawn above the plot area. */
 const BAND_H = 20;
 
+/** Multi-vari strip: one panel per level of factor 3, slots per level of factor 1, series of factor 2 with their means. */
 export default class MultiVariChartType extends ChartBase {
   /** Chart-level settings the editor writes (persisted for module charts). */
   static editorKeys = [...ChartBase.editorKeys, 'pointSize', 'pointStrokeWidth', 'seriesStyles'];

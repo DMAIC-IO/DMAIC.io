@@ -82,6 +82,8 @@ suite('hypothesis-test linkable tables', () => {
     assertEqual(cellOf(mk({ equivHypothesis: 'greater' }), 'decision'), 'equivDecisionGreater');
     assertEqual(cellOf(mk({ equivHypothesis: 'less' }), 'decision'), 'equivDecisionLess');
     assertEqual(cellOf(mk({ equivHypothesis: 'interval', equivLower: -0.01, equivUpper: 0.01 }), 'decision'), 'equivDecisionNotShown');
+    assertEqual(cellOf(mk({ equivHypothesis: 'greater', equivLower: 3 }), 'decision'), 'equivDecisionGreaterNotShown');
+    assertEqual(cellOf(mk({ equivHypothesis: 'less', equivUpper: -3 }), 'decision'), 'equivDecisionLessNotShown');
     assertEqual(cellOf(mk({}), 'method'), 'equivMethodWelch');
     assertEqual(cellOf(mk({ equalVariances: true }), 'method'), 'equivMethodPooled');
   });

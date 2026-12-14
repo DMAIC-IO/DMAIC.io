@@ -16,9 +16,9 @@ import { PALETTE, cleanCat } from '../../../core/chart/chart-data-prep.js';
 import { parseDecimalInput } from '../../../core/parse-decimal.js';
 
 /**
- * @typedef {{ x: object|null, y: object|null, g: object|null }} DatasetRow
+ * @typedef {{ id?: string, x: object|null, y: object|null, g: object|null }} DatasetRow
  * @typedef {{ values: (ref: object) => any[]|null, name: (ref: object) => string|null }} ColumnReader
- * @typedef {{ name: string, values: (number|null)[], color: string }} BarSeries
+ * @typedef {{ key?: string, name: string, values: (number|null)[], color: string }} BarSeries
  * @typedef {{ categories: string[], groups: BarSeries[] }} BarData
  * @typedef {{ color: string, name: string, group: string, value: number|null }} BarTableRow
  */
@@ -47,6 +47,9 @@ function yNumber(v) {
  * G oder Y in der Zeile fehlt (Wert 0); ohne Werte gibt es keinen Mittelwert
  * (`null`). Nur endliche Y-Werte zählen. Ohne `g` gibt es genau eine Reihe,
  * benannt nach der Y- bzw. (ohne `y`) der X-Spalte.
+ *
+ * Stable key: with a row `id` the one series carries `key` = the row id, a
+ * series of a group split `<row id>|<level value>`. Without an id no key.
  *
  * @param {DatasetRow|undefined} row
  * @param {ColumnReader} read
@@ -110,6 +113,7 @@ export function buildChartData(row, read, aggregation) {
   return {
     categories: xLevels,
     groups: groupKeys.map((key, gi) => ({
+      ...(row.id ? { key: typeof key === 'string' ? `${row.id}|${key}` : row.id } : {}),
       name: typeof key === 'string' ? key : singleName,
       values: xLevels.map((x) => cellValue(/** @type {{ sum: number, count: number }} */ (matrix.get(x)?.get(key)))),
       color: PALETTE[gi % PALETTE.length],

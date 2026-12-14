@@ -138,6 +138,20 @@ suite('Diagramm-Widgets: Schemas', () => {
     assertDeepEqual(scatterChart.editable.series, ['connectLine', 'color', 'visible', 'symbol', 'markerSize', 'stroke', 'strokeWidth']);
   });
 
+  test('computed lines and areas take a role key; editor lines and areas do not', () => {
+    const line = { key: 'l:zero', dir: 'h', value: 0 };
+    const area = { key: 'a:ci', dir: 'x', min: 0, max: 1 };
+    for (const w of [scatterChart, histogramChart, controlChart, probabilityPlotChart]) {
+      checkValue(w.props.config, 'c', { moduleRefLines: [line], moduleRefAreas: [area] });
+    }
+    assertThrows(() => checkValue(scatterChart.props.config, 'c', { refLines: [line] }), /key/);
+    assertThrows(() => checkValue(scatterChart.props.config, 'c', { refAreas: [area] }), /key/);
+  });
+
+  test('probability plot: a series takes a key', () => {
+    checkValue(probabilityPlotChart.props.config, 'c', { series: [{ name: 'R', key: 'residuals', values: [0.1, -0.2] }] });
+  });
+
   test('Streudiagramm: Flächen bearbeitbar, Schalter editFills nur in der Konfiguration', () => {
     const fill = { series: 'A', to: 'series', value: 0, toSeries: 'B', xMin: null, xMax: 4, zone: 'split', color: 'rgba(1,2,3,0.25)', colorBelow: 'red', label: 'F' };
     assertDeepEqual(checkValue(scatterChart.edits(), 'e', { fills: [fill] }), { fills: [fill] });
@@ -203,7 +217,10 @@ suite('Diagramm-Widgets: Schemas', () => {
     assertDeepEqual(runChart.editable.base, RunChart.editorKeys);
     assertDeepEqual(mosaicChart.editable.base, Mosaic.editorKeys);
     assertDeepEqual(paretoChart.editable.base, Pareto.editorKeys);
-    for (const w of [barChart, mosaicChart, runChart, paretoChart]) assertDeepEqual(w.editable.series, []);
+    for (const w of [runChart, paretoChart]) assertDeepEqual(w.editable.series, []);
+    // Group settings are stored per group (by key, else name); renaming goes through `label`.
+    assertDeepEqual([barChart.editable.items, [...barChart.editable.series]], ['groups', ['color', 'visible', 'stroke', 'strokeWidth']]);
+    assertDeepEqual([mosaicChart.editable.items, [...mosaicChart.editable.series]], ['groups', ['color', 'visible']]);
   });
 
   test('Boxplot, Einzelwertdiagramm, Heatmap: Name und Typ', () => {
@@ -263,7 +280,8 @@ suite('Diagramm-Widgets: Schemas', () => {
     assertDeepEqual(boxplotChart.editable.base, Boxplot.editorKeys);
     assertDeepEqual(individualValuePlotChart.editable.base, IndividualValuePlot.editorKeys);
     assertDeepEqual(heatmapChart.editable.base, Heatmap.editorKeys);
-    for (const w of [boxplotChart, individualValuePlotChart, heatmapChart]) assertDeepEqual(w.editable.series, []);
+    assertDeepEqual(heatmapChart.editable.series, []);
+    for (const w of [boxplotChart, individualValuePlotChart]) assertDeepEqual([w.editable.items, [...w.editable.series]], ['groups', ['visible']]);
   });
   test('Torte: bearbeitbar ist genau PieChart.editorKeys, keine Achsenschlüssel', () => {
     assertEqual(pieChart.chartType, 'pie');
@@ -364,6 +382,10 @@ suite('Diagramm-Widgets: Schemas', () => {
     };
     assertDeepEqual(checkValue(trendChart.props.config, 'c', cfg), cfg);
     assertTrue(trendChart.editable.base.includes('hiddenSeries'));
+    assertDeepEqual([...trendChart.editable.series], ['color']);
+    const row = { series: [{ key: 'H-001', name: 'A', label: 'My A' }] };
+    assertDeepEqual(checkValue(trendChart.edits(), 'e', row), row);
+    assertEqual(trendChart.edits().seriesEdits, true);
     assertThrows(() => checkValue(trendChart.props.config, 'c', { ...cfg, onToggle: () => {} }), /onToggle/);
     assertThrows(() => checkValue(trendChart.props.config, 'c', { hiddenSeries: [() => 1] }), /hiddenSeries/);
   });

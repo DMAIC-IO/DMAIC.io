@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../../../schemas/module-examples.schema.json",
+  "examples": [
+    {
+      "id": "control-plan-imr-shift",
+      "type": "project",
+      "title": {
+        "de": "Lenkungsplan zur I-MR-Karte mit Shift",
+        "en": "Control Plan for the I-MR Chart with Shift"
+      },
+      "description": {
+        "de": "Ein Lenkungsplan mit einer Zeile für den Wellendurchmesser (LSL = 9,7 mm, Ziel = 10,0 mm, USL = 10,3 mm) und vier Reaktionsschritten. Das Beispiel legt die I-MR-Karte mit dem Sprung von μ = 10,00 auf μ = 10,18 ab Wert 30 gleich mit an und verknüpft die Zeile mit ihr.",
+        "en": "A control plan with one row for the shaft diameter (LSL = 9.7 mm, target = 10.0 mm, USL = 10.3 mm) and four reaction steps. The example also creates the I-MR chart with the step shift from μ = 10.00 to μ = 10.18 at observation 30 and links the row to it."
+      },
+      "source": "Qprovement synthetisch, NumPy default_rng, Seed=502 (Arbeitsblatt spc-imr-shift wiederverwendet)",
+      "license": "public-domain",
+      "file": "projects/control-plan-imr-shift.json",
+      "format": "json",
+      "tags": [
+        "spc",
+        "control-plan",
+        "ocap",
+        "i-mr"
+      ]
+    }
+  ]
+}

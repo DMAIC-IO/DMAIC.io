@@ -87,7 +87,8 @@ function extensionKeys(shape, prefix) {
 function datasetsKeys(spec, prefix) {
   const ext = extensionKeys(spec.extension.shape, prefix);
   const slots = Object.fromEntries(Object.entries(spec.slots).map(([k, v]) => [k, { type: describeType(v), help: '', rules: slotTokens(v) }]));
-  return { ...ext, keys: { ...slots, ...ext.keys } };
+  // The optional row `id` (set by the app on the user's write) is a key `read()` delivers too.
+  return { ...ext, keys: { ...slots, ...ext.keys, id: { type: 'string', help: '', optional: true } } };
 }
 
 /**
@@ -261,6 +262,9 @@ export function schemaAgentEntry(Model, vmCommands = {}, { asyncTasks = {} } = {
       ...(rules.length > 0 ? { rules } : {}),
       ...(omit.length > 0 ? { omit } : {}),
       ...objectKeys(spec),
+      // Optional row `id`: set by the app, omitted when adding rows, kept when rewriting (no help key; not a user-facing field).
+      ...(spec.kind === 'datasets'
+        ? { rowId: { type: 'string', optional: true, note: 'set by the app; omit when adding rows; keep id on existing rows when rewriting the list' } } : {}),
       ...(spec.kind === 'datasets'
         ? { slots: Object.fromEntries(Object.entries(spec.slots).map(([k, v]) => [k, slotTokens(v)])) } : {}),
       ...(spec.kind === 'datasets' && spec.extension

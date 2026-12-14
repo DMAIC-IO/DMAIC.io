@@ -87,6 +87,7 @@ function validPair(pair, owners) {
  * @property {string[][]} conflicts  the incompatible option pairs inside the concept, in box order
  */
 
+/** Persisted state of the morphological box: parameters with options, pairwise incompatibilities and named concepts. */
 export class State extends defineModel({
   version: '1.0',
   fields: {

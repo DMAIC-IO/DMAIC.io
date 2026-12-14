@@ -18,6 +18,7 @@ import { createDialogService, DIALOG_TEMPLATE } from '../../js/ui/dialog/dialog.
 import { setFields } from '../../js/core/model.js';
 import { parseRGBA, rgbaStr } from '../../js/core/chart/chart-core.js';
 import { inlineTileTemplate } from './tile-test-utils.js';
+import { unanchoredCaptions } from '../helpers/popup-captions.js';
 import mod from '../../js/modules/voc-ctx-tree/viewmodel/viewmodel.js';
 import { State } from '../../js/modules/voc-ctx-tree/domain/model.js';
 
@@ -571,6 +572,7 @@ suite('voc-ctx-tree: Viewmodel im Browser', () => {
     const swatch = /** @type {HTMLElement} */ (h.q('.dmike-chart-ed-color-swatch[data-style-key="need"]'));
     swatch.click();
     await until(() => document.querySelector('.dmike-chart-ed-cp-overlay') !== null);
+    assertDeepEqual(unanchoredCaptions(document.querySelector('.dmike-chart-ed-cp-popup')), [], 'Beschriftung ohne Hilfeanker');
     h.vm().state.styleDraft = { key: 'need', value: 'rgba(1,2,3,1.00)' };
     await until(() => h.vm().styleVars['--color-vct-need'] === 'rgba(1,2,3,1.00)');
     assertEqual(swatch.style.background, 'rgb(1, 2, 3)');

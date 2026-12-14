@@ -187,6 +187,25 @@ suite('Histogram type — series path: legend, descriptors, tooltip', () => {
     assertEqual(items.filter(i => i.type === 'line').length, 1);
     unmount(m);
   });
+  test('legend: a keyed series gives s:<key>, its normal curve s:<key>:normal; unkeyed stay label-keyed', () => {
+    const m = mount({ series: [s('A', A, { key: 'r1' }), s('B', B)], binWidth: 1 });
+    const items = m.chart._getLegendItems().map((i) => [i.type, i.label, i.key]);
+    assertEqual(JSON.stringify(items.filter(([t]) => t === 'rect')), JSON.stringify([['rect', 'A', 's:r1'], ['rect', 'B', undefined]]));
+    const lines = items.filter(([t]) => t === 'line');
+    assertEqual(JSON.stringify(lines.map(([, , k]) => k)), JSON.stringify(['s:r1:normal', undefined]));
+    unmount(m);
+  });
+  test('legend: the pareto curve has the role key s:cumulative, an old label key still matches', () => {
+    const de = mount({ series: [s('A', A)], binWidth: 1, pareto: true });
+    const cum = de.chart._getLegendItems().find((i) => i.key === 's:cumulative');
+    assertTrue(!!cum, 'pareto curve keyed');
+    const label = cum.label;
+    unmount(de);
+    const old = mount({ series: [s('A', A)], binWidth: 1, pareto: true, legendHidden: [`s:${label}`] });
+    const entry = old.chart._legendEntries().find((e) => e.key === 's:cumulative');
+    assertEqual(entry.storedKey, `s:${label}`);
+    unmount(old);
+  });
   test('descriptors edit the series objects in config.series', () => {
     const m = mount({ series: [s('A', A), s('B', B)], binWidth: 1 });
     const d = m.chart._getSeriesDescriptors();

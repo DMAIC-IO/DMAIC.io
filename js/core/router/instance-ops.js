@@ -104,6 +104,100 @@ export function createInstance(stateManager, moduleRegistry, eventBus, moduleId,
 }
 
 /**
+ * Is this a refusal by the instance rules (`createInstance`,
+ * `duplicateInstance`), as opposed to an unexpected error? A refusal is a
+ * domain answer the user gets told about; anything else is a bug and belongs
+ * in the error log.
+ * @param {unknown} err
+ * @returns {boolean}
+ */
+export function isInstanceRefusal(err) {
+  return err instanceof Error
+    && /** @type {any} */ (err).ok === false
+    && typeof /** @type {any} */ (err).reason === 'string';
+}
+
+/**
+ * The user-facing text for a refusal, from the texts the tile menu and the
+ * agent surface already use for the same reasons. An unknown reason falls
+ * back to the error message.
+ * @param {Error & { reason?: string, allowedPhases?: string[] }} err  a refusal (`isInstanceRefusal`)
+ * @param {string} moduleId
+ * @param {(key: string, params?: object) => string} t  i18n lookup
+ * @returns {string}
+ */
+export function refusalMessage(err, moduleId, t) {
+  const name = () => t(`modules.${moduleId}.name`);
+  switch (err.reason) {
+    case 'completed':
+      return t('app.projectReadOnly');
+    case 'singleton':
+      return t('phases.singletonExists', { name: name() });
+    case 'wrongPhase':
+      return t('phases.wrongPhase', {
+        name: name(),
+        phases: (err.allowedPhases ?? []).map(p => t(`phases.${p}`)).join(', '),
+      });
+    default:
+      return err.message;
+  }
+}
+
+/**
+ * Duplicate an instance: a new instance of the same module, inserted into the
+ * same phase directly after the original, with a deep copy of its state and
+ * chart edits. Cross-instance references inside the state stay as they are.
+ * Refused in a completed project and for singleton modules; no phase check
+ * (the original already sits in that phase). `unknownInstance` for an id
+ * that is in no phase. The phase's `order` is renumbered to match.
+ * @param {object} stateManager
+ * @param {object} moduleRegistry
+ * @param {object} eventBus
+ * @param {string} instanceId  the original
+ * @param {object} options
+ * @param {object|null} [options.liveState]  state of the mounted original;
+ *   wins over the stored state, so an edit still in the debounce is copied
+ * @param {(customName: string|null, moduleId: string) => string} options.copyName
+ *   name of the copy, built from the original's custom name (or its module)
+ * @param {boolean} [options.silent=false]  passed on with `module:added`
+ * @returns {string} the new instanceId
+ * @throws {Error} on refusal; the error carries `reason`
+ *   (`'unknownInstance'|'completed'|'singleton'`)
+ */
+export function duplicateInstance(stateManager, moduleRegistry, eventBus, instanceId, { liveState = null, copyName, silent = false }) {
+  const phase = findInstancePhase(stateManager, instanceId);
+  const items = phase ? [...(stateManager.get(`phases.${phase}`) ?? [])] : [];
+  const index = items.findIndex(i => i.instanceId === instanceId);
+  if (!phase || index < 0) {
+    throw Object.assign(new Error(`duplicateInstance: unknown instance ${instanceId}`), { ok: false, reason: 'unknownInstance' });
+  }
+  const original = items[index];
+  // No phase check: the original's phase is legitimate because the original
+  // is already there (e.g. a worksheet a module stack created in its own
+  // phase, or a record from another cycle). Only the two rules that make a
+  // second instance wrong apply.
+  const refuse = (reason) => {
+    throw Object.assign(new Error(`duplicateInstance: ${original.moduleId} refused (${reason})`), { ok: false, reason });
+  };
+  if (stateManager.isCompleted?.() === true) refuse('completed');
+  if (moduleRegistry.get(original.moduleId)?.singleton === true) refuse('singleton');
+
+  const newId = uid();
+  const state = liveState ?? stateManager.getModuleState(instanceId);
+  if (state !== null && state !== undefined) stateManager.setModuleState(newId, structuredClone(state));
+  stateManager.copyChartEdits(instanceId, newId);
+  items.splice(index + 1, 0, {
+    instanceId: newId, moduleId: original.moduleId, order: 0, state: {},
+    customName: copyName(original.customName ?? null, original.moduleId),
+  });
+  // `instances.list()` sorts by `order`: renumber so it agrees with the tabs.
+  const renumbered = items.map((record, i) => (record.order === i ? record : { ...record, order: i }));
+  stateManager.set(`phases.${phase}`, renumbered);
+  eventBus.emit('module:added', { moduleId: original.moduleId, phase, instanceId: newId, silent });
+  return newId;
+}
+
+/**
  * Die Phasen, in denen dieses Modul in diesem Zyklus angelegt werden darf.
  *
  * Die EINZIGE Quelle dieser Regel. Sie gewinnt nicht aus Geschmack, sondern

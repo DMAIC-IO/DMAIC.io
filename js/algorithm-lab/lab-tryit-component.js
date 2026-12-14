@@ -17,6 +17,13 @@ function locValue(value, lang) {
   return String(value);
 }
 
+/**
+ * Builds the nested Alpine component of the Algorithm Lab's Try-It panel: input
+ * by hand, from a fixture or as CSV, a run of the selected algorithm and the
+ * result table. Reads `selectedAlgo` from the parent `algorithmLab` scope.
+ * @param {{ registry: object, i18n: object, eventBus: object }} deps lab registry, i18n engine and event bus
+ * @returns {object} Alpine component data
+ */
 export function createTryItComponent({ registry, i18n, eventBus }) {
   return {
     MODES,

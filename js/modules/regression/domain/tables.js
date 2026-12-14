@@ -89,7 +89,7 @@ export function coefficientRows(r, sortByP = false) {
   } else {
     const coefs = new Map(r.coefDetails.map((/** @type {any} */ c) => [c.term, c]));
     const list = (r.allTerms || [...coefs.keys()]).map((/** @type {string} */ term) => ({
-      term, isExcluded: excluded.has(term), isIntercept: term === 'Intercept', coef: coefs.get(term) || null,
+      term, isExcluded: excluded.has(term), isIntercept: term === 'Intercept' || Boolean(coefs.get(term)?.isIntercept), coef: coefs.get(term) || null,
     }));
     if (sortByP && hasDetails) {
       list.sort((/** @type {any} */ a, /** @type {any} */ b) => {
@@ -106,6 +106,17 @@ export function coefficientRows(r, sortByP = false) {
   return { rows, hasDetails, hasVIF };
 }
 
+/**
+ * Title of a table, naming the ln scale of an exponential, logarithmic or
+ * power fit so an exported or linked copy still says what its numbers mean.
+ * @param {any} r result of the fit @param {string} title
+ * @returns {string}
+ */
+function scaledTitle(r, title) {
+  const parts = [r.yScale === 'ln' && 'ln y', r.xScale === 'ln' && 'ln x'].filter(Boolean);
+  return parts.length > 0 ? `${title} (${parts.join(', ')})` : title;
+}
+
 /** @param {string} key @param {string} label @returns {TableColumn} */
 const numeric = (key, label) => ({ key, label, type: 'numeric' });
 
@@ -120,7 +131,7 @@ export function anovaTable(r, t) {
   if (!a) return null;
   const row = (/** @type {string} */ label, /** @type {any} */ x) => [label, ...[x.ss, x.df, x.ms, x.f, x.p].map(finiteOrNull)];
   return {
-    title: t('anovaTable'),
+    title: scaledTitle(r, t('anovaTable')),
     columns: [
       { key: 'source', label: t('source'), type: 'text' },
       numeric('ss', 'SS'), numeric('df', 'DF'), numeric('ms', 'MS'), numeric('f', 'F'), numeric('p', t('pValue')),
@@ -156,7 +167,7 @@ export function coefficientTable(r, t, sortByP = false) {
   }
   if (hasVIF) columns.push(numeric('vif', 'VIF'));
   return {
-    title: t('coefTable'),
+    title: scaledTitle(r, t('coefTable')),
     columns,
     rows: rows.map(({ label, coef: c, summary: s, vif }) => {
       /** @type {TableCell[]} */

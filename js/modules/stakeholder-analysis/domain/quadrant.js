@@ -80,6 +80,15 @@ export function criticalCritics(list) {
 }
 
 /**
+ * The ids of the key critics (critics in "manage closely"), in list order.
+ * @param {ReadonlyArray<Levels & { id: string, support: string }>} list
+ * @returns {string[]}
+ */
+export function keyCriticIds(list) {
+  return criticalCritics(list).map((s) => s.id);
+}
+
+/**
  * Die Beteiligten nach Quadrantenrang; innerhalb eines Quadranten bleibt die
  * Reihenfolge der Liste.
  * @template {Levels} T

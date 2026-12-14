@@ -6,6 +6,8 @@
  * chartManager gab. Kurven, Bänder und Effektlinien rechnet die Engine
  * (`regression-engine.js`); hier wird nur abgetastet und beschriftet. Farben
  * gehen als `var(--…)` ins Widget, der Typ löst sie beim Zeichnen auf.
+ * Every computed series and line carries a role key (`fit`, `l:zero`, …);
+ * a main-effects series is keyed by its factor's column id.
  */
 import {
   regressionCurvePoints, confidenceBand, predictionBand, normalQuantile, predictMulti,
@@ -23,11 +25,11 @@ const CELL_SIZES = { titleSize: 13, labelSize: 11, tickSize: 10 };
 
 /**
  * Eine unsichtbare Linienreihe (nur die Verbindungslinie wird gezeichnet).
- * @param {string} name @param {number[]} x @param {number[]} y
+ * @param {string} key role key of the series @param {string} name @param {number[]} x @param {number[]} y
  * @param {{ dash: string, width: number, color: string, foreground?: boolean }} line
  */
-const lineSeries = (name, x, y, line) => ({
-  name, color: 'transparent', stroke: 'transparent', markerSize: 0, x, y,
+const lineSeries = (key, name, x, y, line) => ({
+  key, name, color: 'transparent', stroke: 'transparent', markerSize: 0, x, y,
   connectLine: { show: true, ...line },
 });
 
@@ -36,6 +38,22 @@ const lineSeries = (name, x, y, line) => ({
  * @param {number} conf @param {string} lang @returns {string}
  */
 const pct = (conf, lang) => formatNumber(conf * 100, lang, { decimals: 0 });
+
+/**
+ * Why the plot of a result has no confidence/prediction bands: the engine
+ * computes them along the curve of a model in one numeric X (polynomial, or
+ * a single exponential/logarithmic/power model, back-transformed).
+ * With several X the interval width depends on the point's position in
+ * X space (leverage), not on ŷ, so "actual vs. fitted" has no continuous band.
+ * @param {any} r full result
+ * @returns {'multiX'|'categorical'|null} `null` when bands can be drawn
+ */
+export function bandsUnavailable(r) {
+  if (!r || !r.multiX) return null;
+  if (r.xCount > 1) return 'multiX';
+  if (typeof r.reg?.predict !== 'function') return 'categorical';
+  return null;
+}
 
 /**
  * Reiter „Regression“ bzw. „Ist vs. Soll“.
@@ -54,9 +72,9 @@ export function scatterConfig(r, { showCI, showPI, t, lang }) {
       yLabel: `${nameY} (${t('dataPoints')})`,
       showLegend: true,
       series: [
-        { name: '', color: 'transparent', markerSize: 0, x: [lo, hi], y: [lo, hi],
+        { key: 'ref', name: '', color: 'transparent', markerSize: 0, x: [lo, hi], y: [lo, hi],
           connectLine: { show: true, dash: 'dash', width: 1.5, color: 'var(--color-chart-2)' } },
-        { name: t('dataPoints'), color: 'var(--color-chart-1)', markerSize: 4, strokeWidth: 0.75,
+        { key: 'values', name: t('dataPoints'), color: 'var(--color-chart-1)', markerSize: 4, strokeWidth: 0.75,
           x: [...r.yHat], y: [...r.ys], symbol: 'circle' },
       ],
     };
@@ -66,15 +84,15 @@ export function scatterConfig(r, { showCI, showPI, t, lang }) {
   const xs = r.multiX ? r.xMatrix[0] : r.xs;
   /** @type {object[]} */
   const series = [{
-    name: t('dataPoints'), color: 'var(--color-chart-1)', markerSize: 4, strokeWidth: 0.75,
+    key: 'values', name: t('dataPoints'), color: 'var(--color-chart-1)', markerSize: 4, strokeWidth: 0.75,
     x: [...xs], y: [...r.ys], symbol: 'circle',
   }];
   const curve = typeof r.reg?.predict === 'function' ? regressionCurvePoints(r) : [];
   if (curve.length > 0) {
-    series.push(lineSeries(t('regressionLine'), curve.map((p) => p.x), curve.map((p) => p.y),
+    series.push(lineSeries('fit', t('regressionLine'), curve.map((p) => p.x), curve.map((p) => p.y),
       { dash: 'solid', width: 2, color: 'var(--color-error)', foreground: true }));
-    /** @param {(r: any, x: number) => any} band @param {string} label @param {string} dash @param {string} color */
-    const bands = (band, label, dash, color) => {
+    /** @param {(r: any, x: number) => any} band @param {string} key @param {string} label @param {string} dash @param {string} color */
+    const bands = (band, key, label, dash, color) => {
       const upper = [];
       const lower = [];
       for (const pt of curve) {
@@ -83,17 +101,24 @@ export function scatterConfig(r, { showCI, showPI, t, lang }) {
       }
       if (upper.length === 0) return;
       const line = { dash, width: 1.2, color };
-      series.push(lineSeries(`${label} ${pct(r.confLevel, lang)}%`, upper.map((p) => p.x), upper.map((p) => p.y), line));
-      series.push(lineSeries('', lower.map((p) => p.x), lower.map((p) => p.y), line));
+      series.push(lineSeries(key, `${label} ${pct(r.confLevel, lang)}%`, upper.map((p) => p.x), upper.map((p) => p.y), line));
+      series.push(lineSeries(`${key}#2`, '', lower.map((p) => p.x), lower.map((p) => p.y), line));
     };
-    if (showCI && r.multiX) bands(confidenceBand, 'CI', 'dash', 'var(--color-chart-2)');
-    if (showPI && r.multiX) bands(predictionBand, 'PI', 'dot', 'var(--color-chart-4)');
+    if (showCI) bands(confidenceBand, 'ci', 'CI', 'dash', 'var(--color-chart-2)');
+    if (showPI) bands(predictionBand, 'pi', 'PI', 'dot', 'var(--color-chart-4)');
   }
   return { title: `${nameX} → ${nameY}`, xLabel: nameX, yLabel: nameY, showLegend: true, series };
 }
 
+/**
+ * Axis label of a residual plot, naming the ln scale when y is transformed.
+ * @param {any} r @param {T} t @param {string} key
+ * @returns {string}
+ */
+const onScale = (r, t, key) => (r.yScale === 'ln' ? `${t(key)} (ln y)` : t(key));
+
 /** Nulllinie der Residuendiagramme. */
-const ZERO_LINE = Object.freeze([{ dir: 'h', value: 0, dash: 'dash', width: 1, color: 'var(--color-error)', label: '0' }]);
+const ZERO_LINE = Object.freeze([{ key: 'l:zero', dir: 'h', value: 0, dash: 'dash', width: 1, color: 'var(--color-error)', label: '0' }]);
 
 /**
  * Reiter „Residuen“: Residuen gegen angepasste Werte.
@@ -101,9 +126,9 @@ const ZERO_LINE = Object.freeze([{ dir: 'h', value: 0, dash: 'dash', width: 1, c
  */
 export function residualsConfig(r, t) {
   return {
-    title: t('residualsVsFitted'), xLabel: t('fittedValues'), yLabel: t('residuals'), showLegend: false,
+    title: t('residualsVsFitted'), xLabel: onScale(r, t, 'fittedValues'), yLabel: onScale(r, t, 'residuals'), showLegend: false,
     moduleRefLines: ZERO_LINE.map((l) => ({ ...l })),
-    series: [{ name: t('residuals'), color: 'var(--color-chart-3)', markerSize: 4, strokeWidth: 0.75, x: [...r.yHat], y: [...r.residuals], symbol: 'circle' }],
+    series: [{ key: 'residuals', name: t('residuals'), color: 'var(--color-chart-3)', markerSize: 4, strokeWidth: 0.75, x: [...r.yHat], y: [...r.residuals], symbol: 'circle' }],
   };
 }
 
@@ -113,10 +138,10 @@ export function residualsConfig(r, t) {
  */
 export function orderConfig(r, t) {
   return {
-    title: t('residualsVsOrder'), xLabel: t('observationNr'), yLabel: t('residuals'), showLegend: false,
+    title: t('residualsVsOrder'), xLabel: t('observationNr'), yLabel: onScale(r, t, 'residuals'), showLegend: false,
     moduleRefLines: ZERO_LINE.map((l) => ({ ...l })),
     series: [{
-      name: t('residuals'), color: 'var(--color-chart-4)', markerSize: 4, strokeWidth: 0.75,
+      key: 'residuals', name: t('residuals'), color: 'var(--color-chart-4)', markerSize: 4, strokeWidth: 0.75,
       x: r.residuals.map((/** @type {number} */ _, /** @type {number} */ i) => i + 1), y: [...r.residuals], symbol: 'circle',
       connectLine: { show: true, dash: 'solid', width: 1, color: 'var(--color-chart-4)' },
     }],
@@ -139,9 +164,9 @@ export function qqConfig(r, t) {
   return {
     title: t('qqTitle'), xLabel: t('theoreticalQuantiles'), yLabel: t('standardizedResiduals'), showLegend: false,
     series: [
-      { name: '', color: 'transparent', markerSize: 0, x: [lo, hi], y: [lo, hi],
+      { key: 'ref', name: '', color: 'transparent', markerSize: 0, x: [lo, hi], y: [lo, hi],
         connectLine: { show: true, dash: 'dash', width: 1.5, color: 'var(--color-chart-2)' } },
-      { name: t('residuals'), color: 'var(--color-chart-5)', markerSize: 4, strokeWidth: 0.75, x: theoretical, y: standardized, symbol: 'circle' },
+      { key: 'residuals', name: t('residuals'), color: 'var(--color-chart-5)', markerSize: 4, strokeWidth: 0.75, x: theoretical, y: standardized, symbol: 'circle' },
     ],
   };
 }
@@ -152,7 +177,7 @@ export function qqConfig(r, t) {
  */
 export function histogramConfig(r, t) {
   return {
-    title: t('histTitle'), xLabel: t('residuals'), yLabel: t('frequency'), showLegend: false,
+    title: t('histTitle'), xLabel: onScale(r, t, 'residuals'), yLabel: t('frequency'), showLegend: false,
     showNormalCurve: true, data: [...r.residuals],
   };
 }
@@ -166,7 +191,7 @@ export function histogramConfig(r, t) {
 export function ssItemsOf(r, t) {
   const items = [];
   for (const c of r.coefDetails || []) {
-    if (c.term === 'Intercept') continue;
+    if (c.term === 'Intercept' || c.isIntercept) continue;
     items.push({ label: c.term, ss: c.t != null ? c.t ** 2 * r.MSE : 0 });
   }
   items.push({ label: t('sourceResiduals'), ss: r.SSE });
@@ -281,6 +306,7 @@ export function mainEffectsCells(r, t) {
   const means = xMeansOf(r);
   const yMean = r.ys.reduce((/** @type {number} */ s, /** @type {number} */ v) => s + v, 0) / r.ys.length;
   const names = r._xNames || [];
+  const ids = r._xIds || [];
   const active = new Set(activePredictors(r));
   const inter = interactionPredictors(r);
   /** @type {Cell[]} */
@@ -296,8 +322,9 @@ export function mainEffectsCells(r, t) {
       legacyKey: legacyCellKey('main-effects:scatter', i),
       config: {
         title: name, xLabel: name, yLabel: t('meanResponse'), ...CELL_SIZES, showLegend: false,
-        moduleRefLines: [{ dir: 'h', value: yMean, dash: 'dash', width: 1, color: 'var(--color-text-tertiary)', label: '' }],
-        series: [{ name, color: 'var(--color-chart-1)', markerSize: 0, x: line.x, y: line.y,
+        moduleRefLines: [{ key: 'l:mean', dir: 'h', value: yMean, dash: 'dash', width: 1, color: 'var(--color-text-tertiary)', label: '' }],
+        // The factor's column id; without one (an older result) the series stays keyed by its name.
+        series: [{ ...(ids[xi] != null && { key: ids[xi] }), name, color: 'var(--color-chart-1)', markerSize: 0, x: line.x, y: line.y,
           connectLine: { show: true, dash: 'solid', width: 2.5, color: 'var(--color-chart-1)' } }],
       },
     });
@@ -323,9 +350,9 @@ export function interactionCells(r, t) {
       if (i === j || !active.has(j)) continue;
       const colJ = r.xMatrix[j];
       const levels = [
-        { val: Math.min(...colJ), label: `${names[j]} ${t('levelLow')}` },
-        { val: means[j], label: `${names[j]} ${t('levelMid')}` },
-        { val: Math.max(...colJ), label: `${names[j]} ${t('levelHigh')}` },
+        { key: 'level-low', val: Math.min(...colJ), label: `${names[j]} ${t('levelLow')}` },
+        { key: 'level-mid', val: means[j], label: `${names[j]} ${t('levelMid')}` },
+        { key: 'level-high', val: Math.max(...colJ), label: `${names[j]} ${t('levelHigh')}` },
       ];
       const series = [];
       for (const [li, lev] of levels.entries()) {
@@ -333,7 +360,7 @@ export function interactionCells(r, t) {
         base[j] = lev.val;
         const line = effectLine(r, i, base);
         if (!line) break;
-        series.push({ name: lev.label, color: LEVEL_COLORS[li], markerSize: 0, x: line.x, y: line.y,
+        series.push({ key: lev.key, name: lev.label, color: LEVEL_COLORS[li], markerSize: 0, x: line.x, y: line.y,
           connectLine: { show: true, dash: 'solid', width: 2, color: LEVEL_COLORS[li] } });
       }
       if (series.length !== levels.length) continue;

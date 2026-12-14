@@ -302,7 +302,10 @@ suite('probability-plot: Viewmodel im Browser', () => {
     assertEqual(vm.model.legacySeries.length, 1, 'Rückgängig leert die Einstellungen nicht erneut');
     assertTrue(mod.historyStep('redo'), 'kein Schritt zum Wiederholen');
     await settle();
-    assertDeepEqual(plain(vm.model.datasets), [row(1)]);
+    // Redo brings back the user's write with the row id it assigned.
+    const { id, ...redone } = plain(vm.model.datasets)[0];
+    assertDeepEqual([redone], [row(1)]);
+    assertEqual(typeof id, 'string');
     assertEqual(vm.model.legacySeries.length, 0);
   });
 

@@ -160,6 +160,8 @@ export function statsTableDescriptor(r, unit, t) {
 /**
  * Konfiguration des Verlaufsdiagramms: Messwerte mit Verbindungslinie,
  * Ausreißer, Bezugslinien Ref/x̄/OSG/USG und die k₁·T-Zone; null ohne Ergebnis.
+ * Series, lines and the zone carry role keys, so legend settings survive a
+ * recalculation or a language switch.
  * @param {any} r @param {(k: string) => string} t
  * @returns {object|null}
  */
@@ -168,25 +170,25 @@ export function runChart(r, t) {
   const values = r.details.map((/** @type {any} */ d) => d.value);
   const outliers = r.details.filter((/** @type {any} */ d) => d.isOutlier);
   const refLines = [
-    { dir: 'h', value: r.params.ref, label: t('chartRefLabel'), dash: 'dash', width: 1.5, color: 'var(--color-success)' },
-    { dir: 'h', value: r.xbar, label: t('common.sym.xbar'), dash: 'dot', width: 1, color: 'var(--color-info)' },
+    { key: 'l:ref', dir: 'h', value: r.params.ref, label: t('chartRefLabel'), dash: 'dash', width: 1.5, color: 'var(--color-success)' },
+    { key: 'l:mean', dir: 'h', value: r.xbar, label: t('common.sym.xbar'), dash: 'dot', width: 1, color: 'var(--color-info)' },
   ];
-  if (Number.isFinite(r.params.usl)) refLines.push({ dir: 'h', value: r.params.usl, label: t('common.sym.usl'), dash: 'dash', width: 1, color: 'var(--color-error)' });
-  if (Number.isFinite(r.params.lsl)) refLines.push({ dir: 'h', value: r.params.lsl, label: t('common.sym.lsl'), dash: 'dash', width: 1, color: 'var(--color-error)' });
+  if (Number.isFinite(r.params.usl)) refLines.push({ key: 'l:usl', dir: 'h', value: r.params.usl, label: t('common.sym.usl'), dash: 'dash', width: 1, color: 'var(--color-error)' });
+  if (Number.isFinite(r.params.lsl)) refLines.push({ key: 'l:lsl', dir: 'h', value: r.params.lsl, label: t('common.sym.lsl'), dash: 'dash', width: 1, color: 'var(--color-error)' });
   const refAreas = r.zoneLo != null
-    ? [{ dir: 'y', min: r.zoneLo, max: r.zoneHi, label: t('chartZoneLabel'), color: ZONE_FILL }]
+    ? [{ key: 'a:zone', dir: 'y', min: r.zoneLo, max: r.zoneHi, label: t('chartZoneLabel'), color: ZONE_FILL }]
     : [];
   return {
     xLabel: t('chartIndex'),
     showLegend: true,
     series: [
       {
-        name: t('chartValues'), color: 'var(--color-accent)', markerSize: 5,
+        key: 'values', name: t('chartValues'), color: 'var(--color-accent)', markerSize: 5,
         x: values.map((/** @type {number} */ _, /** @type {number} */ i) => i + 1), y: values,
         connectLine: { show: true, color: 'var(--color-text-secondary)', width: 1.5, dash: 'solid' },
       },
       ...(outliers.length > 0 ? [{
-        name: t('chartOutliers'), color: 'var(--color-error)', markerSize: 5,
+        key: 'outliers', name: t('chartOutliers'), color: 'var(--color-error)', markerSize: 5,
         stroke: 'var(--color-error)', strokeWidth: 2, symbol: 'circle',
         x: outliers.map((/** @type {any} */ d) => d.index), y: outliers.map((/** @type {any} */ d) => d.value),
       }] : []),
@@ -199,17 +201,18 @@ export function runChart(r, t) {
 /**
  * Konfiguration des Histogramms mit Normalverteilung und den Linien
  * USG/OSG/Sollwert; null ohne Ergebnis.
+ * The lines carry role keys (`l:lsl`, `l:usl`, `l:target`).
  * @param {any} r @param {(k: string) => string} t
  * @returns {object|null}
  */
 export function histChart(r, t) {
   if (!r) return null;
-  const line = (/** @type {number} */ value, /** @type {string} */ label, /** @type {string} */ color) =>
-    ({ dir: 'v', value, label, color, dash: 'dash', width: 1.5, showLabel: true });
+  const line = (/** @type {string} */ key, /** @type {number} */ value, /** @type {string} */ label, /** @type {string} */ color) =>
+    ({ key, dir: 'v', value, label, color, dash: 'dash', width: 1.5, showLabel: true });
   const refLines = [];
-  if (Number.isFinite(r.params.lsl)) refLines.push(line(r.params.lsl, t('common.sym.lsl'), 'var(--color-error)'));
-  if (Number.isFinite(r.params.usl)) refLines.push(line(r.params.usl, t('common.sym.usl'), 'var(--color-error)'));
-  if (Number.isFinite(r.params.ref)) refLines.push(line(r.params.ref, t('common.sym.target'), 'var(--color-success)'));
+  if (Number.isFinite(r.params.lsl)) refLines.push(line('l:lsl', r.params.lsl, t('common.sym.lsl'), 'var(--color-error)'));
+  if (Number.isFinite(r.params.usl)) refLines.push(line('l:usl', r.params.usl, t('common.sym.usl'), 'var(--color-error)'));
+  if (Number.isFinite(r.params.ref)) refLines.push(line('l:target', r.params.ref, t('common.sym.target'), 'var(--color-success)'));
   return {
     data: r.details.map((/** @type {any} */ d) => d.value),
     showNormalCurve: true,

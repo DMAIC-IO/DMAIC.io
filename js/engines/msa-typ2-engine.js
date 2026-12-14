@@ -50,6 +50,11 @@ const CONTROL_CONSTANTS = {
   6: { A2: 0.483, D3: 0, D4: 2.004 },
 };
 
+/**
+ * Control chart constants A2, D3 and D4 for subgroup size n (2 … 6); any other n gets the values for 6.
+ * @param {number} n subgroup size
+ * @returns {{ A2: number, D3: number, D4: number }}
+ */
 export function getControlConstants(n) {
   return CONTROL_CONSTANTS[n] || CONTROL_CONSTANTS[6];
 }

@@ -551,6 +551,8 @@ export function disagreementTableDescriptor(r, t) {
 /**
  * Cohen κ je Prüferpaar mit Intervall als Fehlerbalken, Bezugslinien 0,75,
  * 0,40 und Fleiss κ.
+ * Role keys (`kappa`, `l:kappa-good`, `l:kappa-fair`, `l:fleiss-kappa`): the
+ * Fleiss line's label holds its value, its key does not.
  * @param {any} r Ergebnis @param {T} t @param {string} lang
  * @returns {object|null}
  */
@@ -560,12 +562,12 @@ export function kappaChart(r, t, lang) {
   const x = entries.map((_, i) => i);
   const y = entries.map(([, k]) => k.kappa);
   const refLines = [
-    { dir: 'h', value: 0.75, label: `κ = ${fmt(0.75, 2, lang)}`, dash: 'dash', width: 1, color: 'var(--color-success)' },
-    { dir: 'h', value: 0.40, label: `κ = ${fmt(0.40, 2, lang)}`, dash: 'dash', width: 1, color: 'var(--color-warning)' },
+    { key: 'l:kappa-good', dir: 'h', value: 0.75, label: `κ = ${fmt(0.75, 2, lang)}`, dash: 'dash', width: 1, color: 'var(--color-success)' },
+    { key: 'l:kappa-fair', dir: 'h', value: 0.40, label: `κ = ${fmt(0.40, 2, lang)}`, dash: 'dash', width: 1, color: 'var(--color-warning)' },
   ];
   const fleiss = r.betweenAppraisers?.fleissKappa?.kappa;
   if (Number.isFinite(fleiss)) {
-    refLines.push({ dir: 'h', value: fleiss, label: `Fleiss κ = ${fmt(fleiss, 3, lang)}`, dash: 'solid', width: 1, color: 'var(--color-info)' });
+    refLines.push({ key: 'l:fleiss-kappa', dir: 'h', value: fleiss, label: `Fleiss κ = ${fmt(fleiss, 3, lang)}`, dash: 'solid', width: 1, color: 'var(--color-info)' });
   }
   return {
     xLabel: t('table.pair'),
@@ -578,6 +580,7 @@ export function kappaChart(r, t, lang) {
     yMin: orNull(Math.min(-0.1, ...y, ...entries.map(([, k]) => k.ci95?.[0] ?? 0))),
     yMax: orNull(Math.max(1.05, ...y, ...entries.map(([, k]) => k.ci95?.[1] ?? 0))),
     series: [{
+      key: 'kappa',
       name: 'κ',
       color: 'var(--color-accent)',
       x,
@@ -598,6 +601,7 @@ export function kappaChart(r, t, lang) {
 
 /**
  * Effektivität je Prüfer mit Intervall, Bezugslinien 90 % und 80 %; nur mit Referenz.
+ * Role keys: `effectiveness`, `l:eff-90`, `l:eff-80`.
  * @param {any} r Ergebnis @param {T} t
  * @returns {object|null}
  */
@@ -617,6 +621,7 @@ export function effectivenessChart(r, t) {
     yMin: 0,
     yMax: 1.05,
     series: [{
+      key: 'effectiveness',
       name: t('kpi.effectiveness'),
       color: 'var(--color-accent)',
       x,
@@ -632,14 +637,15 @@ export function effectivenessChart(r, t) {
       },
     }],
     moduleRefLines: [
-      { dir: 'h', value: 0.90, label: '90 %', dash: 'dash', width: 1, color: 'var(--color-success)' },
-      { dir: 'h', value: 0.80, label: '80 %', dash: 'dash', width: 1, color: 'var(--color-warning)' },
+      { key: 'l:eff-90', dir: 'h', value: 0.90, label: '90 %', dash: 'dash', width: 1, color: 'var(--color-success)' },
+      { key: 'l:eff-80', dir: 'h', value: 0.80, label: '80 %', dash: 'dash', width: 1, color: 'var(--color-warning)' },
     ],
   };
 }
 
 /**
  * Signal Detection: d′ gegen das Kriterium c, eine Reihe je Prüfer; nur binär mit Referenz.
+ * Series are keyed by the appraiser level, the lines by role (`l:c-zero`, `l:dprime-zero`).
  * @param {any} r Ergebnis @param {T} t
  * @returns {object|null}
  */
@@ -654,6 +660,7 @@ export function sdtChart(r, t) {
     series: ids.map((id, i) => {
       const ok = Number.isFinite(per[id].criterion);
       return {
+        key: id,
         name: id,
         color: APPRAISER_PALETTE[i % APPRAISER_PALETTE.length],
         x: ok ? [per[id].criterion] : [],
@@ -664,8 +671,8 @@ export function sdtChart(r, t) {
       };
     }),
     moduleRefLines: [
-      { dir: 'v', value: 0, label: 'c = 0', dash: 'dash', width: 1, color: 'var(--color-text-secondary)' },
-      { dir: 'h', value: 0, label: "d' = 0", dash: 'dash', width: 1, color: 'var(--color-text-secondary)' },
+      { key: 'l:c-zero', dir: 'v', value: 0, label: 'c = 0', dash: 'dash', width: 1, color: 'var(--color-text-secondary)' },
+      { key: 'l:dprime-zero', dir: 'h', value: 0, label: "d' = 0", dash: 'dash', width: 1, color: 'var(--color-text-secondary)' },
     ],
   };
 }

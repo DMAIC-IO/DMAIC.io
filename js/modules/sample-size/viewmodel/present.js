@@ -81,7 +81,8 @@ export function kpiOf(a, t, lang) {
 
 /**
  * Die Konfiguration der Power-Kurve für das Widget `scatter-chart`, wie die
- * Altform sie zeichnete.
+ * Altform sie zeichnete. Role keys: series `power`, `n-required`, line
+ * `l:target-power`.
  * @param {Analysis} a @param {T} t @param {string} lang
  * @returns {object}
  */
@@ -99,6 +100,7 @@ export function powerChartOf(a, t, lang) {
     yDec: 0,
     xDec: 0,
     moduleRefLines: [{
+      key: 'l:target-power',
       dir: 'h',
       value: a.power * 100,
       label: `${t('targetPower')}: ${pct}%`,
@@ -108,6 +110,7 @@ export function powerChartOf(a, t, lang) {
     }],
     series: [
       {
+        key: 'power',
         name: t('power'),
         color: 'var(--color-chart-1)',
         markerSize: 3,
@@ -118,6 +121,7 @@ export function powerChartOf(a, t, lang) {
         connectLine: { show: true, dash: 'solid', width: 2, color: 'var(--color-chart-1)' },
       },
       ...(solution ? [{
+        key: 'n-required',
         name: `n = ${a.nRequired}`,
         color: 'var(--color-accent)',
         markerSize: 8,

@@ -10,7 +10,7 @@ import { createTile } from '../../../core/template-tile.js';
 import { windowed } from '../../../ui/tile-chart-window.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
-import { signalIndices, baselineEndOf } from '../domain/analyze.js';
+import { baselineEndOf } from '../domain/analyze.js';
 import { meanOf } from '../viewmodel/present.js';
 import { asList } from '../domain/limits.js';
 import { Settings } from './settings.js';
@@ -39,8 +39,8 @@ export default createTile({
         if (!this.model.defectsRef) return ctx.i18n.t('dashboard.attrSpcEmpty');
         return analysisOf(this) ? null : ctx.i18n.t('dashboard.attrSpcNoData');
       },
-      /** Die verletzenden Punkte (Indizes, ohne Doppelte). */
-      get signals() { return signalIndices(analysisOf(this)?.violations ?? []); },
+      /** Die verletzenden Punkte (Indizes, ohne Doppelte): `signals` of the derived `result`. */
+      get signals() { const r = this.result; return r && !r.error ? r.signals : []; },
       get stable() { return (analysisOf(this)?.violations.length ?? 0) === 0; },
       get variable() { return Boolean(analysisOf(this)?.result.variableLimits); },
       get type() { return analysisOf(this)?.ct.id ?? ''; },

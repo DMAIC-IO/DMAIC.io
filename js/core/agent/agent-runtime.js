@@ -143,7 +143,7 @@ export function createAgentRuntime(deps) {
       try {
         if (op === 'instance.call' || op === 'instance.set') {
           if (host.isMounted(params.instance)) await host.settle(params.instance);
-        } else if (op === 'module.add') {
+        } else if (op === 'module.add' || op === 'module.duplicate') {
           await host.settle(outcome.instanceId);
         } else if (op === 'module.remove') {
           await host.settle();
@@ -161,7 +161,7 @@ export function createAgentRuntime(deps) {
         // `instances` hat synchron geschrieben, es gibt nichts abzuwarten.
         if (host.isMounted(params.instance)) await host.settle(params.instance);
         revisions.markInstance(params.instance);
-      } else if (op === 'module.add') {
+      } else if (op === 'module.add' || op === 'module.duplicate') {
         // `host.addInstance` hat das Einhängen schon abgewartet; erst danach
         // steht der Ausgangszustand, dessen Revision hier vermerkt wird.
         await host.settle(outcome.instanceId);
@@ -177,7 +177,7 @@ export function createAgentRuntime(deps) {
       // Aktion ist dann trotzdem gelungen; ihr Ergebnis und das Speichern
       // am Stapelende dürfen nicht verloren gehen. Unvermerkt ist sicher:
       // der nächste Schreibzugriff verlangt ein neues Lesen.
-      const id = op === 'module.add' ? outcome?.instanceId : params.instance;
+      const id = op === 'module.add' || op === 'module.duplicate' ? outcome?.instanceId : params.instance;
       if (typeof id === 'string') revisions.forgetInstance(id);
     }
   }
@@ -617,7 +617,7 @@ export function createAgentRuntime(deps) {
           // Ein gescheiterter innerer Stapel lässt die Aktion scheitern,
           // auch wenn die Op darüber hinweggeht.
           if (inOp.failed && !(outcome && outcome.ok === false)) outcome = nestedFailure(action.op, inOp.failed);
-          if (action.op === 'module.add' && outcome && outcome.ok !== false && typeof outcome.instanceId === 'string') {
+          if ((action.op === 'module.add' || action.op === 'module.duplicate') && outcome && outcome.ok !== false && typeof outcome.instanceId === 'string') {
             run.journal?.noteAdded(outcome.instanceId);
           }
         }

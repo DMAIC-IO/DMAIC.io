@@ -42,6 +42,9 @@
     },
     "sortAsc": {
       "help": "Whether the list is sorted ascending or descending."
+    },
+    "statusCounts": {
+      "help": "The number of tasks per status, with the keys open (Open), in-progress (In Progress), done (Done) and blocked (Blocked); a status without a task counts 0. It is counted from the tasks, not stored, and does not depend on filter and search; the tile shows it as counters and a bar."
     }
   },
   "actions": {

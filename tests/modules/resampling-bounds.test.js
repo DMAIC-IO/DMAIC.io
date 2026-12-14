@@ -1,6 +1,6 @@
 /**
  * Resampling: `validateInputs` (domain/analyze.js) accepts exactly the schema
- * range of trim, p, confidence and seed (domain/model.js). The domain check
+ * range of trim, p, confidence, seed and B (domain/model.js). The domain check
  * repeats the bound because it also runs without a model; this keeps the two in step.
  */
 import { suite, test, assertEqual } from '../test-utils.js';
@@ -36,4 +36,5 @@ suite('resampling — domain bounds match the schema', () => {
     (v) => ({ statisticId: 'quantile', statParams: sp({ p: v }) })));
   test('confidence', () => checkParity(FIELDS.confidence, 'errConfidence', (v) => ({ confidence: v })));
   test('seed', () => checkParity(FIELDS.seed, 'errSeed', (v) => ({ seed: v })));
+  test('B', () => checkParity(FIELDS.B, 'errB', (v) => ({ B: v })));
 });

@@ -36,6 +36,18 @@
     },
     "analysis": {
       "help": "Die Auswertung des Kontrollkartentyps: Mittellinie und Kontrollgrenzen je Stichprobe, die Punktwerte sowie die verletzten Regeln. Ohne die nötigen Spalten oder mit weniger als 2 Punkten ist sie null."
+    },
+    "annotations": {
+      "help": "Die Anmerkungen der Punkte des gezeichneten Spaltenpaars (Defektspalte und, bei p und u, Stichprobenspalte), gezählt ab 0 über die verwertbaren Punkte, jeder Eintrag mit comment, date, user und excluded (immer false: Attributkarten schließen keine Punkte aus). Geschrieben werden sie nur über die Kommandos für Anmerkungen. Die Anmerkungen anderer Spaltenpaare stehen unter pairAnnotations; sie ruhen dort und gelten wieder, sobald ihre Spalten gezeichnet werden."
+    },
+    "annotationPair": {
+      "help": "Das Spaltenpaar (defectsRef und sizeRef), zu dem die Anmerkungen unter annotations gehören; leer bis zur ersten Anmerkung. Die Stichprobenspalte zählt nur bei den Karten p und u. Solange ein anderes Paar gezeichnet wird, gelten sie nicht, bleiben aber gespeichert."
+    },
+    "pairAnnotations": {
+      "help": "Die Anmerkungen weiterer Spaltenpaare: je Eintrag defectsRef, sizeRef und seine Anmerkungen in der Form von annotations. Es gelten nur die des gezeichneten Paars. Geschrieben werden sie nur über die Kommandos für Anmerkungen."
+    },
+    "signalLog": {
+      "help": "Eine Zeile je Signalpunkt (Regelverletzung), aufsteigend nach Index: index (gezählt ab 0 über die verwertbaren Punkte), rules (die verletzten Regelnummern), comment, date, user, excluded (immer false: Attributkarten schließen keine Punkte aus) und acknowledged (true, wenn der Punkt einen nicht leeren Kommentar trägt). Anmerkungen jenseits der Zahl gezeichneter Punkte bleiben unberücksichtigt. Leer ohne Ergebnis."
     }
   },
   "actions": {
@@ -45,6 +57,33 @@
         "ruleId": "Die Regel: 1, 2, 3, 5 oder 6 (Bedeutung bei enabledRules). Ein anderer Wert ist ein Fehler.",
         "on": "true hakt an, false ab.",
         "command": "Das Kommando als ein Objekt mit ruleId und on."
+      }
+    },
+    "setAnnotation": {
+      "help": "Merkt einen Punkt mit Kommentar, Datum und Benutzer an oder ändert die Anmerkung. Ein neuer Punkt ohne Kommentar speichert nichts; eine bestehende Anmerkung behält Datum und Benutzer. In der Oberfläche öffnet ein Klick auf eine Zeile der Regelverletzungen diesen Dialog.",
+      "params": {
+        "index": "Der Punkt, gezählt ab 0 über die verwertbaren Punkte; er muss im aktuellen Ergebnis vorkommen.",
+        "comment": "Kommentar / Ursache zum Punkt, etwa eine gesperrte Charge; leer für keinen. Der Kommentar steht in der Liste der Regelverletzungen.",
+        "date": "Datum der Anmerkung als ISO-Datum JJJJ-MM-TT; leer für keines. In der Oberfläche ist es bei einer neuen Anmerkung das heutige Datum.",
+        "user": "Name dessen, der die Anmerkung gemacht hat; leer für keinen. In der Oberfläche ist es bei einer neuen Anmerkung der Benutzername aus den Einstellungen.",
+        "command": "Das Kommando als ein Objekt mit index, comment, date und user."
+      }
+    },
+    "annotate": {
+      "help": "Merkt einen Punkt an oder ändert die Anmerkung: nur die angegebenen Angaben (Kommentar, Datum, Benutzer) werden überschrieben, die übrigen bleiben. Ohne Inhalt wird die Anmerkung entfernt. Anders als setAnnotation prüft das Kommando den Punkt nicht gegen das Ergebnis; Anmerkungen jenseits der Punktzahl zeigt das Signalprotokoll nicht.",
+      "params": {
+        "index": "Der Punkt, gezählt ab 0, der angemerkt wird.",
+        "comment": "Kommentar / Ursache zum Punkt; weggelassen bleibt der gespeicherte, leer löscht ihn.",
+        "date": "Datum der Anmerkung (ISO-Datum JJJJ-MM-TT); leer für keines.",
+        "user": "Name dessen, der die Anmerkung gemacht hat; leer für keinen.",
+        "command": "Das Kommando als ein Objekt mit index und den zu setzenden Angaben."
+      }
+    },
+    "removeAnnotation": {
+      "help": "Entfernt die Anmerkung eines Punkts. In der Oberfläche ist es der Löschknopf im Anmerkungsdialog, mit Rückfrage.",
+      "params": {
+        "index": "Der Punkt, gezählt ab 0, der eine Anmerkung trägt; ein Punkt ohne Anmerkung ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit index."
       }
     }
   },

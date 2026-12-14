@@ -1,7 +1,6 @@
 /**
  * Kerndienst instances: `read` ohne Mount übersetzt die Ableitungen in der
- * aktiven Sprache. Eigene Datei, weil `createModule` Alpine CSP hereinzieht,
- * das beim Import MutationObserver braucht; läuft nur im Browser-Runner.
+ * aktiven Sprache. Runs in node: a module definition does not load Alpine.
  */
 import { suite, test, assertEqual } from '../test-utils.js';
 import { defineModel, number } from '../../js/core/model.js';
@@ -14,7 +13,7 @@ suite('instances.read: derived übersetzt', () => {
     derived: { label(_s, _d, t) { return t('greet'); } },
   });
   const mod = createModule({
-    config: { id: 'sipoc', engine: 'alpine', phase: 'define', templateUrl: 'about:blank' },
+    descriptor: { id: 'sipoc', phase: 'define' },
     Model: Lbl,
   });
   const texts = { de: 'Hallo', en: 'Hello' };

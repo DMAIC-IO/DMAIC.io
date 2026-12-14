@@ -137,6 +137,7 @@ import { nonReactive } from '../core/non-reactive.js';
 
 // ── ColumnPicker class ───────────────────────────────────────────────
 
+/** Shared widget for selecting worksheet columns, as a select dropdown or a checkbox list, filtered by column type and value count. */
 export class ColumnPicker {
   /**
    * @param {HTMLElement} container — DOM element to render into

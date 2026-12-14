@@ -143,6 +143,7 @@ export const ALPHA_OPTIONS = [0.01, 0.05, 0.1];
 /** Die Parameterpfade in der Reihenfolge der Altform; `sigmaP` wirkt nur bei sixSigma. */
 const PARAM_KEYS = ['name', 'unit', 'norm', 'pvMode', 'tolerance.LSL', 'tolerance.USL', 'sigmaP', 'alpha'];
 
+/** Persisted state of MSA type 4: the seven inputs and the reference and measurement column bindings. */
 export class State extends defineModel({
   version: '1.0',
   migrations: { '0→1.0': from0 },

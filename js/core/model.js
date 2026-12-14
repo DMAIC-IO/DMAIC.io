@@ -44,6 +44,7 @@ import { isIsoDate } from './local-date.js';
 import { plainLength } from './rich-text.js';
 import { TableData, isCell } from './table-data.js';
 import { readOnlyReason, readOnlyError, requireWritable } from './write-guard.js';
+import { withRowIds } from './dataset-ids.js';
 
 // ─── Feld-Konstruktoren ─────────────────────────────────────
 
@@ -402,6 +403,41 @@ export function command(def) {
   });
 }
 
+/**
+ * Parameter names a command must not declare when its commands are replayed as
+ * objects: `model.execute({ type, ...params })` takes `type` as the command name,
+ * so a parameter of that name never reaches `run`. History mode inverse records
+ * and replays every step this way (`recordInverse`, undo/redo).
+ * @type {readonly string[]}
+ */
+export const RESERVED_COMMAND_PARAMS = Object.freeze(['type']);
+
+/**
+ * Command parameters of a schema whose names are reserved
+ * (`RESERVED_COMMAND_PARAMS`), in declaration order.
+ * @param {{ commands?: Record<string, { params: object }> }|null|undefined} schema `Model.schema`
+ * @returns {{ command: string, param: string }[]} empty without schema or hits
+ */
+export function reservedCommandParams(schema) {
+  const out = [];
+  for (const [name, def] of Object.entries(schema?.commands ?? {})) {
+    for (const param of Object.keys(def.params ?? {})) {
+      if (RESERVED_COMMAND_PARAMS.includes(param)) out.push({ command: name, param });
+    }
+  }
+  return out;
+}
+
+/**
+ * Developer message for a reserved command parameter (`reservedCommandParams`),
+ * shared by `createModule` and the build gate.
+ * @param {{ command: string, param: string }} hit
+ * @returns {string}
+ */
+export function reservedParamText({ command: name, param }) {
+  return `command ${name}: parameter ${param} is reserved in history mode inverse (undo/redo replays { type: <command>, ...params } through execute) — rename it`;
+}
+
 // ─── Werte ──────────────────────────────────────────────────
 
 /** @param {any} v @returns {boolean} ein schlichtes Objekt (auch hinter Alpines Proxy) */
@@ -441,6 +477,22 @@ export function cloneJSONWithoutTables(v) {
     return out;
   }
   return v;
+}
+
+/**
+ * Number of cells in every `TableData` inside `v` (rows × columns, summed).
+ * Walks only the structure around the tables, not their contents.
+ * @param {any} v @returns {number}
+ */
+export function tableCellCount(v) {
+  if (v instanceof TableData) return v.rowCount * v.columns.length;
+  if (Array.isArray(v)) return v.reduce((n, x) => n + tableCellCount(x), 0);
+  if (v !== null && typeof v === 'object') {
+    let n = 0;
+    for (const k of Object.keys(v)) n += tableCellCount(v[k]);
+    return n;
+  }
+  return 0;
 }
 
 /**
@@ -775,11 +827,15 @@ export function checkValue(s, name, value, ctx = {}) {
       return value.map((row, i) => {
         const at = `${name}[${i}]`;
         requireForm(at, row, isPlainObject(row), `an object with keys ${allowed.join(', ')}`);
-        for (const k of Object.keys(row)) requireKnownId(`${at} key`, k, allowed);
+        for (const k of Object.keys(row)) if (k !== 'id') requireKnownId(`${at} key`, k, allowed);
         const out = Object.fromEntries(slotNames.map((k) => [k,
           row[k] === null || row[k] === undefined ? null : checkValue(s.slots[k], `${at}.${k}`, row[k], ctx)]));
         for (const [k, v] of Object.entries(ext)) {
           out[k] = row[k] === undefined ? defaultOf(v, ctx.context, `${at}.${k}`) : checkValue(v, `${at}.${k}`, row[k], ctx);
+        }
+        if (row.id !== undefined) {
+          requireForm(`${at}.id`, row.id, typeof row.id === 'string' && row.id !== '', 'non-empty text');
+          out.id = row.id;
         }
         return out;
       });
@@ -885,7 +941,11 @@ function repairTable(v) {
 
 /**
  * `table`-Wert prüfen (O(n)): eine `TableData` bleibt dieselbe Instanz, die
- * schlichte Form wird zur `TableData`.
+ * schlichte Form wird zur `TableData` mit kopierten Spaltenarrays. Die Kopie
+ * hält den gespeicherten Stand frei von Schreibzugriffen: `getModuleState`
+ * gibt den Cache selbst heraus, und Tabellenkommandos schreiben die Zellen an
+ * Ort und Stelle (bei 100 000 × 20 Zellen rund 10–15 ms je Laden, ein
+ * `structuredClone` je Lesen kostete rund 70 ms).
  * @param {string} name @param {any} value @returns {TableData}
  * @throws {Error} bei ungültiger Form oder Zelle (`<name>.columns[c][r]: invalid cell`)
  */
@@ -904,7 +964,7 @@ function checkTable(name, value) {
       }
     }
   });
-  return isTable ? value : new TableData(rowCount, columns);
+  return isTable ? value : new TableData(rowCount, columns.map((col) => col.slice()));
 }
 
 /**
@@ -947,7 +1007,7 @@ export function describeType(s, tableName = 'table') {
     case 'unchecked': t = s.type ?? 'any'; break;
     case 'columnRef': t = '{ instanceId: string, sheetId?: string, columnId: string }'; break;
     case 'datasets': t = `Array<{ ${[...Object.entries(s.slots), ...Object.entries(s.extension?.shape ?? {})]
-      .map(([k, v]) => `${k}: ${describeType(v, tableName)}`).join(', ')} }>`; break;
+      .map(([k, v]) => `${k}: ${describeType(v, tableName)}`).concat('id?: string').join(', ')} }>`; break;
     default: throw new Error(`defineModel: unknown kind ${JSON.stringify(s.kind)}`);
   }
   return s.nullable ? `${t}|null` : t;
@@ -1378,6 +1438,24 @@ function writeAtomically(model, out) {
 }
 
 /**
+ * Run `fn` as an automatic write (a follow-up, not the user's action): its
+ * writes assign no ids to `datasets` rows. Nests. Module code reaches it through
+ * `ctx.history.amend` (`createModule`), widgets through `value.asAuto`.
+ * @template T
+ * @param {object} model @param {() => T} fn
+ * @returns {T} what `fn` returns
+ */
+export function asAutoWrite(model, fn) {
+  const m = /** @type {any} */ (model);
+  m._auto = (m._auto ?? 0) + 1;
+  try {
+    return fn();
+  } finally {
+    m._auto -= 1;
+  }
+}
+
+/**
  * Alle Felder und Ansichtsfelder aus einem anderen Model übernehmen, ohne
  * den Beobachter zu berühren (`applyRemoteState`). `source` ist bereits geprüft.
  * @param {object} model @param {object} source
@@ -1390,7 +1468,7 @@ export function replaceFields(model, source) {
 
 // ─── defineModel ────────────────────────────────────────────
 
-const RESERVED = new Set(['constructor', 'toJSON', 'fromJSON', 'hasContent', 'execute', '$tableRev', '_v', '_obs', '_schema', 'context', '_ctx', '_run', '$contentWrites', '_inv', '_histMode', '_guard']);
+const RESERVED = new Set(['constructor', 'toJSON', 'fromJSON', 'hasContent', 'execute', '$tableRev', '_v', '_obs', '_schema', 'context', '_ctx', '_run', '$contentWrites', '_inv', '_histMode', '_guard', '_auto']);
 
 /**
  * Das Schema eines Models oder einer Model-Klasse.
@@ -1798,6 +1876,8 @@ export function defineModel(schema) {
     constructor(context) {
       this._v = {};
       Object.defineProperty(this, '_run', { value: 0, writable: true, configurable: true, enumerable: false });
+      // Automatic writes running (`asAutoWrite`): they assign no datasets row ids.
+      Object.defineProperty(this, '_auto', { value: 0, writable: true, configurable: true, enumerable: false });
       Object.defineProperty(this, '$tableRev', { value: 0, writable: true, configurable: true, enumerable: false });
       // Schreibzugriffe auf Inhaltsfelder (Setter, markTableChanged): Pflicht zur Umkehrung im Modus inverse.
       Object.defineProperty(this, '$contentWrites', { value: 0, writable: true, configurable: true, enumerable: false });
@@ -1857,7 +1937,8 @@ export function defineModel(schema) {
           // Ohne Invariantenprüfung beim Schreiben: repair arbeitet auf dem Ladezustand.
           const loading = /** @type {any} */ (m);
           loading._run += 1;
-          try { inv.repair.call(m, m); } catch { /* Rückfall auf die Vorgabewerte */ } finally { loading._run -= 1; }
+          loading._auto += 1;
+          try { inv.repair.call(m, m); } catch { /* Rückfall auf die Vorgabewerte */ } finally { loading._run -= 1; loading._auto -= 1; }
           try { healed = inv.test.call(m, m); } catch { healed = false; }
         }
         if (!healed) inv.fields.forEach((f) => { m._v[f] = defaultOf(all[f], contextOf(m), f); });
@@ -1893,6 +1974,8 @@ export function defineModel(schema) {
   }
 
   Model.schema = Object.freeze({ fields, view, commands, version, migrations, invariants, derived, derivedBulk });
+  /** Fields of kind `datasets`: their rows get ids on the user's write (core/dataset-ids.js). */
+  const datasetFields = Object.keys(all).filter((k) => all[k].kind === 'datasets');
   for (const [k, s] of Object.entries(all)) {
     const content = Object.hasOwn(fields, k);
     Object.defineProperty(Model.prototype, k, {
@@ -1908,11 +1991,17 @@ export function defineModel(schema) {
           if (JSON.stringify(cloneJSONWithoutTables(next)) === JSON.stringify(cloneJSONWithoutTables(before))) return;
           throw readOnlyError(reason);
         }
-        this._v[k] = next;
+        const filled = rowIdWrites(this, k, s, next, before);
+        const stored = filled[k] ?? next;
+        const prior = Object.fromEntries(Object.keys(filled).map((f) => [f, this._v[f]]));
+        this._v[k] = stored;
+        for (const [f, rows] of Object.entries(filled)) this._v[f] = rows;
         if (content) this.$contentWrites += 1;
+        for (const f of Object.keys(filled)) if (f !== k && Object.hasOwn(fields, f)) this.$contentWrites += 1;
         if ((this._run ?? 0) > 0 || !invariantsOf[k]) return;
         const broken = brokenInvariant(this, invariants, invariantsOf[k]);
         if (broken !== null) {
+          for (const [f, v] of Object.entries(prior)) this._v[f] = v;
           this._v[k] = before;
           throw invariantError(k, next, broken);
         }
@@ -1920,6 +2009,28 @@ export function defineModel(schema) {
       enumerable: true,
       configurable: true,
     });
+  }
+  /**
+   * Datasets rows that get ids with the write of `next` to field `k`: the field
+   * itself when it is `datasets`; with `seriesEdits: true` on the spec, every id-less
+   * `datasets` field that holds a stored value — one still at its default stays
+   * untouched, so a chart edit alone does not make the instance content. None for an
+   * automatic write or an unchanged value.
+   * @param {any} model @param {string} k @param {any} s @param {any} next @param {any} before
+   * @returns {Record<string, object[]>} field → rows with ids, only fields whose rows change
+   */
+  function rowIdWrites(model, k, s, next, before) {
+    /** @type {Record<string, object[]>} */
+    const out = {};
+    const targets = s.kind === 'datasets' ? [k] : s.seriesEdits === true ? datasetFields : [];
+    if (targets.length === 0 || (model._auto ?? 0) > 0 || JSON.stringify(next) === JSON.stringify(before)) return out;
+    for (const f of targets) {
+      const rows = f === k ? next : model._v[f];
+      if (f !== k && JSON.stringify(rows) === JSON.stringify(defaultOf(all[f], contextOf(model), f, model))) continue;
+      const withIds = withRowIds(rows);
+      if (withIds !== rows) out[f] = withIds;
+    }
+    return out;
   }
   for (const [name, def] of Object.entries(commands)) {
     Object.defineProperty(Model.prototype, name, {

@@ -1,5 +1,5 @@
 import { suite, test, assertEqual, assertDeepEqual } from '../test-utils.js';
-import { from0, isValidResult, normalizeResult } from '../../js/modules/resampling/domain/migrations.js';
+import { from0, from1_0, isValidResult, normalizeResult } from '../../js/modules/resampling/domain/migrations.js';
 import { State } from '../../js/modules/resampling/domain/model.js';
 import { loadModel } from '../../js/core/initial-model.js';
 
@@ -46,5 +46,24 @@ suite('resampling: Migration 0→1.0', () => {
     assertEqual('extra' in r, false);
     assertEqual('decision' in r.boot, false);
     assertEqual(isValidResult(r), true);
+  });
+});
+
+suite('resampling: Migration 1.0→1.1', () => {
+  test('B wird in den Bereich 1000 … 100000 gezogen', () => {
+    assertEqual(from1_0({ B: 10 }).B, 1000);
+    assertEqual(from1_0({ B: 999 }).B, 1000);
+    assertEqual(from1_0({ B: 250000 }).B, 100000);
+    assertEqual(from1_0({ B: 5000 }).B, 5000);
+  });
+  test('alles andere bleibt, auch das Ergebnis', () => {
+    const out = from1_0({ mode: 'one', B: 20, seed: 7, result: RESULT });
+    assertEqual(out.seed, 7);
+    assertDeepEqual(out.result, RESULT);
+    assertEqual('B' in from1_0({ mode: 'one' }), false);
+  });
+  test('ein Altstand mit kleinem B lädt mit B = 1000', () => {
+    assertEqual(loadModel(State, { _schema: { version: '1.0' }, mode: 'one', B: 50 }).B, 1000);
+    assertEqual(loadModel(State, from0({ mode: 'one', B: 50 })).B, 1000);
   });
 });

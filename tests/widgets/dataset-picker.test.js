@@ -374,4 +374,38 @@ suite('Widget dataset-picker — Erweiterung aus dem Schema', () => {
     assertDeepEqual(model().datasets.map((d) => d.errorBars), [{ mode: 'constant', constant: { yPlus: 2 } }, { mode: 'none' }]);
     host.remove();
   });
+
+  test('a row id assigned while the select has focus stays with the row on the next choice', async () => {
+    const { host, model } = await mountPicker(Multi);
+    model().datasets = [{ valueRef: null, groupRef: null }];
+    await flush();
+    const sel = host.querySelector('select[data-slot="valueRef"]');
+    sel.focus();
+    choose(sel, 'a');
+    await flush();
+    const id = model().datasets[0].id;
+    assertTrue(typeof id === 'string' && id !== '', 'the write assigns an id');
+    assertTrue(document.activeElement === sel, 'focus stays');
+    choose(sel, 'b');
+    await flush();
+    assertEqual(model().datasets[0].id, id);
+    host.remove();
+  });
+
+  test('row ids survive edits and removal; a new row gets a fresh one on the write', async () => {
+    const { host, model } = await mountPicker(Multi);
+    model().datasets = [{ valueRef: null, groupRef: null, id: 'r1' }, { valueRef: null, groupRef: null, id: 'r2' }];
+    await flush();
+    choose(host.querySelector('select[data-slot="valueRef"]'), 'b');
+    assertDeepEqual(model().datasets.map((d) => d.id), ['r1', 'r2']);
+    host.querySelector('[data-action="remove-dataset"]').click();
+    await flush();
+    assertDeepEqual(model().datasets.map((d) => d.id), ['r2']);
+    host.querySelector('[data-action="add-dataset"]').click();
+    await flush();
+    assertEqual(model().datasets.length, 2);
+    assertEqual(model().datasets[0].id, 'r2');
+    assertTrue(typeof model().datasets[1].id === 'string' && !['r1', 'r2'].includes(model().datasets[1].id));
+    host.remove();
+  });
 });

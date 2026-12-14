@@ -68,6 +68,7 @@ function requireRunning(m, name) {
  * @property {number} idx  Nummer des Kriteriums ab 0
  */
 
+/** Persisted state of the pairwise comparison: criteria, the shuffled pair order, the comparison matrix and the progress. */
 export class State extends defineModel({
   version: '1.0',
   migrations: { '0→1.0': from0 },

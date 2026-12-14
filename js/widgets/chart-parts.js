@@ -23,6 +23,12 @@ export const REF_AREA = object({
   dir: oneOf(['x', 'y']), min: number(), max: number(),
   label: text(opt), color: text(opt), hidden: boolean(opt),
 });
+/**
+ * A line or area the module computes: like the editor's, plus an optional
+ * role key with its kind prefix (`l:ucl`, `a:ci`) that keeps its legend
+ * place and eye while label and value change (ChartBase._legendEntries).
+ */
+const keyed = (/** @type {any} */ spec) => object({ key: text(opt), ...spec.shape });
 
 /** Editor settings of series that come from the data, keyed by their name (core/chart/series-styles.js). */
 export const SERIES_STYLES = list(object({
@@ -61,7 +67,7 @@ export const BASE = Object.freeze({
   refLines: list(REF_LINE, ed), refAreas: list(REF_AREA, ed),
   // Vom Modul berechnete Linien/Bereiche: gezeichnet vor denen des Editors,
   // nicht im Editor, nicht gespeichert (ChartBase._allRefLines).
-  moduleRefLines: list(REF_LINE, opt), moduleRefAreas: list(REF_AREA, opt),
+  moduleRefLines: list(keyed(REF_LINE), opt), moduleRefAreas: list(keyed(REF_AREA), opt),
   axisRange: AXIS_RANGE, axisFormat: AXIS_FORMAT,
   chartWidth: number({ ...ed, nullable: true, min: 100, max: 4000 }), chartHeight: number({ ...ed, nullable: true, min: 100, max: 4000 }),
   sizeExportOnly: boolean(ed), legendOrder: list(text(), ed), legendHidden: list(text(), ed),
@@ -81,14 +87,20 @@ const pick = (shape, keys) => Object.fromEntries(keys.map((k) => [k, shape[k]]))
  * wie übergeben) statt aus den `editable`-Markierungen der Schlüssel abgeleitet.
  * Mit `roles` meldet das Widget Bedienung als Rolle; die Konfiguration ordnet jeder Rolle
  * ein Kommando des Moduls zu (`commands`), `commandArgs` fließt in jeden Aufruf.
- * @param {{ name: string, type: string, keys?: Record<string, any>, series?: Record<string, any>|null, editable?: string[], roles?: string[] }} def
+ * `items` names the config list whose entries the editor styles (`series` by default,
+ * `groups` for bar-like types). Their item shape is `series` when given, else the
+ * object shape of that list in `keys`; its `editable` props are stored per item in
+ * `edits.series`, matched by the item's `key`, else by its `name`. `name` itself is
+ * never an editable item prop: it identifies the row, and a rename is stored as the
+ * row's `label`.
+ * @param {{ name: string, type: string, keys?: Record<string, any>, series?: Record<string, any>|null, editable?: string[], roles?: string[], items?: 'series'|'groups' }} def
  * @returns {Readonly<any>}
  */
-export function chartWidget({ name, type, keys = {}, series = null, editable = undefined, roles = [] }) {
+export function chartWidget({ name, type, keys = {}, series = null, editable = undefined, roles = [], items = 'series' }) {
   const baseShape = { ...BASE, ...keys };
   const shape = {
     ...baseShape,
-    ...(series ? { series: list(object(series), opt) } : {}),
+    ...(series ? { series: list(object({ key: text(opt), ...series }), opt) } : {}),
     ...(roles.length ? { commands: map(text(), text(), opt), commandArgs: map(text(), text(), opt) } : {}),
   };
   if (editable) {
@@ -96,15 +108,20 @@ export function chartWidget({ name, type, keys = {}, series = null, editable = u
     if (unknown.length) throw new Error(`chartWidget ${name}: unknown editable key ${unknown.map((k) => `"${k}"`).join(', ')}`);
   }
   const baseKeys = editable ? [...editable] : editableOf(baseShape);
-  const seriesKeys = series ? editableOf(series) : [];
+  const listed = baseShape[items];
+  const itemShape = series ?? (listed?.kind === 'list' && listed.item?.kind === 'object' ? listed.item.shape : null);
+  const seriesKeys = itemShape ? editableOf(itemShape) : [];
+  const hasRows = series !== null || seriesKeys.length > 0;
+  // Stored per item, so every prop is optional in a row even if the config requires it.
+  const rowProps = Object.fromEntries(seriesKeys.map((k) => [k, Object.freeze({ ...itemShape[k], optional: true })]));
   const edits = object({
     ...pick(baseShape, baseKeys),
-    ...(series ? { series: list(object({ name: text(), label: text(opt), ...pick(series, seriesKeys) }), opt) } : {}),
-  });
+    ...(hasRows ? { series: list(object({ key: text(opt), name: text(), label: text(opt), ...rowProps }), opt) } : {}),
+  }, { seriesEdits: true });
   return defineWidget({
     name,
     props: { config: object(shape, { nullable: true }), legacyEditKey: text(opt) },
     value: edits,
-    api: { chartType: type, roles: Object.freeze([...roles]), edits: () => edits, editable: Object.freeze({ base: Object.freeze(baseKeys), series: Object.freeze(seriesKeys) }) },
+    api: { chartType: type, roles: Object.freeze([...roles]), edits: () => edits, editable: Object.freeze({ base: Object.freeze(baseKeys), series: Object.freeze(seriesKeys), items }) },
   });
 }

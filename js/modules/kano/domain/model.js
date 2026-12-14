@@ -61,6 +61,7 @@ export function hasAnswers(answers) {
     .some((a) => a.f !== null || a.d !== null || a.w !== null));
 }
 
+/** Persisted state of the Kano analysis: source of the features, capture options, features, respondents and their answers. */
 export class State extends defineModel({
   version: '1.0',
   migrations: { '0→1.0': from0 },

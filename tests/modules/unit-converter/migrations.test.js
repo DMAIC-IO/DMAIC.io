@@ -2,7 +2,7 @@
  * Tests for modules/unit-converter/domain/migrations.js — '0→1.0' übernimmt
  * jeden Stand des alten `State.fromJSON` (Texte, Zeitzonen als Position,
  * auch als Ganzzahltext der Erstform; leeres Datum wird heute), das goldene
- * Fixture v0.3.0 (Größenart und Zeitzonen der Datei gab es nie: Vorgaben) und die
+ * Fixture v0.3.0 (Erstform: Größenart `zeit`, Zeitzonen als Ganzzahltext) und die
  * Instanzen des Altprojekts über das Model; ein '1.0'-Stand mit Reparatur.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
@@ -71,12 +71,12 @@ suite('unit-converter Migration 0→1.0', () => {
     assertDeepEqual(m, { ...SCHEMA, activeCat: 'laenge', fromUnit: 'nm', toUnit: 'um', inputVal: '42', tzFrom: 5, tzTo: 13, tzTime: '08:15', tzDate: todayISO() });
   });
 
-  test('Golden v0.3.0: Vorgaben, nur Wert, Uhrzeit und Datum bleiben', async () => {
+  test('Golden v0.3.0 (Erstform): Größenart, Einheiten, Wert, Zeitzonen, Uhrzeit und Datum bleiben', async () => {
     const found = states(await fetchJSON(new URL('v0.3.0_single_project.json', FIXTURES)));
     assertEqual(found.length, 1);
     assertDeepEqual(load(found[0]), {
-      ...SCHEMA, activeCat: 'laenge', fromUnit: 'nm', toUnit: 'um', inputVal: '12.4',
-      tzFrom: 1, tzTo: 0, tzTime: '09:00', tzDate: '2026-05-02',
+      ...SCHEMA, activeCat: 'zeit', fromUnit: 'h', toUnit: 'min', inputVal: '12.4',
+      tzFrom: 1, tzTo: 17, tzTime: '09:00', tzDate: '2026-05-02',
     });
   });
 

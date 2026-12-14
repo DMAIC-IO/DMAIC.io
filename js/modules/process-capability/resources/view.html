@@ -141,7 +141,7 @@
               <div class="dmike-kpi" :data-kpi="kpi.key" :class="kpi.mod">
                 <div class="dmike-kpi-label" :data-help-key="kpi.help" x-text="kpi.label"></div>
                 <div class="dmike-kpi-value" x-text="kpi.value"></div>
-                <div class="dmike-kpi-sub" x-text="kpi.sub"></div>
+                <div class="dmike-kpi-sub" :data-help-key="kpi.subHelp" x-text="kpi.sub"></div>
               </div>
             </template>
           </div>
@@ -151,7 +151,7 @@
               <div class="dmike-kpi" :data-kpi="kpi.key">
                 <div class="dmike-kpi-label" :data-help-key="kpi.help" x-text="kpi.label"></div>
                 <div class="dmike-kpi-value" x-text="kpi.value"></div>
-                <div class="dmike-kpi-sub" x-text="kpi.sub"></div>
+                <div class="dmike-kpi-sub" :data-help-key="kpi.subHelp" x-text="kpi.sub"></div>
               </div>
             </template>
           </div>

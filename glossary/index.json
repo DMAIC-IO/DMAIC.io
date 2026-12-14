@@ -366,6 +366,16 @@
       "file": "terms/lineare-regression.json"
     },
     {
+      "id": "kleinste-quadrate",
+      "category": "regression",
+      "file": "terms/kleinste-quadrate.json"
+    },
+    {
+      "id": "residuenplot",
+      "category": "regression",
+      "file": "terms/residuenplot.json"
+    },
+    {
       "id": "r-quadrat",
       "category": "regression",
       "file": "terms/r-quadrat.json"
@@ -1109,6 +1119,11 @@
       "id": "t-verteilung",
       "category": "descriptive",
       "file": "terms/t-verteilung.json"
+    },
+    {
+      "id": "f-verteilung",
+      "category": "descriptive",
+      "file": "terms/f-verteilung.json"
     }
   ]
 }

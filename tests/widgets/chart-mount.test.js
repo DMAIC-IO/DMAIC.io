@@ -4,7 +4,7 @@
  */
 import Alpine from '../../vendor/alpinejs/csp.js';
 import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../test-utils.js';
-import { defineModel, number } from '../../js/core/model.js';
+import { defineModel, number, datasets, columnRef } from '../../js/core/model.js';
 import { registerWidgetDirective } from '../../js/core/widget-directive.js';
 import { WIDGETS } from '../../js/widgets/registry.js';
 import HistogramChart from '../../js/core/chart/types/histogram.js';
@@ -17,6 +17,7 @@ import probabilityPlotChart from '../../js/widgets/probability-plot-chart/schema
 import { toChart as scatterToChart } from '../../js/widgets/scatter-chart/mount.js';
 import trendChart from '../../js/widgets/trend-chart/schema.js';
 import histogramChart from '../../js/widgets/histogram-chart/schema.js';
+import barChart from '../../js/widgets/bar-chart/schema.js';
 import scatterChart from '../../js/widgets/scatter-chart/schema.js';
 import { chartWidget } from '../../js/widgets/chart-parts.js';
 import { chartMount } from '../../js/widgets/chart-mount.js';
@@ -26,15 +27,24 @@ let directiveRegistered = false;
 const flush = () => new Promise((r) => setTimeout(r, 0));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-function fakeManager({ delay = 0, fonts = { titleSize: 15 }, real = false } = {}) {
+/**
+ * @param {{ delay?: number, hold?: boolean, fonts?: object, real?: boolean }} [opts]
+ * `hold`: create resolves only on `arrive()`, so a test decides when the chart
+ * arrives instead of racing a timer against its own awaits.
+ */
+function fakeManager({ delay = 0, hold = false, fonts = { titleSize: 15 }, real = false } = {}) {
   const log = { created: [], updated: [], destroyed: 0 };
+  const held = [];
   return {
     log,
+    /** Resolve every held create. */
+    arrive() { held.splice(0).forEach((r) => r()); },
     create(el, type, config) {
       const chart = real
         ? new HistogramChart(el, { ...fonts, ...config }, { i18n, language: 'de', theme: 'light' })
         : { type, config: { ...fonts, ...config }, el, refreshes: 0, refreshEditor() { this.refreshes++; } };
       log.created.push(chart);
+      if (hold) return new Promise((r) => { held.push(() => r(chart)); });
       return new Promise((r) => setTimeout(() => r(chart), delay));
     },
     update(chart, patch) { Object.assign(chart.config, patch); log.updated.push(patch); },
@@ -63,6 +73,7 @@ const ScatterDoc = defineModel({ fields: { n: number({ default: 1 }) }, view: { 
 const IvpDoc = defineModel({ fields: { n: number({ default: 1 }) }, view: { chart: individualValuePlotChart.edits() } });
 const BoxDoc = defineModel({ fields: { n: number({ default: 1 }) }, view: { chart: boxplotChart.edits() } });
 const ProbDoc = defineModel({ fields: { n: number({ default: 1 }) }, view: { chart: probabilityPlotChart.edits() } });
+const BarDoc = defineModel({ fields: { n: number({ default: 1 }) }, view: { chart: barChart.edits() } });
 const TrendDoc = defineModel({ fields: { n: number({ default: 1 }) }, view: { chartEdits: trendChart.edits() } });
 const SERIES = (rev) => {
   const s = [{ name: 'A', values: [1, 2, 3], fillColor: 'red' }, { name: 'B', values: [4, 5], fillColor: 'blue' }];
@@ -173,12 +184,18 @@ suite('Diagramm-Widgets (chart-mount)', () => {
   });
 
   test('Änderung vor dem Eintreffen des Diagramms wird ohne Editor-Neuaufbau nachgeführt', async () => {
-    const cm = fakeManager({ delay: 20 });
+    // The chart arrives only when the test says so: a timer delay raced the
+    // awaits in host() and lost on a loaded machine (the change then hit an
+    // arrived chart and rebuilt its editor).
+    const cm = fakeManager({ hold: true });
     const { root, data } = await host(HIST, { cm });
     data.n = 2;
     await flush();
-    await wait(60);
+    assertEqual(cm.log.created.length, 1);
+    cm.arrive();
+    await flush();
     const chart = cm.log.created[0];
+    assertDeepEqual(chart.config.data, [2]);
     assertEqual(chart.refreshes, 0);
     root.remove();
   });
@@ -325,6 +342,22 @@ suite('Diagramm-Widgets (chart-mount)', () => {
     a.root.remove();
   });
 
+  test('legacy adoption without history assigns no datasets row ids', async () => {
+    const tpl = '<div x-widget="histogram-chart" x-widget-config="histogram" x-widget-value="model.chartEdits" x-widget-legacy-edit-key="legacy"></div>';
+    const RowsDoc = defineModel({
+      fields: { datasets: datasets({ v: columnRef() }, { multi: true }) },
+      view: { chartEdits: histogramChart.edits() },
+    });
+    // A stored, id-less row as an old project loads it (no setter involved).
+    const Loaded = class extends RowsDoc { constructor(c) { super(c); this._v.datasets = [{ v: { instanceId: 'ws', columnId: 'c1' } }]; } };
+    const a = await host(tpl, { cm: fakeManager(), sm: fakeState({ title: 'Alt' }), Model: Loaded });
+    assertDeepEqual(JSON.parse(JSON.stringify(a.data.model.chartEdits)), { title: 'Alt' });
+    assertTrue(!('id' in a.data.model.datasets[0]), 'the adoption is no user action');
+    a.data.model.chartEdits = { title: 'Neu' };
+    assertEqual(typeof a.data.model.datasets[0].id, 'string', 'a user edit assigns the id');
+    a.root.remove();
+  });
+
   test('Übernahme alter chartEdits: ohne Alteintrag kein amend', async () => {
     const withKey = '<div x-widget="histogram-chart" x-widget-config="histogram" x-widget-value="model.chartEdits" x-widget-legacy-edit-key="legacy"></div>';
     const noKey = '<div x-widget="histogram-chart" x-widget-config="histogram" x-widget-value="model.chartEdits"></div>';
@@ -414,6 +447,25 @@ suite('Diagramm-Widgets (chart-mount)', () => {
     await flush();
     assertDeepEqual(JSON.parse(JSON.stringify(data.model.chartEdits)), { hiddenSeries: ['H-001'] });
     root.remove();
+  });
+
+  test('bar: a group colour edit is stored by key and survives a remount with reordered groups', async () => {
+    const groups = [{ key: 'g1', name: 'A', values: [1, 2] }, { key: 'g2', name: 'B', values: [3, 4] }];
+    const tag = '<div x-widget="bar-chart" x-widget-config="cfg" x-widget-value="model.chart"></div>';
+    const cm = fakeManager();
+    const first = await host(tag, { cm, Model: BarDoc, extra: { cfg: { categories: ['x', 'y'], groups } } });
+    const chart = cm.log.created[0];
+    chart.config.groups[1].color = '#123456';
+    chart.config.onEditorChange(chart);
+    await flush();
+    const stored = JSON.parse(JSON.stringify(first.data.model.chart));
+    assertDeepEqual(stored, { series: [{ key: 'g2', name: 'B', color: '#123456' }] });
+    assertEqual(groups[1].color, undefined);
+    first.root.remove();
+    const cm2 = fakeManager();
+    const second = await host(tag, { cm: cm2, Model: BarDoc, model: { chart: stored }, extra: { cfg: { categories: ['x', 'y'], groups: [groups[1], groups[0]] } } });
+    assertDeepEqual(cm2.log.created[0].config.groups.map((g) => g.color), ['#123456', undefined]);
+    second.root.remove();
   });
 
   test('Boxplot und Einzelwertdiagramm: Gruppenfarben werden zur Farbliste', async () => {
@@ -595,6 +647,64 @@ suite('Diagramm-Widgets (chart-mount)', () => {
     await flush();
     assertEqual(chart.config.titleSize, before);
     root.remove();
+  });
+
+  /** Real chart manager whose Settings carry non-default chart defaults. */
+  async function settingsManager(settings) {
+    const { default: ChartManager } = await import('../../js/core/chart/chart-manager.js');
+    const sm = { get: (k) => settings[k.replace(/^settings\./, '')] };
+    const cm = new ChartManager({ on() {} }, i18n, /** @type {any} */ (sm));
+    const created = [];
+    const create = cm.create.bind(cm);
+    cm.create = async (...a) => { const c = await create(...a); created.push(c); return c; };
+    return { cm, created };
+  }
+
+  test('Rückgängig einer Editor-Schriftgröße: zurück auf die Vorgabe aus den Einstellungen, nicht die des Typs', async () => {
+    const { cm, created } = await settingsManager({ chartTitleSize: 22, chartLabelSize: 17, chartTickSize: 13 });
+    const { root, data } = await host(HIST, { cm });
+    await wait(30);
+    const chart = created[0];
+    assertEqual(chart.config.titleSize, 22);
+    chart.config.titleSize = 31;
+    chart.config.labelSize = 9;
+    chart.config.onEditorChange(chart);
+    await flush();
+    await flush();
+    assertEqual(data.model.chartEdits.titleSize, 31);
+    // Undo of the title size only: the label size edit stays.
+    const { titleSize: _t, ...rest } = data.model.chartEdits;
+    data.model.chartEdits = rest;
+    await flush();
+    await flush();
+    assertEqual(chart.config.titleSize, 22);
+    assertEqual(chart.config.labelSize, 9);
+    assertEqual(chart.config.tickSize, 13);
+    assertEqual(created.length, 1, 'same chart, no re-create');
+    root.remove();
+    cm.destroyAll();
+  });
+
+  test('entfallene Hintergrundfarbe und Legende: zurück auf die Einstellungen, ohne Schreiben in value', async () => {
+    const { cm, created } = await settingsManager({ chartBgColor: '#123456', chartShowLegend: false });
+    const writes = [];
+    const { root, data } = await host(HIST, {
+      cm, Model: countingDoc(writes), model: { chartEdits: { bgColor: '#ffffff', showLegend: true } },
+    });
+    await wait(30);
+    const chart = created[0];
+    assertEqual(chart.config.bgColor, '#ffffff');
+    assertEqual(chart.config.showLegend, true);
+    data.model.chartEdits = {};
+    const n = writes.length;
+    await flush();
+    await flush();
+    assertEqual(chart.config.bgColor, '#123456');
+    assertEqual(chart.config.showLegend, false);
+    assertEqual(writes.length, n, 'reset writes nothing back');
+    assertEqual(created.length, 1, 'same chart, no re-create');
+    root.remove();
+    cm.destroyAll();
   });
 
   test('eigener Editor-Write löst kein update am Diagramm aus', async () => {

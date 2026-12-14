@@ -9,8 +9,8 @@
         "en": "Shaft Diameter (X̄-R, in control)"
       },
       "description": {
-        "de": "25 Untergruppen à 5 Messungen aus einem stabilen Prozess (μ = 10,00 mm, σ = 0,05 mm). X̄-R-Karte zeigt keine Verletzungen der Nelson-Regeln.",
-        "en": "25 subgroups of 5 measurements each from a stable process (μ = 10.00 mm, σ = 0.05 mm). X̄-R chart shows no Nelson-rule violations."
+        "de": "25 Untergruppen à 5 Messungen aus einem stabilen Prozess (μ = 10,00 mm, σ = 0,05 mm). Auf der X̄-Karte schlägt keine Nelson-Regel an; auf der R-Karte liegt die Spannweite der Untergruppe 19 über der oberen Eingriffsgrenze — ein Fehlalarm, wie er auch bei einem stabilen Prozess gelegentlich vorkommt.",
+        "en": "25 subgroups of 5 measurements each from a stable process (μ = 10.00 mm, σ = 0.05 mm). No Nelson rule signals on the X̄ chart; on the R chart the range of subgroup 19 lies above the upper control limit — a false alarm, as it occasionally occurs even with a stable process."
       },
       "source": "Qprovement synthetisch, NumPy default_rng, Seed=501",
       "license": "public-domain",
@@ -31,8 +31,8 @@
         "en": "Shaft Diameter (X̄-S, in control)"
       },
       "description": {
-        "de": "Dieselben 25 Untergruppen à 5 Messungen wie bei der X̄-R-Karte, hier mit der Standardabweichung s statt der Spannweite R als Streuungskarte; keine Nelson-Regel schlägt an. Zeigt, dass beide Kartentypen bei einem stabilen Prozess zu fast gleichen Grenzen führen.",
-        "en": "The same 25 subgroups of 5 measurements as in the X̄-R example, but with the standard deviation s instead of the range R as dispersion chart; no Nelson rule fires. Shows that both chart types give almost identical limits for a stable process."
+        "de": "Dieselben 25 Untergruppen à 5 Messungen wie bei der X̄-R-Karte, hier mit der Standardabweichung s statt der Spannweite R als Streuungskarte; auch hier fällt nur Untergruppe 19 auf der Streuungskarte auf, ein Fehlalarm. Zeigt, dass beide Kartentypen bei einem stabilen Prozess zu fast gleichen Grenzen führen.",
+        "en": "The same 25 subgroups of 5 measurements as in the X̄-R example, but with the standard deviation s instead of the range R as dispersion chart; here too only subgroup 19 signals on the dispersion chart, a false alarm. Shows that both chart types give almost identical limits for a stable process."
       },
       "source": "Qprovement synthetisch, NumPy default_rng, Seed=501 (Arbeitsblatt spc-subgroups-stable wiederverwendet)",
       "license": "public-domain",

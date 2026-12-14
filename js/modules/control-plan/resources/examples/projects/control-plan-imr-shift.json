@@ -1,0 +1,74 @@
+{
+  "sourceWorksheetFile": "shared/worksheets/spc-imr-shift.json",
+  "chart": {
+    "_schema": {
+      "version": "1.0"
+    },
+    "chartTypeId": "i-mr",
+    "subgroupSize": 1,
+    "columnRef": {
+      "instanceId": "__source__",
+      "sheetId": "sheet-imr-shift",
+      "columnId": "c-value"
+    },
+    "baselineCount": null,
+    "stagesText": "",
+    "usl": null,
+    "lsl": null,
+    "enabledRules": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "annotations": {},
+    "frozenLimits": null
+  },
+  "plan": {
+    "rows": [
+      {
+        "id": "row-diameter",
+        "characteristic": "Wellendurchmesser",
+        "kind": "kpov",
+        "specialChar": "SC",
+        "lsl": 9.7,
+        "target": 10.0,
+        "usl": 10.3,
+        "method": "Bügelmessschraube, digital",
+        "sampleSize": "1",
+        "frequency": "jede Welle",
+        "measuredBy": "Werker Drehmaschine",
+        "chartedBy": "Schichtleitung",
+        "decisionRule": "Nelson-Regeln 1–8 auf der I-MR-Karte",
+        "steps": [
+          {
+            "id": "step-stop",
+            "text": "Maschine anhalten, letzte Teile seit dem Signal sperren",
+            "responsible": "Werker Drehmaschine"
+          },
+          {
+            "id": "step-cause",
+            "text": "Ursache suchen: Werkzeugverschleiß, Material, Einstellung",
+            "responsible": "Schichtleitung"
+          },
+          {
+            "id": "step-fix",
+            "text": "Korrigieren und die nächsten fünf Teile messen",
+            "responsible": "Einrichter"
+          },
+          {
+            "id": "step-ack",
+            "text": "Signal in der Karte mit Ursache und Maßnahme quittieren",
+            "responsible": "Schichtleitung"
+          }
+        ],
+        "chartInstanceId": "__chart__",
+        "fmea": null
+      }
+    ]
+  }
+}

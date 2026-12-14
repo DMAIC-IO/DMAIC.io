@@ -92,3 +92,34 @@ suite('individual-value-plot: series without values', () => {
     assertDeepEqual(buildGroups([row(REF('gone'))], reader({})).omitted, ['?']);
   });
 });
+
+suite('individual-value-plot: stable group keys', () => {
+  const keyed = (id, value, group = null, group2 = null) => ({ id, value, group, group2, group3: null });
+
+  test('a row with an id gives its group the row id as key, also an empty one', () => {
+    const out = buildGroups([keyed('r1', REF('c1')), keyed('r2', REF('none'))], reader({ c1: [1, 2], none: [] }));
+    assertDeepEqual(out.groups, [{ key: 'r1', name: 'c1 col', values: [1, 2] }, { key: 'r2', name: 'none col', values: [], visible: false }]);
+  });
+
+  test('a group split keys each group by row id and level values', () => {
+    const out = buildGroups([keyed('r1', REF('c1'), REF('g'), REF('h'))], reader({ c1: [1, 2, 3], g: ['A', 'B', 'A'], h: ['X', 'X', 'Y'] }));
+    assertDeepEqual(out.groups.map((g) => g.key), ['r1|A|X', 'r1|B|X', 'r1|A|Y']);
+  });
+
+  test('the same column in two rows gives two keys', () => {
+    const out = buildGroups([keyed('r1', REF('c1')), keyed('r2', REF('c1'))], reader({ c1: [1, 2, 3] }));
+    assertDeepEqual(out.groups.map((g) => g.key), ['r1', 'r2']);
+  });
+
+  test('a renamed level gets a new key, the other levels keep theirs', () => {
+    const before = buildGroups([keyed('r1', REF('c1'), REF('g'))], reader({ c1: [1, 2, 3], g: ['A', 'B', 'C'] }));
+    const after = buildGroups([keyed('r1', REF('c1'), REF('g'))], reader({ c1: [1, 2, 3], g: ['A', 'X', 'C'] }));
+    assertDeepEqual(before.groups.map((g) => g.key), ['r1|A', 'r1|B', 'r1|C']);
+    assertDeepEqual(after.groups.map((g) => g.key), ['r1|A', 'r1|X', 'r1|C']);
+  });
+
+  test('rows without an id give no key', () => {
+    const out = buildGroups([row(REF('c1')), row(REF('c1'), REF('g'))], reader({ c1: [1, 2], g: ['A', 'B'] }));
+    assertDeepEqual(out.groups.map((g) => 'key' in g), [false, false, false]);
+  });
+});

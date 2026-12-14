@@ -147,6 +147,20 @@ export function createOps(deps) {
       return { instanceId: action.instance, removed: true };
     },
 
+    'module.duplicate': async (action) => {
+      const instances = buildInstanceList({ stateManager, i18n });
+      if (host.isCompleted()) return axiError(ERRORS.PROJECT_COMPLETED, t('app.projectReadOnly'));
+      const source = instances.find(it => it.id === action.instance);
+      if (!source) return unknownInstanceError(t, instances, action.instance);
+      // The validator saw a snapshot; this is the run-time defence.
+      if (moduleRegistry.get(source.module)?.singleton === true) {
+        return axiError(ERRORS.MODULE_SINGLETON,
+          t('agent.errors.moduleSingleton', { module: source.module, instance: action.instance }));
+      }
+      const copy = await host.duplicateInstance(action.instance);
+      return copy ?? unknownInstanceError(t, instances, action.instance);
+    },
+
     'instance.open': async (action) => {
       const instances = buildInstanceList({ stateManager, i18n });
       const opened = await host.openInstance(action.instance);

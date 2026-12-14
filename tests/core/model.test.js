@@ -979,7 +979,7 @@ suite('Feldart datasets', () => {
 
   test('describeType', () => {
     assertEqual(describeType(ds),
-      'Array<{ valueRef: { instanceId: string, sheetId?: string, columnId: string }|null, groupRef: { instanceId: string, sheetId?: string, columnId: string }|null }>');
+      'Array<{ valueRef: { instanceId: string, sheetId?: string, columnId: string }|null, groupRef: { instanceId: string, sheetId?: string, columnId: string }|null, id?: string }>');
   });
 
   test('fromAttr verboten', () => {
@@ -999,7 +999,8 @@ suite('Feldart datasets', () => {
     const M = defineModel({ fields: { datasets: ds } });
     const m = new M();
     m.datasets = [{ valueRef: ref, groupRef: null }];
-    assertDeepEqual(M.fromJSON(m.toJSON()).datasets, [{ valueRef: ref, groupRef: null }]);
+    // The user's write assigns the row id (core/dataset-ids.js); the round trip keeps it.
+    assertDeepEqual(M.fromJSON(m.toJSON()).datasets, [{ valueRef: ref, groupRef: null, id: m.datasets[0].id }]);
   });
 });
 

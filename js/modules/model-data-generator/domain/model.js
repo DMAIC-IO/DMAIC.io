@@ -51,6 +51,7 @@ export function termCountOf(m) {
  * @property {number|null} max  größter Y-Wert
  */
 
+/** Persisted state of the model data generator: factors with ranges, interaction order, term coefficients, intercept, output name and sampling. */
 export class State extends defineModel({
   version: '1.1',
   migrations: { '0→1.0': from0, '1.0→1.1': from1_0 },

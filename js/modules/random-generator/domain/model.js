@@ -73,6 +73,7 @@ function repairParams(m, dist, values) {
  * @property {string} name  Spaltenname bzw. Blattname beim Eintrag „neue Spalte“
  */
 
+/** Persisted state of the random generator: distribution, parameters per distribution, size, seed and the categories of the attribute distribution. */
 export class State extends defineModel({
   version: '1.1',
   migrations: { '0→1.0': from0, '1.0→1.1': from1_0 },

@@ -2,9 +2,14 @@
  * Abdeckungszahl „Beschriftungen mit Anker“.
  *
  * Zählt in den Vorlagen der freigegebenen Module (`*.html` im Modulordner und unter `resources/`) jede sichtbare Beschriftung
- * — `<label>`, `.dmike-kpi-label`, `<th>` — und prüft, ob sie ein
+ * — `<label>`, `.dmike-kpi-label`, `.dmike-kpi-sub`, `.dmike-infobox__label`, `<th>` — und prüft, ob sie ein
  * Fragezeichen bekommt (`data-help-key` bzw. `:data-help-key` am Element
- * oder darin; bei `<th>` nur darin). `agent:report` gibt die Zeile aus; hart prüft sie der
+ * oder darin; bei `<th>` nur darin). A KPI sub line counts on its own: it
+ * either names a figure with its own sentence (anchor) or only qualifies the
+ * card's figure (exemption with reason) — context-help rule R6 (KPI sub lines).
+ * An infobox label (verdict or warning headline of an infobox) counts the same
+ * way: anchored on the sentence of what it names, or exempt with reason.
+ * `agent:report` gibt die Zeile aus; hart prüft sie der
  * Test im echten Baum in `anchor-coverage.test.mjs` (keine Lücke, keine
  * Ausnahme ohne oder mit falscher Trefferzahl).
  *
@@ -21,8 +26,13 @@ const PAIRED = [
   ['label', /<label\b([^>]*)>([\s\S]*?)<\/label>/g],
   ['th', /<th\b([^>]*)>([\s\S]*?)<\/th>/g],
 ];
-/** KPI-Beschriftung bis zu ihrem schließenden Tag (gleicher Tagname, nicht verschachtelt). */
-const KPI = /<([a-z][\w-]*)\b([^>]*\bclass="[^"]*\bdmike-kpi-label\b[^"]*"[^>]*)>([\s\S]*?)<\/\1>/g;
+/**
+ * KPI caption, KPI sub line or infobox label up to its closing tag (same tag
+ * name, not nested); group 3 is the class token, matched exactly.
+ */
+const KPI = /<([a-z][\w-]*)\b([^>]*\bclass="(?:[^"]*\s)?(dmike-kpi-(?:label|sub)|dmike-infobox__label)(?=[\s"])[^"]*"[^>]*)>([\s\S]*?)<\/\1>/g;
+/** Kind per class token. */
+const KIND_OF_CLASS = { 'dmike-kpi-label': 'kpi', 'dmike-kpi-sub': 'kpi-sub', 'dmike-infobox__label': 'infobox-label' };
 const SNIPPET_MAX = 120;
 
 /** Hat das Element sichtbaren Text — wörtlich oder per `x-text`? */
@@ -48,9 +58,10 @@ function lineAt(html, index) {
 }
 
 /**
- * Alle zählbaren Beschriftungen einer Vorlage, in der Reihenfolge Label, Kopfzelle, KPI.
+ * Alle zählbaren Beschriftungen einer Vorlage, in der Reihenfolge Label, Kopfzelle, KPI
+ * (caption, sub line and infobox label in document order).
  * @param {string} html
- * @returns {Array<{ kind: 'label'|'kpi'|'th', snippet: string, line: number, anchored: boolean }>}
+ * @returns {Array<{ kind: 'label'|'kpi'|'kpi-sub'|'infobox-label'|'th', snippet: string, line: number, anchored: boolean }>}
  *   `snippet` ist das Element mit Inhalt (zusammengezogen, gekappt), `line` die Zeile seines öffnenden Tags.
  */
 export function scanCaptions(html) {
@@ -69,9 +80,11 @@ export function scanCaptions(html) {
     }
   }
   for (const m of html.matchAll(KPI)) {
-    const [, tag, attrs, inner] = m;
+    const [, tag, attrs, cls, inner] = m;
+    const kind = KIND_OF_CLASS[cls];
+    if (kind !== 'kpi' && !hasCaption(attrs, inner)) continue;
     out.push({
-      kind: 'kpi', snippet: snippetOf(tag, attrs, inner), line: lineAt(html, m.index),
+      kind, snippet: snippetOf(tag, attrs, inner), line: lineAt(html, m.index),
       anchored: HELP_ATTR.test(attrs) || HELP_ATTR.test(inner),
     });
   }
@@ -107,7 +120,7 @@ function countFiles(out, id, dir, files, own) {
 }
 
 /** Pages (`js/pages/<id>/<id>.html`) whose captions need an anchor like those of modules. */
-export const ANCHORED_PAGES = ['training'];
+export const ANCHORED_PAGES = ['training', 'settings'];
 
 /**
  * Captions with an anchor on the checked pages. Exemptions live under `pages/<id>`.

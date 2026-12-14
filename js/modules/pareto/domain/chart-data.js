@@ -19,10 +19,10 @@ import { PALETTE, cleanCat } from '../../../core/chart/chart-data-prep.js';
 import { parseDecimalInput } from '../../../core/parse-decimal.js';
 
 /**
- * @typedef {{ x: object|null, y: object|null, g: object|null }} DatasetRow
+ * @typedef {{ id?: string, x: object|null, y: object|null, g: object|null }} DatasetRow
  * @typedef {{ values: (ref: object) => any[]|null, name: (ref: object) => string|null }} ColumnReader
  * @typedef {{ name: string, value: number|null, color: string }} ParetoItem
- * @typedef {{ name: string, values: number[], color: string }} ParetoGroup
+ * @typedef {{ key?: string, name: string, values: number[], color: string }} ParetoGroup
  * @typedef {{ items: ParetoItem[], categories: string[], groups: ParetoGroup[] }} ParetoData
  * @typedef {{ name: string, value: number|null, color: string, cumPct: number }} ParetoStatsRow
  */
@@ -50,6 +50,9 @@ function yNumber(v) {
  * Gelesen wird bis zur kürzesten Spalte. Eine Kategorie entsteht auch, wenn
  * G oder Y in der Zeile fehlt (Wert 0); ohne Werte gibt es keinen Mittelwert
  * (`null`). Nur endliche Y-Werte zählen.
+ *
+ * Stable key: with a row `id` each stacked group carries `key` = `<row
+ * id>|<level value>`. Items (categories) never carry one; without an id no key.
  *
  * @param {DatasetRow|undefined} row
  * @param {ColumnReader} read
@@ -114,6 +117,7 @@ export function buildChartData(row, read, aggregation) {
 
   if (gVals) {
     const groups = gLevels.map((name, gi) => ({
+      ...(row.id ? { key: `${row.id}|${name}` } : {}),
       name,
       values: xLevels.map((x) => valueAt(x, name) ?? 0),
       color: PALETTE[gi % PALETTE.length],

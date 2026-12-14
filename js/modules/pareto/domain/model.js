@@ -12,7 +12,7 @@ import { defineModel, text, oneOf, columnRef, datasets } from '../../../core/mod
 import { sourceColumns } from '../../../core/source-columns.js';
 import paretoChart from '../../../widgets/pareto-chart/schema.js';
 import { buildChartData, hasData, statsRows, negativeNames } from './chart-data.js';
-import { from0 } from './migrations.js';
+import { from0, rowIdsOptional } from './migrations.js';
 
 /**
  * Die geordnete Tabelle, wie `read().stats` sie liefert.
@@ -30,8 +30,8 @@ import { from0 } from './migrations.js';
  */
 
 export const State = defineModel({
-  version: '1.0',
-  migrations: { '0→1.0': from0 },
+  version: '1.1',
+  migrations: { '0→1.0': from0, '1.0→1.1': rowIdsOptional },
   fields: {
     datasets: datasets({
       x: columnRef({ minCount: 1, required: true }),

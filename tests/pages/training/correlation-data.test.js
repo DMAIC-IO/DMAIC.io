@@ -75,7 +75,7 @@ suite('correlation data', () => {
   });
 
   test('every preset stays within its ranges', () => {
-    assertEqual(PRESET_IDS.length, 7);
+    assertEqual(PRESET_IDS.length, 9);
     for (const id of PRESET_IDS) {
       const p = PRESETS[id];
       assertEqual(p.x.length, p.y.length, id);

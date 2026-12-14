@@ -10,7 +10,7 @@ import { defineModel, text, columnRef, datasets } from '../../../core/model.js';
 import { sourceColumns } from '../../../core/source-columns.js';
 import mosaicChart from '../../../widgets/mosaic-chart/schema.js';
 import { buildCrossTab, totalsOf } from './crosstab.js';
-import { from0 } from './migrations.js';
+import { from0, rowIdsOptional } from './migrations.js';
 
 /**
  * Die Kreuztabelle der gewählten Spalten.
@@ -30,8 +30,8 @@ import { from0 } from './migrations.js';
  */
 
 export const State = defineModel({
-  version: '1.0',
-  migrations: { '0→1.0': from0 },
+  version: '1.1',
+  migrations: { '0→1.0': from0, '1.0→1.1': rowIdsOptional },
   fields: {
     datasets: datasets({
       x: columnRef({ minCount: 1, required: true }),

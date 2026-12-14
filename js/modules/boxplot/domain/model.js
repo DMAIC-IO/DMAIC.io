@@ -12,7 +12,7 @@ import { computeSeriesStats } from '../../../core/stats-panel.js';
 import { sourceColumns } from '../../../core/source-columns.js';
 import boxplotChart from '../../../widgets/boxplot-chart/schema.js';
 import { buildGroups, drawn } from './groups.js';
-import { from0 } from './migrations.js';
+import { from0, rowIdsOptional } from './migrations.js';
 
 /**
  * Kennzahlen einer gezeichneten Box (`computeSeriesStats`). Sätze
@@ -61,8 +61,8 @@ function finiteOrNull(v) {
 }
 
 export const State = defineModel({
-  version: '1.0',
-  migrations: { '0→1.0': from0 },
+  version: '1.1',
+  migrations: { '0→1.0': from0, '1.0→1.1': rowIdsOptional },
   fields: {
     datasets: datasets({
       value: columnRef({ types: ['numeric'], minCount: 1, required: true }),

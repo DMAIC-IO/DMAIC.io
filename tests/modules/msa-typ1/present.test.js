@@ -107,3 +107,15 @@ suite('MSA Typ 1 present — Tabellenexport', () => {
     assertEqual(statsTableDescriptor(null, 'mm', t), null);
   });
 });
+
+suite('MSA Typ 1 present — role keys', () => {
+  test('run chart: series, lines and the zone carry role keys', () => {
+    const c = runChart(OUT, t);
+    assertDeepEqual(c.series.map((s) => s.key), ['values', 'outliers']);
+    assertDeepEqual(c.moduleRefLines.map((l) => l.key), ['l:ref', 'l:mean', 'l:usl', 'l:lsl']);
+    assertDeepEqual(c.moduleRefAreas.map((a) => a.key), ['a:zone']);
+  });
+  test('histogram: limit and target lines carry role keys', () => {
+    assertDeepEqual(histChart(R, t).moduleRefLines.map((l) => l.key), ['l:lsl', 'l:usl', 'l:target']);
+  });
+});

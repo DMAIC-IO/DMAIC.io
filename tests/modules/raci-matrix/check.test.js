@@ -3,7 +3,7 @@
  * Rollenzyklus und die Prüfung je Aktivität (`noR`, `noA`, `multiA`).
  */
 import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
-import { ROLES, cellKey, nextRole, checkRows } from '../../../js/modules/raci-matrix/domain/check.js';
+import { ROLES, cellKey, nextRole, checkRows, coverageOf, roleCounts } from '../../../js/modules/raci-matrix/domain/check.js';
 import { State } from '../../../js/modules/raci-matrix/domain/model.js';
 
 /** @param {string[]} acts @param {string[]} shs @param {Record<string, string>} [assignments] */
@@ -66,5 +66,21 @@ suite('raci-matrix check — checkRows', () => {
   test('Rollen fremder Zeilen und Spalten zählen nicht', () => {
     assertDeepEqual(checkRows(matrix(['a'], ['p'], { 'b:p': 'R', 'a:x': 'A' })),
       [{ activityId: 'a', issues: ['noR', 'noA'] }]);
+  });
+});
+
+suite('raci-matrix check — coverage and role counts', () => {
+  const m = {
+    activities: [{ id: 'a1' }, { id: 'a2' }, { id: 'a3' }],
+    stakeholders: [{ id: 's1' }, { id: 's2' }],
+    assignments: { 'a1:s1': 'R', 'a1:s2': 'A', 'a2:s1': 'R', 'a3:s2': 'C' },
+  };
+  test('coverageOf: cells, assigned cells and their share in percent', () => {
+    assertDeepEqual(coverageOf(m), { cells: 6, filled: 4, percent: 4 / 6 * 100 });
+    assertDeepEqual(coverageOf({ activities: [{ id: 'a' }], stakeholders: [], assignments: {} }), { cells: 0, filled: 0, percent: 0 });
+  });
+  test('roleCounts: assignments per role', () => {
+    assertDeepEqual(roleCounts(m.assignments), { R: 2, A: 1, C: 1, I: 0 });
+    assertDeepEqual(roleCounts({}), { R: 0, A: 0, C: 0, I: 0 });
   });
 });

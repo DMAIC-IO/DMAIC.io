@@ -237,7 +237,7 @@ function polynomial(m, xCols, yCol) {
   const poly = {
     spec, blockMap: fit.blockMap, blocks: fit.blocks, fit, hasCategorical,
     type: 'polynomial', degree: m.polyDegree, multiX: true,
-    xCount: predictors.length, xNames, _xNames: [...xNames], _nameY: yName,
+    xCount: predictors.length, xNames, _xNames: [...xNames], _xIds: m.colRefs.map((ref) => ref.columnId), _nameY: yName,
     _termNames: ['Intercept', ...spec.terms.map((/** @type {any} */ t) => t.id)],
     _coefficients: ols.beta, confLevel: m.confLevel,
     R2: fit.diagnostics.R2, adjR2: fit.diagnostics.adjR2, R2pred: fit.diagnostics.R2pred,
@@ -361,7 +361,7 @@ export function anovaOf(r) {
     }
   } else {
     for (const c of (r.coefDetails || [])) {
-      if (c.term === 'Intercept' || c.t == null) continue;
+      if (c.term === 'Intercept' || c.isIntercept || c.t == null) continue;
       const ss = c.t ** 2 * r.MSE;
       terms.push({ term: c.term, ss, df: 1, ms: ss, f: r.MSE > 0 ? ss / r.MSE : 0, p: c.pval });
     }
@@ -396,6 +396,7 @@ export function agentResult(r, regType) {
   const finRow = (/** @type {any} */ o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'number' ? fin(v) : v]));
   return {
     type: /** @type {any} */ (r.multiX || regType === 'polynomial' ? 'polynomial' : regType),
+    scale: { y: r.yScale === 'ln' ? 'ln' : 'identity', x: r.xScale === 'ln' ? 'ln' : 'identity' },
     equation: r.equation ?? null,
     n: fin(r.n), R2: fin(r.R2), adjR2: fin(r.adjR2), R2pred: fin(r.R2pred), Se: fin(r.Se),
     Fstat: fin(r.Fstat), fPVal: fin(r.fPVal), dw: fin(r.dw),

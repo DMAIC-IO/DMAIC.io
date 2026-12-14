@@ -105,6 +105,14 @@ suite('worksheet: setCells', () => {
     assertDeepEqual(values(w, 1), [null, 4, 5]);
   });
 
+  test('schreibt nicht in den gespeicherten Stand, aus dem das Model geladen wurde', () => {
+    const saved = setup().m.toJSON();
+    const before = JSON.stringify(saved);
+    const m = WorksheetModel.fromJSON(saved);
+    m.setCells({ sheetId: 's1', columnId: 'a', startRow: 1, values: [7, 8, 9] });
+    assertEqual(JSON.stringify(saved), before);
+  });
+
   test('markTableChanged genau einmal', () => {
     const w = setup();
     const rev = w.m.$tableRev;

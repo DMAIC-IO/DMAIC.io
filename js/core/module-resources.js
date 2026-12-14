@@ -13,12 +13,23 @@
  *
  * Templates kommen per XHR mit `responseType = 'document'`: unter der CSP
  * (require-trusted-types-for 'script') werfen DOMParser und innerHTML.
+ *
+ * `prefetch()` warms all of this after boot, on idle, for every module: the
+ * template documents, the texts, the handbook of the active language and the
+ * references stay in memory, each stylesheet is loaded as a
+ * `<link media="not all">` that `prepare()` merely switches on. Without a
+ * service worker a module that is opened for the first time after the
+ * connection dropped therefore still opens, and its help panel still shows
+ * its handbook. `prefetchTexts(langs)` warms the module texts of the other
+ * languages last, so a language switch works offline too; a handbook not
+ * loaded in the new language is then stood in for by one already loaded.
  */
 
 import { nonReactive } from './non-reactive.js';
 import { withoutSchema } from './json-file.js';
 import { helpDefFromFile } from './module-help-files.js';
 import { resolveReferences } from './references-books.js';
+import { onIdle, warmEach } from './idle-warm.js';
 
 /**
  * @typedef {object} ModuleResourceEntry
@@ -77,12 +88,15 @@ export async function fetchJson(url) {
  * das Laden warten.
  * @param {string} url
  * @param {Document} [doc]
+ * @param {{ media?: string }} [opts]  media: e.g. 'not all' to load the sheet
+ *   without applying it (prefetch); removing the attribute applies it
  * @returns {Promise<HTMLLinkElement>}
  */
-export function loadStylesheet(url, doc = document) {
+export function loadStylesheet(url, doc = document, { media } = {}) {
   return new Promise((resolve, reject) => {
     const link = doc.createElement('link');
     link.rel = 'stylesheet';
+    if (media) link.media = media;
     link.href = url;
     link.onload = () => resolve(link);
     link.onerror = () => {
@@ -93,6 +107,10 @@ export function loadStylesheet(url, doc = document) {
   });
 }
 
+/** Media of a prefetched stylesheet: loaded and parsed, never applied. */
+const DORMANT_MEDIA = 'not all';
+
+/** Loads the templates, styles and resource files of converted modules from the hashed URLs in the build list `#module-resources`. */
 export class ModuleResources {
   /**
    * @param {object} opts
@@ -107,13 +125,19 @@ export class ModuleResources {
     this._doc = doc;
     this._fetchJson = loaders.fetchJson ?? fetchJson;
     this._fetchDocument = loaders.fetchDocument ?? fetchDocument;
-    this._loadStylesheet = loaders.loadStylesheet ?? ((url) => loadStylesheet(url, doc));
+    this._loadStylesheet = loaders.loadStylesheet ?? ((url, opts) => loadStylesheet(url, doc, opts));
     /** @type {Map<string, Promise<void>>} id → laufendes oder fertiges prepare */
     this._prepared = new Map();
     /** @type {Map<string, Promise<void>>} `${id}:${lang}` → UI-Texte */
     this._texts = new Map();
-    /** @type {Map<string, Promise<void>>} id → Stylesheet (nie doppelt anhängen) */
+    /** @type {Map<string, Promise<Document>>} id → loaded template file */
+    this._documents = new Map();
+    /** @type {Map<string, Promise<HTMLLinkElement|void>>} id → stylesheet link, dormant until applied (never appended twice) */
+    this._styleLinks = new Map();
+    /** @type {Map<string, Promise<void>>} id → applied stylesheet */
     this._styles = new Map();
+    /** Whether prefetch() ran: a language switch then warms every module's texts too. */
+    this._prefetching = false;
     /** @type {Map<string, Promise<object|null>>} `${id}:${lang}` → Hilfe */
     this._help = new Map();
     /** @type {Map<string, Promise<object[]>>} id → Referenzen */
@@ -172,7 +196,63 @@ export class ModuleResources {
    * @returns {Promise<void>}
    */
   async loadLanguage(lang) {
+    // The switch waits for the open modules only; the others (texts and
+    // handbook) are warmed in the background so they keep opening offline in
+    // the new language.
+    if (this._prefetching) {
+      void warmEach(Object.keys(this._manifest),
+        (id) => Promise.allSettled([this._uiTexts(id, lang), this.help(id, lang)]), 4);
+    }
     await Promise.all([...this._prepared.keys()].map((id) => this._uiTexts(id, lang)));
+  }
+
+  /**
+   * Warm template, stylesheet, texts and handbook of the active language and
+   * the references of every module on idle, so that a later `prepare()` and
+   * the help panel need no network. Failures are dropped (the consumer loads
+   * them again); once everything settled `data-module-resources-prefetched="1"`
+   * is set on <html>.
+   * @param {{ schedule?: (fn: () => void) => void, concurrency?: number }} [opts]
+   *   schedule: when to start (default: requestIdleCallback);
+   *   concurrency: modules in flight at once (default 4)
+   * @returns {Promise<void>}
+   */
+  prefetch({ schedule = onIdle, concurrency = 4 } = {}) {
+    this._prefetching = true;
+    return new Promise((resolve) => schedule(() => {
+      const lang = this._i18n.getLanguage();
+      warmEach(Object.keys(this._manifest), (id) => Promise.allSettled([
+        this._document(id),
+        this._styleLink(id),
+        this._uiTexts(id, lang),
+        this.help(id, lang),
+        this.references(id),
+      ]), concurrency).then(() => {
+        this._doc.documentElement.dataset.moduleResourcesPrefetched = '1';
+        resolve();
+      });
+    }));
+  }
+
+  /**
+   * Warm the texts (UI and context help) of every module in further
+   * languages on idle, without switching — so that a later language switch
+   * needs no network. Meant to run after everything else; failures are dropped
+   * (the switch loads them again). Once everything settled
+   * `data-module-texts-prefetched="1"` is set on <html>.
+   * @param {string[]} langs  e.g. every loaded language except the active one
+   * @param {{ schedule?: (fn: () => void) => void, concurrency?: number }} [opts]
+   *   as in prefetch()
+   * @returns {Promise<void>}
+   */
+  prefetchTexts(langs, { schedule = onIdle, concurrency = 4 } = {}) {
+    return new Promise((resolve) => schedule(() => {
+      const jobs = langs.flatMap((lang) => Object.keys(this._manifest).map((id) => [id, lang]));
+      warmEach(jobs, ([id, lang]) => this._uiTexts(id, lang), concurrency).then(() => {
+        this._doc.documentElement.dataset.moduleTextsPrefetched = '1';
+        resolve();
+      });
+    }));
   }
 
   /**
@@ -188,7 +268,9 @@ export class ModuleResources {
   /**
    * Das Handbuch eines Moduls in einer Sprache (Hilfe-Panel, module.describe).
    * Fehlt deren Datei, gilt die englische, dann die deutsche — dieselbe
-   * Reihenfolge wie in `renderModuleHelp`.
+   * Reihenfolge wie in `renderModuleHelp`. Fails the load (offline, after a
+   * language switch), a handbook of the module already loaded in another
+   * language stands in; `renderModuleHelp` falls back to its sections.
    * @param {string} id
    * @param {string} lang
    * @returns {Promise<object|null>} `{ moduleId, sections: { <sec>: { [lang]: { title, blocks } } } }`, ohne Datei null
@@ -196,9 +278,14 @@ export class ModuleResources {
   help(id, lang) {
     const found = [lang, 'en', 'de'].find((l) => this.url(id, `i18n/help.${l}.json`));
     if (!found) return Promise.resolve(null);
-    return this._once(this._help, `${id}:${found}`,
+    const pending = this._once(this._help, `${id}:${found}`,
       () => this._fetchJson(this.url(id, `i18n/help.${found}.json`))
         .then((file) => helpDefFromFile(id, found, withoutSchema(file))));
+    return pending.catch((err) => {
+      const standIn = [...this._help.entries()].find(([key]) => key.startsWith(`${id}:`))?.[1];
+      if (!standIn) throw err;
+      return standIn;
+    });
   }
 
   /**
@@ -231,9 +318,20 @@ export class ModuleResources {
     return pending;
   }
 
+  /**
+   * The module's template file, loaded once.
+   * @param {string} id
+   * @returns {Promise<Document>}
+   */
+  _document(id) {
+    return this._once(this._documents, id, () => this._fetchDocument(this._manifest[id].templates));
+  }
+
   /** @param {string} id */
   async _templates(id) {
-    const loaded = await this._fetchDocument(this._manifest[id].templates);
+    // adoptNode moves the templates out of the cached document; a second run
+    // (after a failed prepare) finds them in this._doc and skips them.
+    const loaded = await this._document(id);
     for (const tpl of loaded.querySelectorAll('template[data-tpl]')) {
       const key = tpl.getAttribute('data-tpl');
       if (this._doc.querySelector(`template[data-tpl="${CSS.escape(key)}"]`)) continue;
@@ -241,11 +339,28 @@ export class ModuleResources {
     }
   }
 
-  /** @param {string} id */
-  _style(id) {
+  /**
+   * The module's stylesheet, appended once and dormant (media 'not all').
+   * @param {string} id
+   * @returns {Promise<HTMLLinkElement|void>}
+   */
+  _styleLink(id) {
     const url = this._manifest[id].style;
     if (!url) return Promise.resolve();
-    return this._once(this._styles, id, () => Promise.resolve(this._loadStylesheet(url)).then(() => {}));
+    return this._once(this._styleLinks, id,
+      () => Promise.resolve(this._loadStylesheet(url, { media: DORMANT_MEDIA })));
+  }
+
+  /**
+   * Apply the module's stylesheet: switch the dormant link on — no new request.
+   * @param {string} id
+   * @returns {Promise<void>}
+   */
+  _style(id) {
+    if (!this._manifest[id].style) return Promise.resolve();
+    return this._once(this._styles, id, () => this._styleLink(id).then((link) => {
+      link?.removeAttribute?.('media');
+    }));
   }
 
   /**

@@ -378,8 +378,9 @@ export function chartConfig(values, analysis, shown, colName, t) {
   const outliers = [];
   values.forEach((v, i) => (flagged.has(i) ? outliers : inliers).push(v));
   const method = shown === 'all' ? t('chartMethodAll') : methodLabel(shown, t);
-  const groups = [{ name: t('groupInliers'), values: inliers }];
-  if (outliers.length > 0) groups.push({ name: `${t('groupOutliers')} — ${method}`, values: outliers });
+  // Role keys: the outlier group's name holds the method, its settings must not depend on it.
+  const groups = [{ key: 'inliers', name: t('groupInliers'), values: inliers }];
+  if (outliers.length > 0) groups.push({ key: 'outliers', name: `${t('groupOutliers')} — ${method}`, values: outliers });
   return {
     title: t('chartTitle', { col: colName, method }),
     xLabel: '',

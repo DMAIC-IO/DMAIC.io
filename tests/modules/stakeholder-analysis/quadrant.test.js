@@ -7,7 +7,7 @@
 import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
 import {
   SUPPORT_VALUES, CATEGORY_VALUES, QUAD_ORDER, quadrantOf, quadrantCounts, supportCounts,
-  isKeyCritic, criticalCritics, byQuadrant,
+  isKeyCritic, criticalCritics, keyCriticIds, byQuadrant,
 } from '../../../js/modules/stakeholder-analysis/domain/quadrant.js';
 import { State } from '../../../js/modules/stakeholder-analysis/domain/model.js';
 
@@ -51,6 +51,14 @@ suite('stakeholder-analysis quadrant — Zählungen und Kritiker', () => {
     const crit = criticalCritics(list);
     assertEqual(crit.length, 1);
     assertEqual(crit[0], list[0]);
+  });
+  test('keyCriticIds: the ids of the key critics, in list order', () => {
+    const list = [
+      { id: 'a', ...sh(5, 5, 'critic') }, { id: 'b', ...sh(5, 5, 'supporter') },
+      { id: 'c', ...sh(2, 5, 'critic') }, { id: 'd', ...sh(4, 4, 'critic') },
+    ];
+    assertDeepEqual(keyCriticIds(list), ['a', 'd']);
+    assertDeepEqual(keyCriticIds([]), []);
   });
 });
 

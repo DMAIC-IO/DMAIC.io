@@ -6,6 +6,9 @@
  */
 
 import correlation from '../lessons/correlation.js';
+import regression from '../lessons/regression.js';
+import regressionFit from '../lessons/regression-fit.js';
+import regressionAnova from '../lessons/regression-anova.js';
 
 export default {
   id: 'relationships',
@@ -30,12 +33,21 @@ export default {
       de: { title: 'Die Regressionsgerade: kleinste Quadrate', summary: 'Welche Gerade am besten durch die Punktwolke passt – und warum.' },
       en: { title: 'The regression line: least squares', summary: 'Which line fits the scatter best – and why.' },
       prerequisites: ['correlation'],
+      content: regression,
     },
     {
       id: 'regression-fit',
       de: { title: 'Wie gut ist die Gerade? R² und Residuen', summary: 'Was die Gerade erklärt und was übrig bleibt.' },
       en: { title: 'How good is the line? R² and residuals', summary: 'What the line explains and what is left over.' },
       prerequisites: ['regression'],
+      content: regressionFit,
+    },
+    {
+      id: 'regression-anova',
+      de: { title: 'Die Varianztabelle der Regression', summary: 'Woher DF, MS, F und p in der Regressionsausgabe kommen.' },
+      en: { title: 'The regression ANOVA table', summary: 'Where DF, MS, F and p in the regression output come from.' },
+      prerequisites: ['regression-fit'],
+      content: regressionAnova,
     },
   ],
 };

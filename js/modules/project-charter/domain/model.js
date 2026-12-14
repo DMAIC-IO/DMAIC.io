@@ -83,6 +83,7 @@ const nodeBorderWidth = (v) => (v && v !== 1 ? v : 0);
 /** @param {string[]} ids @returns {boolean} */
 const distinct = (ids) => new Set(ids).size === ids.length;
 
+/** Persisted state of the project charter: problem statement, goals, org chart nodes and the org chart style. */
 export class State extends defineModel({
   version: '1.0',
   migrations: { '0→1.0': from0 },

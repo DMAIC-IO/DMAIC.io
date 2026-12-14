@@ -81,18 +81,23 @@ suite('doe-advisor Migration 1.0→1.1', () => {
 });
 
 suite('doe-advisor Migration über das Model', () => {
-  test('Golden v0.3.0 (einzeln und alle Projekte): frischer Berater auf dem gespeicherten Reiter', async () => {
+  test('Golden v0.3.0 (einzeln und alle Projekte): Berater und Reiter bleiben, result entfällt', async () => {
     const found = [
       ...states(await fetchJSON(new URL('v0.3.0_single_project.json', FIXTURES))),
       ...states(await fetchJSON(new URL('v0.3.0_all_projects.json', FIXTURES))),
     ];
     assertEqual(found.length, 2);
-    for (const s of found) {
+    const want = [
+      { currentStep: 'result:full', answers: { phase: 'improve', goal: 'interactions', factorCount: 'few', factorLevels: 'two' }, history: ['phase', 'goal', 'factor-count', 'factor-levels'] },
+      { currentStep: 'factor-count', answers: { phase: 'improve', goal: 'interactions' }, history: ['phase', 'goal'] },
+    ];
+    found.forEach((s, i) => {
       const { state, fields } = load(s);
-      assertEqual(s.tab, 'wizard');
-      assertDeepEqual(state, { ...SCHEMA, ...FRESH, tab: 'wizard' });
+      assertEqual(s._schema, undefined);
+      assertEqual(s.result, i === 0 ? 'result:full' : null);
+      assertDeepEqual(state, { ...SCHEMA, ...want[i], tab: 'wizard' });
       assertDeepEqual(fields, []);
-    }
+    });
   });
   test('Altprojekt (Task 0): beide Instanzen ohne Reparatur, Inhalt unverändert', () => {
     const a = { ...V10, tab: 'wizard', currentStep: 'corners', answers: { phase: 'improve', goal: 'optimization', limits: 'hard' }, history: ['phase', 'goal', 'limits'] };

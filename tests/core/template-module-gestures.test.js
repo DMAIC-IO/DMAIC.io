@@ -17,7 +17,7 @@ const Counter = defineModel({
 });
 
 const ID = 'gesture-test';
-const TPL_KEY = `js/modules/${ID}/${ID}.html`;
+const TPL_KEY = `js/modules/${ID}/resources/view.html`;
 
 const stepRight = defineGesture({
   kind: 'move',
@@ -40,7 +40,7 @@ function ensureTemplate() {
 
 function makeModule(gestures = [stepRight]) {
   return createModule({
-    config: { id: ID, engine: 'alpine', phase: 'define', templateUrl: new URL(TPL_KEY, document.baseURI).href },
+    descriptor: { id: ID, phase: 'define' },
     Model: Counter,
     gestures,
     data: () => ({ previewed: null }),
@@ -154,14 +154,6 @@ suite('createModule mit gestures', () => {
     // Der Neuaufbau übernimmt den gesetzten Stand (x = 2); die Geste zählt eins weiter.
     assertEqual(executed(events).length, 1);
     assertEqual(container.querySelector('.gt-x').textContent, '3');
-  });
-
-  test('gestures verlangen die Alpine-Engine', () => {
-    assertThrows(() => createModule({
-      config: { id: 'gesture-plain', phase: 'define' },
-      Model: Counter,
-      gestures: [stepRight],
-    }), /createModule gesture-plain: gestures require the Alpine engine/);
   });
 
   test('gestures nimmt nur defineGesture-Ergebnisse', () => {

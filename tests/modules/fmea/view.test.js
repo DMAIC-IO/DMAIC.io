@@ -303,6 +303,7 @@ suite('fmea: Viewmodel im Browser', () => {
     assertEqual(vm.state.burndownOpen, true);
     const cfg = vm.burndownChart;
     assertDeepEqual(cfg.series.map((s) => s.name), [tr('burndownPlan'), tr('burndownActual')]);
+    assertDeepEqual(cfg.series.map((s) => s.key), ['plan', 'actual']);
     assertEqual(cfg.xDateFormat, 'short');
     h.dialogs[0].handle.close();
     await settle();

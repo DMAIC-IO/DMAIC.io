@@ -7,7 +7,7 @@
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import {
   VALID_TYPES, COLOR_KEYS, DEFAULT_COLORS, BORDER_WIDTHS, isColor, onBorderStep, nearestBorderStep,
-  findVoc, findNeed, findDriver, allIds, effectiveActiveId, totalReqs, exportRows,
+  findVoc, findNeed, findDriver, allIds, effectiveActiveId, totalReqs, treeCounts, exportRows,
 } from '../../../js/modules/voc-ctx-tree/domain/tree.js';
 import { State } from '../../../js/modules/voc-ctx-tree/domain/model.js';
 
@@ -78,6 +78,11 @@ suite('voc-ctx-tree tree — Suche und ids', () => {
     assertEqual(effectiveActiveId(TREE, 'x'), 'v1');
     assertEqual(effectiveActiveId(TREE, null), 'v1');
     assertEqual(effectiveActiveId([], 'v1'), null);
+  });
+  test('treeCounts: voices, needs, drivers per type and requirements over the whole tree', () => {
+    const tree = [...TREE, voc('v3', 'Preis', '', [need('n3', 'Günstig', [drv('d2', 'Kosten', 'ctc'), drv('d3', 'Termin', 'ctd', [req('r3', 'x')])])])];
+    assertDeepEqual(treeCounts(tree), { vocs: 3, needs: 3, drivers: 3, ctq: 1, ctd: 1, ctc: 1, requirements: 3 });
+    assertDeepEqual(treeCounts([]), { vocs: 0, needs: 0, drivers: 0, ctq: 0, ctd: 0, ctc: 0, requirements: 0 });
   });
   test('totalReqs zählt alle Anforderungen einer Stimme', () => {
     assertEqual(totalReqs(TREE[0]), 2);

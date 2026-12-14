@@ -161,3 +161,19 @@ suite('MSA Typ 4 present — Tabellenexport', () => {
     assertEqual(tableDescriptor(null, t), null);
   });
 });
+
+suite('MSA Typ 4 present — role keys', () => {
+  test('every chart keys its series and lines by role', () => {
+    const lin = /** @type {any} */ (linearityChart(INPUTS, bandPoints(RUN, INPUTS), t));
+    assertDeepEqual(lin.series.map((/** @type {any} */ s) => s.key), ['values', 'fit']);
+    assertDeepEqual(lin.moduleRefLines.map((/** @type {any} */ l) => l.key), ['l:zero']);
+    const pct = /** @type {any} */ (pctBiasChart(R, t));
+    assertDeepEqual(pct.series.map((/** @type {any} */ s) => s.key), ['values']);
+    assertDeepEqual(pct.moduleRefLines.map((/** @type {any} */ l) => l.key), ['l:zero', 'l:plus-5', 'l:minus-5']);
+    const per = /** @type {any} */ (perRefChart(R, INPUTS, t));
+    assertDeepEqual(per.series.map((/** @type {any} */ s) => s.key), ['values', 'mean']);
+    const res = /** @type {any} */ (residualChart(R, INPUTS, t));
+    assertDeepEqual(res.series.map((/** @type {any} */ s) => s.key), ['residuals']);
+    assertDeepEqual(res.moduleRefLines.map((/** @type {any} */ l) => l.key), ['l:zero']);
+  });
+});

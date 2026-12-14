@@ -2,7 +2,7 @@ import { suite, test, assertEqual, assertTrue } from '../test-utils.js';
 import {
   linkedAlpha, linkedBeta, clampConfPower, clampRisk, clampMinutes,
   groupShortcuts, DEFAULT_CHART_COLORS, STAT_DEFAULTS, SHORTCUT_GROUP_ORDER, FONT_SLIDERS,
-  buildActionUrlGroups, copyToClipboardFallback, statsSettingsData,
+  buildActionUrlGroups, copyToClipboardFallback, statsSettingsData, themeSettingsData,
 } from '../../js/pages/settings/settings.js';
 import { CYCLES } from '../../js/core/cycles/cycles.js';
 
@@ -187,5 +187,40 @@ suite('settings stats — settings:changed mit den Schlüsseln confidenceLevel u
       ['settings:changed', { key: 'confidenceLevel', value: 95 }],
       ['settings:changed', { key: 'power', value: 80 }],
     ]));
+  });
+});
+
+suite('settings — theme choice', () => {
+  /** A fake ThemeManager recording the calls. */
+  const fakeManager = (preference) => {
+    const calls = [];
+    return {
+      calls,
+      getPreference: () => preference,
+      setTheme: (theme) => calls.push(['setTheme', theme]),
+      followSystem: () => calls.push(['followSystem']),
+    };
+  };
+
+  test('starts with the stored choice and marks its button', () => {
+    const data = themeSettingsData({ themeManager: fakeManager('system') });
+    assertEqual(data.currentTheme, 'system');
+    assertEqual(data.themeClass('system'), 'settings-theme-btn settings-theme-btn--active');
+    assertEqual(data.themeClass('light'), 'settings-theme-btn');
+  });
+
+  test('System follows the system theme, Light and Dark pin a theme', () => {
+    const themeManager = fakeManager('light');
+    const data = themeSettingsData({ themeManager });
+    data.setTheme('system');
+    assertEqual(data.currentTheme, 'system');
+    data.setTheme('dark');
+    assertEqual(data.currentTheme, 'dark');
+    assertEqual(JSON.stringify(themeManager.calls), JSON.stringify([['followSystem'], ['setTheme', 'dark']]));
+  });
+
+  test('offers exactly Light, Dark and System', () => {
+    assertTrue(JSON.stringify(themeSettingsData({ themeManager: fakeManager('light') }).themeChoices)
+      === JSON.stringify(['light', 'dark', 'system']));
   });
 });

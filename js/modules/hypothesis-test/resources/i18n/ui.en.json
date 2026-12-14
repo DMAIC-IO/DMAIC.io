@@ -192,6 +192,10 @@
   "equivPassedGreater": "Difference shown to be greater than {lo} (p = {p})",
   "equivPassedLess": "Difference shown to be less than {hi} (p = {p})",
   "equivFailed": "Equivalence not demonstrated — the confidence interval reaches over {bounds}",
+  "equivFailedGreater": "Not demonstrated that the difference is larger than {lo} (p = {p})",
+  "equivFailedLess": "Not demonstrated that the difference is smaller than {hi} (p = {p})",
+  "equivDecisionGreaterNotShown": "D > L not shown",
+  "equivDecisionLessNotShown": "D < U not shown",
   "equivFailedPlain": "Equivalence not demonstrated (p = {p})",
   "equivCrossLower": "the lower bound {value}",
   "equivCrossUpper": "the upper bound {value}",
@@ -233,7 +237,6 @@
   "tipEquivBounds": "The equivalence bounds L and U as differences, in the unit of the measurements",
   "invariants": {
     "pairedMeansOnly": "Paired samples are only available for comparing means.",
-    "equivalenceNoK": "The equivalence test compares at most two samples; it is not available for k groups.",
-    "equivBoundsOrdered": "The lower equivalence bound must be smaller than the upper bound."
+    "equivalenceNoK": "The equivalence test compares at most two samples; it is not available for k groups."
   }
 }

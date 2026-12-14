@@ -2,7 +2,7 @@
  * Tests for core/model.js — Feldart table().
  */
 import { suite, test, assertEqual, assertDeepEqual, assertThrows, assertTrue } from '../test-utils.js';
-import { defineModel, list, object, text, number, command, table, describeType, setFields, markTableChanged, replaceFields, checkInvariantsAfter, cell, unchecked, fromAttr } from '../../js/core/model.js';
+import { defineModel, list, object, text, number, command, table, describeType, setFields, markTableChanged, replaceFields, checkInvariantsAfter, cell, unchecked, fromAttr, tableCellCount } from '../../js/core/model.js';
 import { TableData } from '../../js/core/table-data.js';
 
 const M = defineModel({ fields: { sheets: list(object({ id: text(), data: table() })) } });
@@ -23,6 +23,23 @@ suite('table()', () => {
     const m = M.fromJSON(withTable({ rowCount: 2, columns: [[1, 'x']] }));
     assertTrue(m.sheets[0].data instanceof TableData);
     assertDeepEqual(m.sheets[0].data.columns, [[1, 'x']]);
+  });
+
+  test('fromJSON übernimmt die Spaltenarrays nicht: das Model schreibt nicht in den geladenen Stand', () => {
+    const json = withTable({ rowCount: 2, columns: [[1, 2]] });
+    const m = M.fromJSON(json);
+    assertTrue(m.sheets[0].data.columns !== json.sheets[0].data.columns);
+    assertTrue(m.sheets[0].data.columns[0] !== json.sheets[0].data.columns[0]);
+    m.sheets[0].data.columns[0][0] = 9;
+    m.sheets[0].data.columns.push([3, 4]);
+    assertDeepEqual(json.sheets[0].data.columns, [[1, 2]]);
+  });
+
+  test('eine TableData als Wert bleibt dieselbe Instanz mit denselben Arrays', () => {
+    const t = new TableData(1, [[1]]);
+    const D = defineModel({ fields: { t: table() } });
+    const d = D.fromJSON({ t });
+    assertTrue(d.t === t);
   });
 
   test('ungültige Zelle wirft mit Spalte und Zeile', () => {
@@ -171,5 +188,16 @@ suite('cell() und unchecked()', () => {
     assertThrows(() => defineModel({ fields: { l: list(object({ u: unchecked() })) } }), /unchecked.*only.*command param/);
     assertThrows(() => defineModel({ fields: {}, view: { u: unchecked() } }), /unchecked.*only.*command param/);
     assertThrows(() => fromAttr(unchecked(), 'x'), /fromAttr: unchecked/);
+  });
+});
+
+suite('tableCellCount', () => {
+  test('sums rows × columns of every table in the model', () => {
+    const m = M.fromJSON({ sheets: [
+      { id: 'a', data: { rowCount: 3, columns: [[1, 2, 3], [4, 5, 6]] } },
+      { id: 'b', data: { rowCount: 4, columns: [[1, 2, 3, 4]] } },
+    ] });
+    assertEqual(tableCellCount(m), 10);
+    assertEqual(tableCellCount({ x: 1, y: [null, 'a'] }), 0);
   });
 });

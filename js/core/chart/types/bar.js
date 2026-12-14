@@ -121,6 +121,7 @@ export function numericCategoryPositions(categories) {
   return new Set(out).size === out.length ? out : null;
 }
 
+/** Bar chart: vertical bars per category, grouped side by side or stacked. */
 export default class BarChart extends ChartBase {
   /**
    * @param {HTMLElement} container
@@ -427,6 +428,8 @@ export default class BarChart extends ChartBase {
         type: 'rect',
         color: g.color || chartColors[i % chartColors.length] || `var(--color-chart-${i + 1})`,
         label: g.name || `Group ${i + 1}`,
+        // A stable group key (row id, `rowId|level` or a role) keeps legend place and eye.
+        ...(g.key != null && { key: `s:${g.key}` }),
       }));
   }
 

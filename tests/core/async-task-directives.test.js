@@ -10,7 +10,7 @@ import { registerAsyncTaskDirectives } from '../../js/core/async-task-directives
 
 const Doc = defineModel({ fields: { a: number({ default: 1 }) } });
 const ID = 'task-dir';
-const TPL_KEY = `js/modules/${ID}/${ID}.html`;
+const TPL_KEY = `js/modules/${ID}/resources/view.html`;
 const flush = () => new Promise((r) => setTimeout(r, 0));
 const i18n = { t: (k, p) => (p ? `${k}:${JSON.stringify(p)}` : k), tf: () => (k) => k, getLanguage: () => 'de' };
 const control = { gate: null, report: null, fail: false };
@@ -36,7 +36,7 @@ async function mount() {
   ensure();
   const notified = [];
   const mod = createModule({
-    config: { id: ID, engine: 'alpine', phase: 'define', templateUrl: new URL(TPL_KEY, document.baseURI).href },
+    descriptor: { id: ID, phase: 'define' },
     Model: Doc,
     asyncTasks: {
       calc: asyncTask({

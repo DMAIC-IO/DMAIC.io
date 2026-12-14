@@ -1,0 +1,58 @@
+{
+  "$schema": "../../../../../schemas/module-help.schema.json",
+  "sections": {
+    "methodology": {
+      "title": "Lenkungsplan und Reaktionsplan",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "Der Lenkungsplan (Control Plan nach AIAG) hält in der Control-Phase fest, wie der verbesserte Prozess im Griff bleibt: welche Merkmale überwacht werden, womit, wie oft und von wem — und was bei einem Signal zu tun ist."
+        },
+        {
+          "type": "definition",
+          "term": "Merkmal und Art",
+          "content": "Eine Zeile je überwachtem Merkmal. KPIV sind Eingangsgrößen des Prozesses (Temperatur, Vorschub), KPOV Ausgangsgrößen am Produkt (Maß, Gewicht)."
+        },
+        {
+          "type": "definition",
+          "term": "Besonderes Merkmal",
+          "content": "CC (kritisch: Sicherheit, Gesetz) und SC (signifikant: Funktion, Passung) übernehmen die Kennzeichnung aus der FMEA."
+        },
+        {
+          "type": "definition",
+          "term": "Spezifikation",
+          "content": "Untere Grenze, Sollwert und obere Grenze; jede darf leer bleiben, gesetzte Werte steigen nicht ab."
+        },
+        {
+          "type": "definition",
+          "term": "Prüfmethode, Stichprobe, Häufigkeit",
+          "content": "Womit gemessen wird, wie viele Teile und wie oft — die Grundlage, auf der die Regelkarte entsteht."
+        },
+        {
+          "type": "definition",
+          "term": "Reaktionsplan (OCAP)",
+          "content": "Die Schritte bei einem Signal in fester Reihenfolge, je Schritt mit Verantwortlichem: anhalten, sperren, Ursache suchen, korrigieren, quittieren."
+        },
+        {
+          "type": "definition",
+          "term": "Aus FMEA übernehmen",
+          "content": "Legt für jedes Risiko mit besonderem Merkmal (CC/SC) einer FMEA eine Zeile an und verknüpft sie mit dem Risiko; bereits verknüpfte Risiken werden übersprungen. Die Zeile zeigt Prozessschritt, Fehlerart und Ursache des Risikos; ist das Risiko oder die FMEA gelöscht, steht dort „nicht mehr vorhanden“."
+        }
+      ]
+    },
+    "example": {
+      "title": "Beispiel",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Mit „+ Merkmal hinzufügen“ eine Zeile anlegen und das Merkmal benennen.",
+            "Art, besonderes Merkmal und Spezifikation wählen bzw. eintragen.",
+            "Prüfmethode, Stichprobe, Häufigkeit und Verantwortliche ausfüllen.",
+            "Unter „Reaktionsplan“ mit „+ Schritt“ die Schritte bei einem Signal anlegen und mit den Pfeilen ordnen."
+          ]
+        }
+      ]
+    }
+  }
+}

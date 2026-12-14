@@ -11,6 +11,7 @@ import { DEFAULT_COLORS, allIds } from '../../../js/modules/voc-ctx-tree/domain/
 import { setModelName, confirmOf, currentOf } from '../../../js/core/model.js';
 import { loadModel } from '../../../js/core/initial-model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
+import { treeCounts } from '../../../js/modules/voc-ctx-tree/domain/tree.js';
 import { schemaAgentEntry, readSchemaModel } from '../../../js/core/agent/agent-schema.js';
 
 setModelName(State, 'voc-ctx-tree');
@@ -56,7 +57,7 @@ function repaired(j) {
 }
 
 suite('voc-ctx-tree Model — Schema und Vorgaben', () => {
-  test('zwei Felder, ein Ansichtsfeld, vierzehn Kommandos, vier Invarianten, keine Ableitung', () => {
+  test('zwei Felder, ein Ansichtsfeld, vierzehn Kommandos, vier Invarianten, eine Ableitung', () => {
     assertDeepEqual(Object.keys(State.schema.fields), ['vocs', 'styles']);
     assertDeepEqual(Object.keys(State.schema.view), ['activeVocId']);
     assertDeepEqual(Object.keys(State.schema.commands), [
@@ -66,7 +67,7 @@ suite('voc-ctx-tree Model — Schema und Vorgaben', () => {
     assertDeepEqual(Object.keys(State.schema.invariants), ['uniqueIds', 'validColors', 'borderWidthStep', 'knownActiveVoc']);
     for (const inv of Object.values(State.schema.invariants)) assertEqual(typeof inv.repair, 'function');
     assertDeepEqual([...State.schema.invariants.knownActiveVoc.fields], ['activeVocId']);
-    assertDeepEqual(Object.keys(State.schema.derived ?? {}), []);
+    assertDeepEqual(Object.keys(State.schema.derived ?? {}), ['treeCounts']);
   });
   test('Baum: vier Ebenen inline, Massenfeld, nicht per instance.set', () => {
     const f = State.schema.fields.vocs;
@@ -348,6 +349,15 @@ suite('voc-ctx-tree Model — Lesefläche und Katalog', () => {
   test('read() ohne Option: vocs nur als Umfang', () => {
     const out = read(stored());
     assertTrue(!Array.isArray(out.vocs), json(out.vocs));
+  });
+  test('read(): treeCounts is derived, counted from the tree and not stored', () => {
+    const m = stored();
+    assertEqual(entryOf.fields.treeCounts.derived, true);
+    assertDeepEqual(read(m).treeCounts, treeCounts(VOCS));
+    const before = read(m).treeCounts.vocs;
+    m.addVoc({ text: 'Neu' });
+    assertEqual(read(m).treeCounts.vocs, before + 1);
+    assertTrue(!Object.hasOwn(JSON.parse(JSON.stringify(m.toJSON())), 'treeCounts'));
   });
   test('Katalog: read und die Kommandos ohne setActiveVoc; settable nur styles', () => {
     assertDeepEqual(Object.keys(entryOf.actions), [

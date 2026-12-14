@@ -172,7 +172,7 @@ export default {
           { type: 'paragraph', content: 'Das klassische Beispiel: Wo viele Störche brüten, werden viele Kinder geboren. Robert Matthews hat das im Jahr 2000 für 17 europäische Länder nachgerechnet – Zahl der Storchenpaare gegen Zahl der Geburten im Jahr. Er fand $r \\approx 0{,}62$, einen deutlichen Zusammenhang. Bringt also doch der Storch die Kinder?' },
           { type: 'paragraph', content: 'Die Auflösung ist eine dritte Größe: die Fläche des Landes. Ein großes Land wie Polen oder die Türkei bietet mehr Platz für Storchennester und hat zugleich mehr Einwohner – also mehr Geburten. Ein kleines Land wie die Niederlande hat von beidem weniger. Die Fläche schiebt beide Zahlen in dieselbe Richtung; zwischen Storch und Kind besteht keine Verbindung.' },
           { type: 'paragraph', content: 'Das Muster ist dasselbe wie bei Körper- und Schuhgröße: zwei Größen, eine gemeinsame Ursache im Hintergrund. Vergleicht man Störche und Geburten je Quadratkilometer statt als Gesamtzahl, ist die Fläche herausgerechnet – erst dann kann man fragen, ob noch ein Zusammenhang übrig bleibt.' },
-          { type: 'note', content: 'Ausblick: Wie groß ist jemand mit Schuhgröße 44 vermutlich? $r$ sagt nur, wie gut eine Gerade passt, nicht welche. Die passende Gerade sucht die nächste Lektion.' },
+          { type: 'note', content: 'Ausblick: Welche Schuhgröße hat jemand mit 185 cm vermutlich? $r$ sagt nur, wie gut eine Gerade passt, nicht welche. Die passende Gerade sucht die nächste Lektion.' },
         ],
       },
       {
@@ -336,7 +336,7 @@ export default {
           { type: 'paragraph', content: 'The classic example: where many storks breed, many children are born. Robert Matthews checked this in 2000 for 17 European countries – number of stork pairs against number of births per year. He found $r \\approx 0.62$, a clear relation. So does the stork bring the babies after all?' },
           { type: 'paragraph', content: 'The answer is a third quantity: the area of the country. A large country such as Poland or Turkey offers more room for stork nests and also has more inhabitants – hence more births. A small country such as the Netherlands has less of both. Area pushes both numbers in the same direction; there is no link between stork and child.' },
           { type: 'paragraph', content: 'The pattern is the same as with height and shoe size: two quantities, one common cause in the background. Comparing storks and births per square kilometre instead of as totals takes the area out – only then can one ask whether any relation is left.' },
-          { type: 'note', content: 'Outlook: how tall is someone with shoe size 44 likely to be? $r$ only says how well a straight line fits, not which one. The next lesson looks for that line.' },
+          { type: 'note', content: 'Outlook: what shoe size is someone of 185 cm likely to have? $r$ only says how well a straight line fits, not which one. The next lesson looks for that line.' },
         ],
       },
       {

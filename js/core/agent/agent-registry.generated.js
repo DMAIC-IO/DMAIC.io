@@ -357,6 +357,99 @@ export const AGENT_REGISTRY = {
             "help": ""
           }
         }
+      },
+      "removeAnnotation": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeAnnotation",
+        "keysHelp": "actions.removeAnnotation.params",
+        "keys": {
+          "index": {
+            "type": "number",
+            "help": ""
+          }
+        }
+      },
+      "annotate": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "annotate",
+        "keysHelp": "actions.annotate.params",
+        "keys": {
+          "index": {
+            "type": "number",
+            "help": ""
+          },
+          "comment": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "date": {
+            "type": "string",
+            "help": "",
+            "optional": true,
+            "rules": [
+              "date"
+            ]
+          },
+          "user": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
+      "setAnnotation": {
+        "target": "viewmodel",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setAnnotation",
+        "keysHelp": "actions.setAnnotation.params",
+        "keys": {
+          "index": {
+            "type": "unknown",
+            "help": ""
+          },
+          "comment": {
+            "type": "unknown",
+            "help": ""
+          },
+          "date": {
+            "type": "unknown",
+            "help": ""
+          },
+          "user": {
+            "type": "unknown",
+            "help": ""
+          }
+        }
       }
     },
     "fields": {
@@ -403,6 +496,21 @@ export const AGENT_REGISTRY = {
           "unique",
           "sorted"
         ]
+      },
+      "annotations": {
+        "type": "Record<string, { comment: string, excluded: boolean, date: string, user: string }>",
+        "help": "",
+        "bulk": false
+      },
+      "annotationPair": {
+        "type": "{ defectsRef: { instanceId: string, sheetId?: string, columnId: string }|null, sizeRef: { instanceId: string, sheetId?: string, columnId: string }|null }|null",
+        "help": "",
+        "bulk": false
+      },
+      "pairAnnotations": {
+        "type": "Array<{ defectsRef: { instanceId: string, sheetId?: string, columnId: string }|null, sizeRef: { instanceId: string, sheetId?: string, columnId: string }|null, annotations: Record<string, { comment: string, excluded: boolean, date: string, user: string }> }>",
+        "help": "",
+        "bulk": false
       },
       "analysis": {
         "type": "object|null",
@@ -533,6 +641,12 @@ export const AGENT_REGISTRY = {
             "help": "violates a rule"
           }
         }
+      },
+      "signalLog": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "activeColumnSlots": {
         "type": "object|null",
@@ -1084,12 +1198,17 @@ export const AGENT_REGISTRY = {
     },
     "fields": {
       "datasets": {
-        "type": "Array<{ x: { instanceId: string, sheetId?: string, columnId: string }|null, y: { instanceId: string, sheetId?: string, columnId: string }|null, g: { instanceId: string, sheetId?: string, columnId: string }|null }>",
+        "type": "Array<{ x: { instanceId: string, sheetId?: string, columnId: string }|null, y: { instanceId: string, sheetId?: string, columnId: string }|null, g: { instanceId: string, sheetId?: string, columnId: string }|null, id?: string }>",
         "help": "",
         "bulk": false,
         "rules": [
           "datasets"
         ],
+        "rowId": {
+          "type": "string",
+          "optional": true,
+          "note": "set by the app; omit when adding rows; keep id on existing rows when rewriting the list"
+        },
         "slots": {
           "x": [
             "columnRef",
@@ -1193,13 +1312,18 @@ export const AGENT_REGISTRY = {
     },
     "fields": {
       "datasets": {
-        "type": "Array<{ value: { instanceId: string, sheetId?: string, columnId: string }|null, group: { instanceId: string, sheetId?: string, columnId: string }|null }>",
+        "type": "Array<{ value: { instanceId: string, sheetId?: string, columnId: string }|null, group: { instanceId: string, sheetId?: string, columnId: string }|null, id?: string }>",
         "help": "",
         "bulk": false,
         "rules": [
           "datasets",
           "multi"
         ],
+        "rowId": {
+          "type": "string",
+          "optional": true,
+          "note": "set by the app; omit when adding rows; keep id on existing rows when rewriting the list"
+        },
         "slots": {
           "value": [
             "columnRef",
@@ -2236,12 +2360,17 @@ export const AGENT_REGISTRY = {
         "bulk": false
       },
       "datasets": {
-        "type": "Array<{ x: { instanceId: string, sheetId?: string, columnId: string }|null, y: { instanceId: string, sheetId?: string, columnId: string }|null, z: { instanceId: string, sheetId?: string, columnId: string }|null }>",
+        "type": "Array<{ x: { instanceId: string, sheetId?: string, columnId: string }|null, y: { instanceId: string, sheetId?: string, columnId: string }|null, z: { instanceId: string, sheetId?: string, columnId: string }|null, id?: string }>",
         "help": "",
         "bulk": false,
         "rules": [
           "datasets"
         ],
+        "rowId": {
+          "type": "string",
+          "optional": true,
+          "note": "set by the app; omit when adding rows; keep id on existing rows when rewriting the list"
+        },
         "slots": {
           "x": [
             "columnRef",
@@ -2451,6 +2580,50 @@ export const AGENT_REGISTRY = {
           }
         }
       },
+      "annotate": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "annotate",
+        "keysHelp": "actions.annotate.params",
+        "keys": {
+          "index": {
+            "type": "number",
+            "help": ""
+          },
+          "comment": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "excluded": {
+            "type": "boolean",
+            "help": "",
+            "optional": true
+          },
+          "date": {
+            "type": "string",
+            "help": "",
+            "optional": true,
+            "rules": [
+              "date"
+            ]
+          },
+          "user": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
       "setAnnotation": {
         "target": "viewmodel",
         "params": [
@@ -2475,6 +2648,14 @@ export const AGENT_REGISTRY = {
             "help": ""
           },
           "excluded": {
+            "type": "unknown",
+            "help": ""
+          },
+          "date": {
+            "type": "unknown",
+            "help": ""
+          },
+          "user": {
             "type": "unknown",
             "help": ""
           }
@@ -2553,12 +2734,12 @@ export const AGENT_REGISTRY = {
         ]
       },
       "annotations": {
-        "type": "Record<string, { comment: string, excluded: boolean }>",
+        "type": "Record<string, { comment: string, excluded: boolean, date: string, user: string }>",
         "help": "",
         "bulk": false
       },
       "subgroupAnnotations": {
-        "type": "Record<string, Record<string, { comment: string, excluded: boolean }>>",
+        "type": "Record<string, Record<string, { comment: string, excluded: boolean, date: string, user: string }>>",
         "help": "",
         "bulk": false
       },
@@ -2571,7 +2752,7 @@ export const AGENT_REGISTRY = {
         ]
       },
       "columnAnnotations": {
-        "type": "{ columnRef: { instanceId: string, sheetId?: string, columnId: string }, annotations: Record<string, { comment: string, excluded: boolean }>, subgroupAnnotations: Record<string, Record<string, { comment: string, excluded: boolean }>> }[]",
+        "type": "{ columnRef: { instanceId: string, sheetId?: string, columnId: string }, annotations: Record<string, { comment: string, excluded: boolean, date: string, user: string }>, subgroupAnnotations: Record<string, Record<string, { comment: string, excluded: boolean, date: string, user: string }>> }[]",
         "help": "",
         "bulk": false
       },
@@ -2662,7 +2843,7 @@ export const AGENT_REGISTRY = {
           },
           "violations": {
             "type": "Violation[]",
-            "help": "Regelverletzungen der ersten Teilkarte",
+            "help": "Regelverletzungen beider Teilkarten",
             "keysOf": "Violation",
             "keys": {
               "index": {
@@ -2672,12 +2853,16 @@ export const AGENT_REGISTRY = {
               "ruleId": {
                 "type": "number",
                 "help": "Nelson-Regel"
+              },
+              "subchart": {
+                "type": "string",
+                "help": "Teilkarte: i, mr, xbar, r oder s"
               }
             }
           },
           "signals": {
             "type": "number[]",
-            "help": "verletzende Punkte ohne Doppelte"
+            "help": "verletzende Punkte beider Teilkarten ohne Doppelte"
           }
         }
       },
@@ -2686,6 +2871,12 @@ export const AGENT_REGISTRY = {
         "help": "",
         "bulk": true,
         "bulkKind": "table",
+        "derived": true
+      },
+      "signalLog": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
         "derived": true
       },
       "activeColumnSlots": {
@@ -2719,6 +2910,403 @@ export const AGENT_REGISTRY = {
     "invariants": [
       "subgroupRange",
       "chartKeys"
+    ]
+  },
+  "control-plan": {
+    "available": true,
+    "schema": true,
+    "actions": {
+      "read": {
+        "params": [
+          {
+            "name": "options",
+            "type": "object",
+            "optional": true,
+            "help": "`{ fields?: string[], rows?: { from: number, to: number } }`"
+          }
+        ],
+        "returns": "AgentRead",
+        "help": "Den vollständigen Lesezustand dieser Instanz liefern."
+      },
+      "addRow": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addRow",
+        "keysHelp": "actions.addRow.params",
+        "keys": {}
+      },
+      "removeRow": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeRow",
+        "keysHelp": "actions.removeRow.params",
+        "keys": {
+          "rowId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "setRowField": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setRowField",
+        "keysHelp": "actions.setRowField.params",
+        "keys": {
+          "rowId": {
+            "type": "string",
+            "help": ""
+          },
+          "field": {
+            "type": "'characteristic'|'kind'|'specialChar'|'lsl'|'target'|'usl'|'method'|'sampleSize'|'frequency'|'measuredBy'|'chartedBy'|'decisionRule'",
+            "help": ""
+          },
+          "value": {
+            "type": "string|number|null",
+            "help": ""
+          }
+        }
+      },
+      "addStep": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addStep",
+        "keysHelp": "actions.addStep.params",
+        "keys": {
+          "rowId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "setStep": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setStep",
+        "keysHelp": "actions.setStep.params",
+        "keys": {
+          "rowId": {
+            "type": "string",
+            "help": ""
+          },
+          "stepId": {
+            "type": "string",
+            "help": ""
+          },
+          "text": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "responsible": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
+      "removeStep": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeStep",
+        "keysHelp": "actions.removeStep.params",
+        "keys": {
+          "rowId": {
+            "type": "string",
+            "help": ""
+          },
+          "stepId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "moveStep": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "moveStep",
+        "keysHelp": "actions.moveStep.params",
+        "keys": {
+          "rowId": {
+            "type": "string",
+            "help": ""
+          },
+          "stepId": {
+            "type": "string",
+            "help": ""
+          },
+          "to": {
+            "type": "number",
+            "help": ""
+          }
+        }
+      },
+      "linkChart": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "linkChart",
+        "keysHelp": "actions.linkChart.params",
+        "keys": {
+          "rowId": {
+            "type": "string",
+            "help": ""
+          },
+          "instanceId": {
+            "type": "string|null",
+            "help": "",
+            "rules": [
+              "nonEmpty"
+            ]
+          }
+        }
+      },
+      "linkRisk": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "linkRisk",
+        "keysHelp": "actions.linkRisk.params",
+        "keys": {
+          "rowId": {
+            "type": "string",
+            "help": ""
+          },
+          "instanceId": {
+            "type": "string|null",
+            "help": "",
+            "rules": [
+              "nonEmpty"
+            ]
+          },
+          "riskId": {
+            "type": "string|null",
+            "help": "",
+            "rules": [
+              "nonEmpty"
+            ]
+          }
+        }
+      },
+      "importRows": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string[]",
+        "help": "",
+        "keysOf": "importRows",
+        "keysHelp": "actions.importRows.params",
+        "keys": {
+          "rows": {
+            "type": "Array<{ characteristic?: string, kind?: ''|'kpiv'|'kpov', specialChar?: ''|'CC'|'SC', lsl?: number|null, target?: number|null, usl?: number|null, method?: string, sampleSize?: string, frequency?: string, measuredBy?: string, chartedBy?: string, decisionRule?: string, steps?: { text?: string, responsible?: string }[], chartInstanceId?: string|null, fmea?: { instanceId: string, riskId: string }|null }>",
+            "help": ""
+          }
+        }
+      },
+      "acknowledge": {
+        "target": "viewmodel",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "acknowledge",
+        "keysHelp": "actions.acknowledge.params",
+        "keys": {
+          "rowId": {
+            "type": "unknown",
+            "help": ""
+          },
+          "index": {
+            "type": "unknown",
+            "help": ""
+          },
+          "comment": {
+            "type": "unknown",
+            "help": ""
+          },
+          "date": {
+            "type": "unknown",
+            "help": ""
+          },
+          "user": {
+            "type": "unknown",
+            "help": ""
+          }
+        }
+      },
+      "importFromFmea": {
+        "target": "asyncTask",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "any",
+        "help": "",
+        "keysOf": "importFromFmea",
+        "keysHelp": "asyncTasks.importFromFmea.params",
+        "keys": {
+          "instanceId": {
+            "type": "unknown",
+            "help": ""
+          }
+        },
+        "task": "importFromFmea",
+        "op": "start",
+        "helpKey": "asyncTasks.importFromFmea.help"
+      },
+      "importFromFmea.cancel": {
+        "target": "asyncTask",
+        "task": "importFromFmea",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.importFromFmea.cancel.help"
+      }
+    },
+    "fields": {
+      "rows": {
+        "type": "Array<{ id: string, characteristic: string, kind: ''|'kpiv'|'kpov', specialChar: ''|'CC'|'SC', lsl: number|null, target: number|null, usl: number|null, method: string, sampleSize: string, frequency: string, measuredBy: string, chartedBy: string, decisionRule: string, steps: { id: string, text: string, responsible: string }[], chartInstanceId: string|null, fmea: { instanceId: string, riskId: string }|null }>",
+        "help": "",
+        "bulk": true,
+        "columns": [
+          "id",
+          "characteristic",
+          "kind",
+          "specialChar",
+          "lsl",
+          "target",
+          "usl",
+          "method",
+          "sampleSize",
+          "frequency",
+          "measuredBy",
+          "chartedBy",
+          "decisionRule",
+          "steps",
+          "chartInstanceId",
+          "fmea"
+        ]
+      },
+      "asyncTasks": {
+        "type": "object",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      }
+    },
+    "asyncTasks": [
+      {
+        "name": "importFromFmea",
+        "auto": false,
+        "params": [
+          "instanceId"
+        ]
+      }
+    ],
+    "viewFields": [],
+    "settable": [
+      "rows"
+    ],
+    "invariants": [
+      "rowIds",
+      "stepIds",
+      "specOrder"
     ]
   },
   "correlation": {
@@ -7035,12 +7623,17 @@ export const AGENT_REGISTRY = {
     },
     "fields": {
       "datasets": {
-        "type": "Array<{ x: { instanceId: string, sheetId?: string, columnId: string }|null, g: { instanceId: string, sheetId?: string, columnId: string }|null, v: { instanceId: string, sheetId?: string, columnId: string }|null }>",
+        "type": "Array<{ x: { instanceId: string, sheetId?: string, columnId: string }|null, g: { instanceId: string, sheetId?: string, columnId: string }|null, v: { instanceId: string, sheetId?: string, columnId: string }|null, id?: string }>",
         "help": "",
         "bulk": false,
         "rules": [
           "datasets"
         ],
+        "rowId": {
+          "type": "string",
+          "optional": true,
+          "note": "set by the app; omit when adding rows; keep id on existing rows when rewriting the list"
+        },
         "slots": {
           "x": [
             "columnRef",
@@ -7177,13 +7770,18 @@ export const AGENT_REGISTRY = {
     },
     "fields": {
       "datasets": {
-        "type": "Array<{ valueRef: { instanceId: string, sheetId?: string, columnId: string }|null, groupRef: { instanceId: string, sheetId?: string, columnId: string }|null }>",
+        "type": "Array<{ valueRef: { instanceId: string, sheetId?: string, columnId: string }|null, groupRef: { instanceId: string, sheetId?: string, columnId: string }|null, id?: string }>",
         "help": "",
         "bulk": false,
         "rules": [
           "datasets",
           "multi"
         ],
+        "rowId": {
+          "type": "string",
+          "optional": true,
+          "note": "set by the app; omit when adding rows; keep id on existing rows when rewriting the list"
+        },
         "slots": {
           "valueRef": [
             "columnRef",
@@ -7740,8 +8338,7 @@ export const AGENT_REGISTRY = {
     ],
     "invariants": [
       "pairedMeansOnly",
-      "equivalenceNoK",
-      "equivBoundsOrdered"
+      "equivalenceNoK"
     ]
   },
   "individual-value-plot": {
@@ -7763,13 +8360,18 @@ export const AGENT_REGISTRY = {
     },
     "fields": {
       "datasets": {
-        "type": "Array<{ value: { instanceId: string, sheetId?: string, columnId: string }|null, group: { instanceId: string, sheetId?: string, columnId: string }|null, group2: { instanceId: string, sheetId?: string, columnId: string }|null, group3: { instanceId: string, sheetId?: string, columnId: string }|null }>",
+        "type": "Array<{ value: { instanceId: string, sheetId?: string, columnId: string }|null, group: { instanceId: string, sheetId?: string, columnId: string }|null, group2: { instanceId: string, sheetId?: string, columnId: string }|null, group3: { instanceId: string, sheetId?: string, columnId: string }|null, id?: string }>",
         "help": "",
         "bulk": false,
         "rules": [
           "datasets",
           "multi"
         ],
+        "rowId": {
+          "type": "string",
+          "optional": true,
+          "note": "set by the app; omit when adding rows; keep id on existing rows when rewriting the list"
+        },
         "slots": {
           "value": [
             "columnRef",
@@ -8772,6 +9374,68 @@ export const AGENT_REGISTRY = {
           "score": {
             "type": "number",
             "help": "mean of the given ratings"
+          }
+        }
+      },
+      "categoryCounts": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "CategoryCounts",
+        "keys": {
+          "man": {
+            "type": "number",
+            "help": "causes in category man"
+          },
+          "machine": {
+            "type": "number",
+            "help": "causes in category machine"
+          },
+          "environment": {
+            "type": "number",
+            "help": "causes in category environment"
+          },
+          "material": {
+            "type": "number",
+            "help": "causes in category material"
+          },
+          "measurement": {
+            "type": "number",
+            "help": "causes in category measurement"
+          },
+          "method": {
+            "type": "number",
+            "help": "causes in category method"
+          },
+          "none": {
+            "type": "number",
+            "help": "causes without an effective category (orphans, cycles)"
+          }
+        }
+      },
+      "statusCounts": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "CauseStatusCounts",
+        "keys": {
+          "open": {
+            "type": "number",
+            "help": "causes with status open"
+          },
+          "testing": {
+            "type": "number",
+            "help": "causes with status testing"
+          },
+          "confirmed": {
+            "type": "number",
+            "help": "causes with status confirmed"
+          },
+          "rejected": {
+            "type": "number",
+            "help": "causes with status rejected"
           }
         }
       }
@@ -10887,12 +11551,17 @@ export const AGENT_REGISTRY = {
     },
     "fields": {
       "datasets": {
-        "type": "Array<{ x: { instanceId: string, sheetId?: string, columnId: string }|null, g: { instanceId: string, sheetId?: string, columnId: string }|null }>",
+        "type": "Array<{ x: { instanceId: string, sheetId?: string, columnId: string }|null, g: { instanceId: string, sheetId?: string, columnId: string }|null, id?: string }>",
         "help": "",
         "bulk": false,
         "rules": [
           "datasets"
         ],
+        "rowId": {
+          "type": "string",
+          "optional": true,
+          "note": "set by the app; omit when adding rows; keep id on existing rows when rewriting the list"
+        },
         "slots": {
           "x": [
             "columnRef",
@@ -15043,12 +15712,17 @@ export const AGENT_REGISTRY = {
     },
     "fields": {
       "datasets": {
-        "type": "Array<{ x: { instanceId: string, sheetId?: string, columnId: string }|null, y: { instanceId: string, sheetId?: string, columnId: string }|null, g: { instanceId: string, sheetId?: string, columnId: string }|null }>",
+        "type": "Array<{ x: { instanceId: string, sheetId?: string, columnId: string }|null, y: { instanceId: string, sheetId?: string, columnId: string }|null, g: { instanceId: string, sheetId?: string, columnId: string }|null, id?: string }>",
         "help": "",
         "bulk": false,
         "rules": [
           "datasets"
         ],
+        "rowId": {
+          "type": "string",
+          "optional": true,
+          "note": "set by the app; omit when adding rows; keep id on existing rows when rewriting the list"
+        },
         "slots": {
           "x": [
             "columnRef",
@@ -15152,12 +15826,17 @@ export const AGENT_REGISTRY = {
     },
     "fields": {
       "datasets": {
-        "type": "Array<{ value: { instanceId: string, sheetId?: string, columnId: string }|null, label: { instanceId: string, sheetId?: string, columnId: string }|null }>",
+        "type": "Array<{ value: { instanceId: string, sheetId?: string, columnId: string }|null, label: { instanceId: string, sheetId?: string, columnId: string }|null, id?: string }>",
         "help": "",
         "bulk": false,
         "rules": [
           "datasets"
         ],
+        "rowId": {
+          "type": "string",
+          "optional": true,
+          "note": "set by the app; omit when adding rows; keep id on existing rows when rewriting the list"
+        },
         "slots": {
           "value": [
             "columnRef",
@@ -15255,13 +15934,18 @@ export const AGENT_REGISTRY = {
     },
     "fields": {
       "datasets": {
-        "type": "Array<{ valueRef: { instanceId: string, sheetId?: string, columnId: string }|null, groupRef: { instanceId: string, sheetId?: string, columnId: string }|null }>",
+        "type": "Array<{ valueRef: { instanceId: string, sheetId?: string, columnId: string }|null, groupRef: { instanceId: string, sheetId?: string, columnId: string }|null, id?: string }>",
         "help": "",
         "bulk": false,
         "rules": [
           "datasets",
           "multi"
         ],
+        "rowId": {
+          "type": "string",
+          "optional": true,
+          "note": "set by the app; omit when adding rows; keep id on existing rows when rewriting the list"
+        },
         "slots": {
           "valueRef": [
             "columnRef",
@@ -16901,6 +17585,52 @@ export const AGENT_REGISTRY = {
             "help": "noR: no R in the row, noA: no A, multiA: more than one A; in this order"
           }
         }
+      },
+      "coverage": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "RaciCoverage",
+        "keys": {
+          "cells": {
+            "type": "number",
+            "help": "cells of the matrix: activities × stakeholders"
+          },
+          "filled": {
+            "type": "number",
+            "help": "cells with a role"
+          },
+          "percent": {
+            "type": "number",
+            "help": "filled / cells × 100; 0 without cells"
+          }
+        }
+      },
+      "roleCounts": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "RoleCounts",
+        "keys": {
+          "R": {
+            "type": "number",
+            "help": "cells with role R (Responsible)"
+          },
+          "A": {
+            "type": "number",
+            "help": "cells with role A (Accountable)"
+          },
+          "C": {
+            "type": "number",
+            "help": "cells with role C (Consulted)"
+          },
+          "I": {
+            "type": "number",
+            "help": "cells with role I (Informed)"
+          }
+        }
       }
     },
     "asyncTasks": [],
@@ -17588,6 +18318,10 @@ export const AGENT_REGISTRY = {
           "type": {
             "type": "'polynomial'|'exponential'|'logarithmic'|'power'",
             "help": "gerechnete Modellform"
+          },
+          "scale": {
+            "type": "{ y: 'ln'|'identity', x: 'ln'|'identity' }",
+            "help": "Skala der Kennzahlen, Residuen und Koeffiziententests (ln bei Exponentiell, Logarithmisch, Potenz)"
           },
           "equation": {
             "type": "string|null",
@@ -20023,6 +20757,43 @@ export const AGENT_REGISTRY = {
             "help": "manage-closely, keep-satisfied, keep-informed or monitor"
           }
         }
+      },
+      "quadrantCounts": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      },
+      "supportCounts": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "SupportCounts",
+        "keys": {
+          "supporter": {
+            "type": "number",
+            "help": "stakeholders with attitude supporter"
+          },
+          "neutral": {
+            "type": "number",
+            "help": "stakeholders with attitude neutral"
+          },
+          "critic": {
+            "type": "number",
+            "help": "stakeholders with attitude critic"
+          },
+          "other": {
+            "type": "number",
+            "help": "stakeholders with an attitude outside the three values (import)"
+          }
+        }
+      },
+      "keyCriticIds": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       }
     },
     "asyncTasks": [],
@@ -21885,6 +22656,12 @@ export const AGENT_REGISTRY = {
           "time",
           "duration"
         ]
+      },
+      "statusCounts": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       }
     },
     "asyncTasks": [],
@@ -24082,6 +24859,43 @@ export const AGENT_REGISTRY = {
         "type": "{ borderWidth: number, colors: Record<'voc'|'need'|'ctq'|'ctd'|'ctc'|'req', string> }",
         "help": "",
         "bulk": false
+      },
+      "treeCounts": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "TreeCounts",
+        "keys": {
+          "vocs": {
+            "type": "number",
+            "help": "customer voices"
+          },
+          "needs": {
+            "type": "number",
+            "help": "needs over all voices"
+          },
+          "drivers": {
+            "type": "number",
+            "help": "drivers over all needs"
+          },
+          "ctq": {
+            "type": "number",
+            "help": "drivers of type CTQ"
+          },
+          "ctd": {
+            "type": "number",
+            "help": "drivers of type CTD"
+          },
+          "ctc": {
+            "type": "number",
+            "help": "drivers of type CTC"
+          },
+          "requirements": {
+            "type": "number",
+            "help": "requirements over all drivers"
+          }
+        }
       }
     },
     "asyncTasks": [],
@@ -25130,13 +25944,18 @@ export const AGENT_REGISTRY = {
     },
     "fields": {
       "datasets": {
-        "type": "Array<{ x: { instanceId: string, sheetId?: string, columnId: string }|null, y: { instanceId: string, sheetId?: string, columnId: string }|null, group: { instanceId: string, sheetId?: string, columnId: string }|null, size: { instanceId: string, sheetId?: string, columnId: string }|null, errorBars: { mode: 'none' }|{ mode: 'constant', constant?: { xMinus?: number|null, xPlus?: number|null, yMinus?: number|null, yPlus?: number|null } }|{ mode: 'columns', columns?: { xMinus?: { instanceId: string, sheetId?: string, columnId: string }|null, xPlus?: { instanceId: string, sheetId?: string, columnId: string }|null, yMinus?: { instanceId: string, sheetId?: string, columnId: string }|null, yPlus?: { instanceId: string, sheetId?: string, columnId: string }|null } }|{ mode: 'columnsAbsolute', columnsAbsolute?: { xMinus?: { instanceId: string, sheetId?: string, columnId: string }|null, xPlus?: { instanceId: string, sheetId?: string, columnId: string }|null, yMinus?: { instanceId: string, sheetId?: string, columnId: string }|null, yPlus?: { instanceId: string, sheetId?: string, columnId: string }|null } } }>",
+        "type": "Array<{ x: { instanceId: string, sheetId?: string, columnId: string }|null, y: { instanceId: string, sheetId?: string, columnId: string }|null, group: { instanceId: string, sheetId?: string, columnId: string }|null, size: { instanceId: string, sheetId?: string, columnId: string }|null, errorBars: { mode: 'none' }|{ mode: 'constant', constant?: { xMinus?: number|null, xPlus?: number|null, yMinus?: number|null, yPlus?: number|null } }|{ mode: 'columns', columns?: { xMinus?: { instanceId: string, sheetId?: string, columnId: string }|null, xPlus?: { instanceId: string, sheetId?: string, columnId: string }|null, yMinus?: { instanceId: string, sheetId?: string, columnId: string }|null, yPlus?: { instanceId: string, sheetId?: string, columnId: string }|null } }|{ mode: 'columnsAbsolute', columnsAbsolute?: { xMinus?: { instanceId: string, sheetId?: string, columnId: string }|null, xPlus?: { instanceId: string, sheetId?: string, columnId: string }|null, yMinus?: { instanceId: string, sheetId?: string, columnId: string }|null, yPlus?: { instanceId: string, sheetId?: string, columnId: string }|null } }, id?: string }>",
         "help": "",
         "bulk": false,
         "rules": [
           "datasets",
           "multi"
         ],
+        "rowId": {
+          "type": "string",
+          "optional": true,
+          "note": "set by the app; omit when adding rows; keep id on existing rows when rewriting the list"
+        },
         "slots": {
           "x": [
             "columnRef",
@@ -25356,6 +26175,11 @@ export const AGENT_REGISTRY = {
                 }
               }
             }
+          },
+          "id": {
+            "type": "string",
+            "help": "",
+            "optional": true
           }
         }
       },
@@ -25478,4 +26302,4 @@ export const AGENT_REGISTRY = {
 };
 
 /** Abdeckung als Zahl: n von m Modulen agentenfähig. */
-export const AGENT_COVERAGE = {"total":77,"available":77};
+export const AGENT_COVERAGE = {"total":78,"available":78};

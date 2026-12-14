@@ -208,6 +208,42 @@ suite('scatter-chart: point roles', () => {
     });
   });
 
+  test('drag rounds to xDragDec, not xDec', async () => {
+    const calls = [];
+    const config = {
+      ...roleBase, xDec: 2, yDec: 2, xDragDec: 0, yDragDec: 0, commandRoles: ['movePoint'],
+      onCommand: (role, payload) => { calls.push(payload); },
+    };
+    await withLiveChart(config, (chart) => {
+      const m = firstMarker(chart);
+      const p = centre(m);
+      const q = { x: p.x + 33, y: p.y - 17 };
+      fire(m, 'pointerdown', p);
+      fire(window, 'pointermove', q);
+      fire(window, 'pointerup', q);
+      assertEqual(calls[0].x, Math.round(calls[0].x));
+      assertEqual(calls[0].y, Math.round(calls[0].y));
+    });
+  });
+
+  test('drag falls back to xDec', async () => {
+    const calls = [];
+    const config = {
+      ...roleBase, xDec: 1, yDec: 1, commandRoles: ['movePoint'],
+      onCommand: (role, payload) => { calls.push(payload); },
+    };
+    await withLiveChart(config, (chart) => {
+      const m = firstMarker(chart);
+      const p = centre(m);
+      const q = { x: p.x + 33, y: p.y - 17 };
+      fire(m, 'pointerdown', p);
+      fire(window, 'pointermove', q);
+      fire(window, 'pointerup', q);
+      assertEqual(calls[0].x, Math.round(calls[0].x * 10) / 10);
+      assertEqual(calls[0].y, Math.round(calls[0].y * 10) / 10);
+    });
+  });
+
   test('drag beyond the plot clamps to the axis range', async () => {
     const calls = [];
     const config = {

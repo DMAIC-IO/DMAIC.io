@@ -98,23 +98,54 @@ import { createSliderInput } from './slider.js';
 import { moveTabFocus } from './tablist.js';
 
 /**
+ * Label of an extra row: a plain text, or a caption with a context-help key
+ * (`{ text, help }`, e.g. from the chart editor's `edCaption`).
+ * @typedef {string|{ text: string, help: string }} CpCaption
+ */
+
+/** @param {CpCaption} label @returns {string} shown text */
+function captionText(label) {
+  return label && typeof label === 'object' ? label.text : String(label ?? '');
+}
+
+/**
+ * The label line of an extra row. With a help key the text sits in a span
+ * that anchors its context help; the question mark lies on the text end
+ * (`context-help-anchor--overlay`), so the row keeps its layout.
+ * @param {CpCaption} label
+ * @returns {HTMLSpanElement}
+ */
+function extraLabel(label) {
+  const span = document.createElement('span');
+  span.className = 'dmike-chart-ed-cp-extra-label';
+  if (label && typeof label === 'object' && label.help) {
+    const text = document.createElement('span');
+    text.className = 'context-help-anchor--overlay';
+    text.dataset.helpKey = label.help;
+    text.textContent = label.text;
+    span.appendChild(text);
+  } else {
+    span.textContent = captionText(label);
+  }
+  return span;
+}
+
+/**
  * The optional extra slider of the colour picker (`opts.slider`), set off from
  * the colour channels by a rule: its label on a line of its own, below it the
  * slider and its value over the full width; marked `data-cp-slider`.
- * @param {{ label: string, value: number, min: number, max: number, step?: number, onInput: (v: number) => void }} cfg
+ * @param {{ label: CpCaption, value: number, min: number, max: number, step?: number, onInput: (v: number) => void }} cfg
  * @returns {HTMLElement}
  */
 function extraSliderRow({ label, value, min, max, step = 1, onInput }) {
   const wrap = document.createElement('div');
   wrap.className = 'dmike-chart-ed-cp-extra';
   wrap.dataset.cpSlider = '';
-  const span = document.createElement('span');
-  span.className = 'dmike-chart-ed-cp-extra-label';
-  span.textContent = label;
+  const span = extraLabel(label);
   const row = document.createElement('div');
   row.className = 'dmike-chart-ed-cp-slider-row';
   const slider = createSliderInput({ value, min, max, step });
-  slider.setAttribute('aria-label', label);
+  slider.setAttribute('aria-label', captionText(label));
   const val = document.createElement('span');
   val.className = 'dmike-chart-ed-cp-val';
   val.textContent = value;
@@ -131,19 +162,17 @@ function extraSliderRow({ label, value, min, max, step = 1, onInput }) {
  * The optional select of the colour picker (`opts.select`), e.g. a line
  * style: like the extra slider set off by a rule, its label on a line of its
  * own, the select below it; marked `data-cp-select`.
- * @param {{ label: string, options: { value: string, label: string }[], value: string, onChange: (v: string) => void }} cfg
+ * @param {{ label: CpCaption, options: { value: string, label: string }[], value: string, onChange: (v: string) => void }} cfg
  * @returns {HTMLElement}
  */
 function extraSelectRow({ label, options, value, onChange }) {
   const wrap = document.createElement('div');
   wrap.className = 'dmike-chart-ed-cp-extra';
   wrap.dataset.cpSelect = '';
-  const span = document.createElement('span');
-  span.className = 'dmike-chart-ed-cp-extra-label';
-  span.textContent = label;
+  const span = extraLabel(label);
   const sel = document.createElement('select');
   sel.className = 'dmike-chart-ed-cp-select';
-  sel.setAttribute('aria-label', label);
+  sel.setAttribute('aria-label', captionText(label));
   options.forEach((o) => {
     const opt = document.createElement('option');
     opt.value = o.value;
@@ -370,9 +399,9 @@ export function closeColorPickersIn(root) {
  * @param {{
  *   onClose?: () => void,
  *   onCommit?: () => void,
- *   slider?: { label: string, value: number, min: number, max: number, step?: number, onInput: (v: number) => void },
+ *   slider?: { label: CpCaption, value: number, min: number, max: number, step?: number, onInput: (v: number) => void },
  *   auto?: { label: string, onClick: () => void },
- *   select?: { label: string, options: { value: string, label: string }[], value: string, onChange: (v: string) => void },
+ *   select?: { label: CpCaption, options: { value: string, label: string }[], value: string, onChange: (v: string) => void },
  *   content?: HTMLElement[],
  *   mainLabel?: string,
  *   targets?: { key: string, label: string, get: () => string, set: (c: string) => void }[],

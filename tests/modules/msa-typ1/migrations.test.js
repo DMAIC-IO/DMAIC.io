@@ -57,17 +57,23 @@ suite('MSA Typ 1 Migration — Vorgaben und Robustheit', () => {
     assertEqual(load({ exampleWorksheetId: 'w1' }).exampleWorksheetId, 'w1');
     assertEqual(load({ exampleWorksheetId: 5 }).exampleWorksheetId, null);
   });
-  test('lastResult und Schlüssel früherer Formen entfallen', () => {
-    const out = from0({ params: { repeats: 25, tolerance: 0.6, reference: 3.5, kCg: 0.2, kCgk: 0.1 }, lastResult: { n: 1 } });
+  test('lastResult der Erstform und fremde Schlüssel entfallen', () => {
+    const out = from0({ params: { name: 'B', ref: 3.5, unit: 'mm', lsl: 3.2, usl: 3.8, k1: 0.2, k2: 4, x: 1 }, columnRef: null, lastResult: { Cg: 1.5 }, x: 1 });
     assertDeepEqual(Object.keys(out).sort(), ['columnRef', 'exampleWorksheetId', 'params']);
-    assertDeepEqual(out.params, DEFAULT_PARAMS);
+    assertDeepEqual(out.params, { name: 'B', unit: 'mm', ref: 3.5, lsl: 3.2, usl: 3.8, k1: 0.2, k2: 4 });
   });
 });
 
-const EXPORTS = ['v0.2.0_single_project', 'v0.3.0_single_project', 'v0.5.0_8d_project', 'v0.9.0_single_project',
-  'v1.0.0_single_project', 'v1.1.0_single_project', 'v1.2.0_single_project', 'v1.3.0_single_project',
-  'v1.4.0_single_project', 'v1.5.0_single_project', 'v1.6.0_single_project', 'v1.7.0_single_project',
-  'v1.8.0_single_project', 'v1.9.0_single_project'];
+/** Merkmal je Export: bis 0.9 Zahlen und `lastResult` (Erstform), ab 1.0 Texte (`State`). */
+const V0_9 = { name: 'Ausbeute', unit: '%', ref: 95, lsl: 90, usl: 100, k1: 0.2, k2: 4 };
+const EXPORTS = [
+  ['v0.2.0_single_project', { name: 'Nahtbreite', unit: 'mm', ref: 3.5, lsl: 3.2, usl: 3.8, k1: 0.2, k2: 4 }],
+  ['v0.3.0_single_project', { name: 'Lieferzeit', unit: 'h', ref: 12, lsl: 10.25, usl: 13.75, k1: 0.2, k2: 4 }],
+  ['v0.5.0_8d_project', { name: 'Schichtdicke', unit: 'µm', ref: 45, lsl: 40, usl: 50, k1: 0.2, k2: 4 }],
+  ...['v0.9.0', 'v1.0.0', 'v1.1.0', 'v1.2.0', 'v1.3.0', 'v1.4.0', 'v1.5.0', 'v1.6.0', 'v1.7.0', 'v1.8.0', 'v1.9.0',
+    'v2.0.0', 'v2.1.0', 'v2.2.0', 'v2.2.1', 'v2.3.0', 'v2.4.0', 'v2.5.0', 'v2.5.1', 'v2.5.2', 'v2.6.0', 'v2.7.0',
+  ].map((v) => [`${v}_single_project`, V0_9]),
+];
 
 /** Alle `moduleStates`-Tabellen und Instanzen von msa-typ1 in einem Export. */
 function collect(node, out = { states: {}, instances: [] }) {
@@ -80,16 +86,16 @@ function collect(node, out = { states: {}, instances: [] }) {
   return out;
 }
 
-suite('MSA Typ 1 Migration — Golden-Exporte (frühere Form, nur die Spalte bleibt)', () => {
-  for (const name of EXPORTS) {
-    test(`${name}: lädt streng, Parameter auf den Vorgaben, Spalte bleibt`, async () => {
+suite('MSA Typ 1 Migration — Golden-Exporte (Parameter und Spalte bleiben)', () => {
+  for (const [name, params] of EXPORTS) {
+    test(`${name}: lädt streng, Parameter als Zahlen, Spalte bleibt`, async () => {
       const res = await fetch(new URL(`../../fixtures/exports/${name}.json`, import.meta.url));
       const { states, instances } = collect(await res.json());
       assertTrue(instances.length > 0, 'Instanz vorhanden');
       for (const inst of instances) {
         const saved = inst.state && Object.keys(inst.state).length ? inst.state : states[inst.instanceId];
         const m = load(saved);
-        assertDeepEqual({ ...m.params }, DEFAULT_PARAMS);
+        assertDeepEqual({ ...m.params }, params);
         assertDeepEqual(m.columnRef, saved.columnRef);
       }
     });

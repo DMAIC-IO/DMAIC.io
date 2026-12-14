@@ -15,6 +15,7 @@ import { registerCommandDirectives } from '../../../js/core/command-directives.j
 import { registerWidgetDirective } from '../../../js/core/widget-directive.js';
 import { WIDGETS } from '../../../js/widgets/registry.js';
 import { WIDGET_I18N } from '../../widget-i18n.js';
+import { unanchoredCaptions } from '../../helpers/popup-captions.js';
 
 /** @param {unknown} v @param {string} [msg] */
 const assertFalse = (v, msg) => assertTrue(!v, msg);
@@ -347,6 +348,7 @@ suite('project-charter org: Stil', () => {
     await settle();
     const slider = document.querySelector('.dmike-chart-ed-cp-popup .dmike-chart-ed-cp-r input, .dmike-chart-ed-cp-popup input.dmike-chart-ed-cp-r, .dmike-chart-ed-cp-popup .dmike-chart-ed-cp-r');
     assertTrue(slider !== null, 'Farbwähler offen');
+    assertDeepEqual(unanchoredCaptions(document.querySelector('.dmike-chart-ed-cp-popup')), [], 'Beschriftung ohne Hilfeanker');
     const hex = document.querySelector('.dmike-chart-ed-cp-hex-input');
     for (const v of ['ff0000ff', '00ff00ff', '0000ffff']) {
       hex.value = v;
@@ -429,6 +431,7 @@ suite('project-charter org: Stil', () => {
     await settle();
     const body = h.dialog.open.body;
     body.querySelector('[data-field="bg-swatch"]').click();
+    assertDeepEqual(unanchoredCaptions(document.querySelector('.dmike-chart-ed-cp-popup')), [], 'Beschriftung ohne Hilfeanker');
     const hex = document.querySelector('.dmike-chart-ed-cp-hex-input');
     hex.value = 'ff0000ff';
     hex.dispatchEvent(new Event('input', { bubbles: true }));

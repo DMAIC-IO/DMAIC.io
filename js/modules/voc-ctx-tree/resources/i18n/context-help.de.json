@@ -78,6 +78,9 @@
     },
     "activeVocId": {
       "help": "Welche Kundenstimme angezeigt wird; ohne Auswahl die erste."
+    },
+    "treeCounts": {
+      "help": "Der Umfang des ganzen Baums über alle Kundenstimmen: Zahl der Stimmen, Bedürfnisse, Treiber (gesamt und je Art) und Anforderungen. Er wird aus dem Baum gezählt und nicht gespeichert; die Kachel zeigt diese Zahlen."
     }
   },
   "actions": {
@@ -223,6 +226,17 @@
       "showLegend": {
         "help": "Zeigt unter dem Balken die Legende der Treiberarten CTQ, CTD und CTC."
       }
+    }
+  },
+  "types": {
+    "TreeCounts": {
+      "vocs": "Die Zahl der Kundenstimmen.",
+      "needs": "Die Zahl der Bedürfnisse über alle Kundenstimmen.",
+      "drivers": "Die Zahl der Treiber über alle Bedürfnisse; die Summe von ctq, ctd und ctc.",
+      "ctq": "Die Zahl der Treiber der Art CTQ (Critical to Quality).",
+      "ctd": "Die Zahl der Treiber der Art CTD (Critical to Delivery).",
+      "ctc": "Die Zahl der Treiber der Art CTC (Critical to Cost).",
+      "requirements": "Die Zahl der Anforderungen über alle Treiber."
     }
   }
 }

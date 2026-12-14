@@ -39,6 +39,11 @@ function logSafe(x) { return Math.log(Math.max(x, 1e-300)); }
  *   Weights default to 1; aggregated/grouped data scale per-observation contributions.
  */
 
+/**
+ * Binomial GLM family for 0/1 responses or proportions (trial count as weight).
+ * @param {string} [link] link function, `logit` by default
+ * @returns {GLMFamily}
+ */
 export function binomial(link = 'logit') {
   if (link !== 'logit') {
     // The variance / linkInv / linkFn formulas below are hard-coded for the
@@ -81,6 +86,11 @@ export function binomial(link = 'logit') {
   };
 }
 
+/**
+ * Poisson GLM family for counts.
+ * @param {string} [link] link function, `log` by default
+ * @returns {GLMFamily}
+ */
 export function poisson(link = 'log') {
   return {
     name: 'poisson',
@@ -106,6 +116,12 @@ export function poisson(link = 'log') {
   };
 }
 
+/**
+ * Negative binomial GLM family for overdispersed counts; variance μ + μ²/θ.
+ * @param {string} [link] link function, `log` by default
+ * @param {number|null} [theta] dispersion θ; `null` until estimated (1 is used meanwhile)
+ * @returns {GLMFamily & { theta: number|null }}
+ */
 export function negbin(link = 'log', theta = null) {
   return {
     name: 'negbin',
@@ -1230,6 +1246,11 @@ export function runNegBinRegression(xColumns, y, confLevel = 0.95) {
 
 // ── Normal order statistics (for Q-Q plot) ────────────────────────
 
+/**
+ * Normal quantiles Φ⁻¹((i + 0.5) / n) for i = 0 … n − 1, the x-values of a normal Q-Q plot.
+ * @param {number} n number of observations
+ * @returns {number[]}
+ */
 export function normalOrderStats(n) {
   const q = new Array(n);
   for (let i = 0; i < n; i++) {

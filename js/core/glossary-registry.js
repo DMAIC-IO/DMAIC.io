@@ -12,6 +12,7 @@
 
 import { GLOSSARY_CATALOG, GLOSSARY_TERMS } from './glossary-data.generated.js';
 
+/** Registry of the glossary catalog and its terms, read from the bundled generated glossary data. */
 export class GlossaryRegistry {
   constructor() {
     /** @type {{id:string,category:string,file:string}[]} */

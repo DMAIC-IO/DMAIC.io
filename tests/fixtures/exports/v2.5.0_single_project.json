@@ -266,18 +266,20 @@
     },
     "inst-msa": {
       "params": {
-        "repeats": 25,
-        "tolerance": 10,
-        "reference": 95.0,
-        "kCg": 0.2,
-        "kCgk": 0.1
+        "name": "Ausbeute",
+        "ref": "95",
+        "unit": "%",
+        "lsl": "90",
+        "usl": "100",
+        "k1": "0.2",
+        "k2": "4"
       },
       "columnRef": {
         "instanceId": "inst-ws",
         "sheetId": "sheet-1",
         "columnId": "col-yield"
       },
-      "lastResult": null
+      "exampleWorksheetId": null
     },
     "inst-cpk": {
       "params": {

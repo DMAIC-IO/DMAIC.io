@@ -11,7 +11,7 @@ import { resolveActions } from './resolve-actions.js';
 import { runUiCommand, commandErrorText } from '../core/command-directives.js';
 import { runExport } from '../core/exporter.js';
 import { describeElement } from '../core/context-help.js';
-import { findInstancePhase } from '../core/router/instance-ops.js';
+import { findInstancePhase, duplicateInstance } from '../core/router/instance-ops.js';
 import { shortcutRegistry } from '../core/shortcut-registry.js';
 
 /**
@@ -86,6 +86,7 @@ function describeAction(el, vm, i18nKey) {
   return describeElement(el, `${i18nKey}.actions.${vm.agentAction}.help`);
 }
 
+/** Workspace area: shows the modules of the active phase as tabs and handles switching, activation and the empty state. */
 export class Workspace {
   /**
    * @param {HTMLElement} container
@@ -400,6 +401,14 @@ export class Workspace {
         if (liveName) this._startTabRename(liveName, instanceId, moduleId, phase);
       });
 
+    // A singleton (e.g. the project charter) may exist only once — no copy.
+    const duplicate = this._moduleRegistry.get(moduleId)?.singleton === true
+      ? null
+      : this._buildTabActionButton(
+        'tab-duplicate', 'action.copy', this._i18n.t('workspace.tabs.duplicate'), () => {
+          this.duplicateInstance(instanceId);
+        });
+
     const remove = this._buildTabActionButton(
       'tab-remove', 'action.delete', this._i18n.t('workspace.tabs.remove'), () => {
         this._removeModule(instanceId, moduleId);
@@ -408,7 +417,7 @@ export class Workspace {
     // `_removeModule` asks itself, naming the module — the generic delete
     // confirmation (core/delete-confirm.js) must not ask a second time.
     remove.dataset.confirmDelete = 'off';
-    this._actionsEl.append(rename, remove);
+    this._actionsEl.append(...[rename, duplicate, remove].filter(Boolean));
   }
 
   /**
@@ -1005,6 +1014,28 @@ export class Workspace {
     this._eventBus.emit('module:removed', { moduleId: record.moduleId, phase, instanceId });
     this._showPhase(phase);
     return true;
+  }
+
+  /**
+   * Duplicate an instance into the same phase, directly after the original
+   * (`duplicateInstance` in core/router/instance-ops.js). The copy takes the
+   * live state of a mounted original and is named "‹name› (Kopie)". Its
+   * `module:added` is not silent: the copy becomes the active tab.
+   * @param {string} instanceId
+   * @returns {Promise<string|null>} the new instanceId, null when refused
+   *   (singleton, completed project, unknown id)
+   */
+  async duplicateInstance(instanceId) {
+    const t = (key, params) => this._i18n.t(key, params);
+    try {
+      return duplicateInstance(this._stateManager, this._moduleRegistry, this._eventBus, instanceId, {
+        liveState: this._instances.get(instanceId)?.getState?.() ?? null,
+        copyName: (custom, moduleId) => t('workspace.tabs.copyName', { name: custom ?? t(`modules.${moduleId}.name`) }),
+      });
+    } catch (err) {
+      if (err?.reason) return null;
+      throw err;
+    }
   }
 
   /**

@@ -82,6 +82,7 @@ export function slotFilter(slot) {
 
 // ── DatasetPicker ──────────────────────────────────────────────────
 
+/** Column selection widget for analysis modules with configurable slots and optional several data sets. */
 export class DatasetPicker {
   /**
    * @param {HTMLElement} container
@@ -143,6 +144,7 @@ export class DatasetPicker {
         obj[slot.key] = ds[slot.key] || null;
       }
       if (this._ext) for (const k of this._ext.keys) if (ds[k] !== undefined && ds[k] !== null) obj[k] = ds[k];
+      if (typeof ds.id === 'string' && ds.id !== '') obj.id = ds.id;
       return obj;
     });
     if (this._datasets.length === 0) this._datasets.push(this._emptyDataset());
@@ -151,7 +153,8 @@ export class DatasetPicker {
 
   /**
    * Wert übernehmen, ohne neu zu zeichnen, wenn er gleich ist oder der Picker
-   * den Fokus hat (sonst ginge eine laufende Auswahl verloren).
+   * den Fokus hat (sonst ginge eine laufende Auswahl verloren). Mit Fokus
+   * übernimmt er nur die Zeilen-ids (by index), die das Model vergeben hat.
    * @param {Array<Object>} rows
    */
   syncValue(rows) {
@@ -160,9 +163,17 @@ export class DatasetPicker {
     const key = (arr) => JSON.stringify(arr.map((ds) => [
       ...this._slots.map((s) => ds?.[s.key] || null),
       ...extKeys.map((k) => ds?.[k] ?? null),
+      ds?.id ?? null,
     ]));
     if (key(list) === key(this._datasets)) return;
-    if (isPickerFocused(this._container)) return;
+    if (isPickerFocused(this._container)) {
+      // Keep the running choice, but take over the row ids the model assigned:
+      // ids are not shown, and a row sent back without its id would get a new one.
+      list.forEach((ds, i) => {
+        if (this._datasets[i] && typeof ds?.id === 'string' && ds.id !== '') this._datasets[i].id = ds.id;
+      });
+      return;
+    }
     this.value = rows;
   }
 

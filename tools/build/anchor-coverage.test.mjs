@@ -52,6 +52,41 @@ test('scanCaptions: KPI-Beschriftung mit Anker im Inhalt zählt als verankert', 
   ]);
 });
 
+test('scanCaptions: a KPI sub line counts as its own caption, with or without anchor', async () => {
+  const html = `
+    <div class="dmike-kpi-sub" data-help-key="modules.foo.types.Result.sigma" x-text="kpi.sigmaText"></div>
+    <div class="dmike-kpi-sub" x-text="kpi.ofText"></div>
+    <div class="dmike-kpi-sub"><span x-text="t('threshold')"></span>: ≥ 1,33</div>
+    <div class="dmike-kpi-sub"></div>`;
+  assert.deepEqual(scanCaptions(html).map(c => [c.kind, c.anchored]), [
+    ['kpi-sub', true], ['kpi-sub', false], ['kpi-sub', false],
+  ]);
+});
+
+test('scanCaptions: dmike-kpi-subtitle or similar classes are not KPI sub lines', async () => {
+  assert.deepEqual(scanCaptions('<div class="dmike-kpi-subtitle">X</div>'), []);
+});
+
+test('scanCaptions: an infobox label counts as a caption, with or without anchor', async () => {
+  const html = `
+    <div class="dmike-infobox dmike-infobox--warn">
+      <span class="dmike-infobox__label" data-help-key="modules.foo.types.Verdict.level" x-text="verdictLabel"></span>
+      <span class="dmike-infobox__detail" x-text="verdictDetail"></span>
+    </div>
+    <span data-help-key="k" class="dmike-infobox__label">OK</span>
+    <span class="dmike-infobox__label" x-text="t('warning')"></span>
+    <span class="dmike-infobox__label"></span>`;
+  assert.deepEqual(scanCaptions(html).map(c => [c.kind, c.anchored]), [
+    ['infobox-label', true], ['infobox-label', true], ['infobox-label', false],
+  ]);
+});
+
+test('scanCaptions: dmike-infobox__detail or similar classes are not infobox labels', async () => {
+  assert.deepEqual(scanCaptions(`
+    <span class="dmike-infobox__detail">X</span>
+    <span class="dmike-infobox__label-extra">Y</span>`), []);
+});
+
 test('scanCaptions: ein Label, das nur sein Kontrollkästchen umschließt und keinen Text hat, zählt nicht', async () => {
   assert.deepEqual(scanCaptions('<label><input type="checkbox"></label>'), []);
 });

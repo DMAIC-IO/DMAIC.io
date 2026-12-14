@@ -18,7 +18,7 @@ import {
 } from '../chart-core.js';
 import {
   edSection, edCheckboxRow, edInlineNum,
-  edMarkerSection
+  edMarkerSection, edCaption,
 } from '../chart-editor.js';
 
 /* ── Statistics helpers ─────────────────────────────────────── */
@@ -67,6 +67,7 @@ function boxStats(values) {
 
 /* ── Chart Type ─────────────────────────────────────────────── */
 
+/** Horizontal box plot: one box per group with whiskers at 1.5 × IQR, outliers and mean markers. */
 export default class BoxplotChart extends ChartBase {
   /** Base editor keys plus this type's own editor settings. */
   static editorKeys = [...ChartBase.editorKeys, 'showOutliers', 'showMean', 'boxHeight', 'outlierSymbol', 'outlierSize', 'outlierColor', 'outlierStroke', 'outlierStrokeWidth', 'boxColors', 'boxStrokes', 'boxStrokeWidths'];
@@ -367,6 +368,8 @@ export default class BoxplotChart extends ChartBase {
         type: 'rect',
         color: (this.config.boxColors && this.config.boxColors[i]) || chartColors[i % chartColors.length],
         label: g.name || `Group ${i + 1}`,
+        // A stable group key (row id, `rowId|level` or a role) keeps legend place and eye.
+        ...(g.key != null && { key: `s:${g.key}` }),
       }));
   }
 
@@ -471,17 +474,17 @@ export default class BoxplotChart extends ChartBase {
     // ── Appearance ──
     const sec = edSection(th('appearance'));
 
-    sec.appendChild(edCheckboxRow(th('showOutliers'), cfg.showOutliers !== false, (v) => {
+    sec.appendChild(edCheckboxRow(edCaption(th('showOutliers'), 'boxplot', 'showOutliers'), cfg.showOutliers !== false, (v) => {
       cfg.showOutliers = v;
       onUpdate();
     }));
 
-    sec.appendChild(edCheckboxRow(th('showMean'), cfg.showMean !== false, (v) => {
+    sec.appendChild(edCheckboxRow(edCaption(th('showMean'), 'boxplot', 'showMean'), cfg.showMean !== false, (v) => {
       cfg.showMean = v;
       onUpdate();
     }));
 
-    sec.appendChild(edInlineNum(th('boxHeight'), (cfg.boxHeight || 0.6) * 100, (v) => {
+    sec.appendChild(edInlineNum(edCaption(th('boxHeight'), 'boxplot', 'boxHeight'), (cfg.boxHeight || 0.6) * 100, (v) => {
       cfg.boxHeight = Math.max(0.1, Math.min(1, v / 100));
       onUpdate();
     }, this._numberField(true)));

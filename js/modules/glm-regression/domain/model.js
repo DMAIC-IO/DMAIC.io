@@ -220,6 +220,7 @@ const MODEL_RECORD = {
 /** Zahlen in den Texten von `read()` (Gleichung, Warnungen) wie die Altform mit Punkt. */
 const READ_LANG = 'en';
 
+/** Persisted state of the GLM regression: predictors, response, trials, success class, method, confidence and α, and the classification threshold. */
 export class State extends defineModel({
   version: '1.0',
   migrations: { '0→1.0': from0 },

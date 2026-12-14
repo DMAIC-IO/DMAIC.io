@@ -8,8 +8,10 @@ const ed = { optional: true, editable: true };
 export default chartWidget({
   name: 'boxplot-chart',
   type: 'boxplot',
+  items: 'groups',
   keys: {
-    groups: list(object({ name: text(), values: list(number()), color: text(opt), visible: boolean(opt) }), opt),
+    // `key`: stable identity of the group; editor settings of a group are stored under it.
+    groups: list(object({ key: text(opt), name: text(), values: list(number()), color: text(opt), visible: boolean(ed) }), opt),
     orientation: oneOf(['horizontal', 'vertical'], opt),
     showOutliers: boolean(ed), showMean: boolean(ed), boxHeight: number({ ...ed, min: 0 }),
     outlierSymbol: text(ed), outlierSize: number({ ...ed, min: 0 }), outlierColor: text({ ...ed, nullable: true }),

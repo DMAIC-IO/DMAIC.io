@@ -98,6 +98,7 @@ function clearForwardTargets(steps) {
   return steps;
 }
 
+/** Persisted state of the process map: the chain of steps with inputs, outputs, value type, sub-steps and at most one loop each. */
 export class State extends defineModel({
   version: '1.0',
   migrations: { '0→1.0': from0 },

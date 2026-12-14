@@ -36,7 +36,7 @@
     "en": ["Special characteristic", "Critical characteristic", "Significant characteristic", "CC", "SC"]
   },
   "seeAlso": ["fmea", "bedeutung", "rpz"],
-  "modules": ["fmea"],
+  "modules": ["fmea", "control-plan"],
   "algoLab": [],
   "sources": [
     { "label": "AIAG-VDA FMEA Handbook, 1st Edition, 2019 — Design and Process FMEA", "url": null },

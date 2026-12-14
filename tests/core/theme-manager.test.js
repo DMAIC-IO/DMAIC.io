@@ -14,7 +14,7 @@ function withSystemTheme(fn) {
   else globalThis.window = { matchMedia: () => media };
   if (!had.document) globalThis.document = { documentElement: { dataset: {} } };
   try {
-    fn((dark) => listener({ matches: dark }));
+    fn((dark) => { media.matches = dark; listener({ matches: dark }); });
   } finally {
     if (had.window) had.window.matchMedia = realMatch; else delete globalThis.window;
     if (!had.document) delete globalThis.document;
@@ -27,10 +27,11 @@ function withSystemTheme(fn) {
 function start(saved) {
   const bus = new EventBus();
   const seen = [];
+  const stored = [];
   bus.on('theme:changed', (e) => seen.push(e));
-  const manager = new ThemeManager({ get: () => saved, set() {} }, bus);
+  const manager = new ThemeManager({ get: () => saved, set: (k, v) => stored.push([k, v]) }, bus);
   manager.init();
-  return { manager, seen };
+  return { manager, seen, stored };
 }
 
 suite('ThemeManager — system theme', () => {
@@ -70,6 +71,43 @@ suite('ThemeManager — system theme', () => {
       change(true);
       assertDeepEqual(seen, [{ theme: 'light' }]);
       assertDeepEqual(manager.getTheme(), 'light');
+    });
+  });
+});
+
+suite('ThemeManager — choice "System"', () => {
+  test('getPreference: system without a saved theme, else the saved theme', () => {
+    withSystemTheme(() => {
+      assertDeepEqual(start(null).manager.getPreference(), 'system');
+      assertDeepEqual(start(undefined).manager.getPreference(), 'system');
+      assertDeepEqual(start('dark').manager.getPreference(), 'dark');
+      const { manager } = start(null);
+      manager.setTheme('light');
+      assertDeepEqual(manager.getPreference(), 'light');
+    });
+  });
+
+  test('followSystem stores null, applies the system theme and emits', () => {
+    withSystemTheme((change) => {
+      const { manager, seen, stored } = start('light');
+      change(true);                     // ignored: light is the user's choice
+      assertDeepEqual(manager.getTheme(), 'light');
+      manager.followSystem();
+      assertDeepEqual(stored, [['settings.theme', null]]);
+      assertDeepEqual(manager.getTheme(), 'dark');
+      assertDeepEqual(seen, [{ theme: 'dark' }]);
+      assertDeepEqual(manager.getPreference(), 'system');
+    });
+  });
+
+  test('after followSystem a change of the system theme is followed again', () => {
+    withSystemTheme((change) => {
+      const { manager, seen } = start('dark');
+      manager.followSystem();
+      change(true);
+      change(false);
+      assertDeepEqual(manager.getTheme(), 'light');
+      assertDeepEqual(seen, [{ theme: 'light' }, { theme: 'dark' }, { theme: 'light' }]);
     });
   });
 });

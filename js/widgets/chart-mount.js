@@ -79,7 +79,8 @@ export function chartMount(widget, toChart = (c) => c) {
     const amend = services.history?.amend;
     // `everyStep`: der Alteintrag ist danach weg, Rückgängig muss die Einstellungen behalten.
     if (old && amend) amend(() => adoptLegacy(props, value, services, editable, old), { everyStep: true });
-    else if (old) adoptLegacy(props, value, services, editable, old);
+    // Without history the adoption still is no user action: it assigns no datasets row ids.
+    else if (old) (value.asAuto ?? ((/** @type {() => void} */ f) => f()))(() => adoptLegacy(props, value, services, editable, old));
 
     /** Konfiguration ohne die Rollenzuordnung (sie gehört nicht zum Diagrammtyp). @returns {any} */
     const plainConfig = () => {
@@ -145,7 +146,7 @@ export function chartMount(widget, toChart = (c) => c) {
       // Closed project: the chart shows the change (zoom, axis), nothing is stored.
       if (services.stateManager?.isCompleted?.() === true) return;
       const after = pickShown(chart.config, editable, cfg);
-      const { next, cleared } = diffEdits(value.get(), shown, after, editable, ownedKeys(cfg));
+      const { next, cleared } = diffEdits(value.get(), shown, after, editable, ownedKeys(cfg), cfg);
       written = JSON.stringify(next);
       if (!value.set(next)) { written = null; restore(chart, cfg, after); return; }
       // Das Feld bringt den Wert in seine Form (Schlüsselreihenfolge des Schemas): verglichen wird mit dem gespeicherten.
@@ -154,8 +155,9 @@ export function chartMount(widget, toChart = (c) => c) {
       appliedEdits = JSON.parse(written);
       if (cleared.length) cm.update(chart, Object.fromEntries(cleared.map((k) => [k, cfg[k] ?? ''])));
       // Ein geleerter Reihenname heißt wieder der Name der Modulkonfiguration.
-      if (Array.isArray(chart.config.series) && chart.config.series.some((/** @type {any} */ s, /** @type {number} */ i) => s?.name === '' && !!cfg.series?.[i]?.name)) {
-        cm.update(chart, { series: build(cfg, value.get() ?? {}).series });
+      const items = editable.items ?? 'series';
+      if (Array.isArray(chart.config[items]) && chart.config[items].some((/** @type {any} */ s, /** @type {number} */ i) => s?.name === '' && !!cfg[items]?.[i]?.name)) {
+        cm.update(chart, { [items]: build(cfg, value.get() ?? {})[items] });
         chart.refreshEditor?.();
       }
       shown = pickShown(chart.config, editable, cfg);
@@ -168,7 +170,7 @@ export function chartMount(widget, toChart = (c) => c) {
     const restore = (chart, cfg, after) => {
       const patch = build(cfg, value.get() ?? {});
       const stale = editable.base.filter((/** @type {string} */ k) => after[k] !== undefined && patch[k] === undefined);
-      resetToDefaults(chart, patch, stale, cfg);
+      resetToDefaults(chart, patch, stale, cfg, cm);
       cm.update(chart, patch);
       chart.refreshEditor?.();
       shown = pickShown(chart.config, editable, cfg);
@@ -194,7 +196,7 @@ export function chartMount(widget, toChart = (c) => c) {
       const vanished = editable.base.filter((/** @type {string} */ k) => appliedEdits[k] !== undefined && edits[k] === undefined && !owned.has(k) && !(k in config));
       appliedEdits = edits;
       if (slot.token) {
-        if (slot.chart) { resetToDefaults(slot.chart, config, vanished, cfg); cm.update(slot.chart, config); setAutoLabels(slot.chart, cfg); slot.chart.refreshEditor?.(); shown = pickShown(slot.chart.config, editable, cfg); } else slot.pending = config;
+        if (slot.chart) { resetToDefaults(slot.chart, config, vanished, cfg, cm); cm.update(slot.chart, config); setAutoLabels(slot.chart, cfg); slot.chart.refreshEditor?.(); shown = pickShown(slot.chart.config, editable, cfg); } else slot.pending = config;
         return;
       }
       const token = {};
@@ -220,21 +222,27 @@ export function chartMount(widget, toChart = (c) => c) {
 }
 
 /**
- * Entfallene Einstellungen auf den Wert zurücksetzen, den der Diagrammtyp ohne
- * Einstellung hätte (Vorgabe des Moduls, sonst Vorgabe des Typs). `update`
- * mischt nur; ein fehlender Schlüssel bliebe sonst stehen.
+ * Reset vanished settings (Undo, Reset, Import) to the value the chart would
+ * have without them: the module's value, else what `chartManager.create`
+ * would give a new chart — the Settings defaults (font sizes, `bgColor`,
+ * `showLegend`) over the type's defaults. `update` only merges; a missing key
+ * would otherwise stay. The chart itself is kept (no re-create): identity,
+ * open editor/popout, zoom and listeners stay, and nothing is written back.
  * @param {any} chart @param {any} patch @param {string[]} keys @param {any} cfg
+ * @param {any} cm chart manager of the widget (`settingsDefaults`, if it has one)
  * @returns {void}
  */
-function resetToDefaults(chart, patch, keys, cfg) {
+function resetToDefaults(chart, patch, keys, cfg, cm) {
   if (!keys.length) return;
   /** @type {Record<string, any>} */
   let defaults = {};
   try {
-    const probe = new chart.constructor(document.createElement('div'), {}, chart.context);
+    // Same merge as in create: Settings defaults as config, type defaults beneath.
+    const settings = typeof cm?.settingsDefaults === 'function' ? cm.settingsDefaults() : (chart.context?.fontDefaults ?? {});
+    const probe = new chart.constructor(document.createElement('div'), { ...settings }, chart.context);
     defaults = { ...probe.config };
     probe.destroy?.();
-  } catch { /* ohne Typvorgabe bleibt die Vorgabe des Moduls */ }
+  } catch { /* without type defaults the module's value stays the fallback */ }
   for (const k of keys) patch[k] = cfg[k] !== undefined ? cfg[k] : defaults[k];
 }
 

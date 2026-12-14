@@ -1,0 +1,4768 @@
+{
+  "appVersion": "2.3.0",
+  "exportedAt": "2026-12-03T20:26:17.000Z",
+  "version": "2.3.0",
+  "settings": {
+    "language": "de",
+    "theme": "light",
+    "chartTitleSize": 15,
+    "chartLabelSize": 12,
+    "chartTickSize": 11,
+    "chartColors": null,
+    "chartBgColor": null,
+    "chartShowLegend": true,
+    "showAlgoLabLinks": true,
+    "confidenceLevel": 95,
+    "power": 80
+  },
+  "phases": {
+    "data": [
+      {
+        "instanceId": "g2-bar",
+        "moduleId": "bar"
+      },
+      {
+        "instanceId": "g2-boxplot",
+        "moduleId": "boxplot"
+      },
+      {
+        "instanceId": "g2-calculator",
+        "moduleId": "calculator"
+      },
+      {
+        "instanceId": "g2-chart-suggestion",
+        "moduleId": "chart-suggestion"
+      },
+      {
+        "instanceId": "g2-contour-plot",
+        "moduleId": "contour-plot"
+      },
+      {
+        "instanceId": "g2-data-import",
+        "moduleId": "data-import"
+      },
+      {
+        "instanceId": "g2-data-transformation",
+        "moduleId": "data-transformation"
+      },
+      {
+        "instanceId": "g2-heatmap",
+        "moduleId": "heatmap"
+      },
+      {
+        "instanceId": "g2-histogram",
+        "moduleId": "histogram"
+      },
+      {
+        "instanceId": "g2-individual-value-plot",
+        "moduleId": "individual-value-plot"
+      },
+      {
+        "instanceId": "g2-model-data-generator",
+        "moduleId": "model-data-generator"
+      },
+      {
+        "instanceId": "g2-mosaic",
+        "moduleId": "mosaic"
+      },
+      {
+        "instanceId": "g2-pareto",
+        "moduleId": "pareto"
+      },
+      {
+        "instanceId": "g2-pie-chart",
+        "moduleId": "pie-chart"
+      },
+      {
+        "instanceId": "g2-probability-plot",
+        "moduleId": "probability-plot"
+      },
+      {
+        "instanceId": "g2-random-generator",
+        "moduleId": "random-generator"
+      },
+      {
+        "instanceId": "g2-rest-api",
+        "moduleId": "rest-api"
+      },
+      {
+        "instanceId": "g2-run-chart",
+        "moduleId": "run-chart"
+      },
+      {
+        "instanceId": "g2-unit-converter",
+        "moduleId": "unit-converter"
+      },
+      {
+        "instanceId": "g2-worksheet",
+        "moduleId": "worksheet"
+      },
+      {
+        "instanceId": "g2-xy-plot",
+        "moduleId": "xy-plot"
+      }
+    ],
+    "define": [
+      {
+        "instanceId": "g2-dmaic-calendar",
+        "moduleId": "dmaic-calendar"
+      },
+      {
+        "instanceId": "g2-five-why",
+        "moduleId": "five-why"
+      },
+      {
+        "instanceId": "g2-kano",
+        "moduleId": "kano"
+      },
+      {
+        "instanceId": "g2-project-charter",
+        "moduleId": "project-charter"
+      },
+      {
+        "instanceId": "g2-raci-matrix",
+        "moduleId": "raci-matrix"
+      },
+      {
+        "instanceId": "g2-sipoc",
+        "moduleId": "sipoc"
+      },
+      {
+        "instanceId": "g2-stakeholder-analysis",
+        "moduleId": "stakeholder-analysis"
+      },
+      {
+        "instanceId": "g2-survey-builder",
+        "moduleId": "survey-builder"
+      },
+      {
+        "instanceId": "g2-todo",
+        "moduleId": "todo"
+      },
+      {
+        "instanceId": "g2-voc-ctx-tree",
+        "moduleId": "voc-ctx-tree"
+      }
+    ],
+    "measure": [
+      {
+        "instanceId": "g2-gage-run-chart",
+        "moduleId": "gage-run-chart"
+      },
+      {
+        "instanceId": "g2-msa-typ1",
+        "moduleId": "msa-typ1"
+      },
+      {
+        "instanceId": "g2-msa-typ2",
+        "moduleId": "msa-typ2"
+      },
+      {
+        "instanceId": "g2-msa-typ4",
+        "moduleId": "msa-typ4"
+      },
+      {
+        "instanceId": "g2-msa-typ5",
+        "moduleId": "msa-typ5"
+      },
+      {
+        "instanceId": "g2-msa-typ6",
+        "moduleId": "msa-typ6"
+      },
+      {
+        "instanceId": "g2-process-capability",
+        "moduleId": "process-capability"
+      },
+      {
+        "instanceId": "g2-process-map",
+        "moduleId": "process-map"
+      }
+    ],
+    "analyze": [
+      {
+        "instanceId": "g2-activity-flowchart",
+        "moduleId": "activity-flowchart"
+      },
+      {
+        "instanceId": "g2-attribute-test",
+        "moduleId": "attribute-test"
+      },
+      {
+        "instanceId": "g2-ce-matrix",
+        "moduleId": "ce-matrix"
+      },
+      {
+        "instanceId": "g2-correlation",
+        "moduleId": "correlation"
+      },
+      {
+        "instanceId": "g2-deployment-flowchart",
+        "moduleId": "deployment-flowchart"
+      },
+      {
+        "instanceId": "g2-distribution-fit",
+        "moduleId": "distribution-fit"
+      },
+      {
+        "instanceId": "g2-fmea",
+        "moduleId": "fmea"
+      },
+      {
+        "instanceId": "g2-hypothesis-test",
+        "moduleId": "hypothesis-test"
+      },
+      {
+        "instanceId": "g2-ishikawa",
+        "moduleId": "ishikawa"
+      },
+      {
+        "instanceId": "g2-makigami",
+        "moduleId": "makigami"
+      },
+      {
+        "instanceId": "g2-multi-vari",
+        "moduleId": "multi-vari"
+      },
+      {
+        "instanceId": "g2-opportunity-flowchart",
+        "moduleId": "opportunity-flowchart"
+      },
+      {
+        "instanceId": "g2-outlier-test",
+        "moduleId": "outlier-test"
+      },
+      {
+        "instanceId": "g2-pairwise-comparison",
+        "moduleId": "pairwise-comparison"
+      },
+      {
+        "instanceId": "g2-resampling",
+        "moduleId": "resampling"
+      },
+      {
+        "instanceId": "g2-sample-size",
+        "moduleId": "sample-size"
+      }
+    ],
+    "improve": [
+      {
+        "instanceId": "g2-doe-advisor",
+        "moduleId": "doe-advisor"
+      },
+      {
+        "instanceId": "g2-doe-planner",
+        "moduleId": "doe-planner"
+      },
+      {
+        "instanceId": "g2-glm-regression",
+        "moduleId": "glm-regression"
+      },
+      {
+        "instanceId": "g2-morphological-box",
+        "moduleId": "morphological-box"
+      },
+      {
+        "instanceId": "g2-regression",
+        "moduleId": "regression"
+      },
+      {
+        "instanceId": "g2-response-optimization",
+        "moduleId": "response-optimization"
+      }
+    ],
+    "control": [
+      {
+        "instanceId": "g2-attribute-control-chart",
+        "moduleId": "attribute-control-chart"
+      },
+      {
+        "instanceId": "g2-control-chart",
+        "moduleId": "control-chart"
+      },
+      {
+        "instanceId": "g2-lessons-learned",
+        "moduleId": "lessons-learned"
+      },
+      {
+        "instanceId": "g2-multivariate-control-chart",
+        "moduleId": "multivariate-control-chart"
+      },
+      {
+        "instanceId": "g2-rare-event-chart",
+        "moduleId": "rare-event-chart"
+      },
+      {
+        "instanceId": "g2-short-run-chart",
+        "moduleId": "short-run-chart"
+      },
+      {
+        "instanceId": "g2-time-weighted-chart",
+        "moduleId": "time-weighted-chart"
+      },
+      {
+        "instanceId": "g2-transformed-imr-chart",
+        "moduleId": "transformed-imr-chart"
+      }
+    ],
+    "extras": [
+      {
+        "instanceId": "g2-triz-9-windows",
+        "moduleId": "triz-9-windows"
+      },
+      {
+        "instanceId": "g2-triz-contradiction-matrix",
+        "moduleId": "triz-contradiction-matrix"
+      },
+      {
+        "instanceId": "g2-triz-evolution-trends",
+        "moduleId": "triz-evolution-trends"
+      },
+      {
+        "instanceId": "g2-triz-function-analysis",
+        "moduleId": "triz-function-analysis"
+      },
+      {
+        "instanceId": "g2-triz-ifr",
+        "moduleId": "triz-ifr"
+      },
+      {
+        "instanceId": "g2-triz-physical-contradiction",
+        "moduleId": "triz-physical-contradiction"
+      },
+      {
+        "instanceId": "g2-triz-resources",
+        "moduleId": "triz-resources"
+      },
+      {
+        "instanceId": "g2-triz-sufield",
+        "moduleId": "triz-sufield"
+      }
+    ]
+  },
+  "phaseAchievement": {
+    "define": 0,
+    "measure": 0,
+    "analyze": 0,
+    "improve": 0,
+    "control": 0
+  },
+  "phaseAchievementHistory": {},
+  "chartEdits": {},
+  "projectMeta": {
+    "name": "Goldene Fixture v2.3.0 — alle Module in der gespeicherten Form",
+    "cycle": "dmaic",
+    "created": "2026-12-03T20:26:17.000Z",
+    "modified": "2026-12-11T12:21:56.910Z"
+  },
+  "dashboard": {
+    "layout": null
+  },
+  "moduleStates": {
+    "g2-activity-flowchart": {
+      "_schema": {
+        "name": "activity-flowchart",
+        "version": "1.0"
+      },
+      "steps": [
+        {
+          "id": "s1",
+          "title": "Anfrage erfassen",
+          "description": "Vertrieb erfasst die eingehende Kundenanfrage im CRM (Produkt, Menge, Wunschtermin).",
+          "kind": "activity",
+          "branchId": "main",
+          "decision": null,
+          "substeps": []
+        },
+        {
+          "id": "s2",
+          "title": "Machbarkeit prüfen",
+          "description": "Engineering prüft technische Umsetzbarkeit und verfügbare Kapazität.",
+          "kind": "activity",
+          "branchId": "main",
+          "decision": null,
+          "substeps": []
+        },
+        {
+          "id": "s3",
+          "title": "Angebot kalkulieren",
+          "description": "Preis- und Liefertermin-Kalkulation auf Basis der Machbarkeitsprüfung.",
+          "kind": "activity",
+          "branchId": "main",
+          "decision": null,
+          "substeps": []
+        },
+        {
+          "id": "s4",
+          "title": "Angebot freigegeben?",
+          "description": "Vertriebsleitung prüft Kalkulation und Konditionen.",
+          "kind": "decision",
+          "branchId": "main",
+          "decision": {
+            "label": "Angebot freigegeben?",
+            "noTarget": "s3"
+          },
+          "substeps": []
+        },
+        {
+          "id": "s4b",
+          "title": "Angebot überarbeiten",
+          "description": "Vertrieb passt Konditionen oder Kalkulation gemäß Rückmeldung der Vertriebsleitung an, bevor es zurück in die Kalkulation geht.",
+          "kind": "activity",
+          "branchId": "no:s4",
+          "decision": null,
+          "substeps": []
+        },
+        {
+          "id": "s5",
+          "title": "Angebot versenden",
+          "description": "Freigegebenes Angebot geht an den Kunden raus.",
+          "kind": "activity",
+          "branchId": "main",
+          "decision": null,
+          "substeps": []
+        },
+        {
+          "id": "s6",
+          "title": "Auftragsbestätigung erstellen",
+          "description": "Nach Kundenzusage wird die Auftragsbestätigung erstellt.",
+          "kind": "activity",
+          "branchId": "main",
+          "decision": null,
+          "substeps": []
+        }
+      ],
+      "expanded": []
+    },
+    "g2-attribute-control-chart": {
+      "_schema": {
+        "name": "attribute-control-chart",
+        "version": "1.0"
+      },
+      "chartTypeId": "p",
+      "defectsRef": null,
+      "sizeRef": null,
+      "constantN": 50,
+      "baselineCount": null,
+      "enabledRules": [
+        1
+      ],
+      "exampleWorksheetId": null,
+      "controlChartEdits": {}
+    },
+    "g2-attribute-test": {
+      "_schema": {
+        "name": "attribute-test",
+        "version": "1.0"
+      },
+      "testKind": "two",
+      "inputMode": "summary",
+      "direction": "two-sided",
+      "alpha": 0.05,
+      "p0": 0.5,
+      "pooled": false,
+      "ratePooled": false,
+      "equiv": {
+        "samples": 2,
+        "symmetric": true,
+        "delta": null,
+        "lower": null,
+        "upper": null
+      },
+      "exposurePerRow": 1,
+      "summary": {
+        "x": null,
+        "n": null,
+        "x1": 46,
+        "n1": 1200,
+        "x2": 21,
+        "n2": 1150,
+        "t": null,
+        "t1": null,
+        "t2": null,
+        "lambda0": null,
+        "diff0": 0,
+        "pairs": {
+          "labels": {
+            "before": "",
+            "after": ""
+          },
+          "counts": [
+            [
+              null,
+              null
+            ],
+            [
+              null,
+              null
+            ]
+          ]
+        },
+        "table": {
+          "rows": [
+            "A",
+            "B"
+          ],
+          "cols": [
+            "X",
+            "Y"
+          ],
+          "counts": [
+            [
+              null,
+              null
+            ],
+            [
+              null,
+              null
+            ]
+          ]
+        }
+      },
+      "colRefs": {
+        "response": null,
+        "group": null,
+        "rowVar": null,
+        "colVar": null,
+        "counts": null,
+        "before": null,
+        "after": null
+      },
+      "eventValue": null,
+      "exampleWorksheetId": null
+    },
+    "g2-bar": {
+      "_schema": {
+        "name": "bar",
+        "version": "1.0"
+      },
+      "datasets": [
+        {
+          "x": null,
+          "y": null,
+          "g": null
+        }
+      ],
+      "aggregation": "mean",
+      "stacked": false,
+      "exampleWorksheetId": null,
+      "chart": {}
+    },
+    "g2-boxplot": {
+      "_schema": {
+        "name": "boxplot",
+        "version": "1.0"
+      },
+      "datasets": [
+        {
+          "value": null,
+          "group": null
+        }
+      ],
+      "exampleWorksheetId": null,
+      "showStats": true,
+      "confLevel": 95,
+      "chart": {}
+    },
+    "g2-calculator": {
+      "_schema": {
+        "name": "calculator",
+        "version": "1.0"
+      },
+      "mode": "sci",
+      "expression": "",
+      "lastResult": null,
+      "memory": 0,
+      "angleMode": "DEG",
+      "dataset": [],
+      "ssDataset": [],
+      "lsl": null,
+      "usl": null
+    },
+    "g2-ce-matrix": {
+      "_schema": {
+        "name": "ce-matrix",
+        "version": "1.0"
+      },
+      "inputs": [
+        {
+          "id": "i1",
+          "name": "Routenplanung"
+        },
+        {
+          "id": "i2",
+          "name": "Anzahl Bestellungen pro Stunde"
+        },
+        {
+          "id": "i3",
+          "name": "Backofen-Auslastung"
+        },
+        {
+          "id": "i4",
+          "name": "Erfahrung des Fahrers"
+        },
+        {
+          "id": "i5",
+          "name": "Wetter / Verkehr"
+        },
+        {
+          "id": "i6",
+          "name": "Qualität der Thermo-Verpackung"
+        },
+        {
+          "id": "i7",
+          "name": "Zeit zwischen Backen und Abfahrt"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "o1",
+          "name": "Lieferzeit",
+          "weight": 10
+        },
+        {
+          "id": "o2",
+          "name": "Pizza-Temperatur",
+          "weight": 9
+        },
+        {
+          "id": "o3",
+          "name": "Adress-Trefferquote",
+          "weight": 7
+        },
+        {
+          "id": "o4",
+          "name": "Reklamationsquote",
+          "weight": 8
+        }
+      ],
+      "scores": {
+        "i1:o1": 9,
+        "i1:o2": 4,
+        "i1:o3": 7,
+        "i1:o4": 7,
+        "i2:o1": 8,
+        "i2:o2": 5,
+        "i2:o3": 2,
+        "i2:o4": 6,
+        "i3:o1": 7,
+        "i3:o2": 8,
+        "i3:o3": 1,
+        "i3:o4": 7,
+        "i4:o1": 6,
+        "i4:o2": 2,
+        "i4:o3": 8,
+        "i4:o4": 5,
+        "i5:o1": 8,
+        "i5:o2": 6,
+        "i5:o3": 3,
+        "i5:o4": 6,
+        "i6:o1": 2,
+        "i6:o2": 9,
+        "i6:o3": 1,
+        "i6:o4": 8,
+        "i7:o1": 5,
+        "i7:o2": 9,
+        "i7:o3": 0,
+        "i7:o4": 7
+      },
+      "scale": "0-10",
+      "paretoEdits": {}
+    },
+    "g2-chart-suggestion": {
+      "_schema": {
+        "name": "chart-suggestion",
+        "version": "1.0"
+      },
+      "columns": [
+        {
+          "instanceId": "__source__",
+          "sheetId": "sheet-lieferanten",
+          "columnId": "c-preisindex"
+        },
+        {
+          "instanceId": "__source__",
+          "sheetId": "sheet-lieferanten",
+          "columnId": "c-liefertreue"
+        },
+        {
+          "instanceId": "__source__",
+          "sheetId": "sheet-lieferanten",
+          "columnId": "c-bestellvolumen"
+        }
+      ],
+      "pick": "bubble",
+      "exampleWorksheetId": null
+    },
+    "g2-contour-plot": {
+      "_schema": {
+        "name": "contour-plot",
+        "version": "1.1"
+      },
+      "modelType": "quadratic",
+      "b": [
+        -638.5,
+        7.35,
+        18,
+        -0.02,
+        -1.5,
+        -0.05
+      ],
+      "customFormula": "",
+      "xLabel": "Temperatur",
+      "yLabel": "Druck",
+      "zLabel": "Ausbeute",
+      "xMin": 150,
+      "xMax": 210,
+      "yMin": 1,
+      "yMax": 5,
+      "goal": "max",
+      "datasets": [
+        {
+          "x": null,
+          "y": null,
+          "z": null
+        }
+      ],
+      "exampleWorksheetId": null,
+      "chartEdits": {}
+    },
+    "g2-control-chart": {
+      "_schema": {
+        "name": "control-chart",
+        "version": "1.1"
+      },
+      "chartTypeId": "i-mr",
+      "subgroupSize": 1,
+      "columnRef": null,
+      "baselineCount": null,
+      "stagesText": "",
+      "usl": null,
+      "lsl": null,
+      "enabledRules": [
+        1
+      ],
+      "annotations": {},
+      "subgroupAnnotations": {},
+      "frozenLimits": null,
+      "exampleWorksheetId": null,
+      "charts": {}
+    },
+    "g2-correlation": {
+      "_schema": {
+        "name": "correlation",
+        "version": "1.0"
+      },
+      "colRefs": [],
+      "confidenceLevel": 0.95,
+      "matrixMethod": "pearson",
+      "filterMinR": null,
+      "filterMaxP": null,
+      "exampleWorksheetId": null,
+      "pairEdits": {},
+      "matrixEdits": {}
+    },
+    "g2-data-import": {
+      "_schema": {
+        "name": "data-import",
+        "version": "1.0"
+      },
+      "file": null,
+      "options": {
+        "csv": {
+          "preset": "generic",
+          "delimiter": "auto",
+          "encoding": "utf-8",
+          "hasHeader": true,
+          "skipRows": 0
+        },
+        "xlsx": {
+          "hasHeader": true
+        },
+        "aqdef": {
+          "encoding": "windows-1252"
+        }
+      },
+      "activeSheet": 0
+    },
+    "g2-data-transformation": {
+      "_schema": {
+        "name": "data-transformation",
+        "version": "1.0"
+      },
+      "currentTF": "boxcox",
+      "columnRef": null,
+      "params": {
+        "boxcox": {
+          "lambda": null
+        },
+        "yeojohnson": {
+          "lambda": null
+        },
+        "johnson_su": {
+          "gamma": 0,
+          "delta": 1,
+          "xi": 0,
+          "lambdaJ": 1
+        },
+        "johnson_sb": {
+          "gamma": 0,
+          "delta": 1,
+          "xi": 0,
+          "lambdaJ": 1
+        }
+      },
+      "exampleWorksheetId": null,
+      "histOrigEdits": {},
+      "histTransEdits": {},
+      "ppOrigEdits": {},
+      "ppTransEdits": {}
+    },
+    "g2-deployment-flowchart": {
+      "_schema": {
+        "name": "deployment-flowchart",
+        "version": "1.0"
+      },
+      "steps": [
+        {
+          "id": "d1",
+          "title": "Bestellung aufgeben",
+          "description": "Der Kunde bestellt über das Portal oder per E-Mail.",
+          "laneId": "lane-kunde",
+          "substeps": []
+        },
+        {
+          "id": "d2",
+          "title": "Auftrag erfassen",
+          "description": "Vertrieb prüft die Bestellung und legt den Auftrag im ERP an.",
+          "laneId": "lane-vertrieb",
+          "substeps": []
+        },
+        {
+          "id": "d3",
+          "title": "Auftragsbestätigung senden",
+          "description": "Vertrieb bestätigt Menge, Preis und Liefertermin.",
+          "laneId": "lane-vertrieb",
+          "substeps": []
+        },
+        {
+          "id": "d4",
+          "title": "Auftrag fertigen",
+          "description": "Fertigung produziert und meldet den Auftrag fertig.",
+          "laneId": "lane-fertigung",
+          "substeps": []
+        },
+        {
+          "id": "d5",
+          "title": "Ware annehmen",
+          "description": "Der Kunde nimmt die Lieferung an und quittiert.",
+          "laneId": "lane-kunde",
+          "substeps": []
+        }
+      ],
+      "lanes": [
+        {
+          "id": "lane-kunde",
+          "name": "Kunde"
+        },
+        {
+          "id": "lane-vertrieb",
+          "name": "Vertrieb"
+        },
+        {
+          "id": "lane-fertigung",
+          "name": "Fertigung"
+        }
+      ],
+      "expanded": []
+    },
+    "g2-distribution-fit": {
+      "_schema": {
+        "name": "distribution-fit",
+        "version": "1.0"
+      },
+      "columnRef": null,
+      "dataType": "auto",
+      "exampleWorksheetId": null,
+      "chart": {}
+    },
+    "g2-dmaic-calendar": {
+      "_schema": {
+        "name": "dmaic-calendar",
+        "version": "1.1"
+      },
+      "events": [],
+      "viewMode": "month",
+      "axisFrom": 8,
+      "axisTo": 18,
+      "dayFrom": 0,
+      "dayTo": 4
+    },
+    "g2-doe-advisor": {
+      "_schema": {
+        "name": "doe-advisor",
+        "version": "1.1"
+      },
+      "currentStep": "phase",
+      "answers": {},
+      "history": [],
+      "tab": "overview"
+    },
+    "g2-doe-planner": {
+      "_schema": {
+        "name": "doe-planner",
+        "version": "1.0"
+      },
+      "doeName": "D-optimal RSM — 3 Faktoren, quadratisch",
+      "designType": "dopt",
+      "factors": [
+        {
+          "id": 1,
+          "name": "Temperatur",
+          "unit": "°C",
+          "kind": "continuous",
+          "levels": [
+            "150",
+            "200"
+          ]
+        },
+        {
+          "id": 2,
+          "name": "Druck",
+          "unit": "bar",
+          "kind": "continuous",
+          "levels": [
+            "1",
+            "5"
+          ]
+        },
+        {
+          "id": 3,
+          "name": "Zeit",
+          "unit": "min",
+          "kind": "continuous",
+          "levels": [
+            "10",
+            "30"
+          ]
+        }
+      ],
+      "responses": [
+        {
+          "name": "Ausbeute",
+          "unit": "%"
+        }
+      ],
+      "options": {
+        "randomize": true,
+        "centerPoints": false,
+        "replicates": 1,
+        "alphaType": "rotatable",
+        "ccdCenterPoints": 3,
+        "bbCenterPoints": 3,
+        "taguchiArray": "",
+        "optimalRuns": 12,
+        "optimalActiveTerms": [
+          "M0",
+          "M1",
+          "M2",
+          "Q0",
+          "Q1",
+          "Q2",
+          "I0_1",
+          "I0_2",
+          "I1_2"
+        ],
+        "forbiddenVertices": []
+      },
+      "seed": 0,
+      "selectedRes": null,
+      "selectedPBIdx": null,
+      "design": null,
+      "previewEdits": null,
+      "worksheetRef": null,
+      "sourceWorksheet": null,
+      "projectMode": false,
+      "projectName": "",
+      "projectPhases": [],
+      "analysisResponseIdx": 0,
+      "activePhaseIdx": -1
+    },
+    "g2-five-why": {
+      "_schema": {
+        "name": "five-why",
+        "version": "1.0"
+      },
+      "problem": "Pizza-Lieferzeit übersteigt 30 min",
+      "nodes": [
+        {
+          "id": 1,
+          "level": 1,
+          "parentId": null,
+          "answer": "Pizza kommt zu spät beim Kunden an",
+          "children": [
+            {
+              "id": 2,
+              "level": 2,
+              "parentId": 1,
+              "answer": "Fahrt vom Ofen zum Kunden dauert länger als geplant",
+              "children": [
+                {
+                  "id": 3,
+                  "level": 3,
+                  "parentId": 2,
+                  "answer": "Fahrer wählen suboptimale Routen oder geraten in Stau",
+                  "children": [
+                    {
+                      "id": 4,
+                      "level": 4,
+                      "parentId": 3,
+                      "answer": "Kein integriertes Routenplanungs-Tool im Bestellsystem",
+                      "children": [
+                        {
+                          "id": 5,
+                          "level": 5,
+                          "parentId": 4,
+                          "answer": "Bestellsystem wurde ursprünglich nur für Kassenbetrieb angeschafft; Logistikfunktion fehlt"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "collapsed": []
+    },
+    "g2-fmea": {
+      "_schema": {
+        "name": "fmea",
+        "version": "1.0"
+      },
+      "method": "ap",
+      "fmeaType": "process",
+      "risks": [
+        {
+          "id": "r1",
+          "step": "Bestellung annehmen",
+          "failureMode": "Falsche Adresse erfasst",
+          "effect": "Fahrer findet Kunde nicht, +15 min Verspätung",
+          "cause": "Kein Plausibilitäts-Check der Eingabe",
+          "prevention": "Pflichtfelder mit PLZ-Abgleich im Bestellformular",
+          "control": "Mündliche Bestätigung am Telefon",
+          "specialChar": "",
+          "justification": "",
+          "sev": 7,
+          "occ": 4,
+          "det": 5,
+          "actions": [
+            {
+              "id": "a1",
+              "text": "Telefonisches Adress-Briefing für neue Mitarbeitende",
+              "resp": "Filialleiter",
+              "date": "2026-03-03",
+              "done": true,
+              "deltaS": 0,
+              "deltaO": 1,
+              "deltaD": 0
+            },
+            {
+              "id": "a2",
+              "text": "Adress-Autovervollständigung im Bestellsystem aktivieren",
+              "resp": "IT",
+              "date": "2026-07-16",
+              "done": false,
+              "deltaS": 0,
+              "deltaO": 2,
+              "deltaD": 1
+            }
+          ]
+        },
+        {
+          "id": "r2",
+          "step": "Pizza backen",
+          "failureMode": "Ofen-Überlastung in Stoßzeiten",
+          "effect": "Pizza unter-/überbacken, Wartezeit +10 min",
+          "cause": "Bestellungen nicht zeitlich gepuffert",
+          "prevention": "Feste Backslots pro Viertelstunde",
+          "control": "Visuelle Sichtkontrolle Pizzabäcker",
+          "specialChar": "",
+          "justification": "",
+          "sev": 6,
+          "occ": 6,
+          "det": 4,
+          "actions": [
+            {
+              "id": "a1",
+              "text": "Sichtkontroll-Checkliste am Ofen einführen",
+              "resp": "Schichtleiter",
+              "date": "2026-04-02",
+              "done": true,
+              "deltaS": 0,
+              "deltaO": 0,
+              "deltaD": 1
+            },
+            {
+              "id": "a2",
+              "text": "Bestellannahme-Takt + Vorbereitungs-Vorlauf einführen",
+              "resp": "Filialleiter",
+              "date": "2026-07-31",
+              "done": false,
+              "deltaS": 1,
+              "deltaO": 3,
+              "deltaD": 0
+            }
+          ]
+        },
+        {
+          "id": "r3",
+          "step": "Verpacken",
+          "failureMode": "Thermo-Box nicht ausreichend isoliert",
+          "effect": "Pizza-Temperatur < 40 °C beim Kunden",
+          "cause": "Boxen veraltet, Dichtung defekt",
+          "prevention": "Thermo-Boxen nach Herstellerangabe vorheizen",
+          "control": "—",
+          "specialChar": "SC",
+          "justification": "",
+          "sev": 8,
+          "occ": 5,
+          "det": 8,
+          "actions": [
+            {
+              "id": "a1",
+              "text": "Dichtungen aller vorhandenen Boxen prüfen und defekte tauschen",
+              "resp": "Einkauf",
+              "date": "2026-05-02",
+              "done": true,
+              "deltaS": 0,
+              "deltaO": 1,
+              "deltaD": 2
+            },
+            {
+              "id": "a2",
+              "text": "Thermo-Boxen mit Doppelwand-Isolation beschaffen",
+              "resp": "Einkauf",
+              "date": "2026-08-20",
+              "done": false,
+              "deltaS": 0,
+              "deltaO": 2,
+              "deltaD": 3
+            }
+          ]
+        },
+        {
+          "id": "r4",
+          "step": "Auslieferung",
+          "failureMode": "Verkehrsstau, Umleitung",
+          "effect": "Lieferzeit > 45 min",
+          "cause": "Keine Echtzeit-Routenoptimierung",
+          "prevention": "Routenplanung mit Live-Verkehrsdaten",
+          "control": "Erfahrungswerte des Fahrers",
+          "specialChar": "",
+          "justification": "",
+          "sev": 5,
+          "occ": 7,
+          "det": 6,
+          "actions": [
+            {
+              "id": "a1",
+              "text": "Fahrer-Briefing für Stoßzeiten-Routen erstellt",
+              "resp": "Filialleiter",
+              "date": "2026-02-01",
+              "done": true,
+              "deltaS": 0,
+              "deltaO": 1,
+              "deltaD": 1
+            },
+            {
+              "id": "a2",
+              "text": "Routenplanungs-App mit Live-Traffic einführen",
+              "resp": "IT",
+              "date": "2026-09-09",
+              "done": false,
+              "deltaS": 0,
+              "deltaO": 3,
+              "deltaD": 2
+            }
+          ]
+        },
+        {
+          "id": "r5",
+          "step": "Pizza belegen",
+          "failureMode": "Allergen nicht deklariert",
+          "effect": "Allergische Reaktion beim Kunden",
+          "cause": "Rezepturänderung nicht in der Speisekarte nachgezogen",
+          "prevention": "Rezepturfreigabe nur mit aktualisierter Allergenliste",
+          "control": "Stichprobe Speisekarte gegen Rezeptur (monatlich)",
+          "specialChar": "CC",
+          "justification": "Rezepturwechsel ist für Q3 eingefroren; Prüfung im nächsten Review.",
+          "sev": 9,
+          "occ": 4,
+          "det": 6,
+          "actions": []
+        }
+      ],
+      "scales": {},
+      "collapsed": [],
+      "burndownEdits": {}
+    },
+    "g2-gage-run-chart": {
+      "_schema": {
+        "name": "gage-run-chart",
+        "version": "1.0"
+      },
+      "part": null,
+      "operator": null,
+      "measurement": null,
+      "refValue": null,
+      "partsPerRow": 7,
+      "connectWithin": true,
+      "showOperatorMean": true,
+      "gageInfo": {
+        "name": "",
+        "date": "",
+        "reporter": "",
+        "tolerance": "",
+        "misc": ""
+      },
+      "exampleWorksheetId": null,
+      "runStripEdits": {}
+    },
+    "g2-glm-regression": {
+      "_schema": {
+        "name": "glm-regression",
+        "version": "1.0"
+      },
+      "colRefs": [],
+      "yRef": null,
+      "trialsRef": null,
+      "successClass": null,
+      "method": "auto",
+      "confLevel": 0.95,
+      "alpha": 0.05,
+      "cutoff": 0.5,
+      "savedModelId": null,
+      "savedModelName": null,
+      "modelRecord": null,
+      "activeTab": "model",
+      "exampleWorksheetId": null,
+      "residualsEdits": {},
+      "qqEdits": {},
+      "cooksEdits": {},
+      "rocEdits": {}
+    },
+    "g2-heatmap": {
+      "_schema": {
+        "name": "heatmap",
+        "version": "1.0"
+      },
+      "datasets": [
+        {
+          "x": null,
+          "g": null,
+          "v": null
+        }
+      ],
+      "aggregation": "mean",
+      "exampleWorksheetId": null,
+      "chart": {}
+    },
+    "g2-histogram": {
+      "_schema": {
+        "name": "histogram",
+        "version": "2.0"
+      },
+      "datasets": [
+        {
+          "valueRef": null,
+          "groupRef": null
+        }
+      ],
+      "binMode": "auto",
+      "binWidth": null,
+      "confLevel": 95,
+      "exampleWorksheetId": null,
+      "showStats": true,
+      "histogramChart": {},
+      "legacySeries": []
+    },
+    "g2-hypothesis-test": {
+      "_schema": {
+        "name": "hypothesis-test",
+        "version": "1.0"
+      },
+      "category": "variance",
+      "testType": "one",
+      "direction": "two-sided",
+      "alpha": 0.05,
+      "powerGoal": 0.8,
+      "targetValue": "",
+      "targetType": "variance",
+      "colRef1": null,
+      "colRef2": null,
+      "colRefsK": [],
+      "equalVariances": false,
+      "exampleWorksheetId": null,
+      "residFittedChart": {},
+      "residProbChart": {},
+      "residHistChart": {},
+      "residOrderChart": {}
+    },
+    "g2-individual-value-plot": {
+      "_schema": {
+        "name": "individual-value-plot",
+        "version": "1.0"
+      },
+      "datasets": [
+        {
+          "value": null,
+          "group": null,
+          "group2": null,
+          "group3": null
+        }
+      ],
+      "confLevel": 95,
+      "exampleWorksheetId": null,
+      "showStats": true,
+      "chart": {}
+    },
+    "g2-ishikawa": {
+      "_schema": {
+        "name": "ishikawa",
+        "version": "1.0"
+      },
+      "problem": "Pizza-Lieferzeit übersteigt 30 min in Stoßzeiten",
+      "experts": [
+        {
+          "id": 1,
+          "name": "M. Müller (Filialleiter)",
+          "color": "#6366f1"
+        },
+        {
+          "id": 2,
+          "name": "G. Rossi (Pizzabäcker)",
+          "color": "#0891b2"
+        },
+        {
+          "id": 3,
+          "name": "K. Schmidt (Fahrer)",
+          "color": "#059669"
+        }
+      ],
+      "catLabels": {
+        "man": "",
+        "machine": "",
+        "environment": "",
+        "material": "",
+        "measurement": "",
+        "method": ""
+      },
+      "rows": [
+        {
+          "id": 1,
+          "stableId": "H-001",
+          "parentId": null,
+          "category": "man",
+          "name": "Fahrer-Erfahrung gering",
+          "description": "Neue Fahrer kennen Berliner Innenstadt schlecht",
+          "ratings": {
+            "1": 6,
+            "2": 4,
+            "3": 5
+          },
+          "status": "open"
+        },
+        {
+          "id": 2,
+          "stableId": "H-002",
+          "parentId": null,
+          "category": "method",
+          "name": "Suboptimale Routenplanung",
+          "description": "Fahrer fahren nach eigenem Gefühl, keine Optimierung",
+          "ratings": {
+            "1": 8,
+            "2": 5,
+            "3": 9
+          },
+          "status": "confirmed"
+        },
+        {
+          "id": 3,
+          "stableId": "H-003",
+          "parentId": null,
+          "category": "machine",
+          "name": "Ofen-Kapazität in Spitzen",
+          "description": "Nur ein Holzofen, max. 4 Pizzen parallel",
+          "ratings": {
+            "1": 7,
+            "2": 9,
+            "3": 4
+          },
+          "status": "confirmed"
+        },
+        {
+          "id": 4,
+          "stableId": "H-004",
+          "parentId": null,
+          "category": "material",
+          "name": "Thermo-Boxen veraltet",
+          "description": "Dichtungen porös, Wärmeverlust hoch",
+          "ratings": {
+            "1": 5,
+            "2": 3,
+            "3": 8
+          },
+          "status": "confirmed"
+        },
+        {
+          "id": 5,
+          "stableId": "H-005",
+          "parentId": null,
+          "category": "environment",
+          "name": "Verkehr Berlin-Mitte zur Hauptverkehrszeit",
+          "description": "Rush Hour 17–19 Uhr",
+          "ratings": {
+            "1": 8,
+            "2": 4,
+            "3": 9
+          },
+          "status": "open"
+        },
+        {
+          "id": 6,
+          "stableId": "H-006",
+          "parentId": null,
+          "category": "measurement",
+          "name": "Keine kontinuierliche Zeitmessung",
+          "description": "Lieferzeiten nur stichprobenartig erfasst",
+          "ratings": {
+            "1": 6,
+            "2": 5,
+            "3": 5
+          },
+          "status": "open"
+        }
+      ],
+      "snapshots": [],
+      "experiments": [
+        {
+          "id": 1,
+          "title": "Fahrer-Onboarding & Navi-App-Pflicht",
+          "description": "Strukturierte Einweisung neuer Fahrer in Top-50-Routen, verpflichtende Navi-App-Nutzung",
+          "responsible": "M. Müller (Filialleiter)",
+          "status": "done",
+          "startDate": "2026-04-10",
+          "endDate": "2026-04-24",
+          "costMoney": 800,
+          "costHours": 16,
+          "hypothesisIds": [
+            "H-001"
+          ]
+        },
+        {
+          "id": 2,
+          "title": "Routen-Optimierungs-Pilot",
+          "description": "Cloud-Routing-Software für alle Lieferungen einer Woche, Vergleich Soll-Ist-Zeit",
+          "responsible": "M. Müller (Filialleiter)",
+          "status": "running",
+          "startDate": "2026-05-08",
+          "endDate": "2026-06-04",
+          "costMoney": 1500,
+          "costHours": 40,
+          "hypothesisIds": [
+            "H-002",
+            "H-005"
+          ]
+        },
+        {
+          "id": 3,
+          "title": "Teig-Vorgaren in Rush Hour",
+          "description": "Teig-Vorgaren ab 17:00 Uhr testen, um Ofenzeit pro Pizza zu reduzieren — Geschmacks-Abnahme durch Stammkunden",
+          "responsible": "G. Rossi (Pizzabäcker)",
+          "status": "running",
+          "startDate": "2026-05-14",
+          "endDate": "2026-05-28",
+          "costMoney": 200,
+          "costHours": 20,
+          "hypothesisIds": [
+            "H-003"
+          ]
+        },
+        {
+          "id": 4,
+          "title": "Beschaffung Thermo-Boxen Gen. 3",
+          "description": "Austausch der 8 vorhandenen Boxen gegen neue Generation mit verbesserter Isolation",
+          "responsible": "M. Müller (Filialleiter)",
+          "status": "planned",
+          "startDate": "2026-06-05",
+          "endDate": "2026-06-19",
+          "costMoney": 1200,
+          "costHours": 12,
+          "hypothesisIds": [
+            "H-004"
+          ]
+        },
+        {
+          "id": 5,
+          "title": "Automatische Zeitmessung über Bestell-App",
+          "description": "Bestelleingang → Auslieferung wird per App-Statuswechsel automatisch erfasst (100% statt 65%)",
+          "responsible": "K. Schmidt (Fahrer)",
+          "status": "planned",
+          "startDate": "2026-06-12",
+          "endDate": "2026-07-10",
+          "costMoney": 600,
+          "costHours": 24,
+          "hypothesisIds": [
+            "H-006"
+          ]
+        },
+        {
+          "id": 6,
+          "title": "Zusatzfahrer in Rush Hour (17–20 Uhr)",
+          "description": "Vier Wochen lang einen weiteren Fahrer in der Hauptverkehrszeit; A/B-Vergleich Lieferzeit-Verteilung",
+          "responsible": "K. Schmidt (Fahrer)",
+          "status": "planned",
+          "startDate": "2026-06-26",
+          "endDate": "2026-07-24",
+          "costMoney": 2400,
+          "costHours": 60,
+          "hypothesisIds": [
+            "H-005",
+            "H-001"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "id": 1,
+          "name": "Lieferzeit-Median 32 min",
+          "description": "Median der gemessenen Lieferzeit der letzten 4 Wochen liegt bei 32 min (Sollwert ≤ 30 min)",
+          "date": "2026-04-16",
+          "owner": "M. Müller (Filialleiter)"
+        },
+        {
+          "id": 2,
+          "name": "44 % > 30 min in Rush Hour",
+          "description": "Zwischen 17:00 und 20:00 Uhr überschreiten 44 % aller Lieferungen die 30-Minuten-Grenze",
+          "date": "2026-04-18",
+          "owner": "M. Müller (Filialleiter)"
+        },
+        {
+          "id": 3,
+          "name": "11 Reklamationen „Pizza kalt“ / Monat",
+          "description": "Im März 2026 wurden 11 Reklamationen wegen kalter Pizza erfasst, gegenüber 4 im Vorjahresmonat",
+          "date": "2026-04-06",
+          "owner": "M. Müller (Filialleiter)"
+        },
+        {
+          "id": 4,
+          "name": "Bestell-Peak 18:30–19:15",
+          "description": "Höchste Bestelldichte mit > 9 Pizzen / 15 min — Ofen läuft an der Kapazitätsgrenze",
+          "date": "2026-04-24",
+          "owner": "G. Rossi (Pizzabäcker)"
+        },
+        {
+          "id": 5,
+          "name": "Neue Fahrer: +6,2 min ggü. Stammfahrern",
+          "description": "Lieferzeit-Vergleich Fahrer < 3 Monate Erfahrung vs. Stammfahrer (> 12 Monate): ø +6,2 min",
+          "date": "2026-04-29",
+          "owner": "K. Schmidt (Fahrer)"
+        },
+        {
+          "id": 6,
+          "name": "Thermo-Box-Audit: 5 von 8 defekt",
+          "description": "Sichtprüfung Dichtungen: 5 von 8 Boxen mit sichtbar porösen Dichtungen, 3 davon kritisch",
+          "date": "2026-05-07",
+          "owner": "M. Müller (Filialleiter)"
+        },
+        {
+          "id": 7,
+          "name": "Datenlücke: 35 % ohne Zeit-Datensatz",
+          "description": "Lieferzeit wird nur händisch in der Bestell-App eingetragen, ca. 35 % aller Bestellungen ohne erfassten Zeitstempel",
+          "date": "2026-05-14",
+          "owner": "K. Schmidt (Fahrer)"
+        }
+      ],
+      "images": {
+        "inScope": [],
+        "outScope": []
+      },
+      "paretoEdits": {}
+    },
+    "g2-kano": {
+      "_schema": {
+        "name": "kano",
+        "version": "1.0"
+      },
+      "source": {
+        "instanceId": null,
+        "level": "need"
+      },
+      "options": {
+        "importance": true
+      },
+      "items": [],
+      "respondents": [],
+      "answers": {},
+      "activeRespondentId": null,
+      "scatterEdits": {}
+    },
+    "g2-lessons-learned": {
+      "_schema": {
+        "name": "lessons-learned",
+        "version": "1.0"
+      },
+      "lessons": [
+        {
+          "id": "l1",
+          "title": "Vorab-Routenplanung spart im Pilot 5 min pro Bestellung",
+          "category": "success",
+          "phase": "improve",
+          "impact": "high",
+          "owner": "L. Becker",
+          "description": "Im Pilot wurden Routen vor Übergabe an den Fahrer in der App vorgeplant. Die durchschnittliche Lieferzeit sank von 42 auf 37 min.",
+          "rootCause": "Routen wurden bisher erst nach Übergabe spontan vom Fahrer entschieden.",
+          "recommendation": "Vorab-Routenplanung in den Standard-Prozess aufnehmen, App-Lizenzen für alle Schichten beschaffen.",
+          "actions": [
+            {
+              "text": "App-Lizenzen für alle Fahrer-Tablets",
+              "done": false
+            }
+          ],
+          "createdAt": 0,
+          "updatedAt": 0
+        },
+        {
+          "id": "l2",
+          "title": "Thermo-Doppelwand-Boxen halten Temperatur signifikant länger",
+          "category": "success",
+          "phase": "improve",
+          "impact": "high",
+          "owner": "Einkauf",
+          "description": "Im Test waren Pizzen aus den Doppelwand-Boxen nach 20 min noch bei 52 °C statt 38 °C in der Altbox.",
+          "rootCause": "Alte Boxen mit defekten Dichtungen, Wärmeverlust > 10 °C/15 min.",
+          "recommendation": "Komplettausstattung mit Doppelwand-Boxen, alte Boxen entsorgen.",
+          "actions": [
+            {
+              "text": "30 Doppelwand-Boxen beschaffen",
+              "done": true
+            }
+          ],
+          "createdAt": 0,
+          "updatedAt": 0
+        },
+        {
+          "id": "l3",
+          "title": "Wochenstart-Standup verkürzt Schnittstellen-Probleme",
+          "category": "improve",
+          "phase": "control",
+          "impact": "medium",
+          "owner": "M. Müller",
+          "description": "Ein 15-min-Standup am Montagmorgen mit Bestellannahme, Küche, Fahrern reduziert Missverständnisse über die Woche.",
+          "rootCause": "Frühere Kommunikation lief nur ad-hoc bei akuten Problemen.",
+          "recommendation": "Standup dauerhaft etablieren, Filialleiter moderiert.",
+          "actions": [],
+          "createdAt": 0,
+          "updatedAt": 0
+        },
+        {
+          "id": "l4",
+          "title": "Bestellannahme war unterschätzter Engpass",
+          "category": "problem",
+          "phase": "analyze",
+          "impact": "medium",
+          "owner": "L. Becker",
+          "description": "Adresseingabe ohne Autocomplete führt zu 15 % Adress-Korrekturen — verzögert die gesamte Liefer-Kette.",
+          "rootCause": "Bestellsystem ohne Adress-Datenbank gewählt, weil ursprünglich nur Kassenbetrieb.",
+          "recommendation": "Bei Neuanschaffung von Software die Logistikfunktionen mit-evaluieren.",
+          "actions": [
+            {
+              "text": "Adress-Autovervollständigung im Bestellsystem aktivieren",
+              "done": false
+            }
+          ],
+          "createdAt": 0,
+          "updatedAt": 0
+        }
+      ]
+    },
+    "g2-makigami": {
+      "_schema": {
+        "name": "makigami",
+        "version": "1.0"
+      },
+      "title": "Auftragsabwicklung Innendienst",
+      "roles": [
+        {
+          "id": "r-kunde",
+          "label": "Kunde"
+        },
+        {
+          "id": "r-vertrieb",
+          "label": "Vertriebsinnendienst"
+        },
+        {
+          "id": "r-disp",
+          "label": "Disposition"
+        },
+        {
+          "id": "r-lager",
+          "label": "Lager"
+        },
+        {
+          "id": "r-buha",
+          "label": "Buchhaltung"
+        }
+      ],
+      "steps": [
+        {
+          "id": "s-1",
+          "title": "Anfrage absenden",
+          "description": "Kunde sendet Anfrage per E-Mail oder über Webformular.",
+          "roleIds": [
+            "r-kunde"
+          ],
+          "processTime": "3min",
+          "waitTime": "",
+          "mudaIds": [],
+          "notes": ""
+        },
+        {
+          "id": "s-2",
+          "title": "Anfrage erfassen",
+          "description": "Vertrieb übernimmt die Anfrage aus dem zentralen Postfach, legt einen Vorgang im CRM an.",
+          "roleIds": [
+            "r-vertrieb"
+          ],
+          "processTime": "8min",
+          "waitTime": "1h",
+          "mudaIds": [
+            "muda-inventory",
+            "muda-waiting"
+          ],
+          "notes": "Anfragen sammeln sich im Postfach; vereinzelt Liegezeiten über Stunden."
+        },
+        {
+          "id": "s-3",
+          "title": "Verfügbarkeit prüfen",
+          "description": "Vertrieb fragt beim Lager nach Bestand und Liefertermin.",
+          "roleIds": [
+            "r-vertrieb",
+            "r-lager"
+          ],
+          "processTime": "5min",
+          "waitTime": "2h",
+          "mudaIds": [
+            "muda-waiting",
+            "muda-motion"
+          ],
+          "notes": "Übergabe Vertrieb → Lager per E-Mail; Rückmeldung nicht zugesichert."
+        },
+        {
+          "id": "s-4",
+          "title": "Angebot erstellen",
+          "description": "Angebot im Word-Template erstellen, Preise aus Kalkulationstabelle ziehen.",
+          "roleIds": [
+            "r-vertrieb"
+          ],
+          "processTime": "15min",
+          "waitTime": "30min",
+          "mudaIds": [
+            "muda-overprocessing"
+          ],
+          "notes": "Template wird manuell befüllt — Über-Bearbeitung bei Standard-Anfragen."
+        },
+        {
+          "id": "s-5",
+          "title": "Angebot prüfen",
+          "description": "Kunde prüft, holt ggf. interne Freigaben ein.",
+          "roleIds": [
+            "r-kunde"
+          ],
+          "processTime": "5min",
+          "waitTime": "1d",
+          "mudaIds": [
+            "muda-waiting"
+          ],
+          "notes": "Kunde-seitige Wartezeit — größter Hebel auf Lead Time."
+        },
+        {
+          "id": "s-6",
+          "title": "Auftragsbestätigung",
+          "description": "Vertrieb bestätigt den Auftrag, sendet AB an Kunde und intern an Disposition.",
+          "roleIds": [
+            "r-vertrieb"
+          ],
+          "processTime": "4min",
+          "waitTime": "4h",
+          "mudaIds": [
+            "muda-waiting"
+          ],
+          "notes": ""
+        },
+        {
+          "id": "s-7",
+          "title": "Disposition",
+          "description": "Disposition plant Kommissionierung und Versandtermin ein.",
+          "roleIds": [
+            "r-disp"
+          ],
+          "processTime": "8min",
+          "waitTime": "6h",
+          "mudaIds": [
+            "muda-waiting",
+            "muda-transport"
+          ],
+          "notes": "Wartezeit hängt am Versandfenster (täglich 14:00 Uhr)."
+        },
+        {
+          "id": "s-8",
+          "title": "Rechnung erstellen",
+          "description": "Buchhaltung erstellt Rechnung nach Lieferschein-Eingang.",
+          "roleIds": [
+            "r-buha"
+          ],
+          "processTime": "5min",
+          "waitTime": "1d",
+          "mudaIds": [
+            "muda-waiting",
+            "muda-defects"
+          ],
+          "notes": "Rückläufer bei fehlenden Steuernummern oder Adressabweichungen."
+        }
+      ],
+      "mudaCategories": [
+        {
+          "id": "muda-transport",
+          "code": "T",
+          "labelKey": "muda.transport",
+          "label": "",
+          "color": "#4a90e2"
+        },
+        {
+          "id": "muda-inventory",
+          "code": "I",
+          "labelKey": "muda.inventory",
+          "label": "",
+          "color": "#f5a623"
+        },
+        {
+          "id": "muda-motion",
+          "code": "M",
+          "labelKey": "muda.motion",
+          "label": "",
+          "color": "#9b59b6"
+        },
+        {
+          "id": "muda-waiting",
+          "code": "W",
+          "labelKey": "muda.waiting",
+          "label": "",
+          "color": "#d0021b"
+        },
+        {
+          "id": "muda-overproduction",
+          "code": "O",
+          "labelKey": "muda.overproduction",
+          "label": "",
+          "color": "#50e3c2"
+        },
+        {
+          "id": "muda-overprocessing",
+          "code": "O+",
+          "labelKey": "muda.overprocessing",
+          "label": "",
+          "color": "#f8a01c"
+        },
+        {
+          "id": "muda-defects",
+          "code": "D",
+          "labelKey": "muda.defects",
+          "label": "",
+          "color": "#bd10e0"
+        },
+        {
+          "id": "muda-skills",
+          "code": "S",
+          "labelKey": "muda.skills",
+          "label": "",
+          "color": "#7ed321"
+        }
+      ],
+      "timeUnits": [
+        {
+          "id": "unit-s",
+          "label": "s",
+          "factorSeconds": 1
+        },
+        {
+          "id": "unit-min",
+          "label": "min",
+          "factorSeconds": 60
+        },
+        {
+          "id": "unit-h",
+          "label": "h",
+          "factorSeconds": 3600
+        },
+        {
+          "id": "unit-d",
+          "label": "d",
+          "factorSeconds": 28800
+        }
+      ],
+      "collapsed": [],
+      "settingsOpen": false
+    },
+    "g2-model-data-generator": {
+      "_schema": {
+        "name": "model-data-generator",
+        "version": "1.1"
+      },
+      "factors": [
+        {
+          "name": "Temperatur",
+          "min": 150,
+          "max": 250
+        },
+        {
+          "name": "Druck",
+          "min": 1,
+          "max": 10
+        },
+        {
+          "name": "Zeit",
+          "min": 5,
+          "max": 60
+        }
+      ],
+      "maxOrder": 3,
+      "betas": {},
+      "intercept": 50,
+      "yName": "Y",
+      "samplingMethod": "random",
+      "sampleSize": 100,
+      "noiseStd": 2,
+      "seed": 42
+    },
+    "g2-morphological-box": {
+      "_schema": {
+        "name": "morphological-box",
+        "version": "1.0"
+      },
+      "parameters": [
+        {
+          "id": "p-vehicle",
+          "name": "Lieferfahrzeug",
+          "options": [
+            {
+              "id": "o-bike",
+              "label": "E-Bike"
+            },
+            {
+              "id": "o-scooter",
+              "label": "Motorroller"
+            },
+            {
+              "id": "o-car",
+              "label": "Auto"
+            }
+          ]
+        },
+        {
+          "id": "p-heat",
+          "name": "Warmhaltung",
+          "options": [
+            {
+              "id": "o-thermo",
+              "label": "Thermobox"
+            },
+            {
+              "id": "o-heated",
+              "label": "Akku-Heizbox"
+            },
+            {
+              "id": "o-bag",
+              "label": "Isoliertasche"
+            }
+          ]
+        },
+        {
+          "id": "p-channel",
+          "name": "Bestellannahme",
+          "options": [
+            {
+              "id": "o-phone",
+              "label": "Telefon"
+            },
+            {
+              "id": "o-app",
+              "label": "App"
+            },
+            {
+              "id": "o-web",
+              "label": "Webshop"
+            }
+          ]
+        },
+        {
+          "id": "p-radius",
+          "name": "Liefergebiet",
+          "options": [
+            {
+              "id": "o-r3",
+              "label": "3 km"
+            },
+            {
+              "id": "o-r6",
+              "label": "6 km"
+            },
+            {
+              "id": "o-r10",
+              "label": "10 km"
+            }
+          ]
+        }
+      ],
+      "conflicts": [
+        [
+          "o-bike",
+          "o-heated"
+        ],
+        [
+          "o-bike",
+          "o-r10"
+        ],
+        [
+          "o-bag",
+          "o-r10"
+        ]
+      ],
+      "concepts": [
+        {
+          "id": "c-local",
+          "name": "Schnell im Kiez",
+          "picks": {
+            "p-vehicle": "o-bike",
+            "p-heat": "o-thermo",
+            "p-channel": "o-app",
+            "p-radius": "o-r3"
+          }
+        },
+        {
+          "id": "c-wide",
+          "name": "Großes Gebiet",
+          "picks": {
+            "p-vehicle": "o-car",
+            "p-heat": "o-heated",
+            "p-channel": "o-phone",
+            "p-radius": "o-r10"
+          }
+        },
+        {
+          "id": "c-cheap",
+          "name": "Günstig",
+          "picks": {
+            "p-vehicle": "o-scooter",
+            "p-heat": "o-bag",
+            "p-channel": "o-web",
+            "p-radius": "o-r10"
+          }
+        }
+      ],
+      "view": "box",
+      "activeConceptId": "c-local"
+    },
+    "g2-mosaic": {
+      "_schema": {
+        "name": "mosaic",
+        "version": "1.0"
+      },
+      "datasets": [
+        {
+          "x": null,
+          "g": null
+        }
+      ],
+      "exampleWorksheetId": null,
+      "chart": {}
+    },
+    "g2-msa-typ1": {
+      "_schema": {
+        "name": "msa-typ1",
+        "version": "1.0"
+      },
+      "params": {
+        "name": "",
+        "unit": "mm",
+        "ref": null,
+        "lsl": null,
+        "usl": null,
+        "k1": 0.2,
+        "k2": 3
+      },
+      "columnRef": null,
+      "exampleWorksheetId": null,
+      "runChartEdits": {},
+      "histogramChart": {}
+    },
+    "g2-msa-typ2": {
+      "_schema": {
+        "name": "msa-typ2",
+        "version": "1.0"
+      },
+      "part": null,
+      "operator": null,
+      "measurement": null,
+      "lsl": null,
+      "usl": null,
+      "alpha": 0.05,
+      "k": 6,
+      "verdictBasis": "auto",
+      "sigmaHist": null,
+      "exampleWorksheetId": null,
+      "componentsEdits": {},
+      "byPartEdits": {},
+      "byOperatorEdits": {},
+      "interactionEdits": {},
+      "xbarEdits": {},
+      "rEdits": {},
+      "runStripEdits": {}
+    },
+    "g2-msa-typ4": {
+      "_schema": {
+        "name": "msa-typ4",
+        "version": "1.0"
+      },
+      "params": {
+        "name": "",
+        "unit": "mm",
+        "norm": "AIAG",
+        "pvMode": "tolerance",
+        "tolerance": {
+          "LSL": null,
+          "USL": null
+        },
+        "sigmaP": null,
+        "alpha": 0.05
+      },
+      "refColumn": null,
+      "measColumn": null,
+      "exampleWorksheetId": null,
+      "linearityChart": {},
+      "pctBiasChart": {},
+      "perRefChart": {},
+      "residualChart": {}
+    },
+    "g2-msa-typ5": {
+      "_schema": {
+        "name": "msa-typ5",
+        "version": "1.0"
+      },
+      "type": "binary",
+      "positiveLevel": null,
+      "weights": "quadratic",
+      "alpha": 0.05,
+      "ruleSet": "aiag",
+      "layout": "long",
+      "trials": 2,
+      "part": null,
+      "appraiser": null,
+      "rating": null,
+      "reference": null,
+      "replicate": null,
+      "ratings": [],
+      "exampleWorksheetId": null,
+      "kappaEdits": {},
+      "effectivenessEdits": {},
+      "sdtEdits": {},
+      "runStripEdits": {},
+      "heatmapEdits": {}
+    },
+    "g2-msa-typ6": {
+      "_schema": {
+        "name": "msa-typ6",
+        "version": "1.0"
+      },
+      "params": {
+        "measurementName": "",
+        "unit": "mm",
+        "chartType": "i-mr",
+        "limitsMode": "from-study",
+        "baselineK": 20,
+        "mu0": null,
+        "sigma0": null,
+        "enabledRules": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "alpha": 0.05
+      },
+      "columns": {
+        "timestamp": null,
+        "value": null,
+        "subgroup": null
+      },
+      "sourceTyp1InstanceId": null,
+      "exampleWorksheetId": null,
+      "primaryChart": {},
+      "secondaryChart": {},
+      "driftChart": {}
+    },
+    "g2-multi-vari": {
+      "_schema": {
+        "name": "multi-vari",
+        "version": "1.0"
+      },
+      "measurement": null,
+      "factors": [
+        {
+          "id": "f1",
+          "ref": null
+        },
+        {
+          "id": "f2",
+          "ref": null
+        }
+      ],
+      "modelForm": "nested",
+      "estimator": "anova",
+      "showPoints": true,
+      "connectMeans": true,
+      "showGroupMean": true,
+      "showRefLine": true,
+      "exampleWorksheetId": null,
+      "stripEdits": {}
+    },
+    "g2-multivariate-control-chart": {
+      "_schema": {
+        "name": "multivariate-control-chart",
+        "version": "1.0"
+      },
+      "columnRefs": [],
+      "alpha": 0.0027,
+      "baselineCount": null,
+      "exampleWorksheetId": null,
+      "chart": {}
+    },
+    "g2-opportunity-flowchart": {
+      "_schema": {
+        "name": "opportunity-flowchart",
+        "version": "1.0"
+      },
+      "steps": [
+        {
+          "id": "o1",
+          "title": "Kundenanfrage aufnehmen",
+          "description": "Vertrieb erfasst Bedarf, Menge und Wunschtermin direkt im Kundengespräch.",
+          "side": "va",
+          "substeps": []
+        },
+        {
+          "id": "o2",
+          "title": "Fehlende Angaben nachfordern",
+          "description": "Unvollständige Anfragen gehen zurück an den Kunden — Wartezeit ohne Wertzuwachs.",
+          "side": "nva",
+          "substeps": []
+        },
+        {
+          "id": "o3",
+          "title": "Angebot kalkulieren",
+          "description": "Preis, Liefertermin und Konditionen werden ermittelt.",
+          "side": "va",
+          "substeps": []
+        },
+        {
+          "id": "o4",
+          "title": "Kalkulation nach Rückfrage korrigieren",
+          "description": "Die Vertriebsleitung beanstandet die Marge, die Kalkulation wird überarbeitet.",
+          "side": "nva",
+          "substeps": []
+        },
+        {
+          "id": "o5",
+          "title": "Angebot versenden",
+          "description": "Das freigegebene Angebot geht an den Kunden.",
+          "side": "va",
+          "substeps": []
+        }
+      ],
+      "expanded": []
+    },
+    "g2-outlier-test": {
+      "_schema": {
+        "name": "outlier-test",
+        "version": "1.0"
+      },
+      "colRef": null,
+      "alpha": 0.05,
+      "side": "two-sided",
+      "tukeyFactor": 1.5,
+      "hampelK": 3,
+      "zThreshold": 3,
+      "modZThreshold": 3.5,
+      "esdMaxOutliers": null,
+      "enabled": [
+        "grubbs",
+        "dixon-q",
+        "generalized-esd",
+        "tukey-iqr",
+        "hampel",
+        "z-score",
+        "modified-z"
+      ],
+      "chartMethod": "all",
+      "exampleWorksheetId": null,
+      "chart": {}
+    },
+    "g2-pairwise-comparison": {
+      "_schema": {
+        "name": "pairwise-comparison",
+        "version": "1.0"
+      },
+      "criteria": [
+        "Lieferzeit",
+        "Pizzaqualität",
+        "Preis",
+        "Mitarbeiterzufriedenheit",
+        "Reklamationsquote"
+      ],
+      "matrix": [],
+      "pairs": [],
+      "currentPair": 0,
+      "viewPhase": "input"
+    },
+    "g2-pareto": {
+      "_schema": {
+        "name": "pareto",
+        "version": "1.0"
+      },
+      "datasets": [
+        {
+          "x": null,
+          "y": null,
+          "g": null
+        }
+      ],
+      "aggregation": "sum",
+      "exampleWorksheetId": null,
+      "chart": {}
+    },
+    "g2-pie-chart": {
+      "_schema": {
+        "name": "pie-chart",
+        "version": "1.0"
+      },
+      "datasets": [
+        {
+          "value": null,
+          "label": null
+        }
+      ],
+      "exampleWorksheetId": null,
+      "chart": {}
+    },
+    "g2-probability-plot": {
+      "_schema": {
+        "name": "probability-plot",
+        "version": "1.0"
+      },
+      "datasets": [
+        {
+          "valueRef": null,
+          "groupRef": null
+        }
+      ],
+      "exampleWorksheetId": null,
+      "showStats": true,
+      "confLevel": 95,
+      "chart": {},
+      "legacySeries": []
+    },
+    "g2-process-capability": {
+      "_schema": {
+        "name": "process-capability",
+        "version": "1.0"
+      },
+      "params": {
+        "name": "",
+        "unit": "mm",
+        "lsl": null,
+        "target": null,
+        "usl": null,
+        "confidence": 95,
+        "subgroupMode": "size",
+        "subgroupSize": 1,
+        "withinMethod": "",
+        "unbiased": true,
+        "mrSpan": 2
+      },
+      "columnRef": null,
+      "subgroupColumnRef": null,
+      "embeddedValues": null,
+      "embeddedLabel": "",
+      "histogramChart": {}
+    },
+    "g2-process-map": {
+      "_schema": {
+        "name": "process-map",
+        "version": "1.0"
+      },
+      "steps": [
+        {
+          "id": "s1",
+          "title": "Bestellung annehmen",
+          "description": "Online-Plattform oder Telefon; Adresse + Wunschzeit erfassen",
+          "valueType": "va",
+          "inputs": [
+            {
+              "id": "i1a",
+              "name": "Kundenanruf / Online-Order",
+              "inputType": null
+            },
+            {
+              "id": "i1b",
+              "name": "Adressdaten",
+              "inputType": "noise"
+            },
+            {
+              "id": "i1c",
+              "name": "Wunschlieferzeit",
+              "inputType": "param"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "o1",
+              "name": "Auftrag im System"
+            }
+          ],
+          "substeps": [],
+          "loop": null
+        },
+        {
+          "id": "s2",
+          "title": "Auftrag an Küche weiterleiten",
+          "description": "Bon-Drucker in der Küche",
+          "valueType": "bnva",
+          "inputs": [
+            {
+              "id": "i2a",
+              "name": "Auftrag im System",
+              "inputType": null
+            },
+            {
+              "id": "i2b",
+              "name": "Bon-Drucker-Status",
+              "inputType": "noise"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "o2",
+              "name": "Küchenbon"
+            }
+          ],
+          "substeps": [],
+          "loop": null
+        },
+        {
+          "id": "s3",
+          "title": "Pizza belegen",
+          "description": "Teig ausrollen, Tomatensauce, Käse, Beläge",
+          "valueType": "va",
+          "inputs": [
+            {
+              "id": "i3a",
+              "name": "Teigmenge (g)",
+              "inputType": "param"
+            },
+            {
+              "id": "i3b",
+              "name": "Sauce-Menge (ml)",
+              "inputType": "param"
+            },
+            {
+              "id": "i3c",
+              "name": "Käse-Menge (g)",
+              "inputType": "param"
+            },
+            {
+              "id": "i3d",
+              "name": "Belag-Auswahl",
+              "inputType": "param"
+            },
+            {
+              "id": "i3e",
+              "name": "Teig-Reifegrad",
+              "inputType": "noise"
+            },
+            {
+              "id": "i3f",
+              "name": "Belag-Frische",
+              "inputType": "noise"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "o3",
+              "name": "Roh-Pizza"
+            }
+          ],
+          "substeps": [],
+          "loop": null
+        },
+        {
+          "id": "s4",
+          "title": "Pizza backen",
+          "description": "Im Holzofen 4–6 min bei ca. 350 °C",
+          "valueType": "va",
+          "inputs": [
+            {
+              "id": "i4a",
+              "name": "Roh-Pizza",
+              "inputType": null
+            },
+            {
+              "id": "i4b",
+              "name": "Ofentemperatur (°C)",
+              "inputType": "param"
+            },
+            {
+              "id": "i4c",
+              "name": "Backzeit (min)",
+              "inputType": "param"
+            },
+            {
+              "id": "i4d",
+              "name": "Ofenauslastung",
+              "inputType": "noise"
+            },
+            {
+              "id": "i4e",
+              "name": "Holzfeuchte",
+              "inputType": "noise"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "o4",
+              "name": "Fertige Pizza"
+            }
+          ],
+          "substeps": [],
+          "loop": null
+        },
+        {
+          "id": "s5",
+          "title": "Schneiden + verpacken",
+          "description": "Pizzaschneider, Karton, in Thermo-Box",
+          "valueType": "va",
+          "inputs": [
+            {
+              "id": "i5a",
+              "name": "Fertige Pizza",
+              "inputType": null
+            },
+            {
+              "id": "i5b",
+              "name": "Kartongröße",
+              "inputType": "param"
+            },
+            {
+              "id": "i5c",
+              "name": "Thermo-Box-Temperatur",
+              "inputType": "param"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "o5",
+              "name": "Verpackte Pizza"
+            }
+          ],
+          "substeps": [],
+          "loop": null
+        },
+        {
+          "id": "s6",
+          "title": "Fahrer übernimmt + Adresse prüfen",
+          "description": "Bestellung an Fahrer, Adresse abgleichen",
+          "valueType": "bnva",
+          "inputs": [
+            {
+              "id": "i6a",
+              "name": "Verpackte Pizza",
+              "inputType": null
+            },
+            {
+              "id": "i6b",
+              "name": "Fahrer-Verfügbarkeit",
+              "inputType": "noise"
+            },
+            {
+              "id": "i6c",
+              "name": "Zugewiesene Tour",
+              "inputType": "param"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "o6",
+              "name": "Übergabeprotokoll"
+            }
+          ],
+          "substeps": [],
+          "loop": null
+        },
+        {
+          "id": "s7",
+          "title": "Auslieferung",
+          "description": "Fahrt zum Kunden",
+          "valueType": "va",
+          "inputs": [
+            {
+              "id": "i7a",
+              "name": "Route",
+              "inputType": "param"
+            },
+            {
+              "id": "i7b",
+              "name": "Fahrer-Erfahrung",
+              "inputType": "param"
+            },
+            {
+              "id": "i7c",
+              "name": "Verkehrslage",
+              "inputType": "noise"
+            },
+            {
+              "id": "i7d",
+              "name": "Wetter",
+              "inputType": "noise"
+            },
+            {
+              "id": "i7e",
+              "name": "Distanz (km)",
+              "inputType": "noise"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "o7",
+              "name": "Pizza beim Kunden"
+            }
+          ],
+          "substeps": [],
+          "loop": null
+        },
+        {
+          "id": "s8",
+          "title": "Übergabe + Bezahlung",
+          "description": "Pizza übergeben, Bezahlung kontaktlos/bar",
+          "valueType": "va",
+          "inputs": [
+            {
+              "id": "i8a",
+              "name": "Pizza beim Kunden",
+              "inputType": null
+            },
+            {
+              "id": "i8b",
+              "name": "Kundenpräsenz",
+              "inputType": "noise"
+            },
+            {
+              "id": "i8c",
+              "name": "Zahlungsmethode",
+              "inputType": "param"
+            }
+          ],
+          "outputs": [
+            {
+              "id": "o8",
+              "name": "Bezahlung"
+            },
+            {
+              "id": "o9",
+              "name": "Kundenfeedback"
+            }
+          ],
+          "substeps": [],
+          "loop": null
+        }
+      ],
+      "expanded": []
+    },
+    "g2-project-charter": {
+      "_schema": {
+        "name": "project-charter",
+        "version": "1.0"
+      },
+      "problemStatement": "Lieferzeiten der Bella Margherita liegen seit Q3 im Schnitt bei 42 min (Ziel war 30 min). Reklamationsquote wegen kalter Pizza ist von 4 % auf 11 % gestiegen. Im Mittagsgeschäft und in den Abendspitzen treten regelmäßig Wartezeiten über 60 min auf.",
+      "goals": [
+        {
+          "id": "g1",
+          "description": "Lieferzeit für 95 % der Bestellungen unter 30 min senken",
+          "targetDate": "2026-10-31",
+          "metric": "Lieferzeit (min, 95-%-Quantil)",
+          "targetValue": "30",
+          "achievementLevel": 60
+        },
+        {
+          "id": "g2",
+          "description": "Pizza-Temperatur bei Übergabe mindestens 50 °C",
+          "targetDate": "2026-09-30",
+          "metric": "Pizza-Temperatur (°C)",
+          "targetValue": "50",
+          "achievementLevel": 100
+        },
+        {
+          "id": "g3",
+          "description": "Reklamationsquote auf < 5 % senken",
+          "targetDate": "2026-11-30",
+          "metric": "Reklamationsquote (%)",
+          "targetValue": "5",
+          "achievementLevel": 85
+        }
+      ],
+      "orgChart": [
+        {
+          "id": "n1",
+          "title": "Geschäftsführung",
+          "desc": "Eigentümerin S. Conti",
+          "pid": null
+        },
+        {
+          "id": "n2",
+          "title": "Projektleitung",
+          "desc": "Black Belt L. Becker",
+          "pid": "n1"
+        },
+        {
+          "id": "n3",
+          "title": "Filialleiter",
+          "desc": "M. Müller",
+          "pid": "n2"
+        },
+        {
+          "id": "n4",
+          "title": "Küche",
+          "desc": "Pizzabäcker, 3 MA",
+          "pid": "n3"
+        },
+        {
+          "id": "n5",
+          "title": "Logistik",
+          "desc": "Fahrer, 4 MA",
+          "pid": "n3"
+        },
+        {
+          "id": "n6",
+          "title": "Bestellannahme",
+          "desc": "Front Desk, 2 MA",
+          "pid": "n3"
+        },
+        {
+          "id": "n7",
+          "title": "Sponsor",
+          "desc": "Geschäftsführung S. Conti",
+          "pid": "n2"
+        }
+      ],
+      "orgStyle": {
+        "nodeBg": "",
+        "nodeBorderColor": "",
+        "nodeBorderStyle": "solid",
+        "nodeBorderWidth": 1,
+        "lineColor": "",
+        "lineStyle": "solid",
+        "lineWidth": 2
+      }
+    },
+    "g2-raci-matrix": {
+      "_schema": {
+        "name": "raci-matrix",
+        "version": "1.0"
+      },
+      "activities": [
+        {
+          "id": "a1",
+          "name": "Bestellung annehmen"
+        },
+        {
+          "id": "a2",
+          "name": "An Küche weiterleiten"
+        },
+        {
+          "id": "a3",
+          "name": "Pizza belegen + backen"
+        },
+        {
+          "id": "a4",
+          "name": "Verpacken"
+        },
+        {
+          "id": "a5",
+          "name": "Auslieferung"
+        },
+        {
+          "id": "a6",
+          "name": "Kundenservice / Reklamation"
+        },
+        {
+          "id": "a7",
+          "name": "Schichtplanung"
+        },
+        {
+          "id": "a8",
+          "name": "Lieferzeiten-Monitoring"
+        }
+      ],
+      "stakeholders": [
+        {
+          "id": "s1",
+          "name": "Geschäftsführer"
+        },
+        {
+          "id": "s2",
+          "name": "Filialleiter"
+        },
+        {
+          "id": "s3",
+          "name": "Bestellannahme"
+        },
+        {
+          "id": "s4",
+          "name": "Pizzabäcker"
+        },
+        {
+          "id": "s5",
+          "name": "Fahrer"
+        },
+        {
+          "id": "s6",
+          "name": "Black Belt"
+        }
+      ],
+      "assignments": {
+        "a1:s3": "R",
+        "a1:s2": "A",
+        "a1:s6": "I",
+        "a2:s3": "R",
+        "a2:s4": "I",
+        "a3:s4": "R",
+        "a3:s2": "A",
+        "a4:s4": "R",
+        "a4:s2": "A",
+        "a5:s5": "R",
+        "a5:s2": "A",
+        "a5:s6": "C",
+        "a6:s2": "R",
+        "a6:s3": "C",
+        "a6:s1": "I",
+        "a7:s2": "R",
+        "a7:s1": "A",
+        "a8:s6": "R",
+        "a8:s2": "C",
+        "a8:s1": "A"
+      }
+    },
+    "g2-random-generator": {
+      "_schema": {
+        "name": "random-generator",
+        "version": "1.0"
+      },
+      "currentDist": null,
+      "params": {
+        "normal": {
+          "mu": 0,
+          "sigma": 1,
+          "epsilon": 0,
+          "delta": 1
+        },
+        "chisquare": {
+          "k": 5
+        },
+        "f_dist": {
+          "d1": 5,
+          "d2": 10
+        },
+        "t_dist": {
+          "nu": 10
+        },
+        "uniform": {
+          "a": 0,
+          "b": 1
+        },
+        "beta": {
+          "alpha": 2,
+          "beta": 5
+        },
+        "cauchy": {
+          "x0": 0,
+          "gamma": 1
+        },
+        "exponential": {
+          "lambda": 1
+        },
+        "gamma_dist": {
+          "alpha": 2,
+          "beta": 1
+        },
+        "laplace": {
+          "mu": 0,
+          "b": 1
+        },
+        "gumbel_max": {
+          "mu": 0,
+          "beta": 1
+        },
+        "logistic": {
+          "mu": 0,
+          "s": 1
+        },
+        "loglogistic": {
+          "alpha": 1,
+          "beta": 1
+        },
+        "lognormal": {
+          "mu": 0,
+          "sigma": 1
+        },
+        "gumbel_min": {
+          "mu": 0,
+          "beta": 1
+        },
+        "triangular": {
+          "a": 0,
+          "c": 0.5,
+          "b": 1
+        },
+        "weibull": {
+          "alpha": 1.5,
+          "beta": 1
+        },
+        "bernoulli": {
+          "p": 0.5
+        },
+        "binomial": {
+          "n": 10,
+          "p": 0.5
+        },
+        "geometric": {
+          "p": 0.3
+        },
+        "negbinomial": {
+          "r": 5,
+          "p": 0.5
+        },
+        "hypergeometric": {
+          "N": 100,
+          "K": 30,
+          "n": 10
+        },
+        "integer": {
+          "a": 1,
+          "b": 6
+        },
+        "poisson": {
+          "lambda": 5
+        },
+        "mvnormal": {
+          "mu1": 0,
+          "mu2": 0,
+          "sigma1": 1,
+          "sigma2": 1,
+          "rho": 0.5
+        }
+      },
+      "count": 1000,
+      "seed": 42,
+      "attributes": [
+        {
+          "id": "a1",
+          "name": "A",
+          "weight": 1
+        },
+        {
+          "id": "a2",
+          "name": "B",
+          "weight": 2
+        },
+        {
+          "id": "a3",
+          "name": "C",
+          "weight": 7
+        }
+      ],
+      "attrCount": 50,
+      "attrSeed": 42,
+      "histogramEdits": {},
+      "paretoEdits": {}
+    },
+    "g2-rare-event-chart": {
+      "_schema": {
+        "name": "rare-event-chart",
+        "version": "1.0"
+      },
+      "chartTypeId": "g",
+      "columnRef": null,
+      "exampleWorksheetId": null,
+      "chart": {}
+    },
+    "g2-regression": {
+      "_schema": {
+        "name": "regression",
+        "version": "1.0"
+      },
+      "colRefs": [],
+      "yRef": null,
+      "regType": "polynomial",
+      "polyDegree": 1,
+      "confLevel": 0.95,
+      "alpha": 0.05,
+      "excludedTerms": [],
+      "designNotice": null,
+      "activeImportSource": null,
+      "pendingDesignTerms": [],
+      "savedModelId": null,
+      "savedModelName": null,
+      "modelRecord": null,
+      "activeTab": "scatter",
+      "activeXKey": null,
+      "coefSortByP": false,
+      "showCI": true,
+      "showPI": false,
+      "exampleWorksheetId": null,
+      "scatterEdits": {},
+      "residualsEdits": {},
+      "orderEdits": {},
+      "qqEdits": {},
+      "histogramEdits": {},
+      "pieEdits": {},
+      "barEdits": {},
+      "mainEffectsEdits": {},
+      "interactionEdits": {}
+    },
+    "g2-resampling": {
+      "_schema": {
+        "name": "resampling",
+        "version": "1.0"
+      },
+      "mode": "one",
+      "statisticId": "mean",
+      "statParams": {
+        "trim": 0.1,
+        "p": 0.95,
+        "lsl": "",
+        "usl": ""
+      },
+      "contrast": "difference",
+      "direction": "two-sided",
+      "target": "",
+      "colRef1": null,
+      "colRef2": null,
+      "colRefsK": [],
+      "B": 10000,
+      "seed": 42,
+      "confidence": 0.95,
+      "ciMethod": "bca",
+      "result": null,
+      "exampleWorksheetId": null,
+      "bootChartEdits": {},
+      "permChartEdits": {}
+    },
+    "g2-response-optimization": {
+      "_schema": {
+        "name": "response-optimization",
+        "version": "1.0"
+      },
+      "specs": {},
+      "optimization": null,
+      "contourEdits": {}
+    },
+    "g2-rest-api": {
+      "_schema": {
+        "name": "rest-api",
+        "version": "1.0"
+      },
+      "endpoints": [],
+      "activeId": null
+    },
+    "g2-run-chart": {
+      "_schema": {
+        "name": "run-chart",
+        "version": "1.0"
+      },
+      "columnRef": null,
+      "alpha": 0.05,
+      "exampleWorksheetId": null,
+      "chart": {}
+    },
+    "g2-sample-size": {
+      "_schema": {
+        "name": "sample-size",
+        "version": "1.0"
+      },
+      "category": "variance",
+      "testType": "one",
+      "direction": "less",
+      "alpha": 0.05,
+      "power": 0.8,
+      "effect": {
+        "varianceOne": {
+          "sigma0": null,
+          "sigmaAlt": null
+        },
+        "varianceTwo": {
+          "ratio": null
+        },
+        "mean": {
+          "delta": null,
+          "sigma": null
+        }
+      },
+      "powerCurveEdits": {}
+    },
+    "g2-short-run-chart": {
+      "_schema": {
+        "name": "short-run-chart",
+        "version": "1.0"
+      },
+      "valuesRef": null,
+      "groupsRef": null,
+      "exampleWorksheetId": null,
+      "charts": {}
+    },
+    "g2-sipoc": {
+      "_schema": {
+        "name": "sipoc",
+        "version": "1.0"
+      },
+      "columns": {
+        "suppliers": [
+          "Mehl-Lieferant Italia Mulini",
+          "Gemüsegroßhandel Berlin-Süd",
+          "Käserei Lombardia",
+          "Verpackungslieferant ThermoBox GmbH",
+          "Bestellplattform Lieferando"
+        ],
+        "inputs": [
+          "Pizzateig (vorbereitet)",
+          "Tomatensauce, Käse, Beläge",
+          "Bestellung (Kunde, Adresse, Wunschzeit)",
+          "Thermo-Verpackung",
+          "Fahrer + Fahrzeug"
+        ],
+        "process": [
+          "Bestellung annehmen",
+          "An Küche weiterleiten",
+          "Pizza belegen",
+          "Pizza im Holzofen backen (4–6 min)",
+          "Schneiden und verpacken",
+          "Fahrer übernimmt",
+          "Auslieferung zum Kunden",
+          "Übergabe + Bezahlung"
+        ],
+        "outputs": [
+          "Warm gelieferte Pizza (≥ 50 °C)",
+          "Bezahlte Rechnung",
+          "Lieferzeitdaten",
+          "Kundenfeedback"
+        ],
+        "customers": [
+          "Privatkunden Berlin-Mitte",
+          "Büros (Mittagsgeschäft)",
+          "Veranstaltungen (Catering-Light)"
+        ]
+      }
+    },
+    "g2-stakeholder-analysis": {
+      "_schema": {
+        "name": "stakeholder-analysis",
+        "version": "1.1"
+      },
+      "stakeholders": [
+        {
+          "id": "s1",
+          "name": "S. Conti",
+          "role": "Geschäftsführerin",
+          "power": 5,
+          "interest": 5,
+          "support": "supporter",
+          "category": "intern",
+          "notes": "Treibt Projekt aktiv, finanziert Investitionen"
+        },
+        {
+          "id": "s2",
+          "name": "M. Müller",
+          "role": "Filialleiter",
+          "power": 4,
+          "interest": 5,
+          "support": "supporter",
+          "category": "intern",
+          "notes": "Operative Verantwortung, motiviert"
+        },
+        {
+          "id": "s3",
+          "name": "G. Rossi",
+          "role": "Senior-Pizzabäcker",
+          "power": 3,
+          "interest": 3,
+          "support": "neutral",
+          "category": "intern",
+          "notes": "Skeptisch gegenüber Prozessänderungen in der Küche"
+        },
+        {
+          "id": "s4",
+          "name": "Fahrer-Team",
+          "role": "Auslieferer",
+          "power": 2,
+          "interest": 4,
+          "support": "supporter",
+          "category": "intern",
+          "notes": "Möchten besseres Routenplanungs-Tool"
+        },
+        {
+          "id": "s5",
+          "name": "Kunden Berlin-Mitte",
+          "role": "Endkunden",
+          "power": 5,
+          "interest": 4,
+          "support": "neutral",
+          "category": "extern",
+          "notes": "Reklamationen steigend, Abwanderungsrisiko"
+        },
+        {
+          "id": "s6",
+          "name": "Bewertungsplattformen",
+          "role": "Multiplikator",
+          "power": 4,
+          "interest": 2,
+          "support": "neutral",
+          "category": "extern",
+          "notes": "Schlechte Bewertungen schaden Reichweite"
+        },
+        {
+          "id": "s7",
+          "name": "Buchhaltung",
+          "role": "Controlling",
+          "power": 2,
+          "interest": 2,
+          "support": "critic",
+          "category": "intern",
+          "notes": "Investitionen in Thermo-Boxen sind nicht eingeplant"
+        }
+      ]
+    },
+    "g2-survey-builder": {
+      "_schema": {
+        "name": "survey-builder",
+        "version": "1.0"
+      },
+      "survey": {
+        "id": "survey-software-support",
+        "version": 1,
+        "lang": "de",
+        "title": "Kundenbefragung Software-Support",
+        "intro": "Wir möchten unseren Support verbessern. Die Befragung dauert etwa fünf Minuten.",
+        "contact": "Qualitätsmanagement, qm@example.com",
+        "anonymous": false,
+        "sections": [
+          {
+            "id": "s1",
+            "title": "Ihr Unternehmen",
+            "hint": "",
+            "when": null,
+            "questions": [
+              {
+                "id": "q-group",
+                "type": "single",
+                "text": "Zu welcher Kundengruppe gehört Ihr Unternehmen?",
+                "hint": "",
+                "required": true,
+                "when": null,
+                "options": [
+                  {
+                    "id": "o-handel",
+                    "text": "Handel"
+                  },
+                  {
+                    "id": "o-industrie",
+                    "text": "Industrie"
+                  }
+                ],
+                "other": false
+              }
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "Industrie: Schnittstellen",
+            "hint": "Nur für Industriekunden.",
+            "when": [
+              {
+                "questionId": "q-group",
+                "optionIds": [
+                  "o-industrie"
+                ]
+              }
+            ],
+            "questions": [
+              {
+                "id": "q-erp",
+                "type": "single",
+                "text": "Welches ERP-System setzen Sie ein?",
+                "hint": "",
+                "required": false,
+                "when": null,
+                "options": [
+                  {
+                    "id": "o-sap",
+                    "text": "SAP"
+                  },
+                  {
+                    "id": "o-dynamics",
+                    "text": "Microsoft Dynamics"
+                  }
+                ],
+                "other": true
+              }
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "Unser Support",
+            "hint": "",
+            "when": null,
+            "questions": [
+              {
+                "id": "q-rating",
+                "type": "rating",
+                "text": "Wie zufrieden sind Sie mit unserem Support?",
+                "hint": "1 = sehr unzufrieden, 5 = sehr zufrieden",
+                "required": false,
+                "when": null,
+                "rows": [
+                  {
+                    "id": "r-reaktion",
+                    "text": "Reaktionszeit des Supports"
+                  },
+                  {
+                    "id": "r-kompetenz",
+                    "text": "Fachliche Kompetenz"
+                  },
+                  {
+                    "id": "r-doku",
+                    "text": "Dokumentation"
+                  }
+                ],
+                "noAnswer": true
+              },
+              {
+                "id": "q-kano",
+                "type": "kano",
+                "text": "Wie fänden Sie diese Funktionen?",
+                "hint": "",
+                "required": false,
+                "when": null,
+                "rows": [
+                  {
+                    "id": "k-chat",
+                    "text": "Live-Chat im Support"
+                  },
+                  {
+                    "id": "k-status",
+                    "text": "Statusanzeige für Tickets"
+                  },
+                  {
+                    "id": "k-hotline",
+                    "text": "Hotline rund um die Uhr"
+                  }
+                ],
+                "importance": false
+              },
+              {
+                "id": "q-wish",
+                "type": "text",
+                "text": "Was sollten wir als Erstes verbessern?",
+                "hint": "",
+                "required": false,
+                "when": null,
+                "multiline": true
+              }
+            ]
+          }
+        ]
+      },
+      "recipients": [
+        {
+          "id": "rec-1",
+          "name": "Anna Berger",
+          "organisation": "Berger Handels GmbH",
+          "group": "Handel",
+          "email": "",
+          "note": "",
+          "sentAt": "2026-10-01T09:00:00.000Z",
+          "sentVersion": 1
+        },
+        {
+          "id": "rec-2",
+          "name": "Jonas Keller",
+          "organisation": "Keller Maschinenbau AG",
+          "group": "Industrie",
+          "email": "",
+          "note": "",
+          "sentAt": "2026-10-01T09:05:00.000Z",
+          "sentVersion": 1
+        },
+        {
+          "id": "rec-3",
+          "name": "Petra Lang",
+          "organisation": "Lang Textil KG",
+          "group": "Handel",
+          "email": "",
+          "note": "",
+          "sentAt": "2026-10-01T09:10:00.000Z",
+          "sentVersion": 1
+        }
+      ],
+      "responses": [
+        {
+          "id": "resp-1",
+          "surveyVersion": 1,
+          "recipientId": "rec-1",
+          "viaRecipient": true,
+          "submittedAt": "2026-10-02T08:14:00.000Z",
+          "answers": {
+            "q-group": {
+              "option": "o-handel"
+            },
+            "q-rating": {
+              "ratings": {
+                "r-reaktion": 2,
+                "r-kompetenz": 4,
+                "r-doku": 3
+              }
+            },
+            "q-kano": {
+              "kano": {
+                "k-chat": {
+                  "f": 1,
+                  "d": 3,
+                  "w": null
+                },
+                "k-status": {
+                  "f": 1,
+                  "d": 5,
+                  "w": null
+                },
+                "k-hotline": {
+                  "f": 2,
+                  "d": 5,
+                  "w": null
+                }
+              }
+            },
+            "q-wish": {
+              "text": "Schnellere Rückmeldung auf Tickets"
+            }
+          }
+        },
+        {
+          "id": "resp-2",
+          "surveyVersion": 1,
+          "recipientId": "rec-2",
+          "viaRecipient": true,
+          "submittedAt": "2026-10-02T10:41:00.000Z",
+          "answers": {
+            "q-group": {
+              "option": "o-industrie"
+            },
+            "q-erp": {
+              "option": "o-sap"
+            },
+            "q-rating": {
+              "ratings": {
+                "r-reaktion": 4,
+                "r-kompetenz": 4,
+                "r-doku": 2
+              }
+            },
+            "q-kano": {
+              "kano": {
+                "k-chat": {
+                  "f": 3,
+                  "d": 3,
+                  "w": null
+                },
+                "k-status": {
+                  "f": 1,
+                  "d": 5,
+                  "w": null
+                },
+                "k-hotline": {
+                  "f": 2,
+                  "d": 5,
+                  "w": null
+                }
+              }
+            },
+            "q-wish": {
+              "text": "Bessere Doku zur REST-Schnittstelle"
+            }
+          }
+        },
+        {
+          "id": "resp-3",
+          "surveyVersion": 1,
+          "recipientId": "rec-3",
+          "viaRecipient": true,
+          "submittedAt": "2026-10-03T07:52:00.000Z",
+          "answers": {
+            "q-group": {
+              "option": "o-handel"
+            },
+            "q-rating": {
+              "ratings": {
+                "r-reaktion": 3,
+                "r-kompetenz": 4,
+                "r-doku": "na"
+              }
+            },
+            "q-kano": {
+              "kano": {
+                "k-chat": {
+                  "f": 1,
+                  "d": 3,
+                  "w": null
+                },
+                "k-status": {
+                  "f": 1,
+                  "d": 5,
+                  "w": null
+                },
+                "k-hotline": {
+                  "f": 2,
+                  "d": 5,
+                  "w": null
+                }
+              }
+            },
+            "q-wish": {
+              "text": "Statusmeldungen per E-Mail"
+            }
+          }
+        },
+        {
+          "id": "resp-4",
+          "surveyVersion": 1,
+          "recipientId": null,
+          "viaRecipient": false,
+          "submittedAt": "2026-10-03T13:20:00.000Z",
+          "answers": {
+            "q-group": {
+              "option": "o-industrie"
+            },
+            "q-erp": {
+              "other": "Sage"
+            },
+            "q-rating": {
+              "ratings": {
+                "r-reaktion": 5,
+                "r-kompetenz": 5,
+                "r-doku": 3
+              }
+            },
+            "q-kano": {
+              "kano": {
+                "k-chat": {
+                  "f": 3,
+                  "d": 3,
+                  "w": null
+                },
+                "k-status": {
+                  "f": 1,
+                  "d": 5,
+                  "w": null
+                },
+                "k-hotline": {
+                  "f": 3,
+                  "d": 3,
+                  "w": null
+                }
+              }
+            },
+            "q-wish": {
+              "text": "Ansprechpartner, der unsere Anlagen kennt"
+            }
+          }
+        },
+        {
+          "id": "resp-5",
+          "surveyVersion": 1,
+          "recipientId": null,
+          "viaRecipient": false,
+          "submittedAt": "2026-10-04T09:03:00.000Z",
+          "answers": {
+            "q-group": {
+              "option": "o-handel"
+            },
+            "q-rating": {
+              "ratings": {
+                "r-reaktion": 2,
+                "r-kompetenz": 5,
+                "r-doku": 3
+              }
+            },
+            "q-kano": {
+              "kano": {
+                "k-chat": {
+                  "f": 1,
+                  "d": 3,
+                  "w": null
+                },
+                "k-status": {
+                  "f": 1,
+                  "d": 5,
+                  "w": null
+                },
+                "k-hotline": {
+                  "f": 2,
+                  "d": 5,
+                  "w": null
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "resp-6",
+          "surveyVersion": 1,
+          "recipientId": null,
+          "viaRecipient": false,
+          "submittedAt": "2026-10-04T15:37:00.000Z",
+          "answers": {
+            "q-group": {
+              "option": "o-industrie"
+            },
+            "q-erp": {
+              "option": "o-dynamics"
+            },
+            "q-rating": {
+              "ratings": {
+                "r-reaktion": 4,
+                "r-kompetenz": 4,
+                "r-doku": 2
+              }
+            },
+            "q-kano": {
+              "kano": {
+                "k-chat": {
+                  "f": 1,
+                  "d": 4,
+                  "w": null
+                },
+                "k-status": {
+                  "f": 1,
+                  "d": 5,
+                  "w": null
+                },
+                "k-hotline": {
+                  "f": 2,
+                  "d": 5,
+                  "w": null
+                }
+              }
+            }
+          }
+        }
+      ],
+      "answeredRecipientIds": [
+        "rec-1",
+        "rec-2",
+        "rec-3"
+      ],
+      "transfers": {
+        "kano": {},
+        "vocTree": {
+          "responseKeys": []
+        }
+      },
+      "ui": {
+        "filter": null,
+        "groupBy": null,
+        "reportWithNames": false
+      },
+      "dirtyStructure": false,
+      "exportedOnce": false,
+      "tab": "draft",
+      "selectedQuestionId": null
+    },
+    "g2-time-weighted-chart": {
+      "_schema": {
+        "name": "time-weighted-chart",
+        "version": "1.0"
+      },
+      "chartTypeId": "ewma",
+      "columnRef": null,
+      "sigmaMethod": "mr",
+      "baselineCount": null,
+      "targetOverride": null,
+      "sigmaOverride": null,
+      "params": {
+        "ewma": {
+          "lambda": 0.2,
+          "L": 3
+        },
+        "cusum": {
+          "kSigma": 0.5,
+          "hSigma": 4
+        }
+      },
+      "exampleWorksheetId": null,
+      "charts": {}
+    },
+    "g2-todo": {
+      "_schema": {
+        "name": "todo",
+        "version": "1.0"
+      },
+      "items": [
+        {
+          "id": "t01",
+          "text": "Projekt-Kickoff mit Geschäftsführung und Projektteam",
+          "owner": "L. Becker",
+          "due": "2026-05-16",
+          "status": "done",
+          "cal": true
+        },
+        {
+          "id": "t02",
+          "text": "Project Charter finalisieren und freigeben lassen",
+          "owner": "L. Becker",
+          "due": "2026-05-24",
+          "status": "done",
+          "cal": true
+        },
+        {
+          "id": "t03",
+          "text": "SIPOC für den Pizza-Lieferprozess erstellen",
+          "owner": "M. Müller",
+          "due": "2026-05-29",
+          "status": "done",
+          "cal": false
+        },
+        {
+          "id": "t04",
+          "text": "Voice of the Customer: 30 Kundeninterviews führen",
+          "owner": "S. Klein",
+          "due": "2026-06-09",
+          "status": "in-progress",
+          "cal": true
+        },
+        {
+          "id": "t05",
+          "text": "Stakeholder-Analyse aktualisieren (RACI je Filiale)",
+          "owner": "L. Becker",
+          "due": "2026-06-12",
+          "status": "in-progress",
+          "cal": false
+        },
+        {
+          "id": "t06",
+          "text": "Datenerhebungsplan: Lieferzeiten und Pizza-Temperatur (2 Wochen)",
+          "owner": "M. Müller",
+          "due": "2026-06-16",
+          "status": "in-progress",
+          "cal": true
+        },
+        {
+          "id": "t07",
+          "text": "Messmittel-Fähigkeit (Typ 1) für Infrarot-Thermometer durchführen",
+          "owner": "A. Schäfer",
+          "due": "2026-06-19",
+          "status": "open",
+          "cal": true
+        },
+        {
+          "id": "t08",
+          "text": "Baseline-Auswertung Lieferzeit (Cpk, Histogramm, X̄-R-Karte)",
+          "owner": "L. Becker",
+          "due": "2026-06-26",
+          "status": "open",
+          "cal": false
+        },
+        {
+          "id": "t09",
+          "text": "Ishikawa-Workshop „Lieferzeit zu lang“ mit Fahrern und Küche",
+          "owner": "M. Müller",
+          "due": "2026-06-30",
+          "status": "open",
+          "cal": true
+        },
+        {
+          "id": "t10",
+          "text": "5-Why-Analyse zu den drei wichtigsten Ursachen aus Ishikawa",
+          "owner": "L. Becker",
+          "due": "2026-07-07",
+          "status": "open",
+          "cal": false
+        },
+        {
+          "id": "t11",
+          "text": "Hypothesentest: Lieferzeit-Mittelwerte zwischen den drei Fahrern (ANOVA)",
+          "owner": "L. Becker",
+          "due": "2026-07-14",
+          "status": "open",
+          "cal": false
+        },
+        {
+          "id": "t12",
+          "text": "Routenplanungs-Tool bewerten und Pilotanbieter auswählen",
+          "owner": "S. Conti",
+          "due": "2026-07-19",
+          "status": "blocked",
+          "cal": true
+        },
+        {
+          "id": "t13",
+          "text": "Pilot Routenplanung in Filiale Nord (2 Wochen) durchführen",
+          "owner": "M. Müller",
+          "due": "2026-08-09",
+          "status": "open",
+          "cal": true
+        },
+        {
+          "id": "t14",
+          "text": "Reaktionsplan und Control Chart für Lieferzeit aufsetzen",
+          "owner": "L. Becker",
+          "due": "2026-09-05",
+          "status": "open",
+          "cal": false
+        },
+        {
+          "id": "t15",
+          "text": "Lessons Learned Workshop und Projektabschluss",
+          "owner": "L. Becker",
+          "due": "2026-10-19",
+          "status": "open",
+          "cal": true
+        }
+      ],
+      "filterStatus": "all",
+      "filterOwner": "all",
+      "search": "",
+      "sortCol": "due",
+      "sortAsc": true
+    },
+    "g2-transformed-imr-chart": {
+      "_schema": {
+        "name": "transformed-imr-chart",
+        "version": "1.0"
+      },
+      "columnRef": null,
+      "lambdaMode": "auto",
+      "lambdaManual": 0,
+      "exampleWorksheetId": null,
+      "chart": {}
+    },
+    "g2-triz-9-windows": {
+      "_schema": {
+        "name": "triz-9-windows",
+        "version": "1.0"
+      },
+      "systemTitle": "Pizza-Lieferprozess Bella Margherita",
+      "colLabels": [
+        "Vergangenheit",
+        "Gegenwart",
+        "Zukunft"
+      ],
+      "rowLabels": [
+        "Subsystem",
+        "System",
+        "Übersystem"
+      ],
+      "cells": [
+        [
+          {
+            "text": "Wachspapier + einfache Pappschachtel; Pizza kühlt nach 10 min spürbar ab.",
+            "image": null
+          },
+          {
+            "text": "Karton + Thermo-Box mit defekter Dichtung; Wärmeverlust ~ 12 °C/15 min.",
+            "image": null
+          },
+          {
+            "text": "Doppelwand-Box mit Phase-Change-Insert; hält Temperatur ≥ 30 min über 50 °C.",
+            "image": null
+          }
+        ],
+        [
+          {
+            "text": "Festes Bestellfenster pro Schicht, Fahrer wählt Route aus dem Kopf.",
+            "image": null
+          },
+          {
+            "text": "Online-Bestellungen, manuelle Routenwahl, Engpässe in Stoßzeiten.",
+            "image": null
+          },
+          {
+            "text": "Live-Routenoptimierung, gepuffertes Backen, Echtzeit-Lieferprognose im Bestellsystem.",
+            "image": null
+          }
+        ],
+        [
+          {
+            "text": "Einzelne Filiale, kein Wettbewerbsdruck durch Lieferdienste.",
+            "image": null
+          },
+          {
+            "text": "Mehrere Pizzerien + Plattformen (Lieferando, Wolt); Kunden vergleichen Lieferzeit.",
+            "image": null
+          },
+          {
+            "text": "Vernetztes Filialnetz mit gemeinsamer Logistik-Plattform; Lieferzeiten als Wettbewerbsmerkmal.",
+            "image": null
+          }
+        ]
+      ]
+    },
+    "g2-triz-contradiction-matrix": {
+      "_schema": {
+        "name": "triz-contradiction-matrix",
+        "version": "1.0"
+      },
+      "improving": 9,
+      "worsening": 39,
+      "problemNote": "Wir wollen die Pizza schneller ausliefern (Speed ↑), ohne dass die Produktivität pro Schicht sinkt. Klassischer TRIZ-Konflikt im Lieferprozess — siehe Inventive Principles 35 (Eigenschaften ändern) und 18 (Mechanische Vibration / Pulsation, hier sinngemäß: gepufferter Takt).",
+      "showMatrix": true
+    },
+    "g2-triz-evolution-trends": {
+      "_schema": {
+        "name": "triz-evolution-trends",
+        "version": "1.0"
+      },
+      "system": "Pkw-Beleuchtung (Hauptscheinwerfer)",
+      "trends": {
+        "aggregation": {
+          "stage": 2,
+          "notes": "Heute: LED-Matrix (Poly). Nächste Stufe: integriertes Beleuchtungssystem mit Front-/Seitenlicht-Kopplung über eine gemeinsame Sensorik."
+        },
+        "dynamism": {
+          "stage": 1,
+          "notes": "Heute: schwenkbare Module (gelenkig). Nächste Stufe: elastisch verformbare Lichtquelle / OLED-Folie, dann Feld-Lösung (Laser-Phosphor)."
+        },
+        "scale": {
+          "stage": 1,
+          "notes": "Heute: Meso (mm-LEDs). Nächste Stufe: Mikro-LED-Arrays für pixelgenaue Lichtverteilung."
+        },
+        "automation": {
+          "stage": 2,
+          "notes": "Heute: automatisch (Sensor-Schalter, Fernlichtassistent). Nächste Stufe: autonome Beleuchtung, die Verkehrsteilnehmer einzeln ausblendet."
+        },
+        "completeness": {
+          "stage": 3,
+          "notes": "Vollständig (Energie + Übertragung + Lichtquelle + Steuerung). Trend gesättigt — Fortschritt verlagert sich auf andere Linien."
+        },
+        "controllability": {
+          "stage": 2,
+          "notes": "Adaptive Regelung (Kurvenlicht, Geschwindigkeit, Gegenverkehr). Nächste Stufe: lernend / kontextabhängig (Wetterdaten, Karten-Topografie)."
+        },
+        "matching": {
+          "stage": 1,
+          "notes": "Einstellbar (Höhenkorrektur, Fahrmodus). Nächste Stufe: individuelle Lichtsignatur pro Fahrer, dann selbstadaptierend an Sehprofil."
+        },
+        "uneven": {
+          "stage": -1,
+          "notes": "Das Bordnetz (12 V-Architektur) ist auf Stand von 1980 — limitiert Leistung und Schaltgeschwindigkeit moderner LED-Matrix-Systeme."
+        }
+      }
+    },
+    "g2-triz-function-analysis": {
+      "_schema": {
+        "name": "triz-function-analysis",
+        "version": "1.0"
+      },
+      "components": [
+        {
+          "id": "c-belag",
+          "name": "Belag",
+          "kind": "target",
+          "note": "Bakterieller Zahnbelag",
+          "cost": null
+        },
+        {
+          "id": "c-borsten",
+          "name": "Borsten",
+          "kind": "system",
+          "note": "",
+          "cost": 0.06
+        },
+        {
+          "id": "c-kopf",
+          "name": "Bürstenkopf",
+          "kind": "system",
+          "note": "",
+          "cost": 0.04
+        },
+        {
+          "id": "c-griff",
+          "name": "Griff",
+          "kind": "system",
+          "note": "",
+          "cost": 0.15
+        },
+        {
+          "id": "c-hand",
+          "name": "Hand",
+          "kind": "supersystem",
+          "note": "",
+          "cost": null
+        },
+        {
+          "id": "c-zahnfleisch",
+          "name": "Zahnfleisch",
+          "kind": "supersystem",
+          "note": "",
+          "cost": null
+        },
+        {
+          "id": "c-paste",
+          "name": "Zahnpasta",
+          "kind": "supersystem",
+          "note": "",
+          "cost": null
+        }
+      ],
+      "interactions": [
+        {
+          "a": "c-belag",
+          "b": "c-borsten"
+        },
+        {
+          "a": "c-belag",
+          "b": "c-paste"
+        },
+        {
+          "a": "c-borsten",
+          "b": "c-kopf"
+        },
+        {
+          "a": "c-griff",
+          "b": "c-kopf"
+        },
+        {
+          "a": "c-griff",
+          "b": "c-hand"
+        },
+        {
+          "a": "c-borsten",
+          "b": "c-zahnfleisch"
+        },
+        {
+          "a": "c-borsten",
+          "b": "c-paste"
+        },
+        {
+          "a": "c-belag",
+          "b": "c-zahnfleisch"
+        }
+      ],
+      "exclusions": [
+        {
+          "a": "c-belag",
+          "b": "c-kopf"
+        },
+        {
+          "a": "c-belag",
+          "b": "c-griff"
+        },
+        {
+          "a": "c-belag",
+          "b": "c-hand"
+        },
+        {
+          "a": "c-borsten",
+          "b": "c-griff"
+        },
+        {
+          "a": "c-borsten",
+          "b": "c-hand"
+        },
+        {
+          "a": "c-hand",
+          "b": "c-kopf"
+        },
+        {
+          "a": "c-kopf",
+          "b": "c-zahnfleisch"
+        },
+        {
+          "a": "c-kopf",
+          "b": "c-paste"
+        },
+        {
+          "a": "c-griff",
+          "b": "c-zahnfleisch"
+        },
+        {
+          "a": "c-griff",
+          "b": "c-paste"
+        },
+        {
+          "a": "c-hand",
+          "b": "c-zahnfleisch"
+        },
+        {
+          "a": "c-hand",
+          "b": "c-paste"
+        },
+        {
+          "a": "c-paste",
+          "b": "c-zahnfleisch"
+        }
+      ],
+      "functions": [
+        {
+          "id": "f-entfernen",
+          "carrier": "c-borsten",
+          "verb": "entfernen",
+          "object": "c-belag",
+          "parameter": "auf der Zahnoberfläche",
+          "type": "useful",
+          "level": "insufficient",
+          "note": "Zwischenräume werden kaum erreicht"
+        },
+        {
+          "id": "f-loesen",
+          "carrier": "c-paste",
+          "verb": "löst",
+          "object": "c-belag",
+          "parameter": "",
+          "type": "useful",
+          "level": "adequate",
+          "note": ""
+        },
+        {
+          "id": "f-halten-b",
+          "carrier": "c-kopf",
+          "verb": "hält",
+          "object": "c-borsten",
+          "parameter": "",
+          "type": "useful",
+          "level": "adequate",
+          "note": ""
+        },
+        {
+          "id": "f-halten-k",
+          "carrier": "c-griff",
+          "verb": "hält",
+          "object": "c-kopf",
+          "parameter": "",
+          "type": "useful",
+          "level": "adequate",
+          "note": ""
+        },
+        {
+          "id": "f-fuehren",
+          "carrier": "c-hand",
+          "verb": "führt",
+          "object": "c-griff",
+          "parameter": "",
+          "type": "useful",
+          "level": "adequate",
+          "note": ""
+        },
+        {
+          "id": "f-druecken",
+          "carrier": "c-hand",
+          "verb": "drückt",
+          "object": "c-griff",
+          "parameter": "Andruckkraft",
+          "type": "useful",
+          "level": "excessive",
+          "note": "Zu hoher Andruck – Ursache der Zahnfleischverletzung"
+        },
+        {
+          "id": "f-verletzen",
+          "carrier": "c-borsten",
+          "verb": "verletzen",
+          "object": "c-zahnfleisch",
+          "parameter": "",
+          "type": "harmful",
+          "level": null,
+          "note": "Bei zu hohem Druck"
+        },
+        {
+          "id": "f-halten-p",
+          "carrier": "c-borsten",
+          "verb": "halten",
+          "object": "c-paste",
+          "parameter": "",
+          "type": "useful",
+          "level": "adequate",
+          "note": ""
+        },
+        {
+          "id": "f-reizen",
+          "carrier": "c-belag",
+          "verb": "reizt",
+          "object": "c-zahnfleisch",
+          "parameter": "",
+          "type": "harmful",
+          "level": null,
+          "note": "Entzündung am Zahnfleischrand"
+        }
+      ],
+      "positions": {},
+      "labels": {},
+      "showRanks": false,
+      "activeTab": "model"
+    },
+    "g2-triz-ifr": {
+      "_schema": {
+        "name": "triz-ifr",
+        "version": "1.0"
+      },
+      "system": "Bandförderer für lose Schüttgut",
+      "usefulFunction": "Transportiert Schüttgut zuverlässig von A nach B",
+      "harmfulEffect": "Partikel verklemmen am Übergabe-Trichter und blockieren den Förderer",
+      "ifr1": "Der Bandförderer verhindert das Verklemmen am Übergabe-Trichter von selbst — kein Eingriff, keine Reinigungsstation nötig.",
+      "ifr2": "Das Material verklemmt nicht. (Idealerweise existiert das Problem gar nicht — z.B. weil die Korngrößenverteilung am Eingang bereits passend ist.)",
+      "ifr3": "Die Schwerkraft selbst löst die Verklemmung auf — etwa durch geschickte Übergangsgeometrie, die Klemm-Brücken einfach zerfallen lässt.",
+      "obstacles": "• Übergangswinkel < Schüttwinkel → Materialbrücken bilden sich\n• Korngrößenverteilung zu breit → Verkeilung\n• Keine Vibration / Rüttler im Übergangsbereich\n• Operator hat keine Frühwarnung — erkennt Stau erst beim Stillstand"
+    },
+    "g2-triz-physical-contradiction": {
+      "_schema": {
+        "name": "triz-physical-contradiction",
+        "version": "1.0"
+      },
+      "parameter": "Länge des Tragflügels",
+      "requirementA": "lang — für hohen Auftrieb beim Start und im Langsamflug",
+      "requirementNotA": "kurz — für niedrigen Luftwiderstand im Reiseflug",
+      "problemNote": "Klassisches Lehrbeispiel. Aus der Widerspruchsmatrix kommt hier kein eindeutiger Vorschlag, weil sich derselbe Parameter widerspricht — Fall für den physikalischen Widerspruch.",
+      "principleNotes": {
+        "time": "Variable Geometrie: Flügel zum Start ausgefahren, im Reiseflug eingefahren (Schwenkflügel — F-14, B-1).",
+        "space": "Flügelinnenbereich lang (Auftrieb), Flügelspitzen pfeilförmig kurz (Widerstand) — Pfeilflügel, Winglets.",
+        "condition": "Klappen/Slats: nur bei niedriger Geschwindigkeit ausgefahren (geschwindigkeitsabhängig).",
+        "system": "Hauptflügel klein, separates Auftriebshilfssystem (Hochauftriebsklappen, Vorflügel) als eigenes Subsystem."
+      },
+      "selectedPrinciple": "time",
+      "solutionNote": "Schwenkflügel-Mechanik: Aktor stellt die effektive Spannweite je Flugphase ein. Zusätzlich Hochauftriebsklappen (Bedingungs-Separation) für die Übergänge."
+    },
+    "g2-triz-resources": {
+      "_schema": {
+        "name": "triz-resources",
+        "version": "1.0"
+      },
+      "system": "Bandförderer für lose Schüttgut",
+      "cells": {
+        "substance": {
+          "sub": {
+            "notes": "Förderband (Gummi), Antriebsrolle, Lagerschilde, Aufnahmetrichter.",
+            "status": "full"
+          },
+          "sys": {
+            "notes": "Schüttgut selbst, Staub als Nebenprodukt, Schmierfett der Lager.",
+            "status": "partial"
+          },
+          "super": {
+            "notes": "Hallenboden, Hallenluft mit Feuchte und Staub, Sammelbehälter.",
+            "status": "unused"
+          }
+        },
+        "field": {
+          "sub": {
+            "notes": "Reibung Band/Rolle, Antriebsdrehmoment.",
+            "status": "full"
+          },
+          "sys": {
+            "notes": "Schwerkraft auf das Schüttgut, Eigengewicht der Brücken, Vibration der Rollen.",
+            "status": "partial"
+          },
+          "super": {
+            "notes": "Hallentemperatur (saisonale Schwankung), elektromagnetisches Feld der Antriebe.",
+            "status": "unknown"
+          }
+        },
+        "space": {
+          "sub": {
+            "notes": "Bandquerschnitt — Material liegt nur in der Mitte.",
+            "status": "partial"
+          },
+          "sys": {
+            "notes": "Hohlraum unter dem Band, Übergangstrichter (Hauptklemmstelle).",
+            "status": "unused"
+          },
+          "super": {
+            "notes": "Freier Raum oberhalb des Förderers, Wand des Übergangsbereichs.",
+            "status": "unused"
+          }
+        },
+        "time": {
+          "sub": {
+            "notes": "Stillstandszeit zwischen Förder-Chargen ~ 30 s.",
+            "status": "unused"
+          },
+          "sys": {
+            "notes": "Vorlaufzeit beim Anfahren — Material liegt zunächst still.",
+            "status": "unknown"
+          },
+          "super": {
+            "notes": "Schichtwechsel — keine Förderlast für ~ 10 min.",
+            "status": "unused"
+          }
+        },
+        "info": {
+          "sub": {
+            "notes": "Motorstrom (steigt bei Verstopfung), Lagertemperatur.",
+            "status": "partial"
+          },
+          "sys": {
+            "notes": "Geräusch des Förderbands ändert sich vor Stau (Operator hört es).",
+            "status": "unused"
+          },
+          "super": {
+            "notes": "Kein Schüttgut-Füllstandsensor im Übergabe-Trichter.",
+            "status": "unknown"
+          }
+        },
+        "function": {
+          "sub": {
+            "notes": "Antrieb dreht Rollen — könnte zusätzlich Vibration erzeugen.",
+            "status": "unused"
+          },
+          "sys": {
+            "notes": "Kinetische Energie des fließenden Materials — könnte Brückenbildung selbst stören.",
+            "status": "unused"
+          },
+          "super": {
+            "notes": "Bestehender Druckluftring zur Reinigung — könnte als Klopfer dienen.",
+            "status": "unknown"
+          }
+        }
+      }
+    },
+    "g2-triz-sufield": {
+      "_schema": {
+        "name": "triz-sufield",
+        "version": "1.0"
+      },
+      "s1": "Bohrer",
+      "s2": "Werkstück (Beton)",
+      "field": "M",
+      "link": "insufficient",
+      "problemNote": "Bohrer dringt zu langsam ein — mechanisches Feld zu schwach. Höhere Drehzahl überhitzt den Bohrer. Klassischer Fall für Klasse-2-Entwicklung.",
+      "notes": {
+        "2.2.5": "Pulsbetrieb: Schlagbohren statt kontinuierlicher Rotation — höhere Spitzenleistung ohne Überhitzung.",
+        "2.4.1": "Ferromagnetische Schwingungserregung am Werkstückhalter — Vibration unterstützt Materialabtrag."
+      },
+      "selected": {
+        "2.2.5": true
+      },
+      "filterMode": "auto",
+      "expandedClasses": [
+        2
+      ]
+    },
+    "g2-unit-converter": {
+      "_schema": {
+        "name": "unit-converter",
+        "version": "1.0"
+      },
+      "activeCat": "laenge",
+      "fromUnit": "nm",
+      "toUnit": "um",
+      "inputVal": "",
+      "tzFrom": 1,
+      "tzTo": 0,
+      "tzTime": "12:00",
+      "tzDate": "2026-12-11"
+    },
+    "g2-voc-ctx-tree": {
+      "_schema": {
+        "name": "voc-ctx-tree",
+        "version": "1.0"
+      },
+      "vocs": [
+        {
+          "id": "v1",
+          "text": "Die Pizza kommt manchmal lauwarm an, das finde ich enttäuschend.",
+          "source": "Trustpilot-Kundenbewertung (2026-04)",
+          "needs": [
+            {
+              "id": "n1",
+              "text": "Heiße Pizza beim Auspacken",
+              "drivers": [
+                {
+                  "id": "d1",
+                  "text": "Temperatur bei Übergabe",
+                  "type": "ctq",
+                  "requirements": [
+                    {
+                      "id": "r1",
+                      "text": "Pizza-Temperatur ≥ 50 °C bei Übergabe",
+                      "target": "",
+                      "measure": ""
+                    },
+                    {
+                      "id": "r2",
+                      "text": "Thermo-Verpackung hält Temperatur ≥ 15 min",
+                      "target": "",
+                      "measure": ""
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "v2",
+          "text": "Lieferzeit von 45 Minuten ist mir zu lang — ich bestelle dann woanders.",
+          "source": "Kunden-Telefonbefragung, 12 Antworten",
+          "needs": [
+            {
+              "id": "n2",
+              "text": "Pizza in akzeptabler Zeit",
+              "drivers": [
+                {
+                  "id": "d2",
+                  "text": "Versprochene und tatsächliche Lieferzeit",
+                  "type": "ctq",
+                  "requirements": [
+                    {
+                      "id": "r3",
+                      "text": "95 % der Bestellungen ≤ 30 min",
+                      "target": "",
+                      "measure": ""
+                    },
+                    {
+                      "id": "r4",
+                      "text": "Im Bestellsystem realistische Zeitprognose anzeigen",
+                      "target": "",
+                      "measure": ""
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "v3",
+          "text": "Der Fahrer hat zweimal angerufen, weil er die Adresse nicht fand.",
+          "source": "Reklamationsmail, K. Hartmann",
+          "needs": [
+            {
+              "id": "n3",
+              "text": "Fahrer findet zuverlässig zum Kunden",
+              "drivers": [
+                {
+                  "id": "d3",
+                  "text": "Adress-Korrektheit + Navigation",
+                  "type": "ctq",
+                  "requirements": [
+                    {
+                      "id": "r5",
+                      "text": "Adress-Plausibilitäts-Check bei der Bestellung",
+                      "target": "",
+                      "measure": ""
+                    },
+                    {
+                      "id": "r6",
+                      "text": "Routenplanungs-App mit Hausnummer-Genauigkeit",
+                      "target": "",
+                      "measure": ""
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "styles": {
+        "borderWidth": 1,
+        "colors": {
+          "voc": "rgba(230,126,34,1)",
+          "need": "rgba(155,89,182,1)",
+          "ctq": "rgba(39,174,96,1)",
+          "ctd": "rgba(41,128,185,1)",
+          "ctc": "rgba(231,76,139,1)",
+          "req": "rgba(94,88,216,1)"
+        }
+      },
+      "activeVocId": "v1"
+    },
+    "g2-worksheet": {
+      "_schema": {
+        "name": "worksheet",
+        "version": "1.0"
+      },
+      "sheets": [
+        {
+          "id": "sheet_1",
+          "name": "Sheet 1",
+          "columns": [
+            {
+              "id": "933b2432-f603-4d10-ac13-0dc537718643",
+              "name": "",
+              "shortName": "C1",
+              "type": "numeric",
+              "unit": null,
+              "role": "continuous",
+              "roleManual": false,
+              "format": {},
+              "meta": null
+            },
+            {
+              "id": "ef211cfc-162d-4a18-b3b2-ce5b61c1a17c",
+              "name": "",
+              "shortName": "C2",
+              "type": "numeric",
+              "unit": null,
+              "role": "continuous",
+              "roleManual": false,
+              "format": {},
+              "meta": null
+            },
+            {
+              "id": "225c3478-9f82-40c2-8f95-39b332fef425",
+              "name": "",
+              "shortName": "C3",
+              "type": "numeric",
+              "unit": null,
+              "role": "continuous",
+              "roleManual": false,
+              "format": {},
+              "meta": null
+            },
+            {
+              "id": "71f78cf7-f4f5-4080-b6de-4a9a5a9f4d9d",
+              "name": "",
+              "shortName": "C4",
+              "type": "numeric",
+              "unit": null,
+              "role": "continuous",
+              "roleManual": false,
+              "format": {},
+              "meta": null
+            },
+            {
+              "id": "b2e4301c-8686-4e16-aeaa-0e9a06376406",
+              "name": "",
+              "shortName": "C5",
+              "type": "numeric",
+              "unit": null,
+              "role": "continuous",
+              "roleManual": false,
+              "format": {},
+              "meta": null
+            }
+          ],
+          "formulas": {},
+          "data": {
+            "rowCount": 30,
+            "columns": [
+              [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ]
+            ]
+          }
+        }
+      ],
+      "sheetCounter": 1,
+      "activeSheetId": "sheet_1",
+      "gridView": {}
+    },
+    "g2-xy-plot": {
+      "_schema": {
+        "name": "xy-plot",
+        "version": "1.1"
+      },
+      "datasets": [
+        {
+          "x": null,
+          "y": null,
+          "group": null,
+          "size": null,
+          "errorBars": {
+            "mode": "none"
+          }
+        }
+      ],
+      "showLines": false,
+      "showMarkers": true,
+      "showStats": true,
+      "confLevel": 95,
+      "exampleWorksheetId": null,
+      "legacySeries": [],
+      "chart": {}
+    }
+  }
+}

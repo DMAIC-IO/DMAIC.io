@@ -121,4 +121,30 @@ suite('fill-geometry — fillProblem', () => {
     assertEqual(findSeries(list, 'Old'), list[0]);
     assertEqual(findSeries([{ name: 'A' }], 'A').name, 'A');
   });
+
+  test('a name reference from before keys still resolves', () => {
+    const list = [{ key: 'r1', name: 'Temp', x: [0], y: [0] }];
+    assertEqual(findSeries(list, 'Temp'), list[0]);
+  });
+
+  test('a key reference survives the rename of the series', () => {
+    const list = [{ key: 'r1', name: 'Temperature', x: [0], y: [0] }];
+    assertEqual(findSeries(list, 'r1'), list[0]);
+    assertEqual(findSeries(list, 'gone'), undefined);
+  });
+
+  test('a name reference to a series renamed through the editor label resolves by its source name', () => {
+    const list = [{ key: 'r1', name: 'Shown', sourceName: 'Y', x: [0], y: [0] }];
+    assertEqual(findSeries(list, 'Y'), list[0]);
+  });
+
+  test('a shown name match wins over the source name of another series', () => {
+    const list = [{ name: 'B', sourceName: 'A', x: [0], y: [0] }, { name: 'A', x: [0], y: [0] }];
+    assertEqual(findSeries(list, 'A'), list[1]);
+  });
+
+  test('a key match wins over a name match of another series', () => {
+    const list = [{ key: 'r2', name: 'r1', x: [0], y: [0] }, { key: 'r1', name: 'Other', x: [0], y: [0] }];
+    assertEqual(findSeries(list, 'r1'), list[1]);
+  });
 });

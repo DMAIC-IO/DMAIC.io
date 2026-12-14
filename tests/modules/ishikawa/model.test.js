@@ -272,6 +272,13 @@ suite('ishikawa Model — derived', () => {
     assertDeepEqual(d.scores, { 'H-001': 5, 'H-002': 9, 'H-003': null });
   });
 
+  test('categoryCounts and statusCounts: causes per effective category and per status, not stored', () => {
+    assertDeepEqual(d.categoryCounts, { man: 2, machine: 0, environment: 0, material: 0, measurement: 0, method: 1, none: 0 });
+    assertDeepEqual(d.statusCounts, { open: 3, testing: 0, confirmed: 0, rejected: 0 });
+    const stored = JSON.parse(JSON.stringify(m.toJSON()));
+    assertDeepEqual(['categoryCounts', 'statusCounts'].filter((k) => Object.hasOwn(stored, k)), []);
+  });
+
   test('paretoItems: absteigend, Unterursache in der Kategorie ihrer Hauptursache', () => {
     assertDeepEqual(d.paretoItems, [
       { stableId: 'H-002', name: 'R2', category: 'man', score: 9 },

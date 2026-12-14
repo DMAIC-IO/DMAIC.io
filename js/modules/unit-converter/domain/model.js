@@ -54,6 +54,7 @@ export const CATEGORY_KEYS = [
 const unitsFit = (m) => unitKeysOf(m.activeCat).includes(m.fromUnit)
   && groupMembers(m.activeCat, m.fromUnit).includes(m.toUnit);
 
+/** Persisted state of the unit converter: quantity, both units, the input value and the time zone conversion inputs. */
 export class State extends defineModel({
   version: '1.0',
   migrations: { '0→1.0': from0 },

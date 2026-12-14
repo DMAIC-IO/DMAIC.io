@@ -9,7 +9,7 @@ import { TableData } from '../../js/core/table-data.js';
 
 const Doc = defineModel({ fields: { data: table() } });
 const ID = 'table-test';
-const TPL_KEY = `js/modules/${ID}/${ID}.html`;
+const TPL_KEY = `js/modules/${ID}/resources/view.html`;
 
 function ensureTemplate() {
   if (!Alpine.version) Alpine.start();
@@ -38,7 +38,7 @@ async function mount() {
     language: 'de',
   };
   const mod = createModule({
-    config: { id: ID, engine: 'alpine', phase: 'define', templateUrl: new URL(TPL_KEY, document.baseURI).href },
+    descriptor: { id: ID, phase: 'define' },
     Model: Doc,
     view: () => ({}),
   });

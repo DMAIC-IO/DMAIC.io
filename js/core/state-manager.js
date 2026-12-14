@@ -36,6 +36,7 @@ import { idbDeleteAllForProject } from './idb-store.js';
 import { LocalAdapter } from './storage/local-adapter.js';
 import { readItem, writeItem, storageKeys } from './storage/local-store.js';
 import { mergeSettings } from './storage/merge-settings.js';
+import { deepFreeze } from './deep-freeze.js';
 import {
   DEFAULT_CYCLE,
   getCycle,
@@ -109,6 +110,7 @@ function unwrapProxies(value, seen = new WeakMap()) {
   return out;
 }
 
+/** Central state and persistence: small top-level state in localStorage, module states in IndexedDB behind a synchronous write-behind cache. */
 export class StateManager {
   /**
    * @param {EventBus} eventBus
@@ -127,6 +129,8 @@ export class StateManager {
     // Module-state cache (synchronous façade in front of the adapter's IDB).
     /** @type {Map<string, object>} */
     this._moduleCache = new Map();
+    /** Test aid, see guardModuleCache. */
+    this._guardCache = false;
     this._flushTimer = null;
 
     this._unsub = null;           // adapter.subscribe() teardown handle
@@ -337,7 +341,22 @@ export class StateManager {
    * @returns {object|null}
    */
   getModuleState(instanceId) {
-    return this._moduleCache.get(instanceId) ?? null;
+    const state = this._moduleCache.get(instanceId) ?? null;
+    return this._guardCache ? deepFreeze(state) : state;
+  }
+
+  /**
+   * Test aid: from now on `getModuleState` hands out the cached state
+   * deep-frozen, so a reader that writes into it throws at the writing line
+   * instead of changing the cache and the pending IndexedDB write. Turned on
+   * by the unit tests and the E2E handle (`?e2e=1`), never in production:
+   * there the cost is one check per read. The cache stays the only copy (no
+   * clone per read); `setModuleState` clones the caller's object as before,
+   * so the caller's own object is never frozen.
+   * @returns {void}
+   */
+  guardModuleCache() {
+    this._guardCache = true;
   }
 
   /**
@@ -432,6 +451,18 @@ export class StateManager {
     this._adapter.putModule(this._projectId, instanceId, snapshot);
     this._scheduleFlush();
     this._eventBus.emit('data:changed', `module:${instanceId}`);
+  }
+
+  /**
+   * Copy the chart edits of one instance to another (duplicating an
+   * instance). No entry for `toId` when `fromId` has none.
+   * @param {string} fromId
+   * @param {string} toId
+   */
+  copyChartEdits(fromId, toId) {
+    const edits = this._state.chartEdits?.[fromId];
+    if (!edits) return;
+    this.set('chartEdits', { ...this._state.chartEdits, [toId]: structuredClone(edits) });
   }
 
   /**

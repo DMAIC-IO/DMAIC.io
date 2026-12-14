@@ -94,12 +94,12 @@
           <div class="dmike-kpi">
             <div class="dmike-kpi-value" x-text="kpi.cl"></div>
             <div class="dmike-kpi-label" data-help-key="modules.control-chart.types.SubchartLimits.cl"><span x-text="t('statCL')"></span><template x-if="kpi.stageHint"><span class="field-hint" x-text="kpi.stageHint"></span></template></div>
-            <div class="dmike-kpi-sub" x-text="kpi.sigmaText"></div>
+            <div class="dmike-kpi-sub" data-help-key="modules.control-chart.types.SubchartLimits.sigma" x-text="kpi.sigmaText"></div>
           </div>
           <div class="dmike-kpi">
             <div class="dmike-kpi-value" x-text="kpi.ucl"></div>
             <div class="dmike-kpi-label" data-help-key="modules.control-chart.types.SubchartLimits.ucl"><span x-text="t('statLimits')"></span></div>
-            <div class="dmike-kpi-sub" x-text="kpi.lcl"></div>
+            <div class="dmike-kpi-sub" data-help-key="modules.control-chart.types.SubchartLimits.lcl" x-text="kpi.lcl"></div>
           </div>
           <div class="dmike-kpi" :class="kpi.violationsClass">
             <div class="dmike-kpi-value" x-text="kpi.violations"></div>
@@ -110,7 +110,7 @@
             <div class="dmike-kpi" :class="kpi.cpkClass">
               <div class="dmike-kpi-value" x-text="kpi.cpk"></div>
               <div class="dmike-kpi-label" data-help-key="modules.control-chart.types.Capability.cpk"><span x-text="t('statCpk')"></span></div>
-              <div class="dmike-kpi-sub" x-text="kpi.cpText"></div>
+              <div class="dmike-kpi-sub" data-help-key="modules.control-chart.types.Capability.cp" x-text="kpi.cpText"></div>
             </div>
           </template>
         </div>
@@ -147,10 +147,14 @@
               <div class="control-chart__violation-row" :data-violation-index="r.index" role="button" tabindex="0"
                 @click="openAnnotation(r)" @keydown="onViolationKey(r, $event)">
                 <span class="control-chart__v-idx" x-text="r.idx"></span>
+                <span class="control-chart__v-chart" x-text="r.chart"></span>
                 <span class="control-chart__v-rule" x-text="r.rule"></span>
                 <span class="control-chart__v-desc" x-text="r.desc"></span>
                 <template x-if="r.hasAnn">
                   <span class="control-chart__v-ann" :data-excluded="r.annExcluded ? '1' : false" x-text="r.annText"></span>
+                </template>
+                <template x-if="r.annMeta">
+                  <span class="control-chart__v-meta" data-ref="ann-meta"><span aria-hidden="true">· </span><span x-text="r.annMeta"></span></span>
                 </template>
                 <template x-if="!r.hasAnn">
                   <span class="control-chart__v-add" x-text="t('annotationAdd')"></span>
@@ -177,6 +181,14 @@
           <span x-text="t('annotationExclude')"></span>
         </label>
         <span class="field-hint" x-text="t('annotationExcludeHint')"></span>
+      </div>
+      <div class="field-group">
+        <label data-help-key="modules.control-chart.actions.setAnnotation.params.date" x-text="t('annotationDate')"></label>
+        <input type="date" class="field" data-ref="ann-date" data-help-key="" x-param="date">
+      </div>
+      <div class="field-group">
+        <label data-help-key="modules.control-chart.actions.setAnnotation.params.user" x-text="t('annotationUser')"></label>
+        <input type="text" class="field" data-ref="ann-user" data-help-key="" x-param="user">
       </div>
     </form>
   </div>

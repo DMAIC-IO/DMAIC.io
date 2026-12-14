@@ -66,6 +66,10 @@
         {
           "type": "paragraph",
           "content": "Predictions outside the observed X range (extrapolation) are risky. The model \"knows\" nothing about what it has not seen — the linear relation may have ended long ago."
+        },
+        {
+          "type": "paragraph",
+          "content": "Exponential, logarithmic and power fit a straight line on the ln scale: exponential ln y against x, logarithmic y against ln x, power ln y against ln x. R², S, the ANOVA table, the residuals and the coefficient tests refer to that scale — Minitab does the same. The equation, the curve and the bands are in original units. Confidence and prediction bands are computed on the ln scale and transformed back; with ln y they therefore lie further from the curve above than below."
         }
       ]
     },
@@ -101,6 +105,11 @@
           "type": "definition",
           "term": "Causal language on observational data",
           "content": "A regression on observational data describes relations but does not prove causation. Causal claims need an experiment ({{term:doe|DoE}}) or very strong arguments."
+        },
+        {
+          "type": "definition",
+          "term": "Comparing R² across model forms",
+          "content": "For exponential and power, R² measures the explained variation of ln y; for the polynomial, that of y. The two numbers are therefore not directly comparable. Whether a form fits is better judged from the residuals and the regression plot."
         }
       ]
     }

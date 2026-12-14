@@ -10,7 +10,8 @@ export default chartWidget({
   type: 'trend',
   keys: {
     series: list(object({
-      sid: text(), name: text(), color: text(),
+      // `key`: stable identity of the series; editor settings of a series are stored under it.
+      sid: text(), key: text(opt), name: text(), color: text({ editable: true }),
       points: list(object({ x: number(), y: number({ nullable: true }) })),
     }), opt),
     xLabels: list(object({ date: text(), name: text() }), opt),

@@ -10,7 +10,7 @@ import {
   svgEl, drawMarker, dashArray, resolveColor, resolveError,
   dataExtent, formatNum, createPattern, getChartColors
 } from '../chart-core.js';
-import { edCheckboxRow, edRangeRow, edSelectRow } from '../chart-editor.js';
+import { edCaption, edCheckboxRow, edRangeRow, edSelectRow } from '../chart-editor.js';
 import { openColorPicker } from '../../color-picker.js';
 import { edFillsSection } from '../fill-editor.js';
 import { fillPolygons, fillProblem, fillRange, findSeries } from '../fill-geometry.js';
@@ -32,6 +32,7 @@ const DEFAULT_SHAPE_WIDTH = 1.5;
 const POINT_DRAG_THRESHOLD = 4;
 
 
+/** Scatter plot: several series, marker symbols, connecting lines, error bars and bands, labels. */
 export default class ScatterChart extends ChartBase {
   /** @override */
   static editorKeys = [...ChartBase.editorKeys, 'fills'];
@@ -99,8 +100,8 @@ export default class ScatterChart extends ChartBase {
       if (!g.moved && Math.hypot(dx, dy) < POINT_DRAG_THRESHOLD) return;
       g.moved = true;
       if (!canMove) return;
-      g.x = round(clamp(xInv(px0 + dx), xd), this.config.xDec);
-      g.y = round(clamp(yInv(py0 + dy), yd), this.config.yDec);
+      g.x = round(clamp(xInv(px0 + dx), xd), this.config.xDragDec ?? this.config.xDec);
+      g.y = round(clamp(yInv(py0 + dy), yd), this.config.yDragDec ?? this.config.yDec);
       this._pointPreview = { series, index, x: g.x, y: g.y };
       this.render();
     };
@@ -571,18 +572,21 @@ export default class ScatterChart extends ChartBase {
   _getLegendItems() {
     const items = [];
     (this.config.series || []).forEach((s) => {
-      if (s.visible === false) return;
+      // `name: ''` marks a helper line (diagonal, lower band edge): no entry.
+      if (s.visible === false || s.name === '') return;
       items.push({
         type: 'marker',
         color: s.color,
         stroke: s.stroke || 'var(--color-text-primary)',
         strokeWidth: s.strokeWidth !== undefined ? s.strokeWidth : 1.5,
         symbol: s.symbol || 'circle',
-        label: s.name || 'Series'
+        label: s.name || 'Series',
+        // A series with a module key keeps its legend place and eye across renames.
+        ...(s.key != null && { key: `s:${s.key}` }),
       });
     });
     this._drawnFills().filter(({ fill }) => fill.label).forEach(({ fill }) => {
-      items.push({ type: 'rect', color: fill.color, label: fill.label, key: `f:${fill.label}` });
+      items.push({ type: 'rect', color: fill.color, label: fill.label, kind: 'f' });
     });
     return items;
   }
@@ -721,15 +725,15 @@ export default class ScatterChart extends ChartBase {
     const line = this._connectLineAccess(d.index, onChange);
     if (!line) return [];
     const dashes = CONNECT_LINE_DASHES.map((v) => ({ value: v, label: this._ts(`dash.${v}`) }));
-    const show = edCheckboxRow(this._ts('showLine'), Boolean(line.cur().show), (v) => line.write({ show: v }));
+    const show = edCheckboxRow(edCaption(this._ts('showLine'), 'scatter', 'connectLineShow'), Boolean(line.cur().show), (v) => line.write({ show: v }));
     const writeStyle = (patch) => {
       show.querySelector('input').checked = true;
       line.write({ ...patch, show: true });
     };
     const rows = [
       show,
-      edSelectRow(this._ts('lineStyle'), dashes, line.cur().dash || 'solid', (v) => writeStyle({ dash: v })),
-      edRangeRow(this._ts('lineWidth'), line.cur().width || DEFAULT_CONNECT_WIDTH, (v) => writeStyle({ width: v }), 0.5, 8, 0.5),
+      edSelectRow(edCaption(this._ts('lineStyle'), 'scatter', 'connectLineStyle'), dashes, line.cur().dash || 'solid', (v) => writeStyle({ dash: v })),
+      edRangeRow(edCaption(this._ts('lineWidth'), 'scatter', 'connectLineWidth'), line.cur().width || DEFAULT_CONNECT_WIDTH, (v) => writeStyle({ width: v }), 0.5, 8, 0.5),
     ];
     return [{
       key: 'connectLine',
@@ -774,7 +778,12 @@ export default class ScatterChart extends ChartBase {
     return series.map((s, i) => ({
       index: i,
       getName: () => s.name || `Series ${i + 1}`,
-      setName: (v) => { s.name = v; this._refreshFillSection?.(); },
+      setName: (v) => {
+        // The first rename keeps the module name for areas that refer to it by name (see findSeries).
+        if (s.sourceName === undefined && s.name) s.sourceName = s.name;
+        s.name = v;
+        this._refreshFillSection?.();
+      },
       getColor: () => s.color || chartColors[i % chartColors.length],
       setColor: (c) => { s.color = c; },
       isVisible: () => s.visible !== false,

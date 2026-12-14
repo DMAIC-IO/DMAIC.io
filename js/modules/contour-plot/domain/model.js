@@ -11,7 +11,7 @@ import contourChart from '../../../widgets/contour-chart/schema.js';
 import { validateFormula } from './formula.js';
 import { readColumn } from '../../../core/source-columns.js';
 import { sampleSurface } from './surface.js';
-import { from0, from1_0 } from './migrations.js';
+import { from0, from1_0, rowIdsOptional } from './migrations.js';
 
 /** @type {readonly ('quadratic'|'interaction'|'custom')[]} */
 export const MODEL_TYPES = Object.freeze(['quadratic', 'interaction', 'custom']);
@@ -47,9 +47,10 @@ export const GOALS = Object.freeze(['max', 'min']);
  * @property {number} z  Wert der z-Spalte
  */
 
+/** Persisted state of the contour plot: regression model or own formula, axis ranges and labels, and the columns of the measured points. */
 export class State extends defineModel({
-  version: '1.1',
-  migrations: { '0→1.0': from0, '1.0→1.1': from1_0 },
+  version: '1.2',
+  migrations: { '0→1.0': from0, '1.0→1.1': from1_0, '1.1→1.2': rowIdsOptional },
   fields: {
     modelType: oneOf(['quadratic', 'interaction', 'custom'], { default: 'quadratic' }),
     b: list(number(), { default: [50, 8, 5, -3, -2, 1.5] }),

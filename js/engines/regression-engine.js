@@ -1139,21 +1139,19 @@ export function fitFromSpec(spec, data, opts = {}) {
     });
   }
 
-  // PRESS / R²pred via leverage (h_ii). Falls back to null if X'X is singular,
-  // which can't happen here because we already guarded above — but keep the
-  // null path for callers that disable the diagnostic explicitly later.
+  // PRESS / R²pred via leverage (h_ii); null when a point has leverage 1
+  // (it has no leave-one-out fit).
   let PRESS = 0;
-  for (let i = 0; i < n; i++) {
+  for (let i = 0; i < n && PRESS !== null; i++) {
     let hii = 0;
     for (let a = 0; a < X[i].length; a++) {
       for (let b = 0; b < X[i].length; b++) {
         hii += X[i][a] * ols.XtXinv[a][b] * X[i][b];
       }
     }
-    const denom = 1 - hii;
-    PRESS += denom > 1e-12 ? (ols.residuals[i] / denom) ** 2 : 0;
+    PRESS = pressTerm(PRESS, ols.residuals[i], hii);
   }
-  const R2pred = ols.SST > 0 ? 1 - PRESS / ols.SST : 0;
+  const R2pred = PRESS === null ? null : ols.SST > 0 ? 1 - PRESS / ols.SST : 0;
 
   // Durbin-Watson — measures lag-1 autocorrelation in residuals.
   let dw = 0;
@@ -1253,33 +1251,36 @@ function linearRegression(data) {
   return { coeffs: [a, b], predict: x => a + b * x, terms: ['Intercept', 'x'], p: 2, type: 'linear' };
 }
 
+const ID = (v) => v;
+
 /**
- * Exponential regression: y = a · e^(bx)
+ * Exponential regression: y = a · e^(bx), fitted as ln y = ln(a) + b·x.
  * @param {Array<{x:number,y:number}>} data
  */
 function exponentialRegression(data) {
   const filtered = data.filter(d => d.y > 0);
-  const logData = filtered.map(d => ({ x: d.x, y: Math.log(d.y) }));
-  const lr = linearRegression(logData);
-  const a = Math.exp(lr.coeffs[0]), b = lr.coeffs[1];
+  const lr = linearRegression(filtered.map(d => ({ x: d.x, y: Math.log(d.y) })));
+  // Keep ln(a): e^b0 under- or overflows for large x (e.g. years).
+  const lnA = lr.coeffs[0], b = lr.coeffs[1];
   return {
-    coeffs: [a, b],
-    predict: x => a * Math.exp(b * x),
-    terms: ['a', 'b'],
+    coeffs: [Math.exp(lnA), b],
+    lnA,
+    predict: x => Math.exp(lnA + b * x),
+    terms: ['ln(a)', 'b'],
     p: 2,
     type: 'exponential',
     transformedData: filtered,
+    g: ID, h: Math.log, hInv: Math.exp, xScale: 'identity', yScale: 'ln',
   };
 }
 
 /**
- * Logarithmic regression: y = a + b·ln(x)
+ * Logarithmic regression: y = a + b·ln(x).
  * @param {Array<{x:number,y:number}>} data
  */
 function logarithmicRegression(data) {
   const filtered = data.filter(d => d.x > 0);
-  const logData = filtered.map(d => ({ x: Math.log(d.x), y: d.y }));
-  const lr = linearRegression(logData);
+  const lr = linearRegression(filtered.map(d => ({ x: Math.log(d.x), y: d.y })));
   const a = lr.coeffs[0], b = lr.coeffs[1];
   return {
     coeffs: [a, b],
@@ -1288,29 +1289,44 @@ function logarithmicRegression(data) {
     p: 2,
     type: 'logarithmic',
     transformedData: filtered,
+    g: Math.log, h: ID, hInv: ID, xScale: 'ln', yScale: 'identity',
   };
 }
 
 /**
- * Power regression: y = a · x^b
+ * Power regression: y = a · x^b, fitted as ln y = ln(a) + b·ln(x).
  * @param {Array<{x:number,y:number}>} data
  */
 function powerRegression(data) {
   const filtered = data.filter(d => d.x > 0 && d.y > 0);
-  const logData = filtered.map(d => ({ x: Math.log(d.x), y: Math.log(d.y) }));
-  const lr = linearRegression(logData);
-  const a = Math.exp(lr.coeffs[0]), b = lr.coeffs[1];
+  const lr = linearRegression(filtered.map(d => ({ x: Math.log(d.x), y: Math.log(d.y) })));
+  const lnA = lr.coeffs[0], b = lr.coeffs[1];
   return {
-    coeffs: [a, b],
-    predict: x => a * Math.pow(x, b),
-    terms: ['a', 'b'],
+    coeffs: [Math.exp(lnA), b],
+    lnA,
+    predict: x => Math.exp(lnA + b * Math.log(x)),
+    terms: ['ln(a)', 'b'],
     p: 2,
     type: 'power',
     transformedData: filtered,
+    g: Math.log, h: Math.log, hInv: Math.exp, xScale: 'ln', yScale: 'ln',
   };
 }
 
 // ── Shared analysis logic ───────────────────────────────────────────
+
+/**
+ * Add one leave-one-out residual to PRESS. A point with leverage 1 has no
+ * leave-one-out fit, so PRESS (and R²(pred)) is then undefined: null.
+ * @param {number} press — running sum
+ * @param {number} residual — eᵢ
+ * @param {number} hii — leverage hᵢᵢ
+ * @returns {number|null}
+ */
+function pressTerm(press, residual, hii) {
+  const denom = 1 - hii;
+  return denom > 1e-12 ? press + (residual / denom) ** 2 : null;
+}
 
 /**
  * Compute ANOVA, R², coefficient details, Durbin-Watson from a design matrix and results.
@@ -1392,17 +1408,16 @@ function analyzeModel(X, ys, coeffs, terms, confLevel) {
   let R2pred = null;
   if (invXtX) {
     PRESS = 0;
-    for (let i = 0; i < n; i++) {
+    for (let i = 0; i < n && PRESS !== null; i++) {
       let hii = 0;
       for (let j = 0; j < p; j++) {
         for (let k = 0; k < p; k++) {
           hii += X[i][j] * invXtX[j][k] * X[i][k];
         }
       }
-      const denom = 1 - hii;
-      PRESS += denom > 1e-12 ? (residuals[i] / denom) ** 2 : 0;
+      PRESS = pressTerm(PRESS, residuals[i], hii);
     }
-    R2pred = SST > 0 ? 1 - PRESS / SST : 0;
+    if (PRESS !== null) R2pred = SST > 0 ? 1 - PRESS / SST : 0;
   }
 
   return {
@@ -1577,11 +1592,19 @@ export function runRegression(xValues, yValues, type, confLevel) {
 
   const xs = useData.map(d => d.x);
   const ys = useData.map(d => d.y);
-  const yHat = useData.map(d => reg.predict(d.x));
-  const residuals = ys.map((y, i) => y - yHat[i]);
-  const yMean = mean(ys);
+  // All statistics live on the transformed scale (u, v) = (g(x), h(y)),
+  // as in Minitab's fitted line with log transforms.
+  const us = xs.map(reg.g);
+  const vs = ys.map(reg.h);
+  const uMean = mean(us);
+  const vMean = mean(vs);
+  const sxx = sum(us.map(u => (u - uMean) ** 2));
+  const b0 = reg.yScale === 'ln' ? reg.lnA : reg.coeffs[0];
+  const b1 = reg.coeffs[1];
+  const yHat = us.map(u => b0 + b1 * u);
+  const residuals = vs.map((v, i) => v - yHat[i]);
 
-  const SST = sum(ys.map(y => (y - yMean) ** 2));
+  const SST = sum(vs.map(v => (v - vMean) ** 2));
   const SSE = sum(residuals.map(r => r ** 2));
   const SSR = SST - SSE;
   const dfReg = p - 1;
@@ -1595,11 +1618,35 @@ export function runRegression(xValues, yValues, type, confLevel) {
   const Se = Math.sqrt(MSE);
   const fPVal = dfReg > 0 && MSE > 0 ? fPValue(Fstat, dfReg, dfRes) : 1;
 
-  // Coefficient details (no SE/t/p for non-linear transforms)
-  const coefDetails = reg.terms.map((term, j) => ({
-    term, coeff: reg.coeffs[j],
-    se: null, t: null, pval: null, ciLow: null, ciHigh: null,
-  }));
+  // PRESS / R²(pred) via leverage h_ii = 1/n + (u_i − ū)²/Sxx
+  let PRESS = null;
+  let R2pred = null;
+  if (sxx > 0) {
+    PRESS = 0;
+    for (let i = 0; i < n && PRESS !== null; i++) {
+      PRESS = pressTerm(PRESS, residuals[i], 1 / n + (us[i] - uMean) ** 2 / sxx);
+    }
+    if (PRESS !== null) R2pred = SST > 0 ? 1 - PRESS / SST : null;
+  }
+
+  // Coefficient inference on the transformed scale; t, p and CI need S > 0.
+  const tCrit = dfRes > 0 ? tInv((1 + confLevel) / 2, dfRes) : 0;
+  const ses = sxx > 0 ? [Se * Math.sqrt(1 / n + uMean ** 2 / sxx), Se / Math.sqrt(sxx)] : [null, null];
+  // The constant (named 'Intercept' or 'ln(a)') carries `isIntercept`, so
+  // ANOVA, SS items and sorting do not treat it as a term.
+  const coefDetails = reg.terms.map((term, j) => {
+    const coeff = j === 0 ? b0 : b1;
+    const se = ses[j];
+    const base = j === 0 ? { term, isIntercept: true } : { term };
+    if (se == null || !(se > 1e-12 * Math.max(1, Math.abs(coeff)))) {
+      return { ...base, coeff, se, t: null, pval: null, ciLow: null, ciHigh: null };
+    }
+    const t = coeff / se;
+    return {
+      ...base, coeff, se, t, pval: tPValue(t, dfRes),
+      ciLow: coeff - tCrit * se, ciHigh: coeff + tCrit * se,
+    };
+  });
 
   // Durbin-Watson
   let dw = 0;
@@ -1610,30 +1657,38 @@ export function runRegression(xValues, yValues, type, confLevel) {
     dw /= SSE;
   }
 
-  const equation = buildEquation(type, reg.coeffs);
+  const equation = buildEquation(type, reg.coeffs, reg.lnA);
 
   return {
     type, multiX: false, reg, n, p, residuals, yHat, xs, ys,
+    yScale: reg.yScale, xScale: reg.xScale, us, uMean, sxx,
     SST, SSR, SSE, dfReg, dfRes, dfTot, MSR, MSE, Fstat,
-    R2, adjR2, Se, fPVal, dw, confLevel, coefDetails, equation,
+    R2, adjR2, R2pred, PRESS, Se, fPVal, dw, confLevel, coefDetails, equation,
   };
 }
 
 /**
  * Build display equation string for single-X non-linear types.
+ * Exponential and power print `a = e^(ln a)`; when `a` does not fit the
+ * 4-decimal format (e.g. x in years: e^(−200) shows as 0.0000) they print
+ * the exponent form `ŷ = e^(ln a + b·x)` resp. `ŷ = e^(ln a + b·ln(x))`.
  * @param {string} type
- * @param {number[]} coeffs
+ * @param {number[]} coeffs — [a, b] resp. [intercept, slope]
+ * @param {number} [lnA] — ln(a) for exponential and power
  * @returns {string}
  */
-function buildEquation(type, coeffs) {
+function buildEquation(type, coeffs, lnA) {
   const f = (v) => (v == null || !isFinite(v)) ? '?' : v.toFixed(4);
+  const a = coeffs[0];
+  const aShown = Number.isFinite(a) && Math.abs(a) >= 1e-4 && Math.abs(a) < 1e6;
+  const exponent = (term) => `ŷ = e^(${f(lnA)} ${coeffs[1] >= 0 ? '+' : '−'} ${f(Math.abs(coeffs[1]))}·${term})`;
   switch (type) {
     case 'exponential':
-      return `ŷ = ${f(coeffs[0])} · e^(${f(coeffs[1])}·x)`;
+      return aShown || lnA == null ? `ŷ = ${f(a)} · e^(${f(coeffs[1])}·x)` : exponent('x');
     case 'logarithmic':
-      return `ŷ = ${f(coeffs[0])} + ${f(coeffs[1])}·ln(x)`;
+      return `ŷ = ${f(a)} + ${f(coeffs[1])}·ln(x)`;
     case 'power':
-      return `ŷ = ${f(coeffs[0])} · x^${f(coeffs[1])}`;
+      return aShown || lnA == null ? `ŷ = ${f(a)} · x^${f(coeffs[1])}` : exponent('ln(x)');
     default:
       return '';
   }
@@ -1686,36 +1741,64 @@ export function predictMulti(result, xVals) {
 }
 
 /**
- * Predict Y for a single X value (exponential/logarithmic/power — no PI).
+ * Predict Y for a single X value (exponential/logarithmic/power), with the
+ * prediction interval computed on the transformed scale and back-transformed.
  * @param {Object} result — runRegression result
  * @param {number} xVal
  * @returns {{ yHat: number, piLow: number|null, piHigh: number|null }}
  */
 export function predictValue(result, xVal) {
   const yVal = result.reg.predict(xVal);
-  return { yHat: yVal, piLow: null, piHigh: null };
+  const band = _transformedBand(result, xVal, true);
+  return { yHat: yVal, piLow: band ? band.lower : null, piHigh: band ? band.upper : null };
 }
 
 /**
- * Compute confidence band for polynomial regression (single-X only).
- * @param {Object} result — runMultiRegression result with xCount === 1
+ * Compute the confidence band at one X: polynomial in one X, or a single-X
+ * exponential/logarithmic/power result (back-transformed, asymmetric for ln y).
+ * @param {Object} result — runMultiRegression result with xCount === 1, or runRegression result
  * @param {number} xVal
  * @returns {{ upper: number, lower: number }|null}
  */
 export function confidenceBand(result, xVal) {
-  return _polyBand(result, xVal, false);
+  return result.multiX ? _polyBand(result, xVal, false) : _transformedBand(result, xVal, false);
 }
 
 /**
- * Compute prediction band for polynomial regression (single-X only).
+ * Compute the prediction band at one X (see `confidenceBand`).
  * Uses sqrt(1 + hii) — covers the variance of a single new observation,
  * always wider than the confidence band (which uses sqrt(hii)).
- * @param {Object} result — runMultiRegression result with xCount === 1
+ * @param {Object} result — runMultiRegression result with xCount === 1, or runRegression result
  * @param {number} xVal
  * @returns {{ upper: number, lower: number }|null}
  */
 export function predictionBand(result, xVal) {
-  return _polyBand(result, xVal, true);
+  return result.multiX ? _polyBand(result, xVal, true) : _transformedBand(result, xVal, true);
+}
+
+/**
+ * OLS interval on the transformed scale (u = g(x), v = h(y)), limits mapped
+ * back with h⁻¹ — Minitab's fitted line with log transforms does the same.
+ * `null` when x is outside the domain of g or the result has no residual df.
+ * @param {Object} result — runRegression result
+ * @param {number} xVal
+ * @param {boolean} isPrediction
+ * @returns {{ upper: number, lower: number }|null}
+ */
+function _transformedBand(result, xVal, isPrediction) {
+  const reg = result.reg;
+  if (!reg || typeof reg.g !== 'function' || !(result.dfRes >= 1) || !(result.sxx > 0)) return null;
+  const u = reg.g(xVal);
+  if (!Number.isFinite(u)) return null;
+  const b0 = result.coefDetails[0].coeff;
+  const b1 = result.coefDetails[1].coeff;
+  const v = b0 + b1 * u;
+  const tCrit = tInv((1 + result.confLevel) / 2, result.dfRes);
+  const se = result.Se * Math.sqrt((isPrediction ? 1 : 0) + 1 / result.n + (u - result.uMean) ** 2 / result.sxx);
+  const upper = reg.hInv(v + tCrit * se);
+  const lower = reg.hInv(v - tCrit * se);
+  // exp overflows far outside the data: no band point rather than Infinity.
+  return Number.isFinite(upper) && Number.isFinite(lower) ? { upper, lower } : null;
 }
 
 function _polyBand(result, xVal, isPrediction) {

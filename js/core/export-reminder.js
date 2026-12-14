@@ -22,6 +22,7 @@
 const ACTIVITY_WINDOW_SEC = 30;   // a change "ages out" of activity after 30s of idleness
 const TICK_INTERVAL_MS    = 1000;
 
+/** Reminds the user to export once the net work time since the last export exceeds the configured limit. */
 export class ExportReminder {
   constructor({ stateManager, eventBus, i18n, notify }) {
     this._sm = stateManager;

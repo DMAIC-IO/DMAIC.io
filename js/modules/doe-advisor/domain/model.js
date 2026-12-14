@@ -75,6 +75,7 @@ function assign(m, s) {
   m.currentStep = s.currentStep;
 }
 
+/** Persisted state of the DoE advisor: the open question or reached recommendation, the answers and the trail of answered questions. */
 export class State extends defineModel({
   version: '1.1',
   migrations: { '0→1.0': from0, '1.0→1.1': from1_0 },

@@ -9,6 +9,9 @@
  * @property {number} constantN
  * @property {number|null} baselineCount
  * @property {Array<1|2|3|5|6>} enabledRules
+ * @property {Record<string, { comment: string, excluded: boolean, date: string, user: string }>} annotations
+ * @property {{ defectsRef: { instanceId: string, sheetId?: string, columnId: string }|null, sizeRef: { instanceId: string, sheetId?: string, columnId: string }|null }|null} annotationPair
+ * @property {Array<{ defectsRef: { instanceId: string, sheetId?: string, columnId: string }|null, sizeRef: { instanceId: string, sheetId?: string, columnId: string }|null, annotations: Record<string, { comment: string, excluded: boolean, date: string, user: string }> }>} pairAnnotations
  */
 
 /**
@@ -24,9 +27,24 @@
  */
 
 /**
+ * @typedef {object} RemoveAnnotationCommand
+ * @property {number} index
+ */
+
+/**
+ * @typedef {object} AnnotateCommand
+ * @property {number} index
+ * @property {string} [comment]
+ * @property {string} [date]
+ * @property {string} [user]
+ */
+
+/**
  * @typedef {StateFields & StateView & {
  *   toggleRule(cmd: ToggleRuleCommand): void,
- *   execute(cmd: ({ type: 'toggleRule' } & ToggleRuleCommand)): unknown,
+ *   removeAnnotation(cmd: RemoveAnnotationCommand): void,
+ *   annotate(cmd: AnnotateCommand): void,
+ *   execute(cmd: ({ type: 'toggleRule' } & ToggleRuleCommand) | ({ type: 'removeAnnotation' } & RemoveAnnotationCommand) | ({ type: 'annotate' } & AnnotateCommand)): unknown,
  *   toJSON(): object,
  *   hasContent(): boolean,
  *   readonly context: import('../../../core/model.js').ModelContext,

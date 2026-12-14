@@ -17,7 +17,7 @@ export const PEOPLE = {
 };
 
 /** Ids of the preset datasets, in display order. */
-export const PRESET_IDS = ['original', 'line-steep', 'line-flat', 'line-falling', 'cloud', 'outlier', 'u-shape'];
+export const PRESET_IDS = ['original', 'line-steep', 'line-flat', 'line-falling', 'cloud', 'outlier', 'u-shape', 'curve', 'funnel'];
 
 const MEAN_X = PEOPLE.x.reduce((a, b) => a + b, 0) / PEOPLE.x.length;
 
@@ -63,6 +63,20 @@ export const PRESETS = {
   'u-shape': {
     x: PEOPLE.x.slice(),
     y: PEOPLE.x.map((x) => 38 + 0.01 * (x - MEAN_X) ** 2),
+    xRange: [150, 200],
+    yRange: [35, 49],
+  },
+  // Rises with flattening slope: R² about 0.92, yet the residuals bow.
+  curve: {
+    x: PEOPLE.x.slice(),
+    y: [40.1, 41.2, 42.3, 42.6, 43.2, 43.2, 43.9, 44.1, 44.3, 44.9, 44.7, 45.1, 45.0, 45.5, 45.4, 45.8, 45.7],
+    xRange: [150, 200],
+    yRange: [35, 49],
+  },
+  // On the original trend, spread around it growing with height (R² about 0.65).
+  funnel: {
+    x: PEOPLE.x.slice(),
+    y: [37.3, 37.5, 38.1, 40.4, 40.7, 39.0, 42.1, 39.8, 40.2, 44.1, 44.8, 41.2, 45.5, 41.8, 42.2, 47.9, 43.4],
     xRange: [150, 200],
     yRange: [35, 49],
   },

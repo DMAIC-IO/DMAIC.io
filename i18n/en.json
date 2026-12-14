@@ -187,6 +187,8 @@
     "emptyState": "Add a module to get started.",
     "removeConfirm": "Really remove module \"{name}\"?",
     "tabs": {
+      "copyName": "{name} (copy)",
+      "duplicate": "Duplicate",
       "remove": "Remove",
       "rename": "Rename",
       "reorder": "Move"
@@ -238,6 +240,30 @@
     "theme": "Appearance",
     "themeLight": "Light",
     "themeDark": "Dark",
+    "themeSystem": "System",
+    "help": {
+      "theme": "Light and Dark fix the appearance. “System” uses the setting of the operating system and switches along whenever it changes there.",
+      "userName": "Your name. It prefills the author of new annotations on control chart signals and stays in this browser only.",
+      "language": "Switches the language of the interface, German or English. Project content and the texts you entered stay unchanged.",
+      "showAlgoLabLinks": "Shows or hides the code symbols next to results. Clicking a symbol opens the description of how the value is computed in the Algorithm Lab.",
+      "tipsEnabled": "Turns on or off the short tips that point to useful features while you work. Dismissed tips only come back once you reset them.",
+      "glossaryInlineLinks": "Links technical terms in the help texts to their glossary entry. When off, the help texts show no such links.",
+      "exportReminderEnabled": "Reminds you when the set working time has passed since the last export. Projects live only in this browser; an export is their backup.",
+      "exportReminderMinutes": "After how many minutes of work without an export the reminder appears, 1 to 1440. Only time in which the app is visible and data changes is counted.",
+      "agent": "Shows whether AI agents may access your projects in this browser profile and how many modules they can operate. A consent once given can be revoked here.",
+      "chartFontSizes": "Font size in pixels for the title, axis labels and scale of the charts; the preview shows the chosen size. Sizes changed in a module's chart editor take precedence.",
+      "chartBgColor": "Background colour of the charts. A colour chosen in a module's chart editor takes precedence; “Reset” restores the default background.",
+      "chartShowLegend": "Shows the legend in the charts, which matches colours to data groups. A module's chart editor can set it differently per chart.",
+      "chartSeriesColors": "Colour sequence charts use for their data groups: the first group gets colour 1, the second colour 2, and so on. Clicking a field changes the colour.",
+      "confidenceLevel": "Default confidence level of the analyses, for example for confidence intervals and hypothesis tests. Together with the α risk it adds up to 100 %; when one changes, the other follows.",
+      "alpha": "Significance level α: the risk of seeing an effect that does not exist. It is 100 % minus the confidence level; when one changes, the other follows.",
+      "power": "Default power, for example for sample size and hypothesis tests: the probability of finding an effect that exists. Together with the β risk it adds up to 100 %.",
+      "beta": "β risk: the probability of missing an effect that exists. It is 100 % minus the power; when one changes, the other follows.",
+      "fmeaDefaultMethod": "Rating method new FMEAs start with: action priority per AIAG-VDA or the classic risk priority number. Existing FMEAs keep their method.",
+      "fmeaDefaultType": "Type new FMEAs start with: process FMEA or design FMEA. Existing FMEAs keep their type."
+    },
+    "userName": "Name",
+    "userNameHint": "Prefills new control chart annotations.",
     "showAlgoLabLinks": "Show code symbols",
     "tipsEnabled": "Show tips",
     "tipsResetDismissed": "Reset dismissed tips",
@@ -366,6 +392,8 @@
       "insightLockedChoices": "Draw at least {n} samples and try all {k} observed means – then this shows what you saw.",
       "insightLockedChecks": "Run checks first (at least {k}) – then this shows what you saw.",
       "insightLockedEachValue": {
+        "dataset": "Switch to “only 170–180 cm” once – then this shows what you saw.",
+        "shuffled": "Shuffle at least {min} times with all 17 people and as often with the 6 people from the narrow range – then this shows what you saw.",
         "drift": "Try at least {k} drifts with at least {min} checks each – then this shows what you saw.",
         "n": "Try at least {k} pack counts with at least {min} checks each – then this shows what you saw.",
         "alpha": "Try at least {k} values of α with at least {min} checks each – then this shows what you saw.",
@@ -374,7 +402,20 @@
         "showAll": "Show all rectangles – then this shows what you saw.",
         "unit": "Look at the picture in both units, cm and mm – then this shows what you saw.",
         "standardUnit": "Measure in standard deviations, once in cm and once in mm – then this shows what you saw.",
-        "preset": "Load at least {k} datasets other than “Original” – then this shows what you saw."
+        "preset": "Load at least {k} datasets other than “Original” – then this shows what you saw.",
+        "suggestion": "Try at least {k} suggestions – then this shows what you saw.",
+        "allSquares": "Show all squares and move the line – then this shows what you saw.",
+        "nearBest": "Bring the sum of squares close to its smallest value – then this shows what you saw.",
+        "side": "Try one slope below and one above the curve's lowest point – then this shows what you saw.",
+        "pitfall": "Load “Outlier” and “U shape” and predict at a height outside the people measured – then this shows what you saw.",
+        "reverse": "Switch on the second line and compare “Steep line” and “Cloud” – then this shows what you saw.",
+        "lineTry": "Change the line at least {k} times – then this shows what you saw.",
+        "predictX": "Try at least {k} other heights – then this shows what you saw.",
+        "showSquares": "Show all squares and select at least three points – then this shows what you saw.",
+        "withLine": "Switch on “With line” – then this shows what you saw.",
+        "turn": "Turn the line once flatter and once steeper than the least-squares line – then this shows what you saw.",
+        "band": "Show the band ± 2S – then this shows what you saw.",
+        "window": "Limit the data to the narrow height range – then this shows what you saw."
       },
       "insightLockedChoicesOnly": "Select at least {k} different points – then this shows what you saw.",
       "quizCorrect": "Correct.",
@@ -525,6 +566,293 @@
           "min": "Waiting time in minutes"
         },
         "processLabel": "Process"
+      },
+      "regression": {
+        "help": {
+          "prevPoint": "Selects the previous point – like clicking it in the chart. Its deviation is shown in the table.",
+          "nextPoint": "Selects the next point – like clicking it in the chart. Its deviation is shown in the table.",
+          "leftHandle": "The line's left handle at 158 cm. Drag it up or down in the chart or use the buttons next to it.",
+          "rightHandle": "The line's right handle at 192 cm. Drag it up or down in the chart or use the buttons next to it.",
+          "handleUp": "Raises this handle by 0.1 shoe sizes.",
+          "handleDown": "Lowers this handle by 0.1 shoe sizes.",
+          "slopeUp": "Turns the line about the crossing of the mean lines: slope + 0.01.",
+          "slopeDown": "Turns the line about the crossing of the mean lines: slope − 0.01.",
+          "suggestions": "Lays a ready-made line through the crossing of the mean lines – each with a different slope.",
+          "allSquares": "Shows the square of every deviation instead of only the selected point's.",
+          "lsButton": "Sets the line to the slope with the smallest sum of squares.",
+          "reverse": "Also shows the line for estimating height from shoe size. It minimises the horizontal instead of the vertical deviations.",
+          "predictDown": "Decreases the height at which the line predicts a shoe size by 1 cm.",
+          "predictUp": "Increases the height at which the line predicts a shoe size by 1 cm.",
+          "presets": "Loads another dataset. Moved points are lost; “Original” restores the 17 people.",
+          "prediction": "The shoe size the line gives at this height: the point of the line straight above the x value.",
+          "residual": "Deviation of the selected point from the line, measured vertically: shoe size minus the line's value. Positive if the point lies above the line.",
+          "residualSum": "Sum of all deviations with their signs. Plus and minus cancel out.",
+          "sse": "Sum of squared deviations: the area of all squares together. The smaller, the better the line fits.",
+          "best": "The smallest sum of squares your lines have reached in this step.",
+          "numerator": "Sum of the products (xᵢ − x̄)(yᵢ − ȳ) – the same numerator as in the correlation coefficient of lesson 1.",
+          "ssx": "Sum of squared deviations of the heights from their mean.",
+          "b": "Slope of the least-squares line: the line rises by this many shoe sizes per cm.",
+          "a": "Intercept: the line's value at 0 cm. It only fixes the line's height and is no shoe size.",
+          "r": "Correlation coefficient from lesson 1.",
+          "sx": "Standard deviation of the heights.",
+          "sy": "Standard deviation of the shoe sizes.",
+          "curve": "Sum of squares for every slope of a line through the mean point. The marker shows your current slope.",
+          "slopeLabel": "The slope of the line through the crossing of the mean lines. Change it with “flatter” and “steeper” or drag the handle on the right.",
+          "predictLabel": "The height at which the line predicts a shoe size. Change it with the buttons by 1 cm at a time."
+        },
+        "prevPoint": "‹ previous point",
+        "nextPoint": "next point ›",
+        "noPoint": "No point selected",
+        "point": "Point {i}: {x} cm, shoe size {y}",
+        "leftHandle": "Left",
+        "rightHandle": "Right",
+        "up": "higher",
+        "down": "lower",
+        "slopeUp": "steeper",
+        "slopeDown": "flatter",
+        "slopeLabel": "Slope",
+        "predictLabel": "Height",
+        "suggestions": "Suggestions",
+        "suggestion": "Suggestion {i}",
+        "allSquares": "All squares",
+        "lsButton": "Show least-squares line",
+        "reverse": "Line for height from shoe size",
+        "predictDown": "− 1 cm",
+        "predictUp": "+ 1 cm",
+        "predictAt": "at {x} cm: shoe size {y}",
+        "presets": "Dataset",
+        "preset": {
+          "original": "Original",
+          "line-steep": "Steep line",
+          "line-flat": "Flat line",
+          "line-falling": "Falling line",
+          "cloud": "Cloud",
+          "outlier": "Outlier",
+          "u-shape": "U shape"
+        },
+        "series": "People",
+        "handles": "Handles",
+        "axis": {
+          "x": "Height (cm)",
+          "y": "Shoe size (EU)",
+          "curveX": "Slope b",
+          "curveY": "Sum of squares"
+        },
+        "curveSeries": "Sum of squares",
+        "curveNow": "your slope",
+        "row": {
+          "prediction": "Prediction at {x} cm",
+          "residual": "Deviation $e_i$ of the point",
+          "residualSum": "Sum $\\sum e_i$",
+          "sse": "Sum of squares $\\sum e_i^2$",
+          "best": "your best value",
+          "numerator": "Numerator $\\sum (x_i-\\bar{x})(y_i-\\bar{y})$",
+          "ssx": "$\\sum (x_i-\\bar{x})^2$",
+          "b": "Slope $b$",
+          "a": "Intercept $a$",
+          "r": "$r$",
+          "sx": "$s_x$",
+          "sy": "$s_y$"
+        }
+      },
+      "anova": {
+        "window": "only {lo}–{hi} cm",
+        "newCue": "new",
+        "tSquared": "t² of the slope: {t}² = {t2} – exactly F = {f}",
+        "legendTitle": "In this lesson – in the Regression module",
+        "anovaTitle": "Analysis of variance",
+        "summaryTitle": "Model fit",
+        "coefTitle": "Coefficients",
+        "col": {
+          "source": "Source",
+          "ss": "SS",
+          "df": "DF",
+          "ms": "MS",
+          "f": "F",
+          "p": "p"
+        },
+        "row": {
+          "reg": "Regression",
+          "err": "Error",
+          "total": "Total"
+        },
+        "sum": {
+          "s": "S",
+          "r2": "R²",
+          "r2adj": "R²(adj)",
+          "r2pred": "R²(pred)"
+        },
+        "coef": {
+          "term": "Term",
+          "coef": "Coefficient",
+          "se": "SE",
+          "t": "t",
+          "p": "p"
+        },
+        "term": {
+          "intercept": "Constant",
+          "slope": "Height"
+        },
+        "module": {
+          "source": "Source",
+          "sourceRegression": "Regression",
+          "sourceResiduals": "Residuals",
+          "sourceTotal": "Total",
+          "pValue": "p-value",
+          "term": "Term",
+          "coefficient": "Coefficient",
+          "stdErrorCoef": "Std. Error",
+          "tValue": "t-Value",
+          "adjR2": "Adj. R²",
+          "predR2": "R²(pred)",
+          "stdError": "Std. Error"
+        },
+        "help": {
+          "dataset": "Switches between all 17 people and the 6 people between 170 and 180 cm. The table recomputes each time.",
+          "legend": "Maps the terms of this lesson to the labels in the Regression module. The numbers are the same.",
+          "col": {
+            "source": "Where the variation comes from: the line (regression), what is left over (error), or all of it.",
+            "ss": "Sum of squares: total = Σ(yᵢ − ȳ)², regression = Σ(ŷᵢ − ȳ)², error = Σ(yᵢ − ŷᵢ)².",
+            "df": "Degrees of freedom: how many deviations are free. Total n − 1, regression 1 (the slope), error n − 2.",
+            "ms": "Mean square: SS divided by DF – the variation per degree of freedom. MS error is S².",
+            "f": "F = MS regression / MS error: explained variation per degree of freedom compared with the noise per degree of freedom.",
+            "p": "How likely an F at least this large would be if height told nothing about shoe size."
+          },
+          "row": {
+            "reg": "The part of the variation the line explains.",
+            "err": "The part of the variation left around the line (the residuals).",
+            "total": "All the variation of shoe sizes around their mean."
+          },
+          "sum": {
+            "s": "The typical distance of the points from the line, in shoe sizes: S = √MS error.",
+            "r2": "Share of the variation the line explains: SS regression / SS total.",
+            "r2adj": "Like R², but with MS instead of SS: 1 − MS error / MS total. Penalises few points.",
+            "r2pred": "How well the line predicts points it was not fitted on."
+          },
+          "term": {
+            "intercept": "The constant a: the line's value at x = 0. Here a height of 0 cm – a number without meaning.",
+            "slope": "The slope b: by how many shoe sizes the line rises per centimetre of height."
+          },
+          "coef": {
+            "term": "The part of the line y = a + b·x: constant a or slope b.",
+            "coef": "The estimated value of a or b.",
+            "se": "Standard error: how much the estimate would vary from sample to sample.",
+            "t": "t = coefficient / SE. With one predictor, t² = F for the slope.",
+            "p": "How likely a |t| at least this large would be if the true value were 0."
+          }
+        }
+      },
+      "shuffle": {
+        "assumption": "Assumption: height and shoe size have nothing to do with each other. Then it does not matter who has which shoe size – so we shuffle them.",
+        "draw": "Shuffle {k}×",
+        "drawOne": "Shuffle once",
+        "window": "only {lo}–{hi} cm",
+        "curve": "Show F distribution",
+        "curveLabel": "F(1, {df})",
+        "series": "Shuffled shoe sizes",
+        "observedMarker": "observed: {value}",
+        "observedBeyond": "observed: {value} (off to the right)",
+        "shareValue": "{k} of {n} ({pct} %)",
+        "stat": {
+          "r2": "R² of the shuffled data",
+          "f": "F of the shuffled data"
+        },
+        "axisOverflow": "F of the shuffled data – last bar: F ≥ {value}",
+        "axis": {
+          "x": "Height (cm)",
+          "y": "Shoe size (EU)"
+        },
+        "row": {
+          "drawn": "Shuffles",
+          "observed": "Observed value",
+          "far": "At least as large as observed",
+          "share": "Share",
+          "p": "p from the F distribution"
+        },
+        "help": {
+          "draw": "Hands the shoe sizes out to the people at random and fits the line for each shuffle. Each shuffle is one entry in the histogram.",
+          "dataset": "Switches between all 17 people and the 6 people between 170 and 180 cm. Each dataset keeps its own shuffles.",
+          "curve": "Lays the F distribution with 1 and n − 2 degrees of freedom over the histogram – the curve you get without shuffling if the residuals are normally distributed.",
+          "drawn": "How often this dataset has been shuffled so far.",
+          "observed": "R² or F of the real, unshuffled data.",
+          "far": "How many shuffles gave a value at least as large as the observed one.",
+          "share": "The share of those shuffles – the simulated p value.",
+          "p": "The p value from the F distribution: the area under the curve to the right of the observed F."
+        }
+      },
+      "fit": {
+        "help": {
+          "prevPoint": "Selects the previous point – like clicking it in the chart.",
+          "nextPoint": "Selects the next point – like clicking it in the chart.",
+          "slopeLabel": "The slope of the line through the crossing of the mean lines. At 0 it is the horizontal line at ȳ. Change it with “flatter” and “steeper” or drag the handle on the right.",
+          "slopeUp": "Turns the line about the mean point: slope + 0.01.",
+          "slopeDown": "Turns the line about the mean point: slope − 0.01.",
+          "withLine": "Switches between guessing without a line (everyone gets the mean ȳ) and guessing with the least-squares line.",
+          "allSquares": "Shows the square of every deviation instead of only that of the selected point.",
+          "reverse": "Also shows the line that estimates height from shoe size, and its R² – computed in its own direction.",
+          "band": "Shows two lines 2·S above and below the line. This is no prediction interval, only a measure of the typical miss.",
+          "window": "Uses only the people in this height range; the others turn grey, and line and R² are computed anew.",
+          "presets": "Loads another dataset. Moved points are lost; “Original” restores the 17 people.",
+          "ssTotal": "Sum of squared deviations from the mean ȳ: the spread of the shoe sizes when everyone is guessed as ȳ without a line. The same value as Σ(yᵢ − ȳ)² in lesson 1.",
+          "ssReg": "Sum of squared distances of the line from the mean: the part of the spread the line explains.",
+          "ssError": "Sum of squared deviations from the line: the part of the spread that is left over.",
+          "selDev": "Deviation of the selected point from the mean ȳ.",
+          "selExplained": "The part of this deviation the line explains: value of the line minus ȳ.",
+          "selResidual": "The rest: shoe size minus value of the line. Explained part and rest add up to the deviation.",
+          "r2": "Coefficient of determination: the share of the spread of shoe sizes the line explains. 1 means all points on the line; 0 means the line is no better than ȳ.",
+          "r": "Correlation coefficient from lesson 1. Its square is R².",
+          "r2Reverse": "R² of the line for height from shoe size, computed with horizontal deviations. It equals R², because r² does not depend on which quantity is predicted.",
+          "s": "The typical miss of the prediction, in shoe sizes: √(SS error / (n − 2)).",
+          "sy": "Standard deviation of the shoe sizes: the typical miss without a line.",
+          "bandCount": "This many points lie at most 2·S from the line."
+        },
+        "prevPoint": "‹ previous point",
+        "nextPoint": "next point ›",
+        "noPoint": "No point selected",
+        "point": "Point {i}: {x} cm, shoe size {y}",
+        "slopeLabel": "Slope",
+        "slopeUp": "steeper",
+        "slopeDown": "flatter",
+        "withLine": "With line",
+        "allSquares": "All squares",
+        "reverse": "Line for height from shoe size",
+        "band": "Band ± 2S",
+        "window": "only {lo}–{hi} cm",
+        "bandOf": "{k} of {n}",
+        "presets": "Dataset",
+        "preset": {
+          "original": "Original",
+          "line-steep": "Steep line",
+          "line-flat": "Flat line",
+          "line-falling": "Falling line",
+          "cloud": "Cloud",
+          "outlier": "Outlier",
+          "u-shape": "U shape",
+          "curve": "Curve",
+          "funnel": "Funnel"
+        },
+        "series": "People",
+        "handles": "Handle",
+        "axis": {
+          "x": "Height (cm)",
+          "y": "Shoe size (EU)",
+          "residual": "Residual (shoe sizes)"
+        },
+        "bar": {"total": "SS total", "regression": "Regression (explained)", "error": "Error (rest)", "axis": "Sum of squares"},
+        "row": {
+          "ssTotal": "SS total $\\sum (y_i-\\bar{y})^2$",
+          "ssReg": "SS regression $\\sum (\\hat{y}_i-\\bar{y})^2$",
+          "ssError": "SS error $\\sum (y_i-\\hat{y}_i)^2$",
+          "selDev": "Deviation $y_i-\\bar{y}$",
+          "selExplained": "explained $\\hat{y}_i-\\bar{y}$",
+          "selResidual": "rest $y_i-\\hat{y}_i$",
+          "r2": "$R^2$",
+          "r": "$r$",
+          "r2Reverse": "$R^2$ of the reverse line",
+          "s": "$S$",
+          "sy": "$s_y$",
+          "bandCount": "Points in the band"
+        }
       },
       "correlation": {
         "help": {
@@ -1211,6 +1539,35 @@
       "cumulative": "Cumulative %"
     },
     "editor": {
+      "help": {
+        "plotSize": "Width and height of the chart in pixels, 100 to 4000 each. An empty field means automatic: the chart fills the space available.",
+        "sizeExportOnly": "When on, the size set above applies only to the export; on screen the chart keeps adapting to the space available.",
+        "background": "Background colour of the chart; clicking the swatch opens the colour picker. It takes precedence over the background colour in the settings.",
+        "frame": "Frame around the whole chart, none at first. Clicking the swatch offers colour, line style and width; choosing a colour or width turns on a solid frame.",
+        "xAxisTitle": "Title of the X axis. While the field is empty, the automatic title shown in grey applies. The swatch in front sets colour and font size; the eye hides the title.",
+        "yAxisTitle": "Title of the Y axis. While the field is empty, the automatic title shown in grey applies. The swatch in front sets colour and font size; the eye hides the title.",
+        "ticks": "Shows the scale of this axis: tick marks and their numbers.",
+        "gridLines": "Draws grid lines across the plot at the scale values of this axis.",
+        "axisMin": "Lower limit of this axis; empty means automatic from the data. An entry resets the zoom. The minimum must be smaller than the maximum.",
+        "axisMax": "Upper limit of this axis; empty means automatic from the data. An entry resets the zoom. The maximum must be larger than the minimum.",
+        "scaleType": "Linear or logarithmic axis (log₁₀). On a logarithmic axis values ≤ 0 are not drawn; if no value is positive, the axis stays linear.",
+        "decimals": "Fixed number of decimal places of the scale numbers, 0 to 10. Empty means automatic.",
+        "exponent": "Divides the scale numbers by 10ⁿ and writes ×10ⁿ at the axis, n from −15 to 15. With −4, 0.00012 becomes 1.2. Empty means no factor.",
+        "tickLabels": "Font of the scale numbers of both axes. A click sets colour and font size; “Automatic” resets both.",
+        "showLegend": "Shows the legend, which matches colours and lines to the data series. Below, its entries can be reordered by dragging and hidden with the eye.",
+        "legendFontSize": "Font size of the legend in pixels.",
+        "refLineDirection": "Vertical line at an X value or horizontal line at a Y value.",
+        "refLineValue": "Value on the chosen axis where the reference line lies.",
+        "refAreaDirection": "Vertical band over an X range or horizontal band over a Y range.",
+        "refAreaMin": "Lower limit of the band on the chosen axis.",
+        "refAreaMax": "Upper limit of the band on the chosen axis.",
+        "titleFontSize": "Font size of the chart title in pixels, 6 to 30.",
+        "axisTitleFontSize": "Font size of this axis title in pixels, 6 to 30; each axis has its own.",
+        "tickFontSize": "Font size of the scale numbers of both axes in pixels, 6 to 30.",
+        "frameStyle": "Line style of the frame: solid, dashed, dotted or long dashes. “No frame” hides it; choosing a colour or width turns on a solid frame.",
+        "frameWidth": "Width of the frame line in pixels, 0.5 to 10. If no frame is chosen yet, it turns on a solid one.",
+        "refLineStyle": "Line style of this reference line: solid, dashed, dotted or long dashes."
+      },
       "title": "Title",
       "chartSection": "Chart",
       "showTitle": "Show title",
@@ -1289,6 +1646,18 @@
       "refVisible": "Show in chart",
       "color": "Color",
       "histogram": {
+        "help": {
+          "binMethod": "Rule for the number of bins: Sturges from the number of values, Scott from the standard deviation, Freedman-Diaconis from the interquartile range (robust against outliers), or manual.",
+          "binCount": "Number of bins with manual binning, at least 1.",
+          "showNormalCurve": "Draws a normal curve with the mean and standard deviation of the data over the bars.",
+          "pareto": "Shows the cumulative share in percent as a line with its own axis on the right. Only with exactly one visible data series.",
+          "boxplotStrip": "Shows a boxplot per visible data series below the chart, on the same scale.",
+          "barGap": "Gap between neighbouring bars in pixels; 0 lets them touch.",
+          "normal": "Draws a normal curve from the mean and standard deviation of this data series over its bars.",
+          "borderStyle": "Line style of the bar border of this data series: solid, dashed, dotted or no border.",
+          "pattern": "Hatching over the bars of this data series: diagonal, horizontal or vertical lines, cross, grid or dots; “—” means no pattern. This keeps series apart without colour, for example in black-and-white print.",
+          "patternSolidity": "Line weight of the pattern, 0.1 to 1: larger values draw thicker lines and dots, so the pattern looks denser."
+        },
         "binning": "Binning",
         "binMethod": "Method",
         "sturges": "Sturges",
@@ -1324,6 +1693,11 @@
         "styleNone": "None"
       },
       "boxplot": {
+        "help": {
+          "showOutliers": "Shows outliers as single points; their look can be set below.",
+          "showMean": "Marks the mean in each box.",
+          "boxHeight": "Thickness of the box across the value axis, in percent of the space per group."
+        },
         "appearance": "Appearance",
         "showOutliers": "Show outliers",
         "showMean": "Show mean",
@@ -1332,6 +1706,13 @@
         "outlierMarker": "Outlier marker"
       },
       "individualValuePlot": {
+        "help": {
+          "showMean": "Marks the mean of each group with a diamond.",
+          "showMedian": "Marks the median of each group with a tick.",
+          "connectMeans": "Connects the means of neighbouring groups with a line.",
+          "showOverallMean": "Draws a horizontal line at the mean of all values of the visible groups.",
+          "jitter": "How far the points are spread sideways so that equal values do not overlap; 0 puts all points of a group on one line."
+        },
         "appearance": "Appearance",
         "showMean": "Show mean diamond",
         "showMedian": "Show median tick",
@@ -1343,8 +1724,21 @@
         "dataPoints": "Data Points"
       },
       "scatter": {
+        "help": {
+          "connectLineShow": "Connects the points of this data series with a line in data order; a missing value breaks it.",
+          "connectLineStyle": "Line style of the connecting line: solid, dashed, dotted, dash-dot or long dashes. Choosing one turns the line on.",
+          "connectLineWidth": "Width of the connecting line, 0.5 to 8. A change turns the line on."
+        },
         "marker": "Marker",
         "fill": {
+          "help": {
+            "between": "Data series whose line the area is filled from.",
+            "and": "Second edge of the area: a fixed value, the top or bottom border of the plot, or another data series.",
+            "value": "Y value the area reaches to.",
+            "xMin": "Left edge of the area on the X axis; empty means from the start of the line.",
+            "xMax": "Right edge of the area on the X axis; empty means to the end of the line.",
+            "zone": "Where to colour: everywhere between both edges, only where the data series lies above or below, or both in two colours."
+          },
           "title": "Areas",
           "add": "Add area",
           "between": "Between",
@@ -1387,6 +1781,11 @@
         "marker": "Data Points"
       },
       "pareto": {
+        "help": {
+          "thresholdValue": "Height of the threshold line on the percent axis, usually 80 %. 0 hides it.",
+          "maxItems": "Maximum number of bars. Further, smaller categories are left out or bundled into “Other”.",
+          "otherBucket": "Bundles the categories beyond the maximum into one bar “Other” at the end instead of leaving them out."
+        },
         "cumulativeDots": "Cumulative Dots",
         "threshold": "80% threshold",
         "thresholdValue": "Value (%)",
@@ -1395,12 +1794,23 @@
         "otherBucket": "Bundle tail into \"Other\""
       },
       "mosaic": {
+        "help": {
+          "showCellLabels": "Writes the count into every cell that is large enough.",
+          "columnGap": "Gap between the columns in pixels.",
+          "segmentGap": "Gap between the segments of a column in pixels."
+        },
         "appearance": "Appearance",
         "showCellLabels": "Show cell labels",
         "columnGap": "Column gap (px)",
         "segmentGap": "Segment gap (px)"
       },
       "heatmap": {
+        "help": {
+          "colorScheme": "Colour gradient that colours the values; the strip below shows it from small to large.",
+          "showCellLabels": "Writes the value into each cell.",
+          "cellGap": "Gap between the cells in pixels.",
+          "valueDecimals": "Decimal places of the values in the cells, 0 to 6."
+        },
         "appearance": "Appearance",
         "showCellLabels": "Show cell labels",
         "cellGap": "Cell gap (px)",
@@ -1411,6 +1821,15 @@
         "schemeHue": "Blue–red (hue)"
       },
       "contour": {
+        "help": {
+          "colorScheme": "Colour gradient of the surface; the strip below shows it from small to large.",
+          "numLevels": "Number of contour levels, 4 to 20; more levels show finer steps.",
+          "gridRes": "Number of grid points per axis at which the surface is computed, 40 to 200. A finer grid looks smoother and takes longer.",
+          "showLines": "Draws the contour lines between the levels.",
+          "showLabels": "Labels each contour line once with its value.",
+          "showDataPoints": "Shows the measured points on top of the surface; their look is set in the section “Data Points”.",
+          "markerStrokeDash": "Line style of the border around the data points."
+        },
         "appearance": "Display",
         "colorScheme": "Color scheme",
         "schemeGreen": "Green gradient",
@@ -1432,6 +1851,19 @@
         }
       },
       "pie": {
+        "help": {
+          "showLabels": "Writes a label on each slice.",
+          "labelType": "What the label shows: name and percent, percent only, name only or value only.",
+          "labelSize": "Font size of the labels in pixels.",
+          "innerRadius": "Size of the hole in the middle in percent of the radius. From 1 % on, the pie becomes a ring whose centre can hold text.",
+          "padAngle": "Gap between the slices. The slider counts in tenths of a degree: 10 is 1°.",
+          "startAngle": "Where the first slice starts, in degrees: −90 is at the top, 0 on the right.",
+          "explode": "How far a slice moves outwards while the mouse points at it, in pixels.",
+          "strokeWidth": "Width of the dividing line between the slices. The slider counts in half pixels.",
+          "sort": "Order of the slices: as in the data, descending or ascending by value.",
+          "centerLine1": "First, large line of text in the centre of the ring.",
+          "centerLine2": "Second, smaller line of text in the centre of the ring."
+        },
         "labels": "Labels",
         "showLabels": "Show labels",
         "labelType": "Label type",
@@ -1454,7 +1886,21 @@
         "centerLine1": "Line 1",
         "centerLine2": "Line 2"
       },
+      "seriesStyle": {
+        "help": {
+          "symbol": "Shape of the points of this data series: circle, square, diamond, triangle (up or down), cross or star.",
+          "size": "Size of the points of this data series, 0 to 24.",
+          "strokeWidth": "Width of the border around the bars or points of this data series, 0 to 6; 0 draws no border."
+        }
+      },
       "marker": {
+        "help": {
+          "symbol": "Shape of the points: circle, square, diamond, triangle, cross or star.",
+          "size": "Size of the points.",
+          "color": "Fill colour of the points; a click opens the colour picker.",
+          "stroke": "Colour of the border around each point.",
+          "strokeWidth": "Width of the border around each point; 0 draws no border."
+        },
         "section": "Data Points",
         "symbol": "Symbol",
         "size": "Size",

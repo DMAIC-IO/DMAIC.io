@@ -163,9 +163,36 @@
     },
     "inst-stakeholders": {
       "stakeholders": [
-        { "id": "s1", "name": "Werkleitung",      "power": 5, "interest": 4, "category": "manage-closely", "notes": "Eskalationsstufe" },
-        { "id": "s2", "name": "Kunde (OEM)",      "power": 5, "interest": 5, "category": "manage-closely", "notes": "8D-Report erwartet bis KW 22" },
-        { "id": "s3", "name": "Lacklieferant",    "power": 3, "interest": 4, "category": "keep-informed",  "notes": "Mögliche Mitverantwortung" }
+        {
+          "id": "s1",
+          "name": "Werkleitung",
+          "role": "Eskalation",
+          "power": 5,
+          "interest": 4,
+          "support": "supporter",
+          "category": "intern",
+          "notes": "Eskalationsstufe"
+        },
+        {
+          "id": "s2",
+          "name": "Kunde (OEM)",
+          "role": "Reklamierender Kunde",
+          "power": 5,
+          "interest": 5,
+          "support": "critic",
+          "category": "kunde",
+          "notes": "8D-Report erwartet bis KW 22"
+        },
+        {
+          "id": "s3",
+          "name": "Lacklieferant",
+          "role": "Zulieferer",
+          "power": 3,
+          "interest": 4,
+          "support": "neutral",
+          "category": "lieferant",
+          "notes": "Mögliche Mitverantwortung"
+        }
       ]
     },
     "inst-todo": {
@@ -191,7 +218,7 @@
       ]
     },
     "inst-msa1": {
-      "params": { "repeats": 25, "tolerance": 10, "reference": 45.0, "kCg": 0.2, "kCgk": 0.1 },
+      "params": { "name": "Schichtdicke", "ref": 45, "unit": "µm", "lsl": 40, "usl": 50, "k1": 0.2, "k2": 4 },
       "columnRef": { "instanceId": "inst-ws", "sheetId": "sheet-1", "columnId": "col-thick" },
       "lastResult": null
     },

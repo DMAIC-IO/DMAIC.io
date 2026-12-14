@@ -40,6 +40,7 @@ function truncate(s, n) {
   return s.length > n ? `${s.substring(0, n - 1)  }…` : s;
 }
 
+/** Gantt chart: one horizontal bar per task on a time axis, with row labels in the left gutter. */
 export default class GanttChart extends ChartBase {
   /**
    * @param {HTMLElement} container

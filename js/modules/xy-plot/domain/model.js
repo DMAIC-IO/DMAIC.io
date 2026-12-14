@@ -14,7 +14,7 @@ import { computeSeriesStats } from '../../../core/stats-panel.js';
 import { applyEdits } from '../../../core/chart-edits.js';
 import scatterChart from '../../../widgets/scatter-chart/schema.js';
 import { buildSeries, statsInput, sourceColumns } from './series.js';
-import { from0, from10 } from './migrations.js';
+import { from0, from10, rowIdsOptional } from './migrations.js';
 import { ERROR_BARS_SHAPE } from './error-bars.js';
 
 /**
@@ -57,8 +57,8 @@ const opt = { optional: true };
 const NUMBER_TYPES = ['numeric', 'currency', 'percent'];
 
 export const State = defineModel({
-  version: '1.1',
-  migrations: { '0→1.1': from0, '1.0→1.1': from10 },
+  version: '1.2',
+  migrations: { '0→1.1': from0, '1.0→1.1': from10, '1.1→1.2': rowIdsOptional },
   fields: {
     datasets: datasets({
       x: columnRef({ types: NUMBER_TYPES, minCount: 1, required: true }),

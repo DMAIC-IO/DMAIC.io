@@ -76,9 +76,10 @@ function twoSheets() {
 /**
  * Das Arbeitsblatt einhängen.
  * @param {object|null} stored gespeicherter Stand
- * @param {{ completed?: boolean, form?: Function, workspace?: boolean }} [opts]
+ * @param {{ completed?: boolean, form?: Function, workspace?: boolean, instances?: object }} [opts]
  *   `completed`: Projekt abgeschlossen; `form`: Ersatz für `dialog.form`;
- *   `workspace`: Container liegt im Arbeitsbereich (F4)
+ *   `workspace`: Container liegt im Arbeitsbereich (F4); `instances`: the
+ *   instance service (`ctx.instances`)
  */
 async function mount(stored, opts = {}) {
   await prepare();
@@ -116,6 +117,7 @@ async function mount(stored, opts = {}) {
     eventBus: bus,
     notify: (msg, type) => notes.push([msg, type]),
     dialog: { confirm: async () => true, form: opts.form ?? (async () => false) },
+    instances: opts.instances,
     theme: 'light',
     language: 'de',
   };
@@ -733,6 +735,39 @@ suite('worksheet: Viewmodel der Zielform im Browser', () => {
     mounted.length = 0;
     h.container.remove();
     assertEqual(cancelled, 1, 'beim Abbau abgebrochen');
+  });
+
+  // Directed access to another module only via ctx.instances: the columns
+  // reach an existing chart-suggestion instance as one stack, never as a
+  // directed event and never by writing its stored state.
+  test('suggestChart hands the columns to an existing chart-suggestion as one ctx.instances stack', async () => {
+    const stacks = [];
+    const instances = {
+      list: () => [
+        { instanceId: WS, moduleId: ID, phase: 'data' },
+        { instanceId: 'cs-other', moduleId: 'chart-suggestion', phase: 'analyze' },
+        { instanceId: 'cs-1', moduleId: 'chart-suggestion', phase: 'data' },
+      ],
+      interact: async (stack, opts) => { stacks.push({ stack, opts }); return { ok: true }; },
+    };
+    const h = await mount(twoSheets(), {
+      instances,
+      form: async (o) => { o.onConfirm?.(); return true; },
+    });
+    const sheet = h.vm().model.sheets[0];
+    h.vm().gridView({ sheetId: sheet.id, colWidths: {}, selection: { startCol: 0, startRow: 0, endCol: 0, endRow: 2, activeCol: 0, activeRow: 0 } });
+    await settle();
+    const before = h.stateManager.getModuleState('cs-1');
+    h.vm().suggestChart({});
+    await settle();
+    assertEqual(stacks.length, 1, 'one stack');
+    assertDeepEqual(stacks[0].stack, [
+      { op: 'instance.set', module: 'chart-suggestion', instance: 'cs-1', values: { columns: [{ instanceId: WS, sheetId: sheet.id, columnId: sheet.columns[0].id }] } },
+      { op: 'instance.open', instance: 'cs-1' },
+    ]);
+    assertEqual(h.events.filter(([n]) => n.startsWith('chart-suggestion:')).length, 0, 'no directed event');
+    assertEqual(h.stateManager.getModuleState('cs-1'), before, 'target state not written directly');
+    assertEqual(h.notes.filter(([, type]) => type === 'error').length, 0, 'no error message');
   });
 
   test('destroy: eine noch nicht gemeldete Auswahl des Rasters landet im gespeicherten Stand', async () => {

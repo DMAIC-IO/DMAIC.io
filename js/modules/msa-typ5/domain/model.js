@@ -261,6 +261,7 @@ const key = (r) => `${r.instanceId}|${r.sheetId}|${r.columnId}`;
  * @property {string} ruleSet  Urteilsregel als Text
  */
 
+/** Persisted state of MSA type 5 (attribute gage capability): characteristic type, weights, α, rule set, layout, trials and column bindings. */
 export class State extends defineModel({
   version: '1.0',
   fields: {

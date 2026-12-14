@@ -16,14 +16,15 @@
  * (`engines/control-chart-engine.js`); die Gleichheit sichert ein Unit-Test.
  */
 import {
-  defineModel, command, text, number, boolean, oneOf, list, map, object, columnRef,
+  defineModel, command, text, number, boolean, oneOf, list, map, object, columnRef, date,
 } from '../../../core/model.js';
 import { requireKnownId } from '../../../core/validate.js';
 import { sourceColumns } from '../../../core/source-columns.js';
 import controlChart from '../../../widgets/control-chart/schema.js';
-import { inputsOf, analyze, resultOf, pointsOf } from './analyze.js';
+import { inputsOf, analyze, resultOf, pointsOf, allViolations, pointCount } from './analyze.js';
 import { annotationsOf, withAnnotation } from './annotations.js';
-import { from0, from10, from11 } from './migrations.js';
+import { mergeAnnotation, signalLogOf } from '../../../core/point-annotations.js';
+import { from0, from10, from11, from12 } from './migrations.js';
 
 /** @typedef {import('./analyze.js').Result} Result */
 
@@ -64,8 +65,8 @@ export function clampSubgroup(chartTypeId, n) {
 const analysisOf = (m, src) => analyze(inputsOf(m, sourceColumns(src)));
 
 export const State = defineModel({
-  version: '1.2',
-  migrations: { '0→1.0': from0, '1.0→1.1': from10, '1.1→1.2': from11 },
+  version: '1.3',
+  migrations: { '0→1.0': from0, '1.0→1.1': from10, '1.1→1.2': from11, '1.2→1.3': from12 },
   fields: {
     chartTypeId: oneOf(['i-mr', 'xbar-r', 'xbar-s']),
     subgroupSize: number({ integer: true, min: 1, max: 25, default: 1 }),
@@ -75,13 +76,13 @@ export const State = defineModel({
     usl: number({ nullable: true }),
     lsl: number({ nullable: true }),
     enabledRules: list(oneOf([1, 2, 3, 4, 5, 6, 7, 8]), { unique: true, sorted: true, default: [1] }),
-    annotations: map(number({ integer: true, min: 0 }), object({ comment: text(), excluded: boolean() }), { agentWrite: false }),
-    subgroupAnnotations: map(number({ integer: true, min: 2 }), map(number({ integer: true, min: 0 }), object({ comment: text(), excluded: boolean() })), { agentWrite: false }),
+    annotations: map(number({ integer: true, min: 0 }), object({ comment: text(), excluded: boolean(), date: text(), user: text() }), { agentWrite: false }),
+    subgroupAnnotations: map(number({ integer: true, min: 2 }), map(number({ integer: true, min: 0 }), object({ comment: text(), excluded: boolean(), date: text(), user: text() })), { agentWrite: false }),
     annotationColumn: columnRef({ nullable: true, agentWrite: false }),
     columnAnnotations: list(object({
       columnRef: columnRef({ nullable: false }),
-      annotations: map(number({ integer: true, min: 0 }), object({ comment: text(), excluded: boolean() })),
-      subgroupAnnotations: map(number({ integer: true, min: 2 }), map(number({ integer: true, min: 0 }), object({ comment: text(), excluded: boolean() }))),
+      annotations: map(number({ integer: true, min: 0 }), object({ comment: text(), excluded: boolean(), date: text(), user: text() })),
+      subgroupAnnotations: map(number({ integer: true, min: 2 }), map(number({ integer: true, min: 0 }), object({ comment: text(), excluded: boolean(), date: text(), user: text() }))),
     }), { agentWrite: false }),
     frozenLimits: object({
       chartTypeId: oneOf(['i-mr', 'xbar-r', 'xbar-s']),
@@ -148,6 +149,20 @@ export const State = defineModel({
       return pointsOf(analysisOf(this, src));
     },
     /**
+     * The signal log: one entry per signalling point with its rules and the
+     * annotation (comment, date, user, acknowledged). Empty without an ok
+     * analysis; annotations beyond the point count are ignored.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src
+     * @this {import('./model.types.js').StateModel}
+     * @returns {Array<{ index: number, rules: number[], comment: string, date: string, user: string, excluded: boolean, acknowledged: boolean }>}
+     */
+    signalLog(src) {
+      const a = analysisOf(this, src);
+      if (a?.status !== 'ok') return [];
+      return signalLogOf(allViolations(a), annotationsOf(this), pointCount(a));
+    },
+    /**
      * Die Spaltenfelder, die im aktuellen Stand wirken.
      * @returns {string[]}
      */
@@ -184,6 +199,19 @@ export const State = defineModel({
       run({ index }) {
         requireKnownId('index', index, Object.keys(annotationsOf(this)).map(Number));
         Object.assign(this, withAnnotation(this, index, null));
+      },
+    }),
+    annotate: command({
+      params: {
+        index: number({ integer: true, min: 0 }),
+        comment: text({ optional: true }),
+        excluded: boolean({ optional: true }),
+        date: date({ empty: true, optional: true }),
+        user: text({ optional: true }),
+      },
+      run({ index, comment, excluded, date: day, user }) {
+        const merged = mergeAnnotation(annotationsOf(this)[index], { comment, excluded, date: day, user });
+        Object.assign(this, withAnnotation(this, index, merged));
       },
     }),
   },

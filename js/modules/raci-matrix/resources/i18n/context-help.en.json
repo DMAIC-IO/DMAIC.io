@@ -24,6 +24,12 @@
     },
     "warnings": {
       "help": "The check per activity, only activities with a finding, in row order: no R, no A or more than one A. Without stakeholders there are no findings."
+    },
+    "coverage": {
+      "help": "How much of the matrix is assigned: the number of cells (activities times stakeholders), the number of cells with a role and their share in percent. It is counted from the matrix and is not stored; the tile shows the share as coverage."
+    },
+    "roleCounts": {
+      "help": "The number of assignments per role over the whole matrix. It is counted from the assignments and is not stored; the tile shows it as a bar."
     }
   },
   "actions": {
@@ -111,6 +117,17 @@
     "RowWarning": {
       "activityId": "The id of the activity with a finding.",
       "issues": "The findings of the row in this order: noR (no R), noA (no A), multiA (more than one A)."
+    },
+    "RaciCoverage": {
+      "cells": "The number of cells: activities times stakeholders.",
+      "filled": "The number of cells with a role.",
+      "percent": "The share of cells with a role in percent, unrounded; 0 without cells."
+    },
+    "RoleCounts": {
+      "R": "The number of cells with role R (Responsible).",
+      "A": "The number of cells with role A (Accountable).",
+      "C": "The number of cells with role C (Consulted).",
+      "I": "The number of cells with role I (Informed)."
     }
   }
 }

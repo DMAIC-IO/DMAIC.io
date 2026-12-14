@@ -75,3 +75,21 @@ suite('mosaic: Kreuztabelle', () => {
     assertDeepEqual(totalsOf([], 0), { rowTotals: [], colTotals: [], total: 0 });
   });
 });
+
+suite('mosaic: stable group keys', () => {
+  test('each group is keyed by row id and level value', () => {
+    const d = buildCrossTab({ ...ROW, id: 'r1' }, reader({ x: DATA_X, g: DATA_G }));
+    assertDeepEqual(d.groups.map((g) => g.key), ['r1|X', 'r1|Y', 'r1|Z']);
+  });
+
+  test('a renamed level gets a new key, the other levels keep theirs', () => {
+    const g = DATA_G.map((v) => (v === 'Y' ? 'W' : v));
+    const d = buildCrossTab({ ...ROW, id: 'r1' }, reader({ x: DATA_X, g }));
+    assertDeepEqual(d.groups.map((x) => x.key), ['r1|X', 'r1|W', 'r1|Z']);
+  });
+
+  test('a row without an id gives no key', () => {
+    const d = buildCrossTab(ROW, reader({ x: DATA_X, g: DATA_G }));
+    assertDeepEqual(d.groups.map((x) => 'key' in x), [false, false, false]);
+  });
+});

@@ -1,0 +1,85 @@
+{
+  "id": "kleinste-quadrate",
+  "category": "regression",
+  "title": {
+    "de": "Methode der kleinsten Quadrate",
+    "en": "Method of least squares"
+  },
+  "short": {
+    "de": "Wählt die Gerade, bei der die Summe der quadrierten senkrechten Abweichungen der Punkte am kleinsten ist.",
+    "en": "Picks the line for which the sum of the points’ squared vertical deviations is smallest."
+  },
+  "definition": {
+    "de": [
+      {
+        "type": "paragraph",
+        "text": "Die **Methode der kleinsten Quadrate** legt eine Gerade $\\hat{y} = a + b\\,x$ so durch eine Punktwolke, dass die Summe der quadrierten {{term:residuen|Residuen}} $e_i = y_i - \\hat{y}_i$ minimal wird. Gemessen wird senkrecht, also in der Richtung der vorhergesagten Größe."
+      },
+      {
+        "type": "formula",
+        "latex": "\\sum_i (y_i - a - b\\,x_i)^2 \\;\\to\\; \\min"
+      },
+      {
+        "type": "paragraph",
+        "text": "Die Lösung ist eindeutig und lässt sich direkt ausrechnen:"
+      },
+      {
+        "type": "formula",
+        "latex": "b = \\frac{\\sum_i (x_i - \\bar{x})(y_i - \\bar{y})}{\\sum_i (x_i - \\bar{x})^2} = r \\cdot \\frac{s_y}{s_x}, \\qquad a = \\bar{y} - b\\,\\bar{x}"
+      },
+      {
+        "type": "list",
+        "items": [
+          "Die Gerade läuft immer durch den Mittelpunkt $(\\bar{x}, \\bar{y})$.",
+          "Die Residuen summieren sich zu null.",
+          "Große Abweichungen zählen quadratisch – ein einzelner Ausreißer kann die Gerade stark verschieben."
+        ]
+      },
+      {
+        "type": "note",
+        "text": "**Richtung beachten:** Die Gerade für $y$ aus $x$ ist eine andere als die für $x$ aus $y$. Beide fallen nur zusammen, wenn alle Punkte genau auf einer Geraden liegen ($|r| = 1$)."
+      }
+    ],
+    "en": [
+      {
+        "type": "paragraph",
+        "text": "The **method of least squares** lays a line $\\hat{y} = a + b\\,x$ through a scatter so that the sum of squared {{term:residuen|residuals}} $e_i = y_i - \\hat{y}_i$ is minimal. Deviations are measured vertically, in the direction of the predicted quantity."
+      },
+      {
+        "type": "formula",
+        "latex": "\\sum_i (y_i - a - b\\,x_i)^2 \\;\\to\\; \\min"
+      },
+      {
+        "type": "paragraph",
+        "text": "The solution is unique and can be computed directly:"
+      },
+      {
+        "type": "formula",
+        "latex": "b = \\frac{\\sum_i (x_i - \\bar{x})(y_i - \\bar{y})}{\\sum_i (x_i - \\bar{x})^2} = r \\cdot \\frac{s_y}{s_x}, \\qquad a = \\bar{y} - b\\,\\bar{x}"
+      },
+      {
+        "type": "list",
+        "items": [
+          "The line always passes through the centre $(\\bar{x}, \\bar{y})$.",
+          "The residuals sum to zero.",
+          "Large deviations count squared – a single outlier can shift the line a lot."
+        ]
+      },
+      {
+        "type": "note",
+        "text": "**Mind the direction:** the line for $y$ from $x$ differs from the line for $x$ from $y$. They coincide only if all points lie exactly on a line ($|r| = 1$)."
+      }
+    ]
+  },
+  "aliases": {
+    "de": ["kleinste Quadrate", "Kleinste-Quadrate-Methode", "KQ-Methode", "Kleinste-Quadrate-Gerade"],
+    "en": ["least squares", "ordinary least squares", "OLS", "least-squares line"]
+  },
+  "seeAlso": ["regression", "lineare-regression", "residuen", "korrelation", "kovarianz"],
+  "modules": ["regression", "correlation"],
+  "algoLab": [],
+  "sources": [
+    { "label": "Fahrmeir, L., Künstler, R., Pigeot, I. & Tutz, G. — Statistik: Der Weg zur Datenanalyse, Springer", "url": null },
+    { "label": "Montgomery, D. C. & Runger, G. C. — Applied Statistics and Probability for Engineers, Wiley", "url": null }
+  ]
+}

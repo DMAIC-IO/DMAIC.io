@@ -17,6 +17,8 @@ import {
 } from './analyze.test.js';
 
 const plain = (v) => JSON.parse(JSON.stringify(v));
+/** The stored annotations as 1.3 holds them: every entry with empty date and user. */
+const withMeta = (m) => Object.fromEntries(Object.entries(m).map(([k, v]) => [k, { ...v, date: '', user: '' }]));
 /** Laden wie der Kern (`loadModule`): mit Reparatur. */
 const load = (json) => State.fromJSON(json, { repair: true });
 /** Übersetzer-Stub. */
@@ -57,7 +59,7 @@ const stored = (m) => { const { _schema, ...rest } = plain(m.toJSON()); return r
 suite('control-chart: Migration — Altprojekte', () => {
   test('Altfixture I-MR: alle Felder übernommen, Teilkarten leer', () => {
     const m = load(LEGACY);
-    assertDeepEqual(stored(m), { ...plain(LEGACY), subgroupAnnotations: {}, annotationColumn: DURCHMESSER, columnAnnotations: [], charts: {} });
+    assertDeepEqual(stored(m), { ...plain(LEGACY), annotations: withMeta(LEGACY.annotations), subgroupAnnotations: {}, annotationColumn: DURCHMESSER, columnAnnotations: [], charts: {} });
     assertEqual(m.hasContent(), true);
   });
 
@@ -87,15 +89,15 @@ suite('control-chart: Migration 1.0→1.1 — Annotationen je Untergruppengröß
   test('X̄: die Annotationen bleiben an ihrer Untergruppe, auch aus der Altform', () => {
     for (const json of [v10({ ...LEGACY_XBAR, annotations: ANN }), { ...LEGACY_XBAR, annotations: ANN }]) {
       const m = load(json);
-      assertDeepEqual(plain(m.subgroupAnnotations), { 5: ANN });
+      assertDeepEqual(plain(m.subgroupAnnotations), { 5: withMeta(ANN) });
       assertDeepEqual(plain(m.annotations), {});
-      assertEqual(m.toJSON()._schema.version, '1.2');
+      assertEqual(m.toJSON()._schema.version, '1.3');
     }
   });
 
   test('I-MR und X̄ ohne Annotationen: unverändert', () => {
     const imr = load(v10(LEGACY));
-    assertDeepEqual(plain(imr.annotations), plain(LEGACY.annotations));
+    assertDeepEqual(plain(imr.annotations), withMeta(LEGACY.annotations));
     assertDeepEqual(plain(imr.subgroupAnnotations), {});
     assertDeepEqual(plain(load(v10(LEGACY_XBAR)).subgroupAnnotations), {});
   });
@@ -103,7 +105,7 @@ suite('control-chart: Migration 1.0→1.1 — Annotationen je Untergruppengröß
   test('eine fehlende Untergruppengröße wird wie beim Laden geklemmt', () => {
     const m = load(v10({ chartTypeId: 'xbar-r', annotations: ANN }));
     assertEqual(m.subgroupSize, 2);
-    assertDeepEqual(plain(m.subgroupAnnotations), { 2: ANN });
+    assertDeepEqual(plain(m.subgroupAnnotations), { 2: withMeta(ANN) });
   });
 });
 
@@ -118,6 +120,34 @@ suite('control-chart: migration 1.1→1.2 — annotations belong to a column', (
 
   test('without annotations no column is recorded', () => {
     assertEqual(load(v11({ ...LEGACY, annotations: {} })).annotationColumn, null);
+  });
+});
+
+suite('control-chart: migration 1.2→1.3 — annotations carry date and user', () => {
+  const v12 = (json) => ({ _schema: { name: 'control-chart', version: '1.2' }, ...json });
+
+  test('every annotation entry gains empty date and user; nothing else changes', () => {
+    const e = { comment: 'a', excluded: true };
+    const full = { ...e, date: '', user: '' };
+    const m = load(v12({
+      ...LEGACY, annotations: { 20: e }, subgroupAnnotations: { 5: { 3: e } }, annotationColumn: LEGACY.columnRef,
+      columnAnnotations: [{ columnRef: LAENGE, annotations: { 1: e }, subgroupAnnotations: { 5: { 2: e } } }],
+    }));
+    assertDeepEqual(plain(m.annotations), { 20: full });
+    assertDeepEqual(plain(m.subgroupAnnotations), { 5: { 3: full } });
+    assertDeepEqual(plain(m.columnAnnotations[0].annotations), { 1: full });
+    assertDeepEqual(plain(m.columnAnnotations[0].subgroupAnnotations), { 5: { 2: full } });
+    assertEqual(m.toJSON()._schema.version, '1.3');
+  });
+
+  test('non-string date and user become text', () => {
+    const m = load(v12({ ...LEGACY, annotations: { 1: { comment: 'a', excluded: false, date: 20260102, user: 7 } } }));
+    assertDeepEqual(plain(m.annotations), { 1: { comment: 'a', excluded: false, date: '20260102', user: '7' } });
+  });
+
+  test('existing date and user stay', () => {
+    const m = load(v12({ ...LEGACY, annotations: { 1: { comment: 'a', excluded: false, date: '2026-01-02', user: 'Anna' } } }));
+    assertDeepEqual(plain(m.annotations), { 1: { comment: 'a', excluded: false, date: '2026-01-02', user: 'Anna' } });
   });
 });
 
@@ -224,8 +254,8 @@ suite('control-chart: Migration — Anmerkungen', () => {
       0: { comment: 'a', excluded: true }, 7: { comment: 42 }, 9: { excluded: 1 }, 12: {},
     } });
     assertDeepEqual(plain(m.annotations), {
-      0: { comment: 'a', excluded: true }, 7: { comment: '42', excluded: false },
-      9: { comment: '', excluded: true }, 12: { comment: '', excluded: false },
+      0: { comment: 'a', excluded: true, date: '', user: '' }, 7: { comment: '42', excluded: false, date: '', user: '' },
+      9: { comment: '', excluded: true, date: '', user: '' }, 12: { comment: '', excluded: false, date: '', user: '' },
     });
   });
 
@@ -234,7 +264,7 @@ suite('control-chart: Migration — Anmerkungen', () => {
       x: { comment: 'a' }, '2.5': { comment: 'b' }, '-1': { comment: 'c' }, '04': { comment: 'd' }, ' 5': { comment: 'e' },
       6: null, 8: 'text', 10: 3, 11: { comment: 'bleibt', excluded: false },
     } });
-    assertDeepEqual(plain(m.annotations), { 11: { comment: 'bleibt', excluded: false } });
+    assertDeepEqual(plain(m.annotations), { 11: { comment: 'bleibt', excluded: false, date: '', user: '' } });
   });
 
   test('kein Objekt oder Liste → keine Anmerkungen', () => {
@@ -386,7 +416,7 @@ suite('control-chart: Migration — Beispiele', () => {
 
   test('annotated-frozen: Anmerkung und Grenzen mit Bezug auf das Beispielblatt', async () => {
     const m = load(await fetchJSON('projects/control-chart-imr-annotated-frozen.json'));
-    assertDeepEqual(plain(m.annotations), { 13: { comment: 'Werkzeugwechsel / tool change', excluded: true } });
+    assertDeepEqual(plain(m.annotations), { 13: { comment: 'Werkzeugwechsel / tool change', excluded: true, date: '', user: '' } });
     assert(m.frozenLimits !== null);
     assertDeepEqual(plain(m.frozenLimits.columnRef), { instanceId: '__source__', sheetId: 'sheet-imr-shift', columnId: 'c-value' });
     assertDeepEqual(plain(m.frozenLimits.excludedIndices), [13]);

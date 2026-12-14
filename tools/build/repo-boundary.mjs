@@ -21,12 +21,11 @@
 // Grenzen: berechnete Pfade (Variablen-Segmente, String-Verkettung, Laufzeit-
 // `fetch`) sieht die Prüfung nicht. Die fängt die eigenständige Probe im
 // Begleit-Repo, die dieses Repo allein klont und alle Tests laufen lässt.
-import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { listRepoFiles } from './repo-files.mjs';
 import { dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 
 const JS_EXT = new Set(['.js', '.mjs', '.cjs']);
-const SKIP_DIRS = new Set(['node_modules', '.git']);
 
 /**
  * Art einer Datei für die Prüfung, oder `null`, wenn sie nicht geprüft wird.
@@ -46,39 +45,12 @@ function kindOf(rel) {
 }
 
 /**
- * Alle getrackten Dateien, relativ zur Wurzel. Bevorzugt `git ls-files`, sonst
- * ein Dateisystem-Lauf ohne `node_modules`. Nur Dateien, die es noch gibt.
- * @param {string} root
- * @returns {string[]}
- */
-function listFiles(root) {
-  let files;
-  try {
-    if (!existsSync(join(root, '.git'))) throw new Error('kein git');
-    files = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' })
-      .split('\0').filter(Boolean);
-  } catch {
-    files = [];
-    const walk = (dir) => {
-      for (const name of readdirSync(dir)) {
-        if (SKIP_DIRS.has(name)) continue;
-        const full = join(dir, name);
-        if (statSync(full).isDirectory()) walk(full);
-        else files.push(relative(root, full).split(sep).join('/'));
-      }
-    };
-    walk(root);
-  }
-  return files.filter((f) => existsSync(join(root, f)));
-}
-
-/**
  * Alle zu prüfenden Code-Dateien, relativ zur Wurzel.
  * @param {string} root
  * @returns {string[]}
  */
 export function listCodeFiles(root) {
-  return listFiles(root).filter((f) => kindOf(f) !== null);
+  return listRepoFiles(root).filter((f) => kindOf(f) !== null);
 }
 
 /**
@@ -89,7 +61,7 @@ export function listCodeFiles(root) {
  * @returns {string[]}
  */
 export function listTextFiles(root) {
-  return listFiles(root).filter((f) => {
+  return listRepoFiles(root).filter((f) => {
     if (/\.(generated|min)\./.test(f)) return false;
     const head = readFileSync(join(root, f)).subarray(0, 8000);
     return !head.includes(0);

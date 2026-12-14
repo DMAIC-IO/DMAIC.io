@@ -50,6 +50,11 @@
     "description": "SPC-Kontrollkarten für Prozesstabilität",
     "whenToUse": "Einen Prozess über die Zeit mit Shewhart-Grenzen überwachen: I-MR für Einzelwerte, X̄-R oder X̄-S für Untergruppen, mit Nelson-Regeln, Stufen, Anmerkungen und eingefrorenen Grenzen für Phase II."
   },
+  "control-plan": {
+    "name": "Lenkungsplan",
+    "description": "Lenkungsplan (Control Plan) mit Reaktionsplan (OCAP) je Merkmal",
+    "whenToUse": "Wenn nach der Verbesserung festgelegt werden soll, welche Merkmale wie, wie oft und von wem überwacht werden und was bei einem Signal der Regelkarte zu tun ist; nicht für die Regelkarte selbst und nicht für die Risikobewertung, dafür sind Regelkarte und FMEA da."
+  },
   "correlation": {
     "name": "Korrelationsanalyse",
     "description": "Pearson-, Spearman- und Kendall-Korrelation zwischen Variablen",

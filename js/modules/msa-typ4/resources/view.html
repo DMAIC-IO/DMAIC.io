@@ -96,14 +96,14 @@
               <div class="dmike-kpi" :class="kpiAiag.slopeClass">
                 <div class="dmike-kpi-label" data-help-key="modules.msa-typ4.types.Regression.slope" x-text="t('kpi.slope')"></div>
                 <div class="dmike-kpi-value" x-text="kpiAiag.slope"></div>
-                <div class="dmike-kpi-sub" x-text="kpiAiag.slopeP"></div>
+                <div class="dmike-kpi-sub" data-help-key="modules.msa-typ4.types.Regression.pSlope" x-text="kpiAiag.slopeP"></div>
               </div>
             </template>
             <template x-if="isAiag">
               <div class="dmike-kpi" :class="kpiAiag.interceptClass">
                 <div class="dmike-kpi-label" data-help-key="modules.msa-typ4.types.Regression.intercept" x-text="t('kpi.intercept')"></div>
                 <div class="dmike-kpi-value" x-text="kpiAiag.intercept"></div>
-                <div class="dmike-kpi-sub" x-text="kpiAiag.interceptP"></div>
+                <div class="dmike-kpi-sub" data-help-key="modules.msa-typ4.types.Regression.pIntercept" x-text="kpiAiag.interceptP"></div>
               </div>
             </template>
             <template x-if="isVda">

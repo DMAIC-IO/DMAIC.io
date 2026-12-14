@@ -29,6 +29,7 @@ import { svgEl, svgText, generateTicks, formatNum } from '../chart-core.js';
 /** Height of the band above the plot for the reference label and legend. */
 const TOP_BAND = 18;
 
+/** Stacked confidence intervals: one row of interval segments per sample on a shared value axis, with a reference line at the true value. */
 export default class IntervalStackChart extends ChartBase {
   /**
    * @param {HTMLElement} container

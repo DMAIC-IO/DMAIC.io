@@ -41,7 +41,14 @@ suite('attribute-control-chart: Anzeige', () => {
   });
 
   test('violationRowsOf mit globalen Texten', () => {
-    assertDeepEqual(violationRowsOf(unstable, t), [{ key: '9-1', idx: 'common.pointLabel|{"n":10}', rule: 'common.ruleLabel|{"n":1}', desc: 'common.nelsonAttr.1.short' }]);
+    assertDeepEqual(violationRowsOf(unstable, t), [{ key: '9-1', index: 9, idx: 'common.pointLabel|{"n":10}', rule: 'common.ruleLabel|{"n":1}', desc: 'common.nelsonAttr.1.short', hasAnn: false, annText: '', annMeta: '' }]);
+    const ann = { 9: { comment: 'Charge gesperrt', excluded: false, date: '2026-12-14', user: 'Anna' } };
+    const [row] = violationRowsOf(unstable, t, ann, 'de');
+    assertEqual(row.hasAnn, true);
+    assertEqual(row.annText, 'Charge gesperrt');
+    assertEqual(row.annMeta, '14.12.2026 · Anna');
+    assertEqual(violationRowsOf(unstable, t, ann, 'en')[0].annMeta, '12/14/2026 · Anna');
+    assertEqual(violationRowsOf(unstable, t, { 9: { comment: '', excluded: false, date: '', user: 'Bo' } })[0].annMeta, 'Bo');
     assertDeepEqual(violationRowsOf(null, t), []);
   });
 

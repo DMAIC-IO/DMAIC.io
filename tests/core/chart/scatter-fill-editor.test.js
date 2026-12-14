@@ -86,6 +86,17 @@ suite('Scatter type — filled areas in the editor', () => {
     });
   });
 
+  test('a stored name reference selects the series it resolves to and is replaced on change', () => {
+    withEditor({ fills: [fill({ series: 'Neu', to: 'series', toSeries: 'B' })] }, (m) => {
+      assertEqual(m.ctl('fillSeries').value, 'A');
+      assertEqual(m.fills()[0].series, 'Neu', 'nothing is written on render');
+      m.change('fillZone', 'above');
+      assertEqual(m.fills()[0].series, 'Neu', 'an unrelated change keeps the reference');
+      m.change('fillSeries', 'A');
+      assertEqual(m.fills()[0].series, 'A');
+    });
+  });
+
   test('renaming a series renames it in the edge selects', () => {
     withEditor({ fills: [fill({ series: 'B' })] }, (m) => {
       const name = m.chart._editorInner.querySelector('.dmike-chart-ed-series-header input');
@@ -158,6 +169,29 @@ suite('Scatter type — filled areas in the editor', () => {
       assertEqual(m.fills().length, 1);
       assertEqual(m.fills()[0].series, 'B');
       assertTrue(m.notified() > 0);
+    });
+  });
+
+  test('a name-referenced area stays drawn when its series is renamed in the editor', () => {
+    withEditor({ fills: [fill({ series: 'B' })] }, (m) => {
+      m.chart._getSeriesDescriptors()[1].setName('Bee');
+      m.chart.render();
+      assertEqual(m.chart.config.series[1].sourceName, 'B');
+      assertTrue(m.chart._svg.querySelectorAll('.chart-fill').length > 0, 'area drawn');
+      assertEqual(m.fills()[0].series, 'B', 'nothing written on render');
+    });
+  });
+
+  test('renaming a fill in the editor keeps its legend place and its eye', () => {
+    withEditor({ fills: [fill({ label: 'Old' })], legendOrder: ['f:Old', 's:Neu', 's:B', 's:C'], legendHidden: ['f:Old'] }, (m) => {
+      const name = m.section().querySelector('.dmike-chart-ed-ref-item input[type="text"]');
+      name.value = 'New';
+      name.dispatchEvent(new Event('change'));
+      // The series keyed 'A' (shown as 'Neu') moves from its old label key to its own key on the same edit.
+      assertDeepEqual(m.chart.config.legendOrder, ['f:New', 's:A', 's:B', 's:C']);
+      assertDeepEqual(m.chart.config.legendHidden, ['f:New']);
+      const entry = m.chart._legendEntries().find((e) => e.label === 'New');
+      assertEqual(entry.keyed, undefined, 'a fill is not keyed by its label');
     });
   });
 });

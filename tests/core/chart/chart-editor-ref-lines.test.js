@@ -5,7 +5,7 @@
  * swatch opens a style picker (colour plus line style), and direction and value
  * sit side by side; areas put min and max side by side.
  */
-import { suite, test, assertEqual, assertTrue } from '../../test-utils.js';
+import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../../test-utils.js';
 import { edRefLinesSection, edRefAreasSection } from '../../../js/core/chart/chart-editor.js';
 
 const t = (k) => k;
@@ -73,7 +73,7 @@ suite('chart editor — reference lines', () => {
     const { sec, updates, pickerOpts } = build([line]);
     sec.querySelector('.dmike-chart-ed-color-swatch').dispatchEvent(new MouseEvent('click'));
     const sel = pickerOpts().select;
-    assertEqual(sel.label, 'lineStyle');
+    assertDeepEqual(sel.label, { text: 'lineStyle', help: 'chart.editor.help.refLineStyle' });
     assertEqual(sel.value, 'dash');
     assertEqual(sel.options.map(o => o.label).join(','), 'dashSolid,dashDash,dashDot,dashLongdash');
     sel.onChange('dot');

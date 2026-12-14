@@ -130,6 +130,7 @@ export const VERDICT_BASES = ['auto', 'tolerance', 'studyVar'];
  * @property {number|null} historicalSigma  historische Streuung
  */
 
+/** Persisted state of MSA type 2 (gage R&R): the three column bindings, limits, α, study factor k, basis of judgement and historical σ. */
 export class State extends defineModel({
   version: '1.0',
   fields: {

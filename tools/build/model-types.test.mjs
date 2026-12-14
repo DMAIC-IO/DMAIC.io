@@ -233,7 +233,7 @@ export const State = defineModel({ fields: { datasets: datasets({ valueRef: colu
 `;
   const root = appWith({ 'js/modules/neu/domain/model.js': src });
   const out = renderModelTypes(await loadModelSchema(collectModelFiles(root)[0].file));
-  assert.match(out, /@property \{Array<\{ valueRef: \{ instanceId: string, sheetId\?: string, columnId: string \}\|null \}>\} datasets/);
+  assert.match(out, /@property \{Array<\{ valueRef: \{ instanceId: string, sheetId\?: string, columnId: string \}\|null, id\?: string \}>\} datasets/);
 });
 
 test('renderWidgetProps: Eingaben und Wert je Widget', () => {

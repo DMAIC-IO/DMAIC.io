@@ -1,0 +1,214 @@
+{
+  "$schema": "../../../../../schemas/module-context-help.schema.json",
+  "fields": {
+    "rows": {
+      "help": "Die Merkmale des Lenkungsplans in Anzeigereihenfolge, je Zeile mit Kennung, Merkmal, Art, besonderem Merkmal, Spezifikation, Prüfmethode, Stichprobe, Häufigkeit, Verantwortlichen, Entscheidungsregel, Reaktionsplan und den Verknüpfungen zu Regelkarte und FMEA-Risiko. Die Nummer zählt die Zeilen von oben.",
+      "id": {
+        "help": "Die Kennung der Zeile; sie bleibt beim Bearbeiten gleich, die Kommandos sprechen die Zeile darüber an."
+      },
+      "characteristic": {
+        "help": "Das überwachte Produkt- oder Prozessmerkmal, etwa ein Maß, eine Temperatur oder eine Fehlerzahl."
+      },
+      "kind": {
+        "help": "Ob das Merkmal eine Eingangsgröße des Prozesses ist (KPIV, etwa Temperatur, Vorschub) oder eine Ausgangsgröße (KPOV, etwa ein Maß am Teil); leer heißt nicht festgelegt."
+      },
+      "specialChar": {
+        "help": "Besonderes Merkmal: CC (kritisch, Sicherheit oder Gesetz) oder SC (signifikant, Funktion oder Passung); leer heißt kein besonderes Merkmal. Der Wert entspricht der Kennzeichnung in der FMEA."
+      },
+      "lsl": {
+        "help": "Die untere Spezifikationsgrenze als Zahl in der Sprache der App; leer heißt keine untere Grenze. Sie darf nicht über Sollwert oder oberer Grenze liegen."
+      },
+      "target": {
+        "help": "Der Sollwert als Zahl; leer heißt kein Sollwert. Er liegt zwischen unterer und oberer Spezifikationsgrenze, soweit diese gesetzt sind."
+      },
+      "usl": {
+        "help": "Die obere Spezifikationsgrenze als Zahl; leer heißt keine obere Grenze. Sie darf nicht unter Sollwert oder unterer Grenze liegen."
+      },
+      "method": {
+        "help": "Womit und wie gemessen oder geprüft wird: Messmittel, Lehre, Sichtprüfung, Prüfanweisung."
+      },
+      "sampleSize": {
+        "help": "Wie viele Teile je Prüfung gemessen werden, als freier Text, etwa „5“ oder „100 %“."
+      },
+      "frequency": {
+        "help": "Wie oft geprüft wird, als freier Text, etwa „stündlich“ oder „je Los“."
+      },
+      "measuredBy": {
+        "help": "Wer misst oder prüft, als Name oder Rolle."
+      },
+      "chartedBy": {
+        "help": "Wer die Regelkarte führt und auf Signale achtet, als Name oder Rolle."
+      },
+      "decisionRule": {
+        "help": "Wann reagiert wird, etwa welche Regeln der Regelkarte gelten oder ab welchem Wert gesperrt wird."
+      },
+      "steps": {
+        "help": "Der Reaktionsplan (OCAP): die Schritte bei einem Signal in ihrer Reihenfolge, je Schritt was zu tun ist und wer es tut.",
+        "id": {
+          "help": "Die Kennung des Schritts innerhalb seiner Zeile."
+        },
+        "text": {
+          "help": "Was in diesem Schritt zu tun ist."
+        },
+        "responsible": {
+          "help": "Wer den Schritt ausführt, als Name oder Rolle."
+        }
+      },
+      "chartInstanceId": {
+        "help": "Die verknüpfte Regelkarte (Regelkarte für Messwerte oder für Attribute) als Kennung ihrer Instanz; leer heißt keine Karte. Wird die Karte gelöscht, bleibt die Verknüpfung stehen, bis sie gelöst wird. Die Zeile zeigt den Stand der Karte: die Zahl der offenen Signale (Punkte, die eine Regel verletzen und noch keinen Kommentar tragen), bei einer gelöschten Karte „nicht mehr vorhanden“, bei einer Karte ohne Ergebnis einen Hinweis. Das Signalprotokoll listet Punkt, Regeln, Datum, Bearbeiter und Kommentar; offene Signale stehen zuerst, danach die quittierten, neueste zuerst."
+      },
+      "fmea": {
+        "help": "Das verknüpfte FMEA-Risiko: Kennung der FMEA-Instanz und des Risikos darin; leer heißt kein Risiko. Wird das Risiko gelöscht, bleibt die Verknüpfung stehen.",
+        "instanceId": {
+          "help": "Die Kennung der FMEA-Instanz."
+        },
+        "riskId": {
+          "help": "Die Kennung des Risikos in dieser FMEA."
+        }
+      }
+    }
+  },
+  "actions": {
+    "addRow": {
+      "help": "Hängt ein leeres Merkmal an den Lenkungsplan an und liefert seine Kennung.",
+      "params": {
+        "command": "Das Kommando ohne Parameter."
+      }
+    },
+    "removeRow": {
+      "help": "Entfernt ein Merkmal samt Reaktionsplan aus dem Lenkungsplan.",
+      "params": {
+        "rowId": "Die Kennung des Merkmals. Eine unbekannte Kennung ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit rowId."
+      }
+    },
+    "setRowField": {
+      "help": "Setzt ein Feld eines Merkmals: einen Text, die Art, das besondere Merkmal oder eine Spezifikationsgrenze bzw. den Sollwert.",
+      "params": {
+        "rowId": "Die Kennung des Merkmals. Eine unbekannte Kennung ist ein Fehler.",
+        "field": "Das Feld: characteristic, kind, specialChar, lsl, target, usl, method, sampleSize, frequency, measuredBy, chartedBy oder decisionRule. Ein anderer Wert ist ein Fehler.",
+        "value": "Der neue Wert: Text für die Textfelder; '', 'kpiv' oder 'kpov' für kind; '', 'CC' oder 'SC' für specialChar; eine endliche Zahl, null oder '' (leer) für lsl, target und usl. Eine Grenze, die die Reihenfolge USG ≤ Sollwert ≤ OSG bricht, ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit rowId, field und value."
+      }
+    },
+    "addStep": {
+      "help": "Hängt einen leeren Reaktionsschritt an den Reaktionsplan eines Merkmals an und liefert seine Kennung.",
+      "params": {
+        "rowId": "Die Kennung des Merkmals. Eine unbekannte Kennung ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit rowId."
+      }
+    },
+    "setStep": {
+      "help": "Ändert Text und/oder Verantwortlichen eines Reaktionsschritts; fehlende Angaben bleiben.",
+      "params": {
+        "rowId": "Die Kennung des Merkmals. Eine unbekannte Kennung ist ein Fehler.",
+        "stepId": "Die Kennung des Schritts in diesem Merkmal. Eine unbekannte Kennung ist ein Fehler.",
+        "text": "Optional: was in dem Schritt zu tun ist.",
+        "responsible": "Optional: wer den Schritt ausführt.",
+        "command": "Das Kommando als ein Objekt mit rowId, stepId und optional text und responsible."
+      }
+    },
+    "removeStep": {
+      "help": "Entfernt einen Reaktionsschritt.",
+      "params": {
+        "rowId": "Die Kennung des Merkmals. Eine unbekannte Kennung ist ein Fehler.",
+        "stepId": "Die Kennung des Schritts. Eine unbekannte Kennung ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit rowId und stepId."
+      }
+    },
+    "moveStep": {
+      "help": "Verschiebt einen Reaktionsschritt innerhalb seines Reaktionsplans.",
+      "params": {
+        "rowId": "Die Kennung des Merkmals. Eine unbekannte Kennung ist ein Fehler.",
+        "stepId": "Die Kennung des Schritts. Eine unbekannte Kennung ist ein Fehler.",
+        "to": "Die Position, die der Schritt NACH dem Verschieben hat, von 0 an gezählt, höchstens Zahl der Schritte − 1.",
+        "command": "Das Kommando als ein Objekt mit rowId, stepId und to."
+      }
+    },
+    "linkChart": {
+      "help": "Verknüpft ein Merkmal mit einer Regelkarte oder löst die Verknüpfung.",
+      "params": {
+        "rowId": "Die Kennung des Merkmals. Eine unbekannte Kennung ist ein Fehler.",
+        "instanceId": "Die Instanz-Kennung einer Regelkarte (control-chart oder attribute-control-chart), oder null zum Lösen. Ein leerer Text ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit rowId und instanceId."
+      }
+    },
+    "linkRisk": {
+      "help": "Verknüpft ein Merkmal mit einem FMEA-Risiko oder löst die Verknüpfung.",
+      "params": {
+        "rowId": "Die Kennung des Merkmals. Eine unbekannte Kennung ist ein Fehler.",
+        "instanceId": "Die Instanz-Kennung der FMEA, oder null zum Lösen (dann auch riskId null).",
+        "riskId": "Die Kennung des Risikos in dieser FMEA, oder null zum Lösen. Nur eine der beiden Angaben ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit rowId, instanceId und riskId."
+      }
+    },
+    "importRows": {
+      "help": "Hängt mehrere Merkmale auf einmal an, ganz oder gar nicht, und liefert ihre neuen Kennungen. Fehlende Felder bekommen die Vorgabe; Kennungen vergibt das Modul.",
+      "params": {
+        "rows": "Die Merkmale als Liste von Objekten mit den Feldern einer Zeile ohne id (alle optional); steps als Liste von { text, responsible } ohne id, fmea als { instanceId, riskId } oder null. Ein ungültiges Merkmal lehnt die ganze Liste ab.",
+        "command": "Das Kommando als ein Objekt mit rows."
+      }
+    },
+    "acknowledge": {
+      "help": "Quittiert ein offenes Signal der verknüpften Regelkarte: schreibt Kommentar, Datum und Bearbeiter als Anmerkung in die Regelkarte. Der Punkt gilt dort danach als quittiert; der Lenkungsplan selbst ändert sich nicht.",
+      "params": {
+        "rowId": "Die Kennung des Merkmals mit der verknüpften Regelkarte. Eine unbekannte Kennung ist ein Fehler.",
+        "index": "Der Punkt der Regelkarte, von 0 an gezählt. Es muss ein offenes Signal der Karte sein, sonst ist es ein Fehler.",
+        "comment": "Was getan wurde oder die Ursache. Ein leerer Text ist ein Fehler.",
+        "date": "Das Datum der Quittierung als JJJJ-MM-TT; leer, wenn keines gelten soll. Ohne Angabe bleibt es leer.",
+        "user": "Wer quittiert hat; ohne Angabe bleibt es leer.",
+        "command": "Das Kommando als ein Objekt mit rowId, index, comment und optional date und user."
+      }
+    },
+    "importFromFmea": {
+      "params": {
+        "command": "Das Kommando als ein Objekt mit instanceId."
+      },
+      "help": "Aus FMEA übernehmen: Wählt eine FMEA; für jedes Risiko mit besonderem Merkmal (CC/SC), das noch keine Zeile verknüpft, entsteht ein Merkmal mit Verknüpfung zum Risiko. Alles oder nichts.",
+      "cancel": {
+        "help": "Bricht das Übernehmen aus der FMEA ab; der Lenkungsplan bleibt, wie er war."
+      }
+    }
+  },
+  "asyncTasks": {
+    "importFromFmea": {
+      "help": "Aus FMEA übernehmen: liest die Risiken der gewählten FMEA und legt für jedes Risiko mit besonderem Merkmal (CC oder SC), das noch kein Merkmal verknüpft, eine Zeile an — Merkmal aus Fehlerart (sonst Prozessschritt), besonderes Merkmal übernommen, Prüfmethode aus der Entdeckungsmaßnahme, Verknüpfung zum Risiko. Alles oder nichts; ein zweiter Lauf überspringt bereits verknüpfte Risiken.",
+      "params": {
+        "instanceId": "Die Instanz-Kennung der FMEA, aus der übernommen wird. Eine unbekannte Kennung ist ein Fehler."
+      },
+      "cancel": {
+        "help": "Bricht das Übernehmen aus der FMEA ab; der Lenkungsplan bleibt, wie er war."
+      }
+    }
+  },
+  "tile": {
+    "settings": {
+      "topN": {
+        "help": "Wie viele Merkmale mit offenen Signalen die Kachel höchstens namentlich nennt, von 1 bis 10."
+      }
+    }
+  },
+  "state": {
+    "logSummary": {
+      "help": "Das Signalprotokoll der verknüpften Regelkarte: eine Zeile je Punkt mit Signal; offene Signale stehen zuerst, danach die quittierten, neueste zuerst."
+    },
+    "logPoint": {
+      "help": "Die laufende Nummer des Punktes in der Regelkarte, der eine Regel verletzt."
+    },
+    "logState": {
+      "help": "Offen, solange der Punkt keinen Kommentar trägt; quittiert, sobald ein Kommentar gespeichert ist."
+    },
+    "logRules": {
+      "help": "Die Nummern der Regeln, die der Punkt verletzt."
+    },
+    "logDate": {
+      "help": "Das Datum der Quittierung; leer bei offenen Signalen."
+    },
+    "logUser": {
+      "help": "Wer das Signal quittiert hat; leer bei offenen Signalen."
+    },
+    "logComment": {
+      "help": "Die Anmerkung zum Punkt – was getan wurde. Sie steht in der Regelkarte und wird beim Quittieren dort gespeichert."
+    }
+  }
+}

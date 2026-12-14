@@ -320,6 +320,7 @@ function startPhase(m, recenter) {
  *   [significantDispersion] factors that affect the spread
  */
 
+/** Persisted state of the DoE planner: the plan, the generated design with its configuration signature, the preview edits and the bound datasheet. */
 export class State extends defineModel({
   version: '1.0',
   migrations: { '0→1.0': from0 },

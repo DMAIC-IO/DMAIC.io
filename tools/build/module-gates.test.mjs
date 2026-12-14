@@ -7,7 +7,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readdirSync, readFileSync } from
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { listModuleFiles, checkStructure, checkDescriptor, parseDescriptor, checkUses, checkLayers, checkSchemaLiteral, checkTileSettings, checkSchemaPaths, checkTemplateBindings, checkWritePath, checkViewReads, checkCtxDataReads, checkCommandsRef, checkPickerCss, checkChartBindings, checkContextHelp, readStateBindings, readViewmodelCommands, checkConvertedModule, readExampleIds, checkReferenceFile, checkHelpFiles, readCommandForms, checkCommandRefs, checkFileDropRefs, formHelpKeys, readConfirmKeys, checkConfirmKeys, checkListBindings, checkDefaultArgRefs, checkChoiceGroups, checkInvariantTexts, viewNamesOf, viewNamesDetailOf, computedNamesOf, checkWidgetTemplates, modelMembersOf, checkFieldErrorPaths, checkHistoryOption, checkButtonColorCss, cssRules } from './module-gates.mjs';
+import { listModuleFiles, checkStructure, checkDescriptor, parseDescriptor, checkUses, checkLayers, checkSchemaLiteral, checkTileSettings, checkSchemaPaths, checkTemplateBindings, checkWritePath, checkTileDerivedReuse, checkViewReads, checkCtxDataReads, checkCommandsRef, checkPickerCss, checkChartBindings, checkContextHelp, readStateBindings, readViewmodelCommands, checkConvertedModule, readExampleIds, checkReferenceFile, checkHelpFiles, readCommandForms, checkCommandRefs, checkFileDropRefs, formHelpKeys, readConfirmKeys, checkConfirmKeys, checkListBindings, checkDefaultArgRefs, checkChoiceGroups, checkInvariantTexts, viewNamesOf, viewNamesDetailOf, computedNamesOf, checkWidgetTemplates, modelMembersOf, checkFieldErrorPaths, checkHistoryOption, checkButtonColorCss, cssRules } from './module-gates.mjs';
 import { viewMemberNamesOf } from './view-names.mjs';
 import { VIEW_READ_EXEMPTIONS } from './view-read-exemptions.mjs';
 import { CONVERTED_MODULES } from './converted-modules.mjs';
@@ -504,6 +504,28 @@ test('Schreibweg: tile/ zählt, Aliase auf this.model und mutierende Aufrufe sin
     `write: viewmodel/alias.js: Object.assign(this.model, …) ${H}`,
     `write: viewmodel/alias.js: Object.assign(this.model.cfg, …) ${H}`,
   ]);
+});
+
+test('tile reads derived: no import of a function a derived returns directly', () => {
+  const model = { path: 'domain/model.js', text: [
+    "import { statsOf, rowsOf, helper } from './lessons.js';",
+    'export const State = defineModel({ fields: {}, derived: {',
+    '  stats() { return statsOf(this.lessons); },',
+    '  rows: function () { return rowsOf(this.lessons).slice(); },',
+    '  both() { const x = helper(this); return x; },',
+    '  arrow: () => helper(1),',
+    '} });',
+  ].join('\n') };
+  const files = [model,
+    { path: 'tile/tile.js', text: "import { statsOf as s, rowsOf } from '../domain/lessons.js';\nimport { helper } from '../../other/domain/x.js';\n" },
+    { path: 'tile/settings.js', text: "import { helper } from '../domain/lessons.js';\n" },
+    { path: 'viewmodel/viewmodel.js', text: "import { statsOf } from '../domain/lessons.js';\n" },
+  ];
+  assert.deepEqual(checkTileDerivedReuse(files), [
+    'tile: tile/tile.js: imports statsOf, which derived stats returns — read this.stats instead',
+    'tile: tile/settings.js: imports helper, which derived arrow returns — read this.arrow instead',
+  ]);
+  assert.deepEqual(checkTileDerivedReuse(files.slice(1)), [], 'without a model no finding');
 });
 
 test('Schreibweg: Listenelemente über find/at, for…of und Callback-Parameter sind Model-Ziele', () => {
@@ -1768,6 +1790,19 @@ test('Verlauf: history ist true oder { depth: ganze Zahl ≥ 1 }', () => {
   assert.equal(checkHistoryOption(vm("{ mode: 'snapshot' }")).length, 1);
   assert.equal(checkHistoryOption(vm('{}')).length, 1);
   assert.equal(checkHistoryOption(vm("{ mode: 'inverse', size: 2 }")).length, 1);
+});
+
+test('history: a command parameter named type is a finding in mode inverse only', () => {
+  const vm = (h) => `export default createModule({ view() { return {}; }, history: ${h} });`;
+  const Kinds = defineModel({
+    fields: { kind: text({ default: 'a' }) },
+    commands: { setKind: command({ params: { type: text() }, run({ type }) { this.kind = type; } }) },
+  });
+  assert.deepEqual(checkHistoryOption(vm("{ mode: 'inverse' }"), undefined, Kinds.schema), [
+    "history: viewmodel/viewmodel.js: command setKind: parameter type is reserved in history mode inverse (undo/redo replays { type: <command>, ...params } through execute) — rename it",
+  ]);
+  assert.deepEqual(checkHistoryOption(vm('true'), undefined, Kinds.schema), []);
+  assert.deepEqual(checkHistoryOption(vm("{ mode: 'inverse' }"), undefined, null), []);
 });
 
 test('Schema-Literal: großes Model — Kommandogruppen aus ./commands-*.js, Formen *_SHAPE aus Geschwistern, onLoad', () => {

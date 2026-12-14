@@ -174,6 +174,10 @@ export default createModule({
       /** Beschriftung der Varianzannahme. */
       get equalVariancesLabel() { return this.t(this.model.testType === 'k' ? 'assumeEqualVariancesK' : 'assumeEqualVariances'); },
       /** Hinweis, wie viele Paare wegen fehlender Werte entfielen; sonst leer. */
+      /** A result is shown: the μ/σ² display or the equivalence display. */
+      get hasResult() { return Boolean(this.display || this.equivDisplay); },
+      /** Normality cards of whichever result is shown (one shared block in the view). */
+      get normCards() { return (this.display ?? this.equivDisplay)?.normCards ?? []; },
       get pairedNote() {
         const info = (this.display ?? this.equivDisplay)?.pairInfo;
         if (!info || !(info.dropped > 0)) return '';

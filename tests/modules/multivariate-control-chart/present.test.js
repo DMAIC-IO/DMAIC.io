@@ -81,7 +81,7 @@ suite('multivariate-control-chart: Presenter', () => {
       title: '', showTitle: false, showLegend: true, xLabel: 'Observation', yLabel: 'T²',
       values: FIT.t2, cl: [FIT.cl], ucl: [FIT.ucl], lcl: [0], sigma: [0],
       violationIndices: [24], usl: null, lsl: null, showZones: false, baselineEnd: 20,
-      moduleRefLines: [{ dir: 'h', value: FIT.uclBaseline, label: 'Baseline UCL 8.99', dash: 'dot', width: 1, color: 'var(--color-error)' }],
+      moduleRefLines: [{ key: 'l:ucl-baseline', dir: 'h', value: FIT.uclBaseline, label: 'Baseline UCL 8.99', dash: 'dot', width: 1, color: 'var(--color-error)' }],
     });
     const all = chartConfig(computeHotellingT2(ROWS, { alpha: 0.01 }), en, 'en');
     assertDeepEqual([all.baselineEnd, all.moduleRefLines, all.showLegend], [null, [], false]);

@@ -43,5 +43,12 @@
   "statOf": "of {total} data points",
   "variableLimits": "variable limits",
   "violationsTitle": "Rule Violations ({count})",
-  "noViolations": "No rule violations — process is stable."
+  "noViolations": "No rule violations — process is stable.",
+  "annotationTitle": "Annotation for point #{idx}",
+  "annotationComment": "Comment / cause",
+  "annotationPlaceholder": "e.g. \"lot put on hold\"",
+  "annotationDate": "Date",
+  "annotationUser": "User",
+  "annotationSave": "Save",
+  "annotationAdd": "+ Annotate"
 }

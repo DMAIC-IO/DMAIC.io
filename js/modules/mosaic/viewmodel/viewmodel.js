@@ -40,7 +40,7 @@ export default createModule({
           xLabel: nameOf(this.model.datasets[0]?.x ?? null),
           yLabel: '',
           categories: [...categories],
-          groups: groups.map((g) => ({ name: g.name, values: [...g.values], color: g.color })),
+          groups: groups.map((g) => ({ ...(g.key ? { key: g.key } : {}), name: g.name, values: [...g.values], color: g.color })),
         };
       },
       /** Ecke der Kreuztabelle: „X-Spalte \ G-Spalte“. */

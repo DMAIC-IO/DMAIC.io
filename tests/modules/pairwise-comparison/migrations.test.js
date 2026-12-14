@@ -3,8 +3,8 @@
  * übernimmt jeden Stand des alten `State.fromJSON`: Kriterien nur Texte,
  * Matrix und Paare als Listen von Listen (Nichtzahlen → 0, Länge bleibt,
  * Zahlen wörtlich), `currentPair` nur ganzzahlig ab 0, `viewPhase` aus den drei
- * Reitern; unbekannte Schlüssel entfallen. Dazu die goldenen Fixtures (AHP-
- * Matrix wörtlich), das Altprojekt aus den E2E-Fixtures und beide Beispiele
+ * Reitern; unbekannte Schlüssel entfallen. Dazu die goldenen Fixtures (Siege
+ * 1, Gleichstände 0,5 wie die App sie speicherte), das Altprojekt aus den E2E-Fixtures und beide Beispiele
  * in der Form ohne `_schema` über das Model.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
@@ -155,11 +155,11 @@ suite('pairwise-comparison Migration — über das Model', () => {
 
 suite('pairwise-comparison Migration — goldene Fixtures', () => {
   const CASES = [
-    ['v0.3.0_single_project.json', ['Lieferzeit', 'Cpk', 'Kundenzufriedenheit', 'Kosten', 'Umsetzungsdauer']],
-    ['v0.3.0_all_projects.json', ['TTC', 'Fehlerrate', 'Aufwand', 'Compliance']],
+    ['v0.3.0_single_project.json', ['Lieferzeit', 'Cpk', 'Kundenzufriedenheit', 'Kosten', 'Umsetzungsdauer'], [4, 3, 1.5, 0, 1.5]],
+    ['v0.3.0_all_projects.json', ['TTC', 'Fehlerrate', 'Aufwand', 'Compliance'], [2, 1, 0, 3]],
   ];
-  for (const [file, criteria] of CASES) {
-    test(`${file}: eine Instanz, AHP-Matrix wörtlich, lädt ohne Reparatur`, async () => {
+  for (const [file, criteria, scores] of CASES) {
+    test(`${file}: eine Instanz, Matrix wörtlich, lädt ohne Reparatur, Punkte ${json(scores)}`, async () => {
       const states = pairwiseStates(await fetchJSON(new URL(file, FIXTURES)));
       assertEqual(states.length, 1);
       const old = states[0];
@@ -170,6 +170,7 @@ suite('pairwise-comparison Migration — goldene Fixtures', () => {
       assertDeepEqual(fields, []);
       assertEqual(json(m.toJSON()), json({ ...SCHEMA, ...old }));
       assertEqual(m.viewPhase, 'results');
+      assertEqual(json(read(m).result.scores), json(scores));
     });
   }
 

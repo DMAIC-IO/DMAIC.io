@@ -1,0 +1,70 @@
+{
+  "id": "residuenplot",
+  "category": "regression",
+  "title": {
+    "de": "Residuenplot",
+    "en": "Residual plot"
+  },
+  "short": {
+    "de": "Diagramm der Residuen über x (oder über den vorhergesagten Werten); zeigt Muster, die R² nicht verrät.",
+    "en": "Chart of the residuals over x (or over the fitted values); shows patterns R² does not reveal."
+  },
+  "definition": {
+    "de": [
+      {
+        "type": "paragraph",
+        "text": "Ein **Residuenplot** trägt jedes {{term:residuen|Residuum}} $e_i = y_i - \\hat{y}_i$ über $x_i$ ab, mit einer Nulllinie. Bei einer einzigen Einflussgröße zeigt der Plot über den vorhergesagten Werten $\\hat{y}_i$ dasselbe Muster."
+      },
+      {
+        "type": "list",
+        "items": [
+          "**Kein Muster:** Die Punkte streuen gleich breit um null – die Gerade passt.",
+          "**Bogen:** Der Zusammenhang ist gekrümmt; eine Gerade ist die falsche Form, auch wenn {{term:r-quadrat|R²}} hoch ist.",
+          "**Trichter:** Die Streuung wächst oder schrumpft mit x; ein einziger Standardfehler beschreibt den Fehler schlecht.",
+          "**Einzelner weiter Punkt:** ein Ausreißer, der die Gerade zu sich ziehen kann."
+        ]
+      }
+    ],
+    "en": [
+      {
+        "type": "paragraph",
+        "text": "A **residual plot** shows each {{term:residuen|residual}} $e_i = y_i - \\hat{y}_i$ over $x_i$, with a zero line. With a single predictor, the plot over the fitted values $\\hat{y}_i$ shows the same pattern."
+      },
+      {
+        "type": "list",
+        "items": [
+          "**No pattern:** the points scatter equally wide around zero – the line fits.",
+          "**Bow:** the relation is curved; a straight line is the wrong form, even when {{term:r-quadrat|R²}} is high.",
+          "**Funnel:** the spread grows or shrinks with x; a single standard error describes the miss badly.",
+          "**One far point:** an outlier that can pull the line towards it."
+        ]
+      }
+    ]
+  },
+  "aliases": {
+    "de": [
+      "Residuendiagramm",
+      "Residuen gegen x"
+    ],
+    "en": [
+      "residuals versus fits",
+      "residuals versus x"
+    ]
+  },
+  "seeAlso": [
+    "residuen",
+    "r-quadrat",
+    "kleinste-quadrate",
+    "regression"
+  ],
+  "modules": [
+    "regression"
+  ],
+  "algoLab": [],
+  "sources": [
+    {
+      "label": "Montgomery, D. C. & Runger, G. C. — Applied Statistics and Probability for Engineers, Wiley",
+      "url": null
+    }
+  ]
+}

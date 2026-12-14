@@ -86,9 +86,11 @@ suite('raci-matrix: Beispiel', () => {
     assertTrue(m.hasContent(), 'hasContent');
   });
 
-  test('read() gleicht dem der Altform (feste ids), dazu warnings', async () => {
+  test('read() gleicht dem der Altform (feste ids), dazu warnings, coverage und roleCounts', async () => {
     const m = State.fromJSON(plain(await fetchJson(`${BASE}${FILE}`)));
-    const { warnings, ...rest } = plain(read(m));
+    const { warnings, coverage, roleCounts, ...rest } = plain(read(m));
+    assertDeepEqual(coverage, { cells: 48, filled: 20, percent: 20 / 48 * 100 });
+    assertDeepEqual(roleCounts, { R: 8, A: 6, C: 3, I: 3 });
     assertEqual(JSON.stringify(rest), JSON.stringify(LEGACY_READ));
     assertEqual(Object.keys(LEGACY_READ.assignments).length, 20);
     assertDeepEqual(warnings, [{ activityId: 'a2', issues: ['noA'] }, { activityId: 'a6', issues: ['noA'] }]);

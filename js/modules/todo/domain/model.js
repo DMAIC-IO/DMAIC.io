@@ -16,6 +16,7 @@ import { defineModel, command, list, object, text, oneOf, boolean, number, time,
 import { uid } from '../../../core/uid.js';
 import { requireForm } from '../../../core/validate.js';
 import { from0, fillItemIds } from './migrations.js';
+import { statusCounts } from './list.js';
 
 export { STATUSES, SORT_COLUMNS } from './list.js';
 
@@ -148,5 +149,17 @@ export const State = defineModel({
         Object.assign(itemOf(this, itemId), changes);
       },
     }),
+  },
+  derived: {
+    /**
+     * The number of items per status (open, in-progress, done, blocked),
+     * as the tile shows them.
+     *
+     * @this {import('./model.types.js').StateModel}
+     * @returns {Record<string, number>}
+     */
+    statusCounts() {
+      return statusCounts(this.items);
+    },
   },
 });

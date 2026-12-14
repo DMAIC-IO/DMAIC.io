@@ -50,6 +50,11 @@
     "description": "SPC control charts for process stability",
     "whenToUse": "Monitor a process over time with Shewhart limits: I-MR for single values, X̄-R or X̄-S for subgroups, with Nelson rules, stages, annotations and frozen Phase II limits."
   },
+  "control-plan": {
+    "name": "Control Plan",
+    "description": "Control plan with an out-of-control action plan (OCAP) per characteristic",
+    "whenToUse": "When, after the improvement, it has to be fixed which characteristics are monitored how, how often and by whom, and what to do when a control chart signals; not for the control chart itself and not for rating risks, which is what the control chart and the FMEA are for."
+  },
   "correlation": {
     "name": "Correlation Analysis",
     "description": "Pearson, Spearman, and Kendall correlation between variables",

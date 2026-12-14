@@ -86,19 +86,44 @@
 
 .attr-cc__violation-row {
   display: grid;
-  grid-template-columns: 50px 80px 1fr;
+  grid-template-columns: 50px 80px minmax(0, 1fr) auto auto;
   gap: var(--spacing-sm);
   padding: var(--spacing-xs) var(--spacing-md);
   border-bottom: var(--border-width) solid var(--color-border-secondary);
   font-size: var(--font-size-xs);
   align-items: center;
+  cursor: pointer;
+  transition: background 0.1s;
 }
+
+.attr-cc__violation-row:hover { background: var(--color-bg-tertiary); }
 
 .attr-cc__violation-row:last-child { border-bottom: none; }
 
 .attr-cc__v-idx { color: var(--color-text-tertiary); }
 .attr-cc__v-rule { font-weight: var(--font-weight-medium); color: var(--color-error); }
 .attr-cc__v-desc { color: var(--color-text-secondary); }
+
+.attr-cc__v-ann {
+  font-style: italic;
+  color: var(--color-text-secondary);
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attr-cc__v-meta {
+  color: var(--color-text-tertiary);
+  white-space: nowrap;
+}
+
+.attr-cc__v-add {
+  color: var(--color-text-tertiary);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.attr-cc__violation-row:hover .attr-cc__v-add { opacity: 1; }
 
 .attr-cc__no-violations {
   padding: var(--spacing-lg) var(--spacing-md);

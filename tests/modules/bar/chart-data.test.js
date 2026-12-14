@@ -178,3 +178,30 @@ suite('bar: Daten — hasData, frequencyTotal, tableRows', () => {
     assertEqual(tableRows({ categories: ['A'], groups: [{ name: 'G', values: [null], color: '' }] })[0].value, null);
   });
 });
+
+suite('bar: stable group keys', () => {
+  const keyed = (id, x, y = null, g = null) => ({ id, x, y, g });
+
+  test('without a group column the one series carries the row id', () => {
+    const d = buildChartData(keyed('r1', REF_X), reader({ x: ['A', 'B'] }), 'mean');
+    assertDeepEqual(d.groups.map((g) => g.key), ['r1']);
+  });
+
+  test('a group split keys each series by row id and level value', () => {
+    const d = buildChartData(keyed('r1', REF_X, null, REF_G), reader({ x: ['A', 'B', 'A'], g: ['G1', 'G2', 'G1'] }), 'mean');
+    assertDeepEqual(d.groups.map((g) => g.key), ['r1|G1', 'r1|G2']);
+  });
+
+  test('a renamed level gets a new key, the other levels keep theirs', () => {
+    const before = buildChartData(keyed('r1', REF_X, null, REF_G), reader({ x: ['A', 'A', 'A'], g: ['G1', 'G2', 'G3'] }), 'mean');
+    const after = buildChartData(keyed('r1', REF_X, null, REF_G), reader({ x: ['A', 'A', 'A'], g: ['G1', 'New', 'G3'] }), 'mean');
+    assertDeepEqual(before.groups.map((g) => g.key), ['r1|G1', 'r1|G2', 'r1|G3']);
+    assertDeepEqual(after.groups.map((g) => g.key), ['r1|G1', 'r1|New', 'r1|G3']);
+  });
+
+  test('a row without an id gives no key', () => {
+    const d = buildChartData(row(REF_X, null, REF_G), reader({ x: ['A', 'B'], g: ['G1', 'G2'] }), 'mean');
+    assertDeepEqual(d.groups.map((g) => 'key' in g), [false, false]);
+    assertDeepEqual(buildChartData(row(REF_X), reader({ x: ['A'] }), 'mean').groups.map((g) => 'key' in g), [false]);
+  });
+});

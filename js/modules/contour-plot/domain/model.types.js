@@ -14,7 +14,7 @@
  * @property {number} yMin
  * @property {number} yMax
  * @property {'max'|'min'} goal
- * @property {Array<{ x: { instanceId: string, sheetId?: string, columnId: string }|null, y: { instanceId: string, sheetId?: string, columnId: string }|null, z: { instanceId: string, sheetId?: string, columnId: string }|null }>} datasets
+ * @property {Array<{ x: { instanceId: string, sheetId?: string, columnId: string }|null, y: { instanceId: string, sheetId?: string, columnId: string }|null, z: { instanceId: string, sheetId?: string, columnId: string }|null, id?: string }>} datasets
  */
 
 /**

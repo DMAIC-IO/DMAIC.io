@@ -68,7 +68,7 @@
           <div class="dmike-kpi">
             <div class="dmike-kpi-value" x-text="kpis.uclMean"></div>
             <div class="dmike-kpi-label" data-help-key="modules.attribute-control-chart.types.Result.ucl" x-text="kpis.limitsLabel"></div>
-            <div class="dmike-kpi-sub">
+            <div class="dmike-kpi-sub" data-help-key="modules.attribute-control-chart.types.Result.lcl">
               <span x-text="kpis.lclMean"></span>
               <span class="attr-cc__var-warning" x-show="kpis.variableLimits" x-text="t('variableLimits')"></span>
             </div>
@@ -106,15 +106,44 @@
           <div class="attr-cc__violations-header" x-text="violationsHeader"></div>
           <div class="attr-cc__violations-list">
             <template x-for="row in violationRows" :key="row.key">
-              <div class="attr-cc__violation-row">
+              <div class="attr-cc__violation-row" :data-violation-index="row.index" role="button" tabindex="0"
+                @click="openAnnotation(row)" @keydown="onViolationKey(row, $event)">
                 <span class="attr-cc__v-idx" x-text="row.idx"></span>
                 <span class="attr-cc__v-rule" x-text="row.rule"></span>
                 <span class="attr-cc__v-desc" x-text="row.desc"></span>
+                <template x-if="row.hasAnn">
+                  <span class="attr-cc__v-ann" data-ref="ann-text" x-text="row.annText"></span>
+                </template>
+                <template x-if="row.annMeta">
+                  <span class="attr-cc__v-meta" data-ref="ann-meta"><span aria-hidden="true">· </span><span x-text="row.annMeta"></span></span>
+                </template>
+                <template x-if="!row.hasAnn">
+                  <span class="attr-cc__v-add" x-text="t('annotationAdd')"></span>
+                </template>
               </div>
             </template>
           </div>
         </div>
       </template>
     </div>
+  </div>
+
+  <!-- Annotation form: hidden here, lent to the dialog when it opens. -->
+  <div class="attr-cc__modal-forms" hidden>
+    <form class="attr-cc__ann-form" x-ref="annForm" x-command-form="setAnnotation">
+      <div class="field-group">
+        <label data-help-key="modules.attribute-control-chart.actions.setAnnotation.params.comment" x-text="t('annotationComment')"></label>
+        <textarea class="field" data-ref="ann-comment" rows="3" data-help-key=""
+          :placeholder="t('annotationPlaceholder')" x-param="comment"></textarea>
+      </div>
+      <div class="field-group">
+        <label data-help-key="modules.attribute-control-chart.actions.setAnnotation.params.date" x-text="t('annotationDate')"></label>
+        <input type="date" class="field" data-ref="ann-date" data-help-key="" x-param="date">
+      </div>
+      <div class="field-group">
+        <label data-help-key="modules.attribute-control-chart.actions.setAnnotation.params.user" x-text="t('annotationUser')"></label>
+        <input type="text" class="field" data-ref="ann-user" data-help-key="" x-param="user">
+      </div>
+    </form>
   </div>
 </div>

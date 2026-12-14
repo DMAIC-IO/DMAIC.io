@@ -13,14 +13,14 @@ import histogramChart from '../../../widgets/histogram-chart/schema.js';
 import { applyEdits } from '../../../core/chart-edits.js';
 import { buildSeries } from './analyze.js';
 import { sourceColumns } from '../../../core/source-columns.js';
-import { from0 } from './migrations.js';
+import { from0, rowIdsOptional } from './migrations.js';
 
 /** @type {readonly ('auto'|'manual')[]} */
 export const BIN_MODES = Object.freeze(['auto', 'manual']);
 
 export const State = defineModel({
-  version: '2.0',
-  migrations: { '0→2.0': from0 },
+  version: '2.1',
+  migrations: { '0→2.0': from0, '2.0→2.1': rowIdsOptional },
   fields: {
     datasets: datasets({
       valueRef: columnRef({ types: ['numeric'], minCount: 1, required: true }),

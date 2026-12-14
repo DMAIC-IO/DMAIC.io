@@ -3,7 +3,7 @@
  * its localStorage stand-in). Tests that need real IndexedDB are in
  * state-manager-idb.test.js.
  */
-import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../test-utils.js';
+import { suite, test, assertEqual, assertDeepEqual, assertTrue, assertThrows } from '../test-utils.js';
 import { EventBus } from '../../js/core/event-bus.js';
 import { StateManager, withChartEdit } from '../../js/core/state-manager.js';
 import { StorageAdapter } from '../../js/core/storage/storage-adapter.js';
@@ -549,6 +549,21 @@ suite('StateManager remote sync', () => {
 });
 
 suite('StateManager chartEdits', () => {
+  test('copyChartEdits copies the edits of one instance to another', () => {
+    const sm = new StateManager(new EventBus());
+    sm.setChartEdit('i1', 'scatter', 'xLabel', 'Temp');
+    sm.copyChartEdits('i1', 'i2');
+    assertDeepEqual(sm.getChartEdits('i2', 'scatter'), { xLabel: 'Temp' });
+    sm.setChartEdit('i2', 'scatter', 'xLabel', 'Druck');
+    assertDeepEqual(sm.getChartEdits('i1', 'scatter'), { xLabel: 'Temp' });
+  });
+
+  test('copyChartEdits without edits leaves no entry', () => {
+    const sm = new StateManager(new EventBus());
+    sm.copyChartEdits('i1', 'i2');
+    assertDeepEqual(sm.get('chartEdits'), {});
+  });
+
   test('default state has empty chartEdits', () => {
     const sm = new StateManager(new EventBus());
     assertDeepEqual(sm.get('chartEdits'), {});
@@ -889,5 +904,38 @@ suite('StateManager redact', () => {
     const sm = new StateManager(new EventBus(), makeFakeAdapter(redactDoc()));
     await sm.load();
     assertEqual(JSON.parse(sm.exportJSON()).moduleStates.g1.token, 'abc');
+  });
+});
+
+suite('StateManager: guard against in-place writes into the cached state', () => {
+  // getModuleState hands out the cache object itself (no copy per read); the
+  // pending IndexedDB write shares it. Tests turn the guard on so that a reader
+  // writing into it fails at the offending line instead of corrupting the save.
+  test('with the guard, the state from getModuleState is deep-frozen: an in-place write throws', () => {
+    const sm = new StateManager(new EventBus());
+    sm.guardModuleCache();
+    sm.setModuleState('i1', { grid: { rowCount: 2, columns: [[1, 2]] }, items: [{ id: 'a' }] });
+    const saved = sm.getModuleState('i1');
+    assertThrows(() => { saved.grid.columns[0][0] = 9; }, /read only|read-only|Cannot assign/);
+    assertThrows(() => { saved.items.push({ id: 'b' }); });
+    assertThrows(() => { saved.items[0].id = 'x'; });
+    assertDeepEqual(sm.getModuleState('i1'), { grid: { rowCount: 2, columns: [[1, 2]] }, items: [{ id: 'a' }] });
+  });
+
+  test('with the guard, a state the caller keeps writing to after setModuleState is unaffected', () => {
+    const sm = new StateManager(new EventBus());
+    sm.guardModuleCache();
+    const mine = { items: [1] };
+    sm.setModuleState('i1', mine);
+    sm.getModuleState('i1');
+    mine.items.push(2);
+    assertDeepEqual(sm.getModuleState('i1'), { items: [1] });
+    assertTrue(!Object.isFrozen(mine), 'the caller keeps its own object');
+  });
+
+  test('without the guard (production), the state is handed out as it is, not frozen', () => {
+    const sm = new StateManager(new EventBus());
+    sm.setModuleState('i1', { items: [1] });
+    assertTrue(!Object.isFrozen(sm.getModuleState('i1')));
   });
 });

@@ -78,6 +78,9 @@
     },
     "activeVocId": {
       "help": "Which statement is shown; without a selection the first one."
+    },
+    "treeCounts": {
+      "help": "The size of the whole tree over all customer voices: the number of voices, needs, drivers (in total and per type) and requirements. It is counted from the tree and is not stored; the tile shows these figures."
     }
   },
   "actions": {
@@ -223,6 +226,17 @@
       "showLegend": {
         "help": "Shows the legend of the driver types CTQ, CTD and CTC below the bar."
       }
+    }
+  },
+  "types": {
+    "TreeCounts": {
+      "vocs": "The number of customer voices.",
+      "needs": "The number of needs over all customer voices.",
+      "drivers": "The number of drivers over all needs; the sum of ctq, ctd and ctc.",
+      "ctq": "The number of drivers of type CTQ (Critical to Quality).",
+      "ctd": "The number of drivers of type CTD (Critical to Delivery).",
+      "ctc": "The number of drivers of type CTC (Critical to Cost).",
+      "requirements": "The number of requirements over all drivers."
     }
   }
 }

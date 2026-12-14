@@ -10,7 +10,7 @@
  * repeat the action.
  */
 import { createStartup } from '../core/create-startup.js';
-import { findExistingInstance, createInstance } from '../core/router/instance-ops.js';
+import { findExistingInstance, createInstance, isInstanceRefusal, refusalMessage } from '../core/router/instance-ops.js';
 import { loadScenario } from '../core/scenario-loader.js';
 
 export default createStartup({
@@ -83,9 +83,15 @@ export default createStartup({
       try {
         instanceId = _ensureInstance(stateManager, moduleRegistry, eventBus, moduleId, def);
       } catch (err) {
-        // `createInstance` lehnt z. B. im abgeschlossenen Projekt ab.
-        console.warn(`[Deeplink] Cannot add module ${moduleId}: ${err.reason ?? err.message}`);
-        if (err.reason === 'completed') notify?.(i18n.t('app.projectReadOnly'), 'info');
+        if (isInstanceRefusal(err)) {
+          // `createInstance` refused (e.g. completed project): same text as
+          // the tile menu and the router give for that reason.
+          console.warn(`[Deeplink] Cannot add module ${moduleId}: ${err.reason}`);
+          notify?.(refusalMessage(err, moduleId, i18n.t.bind(i18n)), 'info');
+        } else {
+          // A bug, not a refusal: into the error log, no misleading notice.
+          console.error('[Deeplink] Failed to add module', moduleId, err);
+        }
         return;
       }
       if (!instanceId) return;

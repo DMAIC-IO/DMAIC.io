@@ -12,7 +12,7 @@ import {
 
 import { createModebar } from './modebar.js';
 import {
-  edSection, edRangeRow, edSelectRow,
+  edSection, edRangeRow, edSelectRow, edCaption,
   edChartSection, edTitleSection, edAxisLabelSection,
   edAxisTickSection, edRefLinesSection, edRefAreasSection, edLegendSection,
   openColorPicker,
@@ -24,6 +24,7 @@ import { icon } from '../icon.js';
 import { h } from '../dom.js';
 import { debounce } from '../debounce.js';
 import { rgbLuminance } from './color-schemes.js';
+import { kindOf, matchStoredKeys } from './legend-keys.js';
 
 /** Font families embedded in SVG for export fidelity */
 export const FONT_MAIN = "'Segoe UI', 'Helvetica Neue', Arial, sans-serif";
@@ -72,6 +73,7 @@ export function thinTickLabels(labels, positions, { fontSize, minGap = 4 }) {
   return [0];
 }
 
+/** Abstract base class of all chart types: container, axes, grid, legend, title, zoom/pan, tooltip, crosshair, modebar, PNG/SVG export and cleanup. */
 export default class ChartBase {
   /**
    * Config keys the chart editor may change and that are persisted per
@@ -110,6 +112,8 @@ export default class ChartBase {
       // `sizeExportOnly` limits it to the export.
       chartWidth: null, chartHeight: null, sizeExportOnly: false,
       xDec: null, yDec: null,
+      // Decimals of `movePoint` results; null falls back to xDec / yDec.
+      xDragDec: null, yDragDec: null,
       titleSize: 15, labelSize: 12, tickSize: 11, legendSize: 11,
       markerSize: 8,
       // Editor lines/areas (persisted per instance) — `moduleRefLines` /
@@ -384,10 +388,12 @@ export default class ChartBase {
           onEdit('legendOrder', keys);
           onUpdate();
         },
-        hidden: Array.isArray(cfg.legendHidden) ? cfg.legendHidden : [],
+        // Hidden by the key each entry stands for (it may have been renamed outside the editor).
+        hidden: show ? this._legendEntries().filter((e) => (cfg.legendHidden || []).includes(e.storedKey)).map((e) => e.key) : [],
         onToggleEntry: (key) => {
           const prev = Array.isArray(cfg.legendHidden) ? cfg.legendHidden : [];
-          const next = prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key];
+          const stored = this._legendEntries().find((e) => e.key === key)?.storedKey ?? key;
+          const next = prev.includes(stored) ? prev.filter(k => k !== stored) : [...prev, key];
           cfg.legendHidden = next;
           onEdit('legendHidden', next);
           onUpdate();
@@ -646,20 +652,20 @@ export default class ChartBase {
   _seriesPickerTabs(d, setColor, t, tm, onUpdate, onChange, repaint) {
     const general = [];
     if (typeof d.getSymbol === 'function') {
-      general.push(edSelectRow(tm('symbol'), markerSymbolOptions(tm), d.getSymbol() || 'circle', (v) => {
+      general.push(edSelectRow(edCaption(tm('symbol'), 'seriesStyle', 'symbol'), markerSymbolOptions(tm), d.getSymbol() || 'circle', (v) => {
         d.setSymbol(v);
         onChange();
       }));
     }
     if (typeof d.getSize === 'function') {
-      general.push(edRangeRow(tm('size'), d.getSize() ?? 8, (v) => {
+      general.push(edRangeRow(edCaption(tm('size'), 'seriesStyle', 'size'), d.getSize() ?? 8, (v) => {
         d.setSize(v);
         onChange();
       }, 0, 24, 1));
     }
     const border = this._seriesBorderRows(d, t, onUpdate, onChange);
     if (typeof d.getStrokeWidth === 'function') {
-      border.push(edRangeRow(tm('width'), d.getStrokeWidth() ?? 1, (v) => {
+      border.push(edRangeRow(edCaption(tm('width'), 'seriesStyle', 'strokeWidth'), d.getStrokeWidth() ?? 1, (v) => {
         d.setStrokeWidth(v);
         repaint();
         onChange();
@@ -2002,7 +2008,7 @@ export default class ChartBase {
     }
 
     // Legend
-    this._legendKeys = this._legendEntries().map((e) => [e.source, e.key]);
+    this._legendKeys = this._legendEntries().map((e) => [e.source, e.storedKey]);
     if (this.config.showLegend) {
       this._drawLegend(svg, pa, size, textSecondary);
     }
@@ -2117,8 +2123,9 @@ export default class ChartBase {
   _getAllLegendLabels() {
     const labels = [];
     // series (scatter, xy-plot)
+    // `name: ''` marks a helper line without a legend entry.
     (this.config.series || []).forEach(s => {
-      labels.push(s.name || 'Series');
+      if (s.name !== '') labels.push(s.name || 'Series');
     });
     // groups (boxplot, bar)
     (this.config.groups || []).forEach((g, i) => {
@@ -2210,36 +2217,80 @@ export default class ChartBase {
    * `config.legendOrder` (list of entry keys). Entries the order does not
    * name follow at the end in their default order.
    *
-   * Keys: an item's own `key`, else `s:<label>`; `l:<label>` for reference
-   * lines, `a:<label>` for reference areas (`a:` alone when unlabelled, so the
-   * key does not depend on the UI language). Repeated keys get a `#n` suffix.
+   * Keys: a module-given `key` on an item, line or area (a stable series key
+   * with its kind prefix, e.g. `s:r1`, `l:ucl`, `a:zone`; such an entry is
+   * marked `keyed`), else the label key: `s:<label>` for items (`<kind>:<label>`
+   * for an item that states its `kind`, e.g. `f:` for fills), `l:<label>`
+   * for reference lines (`l:Y=` / `l:X=` when unlabelled, so the key does not
+   * depend on a recalculated value), `a:<label>` for reference areas (`a:`
+   * alone when unlabelled, so the key does not depend on the UI language).
+   * Repeated keys get a `#n` suffix. `legacyKeys` lists the other forms the
+   * entry answers to: the label key (a keyed item uses its key's kind) and,
+   * for an unlabelled line, the key older versions stored (`l:Y=<value>`).
+   *
+   * `storedKey` is the key the entry is looked up under in `legendOrder` and
+   * `legendHidden`: its own, a legacy key, or the stored key it took over
+   * after a change outside the editor (see legend-keys.js).
    * @protected
-   * @returns {Array<Object>} legend items, each with a `key` and its `source`
-   *   (the line or area, else position and number of the items)
+   * @returns {Array<Object>} legend items, each with a `key`, a `storedKey`
+   *   and its `source` (its key when keyed, else the line or area, else
+   *   position and number of the items)
    */
   _legendEntries() {
-    const entries = this._getLegendItems().map((it, i, all) => ({ ...it, key: it.key ?? `s:${it.label}`, source: `${i}/${all.length}` }));
+    /** Label keys (today's key without a module key) and value keys (older versions' key of an unlabelled line). */
+    const labelKeys = [];
+    const valueKeys = [];
+    const entries = this._getLegendItems().map((it, i, all) => {
+      const keyed = it.key != null;
+      // Kind of the label key: a keyed item's own, else the item's `kind` (e.g. 'f' for fills), else 's'.
+      const kind = keyed && it.key.includes(':') ? kindOf(it.key) : `${it.kind || 's'}:`;
+      const labelKey = `${kind}${it.label}`;
+      labelKeys.push(labelKey);
+      valueKeys.push(labelKey);
+      return { ...it, key: keyed ? it.key : labelKey, ...(keyed && { keyed: true }), source: `${i}/${all.length}` };
+    });
     this._allRefLines().forEach((l) => {
       const label = l.label || (l.dir === 'h' ? 'Y=' : 'X=') + l.value;
+      const labelKey = l.label ? `l:${label}` : `l:${l.dir === 'h' ? 'Y=' : 'X='}`;
+      labelKeys.push(labelKey);
+      valueKeys.push(`l:${label}`);
       entries.push({
         type: 'line', color: resolveColor(l.color), dash: l.dash, width: l.width,
-        label, key: `l:${label}`, source: l,
+        label, key: l.key ?? labelKey, ...(l.key != null && { keyed: true }), source: l,
       });
     });
     this._allRefAreas().forEach((a) => {
       const label = a.label || this._refAreaDefaultLabel();
-      entries.push({ type: 'rect', color: resolveColor(a.color), label, key: `a:${a.label || ''}`, source: a });
+      const labelKey = `a:${a.label || ''}`;
+      labelKeys.push(labelKey);
+      valueKeys.push(labelKey);
+      entries.push({ type: 'rect', color: resolveColor(a.color), label, key: a.key ?? labelKey, ...(a.key != null && { keyed: true }), source: a });
     });
-    const seen = new Map();
-    entries.forEach((e) => {
-      const n = seen.get(e.key) || 0;
-      seen.set(e.key, n + 1);
-      if (n > 0) e.key = `${e.key}#${n + 1}`;
+    const suffix = (keys) => {
+      const seen = new Map();
+      return keys.map((k) => {
+        const n = seen.get(k) || 0;
+        seen.set(k, n + 1);
+        return n > 0 ? `${k}#${n + 1}` : k;
+      });
+    };
+    const keys = suffix(entries.map((e) => e.key));
+    const byLabel = suffix(labelKeys);
+    const byValue = suffix(valueKeys);
+    entries.forEach((e, i) => {
+      e.key = keys[i];
+      // A keyed entry is the same entry across renames and reorders: its key identifies it.
+      if (e.keyed) e.source = e.key;
+      const legacy = [...new Set([byLabel[i], byValue[i]])].filter((k) => k !== keys[i]);
+      if (legacy.length) e.legacyKeys = legacy;
     });
     const order = Array.isArray(this.config.legendOrder) ? this.config.legendOrder : [];
+    const hidden = Array.isArray(this.config.legendHidden) ? this.config.legendHidden : [];
+    const stored = matchStoredKeys(entries, order, hidden);
+    entries.forEach((e, i) => { e.storedKey = stored[i]; });
     if (!order.length) return entries;
     const rank = (e, i) => {
-      const idx = order.indexOf(e.key);
+      const idx = order.indexOf(e.storedKey);
       return idx >= 0 ? idx : order.length + i;
     };
     return entries
@@ -2249,13 +2300,16 @@ export default class ChartBase {
   }
 
   /**
-   * The keys come from the labels: after an edit that gives an entry another
-   * key (renamed, other value, an equal label deleted), `legendOrder` and
-   * `legendHidden` get the new one. Compares with the last render.
+   * Keys without a module key come from the labels: after an edit that gives
+   * an entry another key (renamed, other value, an equal label deleted),
+   * `legendOrder` and `legendHidden` get the new one. A keyed entry still
+   * stored under an old label key gets its module key. Compares with the
+   * last render (entries by `source`, the key for keyed ones).
    * @private
    */
   _followLegendKeys() {
     const now = new Map(this._legendEntries().map((e) => [e.source, e.key]));
+    // The last render's keys are the stored ones the entries stood for.
     const renamed = new Map();
     for (const [source, key] of this._legendKeys || []) {
       const next = now.get(source);
@@ -2276,7 +2330,7 @@ export default class ChartBase {
     // Entries the editor's eye left out (config.legendHidden) are not drawn;
     // the legend width still counts them, like hidden series.
     const hidden = Array.isArray(this.config.legendHidden) ? this.config.legendHidden : [];
-    const items = this._legendEntries().filter(e => !hidden.includes(e.key));
+    const items = this._legendEntries().filter(e => !hidden.includes(e.storedKey));
 
     const lx = pa.x + pa.w + 12 + (this._xExpReserve || 0);
     const ly = pa.y + 4;

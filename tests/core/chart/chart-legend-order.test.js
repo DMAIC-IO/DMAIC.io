@@ -272,3 +272,199 @@ suite('ChartBase — legend settings follow an edited entry', () => {
     done(m);
   });
 });
+
+suite('ChartBase — legend settings follow a change outside the editor', () => {
+  class Series extends TwoItems {
+    _getLegendItems() { return this.config.series.map((s) => ({ type: 'rect', color: 'red', label: s })); }
+  }
+  function show(cfg) {
+    const host = document.createElement('div');
+    host.style.cssText = 'width:700px;height:400px';
+    document.body.appendChild(host);
+    const chart = new Series(host, { series: ['A', 'B'], refLines: [{ dir: 'h', value: 5, label: 'Limit' }], refAreas: [], ...cfg }, { language: 'en' });
+    const edits = [];
+    chart._onLabelEdit = (k, v) => edits.push([k, v]);
+    chart.render();
+    return { host, chart, edits };
+  }
+
+  test('a series renamed by the module keeps its place', () => {
+    const m = show({ legendOrder: ['s:A', 'l:Limit', 's:B'] });
+    m.chart.update({ series: ['X', 'B'] });
+    assertDeepEqual(legendTexts(m), ['X', 'Limit', 'B']);
+    assertDeepEqual(m.edits, [], 'nothing is written');
+    done(m);
+  });
+
+  test('a stored order from before the rename applies to a fresh chart', () => {
+    const m = show({ series: ['X', 'B'], legendOrder: ['s:A', 'l:Limit', 's:B'] });
+    assertDeepEqual(legendTexts(m), ['X', 'Limit', 'B']);
+    done(m);
+  });
+
+  test('a hidden series stays hidden after the rename', () => {
+    const m = show({ legendOrder: ['s:A', 's:B', 'l:Limit'], legendHidden: ['s:A'] });
+    m.chart.update({ series: ['X', 'B'] });
+    assertDeepEqual(legendTexts(m), ['B', 'Limit']);
+    done(m);
+  });
+
+  test('two series renamed at once fall back to the end', () => {
+    const m = show({ legendOrder: ['l:Limit', 's:A', 's:B'] });
+    m.chart.update({ series: ['X', 'Y'] });
+    assertDeepEqual(legendTexts(m), ['Limit', 'X', 'Y']);
+    done(m);
+  });
+
+  test('a recalculated unlabelled module line keeps its place (stored in the old form)', () => {
+    const m = show({ refLines: [], moduleRefLines: [{ dir: 'h', value: 5 }], legendOrder: ['l:Y=5', 's:B', 's:A'] });
+    assertDeepEqual(legendTexts(m), ['Y=5', 'B', 'A']);
+    m.chart.update({ moduleRefLines: [{ dir: 'h', value: 7 }] });
+    assertDeepEqual(legendTexts(m), ['Y=7', 'B', 'A']);
+    done(m);
+  });
+
+  test('two recalculated unlabelled lines keep their places', () => {
+    const lines = (a, b) => [{ dir: 'h', value: a }, { dir: 'v', value: b }];
+    const m = show({ refLines: [], moduleRefLines: lines(1, 2) });
+    const keys = m.chart._legendEntries().map((e) => e.key);
+    m.chart.update({ legendOrder: [keys[3], keys[0], keys[2], keys[1]] });
+    assertDeepEqual(legendTexts(m), ['X=2', 'A', 'Y=1', 'B']);
+    m.chart.update({ moduleRefLines: lines(3, 4) });
+    assertDeepEqual(legendTexts(m), ['X=4', 'A', 'Y=3', 'B']);
+    done(m);
+  });
+
+  test('the key of an unlabelled line does not hold its value', () => {
+    const m = show({ refLines: [], moduleRefLines: [{ dir: 'h', value: 5 }] });
+    assertEqual(m.chart._legendEntries()[2].key, 'l:Y=');
+    done(m);
+  });
+
+  test('the eye of a renamed hidden series shows it again and drops the old key', () => {
+    const m = show({ legendOrder: ['s:A', 's:B', 'l:Limit'], legendHidden: ['s:A'] });
+    m.chart.update({ series: ['X', 'B'] });
+    m.chart._editorOpen = true;
+    m.chart._buildEditor();
+    const r = [...m.chart._editorInner.querySelectorAll('[data-ed-section="legendOrder"] .dmike-chart-ed-legend-row')];
+    const eye = r[0].querySelector('[data-key="legendVisible"]');
+    assertEqual(eye.getAttribute('aria-pressed'), 'false');
+    eye.click();
+    assertDeepEqual(m.chart.config.legendHidden, []);
+    assertDeepEqual(legendTexts(m), ['X', 'B', 'Limit']);
+    done(m);
+  });
+
+  test('reordering in the editor stores the current keys', () => {
+    const m = show({ legendOrder: ['s:A', 'l:Limit', 's:B'] });
+    m.chart.update({ series: ['X', 'B'] });
+    m.chart._editorOpen = true;
+    m.chart._buildEditor();
+    const r = [...m.chart._editorInner.querySelectorAll('[data-ed-section="legendOrder"] .dmike-chart-ed-legend-row')];
+    r[2].querySelector('[data-move="up"]').click();
+    assertDeepEqual(m.chart.config.legendOrder, ['s:X', 's:B', 'l:Limit']);
+    done(m);
+  });
+});
+
+suite('ChartBase — legend entries with a module-given key', () => {
+  class Keyed extends TwoItems {
+    _getLegendItems() { return this.config.series.map(([key, label]) => ({ type: 'rect', color: 'red', label, key })); }
+  }
+  function show(cfg) {
+    const host = document.createElement('div');
+    host.style.cssText = 'width:700px;height:400px';
+    document.body.appendChild(host);
+    const chart = new Keyed(host, { series: [['s:r1', 'A'], ['s:r2', 'B']], refLines: [], refAreas: [], ...cfg }, { language: 'en' });
+    const edits = [];
+    chart._onLabelEdit = (k, v) => edits.push([k, v]);
+    chart.render();
+    return { host, chart, edits };
+  }
+  const cooks = (label) => ({ dir: 'h', value: 0.1, label, key: 'l:cooks' });
+
+  test('keyed entries are marked and list their label keys as legacy keys', () => {
+    const m = show({ moduleRefLines: [cooks('4/n = 0.1'), { dir: 'h', value: 3, key: 'l:ucl' }], moduleRefAreas: [{ dir: 'y', min: 1, max: 2, label: 'Zone', key: 'a:zone' }] });
+    const got = m.chart._legendEntries().map((e) => [e.key, e.keyed, e.legacyKeys]);
+    assertDeepEqual(got, [
+      ['s:r1', true, ['s:A']], ['s:r2', true, ['s:B']],
+      ['l:cooks', true, ['l:4/n = 0.1']], ['l:ucl', true, ['l:Y=', 'l:Y=3']], ['a:zone', true, ['a:Zone']],
+    ]);
+    done(m);
+  });
+
+  test('a keyed series matches the label key an old project stored', () => {
+    const m = show({ legendOrder: ['s:B', 's:A'], legendHidden: ['s:B'] });
+    assertDeepEqual(legendTexts(m), ['A']);
+    assertDeepEqual(m.chart._legendEntries().map((e) => e.storedKey), ['s:B', 's:A']);
+    done(m);
+  });
+
+  test('a keyed series renamed by the module keeps its place by its key', () => {
+    const m = show({ legendOrder: ['s:r2', 's:r1'] });
+    m.chart.update({ series: [['s:r1', 'X'], ['s:r2', 'Y']] });
+    assertDeepEqual(legendTexts(m), ['Y', 'X']);
+    done(m);
+  });
+
+  test('a new keyed series does not inherit a stale stored key', () => {
+    const m = show({ series: [['s:r1', 'A'], ['s:r3', 'C']], legendOrder: ['s:r2', 's:r1'], legendHidden: ['s:r2'] });
+    assertDeepEqual(legendTexts(m), ['A', 'C']);
+    done(m);
+  });
+
+  test('a keyed line keeps place and eye after its label changes', () => {
+    const m = show({ moduleRefLines: [cooks('4/n = 0.1')], legendOrder: ['l:cooks', 's:r2', 's:r1'], legendHidden: ['l:cooks'] });
+    assertDeepEqual(legendTexts(m), ['B', 'A']);
+    m.chart.update({ moduleRefLines: [cooks('4/n = 0.2')], legendHidden: [] });
+    assertDeepEqual(legendTexts(m), ['4/n = 0.2', 'B', 'A']);
+    m.chart.update({ legendHidden: ['l:cooks'] });
+    m.chart.update({ moduleRefLines: [cooks('4/n = 0.3')] });
+    assertDeepEqual(legendTexts(m), ['B', 'A']);
+    assertDeepEqual(m.edits, [], 'nothing is written');
+    done(m);
+  });
+
+  test('an unlabelled keyed line still matches the old value key', () => {
+    const m = show({ moduleRefLines: [{ dir: 'h', value: 3, key: 'l:ucl' }], legendOrder: ['l:Y=3', 's:r2', 's:r1'] });
+    assertDeepEqual(legendTexts(m), ['Y=3', 'B', 'A']);
+    done(m);
+  });
+
+  test('an unlabelled line without a key still matches the old value key', () => {
+    const m = show({ moduleRefLines: [{ dir: 'h', value: 3 }], legendOrder: ['l:Y=3', 's:r2', 's:r1'] });
+    assertDeepEqual(legendTexts(m), ['Y=3', 'B', 'A']);
+    done(m);
+  });
+
+  test('the next editor edit replaces the old label key by the module key', () => {
+    const m = show({ legendOrder: ['s:B', 's:A'], legendHidden: ['s:B'] });
+    m.chart._followLegendKeys();
+    assertDeepEqual(m.chart.config.legendOrder, ['s:r2', 's:r1']);
+    assertDeepEqual(m.chart.config.legendHidden, ['s:r2']);
+    done(m);
+  });
+
+  test('module data reordered with the same count does not swap stored keys', () => {
+    const m = show({ legendOrder: ['s:r2', 's:r1'] });
+    m.chart.update({ series: [['s:r2', 'B'], ['s:r1', 'A']] });
+    m.chart._followLegendKeys();
+    assertDeepEqual(m.chart.config.legendOrder, ['s:r2', 's:r1']);
+    assertDeepEqual(legendTexts(m), ['B', 'A']);
+    done(m);
+  });
+
+  test('a keyed area matches the label key an old project stored', () => {
+    const m = show({ moduleRefAreas: [{ dir: 'y', min: 1, max: 2, label: 'Zone', key: 'a:zone' }], legendOrder: ['a:Zone', 's:r2', 's:r1'] });
+    assertDeepEqual(legendTexts(m), ['Zone', 'B', 'A']);
+    done(m);
+  });
+
+  test('an item may state its kind without a key: unkeyed, label key of that kind', () => {
+    const m = show({ series: [['s:r1', 'A']] });
+    m.chart._getLegendItems = () => [{ type: 'rect', color: 'red', label: 'Profit', kind: 'f' }];
+    const [entry] = m.chart._legendEntries();
+    assertDeepEqual([entry.key, entry.keyed, entry.legacyKeys, entry.source], ['f:Profit', undefined, undefined, '0/1']);
+    done(m);
+  });
+});

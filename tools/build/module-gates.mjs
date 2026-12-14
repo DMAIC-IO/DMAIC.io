@@ -15,7 +15,7 @@ import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
 import { TAG, camel, keyOf, parseJs, bodyEnd, X_FOR, xForAliases } from './template-scan.mjs';
-import { parsePath, VERSION, MIGRATION_KEY } from '../../js/core/model.js';
+import { parsePath, VERSION, MIGRATION_KEY, reservedCommandParams, reservedParamText } from '../../js/core/model.js';
 import { parseFieldPath, keyFieldsOf } from '../../js/core/field-path.js';
 import { loadModelSchema, loadSettingsSchema, loadFormSchemas, loadStateSchema } from './model-types.mjs';
 import { checkWidgetBindings, checkAlgoLinkLiterals, loadAlgoIds, loadWidgetSchemas } from './widget-gates.mjs';
@@ -922,6 +922,51 @@ export function checkWritePath(files) {
 }
 
 /**
+ * Gate "tile reads derived": a tile must not import a domain function that a
+ * `derived` entry of its model returns directly (`name() { return fn(…); }`).
+ * Such a tile repeats the model's computation instead of reading the derived
+ * through the getter `createTile` puts on its scope (`this.<name>`).
+ * @param {{ path: string, text: string }[]} files module files, relative paths
+ * @returns {string[]} findings `tile: tile/<file>.js: …`
+ */
+export function checkTileDerivedReuse(files) {
+  const model = files.find((f) => f.path === 'domain/model.js');
+  if (!model) return [];
+  const sf = parseJs(model.path, model.text);
+  /** Function name returned by a derived → derived name. */
+  const returned = new Map();
+  const visit = (n) => {
+    if (ts.isPropertyAssignment(n) && keyOf(n) === 'derived' && ts.isObjectLiteralExpression(n.initializer)) {
+      for (const e of n.initializer.properties) {
+        const f = ts.isPropertyAssignment(e) ? e.initializer : e;
+        if (!(ts.isMethodDeclaration(f) || ts.isFunctionExpression(f) || ts.isArrowFunction(f)) || !f.body) continue;
+        const stmts = ts.isBlock(f.body) ? f.body.statements : null;
+        const expr = stmts ? (stmts.length === 1 && ts.isReturnStatement(stmts[0]) ? stmts[0].expression : null) : f.body;
+        if (expr && ts.isCallExpression(expr) && ts.isIdentifier(expr.expression)) returned.set(expr.expression.text, keyOf(e));
+      }
+      return;
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(sf);
+  if (returned.size === 0) return [];
+  const out = [];
+  for (const { path, text } of files) {
+    if (!path.startsWith('tile/') || !path.endsWith('.js')) continue;
+    for (const st of parseJs(path, text).statements) {
+      if (!ts.isImportDeclaration(st) || !ts.isStringLiteral(st.moduleSpecifier) || !st.moduleSpecifier.text.startsWith('../domain/')) continue;
+      const named = st.importClause?.namedBindings;
+      if (!named || !ts.isNamedImports(named)) continue;
+      for (const el of named.elements) {
+        const name = (el.propertyName ?? el.name).text;
+        if (returned.has(name)) out.push(`tile: ${path}: imports ${name}, which derived ${returned.get(name)} returns — read this.${returned.get(name)} instead`);
+      }
+    }
+  }
+  return out;
+}
+
+/**
  * Die `run`-Glieder der `asyncTasks`-Deklarationen (Namen aus readViewmodelAsyncTasks).
  * @param {string} text
  * @returns {Array<[string, import('typescript').Node]>}
@@ -945,11 +990,14 @@ function asyncTaskRuns(text) {
 /**
  * Gate Verlauf: `history` in `createModule({ … })` ist `true` oder ein Objekt mit
  * `depth` (ganze Zahl ≥ 1) und/oder `mode: 'inverse'` (Verlauf mit Umkehrung, P4).
+ * With mode inverse and a schema, no command may declare a reserved parameter
+ * name (`reservedCommandParams`): undo/redo replays commands through `execute`.
  * @param {string} text Text des Viewmodels
  * @param {string} [file]
+ * @param {object|null} [schema] `Model.schema` of the module
  * @returns {string[]}
  */
-export function checkHistoryOption(text, file = 'viewmodel/viewmodel.js') {
+export function checkHistoryOption(text, file = 'viewmodel/viewmodel.js', schema = null) {
   const arg = factoryArgument(ts.createSourceFile('viewmodel.js', text, ts.ScriptTarget.Latest, true));
   const prop = arg?.properties.find((p) => ts.isPropertyAssignment(p) && keyOf(p) === 'history');
   if (!prop || !ts.isPropertyAssignment(prop)) return [];
@@ -959,7 +1007,9 @@ export function checkHistoryOption(text, file = 'viewmodel/viewmodel.js') {
     || (keys !== null && keys.length > 0 && keys.every((k) => k === 'depth' || k === 'mode')
       && (!keys.includes('depth') || (Number.isInteger(value.depth) && value.depth >= 1))
       && (!keys.includes('mode') || value.mode === 'inverse'));
-  return ok ? [] : [`history: ${file}: history ist true oder { depth?: ganze Zahl ≥ 1, mode?: 'inverse' }`];
+  if (!ok) return [`history: ${file}: history ist true oder { depth?: ganze Zahl ≥ 1, mode?: 'inverse' }`];
+  if (value === true || value.mode !== 'inverse') return [];
+  return reservedCommandParams(schema).map((hit) => `history: ${file}: ${reservedParamText(hit)}`);
 }
 
 /**
@@ -1894,6 +1944,7 @@ export async function checkConvertedModule(appDir, id, ctx = {}) {
   }
   out.push(...checkLayers(js));
   out.push(...checkWritePath(js));
+  out.push(...checkTileDerivedReuse(js));
   out.push(...checkViewReads(js, base, VIEW_READ_EXEMPTIONS[id] ?? []));
   out.push(...checkCtxDataReads(js));
   out.push(...checkCommandsRef(js, base));
@@ -1963,7 +2014,7 @@ export async function checkConvertedModule(appDir, id, ctx = {}) {
       out.push(...checkCommandRefs(templates, schema, formSchemas, vmCommands));
       const asyncTasks = existsSync(vmFile) ? readViewmodelAsyncTasks(readFileSync(vmFile, 'utf8')) : {};
       out.push(...checkAsyncTaskRefs(templates, asyncTasks));
-      if (existsSync(vmFile)) out.push(...checkHistoryOption(readFileSync(vmFile, 'utf8')));
+      if (existsSync(vmFile)) out.push(...checkHistoryOption(readFileSync(vmFile, 'utf8'), undefined, schema));
       out.push(...checkFileDropRefs(templates, existsSync(vmFile) ? viewMemberNamesOf(tileText('viewmodel/viewmodel.js'), vmFile) : []));
       const lists = checkListBindings(templates, schema);
       out.push(...lists.findings, ...checkDefaultArgRefs(templates, schema), ...checkChoiceGroups(templates));

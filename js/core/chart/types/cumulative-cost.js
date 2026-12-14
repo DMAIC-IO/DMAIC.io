@@ -47,6 +47,7 @@ const FONT_MONO = "'SF Mono', 'Cascadia Code', Consolas, 'Liberation Mono', mono
 const MONEY_COLOR = 'var(--chart-cost-money)';
 const HOURS_COLOR = 'var(--chart-cost-hours)';
 
+/** Cost timeline over a time axis with two independent y-scales, money on the left and hours on the right. */
 export default class CumulativeCost extends ChartBase {
   /**
    * @param {HTMLElement} container

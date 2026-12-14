@@ -33,6 +33,7 @@ function withChanges(state, before, after) {
   return { ...out, ...Object.fromEntries(Object.entries(state).filter(([k]) => !(k in after))) };
 }
 
+/** Undo and redo stacks of one module instance, with an optional open step that collects changes until it is closed. */
 export class ModuleHistory {
   /** @param {{ depth?: number }} [opts] Höchstzahl der Rückgängig-Schritte (Vorgabe 50) */
   constructor({ depth = 50 } = {}) {

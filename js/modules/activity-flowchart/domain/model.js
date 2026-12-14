@@ -79,6 +79,7 @@ function knownTarget(steps, s) {
   return t === undefined || t === 'end' || (t !== s.id && steps.some((x) => x.id === t));
 }
 
+/** Persisted state of the activity flowchart: the chain of activities and decisions with their sub-steps. */
 export class State extends defineModel({
   version: '1.0',
   migrations: { '0→1.0': from0 },

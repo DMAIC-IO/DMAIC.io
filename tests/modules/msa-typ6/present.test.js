@@ -173,3 +173,9 @@ suite('MSA Typ 6 present — Tabellenexport', () => {
     assertEqual(violationsTableDescriptor(null, t, gt), null);
   });
 });
+
+suite('MSA Typ 6 present — role keys', () => {
+  test('drift chart keys the points and the regression line by role', () => {
+    assertDeepEqual(/** @type {any} */ (driftChart(R, inputs, t)).series.map((/** @type {any} */ s) => s.key), ['drift', 'drift-fit']);
+  });
+});

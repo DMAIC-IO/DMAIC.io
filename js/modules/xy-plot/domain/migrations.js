@@ -106,13 +106,15 @@ export function errorBarsFrom(d) {
 /**
  * Eine Zeile der Datensätze aus der Altform `{ xRef, yRef, groupRef, sizeRef, errorBars? }`.
  * @param {any} d
- * @returns {{ x: object|null, y: object|null, group: object|null, size: object|null, errorBars: Record<string, any> }}
+ * @returns {{ x: object|null, y: object|null, group: object|null, size: object|null, errorBars: Record<string, any>, id?: string }}
  */
 function rowFrom(d) {
   if (!d || typeof d !== 'object') return { x: null, y: null, group: null, size: null, errorBars: { mode: 'none' } };
   return {
     x: refOrNull(d.xRef), y: refOrNull(d.yRef), group: refOrNull(d.groupRef), size: refOrNull(d.sizeRef),
     errorBars: errorBarsFrom(d.errorBars),
+    // The row id a new state brings along (a chart-suggestion prefill); none is invented.
+    ...(typeof d.id === 'string' && d.id !== '' ? { id: d.id } : {}),
   };
 }
 
@@ -166,4 +168,14 @@ export function from10(json) {
     datasets: json.datasets.map((d) => (d && typeof d === 'object' && !Array.isArray(d) && d.errorBars === undefined
       ? { ...d, errorBars: { mode: 'none' } } : d)),
   };
+}
+
+/**
+ * '1.1→1.2': a dataset row may carry an optional `id`. Identity step: nothing
+ * is written on load, `id` stays absent until a user write assigns it.
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export function rowIdsOptional(json) {
+  return json;
 }

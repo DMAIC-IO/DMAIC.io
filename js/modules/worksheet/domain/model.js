@@ -90,6 +90,7 @@ function freshSheetId(taken) {
   return `sheet_${n}`;
 }
 
+/** Persisted state of the worksheet: several sheets, each with column headers, sparse formulas and the column-wise table `data`. */
 export class WorksheetModel extends defineModel({
   version: '1.0',
   migrations: { '0→1.0': from0 },

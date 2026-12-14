@@ -23,6 +23,16 @@ const build = (m, name, xKey = null) => {
   return d && checkTableDescriptor(d);
 };
 
+suite('regression linkable tables: scale in the title', () => {
+  test('exp/log/power titles name the scale, polynomial titles stay plain', () => {
+    const titles = (regType) => ['anova', 'coefficients'].map((name) => build(make({ regType, colRefs: [ref('x1')] }), name, regType === 'polynomial' ? null : keyOf('x1')).title);
+    assertDeepEqual(titles('exponential'), ['anovaTable (ln y)', 'coefTable (ln y)']);
+    assertDeepEqual(titles('logarithmic'), ['anovaTable (ln x)', 'coefTable (ln x)']);
+    assertDeepEqual(titles('power'), ['anovaTable (ln y, ln x)', 'coefTable (ln y, ln x)']);
+    assertDeepEqual(titles('polynomial'), ['anovaTable', 'coefTable']);
+  });
+});
+
 suite('regression linkable tables', () => {
   test('polynomial: rows and a key per column', () => {
     for (const name of ['anova', 'coefficients']) {

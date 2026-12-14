@@ -19,7 +19,7 @@ import { uid } from '../../../core/uid.js';
 import { from0 } from './migrations.js';
 import {
   VALID_TYPES, COLOR_KEYS, DEFAULT_COLORS, BORDER_WIDTHS, MIN_BORDER, MAX_BORDER,
-  isColor, onBorderStep, nearestBorderStep, allIds,
+  isColor, onBorderStep, nearestBorderStep, allIds, treeCounts,
 } from './tree.js';
 
 export { VALID_TYPES, COLOR_KEYS, DEFAULT_COLORS, BORDER_WIDTHS, MIN_BORDER, MAX_BORDER };
@@ -27,6 +27,7 @@ export { VALID_TYPES, COLOR_KEYS, DEFAULT_COLORS, BORDER_WIDTHS, MIN_BORDER, MAX
 /** @typedef {import('./tree.js').Voc} Voc */
 /** @typedef {import('./tree.js').Need} Need */
 /** @typedef {import('./tree.js').Driver} Driver */
+/** @typedef {import('./tree.js').TreeCounts} TreeCounts */
 
 /**
  * Die Kundenstimme mit dieser id; eine unbekannte lehnt ab.
@@ -382,5 +383,16 @@ export const State = defineModel({
       },
     }),
   },
+  derived: {
+    /**
+     * The size of the tree: voices, needs, drivers in total and per type,
+     * requirements — the figures of the tile.
+     *
+     * @this {import('./model.types.js').StateModel}
+     * @returns {TreeCounts}
+     */
+    treeCounts() {
+      return treeCounts(this.vocs);
+    },
+  },
 });
-

@@ -28,7 +28,7 @@
  * Ende des Ladens.
  */
 import { createStartup } from '../core/create-startup.js';
-import { bumpWorksheetRevisions } from '../core/worksheet-data.js';
+import { bumpWorksheetRevisions } from '../core/source-revisions.js';
 
 const WORKSHEET = 'worksheet';
 const PROJECT_EVENTS = ['project:switched', 'project:imported', 'project:rehydrated'];

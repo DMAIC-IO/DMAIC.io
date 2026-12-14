@@ -31,6 +31,7 @@ const BUILTIN_CONDITIONS = {
   isNotFormulaCell: (p) => p?.acceptsFormulas === true && p.activeCell != null && p.activeCell.formula == null,
 };
 
+/** Hint system: listens to semantic events on the event bus and shows the matching tips from `tips.json` in the footer. */
 export class TipEngine {
   /**
    * @param {object} deps

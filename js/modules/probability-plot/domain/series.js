@@ -9,6 +9,17 @@
 const isNum = (v) => typeof v === 'number' && !Number.isNaN(v);
 
 /**
+ * Stable key of a series: the row id, with a group split `id|level`; none
+ * without a row id (old projects). Never from a name.
+ * @param {unknown} id @param {string|null} level
+ * @returns {{ key?: string }}
+ */
+const keyOf = (id, level) => {
+  if (typeof id !== 'string' || id === '') return {};
+  return { key: level === null ? id : `${id}|${level}` };
+};
+
+/**
  * Je Datensatz eine Gruppe, mit Gruppenspalte eine je Stufe (mindestens zwei
  * Werte, Reihenfolge des ersten Auftretens). Zeilen ohne Wertespalte zählen
  * nicht; eine fehlende Spalte zählt wie eine leere.
@@ -17,9 +28,10 @@ const isNum = (v) => typeof v === 'number' && !Number.isNaN(v);
  * einzige Stufe in `noLevels`; die übrigen bleiben. Ohne Gruppenspalte behält
  * eine zu kurze Reihe ihren Platz (`values: []`), weil die Einstellungen alter
  * Stände am Index hängen.
- * @param {{ valueRef: object|null, groupRef: object|null }[]} datasets
+ * A row with an `id` keys its groups (`key` = id, with a group column `id|level`).
+ * @param {{ id?: string, valueRef: object|null, groupRef: object|null }[]} datasets
  * @param {{ values: (ref: object) => any[]|null, name: (ref: object) => string|null }} read
- * @returns {{ groups: { col: string, level: string|null, values: number[] }[], omitted: string[], noLevels: string[] }}
+ * @returns {{ groups: { col: string, level: string|null, values: number[], key?: string }[], omitted: string[], noLevels: string[] }}
  */
 export function buildGroups(datasets, read) {
   const groups = [];
@@ -34,7 +46,7 @@ export function buildGroups(datasets, read) {
     if (!ds.groupRef) {
       const values = raw.filter(isNum);
       if (values.length < 2) omitted.push(col);
-      groups.push({ col, level: null, values: values.length < 2 ? [] : values });
+      groups.push({ col, level: null, values: values.length < 2 ? [] : values, ...keyOf(ds.id, null) });
       continue;
     }
     const levels = read.values(ds.groupRef) ?? [];
@@ -50,7 +62,7 @@ export function buildGroups(datasets, read) {
     }
     if (buckets.size === 0) noLevels.push(col);
     for (const [level, values] of buckets) {
-      if (values.length >= 2) groups.push({ col, level, values });
+      if (values.length >= 2) groups.push({ col, level, values, ...keyOf(ds.id, level) });
       else omitted.push(seriesName({ col, level }));
     }
   }
@@ -68,7 +80,7 @@ export const seriesName = (g) => (g.level === null ? g.col : `${g.col} — ${g.l
 /**
  * Reihen zum Zeichnen (ohne die zu kurzen), mit den Einstellungen alter Stände je Index (samt
  * `name`). Keine Farben: der Diagrammtyp nimmt die Palette je Index.
- * @param {{ datasets: { valueRef: object|null, groupRef: object|null }[], legacySeries: readonly object[] }} model
+ * @param {{ datasets: { id?: string, valueRef: object|null, groupRef: object|null }[], legacySeries: readonly object[] }} model
  * @param {{ values: (ref: object) => any[]|null, name: (ref: object) => string|null }} read
  * @returns {{ series: Record<string, any>[], omitted: string[], noLevels: string[] }}
  */
@@ -76,6 +88,7 @@ export function buildSeries(model, read) {
   const { groups, omitted, noLevels } = buildGroups(model.datasets, read);
   return {
     series: groups.map((g, i) => ({
+      ...(g.key !== undefined && { key: g.key }),
       name: seriesName(g), values: g.values, visible: true,
       ...(model.legacySeries[i] ?? {}),
     })).filter((s) => s.values.length > 0),

@@ -109,8 +109,108 @@ suite('Editor-Einstellungen', () => {
     assertDeepEqual(cfg.series[0].name, 'A');
   });
 
+  test('applyEdits: an item renamed through label keeps its config name as sourceName, others get none', () => {
+    const cfg = { series: [{ name: 'A' }, { name: 'B' }] };
+    const out = applyEdits(cfg, { series: [{ name: 'A', label: 'Mein A' }, { name: 'B', fillColor: 'red' }] }, editable, new Set());
+    assertDeepEqual(out.series.map((s) => [s.name, s.sourceName]), [['Mein A', 'A'], ['B', undefined]]);
+    assertDeepEqual('sourceName' in out.series[1], false);
+  });
+
   test('pickShown: nur bearbeitbare Schlüssel und die Reihen', () => {
     assertDeepEqual(pickShown({ title: 'T', values: [1], series: [{ name: 'A', fillColor: 'r', values: [1] }] }, editable),
       { title: 'T', series: [{ name: 'A', fillColor: 'r' }] });
+  });
+});
+
+suite('Series edits by key', () => {
+  test('applyEdits: a key row wins over a same-name row of another series', () => {
+    const cfg = { series: [{ key: 'k1', name: 'A' }, { key: 'k2', name: 'A' }] };
+    const edits = { series: [{ name: 'A', fillColor: 'red' }, { key: 'k2', name: 'A', fillColor: 'green' }] };
+    const out = applyEdits(cfg, edits, editable, new Set());
+    assertDeepEqual(out.series.map((s) => s.fillColor), ['red', 'green']);
+  });
+
+  test('applyEdits: a name row applies to an item without key and to a keyed item whose key has no row', () => {
+    const cfg = { series: [{ name: 'A' }, { key: 'k2', name: 'B' }, { key: 'k3', name: 'C' }] };
+    const edits = { series: [{ name: 'A', fillColor: 'red' }, { name: 'B', fillColor: 'blue' }, { key: 'kx', name: 'C', fillColor: 'pink' }] };
+    const out = applyEdits(cfg, edits, editable, new Set());
+    assertDeepEqual(out.series.map((s) => s.fillColor), ['red', 'blue', undefined]);
+  });
+
+  test('pickShown: key from the module config item at the same index', () => {
+    const cfg = { series: [{ key: 'k1', name: 'A' }, { name: 'B' }] };
+    const chart = { series: [{ key: 'k1', name: 'A', fillColor: 'r' }, { name: 'B' }] };
+    assertDeepEqual(pickShown(chart, editable, cfg).series, [{ key: 'k1', name: 'A', fillColor: 'r' }, { name: 'B' }]);
+  });
+
+  test('diffEdits: a name row is replaced by a key row in one diff', () => {
+    const prev = { series: [{ name: 'Z', visible: false }, { name: 'A', fillColor: 'red', label: 'My A' }] };
+    const before = { series: [{ key: 'k1', name: 'A', label: 'My A', fillColor: 'red' }] };
+    const after = { series: [{ key: 'k1', name: 'A', label: 'My A', fillColor: 'green' }] };
+    assertDeepEqual(diffEdits(prev, before, after, editable, new Set()).next,
+      { series: [{ name: 'Z', visible: false }, { key: 'k1', name: 'A', fillColor: 'green', label: 'My A' }] });
+  });
+
+  test('diffEdits: a same-name row of another key is left alone', () => {
+    const prev = { series: [{ key: 'k2', name: 'A', fillColor: 'blue' }] };
+    const before = { series: [{ key: 'k1', name: 'A' }] };
+    const after = { series: [{ key: 'k1', name: 'A', fillColor: 'green' }] };
+    assertDeepEqual(diffEdits(prev, before, after, editable, new Set()).next,
+      { series: [{ key: 'k2', name: 'A', fillColor: 'blue' }, { key: 'k1', name: 'A', fillColor: 'green' }] });
+  });
+
+  test('diffEdits: an old name row shared by several same-name items is copied, not moved', () => {
+    const prev = { series: [{ name: 'A', fillColor: 'red' }] };
+    const before = { series: [{ key: 'k1', name: 'A', fillColor: 'red' }, { key: 'k2', name: 'A', fillColor: 'red' }] };
+    const after = { series: [{ key: 'k1', name: 'A', fillColor: 'green' }, { key: 'k2', name: 'A', fillColor: 'red' }] };
+    const { next } = diffEdits(prev, before, after, editable, new Set());
+    assertDeepEqual(next, { series: [{ name: 'A', fillColor: 'red' }, { key: 'k1', name: 'A', fillColor: 'green' }] });
+    const cfg = { series: [{ key: 'k1', name: 'A' }, { key: 'k2', name: 'A' }] };
+    assertDeepEqual(applyEdits(cfg, next, editable, new Set()).series.map((s) => s.fillColor), ['green', 'red']);
+  });
+
+  test('a keyless item ignores a keyed same-name row and writes its own name row', () => {
+    const prev = { series: [{ key: 'k1', name: 'A', fillColor: 'red' }] };
+    assertDeepEqual(applyEdits({ series: [{ name: 'A' }] }, prev, editable, new Set()).series[0].fillColor, undefined);
+    const before = { series: [{ name: 'A' }] };
+    const after = { series: [{ name: 'A', visible: false }] };
+    assertDeepEqual(diffEdits(prev, before, after, editable, new Set()).next,
+      { series: [{ key: 'k1', name: 'A', fillColor: 'red' }, { name: 'A', visible: false }] });
+  });
+
+  test("items 'groups': a stored colour reaches groups[i] by key after the groups were reordered", () => {
+    const ed = { base: [], series: ['color'], items: 'groups' };
+    const cfg = { groups: [{ key: 'g1', name: 'A', values: [1] }, { key: 'g2', name: 'B', values: [2] }] };
+    const chart = applyEdits(cfg, {}, ed, new Set());
+    const before = pickShown(chart, ed, cfg);
+    chart.groups[1].color = 'green';
+    const { next } = diffEdits({}, before, pickShown(chart, ed, cfg), ed, new Set());
+    assertDeepEqual(next, { series: [{ key: 'g2', name: 'B', color: 'green' }] });
+    const reordered = { groups: [cfg.groups[1], cfg.groups[0]] };
+    const out = applyEdits(reordered, next, ed, new Set());
+    assertDeepEqual(out.groups.map((g) => g.color), ['green', undefined]);
+    assertDeepEqual(reordered.groups[0].color, undefined);
+  });
+});
+
+suite('visible back on: the module decides again', () => {
+  const ed = { base: [], series: ['visible'], items: 'groups' };
+
+  test('the eye switched off and on stores no visible: a placeholder hidden by the module stays hidden', () => {
+    const cfg = { groups: [{ key: 'a', name: 'A', values: [1, 2] }, { key: 'b', name: 'B', values: [3, 4] }] };
+    const off = diffEdits({}, pickShown(cfg, ed, cfg), pickShown({ groups: [cfg.groups[0], { ...cfg.groups[1], visible: false }] }, ed, cfg), ed, new Set()).next;
+    assertDeepEqual(off.series, [{ key: 'b', name: 'B', visible: false }]);
+    const shownOff = pickShown(applyEdits(cfg, off, ed, new Set()), ed, cfg);
+    const on = diffEdits(off, shownOff, pickShown({ groups: [cfg.groups[0], { ...cfg.groups[1], visible: true }] }, ed, cfg), ed, new Set(), cfg).next;
+    assertDeepEqual(on.series, undefined);
+    // The data shrink: the module marks B as a placeholder; nothing stored brings it back.
+    const shrunk = { groups: [cfg.groups[0], { key: 'b', name: 'B', values: [], visible: false }] };
+    assertDeepEqual(applyEdits(shrunk, on, ed, new Set()).groups[1].visible, false);
+  });
+
+  test('an item the module hides can still be shown: visible true is stored there', () => {
+    const cfg = { groups: [{ key: 'a', name: 'A', values: [1, 2], visible: false }] };
+    const next = diffEdits({}, pickShown(cfg, ed, cfg), pickShown({ groups: [{ ...cfg.groups[0], visible: true }] }, ed, cfg), ed, new Set(), cfg).next;
+    assertDeepEqual(next.series, [{ key: 'a', name: 'A', visible: true }]);
   });
 });

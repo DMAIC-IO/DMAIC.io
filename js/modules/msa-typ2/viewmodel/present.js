@@ -196,6 +196,7 @@ export function varCompTableDescriptor(r, t) {
 
 /**
  * Balkendiagramm der Variationskomponenten.
+ * Groups carry role keys (`contribution`, `study-var`, `tolerance`).
  * @param {any} r Ergebnis @param {(key: string) => string} t
  * @returns {object|null}
  */
@@ -204,11 +205,11 @@ export function componentsChart(r, t) {
   const vc = r.varComp;
   const keys = ['grr', 'repeatability', 'reproducibility', 'part'];
   const groups = [
-    { name: `%${t('contribution')}`, values: keys.map((k) => orZero(vc[k].pctContribution)), color: 'var(--color-chart-1)' },
-    { name: `%${t('studyVar')}`, values: keys.map((k) => orZero(vc[k].pctStudyVar)), color: 'var(--color-chart-2)' },
+    { key: 'contribution', name: `%${t('contribution')}`, values: keys.map((k) => orZero(vc[k].pctContribution)), color: 'var(--color-chart-1)' },
+    { key: 'study-var', name: `%${t('studyVar')}`, values: keys.map((k) => orZero(vc[k].pctStudyVar)), color: 'var(--color-chart-2)' },
   ];
   if (vc.grr.pctTolerance != null) {
-    groups.push({ name: `%${t('tolerance')}`, values: keys.map((k) => orZero(vc[k].pctTolerance)), color: 'var(--color-chart-3)' });
+    groups.push({ key: 'tolerance', name: `%${t('tolerance')}`, values: keys.map((k) => orZero(vc[k].pctTolerance)), color: 'var(--color-chart-3)' });
   }
   return {
     categories: [t('gageRR'), t('repeatability'), t('reproducibility'), t('partToPartVar')],
@@ -218,6 +219,8 @@ export function componentsChart(r, t) {
 
 /**
  * Streudiagramm der Messwerte je Teil (Farbe je Prüfer) mit Teilmittelwerten.
+ * Operator series are keyed by the operator level, the others by role
+ * (`values`, `part-mean`, line `l:mean`).
  * @param {any} r Ergebnis @param {(key: string) => string} t
  * @returns {object|null}
  */
@@ -236,14 +239,15 @@ export function byPartChart(r, t) {
   };
   let series;
   if (r.mode === 'typ3') {
-    series = [{ name: t('chartValues'), color: 'var(--color-chart-1)', ...points((pl) => r.cellData[pl]), symbol: 'circle', strokeWidth: 1.5 }];
+    series = [{ key: 'values', name: t('chartValues'), color: 'var(--color-chart-1)', ...points((pl) => r.cellData[pl]), symbol: 'circle', strokeWidth: 1.5 }];
   } else {
     const colors = operatorColors(r.o);
     series = r.operatorLabels.map((op, oi) => ({
-      name: op, color: colors[oi], ...points((pl) => r.cellData[pl][op]), symbol: 'circle', strokeWidth: 1.5,
+      key: op, name: op, color: colors[oi], ...points((pl) => r.cellData[pl][op]), symbol: 'circle', strokeWidth: 1.5,
     }));
   }
   series.push({
+    key: 'part-mean',
     name: 'x̄ Part',
     color: 'var(--color-text-secondary)',
     x: r.partLabels.map((_, i) => i),
@@ -257,12 +261,13 @@ export function byPartChart(r, t) {
     xMin: -0.5,
     xMax: r.partLabels.length - 0.5,
     series,
-    moduleRefLines: [{ dir: 'h', value: r.grandMean, label: 'x̄', dash: 'dash', color: 'var(--color-info)' }],
+    moduleRefLines: [{ key: 'l:mean', dir: 'h', value: r.grandMean, label: 'x̄', dash: 'dash', color: 'var(--color-info)' }],
   };
 }
 
 /**
  * Boxplot der Messwerte je Prüfer; bei Typ 3 keiner.
+ * Groups are keyed by the operator level, the line by role (`l:mean`).
  * @param {any} r Ergebnis @param {(key: string) => string} t
  * @returns {object|null}
  */
@@ -272,7 +277,7 @@ export function byOperatorChart(r, t) {
   const groups = r.operatorLabels.map((op, oi) => {
     const values = [];
     for (const pl of r.partLabels) values.push(...r.cellData[pl][op]);
-    return { name: op, values, color: colors[oi] };
+    return { key: op, name: op, values, color: colors[oi] };
   });
   return {
     groups,
@@ -280,12 +285,13 @@ export function byOperatorChart(r, t) {
     showOutliers: true,
     showLegend: false,
     xLabel: t('operatorLabel'),
-    moduleRefLines: [{ dir: 'v', value: r.grandMean, label: 'x̄', dash: 'dash', color: 'var(--color-info)' }],
+    moduleRefLines: [{ key: 'l:mean', dir: 'v', value: r.grandMean, label: 'x̄', dash: 'dash', color: 'var(--color-info)' }],
   };
 }
 
 /**
  * Wechselwirkung Teil × Prüfer: Zellmittel je Prüfer über die Teile; bei Typ 3 keine.
+ * Series are keyed by the operator level.
  * @param {any} r Ergebnis @param {(key: string) => string} t
  * @returns {object|null}
  */
@@ -293,6 +299,7 @@ export function interactionChart(r, t) {
   if (!r || r.mode === 'typ3') return null;
   const colors = operatorColors(r.o);
   const series = r.operatorLabels.map((op, oi) => ({
+    key: op,
     name: op,
     color: colors[oi],
     x: r.partLabels.map((_, i) => i),
@@ -328,6 +335,7 @@ function subgroupSeries(r, cells) {
 
 /**
  * Regelkarte (x̄ oder R) mit Mittellinie und Eingriffsgrenzen.
+ * Role keys: series `values`, lines `l:ucl`, `l:cl`, `l:lcl`.
  * @param {string} name Reihenname und y-Beschriftung
  * @param {{ x: number[], y: Array<number|null> }} pts
  * @param {[number, number, number]} limits UCL, CL, LCL
@@ -339,6 +347,7 @@ function controlChart(name, pts, [ucl, cl, lcl]) {
     xLabel: '',
     yLabel: name,
     series: [{
+      key: 'values',
       name,
       color: 'var(--color-text-primary)',
       ...pts,
@@ -346,9 +355,9 @@ function controlChart(name, pts, [ucl, cl, lcl]) {
       connectLine: { show: true, width: 1, dash: 'solid', color: 'var(--color-text-secondary)' },
     }],
     moduleRefLines: [
-      { dir: 'h', value: ucl, label: 'UCL', dash: 'dash', color: 'var(--color-error)' },
-      { dir: 'h', value: cl, label: 'CL', dash: 'dash', color: 'var(--color-success)' },
-      { dir: 'h', value: lcl, label: 'LCL', dash: 'dash', color: 'var(--color-error)' },
+      { key: 'l:ucl', dir: 'h', value: ucl, label: 'UCL', dash: 'dash', color: 'var(--color-error)' },
+      { key: 'l:cl', dir: 'h', value: cl, label: 'CL', dash: 'dash', color: 'var(--color-success)' },
+      { key: 'l:lcl', dir: 'h', value: lcl, label: 'LCL', dash: 'dash', color: 'var(--color-error)' },
     ],
   };
 }
