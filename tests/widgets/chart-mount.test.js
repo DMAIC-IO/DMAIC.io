@@ -27,15 +27,24 @@ let directiveRegistered = false;
 const flush = () => new Promise((r) => setTimeout(r, 0));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-function fakeManager({ delay = 0, fonts = { titleSize: 15 }, real = false } = {}) {
+/**
+ * @param {{ delay?: number, hold?: boolean, fonts?: object, real?: boolean }} [opts]
+ * `hold`: create resolves only on `arrive()`, so a test decides when the chart
+ * arrives instead of racing a timer against its own awaits.
+ */
+function fakeManager({ delay = 0, hold = false, fonts = { titleSize: 15 }, real = false } = {}) {
   const log = { created: [], updated: [], destroyed: 0 };
+  const held = [];
   return {
     log,
+    /** Resolve every held create. */
+    arrive() { held.splice(0).forEach((r) => r()); },
     create(el, type, config) {
       const chart = real
         ? new HistogramChart(el, { ...fonts, ...config }, { i18n, language: 'de', theme: 'light' })
         : { type, config: { ...fonts, ...config }, el, refreshes: 0, refreshEditor() { this.refreshes++; } };
       log.created.push(chart);
+      if (hold) return new Promise((r) => { held.push(() => r(chart)); });
       return new Promise((r) => setTimeout(() => r(chart), delay));
     },
     update(chart, patch) { Object.assign(chart.config, patch); log.updated.push(patch); },
@@ -175,12 +184,18 @@ suite('Diagramm-Widgets (chart-mount)', () => {
   });
 
   test('Änderung vor dem Eintreffen des Diagramms wird ohne Editor-Neuaufbau nachgeführt', async () => {
-    const cm = fakeManager({ delay: 20 });
+    // The chart arrives only when the test says so: a timer delay raced the
+    // awaits in host() and lost on a loaded machine (the change then hit an
+    // arrived chart and rebuilt its editor).
+    const cm = fakeManager({ hold: true });
     const { root, data } = await host(HIST, { cm });
     data.n = 2;
     await flush();
-    await wait(60);
+    assertEqual(cm.log.created.length, 1);
+    cm.arrive();
+    await flush();
     const chart = cm.log.created[0];
+    assertDeepEqual(chart.config.data, [2]);
     assertEqual(chart.refreshes, 0);
     root.remove();
   });
