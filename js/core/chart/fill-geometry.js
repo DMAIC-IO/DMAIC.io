@@ -10,14 +10,15 @@
 /** @typedef {Point[]} Segment  connected points, x ascending or descending */
 
 /**
- * The series an area refers to: by `key` (name in the module configuration,
- * stable when the user renames the series), else by `name`.
+ * The series an area refers to. The reference is the series `key` (stable when
+ * the user renames the series); fills stored before keys hold the series name,
+ * so a reference that matches no key falls back to the name.
  * @param {any[]} series
- * @param {string|undefined} key
+ * @param {string|undefined} ref
  * @returns {any|undefined}
  */
-export function findSeries(series, key) {
-  return series.find((s) => (s.key ?? s.name) === key);
+export function findSeries(series, ref) {
+  return series.find((s) => (s.key ?? s.name) === ref) ?? series.find((s) => s.name === ref);
 }
 
 /**

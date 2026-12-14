@@ -86,6 +86,17 @@ suite('Scatter type — filled areas in the editor', () => {
     });
   });
 
+  test('a stored name reference selects the series it resolves to and is replaced on change', () => {
+    withEditor({ fills: [fill({ series: 'Neu', to: 'series', toSeries: 'B' })] }, (m) => {
+      assertEqual(m.ctl('fillSeries').value, 'A');
+      assertEqual(m.fills()[0].series, 'Neu', 'nothing is written on render');
+      m.change('fillZone', 'above');
+      assertEqual(m.fills()[0].series, 'Neu', 'an unrelated change keeps the reference');
+      m.change('fillSeries', 'A');
+      assertEqual(m.fills()[0].series, 'A');
+    });
+  });
+
   test('renaming a series renames it in the edge selects', () => {
     withEditor({ fills: [fill({ series: 'B' })] }, (m) => {
       const name = m.chart._editorInner.querySelector('.dmike-chart-ed-series-header input');
