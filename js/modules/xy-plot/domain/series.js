@@ -14,6 +14,17 @@ export { sourceColumns };
 const isNum = (v) => typeof v === 'number' && !Number.isNaN(v);
 
 /**
+ * Stable key of a series: the row id, with a group split `id|level`; none
+ * without a row id (old projects). Never from a name.
+ * @param {unknown} id @param {unknown} level @param {boolean} grouped
+ * @returns {string|undefined}
+ */
+const seriesKey = (id, level, grouped) => {
+  if (typeof id !== 'string' || id === '') return undefined;
+  return grouped ? `${id}|${String(level)}` : id;
+};
+
+/**
  * Eine Reihe mit Darstellung.
  * @param {number} idx
  * @param {string} name
@@ -79,17 +90,19 @@ function uniqueNames(items) {
 /**
  * Reihen je Datensatz (mit Gruppenspalte eine je Stufe, mindestens zwei Punkte)
  * mit eindeutigen Namen, dann die Einstellungen alter Stände je Index.
+ * A row with an `id` keys its series (`key` = id, with a group column `id|level`),
+ * so editor settings, legend place and fills follow the row across renames.
  * Unvollständige Datensätze entfallen. Zu kurze Reihen und Stufen stehen mit
  * Namen in `omitted`, Spalten ohne eine einzige Stufe in `noLevels`; die
  * übrigen bleiben. Ohne Gruppenspalte behält eine zu kurze Reihe ihren Index:
  * daran hängen Farbe und alte Einstellungen. Je Punkt wird die Quellzeile
  * mitgeführt: daran hängen die Fehlerbalken der Reihe (`errorBars`).
- * @param {{ datasets: { x: object|null, y: object|null, group: object|null, size: object|null, errorBars?: any }[], showMarkers: boolean, showLines: boolean, legacySeries: readonly (object|undefined)[] }} model
+ * @param {{ datasets: { id?: string, x: object|null, y: object|null, group: object|null, size: object|null, errorBars?: any }[], showMarkers: boolean, showLines: boolean, legacySeries: readonly (object|undefined)[] }} model
  * @param {Read} read
  * @returns {{ series: Record<string, any>[], xRef: object|null, omitted: string[], noLevels: string[] }}
  */
 export function buildSeries(model, read) {
-  /** @type {{ name: string, xName: string, x: number[], y: number[], bubble: { sizes: number[], rawSizes: number[], label: string }|null, errorBars: object|null }[]} */
+  /** @type {{ key: string|undefined, name: string, xName: string, x: number[], y: number[], bubble: { sizes: number[], rawSizes: number[], label: string }|null, errorBars: object|null }[]} */
   const items = [];
   let xRef = null;
   /** @type {string[]} */
@@ -149,7 +162,7 @@ export function buildSeries(model, read) {
         if (gVals) continue;
       }
       items.push({
-        name, xName, x: b.x, y: b.y, bubble: b.sizes ? buildBubble(b.sizes, sName) : null,
+        key: seriesKey(ds.id, b.level, !!gVals), name, xName, x: b.x, y: b.y, bubble: b.sizes ? buildBubble(b.sizes, sName) : null,
         errorBars: buildErrorBars(ds.errorBars, b.rows, read),
       });
       if (!xRef && b.x.length >= 2) xRef = ds.x;
@@ -157,6 +170,7 @@ export function buildSeries(model, read) {
   }
   const names = uniqueNames(items);
   const series = items.map((it, idx) => ({
+    ...(it.key !== undefined && { key: it.key }),
     ...makeSeries(idx, names[idx], it.x, it.y, it.bubble, model, it.errorBars),
     ...(model.legacySeries[idx] ?? {}),
   })).filter((s) => s.x.length >= 2);

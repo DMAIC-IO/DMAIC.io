@@ -78,7 +78,7 @@ export default createModule({
           yLabel: '',
           editConnectLine: true,
           editFills: true,
-          // The series keep their own `key` from buildSeries (none yet): a key never comes
+          // The series keep their own `key` from buildSeries (the row id): a key never comes
           // from a name, so editor settings, visibleSeries and stats match the same rows.
           series: series.map((/** @type {any} */ s) => ({ ...s })),
         };

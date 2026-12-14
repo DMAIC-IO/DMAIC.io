@@ -131,3 +131,35 @@ suite('xy-plot: Reihenbau', () => {
     assertEqual(typeof sourceColumns({}).values, 'function');
   });
 });
+
+suite('xy-plot: series keys from row ids', () => {
+  const keys = (r) => r.series.map((s) => s.key);
+  test('a row with an id keys its series with the id', () => {
+    const r = buildSeries(model([ds({ id: 'r1', x: ref('x'), y: ref('y') })]), read);
+    assertDeepEqual(keys(r), ['r1']);
+  });
+  test('a group split keys each level series with id|level', () => {
+    const r = buildSeries(model([ds({ id: 'r1', x: ref('gx'), y: ref('gy'), group: ref('g') })]), read);
+    assertDeepEqual(keys(r), ['r1|B', 'r1|A']);
+  });
+  test('the same columns in two rows give two keys', () => {
+    const r = buildSeries(model([ds({ id: 'r1', x: ref('x4'), y: ref('y4') }), ds({ id: 'r2', x: ref('x4'), y: ref('y4') })]), read);
+    assertDeepEqual(keys(r), ['r1', 'r2']);
+  });
+  test('a renamed level gets a new key, the other levels keep theirs', () => {
+    const before = buildSeries(model([ds({ id: 'r1', x: ref('gx'), y: ref('gy'), group: ref('g') })]), read);
+    const renamed = { ...read, values: (c) => (c.columnId === 'g' ? ['B', 'B', 'D', 'D', 'C'] : read.values(c)) };
+    const after = buildSeries(model([ds({ id: 'r1', x: ref('gx'), y: ref('gy'), group: ref('g') })]), renamed);
+    assertDeepEqual(keys(before), ['r1|B', 'r1|A']);
+    assertDeepEqual(keys(after), ['r1|B', 'r1|D']);
+  });
+  test('a renamed column keeps the key', () => {
+    const renamed = { ...read, name: () => 'Other' };
+    const r = buildSeries(model([ds({ id: 'r1', x: ref('x'), y: ref('y') })]), renamed);
+    assertDeepEqual([r.series[0].name, r.series[0].key], ['Other', 'r1']);
+  });
+  test('a row without an id gives no key', () => {
+    const r = buildSeries(model([ds({ x: ref('x'), y: ref('y') }), ds({ x: ref('gx'), y: ref('gy'), group: ref('g') })]), read);
+    assertDeepEqual(r.series.map((s) => 'key' in s), [false, false, false]);
+  });
+});
