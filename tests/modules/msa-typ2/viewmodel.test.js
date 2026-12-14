@@ -255,3 +255,34 @@ suite('MSA Typ 2 Viewmodel — Tabellenexport', () => {
     assertDeepEqual(d.rows[0].slice(1), [1, 1, 6, null, 50, 12.5, 8]);
   });
 });
+
+suite('MSA Typ 2 Viewmodel — role keys', () => {
+  test('per-operator series and groups are keyed by the operator level, computed ones by role', () => {
+    const h = host();
+    const r = resultOf(h.vm.analysis);
+    const bp = byPartChart(r, t);
+    assertDeepEqual(bp.series.map((s) => s.key), ['A', 'B', 'part-mean']);
+    assertDeepEqual(bp.moduleRefLines.map((l) => l.key), ['l:mean']);
+    const bo = byOperatorChart(r, t);
+    assertDeepEqual(bo.groups.map((g) => g.key), ['A', 'B']);
+    assertDeepEqual(bo.moduleRefLines.map((l) => l.key), ['l:mean']);
+    assertDeepEqual(interactionChart(r, t).series.map((s) => s.key), ['A', 'B']);
+    for (const c of [xbarChart(r), rChart(r)]) {
+      assertDeepEqual(c.series.map((s) => s.key), ['values']);
+      assertDeepEqual(c.moduleRefLines.map((l) => l.key), ['l:ucl', 'l:cl', 'l:lcl']);
+    }
+    h.release();
+  });
+
+  test('type 3: one value series; component groups by role', () => {
+    const h = host();
+    h.vm.model.operator = null;
+    const r = resultOf(h.vm.analysis);
+    assertDeepEqual(byPartChart(r, t).series.map((s) => s.key), ['values', 'part-mean']);
+    h.vm.model.lsl = 9;
+    h.vm.model.usl = 13;
+    const groups = componentsChart(resultOf(h.vm.analysis), t).groups;
+    assertDeepEqual(groups.map((g) => g.key), ['contribution', 'study-var', 'tolerance']);
+    h.release();
+  });
+});
