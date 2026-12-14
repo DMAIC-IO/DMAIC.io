@@ -164,4 +164,14 @@ suite('outlier-test: Übersicht, Tabelle, Diagrammwahl, Diagramm', () => {
     assertEqual(clean.showLegend, false);
     assertDeepEqual(clean.pointColors, ['var(--color-accent)']);
   });
+
+  test('chart groups carry the role keys inliers / outliers, whatever the method', async () => {
+    const t = await translator('en');
+    const a = analyze(LEGACY_VALUES, LEGACY_PARAMS);
+    for (const shown of ['grubbs', 'all']) {
+      assertDeepEqual(chartConfig(LEGACY_VALUES, a, shown, 'D', t).groups.map((g) => g.key), ['inliers', 'outliers'], shown);
+    }
+    const clean = chartConfig([1, 2, 3, 4, 5], analyze([1, 2, 3, 4, 5], DEFAULTS), 'all', 'x', t);
+    assertDeepEqual(clean.groups.map((g) => g.key), ['inliers']);
+  });
 });

@@ -30,7 +30,7 @@ const NAME_MAX = 14;
 /**
  * Konfiguration des Widgets `trend-chart`.
  * @typedef {object} TrendConfig
- * @property {Array<{ sid: string, name: string, color: string, points: Array<{ x: number, y: number }> }>} series
+ * @property {Array<{ sid: string, key: string, name: string, color: string, points: Array<{ x: number, y: number }> }>} series
  * @property {Array<{ date: string, name: string }>} xLabels
  * @property {number} xCount
  * @property {{ padT: number, padR: number, padB: number, padL: number }} layout
@@ -72,7 +72,8 @@ export function trendConfig(states, { lang }) {
       if (y !== null) points.push({ x, y });
     });
     if (points.length) {
-      series.push({ sid, name: name || sid, color: `var(--ishikawa-line-${(series.length % LINE_COUNT) + 1})`, points });
+      // `key`: the stable cause id; editor settings of the series are stored under it.
+      series.push({ sid, key: sid, name: name || sid, color: `var(--ishikawa-line-${(series.length % LINE_COUNT) + 1})`, points });
     }
   }
   if (!series.length) return null;

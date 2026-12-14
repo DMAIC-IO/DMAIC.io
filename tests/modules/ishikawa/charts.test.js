@@ -11,6 +11,7 @@ import trendWidget from '../../../js/widgets/trend-chart/schema.js';
 import ganttWidget from '../../../js/widgets/gantt-chart/schema.js';
 import costWidget from '../../../js/widgets/cumulative-cost-chart/schema.js';
 import { checkValue } from '../../../js/core/model.js';
+import { applyEdits } from '../../../js/core/chart-edits.js';
 
 const EXPERTS = [{ id: 1 }, { id: 2 }];
 
@@ -42,6 +43,18 @@ suite('ishikawa charts: trendConfig', () => {
     const cfg = trendConfig([s1, s2], { lang: 'de' });
     assertDeepEqual(cfg.series.map((s) => s.sid), ['a', 'b']);
     assertEqual(cfg.xCount, 2);
+  });
+
+  test('every series carries its stableId as key, so a stored colour follows a renamed cause', () => {
+    const at = (name) => [
+      state('S1', '2020-01-01', [{ stableId: 'a', name, ratings: { 1: 4 } }, { stableId: 'b', name: 'B', ratings: { 1: 2 } }]),
+      state('S2', '2020-01-02', [{ stableId: 'a', name, ratings: { 1: 8 } }, { stableId: 'b', name: 'B', ratings: { 1: 5 } }]),
+    ];
+    const before = trendConfig(at('Hyp A'), { lang: 'de' });
+    assertDeepEqual(before.series.map((s) => s.key), ['a', 'b']);
+    const edits = { series: [{ key: 'a', name: 'Hyp A', color: '#123456' }] };
+    const after = applyEdits(trendConfig(at('Renamed'), { lang: 'de' }), edits, trendWidget.editable, new Set());
+    assertDeepEqual(after.series.map((s) => s.color), ['#123456', before.series[1].color]);
   });
 
   test('Punkte: x = Index des Stands, y = Score', () => {
