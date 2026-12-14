@@ -54,9 +54,14 @@ suite('kano-chart — kanoScatterConfig', () => {
   test('two dashed reference lines at 0.5', () => {
     const { moduleRefLines } = kanoScatterConfig([], { importance: false, sizeLabel: '' });
     assertDeepEqual(moduleRefLines, [
-      { dir: 'h', value: 0.5, dash: 'dash', width: 1, color: 'var(--color-text-tertiary)' },
-      { dir: 'v', value: 0.5, dash: 'dash', width: 1, color: 'var(--color-text-tertiary)' },
+      { key: 'l:kano-h', dir: 'h', value: 0.5, dash: 'dash', width: 1, color: 'var(--color-text-tertiary)' },
+      { key: 'l:kano-v', dir: 'v', value: 0.5, dash: 'dash', width: 1, color: 'var(--color-text-tertiary)' },
     ]);
+  });
+
+  test('each series is keyed by its requirement id, not by its label', () => {
+    const rows = [{ ...row('Same', 0.8, -0.2), itemId: 'i1' }, { ...row('Same', 0.1, -0.9), itemId: 'i2' }];
+    assertDeepEqual(kanoScatterConfig(rows, { importance: false, sizeLabel: 'W' }).series.map((s) => s.key), ['i1', 'i2']);
   });
 });
 

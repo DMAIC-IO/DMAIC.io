@@ -22,7 +22,8 @@ export function bubbleSizes(rows) {
 /**
  * Series and reference lines of the Better/Worse diagram. One series per item
  * (not one series with many points): the scatter type uses the series name as
- * tooltip head. Rows without cs or ds are left out.
+ * tooltip head. Rows without cs or ds are left out. Series are keyed by the
+ * item id, the two reference lines by role (`l:kano-h`, `l:kano-v`).
  * @param {object[]} rows - rows of evaluate()
  * @param {{importance: boolean, sizeLabel: string}} opts
  * @returns {{series: object[], moduleRefLines: object[]}}
@@ -31,7 +32,10 @@ export function kanoScatterConfig(rows, { importance, sizeLabel }) {
   const plotted = (rows || []).filter((r) => r.cs !== null && r.ds !== null);
   const sizes = importance ? bubbleSizes(plotted) : null;
   const series = plotted.map((r, i) => {
+    /** @type {Record<string, any>} */
     const s = {
+      // Keyed by the requirement id, so a renamed requirement keeps its chart settings.
+      ...(r.itemId != null && { key: r.itemId }),
       name: r.label,
       color: 'var(--color-chart-1)',
       symbol: 'circle',
@@ -52,8 +56,8 @@ export function kanoScatterConfig(rows, { importance, sizeLabel }) {
   return {
     series,
     moduleRefLines: [
-      { dir: 'h', value: 0.5, dash: 'dash', width: 1, color: 'var(--color-text-tertiary)' },
-      { dir: 'v', value: 0.5, dash: 'dash', width: 1, color: 'var(--color-text-tertiary)' },
+      { key: 'l:kano-h', dir: 'h', value: 0.5, dash: 'dash', width: 1, color: 'var(--color-text-tertiary)' },
+      { key: 'l:kano-v', dir: 'v', value: 0.5, dash: 'dash', width: 1, color: 'var(--color-text-tertiary)' },
     ],
   };
 }
