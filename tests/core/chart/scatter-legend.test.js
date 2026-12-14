@@ -42,4 +42,20 @@ suite('ScatterChart — legend entries of series', () => {
     const texts = draw({ series }, (_c, host) => legendTexts(host));
     assertTrue(texts.length === 1, `one entry expected, got ${JSON.stringify(texts)}`);
   });
+
+  test('a keyed series gives the legend key s:<key>, an unkeyed one keeps its label key', () => {
+    const series = [
+      { key: 'r1', name: 'Data', x: [0, 10], y: [1, 2] },
+      { name: 'Other', x: [0, 10], y: [0, 3] },
+    ];
+    const entries = draw({ series }, (c) => c._legendEntries().map((e) => [e.label, e.key]));
+    assertDeepEqual(entries, [['Data', 's:r1'], ['Other', 's:Other']]);
+  });
+
+  test('a hidden keyed entry stays hidden after a rename of its series', () => {
+    const hiddenOf = (name) => draw({ series: [{ key: 'r1', name, x: [0, 10], y: [1, 2] }], legendHidden: ['s:r1'] },
+      (_c, host) => legendTexts(host));
+    assertDeepEqual(hiddenOf('Data'), []);
+    assertDeepEqual(hiddenOf('Renamed'), []);
+  });
 });

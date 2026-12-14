@@ -350,8 +350,13 @@ export default class ProbabilityPlot extends ChartBase {
         stroke: s.markerStroke || this.config.markerStroke || 'var(--color-text-primary)',
         strokeWidth: s.markerStrokeWidth ?? this.config.markerStrokeWidth ?? 1,
         label: s.name || `Series ${i + 1}`,
+        // A series with a module key keeps its legend place and eye across renames, so does its fit line.
+        ...(s.key != null && { key: `s:${s.key}` }),
       });
-      items.push({ type: 'line', color: lineColor, label: `${s.name || `Series ${i + 1}`} ${this._fitSuffix()}`, dash: '6,3' });
+      items.push({
+        type: 'line', color: lineColor, label: `${s.name || `Series ${i + 1}`} ${this._fitSuffix()}`, dash: '6,3',
+        ...(s.key != null && { key: `s:${s.key}:fit` }),
+      });
     }
     return items;
   }

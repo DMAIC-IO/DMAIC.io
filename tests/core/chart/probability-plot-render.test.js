@@ -74,3 +74,19 @@ suite('Probability plot — legend and editor colours match the drawn series', (
     host.remove();
   });
 });
+
+suite('Probability plot — legend keys', () => {
+  test('a keyed series gives s:<key>, its fit line s:<key>:fit; an unkeyed one stays label-keyed', () => {
+    const host = document.createElement('div');
+    host.style.width = '900px';
+    host.style.height = '480px';
+    document.body.appendChild(host);
+    const series = [{ key: 'r1', name: 'C', values: DATA }, { name: 'D', values: DATA.map((v) => v + 1) }];
+    const chart = new ProbabilityPlot(host, { series }, { language: 'en' });
+    chart.render();
+    const items = chart._getLegendItems().map((it) => [it.type, it.key]);
+    assertEqual(JSON.stringify(items), JSON.stringify([['marker', 's:r1'], ['line', 's:r1:fit'], ['marker', undefined], ['line', undefined]]));
+    chart.destroy();
+    host.remove();
+  });
+});

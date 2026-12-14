@@ -580,7 +580,9 @@ export default class ScatterChart extends ChartBase {
         stroke: s.stroke || 'var(--color-text-primary)',
         strokeWidth: s.strokeWidth !== undefined ? s.strokeWidth : 1.5,
         symbol: s.symbol || 'circle',
-        label: s.name || 'Series'
+        label: s.name || 'Series',
+        // A series with a module key keeps its legend place and eye across renames.
+        ...(s.key != null && { key: `s:${s.key}` }),
       });
     });
     this._drawnFills().filter(({ fill }) => fill.label).forEach(({ fill }) => {

@@ -683,10 +683,12 @@ export default class HistogramChart extends ChartBase {
     const curves = [];
     this.config.series.forEach((s, si) => {
       if (s.visible === false) return;
-      items.push({ type: 'rect', color: s.fillColor, label: s.name, patternId: s.pattern ? `hist-pat-${this._uid}-${si}` : null });
+      // A series with a module key keeps its legend place and eye across renames, so does its curve.
+      const keyed = s.key != null;
+      items.push({ type: 'rect', color: s.fillColor, label: s.name, patternId: s.pattern ? `hist-pat-${this._uid}-${si}` : null, ...(keyed && { key: `s:${s.key}` }) });
       const { n, sd } = seriesMoments(s.values);
       if (s.showNormalCurve !== false && n >= 2 && sd > 0) {
-        curves.push({ type: 'line', color: s.borderColor, width: 2, label: `${s.name} · ${this._th('normal')}` });
+        curves.push({ type: 'line', color: s.borderColor, width: 2, label: `${s.name} · ${this._th('normal')}`, ...(keyed && { key: `s:${s.key}:normal` }) });
       }
     });
     if (this._paretoSeriesIndex() >= 0) {

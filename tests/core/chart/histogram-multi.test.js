@@ -187,6 +187,14 @@ suite('Histogram type — series path: legend, descriptors, tooltip', () => {
     assertEqual(items.filter(i => i.type === 'line').length, 1);
     unmount(m);
   });
+  test('legend: a keyed series gives s:<key>, its normal curve s:<key>:normal; unkeyed stay label-keyed', () => {
+    const m = mount({ series: [s('A', A, { key: 'r1' }), s('B', B)], binWidth: 1 });
+    const items = m.chart._getLegendItems().map((i) => [i.type, i.label, i.key]);
+    assertEqual(JSON.stringify(items.filter(([t]) => t === 'rect')), JSON.stringify([['rect', 'A', 's:r1'], ['rect', 'B', undefined]]));
+    const lines = items.filter(([t]) => t === 'line');
+    assertEqual(JSON.stringify(lines.map(([, , k]) => k)), JSON.stringify(['s:r1:normal', undefined]));
+    unmount(m);
+  });
   test('descriptors edit the series objects in config.series', () => {
     const m = mount({ series: [s('A', A), s('B', B)], binWidth: 1 });
     const d = m.chart._getSeriesDescriptors();

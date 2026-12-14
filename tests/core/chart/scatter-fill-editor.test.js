@@ -177,7 +177,8 @@ suite('Scatter type — filled areas in the editor', () => {
       const name = m.section().querySelector('.dmike-chart-ed-ref-item input[type="text"]');
       name.value = 'New';
       name.dispatchEvent(new Event('change'));
-      assertDeepEqual(m.chart.config.legendOrder, ['f:New', 's:Neu', 's:B', 's:C']);
+      // The series keyed 'A' (shown as 'Neu') moves from its old label key to its own key on the same edit.
+      assertDeepEqual(m.chart.config.legendOrder, ['f:New', 's:A', 's:B', 's:C']);
       assertDeepEqual(m.chart.config.legendHidden, ['f:New']);
       const entry = m.chart._legendEntries().find((e) => e.label === 'New');
       assertEqual(entry.keyed, undefined, 'a fill is not keyed by its label');
