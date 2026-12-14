@@ -778,7 +778,12 @@ export default class ScatterChart extends ChartBase {
     return series.map((s, i) => ({
       index: i,
       getName: () => s.name || `Series ${i + 1}`,
-      setName: (v) => { s.name = v; this._refreshFillSection?.(); },
+      setName: (v) => {
+        // The first rename keeps the module name for areas that refer to it by name (see findSeries).
+        if (s.sourceName === undefined && s.name) s.sourceName = s.name;
+        s.name = v;
+        this._refreshFillSection?.();
+      },
       getColor: () => s.color || chartColors[i % chartColors.length],
       setColor: (c) => { s.color = c; },
       isVisible: () => s.visible !== false,

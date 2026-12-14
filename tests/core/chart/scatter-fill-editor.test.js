@@ -172,6 +172,16 @@ suite('Scatter type — filled areas in the editor', () => {
     });
   });
 
+  test('a name-referenced area stays drawn when its series is renamed in the editor', () => {
+    withEditor({ fills: [fill({ series: 'B' })] }, (m) => {
+      m.chart._getSeriesDescriptors()[1].setName('Bee');
+      m.chart.render();
+      assertEqual(m.chart.config.series[1].sourceName, 'B');
+      assertTrue(m.chart._svg.querySelectorAll('.chart-fill').length > 0, 'area drawn');
+      assertEqual(m.fills()[0].series, 'B', 'nothing written on render');
+    });
+  });
+
   test('renaming a fill in the editor keeps its legend place and its eye', () => {
     withEditor({ fills: [fill({ label: 'Old' })], legendOrder: ['f:Old', 's:Neu', 's:B', 's:C'], legendHidden: ['f:Old'] }, (m) => {
       const name = m.section().querySelector('.dmike-chart-ed-ref-item input[type="text"]');

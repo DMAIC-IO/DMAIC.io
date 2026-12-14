@@ -109,6 +109,13 @@ suite('Editor-Einstellungen', () => {
     assertDeepEqual(cfg.series[0].name, 'A');
   });
 
+  test('applyEdits: an item renamed through label keeps its config name as sourceName, others get none', () => {
+    const cfg = { series: [{ name: 'A' }, { name: 'B' }] };
+    const out = applyEdits(cfg, { series: [{ name: 'A', label: 'Mein A' }, { name: 'B', fillColor: 'red' }] }, editable, new Set());
+    assertDeepEqual(out.series.map((s) => [s.name, s.sourceName]), [['Mein A', 'A'], ['B', undefined]]);
+    assertDeepEqual('sourceName' in out.series[1], false);
+  });
+
   test('pickShown: nur bearbeitbare Schlüssel und die Reihen', () => {
     assertDeepEqual(pickShown({ title: 'T', values: [1], series: [{ name: 'A', fillColor: 'r', values: [1] }] }, editable),
       { title: 'T', series: [{ name: 'A', fillColor: 'r' }] });

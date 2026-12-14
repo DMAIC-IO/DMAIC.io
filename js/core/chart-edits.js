@@ -39,6 +39,8 @@ export function ownedKeys(config) {
 
 /**
  * Gespeicherte Einstellungen über die Konfiguration des Moduls legen.
+ * An item renamed through `label` keeps its module name in `sourceName` (not
+ * shown, not stored), so a filled area stored with that name still finds it.
  * @param {Record<string, any>} config Konfiguration des Moduls
  * @param {Record<string, any>} edits gespeicherte Einstellungen
  * @param {{ base: readonly string[], series: readonly string[], items?: string }} editable
@@ -58,7 +60,11 @@ export function applyEdits(config, edits, editable, owned) {
       const merged = { ...s };
       if (!e) return merged;
       for (const k of editable.series) if (e[k] !== undefined) merged[k] = clone(e[k]);
-      if (typeof e.label === 'string' && e.label !== '') merged.name = e.label;
+      if (typeof e.label === 'string' && e.label !== '') {
+        // Not shown: the module name stays reachable for references stored by name (filled areas).
+        if (merged.sourceName === undefined) merged.sourceName = s.name;
+        merged.name = e.label;
+      }
       return merged;
     });
   }
