@@ -4,7 +4,9 @@
 import { suite, test, assertDeepEqual } from '../../test-utils.js';
 import { matchStoredKeys } from '../../../js/core/chart/legend-keys.js';
 
-const e = (key, legacyKey) => (legacyKey ? { key, legacyKey } : { key });
+const e = (key, ...legacyKeys) => (legacyKeys.length ? { key, legacyKeys } : { key });
+/** An entry with a module-given key. */
+const k = (key, ...legacyKeys) => ({ key, keyed: true, legacyKeys });
 
 suite('legend keys — matchStoredKeys', () => {
   test('an entry whose key is stored keeps it', () => {
@@ -58,5 +60,36 @@ suite('legend keys — matchStoredKeys', () => {
   test('keys without a kind prefix are never taken over', () => {
     const got = matchStoredKeys([e('custom2')], ['custom1'], []);
     assertDeepEqual(got, ['custom2']);
+  });
+
+  test('a keyed entry matches its own key', () => {
+    const got = matchStoredKeys([k('s:r1', 's:A'), e('s:B')], ['s:B', 's:r1', 's:A'], []);
+    assertDeepEqual(got, ['s:r1', 's:B']);
+  });
+
+  test('a keyed entry matches its label key from an old project', () => {
+    const got = matchStoredKeys([k('s:r1', 's:A'), e('s:B')], ['s:B', 's:A'], ['s:A']);
+    assertDeepEqual(got, ['s:A', 's:B']);
+  });
+
+  test('a keyed entry takes the first of its legacy keys that is stored', () => {
+    const got = matchStoredKeys([k('l:ucl', 'l:Y=', 'l:Y=3')], ['l:Y=3', 'l:Y='], []);
+    assertDeepEqual(got, ['l:Y=']);
+    assertDeepEqual(matchStoredKeys([k('l:ucl', 'l:Y=', 'l:Y=3')], ['l:Y=3'], []), ['l:Y=3']);
+  });
+
+  test('a keyed entry is not handed the one stale stored key of its kind', () => {
+    const got = matchStoredKeys([k('s:r2', 's:New'), e('s:B')], ['s:Gone', 's:B'], []);
+    assertDeepEqual(got, ['s:r2', 's:B']);
+  });
+
+  test('entries without a module key keep the takeover next to a keyed one', () => {
+    const got = matchStoredKeys([k('s:r1', 's:A'), e('s:X'), e('s:B')], ['s:r1', 's:Old', 's:B'], []);
+    assertDeepEqual(got, ['s:r1', 's:Old', 's:B']);
+  });
+
+  test('a legacy key that is another entry\'s own key is not taken', () => {
+    const got = matchStoredKeys([k('s:r1', 's:B'), e('s:B')], ['s:B'], []);
+    assertDeepEqual(got, ['s:r1', 's:B']);
   });
 });

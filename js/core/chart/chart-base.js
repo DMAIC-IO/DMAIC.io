@@ -24,7 +24,7 @@ import { icon } from '../icon.js';
 import { h } from '../dom.js';
 import { debounce } from '../debounce.js';
 import { rgbLuminance } from './color-schemes.js';
-import { matchStoredKeys } from './legend-keys.js';
+import { kindOf, matchStoredKeys } from './legend-keys.js';
 
 /** Font families embedded in SVG for export fidelity */
 export const FONT_MAIN = "'Segoe UI', 'Helvetica Neue', Arial, sans-serif";
@@ -2217,36 +2217,51 @@ export default class ChartBase {
    * `config.legendOrder` (list of entry keys). Entries the order does not
    * name follow at the end in their default order.
    *
-   * Keys: an item's own `key`, else `s:<label>`; `l:<label>` for reference
-   * lines (`l:Y=` / `l:X=` when unlabelled, so the key does not depend on a
-   * recalculated value), `a:<label>` for reference areas (`a:` alone when
-   * unlabelled, so the key does not depend on the UI language). Repeated keys
-   * get a `#n` suffix. An unlabelled line also answers to the key older
-   * versions stored (`l:Y=<value>`, `legacyKey`).
+   * Keys: a module-given `key` on an item, line or area (a stable series key
+   * with its kind prefix, e.g. `s:r1`, `l:ucl`, `a:zone`; such an entry is
+   * marked `keyed`), else the label key: `s:<label>` for items, `l:<label>`
+   * for reference lines (`l:Y=` / `l:X=` when unlabelled, so the key does not
+   * depend on a recalculated value), `a:<label>` for reference areas (`a:`
+   * alone when unlabelled, so the key does not depend on the UI language).
+   * Repeated keys get a `#n` suffix. `legacyKeys` lists the other forms the
+   * entry answers to: the label key (a keyed item uses its key's kind) and,
+   * for an unlabelled line, the key older versions stored (`l:Y=<value>`).
    *
    * `storedKey` is the key the entry is looked up under in `legendOrder` and
-   * `legendHidden`: its own, or the stored key it took over after a change
-   * outside the editor (see legend-keys.js).
+   * `legendHidden`: its own, a legacy key, or the stored key it took over
+   * after a change outside the editor (see legend-keys.js).
    * @protected
    * @returns {Array<Object>} legend items, each with a `key`, a `storedKey`
-   *   and its `source` (the line or area, else position and number of the items)
+   *   and its `source` (its key when keyed, else the line or area, else
+   *   position and number of the items)
    */
   _legendEntries() {
-    const entries = this._getLegendItems().map((it, i, all) => ({ ...it, key: it.key ?? `s:${it.label}`, source: `${i}/${all.length}` }));
-    /** Key as older versions built it; differs only for unlabelled lines. */
-    const legacy = entries.map((e) => e.key);
+    /** Label keys (today's key without a module key) and value keys (older versions' key of an unlabelled line). */
+    const labelKeys = [];
+    const valueKeys = [];
+    const entries = this._getLegendItems().map((it, i, all) => {
+      const keyed = it.key != null;
+      const labelKey = `${keyed && it.key.includes(':') ? kindOf(it.key) : 's:'}${it.label}`;
+      labelKeys.push(labelKey);
+      valueKeys.push(labelKey);
+      return { ...it, key: keyed ? it.key : labelKey, ...(keyed && { keyed: true }), source: `${i}/${all.length}` };
+    });
     this._allRefLines().forEach((l) => {
       const label = l.label || (l.dir === 'h' ? 'Y=' : 'X=') + l.value;
+      const labelKey = l.label ? `l:${label}` : `l:${l.dir === 'h' ? 'Y=' : 'X='}`;
+      labelKeys.push(labelKey);
+      valueKeys.push(`l:${label}`);
       entries.push({
         type: 'line', color: resolveColor(l.color), dash: l.dash, width: l.width,
-        label, key: l.label ? `l:${label}` : `l:${l.dir === 'h' ? 'Y=' : 'X='}`, source: l,
+        label, key: l.key ?? labelKey, ...(l.key != null && { keyed: true }), source: l,
       });
-      legacy.push(`l:${label}`);
     });
     this._allRefAreas().forEach((a) => {
       const label = a.label || this._refAreaDefaultLabel();
-      entries.push({ type: 'rect', color: resolveColor(a.color), label, key: `a:${a.label || ''}`, source: a });
-      legacy.push(`a:${a.label || ''}`);
+      const labelKey = `a:${a.label || ''}`;
+      labelKeys.push(labelKey);
+      valueKeys.push(labelKey);
+      entries.push({ type: 'rect', color: resolveColor(a.color), label, key: a.key ?? labelKey, ...(a.key != null && { keyed: true }), source: a });
     });
     const suffix = (keys) => {
       const seen = new Map();
@@ -2257,10 +2272,14 @@ export default class ChartBase {
       });
     };
     const keys = suffix(entries.map((e) => e.key));
-    const oldKeys = suffix(legacy);
+    const byLabel = suffix(labelKeys);
+    const byValue = suffix(valueKeys);
     entries.forEach((e, i) => {
       e.key = keys[i];
-      if (oldKeys[i] !== keys[i]) e.legacyKey = oldKeys[i];
+      // A keyed entry is the same entry across renames and reorders: its key identifies it.
+      if (e.keyed) e.source = e.key;
+      const legacy = [...new Set([byLabel[i], byValue[i]])].filter((k) => k !== keys[i]);
+      if (legacy.length) e.legacyKeys = legacy;
     });
     const order = Array.isArray(this.config.legendOrder) ? this.config.legendOrder : [];
     const hidden = Array.isArray(this.config.legendHidden) ? this.config.legendHidden : [];
@@ -2278,9 +2297,11 @@ export default class ChartBase {
   }
 
   /**
-   * The keys come from the labels: after an edit that gives an entry another
-   * key (renamed, other value, an equal label deleted), `legendOrder` and
-   * `legendHidden` get the new one. Compares with the last render.
+   * Keys without a module key come from the labels: after an edit that gives
+   * an entry another key (renamed, other value, an equal label deleted),
+   * `legendOrder` and `legendHidden` get the new one. A keyed entry still
+   * stored under an old label key gets its module key. Compares with the
+   * last render (entries by `source`, the key for keyed ones).
    * @private
    */
   _followLegendKeys() {

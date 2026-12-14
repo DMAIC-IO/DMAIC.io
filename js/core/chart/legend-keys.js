@@ -2,15 +2,19 @@
  * D.Mike — Legend keys: which stored key in `legendOrder`/`legendHidden`
  * stands for which current legend entry. Pure, no DOM.
  *
- * Keys come from labels, so a series renamed outside the chart editor (a
- * renamed column) carries a key nothing is stored under. Read-time rule:
- * an entry matches its own key, else its `legacyKey` (the form an older
- * version wrote). Then, per kind (the key's prefix up to the first ':'),
- * when exactly one key of `legendOrder` matches no entry and exactly one
- * entry matched no stored key, the entry takes that stored key over.
- * Anything else is ambiguous and stays as it is. A key stored only in
- * `legendHidden` is no evidence: it may as well belong to a deleted entry.
- * Nothing is written; the next legend edit in the editor stores current keys.
+ * An entry with a module-given key (`keyed`, a stable series key) keeps its
+ * key across renames. An entry without one has a key built from its label, so
+ * a series renamed outside the chart editor (a renamed column) carries a key
+ * nothing is stored under. Read-time rule: an entry matches its own key, else
+ * the first of its `legacyKeys` (the forms older versions wrote) that is
+ * stored and is neither another entry's own key nor already claimed. Then,
+ * per kind (the key's prefix up to the first ':'), when exactly one key of
+ * `legendOrder` matches no entry and exactly one entry without a module key
+ * matched no stored key, that entry takes the stored key over. Keyed entries
+ * never take a key over. Anything else is ambiguous and stays as it is. A key
+ * stored only in `legendHidden` is no evidence: it may as well belong to a
+ * deleted entry. Nothing is written; the next legend edit in the editor
+ * stores current keys.
  */
 
 /**
@@ -20,14 +24,15 @@
  * @param {string} key
  * @returns {string}
  */
-function kindOf(key) {
+export function kindOf(key) {
   const i = key.indexOf(':');
   return i >= 0 ? key.slice(0, i + 1) : key;
 }
 
 /**
  * The stored key each legend entry stands for, in entry order.
- * @param {Array<{key: string, legacyKey?: string}>} entries - current legend entries
+ * @param {Array<{key: string, keyed?: boolean, legacyKeys?: string[]}>} entries -
+ *   current legend entries; `keyed` marks a module-given key (no takeover)
  * @param {string[]} order - `config.legendOrder`
  * @param {string[]} hidden - `config.legendHidden`
  * @returns {string[]} per entry the key to look up in `order`/`hidden`
@@ -35,13 +40,16 @@ function kindOf(key) {
  */
 export function matchStoredKeys(entries, order, hidden) {
   const stored = new Set([...order, ...hidden]);
+  const own = new Set(entries.map((e) => e.key));
+  const claimed = new Set(entries.map((e) => e.key).filter((k) => stored.has(k)));
   /** @type {(string|null)[]} */
   const out = entries.map((e) => {
     if (stored.has(e.key)) return e.key;
-    if (e.legacyKey && stored.has(e.legacyKey)) return e.legacyKey;
-    return null;
+    const legacy = (e.legacyKeys || []).find((k) => stored.has(k) && !own.has(k) && !claimed.has(k));
+    if (legacy === undefined) return null;
+    claimed.add(legacy);
+    return legacy;
   });
-  const claimed = new Set(out.filter((k) => k !== null));
   /** @type {Map<string, {stale: Set<string>, open: number[]}>} */
   const kinds = new Map();
   const kind = (k) => {
@@ -49,7 +57,7 @@ export function matchStoredKeys(entries, order, hidden) {
     return /** @type {{stale: Set<string>, open: number[]}} */ (kinds.get(k));
   };
   order.forEach((k) => { if (!claimed.has(k)) kind(kindOf(k)).stale.add(k); });
-  out.forEach((k, i) => { if (k === null) kind(kindOf(entries[i].key)).open.push(i); });
+  out.forEach((k, i) => { if (k === null && !entries[i].keyed) kind(kindOf(entries[i].key)).open.push(i); });
   for (const { stale, open } of kinds.values()) {
     if (stale.size === 1 && open.length === 1) out[open[0]] = [...stale][0];
   }
