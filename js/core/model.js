@@ -826,11 +826,15 @@ export function checkValue(s, name, value, ctx = {}) {
       return value.map((row, i) => {
         const at = `${name}[${i}]`;
         requireForm(at, row, isPlainObject(row), `an object with keys ${allowed.join(', ')}`);
-        for (const k of Object.keys(row)) requireKnownId(`${at} key`, k, allowed);
+        for (const k of Object.keys(row)) if (k !== 'id') requireKnownId(`${at} key`, k, allowed);
         const out = Object.fromEntries(slotNames.map((k) => [k,
           row[k] === null || row[k] === undefined ? null : checkValue(s.slots[k], `${at}.${k}`, row[k], ctx)]));
         for (const [k, v] of Object.entries(ext)) {
           out[k] = row[k] === undefined ? defaultOf(v, ctx.context, `${at}.${k}`) : checkValue(v, `${at}.${k}`, row[k], ctx);
+        }
+        if (row.id !== undefined) {
+          requireForm(`${at}.id`, row.id, typeof row.id === 'string' && row.id !== '', 'non-empty text');
+          out.id = row.id;
         }
         return out;
       });
@@ -1002,7 +1006,7 @@ export function describeType(s, tableName = 'table') {
     case 'unchecked': t = s.type ?? 'any'; break;
     case 'columnRef': t = '{ instanceId: string, sheetId?: string, columnId: string }'; break;
     case 'datasets': t = `Array<{ ${[...Object.entries(s.slots), ...Object.entries(s.extension?.shape ?? {})]
-      .map(([k, v]) => `${k}: ${describeType(v, tableName)}`).join(', ')} }>`; break;
+      .map(([k, v]) => `${k}: ${describeType(v, tableName)}`).concat('id?: string').join(', ')} }>`; break;
     default: throw new Error(`defineModel: unknown kind ${JSON.stringify(s.kind)}`);
   }
   return s.nullable ? `${t}|null` : t;

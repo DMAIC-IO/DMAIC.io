@@ -144,6 +144,7 @@ export class DatasetPicker {
         obj[slot.key] = ds[slot.key] || null;
       }
       if (this._ext) for (const k of this._ext.keys) if (ds[k] !== undefined && ds[k] !== null) obj[k] = ds[k];
+      if (typeof ds.id === 'string' && ds.id !== '') obj.id = ds.id;
       return obj;
     });
     if (this._datasets.length === 0) this._datasets.push(this._emptyDataset());
@@ -161,6 +162,7 @@ export class DatasetPicker {
     const key = (arr) => JSON.stringify(arr.map((ds) => [
       ...this._slots.map((s) => ds?.[s.key] || null),
       ...extKeys.map((k) => ds?.[k] ?? null),
+      ds?.id ?? null,
     ]));
     if (key(list) === key(this._datasets)) return;
     if (isPickerFocused(this._container)) return;

@@ -3,7 +3,7 @@
 
 /**
  * @typedef {object} StateFields
- * @property {Array<{ x: { instanceId: string, sheetId?: string, columnId: string }|null, y: { instanceId: string, sheetId?: string, columnId: string }|null, g: { instanceId: string, sheetId?: string, columnId: string }|null }>} datasets
+ * @property {Array<{ x: { instanceId: string, sheetId?: string, columnId: string }|null, y: { instanceId: string, sheetId?: string, columnId: string }|null, g: { instanceId: string, sheetId?: string, columnId: string }|null, id?: string }>} datasets
  * @property {'mean'|'sum'} aggregation
  * @property {boolean} stacked
  */

@@ -3,7 +3,7 @@
 
 /**
  * @typedef {object} StateFields
- * @property {Array<{ value: { instanceId: string, sheetId?: string, columnId: string }|null, group: { instanceId: string, sheetId?: string, columnId: string }|null }>} datasets
+ * @property {Array<{ value: { instanceId: string, sheetId?: string, columnId: string }|null, group: { instanceId: string, sheetId?: string, columnId: string }|null, id?: string }>} datasets
  */
 
 /**

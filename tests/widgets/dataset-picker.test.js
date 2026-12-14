@@ -374,4 +374,20 @@ suite('Widget dataset-picker — Erweiterung aus dem Schema', () => {
     assertDeepEqual(model().datasets.map((d) => d.errorBars), [{ mode: 'constant', constant: { yPlus: 2 } }, { mode: 'none' }]);
     host.remove();
   });
+
+  test('row ids survive edits and removal; a new row has none', async () => {
+    const { host, model } = await mountPicker(Multi);
+    model().datasets = [{ valueRef: null, groupRef: null, id: 'r1' }, { valueRef: null, groupRef: null, id: 'r2' }];
+    await flush();
+    choose(host.querySelector('select[data-slot="valueRef"]'), 'b');
+    assertDeepEqual(model().datasets.map((d) => d.id), ['r1', 'r2']);
+    host.querySelector('[data-action="remove-dataset"]').click();
+    await flush();
+    assertDeepEqual(model().datasets.map((d) => d.id), ['r2']);
+    host.querySelector('[data-action="add-dataset"]').click();
+    await flush();
+    assertEqual(model().datasets.length, 2);
+    assertEqual(model().datasets[1].id, undefined);
+    host.remove();
+  });
 });

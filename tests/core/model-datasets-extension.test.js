@@ -142,9 +142,9 @@ suite('datasets({ extension }) — Vorgabe und Prüfung', () => {
 });
 
 suite('datasets({ extension }) — Typtext', () => {
-  test('ohne extension byte-gleich zur bisherigen Form', () => {
+  test('ohne extension: Slots plus optionale id', () => {
     const r = '{ instanceId: string, sheetId?: string, columnId: string }|null';
-    assertEqual(describeType(plain), `Array<{ x: ${r}, group: ${r} }>`);
+    assertEqual(describeType(plain), `Array<{ x: ${r}, group: ${r}, id?: string }>`);
   });
 
   test('mit extension hängen die Schlüssel am Zeilentyp', () => {

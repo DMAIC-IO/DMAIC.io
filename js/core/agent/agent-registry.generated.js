@@ -1198,12 +1198,17 @@ export const AGENT_REGISTRY = {
     },
     "fields": {
       "datasets": {
-        "type": "Array<{ x: { instanceId: string, sheetId?: string, columnId: string }|null, y: { instanceId: string, sheetId?: string, columnId: string }|null, g: { instanceId: string, sheetId?: string, columnId: string }|null }>",
+        "type": "Array<{ x: { instanceId: string, sheetId?: string, columnId: string }|null, y: { instanceId: string, sheetId?: string, columnId: string }|null, g: { instanceId: string, sheetId?: string, columnId: string }|null, id?: string }>",
         "help": "",
         "bulk": false,
         "rules": [
           "datasets"
         ],
+        "rowId": {
+          "type": "string",
+          "optional": true,
+          "note": "set by the app; omit when adding rows"
+        },
         "slots": {
           "x": [
             "columnRef",
@@ -1307,13 +1312,18 @@ export const AGENT_REGISTRY = {
     },
     "fields": {
       "datasets": {
-        "type": "Array<{ value: { instanceId: string, sheetId?: string, columnId: string }|null, group: { instanceId: string, sheetId?: string, columnId: string }|null }>",
+        "type": "Array<{ value: { instanceId: string, sheetId?: string, columnId: string }|null, group: { instanceId: string, sheetId?: string, columnId: string }|null, id?: string }>",
         "help": "",
         "bulk": false,
         "rules": [
           "datasets",
           "multi"
         ],
+        "rowId": {
+          "type": "string",
+          "optional": true,
+          "note": "set by the app; omit when adding rows"
+        },
         "slots": {
           "value": [
             "columnRef",
@@ -2350,12 +2360,17 @@ export const AGENT_REGISTRY = {
         "bulk": false
       },
       "datasets": {
-        "type": "Array<{ x: { instanceId: string, sheetId?: string, columnId: string }|null, y: { instanceId: string, sheetId?: string, columnId: string }|null, z: { instanceId: string, sheetId?: string, columnId: string }|null }>",
+        "type": "Array<{ x: { instanceId: string, sheetId?: string, columnId: string }|null, y: { instanceId: string, sheetId?: string, columnId: string }|null, z: { instanceId: string, sheetId?: string, columnId: string }|null, id?: string }>",
         "help": "",
         "bulk": false,
         "rules": [
           "datasets"
         ],
+        "rowId": {
+          "type": "string",
+          "optional": true,
+          "note": "set by the app; omit when adding rows"
+        },
         "slots": {
           "x": [
             "columnRef",
@@ -7608,12 +7623,17 @@ export const AGENT_REGISTRY = {
     },
     "fields": {
       "datasets": {
-        "type": "Array<{ x: { instanceId: string, sheetId?: string, columnId: string }|null, g: { instanceId: string, sheetId?: string, columnId: string }|null, v: { instanceId: string, sheetId?: string, columnId: string }|null }>",
+        "type": "Array<{ x: { instanceId: string, sheetId?: string, columnId: string }|null, g: { instanceId: string, sheetId?: string, columnId: string }|null, v: { instanceId: string, sheetId?: string, columnId: string }|null, id?: string }>",
         "help": "",
         "bulk": false,
         "rules": [
           "datasets"
         ],
+        "rowId": {
+          "type": "string",
+          "optional": true,
+          "note": "set by the app; omit when adding rows"
+        },
         "slots": {
           "x": [
             "columnRef",
@@ -7750,13 +7770,18 @@ export const AGENT_REGISTRY = {
     },
     "fields": {
       "datasets": {
-        "type": "Array<{ valueRef: { instanceId: string, sheetId?: string, columnId: string }|null, groupRef: { instanceId: string, sheetId?: string, columnId: string }|null }>",
+        "type": "Array<{ valueRef: { instanceId: string, sheetId?: string, columnId: string }|null, groupRef: { instanceId: string, sheetId?: string, columnId: string }|null, id?: string }>",
         "help": "",
         "bulk": false,
         "rules": [
           "datasets",
           "multi"
         ],
+        "rowId": {
+          "type": "string",
+          "optional": true,
+          "note": "set by the app; omit when adding rows"
+        },
         "slots": {
           "valueRef": [
             "columnRef",
@@ -8335,13 +8360,18 @@ export const AGENT_REGISTRY = {
     },
     "fields": {
       "datasets": {
-        "type": "Array<{ value: { instanceId: string, sheetId?: string, columnId: string }|null, group: { instanceId: string, sheetId?: string, columnId: string }|null, group2: { instanceId: string, sheetId?: string, columnId: string }|null, group3: { instanceId: string, sheetId?: string, columnId: string }|null }>",
+        "type": "Array<{ value: { instanceId: string, sheetId?: string, columnId: string }|null, group: { instanceId: string, sheetId?: string, columnId: string }|null, group2: { instanceId: string, sheetId?: string, columnId: string }|null, group3: { instanceId: string, sheetId?: string, columnId: string }|null, id?: string }>",
         "help": "",
         "bulk": false,
         "rules": [
           "datasets",
           "multi"
         ],
+        "rowId": {
+          "type": "string",
+          "optional": true,
+          "note": "set by the app; omit when adding rows"
+        },
         "slots": {
           "value": [
             "columnRef",
@@ -11521,12 +11551,17 @@ export const AGENT_REGISTRY = {
     },
     "fields": {
       "datasets": {
-        "type": "Array<{ x: { instanceId: string, sheetId?: string, columnId: string }|null, g: { instanceId: string, sheetId?: string, columnId: string }|null }>",
+        "type": "Array<{ x: { instanceId: string, sheetId?: string, columnId: string }|null, g: { instanceId: string, sheetId?: string, columnId: string }|null, id?: string }>",
         "help": "",
         "bulk": false,
         "rules": [
           "datasets"
         ],
+        "rowId": {
+          "type": "string",
+          "optional": true,
+          "note": "set by the app; omit when adding rows"
+        },
         "slots": {
           "x": [
             "columnRef",
@@ -15677,12 +15712,17 @@ export const AGENT_REGISTRY = {
     },
     "fields": {
       "datasets": {
-        "type": "Array<{ x: { instanceId: string, sheetId?: string, columnId: string }|null, y: { instanceId: string, sheetId?: string, columnId: string }|null, g: { instanceId: string, sheetId?: string, columnId: string }|null }>",
+        "type": "Array<{ x: { instanceId: string, sheetId?: string, columnId: string }|null, y: { instanceId: string, sheetId?: string, columnId: string }|null, g: { instanceId: string, sheetId?: string, columnId: string }|null, id?: string }>",
         "help": "",
         "bulk": false,
         "rules": [
           "datasets"
         ],
+        "rowId": {
+          "type": "string",
+          "optional": true,
+          "note": "set by the app; omit when adding rows"
+        },
         "slots": {
           "x": [
             "columnRef",
@@ -15786,12 +15826,17 @@ export const AGENT_REGISTRY = {
     },
     "fields": {
       "datasets": {
-        "type": "Array<{ value: { instanceId: string, sheetId?: string, columnId: string }|null, label: { instanceId: string, sheetId?: string, columnId: string }|null }>",
+        "type": "Array<{ value: { instanceId: string, sheetId?: string, columnId: string }|null, label: { instanceId: string, sheetId?: string, columnId: string }|null, id?: string }>",
         "help": "",
         "bulk": false,
         "rules": [
           "datasets"
         ],
+        "rowId": {
+          "type": "string",
+          "optional": true,
+          "note": "set by the app; omit when adding rows"
+        },
         "slots": {
           "value": [
             "columnRef",
@@ -15889,13 +15934,18 @@ export const AGENT_REGISTRY = {
     },
     "fields": {
       "datasets": {
-        "type": "Array<{ valueRef: { instanceId: string, sheetId?: string, columnId: string }|null, groupRef: { instanceId: string, sheetId?: string, columnId: string }|null }>",
+        "type": "Array<{ valueRef: { instanceId: string, sheetId?: string, columnId: string }|null, groupRef: { instanceId: string, sheetId?: string, columnId: string }|null, id?: string }>",
         "help": "",
         "bulk": false,
         "rules": [
           "datasets",
           "multi"
         ],
+        "rowId": {
+          "type": "string",
+          "optional": true,
+          "note": "set by the app; omit when adding rows"
+        },
         "slots": {
           "valueRef": [
             "columnRef",
@@ -25894,13 +25944,18 @@ export const AGENT_REGISTRY = {
     },
     "fields": {
       "datasets": {
-        "type": "Array<{ x: { instanceId: string, sheetId?: string, columnId: string }|null, y: { instanceId: string, sheetId?: string, columnId: string }|null, group: { instanceId: string, sheetId?: string, columnId: string }|null, size: { instanceId: string, sheetId?: string, columnId: string }|null, errorBars: { mode: 'none' }|{ mode: 'constant', constant?: { xMinus?: number|null, xPlus?: number|null, yMinus?: number|null, yPlus?: number|null } }|{ mode: 'columns', columns?: { xMinus?: { instanceId: string, sheetId?: string, columnId: string }|null, xPlus?: { instanceId: string, sheetId?: string, columnId: string }|null, yMinus?: { instanceId: string, sheetId?: string, columnId: string }|null, yPlus?: { instanceId: string, sheetId?: string, columnId: string }|null } }|{ mode: 'columnsAbsolute', columnsAbsolute?: { xMinus?: { instanceId: string, sheetId?: string, columnId: string }|null, xPlus?: { instanceId: string, sheetId?: string, columnId: string }|null, yMinus?: { instanceId: string, sheetId?: string, columnId: string }|null, yPlus?: { instanceId: string, sheetId?: string, columnId: string }|null } } }>",
+        "type": "Array<{ x: { instanceId: string, sheetId?: string, columnId: string }|null, y: { instanceId: string, sheetId?: string, columnId: string }|null, group: { instanceId: string, sheetId?: string, columnId: string }|null, size: { instanceId: string, sheetId?: string, columnId: string }|null, errorBars: { mode: 'none' }|{ mode: 'constant', constant?: { xMinus?: number|null, xPlus?: number|null, yMinus?: number|null, yPlus?: number|null } }|{ mode: 'columns', columns?: { xMinus?: { instanceId: string, sheetId?: string, columnId: string }|null, xPlus?: { instanceId: string, sheetId?: string, columnId: string }|null, yMinus?: { instanceId: string, sheetId?: string, columnId: string }|null, yPlus?: { instanceId: string, sheetId?: string, columnId: string }|null } }|{ mode: 'columnsAbsolute', columnsAbsolute?: { xMinus?: { instanceId: string, sheetId?: string, columnId: string }|null, xPlus?: { instanceId: string, sheetId?: string, columnId: string }|null, yMinus?: { instanceId: string, sheetId?: string, columnId: string }|null, yPlus?: { instanceId: string, sheetId?: string, columnId: string }|null } }, id?: string }>",
         "help": "",
         "bulk": false,
         "rules": [
           "datasets",
           "multi"
         ],
+        "rowId": {
+          "type": "string",
+          "optional": true,
+          "note": "set by the app; omit when adding rows"
+        },
         "slots": {
           "x": [
             "columnRef",

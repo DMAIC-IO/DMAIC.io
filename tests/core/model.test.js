@@ -979,7 +979,7 @@ suite('Feldart datasets', () => {
 
   test('describeType', () => {
     assertEqual(describeType(ds),
-      'Array<{ valueRef: { instanceId: string, sheetId?: string, columnId: string }|null, groupRef: { instanceId: string, sheetId?: string, columnId: string }|null }>');
+      'Array<{ valueRef: { instanceId: string, sheetId?: string, columnId: string }|null, groupRef: { instanceId: string, sheetId?: string, columnId: string }|null, id?: string }>');
   });
 
   test('fromAttr verboten', () => {
