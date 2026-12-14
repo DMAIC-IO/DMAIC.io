@@ -7,14 +7,26 @@ import { CHART_COLORS_RGBA, BORDER_COLORS } from '../../../core/chart/chart-colo
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 
 /**
+ * Stable key of a series: the row id, with a group split `id|level`; none
+ * without a row id (old projects). Never from a name.
+ * @param {unknown} id @param {string|null} level
+ * @returns {{ key?: string }}
+ */
+const keyOf = (id, level) => {
+  if (typeof id !== 'string' || id === '') return {};
+  return { key: level === null ? id : `${id}|${level}` };
+};
+
+/**
  * Je Datensatz eine Reihe, mit Gruppenspalte eine je Stufe (mindestens zwei Werte).
  * Too short series and levels are named in `omitted`, columns without a single
  * level in `noLevels`; the others stay. Without a group column a short series
  * keeps its place (`values: []`), because colours and the settings of old
  * projects hang on the index.
- * @param {{ valueRef: object|null, groupRef: object|null }[]} datasets
+ * A row with an `id` keys its groups (`key` = id, with a group column `id|level`).
+ * @param {{ id?: string, valueRef: object|null, groupRef: object|null }[]} datasets
  * @param {{ values: (ref: object) => any[]|null, name: (ref: object) => string|null }} read
- * @returns {{ groups: { col: string, level: string|null, values: number[] }[], omitted: string[], noLevels: string[] }}
+ * @returns {{ groups: { col: string, level: string|null, values: number[], key?: string }[], omitted: string[], noLevels: string[] }}
  */
 export function buildGroups(datasets, read) {
   const groups = [];
@@ -29,7 +41,7 @@ export function buildGroups(datasets, read) {
     if (!ds.groupRef) {
       const values = raw.filter(isNum);
       if (values.length < 2) omitted.push(col);
-      groups.push({ col, level: null, values: values.length < 2 ? [] : values });
+      groups.push({ col, level: null, values: values.length < 2 ? [] : values, ...keyOf(ds.id, null) });
       continue;
     }
     const levels = read.values(ds.groupRef) ?? [];
@@ -44,7 +56,7 @@ export function buildGroups(datasets, read) {
     }
     if (buckets.size === 0) noLevels.push(col);
     for (const [level, values] of buckets) {
-      if (values.length >= 2) groups.push({ col, level, values });
+      if (values.length >= 2) groups.push({ col, level, values, ...keyOf(ds.id, level) });
       else omitted.push(groupSeriesName({ col, level }));
     }
   }
@@ -60,7 +72,7 @@ export const groupSeriesName = (g) => (g.level === null ? g.col : `${g.col} — 
 
 /**
  * Reihen zum Zeichnen (ohne die zu kurzen) mit Darstellung (Farben, Rahmen, Einstellungen alter Stände je Index).
- * @param {{ datasets: { valueRef: object|null, groupRef: object|null }[], legacySeries: readonly object[] }} model
+ * @param {{ datasets: { id?: string, valueRef: object|null, groupRef: object|null }[], legacySeries: readonly object[] }} model
  * @param {{ values: (ref: object) => any[]|null, name: (ref: object) => string|null }} read
  * @returns {{ series: Record<string, any>[], omitted: string[], noLevels: string[] }}
  */
@@ -68,6 +80,7 @@ export function buildSeries(model, read) {
   const { groups, omitted, noLevels } = buildGroups(model.datasets, read);
   return {
     series: groups.map((g, i) => ({
+      ...(g.key !== undefined && { key: g.key }),
       name: groupSeriesName(g),
       values: g.values, visible: true,
       fillColor: CHART_COLORS_RGBA[i % CHART_COLORS_RGBA.length],
