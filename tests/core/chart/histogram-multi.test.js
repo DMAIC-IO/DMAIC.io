@@ -195,6 +195,17 @@ suite('Histogram type — series path: legend, descriptors, tooltip', () => {
     assertEqual(JSON.stringify(lines.map(([, , k]) => k)), JSON.stringify(['s:r1:normal', undefined]));
     unmount(m);
   });
+  test('legend: the pareto curve has the role key s:cumulative, an old label key still matches', () => {
+    const de = mount({ series: [s('A', A)], binWidth: 1, pareto: true });
+    const cum = de.chart._getLegendItems().find((i) => i.key === 's:cumulative');
+    assertTrue(!!cum, 'pareto curve keyed');
+    const label = cum.label;
+    unmount(de);
+    const old = mount({ series: [s('A', A)], binWidth: 1, pareto: true, legendHidden: [`s:${label}`] });
+    const entry = old.chart._legendEntries().find((e) => e.key === 's:cumulative');
+    assertEqual(entry.storedKey, `s:${label}`);
+    unmount(old);
+  });
   test('descriptors edit the series objects in config.series', () => {
     const m = mount({ series: [s('A', A), s('B', B)], binWidth: 1 });
     const d = m.chart._getSeriesDescriptors();

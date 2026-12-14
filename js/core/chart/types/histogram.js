@@ -692,7 +692,8 @@ export default class HistogramChart extends ChartBase {
       }
     });
     if (this._paretoSeriesIndex() >= 0) {
-      curves.push({ type: 'line', color: PARETO_COLOR, width: 2, label: this._th('paretoCum') });
+      // Role key: the translated label changes with the language, the place and eye stay.
+      curves.push({ type: 'line', color: PARETO_COLOR, width: 2, label: this._th('paretoCum'), key: 's:cumulative' });
     }
     return [...items, ...curves];
   }
