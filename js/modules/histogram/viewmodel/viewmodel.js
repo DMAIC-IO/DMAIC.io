@@ -31,8 +31,10 @@ export default createModule({
        * Schritt dieser Änderung. Ändern sich beide (Rückgängig, Laden), bleibt alles.
        */
       init() {
+        // Compared without the row id: the id-assigning write of a chart edit is no data change.
+        const slots = (/** @type {any[]} */ rows) => rows.map((row) => ({ ...row, id: undefined }));
         this.$watch(
-          () => [JSON.stringify(this.model.datasets), JSON.stringify(this.model.legacySeries)],
+          () => [JSON.stringify(slots(this.model.datasets)), JSON.stringify(this.model.legacySeries)],
           (now, before) => {
             if (now[0] === before[0] || now[1] !== before[1] || this.model.legacySeries.length === 0) return;
             queueMicrotask(() => {
