@@ -1,9 +1,10 @@
 /**
  * Unit tests for chart-suggestion domain/prefill.js (Diagrammtyp → Zielmodul-Vorbelegung).
  */
-import { suite, test, assertEqual, assertDeepEqual } from '../test-utils.js';
+import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../test-utils.js';
 import { buildPrefill, MODULE_PREFILL } from '../../js/modules/chart-suggestion/domain/prefill.js';
 import { State as XyState } from '../../js/modules/xy-plot/domain/model.js';
+import { State as HistogramState } from '../../js/modules/histogram/domain/model.js';
 import { State as IvpState } from '../../js/modules/individual-value-plot/domain/model.js';
 import { State as MosaicState } from '../../js/modules/mosaic/domain/model.js';
 import { State as ParetoState } from '../../js/modules/pareto/domain/model.js';
@@ -54,7 +55,22 @@ suite('chart-suggestion domain — buildPrefill', () => {
       group: null,
       size: null,
       errorBars: { mode: 'none' },
+      id: p.state.datasets[0].id,
     }]);
+  });
+
+  test('scatter → xy-plot: the prefilled row carries an id, and it survives the migration', () => {
+    const p = buildPrefill('scatter', [cont(10, 'a'), cont(10, 'b')], 'ws', 's');
+    const { id } = p.state.datasets[0];
+    assertTrue(typeof id === 'string' && id !== '', `id expected, got ${id}`);
+    assertEqual(XyState.fromJSON(p.state).datasets[0].id, id);
+  });
+
+  test('histogram → every prefilled row carries its own id, and it survives the migration', () => {
+    const p = buildPrefill('histogram', [cont(20, 'a'), cont(20, 'b')], 'ws', 's');
+    const ids = p.state.datasets.map((d) => d.id);
+    assertTrue(ids.every((id) => typeof id === 'string' && id !== '') && ids[0] !== ids[1], JSON.stringify(ids));
+    assertDeepEqual(HistogramState.fromJSON(p.state).datasets.map((d) => d.id), ids);
   });
 
   test('scatter mit einer stetigen Spalte → null', () => {

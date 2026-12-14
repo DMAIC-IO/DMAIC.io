@@ -4,7 +4,7 @@
  * `seriesEdits: true`). Loading and automatic writes add no id.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue, assertThrows } from '../test-utils.js';
-import { withRowIds } from '../../js/core/dataset-ids.js';
+import { withRowIds, stateWithRowIds } from '../../js/core/dataset-ids.js';
 import { defineModel, datasets, columnRef, object, text, asAutoWrite } from '../../js/core/model.js';
 
 const ref = (c) => ({ instanceId: 'ws-1', columnId: c });
@@ -118,5 +118,29 @@ suite('model — datasets row ids on the user write', () => {
     m.chart = { title: 'U' };
     m.datasets = [...m.datasets];
     assertDeepEqual(m.datasets.map((r) => r.id), ids);
+  });
+});
+
+suite('stateWithRowIds — new content from an example or a prefill', () => {
+  test('gives every datasets row an id, keeps existing ids and the other fields', () => {
+    const out = stateWithRowIds(Chart, { ...OLD, note: 'n' });
+    assertTrue(hasIds(out.datasets));
+    assertEqual(out.datasets[1].id, 'keep');
+    assertDeepEqual(out.datasets[0].x, ref('c1'));
+    assertEqual(out.note, 'n');
+    assertDeepEqual(Chart.fromJSON(out).datasets, out.datasets);
+  });
+
+  test('leaves a datasets field at its default without ids', () => {
+    const state = { datasets: new Chart().datasets, note: 'n' };
+    assertTrue(stateWithRowIds(Chart, state) === state);
+  });
+
+  test('returns the state itself for a model without datasets or a state that does not load', () => {
+    const Plain = defineModel({ fields: { note: text({ default: '' }) } });
+    const plain = { note: 'x' };
+    assertTrue(stateWithRowIds(Plain, plain) === plain);
+    const broken = { datasets: 'no list' };
+    assertTrue(stateWithRowIds(Chart, broken) === broken);
   });
 });

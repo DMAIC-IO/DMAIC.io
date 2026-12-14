@@ -4,6 +4,7 @@ import { shouldApplyRoute } from './route-gate.js';
 import { getModuleHelp, hasModuleHelp } from './help-registry.js';
 import { getModuleReferences, hasModuleReferences } from './references-registry.js';
 import { initialModel, loadModel } from './initial-model.js';
+import { stateWithRowIds } from './dataset-ids.js';
 import { ModuleHistory } from './module-history.js';
 import { trackFieldSteps } from './history-fields.js';
 import { schemaOf, checkParams, setModelName, setCommandObserver, replaceFields, runCommand, cloneJSON, setModelContext, activeContext, setHistoryMode, collectInverses, jsonWithoutTables, schemaHasTable, tableCellCount, reservedCommandParams, reservedParamText, asAutoWrite } from './model.js';
@@ -1444,6 +1445,8 @@ export function createModule(base) {
       }
       const loadWorksheetExample = schema && exampleData?.sourceWorksheetData
         ? registry.loadWorksheetExample : null;
+      // An example is new content: its datasets rows get their ids in the loading write.
+      const withIds = (/** @type {any} */ data) => (schema ? stateWithRowIds(Model, data, activeContext(this._context?.stateManager)) : data);
       if (typeof beforeLoadExample === 'function') {
         // Der Hook darf ein Promise liefern (er schreibt etwa über
         // `ctx.instances.interact` in eine fremde Instanz). Wirft oder
@@ -1461,9 +1464,9 @@ export function createModule(base) {
         // ist (`instances.read`), und meldet selbst.
         // `prevId` stammt aus dem vor dem Hook geladenen Stand: der Hook ersetzt ihn nicht.
         return loadWorksheetExample(this, { ...payload, data: exampleData },
-          { Model, confirmed: true, prevId: model?.exampleWorksheetId ?? null });
+          { Model, confirmed: true, prevId: model?.exampleWorksheetId ?? null, prepare: withIds });
       }
-      this.setState(exampleData);
+      this.setState(withIds(exampleData));
       const lang = this._context.i18n.getLanguage();
       const title = payload.meta?.title?.[lang] || payload.meta?.title?.en || payload.meta?.id || '';
       this._context.notify?.(

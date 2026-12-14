@@ -743,13 +743,15 @@ async function whenWorksheetReadable(ctx, instanceId) {
  *   rewriteRefs?: (data: object, from: string, to: string) => (object | void),
  *   confirmed?: boolean,
  *   prevId?: string|null,
- * }} options — `prevId` is the worksheet of the example being replaced, when the caller has
+ *   prepare?: (data: object) => object,
+ * }} options — `prepare` turns the rewritten data into the state to set (the module loader
+ *   gives the datasets rows their ids there); `prevId` is the worksheet of the example being replaced, when the caller has
  *   already loaded the current state; `rewriteRefs` is optional for a `defineModel` model (its
  *   `columnRef` fields are rewritten from the schema); `confirmed` skips the
  *   overwrite question when the caller has already asked it.
  * @returns {Promise<void>}
  */
-export async function loadWorksheetExample(mod, payload, { Model, rewriteRefs, confirmed = false, prevId: knownPrevId }) {
+export async function loadWorksheetExample(mod, payload, { Model, rewriteRefs, confirmed = false, prevId: knownPrevId, prepare }) {
   if (!payload || !payload.data) return;
   const ctx = mod._context;
   const t = (key) => ctx.i18n.t(key);
@@ -779,7 +781,7 @@ export async function loadWorksheetExample(mod, payload, { Model, rewriteRefs, c
     }
   }
 
-  mod.setState(data);
+  mod.setState(typeof prepare === 'function' ? prepare(data) : data);
 
   const lang = ctx.i18n.getLanguage();
   const title = payload.meta?.title?.[lang] || payload.meta?.title?.en || payload.meta?.id || '';

@@ -7,7 +7,7 @@ import { suite, test, assertEqual, assertTrue, assertDeepEqual, assertThrows } f
 import Alpine from '../../vendor/alpinejs/csp.js';
 import { createModule } from '../../js/core/template-module.js';
 import { runUiCommand } from '../../js/core/command-directives.js';
-import { defineModel, command, text, number, oneOf, index, list, record, boolean, columnRef } from '../../js/core/model.js';
+import { defineModel, command, text, number, oneOf, index, list, record, boolean, columnRef, datasets } from '../../js/core/model.js';
 
 /** A Model of its own per module: `createModule` names the Model after the module id. */
 const own = (M) => class extends M {};
@@ -258,6 +258,64 @@ suite('createModule: Standard-loadExample mit sourceWorksheetData', () => {
     assertDeepEqual(log.events, []);
     assertDeepEqual(log.notes, []);
     assertEqual(mod.getState().title, 'alt');
+  });
+});
+
+// ─── Example rows get ids ───────────────────────────────────
+
+const WithRows = defineModel({ fields: {
+  datasets: datasets({ x: columnRef() }, { multi: true }),
+  exampleWorksheetId: text(),
+} });
+
+/** Module with a datasets field; context as in `sourcedModule` (confirm yes). */
+function rowsModule() {
+  const store = { phases: { data: [] } };
+  const states = {};
+  const mod = createModule({ descriptor: { id: 'schema-rows', phase: 'analyze' }, Model: own(WithRows), data: () => ({}) });
+  mod._context = {
+    instanceId: 'me',
+    i18n: { t: (k) => k, getLanguage: () => 'de' },
+    notify() {},
+    dialog: { confirm: async () => true },
+    eventBus: { emit() {}, on() {}, off() {} },
+    stateManager: {
+      get: (path) => path.split('.').reduce((o, k) => o?.[k], store),
+      set(path, v) { const ks = path.split('.'); const last = ks.pop(); ks.reduce((o, k) => (o[k] ??= {}), store)[last] = v; },
+      setModuleState(id, st) { states[id] = st; },
+      getModuleState: (id) => states[id] ?? null,
+      removeModuleState(id) { delete states[id]; },
+    },
+  };
+  return { mod, states };
+}
+const rowIds = (st) => st.datasets.map((r) => r.id);
+const isId = (v) => typeof v === 'string' && v !== '';
+
+suite('createModule: loading an example gives the datasets rows ids', () => {
+  test('an example without a worksheet: every row gets an id, stored as loaded', async () => {
+    const { mod, states } = rowsModule();
+    await mod.loadExample({ meta: { id: 'ex' }, data: { datasets: [{ x: null }, { x: null }] } });
+    assertTrue(rowIds(mod.getState()).every(isId), JSON.stringify(mod.getState().datasets));
+    assertDeepEqual(rowIds(states.me), rowIds(mod.getState()));
+  });
+
+  test('an example with its own worksheet: the rewritten rows get ids', async () => {
+    const { mod } = rowsModule();
+    await mod.loadExample({ meta: { id: 'ex' }, data: {
+      datasets: [{ x: { instanceId: '__source__', sheetId: 's1', columnId: 'c1' } }],
+      sourceWorksheetData: { sheets: [{ id: 's1', name: 'S', state: { columns: [] } }] },
+    } });
+    const st = mod.getState();
+    assertEqual(st.datasets[0].x.instanceId, st.exampleWorksheetId);
+    assertTrue(isId(st.datasets[0].id), JSON.stringify(st.datasets));
+  });
+
+  test('setting a stored state (opening a project) adds no ids', () => {
+    const { mod, states } = rowsModule();
+    mod.setState({ datasets: [{ x: null }] });
+    assertTrue(!('id' in mod.getState().datasets[0]));
+    assertTrue(!('id' in states.me.datasets[0]));
   });
 });
 
