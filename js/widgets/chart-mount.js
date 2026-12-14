@@ -154,8 +154,9 @@ export function chartMount(widget, toChart = (c) => c) {
       appliedEdits = JSON.parse(written);
       if (cleared.length) cm.update(chart, Object.fromEntries(cleared.map((k) => [k, cfg[k] ?? ''])));
       // Ein geleerter Reihenname heißt wieder der Name der Modulkonfiguration.
-      if (Array.isArray(chart.config.series) && chart.config.series.some((/** @type {any} */ s, /** @type {number} */ i) => s?.name === '' && !!cfg.series?.[i]?.name)) {
-        cm.update(chart, { series: build(cfg, value.get() ?? {}).series });
+      const items = editable.items ?? 'series';
+      if (Array.isArray(chart.config[items]) && chart.config[items].some((/** @type {any} */ s, /** @type {number} */ i) => s?.name === '' && !!cfg[items]?.[i]?.name)) {
+        cm.update(chart, { [items]: build(cfg, value.get() ?? {})[items] });
         chart.refreshEditor?.();
       }
       shown = pickShown(chart.config, editable, cfg);

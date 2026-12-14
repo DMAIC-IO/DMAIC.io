@@ -17,6 +17,7 @@ import probabilityPlotChart from '../../js/widgets/probability-plot-chart/schema
 import { toChart as scatterToChart } from '../../js/widgets/scatter-chart/mount.js';
 import trendChart from '../../js/widgets/trend-chart/schema.js';
 import histogramChart from '../../js/widgets/histogram-chart/schema.js';
+import barChart from '../../js/widgets/bar-chart/schema.js';
 import scatterChart from '../../js/widgets/scatter-chart/schema.js';
 import { chartWidget } from '../../js/widgets/chart-parts.js';
 import { chartMount } from '../../js/widgets/chart-mount.js';
@@ -63,6 +64,7 @@ const ScatterDoc = defineModel({ fields: { n: number({ default: 1 }) }, view: { 
 const IvpDoc = defineModel({ fields: { n: number({ default: 1 }) }, view: { chart: individualValuePlotChart.edits() } });
 const BoxDoc = defineModel({ fields: { n: number({ default: 1 }) }, view: { chart: boxplotChart.edits() } });
 const ProbDoc = defineModel({ fields: { n: number({ default: 1 }) }, view: { chart: probabilityPlotChart.edits() } });
+const BarDoc = defineModel({ fields: { n: number({ default: 1 }) }, view: { chart: barChart.edits() } });
 const TrendDoc = defineModel({ fields: { n: number({ default: 1 }) }, view: { chartEdits: trendChart.edits() } });
 const SERIES = (rev) => {
   const s = [{ name: 'A', values: [1, 2, 3], fillColor: 'red' }, { name: 'B', values: [4, 5], fillColor: 'blue' }];
@@ -414,6 +416,25 @@ suite('Diagramm-Widgets (chart-mount)', () => {
     await flush();
     assertDeepEqual(JSON.parse(JSON.stringify(data.model.chartEdits)), { hiddenSeries: ['H-001'] });
     root.remove();
+  });
+
+  test('bar: a group colour edit is stored by key and survives a remount with reordered groups', async () => {
+    const groups = [{ key: 'g1', name: 'A', values: [1, 2] }, { key: 'g2', name: 'B', values: [3, 4] }];
+    const tag = '<div x-widget="bar-chart" x-widget-config="cfg" x-widget-value="model.chart"></div>';
+    const cm = fakeManager();
+    const first = await host(tag, { cm, Model: BarDoc, extra: { cfg: { categories: ['x', 'y'], groups } } });
+    const chart = cm.log.created[0];
+    chart.config.groups[1].color = '#123456';
+    chart.config.onEditorChange(chart);
+    await flush();
+    const stored = JSON.parse(JSON.stringify(first.data.model.chart));
+    assertDeepEqual(stored, { series: [{ key: 'g2', name: 'B', color: '#123456' }] });
+    assertEqual(groups[1].color, undefined);
+    first.root.remove();
+    const cm2 = fakeManager();
+    const second = await host(tag, { cm: cm2, Model: BarDoc, model: { chart: stored }, extra: { cfg: { categories: ['x', 'y'], groups: [groups[1], groups[0]] } } });
+    assertDeepEqual(cm2.log.created[0].config.groups.map((g) => g.color), ['#123456', undefined]);
+    second.root.remove();
   });
 
   test('Boxplot und Einzelwertdiagramm: Gruppenfarben werden zur Farbliste', async () => {

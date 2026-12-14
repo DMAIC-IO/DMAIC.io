@@ -203,7 +203,10 @@ suite('Diagramm-Widgets: Schemas', () => {
     assertDeepEqual(runChart.editable.base, RunChart.editorKeys);
     assertDeepEqual(mosaicChart.editable.base, Mosaic.editorKeys);
     assertDeepEqual(paretoChart.editable.base, Pareto.editorKeys);
-    for (const w of [barChart, mosaicChart, runChart, paretoChart]) assertDeepEqual(w.editable.series, []);
+    for (const w of [runChart, paretoChart]) assertDeepEqual(w.editable.series, []);
+    // Group settings are stored per group (by key, else name); renaming goes through `label`.
+    assertDeepEqual([barChart.editable.items, [...barChart.editable.series]], ['groups', ['color', 'visible', 'stroke', 'strokeWidth']]);
+    assertDeepEqual([mosaicChart.editable.items, [...mosaicChart.editable.series]], ['groups', ['color', 'visible']]);
   });
 
   test('Boxplot, Einzelwertdiagramm, Heatmap: Name und Typ', () => {
@@ -263,7 +266,8 @@ suite('Diagramm-Widgets: Schemas', () => {
     assertDeepEqual(boxplotChart.editable.base, Boxplot.editorKeys);
     assertDeepEqual(individualValuePlotChart.editable.base, IndividualValuePlot.editorKeys);
     assertDeepEqual(heatmapChart.editable.base, Heatmap.editorKeys);
-    for (const w of [boxplotChart, individualValuePlotChart, heatmapChart]) assertDeepEqual(w.editable.series, []);
+    assertDeepEqual(heatmapChart.editable.series, []);
+    for (const w of [boxplotChart, individualValuePlotChart]) assertDeepEqual([w.editable.items, [...w.editable.series]], ['groups', ['visible']]);
   });
   test('Torte: bearbeitbar ist genau PieChart.editorKeys, keine Achsenschlüssel', () => {
     assertEqual(pieChart.chartType, 'pie');
@@ -364,6 +368,10 @@ suite('Diagramm-Widgets: Schemas', () => {
     };
     assertDeepEqual(checkValue(trendChart.props.config, 'c', cfg), cfg);
     assertTrue(trendChart.editable.base.includes('hiddenSeries'));
+    assertDeepEqual([...trendChart.editable.series], ['color']);
+    const row = { series: [{ key: 'H-001', name: 'A', label: 'My A' }] };
+    assertDeepEqual(checkValue(trendChart.edits(), 'e', row), row);
+    assertEqual(trendChart.edits().seriesEdits, true);
     assertThrows(() => checkValue(trendChart.props.config, 'c', { ...cfg, onToggle: () => {} }), /onToggle/);
     assertThrows(() => checkValue(trendChart.props.config, 'c', { hiddenSeries: [() => 1] }), /hiddenSeries/);
   });

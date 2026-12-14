@@ -8,8 +8,10 @@ const ed = { optional: true, editable: true };
 export default chartWidget({
   name: 'individual-value-plot-chart',
   type: 'individual-value-plot',
+  items: 'groups',
   keys: {
-    groups: list(object({ name: text(), values: list(number()), color: text(opt), visible: boolean(opt) }), opt),
+    // `key`: stable identity of the group; editor settings of a group are stored under it.
+    groups: list(object({ key: text(opt), name: text(), values: list(number()), color: text(opt), visible: boolean(ed) }), opt),
     showMean: boolean(ed), showMedian: boolean(ed), connectMeans: boolean(ed), showOverallMean: boolean(ed),
     jitter: number({ ...ed, min: 0, max: 1 }),
     pointColors: list(text({ nullable: true }), ed), pointStrokes: list(text({ nullable: true }), ed),

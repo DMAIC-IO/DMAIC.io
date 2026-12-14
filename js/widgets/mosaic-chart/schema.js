@@ -4,11 +4,13 @@ import { chartWidget } from '../chart-parts.js';
 
 const opt = { optional: true };
 const ed = { optional: true, editable: true };
-const groups = list(object({ name: text(), values: list(number()), color: text(opt) }), opt);
+/** `key`: stable identity of the group; editor settings of a group are stored under it. */
+const groups = list(object({ key: text(opt), name: text(), values: list(number()), color: text(ed), visible: boolean(ed) }), opt);
 
 export default chartWidget({
   name: 'mosaic-chart',
   type: 'mosaic',
+  items: 'groups',
   keys: {
     categories: list(text(), opt), groups,
     showCellLabels: boolean(ed), columnGap: number({ ...ed, min: 0 }), segmentGap: number({ ...ed, min: 0 }),
