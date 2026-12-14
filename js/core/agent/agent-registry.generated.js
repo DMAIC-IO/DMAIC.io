@@ -1207,7 +1207,7 @@ export const AGENT_REGISTRY = {
         "rowId": {
           "type": "string",
           "optional": true,
-          "note": "set by the app; omit when adding rows"
+          "note": "set by the app; omit when adding rows; keep id on existing rows when rewriting the list"
         },
         "slots": {
           "x": [
@@ -1322,7 +1322,7 @@ export const AGENT_REGISTRY = {
         "rowId": {
           "type": "string",
           "optional": true,
-          "note": "set by the app; omit when adding rows"
+          "note": "set by the app; omit when adding rows; keep id on existing rows when rewriting the list"
         },
         "slots": {
           "value": [
@@ -2369,7 +2369,7 @@ export const AGENT_REGISTRY = {
         "rowId": {
           "type": "string",
           "optional": true,
-          "note": "set by the app; omit when adding rows"
+          "note": "set by the app; omit when adding rows; keep id on existing rows when rewriting the list"
         },
         "slots": {
           "x": [
@@ -7632,7 +7632,7 @@ export const AGENT_REGISTRY = {
         "rowId": {
           "type": "string",
           "optional": true,
-          "note": "set by the app; omit when adding rows"
+          "note": "set by the app; omit when adding rows; keep id on existing rows when rewriting the list"
         },
         "slots": {
           "x": [
@@ -7780,7 +7780,7 @@ export const AGENT_REGISTRY = {
         "rowId": {
           "type": "string",
           "optional": true,
-          "note": "set by the app; omit when adding rows"
+          "note": "set by the app; omit when adding rows; keep id on existing rows when rewriting the list"
         },
         "slots": {
           "valueRef": [
@@ -8370,7 +8370,7 @@ export const AGENT_REGISTRY = {
         "rowId": {
           "type": "string",
           "optional": true,
-          "note": "set by the app; omit when adding rows"
+          "note": "set by the app; omit when adding rows; keep id on existing rows when rewriting the list"
         },
         "slots": {
           "value": [
@@ -11560,7 +11560,7 @@ export const AGENT_REGISTRY = {
         "rowId": {
           "type": "string",
           "optional": true,
-          "note": "set by the app; omit when adding rows"
+          "note": "set by the app; omit when adding rows; keep id on existing rows when rewriting the list"
         },
         "slots": {
           "x": [
@@ -15721,7 +15721,7 @@ export const AGENT_REGISTRY = {
         "rowId": {
           "type": "string",
           "optional": true,
-          "note": "set by the app; omit when adding rows"
+          "note": "set by the app; omit when adding rows; keep id on existing rows when rewriting the list"
         },
         "slots": {
           "x": [
@@ -15835,7 +15835,7 @@ export const AGENT_REGISTRY = {
         "rowId": {
           "type": "string",
           "optional": true,
-          "note": "set by the app; omit when adding rows"
+          "note": "set by the app; omit when adding rows; keep id on existing rows when rewriting the list"
         },
         "slots": {
           "value": [
@@ -15944,7 +15944,7 @@ export const AGENT_REGISTRY = {
         "rowId": {
           "type": "string",
           "optional": true,
-          "note": "set by the app; omit when adding rows"
+          "note": "set by the app; omit when adding rows; keep id on existing rows when rewriting the list"
         },
         "slots": {
           "valueRef": [
@@ -25954,7 +25954,7 @@ export const AGENT_REGISTRY = {
         "rowId": {
           "type": "string",
           "optional": true,
-          "note": "set by the app; omit when adding rows"
+          "note": "set by the app; omit when adding rows; keep id on existing rows when rewriting the list"
         },
         "slots": {
           "x": [

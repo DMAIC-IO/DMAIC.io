@@ -261,9 +261,9 @@ export function schemaAgentEntry(Model, vmCommands = {}, { asyncTasks = {} } = {
       ...(rules.length > 0 ? { rules } : {}),
       ...(omit.length > 0 ? { omit } : {}),
       ...objectKeys(spec),
-      // Optional row `id`: set by the app, omitted when adding rows (no help key; not a user-facing field).
+      // Optional row `id`: set by the app, omitted when adding rows, kept when rewriting (no help key; not a user-facing field).
       ...(spec.kind === 'datasets'
-        ? { rowId: { type: 'string', optional: true, note: 'set by the app; omit when adding rows' } } : {}),
+        ? { rowId: { type: 'string', optional: true, note: 'set by the app; omit when adding rows; keep id on existing rows when rewriting the list' } } : {}),
       ...(spec.kind === 'datasets'
         ? { slots: Object.fromEntries(Object.entries(spec.slots).map(([k, v]) => [k, slotTokens(v)])) } : {}),
       ...(spec.kind === 'datasets' && spec.extension
