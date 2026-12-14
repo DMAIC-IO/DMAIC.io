@@ -276,6 +276,11 @@ export default createPage({
       ...themeSettingsData({ themeManager }),
 
       // ── tips ──────────────────────────────────────────────
+      userName: stateManager.get('settings.userName') || '',
+      onUserNameChange() {
+        this.userName = this.userName.trim();
+        stateManager.set('settings.userName', this.userName);
+      },
       tipsEnabled: stateManager.get('settings.tipsEnabled') !== false,
       onTipsToggle() { stateManager.set('settings.tipsEnabled', this.tipsEnabled); },
       resetTips() { if (tipEngine) tipEngine.resetDismissed(); },

@@ -243,6 +243,7 @@
     "themeSystem": "Wie System",
     "help": {
       "theme": "Hell und Dunkel legen das Erscheinungsbild fest. „Wie System“ übernimmt die Einstellung des Betriebssystems und wechselt mit, sobald sie sich dort ändert.",
+      "userName": "Dein Name. Er wird in neuen Anmerkungen zu Signalen der Regelkarten als Bearbeiter vorbelegt und bleibt nur in diesem Browser.",
       "language": "Stellt die Sprache der Oberfläche um, Deutsch oder Englisch. Projektinhalte und eingegebene Texte bleiben unverändert.",
       "showAlgoLabLinks": "Blendet die Code-Symbole neben Ergebnissen ein oder aus. Ein Klick auf ein Symbol öffnet im Algorithm Lab die Beschreibung, wie der Wert berechnet wird.",
       "tipsEnabled": "Schaltet die kurzen Tipps ein oder aus, die beim Arbeiten auf passende Funktionen hinweisen. Abgehakte Tipps erscheinen erst wieder, wenn du sie zurücksetzt.",
@@ -261,6 +262,8 @@
       "fmeaDefaultMethod": "Bewertungsmethode, mit der neue FMEAs beginnen: Aufgabenpriorität nach AIAG-VDA oder die klassische Risikoprioritätszahl. Bestehende FMEAs behalten ihre Methode.",
       "fmeaDefaultType": "Art, mit der neue FMEAs beginnen: Prozess-FMEA oder Design-FMEA. Bestehende FMEAs behalten ihre Art."
     },
+    "userName": "Name",
+    "userNameHint": "Wird in neuen Anmerkungen der Regelkarten vorbelegt.",
     "showAlgoLabLinks": "Code-Symbole anzeigen",
     "tipsEnabled": "Tipps anzeigen",
     "tipsResetDismissed": "Abgehakte Tipps zurücksetzen",

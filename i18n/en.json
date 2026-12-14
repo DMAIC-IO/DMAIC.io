@@ -243,6 +243,7 @@
     "themeSystem": "System",
     "help": {
       "theme": "Light and Dark fix the appearance. “System” uses the setting of the operating system and switches along whenever it changes there.",
+      "userName": "Your name. It prefills the author of new annotations on control chart signals and stays in this browser only.",
       "language": "Switches the language of the interface, German or English. Project content and the texts you entered stay unchanged.",
       "showAlgoLabLinks": "Shows or hides the code symbols next to results. Clicking a symbol opens the description of how the value is computed in the Algorithm Lab.",
       "tipsEnabled": "Turns on or off the short tips that point to useful features while you work. Dismissed tips only come back once you reset them.",
@@ -261,6 +262,8 @@
       "fmeaDefaultMethod": "Rating method new FMEAs start with: action priority per AIAG-VDA or the classic risk priority number. Existing FMEAs keep their method.",
       "fmeaDefaultType": "Type new FMEAs start with: process FMEA or design FMEA. Existing FMEAs keep their type."
     },
+    "userName": "Name",
+    "userNameHint": "Prefills new control chart annotations.",
     "showAlgoLabLinks": "Show code symbols",
     "tipsEnabled": "Show tips",
     "tipsResetDismissed": "Reset dismissed tips",

@@ -33,6 +33,11 @@
         </div>
       </div>
       <div class="settings-section">
+        <label class="settings-section__label" for="settings-user-name"><span class="context-help-anchor--overlay" data-help-key="settings.help.userName" x-text="t('userName')"></span></label>
+        <input type="text" id="settings-user-name" x-model="userName" @change="onUserNameChange()">
+        <p class="settings-hint" x-text="t('userNameHint')"></p>
+      </div>
+      <div class="settings-section">
         <label class="settings-section__label">
           <input type="checkbox" id="settings-show-algo-links" x-model="showAlgoLinks" @change="onAlgoLinksToggle()">
           <span class="context-help-anchor--overlay" data-help-key="settings.help.showAlgoLabLinks" x-text="t('showAlgoLabLinks')"></span>
