@@ -4,7 +4,8 @@ import { chartWidget } from '../chart-parts.js';
 
 const opt = { optional: true };
 const ed = { optional: true, editable: true };
-const groups = list(object({ name: text(), values: list(number()), color: text(opt) }), opt);
+/** `key`: stable identity of the group; its legend place and eye are stored under it. */
+const groups = list(object({ key: text(opt), name: text(), values: list(number()), color: text(opt) }), opt);
 
 export default chartWidget({
   name: 'pareto-chart',

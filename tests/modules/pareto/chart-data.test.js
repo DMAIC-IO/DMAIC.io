@@ -216,3 +216,25 @@ suite('pareto: Daten — statsRows', () => {
     assertEqual(rows[0].cumPct, 0);
   });
 });
+
+suite('pareto: stable group keys', () => {
+  const keyed = (id, x, y = null, g = null) => ({ id, x, y, g });
+
+  test('stacked groups are keyed by row id and level value', () => {
+    const d = buildChartData(keyed('r1', REF_X, null, REF_G), reader({ x: DATA_X, g: DATA_G }), 'sum');
+    assertDeepEqual(d.groups.map((g) => g.key), ['r1|G1', 'r1|G2']);
+  });
+
+  test('a renamed level gets a new key, the other levels keep theirs', () => {
+    const g = DATA_G.map((v) => (v === 'G2' ? 'H' : v));
+    const d = buildChartData(keyed('r1', REF_X, null, REF_G), reader({ x: DATA_X, g }), 'sum');
+    assertDeepEqual(d.groups.map((x) => x.key), ['r1|G1', 'r1|H']);
+  });
+
+  test('a row without an id gives no key; items never carry one', () => {
+    const d = buildChartData(row(REF_X, null, REF_G), reader({ x: DATA_X, g: DATA_G }), 'sum');
+    assertDeepEqual(d.groups.map((x) => 'key' in x), [false, false]);
+    const items = buildChartData(keyed('r1', REF_X), reader({ x: DATA_X }), 'sum').items;
+    assertDeepEqual(items.map((x) => 'key' in x), [false, false, false]);
+  });
+});

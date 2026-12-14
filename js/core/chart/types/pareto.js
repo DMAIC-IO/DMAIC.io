@@ -507,6 +507,8 @@ export default class ParetoChart extends ChartBase {
           type: 'rect',
           color: g.color || chartColors[i % chartColors.length] || `var(--color-chart-${i + 1})`,
           label: g.name || `Group ${i + 1}`,
+          // A stable group key (`rowId|level`) keeps legend place and eye.
+          ...(g.key != null && { key: `s:${g.key}` }),
         }));
     }
     return [];

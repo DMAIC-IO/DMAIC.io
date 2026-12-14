@@ -80,7 +80,7 @@ export default createModule({
         const data = groups.length > 0
           ? {
             categories: [...categories],
-            groups: groups.map((g) => ({ name: g.name, values: [...g.values], color: g.color })),
+            groups: groups.map((g) => ({ ...(g.key ? { key: g.key } : {}), name: g.name, values: [...g.values], color: g.color })),
           }
           : { items: items.map((it) => ({ name: it.name, value: it.value ?? 0, color: it.color })).filter((it) => it.value >= 0) };
         return {
