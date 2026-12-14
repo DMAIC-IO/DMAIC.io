@@ -207,7 +207,7 @@ export function mountWidget(Alpine, el, name, entry, { valuePath, channel, i18n,
         else markRejection(el, ch.rejected.message);
         return ok;
       };
-      value = { spec: ch.spec, name: ch.name, get: ch.get, set, get rejected() { return ch.rejected; } };
+      value = { spec: ch.spec, name: ch.name, get: ch.get, set, asAuto: ch.asAuto, get rejected() { return ch.rejected; } };
     }
     const data = Alpine.reactive({ ...(entry.view ? entry.view({ props, value, services }) : {}), props });
     Object.defineProperty(Alpine.raw(data), '_ui', { value: { services }, enumerable: false, configurable: true });

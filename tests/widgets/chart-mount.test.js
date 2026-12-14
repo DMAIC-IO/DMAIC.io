@@ -4,7 +4,7 @@
  */
 import Alpine from '../../vendor/alpinejs/csp.js';
 import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../test-utils.js';
-import { defineModel, number } from '../../js/core/model.js';
+import { defineModel, number, datasets, columnRef } from '../../js/core/model.js';
 import { registerWidgetDirective } from '../../js/core/widget-directive.js';
 import { WIDGETS } from '../../js/widgets/registry.js';
 import HistogramChart from '../../js/core/chart/types/histogram.js';
@@ -324,6 +324,22 @@ suite('Diagramm-Widgets (chart-mount)', () => {
     assertDeepEqual(opts, { everyStep: true });
     assertEqual(writes.at(-1), true, 'Übernahme im amend');
     assertEqual(sm.log.cleared.length, 1);
+    a.root.remove();
+  });
+
+  test('legacy adoption without history assigns no datasets row ids', async () => {
+    const tpl = '<div x-widget="histogram-chart" x-widget-config="histogram" x-widget-value="model.chartEdits" x-widget-legacy-edit-key="legacy"></div>';
+    const RowsDoc = defineModel({
+      fields: { datasets: datasets({ v: columnRef() }, { multi: true }) },
+      view: { chartEdits: histogramChart.edits() },
+    });
+    // A stored, id-less row as an old project loads it (no setter involved).
+    const Loaded = class extends RowsDoc { constructor(c) { super(c); this._v.datasets = [{ v: { instanceId: 'ws', columnId: 'c1' } }]; } };
+    const a = await host(tpl, { cm: fakeManager(), sm: fakeState({ title: 'Alt' }), Model: Loaded });
+    assertDeepEqual(JSON.parse(JSON.stringify(a.data.model.chartEdits)), { title: 'Alt' });
+    assertTrue(!('id' in a.data.model.datasets[0]), 'the adoption is no user action');
+    a.data.model.chartEdits = { title: 'Neu' };
+    assertEqual(typeof a.data.model.datasets[0].id, 'string', 'a user edit assigns the id');
     a.root.remove();
   });
 

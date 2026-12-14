@@ -3,7 +3,7 @@
  * two setter rules of the model (datasets field, chart edits field with
  * `seriesEdits: true`). Loading and automatic writes add no id.
  */
-import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../test-utils.js';
+import { suite, test, assertEqual, assertDeepEqual, assertTrue, assertThrows } from '../test-utils.js';
 import { withRowIds } from '../../js/core/dataset-ids.js';
 import { defineModel, datasets, columnRef, object, text, asAutoWrite } from '../../js/core/model.js';
 
@@ -67,6 +67,35 @@ suite('model — datasets row ids on the user write', () => {
     assertEqual(m.datasets[1].id, 'keep');
     assertDeepEqual(m.datasets[0].x, ref('c1'));
     assertDeepEqual([m.chart, m.note], [{ title: 'T' }, 'n']);
+  });
+
+  test('a chart edit leaves datasets at their default untouched: the instance is no content', () => {
+    const ViewChart = defineModel({
+      fields: { datasets: Chart.schema.fields.datasets },
+      view: { chart: Chart.schema.fields.chart },
+    });
+    const m = new ViewChart();
+    m.chart = { title: 'T' };
+    assertTrue(!('id' in m.datasets[0]));
+    assertEqual(m.hasContent(), false);
+    assertEqual(m.$contentWrites, 0);
+  });
+
+  test('a datasets field at its default gets ids when the user writes it', () => {
+    const m = new Chart();
+    m.datasets = [{ x: ref('c1'), y: null }];
+    assertTrue(hasIds(m.datasets));
+  });
+
+  test('a chart edit rejected by an invariant leaves the datasets rows id-less', () => {
+    const Guarded = defineModel({
+      fields: { ...Chart.schema.fields },
+      invariants: { noBad: { fields: ['chart'], test(mm) { return mm.chart.title !== 'bad'; } } },
+    });
+    const m = Guarded.fromJSON(OLD);
+    assertThrows(() => { m.chart = { title: 'bad' }; }, /noBad/);
+    assertDeepEqual(m.toJSON().datasets, OLD.datasets);
+    assertDeepEqual(m.chart, {});
   });
 
   test('a field without seriesEdits adds no ids', () => {

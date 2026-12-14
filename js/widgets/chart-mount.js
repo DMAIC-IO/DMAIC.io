@@ -79,7 +79,8 @@ export function chartMount(widget, toChart = (c) => c) {
     const amend = services.history?.amend;
     // `everyStep`: der Alteintrag ist danach weg, Rückgängig muss die Einstellungen behalten.
     if (old && amend) amend(() => adoptLegacy(props, value, services, editable, old), { everyStep: true });
-    else if (old) adoptLegacy(props, value, services, editable, old);
+    // Without history the adoption still is no user action: it assigns no datasets row ids.
+    else if (old) (value.asAuto ?? ((/** @type {() => void} */ f) => f()))(() => adoptLegacy(props, value, services, editable, old));
 
     /** Konfiguration ohne die Rollenzuordnung (sie gehört nicht zum Diagrammtyp). @returns {any} */
     const plainConfig = () => {

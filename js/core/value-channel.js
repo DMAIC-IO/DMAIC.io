@@ -8,7 +8,7 @@
  */
 import { resolveTarget } from './field-path.js';
 import { describeRange } from './param-input.js';
-import { schemaOf } from './model.js';
+import { schemaOf, asAutoWrite } from './model.js';
 import { isReadOnlyError } from './write-guard.js';
 
 /**
@@ -18,7 +18,7 @@ import { isReadOnlyError } from './write-guard.js';
  * @typedef {{ message: string, invariant: string|null, fields: string[] }} Rejection
  * @typedef {{ spec: object, name: string, helpKey: string, kind: 'model'|'state'|'item', get: () => any,
  *   set: (value: any) => boolean, rawSet: (value: any) => void,
- *   rejected: Rejection, hint: (err: any) => string }} ValueChannel
+ *   rejected: Rejection, hint: (err: any) => string, asAuto: (fn: () => void) => void }} ValueChannel
  */
 
 /** Programmierfehler, die nicht als Ablehnung einer Eingabe gelten. @param {unknown} err @returns {boolean} */
@@ -90,6 +90,10 @@ export function openChannel(Alpine, el, path, { where, i18n }) {
     },
     get rejected() { return rejection(); },
     hint,
+    /** Run `fn` as an automatic write on the component's model (no user action: no datasets row ids). */
+    asAuto(fn) {
+      if (schemaOf(data.model)) asAutoWrite(data.model, fn); else fn();
+    },
   };
 }
 

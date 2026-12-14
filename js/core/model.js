@@ -1439,7 +1439,8 @@ function writeAtomically(model, out) {
 
 /**
  * Run `fn` as an automatic write (a follow-up, not the user's action): its
- * writes assign no ids to `datasets` rows. Nests.
+ * writes assign no ids to `datasets` rows. Nests. Module code reaches it through
+ * `ctx.history.amend` (`createModule`), widgets through `value.asAuto`.
  * @template T
  * @param {object} model @param {() => T} fn
  * @returns {T} what `fn` returns
@@ -2011,8 +2012,10 @@ export function defineModel(schema) {
   }
   /**
    * Datasets rows that get ids with the write of `next` to field `k`: the field
-   * itself when it is `datasets`, every id-less `datasets` field when the spec
-   * carries `seriesEdits: true`. None for an automatic write or an unchanged value.
+   * itself when it is `datasets`; with `seriesEdits: true` on the spec, every id-less
+   * `datasets` field that holds a stored value — one still at its default stays
+   * untouched, so a chart edit alone does not make the instance content. None for an
+   * automatic write or an unchanged value.
    * @param {any} model @param {string} k @param {any} s @param {any} next @param {any} before
    * @returns {Record<string, object[]>} field → rows with ids, only fields whose rows change
    */
@@ -2023,6 +2026,7 @@ export function defineModel(schema) {
     if (targets.length === 0 || (model._auto ?? 0) > 0 || JSON.stringify(next) === JSON.stringify(before)) return out;
     for (const f of targets) {
       const rows = f === k ? next : model._v[f];
+      if (f !== k && JSON.stringify(rows) === JSON.stringify(defaultOf(all[f], contextOf(model), f, model))) continue;
       const withIds = withRowIds(rows);
       if (withIds !== rows) out[f] = withIds;
     }
