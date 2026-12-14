@@ -24,7 +24,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { listRepoFiles } from './repo-files.mjs';
 
 const SKIPPED = /^(tests|tools|schemas|vendor|node_modules)\/|\/vendor\//;
 const GERMAN_FILE = /(^|\/|\.)de\.json$/;
@@ -80,12 +80,11 @@ function umlautForms(word) {
 
 /**
  * Every German user-visible string of the app.
- * @param {string} appDir root of app/dev (a git work tree; only tracked files count)
+ * @param {string} appDir root of app/dev (only tracked files count; without a usable git, the files that are not gitignored)
  * @returns {{file: string, path: string, text: string}[]}
  */
 export function collectGermanTexts(appDir) {
-  const files = execFileSync('git', ['ls-files', '*.json'], { cwd: appDir, encoding: 'utf8' })
-    .split('\n').filter((f) => f && !SKIPPED.test(f));
+  const files = listRepoFiles(appDir).filter((f) => f.endsWith('.json') && !SKIPPED.test(f));
   const out = [];
   const all = (value, file, path) => {
     if (typeof value === 'string') out.push({ file, path, text: value });

@@ -67,6 +67,24 @@ test('collects every string of German files and the "de" values of other JSON fi
   ]);
 });
 
+test('without a usable git (worktree .git pointing to a missing path) the files are walked, minus gitignored ones', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'umlautgate-nogit-'));
+  const files = {
+    'i18n/de.json': { a: 'Größe' },
+    'docs/de.json': { a: 'Groesse' },
+    'node_modules/p/de.json': { a: 'Groesse' },
+    'js/chunks/de.json': { a: 'Groesse' },
+  };
+  for (const [rel, data] of Object.entries(files)) {
+    mkdirSync(dirname(join(dir, rel)), { recursive: true });
+    writeFileSync(join(dir, rel), JSON.stringify(data));
+  }
+  writeFileSync(join(dir, '.gitignore'), '# build output\n/docs/\n/js/chunks/\n');
+  writeFileSync(join(dir, '.git'), 'gitdir: /nonexistent/host/path/.git/worktrees/x\n');
+  const got = collectGermanTexts(dir).map((t) => `${t.file}${t.path}=${t.text}`);
+  assert.deepEqual(got, ['i18n/de.json.a=Größe']);
+});
+
 test('German texts of the app use real umlauts and ß', () => {
   const { errors } = checkUmlauts(findUmlautSubstitutes(collectGermanTexts(APP_DIR)), UMLAUT_EXEMPTIONS);
   assert.deepEqual(errors, []);
