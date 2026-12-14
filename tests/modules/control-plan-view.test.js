@@ -142,7 +142,7 @@ suite('control-plan: viewmodel in the browser', () => {
     assertEqual(val('lsl'), '9,7');
     assertEqual(val('usl'), '10,3');
     assertEqual(val('decisionRule'), 'Nelson 1–8');
-    const keys = h.qa('thead th span[data-help-key]').map((el) => el.getAttribute('data-help-key'));
+    const keys = h.qa('[data-ref="rows"] > thead th span[data-help-key]').map((el) => el.getAttribute('data-help-key'));
     assertDeepEqual(keys, ['rows', 'characteristic', 'kind', 'specialChar', 'lsl', 'target', 'usl', 'method', 'sampleSize',
       'frequency', 'measuredBy', 'chartedBy', 'decisionRule'].map((k) => (k === 'rows' ? `modules.${ID}.fields.rows.help` : `modules.${ID}.fields.rows.${k}.help`)));
     assertDeepEqual(h.stepIds(), ['s1', 's2']);

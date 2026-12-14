@@ -56,6 +56,50 @@
           <tr class="control-plan__steps-row">
             <td></td>
             <td colspan="13">
+              <div class="control-plan__chart" data-ref="chart">
+                <span class="control-plan__steps-title context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('chartTitle')"></span>
+                <span class="control-plan__chart-name" data-ref="chart-name" x-text="chartName(row)"></span>
+                <span class="badge" :class="badgeClass(row)" data-ref="open-badge" x-show="chartOk(row)" x-text="openText(row)"></span>
+                <span class="control-plan__chart-note" data-ref="chart-missing" x-show="chartMissing(row)" x-text="t('chartMissing')"></span>
+                <span class="control-plan__chart-note" data-ref="chart-nodata" x-show="chartNoData(row)" x-text="t('chartNoData')"></span>
+                <details class="control-plan__pick" data-ref="chart-pick">
+                  <summary class="context-help-anchor--overlay" data-help-key="modules.control-plan.actions.linkChart.help" x-text="t('linkChart')"></summary>
+                  <ul class="control-plan__pick-list">
+                    <li><button class="btn btn--secondary btn--sm" type="button" data-action="unlink-chart" data-help-key="modules.control-plan.actions.linkChart.help" x-command="linkChart" :data-arg-row-id="row.id" data-arg-instance-id="" x-text="t('noChart')"></button></li>
+                    <template x-for="c in chartOptions" :key="c.instanceId">
+                      <li><button class="btn btn--secondary btn--sm" type="button" data-action="link-chart" data-help-key="modules.control-plan.actions.linkChart.help" :data-chart-id="c.instanceId" x-command="linkChart" :data-arg-row-id="row.id" :data-arg-instance-id="c.instanceId" x-text="c.label"></button></li>
+                    </template>
+                  </ul>
+                  <p class="control-plan__steps-empty" x-show="!hasCharts" x-text="t('noCharts')"></p>
+                </details>
+              </div>
+              <details class="control-plan__log" data-ref="log" x-show="hasLog(row)">
+                <summary class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('signalLog')"></summary>
+                <table class="dmike-table control-plan__log-table">
+                  <thead>
+                    <tr>
+                      <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('logPoint')"></span></th>
+                      <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('logState')"></span></th>
+                      <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('logRules')"></span></th>
+                      <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('logDate')"></span></th>
+                      <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('logUser')"></span></th>
+                      <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('logComment')"></span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <template x-for="l in logLines(row)" :key="l.key">
+                      <tr class="control-plan__log-line" :data-point="l.point">
+                        <td x-text="l.point"></td>
+                        <td x-text="lineState(l.open)"></td>
+                        <td x-text="l.rules"></td>
+                        <td x-text="l.date"></td>
+                        <td x-text="l.user"></td>
+                        <td x-text="l.comment"></td>
+                      </tr>
+                    </template>
+                  </tbody>
+                </table>
+              </details>
               <div class="control-plan__steps">
                 <span class="control-plan__steps-title context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.steps.help" x-text="t('stepsTitle')"></span>
                 <p class="control-plan__steps-empty" x-show="noSteps(row)" x-text="t('noSteps')"></p>
@@ -65,7 +109,7 @@
                       <input type="text" class="field field--sm field--ghost control-plan__step-text" data-field="stepText" data-help-key="" :aria-label="t('stepText')" :placeholder="t('stepTextPlaceholder')" x-model="step.text">
                       <input type="text" class="field field--sm field--ghost control-plan__step-responsible" data-field="stepResponsible" data-help-key="" :aria-label="t('stepResponsible')" :placeholder="t('stepResponsiblePlaceholder')" x-model="step.responsible">
                       <button class="btn btn--icon-sm" type="button" data-action="step-up" data-help-key="modules.control-plan.actions.moveStep.help" :title="t('moveUp')" :aria-label="t('moveUp')" :disabled="isFirst(si)" x-command="moveStep" :data-arg-row-id="row.id" :data-arg-step-id="step.id" :data-arg-to="upIndex(si)"><span class="icon icon--sm" data-icon="nav.arrow-up" aria-hidden="true"></span></button>
-                      <button class="btn btn--icon-sm" type="button" data-action="step-down" data-help-key="" :title="t('moveDown')" :aria-label="t('moveDown')" :disabled="isLast(row.id, si)" x-command="moveStep" :data-arg-row-id="row.id" :data-arg-step-id="step.id" :data-arg-to="downIndex(si)"><span class="icon icon--sm" data-icon="nav.arrow-down" aria-hidden="true"></span></button>
+                      <button class="btn btn--icon-sm" type="button" data-action="step-down" data-help-key="" :title="t('moveDown')" :aria-label="t('moveDown')" :disabled="isLast(row, si)" x-command="moveStep" :data-arg-row-id="row.id" :data-arg-step-id="step.id" :data-arg-to="downIndex(si)"><span class="icon icon--sm" data-icon="nav.arrow-down" aria-hidden="true"></span></button>
                       <button class="dmike-del-btn" type="button" data-action="delete-step" data-help-key="modules.control-plan.actions.removeStep.help" :title="t('deleteStep')" :aria-label="t('deleteStep')" x-command="removeStep" :data-arg-row-id="row.id" :data-arg-step-id="step.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
                     </li>
                   </template>

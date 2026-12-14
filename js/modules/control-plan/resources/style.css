@@ -97,3 +97,45 @@
 .control-plan__add-step {
   align-self: flex-start;
 }
+
+.control-plan__chart {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+  padding-top: var(--spacing-xs);
+}
+
+.control-plan__chart-name {
+  font-size: var(--font-size-sm);
+}
+
+.control-plan__chart-note {
+  font-size: var(--font-size-sm);
+  color: var(--color-error);
+}
+
+.control-plan__pick > summary,
+.control-plan__log > summary {
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.control-plan__pick-list {
+  list-style: none;
+  margin: var(--spacing-xs) 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-xs);
+}
+
+.control-plan__log {
+  padding-bottom: var(--spacing-xs);
+}
+
+.control-plan__log-table {
+  font-size: var(--font-size-sm);
+}

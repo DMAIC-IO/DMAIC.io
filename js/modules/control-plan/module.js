@@ -3,6 +3,7 @@ export default {
   id: 'control-plan',
   version: '1.0.0',
   icon: 'module.control-plan',
+  uses: ['control-chart', 'attribute-control-chart', 'fmea'],
   phase: 'control',
   allowedPhases: ['control'],
   cycles: {

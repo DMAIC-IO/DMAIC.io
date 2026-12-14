@@ -5,7 +5,7 @@
  * strict, on write and with repair, and `importRows` all or nothing.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
-import { State, ROW_FIELDS } from '../../../js/modules/control-plan/domain/model.js';
+import { State, ROW_FIELDS, KINDS, SPECIAL_CHARS } from '../../../js/modules/control-plan/domain/model.js';
 import { setModelName, checkInvariantsAfter } from '../../../js/core/model.js';
 
 setModelName(State, 'control-plan');
@@ -46,6 +46,15 @@ suite('control-plan Model — schema and defaults', () => {
 
   test('ROW_FIELDS equals the field values of setRowField', () => {
     assertDeepEqual([...State.schema.commands.setRowField.params.field.values], [...ROW_FIELDS]);
+  });
+
+  test('KINDS and SPECIAL_CHARS equal the values of the schema, setRowField and importRows', () => {
+    const row = State.schema.fields.rows.item.shape;
+    assertDeepEqual([...row.kind.values], [...KINDS]);
+    assertDeepEqual([...row.specialChar.values], [...SPECIAL_CHARS]);
+    const imported = State.schema.commands.importRows.params.rows.item.shape;
+    assertDeepEqual([...imported.kind.values], [...KINDS]);
+    assertDeepEqual([...imported.specialChar.values], [...SPECIAL_CHARS]);
   });
 
   test('default: no rows, JSON form, no content', () => {
@@ -149,6 +158,12 @@ suite('control-plan Model — rows', () => {
 });
 
 suite('control-plan Model — reaction steps', () => {
+  test('setStep with an explicit undefined is rejected at the parameter, the step keeps its values', () => {
+    const m = withRows({ id: 'a', steps: [{ id: 's1', text: 'Stop', responsible: 'Operator' }] });
+    assertEqual(thrown(() => m.setStep({ rowId: 'a', stepId: 's1', text: undefined, responsible: 'Lead' }))?.param, 'text');
+    assertDeepEqual(plain(m.rows[0].steps), [{ id: 's1', text: 'Stop', responsible: 'Operator' }]);
+  });
+
   test('addStep, setStep, removeStep', () => {
     const m = withRows({ id: 'a' });
     const s1 = m.addStep({ rowId: 'a' });
@@ -270,6 +285,15 @@ suite('control-plan Model — importRows', () => {
     assertDeepEqual(gap.steps.map((s) => [s.text, s.responsible]), [['Re-adjust', 'Setter'], ['Inform', '']]);
     assertTrue(gap.steps.every((s) => typeof s.id === 'string' && s.id !== ''));
     assertEqual(new Set(gap.steps.map((s) => s.id)).size, 2);
+  });
+
+  test('an explicit undefined is rejected at the parameter, nothing is added', () => {
+    const m = withRows({ id: 'a' });
+    const before = json(m.rows);
+    for (const key of ['kind', 'lsl', 'method', 'chartInstanceId', 'fmea']) {
+      assertEqual(thrown(() => m.importRows({ rows: [{ characteristic: 'Gap', [key]: undefined }] }))?.param, 'rows', key);
+    }
+    assertEqual(json(m.rows), before);
   });
 
   test('all or nothing: one bad row leaves the plan unchanged', () => {

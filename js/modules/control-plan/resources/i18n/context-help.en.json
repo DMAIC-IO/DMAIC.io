@@ -55,7 +55,7 @@
         }
       },
       "chartInstanceId": {
-        "help": "The linked control chart (for variables or for attributes) as the identifier of its instance; empty means no chart. If the chart is deleted, the link stays until it is cleared."
+        "help": "The linked control chart (for variables or for attributes) as the identifier of its instance; empty means no chart. If the chart is deleted, the link stays until it is cleared. The row shows the chart's state: the number of open signals (points that break a rule and carry no comment yet), “no longer exists” for a deleted chart, a note for a chart without a result. The signal log lists point, rules, date, user and comment; open signals come first, then the acknowledged ones, newest first."
       },
       "fmea": {
         "help": "The linked FMEA risk: identifier of the FMEA instance and of the risk in it; empty means no risk. If the risk is deleted, the link stays.",

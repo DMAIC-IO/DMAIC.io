@@ -55,7 +55,7 @@
         }
       },
       "chartInstanceId": {
-        "help": "Die verknüpfte Regelkarte (Regelkarte für Messwerte oder für Attribute) als Kennung ihrer Instanz; leer heißt keine Karte. Wird die Karte gelöscht, bleibt die Verknüpfung stehen, bis sie gelöst wird."
+        "help": "Die verknüpfte Regelkarte (Regelkarte für Messwerte oder für Attribute) als Kennung ihrer Instanz; leer heißt keine Karte. Wird die Karte gelöscht, bleibt die Verknüpfung stehen, bis sie gelöst wird. Die Zeile zeigt den Stand der Karte: die Zahl der offenen Signale (Punkte, die eine Regel verletzen und noch keinen Kommentar tragen), bei einer gelöschten Karte „nicht mehr vorhanden“, bei einer Karte ohne Ergebnis einen Hinweis. Das Signalprotokoll listet Punkt, Regeln, Datum, Bearbeiter und Kommentar; offene Signale stehen zuerst, danach die quittierten, neueste zuerst."
       },
       "fmea": {
         "help": "Das verknüpfte FMEA-Risiko: Kennung der FMEA-Instanz und des Risikos darin; leer heißt kein Risiko. Wird das Risiko gelöscht, bleibt die Verknüpfung stehen.",
