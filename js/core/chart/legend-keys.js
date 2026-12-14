@@ -40,6 +40,8 @@ export function kindOf(key) {
  */
 export function matchStoredKeys(entries, order, hidden) {
   const stored = new Set([...order, ...hidden]);
+  // `own`: every entry's own key, even unstored, so no entry takes another's key
+  // as legacy. `claimed`: stored keys already in use, so two entries never share one.
   const own = new Set(entries.map((e) => e.key));
   const claimed = new Set(entries.map((e) => e.key).filter((k) => stored.has(k)));
   /** @type {(string|null)[]} */

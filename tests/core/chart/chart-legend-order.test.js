@@ -453,4 +453,18 @@ suite('ChartBase — legend entries with a module-given key', () => {
     assertDeepEqual(legendTexts(m), ['B', 'A']);
     done(m);
   });
+
+  test('a keyed area matches the label key an old project stored', () => {
+    const m = show({ moduleRefAreas: [{ dir: 'y', min: 1, max: 2, label: 'Zone', key: 'a:zone' }], legendOrder: ['a:Zone', 's:r2', 's:r1'] });
+    assertDeepEqual(legendTexts(m), ['Zone', 'B', 'A']);
+    done(m);
+  });
+
+  test('an item may state its kind without a key: unkeyed, label key of that kind', () => {
+    const m = show({ series: [['s:r1', 'A']] });
+    m.chart._getLegendItems = () => [{ type: 'rect', color: 'red', label: 'Profit', kind: 'f' }];
+    const [entry] = m.chart._legendEntries();
+    assertDeepEqual([entry.key, entry.keyed, entry.legacyKeys, entry.source], ['f:Profit', undefined, undefined, '0/1']);
+    done(m);
+  });
 });

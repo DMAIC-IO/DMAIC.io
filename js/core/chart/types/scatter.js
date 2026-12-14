@@ -584,7 +584,7 @@ export default class ScatterChart extends ChartBase {
       });
     });
     this._drawnFills().filter(({ fill }) => fill.label).forEach(({ fill }) => {
-      items.push({ type: 'rect', color: fill.color, label: fill.label, key: `f:${fill.label}` });
+      items.push({ type: 'rect', color: fill.color, label: fill.label, kind: 'f' });
     });
     return items;
   }

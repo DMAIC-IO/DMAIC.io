@@ -2219,7 +2219,8 @@ export default class ChartBase {
    *
    * Keys: a module-given `key` on an item, line or area (a stable series key
    * with its kind prefix, e.g. `s:r1`, `l:ucl`, `a:zone`; such an entry is
-   * marked `keyed`), else the label key: `s:<label>` for items, `l:<label>`
+   * marked `keyed`), else the label key: `s:<label>` for items (`<kind>:<label>`
+   * for an item that states its `kind`, e.g. `f:` for fills), `l:<label>`
    * for reference lines (`l:Y=` / `l:X=` when unlabelled, so the key does not
    * depend on a recalculated value), `a:<label>` for reference areas (`a:`
    * alone when unlabelled, so the key does not depend on the UI language).
@@ -2241,7 +2242,9 @@ export default class ChartBase {
     const valueKeys = [];
     const entries = this._getLegendItems().map((it, i, all) => {
       const keyed = it.key != null;
-      const labelKey = `${keyed && it.key.includes(':') ? kindOf(it.key) : 's:'}${it.label}`;
+      // Kind of the label key: a keyed item's own, else the item's `kind` (e.g. 'f' for fills), else 's'.
+      const kind = keyed && it.key.includes(':') ? kindOf(it.key) : `${it.kind || 's'}:`;
+      const labelKey = `${kind}${it.label}`;
       labelKeys.push(labelKey);
       valueKeys.push(labelKey);
       return { ...it, key: keyed ? it.key : labelKey, ...(keyed && { keyed: true }), source: `${i}/${all.length}` };
