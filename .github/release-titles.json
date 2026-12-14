@@ -202,5 +202,9 @@
   "2.8.0": {
     "de": "Lenkungsplan",
     "en": "Control plan"
+  },
+  "2.9.0": {
+    "de": "Feste Schlüssel für Diagramm-Reihen",
+    "en": "Stable keys for chart series"
   }
 }
