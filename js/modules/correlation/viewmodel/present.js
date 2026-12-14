@@ -361,6 +361,7 @@ export function regression(x, y) {
 
 /**
  * Konfiguration eines Streudiagramms mit Regressionsgerade über den Punkten.
+ * Points and line carry role keys (`values`, `fit`), not their names.
  * @param {ReadonlyArray<number>} x @param {ReadonlyArray<number>} y
  * @param {{ xLabel: string, yLabel: string, showLegend: boolean, dataName: string, lineName: string }} o
  * @returns {object}
@@ -372,9 +373,9 @@ export function scatterConfig(x, y, o) {
     yLabel: o.yLabel || 'Y',
     showLegend: o.showLegend,
     series: [
-      { name: o.dataName, color: 'var(--color-chart-1)', markerSize: 4, strokeWidth: 0.75, x: [...x], y: [...y], symbol: 'circle' },
+      { key: 'values', name: o.dataName, color: 'var(--color-chart-1)', markerSize: 4, strokeWidth: 0.75, x: [...x], y: [...y], symbol: 'circle' },
       {
-        name: o.lineName, color: 'transparent', stroke: 'transparent', markerSize: 0,
+        key: 'fit', name: o.lineName, color: 'transparent', stroke: 'transparent', markerSize: 0,
         x: [xMin, xMax], y: [slope * xMin + intercept, slope * xMax + intercept],
         connectLine: { show: true, dash: 'solid', width: 2, color: 'var(--color-error)', foreground: true },
       },
