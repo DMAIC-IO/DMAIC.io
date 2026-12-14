@@ -194,6 +194,8 @@ suite('process-capability domain — formatHint and refLines', () => {
     assertDeepEqual(lines.map((l) => [l.label, l.value, l.color]), [
       ['common.sym.lsl', 9.5, 'var(--color-error)'], ['common.sym.target', 10, 'var(--color-success)'],
     ]);
+    const all = specRefLines({ hasLsl: true, lsl: 9.5, hasUsl: true, usl: 11, targetVal: 10 }, (key) => key);
+    assertDeepEqual(all.map((l) => l.key), ['l:lsl', 'l:usl', 'l:target']);
   });
 });
 
