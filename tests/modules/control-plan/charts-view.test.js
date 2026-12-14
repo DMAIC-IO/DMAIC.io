@@ -151,7 +151,7 @@ suite('control-plan: live link to the charts', () => {
     const h = await mount();
     await until(() => h.group('r1').querySelectorAll('.control-plan__log-line').length === 3);
     const lines = [...h.group('r1').querySelectorAll('.control-plan__log-line')]
-      .map((tr) => [...tr.children].map((td) => td.textContent));
+      .map((tr) => [...tr.children].slice(0, 6).map((td) => td.textContent));
     assertDeepEqual(lines, [
       ['3', 'signalOpen', '1', '', '', ''],
       ['8', 'signalOpen', '1', '', '', ''],

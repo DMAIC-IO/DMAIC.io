@@ -3172,6 +3172,43 @@ export const AGENT_REGISTRY = {
             "help": ""
           }
         }
+      },
+      "acknowledge": {
+        "target": "viewmodel",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "acknowledge",
+        "keysHelp": "actions.acknowledge.params",
+        "keys": {
+          "rowId": {
+            "type": "unknown",
+            "help": ""
+          },
+          "index": {
+            "type": "unknown",
+            "help": ""
+          },
+          "comment": {
+            "type": "unknown",
+            "help": ""
+          },
+          "date": {
+            "type": "unknown",
+            "help": ""
+          },
+          "user": {
+            "type": "unknown",
+            "help": ""
+          }
+        }
       }
     },
     "fields": {

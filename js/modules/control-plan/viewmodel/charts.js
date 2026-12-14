@@ -8,6 +8,11 @@
  * (`domain/rows.js`). Nothing of it is stored in the plan. Rows linked to the
  * same chart show the same state. A read that finishes after a newer one was
  * started is dropped (`readSeq`).
+ *
+ * Acknowledging writes into the chart (`sendAnnotate`): one `annotate` call,
+ * sent without waiting (a dialog cannot start a task, ADR
+ * architecture/write-path-as-task), then read again; a refusal is reported
+ * translated. Nothing is written to the plan's own model afterwards.
  */
 import { rowStatus } from '../domain/rows.js';
 import { dateLabel } from '../../../core/local-date.js';
@@ -109,6 +114,23 @@ export function chartsView(ctx) {
       return { status, openCount: status.open.length, log: [...status.open, ...status.acknowledged] };
     },
 
+    /**
+     * Writes an acknowledgement into the chart as an annotation, without
+     * waiting; reads the charts again afterwards and reports a refusal.
+     * @param {string} instanceId the chart instance @param {string} moduleId its module
+     * @param {{ index: number, comment: string, date: string, user: string }} args
+     */
+    sendAnnotate(instanceId, moduleId, args) {
+      if (!ctx.instances) return;
+      const failed = (/** @type {unknown} */ why) => {
+        console.warn('[control-plan] acknowledging failed', why);
+        ctx.notify(this.t('acknowledgeFailed'), 'error');
+      };
+      ctx.instances.interact([{ op: 'instance.call', module: moduleId, instance: instanceId, method: 'annotate', args: [args] }], { quiet: true })
+        .then((res) => { if (/** @type {any} */ (res)?.ok !== true) failed(res); }, failed)
+        .finally(() => this.reloadCharts());
+    },
+
     /** @param {{ chartInstanceId: string|null }} row @returns {boolean} the plan has read the charts and the link points nowhere */
     chartMissing(row) { return this.state.loaded && this.rowView(row).status.state === 'missing'; },
     /** @param {{ chartInstanceId: string|null }} row @returns {boolean} the chart has no analysis */
@@ -160,6 +182,10 @@ export function chartsView(ctx) {
         open: !e.acknowledged,
       }));
     },
+    /** @param {{ chartInstanceId: string|null }} row @returns {string} the chart module id or '' */
+    chartModuleOf(row) { return this.state.charts.find((c) => c.instanceId === row.chartInstanceId)?.moduleId ?? ''; },
+    /** @param {{ point: string }} line @returns {string} the title of the acknowledge dialog */
+    ackTitle(line) { return this.t('ackTitle', { point: line.point }); },
     /** @param {boolean} open @returns {string} status text of a log line */
     lineState(open) { return this.t(open ? 'signalOpen' : 'signalAcknowledged'); },
   };

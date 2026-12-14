@@ -148,6 +148,17 @@
         "rows": "Die Merkmale als Liste von Objekten mit den Feldern einer Zeile ohne id (alle optional); steps als Liste von { text, responsible } ohne id, fmea als { instanceId, riskId } oder null. Ein ungültiges Merkmal lehnt die ganze Liste ab.",
         "command": "Das Kommando als ein Objekt mit rows."
       }
+    },
+    "acknowledge": {
+      "help": "Quittiert ein offenes Signal der verknüpften Regelkarte: schreibt Kommentar, Datum und Bearbeiter als Anmerkung in die Regelkarte. Der Punkt gilt dort danach als quittiert; der Lenkungsplan selbst ändert sich nicht.",
+      "params": {
+        "rowId": "Die Kennung des Merkmals mit der verknüpften Regelkarte. Eine unbekannte Kennung ist ein Fehler.",
+        "index": "Der Punkt der Regelkarte, von 0 an gezählt. Es muss ein offenes Signal der Karte sein, sonst ist es ein Fehler.",
+        "comment": "Was getan wurde oder die Ursache. Ein leerer Text ist ein Fehler.",
+        "date": "Das Datum der Quittierung als JJJJ-MM-TT; leer, wenn keines gelten soll. Ohne Angabe bleibt es leer.",
+        "user": "Wer quittiert hat; ohne Angabe bleibt es leer.",
+        "command": "Das Kommando als ein Objekt mit rowId, index, comment und optional date und user."
+      }
     }
   }
 }

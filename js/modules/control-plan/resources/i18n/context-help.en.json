@@ -148,6 +148,17 @@
         "rows": "The characteristics as a list of objects with the fields of a row without id (all optional); steps as a list of { text, responsible } without id, fmea as { instanceId, riskId } or null. One invalid characteristic rejects the whole list.",
         "command": "The command as one object with rows."
       }
+    },
+    "acknowledge": {
+      "help": "Acknowledges an open signal of the linked control chart: writes comment, date and user into the chart as an annotation. The point counts as acknowledged there afterwards; the control plan itself does not change.",
+      "params": {
+        "rowId": "The id of the characteristic with the linked chart. An unknown id is an error.",
+        "index": "The point of the chart, counted from 0. It must be an open signal of the chart, otherwise it is an error.",
+        "comment": "What was done, or the cause. An empty text is an error.",
+        "date": "The date of the acknowledgement as YYYY-MM-DD; empty when none applies. Left empty when omitted.",
+        "user": "Who acknowledged; left empty when omitted.",
+        "command": "The command as one object with rowId, index, comment and optionally date and user."
+      }
     }
   }
 }

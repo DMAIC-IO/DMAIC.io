@@ -8,6 +8,8 @@
  * example creates the linked chart (example.js).
  */
 import { createModule } from '../../../core/template-module.js';
+import { command, idOf, number, text, date } from '../../../core/model.js';
+import { todayIso, userNameOf } from '../../../core/point-annotations.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { beforeLoadExample } from './example.js';
@@ -76,6 +78,31 @@ export default createModule({
   State: UiState,
   history: true,
   beforeLoadExample,
+  commands: {
+    // A viewmodel command: it needs the live read of the chart, which a model
+    // command does not see. It writes nothing into the plan.
+    acknowledge: command({
+      params: {
+        rowId: idOf('rows'),
+        index: number({ integer: true, min: 0 }),
+        comment: text(),
+        date: date({ empty: true, optional: true }),
+        user: text({ optional: true }),
+      },
+      current() {
+        return { comment: '', date: todayIso(), user: userNameOf(this._ui?.services?.stateManager) };
+      },
+      run({ rowId, index, comment, date: day, user }) {
+        const row = this.model.rows.find((/** @type {Row} */ r) => r.id === rowId);
+        if (comment.trim() === '') throw Object.assign(new Error(this.t('commentRequired')), { param: 'comment' });
+        const open = this.rowView(row).status.open;
+        if (!open.some((/** @type {{ index: number }} */ e) => e.index === index)) {
+          throw Object.assign(new Error(this.t('notOpenSignal', { point: index + 1 })), { param: 'index' });
+        }
+        this.sendAnnotate(row.chartInstanceId, this.chartModuleOf(row), { index, comment, date: day ?? '', user: user ?? '' });
+      },
+    }),
+  },
   config: {
     actions: [
       { icon: 'action.add', title: 'addRow', variant: 'primary', command: 'addRow' },

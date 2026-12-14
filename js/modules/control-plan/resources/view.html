@@ -84,6 +84,7 @@
                       <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('logDate')"></span></th>
                       <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('logUser')"></span></th>
                       <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartInstanceId.help" x-text="t('logComment')"></span></th>
+                      <th></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -95,6 +96,12 @@
                         <td x-text="l.date"></td>
                         <td x-text="l.user"></td>
                         <td x-text="l.comment"></td>
+                        <td>
+                          <template x-if="l.open">
+                            <button class="btn btn--secondary btn--sm" type="button" data-action="acknowledge" data-help-key="modules.control-plan.actions.acknowledge.help"
+                              x-dialog="ackForm" data-dialog-command="acknowledge" data-dialog-confirm="modules.control-plan.ackSave" :data-arg-row-id="row.id" :data-arg-index="l.key" :data-dialog-title="ackTitle(l)" x-text="t('acknowledge')"></button>
+                          </template>
+                        </td>
                       </tr>
                     </template>
                   </tbody>
@@ -121,5 +128,23 @@
         </tbody>
       </template>
     </table>
+  </div>
+
+  <!-- Acknowledge form: hidden here, lent to the dialog on opening. -->
+  <div class="control-plan__modal-forms" hidden>
+    <form class="control-plan__ack-form" x-ref="ackForm" x-command-form="acknowledge">
+      <div class="field-group">
+        <label data-help-key="modules.control-plan.actions.acknowledge.params.comment" x-text="t('ackComment')"></label>
+        <textarea class="field" data-ref="ack-comment" rows="3" data-help-key="" :placeholder="t('ackPlaceholder')" x-param="comment"></textarea>
+      </div>
+      <div class="field-group">
+        <label data-help-key="modules.control-plan.actions.acknowledge.params.date" x-text="t('ackDate')"></label>
+        <input type="date" class="field" data-ref="ack-date" data-help-key="" x-param="date">
+      </div>
+      <div class="field-group">
+        <label data-help-key="modules.control-plan.actions.acknowledge.params.user" x-text="t('ackUser')"></label>
+        <input type="text" class="field" data-ref="ack-user" data-help-key="" x-param="user">
+      </div>
+    </form>
   </div>
 </section>
