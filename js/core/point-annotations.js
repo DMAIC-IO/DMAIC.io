@@ -79,10 +79,10 @@ export function todayIso(now = new Date()) {
 
 /**
  * The user name from the settings.
- * @param {{get:(path:string)=>*}} stateManager
+ * @param {{get:(path:string)=>*}|null|undefined} stateManager
  * @returns {string} trimmed name, '' when unset
  */
 export function userNameOf(stateManager) {
-  const v = stateManager.get('settings.userName');
+  const v = stateManager?.get?.('settings.userName');
   return typeof v === 'string' ? v.trim() : '';
 }

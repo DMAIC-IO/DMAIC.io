@@ -11,6 +11,7 @@ import {
 import { withAnnotation, hasOtherColumnAnnotations } from '../../../js/modules/control-chart/domain/annotations.js';
 import { inputsOf, analyze, freezeLimitsOf, engineRuns } from '../../../js/modules/control-chart/domain/analyze.js';
 import { CHART_TYPES, NELSON_RULES, DEFAULT_ENABLED_RULES } from '../../../js/engines/control-chart-engine.js';
+import { annotationEntry } from '../../../js/core/point-annotations.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
 import { setFields } from '../../../js/core/model.js';
 import { writableByAgent } from '../../../js/core/agent/agent-schema.js';
@@ -130,6 +131,14 @@ suite('control-chart: Model — Schema und Vorgaben', () => {
     assertDeepEqual(Object.keys(a.value.shape), ['comment', 'excluded', 'date', 'user']);
     const s = State.schema.fields.subgroupAnnotations;
     assertDeepEqual([s.kind, s.key.min, s.value.kind, s.value.key.min], ['map', 2, 'map', 0], 'je Untergruppengröße ab 2');
+  });
+
+  test('every annotation entry shape has exactly the keys of annotationEntry()', () => {
+    const want = Object.keys(annotationEntry().shape);
+    const f = State.schema.fields;
+    const shapes = [f.annotations.value, f.subgroupAnnotations.value.value,
+      f.columnAnnotations.item.shape.annotations.value, f.columnAnnotations.item.shape.subgroupAnnotations.value.value];
+    for (const sh of shapes) assertDeepEqual(Object.keys(sh.shape), want);
   });
 
   test('Ansicht: Editor-Einstellungen je Teilkarte und Beispielblatt', () => {

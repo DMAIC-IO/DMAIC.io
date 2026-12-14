@@ -8,8 +8,7 @@
  * und Darstellungsklassen. Rechnet nichts.
  */
 import { formatNumber } from '../../../core/number-format.js';
-import { isIsoDate } from '../../../core/local-date.js';
-import { localeOf } from '../../../core/locale.js';
+import { dateLabel } from '../../../core/local-date.js';
 import { annotationsOf } from '../domain/annotations.js';
 import { allViolations, excludedOf, signalsOf } from '../domain/analyze.js';
 
@@ -167,11 +166,7 @@ export function chartViewsOf(a, model, col, t, lang) {
  * @returns {string}
  */
 function annMetaOf(ann, lang) {
-  let day = ann?.date ?? '';
-  if (isIsoDate(day)) {
-    const [y, m, d] = day.split('-').map(Number);
-    day = new Date(y, m - 1, d).toLocaleDateString(localeOf(lang), { day: '2-digit', month: '2-digit', year: 'numeric' });
-  }
+  const day = dateLabel(ann?.date ?? '', lang);
   return [day, ann?.user ?? ''].filter(Boolean).join(' · ');
 }
 

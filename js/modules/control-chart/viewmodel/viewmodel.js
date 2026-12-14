@@ -46,8 +46,6 @@ function coreView(ctx) {
   /** @type {null|(() => void)} */
   let unwatch = null;
   return {
-    /** The user name from the settings: prefill of a new annotation. @returns {string} */
-    defaultUser() { return userNameOf(/** @type {any} */ (ctx.context).stateManager); },
     init() {
       // Verworfen wird nur, wenn sich der Bezug ändert und die eingefrorenen
       // Grenzen nicht. Ändern sich beide (Rückgängig, Wiederholen, Laden), bleibt
@@ -109,14 +107,16 @@ export default createModule({
           comment: ann?.comment ?? '',
           excluded: Boolean(ann?.excluded),
           date: ann ? (ann.date ?? '') : todayIso(),
-          user: ann ? (ann.user ?? '') : this.defaultUser(),
+          user: ann ? (ann.user ?? '') : userNameOf(this._ui?.services?.stateManager),
         };
       },
       run({ index, comment, excluded, date: day, user }) {
         requireIndex('index', index, pointCount(this.analysis), { existing: true });
-        const merged = mergeAnnotation(annotationsOf(this.model)[index], { comment, excluded, date: day, user });
-        // The dialog prefills date and user, so they alone are no content.
-        const keep = merged && (merged.comment || merged.excluded) ? merged : null;
+        const prev = annotationsOf(this.model)[index];
+        const merged = mergeAnnotation(prev, { comment, excluded, date: day, user });
+        // A new point saved without comment and exclusion stores nothing: the
+        // prefilled date and user alone never create an entry.
+        const keep = !prev && !comment && !excluded ? null : merged;
         setFields(this.model, withAnnotation(this.model, index, keep));
       },
     }),

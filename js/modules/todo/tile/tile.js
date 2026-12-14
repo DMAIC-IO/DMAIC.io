@@ -8,13 +8,12 @@
  * are the model's derived `statusCounts`.
  */
 import { createTile } from '../../../core/template-tile.js';
-import { todayISO, isIsoDate } from '../../../core/local-date.js';
+import { todayISO, dateLabel } from '../../../core/local-date.js';
 import { distribution } from '../../../ui/tile-kit.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { STATUSES, nextDueItems, isOverdue } from '../domain/list.js';
 import { Settings } from './settings.js';
-import { localeOf } from '../../../core/locale.js';
 
 /** Farbe je Status für Balken und Zähler. */
 const STATUS_COLOR = {
@@ -31,9 +30,7 @@ const STATUS_COLOR = {
  */
 function dueLabel(due, lang) {
   if (!due) return '—';
-  if (!isIsoDate(due)) return due;
-  const [y, m, d] = due.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(localeOf(lang), { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return dateLabel(due, lang);
 }
 
 /** Zero per status; shown when the derived threw. */

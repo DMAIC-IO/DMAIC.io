@@ -140,6 +140,11 @@ suite('control-chart: migration 1.2→1.3 — annotations carry date and user', 
     assertEqual(m.toJSON()._schema.version, '1.3');
   });
 
+  test('non-string date and user become text', () => {
+    const m = load(v12({ ...LEGACY, annotations: { 1: { comment: 'a', excluded: false, date: 20260102, user: 7 } } }));
+    assertDeepEqual(plain(m.annotations), { 1: { comment: 'a', excluded: false, date: '20260102', user: '7' } });
+  });
+
   test('existing date and user stay', () => {
     const m = load(v12({ ...LEGACY, annotations: { 1: { comment: 'a', excluded: false, date: '2026-01-02', user: 'Anna' } } }));
     assertDeepEqual(plain(m.annotations), { 1: { comment: 'a', excluded: false, date: '2026-01-02', user: 'Anna' } });

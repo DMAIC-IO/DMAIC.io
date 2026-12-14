@@ -26,12 +26,4 @@ export const VIEW_READ_EXEMPTIONS = {
       reason: 'Projektabschluss (isCompleted) schaltet das Raster nur lesend, wie die Altform (_isReadOnly): beim Einhängen und bei project:status-changed in den UI-State (projectCompleted); kein Arbeitsblattinhalt, den ctx.source liefern könnte',
     },
   ],
-  'control-chart': [
-    {
-      file: 'viewmodel/viewmodel.js',
-      member: 'defaultUser',
-      names: ['stateManager'],
-      reason: 'Vorbelegung des Anmerkungsdialogs mit dem Benutzernamen aus den Einstellungen (settings.userName); ein Wert der App, kein Arbeitsblattinhalt, den ctx.source liefern könnte',
-    },
-  ],
 };

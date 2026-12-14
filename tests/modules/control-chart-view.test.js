@@ -145,7 +145,7 @@ function fakeDialog() {
  * @param {object|null} model gespeicherter Zustand der Instanz
  * @param {{ sheet?: any, chartEdits?: Record<string, any> }} [opts]
  */
-async function mount(model, { sheet = SHEET(), chartEdits = {} } = {}) {
+async function mount(model, { sheet = SHEET(), chartEdits = {}, userName } = {}) {
   await prepare();
   while (mounted.length) {
     const old = mounted.pop();
@@ -176,7 +176,7 @@ async function mount(model, { sheet = SHEET(), chartEdits = {} } = {}) {
       getModuleState: (id) => states[id] ?? null,
       setModuleState: (id, s) => { states[id] = s; },
       getProjectCycle: () => 'dmaic',
-      get: (path) => (path === 'phases' ? { data: [{ instanceId: 'ws1', moduleId: 'worksheet' }] } : undefined),
+      get: (path) => (path === 'phases' ? { data: [{ instanceId: 'ws1', moduleId: 'worksheet' }] } : path === 'settings.userName' ? userName : undefined),
       getChartEdits: (inst, key) => chartEdits[inst]?.[key] ?? null,
       setChartEdit: (inst, key, k, v) => {
         const e = chartEdits[inst]?.[key];
@@ -570,6 +570,38 @@ suite('control-chart: Viewmodel im Browser', () => {
     assertEqual(text(h.q('[data-ref="phase2-toggle"]')), tr('phase2_freeze'));
     vm.setPhase2({ enabled: false });
     assertEqual(vm.model.frozenLimits, null);
+  });
+
+  test('setAnnotation: date and user — new point stores nothing without comment/exclusion, date/user-only entries survive, explicit values are stored', async () => {
+    const h = await mount(State.fromJSON(LEGACY(), { repair: true }).toJSON(), { userName: ' Anna ' });
+    const vm = h.vm();
+    // (b) new point, prefilled date/user, no comment and no exclusion: no entry
+    vm.setAnnotation({ index: 24, comment: '', excluded: false, date: todayIso(), user: 'Anna' });
+    assertEqual(Object.hasOwn(vm.model.annotations, '24'), false);
+    // (c) explicit date and user are stored
+    vm.setAnnotation({ index: 24, comment: 'x', excluded: false, date: '2026-01-02', user: 'Bo' });
+    assertDeepEqual(plain(vm.model.annotations[24]), { comment: 'x', excluded: false, date: '2026-01-02', user: 'Bo' });
+    // (a) an entry that holds only date and user (as `annotate` writes it) stays on an unchanged save
+    vm.model.annotate({ index: 24, comment: '' });
+    assertDeepEqual(plain(vm.model.annotations[24]), { comment: '', excluded: false, date: '2026-01-02', user: 'Bo' });
+    vm.setAnnotation({ index: 24, comment: '', excluded: false });
+    assertDeepEqual(plain(vm.model.annotations[24]), { comment: '', excluded: false, date: '2026-01-02', user: 'Bo' });
+  });
+
+  test('setAnnotation current(): today and the settings user for a new point, stored values for an existing one', async () => {
+    const h = await mount(State.fromJSON(LEGACY(), { repair: true }).toJSON(), { userName: ' Anna ' });
+    const vm = h.vm();
+    h.qa('.control-chart__violation-row')[3].click();
+    await settle();
+    assertEqual(h.dialog.open.body.querySelector('[data-ref="ann-date"]').value, todayIso());
+    assertEqual(h.dialog.open.body.querySelector('[data-ref="ann-user"]').value, 'Anna');
+    h.dialog.open.api.cancel?.();
+    await settle();
+    vm.model.annotate({ index: 20, date: '2026-01-02', user: 'Bo' });
+    h.qa('.control-chart__violation-row')[0].click();
+    await settle();
+    assertEqual(h.dialog.open.body.querySelector('[data-ref="ann-date"]').value, '2026-01-02');
+    assertEqual(h.dialog.open.body.querySelector('[data-ref="ann-user"]').value, 'Bo');
   });
 
   test('setAnnotation: Ablehnung ohne Ergebnis und außerhalb, Setzen, Löschen bei leer; Dialog mit Startwerten, Speichern, Löschknopf mit Rückfrage', async () => {
