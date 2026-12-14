@@ -92,6 +92,9 @@
             "help": "Das obere Ende des Balkens (+y): eine numerische Spalte mit der y-Koordinate je Punkt. Leer heißt kein Balken in diese Richtung."
           }
         }
+      },
+      "id": {
+        "help": "Die Kennung der Reihe, von der App vergeben; sie hält Stil und Einstellungen der Reihe, auch wenn sich ihre Spalten oder ihre Position ändern. Neue Reihen ohne id schreiben; beim Zurückschreiben der Liste die id bestehender Reihen beibehalten."
       }
     },
     "stats": {

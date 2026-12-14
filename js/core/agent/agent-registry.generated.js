@@ -26175,6 +26175,11 @@ export const AGENT_REGISTRY = {
                 }
               }
             }
+          },
+          "id": {
+            "type": "string",
+            "help": "",
+            "optional": true
           }
         }
       },

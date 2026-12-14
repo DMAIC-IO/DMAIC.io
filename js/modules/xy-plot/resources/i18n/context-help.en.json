@@ -92,6 +92,9 @@
             "help": "The upper end of the bar (+y): a numeric column with the y coordinate per point. Empty means no bar in this direction."
           }
         }
+      },
+      "id": {
+        "help": "The row's identifier, assigned by the app; it keeps the row's style and settings when its columns or its position change. Write new rows without id; when writing the list back, keep the id of existing rows."
       }
     },
     "stats": {

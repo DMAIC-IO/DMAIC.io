@@ -87,7 +87,8 @@ function extensionKeys(shape, prefix) {
 function datasetsKeys(spec, prefix) {
   const ext = extensionKeys(spec.extension.shape, prefix);
   const slots = Object.fromEntries(Object.entries(spec.slots).map(([k, v]) => [k, { type: describeType(v), help: '', rules: slotTokens(v) }]));
-  return { ...ext, keys: { ...slots, ...ext.keys } };
+  // The optional row `id` (set by the app on the user's write) is a key `read()` delivers too.
+  return { ...ext, keys: { ...slots, ...ext.keys, id: { type: 'string', help: '', optional: true } } };
 }
 
 /**

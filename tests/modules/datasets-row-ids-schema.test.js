@@ -5,6 +5,7 @@
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../test-utils.js';
 import { loadModel } from '../../js/core/initial-model.js';
+import { schemaAgentEntry } from '../../js/core/agent/agent-schema.js';
 
 /** [module id, previous version, new version] */
 const MODULES = [
@@ -33,4 +34,12 @@ suite('datasets modules: row ids schema version', () => {
       assertDeepEqual(m.datasets.map((d) => d.id), ['row-a']);
     });
   }
+});
+
+suite('datasets with extension: describe declares the row id', () => {
+  test('xy-plot: the row keys list id as an optional string', async () => {
+    const { State } = await import('../../js/modules/xy-plot/domain/model.js');
+    const keys = schemaAgentEntry(State).fields.datasets.keys;
+    assertDeepEqual(keys.id, { type: 'string', help: '', optional: true });
+  });
 });
