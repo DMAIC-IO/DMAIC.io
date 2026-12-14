@@ -6,9 +6,9 @@
 const isNum = (v) => typeof v === 'number' && !Number.isNaN(v);
 
 /**
- * @typedef {{ value: object|null, group: object|null }} DatasetRow
+ * @typedef {{ id?: string, value: object|null, group: object|null }} DatasetRow
  * @typedef {{ values: (ref: object) => any[]|null, name: (ref: object) => string|null }} ColumnReader
- * @typedef {{ name: string, values: number[], visible?: boolean }} Group
+ * @typedef {{ key?: string, name: string, values: number[], visible?: boolean }} Group
  */
 
 /**
@@ -23,6 +23,9 @@ const isNum = (v) => typeof v === 'number' && !Number.isNaN(v);
  * Gruppe behält ihren Platz (`visible: false`), damit die Farben der
  * folgenden Boxen nicht wechseln.
  *
+ * Stable key: a box of a row with an `id` carries `key` = the row id, a box of
+ * a group split `<row id>|<level value>`. Rows without an id give no key.
+ *
  * @param {readonly DatasetRow[]} datasets
  * @param {ColumnReader} read
  * @returns {{ groups: Group[], omitted: string[] }}
@@ -36,12 +39,14 @@ export function buildGroups(datasets, read) {
   for (const ds of rows) {
     const raw = read.values(/** @type {object} */ (ds.value)) ?? [];
     const col = read.name(/** @type {object} */ (ds.value)) ?? '?';
+    /** @param {string} [level] */
+    const keyOf = (level) => (ds.id ? { key: level === undefined ? ds.id : `${ds.id}|${level}` } : {});
     if (!ds.group) {
       const values = raw.filter(isNum);
       if (values.length < 2) {
         omitted.push(col);
-        groups.push({ name: col, values: [], visible: false });
-      } else groups.push({ name: col, values });
+        groups.push({ ...keyOf(), name: col, values: [], visible: false });
+      } else groups.push({ ...keyOf(), name: col, values });
       continue;
     }
     const rawGroups = read.values(ds.group) ?? [];
@@ -59,7 +64,7 @@ export function buildGroups(datasets, read) {
     if (buckets.size === 0) omitted.push(col);
     for (const [key, values] of buckets) {
       const name = `${col} — ${key}`;
-      if (values.length >= 2) groups.push({ name, values });
+      if (values.length >= 2) groups.push({ ...keyOf(key), name, values });
       else omitted.push(name);
     }
   }

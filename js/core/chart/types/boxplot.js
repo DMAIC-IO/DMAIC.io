@@ -368,6 +368,8 @@ export default class BoxplotChart extends ChartBase {
         type: 'rect',
         color: (this.config.boxColors && this.config.boxColors[i]) || chartColors[i % chartColors.length],
         label: g.name || `Group ${i + 1}`,
+        // A stable group key (row id, `rowId|level` or a role) keeps legend place and eye.
+        ...(g.key != null && { key: `s:${g.key}` }),
       }));
   }
 

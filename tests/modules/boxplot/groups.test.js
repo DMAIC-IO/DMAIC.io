@@ -88,3 +88,44 @@ suite('boxplot: buildGroups mit Gruppe', () => {
     assertEqual(Math.max(...out.groups[1].values), 45);
   });
 });
+
+suite('boxplot: stable group keys', () => {
+  const keyed = (id, value, group = null) => ({ id, value, group });
+
+  test('a row with an id gives its box the row id as key', () => {
+    const out = buildGroups([keyed('r1', REF('c1')), keyed('r2', REF('c2'))], reader({ c1: [1, 2, 3], c2: [4, 5, 6] }));
+    assertDeepEqual(out.groups.map((g) => g.key), ['r1', 'r2']);
+  });
+
+  test('a short series keeps its key with its place', () => {
+    const out = buildGroups([keyed('r1', REF('one'))], reader({ one: [7] }));
+    assertDeepEqual(out.groups, [{ key: 'r1', name: 'one col', values: [], visible: false }]);
+  });
+
+  test('a group split keys each box by row id and level value', () => {
+    const out = buildGroups([keyed('r1', REF('c1'), REF('g'))], reader({ c1: [1, 2, 3, 4], g: ['A', 'B', 'A', 'B'] }));
+    assertDeepEqual(out.groups.map((g) => g.key), ['r1|A', 'r1|B']);
+  });
+
+  test('the same column in two rows gives two keys', () => {
+    const out = buildGroups([keyed('r1', REF('c1')), keyed('r2', REF('c1'))], reader({ c1: [1, 2, 3] }));
+    assertDeepEqual(out.groups.map((g) => g.key), ['r1', 'r2']);
+  });
+
+  test('a renamed level gets a new key, the other levels keep theirs', () => {
+    const before = buildGroups([keyed('r1', REF('c1'), REF('g'))], reader({ c1: [1, 2, 3, 4, 5, 6], g: ['A', 'B', 'C', 'A', 'B', 'C'] }));
+    const after = buildGroups([keyed('r1', REF('c1'), REF('g'))], reader({ c1: [1, 2, 3, 4, 5, 6], g: ['A', 'X', 'C', 'A', 'X', 'C'] }));
+    assertDeepEqual(before.groups.map((g) => g.key), ['r1|A', 'r1|B', 'r1|C']);
+    assertDeepEqual(after.groups.map((g) => g.key), ['r1|A', 'r1|X', 'r1|C']);
+  });
+
+  test('a renamed column keeps the key', () => {
+    const out = buildGroups([keyed('r1', REF('c1'))], reader({ c1: [1, 2, 3] }, { c1: 'Renamed' }));
+    assertDeepEqual(out.groups[0], { key: 'r1', name: 'Renamed', values: [1, 2, 3] });
+  });
+
+  test('rows without an id give no key', () => {
+    const out = buildGroups([row(REF('c1')), row(REF('c2'), REF('g'))], reader({ c1: [1, 2], c2: [1, 2, 3, 4], g: ['A', 'A', 'B', 'B'] }));
+    assertDeepEqual(out.groups.map((g) => 'key' in g), [false, false, false]);
+  });
+});
