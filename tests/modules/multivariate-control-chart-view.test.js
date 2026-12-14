@@ -294,7 +294,7 @@ suite('multivariate-control-chart: Viewmodel im Browser', () => {
       values: out.points.map((p) => p.t2),
       cl: [LEGACY_RESULT.cl], ucl: [LEGACY_RESULT.ucl], lcl: [0], sigma: [0],
       violationIndices: [24], usl: null, lsl: null, showZones: false, baselineEnd: 20,
-      moduleRefLines: [{ dir: 'h', value: plot.moduleRefLines[0].value, label: 'UCL Baseline 8,99', dash: 'dot', width: 1, color: 'var(--color-error)' }],
+      moduleRefLines: [{ key: 'l:ucl-baseline', dir: 'h', value: plot.moduleRefLines[0].value, label: 'UCL Baseline 8,99', dash: 'dot', width: 1, color: 'var(--color-error)' }],
     });
     assertTrue(plot.values.every((v) => Number.isFinite(v)), 'nicht endlicher Wert im Diagramm');
     assertEqual(vm.legacyEditKey, 'control-chart');
