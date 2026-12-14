@@ -92,3 +92,25 @@ suite('probability-plot: Reihenbau', () => {
     assertDeepEqual(out.omitted, ['Eins']);
   });
 });
+
+suite('probability-plot: series keys from row ids', () => {
+  const keys = (out) => out.series.map((s) => s.key);
+  const idRow = (id, valueRef, groupRef = null) => ({ id, valueRef, groupRef });
+  test('a row with an id keys its series with the id', () => {
+    assertDeepEqual(keys(buildSeries({ datasets: [idRow('r1', ref('a'))], legacySeries: [] }, R)), ['r1']);
+  });
+  test('a group split keys each level series with id|level', () => {
+    assertDeepEqual(keys(buildSeries({ datasets: [idRow('r1', ref('a'), ref('g'))], legacySeries: [] }, R)), ['r1|x', 'r1|y']);
+  });
+  test('the same column in two rows gives two keys', () => {
+    assertDeepEqual(keys(buildSeries({ datasets: [idRow('r1', ref('a')), idRow('r2', ref('a'))], legacySeries: [] }, R)), ['r1', 'r2']);
+  });
+  test('a renamed level gets a new key, the other levels keep theirs', () => {
+    const renamed = reader({ ...COLS, g: { name: 'G', values: ['x', 'q', 'x', 'q', 'z', 'x'] } });
+    assertDeepEqual(keys(buildSeries({ datasets: [idRow('r1', ref('a'), ref('g'))], legacySeries: [] }, renamed)), ['r1|x', 'r1|q']);
+  });
+  test('a row without an id gives no key', () => {
+    const out = buildSeries({ datasets: [row(ref('a')), row(ref('a'), ref('g'))], legacySeries: [] }, R);
+    assertDeepEqual(out.series.map((s) => 'key' in s), [false, false, false]);
+  });
+});
