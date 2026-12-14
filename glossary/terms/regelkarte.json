@@ -73,6 +73,7 @@
   "modules": [
     "control-chart",
     "attribute-control-chart",
+    "control-plan",
     "time-weighted-chart",
     "short-run-chart",
     "multivariate-control-chart",

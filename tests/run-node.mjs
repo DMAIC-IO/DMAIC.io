@@ -246,6 +246,7 @@ const SKIP = new Set([
   'modules/calculator-view.test.js',
   'modules/unit-converter-view.test.js',
   'modules/doe-advisor-view.test.js',
+  'modules/control-plan-view.test.js',
   'modules/five-why-view.test.js',
   'modules/lessons-learned-view.test.js',
   'modules/voc-ctx-tree-view.test.js',

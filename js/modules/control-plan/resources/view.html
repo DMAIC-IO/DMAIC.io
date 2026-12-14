@@ -1,0 +1,81 @@
+<section class="module-container control-plan" x-data="controlPlan">
+  <p class="control-plan__empty" data-ref="empty" x-show="isEmpty" x-text="t('emptyState')"></p>
+
+  <div class="dmike-table-wrap control-plan__table-wrap" x-show="!isEmpty" x-table-export="rowsTableExport">
+    <table class="dmike-table dmike-table--sticky control-plan__table" data-ref="rows">
+      <thead>
+        <tr>
+          <th class="control-plan__col-num"><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.help">#</span></th>
+          <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.characteristic.help" x-text="t('colCharacteristic')"></span></th>
+          <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.kind.help" x-text="t('colKind')"></span></th>
+          <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.specialChar.help" x-text="t('colSpecialChar')"></span></th>
+          <th class="control-plan__col-num-field"><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.lsl.help" x-text="t('colLsl')"></span></th>
+          <th class="control-plan__col-num-field"><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.target.help" x-text="t('colTarget')"></span></th>
+          <th class="control-plan__col-num-field"><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.usl.help" x-text="t('colUsl')"></span></th>
+          <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.method.help" x-text="t('colMethod')"></span></th>
+          <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.sampleSize.help" x-text="t('colSampleSize')"></span></th>
+          <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.frequency.help" x-text="t('colFrequency')"></span></th>
+          <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.measuredBy.help" x-text="t('colMeasuredBy')"></span></th>
+          <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.chartedBy.help" x-text="t('colChartedBy')"></span></th>
+          <th><span class="context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.decisionRule.help" x-text="t('colDecisionRule')"></span></th>
+          <th class="control-plan__col-actions"></th>
+        </tr>
+      </thead>
+      <template x-for="(row, ri) in model.rows" :key="row.id">
+        <tbody class="control-plan__row-group" :data-row-id="row.id">
+          <tr class="control-plan__row dmike-del-btn-host">
+            <td class="control-plan__col-num" x-text="rowNum(ri)"></td>
+            <td><input type="text" class="field field--sm field--ghost" data-field="characteristic" data-help-key="" :aria-label="t('colCharacteristic')" :placeholder="t('characteristicPlaceholder')" x-model="row.characteristic"></td>
+            <td>
+              <select class="field field--sm" data-field="kind" data-help-key="" :aria-label="t('colKind')" x-field="row.kind">
+                <option value="">—</option>
+                <option value="kpiv" x-text="t('kindKpiv')"></option>
+                <option value="kpov" x-text="t('kindKpov')"></option>
+              </select>
+            </td>
+            <td>
+              <select class="field field--sm" data-field="specialChar" data-help-key="" :aria-label="t('colSpecialChar')" x-field="row.specialChar">
+                <option value="">—</option>
+                <option value="CC">CC</option>
+                <option value="SC">SC</option>
+              </select>
+            </td>
+            <td class="control-plan__col-num-field"><input type="text" class="field field--sm field--ghost" data-field="lsl" data-help-key="" :aria-label="t('colLsl')" x-field="row.lsl"></td>
+            <td class="control-plan__col-num-field"><input type="text" class="field field--sm field--ghost" data-field="target" data-help-key="" :aria-label="t('colTarget')" x-field="row.target"></td>
+            <td class="control-plan__col-num-field"><input type="text" class="field field--sm field--ghost" data-field="usl" data-help-key="" :aria-label="t('colUsl')" x-field="row.usl"></td>
+            <td><input type="text" class="field field--sm field--ghost" data-field="method" data-help-key="" :aria-label="t('colMethod')" x-model="row.method"></td>
+            <td><input type="text" class="field field--sm field--ghost" data-field="sampleSize" data-help-key="" :aria-label="t('colSampleSize')" x-model="row.sampleSize"></td>
+            <td><input type="text" class="field field--sm field--ghost" data-field="frequency" data-help-key="" :aria-label="t('colFrequency')" x-model="row.frequency"></td>
+            <td><input type="text" class="field field--sm field--ghost" data-field="measuredBy" data-help-key="" :aria-label="t('colMeasuredBy')" x-model="row.measuredBy"></td>
+            <td><input type="text" class="field field--sm field--ghost" data-field="chartedBy" data-help-key="" :aria-label="t('colChartedBy')" x-model="row.chartedBy"></td>
+            <td><textarea class="field field--sm field--ghost control-plan__grow" data-field="decisionRule" data-help-key="" :aria-label="t('colDecisionRule')" x-model="row.decisionRule"></textarea></td>
+            <td class="control-plan__col-actions">
+              <button class="dmike-del-btn" type="button" data-action="delete-row" data-help-key="modules.control-plan.actions.removeRow.help" :title="t('deleteRow')" :aria-label="t('deleteRow')" x-command="removeRow" :data-arg-row-id="row.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
+            </td>
+          </tr>
+          <tr class="control-plan__steps-row">
+            <td></td>
+            <td colspan="13">
+              <div class="control-plan__steps">
+                <span class="control-plan__steps-title context-help-anchor--overlay" data-help-key="modules.control-plan.fields.rows.steps.help" x-text="t('stepsTitle')"></span>
+                <p class="control-plan__steps-empty" x-show="noSteps(row)" x-text="t('noSteps')"></p>
+                <ol class="control-plan__step-list">
+                  <template x-for="(step, si) in row.steps" :key="step.id">
+                    <li class="control-plan__step dmike-del-btn-host" :data-step-id="step.id">
+                      <input type="text" class="field field--sm field--ghost control-plan__step-text" data-field="stepText" data-help-key="" :aria-label="t('stepText')" :placeholder="t('stepTextPlaceholder')" x-model="step.text">
+                      <input type="text" class="field field--sm field--ghost control-plan__step-responsible" data-field="stepResponsible" data-help-key="" :aria-label="t('stepResponsible')" :placeholder="t('stepResponsiblePlaceholder')" x-model="step.responsible">
+                      <button class="btn btn--icon-sm" type="button" data-action="step-up" data-help-key="modules.control-plan.actions.moveStep.help" :title="t('moveUp')" :aria-label="t('moveUp')" :disabled="isFirst(si)" x-command="moveStep" :data-arg-row-id="row.id" :data-arg-step-id="step.id" :data-arg-to="upIndex(si)"><span class="icon icon--sm" data-icon="nav.arrow-up" aria-hidden="true"></span></button>
+                      <button class="btn btn--icon-sm" type="button" data-action="step-down" data-help-key="" :title="t('moveDown')" :aria-label="t('moveDown')" :disabled="isLast(row.id, si)" x-command="moveStep" :data-arg-row-id="row.id" :data-arg-step-id="step.id" :data-arg-to="downIndex(si)"><span class="icon icon--sm" data-icon="nav.arrow-down" aria-hidden="true"></span></button>
+                      <button class="dmike-del-btn" type="button" data-action="delete-step" data-help-key="modules.control-plan.actions.removeStep.help" :title="t('deleteStep')" :aria-label="t('deleteStep')" x-command="removeStep" :data-arg-row-id="row.id" :data-arg-step-id="step.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
+                    </li>
+                  </template>
+                </ol>
+                <button class="btn btn--secondary btn--sm control-plan__add-step" type="button" data-action="add-step" data-help-key="modules.control-plan.actions.addStep.help" x-command="addStep" :data-arg-row-id="row.id" x-text="t('addStep')"></button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </template>
+    </table>
+  </div>
+</section>

@@ -1,0 +1,99 @@
+/* ═══════════════════════════════════════════════════════════
+   Control plan — module styles
+   ═══════════════════════════════════════════════════════════ */
+
+.control-plan {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+}
+
+.control-plan__empty {
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.control-plan__table-wrap {
+  overflow: auto;
+}
+
+.control-plan__table {
+  min-width: 100%;
+}
+
+.control-plan__col-num {
+  width: 2.5em;
+  text-align: right;
+  color: var(--color-text-secondary);
+}
+
+.control-plan__col-num-field {
+  width: 6em;
+}
+
+.control-plan__col-num-field .field {
+  text-align: right;
+}
+
+.control-plan__col-actions {
+  width: 2.5em;
+}
+
+.control-plan__grow {
+  field-sizing: content;
+  min-height: 2em;
+  resize: vertical;
+}
+
+.control-plan__steps-row > td {
+  border-top: none;
+  padding-top: 0;
+}
+
+.control-plan__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  padding-bottom: var(--spacing-sm);
+}
+
+.control-plan__steps-title {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  width: fit-content;
+}
+
+.control-plan__steps-empty {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.control-plan__step-list {
+  margin: 0;
+  padding-left: var(--spacing-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.control-plan__step {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.control-plan__step-text {
+  flex: 3 1 0;
+}
+
+.control-plan__step-responsible {
+  flex: 1 1 0;
+}
+
+.control-plan__add-step {
+  align-self: flex-start;
+}

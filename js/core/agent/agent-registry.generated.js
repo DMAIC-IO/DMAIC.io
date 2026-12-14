@@ -2897,6 +2897,319 @@ export const AGENT_REGISTRY = {
       "chartKeys"
     ]
   },
+  "control-plan": {
+    "available": true,
+    "schema": true,
+    "actions": {
+      "read": {
+        "params": [
+          {
+            "name": "options",
+            "type": "object",
+            "optional": true,
+            "help": "`{ fields?: string[], rows?: { from: number, to: number } }`"
+          }
+        ],
+        "returns": "AgentRead",
+        "help": "Den vollständigen Lesezustand dieser Instanz liefern."
+      },
+      "addRow": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addRow",
+        "keysHelp": "actions.addRow.params",
+        "keys": {}
+      },
+      "removeRow": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeRow",
+        "keysHelp": "actions.removeRow.params",
+        "keys": {
+          "rowId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "setRowField": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setRowField",
+        "keysHelp": "actions.setRowField.params",
+        "keys": {
+          "rowId": {
+            "type": "string",
+            "help": ""
+          },
+          "field": {
+            "type": "'characteristic'|'kind'|'specialChar'|'lsl'|'target'|'usl'|'method'|'sampleSize'|'frequency'|'measuredBy'|'chartedBy'|'decisionRule'",
+            "help": ""
+          },
+          "value": {
+            "type": "string|number|null",
+            "help": ""
+          }
+        }
+      },
+      "addStep": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addStep",
+        "keysHelp": "actions.addStep.params",
+        "keys": {
+          "rowId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "setStep": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setStep",
+        "keysHelp": "actions.setStep.params",
+        "keys": {
+          "rowId": {
+            "type": "string",
+            "help": ""
+          },
+          "stepId": {
+            "type": "string",
+            "help": ""
+          },
+          "text": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "responsible": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
+      "removeStep": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeStep",
+        "keysHelp": "actions.removeStep.params",
+        "keys": {
+          "rowId": {
+            "type": "string",
+            "help": ""
+          },
+          "stepId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "moveStep": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "moveStep",
+        "keysHelp": "actions.moveStep.params",
+        "keys": {
+          "rowId": {
+            "type": "string",
+            "help": ""
+          },
+          "stepId": {
+            "type": "string",
+            "help": ""
+          },
+          "to": {
+            "type": "number",
+            "help": ""
+          }
+        }
+      },
+      "linkChart": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "linkChart",
+        "keysHelp": "actions.linkChart.params",
+        "keys": {
+          "rowId": {
+            "type": "string",
+            "help": ""
+          },
+          "instanceId": {
+            "type": "string|null",
+            "help": "",
+            "rules": [
+              "nonEmpty"
+            ]
+          }
+        }
+      },
+      "linkRisk": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "linkRisk",
+        "keysHelp": "actions.linkRisk.params",
+        "keys": {
+          "rowId": {
+            "type": "string",
+            "help": ""
+          },
+          "instanceId": {
+            "type": "string|null",
+            "help": "",
+            "rules": [
+              "nonEmpty"
+            ]
+          },
+          "riskId": {
+            "type": "string|null",
+            "help": "",
+            "rules": [
+              "nonEmpty"
+            ]
+          }
+        }
+      },
+      "importRows": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string[]",
+        "help": "",
+        "keysOf": "importRows",
+        "keysHelp": "actions.importRows.params",
+        "keys": {
+          "rows": {
+            "type": "Array<{ characteristic?: string, kind?: ''|'kpiv'|'kpov', specialChar?: ''|'CC'|'SC', lsl?: number|null, target?: number|null, usl?: number|null, method?: string, sampleSize?: string, frequency?: string, measuredBy?: string, chartedBy?: string, decisionRule?: string, steps?: { text?: string, responsible?: string }[], chartInstanceId?: string|null, fmea?: { instanceId: string, riskId: string }|null }>",
+            "help": ""
+          }
+        }
+      }
+    },
+    "fields": {
+      "rows": {
+        "type": "Array<{ id: string, characteristic: string, kind: ''|'kpiv'|'kpov', specialChar: ''|'CC'|'SC', lsl: number|null, target: number|null, usl: number|null, method: string, sampleSize: string, frequency: string, measuredBy: string, chartedBy: string, decisionRule: string, steps: { id: string, text: string, responsible: string }[], chartInstanceId: string|null, fmea: { instanceId: string, riskId: string }|null }>",
+        "help": "",
+        "bulk": true,
+        "columns": [
+          "id",
+          "characteristic",
+          "kind",
+          "specialChar",
+          "lsl",
+          "target",
+          "usl",
+          "method",
+          "sampleSize",
+          "frequency",
+          "measuredBy",
+          "chartedBy",
+          "decisionRule",
+          "steps",
+          "chartInstanceId",
+          "fmea"
+        ]
+      }
+    },
+    "asyncTasks": [],
+    "viewFields": [],
+    "settable": [
+      "rows"
+    ],
+    "invariants": [
+      "rowIds",
+      "stepIds",
+      "specOrder"
+    ]
+  },
   "correlation": {
     "available": true,
     "schema": true,
@@ -25845,4 +26158,4 @@ export const AGENT_REGISTRY = {
 };
 
 /** Abdeckung als Zahl: n von m Modulen agentenfähig. */
-export const AGENT_COVERAGE = {"total":77,"available":77};
+export const AGENT_COVERAGE = {"total":78,"available":78};

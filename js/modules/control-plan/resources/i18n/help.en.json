@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../../../schemas/module-help.schema.json",
+  "sections": {
+    "methodology": {
+      "title": "Control Plan and Reaction Plan",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "The control plan (AIAG) records in the Control phase how the improved process is kept under control: which characteristics are monitored, with what, how often and by whom — and what to do on a signal."
+        },
+        {
+          "type": "definition",
+          "term": "Characteristic and type",
+          "content": "One row per monitored characteristic. KPIVs are inputs of the process (temperature, feed rate), KPOVs outputs on the product (dimension, weight)."
+        },
+        {
+          "type": "definition",
+          "term": "Special characteristic",
+          "content": "CC (critical: safety, legal) and SC (significant: function, fit) take over the marking from the FMEA."
+        },
+        {
+          "type": "definition",
+          "term": "Specification",
+          "content": "Lower limit, target and upper limit; each may stay empty, the values that are set do not descend."
+        },
+        {
+          "type": "definition",
+          "term": "Method, sample size, frequency",
+          "content": "What is measured with, how many parts and how often — the basis the control chart is built on."
+        },
+        {
+          "type": "definition",
+          "term": "Reaction plan (OCAP)",
+          "content": "The steps on a signal in a fixed order, each with a responsible person: stop, contain, find the cause, correct, acknowledge."
+        }
+      ]
+    },
+    "example": {
+      "title": "Example",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Click “+ Add Characteristic” to create a row and name the characteristic.",
+            "Choose or enter the type, special characteristic and specification.",
+            "Fill in method, sample size, frequency and the responsible persons.",
+            "Under “Reaction Plan”, add the steps for a signal with “+ Step” and order them with the arrows."
+          ]
+        }
+      ]
+    }
+  }
+}
