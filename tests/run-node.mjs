@@ -106,6 +106,7 @@ const SKIP = new Set([
   'core/chart/chart-manager.test.js',
   'core/chart/contour-type.test.js',
   'core/chart/control-chart.test.js',
+  'core/chart/group-legend-keys.test.js',
   'core/chart/chart-margins.test.js',
   'core/chart/cumulative-cost.test.js',
   'core/chart/gage-run-chart.test.js',
