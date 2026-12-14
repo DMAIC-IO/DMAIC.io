@@ -192,3 +192,25 @@ suite('Series edits by key', () => {
     assertDeepEqual(reordered.groups[0].color, undefined);
   });
 });
+
+suite('visible back on: the module decides again', () => {
+  const ed = { base: [], series: ['visible'], items: 'groups' };
+
+  test('the eye switched off and on stores no visible: a placeholder hidden by the module stays hidden', () => {
+    const cfg = { groups: [{ key: 'a', name: 'A', values: [1, 2] }, { key: 'b', name: 'B', values: [3, 4] }] };
+    const off = diffEdits({}, pickShown(cfg, ed, cfg), pickShown({ groups: [cfg.groups[0], { ...cfg.groups[1], visible: false }] }, ed, cfg), ed, new Set()).next;
+    assertDeepEqual(off.series, [{ key: 'b', name: 'B', visible: false }]);
+    const shownOff = pickShown(applyEdits(cfg, off, ed, new Set()), ed, cfg);
+    const on = diffEdits(off, shownOff, pickShown({ groups: [cfg.groups[0], { ...cfg.groups[1], visible: true }] }, ed, cfg), ed, new Set(), cfg).next;
+    assertDeepEqual(on.series, undefined);
+    // The data shrink: the module marks B as a placeholder; nothing stored brings it back.
+    const shrunk = { groups: [cfg.groups[0], { key: 'b', name: 'B', values: [], visible: false }] };
+    assertDeepEqual(applyEdits(shrunk, on, ed, new Set()).groups[1].visible, false);
+  });
+
+  test('an item the module hides can still be shown: visible true is stored there', () => {
+    const cfg = { groups: [{ key: 'a', name: 'A', values: [1, 2], visible: false }] };
+    const next = diffEdits({}, pickShown(cfg, ed, cfg), pickShown({ groups: [{ ...cfg.groups[0], visible: true }] }, ed, cfg), ed, new Set(), cfg).next;
+    assertDeepEqual(next.series, [{ key: 'a', name: 'A', visible: true }]);
+  });
+});

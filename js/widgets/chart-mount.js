@@ -146,7 +146,7 @@ export function chartMount(widget, toChart = (c) => c) {
       // Closed project: the chart shows the change (zoom, axis), nothing is stored.
       if (services.stateManager?.isCompleted?.() === true) return;
       const after = pickShown(chart.config, editable, cfg);
-      const { next, cleared } = diffEdits(value.get(), shown, after, editable, ownedKeys(cfg));
+      const { next, cleared } = diffEdits(value.get(), shown, after, editable, ownedKeys(cfg), cfg);
       written = JSON.stringify(next);
       if (!value.set(next)) { written = null; restore(chart, cfg, after); return; }
       // Das Feld bringt den Wert in seine Form (Schlüsselreihenfolge des Schemas): verglichen wird mit dem gespeicherten.

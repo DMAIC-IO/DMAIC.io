@@ -113,9 +113,13 @@ export function pickShown(chartConfig, editable, config = null) {
  * @param {Record<string, any>} after `pickShown` danach
  * @param {{ base: readonly string[], series: readonly string[], items?: string }} editable
  * @param {Set<string>} owned
+ * @param {Record<string, any>|null} [config] module config without edits (same as for
+ *   `pickShown`): an item switched back to `visible: true` where the module does not hide it
+ *   stores no `visible`, so the module's own `visible: false` (a placeholder for a series
+ *   without data) wins again later
  * @returns {{ next: Record<string, any>, cleared: string[] }}
  */
-export function diffEdits(prev, before, after, editable, owned) {
+export function diffEdits(prev, before, after, editable, owned, config = null) {
   const next = clone(prev ?? {});
   /** @type {string[]} */
   const cleared = [];
@@ -135,7 +139,8 @@ export function diffEdits(prev, before, after, editable, owned) {
       for (const k of [...editable.series, 'label']) {
         if (same(before.series[i][k], s[k])) continue;
         const row = rowFor(rows, key, name, shared);
-        if (s[k] === undefined) delete row[k]; else row[k] = clone(s[k]);
+        const moduleShows = k === 'visible' && s[k] === true && config?.[itemsOf(editable)]?.[i]?.visible !== false;
+        if (s[k] === undefined || moduleShows) delete row[k]; else row[k] = clone(s[k]);
       }
     });
     const kept = rows.filter((/** @type {any} */ r) => Object.keys(r).some((k) => k !== 'name' && k !== 'key'));
