@@ -138,6 +138,20 @@ suite('Diagramm-Widgets: Schemas', () => {
     assertDeepEqual(scatterChart.editable.series, ['connectLine', 'color', 'visible', 'symbol', 'markerSize', 'stroke', 'strokeWidth']);
   });
 
+  test('computed lines and areas take a role key; editor lines and areas do not', () => {
+    const line = { key: 'l:zero', dir: 'h', value: 0 };
+    const area = { key: 'a:ci', dir: 'x', min: 0, max: 1 };
+    for (const w of [scatterChart, histogramChart, controlChart, probabilityPlotChart]) {
+      checkValue(w.props.config, 'c', { moduleRefLines: [line], moduleRefAreas: [area] });
+    }
+    assertThrows(() => checkValue(scatterChart.props.config, 'c', { refLines: [line] }), /key/);
+    assertThrows(() => checkValue(scatterChart.props.config, 'c', { refAreas: [area] }), /key/);
+  });
+
+  test('probability plot: a series takes a key', () => {
+    checkValue(probabilityPlotChart.props.config, 'c', { series: [{ name: 'R', key: 'residuals', values: [0.1, -0.2] }] });
+  });
+
   test('Streudiagramm: Flächen bearbeitbar, Schalter editFills nur in der Konfiguration', () => {
     const fill = { series: 'A', to: 'series', value: 0, toSeries: 'B', xMin: null, xMax: 4, zone: 'split', color: 'rgba(1,2,3,0.25)', colorBelow: 'red', label: 'F' };
     assertDeepEqual(checkValue(scatterChart.edits(), 'e', { fills: [fill] }), { fills: [fill] });

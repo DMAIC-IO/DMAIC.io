@@ -23,6 +23,12 @@ export const REF_AREA = object({
   dir: oneOf(['x', 'y']), min: number(), max: number(),
   label: text(opt), color: text(opt), hidden: boolean(opt),
 });
+/**
+ * A line or area the module computes: like the editor's, plus an optional
+ * role key with its kind prefix (`l:ucl`, `a:ci`) that keeps its legend
+ * place and eye while label and value change (ChartBase._legendEntries).
+ */
+const keyed = (/** @type {any} */ spec) => object({ key: text(opt), ...spec.shape });
 
 /** Editor settings of series that come from the data, keyed by their name (core/chart/series-styles.js). */
 export const SERIES_STYLES = list(object({
@@ -61,7 +67,7 @@ export const BASE = Object.freeze({
   refLines: list(REF_LINE, ed), refAreas: list(REF_AREA, ed),
   // Vom Modul berechnete Linien/Bereiche: gezeichnet vor denen des Editors,
   // nicht im Editor, nicht gespeichert (ChartBase._allRefLines).
-  moduleRefLines: list(REF_LINE, opt), moduleRefAreas: list(REF_AREA, opt),
+  moduleRefLines: list(keyed(REF_LINE), opt), moduleRefAreas: list(keyed(REF_AREA), opt),
   axisRange: AXIS_RANGE, axisFormat: AXIS_FORMAT,
   chartWidth: number({ ...ed, nullable: true, min: 100, max: 4000 }), chartHeight: number({ ...ed, nullable: true, min: 100, max: 4000 }),
   sizeExportOnly: boolean(ed), legendOrder: list(text(), ed), legendHidden: list(text(), ed),

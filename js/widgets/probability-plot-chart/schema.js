@@ -10,7 +10,8 @@ export default chartWidget({
   type: 'probability-plot',
   keys: { data: list(number(), opt), distribution: text(opt), markerColor: text(opt) },
   series: {
-    name: text(), values: list(number()),
+    // `key`: stable series key from the module (a role or a row id), outlives renaming.
+    name: text(), key: text(opt), values: list(number()),
     color: text(ed), visible: boolean(ed), markerSymbol: text(ed), markerSize: number({ ...ed, min: 0 }),
     markerStroke: text(ed), markerStrokeWidth: number({ ...ed, min: 0 }), lineColor: text(ed),
   },
