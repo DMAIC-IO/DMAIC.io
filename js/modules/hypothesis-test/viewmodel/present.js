@@ -695,6 +695,7 @@ const residualCache = new WeakMap();
 /**
  * Die vier Residuendiagramme (Fisher / Welch). Die Residuen sind durch ihre
  * Stichprobenstandardabweichung standardisiert, wie im Regressionsmodul.
+ * Series and zero lines carry role keys (`residuals`, `l:zero`).
  * @param {{ residualPlot?: { residuals: number[], fitted: number[] }|null }|null|undefined} result  Ergebnis von `analyze()`
  * @param {Translate} t
  * @returns {ResidualCharts|null}  `null`, wenn keine Residuen vorliegen
@@ -711,9 +712,9 @@ export function residualCharts(result, t) {
   const sd = Math.sqrt(residuals.reduce((a, v) => a + (v - mean) ** 2, 0) / (n - 1));
   const standardized = residuals.map((v) => (sd > 0 ? (v - mean) / sd : 0));
   const order = residuals.map((_, i) => i + 1);
-  const zeroLine = [{ dir: 'h', value: 0, dash: 'dash', width: 1, color: 'var(--color-error)', label: '0' }];
+  const zeroLine = [{ key: 'l:zero', dir: 'h', value: 0, dash: 'dash', width: 1, color: 'var(--color-error)', label: '0' }];
   const dot = (color, x, y) => ({
-    name: t('residuals'), color, markerSize: 4, strokeWidth: 0.75, symbol: 'circle', x, y,
+    key: 'residuals', name: t('residuals'), color, markerSize: 4, strokeWidth: 0.75, symbol: 'circle', x, y,
   });
   /** @type {ResidualCharts} */
   const charts = {
@@ -724,7 +725,7 @@ export function residualCharts(result, t) {
     prob: {
       title: t('residualsNormalPlot'), xLabel: t('residuals'), yLabel: t('residualsPercent'),
       showLegend: false,
-      series: [{ name: t('residuals'), values: standardized, color: 'var(--color-chart-5)' }],
+      series: [{ key: 'residuals', name: t('residuals'), values: standardized, color: 'var(--color-chart-5)' }],
     },
     hist: {
       title: t('residualsHistogram'), xLabel: t('residuals'), yLabel: t('residualsFrequency'),

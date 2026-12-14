@@ -1,4 +1,4 @@
-import { suite, test, assertEqual, assertTrue } from '../test-utils.js';
+import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../test-utils.js';
 import { analyze } from '../../js/modules/hypothesis-test/domain/analyze.js';
 import { presentResult, insufficientText, residualCharts, previewHypotheses } from '../../js/modules/hypothesis-test/viewmodel/present.js';
 import { NORMAL_GROUPS, SKEWED_GROUPS, bookGroups, loadT, loadRealT, BONETT_SPLIT_LARGE, BONETT_SPLIT_SMALL } from './hypothesis-test-groups.js';
@@ -138,6 +138,8 @@ suite('residualCharts', () => {
       for (const x of Object.values(c)) { assertEqual(x.type, undefined); assertEqual(x.editKey, undefined); }
       assertTrue(c.hist.showNormalCurve, 'Histogramm mit Normalkurve');
       assertEqual(c.fitted.series[0].x.length, 24);
+      assertDeepEqual([c.fitted, c.prob, c.order].map((x) => x.series.map((s) => s.key)), [['residuals'], ['residuals'], ['residuals']]);
+      assertDeepEqual([c.fitted, c.order].map((x) => x.moduleRefLines.map((l) => l.key)), [['l:zero'], ['l:zero']]);
     });
   }
 
