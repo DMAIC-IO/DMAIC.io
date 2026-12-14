@@ -298,6 +298,8 @@ export default class IndividualValuePlotChart extends ChartBase {
           || chartColors[i % chartColors.length],
         strokeWidth: this.config.pointStrokeWidth ?? 1.2,
         label: g.name || `Group ${i + 1}`,
+        // A stable group key (row id, `rowId|level` or a role) keeps legend place and eye.
+        ...(g.key != null && { key: `s:${g.key}` }),
       }));
   }
 

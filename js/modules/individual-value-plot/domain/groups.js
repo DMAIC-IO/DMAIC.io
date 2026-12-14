@@ -9,9 +9,9 @@ const GROUP_SLOTS = /** @type {const} */ (['group', 'group2', 'group3']);
 const isNum = (v) => typeof v === 'number' && !Number.isNaN(v);
 
 /**
- * @typedef {{ value: object|null, group: object|null, group2: object|null, group3: object|null }} DatasetRow
+ * @typedef {{ id?: string, value: object|null, group: object|null, group2: object|null, group3: object|null }} DatasetRow
  * @typedef {{ values: (ref: object) => any[]|null, name: (ref: object) => string|null }} ColumnReader
- * @typedef {{ name: string, values: number[], visible?: boolean }} Group
+ * @typedef {{ key?: string, name: string, values: number[], visible?: boolean }} Group
  */
 
 /**
@@ -24,6 +24,10 @@ const isNum = (v) => typeof v === 'number' && !Number.isNaN(v);
  * Reihen ohne verwertbare Werte stehen mit Namen in `omitted`, die übrigen
  * Gruppen bleiben. Ohne Gruppenspalte behält eine solche Reihe ihren Platz
  * (`visible: false`), damit die Farben der folgenden Gruppen nicht wechseln.
+ *
+ * Stable key: a group of a row with an `id` carries `key` = the row id, a
+ * group of a split `<row id>|<level value>[|<level value>…]` (one value per
+ * group column). Rows without an id give no key.
  *
  * @param {readonly DatasetRow[]} datasets
  * @param {ColumnReader} read
@@ -39,29 +43,32 @@ export function buildGroups(datasets, read) {
     const raw = read.values(/** @type {object} */ (ds.value)) ?? [];
     const col = read.name(/** @type {object} */ (ds.value)) ?? '?';
     const groupRefs = GROUP_SLOTS.map((k) => ds[k]).filter(Boolean);
+    /** @param {string} [level] */
+    const keyOf = (level) => (ds.id ? { key: level === undefined ? ds.id : `${ds.id}|${level}` } : {});
     if (groupRefs.length === 0) {
       const values = raw.filter(isNum);
       if (values.length === 0) {
         omitted.push(col);
-        groups.push({ name: col, values, visible: false });
-      } else groups.push({ name: col, values });
+        groups.push({ ...keyOf(), name: col, values, visible: false });
+      } else groups.push({ ...keyOf(), name: col, values });
       continue;
     }
     const groupCols = groupRefs.map((g) => read.values(/** @type {object} */ (g)) ?? []);
     const len = Math.min(raw.length, ...groupCols.map((arr) => arr.length));
-    /** @type {Map<string, number[]>} */
+    /** @type {Map<string, { levels: string[], values: number[] }>} */
     const buckets = new Map();
     for (let j = 0; j < len; j++) {
       const v = raw[j];
       if (!isNum(v)) continue;
       const tuple = groupCols.map((arr) => arr[j]);
       if (tuple.some((x) => x == null)) continue;
-      const key = tuple.map(String).join(' | ');
-      if (!buckets.has(key)) buckets.set(key, []);
-      /** @type {number[]} */ (buckets.get(key)).push(v);
+      const levels = tuple.map(String);
+      const label = levels.join(' | ');
+      if (!buckets.has(label)) buckets.set(label, { levels, values: [] });
+      /** @type {{ values: number[] }} */ (buckets.get(label)).values.push(v);
     }
     if (buckets.size === 0) omitted.push(col);
-    for (const [key, values] of buckets) groups.push({ name: `${col} — ${key}`, values });
+    for (const [label, { levels, values }] of buckets) groups.push({ ...keyOf(levels.join('|')), name: `${col} — ${label}`, values });
   }
   return { groups, omitted };
 }
