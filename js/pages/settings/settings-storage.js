@@ -3,7 +3,7 @@
  *
  * Lists the data older versions left in this browser and lets the user delete
  * it. The app never deletes old version data on its own; this is the only
- * place that does (spec 2026-12-15-old-version-data-design.md). The confirm
+ * place that does. The confirm
  * comes from the core (`data-confirm-delete` on the buttons), so the handlers
  * here delete without asking. DOM-free, like settings-agent.js, so it is
  * testable without Alpine.
