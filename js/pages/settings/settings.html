@@ -237,6 +237,29 @@
       </div>
     </div>
 
+    <!-- Tab: Storage -->
+    <div class="settings-tab-content" :class="isTab('storage') ? 'settings-tab-content--active' : ''"
+         data-tab-content="storage" x-show="isTab('storage')">
+      <div class="settings-section settings-storage" id="settings-storage">
+        <label class="settings-section__label"><span class="context-help-anchor--overlay" data-help-key="settings.help.storage" x-text="t('storageTitle')"></span></label>
+        <p class="settings-hint" x-text="t('storageHint')"></p>
+        <template x-for="v in oldVersions" :key="v.versionMM">
+          <div class="settings-storage__row" :data-version="v.versionMM">
+            <span class="settings-storage__label" x-text="v.label"></span>
+            <span class="settings-storage__count" x-text="oldVersionCountText(v)"></span>
+            <button type="button" class="btn btn--sm btn--ghost settings-storage__delete"
+                    data-confirm-delete :data-confirm-message="t('storageConfirmOne', { version: v.versionMM })"
+                    @click="deleteOldVersion(v.versionMM)" x-text="t('storageDelete')"></button>
+          </div>
+        </template>
+        <button type="button" class="btn btn--sm btn--ghost settings-storage__delete-all"
+                x-show="oldVersions.length > 1"
+                data-confirm-delete :data-confirm-message="t('storageConfirmAll')"
+                @click="deleteAllOldVersions()" x-text="t('storageDeleteAll')"></button>
+        <p class="settings-hint settings-storage__empty" x-show="oldVersions.length === 0" x-text="t('storageEmpty')"></p>
+      </div>
+    </div>
+
     <!-- Tab: Dev Tools -->
     <div class="settings-tab-content" :class="isTab('devtools') ? 'settings-tab-content--active' : ''"
          data-tab-content="devtools" x-show="isTab('devtools')">
