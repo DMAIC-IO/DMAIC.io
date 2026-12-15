@@ -73,7 +73,7 @@ function opShapes() {
  *   ein frischer (Naht für Unit-Tests)
  * @returns {{
  *   interact: (input?: object|object[]) => Promise<object>,
- *   interactAsModule: (input: object|object[], caller: { instanceId: string|null, moduleId: string, quiet?: boolean }) => Promise<object>,
+ *   interactAsModule: (input: object|object[], caller: { instanceId: string|null, moduleId: string, quiet?: boolean, onBackgroundChange?: (ids: string[]) => void }) => Promise<object>,
  * }}
  */
 export function createAgentRuntime(deps) {
@@ -244,12 +244,15 @@ export function createAgentRuntime(deps) {
    * Meldet geänderte Instanzen, die am Ende des Aufrufs nicht angezeigt
    * werden — ein Toast je Aufruf. Der Host kann fehlen (Tests, Teil-Hosts).
    * @param {string[]} ids
+   * @param {((ids: string[]) => void)|null} [report]  the caller's own report instead of the toast
    */
-  function notifyBackground(ids) {
+  function notifyBackground(ids, report = null) {
     // Ein Toast darf das Ergebnis eines schon angewandten Stapels nie kippen.
     try {
       const hidden = ids.filter(id => !host.isDisplayed?.(id));
-      if (hidden.length > 0) host.notifyBackgroundChange?.(hidden);
+      if (hidden.length === 0) return;
+      if (report) report(hidden);
+      else host.notifyBackgroundChange?.(hidden);
     } catch (err) {
       console.warn('[agent] background-change toast failed', err);
     }
@@ -445,7 +448,7 @@ export function createAgentRuntime(deps) {
    * @param {boolean} [opts.consent]  Einwilligungstor fragen (Agent)
    * @param {boolean} [opts.revisions]  Lesen vor Schreiben prüfen und
    *   vermerken (Agent)
-   * @param {{ instanceId: string|null, moduleId: string, quiet?: boolean }} [opts.caller]  das
+   * @param {{ instanceId: string|null, moduleId: string, quiet?: boolean, onBackgroundChange?: (ids: string[]) => void }} [opts.caller]  das
    *   aufrufende Modul (Modulweg)
    * @param {object} [opts.run]  der Lauf aus `newRun()`; ohne Angabe ein frischer
    * @param {boolean} [opts.inline]  im laufenden Stapel wiedereingetreten:
@@ -651,8 +654,11 @@ export function createAgentRuntime(deps) {
     // Ein Kerndienst (`interactAsKernel`, Aufrufer ohne Instanz) schreibt im
     // Auftrag des Nutzers, etwa die ZEG-Synchronisation nach einer
     // Stift-Eingabe: kein Agent hat etwas geändert, also kein Toast.
-    // Ebenso ein Modul mit `quiet`: es zeigt die Änderung selbst.
-    const toast = (ids) => { if (!(caller && (caller.instanceId === null || caller.quiet))) notifyBackground(ids); };
+    // Ebenso ein Modul mit `quiet`: es zeigt die Änderung selbst. With
+    // `onBackgroundChange` the caller gets the hidden changed instances and
+    // reports them itself (the example loader names them in its message).
+    const report = typeof caller?.onBackgroundChange === 'function' ? caller.onBackgroundChange : null;
+    const toast = (ids) => { if (!(caller && (caller.instanceId === null || caller.quiet))) notifyBackground(ids, report); };
 
     // Ganz oder gar nicht: nach einem Laufzeitfehler alles zurück, was der
     // Stapel geschrieben hat — auch das innerer Stapel. Danach gibt es keine
@@ -824,9 +830,11 @@ export function createAgentRuntime(deps) {
      * eigener Prüfung, Speichern am Ende des äußeren); jeder andere
      * Aufruf reiht sich hinten ein.
      * @param {object|object[]} input
-     * @param {{ instanceId: string|null, moduleId: string, quiet?: boolean }} caller  `instanceId`
+     * @param {{ instanceId: string|null, moduleId: string, quiet?: boolean, onBackgroundChange?: (ids: string[]) => void }} caller  `instanceId`
      *   null für einen Kerndienst (`Workspace#interactAsKernel`); `quiet`
-     *   unterdrückt den Hintergrund-Toast (im Wiedereintritt gilt der äußere Stapel)
+     *   unterdrückt den Hintergrund-Toast (im Wiedereintritt gilt der äußere Stapel);
+     *   `onBackgroundChange` gets the changed instances that are not displayed
+     *   instead of the toast
      * @returns {Promise<object>}
      */
     interactAsModule(input, caller) {

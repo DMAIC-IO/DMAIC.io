@@ -149,7 +149,7 @@ export class Workspace {
   /**
    * Den Stapelweg der Agentenfläche für Module verdrahten
    * (`ctx.instances.interact`). Vor dem Setzen meldet `interact` `surface_failed`.
-   * @param {(stack: object[], caller: { instanceId: string|null, moduleId: string, quiet?: boolean }) => Promise<object>} fn
+   * @param {(stack: object[], caller: { instanceId: string|null, moduleId: string, quiet?: boolean, onBackgroundChange?: (ids: string[]) => void }) => Promise<object>} fn
    */
   setModuleInteract(fn) { this._moduleInteract = fn; }
 
@@ -184,7 +184,7 @@ export class Workspace {
   /**
    * Gemeinsamer Stapelweg für Module und Kerndienste.
    * @param {object[]} stack
-   * @param {{ instanceId: string|null, moduleId: string, quiet?: boolean }} caller
+   * @param {{ instanceId: string|null, moduleId: string, quiet?: boolean, onBackgroundChange?: (ids: string[]) => void }} caller
    * @returns {Promise<object>}
    */
   async _interactAs(stack, caller) {
@@ -1058,7 +1058,12 @@ export class Workspace {
     const svc = this._instanceService;
     // Lesen direkt; Schreiben nur als Stapel über die Agentenfläche, mit
     // gebundenem Aufrufer. Das Verdrahten kann später erfolgen als der Mount.
-    const interact = (stack, { quiet = false } = {}) => this._interactAs(stack, { instanceId, moduleId, ...(quiet ? { quiet } : {}) });
+    // `onBackgroundChange` is for the example loader (`loadExample`): the
+    // changed instances come back to it instead of the background toast.
+    const interact = (stack, { quiet = false, onBackgroundChange } = {}) => this._interactAs(stack, {
+      instanceId, moduleId, ...(quiet ? { quiet } : {}),
+      ...(typeof onBackgroundChange === 'function' ? { onBackgroundChange } : {}),
+    });
     return {
       instanceId,
       instances: svc ? Object.freeze({ list: svc.list, read: svc.read, readSync: svc.readSync, interact }) : undefined,

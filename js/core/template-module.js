@@ -173,6 +173,46 @@ function idleTaskStatus(defs) {
 }
 
 /**
+ * The success message of an example whose hook also changed other instances
+ * (`beforeLoadExample` writing through `interact`): one toast that names them,
+ * worded like the background-change toast, and offers to open the first. It
+ * replaces the background toast those changes would otherwise raise.
+ * @param {{ i18n: { t: (key: string, params?: object) => string },
+ *   instances?: { list: () => Array<{ instanceId: string, moduleId: string, title: string }>,
+ *     interact: (stack: any) => Promise<any> },
+ *   notify?: (message: string, type?: string, icon?: string|null, options?: object) => void }} ctx
+ * @param {string} title the example's title
+ * @param {string[]} ids the changed instances that were not displayed
+ * @returns {boolean} false when none of them exists any more (the caller shows the plain message)
+ */
+function notifyExampleWithChanges(ctx, title, ids) {
+  if (ids.length === 0 || !ctx.instances) return false;
+  const records = ctx.instances.list();
+  const present = ids.map((id) => records.find((r) => r.instanceId === id)).filter(Boolean);
+  if (present.length === 0) return false;
+  const t = (/** @type {string} */ key, /** @type {object} */ params) => ctx.i18n.t(key, params);
+  let changed;
+  if (present.length === 1) {
+    const module = t(`modules.${present[0].moduleId}.name`);
+    changed = present[0].title
+      ? t('agent.backgroundChange.one', { module, name: present[0].title })
+      : t('agent.backgroundChange.oneUnnamed', { module });
+  } else {
+    changed = t('agent.backgroundChange.many', { n: present.length });
+  }
+  const first = present[0].instanceId;
+  ctx.notify?.(t('moduleHelp.exampleLoadedChanged', { title, changed }), 'success', null, {
+    action: {
+      label: t('agent.backgroundChange.show'),
+      // The same navigation as the background toast (`host.openInstance`).
+      onClick: () => ctx.instances?.interact([{ op: 'instance.open', instance: first }])
+        .catch((/** @type {any} */ err) => console.warn('[createModule] opening the changed instance failed', err)),
+    },
+  });
+  return true;
+}
+
+/**
  * Wird die Hülle nach einem Neuaufbau wieder belebt? Ja, wenn sie im Dokument
  * hängt oder ihre Komponente noch lebt — eine Einhängung ohne Dokument (etwa
  * beim Laden von Beispielen im Hintergrund) war nie eingehängt und behält ihr
@@ -1447,12 +1487,22 @@ export function createModule(base) {
         ? registry.loadWorksheetExample : null;
       // An example is new content: its datasets rows get their ids in the loading write.
       const withIds = (/** @type {any} */ data) => (schema ? stateWithRowIds(Model, data, activeContext(this._context?.stateManager)) : data);
+      /** Instances the hook's stacks changed in the background, in order. */
+      const changedElsewhere = [];
       if (typeof beforeLoadExample === 'function') {
         // Der Hook darf ein Promise liefern (er schreibt etwa über
         // `ctx.instances.interact` in eine fremde Instanz). Wirft oder
         // verwirft er, bricht das Laden ohne `setState` ab.
+        // The hook writes through the `interact` handed to it: the instances
+        // it changes come back here instead of a background toast of their
+        // own, and the success message below names them.
+        const interact = (/** @type {any} */ stack) => this._context.instances.interact(stack, {
+          onBackgroundChange: (/** @type {string[]} */ ids) => {
+            for (const changedId of ids) if (!changedElsewhere.includes(changedId)) changedElsewhere.push(changedId);
+          },
+        });
         try {
-          exampleData = await beforeLoadExample.call(this, payload.data);
+          exampleData = await beforeLoadExample.call(this, payload.data, { interact });
         } catch (err) {
           console.warn(`[createModule] ${id}: beforeLoadExample failed`, err);
           this._context?.notify?.(this._context.i18n.t('moduleHelp.exampleLoadError'), 'error');
@@ -1469,6 +1519,7 @@ export function createModule(base) {
       this.setState(withIds(exampleData));
       const lang = this._context.i18n.getLanguage();
       const title = payload.meta?.title?.[lang] || payload.meta?.title?.en || payload.meta?.id || '';
+      if (notifyExampleWithChanges(this._context, title, changedElsewhere)) return;
       this._context.notify?.(
         this._context.i18n.t('moduleHelp.exampleLoaded').replace('{title}', title),
         'success'

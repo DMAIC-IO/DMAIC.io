@@ -328,6 +328,7 @@
     "loadButton": "Laden",
     "source": "Quelle",
     "exampleLoaded": "Beispiel geladen: {title}",
+    "exampleLoadedChanged": "Beispiel geladen: {title} — {changed}",
     "exampleLoadError": "Beispiel konnte nicht geladen werden",
     "scenarioNotFound": "Unbekanntes Szenario — der Link verweist auf ein Szenario, das es nicht (mehr) gibt.",
     "confirmOverwriteTitle": "Bestehende Daten überschreiben?",

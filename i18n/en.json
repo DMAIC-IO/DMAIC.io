@@ -328,6 +328,7 @@
     "loadButton": "Load",
     "source": "Source",
     "exampleLoaded": "Example loaded: {title}",
+    "exampleLoadedChanged": "Example loaded: {title} — {changed}",
     "exampleLoadError": "Failed to load example",
     "scenarioNotFound": "Unknown scenario — the link points to a scenario that no longer exists.",
     "confirmOverwriteTitle": "Overwrite existing data?",

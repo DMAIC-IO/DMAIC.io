@@ -252,4 +252,17 @@ suite('kano: Beispiel mit Baum (drei Lagen)', () => {
     await assertRejects(() => beforeLoadExample.call(host(w), bad), /tree stack failed/);
     assertEqual(w.models().get('t1').vocs.length, 0);
   });
+
+  test('the stack goes through the interact the core hands to the hook', async () => {
+    const data = await fetchJson('../../../js/modules/kano/resources/examples/projects/kano-lieferservice.json');
+    const w = world();
+    const h = host(w);
+    const own = [];
+    h._context.instances = { ...w.instances, interact: async () => { throw new Error('module interact used'); } };
+    const out = await beforeLoadExample.call(h, data, {
+      interact: (stack) => { own.push(stack); return w.instances.interact(stack); },
+    });
+    assertEqual(own.length, 1);
+    assertEqual(typeof out.source.instanceId, 'string');
+  });
 });

@@ -35,6 +35,11 @@ suite('workspace ctx.instances.interact', () => {
     assertEqual(calls[0].caller.quiet, undefined);
     await ctx.instances.interact(stack, { quiet: true });
     assertEqual(calls[1].caller.quiet, true);
+    assertEqual('onBackgroundChange' in calls[1].caller, false);
+    const report = () => {};
+    await ctx.instances.interact(stack, { onBackgroundChange: report });
+    assertEqual(calls[2].caller.onBackgroundChange, report);
+    assertEqual(calls[2].caller.instanceId, 'i7');
   });
 
   test('interact before surface ready returns surface_failed', async () => {

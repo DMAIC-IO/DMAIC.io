@@ -383,6 +383,90 @@ suite('createModule: beforeLoadExample darf ein Promise liefern', () => {
   });
 });
 
+/**
+ * A hook module whose context has `ctx.instances`: `interact` records its
+ * calls and, if asked to, reports `changed` as changed in the background.
+ * @param {(data: any, scope: any) => any} hook
+ * @param {{ changed?: string[], records?: any[] }} [opts]
+ */
+function stackHookModule(hook, { changed = [], records = [] } = {}) {
+  const made = hookModule(hook);
+  const calls = [];
+  made.mod._context.notify = (...args) => made.log.notes.push(args);
+  // A method that reads `this`, like the real I18n: the message must not unbind it.
+  made.mod._context.i18n = {
+    lang: 'de',
+    t(k, p) { return `${this.lang === 'de' ? '' : '?'}${p ? `${k}${JSON.stringify(p)}` : k}`; },
+    getLanguage() { return this.lang; },
+  };
+  made.mod._context.instances = {
+    list: () => records,
+    interact: async (stack, opts) => {
+      calls.push({ stack, opts });
+      if (changed.length > 0) opts?.onBackgroundChange?.(changed);
+      return { ok: true, results: [] };
+    },
+  };
+  return { ...made, calls };
+}
+
+suite('createModule: a stack from beforeLoadExample reports in the success message', () => {
+  const tree = { instanceId: 'tree-1', moduleId: 'voc-ctx-tree', phase: 'define', title: '' };
+
+  test('the hook gets an interact that asks the core for the changed instances', async () => {
+    const { mod, calls } = stackHookModule(async (data, scope) => {
+      await scope.interact([{ op: 'instance.call' }]);
+      return { title: 'neu' };
+    });
+    await mod.loadExample({ meta: { id: 'ex' }, data: {} });
+    assertEqual(calls.length, 1);
+    assertEqual(typeof calls[0].opts.onBackgroundChange, 'function');
+  });
+
+  test('one message names the changed instance and opens it', async () => {
+    const { mod, log, calls } = stackHookModule(async (data, scope) => {
+      await scope.interact([{ op: 'instance.call' }]);
+      return { title: 'neu' };
+    }, { changed: ['tree-1'], records: [tree] });
+    await mod.loadExample({ meta: { id: 'ex', title: { de: 'Lieferdienst' } }, data: {} });
+    assertEqual(mod.getState().title, 'neu');
+    assertEqual(log.notes.length, 1);
+    const [message, kind, iconName, options] = log.notes[0];
+    assertEqual(kind, 'success');
+    assertEqual(iconName, null);
+    assertEqual(message, 'moduleHelp.exampleLoadedChanged{"title":"Lieferdienst","changed":"agent.backgroundChange.oneUnnamed{\\"module\\":\\"modules.voc-ctx-tree.name\\"}"}');
+    assertEqual(options.action.label, 'agent.backgroundChange.show');
+    options.action.onClick();
+    assertDeepEqual(calls[1].stack, [{ op: 'instance.open', instance: 'tree-1' }]);
+  });
+
+  test('a named instance carries its name; several are counted', async () => {
+    const named = { ...tree, title: 'Kunde' };
+    const one = stackHookModule(async (d, s) => { await s.interact([]); return { title: 'a' }; },
+      { changed: ['tree-1'], records: [named] });
+    await one.mod.loadExample({ meta: { id: 'ex' }, data: {} });
+    assertTrue(one.log.notes[0][0].includes('agent.backgroundChange.one{'), one.log.notes[0][0]);
+    assertTrue(one.log.notes[0][0].includes('Kunde'), one.log.notes[0][0]);
+    const two = stackHookModule(async (d, s) => { await s.interact([]); return { title: 'a' }; },
+      { changed: ['tree-1', 'tree-2'], records: [tree, { ...tree, instanceId: 'tree-2' }] });
+    await two.mod.loadExample({ meta: { id: 'ex' }, data: {} });
+    assertTrue(two.log.notes[0][0].includes('agent.backgroundChange.many{\\"n\\":2}'), two.log.notes[0][0]);
+  });
+
+  test('without a background change the message stays the plain one', async () => {
+    const { mod, log } = stackHookModule(async (d, s) => { await s.interact([]); return { title: 'a' }; });
+    await mod.loadExample({ meta: { id: 'ex' }, data: {} });
+    assertDeepEqual(log.notes, [['moduleHelp.exampleLoaded', 'success']]);
+  });
+
+  test('a removed instance is not named', async () => {
+    const { mod, log } = stackHookModule(async (d, s) => { await s.interact([]); return { title: 'a' }; },
+      { changed: ['gone'], records: [tree] });
+    await mod.loadExample({ meta: { id: 'ex' }, data: {} });
+    assertDeepEqual(log.notes, [['moduleHelp.exampleLoaded', 'success']]);
+  });
+});
+
 // ─── fromExample: fremde Beispielformen vor dem Arbeitsblatt-Zweig ─────
 
 /** Wie `sourcedModule`, aber mit `fromExample` statt `beforeLoadExample`. */
