@@ -325,6 +325,7 @@ export function commit(model, sheet, change, onError, { rowWrite = false, invers
  * change carries the old head, so undo restores the role.
  * @param {any} model @param {any} sheet @param {Change} change
  * @param {(c: number, r: number, error: string) => void} [onError]
+ * @param {{ rowWrite?: boolean, inverse?: boolean }} [opts] as for `commit`
  * @returns {void}
  */
 function commitCalculated(model, sheet, change, onError, opts) {

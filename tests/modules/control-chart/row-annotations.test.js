@@ -197,7 +197,7 @@ suite('control-chart annotations: old data keeps working by position', () => {
     assertDeepEqual(Object.keys(m.annotations).sort(), ['5', 'row-3']);
     ws.addRows({ sheetId: 's1', count: 1, position: 0 });
     ws.setCells({ sheetId: 's1', columnId: 'c', startRow: 0, values: [5] });
-    ({ a, ann } = resolved(m, ws));
+    ({ ann } = resolved(m, ws));
     assertEqual(ann[4].comment, 'neu', 'written entry follows its row');
     assertEqual(ann[5].comment, 'other', 'untouched entry keeps its position');
   });
