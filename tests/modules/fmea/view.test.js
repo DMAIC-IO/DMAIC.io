@@ -26,10 +26,11 @@ const settle = async () => { for (let i = 0; i < 6; i++) await flush(); };
 const mounted = [];
 let prepared = false;
 let UI = null;
+let UI_EN = null;
 
-/** Text des Moduls unter einem Punktpfad; sonst der Pfad. */
-function tr(path) {
-  const v = path.split('.').reduce((o, k) => (o == null ? o : o[k]), UI);
+/** Text des Moduls unter einem Punktpfad (Sprache `de`, sonst `en`); sonst der Pfad. */
+function tr(path, lang = 'de') {
+  const v = path.split('.').reduce((o, k) => (o == null ? o : o[k]), lang === 'en' ? UI_EN : UI);
   return typeof v === 'string' ? v : path;
 }
 
@@ -40,6 +41,7 @@ async function prepare() {
     registerCommandDirectives(Alpine);
     if (!Alpine.version) Alpine.start();
     UI = await (await fetch(new URL(`../../../js/modules/${ID}/resources/i18n/ui.de.json`, import.meta.url), { cache: 'no-cache' })).json();
+    UI_EN = await (await fetch(new URL(`../../../js/modules/${ID}/resources/i18n/ui.en.json`, import.meta.url), { cache: 'no-cache' })).json();
     prepared = true;
   }
   // Eine Seite, die die Vorlage schon mitbringt (unter Trusted Types), behält sie.
@@ -62,6 +64,7 @@ function unmountAll() {
   }
 }
 
+const plainRow = (t) => JSON.parse(JSON.stringify(t.rows));
 const legacy = () => JSON.parse(JSON.stringify(LEGACY_STATE));
 
 /**
@@ -93,7 +96,7 @@ async function mount(instanceId, model, { keep = false, settings } = {}) {
       getChartEdits: () => null,
       setChartEdit: () => {},
     },
-    i18n: { t: (k) => k, tf: () => tr, getLanguage: () => 'de' },
+    i18n: { t: (k) => k, tf: (_prefix, lang) => (lang ? (p) => tr(p, lang) : tr), getLanguage: () => 'de' },
     eventBus: bus,
     chartManager: { create: async (el, type, config) => { el.append(document.createElement('svg')); return { config }; }, update: (c, config) => { c.config = config; }, destroy: () => {} },
     notify: (...args) => { notes.push(args); },
@@ -251,6 +254,20 @@ suite('fmea: Viewmodel im Browser', () => {
     assertEqual(h.q('[data-scale="sevHigh"]').textContent, 'Kunde verärgert (eigener Text)');
     assertEqual(h.q('[data-scale="occLowRate"]').textContent, tr('occLowRate'));
     assertEqual(h.qa('[data-ref="rpn-scales"] [data-scale]').length, 30);
+  });
+
+  test('Skalenzelle: eingefrorener Vorgabetext der anderen Sprache folgt der Sprache, eigener Text bleibt', async () => {
+    const m = legacy();
+    m.scales = { sevLow: tr('sevLow', 'en'), sevMod: `  ${tr('sevMod', 'de')} `, sevHigh: 'Eigener Text', occLowRate: tr('occLowRate', 'en') };
+    const h = await mount('f-1', m);
+    const vm = h.vm();
+    assertEqual(h.q('[data-scale="sevLow"]').textContent, tr('sevLow'));
+    assertEqual(h.q('[data-scale="sevMod"]').textContent, tr('sevMod'));
+    assertEqual(h.q('[data-scale="sevHigh"]').textContent, 'Eigener Text');
+    assertEqual(h.q('[data-scale="occLowRate"]').textContent, tr('occLowRate'));
+    // Nothing is written on open; export shows what the user sees.
+    assertEqual(vm.model.scales.sevLow, tr('sevLow', 'en'));
+    assertEqual(plainRow(vm.rpnScaleTableExport(vm.rpnScales[0]))[1][1], tr('sevLow'));
   });
 
   test('x-command: Maßnahme anlegen und löschen, Zuklappen, Risiko löschen samt Rückgängig', async () => {

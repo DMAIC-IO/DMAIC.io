@@ -116,3 +116,21 @@ export function scaleRow(v) {
 export function isScaleKey(key) {
   return typeof key === 'string' && SCALE_KEYS.includes(key);
 }
+
+/**
+ * Whether a stored scale text is a frozen default and not the user's own.
+ * It is one exactly when it equals, after trimming, the default text of the
+ * same cell in any supported language (`defaults`, one entry per language).
+ * Older projects froze the default of the language that was active when the
+ * cell was written; later wordings of the defaults never differed from the
+ * current de/en texts (checked against the git history of the i18n files),
+ * so the current texts cover them.
+ * @param {string} text Stored scale text
+ * @param {readonly string[]} defaults The cell's default text in each language
+ * @returns {boolean}
+ */
+export function isDefaultScaleText(text, defaults) {
+  if (typeof text !== 'string') return false;
+  const trimmed = text.trim();
+  return trimmed !== '' && defaults.includes(trimmed);
+}
