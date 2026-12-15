@@ -6,6 +6,10 @@ import {
   PLOT_FILL_MIN_STOPS, PLOT_FILL_MAX_STOPS, gradientLine, resolvePlotFill, defaultGradient,
   addStop, removeStop, moveStop, convertAnchor, stopStep,
 } from '../../../js/core/chart/plot-fill.js';
+import ChartBase from '../../../js/core/chart/chart-base.js';
+import { checkValue } from '../../../js/core/model.js';
+import { PLOT_FILL } from '../../../js/widgets/chart-parts.js';
+import { assertThrows } from '../../test-utils.js';
 
 const RECT = { x: 0, y: 0, w: 200, h: 100 };
 const view = (over = {}) => ({
@@ -172,5 +176,20 @@ suite('plot-fill', () => {
     assertEqual(stopStep({ anchor: 'area' }, { x: 5, y: 20 }), 0.01);
     assertEqual(stopStep({ anchor: 'y' }, { x: 5, y: 20 }), 2);
     assertEqual(stopStep({ anchor: 'x' }, { x: 5, y: 20 }), 0.5);
+  });
+
+  test('PLOT_FILL schema: list length 2-10, angle 0-359, null allowed', () => {
+    const stop = (pos) => ({ pos, color: 'rgba(0,0,0,1)' });
+    const fill = (over) => ({ mode: 'gradient', anchor: 'area', angle: 90, stops: [stop(0), stop(1)], ...over });
+    assertEqual(checkValue(PLOT_FILL, 'plotFill', null), null);
+    assertTrue(checkValue(PLOT_FILL, 'plotFill', fill({})) !== null);
+    assertThrows(() => checkValue(PLOT_FILL, 'plotFill', fill({ angle: 400 })), /plotFill\.angle/);
+    assertThrows(() => checkValue(PLOT_FILL, 'plotFill', fill({ stops: [stop(0)] })), /plotFill\.stops/);
+    assertThrows(() => checkValue(PLOT_FILL, 'plotFill', fill({ stops: Array.from({ length: 11 }, (_, i) => stop(i / 10)) })), /plotFill\.stops/);
+  });
+
+  test('plotFill is an editor key of ChartBase, right after bgColor', () => {
+    const keys = ChartBase.editorKeys;
+    assertEqual(keys[keys.indexOf('bgColor') + 1], 'plotFill');
   });
 });

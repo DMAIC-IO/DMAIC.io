@@ -78,9 +78,10 @@ export const index = (path, opts) => spec('index', { path }, opts);
  */
 export const idOf = (path, { key = 'id', ...opts } = {}) => spec('idOf', { path, key }, opts);
 /**
- * Liste. `unique`: ohne Doppelte; `sorted`: Zahlen numerisch, sonst per `localeCompare`.
+ * Liste. `unique`: ohne Doppelte; `sorted`: Zahlen numerisch, sonst per `localeCompare`;
+ * `minCount`/`maxCount`: erlaubte Länge, eine Liste außerhalb wird abgelehnt.
  * Gesetzte Werte werden in diese Normalform gebracht.
- * @param {object} item @param {{ unique?: boolean, sorted?: boolean } & object} [opts] @returns {Readonly<object>}
+ * @param {object} item @param {{ unique?: boolean, sorted?: boolean, minCount?: number, maxCount?: number } & object} [opts] @returns {Readonly<object>}
  */
 export const list = (item, opts) => spec('list', { item }, opts);
 /** Objekt mit festen Schlüsseln, gleicher Werttyp. @param {readonly string[]} keys @param {object} value @param {object} [opts] @returns {Readonly<object>} */
@@ -713,6 +714,12 @@ function resolvePath(path, ctx) {
   return node;
 }
 
+function describeCount(s) {
+  const lo = s.minCount, hi = s.maxCount;
+  if (lo !== undefined && hi !== undefined) return `a list of ${lo} to ${hi} entries`;
+  return lo !== undefined ? `a list of at least ${lo} entries` : `a list of at most ${hi} entries`;
+}
+
 function bounds(s) {
   const out = {};
   for (const k of ['min', 'max', 'exclusiveMin', 'exclusiveMax', 'integer']) if (s[k] !== undefined) out[k] = s[k];
@@ -754,6 +761,8 @@ export function checkValue(s, name, value, ctx = {}) {
     }
     case 'list':
       requireForm(name, value, Array.isArray(value), 'a list');
+      if (s.minCount !== undefined) requireForm(name, value, value.length >= s.minCount, describeCount(s));
+      if (s.maxCount !== undefined) requireForm(name, value, value.length <= s.maxCount, describeCount(s));
       return normalList(s, value.map((v, i) => checkValue(s.item, `${name}[${i}]`, v, ctx)));
     case 'record': {
       requireForm(name, value, isPlainObject(value), `an object with keys ${s.keys.join(', ')}`);
