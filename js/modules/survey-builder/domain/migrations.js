@@ -14,8 +14,9 @@
  * - jede Antwort als Objekt mit festen Schlüsseln (`{ option }`, `{ other }`,
  *   `{ ids, other }`, `{ ratings }`, `{ kano }`, `{ text }`);
  * - `transfers.kano[q]` von der Instanz-id (Text) auf
- *   `{ instanceId, byInstance: {} }` — die Referenzen je Kano-Instanz füllt
- *   die erste Übergabe an die jeweilige Instanz;
+ *   `{ instanceId, byInstance: {}, legacy: true }` — die Referenzen je
+ *   Kano-Instanz füllt die erste Übergabe an die jeweilige Instanz; `legacy`
+ *   merkt eine Übergabe vor den Merkern (nur hier ist die Altform sichtbar);
  * - `ui.tab` und `ui.selectedQuestionId` werden die Ansichtsfelder `tab` und
  *   `selectedQuestionId`.
  */
@@ -174,7 +175,7 @@ export function from0(d) {
     answeredRecipientIds,
     transfers: {
       kano: Object.fromEntries(Object.entries(kano).filter(([q, v]) => q !== '__proto__' && typeof v === 'string')
-        .map(([q, instanceId]) => [q, { instanceId, byInstance: {} }])),
+        .map(([q, instanceId]) => [q, { instanceId, byInstance: {}, legacy: true }])),
       vocTree: { responseKeys: arr(vocTree.responseKeys).filter((k) => typeof k === 'string') },
     },
     ui: {

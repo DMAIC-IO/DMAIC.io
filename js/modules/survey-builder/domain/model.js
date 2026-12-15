@@ -225,6 +225,8 @@ export class SurveyModel extends defineModel({
       kano: map(text(), object({
         instanceId: text({ nullable: true }),
         byInstance: map(text(), object({ itemIds: list(text()), respondentIds: list(text()) })),
+        // Set by the 0→1.0 step: a transfer made before the markers existed; cleared by the next transfer.
+        legacy: boolean({ optional: true }),
       })),
       vocTree: object({ responseKeys: list(text()) }),
     }),
@@ -569,8 +571,11 @@ export class SurveyModel extends defineModel({
       params: { questionId: text(), instanceId: text({ nullable: true }) },
       run({ questionId, instanceId }) {
         this._requireKanoQuestion(questionId);
-        const byInstance = this.transfers.kano[questionId]?.byInstance ?? {};
-        this.transfers = { ...this.transfers, kano: { ...this.transfers.kano, [questionId]: { instanceId, byInstance } } };
+        const current = this.transfers.kano[questionId];
+        const byInstance = current?.byInstance ?? {};
+        // The legacy mark belongs to the old target only.
+        const legacy = current?.legacy && current.instanceId === instanceId ? { legacy: true } : {};
+        this.transfers = { ...this.transfers, kano: { ...this.transfers.kano, [questionId]: { instanceId, byInstance, ...legacy } } };
       },
     }),
     setKanoTransfer: command({
@@ -579,7 +584,8 @@ export class SurveyModel extends defineModel({
         this._requireKanoQuestion(questionId);
         const current = this.transfers.kano[questionId] ?? { instanceId: null, byInstance: {} };
         const byInstance = { ...current.byInstance, [instanceId]: { itemIds, respondentIds } };
-        this.transfers = { ...this.transfers, kano: { ...this.transfers.kano, [questionId]: { ...current, byInstance } } };
+        const { legacy: _legacy, ...rest } = current; // the marker replaces the legacy mark
+        this.transfers = { ...this.transfers, kano: { ...this.transfers.kano, [questionId]: { ...rest, byInstance } } };
       },
     }),
     markVocTaken: command({

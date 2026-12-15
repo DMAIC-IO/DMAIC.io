@@ -138,12 +138,14 @@ function run(world, stack) {
           assertTrue(typeof instanceId === 'string', 'instance id resolved');
           assertTrue(respondentIds.every((x) => typeof x === 'string'), 'respondent ids resolved');
           const cur = t.kano[questionId] ?? { instanceId: null, byInstance: {} };
-          t.kano[questionId] = { ...cur, byInstance: { ...cur.byInstance, [instanceId]: { itemIds, respondentIds } } };
+          const { legacy: _legacy, ...rest } = cur;
+          t.kano[questionId] = { ...rest, byInstance: { ...cur.byInstance, [instanceId]: { itemIds, respondentIds } } };
         } else if (op.method === 'setKanoTarget') {
           const [{ questionId, instanceId }] = op.args;
           if (!t.kanoQuestionIds.includes(questionId)) throw new Error(`no Kano question ${questionId}`);
           assertTrue(instanceId === null || typeof instanceId === 'string', 'instance id resolved');
-          t.kano[questionId] = { instanceId, byInstance: t.kano[questionId]?.byInstance ?? {} };
+          const cur = t.kano[questionId];
+          t.kano[questionId] = { instanceId, byInstance: cur?.byInstance ?? {}, ...(cur?.legacy && cur.instanceId === instanceId ? { legacy: true } : {}) };
         } else if (op.method === 'markVocTaken') {
           const set = new Set(t.vocTree.responseKeys);
           op.args[0].keys.forEach((k) => set.add(k));
@@ -282,7 +284,8 @@ function handOver(world, { survey, q, anonymous = false }) {
   const refs = transfer?.byInstance?.[kanoId];
   const input = { question: q, responses: RESPONSES, recipients: RECIPIENTS, anonymous, respondentLabel: label };
   const own = kanoId
-    ? (refs?.itemIds?.length || refs?.respondentIds?.length ? kanoOwnEntries(kanoRead, refs) : kanoLegacyEntries(kanoRead, input))
+    ? (!(refs?.itemIds?.length || refs?.respondentIds?.length) && transfer.legacy && transfer.instanceId === kanoId
+      ? kanoLegacyEntries(kanoRead, input) : kanoOwnEntries(kanoRead, refs))
     : { itemIds: [], respondentIds: [] };
   const stack = kanoStack({
     kanoId, phase: 'measure', kanoRead, question: q, responses: RESPONSES, recipients: RECIPIENTS,
@@ -490,8 +493,9 @@ suite('survey-builder handover — kanoOwnEntries', () => {
     legacy.respondents.push({ id: 'la', name: 'Anna' }, { id: 'lb', name: 'Befragte 2' });
     legacy.answers.la = { lc: { f: 1, d: 1, w: null } };
     legacy.answers.lb = { ls: { f: 2, d: 2, w: null } };
-    const w = worldOf({ 'kano-1': legacy }, { [S1]: { ...linked([]), kano: { qA: { instanceId: 'kano-1', byInstance: {} } } } });
+    const w = worldOf({ 'kano-1': legacy }, { [S1]: { ...linked([]), kano: { qA: { instanceId: 'kano-1', byInstance: {}, legacy: true } } } });
     const { world, stack } = handOver(w, { survey: S1, q: QA });
+    assertEqual(world.surveys[S1].kano.qA.legacy, undefined, 'the mark is cleared by the transfer');
     assertEqual(stack.filter((op) => op.method === 'removeItem').length, 2);
     assertEqual(stack.filter((op) => op.method === 'removeRespondent').length, 2);
     const k = world.kano['kano-1'];
@@ -501,6 +505,35 @@ suite('survey-builder handover — kanoOwnEntries', () => {
     // second transfer uses the marker and ends the same
     const again = handOver(world, { survey: S1, q: QA });
     assertDeepEqual(canonKano(again.world.kano['kano-1']), canonKano(k));
+  });
+
+  test('two questions into one kano: the second question removes nothing of the first', () => {
+    const s1 = { kano: { qA: { instanceId: 'kano-1', byInstance: {} }, qB: { instanceId: 'kano-1', byInstance: {} } }, vocTree: { responseKeys: [] }, kanoQuestionIds: ['qA', 'qB'] };
+    let w = worldOf({ 'kano-1': copy(HAND) }, { [S1]: s1 });
+    w = handOver(w, { survey: S1, q: QA }).world;
+    const before = copy(w.kano['kano-1']);
+    const second = handOver(w, { survey: S1, q: QB });
+    assertTrue(!second.stack.some((op) => op.method === 'removeItem' || op.method === 'removeRespondent'), 'nothing removed');
+    const k = second.world.kano['kano-1'];
+    assertEqual(k.respondents.length, before.respondents.length + 2, 'qA respondents stay, qB adds its two');
+    assertDeepEqual(k.answers, { ...before.answers, ...Object.fromEntries(Object.entries(k.answers).filter(([id]) => !before.answers[id])) }, 'qA answers untouched');
+    assertDeepEqual(second.world.surveys[S1].kano.qA.byInstance['kano-1'], w.surveys[S1].kano.qA.byInstance['kano-1'], 'qA marker untouched');
+  });
+
+  test('first transfer into a kano filled by another survey: no legacy matching without the mark', () => {
+    const s2 = { kano: { qA: { instanceId: 'kano-1', byInstance: {} } }, vocTree: { responseKeys: [] }, kanoQuestionIds: ['qA', 'qB'] };
+    const s1 = { kano: { qA: { instanceId: 'kano-1', byInstance: {} } }, vocTree: { responseKeys: [] }, kanoQuestionIds: ['qA', 'qB'] };
+    let w = worldOf({ 'kano-1': copy(HAND) }, { [S1]: s1, [S2]: s2 });
+    w = handOver(w, { survey: S1, q: QA }).world;
+    const second = handOver(w, { survey: S2, q: QA });
+    assertTrue(!second.stack.some((op) => op.method === 'removeItem' || op.method === 'removeRespondent'), 'the other survey\'s entries stay');
+    assertEqual(second.world.kano['kano-1'].respondents.length, 1 + 2 + 2);
+  });
+
+  test('a legacy mark for another instance than the target is not used', () => {
+    const w = worldOf({ 'kano-1': copy(OLD_KANO) }, { [S1]: { ...linked([]), kano: { qA: { instanceId: 'kano-1', byInstance: {}, legacy: true } } } });
+    const moved = retarget(w, S1, 'qA', 'kano-2');
+    assertEqual(moved.surveys[S1].kano.qA.legacy, undefined);
   });
 
   test('legacy match is one-to-one in order: a label twice in kano replaces only the first, a hand-added name stays', () => {

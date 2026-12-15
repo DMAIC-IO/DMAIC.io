@@ -207,8 +207,11 @@ export default createModule({
           }
           kanoRead = value;
           const refs = remembered?.byInstance[kanoId];
-          // No marker (a transfer made before markers existed): find the old entries by content.
-          own = refs && (refs.itemIds.length || refs.respondentIds.length)
+          // Content matching only for a transfer made before markers existed (`legacy`, set by the
+          // migration) into its own target. A marker with both arrays empty (nothing of it left) is
+          // no marker: without the mark it owns nothing, so no foreign entry is ever matched.
+          const hasMarker = Boolean(refs && (refs.itemIds.length || refs.respondentIds.length));
+          own = hasMarker || !(remembered?.legacy && remembered.instanceId === kanoId)
             ? kanoOwnEntries(value, refs)
             : kanoLegacyEntries(value, {
               question, responses, recipients: data.recipients, anonymous: data.survey.anonymous,
