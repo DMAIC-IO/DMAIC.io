@@ -73,6 +73,8 @@ export default createStartup({
 
     // Module schicken Stapel über `ctx.instances.interact` mit gebundenem Aufrufer.
     workspace.setModuleInteract((stack, caller) => runtime.interactAsModule(stack, caller));
+    // The example loader's leftover changes get the same toast (`ctx[EXAMPLE_CHANNEL]`).
+    workspace.setBackgroundNotifier((ids) => host.notifyBackgroundChange(ids));
 
     // Eingefroren: `window.qprovement.foo = …` soll kein zweiter Weg werden.
     window.qprovement = Object.freeze({

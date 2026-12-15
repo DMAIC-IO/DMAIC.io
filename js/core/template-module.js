@@ -11,6 +11,7 @@ import { schemaOf, checkParams, setModelName, setCommandObserver, replaceFields,
 import { schemaAgentEntry, readSchemaModel } from './agent/agent-schema.js';
 import { attachGesture } from './interaction/attach.js';
 import { isGesture } from './interaction/define.js';
+import { EXAMPLE_CHANNEL } from './example-channel.js';
 import { requireKnownId } from './validate.js';
 import { formatsOf } from './exporter.js';
 import { openDialogSafely, commandErrorText } from './command-directives.js';
@@ -210,6 +211,22 @@ function notifyExampleWithChanges(ctx, title, ids) {
     },
   });
   return true;
+}
+
+/**
+ * Changes the example loader collected but does not name in a message of its
+ * own: they get the background toast after all.
+ * @param {import('./example-channel.js').ExampleChannel|undefined} channel
+ * @param {string[]} ids
+ * @returns {void}
+ */
+function notifyLeftover(channel, ids) {
+  if (!channel || ids.length === 0) return;
+  try {
+    channel.notifyBackground(ids.splice(0));
+  } catch (err) {
+    console.warn('[createModule] background-change toast failed', err);
+  }
 }
 
 /**
@@ -1489,23 +1506,28 @@ export function createModule(base) {
       const withIds = (/** @type {any} */ data) => (schema ? stateWithRowIds(Model, data, activeContext(this._context?.stateManager)) : data);
       /** Instances the hook's stacks changed in the background, in order. */
       const changedElsewhere = [];
+      /** @type {import('./example-channel.js').ExampleChannel|undefined} */
+      const channel = this._context?.[EXAMPLE_CHANNEL];
       if (typeof beforeLoadExample === 'function') {
         // Der Hook darf ein Promise liefern (er schreibt etwa über
         // `ctx.instances.interact` in eine fremde Instanz). Wirft oder
         // verwirft er, bricht das Laden ohne `setState` ab.
-        // The hook writes through the `interact` handed to it: the instances
-        // it changes come back here instead of a background toast of their
-        // own, and the success message below names them.
-        const interact = (/** @type {any} */ stack) => this._context.instances.interact(stack, {
-          onBackgroundChange: (/** @type {string[]} */ ids) => {
-            for (const changedId of ids) if (!changedElsewhere.includes(changedId)) changedElsewhere.push(changedId);
-          },
-        });
+        // The hook writes through the `interact` handed to it: over the
+        // core-only channel the instances it changes come back here instead
+        // of a background toast of their own, and the success message below
+        // names them. Without the channel it is the module's own `interact`.
+        const collect = (/** @type {string[]} */ ids) => {
+          for (const changedId of ids) if (!changedElsewhere.includes(changedId)) changedElsewhere.push(changedId);
+        };
+        const interact = channel
+          ? (/** @type {any} */ stack) => channel.interact(stack, collect)
+          : (/** @type {any} */ stack) => this._context.instances.interact(stack);
         try {
           exampleData = await beforeLoadExample.call(this, payload.data, { interact });
         } catch (err) {
           console.warn(`[createModule] ${id}: beforeLoadExample failed`, err);
           this._context?.notify?.(this._context.i18n.t('moduleHelp.exampleLoadError'), 'error');
+          notifyLeftover(channel, changedElsewhere);
           return;
         }
       }
@@ -1513,10 +1535,21 @@ export function createModule(base) {
         // Der Lader wartet vor setState, bis das neue Arbeitsblatt lesbar
         // ist (`instances.read`), und meldet selbst.
         // `prevId` stammt aus dem vor dem Hook geladenen Stand: der Hook ersetzt ihn nicht.
-        return loadWorksheetExample(this, { ...payload, data: exampleData },
-          { Model, confirmed: true, prevId: model?.exampleWorksheetId ?? null, prepare: withIds });
+        // That path reports itself and does not name the collected changes:
+        // they get the background toast after all.
+        try {
+          return await loadWorksheetExample(this, { ...payload, data: exampleData },
+            { Model, confirmed: true, prevId: model?.exampleWorksheetId ?? null, prepare: withIds });
+        } finally {
+          notifyLeftover(channel, changedElsewhere);
+        }
       }
-      this.setState(withIds(exampleData));
+      try {
+        this.setState(withIds(exampleData));
+      } catch (err) {
+        notifyLeftover(channel, changedElsewhere);
+        throw err;
+      }
       const lang = this._context.i18n.getLanguage();
       const title = payload.meta?.title?.[lang] || payload.meta?.title?.en || payload.meta?.id || '';
       if (notifyExampleWithChanges(this._context, title, changedElsewhere)) return;

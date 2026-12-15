@@ -6,6 +6,7 @@
 import { suite, test, assertEqual, assertTrue, assertDeepEqual, assertThrows } from '../test-utils.js';
 import Alpine from '../../vendor/alpinejs/csp.js';
 import { createModule } from '../../js/core/template-module.js';
+import { EXAMPLE_CHANNEL } from '../../js/core/example-channel.js';
 import { runUiCommand } from '../../js/core/command-directives.js';
 import { defineModel, command, text, number, oneOf, index, list, record, boolean, columnRef, datasets } from '../../js/core/model.js';
 
@@ -172,7 +173,7 @@ suite('createModule mit Schema-Model', () => {
 const Sourced = defineModel({ fields: { title: text(), src: columnRef(), exampleWorksheetId: text() } });
 
 /** Modul ohne Einbau: setState/getState laufen über `_tmpl`, der Kontext ist ein Stub. */
-function sourcedModule({ answer }) {
+function sourcedModule({ answer, hook = null }) {
   const log = { confirms: 0, hook: [], events: [], notes: [] };
   const store = { phases: { data: [] } };
   const states = {};
@@ -180,7 +181,7 @@ function sourcedModule({ answer }) {
     descriptor: { id: 'schema-sourced', phase: 'analyze' },
     Model: own(Sourced),
     data: () => ({}),
-    beforeLoadExample(data) {
+    beforeLoadExample: hook ?? function (data) {
       log.hook.push('called');
       return { ...data, title: 'Beispiel' };
     },
@@ -399,15 +400,28 @@ function stackHookModule(hook, { changed = [], records = [] } = {}) {
     t(k, p) { return `${this.lang === 'de' ? '' : '?'}${p ? `${k}${JSON.stringify(p)}` : k}`; },
     getLanguage() { return this.lang; },
   };
+  const toasted = [];
   made.mod._context.instances = {
     list: () => records,
-    interact: async (stack, opts) => {
-      calls.push({ stack, opts });
-      if (changed.length > 0) opts?.onBackgroundChange?.(changed);
+    interact: async (stack, opts) => { calls.push({ stack, opts }); return { ok: true, results: [] }; },
+  };
+  made.mod._context[EXAMPLE_CHANNEL] = exampleChannel(calls, toasted, changed);
+  return { ...made, calls, toasted };
+}
+
+/**
+ * The core-only example channel of the workspace, as a recording fake.
+ * @param {any[]} calls @param {string[][]} toasted @param {string[]} changed
+ */
+function exampleChannel(calls, toasted, changed) {
+  return {
+    interact: async (stack, report) => {
+      calls.push({ stack, report });
+      if (changed.length > 0) report(changed);
       return { ok: true, results: [] };
     },
+    notifyBackground: (ids) => toasted.push(ids),
   };
-  return { ...made, calls };
 }
 
 suite('createModule: a stack from beforeLoadExample reports in the success message', () => {
@@ -420,7 +434,7 @@ suite('createModule: a stack from beforeLoadExample reports in the success messa
     });
     await mod.loadExample({ meta: { id: 'ex' }, data: {} });
     assertEqual(calls.length, 1);
-    assertEqual(typeof calls[0].opts.onBackgroundChange, 'function');
+    assertEqual(typeof calls[0].report, 'function');
   });
 
   test('one message names the changed instance and opens it', async () => {
@@ -464,6 +478,45 @@ suite('createModule: a stack from beforeLoadExample reports in the success messa
       { changed: ['gone'], records: [tree] });
     await mod.loadExample({ meta: { id: 'ex' }, data: {} });
     assertDeepEqual(log.notes, [['moduleHelp.exampleLoaded', 'success']]);
+  });
+
+  test('if setState throws, the changed instances still get the background toast', async () => {
+    const { mod, toasted } = stackHookModule(async (d, s) => { await s.interact([]); return { title: 'a' }; },
+      { changed: ['tree-1'], records: [tree] });
+    mod.setState = () => { throw new Error('boom'); };
+    let thrown = null;
+    try { await mod.loadExample({ meta: { id: 'ex' }, data: {} }); } catch (err) { thrown = err; }
+    assertEqual(thrown?.message, 'boom');
+    assertDeepEqual(toasted, [['tree-1']]);
+  });
+
+  test('if the hook fails after its stack wrote, the changed instances still get the background toast', async () => {
+    const warn = console.warn;
+    console.warn = () => {};
+    try {
+      const { mod, log, toasted } = stackHookModule(async (d, s) => { await s.interact([]); throw new Error('late'); },
+        { changed: ['tree-1'], records: [tree] });
+      await mod.loadExample({ meta: { id: 'ex' }, data: {} });
+      assertEqual(mod.getState().title, 'alt');
+      assertDeepEqual(log.notes, [['moduleHelp.exampleLoadError', 'error']]);
+      assertDeepEqual(toasted, [['tree-1']]);
+    } finally {
+      console.warn = warn;
+    }
+  });
+
+  test('an example with its own worksheet hands the changed instances to the background toast', async () => {
+    const calls = [];
+    const toasted = [];
+    const { mod, log } = sourcedModule({ answer: true, hook: async (data, scope) => {
+      await scope.interact([]);
+      return { ...data, title: 'Beispiel' };
+    } });
+    mod._context[EXAMPLE_CHANNEL] = exampleChannel(calls, toasted, ['tree-1']);
+    await mod.loadExample(sourcedPayload());
+    assertEqual(mod.getState().title, 'Beispiel');
+    assertDeepEqual(log.notes, ['success']);
+    assertDeepEqual(toasted, [['tree-1']]);
   });
 });
 

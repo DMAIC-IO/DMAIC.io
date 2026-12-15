@@ -834,7 +834,7 @@ export function createAgentRuntime(deps) {
      *   null für einen Kerndienst (`Workspace#interactAsKernel`); `quiet`
      *   unterdrückt den Hintergrund-Toast (im Wiedereintritt gilt der äußere Stapel);
      *   `onBackgroundChange` gets the changed instances that are not displayed
-     *   instead of the toast
+     *   instead of the toast (set only by the workspace's example channel)
      * @returns {Promise<object>}
      */
     interactAsModule(input, caller) {

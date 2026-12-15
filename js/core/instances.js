@@ -39,11 +39,8 @@ import { stripPaths } from './view-fields.js';
 /**
  * Was Module davon bekommen: Lesen und Stapel an andere Instanzen.
  * @typedef {Pick<InstancesService, 'list' | 'read' | 'readSync'> & {
- *   interact: (stack: import('./agent/agent-types.generated.js').ModuleStack,
- *     opts?: { quiet?: boolean, onBackgroundChange?: (ids: string[]) => void }) => Promise<object>,
- * }} ModuleInstances `quiet`: no toast for changed instances that are not displayed;
- *   `onBackgroundChange`: those instances go to the callback instead of the toast
- *   (passed by the core's example loader, not by modules)
+ *   interact: (stack: import('./agent/agent-types.generated.js').ModuleStack, opts?: { quiet?: boolean }) => Promise<object>,
+ * }} ModuleInstances `quiet`: no toast for changed instances that are not displayed
  */
 /** Alias der früheren, nur lesenden Form. @typedef {ModuleInstances} InstancesReader */
 
