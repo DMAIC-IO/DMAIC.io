@@ -27,6 +27,9 @@ import { icon } from '../icon.js';
 /** Selected stop per config object; survives the rebuilds of the editor. */
 const selection = new WeakMap();
 
+/** Marker index to focus after the next rebuild of the editor, per config object. */
+const refocus = new WeakMap();
+
 /** Sums like 0.255 · 100 without binary noise. */
 const tidy = (v) => Number(v.toPrecision(12));
 
@@ -176,6 +179,7 @@ function gradientBlock(cfg, fill, opts) {
     const next = addStop(before);
     if (next === before) return;
     selection.set(cfg, next.findIndex((s) => !before.includes(s)));
+    refocus.set(cfg, selection.get(cfg));
     cfg.plotFill = { ...cfg.plotFill, stops: next };
     onUpdate();
   });
@@ -184,6 +188,7 @@ function gradientBlock(cfg, fill, opts) {
     const next = removeStop(before, sel);
     if (next === before) return;
     selection.set(cfg, Math.min(sel, next.length - 1));
+    refocus.set(cfg, selection.get(cfg));
     cfg.plotFill = { ...cfg.plotFill, stops: next };
     onUpdate();
   };
@@ -239,7 +244,7 @@ function gradientBlock(cfg, fill, opts) {
 
   // 3. Angle (area only).
   if (area) {
-    const { row } = numberRow('plotFillAngle', fill.angle, true,
+    const { row } = numberRow('plotFillAngle', Number.isFinite(fill.angle) ? fill.angle : 90, true,
       (n) => (n !== null && Number.isInteger(n) && n >= 0 && n <= 359 ? null : t('plotFillAngleInvalid')),
       (n) => {
         cfg.plotFill = { ...cfg.plotFill, angle: n };
@@ -300,6 +305,8 @@ function gradientBlock(cfg, fill, opts) {
       m.style.left = `${tidy(Math.min(1, Math.max(0, Number.isFinite(f) ? f : 0)) * 100)}%`;
       m.style.setProperty('--stop-color', s.color);
       m.classList.toggle('dmike-chart-ed-fill-stop--outside', outside);
+      m.classList.toggle('dmike-chart-ed-fill-stop--before', outside && f < 0);
+      m.classList.toggle('dmike-chart-ed-fill-stop--after', outside && f > 1);
       const name = `${t('plotFillStop')} ${i + 1}: ${label(s.pos)}`;
       m.setAttribute('aria-label', name);
       m.title = name;
@@ -322,6 +329,12 @@ function gradientBlock(cfg, fill, opts) {
 
   paint(fill.stops);
   select(sel);
+  if (refocus.has(cfg)) {
+    const at = refocus.get(cfg);
+    refocus.delete(cfg);
+    // The rebuilt row is not in the document yet: focus once it is.
+    queueMicrotask(() => { if (bar.isConnected) markers[at]?.focus(); });
+  }
 
   // Selection: click or focus; Delete removes the selected stop.
   let stored = null; // fill before a running move; set while previewing
@@ -338,7 +351,7 @@ function gradientBlock(cfg, fill, opts) {
     if (i !== null && stored === null && i !== sel) select(i);
   });
   bar.addEventListener('keydown', (e) => {
-    if (e.key !== 'Delete' || stored !== null) return;
+    if (e.key !== 'Delete' || stored !== null || bar.querySelector('[data-gesture-dragging]')) return;
     const i = indexOf(e.target);
     if (i === null) return;
     e.preventDefault();

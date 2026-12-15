@@ -843,11 +843,11 @@ button.dmike-chart-ed-section-title:focus-visible {
   border-style: dashed;
 }
 
-.dmike-chart-ed-fill-stop--outside[style*="left: 0%"] {
+.dmike-chart-ed-fill-stop--before {
   transform: translateX(-100%);
 }
 
-.dmike-chart-ed-fill-stop--outside[style*="left: 100%"] {
+.dmike-chart-ed-fill-stop--after {
   transform: none;
 }
 

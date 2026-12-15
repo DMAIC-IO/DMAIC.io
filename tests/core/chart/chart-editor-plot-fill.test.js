@@ -237,6 +237,41 @@ suite('chart editor — plot area fill row', () => {
     assertEqual(cfg.plotFill.stops.length, 2);
   });
 
+  test('a gradient without anchor shows anchor area and the angle field', () => {
+    const r = row({ plotFill: { mode: 'gradient', stops: gradient().stops } });
+    assertEqual(r.q('select[data-key="plotFillAnchor"]').value, 'area');
+    assertEqual(r.q('input[data-key="plotFillAngle"]').value, '90');
+  });
+
+  test('Delete during a picked-up move does not delete', () => {
+    const cfg = { plotFill: gradient({ stops: [{ pos: 0, color: RED }, { pos: 0.5, color: RED }, { pos: 1, color: BLUE }] }) };
+    const r = row(cfg);
+    const m = r.qa('.dmike-chart-ed-fill-stop')[1];
+    m.focus();
+    key(m, 'Enter');
+    key(m, 'Delete');
+    assertEqual(cfg.plotFill.stops.length, 3);
+    assertEqual(r.calls.update, 0);
+    key(m, 'Escape');
+  });
+
+  test('after Delete and add the rebuilt row focuses the selected marker', async () => {
+    const cfg = { plotFill: gradient({ stops: [{ pos: 0, color: RED }, { pos: 0.5, color: RED }, { pos: 1, color: BLUE }] }) };
+    const r = row(cfg);
+    const m = r.qa('.dmike-chart-ed-fill-stop')[1];
+    m.focus();
+    m.click();
+    key(m, 'Delete');
+    r.detach(); r.el.remove();
+    const r2 = row(cfg);
+    await Promise.resolve();
+    assertEqual(document.activeElement, r2.qa('.dmike-chart-ed-fill-stop')[1]);
+    r2.q('[data-action="addStop"]').click();
+    const r3 = row(cfg);
+    await Promise.resolve();
+    assertEqual(document.activeElement, r3.qa('.dmike-chart-ed-fill-stop')[1]);
+  });
+
   test('keyboard move: preview while moving, one onChange on drop, stops re-sorted', () => {
     const cfg = { plotFill: gradient({ stops: [{ pos: 0.1, color: RED }, { pos: 0.12, color: BLUE }] }) };
     const r = row(cfg);

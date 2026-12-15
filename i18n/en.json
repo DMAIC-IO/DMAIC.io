@@ -1546,7 +1546,7 @@
         "frame": "Frame around the whole chart, none at first. Clicking the swatch offers colour, line style and width; choosing a colour or width turns on a solid frame.",
         "plotFill": "Fills the area behind the data: no fill, one colour or a colour gradient. Grid, reference lines and data lie on top of it.",
         "plotFillStops": "The strip shows the gradient; each marker is a colour stop. A click picks it; dragging, or Space, the arrow keys and Enter move it, Delete removes it. Plus adds a stop in the largest gap, the bin removes the chosen one; 2 to 10 stops.",
-        "plotFillAnchor": "What the gradient follows: the area (positions in percent, with an angle) or the values of the X or Y axis, so it moves along when zooming. An axis is offered only when it shows numbers. Switching keeps the picture.",
+        "plotFillAnchor": "What the gradient follows: the area (positions in percent, with an angle) or the values of the X or Y axis, so it moves along when zooming. An axis is offered only when it shows numbers and its range can be set (not the group axis of a boxplot or the probability axis). Switching keeps the picture.",
         "plotFillAngle": "Direction of the gradient in degrees, 0 to 359: 0 runs left to right, 90 top to bottom, clockwise.",
         "plotFillPosition": "Where the chosen colour stop lies: in percent of the area (0 to 100) or as a value on the axis. An axis value may lie outside the visible range; its marker then sits at the edge.",
         "plotFillColor": "Colour of the chosen colour stop, with opacity; a click on the swatch opens the colour picker.",

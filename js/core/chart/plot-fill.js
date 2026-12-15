@@ -81,7 +81,8 @@ export function resolvePlotFill(fill, view) {
   if (!fill || typeof fill !== 'object') return null;
   if (fill.mode === 'solid') return typeof fill.color === 'string' ? { color: fill.color } : null;
   if (fill.mode !== 'gradient') return null;
-  const { anchor } = fill;
+  // Defaults on read, never written back: no anchor = area, no angle = 90.
+  const anchor = fill.anchor ?? 'area';
   if (anchor !== 'area' && anchor !== 'x' && anchor !== 'y') return null;
   if (!Array.isArray(fill.stops)) return null;
   const valid = fill.stops.filter((s) => s && typeof s.color === 'string' && Number.isFinite(s.pos));
@@ -99,8 +100,9 @@ export function resolvePlotFill(fill, view) {
   const sorted = (list) => list.map((s, i) => [s, i]).sort((p, q) => p[0].pos - q[0].pos || p[1] - q[1]).map((p) => p[0]);
 
   if (anchor === 'area') {
-    if (!Number.isFinite(fill.angle)) return null;
-    return areaResult(fill.angle, sorted(valid.filter((s) => s.pos >= 0 && s.pos <= 1)), false);
+    const angle = fill.angle === undefined || fill.angle === null ? 90 : fill.angle;
+    if (!Number.isFinite(angle)) return null;
+    return areaResult(angle, sorted(valid.filter((s) => s.pos >= 0 && s.pos <= 1)), false);
   }
   if (!view.numeric[anchor]) {
     return areaResult(anchor === 'x' ? 0 : 90, valid, true);

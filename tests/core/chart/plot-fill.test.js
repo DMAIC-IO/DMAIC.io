@@ -200,6 +200,22 @@ suite('plot-fill', () => {
     assertThrows(() => checkValue(PLOT_FILL, 'plotFill', fill({ stops: Array.from({ length: 11 }, (_, i) => stop(i / 10)) })), /plotFill\.stops/);
   });
 
+  test('a gradient without anchor is drawn as the area, without angle at 90 degrees', () => {
+    const noAnchor = resolvePlotFill({ mode: 'gradient', angle: 0, stops: stops(0, 1) }, view());
+    assertDeepEqual(noAnchor.line, gradientLine(RECT, 0));
+    const noAngle = resolvePlotFill({ mode: 'gradient', anchor: 'area', stops: stops(0, 1) }, view());
+    assertDeepEqual(noAngle.line, gradientLine(RECT, 90));
+  });
+
+  test('a solid fill without colour draws nothing', () => {
+    assertEqual(resolvePlotFill({ mode: 'solid' }, view()), null);
+  });
+
+  test('schema stop limits equal PLOT_FILL_MIN_STOPS / PLOT_FILL_MAX_STOPS', () => {
+    assertEqual(PLOT_FILL.shape.stops.minCount, PLOT_FILL_MIN_STOPS);
+    assertEqual(PLOT_FILL.shape.stops.maxCount, PLOT_FILL_MAX_STOPS);
+  });
+
   test('plotFill is an editor key of ChartBase, right after bgColor', () => {
     const keys = ChartBase.editorKeys;
     assertEqual(keys[keys.indexOf('bgColor') + 1], 'plotFill');
