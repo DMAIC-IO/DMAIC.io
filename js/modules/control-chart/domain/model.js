@@ -18,13 +18,13 @@
 import {
   defineModel, command, text, number, boolean, oneOf, list, map, object, columnRef, date,
 } from '../../../core/model.js';
-import { requireKnownId } from '../../../core/validate.js';
+import { requireKnownId, requireForm } from '../../../core/validate.js';
 import { sourceColumns } from '../../../core/source-columns.js';
 import controlChart from '../../../widgets/control-chart/schema.js';
 import { inputsOf, analyze, resultOf, pointsOf, allViolations, pointCount } from './analyze.js';
-import { annotationsOf, withAnnotation } from './annotations.js';
+import { annotationsOf, withAnnotation, storedAnnotationsOf, storedKeyAt, isPositionKey, rowOfPoint } from './annotations.js';
 import { mergeAnnotation, signalLogOf } from '../../../core/point-annotations.js';
-import { from0, from10, from11, from12 } from './migrations.js';
+import { from0, from10, from11, from12, from13 } from './migrations.js';
 
 /** @typedef {import('./analyze.js').Result} Result */
 
@@ -57,6 +57,26 @@ export function clampSubgroup(chartTypeId, n) {
 }
 
 /**
+ * The row key a model command writes under. A row of digits would read as a
+ * position and is rejected; without a row the write is positional, which is
+ * rejected once the set holds row-keyed entries (a position entry could hide
+ * behind them). The model does not see the worksheet: callers pass the row
+ * that `read()` reports for the point (`points[i].row`, `signalLog[].row`).
+ * @param {Record<string, unknown>} stored the stored annotations of the set
+ * @param {string|undefined} row
+ * @returns {string|null}
+ */
+function checkedRow(stored, row) {
+  if (row === undefined) {
+    requireForm('row', row, Object.keys(stored).every(isPositionKey),
+      "the row of the point as read() reports it in points[index].row or signalLog[].row (this chart's annotations follow worksheet rows)");
+    return null;
+  }
+  requireForm('row', row, row !== '' && !isPositionKey(row), 'a worksheet row id as read() reports it in points[index].row');
+  return row;
+}
+
+/**
  * Die Rechnung zum Stand des Models.
  * @param {import('./model.types.js').StateModel} m
  * @param {import('../../../core/source-reader.js').Source} src
@@ -65,8 +85,8 @@ export function clampSubgroup(chartTypeId, n) {
 const analysisOf = (m, src) => analyze(inputsOf(m, sourceColumns(src)));
 
 export const State = defineModel({
-  version: '1.3',
-  migrations: { '0→1.0': from0, '1.0→1.1': from10, '1.1→1.2': from11, '1.2→1.3': from12 },
+  version: '1.4',
+  migrations: { '0→1.0': from0, '1.0→1.1': from10, '1.1→1.2': from11, '1.2→1.3': from12, '1.3→1.4': from13 },
   fields: {
     chartTypeId: oneOf(['i-mr', 'xbar-r', 'xbar-s']),
     subgroupSize: number({ integer: true, min: 1, max: 25, default: 1 }),
@@ -76,13 +96,13 @@ export const State = defineModel({
     usl: number({ nullable: true }),
     lsl: number({ nullable: true }),
     enabledRules: list(oneOf([1, 2, 3, 4, 5, 6, 7, 8]), { unique: true, sorted: true, default: [1] }),
-    annotations: map(number({ integer: true, min: 0 }), object({ comment: text(), excluded: boolean(), date: text(), user: text() }), { agentWrite: false }),
-    subgroupAnnotations: map(number({ integer: true, min: 2 }), map(number({ integer: true, min: 0 }), object({ comment: text(), excluded: boolean(), date: text(), user: text() })), { agentWrite: false }),
+    annotations: map(text(), object({ comment: text(), excluded: boolean(), date: text(), user: text() }), { agentWrite: false }),
+    subgroupAnnotations: map(number({ integer: true, min: 2 }), map(text(), object({ comment: text(), excluded: boolean(), date: text(), user: text() })), { agentWrite: false }),
     annotationColumn: columnRef({ nullable: true, agentWrite: false }),
     columnAnnotations: list(object({
       columnRef: columnRef({ nullable: false }),
-      annotations: map(number({ integer: true, min: 0 }), object({ comment: text(), excluded: boolean(), date: text(), user: text() })),
-      subgroupAnnotations: map(number({ integer: true, min: 2 }), map(number({ integer: true, min: 0 }), object({ comment: text(), excluded: boolean(), date: text(), user: text() }))),
+      annotations: map(text(), object({ comment: text(), excluded: boolean(), date: text(), user: text() })),
+      subgroupAnnotations: map(number({ integer: true, min: 2 }), map(text(), object({ comment: text(), excluded: boolean(), date: text(), user: text() }))),
     }), { agentWrite: false }),
     frozenLimits: object({
       chartTypeId: oneOf(['i-mr', 'xbar-r', 'xbar-s']),
@@ -143,10 +163,12 @@ export const State = defineModel({
      *
      * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
      * @this {import('./model.types.js').StateModel}
-     * @returns {Array<Object<string, number|boolean|null>>}
+     * @returns {Array<Object<string, number|boolean|string|null>>}
      */
     points(src) {
-      return pointsOf(analysisOf(this, src));
+      const a = analysisOf(this, src);
+      const rows = a?.status === 'ok' ? a.rows : null;
+      return pointsOf(a).map((p, i) => ({ ...p, row: rowOfPoint(this, rows, i) }));
     },
     /**
      * The signal log: one entry per signalling point with its rules and the
@@ -155,12 +177,13 @@ export const State = defineModel({
      *
      * @param {import('../../../core/source-reader.js').Source} src
      * @this {import('./model.types.js').StateModel}
-     * @returns {Array<{ index: number, rules: number[], comment: string, date: string, user: string, excluded: boolean, acknowledged: boolean }>}
+     * @returns {Array<{ index: number, rules: number[], comment: string, date: string, user: string, excluded: boolean, acknowledged: boolean, row: string|null }>}
      */
     signalLog(src) {
       const a = analysisOf(this, src);
       if (a?.status !== 'ok') return [];
-      return signalLogOf(allViolations(a), annotationsOf(this), pointCount(a));
+      return signalLogOf(allViolations(a), annotationsOf(this, a.rows), pointCount(a))
+        .map((e) => ({ ...e, row: rowOfPoint(this, a.rows, e.index) }));
     },
     /**
      * Die Spaltenfelder, die im aktuellen Stand wirken.
@@ -195,23 +218,31 @@ export const State = defineModel({
       },
     }),
     removeAnnotation: command({
-      params: { index: number({ integer: true, min: 0 }) },
-      run({ index }) {
-        requireKnownId('index', index, Object.keys(annotationsOf(this)).map(Number));
-        Object.assign(this, withAnnotation(this, index, null));
+      params: { index: number({ integer: true, min: 0 }), row: text({ optional: true }) },
+      run({ index, row }) {
+        const stored = storedAnnotationsOf(this);
+        const key = checkedRow(stored, row);
+        if (key === null || !Object.hasOwn(stored, key)) {
+          requireKnownId('index', index, Object.keys(stored).filter(isPositionKey).map(Number));
+        }
+        Object.assign(this, withAnnotation(this, index, null, key));
       },
     }),
     annotate: command({
       params: {
         index: number({ integer: true, min: 0 }),
+        row: text({ optional: true }),
         comment: text({ optional: true }),
         excluded: boolean({ optional: true }),
         date: date({ empty: true, optional: true }),
         user: text({ optional: true }),
       },
-      run({ index, comment, excluded, date: day, user }) {
-        const merged = mergeAnnotation(annotationsOf(this)[index], { comment, excluded, date: day, user });
-        Object.assign(this, withAnnotation(this, index, merged));
+      run({ index, row, comment, excluded, date: day, user }) {
+        const stored = storedAnnotationsOf(this);
+        const key = checkedRow(stored, row);
+        const prev = storedKeyAt(stored, index, key);
+        const merged = mergeAnnotation(prev === null ? undefined : stored[prev], { comment, excluded, date: day, user });
+        Object.assign(this, withAnnotation(this, index, merged, key));
       },
     }),
   },

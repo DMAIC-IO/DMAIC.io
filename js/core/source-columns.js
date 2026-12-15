@@ -198,11 +198,28 @@ export function columnOptions(src, filter) {
  * Spaltenleser über den Leser `src`: Werte und Anzeigename einer Spalte;
  * `null`, wenn sie nicht lesbar ist.
  * @param {Source} src
- * @returns {{ values: (ref: object) => any[]|null, name: (ref: object) => string|null }}
+ * @returns {{ values: (ref: object) => any[]|null, name: (ref: object) => string|null, rowIds: (ref: object) => string[]|null }}
  */
 export function sourceColumns(src) {
   return {
     values: (ref) => columnValues(src, /** @type {any} */ (ref)),
     name: (ref) => columnName(src, /** @type {any} */ (ref)),
+    rowIds: (ref) => columnRowIds(src, /** @type {any} */ (ref)),
   };
+}
+
+/**
+ * The row ids of the sheet a column reference points to, one per row in row
+ * order (worksheet `rowIds`, read only on request). `null` when the sheet has
+ * no row ids (an older sheet before its first row change), when the reference
+ * cannot be read or the reader does not know row ids.
+ * @param {Source} src
+ * @param {ColumnRef|null} ref
+ * @returns {string[]|null}
+ */
+export function columnRowIds(src, ref) {
+  if (!ref || typeof ref.instanceId !== 'string' || typeof ref.sheetId !== 'string') return null;
+  const out = tryRead(src, ref.instanceId, { sheetId: ref.sheetId, columns: [], fields: ['rowIds'] });
+  const ids = out?.rowIds;
+  return Array.isArray(ids) && ids.length > 0 && ids.every((id) => typeof id === 'string') ? ids : null;
 }

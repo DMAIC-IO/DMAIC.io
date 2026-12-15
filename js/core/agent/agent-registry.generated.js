@@ -2577,6 +2577,11 @@ export const AGENT_REGISTRY = {
           "index": {
             "type": "number",
             "help": ""
+          },
+          "row": {
+            "type": "string",
+            "help": "",
+            "optional": true
           }
         }
       },
@@ -2598,6 +2603,11 @@ export const AGENT_REGISTRY = {
           "index": {
             "type": "number",
             "help": ""
+          },
+          "row": {
+            "type": "string",
+            "help": "",
+            "optional": true
           },
           "comment": {
             "type": "string",
@@ -2640,6 +2650,10 @@ export const AGENT_REGISTRY = {
         "keysHelp": "actions.setAnnotation.params",
         "keys": {
           "index": {
+            "type": "unknown",
+            "help": ""
+          },
+          "row": {
             "type": "unknown",
             "help": ""
           },
@@ -25858,6 +25872,16 @@ export const AGENT_REGISTRY = {
         "help": "",
         "bulk": true,
         "bulkKind": "table",
+        "derived": true
+      },
+      "rowIds": {
+        "type": "Array<string|null>",
+        "help": "",
+        "bulk": true,
+        "bulkKind": "table",
+        "columns": [
+          "id"
+        ],
         "derived": true
       },
       "formulas": {

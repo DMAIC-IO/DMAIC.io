@@ -136,6 +136,7 @@ export const MIN_VALUES = 2;
  * @property {{ primary: Limits, secondary: Limits }|null} frozen  eingefrorene Grenzen, nur wenn sie gelten
  * @property {number|null} usl  obere Spezifikationsgrenze
  * @property {number|null} lsl  untere Spezifikationsgrenze
+ * @property {string[]|null} rows  worksheet row id per value, `null` when the sheet has no row ids
  */
 
 /**
@@ -144,7 +145,7 @@ export const MIN_VALUES = 2;
  * @typedef {{ index: number, ruleId: number }} RuleHit  a point violating a rule, within one subchart
  * @typedef {{ status: 'ok', ct: any, fit: Fit, primaryViolations: RuleHit[],
  *   secondaryViolations: RuleHit[], capability: object|null, baselineEnd: number,
- *   n: number, stages: number[], frozen: boolean, misaligned: number[] }
+ *   n: number, stages: number[], frozen: boolean, misaligned: number[], rows: string[]|null }
  *   | { status: 'error', reason: Reason }} Analysis
  */
 
@@ -242,15 +243,19 @@ const limitsOf = (l) => ({ cl: l?.cl ?? null, ucl: l?.ucl ?? null, lcl: l?.lcl ?
  * ohne Meldung). Es zählen nur echte Zahlen (kein `NaN`, kein Text wie
  * „2,5“, kein `null`); die Stufen sind die wirksamen.
  * @param {any} model Stand des Models
- * @param {{ values: (ref: object) => any[]|null }} read Spaltenleser (`sourceColumns`)
+ * @param {{ values: (ref: object) => any[]|null, rowIds?: (ref: object) => string[]|null }} read Spaltenleser (`sourceColumns`)
  * @returns {Inputs|null}
  */
 export function inputsOf(model, read) {
   if (!model?.columnRef || !getChartType(model.chartTypeId)) return null;
   const raw = read.values(model.columnRef);
   if (!Array.isArray(raw)) return null;
-  const values = raw.filter((v) => typeof v === 'number' && !Number.isNaN(v));
+  const isValue = (/** @type {any} */ v) => typeof v === 'number' && !Number.isNaN(v);
+  const values = raw.filter(isValue);
   if (values.length < MIN_VALUES) return null;
+  // The row behind each value: annotations with a row key follow it.
+  const ids = read.rowIds?.(model.columnRef) ?? null;
+  const rows = ids && ids.length === raw.length ? ids.filter((_, i) => isValue(raw[i])) : null;
   const stages = activeStages(model.stagesText, values.length);
   const frozen = frozenApplies(model.frozenLimits, model, stages.length > 0)
     ? { primary: limitsOf(model.frozenLimits.primary), secondary: limitsOf(model.frozenLimits.secondary) }
@@ -263,10 +268,11 @@ export function inputsOf(model, read) {
     stages,
     enabledRules: Array.isArray(model.enabledRules) ? [...model.enabledRules] : [...DEFAULT_ENABLED_RULES],
     // The engine reads raw-value indices; a subgroup drops out with any of its values.
-    excluded: excludedOf(annotationsOf(model)).map((i) => i * model.subgroupSize),
+    excluded: excludedOf(annotationsOf(model, rows)).map((i) => i * model.subgroupSize),
     frozen,
     usl: model.usl ?? null,
     lsl: model.lsl ?? null,
+    rows,
   };
 }
 
@@ -288,6 +294,9 @@ function sameFrozen(a, b) {
   return sameLimits(a.primary, b.primary) && sameLimits(a.secondary, b.secondary);
 }
 
+/** @param {string[]|null} a @param {string[]|null} b @returns {boolean} */
+const sameRows = (a, b) => (a === null || b === null ? a === b : sameList(a, b));
+
 /** @param {Inputs|null} a @param {Inputs|null} b @returns {boolean} */
 function sameInputs(a, b) {
   if (a === null || b === null) return a === b;
@@ -296,7 +305,8 @@ function sameInputs(a, b) {
     && Object.is(a.usl, b.usl) && Object.is(a.lsl, b.lsl)
     && sameList(a.values, b.values) && sameList(a.stages, b.stages)
     && sameList(a.enabledRules, b.enabledRules) && sameList(a.excluded, b.excluded)
-    && sameFrozen(a.frozen, b.frozen);
+    && sameFrozen(a.frozen, b.frozen)
+    && sameRows(a.rows ?? null, b.rows ?? null);
 }
 
 /** @param {Inputs} i @returns {Inputs} */
@@ -307,6 +317,7 @@ function copyInputs(i) {
     stages: [...i.stages],
     enabledRules: [...i.enabledRules],
     excluded: [...i.excluded],
+    rows: i.rows ? [...i.rows] : null,
     frozen: i.frozen && { primary: { ...i.frozen.primary }, secondary: { ...i.frozen.secondary } },
   };
 }
@@ -512,6 +523,7 @@ export function analyzeWith(engine, inputs) {
     stages: [...stages],
     frozen: Boolean(frozen),
     misaligned: chartTypeId === 'i-mr' ? [] : misalignedStages(stages, n),
+    rows: inputs.rows ?? null,
   };
 }
 
@@ -645,7 +657,7 @@ export function freezeLimitsOf(model, analysis) {
     baselineEnd: analysis.baselineEnd,
     primary: grab(analysis.fit.subcharts[ids[0]]),
     secondary: grab(analysis.fit.subcharts[ids[1]]),
-    excludedIndices: excludedOf(annotationsOf(model)),
+    excludedIndices: excludedOf(annotationsOf(model, analysis.rows)),
   };
 }
 

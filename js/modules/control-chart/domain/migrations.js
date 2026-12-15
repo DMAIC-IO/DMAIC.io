@@ -221,3 +221,15 @@ export function from12(json) {
   }
   return out;
 }
+
+/**
+ * 1.3 → 1.4: annotation keys became text — a key of digits stays a position
+ * (the point index, as before), any other key is a worksheet row id. Stored
+ * keys are text in JSON already, so the step changes nothing: old annotations
+ * keep their positions until their next write (heal-on-read).
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export function from13(json) {
+  return json;
+}

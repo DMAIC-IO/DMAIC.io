@@ -5,7 +5,7 @@
  * index descending.
  */
 import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
-import { rowStatus } from '../../../js/modules/control-plan/domain/rows.js';
+import { rowStatus, pickSignalLog } from '../../../js/modules/control-plan/domain/rows.js';
 
 /** @param {Partial<{ chartInstanceId: string|null }>} [p] */
 const row = (p = {}) => ({ id: 'r1', chartInstanceId: 'c1', ...p });
@@ -62,5 +62,14 @@ suite('control-plan rowStatus', () => {
     const log = [entry(1, { comment: 'a', date: '2026-01-01' }), entry(2, { comment: 'b', date: '2026-02-01' })];
     rowStatus(row(), { result: {}, signalLog: log }, INFO);
     assertDeepEqual(log.map((e) => e.index), [1, 2]);
+  });
+});
+
+suite('control-plan pickSignalLog', () => {
+  test('keeps the worksheet row of an entry when it is text, drops anything else', () => {
+    const base = { index: 1, rules: [1], comment: '', date: '', user: '', excluded: false, acknowledged: false };
+    assertEqual(pickSignalLog([{ ...base, row: 'row-1' }])[0].row, 'row-1');
+    assertEqual('row' in pickSignalLog([{ ...base, row: null }])[0], false);
+    assertEqual('row' in pickSignalLog([{ ...base, row: 3 }])[0], false);
   });
 });

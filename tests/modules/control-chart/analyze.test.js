@@ -309,7 +309,7 @@ suite('control-chart: inputsOf', () => {
       values: DURCHMESSER, chartTypeId: 'i-mr', n: 1, baselineCount: 20, stages: [], enabledRules: [1, 2, 5, 6],
       excluded: [20],
       frozen: { primary: { cl: 10, ucl: 10.3, lcl: 9.7, sigma: 0.1 }, secondary: { cl: 0.1128, ucl: 0.3685, lcl: 0, sigma: 0.0853 } },
-      usl: 10.5, lsl: 9.4,
+      usl: 10.5, lsl: 9.4, rows: null,
     });
   });
 

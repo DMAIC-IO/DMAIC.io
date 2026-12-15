@@ -12,7 +12,8 @@
  * Acknowledging writes into the chart (`sendAnnotate`): one `annotate` call,
  * sent without waiting (a dialog cannot start a task, ADR
  * architecture/write-path-as-task) after re-reading the chart (the point must
- * still be an open signal), then read again; a refusal is reported
+ * still be an open signal; its worksheet row, when the chart reports one, goes
+ * along), then read again; a refusal is reported
  * translated. Nothing is written to the plan's own model afterwards.
  */
 import { rowStatus, pickSignalLog as pickLog } from '../domain/rows.js';
@@ -128,11 +129,14 @@ export function chartsView(ctx) {
       instances.read(instanceId, { fields: ['result', 'signalLog'] })
         .then((r) => {
           const log = pickLog(/** @type {any} */ (r)?.signalLog);
-          if (!log.some((e) => e.index === args.index && !e.acknowledged)) {
+          const open = log.find((e) => e.index === args.index && !e.acknowledged);
+          if (!open) {
             ctx.notify(this.t('signalNotOpenAnymore'), 'error');
             return null;
           }
-          return instances.interact([{ op: 'instance.call', module: moduleId, instance: instanceId, method: 'annotate', args: [args] }], { quiet: true })
+          // The chart's annotations follow worksheet rows: name the row of the point as just read.
+          const call = open.row ? { ...args, row: open.row } : args;
+          return instances.interact([{ op: 'instance.call', module: moduleId, instance: instanceId, method: 'annotate', args: [call] }], { quiet: true })
             .then((res) => { if (/** @type {any} */ (res)?.ok !== true) failed(res); });
         })
         .catch(failed)

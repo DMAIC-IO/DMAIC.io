@@ -17,6 +17,7 @@
  * @property {string} user  who annotated, or ''
  * @property {boolean} excluded  point excluded from the limits
  * @property {boolean} acknowledged  annotation with a non-blank comment
+ * @property {string} [row]  the worksheet row of the point (control-chart), passed back when annotating
  */
 
 /**
@@ -73,5 +74,6 @@ export function pickSignalLog(log) {
       user: typeof e.user === 'string' ? e.user : '',
       excluded: e.excluded === true,
       acknowledged: e.acknowledged === true,
+      ...(typeof e.row === 'string' && e.row !== '' ? { row: e.row } : {}),
     }));
 }

@@ -156,6 +156,15 @@ suite('control-plan: acknowledge a signal', () => {
     unmountAll();
   });
 
+  test('passes the worksheet row of the point the chart reports, so the annotation follows its row', async () => {
+    const h = await mount();
+    h.reads.c1 = { result: {}, signalLog: [entry(2, { row: 'row-7' })] };
+    h.vm().acknowledge(ack('r1'));
+    await until(() => h.stacks.length > 0);
+    assertDeepEqual(h.stacks[0][0][0].args, [{ index: 2, comment: 'Nozzle cleaned', date: '2026-12-14', user: 'Anna', row: 'row-7' }]);
+    unmountAll();
+  });
+
   test('the comment is sent trimmed', async () => {
     const h = await mount();
     h.vm().acknowledge(ack('r1', { comment: '  Nozzle cleaned \n' }));

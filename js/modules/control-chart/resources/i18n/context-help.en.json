@@ -26,16 +26,16 @@
       "help": "The checked Nelson Rules, numbers 1 to 8: 1 one point beyond 3σ; 2 nine points on the same side of the center line; 3 six points increasing or decreasing; 4 fourteen points alternating up and down; 5 two of three points beyond 2σ on the same side; 6 four of five points beyond 1σ on the same side; 7 fifteen points within 1σ; 8 eight points beyond 1σ on both sides. σ is the spread σ̂ of the respective subchart. Only rule 1 is preset, because every further rule raises the false alarm rate. The individuals or X̄ chart is checked; on the MR, R or S chart only rules 1 to 4 apply and their violations only show in that chart's badge. With stages every rule restarts at each stage boundary."
     },
     "annotations": {
-      "help": "The annotations per individual value of the I-MR chart, counted from 0, each entry described individually under keys. They are written only through the annotation commands, which check the point against the result. An excluded point is left out of the limit computation; with multiple stages and with frozen limits the exclusion has no effect. The annotations of the X̄ charts are under subgroupAnnotations."
+      "help": "The annotations per individual value of the I-MR chart, counted from 0, each entry described individually under keys. They are written only through the annotation commands, which check the point against the result. An excluded point is left out of the limit computation; with multiple stages and with frozen limits the exclusion has no effect. The annotations of the X̄ charts are under subgroupAnnotations. The key of an annotation is the row id of its worksheet row (for subgroups the id of its first row), so it follows the row when rows are inserted, deleted or sorted; older annotations are still keyed by their position, counted from 0, until they are next written. If the row is missing, the annotation stays stored but applies to no point."
     },
     "subgroupAnnotations": {
-      "help": "The annotations of the X̄ charts: per subgroup size n the annotations of its subgroups, counted from 0, each entry described individually under keys. Only the annotations of the current subgroup size apply, shared by X̄-R and X̄-S; the others stay stored and apply again once that size is chosen. They are written only through the annotation commands. An excluded point takes exactly its subgroup out of the limit computation."
+      "help": "The annotations of the X̄ charts: per subgroup size n the annotations of its subgroups, counted from 0, each entry described individually under keys. Only the annotations of the current subgroup size apply, shared by X̄-R and X̄-S; the others stay stored and apply again once that size is chosen. They are written only through the annotation commands. An excluded point takes exactly its subgroup out of the limit computation. The key of an annotation is the row id of its worksheet row (for subgroups the id of its first row), so it follows the row when rows are inserted, deleted or sorted; older annotations are still keyed by their position, counted from 0, until they are next written. If the row is missing, the annotation stays stored but applies to no point."
     },
     "annotationColumn": {
       "help": "The column that the annotations under annotations and subgroupAnnotations belong to; empty as long as there are none. While another column is selected they do not apply but stay stored."
     },
     "columnAnnotations": {
-      "help": "The annotations of further columns: per entry the column and its annotations in the same form as annotations and subgroupAnnotations. Only those of the selected column apply. They are written only through the annotation commands."
+      "help": "The annotations of further columns: per entry the column and its annotations in the same form as annotations and subgroupAnnotations. Only those of the selected column apply. They are written only through the annotation commands. The key of an annotation is the row id of its worksheet row (for subgroups the id of its first row), so it follows the row when rows are inserted, deleted or sorted; older annotations are still keyed by their position, counted from 0, until they are next written. If the row is missing, the annotation stays stored but applies to no point."
     },
     "frozenLimits": {
       "help": "The limits of both subcharts frozen for Phase II, empty in live mode (Phase I); each entry described individually under keys. They are written only through the Phase II command. They apply only with the same chart type, the same subgroup size and the same column and without stages; whether they currently apply is given by frozen in the result."
@@ -53,10 +53,10 @@
       "help": "The computed result, each figure described individually under keys; empty without a column, with a deleted column, with fewer than 2 numbers or when the computation fails (the interface then shows “Computation failed.”), for example with fewer values than one subgroup or with values whose limits are no longer finite."
     },
     "signalLog": {
-      "help": "One row per signalling point (a rule violation on either subchart), ascending by index: index (counted from 0), rules (the violated Nelson rule numbers), comment, date, user, excluded and acknowledged (true when the point carries a non-blank comment). Annotations beyond the number of plotted points are ignored. Empty without a result."
+      "help": "One row per signalling point (a rule violation on either subchart), ascending by index: index (counted from 0), rules (the violated Nelson rule numbers), comment, date, user, excluded and acknowledged (true when the point carries a non-blank comment). Annotations beyond the number of plotted points are ignored. Empty without a result. row is the row id of the worksheet row of the point (for subgroups that of its first row), empty while the worksheet has no row ids yet."
     },
     "points": {
-      "help": "One row per plotted point of the first subchart (per subgroup for X̄ charts) with the value, center line, upper and lower limit of each subchart (i, iCl, iUcl, iLcl, mr, mrCl, mrUcl, mrLcl, or xbar, r or s with the same suffixes) and signal, whether the point violates a rule. The MR chart has no value in the first row and at the start of each stage. Empty without a result. read({ fields: ['points'] }) returns them in full."
+      "help": "One row per plotted point of the first subchart (per subgroup for X̄ charts) with the value, center line, upper and lower limit of each subchart (i, iCl, iUcl, iLcl, mr, mrCl, mrUcl, mrLcl, or xbar, r or s with the same suffixes) and signal, whether the point violates a rule. The MR chart has no value in the first row and at the start of each stage. Empty without a result. read({ fields: ['points'] }) returns them in full. row is the row id of the worksheet row of the point (for subgroups that of its first row), empty while the worksheet has no row ids yet."
     },
     "activeColumnSlots": {
       "help": "The column fields currently in effect: always just the measurement column columnRef."
@@ -89,14 +89,16 @@
         "excluded": "true excludes the point from the limit computation, false includes it again; omitted keeps the stored value.",
         "date": "Date of the annotation (ISO date YYYY-MM-DD); empty for none.",
         "user": "Name of whoever made the annotation; empty for none.",
-        "command": "The command as one object with index and the values to set."
+        "command": "The command as one object with index and the values to set (optionally with row).",
+        "row": "The row id of the worksheet row of the point, as reported by points[].row or signalLog[].row; the annotation then follows this row. Required once the annotations carry row ids and row is known for the point; omit it without row ids."
       }
     },
     "removeAnnotation": {
       "help": "Removes the annotation of a point together with its exclusion; an excluded point then enters the limits again. In the interface it is the delete button in the annotation dialog, with a confirmation.",
       "params": {
         "index": "The point, counted from 0, that carries an annotation; a point without an annotation is an error.",
-        "command": "The command as one object with index."
+        "command": "The command as one object with index (optionally with row).",
+        "row": "The row id of the worksheet row of the point, as reported by points[].row or signalLog[].row; the annotation then follows this row. Required once the annotations carry row ids and row is known for the point; omit it without row ids."
       }
     },
     "setAnnotation": {
@@ -107,7 +109,8 @@
         "excluded": "Exclude point from limit computation: the point stays on the chart as a gray cross but no longer influences the center line, UCL and LCL; for I-MR the two moving ranges that involve it also drop out of MR̄. The analysis is then recomputed. Does not apply with multiple stages or when frozen limits are in effect. For X̄ charts the clicked subgroup drops out.",
         "date": "Date of the annotation as ISO date YYYY-MM-DD; empty for none. In the interface a new annotation gets today's date.",
         "user": "Name of whoever made the annotation; empty for none. In the interface a new annotation gets the user name from the settings.",
-        "command": "The command as one object with index, comment, excluded, date and user."
+        "command": "The command as one object with index, comment, excluded, date and user (optionally with row).",
+        "row": "The row id of the worksheet row the annotation is bound to; omitted, the row of the point is used."
       }
     },
     "setPhase2": {

@@ -38,11 +38,13 @@
 /**
  * @typedef {object} RemoveAnnotationCommand
  * @property {number} index
+ * @property {string} [row]
  */
 
 /**
  * @typedef {object} AnnotateCommand
  * @property {number} index
+ * @property {string} [row]
  * @property {string} [comment]
  * @property {boolean} [excluded]
  * @property {string} [date]

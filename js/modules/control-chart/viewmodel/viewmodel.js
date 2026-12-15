@@ -9,7 +9,8 @@
  *
  * Viewmodel-Kommandos, weil sie das Ergebnis der Rechnung über das
  * Arbeitsblatt brauchen, das ein Model-Kommando nicht sieht:
- * `setAnnotation` prüft, ob es den Punkt gibt; `setPhase2` friert die
+ * `setAnnotation` prüft, ob es den Punkt gibt, und schreibt unter der
+ * Zeilen-id des Punkts (die Anmerkung folgt ihrer Zeile); `setPhase2` friert die
  * gerechneten Grenzen ein.
  *
  * Eine andere Spalte verwirft eingefrorene Grenzen einer anderen Spalte
@@ -19,11 +20,11 @@ import { createModule } from '../../../core/template-module.js';
 import { command, number, text, boolean, date, setFields } from '../../../core/model.js';
 import { mergeAnnotation, userNameOf } from '../../../core/point-annotations.js';
 import { todayISO } from '../../../core/local-date.js';
-import { requireIndex } from '../../../core/validate.js';
+import { requireIndex, requireForm } from '../../../core/validate.js';
 import { sourceColumns } from '../../../core/source-columns.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
-import { annotationsOf, withAnnotation } from '../domain/annotations.js';
+import { annotationsOf, withAnnotation, rowOfPoint, isPositionKey } from '../domain/annotations.js';
 import { inputsOf, analyze, freezeLimitsOf, sameColumn, pointCount } from '../domain/analyze.js';
 import { fromExample } from '../io/example.js';
 import { UiState } from './state.js';
@@ -97,13 +98,14 @@ export default createModule({
     setAnnotation: command({
       params: {
         index: number({ integer: true, min: 0 }),
+        row: text({ optional: true }),
         comment: text(),
         excluded: boolean(),
         date: date({ empty: true, optional: true }),
         user: text({ optional: true }),
       },
       current({ index }) {
-        const ann = index == null ? null : annotationsOf(this.model)[index];
+        const ann = index == null ? null : annotationsOf(this.model, this.analysis?.rows ?? null)[index];
         return {
           comment: ann?.comment ?? '',
           excluded: Boolean(ann?.excluded),
@@ -111,14 +113,18 @@ export default createModule({
           user: ann ? (ann.user ?? '') : userNameOf(this._ui?.services?.stateManager),
         };
       },
-      run({ index, comment, excluded, date: day, user }) {
+      run({ index, row, comment, excluded, date: day, user }) {
         requireIndex('index', index, pointCount(this.analysis), { existing: true });
-        const prev = annotationsOf(this.model)[index];
+        const rows = this.analysis?.rows ?? null;
+        // The annotation follows the worksheet row of its point.
+        if (row !== undefined) requireForm('row', row, row !== '' && !isPositionKey(row), 'a worksheet row id as read() reports it in points[index].row');
+        const key = row ?? rowOfPoint(this.model, rows, index);
+        const prev = annotationsOf(this.model, rows)[index];
         const merged = mergeAnnotation(prev, { comment, excluded, date: day, user });
         // A new point saved without comment and exclusion stores nothing: the
         // prefilled date and user alone never create an entry.
         const keep = !prev && !comment && !excluded ? null : merged;
-        setFields(this.model, withAnnotation(this.model, index, keep));
+        setFields(this.model, withAnnotation(this.model, index, keep, key));
       },
     }),
     setPhase2: command({
