@@ -26,9 +26,9 @@ import { UiState } from './state.js';
 /** @typedef {import('../domain/model.types.js').StateFields['risks'][number]} Risk */
 /** @typedef {'sev'|'occ'|'det'} Dim */
 
-/** Dimensionen der Skalen in Anzeigereihenfolge. */
 /** Languages whose default scale texts old cells may still carry. */
 const SCALE_LANGS = ['de', 'en'];
+/** Dimensionen der Skalen in Anzeigereihenfolge. */
 const DIMS = /** @type {const} */ (['sev', 'occ', 'det']);
 /** Überschrift je Dimension. */
 const DIM_TITLE = { sev: 'scaleSeverity', occ: 'scaleOccurrence', det: 'scaleDetection' };
