@@ -12,8 +12,7 @@ import { WorksheetModel } from '../../../js/modules/worksheet/domain/model.js';
 import { readWorksheetModel } from '../../../js/modules/worksheet/domain/read.js';
 import { sourceColumns } from '../../../js/core/source-columns.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
-import { setFields } from '../../../js/core/model.js';
-import { withCommandSource } from '../../../js/core/source-reader.js';
+import { setFields, setHistoryMode, setCommandObserver, collectInverses } from '../../../js/core/model.js';
 
 const VALUES = [10, 11, 9, 30, 10, 12, 8, 11, 10, 9];
 const REF = { instanceId: 'ws1', sheetId: 's1', columnId: 'c' };
@@ -149,6 +148,36 @@ suite('control-chart annotations follow their row', () => {
   });
 });
 
+suite('control-chart annotations survive undo of the write that gave the rows ids', () => {
+  test('old sheet: sort assigns ids, annotate and exclude, undo sort, redo — the annotation stays on its value', () => {
+    const ws = worksheet({ ids: false });
+    setHistoryMode(ws, 'inverse');
+    const seen = { inverses: null };
+    setCommandObserver(ws, (_n, _a, _r, inv) => { if (inv) seen.inverses = inv; });
+    ws.sortRows({ sheetId: 's1', columnId: 'c', direction: 'asc' });
+    const undo = seen.inverses;
+    const m = chart();
+    let { a } = resolved(m, ws);
+    const at = a.fit.subcharts.i.values.indexOf(30);
+    m.annotate({ index: at, comment: 'Ausreißer', excluded: true }, sourceOf(ws));
+    const [key] = Object.keys(m.annotations);
+    assertTrue(!/^\d+$/.test(key), 'stored under a row id');
+
+    const redo = collectInverses(ws, () => { for (const c of [...undo].reverse()) ws.execute(c); });
+    let ann;
+    ({ a, ann } = resolved(m, ws));
+    assertDeepEqual(a.fit.subcharts.i.values, VALUES, 'undo restored the order');
+    assertTrue(a.rows !== null, 'the ids are kept');
+    assertEqual(ann[3]?.comment, 'Ausreißer', 'the annotation is back on the value 30');
+    assertEqual(ann[3]?.excluded, true);
+
+    collectInverses(ws, () => { for (const c of [...redo].reverse()) ws.execute(c); });
+    ({ a, ann } = resolved(m, ws));
+    assertEqual(ann[at]?.comment, 'Ausreißer', 'redo: still on the value 30');
+    assertEqual(valueAt(ws, a, at), 30);
+  });
+});
+
 suite('control-chart annotations: old data keeps working by position', () => {
   test('without row ids a write is positional, as before', () => {
     const ws = worksheet({ ids: false });
@@ -173,37 +202,53 @@ suite('control-chart annotations: old data keeps working by position', () => {
     assertEqual(ann[5].comment, 'other', 'untouched entry keeps its position');
   });
 
-  test('annotate by index alone: the row is resolved at call time through the command reader', () => {
+  test('annotate by index alone: the row is resolved at call time through the reader (reads: true)', () => {
     const ws = worksheet();
     const m = chart();
-    withCommandSource(sourceOf(ws), () => m.annotate({ index: 3, comment: 'Ausreißer', excluded: true }));
+    m.annotate({ index: 3, comment: 'Ausreißer', excluded: true }, sourceOf(ws));
     assertDeepEqual(Object.keys(m.annotations), ['row-3']);
     ws.addRows({ sheetId: 's1', count: 1, position: 0 });
     ws.setCells({ sheetId: 's1', columnId: 'c', startRow: 0, values: [5] });
     // Again by index alone, at the point's new place: the same entry, not a second one.
-    withCommandSource(sourceOf(ws), () => m.annotate({ index: 4, comment: 'neu' }));
+    m.annotate({ index: 4, comment: 'neu' }, sourceOf(ws));
     assertDeepEqual(Object.keys(m.annotations), ['row-3']);
     assertEqual(m.annotations['row-3'].comment, 'neu');
     assertEqual(m.annotations['row-3'].excluded, true);
-    withCommandSource(sourceOf(ws), () => m.removeAnnotation({ index: 4 }));
+    m.removeAnnotation({ index: 4 }, sourceOf(ws));
     assertDeepEqual(Object.keys(m.annotations), []);
   });
 
   test('index alone on an old positional entry re-keys it to its row; removal by index finds it', () => {
     const ws = worksheet();
     const m = chart({ annotations: { 3: { comment: 'alt', excluded: true, date: '', user: '' }, 5: { comment: 'other', excluded: false, date: '', user: '' } } });
-    withCommandSource(sourceOf(ws), () => m.annotate({ index: 3, comment: 'neu' }));
+    m.annotate({ index: 3, comment: 'neu' }, sourceOf(ws));
     assertDeepEqual(Object.keys(m.annotations).sort(), ['5', 'row-3']);
     assertEqual(m.annotations['row-3'].excluded, true, 'the old entry was merged, not duplicated');
-    withCommandSource(sourceOf(ws), () => m.removeAnnotation({ index: 5 }));
+    m.removeAnnotation({ index: 5 }, sourceOf(ws));
     assertDeepEqual(Object.keys(m.annotations), ['row-3']);
   });
 
   test('index alone without row ids stays positional, also with a reader', () => {
     const ws = worksheet({ ids: false });
     const m = chart();
-    withCommandSource(sourceOf(ws), () => m.annotate({ index: 3, comment: 'alt' }));
+    m.annotate({ index: 3, comment: 'alt' }, sourceOf(ws));
     assertDeepEqual(Object.keys(m.annotations), ['3']);
+  });
+
+  test('with the reader a named row must be a plotted row of that point', () => {
+    const ws = worksheet();
+    const m = chart();
+    const src = sourceOf(ws);
+    for (const [row, why] of [['row-x', 'not a plotted row'], ['row-4', 'row of another point']]) {
+      let err = null;
+      try { m.annotate({ index: 3, row, comment: 'y' }, src); } catch (e) { err = e; }
+      assertTrue(err && err.param === 'row', `${why}: rejected with param row`);
+    }
+    let err = null;
+    try { m.removeAnnotation({ index: 3, row: 'row-4' }, src); } catch (e) { err = e; }
+    assertTrue(err && err.param === 'row', 'removeAnnotation checks the row as well');
+    m.annotate({ index: 3, row: 'row-3', comment: 'ok' }, src);
+    assertDeepEqual(Object.keys(m.annotations), ['row-3']);
   });
 
   test('annotate without row and without a reader is rejected once the set holds row entries', () => {

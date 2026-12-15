@@ -108,6 +108,34 @@ suite('Kommandos — synchron', () => {
   });
 });
 
+suite('Commands — reads: true receives the reader of foreign instances', () => {
+  const seen = [];
+  const M = defineModel({ name: 'R', version: '1.0', fields: {}, commands: {
+    look: command({ params: {}, reads: true, run(_args, src) { seen.push(src); } }),
+    plain: command({ params: {}, run(...all) { seen.push(all.length); } }),
+  } });
+
+  test('a reads command gets the reader passed to the method, null without one', () => {
+    seen.length = 0;
+    const m = new M();
+    const src = { read: () => ({}), list: () => [] };
+    m.look({}, src);
+    m.look({});
+    assertTrue(seen[0] === src);
+    assertEqual(seen[1], null);
+  });
+
+  test('a command without the flag never gets it', () => {
+    seen.length = 0;
+    new M().plain({}, { read: () => ({}), list: () => [] });
+    assertEqual(seen[0], 1, 'run got only its arguments');
+  });
+
+  test('reads must be a boolean', () => {
+    assertThrows(() => command({ params: {}, reads: 'yes', run() {} }), /reads must be a boolean/);
+  });
+});
+
 suite('Kommandos — Beobachter', () => {
   test('meldet Name, geprüfte Argumente und Ergebnis', () => {
     const m = filled();

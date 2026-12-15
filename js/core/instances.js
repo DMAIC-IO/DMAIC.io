@@ -22,7 +22,6 @@
  * Agentenfläche an andere Instanzen; die Workspace bindet den Aufrufer.
  */
 import { stripPaths } from './view-fields.js';
-import { withCommandSource } from './source-reader.js';
 
 /**
  * @typedef {{ instanceId: string, moduleId: string, phase: string, title: string }} InstanceInfo
@@ -265,7 +264,8 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
    * Stand unberührt. Gemountet speichert der persist-`$watch` des Moduls,
    * sonst der Dienst. Im abgeschlossenen Projekt wird nichts angewandt.
    * @param {string} instanceId
-   * @param {(model: any) => any} fn
+   * @param {(model: any, src: import('./source-reader.js').Source) => any} fn gets the model and the reader of
+   *   foreign instances, which it hands to a model command declared `reads: true`
    * @returns {Promise<{ mounted: boolean, result: any }>}
    * @throws {Error} `project_completed`; `unknown_instance`; `needs_mount` für ein Altmodul
    */
@@ -276,8 +276,8 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
     if (!isTargetForm(m)) throw codeError('needs_mount');
     await settle(instanceId);
     const vm = workspace.getLiveViewmodel(instanceId);
-    // Model commands may read foreign instances (e.g. a worksheet row) through `commandSource()`.
-    const run = (model) => withCommandSource(createSource(), () => fn(model));
+    // The reader of foreign instances, for model commands declared `reads: true`.
+    const run = (model) => fn(model, createSource());
     if (vm) return { mounted: true, result: run(vm.model) };
     // Ab hier kein `await`: Laden, Anwenden und Speichern in einem Zug.
     const model = m.loadDetached(stateManager.getModuleState(instanceId), { instanceId, eventBus, stateManager });

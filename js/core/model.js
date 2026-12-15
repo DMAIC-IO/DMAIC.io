@@ -380,18 +380,24 @@ const TIME = /^([01]\d|2[0-3]):([0-5]\d)$/;
  *
  * `agent: false` keeps the command off the agent surface: it is for the
  * interface only (`core/agent/agent-schema.js`).
- * @param {{ params?: Record<string, object>, returns?: object|null, run: (this: any, args: any) => any,
+ *
+ * `reads: true` opts a model command in to reading foreign instances: `run`
+ * gets the reader (`Source`, as derivations take `src`) as its second
+ * argument — from the caller of the model method (`model.cmd(args, src)`;
+ * the instances service passes its reader), `null` when none was given.
+ * Commands without the flag never get one.
+ * @param {{ params?: Record<string, object>, returns?: object|null, run: (this: any, args: any, src?: any) => any,
  *   current?: (this: any, fixed: any) => object, confirm?: (this: any, args: any) => ({ key: string, params?: object }|null),
- *   historyStep?: boolean, agent?: boolean }} def
- * @returns {Readonly<{ params: Record<string, object>, returns: object|null, run: (this: any, args: any) => any,
- *   current?: Function, confirm?: Function, historyStep?: true, agent?: false }>}
+ *   historyStep?: boolean, agent?: boolean, reads?: boolean }} def
+ * @returns {Readonly<{ params: Record<string, object>, returns: object|null, run: (this: any, args: any, src?: any) => any,
+ *   current?: Function, confirm?: Function, historyStep?: true, agent?: false, reads?: true }>}
  */
 export function command(def) {
   if (typeof def?.run !== 'function') throw new Error('command: run must be a function');
   for (const hook of ['current', 'confirm']) {
     if (def[hook] !== undefined && typeof def[hook] !== 'function') throw new Error(`command: ${hook} must be a function`);
   }
-  for (const flag of ['historyStep', 'agent']) {
+  for (const flag of ['historyStep', 'agent', 'reads']) {
     if (def[flag] !== undefined && typeof def[flag] !== 'boolean') throw new Error(`command: ${flag} must be a boolean`);
   }
   return Object.freeze({
@@ -402,6 +408,7 @@ export function command(def) {
     ...(def.confirm ? { confirm: def.confirm } : {}),
     ...(def.historyStep === true ? { historyStep: true } : {}),
     ...(def.agent === false ? { agent: false } : {}),
+    ...(def.reads === true ? { reads: true } : {}),
   });
 }
 
@@ -1276,20 +1283,21 @@ export function checkInvariantsAfter(model, rootField, fn, undo) {
 /**
  * Ein Kommando prüfen, ausführen, melden. Der einzige Weg zu `run`.
  * @param {string} name Kommandoname
- * @param {{ params: object, run: Function, historyStep?: true }} def aus `command()`
+ * @param {{ params: object, run: Function, historyStep?: true, reads?: true }} def aus `command()`
  * @param {object} self `this` für `run` (Model oder Viewmodel)
  * @param {object} root das Model: Wurzel der Pfade, Träger des Beobachters
  * @param {any} [cmd] die Parameter als ein Objekt
+ * @param {any} [src] reader of foreign instances; reaches `run` only for a command declared `reads: true`
  * @returns {any} das Ergebnis von `run`
  * @throws {Error} `command <name> changed content without recordInverse` im
  *   Verlauf mit Umkehrung. Die Prüfung läuft nach `run`: die Schreibzugriffe
  *   sind dann schon geschehen und bleiben im Model. Das ist ein Programmierfehler
  *   des Kommandos, keine Ablehnung einer Eingabe.
  */
-export function runCommand(name, def, self, root, cmd) {
+export function runCommand(name, def, self, root, cmd, src = null) {
   // Ein Viewmodel-Kommando schreibt über Setter und Kommandos des Models: die prüfen selbst.
   const reason = self === root ? readOnlyReason(root) : null;
-  if (reason !== null) return runReadOnly(name, def, root, cmd, reason);
+  if (reason !== null) return runReadOnly(name, def, root, cmd, reason, src);
   const args = checkParams(name, def.params, cmd, root);
   // Umkehrsammler: das Top-Level-Kommando öffnet ihn, geschachtelte hängen an.
   const outer = root ? root._inv : null;
@@ -1301,7 +1309,7 @@ export function runCommand(name, def, self, root, cmd) {
   let result;
   try {
     result = withInvariants(root, () => {
-      const r = def.run.call(self, args);
+      const r = def.reads === true ? def.run.call(self, args, src ?? null) : def.run.call(self, args);
       if (r && typeof r.then === 'function') {
         if (typeof r.catch === 'function') r.catch(() => {});
         throw new Error(`command ${name}: run must be synchronous — use asyncTask`);
@@ -1331,17 +1339,18 @@ export function runCommand(name, def, self, root, cmd) {
  * model would trigger its watchers.
  * @param {string} name @param {any} def @param {any} root the live model @param {any} cmd
  * @param {string} reason
+ * @param {any} [src] reader of foreign instances (see `runCommand`)
  * @returns {any}
  * @throws {Error} `readOnlyError` if the command changed content
  */
-function runReadOnly(name, def, root, cmd, reason) {
+function runReadOnly(name, def, root, cmd, reason, src = null) {
   const { fields, view } = schemaOf(root);
   const trial = new root.constructor(contextOf(root));
   for (const k of [...Object.keys(fields), ...Object.keys(view)]) trial._v[k] = copyValue(root._v[k]);
   trial._histMode = root._histMode;
   const reports = [];
   setCommandObserver(trial, (...report) => { reports.push(report); });
-  const result = runCommand(name, def, trial, trial, cmd);
+  const result = runCommand(name, def, trial, trial, cmd, src);
   const json = (/** @type {any} */ m, /** @type {string} */ k) => JSON.stringify(cloneJSONWithoutTables(m._v[k]));
   const changed = (/** @type {string} */ k) => json(trial, k) !== json(root, k);
   if (Object.keys(fields).some(changed)) throw readOnlyError(reason);
@@ -2063,7 +2072,7 @@ export function defineModel(schema) {
   }
   for (const [name, def] of Object.entries(commands)) {
     Object.defineProperty(Model.prototype, name, {
-      value(cmd) { return runCommand(name, def, this, this, cmd); },
+      value(cmd, src) { return runCommand(name, def, this, this, cmd, src); },
       writable: true,
       configurable: true,
     });

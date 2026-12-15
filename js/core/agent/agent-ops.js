@@ -224,11 +224,12 @@ export function createOps(deps) {
             value = await instancesService.read(action.instance, args[0]);
           } else {
             requireForm('args', args, args.length <= 1, `one command object for ${action.method}`);
-            ({ result: value } = await instancesService.write(action.instance, (model) => {
+            ({ result: value } = await instancesService.write(action.instance, (model, src) => {
               if (typeof model?.[action.method] !== 'function') {
                 throw Object.assign(new Error('unknown_method'), { code: 'unknown_method' });
               }
-              return model[action.method](args[0]);
+              // The reader reaches only commands declared `reads: true` (core/model.js `command`).
+              return model[action.method](args[0], src);
             }));
           }
           return callResult(action, value);
