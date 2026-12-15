@@ -716,27 +716,34 @@ export default class HistogramChart extends ChartBase {
     return labels;
   }
 
-  /** @override */
+  /**
+   * Data mode (no series): the entries carry role keys (`s:histogram`,
+   * `s:normal`, `s:normal-curve` per explicit curve, `s:density` per labelled
+   * density curve; `ChartBase._legendEntries` adds `#n` to a repeated role), so
+   * legend place and eye do not hang on the label; the label key older
+   * versions stored stays a legacy key.
+   * @override
+   */
   _getLegendItems() {
     if (this._isSeriesMode()) return this._getSeriesLegendItems();
     const items = [];
     const chartColors = getChartColors();
     const barColor = this.config.barColor || chartColors[0] || 'var(--color-chart-1)';
-    items.push({ type: 'rect', color: barColor, label: 'Histogram' });
+    items.push({ type: 'rect', color: barColor, label: 'Histogram', key: 's:histogram' });
 
     if (this.config.showNormalCurve) {
       const curveColor = this.config.normalCurveColor || chartColors[1] || 'var(--color-chart-2)';
-      items.push({ type: 'line', color: curveColor, label: 'Normal' });
+      items.push({ type: 'line', color: curveColor, label: 'Normal', key: 's:normal' });
     }
     const explicit = Array.isArray(this.config.normalCurves) ? this.config.normalCurves : [];
     explicit.forEach((curve, i) => {
       if (!curve || !Number.isFinite(curve.mean) || !Number.isFinite(curve.stdDev) || curve.stdDev <= 0) return;
       const color = curve.color || chartColors[(i + 2) % chartColors.length] || 'var(--color-chart-3)';
-      items.push({ type: 'line', color, label: curve.label || `Normal ${i + 1}` });
+      items.push({ type: 'line', color, label: curve.label || `Normal ${i + 1}`, key: 's:normal-curve' });
     });
     this._getDensityCurves().forEach((curve, i) => {
       if (!curve.label) return;
-      items.push({ type: 'line', color: curve.color || chartColors[(i + 1) % chartColors.length] || 'var(--color-chart-2)', label: curve.label });
+      items.push({ type: 'line', color: curve.color || chartColors[(i + 1) % chartColors.length] || 'var(--color-chart-2)', label: curve.label, key: 's:density' });
     });
 
     return items;

@@ -17,6 +17,24 @@
  * stores current keys.
  */
 
+/** Prefix of a level key; no role name starts with it. */
+const LEVEL = 'level:';
+
+/**
+ * Series key of a level drawn as its own series (an operator, an appraiser):
+ * `level:<value>`. Namespaces: a role key is a bare role name chosen by the
+ * code (`ucl`, `part-mean`, `histogram`, `normal`, `density`, with `#n` on
+ * repeats) and never starts with `level:`; a level value comes from the data
+ * and may be anything, so it always carries the prefix. A level named like a
+ * role (`part-mean`) thus keeps a key of its own. Legend keys add the kind in
+ * front (`s:level:A`).
+ * @param {string} value - the level value from the data (not its display label)
+ * @returns {string}
+ */
+export function levelKey(value) {
+  return `${LEVEL}${value}`;
+}
+
 /**
  * Kind of a key: its prefix up to and including the first ':' (`s:`, `l:`,
  * `a:`, `f:`), or the whole key when it has none (such a key is never

@@ -28,6 +28,7 @@ import ChartBase, { DEFAULT_MARGIN } from '../chart-base.js';
 import { h } from '../../dom.js';
 import { svgEl, svgText, resolveColor, formatNum, drawMarker, getChartColors } from '../chart-core.js';
 import { seriesStyle, styledSeriesDescriptors } from '../series-styles.js';
+import { levelKey } from '../legend-keys.js';
 
 /** Symbol sequence cycled per appraiser, mirroring Minitab's default. */
 const OPERATOR_SYMBOLS = ['circle', 'square', 'diamond', 'triangle', 'triangle-down', 'cross', 'star'];
@@ -263,7 +264,12 @@ export default class GageRunChartType extends ChartBase {
     });
   }
 
-  /** @override */
+  /**
+   * One entry per operator, keyed by its level (`s:level:<value>`), so legend
+   * place and eye survive a rename in the editor; the label key older
+   * versions stored stays a legacy key (`ChartBase._legendEntries`).
+   * @override
+   */
   _getLegendItems() {
     const operators = this.config.operators || [];
     if (!operators.length || (operators.length === 1 && operators[0] === '')) return [];
@@ -272,6 +278,7 @@ export default class GageRunChartType extends ChartBase {
       symbol: this._operatorSymbol(i),
       color: this._operatorColor(i),
       label: this._styleAt(i).label ?? op,
+      key: `s:${levelKey(op)}`,
     })).filter((_, i) => this._styleAt(i).visible !== false);
   }
 

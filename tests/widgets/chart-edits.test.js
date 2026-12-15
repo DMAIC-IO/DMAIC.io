@@ -234,3 +234,32 @@ suite('visible back on: the module decides again', () => {
     assertDeepEqual(applyEdits(without, next, ed2, new Set()).groups[0].color, '#123456');
   });
 });
+
+suite('Series edits: legacy keys', () => {
+  test('applyEdits: a row under a legacy key applies when no row has the item key', () => {
+    const cfg = { series: [{ key: 'level:A', legacyKeys: ['A'], name: 'A' }, { key: 'level:B', legacyKeys: ['B'], name: 'B' }] };
+    const edits = { series: [{ key: 'A', name: 'A', fillColor: 'red' }, { key: 'level:B', name: 'B', fillColor: 'green' }, { key: 'B', name: 'B', fillColor: 'pink' }] };
+    assertDeepEqual(applyEdits(cfg, edits, editable, new Set()).series.map((s) => s.fillColor), ['red', 'green']);
+  });
+
+  test("applyEdits: a legacy key that is another item's own key is not taken over", () => {
+    const cfg = { series: [{ key: 'level:x', legacyKeys: ['x'], name: 'x' }, { key: 'x', name: 'Role' }] };
+    const edits = { series: [{ key: 'x', name: 'Role', fillColor: 'blue' }] };
+    assertDeepEqual(applyEdits(cfg, edits, editable, new Set()).series.map((s) => s.fillColor), [undefined, 'blue']);
+  });
+
+  test('applyEdits: a legacy row is used by one item only', () => {
+    const cfg = { series: [{ key: 'k1', legacyKeys: ['old'], name: 'A' }, { key: 'k2', legacyKeys: ['old'], name: 'B' }] };
+    const edits = { series: [{ key: 'old', name: 'A', fillColor: 'red' }] };
+    assertDeepEqual(applyEdits(cfg, edits, editable, new Set()).series.map((s) => s.fillColor), ['red', undefined]);
+  });
+
+  test('diffEdits: the next edit moves a legacy row to the item key', () => {
+    const cfg = { series: [{ key: 'level:A', legacyKeys: ['A'], name: 'A' }] };
+    const prev = { series: [{ key: 'A', name: 'A', fillColor: 'red' }] };
+    const before = pickShown(applyEdits(cfg, prev, editable, new Set()), editable, cfg);
+    const after = { series: [{ ...before.series[0], visible: false }] };
+    assertDeepEqual(diffEdits(prev, before, after, editable, new Set(), cfg).next,
+      { series: [{ key: 'level:A', name: 'A', fillColor: 'red', visible: false }] });
+  });
+});

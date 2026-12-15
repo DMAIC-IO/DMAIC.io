@@ -25,7 +25,8 @@ export default chartWidget({
     xDec: number({ optional: true, nullable: true, integer: true, min: 0 }), yDec: number({ optional: true, nullable: true, integer: true, min: 0 }) },
   series: {
     // `key`: name in the module configuration; filled areas refer to it, it outlives renaming.
-    name: text(), key: text(opt), x: list(number()), y: list(number({ nullable: true })), labels: list(text(), opt),
+    // `legacyKeys`: keys an older version gave the series; settings stored under them still apply.
+    name: text(), key: text(opt), legacyKeys: list(text(), opt), x: list(number()), y: list(number({ nullable: true })), labels: list(text(), opt),
     connectLine: object({ show: boolean(), dash: text(opt), width: number(opt), color: text(opt), foreground: boolean(opt) }, ed),
     sizes: list(number({ nullable: true }), opt), sizeValues: list(number(), opt), sizeLabel: text(opt),
     errorBars: object({

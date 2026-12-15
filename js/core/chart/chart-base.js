@@ -2225,8 +2225,10 @@ export default class ChartBase {
    * depend on a recalculated value), `a:<label>` for reference areas (`a:`
    * alone when unlabelled, so the key does not depend on the UI language).
    * Repeated keys get a `#n` suffix. `legacyKeys` lists the other forms the
-   * entry answers to: the label key (a keyed item uses its key's kind) and,
-   * for an unlabelled line, the key older versions stored (`l:Y=<value>`).
+   * entry answers to: the keys a keyed item states itself in its own
+   * `legacyKeys` (keys an older version gave it, e.g. `s:A` for `s:level:A`),
+   * the label key (a keyed item uses its key's kind) and, for an unlabelled
+   * line, the key older versions stored (`l:Y=<value>`).
    *
    * `storedKey` is the key the entry is looked up under in `legendOrder` and
    * `legendHidden`: its own, a legacy key, or the stored key it took over
@@ -2281,7 +2283,10 @@ export default class ChartBase {
       e.key = keys[i];
       // A keyed entry is the same entry across renames and reorders: its key identifies it.
       if (e.keyed) e.source = e.key;
-      const legacy = [...new Set([byLabel[i], byValue[i]])].filter((k) => k !== keys[i]);
+      // The item's own legacy keys (keys an older version gave it) first, then its label keys.
+      const own = e.keyed && Array.isArray(e.legacyKeys) ? e.legacyKeys : [];
+      delete e.legacyKeys;
+      const legacy = [...new Set([...own, byLabel[i], byValue[i]])].filter((k) => k !== keys[i]);
       if (legacy.length) e.legacyKeys = legacy;
     });
     const order = Array.isArray(this.config.legendOrder) ? this.config.legendOrder : [];
