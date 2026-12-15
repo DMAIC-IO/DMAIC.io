@@ -24,6 +24,7 @@ import { icon } from '../icon.js';
 import { h } from '../dom.js';
 import { debounce } from '../debounce.js';
 import { rgbLuminance } from './color-schemes.js';
+import { resolvePlotFill } from './plot-fill.js';
 import { kindOf, matchStoredKeys } from './legend-keys.js';
 
 /** Font families embedded in SVG for export fidelity */
@@ -1866,6 +1867,9 @@ export default class ChartBase {
       }
     });
 
+    // Plot area fill under every other plot layer.
+    this._drawPlotFill(svg, defs, clipId, pa, xScale, yScale, xD, yD);
+
     // Chart-type underlay (e.g. a raster image) below reference areas, grid
     // and reference lines. Dropped again when the type draws nothing.
     const underlayGroup = svgEl('g', { 'clip-path': `url(#${clipId})` }, svg);
@@ -2078,6 +2082,44 @@ export default class ChartBase {
   }
 
   // ── Reference Areas ──────────────────────────────────────────────
+
+  /**
+   * Draw the plot area fill (`config.plotFill`): one rect over the plot area,
+   * solid or with a linear gradient defined in `defs`. Nothing without a usable fill.
+   * @param {SVGElement} svg
+   * @param {SVGElement} defs
+   * @param {string} clipId
+   * @param {{x:number,y:number,w:number,h:number}} pa
+   * @param {(v:number)=>number} xScale
+   * @param {(v:number)=>number} yScale
+   * @param {{min:number,max:number}} xD visible x domain
+   * @param {{min:number,max:number}} yD visible y domain
+   */
+  _drawPlotFill(svg, defs, clipId, pa, xScale, yScale, xD, yD) {
+    const fill = resolvePlotFill(this.config.plotFill, {
+      rect: pa, xScale, yScale,
+      numeric: { x: this.config.categoricalX !== true, y: this.config.categoricalY !== true },
+      range: { x: [xD.min, xD.max], y: [yD.min, yD.max] },
+    });
+    if (!fill) return;
+    const group = svgEl('g', { 'clip-path': `url(#${clipId})` }, svg);
+    let paint;
+    if (fill.line) {
+      const id = `plot-fill-${this._uid}`;
+      const grad = svgEl('linearGradient', {
+        id, gradientUnits: 'userSpaceOnUse', spreadMethod: 'pad',
+        x1: fill.line.x1, y1: fill.line.y1, x2: fill.line.x2, y2: fill.line.y2,
+      }, defs);
+      fill.stops.forEach((st) => svgEl('stop', { offset: st.offset, 'stop-color': resolveColor(st.color) }, grad));
+      paint = `url(#${id})`;
+    } else {
+      paint = resolveColor(fill.color);
+    }
+    svgEl('rect', {
+      x: pa.x, y: pa.y, width: pa.w, height: pa.h, fill: paint,
+      'data-part': 'plot-fill', 'pointer-events': 'none',
+    }, group);
+  }
 
   /** @private */
   _drawRefArea(parent, area, idx, xScale, yScale, pa) {
