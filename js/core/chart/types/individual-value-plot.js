@@ -294,7 +294,8 @@ export default class IndividualValuePlotChart extends ChartBase {
         symbol: this.config.pointSymbol || 'circle',
         color: g.color || (this.config.pointColors && this.config.pointColors[i])
           || chartColors[i % chartColors.length],
-        stroke: g.color || (this.config.pointColors && this.config.pointColors[i])
+        stroke: g.stroke || (this.config.pointStrokes && this.config.pointStrokes[i])
+          || g.color || (this.config.pointColors && this.config.pointColors[i])
           || chartColors[i % chartColors.length],
         strokeWidth: this.config.pointStrokeWidth ?? 1.2,
         label: g.name || `Group ${i + 1}`,
