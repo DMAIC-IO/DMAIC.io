@@ -10,6 +10,7 @@ import { WorksheetModel } from '../../../js/modules/worksheet/domain/model.js';
 import { setCommandObserver, setHistoryMode, collectInverses } from '../../../js/core/model.js';
 import { recalcFormulas } from '../../../js/core/datagrid/table/formulas.js';
 import { schemaAgentEntry } from '../../../js/core/agent/agent-schema.js';
+import { uids } from '../../../js/core/uid.js';
 
 /**
  * Ein Spaltenkopf in der Zielform.
@@ -24,16 +25,16 @@ function col(id, over = {}) {
 /**
  * Ein Model mit Blatt `s1` und einem zweiten Blatt `s2`; Verlaufsmodus
  * `inverse`, der Beobachter hält die letzte Umkehrliste.
- * @param {{ heads?: object[], cells?: any[][], formulas?: object, rowCount?: number }} [opts]
+ * @param {{ heads?: object[], cells?: any[][], formulas?: object, rowCount?: number, rowIds?: string[] }} [opts]
  */
-function setup({ heads, cells, formulas = {}, rowCount } = {}) {
+function setup({ heads, cells, formulas = {}, rowCount, rowIds } = {}) {
   const h = heads ?? [col('a', { shortName: 'C1', name: 'A' }), col('b', { shortName: 'C2', name: 'B' }), col('c', { shortName: 'C3' })];
   const rows = rowCount ?? (cells?.[0]?.length ?? 3);
   const data = cells ?? h.map(() => new Array(rows).fill(null));
   const json = {
     _schema: { version: '1.0' },
     sheets: [
-      { id: 's1', name: 'Eins', columns: h, formulas, data: { rowCount: rows, columns: data } },
+      { id: 's1', name: 'Eins', columns: h, formulas, data: { rowCount: rows, columns: data, ...(rowIds ? { rowIds } : {}) } },
       { id: 's2', name: 'Zwei', columns: [col('i0', { name: 'Alt', shortName: 'C1' })], formulas: {}, data: { rowCount: 2, columns: [[1, 2]] } },
     ],
     sheetCounter: 2,
@@ -482,16 +483,44 @@ suite('worksheet: sortRows', () => {
     rejects(w, () => w.m.sortRows({ sheetId: 's1', columnId: 'nicht-existent', direction: 'asc' }), 'available: a, b, c');
   });
 
-  test('100 000 Zeilen in unter 200 ms', () => {
+  /**
+   * 100 000 rows: column a scrambled (a permutation of 0..9999.9), b the row number.
+   * @param {{ rowIds?: string[] }} [opts]
+   */
+  function bigSheet({ rowIds } = {}) {
     const n = 100000;
     const a = Array.from({ length: n }, (_, i) => ((i * 7919) % n) / 10);
     const b = Array.from({ length: n }, (_, i) => i);
-    const w = setup({ heads: [col('a', { shortName: 'C1' }), col('b', { shortName: 'C2' })], cells: [a, b] });
+    return setup({ heads: [col('a', { shortName: 'C1' }), col('b', { shortName: 'C2' })], cells: [a, b], ...(rowIds ? { rowIds } : {}) });
+  }
+
+  // Budgets are for the slowest runner, the headless CI gate (`npm run test:browser`):
+  // there the id-less sort measured 253 ms (nightly) and 445 ms (release) where
+  // local headless Chromium took ~120 ms, a CI factor of 2.1–3.7×. Local Chromium
+  // medians after the bulk ids (`uids`): sort with ids ~28 ms (× 3.7 ≈ 100 ms →
+  // 200 ms is 2× headroom), first write ~43 ms (× 3.7 ≈ 160 ms → 350 ms ≈ 2.2×).
+  test('sorts 100 000 rows of a sheet that already has row ids in under 200 ms', () => {
+    const w = bigSheet({ rowIds: uids(100000) });
+    const ids = sheet(w).data.rowIds;
+    const firstId = ids[7];
     const t0 = performance.now();
     assertEqual(w.m.sortRows({ sheetId: 's1', columnId: 'a', direction: 'asc' }), true);
     const ms = performance.now() - t0;
-    assertTrue(ms < 200, `sortRows dauerte ${ms.toFixed(1)} ms`);
+    assertTrue(ms < 200, `sortRows took ${ms.toFixed(1)} ms`);
     assertEqual(sheet(w).data.columns[0][0], 0);
+    // a[7] = 7 * 7919 % 100000 / 10 = 5543.3 → after the sort at row 55433, its id with it.
+    assertEqual(sheet(w).data.rowIds[55433], firstId);
+  });
+
+  test('first row write on an id-less 100 000-row sheet (id assignment + sort) in under 350 ms', () => {
+    const w = bigSheet();
+    assertTrue(!sheet(w).data.rowIds, 'sheet starts without row ids');
+    const t0 = performance.now();
+    assertEqual(w.m.sortRows({ sheetId: 's1', columnId: 'a', direction: 'asc' }), true);
+    const ms = performance.now() - t0;
+    assertTrue(ms < 350, `first sortRows took ${ms.toFixed(1)} ms`);
+    assertEqual(sheet(w).data.columns[0][0], 0);
+    assertEqual(new Set(sheet(w).data.rowIds).size, 100000);
   });
 });
 
