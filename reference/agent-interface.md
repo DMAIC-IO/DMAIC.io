@@ -554,7 +554,9 @@ Zeilen also keine. Ein Feld ohne benannte Spalten (Liste von Listen) hat
 zusätzlich `options.columns: [id, …]`: dann enthält `columns` nur diese Spalten
 in dieser Reihenfolge, jede mit `values` (Zellwerte ab Zeile 0, genau
 `rowCount` Einträge, fehlende als `null`), und die Massenfelder `rows` und
-`formulas` beziehen sich nur auf sie. Jedes Blatt trägt `rowCount` (fehlt der
+`formulas` beziehen sich nur auf sie. Das Massenfeld `rowIds` (nur auf
+Anfrage, `fields: ['rowIds']`) liefert je Zeile ihre stabile Kennung oder `null`,
+solange die Zeile keine trägt. Jedes Blatt trägt `rowCount` (fehlt der
 Wert im gespeicherten Stand, gilt die Länge der längsten Spalte). `columns`,
 das kein Array aus Texten ist, wirft `columns must be an array of column ids`;
 eine unbekannte Id wirft `unknown_column: <id>`. Ohne eingehängtes
