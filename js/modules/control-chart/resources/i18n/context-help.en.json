@@ -90,7 +90,7 @@
         "date": "Date of the annotation (ISO date YYYY-MM-DD); empty for none.",
         "user": "Name of whoever made the annotation; empty for none.",
         "command": "The command as one object with index and the values to set (optionally with row).",
-        "row": "The row id of the worksheet row of the point, as reported by points[].row or signalLog[].row; the annotation then follows this row. Required once the annotations carry row ids and row is known for the point; omit it without row ids."
+        "row": "The row id of the worksheet row of the point, as reported by points[].row or signalLog[].row; the annotation then follows this row. Preferred; omitted, the row of point index is resolved at call time, and without row ids the index applies."
       }
     },
     "removeAnnotation": {
@@ -98,7 +98,7 @@
       "params": {
         "index": "The point, counted from 0, that carries an annotation; a point without an annotation is an error.",
         "command": "The command as one object with index (optionally with row).",
-        "row": "The row id of the worksheet row of the point, as reported by points[].row or signalLog[].row; the annotation then follows this row. Required once the annotations carry row ids and row is known for the point; omit it without row ids."
+        "row": "The row id of the worksheet row of the point, as reported by points[].row or signalLog[].row; the annotation then follows this row. Preferred; omitted, the row of point index is resolved at call time, and without row ids the index applies."
       }
     },
     "setAnnotation": {

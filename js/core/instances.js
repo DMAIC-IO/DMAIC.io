@@ -22,6 +22,7 @@
  * Agentenfläche an andere Instanzen; die Workspace bindet den Aufrufer.
  */
 import { stripPaths } from './view-fields.js';
+import { withCommandSource } from './source-reader.js';
 
 /**
  * @typedef {{ instanceId: string, moduleId: string, phase: string, title: string }} InstanceInfo
@@ -275,10 +276,12 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
     if (!isTargetForm(m)) throw codeError('needs_mount');
     await settle(instanceId);
     const vm = workspace.getLiveViewmodel(instanceId);
-    if (vm) return { mounted: true, result: fn(vm.model) };
+    // Model commands may read foreign instances (e.g. a worksheet row) through `commandSource()`.
+    const run = (model) => withCommandSource(createSource(), () => fn(model));
+    if (vm) return { mounted: true, result: run(vm.model) };
     // Ab hier kein `await`: Laden, Anwenden und Speichern in einem Zug.
     const model = m.loadDetached(stateManager.getModuleState(instanceId), { instanceId, eventBus, stateManager });
-    const result = fn(model);
+    const result = run(model);
     stateManager.setModuleState(instanceId, model.toJSON());
     return { mounted: false, result };
   }

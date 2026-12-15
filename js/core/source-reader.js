@@ -51,6 +51,32 @@ let loadedHook = null;
  */
 export function setLoadedHook(fn) { const prev = loadedHook; loadedHook = fn; return prev; }
 
+/** @type {Source|null} the reader of foreign instances while a model command runs through the instances service */
+let commandSourceValue = null;
+
+/**
+ * Run `fn` with `src` as the reader of foreign instances for model commands.
+ * `fn` must be synchronous (commands are); the previous reader is restored
+ * afterwards, also when `fn` throws. Only the instances service calls this.
+ * @template T
+ * @param {Source} src
+ * @param {() => T} fn
+ * @returns {T} what `fn` returns
+ */
+export function withCommandSource(src, fn) {
+  const prev = commandSourceValue;
+  commandSourceValue = src;
+  try { return fn(); } finally { commandSourceValue = prev; }
+}
+
+/**
+ * The reader of foreign instances for the model command that runs now, or
+ * `null` outside `withCommandSource` (a command called directly, a test).
+ * A command that needs a foreign value must work without it.
+ * @returns {Source|null}
+ */
+export function commandSource() { return commandSourceValue; }
+
 /**
  * Den Leser für einen `stateManager` hinterlegen. Die App ruft das direkt nach
  * `createInstances` mit `instances.readSync` und `instances.load`.

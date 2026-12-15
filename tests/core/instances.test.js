@@ -8,6 +8,7 @@ import { createInstances } from '../../js/core/instances.js';
 import { initialModel, loadModel } from '../../js/core/initial-model.js';
 import { defineModel, command, number, table, markTableChanged } from '../../js/core/model.js';
 import { Workspace } from '../../js/ui/workspace.js';
+import { commandSource } from '../../js/core/source-reader.js';
 import { Doc, makeBus, makeState, targetModule, makeWorkspace, PHASES, setup } from '../helpers/instances-setup.js';
 
 const noRemote = (bus) => assertEqual(bus.emitted.filter(([n]) => n === 'state:remote-changed').length, 0,
@@ -231,6 +232,16 @@ suite('instances.write', () => {
     assertEqual(cmd[1].command, 'setN');
     assertTrue(bus.emitted.some(([n, p]) => n === 'data:changed' && p === 'module:d1'), 'data:changed fehlt');
     noRemote(bus);
+  });
+
+  test('a model command sees the reader of foreign instances, mounted and detached; none afterwards', async () => {
+    const vm = { model: Doc.fromJSON({ n: 4 }) };
+    const { svc, source } = setup({ states: { d1: { n: 1 }, d2: { n: 1 } }, live: new Map([['d2', vm]]) });
+    const detached = await svc.write('d1', () => commandSource());
+    const mounted = await svc.write('d2', () => commandSource());
+    assertTrue(detached.result === source, 'detached: the reader from createSource');
+    assertTrue(mounted.result === source, 'mounted: the reader from createSource');
+    assertEqual(commandSource(), null, 'reset after the command');
   });
 
   test('ohne Mount: zwischen Laden und Speichern kommt kein Mount dazwischen', async () => {

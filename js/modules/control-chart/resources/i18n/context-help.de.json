@@ -90,7 +90,7 @@
         "date": "Datum der Anmerkung (ISO-Datum JJJJ-MM-TT); leer für keines.",
         "user": "Name dessen, der die Anmerkung gemacht hat; leer für keinen.",
         "command": "Das Kommando als ein Objekt mit index und den zu setzenden Angaben (optional mit row).",
-        "row": "Die Zeilen-ID der Arbeitsblatt-Zeile des Punkts, wie sie points[].row oder signalLog[].row meldet; die Anmerkung folgt dann dieser Zeile. Pflicht, sobald die Anmerkungen Zeilen-IDs tragen und row für den Punkt bekannt ist; ohne Zeilen-IDs weglassen."
+        "row": "Die Zeilen-ID der Arbeitsblatt-Zeile des Punkts, wie sie points[].row oder signalLog[].row meldet; die Anmerkung folgt dann dieser Zeile. Bevorzugt; weggelassen wird die Zeile des Punkts index beim Aufruf ermittelt, ohne Zeilen-IDs gilt der Index."
       }
     },
     "removeAnnotation": {
@@ -98,7 +98,7 @@
       "params": {
         "index": "Der Punkt, gezählt ab 0, der eine Anmerkung trägt; ein Punkt ohne Anmerkung ist ein Fehler.",
         "command": "Das Kommando als ein Objekt mit index (optional mit row).",
-        "row": "Die Zeilen-ID der Arbeitsblatt-Zeile des Punkts, wie sie points[].row oder signalLog[].row meldet; die Anmerkung folgt dann dieser Zeile. Pflicht, sobald die Anmerkungen Zeilen-IDs tragen und row für den Punkt bekannt ist; ohne Zeilen-IDs weglassen."
+        "row": "Die Zeilen-ID der Arbeitsblatt-Zeile des Punkts, wie sie points[].row oder signalLog[].row meldet; die Anmerkung folgt dann dieser Zeile. Bevorzugt; weggelassen wird die Zeile des Punkts index beim Aufruf ermittelt, ohne Zeilen-IDs gilt der Index."
       }
     },
     "setAnnotation": {

@@ -20,6 +20,7 @@ import {
 } from '../../../core/model.js';
 import { requireKnownId, requireForm } from '../../../core/validate.js';
 import { sourceColumns } from '../../../core/source-columns.js';
+import { commandSource } from '../../../core/source-reader.js';
 import controlChart from '../../../widgets/control-chart/schema.js';
 import { inputsOf, analyze, resultOf, pointsOf, allViolations, pointCount } from './analyze.js';
 import { annotationsOf, withAnnotation, storedAnnotationsOf, storedKeyAt, isPositionKey, rowOfPoint } from './annotations.js';
@@ -58,22 +59,41 @@ export function clampSubgroup(chartTypeId, n) {
 
 /**
  * The row key a model command writes under. A row of digits would read as a
- * position and is rejected; without a row the write is positional, which is
- * rejected once the set holds row-keyed entries (a position entry could hide
- * behind them). The model does not see the worksheet: callers pass the row
- * that `read()` reports for the point (`points[i].row`, `signalLog[].row`).
+ * position and is rejected. Without a row the point's row at call time is used
+ * (`rowAtCall`, through the instances service); without one either the write
+ * is positional, which is rejected once the set holds row-keyed entries (a
+ * position entry could hide behind them).
  * @param {Record<string, unknown>} stored the stored annotations of the set
- * @param {string|undefined} row
+ * @param {string|undefined} row the row the caller named
+ * @param {string|null} resolved the point's row at call time, or `null`
  * @returns {string|null}
  */
-function checkedRow(stored, row) {
+function checkedRow(stored, row, resolved) {
   if (row === undefined) {
+    if (resolved !== null) return resolved;
     requireForm('row', row, Object.keys(stored).every(isPositionKey),
       "the row of the point as read() reports it in points[index].row or signalLog[].row (this chart's annotations follow worksheet rows)");
     return null;
   }
   requireForm('row', row, row !== '' && !isPositionKey(row), 'a worksheet row id as read() reports it in points[index].row');
   return row;
+}
+
+/**
+ * The worksheet row of point `index` at call time, read through the reader the
+ * instances service lends a model command (as the dialog resolves it); `null`
+ * without a reader, without an ok analysis or without row ids.
+ * @param {any} m the model
+ * @param {number} index point, from 0
+ * @param {string|undefined} row the row the caller named; when given nothing is read
+ * @returns {string|null}
+ */
+function rowAtCall(m, index, row) {
+  const src = row === undefined ? commandSource() : null;
+  if (!src) return null;
+  let a;
+  try { a = analysisOf(m, src); } catch { return null; }
+  return a?.status === 'ok' ? rowOfPoint(m, a.rows, index) : null;
 }
 
 /**
@@ -221,7 +241,7 @@ export const State = defineModel({
       params: { index: number({ integer: true, min: 0 }), row: text({ optional: true }) },
       run({ index, row }) {
         const stored = storedAnnotationsOf(this);
-        const key = checkedRow(stored, row);
+        const key = checkedRow(stored, row, rowAtCall(this, index, row));
         if (key === null || !Object.hasOwn(stored, key)) {
           requireKnownId('index', index, Object.keys(stored).filter(isPositionKey).map(Number));
         }
@@ -239,7 +259,7 @@ export const State = defineModel({
       },
       run({ index, row, comment, excluded, date: day, user }) {
         const stored = storedAnnotationsOf(this);
-        const key = checkedRow(stored, row);
+        const key = checkedRow(stored, row, rowAtCall(this, index, row));
         const prev = storedKeyAt(stored, index, key);
         const merged = mergeAnnotation(prev === null ? undefined : stored[prev], { comment, excluded, date: day, user });
         Object.assign(this, withAnnotation(this, index, merged, key));
