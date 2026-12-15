@@ -251,6 +251,20 @@ suite('control-chart annotations: old data keeps working by position', () => {
     assertDeepEqual(Object.keys(m.annotations), ['row-3']);
   });
 
+  test('X̄ with the reader: only the row points[index].row reports is accepted, not another row of the subgroup', () => {
+    const ws = worksheet();
+    const m = chart({ chartTypeId: 'xbar-r', subgroupSize: 2 });
+    const src = sourceOf(ws);
+    // Subgroup 1 holds rows row-2 and row-3; points[1].row is its first row.
+    let err = null;
+    try { m.annotate({ index: 1, row: 'row-3', comment: 'hidden' }, src); } catch (e) { err = e; }
+    assertTrue(err && err.param === 'row', 'a non-first row of the subgroup is rejected');
+    assertDeepEqual(m.subgroupAnnotations, {}, 'nothing stored');
+    m.annotate({ index: 1, row: 'row-2', comment: 'shown' }, src);
+    assertDeepEqual(Object.keys(m.subgroupAnnotations[2]), ['row-2']);
+    assertEqual(annotationsOf(m, resolved(m, ws).a.rows)[1].comment, 'shown');
+  });
+
   test('annotate without row and without a reader is rejected once the set holds row entries', () => {
     const m = chart({ annotations: { 'row-1': { comment: 'x', excluded: false, date: '', user: '' } } });
     let err = null;

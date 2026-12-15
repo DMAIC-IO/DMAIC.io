@@ -59,8 +59,8 @@ export function clampSubgroup(chartTypeId, n) {
 /**
  * The row key a model command writes under. A row of digits would read as a
  * position and is rejected. With the worksheet reader (`reads: true`, given by
- * the instances service) a named row must be a row of a plotted value and
- * belong to point `index`; without a named row the point's row at call time is
+ * the instances service) a named row must be the row `points[index].row`
+ * reports; without a named row the point's row at call time is
  * used, as the dialog resolves it. Without a reader or without row ids the
  * write is positional, which is rejected once the set holds row-keyed entries
  * (a position entry could hide behind them).
@@ -76,10 +76,9 @@ function rowKeyOf(m, index, row, src) {
   if (row !== undefined) {
     requireForm('row', row, row !== '' && !isPositionKey(row), 'a worksheet row id as read() reports it in points[index].row');
     if (rows) {
-      const pos = rows.indexOf(row);
-      requireForm('row', row, pos >= 0, 'the row of a plotted value, as read() reports it in points[index].row');
-      const size = m.subgroupSize > 1 ? m.subgroupSize : 1;
-      requireForm('row', row, Math.floor(pos / size) === index, `the row of point ${index}: ${rowOfPoint(m, rows, index)}`);
+      // Exactly what points[index].row reports: another row of the same subgroup would be stored but stay hidden.
+      const expected = rowOfPoint(m, rows, index);
+      requireForm('row', row, row === expected, `the row of point ${index} as read() reports it in points[index].row: ${expected}`);
     }
     return row;
   }

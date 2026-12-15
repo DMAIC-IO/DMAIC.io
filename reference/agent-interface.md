@@ -285,8 +285,8 @@ user? }` setzt sie. Eine Anmerkung folgt ihrer Arbeitsblatt-Zeile: `row` ist die
 Zeilen-ID, die `read()` in `points[i].row` bzw. `signalLog[].row` meldet, und der
 bevorzugte Weg; ohne `row` wird die Zeile des Punkts `index` beim Aufruf
 ermittelt (wie im Dialog), ohne Zeilen-IDs bleibt es beim Index. Ein `row`,
-das zu keinem gezeichneten Wert oder zu einem anderen Punkt als `index` gehört,
-wird abgewiesen. Anmerkungen und eingefrorene Grenzen sind gesperrt
+das nicht die Zeile ist, die `points[index].row` meldet (bei X̄ etwa eine
+andere Zeile derselben Untergruppe), wird abgewiesen. Anmerkungen und eingefrorene Grenzen sind gesperrt
 (`agentWrite: false`) und gehen nur über zwei Viewmodel-Kommandos, die das
 Ergebnis über das Arbeitsblatt brauchen und daher die Ansicht wechseln:
 `setAnnotation { index, comment, excluded }` (der Punkt muss existieren, `allowed:
