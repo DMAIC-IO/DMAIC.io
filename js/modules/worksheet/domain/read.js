@@ -6,9 +6,9 @@
  * - `readWorksheetModel(model, options)` über das Model (eingehängt
  *   `vm.read`, ohne Mount `readDetached`; Haken `read` in `createModule`),
  * - `readWorksheetStored(saved, options)` über einen gespeicherten Stand der
- *   Version 1.0, ohne ein Model zu bauen (Haken `readStored`, `core/instances.js`).
+ *   aktuellen Version (1.1), ohne ein Model zu bauen (Haken `readStored`, `core/instances.js`).
  * Beide teilen den Abzug `worksheetSheetsSnapshot`: Model und Stand haben
- * `{ id, name, columns, formulas, data: { rowCount, columns } }`, das Model
+ * `{ id, name, columns, formulas, data: { rowCount, columns, rowIds? } }`, das Model
  * mit `TableData`, der Stand in schlichter Form.
  *
  * Kosten: Spaltenwerte nur für `options.columns` (je eine Kopie), Zeilen,

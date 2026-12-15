@@ -124,14 +124,6 @@
         "command": "The command as one object with sheetId, rowCount, columnCount, cols and rowIds."
       }
     },
-    "restoreRowIds": {
-      "help": "Undo only: sets the row ids of a sheet as a whole; null makes the rows id-less again (the undo of the first change that gave them ids). Agents do not call it.",
-      "params": {
-        "sheetId": "The id of the sheet, as read().sheets[].id names it.",
-        "rowIds": "Saved state for the inverse.",
-        "command": "The command as one object with sheetId and rowIds."
-      }
-    },
     "addColumn": {
       "help": "Adds an empty column to the sheet — at the end without a position. With a position in front, the column references of formulas shift so they still hit the same columns. The agent receives the new column's id.",
       "params": {

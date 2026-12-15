@@ -124,14 +124,6 @@
         "command": "Das Kommando als ein Objekt mit sheetId, rowCount, columnCount, cols und rowIds."
       }
     },
-    "restoreRowIds": {
-      "help": "Nur für Rückgängig: setzt die Zeilen-ids eines Blatts als Ganzes; null macht die Zeilen wieder id-los (Rückgängig der ersten Änderung, die ihnen ids gab). Agenten rufen es nicht.",
-      "params": {
-        "sheetId": "Die id des Blatts, wie read().sheets[].id sie nennt.",
-        "rowIds": "Gesicherter Stand für die Umkehrung.",
-        "command": "Das Kommando als ein Objekt mit sheetId und rowIds."
-      }
-    },
     "addColumn": {
       "help": "Fügt dem Blatt eine leere Spalte hinzu — ohne Position am Ende. Bei einer Position davor rücken die Spaltenbezüge der Formeln nach, sodass sie dieselben Spalten treffen. Der Agent erhält die id der neuen Spalte.",
       "params": {

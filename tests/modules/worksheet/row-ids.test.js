@@ -113,13 +113,26 @@ suite('worksheet row ids: assignment on the first row write', () => {
     ['writeColumns', { type: 'writeColumns', sheetId: 's1', columns: [{ to: 'a', values: [1, 2] }] }],
     ['importCsv', { type: 'importCsv', sheetId: 's1', csvText: 'x\n1\n2\n3' }],
   ]) {
-    test(`${name} assigns ids to every row in the same undo step`, () => {
+    test(`${name} assigns ids to every row; undo restores the cells and keeps the ids, redo gives the same state`, () => {
       const w = setup();
-      const { before, after } = roundTrip(w, cmd);
+      const before = w.m.toJSON();
       assertEqual(Object.hasOwn(before.sheets[0].data, 'rowIds'), false, 'none before');
-      const ids = after.sheets[0].data.rowIds;
-      assertEqual(ids.length, after.sheets[0].data.rowCount);
+      w.seen.inverses = null;
+      w.m.execute(cmd);
+      const after = JSON.stringify(w.m.toJSON());
+      const ids = JSON.parse(after).sheets[0].data.rowIds;
+      assertEqual(ids.length, JSON.parse(after).sheets[0].data.rowCount);
       assertEqual(new Set(ids).size, ids.length);
+      const undo = w.seen.inverses;
+      const redo = collectInverses(w.m, () => { for (const c of [...undo].reverse()) w.m.execute(c); });
+      const undone = w.m.toJSON();
+      const kept = undone.sheets[0].data.rowIds;
+      assertEqual(kept.length, before.sheets[0].data.rowCount, 'one id per row after undo');
+      assertEqual(new Set(kept).size, kept.length);
+      const { rowIds: _ids, ...cells } = undone.sheets[0].data;
+      assertDeepEqual({ ...undone, sheets: [{ ...undone.sheets[0], data: cells }] }, before, 'undo gives the cells before');
+      collectInverses(w.m, () => { for (const c of [...redo].reverse()) w.m.execute(c); });
+      assertEqual(JSON.stringify(w.m.toJSON()), after, 'redo gives the state after');
     });
   }
 });

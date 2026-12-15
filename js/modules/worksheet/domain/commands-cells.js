@@ -167,18 +167,19 @@ function clearFormulasIn(byRow, from, to) {
 // ─── Zeilen-ids ───────────────────────────────────────────────────
 
 /**
- * Gives every row of a sheet without row ids an id (`uid()`), as part of the
- * running command: it records the way back to "no ids" first, so an undo of
- * the command removes them last. Commands that change the row set or order
- * call it after their checks, before their first write. Rows that have ids
- * keep them.
- * @param {any} model @param {any} sheet
+ * Gives every row of a sheet without row ids an id (`uid()`) in the running
+ * command. The assignment is not part of the undoable change: undo restores
+ * cells and order but keeps the ids (they are invisible), so whatever was
+ * anchored to a row meanwhile (a control-chart annotation) keeps its row.
+ * Commands that change the row set or order call it after their checks,
+ * before their first write. Rows that have ids keep them.
+ * @param {any} _model the worksheet model (kept for the call sites)
+ * @param {any} sheet
  * @returns {void}
  */
-export function ensureRowIds(model, sheet) {
+export function ensureRowIds(_model, sheet) {
   if (sheet.data.rowIds) return;
   sheet.data.rowIds = freshRowIds(sheet.data.rowCount);
-  recordInverse(model, { type: 'restoreRowIds', sheetId: sheet.id, rowIds: null });
 }
 
 // ─── Änderung schreiben ──────────────────────────────────────────
@@ -1094,26 +1095,6 @@ export const cellCommands = {
       });
       if (rowIds) requireForm('rowIds', `[${rowIds.length} ids]`, rowIds.length === rowCount - sheet.data.rowCount, `${rowCount - sheet.data.rowCount} ids`);
       commit(this, sheet, { rowCount, columnCount, cols, ...(rowIds ? { rowIds } : {}) }, undefined, { inverse: true });
-    },
-  }),
-
-  /**
-   * Nur Umkehrung: sets the row ids of a sheet as a whole (`null`: rows without
-   * ids). The way back from the first command that gave the rows ids.
-   */
-  restoreRowIds: command({
-    params: {
-      sheetId: text(),
-      rowIds: list(text(), { agentWrite: false, nullable: true }),
-    },
-    run({ sheetId, rowIds }) {
-      const sheet = sheetOf(this, sheetId);
-      const { data } = sheet;
-      const ok = rowIds === null || (rowIds.length === data.rowCount && rowIds.every((id) => id !== '') && new Set(rowIds).size === rowIds.length);
-      requireForm('rowIds', rowIds === null ? null : `[${rowIds.length} ids]`, ok, `null or ${data.rowCount} distinct row ids`);
-      recordInverse(this, { type: 'restoreRowIds', sheetId, rowIds: data.rowIds ? data.rowIds.slice() : null });
-      data.rowIds = rowIds === null ? null : rowIds.slice();
-      markTableChanged(this, data);
     },
   }),
 };
