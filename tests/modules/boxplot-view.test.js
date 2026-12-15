@@ -228,6 +228,15 @@ suite('boxplot: Viewmodel im Browser', () => {
     assertEqual(vm.errorText, tr('errTooFew', { names: '?' }));
   });
 
+  test('Tabellenfarbe folgt dem Schlüssel der Reihe, die alte Positionsliste gilt nur ohne Eintrag', async () => {
+    const h = await mount(stored({ datasets: [{ id: 'r1', ...row(0) }, { id: 'r2', ...row(1) }] }));
+    const vm = h.vm();
+    vm.model.chart = { series: [{ key: 'r2', name: 'x', color: '#123456' }, { key: 'gone', name: 'y', color: '#654321' }], boxColors: ['#aa0000', '#bb0000'] };
+    await settle();
+    assertEqual(vm.statsRows[0].color, '#aa0000');
+    assertEqual(vm.statsRows[1].color, '#123456');
+  });
+
   test('stats ist die Ableitung des Models; Tabelle mit Boxfarbe aus dem Editor, Lücke → Palette', async () => {
     const h = await mount(stored({ datasets: [row(0), row(1)] }));
     const vm = h.vm();

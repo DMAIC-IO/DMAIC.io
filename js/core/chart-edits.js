@@ -30,6 +30,16 @@ const findRow = (rows, key, name) =>
   ?? rows.find((r) => r.key == null && r.name === name);
 
 /**
+ * The stored editor row of a series item (`edits.series`): by key, else by name.
+ * @param {Record<string, any>|null|undefined} edits stored editor settings
+ * @param {{ key?: string, name: string }} item item of the module config
+ * @returns {any}
+ */
+export function storedRow(edits, item) {
+  return findRow(Array.isArray(edits?.series) ? edits.series : [], item.key, item.name);
+}
+
+/**
  * Schlüssel, die die Konfiguration des Moduls selbst setzt und die darum dem Modul gehören.
  * @param {Record<string, any>} config @returns {Set<string>}
  */
