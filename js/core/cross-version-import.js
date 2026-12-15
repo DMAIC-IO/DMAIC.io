@@ -12,6 +12,8 @@
  *   findOtherVersions()             → list of versions with data
  *   buildSnapshotFromVersion(mm)    → JSON-string snapshot ready to import
  *   importFromVersion(mm, sm)       → end-to-end takeover
+ *   pickTakeoverSource()            → the one version the takeover offers
+ *   deleteVersionData(mm)           → remove another version's data
  */
 
 import { readItem, storageKeys } from './storage/local-store.js';
@@ -20,6 +22,8 @@ import { stripPatch, compareVersions } from './version-utils.js';
 
 const VERSIONED_KEY_RE = /^dmike_v(\d+)\.(\d+)_/;
 const LEGACY_KEY_RE = /^dmike_(?!v\d)/; // pre-0.2 keys (no version segment)
+/** Unversioned keys the current app writes itself; never legacy data. */
+const OWN_UNVERSIONED_PREFIXES = ['dmike_nightly_'];
 const CURRENT_MM = stripPatch(VERSION);
 
 /**
@@ -149,7 +153,59 @@ export async function importFromVersion(versionMM, stateManager) {
   return snapshot.projects.filter((p) => !projects.includes(p)).map((p) => p.projectMeta?.name || p.id);
 }
 
+/**
+ * The version the takeover offers: the newest older version whose projects
+ * hold something. A version whose only project is the empty fresh-install
+ * placeholder is skipped, so an opened but unused version does not hide the
+ * data of the one before it.
+ * @param {OtherVersion[]} [versions] newest-first, as findOtherVersions() lists them
+ * @returns {OtherVersion|null}
+ */
+export function pickTakeoverSource(versions = findOtherVersions()) {
+  return versions.find(_hasContent) || null;
+}
+
+/**
+ * Delete everything another version stored in this browser: its
+ * localStorage keys and its IndexedDB. Resolves also when the database does
+ * not exist or its deletion is blocked by a tab of that version still open.
+ * @param {string} versionMM e.g. '2.8', or '0.1' for the unversioned legacy data
+ * @returns {Promise<void>}
+ * @throws {Error} for the current version
+ */
+export async function deleteVersionData(versionMM) {
+  if (versionMM === CURRENT_MM) throw new Error(`refusing to delete the current version ${versionMM}`);
+  const legacy = versionMM === '0.1' && !readItem('dmike_v0.1_projects');
+  const prefix = `dmike_v${versionMM}_`;
+  const belongs = legacy
+    ? (k) => LEGACY_KEY_RE.test(k) && !OWN_UNVERSIONED_PREFIXES.some(p => k.startsWith(p))
+    : (k) => k.startsWith(prefix);
+  for (const key of storageKeys().filter(belongs)) {
+    try { localStorage.removeItem(key); } catch { /* storage blocked: nothing to remove */ }
+  }
+  const dbName = legacy ? 'dmike' : `dmike_v${versionMM}`;
+  await new Promise((resolve) => {
+    try {
+      const req = indexedDB.deleteDatabase(dbName);
+      req.onsuccess = req.onerror = req.onblocked = () => resolve();
+    } catch { resolve(); }
+  });
+}
+
 // ─── Internal ─────────────────────────────────────────────────
+
+/**
+ * False only for the fresh-install placeholder: one project, every phase empty.
+ * @param {OtherVersion} v
+ * @returns {boolean}
+ */
+function _hasContent(v) {
+  if (v.projectCount !== 1) return v.projectCount > 0;
+  const prefix = v.legacy ? 'dmike_' : `dmike_v${v.versionMM}_`;
+  const [project] = _readJSON(`${prefix}projects`, []);
+  const phases = project ? _readJSON(`${prefix}p_${project.id}_phases`, {}) : {};
+  return Object.values(phases || {}).some(arr => Array.isArray(arr) && arr.length > 0);
+}
 
 function _readJSON(key, fallback) {
   const raw = readItem(key);

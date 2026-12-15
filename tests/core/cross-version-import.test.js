@@ -9,8 +9,12 @@
  * the test environment, so module states come back empty — the localStorage
  * half is what is under test here.
  */
-import { suite, test, assertEqual, assertDeepEqual, afterEach } from '../test-utils.js';
-import { buildSnapshotFromVersion, importFromVersion } from '../../js/core/cross-version-import.js';
+import { suite, test, assertEqual, assertDeepEqual, assertTrue, afterEach } from '../test-utils.js';
+import {
+  buildSnapshotFromVersion, importFromVersion, pickTakeoverSource, deleteVersionData,
+} from '../../js/core/cross-version-import.js';
+import { VERSION } from '../../js/core/version.js';
+import { stripPatch } from '../../js/core/version-utils.js';
 import { LocalAdapter } from '../../js/core/storage/local-adapter.js';
 import { EventBus } from '../../js/core/event-bus.js';
 import { StateManager } from '../../js/core/state-manager.js';
@@ -106,5 +110,71 @@ suite('core/cross-version-import', () => {
     const missing = persisted.filter(k => !carried.has(k));
 
     assertDeepEqual(missing, [], `takeover drops: ${missing.join(', ')}`);
+  });
+});
+
+/** Versions as findOtherVersions() lists them (newest first). */
+const listed = (...pairs) => pairs.map(([versionMM, projectCount]) => ({
+  versionMM, label: `v${versionMM}`, projectCount, legacy: false,
+}));
+
+suite('core/cross-version-import — source and deletion', () => {
+  const OWN = ['dmike_v0.7_', 'dmike_v0.8_', 'dmike_v0.9_', 'dmike_projects', 'dmike_p_x_', 'dmike_nightly_acknowledged'];
+  afterEach(() => {
+    Object.keys(localStorage)
+      .filter(k => OWN.some(p => k.startsWith(p)))
+      .forEach(k => localStorage.removeItem(k));
+  });
+
+  test('pickTakeoverSource returns the newest version with content', () => {
+    seed('dmike_v0.9_projects', [{ id: 'a' }, { id: 'b' }]);
+    seed('dmike_v0.8_projects', [{ id: 'c' }]);
+    seed('dmike_v0.8_p_c_phases', { define: [{}] });
+    assertEqual(pickTakeoverSource(listed(['0.9', 2], ['0.8', 1])).versionMM, '0.9');
+  });
+
+  test('skips a placeholder-only version', () => {
+    seed('dmike_v0.9_projects', [{ id: 'a' }]);
+    seed('dmike_v0.8_projects', [{ id: 'c' }]);
+    seed('dmike_v0.8_p_c_phases', { define: [{}] });
+    assertEqual(pickTakeoverSource(listed(['0.9', 1], ['0.8', 1])).versionMM, '0.8');
+  });
+
+  test('returns null when only placeholders exist', () => {
+    seed('dmike_v0.9_projects', [{ id: 'a' }]);
+    seed('dmike_v0.9_p_a_phases', { define: [] });
+    assertEqual(pickTakeoverSource(listed(['0.9', 1])), null);
+  });
+
+  test('deleteVersionData removes every key of that version only', async () => {
+    seed('dmike_v0.8_projects', [{ id: 'p1' }]);
+    seed('dmike_v0.8_p_p1_phases', {});
+    seed('dmike_v0.7_projects', [{ id: 'p2' }]);
+    await deleteVersionData('0.8');
+    assertDeepEqual(Object.keys(localStorage).filter(k => k.startsWith('dmike_v0.8_')), []);
+    assertTrue(localStorage.getItem('dmike_v0.7_projects') !== null);
+  });
+
+  test('legacy delete keeps versioned keys and the nightly flag', async () => {
+    seed('dmike_projects', [{ id: 'x' }]);
+    seed('dmike_p_x_phases', {});
+    seed('dmike_v0.8_projects', [{ id: 'p1' }]);
+    localStorage.setItem('dmike_nightly_acknowledged', '1');
+    await deleteVersionData('0.1');
+    assertEqual(localStorage.getItem('dmike_projects'), null);
+    assertEqual(localStorage.getItem('dmike_p_x_phases'), null);
+    assertTrue(localStorage.getItem('dmike_v0.8_projects') !== null);
+    assertEqual(localStorage.getItem('dmike_nightly_acknowledged'), '1');
+  });
+
+  test('refuses the current version', async () => {
+    let failed = false;
+    try { await deleteVersionData(stripPatch(VERSION)); } catch { failed = true; }
+    assertTrue(failed, 'deleting the current version must reject');
+  });
+
+  test('resolves when the db does not exist', async () => {
+    await deleteVersionData('0.9');
+    assertTrue(true);
   });
 });
