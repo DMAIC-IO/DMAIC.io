@@ -109,6 +109,15 @@ const VERSION_ONLY_BUMPS = {
   'control-chart': ['1.3'],
 };
 
+/**
+ * Order of two schema versions (`major.minor`, numerically per part).
+ * @param {string} a @param {string} b @returns {number}
+ */
+const cmpSchema = (a, b) => {
+  const [x, y] = [a, b].map((v) => v.split('.').map(Number));
+  return (x[0] - y[0]) || ((x[1] ?? 0) - (y[1] ?? 0));
+};
+
 /** @param {string} a @param {string} b @returns {number} */
 const cmp = (a, b) => {
   const [x, y] = [a, b].map((v) => v.split('.').map(Number));
@@ -145,13 +154,21 @@ suite('Golden exports v2 (_schema form) — files', () => {
     }
   });
 
-  test(`${CURRENT} carries every module's current schema version (regenerate on a bump)`, async () => {
+  // Goldens are generated only from release tags (tools/golden-exports/generate.mjs),
+  // so between a schema bump and the next release the newest golden is behind;
+  // the release regenerates it. Guarded here: it is never AHEAD of the code and
+  // it misses no module. The restore suite below checks the migration from the
+  // golden form to the current one.
+  test(`${CURRENT} is not newer than any module's schema and covers every module (regenerated at release)`, async () => {
     const doc = JSON.parse(await fetchText(CURRENT));
     // One golden per form, not per release: a release that keeps the form
     // (every PATCH) has none of its own, so the newest one may be older.
     assertTrue(cmp(doc.appVersion, VERSION) <= 0, 'newest golden is not newer than the app');
-    for (const { moduleId, saved } of instances(doc)) {
-      assertEqual(saved._schema.version, (await modelOf(moduleId)).schema.version, moduleId);
+    const list = instances(doc);
+    assertDeepEqual(list.map((i) => i.moduleId).sort(), [...CONVERTED].sort(), 'every registered module');
+    for (const { moduleId, saved } of list) {
+      const current = (await modelOf(moduleId)).schema.version;
+      assertTrue(cmpSchema(saved._schema.version, current) <= 0, `${moduleId}: golden ${saved._schema.version} is newer than ${current}`);
     }
   });
 });
