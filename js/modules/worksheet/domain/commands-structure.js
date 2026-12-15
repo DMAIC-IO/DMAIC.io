@@ -11,6 +11,9 @@
  * ihrer Spalte, ein Bezug auf eine entfernte Spalte wird `#REF!`; Umbenennen
  * schreibt Namensbezüge um).
  *
+ * Row commands give a sheet without row ids its ids first (`ensureRowIds`,
+ * same undo step); ids move with their rows.
+ *
  * Jedes Kommando prüft alles, bevor es schreibt, sammelt seine Umkehrung
  * (`recordInverse`), setzt Formelzeilen mit `remapFormulaRows` um, rechnet
  * die Formeln (`recalcFormulas`) und meldet die Tabelle genau einmal als
@@ -40,7 +43,7 @@ import { isCell } from '../../../core/table-data.js';
 import { uid } from '../../../core/uid.js';
 import { COLUMN_SHAPE, fitsType, checkColumnMeta, FORMAT_KEYS_BY_TYPE } from './columns.js';
 import { readLink, metaWithoutLink } from '../../../core/table-link/link-meta.js';
-import { sheetOf, columnIndex, requireUnlocked, requireFreeRows, copyHead, changedRun, commit } from './commands-cells.js';
+import { sheetOf, columnIndex, requireUnlocked, requireFreeRows, copyHead, changedRun, commit, ensureRowIds } from './commands-cells.js';
 
 /** Zeilen, die `addRows` ohne `count` anfügt (wie der Knopf der Leiste). */
 export const DEFAULT_ADD_ROWS = 10;
@@ -483,6 +486,7 @@ export const structureCommands = {
       if (position !== undefined) requireIndex('position', position, rows);
       const n = count ?? DEFAULT_ADD_ROWS;
       const at = position ?? rows;
+      ensureRowIds(this, sheet);
       insertRows(sheet.data, at, n);
       remapFormulaRows(sheet.formulas, (r) => (r >= at ? r + n : r));
       recordInverse(this, { type: 'removeRows', sheetId, startRow: at, count: n });
@@ -504,10 +508,14 @@ export const structureCommands = {
       const rows = sheet.data.rowCount;
       requireIndex('startRow', startRow, rows, { existing: true });
       const n = requireNumber('count', count, { min: 1, max: rows - startRow, integer: true });
-      const { removed } = deleteRows(sheet.data, startRow, n);
+      ensureRowIds(this, sheet);
+      const { removed, removedIds } = deleteRows(sheet.data, startRow, n);
       const end = startRow + n;
       const dropped = remapFormulaRows(sheet.formulas, (r) => (r < startRow ? r : r < end ? -1 : r - n));
-      recordInverse(this, { type: 'restoreRows', sheetId, startRow, count: n, cols: removed, formulas: groupFormulas(dropped) });
+      recordInverse(this, {
+        type: 'restoreRows', sheetId, startRow, count: n, cols: removed, formulas: groupFormulas(dropped),
+        ...(removedIds ? { rowIds: removedIds } : {}),
+      });
       done(this, sheet);
       return n;
     },
@@ -528,6 +536,7 @@ export const structureCommands = {
       requireIndex('fromRow', fromRow, rows, { existing: true });
       requireIndex('toRow', toRow, rows, { existing: true });
       if (fromRow === toRow) return false;
+      ensureRowIds(this, sheet);
       moveRowData(sheet.data, fromRow, toRow);
       remapFormulaRows(sheet.formulas, moveMap(fromRow, toRow));
       recordInverse(this, { type: 'moveRow', sheetId, fromRow: toRow, toRow: fromRow });
@@ -551,6 +560,7 @@ export const structureCommands = {
       const ci = columnIndex(sheet, columnId);
       const perm = sortPermutation(sheet.data.columns[ci], direction);
       if (perm.every((v, i) => v === i)) return false;
+      ensureRowIds(this, sheet);
       const inv = permuteRows(sheet, perm);
       recordInverse(this, { type: 'applyRowPermutation', sheetId, perm: inv });
       done(this, sheet);
@@ -619,8 +629,8 @@ export const structureCommands = {
 
   /**
    * Nur Umkehrung: setzt entfernte Zeilen samt Werten (`cols`,
-   * spaltenweise) und Formeln (absolute Zeilen) wieder ein (Umkehrung von
-   * `removeRows`).
+   * spaltenweise), Formeln (absolute Zeilen) und ihren Zeilen-ids wieder ein
+   * (Umkehrung von `removeRows`).
    */
   restoreRows: command({
     params: {
@@ -629,8 +639,9 @@ export const structureCommands = {
       count: number({ integer: true, min: 1, agentWrite: false }),
       cols: list(list(cell()), hidden),
       formulas: map(text(), map(text(), text()), hidden),
+      rowIds: list(text(), hiddenOptional),
     },
-    run({ sheetId, startRow, count, cols, formulas }) {
+    run({ sheetId, startRow, count, cols, formulas, rowIds }) {
       const sheet = sheetOf(this, sheetId);
       const rows = sheet.data.rowCount;
       requireIndex('startRow', startRow, rows);
@@ -644,7 +655,8 @@ export const structureCommands = {
           requireForm('formulas row', key, Number.isInteger(r) && r >= startRow && r < startRow + count, `${startRow}..${startRow + count - 1}`);
         }
       }
-      insertRows(sheet.data, startRow, count);
+      if (rowIds) requireForm('rowIds', `[${rowIds.length} ids]`, rowIds.length === count, `${count} ids`);
+      insertRows(sheet.data, startRow, count, rowIds);
       cols.forEach((values, c) => {
         const col = sheet.data.columns[c];
         for (let k = 0; k < count; k++) col[startRow + k] = values[k];

@@ -434,7 +434,7 @@ suite('worksheet: writeColumns', () => {
       { to: 'append', name: 'B', values: [1] },
       { to: 'append', name: 'C', values: [2] },
     ] });
-    assertEqual(w.seen.inverses.length, 1, 'eine Umkehrung');
+    assertEqual(w.seen.inverses.filter((c) => c.type === 'restoreCells').length, 1, 'eine Umkehrung der Zellen');
   });
 
   test('returns column ids in order', () => {
@@ -566,7 +566,7 @@ suite('worksheet: pasteBlock (Verhalten aus importFromClipboard)', () => {
     const w = setup({ heads: [col('a', { shortName: 'C1' }), col('b', { shortName: 'C2', meta: { lock: 'hard' } }), col('c', { shortName: 'C3' })], cells: [[10, 20, 30], [1, 1, 2], [null, null, null]] });
     const r = roundTrip(w, { type: 'pasteBlock', sheetId: 's1', columnId: 'a', startRow: 1, rows: [['5', '6', '7'], ['8', '9', '10']] });
     assertDeepEqual(r, { columns: 2, rows: 2 }, 'zählt nur geschriebene Spalten');
-    const inv = w.seen.inverses[0];
+    const inv = w.seen.inverses.find((c) => c.type === 'restoreCells');
     assertDeepEqual(inv.cols.map((e) => e.index).sort(), [0, 2], 'Umkehrung nur für geschriebene Spalten');
     assertDeepEqual(values(w, 0), [10, 5, 8]);
     assertDeepEqual(values(w, 1), [1, 1, 2], 'gesperrte Spalte unverändert');

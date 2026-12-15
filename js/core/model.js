@@ -277,7 +277,8 @@ export const unchecked = (opts) => spec('unchecked', {}, opts);
 /**
  * Zellspeicher für große Arbeitsblätter (`TableData`). Vorgabe: leere Tabelle.
  * Geprüft wird vollständig: `rowCount` ganzzahlig ≥ 0, jede Spalte ein Array der
- * Länge `rowCount`, jede Zelle Zahl, Text, Wahrheitswert oder `null`. Trägt
+ * Länge `rowCount`, jede Zelle Zahl, Text, Wahrheitswert oder `null`; optional
+ * `rowIds`, distinct non-empty row ids, one per row (repair drops a broken list). Trägt
  * `bulk: true, bulkKind: 'table'`.
  * @param {object} [opts] @returns {Readonly<object>}
  */
@@ -550,7 +551,7 @@ export function schemaHasTable(schema) {
  */
 export function copyValue(v) {
   if (v instanceof TableData) {
-    const t = new TableData(v.rowCount, v.columns.map((c) => c.slice()));
+    const t = new TableData(v.rowCount, v.columns.map((c) => c.slice()), v.rowIds ? v.rowIds.slice() : null);
     t.rev = v.rev;
     return t;
   }
@@ -945,7 +946,23 @@ function repairTable(v) {
     for (let r = 0; r < n; r++) out[r] = r < col.length && isCell(col[r]) ? col[r] : null;
     return out;
   });
-  return { rowCount: n, columns };
+  // A broken id list is dropped, never filled with new ids: the rows fall back to position.
+  return validRowIds(v.rowIds, n) ? { rowCount: n, columns, rowIds: v.rowIds } : { rowCount: n, columns };
+}
+
+/**
+ * Are these row ids usable: `null`/absent, or distinct non-empty texts, one per row?
+ * @param {unknown} ids @param {number} rowCount @returns {boolean}
+ */
+function validRowIds(ids, rowCount) {
+  if (ids === undefined || ids === null) return true;
+  if (!Array.isArray(ids) || ids.length !== rowCount) return false;
+  const seen = new Set();
+  for (const id of ids) {
+    if (typeof id !== 'string' || id === '' || seen.has(id)) return false;
+    seen.add(id);
+  }
+  return true;
 }
 
 /**
@@ -973,7 +990,10 @@ function checkTable(name, value) {
       }
     }
   });
-  return isTable ? value : new TableData(rowCount, columns.map((col) => col.slice()));
+  requireForm(`${name}.rowIds`, value.rowIds, validRowIds(value.rowIds, rowCount),
+    `null or ${rowCount} distinct non-empty row ids`);
+  if (isTable) return value;
+  return new TableData(rowCount, columns.map((col) => col.slice()), Array.isArray(value.rowIds) ? value.rowIds.slice() : null);
 }
 
 /**

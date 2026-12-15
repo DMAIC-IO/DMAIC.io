@@ -16,6 +16,10 @@
  * (unbekannte Format- und meta-Schlüssel, ungültige Ansichtswerte), fällt
  * einzeln weg, nie ein Blatt.
  *
+ * `1.0→1.1`: sheets may carry row ids (`data.rowIds`); the step changes
+ * nothing, old rows stay without ids until the first write that changes the
+ * row set or order (heal-on-read: no id is invented on load).
+ *
  * Importiert nichts aus `model.js` (fester Formatstand). Rein bis auf `uid`.
  */
 import { uid } from '../../../core/uid.js';
@@ -212,7 +216,19 @@ function sheetOf(sh) {
     : {};
   const selection = selectionOf(state.selection);
   const view = Object.keys(colWidths).length > 0 || selection !== null ? { colWidths, selection } : null;
-  return { sheet: { id, name, columns, formulas, data: { rowCount, columns: data } }, view };
+  // Row ids the old form carries (example provisioning writes them) stay; a broken list is dropped.
+  const table = { rowCount, columns: data };
+  if (validRowIds(state.rowIds, rowCount)) table.rowIds = [...state.rowIds];
+  return { sheet: { id, name, columns, formulas, data: table }, view };
+}
+
+/**
+ * Distinct non-empty row ids, one per row?
+ * @param {unknown} ids @param {number} rowCount @returns {ids is string[]}
+ */
+function validRowIds(ids, rowCount) {
+  return Array.isArray(ids) && ids.length === rowCount
+    && ids.every((id) => typeof id === 'string' && id !== '') && new Set(ids).size === ids.length;
 }
 
 /**
@@ -237,4 +253,14 @@ export function from0(json) {
   out.activeSheetId = typeof json.activeSheetId === 'string' ? json.activeSheetId : '';
   out.gridView = gridView;
   return out;
+}
+
+/**
+ * 1.0 → 1.1: row ids became possible (`data.rowIds`); the stored state stays
+ * as it is, without ids. Does not change the input.
+ * @param {any} json stored state of version 1.0
+ * @returns {object} the state of version 1.1 (without `_schema`)
+ */
+export function from10(json) {
+  return json;
 }

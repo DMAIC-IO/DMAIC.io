@@ -34,14 +34,17 @@ import { defaultColumnFormat, retypeForWrite, reinferRoleAfterRetype } from '../
 import { inferRole, defaultRoleForType } from '../../../core/datagrid/datagrid-roles.js';
 import { uid } from '../../../core/uid.js';
 import { readLink } from '../../../core/table-link/link-meta.js';
+import { freshRowIds } from '../../../core/datagrid/table/ops.js';
 import { COLUMN_SHAPE, fitsType } from './columns.js';
 
 /**
  * @typedef {{ index: number, head?: any, start?: number, values?: any[], formulas?: Record<string, string|null> }} ColumnChange
  *   eine Spalte: Kopf (ganz), Zellen ab `start`, Formeln je Zeile (`null` löscht)
- * @typedef {{ rowCount: number, columnCount: number, cols: ColumnChange[] }} Change
+ * @typedef {{ rowCount: number, columnCount: number, cols: ColumnChange[], rowIds?: string[] }} Change
  *   Zeilen- und Spaltenzahl danach (überzählige fallen weg, fehlende kommen leer
- *   dazu; neue Spalten brauchen einen Kopf in `cols`), dann die Spalten der Reihe nach
+ *   dazu; neue Spalten brauchen einen Kopf in `cols`), dann die Spalten der Reihe nach;
+ *   `rowIds`: the ids of the rows that come in at the end (an undo brings its rows
+ *   back with their ids), else they get fresh ones
  */
 
 /**
@@ -161,6 +164,23 @@ function clearFormulasIn(byRow, from, to) {
   return Object.keys(out).length ? out : undefined;
 }
 
+// ─── Zeilen-ids ───────────────────────────────────────────────────
+
+/**
+ * Gives every row of a sheet without row ids an id (`uid()`), as part of the
+ * running command: it records the way back to "no ids" first, so an undo of
+ * the command removes them last. Commands that change the row set or order
+ * call it after their checks, before their first write. Rows that have ids
+ * keep them.
+ * @param {any} model @param {any} sheet
+ * @returns {void}
+ */
+export function ensureRowIds(model, sheet) {
+  if (sheet.data.rowIds) return;
+  sheet.data.rowIds = freshRowIds(sheet.data.rowCount);
+  recordInverse(model, { type: 'restoreRowIds', sheetId: sheet.id, rowIds: null });
+}
+
 // ─── Änderung schreiben ──────────────────────────────────────────
 
 /**
@@ -170,10 +190,11 @@ function clearFormulasIn(byRow, from, to) {
  * Ändert sich die id eines Kopfs, wandern seine Formeln mit.
  * @param {any} sheet @param {Change} change @returns {Change}
  */
-function applyChange(sheet, { rowCount, columnCount, cols }) {
+function applyChange(sheet, { rowCount, columnCount, cols, rowIds }) {
   const { data, columns: heads, formulas } = sheet;
   const oldRows = data.rowCount;
   const oldCols = heads.length;
+  /** @type {string[]|undefined} */ let droppedIds;
   /** @type {ColumnChange[]} */ const dropped = [];
   /** @type {ColumnChange[]} */ const restore = [];
 
@@ -204,8 +225,13 @@ function applyChange(sheet, { rowCount, columnCount, cols }) {
         dropped.push({ index: c, start: rowCount, values: tail, ...(hasLost ? { formulas: lost } : {}) });
       }
     }
+    if (data.rowIds) droppedIds = data.rowIds.splice(rowCount);
   } else if (rowCount > oldRows) {
     for (const col of data.columns) while (col.length < rowCount) col.push(null);
+    if (data.rowIds) {
+      const added = rowIds && rowIds.length === rowCount - oldRows ? rowIds : freshRowIds(rowCount - oldRows);
+      for (const id of added) data.rowIds.push(id);
+    }
   }
   data.rowCount = rowCount;
 
@@ -252,7 +278,7 @@ function applyChange(sheet, { rowCount, columnCount, cols }) {
     }
     if (back.head || back.values || back.formulas) restore.unshift(back);
   }
-  return { rowCount: oldRows, columnCount: oldCols, cols: [...dropped, ...restore] };
+  return { rowCount: oldRows, columnCount: oldCols, cols: [...dropped, ...restore], ...(droppedIds ? { rowIds: droppedIds } : {}) };
 }
 
 /**
@@ -271,15 +297,20 @@ function writtenCells(sheet, { rowCount, columnCount, cols }) {
 
 /**
  * Schreibt eine Änderung samt Umkehrung, rechnet die Formeln und meldet die
- * Tabelle genau einmal als geändert. Ohne Wirkung: nichts.
+ * Tabelle genau einmal als geändert. Ohne Wirkung: nichts. A change of the
+ * row count, or a write of rows (`rowWrite`: paste, fill, write, import),
+ * gives the rows ids first (`ensureRowIds`).
  * @param {any} model @param {any} sheet @param {Change} change
  * @param {(c: number, r: number, error: string) => void} [onError] Rechenfehler je Formelzelle
+ * @param {{ rowWrite?: boolean, inverse?: boolean }} [opts] `inverse`: an undo step,
+ *   which restores ids but never assigns them
  * @returns {void}
  */
-export function commit(model, sheet, change, onError) {
+export function commit(model, sheet, change, onError, { rowWrite = false, inverse: undoing = false } = {}) {
   const noop = change.cols.length === 0 && change.rowCount === sheet.data.rowCount
     && change.columnCount === sheet.columns.length;
   if (noop) return;
+  if (!undoing && (rowWrite || change.rowCount !== sheet.data.rowCount)) ensureRowIds(model, sheet);
   const written = writtenCells(sheet, change);
   const inverse = applyChange(sheet, change);
   recordInverse(model, { type: 'restoreCells', sheetId: sheet.id, ...inverse });
@@ -295,10 +326,10 @@ export function commit(model, sheet, change, onError) {
  * @param {(c: number, r: number, error: string) => void} [onError]
  * @returns {void}
  */
-function commitCalculated(model, sheet, change, onError) {
+function commitCalculated(model, sheet, change, onError, opts) {
   const guessed = change.cols.filter((e) => isAutoCategorical(sheet.columns[e.index]));
   for (const e of guessed) e.head = copyHead(sheet.columns[e.index]);
-  commit(model, sheet, change, onError);
+  commit(model, sheet, change, onError, opts);
   for (const { index } of guessed) {
     const head = sheet.columns[index];
     head.role = inferRole({ type: head.type, values: sheet.data.columns[index] });
@@ -675,7 +706,7 @@ export const cellCommands = {
         cols.push({ index: heads.length + k, head, start: 0, values: padded(values, rows) });
       });
       for (const e of cols) checkValue(HEAD_SPEC, 'column', e.head);
-      commit(this, sheet, { rowCount: rows, columnCount: heads.length + appended.length, cols });
+      commit(this, sheet, { rowCount: rows, columnCount: heads.length + appended.length, cols }, undefined, { rowWrite: true });
       return ids;
     },
   }),
@@ -714,7 +745,7 @@ export const cellCommands = {
         }
         return e;
       });
-      commit(this, sheet, { rowCount: rows, columnCount: cols.length, cols });
+      commit(this, sheet, { rowCount: rows, columnCount: cols.length, cols }, undefined, { rowWrite: true });
       return { columns: cols.length, rows: parsed.rowCount };
     },
   }),
@@ -789,7 +820,7 @@ export const cellCommands = {
         }
         cols.push(e);
       }
-      commit(this, sheet, { rowCount, columnCount, cols });
+      commit(this, sheet, { rowCount, columnCount, cols }, undefined, { rowWrite: true });
       return { columns: free, rows: valueRows.length };
     },
   }),
@@ -876,7 +907,7 @@ export const cellCommands = {
         for (const [c, { values, formulas }] of byCol) cols.push({ index: c, start: s.r0, values, formulas });
       }
       if (written === 0) return 0;
-      commitCalculated(this, sheet, { rowCount, columnCount: numCols, cols });
+      commitCalculated(this, sheet, { rowCount, columnCount: numCols, cols }, undefined, { rowWrite: true });
       return written;
     },
   }),
@@ -1049,8 +1080,9 @@ export const cellCommands = {
         values: list(cell(), { optional: true }),
         formulas: map(text(), text({ nullable: true }), { optional: true }),
       }), { agentWrite: false }),
+      rowIds: list(text(), { agentWrite: false, optional: true }),
     },
-    run({ sheetId, rowCount, columnCount, cols }) {
+    run({ sheetId, rowCount, columnCount, cols, rowIds }) {
       const sheet = sheetOf(this, sheetId);
       for (let c = sheet.columns.length; c < columnCount; c++) {
         requireForm(`cols (column ${c})`, cols, cols.some((e) => e.index === c && e.head), 'a head for every new column');
@@ -1060,7 +1092,28 @@ export const cellCommands = {
         requireRange(`cols[${k}].values`, (e.start ?? 0) + (e.values?.length ?? 0), 0, rowCount);
         for (const key of Object.keys(e.formulas ?? {})) requireRange(`cols[${k}].formulas row`, Number(key), 0, rowCount - 1);
       });
-      commit(this, sheet, { rowCount, columnCount, cols });
+      if (rowIds) requireForm('rowIds', `[${rowIds.length} ids]`, rowIds.length === rowCount - sheet.data.rowCount, `${rowCount - sheet.data.rowCount} ids`);
+      commit(this, sheet, { rowCount, columnCount, cols, ...(rowIds ? { rowIds } : {}) }, undefined, { inverse: true });
+    },
+  }),
+
+  /**
+   * Nur Umkehrung: sets the row ids of a sheet as a whole (`null`: rows without
+   * ids). The way back from the first command that gave the rows ids.
+   */
+  restoreRowIds: command({
+    params: {
+      sheetId: text(),
+      rowIds: list(text(), { agentWrite: false, nullable: true }),
+    },
+    run({ sheetId, rowIds }) {
+      const sheet = sheetOf(this, sheetId);
+      const { data } = sheet;
+      const ok = rowIds === null || (rowIds.length === data.rowCount && rowIds.every((id) => id !== '') && new Set(rowIds).size === rowIds.length);
+      requireForm('rowIds', rowIds === null ? null : `[${rowIds.length} ids]`, ok, `null or ${data.rowCount} distinct row ids`);
+      recordInverse(this, { type: 'restoreRowIds', sheetId, rowIds: data.rowIds ? data.rowIds.slice() : null });
+      data.rowIds = rowIds === null ? null : rowIds.slice();
+      markTableChanged(this, data);
     },
   }),
 };

@@ -16,6 +16,9 @@
     "rows": {
       "help": "Die Datenzeilen des Blatts, jede Zeile in Spaltenreihenfolge. Massendaten: ohne options.fields = ['rows'] kommt nur der Umfang."
     },
+    "rowIds": {
+      "help": "Eine id je Zeile des Blatts, in Zeilenreihenfolge: eine Zeile behält ihre id beim Einfügen, Löschen, Verschieben und Sortieren von Zeilen, damit andere Module (Anmerkungen der Regelkarte) sie wiederfinden. null für die Zeilen eines älteren Blatts, bis die erste Änderung an Zeilen oder ihrer Reihenfolge jeder Zeile eine id gibt. Massendaten: ohne options.fields = ['rowIds'] kommt nur der Umfang."
+    },
     "formulas": {
       "help": "Welche Zellen des Blatts gerechnet sind, je mit columnId, nullbasierter Zeile und Formeltext. Massendaten: ohne options.fields = ['formulas'] kommt nur der Umfang."
     },
@@ -117,7 +120,16 @@
         "rowCount": "Gesicherter Stand für die Umkehrung.",
         "columnCount": "Gesicherter Stand für die Umkehrung.",
         "cols": "Gesicherter Stand für die Umkehrung.",
-        "command": "Das Kommando als ein Objekt mit sheetId, rowCount, columnCount und cols."
+        "rowIds": "Gesicherter Stand für die Umkehrung.",
+        "command": "Das Kommando als ein Objekt mit sheetId, rowCount, columnCount, cols und rowIds."
+      }
+    },
+    "restoreRowIds": {
+      "help": "Nur für Rückgängig: setzt die Zeilen-ids eines Blatts als Ganzes; null macht die Zeilen wieder id-los (Rückgängig der ersten Änderung, die ihnen ids gab). Agenten rufen es nicht.",
+      "params": {
+        "sheetId": "Die id des Blatts, wie read().sheets[].id sie nennt.",
+        "rowIds": "Gesicherter Stand für die Umkehrung.",
+        "command": "Das Kommando als ein Objekt mit sheetId und rowIds."
       }
     },
     "addColumn": {
@@ -256,14 +268,15 @@
       }
     },
     "restoreRows": {
-      "help": "Nur für Rückgängig: setzt entfernte Zeilen samt Werten und Formeln wieder ein. Agenten rufen es nicht.",
+      "help": "Nur für Rückgängig: setzt entfernte Zeilen samt Werten, Formeln und Zeilen-ids wieder ein. Agenten rufen es nicht.",
       "params": {
         "sheetId": "Die id des Blatts, wie read().sheets[].id sie nennt.",
         "startRow": "Gesicherter Stand für die Umkehrung.",
         "count": "Gesicherter Stand für die Umkehrung.",
         "cols": "Gesicherter Stand für die Umkehrung.",
         "formulas": "Gesicherter Stand für die Umkehrung.",
-        "command": "Das Kommando als ein Objekt mit sheetId, startRow, count, cols und formulas."
+        "rowIds": "Gesicherter Stand für die Umkehrung.",
+        "command": "Das Kommando als ein Objekt mit sheetId, startRow, count, cols, formulas und rowIds."
       }
     },
     "addSheet": {

@@ -3,9 +3,11 @@
  *
  * Mutieren nur die übergebene `TableData` und liefern die Umkehrdaten.
  * Sie rufen `markTableChanged` nicht auf (das tun die Kommandos). Blöcke sind
- * spaltenweise: `block[spalte][zeile]`.
+ * spaltenweise: `block[spalte][zeile]`. Row ids (`table.rowIds`, when present)
+ * move with their rows.
  */
 import { parseNumeric, parseCellInput, isNumericType } from '../datagrid-utils.js';
+import { uid } from '../../uid.js';
 
 /**
  * Schreibt einen Block ab (c0, r0). Der Block muss in der Tabelle liegen; sonst
@@ -39,24 +41,39 @@ function spliceIn(col, at, items) {
 }
 
 /**
- * Fügt `count` leere Zeilen ab `at` ein.
- * @param {import('../../table-data.js').TableData} table @param {number} at @param {number} count
+ * `count` fresh row ids (`uid()`).
+ * @param {number} count @returns {string[]}
  */
-export function insertRows(table, at, count) {
+export function freshRowIds(count) {
+  const out = new Array(count);
+  for (let i = 0; i < count; i++) out[i] = uid();
+  return out;
+}
+
+/**
+ * Fügt `count` leere Zeilen ab `at` ein. With row ids the new rows get `ids`
+ * (the rows of an undo) or fresh ones; a table without ids stays without.
+ * @param {import('../../table-data.js').TableData} table @param {number} at @param {number} count
+ * @param {string[]} [ids] ids of the new rows, `count` long
+ */
+export function insertRows(table, at, count, ids) {
   const nulls = new Array(count).fill(null);
   for (const col of table.columns) spliceIn(col, at, nulls);
+  if (table.rowIds) spliceIn(table.rowIds, at, ids && ids.length === count ? ids : freshRowIds(count));
   table.rowCount += count;
 }
 
 /**
  * Entfernt `count` Zeilen ab `at`.
  * @param {import('../../table-data.js').TableData} table @param {number} at @param {number} count
- * @returns {{ removed: any[][] }} entfernte Zellen, spaltenweise (Umkehr: `insertRows` + `setRange(table, 0, at, removed)`)
+ * @returns {{ removed: any[][], removedIds: string[]|null }} entfernte Zellen, spaltenweise
+ *   (Umkehr: `insertRows` + `setRange(table, 0, at, removed)`), and their row ids (`null` without ids)
  */
 export function deleteRows(table, at, count) {
   const removed = table.columns.map((col) => col.splice(at, count));
+  const removedIds = table.rowIds ? table.rowIds.splice(at, count) : null;
   table.rowCount -= removed.length ? removed[0].length : Math.min(count, Math.max(0, table.rowCount - at));
-  return { removed };
+  return { removed, removedIds };
 }
 
 /**
@@ -66,6 +83,7 @@ export function deleteRows(table, at, count) {
 export function moveRowData(table, from, to) {
   if (from === to) return;
   for (const col of table.columns) { const [v] = col.splice(from, 1); col.splice(to, 0, v); }
+  if (table.rowIds) { const [id] = table.rowIds.splice(from, 1); table.rowIds.splice(to, 0, id); }
 }
 
 /**
@@ -122,7 +140,7 @@ export function sortPermutation(values, dir) {
  * @param {import('../../table-data.js').TableData} table @param {number[]} perm
  */
 export function applyPermutation(table, perm) {
-  for (const col of table.columns) {
+  for (const col of [...table.columns, ...(table.rowIds ? [table.rowIds] : [])]) {
     const copy = col.slice();
     for (let i = 0; i < perm.length; i++) col[i] = copy[perm[i]];
   }
