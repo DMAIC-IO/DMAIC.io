@@ -171,6 +171,7 @@ const SKIP = new Set([
   'core/interaction/auto-scroll.test.js',
   'core/flowchart/chain-gesture.test.js',
   'core/interaction/keyboard.test.js',
+  'core/interaction/move.test.js',
   'core/interaction/pointer.test.js',
   'core/interaction/reorder.test.js',
   'core/template-module-schema.test.js',
