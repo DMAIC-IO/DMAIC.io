@@ -825,7 +825,7 @@ button.dmike-chart-ed-section-title:focus-visible {
   border-radius: var(--border-radius-sm);
   background: var(--stop-color, var(--color-bg-primary));
   cursor: ew-resize;
-  touch-action: none;
+  touch-action: none; /* stylelint-disable-line plugin/no-unsupported-browser-features -- Desktop only (ADR design/desktop-only): auf Desktop-Safari ohne Touch-Eingabe wirkungslos; verhindert nur auf Touchscreens das Scrollen beim Ziehen */
 }
 
 .dmike-chart-ed-fill-stop--selected {
