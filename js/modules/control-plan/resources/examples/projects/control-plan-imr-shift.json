@@ -2,7 +2,7 @@
   "sourceWorksheetFile": "shared/worksheets/spc-imr-shift.json",
   "chart": {
     "_schema": {
-      "version": "1.0"
+      "version": "1.3"
     },
     "chartTypeId": "i-mr",
     "subgroupSize": 1,
@@ -25,7 +25,31 @@
       7,
       8
     ],
-    "annotations": {},
+    "annotations": {
+      "5": {
+        "comment": "Späne an der Messfläche, Teil neu gemessen: Wert ungültig. Messfläche gereinigt, Teil vom Plan ausgenommen.",
+        "excluded": true,
+        "date": "2026-12-02",
+        "user": "Schichtleitung"
+      },
+      "7": {
+        "comment": "Einmalige Abweichung nach Werkzeugwechsel: Wendeplatte nachgesetzt, Korrektur geprüft, nächste fünf Teile in Ordnung.",
+        "excluded": false,
+        "date": "2026-12-02",
+        "user": "Einrichter"
+      },
+      "29": {
+        "comment": "Mittelwert springt nach oben: Werkzeugverschleiß an der Schneide. Wendeplatte getauscht, Standzeit verkürzt.",
+        "excluded": false,
+        "date": "2026-12-04",
+        "user": "Schichtleitung"
+      }
+    },
+    "annotationColumn": {
+      "instanceId": "__source__",
+      "sheetId": "sheet-imr-shift",
+      "columnId": "c-value"
+    },
     "frozenLimits": null
   },
   "plan": {
@@ -67,6 +91,40 @@
           }
         ],
         "chartInstanceId": "__chart__",
+        "fmea": null
+      },
+      {
+        "id": "row-roughness",
+        "characteristic": "Oberflächenrauheit Ra",
+        "kind": "kpov",
+        "specialChar": "",
+        "lsl": null,
+        "target": 0.8,
+        "usl": 1.6,
+        "method": "Tastschnittgerät, mobil",
+        "sampleSize": "1",
+        "frequency": "einmal je Schicht",
+        "measuredBy": "Qualitätssicherung",
+        "chartedBy": "Qualitätssicherung",
+        "decisionRule": "Einzelwert über 1,6 µm: Teile sperren",
+        "steps": [
+          {
+            "id": "step-ra-check",
+            "text": "Messung wiederholen und Messgerät mit dem Normal prüfen",
+            "responsible": "Qualitätssicherung"
+          },
+          {
+            "id": "step-ra-tool",
+            "text": "Schneide und Vorschub prüfen, Wendeplatte bei Verschleiß tauschen",
+            "responsible": "Einrichter"
+          },
+          {
+            "id": "step-ra-release",
+            "text": "Teile seit der letzten guten Messung sperren und nachmessen",
+            "responsible": "Schichtleitung"
+          }
+        ],
+        "chartInstanceId": null,
         "fmea": null
       }
     ]
