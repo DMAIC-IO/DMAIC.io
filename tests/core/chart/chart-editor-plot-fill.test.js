@@ -60,6 +60,24 @@ class Plain extends ChartBase {
   _getDataExtent() { return { xMin: 0, xMax: 10, yMin: 0, yMax: 10 }; }
 }
 
+/** Like a group axis (boxplot): not categorical, but no settable range on x. */
+class GroupX extends Plain {
+  _axisRangeAxes() { return { x: false, y: true }; }
+}
+
+function mountChart(Type, cfg) {
+  const host = document.createElement('div');
+  host.style.width = '700px';
+  host.style.height = '400px';
+  document.body.appendChild(host);
+  const chart = new Type(host, cfg, { language: 'de' });
+  cleanup.push(() => { chart.destroy(); host.remove(); });
+  chart.render();
+  chart._editorOpen = true;
+  chart._buildEditor();
+  return chart;
+}
+
 suite('chart editor — plot area fill row', () => {
   afterEach(() => { while (cleanup.length) cleanup.pop()(); });
 
@@ -266,6 +284,25 @@ suite('chart editor — plot area fill row', () => {
     ptr('pointerup', box.left + 50);
     assertEqual(r.calls.change, 1);
     assertClose(cfg.plotFill.stops[0].pos, 50 / box.width, 1e-6);
+  });
+
+  test('chart: an axis without a settable range is not offered as anchor', () => {
+    const chart = mountChart(GroupX, { plotFill: gradient() });
+    const sel = chart._editorInner.querySelector('select[data-key="plotFillAnchor"]');
+    assertDeepEqual([...sel.options].map((o) => o.value), ['area', 'y']);
+  });
+
+  test('chart: a stored x anchor on such an axis is drawn as the area fallback (horizontal line)', () => {
+    const chart = mountChart(GroupX, { plotFill: gradient({ anchor: 'x', stops: [{ pos: 2, color: RED }, { pos: 8, color: BLUE }] }) });
+    const pa = chart._plotArea;
+    const g = chart._svg.querySelector(`#plot-fill-${chart._uid}`);
+    assertTrue(!!g, 'gradient drawn');
+    const n = (a) => Number(g.getAttribute(a));
+    assertClose(n('x1'), pa.x, 1e-6);
+    assertClose(n('x2'), pa.x + pa.w, 1e-6);
+    assertClose(n('y1'), pa.y + pa.h / 2, 1e-6);
+    assertClose(n('y2'), pa.y + pa.h / 2, 1e-6);
+    assertDeepEqual([...g.querySelectorAll('stop')].map((st) => Number(st.getAttribute('offset'))), [0, 1]);
   });
 
   test('chart: the row sits in the chart section of axis charts; rebuild during a move writes nothing', () => {

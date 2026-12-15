@@ -570,6 +570,22 @@ export default class ChartBase {
   }
 
   /**
+   * Axes a plot area gradient may be bound to: not categorical and with a
+   * settable value range (`_axisRangeAxes`) — a group axis (boxplot,
+   * individual value plot) or a transformed axis (probability plot) is not.
+   * A stored x/y anchor on another axis is drawn as the area fallback.
+   * @private
+   * @returns {{ x: boolean, y: boolean }}
+   */
+  _plotFillNumeric() {
+    const ranged = this._axisRangeAxes();
+    return {
+      x: this.config.categoricalX !== true && ranged.x === true,
+      y: this.config.categoricalY !== true && ranged.y === true,
+    };
+  }
+
+  /**
    * Axes of the plot area fill row, read when used (always the last render):
    * which axes a gradient may follow, their visible range and tick step
    * (distance of the first two ticks, else a tenth of the range).
@@ -584,7 +600,7 @@ export default class ChartBase {
       return Number.isFinite(s) && s > 0 ? s : Math.abs(d.max - d.min) / 10;
     };
     return {
-      get numeric() { return { x: chart.config.categoricalX !== true, y: chart.config.categoricalY !== true }; },
+      get numeric() { return chart._plotFillNumeric(); },
       get range() { return { x: [chart._xDomain.min, chart._xDomain.max], y: [chart._yDomain.min, chart._yDomain.max] }; },
       get tickStep() { return { x: step(chart._xTick, chart._xDomain), y: step(chart._yTick, chart._yDomain) }; },
     };
@@ -2136,7 +2152,7 @@ export default class ChartBase {
   _drawPlotFill(svg, defs, clipId, pa, xScale, yScale, xD, yD) {
     const fill = resolvePlotFill(this.config.plotFill, {
       rect: pa, xScale, yScale,
-      numeric: { x: this.config.categoricalX !== true, y: this.config.categoricalY !== true },
+      numeric: this._plotFillNumeric(),
       range: { x: [xD.min, xD.max], y: [yD.min, yD.max] },
     });
     if (!fill) return;
