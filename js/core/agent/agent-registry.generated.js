@@ -21744,7 +21744,7 @@ export const AGENT_REGISTRY = {
         "bulk": false
       },
       "transfers": {
-        "type": "{ kano: Record<string, { instanceId: string|null, byInstance: Record<string, { itemIds: string[], respondentIds: string[] }> }>, vocTree: { responseKeys: string[] } }",
+        "type": "{ kano: Record<string, { instanceId: string|null, byInstance: Record<string, { itemIds: string[], respondentIds: string[] }>, legacy?: boolean }>, vocTree: { responseKeys: string[] } }",
         "help": "",
         "bulk": false
       },
