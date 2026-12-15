@@ -410,7 +410,7 @@ suite('survey-builder handover: reading another survey', () => {
       createSource: () => NO_SOURCE,
     });
     const r = /** @type {any} */ (await svc.read('sb-2', { fields: ['transfers', 'survey'] }));
-    assertDeepEqual(r.transfers.kano, { q4: { instanceId: 'kano-1', byInstance: {} } });
+    assertDeepEqual(r.transfers.kano, { q4: { instanceId: 'kano-1', byInstance: {}, legacy: true } });
     assertEqual(r.survey.sections[1].questions[1].type, 'kano');
   });
 });

@@ -211,12 +211,16 @@ export default createModule({
           // migration) into its own target. A marker with both arrays empty (nothing of it left) is
           // no marker: without the mark it owns nothing, so no foreign entry is ever matched.
           const hasMarker = Boolean(refs && (refs.itemIds.length || refs.respondentIds.length));
-          own = hasMarker || !(remembered?.legacy && remembered.instanceId === kanoId)
-            ? kanoOwnEntries(value, refs)
-            : kanoLegacyEntries(value, {
-              question, responses, recipients: data.recipients, anonymous: data.survey.anonymous,
-              respondentLabel: (n) => labels[n - 1] ?? '',
-            });
+          try {
+            own = hasMarker || !(remembered?.legacy && remembered.instanceId === kanoId)
+              ? kanoOwnEntries(value, refs)
+              : kanoLegacyEntries(value, {
+                question, responses, recipients: data.recipients, anonymous: data.survey.anonymous,
+                respondentLabel: (n) => labels[n - 1] ?? '',
+              });
+          } catch (err) {
+            throw failure(failed, 'handOverToKano', err, notifyFail);
+          }
         }
         let stack;
         try {
