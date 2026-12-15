@@ -20,6 +20,7 @@
 export const EDITOR_HELP = {
   '': [
     'plotSize', 'sizeExportOnly', 'background', 'frame',
+    'plotFill', 'plotFillStops', 'plotFillAnchor', 'plotFillAngle', 'plotFillPosition', 'plotFillColor',
     'xAxisTitle', 'yAxisTitle',
     'ticks', 'gridLines', 'axisMin', 'axisMax', 'scaleType', 'decimals', 'exponent', 'tickLabels',
     'showLegend', 'legendFontSize',

@@ -181,7 +181,9 @@ export function moveStop(stops, index, pos) {
 /**
  * Switch a fill's anchor and keep the picture: area positions 0…1 map onto the
  * axis range and back. Going to area sets the angle to 0 (from x) or 90 (from y).
- * Solid fills are returned unchanged.
+ * Solid fills are returned unchanged. An empty source range (min == max)
+ * spreads the stops evenly by their order; an empty target range puts them all
+ * at its value — never NaN.
  * @param {any} fill
  * @param {'area'|'x'|'y'} anchor
  * @param {{x: number[], y: number[]}} range visible data range per axis
@@ -190,9 +192,18 @@ export function moveStop(stops, index, pos) {
 export function convertAnchor(fill, anchor, range) {
   if (!fill || fill.mode !== 'gradient' || fill.anchor === anchor) return fill;
   const from = fill.anchor;
-  const toUnit = (pos) => (from === 'area' ? pos : (pos - range[from][0]) / (range[from][1] - range[from][0]));
-  const fromUnit = (u) => (anchor === 'area' ? u : range[anchor][0] + u * (range[anchor][1] - range[anchor][0]));
-  const out = { ...fill, anchor, stops: fill.stops.map((s) => ({ ...s, pos: fromUnit(toUnit(s.pos)) })) };
+  const span = (axis) => range[axis][1] - range[axis][0];
+  const n = fill.stops.length;
+  // An empty source range (min == max) has no relative positions: spread the
+  // stops evenly by their order, as the renderer heals an unusable anchor.
+  const even = from !== 'area' && !(Math.abs(span(from)) > 0);
+  const toUnit = (pos, i) => {
+    if (from === 'area') return pos;
+    if (even) return n > 1 ? i / (n - 1) : 0;
+    return (pos - range[from][0]) / span(from);
+  };
+  const fromUnit = (u) => (anchor === 'area' ? u : range[anchor][0] + u * span(anchor));
+  const out = { ...fill, anchor, stops: fill.stops.map((s, i) => ({ ...s, pos: fromUnit(toUnit(s.pos, i)) })) };
   if (anchor === 'area') out.angle = from === 'x' ? 0 : 90;
   return out;
 }

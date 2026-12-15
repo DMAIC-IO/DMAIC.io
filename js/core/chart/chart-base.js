@@ -25,6 +25,7 @@ import { h } from '../dom.js';
 import { debounce } from '../debounce.js';
 import { rgbLuminance } from './color-schemes.js';
 import { resolvePlotFill } from './plot-fill.js';
+import { edPlotFillRow } from './editor-plot-fill.js';
 import { kindOf, matchStoredKeys } from './legend-keys.js';
 
 /** Font families embedded in SVG for export fidelity */
@@ -332,6 +333,9 @@ export default class ChartBase {
    * @private
    */
   _buildEditor() {
+    // Abort a running stop move first: it must not write into the rebuilt editor.
+    this._plotFillRow?.detach();
+    this._plotFillRow = null;
     const inner = this._editorInner;
     inner.replaceChildren();
     this._closeSeriesPicker();
@@ -363,10 +367,23 @@ export default class ChartBase {
     const auto = this._autoLabels || {};
 
     // Chart section: plot size (screen + export, or export only), background, frame
-    inner.appendChild(edChartSection(cfg, onChange, (changes) => {
+    const chartSection = edChartSection(cfg, onChange, (changes) => {
       Object.assign(cfg, changes);
       onChange();
-    }, openColorPicker, t, this.locale));
+    }, openColorPicker, t, this.locale);
+    inner.appendChild(chartSection);
+    // Plot area fill: only for types that drew axes (not pie, not node diagram).
+    if (this._xTick && this._yTick && this._xDomain && this._yDomain) {
+      this._plotFillRow = edPlotFillRow(cfg, {
+        t, pick: openColorPicker, onChange, onUpdate,
+        preview: () => this.render(),
+        axes: this._plotFillAxes(),
+        lang: this.locale,
+        gestureT: (key, params) => (this.context?.i18n ? this.context.i18n.t(key, params) : key),
+        notify: (message, type) => this.context?.notify?.(message, type),
+      });
+      chartSection.appendChild(this._plotFillRow.el);
+    }
 
     // Title section
     inner.appendChild(edTitleSection(cfg, onChange, t, onEdit, auto, { fontSize: true }));
@@ -550,6 +567,27 @@ export default class ChartBase {
     if (typeof this._buildTypeEditor === 'function') {
       this._buildTypeEditor(inner, t, onUpdate, onChange);
     }
+  }
+
+  /**
+   * Axes of the plot area fill row, read when used (always the last render):
+   * which axes a gradient may follow, their visible range and tick step
+   * (distance of the first two ticks, else a tenth of the range).
+   * @private
+   * @returns {{ numeric: {x: boolean, y: boolean}, range: {x: number[], y: number[]}, tickStep: {x: number, y: number} }}
+   */
+  _plotFillAxes() {
+    const chart = this;
+    const step = (tick, d) => {
+      const ts = tick?.ticks;
+      const s = ts && ts.length > 1 ? Math.abs(ts[1] - ts[0]) : NaN;
+      return Number.isFinite(s) && s > 0 ? s : Math.abs(d.max - d.min) / 10;
+    };
+    return {
+      get numeric() { return { x: chart.config.categoricalX !== true, y: chart.config.categoricalY !== true }; },
+      get range() { return { x: [chart._xDomain.min, chart._xDomain.max], y: [chart._yDomain.min, chart._yDomain.max] }; },
+      get tickStep() { return { x: step(chart._xTick, chart._xDomain), y: step(chart._yTick, chart._yDomain) }; },
+    };
   }
 
   /**
@@ -2880,6 +2918,8 @@ export default class ChartBase {
    * Clean up: disconnect ResizeObserver, remove DOM, release references.
    */
   destroy() {
+    this._plotFillRow?.detach();
+    this._plotFillRow = null;
     this._closeSeriesPicker();
     this._editorPress.destroy();
     if (this._resizeObserver) {

@@ -172,6 +172,18 @@ suite('plot-fill', () => {
     assertEqual(area.anchor, 'area');
   });
 
+  test('convertAnchor with an empty range (min == max) never yields NaN positions', () => {
+    const range = { x: [5, 5], y: [0, 200] };
+    const area = { mode: 'gradient', anchor: 'area', angle: 90, stops: stops(0.25, 1) };
+    const x = convertAnchor(area, 'x', range);
+    assertDeepEqual(x.stops.map((s) => s.pos), [5, 5]);
+    // From an empty axis range back to the area: spread evenly by order.
+    const back = convertAnchor({ ...area, anchor: 'x', stops: [...stops(5, 5), { pos: 5, color: 'rgba(0,0,0,1)' }] }, 'area', range);
+    assertDeepEqual(back.stops.map((s) => s.pos), [0, 0.5, 1]);
+    const toY = convertAnchor({ ...area, anchor: 'x', stops: stops(5, 5) }, 'y', range);
+    assertDeepEqual(toY.stops.map((s) => s.pos), [0, 200]);
+  });
+
   test('stopStep: 0.01 for area, a tenth of the tick step for an axis', () => {
     assertEqual(stopStep({ anchor: 'area' }, { x: 5, y: 20 }), 0.01);
     assertEqual(stopStep({ anchor: 'y' }, { x: 5, y: 20 }), 2);

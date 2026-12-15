@@ -779,6 +779,87 @@ button.dmike-chart-ed-section-title:focus-visible {
   min-width: 62px;
 }
 
+/* Plot area fill: mode select (+ swatch), gradient block with stop bar. */
+.dmike-chart-ed-fill__gradient {
+  padding-left: var(--spacing-md);
+  border-left: var(--border-width) solid var(--color-border-secondary);
+  margin-bottom: var(--spacing-s);
+}
+
+.dmike-chart-ed-fill__stops {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-s);
+  margin-bottom: var(--spacing-s);
+}
+
+.dmike-chart-ed-fill__stops label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+  min-width: 62px;
+}
+
+.dmike-chart-ed-fill__bar {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  margin: 0 var(--spacing-s);
+}
+
+.dmike-chart-ed-fill__track {
+  position: absolute;
+  inset: 6px 0;
+  border: var(--border-width) solid var(--color-border-secondary);
+  border-radius: var(--border-radius-sm);
+}
+
+.dmike-chart-ed-fill-stop {
+  position: absolute;
+  top: 0;
+  width: 12px;
+  height: 26px;
+  padding: 0;
+  transform: translateX(-50%);
+  border: var(--border-width) solid var(--color-border-primary);
+  border-radius: var(--border-radius-sm);
+  background: var(--stop-color, var(--color-bg-primary));
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.dmike-chart-ed-fill-stop--selected {
+  border: 2px solid var(--color-accent);
+}
+
+.dmike-chart-ed-fill-stop:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+/* A stop beyond the visible axis range: half a marker at the edge. */
+.dmike-chart-ed-fill-stop--outside {
+  width: 6px;
+  border-style: dashed;
+}
+
+.dmike-chart-ed-fill-stop--outside[style*="left: 0%"] {
+  transform: translateX(-100%);
+}
+
+.dmike-chart-ed-fill-stop--outside[style*="left: 100%"] {
+  transform: none;
+}
+
+.dmike-chart-ed-fill-stop[data-gesture-dragging] {
+  z-index: 1;
+}
+
+.dmike-chart-ed-fill__unit {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+}
+
 /* Visibility toggle */
 .dmike-chart-ed-vis-toggle {
   width: 24px;

@@ -51,6 +51,8 @@ const FIXTURES = {
       editFills: true,
       fills: [{ series: 'S', to: 'value', value: 4, zone: 'all', color: 'rgba(0,0,0,0.2)' }],
       editConnectLine: true,
+      // Gradient fill shows every row of the plot area block (anchor area: with angle).
+      plotFill: { mode: 'gradient', color: 'rgba(0,0,0,1)', anchor: 'area', angle: 90, stops: [{ pos: 0, color: 'rgba(0,0,0,1)' }, { pos: 1, color: 'rgba(0,0,0,0)' }] },
       ...refs,
     },
   },

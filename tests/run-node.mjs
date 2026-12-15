@@ -94,6 +94,7 @@ const SKIP = new Set([
   'core/chart/chart-fixed-size.test.js',
   'core/chart/chart-frame.test.js',
   'core/chart/plot-fill-render.test.js',
+  'core/chart/chart-editor-plot-fill.test.js',
   'core/chart/chart-legend-order.test.js',
   'core/chart/chart-module-ref-lines.test.js',
   'core/chart/chart-ref-line-labels.test.js',
