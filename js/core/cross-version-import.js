@@ -35,8 +35,10 @@ const CURRENT_MM = stripPatch(VERSION);
  */
 
 /**
- * Find all D.Mike versions other than the current one that have data
- * in this browser. Sorted newest-first.
+ * Find all D.Mike versions older than the current one that have data
+ * in this browser. Sorted newest-first. Newer versions (an old tag opened
+ * after an update) are left out: they are neither a takeover source nor
+ * data this version may delete.
  * @returns {OtherVersion[]}
  */
 export function findOtherVersions() {
@@ -48,7 +50,7 @@ export function findOtherVersions() {
     const m = key.match(VERSIONED_KEY_RE);
     if (!m) continue;
     const mm = `${m[1]}.${m[2]}`;
-    if (mm === CURRENT_MM) continue;
+    if (compareVersions(`${mm}.0`, `${CURRENT_MM}.0`) >= 0) continue;
     if (!versions.has(mm)) {
       versions.set(mm, { versionMM: mm, label: `v${mm}`, projectCount: 0, legacy: false });
     }
@@ -166,12 +168,13 @@ export function pickTakeoverSource(versions = findOtherVersions()) {
 }
 
 /**
- * Delete everything another version stored in this browser: its
- * localStorage keys and its IndexedDB. Resolves also when the database does
- * not exist or its deletion is blocked by a tab of that version still open.
+ * Delete everything another version stored in this browser: its IndexedDB,
+ * then its localStorage keys. Resolves also when the database does not exist
+ * or its deletion is blocked by a tab of that version still open (it then
+ * completes once that tab lets go).
  * @param {string} versionMM e.g. '2.8', or '0.1' for the unversioned legacy data
  * @returns {Promise<void>}
- * @throws {Error} for the current version
+ * @throws {Error} for the current version, or when the database cannot be deleted
  */
 export async function deleteVersionData(versionMM) {
   if (versionMM === CURRENT_MM) throw new Error(`refusing to delete the current version ${versionMM}`);
@@ -180,16 +183,17 @@ export async function deleteVersionData(versionMM) {
   const belongs = legacy
     ? (k) => LEGACY_KEY_RE.test(k) && !OWN_UNVERSIONED_PREFIXES.some(p => k.startsWith(p))
     : (k) => k.startsWith(prefix);
+  // The database first: if it cannot be deleted, the keys stay, so the
+  // version stays listed and the user can try again.
+  const dbName = legacy ? 'dmike' : `dmike_v${versionMM}`;
+  await new Promise((resolve, reject) => {
+    const req = indexedDB.deleteDatabase(dbName);
+    req.onsuccess = req.onblocked = () => resolve();
+    req.onerror = () => reject(req.error || new Error(`cannot delete ${dbName}`));
+  });
   for (const key of storageKeys().filter(belongs)) {
     try { localStorage.removeItem(key); } catch { /* storage blocked: nothing to remove */ }
   }
-  const dbName = legacy ? 'dmike' : `dmike_v${versionMM}`;
-  await new Promise((resolve) => {
-    try {
-      const req = indexedDB.deleteDatabase(dbName);
-      req.onsuccess = req.onerror = req.onblocked = () => resolve();
-    } catch { resolve(); }
-  });
 }
 
 // ─── Internal ─────────────────────────────────────────────────

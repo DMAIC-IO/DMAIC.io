@@ -11,7 +11,7 @@
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue, afterEach } from '../test-utils.js';
 import {
-  buildSnapshotFromVersion, importFromVersion, pickTakeoverSource, deleteVersionData,
+  buildSnapshotFromVersion, importFromVersion, pickTakeoverSource, deleteVersionData, findOtherVersions,
 } from '../../js/core/cross-version-import.js';
 import { VERSION } from '../../js/core/version.js';
 import { stripPatch } from '../../js/core/version-utils.js';
@@ -119,7 +119,7 @@ const listed = (...pairs) => pairs.map(([versionMM, projectCount]) => ({
 }));
 
 suite('core/cross-version-import — source and deletion', () => {
-  const OWN = ['dmike_v0.7_', 'dmike_v0.8_', 'dmike_v0.9_', 'dmike_projects', 'dmike_p_x_', 'dmike_nightly_acknowledged'];
+  const OWN = ['dmike_v99.0_', 'dmike_v0.7_', 'dmike_v0.8_', 'dmike_v0.9_', 'dmike_projects', 'dmike_p_x_', 'dmike_nightly_acknowledged'];
   afterEach(() => {
     Object.keys(localStorage)
       .filter(k => OWN.some(p => k.startsWith(p)))
@@ -171,6 +171,28 @@ suite('core/cross-version-import — source and deletion', () => {
     let failed = false;
     try { await deleteVersionData(stripPatch(VERSION)); } catch { failed = true; }
     assertTrue(failed, 'deleting the current version must reject');
+  });
+
+  test('findOtherVersions leaves out newer versions', () => {
+    seed('dmike_v99.0_projects', [{ id: 'n' }]);
+    seed('dmike_v0.8_projects', [{ id: 'o' }]);
+    const listedMM = findOtherVersions().map(v => v.versionMM);
+    assertTrue(!listedMM.includes('99.0'), 'a newer version is not an older one');
+    assertTrue(listedMM.includes('0.8'));
+  });
+
+  test('a failing database delete rejects and keeps the keys', async () => {
+    seed('dmike_v0.8_projects', [{ id: 'p1' }]);
+    const original = indexedDB.deleteDatabase;
+    indexedDB.deleteDatabase = () => {
+      const req = {};
+      setTimeout(() => req.onerror?.());
+      return req;
+    };
+    let failed = false;
+    try { await deleteVersionData('0.8'); } catch { failed = true; } finally { indexedDB.deleteDatabase = original; }
+    assertTrue(failed, 'must reject');
+    assertTrue(localStorage.getItem('dmike_v0.8_projects') !== null, 'keys stay so the entry stays listed');
   });
 
   test('resolves when the db does not exist', async () => {
