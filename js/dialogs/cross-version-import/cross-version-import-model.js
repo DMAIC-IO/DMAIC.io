@@ -1,21 +1,23 @@
 /**
  * Model for the cross-version-import dialog.
- * State: list of older-version snapshots + the chosen versionMM.
+ * State: the one older version the takeover offers.
  */
 export class Model {
-  /** @type {{versionMM:string,label:string,projectCount:number}[]} */
-  versions = [];
-  /** @type {string} */
-  selected = '';
+  /** @type {{versionMM:string,label:string,projectCount:number}|null} */
+  source = null;
 
+  /**
+   * @param {{ source?: {versionMM:string,label:string,projectCount:number}|null }} [init]
+   * @returns {Model}
+   */
   apply(init = {}) {
-    this.versions = Array.isArray(init.versions) ? init.versions : [];
-    this.selected = this.versions.length ? this.versions[0].versionMM : '';
+    this.source = init.source || null;
     return this;
   }
 
-  validate() { return Boolean(this.selected); }
+  /** @returns {boolean} whether there is a version to take over */
+  validate() { return Boolean(this.source); }
 
-  /** @returns {string} chosen versionMM */
-  result() { return this.selected; }
+  /** @returns {string} versionMM of the offered version */
+  result() { return this.source ? this.source.versionMM : ''; }
 }

@@ -5,7 +5,7 @@
  * Alpine, so it loads and is unit-tested in node.
  */
 
-import { findOtherVersions } from '../core/cross-version-import.js';
+import { pickTakeoverSource } from '../core/cross-version-import.js';
 import { readItem } from '../core/storage/local-store.js';
 import { VERSION } from '../core/version.js';
 
@@ -14,13 +14,13 @@ export const CROSS_VERSION_DISMISSED_KEY =
   `dmike_v${VERSION.split('.').slice(0, 2).join('.')}_crossVersionPromptDismissed`;
 
 /**
- * Offer the import when another version left data behind, the prompt was not
+ * Offer the import when an older version left data with content behind, the prompt was not
  * dismissed, and this version holds nothing but the fresh-install project.
  * @param {{ stateManager: { getProjects: () => object[], get: (path: string) => unknown } }} ctx
  * @returns {boolean}
  */
 export function shouldOfferCrossVersionImport({ stateManager }) {
-  if (findOtherVersions().length === 0) return false;
+  if (pickTakeoverSource() === null) return false;
   if (readItem(CROSS_VERSION_DISMISSED_KEY) === '1') return false;
   return isFreshInstall(stateManager);
 }

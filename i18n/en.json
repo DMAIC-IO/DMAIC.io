@@ -97,11 +97,11 @@
   },
   "crossVersion": {
     "title": "Data from another version found",
-    "intro": "Project data from a previous Qprovement version exists in this browser. Take it over into v{current}?",
-    "transition": "v{from} → v{to}",
+    "intro": "This browser holds project data from v{from} ({projects}). Do you want to take it over into v{current}?",
     "projectsCount_one": "{count} project",
     "projectsCount_other": "{count} projects",
     "note": "The data is migrated to the current version. The original data in the old version stays untouched.",
+    "storageNote": "Data from older versions stays in this browser and can be deleted under Settings → Storage.",
     "takeover": "Take over",
     "dismiss": "Don't take over",
     "success": "Data taken over successfully",

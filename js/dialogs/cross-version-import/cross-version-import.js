@@ -10,9 +10,14 @@ export function buildCrossVersionImportDialog(ctx) {
     titleKey: 'title',
     Model,
     ctx,
-    data: () => ({
-      currentVersion: VERSION,
-      currentMM: VERSION.split('.').slice(0, 2).join('.'),
+    data: (t) => ({
+      /** @returns {string} the question naming the offered version and its project count */
+      introText() {
+        const source = this.model.source;
+        if (!source) return '';
+        const projects = t('projectsCount', { count: source.projectCount });
+        return t('intro', { from: source.versionMM, projects, current: VERSION });
+      },
     }),
   });
 }
