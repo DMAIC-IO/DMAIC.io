@@ -10,6 +10,8 @@ import { writeAll } from './local-store.js';
  *   ein Altstand sie im Speicher hat (Eingabe von `core/project-models.js`).
  */
 
+/** @typedef {'current'|'stale'|'pending'|'unavailable'} StoredModuleStatus */
+
 const NI = (name) => { throw new Error(`StorageAdapter.${name}() not implemented`); };
 
 /**
@@ -46,6 +48,33 @@ export class StorageAdapter {
    * @returns {void}
    */
   flushSync() {}
+
+  /**
+   * Non-portable browser identity of the loaded project. Local adapters
+   * invalidate it when different contents replace that project.
+   * @param {string} _id
+   * @returns {string|null} null when no reliable local binding is available
+   */
+  readLocalProjectBinding(_id) { return null; }
+
+  /**
+   * Opt-in comparison of one cached module with its committed value. Adapters
+   * without such a read or a reliable scope must not claim equality.
+   * @param {string} _id
+   * @param {string} _instanceId
+   * @param {object|null} _expected
+   * @param {() => boolean} _stillCurrent whether the caller still owns this check
+   * @returns {Promise<StoredModuleStatus>}
+   */
+  async checkStoredModuleState(_id, _instanceId, _expected, _stillCurrent) { return 'unavailable'; }
+
+  /**
+   * Opaque LocalStorage key for a named, non-portable project metadata slot.
+   * @param {string} _id
+   * @param {string} _name
+   * @returns {string|null} local adapters may provide a project-scoped key
+   */
+  localProjectMetadataKey(_id, _name) { return null; }
 
   /**
    * Where the user last was in a project (view position, not project data):
@@ -117,8 +146,9 @@ export class StorageAdapter {
 
   /**
    * Replace projects completely. LocalAdapter changes all or nothing.
-   * @param {Array<{ id: string, doc: ProjectDoc, entry?: ProjectEntry }>} items
-   *   entry: added to the registry or merged into the existing entry
+   * @param {Array<{ id: string, doc: ProjectDoc, entry?: ProjectEntry, renewLocalBinding?: boolean }>} items
+   *   entry: added to the registry or merged into the existing entry.
+   *   renewLocalBinding: replace the browser identity together with the project.
    * @param {Array<[string, string]>} [extra] localStorage keys written along
    * @returns {Promise<void>} rejects when nothing was changed
    */

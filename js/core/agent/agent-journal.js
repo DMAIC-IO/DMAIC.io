@@ -29,20 +29,22 @@
  * @param {{ get: (path: string) => any, set: (path: string, value: any) => void,
  *   getModuleState: (id: string) => object|null, setModuleState: (id: string, state: object) => void,
  *   removeModuleState: (id: string) => void }} deps.stateManager
- * @param {{ removeInstance: (id: string) => Promise<boolean>,
- *   restoreInstance: (entry: RemovedEntry & { record?: object, index?: number }) => Promise<void>,
+ * @param {{ removeInstance: (id: string, isCurrentProject?: () => boolean, canCommit?: () => boolean,
+ *     onCommit?: () => void, options?: { activateFallback?: boolean }) => Promise<boolean>,
+ *   restoreInstance: (entry: RemovedEntry & { record?: object, index?: number }, options?: { activateFallback?: boolean }) => Promise<void>,
  *   applyLiveState: (id: string, state: object|null) => void,
- *   isMounted: (id: string) => boolean, settle: (id: string) => Promise<void> }} deps.host
+ *   isMounted: (id: string) => boolean, settle: (id: string, isCurrentProject?: () => boolean) => Promise<void> }} deps.host
+ * @param {{ activateFallback?: boolean }} [deps.mountOptions]
  * @returns {{
  *   touches: (instanceId: string) => boolean,
  *   touchInstance: (instanceId: string) => void,
  *   touchStructure: () => void,
  *   noteAdded: (instanceId: string) => void,
- *   noteRemoved: (entry: RemovedEntry) => void,
- *   rollback: () => Promise<void>,
+ *   prepareRemoval: (entry: RemovedEntry) => () => void,
+ *   rollback: (isCurrentProject?: () => boolean) => Promise<boolean>,
  * }}
  */
-export function createJournal({ stateManager, host }) {
+export function createJournal({ stateManager, host, mountOptions }) {
   /** Instanz → gespeicherter Zustand beim ersten Berühren (null: keiner). */
   const touched = new Map();
   /** Die Phasen beim ersten Berühren der Struktur; undefined: unberührt. */
@@ -60,6 +62,17 @@ export function createJournal({ stateManager, host }) {
     const items = phases?.[phase];
     const index = Array.isArray(items) ? items.findIndex((r) => r?.instanceId === instanceId) : -1;
     return index >= 0 ? { record: structuredClone(items[index]), index } : {};
+  }
+
+  function prepareRemoval(entry) {
+    const saved = structuredClone(entry);
+    const chartEdits = structuredClone(stateManager.get('chartEdits')?.[entry.instanceId] ?? null);
+    let committed = false;
+    return () => {
+      if (committed) return;
+      committed = true;
+      changes.push({ kind: 'removed', entry: saved, chartEdits });
+    };
   }
 
   return {
@@ -82,22 +95,25 @@ export function createJournal({ stateManager, host }) {
       changes.push({ kind: 'added', instanceId });
     },
 
-    noteRemoved(entry) {
-      changes.push({ kind: 'removed', entry: structuredClone(entry) });
-    },
+    prepareRemoval,
 
-    async rollback() {
+    async rollback(isCurrentProject) {
       const added = new Set();
       for (const change of [...changes].reverse()) {
+        if (isCurrentProject?.() === false) return false;
         if (change.kind === 'added') {
           added.add(change.instanceId);
-          await host.removeInstance(change.instanceId);
+          await host.removeInstance(change.instanceId, isCurrentProject, undefined, undefined, mountOptions);
         } else {
-          const { entry } = change;
-          await host.restoreInstance({ ...entry, ...savedPlace(entry.instanceId, entry.phase) });
+          const { entry, chartEdits } = change;
+          if (chartEdits !== null) {
+            stateManager.set('chartEdits', { ...stateManager.get('chartEdits'), [entry.instanceId]: chartEdits });
+          }
+          await host.restoreInstance({ ...entry, ...savedPlace(entry.instanceId, entry.phase) }, mountOptions);
         }
       }
       for (const [instanceId, saved] of touched) {
+        if (isCurrentProject?.() === false) return false;
         // Eine im Stapel angelegte Instanz ist schon samt Zustand fort.
         if (added.has(instanceId)) continue;
         // Eine eingehängte Instanz legt erst ab, was ihr lebendes Model
@@ -105,11 +121,12 @@ export function createJournal({ stateManager, host }) {
         // geändert hat.
         if (host.isMounted(instanceId)) {
           try {
-            await host.settle(instanceId);
+            await host.settle(instanceId, isCurrentProject);
           } catch (err) {
             console.warn('[agent-journal] settle before rollback failed', err);
           }
         }
+        if (isCurrentProject?.() === false) return false;
         if (JSON.stringify(stateManager.getModuleState(instanceId) ?? null) === JSON.stringify(saved)) continue;
         if (saved === null) {
           // Ohne gespeicherten Stand vorher: den inzwischen abgelegten
@@ -121,7 +138,11 @@ export function createJournal({ stateManager, host }) {
         stateManager.setModuleState(instanceId, saved);
         host.applyLiveState(instanceId, saved);
       }
-      if (phases !== undefined) stateManager.set('phases', structuredClone(phases));
+      if (isCurrentProject?.() === false) return false;
+      if (phases !== undefined && JSON.stringify(stateManager.get('phases')) !== JSON.stringify(phases)) {
+        stateManager.set('phases', structuredClone(phases));
+      }
+      return true;
     },
   };
 }

@@ -8,6 +8,7 @@ import { registerFieldDirective } from '../../js/core/field-directive.js';
 import { createModule } from '../../js/core/template-module.js';
 import { defineModel, command, text, number, boolean, list, object, index, recordInverse, table, markTableChanged, datasets, columnRef } from '../../js/core/model.js';
 import { deepFreeze } from '../../js/core/deep-freeze.js';
+import { Workspace } from '../../js/ui/workspace.js';
 
 /** A Model of its own per module: `createModule` names the Model after the module id. */
 const own = (M) => class extends M {};
@@ -303,6 +304,44 @@ suite('createModule history', () => {
     await flush();
     assertEqual(data().model.n, 0);
     assertEqual(mod.historyCan('undo'), false);
+  });
+
+  test('a cancelled scoped removal leaves the live module and its Undo button intact', async () => {
+    const { mod, container, context, data } = await mount(true);
+    const id = context.instanceId;
+    const phases = { define: [{ instanceId: id, moduleId: mod.id }] };
+    const ws = Object.assign(Object.create(Workspace.prototype), {
+      _activeInstanceId: id, _activePhase: 'define', _eventBus: context.eventBus,
+      _containers: new Map([[id, container]]), _instances: new Map([[id, mod]]), _pending: new Map(),
+      _tabsEl: document.createElement('div'), _actionsEl: document.createElement('div'),
+      _actionEffectDisposers: [], _i18n: context.i18n, _moduleArea: container.parentElement,
+      _buildContext: () => context, _moduleRegistry: { instantiate: async () => ({}) },
+      _stateManager: {
+        isCompleted: () => false,
+        get: (path) => path === 'phases' ? phases : phases[path.slice(7)],
+      },
+    });
+    mod.historyBegin();
+    data().model.inc({});
+    await flush();
+    mod.historyEnd();
+    ws._renderActions();
+    const undo = ws._actionsEl.querySelector('button[data-history="undo"]');
+    const view = container.firstElementChild;
+    assertEqual(undo.disabled, false);
+
+    const ctrl = new AbortController();
+    const removal = ws.removeInstance(id, () => true, () => !ctrl.signal.aborted);
+    ctrl.abort();
+    assertEqual(await removal, false);
+    assertTrue(ws.getInstance(id) === mod, 'the original module must survive');
+    assertEqual(container.firstElementChild, view);
+    assertEqual(ws._actionsEl.querySelector('button[data-history="undo"]'), undo);
+    assertEqual(undo.disabled, false);
+    undo.click();
+    await flush();
+    assertEqual(data().model.n, 0);
+    ws._actionEffectDisposers.forEach((dispose) => dispose());
   });
 
   test('historyBegin: the typing before it stays its own step, leaving the field does not end the group', async () => {

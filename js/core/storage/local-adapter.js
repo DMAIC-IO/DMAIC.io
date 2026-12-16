@@ -4,13 +4,13 @@ import { VERSION } from '../version.js';
 import { stripPatch } from '../version-utils.js';
 import { DEFAULT_CYCLE, getCycle } from '../cycles/cycles.js';
 import { cyrb53 } from '../hash.js';
-import { ANSWER_LIMIT, openDB, idbGetAllForProject, idbBatch, idbBatchSync, idbDeleteAllForProject, idbReplaceProjects } from '../idb-store.js';
+import { ANSWER_LIMIT, openDB, idbGet, idbGetAllForProject, idbBatch, idbBatchSync, idbDeleteAllForProject, idbReplaceProjects } from '../idb-store.js';
 import { readItem, writeItem, writeAll, storageKeys } from './local-store.js';
 
 const genId = () => uid();
 
 /** The IndexedDB functions the adapter works with; tests pass their own. */
-const IDB = { openDB, idbGetAllForProject, idbBatch, idbBatchSync, idbDeleteAllForProject, idbReplaceProjects };
+const IDB = { openDB, idbGet, idbGetAllForProject, idbBatch, idbBatchSync, idbDeleteAllForProject, idbReplaceProjects };
 
 /** Longest wait for an answer, in ms, after IndexedDB did not answer a read. */
 const SHORT_LIMIT = 3000;
@@ -233,6 +233,73 @@ export class LocalAdapter extends StorageAdapter {
 
   _revKey(id) { return `${this._pp(id)}rev`; }
 
+  /** @private */
+  _localBindingKey(id) { return `${this._pp(id)}localBinding`; }
+
+  /** @override */
+  localProjectMetadataKey(id, name) {
+    if (typeof name !== 'string' || name.trim().length === 0) return null;
+    try { return `${this._pp(id)}localMeta:${encodeURIComponent(name)}`; }
+    catch { return null; }
+  }
+
+  /** @private */
+  _bindingForRevision(id, revision) {
+    try {
+      const record = JSON.parse(readItem(this._localBindingKey(id)) ?? 'null');
+      return record?.revision === revision && typeof record.binding === 'string' ? record.binding : null;
+    } catch { return null; }
+  }
+
+  /**
+   * Record that this adapter produced the revision, preserving the local
+   * identity only for ordinary writes. Older compatible builds can still edit
+   * the project, but their unpaired revision must not revive its authority.
+   * @private
+   * @returns {Array<[string, string]>}
+   */
+  _revisionEntries(id, revision, renewLocalBinding = false) {
+    const previous = renewLocalBinding ? null : this._bindingForRevision(id, readItem(this._revKey(id)));
+    return [
+      [this._localBindingKey(id), JSON.stringify({ binding: previous ?? uid(), revision })],
+      [this._revKey(id), revision],
+    ];
+  }
+
+  /** @override */
+  readLocalProjectBinding(id) {
+    const base = this._base.get(id);
+    if (!base || this._replacing.has(id) || this._unreadable.has(id) || this._isOutdated(id)) return null;
+    return this._bindingForRevision(id, base.rev);
+  }
+
+  /** @override */
+  async checkStoredModuleState(id, instanceId, expected, stillCurrent) {
+    const base = this._base.get(id);
+    if (!base || !stillCurrent()) return 'unavailable';
+    const binding = this.readLocalProjectBinding(id);
+    if (!binding) return 'unavailable';
+    const revision = base.rev;
+    try {
+      const stored = await this._idb.idbGet(id, instanceId, this._stalled ? SHORT_LIMIT : this._limit);
+      if (!stillCurrent() || this._base.get(id) !== base || base.rev !== revision || this.readLocalProjectBinding(id) !== binding) return 'unavailable';
+      if (JSON.stringify(stored ?? null) === JSON.stringify(expected)) return 'current';
+      const previous = base.modules.get(instanceId);
+      const committed = stored === undefined ? undefined : hashOf(stored);
+      // In flight, the base hash is unknown. A queued local edit can also
+      // legitimately differ from the last committed version. A queued rewrite
+      // of the very snapshot we loaded is not a local edit.
+      if (this._unstored.get(id)?.has(instanceId)
+          && (previous === null || (previous === committed && previous !== (expected === null ? undefined : hashOf(expected))))) return 'pending';
+      // A revision is announced before its IDB transaction starts. A tab may
+      // have loaded that revision with the preceding module value. Use the
+      // existing conflict guard so ordinary flush/reload cannot replace it.
+      this._conflicts.add(id);
+      this._notifyStatus();
+      return 'stale';
+    } catch { return 'unavailable'; }
+  }
+
   /** Under the project's prefix, so deleteProject() removes it too. @private */
   _lastRouteKey(id) { return `${this._pp(id)}lastRoute`; }
 
@@ -259,7 +326,10 @@ export class LocalAdapter extends StorageAdapter {
   _bumpRevision(id) {
     const rev = uid();
     const base = this._base.get(id);
-    if (writeItem(this._revKey(id), rev) && base) base.rev = rev;
+    try {
+      writeAll(this._revisionEntries(id, rev));
+      if (base) base.rev = rev;
+    } catch { /* revision notification is best effort, as before */ }
   }
 
   /** @override */
@@ -371,6 +441,11 @@ export class LocalAdapter extends StorageAdapter {
     // the stored states.
     this._setFailure(`modules:${id}`, this._unreadable.has(id));
     if (doc) {
+      // Seed an identity on first load, or after a compatible older writer
+      // changed the revision without updating the browser-only binding.
+      if (!this._unreadable.has(id) && readItem(this._revKey(id)) === rev && !this._bindingForRevision(id, rev)) {
+        writeItem(this._localBindingKey(id), JSON.stringify({ binding: uid(), revision: rev }));
+      }
       this._base.set(id, {
         entry, rev, meta: null,
         modules: new Map(Object.entries(doc.moduleStates).map(([k, state]) => [k, hashOf(state)])),
@@ -461,7 +536,7 @@ export class LocalAdapter extends StorageAdapter {
     // them are stored.
     if (!this._unstored.get(id)?.size && !this._unreadable.has(id)) entries.push(...this._legacyEntries(id));
     const rev = base?.meta === meta ? null : uid();
-    if (rev) entries.push([this._revKey(id), rev]);
+    if (rev) entries.push(...this._revisionEntries(id, rev));
     try {
       writeAll(entries);
       if (base) { base.meta = meta; if (rev) base.rev = rev; }
@@ -761,8 +836,9 @@ export class LocalAdapter extends StorageAdapter {
           }
           entries.push([`${this._P}projects`, JSON.stringify(list)]);
         }
-        for (const { id, doc } of items) {
-          entries.push(...this._metaEntries(id, doc), ...this._legacyEntries(id), [this._revKey(id), revs.get(id)]);
+        for (const { id, doc, renewLocalBinding } of items) {
+          entries.push(...this._metaEntries(id, doc), ...this._legacyEntries(id),
+            ...this._revisionEntries(id, revs.get(id), renewLocalBinding));
         }
         undo = writeAll(entries);
       });

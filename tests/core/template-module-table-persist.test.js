@@ -45,6 +45,7 @@ async function mount({ project, rows = 3 } = {}) {
       setModuleState: (_id, s) => { calls.push(s); },
       getProjectCycle: () => 'dmaic',
       getActiveProjectId: () => project?.id,
+      getProjectEpoch: () => project?.epoch,
       get: () => undefined,
     },
     i18n: { t: (k) => k, tf: () => (k) => k, getLanguage: () => 'de' },
@@ -173,6 +174,39 @@ suite('createModule table() — entprelltes Speichern', () => {
     project.id = 'p2';
     await wait(250);
     assertEqual(calls.length, 0);
+  });
+
+  test('destroy cannot flush a pending model into a reopened copy of its own project', async () => {
+    const project = { id: 'p1', epoch: 1 };
+    const { mod, data, calls } = await mount({ project });
+    data().model.setCell({ r: 0, v: 9 });
+    await flush();
+    project.epoch += 2;
+    await mod.destroy();
+    assertEqual(calls.length, 0);
+  });
+
+  test('tearing down a committed scoped removal cannot flush its pending model', async () => {
+    const { mod, container, context, data, calls } = await mount();
+    const id = context.instanceId;
+    const phases = { define: [{ instanceId: id, moduleId: mod.id }] };
+    const removed = [];
+    const ws = Object.assign(Object.create(Workspace.prototype), {
+      _instances: new Map([[id, mod]]), _containers: new Map([[id, container]]), _pending: new Map(),
+      _eventBus: context.eventBus, _showPhase: () => {},
+      _stateManager: {
+        isCompleted: () => false,
+        get: (path) => path === 'phases' ? phases : phases[path.slice(7)],
+        set: (path, value) => { phases[path.slice(7)] = value; },
+        removeModuleState: (instanceId) => { removed.push(instanceId); },
+      },
+    });
+    data().model.setCell({ r: 0, v: 9 });
+    await flush();
+    assertEqual(await ws.removeInstance(id, () => true, () => true), true);
+    await flush();
+    assertDeepEqual(removed, [id]);
+    assertDeepEqual(calls, []);
   });
 
   test('Projektwechsel innerhalb der Entprellung: destroy schreibt nicht ins neue Projekt', async () => {

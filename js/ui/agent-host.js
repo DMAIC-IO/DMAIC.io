@@ -35,20 +35,22 @@ const SETTLE_TASKS_TIMEOUT_MS = 20000;
  * @returns {{
  *   isCompleted: () => boolean,
  *   getCurrentView: () => ({ instanceId: string, module: string, phase: string }|null),
- *   openInstance: (instanceId: string) => Promise<{ instanceId: string, module: string, phase: string }|null>,
- *   getViewmodel: (instanceId: string) => Promise<object|null>,
+ *   openInstance: (instanceId: string, options?: { activateFallback?: boolean }) => Promise<{ instanceId: string, module: string, phase: string }|null>,
+ *   getViewmodel: (instanceId: string, isCurrentProject?: () => boolean, options?: { activateFallback?: boolean }) => Promise<object|null>,
  *   isMounted: (instanceId: string) => boolean,
  *   isDisplayed: (instanceId: string) => boolean,
  *   notifyBackgroundChange: (instanceIds: string[]) => void,
- *   addInstance: (moduleId: string, phase?: string, opts?: { callerPhase?: string|null }) => Promise<{ instanceId: string, module: string, phase: string }|null>,
+ *   addInstance: (moduleId: string, phase?: string, opts?: { callerPhase?: string|null,
+ *     isCurrentProject?: () => boolean }) => Promise<{ instanceId: string, module: string, phase: string }|null>,
  *   duplicateInstance: (sourceId: string) => Promise<{ instanceId: string, module: string, phase: string, source: string }|null>,
- *   removeInstance: (instanceId: string) => Promise<boolean>,
+ *   removeInstance: (instanceId: string, isCurrentProject?: () => boolean, canCommit?: () => boolean,
+ *     onCommit?: () => void, options?: { activateFallback?: boolean }) => Promise<boolean>,
  *   restoreInstance: (entry: { instanceId: string, module: string, phase: string, state: object|null,
- *     record?: object, index?: number }) => Promise<void>,
+ *     record?: object, index?: number }, options?: { activateFallback?: boolean }) => Promise<void>,
  *   applyLiveState: (instanceId: string, state: object|null) => void,
  *   historyBegin: (instanceId: string) => void,
- *   historyEnd: (instanceId: string) => void,
- *   settle: (instanceId?: string) => Promise<void>,
+ *   historyEnd: (instanceId: string, isCurrentProject?: () => boolean) => void,
+ *   settle: (instanceId?: string, isCurrentProject?: () => boolean) => Promise<void>,
  * }}
  */
 export function createAgentHost({ stateManager, moduleRegistry, eventBus, router, workspace, nextTick, notify, i18n }) {
@@ -135,14 +137,14 @@ export function createAgentHost({ stateManager, moduleRegistry, eventBus, router
       return locatePublic(info.instanceId);
     },
 
-    async openInstance(instanceId) {
+    async openInstance(instanceId, options) {
       const found = locatePublic(instanceId);
       if (!found) return null;
       await router.navigate({
         kind: 'module',
         projectId: stateManager.getActiveProjectId(),
         instanceId,
-      });
+      }, options);
       return found;
     },
 
@@ -195,7 +197,7 @@ export function createAgentHost({ stateManager, moduleRegistry, eventBus, router
       });
     },
 
-    async getViewmodel(instanceId) {
+    async getViewmodel(instanceId, isCurrentProject, options) {
       // Der Weg mit Ansichtswechsel: für Viewmodel-Kommandos, Abläufe und
       // Aktionen von Altmodulen, die das lebende Viewmodel brauchen. Lesen und
       // Model-Kommandos gehen ohne ihn über den Dienst `instances`.
@@ -203,8 +205,9 @@ export function createAgentHost({ stateManager, moduleRegistry, eventBus, router
       // (workspace._instantiateModule), und nur solange ihre Phase angezeigt
       // wird, lebt ihr Viewmodel. Eine nie geöffnete Instanz hat keins. Öffnen ist daher Teil des Zugriffs, nicht eine
       // Vorbedingung, die der Agent selbst erfüllen müsste.
-      const opened = await this.openInstance(instanceId);
-      if (!opened) return null;
+      if (isCurrentProject?.() === false) return null;
+      const opened = await this.openInstance(instanceId, options);
+      if (!opened || isCurrentProject?.() === false) return null;
       // Und auf das Ende des Einhängens warten. `router.navigate()` kommt
       // zurück, sobald der Router seine Schicht abgearbeitet hat — das
       // Einhängen selbst hängt an fire-and-forget-Events, läuft also
@@ -212,11 +215,12 @@ export function createAgentHost({ stateManager, moduleRegistry, eventBus, router
       // direkt nach `module.add` reproduzierbar `unknown_instance`
       // („Ansicht nicht geöffnet"), obwohl die Ansicht längst im DOM stand.
       const instance = await workspace.whenInstanceReady(instanceId);
+      if (isCurrentProject?.() === false) return null;
       applyPendingBegin(instanceId);
       return instance?.getActionData?.() ?? null;
     },
 
-    async addInstance(moduleId, phase, { callerPhase = null } = {}) {
+    async addInstance(moduleId, phase, { callerPhase = null, isCurrentProject } = {}) {
       // Der schreibgeschützte Zustand verwirft den Schreibzugriff still;
       // dann gibt es nichts zu melden außer: es ist nichts passiert.
       if (this.isCompleted()) return null;
@@ -233,7 +237,9 @@ export function createAgentHost({ stateManager, moduleRegistry, eventBus, router
       // das spätere Neuschreiben durch `_persistAllModuleStates` wäre eine
       // Revisionsänderung, und der erste Schreibzugriff des Agenten nach
       // `module.add` scheiterte mit `stale_revision`.
-      persistLive(instanceId, await workspace.whenInstanceReady(instanceId));
+      const instance = await workspace.whenInstanceReady(instanceId);
+      if (isCurrentProject?.() === false) return found;
+      persistLive(instanceId, instance);
       applyPendingBegin(instanceId);
       return found;
     },
@@ -258,9 +264,9 @@ export function createAgentHost({ stateManager, moduleRegistry, eventBus, router
       return { ...found, source: sourceId };
     },
 
-    removeInstance(instanceId) {
+    removeInstance(instanceId, isCurrentProject, canCommit, onCommit, options) {
       if (this.isCompleted()) return Promise.resolve(false);
-      return workspace.removeInstance(instanceId);
+      return workspace.removeInstance(instanceId, isCurrentProject, canCommit, onCommit, options);
     },
 
     /**
@@ -269,10 +275,11 @@ export function createAgentHost({ stateManager, moduleRegistry, eventBus, router
      * Entfernen. Die Ansicht springt nicht hin.
      * @param {{ instanceId: string, module: string, phase: string, state: object|null,
      *   record?: object, index?: number }} entry
+     * @param {{ activateFallback?: boolean }} [options]
      * @returns {Promise<void>}
      */
-    async restoreInstance(entry) {
-      await workspace.restoreInstance(entry);
+    async restoreInstance(entry, options) {
+      await workspace.restoreInstance(entry, options);
     },
 
     /**
@@ -316,10 +323,10 @@ export function createAgentHost({ stateManager, moduleRegistry, eventBus, router
      * Instanz ankam.
      * @param {string} instanceId
      */
-    historyEnd(instanceId) {
+    historyEnd(instanceId, isCurrentProject) {
       const applied = historyGroups.get(instanceId) === true;
       historyGroups.delete(instanceId);
-      if (applied) callHistoryHook(instanceId, 'historyEnd');
+      if (applied && isCurrentProject?.() !== false) callHistoryHook(instanceId, 'historyEnd');
     },
 
     /**
@@ -342,21 +349,25 @@ export function createAgentHost({ stateManager, moduleRegistry, eventBus, router
      * Nutzereingabe, die zum Settle-Zeitpunkt im Modul steht, gilt damit als
      * gesehen.
      * @param {string} [instanceId]  die Instanz, deren Revision gleich vermerkt wird
+     * @param {() => boolean} [isCurrentProject]
      * @returns {Promise<void>}
      */
-    async settle(instanceId) {
+    async settle(instanceId, isCurrentProject) {
       const tick = () => new Promise((resolve) => nextTick(resolve));
       await tick();
-      if (instanceId === undefined) return;
+      if (instanceId === undefined || isCurrentProject?.() === false) return;
       const instance = await workspace.whenInstanceReady(instanceId);
+      if (isCurrentProject?.() === false) return;
       const viewmodel = instance?.getActionData?.();
       if (typeof viewmodel?.flushPendingWork === 'function') {
         viewmodel.flushPendingWork();
         await tick();
+        if (isCurrentProject?.() === false) return;
       }
       // Laufende auto-Abläufe (core/async-task.js) gehören zum Stand der Instanz.
       if (typeof viewmodel?._asyncTaskHost?.settle === 'function') {
         await viewmodel._asyncTaskHost.settle(SETTLE_TASKS_TIMEOUT_MS);
+        if (isCurrentProject?.() === false) return;
       }
       // persistLive schreibt den Stand selbst: die entprellte Speicherung (Models mit table()) entfällt.
       instance?.cancelPersist?.();

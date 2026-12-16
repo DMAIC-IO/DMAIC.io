@@ -10,6 +10,10 @@ import mod from '../../js/modules/resampling/viewmodel/viewmodel.js';
 import { installWorksheetRevisions } from '../../js/core/worksheet-data.js';
 import { registerAsyncTaskDirectives } from '../../js/core/async-task-directives.js';
 import { withStoredWorksheetReader } from '../helpers/worksheet-reader.js';
+import { createAgentRuntime } from '../../js/core/agent/agent-runtime.js';
+import { AGENT_REGISTRY } from '../../js/core/agent/agent-registry.generated.js';
+import { createInlineRunner } from '../../js/engines/resampling-runner.js';
+import descriptor from '../../js/modules/resampling/module.js';
 
 const ID = 'resampling';
 const TPL_KEY = `js/modules/${ID}/resources/view.html`;
@@ -78,6 +82,11 @@ async function mount(model, sheets = {}) {
   while (mounted.length) mounted.pop().remove();
   calls.length = 0;
   const states = { 'rs-1': model, ...sheets };
+  const saved = [];
+  const phases = {
+    data: Object.keys(sheets).map((instanceId) => ({ instanceId, moduleId: 'worksheet' })),
+    analyze: [{ instanceId: 'rs-1', moduleId: ID }],
+  };
   const handlers = [];
   const bus = {
     on: (name, fn) => handlers.push([name, fn]),
@@ -89,12 +98,14 @@ async function mount(model, sheets = {}) {
     instanceId: 'rs-1',
     stateManager: withStoredWorksheetReader({
       getModuleState: (id) => states[id] ?? null,
-      setModuleState: () => {},
+      setModuleState(id, state) { states[id] = structuredClone(state); saved.push(states[id]); },
+      getActiveProjectId: () => 'p-1',
+      getProjectEpoch: () => 1,
+      getModuleRevision: (id) => JSON.stringify(states[id]),
+      saveNow: () => {},
+      flushNow: async () => {},
       getProjectCycle: () => 'dmaic',
-      // Nur die Phasenliste, die der Leser für „bekannte Instanz“ braucht (wie readSync).
-      get: (path) => (path === 'phases'
-        ? { data: Object.keys(states).filter((id) => states[id]?.sheets).map((instanceId) => ({ instanceId, moduleId: 'worksheet' })) }
-        : undefined),
+      get: (path) => path === 'phases' ? phases : phases[path.slice(7)],
     }),
     i18n: I18N,
     eventBus: bus,
@@ -109,7 +120,7 @@ async function mount(model, sheets = {}) {
   mounted.push(container);
   await mod.init(container, context);
   await flush();
-  return { container, vm: () => Alpine.$data(container.querySelector('[x-data]')) };
+  return { container, vm: () => Alpine.$data(container.querySelector('[x-data]')), stateManager: context.stateManager, saved };
 }
 
 const twoSamples = () => ({ mode: 'two', statisticId: 'mean', colRef1: ref(0), colRef2: ref(1) });
@@ -123,7 +134,85 @@ async function runToEnd(vm) {
   return done;
 }
 
+function scopedResamplingClient({ stateManager, vm }, scope) {
+  const runtime = createAgentRuntime({
+    stateManager,
+    registry: AGENT_REGISTRY,
+    moduleRegistry: { get: () => descriptor, getAll: () => [descriptor], getActiveCycle: () => 'dmaic', loadModule: async () => mod },
+    i18n: { ...I18N, exists: () => false, t: (key, values) => values ? `${key}: ${JSON.stringify(values)}` : key },
+    host: {
+      isCompleted: () => false,
+      isMounted: () => true,
+      getViewmodel: async () => vm(),
+      async settle() { stateManager.setModuleState('rs-1', mod.getState()); },
+      applyLiveState: (_id, state) => mod.applyRemoteState(state),
+      historyBegin: () => mod.historyBegin(),
+      historyEnd: () => mod.historyEnd(),
+    },
+  });
+  return runtime.createLocalAgentClient({ projectId: 'p-1', ...scope });
+}
+
 suite('resampling: Viewmodel im Browser', () => {
+  for (const boundary of ['Stop', 'consent revocation']) {
+    test(`scoped ${boundary} cancels running Resampling without overwriting user input or clearing Undo`, async () => {
+      const fixture = await mount({ ...twoSamples(), B: 1000 }, { ws1: sheetWith(A, B) });
+      const { stateManager, vm, saved } = fixture;
+      const controller = new AbortController();
+      let authorized = true;
+      const client = scopedResamplingClient(fixture, { signal: controller.signal, authorized: () => authorized });
+      const read = { op: 'instance.call', instance: 'rs-1', method: 'read' };
+      const compute = { ...read, method: 'compute', args: [{}] };
+      let out = await client.interact(read);
+      assertEqual(out.ok, true, JSON.stringify(out));
+      out = await client.interact({ op: 'instance.set', instance: 'rs-1', values: { B: 2000 } });
+      assertEqual(out.ok, true, JSON.stringify(out));
+      await flush();
+      assertEqual(vm().model.B, 2000);
+      assertEqual(mod.historyCan('undo'), true);
+
+      const entered = Promise.withResolvers();
+      const release = Promise.withResolvers();
+      const originalRunner = mod.runnerFactory;
+      // Real Resampling engine and registered task, held at its normal yield
+      // boundary until after the user edits and the scope aborts.
+      mod.runnerFactory = () => createInlineRunner({ chunkSize: 1, yieldToEventLoop() {
+        entered.resolve();
+        return release.promise;
+      } });
+      try {
+        const pending = client.interact(compute);
+        await Promise.race([entered.promise, pending.then(result => {
+          throw new Error(`Compute finished before entering the engine: ${JSON.stringify(result)}`);
+        })]);
+        assertEqual(vm().asyncTasks.compute.running, true);
+        if (boundary === 'Stop') vm().model.seed = 73; // While the worker is in flight.
+        else authorized = false;
+        // The private runner signals on both Stop and failed authorization.
+        controller.abort();
+        if (boundary === 'consent revocation') vm().model.seed = 73;
+        const runningAfterAbort = vm().asyncTasks.compute.running;
+        await flush();
+        release.resolve();
+        assertEqual((await pending).error, 'consent_denied');
+        await flush();
+        assertEqual(vm().model.seed, 73, 'the journal must not restore the older Seed');
+        assertEqual(stateManager.getModuleState('rs-1').seed, 73, 'the edited Seed stays saved');
+        assertEqual(runningAfterAbort, false, 'the scoped task stops before the engine gate is released');
+        assertEqual(vm().model.result, null);
+        assertEqual(saved.some(state => state?.result != null), false, 'the late result never persists');
+        assertEqual(mod.historyStep('undo'), true);
+        assertEqual(vm().model.seed, 42);
+        assertEqual(vm().model.B, 2000, 'the preceding AI edit is a separate Undo step');
+        assertEqual(mod.historyStep('undo'), true);
+        assertEqual(vm().model.B, 1000);
+      } finally {
+        release.resolve();
+        mod.runnerFactory = originalRunner;
+      }
+    });
+  }
+
   test('ohne Spalten: Start gesperrt, Grund im Titel, kein Hinweis', async () => {
     const { container, vm } = await mount(null);
     const start = /** @type {HTMLButtonElement} */ (container.querySelector('.rs-start'));

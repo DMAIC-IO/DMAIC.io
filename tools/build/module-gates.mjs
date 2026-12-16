@@ -139,7 +139,7 @@ function importTarget(n) {
   return arg && ts.isStringLiteral(arg) ? arg.text : null;
 }
 
-const DESCRIPTOR_KEYS = ['id', 'version', 'icon', 'phase', 'group', 'cycles', 'allowedPhases', 'singleton', 'hiddenFromMenu', 'uses', 'exampleRefs', 'load', 'tile', 'redact', 'tables'];
+const DESCRIPTOR_KEYS = ['id', 'version', 'icon', 'phase', 'group', 'cycles', 'allowedPhases', 'singleton', 'hiddenFromMenu', 'uses', 'exampleRefs', 'load', 'tile', 'redact', 'redactOnImport', 'tables'];
 const REQUIRED_KEYS = ['id', 'version', 'icon', 'load'];
 const LOADERS = { load: /^\.\/viewmodel\/viewmodel\.js$/, tile: /^\.\/tile\/[a-z0-9-]+\.js$/, redact: /^\.\/domain\/[a-z0-9-]+\.js$/, tables: /^\.\/domain\/[a-z0-9-]+\.js$/ };
 const LOADER_EXPECTED = { load: './viewmodel/viewmodel.js', tile: './tile/<name>.js', redact: './domain/<name>.js', tables: './domain/<name>.js' };
@@ -204,6 +204,10 @@ export function checkDescriptor(id, text, { moduleIds, exampleIds, paths, exampl
       else if (!paths.includes(target.slice(2))) bad(`${key}: ${target} existiert nicht`);
     } else if (key === 'id' && value !== id) bad(`id ${JSON.stringify(value)} ≠ Ordner ${id}`);
     else if (key === 'version' && !(typeof value === 'string' && /^\d+\.\d+\.\d+$/.test(value))) bad(`version ${JSON.stringify(value)}: x.y.z erwartet`);
+    else if (key === 'redactOnImport') {
+      if (typeof value !== 'boolean') bad('redactOnImport: Boolean erwartet');
+      else if (value && !fields.has('redact')) bad('redactOnImport: redact fehlt');
+    }
     else if (key === 'uses') for (const u of strings(value)) { if (!moduleIds.includes(u)) bad(`uses: unbekanntes Modul ${u}`); }
     else if (key === 'exampleRefs') for (const e of strings(value)) {
       if (!exampleIds.includes(e)) bad(`exampleRefs: unbekanntes Beispiel ${e}`);

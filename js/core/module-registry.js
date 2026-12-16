@@ -208,6 +208,18 @@ export class ModuleRegistry {
   }
 
   /**
+   * Load the same redactor for file import only after an explicit opt-in.
+   * @param {string} moduleId
+   * @returns {Promise<((state: any) => any)|null>}
+   */
+  async loadImportRedactor(moduleId) {
+    if (this._registry.get(moduleId)?.redactOnImport !== true) return null;
+    const redact = await this.loadRedactor(moduleId);
+    if (!redact) throw new Error(`[ModuleRegistry] ${moduleId}: redactOnImport requires redact`);
+    return redact;
+  }
+
+  /**
    * Load a module's linkable tables (descriptor field `tables`, `core/table-link/`),
    * once per module and without its viewmodel. Failures are not cached.
    * @param {string} moduleId
@@ -264,24 +276,31 @@ export class ModuleRegistry {
    * @param {string} moduleId
    * @param {HTMLElement} container
    * @param {object} context
-   * @returns {Promise<object>} module instance
+   * @param {() => boolean} [isCurrentMount] the originating mount still owns its container
+   * @returns {Promise<object|null>} module instance, or null for a stale mount
    */
-  async instantiate(moduleId, container, context) {
+  async instantiate(moduleId, container, context, isCurrentMount) {
     let moduleExport;
     try {
       moduleExport = await this.loadModule(moduleId);
     } catch (err) {
+      if (isCurrentMount?.() === false) return null;
       console.error(`[ModuleRegistry] Failed to load module "${moduleId}":`, err);
       this._renderErrorCard(container, moduleId, context.i18n);
       throw err;
     }
 
+    if (isCurrentMount?.() === false) return null;
     // Create a fresh instance object (spread to avoid shared state)
     const instance = { ...moduleExport };
 
     try {
       await instance.init(container, context);
     } catch (err) {
+      if (isCurrentMount?.() === false) {
+        try { await instance.destroy?.(); } catch { /* ignore stale instance cleanup errors */ }
+        return null;
+      }
       console.error(`[ModuleRegistry] Failed to initialize module "${moduleId}":`, err);
       this._renderErrorCard(container, moduleId, context.i18n);
       throw err;

@@ -5,6 +5,10 @@
  */
 import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../test-utils.js';
 import { Workspace } from '../../js/ui/workspace.js';
+import { createAgentHost } from '../../js/ui/agent-host.js';
+import { Router } from '../../js/core/router/router.js';
+import { EventBus } from '../../js/core/event-bus.js';
+import { createAgentRuntime } from '../../js/core/agent/agent-runtime.js';
 
 /** Minimaler Workspace ohne DOM. */
 function makeWorkspace(phases = { define: [{ instanceId: 'fw-1', moduleId: 'five-why', order: 0 }] }) {
@@ -63,6 +67,76 @@ suite('workspace removeInstance', () => {
     const { ws, state } = makeWorkspace();
     assertEqual(await ws.removeInstance('fw-1'), true);
     assertDeepEqual(state.define, []);
+  });
+
+  test('a scoped removal cannot write to a different project after mount preparation awaits', async () => {
+    const newRecord = { instanceId: 'other-1', moduleId: 'five-why', order: 0 };
+    const { ws, events, removedStates, state } = makeWorkspace({
+      define: [{ instanceId: 'fw-1', moduleId: 'five-why', order: 0 },
+        { instanceId: 'old-2', moduleId: 'five-why', order: 1 }],
+    });
+    const { promise: preparing, resolve: releasePreparation } = Promise.withResolvers();
+    ws._pending.set('fw-1', preparing);
+    let active = 'p-1';
+    const pending = ws.removeInstance('fw-1', () => active === 'p-1');
+    active = 'p-2';
+    state.define = [newRecord];
+    ws._pending.delete('fw-1');
+    releasePreparation();
+    assertEqual(await pending, false);
+    assertDeepEqual(state.define, [newRecord]);
+    assertDeepEqual(events, []);
+    assertDeepEqual(removedStates, []);
+  });
+
+  test('revocation during preparation prevents even beginning teardown', async () => {
+    const { ws, events, removedStates, shown, state } = makeWorkspace();
+    const before = structuredClone(state.define);
+    const { promise: preparing, resolve: releasePreparation } = Promise.withResolvers();
+    ws._pending.set('fw-1', preparing);
+    let destroyed = false;
+    const inst = { destroy: () => { destroyed = true; } };
+    ws._instances.set('fw-1', inst);
+    const controller = new AbortController();
+    const pending = ws.removeInstance('fw-1', () => true, () => !controller.signal.aborted);
+    controller.abort();
+    ws._pending.delete('fw-1');
+    releasePreparation();
+    assertEqual(await pending, false);
+    assertEqual(ws.getInstance('fw-1'), inst);
+    assertEqual(destroyed, false);
+    assertDeepEqual(state.define, before);
+    assertDeepEqual(events, []);
+    assertDeepEqual(removedStates, []);
+    assertDeepEqual(shown, []);
+  });
+
+  test('scoped removal commits and marks the journal before starting asynchronous cleanup', async () => {
+    const { ws, events, removedStates, state } = makeWorkspace();
+    const { promise: cleanup, resolve: finishCleanup } = Promise.withResolvers();
+    const { promise: started, resolve: startCleanup } = Promise.withResolvers();
+    const timeline = [];
+    ws._instances.set('fw-1', {
+      disarmPersistence: () => { timeline.push('disarmed'); },
+      destroy: async () => {
+        timeline.push('destroy');
+        startCleanup();
+        await cleanup;
+        timeline.push('clean');
+      },
+    });
+    const ctrl = new AbortController();
+    const removing = ws.removeInstance('fw-1', () => true, () => !ctrl.signal.aborted, () => { timeline.push('marked'); });
+    await Promise.race([started, removing]);
+    const removed = await Promise.race([removing, Promise.resolve('blocked by cleanup')]);
+    ctrl.abort();
+    finishCleanup();
+    await cleanup;
+    assertEqual(removed, true);
+    assertDeepEqual(timeline, ['disarmed', 'marked', 'destroy', 'clean']);
+    assertDeepEqual(state.define, []);
+    assertDeepEqual(removedStates, ['fw-1']);
+    assertDeepEqual(events, [['module:removed', { moduleId: 'five-why', phase: 'define', instanceId: 'fw-1' }]]);
   });
 
   test('liefert false für eine unbekannte Instanz und verändert nichts', async () => {
@@ -130,5 +204,126 @@ suite('workspace restoreInstance', () => {
     ws._stateManager.isCompleted = () => true;
     assertEqual(await ws.restoreInstance({ instanceId: 'fw-1', module: 'five-why', phase: 'define', state: {} }), false);
     assertDeepEqual(state.define, []);
+  });
+});
+
+
+suite('agent-directed exact workspace activation', () => {
+  function fixture({ start = 'define', failRead = false } = {}) {
+    const { ws, state } = makeWorkspace({
+      define: [{ instanceId: 'original', moduleId: 'five-why' }],
+      measure: [
+        { instanceId: 'unrequested', moduleId: 'fixture' },
+        { instanceId: 'requested', moduleId: 'five-why' },
+      ],
+    });
+    const mounted = [];
+    ws._activePhase = start;
+    ws._activeInstanceId = start === 'define' ? 'original' : 'requested';
+    ws._eventBus = new EventBus();
+    ws._stateManager.getActiveProjectId = () => 'p-1';
+    ws._stateManager.getModuleState = () => null;
+    ws._stateManager.getStructureRevision = () => JSON.stringify(state);
+    ws._stateManager.getModuleRevision = () => undefined;
+    ws._stateManager.saveNow = () => {};
+    ws._stateManager.flushNow = async () => {};
+    ws._tabsEl = { replaceChildren() {} };
+    ws._moduleArea = { replaceChildren() {} };
+    ws._actionsEl = { replaceChildren() {} };
+    ws._actionEffectDisposers = [];
+    ws._lastActiveByPhase = new Map();
+    ws._showPhase = Workspace.prototype._showPhase;
+    ws._persistAllModuleStates = () => {};
+    ws._renderTab = () => {};
+    ws._renderEmptyState = () => {};
+    ws._activateTab = (id) => {
+      mounted.push(id); // Beginning activation can start asynchronous module init.
+      ws._activeInstanceId = id;
+      ws._instances.set(id, { getActionData: () => ({ read: () => ({ id }) }) });
+    };
+    ws.getActiveModuleInfo = () => ({ instanceId: ws._activeInstanceId });
+    ws._subscribeEvents();
+    let tilePhase = start;
+    const dmaicTiles = {
+      getActivePhase: () => tilePhase,
+      selectPhase: (phase) => {
+        tilePhase = phase;
+        ws._eventBus.emit('phase:selected', { phase });
+      },
+    };
+    ws._eventBus.on('phase:selected', ({ phase }) => { tilePhase = phase; });
+    const defs = [
+      { id: 'five-why', phase: 'define', cycles: { dmaic: { phase: 'define' } } },
+      { id: 'fixture', phase: 'measure', cycles: { dmaic: { phase: 'measure' } } },
+    ];
+    const moduleRegistry = { getAll: () => defs, getActiveCycle: () => 'dmaic' };
+    const router = new Router({
+      stateManager: ws._stateManager, moduleRegistry, eventBus: ws._eventBus, dmaicTiles, workspace: ws,
+      pages: new Map(), Alpine: { store: () => null }, win: { history: { pushState() {} } },
+    });
+    const host = createAgentHost({
+      stateManager: ws._stateManager, moduleRegistry, eventBus: ws._eventBus, router, workspace: ws,
+      nextTick: (fn) => fn(), notify() {}, i18n: { t: (key) => key },
+    });
+    const runtime = createAgentRuntime({
+      stateManager: ws._stateManager, moduleRegistry, host, appVersion: '1.0',
+      consent: { ensure: async () => ({ ok: true }) },
+      i18n: { exists: () => false, t: (key) => key, getLanguage: () => 'en' },
+      registry: { 'five-why': { available: true, actions: { read: { params: [] } }, fields: {} } },
+      instances: failRead ? { read: async () => { throw new Error('test read failure'); } } : undefined,
+    });
+    const local = runtime.createLocalAgentClient({ projectId: 'p-1', authorized: () => true });
+    return { ws, host, mounted, state, dmaicTiles, local };
+  }
+
+  test('a scoped explicit or delayed Viewmodel open switches phase without activating the fallback', async () => {
+    for (const open of [
+      ({ local }) => local.interact({ op: 'instance.open', instance: 'requested' }),
+      ({ local }) => local.interact({ op: 'instance.call', instance: 'requested', method: 'read' }),
+    ]) {
+      const made = fixture();
+      const { ws, mounted, dmaicTiles } = made;
+      assertEqual((await open(made)).ok, true);
+      assertDeepEqual(mounted, ['requested']);
+      assertEqual(ws._activeInstanceId, 'requested');
+      assertEqual(dmaicTiles.getActivePhase(), 'measure');
+    }
+  });
+
+  test('unscoped navigation retains its phase fallback', async () => {
+    const { host, mounted } = fixture();
+    await host.openInstance('requested');
+    assertDeepEqual(mounted, ['unrequested', 'requested']);
+  });
+
+  test('a scoped removal neither opens a different phase nor activates a replacement tab', async () => {
+    for (const start of ['define', 'measure']) {
+      const { local, ws, mounted, state } = fixture({ start });
+      await local.interact({ op: 'project.read' });
+      assertEqual((await local.interact({ op: 'module.remove', instance: 'requested' })).ok, true);
+      assertDeepEqual(mounted, []);
+      assertEqual(ws._activePhase, start);
+      assertEqual(ws._activeInstanceId, start === 'define' ? 'original' : null);
+      assertDeepEqual(state.measure.map((entry) => entry.instanceId), ['unrequested']);
+    }
+  });
+
+  test('unscoped removal retains its replacement tab', async () => {
+    const { host, mounted } = fixture({ start: 'measure' });
+    assertEqual(await host.removeInstance('requested'), true);
+    assertDeepEqual(mounted, ['unrequested']);
+  });
+
+  test('a scoped rollback restores the removed tab without activating a fallback', async () => {
+    const { local, mounted, ws, state } = fixture({ start: 'measure', failRead: true });
+    await local.interact({ op: 'project.read' });
+    const result = await local.interact([
+      { op: 'module.remove', instance: 'requested' },
+      { op: 'instance.call', instance: 'original', method: 'read' },
+    ]);
+    assertEqual(result.rolledBack, true);
+    assertDeepEqual(state.measure.map((entry) => entry.instanceId), ['unrequested', 'requested']);
+    assertDeepEqual(mounted, []);
+    assertEqual(ws._activeInstanceId, null);
   });
 });

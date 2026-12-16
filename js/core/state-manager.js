@@ -30,7 +30,7 @@ import { stripPaths } from './view-fields.js';
 import { VERSION } from './version.js';
 import { stripPatch } from './version-utils.js';
 import { ImportError, readImportFile } from './import-file.js';
-import { redactModuleStates } from './redact.js';
+import { redactImportedModuleStates, redactModuleStates } from './redact.js';
 import { adoptProjectModels, hasLegacyProjectModels } from './project-models.js';
 import { idbDeleteAllForProject } from './idb-store.js';
 import { LocalAdapter } from './storage/local-adapter.js';
@@ -123,6 +123,7 @@ export class StateManager {
     this._state = this._defaultState();
     this._saveTimer = null;
     this._projectId = null;
+    this._projectEpoch = 0;
     /** @type {import('./module-registry.js').ModuleRegistry | null} */
     this._moduleRegistry = null;
 
@@ -357,6 +358,25 @@ export class StateManager {
    */
   guardModuleCache() {
     this._guardCache = true;
+  }
+
+  /**
+   * Compare this activation's cached module with its committed storage value.
+   * Callers with an async write lease can opt in before mutating the model.
+   * @param {string} instanceId
+   * @param {() => boolean} [authorized] whether the caller still owns its scope
+   * @returns {Promise<import('./storage/storage-adapter.js').StoredModuleStatus>}
+   */
+  async verifyModuleState(instanceId, authorized = () => true) {
+    const id = this._projectId;
+    const epoch = this._projectEpoch;
+    const binding = this.getLocalProjectBinding();
+    const cached = this.getModuleState(instanceId);
+    const stillCurrent = () => Boolean(id && binding && authorized() && id === this._projectId
+      && epoch === this._projectEpoch && this.getModuleState(instanceId) === cached && this.getLocalProjectBinding() === binding);
+    if (!stillCurrent()) return 'unavailable';
+    const status = await this._adapter.checkStoredModuleState?.(id, instanceId, cached, stillCurrent) ?? 'unavailable';
+    return status === 'current' && !stillCurrent() ? 'unavailable' : status;
   }
 
   /**
@@ -621,7 +641,9 @@ export class StateManager {
     const { name, created, modified, cycle } = this._state.projectMeta;
     const entry = { id: this._projectId, name, created, modified, cycle: cycle || DEFAULT_CYCLE, status: this._knownStatus };
     try {
-      await this._adapter.replaceProjects([{ id: this._projectId, doc: this._fullProjectDoc(), entry }]);
+      await this._adapter.replaceProjects([{
+        id: this._projectId, doc: this._fullProjectDoc(), entry, renewLocalBinding: true,
+      }]);
     } finally {
       // What was edited while writing.
       this._scheduleSave({ quiet: true });
@@ -673,6 +695,7 @@ export class StateManager {
     }
 
     leave();
+    this._projectEpoch++;
     this._projectId = projectId;
     this._starting = false;
     try {
@@ -834,6 +857,33 @@ export class StateManager {
    */
   getActiveProjectId() {
     return this._projectId;
+  }
+
+  /**
+   * Read a browser-local identity for the open project. It is not export data
+   * and changes when the project's contents are replaced under the same ID.
+   * @returns {string|null}
+   */
+  getLocalProjectBinding() {
+    return this._projectId ? this._adapter.readLocalProjectBinding?.(this._projectId) ?? null : null;
+  }
+
+  /**
+   * Resolve a browser-only metadata slot cleaned up with the current project.
+   * The slot is not part of project imports or exports.
+   * @param {string} name
+   * @returns {string|null}
+   */
+  getLocalProjectMetadataKey(name) {
+    return this._projectId ? this._adapter.localProjectMetadataKey?.(this._projectId, name) ?? null : null;
+  }
+
+  /**
+   * Generation of the open project data, including replacements under the same id.
+   * @returns {number}
+   */
+  getProjectEpoch() {
+    return this._projectEpoch;
   }
 
   /**
@@ -1114,7 +1164,10 @@ export class StateManager {
    */
   async importAllJSON(jsonString) {
     const { items, settings } = this._readAllJSON(jsonString);
-    await this._enqueue(() => this._storeImport(items, settings));
+    await this._enqueue(async () => {
+      for (const item of items) item.doc = await this._redactImport(item.doc);
+      await this._storeImport(items, settings);
+    });
   }
 
   /**
@@ -1174,9 +1227,22 @@ export class StateManager {
   }
 
   /** @private */
+  async _redactImport(doc) {
+    const reg = this._moduleRegistry;
+    if (!reg?.loadImportRedactor || !doc.moduleStates) return doc;
+    try {
+      const moduleStates = await redactImportedModuleStates(doc.moduleStates, doc.phases, (id) => reg.loadImportRedactor(id));
+      return { ...doc, moduleStates };
+    } catch {
+      // Reject the file if its required protection fails.
+      throw new ImportError('notExport');
+    }
+  }
+
+  /** @private */
   async _storeImport(items, settings) {
     try {
-      await this._adapter.replaceProjects(items,
+      await this._adapter.replaceProjects(items.map((item) => ({ ...item, renewLocalBinding: true })),
         settings ? [[`${GLOBAL_PREFIX}settings`, JSON.stringify(settings)]] : []);
     } catch (cause) {
       console.error('[StateManager] Import not stored:', cause);
@@ -1301,7 +1367,7 @@ export class StateManager {
     const id = this._projectId;
     await this._enqueue(async () => {
       if (this._projectId !== id) throw new ImportError('projectChanged');
-      await this._replaceOpenProject(data);
+      await this._replaceOpenProject(await this._redactImport(data));
     });
   }
 
@@ -1340,6 +1406,7 @@ export class StateManager {
     // Stand den Import derselben Instanz-ids.
     this._eventBus.emit('project:before-import');
     this._adapter.dropPending(this._projectId);
+    this._projectEpoch++;
     this._state = next;
     this._settingsBase = copy(next.settings);
     this._moduleCache = new Map(Object.entries(moduleStates));
@@ -1376,6 +1443,7 @@ export class StateManager {
     // resurrect the data we just wiped.
     this._adapter.dropPending(this._projectId);
 
+    this._projectEpoch++;
     this._state = this._defaultState();
     this._moduleCache.clear();
   }

@@ -159,6 +159,25 @@ suite('StateManager', () => {
     }
   });
 
+  test('a visit to another project invalidates the epoch even after returning to the same id', async () => {
+    const sm = new StateManager(new EventBus());
+    await sm.load();
+    const original = sm.getActiveProjectId();
+    const epoch = sm.getProjectEpoch();
+    const other = sm.createProject('__project_epoch__', 'dmaic');
+    try {
+      await sm.switchProject(other);
+      await sm.switchProject(original);
+      assertEqual(sm.getActiveProjectId(), original);
+      assertTrue(sm.getProjectEpoch() !== epoch);
+      const current = sm.getProjectEpoch();
+      sm.set('projectMeta.name', sm.get('projectMeta.name'));
+      assertEqual(sm.getProjectEpoch(), current);
+    } finally {
+      await sm.deleteProject(other);
+    }
+  });
+
   test('beforeunload: die Haken laufen vor dem Unload-Flush des Speichers', () => {
     if (typeof window === 'undefined') return;
     const sm = new StateManager(new EventBus());
@@ -937,5 +956,94 @@ suite('StateManager: guard against in-place writes into the cached state', () =>
     const sm = new StateManager(new EventBus());
     sm.setModuleState('i1', { items: [1] });
     assertTrue(!Object.isFrozen(sm.getModuleState('i1')));
+  });
+});
+
+suite('StateManager protected import', () => {
+  function registry() {
+    const reg = new ModuleRegistry();
+    const load = () => Promise.resolve({ default: {} });
+    const redact = () => Promise.resolve({ default: (state) => ({ ...state, token: null, grant: null }) });
+    reg.register({ id: 'protected-fixture', load, redact, redactOnImport: true });
+    reg.register({ id: 'export-only-fixture', load, redact });
+    return reg;
+  }
+
+  function fixture() {
+    const raw = { token: 'untrusted-token', grant: { project: 'wb' }, notes: ['keep this'] };
+    return {
+      appVersion: VERSION,
+      phases: {
+        define: [{ instanceId: 'duplicate', moduleId: 'protected-fixture' }, { instanceId: 'regular', moduleId: 'export-only-fixture' }],
+        extras: [{ instanceId: 'duplicate', moduleId: 'export-only-fixture' }],
+      },
+      moduleStates: {
+        duplicate: raw,
+        regular: raw,
+        orphan: { ...raw, _schema: { name: 'protected-fixture', version: '1.0' } },
+      },
+    };
+  }
+
+  function storage() {
+    const records = new Map([['wb', fixture()]]);
+    const adapter = makeFakeAdapter(fixture());
+    adapter.loadProjectDoc = async (id) => records.get(id);
+    adapter.replaceProjects = async (items) => {
+      for (const { id, doc } of items) records.set(id, doc);
+    };
+    return { records, adapter };
+  }
+
+  test('local reload keeps protected state, single-file import cannot replace it with a forged grant', async () => {
+    const { records, adapter } = storage();
+    const bus = new EventBus();
+    const sm = new StateManager(bus, adapter);
+    sm.setModuleRegistry(registry());
+    await sm.load();
+    assertEqual(sm.getModuleState('duplicate').token, 'untrusted-token', 'loading local storage is not import');
+    let event;
+    bus.on('project:imported', ({ data }) => { event = data; });
+    const raw = fixture();
+    await sm.importJSON(JSON.stringify(raw));
+    assertEqual(records.get('wb').moduleStates.duplicate.token, null, 'every matching phase reference protects the shared state');
+    assertEqual(records.get('wb').moduleStates.orphan.grant, null, 'schema fallback protects detached state');
+    assertDeepEqual(records.get('wb').moduleStates.regular, raw.moduleStates.regular, 'export-only redaction is not applied on import');
+    assertDeepEqual(sm.getModuleState('duplicate'), { token: null, grant: null, notes: ['keep this'] });
+    assertEqual(event.moduleStates.duplicate.grant, null, 'import event only carries the sanitized data');
+  });
+
+  test('multi-file import sanitizes project states before storing without replacing the open project', async () => {
+    const { records, adapter } = storage();
+    const sm = new StateManager(new EventBus(), adapter);
+    sm.setModuleRegistry(registry());
+    await sm.load();
+    await sm.importAllJSON(JSON.stringify({ appVersion: VERSION, projects: [fixture(), fixture()] }));
+    assertEqual(records.size, 3);
+    for (const [id, data] of records) {
+      if (id === 'wb') continue;
+      assertEqual(data.moduleStates.duplicate.token, null);
+      assertEqual(data.moduleStates.orphan.grant, null);
+      assertEqual(data.moduleStates.regular.token, 'untrusted-token');
+    }
+    assertEqual(sm.getModuleState('duplicate').grant.project, 'wb', 'the open project was not imported');
+  });
+
+  test('a broken protected redactor rejects the import without persisting any project', async () => {
+    const { records, adapter } = storage();
+    const sm = new StateManager(new EventBus(), adapter);
+    const broken = new ModuleRegistry();
+    broken.register({
+      id: 'protected-fixture', redactOnImport: true,
+      load: () => Promise.resolve({ default: {} }), redact: () => Promise.resolve({ default: {} }),
+    });
+    sm.setModuleRegistry(broken);
+    await sm.load();
+    let error;
+    try {
+      await sm.importAllJSON(JSON.stringify({ appVersion: VERSION, projects: [fixture()] }));
+    } catch (e) { error = e; }
+    assertEqual(error?.code, 'notExport');
+    assertEqual(records.size, 1);
   });
 });

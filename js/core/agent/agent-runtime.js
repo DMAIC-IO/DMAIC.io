@@ -19,7 +19,7 @@
  * Und sie liefert NIE eine rohe Ausnahme nach außen — der äußere Fang-Punkt
  * umschließt den ganzen Körper, nicht nur den Op-Aufruf.
  *
- * Zwei Einstiege, eine Kette: `interact` für den Agenten, `interactAsModule`
+ * Eine Kette für den externen Agenten, interne Agenten-Clients und `interactAsModule`
  * für Module (`ctx.instances.interact`). Der Modulweg fragt keine
  * Einwilligung, prüft keine gelesene Revision, verlangt an `instance.call`
  * und `instance.set` das Feld `module` und lässt an einem umgestellten Ziel
@@ -44,6 +44,14 @@ import { createOps } from './agent-ops.js';
 import { createEntryResolver, referencedModules } from './agent-entries.js';
 import { createRevisionTracker } from './agent-revisions.js';
 import { createJournal } from './agent-journal.js';
+
+const EXACT_ACTIVATION = Object.freeze({ activateFallback: false });
+
+/**
+ * @typedef {{ projectId: string, authorized: () => boolean, signal?: AbortSignal }} LocalAgentScope
+ * @typedef {{ interact: (input?: object|object[]) => Promise<object> }} LocalAgentClient
+ * @typedef {{ isAuthorized: () => boolean, isCurrentProject: () => boolean, assertAuthorized: () => void, signal?: AbortSignal }} LocalAgentGuard
+ */
 
 /**
  * Die Aktionsformen, wie der Agent sie liest: je op `params` und `result`,
@@ -73,6 +81,7 @@ function opShapes() {
  *   ein frischer (Naht für Unit-Tests)
  * @returns {{
  *   interact: (input?: object|object[]) => Promise<object>,
+ *   createLocalAgentClient: (scope: LocalAgentScope) => LocalAgentClient,
  *   interactAsModule: (input: object|object[], caller: { instanceId: string|null, moduleId: string, quiet?: boolean, onBackgroundChange?: (ids: string[]) => void }) => Promise<object>,
  * }}
  */
@@ -93,7 +102,7 @@ export function createAgentRuntime(deps) {
 
   // Lesen vor Schreiben: was der Agent gesehen hat.
   // Nur im Speicher — nach einem Neuladen ist nichts gelesen.
-  const revisions = deps.revisions ?? createRevisionTracker(stateManager, ignorePathsOf);
+  const externalRevisions = deps.revisions ?? createRevisionTracker(stateManager, ignorePathsOf);
 
   /**
    * Prüft eine schreibende Aktion gegen den Merker — zur Ausführungszeit und
@@ -101,10 +110,11 @@ export function createAgentRuntime(deps) {
    * gearbeitet haben.
    * @param {string} op
    * @param {object} params  die Aktion mit aufgelösten Referenzen
+   * @param {ReturnType<typeof createRevisionTracker>} revisions
    * @returns {object|null} ein AXI-Fehler `stale_revision` — ohne Token und
    *   ohne `available` — oder null
    */
-  function staleRevision(op, params) {
+  function staleRevision(op, params, revisions) {
     if (!isWritingAction({ op, method: params.method })) return null;
     if (op === 'instance.call' || op === 'instance.set') {
       // Eine Instanz, die es nicht gibt, meldet die Op selbst als
@@ -135,18 +145,19 @@ export function createAgentRuntime(deps) {
    * @param {string} op
    * @param {object} params
    * @param {any} outcome  das Ergebnis der Op
-   * @param {boolean} [track]  Merker des Agenten fortschreiben
+   * @param {ReturnType<typeof createRevisionTracker>|null} revisions
+   * @param {() => boolean} [isCurrentProject]
    * @returns {Promise<void>}
    */
-  async function noteSeen(op, params, outcome, track = true) {
-    if (!track) {
+  async function noteSeen(op, params, outcome, revisions, isCurrentProject) {
+    if (!revisions) {
       try {
         if (op === 'instance.call' || op === 'instance.set') {
-          if (host.isMounted(params.instance)) await host.settle(params.instance);
+          if (host.isMounted(params.instance)) await host.settle(params.instance, isCurrentProject);
         } else if (op === 'module.add' || op === 'module.duplicate') {
-          await host.settle(outcome.instanceId);
+          await host.settle(outcome.instanceId, isCurrentProject);
         } else if (op === 'module.remove') {
-          await host.settle();
+          await host.settle(undefined, isCurrentProject);
         }
       } catch {
         // Wie unten: die Aktion ist gelungen, ihr Ergebnis bleibt.
@@ -159,16 +170,19 @@ export function createAgentRuntime(deps) {
       } else if (op === 'instance.call' || op === 'instance.set') {
         // Ohne Mount ist der gespeicherte Stand der Stand: der Dienst
         // `instances` hat synchron geschrieben, es gibt nichts abzuwarten.
-        if (host.isMounted(params.instance)) await host.settle(params.instance);
+        if (host.isMounted(params.instance)) await host.settle(params.instance, isCurrentProject);
+        if (isCurrentProject?.() === false) return;
         revisions.markInstance(params.instance);
       } else if (op === 'module.add' || op === 'module.duplicate') {
         // `host.addInstance` hat das Einhängen schon abgewartet; erst danach
         // steht der Ausgangszustand, dessen Revision hier vermerkt wird.
-        await host.settle(outcome.instanceId);
+        await host.settle(outcome.instanceId, isCurrentProject);
+        if (isCurrentProject?.() === false) return;
         revisions.markStructure();
         revisions.markInstance(outcome.instanceId);
       } else if (op === 'module.remove') {
-        await host.settle();
+        await host.settle(undefined, isCurrentProject);
+        if (isCurrentProject?.() === false) return;
         revisions.markStructure();
         revisions.forgetInstance(params.instance);
       }
@@ -317,21 +331,23 @@ export function createAgentRuntime(deps) {
   /**
    * Ein Lauf: was Aktionen eines Stapels — und Stapel, die im Lauf
    * wiedereintreten — gemeinsam fortschreiben.
-   * @param {{ journal?: boolean }} [options]  `journal: false` für einen reinen
+   * @param {{ journal?: boolean, localScope?: LocalAgentGuard|null }} [options]  `journal: false` für einen reinen
    *   Task-Abbruch neben der Kette: er schreibt keinen Zustand, und eine
    *   Rücknahme spielte einen alten Stand über den Lauf, der gerade schreibt
    * @returns {{ inOp: { instanceId: string|null, pending: Promise<any>[], failed: object|null }|null,
-   *   wrote: boolean, changed: string[], grouped: string[], journal: ReturnType<typeof createJournal>|null }}
+   *   wrote: boolean, changed: string[], grouped: string[], journal: ReturnType<typeof createJournal>|null,
+   *   localScope: LocalAgentGuard|null }}
    */
-  function newRun({ journal = true } = {}) {
+  function newRun({ journal = true, localScope = null } = {}) {
     return {
+      localScope,
       // Ziel der Aktion, deren Op gerade läuft; sonst null.
       // `pending`: die darin wiedereingetretenen Stapel; die Op endet erst,
       // wenn sie fertig sind — auch wenn die Op selbst sie nicht abwartet.
       // `failed`: die Antwort des ersten davon, der scheiterte.
       inOp: null,
       // Was der Lauf geschrieben hat, für die Rücknahme.
-      journal: journal ? createJournal({ stateManager, host }) : null,
+      journal: journal ? createJournal({ stateManager, host, mountOptions: localScope ? EXACT_ACTIVATION : undefined }) : null,
       // Ein Stapel, der geschrieben hat, flusht EINMAL am Ende des Laufs.
       wrote: false,
       // Ids der wirksam geänderten Instanzen, in der Reihenfolge der ersten
@@ -373,7 +389,7 @@ export function createAgentRuntime(deps) {
   function closeHistory(run) {
     for (const id of run.grouped.splice(0)) {
       try {
-        host.historyEnd?.(id);
+        host.historyEnd?.(id, run.localScope?.isCurrentProject);
       } catch (err) {
         console.warn('[agent] historyEnd failed', err);
       }
@@ -391,13 +407,14 @@ export function createAgentRuntime(deps) {
    * @param {object} journal  das Journal des Laufs
    * @param {string} op
    * @param {object} params  die Aktion mit aufgelösten Referenzen
-   * @returns {Promise<void>}
+   * @param {LocalAgentGuard|null} local
+   * @returns {Promise<(() => void)|undefined>} records a removal once it succeeds
    */
-  async function journalBefore(journal, op, params) {
+  async function journalBefore(journal, op, params, local) {
     const settleLive = async (id) => {
       if (!host.isMounted(id)) return;
       try {
-        await host.settle(id);
+        await host.settle(id, local?.isCurrentProject);
       } catch (err) {
         // Dann gilt der gespeicherte Stand; die Aktion selbst läuft weiter.
         console.warn('[agent] settle before journaling failed', err);
@@ -407,6 +424,7 @@ export function createAgentRuntime(deps) {
       const id = params.instance;
       if (typeof id !== 'string' || journal.touches(id)) return;
       await settleLive(id);
+      local?.assertAuthorized();
       journal.touchInstance(id);
       return;
     }
@@ -415,7 +433,8 @@ export function createAgentRuntime(deps) {
     const found = buildInstanceList({ stateManager, i18n }).find((i) => i.id === params.instance);
     if (!found) return;
     await settleLive(found.id);
-    journal.noteRemoved({
+    local?.assertAuthorized();
+    return journal.prepareRemoval({
       instanceId: found.id, module: found.module, phase: found.phase,
       state: stateManager.getModuleState(found.id),
     });
@@ -437,7 +456,7 @@ export function createAgentRuntime(deps) {
   }
 
   /** Optionen des Agentenwegs. */
-  const AGENT = Object.freeze({ consent: true, revisions: true });
+  const AGENT = Object.freeze({ consent: true, revisions: externalRevisions });
 
   /**
    * Der eigentliche Durchlauf. Serialisiert aufgerufen, siehe unten.
@@ -446,7 +465,7 @@ export function createAgentRuntime(deps) {
    * @param {{ gate: object }|null} [opts.decided]  Einwilligung und Laden hat
    *   `decideCancel` schon erledigt; der Lauf überspringt beides.
    * @param {boolean} [opts.consent]  Einwilligungstor fragen (Agent)
-   * @param {boolean} [opts.revisions]  Lesen vor Schreiben prüfen und
+   * @param {ReturnType<typeof createRevisionTracker>|null} [opts.revisions]  Lesen vor Schreiben prüfen und
    *   vermerken (Agent)
    * @param {{ instanceId: string|null, moduleId: string, quiet?: boolean, onBackgroundChange?: (ids: string[]) => void }} [opts.caller]  das
    *   aufrufende Modul (Modulweg)
@@ -484,8 +503,10 @@ export function createAgentRuntime(deps) {
    * @returns {Promise<object>}
    */
   async function runStack(input, opts) {
-    const { decided = null, caller = null, inline = false, run } = opts;
-    const track = opts.revisions === true;
+    const { decided = null, caller = null, inline = false, revisions = null, run } = opts;
+    const local = run.localScope;
+    const { assertAuthorized: assertDispatch, isCurrentProject } = local ?? {};
+    if (local && !local.isAuthorized()) return localDenied();
     if (opts.consent) {
       const gate = decided ? decided.gate : await consent.ensure();
       if (!gate.ok) return { ...gate, contract: CONTRACT_VERSION };
@@ -494,7 +515,8 @@ export function createAgentRuntime(deps) {
     if (input === undefined || input === null) {
       const surface = await describeSurface();
       // Die Beschreibung zeigt die Instanzliste — ein Lesen der Struktur.
-      if (track) revisions.markStructure();
+      if (local && !local.isAuthorized()) return localDenied();
+      revisions?.markStructure();
       return surface;
     }
 
@@ -503,6 +525,7 @@ export function createAgentRuntime(deps) {
     // Schema-Module, die der Stapel nennt, vorher auflösen: der Prüfer
     // (Stufe 5) kennt ihre Aktionen sonst nicht.
     if (!decided) await entries.preload(referencedModules(input, buildInstanceList({ stateManager, i18n })));
+    if (local && !local.isAuthorized()) return localDenied();
     // Ein Modul-Stapel darf ein Arbeitsblatt in der Phase des Aufrufers anlegen (`callerPhaseAllows`).
     const callerPhase = caller ? phaseOfInstance(caller.instanceId) : null;
     const world = { ...buildWorld({ stateManager, moduleRegistry, i18n, registry: entries.view(), completed: host.isCompleted() }), callerPhase };
@@ -521,6 +544,10 @@ export function createAgentRuntime(deps) {
     const changed = run.changed;
 
     for (const action of checked.actions) {
+      if (local && !local.isAuthorized()) {
+        allOk = false;
+        break;
+      }
       const resolved = resolveRefs(action, byId);
       if (!resolved.ok) {
         results.push({
@@ -591,16 +618,20 @@ export function createAgentRuntime(deps) {
       // `interact` ist das Netz für alles davor und danach.
       let outcome;
       try {
-        const stale = track ? staleRevision(action.op, resolved.value) : null;
+        let recordRemoval;
+        const isRemove = action.op === 'module.remove';
+        const onRemoveCommit = isRemove ? () => { run.wrote = true; recordRemoval?.(); } : undefined;
+        const stale = revisions ? staleRevision(action.op, resolved.value, revisions) : null;
         if (stale) {
           outcome = stale;
         } else {
           if (isWritingAction(action)) {
-            run.wrote = true;
+            if (!local || !isRemove) run.wrote = true;
             // Ein Lauf ohne Journal ist ein Task-Abbruch neben der Kette: die
             // Verlaufsgruppe der Instanz gehört dem Stapel, der gerade läuft.
             if (run.journal) {
-              await journalBefore(run.journal, action.op, resolved.value);
+              recordRemoval = await journalBefore(run.journal, action.op, resolved.value, local);
+              assertDispatch?.();
               openHistory(run, action.op, resolved.value);
             }
           }
@@ -611,7 +642,11 @@ export function createAgentRuntime(deps) {
           const inOp = { instanceId: typeof target === 'string' ? target : null, pending: [], failed: null };
           run.inOp = inOp;
           try {
-            outcome = await ops[action.op](resolved.value, { callerPhase });
+            assertDispatch?.();
+            outcome = await ops[action.op](resolved.value, {
+              callerPhase, assertDispatch, isCurrentProject, canDispatch: local?.isAuthorized, onRemoveCommit,
+              mountOptions: local ? EXACT_ACTIVATION : undefined, taskSignal: local?.signal,
+            });
           } finally {
             // Schleife: ein innerer Stapel kann selbst weitere anstoßen.
             while (inOp.pending.length > 0) await Promise.allSettled(inOp.pending.splice(0));
@@ -619,6 +654,9 @@ export function createAgentRuntime(deps) {
           }
           // Ein gescheiterter innerer Stapel lässt die Aktion scheitern,
           // auch wenn die Op darüber hinweggeht.
+          // Host implementations without a synchronous marker still report
+          // a successful removal through the operation result.
+          if (outcome?.removed === true) onRemoveCommit?.();
           if (inOp.failed && !(outcome && outcome.ok === false)) outcome = nestedFailure(action.op, inOp.failed);
           if ((action.op === 'module.add' || action.op === 'module.duplicate') && outcome && outcome.ok !== false && typeof outcome.instanceId === 'string') {
             run.journal?.noteAdded(outcome.instanceId);
@@ -627,6 +665,10 @@ export function createAgentRuntime(deps) {
       } catch (err) {
         outcome = axiError(ERRORS.OP_FAILED,
           i18n.t('agent.errors.opFailed', { op: action.op, detail: err?.message ?? String(err) }));
+      }
+      if (local && !local.isAuthorized()) {
+        allOk = false;
+        break;
       }
       if (outcome && outcome.ok === false) {
         results.push({ ...outcome, id: action.id ?? null });
@@ -639,13 +681,15 @@ export function createAgentRuntime(deps) {
       }
       results.push({ ok: true, id: action.id ?? null, result: outcome });
       if (action.id !== undefined) byId.set(action.id, outcome);
-      await noteSeen(action.op, resolved.value, outcome, track);
+      await noteSeen(action.op, resolved.value, outcome, revisions, isCurrentProject);
     }
 
+    if (local && !local.isAuthorized()) allOk = false;
     // Wiedereingetreten: Rücknahme, Speichern und Toast macht der äußere
     // Lauf, einmal. Ein gescheiterter innerer Stapel lässt die äußere Aktion
     // scheitern (`interactAsModule`), zurückgenommen wird er also sicher.
     if (inline) {
+      if (local && !local.isAuthorized()) return localDenied();
       return allOk
         ? { ok: true, contract: CONTRACT_VERSION, results }
         : { ok: false, contract: CONTRACT_VERSION, results, rolledBack: true };
@@ -665,10 +709,12 @@ export function createAgentRuntime(deps) {
     // wirksame Änderung mehr, also keinen Toast; gespeichert wird trotzdem,
     // damit der alte Stand auch auf Platte wieder steht.
     let rolledBack = false;
-    if (!allOk && run.journal) {
+    // Revocation is not a transactional error. Keep applied local changes
+    // in Undo instead of replacing newer user edits with a stale snapshot.
+    // Recheck during an authorized rollback too, as settling can await.
+    if (!allOk && run.journal && (!local || local.isAuthorized())) {
       try {
-        await run.journal.rollback();
-        rolledBack = true;
+        rolledBack = await run.journal.rollback(local?.isAuthorized);
       } catch (err) {
         console.warn('[agent] rollback failed', err);
       }
@@ -691,7 +737,7 @@ export function createAgentRuntime(deps) {
     // (`FLUSH_FAILED`), `results` bleiben erhalten. `ok` bleibt `false` —
     // es bleibt dabei: ein fehlgeschlagener Flush IST ein
     // Misserfolg des Stapels, nur kein unspezifischer.
-    if (run.wrote) {
+    if (run.wrote && isCurrentProject?.() !== false) {
       try {
         // Beide Hälften: der `save()`-Debounce (localStorage: phases,
         // models, chartEdits, …) und die IndexedDB-Warteschlange. Erst dann
@@ -699,6 +745,7 @@ export function createAgentRuntime(deps) {
         stateManager.saveNow();
         await stateManager.flushNow();
       } catch (err) {
+        if (local && !local.isAuthorized()) return localDenied();
         const detail = err?.message ?? String(err);
         if (allOk) toast(changed);
         return {
@@ -711,6 +758,7 @@ export function createAgentRuntime(deps) {
         };
       }
     }
+    if (local && !local.isAuthorized()) return localDenied();
     if (allOk) {
       toast(changed);
       return { ok: true, contract: CONTRACT_VERSION, results };
@@ -734,6 +782,10 @@ export function createAgentRuntime(deps) {
     // Auch `i18n.t` ist Fremdcode und darf hier nicht das Netz zerreißen.
     try { message = i18n.t('agent.errors.surfaceFailed', { detail }); } catch { /* Rückfall oben */ }
     return { ok: false, contract: CONTRACT_VERSION, error: ERRORS.SURFACE_FAILED, message };
+  }
+
+  function localDenied() {
+    return { ...axiError(ERRORS.CONSENT_DENIED, i18n.t('agent.errors.consentDenied')), contract: CONTRACT_VERSION };
   }
 
   /**
@@ -780,7 +832,7 @@ export function createAgentRuntime(deps) {
    * @returns {Promise<object>}
    */
   function runChained(input, opts) {
-    const run = newRun();
+    const run = newRun({ localScope: opts.localScope });
     current = run;
     return runInteract(input, { ...opts, run })
       .catch(surfaceFailure)
@@ -802,6 +854,48 @@ export function createAgentRuntime(deps) {
   }
 
   return {
+    /**
+     * Interner Einstieg mit einem frischen Revisionsmerker pro Client.
+     * Das externe Einwilligungstor wird weder gelesen noch geöffnet.
+     * @param {LocalAgentScope} scope
+     * @returns {LocalAgentClient}
+     */
+    createLocalAgentClient({ projectId, authorized, signal }) {
+      const revisions = createRevisionTracker(stateManager, ignorePathsOf);
+      const projectEpoch = stateManager.getProjectEpoch?.();
+      const isCurrentProject = () => typeof projectId === 'string' && projectId !== ''
+        && stateManager.getActiveProjectId() === projectId && stateManager.getProjectEpoch?.() === projectEpoch;
+      let invalidated = false;
+      const isAuthorized = () => {
+        if (!invalidated) {
+          try {
+            invalidated = !isCurrentProject() || signal?.aborted === true || authorized() !== true;
+          } catch {
+            invalidated = true;
+          }
+        }
+        return !invalidated;
+      };
+      const localScope = {
+        isAuthorized,
+        isCurrentProject,
+        signal,
+        assertAuthorized() {
+          if (!isAuthorized()) throw new Error(ERRORS.CONSENT_DENIED);
+        },
+      };
+      return Object.freeze({
+        async interact(input) {
+          try {
+            if (!isAuthorized()) return localDenied();
+            return await enqueue(input, { consent: false, revisions, localScope });
+          } catch (err) {
+            return surfaceFailure(err);
+          }
+        },
+      });
+    },
+
     interact(input) {
       if (!looksLikeCancelBatch(input)) return enqueue(input);
       // Den Platz in der Kette sofort reservieren, damit ein später abgesetzter
@@ -838,7 +932,7 @@ export function createAgentRuntime(deps) {
      * @returns {Promise<object>}
      */
     interactAsModule(input, caller) {
-      const opts = { consent: false, revisions: false, caller };
+      const opts = { consent: false, caller };
       // Der Wiedereintritt hängt allein an der Ziel-Instanz der laufenden Op:
       // solange sie läuft, läuft jeder Aufruf aus dieser Instanz im Lauf mit.
       // Ein Kerndienst (`instanceId: null`) tritt nie wieder ein: eine Op ohne
