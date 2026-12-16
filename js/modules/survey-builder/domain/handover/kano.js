@@ -6,7 +6,8 @@
  * Ziel der Frage (`instanceId`) ist davon getrennt, ein Umlenken lässt die
  * Referenzen stehen. Eine Übergabe ersetzt nur die eigenen Einträge der
  * Zielinstanz; fremde bleiben samt ihren Antworten. Kano-Kommandos nehmen
- * ein Objekt-Argument.
+ * ein Objekt-Argument. Fehlt der Merker (Übergabe vor dem Merker), findet
+ * `kanoLegacyEntries` die alten Einträge über Merkmalname und Befragtenname.
  */
 import { uid } from '../../../../core/uid.js';
 
@@ -46,6 +47,51 @@ export function kanoOwnEntries(kanoRead, refs) {
   return {
     itemIds: refs.itemIds.filter((id) => items.has(id)),
     respondentIds: refs.respondentIds.filter((id) => respondents.has(id)),
+  };
+}
+
+/**
+ * The respondent names a transfer of the question writes, in order: one per
+ * response that answers the question, named after its recipient (unless
+ * anonymous) or by `respondentLabel`.
+ * @param {{ question: { id: string }, responses: ReadonlyArray<{ recipientId: string|null, answers: Record<string, any> }>,
+ *   recipients: ReadonlyArray<{ id: string, name: string }>, anonymous: boolean, respondentLabel: (n: number) => string }} input
+ * @returns {Array<{ resp: { recipientId: string|null, answers: Record<string, any> }, name: string }>}
+ */
+function answeringRespondents({ question, responses, recipients, anonymous, respondentLabel }) {
+  const names = new Map(recipients.map((r) => [r.id, r.name]));
+  return responses
+    .filter((r) => r.answers?.[question.id] && typeof r.answers[question.id] === 'object')
+    .map((resp, i) => ({ resp, name: (!anonymous && names.get(resp.recipientId ?? '')?.trim()) || respondentLabel(i + 1) }));
+}
+
+/**
+ * Own entries of a question that has no marker in the survey (a transfer
+ * made before the marker existed; Kano keeps no `origin` marks): features
+ * whose label equals a row text and respondents whose name equals a name the
+ * transfer would write. Exact matches only, one-to-one in order; entries
+ * with another label or name (added by hand) are left alone.
+ * @param {KanoRead} kanoRead
+ * @param {{ question: { id: string, rows: ReadonlyArray<{ id: string, text: string }> },
+ *   responses: ReadonlyArray<{ recipientId: string|null, answers: Record<string, any> }>,
+ *   recipients: ReadonlyArray<{ id: string, name: string }>, anonymous: boolean, respondentLabel: (n: number) => string }} input
+ * @returns {{ itemIds: string[], respondentIds: string[] }}
+ */
+export function kanoLegacyEntries(kanoRead, input) {
+  /** @param {ReadonlyArray<{ id: string }>} entries @param {string[]} wanted @param {(e: any) => string} key */
+  const take = (entries, wanted, key) => {
+    const free = [...entries];
+    /** @type {string[]} */
+    const ids = [];
+    for (const w of wanted) {
+      const at = free.findIndex((e) => key(e) === w);
+      if (at >= 0) ids.push(free.splice(at, 1)[0].id);
+    }
+    return ids;
+  };
+  return {
+    itemIds: take(kanoRead.items, input.question.rows.map((r) => r.text), (i) => i.label ?? ''),
+    respondentIds: take(kanoRead.respondents, answeringRespondents(input).map((a) => a.name), (r) => r.name ?? ''),
   };
 }
 
@@ -105,13 +151,11 @@ export function kanoStack(input) {
   const fresh = question.rows.map((row) => ({ id: itemIdByRow.get(row.id), nodeId: null, label: row.text, path: '', missing: false }));
   call('setItems', { items: [...foreign, ...fresh] });
 
-  const names = new Map(recipients.map((r) => [r.id, r.name]));
-  const answering = responses.filter((r) => r.answers?.[question.id] && typeof r.answers[question.id] === 'object');
+  const answering = answeringRespondents({ question, responses, recipients, anonymous, respondentLabel });
   /** @type {Array<{ $from: string, path: string }>} */
   const respondentIds = [];
-  answering.forEach((resp, i) => {
+  answering.forEach(({ resp, name }, i) => {
     const ref = `r${i}`;
-    const name = (!anonymous && names.get(resp.recipientId ?? '')?.trim()) || respondentLabel(i + 1);
     call('addRespondent', { name }, ref);
     const respondent = { $from: ref, path: 'value' };
     respondentIds.push(respondent);

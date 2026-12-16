@@ -219,12 +219,12 @@ export default class IndividualValuePlotChart extends ChartBase {
       if (!stats) continue;
 
       const color = resolveColor(
-        (cfg.pointColors && cfg.pointColors[origIdx])
+        g.color || (cfg.pointColors && cfg.pointColors[origIdx])
           || chartColors[origIdx % chartColors.length]
           || 'var(--color-chart-1)'
       );
       const stroke = resolveColor(
-        (cfg.pointStrokes && cfg.pointStrokes[origIdx]) || color
+        g.stroke || (cfg.pointStrokes && cfg.pointStrokes[origIdx]) || color
       );
 
       const xCentre = xScale(i);
@@ -292,9 +292,10 @@ export default class IndividualValuePlotChart extends ChartBase {
       .map(({ g, i }) => ({
         type: 'marker',
         symbol: this.config.pointSymbol || 'circle',
-        color: (this.config.pointColors && this.config.pointColors[i])
+        color: g.color || (this.config.pointColors && this.config.pointColors[i])
           || chartColors[i % chartColors.length],
-        stroke: (this.config.pointColors && this.config.pointColors[i])
+        stroke: g.stroke || (this.config.pointStrokes && this.config.pointStrokes[i])
+          || g.color || (this.config.pointColors && this.config.pointColors[i])
           || chartColors[i % chartColors.length],
         strokeWidth: this.config.pointStrokeWidth ?? 1.2,
         label: g.name || `Group ${i + 1}`,
@@ -330,7 +331,7 @@ export default class IndividualValuePlotChart extends ChartBase {
     const py = this._yScale(this._isDrawable(stats.mean, 'y') ? stats.mean : dataY);
     const chartColors = getChartColors();
     const color = resolveColor(
-      (this.config.pointColors && this.config.pointColors[origIdx])
+      g.color || (this.config.pointColors && this.config.pointColors[origIdx])
         || chartColors[origIdx % chartColors.length]
         || 'var(--color-chart-1)'
     );
@@ -372,18 +373,20 @@ export default class IndividualValuePlotChart extends ChartBase {
       index: i,
       getName: () => g.name || `Group ${i + 1}`,
       setName: (v) => { g.name = v; },
-      getColor: () => (cfg.pointColors && cfg.pointColors[i]) || chartColors[i % chartColors.length],
-      setColor: (c) => { if (!cfg.pointColors) cfg.pointColors = []; cfg.pointColors[i] = c; },
+      // Colour and stroke live on the group (stored under its series key); the positional
+      // lists are only read, as a fallback for projects saved before.
+      getColor: () => g.color || (cfg.pointColors && cfg.pointColors[i]) || chartColors[i % chartColors.length],
+      setColor: (c) => { g.color = c; },
       isVisible: () => g.visible !== false,
       setVisible: (v) => { g.visible = v; },
       getSymbol: () => cfg.pointSymbol || 'circle',
       setSymbol: (v) => { cfg.pointSymbol = v; },
       getSize: () => cfg.pointSize ?? 6,
       setSize: (v) => { cfg.pointSize = v; },
-      getStroke: () => (cfg.pointStrokes && cfg.pointStrokes[i])
-        || (cfg.pointColors && cfg.pointColors[i])
+      getStroke: () => g.stroke || (cfg.pointStrokes && cfg.pointStrokes[i])
+        || g.color || (cfg.pointColors && cfg.pointColors[i])
         || chartColors[i % chartColors.length],
-      setStroke: (c) => { if (!cfg.pointStrokes) cfg.pointStrokes = []; cfg.pointStrokes[i] = c; },
+      setStroke: (c) => { g.stroke = c; },
       getStrokeWidth: () => cfg.pointStrokeWidth ?? 1.2,
       setStrokeWidth: (v) => { cfg.pointStrokeWidth = v; },
     }));

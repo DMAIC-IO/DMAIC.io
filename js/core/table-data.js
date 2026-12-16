@@ -20,10 +20,12 @@ export class TableData {
   /**
    * @param {number} rowCount Anzahl Zeilen
    * @param {any[][]} columns Spalten, je `rowCount` Zellen lang
+   * @param {string[]|null} [rowIds] one id per row (parallel to the rows), `null` for rows without ids
    */
-  constructor(rowCount, columns) {
+  constructor(rowCount, columns, rowIds = null) {
     /** @type {number} */ this.rowCount = rowCount;
     /** @type {any[][]} */ this.columns = columns;
+    /** @type {string[]|null} */ this.rowIds = rowIds;
     /** @type {number} */ this.rev = 0;
     Object.preventExtensions(this);
   }
@@ -38,19 +40,25 @@ export class TableData {
    * Die schlichte Form bleibt unverändert: sie kann der gespeicherte Stand
    * sein (`stateManager.getModuleState` gibt den Cache selbst heraus), und die
    * Kommandos schreiben die Zellen an Ort und Stelle.
-   * @param {{ rowCount: number, columns: any[][] }} json @returns {TableData}
+   * Row ids are copied as they are (the table check validates them).
+   * @param {{ rowCount: number, columns: any[][], rowIds?: string[]|null }} json @returns {TableData}
    */
-  static fromJSON({ rowCount, columns }) {
+  static fromJSON({ rowCount, columns, rowIds }) {
     return new TableData(rowCount, columns.map((col) => {
       const out = col.slice(0, Math.max(rowCount, col.length));
       while (out.length < rowCount) out.push(null);
       return out;
-    }));
+    }), Array.isArray(rowIds) ? rowIds.slice() : null);
   }
 
-  /** @returns {{ rowCount: number, columns: any[][] }} Form mit Kopien der Spaltenarrays */
+  /**
+   * @returns {{ rowCount: number, columns: any[][], rowIds?: string[] }} Form mit Kopien der
+   *   Spaltenarrays; `rowIds` only when the rows have ids
+   */
   toJSON() {
-    return { rowCount: this.rowCount, columns: this.columns.map((c) => c.slice()) };
+    const out = { rowCount: this.rowCount, columns: this.columns.map((c) => c.slice()) };
+    if (this.rowIds) out.rowIds = this.rowIds.slice();
+    return out;
   }
 
   /** @param {number} c Spalte @param {number} r Zeile @returns {any} der Zellwert */

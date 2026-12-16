@@ -16,7 +16,7 @@
 import { suite, test, assertEqual, assertDeepEqual, assertTrue, assertThrows } from '../../test-utils.js';
 import { worksheetColumnsFor } from '../../../js/modules/survey-builder/domain/handover/worksheet.js';
 import { vocStack, openTexts } from '../../../js/modules/survey-builder/domain/handover/voc.js';
-import { kanoOwnEntries, kanoStack } from '../../../js/modules/survey-builder/domain/handover/kano.js';
+import { kanoOwnEntries, kanoLegacyEntries, kanoStack } from '../../../js/modules/survey-builder/domain/handover/kano.js';
 import { worksheetColumns } from '../../../js/modules/survey-builder/domain/stats.js';
 import { defaultPhaseFor } from '../../../js/core/router/instance-ops.js';
 import { CYCLES } from '../../../js/core/cycles/cycles.js';
@@ -138,12 +138,14 @@ function run(world, stack) {
           assertTrue(typeof instanceId === 'string', 'instance id resolved');
           assertTrue(respondentIds.every((x) => typeof x === 'string'), 'respondent ids resolved');
           const cur = t.kano[questionId] ?? { instanceId: null, byInstance: {} };
-          t.kano[questionId] = { ...cur, byInstance: { ...cur.byInstance, [instanceId]: { itemIds, respondentIds } } };
+          const { legacy: _legacy, ...rest } = cur;
+          t.kano[questionId] = { ...rest, byInstance: { ...cur.byInstance, [instanceId]: { itemIds, respondentIds } } };
         } else if (op.method === 'setKanoTarget') {
           const [{ questionId, instanceId }] = op.args;
           if (!t.kanoQuestionIds.includes(questionId)) throw new Error(`no Kano question ${questionId}`);
           assertTrue(instanceId === null || typeof instanceId === 'string', 'instance id resolved');
-          t.kano[questionId] = { instanceId, byInstance: t.kano[questionId]?.byInstance ?? {} };
+          const cur = t.kano[questionId];
+          t.kano[questionId] = { instanceId, byInstance: cur?.byInstance ?? {}, ...(cur?.legacy && cur.instanceId === instanceId ? { legacy: true } : {}) };
         } else if (op.method === 'markVocTaken') {
           const set = new Set(t.vocTree.responseKeys);
           op.args[0].keys.forEach((k) => set.add(k));
@@ -279,7 +281,12 @@ function handOver(world, { survey, q, anonymous = false }) {
   const transfer = world.surveys[survey].kano[q.id];
   const kanoId = transfer?.instanceId && world.kano[transfer.instanceId] ? transfer.instanceId : null;
   const kanoRead = kanoId ? copy(world.kano[kanoId]) : null;
-  const own = kanoId ? kanoOwnEntries(kanoRead, transfer.byInstance[kanoId]) : { itemIds: [], respondentIds: [] };
+  const refs = transfer?.byInstance?.[kanoId];
+  const input = { question: q, responses: RESPONSES, recipients: RECIPIENTS, anonymous, respondentLabel: label };
+  const own = kanoId
+    ? (!(refs?.itemIds?.length || refs?.respondentIds?.length) && transfer.legacy && transfer.instanceId === kanoId
+      ? kanoLegacyEntries(kanoRead, input) : kanoOwnEntries(kanoRead, refs))
+    : { itemIds: [], respondentIds: [] };
   const stack = kanoStack({
     kanoId, phase: 'measure', kanoRead, question: q, responses: RESPONSES, recipients: RECIPIENTS,
     anonymous, respondentLabel: label, surveyInstanceId: survey, own,
@@ -480,14 +487,61 @@ suite('survey-builder handover — kanoOwnEntries', () => {
     assertDeepEqual(kanoOwnEntries(read, undefined), { itemIds: [], respondentIds: [] });
   });
 
-  test('an earlier hand-over without references is added to, not replaced (A9)', () => {
-    const w = worldOf({ 'kano-1': copy(OLD_KANO) }, { [S1]: { ...linked([]), kano: { qA: { instanceId: 'kano-1', byInstance: {} } } } });
+  test('an earlier hand-over without references is replaced by content, hand-made entries stay (A9)', () => {
+    const legacy = copy(OLD_KANO);
+    legacy.items.push({ id: 'lc', nodeId: null, label: 'Chat', path: '', missing: false }, { id: 'ls', nodeId: null, label: 'Status', path: '', missing: false });
+    legacy.respondents.push({ id: 'la', name: 'Anna' }, { id: 'lb', name: 'Befragte 2' });
+    legacy.answers.la = { lc: { f: 1, d: 1, w: null } };
+    legacy.answers.lb = { ls: { f: 2, d: 2, w: null } };
+    const w = worldOf({ 'kano-1': legacy }, { [S1]: { ...linked([]), kano: { qA: { instanceId: 'kano-1', byInstance: {}, legacy: true } } } });
     const { world, stack } = handOver(w, { survey: S1, q: QA });
-    assertTrue(!stack.some((op) => op.method === 'removeItem' || op.method === 'removeRespondent'), 'nothing is removed');
+    assertEqual(world.surveys[S1].kano.qA.legacy, undefined, 'the mark is cleared by the transfer');
+    assertEqual(stack.filter((op) => op.method === 'removeItem').length, 2);
+    assertEqual(stack.filter((op) => op.method === 'removeRespondent').length, 2);
     const k = world.kano['kano-1'];
-    assertDeepEqual(k.items.map((i) => i.label), [...OLD_KANO.items.map((i) => i.label), 'Chat', 'Status']);
-    assertEqual(k.respondents.length, OLD_KANO.respondents.length + 2);
-    assertDeepEqual(world.surveys[S1].kano.qA.byInstance['kano-1'].itemIds, k.items.slice(-2).map((i) => i.id));
+    assertDeepEqual(k.items.map((i) => i.label), [...OLD_KANO.items.map((i) => i.label), 'Chat', 'Status'], 'no duplicates, hand-made and other entries stay');
+    assertDeepEqual(k.respondents.map((r) => r.name), [...OLD_KANO.respondents.map((r) => r.name), 'Anna', 'Befragte 2']);
+    assertDeepEqual(world.surveys[S1].kano.qA.byInstance['kano-1'].itemIds, k.items.slice(-2).map((i) => i.id), 'the marker is written');
+    // second transfer uses the marker and ends the same
+    const again = handOver(world, { survey: S1, q: QA });
+    assertDeepEqual(canonKano(again.world.kano['kano-1']), canonKano(k));
+  });
+
+  test('two questions into one kano: the second question removes nothing of the first', () => {
+    const s1 = { kano: { qA: { instanceId: 'kano-1', byInstance: {} }, qB: { instanceId: 'kano-1', byInstance: {} } }, vocTree: { responseKeys: [] }, kanoQuestionIds: ['qA', 'qB'] };
+    let w = worldOf({ 'kano-1': copy(HAND) }, { [S1]: s1 });
+    w = handOver(w, { survey: S1, q: QA }).world;
+    const before = copy(w.kano['kano-1']);
+    const second = handOver(w, { survey: S1, q: QB });
+    assertTrue(!second.stack.some((op) => op.method === 'removeItem' || op.method === 'removeRespondent'), 'nothing removed');
+    const k = second.world.kano['kano-1'];
+    assertEqual(k.respondents.length, before.respondents.length + 2, 'qA respondents stay, qB adds its two');
+    assertDeepEqual(k.answers, { ...before.answers, ...Object.fromEntries(Object.entries(k.answers).filter(([id]) => !before.answers[id])) }, 'qA answers untouched');
+    assertDeepEqual(second.world.surveys[S1].kano.qA.byInstance['kano-1'], w.surveys[S1].kano.qA.byInstance['kano-1'], 'qA marker untouched');
+  });
+
+  test('first transfer into a kano filled by another survey: no legacy matching without the mark', () => {
+    const s2 = { kano: { qA: { instanceId: 'kano-1', byInstance: {} } }, vocTree: { responseKeys: [] }, kanoQuestionIds: ['qA', 'qB'] };
+    const s1 = { kano: { qA: { instanceId: 'kano-1', byInstance: {} } }, vocTree: { responseKeys: [] }, kanoQuestionIds: ['qA', 'qB'] };
+    let w = worldOf({ 'kano-1': copy(HAND) }, { [S1]: s1, [S2]: s2 });
+    w = handOver(w, { survey: S1, q: QA }).world;
+    const second = handOver(w, { survey: S2, q: QA });
+    assertTrue(!second.stack.some((op) => op.method === 'removeItem' || op.method === 'removeRespondent'), 'the other survey\'s entries stay');
+    assertEqual(second.world.kano['kano-1'].respondents.length, 1 + 2 + 2);
+  });
+
+  test('a legacy mark for another instance than the target is not used', () => {
+    const w = worldOf({ 'kano-1': copy(OLD_KANO) }, { [S1]: { ...linked([]), kano: { qA: { instanceId: 'kano-1', byInstance: {}, legacy: true } } } });
+    const moved = retarget(w, S1, 'qA', 'kano-2');
+    assertEqual(moved.surveys[S1].kano.qA.legacy, undefined);
+  });
+
+  test('legacy match is one-to-one in order: a label twice in kano replaces only the first, a hand-added name stays', () => {
+    const read = { items: [
+      { id: 'a', label: 'Chat' }, { id: 'b', label: 'Chat' }, { id: 'c', label: 'Mein Chat' },
+    ], respondents: [{ id: 'x', name: 'Anna' }, { id: 'y', name: 'Anna' }, { id: 'z', name: 'Hand' }] };
+    assertDeepEqual(kanoLegacyEntries(read, { question: QA, responses: RESPONSES, recipients: RECIPIENTS, anonymous: false, respondentLabel: label }),
+      { itemIds: ['a'], respondentIds: ['x'] });
   });
 
   test('a deleted question with its marker left behind: the marker stays, the own hand-over still works', () => {

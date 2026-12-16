@@ -1442,8 +1442,9 @@ select.input {
   display: flex;
   gap: 0;
   border-bottom: var(--border-width) solid var(--color-border-secondary);
-  padding: 0 var(--spacing-lg);
+  padding: 0 var(--spacing-ml);
   flex-shrink: 0;
+  overflow-x: auto; /* a longer translation scrolls instead of clipping a tab */
 
   /* The dialog panel scrolls as a whole; keep the tabs pinned at its top. */
   position: sticky;
@@ -1453,7 +1454,9 @@ select.input {
 }
 
 .settings-tab {
-  padding: var(--spacing-sm) var(--spacing-md);
+  /* Six tabs share the 520px dialog: tight padding, never wrap a label. */
+  padding: var(--spacing-sm);
+  white-space: nowrap;
   font-size: var(--font-size-sm);
   font-weight: 600;
   color: var(--color-text-tertiary);

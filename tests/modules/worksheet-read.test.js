@@ -337,7 +337,7 @@ suite('Arbeitsblatt ohne Mount: Lesen mit columns', () => {
       data.push(id === 'x' ? values : guard(values));
     }
     const state = {
-      _schema: { version: '1.0' },
+      _schema: { version: '1.1' },
       sheets: [{ id: 'sheet_1', name: 'S', columns, formulas: {}, data: { rowCount: rows, columns: data } }],
       sheetCounter: 1, activeSheetId: 'sheet_1', gridView: {},
     };
@@ -359,7 +359,7 @@ suite('Arbeitsblatt ohne Mount: Lesen mit columns', () => {
     assertDeepEqual(first.columns[0].values, [1, 2, null]);
     assertEqual(mod.calls.loadDetached, 1);
     assertEqual(sm.writes.length, 1);
-    assertEqual(sm.writes[0][1]._schema.version, '1.0');
+    assertEqual(sm.writes[0][1]._schema.version, '1.1');
     const second = svc.readSync('w1', { columns: ['a'] });
     assertDeepEqual(second.columns[0].values, [1, 2, null]);
     assertEqual(mod.calls.loadDetached, 1, 'kein zweites Laden');

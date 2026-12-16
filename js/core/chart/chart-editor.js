@@ -46,7 +46,7 @@ function captionText(label) {
  * @param {HTMLElement} lbl
  * @param {EdCaption} label
  */
-function appendCaption(lbl, label) {
+export function appendCaption(lbl, label) {
   if (!label || typeof label !== 'object' || !label.help) {
     lbl.append(captionText(label));
     return;
@@ -329,7 +329,7 @@ export function edInlineInput(label, type, value, onChange) {
  * @param {string|null} reason - null clears the mark
  * @param {string} [title] - title of the unmarked input
  */
-function setInvalid(inp, reason, title = '') {
+export function setInvalid(inp, reason, title = '') {
   inp.classList.toggle('dmike-chart-ed-input--invalid', reason !== null);
   if (reason !== null) inp.setAttribute('aria-invalid', 'true');
   else inp.removeAttribute('aria-invalid');
@@ -342,7 +342,7 @@ function setInvalid(inp, reason, title = '') {
  * @param {HTMLInputElement} inp
  * @returns {number|null}
  */
-function readNumber(inp) {
+export function readNumber(inp) {
   const n = parseNumber(inp.value);
   return n === null || Number.isFinite(n) ? n : NaN;
 }
@@ -353,7 +353,7 @@ function readNumber(inp) {
  * @param {number|null|undefined} value - anything but a finite number empties the field
  * @param {string} lang
  */
-function showNumber(inp, value, lang) {
+export function showNumber(inp, value, lang) {
   inp.value = Number.isFinite(value) ? formatNumber(value, lang, { profile: 'input' }) : '';
 }
 
@@ -363,7 +363,7 @@ function showNumber(inp, value, lang) {
  * @param {boolean} [integer]
  * @returns {HTMLInputElement}
  */
-function numberInput(integer = false) {
+export function numberInput(integer = false) {
   const inp = document.createElement('input');
   inp.type = 'text';
   inp.inputMode = integer ? 'numeric' : 'decimal';
@@ -481,8 +481,13 @@ export function paintSeriesSwatch(swatch, d) {
   }
 }
 
-/** Text colour of the current theme as an rgb() string (start colour of a text style picker). */
-function themeTextColor(themeVar = '--color-text-primary') {
+/**
+ * A colour of the current theme as an rgb() string (start colour of a text
+ * style picker, of the plot area fill).
+ * @param {string} [themeVar] - custom property, default `--color-text-primary`
+ * @returns {string}
+ */
+export function themeTextColor(themeVar = '--color-text-primary') {
   const probe = document.createElement('div');
   probe.style.color = `var(${themeVar})`;
   probe.style.display = 'none';

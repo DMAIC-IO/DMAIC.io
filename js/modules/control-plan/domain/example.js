@@ -18,6 +18,7 @@ export const CHART_PLACEHOLDER = '__chart__';
 export function exampleChartState(data, worksheetId) {
   const chart = { ...data.chart };
   if (chart.columnRef && chart.columnRef.instanceId === '__source__') chart.columnRef = { ...chart.columnRef, instanceId: worksheetId };
+  if (chart.annotationColumn && chart.annotationColumn.instanceId === '__source__') chart.annotationColumn = { ...chart.annotationColumn, instanceId: worksheetId };
   chart.exampleWorksheetId = worksheetId;
   return chart;
 }

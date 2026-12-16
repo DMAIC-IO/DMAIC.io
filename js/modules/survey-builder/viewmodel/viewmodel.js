@@ -25,7 +25,7 @@ import { findQuestion } from '../domain/conditions.js';
 import { legacyResponses } from '../domain/answers.js';
 import { worksheetColumnsFor, worksheetStrings } from '../domain/handover/worksheet.js';
 import { vocStack, openTexts } from '../domain/handover/voc.js';
-import { kanoOwnEntries, kanoStack } from '../domain/handover/kano.js';
+import { kanoOwnEntries, kanoLegacyEntries, kanoStack } from '../domain/handover/kano.js';
 import {
   KANO_FIELDS, HTML_TYPE, plain, buildFile, failure, send, resultOf, kanoQuestionIds, snapshot, titleOf,
 } from './tasks.js';
@@ -206,7 +206,21 @@ export default createModule({
             throw failure(failed, 'handOverToKano', new Error('kano read gave no items or respondents'), notifyFail);
           }
           kanoRead = value;
-          own = kanoOwnEntries(value, remembered?.byInstance[kanoId]);
+          const refs = remembered?.byInstance[kanoId];
+          // Content matching only for a transfer made before markers existed (`legacy`, set by the
+          // migration) into its own target. A marker with both arrays empty (nothing of it left) is
+          // no marker: without the mark it owns nothing, so no foreign entry is ever matched.
+          const hasMarker = Boolean(refs && (refs.itemIds.length || refs.respondentIds.length));
+          try {
+            own = hasMarker || !(remembered?.legacy && remembered.instanceId === kanoId)
+              ? kanoOwnEntries(value, refs)
+              : kanoLegacyEntries(value, {
+                question, responses, recipients: data.recipients, anonymous: data.survey.anonymous,
+                respondentLabel: (n) => labels[n - 1] ?? '',
+              });
+          } catch (err) {
+            throw failure(failed, 'handOverToKano', err, notifyFail);
+          }
         }
         let stack;
         try {

@@ -62,3 +62,20 @@ for (const [name, Type, config] of TYPES) {
     });
   });
 }
+
+suite('individual-value-plot: legend marker stroke', () => {
+  test('a stroke edit shows in the legend item, falling back like the points do', () => {
+    const m = mount(IndividualValuePlotChart, {
+      groups: [
+        { key: 'r1', name: 'A', values: [1, 2], color: '#112233', stroke: '#aa0000' },
+        { key: 'r2', name: 'B', values: [1, 2], color: '#445566' },
+        { key: 'r3', name: 'C', values: [1, 2], color: '#778899' },
+      ],
+      pointStrokes: [null, null, '#00bb00'],
+    });
+    const items = m.chart._getLegendItems();
+    assertDeepEqual(items.map((i) => i.stroke), ['#aa0000', '#445566', '#00bb00']);
+    assertDeepEqual(items.map((i) => i.color), ['#112233', '#445566', '#778899']);
+    done(m);
+  });
+});

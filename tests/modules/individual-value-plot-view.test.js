@@ -210,6 +210,15 @@ suite('individual-value-plot: Viewmodel im Browser', () => {
     assertEqual(vm.errorText, tr('errTooFew', { names: '?' }));
   });
 
+  test('Tabellenfarbe folgt dem Schlüssel der Reihe, die alte Positionsliste gilt nur ohne Eintrag', async () => {
+    const h = await mount(stored({ datasets: [{ id: 'r1', ...row(0) }, { id: 'r2', ...row(1) }] }));
+    const vm = h.vm();
+    vm.model.chart = { series: [{ key: 'r2', name: 'x', color: '#123456' }, { key: 'gone', name: 'y', color: '#654321' }], pointColors: ['#aa0000', '#bb0000'] };
+    await settle();
+    assertEqual(vm.statsRows[0].color, '#aa0000');
+    assertEqual(vm.statsRows[1].color, '#123456');
+  });
+
   test('stats ist die Ableitung des Models; Kennzahlentabelle mit Punktfarbe aus dem Editor', async () => {
     const h = await mount(stored({ datasets: [row(0), row(1)] }));
     const vm = h.vm();

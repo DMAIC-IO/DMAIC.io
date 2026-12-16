@@ -279,8 +279,14 @@ Untergruppengröße muss zum Kartentyp passen (1 bei I-MR, 2 bis 10 bei X̄-R, 2
 einem `instance.set`. Jedes Kommando nimmt genau ein Objekt. Model-Kommandos:
 `setChartType { chartTypeId }` wechselt den Kartentyp und klemmt die
 Untergruppengröße in dessen Bereich, `toggleRule { ruleId, on }` hakt eine Regel
-an oder ab, `removeAnnotation { index }` löscht die Anmerkung eines Punkts
-(ohne Anmerkung abgewiesen). Anmerkungen und eingefrorene Grenzen sind gesperrt
+an oder ab, `removeAnnotation { index, row? }` löscht die Anmerkung eines Punkts
+(ohne Anmerkung abgewiesen), `annotate { index, row?, comment?, excluded?, date?,
+user? }` setzt sie. Eine Anmerkung folgt ihrer Arbeitsblatt-Zeile: `row` ist die
+Zeilen-ID, die `read()` in `points[i].row` bzw. `signalLog[].row` meldet, und der
+bevorzugte Weg; ohne `row` wird die Zeile des Punkts `index` beim Aufruf
+ermittelt (wie im Dialog), ohne Zeilen-IDs bleibt es beim Index. Ein `row`,
+das nicht die Zeile ist, die `points[index].row` meldet (bei X̄ etwa eine
+andere Zeile derselben Untergruppe), wird abgewiesen. Anmerkungen und eingefrorene Grenzen sind gesperrt
 (`agentWrite: false`) und gehen nur über zwei Viewmodel-Kommandos, die das
 Ergebnis über das Arbeitsblatt brauchen und daher die Ansicht wechseln:
 `setAnnotation { index, comment, excluded }` (der Punkt muss existieren, `allowed:
@@ -548,7 +554,9 @@ Zeilen also keine. Ein Feld ohne benannte Spalten (Liste von Listen) hat
 zusätzlich `options.columns: [id, …]`: dann enthält `columns` nur diese Spalten
 in dieser Reihenfolge, jede mit `values` (Zellwerte ab Zeile 0, genau
 `rowCount` Einträge, fehlende als `null`), und die Massenfelder `rows` und
-`formulas` beziehen sich nur auf sie. Jedes Blatt trägt `rowCount` (fehlt der
+`formulas` beziehen sich nur auf sie. Das Massenfeld `rowIds` (nur auf
+Anfrage, `fields: ['rowIds']`) liefert je Zeile ihre stabile Kennung oder `null`,
+solange die Zeile keine trägt. Jedes Blatt trägt `rowCount` (fehlt der
 Wert im gespeicherten Stand, gilt die Länge der längsten Spalte). `columns`,
 das kein Array aus Texten ist, wirft `columns must be an array of column ids`;
 eine unbekannte Id wirft `unknown_column: <id>`. Ohne eingehängtes

@@ -44,9 +44,9 @@ function saved1(over = {}) {
 const clone = (json) => JSON.parse(JSON.stringify(json));
 
 suite('worksheet: Model', () => {
-  test('Version 1.0, Inhaltsfelder sind für Agenten nicht beschreibbar', () => {
+  test('Version 1.1, Inhaltsfelder sind für Agenten nicht beschreibbar', () => {
     const { fields, view, version } = WorksheetModel.schema;
-    assertEqual(version, '1.0');
+    assertEqual(version, '1.1');
     assertEqual(fields.sheets.agentWrite, false);
     assertEqual(fields.sheetCounter.agentWrite, false);
     assertDeepEqual(Object.keys(view).sort(), ['activeSheetId', 'gridView']);

@@ -6,13 +6,13 @@
  * - `readWorksheetModel(model, options)` über das Model (eingehängt
  *   `vm.read`, ohne Mount `readDetached`; Haken `read` in `createModule`),
  * - `readWorksheetStored(saved, options)` über einen gespeicherten Stand der
- *   Version 1.0, ohne ein Model zu bauen (Haken `readStored`, `core/instances.js`).
+ *   aktuellen Version (1.1), ohne ein Model zu bauen (Haken `readStored`, `core/instances.js`).
  * Beide teilen den Abzug `worksheetSheetsSnapshot`: Model und Stand haben
- * `{ id, name, columns, formulas, data: { rowCount, columns } }`, das Model
+ * `{ id, name, columns, formulas, data: { rowCount, columns, rowIds? } }`, das Model
  * mit `TableData`, der Stand in schlichter Form.
  *
- * Kosten: Spaltenwerte nur für `options.columns` (je eine Kopie), Zeilen und
- * Formel-Einträge nur auf Nachfrage (`fields`). Die übrigen Spalten werden
+ * Kosten: Spaltenwerte nur für `options.columns` (je eine Kopie), Zeilen,
+ * Zeilen-ids und Formel-Einträge nur auf Nachfrage (`fields`). Die übrigen Spalten werden
  * nicht angefasst.
  *
  * Rein: kein DOM, kein i18n.
@@ -115,7 +115,7 @@ export function selectColumns(heads, wanted) {
  * (beide als Liste nur auf Nachfrage über `fields`, sonst ein leeres Array
  * der richtigen Länge), `rowsColumns`, `formulasColumns`.
  *
- * @param {Array<{ id: string, name: string, columns: any[], formulas: Record<string, Record<string, string>>, data: { rowCount: number, columns: any[][] } }>} sheets
+ * @param {Array<{ id: string, name: string, columns: any[], formulas: Record<string, Record<string, string>>, data: { rowCount: number, columns: any[][], rowIds?: string[]|null } }>} sheets
  * @param {{ sheetId?: string, fields?: string[], columns?: string[] }} [options]
  * @returns {object}
  * @throws {Error} unbekannte Blatt-id (wie heute), `unknown_column: <id>`,
@@ -146,6 +146,15 @@ export function worksheetSheetsSnapshot(sheets, options) {
     rows = new Array(rowCount);
   }
 
+  // Row ids only on request: one per row, `null` for rows without an id.
+  let rowIds;
+  if (options?.fields?.includes('rowIds')) {
+    const stored = shown?.data.rowIds;
+    rowIds = Array.isArray(stored) && stored.length === rowCount ? stored.slice() : new Array(rowCount).fill(null);
+  } else {
+    rowIds = new Array(rowCount);
+  }
+
   // Welche Zellen GERECHNET sind (dünn besetzt: Spalten-id → Zeile → Formel).
   const byColumn = shown?.formulas ?? {};
   let formulas;
@@ -171,6 +180,7 @@ export function worksheetSheetsSnapshot(sheets, options) {
     rowCount,
     columns,
     rows,
+    rowIds,
     formulas,
     // Schwesterfelder der Umfangs-Deskriptoren (siehe `agent-read.js`).
     rowsColumns: heads,
@@ -193,6 +203,7 @@ export const READ_FIELDS = Object.freeze({
     help: '', bulk: false, derived: true,
   },
   rows: { type: 'any[][]', help: '', bulk: true, bulkKind: 'table', derived: true },
+  rowIds: { type: 'Array<string|null>', help: '', bulk: true, bulkKind: 'table', columns: ['id'], derived: true },
   formulas: { type: 'Array<{ columnId: string, row: number, formula: string }>', help: '', bulk: true, bulkKind: 'table', derived: true },
 });
 

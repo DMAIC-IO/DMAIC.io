@@ -51,6 +51,18 @@ export const AXIS_FORMAT = object({
   yExp: number({ ...opt, nullable: true, integer: true, min: -15, max: 15 }),
 }, { ...ed, nullable: true });
 
+/**
+ * Fill of the plot area (inside the axes): one solid colour or a gradient. Both parts are kept when
+ * the mode switches. `pos` per anchor (0…1 for 'area') is checked in the editor and healed in
+ * rendering: one field cannot see `anchor`. Stop limits mirror PLOT_FILL_MIN_STOPS/MAX_STOPS
+ * in core/chart/plot-fill.js (not imported: this file only imports core/model.js).
+ */
+export const PLOT_FILL = object({
+  mode: oneOf(['solid', 'gradient']), color: text(opt),
+  anchor: oneOf(['area', 'x', 'y'], opt), angle: number({ ...opt, integer: true, min: 0, max: 359 }),
+  stops: list(object({ pos: number(), color: text() }), { ...opt, minCount: 2, maxCount: 10 }),
+}, { ...ed, nullable: true });
+
 /** Schlüssel aller Typen (ChartBase). */
 export const BASE = Object.freeze({
   title: text(ed), showTitle: boolean(ed), xLabel: text(ed), yLabel: text(ed),
@@ -61,7 +73,7 @@ export const BASE = Object.freeze({
   xLabelSize: number({ ...ed, min: 6, max: 48 }), yLabelSize: number({ ...ed, min: 6, max: 48 }),
   xLabelColor: text(ed), yLabelColor: text(ed),
   tickSize: number({ ...ed, min: 6, max: 48 }), tickColor: text(ed), legendSize: number({ ...ed, min: 6, max: 48 }),
-  showXTicks: boolean(ed), showYTicks: boolean(ed), showXGrid: boolean(ed), showYGrid: boolean(ed), bgColor: text({ ...ed, nullable: true }),
+  showXTicks: boolean(ed), showYTicks: boolean(ed), showXGrid: boolean(ed), showYGrid: boolean(ed), bgColor: text({ ...ed, nullable: true }), plotFill: PLOT_FILL,
   // Frame around the whole chart; without frameColor the theme colour applies.
   frameStyle: oneOf(['none', 'solid', 'dash', 'dot', 'longdash'], ed), frameColor: text(ed), frameWidth: number({ ...ed, min: 0.5, max: 10 }),
   refLines: list(REF_LINE, ed), refAreas: list(REF_AREA, ed),

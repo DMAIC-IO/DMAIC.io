@@ -91,7 +91,7 @@ suite('control-chart: Migration 1.0→1.1 — Annotationen je Untergruppengröß
       const m = load(json);
       assertDeepEqual(plain(m.subgroupAnnotations), { 5: withMeta(ANN) });
       assertDeepEqual(plain(m.annotations), {});
-      assertEqual(m.toJSON()._schema.version, '1.3');
+      assertEqual(m.toJSON()._schema.version, '1.4');
     }
   });
 
@@ -137,7 +137,7 @@ suite('control-chart: migration 1.2→1.3 — annotations carry date and user', 
     assertDeepEqual(plain(m.subgroupAnnotations), { 5: { 3: full } });
     assertDeepEqual(plain(m.columnAnnotations[0].annotations), { 1: full });
     assertDeepEqual(plain(m.columnAnnotations[0].subgroupAnnotations), { 5: { 2: full } });
-    assertEqual(m.toJSON()._schema.version, '1.3');
+    assertEqual(m.toJSON()._schema.version, '1.4');
   });
 
   test('non-string date and user become text', () => {

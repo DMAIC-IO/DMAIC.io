@@ -122,15 +122,13 @@ suite('control-chart: Model — Schema und Vorgaben', () => {
     }
   });
 
-  test('Anmerkungen: Map mit Zahlschlüssel ab 0, Wert { comment, excluded }', () => {
+  test('Anmerkungen: Map mit Textschlüssel (Position oder Zeilen-id), Wert { comment, excluded, date, user }', () => {
     const a = State.schema.fields.annotations;
     assertEqual(a.kind, 'map');
-    assertEqual(a.key.kind, 'number');
-    assertEqual(a.key.integer, true);
-    assertEqual(a.key.min, 0);
+    assertEqual(a.key.kind, 'text');
     assertDeepEqual(Object.keys(a.value.shape), ['comment', 'excluded', 'date', 'user']);
     const s = State.schema.fields.subgroupAnnotations;
-    assertDeepEqual([s.kind, s.key.min, s.value.kind, s.value.key.min], ['map', 2, 'map', 0], 'je Untergruppengröße ab 2');
+    assertDeepEqual([s.kind, s.key.min, s.value.kind, s.value.key.kind], ['map', 2, 'map', 'text'], 'je Untergruppengröße ab 2');
   });
 
   test('every annotation entry shape has exactly the keys of annotationEntry()', () => {
@@ -383,7 +381,7 @@ suite('control-chart: Model — Kommandos', () => {
     m.annotate({ index: 999, comment: 'ghost' });
     const log = derived(m, ['signalLog'], LEGACY_SRC).signalLog;
     assertDeepEqual(log.map((e) => e.index), [20, 21, 24, 25, 26, 28]);
-    assertDeepEqual(plain(log[0]), { index: 20, rules: [1], comment: 'Werkzeugwechsel', date: '2026-12-14', user: 'Anna', excluded: true, acknowledged: true });
+    assertDeepEqual(plain(log[0]), { index: 20, rules: [1], comment: 'Werkzeugwechsel', date: '2026-12-14', user: 'Anna', excluded: true, acknowledged: true, row: null });
     assertEqual(log[1].acknowledged, false);
     assertEqual(log.some((e) => e.index === 999), false);
     assertDeepEqual(derived(make({}), ['signalLog']).signalLog, []);
@@ -458,7 +456,7 @@ suite('control-chart: Model — Ableitungen', () => {
   test('points: eine Zeile je Punkt der ersten Teilkarte (bulk)', () => {
     const d = derived(load(LEGACY), ['result', 'points'], LEGACY_SRC);
     assertEqual(d.points.length, d.result.n);
-    assertDeepEqual(Object.keys(d.points[0]).sort(), ['i', 'iCl', 'iLcl', 'iUcl', 'mr', 'mrCl', 'mrLcl', 'mrUcl', 'signal'].sort());
+    assertDeepEqual(Object.keys(d.points[0]).sort(), ['i', 'iCl', 'iLcl', 'iUcl', 'mr', 'mrCl', 'mrLcl', 'mrUcl', 'row', 'signal'].sort());
     assertEqual(d.points[0].mr, null);
     assertEqual(d.points[20].signal, true);
     const x = derived(load(LEGACY_XBAR), ['points'], LEGACY_SRC).points;

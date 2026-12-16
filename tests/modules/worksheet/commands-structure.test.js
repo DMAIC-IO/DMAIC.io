@@ -56,6 +56,19 @@ function canon(v) {
 }
 
 /**
+ * The state after undo, without the row ids the command assigned: assigning
+ * ids is not undone (they are invisible), cells and order are.
+ * @param {string} now JSON after undo @param {string} before JSON before the command
+ * @returns {string}
+ */
+function withoutAssignedRowIds(now, before) {
+  const was = JSON.parse(before);
+  const state = JSON.parse(now);
+  state.sheets.forEach((s, i) => { if (s.data && !Object.hasOwn(was.sheets[i]?.data ?? {}, 'rowIds')) delete s.data.rowIds; });
+  return canon(state);
+}
+
+/**
  * Kommando, dann Rückgängig (Umkehrungen rückwärts), dann Wiederholen.
  * @param {ReturnType<typeof setup>} w @param {object} cmd @returns {any}
  */
@@ -67,7 +80,7 @@ function roundTrip(w, cmd) {
   const undo = w.seen.inverses;
   assert(Array.isArray(undo) && undo.length > 0, `${cmd.type}: keine Umkehrung gesammelt`);
   const redo = collectInverses(w.m, () => { for (const c of [...undo].reverse()) w.m.execute(c); });
-  assertEqual(w.json(), before, `${cmd.type}: Rückgängig ergibt den Ausgangsstand`);
+  assertEqual(withoutAssignedRowIds(w.json(), before), before, `${cmd.type}: Rückgängig ergibt den Ausgangsstand`);
   collectInverses(w.m, () => { for (const c of [...redo].reverse()) w.m.execute(c); });
   assertEqual(w.json(), after, `${cmd.type}: Wiederholen ergibt den Stand danach`);
   return result;

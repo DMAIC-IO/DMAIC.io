@@ -15,6 +15,7 @@ import {
 } from '../../core/shortcut-registry.js';
 import { CYCLES } from '../../core/cycles/cycles.js';
 import { agentSettingsData } from './settings-agent.js';
+import { storageSettingsData } from './settings-storage.js';
 // The first entry of each list is the model's fallback for a missing or unknown value.
 import { METHODS as FMEA_METHODS, FMEA_TYPES } from '../../modules/fmea/domain/rating.js';
 
@@ -246,10 +247,14 @@ export default createPage({
         { id: 'charts',     labelKey: 'tabCharts' },
         { id: 'statistics', labelKey: 'tabStatistics' },
         { id: 'shortcuts',  labelKey: 'tabShortcuts' },
+        { id: 'storage',    labelKey: 'tabStorage' },
         { id: 'devtools',   labelKey: 'tabDevtools' },
       ].map(x => ({ id: x.id, label: t(x.labelKey) })),
       activeTab: 'appearance',
-      selectTab(id) { this.activeTab = id; },
+      selectTab(id) {
+        this.activeTab = id;
+        if (id === 'storage') this.storageRefresh();
+      },
       isTab(id) { return this.activeTab === id; },
       tabClass(id) {
         return id === this.activeTab
@@ -301,6 +306,9 @@ export default createPage({
         stateManager, i18n, eventBus,
         notify: (msg, kind) => context.notify?.(msg, kind),
       }),
+
+      // ── data of older versions (storage tab) ──────────────
+      ...storageSettingsData({ i18n, notify: (msg, kind) => context.notify?.(msg, kind) }),
 
       // ── glossary inline links ─────────────────────────────
       glossaryInline: stateManager.get('settings.glossary.inlineLinksEnabled') !== false,

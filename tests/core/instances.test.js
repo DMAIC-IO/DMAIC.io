@@ -233,6 +233,15 @@ suite('instances.write', () => {
     noRemote(bus);
   });
 
+  test('fn gets the reader of foreign instances next to the model, mounted and detached', async () => {
+    const vm = { model: Doc.fromJSON({ n: 4 }) };
+    const { svc, source } = setup({ states: { d1: { n: 1 }, d2: { n: 1 } }, live: new Map([['d2', vm]]) });
+    const detached = await svc.write('d1', (m, src) => src);
+    const mounted = await svc.write('d2', (m, src) => src);
+    assertTrue(detached.result === source, 'detached: the reader from createSource');
+    assertTrue(mounted.result === source, 'mounted: the reader from createSource');
+  });
+
   test('ohne Mount: zwischen Laden und Speichern kommt kein Mount dazwischen', async () => {
     const live = new Map();
     let liveAtWrite = null;

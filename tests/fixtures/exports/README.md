@@ -55,6 +55,7 @@ Aktueller Stand:
 | v2.7.0_single_project.json      | 1        | 11              |
 | v2.8.0_single_project.json      | 1        | 11              |
 | v2.9.0_single_project.json      | 1        | 11              |
+| v2.10.0_single_project.json     | 1        | 11              |
 | v2.0.0_schema_project.json      | 1        | 77              |
 | v2.3.0_schema_project.json      | 1        | 77              |
 | v2.4.0_schema_project.json      | 1        | 77              |
@@ -64,6 +65,7 @@ Aktueller Stand:
 | v2.7.0_schema_project.json      | 1        | 77              |
 | v2.8.0_schema_project.json      | 1        | 78              |
 | v2.9.0_schema_project.json      | 1        | 78              |
+| v2.10.0_schema_project.json     | 1        | 78              |
 
 Die v0.3-Fixtures decken zusammen **alle produktiven Module** aus
 `js/modules/manifest.js` mindestens einmal ab. Wenn ein neues Modul hinzukommt,
@@ -279,6 +281,12 @@ speichert Reihen-Einstellungen nach festem Schlüssel; die Diagramm-Module
 heben dafür ihre Schemaversion an und ältere Zustände beim Öffnen selbst
 (`domain/migrations.js`). Deshalb gibt es keinen Migrationsschritt `2.8→2.9`.
 
+Die v2.10.0-Fixture ist die v2.9.0-Fixture mit auf 2.10.0 gesetzten
+Versionsfeldern. 2.10 gibt dem Arbeitsblatt stabile Zeilen-`rowIds` (Schema 1.1)
+und verankert Regelkarten-Anmerkungen an der Arbeitsblatt-Zeile (`control-chart`
+1.4); beide Module heben ältere Zustände beim Öffnen selbst an
+(`domain/migrations.js`). Deshalb gibt es keinen Migrationsschritt `2.9→2.10`.
+
 ## v2-Form mit `_schema` (erzeugt)
 
 Die Dateien `v2.x.0_single_project.json` oben sind Kopien der v1.9-Fixture mit
@@ -309,12 +317,13 @@ dem ersten Release, das sie schrieb:
 | v2.7.0_schema_project.json | `resampling` 1.1                                                           | 2.7.1           |
 | v2.8.0_schema_project.json | `control-plan` neu (78 Module), `control-chart` 1.3, `attribute-control-chart` 1.1 (Anmerkungen mit Datum und Benutzer) | —   |
 | v2.9.0_schema_project.json | optionale Zeilen-`id` in `datasets`: `bar`, `boxplot`, `heatmap`, `individual-value-plot`, `mosaic`, `pareto`, `pie-chart`, `probability-plot` 1.1, `contour-plot`, `xy-plot` 1.2, `histogram` 2.1 | —   |
+| v2.10.0_schema_project.json | `worksheet` 1.1 (`rowIds`), `control-chart` 1.4 (Anmerkungen nach Zeile); `survey-builder` `transfers.kano[q].legacy` ohne Versionssprung | — |
 
 `tests/core/golden-schema-exports.test.js` liest jede Datei über
 `readImportFile` und stellt jede Instanz wie `createModule` wieder her
 (`setModelName`, `loadModel`): ohne Reparatur, und Wort für Wort — gleiche
 `_schema.version` ergibt den gespeicherten Zustand (plus Vorgabe der ohne
 Versionssprung ergänzten Felder), eine ältere den Zustand, den das aktuelle
-Release für dieselbe Eingabe schreibt (`v2.9.0_schema_project.json`). Der
+Release für dieselbe Eingabe schreibt (`v2.10.0_schema_project.json`). Der
 Vorgabezustand des Worksheets enthält per `uid()` erzeugte Spalten-ids; ein
 neuer Lauf des Generators ändert sie, die Form nicht.

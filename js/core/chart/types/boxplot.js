@@ -190,12 +190,12 @@ export default class BoxplotChart extends ChartBase {
       if (!stats) continue;
 
       const color = resolveColor(
-        (cfg.boxColors && cfg.boxColors[origIdx]) || chartColors[origIdx % chartColors.length] || 'var(--color-chart-1)'
+        g.color || (cfg.boxColors && cfg.boxColors[origIdx]) || chartColors[origIdx % chartColors.length] || 'var(--color-chart-1)'
       );
       const boxStroke = resolveColor(
-        (cfg.boxStrokes && cfg.boxStrokes[origIdx]) || color
+        g.stroke || (cfg.boxStrokes && cfg.boxStrokes[origIdx]) || color
       );
-      const boxSW = (cfg.boxStrokeWidths && cfg.boxStrokeWidths[origIdx]) ?? 1.5;
+      const boxSW = g.strokeWidth ?? (cfg.boxStrokeWidths && cfg.boxStrokeWidths[origIdx]) ?? 1.5;
 
       const groupCentre = groupScale(i);
       const slotSpan = Math.abs(groupScale(0) - groupScale(1));
@@ -366,7 +366,7 @@ export default class BoxplotChart extends ChartBase {
       .filter(({ g }) => g.visible !== false)
       .map(({ g, i }) => ({
         type: 'rect',
-        color: (this.config.boxColors && this.config.boxColors[i]) || chartColors[i % chartColors.length],
+        color: g.color || (this.config.boxColors && this.config.boxColors[i]) || chartColors[i % chartColors.length],
         label: g.name || `Group ${i + 1}`,
         // A stable group key (row id, `rowId|level` or a role) keeps legend place and eye.
         ...(g.key != null && { key: `s:${g.key}` }),
@@ -403,7 +403,7 @@ export default class BoxplotChart extends ChartBase {
     const py = isVertical ? this._yScale(stats.median) : this._yScale(idx);
     const chartColors = getChartColors();
     const color = resolveColor(
-      (this.config.boxColors && this.config.boxColors[origIdx]) || chartColors[origIdx % chartColors.length] || 'var(--color-chart-1)'
+      g.color || (this.config.boxColors && this.config.boxColors[origIdx]) || chartColors[origIdx % chartColors.length] || 'var(--color-chart-1)'
     );
 
     const t = (key) => {
@@ -446,14 +446,16 @@ export default class BoxplotChart extends ChartBase {
       index: i,
       getName: () => g.name || `Group ${i + 1}`,
       setName: (v) => { g.name = v; },
-      getColor: () => (cfg.boxColors && cfg.boxColors[i]) || chartColors[i % chartColors.length],
-      setColor: (c) => { if (!cfg.boxColors) cfg.boxColors = []; cfg.boxColors[i] = c; },
+      // Colour, stroke and stroke width live on the group (stored under its series key); the
+      // positional lists are only read, as a fallback for projects saved before.
+      getColor: () => g.color || (cfg.boxColors && cfg.boxColors[i]) || chartColors[i % chartColors.length],
+      setColor: (c) => { g.color = c; },
       isVisible: () => g.visible !== false,
       setVisible: (v) => { g.visible = v; },
-      getStroke: () => (cfg.boxStrokes && cfg.boxStrokes[i]) || 'var(--color-text-primary)',
-      setStroke: (c) => { if (!cfg.boxStrokes) cfg.boxStrokes = []; cfg.boxStrokes[i] = c; },
-      getStrokeWidth: () => (cfg.boxStrokeWidths && cfg.boxStrokeWidths[i]) ?? 1.5,
-      setStrokeWidth: (v) => { if (!cfg.boxStrokeWidths) cfg.boxStrokeWidths = []; cfg.boxStrokeWidths[i] = v; },
+      getStroke: () => g.stroke || (cfg.boxStrokes && cfg.boxStrokes[i]) || 'var(--color-text-primary)',
+      setStroke: (c) => { g.stroke = c; },
+      getStrokeWidth: () => g.strokeWidth ?? (cfg.boxStrokeWidths && cfg.boxStrokeWidths[i]) ?? 1.5,
+      setStrokeWidth: (v) => { g.strokeWidth = v; },
     }));
   }
 

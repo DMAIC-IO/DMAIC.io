@@ -9,6 +9,7 @@ import { createModule } from '../../../core/template-module.js';
 import { CHART_COLORS } from '../../../core/chart/chart-colors.js';
 import { sourceColumns } from '../../../core/source-columns.js';
 import { nameList } from '../../../core/name-list.js';
+import { storedRow } from '../../../core/chart-edits.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { buildGroups, drawn } from '../domain/groups.js';
@@ -48,9 +49,11 @@ export default createModule({
       },
       /** Zeilen der Kennzahlentabelle: die Ableitung `stats` mit der Punktfarbe der Gruppe. */
       get statsRows() {
-        const colors = this.model.chart?.pointColors ?? [];
+        const edits = this.model.chart;
         const places = this.hasSeries ? this.groups.flatMap((/** @type {any} */ g, /** @type {number} */ i) => (g.visible === false ? [] : [i])) : [];
-        return (this.stats ?? []).map((r, n) => ({ ...r, color: colors[places[n]] || CHART_COLORS[places[n] % CHART_COLORS.length] }));
+        // Colour of the series: its stored row (by key, else name), else the position list of older projects, else the palette.
+        const colorAt = (/** @type {number} */ i) => storedRow(edits, this.groups[i])?.color || edits?.pointColors?.[i] || CHART_COLORS[i % CHART_COLORS.length];
+        return (this.stats ?? []).map((r, n) => ({ ...r, color: colorAt(places[n]) }));
       },
       /** Schlüssel der Editor-Einstellungen in den alten `chartEdits`. */
       get legacyEditKey() { return 'individual-value-plot'; },

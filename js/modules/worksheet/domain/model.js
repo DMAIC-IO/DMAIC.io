@@ -8,6 +8,8 @@
  * Gespeichert: `{ _schema, sheets, sheetCounter, activeSheetId, gridView }`.
  * - `sheets[].columns[i]` gehört zu `sheets[].data.columns[i]`.
  * - `sheets[].formulas`: Spalten-Id → `{ "<Zeile>": "=…" }` (Zeile 0-basiert).
+ * - `sheets[].data.rowIds`: one id per row (`uid()`), or absent in old states
+ *   until the first command that changes the row set or order assigns them.
  * - `gridView`: Ansicht je Blatt-Id (Spaltenbreiten, Auswahl), kein Inhalt.
  *
  * Inhaltsfelder tragen `agentWrite: false`: geschrieben wird über Kommandos
@@ -19,7 +21,7 @@ import {
 } from '../../../core/model.js';
 import { uid } from '../../../core/uid.js';
 import { inferRole } from '../../../core/datagrid/datagrid-roles.js';
-import { from0 } from './migrations.js';
+import { from0, from10 } from './migrations.js';
 import { fitsType } from './columns.js';
 import { SHEET_SHAPE, GRID_VIEW_SHAPE, FALLBACK_SHEET_NAME, newSheetState } from './sheet.js';
 import { cellCommands } from './commands-cells.js';
@@ -92,8 +94,8 @@ function freshSheetId(taken) {
 
 /** Persisted state of the worksheet: several sheets, each with column headers, sparse formulas and the column-wise table `data`. */
 export class WorksheetModel extends defineModel({
-  version: '1.0',
-  migrations: { '0→1.0': from0 },
+  version: '1.1',
+  migrations: { '0→1.0': from0, '1.0→1.1': from10 },
   fields: {
     sheets: list(object(SHEET_SHAPE), {
       agentWrite: false,

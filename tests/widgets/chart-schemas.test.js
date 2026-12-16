@@ -83,7 +83,7 @@ suite('Diagramm-Widgets: Schemas', () => {
     assertDeepEqual(defaultOf(e), {});
     assertDeepEqual(histogramChart.editable.base, ['title', 'showTitle', 'xLabel', 'yLabel', 'showXLabel', 'showYLabel', 'showLegend',
       'titleSize', 'titleColor', 'labelSize', 'xLabelSize', 'yLabelSize', 'xLabelColor', 'yLabelColor',
-      'tickSize', 'tickColor', 'legendSize', 'showXTicks', 'showYTicks', 'showXGrid', 'showYGrid', 'bgColor', 'frameStyle', 'frameColor', 'frameWidth', 'refLines', 'refAreas',
+      'tickSize', 'tickColor', 'legendSize', 'showXTicks', 'showYTicks', 'showXGrid', 'showYGrid', 'bgColor', 'plotFill', 'frameStyle', 'frameColor', 'frameWidth', 'refLines', 'refAreas',
       'axisRange', 'axisFormat', 'chartWidth', 'chartHeight', 'sizeExportOnly', 'legendOrder', 'legendHidden',
       'binMethod', 'binCount', 'showNormalCurve', 'pareto', 'boxplotStrip', 'barGap', 'barColor', 'barBorderColor', 'normalCurveColor']);
     assertDeepEqual(histogramChart.editable.base, Histogram.editorKeys);
@@ -281,7 +281,9 @@ suite('Diagramm-Widgets: Schemas', () => {
     assertDeepEqual(individualValuePlotChart.editable.base, IndividualValuePlot.editorKeys);
     assertDeepEqual(heatmapChart.editable.base, Heatmap.editorKeys);
     assertDeepEqual(heatmapChart.editable.series, []);
-    for (const w of [boxplotChart, individualValuePlotChart]) assertDeepEqual([w.editable.items, [...w.editable.series]], ['groups', ['visible']]);
+    // Colour and stroke are stored per series (by key); the positional lists stay readable for old projects.
+    assertDeepEqual([boxplotChart.editable.items, [...boxplotChart.editable.series]], ['groups', ['color', 'stroke', 'strokeWidth', 'visible']]);
+    assertDeepEqual([individualValuePlotChart.editable.items, [...individualValuePlotChart.editable.series]], ['groups', ['color', 'stroke', 'visible']]);
   });
   test('Torte: bearbeitbar ist genau PieChart.editorKeys, keine Achsenschlüssel', () => {
     assertEqual(pieChart.chartType, 'pie');

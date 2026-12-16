@@ -468,13 +468,13 @@ suite('Diagramm-Widgets (chart-mount)', () => {
     second.root.remove();
   });
 
-  test('Boxplot und Einzelwertdiagramm: Gruppenfarben werden zur Farbliste', async () => {
+  test('Boxplot und Einzelwertdiagramm: Gruppenfarben bleiben an der Gruppe', async () => {
     const groups = [{ name: 'A', values: [1, 2], color: 'var(--color-chart-1)' }, { name: 'B', values: [3, 4], color: 'var(--color-chart-2)' }];
-    for (const [name, type, key] of [['boxplot-chart', 'boxplot', 'boxColors'], ['individual-value-plot-chart', 'individual-value-plot', 'pointColors']]) {
+    for (const [name, type] of [['boxplot-chart', 'boxplot'], ['individual-value-plot-chart', 'individual-value-plot']]) {
       const cm = fakeManager();
       const { root } = await host(`<div x-widget="${name}" x-widget-config="cfg"></div>`, { cm, extra: { cfg: { groups } } });
       assertEqual(cm.log.created[0].type, type);
-      assertDeepEqual(cm.log.created[0].config[key], ['var(--color-chart-1)', 'var(--color-chart-2)']);
+      assertDeepEqual(cm.log.created[0].config.groups.map((g) => g.color), ['var(--color-chart-1)', 'var(--color-chart-2)']);
       root.remove();
     }
   });
@@ -498,7 +498,7 @@ suite('Diagramm-Widgets (chart-mount)', () => {
     chart._getSeriesDescriptors()[1].setColor('#123456');
     chart.config.onEditorChange(chart);
     await flush();
-    assertDeepEqual(JSON.parse(JSON.stringify(data.model.chart)), { pointSymbol: 'square', pointSize: 9, pointColors: [null, '#123456'] });
+    assertDeepEqual(JSON.parse(JSON.stringify(data.model.chart)), { pointSymbol: 'square', pointSize: 9, series: [{ name: 'B', color: '#123456' }] });
     root.remove();
   });
 
@@ -525,7 +525,7 @@ suite('Diagramm-Widgets (chart-mount)', () => {
     chart._getSeriesDescriptors()[1].setColor('#123456');
     chart.config.onEditorChange(chart);
     await flush();
-    assertDeepEqual(JSON.parse(JSON.stringify(data.model.chart)), { boxColors: [null, '#123456'] });
+    assertDeepEqual(JSON.parse(JSON.stringify(data.model.chart)), { series: [{ name: 'B', color: '#123456' }] });
     root.remove();
   });
 
@@ -558,6 +558,80 @@ suite('Diagramm-Widgets (chart-mount)', () => {
       cm, Model: BoxDoc, model: { chart: { boxColors: ['#abcdef', null] } }, extra: { cfg },
     });
     assertDeepEqual(cm.log.created[0].config.boxColors, ['#abcdef', null]);
+    root.remove();
+  });
+
+  test('Boxplot und Einzelwertdiagramm: Farbe nach Schlüssel bleibt bei der Reihe, wenn eine frühere gelöscht wird', async () => {
+    for (const [name, Doc] of [['boxplot-chart', BoxDoc], ['individual-value-plot-chart', IvpDoc]]) {
+      const cm = fakeManager();
+      const cfg = { groups: [{ key: 'r2', name: 'B', values: [3, 4] }, { key: 'r3', name: 'C', values: [5, 6] }] };
+      const { root } = await host(`<div x-widget="${name}" x-widget-config="cfg" x-widget-value="model.chart"></div>`, {
+        cm, Model: Doc, model: { chart: { series: [{ key: 'r2', name: 'B', color: '#123456' }, { key: 'r1', name: 'A', color: '#aa0000' }] } }, extra: { cfg },
+      });
+      assertDeepEqual(cm.log.created[0].config.groups.map((g) => g.color), ['#123456', undefined], name);
+      root.remove();
+    }
+  });
+
+  test('Boxplot: Reihe ohne Eintrag liest die alte Positionsliste, eine Gruppenfarbe geht vor', async () => {
+    const charts = [];
+    const cm = {
+      create(el, type, config) { const c = new Boxplot(el, config, { i18n, language: 'de', theme: 'light' }); charts.push(c); return Promise.resolve(c); },
+      update(chart, patch) { Object.assign(chart.config, patch); },
+      destroy(chart) { chart.destroy?.(); },
+    };
+    const cfg = { groups: [{ key: 'r1', name: 'A', values: [1, 2, 3] }, { key: 'r2', name: 'B', values: [2, 4] }] };
+    const { root, data } = await host('<div x-widget="boxplot-chart" x-widget-config="cfg" x-widget-value="model.chart"></div>', {
+      cm, Model: BoxDoc, model: { chart: { boxColors: ['#abcdef', '#fedcba'], series: [{ key: 'r2', name: 'B', color: '#123456' }] } }, extra: { cfg },
+    });
+    const d = charts[0]._getSeriesDescriptors();
+    assertEqual(d[0].getColor(), '#abcdef');
+    assertEqual(d[1].getColor(), '#123456');
+    // Opening wrote nothing; an edit of a stroke only adds the key row's stroke.
+    assertDeepEqual(JSON.parse(JSON.stringify(data.model.chart.boxColors)), ['#abcdef', '#fedcba']);
+    d[0].setStroke('#000001');
+    d[0].setStrokeWidth(3);
+    charts[0].config.onEditorChange(charts[0]);
+    await flush();
+    assertDeepEqual(JSON.parse(JSON.stringify(data.model.chart.series)), [{ key: 'r2', name: 'B', color: '#123456' }, { key: 'r1', name: 'A', stroke: '#000001', strokeWidth: 3 }]);
+    root.remove();
+  });
+
+  test('Einzelwertdiagramm: Reihe ohne Eintrag liest die alte Positionsliste, eine Gruppenfarbe geht vor', async () => {
+    const charts = [];
+    const cm = {
+      create(el, type, config) { const c = new IndividualValuePlot(el, config, { i18n, language: 'de', theme: 'light' }); charts.push(c); return Promise.resolve(c); },
+      update(chart, patch) { Object.assign(chart.config, patch); },
+      destroy(chart) { chart.destroy?.(); },
+    };
+    const cfg = { groups: [{ key: 'r1', name: 'A', values: [1, 2, 3] }, { key: 'r2', name: 'B', values: [2, 4] }] };
+    const { root, data } = await host('<div x-widget="individual-value-plot-chart" x-widget-config="cfg" x-widget-value="model.chart"></div>', {
+      cm, Model: IvpDoc, model: { chart: { pointColors: ['#abcdef', '#fedcba'], pointStrokes: ['#111111', '#222222'], series: [{ key: 'r2', name: 'B', color: '#123456' }] } }, extra: { cfg },
+    });
+    const d = charts[0]._getSeriesDescriptors();
+    assertEqual(d[0].getColor(), '#abcdef');
+    assertEqual(d[0].getStroke(), '#111111');
+    assertEqual(d[1].getColor(), '#123456');
+    // Opening wrote nothing to the old lists.
+    assertDeepEqual(JSON.parse(JSON.stringify(data.model.chart.pointColors)), ['#abcdef', '#fedcba']);
+    root.remove();
+  });
+
+  test('Einzelwertdiagramm: eine Reihenfarbe geht vor pointColors des Moduls', async () => {
+    const charts = [];
+    const cm = {
+      create(el, type, config) { const c = new IndividualValuePlot(el, config, { i18n, language: 'de', theme: 'light' }); charts.push(c); return Promise.resolve(c); },
+      update(chart, patch) { Object.assign(chart.config, patch); },
+      destroy(chart) { chart.destroy?.(); },
+    };
+    // A module (outlier-test) passes its own pointColors in the chart config.
+    const cfg = { pointColors: ['var(--color-accent)', 'var(--color-error)'], groups: [{ key: 'r1', name: 'A', values: [1, 2, 3] }, { key: 'r2', name: 'B', values: [2, 4] }] };
+    const { root } = await host('<div x-widget="individual-value-plot-chart" x-widget-config="cfg" x-widget-value="model.chart"></div>', {
+      cm, Model: IvpDoc, model: { chart: { series: [{ key: 'r2', name: 'B', color: '#123456' }] } }, extra: { cfg },
+    });
+    const d = charts[0]._getSeriesDescriptors();
+    assertEqual(d[0].getColor(), 'var(--color-accent)');
+    assertEqual(d[1].getColor(), '#123456');
     root.remove();
   });
 

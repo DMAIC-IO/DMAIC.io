@@ -8,6 +8,7 @@
 import { readAnalysis } from '../domain/data.js';
 import { fmt, fmtP } from '../domain/format.js';
 import { panelsFromCells, splitPanelRows } from '../../../engines/gage-run-chart-engine.js';
+import { levelKey } from '../../../core/chart/legend-keys.js';
 
 /** Die Ableitung aus Model und Arbeitsblatt liegt in `domain/data.js`; hier nur durchgereicht. */
 export { readAnalysis };
@@ -219,8 +220,10 @@ export function componentsChart(r, t) {
 
 /**
  * Streudiagramm der Messwerte je Teil (Farbe je Prüfer) mit Teilmittelwerten.
- * Operator series are keyed by the operator level, the others by role
- * (`values`, `part-mean`, line `l:mean`).
+ * Operator series are keyed by the operator level (`levelKey`: `level:<value>`,
+ * so an operator named like a role keeps a key of its own; the bare value
+ * v2.9.0 used stays a legacy key), the others by role (`values`, `part-mean`,
+ * line `l:mean`).
  * @param {any} r Ergebnis @param {(key: string) => string} t
  * @returns {object|null}
  */
@@ -243,7 +246,7 @@ export function byPartChart(r, t) {
   } else {
     const colors = operatorColors(r.o);
     series = r.operatorLabels.map((op, oi) => ({
-      key: op, name: op, color: colors[oi], ...points((pl) => r.cellData[pl][op]), symbol: 'circle', strokeWidth: 1.5,
+      key: levelKey(op), legacyKeys: [op], name: op, color: colors[oi], ...points((pl) => r.cellData[pl][op]), symbol: 'circle', strokeWidth: 1.5,
     }));
   }
   series.push({

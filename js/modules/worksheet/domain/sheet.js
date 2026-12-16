@@ -11,6 +11,7 @@ import { list, object, map, text, number, table } from '../../../core/model.js';
 import { TableData } from '../../../core/table-data.js';
 import { uid } from '../../../core/uid.js';
 import { START_ROW_COUNT } from '../../../core/datagrid/datagrid-utils.js';
+import { freshRowIds } from '../../../core/datagrid/table/ops.js';
 import { ROLE } from '../../../core/datagrid/datagrid-roles.js';
 import { COLUMN_SHAPE } from './columns.js';
 
@@ -47,7 +48,8 @@ export const GRID_VIEW_SHAPE = Object.freeze({
 });
 
 /**
- * Ein neues Blatt: fünf leere Zahlenspalten C1–C5 mit `START_ROW_COUNT` Zeilen.
+ * Ein neues Blatt: fünf leere Zahlenspalten C1–C5 mit `START_ROW_COUNT` Zeilen,
+ * each row with its id.
  * @param {string} name Name des Blatts (der Aufrufer übersetzt und nummeriert)
  * @param {string} id id des Blatts
  * @returns {{ id: string, name: string, columns: object[], formulas: Record<string, Record<string, string>>, data: TableData }}
@@ -60,6 +62,6 @@ export function newSheetState(name, id) {
       role: ROLE.CONTINUOUS, roleManual: false, format: {}, meta: null,
     });
   }
-  const data = new TableData(START_ROW_COUNT, columns.map(() => new Array(START_ROW_COUNT).fill(null)));
+  const data = new TableData(START_ROW_COUNT, columns.map(() => new Array(START_ROW_COUNT).fill(null)), freshRowIds(START_ROW_COUNT));
   return { id, name, columns, formulas: {}, data };
 }

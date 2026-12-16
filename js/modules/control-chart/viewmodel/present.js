@@ -114,7 +114,7 @@ export function chartConfig(a, k, model, t, lang) {
     lcl: asList(data.lcl),
     sigma: asList(data.sigma),
     violationIndices: [...new Set(violations.map((v) => v.index))].sort((x, y) => x - y),
-    excludedIndices: excludedOf(annotationsOf(model)),
+    excludedIndices: excludedOf(annotationsOf(model, a.rows)),
     baselineEnd: !usingStages && blEnd < data.values.length ? blEnd : null,
     usl: k === 0 ? model.usl ?? null : null,
     lsl: k === 0 ? model.lsl ?? null : null,

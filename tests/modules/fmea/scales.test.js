@@ -3,7 +3,7 @@
  * Erzeugung der Altform (`buildScaleKeys` in fmea.js).
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
-import { SCALE_KEYS, RPN_ROWS, RPN_SECOND, scaleRow, isScaleKey } from '../../../js/modules/fmea/domain/scales.js';
+import { SCALE_KEYS, RPN_ROWS, RPN_SECOND, scaleRow, isScaleKey, isDefaultScaleText } from '../../../js/modules/fmea/domain/scales.js';
 
 /** Die Erzeugung der Altform, wörtlich. */
 function buildScaleKeys() {
@@ -49,5 +49,32 @@ suite('fmea Skalen', () => {
     assertEqual(isScaleKey('legacyNote'), false);
     assertEqual(isScaleKey('ap.process.sev.11.meaning'), false);
     assertEqual(isScaleKey(7), false);
+  });
+
+  test('isDefaultScaleText: exact match after trim against any language, own text stays own', () => {
+    const defaults = ['Keine', 'None'];
+    assertEqual(isDefaultScaleText('Keine', defaults), true);
+    assertEqual(isDefaultScaleText('None', defaults), true);
+    assertEqual(isDefaultScaleText('  None \n', defaults), true);
+    assertEqual(isDefaultScaleText('none', defaults), false);
+    assertEqual(isDefaultScaleText('None at all', defaults), false);
+    assertEqual(isDefaultScaleText('', defaults), false);
+    assertEqual(isDefaultScaleText('Keine', []), false);
+  });
+  test('every shipped default of every scale key is recognised in both directions', async () => {
+    const base = '../../../js/modules/fmea/resources/i18n/';
+    const load = async (lang) => (await fetch(new URL(`${base}ui.${lang}.json`, import.meta.url), { cache: 'no-cache' })).json();
+    const flat = (o, p = '', out = {}) => {
+      for (const [k, v] of Object.entries(o)) typeof v === 'string' ? (out[p ? `${p}.${k}` : k] = v) : flat(v, p ? `${p}.${k}` : k, out);
+      return out;
+    };
+    const de = flat(await load('de'));
+    const en = flat(await load('en'));
+    for (const key of SCALE_KEYS) {
+      const defaults = [de[key], en[key]];
+      assertTrue(isDefaultScaleText(de[key], defaults), `de ${key}`);
+      assertTrue(isDefaultScaleText(en[key], defaults), `en ${key}`);
+      assertEqual(isDefaultScaleText(`${de[key]} (own)`, defaults), false, key);
+    }
   });
 });

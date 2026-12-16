@@ -30,7 +30,7 @@ function mapped(j) {
     answeredRecipientIds: j.answeredRecipientIds,
     transfers: {
       kano: Object.fromEntries(Object.entries(j.transfers.kano)
-        .map(([q, instanceId]) => [q, { instanceId, byInstance: {} }])),
+        .map(([q, instanceId]) => [q, { instanceId, byInstance: {}, legacy: true }])),
       vocTree: j.transfers.vocTree,
     },
     ui,
@@ -85,14 +85,14 @@ suite('survey-builder migration 0→1.0 — example and reference', () => {
 });
 
 suite('survey-builder migration 0→1.0 — transfers', () => {
-  test("transfers.kano[q] = 'k1' becomes { instanceId: 'k1', byInstance: {} }", () => {
+  test("transfers.kano[q] = 'k1' becomes { instanceId: 'k1', byInstance: {}, legacy: true } (a transfer before the markers)", () => {
     const m = load({ ...copy(MIXED), transfers: { kano: { q4: 'k1' }, vocTree: { responseKeys: [] } } });
-    assertDeepEqual(m.transfers.kano, { q4: { instanceId: 'k1', byInstance: {} } });
+    assertDeepEqual(m.transfers.kano, { q4: { instanceId: 'k1', byInstance: {}, legacy: true } });
   });
 
   test('Kano targets and VoC keys that are no text are dropped as before', () => {
     const out = from0(copy(CORNERS));
-    assertDeepEqual(out.transfers.kano, { 'q-geloescht': { instanceId: 'kano-9', byInstance: {} } });
+    assertDeepEqual(out.transfers.kano, { 'q-geloescht': { instanceId: 'kano-9', byInstance: {}, legacy: true } });
     assertDeepEqual(out.transfers.vocTree, { responseKeys: ['resp-1:q3'] });
   });
 

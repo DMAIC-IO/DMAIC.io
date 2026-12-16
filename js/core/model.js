@@ -78,9 +78,10 @@ export const index = (path, opts) => spec('index', { path }, opts);
  */
 export const idOf = (path, { key = 'id', ...opts } = {}) => spec('idOf', { path, key }, opts);
 /**
- * Liste. `unique`: ohne Doppelte; `sorted`: Zahlen numerisch, sonst per `localeCompare`.
+ * Liste. `unique`: ohne Doppelte; `sorted`: Zahlen numerisch, sonst per `localeCompare`;
+ * `minCount`/`maxCount`: erlaubte Länge, eine Liste außerhalb wird abgelehnt.
  * Gesetzte Werte werden in diese Normalform gebracht.
- * @param {object} item @param {{ unique?: boolean, sorted?: boolean } & object} [opts] @returns {Readonly<object>}
+ * @param {object} item @param {{ unique?: boolean, sorted?: boolean, minCount?: number, maxCount?: number } & object} [opts] @returns {Readonly<object>}
  */
 export const list = (item, opts) => spec('list', { item }, opts);
 /** Objekt mit festen Schlüsseln, gleicher Werttyp. @param {readonly string[]} keys @param {object} value @param {object} [opts] @returns {Readonly<object>} */
@@ -276,7 +277,8 @@ export const unchecked = (opts) => spec('unchecked', {}, opts);
 /**
  * Zellspeicher für große Arbeitsblätter (`TableData`). Vorgabe: leere Tabelle.
  * Geprüft wird vollständig: `rowCount` ganzzahlig ≥ 0, jede Spalte ein Array der
- * Länge `rowCount`, jede Zelle Zahl, Text, Wahrheitswert oder `null`. Trägt
+ * Länge `rowCount`, jede Zelle Zahl, Text, Wahrheitswert oder `null`; optional
+ * `rowIds`, distinct non-empty row ids, one per row (repair drops a broken list). Trägt
  * `bulk: true, bulkKind: 'table'`.
  * @param {object} [opts] @returns {Readonly<object>}
  */
@@ -378,18 +380,24 @@ const TIME = /^([01]\d|2[0-3]):([0-5]\d)$/;
  *
  * `agent: false` keeps the command off the agent surface: it is for the
  * interface only (`core/agent/agent-schema.js`).
- * @param {{ params?: Record<string, object>, returns?: object|null, run: (this: any, args: any) => any,
+ *
+ * `reads: true` opts a model command in to reading foreign instances: `run`
+ * gets the reader (`Source`, as derivations take `src`) as its second
+ * argument — from the caller of the model method (`model.cmd(args, src)`;
+ * the instances service passes its reader), `null` when none was given.
+ * Commands without the flag never get one.
+ * @param {{ params?: Record<string, object>, returns?: object|null, run: (this: any, args: any, src?: any) => any,
  *   current?: (this: any, fixed: any) => object, confirm?: (this: any, args: any) => ({ key: string, params?: object }|null),
- *   historyStep?: boolean, agent?: boolean }} def
- * @returns {Readonly<{ params: Record<string, object>, returns: object|null, run: (this: any, args: any) => any,
- *   current?: Function, confirm?: Function, historyStep?: true, agent?: false }>}
+ *   historyStep?: boolean, agent?: boolean, reads?: boolean }} def
+ * @returns {Readonly<{ params: Record<string, object>, returns: object|null, run: (this: any, args: any, src?: any) => any,
+ *   current?: Function, confirm?: Function, historyStep?: true, agent?: false, reads?: true }>}
  */
 export function command(def) {
   if (typeof def?.run !== 'function') throw new Error('command: run must be a function');
   for (const hook of ['current', 'confirm']) {
     if (def[hook] !== undefined && typeof def[hook] !== 'function') throw new Error(`command: ${hook} must be a function`);
   }
-  for (const flag of ['historyStep', 'agent']) {
+  for (const flag of ['historyStep', 'agent', 'reads']) {
     if (def[flag] !== undefined && typeof def[flag] !== 'boolean') throw new Error(`command: ${flag} must be a boolean`);
   }
   return Object.freeze({
@@ -400,6 +408,7 @@ export function command(def) {
     ...(def.confirm ? { confirm: def.confirm } : {}),
     ...(def.historyStep === true ? { historyStep: true } : {}),
     ...(def.agent === false ? { agent: false } : {}),
+    ...(def.reads === true ? { reads: true } : {}),
   });
 }
 
@@ -549,7 +558,7 @@ export function schemaHasTable(schema) {
  */
 export function copyValue(v) {
   if (v instanceof TableData) {
-    const t = new TableData(v.rowCount, v.columns.map((c) => c.slice()));
+    const t = new TableData(v.rowCount, v.columns.map((c) => c.slice()), v.rowIds ? v.rowIds.slice() : null);
     t.rev = v.rev;
     return t;
   }
@@ -713,6 +722,12 @@ function resolvePath(path, ctx) {
   return node;
 }
 
+function describeCount(s) {
+  const lo = s.minCount, hi = s.maxCount;
+  if (lo !== undefined && hi !== undefined) return `a list of ${lo} to ${hi} entries`;
+  return lo !== undefined ? `a list of at least ${lo} entries` : `a list of at most ${hi} entries`;
+}
+
 function bounds(s) {
   const out = {};
   for (const k of ['min', 'max', 'exclusiveMin', 'exclusiveMax', 'integer']) if (s[k] !== undefined) out[k] = s[k];
@@ -754,6 +769,8 @@ export function checkValue(s, name, value, ctx = {}) {
     }
     case 'list':
       requireForm(name, value, Array.isArray(value), 'a list');
+      if (s.minCount !== undefined) requireForm(name, value, value.length >= s.minCount, describeCount(s));
+      if (s.maxCount !== undefined) requireForm(name, value, value.length <= s.maxCount, describeCount(s));
       return normalList(s, value.map((v, i) => checkValue(s.item, `${name}[${i}]`, v, ctx)));
     case 'record': {
       requireForm(name, value, isPlainObject(value), `an object with keys ${s.keys.join(', ')}`);
@@ -936,7 +953,23 @@ function repairTable(v) {
     for (let r = 0; r < n; r++) out[r] = r < col.length && isCell(col[r]) ? col[r] : null;
     return out;
   });
-  return { rowCount: n, columns };
+  // A broken id list is dropped, never filled with new ids: the rows fall back to position.
+  return validRowIds(v.rowIds, n) ? { rowCount: n, columns, rowIds: v.rowIds } : { rowCount: n, columns };
+}
+
+/**
+ * Are these row ids usable: `null`/absent, or distinct non-empty texts, one per row?
+ * @param {unknown} ids @param {number} rowCount @returns {boolean}
+ */
+function validRowIds(ids, rowCount) {
+  if (ids === undefined || ids === null) return true;
+  if (!Array.isArray(ids) || ids.length !== rowCount) return false;
+  const seen = new Set();
+  for (const id of ids) {
+    if (typeof id !== 'string' || id === '' || seen.has(id)) return false;
+    seen.add(id);
+  }
+  return true;
 }
 
 /**
@@ -964,7 +997,10 @@ function checkTable(name, value) {
       }
     }
   });
-  return isTable ? value : new TableData(rowCount, columns.map((col) => col.slice()));
+  requireForm(`${name}.rowIds`, value.rowIds, validRowIds(value.rowIds, rowCount),
+    `null or ${rowCount} distinct non-empty row ids`);
+  if (isTable) return value;
+  return new TableData(rowCount, columns.map((col) => col.slice()), Array.isArray(value.rowIds) ? value.rowIds.slice() : null);
 }
 
 /**
@@ -1247,20 +1283,21 @@ export function checkInvariantsAfter(model, rootField, fn, undo) {
 /**
  * Ein Kommando prüfen, ausführen, melden. Der einzige Weg zu `run`.
  * @param {string} name Kommandoname
- * @param {{ params: object, run: Function, historyStep?: true }} def aus `command()`
+ * @param {{ params: object, run: Function, historyStep?: true, reads?: true }} def aus `command()`
  * @param {object} self `this` für `run` (Model oder Viewmodel)
  * @param {object} root das Model: Wurzel der Pfade, Träger des Beobachters
  * @param {any} [cmd] die Parameter als ein Objekt
+ * @param {any} [src] reader of foreign instances; reaches `run` only for a command declared `reads: true`
  * @returns {any} das Ergebnis von `run`
  * @throws {Error} `command <name> changed content without recordInverse` im
  *   Verlauf mit Umkehrung. Die Prüfung läuft nach `run`: die Schreibzugriffe
  *   sind dann schon geschehen und bleiben im Model. Das ist ein Programmierfehler
  *   des Kommandos, keine Ablehnung einer Eingabe.
  */
-export function runCommand(name, def, self, root, cmd) {
+export function runCommand(name, def, self, root, cmd, src = null) {
   // Ein Viewmodel-Kommando schreibt über Setter und Kommandos des Models: die prüfen selbst.
   const reason = self === root ? readOnlyReason(root) : null;
-  if (reason !== null) return runReadOnly(name, def, root, cmd, reason);
+  if (reason !== null) return runReadOnly(name, def, root, cmd, reason, src);
   const args = checkParams(name, def.params, cmd, root);
   // Umkehrsammler: das Top-Level-Kommando öffnet ihn, geschachtelte hängen an.
   const outer = root ? root._inv : null;
@@ -1272,7 +1309,7 @@ export function runCommand(name, def, self, root, cmd) {
   let result;
   try {
     result = withInvariants(root, () => {
-      const r = def.run.call(self, args);
+      const r = def.reads === true ? def.run.call(self, args, src ?? null) : def.run.call(self, args);
       if (r && typeof r.then === 'function') {
         if (typeof r.catch === 'function') r.catch(() => {});
         throw new Error(`command ${name}: run must be synchronous — use asyncTask`);
@@ -1302,17 +1339,18 @@ export function runCommand(name, def, self, root, cmd) {
  * model would trigger its watchers.
  * @param {string} name @param {any} def @param {any} root the live model @param {any} cmd
  * @param {string} reason
+ * @param {any} [src] reader of foreign instances (see `runCommand`)
  * @returns {any}
  * @throws {Error} `readOnlyError` if the command changed content
  */
-function runReadOnly(name, def, root, cmd, reason) {
+function runReadOnly(name, def, root, cmd, reason, src = null) {
   const { fields, view } = schemaOf(root);
   const trial = new root.constructor(contextOf(root));
   for (const k of [...Object.keys(fields), ...Object.keys(view)]) trial._v[k] = copyValue(root._v[k]);
   trial._histMode = root._histMode;
   const reports = [];
   setCommandObserver(trial, (...report) => { reports.push(report); });
-  const result = runCommand(name, def, trial, trial, cmd);
+  const result = runCommand(name, def, trial, trial, cmd, src);
   const json = (/** @type {any} */ m, /** @type {string} */ k) => JSON.stringify(cloneJSONWithoutTables(m._v[k]));
   const changed = (/** @type {string} */ k) => json(trial, k) !== json(root, k);
   if (Object.keys(fields).some(changed)) throw readOnlyError(reason);
@@ -2034,7 +2072,7 @@ export function defineModel(schema) {
   }
   for (const [name, def] of Object.entries(commands)) {
     Object.defineProperty(Model.prototype, name, {
-      value(cmd) { return runCommand(name, def, this, this, cmd); },
+      value(cmd, src) { return runCommand(name, def, this, this, cmd, src); },
       writable: true,
       configurable: true,
     });

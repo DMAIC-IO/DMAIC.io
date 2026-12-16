@@ -581,8 +581,10 @@ export default class ScatterChart extends ChartBase {
         strokeWidth: s.strokeWidth !== undefined ? s.strokeWidth : 1.5,
         symbol: s.symbol || 'circle',
         label: s.name || 'Series',
-        // A series with a module key keeps its legend place and eye across renames.
+        // A series with a module key keeps its legend place and eye across renames;
+        // the keys it had before (`legacyKeys`) still find what was stored under them.
         ...(s.key != null && { key: `s:${s.key}` }),
+        ...(s.key != null && Array.isArray(s.legacyKeys) && { legacyKeys: s.legacyKeys.map((k) => `s:${k}`) }),
       });
     });
     this._drawnFills().filter(({ fill }) => fill.label).forEach(({ fill }) => {

@@ -4,7 +4,7 @@
  * but only on a fresh install and only if the prompt was not already dismissed.
  */
 import { createStartup } from '../core/create-startup.js';
-import { findOtherVersions, importFromVersion } from '../core/cross-version-import.js';
+import { pickTakeoverSource, importFromVersion } from '../core/cross-version-import.js';
 import { buildCrossVersionImportDialog } from '../dialogs/cross-version-import/cross-version-import.js';
 import { importErrorText } from '../core/import-file.js';
 import { writeItem } from '../core/storage/local-store.js';
@@ -19,11 +19,9 @@ export default createStartup({
   shouldRun: shouldOfferCrossVersionImport,
 
   run({ stateManager, dialog, notify, i18n, eventBus }) {
-    const others = findOtherVersions();
-
     const importDialog = buildCrossVersionImportDialog({ i18n, eventBus });
 
-    importDialog.open(dialog, { versions: others }, {
+    importDialog.open(dialog, { source: pickTakeoverSource() }, {
       confirmLabel: i18n.t('crossVersion.takeover'),
       cancelLabel: i18n.t('crossVersion.dismiss'),
       onConfirm: async (body, model) => {

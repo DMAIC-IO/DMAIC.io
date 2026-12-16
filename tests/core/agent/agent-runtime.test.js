@@ -1610,6 +1610,30 @@ suite('agent runtime — Toast für Änderungen im Hintergrund', () => {
     assertDeepEqual(notified, [['ws-1']]);
   });
 
+  test('onBackgroundChange gets the hidden changed instances instead of the toast', async () => {
+    const { runtime, notified } = make({ displayed: (id) => id === 'ws-2' });
+    const stack = [{ ...write('ws-1'), module: 'worksheet' }, { ...write('ws-2'), module: 'worksheet' }];
+    const reported = [];
+    const caller = { instanceId: 'kano-1', moduleId: 'kano', onBackgroundChange: (ids) => reported.push(ids) };
+    const out = await runtime.interactAsModule(stack, caller);
+    assertEqual(out.ok, true);
+    assertDeepEqual(reported, [['ws-1']]);
+    assertDeepEqual(notified, []);
+  });
+
+  test('onBackgroundChange is not called after a rollback', async () => {
+    const { runtime, notified } = make({
+      viewmodel: (id) => ({ read: () => ({}), importCsv: () => { if (id === 'ws-2') throw new Error('kaputt'); return true; } }),
+    });
+    const stack = [{ ...write('ws-1'), module: 'worksheet' }, { ...write('ws-2'), module: 'worksheet' }];
+    const reported = [];
+    const out = await runtime.interactAsModule(stack,
+      { instanceId: 'kano-1', moduleId: 'kano', onBackgroundChange: (ids) => reported.push(ids) });
+    assertEqual(out.ok, false);
+    assertDeepEqual(reported, []);
+    assertDeepEqual(notified, []);
+  });
+
   test('die angezeigte Instanz meldet nichts, entschieden am Ende des Aufrufs', async () => {
     const { runtime, notified } = make({ displayed: (id) => id === 'ws-1' });
     await runtime.interact([write('ws-1')]);

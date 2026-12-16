@@ -196,6 +196,14 @@ suite('defineModel — hasContent, Schema, Typtexte', () => {
     assertThrows(() => defineModel({ fields: { a: text() }, view: { a: text() } }), /^defineModel: a is both a field and a view field$/);
   });
 
+  test('list minCount and maxCount reject lists outside the length range', () => {
+    const l = list(number(), { minCount: 2, maxCount: 3 });
+    assertThrows(() => checkValue(l, 'l', [1]), /invalid l/);
+    assertDeepEqual(checkValue(l, 'l', [1, 2]), [1, 2]);
+    assertDeepEqual(checkValue(l, 'l', [1, 2, 3]), [1, 2, 3]);
+    assertThrows(() => checkValue(l, 'l', [1, 2, 3, 4]), /invalid l/);
+  });
+
   test('describeType', () => {
     assertEqual(describeType(text()), 'string');
     assertEqual(describeType(number({ nullable: true })), 'number|null');

@@ -10,8 +10,9 @@ export default chartWidget({
   type: 'boxplot',
   items: 'groups',
   keys: {
-    // `key`: stable identity of the group; editor settings of a group are stored under it.
-    groups: list(object({ key: text(opt), name: text(), values: list(number()), color: text(opt), visible: boolean(ed) }), opt),
+    // `key`: stable identity of the group; editor settings of a group (colour, stroke, eye) are stored under it.
+    // The positional lists `boxColors` etc. are read-only fallbacks for projects saved before.
+    groups: list(object({ key: text(opt), name: text(), values: list(number()), color: text(ed), stroke: text(ed), strokeWidth: number({ ...ed, min: 0 }), visible: boolean(ed) }), opt),
     orientation: oneOf(['horizontal', 'vertical'], opt),
     showOutliers: boolean(ed), showMean: boolean(ed), boxHeight: number({ ...ed, min: 0 }),
     outlierSymbol: text(ed), outlierSize: number({ ...ed, min: 0 }), outlierColor: text({ ...ed, nullable: true }),

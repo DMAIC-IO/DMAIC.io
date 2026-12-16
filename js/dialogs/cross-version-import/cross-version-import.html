@@ -1,15 +1,5 @@
 <div class="cv-import__content" x-data="crossVersionImport">
-  <p x-text="t('intro', { current: currentVersion })"></p>
-  <ul class="cv-import__list" style="list-style:none; padding:0; margin:12px 0;">
-    <template x-for="v in model.versions" :key="v.versionMM">
-      <li>
-        <label class="cv-import__item">
-          <input type="radio" name="cv-version" :value="v.versionMM" x-model="model.selected">
-          <strong class="cv-import__transition" x-text="t('transition', { from: v.versionMM, to: currentMM })"></strong>
-          <span class="cv-import__count" x-text="' — ' + t('projectsCount', { count: v.projectCount })"></span>
-        </label>
-      </li>
-    </template>
-  </ul>
+  <p class="cv-import__intro" x-text="introText()"></p>
   <p style="font-size:12px; opacity:0.7;" x-text="t('note')"></p>
+  <p class="cv-import__storage-note" style="font-size:12px; opacity:0.7;" x-text="t('storageNote')"></p>
 </div>

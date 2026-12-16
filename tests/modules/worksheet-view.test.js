@@ -289,7 +289,7 @@ suite('worksheet: Viewmodel der Zielform im Browser', () => {
     });
     const alt = svc.readSync('ws-alt', { sheetId: 's-alt', columns: ['c-a'] });
     assertEqual(alt.columns[0].values.join(), '4,5');
-    assertEqual(states['ws-alt']._schema?.version, '1.0', 'einmal migriert zurückgeschrieben');
+    assertEqual(states['ws-alt']._schema?.version, '1.1', 'einmal migriert zurückgeschrieben');
     const neu = svc.readSync('ws-neu', { fields: ['sheets'] });
     assertDeepEqual(neu.sheets.map((s) => s.name), ['Sheet 1', 'Zweites']);
     void h;
@@ -533,7 +533,7 @@ suite('worksheet: Viewmodel der Zielform im Browser', () => {
     const legacy = await (await fetch(new URL('./worksheet/fixtures/fresh-two-sheets.json', import.meta.url))).json();
     const h = await mount(legacy);
     assertEqual(h.saves.length >= 1, true, 'sofort gespeichert');
-    assertEqual(h.saves[0]._schema?.version, '1.0', 'in der Zielform');
+    assertEqual(h.saves[0]._schema?.version, '1.1', 'in der Zielform');
     await frame();
     await flush();
     assertEqual(h.changed(), 1, 'ein Ereignis');

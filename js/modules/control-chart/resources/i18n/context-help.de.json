@@ -26,16 +26,16 @@
       "help": "Die angehakten Nelson Rules, Nummern 1 bis 8: 1 ein Punkt jenseits 3σ; 2 neun Punkte auf derselben Seite der Mittellinie; 3 sechs Punkte steigend oder fallend; 4 vierzehn Punkte abwechselnd auf und ab; 5 zwei von drei Punkten jenseits 2σ auf derselben Seite; 6 vier von fünf Punkten jenseits 1σ auf derselben Seite; 7 fünfzehn Punkte innerhalb 1σ; 8 acht Punkte jenseits 1σ auf beiden Seiten. σ ist die Streuung σ̂ der jeweiligen Teilkarte. Vorbelegt ist nur Regel 1, denn jede weitere Regel erhöht die Fehlalarmrate. Geprüft wird die Einzelwert- bzw. X̄-Karte; auf der MR-, R- oder S-Karte gelten nur die Regeln 1 bis 4, ihre Verletzungen zeigt nur das Abzeichen dieser Karte. Mit Stages beginnt jede Regel an jeder Stage-Grenze neu."
     },
     "annotations": {
-      "help": "Die Anmerkungen je Einzelwert der I-MR-Karte, gezählt ab 0, jede Angabe unter keys einzeln beschrieben. Geschrieben werden sie nur über die Kommandos für Anmerkungen, die den Punkt gegen das Ergebnis prüfen. Ein ausgeschlossener Punkt fällt aus der Berechnung der Grenzen; mit mehreren Stages und bei eingefrorenen Grenzen wirkt der Ausschluss nicht. Die Anmerkungen der X̄-Karten stehen unter subgroupAnnotations."
+      "help": "Die Anmerkungen je Einzelwert der I-MR-Karte, gezählt ab 0, jede Angabe unter keys einzeln beschrieben. Geschrieben werden sie nur über die Kommandos für Anmerkungen, die den Punkt gegen das Ergebnis prüfen. Ein ausgeschlossener Punkt fällt aus der Berechnung der Grenzen; mit mehreren Stages und bei eingefrorenen Grenzen wirkt der Ausschluss nicht. Die Anmerkungen der X̄-Karten stehen unter subgroupAnnotations. Der Schlüssel einer Anmerkung ist die Zeilen-ID ihrer Arbeitsblatt-Zeile (bei Untergruppen die ihrer ersten Zeile), sodass sie der Zeile beim Einfügen, Löschen und Sortieren folgt; ältere Anmerkungen tragen als Schlüssel noch die Position, gezählt ab 0, bis sie das nächste Mal geschrieben werden. Fehlt die Zeile, bleibt die Anmerkung gespeichert, gilt aber für keinen Punkt."
     },
     "subgroupAnnotations": {
-      "help": "Die Anmerkungen der X̄-Karten: je Stichprobengröße n die Anmerkungen ihrer Untergruppen, gezählt ab 0, jede Angabe unter keys einzeln beschrieben. Es gelten nur die Anmerkungen der aktuellen Stichprobengröße, für X̄-R und X̄-S gemeinsam; die übrigen bleiben gespeichert und gelten wieder, sobald diese Größe gewählt ist. Geschrieben werden sie nur über die Kommandos für Anmerkungen. Ein ausgeschlossener Punkt nimmt genau seine Untergruppe aus der Berechnung der Grenzen."
+      "help": "Die Anmerkungen der X̄-Karten: je Stichprobengröße n die Anmerkungen ihrer Untergruppen, gezählt ab 0, jede Angabe unter keys einzeln beschrieben. Es gelten nur die Anmerkungen der aktuellen Stichprobengröße, für X̄-R und X̄-S gemeinsam; die übrigen bleiben gespeichert und gelten wieder, sobald diese Größe gewählt ist. Geschrieben werden sie nur über die Kommandos für Anmerkungen. Ein ausgeschlossener Punkt nimmt genau seine Untergruppe aus der Berechnung der Grenzen. Der Schlüssel einer Anmerkung ist die Zeilen-ID ihrer Arbeitsblatt-Zeile (bei Untergruppen die ihrer ersten Zeile), sodass sie der Zeile beim Einfügen, Löschen und Sortieren folgt; ältere Anmerkungen tragen als Schlüssel noch die Position, gezählt ab 0, bis sie das nächste Mal geschrieben werden. Fehlt die Zeile, bleibt die Anmerkung gespeichert, gilt aber für keinen Punkt."
     },
     "annotationColumn": {
       "help": "Die Spalte, zu der die Anmerkungen unter annotations und subgroupAnnotations gehören; leer, solange es keine gibt. Ist eine andere Spalte gewählt, gelten sie nicht, bleiben aber gespeichert."
     },
     "columnAnnotations": {
-      "help": "Die Anmerkungen weiterer Spalten: je Eintrag die Spalte und ihre Anmerkungen in derselben Form wie annotations und subgroupAnnotations. Es gelten nur die der gewählten Spalte. Geschrieben werden sie nur über die Kommandos für Anmerkungen."
+      "help": "Die Anmerkungen weiterer Spalten: je Eintrag die Spalte und ihre Anmerkungen in derselben Form wie annotations und subgroupAnnotations. Es gelten nur die der gewählten Spalte. Geschrieben werden sie nur über die Kommandos für Anmerkungen. Der Schlüssel einer Anmerkung ist die Zeilen-ID ihrer Arbeitsblatt-Zeile (bei Untergruppen die ihrer ersten Zeile), sodass sie der Zeile beim Einfügen, Löschen und Sortieren folgt; ältere Anmerkungen tragen als Schlüssel noch die Position, gezählt ab 0, bis sie das nächste Mal geschrieben werden. Fehlt die Zeile, bleibt die Anmerkung gespeichert, gilt aber für keinen Punkt."
     },
     "frozenLimits": {
       "help": "Die für Phase II eingefrorenen Grenzen beider Teilkarten, leer im Live-Betrieb (Phase I); jede Angabe unter keys einzeln beschrieben. Geschrieben werden sie nur über das Kommando für Phase II. Sie gelten nur bei gleichem Kartentyp, gleicher Stichprobengröße und gleicher Spalte und ohne Stages; ob sie gerade gelten, sagt frozen im Ergebnis."
@@ -53,10 +53,10 @@
       "help": "Das gerechnete Ergebnis, jede Kennzahl unter keys einzeln beschrieben; leer ohne Spalte, bei einer gelöschten Spalte, mit weniger als 2 Zahlen oder wenn die Rechnung scheitert (die Oberfläche zeigt dann „Berechnung fehlgeschlagen.“), etwa bei weniger Werten als einer Untergruppe oder bei Werten, deren Grenzen nicht mehr endlich sind."
     },
     "signalLog": {
-      "help": "Eine Zeile je Signalpunkt (Regelverletzung auf einer der beiden Teilkarten), aufsteigend nach Index: index (gezählt ab 0), rules (die verletzten Nelson-Regeln), comment, date, user, excluded und acknowledged (true, wenn der Punkt einen nicht leeren Kommentar trägt). Anmerkungen jenseits der Zahl gezeichneter Punkte bleiben unberücksichtigt. Leer ohne Ergebnis."
+      "help": "Eine Zeile je Signalpunkt (Regelverletzung auf einer der beiden Teilkarten), aufsteigend nach Index: index (gezählt ab 0), rules (die verletzten Nelson-Regeln), comment, date, user, excluded und acknowledged (true, wenn der Punkt einen nicht leeren Kommentar trägt). Anmerkungen jenseits der Zahl gezeichneter Punkte bleiben unberücksichtigt. Leer ohne Ergebnis. row ist die Zeilen-ID der Arbeitsblatt-Zeile des Punkts (bei Untergruppen die ihrer ersten Zeile), leer, solange das Arbeitsblatt noch keine Zeilen-IDs hat."
     },
     "points": {
-      "help": "Je gezeichnetem Punkt der ersten Teilkarte (bei X̄-Karten je Untergruppe) eine Zeile mit Wert, Mittellinie, oberer und unterer Grenze jeder Teilkarte (i, iCl, iUcl, iLcl, mr, mrCl, mrUcl, mrLcl bzw. xbar, r oder s mit denselben Endungen) und der Angabe signal, ob der Punkt eine Regel verletzt. Die MR-Karte hat in der ersten Zeile und am Beginn jeder Stage keinen Wert. Leer ohne Ergebnis. read({ fields: ['points'] }) liefert sie vollständig."
+      "help": "Je gezeichnetem Punkt der ersten Teilkarte (bei X̄-Karten je Untergruppe) eine Zeile mit Wert, Mittellinie, oberer und unterer Grenze jeder Teilkarte (i, iCl, iUcl, iLcl, mr, mrCl, mrUcl, mrLcl bzw. xbar, r oder s mit denselben Endungen) und der Angabe signal, ob der Punkt eine Regel verletzt. Die MR-Karte hat in der ersten Zeile und am Beginn jeder Stage keinen Wert. Leer ohne Ergebnis. read({ fields: ['points'] }) liefert sie vollständig. row ist die Zeilen-ID der Arbeitsblatt-Zeile des Punkts (bei Untergruppen die ihrer ersten Zeile), leer, solange das Arbeitsblatt noch keine Zeilen-IDs hat."
     },
     "activeColumnSlots": {
       "help": "Die Spaltenfelder, die gerade wirken: immer nur die Messwerte-Spalte columnRef."
@@ -89,14 +89,16 @@
         "excluded": "true schließt den Punkt aus der Berechnung der Grenzen aus, false nimmt ihn wieder hinein; weggelassen bleibt der gespeicherte Wert.",
         "date": "Datum der Anmerkung (ISO-Datum JJJJ-MM-TT); leer für keines.",
         "user": "Name dessen, der die Anmerkung gemacht hat; leer für keinen.",
-        "command": "Das Kommando als ein Objekt mit index und den zu setzenden Angaben."
+        "command": "Das Kommando als ein Objekt mit index und den zu setzenden Angaben (optional mit row).",
+        "row": "Die Zeilen-ID der Arbeitsblatt-Zeile des Punkts, wie sie points[].row oder signalLog[].row meldet; die Anmerkung folgt dann dieser Zeile. Bevorzugt; weggelassen wird die Zeile des Punkts index beim Aufruf ermittelt, ohne Zeilen-IDs gilt der Index."
       }
     },
     "removeAnnotation": {
       "help": "Entfernt die Anmerkung eines Punkts samt Ausschluss; ein ausgeschlossener Punkt geht danach wieder in die Grenzen ein. In der Oberfläche ist es der Löschknopf im Anmerkungsdialog, mit Rückfrage.",
       "params": {
         "index": "Der Punkt, gezählt ab 0, der eine Anmerkung trägt; ein Punkt ohne Anmerkung ist ein Fehler.",
-        "command": "Das Kommando als ein Objekt mit index."
+        "command": "Das Kommando als ein Objekt mit index (optional mit row).",
+        "row": "Die Zeilen-ID der Arbeitsblatt-Zeile des Punkts, wie sie points[].row oder signalLog[].row meldet; die Anmerkung folgt dann dieser Zeile. Bevorzugt; weggelassen wird die Zeile des Punkts index beim Aufruf ermittelt, ohne Zeilen-IDs gilt der Index."
       }
     },
     "setAnnotation": {
@@ -107,7 +109,8 @@
         "excluded": "Punkt aus Grenzen-Berechnung ausschließen: Der Punkt bleibt als graues Kreuz in der Karte, beeinflusst Mittellinie, UCL und LCL aber nicht mehr; bei I-MR fallen auch die beiden gleitenden Spannweiten mit ihm aus MR̄. Danach wird neu gerechnet. Gilt nicht mit mehreren Stages und nicht bei eingefrorenen Grenzen. Bei X̄-Karten fällt die angeklickte Untergruppe heraus.",
         "date": "Datum der Anmerkung als ISO-Datum JJJJ-MM-TT; leer für keines. In der Oberfläche ist es bei einer neuen Anmerkung das heutige Datum.",
         "user": "Name dessen, der die Anmerkung gemacht hat; leer für keinen. In der Oberfläche ist es bei einer neuen Anmerkung der Benutzername aus den Einstellungen.",
-        "command": "Das Kommando als ein Objekt mit index, comment, excluded, date und user."
+        "command": "Das Kommando als ein Objekt mit index, comment, excluded, date und user (optional mit row).",
+        "row": "Die Zeilen-ID der Arbeitsblatt-Zeile, an die die Anmerkung gebunden wird; weggelassen wird die Zeile des Punkts genommen."
       }
     },
     "setPhase2": {

@@ -440,7 +440,9 @@ suite('survey-builder commands — evaluation', () => {
 suite('survey-builder commands — hand-over marks', () => {
   test('setKanoTarget sets only the target; the references per Kano instance stay; null keeps them', () => {
     const m = load(MIXED);
-    assertDeepEqual(m.transfers.kano.q4, { instanceId: 'kano-1', byInstance: {} }, 'migrated from the text form');
+    assertDeepEqual(m.transfers.kano.q4, { instanceId: 'kano-1', byInstance: {}, legacy: true }, 'migrated from the text form');
+    m.setKanoTarget({ questionId: 'q4', instanceId: 'kano-1' });
+    assertEqual(m.transfers.kano.q4.legacy, true, 'the same target keeps the legacy mark');
     m.setKanoTransfer({ questionId: 'q4', instanceId: 'kano-1', itemIds: ['i1'], respondentIds: ['p1'] });
     m.setKanoTarget({ questionId: 'q4', instanceId: 'kano-2' });
     assertDeepEqual(m.transfers.kano.q4, { instanceId: 'kano-2', byInstance: { 'kano-1': { itemIds: ['i1'], respondentIds: ['p1'] } } });
@@ -448,6 +450,15 @@ suite('survey-builder commands — hand-over marks', () => {
     assertDeepEqual(m.transfers.kano.q4, { instanceId: null, byInstance: { 'kano-1': { itemIds: ['i1'], respondentIds: ['p1'] } } });
     m.setKanoTarget({ questionId: 'q4', instanceId: 'kano-1' });
     assertDeepEqual(m.transfers.kano.q4.byInstance['kano-1'], { itemIds: ['i1'], respondentIds: ['p1'] }, 'back to kano-1: its references are still there');
+  });
+
+  test('legacy mark: kept for the same target, dropped by another target and by a transfer', () => {
+    const m = load(MIXED);
+    m.setKanoTarget({ questionId: 'q4', instanceId: 'kano-2' });
+    assertEqual(m.transfers.kano.q4.legacy, undefined, 'another target drops it');
+    const n = load(MIXED);
+    n.setKanoTransfer({ questionId: 'q4', instanceId: 'kano-1', itemIds: [], respondentIds: [] });
+    assertEqual(n.transfers.kano.q4.legacy, undefined, 'a transfer clears it');
   });
 
   test('setKanoTransfer writes only the references of its instance; the target stays', () => {

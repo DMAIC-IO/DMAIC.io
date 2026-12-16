@@ -10,6 +10,8 @@ import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../tes
 import { reactive, effect, stop } from '@vue/reactivity';
 import { defineComputedSlots, bindComputed } from '../../../js/core/computed.js';
 import { sheetSource } from '../../helpers/sheet-source.js';
+import { applyEdits, diffEdits, pickShown } from '../../../js/core/chart-edits.js';
+import scatterChart from '../../../js/widgets/scatter-chart/schema.js';
 import { State } from '../../../js/modules/msa-typ2/domain/model.js';
 import {
   readAnalysis, analysisMessage, resultOf, byOperatorChart, interactionChart, runStrips,
@@ -261,7 +263,9 @@ suite('MSA Typ 2 Viewmodel — role keys', () => {
     const h = host();
     const r = resultOf(h.vm.analysis);
     const bp = byPartChart(r, t);
-    assertDeepEqual(bp.series.map((s) => s.key), ['A', 'B', 'part-mean']);
+    assertDeepEqual(bp.series.map((s) => s.key), ['level:A', 'level:B', 'part-mean']);
+    // v2.9.0 keyed the operator series by the bare level: that key stays readable.
+    assertDeepEqual(bp.series.map((s) => s.legacyKeys), [['A'], ['B'], undefined]);
     assertDeepEqual(bp.moduleRefLines.map((l) => l.key), ['l:mean']);
     const bo = byOperatorChart(r, t);
     assertDeepEqual(bo.groups.map((g) => g.key), ['A', 'B']);
@@ -272,6 +276,43 @@ suite('MSA Typ 2 Viewmodel — role keys', () => {
       assertDeepEqual(c.moduleRefLines.map((l) => l.key), ['l:ucl', 'l:cl', 'l:lcl']);
     }
     h.release();
+  });
+
+  test('an operator named part-mean does not share its key with the part-mean role series', () => {
+    const h = host();
+    h.sheet.op = h.sheet.op.map((o) => (o === 'B' ? 'part-mean' : o));
+    const cfg = byPartChart(resultOf(h.vm.analysis), t);
+    h.release();
+    const keys = cfg.series.map((s) => s.key);
+    assertDeepEqual(keys, ['level:A', 'level:part-mean', 'part-mean']);
+    assertEqual(new Set(keys).size, keys.length);
+    // A colour set on the operator in the editor stays with the operator.
+    const ed = scatterChart.editable;
+    const shown = pickShown(applyEdits(cfg, {}, ed, new Set()), ed, cfg);
+    const after = { series: shown.series.map((s, i) => (i === 1 ? { ...s, color: '#12ab34' } : s)) };
+    const { next } = diffEdits({}, shown, after, ed, new Set(), cfg);
+    assertDeepEqual(applyEdits(cfg, next, ed, new Set()).series.map((s) => s.color),
+      [cfg.series[0].color, '#12ab34', cfg.series[2].color]);
+  });
+
+  test('editor rows stored under the v2.9.0 operator keys still match, each exactly once', () => {
+    const h = host();
+    h.sheet.op = h.sheet.op.map((o) => (o === 'B' ? 'part-mean' : o));
+    const cfg = byPartChart(resultOf(h.vm.analysis), t);
+    h.release();
+    const ed = scatterChart.editable;
+    // v2.9.0: operator A under its bare level; 'part-mean' was read by the operator and the role alike.
+    const stored = { series: [{ key: 'A', name: 'A', color: 'red' }, { key: 'part-mean', name: 'x̄ Part', color: 'blue' }] };
+    assertDeepEqual(applyEdits(cfg, stored, ed, new Set()).series.map((s) => s.color),
+      ['red', cfg.series[1].color, 'blue']);
+    // The next edit of operator A moves its old row to the new key.
+    const shown = pickShown(applyEdits(cfg, stored, ed, new Set()), ed, cfg);
+    const after = { series: shown.series.map((s, i) => (i === 0 ? { ...s, symbol: 'square' } : s)) };
+    const { next } = diffEdits(stored, shown, after, ed, new Set(), cfg);
+    assertDeepEqual(next.series, [
+      { key: 'level:A', name: 'A', color: 'red', symbol: 'square' },
+      { key: 'part-mean', name: 'x̄ Part', color: 'blue' },
+    ]);
   });
 
   test('type 3: one value series; component groups by role', () => {

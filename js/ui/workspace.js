@@ -13,6 +13,7 @@ import { runExport } from '../core/exporter.js';
 import { describeElement } from '../core/context-help.js';
 import { findInstancePhase, duplicateInstance } from '../core/router/instance-ops.js';
 import { shortcutRegistry } from '../core/shortcut-registry.js';
+import { EXAMPLE_CHANNEL } from '../core/example-channel.js';
 
 /**
  * Obergrenze für `whenInstanceReady`. Großzügig: ein Einhängen lädt einen
@@ -131,6 +132,8 @@ export class Workspace {
     this._instanceService = null;
     /** @type {((stack: object[], caller: { instanceId: string|null, moduleId: string, quiet?: boolean }) => Promise<object>)|null} (set via setModuleInteract) */
     this._moduleInteract = null;
+    /** @type {((instanceIds: string[]) => void)|null} the background-change toast (set via setBackgroundNotifier) */
+    this._backgroundNotifier = null;
   }
 
   /**
@@ -149,9 +152,16 @@ export class Workspace {
   /**
    * Den Stapelweg der Agentenfläche für Module verdrahten
    * (`ctx.instances.interact`). Vor dem Setzen meldet `interact` `surface_failed`.
-   * @param {(stack: object[], caller: { instanceId: string|null, moduleId: string, quiet?: boolean }) => Promise<object>} fn
+   * @param {(stack: object[], caller: { instanceId: string|null, moduleId: string, quiet?: boolean, onBackgroundChange?: (ids: string[]) => void }) => Promise<object>} fn
    */
   setModuleInteract(fn) { this._moduleInteract = fn; }
+
+  /**
+   * Wire the background-change toast of the agent surface, for changes the
+   * example loader collected but could not name (`ctx[EXAMPLE_CHANNEL]`).
+   * @param {(instanceIds: string[]) => void} fn
+   */
+  setBackgroundNotifier(fn) { this._backgroundNotifier = fn; }
 
   /**
    * Einen Stapel für einen Kerndienst (etwa die ZEG-Synchronisation) über die
@@ -184,7 +194,7 @@ export class Workspace {
   /**
    * Gemeinsamer Stapelweg für Module und Kerndienste.
    * @param {object[]} stack
-   * @param {{ instanceId: string|null, moduleId: string, quiet?: boolean }} caller
+   * @param {{ instanceId: string|null, moduleId: string, quiet?: boolean, onBackgroundChange?: (ids: string[]) => void }} caller
    * @returns {Promise<object>}
    */
   async _interactAs(stack, caller) {
@@ -1069,7 +1079,16 @@ export class Workspace {
     // Lesen direkt; Schreiben nur als Stapel über die Agentenfläche, mit
     // gebundenem Aufrufer. Das Verdrahten kann später erfolgen als der Mount.
     const interact = (stack, { quiet = false } = {}) => this._interactAs(stack, { instanceId, moduleId, ...(quiet ? { quiet } : {}) });
+    // Core-only, for the example loader (`loadExample`): the changed instances
+    // come back to it instead of the background toast; what it cannot name
+    // goes to that toast after all.
+    /** @type {import('../core/example-channel.js').ExampleChannel} */
+    const exampleChannel = Object.freeze({
+      interact: (stack, report) => this._interactAs(stack, { instanceId, moduleId, onBackgroundChange: report }),
+      notifyBackground: (ids) => this._backgroundNotifier?.(ids),
+    });
     return {
+      [EXAMPLE_CHANNEL]: exampleChannel,
       instanceId,
       instances: svc ? Object.freeze({ list: svc.list, read: svc.read, readSync: svc.readSync, interact }) : undefined,
       eventBus: this._eventBus,

@@ -24,6 +24,8 @@ import { icon } from '../icon.js';
 import { h } from '../dom.js';
 import { debounce } from '../debounce.js';
 import { rgbLuminance } from './color-schemes.js';
+import { resolvePlotFill } from './plot-fill.js';
+import { edPlotFillRow } from './editor-plot-fill.js';
 import { kindOf, matchStoredKeys } from './legend-keys.js';
 
 /** Font families embedded in SVG for export fidelity */
@@ -85,7 +87,7 @@ export default class ChartBase {
   static editorKeys = [
     'title', 'showTitle', 'xLabel', 'yLabel', 'showXLabel', 'showYLabel',
     'showLegend', 'titleSize', 'titleColor', 'labelSize', 'xLabelSize', 'yLabelSize', 'xLabelColor', 'yLabelColor', 'tickSize', 'tickColor', 'legendSize', 'showXTicks', 'showYTicks',
-    'showXGrid', 'showYGrid', 'bgColor', 'frameStyle', 'frameColor', 'frameWidth', 'refLines', 'refAreas', 'axisRange', 'axisFormat',
+    'showXGrid', 'showYGrid', 'bgColor', 'plotFill', 'frameStyle', 'frameColor', 'frameWidth', 'refLines', 'refAreas', 'axisRange', 'axisFormat',
     'chartWidth', 'chartHeight', 'sizeExportOnly', 'legendOrder', 'legendHidden',
   ];
 
@@ -331,6 +333,9 @@ export default class ChartBase {
    * @private
    */
   _buildEditor() {
+    // Abort a running stop move first: it must not write into the rebuilt editor.
+    this._plotFillRow?.detach();
+    this._plotFillRow = null;
     const inner = this._editorInner;
     inner.replaceChildren();
     this._closeSeriesPicker();
@@ -362,10 +367,23 @@ export default class ChartBase {
     const auto = this._autoLabels || {};
 
     // Chart section: plot size (screen + export, or export only), background, frame
-    inner.appendChild(edChartSection(cfg, onChange, (changes) => {
+    const chartSection = edChartSection(cfg, onChange, (changes) => {
       Object.assign(cfg, changes);
       onChange();
-    }, openColorPicker, t, this.locale));
+    }, openColorPicker, t, this.locale);
+    inner.appendChild(chartSection);
+    // Plot area fill: only for types that drew axes (not pie, not node diagram).
+    if (this._xTick && this._yTick && this._xDomain && this._yDomain) {
+      this._plotFillRow = edPlotFillRow(cfg, {
+        t, pick: openColorPicker, onChange, onUpdate,
+        preview: () => this.render(),
+        axes: this._plotFillAxes(),
+        lang: this.locale,
+        gestureT: (key, params) => (this.context?.i18n ? this.context.i18n.t(key, params) : key),
+        notify: (message, type) => this.context?.notify?.(message, type),
+      });
+      chartSection.appendChild(this._plotFillRow.el);
+    }
 
     // Title section
     inner.appendChild(edTitleSection(cfg, onChange, t, onEdit, auto, { fontSize: true }));
@@ -549,6 +567,43 @@ export default class ChartBase {
     if (typeof this._buildTypeEditor === 'function') {
       this._buildTypeEditor(inner, t, onUpdate, onChange);
     }
+  }
+
+  /**
+   * Axes a plot area gradient may be bound to: not categorical and with a
+   * settable value range (`_axisRangeAxes`) — a group axis (boxplot,
+   * individual value plot) or a transformed axis (probability plot) is not.
+   * A stored x/y anchor on another axis is drawn as the area fallback.
+   * @private
+   * @returns {{ x: boolean, y: boolean }}
+   */
+  _plotFillNumeric() {
+    const ranged = this._axisRangeAxes();
+    return {
+      x: this.config.categoricalX !== true && ranged.x === true,
+      y: this.config.categoricalY !== true && ranged.y === true,
+    };
+  }
+
+  /**
+   * Axes of the plot area fill row, read when used (always the last render):
+   * which axes a gradient may follow, their visible range and tick step
+   * (distance of the first two ticks, else a tenth of the range).
+   * @private
+   * @returns {{ numeric: {x: boolean, y: boolean}, range: {x: number[], y: number[]}, tickStep: {x: number, y: number} }}
+   */
+  _plotFillAxes() {
+    const chart = this;
+    const step = (tick, d) => {
+      const ts = tick?.ticks;
+      const s = ts && ts.length > 1 ? Math.abs(ts[1] - ts[0]) : NaN;
+      return Number.isFinite(s) && s > 0 ? s : Math.abs(d.max - d.min) / 10;
+    };
+    return {
+      get numeric() { return chart._plotFillNumeric(); },
+      get range() { return { x: [chart._xDomain.min, chart._xDomain.max], y: [chart._yDomain.min, chart._yDomain.max] }; },
+      get tickStep() { return { x: step(chart._xTick, chart._xDomain), y: step(chart._yTick, chart._yDomain) }; },
+    };
   }
 
   /**
@@ -1866,6 +1921,9 @@ export default class ChartBase {
       }
     });
 
+    // Plot area fill under every other plot layer.
+    this._drawPlotFill(svg, defs, clipId, pa, xScale, yScale, xD, yD);
+
     // Chart-type underlay (e.g. a raster image) below reference areas, grid
     // and reference lines. Dropped again when the type draws nothing.
     const underlayGroup = svgEl('g', { 'clip-path': `url(#${clipId})` }, svg);
@@ -2079,6 +2137,44 @@ export default class ChartBase {
 
   // ── Reference Areas ──────────────────────────────────────────────
 
+  /**
+   * Draw the plot area fill (`config.plotFill`): one rect over the plot area,
+   * solid or with a linear gradient defined in `defs`. Nothing without a usable fill.
+   * @param {SVGElement} svg
+   * @param {SVGElement} defs
+   * @param {string} clipId
+   * @param {{x:number,y:number,w:number,h:number}} pa
+   * @param {(v:number)=>number} xScale
+   * @param {(v:number)=>number} yScale
+   * @param {{min:number,max:number}} xD visible x domain
+   * @param {{min:number,max:number}} yD visible y domain
+   */
+  _drawPlotFill(svg, defs, clipId, pa, xScale, yScale, xD, yD) {
+    const fill = resolvePlotFill(this.config.plotFill, {
+      rect: pa, xScale, yScale,
+      numeric: this._plotFillNumeric(),
+      range: { x: [xD.min, xD.max], y: [yD.min, yD.max] },
+    });
+    if (!fill) return;
+    const group = svgEl('g', { 'clip-path': `url(#${clipId})` }, svg);
+    let paint;
+    if (fill.line) {
+      const id = `plot-fill-${this._uid}`;
+      const grad = svgEl('linearGradient', {
+        id, gradientUnits: 'userSpaceOnUse', spreadMethod: 'pad',
+        x1: fill.line.x1, y1: fill.line.y1, x2: fill.line.x2, y2: fill.line.y2,
+      }, defs);
+      fill.stops.forEach((st) => svgEl('stop', { offset: st.offset, 'stop-color': resolveColor(st.color) }, grad));
+      paint = `url(#${id})`;
+    } else {
+      paint = resolveColor(fill.color);
+    }
+    svgEl('rect', {
+      x: pa.x, y: pa.y, width: pa.w, height: pa.h, fill: paint,
+      'data-part': 'plot-fill', 'pointer-events': 'none',
+    }, group);
+  }
+
   /** @private */
   _drawRefArea(parent, area, idx, xScale, yScale, pa) {
     let x, y, w, rh;
@@ -2225,8 +2321,10 @@ export default class ChartBase {
    * depend on a recalculated value), `a:<label>` for reference areas (`a:`
    * alone when unlabelled, so the key does not depend on the UI language).
    * Repeated keys get a `#n` suffix. `legacyKeys` lists the other forms the
-   * entry answers to: the label key (a keyed item uses its key's kind) and,
-   * for an unlabelled line, the key older versions stored (`l:Y=<value>`).
+   * entry answers to: the keys a keyed item states itself in its own
+   * `legacyKeys` (keys an older version gave it, e.g. `s:A` for `s:level:A`),
+   * the label key (a keyed item uses its key's kind) and, for an unlabelled
+   * line, the key older versions stored (`l:Y=<value>`).
    *
    * `storedKey` is the key the entry is looked up under in `legendOrder` and
    * `legendHidden`: its own, a legacy key, or the stored key it took over
@@ -2281,7 +2379,10 @@ export default class ChartBase {
       e.key = keys[i];
       // A keyed entry is the same entry across renames and reorders: its key identifies it.
       if (e.keyed) e.source = e.key;
-      const legacy = [...new Set([byLabel[i], byValue[i]])].filter((k) => k !== keys[i]);
+      // The item's own legacy keys (keys an older version gave it) first, then its label keys.
+      const own = e.keyed && Array.isArray(e.legacyKeys) ? e.legacyKeys : [];
+      delete e.legacyKeys;
+      const legacy = [...new Set([...own, byLabel[i], byValue[i]])].filter((k) => k !== keys[i]);
       if (legacy.length) e.legacyKeys = legacy;
     });
     const order = Array.isArray(this.config.legendOrder) ? this.config.legendOrder : [];
@@ -2833,6 +2934,8 @@ export default class ChartBase {
    * Clean up: disconnect ResizeObserver, remove DOM, release references.
    */
   destroy() {
+    this._plotFillRow?.detach();
+    this._plotFillRow = null;
     this._closeSeriesPicker();
     this._editorPress.destroy();
     if (this._resizeObserver) {

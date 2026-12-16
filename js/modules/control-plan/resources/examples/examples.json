@@ -9,8 +9,8 @@
         "en": "Control Plan for the I-MR Chart with Shift"
       },
       "description": {
-        "de": "Ein Lenkungsplan mit einer Zeile für den Wellendurchmesser (LSL = 9,7 mm, Ziel = 10,0 mm, USL = 10,3 mm) und vier Reaktionsschritten. Das Beispiel legt die I-MR-Karte mit dem Sprung von μ = 10,00 auf μ = 10,18 ab Wert 30 gleich mit an und verknüpft die Zeile mit ihr.",
-        "en": "A control plan with one row for the shaft diameter (LSL = 9.7 mm, target = 10.0 mm, USL = 10.3 mm) and four reaction steps. The example also creates the I-MR chart with the step shift from μ = 10.00 to μ = 10.18 at observation 30 and links the row to it."
+        "de": "Ein Lenkungsplan mit zwei Zeilen: dem Wellendurchmesser (LSL = 9,7 mm, Ziel = 10,0 mm, USL = 10,3 mm) mit vier Reaktionsschritten und der Oberflächenrauheit Ra ohne Karte. Das Beispiel legt die I-MR-Karte mit dem Sprung von μ = 10,00 auf μ = 10,18 ab Wert 30 gleich mit an und verknüpft die Durchmesser-Zeile mit ihr. Im Signalprotokoll stehen quittierte Signale (mit Ursache, Datum und Benutzer, eines davon aus den Grenzen ausgeschlossen) neben noch offenen; die Ra-Zeile zeigt den Zustand „ohne Karte“.",
+        "en": "A control plan with two rows: the shaft diameter (LSL = 9.7 mm, target = 10.0 mm, USL = 10.3 mm) with four reaction steps, and the surface roughness Ra without a chart. The example also creates the I-MR chart with the step shift from μ = 10.00 to μ = 10.18 at observation 30 and links the diameter row to it. The signal log shows acknowledged signals (with cause, date and user, one of them excluded from the limits) next to still open ones; the Ra row shows the “no chart” state."
       },
       "source": "Qprovement synthetisch, NumPy default_rng, Seed=502 (Arbeitsblatt spc-imr-shift wiederverwendet)",
       "license": "public-domain",

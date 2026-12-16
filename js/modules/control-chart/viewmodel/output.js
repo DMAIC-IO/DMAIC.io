@@ -6,7 +6,7 @@
  * Texte baut der Presenter (`present.js`), einmal je Rechnung und Sprache.
  */
 import { columnName } from '../../../core/source-columns.js';
-import { annotationsOf } from '../domain/annotations.js';
+import { annotationsOf, rowOfPoint } from '../domain/annotations.js';
 import { errorOf } from '../domain/analyze.js';
 import { kpiOf, chartViewsOf, violationRowsOf } from './present.js';
 
@@ -74,7 +74,8 @@ export function outputView(ctx) {
     /** Die Zeilen der Verletzungsliste; leer ohne Ergebnis. */
     get violationRows() {
       if (!this.hasResult) return [];
-      return violationRowsOf(/** @type {Ok} */ (this.analysis), annotationsOf(this.model), this.t, gt, ctx.i18n.getLanguage());
+      const a = /** @type {Ok} */ (this.analysis);
+      return violationRowsOf(a, annotationsOf(this.model, a.rows), this.t, gt, ctx.i18n.getLanguage());
     },
     /** Es gibt Verletzungen. */
     get showViolations() { return this.violationRows.length > 0; },
@@ -88,11 +89,14 @@ export function outputView(ctx) {
      */
     openAnnotation(row) {
       const index = row.index;
+      // The worksheet row of the point: the annotation follows it (null without row ids).
+      const rows = /** @type {Ok} */ (this.analysis)?.rows ?? null;
+      const key = rowOfPoint(this.model, rows, index);
       return ctx.openDialog('annForm', {
-        args: { index },
+        args: key === null ? { index } : { index, row: key },
         title: this.t('annotationTitle', { idx: index + 1 }),
         confirmLabel: 'modules.control-chart.annotationSave',
-        delete: Object.hasOwn(annotationsOf(this.model), String(index)) ? 'removeAnnotation' : undefined,
+        delete: Object.hasOwn(annotationsOf(this.model, rows), String(index)) ? 'removeAnnotation' : undefined,
       });
     },
     /**

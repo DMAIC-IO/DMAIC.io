@@ -85,6 +85,7 @@
  * @property {number} rowCount
  * @property {number} columnCount
  * @property {Array<{ index: number, head?: { id: string, name: string, shortName: string, type: 'numeric'|'text'|'date'|'time'|'currency'|'percent'|'binary', unit: string|null, role: 'continuous'|'categorical'|'ordinal'|'date'|'identifier'|'freeText'|null, roleManual: boolean, format: { decimals?: number, dateFormat?: 'dd.MM.yyyy'|'yyyy-MM-dd'|'dd/MM/yyyy'|'MM/dd/yyyy'|'d. MMMM yyyy', timeFormat?: 'HH:mm'|'HH:mm:ss', currencySymbol?: string }, meta: { lock?: 'hard'|'soft', reason?: string, managedBy?: string, managedRef?: string, categoricalCoding?: Record<string, number> }|null }, start?: number, values?: Array<number|string|boolean|null>, formulas?: Record<string, string|null> }>} cols
+ * @property {string[]} [rowIds]
  */
 
 /**
@@ -199,6 +200,7 @@
  * @property {number} count
  * @property {Array<Array<number|string|boolean|null>>} cols
  * @property {Record<string, Record<string, string>>} formulas
+ * @property {string[]} [rowIds]
  */
 
 /**

@@ -19,13 +19,15 @@ import {
   needsJustification, isHighSeverity, suggestsSpecialChar,
 } from '../domain/rating.js';
 import { S_BANDS, O_BANDS, D_BANDS, AP_TABLE, AP_CATEGORY, bandLabel } from '../domain/ap.js';
-import { RPN_ROWS, RPN_SECOND, scaleRow } from '../domain/scales.js';
+import { RPN_ROWS, RPN_SECOND, scaleRow, isDefaultScaleText } from '../domain/scales.js';
 import { toRows } from '../io/table.js';
 import { UiState } from './state.js';
 
 /** @typedef {import('../domain/model.types.js').StateFields['risks'][number]} Risk */
 /** @typedef {'sev'|'occ'|'det'} Dim */
 
+/** Languages whose default scale texts old cells may still carry. */
+const SCALE_LANGS = ['de', 'en'];
 /** Dimensionen der Skalen in Anzeigereihenfolge. */
 const DIMS = /** @type {const} */ (['sev', 'occ', 'det']);
 /** Überschrift je Dimension. */
@@ -201,12 +203,17 @@ export default createModule({
       /** Skalen ein- oder ausblenden. */
       toggleScale() { this.state.scaleVisible = !this.state.scaleVisible; },
       /**
-       * Eigener Skalentext, sonst der mitgelieferte der aktiven Sprache.
+       * Eigener Skalentext, sonst der mitgelieferte der aktiven Sprache. Ein
+       * gespeicherter Text, der genau dem Vorgabetext dieser Zelle in einer
+       * unterstützten Sprache entspricht, gilt als Vorgabe (alte Projekte
+       * frieren ihn ein) und folgt der aktiven Sprache; geschrieben wird dabei nichts.
        * @param {string} key @returns {string}
        */
       scaleText(key) {
         const custom = this.model.scales[key];
-        return custom != null ? custom : this.t(key);
+        if (custom == null) return this.t(key);
+        const defaults = SCALE_LANGS.map((lang) => ctx.i18n.tf('modules.fmea', lang)(key));
+        return isDefaultScaleText(custom, defaults) ? this.t(key) : custom;
       },
       /**
        * Eine Skalenzelle verlassen: schreibt nur, wenn der Text vom
@@ -222,8 +229,9 @@ export default createModule({
           this.model.setScaleValue({ key, text });
         } catch (err) {
           console.warn('fmea: Skalentext nicht übernommen', err);
-          el.textContent = this.scaleText(key);
         }
+        // A typed default of another language shows as the active one.
+        el.textContent = this.scaleText(key);
       },
       /** Die drei RPN-Skalen mit Köpfen und Zeilen. */
       get rpnScales() {

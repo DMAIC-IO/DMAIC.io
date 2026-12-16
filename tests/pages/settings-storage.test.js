@@ -1,0 +1,61 @@
+/**
+ * Tests for js/pages/settings/settings-storage.js — the "Storage" settings
+ * section that lists and deletes the data of older versions. `find` and
+ * `remove` are injected, so no real storage is touched.
+ */
+import { suite, test, assertEqual, assertDeepEqual } from '../test-utils.js';
+import { storageSettingsData } from '../../js/pages/settings/settings-storage.js';
+
+const V = (versionMM, projectCount) => ({ versionMM, label: `v${versionMM}`, projectCount, legacy: false });
+
+/** Fake storage: `find` lists what `remove` has not removed yet. */
+function setup({ fail = false } = {}) {
+  let stored = [V('2.8', 4), V('2.7', 1)];
+  const removed = [];
+  const notes = [];
+  const data = storageSettingsData({
+    i18n: { t: (key, p) => (p ? `${key}:${JSON.stringify(p)}` : key) },
+    notify: (msg, kind) => notes.push([msg, kind]),
+    find: () => stored,
+    remove: async (mm) => {
+      if (fail) throw new Error('blocked');
+      removed.push(mm);
+      stored = stored.filter((v) => v.versionMM !== mm);
+    },
+  });
+  return { data, removed, notes };
+}
+
+suite('pages/settings-storage', () => {
+  test('lists what find returns', () => {
+    const { data } = setup();
+    assertDeepEqual(data.oldVersions.map((v) => v.versionMM), ['2.8', '2.7']);
+  });
+
+  test('deleteOldVersion removes, refreshes and notifies success', async () => {
+    const { data, removed, notes } = setup();
+    await data.deleteOldVersion('2.8');
+    assertDeepEqual(removed, ['2.8']);
+    assertDeepEqual(data.oldVersions.map((v) => v.versionMM), ['2.7']);
+    assertDeepEqual(notes, [['settings.storageDeleted', 'success']]);
+  });
+
+  test('deleteAllOldVersions removes every listed version', async () => {
+    const { data, removed } = setup();
+    await data.deleteAllOldVersions();
+    assertDeepEqual(removed, ['2.8', '2.7']);
+    assertEqual(data.oldVersions.length, 0);
+  });
+
+  test('a failing remove notifies an error and keeps the entry', async () => {
+    const { data, notes } = setup({ fail: true });
+    await data.deleteOldVersion('2.8');
+    assertDeepEqual(notes, [['settings.storageDeleteFailed', 'error']]);
+    assertEqual(data.oldVersions.length, 2);
+  });
+
+  test('oldVersionCountText uses the project count', () => {
+    const { data } = setup();
+    assertEqual(data.oldVersionCountText(V('2.8', 4)), 'crossVersion.projectsCount:{"count":4}');
+  });
+});

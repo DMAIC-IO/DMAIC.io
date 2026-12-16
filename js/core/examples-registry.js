@@ -493,7 +493,7 @@ export function provisionWorksheet(context, wsState) {
   // active sheet's name tells them apart.
   const sheetName = wsState.sheets.find(s => s.id === sheetId)?.name;
   const instanceId = provisionInstance(context, {
-    moduleId: 'worksheet', phase: 'data', state: wsState,
+    moduleId: 'worksheet', phase: 'data', state: withSheetRowIds(wsState),
     customName: sheetName ? uniqueWorksheetTabName(context.stateManager, sheetName) : undefined,
   });
   if (!instanceId) return null;
@@ -501,6 +501,34 @@ export function provisionWorksheet(context, wsState) {
   const ref = { instanceId, sheetId };
   if (key && pool) pool.set(key, ref);
   return ref;
+}
+
+/**
+ * The worksheet state with one row id per row on every sheet: an example is new
+ * content, so its rows get their ids in the write that stores it (worksheet
+ * row ids). Old-form sheets (`state`) get `state.rowIds` (the migration
+ * carries them), current-form sheets `data.rowIds`; ids already there stay.
+ * The input stays unchanged.
+ * @param {any} wsState
+ * @returns {any}
+ */
+function withSheetRowIds(wsState) {
+  const ids = (/** @type {number} */ n) => Array.from({ length: n }, () => uid());
+  return {
+    ...wsState,
+    sheets: wsState.sheets.map((/** @type {any} */ sh) => {
+      if (sh?.data && typeof sh.data === 'object' && Number.isInteger(sh.data.rowCount)) {
+        return Array.isArray(sh.data.rowIds) ? sh : { ...sh, data: { ...sh.data, rowIds: ids(sh.data.rowCount) } };
+      }
+      const st = sh?.state;
+      if (!st || typeof st !== 'object' || Array.isArray(st.rowIds)) return sh;
+      const cols = Array.isArray(st.columns) ? st.columns : [];
+      // Like the migration: without `rowCount` the longest column counts.
+      const rowCount = Number.isFinite(st.rowCount) ? Math.max(0, Math.floor(st.rowCount))
+        : Math.max(0, ...cols.map((/** @type {any} */ c) => (Array.isArray(c?.values) ? c.values.length : 0)));
+      return { ...sh, state: { ...st, rowIds: ids(rowCount) } };
+    }),
+  };
 }
 
 /**

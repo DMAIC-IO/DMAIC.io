@@ -59,6 +59,19 @@ function canon(v) {
 }
 
 /**
+ * The state after undo, without the row ids the command assigned: assigning
+ * ids is not undone (they are invisible), cells and order are.
+ * @param {string} now JSON after undo @param {string} before JSON before the command
+ * @returns {string}
+ */
+function withoutAssignedRowIds(now, before) {
+  const was = JSON.parse(before);
+  const state = JSON.parse(now);
+  state.sheets.forEach((s, i) => { if (s.data && !Object.hasOwn(was.sheets[i]?.data ?? {}, 'rowIds')) delete s.data.rowIds; });
+  return canon(state);
+}
+
+/**
  * Kommando ausführen, dann Rückgängig (Umkehrungen rückwärts), dann
  * Wiederholen; prüft beide Stände.
  * @param {ReturnType<typeof setup>} w @param {object} cmd @returns {any} Ergebnis des Kommandos
@@ -71,7 +84,7 @@ function roundTrip(w, cmd) {
   const undo = w.seen.inverses;
   assert(Array.isArray(undo) && undo.length > 0, `${cmd.type}: keine Umkehrung gesammelt`);
   const redo = collectInverses(w.m, () => { for (const c of [...undo].reverse()) w.m.execute(c); });
-  assertEqual(w.json(), before, `${cmd.type}: Rückgängig ergibt den Ausgangsstand`);
+  assertEqual(withoutAssignedRowIds(w.json(), before), before, `${cmd.type}: Rückgängig ergibt den Ausgangsstand`);
   collectInverses(w.m, () => { for (const c of [...redo].reverse()) w.m.execute(c); });
   assertEqual(w.json(), after, `${cmd.type}: Wiederholen ergibt den Stand danach`);
   return result;
@@ -434,7 +447,7 @@ suite('worksheet: writeColumns', () => {
       { to: 'append', name: 'B', values: [1] },
       { to: 'append', name: 'C', values: [2] },
     ] });
-    assertEqual(w.seen.inverses.length, 1, 'eine Umkehrung');
+    assertEqual(w.seen.inverses.filter((c) => c.type === 'restoreCells').length, 1, 'eine Umkehrung der Zellen');
   });
 
   test('returns column ids in order', () => {
@@ -566,7 +579,7 @@ suite('worksheet: pasteBlock (Verhalten aus importFromClipboard)', () => {
     const w = setup({ heads: [col('a', { shortName: 'C1' }), col('b', { shortName: 'C2', meta: { lock: 'hard' } }), col('c', { shortName: 'C3' })], cells: [[10, 20, 30], [1, 1, 2], [null, null, null]] });
     const r = roundTrip(w, { type: 'pasteBlock', sheetId: 's1', columnId: 'a', startRow: 1, rows: [['5', '6', '7'], ['8', '9', '10']] });
     assertDeepEqual(r, { columns: 2, rows: 2 }, 'zählt nur geschriebene Spalten');
-    const inv = w.seen.inverses[0];
+    const inv = w.seen.inverses.find((c) => c.type === 'restoreCells');
     assertDeepEqual(inv.cols.map((e) => e.index).sort(), [0, 2], 'Umkehrung nur für geschriebene Spalten');
     assertDeepEqual(values(w, 0), [10, 5, 8]);
     assertDeepEqual(values(w, 1), [1, 1, 2], 'gesperrte Spalte unverändert');
@@ -583,7 +596,11 @@ suite('worksheet: pasteBlock (Verhalten aus importFromClipboard)', () => {
     assertDeepEqual(values(w, 1), [1, 1, 2, null], 'gesperrte Spalte nur verlängert');
     assertDeepEqual(values(w, 2), [null, null, 7, 10]);
     for (const inv of w.seen.inverses) w.m.execute(inv);
-    assertDeepEqual(canon(sheet(w)), before);
+    // The row ids the paste assigned stay (not undone, invisible); the cells are back.
+    const now = JSON.parse(canon(sheet(w)));
+    assertEqual(now.data.rowIds.length, 3);
+    delete now.data.rowIds;
+    assertDeepEqual(canon(now), before);
   });
 
   test('nur gesperrte Zielspalten: Fehler, nichts geschrieben', () => {

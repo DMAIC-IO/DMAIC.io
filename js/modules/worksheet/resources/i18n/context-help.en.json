@@ -16,6 +16,9 @@
     "rows": {
       "help": "The data rows of the sheet, each row in column order. Bulk data: without options.fields = ['rows'] only the extent is returned."
     },
+    "rowIds": {
+      "help": "One id per row of the sheet, in row order: a row keeps its id when rows are inserted, deleted, moved or sorted, so other modules (control-chart annotations) can find it again. null for the rows of an older sheet until its first change of the row set or order gives every row an id. Bulk data: without options.fields = ['rowIds'] only the extent is returned."
+    },
     "formulas": {
       "help": "Which cells of the sheet are computed, each with columnId, zero-based row and formula text. Bulk data: without options.fields = ['formulas'] only the extent is returned."
     },
@@ -117,7 +120,8 @@
         "rowCount": "Saved state for the inverse.",
         "columnCount": "Saved state for the inverse.",
         "cols": "Saved state for the inverse.",
-        "command": "The command as one object with sheetId, rowCount, columnCount and cols."
+        "rowIds": "Saved state for the inverse.",
+        "command": "The command as one object with sheetId, rowCount, columnCount, cols and rowIds."
       }
     },
     "addColumn": {
@@ -256,14 +260,15 @@
       }
     },
     "restoreRows": {
-      "help": "Undo only: puts removed rows back with their values and formulas. Agents do not call it.",
+      "help": "Undo only: puts removed rows back with their values, formulas and row ids. Agents do not call it.",
       "params": {
         "sheetId": "The id of the sheet, as read().sheets[].id names it.",
         "startRow": "Saved state for the inverse.",
         "count": "Saved state for the inverse.",
         "cols": "Saved state for the inverse.",
         "formulas": "Saved state for the inverse.",
-        "command": "The command as one object with sheetId, startRow, count, cols and formulas."
+        "rowIds": "Saved state for the inverse.",
+        "command": "The command as one object with sheetId, startRow, count, cols, formulas and rowIds."
       }
     },
     "addSheet": {

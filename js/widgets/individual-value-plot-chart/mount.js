@@ -1,12 +1,5 @@
-/** Einzelwertdiagramm: Gruppenfarben als Farbliste des Typs. */
+/** Individual value plot: group colours, strokes and the eye are read from the group itself (stored by series key). */
 import widget from './schema.js';
 import { chartMount } from '../chart-mount.js';
 
-/** @param {any} c @returns {any} */
-function toChart(c) {
-  const out = { ...c };
-  if (Array.isArray(out.groups) && out.groups.some((/** @type {any} */ g) => g.color)) out.pointColors = out.groups.map((/** @type {any} */ g) => g.color);
-  return out;
-}
-
-export const mount = chartMount(widget, toChart);
+export const mount = chartMount(widget);

@@ -1,7 +1,7 @@
 import { suite, test, assertDeepEqual } from '../test-utils.js';
 import { checkValue } from '../../js/core/model.js';
 import { REF_LINE } from '../../js/widgets/chart-parts.js';
-import { applyEdits, diffEdits, ownedKeys, pickShown } from '../../js/widgets/chart-edits.js';
+import { applyEdits, diffEdits, ownedKeys, pickShown, storedRow } from '../../js/widgets/chart-edits.js';
 
 const editable = { base: ['title', 'showLegend', 'refLines', 'barGap'], series: ['fillColor', 'visible'] };
 
@@ -212,5 +212,54 @@ suite('visible back on: the module decides again', () => {
     const cfg = { groups: [{ key: 'a', name: 'A', values: [1, 2], visible: false }] };
     const next = diffEdits({}, pickShown(cfg, ed, cfg), pickShown({ groups: [{ ...cfg.groups[0], visible: true }] }, ed, cfg), ed, new Set(), cfg).next;
     assertDeepEqual(next.series, [{ key: 'a', name: 'A', visible: true }]);
+  });
+
+  test('storedRow: finds the row by key, an old row without key by name, never a row of another key', () => {
+    const edits = { series: [{ key: 'k1', name: 'A', color: 'red' }, { name: 'B', color: 'blue' }, { key: 'k9', name: 'C', color: 'green' }] };
+    assertDeepEqual(storedRow(edits, { key: 'k1', name: 'Renamed' }).color, 'red');
+    assertDeepEqual(storedRow(edits, { name: 'B' }).color, 'blue');
+    assertDeepEqual(storedRow(edits, { key: 'k2', name: 'B' }).color, 'blue');
+    assertDeepEqual(storedRow(edits, { key: 'k2', name: 'C' }), undefined);
+    assertDeepEqual(storedRow(null, { name: 'A' }), undefined);
+  });
+
+  test('a colour stored by key stays with its series when an earlier series is deleted', () => {
+    const ed2 = { base: [], series: ['color'], items: 'groups' };
+    const cfg = { groups: [{ key: 'r1', name: 'A', values: [1] }, { key: 'r2', name: 'B', values: [2] }] };
+    const shown = pickShown(cfg, ed2, cfg);
+    const after = { series: [shown.series[0], { ...shown.series[1], color: '#123456' }] };
+    const { next } = diffEdits(null, shown, after, ed2, new Set(), cfg);
+    assertDeepEqual(next.series, [{ key: 'r2', name: 'B', color: '#123456' }]);
+    const without = { groups: [cfg.groups[1]] };
+    assertDeepEqual(applyEdits(without, next, ed2, new Set()).groups[0].color, '#123456');
+  });
+});
+
+suite('Series edits: legacy keys', () => {
+  test('applyEdits: a row under a legacy key applies when no row has the item key', () => {
+    const cfg = { series: [{ key: 'level:A', legacyKeys: ['A'], name: 'A' }, { key: 'level:B', legacyKeys: ['B'], name: 'B' }] };
+    const edits = { series: [{ key: 'A', name: 'A', fillColor: 'red' }, { key: 'level:B', name: 'B', fillColor: 'green' }, { key: 'B', name: 'B', fillColor: 'pink' }] };
+    assertDeepEqual(applyEdits(cfg, edits, editable, new Set()).series.map((s) => s.fillColor), ['red', 'green']);
+  });
+
+  test("applyEdits: a legacy key that is another item's own key is not taken over", () => {
+    const cfg = { series: [{ key: 'level:x', legacyKeys: ['x'], name: 'x' }, { key: 'x', name: 'Role' }] };
+    const edits = { series: [{ key: 'x', name: 'Role', fillColor: 'blue' }] };
+    assertDeepEqual(applyEdits(cfg, edits, editable, new Set()).series.map((s) => s.fillColor), [undefined, 'blue']);
+  });
+
+  test('applyEdits: a legacy row is used by one item only', () => {
+    const cfg = { series: [{ key: 'k1', legacyKeys: ['old'], name: 'A' }, { key: 'k2', legacyKeys: ['old'], name: 'B' }] };
+    const edits = { series: [{ key: 'old', name: 'A', fillColor: 'red' }] };
+    assertDeepEqual(applyEdits(cfg, edits, editable, new Set()).series.map((s) => s.fillColor), ['red', undefined]);
+  });
+
+  test('diffEdits: the next edit moves a legacy row to the item key', () => {
+    const cfg = { series: [{ key: 'level:A', legacyKeys: ['A'], name: 'A' }] };
+    const prev = { series: [{ key: 'A', name: 'A', fillColor: 'red' }] };
+    const before = pickShown(applyEdits(cfg, prev, editable, new Set()), editable, cfg);
+    const after = { series: [{ ...before.series[0], visible: false }] };
+    assertDeepEqual(diffEdits(prev, before, after, editable, new Set(), cfg).next,
+      { series: [{ key: 'level:A', name: 'A', fillColor: 'red', visible: false }] });
   });
 });
