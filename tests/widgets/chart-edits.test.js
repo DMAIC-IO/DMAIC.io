@@ -1,7 +1,7 @@
 import { suite, test, assertDeepEqual } from '../test-utils.js';
 import { checkValue } from '../../js/core/model.js';
 import { REF_LINE } from '../../js/widgets/chart-parts.js';
-import { applyEdits, diffEdits, ownedKeys, pickShown, storedRow } from '../../js/widgets/chart-edits.js';
+import { applyEdits, diffEdits, ownedKeys, pickShown, rekeyEdits, storedRow } from '../../js/widgets/chart-edits.js';
 
 const editable = { base: ['title', 'showLegend', 'refLines', 'barGap'], series: ['fillColor', 'visible'] };
 
@@ -261,5 +261,41 @@ suite('Series edits: legacy keys', () => {
     const after = { series: [{ ...before.series[0], visible: false }] };
     assertDeepEqual(diffEdits(prev, before, after, editable, new Set(), cfg).next,
       { series: [{ key: 'level:A', name: 'A', fillColor: 'red', visible: false }] });
+  });
+  test('rekeyEdits: name rows, area references and legend entries move to the key of the only item with that name', () => {
+    const items = [{ key: 'r1', name: 'Umsatz' }, { key: 'r2', name: 'Kosten' }];
+    const edits = {
+      title: 'T',
+      series: [{ name: 'Umsatz', color: 'red' }, { key: 'r2', name: 'Kosten', color: 'blue' }],
+      fills: [{ series: 'Umsatz', to: 'series', toSeries: 'Kosten', color: 'g' }, { series: 'r2', to: 'value', value: 0, color: 'h' }],
+      legendOrder: ['s:Kosten', 's:Umsatz', 'l:Y='],
+      legendHidden: ['s:Umsatz'],
+    };
+    assertDeepEqual(rekeyEdits(edits, items), {
+      title: 'T',
+      series: [{ key: 'r1', name: 'Umsatz', color: 'red' }, { key: 'r2', name: 'Kosten', color: 'blue' }],
+      fills: [{ series: 'r1', to: 'series', toSeries: 'r2', color: 'g' }, { series: 'r2', to: 'value', value: 0, color: 'h' }],
+      legendOrder: ['s:r2', 's:r1', 'l:Y='],
+      legendHidden: ['s:r1'],
+    });
+    assertDeepEqual(edits.series[0], { name: 'Umsatz', color: 'red' });
+  });
+
+  test('rekeyEdits: nothing to move returns the same object', () => {
+    const edits = { series: [{ key: 'r1', name: 'A', color: 'red' }], fills: [{ series: 'r1', color: 'g' }] };
+    assertDeepEqual(rekeyEdits(edits, [{ key: 'r1', name: 'A' }]) === edits, true);
+    assertDeepEqual(rekeyEdits(null, [{ key: 'r1', name: 'A' }]), null);
+  });
+
+  test('rekeyEdits: a name shared by several items, a keyless item or a name without item stays a name', () => {
+    const items = [{ key: 'r1', name: 'A' }, { key: 'r2', name: 'A' }, { name: 'B' }];
+    const edits = { series: [{ name: 'A', color: 'red' }, { name: 'B', color: 'blue' }, { name: 'Gone', color: 'x' }], fills: [{ series: 'A' }, { series: 'B' }, { series: 'Gone' }] };
+    assertDeepEqual(rekeyEdits(edits, items) === edits, true);
+  });
+
+  test('rekeyEdits: a name row whose item already has a key row is dropped, the key row wins', () => {
+    const items = [{ key: 'r1', name: 'A' }];
+    const edits = { series: [{ name: 'A', color: 'red' }, { key: 'r1', name: 'A', color: 'blue' }], legendOrder: ['s:A', 's:r1'] };
+    assertDeepEqual(rekeyEdits(edits, items), { series: [{ key: 'r1', name: 'A', color: 'blue' }], legendOrder: ['s:r1'] });
   });
 });
