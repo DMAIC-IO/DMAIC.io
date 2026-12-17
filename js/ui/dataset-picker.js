@@ -56,6 +56,11 @@
  *            that ended it. Das Widget `dataset-picker` baut sie aus
  *            `datasets(…, { extension })` (`widgets/dataset-picker/extension.js`).
  *
+ * Collapsing (multi mode, two or more rows): a toggle at the far left of each
+ * header hides the row's slots and extension and shows the chosen columns
+ * instead. View state only — it follows its row, is never part of `value` and
+ * is not persisted.
+ *
  * Returned datasets:  [{ x: ref|null, y: ref|null, group: ref|null }, ...]
  * plus every `rowExtension.keys` entry per row when a row extension is set.
  * In single mode the array always has length 1.
@@ -64,6 +69,7 @@
 import { discoverColumns, refToKey, keyToRef, isPickerFocused } from './column-picker.js';
 import { h } from '../core/dom.js';
 import { nonReactive } from '../core/non-reactive.js';
+import { icon } from '../core/icon.js';
 
 /**
  * Der Spaltenfilter EINES Slots: `types`, `minCount`, `maxCount`. `group` und
@@ -110,6 +116,8 @@ export class DatasetPicker {
 
     // Datasets: array of objects mapping slotKey → ref|null
     this._datasets = [this._emptyDataset()];
+    // Collapsed flag per row, aligned with _datasets (view state, not in `value`).
+    this._collapsed = [false];
 
     // EventBus subscriptions
     this._unsubs = [];
@@ -138,6 +146,8 @@ export class DatasetPicker {
   /** Programmatically set datasets. */
   set value(datasets) {
     const list = Array.isArray(datasets) ? datasets : (datasets ? [datasets] : []);
+    const prev = this._datasets;
+    const prevCollapsed = this._collapsed;
     this._datasets = list.map(ds => {
       const obj = this._emptyDataset();
       for (const slot of this._slots) {
@@ -148,6 +158,7 @@ export class DatasetPicker {
       return obj;
     });
     if (this._datasets.length === 0) this._datasets.push(this._emptyDataset());
+    this._collapsed = this._carryCollapsed(prev, prevCollapsed);
     this._render();
   }
 
@@ -202,6 +213,40 @@ export class DatasetPicker {
     return ds;
   }
 
+  /**
+   * Collapsed flags for the new rows: by row id when the new row has one,
+   * else by position when the row count is unchanged.
+   */
+  _carryCollapsed(prev, prevCollapsed) {
+    const byId = new Map();
+    prev.forEach((ds, i) => { if (ds.id) byId.set(ds.id, Boolean(prevCollapsed[i])); });
+    const samePositions = prev.length === this._datasets.length;
+    return this._datasets.map((ds, i) => {
+      if (ds.id && byId.has(ds.id)) return byId.get(ds.id);
+      if (!ds.id && samePositions) return Boolean(prevCollapsed[i]);
+      return false;
+    });
+  }
+
+  /** Only rows that can be collapsed count as collapsed (multi mode, two or more rows). */
+  _isCollapsed(idx) {
+    return this._multi && this._datasets.length > 1 && Boolean(this._collapsed[idx]);
+  }
+
+  /** Chosen columns of a row as "C1 Name · C2 Name"; empty when none is chosen. */
+  _summary(idx) {
+    const ds = this._datasets[idx];
+    const parts = [];
+    for (const slot of this._slots) {
+      const ref = ds[slot.key];
+      if (!ref) continue;
+      const key = refToKey(ref);
+      const col = this._discoverForSlot(slot).find((c) => refToKey(c) === key);
+      if (col) parts.push(`${col.shortName} ${col.columnName}`.trim());
+    }
+    return parts.join(' · ');
+  }
+
   /** Discover columns for a given slot config. */
   _discoverForSlot(slot) {
     return discoverColumns(this._ctx.stateManager, slotFilter(slot));
@@ -244,14 +289,41 @@ export class DatasetPicker {
       ? this._colors[idx % this._colors.length]
       : null;
 
-    const item = h('div', { class: 'ds-picker__item', 'data-ds-idx': idx });
+    const collapsible = showHeader && this._datasets.length > 1;
+    const collapsed = this._isCollapsed(idx);
+    const item = h('div', {
+      class: collapsed ? 'ds-picker__item ds-picker__item--collapsed' : 'ds-picker__item',
+      'data-ds-idx': idx,
+    });
 
     if (showHeader) {
       const header = h('div', { class: 'ds-picker__header' });
+      if (collapsible) {
+        // Far left on purpose: the remove button (×) stays alone at the right edge.
+        const label = this._t(collapsed ? 'expand' : 'collapse');
+        header.append(
+          h('button', {
+            type: 'button',
+            class: 'ds-picker__toggle-btn',
+            'data-action': 'toggle-dataset',
+            'data-ds-idx': idx,
+            'aria-expanded': collapsed ? 'false' : 'true',
+            'aria-label': label,
+            title: label,
+          }, icon(collapsed ? 'nav.expand-right' : 'nav.expand-down', { size: 'sm' })),
+        );
+      }
       if (color) {
         header.append(h('span', { class: 'ds-picker__color', style: `background:${color}` }));
       }
-      header.append(h('span', { class: 'ds-picker__title' }, this._t('datasetLabel', { n: idx + 1 })));
+      header.append(h('span', {
+        class: collapsible ? 'ds-picker__title ds-picker__title--toggle' : 'ds-picker__title',
+        'data-ds-idx': idx,
+      }, this._t('datasetLabel', { n: idx + 1 })));
+      if (collapsed) {
+        const summary = this._summary(idx);
+        header.append(h('span', { class: 'ds-picker__summary', title: summary || false }, summary));
+      }
       if (this._datasets.length > 1) {
         header.append(
           h('button', {
@@ -339,10 +411,13 @@ export class DatasetPicker {
     if (addBtn) {
       addBtn.addEventListener('click', () => {
         this._datasets.push(this._emptyDataset());
+        this._collapsed.push(false);
         this._render();
         this._fireChange();
       });
     }
+
+    this._bindToggle();
 
     // Remove dataset
     this._container.querySelectorAll('[data-action="remove-dataset"]').forEach(btn => {
@@ -350,10 +425,26 @@ export class DatasetPicker {
         const idx = parseInt(btn.dataset.dsIdx, 10);
         if (this._datasets.length > 1) {
           this._datasets.splice(idx, 1);
+          this._collapsed.splice(idx, 1);
+          if (this._datasets.length === 1) this._collapsed = [false];
           this._render();
           this._fireChange();
         }
       });
+    });
+  }
+
+  _bindToggle() {
+    const toggle = (idx) => {
+      this._collapsed[idx] = !this._collapsed[idx];
+      this._render();
+      this._container.querySelector(`[data-action="toggle-dataset"][data-ds-idx="${idx}"]`)?.focus();
+    };
+    this._container.querySelectorAll('[data-action="toggle-dataset"]').forEach((btn) => {
+      btn.addEventListener('click', () => toggle(parseInt(btn.dataset.dsIdx, 10)));
+    });
+    this._container.querySelectorAll('.ds-picker__title--toggle').forEach((title) => {
+      title.addEventListener('click', () => toggle(parseInt(title.dataset.dsIdx, 10)));
     });
   }
 

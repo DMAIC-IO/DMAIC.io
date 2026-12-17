@@ -61,6 +61,59 @@
   background: var(--color-bg-tertiary);
 }
 
+/* Collapse toggle — far left, away from the remove button */
+.ds-picker__toggle-btn {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--border-radius-sm);
+  flex-shrink: 0;
+  transition: background var(--transition-speed);
+}
+
+.ds-picker__toggle-btn:hover {
+  background: var(--color-bg-tertiary);
+}
+
+.ds-picker__title--toggle {
+  cursor: pointer;
+}
+
+/* Collapsed: the header shows the chosen columns, slots and extension hide */
+.ds-picker__item--collapsed {
+  padding-bottom: var(--spacing-xs);
+}
+
+.ds-picker__item--collapsed .ds-picker__header {
+  margin-bottom: 0;
+}
+
+.ds-picker__item--collapsed .ds-picker__title {
+  flex: 0 0 auto;
+}
+
+.ds-picker__summary {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+}
+
+.ds-picker__item--collapsed .ds-picker__slots,
+.ds-picker__item--collapsed .ds-picker__extension {
+  display: none;
+}
+
 /* ── Slots ────────────────────────────────────────────────── */
 
 .ds-picker__slots {

@@ -2007,7 +2007,9 @@
       "slotZ": "Z-Achse (Antwortvariable)",
       "slotS": "Größe (Blasen-Durchmesser, numerisch)",
       "extNoColumn": "—",
-      "numberInvalid": "Keine gültige Zahl"
+      "numberInvalid": "Keine gültige Zahl",
+      "collapse": "Datensatz einklappen",
+      "expand": "Datensatz ausklappen"
     },
     "datagrid": {
       "renameColumn": "Spalte umbenennen",

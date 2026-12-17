@@ -2007,7 +2007,9 @@
       "slotZ": "Z axis (response variable)",
       "slotS": "Size (bubble diameter, numeric)",
       "extNoColumn": "—",
-      "numberInvalid": "Not a valid number"
+      "numberInvalid": "Not a valid number",
+      "collapse": "Collapse dataset",
+      "expand": "Expand dataset"
     },
     "datagrid": {
       "renameColumn": "Rename column",
