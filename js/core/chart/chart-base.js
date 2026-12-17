@@ -6,7 +6,7 @@
 
 import { watchEditorPress } from './editor-press.js';
 import {
-  generateTicks, formatNum, makeScale, generateLogTicks, formatAxisTick, exponentMarker,
+  generateTicks, linearTicks, TICK_SPACING_PX, formatNum, makeScale, generateLogTicks, formatAxisTick, exponentMarker,
   svgEl, svgText, resolveColor, createPattern, dashArray, drawMarker
 } from './chart-core.js';
 
@@ -179,6 +179,8 @@ export default class ChartBase {
     this._scaleTypes = null;
     /** @private */
     this._yTick = null;
+    /** Axes whose user tick step was ignored in the last render (too many ticks). @protected */
+    this._stepIgnored = { x: false, y: false };
     /** @private */
     this._plotArea = null;
     /** @private */
@@ -1211,6 +1213,69 @@ export default class ChartBase {
   }
 
   /**
+   * Axes that offer a tick step in the editor: numeric (`_axisRangeAxes`),
+   * linear, and without module tick overrides (`config.xTicks` / `yTicks`).
+   * @protected
+   * @returns {{ x: boolean, y: boolean }}
+   */
+  _axisStepAxes() {
+    const axes = this._axisRangeAxes();
+    const ok = (a) => !!axes[a] && this._axisScaleType(a) === 'linear'
+      && !(Array.isArray(this.config[`${a}Ticks`]) && this.config[`${a}Ticks`].length);
+    return { x: ok('x'), y: ok('y') };
+  }
+
+  /**
+   * The valid tick steps of `config.axisRange` (`xStep` / `yStep`, finite and
+   * > 0) for the axes in `_axisStepAxes()`.
+   * @protected
+   * @returns {{ x?: number, y?: number }}
+   */
+  _userAxisStep() {
+    const r = this.config.axisRange;
+    if (!r || typeof r !== 'object') return {};
+    const axes = this._axisStepAxes();
+    const out = {};
+    for (const a of ['x', 'y']) {
+      const v = r[`${a}Step`];
+      if (axes[a] && Number.isFinite(v) && v > 0) out[a] = v;
+    }
+    return out;
+  }
+
+  /**
+   * Ticks of one axis for the given bounds. Log axes: decade ticks
+   * (`generateLogTicks`). Linear axes: `linearTicks` with the axis length in
+   * pixels; ends set by `xExact`/`yExact` or by the editor range (not while
+   * zoomed) are pinned, the user step applies. The single source of linear
+   * ticks for drawing and for measuring the margins.
+   * @protected
+   * @param {'x'|'y'} axis
+   * @param {{ xMin: number, xMax: number, yMin: number, yMax: number }} bounds
+   * @param {number} lengthPx - Plot width (x) or height (y)
+   * @returns {{ ticks: number[], min: number, max: number, step?: number, stepIgnored?: boolean }}
+   */
+  _axisTicks(axis, bounds, lengthPx) {
+    const lo = bounds[`${axis}Min`];
+    const hi = bounds[`${axis}Max`];
+    if (this._axisScaleType(axis) === 'log10') return generateLogTicks(lo, hi);
+    let pinLo = false;
+    let pinHi = false;
+    if (this.config[`${axis}Exact`] && Number.isFinite(lo) && Number.isFinite(hi) && hi > lo) {
+      pinLo = true;
+      pinHi = true;
+    }
+    if (!this._viewState) {
+      const user = this._userAxisRange();
+      if (user[`${axis}Min`] !== undefined && user[`${axis}Min`] === lo) pinLo = true;
+      if (user[`${axis}Max`] !== undefined && user[`${axis}Max`] === hi) pinHi = true;
+    }
+    return linearTicks(lo, hi, {
+      lengthPx, spacingPx: TICK_SPACING_PX[axis], pinLo, pinHi, step: this._userAxisStep()[axis] ?? null,
+    });
+  }
+
+  /**
    * Smallest value the y axis can show, e.g. 0 for a quantity that is never
    * negative; null = no floor.
    * @protected
@@ -1469,8 +1534,18 @@ export default class ChartBase {
   _getYAxisLabels() {
     if (this.config.showYTicks === false) return { labels: [], mono: true };
     const bounds = this._getAxisBounds();
-    const { ticks } = this._axisScaleType('y') === 'log10'
-      ? generateLogTicks(bounds.yMin, bounds.yMax) : generateTicks(bounds.yMin, bounds.yMax);
+    const { top, bottom } = this._getMargins();
+    let { ticks } = this._axisTicks('y', bounds, this._getSize().h - top - bottom);
+    if (this._axisScaleType('y') === 'linear' && Array.isArray(this.config.yTicks) && this.config.yTicks.length) {
+      ticks = this.config.yTicks;
+    }
+    if (!this._viewState) {
+      const user = this._userAxisRange();
+      const lo = user.yMin, hi = user.yMax;
+      if (this._axisScaleType('y') === 'log10' && (lo !== undefined || hi !== undefined)) {
+        ticks = ticks.filter((t) => (lo === undefined || t >= lo - 1e-12) && (hi === undefined || t <= hi + 1e-12));
+      }
+    }
     return {
       labels: ticks.map((v) => this._axisTickLabel(v, 'y')),
       mono: true,
@@ -1789,8 +1864,9 @@ export default class ChartBase {
 
     const xType = this._axisScaleType('x');
     const yType = this._axisScaleType('y');
-    const xTick = xType === 'log10' ? generateLogTicks(bounds.xMin, bounds.xMax) : generateTicks(bounds.xMin, bounds.xMax);
-    const yTick = yType === 'log10' ? generateLogTicks(bounds.yMin, bounds.yMax) : generateTicks(bounds.yMin, bounds.yMax);
+    const xTick = this._axisTicks('x', bounds, pa.w);
+    const yTick = this._axisTicks('y', bounds, pa.h);
+    this._stepIgnored = { x: !!xTick.stepIgnored, y: !!yTick.stepIgnored };
 
     // Tick overrides — let callers pin specific x/y positions (e.g. one
     // tick per categorical level). Scale & bounds stay untouched; only the

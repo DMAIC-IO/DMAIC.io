@@ -29,9 +29,10 @@ suite('scatter-chart: xDec/yDec', () => {
       host.remove();
       return [...xs];
     };
-    assertTrue(yLabels(0).includes('20'));
+    // 100 is a tick at every density (the runner's plot is short, so the step can be 50).
+    assertTrue(yLabels(0).includes('100'), yLabels(0).join('|'));
     assertTrue(yLabels(0).every((s) => !s.includes(',')));
-    assertTrue(yLabels(1).includes('20,0'));
+    assertTrue(yLabels(1).includes('100,0'), yLabels(1).join('|'));
   });
 });
 

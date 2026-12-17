@@ -3,7 +3,7 @@
  * A set side pins the axis exactly; an empty side keeps the module value or
  * the automatic range.
  */
-import { suite, test, assertEqual, assertTrue } from '../../test-utils.js';
+import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import ScatterChart from '../../../js/core/chart/types/scatter.js';
 import BoxplotChart from '../../../js/core/chart/types/boxplot.js';
 import ProbabilityPlotChart from '../../../js/core/chart/types/probability-plot.js';
@@ -33,6 +33,7 @@ function setInput(inner, key, value) {
 }
 
 const SERIES = [{ name: 'A', x: [3, 97], y: [1, 2] }];
+const NEG = [{ name: 'A', x: [60, 90], y: [-1.3, 0.6] }];
 
 suite('ChartBase axis range', () => {
   test('no axisRange keeps the nice-rounded automatic range', () => {
@@ -82,6 +83,56 @@ suite('ChartBase axis range', () => {
     chart._viewState = { xMin: 20, xMax: 40, yMin: 1, yMax: 2 };
     chart.render();
     assertTrue(chart._xTick.min >= 15 && chart._xTick.max <= 45, `${chart._xTick.min}..${chart._xTick.max}`);
+    chart.destroy(); host.remove();
+  });
+
+  test('pinned y range gets more than two ticks', () => {
+    const { host, chart } = mount({ series: NEG, axisRange: { yMin: -1.4, yMax: 0.7 } });
+    const ticks = chart._yTick.ticks;
+    assertTrue(ticks.length >= 4, ticks.join(','));
+    assertTrue(ticks.every((t) => t >= -1.4 && t <= 0.7), ticks.join(','));
+    chart.destroy(); host.remove();
+  });
+
+  test('yStep sets the tick step', () => {
+    const { host, chart } = mount({ series: NEG, axisRange: { yMin: -1.4, yMax: 0.7, yStep: 0.5 } });
+    assertDeepEqual(chart._yTick.ticks, [-1, -0.5, 0, 0.5]);
+    assertEqual(chart._stepIgnored.y, false);
+    chart.destroy(); host.remove();
+  });
+
+  test('too small step falls back and flags', () => {
+    const { host, chart } = mount({ series: NEG, axisRange: { yMin: -1.4, yMax: 0.7, yStep: 0.001 } });
+    assertEqual(chart._stepIgnored.y, true);
+    assertTrue(chart._yTick.ticks.length <= 12, chart._yTick.ticks.join(','));
+    chart.destroy(); host.remove();
+  });
+
+  test('step on a log axis is ignored', () => {
+    const series = [{ name: 'A', x: [1, 2, 3], y: [1, 10, 1000] }];
+    const a = mount({ series, axisFormat: { yScale: 'log10' } });
+    const b = mount({ series, axisFormat: { yScale: 'log10' }, axisRange: { yStep: 0.5 } });
+    assertDeepEqual(b.chart._yTick.ticks, a.chart._yTick.ticks);
+    a.chart.destroy(); a.host.remove(); b.chart.destroy(); b.host.remove();
+  });
+
+  test('module yTicks win over the step', () => {
+    const { host, chart } = mount({ series: NEG, yTicks: [0, 0.5], axisRange: { yStep: 0.1 } });
+    assertDeepEqual(chart._yTick.ticks, [0, 0.5]);
+    chart.destroy(); host.remove();
+  });
+
+  test('y labels measured equal labels drawn', () => {
+    const { host, chart } = mount({ series: NEG, axisRange: { yMin: -1.4, yMax: 0.7, yStep: 0.25 } });
+    const drawn = chart._yTick.ticks.map((v) => chart._axisTickLabel(v, 'y'));
+    assertDeepEqual(chart._getYAxisLabels().labels, drawn);
+    chart.destroy(); host.remove();
+  });
+
+  test('automatic y labels measured equal labels drawn', () => {
+    const { host, chart } = mount({ series: NEG });
+    const drawn = chart._yTick.ticks.map((v) => chart._axisTickLabel(v, 'y'));
+    assertDeepEqual(chart._getYAxisLabels().labels, drawn);
     chart.destroy(); host.remove();
   });
 

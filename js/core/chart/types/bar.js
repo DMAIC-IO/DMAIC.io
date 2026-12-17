@@ -34,7 +34,7 @@
 import ChartBase, { X_TICKS_BOTTOM, FONT_MAIN, FONT_MONO, thinTickLabels } from '../chart-base.js';
 import { h } from '../../dom.js';
 import {
-  svgEl, svgText, resolveColor, formatNum, getChartColors, generateTicks
+  svgEl, svgText, resolveColor, formatNum, getChartColors
 } from '../chart-core.js';
 
 /** Most lines a wrapped category label takes; the rest ends in an ellipsis. */
@@ -583,7 +583,7 @@ export default class BarChart extends ChartBase {
     }
     const bounds = this._getAxisBounds();
     const exact = this.config.xExact && bounds.xMax > bounds.xMin;
-    const tick = exact ? { min: bounds.xMin, max: bounds.xMax } : generateTicks(bounds.xMin, bounds.xMax);
+    const tick = exact ? { min: bounds.xMin, max: bounds.xMax } : this._axisTicks('x', bounds, this._getPlotWidth());
     const slot = cats.length ? this._getPlotWidth() / (tick.max - tick.min) : 0;
     const ctx = document.createElement('canvas').getContext('2d');
     ctx.font = `${fontSize}px ${FONT_MAIN}`;
