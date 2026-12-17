@@ -332,7 +332,7 @@ suite('chart editor — axis label section', () => {
     chart._editorOpen = true;
     chart._buildEditor();
     const fields = [...chart._editorInner.querySelectorAll('[data-axis-range]')];
-    assertEqual(fields.length, 4);
+    assertEqual(fields.length, 6); // min, max, step per axis
     assertTrue(fields.every(el => el.closest('[data-ed-section="axisTicks"]')), 'all inside the tick section');
     assertEqual(chartEditor.edAxisRangeSection, undefined);
     chart.destroy(); host.remove();

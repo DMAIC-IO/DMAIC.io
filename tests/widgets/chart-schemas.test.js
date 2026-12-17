@@ -101,6 +101,9 @@ suite('Diagramm-Widgets: Schemas', () => {
     assertDeepEqual(checkValue(e, 'e', { axisRange: null }), { axisRange: null });
     assertThrows(() => checkValue(e, 'e', { chartWidth: 50 }), /chartWidth/);
     assertThrows(() => checkValue(e, 'e', { axisRange: { zMin: 1 } }), /zMin/);
+    assertDeepEqual(checkValue(e, 'e', { axisRange: { yStep: 0.5, xStep: null } }), { axisRange: { yStep: 0.5, xStep: null } });
+    assertThrows(() => checkValue(e, 'e', { axisRange: { yStep: 0 } }), /yStep/);
+    assertThrows(() => checkValue(e, 'e', { axisRange: { xStep: -1 } }), /xStep/);
   });
 
   test('edits(): axis format from the chart editor', () => {

@@ -96,7 +96,8 @@ function stepDecimals(step) {
  * @returns {number}
  */
 function roundTo(v, decimals) {
-  const r = parseFloat(v.toFixed(Math.min(20, decimals)));
+  const f = Math.pow(10, Math.min(15, decimals));
+  const r = Math.round(v * f) / f;
   return r === 0 ? 0 : r;
 }
 

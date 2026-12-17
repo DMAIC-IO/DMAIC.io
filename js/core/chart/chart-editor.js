@@ -781,7 +781,7 @@ export function edAxisLabelSection(config, onUpdate, t, onEdit, auto = {}, opts 
  *     the categorical flag).
  *
  *   - Axis range (with `opts.range`, see `axisRangeRows`): min and max side
- *     by side.
+ *     by side, below them the tick step on linear axes.
  *   - Axis format rows (with `opts.format`, see `axisFormatRows`): scale
  *     select, decimals and exponent, and the log hint — the axis is named by
  *     the subsection title, so the labels carry no axis prefix.
@@ -803,7 +803,8 @@ export function edAxisLabelSection(config, onUpdate, t, onEdit, auto = {}, opts 
  * @param {function} [onEdit] - (key, value) after a switch changed
  * @param {{
  *   fontSize?: boolean, openColorPicker?: function, lang?: string,
- *   range?: { axes: { x: boolean, y: boolean }, onChange: function },
+ *   range?: { axes: { x: boolean, y: boolean }, onChange: function,
+ *     stepAxes?: { x: boolean, y: boolean }, stepIgnored?: function(): { x: boolean, y: boolean } },
  *   format?: { caps: Object, onChange: function }
  * }} [opts] `lang` is the app language of the number fields; `range.axes` are the axes with a numeric range, `range.onChange`
  *   runs after `config.axisRange` changed; `format.caps` as described at
@@ -815,7 +816,7 @@ export function edAxisTickSection(config, onUpdate, t, onEdit, opts = {}) {
     ? axisFormatRows(config, opts.format.onChange, t, opts.format.caps)
     : () => [];
   const rangeRows = opts.range
-    ? axisRangeRows(config, opts.range.onChange, t, opts.range.axes, opts.lang ?? 'en')
+    ? axisRangeRows(config, opts.range.onChange, t, opts.range.axes, opts.lang ?? 'en', opts.range)
     : () => [];
   const rowsByAxis = { x: [...rangeRows('x'), ...formatRows('x')], y: [...rangeRows('y'), ...formatRows('y')] };
   const showAxis = (ax) => config[`categorical${ax.toUpperCase()}`] !== true || rowsByAxis[ax].length > 0;
@@ -1018,15 +1019,19 @@ function edFrameRow(config, onChange, pick, t) {
  * `config.axisRange` with a new object (`null` once all fields are empty).
  * Invalid text is marked and keeps the stored limit. An axis with min >= max marks both its inputs invalid; ChartBase ignores
  * that axis until it is fixed.
+ * Axes in `stepOpts.stepAxes` get a "step" row below (`xStep`/`yStep`, > 0,
+ * empty = automatic); a value ≤ 0 is marked and not stored, a step the chart
+ * ignored in its last render (`stepOpts.stepIgnored()`) shows a hint.
  *
  * @param {{ axisRange?: Object|null }} config - Mutated in-place
  * @param {function} onChange - Called after `config.axisRange` changed
  * @param {function} t
  * @param {{ x: boolean, y: boolean }} axes - Axes that get inputs
  * @param {string} lang - app language
- * @returns {function('x'|'y'): HTMLElement[]} the row of an axis, empty when it allows no range
+ * @param {{ stepAxes?: { x: boolean, y: boolean }, stepIgnored?: function(): { x: boolean, y: boolean } }} [stepOpts]
+ * @returns {function('x'|'y'): HTMLElement[]} the rows of an axis, empty when it allows no range
  */
-function axisRangeRows(config, onChange, t, axes, lang) {
+function axisRangeRows(config, onChange, t, axes, lang, stepOpts = {}) {
   const inputs = {};
 
   const markInvalid = () => {
@@ -1063,6 +1068,52 @@ function axisRangeRows(config, onChange, t, axes, lang) {
       config.axisRange = Object.keys(next).length ? next : null;
       markInvalid();
       onChange();
+      markStep();
+    });
+    lbl.addEventListener('click', () => inp.focus());
+    inputs[key] = inp;
+    r.append(lbl, inp);
+    return r;
+  };
+
+  // Tick step: > 0 or empty. After a render that ignored the step (too many
+  // ticks) the field carries the hint until the step fits again.
+  const markStep = () => {
+    const ignored = stepOpts.stepIgnored?.() || {};
+    for (const a of ['x', 'y']) {
+      const inp = inputs[`${a}Step`];
+      if (!inp) continue;
+      if (inp.dataset.rejected) setInvalid(inp, t('stepInvalid'));
+      else setInvalid(inp, ignored[a] ? t('stepTooSmall') : null);
+    }
+  };
+
+  const stepRow = (a) => {
+    const key = `${a}Step`;
+    const r = document.createElement('div');
+    r.className = 'dmike-chart-ed-inline-row';
+    const lbl = document.createElement('label');
+    appendCaption(lbl, edCaption(t('rangeStep'), '', 'axisStep'));
+    const inp = numberInput();
+    inp.setAttribute('aria-label', t(key));
+    inp.placeholder = t('auto');
+    inp.dataset.axisRange = key;
+    showNumber(inp, config.axisRange?.[key], lang);
+    inp.addEventListener('change', () => {
+      const n = readNumber(inp);
+      if (Number.isNaN(n) || (n !== null && n <= 0)) {
+        inp.dataset.rejected = '1';
+        markStep();
+        return;
+      }
+      delete inp.dataset.rejected;
+      const next = { ...(config.axisRange || {}) };
+      if (n === null) delete next[key];
+      else next[key] = n;
+      showNumber(inp, n, lang);
+      config.axisRange = Object.keys(next).length ? next : null;
+      onChange();
+      markStep();
     });
     lbl.addEventListener('click', () => inp.focus());
     inputs[key] = inp;
@@ -1074,7 +1125,10 @@ function axisRangeRows(config, onChange, t, axes, lang) {
     if (!axes?.[a]) return [];
     const pair = edPairRow(row(`${a}Min`), row(`${a}Max`));
     markInvalid();
-    return [pair];
+    if (!stepOpts.stepAxes?.[a]) return [pair];
+    const step = stepRow(a);
+    markStep();
+    return [pair, step];
   };
 }
 

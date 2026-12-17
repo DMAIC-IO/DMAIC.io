@@ -452,6 +452,8 @@ export default class ChartBase {
       lang: this.locale,
       range: {
         axes: this._axisRangeAxes(),
+        stepAxes: this._axisStepAxes(),
+        stepIgnored: () => this._stepIgnored,
         onChange: () => {
           this._viewState = null;
           onEdit('axisRange', cfg.axisRange);
