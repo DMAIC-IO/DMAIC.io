@@ -13,7 +13,7 @@
     "showAlgoLabLinks": true,
     "confidenceLevel": 95,
     "power": 80,
-    "api": {
+    "agent": {
       "consent": {
         "granted": true,
         "at": "2026-06-07T12:00:00.000Z",

@@ -52,6 +52,16 @@ nebenher aufgeschrieben. Die Prosa steht nur im Briefing.
 aktiven Sprache. Die Laufzeit lädt `js/core/api/api-briefing-text.js` dynamisch,
 wenn ein Client `interact()` ohne Parameter aufruft.
 
+## Wechsel auf Vertragsversion 5
+
+- `module_not_api_ready` ersetzt `module_not_agent_ready`.
+- Externe Werkzeuge benötigen eine neue Einwilligung. Sie wird unter
+  `settings.api.consent` gespeichert. Der alte Eintrag
+  `settings.agent.consent` wird weder gelesen noch migriert.
+- Die Aktionsbeschreibung für `read` verwendet den Rückgabetyp-Namen
+  `ApiRead` anstelle von `AgentRead`. Die Form der zurückgegebenen Daten
+  bleibt gleich.
+
 ## Aktionen
 
 Eine Aktion ist ein Objekt `{ op, id?, …Felder }`. Erlaubt sind genau die
