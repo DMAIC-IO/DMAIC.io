@@ -161,7 +161,7 @@ export class DmaicTiles {
    * nichts werfen — `canAddInstance` wird in der Schleife gerufen, die das
    * Anlegemenü baut, und eine einzige schlechte Kennung nähme sonst das ganze
    * Menü mit. Der Wurf in `canAddInstance` bleibt, wo er hingehört: an der
-   * Agentenfläche, wo eine falsche Zyklus-Kennung ein Aufruferfehler ist.
+   * API, wo eine falsche Zyklus-Kennung ein Aufruferfehler ist.
    *
    * @returns {string} active project's cycle id, guaranteed to be in `CYCLES`
    */
@@ -301,7 +301,7 @@ export class DmaicTiles {
       // Modul nur unter der Phase seiner Zyklus-Zuordnung bzw. unter `extras`.
       // `canAddInstance` ist die weitere Erlaubnis — es lässt zusätzlich die
       // `allowedPhases` der Zuordnung zu (26 Modul/Zyklus-Paare). Darum kann
-      // die Agentenfläche ein Modul in eine Phase legen, die dieses Menü nie
+      // die API ein Modul in eine Phase legen, die dieses Menü nie
       // anbietet; genau dafür gibt es `allowedPhases`.
       const check = this._canAdd(def, phase);
 
@@ -428,7 +428,7 @@ export class DmaicTiles {
   /**
    * Darf dieses Modul in diese Phase? Nur noch ein Durchreicher: die Regel
    * steht in `core/router/instance-ops.js`, damit Kachel, Router und
-   * Agentenfläche nicht drei verschiedene Antworten geben. Die Rückgabeform
+   * API nicht drei verschiedene Antworten geben. Die Rückgabeform
    * ist unverändert — `_showMenu` liest `reason` und `allowedPhases`.
    *
    * @param {object} def - module definition from the registry
@@ -442,7 +442,7 @@ export class DmaicTiles {
   /**
    * Das Lese-Abbild für `canAddInstance`, aus demselben `stateManager`, aus
    * dem die Kacheln ihren Inhalt nehmen — dieselbe Quelle wie bei der
-   * Agentenfläche, nur ein anderer Weg hinein.
+   * API, nur ein anderer Weg hinein.
    * @returns {{ activeCycle: string, phases: string[],
    *             instances: Map<string, { module: string, phase: string }>,
    *             completed: boolean }}
@@ -457,7 +457,7 @@ export class DmaicTiles {
 
   /**
    * Fallback creation path when no router is wired: the same single path as
-   * router, agent surface and deeplink (`createInstance`), into the phase
+   * router, api surface and deeplink (`createInstance`), into the phase
    * whose menu was used. A refusal stays silent — the menu item is already
    * disabled with a tooltip that names the reason; any other error is a bug
    * and propagates.

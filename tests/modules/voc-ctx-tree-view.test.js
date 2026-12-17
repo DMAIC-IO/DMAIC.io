@@ -467,7 +467,7 @@ suite('voc-ctx-tree: Viewmodel im Browser', () => {
     unmountAll();
   });
 
-  test('Bearbeiten eines Knotens, den der Agent inzwischen gelöscht hat, wird abgelehnt; Abbrechen schließt', async () => {
+  test('Bearbeiten eines Knotens, den der API-Client inzwischen gelöscht hat, wird abgelehnt; Abbrechen schließt', async () => {
     const h = await mount('vct-1', plain(SMALL));
     await h.open(h.qa('.vct__edit-need-btn')[1]);
     h.vm().model.removeNeed({ vocId: 'v2', needId: 'n2' });

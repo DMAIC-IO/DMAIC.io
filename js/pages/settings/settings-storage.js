@@ -5,7 +5,7 @@
  * it. The app never deletes old version data on its own; this is the only
  * place that does. The confirm
  * comes from the core (`data-confirm-delete` on the buttons), so the handlers
- * here delete without asking. DOM-free, like settings-agent.js, so it is
+ * here delete without asking. DOM-free, like settings-api.js, so it is
  * testable without Alpine.
  */
 import { findOtherVersions, deleteVersionData } from '../../core/cross-version-import.js';

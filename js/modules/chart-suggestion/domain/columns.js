@@ -8,7 +8,7 @@ import { CHART_COLORS } from '../../../core/chart/chart-colors.js';
 import { refToKey } from '../../../core/worksheet-columns.js';
 import { readColumn, columnLabel } from '../../../core/source-columns.js';
 import { parseNumber } from '../../../core/number-format.js';
-import { requireKnownId } from '../../../core/agent/agent-argcheck.js';
+import { requireKnownId } from '../../../core/api/api-argcheck.js';
 
 /**
  * @typedef {{ id: string, name: string, role: string, type: string, values: any[], roleConfirmed: boolean }} LiveColumn

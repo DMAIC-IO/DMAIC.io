@@ -49,7 +49,7 @@ suite('Stats panel — data-stat auf den Wertzellen', () => {
 
 /**
  * Kontexthilfe: jede Kennzahlspalte und die Reihenspalte tragen einen Anker
- * auf den geteilten Satz — dieselben Sätze, die der Agent unter
+ * auf den geteilten Satz — dieselben Sätze, die der API-Client unter
  * read().stats liest (modules.shared.types.*).
  */
 suite('Stats panel — Kontexthilfe-Anker im Kopf', () => {

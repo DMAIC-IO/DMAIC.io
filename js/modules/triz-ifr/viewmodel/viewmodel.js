@@ -2,7 +2,7 @@
  * D.Mike — Ideales Endresultat (TRIZ): Viewmodel.
  *
  * Die sieben Textfelder liegen im Model (domain/model.js) und binden im
- * Template über `x-model`; die Agentenfläche entsteht aus dem Schema
+ * Template über `x-model`; die API entsteht aus dem Schema
  * (`read`, `instance.set`). Hier bleiben nur die ids der Eingabefelder je
  * Instanz und der Hinweis auf die Ressourcen-Checkliste.
  */

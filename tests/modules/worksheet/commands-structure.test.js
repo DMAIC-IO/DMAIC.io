@@ -2,14 +2,14 @@
  * Arbeitsblatt (Zielform): Kommandos für die Struktur mit Umkehrung
  * (`domain/commands-structure.js`). Jedes Kommando → seine Umkehrung ergibt
  * den Ausgangsstand (`toJSON` gleich), die Wiederholung den Stand danach.
- * Die Ablehnungen sind die der heutigen Agentenaktionen (`worksheet.js`,
+ * Die Ablehnungen sind die der heutigen API-Aktionen (`worksheet.js`,
  * E2E `worksheet.spec.js`), wörtlich.
  */
 import { suite, test, assert, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { WorksheetModel } from '../../../js/modules/worksheet/domain/model.js';
 import { setCommandObserver, setHistoryMode, collectInverses } from '../../../js/core/model.js';
 import { recalcFormulas } from '../../../js/core/datagrid/table/formulas.js';
-import { schemaAgentEntry } from '../../../js/core/agent/agent-schema.js';
+import { schemaApiEntry } from '../../../js/core/api/api-schema.js';
 
 /**
  * Ein Spaltenkopf in der Zielform.
@@ -502,8 +502,8 @@ suite('worksheet: Umkehr-Kommandos', () => {
     rejects(w, () => w.m.applyRowPermutation({ sheetId: 's1', perm: [0, 1] }), 'allowed: a permutation of 0..2');
   });
 
-  test('Agentenfläche: Strukturkommandos ja, Umkehr-Kommandos nein', () => {
-    const { actions } = schemaAgentEntry(WorksheetModel);
+  test('API: Strukturkommandos ja, Umkehr-Kommandos nein', () => {
+    const { actions } = schemaApiEntry(WorksheetModel);
     for (const name of ['addColumn', 'removeColumn', 'renameColumn', 'moveColumn', 'setColumnMeta', 'setColumnRole',
       'setColumnType', 'setColumnFormat', 'addRows', 'removeRows', 'moveRow', 'sortRows']) {
       assertTrue(Boolean(actions[name]), `${name} fehlt`);

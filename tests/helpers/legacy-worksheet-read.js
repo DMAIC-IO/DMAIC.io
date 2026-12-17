@@ -6,7 +6,7 @@
  * in dieser Form; ein Stand der Zielform (`_schema` 1.0) liest
  * `readWorksheetStored` des Moduls. Nur für Tests.
  */
-import { requireKnownId } from '../../js/core/agent/agent-argcheck.js';
+import { requireKnownId } from '../../js/core/api/api-argcheck.js';
 import {
   headerOf, valuesOf, selectColumns, projectWorksheetRead, readWorksheetStored,
 } from '../../js/modules/worksheet/domain/read.js';
@@ -20,7 +20,7 @@ import {
  *   der gespeicherte Stand; `null` für eine Instanz ohne Stand
  * @param {{ sheetId?: string, fields?: string[], rows?: { from: number, to: number }, columns?: string[] }} [options]
  *   `columns` wählt Spalten (Reihenfolge der Liste) und liefert je Spalte `values`
- * @returns {object} `AgentRead`
+ * @returns {object} `ApiRead`
  * @throws {Error} `unknown_column: <id>` (`code: 'unknown_column'`), unbekannte
  *   Blatt-id, `columns must be an array of column ids`
  */
@@ -57,7 +57,7 @@ export function worksheetSnapshot(saved, options) {
     rows = new Array(rowCount);
   }
 
-  // Welche Zellen GERECHNET sind: ohne dieses Feld könnte ein Agent eine
+  // Welche Zellen GERECHNET sind: ohne dieses Feld könnte ein API-Client eine
   // Formel zerstören, die er nicht sieht. Die Liste nur auf Nachfrage (wie
   // `rows`): der Umfangs-Deskriptor braucht nur die Anzahl, und die
   // Formel-Arrays sind dicht (eine Zelle je Zeile, meist `null`).
@@ -86,7 +86,7 @@ export function worksheetSnapshot(saved, options) {
     columns,
     rows,
     formulas,
-    // Schwesterfelder der Umfangs-Deskriptoren (siehe `agent-read.js`).
+    // Schwesterfelder der Umfangs-Deskriptoren (siehe `api-read.js`).
     rowsColumns: heads,
     formulasColumns: [{ name: 'columnId' }, { name: 'row' }, { name: 'formula' }],
   };
@@ -97,7 +97,7 @@ export function worksheetSnapshot(saved, options) {
  * Zielform (`_schema`) über `readWorksheetStored`.
  * @param {object|null} saved
  * @param {object} [options] siehe `worksheetSnapshot`
- * @returns {object} `AgentRead`
+ * @returns {object} `ApiRead`
  */
 export function readWorksheetState(saved, options) {
   if (saved && typeof saved === 'object' && saved._schema) return readWorksheetStored(saved, options);

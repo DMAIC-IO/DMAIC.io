@@ -9,7 +9,7 @@
  * card's figure (exemption with reason) — context-help rule R6 (KPI sub lines).
  * An infobox label (verdict or warning headline of an infobox) counts the same
  * way: anchored on the sentence of what it names, or exempt with reason.
- * `agent:report` gibt die Zeile aus; hart prüft sie der
+ * `api:report` gibt die Zeile aus; hart prüft sie der
  * Test im echten Baum in `anchor-coverage.test.mjs` (keine Lücke, keine
  * Ausnahme ohne oder mit falscher Trefferzahl).
  *

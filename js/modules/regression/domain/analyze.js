@@ -381,11 +381,11 @@ export function anovaOf(r) {
 const fin = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
 /**
- * Das Ergebnis als Zahlen für die Lesefläche (Altform `_agentResult`).
+ * Das Ergebnis als Zahlen für die Lesefläche (Altform `_apiResult`).
  * @param {any} r @param {string} regType
  * @returns {import('./model.js').Result|null}
  */
-export function agentResult(r, regType) {
+export function apiResult(r, regType) {
   if (!r) return null;
   /** @type {Record<string, number|null>} */
   const vifByName = {};

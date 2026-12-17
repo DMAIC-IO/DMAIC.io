@@ -3,7 +3,7 @@
  * gespeicherter Stand '1.0', Versionsprüfung, Invariante `uniqueIds`, die
  * sieben Kommandos samt Ablehnungen (mit `param`), Phase nur aus dem aktiven
  * Zyklus, `current` und `confirm`, `updatedAt`, `importLessons`, die
- * Ableitung `stats`, Lesefläche und Agentenkatalog; dazu die Fälle der
+ * Ableitung `stats`, Lesefläche und API-Katalog; dazu die Fälle der
  * alten Suite in der neuen Form.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertThrows, assertTrue } from '../../test-utils.js';
@@ -11,7 +11,7 @@ import { State, CATEGORIES, IMPACTS } from '../../../js/modules/lessons-learned/
 import { setModelName, setModelContext, confirmOf, currentOf, DEFAULT_CONTEXT } from '../../../js/core/model.js';
 import { loadModel } from '../../../js/core/initial-model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
-import { schemaAgentEntry, readSchemaModel } from '../../../js/core/agent/agent-schema.js';
+import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema.js';
 
 setModelName(State, 'lessons-learned');
 
@@ -70,7 +70,7 @@ suite('lessons-learned Model — Schema und Vorgaben', () => {
     const f = State.schema.fields.lessons;
     assertEqual(f.kind, 'list');
     assertEqual(f.bulk, true);
-    assertEqual(f.agentWrite, false);
+    assertEqual(f.apiWrite, false);
     assertDeepEqual(Object.keys(f.item.shape), [
       'id', 'title', 'category', 'phase', 'impact', 'owner', 'description', 'rootCause', 'recommendation', 'actions', 'createdAt', 'updatedAt',
     ]);
@@ -367,7 +367,7 @@ suite('lessons-learned Model — hasContent und stats', () => {
 });
 
 suite('lessons-learned Model — Lesefläche und Katalog', () => {
-  const entryOf = schemaAgentEntry(State);
+  const entryOf = schemaApiEntry(State);
   /** @param {object} m @param {object} [options] */
   const read = (m, options) => readSchemaModel(entryOf, m, options, evaluateDerived(m, /** @type {any} */ (undefined)));
 

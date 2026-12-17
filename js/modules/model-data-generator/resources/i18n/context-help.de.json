@@ -2,7 +2,7 @@
   "$schema": "../../../../../schemas/module-context-help.schema.json",
   "fields": {
     "factors": {
-      "help": "Die Faktoren, je mit Name, unterer und oberer Grenze; ihre Position in der Liste ist ihre Adresse für die Kommandos. Faktoren hinzufügen und entfernen geht über addFactor und removeFactor, die alle Koeffizienten zurücksetzen; schreibt ein Agent die ganze Liste mit instance.set, behalten die Koeffizienten ihren Termindex, auch wenn sich die Terme dabei verschieben, und ein Koeffizient eines wegfallenden Terms lässt das Schreiben scheitern.",
+      "help": "Die Faktoren, je mit Name, unterer und oberer Grenze; ihre Position in der Liste ist ihre Adresse für die Kommandos. Faktoren hinzufügen und entfernen geht über addFactor und removeFactor, die alle Koeffizienten zurücksetzen; wird die ganze Liste über die API mit instance.set geschrieben, behalten die Koeffizienten ihren Termindex, auch wenn sich die Terme dabei verschieben, und ein Koeffizient eines wegfallenden Terms lässt das Schreiben scheitern.",
       "name": {
         "help": "Name des Faktors, zugleich Spaltenname der erzeugten Daten und Name in Gleichung und Termen. Ein leerer Name erscheint als X mit der Nummer des Faktors; gleiche Namen bekommen in der Ausgabe eine Endung _2, _3."
       },
@@ -66,7 +66,7 @@
   },
   "actions": {
     "addFactor": {
-      "help": "Hängt einen Faktor mit Standardnamen und dem Bereich 0 bis 100 an. Die Terme werden neu aufgebaut und alle Koeffizienten auf 0 zurückgesetzt. Der Agent erhält die Position des neuen Faktors.",
+      "help": "Hängt einen Faktor mit Standardnamen und dem Bereich 0 bis 100 an. Die Terme werden neu aufgebaut und alle Koeffizienten auf 0 zurückgesetzt. Die API liefert die Position des neuen Faktors.",
       "params": {
         "command": "Das Kommando als ein leeres Objekt; es nimmt keine Angaben."
       }
@@ -115,7 +115,7 @@
   },
   "asyncTasks": {
     "toWorksheet": {
-      "help": "Öffnet die erzeugten Daten in einem neuen Arbeitsblatt in der Phase dieser Instanz: ein Blatt mit dem Namen des Moduls, je Faktor und für Y eine Zahlenspalte mit vier Nachkommastellen, ganz oder gar nicht. Der Agent erhält die id des neuen Arbeitsblatts.",
+      "help": "Öffnet die erzeugten Daten in einem neuen Arbeitsblatt in der Phase dieser Instanz: ein Blatt mit dem Namen des Moduls, je Faktor und für Y eine Zahlenspalte mit vier Nachkommastellen, ganz oder gar nicht. Die API liefert die id des neuen Arbeitsblatts.",
       "cancel": {
         "help": "Bricht das Öffnen ab, solange noch nichts geschrieben ist."
       }

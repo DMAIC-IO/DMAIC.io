@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { scanCaptions, countAnchorCoverage, countPageAnchorCoverage } from './anchor-coverage.mjs';
-import { collectAgentData } from './agent-data.mjs';
+import { collectApiData } from './api-data.mjs';
 import { APP_DIR } from './build.mjs';
 
 test('scanCaptions: Label, KPI-Beschriftung und Kopfzelle, je mit und ohne Anker', async () => {
@@ -156,7 +156,7 @@ test('countAnchorCoverage: freigegebenes Modul ohne Ordner wird übersprungen', 
 });
 
 test('Anker-Abdeckung im echten Baum: jede Beschriftung verankert oder begründet ausgenommen', async () => {
-  const { modules } = await collectAgentData(APP_DIR);
+  const { modules } = await collectApiData(APP_DIR);
   const out = countAnchorCoverage(APP_DIR, modules);
   const rows = [
     ...out.missing.map(r => `ohne Anker — ${r} → data-help-key setzen oder begründete Ausnahme in anchor-exemptions.mjs`),

@@ -1,7 +1,7 @@
 /**
  * D.Mike — Attributtest: Zahlen des Berichts als Text.
  *
- * Zwei Arten: `read` liefert die Texte der Agentenfläche zeichengleich mit
+ * Zwei Arten: `read` liefert die Texte der API zeichengleich mit
  * der Altform (Punkt als Dezimalzeichen, keine Gruppierung, Intervalle
  * `[a, b]`); `display` formatiert in der App-Sprache (Dezimalzeichen und
  * Gruppierung der Sprache, Intervalle `[a; b]` in beiden Sprachen). Rein.

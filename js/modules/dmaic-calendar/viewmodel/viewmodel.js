@@ -1,7 +1,7 @@
 /**
  * D.Mike — Projektkalender: Viewmodel.
  *
- * Termine und Kommandos liegen im Model (domain/model.js); die Agentenfläche
+ * Termine und Kommandos liegen im Model (domain/model.js); die API
  * entsteht aus dessen Schema. Ansicht, Tagesachse und Wochentage sind
  * Ansichtsfelder des Models und im Template gebunden (x-set, x-field).
  * Angezeigter Zeitraum, Phasenfilter und Vorschau der Gesten sind UI-State
@@ -283,7 +283,7 @@ export default createModule({
   commands: {
     editTodoEvent: command({
       params: {
-        instanceId: text({ agentWrite: false }),
+        instanceId: text({ apiWrite: false }),
         itemId: text(),
         title: text({ trim: true, nonEmpty: true, optional: true }),
         date: date({ optional: true }),
@@ -309,7 +309,7 @@ export default createModule({
       },
     }),
     removeTodoEvent: command({
-      params: { instanceId: text({ agentWrite: false }), itemId: text() },
+      params: { instanceId: text({ apiWrite: false }), itemId: text() },
       confirm({ instanceId, itemId }) {
         return { key: 'confirm.removeTodoEvent', params: { title: this.todoEventOf(instanceId, itemId).title } };
       },

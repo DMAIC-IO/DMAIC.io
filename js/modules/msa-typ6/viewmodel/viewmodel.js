@@ -7,7 +7,7 @@
  * Typ-1-Instanzen der Auswahl (über `ctx.instances` gelesen, aufgefrischt bei
  * `init`, `module:added`/`module:removed` und beim Aktivieren dieser Instanz)
  * und die markierte Tabellenzeile. Zwei Handler: die Typ-1-Auswahl (liest die
- * Liste im UI-State, die kein Agent kennt) und die Regel-Kästchen (rufen das
+ * Liste im UI-State, die kein API-Client kennt) und die Regel-Kästchen (rufen das
  * Model-Kommando `toggleRule`).
  */
 import { createModule } from '../../../core/template-module.js';

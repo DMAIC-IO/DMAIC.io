@@ -2,7 +2,7 @@
  * D.Mike — Regression: Viewmodel.
  *
  * Eingaben, Prüfungen und Ableitungen liegen im Model (domain/); die
- * Agentenfläche entsteht aus dessen Schema. X, Y, Typ und Grad binden mit
+ * API entsteht aus dessen Schema. X, Y, Typ und Grad binden mit
  * `x-field`, Bänder mit `x-model`, Reiter und gezeigtes Einzelmodell mit
  * `x-set`. Hier bleiben die Anzeige in der App-Sprache (Kennzahlen, Tabellen,
  * Diagrammkonfiguration), die Handler der Prozentfelder (Prozenttext →
@@ -216,7 +216,7 @@ export default createModule({
 
       /**
        * Eine offene Versuchsvorgabe (`importExperiment` aus dem Planer, vom
-       * Agenten oder aus der Auswahl hier) rechnet die angezeigte Instanz,
+       * API-Clients oder aus der Auswahl hier) rechnet die angezeigte Instanz,
        * sobald die Daten sie tragen: beim Einhängen, nach dem Import oder wenn
        * die Spalten lesbar werden. Kein eigener Verlaufsschritt — sie faltet
        * sich in den Schritt davor (den Import, wenn er in dieser angezeigten

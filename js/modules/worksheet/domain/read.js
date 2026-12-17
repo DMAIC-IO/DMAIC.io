@@ -1,7 +1,7 @@
 /**
  * D.Mike — Arbeitsblatt: Lesefläche (domain/read.js)
  *
- * Die Lesefläche des Arbeitsblatts (`AgentRead`, Felder `READ_FIELDS`) als
+ * Die Lesefläche des Arbeitsblatts (`ApiRead`, Felder `READ_FIELDS`) als
  * reine Projektion über die Blätter der Zielform:
  * - `readWorksheetModel(model, options)` über das Model (eingehängt
  *   `vm.read`, ohne Mount `readDetached`; Haken `read` in `createModule`),
@@ -17,13 +17,13 @@
  *
  * Rein: kein DOM, kein i18n.
  */
-import { requireKnownId } from '../../../core/agent/agent-argcheck.js';
-import { projectReadState } from '../../../core/agent/agent-read.js';
+import { requireKnownId } from '../../../core/api/api-argcheck.js';
+import { projectReadState } from '../../../core/api/api-read.js';
 import { inferRole } from '../../../core/datagrid/datagrid-roles.js';
 import { FORMAT_KEYS } from './columns.js';
 
 /**
- * Der Spaltenkopf einer Spalte (ohne Zellwerte), wie in `AgentRead.columns`.
+ * Der Spaltenkopf einer Spalte (ohne Zellwerte), wie in `ApiRead.columns`.
  * Gilt für Altform und Zielform: die Felder heißen gleich.
  * `valueCount` zählt die Zellen ungleich `null` bis `rowCount` (fehlend =
  * `null`), O(Zeilen) ohne Kopie.
@@ -182,7 +182,7 @@ export function worksheetSheetsSnapshot(sheets, options) {
     rows,
     rowIds,
     formulas,
-    // Schwesterfelder der Umfangs-Deskriptoren (siehe `agent-read.js`).
+    // Schwesterfelder der Umfangs-Deskriptoren (siehe `api-read.js`).
     rowsColumns: heads,
     formulasColumns: [{ name: 'columnId' }, { name: 'row' }, { name: 'formula' }],
   };
@@ -214,7 +214,7 @@ export const READ_FIELDS = Object.freeze({
  * danach an dieselbe Stelle (`values` zuletzt).
  * @param {any} snap Abzug (`worksheetSheetsSnapshot`)
  * @param {object} [options]
- * @returns {object} `AgentRead`
+ * @returns {object} `ApiRead`
  * @throws {Error} bei einem kaputten Bereich (`rows: { from: 5, to: 2 }`)
  */
 export function projectWorksheetRead(snap, options) {
@@ -230,7 +230,7 @@ export function projectWorksheetRead(snap, options) {
  * Die Lesefläche über das Model (`vm.read`, `readDetached`).
  * @param {{ sheets: any[] }} model `WorksheetModel`
  * @param {{ sheetId?: string, fields?: string[], rows?: { from: number, to: number }, columns?: string[] }} [options]
- * @returns {object} `AgentRead`
+ * @returns {object} `ApiRead`
  * @throws {Error} siehe `worksheetSheetsSnapshot`
  */
 export function readWorksheetModel(model, options) {
@@ -244,7 +244,7 @@ export function readWorksheetModel(model, options) {
  * und schreibt ihn einmal zurück.
  * @param {{ sheets: any[] }|null} saved gespeicherter Stand der Version 1.0
  * @param {object} [options] siehe `readWorksheetModel`
- * @returns {object} `AgentRead`
+ * @returns {object} `ApiRead`
  */
 export function readWorksheetStored(saved, options) {
   return projectWorksheetRead(worksheetSheetsSnapshot(saved?.sheets ?? [], options), options);

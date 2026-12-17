@@ -8,7 +8,7 @@
  */
 import { suite, test, assertEqual, assertTrue } from '../../test-utils.js';
 import { setModelName } from '../../../js/core/model.js';
-import { schemaAgentEntry, readSchemaModel } from '../../../js/core/agent/agent-schema.js';
+import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema.js';
 import { addDaysISO, todayISO } from '../../../js/core/local-date.js';
 import { State } from '../../../js/modules/todo/domain/model.js';
 import { fromExample } from '../../../js/modules/todo/io/example.js';
@@ -50,7 +50,7 @@ suite('todo: Beispiele', () => {
       assertEqual(repairs.length, 0, repairs.join());
       assertTrue(m.hasContent(), 'hasContent');
       const legacyItems = raw.items.map((i) => ({ id: i.id, text: i.text, owner: i.owner, due: due(i.due), status: i.status, cal: i.cal === true }));
-      const read = readSchemaModel(schemaAgentEntry(State), m, { fields: ['items'] });
+      const read = readSchemaModel(schemaApiEntry(State), m, { fields: ['items'] });
       assertEqual(JSON.stringify(read), JSON.stringify({ items: legacyItems }));
       assertEqual(m.sortCol, raw.sortCol);
       assertEqual(m.filterStatus, raw.filterStatus === '' ? 'all' : raw.filterStatus);

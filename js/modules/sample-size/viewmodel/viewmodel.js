@@ -2,7 +2,7 @@
  * D.Mike — Stichprobenumfang: Viewmodel.
  *
  * Eingaben, Prüfungen und die Rechnung liegen im Model (domain/); die
- * Agentenfläche entsteht aus dessen Schema. Hier bleiben Beschriftungen,
+ * API entsteht aus dessen Schema. Hier bleiben Beschriftungen,
  * Sichtbarkeit der Effektangaben je Variante, Kennzahlen, Satz und die
  * Konfiguration der Power-Kurve.
  */

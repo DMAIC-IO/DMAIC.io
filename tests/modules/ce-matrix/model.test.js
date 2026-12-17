@@ -10,7 +10,7 @@ import { State } from '../../../js/modules/ce-matrix/domain/model.js';
 import { setModelName } from '../../../js/core/model.js';
 import { loadModel } from '../../../js/core/initial-model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
-import { schemaAgentEntry, readSchemaModel } from '../../../js/core/agent/agent-schema.js';
+import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema.js';
 
 setModelName(State, 'ce-matrix');
 
@@ -359,8 +359,8 @@ suite('ce-matrix Model — Ableitungen', () => {
   });
 });
 
-suite('ce-matrix Model — Lesefläche und Agentenkatalog', () => {
-  const entry = schemaAgentEntry(State);
+suite('ce-matrix Model — Lesefläche und API-Katalog', () => {
+  const entry = schemaApiEntry(State);
   /** @param {object} m @param {object} [options] */
   const read = (m, options) => readSchemaModel(entry, m, options, evaluateDerived(m, /** @type {any} */ (undefined)));
 

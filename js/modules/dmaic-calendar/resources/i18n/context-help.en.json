@@ -75,7 +75,7 @@
       }
     },
     "editTodoEvent": {
-      "help": "Changes a task appointment. The change applies to the task in the to-do list; an agent changes tasks there directly.",
+      "help": "Changes a task appointment. The change applies to the task in the to-do list; the API changes tasks directly in the to-do list.",
       "params": {
         "instanceId": "The to-do list the task belongs to.",
         "itemId": "The task in that to-do list.",

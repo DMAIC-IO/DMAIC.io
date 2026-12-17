@@ -210,7 +210,7 @@ async function mount(model, { sheet = SHEET(), chartEdits = {}, userName } = {})
 }
 
 const text = (el) => el.textContent.trim();
-/** Alle Getter und die Lesefläche lesen, wie Vorlage und Agent es tun. */
+/** Alle Getter und die Lesefläche lesen, wie Vorlage und API-Client es tun. */
 const readAll = (vm) => {
   vm.read();
   vm.read({ fields: ['points'] });

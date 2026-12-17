@@ -7,7 +7,7 @@
  * Wechsel von α rechnet sie nicht neu. Der Presenter (`present.js`) macht
  * daraus KPI-Leiste und Testtafel; der Getter `plot` ist die Konfiguration
  * des Diagramm-Widgets. Die Ableitungen `result` und `points` (Model) liefern
- * dem Agenten dieselben Zahlen.
+ * dem API-Client dieselben Zahlen.
  */
 import { createModule } from '../../../core/template-module.js';
 import { sourceColumns, columnName } from '../../../core/source-columns.js';

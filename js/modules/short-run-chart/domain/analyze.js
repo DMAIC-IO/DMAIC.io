@@ -12,7 +12,7 @@
  * Engine einmal je Änderung rufen.
  */
 import { computeZMR } from '../../../engines/short-run-chart-engine.js';
-import { finiteOrNull, zipPoints } from '../../../core/agent/agent-results.js';
+import { finiteOrNull, zipPoints } from '../../../core/api/api-results.js';
 
 /** Unter vier verwertbaren Paaren rechnet das Modul nicht. */
 export const MIN_PAIRS = 4;

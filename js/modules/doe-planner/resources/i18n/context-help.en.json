@@ -368,7 +368,7 @@
       "help": "Choose the design type; the type's own selection (resolution, Plackett-Burman design) starts over. Fractional factorial, Plackett-Burman and Taguchi need their selection before a design is built.",
       "params": {
         "type": "full (full factorial), frac (fractional factorial), pb (Plackett-Burman), ccd (central composite), bb (Box-Behnken), taguchi, dopt, aopt or gopt (D-, A-, G-optimal). frac and pb require exactly two levels per factor.",
-        "sourceRowCount": "Number of rows of the source worksheet when one is chosen; it raises the minimum run count of the optimal design. The UI fills it in, an agent leaves it out.",
+        "sourceRowCount": "Number of rows of the source worksheet when one is chosen; it raises the minimum run count of the optimal design. The UI fills it in, omit it from API calls.",
         "command": "The command as one object with type and optionally sourceRowCount."
       }
     },
@@ -405,7 +405,7 @@
       "params": {
         "id": "The term id: M0, M1 … main effects, Q0 … quadratic, I0_1 … interactions; the numbers are factor indices from 0.",
         "on": "true switches on, false off.",
-        "sourceRowCount": "Number of rows of the source worksheet when one is chosen; it raises the minimum run count of the optimal design. The UI fills it in, an agent leaves it out.",
+        "sourceRowCount": "Number of rows of the source worksheet when one is chosen; it raises the minimum run count of the optimal design. The UI fills it in, omit it from API calls.",
         "command": "The command as one object with id, on and optionally sourceRowCount."
       }
     },
@@ -414,7 +414,7 @@
       "params": {
         "group": "The group, from 1.",
         "on": "true switches on, false off.",
-        "sourceRowCount": "Number of rows of the source worksheet when one is chosen; it raises the minimum run count of the optimal design. The UI fills it in, an agent leaves it out.",
+        "sourceRowCount": "Number of rows of the source worksheet when one is chosen; it raises the minimum run count of the optimal design. The UI fills it in, omit it from API calls.",
         "command": "The command as one object with group, on and optionally sourceRowCount."
       }
     },
@@ -436,7 +436,7 @@
       "help": "Choose a project worksheet with runs already measured as the starting point; the optimal design adds new runs only. Columns are matched by factor and response names; the planner's own datasheet is no source.",
       "params": {
         "ref": "The source sheet { instanceId, sheetId }; null removes the link. The planner's own datasheet is rejected as a source.",
-        "sourceRowCount": "Number of rows of the source worksheet when one is chosen; it raises the minimum run count of the optimal design. The UI fills it in, an agent leaves it out.",
+        "sourceRowCount": "Number of rows of the source worksheet when one is chosen; it raises the minimum run count of the optimal design. The UI fills it in, omit it from API calls.",
         "command": "The command as one object with ref and optionally sourceRowCount."
       }
     },
@@ -485,7 +485,7 @@
       }
     },
     "previewSetCells": {
-      "help": "Type values into the preview as the grid reports them: text from a cell downwards, turned into numbers (a decimal comma counts). One value goes out as setPreviewCell, several as setPreviewCells. For agents setPreviewCell and setPreviewCells are the direct way.",
+      "help": "Type values into the preview as the grid reports them: text from a cell downwards, turned into numbers (a decimal comma counts). One value goes out as setPreviewCell, several as setPreviewCells. Through the API, call setPreviewCell or setPreviewCells directly.",
       "params": {
         "columnId": "The preview column: f:<factor id> or r:<response from 0>.",
         "startRow": "The row of the first cell, from 0.",
@@ -557,7 +557,7 @@
       }
     },
     "completePhase": {
-      "help": "Complete the active phase: the plan and the values of the first response are stored in the phase, then, depending on the decision, a new phase starts or the project ends. The UI asks first; an agent calls the action without confirmation. A phase that is already decided rejects the action.",
+      "help": "Complete the active phase: the plan and the values of the first response are stored in the phase, then, depending on the decision, a new phase starts or the project ends. The UI asks first; the API runs the action without confirmation. A phase that is already decided rejects the action.",
       "params": {
         "decision": "recenter (new phase around the best run, step sizes kept), repeat (new phase with the same factor levels) or stop (complete the project, no further phase).",
         "yValues": "The values per response and run at closing, for the EVOP evaluation; null or omitted stores none.",

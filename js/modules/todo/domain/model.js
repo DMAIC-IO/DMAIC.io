@@ -3,7 +3,7 @@
  *
  * Die Aufgaben (`items`) sind Inhalt; Status- und Verantwortlichenfilter,
  * Suche und Sortierung sind Ansichtsfelder — gespeichert, aber nicht im
- * Lesezustand der Agentenfläche. `time` und `duration` eines Eintrags setzt
+ * Lesezustand der API. `time` und `duration` eines Eintrags setzt
  * nur der Kalender (Beginn und Dauer des Aufgabentermins); fehlen sie, nimmt
  * er 09:00 und 30 Minuten. Ohne DOM, ohne i18n.
  *
@@ -124,9 +124,9 @@ export const State = defineModel({
       },
     }),
     // Spaltenkopf: dieselbe Spalte dreht die Richtung, eine andere beginnt
-    // aufsteigend. Nur Ansicht; nicht im Agentenkatalog.
+    // aufsteigend. Nur Ansicht; nicht im API-Katalog.
     sortBy: command({
-      agent: false,
+      api: false,
       params: { column: oneOf(['text', 'owner', 'due', 'status']) },
       run({ column }) {
         if (this.sortCol === column) {

@@ -4,7 +4,7 @@
  * Ein Modul kann im Deskriptor (`module.js`) einen Haken `redact` erklären:
  * `redact: () => import('./domain/<name>.js')`, dessen Default-Export eine
  * reine Funktion `(state) => state` ist. Der Kern wendet sie auf jeden Weg an,
- * der Modulzustände nach außen gibt (Agent-`read()`, Projekt-Export, Bug-Report),
+ * der Modulzustände nach außen gibt (API-Client-`read()`, Projekt-Export, Bug-Report),
  * und mit `redactOnImport: true` auch auf Dateiimporte. Nie beim Laden
  * des lokalen Speichers, beim Speichern, im Verlauf oder im eigenen Viewmodel.
  * Zugangsdaten bleiben so im Model und im Browser-Speicher. Nach außen können sie

@@ -3,7 +3,7 @@
  * context-help.<lang>.json — Namen und Beschreibungen der Transformationen,
  * Beschriftungen der Parameter, Fehlertexte; Kontexthilfe zu jedem Feld,
  * jedem Parameter jeder Transformation, den Läufen, dem Kommando und den
- * Typschlüsseln; ohne die toten Schlüssel und Agententexte der Altform.
+ * Typschlüsseln; ohne die toten Schlüssel und API-Texte der Altform.
  */
 import { suite, test, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { State } from '../../../js/modules/data-transformation/domain/model.js';
@@ -37,7 +37,7 @@ suite('data-transformation Texte in ui.<lang>.json', () => {
     }
   });
 
-  test('ohne die toten Schlüssel der Altform und ohne die Agententexte', async () => {
+  test('ohne die toten Schlüssel der Altform und ohne die API-Texte', async () => {
     for (const lang of LANGS) {
       const t = await ui(lang);
       for (const k of ['run', 'errNoColumn', 'errMinData', 'downloadCSV', 'newColumn', 'actions', 'fields', 'types']) {

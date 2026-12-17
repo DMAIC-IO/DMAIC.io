@@ -1,7 +1,7 @@
 /**
  * VoC → CTx-Baum: Texte in resources/i18n/ui.<lang>.json — Invarianten und
  * Rückfrage des Models, Treiberarten, Kachel, ohne die toten und die
- * Agententexte der Altform.
+ * API-Texte der Altform.
  */
 import { suite, test, assertDeepEqual, assertTrue, assertEqual } from '../../test-utils.js';
 import { State } from '../../../js/modules/voc-ctx-tree/domain/model.js';
@@ -38,7 +38,7 @@ suite('voc-ctx-tree Texte in ui.<lang>.json', () => {
     }
     assertEqual((await ui('de')).typeQuality, 'Qualität');
   });
-  test('ohne die toten Schlüssel der Altform und ohne die Agententexte', async () => {
+  test('ohne die toten Schlüssel der Altform und ohne die API-Texte', async () => {
     for (const lang of LANGS) {
       const t = await ui(lang);
       for (const k of ['emptyTree', 'deleteVocConfirm', 'actions', 'fields', 'types']) {

@@ -79,7 +79,7 @@ export const State = defineModel({
       support: text(),
       category: text(),
       notes: text(),
-    }), { bulk: true, agentWrite: false }),
+    }), { bulk: true, apiWrite: false }),
   },
   view: {},
   invariants: {

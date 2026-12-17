@@ -8,7 +8,7 @@
  * Template; ihre Höhen misst die Ansicht nach dem Rendern. Ansicht und
  * Auswahl sind UI-State, nie ein Kommando.
  *
- * Nach einem neuen Knoten (Oberfläche oder Agent) klappt der Elternknoten
+ * Nach einem neuen Knoten (Oberfläche oder API-Client) klappt der Elternknoten
  * auf, der neue Knoten wird gewählt und die Ansicht neu eingepasst; nach dem
  * Umhängen klappt der neue Elternknoten auf.
  */

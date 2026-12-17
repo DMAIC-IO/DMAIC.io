@@ -5,13 +5,13 @@
  * Versionsprüfung, die Invarianten `colLabelCount`, `rowLabelCount` und
  * `cellGrid`, Reparatur einzelner Fenster, die Kommandos `setCellText`,
  * `clearImage` und `setCellImage`, Schreiben der Felder, `hasContent`, die
- * Lesefläche (Bilder nur als Größe) und der Agentenkatalog.
+ * Lesefläche (Bilder nur als Größe) und der API-Katalog.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertThrows, assertTrue } from '../../test-utils.js';
 import { State, ROWS, COLS } from '../../../js/modules/triz-9-windows/domain/model.js';
 import { setModelName } from '../../../js/core/model.js';
 import { loadModel } from '../../../js/core/initial-model.js';
-import { schemaAgentEntry, readSchemaModel } from '../../../js/core/agent/agent-schema.js';
+import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema.js';
 
 setModelName(State, 'triz-9-windows');
 
@@ -105,7 +105,7 @@ suite('triz-9-windows Model — Schema und Vorgaben', () => {
     assertEqual(cell.shape.image.kind, 'image');
     assertEqual(cell.shape.image.nullable, true);
     assertEqual(cell.shape.image.omitOnRead, true);
-    assertEqual(cell.shape.image.agentWrite, false);
+    assertEqual(cell.shape.image.apiWrite, false);
   });
   test('Grenzen: ROWS×COLS = 3×3, die Vorgaben haben diese Größe, Indexparameter 0 bis ROWS−1/COLS−1', () => {
     assertEqual(ROWS, 3);
@@ -480,8 +480,8 @@ suite('triz-9-windows Model — hasContent', () => {
   });
 });
 
-suite('triz-9-windows Model — Lesefläche und Agentenkatalog', () => {
-  const entry = schemaAgentEntry(State);
+suite('triz-9-windows Model — Lesefläche und API-Katalog', () => {
+  const entry = schemaApiEntry(State);
 
   test('read() ohne Parameter: vier Felder, cells als Tabellen-Deskriptor mit drei Zeilen', () => {
     const out = readSchemaModel(entry, State.fromJSON(plain(LEGACY)));

@@ -1,14 +1,14 @@
 /**
  * planZegStack gegen ein echtes Arbeitsblatt: der geplante Stapel läuft
- * über die echte Agentenfläche (`interactAsModule` mit Kern-Aufrufer, wie
+ * über die echte API (`interactAsModule` mit Kern-Aufrufer, wie
  * `Workspace#interactAsKernel`) mit dem echten Eintrag `worksheet` (aus dem
  * Schema des Models) gegen das Model des Arbeitsblatts.
  * Danach zeigt das Blatt den Zielstand: ein zweites Planen ist leer.
  */
 import { suite, test, assertEqual, assertDeepEqual } from '../test-utils.js';
 import worksheetMod from '../../js/modules/worksheet/viewmodel/viewmodel.js';
-import { createAgentRuntime } from '../../js/core/agent/agent-runtime.js';
-import { AGENT_REGISTRY } from '../../js/core/agent/agent-registry.generated.js';
+import { createApiRuntime } from '../../js/core/api/api-runtime.js';
+import { API_REGISTRY } from '../../js/core/api/api-registry.generated.js';
 import { buildSheetState, planZegStack, isZegColumn } from '../../js/core/zeg-sheet/zeg-sheet-model.js';
 
 const WS_ID = 'ws-zeg';
@@ -21,7 +21,7 @@ const I18N = { getLanguage: () => 'de', exists: () => false, t: (k) => k, tf: ()
 
 /**
  * Ein Arbeitsblatt mit dem Blattzustand `state` (Altform eines Blatts:
- * Spalten mit `values`/`formulas`, `rowCount`) und eine Agentenfläche,
+ * Spalten mit `values`/`formulas`, `rowCount`) und eine API,
  * deren Host genau dieses Model liefert.
  */
 async function setup(state) {
@@ -45,14 +45,14 @@ async function setup(state) {
     flushNow: async () => {},
   };
   const defs = [{ id: 'worksheet', phase: 'data' }];
-  const runtime = createAgentRuntime({
+  const runtime = createApiRuntime({
     stateManager,
     moduleRegistry: {
       getAll: () => defs, get: (id) => defs.find(d => d.id === id), getActiveCycle: () => 'dmaic',
       loadModule: async () => worksheetMod,
     },
     i18n: I18N,
-    registry: { worksheet: AGENT_REGISTRY.worksheet },
+    registry: { worksheet: API_REGISTRY.worksheet },
     getHelp: async () => null,
     appVersion: 'test',
     consent: { ensure: async () => ({ ok: true }) },

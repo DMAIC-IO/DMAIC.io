@@ -25,7 +25,7 @@ suite('analyze', () => {
     assertDeepEqual(r, { status: 'insufficient', reason: 'min3' });
   });
 
-  test('Welch-t wie heute (agent-surface-Referenz)', () => {
+  test('Welch-t wie heute (api-surface-Referenz)', () => {
     const r = analyze({ ...base, testType: 'two', samples: [{ name: 'A', values: A }, { name: 'B', values: B }] });
     assertEqual(r.status, 'ok');
     assertEqual(r.route.name, 'Welch t-Test');

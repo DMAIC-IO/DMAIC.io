@@ -5,7 +5,7 @@
  * `x-command`, Laden per Doppelklick über das Model-Kommando mit seiner
  * Rückfrage. Ein Klick auf einen Snapshot vergleicht ihn mit dem aktuellen
  * Stand (`state.compareSnapId`); der Vergleich und die Pareto-Quelle heilen
- * beim Lesen, und nach `removeSnapshot` (Oberfläche oder Agent) zeigen sie
+ * beim Lesen, und nach `removeSnapshot` (Oberfläche oder API-Client) zeigen sie
  * nicht mehr auf die gelöschte id — sonst würde ein neuer Snapshot mit
  * derselben id still Vergleich oder Quelle. Nach `loadSnapshot` ist nichts
  * mehr eingeklappt.

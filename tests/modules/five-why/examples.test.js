@@ -10,7 +10,7 @@
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { setModelName } from '../../../js/core/model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
-import { schemaAgentEntry, readSchemaModel } from '../../../js/core/agent/agent-schema.js';
+import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema.js';
 import { State } from '../../../js/modules/five-why/domain/model.js';
 
 setModelName(State, 'five-why');
@@ -73,7 +73,7 @@ const plain = (v) => JSON.parse(JSON.stringify(v));
  * @param {object} m
  * @param {object} [options]
  */
-const read = (m, options) => readSchemaModel(schemaAgentEntry(State), m, options, evaluateDerived(m, /** @type {any} */ (undefined)));
+const read = (m, options) => readSchemaModel(schemaApiEntry(State), m, options, evaluateDerived(m, /** @type {any} */ (undefined)));
 
 suite('five-why: Beispiele', () => {
   test('die Beispiele stehen in der Modulablage', async () => {

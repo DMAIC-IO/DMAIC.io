@@ -11,7 +11,7 @@
  * merkt sich die letzte Eingabe.
  */
 import { computeTransformedIMR } from '../../../engines/transformed-chart-engine.js';
-import { finiteOrNull, zipPoints } from '../../../core/agent/agent-results.js';
+import { finiteOrNull, zipPoints } from '../../../core/api/api-results.js';
 
 /** Weniger Zahlen rechnet das Modul nicht. */
 export const MIN_VALUES = 5;

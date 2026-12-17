@@ -3,7 +3,7 @@
  * echten Modul und der echten Vorlage. Prüft: Vorgabe mit Katalog und
  * Hilfe-Ankern, Reiter per Klick und Pfeiltaste (je ein Verlaufsschritt),
  * Antwort → Frage und Spur, Zurück und Neu starten, Ergebniskarte und
- * „kein DoE“, Agent über das Model samt Ablehnung, Rückgängig/Wiederholen,
+ * „kein DoE“, API-Client über das Model samt Ablehnung, Rückgängig/Wiederholen,
  * Sprachwechsel, zwei Instanzen und den Altstand ohne Verlaufsschritt.
  */
 import { suite, test, assertEqual, assertTrue, assertDeepEqual, fakeChartManager } from '../test-utils.js';
@@ -245,7 +245,7 @@ suite('doe-advisor Viewmodel im Browser', () => {
     assertTrue(h.back() !== null);
   });
 
-  test('Agent über das Model: sichtbar, Ablehnung lässt die Anzeige stehen; Rückgängig nimmt die Antwort samt Spur', async () => {
+  test('API-Client über das Model: sichtbar, Ablehnung lässt die Anzeige stehen; Rückgängig nimmt die Antwort samt Spur', async () => {
     LANG = 'de';
     const h = await mount('da-1', null);
     await h.click(h.tab('wizard'));

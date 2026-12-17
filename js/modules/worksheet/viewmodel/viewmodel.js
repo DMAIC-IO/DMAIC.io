@@ -2,12 +2,12 @@
  * D.Mike — Arbeitsblatt: Viewmodel (viewmodel/viewmodel.js)
  *
  * Inhalt und Kommandos liegen im Model (domain/model.js, `table()` je Blatt);
- * die Agentenfläche entsteht aus dessen Schema. Rückgängig/Wiederholen ist
+ * die API entsteht aus dessen Schema. Rückgängig/Wiederholen ist
  * der Verlauf des Kerns mit Umkehrung (`history: { mode: 'inverse' }`).
  *
  * Viewmodel-Kommandos betreffen die Ansicht oder Dateien, andere Module
  * erreichen sie nicht (Rückgängig/Wiederholen ist kein Kommando: der Verlauf
- * gehört dem Kern, die Agentenfläche hat ihn nicht):
+ * gehört dem Kern, die API hat ihn nicht):
  * - `switchSheet` — welches Blatt gezeigt wird (Ansichtsfeld `activeSheetId`);
  * - `gridView` — Spaltenbreiten und Auswahl, wie das Raster sie meldet;
  * - `exportAs` — eine Datei aus dem aktiven Blatt: CSV wie die Altform

@@ -2,7 +2,7 @@
  * D.Mike — Zielgrößenoptimierung: Viewmodel.
  *
  * Vorgaben, Prüfungen und Ableitungen liegen im Model (domain/); die
- * Agentenfläche entsteht aus dessen Schema. Hier bleiben die Anzeige in der
+ * API entsteht aus dessen Schema. Hier bleiben die Anzeige in der
  * App-Sprache (Modellzeilen, Sperrgründe, Kennzahl, Tabellen, Wirkungsfläche),
  * die Handler der Vorgabefelder (Kästchen, Auswahl, Zahlen mit Dezimalkomma →
  * `setSpec`, Ablehnung am Feld), die Achsen und Festwerte der Wirkungsfläche

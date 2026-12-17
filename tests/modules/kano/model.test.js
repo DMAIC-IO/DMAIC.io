@@ -2,14 +2,14 @@
  * Kano: Model (domain/model.js) — Vorgaben, gespeicherte Stände '1.0', die
  * drei Invarianten (streng, mit Reparatur, beim Schreiben), alle Kommandos
  * samt Ablehnungen und `confirm`, die Ableitungen `evaluation` und
- * `sourceHint`, `hasContent`, Lesefläche und Agentenkatalog.
+ * `sourceHint`, `hasContent`, Lesefläche und API-Katalog.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertThrows, assertTrue } from '../../test-utils.js';
 import { State, hasAnswers, ANSWER_MAX } from '../../../js/modules/kano/domain/model.js';
 import { setModelName, confirmOf } from '../../../js/core/model.js';
 import { loadModel } from '../../../js/core/initial-model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
-import { schemaAgentEntry, readSchemaModel } from '../../../js/core/agent/agent-schema.js';
+import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema.js';
 import { evaluate } from '../../../js/engines/kano-engine.js';
 
 setModelName(State, 'kano');
@@ -210,7 +210,7 @@ suite('kano Model — Ableitungen', () => {
 });
 
 suite('kano Model — Lesefläche und Katalog', () => {
-  const entryOf = schemaAgentEntry(State);
+  const entryOf = schemaApiEntry(State);
   /** @param {object} m @param {object} [options] */
   const read = (m, options) => readSchemaModel(entryOf, m, options, evaluateDerived(m, /** @type {any} */ (src([['tree', 'voc-ctx-tree']])), undefined, T));
 

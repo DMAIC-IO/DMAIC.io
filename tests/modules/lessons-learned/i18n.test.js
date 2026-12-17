@@ -2,7 +2,7 @@
  * Lessons Learned: Texte in resources/i18n/ui.<lang>.json — Invariante und
  * Rückfrage des Models, Texte je Kategorie und Wirkung, Zählung der
  * Maßnahmen, in beiden Sprachen; ohne die toten, die Phasen- und die
- * Agententexte der Altform.
+ * API-Texte der Altform.
  */
 import { suite, test, assertDeepEqual, assertEqual, assertTrue } from '../../test-utils.js';
 import { State } from '../../../js/modules/lessons-learned/domain/model.js';
@@ -50,7 +50,7 @@ suite('lessons-learned Texte in ui.<lang>.json', () => {
     }
   });
 
-  test('ohne Phasentexte, tote Schlüssel und Agententexte der Altform', async () => {
+  test('ohne Phasentexte, tote Schlüssel und API-Texte der Altform', async () => {
     for (const lang of LANGS) {
       const t = await ui(lang);
       for (const k of ['phase_define', 'phase_control', 'exportJSON', 'deleteConfirm', 'actions', 'fields', 'types']) {

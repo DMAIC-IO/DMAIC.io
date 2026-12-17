@@ -41,11 +41,11 @@ function setup(items, answer = true) {
 }
 
 suite('Werkzeugleiste: Einträge mit { command, args }', () => {
-  test('resolveActions reicht command und args durch, agentAction = command', () => {
+  test('resolveActions reicht command und args durch, apiAction = command', () => {
     const [vm] = resolveActions([{ icon: 'action.download', title: 't', command: 'add', args: { text: 'a' } }], tf);
     assertEqual(vm.command, 'add');
     assertDeepEqual(vm.args, { text: 'a' });
-    assertEqual(vm.agentAction, 'add');
+    assertEqual(vm.apiAction, 'add');
     const [plain] = resolveActions([{ icon: 'action.download', title: 't' }], tf);
     assertEqual(plain.command, null);
     assertDeepEqual(plain.args, {});
@@ -55,7 +55,7 @@ suite('Werkzeugleiste: Einträge mit { command, args }', () => {
     const { model, inst, ws } = setup([]);
     const [vm] = resolveActions([{ icon: 'action.download', title: 't', command: 'add', args: { text: 'neu' } }], tf);
     const btn = ws._buildActionButton(vm, inst);
-    assertEqual(btn.dataset.agentAction, 'add');
+    assertEqual(btn.dataset.apiAction, 'add');
     btn.click();
     await flush();
     assertDeepEqual([...model.items], ['neu']);

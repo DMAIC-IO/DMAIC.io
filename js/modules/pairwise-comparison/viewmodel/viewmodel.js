@@ -2,7 +2,7 @@
  * D.Mike — Paarweiser Vergleich: Viewmodel.
  *
  * Inhalt, Kommandos, die Invariante des Reiters und die Auswertung liegen im
- * Model (domain/model.js); die Agentenfläche entsteht aus dessen Schema.
+ * Model (domain/model.js); die API entsteht aus dessen Schema.
  * Anlegen läuft über ein Formular (`x-command-form`), Start, Entscheidungen,
  * Löschen und Matrixzellen über `x-command`, Reiter und „Zurück“ über
  * `x-set` auf dem Ansichtsfeld. Hier bleiben die Anzeige (Reiterklassen,

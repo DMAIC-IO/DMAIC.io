@@ -2,7 +2,7 @@
  * D.Mike — Process Map: Viewmodel.
  *
  * Schritte, Inputs/Outputs, Unterschritte, Loops und alle Kommandos liegen
- * im Model (domain/model.js); die Agentenfläche entsteht aus dessen Schema.
+ * im Model (domain/model.js); die API entsteht aus dessen Schema.
  * Wertart, Input-Typ, Loop an/aus, Löschen und die Unterschritte lösen ihre
  * Kommandos im Template aus (`x-command`, `x-field`), das Verschieben die
  * drei Gesten (interaction/gestures.js). Der view-Block ist in Teile
@@ -56,7 +56,7 @@ const chainPart = (ctx) => {
     init() {
       // Fokus nach „+ Detail-Schritt“: nur nach einem Klick auf den
       // Anlege-Knopf dieses Schritts, nie nach Rückgängig/Wiederholen oder
-      // einem Agentenaufruf. Das geteilte Teil-Template bleibt unverändert.
+      // einem API-Aufruf. Das geteilte Teil-Template bleibt unverändert.
       let before = substepCounts(this.model.steps);
       this.$watch(() => this.model.steps.map((s) => s.substeps.length).join(), () => {
         const prev = before;
@@ -157,7 +157,7 @@ export default createModule({
   gestures: [chain, substeps, io],
   config: {
     actions: [
-      { icon: 'action.add', title: 'addStep', variant: 'primary', agentAction: 'addStep',
+      { icon: 'action.add', title: 'addStep', variant: 'primary', apiAction: 'addStep',
         onClick: (/** @type {any} */ d) => d.addStepAt(d.model.steps.length) },
       { icon: 'action.upload', title: 'importFromSipoc', onClick: (/** @type {any} */ d) => d.openImport() },
     ],

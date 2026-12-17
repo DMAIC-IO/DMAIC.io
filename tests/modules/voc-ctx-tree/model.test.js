@@ -3,7 +3,7 @@
  * gespeicherte Stände '1.0', Versionsprüfung, die vier Invarianten (streng,
  * mit Reparatur, beim Schreiben), alle Kommandos samt Ablehnungen, `current`
  * und `confirm`, Auswahl, `reorderNodes` je Ebene, `hasContent`, Lesefläche
- * und Agentenkatalog; dazu die Fälle der alten Suite in der neuen Form.
+ * und API-Katalog; dazu die Fälle der alten Suite in der neuen Form.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertThrows, assertTrue } from '../../test-utils.js';
 import { State } from '../../../js/modules/voc-ctx-tree/domain/model.js';
@@ -12,7 +12,7 @@ import { setModelName, confirmOf, currentOf } from '../../../js/core/model.js';
 import { loadModel } from '../../../js/core/initial-model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
 import { treeCounts } from '../../../js/modules/voc-ctx-tree/domain/tree.js';
-import { schemaAgentEntry, readSchemaModel } from '../../../js/core/agent/agent-schema.js';
+import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema.js';
 
 setModelName(State, 'voc-ctx-tree');
 
@@ -73,7 +73,7 @@ suite('voc-ctx-tree Model — Schema und Vorgaben', () => {
     const f = State.schema.fields.vocs;
     assertEqual(f.bulk, true);
     assertEqual(f.bulkKind, 'tree');
-    assertEqual(f.agentWrite, false);
+    assertEqual(f.apiWrite, false);
     assertDeepEqual(Object.keys(f.item.shape), ['id', 'text', 'source', 'needs']);
     const n = f.item.shape.needs.item;
     assertDeepEqual(Object.keys(n.shape), ['id', 'text', 'drivers']);
@@ -202,14 +202,14 @@ suite('voc-ctx-tree Model — Kundenstimmen', () => {
     assertEqual(k.activeVocId, 'v2');
     assertEqual(thrown(() => k.removeVoc({ vocId: 'zz' }))?.param, 'vocId');
   });
-  test('setActiveVoc: bekannte id oder null; unbekannte abgelehnt; nicht für den Agenten', () => {
+  test('setActiveVoc: bekannte id oder null; unbekannte abgelehnt; nicht für den API-Client', () => {
     const m = stored();
     m.setActiveVoc({ vocId: 'v2' });
     assertEqual(m.activeVocId, 'v2');
     m.setActiveVoc({ vocId: null });
     assertEqual(m.activeVocId, null);
     assertEqual(thrown(() => m.setActiveVoc({ vocId: 'zz' }))?.param, 'vocId');
-    assertEqual(State.schema.commands.setActiveVoc.agent, false);
+    assertEqual(State.schema.commands.setActiveVoc.api, false);
   });
 });
 
@@ -336,7 +336,7 @@ suite('voc-ctx-tree Model — hasContent', () => {
 });
 
 suite('voc-ctx-tree Model — Lesefläche und Katalog', () => {
-  const entryOf = schemaAgentEntry(State);
+  const entryOf = schemaApiEntry(State);
   /** @param {object} m @param {object} [options] */
   const read = (m, options) => readSchemaModel(entryOf, m, options, evaluateDerived(m, /** @type {any} */ (undefined)));
 

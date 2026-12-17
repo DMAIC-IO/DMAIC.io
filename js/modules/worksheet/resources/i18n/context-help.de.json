@@ -114,7 +114,7 @@
       }
     },
     "restoreCells": {
-      "help": "Nur für Rückgängig: setzt Zellen, Zeilen- und Spaltenzahl eines Blatts auf einen gesicherten Stand zurück. Agenten rufen es nicht.",
+      "help": "Nur für Rückgängig: setzt Zellen, Zeilen- und Spaltenzahl eines Blatts auf einen gesicherten Stand zurück.",
       "params": {
         "sheetId": "Die id des Blatts, wie read().sheets[].id sie nennt.",
         "rowCount": "Gesicherter Stand für die Umkehrung.",
@@ -125,7 +125,7 @@
       }
     },
     "addColumn": {
-      "help": "Fügt dem Blatt eine leere Spalte hinzu — ohne Position am Ende. Bei einer Position davor rücken die Spaltenbezüge der Formeln nach, sodass sie dieselben Spalten treffen. Der Agent erhält die id der neuen Spalte.",
+      "help": "Fügt dem Blatt eine leere Spalte hinzu — ohne Position am Ende. Bei einer Position davor rücken die Spaltenbezüge der Formeln nach, sodass sie dieselben Spalten treffen. Die API liefert die id der neuen Spalte.",
       "params": {
         "sheetId": "Die id des Blatts; die Liste steht im Lesezustand unter sheets. Ein inaktives Blatt wird beschrieben, ohne es sichtbar zu machen.",
         "position": "Stelle der neuen Spalte, ab 0 gezählt: 0 setzt sie nach vorn, die Spaltenzahl oder keine Angabe hängt sie an.",
@@ -141,7 +141,7 @@
       }
     },
     "renameColumn": {
-      "help": "Benennt eine Spalte um; Formeln, die den alten Namen nennen, werden angepasst. Trägt schon eine andere Spalte den Namen, wird „ (2)“ angehängt — der Agent erhält den tatsächlichen Namen. Gesperrte Spalten lassen sich nicht umbenennen. Rückgängig stellt den alten Namen wieder her.",
+      "help": "Benennt eine Spalte um; Formeln, die den alten Namen nennen, werden angepasst. Trägt schon eine andere Spalte den Namen, wird „ (2)“ angehängt — die API liefert den tatsächlichen Namen. Gesperrte Spalten lassen sich nicht umbenennen. Rückgängig stellt den alten Namen wieder her.",
       "params": {
         "sheetId": "Die id des Blatts; die Liste steht im Lesezustand unter sheets. Ein inaktives Blatt wird beschrieben, ohne es sichtbar zu machen.",
         "columnId": "Die id der Spalte, wie read().columns[].id sie nennt.",
@@ -240,7 +240,7 @@
       }
     },
     "applyRowPermutation": {
-      "help": "Nur für Rückgängig: ordnet die Zeilen eines Blatts nach einer gesicherten Reihenfolge zurück. Agenten rufen es nicht.",
+      "help": "Nur für Rückgängig: ordnet die Zeilen eines Blatts nach einer gesicherten Reihenfolge zurück.",
       "params": {
         "sheetId": "Die id des Blatts, wie read().sheets[].id sie nennt.",
         "perm": "Gesicherter Stand für die Umkehrung.",
@@ -248,7 +248,7 @@
       }
     },
     "restoreColumn": {
-      "help": "Nur für Rückgängig: setzt eine entfernte Spalte samt Werten und Formeln wieder ein. Agenten rufen es nicht.",
+      "help": "Nur für Rückgängig: setzt eine entfernte Spalte samt Werten und Formeln wieder ein.",
       "params": {
         "sheetId": "Die id des Blatts, wie read().sheets[].id sie nennt.",
         "index": "Gesicherter Stand für die Umkehrung.",
@@ -260,7 +260,7 @@
       }
     },
     "restoreRows": {
-      "help": "Nur für Rückgängig: setzt entfernte Zeilen samt Werten, Formeln und Zeilen-ids wieder ein. Agenten rufen es nicht.",
+      "help": "Nur für Rückgängig: setzt entfernte Zeilen samt Werten, Formeln und Zeilen-ids wieder ein.",
       "params": {
         "sheetId": "Die id des Blatts, wie read().sheets[].id sie nennt.",
         "startRow": "Gesicherter Stand für die Umkehrung.",
@@ -272,7 +272,7 @@
       }
     },
     "addSheet": {
-      "help": "Legt ein neues Blatt an und macht es aktiv. Der Agent erhält dessen id.",
+      "help": "Legt ein neues Blatt an und macht es aktiv. Die API liefert dessen id.",
       "params": {
         "name": "Name des neuen Blatts; ohne Angabe „Sheet <n>“ (die Oberfläche übergibt den übersetzten Namen).",
         "command": "Das Kommando als ein Objekt, wahlweise mit name."
@@ -287,7 +287,7 @@
       }
     },
     "duplicateSheet": {
-      "help": "Kopiert ein Blatt mit Zellen, Formeln und Spalteneinstellungen. Die Kopie kommt ans Ende, heißt „<Name> (Kopie)“ und wird aktiv; der Agent erhält ihre id.",
+      "help": "Kopiert ein Blatt mit Zellen, Formeln und Spalteneinstellungen. Die Kopie kommt ans Ende, heißt „<Name> (Kopie)“ und wird aktiv; die API liefert ihre id.",
       "params": {
         "id": "Die id des zu kopierenden Blatts, wie read().sheets[].id sie nennt.",
         "name": "Name der Kopie; ohne Angabe „<Name> (Copy)“ (die Oberfläche übergibt den übersetzten Namen).",
@@ -295,7 +295,7 @@
       }
     },
     "insertSheetBefore": {
-      "help": "Legt ein leeres Blatt direkt vor einem anderen an und macht es aktiv; der Agent erhält dessen id.",
+      "help": "Legt ein leeres Blatt direkt vor einem anderen an und macht es aktiv; die API liefert dessen id.",
       "params": {
         "id": "Die id des Blatts, vor das das neue Blatt kommt.",
         "name": "Name des neuen Blatts; ohne Angabe „Sheet <n>“ (die Oberfläche übergibt den übersetzten Namen).",
@@ -310,7 +310,7 @@
       }
     },
     "restoreSheet": {
-      "help": "Nur für Rückgängig: setzt ein entferntes Blatt samt Ansicht wieder ein. Agenten rufen es nicht.",
+      "help": "Nur für Rückgängig: setzt ein entferntes Blatt samt Ansicht wieder ein.",
       "params": {
         "index": "Gesicherter Stand für die Umkehrung.",
         "sheet": "Gesicherter Stand für die Umkehrung.",
@@ -320,7 +320,7 @@
       }
     },
     "dropSheet": {
-      "help": "Nur für Rückgängig: nimmt ein angelegtes Blatt wieder heraus. Agenten rufen es nicht.",
+      "help": "Nur für Rückgängig: nimmt ein angelegtes Blatt wieder heraus.",
       "params": {
         "id": "Gesicherter Stand für die Umkehrung.",
         "activeSheetId": "Gesicherter Stand für die Umkehrung.",
@@ -328,7 +328,7 @@
       }
     },
     "restoreSheetName": {
-      "help": "Nur für Rückgängig: setzt den Namen eines Blatts wörtlich zurück. Agenten rufen es nicht.",
+      "help": "Nur für Rückgängig: setzt den Namen eines Blatts wörtlich zurück.",
       "params": {
         "id": "Gesicherter Stand für die Umkehrung.",
         "name": "Gesicherter Stand für die Umkehrung.",

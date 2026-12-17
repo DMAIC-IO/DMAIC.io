@@ -274,7 +274,7 @@ function sheetMatches(prev, next) {
 }
 
 /**
- * Plan the agent stack that turns the ZEG sheet `prev` into `next` (from
+ * Plan the api stack that turns the ZEG sheet `prev` into `next` (from
  * `buildSheetState`): `instance.call`s on the worksheet, in this order —
  *
  * 1. rows as a whole (R18), from `next.rowOrigin` (old row per new row,

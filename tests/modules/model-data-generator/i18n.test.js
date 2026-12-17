@@ -2,7 +2,7 @@
  * Modelldaten-Generator: Texte in resources/i18n/ui.<lang>.json und
  * context-help.<lang>.json — ein Text je Invariante, die Beschriftungen der
  * Ansicht, Kontexthilfe zu jedem Feld, jeder Ableitung, jedem Kommando, dem
- * Lauf und den Typschlüsseln; ohne die toten Schlüssel und Agententexte der
+ * Lauf und den Typschlüsseln; ohne die toten Schlüssel und API-Texte der
  * Altform.
  */
 import { suite, test, assertDeepEqual, assertTrue } from '../../test-utils.js';
@@ -47,7 +47,7 @@ suite('model-data-generator Texte in ui.<lang>.json', () => {
     }
   });
 
-  test('ohne die toten Schlüssel der Altform und ohne die Agententexte', async () => {
+  test('ohne die toten Schlüssel der Altform und ohne die API-Texte', async () => {
     for (const lang of LANGS) {
       const t = await ui(lang);
       for (const k of [...DEAD, 'actions', 'fields', 'types']) assertTrue(!Object.hasOwn(t, k), `${lang} ${k}`);

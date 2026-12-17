@@ -192,7 +192,7 @@ async function mount(model, { sheet = SHEET(), chartEdits = {} } = {}) {
 
 const plain = (v) => JSON.parse(JSON.stringify(v));
 const text = (el) => el.textContent.trim();
-/** Alle Getter und die Lesefläche lesen, wie Vorlage und Agent es tun. */
+/** Alle Getter und die Lesefläche lesen, wie Vorlage und API-Client es tun. */
 const readAll = (vm) => {
   vm.read();
   vm.read({ fields: ['points'] });
@@ -210,7 +210,7 @@ function toggleColumn(h, columnId) {
   cb.checked = !cb.checked;
   cb.dispatchEvent(new Event('change', { bubbles: true }));
 }
-/** Alle Ableitungen des Models (Lesefläche des Agenten). */
+/** Alle Ableitungen des Models (Lesefläche des API-Clients). */
 const DERIVED = ['result', 'points', 'error', 'message', 'activeParams', 'activeMultiSlots'];
 /** Die genannten Lesefelder aus `read()`. */
 const pick = (out, keys) => Object.fromEntries(keys.map((k) => [k, out[k]]));
@@ -243,7 +243,7 @@ const median = (xs) => { const s = [...xs].sort((a, b) => a - b); const m = s.le
  * gemessene Änderungen. `view` misst von der Änderung, bis `computed
  * analysis`, Presenter, `plot` und die Ableitungen ohne die Zeilenliste
  * gelesen sind (was jede Änderung in der Oberfläche kostet); `bulk` danach
- * das Lesen der Zeilenliste `points` durch den Agenten.
+ * das Lesen der Zeilenliste `points` durch den API-Client.
  * @returns {Promise<{ view: { median: number, max: number }, bulk: { median: number, max: number }, runs: number[] }>}
  */
 async function measure(vm, changes) {

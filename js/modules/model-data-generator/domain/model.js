@@ -11,7 +11,7 @@ import {
   defineModel, command, list, object, number, text, oneOf, map, index, unchecked,
 } from '../../../core/model.js';
 import { requireIndex, requireNumber, requireText, requireForm } from '../../../core/validate.js';
-import { finiteOrNull } from '../../../core/agent/agent-results.js';
+import { finiteOrNull } from '../../../core/api/api-results.js';
 import { from0, from1_0 } from './migrations.js';
 import { buildTerms, termLabel, rowsOf, summaryOf } from './sample.js';
 
@@ -63,12 +63,12 @@ export class State extends defineModel({
         { name: 'Druck', min: 1, max: 10 },
         { name: 'Zeit', min: 5, max: 60 },
       ],
-      // Agent nur über addFactor/removeFactor/setFactor: eine neue Faktorzahl
+      // API-Client nur über addFactor/removeFactor/setFactor: eine neue Faktorzahl
       // ordnet die Terme um, die β-Schlüssel blieben sonst an fremden Termen.
-      agentWrite: false,
+      apiWrite: false,
     }),
     /** höchste Wechselwirkungsordnung der Terme */
-    maxOrder: number({ integer: true, min: 0, default: 3, agentWrite: false }),
+    maxOrder: number({ integer: true, min: 0, default: 3, apiWrite: false }),
     /** Koeffizienten je Termindex, nur β ≠ 0 */
     betas: map(number({ integer: true, min: 0 }), number()),
     /** Achsenabschnitt β₀ */

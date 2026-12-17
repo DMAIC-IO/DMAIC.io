@@ -15,8 +15,8 @@ function fixture(files, shared = '') {
   return root;
 }
 
-test('helpKeysInScripts: agentAction in der Werkzeugleiste liefert den Aktionsschlüssel', () => {
-  const root = fixture({ 'foo.js': "actions: [{ icon: 'action.add', agentAction: 'addItem', onClick: (d) => d.addItem() }]" });
+test('helpKeysInScripts: apiAction in der Werkzeugleiste liefert den Aktionsschlüssel', () => {
+  const root = fixture({ 'foo.js': "actions: [{ icon: 'action.add', apiAction: 'addItem', onClick: (d) => d.addItem() }]" });
   assert.deepEqual(helpKeysInScripts(root, 'foo'), [['foo.js', 'modules.foo.actions.addItem.help']]);
 });
 
@@ -30,8 +30,8 @@ test('helpKeysInScripts: Template-Literal ohne bekannte Konstante bleibt unaufge
   assert.deepEqual(helpKeysInScripts(root, 'foo'), []);
 });
 
-test('helpKeysInScripts: auskommentierte agentAction zählt nicht', () => {
-  const root = fixture({ 'foo.js': "// agentAction: 'addItem'\n/* agentAction: 'removeItem' */" });
+test('helpKeysInScripts: auskommentierte apiAction zählt nicht', () => {
+  const root = fixture({ 'foo.js': "// apiAction: 'addItem'\n/* apiAction: 'removeItem' */" });
   assert.deepEqual(helpKeysInScripts(root, 'foo'), []);
 });
 
@@ -51,8 +51,8 @@ test('anchorKeysOf: vereinigt Vorlage, Modul-JS, geteilten Baustein und die Fami
   ]);
 });
 
-test('helpKeysInScripts: agentAction mit Teil-Viewmodel und Schlüssel aus viewmodel/ werden gefunden', () => {
-  const root = fixture({ 'foo.js': "actions: [{ icon: 'action.add', agentAction: 'draft.addQuestion', onClick: (d) => d.draft.addQuestion() }]" });
+test('helpKeysInScripts: apiAction mit Teil-Viewmodel und Schlüssel aus viewmodel/ werden gefunden', () => {
+  const root = fixture({ 'foo.js': "actions: [{ icon: 'action.add', apiAction: 'draft.addQuestion', onClick: (d) => d.draft.addQuestion() }]" });
   mkdirSync(join(root, 'js', 'modules', 'foo', 'viewmodel'), { recursive: true });
   writeFileSync(join(root, 'js', 'modules', 'foo', 'viewmodel', 'draft.js'), "const x = { helpKey: 'modules.foo.types.Fields.title' };");
   assert.deepEqual(helpKeysInScripts(root, 'foo'), [

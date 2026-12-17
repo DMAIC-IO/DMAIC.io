@@ -258,8 +258,8 @@ suite('createModule: computed im view-Block', () => {
     assertEqual('shout' in data().read(), false);
   });
 
-  test('agentEntry kennt ein computed nicht als Lesefeld', () => {
-    const entry = makeModule({ view() { return { computed: { a() { return 1; } } }; } }).agentEntry;
+  test('apiEntry kennt ein computed nicht als Lesefeld', () => {
+    const entry = makeModule({ view() { return { computed: { a() { return 1; } } }; } }).apiEntry;
     assertEqual(entry.fields.a, undefined);
   });
 

@@ -1,14 +1,14 @@
 /**
  * D.Mike — Errors with a text for the user (core/user-error.js)
  *
- * The interface never shows `error.message`: it is written for agents and the
+ * The interface never shows `error.message`: it is written for API clients and the
  * console. A text meant for the user is marked as such, in the app language.
  */
 
 /**
  * @param {string} text translated text for the user
  * @param {{ cause?: unknown, message?: string }} [opts] `message`: the precise
- *   text for agents and the console, by default `text`
+ *   text for API clients and the console, by default `text`
  * @returns {Error & { userText: string }}
  */
 export function userError(text, { cause, message = text } = {}) {

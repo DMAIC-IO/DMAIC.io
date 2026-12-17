@@ -14,7 +14,7 @@
     "confidenceLevel": 95,
     "power": 80,
     "exportReminderSeconds": 0,
-    "agent": {
+    "api": {
       "consent": {
         "granted": true,
         "at": "2026-06-07T12:00:00.000Z",

@@ -95,7 +95,7 @@ suite('MSA Typ 5: Oberflächentexte und Kontexthilfe', () => {
       for (const k of ['meta', 'perAppraiser', 'verdict', 'invalid', 'error']) {
         assertTrue(!!get(ch, `types.Result.${k}`), `types.Result.${k} fehlt (${lang})`);
       }
-      for (const dead of ['types.Params', 'types.AgentRead', 'actions.read', 'actions.setParam',
+      for (const dead of ['types.Params', 'types.ApiRead', 'actions.read', 'actions.setParam',
         'actions.setColumn', 'actions.runAnalysis', 'actions.scheduleAnalysis', 'actions.clearResults']) {
         assertEqual(get(ch, dead), undefined, `${dead} (${lang}) muss entfallen`);
       }

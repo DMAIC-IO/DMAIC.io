@@ -5,7 +5,7 @@
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../test-utils.js';
 import { getModuleHelp, hasModuleHelp, connectHelpResources } from '../../js/core/help-registry.js';
 import { getModuleReferences, hasModuleReferences, connectReferenceResources } from '../../js/core/references-registry.js';
-import { describeModule } from '../../js/core/agent/agent-catalog.js';
+import { describeModule } from '../../js/core/api/api-catalog.js';
 import { I18n } from '../../js/core/i18n.js';
 
 /** Attrappe von ModuleResources: `neu` hat Hilfe und Referenzen, `ohne` nichts. */

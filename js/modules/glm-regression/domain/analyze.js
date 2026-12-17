@@ -16,7 +16,7 @@ import {
 } from '../../../engines/glm-engine.js';
 import { formatNumber, roundTo, decimalSeparator } from '../../../core/number-format.js';
 import { parseDecimalInput } from '../../../core/parse-decimal.js';
-import { finiteOrNull as num } from '../../../core/agent/agent-results.js';
+import { finiteOrNull as num } from '../../../core/api/api-results.js';
 import { readInputs, fitDataOf } from './columns.js';
 
 /** @typedef {import('../../../core/source-reader.js').Source} Source */
@@ -286,14 +286,14 @@ export function hosmerLemeshowOf(hl) {
 }
 
 /**
- * Der Fit als Zahlen für `read()` (Altform `_agentResult`). Warnungen und
+ * Der Fit als Zahlen für `read()` (Altform `_apiResult`). Warnungen und
  * Gleichung in der Sprache `lang`.
  * @param {Analysis} a
  * @param {(key: string, params?: object) => string} t
  * @param {string} lang
  * @returns {any}
  */
-export function agentResult(a, t, lang) {
+export function apiResult(a, t, lang) {
   const r = a.fit;
   if (!r) return null;
   const isBinomial = r.family.name === 'binomial';

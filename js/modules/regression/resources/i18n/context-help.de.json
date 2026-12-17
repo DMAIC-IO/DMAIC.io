@@ -171,7 +171,7 @@
   },
   "asyncTasks": {
     "saveAsModel": {
-      "help": "Speichert das gerechnete Polynom als Modell dieser Instanz: Koeffizienten, Fehlervarianz, Faktorbereiche, Trainingsdaten und, bei einem Versuch mit Wiederholungen, den Lack-of-Fit. Ein schon gespeichertes Modell wird aktualisiert und behält Kennung und Namen. Andere Module, etwa die Response-Optimierung, lesen es von hier. Ohne gerechnetes Polynom lehnt der Lauf ab; der Agent erhält die Kennung des Modells.",
+      "help": "Speichert das gerechnete Polynom als Modell dieser Instanz: Koeffizienten, Fehlervarianz, Faktorbereiche, Trainingsdaten und, bei einem Versuch mit Wiederholungen, den Lack-of-Fit. Ein schon gespeichertes Modell wird aktualisiert und behält Kennung und Namen. Andere Module, etwa die Response-Optimierung, lesen es von hier. Ohne gerechnetes Polynom lehnt der Lauf ab; die API liefert die Kennung des Modells.",
       "cancel": {
         "help": "Bricht das Speichern ab, solange noch nichts geschrieben ist."
       }

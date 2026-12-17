@@ -22,10 +22,10 @@
         "help": "Whether the task appears in the project calendar. It shows there on its due date once it has a text and a date, also after completion; the column only exists when the project has a calendar."
       },
       "time": {
-        "help": "Start of the task's appointment in the calendar as a time on a five-minute grid; without it the appointment starts at 09:00. The interface sets it in the calendar; an agent sets it via updateTodo."
+        "help": "Start of the task's appointment in the calendar as a time on a five-minute grid; without it the appointment starts at 09:00. The interface sets it in the calendar; the API sets it through updateTodo."
       },
       "duration": {
-        "help": "Length of the task's appointment in the calendar in minutes, at least five; without it 30 minutes. The interface sets it in the calendar; an agent sets it via updateTodo."
+        "help": "Length of the task's appointment in the calendar in minutes, at least five; without it 30 minutes. The interface sets it in the calendar; the API sets it through updateTodo."
       }
     },
     "filterStatus": {

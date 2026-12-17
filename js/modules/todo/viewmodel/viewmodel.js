@@ -2,7 +2,7 @@
  * D.Mike — Aufgabenliste: Viewmodel.
  *
  * Inhalt, Kommandos und die Invariante liegen im Model (domain/model.js);
- * die Agentenfläche entsteht aus dessen Schema. Text, Verantwortlicher und
+ * die API entsteht aus dessen Schema. Text, Verantwortlicher und
  * Zieldatum binden `x-model`, Status und Statusfilter `x-field`, Löschen und
  * Sortieren laufen über `x-command`, Umsortieren über die Geste `reorder`.
  * Hier bleiben die Anzeige (angezeigte Folge, Zeilenklassen, Sortierpfeile,

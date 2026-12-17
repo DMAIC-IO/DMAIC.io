@@ -99,7 +99,7 @@ suite('survey-builder draft: outline', () => {
     assertTrue(h.vm().hasNoSelection, 'nothing selected');
   });
 
-  test('deleting a question another one refers to tells „1 condition removed“ — also when an agent deletes', async () => {
+  test('deleting a question another one refers to tells „1 condition removed“ — also when an api deletes', async () => {
     const h = await mount(linked());
     h.$('.survey-builder__question[data-question-id="q1"] [data-action="removeQuestion"]').click();
     await settle();
@@ -217,7 +217,7 @@ suite('survey-builder draft: conditions', () => {
     assertTrue(!JSON.stringify(json).includes('conditionDraft'), 'draft not stored');
   });
 
-  test('the draft follows the selection and conditions an agent sets', async () => {
+  test('the draft follows the selection and conditions an api sets', async () => {
     const h = await mount(linked());
     selectQuestion(h, 'q2');
     await settle();

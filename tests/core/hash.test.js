@@ -1,6 +1,6 @@
 /**
  * Tests for js/core/hash.js — cyrb53, der Inhaltshash der Revisionen
- * (Agentenfläche contract 2, Lesen vor Schreiben).
+ * (API contract 2, Lesen vor Schreiben).
  */
 import { suite, test, assertEqual, assertTrue } from '../test-utils.js';
 import { cyrb53 } from '../../js/core/hash.js';

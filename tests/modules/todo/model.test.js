@@ -4,13 +4,13 @@
  * `itemIds` (streng, mit Reparatur, beim Schreiben), alle Kommandos samt
  * Ablehnungen, `moveTodo` mit und ohne angezeigte Folge, `updateTodo`,
  * `sortBy`, `hasContent`, die Lesefläche ohne Ansichtsfelder und der
- * Agentenkatalog.
+ * API-Katalog.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertThrows, assertTrue } from '../../test-utils.js';
 import { State } from '../../../js/modules/todo/domain/model.js';
 import { setModelName, setFields } from '../../../js/core/model.js';
 import { loadModel } from '../../../js/core/initial-model.js';
-import { schemaAgentEntry, readSchemaModel } from '../../../js/core/agent/agent-schema.js';
+import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
 
 setModelName(State, 'todo');
@@ -282,8 +282,8 @@ suite('todo Model — statusCounts', () => {
   });
 });
 
-suite('todo Model — Lesefläche und Agentenkatalog', () => {
-  const entry = schemaAgentEntry(State);
+suite('todo Model — Lesefläche und API-Katalog', () => {
+  const entry = schemaApiEntry(State);
   /** @param {object} m @param {object} [options] */
   const read = (m, options) => readSchemaModel(entry, m, options, evaluateDerived(m, /** @type {any} */ (undefined)));
 

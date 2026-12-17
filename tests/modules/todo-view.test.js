@@ -337,7 +337,7 @@ suite('todo: Viewmodel im Browser', () => {
     unmountAll();
   });
 
-  test('Anlegen: neue Zeile, Fokus auf ihrem Text; Agent-Anlage ebenso; zwei Instanzen fokussieren nur die eigene', async () => {
+  test('Anlegen: neue Zeile, Fokus auf ihrem Text; API-Client-Anlage ebenso; zwei Instanzen fokussieren nur die eigene', async () => {
     const a = await mount('td-1', plain(SMALL));
     const b = await mount('td-2', plain(SMALL), { keep: true });
     const id = b.vm().model.addTodo({});

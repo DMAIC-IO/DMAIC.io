@@ -13,7 +13,7 @@
  * Engine einmal je Änderung rufen.
  */
 import { computeGChart, computeTChart } from '../../../engines/rare-event-chart-engine.js';
-import { finiteOrNull, zipPoints } from '../../../core/agent/agent-results.js';
+import { finiteOrNull, zipPoints } from '../../../core/api/api-results.js';
 
 /** Unter zwei verwertbaren Werten rechnet das Modul nicht (t: zwei positive). */
 export const MIN_VALUES = 2;

@@ -6,7 +6,7 @@
  * and opens the file picker (`x-file-drop` on a hidden element, several
  * files at once); each file runs the model command `importResponse`.
  * Feedback goes out as toasts only, the files taken in show up in the list:
- * after every import of this instance — from the interface or from an agent
+ * after every import of this instance — from the interface or from an api
  * — a file read before, a foreign or no answer file gets a toast, and so
  * does a file taken in with a caveat (older version, unknown recipient,
  * answers to questions that are gone). A pick from the interface ends with
@@ -15,7 +15,7 @@
  *
  * One response at a time folds open (`state.expandedResponses`); deleting
  * one asks first (the command's `confirm`). After every `removeResponse` of
- * this instance — from the interface or from an agent — the part closes the
+ * this instance — from the interface or from an api — the part closes the
  * row of the deleted response.
  */
 import { runUiCommand } from '../../../core/command-directives.js';

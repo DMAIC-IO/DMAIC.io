@@ -1,7 +1,7 @@
 /**
  * C&E-Matrix: Texte in resources/i18n/ui.<lang>.json — Invarianten des
  * Models, Hinweise beim Entfernen, Skalen, ohne die toten Schlüssel der
- * Altform und ohne Agententexte.
+ * Altform und ohne API-Texte.
  */
 import { suite, test, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { State } from '../../../js/modules/ce-matrix/domain/model.js';
@@ -46,7 +46,7 @@ suite('ce-matrix Texte in ui.<lang>.json', () => {
       for (const id of SCALE_IDS) assertTrue(nonEmpty(t[`scale_${id}`]), `${lang} scale_${id}`);
     }
   });
-  test('ohne die toten Schlüssel der Altform und ohne die Agententexte', async () => {
+  test('ohne die toten Schlüssel der Altform und ohne die API-Texte', async () => {
     for (const lang of LANGS) {
       const t = await ui(lang);
       for (const k of ['reset', 'resetConfirm', 'resetDone', 'exportCSV', 'exportedCSV', 'actions', 'fields', 'types']) {

@@ -11,7 +11,7 @@ import { from0, from1_0 } from '../../../js/modules/stakeholder-analysis/domain/
 import { State } from '../../../js/modules/stakeholder-analysis/domain/model.js';
 import { setModelName } from '../../../js/core/model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
-import { schemaAgentEntry, readSchemaModel } from '../../../js/core/agent/agent-schema.js';
+import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema.js';
 
 setModelName(State, 'stakeholder-analysis');
 
@@ -38,7 +38,7 @@ function repaired(j) {
 
 /** Lesefläche ohne Mount, alle Zeilen. @param {object} m */
 function read(m) {
-  const entry = schemaAgentEntry(State);
+  const entry = schemaApiEntry(State);
   return readSchemaModel(entry, m, { fields: ['stakeholders', 'quadrants'] }, evaluateDerived(m, /** @type {any} */ (undefined)));
 }
 

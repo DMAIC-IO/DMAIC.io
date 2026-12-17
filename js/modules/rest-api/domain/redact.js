@@ -1,7 +1,7 @@
 /**
  * D.Mike — REST API: Lese-/Export-Umformung (Deskriptor-Haken `redact`).
  *
- * Der Kern (`core/redact.js`) ruft die Funktion für Agent-`read()` und
+ * Der Kern (`core/redact.js`) ruft die Funktion für API-Client-`read()` und
  * Projekt-Export, nie beim Speichern: geheime Header-Werte erscheinen dort nur
  * als Platzhalter (`redactEndpoints`, `domain/headers.js`). Sie bekommt den
  * gespeicherten Stand (auch einen der Altform) oder die Lesefläche und nimmt

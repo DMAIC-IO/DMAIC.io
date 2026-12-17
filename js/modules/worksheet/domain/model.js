@@ -12,7 +12,7 @@
  *   until the first command that changes the row set or order assigns them.
  * - `gridView`: Ansicht je Blatt-Id (Spaltenbreiten, Auswahl), kein Inhalt.
  *
- * Inhaltsfelder tragen `agentWrite: false`: geschrieben wird über Kommandos
+ * Inhaltsfelder tragen `apiWrite: false`: geschrieben wird über Kommandos
  * (`commands-*.js`), die ihre Umkehrung sammeln
  * (`history: { mode: 'inverse' }` in `createModule`). Ohne DOM, ohne i18n.
  */
@@ -98,10 +98,10 @@ export class WorksheetModel extends defineModel({
   migrations: { '0→1.0': from0, '1.0→1.1': from10 },
   fields: {
     sheets: list(object(SHEET_SHAPE), {
-      agentWrite: false,
+      apiWrite: false,
       default: () => [newSheetState(`${FALLBACK_SHEET_NAME} 1`, 'sheet_1')],
     }),
-    sheetCounter: number({ integer: true, min: 0, default: 1, agentWrite: false }),
+    sheetCounter: number({ integer: true, min: 0, default: 1, apiWrite: false }),
   },
   view: {
     activeSheetId: text({ default: 'sheet_1' }),

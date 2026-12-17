@@ -2,7 +2,7 @@
  * Tests for js/modules/survey-builder/domain/model.js — schema, defaults,
  * `hasContent`, the getters the views read and `derived.results`, each
  * against the earlier model and the earlier results viewmodel
- * (`agentSnapshot()`) on the same stored states, frozen in
+ * (`apiSnapshot()`) on the same stored states, frozen in
  * fixtures/legacy-oracles.json.
  */
 import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
@@ -13,14 +13,14 @@ import { QUESTION_TYPES } from '../../../js/modules/survey-builder/domain/condit
 import { EXAMPLE, MIXED, CORNERS, copy, load, frozen } from './cases.js';
 
 /**
- * `agentSnapshot()` of the earlier results viewmodel on a stored state, frozen.
+ * `apiSnapshot()` of the earlier results viewmodel on a stored state, frozen.
  * @param {string} key @param {object} json earlier form @returns {object} the earlier results tab as numbers
  */
 function legacySnapshot(key, json) {
   return frozen(`results ${key}`, ({ Legacy, ResultsViewModel, t, fakeContext, attach }) => {
     const vm = new ResultsViewModel({ t, context: fakeContext(), container: () => null });
     attach(vm, Legacy.fromJSON(copy(json)));
-    return vm.agentSnapshot();
+    return vm.apiSnapshot();
   });
 }
 
@@ -108,7 +108,7 @@ suite('survey-builder model — getters like the earlier model', () => {
 
 suite('survey-builder model — derived.results', () => {
   for (const [name, json] of [['example', EXAMPLE], ['mixed with filter and grouping', MIXED], ['corners', CORNERS]]) {
-    test(`${name}: equals agentSnapshot() of the earlier results viewmodel`, () => {
+    test(`${name}: equals apiSnapshot() of the earlier results viewmodel`, () => {
       const m = load(json);
       const { results } = evaluateDerived(m, null);
       assertDeepEqual(results, legacySnapshot(name, json));

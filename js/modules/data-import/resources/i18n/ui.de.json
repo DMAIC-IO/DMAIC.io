@@ -2,7 +2,7 @@
   "$schema": "../../../../../schemas/module-ui.schema.json",
   "name": "Datenimport",
   "description": "Daten aus Fremdformaten einlesen (Minitab .mpx, CSV/TSV/TXT, Excel/ODS, JSON/NDJSON, Q-DAS AQDEF) und ins Worksheet übernehmen",
-  "whenToUse": "Wenn Daten aus einer Fremdquelle in eine Datensammlung übernommen werden sollen; für einen Agenten aus CSV- oder JSON-Text, mit Profilen für gängige Messmaschinen-Exporte.",
+  "whenToUse": "Wenn Daten aus einer Fremdquelle in eine Datensammlung übernommen werden sollen; mit Profilen für gängige Messmaschinen-Exporte. Die API nimmt CSV- oder JSON-Text entgegen.",
   "textInputName": "Eingefügter Text",
   "dropHere": "Datei hier ablegen",
   "dropHint": "oder klicken, um eine Datei auszuwählen",

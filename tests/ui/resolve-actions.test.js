@@ -78,19 +78,19 @@ suite('resolveActions', () => {
     assertDeepEqual(resolveActions(null, tf), [], 'null → []');
   });
 
-  test('eine Aktion mit agentAction trägt ihren Hilfetext im Viewmodel', () => {
+  test('eine Aktion mit apiAction trägt ihren Hilfetext im Viewmodel', () => {
     const tfLocal = (key) => ({ collapseAll: 'Alles zuklappen' }[key] ?? key);
     const helpFor = (name) => ({ collapseAll: 'Klappt alle Fragen mit Unterfragen zusammen.' }[name] ?? null);
 
     const [vm] = resolveActions(
-      [{ icon: 'nav.collapse-up', title: 'collapseAll', agentAction: 'collapseAll', onClick: () => {} }],
+      [{ icon: 'nav.collapse-up', title: 'collapseAll', apiAction: 'collapseAll', onClick: () => {} }],
       tfLocal, helpFor);
 
     assertEqual(vm.help, 'Klappt alle Fragen mit Unterfragen zusammen.');
-    assertEqual(vm.agentAction, 'collapseAll', 'der Methodenname bleibt am Viewmodel');
+    assertEqual(vm.apiAction, 'collapseAll', 'der Methodenname bleibt am Viewmodel');
   });
 
-  test('eine Aktion ohne agentAction trägt kein help — und nicht den Schlüsseltext', () => {
+  test('eine Aktion ohne apiAction trägt kein help — und nicht den Schlüsseltext', () => {
     // `tf` fällt bei fehlendem Schlüssel auf den Schlüssel selbst zurück
     // (`i18n.js:105`). Ein `help` aus `tf` wäre deshalb im Fehlerfall ein
     // Tooltip mit dem Wortlaut „actions.foo.help" — schlechter als keiner.
@@ -100,12 +100,12 @@ suite('resolveActions', () => {
     const [vm] = resolveActions([{ icon: 'x', title: 'foo' }], tfLocal, helpFor);
 
     assertEqual(vm.help, null);
-    assertEqual(vm.agentAction, null);
+    assertEqual(vm.apiAction, null);
   });
 
-  test('ein agentAction ohne Hilfetext trägt kein help', () => {
+  test('ein apiAction ohne Hilfetext trägt kein help', () => {
     const [vm] = resolveActions(
-      [{ icon: 'x', title: 'foo', agentAction: 'nichtVorhanden' }], (k) => k, () => null);
+      [{ icon: 'x', title: 'foo', apiAction: 'nichtVorhanden' }], (k) => k, () => null);
     assertEqual(vm.help, null);
   });
 
@@ -113,7 +113,7 @@ suite('resolveActions', () => {
     const helpFor = (name) => ({ exportJSON: 'Schreibt den Baum als JSON.' }[name] ?? null);
     const [vm] = resolveActions([{
       icon: 'action.download', title: 'export',
-      children: [{ icon: 'action.download', title: 'exportJSON', agentAction: 'exportJSON' }],
+      children: [{ icon: 'action.download', title: 'exportJSON', apiAction: 'exportJSON' }],
     }], (k) => k, helpFor);
 
     assertEqual(vm.isDropdown, true);

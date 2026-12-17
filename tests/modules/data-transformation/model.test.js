@@ -11,7 +11,7 @@ import { analyze } from '../../../js/modules/data-transformation/domain/analyze.
 import { requireTarget } from '../../../js/core/worksheet-targets.js';
 import { setModelName, setFields } from '../../../js/core/model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
-import { schemaAgentEntry, readSchemaModel } from '../../../js/core/agent/agent-schema.js';
+import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema.js';
 import { storedSource } from '../../helpers/stored-source.js';
 
 setModelName(State, 'data-transformation');
@@ -183,7 +183,7 @@ suite('data-transformation Model — Ableitungen', () => {
 });
 
 suite('data-transformation Model — Lesefläche', () => {
-  const entry = schemaAgentEntry(State);
+  const entry = schemaApiEntry(State);
   const read = (m) => readSchemaModel(entry, m, undefined, evaluateDerived(m, src));
 
   test('Felder und Ableitungen, ohne Ansichtsfelder', () => {

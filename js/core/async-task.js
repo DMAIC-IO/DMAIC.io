@@ -97,7 +97,7 @@ const asError = (err) => (err instanceof Error ? err : new Error(String(err)));
 
 /**
  * The text for the user of a start that was refused. `reason` alone is the
- * translated text of `blocked()`; with `textKey` it is written for agents.
+ * translated text of `blocked()`; with `textKey` it is written for API clients.
  * @param {{ t: (key: string, params?: object) => string }} i18n
  * @param {{ reason: string, textKey?: string }} outcome
  * @returns {string}
@@ -125,7 +125,7 @@ function readableValue(v) {
  *   reactivity: { effect: (fn: () => void) => any, release: (handle: any) => void },
  *   checkArgs: (name: string, params: Record<string, object>, args: any) => object,
  *   errorText: (error: unknown) => string, notify?: (message: string) => void }} opts
- *   `errorText`: the text of an error for the user; agents read its message
+ *   `errorText`: the text of an error for the user; API clients read its message
  * @returns {AsyncTaskHost}
  */
 export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, notify = () => {} }) {
@@ -133,7 +133,7 @@ export function createAsyncTasks({ defs, vm, reactivity, checkArgs, errorText, n
   const statuses = vm._asyncTasks;
   /** @type {Record<string, { token: number, controller: AbortController, outcome: Promise<TaskOutcome>, resolve: (o: TaskOutcome) => void, unlinkAbort?: () => void }>} */
   const live = {};
-  /** @type {Record<string, string>} message of the last error, for agents */
+  /** @type {Record<string, string>} message of the last error, for API clients */
   const messages = {};
   const handles = [];
   let gen = 0;

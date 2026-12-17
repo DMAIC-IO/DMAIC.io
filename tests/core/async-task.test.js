@@ -165,16 +165,16 @@ suite('asyncTask: manueller Lauf', () => {
     assertEqual(vm.calc, null);
     assertEqual(vm._asyncTasks.calc.error, 'failed', 'the interface never shows the raw message');
     assertDeepEqual(notified, ['failed']);
-    assertEqual(host.readStatus().calc.error, 'kaputt', 'agents read the precise text');
+    assertEqual(host.readStatus().calc.error, 'kaputt', 'API clients read the precise text');
   });
-  test('userError: its text for the interface, its message for agents', async () => {
+  test('userError: its text for the interface, its message for API clients', async () => {
     const { vm, host, notified } = setup({ calc: asyncTask({ run() { throw userError('Zu wenig Daten', { message: 'n = 1, needs 2' }); } }) });
     await host.start('calc');
     assertEqual(vm._asyncTasks.calc.error, 'Zu wenig Daten');
     assertDeepEqual(notified, ['Zu wenig Daten']);
     assertEqual(host.readStatus().calc.error, 'n = 1, needs 2');
   });
-  test('a refused start: precise reason for agents, translated text for the interface', async () => {
+  test('a refused start: precise reason for API clients, translated text for the interface', async () => {
     const i18n = { t: (k, p) => (p ? `${k}:${p.reason}` : k) };
     const gate = deferred();
     const { host } = setup({

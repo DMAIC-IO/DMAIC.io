@@ -2,13 +2,13 @@
  * D.Mike — Pfade aus einer JSON-Form entfernen (view-fields.js)
  *
  * Ansichtszustände sind gespeichert, sagen aber nichts über den Inhalt
- * (`static VIEW_FIELDS` am Model, `viewFields` in `AGENT_REGISTRY`). Dieser
+ * (`static VIEW_FIELDS` am Model, `viewFields` in `API_REGISTRY`). Dieser
  * Helfer nimmt sie aus der Revision (`stateManager.getModuleRevision`) und aus
- * `read()` (`core/agent/agent-ops.js`). Er kennt den Agenten nicht.
+ * `read()` (`core/api/api-ops.js`). Er kennt den API-Client nicht.
  *
  * Grammatik: `a.b` Unterschlüssel, `a[].b` je Element, `a[]**.b` je Element und
  * rekursiv über dessen `children`. Dieselbe Grammatik prüft der Generator
- * (`tools/build/agent-data.mjs`, `VIEW_PATH`): zwei Deklarationen, weil der
+ * (`tools/build/api-data.mjs`, `VIEW_PATH`): zwei Deklarationen, weil der
  * Build nicht aus `js/` importiert.
  *
  * Rein: kein DOM, kein `window`.

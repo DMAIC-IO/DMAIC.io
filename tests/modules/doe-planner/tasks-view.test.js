@@ -2,7 +2,7 @@
  * DoE Planner: the runs of the viewmodel in the browser
  * (viewmodel/viewmodel.js) with the real module, a slim template and a
  * store with real worksheet states. `instances.interact` is a stand-in of
- * the agent layer: it records every stack and plays it on the store, all
+ * the api layer: it records every stack and plays it on the store, all
  * or nothing; `failOn` makes one action fail.
  */
 import { suite, test, assert, assertEqual, assertDeepEqual } from '../../test-utils.js';
@@ -75,10 +75,10 @@ function legacyPlan() {
 }
 
 /**
- * The stand-in of the agent layer on a store: phases and module states.
+ * The stand-in of the api layer on a store: phases and module states.
  * @param {{ states: Record<string, any>, phases: Record<string, any[]>, bus: any }} store
  */
-function agentLayer(store) {
+function apiLayer(store) {
   const stacks = [];
   let failOn = null;
   let counter = 0;
@@ -194,7 +194,7 @@ async function mount(model = null) {
     phases: { improve: [{ instanceId: PLANNER, moduleId: ID, order: 0 }] },
     bus,
   };
-  const layer = agentLayer(store);
+  const layer = apiLayer(store);
   const notes = [];
   /** Instances as `ctx.instances.list` gives them; `hidden` leaves the planner out. */
   const listing = { hidden: false };

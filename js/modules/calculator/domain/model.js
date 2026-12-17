@@ -79,9 +79,9 @@ export class State extends defineModel({
   migrations: { '0→1.0': from0 },
   fields: {
     /** die Eingabezeile, so wie sie in der Anzeige steht */
-    expression: text({ agentWrite: false }),
+    expression: text({ apiWrite: false }),
     /** das Ergebnis der letzten Rechnung; null, solange keines vorliegt */
-    lastResult: number({ nullable: true, agentWrite: false }),
+    lastResult: number({ nullable: true, apiWrite: false }),
     /** der Speicherwert; 0 heißt leer */
     memory: number({ default: 0 }),
     /** die Winkeleinheit der Trigonometrie: DEG Grad, RAD Radiant */

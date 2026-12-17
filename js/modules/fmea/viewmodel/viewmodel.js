@@ -2,7 +2,7 @@
  * D.Mike — FMEA: Viewmodel.
  *
  * Inhalt, Kommandos, Invarianten und die Bewertung liegen im Model
- * (domain/model.js); die Agentenfläche entsteht aus dessen Schema. Felder
+ * (domain/model.js); die API entsteht aus dessen Schema. Felder
  * binden `x-model`/`x-field`, Methode und Art `x-set`, Anlegen, Löschen und
  * Zuklappen `x-command`. Hier bleiben die Anzeige (Abzeichen, Kartenklassen,
  * Skalentexte, Titel der Stufen), die Skalenzellen (schreiben nur bei
@@ -420,7 +420,7 @@ export default createModule({
         dialog = handle;
       },
 
-      /** Nach dem Sortieren (Oberfläche oder Agent) ein Hinweis mit der Methode. */
+      /** Nach dem Sortieren (Oberfläche oder API-Client) ein Hinweis mit der Methode. */
       init() {
         onCommand = (e) => {
           if (e?.instanceId === ctx.instanceId && e.command === 'sortByPriority') {

@@ -1,7 +1,7 @@
 /**
  * Transformierte I-MR-Karte: die Rechnung (domain/analyze.js) gegen die
  * Altrechnung. Die Literale haben die Form von `read().result` des Altmoduls
- * (`_agentResult`) für die Altprojekt-Fixture (λ = 0,25, manuell; KPIs und
+ * (`_apiResult`) für die Altprojekt-Fixture (λ = 0,25, manuell; KPIs und
  * Grenzentabelle stimmen mit den Literalen des E2E „Legacy project“ aus
  * Task 0 überein) und das Beispiel `spc-transformed-imr` (auto: λ = 0,35 wie
  * Sonde (b), manuell λ = 0,5).

@@ -4,7 +4,7 @@
  * helper); writes go only through `workspace.interactAsKernel` (F1.14d). The
  * fake kernel surface (`tests/helpers/kernel-surface.js`) runs the stack
  * against the real worksheet model (`WorksheetModel`, target form) on the
- * stored state, all or nothing, like the agent surface does for a worksheet
+ * stored state, all or nothing, like the api surface does for a worksheet
  * that is not mounted.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../test-utils.js';
@@ -63,7 +63,7 @@ function makeCtx({ cycle = 'dmaic', history = {}, completed = false } = {}) {
       .filter(i => !ids || ids.includes(i.moduleId)).map(i => ({ instanceId: i.instanceId, moduleId: i.moduleId })),
     read: async () => { fx.reads++; fx.loaded = true; return {}; },
   };
-  // Die Agentenfläche für einen Kerndienst: ganz oder gar nicht, Model-Kommandos ohne Mount.
+  // Die API für einen Kerndienst: ganz oder gar nicht, Model-Kommandos ohne Mount.
   const workspace = fakeKernelSurface({ state, modules, isCompleted: () => fx.completed });
   const fx = {
     state, modules, events, stacks: workspace.stacks, completed, saves: 0, reads: 0, loaded: true,

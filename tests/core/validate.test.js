@@ -1,10 +1,10 @@
 /**
  * Tests for core/validate.js — die zwei Prüfer für Objektargumente und die
- * Weiterleitung aus core/agent/agent-argcheck.js.
+ * Weiterleitung aus core/api/api-argcheck.js.
  */
 import { suite, test, assertEqual, assertThrows } from '../test-utils.js';
 import * as validate from '../../js/core/validate.js';
-import * as legacy from '../../js/core/agent/agent-argcheck.js';
+import * as legacy from '../../js/core/api/api-argcheck.js';
 
 const { requireKeys, requireForm } = validate;
 
@@ -45,7 +45,7 @@ suite('validate requireForm', () => {
 });
 
 suite('validate Weiterleitung', () => {
-  test('agent-argcheck.js liefert dieselben Funktionen', () => {
+  test('api-argcheck.js liefert dieselben Funktionen', () => {
     for (const name of ['requireEnum', 'requireKnownId', 'requireIndex', 'requireBoolean',
       'requireNumericText', 'requireArity', 'requireText', 'requireNumber', 'requireConfLevel']) {
       assertEqual(legacy[name], validate[name], name);

@@ -4,14 +4,14 @@
  * Ausgangsstand (`toJSON` gleich, auch `activeSheetId`; `sheetCounter` steigt
  * nur, Ruling R12: eine Blatt-id wird nie zweimal vergeben),
  * die Wiederholung den Stand danach. Die Ablehnungen sind die der heutigen
- * Agentenaktionen (`worksheet.js`, E2E `worksheet.spec.js`), wörtlich; eine
+ * API-Aktionen (`worksheet.js`, E2E `worksheet.spec.js`), wörtlich; eine
  * unbekannte Blatt-id meldet `unknown_sheet: <id>` (Global Constraints).
  */
 import { suite, test, assert, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { WorksheetModel, START_COLUMN_COUNT } from '../../../js/modules/worksheet/domain/model.js';
 import { setCommandObserver, setHistoryMode, collectInverses } from '../../../js/core/model.js';
 import { recalcFormulas } from '../../../js/core/datagrid/table/formulas.js';
-import { schemaAgentEntry } from '../../../js/core/agent/agent-schema.js';
+import { schemaApiEntry } from '../../../js/core/api/api-schema.js';
 import { START_ROW_COUNT } from '../../../js/core/datagrid/datagrid-utils.js';
 import { TableData } from '../../../js/core/table-data.js';
 
@@ -351,8 +351,8 @@ suite('worksheet: restoreSheet (nur Umkehrung)', () => {
     rejects(w, () => w.m.restoreSheet({ index: 5, sheet: other, activeSheetId: 's1' }), 'index');
   });
 
-  test('Agentenfläche: Blattkommandos ja, Umkehr-Kommandos nein', () => {
-    const { actions } = schemaAgentEntry(WorksheetModel);
+  test('API: Blattkommandos ja, Umkehr-Kommandos nein', () => {
+    const { actions } = schemaApiEntry(WorksheetModel);
     for (const name of ['addSheet', 'renameSheet', 'duplicateSheet', 'insertSheetBefore', 'removeSheet']) {
       assertTrue(Boolean(actions[name]), `${name} fehlt`);
     }

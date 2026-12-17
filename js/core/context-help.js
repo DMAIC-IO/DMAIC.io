@@ -1,10 +1,10 @@
 /**
  * D.Mike — Kontexthilfe am Label (context-help.js)
  *
- * Die UI-Seite der Agenten-Kontexthilfen. Verlangt ist, dass derselbe
- * i18n-Schlüssel die Agentenbeschreibung UND die Kontexthilfe in der UI
+ * Die UI-Seite der API-Kontexthilfen. Verlangt ist, dass derselbe
+ * i18n-Schlüssel die API-Beschreibung UND die Kontexthilfe in der UI
  * speist — „die Kontexthilfe flächendeckend zu haben ist ohnehin eine
- * Verbesserung für Menschen; der Agent ist der Anlass, nicht der einzige
+ * Verbesserung für Menschen; der API-Client ist der Anlass, nicht der einzige
  * Nutznießer."
  *
  * Bedienung (Nutzerentscheid 2026-10-09):
@@ -410,7 +410,7 @@ function augmentOne(anchor) {
   if (!anchor || anchor.classList.contains('context-help__btn')) return;
   const key = anchor.getAttribute('data-help-key');
   // Kein Schlüssel hinterlegt → kein Knopf. Die Lücke ist dann sichtbar und
-  // wird über `npm run agent:report` gezählt, statt eine leere Blase zu
+  // wird über `npm run api:report` gezählt, statt eine leere Blase zu
   // öffnen.
   if (!key || !STATE.i18n?.exists?.(key)) return;
 

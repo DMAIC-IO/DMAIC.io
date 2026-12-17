@@ -4,14 +4,14 @@
  * `reachablePhase` (streng, mit Reparatur, beim Schreiben), alle Kommandos
  * samt Ablehnungen (`param`, `hintKey`), jede Änderung der Kriterien leert den
  * Lauf und zeigt die Eingabe, `hasContent`, die Ableitung `result`, die
- * Lesefläche und der Agentenkatalog. Dazu die Fälle der alten Suite.
+ * Lesefläche und der API-Katalog. Dazu die Fälle der alten Suite.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertThrows, assertTrue } from '../../test-utils.js';
 import { State, MAX_CRITERIA, MIN_CRITERIA } from '../../../js/modules/pairwise-comparison/domain/model.js';
 import { setModelName } from '../../../js/core/model.js';
 import { loadModel } from '../../../js/core/initial-model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
-import { schemaAgentEntry, readSchemaModel } from '../../../js/core/agent/agent-schema.js';
+import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema.js';
 
 setModelName(State, 'pairwise-comparison');
 
@@ -393,8 +393,8 @@ suite('pairwise-comparison Model — Ableitung result', () => {
   });
 });
 
-suite('pairwise-comparison Model — Lesefläche und Agentenkatalog', () => {
-  const entry = schemaAgentEntry(State);
+suite('pairwise-comparison Model — Lesefläche und API-Katalog', () => {
+  const entry = schemaApiEntry(State);
   /** @param {object} m @param {object} [options] */
   const read = (m, options) => readSchemaModel(entry, m, options, evaluateDerived(m, /** @type {any} */ (undefined)));
 

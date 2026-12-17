@@ -5,7 +5,7 @@
  * (ein Schritt je Fokus), Löschen mit genau einer Rückfrage, Einklappen über
  * Umschalter und Werkzeugleiste, die Höhe der Antwortfelder (auch verborgen
  * geschrieben), Rückgängig/
- * Wiederholen, Agent und `instance.set`, zwei Instanzen, den JSON-Export und
+ * Wiederholen, API-Client und `instance.set`, zwei Instanzen, den JSON-Export und
  * das Altprojekt ohne Verlaufsschritt.
  */
 import { suite, test, assertEqual, assertTrue, assertDeepEqual, fakeChartManager } from '../test-utils.js';
@@ -15,7 +15,7 @@ import { runExport } from '../../js/core/exporter.js';
 import { setFields } from '../../js/core/model.js';
 import mod from '../../js/modules/five-why/viewmodel/viewmodel.js';
 import { State } from '../../js/modules/five-why/domain/model.js';
-import { schemaAgentEntry } from '../../js/core/agent/agent-schema.js';
+import { schemaApiEntry } from '../../js/core/api/api-schema.js';
 import { stripPaths } from '../../js/core/view-fields.js';
 
 const ID = 'five-why';
@@ -350,7 +350,7 @@ suite('five-why: Viewmodel im Browser', () => {
     assertDeepEqual(h.saved().collapsed, [1]);
     assertEqual(JSON.stringify(h.vm().read({ fields: ['nodes'] })), read0);
     // Die Revision rechnet ohne Ansichtsfelder: Einklappen ändert sie nicht.
-    const viewFields = schemaAgentEntry(State).viewFields;
+    const viewFields = schemaApiEntry(State).viewFields;
     assertDeepEqual(viewFields, ['collapsed']);
     assertEqual(JSON.stringify(stripPaths(h.saved(), viewFields)), JSON.stringify(stripPaths(plain(SMALL), viewFields)));
     const ui = h.vm()._ui;
@@ -377,7 +377,7 @@ suite('five-why: Viewmodel im Browser', () => {
     unmountAll();
   });
 
-  test('Höhe der Antwortfelder folgt Tippen, Agent, Rückgängig und Aufklappen', async () => {
+  test('Höhe der Antwortfelder folgt Tippen, API-Client, Rückgängig und Aufklappen', async () => {
     const h = await mount('fw-1', SMALL);
     const one = h.answer(3).offsetHeight;
     assertTrue(one > 0, 'Antwortfeld ohne Höhe');
@@ -392,7 +392,7 @@ suite('five-why: Viewmodel im Browser', () => {
     h.vm().model.setAnswer({ nodeId: 3, text: 'a\nb\nc\nd\ne\nf' });
     await until(() => h.answer(3).offsetHeight > one);
     const six = h.answer(3).offsetHeight;
-    assertTrue(six > one, `Höhe nach dem Agenten ${six} ≤ ${one}`);
+    assertTrue(six > one, `Höhe nach dem API-Client ${six} ≤ ${one}`);
     assertTrue(h.inst.historyStep('undo'), 'Rückgängig');
     await until(() => h.answer(3).offsetHeight < six);
     assertEqual(h.answer(3).offsetHeight, one);
@@ -422,7 +422,7 @@ suite('five-why: Viewmodel im Browser', () => {
     unmountAll();
   });
 
-  test('Agent: Kommandos erscheinen in der Ansicht; Ebene 5 und unbekannte ids abgelehnt; instance.set prüft ids und Verweise', async () => {
+  test('API-Client: Kommandos erscheinen in der Ansicht; Ebene 5 und unbekannte ids abgelehnt; instance.set prüft ids und Verweise', async () => {
     const h = await mount('fw-1', SMALL);
     const m = h.vm().model;
     const id = m.addChild({ parentId: 3 });

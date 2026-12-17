@@ -8,7 +8,7 @@
  * rechnen sie nicht neu. `computed runStrips` ist je Streifen die
  * Konfiguration des Widgets `gage-run-chart`; Tippen in der Kopfzeile baut
  * die Streifen nicht neu. Der Presenter (`present.js`) liefert KPI-Leiste und
- * Hinweise. Die Ableitungen `result` und `points` (Model) liefern dem Agenten
+ * Hinweise. Die Ableitungen `result` und `points` (Model) liefern dem API-Client
  * dieselben Zahlen.
  */
 import { createModule } from '../../../core/template-module.js';

@@ -23,7 +23,7 @@
   "suggestChartTitle": "Suggestions for the selected column(s)",
   "suggestChartNoSelection": "Select column(s) first, then request a suggestion",
   "suggestChartFailed": "The columns could not be handed to the chart suggestion.",
-  "dialogClosedByAgent": "An open dialog was closed because the agent is writing to another sheet. The input was not applied.",
+  "dialogClosedByApi": "An open dialog was closed because an external tool is writing to another sheet through the API. The input was not applied.",
   "confirmRolesTitle": "Confirm column roles",
   "confirmRolesIntro": "The roles of the following columns were detected automatically. Please confirm or correct them — the role drives which charts are suggested.",
   "confirmRolesConfirm": "Apply & suggest",

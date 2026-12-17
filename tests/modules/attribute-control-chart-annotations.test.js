@@ -8,7 +8,7 @@ import { State } from '../../js/modules/attribute-control-chart/domain/model.js'
 import { from10 } from '../../js/modules/attribute-control-chart/domain/migrations.js';
 import { annotationsOf } from '../../js/modules/attribute-control-chart/domain/annotations.js';
 import { annotationEntry } from '../../js/core/point-annotations.js';
-import { writableByAgent } from '../../js/core/agent/agent-schema.js';
+import { writableByApi } from '../../js/core/api/api-schema.js';
 import { evaluateDerived } from '../../js/core/derived.js';
 import { sheetSource } from '../helpers/sheet-source.js';
 
@@ -30,8 +30,8 @@ suite('attribute-control-chart annotations', () => {
     assertDeepEqual(Object.keys(f.pairAnnotations.item.shape.annotations.value.shape), want);
   });
 
-  test('stored annotation fields are not agent-writable; annotate is a command', () => {
-    for (const k of ['annotations', 'annotationPair', 'pairAnnotations']) assertEqual(writableByAgent(State.schema.fields[k]), false, k);
+  test('stored annotation fields are not api-writable; annotate is a command', () => {
+    for (const k of ['annotations', 'annotationPair', 'pairAnnotations']) assertEqual(writableByApi(State.schema.fields[k]), false, k);
     assertDeepEqual(Object.keys(State.schema.commands), ['toggleRule', 'removeAnnotation', 'annotate']);
     assertEqual('excluded' in State.schema.commands.annotate.params, false);
   });

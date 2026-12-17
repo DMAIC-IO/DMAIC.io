@@ -12,7 +12,7 @@ import { from0 } from '../../../js/modules/pairwise-comparison/domain/migrations
 import { State } from '../../../js/modules/pairwise-comparison/domain/model.js';
 import { setModelName } from '../../../js/core/model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
-import { schemaAgentEntry, readSchemaModel } from '../../../js/core/agent/agent-schema.js';
+import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema.js';
 
 setModelName(State, 'pairwise-comparison');
 
@@ -38,7 +38,7 @@ function repaired(j) {
 }
 
 /** Lesefläche ohne Mount. @param {object} m */
-const read = (m) => readSchemaModel(schemaAgentEntry(State), m, undefined, evaluateDerived(m, /** @type {any} */ (undefined)));
+const read = (m) => readSchemaModel(schemaApiEntry(State), m, undefined, evaluateDerived(m, /** @type {any} */ (undefined)));
 
 /** Alle Paarvergleich-Zustände eines Exports. @param {any} v @param {any[]} [acc] @returns {any[]} */
 function pairwiseStates(v, acc = []) {

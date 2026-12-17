@@ -378,8 +378,8 @@ suite('ishikawa Kommandos — Bilder', () => {
     assertDeepEqual(ids(m.images.inScope), [b]);
   });
 
-  test('addImage ist nicht für den Agenten (dataUrl ist image())', () => {
-    assertEqual(State.schema.commands.addImage.params.dataUrl.agentWrite, false);
+  test('addImage ist nicht für den API-Client (dataUrl ist image())', () => {
+    assertEqual(State.schema.commands.addImage.params.dataUrl.apiWrite, false);
   });
 });
 

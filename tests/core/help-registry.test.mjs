@@ -14,7 +14,7 @@ test('getModuleHelp / hasModuleHelp report false for a module without help', asy
 });
 
 test('the help map holds no module-free chapter any more', async () => {
-  // The former `ai-assistant` chapter is gone: the agent text lives only in
+  // The former `ai-assistant` chapter is gone: the api text lives only in
   // interact(), not in the handbook.
   assert.equal(await getModuleHelp('ai-assistant'), null);
   assert.equal(hasModuleHelp('ai-assistant'), false);

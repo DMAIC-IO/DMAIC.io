@@ -8,7 +8,7 @@
  * `resultOf`/`flaggedCount`; ein α-Wechsel ruft die Engine darum nicht.
  */
 import { computeRunChart } from '../../../engines/run-chart-engine.js';
-import { finiteOrNull, zipPoints } from '../../../core/agent/agent-results.js';
+import { finiteOrNull, zipPoints } from '../../../core/api/api-results.js';
 
 /** Die vier Lauftests in der Reihenfolge der Testtafel. */
 export const TEST_IDS = Object.freeze(['clustering', 'mixtures', 'trends', 'oscillation']);
@@ -155,7 +155,7 @@ export function flaggedCount(analysis, alpha) {
 }
 
 /**
- * Das Ergebnis für den Agenten in der Form der Altfläche.
+ * Das Ergebnis für den API-Client in der Form der Altfläche.
  * @param {Analysis|null} analysis
  * @param {number} alpha
  * @returns {Result|null} null ohne Ergebnis

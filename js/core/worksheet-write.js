@@ -2,9 +2,9 @@
  * D.Mike — Spalten in einen Worksheet schreiben (worksheet-write.js)
  *
  * Ein Werkzeug beschreibt mit `worksheetWrite()`, was es schreiben will; der
- * Builder macht daraus einen Stapel der Agentenfläche, `commitWorksheetWrite`
+ * Builder macht daraus einen Stapel der API, `commitWorksheetWrite`
  * schickt ihn über `ctx.instances.interact`. Der Stapel wird ganz oder gar
- * nicht geschrieben: scheitert eine Aktion, nimmt die Agentenschicht alles
+ * nicht geschrieben: scheitert eine Aktion, nimmt die API-Schicht alles
  * zurück, auch einen eigens angelegten Worksheet. Ein Strg+Z im Worksheet
  * nimmt das ganze Schreiben zurück.
  *
@@ -106,7 +106,7 @@ function makeColumn(to, { name, type, values, format, discrete, unit }) {
 }
 
 /**
- * @typedef {{ stack: import('./agent/agent-types.generated.js').ModuleStack,
+ * @typedef {{ stack: import('./api/api-types.generated.js').ModuleStack,
  *   created: boolean, sheetId: string|null }} WorksheetWritePlan
  */
 
@@ -214,7 +214,7 @@ export function worksheetWrite() {
        * Rollen, Formeln und zuletzt Merkmale der Spalten mit solchen Angaben.
        * @param {any} instance Instanz des Worksheets
        * @param {string|object} sheet Blatt (id oder `$from`-Verweis)
-       * @returns {import('./agent/agent-types.generated.js').ModuleStack}
+       * @returns {import('./api/api-types.generated.js').ModuleStack}
        */
       const extras = (instance, sheet) => {
         /** @type {any[]} */
@@ -264,7 +264,7 @@ export function worksheetWrite() {
         };
       }
 
-      /** @type {import('./agent/agent-types.generated.js').ModuleStack} */
+      /** @type {import('./api/api-types.generated.js').ModuleStack} */
       const stack = replaceId !== null ? [{ op: 'module.remove', instance: replaceId }] : [];
       stack.push({ op: 'module.add', id: 'ws', module: 'worksheet' });
       const ws = { $from: 'ws', path: 'instanceId' };
@@ -328,7 +328,7 @@ export function reinferRoleAfterRetype(col) {
 
 // ─── Commit ──────────────────────────────────────────────────────
 
-/** Fehlercodes der Agentenschicht, die ein unbekanntes Ziel bedeuten. */
+/** Fehlercodes der API-Schicht, die ein unbekanntes Ziel bedeuten. */
 const TARGET_ERRORS = new Set(['unknown_instance', 'instance_module_mismatch']);
 
 /** Präfixe der Wurfmeldungen von `worksheet.writeColumns`. */
@@ -358,7 +358,7 @@ function reasonOf(res) {
  * Blatts bzw. eines neuen Blatts (`addSheet`) wird im Projekt eindeutig. Kopiert; der Plan bleibt unverändert.
  * @param {{ stateManager: object, instanceId: string }} ctx
  * @param {WorksheetWritePlan} plan
- * @returns {import('./agent/agent-types.generated.js').ModuleStack}
+ * @returns {import('./api/api-types.generated.js').ModuleStack}
  */
 export function completeStack(ctx, plan) {
   const sm = /** @type {any} */ (ctx.stateManager);
@@ -409,15 +409,15 @@ function newSheetName(stack) {
 /**
  * Einen Plan aus `worksheetWrite().build()` ganz oder gar nicht schreiben:
  * der Stapel läuft über `ctx.instances.interact`. Scheitert er, hat die
- * Agentenschicht alles zurückgenommen, auch einen eben angelegten
+ * API-Schicht alles zurückgenommen, auch einen eben angelegten
  * Worksheet. Die Meldung des Fehlers kommt aus den eigenen Texten, nie aus
- * der Antwort der Agentenschicht; deren Ursache steht in der Konsole.
+ * der Antwort der API-Schicht; deren Ursache steht in der Konsole.
  *
  * Vorher ergänzt `completeStack` Phase und eindeutigen Blattnamen eines
  * neuen Worksheets; ist dafür ein Arbeitsblatt noch nicht lesbar, wird sein
  * Code vorher geladen (`loadUnreadableWorksheets`).
  *
- * @param {{ instances: { interact: (stack: import('./agent/agent-types.generated.js').ModuleStack) => Promise<any>,
+ * @param {{ instances: { interact: (stack: import('./api/api-types.generated.js').ModuleStack) => Promise<any>,
  *     list?: Function, read?: Function },
  *   stateManager: object, instanceId: string, i18n?: object }} ctx der Kontext (bzw. `services`) der aufrufenden Instanz
  * @param {WorksheetWritePlan} plan der Plan

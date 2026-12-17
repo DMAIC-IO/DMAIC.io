@@ -8,7 +8,7 @@
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { setModelName } from '../../../js/core/model.js';
-import { schemaAgentEntry, readSchemaModel } from '../../../js/core/agent/agent-schema.js';
+import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema.js';
 import { State } from '../../../js/modules/voc-ctx-tree/domain/model.js';
 import { DEFAULT_COLORS } from '../../../js/modules/voc-ctx-tree/domain/tree.js';
 
@@ -69,10 +69,10 @@ suite('voc-ctx-tree: Beispiele', () => {
       const { m, repairs } = load(raw);
       assertDeepEqual(repairs, []);
       assertEqual(m.activeVocId, raw.activeVocId);
-      const out = plain(readSchemaModel(schemaAgentEntry(State), m, { fields: ['vocs', 'styles'] }));
+      const out = plain(readSchemaModel(schemaApiEntry(State), m, { fields: ['vocs', 'styles'] }));
       assertEqual(JSON.stringify(out.vocs), JSON.stringify(filled(raw.vocs)));
       assertDeepEqual(out.styles, { borderWidth: 1, colors: { ...DEFAULT_COLORS } });
-      const desc = plain(readSchemaModel(schemaAgentEntry(State), m));
+      const desc = plain(readSchemaModel(schemaApiEntry(State), m));
       assertEqual(desc.vocs.$bulk, true);
       assertEqual(desc.vocs.nodeCount, raw.vocs.length);
     });

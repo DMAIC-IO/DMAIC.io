@@ -6,7 +6,7 @@
  * sendet das Modul `worksheet:dataChanged { instanceId }`, zusammengefasst je
  * Frame. Ansichtskommandos senden nicht. Den Revisionszähler der Leser
  * (`core/source-revisions.js`) erhöht es sofort, nicht erst mit dem Ereignis: ein
- * `read()` gleich nach dem Kommando (auch im selben Agentenstapel) liest so
+ * `read()` gleich nach dem Kommando (auch im selben API-Stapel) liest so
  * schon den neuen Stand.
  */
 import { bumpWorksheetRevision } from '../../../core/source-revisions.js';

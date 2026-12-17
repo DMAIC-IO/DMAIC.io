@@ -2,7 +2,7 @@
  * D.Mike — Stakeholder-Analyse: Viewmodel.
  *
  * Inhalt, Kommandos und der Quadrant je Beteiligtem liegen im Model
- * (domain/model.js); die Agentenfläche entsteht aus dessen Schema. Anlegen
+ * (domain/model.js); die API entsteht aus dessen Schema. Anlegen
  * und Bearbeiten laufen über ein verborgenes Formular im Dialog
  * (`x-dialog`, `x-command-form`), Löschen über `x-command` mit der Rückfrage
  * des Kommandos. Die Wertanzeige der Regler liest die Formularwerte (`form`).

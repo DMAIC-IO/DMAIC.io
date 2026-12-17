@@ -1,15 +1,15 @@
 /**
  * Tests für die Erweiterung der Feldart `datasets` (`extension`) und die
  * Option `variantKey` an `object` — Anlegen, Vorgabe, Prüfung, Typtext,
- * Umhängen von Spaltenbezügen und die Agentenfläche.
+ * Umhängen von Spaltenbezügen und die API.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertThrows, assertTrue } from '../test-utils.js';
 import {
   defineModel, datasets, object, oneOf, number, columnRef, text, list, checkValue, defaultOf, describeType,
   rewriteColumnRefs, emptyDatasetRow,
 } from '../../js/core/model.js';
-import { schemaAgentEntry } from '../../js/core/agent/agent-schema.js';
-import { describeModule } from '../../js/core/agent/agent-catalog.js';
+import { schemaApiEntry } from '../../js/core/api/api-schema.js';
+import { describeModule } from '../../js/core/api/api-catalog.js';
 
 const KEYS = ['xPlus', 'xMinus', 'yPlus', 'yMinus'];
 const amount = number({ nullable: true, optional: true });
@@ -168,19 +168,19 @@ suite('datasets({ extension }) — rewriteColumnRefs', () => {
   });
 });
 
-suite('datasets({ extension }) — Agentenfläche', () => {
+suite('datasets({ extension }) — API', () => {
   const M = defineModel({ fields: { datasets: ds } });
   const P = defineModel({ fields: { datasets: plain } });
 
   test('Regeln der Erweiterung je Schlüssel', () => {
-    const f = schemaAgentEntry(M).fields.datasets;
+    const f = schemaApiEntry(M).fields.datasets;
     assertDeepEqual(Object.keys(f.extension), ['errorBars']);
     assertEqual(f.extension.errorBars[0], 'variantKey:mode');
     assertTrue(f.extension.errorBars.includes('columns.yPlus: columnRef, types:numeric, minCount:1'), f.extension.errorBars.join(' | '));
   });
 
   test('ohne Erweiterung kein Schlüssel extension und kein Schlüsselbaum', () => {
-    const f = schemaAgentEntry(P).fields.datasets;
+    const f = schemaApiEntry(P).fields.datasets;
     assertEqual(Object.hasOwn(f, 'extension'), false);
     assertEqual(Object.hasOwn(f, 'keys'), false);
     assertEqual(Object.hasOwn(f, 'keysOf'), false);
@@ -197,7 +197,7 @@ suite('datasets({ extension }) — Agentenfläche', () => {
       getAll: () => [],
       getActiveCycle: () => 'dmaic',
     };
-    const out = await describeModule({ moduleRegistry, i18n, registry: { board: schemaAgentEntry(M) }, getHelp: async () => null }, 'board');
+    const out = await describeModule({ moduleRegistry, i18n, registry: { board: schemaApiEntry(M) }, getHelp: async () => null }, 'board');
     const f = out.fields.find((x) => x.name === 'datasets');
     assertDeepEqual(Object.keys(f.extension), ['errorBars']);
     // The optional row id comes last: read() delivers it on every written row.

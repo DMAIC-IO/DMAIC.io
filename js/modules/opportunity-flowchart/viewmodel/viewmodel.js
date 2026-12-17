@@ -2,7 +2,7 @@
  * D.Mike — Opportunity-Flowchart: Viewmodel.
  *
  * Schritte und Kommandos liegen im Model (domain/model.js); die
- * Agentenfläche entsteht aus dessen Schema. Einfügen, Bandwechsel, Löschen
+ * API entsteht aus dessen Schema. Einfügen, Bandwechsel, Löschen
  * und die Unterschritte lösen ihre Kommandos im Template aus (`x-command`,
  * `x-field`), das Verschieben die Gesten (interaction/gestures.js).
  * Exporte: Mapper nach Datenform, Menü und Dateien baut der Kern.

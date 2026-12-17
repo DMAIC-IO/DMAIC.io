@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { countHelpAnchorCoverage } from './help-anchor-coverage.mjs';
-import { collectAgentData } from './agent-data.mjs';
+import { collectApiData } from './api-data.mjs';
 import { APP_DIR } from './build.mjs';
 
 /** App-Baum mit einer Vorlage je Modul: `{ foo: '<label …>' }`. */
@@ -58,7 +58,7 @@ test('Ausnahmen: modulweit und "*" decken eine Lücke und zählen als ausgenomme
     foo: { available: true, actions: { read: {}, moveA: {} }, fields: {} },
     bar: { available: true, actions: { read: {} }, fields: {} },
   }, {
-    '*': [{ name: 'actions.read', reason: 'Agentenzugriff' }],
+    '*': [{ name: 'actions.read', reason: 'API-Zugriff' }],
     foo: [{ name: 'actions.moveA', reason: 'Ziehen statt Tippen' }],
   });
   assert.deepEqual([out.total, out.covered, out.exempt], [3, 3, 3]);
@@ -69,7 +69,7 @@ test('Ausnahmen: modulweit und "*" decken eine Lücke und zählen als ausgenomme
 test('Ausnahme ohne Treffer: unbekannter Name, inzwischen verankert, "*" ohne Lücke', async () => {
   const root = fixture({ foo: anchor('modules.foo.actions.moveA.help') });
   const out = await run(root, { foo: { available: true, actions: { moveA: {} }, fields: {} } }, {
-    '*': [{ name: 'fields.positions', reason: 'nur Agent' }],
+    '*': [{ name: 'fields.positions', reason: 'nur API-Client' }],
     foo: [
       { name: 'actions.moveA', reason: 'Ziehen' },
       { name: 'actions.gone', reason: 'alt' },
@@ -97,7 +97,7 @@ test('nicht freigegebene Module und Module ohne Ordner zählen nicht', async () 
 });
 
 test('echter Baum: läuft durch und liefert eine plausible Zahl (berichtend, kein Lücken-Gate)', async () => {
-  const { modules } = await collectAgentData(APP_DIR);
+  const { modules } = await collectApiData(APP_DIR);
   const out = await countHelpAnchorCoverage(APP_DIR, modules);
   assert.ok(out.total > 0);
   assert.ok(out.covered <= out.total);

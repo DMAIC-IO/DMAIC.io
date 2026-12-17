@@ -82,7 +82,7 @@ test('additional module is listed, precached and split out with an alternate ent
   assert.ok(!baseline.precache.some(url => url.includes(ID)));
   assert.ok(!Object.hasOwn(baseline.moduleResources, ID));
   for (const file of ['index.html', 'sw.js', 'js/modules/catalog.generated.js', 'js/modules/catalog.de.json',
-    'js/core/help-registry.generated.js', 'js/core/agent/agent-registry.generated.js']) {
+    'js/core/help-registry.generated.js', 'js/core/api/api-registry.generated.js']) {
     assert.ok(!readFileSync(join(publicRoot, file), 'utf8').includes(ID), file);
   }
   const html = readFileSync(join(variantRoot, 'index.html'), 'utf8');

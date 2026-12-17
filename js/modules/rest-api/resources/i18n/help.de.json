@@ -79,7 +79,7 @@
         {
           "type": "definition",
           "term": "Sensible Daten in Headern",
-          "content": "API-Keys, Bearer Tokens und Passwörter stehen im Klartext im Projekt im Browser, damit der Abruf sie senden kann. Werte geheimer Header (Authorization, Proxy-Authorization, Cookie, X-API-Key und jeder Name mit token, secret, key oder auth) gibt der Projekt-Export nur als •••• aus, ebenso das Lesen durch einen Agenten. Ein importiertes Projekt lädt diese Werte leer; das Modul nennt die fehlenden Zugangsdaten, sie müssen neu eingetragen werden. Andere Header werden unverändert exportiert."
+          "content": "API-Keys, Bearer Tokens und Passwörter stehen im Klartext im Projekt im Browser, damit der Abruf sie senden kann. Werte geheimer Header (Authorization, Proxy-Authorization, Cookie, X-API-Key und jeder Name mit token, secret, key oder auth) gibt der Projekt-Export nur als •••• aus, ebenso das Lesen über die API. Ein importiertes Projekt lädt diese Werte leer; das Modul nennt die fehlenden Zugangsdaten, sie müssen neu eingetragen werden. Andere Header werden unverändert exportiert."
         },
         {
           "type": "definition",

@@ -7,7 +7,7 @@ import { suite, test, assert, assertEqual, assertDeepEqual, assertTrue } from '.
 import { WorksheetModel } from '../../../js/modules/worksheet/domain/model.js';
 import { setCommandObserver, setHistoryMode, collectInverses } from '../../../js/core/model.js';
 import { recalcFormulas } from '../../../js/core/datagrid/table/formulas.js';
-import { schemaAgentEntry } from '../../../js/core/agent/agent-schema.js';
+import { schemaApiEntry } from '../../../js/core/api/api-schema.js';
 
 /**
  * Ein Spaltenkopf in der Zielform.
@@ -979,9 +979,9 @@ suite('worksheet: moveCells (Bezüge, moveCellRefs über das Kommando)', () => {
   });
 });
 
-suite('worksheet: Agentenfläche der Zellkommandos', () => {
+suite('worksheet: API der Zellkommandos', () => {
   test('pasteBlock, fillRange, clearRange, moveCells sind Aktionen; restoreCells (nur Umkehrung) nicht', () => {
-    const { actions } = schemaAgentEntry(WorksheetModel);
+    const { actions } = schemaApiEntry(WorksheetModel);
     for (const name of ['setCells', 'setFormula', 'writeColumns', 'importCsv', 'pasteBlock', 'fillRange', 'clearRange', 'moveCells']) {
       assertTrue(Boolean(actions[name]), `${name} fehlt`);
     }

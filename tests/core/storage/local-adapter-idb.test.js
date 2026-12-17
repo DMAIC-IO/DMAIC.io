@@ -56,7 +56,7 @@ suite('LocalAdapter — IndexedDB', () => {
     // Der Leading-Edge-Flush des StateManagers startet flush() ohne await; ein
     // späteres flushNow() findet die Warteschlange leer und muss trotzdem bis
     // zum Commit dieser Schreibung warten (sonst lädt ein Test oder der
-    // Agent-Settle die Seite neu, bevor IndexedDB den Stand hat).
+    // API-Client-Settle die Seite neu, bevor IndexedDB den Stand hat).
     localStorage.removeItem(`${PREFIX}projects`);
     const a = new LocalAdapter();
     const id = a.createProject('Inflight', 'dmaic');

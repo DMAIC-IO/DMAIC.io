@@ -1,13 +1,13 @@
 /**
  * REST API: Model (domain/model.js) — Schema und Vorgaben, Invarianten
  * (streng, mit Reparatur, beim Schreiben), jedes Kommando samt Ablehnung,
- * Rückfrage, Ableitung, Lesefläche und Agentenkatalog.
+ * Rückfrage, Ableitung, Lesefläche und API-Katalog.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { State, columnKey, INTERVAL_MIN, INTERVAL_MAX } from '../../../js/modules/rest-api/domain/model.js';
 import { setModelName, confirmOf } from '../../../js/core/model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
-import { schemaAgentEntry, readSchemaModel } from '../../../js/core/agent/agent-schema.js';
+import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema.js';
 
 setModelName(State, 'rest-api');
 
@@ -138,7 +138,7 @@ suite('rest-api Model — Platzhalter maskierter Werte', () => {
     const j = { ...SCHEMA, endpoints: [ep('e', { headers: [{ key: 'Cookie', value: '••••' }] })], activeId: null };
     assertEqual(thrown(() => State.fromJSON(plain(j)))?.invariant, 'noMaskedValue');
   });
-  test('Schreiben des Platzhalters abgelehnt (Agent kann maskierte Werte nicht zurückschreiben)', () => {
+  test('Schreiben des Platzhalters abgelehnt (API-Client kann maskierte Werte nicht zurückschreiben)', () => {
     const m = base();
     assertEqual(thrown(() => m.setHeader({ endpointId: 'e1', index: 0, key: 'Authorization', value: '••••' }))?.invariant, 'noMaskedValue');
     assertEqual(m.endpoints[0].headers[0].value, 'application/json');
@@ -227,7 +227,7 @@ suite('rest-api Model — Kommandos', () => {
 });
 
 suite('rest-api Model — Ableitung, Lesefläche, Katalog', () => {
-  const entry = schemaAgentEntry(State);
+  const entry = schemaApiEntry(State);
   /** @param {object} m */
   const read = (m) => readSchemaModel(entry, m, undefined, evaluateDerived(m, /** @type {any} */ (undefined)));
 

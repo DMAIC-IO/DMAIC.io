@@ -6,7 +6,7 @@
  * einmal (`analyze` merkt sich die letzte Eingabe). Der Presenter
  * (`present.js`) macht daraus KPI-Streifen, Rangliste, Detailkacheln und
  * Normalitätskarten; der Getter `histogram` ist die Konfiguration des
- * Diagramm-Widgets. Die Ableitung `result` (Model) liefert dem Agenten
+ * Diagramm-Widgets. Die Ableitung `result` (Model) liefert dem API-Client
  * dieselben Zahlen.
  */
 import { createModule } from '../../../core/template-module.js';

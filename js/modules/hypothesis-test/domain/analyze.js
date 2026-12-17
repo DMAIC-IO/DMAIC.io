@@ -5,7 +5,7 @@
  * keine Formatierung, keine Darstellungsklassen — wo die Anzeige einen Text
  * braucht, steht hier der Schlüssel. Den Text baut viewmodel/present.js.
  */
-import { finiteOrNull, warning } from '../../../core/agent/agent-results.js';
+import { finiteOrNull, warning } from '../../../core/api/api-results.js';
 import {
   chiSquareVarianceTest, fTest, leveneTest,
   oneSampleTTest, twoSampleTTest, welchTTest,

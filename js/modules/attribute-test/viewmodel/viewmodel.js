@@ -2,7 +2,7 @@
  * D.Mike — Attributtest: Viewmodel.
  *
  * Eingaben, Prüfungen, Ableitungen und Kommandos liegen im Model (domain/);
- * die Agentenfläche entsteht aus dessen Schema. Felder binden mit `x-field`
+ * die API entsteht aus dessen Schema. Felder binden mit `x-field`
  * bzw. `x-set`, Anhängen, Entfernen und der Äquivalenz-Folgeschritt über
  * `x-command`. Hier bleiben die Sichtbarkeit je Testart, die Anzeige des
  * Berichts in der App-Sprache und die Handler der Tafelzellen (`x-field`

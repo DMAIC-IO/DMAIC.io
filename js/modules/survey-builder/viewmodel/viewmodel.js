@@ -4,7 +4,7 @@
  * A questionnaire is drafted (sections, questions, options, conditions),
  * sent to recipients as self-contained HTML files, and the returned answer
  * files are read in and evaluated. Data and commands live in the model
- * (domain/model.js), the agent surface comes from its schema. The interface
+ * (domain/model.js), the api surface comes from its schema. The interface
  * is put together from view parts, one per area of the draft.
  *
  * The runs (`asyncTasks`) build the questionnaire, recipient and report
@@ -20,7 +20,7 @@ import { SurveyModel } from '../domain/model.js';
 import { UiState } from './state.js';
 import { asyncTask } from '../../../core/async-task.js';
 import { worksheetWrite, commitWorksheetWrite, completeStack, WriteError } from '../../../core/worksheet-write.js';
-import { requireKnownId } from '../../../core/agent/agent-argcheck.js';
+import { requireKnownId } from '../../../core/api/api-argcheck.js';
 import { findQuestion } from '../domain/conditions.js';
 import { legacyResponses } from '../domain/answers.js';
 import { worksheetColumnsFor, worksheetStrings } from '../domain/handover/worksheet.js';
@@ -49,7 +49,7 @@ export default createModule({
   config: {
     actions: [
       // Shows the results tab and opens the file picker (responses.js).
-      { icon: 'action.upload', title: 'importAnswers', agentAction: 'importResponse', onClick: (/** @type {any} */ d) => d.importAnswers() },
+      { icon: 'action.upload', title: 'importAnswers', apiAction: 'importResponse', onClick: (/** @type {any} */ d) => d.importAnswers() },
     ],
   },
   asyncTasks: {

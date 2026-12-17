@@ -44,7 +44,7 @@ suite('rest-api Texte in ui.<lang>.json', () => {
       assertTrue(t.invariants.noMaskedValue.includes('••••'), `${lang} Platzhalter`);
     }
   });
-  test('ohne die toten Schlüssel der Altform und ohne Agententexte', async () => {
+  test('ohne die toten Schlüssel der Altform und ohne API-Texte', async () => {
     for (const lang of LANGS) {
       const t = await ui(lang);
       for (const k of ['endpointName', 'scheduleRunning', 'columnAlreadyUsed', 'deleteConfirm', 'actions', 'fields', 'types']) {
@@ -64,7 +64,7 @@ suite('rest-api Kontexthilfe', () => {
       assertDeepEqual(Object.keys(actions), [...Object.keys(State.schema.commands), 'sendRequest'], lang);
       for (const [name, def] of Object.entries(State.schema.commands)) {
         assertTrue(nonEmpty(actions[name].help), `${lang} ${name}.help`);
-        const uiOnly = def.agent === false;
+        const uiOnly = def.api === false;
         assertDeepEqual(Object.keys(actions[name].params ?? {}), [...Object.keys(def.params), ...(uiOnly ? [] : ['command'])], `${lang} ${name}`);
       }
       assertTrue(nonEmpty(actions.sendRequest.params.command), `${lang} sendRequest.command`);

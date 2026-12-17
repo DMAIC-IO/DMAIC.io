@@ -1,7 +1,7 @@
 /**
  * Aufgabenliste: Texte in resources/i18n/ui.<lang>.json und
  * context-help.<lang>.json — Invariante, Status, Zähler, Kontexthilfe je
- * Kommando samt `params.command`, ohne die Agententexte der Altform.
+ * Kommando samt `params.command`, ohne die API-Texte der Altform.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { State, STATUSES } from '../../../js/modules/todo/domain/model.js';
@@ -32,7 +32,7 @@ suite('todo Texte in ui.<lang>.json', () => {
     }
   });
 
-  test('ohne die Agententexte und den Filteranker der Altform', async () => {
+  test('ohne die API-Texte und den Filteranker der Altform', async () => {
     for (const lang of LANGS) {
       const t = await ui(lang);
       for (const k of ['actions', 'fields', 'filterHelp']) assertTrue(!Object.hasOwn(t, k), `${lang} ${k}`);

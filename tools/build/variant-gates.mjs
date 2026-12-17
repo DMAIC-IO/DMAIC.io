@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { findSinks } from '../check-csp-sinks.mjs';
-import { RELEASED_MODULES, releaseDiff } from './agent-release.mjs';
-import { countHelpCoverage } from './agent-report.mjs';
+import { RELEASED_MODULES, releaseDiff } from './api-release.mjs';
+import { countHelpCoverage } from './api-report.mjs';
 import { countAnchorCoverage } from './anchor-coverage.mjs';
 import { conversionDiff } from './converted-modules.mjs';
 import { readExampleOwners } from './example-catalog.mjs';
@@ -17,19 +17,19 @@ import { typecheck, typecheckFiles } from './typecheck.mjs';
  * Apply the regular build gates to modules and shell sources supplied to this build.
  * @param {string} appDir
  * @param {{ ids: readonly string[], converted: readonly string[],
- *   agentData: Awaited<ReturnType<import('./agent-data.mjs').collectAgentData>>,
+ *   apiData: Awaited<ReturnType<import('./api-data.mjs').collectApiData>>,
  *   extensionSources: readonly string[] }} inputs
  */
-export async function assertAdditionalModules(appDir, { ids, converted, agentData, extensionSources }) {
+export async function assertAdditionalModules(appDir, { ids, converted, apiData, extensionSources }) {
   const released = [...RELEASED_MODULES, ...ids];
   const findings = conversionDiff(appDir, converted, released);
-  findings.push(...releaseDiff(agentData.modules, released));
+  findings.push(...releaseDiff(apiData.modules, released));
 
   const exampleOwners = readExampleOwners(appDir, converted);
   for (const id of ids) {
     findings.push(...(await checkConvertedModule(appDir, id, { exampleOwners })).map(msg => `${id}: ${msg}`));
   }
-  const entries = Object.fromEntries(ids.map(id => [id, agentData.modules[id]]));
+  const entries = Object.fromEntries(ids.map(id => [id, apiData.modules[id]]));
   findings.push(...countHelpCoverage(appDir, entries, converted).missing);
   const helpAnchors = await countHelpAnchorCoverage(appDir, entries);
   findings.push(...helpAnchors.missing, ...countAnchorCoverage(appDir, entries).missing);

@@ -226,7 +226,7 @@ export function flaggedOf(analysis, id) {
 }
 
 /**
- * Das Ergebnis für den Agenten (ohne Diagrammdaten), je gerechnetem
+ * Das Ergebnis für den API-Client (ohne Diagrammdaten), je gerechnetem
  * Verfahren in der Reihenfolge von `ALL_METHODS`.
  * @param {number[]} values die verwerteten Zahlen
  * @param {Analysis} analysis

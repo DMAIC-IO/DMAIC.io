@@ -5,7 +5,7 @@
  * Parameter je Transformation (leer heißt geschätzt). Ansicht: das
  * Beispielblatt und die Editor-Einstellungen der vier Diagramme. Die
  * Rechnung selbst ist ein Lauf des Viewmodels; hier stehen die Ableitungen,
- * die der Agent liest: wirksame Transformation (Rückfall Box-Cox →
+ * die der API-Client liest: wirksame Transformation (Rückfall Box-Cox →
  * Yeo-Johnson), wirkende Pfade und die Ziele für das Senden.
  * Ohne DOM, ohne i18n.
  */

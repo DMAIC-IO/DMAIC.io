@@ -2,7 +2,7 @@
  * D.Mike — RACI-Matrix: Viewmodel.
  *
  * Inhalt, Kommandos, Invarianten und die Prüfung je Aktivität liegen im Model
- * (domain/model.js); die Agentenfläche entsteht aus dessen Schema. Anlegen
+ * (domain/model.js); die API entsteht aus dessen Schema. Anlegen
  * läuft über zwei Formulare (`x-command-form`), Rolle und Löschen über
  * `x-command`, Umsortieren über die Geste `reorder`. Hier bleiben die
  * Anzeige (Rollenklassen, Warnsymbole, Beschriftungen) und das
@@ -156,7 +156,7 @@ export default createModule({
 
       /**
        * Verschwindet der umbenannte Eintrag oder ändert sich sein Name von
-       * außen (Agent, Rückgängig, Löschen), schließt das Feld ohne zu
+       * außen (API-Client, Rückgängig, Löschen), schließt das Feld ohne zu
        * übernehmen.
        */
       init() {

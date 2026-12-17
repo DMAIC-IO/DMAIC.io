@@ -3,17 +3,17 @@
  *
  * Die Fehlermeldungen, die jedes freigegebene Modul braucht, an EINER Stelle.
  * Die Regel der Fläche ist „ungültiges Argument wirft, fachliche Absage
- * liefert einen Wert" — geworfen wird hier also, und `agent-ops.js` macht
+ * liefert einen Wert" — geworfen wird hier also, und `api-ops.js` macht
  * daraus `call_failed` samt Meldung.
  *
  * Grund für die eigene Datei: die Pilotmodule hatten dieselbe Meldung drei
  * Mal gebaut (`unknown … id "x"; available: …`) und das Aufzähl-Argument ein
- * Mal generisch. Die GESTALT der Meldung ist dabei längst Vertrag — ein Agent
+ * Mal generisch. Die GESTALT der Meldung ist dabei längst Vertrag — ein API-Client
  * liest das Listenwort und die Liste dahinter, um seinen Tippfehler selbst zu
  * finden, und die Paritätstests sichern sie mit `toContain` zu. Darum steht
  * sie hier wörtlich so, wie sie vorher an fünf Aufrufstellen stand.
  *
- * Seit Teilprojekt B die Prüfschicht für Agentenfläche **und** deklaratives Model (`core/model.js`). `core/agent/agent-argcheck.js` leitet nur noch hierher weiter und fällt mit Teilprojekt G.
+ * Seit Teilprojekt B die Prüfschicht für API **und** deklaratives Model (`core/model.js`). `core/api/api-argcheck.js` leitet nur noch hierher weiter und fällt mit Teilprojekt G.
  *
  * Zehn Prüfer, drei Listenwörter — das ist der vollständige Vertrag:
  *
@@ -38,19 +38,19 @@
  * (`columns.suppliers[1]` → `columns`), bei einem fehlenden Schlüssel den
  * fehlenden Parameter. Formulare markieren darüber das Feld.
  *
- * Build-Gate `undeclared_option_source` (agent-data.mjs): hängt das dritte
+ * Build-Gate `undeclared_option_source` (api-data.mjs): hängt das dritte
  * Argument von `requireEnum`/`requireKnownId` an `this` (`this.model.opts`,
  * `Object.keys(this.model.keys())`, `this.columns()`), muss die Lesefläche
- * dieselbe Menge unter diesem Namen nennen — sonst erfährt ein Agent sie nur
+ * dieselbe Menge unter diesem Namen nennen — sonst erfährt ein API-Client sie nur
  * aus dem Fehlschlag. Konstanten sind frei. Erkennung ist formgebunden;
  * Spread im Array-Literal, `(x ?? [])` und Cache-Variablen sieht sie nicht.
  *
  * Die Kernschicht benutzt von diesen Funktionen genau eine — `requireArity`,
- * aus `agent-ops.js` vor dem Methodenaufruf. Ein fehlendes Argument IST ein
+ * aus `api-ops.js` vor dem Methodenaufruf. Ein fehlendes Argument IST ein
  * ungültiges Argument eines Methodenaufrufs und gehört damit in dieselbe
  * Fehlerform wie die übrigen fünf (`call_failed` samt Meldung); die
  * Ablehnungen der Kernschicht an ihren eigenen Stufen bleiben
- * AXI-Fehlerobjekte (`agent-errors.js`).
+ * AXI-Fehlerobjekte (`api-errors.js`).
  */
 
 /** Dezimalschreibweise eines Zahlentexts; `Number()` nähme sonst auch '0x10' und '0b101'. */
@@ -77,7 +77,7 @@ function argError(message, param) {
  * Ein Aufzähl-Argument gegen seine ERKLÄRTE Wertemenge prüfen.
  *
  * Die Oberfläche kann einen Wert daneben nicht erzeugen (eine Liste von
- * `<option>`, zwei Segmentknöpfe), ein Agent schon. Ungeprüft landete er im
+ * `<option>`, zwei Segmentknöpfe), ein API-Client schon. Ungeprüft landete er im
  * Model, und eine Engine liest einen unbekannten Wert als ihren letzten
  * `else`-Zweig: der Aufruf meldete Erfolg, das Ergebnis wäre das einer
  * anderen Rechnung, und der falsche Wert wanderte in das Projekt des Nutzers.
@@ -107,7 +107,7 @@ export function requireEnum(name, value, allowed, { numeric = false } = {}) {
  * Eine id gegen die Liste der vorhandenen ids prüfen.
  *
  * Fast jede Mutation eines Models kehrt bei einer unbekannten id STILL
- * zurück. Ohne diese Prüfung bekäme ein Agent, der sich vertippt, Erfolg
+ * zurück. Ohne diese Prüfung bekäme ein API-Client, der sich vertippt, Erfolg
  * gemeldet und baute den nächsten Schritt auf Daten, die es nicht gibt. Die
  * Liste der vorhandenen ids gehört in die Meldung, damit er seinen Tippfehler
  * sieht statt zu raten.
@@ -132,7 +132,7 @@ export function requireKnownId(kind, id, availableIds) {
  * Ein Model, das eine Einfügeposition KLAMMERT (`Math.max(0, Math.min(idx,
  * length))`), tut bei einem Wert außerhalb des gültigen Bereichs still etwas
  * ANDERES als behauptet — negativ landet vorn, zu groß landet hinten, und
- * der Aufruf meldet trotzdem Erfolg. Ein Agent, der sich bei der Lücke
+ * der Aufruf meldet trotzdem Erfolg. Ein API-Client, der sich bei der Lücke
  * vertippt (`idx: 99` auf einer Kette mit drei Schritten), bekäme eine
  * Zusage für eine Position, die es nicht gibt, statt eines Fehlers. Ebenso
  * ein nicht-ganzzahliger Wert (`'x'`), den `Number.isInteger` ausschließt,
@@ -189,7 +189,7 @@ export function requireNumericText(name, value) {
 /**
  * Die Argumentzahl eines Methodenaufrufs gegen den Parametersatz prüfen.
  *
- * `agent-ops.js` ruft die Senke mit `...(action.args ?? [])` auf: ein
+ * `api-ops.js` ruft die Senke mit `...(action.args ?? [])` auf: ein
  * WEGGELASSENES Argument kommt als `undefined` an. Eine Senke, die ihren
  * dokumentierten Leerwert (`null`, `''`, `-1`) annimmt, löschte damit bei
  * einem Aufruf mit zu wenigen Argumenten still einen Wert und meldete
@@ -201,7 +201,7 @@ export function requireNumericText(name, value) {
  * Leistenknopf ruft `addRows()`, Alpine CSP erlaubt im `@click` kein
  * Argument). Eine Prüfung in der Senke bräche also die Bedienung. Der
  * Parametersatz, gegen den geprüft wird, ist der der erzeugten Registry —
- * dieselbe Quelle, aus der der Agent die Signatur liest.
+ * dieselbe Quelle, aus der der API-Client die Signatur liest.
  *
  * Ein ausdrücklich übergebenes `null` bleibt ein Argument: der
  * dokumentierte Leerwert ist weiter erreichbar.
@@ -228,7 +228,7 @@ export function requireArity(method, args, params) {
  * Zeichenkette ist.
  *
  * Das Eingabefeld der Oberfläche kann nur eine Zeichenkette liefern, ein
- * Agent jeden Typ. Ohne diese Prüfung landete eine Zahl oder ein Objekt im
+ * API-Client jeden Typ. Ohne diese Prüfung landete eine Zahl oder ein Objekt im
  * Zustand und tauchte als `[object Object]` in der Anzeige auf. `''` bleibt
  * ausdrücklich zulässig — er ist der dokumentierte Leerwert.
  *
@@ -250,7 +250,7 @@ export function requireText(name, value) {
 /**
  * Ein Zahlenargument prüfen, das die Oberfläche über `x-model.number` bindet.
  *
- * Das Zahlenfeld der Oberfläche liefert dem Model eine Zahl; ein Agent kann
+ * Das Zahlenfeld der Oberfläche liefert dem Model eine Zahl; ein API-Client kann
  * jeden Typ schicken. Als Text im Model landete `'zehn'` dort, wo eine Zahl
  * erwartet wird, und `toJSON()` machte daraus beim Lesen `null`. Angenommen
  * werden darum endliche Zahlen und Zahlentexte (`'10'`, wie ein Feld sie
@@ -326,7 +326,7 @@ function describeBounds({ min, max, exclusiveMin, exclusiveMax, integer = false 
  * Die Objektform von `requireArity`: ein Kommando des deklarativen Models
  * (`core/model.js`) bekommt seine Parameter als EIN Objekt, und ein
  * fehlender Schlüssel ist dort dasselbe wie ein weggelassenes Argument.
- * Darum wörtlich derselbe Satz — ein Agent, der die Meldung von
+ * Darum wörtlich derselbe Satz — ein API-Client, der die Meldung von
  * `requireArity` lesen kann, liest auch diese.
  *
  * @param {string} owner Name des Kommandos oder Feldes (erscheint in der Meldung)

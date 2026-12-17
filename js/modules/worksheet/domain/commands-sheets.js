@@ -3,13 +3,13 @@
  *
  * `addSheet`, `renameSheet`, `duplicateSheet`, `insertSheetBefore` und
  * `removeSheet`. Prüfungen und Meldungen wörtlich aus den heutigen
- * Agentenaktionen (`worksheet.js`); eine unbekannte Blatt-id meldet
+ * API-Aktionen (`worksheet.js`); eine unbekannte Blatt-id meldet
  * `unknown_sheet: <id>` wie alle Kommandos der Zielform. Ein neues Blatt
  * wird aktiv, wie heute; `removeSheet` hält `activeSheetId` selbst gültig
  * (die Invariante `activeSheet` greift nur bei einem Schreiben dieses Felds).
  *
  * Umkehrungen, nur für den Verlauf (Parameter mit
- * `agentWrite: false`):
+ * `apiWrite: false`):
  * - `restoreSheet({ index, sheet, activeSheetId, view? })` setzt ein Blatt
  *   wieder ein, samt seiner Ansicht (`gridView`). Es trägt das Blatt als
  *   JSON, eine Kopie je Löschen.
@@ -21,7 +21,7 @@
  *
  * `sheetCounter` steigt nur, kein Kommando und keine Umkehrung senkt ihn
  * (Ruling R12): eine Blatt-id wird nie zweimal vergeben, alte Bezüge
- * (`{ instanceId, sheetId }`, ids eines Agenten, `gridView`) treffen nie ein
+ * (`{ instanceId, sheetId }`, ids eines API-Clients, `gridView`) treffen nie ein
  * neues Blatt.
  *
  * Die Vorgabenamen („Sheet 3“, „<Name> (Copy)“) sind unübersetzt; das
@@ -36,7 +36,7 @@ import { metaWithoutLink } from '../../../core/table-link/link-meta.js';
 import { sheetOf } from './commands-cells.js';
 import { SHEET_SHAPE, GRID_VIEW_SHAPE, FALLBACK_SHEET_NAME, FALLBACK_COPY_WORD, newSheetState } from './sheet.js';
 
-const hidden = { agentWrite: false };
+const hidden = { apiWrite: false };
 
 // ─── Hilfen ──────────────────────────────────────────────────────
 
@@ -230,10 +230,10 @@ export const sheetCommands = {
    */
   restoreSheet: command({
     params: {
-      index: number({ integer: true, min: 0, agentWrite: false }),
+      index: number({ integer: true, min: 0, apiWrite: false }),
       sheet: object(SHEET_SHAPE, hidden),
       activeSheetId: text(hidden),
-      view: object(GRID_VIEW_SHAPE, { optional: true, agentWrite: false }),
+      view: object(GRID_VIEW_SHAPE, { optional: true, apiWrite: false }),
     },
     run({ index, sheet, activeSheetId, view }) {
       const ids = this.sheets.map((/** @type {{ id: string }} */ s) => s.id);

@@ -200,7 +200,7 @@ export class State extends defineModel({
       value: columnRef({ types: ['numeric', 'currency', 'percent'] }),
       subgroup: columnRef(),
     }, { keysOf: 'Columns' }),
-    sourceTyp1InstanceId: text({ nullable: true, agentWrite: false }),
+    sourceTyp1InstanceId: text({ nullable: true, apiWrite: false }),
     exampleWorksheetId: text({ nullable: true }),
   },
   view: {

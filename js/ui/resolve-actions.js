@@ -3,7 +3,7 @@
  * Pure — no Alpine, no DOM. i18n resolution, default variant, and dropdown
  * detection live here so they can be unit-tested in isolation.
  * Ein Eintrag mit `command` (und optional `args`) führt ein Kommando des
- * Models aus; `agentAction` ist dann das Kommando. Ein Eintrag mit `export`
+ * Models aus; `apiAction` ist dann das Kommando. Ein Eintrag mit `export`
  * (Format) baut eine Datei aus den Mappern des Moduls (`core/exporter.js`).
  * Ein Eintrag mit `history` (`'undo'`/`'redo'`) bedient den Verlauf der Instanz.
  *
@@ -11,12 +11,12 @@
  * @param {(key: string, params?: object) => string} tf - module translation fn (i18n.tf(i18nKey))
  *   An action's optional `dynamicText(data, tf)` receives the live Alpine data
  *   plus this tf; the view model exposes it bound as `dynamicText(data)`.
- * @param {((agentAction: string) => string|null)} [helpFor] - resolves
+ * @param {((apiAction: string) => string|null)} [helpFor] - resolves
  *   `modules.<id>.actions.<aktion>.help`; returns null when the key is
  *   absent. NOT `tf`: `tf` falls back to the key itself, so a missing key
  *   would surface as a tooltip reading "actions.foo.help".
  * @returns {Array<{iconId:string, text:string, tooltip:string|null, help:string|null,
- *   agentAction:string|null, variant:'primary'|'secondary', isDropdown:boolean,
+ *   apiAction:string|null, variant:'primary'|'secondary', isDropdown:boolean,
  *   onClick:?function, command:?string, export:?string, history:?('undo'|'redo'), args:object, dynamicText:?function, children:Array<object>}>}
  */
 export function resolveActions(actions, tf, helpFor) {
@@ -29,12 +29,12 @@ export function resolveActions(actions, tf, helpFor) {
       iconId: a.icon,
       text: tf(a.title),
       tooltip: a.description ? tf(a.description) : null,
-      // Der Hilfetext der zugehörigen Agentenaktion — derselbe Satz, den
-      // `module.describe` liefert. Ohne `agentAction` gibt es ihn nicht:
+      // Der Hilfetext der zugehörigen API-Aktion — derselbe Satz, den
+      // `module.describe` liefert. Ohne `apiAction` gibt es ihn nicht:
       // `title` ist ein Beschriftungsschlüssel und nur zufällig manchmal
       // gleich dem Methodennamen.
-      agentAction: a.agentAction ?? a.command ?? null,
-      help: ((a.agentAction ?? a.command) && helpFor) ? (helpFor(a.agentAction ?? a.command) ?? null) : null,
+      apiAction: a.apiAction ?? a.command ?? null,
+      help: ((a.apiAction ?? a.command) && helpFor) ? (helpFor(a.apiAction ?? a.command) ?? null) : null,
       variant: a.variant === 'primary' ? 'primary' : 'secondary',
       isDropdown: children.length > 0,
       onClick: a.onClick ?? null,

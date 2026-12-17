@@ -141,7 +141,7 @@ async function mount(model, { sheet = SHEET(), chartEdits = {} } = {}) {
 
 const plain = (v) => JSON.parse(JSON.stringify(v));
 const text = (el) => el.textContent.trim();
-/** Alle Getter und die Lesefläche samt Punkten lesen, wie Vorlage und Agent es tun. */
+/** Alle Getter und die Lesefläche samt Punkten lesen, wie Vorlage und API-Client es tun. */
 const readAll = (vm) => {
   vm.read({ fields: ['points'] });
   void vm.result; void vm.points; void vm.kpi; void vm.testRows; void vm.plot; void vm.chartTitle; void vm.hasResult;

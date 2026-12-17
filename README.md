@@ -162,7 +162,7 @@ Every statistical algorithm is validated against **gold-standard fixtures** sour
 The in-app handbook is generated from the help sources (`js/help/` and the
 `-help.js` file of each module) with `npm run docs`, which writes the static
 HTML handbook to `docs/`. Reference documents live under `reference/`:
-`reference/agent-interface.md` describes the agent interface
+`reference/api-interface.md` describes the API
 (`window.qprovement.interact`), `reference/resampling-coverage.md` the
 resampling coverage study. Beyond that, the code is the documentation: the
 core services are in `js/core/`, the chart framework in `js/core/chart/`, and

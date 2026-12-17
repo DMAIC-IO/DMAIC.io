@@ -13,7 +13,7 @@
         "help": "Die Adresse, an die Senden und die automatische Abfrage eine GET-Anfrage schicken. Beliebiger Text ohne Prüfung; ist sie leer, lehnt Senden ab mit „Bitte eine URL eingeben.“. Die App lässt nur Abrufe vom eigenen Ursprung zu; eine fremde Adresse ergibt Status 0."
       },
       "headers": {
-        "help": "Zusätzliche Kopfzeilen der Anfrage, etwa ein Zugangsschlüssel, je mit Namen und Wert. Kopfzeilen ohne Namen werden nicht mitgeschickt. Werte geheimer Kopfzeilen (Authorization, Proxy-Authorization, Cookie, X-API-Key und jeder Name mit token, secret, key oder auth) stehen beim Lesen durch den Agenten und im Projekt-Export als ••••; ein importiertes Projekt braucht sie neu.",
+        "help": "Zusätzliche Kopfzeilen der Anfrage, etwa ein Zugangsschlüssel, je mit Namen und Wert. Kopfzeilen ohne Namen werden nicht mitgeschickt. Werte geheimer Kopfzeilen (Authorization, Proxy-Authorization, Cookie, X-API-Key und jeder Name mit token, secret, key oder auth) stehen beim Lesen über die API und im Projekt-Export als ••••; ein importiertes Projekt braucht sie neu.",
         "key": {
           "help": "Der Name der Kopfzeile, etwa Authorization oder Accept; Leerzeichen am Rand werden beim Senden entfernt."
         },
@@ -58,7 +58,7 @@
   },
   "actions": {
     "addEndpoint": {
-      "help": "Legt einen neuen, leeren Endpunkt an und zeigt ihn an. Der Agent erhält die Kennung des neuen Endpunkts.",
+      "help": "Legt einen neuen, leeren Endpunkt an und zeigt ihn an. Die API liefert die Kennung des neuen Endpunkts.",
       "params": {
         "command": "Ein leeres Objekt; das Kommando nimmt keine Angaben."
       }
@@ -85,7 +85,7 @@
       }
     },
     "addHeader": {
-      "help": "Header hinzufügen hängt dem Endpunkt eine leere Kopfzeile an. Der Agent erhält ihre Position in der Liste der Kopfzeilen.",
+      "help": "Header hinzufügen hängt dem Endpunkt eine leere Kopfzeile an. Die API liefert ihre Position in der Liste der Kopfzeilen.",
       "params": {
         "endpointId": "Die Kennung eines Endpunkts, wie read() sie in der Endpunktliste führt. Eine unbekannte Kennung ist ein Fehler.",
         "command": "Das Kommando als ein Objekt mit endpointId."
@@ -110,7 +110,7 @@
       }
     },
     "addMapping": {
-      "help": "Zuordnung hinzufügen hängt dem Endpunkt eine leere Zuordnung zwischen einem Pfad der Antwort und einer Spalte an. Zuordnungen werden gespeichert, aber noch nicht angewendet. Der Agent erhält ihre Position in der Liste der Zuordnungen.",
+      "help": "Zuordnung hinzufügen hängt dem Endpunkt eine leere Zuordnung zwischen einem Pfad der Antwort und einer Spalte an. Zuordnungen werden gespeichert, aber noch nicht angewendet. Die API liefert ihre Position in der Liste der Zuordnungen.",
       "params": {
         "endpointId": "Die Kennung eines Endpunkts, wie read() sie in der Endpunktliste führt. Eine unbekannte Kennung ist ein Fehler.",
         "command": "Das Kommando als ein Objekt mit endpointId."
@@ -142,7 +142,7 @@
   },
   "asyncTasks": {
     "sendRequest": {
-      "help": "Senden schickt eine GET-Anfrage an die URL des Endpunkts und wartet auf die Antwort; der Agent erhält sie als Ergebnis (Status, Statustext, Erfolg, Inhalt), die Oberfläche zeigt sie unter Antwort. Die Anfrage geht über das Netz; die App lässt nur den eigenen Ursprung zu. Ein Netzfehler oder unlesbares JSON ergibt Status 0 mit der Fehlermeldung als Inhalt. Ohne URL wird der Abruf abgelehnt. Es läuft immer nur ein Abruf zur Zeit, auch über Endpunkte hinweg.",
+      "help": "Senden schickt eine GET-Anfrage an die URL des Endpunkts und wartet auf die Antwort; die API liefert sie als Ergebnis (Status, Statustext, Erfolg, Inhalt), die Oberfläche zeigt sie unter Antwort. Die Anfrage geht über das Netz; die App lässt nur den eigenen Ursprung zu. Ein Netzfehler oder unlesbares JSON ergibt Status 0 mit der Fehlermeldung als Inhalt. Ohne URL wird der Abruf abgelehnt. Es läuft immer nur ein Abruf zur Zeit, auch über Endpunkte hinweg.",
       "params": {
         "endpointId": "Die Kennung eines Endpunkts, wie read() sie in der Endpunktliste führt. Eine unbekannte Kennung ist ein Fehler."
       },

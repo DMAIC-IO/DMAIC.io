@@ -1,7 +1,7 @@
 /**
  * Regelkarte seltener Ereignisse: die Rechnung (domain/analyze.js) gegen die
  * Altrechnung. Die Literale haben die Form von `read().result` des Altmoduls
- * (`_agentResult`) und sind mit der unveränderten Engine gerechnet: das
+ * (`_apiResult`) und sind mit der unveränderten Engine gerechnet: das
  * Altprojekt (t-Karte mit zwei Lücken; KPIs wie im E2E „Legacy project“ am
  * Altmodul), das Beispiel `spc-rare-event-t-chart` und die
  * CSV-Spalte „Counts“ (g) aus `test_data_rare_event.csv`.

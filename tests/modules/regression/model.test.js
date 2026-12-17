@@ -70,9 +70,9 @@ suite('regression: Model — Schema und Vorgaben', () => {
     assertDeepEqual([m.confLevel, m.alpha], [0.99, 0.01]);
   });
 
-  test('Felder der Übernahme und des Modells sind für Agenten nicht schreibbar, die Momentaufnahme fehlt in read()', () => {
+  test('Felder der Übernahme und des Modells sind für API-Clients nicht schreibbar, die Momentaufnahme fehlt in read()', () => {
     const f = State.schema.fields;
-    for (const k of ['designNotice', 'activeImportSource', 'savedModelId', 'savedModelName', 'modelRecord']) assertEqual(f[k].agentWrite, false, k);
+    for (const k of ['designNotice', 'activeImportSource', 'savedModelId', 'savedModelName', 'modelRecord']) assertEqual(f[k].apiWrite, false, k);
     assertEqual(f.modelRecord.omitOnRead, true);
   });
 
@@ -143,8 +143,8 @@ suite('regression: Kommando importExperiment (Planer-Übergabe)', () => {
     }
   });
 
-  test('pendingDesignTerms ist für den Agenten nicht schreibbar und steht im gespeicherten Stand', () => {
-    assertEqual(State.schema.fields.pendingDesignTerms.agentWrite, false);
+  test('pendingDesignTerms ist für den API-Client nicht schreibbar und steht im gespeicherten Stand', () => {
+    assertEqual(State.schema.fields.pendingDesignTerms.apiWrite, false);
     const m = make([], null);
     m.execute({ type: 'importExperiment', ...ARGS });
     const back = State.fromJSON(plain(m.toJSON()), { context: CTX });

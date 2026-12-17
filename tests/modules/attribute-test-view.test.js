@@ -227,7 +227,7 @@ suite('attribute-test: Viewmodel im Browser', () => {
     assertEqual(vm.model.summary.table.rows[2], 'Nachtschicht');
   });
 
-  test('Entfernen: fragt, nimmt die Spalte, bei zwei Spalten gesperrt; Agent lehnt ab', async () => {
+  test('Entfernen: fragt, nimmt die Spalte, bei zwei Spalten gesperrt; API-Client lehnt ab', async () => {
     const h = await mount(plain(LEGACY_A));
     const vm = h.vm();
     await until(() => h.qa('th .attrtest__remove').length === 6);
@@ -282,7 +282,7 @@ suite('attribute-test: Viewmodel im Browser', () => {
     h.q('[data-kind="one"]').click();
     await until(() => h.q('[data-ref="picker-response-wrap"]') !== null);
     assertDeepEqual(plain(vm.model.colRefs.response), ref('col_at_vorher'));
-    // Agent schreibt die Spalten als Ganzes; Rückgängig stellt zurück.
+    // API-Client schreibt die Spalten als Ganzes; Rückgängig stellt zurück.
     setFields(vm.model, { colRefs: { ...plain(vm.model.colRefs), response: ref('col_at_nachher') } });
     await until(() => statValue(h, 'counts') === '3 / 12');
     assertTrue(mod.historyStep('undo'));

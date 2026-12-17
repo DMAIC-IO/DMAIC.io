@@ -345,12 +345,12 @@ suite('hypothesis-test: Viewmodel im Browser', () => {
   });
 
   test('describe: result ist ein abgeleitetes Feld vom Typ object|null', () => {
-    const f = mod.agentEntry.fields.result;
+    const f = mod.apiEntry.fields.result;
     assertTrue(f !== undefined, 'kein Feld result');
     assertEqual(f.derived, true);
     assertEqual(f.type, 'object|null');
     // die Felder des Models sind nicht abgeleitet
-    assertTrue(mod.agentEntry.fields.alpha.derived !== true);
+    assertTrue(mod.apiEntry.fields.alpha.derived !== true);
   });
 
   test('wirft die Ableitung, ist result { error } und errorText zeigt analysisFailed', async () => {

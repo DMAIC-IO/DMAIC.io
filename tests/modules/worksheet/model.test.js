@@ -44,11 +44,11 @@ function saved1(over = {}) {
 const clone = (json) => JSON.parse(JSON.stringify(json));
 
 suite('worksheet: Model', () => {
-  test('Version 1.1, Inhaltsfelder sind für Agenten nicht beschreibbar', () => {
+  test('Version 1.1, Inhaltsfelder sind für API-Clients nicht beschreibbar', () => {
     const { fields, view, version } = WorksheetModel.schema;
     assertEqual(version, '1.1');
-    assertEqual(fields.sheets.agentWrite, false);
-    assertEqual(fields.sheetCounter.agentWrite, false);
+    assertEqual(fields.sheets.apiWrite, false);
+    assertEqual(fields.sheetCounter.apiWrite, false);
     assertDeepEqual(Object.keys(view).sort(), ['activeSheetId', 'gridView']);
   });
 

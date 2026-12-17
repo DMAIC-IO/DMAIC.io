@@ -14,7 +14,7 @@ const RAW_PATTERNS = [/\.sheets\b/, /\bsheets?\??\.state\b/, /\.state\??\.column
 export const WORKSHEET_STATE_ALLOW = [
   { path: 'js/modules/worksheet/', reason: 'das Arbeitsblatt selbst' },
   { path: 'js/core/instances.js', reason: 'generisch, liest jede Instanz' },
-  { path: 'js/core/agent/agent-journal.js', reason: 'generisch, Abzug je Instanz' },
+  { path: 'js/core/api/api-journal.js', reason: 'generisch, Abzug je Instanz' },
   {
     path: 'js/core/examples-registry.js',
     reason: 'legt Beispiel-Arbeitsblätter im gespeicherten Format an; ab Stufe 2 läuft das über die Migration \'0→1.0\'',

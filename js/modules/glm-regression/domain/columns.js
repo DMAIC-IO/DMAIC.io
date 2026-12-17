@@ -83,7 +83,7 @@ export function readInputs(m, src) {
   const y = readCol(src, m.yRef);
   if (!y) return null;
   let trials = null;
-  // Eine Versuchszahl auf Y oder unter den X (Agent ohne Mount, Altstand)
+  // Eine Versuchszahl auf Y oder unter den X (API-Client ohne Mount, Altstand)
   // zählt nicht: die Rechnung nähme sonst Y oder ein X als Gewichte. Eingehängt
   // leert die Ansicht den Bezug.
   const tKey = m.trialsRef ? refKey(m.trialsRef) : '';

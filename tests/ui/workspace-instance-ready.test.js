@@ -4,7 +4,7 @@
  * Jede Aktivierung läuft über fire-and-forget-Events (`module:added`,
  * `module:activated` → `_activateTab`). Wer das Einhängen auslöst, kann sein
  * Ende daher nicht über den eigenen Aufrufstapel abwarten — er braucht einen
- * Griff darauf. Fehlte der, meldete die Agentenfläche ein `instance.call`
+ * Griff darauf. Fehlte der, meldete die API ein `instance.call`
  * direkt nach `module.add` als `unknown_instance`, obwohl die Hülle der
  * Instanz schon im DOM stand.
  */
@@ -161,10 +161,10 @@ suite('workspace instance ready', () => {
     assertEqual(ws._moduleArea.children.length, 1, 'eine zweite Hülle wurde angelegt');
   });
 
-  test('die Frist bricht das Warten ab, statt die Agentenfläche hängen zu lassen', async () => {
+  test('die Frist bricht das Warten ab, statt die API hängen zu lassen', async () => {
     // Ohne Frist würde ein Einhängen, das nie auflöst (hängender dynamischer
     // Import), `instance.call` nie zurückkommen lassen — und weil
-    // `agent-runtime.js` Stapel über eine Warteschlange aufreiht, stünde
+    // `api-runtime.js` Stapel über eine Warteschlange aufreiht, stünde
     // danach die GANZE Fläche. Die Frist tauscht den Dauerhänger gegen die
     // saubere Absage.
     const { ws } = makeWorkspace();

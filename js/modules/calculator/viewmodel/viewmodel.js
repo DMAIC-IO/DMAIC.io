@@ -2,9 +2,9 @@
  * D.Mike — Taschenrechner: Viewmodel.
  *
  * Inhalt, Kommandos und Rechnungen liegen im Model (domain/); die
- * Agentenfläche entsteht aus dessen Schema. Jede Taste ist ein `x-command`,
+ * API entsteht aus dessen Schema. Jede Taste ist ein `x-command`,
  * die Winkeleinheit ein `x-set`, die Grenzen ein `x-field`. Hier bleiben die
- * Anzeige, die jedem Kommando der eigenen Instanz folgt (auch vom Agenten),
+ * Anzeige, die jedem Kommando der eigenen Instanz folgt (auch vom API-Client),
  * die Tastenbeschriftungen, das Zahlformat und die Tastatur.
  */
 import { createModule } from '../../../core/template-module.js';
@@ -67,7 +67,7 @@ export default createModule({
     return {
       /**
        * Folgt jedem Kommando der eigenen Instanz mit der Anzeige der Altform —
-       * auch einem Aufruf des Agenten.
+       * auch einem Aufruf des API-Clients.
        */
       init() {
         /** @param {any} d */

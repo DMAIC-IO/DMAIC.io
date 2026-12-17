@@ -55,7 +55,7 @@ export default createModule({
      * Grid only (role of the datagrid widget)
      */
     gridExport: command({
-      agent: false,
+      api: false,
       params: { format: oneOf(['xlsx', 'csv', 'json']) },
       run({ format }) {
         const { table, columns } = this.previewTable;
@@ -77,7 +77,7 @@ export default createModule({
     /**
      * Der Knopf „In Datensammlung öffnen“ in der Ecke des Rasters (Rolle
      * `openInWorksheet`): startet den Lauf `toWorksheet` über die
-     * view-Methode, ohne auf ihn zu warten. Der Agent nimmt den Lauf selbst.
+     * view-Methode, ohne auf ihn zu warten. Der API-Client nimmt den Lauf selbst.
      * Grid only (role of the datagrid widget)
      */
     gridOpenInWorksheet: command({
@@ -107,7 +107,7 @@ export default createModule({
     let rev = 0;
     return {
       /**
-       * Lebenszyklus: werden die Koeffizienten anders gesetzt (Agent,
+       * Lebenszyklus: werden die Koeffizienten anders gesetzt (API-Client,
        * Rückgängig), verlieren ihre Felder die Abweisungsmarke.
        */
       init() {
@@ -176,7 +176,7 @@ export default createModule({
 
       /**
        * Übernimmt einen getippten Koeffizienten über `setBeta`; der
-       * Agent ruft `setBeta` selbst. Eine Eingabe, die keine Zahl ist, wird
+       * API-Client ruft `setBeta` selbst. Eine Eingabe, die keine Zahl ist, wird
        * abgewiesen; das Feld zeigt wieder den alten Wert.
        * @param {number} idx Termindex
        * @param {Event} event

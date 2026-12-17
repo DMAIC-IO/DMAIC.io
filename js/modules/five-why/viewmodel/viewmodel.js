@@ -2,7 +2,7 @@
  * D.Mike — 5-Why: Viewmodel.
  *
  * Problemtext, Fragebaum, Kommandos, Invarianten und Kennzahlen liegen im
- * Model (domain/model.js); die Agentenfläche entsteht aus dessen Schema.
+ * Model (domain/model.js); die API entsteht aus dessen Schema.
  * Anlegen, Löschen und Einklappen lösen ihre Kommandos im Template aus
  * (`x-command`), die Werkzeugleiste klappt über `setCollapseAll` alles ein
  * oder auf, Antworten binden die Textfelder direkt. Hier bleiben die Anzeige

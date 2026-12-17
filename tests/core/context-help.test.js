@@ -1,7 +1,7 @@
 /**
- * Tests für core/context-help.js — die UI-Seite der Agenten-Kontexthilfen.
+ * Tests für core/context-help.js — die UI-Seite der API-Kontexthilfen.
  *
- * Derselbe i18n-Schlüssel, den `module.describe` an den Agenten gibt, steht
+ * Derselbe i18n-Schlüssel, den `module.describe` an den API-Client gibt, steht
  * hier als Kontexthilfe am Label. Die Fläche braucht ein Dokument
  * und läuft deshalb nur im Browser-Runner.
  */

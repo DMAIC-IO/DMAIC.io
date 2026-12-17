@@ -213,7 +213,7 @@ export function buildStrips(result, opts) {
 
 /**
  * Fehlertext unter den Eingaben. Der Text der Engine steht nur in der Konsole
- * und in `message` (für Agenten).
+ * und in `message` (für API-Clients).
  * @param {Analysis|null} value Wert des Laufs
  * @param {string|null} runError Fehler des Laufs
  * @param {Translate} t

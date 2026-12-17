@@ -48,7 +48,7 @@ async function mount(model = null) {
     off: (n, fn) => { const i = handlers.findIndex(([a, f]) => a === n && f === fn); if (i >= 0) handlers.splice(i, 1); },
     emit: (n, p) => { for (const [a, f] of [...handlers]) if (a === n) f(p); },
   };
-  /** Stellvertreter der Agentenschicht für die drei Aktionen des Schreibwegs. */
+  /** Stellvertreter der API-Schicht für die drei Aktionen des Schreibwegs. */
   const interact = async (stack) => {
     const byId = new Map();
     const results = [];

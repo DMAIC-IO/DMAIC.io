@@ -2,7 +2,7 @@
  * D.Mike — DoE-Berater: Viewmodel.
  *
  * Felder, Kommandos, Invariante und Ableitungen liegen im Model
- * (domain/model.js); die Agentenfläche entsteht aus dessen Schema. Reiter
+ * (domain/model.js); die API entsteht aus dessen Schema. Reiter
  * über `x-set` auf dem Ansichtsfeld, Antworten, „Zurück“ und „Neu starten“
  * über `x-command`. Hier bleibt nur die Anzeige: Katalog, Phasenleitfaden,
  * CCD-Vergleich, Frage, Antwortspur, Fortschritt und Ergebniskarte als

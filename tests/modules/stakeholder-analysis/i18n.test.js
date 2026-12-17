@@ -1,7 +1,7 @@
 /**
  * Stakeholder-Analyse: Texte in resources/i18n/ui.<lang>.json — Invariante
  * und Rückfrage des Models, Texte je Quadrant, Haltung und Kategorie in
- * beiden Sprachen, ohne die toten und die Agententexte der Altform.
+ * beiden Sprachen, ohne die toten und die API-Texte der Altform.
  */
 import { suite, test, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { State } from '../../../js/modules/stakeholder-analysis/domain/model.js';
@@ -51,7 +51,7 @@ suite('stakeholder-analysis Texte in ui.<lang>.json', () => {
     }
   });
 
-  test('ohne die toten Schlüssel der Altform und ohne die Agententexte', async () => {
+  test('ohne die toten Schlüssel der Altform und ohne die API-Texte', async () => {
     for (const lang of LANGS) {
       const t = await ui(lang);
       for (const k of ['fieldNotes', 'deleteConfirm', 'actions', 'fields', 'types']) {

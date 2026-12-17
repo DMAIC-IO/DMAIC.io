@@ -2,7 +2,7 @@
  * Einheitenumrechner: Texte in resources/i18n/ui.<lang>.json und
  * context-help.<lang>.json — Invarianten, Einheiten, Gruppen, Zeitzonen und
  * Größenarten der Tabellen, Kontexthilfe zu jedem Feld, jeder Ableitung,
- * jedem Kommando und Typschlüssel; ohne die Agententexte der Altform.
+ * jedem Kommando und Typschlüssel; ohne die API-Texte der Altform.
  */
 import { suite, test, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { State } from '../../../js/modules/unit-converter/domain/model.js';
@@ -45,7 +45,7 @@ suite('unit-converter Texte in ui.<lang>.json', () => {
     }
   });
 
-  test('ohne die Agententexte der Altform', async () => {
+  test('ohne die API-Texte der Altform', async () => {
     for (const lang of LANGS) {
       const t = await ui(lang);
       for (const k of ['actions', 'fields', 'types']) assertTrue(!Object.hasOwn(t, k), `${lang} ${k}`);

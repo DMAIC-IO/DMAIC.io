@@ -17,7 +17,7 @@
  *
  * Kontexthilfe: jede Kopfzelle trägt einen Span mit `data-help-key` auf
  * `modules.shared.types.Stats.<key>` bzw. `SeriesStats.name` — dieselben
- * Sätze, die der Agent unter `read().stats` liest, wenn das Modul seine
+ * Sätze, die der API-Client unter `read().stats` liest, wenn das Modul seine
  * Typedefs `SeriesStats`/`Stats`/`StatsCi` nennt.
  */
 

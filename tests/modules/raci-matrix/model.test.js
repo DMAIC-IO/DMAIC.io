@@ -4,14 +4,14 @@
  * `stakeholderIds` und `knownCells` (streng, mit Reparatur, beim Schreiben),
  * alle Kommandos samt Ablehnungen, Rollen bleiben beim Entfernen und
  * Verschieben an ihrer Zeile, `hasContent`, die Ableitung `warnings`, die
- * Lesefläche und der Agentenkatalog.
+ * Lesefläche und der API-Katalog.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertThrows, assertTrue } from '../../test-utils.js';
 import { State, ROLES } from '../../../js/modules/raci-matrix/domain/model.js';
 import { setModelName } from '../../../js/core/model.js';
 import { loadModel } from '../../../js/core/initial-model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
-import { schemaAgentEntry, readSchemaModel } from '../../../js/core/agent/agent-schema.js';
+import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema.js';
 
 setModelName(State, 'raci-matrix');
 
@@ -470,8 +470,8 @@ suite('raci-matrix Model — Ableitung warnings', () => {
   });
 });
 
-suite('raci-matrix Model — Lesefläche und Agentenkatalog', () => {
-  const entry = schemaAgentEntry(State);
+suite('raci-matrix Model — Lesefläche und API-Katalog', () => {
+  const entry = schemaApiEntry(State);
   /** @param {object} m @param {object} [options] */
   const read = (m, options) => readSchemaModel(entry, m, options, evaluateDerived(m, /** @type {any} */ (undefined)));
 

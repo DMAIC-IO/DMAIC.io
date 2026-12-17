@@ -10,7 +10,7 @@ import { State, MAX_COUNT } from '../../../js/modules/random-generator/domain/mo
 import { requireTarget, parseTarget } from '../../../js/core/worksheet-targets.js';
 import { setModelName, setFields } from '../../../js/core/model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
-import { schemaAgentEntry, readSchemaModel } from '../../../js/core/agent/agent-schema.js';
+import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema.js';
 import { storedSource } from '../../helpers/stored-source.js';
 
 setModelName(State, 'random-generator');
@@ -216,7 +216,7 @@ suite('random-generator Model — Ableitungen', () => {
 });
 
 suite('random-generator Model — Lesefläche', () => {
-  const entry = schemaAgentEntry(State);
+  const entry = schemaApiEntry(State);
   const read = (m) => readSchemaModel(entry, m, undefined, evaluateDerived(m, storedSource({})));
 
   test('read(): die Felder und Ableitungen, ohne errorMsg, distributions, activeDistParams', () => {

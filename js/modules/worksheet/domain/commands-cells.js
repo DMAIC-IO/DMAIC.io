@@ -1,7 +1,7 @@
 /**
  * D.Mike — Arbeitsblatt: Kommandos für Zellen und Formeln (domain/commands-cells.js)
  *
- * `setCells`, `setFormula`, `writeColumns`, `importCsv` (heutige Agenten-
+ * `setCells`, `setFormula`, `writeColumns`, `importCsv` (heutige API-
  * aktionen, Gründe und Meldungen wörtlich aus `worksheet.js`) und die
  * Kommandos des Rasters `pasteBlock`, `fillRange`, `clearRange`, `moveCells`.
  *
@@ -9,7 +9,7 @@
  * beschreibt seine Wirkung als Änderung (`Change`): Zeilen- und Spaltenzahl
  * danach und je Spalte Kopf, ein zusammenhängender Zellbereich und Formeln.
  * `applyChange` schreibt sie und liefert die Gegenänderung; die geht als
- * Umkehrung `restoreCells` (nur Umkehrung, nicht für Agenten) in den Verlauf.
+ * Umkehrung `restoreCells` (nur Umkehrung, nicht für API-Clients) in den Verlauf.
  * Danach `recalcFormulas` und genau einmal `markTableChanged`.
  *
  * Exportiert sind die Hilfen, die auch `commands-structure.js` braucht
@@ -49,7 +49,7 @@ import { COLUMN_SHAPE, fitsType } from './columns.js';
 
 /**
  * Wie weit `fillRange` das Blatt nach unten wachsen lässt. Das Raster füllt nur
- * bis zur letzten sichtbaren Zeile (es wächst praktisch nicht); ein Agent darf
+ * bis zur letzten sichtbaren Zeile (es wächst praktisch nicht); ein API-Client darf
  * eine Reihe fortsetzen, aber nicht mit einem Aufruf Millionen Zeilen anlegen.
  * 10 000 ist die Größe der Leistungsziele für Einfügen (§10).
  */
@@ -1068,21 +1068,21 @@ export const cellCommands = {
   /**
    * Nur Umkehrung: schreibt eine Änderung (`Change`) zurück, die ein
    * Zellkommando als Gegenänderung gesammelt hat. Die Parameter tragen
-   * `agentWrite: false`, darum steht das Kommando nicht in der Agentenfläche.
+   * `apiWrite: false`, darum steht das Kommando nicht in der API.
    */
   restoreCells: command({
     params: {
       sheetId: text(),
-      rowCount: number({ integer: true, min: 0, agentWrite: false }),
-      columnCount: number({ integer: true, min: 0, agentWrite: false }),
+      rowCount: number({ integer: true, min: 0, apiWrite: false }),
+      columnCount: number({ integer: true, min: 0, apiWrite: false }),
       cols: list(object({
         index: number({ integer: true, min: 0 }),
         head: object(COLUMN_SHAPE, { optional: true }),
         start: number({ integer: true, min: 0, optional: true }),
         values: list(cell(), { optional: true }),
         formulas: map(text(), text({ nullable: true }), { optional: true }),
-      }), { agentWrite: false }),
-      rowIds: list(text(), { agentWrite: false, optional: true }),
+      }), { apiWrite: false }),
+      rowIds: list(text(), { apiWrite: false, optional: true }),
     },
     run({ sheetId, rowCount, columnCount, cols, rowIds }) {
       const sheet = sheetOf(this, sheetId);

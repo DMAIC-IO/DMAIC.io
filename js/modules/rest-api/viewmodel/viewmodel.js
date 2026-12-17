@@ -125,7 +125,7 @@ export default createModule({
       },
       /** @returns {Map<string, boolean>} id → Zeitplan an */
       enabledMap() { return new Map(this.model.endpoints.map((e) => [e.id, e.schedule.enabled])); },
-      /** Hinweis je umgeschaltetem Zeitplan (Oberfläche, Agent, Rückgängig). */
+      /** Hinweis je umgeschaltetem Zeitplan (Oberfläche, API-Client, Rückgängig). */
       announceToggles() {
         const eps = this.model.endpoints;
         for (const { id, enabled } of toggledSchedules(enabledBefore, eps)) {

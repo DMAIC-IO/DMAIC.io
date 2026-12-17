@@ -2,7 +2,7 @@
  * Zufallsgenerator: das Viewmodel im Browser (viewmodel/viewmodel.js) mit dem
  * echten Modul, der echten Vorlage, einem Fake-stateManager mit Arbeitsblatt
  * und einem Fake-Stapel. Prüft: Leerzustand, Verteilung per Klick
- * (`x-set`) und per Agent (`setFields`) samt Rückgängig, Parameter je
+ * (`x-set`) und per API-Client (`setFields`) samt Rückgängig, Parameter je
  * Verteilung über `x-field` (Dezimalkomma, Grenze, Reihenfolge M5),
  * leerer Startwert, Kennzahlen in der App-Sprache, Kategorien (anlegen,
  * Gewicht, entfernen), Zielwähler aus dem Arbeitsblatt und das Senden
@@ -198,7 +198,7 @@ suite('random-generator: Viewmodel im Browser', () => {
     await until(() => h.vm().model.currentDist === 'uniform');
   });
 
-  test('Agent setzt die Verteilung: sichtbar wie ein Klick', async () => {
+  test('API-Client setzt die Verteilung: sichtbar wie ein Klick', async () => {
     const h = await mount('rg-1', null);
     setFields(h.vm().model, { currentDist: 'attributive' });
     await until(() => h.q('.rg-attr-row') !== null);
@@ -306,7 +306,7 @@ suite('random-generator: Viewmodel im Browser', () => {
     assertEqual(h.notes.at(-1)[1], 'success');
   });
 
-  test('Senden an eine inzwischen gefüllte Spalte: Hinweis, kein Stapel; Agent ohne Ansichtswechsel', async () => {
+  test('Senden an eine inzwischen gefüllte Spalte: Hinweis, kein Stapel; API-Client ohne Ansichtswechsel', async () => {
     const sheet = SHEET();
     const h = await mount('rg-1', null, { sheet });
     await h.click(h.btn('bernoulli'));

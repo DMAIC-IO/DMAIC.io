@@ -6,7 +6,7 @@
  */
 
 import { getAttributeChartType, evaluateAttributeRules } from '../../../engines/attribute-control-chart-engine.js';
-import { finiteOrNull, zipPoints } from '../../../core/agent/agent-results.js';
+import { finiteOrNull, zipPoints } from '../../../core/api/api-results.js';
 
 /**
  * A violated rule at a point.

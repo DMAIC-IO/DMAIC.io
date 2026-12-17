@@ -451,7 +451,7 @@ suite('triz-sufield: Viewmodel im Browser', () => {
     unmountAll();
   });
 
-  test('Aufklappstand von außen (Agent): die Anzeige zeigt genau den gespeicherten Stand, die Vorbelegung entfällt; Rückgängig und Wiederholen ebenso', async () => {
+  test('Aufklappstand von außen (API-Client): die Anzeige zeigt genau den gespeicherten Stand, die Vorbelegung entfällt; Rückgängig und Wiederholen ebenso', async () => {
     const h = await mount('sf-1', null);
     const vm = h.vm();
     assertDeepEqual(h.open(), [1]);
@@ -460,12 +460,12 @@ suite('triz-sufield: Viewmodel im Browser', () => {
     assertDeepEqual(h.open(), [4]);
     assertDeepEqual(plain(vm.state.autoOpen), []);
     assertDeepEqual(h.states['sf-1'].expandedClasses, [4]);
-    assertTrue(h.inst.historyStep('undo'), 'Rückgängig (Agent) ohne Wirkung');
+    assertTrue(h.inst.historyStep('undo'), 'Rückgängig (API-Client) ohne Wirkung');
     await settle();
     // Zurück auf den leeren Stand: die Vorbelegung kehrt nicht zurück.
     assertDeepEqual(plain(vm.model.expandedClasses), []);
     assertDeepEqual(h.open(), []);
-    assertTrue(h.inst.historyStep('redo'), 'Wiederholen (Agent) ohne Wirkung');
+    assertTrue(h.inst.historyStep('redo'), 'Wiederholen (API-Client) ohne Wirkung');
     await settle();
     assertDeepEqual(h.open(), [4]);
     // Neu eingehängt mit gespeichertem Stand: genau dieser offen.
@@ -474,15 +474,15 @@ suite('triz-sufield: Viewmodel im Browser', () => {
     unmountAll();
   });
 
-  test('Aufklappstand von außen: leerer Agentenaufruf, Rückgängig, Fremdstand und instance.set; ohne Änderung bleibt die Vorbelegung', async () => {
-    // Agent setzt [] in einer frischen Instanz: kein geänderter Stand, aber die Anzeige folgt dem Aufruf.
+  test('Aufklappstand von außen: leerer API-Aufruf, Rückgängig, Fremdstand und instance.set; ohne Änderung bleibt die Vorbelegung', async () => {
+    // API-Client setzt [] in einer frischen Instanz: kein geänderter Stand, aber die Anzeige folgt dem Aufruf.
     let h = await mount('sf-1', null);
     let vm = h.vm();
     vm.model.setExpandedClasses({ classes: [] });
     await settle();
     assertDeepEqual(h.open(), []);
     assertDeepEqual(plain(vm.model.expandedClasses), []);
-    // Rückgängig eines Agentenaufrufs nach dem Filter: der Filter allein lässt die Vorbelegung stehen.
+    // Rückgängig eines API-Aufrufs nach dem Filter: der Filter allein lässt die Vorbelegung stehen.
     h = await mount('sf-1', null);
     vm = h.vm();
     await h.click(h.radio('all'));
@@ -490,7 +490,7 @@ suite('triz-sufield: Viewmodel im Browser', () => {
     vm.model.setExpandedClasses({ classes: [2, 3] });
     await settle();
     assertDeepEqual(h.open(), [2, 3]);
-    assertTrue(h.inst.historyStep('undo'), 'Rückgängig (Agent) ohne Wirkung');
+    assertTrue(h.inst.historyStep('undo'), 'Rückgängig (API-Client) ohne Wirkung');
     await settle();
     assertDeepEqual(h.open(), []);
     assertTrue(h.inst.historyStep('undo'), 'Rückgängig (Filter) ohne Wirkung');
@@ -628,7 +628,7 @@ suite('triz-sufield: Viewmodel im Browser', () => {
     assertDeepEqual(plain(a.vm().model.notes), {});
     assertEqual(b.vm().model.filterMode, 'all');
     assertDeepEqual(plain(b.vm().model.notes), { '1.1.1': 'nur B' });
-    // Gemeinsamer Bus: ein Agentenaufruf an B lässt die Vorbelegung von A stehen.
+    // Gemeinsamer Bus: ein API-Aufruf an B lässt die Vorbelegung von A stehen.
     assertDeepEqual(a.open(), [1]);
     b.vm().model.setExpandedClasses({ classes: [3] });
     await settle();

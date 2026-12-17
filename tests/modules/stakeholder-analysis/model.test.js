@@ -3,7 +3,7 @@
  * Vorgaben, gespeicherte Stände '1.1', Versionsprüfung, die Invariante
  * `uniqueIds` (streng, mit Reparatur, beim Schreiben), die drei Kommandos
  * samt Ablehnungen, `current` und `confirm`, `hasContent`, die Ableitung
- * `quadrants`, Lesefläche und Agentenkatalog; dazu die 28 Fälle der alten
+ * `quadrants`, Lesefläche und API-Katalog; dazu die 28 Fälle der alten
  * Suite in der neuen Form.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertThrows, assertTrue } from '../../test-utils.js';
@@ -12,7 +12,7 @@ import { quadrantCounts, supportCounts, criticalCritics } from '../../../js/modu
 import { setModelName, confirmOf, currentOf } from '../../../js/core/model.js';
 import { loadModel } from '../../../js/core/initial-model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
-import { schemaAgentEntry, readSchemaModel } from '../../../js/core/agent/agent-schema.js';
+import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema.js';
 
 setModelName(State, 'stakeholder-analysis');
 
@@ -65,7 +65,7 @@ suite('stakeholder-analysis Model — Schema und Vorgaben', () => {
     const f = State.schema.fields.stakeholders;
     assertEqual(f.kind, 'list');
     assertEqual(f.bulk, true);
-    assertEqual(f.agentWrite, false);
+    assertEqual(f.apiWrite, false);
     assertDeepEqual(Object.keys(f.item.shape), ['id', 'name', 'role', 'power', 'interest', 'support', 'category', 'notes']);
     for (const k of ['power', 'interest']) {
       const s = f.item.shape[k];
@@ -280,7 +280,7 @@ suite('stakeholder-analysis Model — hasContent und quadrants', () => {
 });
 
 suite('stakeholder-analysis Model — Lesefläche und Katalog', () => {
-  const entryOf = schemaAgentEntry(State);
+  const entryOf = schemaApiEntry(State);
   /** @param {object} m @param {object} [options] */
   const read = (m, options) => readSchemaModel(entryOf, m, options, evaluateDerived(m, /** @type {any} */ (undefined)));
 

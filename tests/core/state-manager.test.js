@@ -758,7 +758,7 @@ suite('StateManager exportAllJSON', () => {
   });
 });
 
-// ─── Revisionen (Agentenfläche contract 2, Lesen vor Schreiben) ─────────────
+// ─── Revisionen (API contract 2, Lesen vor Schreiben) ─────────────
 
 suite('StateManager revisions', () => {
   test('Modul-Revision hängt am Inhalt: gleich bleibt gleich, anders wird anders, zurück wird wieder gleich', async () => {

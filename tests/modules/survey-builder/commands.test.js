@@ -253,7 +253,7 @@ suite('survey-builder commands — conditions', () => {
       { questionId: 'q1', optionIds: [] },
     ];
     // The earlier model dropped the condition on q5 (no choice question), the
-    // unknown option zz and the empty one; the agent call rejected them (next
+    // unknown option zz and the empty one; the api call rejected them (next
     // tests), so the new command gets only what the earlier model kept.
     const known = [{ questionId: 'q1', optionIds: ['o1'] }, { questionId: 'q2', optionIds: ['m1'] }];
     const r = both('setConditions q3', MIXED, (l) => l.setConditions('q3', copy(when)), (m) => m.setConditions({ nodeId: 'q3', conditions: copy(known) }));

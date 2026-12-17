@@ -8,7 +8,7 @@
  *
  * Jede Prüfung ist eine Funktion über Pfade bzw. Dateitexte und liefert
  * Befunde `<gate>: <pfad im Modul>: <Text>`; leer = grün. Code wird mit dem
- * TypeScript-Parser gelesen (wie agent-data.mjs), das Schema per Import
+ * TypeScript-Parser gelesen (wie api-data.mjs), das Schema per Import
  * (wie model-types.mjs).
  */
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
@@ -1734,10 +1734,10 @@ export function checkCommandsRef(files, base) {
  * Wie `readViewmodelCommands`, dazu die `commands`-Bezeichner, die sich nicht
  * zu einem Objektliteral auflösen lassen.
  * @param {string} text @param {string} [file]
- * `agentHidden`: das Kommando trägt `agent: false` oder ein Parameter das
- * Literal `agentWrite: false` — das Kommando ist nur für die Oberfläche (wie `writableByAgent` zur Laufzeit) und
- * fehlt in der Agentenfläche.
- * @returns {{ commands: Record<string, { params: Record<string, true>, asyncRun?: true, agentHidden?: true }>, unresolved: string[] }}
+ * `apiHidden`: das Kommando trägt `api: false` oder ein Parameter das
+ * Literal `apiWrite: false` — das Kommando ist nur für die Oberfläche (wie `writableByApi` zur Laufzeit) und
+ * fehlt in der API.
+ * @returns {{ commands: Record<string, { params: Record<string, true>, asyncRun?: true, apiHidden?: true }>, unresolved: string[] }}
  */
 function readViewmodelCommandsDetail(text, file) {
   const unresolved = [];
@@ -1745,9 +1745,9 @@ function readViewmodelCommandsDetail(text, file) {
   const key = (p) => (p.name && (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name)) ? p.name.text : null);
   const prop = (obj, name) => obj.properties.find((p) => ts.isPropertyAssignment(p) && key(p) === name)?.initializer;
   const out = {};
-  /** Ein Objektliteral `agentWrite: false` irgendwo im Knoten. */
-  const agentWriteFalse = (n) => (ts.isPropertyAssignment(n) && key(n) === 'agentWrite' && n.initializer.kind === ts.SyntaxKind.FalseKeyword)
-    || Boolean(ts.forEachChild(n, (c) => agentWriteFalse(c) || undefined));
+  /** Ein Objektliteral `apiWrite: false` irgendwo im Knoten. */
+  const apiWriteFalse = (n) => (ts.isPropertyAssignment(n) && key(n) === 'apiWrite' && n.initializer.kind === ts.SyntaxKind.FalseKeyword)
+    || Boolean(ts.forEachChild(n, (c) => apiWriteFalse(c) || undefined));
   const readBlock = (block) => {
     for (const p of block.properties) {
       const name = ts.isPropertyAssignment(p) ? key(p) : null;
@@ -1758,10 +1758,10 @@ function readViewmodelCommandsDetail(text, file) {
       out[name] = { params: {} };
       const run = arg && ts.isObjectLiteralExpression(arg) ? arg.properties.find((q) => key(q) === 'run') : null;
       if (run && isAsyncRun(run)) out[name].asyncRun = true;
-      if (arg && ts.isObjectLiteralExpression(arg) && prop(arg, 'agent')?.kind === ts.SyntaxKind.FalseKeyword) out[name].agentHidden = true;
+      if (arg && ts.isObjectLiteralExpression(arg) && prop(arg, 'api')?.kind === ts.SyntaxKind.FalseKeyword) out[name].apiHidden = true;
       if (params && ts.isObjectLiteralExpression(params)) {
         for (const q of params.properties) { const k = ts.isPropertyAssignment(q) || ts.isShorthandPropertyAssignment(q) ? key(q) : null; if (k) out[name].params[k] = true; }
-        if (params.properties.some((q) => ts.isPropertyAssignment(q) && agentWriteFalse(q.initializer))) out[name].agentHidden = true;
+        if (params.properties.some((q) => ts.isPropertyAssignment(q) && apiWriteFalse(q.initializer))) out[name].apiHidden = true;
       }
     }
   };
