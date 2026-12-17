@@ -840,13 +840,12 @@ seit der Umstellung flache Aktionsnamen ohne Teil-Präfix).
 ## Vertragsversion
 
 Jede Antwort trägt `contract` (derzeit `5`), die Beschreibungsantwort
-zusätzlich `appVersion`. `contract` wird nur bei einem Bruch der Hülle
-erhöht — Aktionsform, Referenzsyntax, Fehler*form*, Ergebnis-Hülle. Neue
-`op`s, neue Fehler*codes*, neue Antwortfelder oder neu freigegebene Module
-sind **kein** Bruch: die API kennt heute 26
-Fehlercodes (`ERRORS` in `api-contract.js`). Diese Regel entscheidet
-künftige Änderungen: ein neuer Code löst keinen Bump aus, eine neue Form
-schon. Invariante, von einem Test gehalten: `ERRORS[k] === k.toLowerCase()`.
+zusätzlich `appVersion`. Änderungen an Aktionsform, Referenzsyntax,
+Fehler- oder Ergebnisform erhöhen die Vertragsversion. Das gilt auch
+für die Entfernung oder Umbenennung bestehender Fehlercodes. Neue
+Aktionen, Fehlercodes, Antwortfelder oder neu freigegebene Module sind
+kompatible Erweiterungen. Die API kennt heute 26 Fehlercodes (`ERRORS`
+in `api-contract.js`). Ein Test prüft `ERRORS[k] === k.toLowerCase()`.
 
 Geschichte: `contract: 2` gilt seit 2026-10-28 (Hülle ohne `usage`, stärkere
 Haltbarkeitszusage). `stale_revision` allein wäre nach dieser Regel kein Bump

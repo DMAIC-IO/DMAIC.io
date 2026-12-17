@@ -31,12 +31,12 @@
 export const CONTRACT_VERSION = 5;
 
 /**
- * Alle Fehlercodes der Fläche. Werte sind Teil des Vertrags.
+ * Alle Fehlercodes der API. Ihre Werte gehören zum Vertrag.
  *
- * Ein NEUER Code ist kein Bruch der Hülle und löst daher KEINEN
- * `CONTRACT_VERSION`-Bump aus — genauso wie ein neues `op`. Gebumpt wird nur,
- * wenn sich Aktionsform, Referenzsyntax, Fehler*form* oder Ergebnis-Hülle
- * ändern. Invariante (ein Test prüft sie): `ERRORS[k] === k.toLowerCase()`.
+ * Neue Codes und Aktionen sind kompatible Erweiterungen. Änderungen an
+ * Aktionsform, Referenzsyntax, Fehler- oder Ergebnisform sowie die Entfernung
+ * oder Umbenennung bestehender Fehlercodes erhöhen `CONTRACT_VERSION`.
+ * Ein Test prüft `ERRORS[k] === k.toLowerCase()`.
  */
 export const ERRORS = Object.freeze({
   CONSENT_DENIED:         'consent_denied',
