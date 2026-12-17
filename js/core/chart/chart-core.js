@@ -52,6 +52,133 @@ export function generateTicks(dMin, dMax, maxTicks = 8) {
   return { ticks, min: lo, max: hi, step };
 }
 
+/** Target distance in pixels between two automatic ticks, per axis. */
+export const TICK_SPACING_PX = Object.freeze({ x: 70, y: 40 });
+
+/** A user step that would give more ticks than this is ignored (automatic ticks apply). */
+export const MAX_STEP_TICKS = 50;
+
+/** Automatic ticks never get closer than this many pixels when refining. */
+const MIN_TICK_SPACING_PX = 20;
+
+/** Automatic ticks refine their step until at least this many fit (spacing permitting). */
+const MIN_AUTO_TICKS = 4;
+
+/**
+ * Next smaller nice step: 1 → 0.5, 5 → 2, 2 → 1 (each × 10ⁿ).
+ * @param {number} step
+ * @returns {number}
+ */
+function smallerNiceStep(step) {
+  const exp = Math.floor(Math.log10(step));
+  const frac = Math.round(step / Math.pow(10, exp));
+  const next = frac >= 5 ? 2 : frac >= 2 ? 1 : 0.5;
+  return roundTo(next * Math.pow(10, exp), Math.max(0, 1 - exp));
+}
+
+/**
+ * Number of decimal places needed to write a step exactly (at most 12).
+ * @param {number} step
+ * @returns {number}
+ */
+function stepDecimals(step) {
+  for (let d = 0; d < 12; d++) {
+    const scaled = step * Math.pow(10, d);
+    if (Math.abs(scaled - Math.round(scaled)) < 1e-9 * Math.max(1, scaled)) return d;
+  }
+  return 12;
+}
+
+/**
+ * Round a value to fixed decimals, without `-0`.
+ * @param {number} v
+ * @param {number} decimals
+ * @returns {number}
+ */
+function roundTo(v, decimals) {
+  const r = parseFloat(v.toFixed(Math.min(20, decimals)));
+  return r === 0 ? 0 : r;
+}
+
+/**
+ * Axis ends and tick values for a step: unpinned ends move outward to a
+ * multiple of the step, pinned ends stay; ticks are the multiples inside.
+ * @param {number} lo
+ * @param {number} hi
+ * @param {number} step
+ * @param {boolean} pinLo
+ * @param {boolean} pinHi
+ * @returns {{ ticks: number[], min: number, max: number }}
+ */
+function ticksForStep(lo, hi, step, pinLo, pinHi) {
+  const dec = stepDecimals(step);
+  const eps = 1e-9;
+  const min = pinLo ? lo : roundTo(Math.floor(lo / step + eps) * step, dec);
+  const max = pinHi ? hi : roundTo(Math.ceil(hi / step - eps) * step, dec);
+  const first = Math.ceil(min / step - eps);
+  const last = Math.floor(max / step + eps);
+  const ticks = [];
+  for (let k = first; k <= last; k++) ticks.push(roundTo(k * step, dec));
+  return { ticks, min, max };
+}
+
+/**
+ * Count of step multiples in the (possibly extended) range — without building them.
+ * @param {number} lo
+ * @param {number} hi
+ * @param {number} step
+ * @returns {number}
+ */
+function stepCount(lo, hi, step) {
+  const eps = 1e-9;
+  const a = Math.floor(lo / step + eps);
+  const b = Math.ceil(hi / step - eps);
+  return b - a + 1;
+}
+
+/**
+ * Ticks of a linear axis for its visible range. Automatic: a nice step
+ * (1, 2, 5 × 10ⁿ) for about one tick per `spacingPx`, refined while fewer
+ * than 4 ticks fit and the spacing stays at least 20 px. A user `step` (> 0)
+ * puts the ticks on its multiples, unless that gives more than
+ * `MAX_STEP_TICKS` ticks — then the automatic ticks apply and `stepIgnored`
+ * is set. Unpinned ends extend outward to a multiple of the step; pinned ends
+ * stay exactly.
+ *
+ * @param {number} lo - Visible minimum
+ * @param {number} hi - Visible maximum
+ * @param {{ lengthPx: number, spacingPx: number, pinLo?: boolean, pinHi?: boolean, step?: number|null }} opts
+ * @returns {{ ticks: number[], min: number, max: number, step: number, stepIgnored: boolean }}
+ */
+export function linearTicks(lo, hi, { lengthPx, spacingPx, pinLo = false, pinHi = false, step = null }) {
+  if (!Number.isFinite(lo) || !Number.isFinite(hi)) return { ...generateTicks(lo, hi), stepIgnored: false };
+  if (lo === hi) { lo -= 1; hi += 1; pinLo = false; pinHi = false; }
+  if (hi < lo) [lo, hi] = [hi, lo];
+
+  let stepIgnored = false;
+  if (Number.isFinite(step) && step > 0) {
+    // Cheap upper bound first, so a tiny step never builds a huge array.
+    if (stepCount(lo, hi, step) <= MAX_STEP_TICKS + 2) {
+      const r = ticksForStep(lo, hi, step, pinLo, pinHi);
+      if (r.ticks.length <= MAX_STEP_TICKS) return { ...r, step, stepIgnored };
+    }
+    stepIgnored = true;
+  }
+
+  const len = Number.isFinite(lengthPx) && lengthPx > 0 ? lengthPx : spacingPx * 7;
+  const target = Math.max(1, len / spacingPx);
+  let auto = niceNum((hi - lo) / target, true);
+  let r = ticksForStep(lo, hi, auto, pinLo, pinHi);
+  while (r.ticks.length < MIN_AUTO_TICKS) {
+    const finer = smallerNiceStep(auto);
+    const next = ticksForStep(lo, hi, finer, pinLo, pinHi);
+    if (len / next.ticks.length < MIN_TICK_SPACING_PX) break;
+    auto = finer;
+    r = next;
+  }
+  return { ...r, step: auto, stepIgnored };
+}
+
 // ── Scales ───────────────────────────────────────────────────────────
 
 /**
