@@ -252,6 +252,7 @@
                     @click="deleteOldVersion(v.versionMM)" x-text="t('storageDelete')"></button>
           </div>
         </template>
+        <p class="settings-hint settings-storage__total" x-show="oldVersions.length > 1" x-text="oldVersionsTotalText()"></p>
         <button type="button" class="btn btn--sm btn--ghost settings-storage__delete-all"
                 x-show="oldVersions.length > 1"
                 data-confirm-delete :data-confirm-message="t('storageConfirmAll')"

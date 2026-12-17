@@ -1,7 +1,8 @@
 {
-  "_schema": { "version": "1.1" },
+  "_schema": { "version": "1.2" },
   "datasets": [
     {
+      "id":    "row-umsatz",
       "x":     { "instanceId": "__source__", "sheetId": "sheet-break-even", "columnId": "c-absatz" },
       "y":     { "instanceId": "__source__", "sheetId": "sheet-break-even", "columnId": "c-umsatz" },
       "group": null,
@@ -9,6 +10,7 @@
       "errorBars": { "mode": "none" }
     },
     {
+      "id":    "row-kosten",
       "x":     { "instanceId": "__source__", "sheetId": "sheet-break-even", "columnId": "c-absatz" },
       "y":     { "instanceId": "__source__", "sheetId": "sheet-break-even", "columnId": "c-kosten" },
       "group": null,
@@ -23,19 +25,19 @@
     "yLabel": "Euro je Monat",
     "fills": [
       {
-        "series": "Umsatz_€",
+        "series": "row-umsatz",
         "to": "series",
         "value": 0,
-        "toSeries": "Kosten_€",
+        "toSeries": "row-kosten",
         "zone": "above",
         "color": "rgba(39,174,96,0.25)",
         "label": "Gewinn"
       },
       {
-        "series": "Umsatz_€",
+        "series": "row-umsatz",
         "to": "series",
         "value": 0,
-        "toSeries": "Kosten_€",
+        "toSeries": "row-kosten",
         "zone": "below",
         "color": "rgba(192,57,43,0.25)",
         "label": "Verlust"

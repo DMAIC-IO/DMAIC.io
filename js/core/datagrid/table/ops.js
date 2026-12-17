@@ -7,7 +7,7 @@
  * move with their rows.
  */
 import { parseNumeric, parseCellInput, isNumericType } from '../datagrid-utils.js';
-import { uid } from '../../uid.js';
+import { uids } from '../../uid.js';
 
 /**
  * Schreibt einen Block ab (c0, r0). Der Block muss in der Tabelle liegen; sonst
@@ -41,13 +41,11 @@ function spliceIn(col, at, items) {
 }
 
 /**
- * `count` fresh row ids (`uid()`).
+ * `count` fresh row ids (`uids()`, the bulk form of `uid()`).
  * @param {number} count @returns {string[]}
  */
 export function freshRowIds(count) {
-  const out = new Array(count);
-  for (let i = 0; i < count; i++) out[i] = uid();
-  return out;
+  return uids(count);
 }
 
 /**
@@ -140,10 +138,15 @@ export function sortPermutation(values, dir) {
  * @param {import('../../table-data.js').TableData} table @param {number[]} perm
  */
 export function applyPermutation(table, perm) {
-  for (const col of [...table.columns, ...(table.rowIds ? [table.rowIds] : [])]) {
-    const copy = col.slice();
-    for (let i = 0; i < perm.length; i++) col[i] = copy[perm[i]];
-  }
+  const n = perm.length;
+  const scratch = new Array(n);
+  /** @param {any[]} col */
+  const permute = (col) => {
+    for (let i = 0; i < n; i++) scratch[i] = col[i];
+    for (let i = 0; i < n; i++) col[i] = scratch[perm[i]];
+  };
+  for (const col of table.columns) permute(col);
+  if (table.rowIds) permute(table.rowIds);
 }
 
 /** @param {number[]} perm @returns {number[]} die Umkehrung (`inv[perm[i]] = i`) */

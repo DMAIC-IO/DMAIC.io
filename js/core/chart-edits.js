@@ -66,6 +66,68 @@ export function storedRow(edits, item) {
 }
 
 /**
+ * The stored settings with every reference by series name moved to the series
+ * key, where the name is that of exactly one item and that item has a key:
+ * name rows of `series` (a name row whose item already has a key row is
+ * dropped, the key row wins), `fills[].series` / `toSeries` and the `s:<name>`
+ * entries of `legendOrder` / `legendHidden`. A name shared by several items,
+ * of an item without key or of no item stays as it is. Settings must never
+ * hang on a name: renaming the column would lose them. Pure; called on a user
+ * write only (opening a project writes nothing, ADR heal-on-read).
+ * @param {Record<string, any>|null|undefined} edits stored editor settings
+ * @param {any[]|null|undefined} items items of the module config (`key`, `name`)
+ * @returns {Record<string, any>|null|undefined} `edits` itself when nothing moves, else a copy
+ */
+export function rekeyEdits(edits, items) {
+  if (!edits || !Array.isArray(items)) return edits;
+  /** @type {Map<string, string|null>} name → key of the only item with that name (null: several or keyless) */
+  const byName = new Map();
+  for (const it of items) {
+    if (typeof it?.name !== 'string') continue;
+    byName.set(it.name, byName.has(it.name) || it.key == null ? null : it.key);
+  }
+  const keys = new Set(items.map((it) => it?.key).filter((k) => k != null));
+  /** @param {any} ref @returns {any} */
+  const keyOf = (ref) => (typeof ref === 'string' && !keys.has(ref) && byName.get(ref) != null ? byName.get(ref) : ref);
+  const next = clone(edits);
+  let changed = false;
+
+  if (Array.isArray(next.series)) {
+    const rows = [];
+    for (const r of next.series) {
+      const key = r?.key == null ? keyOf(r?.name) : r.key;
+      if (r?.key != null || key === r?.name) { rows.push(r); continue; }
+      changed = true;
+      if (next.series.some((/** @type {any} */ o) => o?.key === key)) continue;
+      rows.push({ key, ...r });
+    }
+    next.series = rows;
+  }
+  if (Array.isArray(next.fills)) {
+    next.fills = next.fills.map((/** @type {any} */ f) => {
+      if (!f || typeof f !== 'object') return f;
+      const out = { ...f };
+      for (const k of ['series', 'toSeries']) {
+        const key = keyOf(f[k]);
+        if (key !== f[k]) { out[k] = key; changed = true; }
+      }
+      return out;
+    });
+  }
+  for (const list of ['legendOrder', 'legendHidden']) {
+    if (!Array.isArray(next[list])) continue;
+    const moved = next[list].map((/** @type {any} */ e) => {
+      if (typeof e !== 'string' || !e.startsWith('s:')) return e;
+      const key = keyOf(e.slice(2));
+      return key === e.slice(2) ? e : `s:${key}`;
+    });
+    const unique = moved.filter((/** @type {any} */ e, /** @type {number} */ i) => moved.indexOf(e) === i);
+    if (JSON.stringify(unique) !== JSON.stringify(next[list])) { next[list] = unique; changed = true; }
+  }
+  return changed ? next : edits;
+}
+
+/**
  * Schlüssel, die die Konfiguration des Moduls selbst setzt und die darum dem Modul gehören.
  * @param {Record<string, any>} config @returns {Set<string>}
  */

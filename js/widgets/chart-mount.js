@@ -9,7 +9,7 @@
  */
 import { isReadOnlyError } from '../core/write-guard.js';
 import { checkValue } from '../core/model.js';
-import { applyEdits, diffEdits, ownedKeys, pickShown } from './chart-edits.js';
+import { applyEdits, diffEdits, ownedKeys, pickShown, rekeyEdits } from './chart-edits.js';
 import { LABEL_EDIT_KEYS } from '../core/chart/instance-chart-manager.js';
 
 /**
@@ -37,6 +37,32 @@ const EDITABLE = 'input, textarea, select, [contenteditable]';
 function leaveField(root) {
   const el = root.ownerDocument?.activeElement;
   if (el instanceof HTMLElement && !root.contains(el) && el.matches(EDITABLE)) el.blur();
+}
+
+/**
+ * Did an item that had no key get one (a user write gave its datasets row an id)?
+ * Compared by index: the write that assigns ids does not reorder the items.
+ * @param {any} before items the chart showed @param {any} now items of the new config
+ * @returns {boolean}
+ */
+function keysAppeared(before, now) {
+  return Array.isArray(before) && Array.isArray(now)
+    && now.some((/** @type {any} */ it, /** @type {number} */ i) => it?.key != null && before[i] != null && before[i].key == null);
+}
+
+/**
+ * The items to move stored names to keys by: the new items, and for an item that
+ * just got its key also its name before (a column renamed in the same change).
+ * Matched by index only when the number of items stayed the same.
+ * @param {any[]} before @param {any[]} now @returns {any[]}
+ */
+function rekeyItems(before, now) {
+  if (!Array.isArray(before) || before.length !== now.length) return now;
+  const extra = now
+    .map((/** @type {any} */ it, /** @type {number} */ i) => (it?.key != null && before[i]?.key == null && before[i]?.name !== it.name
+      ? { key: it.key, name: before[i]?.name } : null))
+    .filter(Boolean);
+  return [...now, ...extra];
 }
 
 /**
@@ -146,9 +172,15 @@ export function chartMount(widget, toChart = (c) => c) {
       // Closed project: the chart shows the change (zoom, axis), nothing is stored.
       if (services.stateManager?.isCompleted?.() === true) return;
       const after = pickShown(chart.config, editable, cfg);
-      const { next, cleared } = diffEdits(value.get(), shown, after, editable, ownedKeys(cfg), cfg);
+      const diff = diffEdits(value.get(), shown, after, editable, ownedKeys(cfg), cfg);
+      const { cleared } = diff;
+      // Settings never stay on a series name: a renamed column would lose them.
+      const next = rekeyEdits(diff.next, cfg[editable.items ?? 'series']) ?? diff.next;
       written = JSON.stringify(next);
       if (!value.set(next)) { written = null; restore(chart, cfg, after); return; }
+      // The write may give the series keys (row ids); the config shows them a moment later.
+      const itemsBefore = cfg[editable.items ?? 'series'];
+      if (Array.isArray(itemsBefore) && itemsBefore.some((/** @type {any} */ it) => it?.key == null)) setTimeout(() => rekeyAfterKeys(itemsBefore), 0);
       // Das Feld bringt den Wert in seine Form (Schlüsselreihenfolge des Schemas): verglichen wird mit dem gespeicherten.
       written = JSON.stringify(value.get() ?? {});
       // Das Diagramm zeigt die Schreibung schon; ein späteres Entfallen (Rückgängig) muss sie zurücksetzen.
@@ -176,9 +208,29 @@ export function chartMount(widget, toChart = (c) => c) {
       shown = pickShown(chart.config, editable, cfg);
     };
 
+    /**
+     * Series that just got keys (a user write gave their rows ids) take over the
+     * settings stored under their names, in the step of that write.
+     * @param {any} before items the settings were written for
+     * @param {any} [now] items now (default: the current config)
+     * @returns {boolean} whether settings moved
+     */
+    const rekeyAfterKeys = (before, now = plainConfig()?.[editable.items ?? 'series']) => {
+      if (!alive || !value || !keysAppeared(before, now) || services.stateManager?.isCompleted?.() === true) return false;
+      const edits = value.get() ?? {};
+      const moved = rekeyEdits(edits, rekeyItems(before, now));
+      if (!moved || moved === edits) return false;
+      (amend ?? ((/** @type {() => void} */ f) => f()))(() => value.set(moved));
+      return true;
+    };
+
     const draw = () => {
       const cfg = plainConfig();
-      const edits = value ? (value.get() ?? {}) : {};
+      let edits = value ? (value.get() ?? {}) : {};
+      // A user write just gave the series keys (row ids): settings stored under their names
+      // move to the keys in the same undo step. Opening a project gives no keys, so it writes nothing.
+      const itemsKey = editable.items ?? 'series';
+      if (cfg && rekeyAfterKeys(applied?.[itemsKey], cfg[itemsKey])) edits = value.get() ?? {};
       const editsJson = JSON.stringify(edits);
       const cfgJson = JSON.stringify(props.config ?? null);
       if (!cfg || !cm) { release(); lastCfg = null; return; }

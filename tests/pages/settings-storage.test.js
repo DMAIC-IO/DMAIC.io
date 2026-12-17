@@ -9,12 +9,13 @@ import { storageSettingsData } from '../../js/pages/settings/settings-storage.js
 const V = (versionMM, projectCount) => ({ versionMM, label: `v${versionMM}`, projectCount, legacy: false });
 
 /** Fake storage: `find` lists what `remove` has not removed yet. */
-function setup({ fail = false } = {}) {
+function setup({ fail = false, sizes = { '2.8': 1536, '2.7': 2 * 1024 * 1024 } } = {}) {
   let stored = [V('2.8', 4), V('2.7', 1)];
   const removed = [];
   const notes = [];
   const data = storageSettingsData({
-    i18n: { t: (key, p) => (p ? `${key}:${JSON.stringify(p)}` : key) },
+    i18n: { t: (key, p) => (p ? `${key}:${JSON.stringify(p)}` : key), getLanguage: () => 'de' },
+    measure: async (mm) => sizes[mm],
     notify: (msg, kind) => notes.push([msg, kind]),
     find: () => stored,
     remove: async (mm) => {
@@ -57,5 +58,26 @@ suite('pages/settings-storage', () => {
   test('oldVersionCountText uses the project count', () => {
     const { data } = setup();
     assertEqual(data.oldVersionCountText(V('2.8', 4)), 'crossVersion.projectsCount:{"count":4}');
+  });
+
+  test('storageRefresh adds the size of each version, formatted per row', async () => {
+    const { data } = setup();
+    await data.storageRefresh();
+    assertEqual(data.oldVersionCountText(data.oldVersions[0]), 'crossVersion.projectsCount:{"count":4} (1,5 KB)');
+    assertEqual(data.oldVersionCountText(data.oldVersions[1]), 'crossVersion.projectsCount:{"count":1} (2,0 MB)');
+  });
+
+  test('oldVersionsTotalText sums the sizes of all listed versions', async () => {
+    const { data } = setup();
+    assertEqual(data.oldVersionsTotalText(), '');
+    await data.storageRefresh();
+    assertEqual(data.oldVersionsTotalText(), 'settings.storageTotal:{"size":"2,0 MB"}');
+  });
+
+  test('formatBytes picks B, KB or MB', () => {
+    const { data } = setup();
+    assertEqual(data.formatBytes(500), '500 B');
+    assertEqual(data.formatBytes(10 * 1024), '10 KB');
+    assertEqual(data.formatBytes(12.34 * 1024 * 1024), '12,3 MB');
   });
 });
