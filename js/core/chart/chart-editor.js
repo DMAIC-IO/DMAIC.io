@@ -804,7 +804,7 @@ export function edAxisLabelSection(config, onUpdate, t, onEdit, auto = {}, opts 
  * @param {{
  *   fontSize?: boolean, openColorPicker?: function, lang?: string,
  *   range?: { axes: { x: boolean, y: boolean }, onChange: function,
- *     stepAxes?: { x: boolean, y: boolean }, stepIgnored?: function(): { x: boolean, y: boolean } },
+ *     stepAxes?: { x: boolean, y: boolean }, stepIgnored?: function(): { x: false|string, y: false|string } },
  *   format?: { caps: Object, onChange: function }
  * }} [opts] `lang` is the app language of the number fields; `range.axes` are the axes with a numeric range, `range.onChange`
  *   runs after `config.axisRange` changed; `format.caps` as described at
@@ -1021,14 +1021,15 @@ function edFrameRow(config, onChange, pick, t) {
  * that axis until it is fixed.
  * Axes in `stepOpts.stepAxes` get a "step" row below (`xStep`/`yStep`, > 0,
  * empty = automatic); a value ≤ 0 is marked and not stored, a step the chart
- * ignored in its last render (`stepOpts.stepIgnored()`) shows a hint.
+ * ignored in its last render (`stepOpts.stepIgnored()`: 'tooSmall' or
+ * 'tooLarge') shows the matching hint.
  *
  * @param {{ axisRange?: Object|null }} config - Mutated in-place
  * @param {function} onChange - Called after `config.axisRange` changed
  * @param {function} t
  * @param {{ x: boolean, y: boolean }} axes - Axes that get inputs
  * @param {string} lang - app language
- * @param {{ stepAxes?: { x: boolean, y: boolean }, stepIgnored?: function(): { x: boolean, y: boolean } }} [stepOpts]
+ * @param {{ stepAxes?: { x: boolean, y: boolean }, stepIgnored?: function(): { x: false|string, y: false|string } }} [stepOpts]
  * @returns {function('x'|'y'): HTMLElement[]} the rows of an axis, empty when it allows no range
  */
 function axisRangeRows(config, onChange, t, axes, lang, stepOpts = {}) {
@@ -1084,7 +1085,7 @@ function axisRangeRows(config, onChange, t, axes, lang, stepOpts = {}) {
       const inp = inputs[`${a}Step`];
       if (!inp) continue;
       if (inp.dataset.rejected) setInvalid(inp, t('stepInvalid'));
-      else setInvalid(inp, ignored[a] ? t('stepTooSmall') : null);
+      else setInvalid(inp, ignored[a] === 'tooLarge' ? t('stepTooLarge') : ignored[a] ? t('stepTooSmall') : null);
     }
   };
 

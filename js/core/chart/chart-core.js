@@ -73,33 +73,39 @@ function smallerNiceStep(step) {
   const exp = Math.floor(Math.log10(step));
   const frac = Math.round(step / Math.pow(10, exp));
   const next = frac >= 5 ? 2 : frac >= 2 ? 1 : 0.5;
-  return roundTo(next * Math.pow(10, exp), Math.max(0, 1 - exp));
+  return clean(next * Math.pow(10, exp));
 }
 
 /**
- * Number of decimal places needed to write a step exactly (at most 12).
- * @param {number} step
+ * Number of decimal places needed to write a step exactly: starts at the
+ * step's own magnitude (0.5 → 1, 1e-10 → 10), tolerance relative to the step.
+ * @param {number} step - > 0
  * @returns {number}
  */
-function stepDecimals(step) {
-  for (let d = 0; d < 12; d++) {
+export function stepDecimals(step) {
+  const d0 = Math.max(0, -Math.floor(Math.log10(step)));
+  for (let d = d0; d < d0 + 15; d++) {
     const scaled = step * Math.pow(10, d);
-    if (Math.abs(scaled - Math.round(scaled)) < 1e-9 * Math.max(1, scaled)) return d;
+    if (Math.abs(scaled - Math.round(scaled)) < 1e-6 * scaled) return d;
   }
-  return 12;
+  return d0 + 15;
 }
 
 /**
- * Round a value to fixed decimals, without `-0`.
+ * A computed tick value without float artefacts (12 significant digits), never `-0`.
  * @param {number} v
- * @param {number} decimals
  * @returns {number}
  */
-function roundTo(v, decimals) {
-  const f = Math.pow(10, Math.min(15, decimals));
-  const r = Math.round(v * f) / f;
+function clean(v) {
+  const r = Number(v.toPrecision(12));
   return r === 0 ? 0 : r;
 }
+
+/** A step whose multiples in the range exceed this is not built (guards tiny steps). */
+const MAX_BUILT_TICKS = 10 * 50;
+
+/** Upper bound of refinement rounds in the automatic step search. */
+const MAX_REFINE_ROUNDS = 20;
 
 /**
  * Axis ends and tick values for a step: unpinned ends move outward to a
@@ -112,15 +118,27 @@ function roundTo(v, decimals) {
  * @returns {{ ticks: number[], min: number, max: number }}
  */
 function ticksForStep(lo, hi, step, pinLo, pinHi) {
-  const dec = stepDecimals(step);
   const eps = 1e-9;
-  const min = pinLo ? lo : roundTo(Math.floor(lo / step + eps) * step, dec);
-  const max = pinHi ? hi : roundTo(Math.ceil(hi / step - eps) * step, dec);
+  const min = pinLo ? lo : clean(Math.floor(lo / step + eps) * step);
+  const max = pinHi ? hi : clean(Math.ceil(hi / step - eps) * step);
   const first = Math.ceil(min / step - eps);
   const last = Math.floor(max / step + eps);
   const ticks = [];
-  for (let k = first; k <= last; k++) ticks.push(roundTo(k * step, dec));
+  if (!Number.isFinite(last - first) || last - first > MAX_BUILT_TICKS) return { ticks, min, max };
+  for (let k = first; k <= last; k++) ticks.push(clean(k * step));
   return { ticks, min, max };
+}
+
+/**
+ * Count of step multiples inside [lo, hi] (no outward extension).
+ * @param {number} lo
+ * @param {number} hi
+ * @param {number} step
+ * @returns {number}
+ */
+function insideCount(lo, hi, step) {
+  const eps = 1e-9;
+  return Math.floor(hi / step + eps) - Math.ceil(lo / step - eps) + 1;
 }
 
 /**
@@ -142,38 +160,45 @@ function stepCount(lo, hi, step) {
  * (1, 2, 5 × 10ⁿ) for about one tick per `spacingPx`, refined while fewer
  * than 4 ticks fit and the spacing stays at least 20 px. A user `step` (> 0)
  * puts the ticks on its multiples, unless that gives more than
- * `MAX_STEP_TICKS` ticks — then the automatic ticks apply and `stepIgnored`
- * is set. Unpinned ends extend outward to a multiple of the step; pinned ends
- * stay exactly.
+ * `MAX_STEP_TICKS` ticks (`stepIgnored: 'tooSmall'`) or fewer than 2 inside
+ * the visible range (`'tooLarge'`) — then the automatic ticks apply.
+ * Unpinned ends extend outward to a multiple of the step; pinned ends stay
+ * exactly. A range that is empty up to float noise counts as one value.
  *
  * @param {number} lo - Visible minimum
  * @param {number} hi - Visible maximum
  * @param {{ lengthPx: number, spacingPx: number, pinLo?: boolean, pinHi?: boolean, step?: number|null }} opts
- * @returns {{ ticks: number[], min: number, max: number, step: number, stepIgnored: boolean }}
+ * @returns {{ ticks: number[], min: number, max: number, step: number, stepIgnored: false|'tooSmall'|'tooLarge' }}
  */
 export function linearTicks(lo, hi, { lengthPx, spacingPx, pinLo = false, pinHi = false, step = null }) {
   if (!Number.isFinite(lo) || !Number.isFinite(hi)) return { ...generateTicks(lo, hi), stepIgnored: false };
-  if (lo === hi) { lo -= 1; hi += 1; pinLo = false; pinHi = false; }
   if (hi < lo) [lo, hi] = [hi, lo];
+  if (hi - lo <= 1e-12 * Math.max(Math.abs(lo), Math.abs(hi))) {
+    const mid = (lo + hi) / 2;
+    lo = mid - 1; hi = mid + 1; pinLo = false; pinHi = false;
+  }
 
+  /** @type {false|'tooSmall'|'tooLarge'} */
   let stepIgnored = false;
   if (Number.isFinite(step) && step > 0) {
+    if (insideCount(lo, hi, step) < 2) stepIgnored = 'tooLarge';
     // Cheap upper bound first, so a tiny step never builds a huge array.
-    if (stepCount(lo, hi, step) <= MAX_STEP_TICKS + 2) {
+    else if (stepCount(lo, hi, step) <= MAX_STEP_TICKS + 2) {
       const r = ticksForStep(lo, hi, step, pinLo, pinHi);
       if (r.ticks.length <= MAX_STEP_TICKS) return { ...r, step, stepIgnored };
-    }
-    stepIgnored = true;
+      stepIgnored = 'tooSmall';
+    } else stepIgnored = 'tooSmall';
   }
 
   const len = Number.isFinite(lengthPx) && lengthPx > 0 ? lengthPx : spacingPx * 7;
   const target = Math.max(1, len / spacingPx);
   let auto = niceNum((hi - lo) / target, true);
   let r = ticksForStep(lo, hi, auto, pinLo, pinHi);
-  while (r.ticks.length < MIN_AUTO_TICKS) {
+  for (let round = 0; round < MAX_REFINE_ROUNDS && r.ticks.length < MIN_AUTO_TICKS; round++) {
     const finer = smallerNiceStep(auto);
+    if (!(finer > 0) || !Number.isFinite(finer)) break;
     const next = ticksForStep(lo, hi, finer, pinLo, pinHi);
-    if (len / next.ticks.length < MIN_TICK_SPACING_PX) break;
+    if (next.ticks.length <= r.ticks.length || len / next.ticks.length < MIN_TICK_SPACING_PX) break;
     auto = finer;
     r = next;
   }
@@ -306,6 +331,28 @@ export function formatAxisTick(val, fmt, locale) {
   const exp = fmt?.exp || 0;
   const v = exp ? Number((val / 10 ** exp).toPrecision(12)) : val;
   return formatNum(v, fmt?.dec ?? null, locale);
+}
+
+/**
+ * Labels of an axis's ticks. Without fixed decimals (`fmt.dec`) each label
+ * is the auto-formatted value; if auto rounding would change any tick's value
+ * (e.g. 1000.5 → "1.001" next to 1001), every tick gets the decimals of the
+ * step instead, so the labels stay exact and uniform.
+ * @param {number[]} values - Tick values
+ * @param {{ dec?: number|null, exp?: number|null }|null} fmt
+ * @param {string} locale
+ * @param {number|null|undefined} step - Tick step; unset keeps the auto labels
+ * @returns {string[]}
+ */
+export function formatAxisTicks(values, fmt, locale, step) {
+  const auto = values.map((v) => formatAxisTick(v, fmt, locale));
+  if ((fmt?.dec ?? null) !== null || !(Number.isFinite(step) && step > 0)) return auto;
+  const dec = stepDecimals(step / 10 ** (fmt?.exp || 0));
+  if (dec === 0) return auto;
+  const fixed = values.map((v) => formatAxisTick(v, { ...fmt, dec }, locale));
+  const sep = formatNum(0.5, 1, locale).replace(/\d/g, '');
+  const trim = (s) => (s.includes(sep) ? s.replace(/0+$/, '').replace(new RegExp(`\\${sep}$`), '') : s);
+  return fixed.every((s, i) => trim(s) === auto[i]) ? auto : fixed;
 }
 
 /**

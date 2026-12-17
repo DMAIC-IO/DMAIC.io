@@ -3,7 +3,7 @@
  * length in pixels, with an optional user step.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
-import { linearTicks, TICK_SPACING_PX, MAX_STEP_TICKS } from '../../../js/core/chart/chart-core.js';
+import { linearTicks, formatAxisTicks, TICK_SPACING_PX, MAX_STEP_TICKS } from '../../../js/core/chart/chart-core.js';
 
 const pinned = { pinLo: true, pinHi: true };
 
@@ -61,7 +61,7 @@ suite('linearTicks', () => {
 
   test('a step giving more than 50 ticks falls back to automatic', () => {
     const t = linearTicks(-1.4, 0.7, { lengthPx: 150, spacingPx: 40, ...pinned, step: 0.001 });
-    assertEqual(t.stepIgnored, true);
+    assertEqual(t.stepIgnored, 'tooSmall');
     assertDeepEqual(t.ticks, [-1, -0.5, 0, 0.5]);
   });
 
@@ -71,9 +71,66 @@ suite('linearTicks', () => {
     assertDeepEqual(t.ticks, [-1, -0.5, 0, 0.5]);
   });
 
+  test('a step larger than the pinned range falls back to automatic', () => {
+    const t = linearTicks(0.1, 0.7, { lengthPx: 300, spacingPx: 40, ...pinned, step: 1 });
+    assertEqual(t.stepIgnored, 'tooLarge');
+    assertTrue(t.ticks.length >= 2, t.ticks.join(','));
+  });
+
+  test('a step larger than the data does not stretch an unpinned axis', () => {
+    const t = linearTicks(0, 7, { lengthPx: 300, spacingPx: 40, step: 1000 });
+    assertEqual(t.stepIgnored, 'tooLarge');
+    assertTrue(t.max < 100, `max ${t.max}`);
+  });
+
+  test('a tiny absolute range gets ticks and terminates', () => {
+    const t = linearTicks(0, 1e-12, { lengthPx: 300, spacingPx: 40 });
+    assertTrue(t.ticks.length >= 2 && t.ticks.length <= 20, t.ticks.join(','));
+    assertTrue(t.min <= 0 && t.max >= 1e-12, `${t.min}…${t.max}`);
+    assertTrue(new Set(t.ticks).size === t.ticks.length, 'distinct');
+  });
+
+  test('a float-noise range terminates with few ticks', () => {
+    const t = linearTicks(0.29999999999999993, 0.30000000000000004, { lengthPx: 300, spacingPx: 40 });
+    assertTrue(t.ticks.length >= 1 && t.ticks.length <= MAX_STEP_TICKS, String(t.ticks.length));
+  });
+
+  test('a pinned float-noise range does not throw', () => {
+    const t = linearTicks(1, 1 + 4e-16, { lengthPx: 300, spacingPx: 40, ...pinned });
+    assertTrue(Array.isArray(t.ticks), 'ticks');
+  });
+
+  test('a tiny user step on a tiny range', () => {
+    const t = linearTicks(0, 1e-9, { lengthPx: 300, spacingPx: 40, ...pinned, step: 1e-10 });
+    assertEqual(t.stepIgnored, false);
+    assertEqual(t.ticks.length, 11);
+    assertEqual(t.ticks.at(-1), 1e-9);
+  });
+
   test('a degenerate range still gets ticks', () => {
     const r = linearTicks(5, 5, { lengthPx: 300, spacingPx: 40 });
     assertTrue(r.ticks.length >= 2, r.ticks.join(','));
     assertTrue(r.min < 5 && r.max > 5, `${r.min}…${r.max}`);
+  });
+});
+
+suite('formatAxisTicks', () => {
+  const auto = { dec: null, exp: null };
+
+  test('labels that auto rounding keeps exact stay short', () => {
+    assertDeepEqual(formatAxisTicks([-1, -0.5, 0, 0.5], auto, 'de', 0.5), ['-1', '-0,5', '0', '0,5']);
+  });
+
+  test('labels auto rounding would falsify get the step decimals on every tick', () => {
+    assertDeepEqual(formatAxisTicks([999.5, 1000, 1000.5, 1001], auto, 'de', 0.5),
+      ['999,5', '1.000,0', '1.000,5', '1.001,0']);
+  });
+
+  test('explicit decimals win', () => {
+    assertDeepEqual(formatAxisTicks([1000, 1000.5], { dec: 2, exp: null }, 'de', 0.5), ['1.000,00', '1.000,50']);
+  });
+
+  test('without a step the auto labels stay', () => {
+    assertDeepEqual(formatAxisTicks([1000.5], auto, 'en', undefined), ['1,001']);
   });
 });

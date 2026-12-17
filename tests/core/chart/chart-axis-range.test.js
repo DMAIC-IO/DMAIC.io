@@ -103,8 +103,18 @@ suite('ChartBase axis range', () => {
 
   test('too small step falls back and flags', () => {
     const { host, chart } = mount({ series: NEG, axisRange: { yMin: -1.4, yMax: 0.7, yStep: 0.001 } });
-    assertEqual(chart._stepIgnored.y, true);
+    assertEqual(chart._stepIgnored.y, 'tooSmall');
     assertTrue(chart._yTick.ticks.length <= 12, chart._yTick.ticks.join(','));
+    chart.destroy(); host.remove();
+  });
+
+  test('ticks near 1000 keep exact labels', () => {
+    const series = [{ name: 'A', x: [1, 2], y: [999.6, 1001] }];
+    const { host, chart } = mount({ series, axisRange: { yMin: 999.5, yMax: 1001, yStep: 0.5 } });
+    const drawn = [...chart._svg.querySelectorAll('text.tick-label')]
+      .filter((el) => el.getAttribute('text-anchor') === 'end').map((el) => el.textContent);
+    assertDeepEqual(drawn, ['999,5', '1.000,0', '1.000,5', '1.001,0']);
+    assertDeepEqual(chart._getYAxisLabels().labels, drawn);
     chart.destroy(); host.remove();
   });
 
@@ -216,6 +226,15 @@ suite('ChartBase axis range editor', () => {
     assertEqual(inp.title, 'stepTooSmall');
     setInput(chart._editorInner, 'yStep', '0,5');
     assertTrue(!inp.classList.contains('dmike-chart-ed-input--invalid'), 'hint cleared');
+    chart.destroy(); host.remove();
+  });
+
+  test('too large step shows its hint', () => {
+    const { host, chart } = mount({ series: NEG, axisRange: { yMin: -1.4, yMax: 0.7 } });
+    const inp = setInput(openEditor(chart), 'yStep', '10');
+    assertEqual(chart._stepIgnored.y, 'tooLarge');
+    assertEqual(inp.title, 'stepTooLarge');
+    assertTrue(chart._yTick.ticks.length >= 2, chart._yTick.ticks.join(','));
     chart.destroy(); host.remove();
   });
 
