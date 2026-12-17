@@ -178,16 +178,17 @@ suite('createModule table() — entprelltes Speichern', () => {
 
   test('destroy cannot flush a pending model into a reopened copy of its own project', async () => {
     const project = { id: 'p1', epoch: 1 };
-    const { mod, data, calls } = await mount({ project });
+    const { mod, data, calls } = await mount({ project, rows: LARGE });
     data().model.setCell({ r: 0, v: 9 });
     await flush();
+    assertEqual(calls.length, 0, 'the change is still pending');
     project.epoch += 2;
     await mod.destroy();
     assertEqual(calls.length, 0);
   });
 
   test('tearing down a committed scoped removal cannot flush its pending model', async () => {
-    const { mod, container, context, data, calls } = await mount();
+    const { mod, container, context, data, calls } = await mount({ rows: LARGE });
     const id = context.instanceId;
     const phases = { define: [{ instanceId: id, moduleId: mod.id }] };
     const removed = [];
@@ -203,10 +204,11 @@ suite('createModule table() — entprelltes Speichern', () => {
     });
     data().model.setCell({ r: 0, v: 9 });
     await flush();
+    assertEqual(calls.length, 0, 'the change is still pending');
     assertEqual(await ws.removeInstance(id, () => true, () => true), true);
-    await flush();
+    await wait(250); // past the debounce window: a surviving timer would have saved by now
     assertDeepEqual(removed, [id]);
-    assertDeepEqual(calls, []);
+    assertEqual(calls.length, 0, 'nothing was saved');
   });
 
   test('Projektwechsel innerhalb der Entprellung: destroy schreibt nicht ins neue Projekt', async () => {
