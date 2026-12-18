@@ -2,7 +2,7 @@
   "$schema": "../../../../../schemas/module-context-help.schema.json",
   "fields": {
     "factors": {
-      "help": "The factors, each with name, lower and upper limit; their position in the list is their address for the commands. Adding and removing factors goes through addFactor and removeFactor, which reset all coefficients; if an agent writes the whole list with instance.set, the coefficients keep their term index even when the terms shift, and a coefficient of a term that disappears makes the write fail.",
+      "help": "The factors, each with name, lower and upper limit; their position in the list is their address for the commands. Adding and removing factors goes through addFactor and removeFactor, which reset all coefficients; if the whole list is written through the API with instance.set, the coefficients keep their term index even when the terms shift, and a coefficient of a term that disappears makes the write fail.",
       "name": {
         "help": "Name of the factor, also the column name of the generated data and its name in the equation and the terms. An empty name shows as X with the number of the factor; equal names get a suffix _2, _3 in the output."
       },
@@ -66,7 +66,7 @@
   },
   "actions": {
     "addFactor": {
-      "help": "Appends a factor with a default name and the range 0 to 100. The terms are rebuilt and all coefficients reset to 0. The agent receives the position of the new factor.",
+      "help": "Appends a factor with a default name and the range 0 to 100. The terms are rebuilt and all coefficients reset to 0. The API returns the position of the new factor.",
       "params": {
         "command": "The command as an empty object; it takes no arguments."
       }
@@ -115,7 +115,7 @@
   },
   "asyncTasks": {
     "toWorksheet": {
-      "help": "Opens the generated data in a new worksheet in the phase of this instance: one sheet named after the module, a number column with four decimals per factor and for Y, all or nothing. The agent receives the id of the new worksheet.",
+      "help": "Opens the generated data in a new worksheet in the phase of this instance: one sheet named after the module, a number column with four decimals per factor and for Y, all or nothing. The API returns the id of the new worksheet.",
       "cancel": {
         "help": "Cancels opening as long as nothing is written yet."
       }

@@ -75,7 +75,7 @@
       }
     },
     "editTodoEvent": {
-      "help": "Ändert einen Aufgabentermin. Die Änderung gilt für die Aufgabe in der Aufgabenliste; ein Agent ändert Aufgaben dort direkt.",
+      "help": "Ändert einen Aufgabentermin. Die Änderung gilt für die Aufgabe in der Aufgabenliste; über die API lassen sich Aufgaben direkt in der Aufgabenliste ändern.",
       "params": {
         "instanceId": "Die Aufgabenliste, zu der die Aufgabe gehört.",
         "itemId": "Die Aufgabe in dieser Aufgabenliste.",

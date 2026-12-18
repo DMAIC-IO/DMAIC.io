@@ -178,7 +178,7 @@
       }
     },
     "removeSection": {
-      "help": "Einen Abschnitt samt seinen Fragen löschen. Die Oberfläche fragt vorher nach, wenn Antworten betroffen sind; ein Agent ruft die Aktion ohne Rückfrage auf. Bedingungen auf diese Fragen entfallen; die Rückgabe zählt sie.",
+      "help": "Einen Abschnitt samt seinen Fragen löschen. Die Oberfläche fragt vorher nach, wenn Antworten betroffen sind; die API führt die Aktion ohne Rückfrage aus. Bedingungen auf diese Fragen entfallen; die Rückgabe zählt sie.",
       "params": {
         "sectionId": "Der Abschnitt.",
         "command": "Das Kommando als ein Objekt mit sectionId."
@@ -260,7 +260,7 @@
       }
     },
     "removeItem": {
-      "help": "Eine Option oder Zeile löschen. Die Oberfläche fragt vorher nach, wenn Antworten betroffen sind; ein Agent ruft die Aktion ohne Rückfrage auf. Bedingungen auf eine gelöschte Option entfallen; die Rückgabe zählt sie.",
+      "help": "Eine Option oder Zeile löschen. Die Oberfläche fragt vorher nach, wenn Antworten betroffen sind; die API führt die Aktion ohne Rückfrage aus. Bedingungen auf eine gelöschte Option entfallen; die Rückgabe zählt sie.",
       "params": {
         "questionId": "Die Frage.",
         "itemId": "Die Option oder Zeile.",
@@ -297,7 +297,7 @@
       }
     },
     "removeRecipient": {
-      "help": "Einen Empfänger löschen. Die Oberfläche fragt vorher nach; ein Agent ruft die Aktion ohne Rückfrage auf. Seine Antworten bleiben, ohne Empfänger.",
+      "help": "Einen Empfänger löschen. Die Oberfläche fragt vorher nach; die API führt die Aktion ohne Rückfrage aus. Seine Antworten bleiben, ohne Empfänger.",
       "params": {
         "recipientId": "Der Empfänger.",
         "command": "Das Kommando als ein Objekt mit recipientId."
@@ -319,7 +319,7 @@
       }
     },
     "removeResponse": {
-      "help": "Eine eingelesene Antwort löschen. Die Oberfläche fragt vorher nach; ein Agent ruft die Aktion ohne Rückfrage auf; ihre Markierungen der VoC-Übernahme entfallen mit.",
+      "help": "Eine eingelesene Antwort löschen. Die Oberfläche fragt vorher nach; die API führt die Aktion ohne Rückfrage aus; ihre Markierungen der VoC-Übernahme entfallen mit.",
       "params": {
         "responseId": "Die Antwort.",
         "command": "Das Kommando als ein Objekt mit responseId."

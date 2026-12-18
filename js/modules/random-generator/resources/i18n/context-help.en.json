@@ -5,7 +5,7 @@
       "help": "The selected distribution: one of the continuous or discrete distributions on the left, or the attributive distribution with weighted categories. The values are regenerated at once; the parameters of every distribution stay stored, also after switching."
     },
     "params": {
-      "help": "The parameters per continuous or discrete distribution, by distribution and parameter id, each with default and bounds; all distributions are stored, the selected one takes effect (activeParams). An agent writes the whole object with instance.set.",
+      "help": "The parameters per continuous or discrete distribution, by distribution and parameter id, each with default and bounds; all distributions are stored, the selected one takes effect (activeParams). Use instance.set to write the whole object through the API.",
       "normal": {
         "help": "The parameters of the distribution “Normal Distribution”.",
         "mu": {
@@ -304,7 +304,7 @@
   },
   "actions": {
     "addAttribute": {
-      "help": "Adds a category to the attributive distribution, with an empty name and weight 1; the values are regenerated at once. Categories without a name are skipped when generating. The agent receives the identifier of the category.",
+      "help": "Adds a category to the attributive distribution, with an empty name and weight 1; the values are regenerated at once. Categories without a name are skipped when generating. The API returns the identifier of the category.",
       "params": {
         "command": "The command as an empty object; it takes no arguments."
       }

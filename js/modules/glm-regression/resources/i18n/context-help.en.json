@@ -119,7 +119,7 @@
   },
   "asyncTasks": {
     "saveAsModel": {
-      "help": "Saves the displayed fit as the model of this instance: family, terms, coefficients, factor ranges and training data. A model saved before is updated and keeps its id and name. Other modules, such as response optimization, read it from here. Without a converged fit the run refuses; the agent receives the id of the model.",
+      "help": "Saves the displayed fit as the model of this instance: family, terms, coefficients, factor ranges and training data. A model saved before is updated and keeps its id and name. Other modules, such as response optimization, read it from here. Without a converged fit the run refuses; the API returns the id of the model.",
       "cancel": {
         "help": "Cancels saving as long as nothing has been written yet."
       }

@@ -119,7 +119,7 @@
   },
   "asyncTasks": {
     "saveAsModel": {
-      "help": "Speichert die gezeigte Anpassung als Modell dieser Instanz: Familie, Terme, Koeffizienten, Faktorbereiche und Trainingsdaten. Ein schon gespeichertes Modell wird aktualisiert und behält Kennung und Namen. Andere Module, etwa die Zielgrößenoptimierung, lesen es von hier. Ohne konvergierte Anpassung lehnt der Lauf ab; der Agent erhält die Kennung des Modells.",
+      "help": "Speichert die gezeigte Anpassung als Modell dieser Instanz: Familie, Terme, Koeffizienten, Faktorbereiche und Trainingsdaten. Ein schon gespeichertes Modell wird aktualisiert und behält Kennung und Namen. Andere Module, etwa die Zielgrößenoptimierung, lesen es von hier. Ohne konvergierte Anpassung lehnt der Lauf ab; die API liefert die Kennung des Modells.",
       "cancel": {
         "help": "Bricht das Speichern ab, solange noch nichts geschrieben ist."
       }

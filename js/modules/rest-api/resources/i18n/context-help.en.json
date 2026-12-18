@@ -13,7 +13,7 @@
         "help": "The address to which Send and the automatic polling send a GET request. Any text, not validated; if it is empty, Send is rejected with \"Please enter a URL.\". The app only allows requests to its own origin; a foreign address yields status 0."
       },
       "headers": {
-        "help": "Additional request headers, such as an access key, each with name and value. Headers without a name are not sent. Values of secret headers (Authorization, Proxy-Authorization, Cookie, X-API-Key and any name containing token, secret, key or auth) appear as •••• when the agent reads and in the project export; an imported project needs them again.",
+        "help": "Additional request headers, such as an access key, each with name and value. Headers without a name are not sent. Values of secret headers (Authorization, Proxy-Authorization, Cookie, X-API-Key and any name containing token, secret, key or auth) appear as •••• when read through the API and in the project export; an imported project needs them again.",
         "key": {
           "help": "The name of the header, such as Authorization or Accept; surrounding spaces are removed when sending."
         },
@@ -58,7 +58,7 @@
   },
   "actions": {
     "addEndpoint": {
-      "help": "Adds a new, empty endpoint and shows it. The agent receives the identifier of the new endpoint.",
+      "help": "Adds a new, empty endpoint and shows it. The API returns the identifier of the new endpoint.",
       "params": {
         "command": "An empty object; the command takes no arguments."
       }
@@ -85,7 +85,7 @@
       }
     },
     "addHeader": {
-      "help": "Add header appends an empty header to the endpoint. The agent receives its position in the list of headers.",
+      "help": "Add header appends an empty header to the endpoint. The API returns its position in the list of headers.",
       "params": {
         "endpointId": "The identifier of an endpoint as read() lists it in the endpoint list. An unknown identifier is an error.",
         "command": "The command as an object with endpointId."
@@ -110,7 +110,7 @@
       }
     },
     "addMapping": {
-      "help": "Add mapping appends an empty mapping between a path of the response and a column to the endpoint. Mappings are stored but not applied yet. The agent receives its position in the list of mappings.",
+      "help": "Add mapping appends an empty mapping between a path of the response and a column to the endpoint. Mappings are stored but not applied yet. The API returns its position in the list of mappings.",
       "params": {
         "endpointId": "The identifier of an endpoint as read() lists it in the endpoint list. An unknown identifier is an error.",
         "command": "The command as an object with endpointId."
@@ -142,7 +142,7 @@
   },
   "asyncTasks": {
     "sendRequest": {
-      "help": "Send performs a GET request to the URL of the endpoint and waits for the response; the agent receives it as the result (status, status text, success, content), the user interface shows it under Response. The request goes over the network; the app only allows its own origin. A network error or unreadable JSON yields status 0 with the error message as content. Without a URL the fetch is rejected. Only one fetch runs at a time, across endpoints too.",
+      "help": "Send performs a GET request to the URL of the endpoint and waits for the response; the API returns it (status, status text, success, content), the user interface shows it under Response. The request goes over the network; the app only allows its own origin. A network error or unreadable JSON yields status 0 with the error message as content. Without a URL the fetch is rejected. Only one fetch runs at a time, across endpoints too.",
       "params": {
         "endpointId": "The identifier of an endpoint as read() lists it in the endpoint list. An unknown identifier is an error."
       },

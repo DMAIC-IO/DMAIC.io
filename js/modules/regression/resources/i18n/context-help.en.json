@@ -171,7 +171,7 @@
   },
   "asyncTasks": {
     "saveAsModel": {
-      "help": "Saves the fitted polynomial as the model of this instance: coefficients, error variance, factor ranges, training data and, for an experiment with replicates, the lack of fit. A model saved before is updated and keeps its id and name. Other modules, such as response optimization, read it from here. Without a fitted polynomial the run refuses; the agent receives the id of the model.",
+      "help": "Saves the fitted polynomial as the model of this instance: coefficients, error variance, factor ranges, training data and, for an experiment with replicates, the lack of fit. A model saved before is updated and keeps its id and name. Other modules, such as response optimization, read it from here. Without a fitted polynomial the run refuses; the API returns the id of the model.",
       "cancel": {
         "help": "Cancels saving as long as nothing has been written yet."
       }

@@ -22,10 +22,10 @@
         "help": "Ob die Aufgabe im Projektkalender erscheint. Sie steht dort am Zieldatum, sobald sie einen Text und ein Datum hat, auch nach dem Erledigen; die Spalte gibt es nur, wenn das Projekt einen Kalender hat."
       },
       "time": {
-        "help": "Beginn des Aufgabentermins im Kalender als Uhrzeit im Fünf-Minuten-Raster; ohne Angabe steht er um 09:00. Die Oberfläche setzt ihn im Kalender; ein Agent setzt ihn über updateTodo."
+        "help": "Beginn des Aufgabentermins im Kalender als Uhrzeit im Fünf-Minuten-Raster; ohne Angabe steht er um 09:00. Die Oberfläche setzt ihn im Kalender; über die API setzt updateTodo den Beginn."
       },
       "duration": {
-        "help": "Dauer des Aufgabentermins im Kalender in Minuten, mindestens fünf; ohne Angabe 30 Minuten. Die Oberfläche setzt sie im Kalender; ein Agent setzt sie über updateTodo."
+        "help": "Dauer des Aufgabentermins im Kalender in Minuten, mindestens fünf; ohne Angabe 30 Minuten. Die Oberfläche setzt sie im Kalender; über die API setzt updateTodo die Dauer."
       }
     },
     "filterStatus": {

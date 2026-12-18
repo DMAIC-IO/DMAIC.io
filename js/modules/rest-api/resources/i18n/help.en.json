@@ -79,7 +79,7 @@
         {
           "type": "definition",
           "term": "Sensitive data in headers",
-          "content": "API keys, bearer tokens, and passwords are stored in clear text in the project in the browser so that the fetch can send them. Values of secret headers (Authorization, Proxy-Authorization, Cookie, X-API-Key and any name containing token, secret, key or auth) appear only as •••• in the project export and when an agent reads. An imported project loads these values empty; the module lists the missing credentials, which must be entered again. Other headers are exported unchanged."
+          "content": "API keys, bearer tokens, and passwords are stored in clear text in the project in the browser so that the fetch can send them. Values of secret headers (Authorization, Proxy-Authorization, Cookie, X-API-Key and any name containing token, secret, key or auth) appear only as •••• in the project export and when read through the API. An imported project loads these values empty; the module lists the missing credentials, which must be entered again. Other headers are exported unchanged."
         },
         {
           "type": "definition",

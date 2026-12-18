@@ -114,7 +114,7 @@
       }
     },
     "restoreCells": {
-      "help": "Undo only: resets cells, row and column count of a sheet to a saved state. Agents do not call it.",
+      "help": "Undo only: resets cells, row and column count of a sheet to a saved state.",
       "params": {
         "sheetId": "The id of the sheet, as read().sheets[].id names it.",
         "rowCount": "Saved state for the inverse.",
@@ -125,7 +125,7 @@
       }
     },
     "addColumn": {
-      "help": "Adds an empty column to the sheet — at the end without a position. With a position in front, the column references of formulas shift so they still hit the same columns. The agent receives the new column's id.",
+      "help": "Adds an empty column to the sheet — at the end without a position. With a position in front, the column references of formulas shift so they still hit the same columns. The API returns the new column's id.",
       "params": {
         "sheetId": "The id of the sheet, listed under sheets in the read state. An inactive sheet is written without bringing it into view.",
         "position": "Zero-based place of the new column: 0 puts it first, the column count or no value appends it.",
@@ -141,7 +141,7 @@
       }
     },
     "renameColumn": {
-      "help": "Renames a column; formulas that mention the old name are updated. If another column already has the name, \" (2)\" is appended — the agent receives the actual name. Locked columns cannot be renamed. Undo restores the old name.",
+      "help": "Renames a column; formulas that mention the old name are updated. If another column already has the name, \" (2)\" is appended — the API returns the actual name. Locked columns cannot be renamed. Undo restores the old name.",
       "params": {
         "sheetId": "The id of the sheet, listed under sheets in the read state. An inactive sheet is written without bringing it into view.",
         "columnId": "The id of the column, as read().columns[].id names it.",
@@ -240,7 +240,7 @@
       }
     },
     "applyRowPermutation": {
-      "help": "Undo only: puts the rows of a sheet back into a saved order. Agents do not call it.",
+      "help": "Undo only: puts the rows of a sheet back into a saved order.",
       "params": {
         "sheetId": "The id of the sheet, as read().sheets[].id names it.",
         "perm": "Saved state for the inverse.",
@@ -248,7 +248,7 @@
       }
     },
     "restoreColumn": {
-      "help": "Undo only: puts a removed column back with its values and formulas. Agents do not call it.",
+      "help": "Undo only: puts a removed column back with its values and formulas.",
       "params": {
         "sheetId": "The id of the sheet, as read().sheets[].id names it.",
         "index": "Saved state for the inverse.",
@@ -260,7 +260,7 @@
       }
     },
     "restoreRows": {
-      "help": "Undo only: puts removed rows back with their values, formulas and row ids. Agents do not call it.",
+      "help": "Undo only: puts removed rows back with their values, formulas and row ids.",
       "params": {
         "sheetId": "The id of the sheet, as read().sheets[].id names it.",
         "startRow": "Saved state for the inverse.",
@@ -272,7 +272,7 @@
       }
     },
     "addSheet": {
-      "help": "Creates a new sheet and makes it active. The agent receives its id.",
+      "help": "Creates a new sheet and makes it active. The API returns its id.",
       "params": {
         "name": "Name of the new sheet; without it \"Sheet <n>\" (the interface passes the translated name).",
         "command": "The command as one object, optionally with name."
@@ -287,7 +287,7 @@
       }
     },
     "duplicateSheet": {
-      "help": "Copies a sheet with its cells, formulas and column settings. The copy is appended at the end, named \"<name> (Copy)\" and becomes active; the agent receives its id.",
+      "help": "Copies a sheet with its cells, formulas and column settings. The copy is appended at the end, named \"<name> (Copy)\" and becomes active; the API returns its id.",
       "params": {
         "id": "The id of the sheet to copy, as read().sheets[].id names it.",
         "name": "Name of the copy; without it \"<name> (Copy)\" (the interface passes the translated name).",
@@ -295,7 +295,7 @@
       }
     },
     "insertSheetBefore": {
-      "help": "Creates an empty sheet directly before another one and makes it active; the agent receives its id.",
+      "help": "Creates an empty sheet directly before another one and makes it active; the API returns its id.",
       "params": {
         "id": "The id of the sheet the new sheet is placed before.",
         "name": "Name of the new sheet; without it \"Sheet <n>\" (the interface passes the translated name).",
@@ -310,7 +310,7 @@
       }
     },
     "restoreSheet": {
-      "help": "Undo only: puts a removed sheet back with its view. Agents do not call it.",
+      "help": "Undo only: puts a removed sheet back with its view.",
       "params": {
         "index": "Saved state for the inverse.",
         "sheet": "Saved state for the inverse.",
@@ -320,7 +320,7 @@
       }
     },
     "dropSheet": {
-      "help": "Undo only: takes a created sheet out again. Agents do not call it.",
+      "help": "Undo only: takes a created sheet out again.",
       "params": {
         "id": "Saved state for the inverse.",
         "activeSheetId": "Saved state for the inverse.",
@@ -328,7 +328,7 @@
       }
     },
     "restoreSheetName": {
-      "help": "Undo only: sets the name of a sheet back verbatim. Agents do not call it.",
+      "help": "Undo only: sets the name of a sheet back verbatim.",
       "params": {
         "id": "Saved state for the inverse.",
         "name": "Saved state for the inverse.",

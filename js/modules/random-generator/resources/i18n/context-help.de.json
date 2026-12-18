@@ -5,7 +5,7 @@
       "help": "Die gewählte Verteilung: eine der stetigen oder diskreten Verteilungen links oder die attributive Verteilung mit gewichteten Kategorien. Die Werte werden sofort neu erzeugt; die Parameter jeder Verteilung bleiben gespeichert, auch nach einem Wechsel."
     },
     "params": {
-      "help": "Die Parameter je stetiger oder diskreter Verteilung, nach Verteilung und Parameter-id, je mit Vorgabe und Grenzen; alle Verteilungen sind gespeichert, wirksam sind die der gewählten (activeParams). Ein Agent schreibt das ganze Objekt mit instance.set.",
+      "help": "Die Parameter je stetiger oder diskreter Verteilung, nach Verteilung und Parameter-id, je mit Vorgabe und Grenzen; alle Verteilungen sind gespeichert, wirksam sind die der gewählten (activeParams). Über die API lässt sich das ganze Objekt mit instance.set schreiben.",
       "normal": {
         "help": "Die Parameter der Verteilung „Normalverteilung“.",
         "mu": {
@@ -304,7 +304,7 @@
   },
   "actions": {
     "addAttribute": {
-      "help": "Legt eine Kategorie der attributiven Verteilung an, mit leerem Namen und Gewicht 1; die Werte werden sofort neu erzeugt. Kategorien ohne Namen werden beim Erzeugen übergangen. Der Agent erhält die Kennung der Kategorie.",
+      "help": "Legt eine Kategorie der attributiven Verteilung an, mit leerem Namen und Gewicht 1; die Werte werden sofort neu erzeugt. Kategorien ohne Namen werden beim Erzeugen übergangen. Die API liefert die Kennung der Kategorie.",
       "params": {
         "command": "Das Kommando als ein leeres Objekt; es nimmt keine Angaben."
       }

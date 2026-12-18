@@ -368,7 +368,7 @@
       "help": "Den Versuchsplantyp wählen; die typeigene Auswahl (Auflösung, Plackett-Burman-Plan) beginnt neu. Teilfaktoriell, Plackett-Burman und Taguchi brauchen danach ihre Auswahl, bevor ein Plan entsteht.",
       "params": {
         "type": "full (vollfaktoriell), frac (teilfaktoriell), pb (Plackett-Burman), ccd (Central Composite), bb (Box-Behnken), taguchi, dopt, aopt oder gopt (D-, A-, G-optimal). frac und pb verlangen genau zwei Stufen je Faktor.",
-        "sourceRowCount": "Anzahl der Zeilen des Quell-Worksheets, wenn eines gewählt ist; sie hebt die Mindestlaufzahl des optimalen Plans. Die Oberfläche trägt sie ein, ein Agent lässt sie weg.",
+        "sourceRowCount": "Anzahl der Zeilen des Quell-Worksheets, wenn eines gewählt ist; sie hebt die Mindestlaufzahl des optimalen Plans. Die Oberfläche trägt sie ein, bei einem API-Aufruf bleibt sie leer.",
         "command": "Das Kommando als ein Objekt mit type und wahlweise sourceRowCount."
       }
     },
@@ -405,7 +405,7 @@
       "params": {
         "id": "Die Term-id: M0, M1 … Haupteffekte, Q0 … quadratisch, I0_1 … Wechselwirkungen; die Zahlen sind Faktorindizes ab 0.",
         "on": "true schaltet an, false ab.",
-        "sourceRowCount": "Anzahl der Zeilen des Quell-Worksheets, wenn eines gewählt ist; sie hebt die Mindestlaufzahl des optimalen Plans. Die Oberfläche trägt sie ein, ein Agent lässt sie weg.",
+        "sourceRowCount": "Anzahl der Zeilen des Quell-Worksheets, wenn eines gewählt ist; sie hebt die Mindestlaufzahl des optimalen Plans. Die Oberfläche trägt sie ein, bei einem API-Aufruf bleibt sie leer.",
         "command": "Das Kommando als ein Objekt mit id, on und wahlweise sourceRowCount."
       }
     },
@@ -414,7 +414,7 @@
       "params": {
         "group": "Die Gruppe, ab 1.",
         "on": "true schaltet an, false ab.",
-        "sourceRowCount": "Anzahl der Zeilen des Quell-Worksheets, wenn eines gewählt ist; sie hebt die Mindestlaufzahl des optimalen Plans. Die Oberfläche trägt sie ein, ein Agent lässt sie weg.",
+        "sourceRowCount": "Anzahl der Zeilen des Quell-Worksheets, wenn eines gewählt ist; sie hebt die Mindestlaufzahl des optimalen Plans. Die Oberfläche trägt sie ein, bei einem API-Aufruf bleibt sie leer.",
         "command": "Das Kommando als ein Objekt mit group, on und wahlweise sourceRowCount."
       }
     },
@@ -436,7 +436,7 @@
       "help": "Ein Projekt-Worksheet mit schon gemessenen Läufen als Ausgangspunkt wählen; der optimale Plan ergänzt nur neue Läufe. Spalten werden über die Namen von Faktoren und Zielgrößen zugeordnet; das eigene Datenblatt des Planers ist keine Quelle.",
       "params": {
         "ref": "Das Quellblatt { instanceId, sheetId }; null löst die Verbindung. Das eigene Datenblatt des Planers ist als Quelle abgelehnt.",
-        "sourceRowCount": "Anzahl der Zeilen des Quell-Worksheets, wenn eines gewählt ist; sie hebt die Mindestlaufzahl des optimalen Plans. Die Oberfläche trägt sie ein, ein Agent lässt sie weg.",
+        "sourceRowCount": "Anzahl der Zeilen des Quell-Worksheets, wenn eines gewählt ist; sie hebt die Mindestlaufzahl des optimalen Plans. Die Oberfläche trägt sie ein, bei einem API-Aufruf bleibt sie leer.",
         "command": "Das Kommando als ein Objekt mit ref und wahlweise sourceRowCount."
       }
     },
@@ -485,7 +485,7 @@
       }
     },
     "previewSetCells": {
-      "help": "Werte in die Vorschau tippen, wie das Raster sie meldet: Text ab einer Zelle abwärts, in Zahlen gewandelt (Dezimalkomma zählt). Ein Wert geht als setPreviewCell hinaus, mehrere als setPreviewCells. Für Agenten sind setPreviewCell und setPreviewCells der direkte Weg.",
+      "help": "Werte in die Vorschau tippen, wie das Raster sie meldet: Text ab einer Zelle abwärts, in Zahlen gewandelt (Dezimalkomma zählt). Ein Wert geht als setPreviewCell hinaus, mehrere als setPreviewCells. Über die API kannst du setPreviewCell oder setPreviewCells direkt aufrufen.",
       "params": {
         "columnId": "Die Spalte der Vorschau: f:<Faktor-id> oder r:<Zielgröße ab 0>.",
         "startRow": "Die Zeile der ersten Zelle, ab 0.",
@@ -557,7 +557,7 @@
       }
     },
     "completePhase": {
-      "help": "Die aktive Phase abschließen: Plan und die Werte der ersten Zielgröße werden in der Phase gespeichert, danach beginnt je nach Entscheidung eine neue Phase oder das Projekt endet. Die Oberfläche fragt vorher nach; ein Agent ruft die Aktion ohne Rückfrage auf. Eine schon entschiedene Phase lehnt die Aktion ab.",
+      "help": "Die aktive Phase abschließen: Plan und die Werte der ersten Zielgröße werden in der Phase gespeichert, danach beginnt je nach Entscheidung eine neue Phase oder das Projekt endet. Die Oberfläche fragt vorher nach; die API führt die Aktion ohne Rückfrage aus. Eine schon entschiedene Phase lehnt die Aktion ab.",
       "params": {
         "decision": "recenter (neue Phase um den besten Versuchspunkt, Schrittweiten bleiben), repeat (neue Phase mit denselben Faktorstufen) oder stop (Projekt abschließen, keine weitere Phase).",
         "yValues": "Die Werte je Zielgröße und Lauf beim Abschluss, für die EVOP-Auswertung; null oder weggelassen speichert keine.",

@@ -260,7 +260,7 @@
       "glossaryInlineLinks": "Verknüpft Fachbegriffe in den Hilfetexten mit ihrem Glossareintrag. Ausgeschaltet erscheinen die Hilfetexte ohne diese Verweise.",
       "exportReminderEnabled": "Meldet sich, wenn seit dem letzten Export die eingestellte Arbeitszeit vergangen ist. Projekte liegen nur in diesem Browser; ein Export ist ihre Sicherung.",
       "exportReminderMinutes": "Nach wie vielen Minuten Arbeit ohne Export die Erinnerung erscheint, 1 bis 1440. Gezählt wird nur Zeit, in der die App sichtbar ist und Daten geändert werden.",
-      "agent": "Zeigt, ob KI-Agenten in diesem Browser-Profil auf deine Projekte zugreifen dürfen und wie viele Module sie bedienen können. Eine erteilte Einwilligung lässt sich hier widerrufen.",
+      "agent": "Zeigt, ob externe Werkzeuge über die API auf deine Projekte zugreifen dürfen und wie viele Module die API unterstützt. Hier kannst du den Zugriff widerrufen.",
       "storage": "Jede Qprovement-Version legt ihre Projekte getrennt in diesem Browser ab; ein Update kopiert sie in die neue Version, die alten Daten bleiben liegen. Hier siehst du, welche älteren Versionen noch Daten haben, und kannst sie löschen. Gelöschte Daten sind in der alten Version nicht mehr verfügbar.",
       "chartFontSizes": "Schriftgröße in Pixeln für Titel, Achsenbeschriftung und Skala der Diagramme; die Vorschau zeigt die gewählte Größe. Im Diagramm-Editor eines Moduls geänderte Größen haben Vorrang.",
       "chartBgColor": "Hintergrundfarbe der Diagramme. Eine im Diagramm-Editor eines Moduls gewählte Farbe hat Vorrang; „Zurücksetzen“ stellt den Standardhintergrund wieder her.",
@@ -2089,9 +2089,9 @@
         "Stats": {
           "n": "Anzahl der Werte der Reihe (N); die Tabelle zeigt sie als ganze Zahl.",
           "mean": "Mittelwert x̄ = Σx / n, die Summe aller Werte geteilt durch ihre Anzahl. Die Tabelle rundet auf vier Nachkommastellen.",
-          "stddev": "Standardabweichung s = √(Σ(x − x̄)² / (n − 1)), die Stichproben-Streuung mit dem Nenner n − 1 (Spalte „StdAbw“). Die Tabelle rundet auf vier Nachkommastellen. Bei nur einem Wert nicht definiert: zeigt die Tabelle einen Strich, im Agentenergebnis ist der Wert leer.",
-          "variance": "Varianz s² = Σ(x − x̄)² / (n − 1), das Quadrat der Standardabweichung, mit dem Nenner n − 1. Die Tabelle rundet auf vier Nachkommastellen. Bei nur einem Wert nicht definiert: zeigt die Tabelle einen Strich, im Agentenergebnis ist der Wert leer.",
-          "seMean": "Standardfehler des Mittelwerts, s / √n. Die Tabelle zeigt ihn nicht; er steckt in der Breite des Konfidenzintervalls für den Mittelwert. Bei nur einem Wert nicht definiert; im Agentenergebnis ist der Wert leer.",
+          "stddev": "Standardabweichung s = √(Σ(x − x̄)² / (n − 1)), die Stichproben-Streuung mit dem Nenner n − 1 (Spalte „StdAbw“). Die Tabelle rundet auf vier Nachkommastellen. Bei nur einem Wert nicht definiert: zeigt die Tabelle einen Strich, in der API-Antwort ist der Wert leer.",
+          "variance": "Varianz s² = Σ(x − x̄)² / (n − 1), das Quadrat der Standardabweichung, mit dem Nenner n − 1. Die Tabelle rundet auf vier Nachkommastellen. Bei nur einem Wert nicht definiert: zeigt die Tabelle einen Strich, in der API-Antwort ist der Wert leer.",
+          "seMean": "Standardfehler des Mittelwerts, s / √n. Die Tabelle zeigt ihn nicht; er steckt in der Breite des Konfidenzintervalls für den Mittelwert. Bei nur einem Wert nicht definiert; in der API-Antwort ist der Wert leer.",
           "median": "Median: der mittlere Wert der aufsteigend sortierten Werte, bei gerader Anzahl der Mittelwert der beiden mittleren. Die Tabelle rundet auf vier Nachkommastellen.",
           "min": "Kleinster Wert der Reihe. Die Tabelle rundet auf vier Nachkommastellen.",
           "max": "Größter Wert der Reihe. Die Tabelle rundet auf vier Nachkommastellen.",
@@ -2155,15 +2155,15 @@
       "unknownPhaseInCycle": "Unbekannte Phase \"{phase}\" im aktiven Zyklus.",
       "unknownInstance": "Unbekannte Instanz \"{instance}\".",
       "instanceModuleMismatch": "Die Instanz {instance} gehört zum Modul {actual}, nicht zu {module}.",
-      "notModuleSurface": "Ein Modul darf {method} von {module} nicht aufrufen: Viewmodel-Kommandos und asyncTask-Aktionen sind der Oberfläche und dem Agenten vorbehalten. Schreibe über Model-Kommandos oder instance.set.",
+      "notModuleSurface": "Ein Modul darf {method} von {module} nicht aufrufen: Viewmodel-Kommandos und asyncTask-Aktionen sind der Oberfläche und der API für externe Werkzeuge vorbehalten. Schreibe über Model-Kommandos oder instance.set.",
       "viewmodelNotAlive": "Instanz \"{instance}\" ist nicht aktiv (Ansicht nicht geöffnet).",
       "unknownMethod": "Modul \"{module}\" hat keine Methode \"{method}\".",
       "methodNotAgentAction": "Modul \"{module}\" gibt \"{method}\" nicht als Aktion frei \u2014 ob es die Methode intern gibt, ist dafür unerheblich. Aufrufbar ist nur, was \"available\" nennt; eine andere Schreibweise desselben Namens ändert daran nichts.",
       "unknownSection": "Modul \"{module}\" hat keinen Handbuchabschnitt \"{section}\".",
-      "moduleNotAgentReady": "Modul \"{module}\" ist nicht für Agenten freigegeben.",
+      "moduleNotAgentReady": "Modul \"{module}\" ist nicht über die API verfügbar.",
       "moduleSingleton": "Modul \"{module}\" darf nur einmal im Projekt vorkommen; die Instanz \"{instance}\" existiert bereits.",
       "addNotPersisted": "Modul \"{module}\" wurde nicht angelegt: der Projektzustand hat den Schreibzugriff nicht übernommen.",
-      "surfaceFailed": "Die Agentenfläche ist unerwartet fehlgeschlagen: {detail}",
+      "surfaceFailed": "Die API-Anfrage ist unerwartet fehlgeschlagen: {detail}",
       "consentDenied": "Der Nutzer hat den Zugriff abgelehnt.",
       "validationFailed": "Eintrag {index} ({id}) ist ungültig.",
       "validationFailedNoId": "Eintrag {index} ist ungültig.",
@@ -2176,20 +2176,20 @@
       "staleStructure": "Die Projektstruktur hat sich seit deinem letzten Lesen geändert oder wurde nie gelesen. Lies sie mit project.read (oder interact() ohne Parameter) und versuche es erneut."
     },
     "consent": {
-      "title": "Zugriff für KI-Agenten erlauben?",
+      "title": "Zugriff durch externe Werkzeuge",
       "body": "Ein externes Werkzeug möchte dieses Projekt lesen und verändern. Es kann Module anlegen, entfernen und deren Aktionen ausführen.",
-      "exportHint": "Es gibt kein Rückgängig für Agentenaktionen. Beim Erlauben wird ein Projekt-Export heruntergeladen — das ist deine Sicherung.",
+      "exportHint": "Die API bietet keine Rückgängig-Funktion. Wenn du den Zugriff erlaubst, wird ein Projekt-Export als Sicherung heruntergeladen.",
       "grant": "Erlauben",
       "deny": "Ablehnen"
     },
     "settings": {
-      "title": "KI-Agenten",
+      "title": "API",
       "hint": "Die Einwilligung gilt für dieses Browser-Profil.",
       "statusGranted": "Zugriff erlaubt",
       "statusDenied": "Kein Zugriff erteilt",
       "revoke": "Zugriff widerrufen",
       "revoked": "Zugriff widerrufen",
-      "coverage": "{available} von {total} Modulen agentenfähig"
+      "coverage": "{available} von {total} Modulen über die API verfügbar"
     }
   }
 }
