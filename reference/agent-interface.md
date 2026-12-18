@@ -1,7 +1,7 @@
-# Agentenfläche `window.qprovement.interact` — Vertrag
+# API-Vertrag für `window.qprovement.interact`
 
 Dieses Dokument beschreibt die öffentliche Schnittstelle, über die ein
-externer Agent (ein Sprachmodell, ein Skript, ein Testwerkzeug) die App
+externes Werkzeug wie ein Skript oder ein Testwerkzeug die App
 liest und bedient: Aufrufform, Aktionen, Referenzen, Antwort- und
 Fehlerform, Shape-Grammatik, Lese- und Schreibvertrag, Grenzen und
 Vertragsversion.
@@ -17,12 +17,12 @@ Die maschinenlesbare Wahrheit steht im Code, nicht hier:
 | `js/core/agent/agent-read.js` | die `read()`-Projektion (Umfang statt Masse) |
 | `js/core/agent/agent-revisions.js` | der Merker „Lesen vor Schreiben" |
 | `js/core/hash.js` | `cyrb53`, der Inhaltshash hinter den Revisionen |
-| `js/core/agent/agent-briefing-text.js` | der Agententext (nur über `interact()`) |
+| `js/core/agent/agent-briefing-text.js` | das API-Briefing (nur über `interact()`) |
 
 Dass die Zahl der Fehlercodes hier und in `ERRORS` übereinstimmt, hält
 `tools/build/agent-docs-sync.test.mjs` (`npm run test:build`).
 
-## Die Fläche
+## Die API
 
 ```js
 await window.qprovement.interact();          // Briefing + ops/errors + Katalog + Instanzen + Ansicht
@@ -47,8 +47,8 @@ Jeder Aufruf durchläuft zuerst das Einwilligungstor. Ohne Zustimmung fließt
 nennt alle Codes aus `ERRORS`. Beide sind aus dem Code abgeleitet, nicht
 nebenher aufgeschrieben. Die Prosa steht nur im Briefing.
 
-**`briefing`** ist das Rollen-Briefing der Fläche als **Klartext** in der
-aktiven Sprache. Klartext und nicht Markdown, weil ein Agent den Text liest
+**`briefing`** ist das Rollen-Briefing der API als **Klartext** in der
+aktiven Sprache. Klartext und nicht Markdown, weil ein API-Client den Text liest
 und nicht rendert — `agent-briefing.js` nimmt `**fett**` und
 `{{term:id|Beschriftung}}` heraus, bevor der Text ins Kontextfenster geht.
 
@@ -223,7 +223,7 @@ Status gehört zur Anzeige, er wird nicht gespeichert.
 
 Beispiel für einen `auto`-Ablauf: `multi-vari` rechnet den Ablauf `analysis` aus
 Messwert, Faktorzeilen, Modellform und Schätzer sowie dem Arbeitsblatt von selbst,
-entprellt. Es gibt dafür keine Aktion; der Agent setzt die Felder (`instance.set` auf
+entprellt. Es gibt dafür keine Aktion; der API-Client setzt die Felder (`instance.set` auf
 `measurement`, `modelForm`, `estimator`, `showPoints`, `connectMeans`, `showGroupMean`,
 `showRefLine`) und die Faktorzeilen über die Kommandos `addFactor` (liefert die neue
 `id`), `removeFactor { id }`, `moveFactor { fromIdx, toIdx }` und
@@ -232,7 +232,7 @@ samt `factors` und unter `asyncTasks.analysis` den Status mit `value` (`{ result
 die Anzeigeschalter rechnen nicht neu.
 
 Beispiel für ein Schema-Modul ohne eigene Aktion: `msa-typ2` (Messsystemanalyse
-Typ 2). `describe` nennt außer `read` keine Aktion; der Agent setzt die Felder über
+Typ 2). `describe` nennt außer `read` keine Aktion; der API-Client setzt die Felder über
 `instance.set`: `part`, `operator`, `measurement` (Spaltenbezug oder `null`), `lsl`,
 `usl` (Zahl oder `null`), `alpha`, `k` (`6` oder `5.15`), `verdictBasis` (`auto`,
 `tolerance` oder `studyVar`) und `sigmaHist` (Zahl größer 0 oder `null`), zum Beispiel
@@ -244,7 +244,7 @@ ebenso ein `sigmaHist` kleiner oder gleich 0. `read()` liefert die Felder und un
 Prüferspalte rechnet das Modul als Typ 3.
 
 Beispiel für ein Schema-Modul mit einem Kommando und Spaltenlisten: `msa-typ5`
-(Attributive Messsystemanalyse). Der Agent setzt die Felder über `instance.set`:
+(Attributive Messsystemanalyse). Der API-Client setzt die Felder über `instance.set`:
 `type` (`binary`, `nominal` oder `ordinal`), `positiveLevel` (Stufe als Text oder
 `null`), `weights` (`linear` oder `quadratic`), `alpha` (`0.01`, `0.05` oder `0.1`),
 `ruleSet` (`aiag` oder `bosch`), `layout` (`long` oder `wide`), `trials` (ganze Zahl
@@ -264,13 +264,13 @@ nimmt genau ein Objekt. `addStep` (`side`: `va` oder `nva`, optional `index`) un
 `removeSubstep`, `moveSubstep` (`stepId`, `substepId`, `index`) und `setExpanded`
 (`id`, `expanded`) nehmen die ids aus `read()`. `appendSteps` hängt mehrere
 Schritte (`title`, `description`, `side`) an und liefert deren Anzahl. Titel und
-Beschreibung eines Schritts setzt der Agent über `instance.set` auf `steps`; das
+Beschreibung eines Schritts setzt der API-Client über `instance.set` auf `steps`; das
 Aufklappen steht nicht in `steps`, sondern nur im Kommando `setExpanded`. Der
-Import aus anderen Modulen läuft über `ctx.instances` und ist für den Agenten
+Import aus anderen Modulen läuft über `ctx.instances` und ist für den API-Client
 nicht sichtbar.
 
 Beispiel für ein Schema-Modul mit Model- und Viewmodel-Kommandos:
-`control-chart` (Regelkarte I-MR, X̄-R, X̄-S). Der Agent setzt die Felder über
+`control-chart` (Regelkarte I-MR, X̄-R, X̄-S). Der API-Client setzt die Felder über
 `instance.set`: `columnRef` (Spaltenbezug oder `null`), `baselineCount` (ganze
 Zahl ab 1 oder `null` für alle), `stagesText`, `usl`, `lsl` (Zahl oder `null`),
 `enabledRules` (Liste aus 1 bis 8), `chartTypeId` und `subgroupSize`. Die
@@ -307,7 +307,7 @@ Objekt mit `endpointId` aus `read().endpoints`: `addEndpoint {}` liefert die neu
 (liefern den Index), `setHeader { endpointId, index, key, value }`, `removeHeader`,
 `setMapping { endpointId, index, jsonPath, ref }` (eine Spalte je Endpunkt höchstens
 einmal, Invariante `mappingColumnFree`) und `removeMapping`. URL, Schreibmodus und
-Zeitplan (`schedule { enabled, intervalValue 1–999, intervalUnit }`) setzt der Agent
+Zeitplan (`schedule { enabled, intervalValue 1–999, intervalUnit }`) setzt der API-Client
 über `instance.set` auf `endpoints`; `setParam` und `setSchedule` gibt es nicht mehr.
 Der Abruf ist der Lauf `sendRequest { endpointId }`: er wartet und liefert die Antwort
 `{ status, statusText, ok, body }` als Rückgabewert, abgebrochen `{ cancelled: true }`;
@@ -339,10 +339,10 @@ Einzige Ausnahme: ein Modul-Stapel (`ctx.instances.interact`) darf ein
 Arbeitsblatt in der Phase der aufrufenden Instanz anlegen (siehe
 „Modulzugang").
 
-### Die Singleton-Regel gilt auch für den Agenten
+### Die Singleton-Regel gilt auch für den API-Client
 
 Ein Modul mit `def.singleton` darf nur **eine** Instanz haben — für den
-Agenten wie für die Oberfläche. Ein zweites `module.add` scheitert mit
+API-Clients wie für die Oberfläche. Ein zweites `module.add` scheitert mit
 `module_singleton`, auch wenn beide im **selben** Stapel stehen; ebenso
 `module.duplicate` auf eine Instanz eines solchen Moduls.
 
@@ -399,7 +399,7 @@ abgelehnten, fehlenden oder unbekannten Schlüssel: des Kommandos oder, bei
 Regel über mehrere Felder verletzt hat, und nennt deren Namen (siehe
 „Module mit deklarativem Model“). Ein Fehler sagt, **was** das Problem ist, und nennt
 die Möglichkeiten; einen Lösungsvorschlag gibt er nicht — das ist Sache des
-Agenten. Meldungen stehen in der UI-Sprache.
+API-Clients. Meldungen stehen in der UI-Sprache.
 
 Der **ganze** Stapel wird geprüft, bevor irgendetwas ausgeführt wird. Fällt
 die Prüfung durch, läuft nichts, und die Antwort ist
@@ -420,7 +420,7 @@ nicht"). Die Antwort ist dann
 `results` zeigt, wie weit der Stapel kam; die Einträge davor sind
 **zurückgenommen**, keine wirksamen Teilergebnisse. `rolledBack` ist `true`,
 wenn die Rücknahme gelang, und `false`, wenn sie selbst gescheitert ist — dann
-ist der Stand unbestimmt, und der Agent liest die betroffenen Instanzen neu.
+ist der Stand unbestimmt, und der API-Client liest die betroffenen Instanzen neu.
 
 Sonderformen ohne `results`-Liste: `consent_denied` und `surface_failed`
 (`{ ok: false, contract, error, message }`). `flush_failed` trägt
@@ -435,8 +435,8 @@ Sonderformen ohne `results`-Liste: `consent_denied` und `surface_failed`
 | `unknown_module` | Modul-id unbekannt |
 | `unknown_phase` | Phase unbekannt im Zyklus oder für das Modul (siehe „Phasenprüfung") |
 | `unknown_instance` | Instanz-id unbekannt |
-| `instance_module_mismatch` | das Feld `module` an `instance.call`/`instance.set` nennt ein anderes Modul als das der Instanz; der Agent darf das Feld weglassen, ein Modul muss es angeben |
-| `not_module_surface` | ein Modul ruft ein Viewmodel-Kommando oder eine `asyncTask`-Aktion eines umgestellten Moduls auf (nur die Model-Seite ist für Module erreichbar); nur bei Modulaufrufen, nie für den Agenten |
+| `instance_module_mismatch` | das Feld `module` an `instance.call`/`instance.set` nennt ein anderes Modul als das der Instanz; der API-Client darf das Feld weglassen, ein Modul muss es angeben |
+| `not_module_surface` | ein Modul ruft ein Viewmodel-Kommando oder eine `asyncTask`-Aktion eines umgestellten Moduls auf (nur die Model-Seite ist für Module erreichbar); nur bei Modulaufrufen, nie für den API-Client |
 | `unknown_method` | das Modul gibt diese Methode nicht als Aktion frei |
 | `unknown_section` | `module.describe` kennt diesen Handbuchabschnitt nicht |
 | `missing_param` | Pflichtfeld der Aktion fehlt |
@@ -447,7 +447,7 @@ Sonderformen ohne `results`-Liste: `consent_denied` und `surface_failed`
 | `bad_shape` | Eintrag ist kein Aktionsobjekt, oder ein Referenzpfad steht nicht in der deklarierten Ergebnisform |
 | `forward_ref` | Referenz zeigt nicht auf eine vorherige Aktion |
 | `unresolved_ref` | Referenz ist zur Laufzeit nicht auflösbar |
-| `module_not_agent_ready` | das Modul ist nicht für Agenten freigegeben (`available: false`) |
+| `module_not_agent_ready` | das Modul ist nicht über die API verfügbar (`available: false`) |
 | `module_singleton` | das Modul darf nur einmal vorkommen und hat schon eine Instanz |
 | `project_completed` | das Projekt ist abgeschlossen und schreibgeschützt |
 | `validation_failed` | Hülle einer gescheiterten Prüfung; der eigentliche Fehler steht in `cause` |
@@ -455,7 +455,7 @@ Sonderformen ohne `results`-Liste: `consent_denied` und `surface_failed`
 | `op_failed` | eine Aktion ist unerwartet gescheitert; die Meldung nennt die `op` |
 | `surface_failed` | äußerer Fang-Punkt von `interact()` |
 | `flush_failed` | der Stapel hat geschrieben, der Zustand konnte aber nicht gespeichert werden |
-| `stale_revision` | der Agent schreibt in eine Instanz (oder ändert die Projektstruktur), deren aktuellen Stand er nicht gelesen hat — erst `read` bzw. `project.read`, dann erneut |
+| `stale_revision` | der API-Client schreibt in eine Instanz (oder ändert die Projektstruktur), deren aktuellen Stand er nicht gelesen hat — erst `read` bzw. `project.read`, dann erneut |
 
 `op_failed` bleibt dem Wurf *aus einer Aktion* vorbehalten, `call_failed`
 dem Methodenwurf in `instance.call`, `surface_failed` allem davor und danach
@@ -464,7 +464,7 @@ dem Methodenwurf in `instance.call`, `surface_failed` allem davor und danach
 ### Argumentmeldungen von Modulmethoden
 
 Ein ungültiges Argument an eine Modulmethode endet als `call_failed`; die
-Meldung trägt ein Listenwort und die Menge dahinter, damit ein Agent seinen
+Meldung trägt ein Listenwort und die Menge dahinter, damit ein API-Client seinen
 Fehler selbst findet (`js/core/agent/agent-argcheck.js`).
 
 | Prüfer | Listenwort | Beispielmeldung |
@@ -507,7 +507,7 @@ Modul offen → `null`). Die Referenzprüfung lässt die Form **als Ziel** zu
 (`path: 'view.module'`), weil zur Prüfzeit nicht feststeht, ob ein Modul
 offen ist. Die Ablehnung ist `bad_shape` (Meldungsschlüssel
 `agent.errors.nullableRef`) und nennt in `available` die **inneren**
-Schlüssel, damit der Agent weiß, was er bekommt, wenn er das Feld selbst
+Schlüssel, damit der API-Client weiß, was er bekommt, wenn er das Feld selbst
 liest und im nächsten Stapel verzweigt.
 
 **Ergebnisform und tatsächliche Rückgabe passen zusammen.** Die
@@ -562,7 +562,7 @@ das kein Array aus Texten ist, wirft `columns must be an array of column ids`;
 eine unbekannte Id wirft `unknown_column: <id>`. Ohne eingehängtes
 Arbeitsblatt liest `read` den gespeicherten Stand (`readStored`).
 
-**Ausgelassene Teilwerte.** Große Teilwerte, die ein Agent nicht braucht
+**Ausgelassene Teilwerte.** Große Teilwerte, die ein API-Client nicht braucht
 (Bild-Daten-URLs, Vollkopien in Snapshots), stehen in `read()` als
 `{ $omitted: true, bytes }` (Länge der JSON-Serialisierung) — auch bei
 `options.fields`. `null` bleibt `null`, damit „kein Bild" von „Bild
@@ -600,7 +600,7 @@ im abgeschlossenen Projekt erlaubt.
 **Maskierte Werte.** Erklärt ein Modul den Haken `redact` (`module.js`), liefert
 `read()` die Werte danach umgeformt — etwa geheime Header-Werte von `rest-api`
 als `••••`. Der Platzhalter ist kein gültiger Wert: Zurückschreiben wird
-abgelehnt; neue Werte setzt der Agent wie sonst.
+abgelehnt; neue Werte setzt der API-Client wie sonst.
 
 ## Schreibvertrag
 
@@ -611,17 +611,17 @@ Zustand zum Beginn der Ausführung**, und zwei nebenläufige Aufrufe können
 ihre Effekte nicht verschränken. Ein Stapel B wird erst geprüft, wenn
 Stapel A fertig ist — kein Seiteneffekt vor vollständiger Prüfung.
 
-Ein asynchroner Ablauf, den der Agent startet, hält diese Kette bis zu seinem
+Ein asynchroner Ablauf, den der API-Client startet, hält diese Kette bis zu seinem
 Ende. Ein Stapel, der nur aus Abbrüchen besteht (`instance.call` mit
 `<name>.cancel` eines asynchronen Ablaufs), läuft darum sofort und an der Kette
-vorbei; er erreicht auch Läufe, die der Agent selbst gestartet hat. Enthält ein
+vorbei; er erreicht auch Läufe, die der API-Client selbst gestartet hat. Enthält ein
 Stapel daneben eine andere Aktion, oder heißt die Methode nur zufällig
 `….cancel`, ohne ein Ablauf-Abbruch zu sein, bleibt er in der Kette. Ein
 Abbruch-Stapel läuft auch, während ein Stapel der Kette noch arbeitet; nach
 einer fremden Änderung kann er darum `stale_revision` melden.
 
 **`ok: true` heißt „angewandt und gespeichert".** Nach einem Stapel, der
-geschrieben hat, speichert die Fläche einmal beide Persistenzhälften
+geschrieben hat, speichert die API einmal beide Persistenzhälften
 (`saveNow()` für die oberste Zustandsebene, `flushNow()` für die
 Modulzustände) und antwortet erst danach — einmal am Ende, nicht je
 Aktion. Ein nur lesender Stapel spült nicht. Was ein Schreibzugriff ist, entscheidet eine Stelle
@@ -632,12 +632,12 @@ unter „Aktionen".
 `instance.call` außer `read`), die am Ende des Aufrufs nicht angezeigt werden
 (nicht das aktive Modul des sichtbaren Reiters), zeigt die App **einen** Toast
 je Aufruf mit Knopf „Anzeigen“ (öffnet die erste geänderte Instanz). Auch
-wirksame Änderungen eines abgebrochenen Stapels zählen. Der Agent muss dafür
+wirksame Änderungen eines abgebrochenen Stapels zählen. Der API-Client muss dafür
 nichts tun und erhält keinen zusätzlichen Antwortinhalt.
 
 Scheitert das Speichern, wirft `interact()` nicht: es antwortet
 `{ ok: false, contract, error: 'flush_failed', message, results }`. Die
-`results` des Stapels bleiben erhalten — der Agent soll wissen, **was**
+`results` des Stapels bleiben erhalten — der API-Client soll wissen, **was**
 passiert ist und **dass** es nicht gesichert ist, und bereits gelandete
 Schreibvorgänge nicht für nicht passiert halten und wiederholen.
 
@@ -647,7 +647,7 @@ Aktion wird `op_failed`, jeder andere `surface_failed`.
 ### Ganz oder gar nicht
 
 Ein Stapel schreibt ganz oder gar nicht. Scheitert eine Aktion zur Laufzeit,
-nimmt die Fläche alles zurück, was der Stapel bis dahin bewirkt hat:
+nimmt die API alles zurück, was der Stapel bis dahin bewirkt hat:
 
 - die Zustände der Instanzen, an denen der Stapel Aktionen hatte, auch wenn
   sie dafür eingehängt waren (ein angezeigtes Arbeitsblatt zeigt danach den
@@ -676,35 +676,35 @@ Rückgängig-Schritt); alle anderen Aufrufe warten in der Kette.
 
 Module erreichen andere Module nur über `ctx.instances.read` und
 `ctx.instances.interact(stapel)`. Der Stapel hat dieselben `op`s, Referenzen,
-Fehlercodes und dieselbe Kette wie `interact()` des Agenten; Unterschiede:
+Fehlercodes und dieselbe Kette wie ein externer `interact()`-Aufruf; Unterschiede:
 
 - Das Feld `module` an `instance.call` und `instance.set` ist für Module
   **Pflicht** (fehlt es: `validation_failed`, `cause.error` `missing_param`);
-  für den Agenten bleibt es optional. Gehört die Instanz zu einem anderen
-  Modul, antwortet die Fläche `instance_module_mismatch`.
+  für den API-Client bleibt es optional. Gehört die Instanz zu einem anderen
+  Modul, antwortet die API `instance_module_mismatch`.
 - Kein Einwilligungstor und keine Revisionsprüfung. Ein Schreiben eines Moduls
-  macht die Instanz für den Agenten veraltet (`stale_revision` bis zum
+  macht die Instanz für den API-Client veraltet (`stale_revision` bis zum
   nächsten `read`), wie jede fremde Änderung.
 - Am Ziel ist nur die Model-Seite erreichbar: `read`,
   `instance.set`, Model-Kommandos. Ein Viewmodel-Kommando oder eine
   `asyncTask`-Aktion antwortet `not_module_surface`.
-- Ein abgeschlossenes Projekt antwortet wie beim Agenten
+- Ein abgeschlossenes Projekt antwortet wie bei einem externen API-Aufruf
   (`validation_failed` mit `cause.error` `project_completed`); es entsteht
   keine Rückgängig-Gruppe.
 - `module.add` eines Arbeitsblatts (`worksheet`) darf in der Phase der
   aufrufenden Instanz liegen, auch wenn sie nicht die Datenphase ist: ein
   Werkzeug legt sein Datenblatt neben sich an. Die Ausnahme gilt nur für
   `worksheet`, nur für die eigene Phase des Aufrufers und nur auf diesem
-  Modulweg; ein Agent von außen bekommt dafür weiter `unknown_phase`.
+  Modulweg; ein externer API-Aufruf liefert dafür weiter `unknown_phase`.
 
 **Kerndienste** (etwa die ZEG-Synchronisation) schicken ihre Stapel über
 `workspace.interactAsKernel(stapel, quelle)`: derselbe Weg wie ein Modul, mit
 `quelle` als `moduleId` des Aufrufers und ohne Aufrufer-Instanz (`module.add`
 eines Arbeitsblatts geht damit nur in die Datenphase). Der Stapel reiht sich in
-dieselbe serialisierte Kette ein: er wartet hinter einem laufenden Agenten-
+dieselbe serialisierte Kette ein: er wartet hinter einem laufenden API-Client-
 oder Modulstapel, und diese warten hinter ihm. Er zeigt keinen Toast für im
 Hintergrund geänderte Instanzen: ein Kerndienst schreibt im Auftrag des
-Nutzers, kein Agent. Solange die Fläche nicht verdrahtet ist, antwortet der
+Nutzers, kein externes Werkzeug. Solange die API nicht verdrahtet ist, antwortet der
 Aufruf `{ ok: false, error: 'surface_failed' }`.
 
 #### Synchrones Lesen: `ctx.instances.readSync`
@@ -740,11 +740,11 @@ damit `uniqueSheetName` alle Blattnamen sieht.
 
 ### Lesen vor Schreiben
 
-Die Fläche führt, nur im Speicher, je Instanz und für die Projektstruktur
-(Phasen, Instanzliste) einen Merker: die Revision, die der Agent zuletzt
+Die API führt, nur im Speicher, je Instanz und für die Projektstruktur
+(Phasen, Instanzliste) einen Merker: die Revision, die der API-Client zuletzt
 gesehen hat. Eine Revision ist der `cyrb53`-Hash über den Inhalt — gleicher
 Inhalt, gleiche Revision, ein Ansichtswechsel macht also nichts veraltet.
-Die Revisionen rechnet der `stateManager`. Für den Agenten zählen die
+Die Revisionen rechnet der `stateManager`. Für den API-Client zählen die
 Ansichtsfelder eines Moduls nicht dazu: aktiver Reiter, aktives Element,
 Auf- und Zuklappen, Filter und Sortierung der Anzeige, Zellauswahl. Ein Klick
 des Nutzers führt also nicht zu `stale_revision`. Diese Felder bleiben
@@ -762,7 +762,7 @@ Endpunkt, ein Schreiben auf ein Blatt macht es sichtbar.
 | eigenes `module.duplicate`, erfolgreich | der Projektstruktur und der Kopie |
 | eigenes `module.remove`, erfolgreich | der Projektstruktur; der Merker der Instanz entfällt |
 
-Vor dem Merken wartet die Fläche bei einer eingehängten Instanz, bis die
+Vor dem Merken wartet die API bei einer eingehängten Instanz, bis die
 Persistenz der Aktion gelaufen ist (auch nach `read`), damit eigene Änderungen
 nicht als fremde zählen. Bei einer nicht eingehängten Instanz setzt sie den
 Merker direkt: der Dienst `instances` hat den Zustand schon synchron
@@ -779,11 +779,11 @@ Laufzeitfehler.
 
 - **Nie gelesen heißt veraltet**, auch nach einem Neuladen der Seite.
 - **Eine Nebenwirkung auf eine andere Instanz** macht diese veraltet: der
-  Agent hat ihren neuen Inhalt nicht gesehen.
+  API-Client hat ihren neuen Inhalt nicht gesehen.
 - **Eine unbekannte Instanz** meldet weiter `unknown_instance`, vor jeder
   Revisionsprüfung.
 
-### Im abgeschlossenen Projekt antwortet die Fläche ehrlich
+### Im abgeschlossenen Projekt antwortet die API ehrlich
 
 Ein abgeschlossenes Projekt ist schreibgeschützt. Ein schreibender Aufruf
 scheitert schon in der Prüfung, bevor irgendetwas läuft — ein Stapel läuft
@@ -805,25 +805,25 @@ Anlegen nicht, meldet es `op_failed`, statt eine Id zu erfinden.
 ## Dateien als Inhalt
 
 Wo die Oberfläche eine Datei zum Download anbietet, bietet ein Modul dem
-Agenten eine Aktion `build…`, die die Datei als Inhalt zurückgibt:
+API-Clients eine Aktion `build…`, die die Datei als Inhalt zurückgibt:
 `{ fileName, mimeType, content }`. Der Download in der Oberfläche ruft
 dieselbe Aktion; die Nebenwirkungen (zum Beispiel Exportmerker oder
-„verschickt am“) sind identisch. Ob und wohin der Agent den Inhalt weitergibt,
+„verschickt am“) sind identisch. Ob und wohin der API-Client den Inhalt weitergibt,
 entscheidet der Nutzer. Erstes Modul mit dieser Form ist der
 Fragebogen-Baukasten (`buildSurveyFile`, `buildRecipientFile`, `buildReport`;
 seit der Umstellung flache Aktionsnamen ohne Teil-Präfix).
 
 ## Grenzen
 
-- Der Agent bekommt **Zahlen, keine Bilder**: ein Diagramm sieht er nicht.
-- Der Agent hat **kein Rückgängig-Werkzeug**. Ein Stapel ergibt je Instanz
+- Der API-Client bekommt **Zahlen, keine Bilder**: ein Diagramm sieht er nicht.
+- Der API-Client hat **kein Rückgängig-Werkzeug**. Ein Stapel ergibt je Instanz
   einen Rückgängig-Schritt, den der Nutzer nimmt (siehe „Ganz oder gar
   nicht"). Die weitere Absicherung ist der Projekt-Export, zu dem beim
   Erteilen der Einwilligung aufgefordert wird.
 - Nicht jedes Modul ist freigegeben. Welche es sind, sagt der Katalog
   (`available` in `catalog.read` bzw. `interact()`); bei den anderen
   antwortet `instance.call` mit `module_not_agent_ready`. Der Katalog ist
-  dennoch vollständig — der Agent kann beraten, welches Werkzeug jetzt
+  dennoch vollständig — der API-Client kann beraten, welches Werkzeug jetzt
   richtig ist, und den Nutzer es bedienen lassen.
 - `instance.call` auf ein Viewmodel-Kommando oder eine
   `asyncTask`-Aktion **wechselt die Ansicht**: es zeigt die
@@ -831,7 +831,7 @@ seit der Umstellung flache Aktionsnamen ohne Teil-Präfix).
   eingehängt lebt. Ein Stapel über mehrere solcher Instanzen wechselt
   entsprechend oft. Lesen, `instance.set` und Model-Kommandos wechseln die
   Ansicht nicht (siehe „Aktionen"). Das steht im Briefing, Abschnitt „Der
-  Vertrag" → Ansichtswechsel — ein Agent darf sich nicht darauf verlassen,
+  Vertrag" → Ansichtswechsel — ein API-Client darf sich nicht darauf verlassen,
   dass die sichtbare Ansicht nach einem Aufruf dieselbe ist wie davor.
 
 ## Vertragsversion
@@ -840,7 +840,7 @@ Jede Antwort trägt `contract` (derzeit `4`), die Beschreibungsantwort
 zusätzlich `appVersion`. `contract` wird nur bei einem Bruch der Hülle
 erhöht — Aktionsform, Referenzsyntax, Fehler*form*, Ergebnis-Hülle. Neue
 `op`s, neue Fehler*codes*, neue Antwortfelder oder neu freigegebene Module
-sind **kein** Bruch: die Fläche kennt heute 26
+sind **kein** Bruch: die API kennt heute 26
 Fehlercodes (`ERRORS` in `agent-contract.js`). Diese Regel entscheidet
 künftige Änderungen: ein neuer Code löst keinen Bump aus, eine neue Form
 schon. Invariante, von einem Test gehalten: `ERRORS[k] === k.toLowerCase()`.
@@ -891,7 +891,7 @@ Lesevertrag ohne Ansichtshilfen (2026-11-11, `contract` 3): `read()` liefert die
 Felder und die `derived` des Models, dazu `asyncTasks` — nicht mehr die `computed`
 des view-Blocks (Auswahllisten, Vorschauen, Anzeigereihen); sie sind Ansichtshilfen
 und keine Daten. `readBulk` entfällt, Massenfelder stehen in `derivedBulk` des
-Models. Damit ändert sich die Form der Antwort von `read()`; ein Agent, der eine
+Models. Damit ändert sich die Form der Antwort von `read()`; ein API-Client, der eine
 Ansichtshilfe las, bekommt sie nicht mehr. Eine gespeicherte Einwilligung mit
 `contract: 2` bleibt gültig — `agent-consent.js` vergleicht die Version nicht.
 
@@ -915,7 +915,7 @@ Ganz oder gar nicht (`contract` 4): ein Stapel, dessen Ausführung scheitert,
 nimmt alles zurück, was er bis dahin bewirkt hat; die Antwort trägt
 `rolledBack`, und die Einträge in `results` sind keine wirksamen
 Teilergebnisse mehr. Das ändert die Bedeutung der Ergebnis-Hülle eines
-gescheiterten Stapels — ein Agent, der aus `results` auf bereits Geschriebenes
+gescheiterten Stapels — ein API-Client, der aus `results` auf bereits Geschriebenes
 schloss, muss das anpassen. Neu sind außerdem das Feld `module` an
 `instance.call`/`instance.set` und die Fehlercodes `instance_module_mismatch`
 und `not_module_surface`.
