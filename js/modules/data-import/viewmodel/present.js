@@ -71,7 +71,7 @@ export function parseErrorMessage(err, t, tApp) {
 }
 
 /**
- * The error a parse ends with: translated for the user, precise for agents.
+ * The error a parse ends with: translated for the user, precise for API clients.
  * @param {*} err der geworfene Wert
  * @param {Translate} t Übersetzer des Moduls
  * @param {(key: string) => string} tApp Übersetzer der App

@@ -32,13 +32,13 @@ export const State = defineModel({
     constantN: number({ integer: true, min: 1, default: 50 }),
     baselineCount: number({ integer: true, min: 1, nullable: true }),
     enabledRules: list(oneOf([1, 2, 3, 5, 6]), { unique: true, sorted: true, default: [1] }),
-    annotations: map(number({ integer: true, min: 0 }), object({ comment: text(), excluded: boolean(), date: text(), user: text() }), { agentWrite: false }),
-    annotationPair: object({ defectsRef: columnRef({ nullable: true }), sizeRef: columnRef({ nullable: true }) }, { nullable: true, agentWrite: false }),
+    annotations: map(number({ integer: true, min: 0 }), object({ comment: text(), excluded: boolean(), date: text(), user: text() }), { apiWrite: false }),
+    annotationPair: object({ defectsRef: columnRef({ nullable: true }), sizeRef: columnRef({ nullable: true }) }, { nullable: true, apiWrite: false }),
     pairAnnotations: list(object({
       defectsRef: columnRef({ nullable: true }),
       sizeRef: columnRef({ nullable: true }),
       annotations: map(number({ integer: true, min: 0 }), object({ comment: text(), excluded: boolean(), date: text(), user: text() })),
-    }), { agentWrite: false }),
+    }), { apiWrite: false }),
   },
   view: {
     exampleWorksheetId: text({ nullable: true }),

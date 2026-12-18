@@ -45,7 +45,7 @@ suite('makigami Texte in ui.<lang>.json', () => {
       assertDeepEqual(Object.keys(t.muda), ['transport', 'inventory', 'motion', 'waiting', 'overproduction', 'overprocessing', 'defects', 'skills']);
     }
   });
-  test('ohne die toten Schlüssel der Altform und ohne Agententexte', async () => {
+  test('ohne die toten Schlüssel der Altform und ohne API-Texte', async () => {
     for (const lang of LANGS) {
       const t = await ui(lang);
       for (const k of ['exportXLSX', 'exportCSV', 'exportJSON', 'exportPNG', 'exportSVG', 'cardMudaNone', 'delRoleConfirm', 'delStepConfirm', 'settingsResetConfirm', 'actions', 'fields', 'types']) {
@@ -65,8 +65,8 @@ suite('makigami Kontexthilfe', () => {
       assertDeepEqual(Object.keys(actions), Object.keys(State.schema.commands), lang);
       for (const [name, def] of Object.entries(State.schema.commands)) {
         assertTrue(nonEmpty(actions[name].help), `${lang} ${name}.help`);
-        // Kommandos nur der Oberfläche (`agent: false`) stehen nicht im Agentenkatalog: ohne Kommandoobjekt.
-        const uiOnly = def.agent === false;
+        // Kommandos nur der Oberfläche (`api: false`) stehen nicht im API-Katalog: ohne Kommandoobjekt.
+        const uiOnly = def.api === false;
         assertDeepEqual(Object.keys(actions[name].params), [...Object.keys(def.params), ...(uiOnly ? [] : ['command'])], `${lang} ${name}`);
       }
     }

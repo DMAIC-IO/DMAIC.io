@@ -3,7 +3,7 @@
  *
  * Zugangsdaten (Tokens, Schlüssel, Cookies) stehen in Header-Werten. Das
  * Model hält sie im Klartext, damit der Abruf sie senden kann; die Lesefläche
- * des Agenten und der Projekt-Export zeigen sie nur als Platzhalter `MASK`.
+ * des API-Clients und der Projekt-Export zeigen sie nur als Platzhalter `MASK`.
  * Ein Platzhalter ist nie ein gültiger Wert: kommt er mit einem importierten
  * Projekt zurück, bleibt das Feld leer und das Token muss neu eingetragen
  * werden. Geheim ist ein Header, dessen Name (ohne Rand, ohne Groß/klein)

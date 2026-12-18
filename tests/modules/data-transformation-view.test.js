@@ -2,7 +2,7 @@
  * Datentransformation: das Viewmodel im Browser (viewmodel/viewmodel.js) mit
  * dem echten Modul, der echten Vorlage, einem Fake-stateManager mit
  * Arbeitsblatt und einem Fake-Stapel. Prüft: Leerzustand, Transformation per
- * Klick (`x-set`) und per Agent samt Rückgängig, λ leer (Platzhalter und
+ * Klick (`x-set`) und per API-Client samt Rückgängig, λ leer (Platzhalter und
  * Schieber zeigen die Schätzung) und gesetzt (Dezimalkomma, Grenze, bleibt bei
  * neuer Spalte), Rückfall Box-Cox → Yeo-Johnson mit Hinweis ohne Schreiben,
  * Fehler, gelöschte Quellspalte, Kennwerte in der App-Sprache, Zielwähler mit
@@ -214,7 +214,7 @@ suite('data-transformation: Viewmodel im Browser', () => {
     await until(() => h.vm().model.currentTF === 'log');
   });
 
-  test('Agent setzt die Transformation: sichtbar wie ein Klick', async () => {
+  test('API-Client setzt die Transformation: sichtbar wie ein Klick', async () => {
     const h = await mount('dt-1', null);
     setFields(h.vm().model, { currentTF: 'yeojohnson' });
     await until(() => h.active()[0] === 'yeojohnson');
@@ -375,7 +375,7 @@ suite('data-transformation: Viewmodel im Browser', () => {
     assertEqual(/** @type {HTMLSelectElement} */ (h.q('[data-ref="target"]')).value, '__create_worksheet__');
   });
 
-  test('Zielspalte zwischen Wahl und Senden gelöscht: Hinweis, kein Stapel; Agent an gefüllte Spalte überschreibt', async () => {
+  test('Zielspalte zwischen Wahl und Senden gelöscht: Hinweis, kein Stapel; API-Client an gefüllte Spalte überschreibt', async () => {
     const h = await mount('dt-1', plain(LEGACY_A));
     await until(() => h.q('[data-ref="target"]') !== null);
     h.vm().state.target = 'ws1|s1|c3';
@@ -397,7 +397,7 @@ suite('data-transformation: Viewmodel im Browser', () => {
     assertEqual(bad.status, 'failed');
   });
 
-  test('the source column is never written: agent, stale choice, source changed while sending', async () => {
+  test('the source column is never written: api, stale choice, source changed while sending', async () => {
     const h = await mount('dt-1', plain(LEGACY_A));
     await until(() => h.q('[data-ref="target"]') !== null);
     const start = (target) => h.vm()._asyncTaskHost.start('toWorksheet', { target });

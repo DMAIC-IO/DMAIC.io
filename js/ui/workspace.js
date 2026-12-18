@@ -19,9 +19,9 @@ import { EXAMPLE_CHANNEL } from '../core/example-channel.js';
  * Obergrenze für `whenInstanceReady`. Großzügig: ein Einhängen lädt einen
  * Chunk nach, und ein kaltes, langsames Netz darf nicht in den Rückfall
  * laufen. Die Grenze ist KEINE Ablaufsteuerung, sondern ein Riegel gegen den
- * Dauerhänger: `core/agent/agent-runtime.js` reiht Stapel über eine
+ * Dauerhänger: `core/api/api-runtime.js` reiht Stapel über eine
  * Warteschlange auf, ein nie auflösendes `instance.call` blockierte also
- * nicht EINEN Aufruf, sondern die gesamte Agentenfläche. Lieber die saubere
+ * nicht EINEN Aufruf, sondern die gesamte API. Lieber die saubere
  * Absage `unknown_instance` als ein Versprechen, das nie einlöst.
  */
 const MOUNT_TIMEOUT_MS = 20000;
@@ -40,7 +40,7 @@ async function runActionCommand(vm, inst) {
 }
 
 /**
- * Einen vom Rahmen gerenderten Aktionsknopf seiner Agentenaktion zuordnen und
+ * Einen vom Rahmen gerenderten Aktionsknopf seiner API-Aktion zuordnen und
  * ihm deren Hilfesatz anlegen. Die drei Aufrufstellen (Knopf, Dropdown-Auslöser,
  * Dropdown-Eintrag) teilen DIESE Hilfe — die Merkmale selbst setzt
  * `describeElement` (`core/context-help.js`), die eine Anwendung von `title`
@@ -51,7 +51,7 @@ async function runActionCommand(vm, inst) {
  * `dynamicText`-Effekt neu. `title` und `aria-describedby` sind dagegen
  * voraussetzungsfrei.
  *
- * Ohne `agentAction` passiert nichts: `title` ist ein Beschriftungsschlüssel
+ * Ohne `apiAction` passiert nichts: `title` ist ein Beschriftungsschlüssel
  * und nur zufällig manchmal gleich dem Methodennamen — eine geratene
  * Zuordnung wäre schlechter als keine. Ohne auflösenden Hilfeschlüssel bleibt
  * die Lücke sichtbar und blockiert nichts.
@@ -64,16 +64,16 @@ async function runActionCommand(vm, inst) {
  * BEIDES, lautlos.
  *
  * @param {HTMLElement} el  der gerenderte Knopf, samt Inhalt
- * @param {{agentAction: string|null, help: string|null, text: string}} vm
+ * @param {{apiAction: string|null, help: string|null, text: string}} vm
  *   Viewmodel aus `resolveActions`
  * @param {string} i18nKey  Modulpräfix, z. B. `modules.five-why`
  * @returns {string} der wirklich angewandte Satz, `''` wenn nichts ankam
  */
 function describeAction(el, vm, i18nKey) {
-  if (!vm.agentAction) return '';
+  if (!vm.apiAction) return '';
   // Benennt den Knopf für Tests und Diagnose, parallel zu
   // `data-instance-id`/`data-module-id` am Behälter.
-  el.dataset.agentAction = vm.agentAction;
+  el.dataset.apiAction = vm.apiAction;
   if (!vm.help) return '';
   // Ein Knopf OHNE Inhalt hat keinen Namen aus dem Inhalt — dann wird sein
   // `title` zum Namen, und der Hilfesatz nähme die Stelle der Beschriftung
@@ -84,7 +84,7 @@ function describeAction(el, vm, i18nKey) {
   // `context-help.js`). Rückgängig/Wiederholen tragen sichtbaren Text und
   // brauchen diesen Rückfall nicht.
   if (!el.textContent.trim() && vm.text) el.title = vm.text;
-  return describeElement(el, `${i18nKey}.actions.${vm.agentAction}.help`);
+  return describeElement(el, `${i18nKey}.actions.${vm.apiAction}.help`);
 }
 
 /** Workspace area: shows the modules of the active phase as tabs and handles switching, activation and the empty state. */
@@ -150,14 +150,14 @@ export class Workspace {
   setInstances(svc) { this._instanceService = svc; }
 
   /**
-   * Den Stapelweg der Agentenfläche für Module verdrahten
+   * Den Stapelweg der API für Module verdrahten
    * (`ctx.instances.interact`). Vor dem Setzen meldet `interact` `surface_failed`.
    * @param {(stack: object[], caller: { instanceId: string|null, moduleId: string, quiet?: boolean, onBackgroundChange?: (ids: string[]) => void }) => Promise<object>} fn
    */
   setModuleInteract(fn) { this._moduleInteract = fn; }
 
   /**
-   * Wire the background-change toast of the agent surface, for changes the
+   * Wire the background-change toast of the api surface, for changes the
    * example loader collected but could not name (`ctx[EXAMPLE_CHANNEL]`).
    * @param {(instanceIds: string[]) => void} fn
    */
@@ -165,7 +165,7 @@ export class Workspace {
 
   /**
    * Einen Stapel für einen Kerndienst (etwa die ZEG-Synchronisation) über die
-   * Agentenfläche schicken. Ohne Aufrufer-Instanz: `module.add` eines
+   * API schicken. Ohne Aufrufer-Instanz: `module.add` eines
    * Arbeitsblatts geht damit nur in die Datenphase.
    * @param {object[]} stack die Aktionen
    * @param {string} source Name des Kerndiensts, als `moduleId` des Aufrufers
@@ -199,7 +199,7 @@ export class Workspace {
    */
   async _interactAs(stack, caller) {
     if (!this._moduleInteract) {
-      return { ok: false, error: 'surface_failed', message: 'Agent surface not ready' };
+      return { ok: false, error: 'surface_failed', message: 'API-Client surface not ready' };
     }
     return this._moduleInteract(stack, caller);
   }
@@ -358,7 +358,7 @@ export class Workspace {
 
     if (actions.length > 0) {
       const tf = this._i18n.tf(inst.i18nKey);
-      // Derselbe Schlüssel, den der Agent über `module.describe` liest. NICHT
+      // Derselbe Schlüssel, den der API-Client über `module.describe` liest. NICHT
       // `tf`: das fällt bei fehlendem Schlüssel auf den Schlüssel selbst
       // zurück, ein Tooltip hieße dann wörtlich „actions.foo.help".
       const helpFor = (name) => {
@@ -504,7 +504,7 @@ export class Workspace {
     btn.className = `workspace__action workspace__action--${vm.variant}`;
     const textEl = h('span', { class: 'workspace__action-text' }, vm.dynamicText ? '' : vm.text);
     btn.append(icon(vm.iconId, { size: 'sm' }), textEl);
-    // Erst beschreiben, dann der Rückfall: der Hilfesatz der Agentenaktion
+    // Erst beschreiben, dann der Rückfall: der Hilfesatz der API-Aktion
     // gewinnt über `description` (er beschreibt die Aktion, statt die
     // Beschriftung zu wiederholen) — aber nur, wenn er auch wirklich ankam.
     const applied = describeAction(btn, vm, inst.i18nKey);
@@ -810,7 +810,7 @@ export class Workspace {
    * die Navigation ausgelöst hat, kann das Ende des Einhängens daher NICHT
    * über seinen eigenen Aufrufstapel abwarten — `await router.navigate(…)`
    * kommt zurück, während `_moduleRegistry.instantiate()` noch läuft. Genau
-   * das hat die Agentenfläche getroffen: ein `instance.call` direkt nach
+   * das hat die API getroffen: ein `instance.call` direkt nach
    * `module.add` meldete `unknown_instance`, obwohl die Instanz existierte
    * und ihre Hülle schon im DOM stand.
    *
@@ -970,9 +970,9 @@ export class Workspace {
    *
    * ACHTUNG — SYNCHRONER GRIFF, OHNE WARTEN. Sie dient Diagnose und Tests
    * („lebte das Viewmodel zu diesem Zeitpunkt schon?") und der Rücknahme
-   * der Agentenfläche (`agent-host.js:applyLiveState`), die vorher mit
+   * der API (`api-host.js:applyLiveState`), die vorher mit
    * `getLiveViewmodel` prüft, dass die Instanz eingehängt ist. Die
-   * Agentenfläche griff früher für Aufrufe so zu und meldete deshalb
+   * API griff früher für Aufrufe so zu und meldete deshalb
    * `unknown_instance` für eine Instanz, deren Einhängen noch lief. Wer an
    * ein Viewmodel will, nimmt `whenInstanceReady()`.
    * @param {string} instanceId
@@ -1024,7 +1024,7 @@ export class Workspace {
    * Eine Instanz entfernen — OHNE Rückfrage.
    *
    * Herausgezogen aus `_removeModule`, das jetzt nur noch bestätigt und
-   * hierher delegiert. Der Agent hat seine Einwilligung schon gegeben; ein
+   * hierher delegiert. Der API-Client hat seine Einwilligung schon gegeben; ein
    * zweiter Bestätigungsdialog pro Aktion wäre unbedienbar. Ein Pfad, zwei
    * Aufrufer — es gibt keine zweite Entfernungslogik.
    *
@@ -1099,7 +1099,7 @@ export class Workspace {
 
   /**
    * Eine entfernte Instanz mit derselben Id wiederherstellen — die
-   * Rücknahme eines gescheiterten Stapels der Agentenfläche. Der Eintrag
+   * Rücknahme eines gescheiterten Stapels der API. Der Eintrag
    * kommt an seine alte Stelle (`record`, `index`), sonst ans Ende; der
    * Zustand wird vor dem Eintrag abgelegt, damit ein Einhängen ihn findet.
    * `module:added` geht still hinaus: die Reiter stimmen wieder, die Ansicht
@@ -1129,7 +1129,7 @@ export class Workspace {
   _buildContext(instanceId, container, moduleId) {
     const i18n = this._i18n;
     const svc = this._instanceService;
-    // Lesen direkt; Schreiben nur als Stapel über die Agentenfläche, mit
+    // Lesen direkt; Schreiben nur als Stapel über die API, mit
     // gebundenem Aufrufer. Das Verdrahten kann später erfolgen als der Mount.
     const interact = (stack, { quiet = false } = {}) => this._interactAs(stack, { instanceId, moduleId, ...(quiet ? { quiet } : {}) });
     // Core-only, for the example loader (`loadExample`): the changed instances
@@ -1215,7 +1215,7 @@ export class Workspace {
   /**
    * Bestätigt die Entfernung mit dem Nutzer und delegiert dann an
    * `removeInstance`, das den bestätigungsfreien Pfad hält (auch für den
-   * Agenten, der seine Einwilligung bereits an anderer Stelle gegeben hat).
+   * API-Client, der seine Einwilligung bereits an anderer Stelle gegeben hat).
    * @param {string} instanceId
    * @param {string} moduleId
    * @returns {Promise<void>}

@@ -798,18 +798,18 @@ test('readViewmodelCommands: commands als Bezeichner, über den relativen Import
   assert.deepEqual(readViewmodelCommands(short), {});
 });
 
-test('readViewmodelCommands: agent: false am Kommando oder agentWrite: false an einem Parameter macht es agentHidden', () => {
+test('readViewmodelCommands: api: false am Kommando oder apiWrite: false an einem Parameter macht es apiHidden', () => {
   const vm = "export default createModule({ commands: {\n"
-    + "  grid: command({ params: { a: text({ agentWrite: false }), b: object({ c: number() }, { optional: true, agentWrite: false }) }, run() {} }),\n"
-    + "  open: command({ params: { a: text({ agentWrite: true }) }, run() {} }),\n"
-    + "  own: command({ agent: false, params: { a: text() }, run() {} }),\n"
-    + "  bare: command({ agent: false, run() {} }),\n"
+    + "  grid: command({ params: { a: text({ apiWrite: false }), b: object({ c: number() }, { optional: true, apiWrite: false }) }, run() {} }),\n"
+    + "  open: command({ params: { a: text({ apiWrite: true }) }, run() {} }),\n"
+    + "  own: command({ api: false, params: { a: text() }, run() {} }),\n"
+    + "  bare: command({ api: false, run() {} }),\n"
     + "} });\n";
   assert.deepEqual(readViewmodelCommands(vm), {
-    grid: { params: { a: true, b: true }, agentHidden: true },
+    grid: { params: { a: true, b: true }, apiHidden: true },
     open: { params: { a: true } },
-    own: { params: { a: true }, agentHidden: true },
-    bare: { params: {}, agentHidden: true },
+    own: { params: { a: true }, apiHidden: true },
+    bare: { params: {}, apiHidden: true },
   });
 });
 

@@ -21,8 +21,8 @@ import { renderIndexHtml } from '../build-templates/build.mjs';
 import { collectLabData, renderLabDataModule } from './lab-data.mjs';
 import { collectHelpIds, renderHelpRegistryModule } from './help-data.mjs';
 import { collectReferenceIds, renderReferencesRegistryModule } from './references-data.mjs';
-import { collectAgentData, renderAgentRegistryModule } from './agent-data.mjs';
-import { renderAgentTypes } from './agent-types.mjs';
+import { collectApiData, renderApiRegistryModule } from './api-data.mjs';
+import { renderApiTypes } from './api-types.mjs';
 import { collectModelFiles, loadModelSchema, renderModelTypes, collectStateFiles, loadStateSchema, renderStateTypes, collectFormFiles, loadFormSchemas, renderFormTypes, collectSettingsFiles, loadSettingsSchema, renderSettingsTypes, renderWidgetProps } from './model-types.mjs';
 import { loadWidgetSchemas, bindingChecks } from './widget-gates.mjs';
 import { CONVERTED_MODULES } from './converted-modules.mjs';
@@ -415,15 +415,15 @@ export async function runBuild(appDir = APP_DIR, {
   const referencesRegistry = renderReferencesRegistryModule(collectReferenceIds(appDir));
   emit(join(appDir, 'js', 'core', 'references-registry.generated.js'), referencesRegistry, check, changed);
 
-  // 1b3. agent registry (JSDoc-derived action/field schema per module)
-  const agentData = await collectAgentData(appDir, { converted: allConverted });
-  const agentRegistry = renderAgentRegistryModule(agentData);
-  emit(join(appDir, 'js', 'core', 'agent', 'agent-registry.generated.js'), agentRegistry, check, changed);
+  // 1b3. api registry (JSDoc-derived action/field schema per module)
+  const apiData = await collectApiData(appDir, { converted: allConverted });
+  const apiRegistry = renderApiRegistryModule(apiData);
+  emit(join(appDir, 'js', 'core', 'api', 'api-registry.generated.js'), apiRegistry, check, changed);
 
-  // 1b3a. Typkarte der Agentenfläche (Stapel für ctx.instances.interact, geprüft von `npm run typecheck`)
+  // 1b3a. Typkarte der API (Stapel für ctx.instances.interact, geprüft von `npm run typecheck`)
   const modelNames = {};
   for (const { id, file } of collectModelFiles(appDir)) modelNames[id] = (await loadModelSchema(file)).name;
-  emit(join(appDir, 'js', 'core', 'agent', 'agent-types.generated.js'), renderAgentTypes(agentData.modules, { modelNames }), check, changed);
+  emit(join(appDir, 'js', 'core', 'api', 'api-types.generated.js'), renderApiTypes(apiData.modules, { modelNames }), check, changed);
 
   // 1b4. Typen je Modul mit deklarativem Model (domain/model.js → domain/model.types.js)
   for (const { file } of collectModelFiles(appDir)) {
@@ -462,7 +462,7 @@ export async function runBuild(appDir = APP_DIR, {
 
   if (hasAdditionalInputs) {
     const { assertAdditionalModules } = await import('./variant-gates.mjs');
-    await assertAdditionalModules(appDir, { ids: extraModuleIds, converted: allConverted, agentData, extensionSources });
+    await assertAdditionalModules(appDir, { ids: extraModuleIds, converted: allConverted, apiData, extensionSources });
   }
 
   // 1c. glossary data (catalog + all terms inlined; no runtime fetch)

@@ -1,7 +1,7 @@
 /**
  * Regelkarte für Variablen (I-MR, X̄-R, X̄-S): die Rechnung
  * (domain/analyze.js) gegen die Altrechnung. Die Literale haben die Form von
- * `read().result` des Altmoduls (`_agentResult`) und sind mit der
+ * `read().result` des Altmoduls (`_apiResult`) und sind mit der
  * unveränderten Engine gerechnet: die sieben eigenen Beispiele, das geteilte
  * CSV-Beispiel `capability-bolzendurchmesser` (Altform: Spalte mit
  * Vorgaben), `test_data_control.csv` und beide Altprojekte (I-MR mit

@@ -91,7 +91,7 @@ export const State = defineModel({
       actions: list(object({ text: text(), done: boolean() })),
       createdAt: number(),
       updatedAt: number(),
-    }), { bulk: true, agentWrite: false }),
+    }), { bulk: true, apiWrite: false }),
   },
   view: {},
   invariants: {

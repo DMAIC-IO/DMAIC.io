@@ -12,6 +12,7 @@
 import { suite, test, assertEqual, assertDeepEqual, assertTrue, afterEach } from '../test-utils.js';
 import {
   buildSnapshotFromVersion, importFromVersion, pickTakeoverSource, deleteVersionData, findOtherVersions,
+  measureVersionBytes,
 } from '../../js/core/cross-version-import.js';
 import { VERSION } from '../../js/core/version.js';
 import { stripPatch } from '../../js/core/version-utils.js';
@@ -153,6 +154,15 @@ suite('core/cross-version-import — source and deletion', () => {
     await deleteVersionData('0.8');
     assertDeepEqual(Object.keys(localStorage).filter(k => k.startsWith('dmike_v0.8_')), []);
     assertTrue(localStorage.getItem('dmike_v0.7_projects') !== null);
+  });
+
+  test('measureVersionBytes counts the keys and values of that version only (UTF-16)', async () => {
+    localStorage.setItem('dmike_v0.8_projects', '[1]');
+    localStorage.setItem('dmike_v0.8_p_p1_x', 'abcd');
+    localStorage.setItem('dmike_v0.7_projects', 'not counted');
+    const expected = ('dmike_v0.8_projects'.length + 3 + 'dmike_v0.8_p_p1_x'.length + 4) * 2;
+    assertEqual(await measureVersionBytes('0.8'), expected);
+    localStorage.removeItem('dmike_v0.7_projects');
   });
 
   test('legacy delete keeps versioned keys and the nightly flag', async () => {

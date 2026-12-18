@@ -63,7 +63,7 @@ export function computeAnalysis(data, opts, engine = { validate, analyze }) {
  * Die Analyse aus Model und Arbeitsblatt. Die Spalten kommen über
  * `readColumn` (Zeilenzuordnung); ohne Prüferspalte rechnet die Engine Typ 3.
  * @param {import('../domain/model.types.js').StateModel} m
- * @param {import('../../../core/source-reader.js').Source} src Leser der Agentenfläche
+ * @param {import('../../../core/source-reader.js').Source} src Leser der API
  * @param {{ validate: Function, analyze: Function }} [engine] austauschbar für Tests
  * @returns {any} null, `{ invalid }`, `{ error }` oder das Ergebnis der Engine
  */

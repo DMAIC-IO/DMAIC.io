@@ -15,7 +15,7 @@ import {
   getChartType, evaluateNelsonRules, secondaryChartRules, computeCapability, capabilitySigma,
   DEFAULT_ENABLED_RULES,
 } from '../../../engines/control-chart-engine.js';
-import { finiteOrNull, zipPoints } from '../../../core/agent/agent-results.js';
+import { finiteOrNull, zipPoints } from '../../../core/api/api-results.js';
 import { annotationsOf, sameColumn } from './annotations.js';
 
 export { sameColumn };

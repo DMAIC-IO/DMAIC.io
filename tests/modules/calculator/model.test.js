@@ -2,13 +2,13 @@
  * Tests for modules/calculator/domain/model.js — Schema und Vorgaben,
  * gespeicherter Stand '1.0', jedes Kommando samt Ablehnung, `switchMode` ohne
  * Änderung beim aktiven Bereich, nicht endliche Ergebnisse (angezeigt, als
- * `null` gemerkt), `hasContent`, Lesefläche und Agentenkatalog. Dazu die
+ * `null` gemerkt), `hasContent`, Lesefläche und API-Katalog. Dazu die
  * Fälle der alten Model-Suite (Eingabe, Speicher, Datensätze).
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { State } from '../../../js/modules/calculator/domain/model.js';
 import { setModelName } from '../../../js/core/model.js';
-import { schemaAgentEntry, readSchemaModel } from '../../../js/core/agent/agent-schema.js';
+import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
 
 setModelName(State, 'calculator');
@@ -59,8 +59,8 @@ suite('calculator Model — Schema und Vorgaben', () => {
     assertEqual(json(fresh().toJSON()), json(EMPTY));
   });
   test('Ausdruck und letztes Ergebnis schreibt nur ein Kommando', () => {
-    assertEqual(State.schema.fields.expression.agentWrite, false);
-    assertEqual(State.schema.fields.lastResult.agentWrite, false);
+    assertEqual(State.schema.fields.expression.apiWrite, false);
+    assertEqual(State.schema.fields.lastResult.apiWrite, false);
   });
   test('gespeicherter Stand 1.0 lädt streng, Rundweg verlustfrei', () => {
     const j = { ...EMPTY, mode: 'stats', expression: '4+', lastResult: 8, memory: 42, angleMode: 'RAD', dataset: [1, 2, 3], ssDataset: [4, 5], lsl: 2, usl: 10 };
@@ -295,7 +295,7 @@ suite('calculator Model — Inhalt, Lesefläche, Katalog', () => {
   });
   test('read() liefert die acht Inhaltsfelder, Grenzen als Zahl oder null', () => {
     const m = load({ ...EMPTY, lsl: 1.5, dataset: [2] });
-    const r = readSchemaModel(schemaAgentEntry(State), m, undefined, evaluateDerived(m, /** @type {any} */ (undefined)));
+    const r = readSchemaModel(schemaApiEntry(State), m, undefined, evaluateDerived(m, /** @type {any} */ (undefined)));
     assertDeepEqual(Object.keys(r).sort(), ['angleMode', 'dataset', 'expression', 'lastResult', 'lsl', 'memory', 'ssDataset', 'usl']);
     assertEqual(r.lsl, 1.5);
     assertEqual(r.usl, null);

@@ -10,7 +10,7 @@ import { CATEGORIES, TIMEZONES } from '../../../js/modules/unit-converter/domain
 import { setModelName } from '../../../js/core/model.js';
 import { todayISO } from '../../../js/core/local-date.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
-import { schemaAgentEntry, readSchemaModel } from '../../../js/core/agent/agent-schema.js';
+import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema.js';
 
 setModelName(State, 'unit-converter');
 
@@ -25,7 +25,7 @@ const repaired = (j) => {
   return { m, fields };
 };
 /** Lesefläche ohne Mount. @param {object} m */
-const read = (m) => readSchemaModel(schemaAgentEntry(State), m, undefined, evaluateDerived(m, /** @type {any} */ (undefined)));
+const read = (m) => readSchemaModel(schemaApiEntry(State), m, undefined, evaluateDerived(m, /** @type {any} */ (undefined)));
 
 /**
  * `new Date()` ohne Argument liefert `iso`, solange `fn` läuft.

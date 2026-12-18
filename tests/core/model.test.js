@@ -1316,10 +1316,10 @@ suite('image — Feldart mit Merkmalen', () => {
   });
   test('Merkmale: gesetzt, mit nullable erhalten, überschreibbar', () => {
     assertEqual(image().omitOnRead, true);
-    assertEqual(image().agentWrite, false);
+    assertEqual(image().apiWrite, false);
     assertEqual(image({ nullable: true }).omitOnRead, true);
-    assertEqual(image({ nullable: true }).agentWrite, false);
-    assertEqual(image({ agentWrite: true }).agentWrite, true);
+    assertEqual(image({ nullable: true }).apiWrite, false);
+    assertEqual(image({ apiWrite: true }).apiWrite, true);
   });
 });
 

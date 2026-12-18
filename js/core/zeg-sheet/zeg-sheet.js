@@ -6,7 +6,7 @@
  * sheet is found by its column metas (`managedBy: 'zeg'`), never by name.
  *
  * Reads go through the worksheet facade (`readWorksheet`). Writes go only
- * through the agent surface as a kernel service
+ * through the api surface as a kernel service
  * (`workspace.interactAsKernel`, stack from `planZegStack`): the worksheet's
  * model commands run without mounting it, so a pencil edit never switches
  * the view into the data phase (F1.14d).
@@ -129,7 +129,7 @@ function readSheet(stateManager, { instanceId, sheetId }) {
 }
 
 /**
- * Rewrite the ZEG sheet `ref` from the history over the agent surface. A
+ * Rewrite the ZEG sheet `ref` from the history over the api surface. A
  * sheet that already shows the history (`planZegStack` plans nothing) is not
  * written: no stack, no save, no events.
  * @param {ZegCtx} ctx
@@ -154,7 +154,7 @@ async function rewriteSheet(ctx, ref) {
 
 /**
  * Rebuild the managed columns of the ZEG sheet from the history, over the
- * agent surface (`interactAsKernel`). The worksheet need not be mounted, and
+ * api surface (`interactAsKernel`). The worksheet need not be mounted, and
  * the view stays where it is.
  * @param {ZegCtx} ctx
  * @param {{instanceId: string, sheetId: string}|null} [ref] the sheet; located if omitted
@@ -169,7 +169,7 @@ export function writeHistoryToSheet(ctx, ref = null) {
 }
 
 /**
- * Create the ZEG worksheet in the `data` phase over the agent surface:
+ * Create the ZEG worksheet in the `data` phase over the api surface:
  * `module.add`, `renameSheet` (unique name), `writeColumns` into the empty
  * start columns, surplus rows removed, column metas last. The instance tab
  * gets the sheet name as its custom name.
@@ -207,7 +207,7 @@ async function createZegSheet(ctx) {
 /**
  * Find the ZEG sheet or create it as a worksheet in the `data` phase, then
  * (re)write it from the history (adds missing phase columns). Writes over
- * the agent surface only.
+ * the api surface only.
  * @param {ZegCtx} ctx
  * @returns {Promise<{instanceId: string, sheetId: string}>}
  * @throws {Error} in a read-only project without ZEG sheet

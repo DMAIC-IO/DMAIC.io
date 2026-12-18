@@ -1,7 +1,7 @@
 /**
  * Activity-Flowchart: Texte in resources/i18n/ui.<lang>.json — ein Text je
  * Invariante, die Oberflächentexte der Ansicht, ohne die toten Schlüssel und
- * die Agententexte der Altform.
+ * die API-Texte der Altform.
  */
 import { suite, test, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { State } from '../../../js/modules/activity-flowchart/domain/model.js';
@@ -44,7 +44,7 @@ suite('activity-flowchart Texte in ui.<lang>.json', () => {
     }
   });
 
-  test('ohne die toten Schlüssel der Altform und ohne die Agententexte', async () => {
+  test('ohne die toten Schlüssel der Altform und ohne die API-Texte', async () => {
     for (const lang of LANGS) {
       const t = await ui(lang);
       for (const k of ['exportImageComingSoon', 'end', 'actions', 'fields', 'types']) assertTrue(!Object.hasOwn(t, k), `${lang} ${k}`);

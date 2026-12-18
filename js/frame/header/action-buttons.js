@@ -4,7 +4,7 @@
  * (#export-btn / #import-btn / #import-file-input, single vs multi-project,
  * migration sessionStorage flag, Ctrl+S export). `downloadJSON` and
  * `exportAllProjects` now live in `core/export-all.js` (a second consumer —
- * the agent consent gate — needed them too).
+ * the API consent gate — needed them too).
  * Moved verbatim from app.js (no behavior change).
  */
 import { stripPatch }      from '../../core/version-utils.js';

@@ -164,7 +164,7 @@ export class State extends defineModel({
     /**
      * Gage R&R aus den drei Spalten und den Parametern; null, solange
      * Teile- oder Messwertspalte fehlen oder keine brauchbare Zeile da ist.
-     * @param {import('../../../core/source-reader.js').Source} src Leser der Agentenfläche
+     * @param {import('../../../core/source-reader.js').Source} src Leser der API
      * @this {import('./model.types.js').StateModel}
      * @returns {Result|null}
      */

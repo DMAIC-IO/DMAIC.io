@@ -2,7 +2,7 @@
  * D.Mike — Korrelation: Viewmodel.
  *
  * Eingaben, Prüfungen und Ableitungen liegen im Model (domain/); die
- * Agentenfläche entsteht aus dessen Schema. Spalten, Methode und Filter binden
+ * API entsteht aus dessen Schema. Spalten, Methode und Filter binden
  * mit `x-field` bzw. `x-set`. Hier bleiben die Anzeige in der App-Sprache
  * (Karten, Kennzahlen, Matrix, Diagrammkonfiguration), der Handler des
  * Konfidenzfelds (Prozenttext → Anteil, das bildet `x-field` nicht ab) und die
@@ -23,7 +23,7 @@ import { pairView, matrixView, methodNames, scatterConfig, confPercent } from '.
 
 /**
  * Filter der wählbaren Spalten, gelesen aus dem Schema von `colRefs` (eine
- * Quelle für Wähler, Agent und Leerzustand; das Schema bleibt ein Literal).
+ * Quelle für Wähler, API-Client und Leerzustand; das Schema bleibt ein Literal).
  */
 const PICKABLE = (() => {
   const c = /** @type {{ types: readonly string[], minCount: number }} */ (State.schema.fields.colRefs.item);

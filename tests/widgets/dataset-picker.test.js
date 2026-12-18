@@ -327,7 +327,7 @@ suite('Widget dataset-picker — Erweiterung aus dem Schema', () => {
     host.remove();
   });
 
-  test('Agentenänderung nur an errorBars erscheint im Wähler', async () => {
+  test('API-Änderung nur an errorBars erscheint im Wähler', async () => {
     const { host, model } = await mountPicker(Ext, { texts: EXT_TEXTS });
     model().datasets = [{ valueRef: null, groupRef: null, errorBars: { mode: 'constant', constant: { yPlus: 3 } } }];
     await flush();

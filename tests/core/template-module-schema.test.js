@@ -126,13 +126,13 @@ suite('createModule mit Schema-Model', () => {
     assertDeepEqual(await runUiCommand(data()._ui, 'label', { upper: true }), { ok: true, result: 'ABC' });
   });
 
-  test('moduleId und agentEntry', async () => {
+  test('moduleId und apiEntry', async () => {
     const { mod, data } = await mount();
     assertEqual(data().moduleId, ID);
-    assertEqual(mod.agentEntry.schema, true);
-    assertEqual(mod.agentEntry.actions.moveItem.target, 'model');
-    assertEqual(mod.agentEntry.actions.label.target, 'viewmodel');
-    assertDeepEqual(mod.agentEntry.viewFields, ['mode']);
+    assertEqual(mod.apiEntry.schema, true);
+    assertEqual(mod.apiEntry.actions.moveItem.target, 'model');
+    assertEqual(mod.apiEntry.actions.label.target, 'viewmodel');
+    assertDeepEqual(mod.apiEntry.viewFields, ['mode']);
   });
 
   test('ungültiger gespeicherter Inhalt wird repariert', async () => {
@@ -448,8 +448,8 @@ suite('createModule: a stack from beforeLoadExample reports in the success messa
     const [message, kind, iconName, options] = log.notes[0];
     assertEqual(kind, 'success');
     assertEqual(iconName, null);
-    assertEqual(message, 'moduleHelp.exampleLoadedChanged{"title":"Lieferdienst","changed":"agent.backgroundChange.oneUnnamed{\\"module\\":\\"modules.voc-ctx-tree.name\\"}"}');
-    assertEqual(options.action.label, 'agent.backgroundChange.show');
+    assertEqual(message, 'moduleHelp.exampleLoadedChanged{"title":"Lieferdienst","changed":"api.backgroundChange.oneUnnamed{\\"module\\":\\"modules.voc-ctx-tree.name\\"}"}');
+    assertEqual(options.action.label, 'api.backgroundChange.show');
     options.action.onClick();
     assertDeepEqual(calls[1].stack, [{ op: 'instance.open', instance: 'tree-1' }]);
   });
@@ -459,12 +459,12 @@ suite('createModule: a stack from beforeLoadExample reports in the success messa
     const one = stackHookModule(async (d, s) => { await s.interact([]); return { title: 'a' }; },
       { changed: ['tree-1'], records: [named] });
     await one.mod.loadExample({ meta: { id: 'ex' }, data: {} });
-    assertTrue(one.log.notes[0][0].includes('agent.backgroundChange.one{'), one.log.notes[0][0]);
+    assertTrue(one.log.notes[0][0].includes('api.backgroundChange.one{'), one.log.notes[0][0]);
     assertTrue(one.log.notes[0][0].includes('Kunde'), one.log.notes[0][0]);
     const two = stackHookModule(async (d, s) => { await s.interact([]); return { title: 'a' }; },
       { changed: ['tree-1', 'tree-2'], records: [tree, { ...tree, instanceId: 'tree-2' }] });
     await two.mod.loadExample({ meta: { id: 'ex' }, data: {} });
-    assertTrue(two.log.notes[0][0].includes('agent.backgroundChange.many{\\"n\\":2}'), two.log.notes[0][0]);
+    assertTrue(two.log.notes[0][0].includes('api.backgroundChange.many{\\"n\\":2}'), two.log.notes[0][0]);
   });
 
   test('without a background change the message stays the plain one', async () => {

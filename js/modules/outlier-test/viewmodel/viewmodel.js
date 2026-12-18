@@ -5,7 +5,7 @@
  * (`ctx.source`) die Verfahren; der Presenter (`present.js`) macht daraus
  * Übersicht, Diagrammwahl, Karten und Tabelle. Der Getter `ivp` ist die
  * Konfiguration des Diagramm-Widgets. Die Ableitung `result` (Model) liefert
- * dem Agenten dieselben Zahlen.
+ * dem API-Client dieselben Zahlen.
  */
 import { createModule } from '../../../core/template-module.js';
 import { sourceColumns, columnName } from '../../../core/source-columns.js';

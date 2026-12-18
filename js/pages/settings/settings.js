@@ -14,7 +14,7 @@ import {
   shortcutRegistry, normalizeCombo, formatCombo,
 } from '../../core/shortcut-registry.js';
 import { CYCLES } from '../../core/cycles/cycles.js';
-import { agentSettingsData } from './settings-agent.js';
+import { apiSettingsData } from './settings-api.js';
 import { storageSettingsData } from './settings-storage.js';
 // The first entry of each list is the model's fallback for a missing or unknown value.
 import { METHODS as FMEA_METHODS, FMEA_TYPES } from '../../modules/fmea/domain/rating.js';
@@ -301,8 +301,8 @@ export default createPage({
         stateManager.set('settings.exportReminderMinutes', v);
       },
 
-      // ── KI-Agenten (Einwilligung sichtbar und widerrufbar) ──
-      ...agentSettingsData({
+      // ── API (Einwilligung sichtbar und widerrufbar) ──
+      ...apiSettingsData({
         stateManager, i18n, eventBus,
         notify: (msg, kind) => context.notify?.(msg, kind),
       }),
@@ -498,7 +498,7 @@ export default createPage({
 
       // ── lifecycle ─────────────────────────────────────────
       init() {
-        this.agentInit();
+        this.apiInit();
         this.alpha = linkedAlpha(this.confidence);
         this.beta = linkedBeta(this.power);
         if (!this.showAlgoLinks) document.body.classList.add('hide-algo-lab-links');
@@ -541,7 +541,7 @@ export default createPage({
       },
 
       destroy() {
-        this.agentDestroy();
+        this.apiDestroy();
         this._stopCapture();
         eventBus.off('shortcuts:changed', this._unsubShortcuts);
         eventBus.off('page:closed', this._onPageClosed);

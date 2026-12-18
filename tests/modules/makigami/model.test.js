@@ -2,14 +2,14 @@
  * Makigami: Model (domain/model.js) — Schema und Vorgaben, Invarianten
  * (streng, mit Reparatur, beim Schreiben), jedes Kommando samt Ablehnung,
  * Rückfragen, letzter Eintrag, Umsortieren mit Endindex, Ableitungen und
- * Agentenkatalog.
+ * API-Katalog.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { State, MUDA_LABEL_KEYS } from '../../../js/modules/makigami/domain/model.js';
 import { createDefaultMudaCategories, createDefaultTimeUnits } from '../../../js/modules/makigami/domain/defaults.js';
 import { setModelName, confirmOf, defaultOf } from '../../../js/core/model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
-import { schemaAgentEntry, readSchemaModel } from '../../../js/core/agent/agent-schema.js';
+import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema.js';
 
 setModelName(State, 'makigami');
 
@@ -360,8 +360,8 @@ suite('makigami Model — Klappen (nur Oberfläche)', () => {
   });
 });
 
-suite('makigami Model — Ableitungen und Agentenkatalog', () => {
-  const entry = schemaAgentEntry(State);
+suite('makigami Model — Ableitungen und API-Katalog', () => {
+  const entry = schemaApiEntry(State);
   /** @param {object} m @param {object} [options] */
   const read = (m, options) => readSchemaModel(entry, m, options, evaluateDerived(m, /** @type {any} */ (undefined)));
 

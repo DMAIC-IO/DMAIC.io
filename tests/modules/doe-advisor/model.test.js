@@ -3,7 +3,7 @@
  * Wertemengen gleich wizard.js, gespeicherter Stand '1.1', die Invariante
  * `wizardConsistent` (streng, Reparatur, Schreiben), die drei Kommandos samt
  * Ablehnungen und Rückgaben, `restart` ohne Schreiben, `hasContent`, die
- * Ableitungen in de/en, Lesefläche und Agentenkatalog.
+ * Ableitungen in de/en, Lesefläche und API-Katalog.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { State, STEP_IDS, CURRENT_STEPS, ALL_OPTIONS, TABS } from '../../../js/modules/doe-advisor/domain/model.js';
@@ -11,7 +11,7 @@ import * as W from '../../../js/modules/doe-advisor/domain/wizard.js';
 import { setModelName } from '../../../js/core/model.js';
 import { loadModel } from '../../../js/core/initial-model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
-import { schemaAgentEntry, readSchemaModel } from '../../../js/core/agent/agent-schema.js';
+import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema.js';
 
 setModelName(State, 'doe-advisor');
 
@@ -59,7 +59,7 @@ suite('doe-advisor Model — Schema und Vorgaben', () => {
     assertDeepEqual(Object.keys(State.schema.commands), ['answer', 'back', 'restart']);
     assertDeepEqual(Object.keys(State.schema.invariants), ['wizardConsistent']);
     assertDeepEqual(Object.keys(State.schema.derived), ['currentOptions', 'recommendation']);
-    for (const f of ['currentStep', 'answers', 'history']) assertEqual(State.schema.fields[f].agentWrite, false, f);
+    for (const f of ['currentStep', 'answers', 'history']) assertEqual(State.schema.fields[f].apiWrite, false, f);
   });
   test('Wertemengen gleich wizard.js', () => {
     assertDeepEqual(STEP_IDS, [...W.STEP_IDS]);
@@ -237,7 +237,7 @@ suite('doe-advisor Model — Ableitungen', () => {
 });
 
 suite('doe-advisor Model — Lesefläche und Katalog', () => {
-  const entryOf = schemaAgentEntry(State);
+  const entryOf = schemaApiEntry(State);
   test('read(): drei Felder und zwei Ableitungen, ohne Reiter', () => {
     const m = State.fromJSON(plain(STORED));
     const out = readSchemaModel(entryOf, m, undefined, evaluateDerived(m, /** @type {any} */ (undefined), undefined, T));

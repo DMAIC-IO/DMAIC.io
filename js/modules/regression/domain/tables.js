@@ -4,7 +4,7 @@
  * Table descriptors with raw values, for the table menu and for linked tables,
  * and the rows of the coefficient table that the view formats.
  */
-import { finiteOrNull } from '../../../core/agent/agent-results.js';
+import { finiteOrNull } from '../../../core/api/api-results.js';
 import { analyze, anovaOf } from './analyze.js';
 
 /**

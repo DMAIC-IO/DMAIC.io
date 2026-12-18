@@ -164,7 +164,7 @@ function compute(values, dataType, trials) {
 }
 
 /**
- * Das Ergebnis für den Agenten in der Form der Altfläche: das Rohergebnis
+ * Das Ergebnis für den API-Client in der Form der Altfläche: das Rohergebnis
  * samt `_dataType`, ohne Funktionen (`cdf`/`pdf`/`pmf`), nicht endliche Zahlen
  * als `null` — wie nach dem JSON-Weg der alten Lesefläche.
  * @param {Analysis|null} analysis

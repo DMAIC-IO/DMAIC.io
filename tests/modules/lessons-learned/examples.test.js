@@ -9,7 +9,7 @@
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { setModelName } from '../../../js/core/model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
-import { schemaAgentEntry, readSchemaModel } from '../../../js/core/agent/agent-schema.js';
+import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema.js';
 import { State } from '../../../js/modules/lessons-learned/domain/model.js';
 import { fromExample } from '../../../js/modules/lessons-learned/io/example.js';
 
@@ -67,7 +67,7 @@ const plain = (v) => JSON.parse(JSON.stringify(v));
 const T = (/** @type {string} */ k) => k;
 
 /** Lesefläche wie im eingehängten Modul. @param {object} m @param {object} [options] */
-const read = (m, options) => readSchemaModel(schemaAgentEntry(State), m, options, evaluateDerived(m, /** @type {any} */ (undefined), undefined, T));
+const read = (m, options) => readSchemaModel(schemaApiEntry(State), m, options, evaluateDerived(m, /** @type {any} */ (undefined), undefined, T));
 
 /** Lädt über `fromExample` streng und mit Reparatur. @param {object} raw */
 function load(raw) {

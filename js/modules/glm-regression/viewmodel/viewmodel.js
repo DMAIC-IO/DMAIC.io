@@ -2,7 +2,7 @@
  * D.Mike — GLM-Regression: Viewmodel.
  *
  * Eingaben, Prüfungen und Ableitungen liegen im Model (domain/); die
- * Agentenfläche entsteht aus dessen Schema. X, Y, Versuchszahl und Schwelle
+ * API entsteht aus dessen Schema. X, Y, Versuchszahl und Schwelle
  * binden mit `x-field`, Verfahren und Reiter mit `x-set`. Hier bleiben die
  * Anzeige in der App-Sprache (Zusammenfassung, Kennzahlen, Tabellen,
  * Diagrammkonfiguration), die Handler der Prozentfelder (Prozenttext →
@@ -22,7 +22,7 @@ import { requireEnum } from '../../../core/validate.js';
 import { uid } from '../../../core/uid.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
-import { finiteOrNull as num } from '../../../core/agent/agent-results.js';
+import { finiteOrNull as num } from '../../../core/api/api-results.js';
 import { analyze, predictFor, equationOf, warningsOf, warningText } from '../domain/analyze.js';
 import { refKey } from '../domain/columns.js';
 import { buildRecord } from '../domain/record.js';
@@ -164,7 +164,7 @@ export default createModule({
               const y = keyOf(this.model.yRef);
               const tr = keyOf(this.model.trialsRef);
               if (xChanged && !yChanged && y && xs.includes(y)) out.yRef = null;
-              // Auch eine allein gesetzte Versuchszahl (Agent) auf Y oder unter
+              // Auch eine allein gesetzte Versuchszahl (API-Client) auf Y oder unter
               // den X: der Wähler bietet sie nicht an, die Rechnung nähme sie
               // sonst als Gewichte.
               if ((!trialsChanged || trialsAlone) && tr && (xs.includes(tr) || (tr === y && !('yRef' in out)))) out.trialsRef = null;
@@ -279,7 +279,7 @@ export default createModule({
       /** Grund ohne Ergebnis als Text; leer ohne Grund. */
       get errorText() {
         const e = /** @type {any} */ (this.error);
-        // Its message carries the text of the engine, for agents.
+        // Its message carries the text of the engine, for API clients.
         if (e?.reason === 'errorFit') return this.t('errorFit');
         return e && typeof e.message === 'string' ? e.message : '';
       },

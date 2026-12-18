@@ -9,7 +9,7 @@
  * Ergebnis und Punkte liefern die Ableitungen aus Model und Arbeitsblatt; die
  * Engine läuft je wirksamer Änderung einmal (Merker in `analyze.js`).
  *
- * Anmerkungen und eingefrorene Grenzen schreibt der Agent nur über Kommandos:
+ * Anmerkungen und eingefrorene Grenzen schreibt der API-Client nur über Kommandos:
  * das Setzen einer Anmerkung prüft den Punkt, das Einfrieren braucht die
  * gerechneten Grenzen, beides sieht nur die Ansicht über das Arbeitsblatt.
  * Kartentypen, Regeln und Untergruppenbereiche entsprechen der Engine
@@ -109,14 +109,14 @@ export const State = defineModel({
     usl: number({ nullable: true }),
     lsl: number({ nullable: true }),
     enabledRules: list(oneOf([1, 2, 3, 4, 5, 6, 7, 8]), { unique: true, sorted: true, default: [1] }),
-    annotations: map(text(), object({ comment: text(), excluded: boolean(), date: text(), user: text() }), { agentWrite: false }),
-    subgroupAnnotations: map(number({ integer: true, min: 2 }), map(text(), object({ comment: text(), excluded: boolean(), date: text(), user: text() })), { agentWrite: false }),
-    annotationColumn: columnRef({ nullable: true, agentWrite: false }),
+    annotations: map(text(), object({ comment: text(), excluded: boolean(), date: text(), user: text() }), { apiWrite: false }),
+    subgroupAnnotations: map(number({ integer: true, min: 2 }), map(text(), object({ comment: text(), excluded: boolean(), date: text(), user: text() })), { apiWrite: false }),
+    annotationColumn: columnRef({ nullable: true, apiWrite: false }),
     columnAnnotations: list(object({
       columnRef: columnRef({ nullable: false }),
       annotations: map(text(), object({ comment: text(), excluded: boolean(), date: text(), user: text() })),
       subgroupAnnotations: map(number({ integer: true, min: 2 }), map(text(), object({ comment: text(), excluded: boolean(), date: text(), user: text() }))),
-    }), { agentWrite: false }),
+    }), { apiWrite: false }),
     frozenLimits: object({
       chartTypeId: oneOf(['i-mr', 'xbar-r', 'xbar-s']),
       subgroupSize: number({ integer: true, min: 1 }),
@@ -135,7 +135,7 @@ export const State = defineModel({
         sigma: number({ nullable: true }),
       }),
       excludedIndices: list(number({ integer: true, min: 0 })),
-    }, { nullable: true, agentWrite: false }),
+    }, { nullable: true, apiWrite: false }),
   },
   view: {
     exampleWorksheetId: text({ nullable: true }),

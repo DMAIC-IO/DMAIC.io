@@ -124,7 +124,7 @@ export default createModule({
       ruleOn(rule) { return this.model.enabledRules.includes(rule.id); },
       /** Klappt die Regelliste; kein Zustand der Rechnung. */
       toggleNelson() { this.state.nelsonCollapsed = !this.state.nelsonCollapsed; },
-      /** Kästchen einer Regel; der Agent nutzt das Kommando toggleRule. */
+      /** Kästchen einer Regel; der API-Client nutzt das Kommando toggleRule. */
       ruleChanged(rule, event) { this.model.toggleRule({ ruleId: rule.id, on: event.target.checked }); },
     };
   },

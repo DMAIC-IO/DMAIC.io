@@ -120,7 +120,7 @@ export function toolbarView(ctx) {
     },
 
     /**
-     * Vor einem Agentenstapel (agent-host `settle`): eine offene
+     * Vor einem API-Stapel (api-host `settle`): eine offene
      * Zellbearbeitung als eigenen Schritt übernehmen, wie Enter, und die
      * Ansicht melden — sonst verwürfe der Stapel die Eingabe (Zeilen
      * verschoben) oder sie überschriebe danach seinen Wert.

@@ -3,7 +3,7 @@
  *
  * Rümpfe der Viewmodel-Kommandos `switchSheet` und `gridView`: sie schreiben
  * nur Ansichtsfelder (`activeSheetId`, `gridView`), keinen Inhalt — darum
- * ohne Umkehrung und ohne Verlaufsschritt. Ein Agent erreicht sie nicht
+ * ohne Umkehrung und ohne Verlaufsschritt. Ein API-Client erreicht sie nicht
  * (Viewmodel-Kommandos), er nennt sein Blatt in jedem Kommando selbst.
  *
  * Rein: kein DOM, kein i18n.

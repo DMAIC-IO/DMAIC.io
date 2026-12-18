@@ -19,7 +19,7 @@
     "icons:vendor": "node tools/vendor-icons.mjs",
     "icons": "node tools/build-icons.mjs",
     "icons:check": "node tools/build-icons.mjs --check",
-    "agent:report": "node tools/build/agent-report.mjs"
+    "api:report": "node tools/build/api-report.mjs"
   },
   "dependencies": {
     "@alpinejs/csp": "^3.14.0",

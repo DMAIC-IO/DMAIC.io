@@ -1,7 +1,7 @@
 /**
  * Taschenrechner: das Viewmodel im Browser (viewmodel/viewmodel.js) mit dem
  * echten Modul und der echten Vorlage. Prüft: Leerzustand und Hilfe-Anker,
- * Tasten → Anzeige, Agent (Kommando am Model) → Anzeige, Rückgängig →
+ * Tasten → Anzeige, API-Client (Kommando am Model) → Anzeige, Rückgängig →
  * Rückfall auf die Anzeige beim Einhängen, Winkeleinheit als Knopfgruppe,
  * Grenzen über das Feld (Dezimalkomma), Zahlen in der App-Sprache, die
  * Tastatur (nur sichtbare Instanz, nicht in Feldern, nicht mit Strg/Alt) und
@@ -171,7 +171,7 @@ suite('calculator Viewmodel — Leerzustand und Anker', () => {
   });
 });
 
-suite('calculator Viewmodel — Tasten, Agent, Rückgängig', () => {
+suite('calculator Viewmodel — Tasten, API-Client, Rückgängig', () => {
   test('Tasten rechnen, Zeile darüber zeigt den Ausdruck', async () => {
     const h = await mount('c1', null);
     await h.press('1', '2', '+', '3', 'calculate');
@@ -181,7 +181,7 @@ suite('calculator Viewmodel — Tasten, Agent, Rückgängig', () => {
     assertEqual(h.result(), '30');
     assertEqual(h.saved().lastResult, 30);
   });
-  test('Agent über das Model: Anzeige folgt', async () => {
+  test('API-Client über das Model: Anzeige folgt', async () => {
     const h = await mount('c1', null);
     const m = h.vm().model;
     m.switchMode({ m: 'stats' });

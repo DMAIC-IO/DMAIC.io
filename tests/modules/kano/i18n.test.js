@@ -1,7 +1,7 @@
 /**
  * Kano: Texte in resources/i18n/ui.<lang>.json — Rückfragen und Invarianten
  * des Models, Hinweis auf die Baum-Instanz, die 16 Texte, die
- * `survey-builder` kopiert, ohne die toten und die Agententexte der Altform.
+ * `survey-builder` kopiert, ohne die toten und die API-Texte der Altform.
  */
 import { suite, test, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { State } from '../../../js/modules/kano/domain/model.js';
@@ -37,7 +37,7 @@ suite('kano Texte in ui.<lang>.json', () => {
       assertTrue(nonEmpty(t.sourceHint.unknownTree), `${lang} sourceHint.unknownTree`);
     }
   });
-  test('ohne die toten Schlüssel der Altform und ohne die Agententexte', async () => {
+  test('ohne die toten Schlüssel der Altform und ohne die API-Texte', async () => {
     for (const lang of LANGS) {
       const t = await ui(lang);
       for (const k of ['respondentsTitle', 'exportCsv', 'exportXlsx', 'exportPng', 'exportSvg', 'levelChangeConfirm',

@@ -16,7 +16,7 @@ import scatterChart from '../../../widgets/scatter-chart/schema.js';
 import histogramChart from '../../../widgets/histogram-chart/schema.js';
 import pieChart from '../../../widgets/pie-chart/schema.js';
 import barChart from '../../../widgets/bar-chart/schema.js';
-import { analyze, activeResultOf, activeXOf, agentResult, predictorsOf, degreeAvailability } from './analyze.js';
+import { analyze, activeResultOf, activeXOf, apiResult, predictorsOf, degreeAvailability } from './analyze.js';
 import { experimentOptions, importArgsOf } from './design-preset.js';
 import { requireForm } from '../../../core/validate.js';
 import { parseTermId } from '../../../engines/doe-terms.js';
@@ -173,15 +173,15 @@ export class State extends defineModel({
       aliased: list(object({ term: text(), with: list(text()) })),
       saturated: list(text()),
       basis: text(),
-    }, { nullable: true, agentWrite: false }),
+    }, { nullable: true, apiWrite: false }),
     activeImportSource: object({
       experimentId: text(),
       sourceColumn: text(),
       transform: oneOf(['identity', 'mean', 'lnvar']),
-    }, { nullable: true, agentWrite: false }),
-    pendingDesignTerms: list(text(), { default: [], agentWrite: false }),
-    savedModelId: text({ nullable: true, agentWrite: false }),
-    savedModelName: text({ nullable: true, agentWrite: false }),
+    }, { nullable: true, apiWrite: false }),
+    pendingDesignTerms: list(text(), { default: [], apiWrite: false }),
+    savedModelId: text({ nullable: true, apiWrite: false }),
+    savedModelName: text({ nullable: true, apiWrite: false }),
     modelRecord: object({
       experimentId: text({ nullable: true, optional: true }),
       responseSpec: object({
@@ -220,7 +220,7 @@ export class State extends defineModel({
       dataHash: text({ nullable: true, optional: true }),
       createdAt: text({ optional: true }),
       updatedAt: text({ optional: true }),
-    }, { nullable: true, agentWrite: false, omitOnRead: true }),
+    }, { nullable: true, apiWrite: false, omitOnRead: true }),
   },
   view: {
     activeTab: oneOf(['scatter', 'residuals', 'order', 'qq', 'histogram', 'ss-pie', 'main-effects', 'interaction'], { default: 'scatter' }),
@@ -321,7 +321,7 @@ export class State extends defineModel({
      * @returns {Result|null}
      */
     result(src) {
-      return agentResult(activeResultOf(analyze(this, src), this.activeXKey), this.regType);
+      return apiResult(activeResultOf(analyze(this, src), this.activeXKey), this.regType);
     },
     /**
      * Warum es kein (volles) Ergebnis gibt, mit dem Text in der App-Sprache;

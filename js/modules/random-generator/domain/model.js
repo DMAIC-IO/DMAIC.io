@@ -10,7 +10,7 @@
 import {
   defineModel, command, list, object, number, text, oneOf, idOf, unchecked, checkValue, fieldSpec,
 } from '../../../core/model.js';
-import { finiteOrNull } from '../../../core/agent/agent-results.js';
+import { finiteOrNull } from '../../../core/api/api-results.js';
 import { uid } from '../../../core/uid.js';
 import { from0, from1_0 } from './migrations.js';
 import { PARAMS_SHAPE, ATTRIBUTIVE_KEY, isNumericDist } from './distributions.js';

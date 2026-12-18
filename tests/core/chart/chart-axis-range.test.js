@@ -3,7 +3,7 @@
  * A set side pins the axis exactly; an empty side keeps the module value or
  * the automatic range.
  */
-import { suite, test, assertEqual, assertTrue } from '../../test-utils.js';
+import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import ScatterChart from '../../../js/core/chart/types/scatter.js';
 import BoxplotChart from '../../../js/core/chart/types/boxplot.js';
 import ProbabilityPlotChart from '../../../js/core/chart/types/probability-plot.js';
@@ -33,6 +33,7 @@ function setInput(inner, key, value) {
 }
 
 const SERIES = [{ name: 'A', x: [3, 97], y: [1, 2] }];
+const NEG = [{ name: 'A', x: [60, 90], y: [-1.3, 0.6] }];
 
 suite('ChartBase axis range', () => {
   test('no axisRange keeps the nice-rounded automatic range', () => {
@@ -85,16 +86,76 @@ suite('ChartBase axis range', () => {
     chart.destroy(); host.remove();
   });
 
+  test('pinned y range gets more than two ticks', () => {
+    const { host, chart } = mount({ series: NEG, axisRange: { yMin: -1.4, yMax: 0.7 } });
+    const ticks = chart._yTick.ticks;
+    assertTrue(ticks.length >= 4, ticks.join(','));
+    assertTrue(ticks.every((t) => t >= -1.4 && t <= 0.7), ticks.join(','));
+    chart.destroy(); host.remove();
+  });
+
+  test('yStep sets the tick step', () => {
+    const { host, chart } = mount({ series: NEG, axisRange: { yMin: -1.4, yMax: 0.7, yStep: 0.5 } });
+    assertDeepEqual(chart._yTick.ticks, [-1, -0.5, 0, 0.5]);
+    assertEqual(chart._stepIgnored.y, false);
+    chart.destroy(); host.remove();
+  });
+
+  test('too small step falls back and flags', () => {
+    const { host, chart } = mount({ series: NEG, axisRange: { yMin: -1.4, yMax: 0.7, yStep: 0.001 } });
+    assertEqual(chart._stepIgnored.y, 'tooSmall');
+    assertTrue(chart._yTick.ticks.length <= 12, chart._yTick.ticks.join(','));
+    chart.destroy(); host.remove();
+  });
+
+  test('ticks near 1000 keep exact labels', () => {
+    const series = [{ name: 'A', x: [1, 2], y: [999.6, 1001] }];
+    const { host, chart } = mount({ series, axisRange: { yMin: 999.5, yMax: 1001, yStep: 0.5 } });
+    const drawn = [...chart._svg.querySelectorAll('text.tick-label')]
+      .filter((el) => el.getAttribute('text-anchor') === 'end').map((el) => el.textContent);
+    assertDeepEqual(drawn, ['999,5', '1.000,0', '1.000,5', '1.001,0']);
+    assertDeepEqual(chart._getYAxisLabels().labels, drawn);
+    chart.destroy(); host.remove();
+  });
+
+  test('step on a log axis is ignored', () => {
+    const series = [{ name: 'A', x: [1, 2, 3], y: [1, 10, 1000] }];
+    const a = mount({ series, axisFormat: { yScale: 'log10' } });
+    const b = mount({ series, axisFormat: { yScale: 'log10' }, axisRange: { yStep: 0.5 } });
+    assertDeepEqual(b.chart._yTick.ticks, a.chart._yTick.ticks);
+    a.chart.destroy(); a.host.remove(); b.chart.destroy(); b.host.remove();
+  });
+
+  test('module yTicks win over the step', () => {
+    const { host, chart } = mount({ series: NEG, yTicks: [0, 0.5], axisRange: { yStep: 0.1 } });
+    assertDeepEqual(chart._yTick.ticks, [0, 0.5]);
+    chart.destroy(); host.remove();
+  });
+
+  test('y labels measured equal labels drawn', () => {
+    const { host, chart } = mount({ series: NEG, axisRange: { yMin: -1.4, yMax: 0.7, yStep: 0.25 } });
+    const drawn = chart._yTick.ticks.map((v) => chart._axisTickLabel(v, 'y'));
+    assertDeepEqual(chart._getYAxisLabels().labels, drawn);
+    chart.destroy(); host.remove();
+  });
+
+  test('automatic y labels measured equal labels drawn', () => {
+    const { host, chart } = mount({ series: NEG });
+    const drawn = chart._yTick.ticks.map((v) => chart._axisTickLabel(v, 'y'));
+    assertDeepEqual(chart._getYAxisLabels().labels, drawn);
+    chart.destroy(); host.remove();
+  });
+
   test('axisRange is an editor key (persisted per module instance)', () => {
     assertTrue(ScatterChart.editorKeys.includes('axisRange'));
   });
 });
 
 suite('ChartBase axis range editor', () => {
-  test('numeric axes get four inputs', () => {
+  test('numeric axes get six inputs', () => {
     const { host, chart } = mount({ series: SERIES });
     const inner = openEditor(chart);
-    for (const k of ['xMin', 'xMax', 'yMin', 'yMax']) {
+    for (const k of ['xMin', 'xMax', 'xStep', 'yMin', 'yMax', 'yStep']) {
       assertTrue(!!inner.querySelector(`input[data-axis-range="${k}"]`), k);
     }
     chart.destroy(); host.remove();
@@ -138,6 +199,65 @@ suite('ChartBase axis range editor', () => {
     assertTrue(lo.classList.contains('dmike-chart-ed-input--invalid'), 'xMin invalid');
     assertTrue(hi.classList.contains('dmike-chart-ed-input--invalid'), 'xMax invalid');
     assertTrue(!inner.querySelector('input[data-axis-range="yMin"]').classList.contains('dmike-chart-ed-input--invalid'));
+    chart.destroy(); host.remove();
+  });
+
+  test('step edit writes axisRange and re-renders', () => {
+    const { host, chart } = mount({ series: NEG, axisRange: { yMin: -1.4, yMax: 0.7 } });
+    setInput(openEditor(chart), 'yStep', '0,5');
+    assertEqual(chart.config.axisRange.yStep, 0.5);
+    assertDeepEqual(chart._yTick.ticks, [-1, -0.5, 0, 0.5]);
+    chart.destroy(); host.remove();
+  });
+
+  test('step <= 0 is rejected', () => {
+    const { host, chart } = mount({ series: NEG, axisRange: { yMax: 1 } });
+    const inp = setInput(openEditor(chart), 'yStep', '0');
+    assertTrue(inp.classList.contains('dmike-chart-ed-input--invalid'), 'marked');
+    assertEqual(inp.title, 'stepInvalid');
+    assertDeepEqual(chart.config.axisRange, { yMax: 1 });
+    chart.destroy(); host.remove();
+  });
+
+  test('too small step shows the hint', () => {
+    const { host, chart } = mount({ series: NEG, axisRange: { yMin: -1.4, yMax: 0.7 } });
+    const inp = setInput(openEditor(chart), 'yStep', '0,001');
+    assertEqual(chart.config.axisRange.yStep, 0.001);
+    assertEqual(inp.title, 'stepTooSmall');
+    setInput(chart._editorInner, 'yStep', '0,5');
+    assertTrue(!inp.classList.contains('dmike-chart-ed-input--invalid'), 'hint cleared');
+    chart.destroy(); host.remove();
+  });
+
+  test('too large step shows its hint', () => {
+    const { host, chart } = mount({ series: NEG, axisRange: { yMin: -1.4, yMax: 0.7 } });
+    const inp = setInput(openEditor(chart), 'yStep', '10');
+    assertEqual(chart._stepIgnored.y, 'tooLarge');
+    assertEqual(inp.title, 'stepTooLarge');
+    assertTrue(chart._yTick.ticks.length >= 2, chart._yTick.ticks.join(','));
+    chart.destroy(); host.remove();
+  });
+
+  test('a stored too-small step shows the hint when the editor opens', () => {
+    const { host, chart } = mount({ series: NEG, axisRange: { yMin: -1.4, yMax: 0.7, yStep: 0.001 } });
+    const inp = openEditor(chart).querySelector('input[data-axis-range="yStep"]');
+    assertEqual(inp.title, 'stepTooSmall');
+    chart.destroy(); host.remove();
+  });
+
+  test('log axis has no step field', () => {
+    const series = [{ name: 'A', x: [1, 2, 3], y: [1, 10, 1000] }];
+    const { host, chart } = mount({ series, axisFormat: { yScale: 'log10' } });
+    const inner = openEditor(chart);
+    assertTrue(!inner.querySelector('input[data-axis-range="yStep"]'), 'no y step');
+    assertTrue(!!inner.querySelector('input[data-axis-range="xStep"]'), 'x step');
+    chart.destroy(); host.remove();
+  });
+
+  test('clearing the step removes the key', () => {
+    const { host, chart } = mount({ series: NEG, axisRange: { yStep: 0.5 } });
+    setInput(openEditor(chart), 'yStep', '');
+    assertEqual(chart.config.axisRange, null);
     chart.destroy(); host.remove();
   });
 

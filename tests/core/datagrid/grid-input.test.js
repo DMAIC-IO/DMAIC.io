@@ -468,7 +468,7 @@ suite('GridInput — Bedienung meldet Kommandos', () => {
     } finally { s.done(); }
   });
 
-  // Vor einem Agentenstapel legt das Modul eine offene Eingabe ab (settle →
+  // Vor einem API-Stapel legt das Modul eine offene Eingabe ab (settle →
   // flushPendingWork): sie wird ihr eigener Schritt, statt dass der Stapel sie
   // verwirft (Zeilen verschoben) oder sie danach seinen Wert überschreibt.
   test('commitEditor übernimmt eine offene Eingabe wie Enter, ohne Editor nichts', async () => {

@@ -9,7 +9,7 @@ import {
   CAT_KEYS, STATUS_KEYS, EXP_STATUS, EXP_COLS,
 } from '../../../js/modules/ishikawa/domain/constants.js';
 import { EXP_COLS as MIGRATION_EXP_COLS } from '../../../js/modules/ishikawa/domain/migrations.js';
-import { schemaAgentEntry, readSchemaModel } from '../../../js/core/agent/agent-schema.js';
+import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
 import paretoChart from '../../../js/widgets/pareto-chart/schema.js';
 
@@ -237,7 +237,7 @@ suite('ishikawa Model — Invarianten', () => {
 });
 
 suite('ishikawa Model — read()', () => {
-  const entry = schemaAgentEntry(State);
+  const entry = schemaApiEntry(State);
 
   test('snapshots[].data und images.*[].dataUrl stehen als $omitted, rows als Baumdeskriptor', () => {
     const m = State.fromJSON(saved({

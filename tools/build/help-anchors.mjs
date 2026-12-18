@@ -2,7 +2,7 @@
  * Hilfe-Anker der Oberfläche: jeder Hilfeschlüssel, den eine Vorlage, ein
  * Modul-Skript oder ein geteilter Baustein an ein Element hängt.
  *
- * EIN Sammler für zwei Verbraucher: die i18n-Tore in `agent-data.test.mjs`
+ * EIN Sammler für zwei Verbraucher: die i18n-Tore in `api-data.test.mjs`
  * (jeder Anker löst in beiden Sprachen auf, kein Strukturjargon) und die
  * Kennzahl „Hilfetexte mit Anker“ in `help-anchor-coverage.mjs`. Zwei
  * Sammler könnten auseinanderlaufen — das Tor prüfte dann andere Anker, als
@@ -60,8 +60,8 @@ export function helpKeysInPage(appDir, pageId) {
  */
 export const LITERAL_HELP_KEY = /\b(?:helpKey|addHelpKey|help)\s*:\s*'(modules\.[^']+)'/g;
 
-/** Leistenknopf mit Agentenaktion: `workspace.js:describeAction` hängt `modules.<id>.actions.<name>.help` an; `<name>` darf ein Teil-Viewmodel tragen (`draft.addQuestion`). */
-const AGENT_ACTION = /\bagentAction\s*:\s*'([\w.]+)'/g;
+/** Leistenknopf mit API-Aktion: `workspace.js:describeAction` hängt `modules.<id>.actions.<name>.help` an; `<name>` darf ein Teil-Viewmodel tragen (`draft.addQuestion`). */
+const API_ACTION = /\bapiAction\s*:\s*'([\w.]+)'/g;
 /** Dateilokale Präfix-Konstante, z. B. `const HELP = 'modules.foo.types.';`. */
 const HELP_PREFIX_CONST = /\bconst\s+(\w+)\s*=\s*'(modules\.[^']*)'/g;
 /** Zusammengesetzter Schlüssel aus Präfix-Konstante und Rest: `help: \`${HELP}Result.x\``. */
@@ -72,7 +72,7 @@ export const SHARED_ANCHOR_SOURCES = ['js/core/stats-panel.js'];
 
 /**
  * Alle Hilfeschlüssel, die die Skripte eines Moduls statisch preisgeben:
- * die Literale (`LITERAL_HELP_KEY`), Leistenknöpfe mit `agentAction` (als
+ * die Literale (`LITERAL_HELP_KEY`), Leistenknöpfe mit `apiAction` (als
  * `modules.<id>.actions.<name>.help`) und zusammengesetzte Schlüssel
  * `help: \`${HELP}…\``, sofern `HELP` eine dateilokale Konstante
  * `const HELP = 'modules.…'` ist; andere Ausdrücke bleiben unsichtbar.
@@ -85,7 +85,7 @@ export function helpKeysInScripts(appDir, moduleId) {
     const js = readFileSync(join(dir, file), 'utf8')
       .replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     for (const m of js.matchAll(LITERAL_HELP_KEY)) keys.push([file, m[1]]);
-    for (const m of js.matchAll(AGENT_ACTION)) keys.push([file, `modules.${moduleId}.actions.${m[1]}.help`]);
+    for (const m of js.matchAll(API_ACTION)) keys.push([file, `modules.${moduleId}.actions.${m[1]}.help`]);
     const prefixes = new Map([...js.matchAll(HELP_PREFIX_CONST)].map(m => [m[1], m[2]]));
     for (const m of js.matchAll(TEMPLATE_HELP_KEY)) {
       if (prefixes.has(m[1])) keys.push([file, prefixes.get(m[1]) + m[2]]);
@@ -199,7 +199,7 @@ export function typedefHelpSuffixes(entry) {
   const out = new Set();
   const walk = (node) => {
     if (!node?.keys || !node.keysOf) return;
-    // Wie `describeKeys` (agent-catalog.js): `keysHelp` (Schema-Kommandos)
+    // Wie `describeKeys` (api-catalog.js): `keysHelp` (Schema-Kommandos)
     // nennt den Hilfepfad ausdrücklich, sonst `types.<Typedef>`.
     const prefix = node.keysHelp ?? `types.${node.keysOf}`;
     const suffix = node.keysHelpSuffix ? `.${node.keysHelpSuffix}` : '';

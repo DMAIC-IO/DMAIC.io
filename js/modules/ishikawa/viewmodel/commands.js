@@ -2,7 +2,7 @@
  * D.Mike — Ishikawa: Viewmodel-Kommandos.
  *
  * Kommandos, die Übersetzungen (`this.t`) oder den UI-State (`this.state`)
- * brauchen; Oberfläche und Agent gehen denselben Weg. Ins Model schreiben sie
+ * brauchen; Oberfläche und API-Client gehen denselben Weg. Ins Model schreiben sie
  * über `setFields`, nie direkt.
  */
 import { command, text, number, idOf, map, oneOf, object, list, cloneJSON, setFields } from '../../../core/model.js';

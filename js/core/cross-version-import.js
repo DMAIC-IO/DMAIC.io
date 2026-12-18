@@ -14,6 +14,7 @@
  *   importFromVersion(mm, sm)       → end-to-end takeover
  *   pickTakeoverSource()            → the one version the takeover offers
  *   deleteVersionData(mm)           → remove another version's data
+ *   measureVersionBytes(mm)         → bytes another version occupies
  */
 
 import { readItem, storageKeys } from './storage/local-store.js';
@@ -178,14 +179,9 @@ export function pickTakeoverSource(versions = findOtherVersions()) {
  */
 export async function deleteVersionData(versionMM) {
   if (versionMM === CURRENT_MM) throw new Error(`refusing to delete the current version ${versionMM}`);
-  const legacy = versionMM === '0.1' && !readItem('dmike_v0.1_projects');
-  const prefix = `dmike_v${versionMM}_`;
-  const belongs = legacy
-    ? (k) => LEGACY_KEY_RE.test(k) && !OWN_UNVERSIONED_PREFIXES.some(p => k.startsWith(p))
-    : (k) => k.startsWith(prefix);
+  const { belongs, dbName } = _versionStorage(versionMM);
   // The database first: if it cannot be deleted, the keys stay, so the
   // version stays listed and the user can try again.
-  const dbName = legacy ? 'dmike' : `dmike_v${versionMM}`;
   await new Promise((resolve, reject) => {
     const req = indexedDB.deleteDatabase(dbName);
     req.onsuccess = req.onblocked = () => resolve();
@@ -196,7 +192,95 @@ export async function deleteVersionData(versionMM) {
   }
 }
 
+/**
+ * How many bytes another version occupies in this browser: its localStorage
+ * keys and values plus the records of its IndexedDB, both counted as UTF-16
+ * text like the footer does. An estimate — the browser's own overhead is not
+ * visible to the page — but it is what deleting the version frees.
+ * @param {string} versionMM - e.g. '2.8'
+ * @returns {Promise<number>} bytes
+ */
+export async function measureVersionBytes(versionMM) {
+  const { belongs, dbName } = _versionStorage(versionMM);
+  let bytes = 0;
+  for (const key of storageKeys().filter(belongs)) {
+    bytes += (key.length + (readItem(key) || '').length) * 2;
+  }
+  return bytes + await _measureDB(dbName);
+}
+
 // ─── Internal ─────────────────────────────────────────────────
+
+/**
+ * Which localStorage keys and which database belong to a version.
+ * @param {string} versionMM
+ * @returns {{ belongs: (key: string) => boolean, dbName: string }}
+ */
+function _versionStorage(versionMM) {
+  const legacy = versionMM === '0.1' && !readItem('dmike_v0.1_projects');
+  const prefix = `dmike_v${versionMM}_`;
+  const belongs = legacy
+    ? (/** @type {string} */ k) => LEGACY_KEY_RE.test(k) && !OWN_UNVERSIONED_PREFIXES.some(p => k.startsWith(p))
+    : (/** @type {string} */ k) => k.startsWith(prefix);
+  return { belongs, dbName: legacy ? 'dmike' : `dmike_v${versionMM}` };
+}
+
+/**
+ * Size of one value as stored text: strings by length, blobs by size,
+ * everything else as its JSON.
+ * @param {unknown} value
+ * @returns {number} bytes
+ */
+function _valueBytes(value) {
+  if (typeof value === 'string') return value.length * 2;
+  if (typeof Blob !== 'undefined' && value instanceof Blob) return value.size;
+  try { return (JSON.stringify(value) || '').length * 2; } catch { return 0; }
+}
+
+/**
+ * Sum the records of every object store of a database. A database that does
+ * not exist counts 0 and is not created.
+ * @param {string} dbName
+ * @returns {Promise<number>} bytes
+ */
+async function _measureDB(dbName) {
+  if (typeof indexedDB === 'undefined') return 0;
+  if (typeof indexedDB.databases === 'function') {
+    try {
+      const list = await indexedDB.databases();
+      if (!list.some(d => d.name === dbName)) return 0;
+    } catch { /* fall through and try to open */ }
+  }
+  return new Promise((resolve) => {
+    let createdNew = false;
+    const openReq = indexedDB.open(dbName);
+    openReq.onupgradeneeded = () => { createdNew = true; };
+    openReq.onerror = () => resolve(0);
+    openReq.onsuccess = () => {
+      const db = openReq.result;
+      const stores = [...db.objectStoreNames];
+      if (createdNew || stores.length === 0) {
+        db.close();
+        if (createdNew) indexedDB.deleteDatabase(dbName);
+        resolve(0);
+        return;
+      }
+      let bytes = 0;
+      const tx = db.transaction(stores, 'readonly');
+      for (const name of stores) {
+        const cursorReq = tx.objectStore(name).openCursor();
+        cursorReq.onsuccess = () => {
+          const cursor = cursorReq.result;
+          if (!cursor) return;
+          bytes += _valueBytes(String(cursor.key)) + _valueBytes(cursor.value);
+          cursor.continue();
+        };
+      }
+      tx.oncomplete = () => { db.close(); resolve(bytes); };
+      tx.onerror = tx.onabort = () => { db.close(); resolve(bytes); };
+    };
+  });
+}
 
 /**
  * False only for the fresh-install placeholder: one project, every phase empty.

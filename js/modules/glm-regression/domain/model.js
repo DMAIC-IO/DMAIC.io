@@ -15,7 +15,7 @@ import { defineModel, command, text, number, oneOf, list, object, columnRef } fr
 import { roundTo } from '../../../core/number-format.js';
 import scatterChart from '../../../widgets/scatter-chart/schema.js';
 import {
-  analyze, agentResult, classificationOf, predictionTermsOf, complement,
+  analyze, apiResult, classificationOf, predictionTermsOf, complement,
 } from './analyze.js';
 import { from0 } from './migrations.js';
 
@@ -230,12 +230,12 @@ export class State extends defineModel({
     trialsRef: columnRef({ minCount: 1 }),
     successClass: number({ nullable: true }),
     method: oneOf(['auto', 'binomial', 'poisson', 'negbin'], { default: 'auto' }),
-    confLevel: number({ exclusiveMin: 0, exclusiveMax: 1, agentWrite: false, default: (c) => clampFraction(roundTo(c.confidenceLevel / 100, 4)) }),
-    alpha: number({ exclusiveMin: 0, exclusiveMax: 1, agentWrite: false, default: (c) => clampFraction(roundTo(1 - c.confidenceLevel / 100, 4)) }),
+    confLevel: number({ exclusiveMin: 0, exclusiveMax: 1, apiWrite: false, default: (c) => clampFraction(roundTo(c.confidenceLevel / 100, 4)) }),
+    alpha: number({ exclusiveMin: 0, exclusiveMax: 1, apiWrite: false, default: (c) => clampFraction(roundTo(1 - c.confidenceLevel / 100, 4)) }),
     cutoff: number({ min: 0, max: 1, default: 0.5 }),
-    savedModelId: text({ nullable: true, agentWrite: false }),
-    savedModelName: text({ nullable: true, agentWrite: false }),
-    modelRecord: object(MODEL_RECORD, { nullable: true, agentWrite: false, omitOnRead: true }),
+    savedModelId: text({ nullable: true, apiWrite: false }),
+    savedModelName: text({ nullable: true, apiWrite: false }),
+    modelRecord: object(MODEL_RECORD, { nullable: true, apiWrite: false, omitOnRead: true }),
   },
   view: {
     activeTab: oneOf(['model', 'diagnostics', 'roc', 'prediction'], { default: 'model' }),
@@ -280,7 +280,7 @@ export class State extends defineModel({
      * @returns {Result|null}
      */
     result(src, _d, t) {
-      return agentResult(analyze(this, src), t, READ_LANG);
+      return apiResult(analyze(this, src), t, READ_LANG);
     },
     /**
      * Warum es kein Ergebnis gibt, mit dem Text in der App-Sprache; `null`

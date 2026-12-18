@@ -1,7 +1,7 @@
 /**
  * D.Mike — SIPOC: Viewmodel.
  *
- * Inhalt und Kommandos liegen im Model (domain/model.js); die Agentenfläche
+ * Inhalt und Kommandos liegen im Model (domain/model.js); die API
  * entsteht aus dessen Schema. Der UI-State (Vorschau der Geste) steht in
  * viewmodel/state.js. Eingabezeile, Bearbeiten-Dialog und Löschknopf lösen
  * ihre Kommandos im Template aus (`x-command-form`, `x-dialog`, `x-command`).

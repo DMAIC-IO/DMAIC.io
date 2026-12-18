@@ -2,7 +2,7 @@
  * D.Mike — Makigami: Viewmodel.
  *
  * Inhalt, Kommandos, Invarianten, Kennzahlen und unlesbare Dauertexte liegen
- * im Model (domain/model.js); die Agentenfläche entsteht aus dessen Schema.
+ * im Model (domain/model.js); die API entsteht aus dessen Schema.
  * Texte binden `x-model`, der Faktor einer Zeiteinheit `x-field`, Anlegen,
  * Löschen, Mitwirkung, Verschwendung und das Klappen der Karten `x-command`,
  * Umsortieren die zwei Gesten reorder (interaction/reorder.js). Hier bleiben

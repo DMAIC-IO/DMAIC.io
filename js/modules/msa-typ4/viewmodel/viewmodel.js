@@ -7,7 +7,7 @@
  * Konfidenzband des Linearitätsplots kommt aus dem gemerkten Engine-Lauf
  * (`runEngine`), die Rohpaare liest ein `computed` über `ctx.source`.
  * UI-State: ob die Residuen aufgeklappt sind; der Handler `residualsToggled`
- * betrifft nur die Ansicht (der Agent liest keine Residuen).
+ * betrifft nur die Ansicht (der API-Client liest keine Residuen).
  */
 import { createModule } from '../../../core/template-module.js';
 import descriptor from '../module.js';

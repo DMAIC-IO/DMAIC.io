@@ -81,7 +81,7 @@ export class State extends defineModel({
   migrations: { '0→1.0': from0, '1.0→1.1': from1_0 },
   fields: {
     /** die id der offenen Frage oder `result:<schlüssel>`, sobald eine Empfehlung steht */
-    currentStep: oneOf(CURRENT_STEPS, { default: 'phase', agentWrite: false }),
+    currentStep: oneOf(CURRENT_STEPS, { default: 'phase', apiWrite: false }),
     /** die gegebenen Antworten, je beantworteter Frage eine */
     answers: object({
       phase: oneOf(['define-measure', 'analyze', 'improve', 'control'], { optional: true }),
@@ -92,9 +92,9 @@ export class State extends defineModel({
       robustnessType: oneOf(['noise-factors', 'dispersion-only'], { optional: true }),
       limits: oneOf(['expandable', 'hard'], { optional: true }),
       corners: oneOf(['allowed', 'forbidden', 'constrained'], { optional: true }),
-    }, { agentWrite: false }),
+    }, { apiWrite: false }),
     /** die ids der beantworteten Fragen in Antwortreihenfolge */
-    history: list(oneOf(STEP_IDS), { agentWrite: false }),
+    history: list(oneOf(STEP_IDS), { apiWrite: false }),
   },
   view: {
     /** der angezeigte Reiter */

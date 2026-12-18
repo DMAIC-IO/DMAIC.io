@@ -3,7 +3,7 @@
  * echten Modul, der echten Vorlage, einem Arbeitsblatt im Fake-stateManager
  * und einem Fake-chartManager. Prüft den Spaltenwähler (Klickfolge), den
  * Konfidenz-Handler samt Ablehnung, Methode und Filter, Hover/Klick/Klappen,
- * Agent-`set` → Anzeige, Rückgängig, das Altprojekt ohne Verlaufsschritt
+ * API-Client-`set` → Anzeige, Rückgängig, das Altprojekt ohne Verlaufsschritt
  * (samt alter chartEdits), zwei Instanzen und die gelöschte Spalte.
  */
 import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../test-utils.js';
@@ -193,7 +193,7 @@ suite('correlation: Viewmodel im Browser', () => {
     assertEqual(h.q('[data-ref="error-box"]').style.display, 'none');
   });
 
-  test('Wähler: Klickfolge wird Reihenfolge, Abwählen, Rückgängig; Agent-set erscheint; Doppelte abgelehnt', async () => {
+  test('Wähler: Klickfolge wird Reihenfolge, Abwählen, Rückgängig; API-Client-set erscheint; Doppelte abgelehnt', async () => {
     const h = await mount(null);
     const vm = h.vm();
     await until(() => h.qa('[data-ref="col-list"] input[type="checkbox"]').length === 5);
@@ -213,7 +213,7 @@ suite('correlation: Viewmodel im Browser', () => {
     assertTrue(mod.historyStep('undo'));
     await until(() => h.qa('.corr__card').length === 3);
     assertDeepEqual(plain(vm.model.colRefs), [ref('col_ausbeute'), ref('col_druck')]);
-    // Agent schreibt die Liste (wie instance.set).
+    // API-Client schreibt die Liste (wie instance.set).
     setFields(vm.model, { colRefs: [ref('col_druck'), ref('col_ausbeute'), ref('col_dauer')] });
     await until(() => h.q('.corr__matrix-table') !== null);
     assertDeepEqual(checkedKeys(h).sort(), [keyOf('col_ausbeute'), keyOf('col_dauer'), keyOf('col_druck')].sort());

@@ -292,7 +292,7 @@ export const State = defineModel({
       },
     }),
     toggleRiskCollapsed: command({
-      agent: false,
+      api: false,
       params: { riskId: idOf('risks') },
       run({ riskId }) {
         this.collapsed = this.collapsed.includes(riskId)

@@ -2,7 +2,7 @@
  * D.Mike — `DmaicTiles._canAdd` ist nur noch ein Durchreicher auf
  * `canAddInstance` (`js/core/router/instance-ops.js`). Diese Zusicherungen
  * halten fest, dass die Kachel keine eigene Phasenregel mehr mitbringt:
- * dasselbe `def`/`phase`-Paar bekommt dieselbe Antwort wie die Agentenfläche.
+ * dasselbe `def`/`phase`-Paar bekommt dieselbe Antwort wie die API.
  */
 import { suite, test, assertEqual, assertDeepEqual } from '../test-utils.js';
 import { DmaicTiles } from '../../js/ui/dmaic-tiles.js';

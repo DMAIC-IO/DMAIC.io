@@ -1,9 +1,9 @@
 /**
  * C&E-Matrix: das Viewmodel im Browser (viewmodel/viewmodel.js) mit dem
  * echten Modul und der echten Vorlage. Prüft: Vorgabe und Hilfe-Anker,
- * Namen über `x-model` (Agent, ein Schritt je Feldbesuch), Gewicht über
+ * Namen über `x-model` (API-Client, ein Schritt je Feldbesuch), Gewicht über
  * `x-field` auf der Auswahl, das Tippen einer Bewertung (gültig, abgewiesen,
- * leer, „1“ → „10“ als ein Schritt), Skalenwechsel über Feld, Agent und
+ * leer, „1“ → „10“ als ein Schritt), Skalenwechsel über Feld, API-Client und
  * Rückgängig samt Hinweis, die Konfiguration des Pareto-Widgets und die
  * Übernahme alter chartEdits, Löschen mit Rückfrage samt Bewertungen und
  * Ablehnung der letzten Zeile, die Leistenaktion als ein Schritt, Farbklassen
@@ -274,7 +274,7 @@ suite('ce-matrix: Viewmodel im Browser', () => {
     unmountAll();
   });
 
-  test('Namen (x-model): Tippen speichert, ein Schritt je Feldbesuch; Agent erscheint im Feld; Rückgängig/Wiederholen', async () => {
+  test('Namen (x-model): Tippen speichert, ein Schritt je Feldbesuch; API-Client erscheint im Feld; Rückgängig/Wiederholen', async () => {
     const h = await mount('ce-1', null);
     await h.type(h.nameInput('i2'), 'Ofen');
     assertEqual(h.vm().model.inputs[1].name, 'Ofen');
@@ -293,16 +293,16 @@ suite('ce-matrix: Viewmodel im Browser', () => {
     assertTrue(h.inst.historyStep('redo'), 'Wiederholen');
     await settle();
     assertEqual(h.nameInput('i2').value, 'Ofen');
-    h.vm().model.setInputName({ inputId: 'i3', text: 'Vom Agenten' });
-    await until(() => h.nameInput('i3').value === 'Vom Agenten');
-    assertEqual(h.nameInput('i3').value, 'Vom Agenten');
-    assertTrue(h.inst.historyStep('undo'), 'Rückgängig (Agent)');
+    h.vm().model.setInputName({ inputId: 'i3', text: 'Externe Änderung' });
+    await until(() => h.nameInput('i3').value === 'Externe Änderung');
+    assertEqual(h.nameInput('i3').value, 'Externe Änderung');
+    assertTrue(h.inst.historyStep('undo'), 'Rückgängig (API-Client)');
     await until(() => h.nameInput('i3').value === 'Input 3');
     assertEqual(h.nameInput('i3').value, 'Input 3');
     unmountAll();
   });
 
-  test('Gewicht (x-field auf der Auswahl): Wahl speichert, Summen folgen; Agent stellt um; Rückgängig', async () => {
+  test('Gewicht (x-field auf der Auswahl): Wahl speichert, Summen folgen; API-Client stellt um; Rückgängig', async () => {
     const h = await mount('ce-1', plain(LEGACY));
     await until(() => h.weight('o3').value === '1');
     await h.select(h.weight('o3'), 10);
@@ -321,7 +321,7 @@ suite('ce-matrix: Viewmodel im Browser', () => {
     await until(() => h.weight('o2').value === '3');
     assertEqual(h.weight('o2').value, '3');
     await until(() => h.rowSums()[0] === '100');
-    assertTrue(h.inst.historyStep('undo'), 'Rückgängig (Agent)');
+    assertTrue(h.inst.historyStep('undo'), 'Rückgängig (API-Client)');
     await until(() => h.weight('o2').value === '7');
     assertEqual(h.weight('o2').value, '7');
     unmountAll();
@@ -385,7 +385,7 @@ suite('ce-matrix: Viewmodel im Browser', () => {
     unmountAll();
   });
 
-  test('Bewertung über den Agenten: erscheint im Feld, außerhalb der Skala abgelehnt; Rückgängig', async () => {
+  test('Bewertung über den API-Client: erscheint im Feld, außerhalb der Skala abgelehnt; Rückgängig', async () => {
     const h = await mount('ce-1', null);
     h.vm().model.setScore({ inputId: 'i2', outputId: 'o3', value: 9 });
     await until(() => h.score('i2', 'o3').value === '9');
@@ -400,7 +400,7 @@ suite('ce-matrix: Viewmodel im Browser', () => {
     unmountAll();
   });
 
-  test('Skala (x-field): markiert Fremdwerte und meldet sie; ebenso der Agent; Rückgängig hebt auf und meldet erneut', async () => {
+  test('Skala (x-field): markiert Fremdwerte und meldet sie; ebenso der API-Client; Rückgängig hebt auf und meldet erneut', async () => {
     const h = await mount('ce-1', null);
     h.vm().model.setScore({ inputId: 'i1', outputId: 'o1', value: 5 });
     h.vm().model.setScore({ inputId: 'i1', outputId: 'o2', value: 3 });
@@ -425,7 +425,7 @@ suite('ce-matrix: Viewmodel im Browser', () => {
     await until(() => h.scale().value === '0-3-7-10');
     await until(() => h.qa('.ce-matrix__score-input--invalid').length === 1);
     assertEqual(h.notes.at(-1)[0], tr('offScale', { count: 1 }));
-    assertTrue(h.inst.historyStep('undo'), 'Rückgängig (Agent)');
+    assertTrue(h.inst.historyStep('undo'), 'Rückgängig (API-Client)');
     await until(() => h.scale().value === '0-10');
     assertTrue(h.inst.historyStep('redo'), 'Wiederholen');
     await until(() => h.scale().value === '0-3-7-10');
@@ -497,7 +497,7 @@ suite('ce-matrix: Viewmodel im Browser', () => {
     assertEqual(Object.keys(h.vm().model.scores).some((k) => k.endsWith(':o2')), false);
     h.vm().model.removeOutput({ outputId: 'o1' });
     await until(() => h.outputNames().length === 1);
-    assertTrue(h.inst.historyStep('undo'), 'Rückgängig (Agent)');
+    assertTrue(h.inst.historyStep('undo'), 'Rückgängig (API-Client)');
     await until(() => h.outputNames().length === 2);
     const c = await mount('ce-2', plain(LEGACY), { confirm: false });
     await c.click(c.delInput('i2'));

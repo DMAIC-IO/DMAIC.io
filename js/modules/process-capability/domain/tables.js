@@ -3,7 +3,7 @@
  *
  * Table descriptors with raw values, for the table menu and for linked tables.
  */
-import { finiteOrNull } from '../../../core/agent/agent-results.js';
+import { finiteOrNull } from '../../../core/api/api-results.js';
 
 /**
  * @typedef {import('../../../core/table-export/descriptor.js').TableDescriptor} TableDescriptor

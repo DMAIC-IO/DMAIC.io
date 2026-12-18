@@ -1,7 +1,7 @@
 /**
  * Kurzserien-Regelkarte (Z-MR): die Rechnung (domain/analyze.js) gegen die
  * Altrechnung. Die Literale haben die Form von `read().result` des Altmoduls
- * (`_agentResult`); die MR-Grenzen sind mit NumPy gegengerechnet, Teile ohne
+ * (`_apiResult`); die MR-Grenzen sind mit NumPy gegengerechnet, Teile ohne
  * Streuung als fehlende Werte. Daten: das Altprojekt (drei Teile, eines mit
  * nur einem Wert, ein Ausreißer), das Beispiel `spc-short-run-zmr` und `test_data_short_run.csv`.
  */

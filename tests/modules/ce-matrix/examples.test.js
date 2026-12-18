@@ -9,7 +9,7 @@
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { setModelName } from '../../../js/core/model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
-import { schemaAgentEntry, readSchemaModel } from '../../../js/core/agent/agent-schema.js';
+import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema.js';
 import { State } from '../../../js/modules/ce-matrix/domain/model.js';
 
 setModelName(State, 'ce-matrix');
@@ -53,7 +53,7 @@ async function fetchJson(relPath) {
 const plain = (v) => JSON.parse(JSON.stringify(v));
 
 /** Lesefläche wie im eingehängten Modul. @param {object} m */
-const read = (m) => readSchemaModel(schemaAgentEntry(State), m, undefined, evaluateDerived(m, /** @type {any} */ (undefined)));
+const read = (m) => readSchemaModel(schemaApiEntry(State), m, undefined, evaluateDerived(m, /** @type {any} */ (undefined)));
 
 suite('ce-matrix: Beispiel', () => {
   test('das Beispiel steht in der Modulablage', async () => {

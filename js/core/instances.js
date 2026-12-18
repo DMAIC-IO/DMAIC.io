@@ -19,7 +19,7 @@
  *
  * Module bekommen `list`, `read` und `interact` (`ctx.instances`); `write`
  * bleibt dem Kern vorbehalten. `interact` schickt einen Stapel der
- * Agentenfläche an andere Instanzen; die Workspace bindet den Aufrufer.
+ * API an andere Instanzen; die Workspace bindet den Aufrufer.
  */
 import { stripPaths } from './view-fields.js';
 
@@ -39,13 +39,13 @@ import { stripPaths } from './view-fields.js';
 /**
  * Was Module davon bekommen: Lesen und Stapel an andere Instanzen.
  * @typedef {Pick<InstancesService, 'list' | 'read' | 'readSync'> & {
- *   interact: (stack: import('./agent/agent-types.generated.js').ModuleStack, opts?: { quiet?: boolean }) => Promise<object>,
+ *   interact: (stack: import('./api/api-types.generated.js').ModuleStack, opts?: { quiet?: boolean }) => Promise<object>,
  * }} ModuleInstances `quiet`: no toast for changed instances that are not displayed
  */
 /** Alias der früheren, nur lesenden Form. @typedef {ModuleInstances} InstancesReader */
 
 /**
- * Ein Fehler mit Code (`err.code`), den die Agentenfläche übersetzt.
+ * Ein Fehler mit Code (`err.code`), den die API übersetzt.
  * @param {string} code
  * @returns {Error & { code: string }}
  */
@@ -178,7 +178,7 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
     await settle(instanceId);
     assertScope?.();
     const vm = workspace.getLiveViewmodel(instanceId);
-    // Eingehängt: `vm.read` zuerst, Agenten bekommen den Flush offener Eingaben.
+    // Eingehängt: `vm.read` zuerst, API-Clients bekommen den Flush offener Eingaben.
     if (vm) {
       const value = await vm.read(options);
       assertScope?.();
@@ -207,7 +207,7 @@ export function createInstances({ stateManager, moduleRegistry, workspace, event
 
   /**
    * Die Lesefläche nach dem Haken `redact` des Moduls (core/redact.js): gilt
-   * für jeden Leser über diesen Dienst — Agent wie andere Module. Das eigene
+   * für jeden Leser über diesen Dienst — API-Client wie andere Module. Das eigene
    * Viewmodel liest sein Model direkt und sieht den Klartext.
    * @param {((state: any) => any)|null} redact
    * @param {object} out

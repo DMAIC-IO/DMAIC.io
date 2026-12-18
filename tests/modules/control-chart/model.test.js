@@ -14,7 +14,7 @@ import { CHART_TYPES, NELSON_RULES, DEFAULT_ENABLED_RULES } from '../../../js/en
 import { annotationEntry } from '../../../js/core/point-annotations.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
 import { setFields } from '../../../js/core/model.js';
-import { writableByAgent } from '../../../js/core/agent/agent-schema.js';
+import { writableByApi } from '../../../js/core/api/api-schema.js';
 import { sourceColumns } from '../../../js/core/source-columns.js';
 import controlChart from '../../../js/widgets/control-chart/schema.js';
 import { sheetSource } from '../../helpers/sheet-source.js';
@@ -145,14 +145,14 @@ suite('control-chart: Model — Schema und Vorgaben', () => {
     assertEqual(State.schema.view.exampleWorksheetId.nullable, true);
   });
 
-  test('Anmerkungen und eingefrorene Grenzen schreibt der Agent nicht; die übrigen Felder schon', () => {
-    assertEqual(writableByAgent(State.schema.fields.annotations), false);
-    assertEqual(writableByAgent(State.schema.fields.subgroupAnnotations), false);
-    assertEqual(writableByAgent(State.schema.fields.annotationColumn), false);
-    assertEqual(writableByAgent(State.schema.fields.columnAnnotations), false);
-    assertEqual(writableByAgent(State.schema.fields.frozenLimits), false);
+  test('Anmerkungen und eingefrorene Grenzen schreibt der API-Client nicht; die übrigen Felder schon', () => {
+    assertEqual(writableByApi(State.schema.fields.annotations), false);
+    assertEqual(writableByApi(State.schema.fields.subgroupAnnotations), false);
+    assertEqual(writableByApi(State.schema.fields.annotationColumn), false);
+    assertEqual(writableByApi(State.schema.fields.columnAnnotations), false);
+    assertEqual(writableByApi(State.schema.fields.frozenLimits), false);
     for (const k of ['chartTypeId', 'subgroupSize', 'columnRef', 'baselineCount', 'stagesText', 'usl', 'lsl', 'enabledRules']) {
-      assertEqual(writableByAgent(State.schema.fields[k]), true, k);
+      assertEqual(writableByApi(State.schema.fields[k]), true, k);
     }
   });
 

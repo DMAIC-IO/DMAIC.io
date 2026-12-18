@@ -3,7 +3,7 @@
  * (domain/equivalence.js). Eine Stichprobe, zwei oder gepaart; reine
  * Rechnung auf der Engine, keine Übersetzung, keine Formatierung.
  */
-import { warning } from '../../../core/agent/agent-results.js';
+import { warning } from '../../../core/api/api-results.js';
 import { pairDifferences, meanEquivalenceTest } from '../../../engines/hypothesis-test-engine.js';
 import { shapiroWilk, andersonDarling } from '../../../engines/normality-test-engine.js';
 import { isNormalByAD, isConstant, LARGE_SAMPLE_N } from './routing.js';

@@ -12,7 +12,7 @@
 /** @typedef {() => string|null} WriteGuard reason why content is read-only now, else `null` */
 
 /**
- * The refusal of a write in a closed project. `code` is the agent contract's
+ * The refusal of a write in a closed project. `code` is the api contract's
  * error code, `commonKey` the i18n key for the surface.
  * @param {string} [reason] translated reason
  * @returns {Error & { code: string, commonKey: string }}

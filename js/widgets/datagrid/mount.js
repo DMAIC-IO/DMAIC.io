@@ -129,7 +129,7 @@ export function mount(root, { props, services, effect, command }) {
   // Griff am Wirtselement: `scrollToRow` (Test-Haken P8: die POMs holen eine Zeile
   // in den Sichtbereich), `flushView` (ausstehende Ansicht sofort melden — vor dem
   // Speichern beim Verlassen, `flushPersist`), `commitEdit` (offene Zellbearbeitung
-  // übernehmen — vor einem Agentenstapel) und `takeEditorText` (offene
+  // übernehmen — vor einem API-Stapel) und `takeEditorText` (offene
   // Zellbearbeitung abbrechen, Text liefern — F4 des Arbeitsblatts).
   const hostEl = /** @type {any} */ (root.parentElement ?? root);
   hostEl._datagrid = {

@@ -16,7 +16,7 @@ import {
   defineModel, command, list, number, text, oneOf, index,
 } from '../../../core/model.js';
 import { requireForm } from '../../../core/validate.js';
-import { finiteOrNull } from '../../../core/agent/agent-results.js';
+import { finiteOrNull } from '../../../core/api/api-results.js';
 import { from0 } from './migrations.js';
 import {
   MAX_CRITERIA, MIN_CRITERIA, PHASES, makePairs, zeroMatrix, scores, ranked,
@@ -74,13 +74,13 @@ export class State extends defineModel({
   migrations: { '0→1.0': from0 },
   fields: {
     /** die Kriterien in Eingabereihenfolge, adressiert über ihre Nummer ab 0 */
-    criteria: list(text(), { agentWrite: false }),
+    criteria: list(text(), { apiWrite: false }),
     /** matrix[i][j]: wie Kriterium i gegen j abgeschnitten hat (1, 0.5, 0); leer ohne Lauf */
-    matrix: list(list(number()), { agentWrite: false }),
+    matrix: list(list(number()), { apiWrite: false }),
     /** die gemischte Folge der zu entscheidenden Paare, je Eintrag zwei Kriteriennummern */
-    pairs: list(list(number({ integer: true })), { agentWrite: false }),
+    pairs: list(list(number({ integer: true })), { apiWrite: false }),
     /** wie viele Paare schon entschieden sind — der Index des nächsten in `pairs` */
-    currentPair: number({ integer: true, agentWrite: false }),
+    currentPair: number({ integer: true, apiWrite: false }),
   },
   view: {
     /** der angezeigte Reiter */

@@ -3,7 +3,7 @@
  * dem echten Modul und der echten Vorlage. Prüft: Vorgabe und Hilfe-Anker,
  * Größenart über die Knöpfe, die Auswahl „Eingang“ über das Kommando (die
  * Zieleinheit zieht in einem Schritt mit, Rückgängig zeigt beide Auswahlen),
- * Agent über das Model samt Ablehnung, Zahlen und Daten in der App-Sprache,
+ * API-Client über das Model samt Ablehnung, Zahlen und Daten in der App-Sprache,
  * Zeitzonen über die Auswahlfelder, den Takt der Weltzeituhr (startet und
  * endet mit der Instanz), zwei Instanzen und das Altprojekt ohne
  * Verlaufsschritt.
@@ -236,7 +236,7 @@ suite('unit-converter Viewmodel im Browser', () => {
     assertEqual(s.inputVal, 'abc');
   });
 
-  test('Agent über das Model: sichtbar, Ablehnung lässt die Anzeige stehen', async () => {
+  test('API-Client über das Model: sichtbar, Ablehnung lässt die Anzeige stehen', async () => {
     LANG = 'de';
     const h = await mount('uc-1', null);
     const model = h.vm().model;

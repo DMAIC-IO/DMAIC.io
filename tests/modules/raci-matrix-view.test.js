@@ -5,7 +5,7 @@
  * samt Fokus, Esc, leerem und gleichem Text (auch bei Altnamen mit Rand-Leerzeichen), Schließen bei Änderungen von
  * außen, Entfernen mit Rückfrage, Verschieben über das Kommando und Alt+Pfeil
  * am Griff, Warnsymbole nur mit Stakeholdern, je ein Verlaufsschritt mit
- * Rückgängig/Wiederholen, Änderungen über Agent und `instance.set`, zwei
+ * Rückgängig/Wiederholen, Änderungen über API-Client und `instance.set`, zwei
  * Instanzen, den CSV-Export und das Altprojekt ohne Verlaufsschritt.
  */
 import { suite, test, assertEqual, assertTrue, assertDeepEqual, fakeChartManager } from '../test-utils.js';
@@ -319,7 +319,7 @@ suite('raci-matrix: Viewmodel im Browser', () => {
     unmountAll();
   });
 
-  test('Zelle: ein Klick ist ein Schritt durch den Zyklus mit Farbklasse; Rückgängig/Wiederholen je ein Schritt; Agent setRole/cycleRole gleich', async () => {
+  test('Zelle: ein Klick ist ein Schritt durch den Zyklus mit Farbklasse; Rückgängig/Wiederholen je ein Schritt; API-Client setRole/cycleRole gleich', async () => {
     const h = await mount('rm-1', SMALL);
     const cell = () => h.cell(2, 0);
     const seen = [];
@@ -340,7 +340,7 @@ suite('raci-matrix: Viewmodel im Browser', () => {
     await until(() => cell().textContent === 'C');
     assertTrue(h.inst.historyStep('redo'), 'Wiederholen ohne Wirkung');
     await until(() => cell().textContent === 'I');
-    // Agent.
+    // API-Client.
     const vm = h.vm();
     vm.model.setRole({ activityId: 'a3', stakeholderId: 's2', role: 'A' });
     await until(() => h.cell(2, 1).textContent === 'A');
@@ -351,7 +351,7 @@ suite('raci-matrix: Viewmodel im Browser', () => {
     vm.model.setRole({ activityId: 'a3', stakeholderId: 's2', role: '' });
     await until(() => h.cell(2, 1).textContent === '');
     assertEqual(h.cell(2, 1).className.trim(), 'raci__cell');
-    assertTrue(h.inst.historyStep('undo'), 'Rückgängig (Agent) ohne Wirkung');
+    assertTrue(h.inst.historyStep('undo'), 'Rückgängig (API-Client) ohne Wirkung');
     await until(() => h.cell(2, 1).textContent === 'C');
     assertValid(h.saved());
     unmountAll();
@@ -423,10 +423,10 @@ suite('raci-matrix: Viewmodel im Browser', () => {
     unmountAll();
   });
 
-  test('Umbenennen bei Änderungen von außen: Löschen durch den Agenten, Rückgängig der Anlage, Umbenennen durch den Agenten schließen das Feld ohne Übernahme', async () => {
+  test('Umbenennen bei Änderungen von außen: Löschen durch den API-Client, Rückgängig der Anlage, Umbenennen durch den API-Client schließen das Feld ohne Übernahme', async () => {
     const h = await mount('rm-1', SMALL);
     const vm = h.vm();
-    // Agent entfernt die Zeile im offenen Feld.
+    // API-Client entfernt die Zeile im offenen Feld.
     await h.dblclick('activity', 2);
     h.typeRename('Entwurf');
     vm.model.removeActivity({ activityId: 'a3' });
@@ -441,16 +441,16 @@ suite('raci-matrix: Viewmodel im Browser', () => {
     assertTrue(h.inst.historyStep('undo'), 'Rückgängig (Anlage) ohne Wirkung');
     await until(() => h.renameInput() === null);
     assertDeepEqual(h.names(), ['Planen', 'Bauen']);
-    // Agent benennt um: der Entwurf überschreibt den neuen Namen nicht.
+    // API-Client benennt um: der Entwurf überschreibt den neuen Namen nicht.
     await h.dblclick('activity', 0);
     h.typeRename('Veralteter Entwurf');
     const input = h.renameInput();
-    vm.model.renameActivity({ activityId: 'a1', value: 'Vom Agenten' });
+    vm.model.renameActivity({ activityId: 'a1', value: 'Externe Änderung' });
     await until(() => h.renameInput() === null);
     input.dispatchEvent(new Event('blur'));
     await settle();
-    assertEqual(h.names()[0], 'Vom Agenten');
-    assertEqual(h.saved().activities[0].name, 'Vom Agenten');
+    assertEqual(h.names()[0], 'Externe Änderung');
+    assertEqual(h.saved().activities[0].name, 'Externe Änderung');
     // instance.set auf die Stakeholder im offenen Feld.
     await h.dblclick('stakeholder', 1);
     setFields(vm.model, { stakeholders: [{ id: 's1', name: 'Leitung' }], assignments: { 'a1:s1': 'A' } });
@@ -497,7 +497,7 @@ suite('raci-matrix: Viewmodel im Browser', () => {
     await until(() => h.names()[2] === 'Planen');
     assertDeepEqual(h.names(), ['Bauen', 'Prüfen', 'Planen']);
     assertDeepEqual(h.grid(), [['', 'C'], ['', ''], ['A', 'R']]);
-    assertTrue(h.inst.historyStep('undo'), 'Rückgängig (Agent) ohne Wirkung');
+    assertTrue(h.inst.historyStep('undo'), 'Rückgängig (API-Client) ohne Wirkung');
     await until(() => h.names()[0] === 'Planen');
     assertDeepEqual(h.grid(), [['A', 'R'], ['', 'C'], ['', '']]);
     // Alt+Pfeil.

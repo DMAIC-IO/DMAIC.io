@@ -1,7 +1,7 @@
 /**
  * Zeitgewichtete Regelkarten: die Rechnung (domain/analyze.js) gegen die
  * Altrechnung. Die Literale haben die Form von `read().result` des Altmoduls
- * (`_agentResult`) und sind mit der unveränderten Engine gerechnet: das
+ * (`_apiResult`) und sind mit der unveränderten Engine gerechnet: das
  * Altprojekt (CUSUM, `sd`, Phase I 20, Ziel 25, h 5; nach Wechsel EWMA λ 0,1,
  * L 2,7; KPIs wie im E2E „Legacy project“ aus Task 0) und die Beispiele
  * `spc-time-weighted-ewma` und `spc-time-weighted-cusum` (§1 der Spec).

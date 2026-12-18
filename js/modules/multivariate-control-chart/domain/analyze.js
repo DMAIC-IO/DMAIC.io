@@ -12,7 +12,7 @@
  * und die Ansicht zusammen die Engine einmal je Änderung rufen.
  */
 import { computeHotellingT2 } from '../../../engines/multivariate-chart-engine.js';
-import { finiteOrNull, zipPoints } from '../../../core/agent/agent-results.js';
+import { finiteOrNull, zipPoints } from '../../../core/api/api-results.js';
 
 /**
  * The rows the baseline needs for p variables: with fewer, T² is the same for

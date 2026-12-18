@@ -291,14 +291,14 @@ export class State extends defineModel({
   derived: {
     /**
      * Stufen der Bewertungen; leer, solange keine Bewertungsspalte gewählt ist.
-     * @param {import('../../../core/source-reader.js').Source} src Leser der Agentenfläche
+     * @param {import('../../../core/source-reader.js').Source} src Leser der API
      * @this {import('./model.types.js').StateModel}
      * @returns {Levels}
      */
     levels(src) { return readLevels(this, src); },
     /**
      * Die Analyse; null, solange Pflichtspalten fehlen oder keine Zeile entsteht.
-     * @param {import('../../../core/source-reader.js').Source} src Leser der Agentenfläche
+     * @param {import('../../../core/source-reader.js').Source} src Leser der API
      * @this {import('./model.types.js').StateModel}
      * @returns {Result|null}
      */

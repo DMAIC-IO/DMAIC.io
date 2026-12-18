@@ -1,7 +1,7 @@
 /**
  * Zielgrößenoptimierung: Texte in resources/i18n/ui.<lang>.json und
  * context-help.<lang>.json — Oberflächentexte der Altform ohne die
- * Agentenblöcke, Kontexthilfe zu jedem Feld, jeder Ableitung, jedem Typ, dem
+ * API-Blöcke, Kontexthilfe zu jedem Feld, jeder Ableitung, jedem Typ, dem
  * Kommando und dem Lauf.
  */
 import { suite, test, assertDeepEqual, assertTrue } from '../../test-utils.js';
@@ -25,7 +25,7 @@ const nonEmpty = (/** @type {unknown} */ v) => typeof v === 'string' && v.trim()
 export const VIEW_COMPUTED = ['contour'];
 
 suite('response-optimization Texte in ui.<lang>.json', () => {
-  test('Name, Beschreibung, Einsatz, Gründe und neue Texte; keine Agentenblöcke', async () => {
+  test('Name, Beschreibung, Einsatz, Gründe und neue Texte; keine API-Blöcke', async () => {
     for (const lang of LANGS) {
       const t = await ui(lang);
       for (const k of ['name', 'description', 'whenToUse', 'noModelSelected', 'emptyState', 'lowR2', 'lackOfFit', 'factorMismatch',

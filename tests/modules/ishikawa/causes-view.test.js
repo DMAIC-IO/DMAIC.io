@@ -306,7 +306,7 @@ suite('ishikawa causes: Baum', () => {
     assertEqual(h.vm().model.rows.find((r) => r.id === 6).parentId, 1);
   });
 
-  test('afterAddSubRow auch ohne Oberfläche: model.addSubRow (wie der Agent) klappt auf', async () => {
+  test('afterAddSubRow auch ohne Oberfläche: model.addSubRow (wie der API-Client) klappt auf', async () => {
     const h = await mount(tree());
     h.vm().state.collapsed = [2];
     h.vm().model.addSubRow({ parentId: 2 });

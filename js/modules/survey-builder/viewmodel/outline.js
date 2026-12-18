@@ -12,7 +12,7 @@
  * on a question ends the section selection.
  *
  * After every command of this instance — from the interface or from an
- * agent — the part tells how many conditions a structural change removed,
+ * api — the part tells how many conditions a structural change removed,
  * selects a new section and leaves the section selection when a question
  * was added (the command selects it).
  *

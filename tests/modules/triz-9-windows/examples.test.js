@@ -7,7 +7,7 @@
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { setModelName } from '../../../js/core/model.js';
-import { schemaAgentEntry, readSchemaModel } from '../../../js/core/agent/agent-schema.js';
+import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema.js';
 import { State } from '../../../js/modules/triz-9-windows/domain/model.js';
 
 setModelName(State, 'triz-9-windows');
@@ -79,7 +79,7 @@ suite('triz-9-windows: Beispiel', () => {
   test('read({ fields }) gleicht dem read() der Altform', async () => {
     const raw = await fetchJson(`${BASE}${FILE}`);
     const m = State.fromJSON(plain(raw));
-    const out = readSchemaModel(schemaAgentEntry(State), m, { fields: ['systemTitle', 'colLabels', 'rowLabels', 'cells'] });
+    const out = readSchemaModel(schemaApiEntry(State), m, { fields: ['systemTitle', 'colLabels', 'rowLabels', 'cells'] });
     assertEqual(JSON.stringify(out), JSON.stringify(LEGACY_READ));
   });
 });

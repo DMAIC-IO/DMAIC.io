@@ -1,6 +1,6 @@
 /**
  * D.Mike — MSA Typ 5: Ableitungen aus Model und Arbeitsblatt als reine Funktionen
- * (Stufen, Zeilen, Analyse). Eingaben sind das Model und der Leser der Agentenfläche.
+ * (Stufen, Zeilen, Analyse). Eingaben sind das Model und der Leser der API.
  */
 import { analyze } from '../../../engines/msa-typ5-engine.js';
 import { effectiveLevels, engineLevels, mostFrequentLevel, ratingValues } from './levels.js';
@@ -8,7 +8,7 @@ import { columnName, columnValues, columnOptions } from '../../../core/source-co
 import { longRows, wideRows, orderRatings } from './rows.js';
 
 /**
- * @typedef {import('../../../core/source-reader.js').Source} Source  Leser der Agentenfläche
+ * @typedef {import('../../../core/source-reader.js').Source} Source  Leser der API
  * @typedef {import('./rows.js').Row} Row
  */
 

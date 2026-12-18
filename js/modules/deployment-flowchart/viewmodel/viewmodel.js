@@ -2,7 +2,7 @@
  * D.Mike — Deployment-Flowchart: Viewmodel.
  *
  * Schritte, Bahnen und Kommandos liegen im Model (domain/model.js); die
- * Agentenfläche entsteht aus dessen Schema. Einfügen, Löschen, Bahnen und
+ * API entsteht aus dessen Schema. Einfügen, Löschen, Bahnen und
  * die Unterschritte lösen ihre Kommandos im Template aus (`x-command`,
  * `x-field`), das Verschieben die Gesten (interaction/gestures.js).
  * Exporte: Mapper nach Datenform, Menü und Dateien baut der Kern.
@@ -70,7 +70,7 @@ export default createModule({
   },
   view: [substepsView, /** @type {import('./state.types.js').DeploymentFlowchartViewFn} */ ((ctx) => ({
     init() {
-      // Eine neue Karte (Werkzeugleiste, Verbinder, Agent, Wiederholen) ins Bild holen.
+      // Eine neue Karte (Werkzeugleiste, Verbinder, API-Client, Wiederholen) ins Bild holen.
       let known = new Set(this.model.steps.map((s) => s.id));
       this.$watch(() => this.model.steps.map((s) => s.id).join('\n'), () => {
         const ids = this.model.steps.map((s) => s.id);

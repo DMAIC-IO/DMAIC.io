@@ -8,7 +8,7 @@
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { setModelName } from '../../../js/core/model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
-import { schemaAgentEntry, readSchemaModel } from '../../../js/core/agent/agent-schema.js';
+import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema.js';
 import { State } from '../../../js/modules/triz-sufield/domain/model.js';
 
 setModelName(State, 'triz-sufield');
@@ -46,7 +46,7 @@ const plain = (v) => JSON.parse(JSON.stringify(v));
 /** Lesefläche wie im eingehängten Modul. @param {object} m @param {object} [options] */
 function read(m, options) {
   const values = evaluateDerived(m, /** @type {any} */ (undefined), undefined, T);
-  return readSchemaModel(schemaAgentEntry(State), m, options, {
+  return readSchemaModel(schemaApiEntry(State), m, options, {
     ...values, standardsColumns: ['id', 'class', 'group', 'title', 'trigger'],
   });
 }

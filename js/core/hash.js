@@ -3,7 +3,7 @@
  *
  * cyrb53: ein 53-Bit-Hash über eine Zeichenkette, rein und ohne
  * Abhängigkeiten. Kein Kryptobedarf — er erkennt nur, ob sich ein Inhalt
- * geändert hat (Revisionen der Agentenfläche, `state-manager.js`). 53 Bit
+ * geändert hat (Revisionen der API, `state-manager.js`). 53 Bit
  * passen verlustfrei in eine JS-Zahl.
  */
 

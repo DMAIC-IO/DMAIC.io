@@ -39,7 +39,7 @@ export class I18n {
   /**
    * Fetch and cache a language file — dazu die Katalogtexte der Module
    * (js/modules/catalog.<lang>.json: name, description, whenToUse), damit
-   * Menü und Agentenkatalog sie ohne Laden des Moduls kennen.
+   * Menü und API-Katalog sie ohne Laden des Moduls kennen.
    * @param {string} lang
    */
   async loadLanguage(lang) {

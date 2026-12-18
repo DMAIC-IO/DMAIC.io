@@ -8,7 +8,7 @@ import { stateWithRowIds } from './dataset-ids.js';
 import { ModuleHistory } from './module-history.js';
 import { trackFieldSteps } from './history-fields.js';
 import { schemaOf, checkParams, setModelName, setCommandObserver, replaceFields, runCommand, cloneJSON, setModelContext, activeContext, setHistoryMode, collectInverses, jsonWithoutTables, schemaHasTable, tableCellCount, reservedCommandParams, reservedParamText, asAutoWrite } from './model.js';
-import { schemaAgentEntry, readSchemaModel } from './agent/agent-schema.js';
+import { schemaApiEntry, readSchemaModel } from './api/api-schema.js';
 import { attachGesture } from './interaction/attach.js';
 import { isGesture } from './interaction/define.js';
 import { EXAMPLE_CHANNEL } from './example-channel.js';
@@ -135,7 +135,7 @@ function checkExports(id, def, hasView) {
  * Der Lesezustand eines Schema-Models: die Felder ohne Ansichtsfelder, darüber
  * die Ableitungen und `asyncTasks`. Massenfelder kommen als Deskriptor, die
  * Zeilen nur, wenn `options.fields` sie nennt. Gemountet und ohne Mount gleich.
- * @param {object} entry aus `schemaAgentEntry` @param {object} model
+ * @param {object} entry aus `schemaApiEntry` @param {object} model
  * @param {object|undefined} options `{ fields?, rows? }`
  * @param {Record<string, any>} values Werte der Ableitungen nach Name
  * @param {string[]} bulk davon die Massenfelder
@@ -196,15 +196,15 @@ function notifyExampleWithChanges(ctx, title, ids) {
   if (present.length === 1) {
     const module = t(`modules.${present[0].moduleId}.name`);
     changed = present[0].title
-      ? t('agent.backgroundChange.one', { module, name: present[0].title })
-      : t('agent.backgroundChange.oneUnnamed', { module });
+      ? t('api.backgroundChange.one', { module, name: present[0].title })
+      : t('api.backgroundChange.oneUnnamed', { module });
   } else {
-    changed = t('agent.backgroundChange.many', { n: present.length });
+    changed = t('api.backgroundChange.many', { n: present.length });
   }
   const first = present[0].instanceId;
   ctx.notify?.(t('moduleHelp.exampleLoadedChanged', { title, changed }), 'success', null, {
     action: {
-      label: t('agent.backgroundChange.show'),
+      label: t('api.backgroundChange.show'),
       // The same navigation as the background toast (`host.openInstance`).
       onClick: () => ctx.instances?.interact([{ op: 'instance.open', instance: first }])
         .catch((/** @type {any} */ err) => console.warn('[createModule] opening the changed instance failed', err)),
@@ -305,7 +305,7 @@ function derivedCells(vm, defs, src, t) {
 function schemaMembers(moduleId, entry, vmCommands, readNames = [], bulk = [], ownRead = undefined) {
   const members = {
     moduleId,
-    /** Lesefläche aus dem Schema (agent-schema.js) oder aus `base.read` */
+    /** Lesefläche aus dem Schema (api-schema.js) oder aus `base.read` */
     read(options) {
       // Rohes Model: Lesen in einem Effekt legt keine Abhängigkeit je Kopf, Formel oder Zelle an.
       if (ownRead) return ownRead(alpine().raw(this.model), options);
@@ -322,7 +322,7 @@ function schemaMembers(moduleId, entry, vmCommands, readNames = [], bulk = [], o
 
 /**
  * Das Kommando einer Geste auf dem reaktiven Model ausführen — Model- oder
- * Viewmodel-Kommando, wie die Agentenfläche (Spec C §6).
+ * Viewmodel-Kommando, wie die API (Spec C §6).
  * @param {object} vm reaktives Viewmodel (Alpine-Zustand der Instanz)
  * @param {Record<string, object>} vmCommands
  * @param {string} name @param {object} args
@@ -575,7 +575,7 @@ export function createModule(base) {
     checkReserved(id, 'field', fieldNames);
     checkReserved(id, 'command', [...Object.keys(schema.commands), ...Object.keys(vmCommands)]);
     checkReserved(id, 'derived', derivedList);
-    // Oberfläche und Agentenfläche lösten einen gemeinsamen Namen verschieden auf.
+    // Oberfläche und API lösten einen gemeinsamen Namen verschieden auf.
     for (const name of Object.keys(vmCommands)) {
       if (Object.hasOwn(schema.commands, name)) throw new Error(`createModule(${id}): command ${name} is both a model and a viewmodel command`);
       if (derivedList.includes(name)) throw new Error(`createModule(${id}): command ${name} collides with derived`);
@@ -600,9 +600,9 @@ export function createModule(base) {
       ...Object.fromEntries([...RESERVED_MEMBERS, ...LIFECYCLE].map((n) => [n, 'view member'])),
     });
   }
-  const agentEntry = schema ? schemaAgentEntry(Model, vmCommands, { asyncTasks: taskDefs }) : undefined;
+  const apiEntry = schema ? schemaApiEntry(Model, vmCommands, { asyncTasks: taskDefs }) : undefined;
   // Eigene Lesefläche: `describe` nennt ihre Felder statt der des Schemas.
-  if (agentEntry && readFields) agentEntry.fields = structuredClone(readFields);
+  if (apiEntry && readFields) apiEntry.fields = structuredClone(readFields);
   // Zellen im Viewmodel: erst die Ableitungen des Models, dann die computed des view-Blocks.
   const cellNames = [...derivedList, ...computedNames];
   const i18nKey = `modules.${  id}`;
@@ -647,7 +647,7 @@ export function createModule(base) {
     i18nKey,
     ...placement,
     ...config,
-    agentEntry,
+    apiEntry,
     Model,
     /**
      * Ein Model ohne Mount laden: gespeicherter Zustand oder die Vorgabe
@@ -679,9 +679,9 @@ export function createModule(base) {
      * @throws {Error} ohne Schema-Model oder wenn `options.rows` kaputt ist
      */
     readDetached(model, src, options, i18n) {
-      if (!agentEntry) throw new Error(`createModule(${id}): readDetached needs a defineModel Model`);
+      if (!apiEntry) throw new Error(`createModule(${id}): readDetached needs a defineModel Model`);
       if (ownRead) return ownRead(model, options);
-      return assembleRead(agentEntry, model, options, evaluateDerived(model, src, undefined, i18n ? i18n.tf(i18nKey) : undefined), derivedBulk,
+      return assembleRead(apiEntry, model, options, evaluateDerived(model, src, undefined, i18n ? i18n.tf(i18nKey) : undefined), derivedBulk,
         taskNames.length > 0 ? idleTaskStatus(taskDefs) : undefined);
     },
     // Methode, nicht Pfeil: die neue Form braucht die aktive Sprache der Instanz.
@@ -872,7 +872,7 @@ export function createModule(base) {
             value: (path) => fieldErrors.message(path),
           });
         }
-        if (schema) copyMembers(comp, schemaMembers(id, agentEntry, vmCommands, derivedList, derivedBulk, ownRead));
+        if (schema) copyMembers(comp, schemaMembers(id, apiEntry, vmCommands, derivedList, derivedBulk, ownRead));
         if (schema || exportsDef) {
           // Griff der Kommando-Primitive (core/command-directives.js) und, für
           // exports/component, von runExport (core/exporter.js). Nicht

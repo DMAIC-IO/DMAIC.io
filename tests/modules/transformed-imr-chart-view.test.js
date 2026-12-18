@@ -188,7 +188,7 @@ async function idle(vm) {
 
 const plain = (v) => JSON.parse(JSON.stringify(v));
 const text = (el) => el.textContent.trim();
-/** Alle Getter und die Lesefläche lesen, wie Vorlage und Agent es tun. */
+/** Alle Getter und die Lesefläche lesen, wie Vorlage und API-Client es tun. */
 const readAll = (vm) => {
   vm.read();
   void vm.result; void vm.kpi; void vm.badge; void vm.limitRows; void vm.plot; void vm.chartTitle;

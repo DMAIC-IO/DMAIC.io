@@ -1,5 +1,5 @@
 /**
- * Tests for core/worksheet-write.js — Stapel der Agentenfläche bauen, über
+ * Tests for core/worksheet-write.js — Stapel der API bauen, über
  * `ctx.instances.interact` schreiben, Schreibregel je Schritt.
  */
 import { suite, test, assertEqual, assertDeepEqual, assert } from '../test-utils.js';
@@ -10,9 +10,9 @@ import {
   worksheetWrite, commitWorksheetWrite, completeStack, WriteError,
 } from '../../js/core/worksheet-write.js';
 import { START_ROW_COUNT } from '../../js/core/datagrid/datagrid-utils.js';
-import { validateBatch } from '../../js/core/agent/agent-validate.js';
-import { buildWorld } from '../../js/core/agent/agent-catalog.js';
-import { AGENT_REGISTRY } from '../../js/core/agent/agent-registry.generated.js';
+import { validateBatch } from '../../js/core/api/api-validate.js';
+import { buildWorld } from '../../js/core/api/api-catalog.js';
+import { API_REGISTRY } from '../../js/core/api/api-registry.generated.js';
 
 function col(id, name, values, extra = {}) {
   return { id, name, shortName: id, type: 'numeric', unit: '', values, formulas: values.map(() => null), format: { decimals: 6 }, ...extra };
@@ -201,7 +201,7 @@ suite('core/worksheet-write — worksheetWrite', () => {
       getActiveCycle: () => 'dmaic',
     };
     const i18n = { t: (k) => k, exists: () => false, getLanguage: () => 'de' };
-    const world = buildWorld({ moduleRegistry, stateManager, i18n, registry: AGENT_REGISTRY });
+    const world = buildWorld({ moduleRegistry, stateManager, i18n, registry: API_REGISTRY });
     const ctx = { stateManager, instanceId: 'tool' };
     const plans = /** @type {Record<string, any>} */ ({
       'neu × column': worksheetWrite().newWorksheet({ name: 'N' }).column({ name: 'A', values: [1] }),
@@ -365,7 +365,7 @@ suite('core/worksheet-write — commitWorksheetWrite', () => {
     }
   });
 
-  test('commit message comes from i18n, not from the agent message', async () => {
+  test('commit message comes from i18n, not from the api message', async () => {
     const plan = worksheetWrite().worksheet('ws1').sheet('sheet_1').column({ name: 'A', values: [1] }).build();
     const answers = [
       [{ ok: false, results: [{ ok: false, error: 'call_failed', message: 'Call failed: unknown_column: c9' }] }, 'worksheet.appendTargetUnknown'],

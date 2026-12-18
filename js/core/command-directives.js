@@ -126,7 +126,7 @@ function ownHint(ui, error) {
 /**
  * Die Meldung eines Fehlers für den Nutzer: der eigene Hinweis (`ownHint`) oder
  * der Text der verletzten Invariante, sonst `fallback`, ohne ihn ein allgemeiner
- * Satz. Nie `error.message`: der Prüftext ist für Agenten und geht beim
+ * Satz. Nie `error.message`: der Prüftext ist für API-Clients und geht beim
  * allgemeinen Satz in die Konsole.
  * @param {{ i18n: { t: (key: string) => string }, moduleId: string }} ui @param {any} error
  * @param {string} [fallback] translated text of the caller

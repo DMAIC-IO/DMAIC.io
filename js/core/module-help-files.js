@@ -3,7 +3,7 @@
  *
  * Ein Modul in neuer Form bringt sein Handbuch je Sprache mit
  * (resources/i18n/help.<lang>.json: `{ sections: { <sec>: { title, blocks } } }`).
- * Hilfe-Panel (renderModuleHelp), Agentenfläche und statisches Handbuch
+ * Hilfe-Panel (renderModuleHelp), API und statisches Handbuch
  * erwarten die Form der alten `<id>-help.js`:
  * `{ moduleId, sections: { <sec>: { <lang>: { title, blocks } } } }`.
  */

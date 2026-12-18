@@ -1,13 +1,13 @@
 /**
  * FMEA: Model (domain/model.js) — Vorgaben, Invarianten samt Reparatur,
- * Kommandos samt Ablehnungen, Ableitungen und die Agentenfläche.
+ * Kommandos samt Ablehnungen, Ableitungen und die API.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue, assertThrows } from '../../test-utils.js';
 import { State, RISK_FIELDS, ACTION_FIELDS } from '../../../js/modules/fmea/domain/model.js';
 import { SPECIAL_CHARS } from '../../../js/modules/fmea/domain/rating.js';
 import { setModelName } from '../../../js/core/model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
-import { schemaAgentEntry, readSchemaModel } from '../../../js/core/agent/agent-schema.js';
+import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema.js';
 import { LEGACY_STATE } from './legacy.js';
 
 setModelName(State, 'fmea');
@@ -178,8 +178,8 @@ suite('fmea Model — Ableitungen', () => {
   });
 });
 
-suite('fmea Model — Lesefläche und Agentenkatalog', () => {
-  const entry = schemaAgentEntry(State);
+suite('fmea Model — Lesefläche und API-Katalog', () => {
+  const entry = schemaApiEntry(State);
   const read = (m, options) => readSchemaModel(entry, m, options, evaluateDerived(m, /** @type {any} */ (undefined)));
 
   test('read() ohne Parameter: Felder und die drei Ableitungen, ohne Ansichtsfelder', () => {

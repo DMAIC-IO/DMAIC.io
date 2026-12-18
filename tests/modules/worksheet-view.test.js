@@ -23,8 +23,8 @@ import { WIDGETS } from '../../js/widgets/registry.js';
 import { WIDGET_I18N } from '../widget-i18n.js';
 import { NO_SOURCE, deferredSource } from '../../js/core/source-reader.js';
 import { readColumn } from '../../js/core/source-columns.js';
-import { createAgentRuntime } from '../../js/core/agent/agent-runtime.js';
-import { AGENT_REGISTRY } from '../../js/core/agent/agent-registry.generated.js';
+import { createApiRuntime } from '../../js/core/api/api-runtime.js';
+import { API_REGISTRY } from '../../js/core/api/api-registry.generated.js';
 import { worksheetWrite, commitWorksheetWrite } from '../../js/core/worksheet-write.js';
 
 const ID = 'worksheet';
@@ -371,10 +371,10 @@ suite('worksheet: Viewmodel der Zielform im Browser', () => {
 
   // ─── Fix-Runde 1 ─────────────────────────────────────────────
 
-  test('Rückgängig/Wiederholen sind keine Agentenaktionen; der Verlaufsschritt liefert false bei leerem Verlauf, sonst true', async () => {
+  test('Rückgängig/Wiederholen sind keine API-Aktionen; der Verlaufsschritt liefert false bei leerem Verlauf, sonst true', async () => {
     const h = await mount(twoSheets());
-    const { actions } = h.inst.agentEntry;
-    assertEqual(Boolean(actions.undo) || Boolean(actions.redo), false, 'kein undo/redo auf der Agentenfläche');
+    const { actions } = h.inst.apiEntry;
+    assertEqual(Boolean(actions.undo) || Boolean(actions.redo), false, 'kein undo/redo auf der API');
     assertEqual(h.vm().stepHistory('undo'), false, 'leerer Verlauf');
     assertEqual(h.vm().stepHistory('redo'), false, 'nichts zu wiederholen');
     const sheet = h.vm().model.sheets[0];
@@ -393,7 +393,7 @@ suite('worksheet: Viewmodel der Zielform im Browser', () => {
   });
 
   // Ersatz für „joins an open history group“ der Altform: eine offene
-  // Verlaufsgruppe (agent-host historyBegin/End um einen Stapel) nimmt eine
+  // Verlaufsgruppe (api-host historyBegin/End um einen Stapel) nimmt eine
   // Zelleingabe und Spaltenschreiben als EINEN Schritt auf.
   test('offene Verlaufsgruppe: Zellwert und neue Spalten sind ein Undo-Schritt', async () => {
     const h = await mount(twoSheets());
@@ -696,9 +696,9 @@ suite('worksheet: Viewmodel der Zielform im Browser', () => {
     assertEqual(seen.row, 2);
   });
 
-  // Altfall „settle legt eine offene Zelleingabe ab“: agent-host `settle` ruft
-  // `flushPendingWork` vor dem ersten Schreibzugriff eines Agentenstapels.
-  test('flushPendingWork legt eine offene Zelleingabe ab (settle vor einem Agentenstapel)', async () => {
+  // Altfall „settle legt eine offene Zelleingabe ab“: api-host `settle` ruft
+  // `flushPendingWork` vor dem ersten Schreibzugriff eines API-Stapels.
+  test('flushPendingWork legt eine offene Zelleingabe ab (settle vor einem API-Stapel)', async () => {
     const h = await mount(twoSheets());
     const cell = h.$('td[data-col-idx="1"][data-row-idx="2"]');
     cell.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }));
@@ -784,9 +784,9 @@ suite('worksheet: Viewmodel der Zielform im Browser', () => {
   });
 
   // core/worksheet-write `newSheet` gegen das eingehängte Arbeitsblatt: der
-  // Stapel läuft über die echte Agentenfläche (Modulweg, wie
+  // Stapel läuft über die echte API (Modulweg, wie
   // `ctx.instances.interact`); der Host reicht die Verlaufsgruppe an die
-  // Instanz durch wie agent-host.
+  // Instanz durch wie api-host.
   test('worksheet-write newSheet: neues Blatt mit genau den Spalten, ein Undo nimmt alles zurück', async () => {
     const h = await mount(twoSheets());
     registerWorksheetReader(h.stateManager, (id, options) => h.vm().read(options));
@@ -794,11 +794,11 @@ suite('worksheet: Viewmodel der Zielform im Browser', () => {
       removeModuleState() {}, getModuleRevision: () => 1, getStructureRevision: () => 1, saveNow() {}, flushNow: async () => {},
     });
     const defs = [{ id: ID, phase: 'data' }];
-    const runtime = createAgentRuntime({
+    const runtime = createApiRuntime({
       stateManager: h.stateManager,
       moduleRegistry: { getAll: () => defs, get: (id) => defs.find((d) => d.id === id), getActiveCycle: () => 'dmaic', loadModule: async () => mod },
       i18n: { getLanguage: () => 'de', exists: () => false, t: (k) => k, tf: () => (k) => k },
-      registry: { worksheet: AGENT_REGISTRY.worksheet },
+      registry: { worksheet: API_REGISTRY.worksheet },
       getHelp: async () => null,
       appVersion: 'test',
       consent: { ensure: async () => ({ ok: true }) },

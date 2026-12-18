@@ -44,7 +44,7 @@ suite('random-generator Texte in ui.<lang>.json', () => {
     }
   });
 
-  test('ohne die toten Schlüssel der Altform und ohne die Agententexte', async () => {
+  test('ohne die toten Schlüssel der Altform und ohne die API-Texte', async () => {
     for (const lang of LANGS) {
       const t = await ui(lang);
       for (const k of ['generate', 'noWorksheetAvailable', 'csvExported', 'exportCSV', 'selectDistribution', 'actions', 'fields', 'types']) {

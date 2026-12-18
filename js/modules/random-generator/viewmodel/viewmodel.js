@@ -195,7 +195,7 @@ export default createModule({
 
       /**
        * Sendet die Werte an das gewählte Ziel und holt das Arbeitsblatt nach
-       * vorn; ohne Wahl ein Hinweis. Der Agent startet den Lauf selbst und
+       * vorn; ohne Wahl ein Hinweis. Der API-Client startet den Lauf selbst und
        * wechselt die Ansicht nicht.
        * @returns {Promise<void>}
        */

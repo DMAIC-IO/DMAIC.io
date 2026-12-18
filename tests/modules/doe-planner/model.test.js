@@ -113,10 +113,10 @@ suite('doe-planner Model — Felder und Vorgaben', () => {
     assertDeepEqual({ ...ph.sourceWorksheet, optional: undefined }, { ...fields.sourceWorksheet, optional: undefined });
   });
 
-  test('Plan ohne Matrizen im Lesen, nicht vom Agenten geschrieben', () => {
+  test('Plan ohne Matrizen im Lesen, nicht vom API-Client geschrieben', () => {
     assertEqual(fields.design.omitOnRead, true);
-    assertEqual(fields.design.agentWrite, false);
-    assertEqual(fields.worksheetRef.agentWrite, false);
+    assertEqual(fields.design.apiWrite, false);
+    assertEqual(fields.worksheetRef.apiWrite, false);
   });
 
   test('toJSON → fromJSON verlustfrei', () => {

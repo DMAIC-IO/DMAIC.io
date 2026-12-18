@@ -48,7 +48,7 @@ export function statisticKey(id) {
 
 /**
  * Verdict of a one-sample bootstrap against the target — the single source
- * for the decision cell and the agent read surface.
+ * for the decision cell and the api read surface.
  * @param {object|null} summary persisted `state.result`
  * @param {{ciMethod: 'bca'|'percentile', target: string}} opts
  * @returns {'reject'|'retain'|null} null without bootstrap, outside mode one or without a numeric target

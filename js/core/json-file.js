@@ -22,7 +22,7 @@ export function withoutSchema(value) {
 /**
  * Tiefer Merge zweier Übersetzungsbäume — `over` gewinnt; Arrays und
  * Werte werden ersetzt, Objekte gemischt. Gibt ein neues Objekt zurück.
- * Laufzeit (I18n) und Werkzeuge (agent-report) mischen damit identisch.
+ * Laufzeit (I18n) und Werkzeuge (api-report) mischen damit identisch.
  * @param {object} base @param {object} over @returns {object}
  */
 export function mergeTree(base, over) {

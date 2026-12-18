@@ -1,6 +1,6 @@
 /**
  * Regression, exp/log/power: bands, ln-scale note, residual labels and the
- * agent result's scale.
+ * api result's scale.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { runRegression } from '../../../js/engines/regression-engine.js';
@@ -78,7 +78,7 @@ suite('regression: exp/log/power bands and ln scale in the view', () => {
     assertEqual(residualsConfig(fit('logarithmic'), t).yLabel, 'residuals');
   });
 
-  test('agent result reports the scale and ln(a)', () => {
+  test('api result reports the scale and ln(a)', () => {
     const exp = resultOf(make({ regType: 'exponential' }));
     assertDeepEqual(exp.scale, { y: 'ln', x: 'identity' });
     const pow = resultOf(make({ regType: 'power' }));

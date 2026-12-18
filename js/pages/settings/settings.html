@@ -75,14 +75,14 @@
         </div>
         <p class="settings-hint" x-text="t('exportReminderHint')"></p>
       </div>
-      <div class="settings-section" id="settings-agent">
-        <label class="settings-section__label"><span class="context-help-anchor--overlay" data-help-key="settings.help.agent" x-text="agentTitle"></span></label>
-        <p class="settings-hint" x-text="agentStatusText()"></p>
-        <p class="settings-hint" data-testid="agent-coverage" x-text="agentCoverage"></p>
-        <button type="button" class="btn btn--sm btn--ghost" id="settings-agent-revoke"
-                x-show="agentGranted" @click="revokeAgentConsent()"
-                x-text="agentRevokeLabel"></button>
-        <p class="settings-hint" x-text="agentHint"></p>
+      <div class="settings-section" id="settings-api">
+        <label class="settings-section__label"><span class="context-help-anchor--overlay" data-help-key="settings.help.api" x-text="apiTitle"></span></label>
+        <p class="settings-hint" x-text="apiStatusText()"></p>
+        <p class="settings-hint" data-testid="api-coverage" x-text="apiCoverage"></p>
+        <button type="button" class="btn btn--sm btn--ghost" id="settings-api-revoke"
+                x-show="apiGranted" @click="revokeApiConsent()"
+                x-text="apiRevokeLabel"></button>
+        <p class="settings-hint" x-text="apiHint"></p>
       </div>
     </div>
 
@@ -252,6 +252,7 @@
                     @click="deleteOldVersion(v.versionMM)" x-text="t('storageDelete')"></button>
           </div>
         </template>
+        <p class="settings-hint settings-storage__total" x-show="oldVersions.length > 1" x-text="oldVersionsTotalText()"></p>
         <button type="button" class="btn btn--sm btn--ghost settings-storage__delete-all"
                 x-show="oldVersions.length > 1"
                 data-confirm-delete :data-confirm-message="t('storageConfirmAll')"

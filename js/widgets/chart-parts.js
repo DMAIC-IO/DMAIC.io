@@ -35,10 +35,14 @@ export const SERIES_STYLES = list(object({
   name: text(), label: text(opt), color: text(opt), symbol: text(opt), visible: boolean(opt),
 }), ed);
 
-/** Achsenbereich aus dem Diagramm-Editor: eine gesetzte Seite legt die Achse fest. */
+/**
+ * Achsenbereich aus dem Diagramm-Editor: eine gesetzte Seite legt die Achse fest.
+ * `xStep`/`yStep` (> 0) set the tick step of a linear axis; empty = automatic.
+ */
 export const AXIS_RANGE = object({
   xMin: number({ ...opt, nullable: true }), xMax: number({ ...opt, nullable: true }),
   yMin: number({ ...opt, nullable: true }), yMax: number({ ...opt, nullable: true }),
+  xStep: number({ ...opt, nullable: true, exclusiveMin: 0 }), yStep: number({ ...opt, nullable: true, exclusiveMin: 0 }),
 }, { ...ed, nullable: true });
 
 /** Editor axis format: scale type, tick decimals, power-of-ten exponent per axis. */

@@ -105,7 +105,7 @@ export const State = defineModel({
           })),
         })),
       })),
-    }), { bulk: true, bulkKind: 'tree', agentWrite: false }),
+    }), { bulk: true, bulkKind: 'tree', apiWrite: false }),
     /** die Darstellung des Baums: Randstärke der Knoten und Farbe je Knotenart */
     styles: object({
       borderWidth: number({ min: 0, max: 4, default: 1 }),
@@ -232,7 +232,7 @@ export const State = defineModel({
       },
     }),
     setActiveVoc: command({
-      agent: false,
+      api: false,
       params: { vocId: text({ nullable: true }) },
       run({ vocId }) {
         if (vocId !== null) vocOf(this, vocId);

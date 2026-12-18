@@ -5,7 +5,7 @@
  * (model.previewEdits) and the source-worksheet seeds
  * (design.sourceResponseSeeds) meet: the embedded grid's columns, the
  * edits read back from it, the edits applied to the design before a
- * datasheet is created, and the runs as plain rows for the agent.
+ * datasheet is created, and the runs as plain rows for the api.
  */
 import { parseDecimalInput, decimalOr } from '../../../core/parse-decimal.js';
 import { formatValue, codedToActual } from '../../../engines/doe-planner-engine.js';

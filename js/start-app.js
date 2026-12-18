@@ -54,7 +54,7 @@ export const supportsRegisterOfflineWorker = true;
  * Start the application with optional Shell contributions.
  * @param {object} [options]
  * @param {(context: { kernel: Awaited<ReturnType<typeof bootKernel>>, notify: typeof notify,
- *   createLocalAgentClient: ReturnType<typeof import('./core/agent/agent-runtime.js').createAgentRuntime>['createLocalAgentClient'] }) =>
+ *   createLocalApiClient: ReturnType<typeof import('./core/api/api-runtime.js').createApiRuntime>['createLocalApiClient'] }) =>
  *   import('./frame/extensions.js').ShellExtensions |
  *   Promise<import('./frame/extensions.js').ShellExtensions>} [options.createExtensions]
  * @param {boolean} [options.registerOfflineWorker=true] Register the service worker for offline reloads.
@@ -129,13 +129,13 @@ export async function startApp({ createExtensions, registerOfflineWorker = true 
   );
   dmaicTiles.render();
 
-  let localAgentFactory;
+  let localApiFactory;
   const extensions = await createExtensions?.({
     kernel,
     notify,
-    createLocalAgentClient: (scope) => {
-      if (!localAgentFactory) throw new Error('Local agent client is not available before startup');
-      return localAgentFactory(scope);
+    createLocalApiClient: (scope) => {
+      if (!localApiFactory) throw new Error('Local API client is not available before startup');
+      return localApiFactory(scope);
     },
   });
   if (extensions) {
@@ -210,10 +210,10 @@ export async function startApp({ createExtensions, registerOfflineWorker = true 
   setProjectSwitcherUi({ dmaicTiles, workspace, moduleRegistry });
   setCreatePageRouter(router);
 
-  // ─── Startup concerns (deeplink, prompts, viewport, auto-save, e2e, agent) ───
+  // ─── Startup concerns (deeplink, prompts, viewport, auto-save, e2e, api) ───
   const startupCtx = {
     ...kernel, dialog, notify, workspace, exportReminder, router, instances,
-    bindLocalAgentClient: (factory) => { localAgentFactory = factory; },
+    bindLocalApiClient: (factory) => { localApiFactory = factory; },
   };
   for (const task of startupTasks) await task.init(startupCtx);
 

@@ -349,7 +349,7 @@ export function fillCells(p, s, t, ctrl) {
 
 /**
  * Viewmodel commands of the preview, for the grid only
- * (`agent: false` keeps each off the agent surface): the roles of the datagrid widget
+ * (`api: false` keeps each off the api surface): the roles of the datagrid widget
  * (`previewConfig.commands`), turned into the model commands. Their
  * arguments are the arguments of the roles; a text cell becomes a number as
  * the column type says (`previewValue`).
@@ -361,7 +361,7 @@ export const previewCommands = {
    * Grid only (role of the datagrid widget)
    */
   previewSetCells: command({
-    agent: false,
+    api: false,
     params: { columnId: text(), startRow: row0(), values: list(text({ nullable: true })) },
     run({ columnId, startRow, values }) {
       const p = this.previewTable;
@@ -377,7 +377,7 @@ export const previewCommands = {
    * Grid only (role of the datagrid widget)
    */
   previewPasteBlock: command({
-    agent: false,
+    api: false,
     params: { columnId: text(), startRow: row0(), rows: list(list(text({ nullable: true }))) },
     run({ columnId, startRow, rows }) {
       const p = this.previewTable;
@@ -395,7 +395,7 @@ export const previewCommands = {
    * Grid only (role of the datagrid widget)
    */
   previewClearRange: command({
-    agent: false,
+    api: false,
     params: { c0: number({ integer: true, min: 0 }), r0: row0(), c1: row0(), r1: row0() },
     run({ c0, r0, c1, r1 }) {
       const p = this.previewTable;
@@ -413,7 +413,7 @@ export const previewCommands = {
    * Grid only (role of the datagrid widget)
    */
   previewFillRange: command({
-    agent: false,
+    api: false,
     params: { source: rect(), target: rect(), ctrl: boolean({ optional: true }) },
     run({ source, target, ctrl = false }) {
       const p = this.previewTable;
@@ -428,7 +428,7 @@ export const previewCommands = {
    * Grid only (role of the datagrid widget)
    */
   previewContextMenu: command({
-    agent: false,
+    api: false,
     params: { id: text(), columnId: text(), row: row0() },
     run({ id, row }) {
       if (id !== 'forbidRun') throw new Error(`invalid id ${JSON.stringify(id)}; allowed: forbidRun`);
@@ -443,7 +443,7 @@ export const previewCommands = {
    * Grid only (role of the datagrid widget)
    */
   previewExport: command({
-    agent: false,
+    api: false,
     params: { format: oneOf(['xlsx', 'csv', 'json']) },
     run({ format }) {
       const { table, columns } = this.previewTable;

@@ -1,12 +1,12 @@
 /**
  * FMEA: Texte in resources/i18n/ui.<lang>.json — Invarianten, Ratentexte der
  * Auftretensskala (in beiden Sprachen wortgleich), Ja/Nein des Exports, ohne
- * tote Schlüssel und ohne Agententexte; Kontexthilfe deckt Felder, Kommandos
+ * tote Schlüssel und ohne API-Texte; Kontexthilfe deckt Felder, Kommandos
  * und Typedef-Schlüssel ab.
  */
 import { suite, test, assertDeepEqual, assertTrue, assertEqual } from '../../test-utils.js';
 import { State } from '../../../js/modules/fmea/domain/model.js';
-import { schemaAgentEntry } from '../../../js/core/agent/agent-schema.js';
+import { schemaApiEntry } from '../../../js/core/api/api-schema.js';
 
 const MOD = '../../../js/modules/fmea/';
 const LANGS = ['de', 'en'];
@@ -42,7 +42,7 @@ suite('fmea Texte in ui.<lang>.json', () => {
     const en = await ui('en');
     assertDeepEqual([de.csvYes, de.csvNo, en.csvYes, en.csvNo], ['Ja', 'Nein', 'Yes', 'No']);
   });
-  test('ohne die toten Schlüssel und ohne Agententexte', async () => {
+  test('ohne die toten Schlüssel und ohne API-Texte', async () => {
     for (const lang of LANGS) {
       const t = await ui(lang);
       for (const k of ['reset', 'resetConfirm', 'resetDone', 'exportCSV', 'exportedCSV', 'actions', 'fields', 'types']) {
@@ -59,7 +59,7 @@ suite('fmea Texte in ui.<lang>.json', () => {
 
 suite('fmea Kontexthilfe', () => {
   test('jedes Kommando mit help, seinen Parametern und command', async () => {
-    const entry = schemaAgentEntry(State);
+    const entry = schemaApiEntry(State);
     for (const lang of LANGS) {
       const { actions } = await ctxHelp(lang);
       for (const [name, a] of Object.entries(entry.actions)) {

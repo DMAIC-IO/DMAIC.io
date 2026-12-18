@@ -11,7 +11,7 @@
  *
  * The draft is read again from the model when the selection changes, after
  * a structural command (it may have removed conditions) and when the
- * conditions of the node were set from elsewhere (an agent).
+ * conditions of the node were set from elsewhere (an api).
  */
 import { uid } from '../../../core/uid.js';
 import { availableSources, findQuestion } from '../domain/conditions.js';

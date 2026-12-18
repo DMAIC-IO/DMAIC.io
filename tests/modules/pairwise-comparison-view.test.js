@@ -5,7 +5,7 @@
  * Reiter auf dem Ansichtsfeld (Klick, Sperren, kein Fokus per Maus),
  * Start mit derselben Paarfolge nach Rückgängig/Wiederholen, Entscheidungen
  * bis zum Ergebnis, „Zurück“ als Knopfgruppe, Tastenkürzel (auch mit zwei
- * Instanzen), Matrixzellen, Löschen mit Rückfrage, Agent über das Model,
+ * Instanzen), Matrixzellen, Löschen mit Rückfrage, API-Client über das Model,
  * Zahlen in der App-Sprache, die Exporte und das Altprojekt ohne
  * Verlaufsschritt.
  */
@@ -345,7 +345,7 @@ suite('pairwise-comparison: Viewmodel im Browser', () => {
     unmountAll();
   });
 
-  test('STOPP 1 Reiter: Klick wechselt (ein Schritt), gesperrte Reiter wirken nicht, Mausklick fokussiert nicht; Agent schaltet sichtbar um', async () => {
+  test('STOPP 1 Reiter: Klick wechselt (ein Schritt), gesperrte Reiter wirken nicht, Mausklick fokussiert nicht; API-Client schaltet sichtbar um', async () => {
     const h = await mount('pc-1', plain(LEGACY));
     assertEqual(h.activeTab(), 'results');
     assertEqual(h.tab('compare').disabled, true);
@@ -362,7 +362,7 @@ suite('pairwise-comparison: Viewmodel im Browser', () => {
     await until(() => h.activeTab() === 'results');
     assertTrue(await h.redo(), 'Wiederholen ohne Wirkung');
     await until(() => h.activeTab() === 'input');
-    // Agent: ein neuer Start schaltet sichtbar um.
+    // API-Client: ein neuer Start schaltet sichtbar um.
     h.vm().model.startComparison({});
     await until(() => h.activeTab() === 'compare');
     assertEqual(h.progress(), '0 / 6');
@@ -431,7 +431,7 @@ suite('pairwise-comparison: Viewmodel im Browser', () => {
     unmountAll();
   });
 
-  test('STOPP 6 Zelle: Zyklus samt Gegenzelle, Summen und Rangliste folgen, Diagonale nicht klickbar; Rückgängig stellt beide Zellen zurück; Agent cycleCell', async () => {
+  test('STOPP 6 Zelle: Zyklus samt Gegenzelle, Summen und Rangliste folgen, Diagonale nicht klickbar; Rückgängig stellt beide Zellen zurück; API-Client cycleCell', async () => {
     const h = await mount('pc-1', plain(LEGACY));
     assertDeepEqual(h.grid()[1], ['0', '—', '0', '1', '1,0']);
     await h.click(h.cell(1, 0));
@@ -477,20 +477,20 @@ suite('pairwise-comparison: Viewmodel im Browser', () => {
     await until(() => h.chips().length === 3);
     assertEqual(h.vm().model.currentPair, 1);
     assertEqual(h.tab('compare').disabled, false);
-    // Agent im Vergleich: ohne Rückfrage, der Reiter geht auf Kriterien (T1); Rückgängig zurück auf Vergleich.
+    // API-Client im Vergleich: ohne Rückfrage, der Reiter geht auf Kriterien (T1); Rückgängig zurück auf Vergleich.
     await h.click(h.tab('compare'));
     await until(() => h.activeTab() === 'compare');
     h.vm().model.removeCriterion({ i: 2 });
     await until(() => h.activeTab() === 'input');
     assertEqual(h.confirms.length, 1);
     assertDeepEqual(h.chips(), ['A', 'B']);
-    assertTrue(await h.undo(), 'Rückgängig (Agent) ohne Wirkung');
+    assertTrue(await h.undo(), 'Rückgängig (API-Client) ohne Wirkung');
     await until(() => h.activeTab() === 'compare');
     assertEqual(h.progress(), '1 / 3');
     unmountAll();
   });
 
-  test('Agent: Anlegen erscheint als Chip, Ablehnungen ändern nichts', async () => {
+  test('API-Client: Anlegen erscheint als Chip, Ablehnungen ändern nichts', async () => {
     const h = await mount('pc-1', null);
     const m = h.vm().model;
     assertEqual(m.addCriterion({ text: 'Kosten' }), 0);

@@ -6,7 +6,7 @@
  * `validExpandedClasses`, Reparatur einzelner Einträge, die Kommandos
  * `setStandardNote`, `setStandardSelected` und `setExpandedClasses`, Schreiben
  * der Felder, `hasContent`, die Ableitungen `diagnosis` und `standards`, die
- * Lesefläche und der Agentenkatalog.
+ * Lesefläche und der API-Katalog.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertThrows, assertTrue } from '../../test-utils.js';
 import { State } from '../../../js/modules/triz-sufield/domain/model.js';
@@ -14,7 +14,7 @@ import { STANDARDS } from '../../../js/modules/triz-sufield/domain/standards.js'
 import { setModelName } from '../../../js/core/model.js';
 import { loadModel } from '../../../js/core/initial-model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
-import { schemaAgentEntry, readSchemaModel } from '../../../js/core/agent/agent-schema.js';
+import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema.js';
 
 setModelName(State, 'triz-sufield');
 
@@ -450,8 +450,8 @@ suite('triz-sufield Model — Ableitung standards', () => {
   });
 });
 
-suite('triz-sufield Model — Lesefläche und Agentenkatalog', () => {
-  const entry = schemaAgentEntry(State);
+suite('triz-sufield Model — Lesefläche und API-Katalog', () => {
+  const entry = schemaApiEntry(State);
   /** @param {object} m @param {object} [options] */
   const read = (m, options) => {
     const values = derived(m);

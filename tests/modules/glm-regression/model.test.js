@@ -52,8 +52,8 @@ suite('glm-regression: Model — Schema und Vorgaben', () => {
     const c = State.schema.fields.colRefs;
     assertEqual(c.item.nullable, false);
     assertDeepEqual([...c.item.types], ['numeric', 'currency', 'percent', 'text']);
-    assertEqual(State.schema.fields.confLevel.agentWrite, false);
-    assertEqual(State.schema.fields.alpha.agentWrite, false);
+    assertEqual(State.schema.fields.confLevel.apiWrite, false);
+    assertEqual(State.schema.fields.alpha.apiWrite, false);
   });
 
   test('Vorgaben: Konfidenz/α aus dem Kontext, Schwelle 0,5, Verfahren auto, Reiter Modell', () => {

@@ -2,7 +2,7 @@
  * D.Mike — Einheitenumrechner: Viewmodel.
  *
  * Felder, Kommandos, Invarianten und Ergebnisse liegen im Model
- * (domain/model.js); die Agentenfläche entsteht aus dessen Schema. Größenart,
+ * (domain/model.js); die API entsteht aus dessen Schema. Größenart,
  * Tauschen und „Jetzt“ laufen über `x-command`, die Ausgangseinheit über
  * `x-model`, die Zeitzonen über `x-field`. Die Auswahl „Eingang“ ruft das
  * Kommando `setFromUnit`, das die Ausgangseinheit im selben Schritt nachzieht.

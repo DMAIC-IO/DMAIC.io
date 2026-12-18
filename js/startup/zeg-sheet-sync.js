@@ -10,7 +10,7 @@ export default createStartup({
   id: 'zeg-sheet-sync',
 
   run({ stateManager, eventBus, i18n, workspace, instances, notify }) {
-    // Geschrieben wird über die Agentenfläche als Kerndienst (`workspace.interactAsKernel`).
+    // Geschrieben wird über die API als Kerndienst (`workspace.interactAsKernel`).
     installZegSheetSync({ stateManager, eventBus, i18n, workspace, instances, notify });
   },
 });

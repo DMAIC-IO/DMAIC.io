@@ -2,7 +2,7 @@
  * D.Mike — C&E-Matrix: Viewmodel.
  *
  * Inhalt, Kommandos, Invarianten, Zeilensummen und erlaubte Bewertungen liegen
- * im Model (domain/model.js); die Agentenfläche entsteht aus dessen Schema.
+ * im Model (domain/model.js); die API entsteht aus dessen Schema.
  * Namen binden mit `x-model`, Gewicht und Skala mit `x-field`, Löschen über
  * `x-command`, Anlegen über die Leistenaktionen. Hier bleiben die Anzeige
  * (Farbklassen der Summen, Markierung fremder Bewertungen, Pareto-Konfiguration)
@@ -131,7 +131,7 @@ export default createModule({
       },
 
       /**
-       * Ein Skalenwechsel (Oberfläche, Agent, Rückgängig) hebt die
+       * Ein Skalenwechsel (Oberfläche, API-Client, Rückgängig) hebt die
        * Ablehnungen der Felder auf und meldet die Bewertungen, die die neue
        * Skala nicht zulässt. Jede gespeicherte Bewertung schreibt alle Felder
        * neu (`scores` wird ersetzt): eine abgewiesene Zelle zeigt danach

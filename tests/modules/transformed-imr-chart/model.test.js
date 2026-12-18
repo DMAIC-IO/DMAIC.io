@@ -129,7 +129,7 @@ suite('transformed-imr-chart: Model — setLambdaMode', () => {
     assertEqual(m.lambdaManual, 0.25);
   });
 
-  test('über execute erreichbar wie für Agenten', () => {
+  test('über execute erreichbar wie für API-Clients', () => {
     const m = new State();
     m.execute({ type: 'setLambdaMode', mode: 'manual', lambda: 0.5 });
     assertEqual(m.lambdaMode, 'manual');

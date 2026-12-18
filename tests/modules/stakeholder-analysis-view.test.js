@@ -5,7 +5,7 @@
  * ein Formular für Anlegen und Bearbeiten (Startwerte aus `current`,
  * normalisierte Fremdwerte, unberührtes Formular), Ablehnung des leeren
  * Namens, Löschen mit der Rückfrage des Kommandos, Abbau bei offenem Dialog,
- * Ableitungen nach Änderungen des Agenten, je ein Verlaufsschritt mit
+ * Ableitungen nach Änderungen des API-Clients, je ein Verlaufsschritt mit
  * Rückgängig/Wiederholen, zwei Instanzen (auch ids je Instanz) und das
  * Altprojekt ohne Verlaufsschritt.
  */
@@ -347,7 +347,7 @@ suite('stakeholder-analysis: Viewmodel im Browser', () => {
     assertEqual(h.vm().model.stakeholders[0].id, 'a');
     assertTrue(h.inst.historyStep('redo'), 'Wiederholen');
     await until(() => h.cards().length === 2);
-    // Agent: ohne Rückfrage.
+    // API-Client: ohne Rückfrage.
     h.vm().model.removeStakeholder({ id: 'b' });
     await until(() => h.cards().length === 1);
     assertEqual(h.confirms.length, 1);
@@ -365,7 +365,7 @@ suite('stakeholder-analysis: Viewmodel im Browser', () => {
     unmountAll();
   });
 
-  test('STOPP 4: Ableitungen folgen dem Agenten — Chip, Rang, Strategie und Warnung; Rückgängig stellt alles zurück', async () => {
+  test('STOPP 4: Ableitungen folgen dem API-Client — Chip, Rang, Strategie und Warnung; Rückgängig stellt alles zurück', async () => {
     const h = await mount('sa-1', plain(SMALL));
     assertEqual(h.warning(), null);
     assertDeepEqual(h.chips('keep-informed'), ['Clara']);

@@ -261,7 +261,7 @@ suite('model-data-generator: Viewmodel im Browser', () => {
     assertEqual(h.qa('.mdg-btn-remove').length, 0);
   });
 
-  test('Ergebnis folgt dem Model, auch einem Agenten auf der verborgenen Instanz', async () => {
+  test('Ergebnis folgt dem Model, auch einem API-Client auf der verborgenen Instanz', async () => {
     const h = await mount('mdg-1', null);
     await h.click(h.q('[data-ref="generate"]'));
     await until(() => h.kpis()[tr('statN')] === '100');

@@ -3,7 +3,7 @@
  *
  * Vier Reiter: Komponenten, Interaktionsmatrix, Funktionsmodell, Wert & Kosten.
  * Daten, Kommandos und Ableitungen liegen im Model (domain/model.js), die
- * Agentenfläche entsteht aus dessen Schema. Das Funktionsmodell besteht aus
+ * API entsteht aus dessen Schema. Das Funktionsmodell besteht aus
  * HTML-Kästen (Geste move in interaction/) über dem Widget `node-diagram`, das
  * Umrisse, Pfeile und die ziehbaren Verbbeschriftungen zeichnet. Rückgängig
  * und Wiederholen übernimmt der Verlauf des Kerns.

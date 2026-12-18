@@ -12,7 +12,7 @@
  * und die Ansicht zusammen die Engine einmal je Änderung rufen.
  */
 import { computeEWMA, computeCUSUM, estimateSigma } from '../../../engines/time-weighted-chart-engine.js';
-import { finiteOrNull, zipPoints } from '../../../core/agent/agent-results.js';
+import { finiteOrNull, zipPoints } from '../../../core/api/api-results.js';
 
 /** Unter drei Zahlen rechnet das Modul nicht. */
 export const MIN_VALUES = 3;

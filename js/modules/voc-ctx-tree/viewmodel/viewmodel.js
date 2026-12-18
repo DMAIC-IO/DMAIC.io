@@ -2,7 +2,7 @@
  * D.Mike — VoC → CTx-Baum: Viewmodel.
  *
  * Kundenstimmen, Baum, Kommandos und Invarianten liegen im Model
- * (domain/model.js); die Agentenfläche entsteht aus dessen Schema. Anlegen
+ * (domain/model.js); die API entsteht aus dessen Schema. Anlegen
  * und Bearbeiten laufen je Knotenart über ein verborgenes Formular im Dialog
  * (`x-dialog`, `x-command-form`), Löschen und Auswählen über `x-command`,
  * Umsortieren über die Geste in interaction/siblings.js. Hier bleiben die

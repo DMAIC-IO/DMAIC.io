@@ -11,7 +11,7 @@ import {
   onePoissonRateTest, twoPoissonRateTest, mcNemarTest,
   equivalenceOneProportion, equivalenceTwoProportions,
 } from '../../../engines/attribute-test-engine.js';
-import { finiteOrNull, warning } from '../../../core/agent/agent-results.js';
+import { finiteOrNull, warning } from '../../../core/api/api-results.js';
 
 /**
  * Wie eine Kennzahl zu Text wird.
@@ -145,7 +145,7 @@ const MCNEMAR_NOTE = { key: 'notePairedUseMcNemar' };
 /**
  * Die Zeilenschlüssel der Statistiktabelle je Art des Tests. Die Vorlage
  * hängt an jede Zeile den Hilfeschlüssel `modules.attribute-test.stats.<art>.<schlüssel>`
- * erst zur Laufzeit an; das Tor in `agent-data.test.mjs` zählt ihn hier ab.
+ * erst zur Laufzeit an; das Tor in `api-data.test.mjs` zählt ihn hier ab.
  * Bei `assoc` erscheinen die drei Yates-/Fisher-Zeilen nur bei 2×2-Tabellen.
  */
 export const STAT_ROWS = Object.freeze({

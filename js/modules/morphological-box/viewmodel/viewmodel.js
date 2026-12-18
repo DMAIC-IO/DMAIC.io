@@ -2,7 +2,7 @@
  * D.Mike — Morphologischer Kasten: Viewmodel.
  *
  * Inhalt, Kommandos und Invarianten liegen im Model (domain/model.js); die
- * Agentenfläche entsteht aus dessen Schema. Namen und Bezeichnungen binden
+ * API entsteht aus dessen Schema. Namen und Bezeichnungen binden
  * über `x-field`, Löschknöpfe über `x-command`, Reiter und aktives Konzept
  * über `x-set` (Reiter und Knopfgruppe). Die Kennzahlen liefern die Ableitungen des Models; hier bleiben die
  * Ansichtsfunktionen von Kasten, Konzeptliste und Verträglichkeitsmatrix
@@ -20,7 +20,7 @@ const PALETTE_SIZE = 8;
 /**
  * Die Lesefläche dieses Moduls, wie `read()` sie liefert.
  *
- * @typedef {object} AgentRead
+ * @typedef {object} ApiRead
  * @property {object[]} parameters  the parameters with their options, in box order
  * @property {string[]} optionIds  the ids of all options, in box order
  * @property {string[][]} conflicts  the incompatible option pairs

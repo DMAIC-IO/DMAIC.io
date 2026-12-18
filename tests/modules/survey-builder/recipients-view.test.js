@@ -290,14 +290,14 @@ suite('survey-builder recipients: reading answers', () => {
     assertEqual(h.vm().model.responses.length, 1);
   });
 
-  test('an import through the agent surface gets its toast too, but no summary', async () => {
+  test('an import through the api surface gets its toast too, but no summary', async () => {
     const h = await mount(withRecipients({ tab: 'results' }));
-    const agentFile = answerFile('agent.json', 'r2', { recipientId: 'gone' });
-    // The command of the mounted model, as the agent surface runs it.
-    const res = h.vm()._ui.model.importResponse({ json: await agentFile.text(), fileName: 'agent.json' });
+    const apiFile = answerFile('api.json', 'r2', { recipientId: 'gone' });
+    // The command of the mounted model, as the api surface runs it.
+    const res = h.vm()._ui.model.importResponse({ json: await apiFile.text(), fileName: 'api.json' });
     assertEqual(res.status, 'ok');
     await settle();
-    assertDeepEqual(h.notes, [[note('agent.json', de('importUnknownRecipient')), 'info']]);
+    assertDeepEqual(h.notes, [[note('api.json', de('importUnknownRecipient')), 'info']]);
   });
 
   test('an import of another instance raises no toast here', async () => {

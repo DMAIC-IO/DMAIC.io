@@ -4,7 +4,7 @@
  * `computed surfaceGrid` tastet die Fläche einmal ab, für Diagramm,
  * Infokarten, Legende und Export. Ohne gültigen Wert steht an ihrer Stelle
  * eine Meldung (`surfaceMessage`). Die Ableitung `surface`
- * des Models liefert dem Agenten nur die Kennzahlen. `computed chart` ist die
+ * des Models liefert dem API-Client nur die Kennzahlen. `computed chart` ist die
  * Konfiguration des Diagramm-Widgets `contour-chart`, die Messpunkte kommen
  * aus der Ableitung `dataPoints`.
  */
@@ -33,7 +33,7 @@ export default createModule({
   view(ctx) {
     return {
       /**
-       * Lebenszyklus: wird b anders gesetzt (Agent, Rückgängig),
+       * Lebenszyklus: wird b anders gesetzt (API-Client, Rückgängig),
        * verlieren die Koeffizientenfelder ihre Abweisungsmarke.
        */
       init() {
@@ -96,7 +96,7 @@ export default createModule({
         return formatNumber(this.model.b[i], ctx.context.language, { profile: 'input' });
       },
       /**
-       * Übernimmt einen getippten Koeffizienten; der Agent setzt b mit
+       * Übernimmt einen getippten Koeffizienten; der API-Client setzt b mit
        * instance.set. Eine Eingabe, die keine Zahl ist, wird abgewiesen; das
        * Feld zeigt wieder den alten Wert.
        * @param {number} i 0 bis 5

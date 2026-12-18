@@ -1,14 +1,14 @@
 /**
  * Tests für Workspace.getInstance / removeInstance — der bestätigungsfreie
- * Entfernungspfad, den der Agent benutzt. _removeModule fragt nach und
+ * Entfernungspfad, den der API-Client benutzt. _removeModule fragt nach und
  * delegiert dann hierher: ein Pfad, zwei Aufrufer.
  */
 import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../test-utils.js';
 import { Workspace } from '../../js/ui/workspace.js';
-import { createAgentHost } from '../../js/ui/agent-host.js';
+import { createApiHost } from '../../js/ui/api-host.js';
 import { Router } from '../../js/core/router/router.js';
 import { EventBus } from '../../js/core/event-bus.js';
-import { createAgentRuntime } from '../../js/core/agent/agent-runtime.js';
+import { createApiRuntime } from '../../js/core/api/api-runtime.js';
 
 /** Minimaler Workspace ohne DOM. */
 function makeWorkspace(phases = { define: [{ instanceId: 'fw-1', moduleId: 'five-why', order: 0 }] }) {
@@ -208,7 +208,7 @@ suite('workspace restoreInstance', () => {
 });
 
 
-suite('agent-directed exact workspace activation', () => {
+suite('api-directed exact workspace activation', () => {
   function fixture({ start = 'define', failRead = false } = {}) {
     const { ws, state } = makeWorkspace({
       define: [{ instanceId: 'original', moduleId: 'five-why' }],
@@ -261,18 +261,18 @@ suite('agent-directed exact workspace activation', () => {
       stateManager: ws._stateManager, moduleRegistry, eventBus: ws._eventBus, dmaicTiles, workspace: ws,
       pages: new Map(), Alpine: { store: () => null }, win: { history: { pushState() {} } },
     });
-    const host = createAgentHost({
+    const host = createApiHost({
       stateManager: ws._stateManager, moduleRegistry, eventBus: ws._eventBus, router, workspace: ws,
       nextTick: (fn) => fn(), notify() {}, i18n: { t: (key) => key },
     });
-    const runtime = createAgentRuntime({
+    const runtime = createApiRuntime({
       stateManager: ws._stateManager, moduleRegistry, host, appVersion: '1.0',
       consent: { ensure: async () => ({ ok: true }) },
       i18n: { exists: () => false, t: (key) => key, getLanguage: () => 'en' },
       registry: { 'five-why': { available: true, actions: { read: { params: [] } }, fields: {} } },
       instances: failRead ? { read: async () => { throw new Error('test read failure'); } } : undefined,
     });
-    const local = runtime.createLocalAgentClient({ projectId: 'p-1', authorized: () => true });
+    const local = runtime.createLocalApiClient({ projectId: 'p-1', authorized: () => true });
     return { ws, host, mounted, state, dmaicTiles, local };
   }
 

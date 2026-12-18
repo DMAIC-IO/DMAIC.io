@@ -144,7 +144,7 @@ suite('ishikawa gestures — Fakten und Experimente', () => {
     assertDeepEqual(calls, [['moveFactBefore', { factId: 1, targetFactId: null }]]);
   });
 
-  test('Experimente: moveExperimentBefore mit den Parametern der Agentenaktion', () => {
+  test('Experimente: moveExperimentBefore mit den Parametern der API-Aktion', () => {
     const { calls, grip } = setupRows('moveExperimentBefore');
     altKey(grip(11), 'ArrowUp');
     assertDeepEqual(calls, [['moveExperimentBefore', { experimentId: 11, targetExperimentId: 10 }]]);

@@ -3,7 +3,7 @@
  *
  * Problembeschreibung, Ursachen mit Expertenbewertung nach 6M, Snapshots,
  * Experimente und Fakten in vier Reitern. Daten und Kommandos liegen im Model
- * (domain/model.js), die Agentenfläche entsteht aus dessen Schema; was
+ * (domain/model.js), die API entsteht aus dessen Schema; was
  * Übersetzungen oder den UI-State braucht, sind die Kommandos in
  * `commands.js`. Die Oberfläche setzt sich aus vier view-Teilen zusammen
  * (Problem, Ursachen, Snapshots, Experimente); Umsortieren läuft über die

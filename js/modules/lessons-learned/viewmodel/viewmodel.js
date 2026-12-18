@@ -2,7 +2,7 @@
  * D.Mike — Lessons Learned: Viewmodel.
  *
  * Erfahrungen, Kommandos, Invariante und Kennzahlen liegen im Model
- * (domain/model.js); die Agentenfläche entsteht aus dessen Schema. Anlegen
+ * (domain/model.js); die API entsteht aus dessen Schema. Anlegen
  * und Bearbeiten laufen über ein verborgenes Formular im Dialog
  * (`x-command-form` mit LessonForm, viewmodel/forms.js), Abhaken und Löschen
  * über `x-command` (Löschen mit der Rückfrage des Kommandos). Filter, Suche
@@ -40,8 +40,8 @@ export default createModule({
   config: {
     actions: [
       // Öffnet die Dateiauswahl des verborgenen x-file-drop (importFile).
-      { icon: 'action.upload', title: 'importJSON', agentAction: 'importLessons', onClick: (/** @type {any} */ d) => d.openImport() },
-      { icon: 'action.add', title: 'addLesson', variant: 'primary', agentAction: 'addLesson', onClick: (/** @type {any} */ d) => d.openAdd() },
+      { icon: 'action.upload', title: 'importJSON', apiAction: 'importLessons', onClick: (/** @type {any} */ d) => d.openImport() },
+      { icon: 'action.add', title: 'addLesson', variant: 'primary', apiAction: 'addLesson', onClick: (/** @type {any} */ d) => d.openAdd() },
     ],
   },
   /** @type {import('./state.types.js').LessonsLearnedExports} */
@@ -55,7 +55,7 @@ export default createModule({
     let onCommand = null;
     return {
       init() {
-        // Verschwindet eine Erfahrung (Löschen, auch durch den Agenten),
+        // Verschwindet eine Erfahrung (Löschen, auch durch den API-Client),
         // fällt ihre Karte aus den aufgeklappten.
         onCommand = (e) => { if (e?.instanceId === ctx.instanceId) this.dropStaleCards(); };
         ctx.eventBus?.on?.('command:executed', onCommand);

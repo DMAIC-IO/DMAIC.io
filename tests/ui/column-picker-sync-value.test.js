@@ -3,7 +3,7 @@
  * bediente Steuerung wegzureißen.
  *
  * Hintergrund: Module, die ihren Picker-Rückruf durch dieselbe Setter-Methode
- * schicken wie der Agent („eine Senke, zwei Aufrufer"), schreiben aus dem
+ * schicken wie der API-Client („eine Senke, zwei Aufrufer"), schreiben aus dem
  * `change`-Handler heraus in den Picker zurück. Mit dem `value`-Setter läuft
  * dabei `_render()` → `replaceChildren()` über genau das Element, dessen
  * Ereignis gerade behandelt wird: der Fokus landet auf `<body>`, und in der

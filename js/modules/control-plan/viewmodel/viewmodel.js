@@ -2,7 +2,7 @@
  * D.Mike — Control plan: Viewmodel.
  *
  * Content, commands and invariants live in the model (domain/model.js); the
- * agent surface comes from its schema. The table binds text fields with
+ * api surface comes from its schema. The table binds text fields with
  * `x-model`, numbers and choices with `x-field`; adding, removing and moving
  * rows and reaction steps run through `x-command` in the template. The
  * example creates the linked chart (example.js).

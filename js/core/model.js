@@ -5,7 +5,7 @@
  * Model-Klasse: je Feld ein prüfender Accessor am Prototyp, `toJSON` /
  * `fromJSON` mit Vorgabewerten, je Kommando eine geprüfte Methode und
  * `execute`. Das Schema bleibt als `Model.schema` lesbar; daraus entstehen die
- * Agentenfläche (`core/agent/agent-schema.js`), die erzeugten Typen
+ * API (`core/api/api-schema.js`), die erzeugten Typen
  * (`tools/build/model-types.mjs`) und die Attribute von `x-field`
  * (`core/field-directive.js`).
  *
@@ -182,7 +182,7 @@ const COLUMN_KINDS = Object.freeze(['numeric', 'text', 'date', 'time', 'currency
  * Bezug auf eine Spalte eines Arbeitsblatts `{ instanceId, sheetId?, columnId }`.
  * Geprüft wird nur die Form — ob Blatt und Spalte existieren, prüft das
  * Model nicht. `types` (bekannte Spaltenarten)/`minCount`/`maxCount` sagen, welche Spalten passen (Picker,
- * Agent). Nullbar per Vorgabe, Vorgabewert `null`; in Listen
+ * API-Client). Nullbar per Vorgabe, Vorgabewert `null`; in Listen
  * `columnRef({ nullable: false })`.
  * @param {{ types?: readonly string[], minCount?: number, maxCount?: number, nullable?: boolean } & object} [opts]
  * @returns {Readonly<object>}
@@ -244,11 +244,11 @@ export function emptyDatasetRow(s, context = DEFAULT_CONTEXT) {
 /**
  * Bild als Daten-URL (`data:image/<art>;base64,…`). Trägt die Merkmale
  * `omitOnRead` (`read()` liefert dort nur `{ $omitted: true, bytes }`) und
- * `agentWrite: false` (der Agent schreibt das Feld nicht); beide lassen sich
+ * `apiWrite: false` (der API-Client schreibt das Feld nicht); beide lassen sich
  * über die Optionen überschreiben. Vorgabe `''`, mit `nullable` `null`.
  * @param {object} [opts] @returns {Readonly<object>}
  */
-export const image = (opts) => spec('image', {}, { omitOnRead: true, agentWrite: false, ...opts });
+export const image = (opts) => spec('image', {}, { omitOnRead: true, apiWrite: false, ...opts });
 
 /**
  * Text in der Markdown-Teilmenge `**fett**`, `*kursiv*`, `\n` als Zeilenumbruch,
@@ -378,8 +378,8 @@ const TIME = /^([01]\d|2[0-3]):([0-5]\d)$/;
  * in einen eigenen Sammler, darum entfällt im Modus inverse die Prüfung
  * „Inhalt ohne Umkehrung“; der Beobachter bekommt eine leere Liste.
  *
- * `agent: false` keeps the command off the agent surface: it is for the
- * interface only (`core/agent/agent-schema.js`).
+ * `api: false` keeps the command off the api surface: it is for the
+ * interface only (`core/api/api-schema.js`).
  *
  * `reads: true` opts a model command in to reading foreign instances: `run`
  * gets the reader (`Source`, as derivations take `src`) as its second
@@ -388,16 +388,16 @@ const TIME = /^([01]\d|2[0-3]):([0-5]\d)$/;
  * Commands without the flag never get one.
  * @param {{ params?: Record<string, object>, returns?: object|null, run: (this: any, args: any, src?: any) => any,
  *   current?: (this: any, fixed: any) => object, confirm?: (this: any, args: any) => ({ key: string, params?: object }|null),
- *   historyStep?: boolean, agent?: boolean, reads?: boolean }} def
+ *   historyStep?: boolean, api?: boolean, reads?: boolean }} def
  * @returns {Readonly<{ params: Record<string, object>, returns: object|null, run: (this: any, args: any, src?: any) => any,
- *   current?: Function, confirm?: Function, historyStep?: true, agent?: false, reads?: true }>}
+ *   current?: Function, confirm?: Function, historyStep?: true, api?: false, reads?: true }>}
  */
 export function command(def) {
   if (typeof def?.run !== 'function') throw new Error('command: run must be a function');
   for (const hook of ['current', 'confirm']) {
     if (def[hook] !== undefined && typeof def[hook] !== 'function') throw new Error(`command: ${hook} must be a function`);
   }
-  for (const flag of ['historyStep', 'agent', 'reads']) {
+  for (const flag of ['historyStep', 'api', 'reads']) {
     if (def[flag] !== undefined && typeof def[flag] !== 'boolean') throw new Error(`command: ${flag} must be a boolean`);
   }
   return Object.freeze({
@@ -407,7 +407,7 @@ export function command(def) {
     ...(def.current ? { current: def.current } : {}),
     ...(def.confirm ? { confirm: def.confirm } : {}),
     ...(def.historyStep === true ? { historyStep: true } : {}),
-    ...(def.agent === false ? { agent: false } : {}),
+    ...(def.api === false ? { api: false } : {}),
     ...(def.reads === true ? { reads: true } : {}),
   });
 }

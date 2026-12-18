@@ -37,7 +37,7 @@ test('Eintrag ohne Modulverzeichnis', () => {
 test('Eintrag nicht freigegeben', () => {
   const root = appWith({ 'js/modules/neu/module.js': '' });
   assert.deepEqual(conversionDiff(root, ['neu'], []), [
-    'converted: neu: nicht in RELEASED_MODULES (agent-release.mjs) — ein umgestelltes Modul ist vollständig freigegeben',
+    'converted: neu: nicht in RELEASED_MODULES (api-release.mjs) — ein umgestelltes Modul ist vollständig freigegeben',
   ]);
 });
 

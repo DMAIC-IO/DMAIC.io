@@ -46,7 +46,7 @@ function vmFor(over = {}) {
     iconId: 'action.download',
     text: 'Exportieren',
     tooltip: null,
-    agentAction: null,
+    apiAction: null,
     help: null,
     variant: 'secondary',
     isDropdown: false,
@@ -77,7 +77,7 @@ suite('Werkzeugleisten-Knopf — Aktionshilfe', () => {
     // zusätzlich seinen eigenen Tooltip: zwei Verluste ohne ein Signal.
     setContextHelpConfig({ i18n: fakeI18n({}) });
     const btn = makeWorkspace()._buildActionButton(
-      vmFor({ tooltip: 'Als JSON sichern', agentAction: 'exportJSON', help: HELP }),
+      vmFor({ tooltip: 'Als JSON sichern', apiAction: 'exportJSON', help: HELP }),
       makeInstance());
 
     assertEqual(btn.getAttribute('title'), 'Als JSON sichern', 'Tooltip verloren');
@@ -89,11 +89,11 @@ suite('Werkzeugleisten-Knopf — Aktionshilfe', () => {
     // `description`-Tooltip wiederholt nur die Beschriftung.
     setContextHelpConfig({ i18n: fakeI18n({ [HELP_KEY]: HELP }) });
     const btn = makeWorkspace()._buildActionButton(
-      vmFor({ tooltip: 'Als JSON sichern', agentAction: 'exportJSON', help: HELP }),
+      vmFor({ tooltip: 'Als JSON sichern', apiAction: 'exportJSON', help: HELP }),
       makeInstance());
 
     assertEqual(btn.getAttribute('title'), HELP);
-    assertEqual(btn.dataset.agentAction, 'exportJSON');
+    assertEqual(btn.dataset.apiAction, 'exportJSON');
     assertEqual(
       document.getElementById(btn.getAttribute('aria-describedby')).textContent, HELP);
   });
@@ -107,7 +107,7 @@ suite('Werkzeugleisten-Knopf — Aktionshilfe', () => {
     // Name, der Satz kommt über `aria-describedby`.
     setContextHelpConfig({ i18n: fakeI18n({ [HELP_KEY]: HELP }) });
     const btn = makeWorkspace()._buildActionButton(
-      vmFor({ agentAction: 'exportJSON', help: HELP, dynamicText: () => '' }),
+      vmFor({ apiAction: 'exportJSON', help: HELP, dynamicText: () => '' }),
       makeInstance());
 
     assertEqual(btn.textContent.trim(), '', 'Vorbedingung: der Knopf ist inhaltslos');
@@ -122,7 +122,7 @@ suite('Werkzeugleisten-Knopf — Aktionshilfe', () => {
     // („name from content"), und der `title` ist nur ein Tooltip.
     setContextHelpConfig({ i18n: fakeI18n({ [HELP_KEY]: HELP }) });
     const btn = makeWorkspace()._buildActionButton(
-      vmFor({ agentAction: 'exportJSON', help: HELP }), makeInstance());
+      vmFor({ apiAction: 'exportJSON', help: HELP }), makeInstance());
 
     assertEqual(btn.textContent.trim(), 'Exportieren');
     assertEqual(btn.getAttribute('title'), HELP);

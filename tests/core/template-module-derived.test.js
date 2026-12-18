@@ -257,8 +257,8 @@ suite('createModule mit derived', () => {
     ensureTemplate();
     const readFields = { own: { type: 'number', help: '', bulk: false, derived: true } };
     const mod = makeModule({ read: (m) => ({ own: m.n }), readFields });
-    assertDeepEqual(mod.agentEntry.fields, readFields);
-    assertEqual(mod.agentEntry.settable.includes('n'), true, 'setzbar bleibt aus dem Schema');
+    assertDeepEqual(mod.apiEntry.fields, readFields);
+    assertEqual(mod.apiEntry.settable.includes('n'), true, 'setzbar bleibt aus dem Schema');
     assertThrows(() => makeModule({ readFields }), /readFields needs read/);
   });
 
@@ -267,9 +267,9 @@ suite('createModule mit derived', () => {
     assertThrows(() => makeModule({ readStored: 'x' }), /readStored must be a function/);
   });
 
-  test('agentEntry kennt derived', () => {
+  test('apiEntry kennt derived', () => {
     ensureTemplate();
-    const { fields } = makeModule().agentEntry;
+    const { fields } = makeModule().apiEntry;
     assertEqual(fields.double.derived, true);
     assertDeepEqual([fields.rows.bulk, fields.rows.bulkKind], [true, 'table']);
     assertEqual(fields.label, undefined);

@@ -5,7 +5,7 @@
  * Spaltenmerkmale (`setColumnMeta`, `setColumnRole`, `setColumnType`,
  * `setColumnFormat`), Zeilen (`addRows`, `removeRows`, `moveRow`) und
  * `sortRows`. Prüfungen und Meldungen wörtlich aus den heutigen
- * Agentenaktionen (`worksheet.js`), die Wirkung wie in der Altform (Kurznamen
+ * API-Aktionen (`worksheet.js`), die Wirkung wie in der Altform (Kurznamen
  * C1… folgen der Reihenfolge, Formeln wandern mit ihrer Zeile; positionale
  * Bezüge (`C2`, `C2[5]`, `C1:C3`) folgen Verschieben, Einfügen und Entfernen
  * ihrer Spalte, ein Bezug auf eine entfernte Spalte wird `#REF!`; Umbenennen
@@ -21,7 +21,7 @@
  * schreiben über `commit` (Zellkommandos), Umkehrung `restoreCells`.
  * Umkehr-Kommandos, die nur der Verlauf ruft: `restoreColumn`,
  * `restoreRows`, `applyRowPermutation` (Parameter mit
- * `agentWrite: false`).
+ * `apiWrite: false`).
  *
  * Rein: kein DOM, kein i18n.
  */
@@ -48,8 +48,8 @@ import { sheetOf, columnIndex, requireUnlocked, requireFreeRows, copyHead, chang
 /** Zeilen, die `addRows` ohne `count` anfügt (wie der Knopf der Leiste). */
 export const DEFAULT_ADD_ROWS = 10;
 
-const hidden = { agentWrite: false };
-const hiddenOptional = { agentWrite: false, optional: true };
+const hidden = { apiWrite: false };
+const hiddenOptional = { apiWrite: false, optional: true };
 
 // ─── Hilfen ──────────────────────────────────────────────────────
 
@@ -599,7 +599,7 @@ export const structureCommands = {
   restoreColumn: command({
     params: {
       sheetId: text(),
-      index: number({ integer: true, min: 0, agentWrite: false }),
+      index: number({ integer: true, min: 0, apiWrite: false }),
       head: object(COLUMN_SHAPE, hidden),
       values: list(cell(), hidden),
       formulas: map(text(), text(), hidden),
@@ -635,8 +635,8 @@ export const structureCommands = {
   restoreRows: command({
     params: {
       sheetId: text(),
-      startRow: number({ integer: true, min: 0, agentWrite: false }),
-      count: number({ integer: true, min: 1, agentWrite: false }),
+      startRow: number({ integer: true, min: 0, apiWrite: false }),
+      count: number({ integer: true, min: 1, apiWrite: false }),
       cols: list(list(cell()), hidden),
       formulas: map(text(), map(text(), text()), hidden),
       rowIds: list(text(), hiddenOptional),

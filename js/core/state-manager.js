@@ -387,8 +387,8 @@ export class StateManager {
    * nichts „veraltet", und eine zurückgenommene Änderung ergibt wieder die alte
    * Revision. Berechnet bei Bedarf, nicht beim Schreiben: jeder Weg in den
    * Cache (`load`, Fremdänderung, Import, Projektwechsel) ist so abgedeckt,
-   * und der Schreibpfad bleibt ohne Zusatzkosten. Leser ist die Agentenfläche
-   * (`core/agent/agent-revisions.js`, Lesen vor Schreiben).
+   * und der Schreibpfad bleibt ohne Zusatzkosten. Leser ist die API
+   * (`core/api/api-revisions.js`, Lesen vor Schreiben).
    * @param {string} instanceId
    * @param {string[]} [ignorePaths] Pfade, die nicht zählen (Ansichtsfelder), siehe core/view-fields.js
    * @returns {number|undefined} undefined, solange kein Zustand vorliegt

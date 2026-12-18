@@ -115,7 +115,7 @@ export class State extends defineModel({
         iter: number(),
       }),
       basis: object({ models: text(), specs: text() }, { optional: true }),
-    }, { nullable: true, agentWrite: false }),
+    }, { nullable: true, apiWrite: false }),
   },
   view: {
     contourEdits: contourChart.edits(),

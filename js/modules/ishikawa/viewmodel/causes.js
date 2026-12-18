@@ -7,7 +7,7 @@
  * nach der wirksamen Kategorie. Schreiben läuft über die Kommandos des
  * Models; was eine Eingabe erst prüfen oder umrechnen muss (Bewertung,
  * Expertenname), über die Handler hier. Nach `addSubRow` (Oberfläche oder
- * Agent) klappt der Elternknoten auf.
+ * API-Client) klappt der Elternknoten auf.
  */
 import { ordered, subtreeIds, depthOf, effCat, numbering } from '../domain/tree.js';
 import { scoreOf, paretoItems } from '../domain/scores.js';

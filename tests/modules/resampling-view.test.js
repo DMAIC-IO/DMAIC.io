@@ -10,8 +10,8 @@ import mod from '../../js/modules/resampling/viewmodel/viewmodel.js';
 import { installWorksheetRevisions } from '../../js/core/worksheet-data.js';
 import { registerAsyncTaskDirectives } from '../../js/core/async-task-directives.js';
 import { withStoredWorksheetReader } from '../helpers/worksheet-reader.js';
-import { createAgentRuntime } from '../../js/core/agent/agent-runtime.js';
-import { AGENT_REGISTRY } from '../../js/core/agent/agent-registry.generated.js';
+import { createApiRuntime } from '../../js/core/api/api-runtime.js';
+import { API_REGISTRY } from '../../js/core/api/api-registry.generated.js';
 import { createInlineRunner } from '../../js/engines/resampling-runner.js';
 import descriptor from '../../js/modules/resampling/module.js';
 
@@ -135,9 +135,9 @@ async function runToEnd(vm) {
 }
 
 function scopedResamplingClient({ stateManager, vm }, scope) {
-  const runtime = createAgentRuntime({
+  const runtime = createApiRuntime({
     stateManager,
-    registry: AGENT_REGISTRY,
+    registry: API_REGISTRY,
     moduleRegistry: { get: () => descriptor, getAll: () => [descriptor], getActiveCycle: () => 'dmaic', loadModule: async () => mod },
     i18n: { ...I18N, exists: () => false, t: (key, values) => values ? `${key}: ${JSON.stringify(values)}` : key },
     host: {
@@ -150,7 +150,7 @@ function scopedResamplingClient({ stateManager, vm }, scope) {
       historyEnd: () => mod.historyEnd(),
     },
   });
-  return runtime.createLocalAgentClient({ projectId: 'p-1', ...scope });
+  return runtime.createLocalApiClient({ projectId: 'p-1', ...scope });
 }
 
 suite('resampling: Viewmodel im Browser', () => {

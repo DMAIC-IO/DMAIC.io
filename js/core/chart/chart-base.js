@@ -6,7 +6,7 @@
 
 import { watchEditorPress } from './editor-press.js';
 import {
-  generateTicks, formatNum, makeScale, generateLogTicks, formatAxisTick, exponentMarker,
+  generateTicks, linearTicks, TICK_SPACING_PX, formatNum, makeScale, generateLogTicks, formatAxisTick, formatAxisTicks, exponentMarker,
   svgEl, svgText, resolveColor, createPattern, dashArray, drawMarker
 } from './chart-core.js';
 
@@ -179,6 +179,12 @@ export default class ChartBase {
     this._scaleTypes = null;
     /** @private */
     this._yTick = null;
+    /**
+     * Per axis: why the user tick step was ignored in the last render
+     * ('tooSmall' > 50 ticks, 'tooLarge' < 2 ticks), else false. @protected
+     * @type {{ x: false|'tooSmall'|'tooLarge', y: false|'tooSmall'|'tooLarge' }}
+     */
+    this._stepIgnored = { x: false, y: false };
     /** @private */
     this._plotArea = null;
     /** @private */
@@ -450,6 +456,8 @@ export default class ChartBase {
       lang: this.locale,
       range: {
         axes: this._axisRangeAxes(),
+        stepAxes: this._axisStepAxes(),
+        stepIgnored: () => this._stepIgnored,
         onChange: () => {
           this._viewState = null;
           onEdit('axisRange', cfg.axisRange);
@@ -1211,6 +1219,69 @@ export default class ChartBase {
   }
 
   /**
+   * Axes that offer a tick step in the editor: numeric (`_axisRangeAxes`),
+   * linear, and without module tick overrides (`config.xTicks` / `yTicks`).
+   * @protected
+   * @returns {{ x: boolean, y: boolean }}
+   */
+  _axisStepAxes() {
+    const axes = this._axisRangeAxes();
+    const ok = (a) => !!axes[a] && this._axisScaleType(a) === 'linear'
+      && !(Array.isArray(this.config[`${a}Ticks`]) && this.config[`${a}Ticks`].length);
+    return { x: ok('x'), y: ok('y') };
+  }
+
+  /**
+   * The valid tick steps of `config.axisRange` (`xStep` / `yStep`, finite and
+   * > 0) for the axes in `_axisStepAxes()`.
+   * @protected
+   * @returns {{ x?: number, y?: number }}
+   */
+  _userAxisStep() {
+    const r = this.config.axisRange;
+    if (!r || typeof r !== 'object') return {};
+    const axes = this._axisStepAxes();
+    const out = {};
+    for (const a of ['x', 'y']) {
+      const v = r[`${a}Step`];
+      if (axes[a] && Number.isFinite(v) && v > 0) out[a] = v;
+    }
+    return out;
+  }
+
+  /**
+   * Ticks of one axis for the given bounds. Log axes: decade ticks
+   * (`generateLogTicks`). Linear axes: `linearTicks` with the axis length in
+   * pixels; ends set by `xExact`/`yExact` or by the editor range (not while
+   * zoomed) are pinned, the user step applies. The single source of linear
+   * ticks for drawing and for measuring the margins.
+   * @protected
+   * @param {'x'|'y'} axis
+   * @param {{ xMin: number, xMax: number, yMin: number, yMax: number }} bounds
+   * @param {number} lengthPx - Plot width (x) or height (y)
+   * @returns {{ ticks: number[], min: number, max: number, step?: number, stepIgnored?: boolean }}
+   */
+  _axisTicks(axis, bounds, lengthPx) {
+    const lo = bounds[`${axis}Min`];
+    const hi = bounds[`${axis}Max`];
+    if (this._axisScaleType(axis) === 'log10') return generateLogTicks(lo, hi);
+    let pinLo = false;
+    let pinHi = false;
+    if (this.config[`${axis}Exact`] && Number.isFinite(lo) && Number.isFinite(hi) && hi > lo) {
+      pinLo = true;
+      pinHi = true;
+    }
+    if (!this._viewState) {
+      const user = this._userAxisRange();
+      if (user[`${axis}Min`] !== undefined && user[`${axis}Min`] === lo) pinLo = true;
+      if (user[`${axis}Max`] !== undefined && user[`${axis}Max`] === hi) pinHi = true;
+    }
+    return linearTicks(lo, hi, {
+      lengthPx, spacingPx: TICK_SPACING_PX[axis], pinLo, pinHi, step: this._userAxisStep()[axis] ?? null,
+    });
+  }
+
+  /**
    * Smallest value the y axis can show, e.g. 0 for a quantity that is never
    * negative; null = no floor.
    * @protected
@@ -1428,6 +1499,23 @@ export default class ChartBase {
   }
 
   /**
+   * Labels of all ticks of an axis: the module formatter per value if
+   * present, else `formatAxisTicks` with the tick step, so auto rounding never
+   * falsifies a label (1000.5 next to 1001). Module tick overrides
+   * (`tick.overridden`) carry no step.
+   * @protected
+   * @param {'x'|'y'} axis
+   * @param {{ ticks: number[], step?: number|null, overridden?: boolean }} tick
+   * @returns {string[]}
+   */
+  _axisTickLabels(axis, tick) {
+    const fn = this.config[`${axis}TickFormat`];
+    if (typeof fn === 'function') return tick.ticks.map((v) => fn(v));
+    const step = tick.overridden ? null : tick.step;
+    return formatAxisTicks(tick.ticks, this._effectiveAxisFormat(axis), this.locale, step);
+  }
+
+  /**
    * Exponent marker text (`×10ⁿ`) of an axis, or null when no exponent is
    * set, the ticks are hidden or a module formatter labels the ticks.
    * @private
@@ -1469,10 +1557,23 @@ export default class ChartBase {
   _getYAxisLabels() {
     if (this.config.showYTicks === false) return { labels: [], mono: true };
     const bounds = this._getAxisBounds();
-    const { ticks } = this._axisScaleType('y') === 'log10'
-      ? generateLogTicks(bounds.yMin, bounds.yMax) : generateTicks(bounds.yMin, bounds.yMax);
+    const { top, bottom } = this._getMargins();
+    const tick = this._axisTicks('y', bounds, this._getSize().h - top - bottom);
+    let { ticks } = tick;
+    let overridden = false;
+    if (this._axisScaleType('y') === 'linear' && Array.isArray(this.config.yTicks) && this.config.yTicks.length) {
+      ticks = this.config.yTicks;
+      overridden = true;
+    }
+    if (!this._viewState) {
+      const user = this._userAxisRange();
+      const lo = user.yMin, hi = user.yMax;
+      if (this._axisScaleType('y') === 'log10' && (lo !== undefined || hi !== undefined)) {
+        ticks = ticks.filter((t) => (lo === undefined || t >= lo - 1e-12) && (hi === undefined || t <= hi + 1e-12));
+      }
+    }
     return {
-      labels: ticks.map((v) => this._axisTickLabel(v, 'y')),
+      labels: this._axisTickLabels('y', { ticks, step: tick.step, overridden }),
       mono: true,
     };
   }
@@ -1789,17 +1890,20 @@ export default class ChartBase {
 
     const xType = this._axisScaleType('x');
     const yType = this._axisScaleType('y');
-    const xTick = xType === 'log10' ? generateLogTicks(bounds.xMin, bounds.xMax) : generateTicks(bounds.xMin, bounds.xMax);
-    const yTick = yType === 'log10' ? generateLogTicks(bounds.yMin, bounds.yMax) : generateTicks(bounds.yMin, bounds.yMax);
+    const xTick = this._axisTicks('x', bounds, pa.w);
+    const yTick = this._axisTicks('y', bounds, pa.h);
+    this._stepIgnored = { x: xTick.stepIgnored || false, y: yTick.stepIgnored || false };
 
     // Tick overrides — let callers pin specific x/y positions (e.g. one
     // tick per categorical level). Scale & bounds stay untouched; only the
     // visible tick set changes. Linear axes only.
     if (xType === 'linear' && Array.isArray(this.config.xTicks) && this.config.xTicks.length) {
       xTick.ticks = this.config.xTicks.slice();
+      xTick.overridden = true;
     }
     if (yType === 'linear' && Array.isArray(this.config.yTicks) && this.config.yTicks.length) {
       yTick.ticks = this.config.yTicks.slice();
+      yTick.overridden = true;
     }
 
     // Zoomed log axis: pin to the zoom window instead of the enclosing decades.
@@ -1988,7 +2092,7 @@ export default class ChartBase {
 
     // X-Axis ticks & labels
     if (this.config.showXTicks !== false) {
-      const labels = xTick.ticks.map((v) => this._axisTickLabel(v, 'x'));
+      const labels = this._axisTickLabels('x', xTick);
       const keep = new Set(thinTickLabels(labels, xTick.ticks.map(v => xScale(v)), { fontSize: this.config.tickSize || 11 }));
       xTick.ticks.forEach((v, i) => {
         const x = xScale(v);
@@ -2004,10 +2108,11 @@ export default class ChartBase {
 
     // Y-Axis ticks & labels
     if (this.config.showYTicks !== false) {
-      yTick.ticks.forEach((v) => {
+      const yLabels = this._axisTickLabels('y', yTick);
+      yTick.ticks.forEach((v, i) => {
         const y = yScale(v);
         svgEl('line', { x1: pa.x - 5, y1: y, x2: pa.x, y2: y, stroke: tickColor, 'stroke-width': 1 }, svg);
-        svgText(this._axisTickLabel(v, 'y'), {
+        svgText(yLabels[i], {
           x: pa.x - 10, y: y + 4,
           'text-anchor': 'end', 'font-size': `${this.config.tickSize  }px`, fill: tickTextColor,
           'font-family': FONT_MONO, class: 'tick-label'

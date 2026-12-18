@@ -2,7 +2,7 @@
  * D.Mike — Project charter: Viewmodel.
  *
  * Problembeschreibung (Widget `rich-text`), Ziele und Organigramm. Daten und
- * Kommandos liegen im Model (domain/model.js), die Agentenfläche entsteht aus
+ * Kommandos liegen im Model (domain/model.js), die API entsteht aus
  * dessen Schema. Die Oberfläche setzt sich aus view-Teilen zusammen (Ziele,
  * Organigramm, Stil-Panel); Umsortieren und Umhängen laufen über die Gesten
  * in interaction/. Rückgängig und Wiederholen übernimmt der Verlauf des Kerns.

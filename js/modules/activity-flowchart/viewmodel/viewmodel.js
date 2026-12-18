@@ -2,7 +2,7 @@
  * D.Mike — Activity-Flowchart: Viewmodel.
  *
  * Schritte, Bänder und Kommandos liegen im Model (domain/model.js); die
- * Agentenfläche entsteht aus dessen Schema. Anlegen, Löschen, der
+ * API entsteht aus dessen Schema. Anlegen, Löschen, der
  * Wiedereinstieg und die Unterschritte lösen ihre Kommandos im Template aus
  * (`x-command`, `x-field`), das Verschieben die Gesten (interaction/gestures.js).
  * Exporte: Mapper nach Datenform, Menü und Datei baut der Kern.
@@ -80,7 +80,7 @@ export default createModule({
   },
   view: [substepsView, /** @type {import('./state.types.js').ActivityFlowchartViewFn} */ ((ctx) => ({
     init() {
-      // Eine neue Karte (Werkzeugleiste, Verbinder, Band-Ende, Agent, Wiederholen) ins Bild holen.
+      // Eine neue Karte (Werkzeugleiste, Verbinder, Band-Ende, API-Client, Wiederholen) ins Bild holen.
       let known = new Set(this.model.steps.map((s) => s.id));
       this.$watch(() => this.model.steps.map((s) => s.id).join('\n'), () => {
         const ids = this.model.steps.map((s) => s.id);

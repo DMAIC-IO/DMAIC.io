@@ -54,7 +54,7 @@ export function buildFrame(kernel, ui, extensions) {
   startGlossaryAugmenter();
   // Kontexthilfe am Label: Alt halten zeigt an jedem [data-help-key] mit
   // vorhandenem i18n-Schlüssel ein Fragezeichen — dieselben Schlüssel, die
-  // module.describe an den Agenten gibt.
+  // module.describe an den API-Client gibt.
   setContextHelpConfig({ i18n: kernel.i18n });
   startContextHelp();
   kernel.eventBus.on('language:changed', refreshContextHelp);

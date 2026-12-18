@@ -9,7 +9,7 @@ import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../tes
 import { State } from '../../../js/modules/model-data-generator/domain/model.js';
 import { setModelName, setFields } from '../../../js/core/model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
-import { schemaAgentEntry, readSchemaModel } from '../../../js/core/agent/agent-schema.js';
+import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema.js';
 import { storedSource } from '../../helpers/stored-source.js';
 
 setModelName(State, 'model-data-generator');
@@ -185,7 +185,7 @@ suite('model-data-generator Model — Ableitungen, hasContent, Lesefläche', () 
   });
 
   test('read(): Felder und Ableitungen; Kommandos mit Objekt-Argument', () => {
-    const entry = schemaAgentEntry(State);
+    const entry = schemaApiEntry(State);
     const m = new State();
     const out = readSchemaModel(entry, m, undefined, derived(m));
     assertDeepEqual(Object.keys(out), [
@@ -195,8 +195,8 @@ suite('model-data-generator Model — Ableitungen, hasContent, Lesefläche', () 
     assertDeepEqual(Object.keys(State.schema.commands), ['addFactor', 'removeFactor', 'setFactor', 'setBeta']);
   });
 
-  test('factors und maxOrder sind für den Agenten nicht schreibbar, die Oberfläche schreibt factors weiter', () => {
-    const { settable } = schemaAgentEntry(State);
+  test('factors und maxOrder sind für den API-Client nicht schreibbar, die Oberfläche schreibt factors weiter', () => {
+    const { settable } = schemaApiEntry(State);
     assertTrue(!settable.includes('factors'), 'factors');
     assertTrue(!settable.includes('maxOrder'), 'maxOrder');
     assertDeepEqual(settable, ['betas', 'intercept', 'yName', 'samplingMethod', 'sampleSize', 'noiseStd', 'seed']);

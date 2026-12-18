@@ -289,7 +289,7 @@ suite('ishikawa snapshots: Liste', () => {
     assertEqual(h.vm().model.rows.length, 5);
   });
 
-  test('loadSnapshot ohne Oberfläche (wie der Agent) leert die eingeklappten Zeilen ebenso', async () => {
+  test('loadSnapshot ohne Oberfläche (wie der API-Client) leert die eingeklappten Zeilen ebenso', async () => {
     const h = await mount(withSnapshot());
     h.vm().state.collapsed = [1, 2];
     h.vm().model.loadSnapshot({ snapshotId: 1 });
@@ -416,7 +416,7 @@ suite('ishikawa snapshots: Löschen eines benutzten Snapshots', () => {
     afterRemoval(h);
   });
 
-  test('wie der Agent (model.removeSnapshot): dasselbe', async () => {
+  test('wie der API-Client (model.removeSnapshot): dasselbe', async () => {
     const h = await onTwo();
     h.vm().model.removeSnapshot({ snapshotId: 2 });
     await settle();

@@ -161,7 +161,7 @@ export function registerFieldDirective(Alpine, { i18n, widgets }) {
     /** @type {{ before: any, written: any }|null} */
     let typing = null;
     const takeBack = () => {
-      // Written by someone else meanwhile (undo, command, agent): that value stays.
+      // Written by someone else meanwhile (undo, command, api): that value stays.
       if (!typing || Object.is(typing.before, typing.written) || !Object.is(ch.get(), typing.written)) return;
       try {
         ch.rawSet(typing.before);

@@ -2,7 +2,7 @@
  * D.Mike — Projektkalender: Model.
  *
  * Termine (`events`) sind Inhalt; Ansicht, Tagesachse und Wochentage sind
- * Ansichtsfelder — gespeichert, aber nicht im Lesezustand der Agentenfläche.
+ * Ansichtsfelder — gespeichert, aber nicht im Lesezustand der API.
  * Regeln über zwei Felder stehen als Invarianten. Die Phase eines neuen
  * Termins kommt aus dem aktiven Zyklus (`this.context`); eine Phase aus
  * einem anderen Zyklus bleibt gültig.

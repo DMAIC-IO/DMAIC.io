@@ -1,6 +1,6 @@
 /**
  * Tests für `ctx.instances` im Modulkontext der Workspace: `interact` bindet
- * den Aufrufer und meldet `surface_failed`, solange die Agentenfläche fehlt.
+ * den Aufrufer und meldet `surface_failed`, solange die API fehlt.
  */
 import { suite, test, assertEqual } from '../test-utils.js';
 import { Workspace } from '../../js/ui/workspace.js';

@@ -256,8 +256,10 @@ suite('xy-plot: Viewmodel im Browser', () => {
     await settle();
     assertDeepEqual(vm.visibleSeries.map((s) => s.name), ['Spalte 2']);
     assertDeepEqual(vm.stats.map((r) => r.name), ['Spalte 2']);
-    // No label-derived key is stored: the module gives the series no key yet.
-    assertDeepEqual(JSON.parse(JSON.stringify(vm.model.chart.series)), [{ name: 'Spalte 1', color: '#123456', visible: false }]);
+    // The edit gives the rows ids; the name row then moves to the row's key (never a label-derived key).
+    await settle();
+    assertDeepEqual(JSON.parse(JSON.stringify(vm.model.chart.series)),
+      [{ key: vm.model.datasets[0].id, name: 'Spalte 1', color: '#123456', visible: false }]);
   });
 
   test('legacySeries liegt nach Index über der Reihe, auch der Name; andere Datenreihen leeren sie, Rückgängig holt beides', async () => {

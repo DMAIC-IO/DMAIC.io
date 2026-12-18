@@ -3,7 +3,7 @@
  *
  * Quelle, Merkmale, Befragte, Antworten, Kommandos und Invarianten liegen im
  * Model (domain/model.js), die Auswertung ist dessen Ableitung `evaluation`;
- * die Agentenfläche entsteht aus dem Schema. Hier bleiben:
+ * die API entsteht aus dem Schema. Hier bleiben:
  *  - das Lesen der VoC→CTx-Bäume über `ctx.instances` (in `init`, bei
  *    `module:added`/`module:removed` und bei `data:changed` eines bekannten
  *    Baums) in den UI-State `trees`, daraus die wirksame Verknüpfung

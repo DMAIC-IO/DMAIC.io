@@ -229,7 +229,7 @@ suite('glm-regression: Viewmodel im Browser', () => {
     assertEqual(vm.model.colRefs.length, 2);
   });
 
-  test('Versuchszahl allein auf Y oder unter die X gesetzt (Agent): die Ansicht leert sie im selben Schritt', async () => {
+  test('Versuchszahl allein auf Y oder unter die X gesetzt (API-Client): die Ansicht leert sie im selben Schritt', async () => {
     const h = await mount(saved({ colRefs: [ref('x')], yRef: ref('share') }));
     const vm = h.vm();
     await settle();

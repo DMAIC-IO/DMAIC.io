@@ -359,7 +359,7 @@ suite('core/zeg-sheet-model planZegStack', () => {
 /**
  * P11/R18: gesperrte Nutzerspalten bleiben bei ihrem Datum. Der Stapel läuft
  * gegen das echte Model des Arbeitsblatts (`fakeKernelSurface`, nur
- * `@agent`-Kommandos); geprüft werden die Zellen je Datum danach.
+ * `@api`-Kommandos); geprüft werden die Zellen je Datum danach.
  */
 suite('core/zeg-sheet-model planZegStack: Zeilen wandern ganz (gesperrte Nutzerspalten)', () => {
   const SHEET = 'sheet_1';

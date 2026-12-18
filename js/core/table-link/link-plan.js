@@ -2,7 +2,7 @@
  * D.Mike — Update plan of a linked table (table-link/link-plan.js)
  *
  * Compares the linked columns of a sheet with the current table and plans the
- * agent stack that brings them up to date. Pure. Rows are never removed:
+ * api stack that brings them up to date. Pure. Rows are never removed:
  * `writeColumns` empties the cells below shorter values.
  */
 import { uniqueName, worksheetCells } from '../table-export/to-worksheet.js';

@@ -40,7 +40,7 @@ suite('write guard — model', () => {
     }
   });
 
-  test('the error is recognizable for agents and for the surface', () => {
+  test('the error is recognizable for API clients and for the surface', () => {
     const { m } = doc();
     try { m.finish(); } catch (err) {
       assertEqual(isReadOnlyError(err), true);

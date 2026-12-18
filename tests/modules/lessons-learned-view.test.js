@@ -5,7 +5,7 @@
  * ein Formular für Anlegen und Bearbeiten (letzte Phase als Vorgabe,
  * Maßnahmen mit +, Enter und ×, nur Maßnahmen geändert schreibt), Abhaken
  * und Löschen als je ein Verlaufsschritt, Filter und Suche, Import über die
- * verborgene Dateiauswahl, Änderungen des Agenten, zwei Instanzen (ids je
+ * verborgene Dateiauswahl, Änderungen des API-Clients, zwei Instanzen (ids je
  * Instanz) und Abbau bei offenem Dialog.
  */
 import { suite, test, assertEqual, assertTrue, assertDeepEqual, fakeChartManager } from '../test-utils.js';
@@ -381,7 +381,7 @@ suite('lessons-learned: Viewmodel im Browser', () => {
     unmountAll();
   });
 
-  test('Haken ist ein Schritt; Agent-Änderungen folgen in Karte, Kennzahlen und Kachel', async () => {
+  test('Haken ist ein Schritt; API-Client-Änderungen folgen in Karte, Kennzahlen und Kachel', async () => {
     const h = await mount('ll-1', plain(SMALL));
     await h.expand('a');
     const checks = () => [...h.card('a').querySelectorAll('.ll__action-check')];
@@ -429,7 +429,7 @@ suite('lessons-learned: Viewmodel im Browser', () => {
     await until(() => h.titles().length === 2);
     h.vm().model.removeLesson({ lessonId: 'b' });
     await until(() => h.titles().length === 1);
-    assertEqual(h.confirms.length, 1, 'Agent ohne Rückfrage');
+    assertEqual(h.confirms.length, 1, 'API-Client ohne Rückfrage');
     unmountAll();
   });
 

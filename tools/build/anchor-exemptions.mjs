@@ -1,13 +1,13 @@
 /**
  * Bewusst unverankerte Beschriftungen freigegebener Module. Je Modul eine Liste `{ match, reason, count? }`:
  * `match` ist ein Teilstring des ganzen Elements samt Inhalt, so wie
- * `agent:report -- --verbose` es hinter `<datei>:<zeile>:` ausgibt (z. B.
+ * `api:report -- --verbose` es hinter `<datei>:<zeile>:` ausgibt (z. B.
  * `<th>n</th>` oder `t('ofTolerance')`). Ein bloßes `<th>` träfe jede
  * attributlose Kopfzelle, auch künftige — also so eng wie möglich fassen.
  * `reason` sagt, warum dort kein Fragezeichen hingehört (Fließtext,
  * Wiederholung je Zeile, reine Einheit, Eingabetabelle). Ohne Grund kein
  * Eintrag — `countAnchorCoverage` wirft. `count` (optional) ist die erwartete
- * Trefferzahl; weicht sie ab, meldet `agent:report` die Ausnahme als
+ * Trefferzahl; weicht sie ab, meldet `api:report` die Ausnahme als
  * „Ausnahme mit falscher Trefferzahl“.
  *
  * @type {Record<string, Array<{ match: string, reason: string, count?: number }>>}
@@ -56,11 +56,11 @@ export const ANCHOR_EXEMPTIONS = {
     { match: 'ccdLabel(id)', reason: 'Zeilenkopf je Eigenschaft des CCD-Vergleichs', count: 1 },
   ],
   'triz-function-analysis': [
-    { match: ':class="headClass(c)" x-text="c.name"', reason: 'Spaltenkopf je Komponente der Interaktionsmatrix (Name aus den Daten); die Paare beschreibt der Agent unter interactions', count: 1 },
+    { match: ':class="headClass(c)" x-text="c.name"', reason: 'Spaltenkopf je Komponente der Interaktionsmatrix (Name aus den Daten); die Paare beschreibt der API-Client unter interactions', count: 1 },
     { match: ':class="headClass(r)" x-text="r.name"', reason: 'Zeilenkopf je Komponente der Interaktionsmatrix (Name aus den Daten)', count: 1 },
   ],
   'data-import': [
-    { match: 'data-import__col-name', reason: 'Kopf je Spalte (Name und Typ aus den Daten); die Spalten beschreibt der Agent unter asyncTasks.parse.value.sheets', count: 1 },
+    { match: 'data-import__col-name', reason: 'Kopf je Spalte (Name und Typ aus den Daten); die Spalten beschreibt der API-Client unter asyncTasks.parse.value.sheets', count: 1 },
   ],
   'contour-plot': [
     { match: 'betaLabel(', reason: 'je Koeffizient ein Feld; der Satz steht am Abschnittstitel', count: 1 },
@@ -138,13 +138,13 @@ export const ANCHOR_EXEMPTIONS = {
     { match: "t('ppmColKind')", reason: 'Spalte der Zeilennamen; die Sätze stehen an den Wertspalten', count: 1 },
   ],
   'process-map': [
-    { match: 'class="pmap__sipoc-option" :class="importOptionClass(opt)"', reason: 'Auswahlzeile je SIPOC-Instanz im Importdialog; keine Agentenaktion', count: 1 },
+    { match: 'class="pmap__sipoc-option" :class="importOptionClass(opt)"', reason: 'Auswahlzeile je SIPOC-Instanz im Importdialog; keine API-Aktion', count: 1 },
   ],
   'activity-flowchart': [
-    { match: 'class="af__import-option"', reason: 'Auswahlzeile je Quelle im Importdialog; keine Agentenaktion', count: 1 },
+    { match: 'class="af__import-option"', reason: 'Auswahlzeile je Quelle im Importdialog; keine API-Aktion', count: 1 },
   ],
   'deployment-flowchart': [
-    { match: 'class="df__import-option"', reason: 'Auswahlzeile je Quelle im Importdialog; keine Agentenaktion', count: 1 },
+    { match: 'class="df__import-option"', reason: 'Auswahlzeile je Quelle im Importdialog; keine API-Aktion', count: 1 },
   ],
   ishikawa: [
     { match: 'class="ishikawa__col-nr">#</th>', reason: 'Spaltenkopf der laufenden Nummer (Ursachen, Fakten, Experimente), nur das Zeichen #; kein eigenes Feld', count: 3 },
@@ -152,7 +152,7 @@ export const ANCHOR_EXEMPTIONS = {
     { match: '<label class="ishikawa__hyp-pick-row">', reason: 'Eintrag je Experiment bzw. Ursache in den Verknüpfungsdialogen, Text aus den Daten; die Liste ist über ihren Parameter verankert', count: 2 },
   ],
   'opportunity-flowchart': [
-    { match: 'class="of__import-option"', reason: 'Auswahlzeile je Quelle im Importdialog; keine Agentenaktion', count: 1 },
+    { match: 'class="of__import-option"', reason: 'Auswahlzeile je Quelle im Importdialog; keine API-Aktion', count: 1 },
   ],
   'survey-builder': [
     { match: ':value="opt.id"', reason: 'Option einer Bedingungszeile; ihr Text ist die Option selbst, die Bedingungen sind am Titel der Bedingungen verankert', count: 1 },

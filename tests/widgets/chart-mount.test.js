@@ -1091,4 +1091,43 @@ suite('Diagramm-Widgets: roles', () => {
     assertEqual(seen.length, 0);
     assertEqual(cm.log.updated.length, before + 1);
   });
+  test('scatter: an editor write moves settings stored under a series name to the series key', async () => {
+    const cm = fakeManager();
+    const scatter = { series: [{ key: 'r1', name: 'Umsatz', x: [1, 2], y: [3, 4] }, { key: 'r2', name: 'Kosten', x: [1, 2], y: [1, 5] }] };
+    const stored = {
+      series: [{ name: 'Umsatz', color: '#ff0000' }],
+      fills: [{ series: 'Umsatz', to: 'series', value: 0, toSeries: 'Kosten', zone: 'above', color: 'rgba(0,0,0,0.2)' }],
+    };
+    const tpl = '<div x-widget="scatter-chart" x-widget-config="scatter" x-widget-value="model.chartEdits"></div>';
+    const { root, data } = await host(tpl, { cm, Model: ScatterDoc, model: { chartEdits: stored }, extra: { scatter } });
+    // Opening writes nothing.
+    assertEqual(data.model.chartEdits.fills[0].series, 'Umsatz');
+    const chart = cm.log.created[0];
+    chart.config.series[1].color = '#00ff00';
+    chart.config.onEditorChange(chart);
+    await flush();
+    const now = JSON.parse(JSON.stringify(data.model.chartEdits));
+    assertDeepEqual([now.fills[0].series, now.fills[0].toSeries], ['r1', 'r2']);
+    assertDeepEqual(now.series.map((r) => [r.key, r.name, r.color]), [['r1', 'Umsatz', '#ff0000'], ['r2', 'Kosten', '#00ff00']]);
+    root.remove();
+  });
+
+  test('scatter: series that get keys (a write gave their rows ids) take over the settings stored under their names', async () => {
+    const cm = fakeManager();
+    const stored = { series: [{ name: 'Y', color: '#ff0000' }], fills: [{ series: 'Y', to: 'value', value: 0, zone: 'all', color: 'rgba(0,0,0,0.2)' }] };
+    const tpl = '<div x-widget="scatter-chart" x-widget-config="scatter" x-widget-value="model.chartEdits"></div>';
+    const { root, data } = await host(tpl, {
+      cm, Model: ScatterDoc, model: { chartEdits: stored },
+      extra: { scatter: { series: [{ name: 'Y', x: [1, 2], y: [3, 4] }] } },
+    });
+    await flush();
+    assertEqual(data.model.chartEdits.fills[0].series, 'Y');
+    data.scatter = { series: [{ key: 'r1', name: 'Y', x: [1, 2], y: [3, 4] }] };
+    await flush();
+    await flush();
+    const now = JSON.parse(JSON.stringify(data.model.chartEdits));
+    assertEqual(now.fills[0].series, 'r1');
+    assertDeepEqual(now.series, [{ key: 'r1', name: 'Y', color: '#ff0000' }]);
+    root.remove();
+  });
 });

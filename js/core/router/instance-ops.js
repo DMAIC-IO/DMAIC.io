@@ -69,7 +69,7 @@ export function instanceWorld(stateManager, activeCycle, completed) {
  * @param {boolean} [options.preserveSelection=false] Also keep an empty
  *   selection when a silent add creates the first tab in the current phase.
  * @param {string} [options.phase]  Zielphase, die die Ableitung überschreibt.
- *   Genutzt von der Agentenfläche: dort hat der Prüfer die Phase bereits
+ *   Genutzt von der API: dort hat der Prüfer die Phase bereits
  *   gegen `allowedPhases` geprüft, bevor irgendein Seiteneffekt passiert.
  * @param {string|null} [options.callerPhase]  Phase der aufrufenden Instanz
  *   eines Modul-Stapels (`callerPhaseAllows`)
@@ -80,11 +80,11 @@ export function instanceWorld(stateManager, activeCycle, completed) {
 export function createInstance(stateManager, moduleRegistry, eventBus, moduleId, def, { silent = false, preserveSelection = false, phase, callerPhase = null } = {}) {
   // Keine eigene Ableitung mehr: die Vorgabephase ist die, die auch das
   // Anlegemenü anbietet. Der ausdrückliche `phase`-Überschreiber bleibt —
-  // ihn braucht die Agentenfläche für die 26 mehrdeutigen Paare.
+  // ihn braucht die API für die 26 mehrdeutigen Paare.
   const cycle = moduleRegistry.getActiveCycle();
   const targetPhase = phase || defaultPhaseFor(def, cycle);
 
-  // Dieselbe Regel wie Kachel und Agentenfläche. Eine Absage wirft, statt
+  // Dieselbe Regel wie Kachel und API. Eine Absage wirft, statt
   // still nichts zu tun: ein Aufrufer, der eine Instanz-Id erwartet, bekäme
   // sonst eine Phantom-Id. `reason` (und `allowedPhases`) hängen am Fehler.
   const verdict = canAddInstance(def, targetPhase, instanceWorld(stateManager, cycle, stateManager.isCompleted?.()), { callerPhase });
@@ -119,7 +119,7 @@ export function isInstanceRefusal(err) {
 
 /**
  * The user-facing text for a refusal, from the texts the tile menu and the
- * agent surface already use for the same reasons. An unknown reason falls
+ * api surface already use for the same reasons. An unknown reason falls
  * back to the error message.
  * @param {Error & { reason?: string, allowedPhases?: string[] }} err  a refusal (`isInstanceRefusal`)
  * @param {string} moduleId
@@ -222,7 +222,7 @@ export function allowedPhasesFor(def, activeCycle) {
  * Module, die ein Modul-Stapel (`ctx.instances.interact`) auch in der Phase
  * der aufrufenden Instanz anlegen darf, obwohl sie sonst nur in ihrer
  * eigenen Phase leben: ein Werkzeug legt sein Arbeitsblatt neben sich an.
- * Ein Agent von außen bleibt bei `allowedPhasesFor`.
+ * Ein API-Client von außen bleibt bei `allowedPhasesFor`.
  */
 export const CALLER_PHASE_MODULES = Object.freeze(['worksheet']);
 
@@ -293,7 +293,7 @@ export function canAddInstance(def, phase, world, { callerPhase = null } = {}) {
     return { ok: false, reason: 'wrongPhase', allowedPhases: allowed };
   }
 
-  // Dieselbe Bedeutung wie `isSingleton` in agent-catalog.js (das hier nicht
+  // Dieselbe Bedeutung wie `isSingleton` in api-catalog.js (das hier nicht
   // importiert werden kann: es importiert diese Datei).
   if (def.singleton === true) {
     for (const inst of world.instances.values()) {

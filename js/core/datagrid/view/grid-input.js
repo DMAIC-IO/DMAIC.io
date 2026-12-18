@@ -1160,7 +1160,7 @@ export function createGridInput(view, {
     },
     /**
      * Übernimmt eine offene Zellbearbeitung wie Enter (ohne die Auswahl zu
-     * bewegen) — vor einem Agentenstapel (`settle` → `flushPendingWork`).
+     * bewegen) — vor einem API-Stapel (`settle` → `flushPendingWork`).
      * @returns {boolean} ob ein Editor offen war
      */
     commitEditor() {

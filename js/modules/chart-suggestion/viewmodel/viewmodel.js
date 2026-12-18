@@ -25,7 +25,7 @@ import { thumbIcon, thumbRaw } from './thumbs.js';
 /**
  * Die Lesefläche dieses Moduls, wie `read()` sie liefert.
  *
- * @typedef {object} AgentRead
+ * @typedef {object} ApiRead
  * @property {Selection|null} selection  the selected columns and their source sheet, or null without a selection
  * @property {import('../domain/model.js').SuggestionEntry[]} suggestions  the matching charts in rank order, with translation keys instead of texts
  * @property {string|null} selectedChartType  the picked chart type, or null without suggestions

@@ -1,7 +1,7 @@
 /**
  * Multivariate Regelkarte: die Rechnung (domain/analyze.js) gegen die
  * Altrechnung. Die Literale haben die Form von `read().result` des Altmoduls
- * (`_agentResult`) für die Altprojekt-Fixture (α = 0,01, Phase I = 20; KPIs
+ * (`_apiResult`) für die Altprojekt-Fixture (α = 0,01, Phase I = 20; KPIs
  * wie im E2E „Legacy project“ aus Task 0) und das Beispiel
  * `spc-multivariate-t2` (α = 0,0027, alle Zeilen; Sonde (b)).
  */

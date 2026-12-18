@@ -6,12 +6,12 @@
  * `data-id`. Die Position trägt neben `{ group, index }` die id der
  * gezogenen Zeile und `beforeId`: die Zeile, vor der sie landet (`null` am
  * Ende; die eigene id am Ausgangsplatz). Das Kommando ist „vor Zeile X“ wie
- * die Agentenaktion.
+ * die API-Aktion.
  */
 import { defineGesture } from '../../../core/interaction/define.js';
 import { reorder, groupsOf, itemsOf } from '../../../core/interaction/gestures/reorder.js';
 
-/** Kommando → Art der Vorschau und Parameternamen der Agentenaktion. */
+/** Kommando → Art der Vorschau und Parameternamen der API-Aktion. */
 const COMMANDS = Object.freeze({
   moveFactBefore: Object.freeze({ kind: 'facts', id: 'factId', target: 'targetFactId' }),
   moveExperimentBefore: Object.freeze({ kind: 'experiments', id: 'experimentId', target: 'targetExperimentId' }),

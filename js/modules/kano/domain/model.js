@@ -70,7 +70,7 @@ export class State extends defineModel({
     source: object({
       instanceId: text({ nullable: true }),
       level: oneOf(['need', 'driver', 'req']),
-    }, { agentWrite: false }),
+    }, { apiWrite: false }),
     /** die Erfassungsoptionen: die dritte Frage nach der Wichtigkeit an oder aus */
     options: object({ importance: boolean({ default: true }) }),
     /** die zu bewertenden Merkmale in Erfassungsreihenfolge */
@@ -80,22 +80,22 @@ export class State extends defineModel({
       label: text(),
       path: text(),
       missing: boolean(),
-    }), { bulk: true, agentWrite: false }),
+    }), { bulk: true, apiWrite: false }),
     /** die Befragten in Anlegereihenfolge */
     respondents: list(object({
       id: text({ nonEmpty: true }),
       name: text(),
-    }), { agentWrite: false }),
+    }), { apiWrite: false }),
     /** die Antworten je Befragter und darin je Merkmal */
     answers: map(idOf('respondents'), map(idOf('items'), object({
       f: number({ nullable: true, integer: true, min: 1, max: 5 }),
       d: number({ nullable: true, integer: true, min: 1, max: 5 }),
       w: number({ nullable: true, integer: true, min: 1, max: 9 }),
-    })), { agentWrite: false }),
+    })), { apiWrite: false }),
   },
   view: {
     /** die Befragte, deren Antworten das Erfassungsraster zeigt */
-    activeRespondentId: text({ nullable: true, agentWrite: false }),
+    activeRespondentId: text({ nullable: true, apiWrite: false }),
     /** die Editor-Einstellungen des Better/Worse-Diagramms */
     scatterEdits: scatterChart.edits(),
   },

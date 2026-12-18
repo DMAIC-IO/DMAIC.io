@@ -421,7 +421,7 @@ suite('process-map: Viewmodel im Browser', () => {
     unmountAll();
   });
 
-  test('Loop: Schalter an und aus, Bedingung über x-field, Ziel-Auswahl, Ablehnung am Agenten, Rework mit Fokus', async () => {
+  test('Loop: Schalter an und aus, Bedingung über x-field, Ziel-Auswahl, Ablehnung am API-Client, Rework mit Fokus', async () => {
     const h = await mount('pm-1', plain(SMALL));
     const toggle = () => h.card('s2').querySelector('.pmap__step-loop-toggle');
     assertEqual(toggle().getAttribute('aria-pressed'), 'false');
@@ -438,7 +438,7 @@ suite('process-map: Viewmodel im Browser', () => {
     const cond = /** @type {HTMLInputElement} */ (band.querySelector('.pmap__loop-condition'));
     await h.type(cond, 'Zu weich');
     await until(() => h.vm().model.steps[1].loop.condition === 'Zu weich');
-    // Agent: Ziel hinter der Quelle wird abgelehnt, die Auswahl bleibt
+    // API-Client: Ziel hinter der Quelle wird abgelehnt, die Auswahl bleibt
     let err = null;
     try { h.vm().model.setLoopTarget({ stepId: 's2', targetStepId: 's3' }); } catch (e) { err = e; }
     assertEqual(err?.hintKey, 'loopTargetNotBefore');
@@ -488,7 +488,7 @@ suite('process-map: Viewmodel im Browser', () => {
     unmountAll();
   });
 
-  test('„+ Detail-Schritt“ fokussiert nach dem Klick, nicht nach Wiederholen und nicht beim Agenten', async () => {
+  test('„+ Detail-Schritt“ fokussiert nach dem Klick, nicht nach Wiederholen und nicht beim API-Client', async () => {
     const h = await mount('pm-1', plain(SMALL));
     const add = /** @type {HTMLButtonElement} */ (h.q('.fc-substeps[data-step-id="s1"] .fc-substep-add'));
     add.focus();

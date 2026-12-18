@@ -148,8 +148,8 @@ suite('MSA Typ 6 Model — Kommandos', () => {
       assertDeepEqual([m.params.mu0, m.params.sigma0], [1, 2]);
     }
   });
-  test('sourceTyp1InstanceId ist für den Agenten nicht schreibbar', () => {
-    assertEqual(State.schema.fields.sourceTyp1InstanceId.agentWrite, false);
+  test('sourceTyp1InstanceId ist für den API-Client nicht schreibbar', () => {
+    assertEqual(State.schema.fields.sourceTyp1InstanceId.apiWrite, false);
   });
 });
 

@@ -9,7 +9,7 @@
  * sie darum nicht.
  */
 import { computeGageRunChart, splitPanelRows } from '../../../engines/gage-run-chart-engine.js';
-import { finiteOrNull } from '../../../core/agent/agent-results.js';
+import { finiteOrNull } from '../../../core/api/api-results.js';
 
 /**
  * Das gerechnete Ergebnis, wie `read().result` es liefert.
@@ -162,7 +162,7 @@ export function noDataOf(analysis) {
 }
 
 /**
- * Das Ergebnis für den Agenten in der Form der Altfläche.
+ * Das Ergebnis für den API-Client in der Form der Altfläche.
  * @param {Analysis|null} analysis
  * @param {{ refValue: number|null }} model
  * @returns {Result|null} null ohne Ergebnis und ohne verwertbare Messwerte
