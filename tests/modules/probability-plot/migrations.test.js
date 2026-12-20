@@ -92,12 +92,12 @@ suite('probability-plot: Migration', () => {
 
   test('seriesOverrides → legacySeries: Name, leere Texte, ungültige Zahl, Fremdschlüssel, Index-Lücke', () => {
     assertDeepEqual(legacySeriesFrom([
-      { name: '', color: '', lineColor: '#1', markerSymbol: 'square', markerStroke: '', markerSize: -1, markerStrokeWidth: 2, visible: 'ja', foo: 1 },
+      { name: '', color: '', lineColor: '#111', markerSymbol: 'square', markerStroke: '', markerSize: -1, markerStrokeWidth: 2, visible: 'ja', foo: 1 },
       null,
       { markerSize: 'x', markerStrokeWidth: Infinity, visible: false },
       { name: 'C', markerSize: 0, color: 7 },
     ]), [
-      { lineColor: '#1', markerSymbol: 'square', markerStrokeWidth: 2 },
+      { lineColor: '#111', markerSymbol: 'square', markerStrokeWidth: 2 },
       {},
       { visible: false },
       { name: 'C', markerSize: 0 },

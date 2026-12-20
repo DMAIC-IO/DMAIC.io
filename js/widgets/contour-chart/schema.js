@@ -1,5 +1,5 @@
 /** Konturdiagramm (Typ `contour`): Gitter mit Zeile 0 oben, fehlende Werte als `null`, Messpunkte, Darstellung. */
-import { text, number, boolean, oneOf, list, object } from '../../core/model.js';
+import { text, number, boolean, oneOf, list, object, color } from '../../core/model.js';
 import ContourChart from '../../core/chart/types/contour.js';
 import { chartWidget } from '../chart-parts.js';
 
@@ -21,7 +21,7 @@ export default chartWidget({
     gridRes: oneOf([40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200], ed),
     showLines: boolean(ed), showLabels: boolean(ed), showDataPoints: boolean(ed),
     markerSymbol: text(ed), markerSize: number({ ...ed, min: 2, max: 24 }),
-    markerColor: text(ed), markerStroke: text(ed),
+    markerColor: color(ed), markerStroke: color(ed),
     markerStrokeWidth: number({ ...ed, min: 0, max: 6 }),
     markerStrokeDash: oneOf(['solid', 'dash', 'dot', 'dashdot', 'longdash'], ed),
   },

@@ -1,5 +1,5 @@
 /** Verlaufsdiagramm (Typ `run-chart`): Werte in Reihenfolge mit Median. */
-import { text, number, list } from '../../core/model.js';
+import { text, number, list, color } from '../../core/model.js';
 import { chartWidget } from '../chart-parts.js';
 
 const opt = { optional: true };
@@ -10,7 +10,7 @@ export default chartWidget({
   type: 'run-chart',
   keys: {
     values: list(number(), opt), median: number(opt),
-    pointColor: text(ed), aboveColor: text(ed), pointStroke: text({ ...ed, nullable: true }),
+    pointColor: color(ed), aboveColor: color(ed), pointStroke: color({ ...ed, nullable: true }),
     pointSize: number({ ...ed, min: 0 }), pointStrokeWidth: number({ ...ed, min: 0 }), pointSymbol: text(ed),
     lineColor: text(opt),
   },

@@ -8,7 +8,7 @@
  * `label` als im Editor geändertem Namen).
  * Rein: importiert nur core/model.js.
  */
-import { defineWidget, text, number, boolean, oneOf, list, object, map } from '../core/model.js';
+import { defineWidget, text, number, boolean, oneOf, list, object, map, color } from '../core/model.js';
 
 const opt = { optional: true };
 const ed = { optional: true, editable: true };
@@ -16,12 +16,12 @@ const ed = { optional: true, editable: true };
 /** Bezugslinie, wie der Diagramm-Editor sie schreibt. */
 export const REF_LINE = object({
   dir: oneOf(['h', 'v']), value: number(),
-  label: text(opt), showLabel: boolean(opt), hidden: boolean(opt), dash: oneOf(['solid', 'dash', 'dot', 'dashdot', 'longdash'], opt), width: number(opt), color: text(opt),
+  label: text(opt), showLabel: boolean(opt), hidden: boolean(opt), dash: oneOf(['solid', 'dash', 'dot', 'dashdot', 'longdash'], opt), width: number(opt), color: color(opt),
 });
 /** Bezugsbereich, wie der Diagramm-Editor ihn schreibt. */
 export const REF_AREA = object({
   dir: oneOf(['x', 'y']), min: number(), max: number(),
-  label: text(opt), color: text(opt), hidden: boolean(opt),
+  label: text(opt), color: color(opt), hidden: boolean(opt),
 });
 /**
  * A line or area the module computes: like the editor's, plus an optional
@@ -32,7 +32,7 @@ const keyed = (/** @type {any} */ spec) => object({ key: text(opt), ...spec.shap
 
 /** Editor settings of series that come from the data, keyed by their name (core/chart/series-styles.js). */
 export const SERIES_STYLES = list(object({
-  name: text(), label: text(opt), color: text(opt), symbol: text(opt), visible: boolean(opt),
+  name: text(), label: text(opt), color: color(opt), symbol: text(opt), visible: boolean(opt),
 }), ed);
 
 /**
@@ -62,9 +62,9 @@ export const AXIS_FORMAT = object({
  * in core/chart/plot-fill.js (not imported: this file only imports core/model.js).
  */
 export const PLOT_FILL = object({
-  mode: oneOf(['solid', 'gradient']), color: text(opt),
+  mode: oneOf(['solid', 'gradient']), color: color(opt),
   anchor: oneOf(['area', 'x', 'y'], opt), angle: number({ ...opt, integer: true, min: 0, max: 359 }),
-  stops: list(object({ pos: number(), color: text() }), { ...opt, minCount: 2, maxCount: 10 }),
+  stops: list(object({ pos: number(), color: color() }), { ...opt, minCount: 2, maxCount: 10 }),
 }, { ...ed, nullable: true });
 
 /** Schlüssel aller Typen (ChartBase). */
@@ -73,13 +73,13 @@ export const BASE = Object.freeze({
   showXLabel: boolean(ed), showYLabel: boolean(ed), showLegend: boolean(ed),
   // Farben aus den Textstil-Quadraten (Titel, Achsenbeschriftung je Achse, Skala); ohne Wert gilt die Themefarbe,
   // ohne xLabelSize/yLabelSize gilt labelSize. Reihenfolge wie ChartBase.editorKeys.
-  titleSize: number({ ...ed, min: 6, max: 48 }), titleColor: text(ed), labelSize: number({ ...ed, min: 6, max: 48 }),
+  titleSize: number({ ...ed, min: 6, max: 48 }), titleColor: color(ed), labelSize: number({ ...ed, min: 6, max: 48 }),
   xLabelSize: number({ ...ed, min: 6, max: 48 }), yLabelSize: number({ ...ed, min: 6, max: 48 }),
-  xLabelColor: text(ed), yLabelColor: text(ed),
-  tickSize: number({ ...ed, min: 6, max: 48 }), tickColor: text(ed), legendSize: number({ ...ed, min: 6, max: 48 }),
-  showXTicks: boolean(ed), showYTicks: boolean(ed), showXGrid: boolean(ed), showYGrid: boolean(ed), bgColor: text({ ...ed, nullable: true }), plotFill: PLOT_FILL,
+  xLabelColor: color(ed), yLabelColor: color(ed),
+  tickSize: number({ ...ed, min: 6, max: 48 }), tickColor: color(ed), legendSize: number({ ...ed, min: 6, max: 48 }),
+  showXTicks: boolean(ed), showYTicks: boolean(ed), showXGrid: boolean(ed), showYGrid: boolean(ed), bgColor: color({ ...ed, nullable: true }), plotFill: PLOT_FILL,
   // Frame around the whole chart; without frameColor the theme colour applies.
-  frameStyle: oneOf(['none', 'solid', 'dash', 'dot', 'longdash'], ed), frameColor: text(ed), frameWidth: number({ ...ed, min: 0.5, max: 10 }),
+  frameStyle: oneOf(['none', 'solid', 'dash', 'dot', 'longdash'], ed), frameColor: color(ed), frameWidth: number({ ...ed, min: 0.5, max: 10 }),
   refLines: list(REF_LINE, ed), refAreas: list(REF_AREA, ed),
   // Vom Modul berechnete Linien/Bereiche: gezeichnet vor denen des Editors,
   // nicht im Editor, nicht gespeichert (ChartBase._allRefLines).

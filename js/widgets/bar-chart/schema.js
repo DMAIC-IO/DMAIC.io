@@ -1,5 +1,5 @@
 /** Balkendiagramm (Typ `bar`): Kategorien mit Gruppen, gestapelt oder gruppiert. */
-import { text, number, boolean, list, object } from '../../core/model.js';
+import { text, number, boolean, list, object, color } from '../../core/model.js';
 import { chartWidget } from '../chart-parts.js';
 
 const opt = { optional: true };
@@ -9,8 +9,8 @@ const ed = { optional: true, editable: true };
  * `key`: stable identity of the group; editor settings of a group are stored under it.
  */
 const groups = list(object({
-  key: text(opt), name: text(), values: list(number()), color: text(ed), colors: list(text(), opt),
-  visible: boolean(ed), stroke: text(ed), strokeWidth: number({ ...ed, min: 0 }),
+  key: text(opt), name: text(), values: list(number()), color: color(ed), colors: list(text(), opt),
+  visible: boolean(ed), stroke: color(ed), strokeWidth: number({ ...ed, min: 0 }),
 }), opt);
 
 export default chartWidget({

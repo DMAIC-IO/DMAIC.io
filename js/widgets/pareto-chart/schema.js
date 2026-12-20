@@ -1,5 +1,5 @@
 /** Pareto-Diagramm (Typ `pareto`): Einträge oder Kategorien mit Gruppen, Sammelposten, Summenlinie. */
-import { text, number, boolean, list, object } from '../../core/model.js';
+import { text, number, boolean, list, object, color } from '../../core/model.js';
 import { chartWidget } from '../chart-parts.js';
 
 const opt = { optional: true };
@@ -17,7 +17,7 @@ export default chartWidget({
     valueDecimals: number({ ...opt, integer: true, min: 0 }),
     otherLabel: text(opt), otherCountTemplate: text(opt),
     refLineValue: number({ ...ed, min: 0 }), maxItems: number({ ...ed, integer: true, min: 1 }), otherBucket: boolean(ed),
-    cumDotSymbol: text(ed), cumDotSize: number({ ...ed, min: 0 }), cumDotFill: text(ed),
-    cumDotStroke: text(ed), cumDotStrokeWidth: number({ ...ed, min: 0 }),
+    cumDotSymbol: text(ed), cumDotSize: number({ ...ed, min: 0 }), cumDotFill: color(ed),
+    cumDotStroke: color(ed), cumDotStrokeWidth: number({ ...ed, min: 0 }),
   },
 });

@@ -45,6 +45,7 @@ import { plainLength } from './rich-text.js';
 import { TableData, isCell } from './table-data.js';
 import { readOnlyReason, readOnlyError, requireWritable } from './write-guard.js';
 import { withRowIds } from './dataset-ids.js';
+import { isCssColor, CSS_COLOR_FORMS } from './css-color.js';
 
 // ─── Feld-Konstruktoren ─────────────────────────────────────
 
@@ -60,6 +61,12 @@ function spec(kind, props, opts = {}) {
  * @param {{ trim?: boolean, nonEmpty?: boolean } & object} [opts] @returns {Readonly<object>}
  */
 export const text = (opts) => spec('text', {}, opts);
+/**
+ * Colour of a chart setting: a text with `format: 'color'`, checked against
+ * the CSS colour grammar of `core/css-color.js` (`''` = theme colour).
+ * @param {object} [opts] @returns {Readonly<object>}
+ */
+export const color = (opts) => spec('text', { format: 'color' }, opts);
 /** Zahl, Grenzen wie `requireNumber`. @param {object} [opts] @returns {Readonly<object>} */
 export const number = (opts) => spec('number', {}, opts);
 /** Wahrheitswert. @param {object} [opts] @returns {Readonly<object>} */
@@ -750,6 +757,7 @@ export function checkValue(s, name, value, ctx = {}) {
       const v = requireText(name, value);
       const out = s.trim === true ? v.trim() : v;
       if (s.nonEmpty === true) requireForm(name, value, out !== '', 'a non-empty text');
+      if (s.format === 'color') requireForm(name, value, isCssColor(out), CSS_COLOR_FORMS);
       return out;
     }
     case 'number': return requireNumber(name, value, bounds(s));
