@@ -250,7 +250,7 @@ export async function describeModule({ moduleRegistry, i18n, registry, getHelp }
       // oder zu groß wäre" (ApiRead-Typedef, z. B. worksheet). Ohne dieses
       // Durchreichen erzeugt der Extraktor die Marke und niemand sieht sie.
       derived: field.derived === true,
-      help: contextHelp(i18n, moduleId, `fields.${name}.help`, field.help),
+      help: fieldHelp(i18n, moduleId, name, field),
       ...(Array.isArray(field.rules) ? { rules: expandRules(field.rules, cycle) } : {}),
       // Spaltenslots einer Datensatzliste: je Slot die Regeln (`types:numeric`, `required`, …).
       ...(field.slots && typeof field.slots === 'object'
@@ -351,6 +351,23 @@ function describeKeys(i18n, moduleId, node, cycle) {
       ...describeKeys(i18n, moduleId, k, cycle),
     })),
   };
+}
+
+/**
+ * Help of a field: the module's own sentence (`fields.<name>.help`) wins; else a
+ * field with `helpKey` (chart settings) takes that shared sentence, after the
+ * module caption under `helpLabel` (`‹caption› — ‹sentence›`); else the JSDoc prose.
+ * @param {object} i18n @param {string} moduleId @param {string} name
+ * @param {{ help?: string, helpKey?: string, helpLabel?: string }} field
+ * @returns {string}
+ */
+function fieldHelp(i18n, moduleId, name, field) {
+  const own = `modules.${moduleId}.fields.${name}.help`;
+  if (!field.helpKey || i18n.exists?.(own)) return contextHelp(i18n, moduleId, `fields.${name}.help`, field.help);
+  const text = contextHelp(i18n, moduleId, field.helpKey, field.help);
+  const labelKey = field.helpLabel ? `modules.${moduleId}.${field.helpLabel}` : null;
+  const label = labelKey && i18n.exists?.(labelKey) ? i18n.t(labelKey) : '';
+  return label && text ? `${label} — ${text}` : label || text;
 }
 
 /**

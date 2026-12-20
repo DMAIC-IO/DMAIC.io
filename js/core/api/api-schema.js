@@ -174,6 +174,42 @@ function objectKeys(spec) {
   return { keysOf: spec.keysOf, keys: describedKeys(spec.shape) };
 }
 
+/** Help path of chart settings, relative to `modules.<id>.` (falls back to `modules.shared.`). */
+const CHART_SETTINGS = 'chartSettings';
+
+/**
+ * The chart settings spec of a field: the field itself (`<Widget>.edits()`) or the
+ * value of a `map` of them; `null` for any other field.
+ * @param {any} spec @returns {any|null}
+ */
+function chartSettingsOf(spec) {
+  if (spec?.chartSettings === true) return spec;
+  if (spec?.kind === 'map' && spec.value?.chartSettings === true) return spec.value;
+  return null;
+}
+
+/**
+ * Keys of chart settings for `describe`: one sentence per key NAME at every level
+ * (`chartSettings.keys.<name>.help`), so `color` reads the same under `refLines`,
+ * `series` and `plotFill.stops`; nested under `object` and lists of objects.
+ * @param {Record<string, any>} shape @returns {{ keysOf: string, keysHelp: string, keysHelpSuffix: string, keys: Record<string, object> }}
+ */
+function chartSettingsKeys(shape) {
+  const keys = {};
+  for (const [k, v] of Object.entries(shape)) {
+    const inner = v.kind === 'object' ? v : v.kind === 'list' && v.item?.kind === 'object' ? v.item : null;
+    const rules = ruleTokens(v);
+    keys[k] = {
+      type: describeType(v),
+      help: '',
+      ...(v.optional === true ? { optional: true } : {}),
+      ...(rules.length ? { rules } : {}),
+      ...(inner ? chartSettingsKeys(inner.shape) : {}),
+    };
+  }
+  return { keysOf: CHART_SETTINGS, keysHelp: `${CHART_SETTINGS}.keys`, keysHelpSuffix: 'help', keys };
+}
+
 /**
  * Type, rules and nested keys of each entry, for `describe`.
  * @param {Record<string, any>} shape
@@ -251,6 +287,7 @@ export function schemaApiEntry(Model, vmCommands = {}, { asyncTasks = {} } = {})
   for (const [name, spec] of Object.entries(schema.fields)) {
     const rules = ruleTokens(spec);
     const omit = omitPathsOf(spec);
+    const settings = chartSettingsOf(spec);
     fields[name] = {
       type: describeType(spec),
       help: '',
@@ -272,6 +309,12 @@ export function schemaApiEntry(Model, vmCommands = {}, { asyncTasks = {} } = {})
           extension: Object.fromEntries(Object.entries(spec.extension.shape).map(([k, v]) => [k, extensionTokens(v)])),
           ...datasetsKeys(spec, `fields.${name}`),
         } : {}),
+      // Chart settings: help from the widget (`chartSettings.help`), the module's caption as prefix.
+      ...(settings ? {
+        helpKey: `${CHART_SETTINGS}.help`,
+        ...(settings.helpLabel ? { helpLabel: settings.helpLabel } : {}),
+        ...chartSettingsKeys(settings.shape),
+      } : {}),
     };
   }
   const derived = Object.keys(schema.derived ?? {});

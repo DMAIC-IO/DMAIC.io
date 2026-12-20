@@ -632,9 +632,10 @@ export function checkSchemaLiteral(text, { define = 'defineModel', file = 'domai
         });
         return;
       }
-      // `<WidgetSchema>.edits()` — Bearbeitungsfeld eines Diagramm-Widgets, ohne Argumente.
+      // `<WidgetSchema>.edits()` — Einstellungsfeld eines Diagramm-Widgets, ohne Argumente
+      // oder mit `{ label: '<i18n-Schlüssel>' }` (Präfix der Hilfe bei mehreren Diagrammen).
       if (ts.isCallExpression(n) && ts.isPropertyAccessExpression(n.expression) && ts.isIdentifier(n.expression.expression)
-          && widgetSchemas.has(n.expression.expression.text) && n.expression.name.text === 'edits' && n.arguments.length === 0) return;
+          && widgetSchemas.has(n.expression.expression.text) && n.expression.name.text === 'edits' && isEditsArgs(n.arguments)) return;
       if (ts.isCallExpression(n)) {
         out.push(`${P} Aufruf ${src(n)} ist kein Konstruktor aus core/model.js`);
         return;
@@ -1317,7 +1318,8 @@ export function readStateBindings(files) {
  */
 export function checkContextHelp(schema, help, viewmodelCommands = {}, stateFields = [], formKeys = [], computedNames = []) {
   const keys = [
-    ...Object.keys(schema.fields).map((f) => `fields.${f}.help`),
+    // Diagramm-Einstellungen bringen ihre Hilfe aus dem Widget mit (modules.shared.chartSettings).
+    ...Object.keys(schema.fields).filter((f) => !chartSettingsOf(schema.fields[f])).map((f) => `fields.${f}.help`),
     ...computedNames.map((c) => `fields.${c}.help`),
     ...Object.entries({ ...schema.commands, ...viewmodelCommands }).flatMap(([c, def]) => [
       `actions.${c}.help`,
@@ -1333,6 +1335,51 @@ export function checkContextHelp(schema, help, viewmodelCommands = {}, stateFiel
     for (const k of keys) {
       const v = at(help[lang], k);
       if (typeof v !== 'string' || v.trim() === '') out.push(`help: ${file}: ${k} fehlt`);
+    }
+  }
+  return out;
+}
+
+/**
+ * Arguments of `<WidgetSchema>.edits(…)`: none, or one literal `{ label: '<key>' }`.
+ * @param {readonly any[]} args @returns {boolean}
+ */
+function isEditsArgs(args) {
+  if (args.length === 0) return true;
+  if (args.length !== 1 || !ts.isObjectLiteralExpression(args[0]) || args[0].properties.length !== 1) return false;
+  const p = args[0].properties[0];
+  return ts.isPropertyAssignment(p) && ts.isIdentifier(p.name) && p.name.text === 'label'
+    && ts.isStringLiteral(p.initializer) && p.initializer.text !== '';
+}
+
+/**
+ * The chart settings spec of a field (`<Widget>.edits()` or a `map` of them), else null.
+ * @param {any} spec @returns {any|null}
+ */
+function chartSettingsOf(spec) {
+  if (spec?.chartSettings === true) return spec;
+  if (spec?.kind === 'map' && spec.value?.chartSettings === true) return spec.value;
+  return null;
+}
+
+/**
+ * Gate Hilfe, Teil Diagramm-Einstellungen: hat ein Modul mehr als ein
+ * Einstellungsfeld (eine Map zählt als eins), nennt jedes über
+ * `edits({ label })` eine Beschriftung, die in `ui.<lang>.json` unter
+ * `modules.<id>.` auflöst — sie steht in `describe` vor dem geteilten Satz.
+ * @param {{ fields: object }} schema
+ * @param {{ de: object|null, en: object|null }} ui Teilbaum unter `modules.<id>`
+ * @returns {string[]}
+ */
+export function checkChartSettingsLabels(schema, ui) {
+  const settings = Object.entries(schema.fields).map(([f, s]) => [f, chartSettingsOf(s)]).filter(([, s]) => s);
+  if (settings.length < 2) return [];
+  const out = [];
+  for (const [f, s] of settings) {
+    if (!s.helpLabel) { out.push(`help: chart settings ${f}: label fehlt (mehrere Diagramm-Einstellungen im Modul)`); continue; }
+    for (const lang of ['de', 'en']) {
+      const v = at(ui[lang] ?? {}, s.helpLabel);
+      if (typeof v !== 'string' || v.trim() === '') out.push(`help: resources/i18n/ui.${lang}.json: ${s.helpLabel} fehlt (label von ${f})`);
     }
   }
   return out;
@@ -2027,6 +2074,10 @@ export async function checkConvertedModule(appDir, id, ctx = {}) {
         en: readJson(join(base, 'resources', 'i18n', 'ui.en.json')),
       }));
       out.push(...checkInvariantTexts(schema, {
+        de: readJson(join(base, 'resources', 'i18n', 'ui.de.json')),
+        en: readJson(join(base, 'resources', 'i18n', 'ui.en.json')),
+      }));
+      out.push(...checkChartSettingsLabels(schema, {
         de: readJson(join(base, 'resources', 'i18n', 'ui.de.json')),
         en: readJson(join(base, 'resources', 'i18n', 'ui.en.json')),
       }));

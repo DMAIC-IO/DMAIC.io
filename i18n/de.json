@@ -2090,6 +2090,467 @@
   },
   "modules": {
     "shared": {
+      "chartSettings": {
+        "help": "Diagramm-Einstellungen, wie sie der Diagramm-Editor speichert: Titel, Achsen, Farben, Flächen, Bezugslinien und Einstellungen je Reihe. Nur genannte Schlüssel weichen von der Vorgabe ab; geschrieben wird das ganze Objekt.",
+        "keys": {
+          "aboveColor": {
+            "help": "Farbe der Punkte über dem Median."
+          },
+          "anchor": {
+            "help": "Woran der Verlauf hängt: area (Positionen 0 bis 1 der Fläche, mit angle) oder x/y (Positionen als Achsenwerte). Fehlt er, gilt area."
+          },
+          "angle": {
+            "help": "Richtung des Verlaufs bei anchor area in Grad, 0 bis 359; 90 läuft von unten nach oben."
+          },
+          "axisFormat": {
+            "help": "Skala und Zahlenformat der Achsen; null heißt Vorgabe."
+          },
+          "axisRange": {
+            "help": "Fester Achsenbereich und Skalenabstand; null oder ein leerer Wert heißt automatisch."
+          },
+          "barBorderColor": {
+            "help": "Randfarbe der Balken; null heißt Vorgabe."
+          },
+          "barColor": {
+            "help": "Füllfarbe der Balken; null heißt Reihenfarbe."
+          },
+          "barGap": {
+            "help": "Abstand zwischen Balken in Pixeln."
+          },
+          "bgColor": {
+            "help": "Hintergrundfarbe des ganzen Diagramms; null oder leer heißt: Hintergrund aus den Einstellungen."
+          },
+          "binCount": {
+            "help": "Anzahl der Klassen bei binMethod manual; null heißt automatisch."
+          },
+          "binMethod": {
+            "help": "Regel für die Klassenbreite: sturges, scott, freedman-diaconis oder manual (dann gilt binCount)."
+          },
+          "borderColor": {
+            "help": "Randfarbe."
+          },
+          "borderStyle": {
+            "help": "Randstil: solid, dash, dot oder none."
+          },
+          "borderWidth": {
+            "help": "Randstärke in Pixeln."
+          },
+          "boxColors": {
+            "help": "Nur Altstände: Farben je Gruppe nach Position; neue Einstellungen stehen je Gruppe unter series."
+          },
+          "boxHeight": {
+            "help": "Breite der Box als Anteil des Platzes je Gruppe, 0 bis 1."
+          },
+          "boxStrokeWidths": {
+            "help": "Nur Altstände: Randstärken je Gruppe nach Position."
+          },
+          "boxStrokes": {
+            "help": "Nur Altstände: Randfarben je Gruppe nach Position."
+          },
+          "boxplotStrip": {
+            "help": "Boxplot-Streifen über dem Histogramm zeigen."
+          },
+          "cellGap": {
+            "help": "Abstand zwischen Zellen in Pixeln."
+          },
+          "centerLabel": {
+            "help": "Haupttext in der Ringmitte."
+          },
+          "centerSub": {
+            "help": "Untertext in der Ringmitte."
+          },
+          "chartHeight": {
+            "help": "Feste Höhe in Pixeln, 100 bis 4000; null heißt: füllt den Platz."
+          },
+          "chartWidth": {
+            "help": "Feste Breite in Pixeln, 100 bis 4000; null heißt: füllt den Platz."
+          },
+          "color": {
+            "help": "Farbe: #rgb, #rrggbb, rgb()/rgba(), hsl()/hsla(), ein CSS-Farbname, transparent, none, var(--color-…) für eine Themefarbe; leer heißt Themefarbe."
+          },
+          "colorBelow": {
+            "help": "Farbe des unteren Teils bei zone split."
+          },
+          "colorScheme": {
+            "help": "Farbskala der Zellen (Name aus den Farbskalen, etwa viridis)."
+          },
+          "columnGap": {
+            "help": "Abstand zwischen Spalten in Pixeln."
+          },
+          "connectLine": {
+            "help": "Verbindungslinie zwischen den Punkten der Reihe."
+          },
+          "connectMeans": {
+            "help": "Mittelwerte der Gruppen verbinden."
+          },
+          "cumDotFill": {
+            "help": "Füllfarbe der Punkte auf der Summenkurve."
+          },
+          "cumDotSize": {
+            "help": "Größe der Punkte auf der Summenkurve in Pixeln."
+          },
+          "cumDotStroke": {
+            "help": "Randfarbe der Punkte auf der Summenkurve."
+          },
+          "cumDotStrokeWidth": {
+            "help": "Randstärke der Punkte auf der Summenkurve in Pixeln."
+          },
+          "cumDotSymbol": {
+            "help": "Symbol der Punkte auf der Summenkurve."
+          },
+          "dash": {
+            "help": "Linienstil: solid, dash, dot, dashdot oder longdash."
+          },
+          "dir": {
+            "help": "Richtung: h (waagrecht) bzw. v (senkrecht) bei Linien, x bzw. y bei Bereichen."
+          },
+          "explodeDistance": {
+            "help": "Wie weit ein Segment beim Überfahren herausrückt, in Pixeln."
+          },
+          "fillColor": {
+            "help": "Füllfarbe."
+          },
+          "fills": {
+            "help": "Gefüllte Flächen zwischen einer Reihe und einem Wert, einer anderen Reihe oder dem Rand."
+          },
+          "foreground": {
+            "help": "Linie vor den Punkten zeichnen statt dahinter."
+          },
+          "frameColor": {
+            "help": "Farbe des Rahmens; leer heißt: Themefarbe."
+          },
+          "frameStyle": {
+            "help": "Rahmen um das ganze Diagramm: none, solid, dash, dot oder longdash."
+          },
+          "frameWidth": {
+            "help": "Linienstärke des Rahmens in Pixeln, 0,5 bis 10."
+          },
+          "gridRes": {
+            "help": "Auflösung des Rasters, 40 bis 200 Punkte je Achse."
+          },
+          "hidden": {
+            "help": "Ausblenden, ohne zu löschen."
+          },
+          "hiddenSeries": {
+            "help": "Ausgeblendete Reihen als Liste ihrer Kennungen."
+          },
+          "innerRadius": {
+            "help": "Loch in der Mitte als Anteil des Radius, 0 bis 0,85 (0 = Kreis, sonst Ring)."
+          },
+          "jitter": {
+            "help": "Seitliche Streuung der Punkte als Anteil des Platzes je Gruppe, 0 bis 1."
+          },
+          "key": {
+            "help": "Fester Schlüssel der Reihe (ihre id aus der Datensatzliste); er überlebt Umbenennen und Umsortieren."
+          },
+          "label": {
+            "help": "Beschriftung; bei einer Reihe der im Editor geänderte Name, der den Namen aus den Daten ersetzt."
+          },
+          "labelMode": {
+            "help": "Was an den Segmenten steht: percent, value, name oder both."
+          },
+          "labelSize": {
+            "help": "Schriftgröße beider Achsenbeschriftungen in Pixeln, 6 bis 48; xLabelSize/yLabelSize gehen vor."
+          },
+          "legendHidden": {
+            "help": "Über die Legende ausgeblendete Einträge als Liste ihrer Schlüssel."
+          },
+          "legendOrder": {
+            "help": "Reihenfolge der Legendeneinträge als Liste ihrer Schlüssel."
+          },
+          "legendSize": {
+            "help": "Schriftgröße der Legende in Pixeln, 6 bis 48."
+          },
+          "lineColor": {
+            "help": "Farbe der Linie."
+          },
+          "markerColor": {
+            "help": "Füllfarbe der Messpunkte."
+          },
+          "markerSize": {
+            "help": "Größe der Messpunkte in Pixeln."
+          },
+          "markerStroke": {
+            "help": "Randfarbe der Messpunkte."
+          },
+          "markerStrokeDash": {
+            "help": "Randstil der Messpunkte: solid, dash, dot, dashdot oder longdash."
+          },
+          "markerStrokeWidth": {
+            "help": "Randstärke der Messpunkte in Pixeln."
+          },
+          "markerSymbol": {
+            "help": "Symbol der Messpunkte (etwa circle, square, triangle, diamond)."
+          },
+          "max": {
+            "help": "Obere Grenze des Bereichs als Achsenwert."
+          },
+          "maxItems": {
+            "help": "Höchstens so viele Kategorien einzeln zeigen."
+          },
+          "min": {
+            "help": "Untere Grenze des Bereichs als Achsenwert."
+          },
+          "mode": {
+            "help": "Art der Flächenfüllung: solid (eine Farbe in color) oder gradient (Verlauf aus stops)."
+          },
+          "name": {
+            "help": "Name der Reihe aus den Daten; ordnet die Zeile zu, wenn es keinen key gibt."
+          },
+          "normalCurveColor": {
+            "help": "Farbe der Normalverteilungskurve; null heißt Reihenfarbe."
+          },
+          "numLevels": {
+            "help": "Anzahl der Höhenstufen, 4 bis 20."
+          },
+          "otherBucket": {
+            "help": "Übrige Kategorien als „Sonstige“ zusammenfassen."
+          },
+          "outlierColor": {
+            "help": "Füllfarbe der Ausreißer; null heißt Gruppenfarbe."
+          },
+          "outlierSize": {
+            "help": "Größe der Ausreißer in Pixeln."
+          },
+          "outlierStroke": {
+            "help": "Randfarbe der Ausreißer; null heißt Gruppenfarbe."
+          },
+          "outlierStrokeWidth": {
+            "help": "Randstärke der Ausreißer in Pixeln."
+          },
+          "outlierSymbol": {
+            "help": "Symbol der Ausreißer."
+          },
+          "padAngle": {
+            "help": "Abstand zwischen Segmenten in Grad."
+          },
+          "pareto": {
+            "help": "Klassen absteigend nach Häufigkeit sortieren, mit Summenlinie."
+          },
+          "pattern": {
+            "help": "Füllmuster der Balken (Name des Musters); leer heißt keins."
+          },
+          "patternColor": {
+            "help": "Farbe des Füllmusters."
+          },
+          "patternSolidity": {
+            "help": "Deckkraft des Füllmusters, 0 bis 1."
+          },
+          "plotFill": {
+            "help": "Füllung der Fläche hinter den Daten: null (keine), eine Farbe (mode solid) oder ein Verlauf (mode gradient)."
+          },
+          "pointColor": {
+            "help": "Füllfarbe der Punkte."
+          },
+          "pointColors": {
+            "help": "Nur Altstände: Punktfarben je Gruppe nach Position."
+          },
+          "pointSize": {
+            "help": "Punktgröße in Pixeln."
+          },
+          "pointStroke": {
+            "help": "Randfarbe der Punkte; null heißt Vorgabe."
+          },
+          "pointStrokeWidth": {
+            "help": "Randstärke der Punkte in Pixeln."
+          },
+          "pointStrokes": {
+            "help": "Nur Altstände: Punkt-Randfarben je Gruppe nach Position."
+          },
+          "pointSymbol": {
+            "help": "Symbol der Punkte (etwa circle, square, triangle, diamond)."
+          },
+          "pos": {
+            "help": "Position eines Farbpunkts: bei anchor area 0 bis 1, bei x/y ein Wert der Achse."
+          },
+          "refAreas": {
+            "help": "Eigene Bezugsbereiche des Nutzers (Bänder zwischen min und max)."
+          },
+          "refLineValue": {
+            "help": "Lage der Bezugslinie auf der Summenkurve in Prozent; 0 blendet sie aus."
+          },
+          "refLines": {
+            "help": "Eigene Bezugslinien des Nutzers; die Linien, die das Modul rechnet (etwa Eingriffsgrenzen), stehen nicht hier."
+          },
+          "segmentGap": {
+            "help": "Abstand zwischen Segmenten einer Spalte in Pixeln."
+          },
+          "series": {
+            "help": "Einstellungen je Reihe; eine Zeile gilt der Reihe mit demselben key (sonst demselben name). Nicht genannte Reihen behalten ihre Vorgaben."
+          },
+          "seriesStyles": {
+            "help": "Einstellungen je Reihe aus den Daten, nach Name: Beschriftung, Farbe, Symbol, Sichtbarkeit."
+          },
+          "show": {
+            "help": "Anzeigen."
+          },
+          "showCellLabels": {
+            "help": "Werte in die Zellen schreiben."
+          },
+          "showDataPoints": {
+            "help": "Messpunkte zeigen."
+          },
+          "showLabel": {
+            "help": "Beschriftung der Linie im Diagramm anzeigen."
+          },
+          "showLabels": {
+            "help": "Beschriftungen zeigen."
+          },
+          "showLegend": {
+            "help": "Legende anzeigen."
+          },
+          "showLines": {
+            "help": "Höhenlinien zeichnen."
+          },
+          "showMean": {
+            "help": "Mittelwert markieren."
+          },
+          "showMedian": {
+            "help": "Median markieren."
+          },
+          "showNormalCurve": {
+            "help": "Angepasste Normalverteilungskurve zeigen."
+          },
+          "showOutliers": {
+            "help": "Ausreißer als Punkte zeigen."
+          },
+          "showOverallMean": {
+            "help": "Gesamtmittelwert als Linie zeigen."
+          },
+          "showTitle": {
+            "help": "Titel anzeigen (true) oder ausblenden (false)."
+          },
+          "showXGrid": {
+            "help": "Senkrechte Gitterlinien anzeigen."
+          },
+          "showXLabel": {
+            "help": "Beschriftung der X-Achse anzeigen."
+          },
+          "showXTicks": {
+            "help": "Skalenwerte der X-Achse anzeigen."
+          },
+          "showYGrid": {
+            "help": "Waagrechte Gitterlinien anzeigen."
+          },
+          "showYLabel": {
+            "help": "Beschriftung der Y-Achse anzeigen."
+          },
+          "showYTicks": {
+            "help": "Skalenwerte der Y-Achse anzeigen."
+          },
+          "sizeExportOnly": {
+            "help": "Feste Größe nur beim Export; auf dem Bildschirm passt sich das Diagramm an."
+          },
+          "sortSlices": {
+            "help": "Segmente sortieren: none, asc oder desc."
+          },
+          "startAngle": {
+            "help": "Startwinkel in Grad; -90 beginnt oben."
+          },
+          "stops": {
+            "help": "Farbpunkte des Verlaufs, 2 bis 10, je mit pos und color."
+          },
+          "stroke": {
+            "help": "Randfarbe."
+          },
+          "strokeWidth": {
+            "help": "Randstärke in Pixeln."
+          },
+          "symbol": {
+            "help": "Symbol der Punkte (etwa circle, square, triangle, diamond)."
+          },
+          "tickColor": {
+            "help": "Farbe der Skalenwerte; leer heißt: Themefarbe."
+          },
+          "tickSize": {
+            "help": "Schriftgröße der Skalenwerte in Pixeln, 6 bis 48."
+          },
+          "title": {
+            "help": "Titel über dem Diagramm; leer heißt: der Titel, den das Modul vorgibt."
+          },
+          "titleColor": {
+            "help": "Farbe des Titels; leer heißt: Themefarbe."
+          },
+          "titleSize": {
+            "help": "Schriftgröße des Titels in Pixeln, 6 bis 48."
+          },
+          "to": {
+            "help": "Wohin die Fläche reicht: value, series (toSeries), top oder bottom."
+          },
+          "toSeries": {
+            "help": "Schlüssel der Zielreihe bei to series."
+          },
+          "value": {
+            "help": "Lage der Linie als Wert auf der Achse."
+          },
+          "valueDecimals": {
+            "help": "Nachkommastellen der angezeigten Werte."
+          },
+          "visible": {
+            "help": "Reihe anzeigen (true) oder ausblenden (false)."
+          },
+          "width": {
+            "help": "Linienstärke in Pixeln."
+          },
+          "xDec": {
+            "help": "Nachkommastellen der X-Skalenwerte; null heißt automatisch."
+          },
+          "xExp": {
+            "help": "Zehnerpotenz, durch die die X-Skalenwerte geteilt angezeigt werden (-15 bis 15); null heißt keine."
+          },
+          "xLabel": {
+            "help": "Beschriftung der X-Achse; leer heißt: die Beschriftung des Moduls, meist der Spaltenname."
+          },
+          "xLabelColor": {
+            "help": "Farbe der X-Achsenbeschriftung; leer heißt: Themefarbe."
+          },
+          "xLabelSize": {
+            "help": "Schriftgröße der X-Achsenbeschriftung in Pixeln, 6 bis 48."
+          },
+          "xMax": {
+            "help": "Obere Grenze der X-Achse; null heißt automatisch."
+          },
+          "xMin": {
+            "help": "Untere Grenze der X-Achse; null heißt automatisch."
+          },
+          "xScale": {
+            "help": "Skala der X-Achse: linear oder log10."
+          },
+          "xStep": {
+            "help": "Abstand der Skalenwerte auf einer linearen X-Achse (> 0); null heißt automatisch."
+          },
+          "yDec": {
+            "help": "Nachkommastellen der Y-Skalenwerte; null heißt automatisch."
+          },
+          "yExp": {
+            "help": "Zehnerpotenz, durch die die Y-Skalenwerte geteilt angezeigt werden (-15 bis 15); null heißt keine."
+          },
+          "yLabel": {
+            "help": "Beschriftung der Y-Achse; leer heißt: die Beschriftung des Moduls."
+          },
+          "yLabelColor": {
+            "help": "Farbe der Y-Achsenbeschriftung; leer heißt: Themefarbe."
+          },
+          "yLabelSize": {
+            "help": "Schriftgröße der Y-Achsenbeschriftung in Pixeln, 6 bis 48."
+          },
+          "yMax": {
+            "help": "Obere Grenze der Y-Achse; null heißt automatisch."
+          },
+          "yMin": {
+            "help": "Untere Grenze der Y-Achse; null heißt automatisch."
+          },
+          "yScale": {
+            "help": "Skala der Y-Achse: linear oder log10."
+          },
+          "yStep": {
+            "help": "Abstand der Skalenwerte auf einer linearen Y-Achse (> 0); null heißt automatisch."
+          },
+          "zone": {
+            "help": "Welcher Teil gefüllt wird: all, above, below oder split (oben color, unten colorBelow)."
+          }
+        }
+      },
       "types": {
         "SeriesStats": {
           "name": "Name der Reihe, wie in der Spalte „Datenreihe“ und in der Legende: der Spaltenname, bei Gruppierung der Gruppenwert.",

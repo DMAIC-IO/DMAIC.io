@@ -100,6 +100,21 @@ export const BASE = Object.freeze({
   fileName: text(opt),
 });
 
+/**
+ * The settings field spec, with `helpLabel` when `opts.label` names a caption of the
+ * module (key relative to `modules.<id>.`): describe puts it before the shared text.
+ * Without options the one shared spec of the widget.
+ * @param {Readonly<any>} edits @param {{ label?: string }} [opts] @returns {Readonly<any>}
+ */
+function withLabel(edits, opts) {
+  if (opts === undefined) return edits;
+  const keys = Object.keys(opts ?? {});
+  if (keys.length !== 1 || keys[0] !== 'label' || typeof opts.label !== 'string' || opts.label === '') {
+    throw new Error('edits(): invalid options; allowed: { label: <non-empty i18n key under modules.<id>.> }');
+  }
+  return Object.freeze({ ...edits, helpLabel: opts.label });
+}
+
 /** @param {Record<string, any>} shape @returns {string[]} */
 const editableOf = (shape) => Object.keys(shape).filter((k) => shape[k].editable === true);
 /** @param {Record<string, any>} shape @param {string[]} keys @returns {Record<string, any>} */
@@ -141,11 +156,11 @@ export function chartWidget({ name, type, keys = {}, series = null, editable = u
   const edits = object({
     ...pick(baseShape, baseKeys),
     ...(hasRows ? { series: list(object({ key: text(opt), name: text(), label: text(opt), ...rowProps }), opt) } : {}),
-  }, { seriesEdits: true, repairKeys: true });
+  }, { seriesEdits: true, repairKeys: true, chartSettings: true });
   return defineWidget({
     name,
     props: { config: object(shape, { nullable: true }), legacyEditKey: text(opt) },
     value: edits,
-    api: { chartType: type, roles: Object.freeze([...roles]), edits: () => edits, editable: Object.freeze({ base: Object.freeze(baseKeys), series: Object.freeze(seriesKeys), items }) },
+    api: { chartType: type, roles: Object.freeze([...roles]), edits: (opts) => withLabel(edits, opts), editable: Object.freeze({ base: Object.freeze(baseKeys), series: Object.freeze(seriesKeys), items }) },
   });
 }

@@ -2090,6 +2090,467 @@
   },
   "modules": {
     "shared": {
+      "chartSettings": {
+        "help": "Chart settings as the chart editor stores them: title, axes, colours, fills, reference lines and per-series settings. Only the keys present differ from the default; the whole object is written.",
+        "keys": {
+          "aboveColor": {
+            "help": "Colour of the points above the median."
+          },
+          "anchor": {
+            "help": "What the gradient is tied to: area (positions 0 to 1 of the area, with angle) or x/y (positions as axis values). Missing means area."
+          },
+          "angle": {
+            "help": "Direction of an area gradient in degrees, 0 to 359; 90 runs from bottom to top."
+          },
+          "axisFormat": {
+            "help": "Scale and number format of the axes; null means the default."
+          },
+          "axisRange": {
+            "help": "Fixed axis range and tick step; null or an empty value means automatic."
+          },
+          "barBorderColor": {
+            "help": "Border colour of the bars; null means the default."
+          },
+          "barColor": {
+            "help": "Fill colour of the bars; null means the series colour."
+          },
+          "barGap": {
+            "help": "Gap between bars in pixels."
+          },
+          "bgColor": {
+            "help": "Background colour of the whole chart; null or empty means the background from the settings."
+          },
+          "binCount": {
+            "help": "Number of bins with binMethod manual; null means automatic."
+          },
+          "binMethod": {
+            "help": "Rule for the bin width: sturges, scott, freedman-diaconis or manual (then binCount applies)."
+          },
+          "borderColor": {
+            "help": "Border colour."
+          },
+          "borderStyle": {
+            "help": "Border style: solid, dash, dot or none."
+          },
+          "borderWidth": {
+            "help": "Border width in pixels."
+          },
+          "boxColors": {
+            "help": "Old states only: colours per group by position; new settings live per group under series."
+          },
+          "boxHeight": {
+            "help": "Width of the box as a share of the space per group, 0 to 1."
+          },
+          "boxStrokeWidths": {
+            "help": "Old states only: border widths per group by position."
+          },
+          "boxStrokes": {
+            "help": "Old states only: border colours per group by position."
+          },
+          "boxplotStrip": {
+            "help": "Show a boxplot strip above the histogram."
+          },
+          "cellGap": {
+            "help": "Gap between cells in pixels."
+          },
+          "centerLabel": {
+            "help": "Main text in the middle of the donut."
+          },
+          "centerSub": {
+            "help": "Sub text in the middle of the donut."
+          },
+          "chartHeight": {
+            "help": "Fixed height in pixels, 100 to 4000; null means it fills the space."
+          },
+          "chartWidth": {
+            "help": "Fixed width in pixels, 100 to 4000; null means it fills the space."
+          },
+          "color": {
+            "help": "Colour: #rgb, #rrggbb, rgb()/rgba(), hsl()/hsla(), a CSS colour name, transparent, none, var(--color-…) for a theme colour; empty means the theme colour."
+          },
+          "colorBelow": {
+            "help": "Colour of the lower part with zone split."
+          },
+          "colorScheme": {
+            "help": "Colour scale of the cells (a scale name, such as viridis)."
+          },
+          "columnGap": {
+            "help": "Gap between columns in pixels."
+          },
+          "connectLine": {
+            "help": "Line connecting the points of the series."
+          },
+          "connectMeans": {
+            "help": "Connect the group means."
+          },
+          "cumDotFill": {
+            "help": "Fill colour of the points on the cumulative curve."
+          },
+          "cumDotSize": {
+            "help": "Size of the points on the cumulative curve in pixels."
+          },
+          "cumDotStroke": {
+            "help": "Border colour of the points on the cumulative curve."
+          },
+          "cumDotStrokeWidth": {
+            "help": "Border width of the points on the cumulative curve in pixels."
+          },
+          "cumDotSymbol": {
+            "help": "Symbol of the points on the cumulative curve."
+          },
+          "dash": {
+            "help": "Line style: solid, dash, dot, dashdot or longdash."
+          },
+          "dir": {
+            "help": "Direction: h (horizontal) or v (vertical) for lines, x or y for areas."
+          },
+          "explodeDistance": {
+            "help": "How far a slice moves out on hover, in pixels."
+          },
+          "fillColor": {
+            "help": "Fill colour."
+          },
+          "fills": {
+            "help": "Filled areas between a series and a value, another series or the edge."
+          },
+          "foreground": {
+            "help": "Draw the line in front of the points instead of behind them."
+          },
+          "frameColor": {
+            "help": "Colour of the frame; empty means the theme colour."
+          },
+          "frameStyle": {
+            "help": "Frame around the whole chart: none, solid, dash, dot or longdash."
+          },
+          "frameWidth": {
+            "help": "Line width of the frame in pixels, 0.5 to 10."
+          },
+          "gridRes": {
+            "help": "Grid resolution, 40 to 200 points per axis."
+          },
+          "hidden": {
+            "help": "Hide without deleting."
+          },
+          "hiddenSeries": {
+            "help": "Hidden series as a list of their ids."
+          },
+          "innerRadius": {
+            "help": "Hole in the middle as a share of the radius, 0 to 0.85 (0 = pie, else donut)."
+          },
+          "jitter": {
+            "help": "Sideways spread of the points as a share of the space per group, 0 to 1."
+          },
+          "key": {
+            "help": "Stable key of the series (its id from the dataset list); it survives renaming and reordering."
+          },
+          "label": {
+            "help": "Label; for a series the name changed in the editor, replacing the name from the data."
+          },
+          "labelMode": {
+            "help": "What the slices show: percent, value, name or both."
+          },
+          "labelSize": {
+            "help": "Font size of both axis labels in pixels, 6 to 48; xLabelSize/yLabelSize take precedence."
+          },
+          "legendHidden": {
+            "help": "Entries hidden via the legend, as a list of their keys."
+          },
+          "legendOrder": {
+            "help": "Order of the legend entries as a list of their keys."
+          },
+          "legendSize": {
+            "help": "Font size of the legend in pixels, 6 to 48."
+          },
+          "lineColor": {
+            "help": "Colour of the line."
+          },
+          "markerColor": {
+            "help": "Fill colour of the data points."
+          },
+          "markerSize": {
+            "help": "Size of the data points in pixels."
+          },
+          "markerStroke": {
+            "help": "Border colour of the data points."
+          },
+          "markerStrokeDash": {
+            "help": "Border style of the data points: solid, dash, dot, dashdot or longdash."
+          },
+          "markerStrokeWidth": {
+            "help": "Border width of the data points in pixels."
+          },
+          "markerSymbol": {
+            "help": "Symbol of the data points (such as circle, square, triangle, diamond)."
+          },
+          "max": {
+            "help": "Upper bound of the area as an axis value."
+          },
+          "maxItems": {
+            "help": "Show at most this many categories individually."
+          },
+          "min": {
+            "help": "Lower bound of the area as an axis value."
+          },
+          "mode": {
+            "help": "Kind of plot fill: solid (one colour in color) or gradient (gradient from stops)."
+          },
+          "name": {
+            "help": "Name of the series from the data; matches the row when there is no key."
+          },
+          "normalCurveColor": {
+            "help": "Colour of the normal curve; null means the series colour."
+          },
+          "numLevels": {
+            "help": "Number of contour levels, 4 to 20."
+          },
+          "otherBucket": {
+            "help": "Combine the remaining categories as \"Other\"."
+          },
+          "outlierColor": {
+            "help": "Fill colour of the outliers; null means the group colour."
+          },
+          "outlierSize": {
+            "help": "Size of the outliers in pixels."
+          },
+          "outlierStroke": {
+            "help": "Border colour of the outliers; null means the group colour."
+          },
+          "outlierStrokeWidth": {
+            "help": "Border width of the outliers in pixels."
+          },
+          "outlierSymbol": {
+            "help": "Symbol of the outliers."
+          },
+          "padAngle": {
+            "help": "Gap between slices in degrees."
+          },
+          "pareto": {
+            "help": "Sort bins by descending frequency, with a cumulative line."
+          },
+          "pattern": {
+            "help": "Fill pattern of the bars (pattern name); empty means none."
+          },
+          "patternColor": {
+            "help": "Colour of the fill pattern."
+          },
+          "patternSolidity": {
+            "help": "Opacity of the fill pattern, 0 to 1."
+          },
+          "plotFill": {
+            "help": "Fill of the area behind the data: null (none), one colour (mode solid) or a gradient (mode gradient)."
+          },
+          "pointColor": {
+            "help": "Fill colour of the points."
+          },
+          "pointColors": {
+            "help": "Old states only: point colours per group by position."
+          },
+          "pointSize": {
+            "help": "Point size in pixels."
+          },
+          "pointStroke": {
+            "help": "Border colour of the points; null means the default."
+          },
+          "pointStrokeWidth": {
+            "help": "Border width of the points in pixels."
+          },
+          "pointStrokes": {
+            "help": "Old states only: point border colours per group by position."
+          },
+          "pointSymbol": {
+            "help": "Point symbol (such as circle, square, triangle, diamond)."
+          },
+          "pos": {
+            "help": "Position of a colour stop: 0 to 1 with anchor area, an axis value with x/y."
+          },
+          "refAreas": {
+            "help": "The user's own reference areas (bands between min and max)."
+          },
+          "refLineValue": {
+            "help": "Position of the reference line on the cumulative curve in percent; 0 hides it."
+          },
+          "refLines": {
+            "help": "The user's own reference lines; lines the module computes (such as control limits) are not here."
+          },
+          "segmentGap": {
+            "help": "Gap between the segments of a column in pixels."
+          },
+          "series": {
+            "help": "Settings per series; a row applies to the series with the same key (else the same name). Series not listed keep their defaults."
+          },
+          "seriesStyles": {
+            "help": "Settings per series from the data, by name: label, colour, symbol, visibility."
+          },
+          "show": {
+            "help": "Show."
+          },
+          "showCellLabels": {
+            "help": "Write the values into the cells."
+          },
+          "showDataPoints": {
+            "help": "Show the data points."
+          },
+          "showLabel": {
+            "help": "Show the line label in the chart."
+          },
+          "showLabels": {
+            "help": "Show labels."
+          },
+          "showLegend": {
+            "help": "Show the legend."
+          },
+          "showLines": {
+            "help": "Draw contour lines."
+          },
+          "showMean": {
+            "help": "Mark the mean."
+          },
+          "showMedian": {
+            "help": "Mark the median."
+          },
+          "showNormalCurve": {
+            "help": "Show the fitted normal curve."
+          },
+          "showOutliers": {
+            "help": "Show outliers as points."
+          },
+          "showOverallMean": {
+            "help": "Show the overall mean as a line."
+          },
+          "showTitle": {
+            "help": "Show (true) or hide (false) the title."
+          },
+          "showXGrid": {
+            "help": "Show vertical grid lines."
+          },
+          "showXLabel": {
+            "help": "Show the x-axis label."
+          },
+          "showXTicks": {
+            "help": "Show the x-axis tick labels."
+          },
+          "showYGrid": {
+            "help": "Show horizontal grid lines."
+          },
+          "showYLabel": {
+            "help": "Show the y-axis label."
+          },
+          "showYTicks": {
+            "help": "Show the y-axis tick labels."
+          },
+          "sizeExportOnly": {
+            "help": "Fixed size only for export; on screen the chart adapts."
+          },
+          "sortSlices": {
+            "help": "Sort slices: none, asc or desc."
+          },
+          "startAngle": {
+            "help": "Start angle in degrees; -90 starts at the top."
+          },
+          "stops": {
+            "help": "Colour stops of the gradient, 2 to 10, each with pos and color."
+          },
+          "stroke": {
+            "help": "Border colour."
+          },
+          "strokeWidth": {
+            "help": "Border width in pixels."
+          },
+          "symbol": {
+            "help": "Point symbol (such as circle, square, triangle, diamond)."
+          },
+          "tickColor": {
+            "help": "Colour of the tick labels; empty means the theme colour."
+          },
+          "tickSize": {
+            "help": "Font size of the tick labels in pixels, 6 to 48."
+          },
+          "title": {
+            "help": "Title above the chart; empty means the title the module sets."
+          },
+          "titleColor": {
+            "help": "Colour of the title; empty means the theme colour."
+          },
+          "titleSize": {
+            "help": "Font size of the title in pixels, 6 to 48."
+          },
+          "to": {
+            "help": "Where the area reaches: value, series (toSeries), top or bottom."
+          },
+          "toSeries": {
+            "help": "Key of the target series with to series."
+          },
+          "value": {
+            "help": "Position of the line as a value on the axis."
+          },
+          "valueDecimals": {
+            "help": "Decimals of the values shown."
+          },
+          "visible": {
+            "help": "Show (true) or hide (false) the series."
+          },
+          "width": {
+            "help": "Line width in pixels."
+          },
+          "xDec": {
+            "help": "Decimals of the x tick labels; null means automatic."
+          },
+          "xExp": {
+            "help": "Power of ten the x tick labels are shown divided by (-15 to 15); null means none."
+          },
+          "xLabel": {
+            "help": "Label of the x axis; empty means the module label, usually the column name."
+          },
+          "xLabelColor": {
+            "help": "Colour of the x-axis label; empty means the theme colour."
+          },
+          "xLabelSize": {
+            "help": "Font size of the x-axis label in pixels, 6 to 48."
+          },
+          "xMax": {
+            "help": "Upper bound of the x axis; null means automatic."
+          },
+          "xMin": {
+            "help": "Lower bound of the x axis; null means automatic."
+          },
+          "xScale": {
+            "help": "Scale of the x axis: linear or log10."
+          },
+          "xStep": {
+            "help": "Tick step of a linear x axis (> 0); null means automatic."
+          },
+          "yDec": {
+            "help": "Decimals of the y tick labels; null means automatic."
+          },
+          "yExp": {
+            "help": "Power of ten the y tick labels are shown divided by (-15 to 15); null means none."
+          },
+          "yLabel": {
+            "help": "Label of the y axis; empty means the module label."
+          },
+          "yLabelColor": {
+            "help": "Colour of the y-axis label; empty means the theme colour."
+          },
+          "yLabelSize": {
+            "help": "Font size of the y-axis label in pixels, 6 to 48."
+          },
+          "yMax": {
+            "help": "Upper bound of the y axis; null means automatic."
+          },
+          "yMin": {
+            "help": "Lower bound of the y axis; null means automatic."
+          },
+          "yScale": {
+            "help": "Scale of the y axis: linear or log10."
+          },
+          "yStep": {
+            "help": "Tick step of a linear y axis (> 0); null means automatic."
+          },
+          "zone": {
+            "help": "Which part is filled: all, above, below or split (above color, below colorBelow)."
+          }
+        }
+      },
       "types": {
         "SeriesStats": {
           "name": "Name of the series, as in the Series column and the legend: the column name, or the group value when grouped.",

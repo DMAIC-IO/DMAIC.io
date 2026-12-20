@@ -7,7 +7,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readdirSync, readFileSync } from
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { listModuleFiles, checkStructure, checkDescriptor, parseDescriptor, checkUses, checkLayers, checkSchemaLiteral, checkTileSettings, checkSchemaPaths, checkTemplateBindings, checkWritePath, checkTileDerivedReuse, checkViewReads, checkCtxDataReads, checkCommandsRef, checkPickerCss, checkChartBindings, checkContextHelp, readStateBindings, readViewmodelCommands, checkConvertedModule, readExampleIds, checkReferenceFile, checkHelpFiles, readCommandForms, checkCommandRefs, checkFileDropRefs, formHelpKeys, readConfirmKeys, checkConfirmKeys, checkListBindings, checkDefaultArgRefs, checkChoiceGroups, checkInvariantTexts, viewNamesOf, viewNamesDetailOf, computedNamesOf, checkWidgetTemplates, modelMembersOf, checkFieldErrorPaths, checkHistoryOption, checkButtonColorCss, cssRules } from './module-gates.mjs';
+import { listModuleFiles, checkStructure, checkDescriptor, parseDescriptor, checkUses, checkLayers, checkSchemaLiteral, checkTileSettings, checkSchemaPaths, checkTemplateBindings, checkWritePath, checkTileDerivedReuse, checkViewReads, checkCtxDataReads, checkCommandsRef, checkPickerCss, checkChartBindings, checkContextHelp, checkChartSettingsLabels, readStateBindings, readViewmodelCommands, checkConvertedModule, readExampleIds, checkReferenceFile, checkHelpFiles, readCommandForms, checkCommandRefs, checkFileDropRefs, formHelpKeys, readConfirmKeys, checkConfirmKeys, checkListBindings, checkDefaultArgRefs, checkChoiceGroups, checkInvariantTexts, viewNamesOf, viewNamesDetailOf, computedNamesOf, checkWidgetTemplates, modelMembersOf, checkFieldErrorPaths, checkHistoryOption, checkButtonColorCss, cssRules } from './module-gates.mjs';
 import { viewMemberNamesOf } from './view-names.mjs';
 import { VIEW_READ_EXEMPTIONS } from './view-read-exemptions.mjs';
 import { CONVERTED_MODULES } from './converted-modules.mjs';
@@ -1389,6 +1389,34 @@ test('checkSchemaLiteral: edits() eines Widget-Schemas und Diagrammfarben', () =
   assert.deepEqual(checkSchemaLiteral(bad), ['schema: domain/model.js: Aufruf histogramChart.other() ist kein Konstruktor aus core/model.js']);
   const withArg = ok.replace('histogramChart.edits()', 'histogramChart.edits(1)');
   assert.equal(checkSchemaLiteral(withArg).length, 1);
+  const withLabel = ok.replace('histogramChart.edits()', "histogramChart.edits({ label: 'tabs.main' })");
+  assert.deepEqual(checkSchemaLiteral(withLabel), []);
+  for (const arg of ["{ label: x }", "{ label: 'a', more: 1 }", "{ title: 'a' }", "{ label: 'a' }, 2"]) {
+    assert.equal(checkSchemaLiteral(ok.replace('histogramChart.edits()', `histogramChart.edits(${arg})`)).length, 1, arg);
+  }
+});
+
+test('Hilfe: Diagramm-Einstellungen brauchen keinen Modultext; mehrere brauchen je ein label', async () => {
+  const { defineModel, map, text } = await import('../../js/core/model.js');
+  const { default: histogramChart } = await import('../../js/widgets/histogram-chart/schema.js');
+  const one = defineModel({ fields: { chart: histogramChart.edits() } }).schema;
+  assert.deepEqual(checkContextHelp(one, { de: {}, en: {} }), []);
+  assert.deepEqual(checkChartSettingsLabels(one, { de: {}, en: {} }), []);
+  const two = defineModel({ fields: {
+    a: histogramChart.edits({ label: 'tabs.a' }),
+    b: map(text(), histogramChart.edits()),
+  } }).schema;
+  const ui = { tabs: { a: 'A' } };
+  assert.deepEqual(checkChartSettingsLabels(two, { de: ui, en: ui }), [
+    'help: chart settings b: label fehlt (mehrere Diagramm-Einstellungen im Modul)',
+  ]);
+  const twoLabelled = defineModel({ fields: {
+    a: histogramChart.edits({ label: 'tabs.a' }),
+    b: map(text(), histogramChart.edits({ label: 'tabs.b' })),
+  } }).schema;
+  assert.deepEqual(checkChartSettingsLabels(twoLabelled, { de: ui, en: { tabs: { a: 'A', b: 'B' } } }), [
+    'help: resources/i18n/ui.de.json: tabs.b fehlt (label von b)',
+  ]);
 });
 
 test('Layer: domain importiert aus js/widgets nur schema.js, Diagrammfarben sind erlaubt', () => {
