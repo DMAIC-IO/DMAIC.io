@@ -3,7 +3,9 @@
  */
 import { suite, test, assertEqual, assertThrows, assertTrue } from '../test-utils.js';
 import { isCssColor } from '../../js/core/css-color.js';
-import { color, checkValue, describeType, defaultOf } from '../../js/core/model.js';
+import { color, checkValue, describeType, defaultOf, object, number, list, text, defineModel } from '../../js/core/model.js';
+import histogramChart from '../../js/widgets/histogram-chart/schema.js';
+import { PLOT_FILL } from '../../js/widgets/chart-parts.js';
 
 suite('isCssColor — what chart settings accept as a colour', () => {
   test('hex, rgb(a), hsl(a), keywords, theme tokens and empty (theme default)', () => {
@@ -41,5 +43,84 @@ suite('color() — field kind for colours', () => {
 
   test('nullable stays nullable', () => {
     assertEqual(checkValue(color({ nullable: true }), 'c', null), null);
+  });
+});
+
+suite('object({ check }) — a rule over the keys of one object', () => {
+  const Range = object({ lo: number(), hi: number() }, { check: { test: (v) => v.lo <= v.hi, allowed: 'lo at most hi' } });
+
+  test('accepts a value that passes, rejects one that fails with the allowed text', () => {
+    assertEqual(checkValue(Range, 'r', { lo: 1, hi: 2 }).hi, 2);
+    assertThrows(() => checkValue(Range, 'r', { lo: 3, hi: 2 }), /invalid r .*allowed: lo at most hi/);
+  });
+
+  test('check must have a test function and an allowed text', () => {
+    assertThrows(() => object({ a: number() }, { check: { test: 1, allowed: 'x' } }), /check/);
+    assertThrows(() => object({ a: number() }, { check: { test: () => true } }), /check/);
+  });
+});
+
+suite('PLOT_FILL — stop positions of an area gradient lie in 0…1', () => {
+  const grad = (anchor, pos) => ({ mode: 'gradient', anchor, angle: 90, stops: [{ pos: 0, color: '#fff' }, { pos, color: '#000' }] });
+
+  test('area: 0…1 accepted, outside rejected', () => {
+    assertEqual(checkValue(PLOT_FILL, 'plotFill', grad('area', 1)).stops[1].pos, 1);
+    assertThrows(() => checkValue(PLOT_FILL, 'plotFill', grad('area', 1.5)), /plotFill[\s\S]*0…1/);
+    assertThrows(() => checkValue(PLOT_FILL, 'plotFill', grad(undefined, -0.1)), /plotFill/);
+  });
+
+  test('axis anchors take axis values; solid fills are not checked', () => {
+    assertEqual(checkValue(PLOT_FILL, 'plotFill', grad('x', 250)).stops[1].pos, 250);
+    assertEqual(checkValue(PLOT_FILL, 'plotFill', { mode: 'solid', color: '#abc', stops: [{ pos: 0, color: '#fff' }, { pos: 7, color: '#000' }] }).mode, 'solid');
+  });
+
+  test('a stop colour must be a colour', () => {
+    assertThrows(() => checkValue(PLOT_FILL, 'plotFill', { mode: 'gradient', stops: [{ pos: 0, color: 'x' }, { pos: 1, color: '#000' }] }), /stops\[0\]\.color/);
+  });
+});
+
+suite('edits() — loading an old state drops only invalid sub-values', () => {
+  const Chart = defineModel({ fields: { chart: histogramChart.edits() } });
+
+  test('invalid colours go, valid siblings stay; a broken fill goes alone', () => {
+    const json = {
+      chart: {
+        title: 'Mein Titel', titleColor: 'blau', showLegend: false,
+        plotFill: { mode: 'gradient', anchor: 'area', stops: [{ pos: 0, color: '#fff' }, { pos: 3, color: '#000' }] },
+        series: [{ name: 'A', fillColor: 'kaputt', borderWidth: 2 }, { name: 'B', fillColor: '#123456' }],
+      },
+    };
+    assertThrows(() => Chart.fromJSON(json));
+    const reported = [];
+    const m = Chart.fromJSON(json, { repair: true, onRepair: (k) => reported.push(k) });
+    assertEqual(m.chart.title, 'Mein Titel');
+    assertEqual(m.chart.showLegend, false);
+    assertTrue(!('titleColor' in m.chart), 'invalid titleColor dropped');
+    assertTrue(!('plotFill' in m.chart), 'invalid plotFill dropped');
+    assertEqual(m.chart.series.length, 2);
+    assertEqual(m.chart.series[0].name, 'A');
+    assertEqual(m.chart.series[0].borderWidth, 2);
+    assertTrue(!('fillColor' in m.chart.series[0]), 'invalid fillColor dropped');
+    assertEqual(m.chart.series[1].fillColor, '#123456');
+    assertEqual(reported[0], 'chart');
+  });
+
+  test('an unknown stored key goes alone', () => {
+    const m = Chart.fromJSON({ chart: { title: 'T', oldKey: 1, series: [{ name: 'A', gone: true, borderWidth: 1 }] } }, { repair: true });
+    assertEqual(m.chart.title, 'T');
+    assertTrue(!('oldKey' in m.chart));
+    assertEqual(m.chart.series[0].borderWidth, 1);
+  });
+
+  test('a row without its required name still goes as a whole', () => {
+    const m = Chart.fromJSON({ chart: { series: [{ fillColor: '#fff' }, { name: 'B' }] } }, { repair: true });
+    assertEqual(m.chart.series.length, 1);
+    assertEqual(m.chart.series[0].name, 'B');
+  });
+
+  test('other objects keep the old repair: an invalid optional key drops the element', () => {
+    const Plain = defineModel({ fields: { rows: list(object({ name: text(), c: color({ optional: true }) })) } });
+    const m = Plain.fromJSON({ rows: [{ name: 'a', c: 'x' }, { name: 'b' }] }, { repair: true });
+    assertEqual(m.rows.length, 1);
   });
 });

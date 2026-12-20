@@ -108,9 +108,18 @@ export const map = (key, value, opts) => {
  * Form; Schlüssel, die wie einer seiner Werte heißen, sind Varianten. Nur die
  * Variante des gewählten Werts darf vorkommen, Variantenschlüssel müssen
  * `optional` sein. Vorgabe: erster Wert und dessen Variante.
- * @param {Record<string, object>} shape @param {{ variantKey?: string } & object} [opts] @returns {Readonly<object>}
+ * `check`: a rule over the keys of this one object, `{ test(value) → boolean,
+ * allowed }`; a value that fails is rejected with `allowed` (same form as any
+ * other field rule), and dropped like an invalid entry when loading with repair.
+ * @param {Record<string, object>} shape
+ * @param {{ variantKey?: string, check?: { test: (value: any) => boolean, allowed: string } } & object} [opts]
+ * @returns {Readonly<object>}
  */
 export const object = (shape, opts) => {
+  const chk = opts?.check;
+  if (chk !== undefined && (typeof chk?.test !== 'function' || typeof chk.allowed !== 'string' || chk.allowed === '')) {
+    throw new Error('invalid object check; allowed: { test: function, allowed: non-empty text }');
+  }
   const vk = opts?.variantKey;
   if (vk !== undefined) {
     if (shape[vk]?.kind !== 'oneOf') throw new Error(`invalid object variantKey ${vk}; allowed: a key of the shape whose spec is oneOf`);
@@ -806,6 +815,7 @@ export function checkValue(s, name, value, ctx = {}) {
         checkVariant(s, name, value);
       }
       for (const k of keys) if (Object.hasOwn(value, k)) out[k] = checkValue(s.shape[k], `${name}.${k}`, value[k], ctx);
+      if (s.check !== undefined) requireForm(name, value, s.check.test(out) === true, s.check.allowed);
       return out;
     }
     case 'date': {
@@ -902,19 +912,22 @@ function normalList(s, items) {
 /**
  * Reparatur eines gespeicherten Werts: in Listen, Maps und Objekten entfällt nur
  * der ungültige Eintrag (bei Objekten das umschließende Element), alles andere
- * wird strikt geprüft.
+ * wird strikt geprüft. Below an object with `repairKeys: true` (chart settings,
+ * `edits()`), an invalid optional key goes alone and its valid siblings stay;
+ * an invalid required key still drops the enclosing element.
  * @param {object} s @param {string} name @param {any} value @param {object} ctx
  * @param {(err: Error) => void} dropped wird mit dem ersten verworfenen Eintragsfehler gerufen
+ * @param {boolean} [keyWise] inside a `repairKeys` object
  * @returns {any}
  */
-function repairValue(s, name, value, ctx, dropped) {
+function repairValue(s, name, value, ctx, dropped, keyWise = false) {
   if (s.nullable && value === null) return null;
   switch (s.kind) {
     case 'list': {
       if (!Array.isArray(value)) return checkValue(s, name, value, ctx);
       const kept = [];
       value.forEach((v, i) => {
-        try { kept.push(repairValue(s.item, `${name}[${i}]`, v, ctx, dropped)); } catch (err) { dropped(err); }
+        try { kept.push(repairValue(s.item, `${name}[${i}]`, v, ctx, dropped, keyWise)); } catch (err) { dropped(err); }
       });
       return normalList(s, kept);
     }
@@ -924,7 +937,7 @@ function repairValue(s, name, value, ctx, dropped) {
       for (const [k, v] of Object.entries(value)) {
         try {
           checkMapKey(s, name, k, ctx);
-          out[k] = repairValue(s.value, `${name}[${k}]`, v, ctx, dropped);
+          out[k] = repairValue(s.value, `${name}[${k}]`, v, ctx, dropped, keyWise);
         } catch (err) { dropped(err); }
       }
       return out;
@@ -932,14 +945,24 @@ function repairValue(s, name, value, ctx, dropped) {
     case 'object': {
       const keys = Object.keys(s.shape);
       if (!isPlainObject(value)) return checkValue(s, name, value, ctx);
-      for (const k of Object.keys(value)) requireKnownId(`${name} key`, k, keys);
+      const byKey = keyWise || s.repairKeys === true;
+      for (const k of Object.keys(value)) {
+        if (keys.includes(k)) continue;
+        if (!byKey) requireKnownId(`${name} key`, k, keys);
+        try { requireKnownId(`${name} key`, k, keys); } catch (err) { dropped(err); }
+      }
       requireKeys(name, value, keys.map(k => ({ name: k, optional: s.shape[k].optional === true })), 'key');
       if (s.variantKey !== undefined) {
         checkValue(s.shape[s.variantKey], `${name}.${s.variantKey}`, value[s.variantKey], ctx);
         checkVariant(s, name, value);
       }
       const out = {};
-      for (const k of keys) if (Object.hasOwn(value, k)) out[k] = repairValue(s.shape[k], `${name}.${k}`, value[k], ctx, dropped);
+      for (const k of keys) {
+        if (!Object.hasOwn(value, k)) continue;
+        if (!byKey || s.shape[k].optional !== true) { out[k] = repairValue(s.shape[k], `${name}.${k}`, value[k], ctx, dropped, byKey); continue; }
+        try { out[k] = repairValue(s.shape[k], `${name}.${k}`, value[k], ctx, dropped, byKey); } catch (err) { dropped(err); }
+      }
+      if (s.check !== undefined) requireForm(name, value, s.check.test(out) === true, s.check.allowed);
       return out;
     }
     case 'table': return isPlainObject(value) ? checkTable(name, repairTable(value)) : checkValue(s, name, value, ctx);

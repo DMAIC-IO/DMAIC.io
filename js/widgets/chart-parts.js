@@ -57,15 +57,23 @@ export const AXIS_FORMAT = object({
 
 /**
  * Fill of the plot area (inside the axes): one solid colour or a gradient. Both parts are kept when
- * the mode switches. `pos` per anchor (0…1 for 'area') is checked in the editor and healed in
- * rendering: one field cannot see `anchor`. Stop limits mirror PLOT_FILL_MIN_STOPS/MAX_STOPS
- * in core/chart/plot-fill.js (not imported: this file only imports core/model.js).
+ * the mode switches. `pos` is a share of the area (0…1) with anchor 'area' (also when the anchor
+ * is missing, as the renderer reads it) and an axis value with 'x'/'y'; the object rule checks it
+ * for a gradient (a solid fill keeps its gradient part unused). Stop limits mirror
+ * PLOT_FILL_MIN_STOPS/MAX_STOPS in core/chart/plot-fill.js (not imported: this file only imports
+ * core/model.js).
  */
 export const PLOT_FILL = object({
   mode: oneOf(['solid', 'gradient']), color: color(opt),
   anchor: oneOf(['area', 'x', 'y'], opt), angle: number({ ...opt, integer: true, min: 0, max: 359 }),
   stops: list(object({ pos: number(), color: color() }), { ...opt, minCount: 2, maxCount: 10 }),
-}, { ...ed, nullable: true });
+}, {
+  ...ed, nullable: true,
+  check: {
+    test: (v) => v.mode !== 'gradient' || (v.anchor ?? 'area') !== 'area' || (v.stops ?? []).every((st) => st.pos >= 0 && st.pos <= 1),
+    allowed: "stop positions 0…1 for a gradient with anchor 'area' (axis values with anchor 'x' or 'y')",
+  },
+});
 
 /** Schlüssel aller Typen (ChartBase). */
 export const BASE = Object.freeze({
@@ -133,7 +141,7 @@ export function chartWidget({ name, type, keys = {}, series = null, editable = u
   const edits = object({
     ...pick(baseShape, baseKeys),
     ...(hasRows ? { series: list(object({ key: text(opt), name: text(), label: text(opt), ...rowProps }), opt) } : {}),
-  }, { seriesEdits: true });
+  }, { seriesEdits: true, repairKeys: true });
   return defineWidget({
     name,
     props: { config: object(shape, { nullable: true }), legacyEditKey: text(opt) },
