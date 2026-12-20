@@ -30,7 +30,7 @@
       "help": "Kennzahlen je Reihe unter dem Diagramm ein- oder ausblenden."
     },
     "stats": {
-      "help": "Je gezeichneter Reihe ihre Kennzahlen und Konfidenzintervalle, aufgebaut wie modules.shared.types.SeriesStats; leer, solange nichts gerechnet werden kann."
+      "help": "Je gezeichneter Reihe ihre Kennzahlen und Konfidenzintervalle, aufgebaut wie modules.shared.types.SeriesStats; leer, solange nichts gerechnet werden kann. Reihen, die in histogramChart ausgeblendet sind (visible false), fehlen."
     },
     "omitted": {
       "help": "Die Namen der Reihen und Gruppen, die nicht gezeichnet sind, weil sie weniger als zwei Werte haben oder die Gruppenspalte leer ist; leer, wenn alle gezeichnet sind. Die übrigen Reihen bleiben davon unberührt."

@@ -33,11 +33,12 @@ suite('histogram: Model', () => {
     assertEqual(m.binWidth, null);
     assertEqual(m.binMode, 'auto');
   });
-  test('Ansicht zählt nicht als Inhalt', () => {
+  test('Ansicht zählt nicht als Inhalt, Diagramm-Einstellungen schon', () => {
     const m = new State();
     m.showStats = false;
-    m.histogramChart = { title: 'X' };
     assertEqual(m.hasContent(), false);
+    m.histogramChart = { title: 'X' };
+    assertEqual(m.hasContent(), true);
   });
 });
 

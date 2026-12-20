@@ -2083,7 +2083,7 @@ export function defineModel(schema) {
    * Datasets rows that get ids with the write of `next` to field `k`: the field
    * itself when it is `datasets`; with `seriesEdits: true` on the spec, every id-less
    * `datasets` field that holds a stored value — one still at its default stays
-   * untouched, so a chart edit alone does not make the instance content. None for an
+   * untouched (a chart edit gives ids only to rows that exist). None for an
    * automatic write or an unchanged value.
    * @param {any} model @param {string} k @param {any} s @param {any} next @param {any} before
    * @returns {Record<string, object[]>} field → rows with ids, only fields whose rows change
