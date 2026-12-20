@@ -290,6 +290,23 @@ function _evalExpr(rawExpr, grid) {
     return _evalExpr(expr.substring(1), grid);
   }
 
+  // ── Power: ^ (binds tighter than a leading minus, groups from the right) ──
+  // Math convention on purpose, unlike Excel: -2^2 = -4, 2^3^2 = 512.
+  {
+    const idx = _findFirstTopLevel(expr, '^');
+    if (idx > 0) {
+      const left  = _evalExpr(expr.substring(0, idx), grid);
+      const right = _evalExpr(expr.substring(idx + 1), grid);
+      if (left.error) return left;
+      if (right.error) return right;
+      const l = _resolveScalar(left), r = _resolveScalar(right);
+      if (l == null || r == null) return { result: null, error: '#VALUE!' };
+      const result = l ** r;
+      if (!Number.isFinite(result)) return { result: null, error: '#NUM!' };
+      return { result, error: null };
+    }
+  }
+
   // ── Parenthesized expression ───────────────────────────
   if (expr.startsWith('(') && _matchingParen(expr) === expr.length - 1) {
     return _evalExpr(expr.substring(1, expr.length - 1), grid);
@@ -1110,7 +1127,7 @@ function _findLastTopLevelAddSub(expr) {
     if (depth === 0 && (ch === '+' || ch === '-') && i > 0) {
       // Skip if preceded by another operator or opening paren (unary context)
       const prev = expr[i - 1];
-      if (prev === '(' || prev === '+' || prev === '-' || prev === '*' || prev === '/') continue;
+      if (prev === '(' || prev === '+' || prev === '-' || prev === '*' || prev === '/' || prev === '^') continue;
       last = i;
     }
   }
@@ -1131,6 +1148,20 @@ function _findLastTopLevel(expr, op1, op2) {
     }
   }
   return last;
+}
+
+/** Find leftmost top-level occurrence of op (not inside parens or single-quoted strings). */
+function _findFirstTopLevel(expr, op) {
+  let depth = 0, inQuote = false;
+  for (let i = 0; i < expr.length; i++) {
+    const ch = expr[i];
+    if (ch === "'") { inQuote = !inQuote; continue; }
+    if (inQuote) continue;
+    if (ch === '(') { depth++; continue; }
+    if (ch === ')') { depth--; continue; }
+    if (depth === 0 && ch === op) return i;
+  }
+  return -1;
 }
 
 /** Find index of closing paren that matches the opening paren at position 0. */

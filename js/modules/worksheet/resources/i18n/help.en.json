@@ -26,7 +26,7 @@
         {
           "type": "definition",
           "term": "Formulas",
-          "content": "Cells starting with \"=\" are formulas (e.g. =C1[1]+C2[1] for row 1 of columns C1 and C2, =AVG(C1) for the mean of column C1). They are evaluated immediately and recalculated automatically when the worksheet is reopened."
+          "content": "Cells starting with \"=\" are formulas (e.g. =C1[1]+C2[1] for row 1 of columns C1 and C2, =AVG(C1) for the mean of column C1). The operators are +, -, *, / and ^ (power). ^ binds tighter than a leading minus: =-2^2 gives -4, unlike Excel; =(-2)^2 gives 4. Formulas are evaluated immediately and recalculated automatically when the worksheet is reopened."
         },
         {
           "type": "definition",

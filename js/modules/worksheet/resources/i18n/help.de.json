@@ -26,7 +26,7 @@
         {
           "type": "definition",
           "term": "Formeln",
-          "content": "Zellen, die mit „=\" beginnen, sind Formeln (z. B. =C1[1]+C2[1] für Zeile 1 der Spalten C1 und C2, =AVG(C1) für den Mittelwert der Spalte C1). Die Berechnung erfolgt sofort und wird beim Öffnen automatisch aktualisiert."
+          "content": "Zellen, die mit „=\" beginnen, sind Formeln (z. B. =C1[1]+C2[1] für Zeile 1 der Spalten C1 und C2, =AVG(C1) für den Mittelwert der Spalte C1). Gerechnet wird mit +, -, *, / und ^ (Potenz). ^ bindet stärker als ein Minus davor: =-2^2 ergibt -4, anders als in Excel; =(-2)^2 ergibt 4. Die Berechnung erfolgt sofort und wird beim Öffnen automatisch aktualisiert."
         },
         {
           "type": "definition",
