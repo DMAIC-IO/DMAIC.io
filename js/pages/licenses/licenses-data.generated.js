@@ -8,7 +8,7 @@ export const LICENSES = [
   },
   {
     "name": "katex",
-    "version": "0.16.47",
+    "version": "0.19.1",
     "license": "MIT",
     "url": "https://katex.org"
   },
