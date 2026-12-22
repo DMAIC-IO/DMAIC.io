@@ -138,15 +138,17 @@ export function anovaTable(r, t) {
   if (!a) return null;
   const wp = a.wholePlotError;
   const row = (/** @type {string} */ label, /** @type {any} */ x) => [
-    label, ...[x.ss, x.df, x.ms, x.f, x.p].map(finiteOrNull),
+    label, ...[x.ss, x.df, x.ms].map(finiteOrNull),
     ...(wp ? [x.testedAgainst ? t(ERROR_NAMES[x.testedAgainst]) : null] : []),
+    ...[x.f, x.p].map(finiteOrNull),
   ];
   return {
     title: scaledTitle(r, t('anovaTable')),
     columns: [
       { key: 'source', label: t('source'), type: 'text' },
-      numeric('ss', 'SS'), numeric('df', 'DF'), numeric('ms', 'MS'), numeric('f', 'F'), numeric('p', t('pValue')),
+      numeric('ss', 'SS'), numeric('df', 'DF'), numeric('ms', 'MS'),
       ...(wp ? [/** @type {TableColumn} */ ({ key: 'testedAgainst', label: t('testedAgainst'), type: 'text' })] : []),
+      numeric('f', 'F'), numeric('p', t('pValue')),
     ],
     rows: [
       row(t('sourceRegression'), a.regression),
