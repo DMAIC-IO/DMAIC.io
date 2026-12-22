@@ -81,6 +81,12 @@
     },
     "treeCounts": {
       "help": "The size of the whole tree over all customer voices: the number of voices, needs, drivers (in total and per type) and requirements. It is counted from the tree and is not stored; the tile shows these figures."
+    },
+    "priorities": {
+      "help": "Rank and Kano category per node, read live from the pairwise comparisons and Kano analyses linked to the tree; none of it is stored in the tree. Nodes without either are left out, and a rank appears only once the comparison is complete."
+    },
+    "unreadPriorities": {
+      "help": "Pairwise comparisons and Kano analyses whose module is not loaded yet. While the list is not empty, rank and Kano category may be incomplete."
     }
   },
   "actions": {
@@ -237,6 +243,21 @@
       "ctd": "The number of drivers of type CTD (Critical to Delivery).",
       "ctc": "The number of drivers of type CTC (Critical to Cost).",
       "requirements": "The number of requirements over all drivers."
+    },
+    "NodePriority": {
+      "nodeId": "The identifier of the need, driver or requirement.",
+      "ranks": "The rank per completed pairwise comparison, in project order.",
+      "kano": "The category per Kano analysis, in project order."
+    },
+    "NodeRank": {
+      "instanceId": "The instance of the pairwise comparison.",
+      "rank": "The rank of the node; equal scores share a rank.",
+      "of": "The number of criteria compared."
+    },
+    "NodeKano": {
+      "instanceId": "The instance of the Kano analysis.",
+      "category": "The most frequent category: M basic, O performance, A excitement, I indifferent, R reverse, Q questionable.",
+      "tie": "Whether another category is as frequent."
     }
   }
 }

@@ -57,7 +57,7 @@ function repaired(j) {
 }
 
 suite('voc-ctx-tree Model — Schema und Vorgaben', () => {
-  test('zwei Felder, ein Ansichtsfeld, vierzehn Kommandos, vier Invarianten, eine Ableitung', () => {
+  test('zwei Felder, ein Ansichtsfeld, vierzehn Kommandos, vier Invarianten, drei Ableitungen', () => {
     assertDeepEqual(Object.keys(State.schema.fields), ['vocs', 'styles']);
     assertDeepEqual(Object.keys(State.schema.view), ['activeVocId']);
     assertDeepEqual(Object.keys(State.schema.commands), [
@@ -67,7 +67,7 @@ suite('voc-ctx-tree Model — Schema und Vorgaben', () => {
     assertDeepEqual(Object.keys(State.schema.invariants), ['uniqueIds', 'validColors', 'borderWidthStep', 'knownActiveVoc']);
     for (const inv of Object.values(State.schema.invariants)) assertEqual(typeof inv.repair, 'function');
     assertDeepEqual([...State.schema.invariants.knownActiveVoc.fields], ['activeVocId']);
-    assertDeepEqual(Object.keys(State.schema.derived ?? {}), ['treeCounts']);
+    assertDeepEqual(Object.keys(State.schema.derived ?? {}), ['treeCounts', 'priorities', 'unreadPriorities']);
   });
   test('Baum: vier Ebenen inline, Massenfeld, nicht per instance.set', () => {
     const f = State.schema.fields.vocs;

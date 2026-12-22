@@ -12,6 +12,7 @@ export default {
     dmadv: { phase: 'define', allowedPhases: ['define'] },
     eightd: { phase: 'problem', allowedPhases: ['problem'] },
   },
+  uses: ['kano', 'pairwise-comparison'],
   load: () => import('./viewmodel/viewmodel.js'),
   tile: () => import('./tile/tile.js'),
 };

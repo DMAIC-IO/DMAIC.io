@@ -24978,6 +24978,63 @@ export const API_REGISTRY = {
             "help": "requirements over all drivers"
           }
         }
+      },
+      "priorities": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "NodePriority",
+        "keys": {
+          "nodeId": {
+            "type": "string",
+            "help": "the need, driver or requirement"
+          },
+          "ranks": {
+            "type": "NodeRank[]",
+            "help": "one per comparison, in project order",
+            "keysOf": "NodeRank",
+            "keys": {
+              "instanceId": {
+                "type": "string",
+                "help": "the comparison"
+              },
+              "rank": {
+                "type": "number",
+                "help": "the rank, shared by equal scores"
+              },
+              "of": {
+                "type": "number",
+                "help": "number of criteria compared"
+              }
+            }
+          },
+          "kano": {
+            "type": "NodeKano[]",
+            "help": "one per Kano analysis, in project order",
+            "keysOf": "NodeKano",
+            "keys": {
+              "instanceId": {
+                "type": "string",
+                "help": "the analysis"
+              },
+              "category": {
+                "type": "'M'|'O'|'A'|'I'|'R'|'Q'",
+                "help": "most frequent category"
+              },
+              "tie": {
+                "type": "boolean",
+                "help": "another category is as frequent"
+              }
+            }
+          }
+        }
+      },
+      "unreadPriorities": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       }
     },
     "asyncTasks": [],

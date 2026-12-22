@@ -81,6 +81,12 @@
     },
     "treeCounts": {
       "help": "Der Umfang des ganzen Baums über alle Kundenstimmen: Zahl der Stimmen, Bedürfnisse, Treiber (gesamt und je Art) und Anforderungen. Er wird aus dem Baum gezählt und nicht gespeichert; die Kachel zeigt diese Zahlen."
+    },
+    "priorities": {
+      "help": "Rang und Kano-Kategorie je Knoten, frisch gelesen aus den Paarvergleichen und Kano-Auswertungen, die mit dem Baum verknüpft sind; im Baum wird nichts davon gespeichert. Knoten ohne beides fehlen, ein Rang erscheint erst nach abgeschlossenem Vergleich."
+    },
+    "unreadPriorities": {
+      "help": "Paarvergleiche und Kano-Auswertungen, deren Modul noch nicht geladen ist. Solange die Liste nicht leer ist, können Rang und Kano-Kategorie unvollständig sein."
     }
   },
   "actions": {
@@ -237,6 +243,21 @@
       "ctd": "Die Zahl der Treiber der Art CTD (Critical to Delivery).",
       "ctc": "Die Zahl der Treiber der Art CTC (Critical to Cost).",
       "requirements": "Die Zahl der Anforderungen über alle Treiber."
+    },
+    "NodePriority": {
+      "nodeId": "Die Kennung des Bedürfnisses, Treibers oder der Anforderung.",
+      "ranks": "Der Rang je abgeschlossenem Paarvergleich, in Projektreihenfolge.",
+      "kano": "Die Kategorie je Kano-Auswertung, in Projektreihenfolge."
+    },
+    "NodeRank": {
+      "instanceId": "Die Instanz des Paarvergleichs.",
+      "rank": "Der Rang des Knotens; gleiche Punktzahl ergibt gleichen Rang.",
+      "of": "Die Zahl der verglichenen Kriterien."
+    },
+    "NodeKano": {
+      "instanceId": "Die Instanz der Kano-Auswertung.",
+      "category": "Die häufigste Kategorie: M Basis, O Leistung, A Begeisterung, I indifferent, R umgekehrt, Q widersprüchlich.",
+      "tie": "Ob eine weitere Kategorie gleich häufig ist."
     }
   }
 }

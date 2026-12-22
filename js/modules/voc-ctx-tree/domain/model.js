@@ -21,6 +21,7 @@ import {
   VALID_TYPES, COLOR_KEYS, DEFAULT_COLORS, BORDER_WIDTHS, MIN_BORDER, MAX_BORDER,
   isColor, onBorderStep, nearestBorderStep, allIds, treeCounts,
 } from './tree.js';
+import { collectPriorities } from './priorities.js';
 
 export { VALID_TYPES, COLOR_KEYS, DEFAULT_COLORS, BORDER_WIDTHS, MIN_BORDER, MAX_BORDER };
 
@@ -28,6 +29,8 @@ export { VALID_TYPES, COLOR_KEYS, DEFAULT_COLORS, BORDER_WIDTHS, MIN_BORDER, MAX
 /** @typedef {import('./tree.js').Need} Need */
 /** @typedef {import('./tree.js').Driver} Driver */
 /** @typedef {import('./tree.js').TreeCounts} TreeCounts */
+/** @typedef {import('./priorities.js').NodePriority} NodePriority */
+/** @typedef {import('../../../core/source-reader.js').Source} Source */
 
 /**
  * Die Kundenstimme mit dieser id; eine unbekannte lehnt ab.
@@ -393,6 +396,26 @@ export const State = defineModel({
      */
     treeCounts() {
       return treeCounts(this.vocs);
+    },
+    /**
+     * Rank and Kano category per node, read live from the pairwise comparisons
+     * and Kano analyses linked to the tree; nodes without either are left out.
+     * @param {Source} src
+     * @this {import('./model.types.js').StateModel}
+     * @returns {NodePriority[]}
+     */
+    priorities(src) {
+      return collectPriorities(this.vocs, src).priorities;
+    },
+    /**
+     * Comparisons and Kano analyses whose module is not loaded yet; while the
+     * list is not empty, `priorities` may be incomplete.
+     * @param {Source} src
+     * @this {import('./model.types.js').StateModel}
+     * @returns {string[]}
+     */
+    unreadPriorities(src) {
+      return collectPriorities(this.vocs, src).unread;
     },
   },
 });

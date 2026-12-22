@@ -257,6 +257,7 @@ const SKIP = new Set([
   'modules/control-plan/fmea-view.test.js',
   'modules/five-why-view.test.js',
   'modules/lessons-learned-view.test.js',
+  'modules/voc-ctx-tree/priorities-read.test.js',
   'modules/voc-ctx-tree-view.test.js',
   'modules/heatmap-view.test.js',
   'modules/process-capability-view.test.js',
