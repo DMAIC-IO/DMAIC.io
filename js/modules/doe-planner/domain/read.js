@@ -8,7 +8,7 @@
 import { checkConfig, designOf, plannedRuns } from './designs/registry.js';
 import { evaluateDesign, computeDispersionAnalysis, computeEVOPEffects } from './analysis.js';
 import { designSignature } from './signatures.js';
-import { actualRows, activeTerms, modelTerms, isOptimal, letter } from './design.js';
+import { actualRows, modelTerms, isOptimal, letter } from './design.js';
 import { runRows } from './runtable.js';
 import { numberOf } from './source.js';
 import { readSheet, readColumn } from '../../../core/source-columns.js';
@@ -201,7 +201,7 @@ export function dispersionOf(m, src, staleness, progress) {
   const factorNames = m.factors.map((f, i) => f.name || letter(i));
   /** @type {any} */
   const result = computeDispersionAnalysis(m.design, y, factorNames, 0.05, {
-    terms: isOptimal(m) ? activeTerms(m) : undefined,
+    terms: modelTerms(m, m.design),
   });
   if (!result.ok) {
     if (result.reason === 'no-replicates' || result.reason === 'insufficient-data') {

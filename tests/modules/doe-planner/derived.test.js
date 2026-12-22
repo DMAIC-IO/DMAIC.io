@@ -276,6 +276,24 @@ suite('doe-planner derived — Datenblatt', () => {
     assert(d.dispersion !== null && d.dispersion.ok === true, 'Analyse');
     assertEqual(d.dispersion.responseName, 'Yield');
   });
+
+  test('Streuungsanalyse rechnet mit den Termen des Plans: quadratischer Term bei drei Stufen', () => {
+    const base = planned({ options: { ...planned().options, replicates: 2 } });
+    base.factors = base.factors.map((f, i) => (i === 0 ? { ...f, levels: ['20', '30', '40'] } : f));
+    const points = [[-1, -1], [0, -1], [1, -1], [-1, 1], [0, 1], [1, 1]];
+    const actual = points.map(([a, b]) => [String(30 + 10 * a), b < 0 ? '1' : '5']);
+    const std = [1, 2, 3, 4, 5, 6];
+    base.design = {
+      designType: 'full',
+      codedMatrix: [...points, ...points], actualMatrix: [...actual, ...actual],
+      runOrder: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], stdOrder: [...std, ...std],
+      replicateIds: [...std.map(() => 1), ...std.map(() => 2)],
+      resolution: 'Full', p: 0, configSignature: '',
+    };
+    base.design = { ...base.design, configSignature: configSignature(base) };
+    const d = read(base, link(base, [10, 14, 11, 20, 25, 22, 10.5, 15, 11.7, 21, 25.4, 23]));
+    assertDeepEqual(d.dispersion.meanModel.coefficients.map((c) => c.term), ['Intercept', 'Temp', 'Druck', 'Temp²', 'Temp×Druck']);
+  });
 });
 
 suite('doe-planner derived — EVOP', () => {

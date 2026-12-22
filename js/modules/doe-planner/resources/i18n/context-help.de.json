@@ -305,7 +305,7 @@
       "help": "Die Vorschau der Läufe als Tabelle: feste Spalten für Lauf, Standardreihenfolge, Block und Wiederholung, dann je Faktor und je Zielgröße eine Spalte, mit den Änderungen von Hand. Die Werte sind Zahlen bzw. Stufen, nicht ihr Text. Nur Lesen, solange ein neuer Plan entsteht. Reine Darstellung."
     },
     "dispersionView": {
-      "help": "Modelliert Mittelwert und ln(s²) als zwei getrennte Antworten — identifiziert Faktoreinstellungen, die die Prozessstreuung unabhängig vom Mittelwert reduzieren (Dual-Response-Ansatz nach Vining & Myers). Erfordert mindestens 2 Replikate pro Versuchspunkt."
+      "help": "Modelliert Mittelwert und ln(s²) als zwei getrennte Antworten — identifiziert Faktoreinstellungen, die die Prozessstreuung unabhängig vom Mittelwert reduzieren (Dual-Response-Ansatz nach Vining & Myers). Erfordert mindestens 2 Replikate pro Versuchspunkt. Das Modell enthält die Terme des Plans, bei mindestens drei Stufen auch quadratische. Terme, die der Plan nicht trennen kann oder für die kein Freiheitsgrad bleibt, lässt es weg und nennt sie."
     },
     "evopSummaryView": {
       "help": "Die kumulierten EVOP-Effekte in Anzeigeform: Zyklen, Läufe, Gesamtmittel, je Term Effekt und Fehlergrenze, bester Betriebspunkt und Empfehlung. Reine Darstellung."
@@ -660,9 +660,9 @@
       "ok": "Die Analyse lief.",
       "noReplicates": "Wiederholungen fehlen: es gibt Wiederholungen, aber zu wenige je Versuchspunkt.",
       "responseName": "Die ausgewertete Zielgröße.",
-      "meanModel": "Das Modell des Mittelwerts; null, wenn es sich nicht anpassen ließ.",
-      "dispersionModel": "Das Modell von ln(s²); null, wenn es sich nicht anpassen ließ.",
-      "significantDispersion": "Die Terme, die die Streuung beeinflussen, je mit Koeffizient, Effekt, p-Wert und der bevorzugten Stufe (low, high oder mid)."
+      "meanModel": "Das Modell des Mittelwerts mit den weggelassenen Termen: aliasedTerms (vermengt, with nennt womit) und saturatedTerms (kein Freiheitsgrad übrig); null, wenn es sich nicht anpassen ließ.",
+      "dispersionModel": "Das Modell von ln(s²), aufgebaut wie meanModel; null, wenn es sich nicht anpassen ließ.",
+      "significantDispersion": "Die Terme, die die Streuung beeinflussen, je mit Koeffizient, Effekt, p-Wert, Art (main, quad oder ix) und der bevorzugten Stufe (low, high oder mid; mid bei quad und ix)."
     },
     "Evop": {
       "projectMode": "Immer true; außerhalb des Projektmodus ist evop null.",

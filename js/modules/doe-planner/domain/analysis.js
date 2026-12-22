@@ -25,7 +25,7 @@ import {
   estimableTerms,
 } from '../../../engines/regression-engine.js';
 import { noncentralFCDF } from '../../../engines/math-utils.js';
-import { defaultActiveTerms, termValue, compareTermIds } from '../../../engines/doe-terms.js';
+import { defaultActiveTerms, termValue, compareTermIds, parseTermId } from '../../../engines/doe-terms.js';
 
 import { decimalOr } from '../../../core/parse-decimal.js';
 import { computeVIF } from '../../../engines/vif-engine.js';
@@ -240,6 +240,24 @@ export function powerDisplay(power) {
  */
 
 /**
+ * Splits model terms into those the design can estimate and those aliased
+ * with earlier ones, in hierarchical order (mains, quadratics, interactions).
+ *
+ * @param {number[][]} codedMatrix - n×k coded design matrix
+ * @param {string[]} [terms] - Canonical term ids; default mains + all 2FI
+ * @returns {{ terms: string[], aliased: Array<{ id: string, with: string[] }> }}
+ */
+function estimableModel(codedMatrix, terms) {
+  const requested = [...(terms?.length ? terms : defaultActiveTerms(codedMatrix[0].length))].sort(compareTermIds);
+  const blocks = [
+    { id: 'Intercept', columns: [codedMatrix.map(() => 1)] },
+    ...requested.map(id => ({ id, columns: [codedMatrix.map(row => termValue(id, row))] })),
+  ];
+  const { kept, aliased } = estimableTerms(blocks, codedMatrix.length);
+  return { terms: kept.filter(id => id !== 'Intercept'), aliased };
+}
+
+/**
  * Run the complete design evaluation.
  *
  * @param {number[][]} codedMatrix - Coded design matrix
@@ -254,14 +272,8 @@ export function powerDisplay(power) {
  * @returns {DesignEvaluation}
  */
 export function evaluateDesign(codedMatrix, k, p, designType, alpha = 0.05, opts = {}) {
-  const requested = [...(opts.terms?.length ? opts.terms : defaultActiveTerms(k))].sort(compareTermIds);
   const n = codedMatrix.length;
-  const blocks = [
-    { id: 'Intercept', columns: [codedMatrix.map(() => 1)] },
-    ...requested.map(id => ({ id, columns: [codedMatrix.map(row => termValue(id, row))] })),
-  ];
-  const { kept, aliased } = estimableTerms(blocks, n);
-  const terms = kept.filter(id => id !== 'Intercept');
+  const { terms, aliased } = estimableModel(codedMatrix, opts.terms);
 
   const aliasStructure = computeAliasStructure(k, p, designType);
   const vif = computeVIF(codedMatrix, { terms });
@@ -290,6 +302,7 @@ export function evaluateDesign(codedMatrix, k, p, designType, alpha = 0.05, opts
 
 /**
  * @typedef {object} CoefficientRow
+ * @property {string} id - Canonical term id ('Intercept', 'M0', 'Q0', 'I0_1')
  * @property {string} term - Term name
  * @property {number} coefficient - Regression coefficient (half-effect for coded ±1)
  * @property {number} effect - Full effect (2 × coefficient for main effects)
@@ -314,65 +327,62 @@ export function evaluateDesign(codedMatrix, k, p, designType, alpha = 0.05, opts
  * @property {number[]} residuals - Residuals
  * @property {number[]} stdResiduals - Standardized residuals
  * @property {string[]} termNames - Term names (including intercept)
+ * @property {Array<{ term: string, with: string[] }>} aliasedTerms - Terms left out because the
+ *   design points cannot separate them from the terms in `with`
+ * @property {string[]} saturatedTerms - Estimable terms left out to keep one error degree of freedom
  */
 
 /**
+ * Display name of a canonical term id ('A', 'A²', 'A×B').
+ * @param {string} id
+ * @param {string[]} [factorNames] - default: A, B, C, ...
+ * @returns {string}
+ */
+function termName(id, factorNames) {
+  const t = parseTermId(id);
+  if (!t) return id;
+  const parts = t.factors.map(f => factorNames?.[f] || String.fromCharCode(65 + f));
+  return t.kind === 'quad' ? `${parts[0]}²` : parts.join('×');
+}
+
+/**
  * Fit a regression model and produce the full analysis for a DoE.
+ *
+ * Aliased terms are left out by rank. A model that would leave no degree of
+ * freedom for the error loses its last terms in hierarchical order until one
+ * is left — the same rule as the hand-over to the Regression. Both are
+ * reported, never dropped silently.
  *
  * @param {number[][]} codedMatrix - n×k coded design matrix
  * @param {number[]} y - Response values (length n)
  * @param {string[]} [factorNames] - Factor names (default: A, B, C, ...)
  * @param {number} [alpha=0.05] - Significance level
  * @param {object} [opts]
- * @param {Array<[number, number]>} [opts.excludedInteractions] - 2FI pairs to omit
- *   from the fitted model (matches what the optimal design was generated for)
- * @returns {AnalysisResult|null} null if model is singular or insufficient data
+ * @param {string[]} [opts.terms] - Canonical model terms (designModelTerms);
+ *   default mains + all 2FI
+ * @returns {AnalysisResult|null} null if no term can be tested
  */
 export function analyzeResponse(codedMatrix, y, factorNames, alpha = 0.05, opts = {}) {
   const n = codedMatrix.length;
-  const k = codedMatrix[0].length;
-
-  if (n < k + 2) return null; // Need at least p+1 observations
-
-  const ex = opts.excludedInteractions;
-
-  // Build model matrix with intercept and 2FI (minus any excluded pairs)
-  const { X, termNames } = buildModelMatrix(codedMatrix, { interactions: true, excludedInteractions: ex });
-  const p = termNames.length;
-
-  // If n ≤ p, drop interactions to avoid singular matrix
-  let Xfit = X;
-  let termsFit = termNames;
-  if (n <= p) {
-    const result = buildModelMatrix(codedMatrix, { interactions: false });
-    Xfit = result.X;
-    termsFit = result.termNames;
-  }
+  const { terms: estimable, aliased } = estimableModel(codedMatrix, opts.terms);
+  const terms = estimable.slice(0, Math.max(0, n - 2)); // intercept + terms + 1 error df ≤ n
+  if (terms.length === 0) return null;
 
   // Fit OLS
-  const ols = olsRegression(Xfit, y);
+  const ols = olsRegression(buildModelMatrix(codedMatrix, { terms }).X, y);
   if (!ols) return null;
 
   // Type III SS for ANOVA
   const t3 = typeIIISS(ols);
 
-  // Build factor name map
-  const names = factorNames || Array.from({ length: k }, (_, i) => String.fromCharCode(65 + i));
-  const resolveTermName = (raw) => {
-    // Replace single letters with factor names
-    if (raw === 'Intercept') return raw;
-    // e.g. 'A' → 'Temperature', 'A×B' → 'Temperature×Pressure'
-    return raw.replace(/[A-Z]/g, (ch) => {
-      const idx = ch.charCodeAt(0) - 65;
-      return idx < names.length ? names[idx] : ch;
-    });
-  };
+  const ids = ['Intercept', ...terms];
+  const termNames = ids.map(id => termName(id, factorNames));
 
   // ANOVA rows (skip intercept)
   const anova = [];
   for (let j = 0; j < t3.termSS.length; j++) {
     anova.push({
-      term: resolveTermName(termsFit[j + 1]),
+      term: termNames[j + 1],
       SS: t3.termSS[j],
       df: t3.termDF[j],
       MS: t3.termMS[j],
@@ -394,13 +404,14 @@ export function analyzeResponse(codedMatrix, y, factorNames, alpha = 0.05, opts 
   };
 
   // Coefficient table
-  const coefficients = termsFit.map((raw, j) => {
+  const coefficients = ids.map((id, j) => {
     const isIntercept = j === 0;
     const coeff = ols.beta[j];
     // For coded ±1 designs, effect = 2 × coefficient (except intercept)
     const effect = isIntercept ? coeff : 2 * coeff;
     return {
-      term: resolveTermName(raw),
+      id,
+      term: termNames[j],
       coefficient: coeff,
       effect,
       se: ols.seBeta[j],
@@ -428,7 +439,12 @@ export function analyzeResponse(codedMatrix, y, factorNames, alpha = 0.05, opts 
     predicted: ols.predicted,
     residuals: ols.residuals,
     stdResiduals,
-    termNames: termsFit.map(resolveTermName),
+    termNames,
+    aliasedTerms: aliased.map(a => ({
+      term: termName(a.id, factorNames),
+      with: a.with.map(id => termName(id, factorNames)),
+    })),
+    saturatedTerms: estimable.slice(terms.length).map(id => termName(id, factorNames)),
   };
 }
 
@@ -634,6 +650,7 @@ export function recenteredFactors(currentFactors, bestPointCoded) {
  * @param {number[]} y - Response values aligned with codedMatrix rows
  * @param {string[]} factorNames
  * @param {number} [alpha=0.05]
+ * @param {{ terms?: string[] }} [opts] - Model terms, see analyzeResponse
  * @returns {{
  *   ok: true,
  *   groups: { point: number, n: number, mean: number, sd: number, variance: number, lnVariance: number|null }[],
@@ -642,7 +659,7 @@ export function recenteredFactors(currentFactors, bestPointCoded) {
  *   minReplicates: number,
  *   maxReplicates: number,
  *   zeroVarPoints: number,
- *   significantDispersion: { term: string, coefficient: number, effect: number, p: number, prefer: 'low'|'high'|'mid' }[]
+ *   significantDispersion: { term: string, coefficient: number, effect: number, p: number, kind: 'main'|'quad'|'ix', prefer: 'low'|'high'|'mid' }[]
  * } | { ok: false, reason: 'no-replicates'|'invalid-input'|'insufficient-data', details?: object }}
  */
 export function computeDispersionAnalysis(design, y, factorNames, alpha = 0.05, opts = {}) {
@@ -719,12 +736,14 @@ export function computeDispersionAnalysis(design, y, factorNames, alpha = 0.05, 
   const significantDispersion = [];
   if (dispersionModel?.coefficients) {
     for (const c of dispersionModel.coefficients) {
-      if (!c.significant || c.term === 'Intercept') continue;
+      const kind = parseTermId(c.id)?.kind;
+      if (!c.significant || !kind) continue;
       // Negative coefficient on ln(s²) means raising that term reduces variance.
-      // For a single coded factor (term contains no '×'), the sign maps to a level.
+      // For a main effect the sign maps to a level; a quadratic term or an
+      // interaction has no single better level.
       /** @type {'low'|'high'|'mid'} */
       let prefer = 'mid';
-      if (!c.term.includes('×')) {
+      if (kind === 'main') {
         prefer = c.coefficient < 0 ? 'high' : 'low';
       }
       significantDispersion.push({
@@ -732,6 +751,7 @@ export function computeDispersionAnalysis(design, y, factorNames, alpha = 0.05, 
         coefficient: c.coefficient,
         effect: c.effect,
         p: c.p,
+        kind,
         prefer,
       });
     }

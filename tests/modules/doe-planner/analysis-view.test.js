@@ -6,7 +6,7 @@
  */
 import { suite, test, assert, assertEqual, assertDeepEqual } from '../../test-utils.js';
 import { State } from '../../../js/modules/doe-planner/domain/model.js';
-import { mount, bound, plan, settle, outputBadges, de, DATASHEET } from './view-harness.js';
+import { mount, bound, plan, settle, outputBadges, threeFactors, de, DATASHEET } from './view-harness.js';
 
 /** A full design with two replicates: 8 runs. */
 const replicated = (over = {}) => plan({ options: { ...new State().options, replicates: 2 }, ...over });
@@ -41,6 +41,22 @@ suite('doe-planner analysis: dispersion', () => {
     // the six point headers and four headers per fitted model.
     const models = h.$$('.doe__dispersion-coef-table').length;
     assertEqual(outputBadges(h.container), 3 + 10 + 1 + 6 + 4 * models);
+  });
+
+  test('half fraction with four factors: aliased and untested terms are named', async () => {
+    const factors = [...threeFactors(), { id: 4, name: 'D', unit: '', kind: 'continuous', levels: ['0', '10'] }];
+    const b = bound(replicated({ factors, designType: 'frac', selectedRes: { k: 4, runs: 8, p: 1, res: 'IV' } }),
+      [[45, 71, 48, 65, 68, 60, 80, 65, 46, 73, 47, 69, 70, 59, 84, 66]]);
+    const h = await mount(b.model, b.worksheets);
+    await h.done();
+    const { dispersion } = h.vm();
+    assertDeepEqual(dispersion.meanModel.coefficients.map((c) => c.term), ['Intercept', 'A', 'B', 'C', 'D', 'A×B', 'A×C']);
+    assertEqual(h.$('.doe__dispersion-aliased').textContent,
+      de('dispersionAliased', { terms: 'B×C (A×D), B×D (A×C), C×D (A×B)' }));
+    assertEqual(h.$('.doe__dispersion-saturated').textContent, de('dispersionSaturated', { terms: 'A×D' }));
+    if (dispersion.significantDispersion.length === 0) {
+      assertEqual(h.vm().conclusionNoneText, ` ${de('dispersionConclusionNoneTested', { terms: 'A×D' })}`);
+    }
   });
 
   test('a design without replicates says nothing about dispersion', async () => {

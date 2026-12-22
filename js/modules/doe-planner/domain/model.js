@@ -316,7 +316,7 @@ function startPhase(m, recenter) {
  * @property {string} [responseName] the analysed response
  * @property {object|null} [meanModel] model of the mean
  * @property {object|null} [dispersionModel] model of ln(s²)
- * @property {Array<{ term: string, coefficient: number, effect: number, p: number, prefer: 'low'|'high'|'mid' }>}
+ * @property {Array<{ term: string, coefficient: number, effect: number, p: number, kind: 'main'|'quad'|'ix', prefer: 'low'|'high'|'mid' }>}
  *   [significantDispersion] factors that affect the spread
  */
 

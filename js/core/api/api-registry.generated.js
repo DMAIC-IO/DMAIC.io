@@ -6011,7 +6011,7 @@ export const API_REGISTRY = {
             "optional": true
           },
           "significantDispersion": {
-            "type": "Array<{ term: string, coefficient: number, effect: number, p: number, prefer: 'low'|'high'|'mid' }>",
+            "type": "Array<{ term: string, coefficient: number, effect: number, p: number, kind: 'main'|'quad'|'ix', prefer: 'low'|'high'|'mid' }>",
             "help": "factors that affect the spread",
             "optional": true
           }

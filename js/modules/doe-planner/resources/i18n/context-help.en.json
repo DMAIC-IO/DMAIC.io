@@ -305,7 +305,7 @@
       "help": "The preview of the runs as a table: fixed columns for run, standard order, block and replicate, then one column per factor and per response, with the changes made by hand. The values are numbers or levels, not their text. Read only while a new design is being made. Display only."
     },
     "dispersionView": {
-      "help": "Models the mean and ln(s²) as two separate responses — identifies factor settings that reduce process variability independently of the mean (dual-response approach after Vining & Myers). Requires at least 2 replicates per design point."
+      "help": "Models the mean and ln(s²) as two separate responses — identifies factor settings that reduce process variability independently of the mean (dual-response approach after Vining & Myers). Requires at least 2 replicates per design point. The model holds the terms of the design, with three or more levels also quadratic ones. Terms the design cannot separate, or that leave no degree of freedom, are left out and named."
     },
     "evopSummaryView": {
       "help": "The cumulative EVOP effects for display: cycles, runs, grand mean, effect and error limit per term, best operating point and recommendation. Display only."
@@ -660,9 +660,9 @@
       "ok": "The analysis ran.",
       "noReplicates": "Replicates are missing: there are replicates, but too few per point.",
       "responseName": "The analysed response.",
-      "meanModel": "The model of the mean; null when it could not be fitted.",
-      "dispersionModel": "The model of ln(s²); null when it could not be fitted.",
-      "significantDispersion": "The terms that affect the spread, each with coefficient, effect, p value and the preferred level (low, high or mid)."
+      "meanModel": "The model of the mean with the terms left out: aliasedTerms (with names the partners) and saturatedTerms (no degree of freedom left); null when it could not be fitted.",
+      "dispersionModel": "The model of ln(s²), built like meanModel; null when it could not be fitted.",
+      "significantDispersion": "The terms that affect the spread, each with coefficient, effect, p value, kind (main, quad or ix) and the preferred level (low, high or mid; mid for quad and ix)."
     },
     "Evop": {
       "projectMode": "Always true; outside project mode evop is null.",

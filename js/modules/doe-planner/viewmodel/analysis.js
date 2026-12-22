@@ -15,6 +15,8 @@ import { formatNumber } from '../../../core/number-format.js';
  * @property {string} title
  * @property {boolean} fitted
  * @property {string} r2Text
+ * @property {string} aliasedText terms the design cannot separate; empty without any
+ * @property {string} saturatedText terms left out for the error; empty without any
  * @property {Array<{ term: string, coefficient: string, effect: string, p: string, cls: string }>} rows
  */
 
@@ -27,6 +29,18 @@ import { formatNumber } from '../../../core/number-format.js';
  * @property {DispersionModelView[]} models
  * @property {{ none: boolean, items: string[], cls: string }|null} conclusion
  */
+
+/**
+ * Aliased terms with their partners, shortened: Plackett-Burman designs
+ * alias dozens of interactions with most main effects.
+ * @param {Array<{ term: string, with: string[] }>} aliased
+ * @returns {string} 'B×C (A×D), B×D (A×C)'
+ */
+function aliasList(aliased) {
+  /** @type {(list: string[], max: number) => string} */
+  const cut = (list, max) => (list.length > max ? [...list.slice(0, max), '…'] : list).join(', ');
+  return cut(aliased.map((a) => `${a.term} (${cut(a.with, 3)})`), 12);
+}
 
 /** @type {import('./state.types.js').DoePlannerViewFn} */
 export const analysisView = (ctx) => ({
@@ -46,7 +60,12 @@ export const analysisView = (ctx) => ({
   get conclusionLabel() { return `${this.t('dispersionConclusion')}:`; },
 
   /** @returns {string} */
-  get conclusionNoneText() { return ` ${this.t('dispersionConclusionNone')}`; },
+  get conclusionNoneText() {
+    const untested = /** @type {any} */ (this.dispersion)?.dispersionModel?.saturatedTerms ?? [];
+    return ` ${untested.length
+      ? this.t('dispersionConclusionNoneTested', { terms: untested.join(', ') })
+      : this.t('dispersionConclusionNone')}`;
+  },
 
   computed: {
     /**
@@ -59,11 +78,15 @@ export const analysisView = (ctx) => ({
       const lang = ctx.context.language;
       const num = (/** @type {number} */ v, /** @type {number} */ d) => formatNumber(v, lang, { decimals: d });
       const model = (/** @type {any} */ fit, /** @type {string} */ titleKey) => {
-        if (!fit || !fit.coefficients) return { title: this.t(titleKey), fitted: false, r2Text: '', rows: [] };
+        if (!fit || !fit.coefficients) return { title: this.t(titleKey), fitted: false, r2Text: '', aliasedText: '', saturatedText: '', rows: [] };
         return {
           title: this.t(titleKey),
           fitted: true,
           r2Text: `R² = ${num(fit.rSquared * 100, 1)}%, R²adj = ${num(fit.rSquaredAdj * 100, 1)}%`,
+          aliasedText: fit.aliasedTerms.length
+            ? this.t('dispersionAliased', { terms: aliasList(fit.aliasedTerms) }) : '',
+          saturatedText: fit.saturatedTerms.length
+            ? this.t('dispersionSaturated', { terms: fit.saturatedTerms.join(', ') }) : '',
           rows: fit.coefficients
             .filter((/** @type {any} */ c) => c.term !== 'Intercept')
             .map((/** @type {any} */ c) => ({
@@ -84,9 +107,9 @@ export const analysisView = (ctx) => ({
             none: false,
             cls: '',
             items: r.significantDispersion.map((/** @type {any} */ d) => {
-              const prefer = d.prefer === 'low' || d.prefer === 'high'
+              const prefer = d.kind === 'main'
                 ? this.t(`dispersionPrefer_${d.prefer}`)
-                : this.t('dispersionPreferInteraction');
+                : this.t(d.kind === 'quad' ? 'dispersionPreferQuadratic' : 'dispersionPreferInteraction');
               return `${d.term}: ${prefer} (β = ${num(d.coefficient, 3)}, p = ${num(d.p, 4)})`;
             }),
           };
