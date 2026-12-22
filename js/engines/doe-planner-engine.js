@@ -16,6 +16,7 @@
  *   - G-Optimal (coordinate exchange, minimizes max leverage)
  */
 
+import { wholePlotOrder } from './split-plot-engine.js';
 import { parseDecimalInput, decimalOr } from '../core/parse-decimal.js';
 import { GENERATORS, PB_SEEDS, BOX_BEHNKEN, TAGUCHI } from '../modules/doe-planner/domain/tables.js';
 import {
@@ -1118,6 +1119,20 @@ export function addCenterPoints(matrix, count) {
 }
 
 /**
+ * Random numbers in [0, 1]: a simple LCG with a seed, else Math.random.
+ * @param {number} [seed]
+ * @returns {() => number}
+ */
+function createRng(seed) {
+  if (seed == null) return Math.random;
+  let s = seed;
+  return () => {
+    s = (s * 1664525 + 1013904223) & 0xFFFFFFFF;
+    return (s >>> 0) / 0xFFFFFFFF;
+  };
+}
+
+/**
  * Randomize run order using Fisher-Yates shuffle.
  * @param {number[][]} matrix - Design matrix
  * @param {number} [seed] - Optional seed for reproducibility (simple LCG)
@@ -1125,17 +1140,7 @@ export function addCenterPoints(matrix, count) {
  */
 export function randomizeDesign(matrix, seed) {
   const result = matrix.map(row => [...row]);
-  let rng;
-  if (seed != null) {
-    // Simple LCG for reproducibility
-    let s = seed;
-    rng = () => {
-      s = (s * 1664525 + 1013904223) & 0xFFFFFFFF;
-      return (s >>> 0) / 0xFFFFFFFF;
-    };
-  } else {
-    rng = Math.random;
-  }
+  const rng = createRng(seed);
 
   for (let i = result.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));
@@ -1189,6 +1194,8 @@ export function formatValue(value, decimals = 2) {
  * @property {string} resolution - Resolution label (e.g. 'Full', 'IV', 'III', 'CCD')
  * @property {number} p - Number of generators (for fractional)
  * @property {string} designType - Design type key
+ * @property {number[]} [wholePlotIds] - Whole plot of each run (1-based, in run
+ *   order); only for split-plot designs
  */
 
 /**
@@ -1206,11 +1213,20 @@ export function formatValue(value, decimals = 2) {
  * @param {string} [opts.taguchiArray] - Explicit Taguchi OA name (e.g. 'L8')
  * @param {number} [opts.optimalRuns] - Number of runs for optimal designs
  * @param {boolean} [opts.optimalQuadratic=false] - Include quadratic terms for optimal designs
+ * @param {number[]} [opts.hardToChange] - Indices of hard-to-change factors; any
+ *   makes a split-plot design (full and fractional factorials without center points)
  * @param {number} [opts.seed]
  * @returns {DesignResult}
  */
 export function generateDesign(factors, opts) {
   const k = factors.length;
+  const hard = opts.hardToChange ?? [];
+  if (hard.length > 0) {
+    if (!['full', 'frac'].includes(opts.designType)) {
+      throw new Error('Split-plot designs need a full or fractional factorial');
+    }
+    if (opts.centerPoints) throw new Error('Split-plot designs do not support center points');
+  }
   let coded;
   let resLabel;
   let p = 0;
@@ -1379,8 +1395,18 @@ export function generateDesign(factors, opts) {
   // Standard order (before randomization) — cycles through 1..baseRunCount per replicate
   const stdOrder = coded.map((_, i) => (i % baseRunCount) + 1);
 
+  /** @type {number[]|null} */
+  let wholePlotIds = null;
+
   // Randomize
-  if (opts.randomize) {
+  if (hard.length > 0) {
+    const plan = wholePlotOrder(coded, hard, replicateIds, opts.randomize ? createRng(seed) : null);
+    const pick = (list) => plan.order.map((i) => list[i]);
+    coded = pick(coded);
+    stdOrder.splice(0, stdOrder.length, ...pick(stdOrder));
+    replicateIds.splice(0, replicateIds.length, ...pick(replicateIds));
+    wholePlotIds = plan.wholePlotIds;
+  } else if (opts.randomize) {
     const paired = coded.map((row, i) => ({ row, std: stdOrder[i], rep: replicateIds[i] }));
     const shuffled = randomizeDesign(
       paired.map(pr => [...pr.row, pr.std, pr.rep]),
@@ -1425,6 +1451,7 @@ export function generateDesign(factors, opts) {
     resolution: resLabel,
     p,
     designType: opts.designType,
+    ...(wholePlotIds ? { wholePlotIds } : {}),
   };
 }
 
