@@ -15572,6 +15572,38 @@ export const API_REGISTRY = {
           }
         }
       },
+      "linkCriteria": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "number",
+        "help": "",
+        "keysOf": "linkCriteria",
+        "keysHelp": "actions.linkCriteria.params",
+        "keys": {
+          "instanceId": {
+            "type": "string",
+            "help": "",
+            "rules": [
+              "nonEmpty"
+            ]
+          },
+          "level": {
+            "type": "'need'|'driver'|'req'",
+            "help": ""
+          },
+          "nodes": {
+            "type": "{ nodeId: string, text: string, path: string }[]",
+            "help": ""
+          }
+        }
+      },
       "startComparison": {
         "target": "model",
         "params": [
@@ -15739,7 +15771,8 @@ export const API_REGISTRY = {
     ],
     "settable": [],
     "invariants": [
-      "reachablePhase"
+      "reachablePhase",
+      "uniqueNodeIds"
     ]
   },
   "pareto": {

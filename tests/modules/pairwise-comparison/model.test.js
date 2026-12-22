@@ -8,7 +8,7 @@
  */
 import { suite, test, assertEqual, assertDeepEqual, assertThrows, assertTrue } from '../../test-utils.js';
 import { State, MAX_CRITERIA, MIN_CRITERIA } from '../../../js/modules/pairwise-comparison/domain/model.js';
-import { setModelName } from '../../../js/core/model.js';
+import { setModelName, confirmOf } from '../../../js/core/model.js';
 import { loadModel } from '../../../js/core/initial-model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
 import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema.js';
@@ -80,13 +80,13 @@ function expectRejected(m, fn, param, hintKey) {
 }
 
 suite('pairwise-comparison Model — Schema und Vorgaben', () => {
-  test('fünf Felder, ein Ansichtsfeld, sieben Kommandos, eine Invariante, eine Ableitung', () => {
+  test('fünf Felder, ein Ansichtsfeld, acht Kommandos, zwei Invarianten, eine Ableitung', () => {
     assertDeepEqual(Object.keys(State.schema.fields), ['criteria', 'matrix', 'pairs', 'currentPair', 'source']);
     assertDeepEqual(Object.keys(State.schema.view), ['viewPhase']);
     assertDeepEqual(Object.keys(State.schema.commands), [
-      'addCriterion', 'removeCriterion', 'startComparison', 'chooseLeft', 'chooseRight', 'tieCurrent', 'cycleCell',
+      'addCriterion', 'removeCriterion', 'linkCriteria', 'startComparison', 'chooseLeft', 'chooseRight', 'tieCurrent', 'cycleCell',
     ]);
-    assertDeepEqual(Object.keys(State.schema.invariants), ['reachablePhase']);
+    assertDeepEqual(Object.keys(State.schema.invariants), ['reachablePhase', 'uniqueNodeIds']);
     assertDeepEqual(Object.keys(State.schema.derived), ['result']);
   });
   test('Vorgaben wie die Altform', () => {
@@ -232,6 +232,75 @@ suite('pairwise-comparison Model — removeCriterion', () => {
     const m = load(COMPARE);
     m.removeCriterion({ i: 0 });
     assertEqual(json(m.toJSON()), json({ ...EMPTY, criteria: crit(['Prüfaufwand; Stufe "B"', 'Lieferzeit', 'Service']) }));
+  });
+});
+
+suite('pairwise-comparison Model — linkCriteria', () => {
+  const N = (nodeId, text, path = 'V') => ({ nodeId, text, path });
+  const link = (m, nodes, level = 'need') => m.linkCriteria({ instanceId: 't1', level, nodes });
+  /** Drei verknüpfte Kriterien, das erste Paar ist entschieden. @returns {any} */
+  function linked() {
+    const m = /** @type {any} */ (new State());
+    link(m, [N('n1', 'A'), N('n2', 'B'), N('n3', 'C')]);
+    m.startComparison({});
+    m.chooseLeft({});
+    return m;
+  }
+  const run = (m) => json([m.matrix, m.pairs, m.currentPair, m.viewPhase]);
+
+  test('verknüpft die Knoten und merkt sich Baum und Ebene', () => {
+    const m = /** @type {any} */ (new State());
+    assertEqual(link(m, [N('d1', 'A'), N('d2', 'A', 'W')], 'driver'), 2);
+    assertDeepEqual(plain(m.criteria), [{ text: 'A', nodeId: 'd1', path: 'V' }, { text: 'A', nodeId: 'd2', path: 'W' }]);
+    assertDeepEqual(plain(m.source), { instanceId: 't1', level: 'driver' });
+  });
+  test('dieselben Knoten mit neuem Text: der Lauf und die Reihenfolge bleiben', () => {
+    const m = linked();
+    const before = run(m);
+    link(m, [N('n3', 'C'), N('n1', 'A neu', 'W'), N('n2', 'B')]);
+    assertEqual(run(m), before);
+    assertDeepEqual(plain(m.criteria), [{ text: 'A neu', nodeId: 'n1', path: 'W' }, { text: 'B', nodeId: 'n2', path: 'V' }, { text: 'C', nodeId: 'n3', path: 'V' }]);
+  });
+  test('andere Knoten leeren den Lauf', () => {
+    const m = linked();
+    link(m, [N('n1', 'A'), N('n2', 'B')]);
+    assertEqual(run(m), json([[], [], 0, 'input']));
+    assertEqual(m.criteria.length, 2);
+  });
+  test('Rückfrage nur bei anderen Knoten und erst ab der ersten Entscheidung', () => {
+    const args = (nodes) => ({ instanceId: 't1', level: 'need', nodes });
+    const other = args([N('n1', 'A'), N('n2', 'B')]);
+    const m = linked();
+    assertDeepEqual(confirmOf(m, 'linkCriteria', other), { key: 'confirm.linkCriteria' });
+    assertEqual(confirmOf(m, 'linkCriteria', args([N('n1', 'x'), N('n2', 'B'), N('n3', 'C')])), null);
+    m.startComparison({});
+    assertEqual(confirmOf(m, 'linkCriteria', other), null);
+  });
+  test('getippte Kriterien bleiben und stehen vorn', () => {
+    const m = withCriteria(['Getippt']);
+    link(m, [N('n1', 'A')]);
+    link(m, [N('n2', 'B')]);
+    assertDeepEqual(m.criteria.map((c) => c.text), ['Getippt', 'B']);
+  });
+  test('eine leere Auswahl löst die Verknüpfung der Kriterien', () => {
+    const m = linked();
+    assertEqual(link(m, []), 0);
+  });
+  test('Ablehnung ohne Änderung: über 15 zusammen, doppelter Knoten, leerer Text', () => {
+    const m = withCriteria(['Getippt']);
+    const many = Array.from({ length: 15 }, (_, i) => N(`n${i}`, `K${i}`));
+    expectRejected(m, () => link(m, many), 'nodes', 'maxReached');
+    expectRejected(m, () => link(m, [N('n1', 'A'), N('n1', 'B')]), 'nodes');
+    const blank = expectRejected(m, () => link(m, [N('n1', '  ')]), 'nodes');
+    assertTrue(blank.message.includes('nodes[0].text'), blank.message);
+  });
+  test('ein doppelter Knoten im gespeicherten Stand: der spätere verliert ihn, Matrix und Kriterien bleiben', () => {
+    const j = { ...LEGACY, criteria: LEGACY.criteria.map((c, i) => ({ ...c, nodeId: i < 2 ? 'n1' : null })) };
+    assertEqual(thrown(() => load(j))?.invariant, 'uniqueNodeIds');
+    const { m, fields } = repaired(plain(j));
+    assertTrue(fields.includes('criteria'));
+    assertDeepEqual(m.criteria.map((c) => c.nodeId), ['n1', null, null, null]);
+    assertEqual(json(m.matrix), json(LEGACY.matrix));
   });
 });
 
@@ -412,9 +481,9 @@ suite('pairwise-comparison Model — Lesefläche und API-Katalog', () => {
     assertEqual(out.currentPair, 6);
     assertEqual(json(out.result), json(result(load(LEGACY))));
   });
-  test('Katalog: read und die sieben Kommandos mit Objekt-Argumenten, kein setViewPhase/backToInput', () => {
+  test('Katalog: read und die acht Kommandos mit Objekt-Argumenten, kein setViewPhase/backToInput', () => {
     assertDeepEqual(Object.keys(entry.actions), [
-      'read', 'addCriterion', 'removeCriterion', 'startComparison', 'chooseLeft', 'chooseRight', 'tieCurrent', 'cycleCell',
+      'read', 'addCriterion', 'removeCriterion', 'linkCriteria', 'startComparison', 'chooseLeft', 'chooseRight', 'tieCurrent', 'cycleCell',
     ]);
     assertDeepEqual(Object.keys(entry.actions.addCriterion.keys), ['text']);
     assertDeepEqual(Object.keys(entry.actions.removeCriterion.keys), ['i']);
@@ -425,7 +494,7 @@ suite('pairwise-comparison Model — Lesefläche und API-Katalog', () => {
   });
   test('instance.set: kein Feld (alle fünf nur über Kommandos); result ist abgeleitet', () => {
     assertDeepEqual(entry.settable, []);
-    assertDeepEqual(entry.invariants, ['reachablePhase']);
+    assertDeepEqual(entry.invariants, ['reachablePhase', 'uniqueNodeIds']);
     assertEqual(entry.fields.result.derived, true);
   });
 });

@@ -30,6 +30,10 @@
   "sum": "Summe",
   "vsDivider": "vs",
   "invariants": {
-    "reachablePhase": "Der angezeigte Reiter muss zum Lauf passen: Vergleich nur bei laufendem, Ergebnis nur bei abgeschlossenem Vergleich."
+    "reachablePhase": "Der angezeigte Reiter muss zum Lauf passen: Vergleich nur bei laufendem, Ergebnis nur bei abgeschlossenem Vergleich.",
+    "uniqueNodeIds": "Jeder Knoten des VoC-CTx-Baums darf nur einmal unter den Kriterien stehen."
+  },
+  "confirm": {
+    "linkCriteria": "Die Auswahl hat sich geändert. Der laufende Vergleich beginnt neu, bisherige Entscheidungen gehen verloren."
   }
 }

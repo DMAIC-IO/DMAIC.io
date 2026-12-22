@@ -6,9 +6,13 @@ export default {
   phase: 'analyze',
   group: 'statistics',
   cycles: {
-    dmaic: { phase: 'analyze' },
-    dmadv: { phase: 'analyze' },
-    eightd: { phase: 'rootcause' },
+    dmaic: { phase: 'analyze', allowedPhases: ['analyze', 'define', 'measure', 'improve', 'control'] },
+    dmadv: { phase: 'analyze', allowedPhases: ['analyze', 'define', 'measure', 'design', 'verify'] },
+    eightd: {
+      phase: 'rootcause',
+      allowedPhases: ['rootcause', 'prepare', 'team', 'problem', 'containment', 'corrective', 'implementation', 'prevent', 'recognize'],
+    },
   },
+  uses: ['voc-ctx-tree'],
   load: () => import('./viewmodel/viewmodel.js'),
 };

@@ -26,6 +26,13 @@
  */
 
 /**
+ * @typedef {object} LinkCriteriaCommand
+ * @property {string} instanceId
+ * @property {'need'|'driver'|'req'} level
+ * @property {{ nodeId: string, text: string, path: string }[]} nodes
+ */
+
+/**
  * @typedef {{}} StartComparisonCommand
  */
 
@@ -51,16 +58,21 @@
  * @typedef {StateFields & StateView & {
  *   addCriterion(cmd: AddCriterionCommand): number,
  *   removeCriterion(cmd: RemoveCriterionCommand): void,
+ *   linkCriteria(cmd: LinkCriteriaCommand): number,
  *   startComparison(cmd: StartComparisonCommand): void,
  *   chooseLeft(cmd: ChooseLeftCommand): void,
  *   chooseRight(cmd: ChooseRightCommand): void,
  *   tieCurrent(cmd: TieCurrentCommand): void,
  *   cycleCell(cmd: CycleCellCommand): void,
- *   execute(cmd: ({ type: 'addCriterion' } & AddCriterionCommand) | ({ type: 'removeCriterion' } & RemoveCriterionCommand) | ({ type: 'startComparison' } & StartComparisonCommand) | ({ type: 'chooseLeft' } & ChooseLeftCommand) | ({ type: 'chooseRight' } & ChooseRightCommand) | ({ type: 'tieCurrent' } & TieCurrentCommand) | ({ type: 'cycleCell' } & CycleCellCommand)): unknown,
+ *   execute(cmd: ({ type: 'addCriterion' } & AddCriterionCommand) | ({ type: 'removeCriterion' } & RemoveCriterionCommand) | ({ type: 'linkCriteria' } & LinkCriteriaCommand) | ({ type: 'startComparison' } & StartComparisonCommand) | ({ type: 'chooseLeft' } & ChooseLeftCommand) | ({ type: 'chooseRight' } & ChooseRightCommand) | ({ type: 'tieCurrent' } & TieCurrentCommand) | ({ type: 'cycleCell' } & CycleCellCommand)): unknown,
  *   toJSON(): object,
  *   hasContent(): boolean,
  *   readonly context: import('../../../core/model.js').ModelContext,
  * }} StateModel
+ */
+
+/**
+ * @typedef {(this: StateModel, args: LinkCriteriaCommand) => ({ key: string, params?: Record<string, unknown> }|null)} LinkCriteriaConfirm
  */
 
 export {};

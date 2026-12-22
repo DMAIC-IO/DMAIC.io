@@ -38,6 +38,15 @@
         "command": "Das Kommando als ein Objekt mit i."
       }
     },
+    "linkCriteria": {
+      "help": "Übernimmt Knoten einer Ebene des VoC-CTx-Baums als Kriterien und merkt sich Baum und Ebene. Sind es dieselben Knoten wie bisher, werden nur Name und Herkunft nachgezogen, der Vergleich bleibt. Sonst ersetzen sie alle verknüpften Kriterien, getippte bleiben und stehen vorn, und der Vergleich beginnt neu; sind schon Paare entschieden, fragt die Oberfläche vorher nach. Liefert die Zahl der Kriterien.",
+      "params": {
+        "instanceId": "Die Instanz des Baum-Moduls, aus der die Knoten stammen.",
+        "level": "Die Ebene des Baums: need für Bedürfnisse, driver für Treiber, req für Anforderungen. Jeder andere Wert wird abgelehnt.",
+        "nodes": "Die ausgewählten Knoten, je mit Kennung, Name und Herkunft im Baum. Ein doppelter Knoten, ein leerer Name und mehr als 15 Kriterien zusammen mit den getippten werden abgelehnt.",
+        "command": "Das Kommando als ein Objekt mit instanceId, level und nodes."
+      }
+    },
     "startComparison": {
       "help": "Startet den Vergleich: bildet alle Paare der Kriterien in gemischter Reihenfolge und wechselt auf den Reiter Vergleich. Unter drei Kriterien wird der Start abgelehnt.",
       "params": {

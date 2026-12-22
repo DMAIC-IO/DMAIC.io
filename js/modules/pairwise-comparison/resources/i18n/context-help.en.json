@@ -38,6 +38,15 @@
         "command": "The command as one object with i."
       }
     },
+    "linkCriteria": {
+      "help": "Takes nodes of one level of the VoC-to-CTx tree as criteria and remembers tree and level. If they are the same nodes as before, only name and origin are updated and the comparison stays. Otherwise they replace all linked criteria, typed ones stay and come first, and the comparison starts over; once pairs are decided the interface asks first. Returns the number of criteria.",
+      "params": {
+        "instanceId": "The instance of the tree module the nodes come from.",
+        "level": "The tree level: need for needs, driver for drivers, req for requirements. Any other value is rejected.",
+        "nodes": "The selected nodes, each with identifier, name and origin in the tree. A duplicate node, an empty name and more than 15 criteria together with the typed ones are rejected.",
+        "command": "The command as one object with instanceId, level and nodes."
+      }
+    },
     "startComparison": {
       "help": "Starts the comparison: forms every pair of the criteria in shuffled order and switches to the Comparison tab. With fewer than three criteria the start is rejected.",
       "params": {

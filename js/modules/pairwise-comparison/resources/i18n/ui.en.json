@@ -30,6 +30,10 @@
   "sum": "Sum",
   "vsDivider": "vs",
   "invariants": {
-    "reachablePhase": "The displayed tab must match the run: Comparison only while a comparison is running, Result only once it is finished."
+    "reachablePhase": "The displayed tab must match the run: Comparison only while a comparison is running, Result only once it is finished.",
+    "uniqueNodeIds": "Each node of the VoC-to-CTx tree may appear only once among the criteria."
+  },
+  "confirm": {
+    "linkCriteria": "The selection has changed. The comparison starts over and decisions made so far are lost."
   }
 }

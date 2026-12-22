@@ -23,7 +23,7 @@ const nonEmpty = (v) => typeof v === 'string' && v.trim().length > 0;
 suite('pairwise-comparison Texte in ui.<lang>.json', () => {
   test('ein Text je Invariante des Models, in DE und EN', async () => {
     const names = Object.keys(State.schema.invariants);
-    assertDeepEqual(names, ['reachablePhase']);
+    assertDeepEqual(names, ['reachablePhase', 'uniqueNodeIds']);
     for (const lang of LANGS) {
       const { invariants } = await ui(lang);
       assertDeepEqual(Object.keys(invariants), names, lang);

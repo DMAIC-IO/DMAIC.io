@@ -23,18 +23,29 @@ import {
   compareReachable, currentPairOf, resultsReachable, phaseReachable, nextCell, mirrorCell,
 } from './run.js';
 
+import { sameNodes } from './link.js';
+
 export { MAX_CRITERIA, MIN_CRITERIA, PHASES };
 
 /**
- * Lehnt ab, mit `param` `text` und dem Hinweis `hintKey` für das Formular.
- * @param {string} value @param {boolean} ok @param {string} allowed @param {string} hintKey
+ * Lehnt ab, mit `param` und dem Hinweis `hintKey` für das Formular.
+ * @param {string} param @param {unknown} value @param {boolean} ok @param {string} allowed @param {string} hintKey
  */
-function requireText(value, ok, allowed, hintKey) {
+function requireHinted(param, value, ok, allowed, hintKey) {
   try {
-    requireForm('text', value, ok, allowed);
+    requireForm(param, value, ok, allowed);
   } catch (err) {
     throw Object.assign(err, { hintKey });
   }
+}
+
+/**
+ * Kein Baumknoten steht zweimal in der Liste.
+ * @param {ReadonlyArray<{ nodeId: string|null }>} xs @returns {boolean}
+ */
+function distinctNodes(xs) {
+  const ids = xs.flatMap((x) => (x.nodeId === null ? [] : [x.nodeId]));
+  return new Set(ids).size === ids.length;
 }
 
 /**
@@ -103,14 +114,26 @@ export class State extends defineModel({
       test(m) { return phaseReachable(m.viewPhase, m); },
       repair(m) { m._v.viewPhase = 'input'; },
     },
+    uniqueNodeIds: {
+      fields: ['criteria'],
+      test(m) { return distinctNodes(m.criteria); },
+      // Das spätere Kriterium verliert nur den Knoten: die Matrix zählt nach Nummer.
+      repair(m) {
+        const seen = new Set();
+        for (const c of m._v.criteria) {
+          if (c.nodeId !== null && seen.has(c.nodeId)) c.nodeId = null;
+          seen.add(c.nodeId);
+        }
+      },
+    },
   },
   commands: {
     addCriterion: command({
       params: { text: text({ trim: true, nonEmpty: true }) },
       returns: number({ integer: true }),
       run({ text: name }) {
-        requireText(name, !this.criteria.some((c) => c.text === name), 'a name not yet in the list', 'duplicateWarning');
-        requireText(name, this.criteria.length < MAX_CRITERIA, `at most ${MAX_CRITERIA} criteria`, 'maxReached');
+        requireHinted('text', name, !this.criteria.some((c) => c.text === name), 'a name not yet in the list', 'duplicateWarning');
+        requireHinted('text', name, this.criteria.length < MAX_CRITERIA, `at most ${MAX_CRITERIA} criteria`, 'maxReached');
         this.criteria.push({ text: name, nodeId: null, path: '' });
         this.clearRun();
         return this.criteria.length - 1;
@@ -121,6 +144,38 @@ export class State extends defineModel({
       run({ i }) {
         this.criteria.splice(i, 1);
         this.clearRun();
+      },
+    }),
+    linkCriteria: command({
+      params: {
+        instanceId: text({ nonEmpty: true }),
+        level: oneOf(['need', 'driver', 'req']),
+        nodes: list(object({
+          nodeId: text({ nonEmpty: true }),
+          text: text({ trim: true, nonEmpty: true }),
+          path: text(),
+        })),
+      },
+      returns: number({ integer: true }),
+      /** @type {import('./model.types.js').LinkCriteriaConfirm} */
+      confirm({ nodes }) {
+        return this.currentPair > 0 && !sameNodes(this.criteria, nodes) ? { key: 'confirm.linkCriteria' } : null;
+      },
+      run({ instanceId, level, nodes }) {
+        requireForm('nodes', nodes, distinctNodes(nodes), 'a list with distinct nodes');
+        const typed = this.criteria.filter((c) => c.nodeId === null).map((c) => ({ ...c }));
+        requireHinted('nodes', nodes, typed.length + nodes.length <= MAX_CRITERIA,
+          `at most ${MAX_CRITERIA} criteria together with the typed ones`, 'maxReached');
+        this.source = { instanceId, level };
+        if (sameNodes(this.criteria, nodes)) {
+          // Dieselben Knoten: nur Namen und Herkunft, die Nummern der Matrix bleiben.
+          const byId = new Map(nodes.map((n) => [n.nodeId, n]));
+          this.criteria = this.criteria.map((c) => ({ ...c, ...(c.nodeId === null ? {} : byId.get(c.nodeId)) }));
+          return this.criteria.length;
+        }
+        this.criteria = [...typed, ...nodes.map((n) => ({ text: n.text, nodeId: n.nodeId, path: n.path }))];
+        this.clearRun();
+        return this.criteria.length;
       },
     }),
     startComparison: command({
