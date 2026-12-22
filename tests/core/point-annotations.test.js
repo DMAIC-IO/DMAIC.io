@@ -4,6 +4,7 @@
 import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../test-utils.js';
 import {
   annotationEntry, mergeAnnotation, isAcknowledged, signalLogOf, userNameOf,
+  rowOfPointIn, replaceAnnotation, requireRowKey,
 } from '../../js/core/point-annotations.js';
 
 suite('point-annotations', () => {
@@ -55,5 +56,37 @@ suite('point-annotations', () => {
   });
   test('annotationEntry returns a schema', () => {
     assertTrue(!!annotationEntry());
+  });
+});
+
+suite('point-annotations: worksheet rows', () => {
+  const rows = ['a', 'b', 'c', 'd'];
+  /** The rejected parameter of a call, `null` when it passes. */
+  const rejected = (fn) => { try { fn(); return null; } catch (e) { return e.param ?? String(e); } };
+
+  test('rowOfPointIn: the key shown at the point, else its first row, null without row ids', () => {
+    assertEqual(rowOfPointIn({ d: { comment: 'x' } }, rows, 1, 2), 'd');
+    assertEqual(rowOfPointIn({}, rows, 1, 2), 'c');
+    assertEqual(rowOfPointIn({}, rows, 1), 'b');
+    assertEqual(rowOfPointIn({}, null, 1), null);
+    assertEqual(rowOfPointIn({}, rows, 9), null);
+  });
+
+  test('replaceAnnotation: stores under the row, replaces the position entry, leaves the input alone', () => {
+    const stored = { 1: { comment: 'old' }, 3: { comment: 'other' } };
+    assertDeepEqual(replaceAnnotation(stored, 1, { comment: 'new' }, 'b'), { 3: { comment: 'other' }, b: { comment: 'new' } });
+    assertDeepEqual(replaceAnnotation(stored, 1, { comment: 'new' }, null), { 1: { comment: 'new' }, 3: { comment: 'other' } });
+    assertDeepEqual(replaceAnnotation({ b: { comment: 'x' } }, 1, null, 'b'), {});
+    assertDeepEqual(Object.keys(stored), ['1', '3']);
+  });
+
+  test('requireRowKey: resolves the row; a named row must be that row and no digits', () => {
+    assertEqual(requireRowKey({}, rows, 1, undefined), 'b');
+    assertEqual(requireRowKey({}, rows, 1, 'b'), 'b');
+    assertEqual(requireRowKey({}, null, 1, undefined), null);
+    assertEqual(requireRowKey({}, null, 1, 'b'), 'b');
+    assertEqual(rejected(() => requireRowKey({}, rows, 1, 'c')), 'row');
+    assertEqual(rejected(() => requireRowKey({}, null, 1, '1')), 'row');
+    assertEqual(rejected(() => requireRowKey({ a: { comment: 'x' } }, null, 1, undefined)), 'row');
   });
 });

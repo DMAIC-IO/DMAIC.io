@@ -18,12 +18,12 @@
 import {
   defineModel, command, text, number, boolean, oneOf, list, map, object, columnRef, date,
 } from '../../../core/model.js';
-import { requireKnownId, requireForm } from '../../../core/validate.js';
+import { requireKnownId } from '../../../core/validate.js';
 import { sourceColumns } from '../../../core/source-columns.js';
 import controlChart from '../../../widgets/control-chart/schema.js';
 import { inputsOf, analyze, resultOf, pointsOf, allViolations, pointCount } from './analyze.js';
 import { annotationsOf, withAnnotation, storedAnnotationsOf, storedKeyAt, isPositionKey, rowOfPoint } from './annotations.js';
-import { mergeAnnotation, signalLogOf } from '../../../core/point-annotations.js';
+import { mergeAnnotation, signalLogOf, requireRowKey } from '../../../core/point-annotations.js';
 import { from0, from10, from11, from12, from13 } from './migrations.js';
 
 /** @typedef {import('./analyze.js').Result} Result */
@@ -57,13 +57,8 @@ export function clampSubgroup(chartTypeId, n) {
 }
 
 /**
- * The row key a model command writes under. A row of digits would read as a
- * position and is rejected. With the worksheet reader (`reads: true`, given by
- * the instances service) a named row must be the row `points[index].row`
- * reports; without a named row the point's row at call time is
- * used, as the dialog resolves it. Without a reader or without row ids the
- * write is positional, which is rejected once the set holds row-keyed entries
- * (a position entry could hide behind them).
+ * The row key a model command writes under (`requireRowKey`), with the rows of
+ * the worksheet reader (`reads: true`, given by the instances service).
  * @param {any} m the model
  * @param {number} index point, from 0
  * @param {string|undefined} row the row the caller named
@@ -72,21 +67,7 @@ export function clampSubgroup(chartTypeId, n) {
  */
 function rowKeyOf(m, index, row, src) {
   const a = src ? analysisOf(m, src) : null;
-  const rows = a?.status === 'ok' ? a.rows : null;
-  if (row !== undefined) {
-    requireForm('row', row, row !== '' && !isPositionKey(row), 'a worksheet row id as read() reports it in points[index].row');
-    if (rows) {
-      // Exactly what points[index].row reports: another row of the same subgroup would be stored but stay hidden.
-      const expected = rowOfPoint(m, rows, index);
-      requireForm('row', row, row === expected, `the row of point ${index} as read() reports it in points[index].row: ${expected}`);
-    }
-    return row;
-  }
-  const resolved = rows ? rowOfPoint(m, rows, index) : null;
-  if (resolved !== null) return resolved;
-  requireForm('row', row, Object.keys(storedAnnotationsOf(m)).every(isPositionKey),
-    "the row of the point as read() reports it in points[index].row or signalLog[].row (this chart's annotations follow worksheet rows)");
-  return null;
+  return requireRowKey(storedAnnotationsOf(m), a?.status === 'ok' ? a.rows : null, index, row, m.subgroupSize);
 }
 
 /**

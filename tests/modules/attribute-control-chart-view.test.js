@@ -144,7 +144,7 @@ suite('attribute-control-chart: Viewmodel im Browser', () => {
     assertDeepEqual(out.activeParams, ['chartTypeId', 'baselineCount', 'enabledRules']);
     assertEqual('pickableColumns' in out, false);
     assertEqual(out.result.valid, 10);
-    assertDeepEqual(out.points, { $bulk: true, kind: 'table', rowCount: 10, columns: ['value', 'n', 'ucl', 'lcl', 'signal'] });
+    assertDeepEqual(out.points, { $bulk: true, kind: 'table', rowCount: 10, columns: ['value', 'n', 'ucl', 'lcl', 'signal', 'row'] });
     assertTrue(!('exampleWorksheetId' in out));
   });
 

@@ -36,9 +36,9 @@ suite('attribute-control-chart annotations', () => {
     assertEqual('excluded' in State.schema.commands.annotate.params, false);
   });
 
-  test('defaults and version 1.1', () => {
+  test('defaults and version 1.2', () => {
     const m = new State();
-    assertEqual(m.toJSON()._schema.version, '1.1');
+    assertEqual(m.toJSON()._schema.version, '1.2');
     assertDeepEqual(plain(m.annotations), {});
     assertEqual(m.annotationPair, null);
     assertDeepEqual(plain(m.pairAnnotations), []);
@@ -115,7 +115,7 @@ suite('attribute-control-chart annotations', () => {
     m.annotate({ index: first, comment: 'Ursache', date: '2026-12-14', user: 'Anna' });
     m.annotate({ index: 999, comment: 'ghost' });
     const log = derived(m, ['signalLog'], P_SRC).signalLog;
-    assertDeepEqual(plain(log[0]), { index: first, rules: log[0].rules, comment: 'Ursache', date: '2026-12-14', user: 'Anna', excluded: false, acknowledged: true });
+    assertDeepEqual(plain(log[0]), { index: first, rules: log[0].rules, comment: 'Ursache', date: '2026-12-14', user: 'Anna', excluded: false, acknowledged: true, row: null });
     assertTrue(log[0].rules.length > 0);
     assertEqual(log.some((e) => e.index === 999), false);
     assertDeepEqual(derived(new State(), ['signalLog'], P_SRC).signalLog, []);

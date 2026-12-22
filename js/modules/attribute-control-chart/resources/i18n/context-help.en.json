@@ -32,22 +32,22 @@
       "help": "The computed result, each figure described individually under keys; null without the required columns or with fewer than 2 usable points."
     },
     "points": {
-      "help": "One row per plotted point: { value, n, ucl, lcl, signal }; n is null for the c chart. read({ fields: ['points'] }) returns them in full."
+      "help": "One row per plotted point: { value, n, ucl, lcl, signal, row }; n is null for the c chart. row is the row id of the worksheet row of the point in the defects column, empty while the worksheet has no row ids yet. read({ fields: ['points'] }) returns them in full."
     },
     "analysis": {
       "help": "The analysis of the chart type: center line and control limits per sample, the plotted values and the violated rules. It is null without the required columns or with fewer than 2 points."
     },
     "annotations": {
-      "help": "The annotations of the points of the charted column pair (defects column and, for p and u, sample size column), counted from 0 over the usable points, each entry with comment, date, user and excluded (always false: attribute charts do not exclude points). They are written only through the annotation commands. The annotations of other column pairs are under pairAnnotations; they rest there and apply again once their columns are charted."
+      "help": "The annotations of the points of the charted column pair (defects column and, for p and u, sample size column), counted from 0 over the usable points, each entry with comment, date, user and excluded (always false: attribute charts do not exclude points). They are written only through the annotation commands. The annotations of other column pairs are under pairAnnotations; they rest there and apply again once their columns are charted. The key of an annotation is the row id of the worksheet row of its point (in the defects column), so it follows the row when rows are inserted, deleted or sorted; older annotations are still keyed by their position, counted from 0, until they are next written. If the row is missing, the annotation stays stored but applies to no point."
     },
     "annotationPair": {
       "help": "The pair of columns (defectsRef and sizeRef) that the annotations under annotations belong to; empty until the first annotation. The sample size column only counts for the p and u charts. While another pair is charted they do not apply but stay stored."
     },
     "pairAnnotations": {
-      "help": "The annotations of further column pairs: per entry defectsRef, sizeRef and its annotations in the same form as annotations. Only those of the charted pair apply. They are written only through the annotation commands."
+      "help": "The annotations of further column pairs: per entry defectsRef, sizeRef and its annotations in the same form as annotations. Only those of the charted pair apply. They are written only through the annotation commands. The key of an annotation is the row id of the worksheet row of its point (in the defects column), so it follows the row when rows are inserted, deleted or sorted; older annotations are still keyed by their position, counted from 0, until they are next written. If the row is missing, the annotation stays stored but applies to no point."
     },
     "signalLog": {
-      "help": "One row per signalling point (a rule violation), ascending by index: index (counted from 0 over the usable points), rules (the violated rule numbers), comment, date, user, excluded (always false: attribute charts do not exclude points) and acknowledged (true when the point carries a non-blank comment). Annotations beyond the number of plotted points are ignored. Empty without a result."
+      "help": "One row per signalling point (a rule violation), ascending by index: index (counted from 0 over the usable points), rules (the violated rule numbers), comment, date, user, excluded (always false: attribute charts do not exclude points) and acknowledged (true when the point carries a non-blank comment). Annotations beyond the number of plotted points are ignored. Empty without a result. row is the row id of the worksheet row of the point in the defects column, empty while the worksheet has no row ids yet."
     }
   },
   "actions": {
@@ -66,7 +66,8 @@
         "comment": "Comment / cause for the point, e.g. a lot put on hold; empty for none. The comment appears in the list of rule violations.",
         "date": "Date of the annotation as ISO date YYYY-MM-DD; empty for none. In the interface a new annotation gets today's date.",
         "user": "Name of whoever made the annotation; empty for none. In the interface a new annotation gets the user name from the settings.",
-        "command": "The command as one object with index, comment, date and user."
+        "command": "The command as one object with index, comment, date and user (optionally with row).",
+        "row": "The row id of the worksheet row of the point, as reported by points[].row or signalLog[].row; the annotation then follows this row. Preferred; omitted, the row of point index is resolved at call time, and without row ids the index applies."
       }
     },
     "annotate": {
@@ -76,14 +77,16 @@
         "comment": "Comment / cause for the point; omitted keeps the stored one, empty clears it.",
         "date": "Date of the annotation (ISO date YYYY-MM-DD); empty for none.",
         "user": "Name of whoever made the annotation; empty for none.",
-        "command": "The command as one object with index and the values to set."
+        "command": "The command as one object with index and the values to set (optionally with row).",
+        "row": "The row id of the worksheet row of the point, as reported by points[].row or signalLog[].row; the annotation then follows this row. Preferred; omitted, the row of point index is resolved at call time, and without row ids the index applies."
       }
     },
     "removeAnnotation": {
       "help": "Removes the annotation of a point. In the interface it is the delete button in the annotation dialog, with a confirmation.",
       "params": {
         "index": "The point, counted from 0, that carries an annotation; a point without an annotation is an error.",
-        "command": "The command as one object with index."
+        "command": "The command as one object with index (optionally with row).",
+        "row": "The row id of the worksheet row of the point, as reported by points[].row or signalLog[].row. Preferred; omitted, the row of point index is resolved at call time, and without row ids the index applies."
       }
     }
   },
@@ -119,14 +122,16 @@
       "ct": "The description of the chart type used.",
       "violations": "The rule violations under the checked rules. A pair of point and rule can occur more than once; the result lists them without duplicates.",
       "n": "The sample sizes: for p and u one per point, for np the one for all points, empty for c.",
-      "valid": "The number of usable points."
+      "valid": "The number of usable points.",
+      "rows": "Per point the row id of its worksheet row in the defects column; null while the worksheet has no row ids yet."
     },
     "Point": {
       "value": "The plotted value of the point: fraction (p), count (np, c) or defects per unit (u).",
       "n": "The sample size of the point; empty for the c chart.",
       "ucl": "The upper control limit at this point.",
       "lcl": "The lower control limit at this point.",
-      "signal": "True when the point violates at least one of the checked rules."
+      "signal": "True when the point violates at least one of the checked rules.",
+      "row": "The row id of the worksheet row of the point in the defects column; empty while the worksheet has no row ids yet."
     }
   }
 }

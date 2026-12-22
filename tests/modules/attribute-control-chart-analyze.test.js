@@ -99,7 +99,7 @@ suite('attribute-control-chart: Lesefläche als Zahlen', () => {
     const a = analyzeState(base, reader({ d: spike }));
     const rows = pointsOf(a);
     assertEqual(rows.length, 10);
-    assertDeepEqual(Object.keys(rows[0]), ['value', 'n', 'ucl', 'lcl', 'signal']);
+    assertDeepEqual(Object.keys(rows[0]), ['value', 'n', 'ucl', 'lcl', 'signal', 'row']);
     assertEqual(rows[0].n, null);
     assertEqual(rows[9].signal, true);
     assertDeepEqual(pointsOf(null), []);

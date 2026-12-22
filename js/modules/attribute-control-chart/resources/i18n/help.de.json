@@ -74,6 +74,10 @@
         {
           "type": "paragraph",
           "content": "Voreingestellt ist wie in Minitab nur Regel 1. Jede weitere Regel erhöht die Fehlalarm-Rate; Regeln 2 und 3 bei Bedarf zuschalten."
+        },
+        {
+          "type": "paragraph",
+          "content": "Ein Klick auf eine Regelverletzung öffnet einen Dialog für Ursache, Datum und Bearbeiter. Die Annotation folgt ihrer Zeile im Arbeitsblatt: Nach dem Einfügen, Löschen oder Sortieren von Zeilen bleibt sie bei derselben Stichprobe. Wird die Zeile gelöscht, verschwindet die Annotation und kehrt mit Rückgängig zurück. In Arbeitsblättern aus älteren Versionen gilt das erst nach dem ersten Einfügen, Löschen oder Sortieren von Zeilen; Annotationen von davor bleiben an ihrer Position, bis sie danach bearbeitet werden."
         }
       ]
     },

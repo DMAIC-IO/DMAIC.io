@@ -100,7 +100,7 @@ const ADDED_WITHOUT_BUMP = {
 /**
  * Schema bumps whose migration changes nothing but the version: the stored
  * form only gained optional fields an older state never holds (the worksheet's
- * `rowIds`, the control chart's row-keyed annotations). Their restored state is
+ * `rowIds`, the row-keyed annotations of the control charts). Their restored state is
  * the saved one under the new version — compared against a newer golden it
  * could not be, since the worksheet's uid() column ids differ between runs.
  * Per module: the saved version each bump starts from.
@@ -108,6 +108,7 @@ const ADDED_WITHOUT_BUMP = {
 const VERSION_ONLY_BUMPS = {
   worksheet: ['1.0'],
   'control-chart': ['1.3'],
+  'attribute-control-chart': ['1.1'],
 };
 
 /**

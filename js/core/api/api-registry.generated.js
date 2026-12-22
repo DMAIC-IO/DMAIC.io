@@ -376,6 +376,11 @@ export const API_REGISTRY = {
           "index": {
             "type": "number",
             "help": ""
+          },
+          "row": {
+            "type": "string",
+            "help": "",
+            "optional": true
           }
         }
       },
@@ -397,6 +402,11 @@ export const API_REGISTRY = {
           "index": {
             "type": "number",
             "help": ""
+          },
+          "row": {
+            "type": "string",
+            "help": "",
+            "optional": true
           },
           "comment": {
             "type": "string",
@@ -434,6 +444,10 @@ export const API_REGISTRY = {
         "keysHelp": "actions.setAnnotation.params",
         "keys": {
           "index": {
+            "type": "unknown",
+            "help": ""
+          },
+          "row": {
             "type": "unknown",
             "help": ""
           },
@@ -549,6 +563,10 @@ export const API_REGISTRY = {
           "valid": {
             "type": "number",
             "help": "usable points"
+          },
+          "rows": {
+            "type": "string[]|null",
+            "help": "worksheet row id of each point, null without row ids"
           }
         }
       },
@@ -639,6 +657,10 @@ export const API_REGISTRY = {
           "signal": {
             "type": "boolean",
             "help": "violates a rule"
+          },
+          "row": {
+            "type": "string|null",
+            "help": "worksheet row id of the point"
           }
         }
       },

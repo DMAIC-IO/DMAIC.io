@@ -20,3 +20,15 @@ export function from0(json) {
 export function from10(json) {
   return { ...json, annotations: {}, annotationPair: null, pairAnnotations: [] };
 }
+
+/**
+ * '1.1→1.2': annotation keys became text — a key of digits stays a position,
+ * any other key is a worksheet row id. Stored keys are text in JSON already, so
+ * the step changes nothing: old annotations keep their positions until their
+ * next write.
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export function from11(json) {
+  return json;
+}

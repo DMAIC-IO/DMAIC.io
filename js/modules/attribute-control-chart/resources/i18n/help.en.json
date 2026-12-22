@@ -74,6 +74,10 @@
         {
           "type": "paragraph",
           "content": "As in Minitab, only rule 1 is on by default. Every further rule raises the false-alarm rate; switch rules 2 and 3 on when needed."
+        },
+        {
+          "type": "paragraph",
+          "content": "Click a rule violation to open a dialog and record its cause, date and user. The annotation follows its worksheet row: after inserting, deleting or sorting rows it stays on the same sample. If the row is deleted, the annotation disappears and returns with undo. In worksheets from older versions this applies only after the first insert, delete or sort of rows; annotations from before stay at their position until they are edited after that."
         }
       ]
     },

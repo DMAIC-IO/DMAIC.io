@@ -7,14 +7,14 @@
  */
 import { createModule } from '../../../core/template-module.js';
 import { command, number, text, date, setFields } from '../../../core/model.js';
-import { mergeAnnotation, userNameOf } from '../../../core/point-annotations.js';
+import { mergeAnnotation, userNameOf, requireRowKey } from '../../../core/point-annotations.js';
 import { todayISO } from '../../../core/local-date.js';
 import { requireIndex } from '../../../core/validate.js';
 import { getAttributeChartType, ATTRIBUTE_CHART_TYPES, ATTRIBUTE_NELSON_RULES } from '../../../engines/attribute-control-chart-engine.js';
 import { columnOptions, columnName } from '../../../core/source-columns.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
-import { annotationsOf, withAnnotation } from '../domain/annotations.js';
+import { annotationsOf, storedAnnotationsOf, rowOfPoint, withAnnotation } from '../domain/annotations.js';
 import { pointCount } from '../domain/analyze.js';
 import { UiState } from './state.js';
 import { kpisOf, badgeOf, violationRowsOf, controlChartOf } from './present.js';
@@ -34,26 +34,32 @@ export default createModule({
     setAnnotation: command({
       params: {
         index: number({ integer: true, min: 0 }),
+        row: text({ optional: true }),
         comment: text(),
         date: date({ empty: true, optional: true }),
         user: text({ optional: true }),
       },
       current({ index }) {
-        const ann = index == null ? null : annotationsOf(this.model)[index];
+        const ann = index == null ? null : annotationsOf(this.model, this.analysis?.rows ?? null)[index];
         return {
           comment: ann?.comment ?? '',
           date: ann ? (ann.date ?? '') : todayISO(),
           user: ann ? (ann.user ?? '') : userNameOf(this._ui?.services?.stateManager),
         };
       },
-      run({ index, comment, date: day, user }) {
+      run({ index, row, comment, date: day, user }) {
         requireIndex('index', index, pointCount(this.analysis), { existing: true });
-        const prev = annotationsOf(this.model)[index];
+        const rows = this.analysis?.rows ?? null;
+        // The annotation follows the worksheet row of its point. A named row that is
+        // no longer the point's (rows moved while the dialog was open) is rejected.
+        const key = row === undefined ? rowOfPoint(this.model, rows, index)
+          : requireRowKey(storedAnnotationsOf(this.model), rows, index, row);
+        const prev = annotationsOf(this.model, rows)[index];
         const merged = mergeAnnotation(prev, { comment, date: day, user });
         // A new point saved without a comment stores nothing: the prefilled
         // date and user alone never create an entry.
         const keep = !prev && !comment ? null : merged;
-        setFields(this.model, withAnnotation(this.model, index, keep));
+        setFields(this.model, withAnnotation(this.model, index, keep, key));
       },
     }),
   },
@@ -85,7 +91,7 @@ export default createModule({
       /** Alter Schlüssel, unter dem die Regelkarte früher gespeichert wurde. */
       legacyEditKeys: { control: 'control-chart' },
       get controlChart() { return controlChartOf(this.analysis, this.model, this.t); },
-      get violationRows() { return violationRowsOf(this.analysis, gt, annotationsOf(this.model), ctx.i18n.getLanguage()); },
+      get violationRows() { return violationRowsOf(this.analysis, gt, annotationsOf(this.model, this.analysis?.rows ?? null), ctx.i18n.getLanguage()); },
       get violationsHeader() { return `⚑ ${this.t('violationsTitle', { count: this.violationRows.length })}`; },
       get showViolations() { return Boolean(this.kpis) && this.violationRows.length > 0; },
       get showNoViolations() { return Boolean(this.kpis) && this.violationRows.length === 0; },
@@ -100,11 +106,13 @@ export default createModule({
        */
       openAnnotation(row) {
         const index = row.index;
+        const rows = this.analysis?.rows ?? null;
+        const key = rowOfPoint(this.model, rows, index);
         return ctx.openDialog('annForm', {
-          args: { index },
+          args: key === null ? { index } : { index, row: key },
           title: this.t('annotationTitle', { idx: index + 1 }),
           confirmLabel: 'modules.attribute-control-chart.annotationSave',
-          delete: Object.hasOwn(annotationsOf(this.model), String(index)) ? 'removeAnnotation' : undefined,
+          delete: Object.hasOwn(annotationsOf(this.model, rows), String(index)) ? 'removeAnnotation' : undefined,
         });
       },
       /**

@@ -21,7 +21,7 @@ suite('attribute-control-chart Model', () => {
   test('Vorgaben und JSON-Form', () => {
     const m = new State();
     const { _schema, ...rest } = m.toJSON();
-    assertEqual(_schema.version, '1.1');
+    assertEqual(_schema.version, '1.2');
     assertDeepEqual(rest, { chartTypeId: 'p', defectsRef: null, sizeRef: null, constantN: 50, baselineCount: null, enabledRules: [1], annotations: {}, annotationPair: null, pairAnnotations: [], exampleWorksheetId: null, controlChartEdits: {} });
     assertEqual(m.hasContent(), false);
   });
@@ -78,7 +78,7 @@ suite('attribute-control-chart Model', () => {
     assertEqual(m.chartTypeId, 'u');
     assertDeepEqual(m.sizeRef, ref('n'));
     assertEqual(m.exampleWorksheetId, 'ws-9');
-    assertEqual(m.toJSON()._schema.version, '1.1');
+    assertEqual(m.toJSON()._schema.version, '1.2');
   });
 
   test('jedes Beispielprojekt lädt ohne Reparatur', () => {
@@ -120,7 +120,7 @@ suite('attribute-control-chart Model — derived', () => {
     assertDeepEqual(d.result.violations, [{ index: 7, ruleId: 1 }]);
     assertDeepEqual(d.result.signals, [7]);
     assertEqual(d.points.length, 8);
-    assertDeepEqual(d.points[7], { value: 20, n: null, ucl: d.result.ucl, lcl: 0, signal: true });
+    assertDeepEqual(d.points[7], { value: 20, n: null, ucl: d.result.ucl, lcl: 0, signal: true, row: null });
     assertEqual(d.points[0].signal, false);
   });
 

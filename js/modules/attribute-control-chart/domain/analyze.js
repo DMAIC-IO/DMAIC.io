@@ -23,6 +23,7 @@ import { finiteOrNull, zipPoints } from '../../../core/api/api-results.js';
  * @property {Violation[]} violations  violated rules
  * @property {number[]|number|null} n  sample sizes
  * @property {number} valid  usable points
+ * @property {string[]|null} rows  worksheet row id of each point, null without row ids
  */
 
 /**
@@ -48,6 +49,7 @@ import { finiteOrNull, zipPoints } from '../../../core/api/api-results.js';
  * @property {number|null} ucl  upper limit at this point
  * @property {number|null} lcl  lower limit at this point
  * @property {boolean} signal  violates a rule
+ * @property {string|null} row  worksheet row id of the point
  */
 
 /** Raw column → numbers, everything else null (keeps positions for pairing). */
@@ -59,12 +61,13 @@ function numericColumn(readColumn, ref) {
  * Run the attribute control chart analysis for a model state.
  * @param {{ chartTypeId: string, defectsRef: object|null, sizeRef: object|null, constantN: number, baselineCount: number|null, enabledRules: readonly number[] }} state
  * @param {(ref: object) => any[]} readColumn - raw worksheet column values
+ * @param {(ref: object) => string[]|null} [readRowIds] - row ids of the sheet of a column, one per row
  * @returns {Analysis|null}
  *   null without a defects column, without a size column (p, u) or with
  *   fewer than two usable points
  * @throws {Error} when the engine fails; the derived field then reads `{ error }`
  */
-export function analyzeState(state, readColumn) {
+export function analyzeState(state, readColumn, readRowIds = () => null) {
   if (!state.defectsRef) return null;
   const ct = getAttributeChartType(state.chartTypeId);
   if (!ct) return null;
@@ -72,15 +75,25 @@ export function analyzeState(state, readColumn) {
   const defectsRaw = numericColumn(readColumn, state.defectsRef);
   const typeId = state.chartTypeId;
   const baselineEnd = state.baselineCount;
+  // The row behind each point: the points follow the defects column, also when
+  // the sizes come from another sheet. Filtered below exactly like the points.
+  const allIds = readRowIds(state.defectsRef);
+  const ids = allIds?.length === defectsRaw.length ? allIds : null;
+  /** @type {number[]} */
+  let kept = defectsRaw.flatMap((v, i) => (v == null ? [] : [i]));
 
   let result, n, valid;
   if (typeId === 'p' || typeId === 'u') {
     if (!state.sizeRef) return null;
     const sizesRaw = numericColumn(readColumn, state.sizeRef);
     const pairs = [];
+    kept = [];
     const len = Math.min(defectsRaw.length, sizesRaw.length);
     for (let i = 0; i < len; i++) {
-      if (defectsRaw[i] != null && sizesRaw[i] != null && sizesRaw[i] > 0) pairs.push([defectsRaw[i], sizesRaw[i]]);
+      if (defectsRaw[i] != null && sizesRaw[i] != null && sizesRaw[i] > 0) {
+        pairs.push([defectsRaw[i], sizesRaw[i]]);
+        kept.push(i);
+      }
     }
     if (pairs.length < 2) return null;
     const defects = pairs.map(p => p[0]);
@@ -105,7 +118,7 @@ export function analyzeState(state, readColumn) {
   const violations = evaluateAttributeRules(
     result.values, result.cl, result.ucl, result.lcl, result.sigma, [...state.enabledRules],
   );
-  return { result, ct, violations, n, valid };
+  return { result, ct, violations, n, valid, rows: ids ? kept.map((i) => ids[i]) : null };
 }
 
 /**
@@ -181,7 +194,7 @@ export function resultOf(analysis, chartTypeId) {
 }
 
 /**
- * Je gezeichnetem Punkt eine Zeile `{ value, n, ucl, lcl, signal }`.
+ * Je gezeichnetem Punkt eine Zeile `{ value, n, ucl, lcl, signal, row }`.
  * @param {Analysis|null} analysis
  * @returns {Point[]}
  */
@@ -189,5 +202,5 @@ export function pointsOf(analysis) {
   if (!analysis?.result) return [];
   const r = analysis.result;
   return /** @type {Point[]} */ (zipPoints({ value: r.values, n: analysis.n, ucl: r.ucl, lcl: r.lcl },
-    { signal: signalIndices(analysis.violations) }).rows);
+    { signal: signalIndices(analysis.violations) }).rows.map((p, i) => ({ ...p, row: analysis.rows?.[i] ?? null })));
 }
