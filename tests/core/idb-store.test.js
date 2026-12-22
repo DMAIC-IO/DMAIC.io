@@ -2,7 +2,7 @@
  * Tests for js/core/idb-store.js on real IndexedDB. Browser runner only.
  */
 import { suite, test, assertEqual, assertTrue } from '../test-utils.js';
-import { openDB, idbPut, idbGet, idbGetAllForProject, idbDeleteAllForProject, idbReplaceProjects } from '../../js/core/idb-store.js';
+import { openDB, idbPut, idbGet, idbGetAllForProject, idbDeleteAllForProject, idbReplaceProjects, idbBatch, idbBatchSync } from '../../js/core/idb-store.js';
 
 suite('idb-store', () => {
   test('a read without an answer fails instead of waiting forever', async () => {
@@ -52,6 +52,24 @@ suite('idb-store', () => {
     assertTrue(next !== db);
     assertEqual(next.name, name);
     assertEqual(/** @type {any} */ (await idbGet('idb-test', 'i1')).text, 'kept');
+    await idbDeleteAllForProject('idb-test');
+  });
+
+  // Without commit() the page has to live until the browser answered the puts;
+  // a reload before that aborts the transaction and the data is lost.
+  test('batch writes are committed explicitly, so leaving the page cannot abort them', async () => {
+    await openDB();
+    const real = IDBTransaction.prototype.commit;
+    let commits = 0;
+    IDBTransaction.prototype.commit = function () { commits += 1; return real.call(this); };
+    try {
+      assertTrue(idbBatchSync('idb-test', { puts: [['i1', { v: 1 }]] }));
+      assertEqual(commits, 1);
+      await idbBatch('idb-test', { puts: [['i2', { v: 2 }]] });
+      assertEqual(commits, 2);
+    } finally { IDBTransaction.prototype.commit = real; }
+    assertEqual(/** @type {any} */ (await idbGet('idb-test', 'i1')).v, 1);
+    assertEqual(/** @type {any} */ (await idbGet('idb-test', 'i2')).v, 2);
     await idbDeleteAllForProject('idb-test');
   });
 });

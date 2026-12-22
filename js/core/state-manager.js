@@ -49,7 +49,7 @@ import {
 // data fully isolated. PATCH releases share storage with their MAJOR.MINOR.
 const GLOBAL_PREFIX = `dmike_v${stripPatch(VERSION)}_`;
 const AUTOSAVE_DELAY = 2000;      // debounce for localStorage-backed top-level state
-const IDB_FLUSH_DELAY = 500;      // debounce for IDB write-behind of module states
+const IDB_FLUSH_DELAY = 100;      // longest wait of a changed module state for its IDB write
 const RETRY_DELAY = 10000;        // next attempt after a failed save
 const WRITE_LIMIT = 15000;        // longest wait for pending writes inside an operation
 
@@ -1465,27 +1465,24 @@ export class StateManager {
   // ─── IDB Write-Behind ─────────────────────────────────────────
 
   /**
-   * Schedule a flush of pending module-state writes to IDB — immediately on
-   * the leading edge, debounced for everything that follows.
+   * Schedule a flush of pending module-state writes to IDB: the first write
+   * after a quiet period goes to storage at once, the writes that follow are
+   * batched for at most IDB_FLUSH_DELAY.
    *
-   * Trailing-edge-only debouncing left every discrete commit — saving a
-   * dialog, adding a row — sitting in memory for 500ms, protected by nothing
-   * but the unload handler. That handler cannot be made reliable: an IDB
-   * transaction started in `beforeunload` may still be discarded while the
-   * browser tears the page down, which is exactly how Bug 012 lost data. So
-   * the first write after a quiet period goes to storage at once, and only
-   * the writes that follow it inside the window are batched — which is what
-   * the debounce is actually for: not losing the keystroke, but not writing
-   * on every one of them.
+   * The unload handler cannot be made reliable: a transaction started in
+   * `beforeunload` may still be discarded while the browser tears the page
+   * down (Bug 012). So a change must not wait for it longer than necessary.
+   * The window is therefore short and never extended: as a debounce that
+   * restarted with every change it kept the edits of someone working without a
+   * pause in memory only.
    * @private
    */
   _scheduleFlush() {
-    const wasQuiet = this._flushTimer === null;
-    if (this._flushTimer) clearTimeout(this._flushTimer);
+    if (this._flushTimer !== null) return;
     this._flushTimer = setTimeout(() => this._flush(), IDB_FLUSH_DELAY);
     // Straight to the adapter, not via _flush(): that one clears the timer we
     // just armed for whatever else arrives inside the window.
-    if (wasQuiet) this._adapter.flush();
+    this._adapter.flush();
   }
 
   /**

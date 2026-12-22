@@ -102,6 +102,16 @@ function _wrap(req) {
 }
 
 /**
+ * Commit without waiting for the answers to the requests. The automatic commit
+ * needs the page to live until they arrived: a reload before that aborts the
+ * transaction and loses the write.
+ * @param {IDBTransaction} tx
+ */
+function _commit(tx) {
+  tx.commit?.();
+}
+
+/**
  * Read a single module state.
  * @param {string} projectId
  * @param {string} instanceId
@@ -177,6 +187,7 @@ export async function idbBatch(projectId, batch) {
   for (const instanceId of deletes) {
     store.delete(_key(projectId, instanceId));
   }
+  _commit(tx);
   return new Promise((resolve, reject) => {
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
@@ -226,6 +237,7 @@ export function idbBatchSync(projectId, batch, onSettled) {
     for (const instanceId of deletes) {
       store.delete(_key(projectId, instanceId));
     }
+    _commit(tx);
     return true;
   } catch {
     return false;

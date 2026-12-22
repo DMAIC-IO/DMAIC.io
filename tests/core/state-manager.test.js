@@ -738,6 +738,27 @@ suite('StateManager tile chart edits', () => {
   });
 });
 
+// ─── Module states reach storage while the user keeps working ────────────────
+
+suite('StateManager — write-behind of module states', () => {
+  test('changes without a pause are written at a steady rate, not only after the last one', async () => {
+    const adapter = makeFakeAdapter(baseDoc());
+    let flushes = 0;
+    adapter.flush = async () => { flushes += 1; };
+    const sm = new StateManager(new EventBus(), adapter);
+    await sm.load();
+    flushes = 0;
+    for (let i = 0; i < 20; i += 1) {
+      sm.setModuleState('i1', { i });
+      await new Promise((resolve) => { setTimeout(resolve, 20); });
+    }
+    const whileWorking = flushes;
+    await sm.flushNow();
+    assertTrue(whileWorking >= 3, `written ${whileWorking} times during 400 ms of changes`);
+    assertTrue(whileWorking <= 12, `written ${whileWorking} times: the changes are not batched`);
+  });
+});
+
 // ─── Export reads what the debounce has not written yet ─────────────────────
 
 suite('StateManager exportAllJSON', () => {
