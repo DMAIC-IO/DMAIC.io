@@ -163,25 +163,30 @@ export class DatasetPicker {
   }
 
   /**
-   * Wert übernehmen, ohne neu zu zeichnen, wenn er gleich ist oder der Picker
-   * den Fokus hat (sonst ginge eine laufende Auswahl verloren). Mit Fokus
-   * übernimmt er nur die Zeilen-ids (by index), die das Model vergeben hat.
+   * Take over a value without re-rendering when it is equal or the picker has
+   * focus (a re-render would drop the running choice). With focus the picker
+   * keeps its own rows and takes over only the row ids the model assigned, and
+   * those only if the row count and every slot of every row match (all or
+   * nothing): after a row was removed, inserted or moved elsewhere (agent,
+   * undo), a position names a different row, which would get a foreign id.
    * @param {Array<Object>} rows
    */
   syncValue(rows) {
     const list = Array.isArray(rows) ? rows : (rows ? [rows] : []);
     const extKeys = this._ext ? this._ext.keys : [];
+    const slotsOf = (ds) => this._slots.map((s) => ds?.[s.key] || null);
     const key = (arr) => JSON.stringify(arr.map((ds) => [
-      ...this._slots.map((s) => ds?.[s.key] || null),
+      ...slotsOf(ds),
       ...extKeys.map((k) => ds?.[k] ?? null),
       ds?.id ?? null,
     ]));
     if (key(list) === key(this._datasets)) return;
     if (isPickerFocused(this._container)) {
-      // Keep the running choice, but take over the row ids the model assigned:
-      // ids are not shown, and a row sent back without its id would get a new one.
+      // Ids are not shown, and a row sent back without its id would get a new one.
+      const slotKey = (arr) => JSON.stringify(arr.map(slotsOf));
+      if (slotKey(list) !== slotKey(this._datasets)) return;
       list.forEach((ds, i) => {
-        if (this._datasets[i] && typeof ds?.id === 'string' && ds.id !== '') this._datasets[i].id = ds.id;
+        if (typeof ds?.id === 'string' && ds.id !== '') this._datasets[i].id = ds.id;
       });
       return;
     }
