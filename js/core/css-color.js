@@ -4,7 +4,7 @@
  * Pure. Says whether a text is a colour the chart framework can draw:
  * `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb()`/`rgba()`/`hsl()`/`hsla()`
  * (comma or space syntax), the keywords `transparent`, `none`, `currentColor`,
- * a CSS named colour, a theme token `var(--name)` with optional fallback,
+ * a CSS named colour, a theme token `var(--…)` with optional fallback,
  * `color-mix(in <space>, <colour> <share>%, <colour> <share>%)` of these, and
  * `''` (no colour set: the theme colour applies). Used by the field kind
  * `color()` (core/model.js); anything else never reaches an SVG attribute.
@@ -82,4 +82,4 @@ export function isCssColor(value) {
 }
 
 /** The allowed forms, for a rejection (`allowed: …`). */
-export const CSS_COLOR_FORMS = 'a colour: #rgb, #rrggbb(aa), rgb()/rgba()/hsl()/hsla(), a CSS colour name, transparent, none, currentColor, var(--token), color-mix() of these or empty for the theme colour';
+export const CSS_COLOR_FORMS = 'a colour: #rgb, #rrggbb(aa), rgb()/rgba()/hsl()/hsla(), a CSS colour name, transparent, none, currentColor, var(--…), color-mix() of these or empty for the theme colour';
