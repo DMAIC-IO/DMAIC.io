@@ -67,6 +67,28 @@
         "automated",
         "acceptable"
       ]
+    },
+    {
+      "id": "msa-typ2-pizza-zeiterfassung",
+      "type": "project",
+      "title": {
+        "de": "Pizza-Lieferzeit: Zeiterfassung geprüft (MSA Typ 2)",
+        "en": "Pizza delivery time: time recording checked (MSA type 2)"
+      },
+      "description": {
+        "de": "Drei Personen werten die Aufzeichnungen von zehn Lieferungen je zweimal aus. Die Zeiterfassung streut weit weniger als die Lieferungen selbst (%GRR unter 10 %): Die Lieferzeiten sind belastbar.",
+        "en": "Three people evaluate the recordings of ten deliveries twice each. The time recording varies far less than the deliveries themselves (%GRR below 10 %): the delivery times can be trusted."
+      },
+      "source": "Qprovement synthetisch, Python random, Seed=1012",
+      "license": "public-domain",
+      "file": "projects/msa-typ2-pizza-zeiterfassung.json",
+      "format": "json",
+      "tags": [
+        "msa",
+        "typ2",
+        "pizza-lehrcase",
+        "acceptable"
+      ]
     }
   ]
 }

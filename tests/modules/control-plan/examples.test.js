@@ -25,9 +25,12 @@ async function fetchJson(relPath) {
 }
 
 suite('control-plan: example', () => {
-  test('catalog lists the one project example', async () => {
+  test('catalog lists the two project examples', async () => {
     const cat = await fetchJson(`${BASE}examples.json`);
-    assertDeepEqual(cat.examples.map((e) => [e.id, e.file]), [['control-plan-imr-shift', 'projects/control-plan-imr-shift.json']]);
+    assertDeepEqual(cat.examples.map((e) => [e.id, e.file]), [
+      ['control-plan-imr-shift', 'projects/control-plan-imr-shift.json'],
+      ['control-plan-pizza-lieferzeit', 'projects/control-plan-pizza-lieferzeit.json'],
+    ]);
   });
 
   test('plan loads strictly without repair, its row linked to the chart', async () => {

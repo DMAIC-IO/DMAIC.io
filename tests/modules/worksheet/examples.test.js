@@ -14,7 +14,7 @@ const IDS = [
   'worksheet-vollbeispiel', 'worksheet-multisheet-quartal', 'worksheet-formula-demo',
   'worksheet-hubschrauber-flyer', 'worksheet-msa-typ1-hubschrauber-flyer', 'worksheet-pizza-lieferungen',
   'worksheet-pizza-fahrer', 'worksheet-resampling-ruestzeit', 'worksheet-bolzendurchmesser',
-  'worksheet-motorversuche', 'worksheet-spritverbrauch',
+  'worksheet-motorversuche', 'worksheet-spritverbrauch', 'worksheet-pizza-pilot',
 ];
 
 /** @param {string} rel @returns {Promise<any>} */

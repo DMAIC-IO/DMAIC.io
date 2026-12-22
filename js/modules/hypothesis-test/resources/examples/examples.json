@@ -156,6 +156,28 @@
         "tost",
         "two-sample"
       ]
+    },
+    {
+      "id": "hypothesis-pizza-pilot",
+      "type": "project",
+      "title": {
+        "de": "Pizza-Lieferzeit: vor und nach dem Pilot",
+        "en": "Pizza delivery time: before and after the pilot"
+      },
+      "description": {
+        "de": "Je 30 Lieferzeiten vor und während des Piloten mit Routenplanung und 8-km-Liefergebiet. Der Mittelwert sinkt von 24,6 auf 19,7 min; der Welch-t-Test weist den Unterschied nach (p ≈ 0,009). Welche der beiden Maßnahmen wie viel beiträgt, sagt der Test nicht.",
+        "en": "30 delivery times each before and during the pilot with route planning and an 8 km delivery area. The mean drops from 24.6 to 19.7 min; Welch’s t-test shows the difference (p ≈ 0.009). How much each of the two measures contributes, the test does not tell."
+      },
+      "source": "Qprovement synthetisch, Python random, Seed=4000",
+      "license": "public-domain",
+      "file": "projects/hypothesis-pizza-pilot.json",
+      "format": "json",
+      "tags": [
+        "hypothesis",
+        "mean",
+        "two-sample",
+        "pizza-lehrcase"
+      ]
     }
   ]
 }

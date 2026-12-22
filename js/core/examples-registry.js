@@ -33,14 +33,16 @@ const BASE_PATH = './examples/';
 const SCENARIOS_URL = './examples/shared/scenarios.json';
 
 /**
- * Split a scenario item into example id and optional explicit module.
- * `"ex-b#histogram"` → `{ exampleId: 'ex-b', moduleId: 'histogram' }`.
+ * Split a scenario item into example id, optional explicit module and optional
+ * target phase (without it the module's default phase applies).
+ * `"ex-b#histogram@improve"` → `{ exampleId: 'ex-b', moduleId: 'histogram', phase: 'improve' }`.
  * @param {string} item
- * @returns {{ exampleId: string, moduleId: string|null }}
+ * @returns {{ exampleId: string, moduleId: string|null, phase: string|null }}
  */
 export function parseScenarioItem(item) {
-  const [exampleId, moduleId] = String(item).split('#');
-  return { exampleId, moduleId: moduleId || null };
+  const [target, phase] = String(item).split('@');
+  const [exampleId, moduleId] = target.split('#');
+  return { exampleId, moduleId: moduleId || null, phase: phase || null };
 }
 
 /**

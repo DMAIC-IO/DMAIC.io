@@ -38,6 +38,10 @@ suite('process-capability: fromExample', () => {
     const d = { columns: [{ values: [1, 2], unit: 'µm' }] };
     assertEqual(fromExample(d, csvMeta, { lang: 'en' }).params.unit, 'µm');
   });
+  test('Stand des Models mit Spaltenbezug: geht unverändert durch', () => {
+    const data = { params: { usl: 30 }, columnRef: { instanceId: '__source__', sheetId: 's', columnId: 'c' }, sourceWorksheetData: {} };
+    assertEqual(fromExample(data, csvMeta, { lang: 'de' }), data);
+  });
   test('ohne Zahlen: wirft', () => {
     assertThrows(() => fromExample({ columns: [{ values: ['a'] }] }, csvMeta, { lang: 'de' }), /no numeric values/);
     assertThrows(() => fromExample({}, csvMeta, { lang: 'de' }), /no numeric values/);

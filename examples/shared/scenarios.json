@@ -84,8 +84,8 @@
         "en": "Pizza delivery time"
       },
       "description": {
-        "de": "Kompletter DMAIC-Durchlauf vom Project Charter bis Lessons Learned, inklusive Datenauswertung.",
-        "en": "Complete DMAIC walkthrough from project charter to lessons learned, including data analysis."
+        "de": "Kompletter DMAIC-Durchlauf mit Daten in jeder Phase: Messsystem und Ausgangslage, Ursachen, Pilot mit Vorher-/Nachher-Vergleich und Lenkungsplan mit Regelkarte.",
+        "en": "Complete DMAIC walkthrough with data in every phase: measurement system and baseline, causes, pilot with a before/after comparison, and a control plan with its control chart."
       },
       "cycle": "dmaic",
       "startPhase": "define",
@@ -96,6 +96,7 @@
       "items": [
         "worksheet-pizza-lieferungen",
         "worksheet-pizza-fahrer",
+        "worksheet-pizza-pilot",
         "charter-pizza-lieferzeit",
         "dmaic-calendar-pizza-projekt",
         "sipoc-pizza-lieferprozess",
@@ -105,6 +106,8 @@
         "todo-pizza-lieferzeit",
         "ce-matrix-pizza-lieferzeit",
         "process-map-pizza-lieferung",
+        "msa-typ2-pizza-zeiterfassung",
+        "capability-pizza-ausgangslage",
         "fmea-pizza-lieferprozess",
         "ishikawa-lieferzeit-zu-lang",
         "five-why-lieferzeit",
@@ -114,6 +117,9 @@
         "hypothesis-pizza-fahrer",
         "boxplot-pizza-fahrer",
         "ivplot-pizza-fahrer",
+        "hypothesis-pizza-pilot@improve",
+        "capability-pizza-pilot@improve",
+        "control-plan-pizza-lieferzeit",
         "lessons-pizza-pilotprojekt"
       ]
     },

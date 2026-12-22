@@ -22,6 +22,28 @@
         "ocap",
         "i-mr"
       ]
+    },
+    {
+      "id": "control-plan-pizza-lieferzeit",
+      "type": "project",
+      "title": {
+        "de": "Lenkungsplan Pizza-Lieferzeit",
+        "en": "Control plan for the pizza delivery time"
+      },
+      "description": {
+        "de": "Sichert das Ergebnis des Piloten: Die I-MR-Karte nimmt ihre Grenzen aus den 30 Pilotwerten und überwacht 20 Lieferungen aus dem Betrieb. Lieferung 41 löst wegen einer Straßensperrung ein Signal aus; Ursache und Reaktion sind dokumentiert. Die zweite Zeile regelt die Pizza-Temperatur ohne Karte.",
+        "en": "Secures the result of the pilot: the I-MR chart takes its limits from the 30 pilot values and monitors 20 deliveries from regular operation. Delivery 41 raises a signal because of a road closure; cause and reaction are documented. The second row covers the pizza temperature without a chart."
+      },
+      "source": "Qprovement synthetisch, Python random, Seed=4000",
+      "license": "public-domain",
+      "file": "projects/control-plan-pizza-lieferzeit.json",
+      "format": "json",
+      "tags": [
+        "spc",
+        "control-plan",
+        "i-mr",
+        "pizza-lehrcase"
+      ]
     }
   ]
 }

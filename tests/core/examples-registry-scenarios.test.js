@@ -23,10 +23,14 @@ function makeRegistry() {
 
 suite('parseScenarioItem', () => {
   test('plain id has no module', () => {
-    assertDeepEqual(parseScenarioItem('ex-a'), { exampleId: 'ex-a', moduleId: null });
+    assertDeepEqual(parseScenarioItem('ex-a'), { exampleId: 'ex-a', moduleId: null, phase: null });
   });
   test('suffix selects the module', () => {
-    assertDeepEqual(parseScenarioItem('ex-b#histogram'), { exampleId: 'ex-b', moduleId: 'histogram' });
+    assertDeepEqual(parseScenarioItem('ex-b#histogram'), { exampleId: 'ex-b', moduleId: 'histogram', phase: null });
+  });
+  test('@phase names the phase, with and without a module', () => {
+    assertDeepEqual(parseScenarioItem('ex-a@improve'), { exampleId: 'ex-a', moduleId: null, phase: 'improve' });
+    assertDeepEqual(parseScenarioItem('ex-b#histogram@improve'), { exampleId: 'ex-b', moduleId: 'histogram', phase: 'improve' });
   });
 });
 

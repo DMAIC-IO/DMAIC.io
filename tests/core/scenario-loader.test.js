@@ -328,6 +328,50 @@ suite('loadScenario', () => {
     assertEqual(phases.define[0].moduleId, 'sipoc');
     assertEqual(mounted[0].instanceId, phases.define[0].instanceId);
   });
+
+  test('an item with @phase lands in that phase, a refused phase fails without stopping the run', async () => {
+    const phases = { define: [], improve: [] };
+    const stateManager = {
+      get: (key) => {
+        if (key === 'phases') return phases;
+        const m = /^phases\.(.+)$/.exec(key);
+        return m ? phases[m[1]] : undefined;
+      },
+      set: (key, val) => {
+        const m = /^phases\.(.+)$/.exec(key);
+        if (m) phases[m[1]] = val;
+      },
+    };
+    const moduleRegistry = {
+      get: (id) => ({ id, phase: 'define', cycles: { dmaic: { phase: 'define', allowedPhases: ['define', 'improve'] } } }),
+      getActiveCycle: () => 'dmaic',
+    };
+    const events = [];
+    const eventBus = { emit: (name, payload) => events.push({ name, payload }) };
+    const mounted = [];
+    const workspace = {
+      instantiateDetached: async (instanceId, moduleId, extraContext) => {
+        mounted.push({ instanceId, moduleId, extraContext });
+        return { loadExample: async () => {} };
+      },
+      disposeDetached: async () => {},
+    };
+    const examplesRegistry = {
+      get: (id) => EXAMPLES[id],
+      load: async (id) => ({ meta: EXAMPLES[id], data: {}, worksheetKey: null }),
+    };
+
+    const result = await loadScenario({
+      scenario: { id: 's', items: ['ex-sipoc@improve', 'ex-reg@control', 'ex-corr'] },
+      examplesRegistry, moduleRegistry, stateManager, eventBus, workspace,
+    });
+
+    assertDeepEqual(result.loaded, ['ex-sipoc', 'ex-corr']);
+    assertDeepEqual(result.failed.map((f) => f.exampleId), ['ex-reg']);
+    assertDeepEqual(phases.improve.map((i) => i.moduleId), ['sipoc']);
+    assertDeepEqual(phases.define.map((i) => i.moduleId), ['correlation']);
+    assertEqual(phases.control, undefined);
+  });
 });
 
 suite('describeScenario', () => {
@@ -360,6 +404,10 @@ suite('describeScenario', () => {
 
   test('a second singleton within the scenario is not created either', async () => {
     assertDeepEqual(await describe(['ex-charter', 'ex-charter-2']), { total: 2, newCount: 1, skipped: ['charter'] });
+  });
+
+  test('an item in a phase its module refuses does not count as new', async () => {
+    assertDeepEqual(await describe(['ex-sipoc@define', 'ex-sipoc@improve']), { total: 2, newCount: 1, skipped: [] });
   });
 
   test('reports zero for a scenario without items', async () => {

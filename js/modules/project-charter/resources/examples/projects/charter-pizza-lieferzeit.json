@@ -1,5 +1,5 @@
 {
-  "problemStatement": "Lieferzeiten der Bella Margherita liegen seit Q3 im Schnitt bei 42 min (Ziel war 30 min). Reklamationsquote wegen kalter Pizza ist von 4 % auf 11 % gestiegen. Im Mittagsgeschäft und in den Abendspitzen treten regelmäßig Wartezeiten über 60 min auf.",
+  "problemStatement": "Lieferzeiten der Bella Margherita liegen seit Q3 im Schnitt bei 25 min, aber fast jede vierte Lieferung dauert länger als die zugesagten 30 min, einzelne über 40 min. Reklamationsquote wegen kalter Pizza ist von 4 % auf 11 % gestiegen. Im Mittagsgeschäft und in den Abendspitzen häufen sich die Verspätungen.",
   "goals": [
     {
       "id": "g1",

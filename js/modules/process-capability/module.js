@@ -6,7 +6,7 @@ export default {
   phase: 'measure',
   group: 'capability',
   cycles: {
-    dmaic: { phase: 'measure' },
+    dmaic: { phase: 'measure', allowedPhases: ['measure', 'improve'] },
     dmadv: { phase: 'measure', allowedPhases: ['measure', 'verify'] },
     eightd: { phase: 'problem', allowedPhases: ['problem', 'implementation'] },
   },

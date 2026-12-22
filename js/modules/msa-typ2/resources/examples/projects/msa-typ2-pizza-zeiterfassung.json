@@ -1,0 +1,28 @@
+{
+  "params": {
+    "lsl": "",
+    "usl": "",
+    "alpha": "0.05",
+    "k": "6",
+    "verdictBasis": "auto",
+    "sigmaHist": ""
+  },
+  "columnRefs": {
+    "part": {
+      "instanceId": "__source__",
+      "sheetId": "sheet-msa-pizza",
+      "columnId": "c-lieferung"
+    },
+    "operator": {
+      "instanceId": "__source__",
+      "sheetId": "sheet-msa-pizza",
+      "columnId": "c-auswerter"
+    },
+    "measurement": {
+      "instanceId": "__source__",
+      "sheetId": "sheet-msa-pizza",
+      "columnId": "c-lieferzeit"
+    }
+  },
+  "sourceWorksheetFile": "worksheets/msa-typ2-pizza-zeiterfassung.json"
+}

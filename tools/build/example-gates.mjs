@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { readIndexEntries, readScenarios, readModuleExamples, readJsonFile } from './example-catalog.mjs';
 import { collectExampleCatalog } from './catalog.mjs';
 import { CONVERTED_MODULES } from './converted-modules.mjs';
+import { parseScenarioItem } from '../../js/core/examples-registry.js';
 
 const INDEX = 'examples/index.json';
 const SCENARIOS = 'examples/shared/scenarios.json';
@@ -75,7 +76,7 @@ export function checkExamples(appDir = join(import.meta.dirname, '..', '..'), co
   const byId = new Map(examples.map((x) => [x.entry.id, x]));
   for (const s of scenarios) {
     for (const item of s.items ?? []) {
-      const [exampleId, moduleId] = String(item).split('#');
+      const { exampleId, moduleId } = parseScenarioItem(item);
       const target = byId.get(exampleId);
       if (!target) out.push(`examples: ${SCENARIOS}: ${s.id}: ${item} — unbekanntes Beispiel`);
       else if (moduleId && !target.modules.includes(moduleId)) {

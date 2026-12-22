@@ -1,15 +1,16 @@
 /**
  * D.Mike — Process Capability: Beispielform. Rein.
  *
- * Die Beispiele des Katalogs liefern eine CSV-Form (`columns[0].values`) und
- * `meta.spec`. Die Werte werden eingebettet; was das Beispiel nicht nennt,
- * nehmen die Vorgaben des Models.
+ * Ein Beispiel mit `columnRef` ist schon ein Stand des Models (samt
+ * Arbeitsblatt) und geht unverändert durch. Die übrigen Beispiele liefern
+ * eine CSV-Form (`columns[0].values`) und `meta.spec`. Die Werte werden
+ * eingebettet; was das Beispiel nicht nennt, nehmen die Vorgaben des Models.
  */
 import { State } from '../domain/model.js';
 
 /**
  * Beispiel in die Form des Models übersetzen.
- * @param {Record<string, any>} data Beispielinhalt (CSV- oder Generatorform)
+ * @param {Record<string, any>} data Beispielinhalt (Stand des Models, CSV- oder Generatorform)
  * @param {Record<string, any>} meta Katalogeintrag (`title`, `spec`, `columns`, `id`)
  * @param {{ lang?: string, context?: import('../../../core/model.js').ModelContext }} [helpers]
  *   `lang`: aktive Sprache für den Titel; `context`: Modellkontext, aus dem die Vorgaben
@@ -17,6 +18,7 @@ import { State } from '../domain/model.js';
  * @returns {Record<string, any>}
  */
 export function fromExample(data, meta, { lang = 'en', context } = {}) {
+  if (data?.columnRef) return data;
   const col = data?.columns?.[0];
   const values = Array.isArray(col?.values)
     ? col.values.filter((v) => typeof v === 'number' && Number.isFinite(v)) : [];

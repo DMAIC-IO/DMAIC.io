@@ -6,7 +6,7 @@ export default {
   phase: 'analyze',
   group: 'statistics',
   cycles: {
-    dmaic: { phase: 'analyze' },
+    dmaic: { phase: 'analyze', allowedPhases: ['analyze', 'improve'] },
     dmadv: { phase: 'analyze', allowedPhases: ['analyze', 'verify'] },
     eightd: { phase: 'rootcause', allowedPhases: ['rootcause', 'implementation'] },
   },

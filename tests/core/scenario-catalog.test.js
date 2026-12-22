@@ -3,6 +3,7 @@
  */
 import { suite, test, assertEqual, assertTrue } from '../test-utils.js';
 import { ExamplesRegistry, parseScenarioItem } from '../../js/core/examples-registry.js';
+import { allowedPhasesFor } from '../../js/core/router/instance-ops.js';
 import { getPhaseIds } from '../../js/core/cycles/cycles.js';
 import { EXAMPLES, MODULES } from '../../js/modules/catalog.generated.js';
 
@@ -17,7 +18,7 @@ const EXPECTED_SCENARIOS = [
 
 const EXPECTED_WORKSHEETS = [
   'worksheet-hubschrauber-flyer', 'worksheet-msa-typ1-hubschrauber-flyer',
-  'worksheet-pizza-lieferungen', 'worksheet-pizza-fahrer', 'worksheet-bolzendurchmesser',
+  'worksheet-pizza-lieferungen', 'worksheet-pizza-fahrer', 'worksheet-pizza-pilot', 'worksheet-bolzendurchmesser',
   'worksheet-motorversuche', 'worksheet-spritverbrauch',
 ];
 
@@ -62,7 +63,7 @@ suite('shipped scenario catalog', () => {
     EXPECTED_SCENARIOS.forEach(id => assertTrue(ids.includes(id), `${id} missing`));
   });
 
-  test('the seven worksheet examples are present', async () => {
+  test('the eight worksheet examples are present', async () => {
     const reg = await loadedRegistry();
     const ids = (await reg.getForModule('worksheet')).map(e => e.id);
     EXPECTED_WORKSHEETS.forEach(id => assertTrue(ids.includes(id), `${id} missing`));
@@ -142,6 +143,24 @@ suite('shipped scenario catalog', () => {
     }
   });
 
+  test('every phase named by an item is allowed for its module', async () => {
+    const reg = await loadedRegistry();
+    for (const { id, cycle, items } of reg.getScenarios()) {
+      for (const item of items) {
+        const { exampleId, moduleId, phase } = parseScenarioItem(item);
+        if (!phase) continue;
+        const owner = MODULES.find((m) => m.id === (moduleId ?? EXAMPLES[exampleId]));
+        assertTrue(allowedPhasesFor(owner, cycle).includes(phase), `${id}: ${item}: phase not allowed`);
+      }
+    }
+  });
+
+  test('a test and a capability study may prove an improvement in Improve', () => {
+    for (const [id, home] of [['hypothesis-test', 'analyze'], ['process-capability', 'measure']]) {
+      assertEqual(allowedPhasesFor(MODULES.find((m) => m.id === id), 'dmaic').join(), `${home},improve`);
+    }
+  });
+
   test('every scenario cycle and startPhase is real', async () => {
     const reg = await loadedRegistry();
     for (const scenario of reg.getScenarios()) {
@@ -156,9 +175,9 @@ suite('shipped scenario catalog', () => {
   // NOTE for maintainers: this number is coupled to the literal item list of
   // scenario-pizza-full in examples/index.json. If you add/remove an item
   // there, update this expected count in the same commit.
-  test('the pizza scenario covers 21 examples', async () => {
+  test('the pizza scenario covers 27 examples', async () => {
     const reg = await loadedRegistry();
-    assertEqual(reg.getScenario('scenario-pizza-full').items.length, 21);
+    assertEqual(reg.getScenario('scenario-pizza-full').items.length, 27);
   });
 
   // NOTE for maintainers: coupled to the literal item list of

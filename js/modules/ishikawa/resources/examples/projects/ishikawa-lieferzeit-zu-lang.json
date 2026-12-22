@@ -179,8 +179,8 @@
   "facts": [
     {
       "id": 1,
-      "name": "Lieferzeit-Median 32 min",
-      "description": "Median der gemessenen Lieferzeit der letzten 4 Wochen liegt bei 32 min (Sollwert ≤ 30 min)",
+      "name": "Lieferzeit-Median 22 min",
+      "description": "Median der gemessenen Lieferzeit der letzten 4 Wochen liegt bei 22 min, aber 23 % der Lieferungen überschreiten 30 min",
       "date": "-46d",
       "owner": "M. Müller (Filialleiter)"
     },

@@ -233,6 +233,27 @@
         "regression",
         "rohdaten"
       ]
+    },
+    {
+      "id": "worksheet-pizza-pilot",
+      "type": "project",
+      "title": {
+        "de": "Pizza-Pilot und Betrieb (Datensammlung)",
+        "en": "Pizza pilot and operation (data collection)"
+      },
+      "description": {
+        "de": "Lieferzeiten vor und während des Piloten mit Routenplanung und 8-km-Liefergebiet (je 30) sowie 50 Lieferungen in zeitlicher Folge: 30 aus dem Pilot, 20 aus dem Betrieb danach.",
+        "en": "Delivery times before and during the pilot with route planning and an 8 km delivery area (30 each), plus 50 deliveries in time order: 30 from the pilot, 20 from regular operation afterwards."
+      },
+      "source": "Qprovement synthetisch, Python random, Seed=4000",
+      "license": "public-domain",
+      "file": "shared/worksheets/pizza-pilot.json",
+      "format": "json",
+      "tags": [
+        "worksheet",
+        "pizza",
+        "rohdaten"
+      ]
     }
   ]
 }

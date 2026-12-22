@@ -1,0 +1,109 @@
+{
+  "sourceWorksheetFile": "shared/worksheets/pizza-pilot.json",
+  "chart": {
+    "_schema": {
+      "version": "1.3"
+    },
+    "chartTypeId": "i-mr",
+    "subgroupSize": 1,
+    "columnRef": {
+      "instanceId": "__source__",
+      "sheetId": "sheet-pizza-betrieb",
+      "columnId": "c-lieferzeit"
+    },
+    "baselineCount": 30,
+    "stagesText": "",
+    "usl": null,
+    "lsl": null,
+    "enabledRules": [
+      1,
+      2
+    ],
+    "annotations": {
+      "40": {
+        "comment": "Straße gesperrt, die App hatte die Sperrung noch nicht. Fahrer umgeleitet, Kunde angerufen, Sperrung in der App gemeldet.",
+        "excluded": false,
+        "date": "2026-12-16",
+        "user": "M. Müller"
+      }
+    },
+    "annotationColumn": {
+      "instanceId": "__source__",
+      "sheetId": "sheet-pizza-betrieb",
+      "columnId": "c-lieferzeit"
+    },
+    "frozenLimits": null
+  },
+  "plan": {
+    "rows": [
+      {
+        "id": "row-delivery-time",
+        "characteristic": "Lieferzeit",
+        "kind": "kpov",
+        "specialChar": "SC",
+        "lsl": null,
+        "target": 20,
+        "usl": 30,
+        "method": "Zeitstempel Bestellung und Übergabe in der Fahrer-App",
+        "sampleSize": "1",
+        "frequency": "jede Lieferung",
+        "measuredBy": "Fahrer",
+        "chartedBy": "Filialleiter",
+        "decisionRule": "Nelson-Regeln 1 und 2 auf der I-MR-Karte",
+        "steps": [
+          {
+            "id": "step-customer",
+            "text": "Kunden anrufen und neue Ankunftszeit nennen",
+            "responsible": "Fahrer"
+          },
+          {
+            "id": "step-cause",
+            "text": "Ursache klären: Route, Verkehr, Ofen, Adresse",
+            "responsible": "Filialleiter"
+          },
+          {
+            "id": "step-area",
+            "text": "Bei Stau oder Sperrung Liefergebiet vorübergehend verkleinern",
+            "responsible": "Filialleiter"
+          },
+          {
+            "id": "step-ack",
+            "text": "Signal in der Karte mit Ursache und Maßnahme quittieren",
+            "responsible": "Filialleiter"
+          }
+        ],
+        "chartInstanceId": "__chart__",
+        "fmea": null
+      },
+      {
+        "id": "row-temperature",
+        "characteristic": "Pizza-Temperatur bei Übergabe",
+        "kind": "kpov",
+        "specialChar": "",
+        "lsl": 50,
+        "target": null,
+        "usl": null,
+        "method": "Infrarot-Thermometer",
+        "sampleSize": "3",
+        "frequency": "einmal je Schicht",
+        "measuredBy": "Fahrer",
+        "chartedBy": "Filialleiter",
+        "decisionRule": "Einzelwert unter 50 °C: Thermo-Box prüfen",
+        "steps": [
+          {
+            "id": "step-box",
+            "text": "Thermo-Box und Dichtung prüfen, defekte Box aussortieren",
+            "responsible": "Fahrer"
+          },
+          {
+            "id": "step-wait",
+            "text": "Wartezeit zwischen Backen und Abfahrt prüfen",
+            "responsible": "Filialleiter"
+          }
+        ],
+        "chartInstanceId": null,
+        "fmea": null
+      }
+    ]
+  }
+}

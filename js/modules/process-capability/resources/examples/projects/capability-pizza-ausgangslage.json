@@ -1,0 +1,24 @@
+{
+  "_schema": {
+    "version": "1.0"
+  },
+  "params": {
+    "name": "Lieferzeit, Ausgangslage",
+    "unit": "min",
+    "lsl": null,
+    "target": null,
+    "usl": 30,
+    "confidence": 95,
+    "subgroupMode": "size",
+    "subgroupSize": 1,
+    "withinMethod": "",
+    "unbiased": true,
+    "mrSpan": 2
+  },
+  "columnRef": {
+    "instanceId": "__source__",
+    "sheetId": "sheet-pizza",
+    "columnId": "c-lieferzeit"
+  },
+  "sourceWorksheetFile": "shared/worksheets/pizza-delivery.json"
+}

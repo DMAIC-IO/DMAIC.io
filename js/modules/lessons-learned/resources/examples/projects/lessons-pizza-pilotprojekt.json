@@ -2,14 +2,14 @@
   "lessons": [
     {
       "id": "l1",
-      "title": "Vorab-Routenplanung spart im Pilot 5 min pro Bestellung",
+      "title": "Routenplanung und 8-km-Liefergebiet sparen im Pilot 5 min pro Bestellung",
       "category": "success",
       "phase": "improve",
       "impact": "high",
       "owner": "L. Becker",
-      "description": "Im Pilot wurden Routen vor Übergabe an den Fahrer in der App vorgeplant. Die durchschnittliche Lieferzeit sank von 42 auf 37 min.",
-      "rootCause": "Routen wurden bisher erst nach Übergabe spontan vom Fahrer entschieden.",
-      "recommendation": "Vorab-Routenplanung in den Standard-Prozess aufnehmen, App-Lizenzen für alle Schichten beschaffen.",
+      "description": "Im Pilot wurden Routen vor Übergabe an den Fahrer in der App vorgeplant und nur Adressen bis 8 km beliefert. Die durchschnittliche Lieferzeit sank von 25 auf 20 min, keine Lieferung dauerte über 30 min. Beide Maßnahmen wirken zusammen: Alle verspäteten Touren der Ausgangslage lagen über 8 km.",
+      "rootCause": "Routen wurden bisher erst nach Übergabe spontan vom Fahrer entschieden; weite Touren wurden ohne Grenze angenommen.",
+      "recommendation": "Vorab-Routenplanung und Liefergebiet in den Standard-Prozess aufnehmen, App-Lizenzen für alle Schichten beschaffen.",
       "actions": [
         {
           "id": "a1",

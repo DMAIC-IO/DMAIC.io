@@ -31,7 +31,7 @@ const OLD_CAUSES = [
 
 /** Faktenzeilen der bisherigen CSV ohne Datum (das Beispiel rechnet es relativ zu heute). */
 const OLD_FACTS = [
-  [1, 'Lieferzeit-Median 32 min', 'Median der gemessenen Lieferzeit der letzten 4 Wochen liegt bei 32 min (Sollwert ≤ 30 min)', 'M. Müller (Filialleiter)'],
+  [1, 'Lieferzeit-Median 22 min', 'Median der gemessenen Lieferzeit der letzten 4 Wochen liegt bei 22 min, aber 23 % der Lieferungen überschreiten 30 min', 'M. Müller (Filialleiter)'],
   [2, '44 % > 30 min in Rush Hour', 'Zwischen 17:00 und 20:00 Uhr überschreiten 44 % aller Lieferungen die 30-Minuten-Grenze', 'M. Müller (Filialleiter)'],
   [3, '11 Reklamationen „Pizza kalt“ / Monat', 'Im März 2026 wurden 11 Reklamationen wegen kalter Pizza erfasst, gegenüber 4 im Vorjahresmonat', 'M. Müller (Filialleiter)'],
   [4, 'Bestell-Peak 18:30–19:15', 'Höchste Bestelldichte mit > 9 Pizzen / 15 min — Ofen läuft an der Kapazitätsgrenze', 'G. Rossi (Pizzabäcker)'],

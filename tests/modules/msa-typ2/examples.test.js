@@ -1,7 +1,7 @@
 /**
  * D.Mike — MSA Typ 2: Beispiele der Modulablage.
  *
- * Die drei Beispiele liegen unter `resources/examples/`; ihre Projektdateien
+ * Die vier Beispiele liegen unter `resources/examples/`; ihre Projektdateien
  * behalten die flache Altform. `fromExample` übersetzt sie in die Form des
  * Models; die Rechnung liefert je Beispiel Art und %GRR, auf die der
  * Katalogtext verweist.
@@ -12,7 +12,7 @@ import { buildDataArrays, computeAnalysis } from '../../../js/modules/msa-typ2/d
 import { fromExample } from '../../../js/modules/msa-typ2/io/example.js';
 
 const BASE = '../../../js/modules/msa-typ2/resources/examples/';
-const IDS = ['msa-typ2-akzeptabel', 'msa-typ2-problematisch', 'msa-typ3-akzeptabel'];
+const IDS = ['msa-typ2-akzeptabel', 'msa-typ2-problematisch', 'msa-typ3-akzeptabel', 'msa-typ2-pizza-zeiterfassung'];
 
 async function fetchJson(relPath) {
   const res = await fetch(new URL(relPath, import.meta.url), { cache: 'no-cache' });
@@ -39,7 +39,7 @@ async function load(name) {
 }
 
 suite('msa-typ2 Beispiele: Ablage und Katalog', () => {
-  test('die drei Beispiele stehen in der Modulablage, nicht im Gesamtkatalog', async () => {
+  test('die vier Beispiele stehen in der Modulablage, nicht im Gesamtkatalog', async () => {
     const own = await fetchJson(`${BASE}examples.json`);
     assertDeepEqual(own.examples.map(e => e.id), IDS);
     own.examples.forEach((e) => {
@@ -63,6 +63,13 @@ suite('msa-typ2 Beispiele: Rechnung', () => {
     assertEqual(model.usl, 14);
     assertEqual(run.mode, 'typ2');
     assertTrue(Math.abs(run.varComp.grr.pctStudyVar - 5.410077863184201) < 1e-9, String(run.varComp.grr.pctStudyVar));
+  });
+  test('msa-typ2-pizza-zeiterfassung: Typ 2, %GRR unter 10 %', async () => {
+    const { model, run } = await load('msa-typ2-pizza-zeiterfassung');
+    assertEqual(model.lsl, null);
+    assertEqual(model.usl, null);
+    assertEqual(run.mode, 'typ2');
+    assertTrue(run.varComp.grr.pctStudyVar < 10, String(run.varComp.grr.pctStudyVar));
   });
   test('msa-typ2-problematisch: Typ 2, %GRR ≈ 79 %', async () => {
     const { run } = await load('msa-typ2-problematisch');

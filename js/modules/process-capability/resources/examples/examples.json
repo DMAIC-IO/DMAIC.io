@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../../schemas/module-examples.schema.json",
+  "examples": [
+    {
+      "id": "capability-pizza-ausgangslage",
+      "type": "project",
+      "title": {
+        "de": "Pizza-Lieferzeit: Ausgangslage gegen 30 min",
+        "en": "Pizza delivery time: baseline against 30 min"
+      },
+      "description": {
+        "de": "30 Lieferungen gegen die Obergrenze 30 min. Der Mittelwert von 24,6 min sieht gut aus, aber 7 von 30 Lieferungen dauern länger (Ppk ≈ 0,21): Die Streuung ist das Problem.",
+        "en": "30 deliveries against the upper limit of 30 min. The mean of 24.6 min looks fine, but 7 of 30 deliveries take longer (Ppk ≈ 0.21): the spread is the problem."
+      },
+      "source": "Qprovement Lehrcase",
+      "license": "public-domain",
+      "file": "projects/capability-pizza-ausgangslage.json",
+      "format": "json",
+      "tags": [
+        "pizza-lehrcase",
+        "one-sided"
+      ]
+    },
+    {
+      "id": "capability-pizza-pilot",
+      "type": "project",
+      "title": {
+        "de": "Pizza-Lieferzeit: Pilot gegen 30 min",
+        "en": "Pizza delivery time: pilot against 30 min"
+      },
+      "description": {
+        "de": "30 Lieferungen aus dem Pilot gegen die Obergrenze 30 min: Mittelwert 19,7 min, keine Lieferung über 30 min, Ppk steigt von 0,21 auf 0,77. Das Ziel „95 % unter 30 min“ ist erreicht, ein Ppk von 1,33 noch nicht.",
+        "en": "30 deliveries from the pilot against the upper limit of 30 min: mean 19.7 min, no delivery above 30 min, Ppk rises from 0.21 to 0.77. The goal “95 % below 30 min” is met, a Ppk of 1.33 is not yet."
+      },
+      "source": "Qprovement synthetisch, Python random, Seed=4000",
+      "license": "public-domain",
+      "file": "projects/capability-pizza-pilot.json",
+      "format": "json",
+      "tags": [
+        "pizza-lehrcase",
+        "one-sided"
+      ]
+    }
+  ]
+}
