@@ -113,6 +113,28 @@
         "doe-training",
         "sequential-blocks"
       ]
+    },
+    {
+      "id": "doe-split-plot-bread",
+      "type": "project",
+      "title": {
+        "de": "Split-Plot: Brot backen, Ofentemperatur schwer änderbar",
+        "en": "Split-plot: baking bread, oven temperature hard to change"
+      },
+      "description": {
+        "de": "Voll-faktorieller Plan mit drei Faktoren und 3 Replikaten (24 Läufe). Der Ofen wird je Whole Plot nur einmal eingestellt, Backzeit und Gärzeit wechseln darin zufällig: 6 Whole Plots zu 4 Läufen. Die Regression testet die Ofentemperatur gegen den Whole-Plot-Fehler.",
+        "en": "Full factorial with three factors and 3 replicates (24 runs). The oven is set once per whole plot, baking time and proofing time change at random within it: 6 whole plots of 4 runs. The Regression tests the oven temperature against the whole plot error."
+      },
+      "source": "Qprovement Lehrkonfiguration",
+      "license": "public-domain",
+      "file": "projects/doe-split-plot-bread.json",
+      "format": "json",
+      "tags": [
+        "doe",
+        "split-plot",
+        "hard-to-change",
+        "full-factorial"
+      ]
     }
   ]
 }

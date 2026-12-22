@@ -1,0 +1,71 @@
+{
+  "_schema": {
+    "name": "doe-planner",
+    "version": "1.0"
+  },
+  "doeName": "Brot backen — Split-Plot",
+  "designType": "full",
+  "factors": [
+    {
+      "id": 1,
+      "name": "Ofentemperatur",
+      "unit": "°C",
+      "kind": "continuous",
+      "levels": [
+        "200",
+        "240"
+      ],
+      "hardToChange": true
+    },
+    {
+      "id": 2,
+      "name": "Backzeit",
+      "unit": "min",
+      "kind": "continuous",
+      "levels": [
+        "35",
+        "45"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Gärzeit",
+      "unit": "min",
+      "kind": "continuous",
+      "levels": [
+        "60",
+        "90"
+      ]
+    }
+  ],
+  "responses": [
+    {
+      "name": "Volumen",
+      "unit": "ml"
+    }
+  ],
+  "options": {
+    "randomize": true,
+    "centerPoints": false,
+    "replicates": 3,
+    "alphaType": "rotatable",
+    "ccdCenterPoints": 3,
+    "bbCenterPoints": 3,
+    "taguchiArray": "",
+    "optimalRuns": 0,
+    "optimalActiveTerms": null,
+    "forbiddenVertices": []
+  },
+  "seed": 0,
+  "selectedRes": null,
+  "selectedPBIdx": null,
+  "design": null,
+  "previewEdits": null,
+  "worksheetRef": null,
+  "sourceWorksheet": null,
+  "projectMode": false,
+  "projectName": "",
+  "projectPhases": [],
+  "analysisResponseIdx": 0,
+  "activePhaseIdx": -1
+}
