@@ -24,7 +24,7 @@
     "formulas": [
       {
         "label": "Outer enumeration",
-        "latex": "\\mathcal{C} = \\bigtimes_{j \\in \\text{cat}} L_j,\\ \\ |\\mathcal{C}| = \\prod_{j \\in \\text{cat}} |L_j|",
+        "latex": "\\mathcal{C} = \\mathop{\\Large\\times}\\limits_{j \\in \\text{cat}} L_j,\\ \\ |\\mathcal{C}| = \\prod_{j \\in \\text{cat}} |L_j|",
         "description": {
           "de": "Kartesisches Produkt aller kategorialen Stufenmengen — über alle erschöpfend",
           "en": "Cartesian product of all categorical level sets — exhaustive"

@@ -32,7 +32,7 @@
       },
       {
         "label": "Cartesian construction",
-        "latex": "\\mathcal{D} = \\{ [r_{\\text{cont}};\\, c]\\ :\\ r_{\\text{cont}} \\in \\text{CCD}(k_{\\text{cont}}),\\ c \\in \\bigtimes_j L_j \\}",
+        "latex": "\\mathcal{D} = \\{ [r_{\\text{cont}};\\, c]\\ :\\ r_{\\text{cont}} \\in \\text{CCD}(k_{\\text{cont}}),\\ c \\in \\mathop{\\Large\\times}\\limits_j L_j \\}",
         "description": {
           "de": "Designmatrix als Vereinigung aller (r_cont, c)-Paare",
           "en": "Design matrix as union of all (r_cont, c) pairs"
