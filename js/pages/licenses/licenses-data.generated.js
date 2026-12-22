@@ -20,7 +20,7 @@ export const LICENSES = [
   },
   {
     "name": "papaparse",
-    "version": "5.5.4",
+    "version": "5.7.2",
     "license": "MIT",
     "url": "https://www.papaparse.com/"
   },
