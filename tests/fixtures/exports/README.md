@@ -149,18 +149,24 @@ v1.8-Fixture.
 
 Jeder MINOR/MAJOR-Bump muss:
 
-1. Mindestens eine neue Fixture für die alte Version hier ablegen (am besten
-   einen echten Export aus dem App-State, der typische Module abdeckt).
+1. Mindestens eine neue Fixture für die neue Version hier ablegen (am besten
+   einen echten Export aus dem App-State, der typische Module abdeckt), mit
+   auf die neue Version gesetzten Versionsfeldern. Der Test „current VERSION
+   fixture exists“ verlangt sie.
 2. Den Eintrag in `tests/core/migrations.test.js` → `KNOWN_FIXTURES` ergänzen.
 3. Den passenden Migrationsschritt in `js/core/migrations.js` schreiben.
-4. Nach dem Tag `node tools/golden-exports/generate.mjs --distinct tests/fixtures/exports`
+4. Auch bei einem PATCH: Nach dem Tag (ein lokaler, noch nicht gepushter
+   genügt) `node tools/golden-exports/generate.mjs --distinct tests/fixtures/exports`
    laufen lassen. Hat sich die gespeicherte Form geändert (ein Modul hebt
    `_schema.version`, ein Feld kommt hinzu, der Umschlag ändert sich), entsteht
    eine neue `v…_schema_project.json`; sie in `KNOWN_FIXTURES` und
    `SCHEMA_GOLDENS` (`tests/core/golden-schema-exports.test.js`) eintragen.
-   Vorhandene Dateien lässt der Lauf unverändert. Der Test „carries every module's
-   current schema version“ schlägt fehl, solange die neueste Datei nicht die
-   aktuelle Form trägt.
+   Vorhandene Dateien lässt der Lauf unverändert. Die neue Datei gehört in den
+   getaggten Commit: vor dem Push den Release-Commit ergänzen und den Tag neu
+   setzen. Bis dahin darf die neueste Datei hinter einem Versionssprung
+   zurückliegen; der Test „is not newer than any module's schema and covers
+   every module“ schlägt nur fehl, wenn sie neuer als der Code ist oder ein
+   Modul fehlt.
 
 Die Tests in `migrations.test.js` laden alle Fixtures via `fetch()` und prüfen,
 dass sie sauber bis zur aktuellen Version migrieren. Schlägt der Test fehl,
