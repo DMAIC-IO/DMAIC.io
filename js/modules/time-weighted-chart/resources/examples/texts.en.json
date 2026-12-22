@@ -1,0 +1,7 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Werte mit Drift": "Values with drift",
+    "Wert": "Value"
+  }
+}

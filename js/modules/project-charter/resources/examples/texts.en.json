@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Lieferzeit für 95 % der Bestellungen unter 30 min senken": "Reduce delivery time to under 30 min for 95 % of orders",
+    "Lieferzeit (min, 95-%-Quantil)": "Delivery time (min, 95 % quantile)",
+    "Pizza-Temperatur bei Übergabe mindestens 50 °C": "Pizza temperature at handover at least 50 °C",
+    "Pizza-Temperatur (°C)": "Pizza temperature (°C)",
+    "Reklamationsquote auf < 5 % senken": "Reduce complaint rate to < 5 %",
+    "Reklamationsquote (%)": "Complaint rate (%)",
+    "Geschäftsführung": "Management",
+    "Eigentümerin S. Conti": "Owner S. Conti",
+    "Projektleitung": "Project management",
+    "Filialleiter": "Store manager",
+    "Küche": "Kitchen",
+    "Pizzabäcker, 3 MA": "Pizza bakers, 3 employees",
+    "Logistik": "Logistics",
+    "Fahrer, 4 MA": "Drivers, 4 employees",
+    "Bestellannahme": "Order taking",
+    "Front Desk, 2 MA": "Front desk, 2 employees",
+    "Geschäftsführung S. Conti": "Management S. Conti",
+    "Ein einzelner bedruckter Papier-Hubschrauber-Flyer vom Qprovement-Messestand soll die Flugzeit maximieren — der Empfänger hat dabei nur **einen** Prototypen zur Verfügung, jede Designentscheidung muss also mit einem einzigen physischen Hubschrauber getroffen werden.\n\n**Projekt:** Papier-Hubschrauber vom Messestand — Flugzeit-Maximierung mit einem Prototypen.\n\n**IN-Scope:** Rotorlänge (kürzbar per Schere, 8 → 6 → 4 cm), Anzahl Büroklammern (0 / 1 / 2, reversibel verstellbar).\n\n**OUT-Scope:** Rotorbreite (nur monoton kürzbar, würde bei nachträglichem Schnitt das Rotorlängen-Design zerstören — Follow-up mit zweitem Flyer), Wurftechnik (mit nur einem Prototypen nicht standardisierbar), Papierart (fix vorgedruckt), Fallhöhe (fix bei 2,00 m).\n\n**Ziel-Y:** mittlere Flugzeit ≥ 3,0 s bei Streuung σ ≤ 0,15 s.\n\n**Team:** Sponsor Qprovement-Marketing, Belt Flyer-Empfänger, SME Papercraft-Enthusiast.\n\n**Meilensteine:** Define (Woche 1) → Measure (Woche 1–2) → Analyze (Woche 2) → Improve (Woche 3) → Control (Woche 3–4).": "A single printed paper helicopter flyer from the Qprovement trade fair booth should maximize flight time — the recipient has only **one** prototype available, so every design decision has to be made with a single physical helicopter.\n\n**Project:** Paper helicopter from the trade fair booth — maximizing flight time with one prototype.\n\n**IN scope:** Rotor length (can be shortened with scissors, 8 → 6 → 4 cm), number of paper clips (0 / 1 / 2, reversibly adjustable).\n\n**OUT of scope:** Rotor width (can only be cut shorter, a later cut would destroy the rotor length design — follow-up with a second flyer), drop technique (cannot be standardized with only one prototype), paper type (fixed, preprinted), drop height (fixed at 2.00 m).\n\n**Target Y:** mean flight time ≥ 3.0 s with variation σ ≤ 0.15 s.\n\n**Team:** Sponsor Qprovement Marketing, Belt flyer recipient, SME papercraft enthusiast.\n\n**Milestones:** Define (week 1) → Measure (week 1–2) → Analyze (week 2) → Improve (week 3) → Control (week 3–4).",
+    "Mittlere Flugzeit auf ≥ 3,0 s steigern": "Increase mean flight time to ≥ 3.0 s",
+    "Flugzeit (s, Mittelwert über 5 Läufe)": "Flight time (s, mean of 5 runs)",
+    "Streuung der Flugzeit auf σ ≤ 0,15 s senken": "Reduce variation of the flight time to σ ≤ 0.15 s",
+    "Flugzeit-Streuung σ (s)": "Flight time variation σ (s)",
+    "Qprovement-Marketing": "Qprovement Marketing",
+    "Flyer-Empfänger": "Flyer recipient",
+    "Belt / Projektleitung": "Belt / project management",
+    "Papercraft-Enthusiast": "Papercraft enthusiast",
+    "SME / Fachexperte": "SME / subject matter expert",
+    "Lieferzeiten der Bella Margherita liegen seit Q3 im Schnitt bei 25 min, aber fast jede vierte Lieferung dauert länger als die zugesagten 30 min, einzelne über 40 min. Reklamationsquote wegen kalter Pizza ist von 4 % auf 11 % gestiegen. Im Mittagsgeschäft und in den Abendspitzen häufen sich die Verspätungen.": "Delivery times at Bella Margherita have averaged 25 min since Q3, but almost one delivery in four takes longer than the promised 30 min, some more than 40 min. The complaint rate for cold pizza has risen from 4 % to 11 %. Delays are most frequent at lunchtime and during the evening peaks."
+  },
+  "same": [
+    "Black Belt L. Becker",
+    "M. Müller",
+    "Sponsor"
+  ]
+}

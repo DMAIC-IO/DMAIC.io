@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Ausschuss nach Defektart": "Scrap by defect type",
+    "Reklamationsgründe Q1": "Complaint reasons Q1",
+    "Reklamationen": "Complaints",
+    "Defektart": "Defect type",
+    "Kratzer": "Scratches",
+    "Maßabweichung": "Dimensional deviation",
+    "Risse": "Cracks",
+    "Verfärbung": "Discoloration",
+    "Verschmutzung": "Contamination",
+    "Sonstige": "Other",
+    "Anzahl": "Count",
+    "Reklamationen Q1": "Complaints Q1",
+    "Reklamationsgrund": "Complaint reason",
+    "Verspätete Lieferung": "Late delivery",
+    "Transportschaden": "Transport damage",
+    "Falschlieferung": "Wrong delivery",
+    "Beschädigte Verpackung": "Damaged packaging",
+    "Fehlende Bedienungsanleitung": "Missing user manual"
+  }
+}

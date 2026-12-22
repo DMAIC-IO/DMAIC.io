@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Lieferzeit — Modell": "Delivery time — model",
+    "Lieferzeit": "Delivery time",
+    "Entfernung": "Distance",
+    "Verkehr": "Traffic"
+  },
+  "same": [
+    "Intercept"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Bandförderer für lose Schüttgut": "Belt conveyor for loose bulk material",
+    "Transportiert Schüttgut zuverlässig von A nach B": "Reliably transports bulk material from A to B",
+    "Partikel verklemmen am Übergabe-Trichter und blockieren den Förderer": "Particles jam at the transfer hopper and block the conveyor",
+    "Der Bandförderer verhindert das Verklemmen am Übergabe-Trichter von selbst — kein Eingriff, keine Reinigungsstation nötig.": "The belt conveyor itself prevents jamming at the transfer hopper — no intervention, no cleaning station needed.",
+    "Das Material verklemmt nicht. (Idealerweise existiert das Problem gar nicht — z.B. weil die Korngrößenverteilung am Eingang bereits passend ist.)": "The material does not jam. (Ideally, the problem does not exist at all — e.g. because the particle size distribution at the inlet is already suitable.)",
+    "Die Schwerkraft selbst löst die Verklemmung auf — etwa durch geschickte Übergangsgeometrie, die Klemm-Brücken einfach zerfallen lässt.": "Gravity itself clears the jam — for example through clever transition geometry that simply lets jamming bridges collapse.",
+    "• Übergangswinkel < Schüttwinkel → Materialbrücken bilden sich\n• Korngrößenverteilung zu breit → Verkeilung\n• Keine Vibration / Rüttler im Übergangsbereich\n• Operator hat keine Frühwarnung — erkennt Stau erst beim Stillstand": "• Transition angle < angle of repose → material bridges form\n• Particle size distribution too wide → wedging\n• No vibration / vibrator in the transition area\n• Operator has no early warning — notices the jam only at standstill"
+  }
+}

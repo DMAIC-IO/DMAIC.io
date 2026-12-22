@@ -1,0 +1,16 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Defekte je Einheit": "Defects per unit",
+    "Einheit": "Unit",
+    "Defekte": "Defects",
+    "Fehlerhafte je Los": "Defectives per lot",
+    "Los": "Lot",
+    "Fehlerhafte": "Defectives",
+    "Defekt-Lose": "Defect lots",
+    "Stichprobe": "Sample",
+    "Fehler je Stichprobe": "Nonconformities per sample",
+    "Einheiten": "Units",
+    "Fehler": "Nonconformities"
+  }
+}

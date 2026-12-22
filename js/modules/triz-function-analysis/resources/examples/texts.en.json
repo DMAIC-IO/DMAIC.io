@@ -1,0 +1,29 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Belag": "Plaque",
+    "Bakterieller Zahnbelag": "Bacterial dental plaque",
+    "Borsten": "Bristles",
+    "Bürstenkopf": "Brush head",
+    "Griff": "Handle",
+    "Zahnfleisch": "Gums",
+    "Zahnpasta": "Toothpaste",
+    "entfernen": "remove",
+    "auf der Zahnoberfläche": "on the tooth surface",
+    "Zwischenräume werden kaum erreicht": "Gaps between teeth are hardly reached",
+    "löst": "loosens",
+    "hält": "holds",
+    "führt": "guides",
+    "drückt": "presses",
+    "Andruckkraft": "Contact force",
+    "Zu hoher Andruck – Ursache der Zahnfleischverletzung": "Contact pressure too high – cause of the gum injury",
+    "verletzen": "injure",
+    "Bei zu hohem Druck": "If pressure is too high",
+    "halten": "hold",
+    "reizt": "irritates",
+    "Entzündung am Zahnfleischrand": "Inflammation at the gum line"
+  },
+  "same": [
+    "Hand"
+  ]
+}

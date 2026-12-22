@@ -1505,7 +1505,9 @@ export function createModule(base) {
         ? await import('./examples-registry.js') : null;
       if (hasFromExample) {
         try {
-          exampleData = fromExample(payload.data, payload.meta ?? {}, { csvToWorksheet: registry.csvPayloadToWorksheetState, lang: this._context.i18n.getLanguage(), context: activeContext(this._context?.stateManager) });
+          const lang = this._context.i18n.getLanguage();
+          const csvToWorksheet = (/** @type {any} */ data, /** @type {any} */ meta) => registry.csvPayloadToWorksheetState(data, meta, lang);
+          exampleData = fromExample(payload.data, payload.meta ?? {}, { csvToWorksheet, lang, context: activeContext(this._context?.stateManager) });
         } catch (err) {
           console.warn(`[createModule] ${id}: fromExample failed`, err);
           this._context?.notify?.(this._context.i18n.t('moduleHelp.exampleLoadError'), 'error');

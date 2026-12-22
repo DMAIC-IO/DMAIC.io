@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Länge des Tragflügels": "Length of the wing",
+    "lang — für hohen Auftrieb beim Start und im Langsamflug": "long — for high lift during takeoff and slow flight",
+    "kurz — für niedrigen Luftwiderstand im Reiseflug": "short — for low drag in cruise flight",
+    "Klassisches Lehrbeispiel. Aus der Widerspruchsmatrix kommt hier kein eindeutiger Vorschlag, weil sich derselbe Parameter widerspricht — Fall für den physikalischen Widerspruch.": "Classic textbook example. The contradiction matrix gives no clear suggestion here because the same parameter contradicts itself — a case for the physical contradiction.",
+    "Variable Geometrie: Flügel zum Start ausgefahren, im Reiseflug eingefahren (Schwenkflügel — F-14, B-1).": "Variable geometry: wing extended for takeoff, retracted in cruise flight (swing wing — F-14, B-1).",
+    "Flügelinnenbereich lang (Auftrieb), Flügelspitzen pfeilförmig kurz (Widerstand) — Pfeilflügel, Winglets.": "Inner wing area long (lift), wing tips swept and short (drag) — swept wing, winglets.",
+    "Klappen/Slats: nur bei niedriger Geschwindigkeit ausgefahren (geschwindigkeitsabhängig).": "Flaps/slats: extended only at low speed (speed-dependent).",
+    "Hauptflügel klein, separates Auftriebshilfssystem (Hochauftriebsklappen, Vorflügel) als eigenes Subsystem.": "Main wing small, separate lift augmentation system (high-lift flaps, slats) as its own subsystem.",
+    "Schwenkflügel-Mechanik: Aktor stellt die effektive Spannweite je Flugphase ein. Zusätzlich Hochauftriebsklappen (Bedingungs-Separation) für die Übergänge.": "Swing-wing mechanism: actuator adjusts the effective wingspan for each flight phase. In addition, high-lift flaps (separation by condition) for the transitions."
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Bandförderer für lose Schüttgut": "Belt conveyor for loose bulk material",
+    "Förderband (Gummi), Antriebsrolle, Lagerschilde, Aufnahmetrichter.": "Conveyor belt (rubber), drive roller, bearing shields, receiving hopper.",
+    "Schüttgut selbst, Staub als Nebenprodukt, Schmierfett der Lager.": "Bulk material itself, dust as a by-product, bearing grease.",
+    "Hallenboden, Hallenluft mit Feuchte und Staub, Sammelbehälter.": "Hall floor, hall air with moisture and dust, collection container.",
+    "Reibung Band/Rolle, Antriebsdrehmoment.": "Friction belt/roller, drive torque.",
+    "Schwerkraft auf das Schüttgut, Eigengewicht der Brücken, Vibration der Rollen.": "Gravity on the bulk material, dead weight of the bridges, vibration of the rollers.",
+    "Hallentemperatur (saisonale Schwankung), elektromagnetisches Feld der Antriebe.": "Hall temperature (seasonal fluctuation), electromagnetic field of the drives.",
+    "Bandquerschnitt — Material liegt nur in der Mitte.": "Belt cross-section — material lies only in the middle.",
+    "Hohlraum unter dem Band, Übergangstrichter (Hauptklemmstelle).": "Cavity under the belt, transition hopper (main jamming point).",
+    "Freier Raum oberhalb des Förderers, Wand des Übergangsbereichs.": "Free space above the conveyor, wall of the transition area.",
+    "Stillstandszeit zwischen Förder-Chargen ~ 30 s.": "Downtime between conveying batches ~ 30 s.",
+    "Vorlaufzeit beim Anfahren — Material liegt zunächst still.": "Lead time at startup — material initially lies still.",
+    "Schichtwechsel — keine Förderlast für ~ 10 min.": "Shift change — no conveying load for ~ 10 min.",
+    "Motorstrom (steigt bei Verstopfung), Lagertemperatur.": "Motor current (rises when clogged), bearing temperature.",
+    "Geräusch des Förderbands ändert sich vor Stau (Operator hört es).": "Sound of the conveyor belt changes before a jam (operator hears it).",
+    "Kein Schüttgut-Füllstandsensor im Übergabe-Trichter.": "No bulk material level sensor in the transfer hopper.",
+    "Antrieb dreht Rollen — könnte zusätzlich Vibration erzeugen.": "Drive turns rollers — could additionally generate vibration.",
+    "Kinetische Energie des fließenden Materials — könnte Brückenbildung selbst stören.": "Kinetic energy of the flowing material — could itself disrupt bridge formation.",
+    "Bestehender Druckluftring zur Reinigung — könnte als Klopfer dienen.": "Existing compressed air ring for cleaning — could serve as a knocker."
+  }
+}

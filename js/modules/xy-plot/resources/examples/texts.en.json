@@ -1,0 +1,34 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Euro je Monat": "Euros per month",
+    "Gewinn": "Profit",
+    "Verlust": "Loss",
+    "Break-even: 550 Stück": "Break-even: 550 units",
+    "Break-even – Umsatz und Kosten": "Break-even – revenue and costs",
+    "Absatz_Stück": "Sales_units",
+    "Umsatz_€": "Revenue_€",
+    "Kosten_€": "Costs_€",
+    "Hubschrauber – Mittelwerte je Einstellung": "Helicopter – means by setting",
+    "Rotorlänge_cm": "Rotor_length_cm",
+    "Klammern": "Clips",
+    "Flugzeit_Mittelwert_s": "Flight_time_mean_s",
+    "MW": "Mean",
+    "Flugzeit_StdAbw_s": "Flight_time_SD_s",
+    "Fertigungslinien": "Production lines",
+    "Linie": "Line",
+    "Defektrate": "Defect rate",
+    "Kosten pro Defekt": "Cost per defect",
+    "Defekte pro Monat": "Defects per month",
+    "Projektportfolio": "Project portfolio",
+    "Projekt": "Project",
+    "Aufwand": "Effort",
+    "Jahresnutzen": "Annual benefit",
+    "Risiko": "Risk",
+    "Bereich": "Area",
+    "Qualität": "Quality"
+  },
+  "same": [
+    "Produktion"
+  ]
+}

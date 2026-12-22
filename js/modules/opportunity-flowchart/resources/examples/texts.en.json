@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Kundenanfrage aufnehmen": "Take customer inquiry",
+    "Vertrieb erfasst Bedarf, Menge und Wunschtermin direkt im Kundengespräch.": "Sales records need, quantity and requested date directly in the customer meeting.",
+    "Fehlende Angaben nachfordern": "Request missing information",
+    "Unvollständige Anfragen gehen zurück an den Kunden — Wartezeit ohne Wertzuwachs.": "Incomplete inquiries go back to the customer — waiting time without added value.",
+    "Angebot kalkulieren": "Calculate quotation",
+    "Preis, Liefertermin und Konditionen werden ermittelt.": "Price, delivery date and terms are determined.",
+    "Kalkulation nach Rückfrage korrigieren": "Correct calculation after query",
+    "Die Vertriebsleitung beanstandet die Marge, die Kalkulation wird überarbeitet.": "Sales management objects to the margin, the calculation is revised.",
+    "Angebot versenden": "Send quotation",
+    "Das freigegebene Angebot geht an den Kunden.": "The approved quotation goes to the customer."
+  }
+}

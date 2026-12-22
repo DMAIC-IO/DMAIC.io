@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Kundenbefragung Software-Support": "Customer survey software support",
+    "Wir möchten unseren Support verbessern. Die Befragung dauert etwa fünf Minuten.": "We would like to improve our support. The survey takes about five minutes.",
+    "Qualitätsmanagement, qm@example.com": "Quality management, qm@example.com",
+    "Ihr Unternehmen": "Your company",
+    "Zu welcher Kundengruppe gehört Ihr Unternehmen?": "Which customer group does your company belong to?",
+    "Handel": "Retail",
+    "Industrie": "Industry",
+    "Industrie: Schnittstellen": "Industry: interfaces",
+    "Nur für Industriekunden.": "For industrial customers only.",
+    "Welches ERP-System setzen Sie ein?": "Which ERP system do you use?",
+    "Unser Support": "Our support",
+    "Wie zufrieden sind Sie mit unserem Support?": "How satisfied are you with our support?",
+    "1 = sehr unzufrieden, 5 = sehr zufrieden": "1 = very dissatisfied, 5 = very satisfied",
+    "Reaktionszeit des Supports": "Response time of the support team",
+    "Fachliche Kompetenz": "Technical competence",
+    "Dokumentation": "Documentation",
+    "Wie fänden Sie diese Funktionen?": "How would you feel about these features?",
+    "Live-Chat im Support": "Live chat in support",
+    "Statusanzeige für Tickets": "Status display for tickets",
+    "Hotline rund um die Uhr": "24-hour hotline",
+    "Was sollten wir als Erstes verbessern?": "What should we improve first?",
+    "Schnellere Rückmeldung auf Tickets": "Faster feedback on tickets",
+    "Bessere Doku zur REST-Schnittstelle": "Better documentation for the REST interface",
+    "Statusmeldungen per E-Mail": "Status updates by e-mail",
+    "Ansprechpartner, der unsere Anlagen kennt": "A contact person who knows our equipment"
+  },
+  "same": [
+    "SAP",
+    "Microsoft Dynamics",
+    "Anna Berger",
+    "Berger Handels GmbH",
+    "Jonas Keller",
+    "Keller Maschinenbau AG",
+    "Petra Lang",
+    "Lang Textil KG",
+    "Sage"
+  ]
+}

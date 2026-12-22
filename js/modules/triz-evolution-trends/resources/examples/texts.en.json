@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Pkw-Beleuchtung (Hauptscheinwerfer)": "Car lighting (main headlights)",
+    "Heute: LED-Matrix (Poly). Nächste Stufe: integriertes Beleuchtungssystem mit Front-/Seitenlicht-Kopplung über eine gemeinsame Sensorik.": "Today: LED matrix (poly). Next stage: integrated lighting system with front/side light coupling via shared sensors.",
+    "Heute: schwenkbare Module (gelenkig). Nächste Stufe: elastisch verformbare Lichtquelle / OLED-Folie, dann Feld-Lösung (Laser-Phosphor).": "Today: swiveling modules (jointed). Next stage: elastically deformable light source / OLED film, then field solution (laser phosphor).",
+    "Heute: Meso (mm-LEDs). Nächste Stufe: Mikro-LED-Arrays für pixelgenaue Lichtverteilung.": "Today: meso (mm LEDs). Next stage: micro-LED arrays for pixel-precise light distribution.",
+    "Heute: automatisch (Sensor-Schalter, Fernlichtassistent). Nächste Stufe: autonome Beleuchtung, die Verkehrsteilnehmer einzeln ausblendet.": "Today: automatic (sensor switch, high beam assistant). Next stage: autonomous lighting that masks out individual road users.",
+    "Vollständig (Energie + Übertragung + Lichtquelle + Steuerung). Trend gesättigt — Fortschritt verlagert sich auf andere Linien.": "Complete (energy + transmission + light source + control). Trend saturated — progress shifts to other lines.",
+    "Adaptive Regelung (Kurvenlicht, Geschwindigkeit, Gegenverkehr). Nächste Stufe: lernend / kontextabhängig (Wetterdaten, Karten-Topografie).": "Adaptive control (cornering light, speed, oncoming traffic). Next stage: learning / context-dependent (weather data, map topography).",
+    "Einstellbar (Höhenkorrektur, Fahrmodus). Nächste Stufe: individuelle Lichtsignatur pro Fahrer, dann selbstadaptierend an Sehprofil.": "Adjustable (leveling, driving mode). Next stage: individual light signature per driver, then self-adapting to the vision profile.",
+    "Das Bordnetz (12 V-Architektur) ist auf Stand von 1980 — limitiert Leistung und Schaltgeschwindigkeit moderner LED-Matrix-Systeme.": "The vehicle electrical system (12 V architecture) dates from 1980 — limits the power and switching speed of modern LED matrix systems."
+  }
+}

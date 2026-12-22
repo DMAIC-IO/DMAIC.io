@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Kunde": "Customer",
+    "Vertrieb": "Sales",
+    "Fertigung": "Production",
+    "Bestellung aufgeben": "Place order",
+    "Der Kunde bestellt über das Portal oder per E-Mail.": "The customer orders via the portal or by e-mail.",
+    "Auftrag erfassen": "Enter order",
+    "Vertrieb prüft die Bestellung und legt den Auftrag im ERP an.": "Sales checks the order and creates it in the ERP.",
+    "Auftragsbestätigung senden": "Send order confirmation",
+    "Vertrieb bestätigt Menge, Preis und Liefertermin.": "Sales confirms quantity, price and delivery date.",
+    "Auftrag fertigen": "Manufacture order",
+    "Fertigung produziert und meldet den Auftrag fertig.": "Production manufactures the order and reports it as finished.",
+    "Ware annehmen": "Accept goods",
+    "Der Kunde nimmt die Lieferung an und quittiert.": "The customer accepts the delivery and signs for it."
+  }
+}

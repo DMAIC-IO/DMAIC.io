@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Die Pizza kommt manchmal lauwarm an, das finde ich enttäuschend.": "The pizza sometimes arrives lukewarm, which I find disappointing.",
+    "Trustpilot-Kundenbewertung (2026-04)": "Trustpilot customer review (2026-04)",
+    "Heiße Pizza beim Auspacken": "Hot pizza when unpacking",
+    "Temperatur bei Übergabe": "Temperature at handover",
+    "Pizza-Temperatur ≥ 50 °C bei Übergabe": "Pizza temperature ≥ 50 °C at handover",
+    "Thermo-Verpackung hält Temperatur ≥ 15 min": "Thermal packaging holds the temperature for ≥ 15 min",
+    "Lieferzeit von 45 Minuten ist mir zu lang — ich bestelle dann woanders.": "A delivery time of 45 minutes is too long for me — I order somewhere else then.",
+    "Kunden-Telefonbefragung, 12 Antworten": "Customer telephone survey, 12 responses",
+    "Pizza in akzeptabler Zeit": "Pizza within an acceptable time",
+    "Versprochene und tatsächliche Lieferzeit": "Promised and actual delivery time",
+    "95 % der Bestellungen ≤ 30 min": "95 % of orders ≤ 30 min",
+    "Im Bestellsystem realistische Zeitprognose anzeigen": "Show a realistic time forecast in the ordering system",
+    "Der Fahrer hat zweimal angerufen, weil er die Adresse nicht fand.": "The driver called twice because they could not find the address.",
+    "Reklamationsmail, K. Hartmann": "Complaint e-mail, K. Hartmann",
+    "Fahrer findet zuverlässig zum Kunden": "Driver reliably finds the customer",
+    "Adress-Korrektheit + Navigation": "Address accuracy + navigation",
+    "Adress-Plausibilitäts-Check bei der Bestellung": "Address plausibility check when ordering",
+    "Routenplanungs-App mit Hausnummer-Genauigkeit": "Route planning app accurate to the house number",
+    "Der Hubschrauber soll lange fliegen und sanft trudeln.": "The helicopter should fly for a long time and spin gently.",
+    "Beobachtung Messestand, Live-Demo-Feedback": "Observation at the trade fair booth, live demo feedback",
+    "Langer, sanfter Flug": "Long, gentle flight",
+    "Flugzeit": "Flight time",
+    "Mittlere Flugzeit ≥ 3,0 s": "Mean flight time ≥ 3.0 s",
+    "≥ 3,0 s": "≥ 3.0 s",
+    "Stoppuhr, Mittelwert über 5 Läufe": "Stopwatch, mean of 5 runs",
+    "Streuung der Flugzeit": "Variation of the flight time",
+    "Standardabweichung der Flugzeit ≤ 0,15 s": "Standard deviation of the flight time ≤ 0.15 s",
+    "σ ≤ 0,15 s": "σ ≤ 0.15 s",
+    "Stoppuhr, Serie von Läufen": "Stopwatch, series of runs",
+    "Rotor dreht sich beim Fallen sichtbar und gleichmäßig (Autorotation, kein Trudeln/Kippen)": "Rotor turns visibly and evenly while falling (autorotation, no tumbling/tipping)",
+    "qualitativ: gleichmäßige Drehung": "qualitative: even rotation",
+    "visuelle Beobachtung (ja/nein)": "visual observation (yes/no)"
+  },
+  "same": [
+    "Autorotation"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Bohrer": "Drill bit",
+    "Werkstück (Beton)": "Workpiece (concrete)",
+    "Bohrer dringt zu langsam ein — mechanisches Feld zu schwach. Höhere Drehzahl überhitzt den Bohrer. Klassischer Fall für Klasse-2-Entwicklung.": "Drill bit penetrates too slowly — mechanical field too weak. A higher speed overheats the drill bit. Classic case for class 2 development.",
+    "Pulsbetrieb: Schlagbohren statt kontinuierlicher Rotation — höhere Spitzenleistung ohne Überhitzung.": "Pulsed operation: hammer drilling instead of continuous rotation — higher peak power without overheating.",
+    "Ferromagnetische Schwingungserregung am Werkstückhalter — Vibration unterstützt Materialabtrag.": "Ferromagnetic vibration excitation at the workpiece holder — vibration supports material removal."
+  }
+}

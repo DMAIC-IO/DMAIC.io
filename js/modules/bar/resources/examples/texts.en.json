@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Defekte pro Schicht nach Defektart": "Defects per shift by defect type",
+    "Defekte pro Schicht": "Defects per shift",
+    "Schicht": "Shift",
+    "Sch": "Sh",
+    "Früh": "Early",
+    "Spät": "Late",
+    "Nacht": "Night",
+    "Defektart": "Defect type",
+    "Kratzer": "Scratches",
+    "Maßabweichung": "Dimensional deviation",
+    "Oberfläche": "Surface",
+    "Sonstige": "Other"
+  },
+  "same": [
+    "Def"
+  ]
+}

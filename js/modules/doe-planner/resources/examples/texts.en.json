@@ -1,0 +1,34 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "D-optimal Augment — auf bestehender Datensammlung": "D-optimal augment — based on existing data collection",
+    "Temperatur": "Temperature",
+    "Druck": "Pressure",
+    "Zeit": "Time",
+    "Ausbeute": "Yield",
+    "Messdaten": "Measurement data",
+    "D-optimal mixed — 3 cont. + 1 kategorisch (3 Stufen)": "D-optimal mixed — 3 cont. + 1 categorical (3 levels)",
+    "Stahl": "Steel",
+    "Aluminium": "Aluminum",
+    "Kupfer": "Copper",
+    "D-optimal RSM — 3 Faktoren, quadratisch": "D-optimal RSM — 3 factors, quadratic",
+    "D-optimal Screening — 5 Faktoren, linear + 2FI": "D-optimal screening — 5 factors, linear + 2FI",
+    "Vorschub": "Feed",
+    "Konzentration": "Concentration",
+    "Mischzeit": "Mixing time",
+    "Papier-Hubschrauber — Rotorlänge × Klammern (3², 2 Rep., geblockt L=8→6→4)": "Paper helicopter — rotor length × clips (3², 2 reps, blocked L=8→6→4)",
+    "Rotorlänge": "Rotor length",
+    "Klammern": "Clips",
+    "Stück": "pcs",
+    "Flugzeit": "Flight time",
+    "Brot backen — Split-Plot": "Bread baking — split-plot",
+    "Ofentemperatur": "Oven temperature",
+    "Backzeit": "Baking time",
+    "Gärzeit": "Proofing time",
+    "Volumen": "Volume"
+  },
+  "same": [
+    "°C",
+    "Material"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Qprovement-Marketing": "Qprovement Marketing",
+    "Finanziert und promotet den Messestand-Flyer, treibt das Projekt aktiv": "Finances and promotes the trade fair flyer, actively drives the project",
+    "Messestand-Besucher": "Trade fair visitors",
+    "Endanwender / Flyer-Empfänger": "End user / flyer recipient",
+    "Erlebt das DMAIC-Projekt live am Stand, hohes Interesse an einem funktionierenden Demo-Hubschrauber": "Experiences the DMAIC project live at the booth, strong interest in a working demo helicopter",
+    "Fluglehrer": "Flight instructor",
+    "SME (Aerodynamik)": "SME (aerodynamics)",
+    "Berät zu Autorotation und Flugverhalten, geringe formale Macht im Projekt": "Advises on autorotation and flight behavior, little formal power in the project",
+    "Papierhersteller": "Paper manufacturer",
+    "Lieferant Flyer-Papier": "Supplier of flyer paper",
+    "Liefert das bedruckte Rohmaterial, keine Beteiligung am DMAIC-Ablauf": "Supplies the printed raw material, not involved in the DMAIC process",
+    "Geschäftsführerin": "Managing director (owner)",
+    "Treibt Projekt aktiv, finanziert Investitionen": "Actively drives the project, finances investments",
+    "Filialleiter": "Store manager",
+    "Operative Verantwortung, motiviert": "Operational responsibility, motivated",
+    "Senior-Pizzabäcker": "Senior pizza baker",
+    "Skeptisch gegenüber Prozessänderungen in der Küche": "Skeptical about process changes in the kitchen",
+    "Fahrer-Team": "Driver team",
+    "Auslieferer": "Delivery staff",
+    "Möchten besseres Routenplanungs-Tool": "Would like a better route planning tool",
+    "Kunden Berlin-Mitte": "Customers Berlin-Mitte",
+    "Endkunden": "End customers",
+    "Reklamationen steigend, Abwanderungsrisiko": "Complaints rising, risk of churn",
+    "Bewertungsplattformen": "Review platforms",
+    "Multiplikator": "Multiplier",
+    "Schlechte Bewertungen schaden Reichweite": "Bad reviews hurt reach",
+    "Buchhaltung": "Accounting",
+    "Investitionen in Thermo-Boxen sind nicht eingeplant": "Investments in thermal boxes are not budgeted"
+  },
+  "same": [
+    "Sponsor",
+    "S. Conti",
+    "M. Müller",
+    "G. Rossi",
+    "Controlling"
+  ]
+}

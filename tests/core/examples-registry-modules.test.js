@@ -3,7 +3,7 @@
  * EXAMPLE_REFS, resources/examples/ über ModuleResources.url).
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue, beforeEach, afterEach } from '../test-utils.js';
-import { ExamplesRegistry } from '../../js/core/examples-registry.js';
+import { ExamplesRegistry, csvPayloadToWorksheetState } from '../../js/core/examples-registry.js';
 
 const CATALOG = { examples: { 'neu-p': 'neu', 'neu-csv': 'neu', 'neu-ws': 'neu' }, exampleRefs: { 'neu-csv': ['andere'], 'alt-1': ['neu'] } };
 const RESOURCES = { url: (id, file) => (id === 'neu' ? `mod/neu/${file}` : undefined) };
@@ -155,6 +155,64 @@ suite('ExamplesRegistry: Beispiele der neuen Form', () => {
     'mod/neu/examples/eigen.json': { json: { sheets: [] } },
     'mod/neu/examples/d.csv': { text: 'a,b\n1,2\n' },
     './examples/projects/a.json': { json: { title: 'alt' } },
+    'mod/neu/examples/texts.en.json': { json: { texts: { a: 'A-en' } } },
+    './examples/texts.en.json': { json: { texts: { alt: 'old' } } },
+  });
+
+  /** Registry over the offline set with a switchable language. */
+  const localized = (files, lang) => {
+    stubFetch(files);
+    const reg = new ExamplesRegistry({ resources: RESOURCES, catalog: CATALOG, language: lang });
+    reg.setCatalog({ examples: [
+      { id: 'alt-1', type: 'project', modules: ['histogram'], file: 'projects/a.json', format: 'json' },
+      { id: 'gen', type: 'generator', modules: ['histogram'], generator: { algorithm: 'normal', params: { n: 2, name: 'alt' } } },
+    ] });
+    return reg;
+  };
+
+  test('load translates the texts with the table of the file: module, shared, CSV, generator', async () => {
+    const files = OFFLINE_SET();
+    files['mod/neu/examples/projects/p.json'].json = { title: 'Titel', kind: 'open', sourceWorksheetFile: 'shared/worksheets/pizza.json' };
+    files['./examples/shared/worksheets/pizza.json'].json = { sheets: [{ id: 's1', name: 'Fahrer', values: ['Früh', 'Früh', 3, null] }] };
+    files['mod/neu/examples/texts.en.json'].json = { texts: { Titel: 'Title', a: 'A-en' } };
+    files['./examples/texts.en.json'].json = { texts: { Fahrer: 'Driver', Früh: 'Early', alt: 'old' } };
+    const reg = localized(files, () => 'en');
+    const p = await reg.load('neu-p');
+    assertDeepEqual(p.data, { title: 'Title', kind: 'open', sourceWorksheetData: { sheets: [{ id: 's1', name: 'Driver', values: ['Early', 'Early', 3, null] }] } });
+    assertEqual(p.worksheetKey, 'shared/worksheets/pizza.json', 'the dedup key does not depend on the language');
+    assertEqual((await reg.load('neu-csv')).data.columns[0].name, 'A-en');
+    assertEqual((await reg.load('alt-1')).data.title, 'old');
+    assertEqual((await reg.load('gen')).data.columns[0].name, 'old');
+  });
+
+  test('load asks for the language on every call; German needs no table', async () => {
+    let lang = 'de';
+    const reg = localized(OFFLINE_SET(), () => lang);
+    assertEqual((await reg.load('neu-csv')).data.columns[0].name, 'a');
+    assertTrue(!calls.some((url) => url.includes('texts.')), 'no table read for German');
+    lang = 'en';
+    assertEqual((await reg.load('neu-csv')).data.columns[0].name, 'A-en');
+    lang = 'de';
+    assertEqual((await reg.load('neu-csv')).data.columns[0].name, 'a', 'the cached file stays untranslated');
+  });
+
+  test('load: an unreadable table warns and leaves the example in German', async () => {
+    const files = OFFLINE_SET();
+    files['mod/neu/examples/texts.en.json'] = { reject: true };
+    const reg = localized(files, () => 'en');
+    const warn = console.warn; const warned = [];
+    console.warn = (...a) => warned.push(a.join(' '));
+    try {
+      assertEqual((await reg.load('neu-csv')).data.columns[0].name, 'a');
+      assertTrue(warned.some((w) => w.includes('texts.en.json')));
+    } finally { console.warn = warn; }
+  });
+
+  test('csvPayloadToWorksheetState names the sheet in the given language', () => {
+    const csv = { columns: [{ name: 'x', type: 'numeric', values: [1] }] };
+    const meta = { title: { de: 'Bolzen', en: 'Bolts' } };
+    assertEqual(csvPayloadToWorksheetState(csv, meta).sheets[0].name, 'Bolzen');
+    assertEqual(csvPayloadToWorksheetState(csv, meta, 'en').sheets[0].name, 'Bolts');
   });
 
   test('prefetch warms every example file (worksheet references included); load then needs no network', async () => {
@@ -162,7 +220,7 @@ suite('ExamplesRegistry: Beispiele der neuen Form', () => {
     const reg = makeRegistry();
     await reg.prefetch({ schedule: (fn) => fn() });
     assertEqual(new Set(calls).size, calls.length, 'each file fetched once');
-    assertEqual(calls.length, 7);
+    assertEqual(calls.length, 9, 'seven example files and two text tables');
     stubFetch({});
     const p = await reg.load('neu-p');
     assertDeepEqual(p.data.sourceWorksheetData, { sheets: [{ id: 's1' }] });

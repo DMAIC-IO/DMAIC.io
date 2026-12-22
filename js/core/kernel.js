@@ -82,7 +82,7 @@ export async function bootKernel(adapter = new LocalAdapter()) {
 
   const chartManager = new ChartManager(eventBus, i18n, stateManager);
 
-  const examplesRegistry = new ExamplesRegistry({ resources: moduleResources });
+  const examplesRegistry = new ExamplesRegistry({ resources: moduleResources, language: () => i18n.getLanguage() });
   await examplesRegistry.init();
 
   const videosRegistry = new VideosRegistry();

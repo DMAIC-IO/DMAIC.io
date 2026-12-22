@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Sichtprüfplatz A": "Visual inspection station A",
+    "QS": "QA",
+    "i.O. / n.i.O.": "OK / NOK",
+    "Attributive Prüfung, 2 Wiederholungen je Prüfer": "Attribute inspection, 2 repetitions per appraiser",
+    "Attributive Prüfung": "Attribute inspection",
+    "Prüfeinheit": "Inspection unit",
+    "Teil": "Part",
+    "Prüfer": "Appraiser",
+    "Ergebnisse": "Results",
+    "Erg": "Res"
+  }
+}

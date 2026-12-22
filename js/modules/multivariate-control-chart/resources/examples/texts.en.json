@@ -1,0 +1,6 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Korrelierte Variablen": "Correlated variables"
+  }
+}

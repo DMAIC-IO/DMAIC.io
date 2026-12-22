@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Auflösungsproblem": "Resolution problem",
+    "Durchmesser": "Diameter",
+    "Zwei Schichten": "Two shifts",
+    "Messwert": "Measurement",
+    "Schicht": "Shift",
+    "Sch": "Sh"
+  }
+}

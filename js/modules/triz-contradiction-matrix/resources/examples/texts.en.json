@@ -1,0 +1,6 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Wir wollen die Pizza schneller ausliefern (Geschwindigkeit ↑), ohne dass die Produktivität pro Schicht sinkt. Für dieses Paar (9/39) ist die Matrix leer — dann hilft Umformulieren: Wer schneller fährt, nimmt weniger Pizzen je Tour mit (26 Stoffmenge ↓). Die Zelle 9/26 nennt die Prinzipien 10, 19, 29 und 38.": "We want to deliver the pizza faster (speed ↑) without reducing productivity per shift. For this pair (9/39) the matrix is empty — then rephrasing helps: whoever drives faster takes fewer pizzas per tour (26 quantity of substance ↓). Cell 9/26 names principles 10, 19, 29 and 38."
+  }
+}

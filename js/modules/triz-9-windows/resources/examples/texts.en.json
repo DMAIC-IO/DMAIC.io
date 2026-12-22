@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Pizza-Lieferprozess Bella Margherita": "Pizza delivery process Bella Margherita",
+    "Vergangenheit": "Past",
+    "Gegenwart": "Present",
+    "Zukunft": "Future",
+    "Übersystem": "Supersystem",
+    "Wachspapier + einfache Pappschachtel; Pizza kühlt nach 10 min spürbar ab.": "Wax paper + simple cardboard box; pizza cools noticeably after 10 min.",
+    "Karton + Thermo-Box mit defekter Dichtung; Wärmeverlust ~ 12 °C/15 min.": "Cardboard box + thermal box with defective seal; heat loss ~ 12 °C/15 min.",
+    "Doppelwand-Box mit Phase-Change-Insert; hält Temperatur ≥ 30 min über 50 °C.": "Double-wall box with phase-change insert; keeps the temperature above 50 °C for ≥ 30 min.",
+    "Festes Bestellfenster pro Schicht, Fahrer wählt Route aus dem Kopf.": "Fixed ordering window per shift, driver chooses the route from memory.",
+    "Online-Bestellungen, manuelle Routenwahl, Engpässe in Stoßzeiten.": "Online orders, manual route selection, bottlenecks at peak times.",
+    "Live-Routenoptimierung, gepuffertes Backen, Echtzeit-Lieferprognose im Bestellsystem.": "Live route optimization, buffered baking, real-time delivery forecast in the ordering system.",
+    "Einzelne Filiale, kein Wettbewerbsdruck durch Lieferdienste.": "Single store, no competitive pressure from delivery services.",
+    "Mehrere Pizzerien + Plattformen (Lieferando, Wolt); Kunden vergleichen Lieferzeit.": "Several pizzerias + platforms (Lieferando, Wolt); customers compare delivery times.",
+    "Vernetztes Filialnetz mit gemeinsamer Logistik-Plattform; Lieferzeiten als Wettbewerbsmerkmal.": "Connected store network with a shared logistics platform; delivery times as a competitive advantage."
+  },
+  "same": [
+    "Subsystem",
+    "System"
+  ]
+}

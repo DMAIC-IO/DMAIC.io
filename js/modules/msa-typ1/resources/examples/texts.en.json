@@ -1,0 +1,6 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Zeitstopp (2 Metronomschläge)": "Timing (2 metronome beats)"
+  }
+}

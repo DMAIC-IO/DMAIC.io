@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Lieferfahrzeug": "Delivery vehicle",
+    "E-Bike": "E-bike",
+    "Motorroller": "Scooter",
+    "Auto": "Car",
+    "Warmhaltung": "Keeping warm",
+    "Thermobox": "Thermal box",
+    "Akku-Heizbox": "Battery-heated box",
+    "Isoliertasche": "Insulated bag",
+    "Bestellannahme": "Order taking",
+    "Telefon": "Phone",
+    "Webshop": "Web shop",
+    "Liefergebiet": "Delivery area",
+    "Schnell im Kiez": "Fast in the neighborhood",
+    "Großes Gebiet": "Large area",
+    "Günstig": "Low-cost"
+  },
+  "same": [
+    "App",
+    "3 km",
+    "6 km",
+    "10 km"
+  ]
+}

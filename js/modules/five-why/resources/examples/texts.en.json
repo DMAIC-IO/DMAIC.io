@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Zeiten streuen zwischen 2,20 und 2,68 s bei identischer Konfiguration": "Times vary between 2.20 and 2.68 s with an identical configuration",
+    "Wiederholte Läufe bei gleicher Rotorlänge und Klammernzahl liefern deutlich unterschiedliche Flugzeiten": "Repeated runs with the same rotor length and number of clips give clearly different flight times",
+    "Der Hubschrauber verhält sich bei jedem Wurf leicht anders — Trudelbeginn und Sinkrate unterscheiden sich sichtbar": "The helicopter behaves slightly differently on every drop — start of rotation and sink rate visibly differ",
+    "Die Ausgangsbedingungen beim Loslassen (Höhe, Anfangsdrehimpuls, Ausrichtung) sind von Wurf zu Wurf nicht exakt reproduzierbar": "The initial conditions at release (height, initial angular momentum, orientation) are not exactly reproducible from drop to drop",
+    "Es gibt keine feste Vorgabe, wie der Hubschrauber gehalten und aus welcher Position genau losgelassen wird": "There is no fixed rule for how to hold the helicopter and from which exact position to release it",
+    "Wurftechnik nicht standardisiert": "Drop technique not standardized",
+    "Pizza-Lieferzeit übersteigt 30 min": "Pizza delivery time exceeds 30 min",
+    "Pizza kommt zu spät beim Kunden an": "Pizza reaches the customer too late",
+    "Fahrt vom Ofen zum Kunden dauert länger als geplant": "The trip from oven to customer takes longer than planned",
+    "Fahrer wählen suboptimale Routen oder geraten in Stau": "Drivers choose suboptimal routes or get stuck in traffic",
+    "Kein integriertes Routenplanungs-Tool im Bestellsystem": "No integrated route planning tool in the ordering system",
+    "Bestellsystem wurde ursprünglich nur für Kassenbetrieb angeschafft; Logistikfunktion fehlt": "The ordering system was originally purchased for checkout only; logistics function is missing"
+  }
+}

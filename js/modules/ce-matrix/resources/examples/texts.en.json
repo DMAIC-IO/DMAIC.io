@@ -1,0 +1,16 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Routenplanung": "Route planning",
+    "Anzahl Bestellungen pro Stunde": "Number of orders per hour",
+    "Backofen-Auslastung": "Oven utilization",
+    "Erfahrung des Fahrers": "Driver experience",
+    "Wetter / Verkehr": "Weather / traffic",
+    "Qualität der Thermo-Verpackung": "Quality of the thermal packaging",
+    "Zeit zwischen Backen und Abfahrt": "Time between baking and departure",
+    "Lieferzeit": "Delivery time",
+    "Pizza-Temperatur": "Pizza temperature",
+    "Adress-Trefferquote": "Address hit rate",
+    "Reklamationsquote": "Complaint rate"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Ofen-Aushärtung": "Oven curing",
+    "Ofentemperatur": "Oven temperature",
+    "Härte": "Hardness"
+  }
+}

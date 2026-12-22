@@ -1,0 +1,7 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Lieferzeit, Ausgangslage": "Delivery time, baseline",
+    "Lieferzeit, Pilot": "Delivery time, pilot"
+  }
+}

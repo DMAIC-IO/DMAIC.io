@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Temperatur (°C)²": "Temperature (°C)²",
+    "Druck (bar)²": "Pressure (bar)²",
+    "Versuchsplan": "Experimental design",
+    "Temperatur (°C)": "Temperature (°C)",
+    "Druck (bar)": "Pressure (bar)",
+    "Ausbeute (%)": "Yield (%)",
+    "Wachstum": "Growth",
+    "Zeit (h)": "Time (h)",
+    "Keimzahl": "Bacterial count",
+    "Lernkurve": "Learning curve",
+    "Wiederholungen": "Repetitions",
+    "Stückzahl pro Stunde": "Pieces per hour",
+    "Druckverlust": "Pressure loss",
+    "Durchfluss (m/s)": "Flow rate (m/s)",
+    "Druckverlust (kPa)": "Pressure loss (kPa)"
+  }
+}

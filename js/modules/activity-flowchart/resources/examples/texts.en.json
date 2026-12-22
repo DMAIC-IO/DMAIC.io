@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Anfrage erfassen": "Record inquiry",
+    "Vertrieb erfasst die eingehende Kundenanfrage im CRM (Produkt, Menge, Wunschtermin).": "Sales records the incoming customer inquiry in the CRM (product, quantity, requested date).",
+    "Machbarkeit prüfen": "Check feasibility",
+    "Engineering prüft technische Umsetzbarkeit und verfügbare Kapazität.": "Engineering checks technical feasibility and available capacity.",
+    "Angebot kalkulieren": "Calculate quotation",
+    "Preis- und Liefertermin-Kalkulation auf Basis der Machbarkeitsprüfung.": "Price and delivery date are calculated from the feasibility check.",
+    "Angebot freigegeben?": "Quotation approved?",
+    "Vertriebsleitung prüft Kalkulation und Konditionen.": "Sales management reviews the calculation and the terms.",
+    "Angebot überarbeiten": "Revise quotation",
+    "Vertrieb passt Konditionen oder Kalkulation gemäß Rückmeldung der Vertriebsleitung an, bevor es zurück in die Kalkulation geht.": "Sales adjusts terms or calculation according to the feedback from sales management before it goes back to calculation.",
+    "Angebot versenden": "Send quotation",
+    "Freigegebenes Angebot geht an den Kunden raus.": "The approved quotation goes out to the customer.",
+    "Auftragsbestätigung erstellen": "Create order confirmation",
+    "Nach Kundenzusage wird die Auftragsbestätigung erstellt.": "Once the customer has accepted, the order confirmation is created."
+  }
+}

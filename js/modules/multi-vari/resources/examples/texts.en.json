@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Abfüllanlage": "Filling line",
+    "Maschine": "Machine",
+    "Masch": "Mach",
+    "Schicht": "Shift",
+    "Früh": "Early",
+    "Spät": "Late",
+    "Charge": "Batch",
+    "Füllmenge": "Fill quantity",
+    "Füll": "Fill",
+    "Pressen": "Presses",
+    "Nacht": "Night",
+    "Presse": "Press",
+    "Füllmasse": "Fill mass",
+    "Masse": "Mass",
+    "Spritzguss": "Injection molding",
+    "Werkzeugnest": "Mold cavity",
+    "Nest": "Cav",
+    "Teil": "Part",
+    "Wandstärke": "Wall thickness",
+    "Wand": "Wall"
+  }
+}

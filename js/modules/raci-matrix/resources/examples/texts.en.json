@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Bestellung annehmen": "Take order",
+    "An Küche weiterleiten": "Forward to kitchen",
+    "Pizza belegen + backen": "Top + bake pizza",
+    "Verpacken": "Pack",
+    "Auslieferung": "Delivery",
+    "Kundenservice / Reklamation": "Customer service / complaints",
+    "Schichtplanung": "Shift planning",
+    "Lieferzeiten-Monitoring": "Delivery time monitoring",
+    "Geschäftsführer": "Managing director",
+    "Filialleiter": "Store manager",
+    "Bestellannahme": "Order taking",
+    "Pizzabäcker": "Pizza baker",
+    "Fahrer": "Driver"
+  },
+  "same": [
+    "Black Belt"
+  ]
+}

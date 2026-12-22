@@ -94,3 +94,38 @@ test('Szenario-Item #modul gilt nur über exampleRefs (neu-d#andere ohne Verweis
 test('echter Baum: keine Befunde', () => {
   assert.deepEqual(checkExamples(APP_DIR), []);
 });
+
+const TEXT_APP = (table, shared) => goodApp({
+  'js/modules/neu/resources/examples/projects/p.json': {
+    title: 'Lieferzeit', id: 'Nicht-Text', status: 'open', verb: 'halten', code: 'T01', sourceWorksheetFile: 'eigen.json',
+  },
+  'js/modules/neu/resources/examples/eigen.json': { sheets: [{ state: { columns: [{ name: 'Fehler' }, { name: 'Defekte' }] } }] },
+  ...(table ? { 'js/modules/neu/resources/examples/texts.en.json': table } : {}),
+  ...(shared ? { 'examples/texts.en.json': shared } : {}),
+});
+
+test('example texts: a missing translation is a finding; ids, enums and codes are not texts', () => {
+  const where = 'examples: js/modules/neu/resources/examples/texts.en.json';
+  assert.deepEqual(checkExamples(TEXT_APP(), ['andere', 'neu']), [
+    `${where}: projects/p.json: Übersetzung fehlt: "Lieferzeit"`,
+    `${where}: projects/p.json: Übersetzung fehlt: "halten"`,
+    `${where}: eigen.json: Übersetzung fehlt: "Fehler"`,
+    `${where}: eigen.json: Übersetzung fehlt: "Defekte"`,
+  ]);
+});
+
+test('example texts: unused entry, merged columns and a contradiction to the shared table', () => {
+  const where = 'examples: js/modules/neu/resources/examples/texts.en.json';
+  const table = { texts: { Lieferzeit: 'Delivery time', halten: 'hold', Fehler: 'Defects', Defekte: 'Defects', Alt: 'Old' } };
+  assert.deepEqual(checkExamples(TEXT_APP(table, { texts: { Lieferzeit: 'Lead time' } }), ['andere', 'neu']).sort(), [
+    'examples: examples/texts.en.json: unbenutzt: "Lieferzeit"',
+    `${where}: "Lieferzeit" ist in examples/texts.en.json anders übersetzt`,
+    `${where}: eigen.json: zwei Spalten heißen übersetzt gleich`,
+    `${where}: unbenutzt: "Alt"`,
+  ].sort());
+});
+
+test('example texts: a complete table is fine, `same` counts as translated', () => {
+  const table = { texts: { Lieferzeit: 'Delivery time', halten: 'hold', Fehler: 'Errors' }, same: ['Defekte'] };
+  assert.deepEqual(checkExamples(TEXT_APP(table), ['andere', 'neu']), []);
+});

@@ -14,6 +14,10 @@
  * out a copy). `prefetch()` reads them all after boot, on idle, so an example
  * loads offline even without a service worker.
  *
+ * The files are written in German; `load` translates their texts into the
+ * active language with the table next to them (example-texts.js). What is
+ * loaded belongs to the user: a later language switch leaves it as it is.
+ *
  * Three entry types:
  *   - dataset:   tabular data shipped as CSV/JSON file
  *   - project:   pre-filled module-state snapshot (passes through to setState)
@@ -27,6 +31,7 @@ import { rewriteColumnRefs, activeContext } from './model.js';
 import { loadModel } from './initial-model.js';
 import { EXAMPLES, EXAMPLE_REFS } from '../modules/catalog.generated.js';
 import { onIdle, warmEach } from './idle-warm.js';
+import { translateTexts, EXAMPLE_SOURCE_LANGUAGE, EXAMPLE_TEXT_LANGUAGES } from './example-texts.js';
 
 const CATALOG_URL = './examples/index.json';
 const BASE_PATH = './examples/';
@@ -67,8 +72,13 @@ export class ExamplesRegistry {
    * @param {object} [opts]
    * @param {{ url(id: string, file: string): string|undefined } | null} [opts.resources]  ModuleResources
    * @param {{ examples: Record<string, string>, exampleRefs: Record<string, string[]> }} [opts.catalog]
+   * @param {() => string} [opts.language]  active language, asked on every `load`
    */
-  constructor({ resources = null, catalog = { examples: EXAMPLES, exampleRefs: EXAMPLE_REFS } } = {}) {
+  constructor({
+    resources = null, catalog = { examples: EXAMPLES, exampleRefs: EXAMPLE_REFS },
+    language = () => EXAMPLE_SOURCE_LANGUAGE,
+  } = {}) {
+    this._language = language;
     /** @type {Map<string, Promise<any>>} url → parsed JSON or CSV text of an example file */
     this._files = new Map();
     /** @type {object[]} */
@@ -183,8 +193,37 @@ export class ExamplesRegistry {
   }
 
   /**
+   * URL of the text table for a file: the owner's, or the one of `examples/`
+   * for shared files and entries without an owner. Undefined = no table.
+   * @param {string|null} owner @param {string} file @param {string} lang
+   * @returns {string|undefined}
+   */
+  _textsUrl(owner, file, lang) {
+    if (!EXAMPLE_TEXT_LANGUAGES.includes(lang)) return undefined;
+    if (!owner || file.startsWith('shared/')) return `${BASE_PATH}texts.${lang}.json`;
+    return this._resources?.url(owner, `examples/texts.${lang}.json`);
+  }
+
+  /**
+   * Example content in the given language. Without a readable table it stays
+   * German — an example in the other language beats none.
+   * @param {any} data @param {string|null} owner @param {string} file @param {string} lang
+   * @returns {Promise<any>}
+   */
+  async _localize(data, owner, file, lang) {
+    const url = this._textsUrl(owner, file, lang);
+    if (!url) return data;
+    try {
+      return translateTexts(data, (await this._read(url, 'json')).texts ?? {});
+    } catch (err) {
+      console.warn(`[ExamplesRegistry] No example texts from ${url}:`, err.message);
+      return data;
+    }
+  }
+
+  /**
    * Read every example file on idle — the examples.json of each owner, each
-   * entry's file and the worksheet file a project refers to — so that `load`
+   * entry's file, the worksheet file a project refers to and the text tables — so that `load`
    * needs no network afterwards. Failures are dropped (`load` reads again);
    * once everything settled `data-examples-prefetched="1"` is set on <html>.
    * @param {{ schedule?: (fn: () => void) => void, concurrency?: number, doc?: Document }} [opts]
@@ -199,6 +238,8 @@ export class ExamplesRegistry {
       const entries = [...this._examples, ...this._loaded.values()]
         .filter((e) => e.type !== 'generator' && typeof e.file === 'string');
       await warmEach(entries, (meta) => this._warmFiles(meta), concurrency);
+      const tables = EXAMPLE_TEXT_LANGUAGES.flatMap((lang) => [null, ...owners].map((owner) => this._textsUrl(owner, '', lang)));
+      await warmEach(tables.filter((url) => url !== undefined), (url) => this._read(/** @type {string} */ (url), 'json'), concurrency);
       if (doc?.documentElement) doc.documentElement.dataset.examplesPrefetched = '1';
       resolve();
     }));
@@ -336,26 +377,29 @@ export class ExamplesRegistry {
 
   /**
    * Load an example's payload. Fetches & parses the file for `dataset`/`project`,
-   * or generates synthetic data for `generator` entries.
+   * or generates synthetic data for `generator` entries. Texts come in the
+   * active language.
    *
    * @param {string} exampleId
    * @returns {Promise<{ meta: object, data: any, worksheetKey: string|null }>}
    */
   async load(exampleId) {
+    const lang = this._language();
     const meta = await this.get(exampleId);
     if (!meta) throw new Error(`Unknown example id: ${exampleId}`);
+    const owner = this._ownerOf(exampleId);
 
     if (meta.type === 'generator') {
-      return { meta, data: this._runGenerator(meta.generator), worksheetKey: null };
+      const data = await this._localize(this._runGenerator(meta.generator), owner, '', lang);
+      return { meta, data, worksheetKey: null };
     }
 
     if (!meta.file) throw new Error(`Example "${exampleId}" has no file`);
 
-    const owner = this._ownerOf(exampleId);
     const { url, key: fileKey } = this._source(owner, meta.file);
 
     if (meta.format === 'json') {
-      const data = await this._read(url, 'json');
+      const data = await this._localize(await this._read(url, 'json'), owner, meta.file, lang);
       // Resolve sourceWorksheetFile reference → inline as sourceWorksheetData.
       // Lets multiple project snapshots share one worksheet definition. The
       // worksheet file path doubles as the dedup key for scenario loads. It
@@ -366,7 +410,7 @@ export class ExamplesRegistry {
         const { url: wsUrl, key } = this._source(owner, data.sourceWorksheetFile);
         worksheetKey = key;
         try {
-          data.sourceWorksheetData = await this._read(wsUrl, 'json');
+          data.sourceWorksheetData = await this._localize(await this._read(wsUrl, 'json'), owner, data.sourceWorksheetFile, lang);
         } catch (err) {
           console.warn(`[ExamplesRegistry] Failed to fetch worksheet file ${wsUrl}:`, err.message);
         }
@@ -380,7 +424,7 @@ export class ExamplesRegistry {
 
     // Default: CSV — the source file is the dedup key.
     const text = await this._read(url, 'text');
-    const data = parseCsv(text);
+    const data = await this._localize(parseCsv(text), owner, meta.file, lang);
     return { meta, data, worksheetKey: fileKey };
   }
 
@@ -563,12 +607,13 @@ function uniqueWorksheetTabName(stateManager, baseName) {
  *
  * @param {{ columns: {name: string, type: string, values: any[]}[] }} csvData
  * @param {{ id?: string, title?: { de?: string, en?: string } }} [meta]
+ * @param {string} [lang] language of the sheet name
  * @returns {{ sheets: object[], activeSheetId: string } | null}
  */
-export function csvPayloadToWorksheetState(csvData, meta = {}) {
+export function csvPayloadToWorksheetState(csvData, meta = {}, lang = EXAMPLE_SOURCE_LANGUAGE) {
   if (!csvData || !Array.isArray(csvData.columns) || csvData.columns.length === 0) return null;
   const sheetId = 'sheet-csv';
-  const name = meta.title?.de || meta.title?.en || meta.id || 'CSV';
+  const name = meta.title?.[lang] || meta.title?.de || meta.title?.en || meta.id || 'CSV';
   const columns = csvData.columns.map((c, i) => ({
     id: `c-${i}`,
     name: c.name,

@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Preisindex": "Price index",
+    "Liefertreue": "Delivery reliability",
+    "Bestellvolumen": "Order volume",
+    "Zykluszeit": "Cycle time",
+    "Ausschussrate": "Scrap rate",
+    "Tagesausstoß": "Daily output",
+    "Lieferanten-Scorecard": "Supplier scorecard",
+    "Lieferant": "Supplier",
+    "Lieferant A": "Supplier A",
+    "Lieferant B": "Supplier B",
+    "Lieferant C": "Supplier C",
+    "Lieferant D": "Supplier D",
+    "Lieferant E": "Supplier E",
+    "Lieferant F": "Supplier F",
+    "Lieferant G": "Supplier G",
+    "Lieferant H": "Supplier H",
+    "Lieferant I": "Supplier I",
+    "Lieferant J": "Supplier J",
+    "Lieferant K": "Supplier K",
+    "Lieferant L": "Supplier L",
+    "Maschinenpark": "Machinery",
+    "Maschine": "Machine"
+  }
+}

@@ -27,6 +27,8 @@ export const FORMATS = Object.freeze({
   'example-entry': { schema: 'example-entry.schema.json', glob: null },
   'module-examples': { schema: 'module-examples.schema.json', glob: 'js/modules/*/resources/examples/examples.json' },
   'examples-index': { schema: 'examples-index.schema.json', glob: 'examples/index.json' },
+  'example-texts': { schema: 'example-texts.schema.json', glob: 'js/modules/*/resources/examples/texts.*.json' },
+  'shared-example-texts': { schema: 'example-texts.schema.json', glob: 'examples/texts.*.json' },
   'scenarios': { schema: 'scenarios.schema.json', glob: 'examples/shared/scenarios.json' },
 });
 

@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Messwert": "Measurement",
+    "MSA Typ 6 — I-MR (driftend)": "MSA Type 6 — I-MR (drifting)",
+    "Zeitpunkt": "Point in time",
+    "MSA Typ 6 — I-MR (stabil)": "MSA Type 6 — I-MR (stable)",
+    "MSA Typ 6 — x̄-R (Shift)": "MSA Type 6 — x̄-R (shift)",
+    "Untergruppe": "Subgroup",
+    "UG": "SG",
+    "MSA Typ 6 — x̄-R (stabil)": "MSA Type 6 — x̄-R (stable)"
+  }
+}

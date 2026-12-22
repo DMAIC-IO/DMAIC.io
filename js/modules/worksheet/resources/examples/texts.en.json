@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Bestellungen": "Orders",
+    "Anzahl": "Count",
+    "Preis": "Price",
+    "Gesamt": "Total",
+    "Rabatt": "Discount",
+    "Endpreis": "Final price",
+    "Charge": "Batch",
+    "Stueckzahl": "Quantity",
+    "Ausschuss": "Scrap",
+    "Prüfprotokoll": "Inspection record",
+    "Prüf-ID": "Inspection ID",
+    "Datum": "Date",
+    "Uhrzeit": "Time of day",
+    "Schicht": "Shift",
+    "Sch": "Sh",
+    "Durchmesser": "Diameter",
+    "Stückkosten": "Unit cost",
+    "Schwund": "Shrinkage",
+    "IO": "OK flag"
+  },
+  "same": [
+    "ID",
+    "OK"
+  ]
+}

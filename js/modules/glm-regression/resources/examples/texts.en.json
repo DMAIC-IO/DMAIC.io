@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Chargen-Reklamationen": "Batch complaints",
+    "Chargengröße": "Batch size",
+    "Lieferant": "Supplier",
+    "Reklamationen": "Complaints",
+    "Oberflächendefekte": "Surface defects",
+    "Geschwindigkeit": "Velocity",
+    "Anlagenalter": "Equipment age",
+    "Defekte": "Defects",
+    "Yield-Versuche": "Yield trials",
+    "Temperatur": "Temperature",
+    "Versuche": "Trials",
+    "Erfolge": "Successes",
+    "Anteil": "Proportion",
+    "Defekte-pro-Schicht": "Defects-per-shift",
+    "Vorschub": "Feed",
+    "Werkzeugverschleiss": "Tool wear",
+    "Lötstellen-Inspektion": "Solder joint inspection",
+    "Druck": "Pressure",
+    "Defekt": "Defect"
+  }
+}

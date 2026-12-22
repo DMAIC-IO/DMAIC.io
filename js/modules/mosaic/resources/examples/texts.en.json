@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Lieferantenfreigabe nach Werk": "Supplier approval by plant",
+    "Lieferantenfreigaben": "Supplier approvals",
+    "Werk": "Plant",
+    "Werk-A": "Plant-A",
+    "Werk-B": "Plant-B",
+    "Werk-C": "Plant-C",
+    "Freigabe-Status": "Approval status",
+    "Bedingt": "Conditional",
+    "Abgelehnt": "Rejected"
+  },
+  "same": [
+    "St",
+    "OK"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Teil": "Part",
+    "Messwert": "Measurement",
+    "MSA Typ 3": "MSA Type 3",
+    "Durchmesser (mm)": "Diameter (mm)",
+    "Pizza-Zeiterfassung": "Pizza time recording",
+    "Lieferung": "Delivery",
+    "Auswerter": "Evaluator",
+    "Lieferzeit": "Delivery time"
+  },
+  "same": [
+    "Gage-RR",
+    "Operator"
+  ]
+}

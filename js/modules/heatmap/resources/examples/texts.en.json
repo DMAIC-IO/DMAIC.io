@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Mittlere Zykluszeit nach Schicht × Linie (s)": "Mean cycle time by shift × line (s)",
+    "Zykluszeit Werk 1": "Cycle time plant 1",
+    "Schicht": "Shift",
+    "Sch": "Sh",
+    "Früh": "Early",
+    "Spät": "Late",
+    "Nacht": "Night",
+    "Linie": "Line",
+    "Zykluszeit": "Cycle time"
+  },
+  "same": [
+    "Li"
+  ]
+}

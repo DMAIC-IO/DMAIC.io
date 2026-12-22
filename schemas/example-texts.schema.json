@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.qprovement.com/schemas/example-texts.schema.json",
+  "title": "Translations of the example texts (texts.<lang>.json next to the example files): German text → translation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "texts"
+  ],
+  "properties": {
+    "$schema": {
+      "$ref": "common.schema.json#/$defs/schemaRef"
+    },
+    "texts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "same": {
+      "description": "Texts that read the same in both languages",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

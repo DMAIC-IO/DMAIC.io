@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Der Hubschrauber soll lange fliegen und sanft trudeln.": "The helicopter should fly for a long time and spin gently.",
+    "Beobachtung Messestand, Live-Demo-Feedback": "Observation at the trade fair booth, live demo feedback",
+    "Langer, sanfter Flug": "Long, gentle flight",
+    "Flugzeit": "Flight time",
+    "Mittlere Flugzeit ≥ 3,0 s": "Mean flight time ≥ 3.0 s",
+    "≥ 3,0 s": "≥ 3.0 s",
+    "Stoppuhr, Mittelwert über 5 Läufe": "Stopwatch, mean of 5 runs",
+    "Streuung der Flugzeit": "Variation of the flight time",
+    "Standardabweichung der Flugzeit ≤ 0,15 s": "Standard deviation of the flight time ≤ 0.15 s",
+    "σ ≤ 0,15 s": "σ ≤ 0.15 s",
+    "Stoppuhr, Serie von Läufen": "Stopwatch, series of runs",
+    "Rotor dreht sich beim Fallen sichtbar und gleichmäßig (Autorotation, kein Trudeln/Kippen)": "Rotor turns visibly and evenly while falling (autorotation, no tumbling/tipping)",
+    "qualitativ: gleichmäßige Drehung": "qualitative: even rotation",
+    "visuelle Beobachtung (ja/nein)": "visual observation (yes/no)",
+    "Fliegt überhaupt (unbeschädigter Start, keine Bruchlandung)": "Flies at all (undamaged start, no crash landing)",
+    "Autorotation (eleganter Trudel, weiche Landung)": "Autorotation (elegant spin, soft landing)",
+    "Messestand-Besucher A": "Trade fair visitor A",
+    "Messestand-Besucher B": "Trade fair visitor B",
+    "Messestand-Besucher C": "Trade fair visitor C",
+    "Die Bestellung dauert zu lange und ich weiß nie, wo sie bleibt.": "The order takes too long and I never know where it is.",
+    "Kundeninterview 03/2026": "Customer interview 03/2026",
+    "Schnelle Lieferung": "Fast delivery",
+    "Nachvollziehbarer Lieferstatus": "Traceable delivery status",
+    "Transparente Versandkosten": "Transparent shipping costs",
+    "Persönlicher Ansprechpartner": "Personal contact",
+    "Nachhaltige Verpackung": "Sustainable packaging",
+    "Unkomplizierte Retoure": "Easy returns",
+    "Kunde A": "Customer A",
+    "Kunde B": "Customer B",
+    "Kunde C": "Customer C"
+  },
+  "same": [
+    "Autorotation"
+  ]
+}

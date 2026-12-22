@@ -1,0 +1,16 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "n.i.O.": "NOK",
+    "Prüfergebnis vorher/nachher": "Inspection result before/after",
+    "Vorher": "Before",
+    "i.O.": "OK",
+    "Nachher": "After",
+    "Prüfergebnis je Schicht": "Inspection result by shift",
+    "Schicht": "Shift",
+    "Früh": "Early",
+    "Spät": "Late",
+    "Nacht": "Night",
+    "Ergebnis": "Result"
+  }
+}

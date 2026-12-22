@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Lieferzeit": "Delivery time",
+    "Pizzaqualität": "Pizza quality",
+    "Preis": "Price",
+    "Mitarbeiterzufriedenheit": "Employee satisfaction",
+    "Reklamationsquote": "Complaint rate"
+  }
+}

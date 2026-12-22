@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Reklamationskosten Q2 nach Grund": "Complaint costs Q2 by reason",
+    "Reklamationen Q2": "Complaints Q2",
+    "Reklamationsgrund": "Complaint reason",
+    "Verspätete Lieferung": "Late delivery",
+    "Transportschaden": "Transport damage",
+    "Falschlieferung": "Wrong delivery",
+    "Beschädigte Verpackung": "Damaged packaging",
+    "Maßabweichung": "Dimensional deviation",
+    "Sonstige": "Other",
+    "Kosten": "Costs"
+  }
+}

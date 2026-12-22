@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Füllmenge": "Fill quantity",
+    "Fuellmenge_g": "Fill_quantity_g",
+    "Wartezeit": "Waiting time",
+    "Filiale_A": "Store_A",
+    "Filiale_B": "Store_B",
+    "Bearbeitungszeit": "Processing time",
+    "Altes_Verfahren": "Old_method",
+    "Neues_Verfahren": "New_method",
+    "5 Filialen Reklamationen": "5 stores complaints",
+    "Filiale_C": "Store_C",
+    "Filiale_D": "Store_D",
+    "Filiale_E": "Store_E",
+    "Wandstärke": "Wall thickness",
+    "Alter_Lieferant": "Old_supplier",
+    "Neuer_Lieferant": "New_supplier"
+  }
+}

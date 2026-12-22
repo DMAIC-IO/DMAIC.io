@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "MSA Typ 5 — binär (gut)": "MSA Type 5 — binary (good)",
+    "Teil": "Part",
+    "Prüfer": "Appraiser",
+    "Wiederholung": "Repetition",
+    "Bewertung": "Rating",
+    "Referenz": "Reference",
+    "MSA Typ 5 — binär (grenzwertig)": "MSA Type 5 — binary (marginal)",
+    "MSA Typ 5 — binär, breites Layout": "MSA Type 5 — binary, wide layout",
+    "MSA Typ 5 — nominal 3 Klassen": "MSA Type 5 — nominal 3 classes",
+    "MSA Typ 5 — ordinal 1–5": "MSA Type 5 — ordinal 1–5",
+    "MSA Typ 5 — Zähltest": "MSA Type 5 — counting test",
+    "Vorlage": "Specimen",
+    "Wdh.": "Rep."
+  },
+  "same": [
+    "ok",
+    "nok"
+  ]
+}

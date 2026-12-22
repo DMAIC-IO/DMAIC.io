@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Öffne response-optimization NACH doe-planner → Transfer zu Regression → dort „als Modell speichern“ — dann kommt das Optimum-Panel zum Leben.": "Open response-optimization AFTER doe-planner → transfer to regression → “save as model” there — then the optimum panel comes to life.",
+    "Flyer-Empfänger (Belt)": "Flyer recipient (Belt)",
+    "Zweiten Flyer für Augmentierungs-Design bauen — Rotorbreite als dritten Faktor untersuchen": "Build a second flyer for an augmentation design — investigate rotor width as the third factor",
+    "Papercraft-Enthusiast (SME)": "Papercraft enthusiast (SME)",
+    "Fallhöhen-Variation für Robustheits-Test durchführen": "Vary the drop height for a robustness test",
+    "Fluglehrer (SME)": "Flight instructor (SME)",
+    "Wurf-SOP (Loslasshöhe, Griff, Freigabetechnik) dokumentieren": "Document the drop SOP (release height, grip, release technique)",
+    "Einfache Wurfvorrichtung für reproduzierbare Fallhöhe/Rotation bauen": "Build a simple drop fixture for reproducible drop height/rotation",
+    "Qprovement-Marketing": "Qprovement Marketing",
+    "Projekt-Kickoff mit Geschäftsführung und Projektteam": "Project kickoff with management and project team",
+    "Project Charter finalisieren und freigeben lassen": "Finalize the project charter and have it approved",
+    "SIPOC für den Pizza-Lieferprozess erstellen": "Create a SIPOC for the pizza delivery process",
+    "Voice of the Customer: 30 Kundeninterviews führen": "Voice of the Customer: conduct 30 customer interviews",
+    "Stakeholder-Analyse aktualisieren (RACI je Filiale)": "Update stakeholder analysis (RACI per store)",
+    "Datenerhebungsplan: Lieferzeiten und Pizza-Temperatur (2 Wochen)": "Data collection plan: delivery times and pizza temperature (2 weeks)",
+    "Messmittel-Fähigkeit (Typ 1) für Infrarot-Thermometer durchführen": "Perform gauge capability study (Type 1) for the infrared thermometer",
+    "Ishikawa-Workshop „Lieferzeit zu lang“ mit Fahrern und Küche": "Ishikawa workshop “Delivery time too long” with drivers and kitchen",
+    "5-Why-Analyse zu den drei wichtigsten Ursachen aus Ishikawa": "5-Why analysis of the three most important causes from the Ishikawa",
+    "Hypothesentest: Lieferzeit-Mittelwerte zwischen den drei Fahrern (ANOVA)": "Hypothesis test: mean delivery times between the three drivers (ANOVA)",
+    "Routenplanungs-Tool bewerten und Pilotanbieter auswählen": "Evaluate route planning tools and select a pilot provider",
+    "Reaktionsplan und Control Chart für Lieferzeit aufsetzen": "Set up a reaction plan and control chart for delivery time",
+    "Lessons Learned Workshop und Projektabschluss": "Lessons learned workshop and project closure",
+    "Baseline-Auswertung Lieferzeit (Ppk gegen 30 min, Histogramm)": "Baseline evaluation of delivery time (Ppk against 30 min, histogram)",
+    "Pilot Routenplanung und 8-km-Liefergebiet (2 Wochen) durchführen": "Run the pilot for route planning and the 8 km delivery area (2 weeks)"
+  },
+  "same": [
+    "L. Becker",
+    "M. Müller",
+    "S. Klein",
+    "A. Schäfer",
+    "S. Conti"
+  ]
+}

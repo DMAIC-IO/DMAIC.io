@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Bolzendurchmesser": "Bolt diameter",
+    "MSA Typ 4 — Drift": "MSA Type 4 — drift",
+    "Referenz": "Reference",
+    "Messwert": "Measurement",
+    "MSA Typ 4 — linear": "MSA Type 4 — linear"
+  }
+}

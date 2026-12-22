@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Werkzeugwechsel / tool change": "Tool change",
+    "Prozess-Werte": "Process values",
+    "Wert": "Value",
+    "Wellen-Messungen": "Shaft measurements",
+    "Durchmesser": "Diameter"
+  }
+}

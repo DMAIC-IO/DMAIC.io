@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Messwert": "Measurement"
+  },
+  "same": [
+    "Setups",
+    "Setup"
+  ]
+}
