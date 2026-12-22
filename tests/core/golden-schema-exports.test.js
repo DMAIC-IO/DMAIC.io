@@ -33,6 +33,7 @@ const SCHEMA_GOLDENS = [
   'v2.8.0_schema_project.json',
   'v2.9.0_schema_project.json',
   'v2.10.0_schema_project.json',
+  'v2.11.0_schema_project.json',
 ];
 const CURRENT = SCHEMA_GOLDENS[SCHEMA_GOLDENS.length - 1];
 

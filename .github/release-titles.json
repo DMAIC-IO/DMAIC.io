@@ -210,5 +210,9 @@
   "2.10.0": {
     "de": "Feste Zeilen-Kennungen im Arbeitsblatt",
     "en": "Stable row ids in the worksheet"
+  },
+  "2.11.0": {
+    "de": "Kundenanforderungen priorisieren, Split-Plot-Pläne",
+    "en": "Prioritising customer requirements, split-plot designs"
   }
 }
