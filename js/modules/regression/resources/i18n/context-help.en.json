@@ -129,17 +129,21 @@
     },
     "degrees": {
       "help": "Which polynomial degrees the data support: per degree the number of terms and whether it is locked because the usable rows do not exceed the number of terms; plus the number of these rows."
+    },
+    "wholePlotRef": {
+      "help": "The column with the whole plot number of each run, for experiments with hard-to-change factors (split-plot); numbers or text. With it the module tests every term against the whole plot error or the subplot error. Without it there is one common error. Works only for the polynomial type; the takeover from a split-plot plan fills it in."
     }
   },
   "actions": {
     "importExperiment": {
-      "help": "Takes over a response of a DoE plan: factors as X, response as Y, polynomial without excluded terms, plus the source and the planned terms as a pending preset. The module computes degree, excluded terms and notice of the preset as soon as it is shown with readable data. The list of offered takeovers carries the ready arguments of each option.",
+      "help": "Takes over a response of a DoE plan: factors as X, response as Y, polynomial without excluded terms, plus the source and the planned terms as a pending preset. The module computes degree, excluded terms and notice of the preset as soon as it is shown with readable data. The list of offered takeovers carries the ready arguments of each option. A split-plot experiment brings its whole plot column along.",
       "params": {
         "colRefs": "The factor columns as references, at least one, each once.",
         "yRef": "The response column as a reference; not among the factor columns.",
         "designTerms": "The planned terms as canonical ids (M0, Q1, I0_1).",
         "source": "Planner instance, column id of the response and variant (identity, mean or lnvar).",
-        "command": "The command as one object with colRefs, yRef, designTerms and source."
+        "command": "The command as one object with colRefs, yRef, designTerms and source.",
+        "wholePlotRef": "The whole plot column as a reference, only for a split-plot experiment; neither among the factor columns nor the response column."
       }
     },
     "releaseImport": {
@@ -186,13 +190,14 @@
       "R2": "Coefficient of determination R² = 1 − SSE/SST: the share of the variation in Y the model explains, from 0 to 1. The tile is green from 0.8 and yellow from 0.5, red below.",
       "adjR2": "Adjusted coefficient of determination, tile Adj. R²: 1 − (1 − R²) · (n − 1)/(n − p) with p coefficients including the intercept. It drops when a term costs more degrees of freedom than it explains, so it suits comparing models. The tile takes the colour of R².",
       "R2pred": "Predicted coefficient of determination, tile R²(pred): 1 − PRESS/SST, where PRESS is the sum of the squared leave-one-out residuals eᵢ/(1 − hᵢᵢ). It measures how well the model predicts new data; well below R² it points to overfitting. Empty when a point has leverage 1 (hᵢᵢ = 1, e.g. with only two distinct X values, one of which occurs once): there is no prediction for it without itself.",
-      "Se": "Standard error of the regression, tile Std. Error: S = √MSE, the typical deviation of the observations from the model, in the units of Y.",
-      "Fstat": "F statistic of the overall model, F = MSR/MSE from the Regression row of the ANOVA table; 0 when MSE is 0. The tile shows two decimals.",
-      "fPVal": "p-value of the F test, tile p-value (F): the probability of an F at least this large if all coefficients except the intercept were 0, from the F distribution with the degrees of freedom of regression and residuals. Below α the model counts as significant and the tile is green, below 2α yellow. 1 when the model has no degree of freedom or MSE is 0.",
+      "Se": "Standard error of the regression, tile Std. Error: S = √MSE, the typical deviation of the observations from the model, in the units of Y. Empty for split-plot, which has two errors.",
+      "Fstat": "F statistic of the overall model, F = MSR/MSE from the Regression row of the ANOVA table; 0 when MSE is 0. The tile shows two decimals. Empty for split-plot.",
+      "fPVal": "p-value of the F test, tile p-value (F): the probability of an F at least this large if all coefficients except the intercept were 0, from the F distribution with the degrees of freedom of regression and residuals. Below α the model counts as significant and the tile is green, below 2α yellow. 1 when the model has no degree of freedom or MSE is 0. Empty for split-plot.",
       "dw": "Durbin-Watson statistic Σ(eᵢ − eᵢ₋₁)²/SSE over the residuals in data order, between 0 and 4: around 2 no autocorrelation, below 1.5 positive, above 2.5 negative. 0 when SSE is 0; the tile shows three decimals.",
       "coefficients": "The coefficient table, one row per estimated coefficient: for the polynomial first Intercept, then the terms; for exponential and power ln(a) and b, for logarithmic Intercept and ln(x) — the coefficients of the straight line on the ln scale.",
       "excludedTerms": "The terms left out of the polynomial, by hand or because of aliasing, each as term name without level.",
-      "anova": "The analysis of variance of the model with the rows Regression, one per term, Residuals and Total; the same numbers as in the ANOVA table. For exponential, logarithmic and power there is one term row for the slope (b or ln(x)) on the ln scale, as in Minitab."
+      "anova": "The analysis of variance of the model with the rows Regression, one per term, Residuals and Total; the same numbers as in the ANOVA table. For exponential, logarithmic and power there is one term row for the slope (b or ln(x)) on the ln scale, as in Minitab.",
+      "splitPlot": "State of the split-plot analysis; only with a chosen Whole Plot column."
     },
     "Coefficient": {
       "term": "The coefficient name: Intercept, a column name or a square or interaction term. A categorical predictor gets one row per level, whose name carries the level; including and excluding uses the term name without level.",
@@ -207,16 +212,18 @@
     "Anova": {
       "regression": "The Regression row: the variation SSR explained by the model, with the F test of the overall model; degrees of freedom equal to the number of coefficients, not counting the constant term (the intercept for polynomial and logarithmic, the prefactor a for exponential and power).",
       "terms": "One indented row per term. When the polynomial is fitted with term blocks, this is the Type III decomposition per term block: the sum of squares the block explains in addition to all others, with the F test of the block. Otherwise one row per coefficient with SS = t² · MSE and one degree of freedom; for exponential, logarithmic and power the single row of the slope.",
-      "error": "The Residuals row: the unexplained variation SSE with n − p degrees of freedom and MSE = SSE/(n − p).",
-      "total": "The Total row: the total variation SST = Σ(yᵢ − ȳ)² with n − 1 degrees of freedom, the sum of Regression and Residuals."
+      "error": "The Residuals row: the unexplained variation SSE with n − p degrees of freedom and MSE = SSE/(n − p). For split-plot the row is called Subplot error and holds only the variation within whole plots.",
+      "total": "The Total row: the total variation SST = Σ(yᵢ − ȳ)² with n − 1 degrees of freedom, the sum of Regression and Residuals.",
+      "wholePlotError": "The Whole plot error row: the variation between whole plots the model does not explain. The hard-to-change factors are tested against it. Only for split-plot."
     },
     "AnovaRow": {
       "term": "The term name; only the term rows carry it.",
       "ss": "Sum of squares of the row, column SS: the variation this source explains, that is left over (Residuals) or that is present in total (Total).",
       "df": "Degrees of freedom of the row, column DF.",
       "ms": "Mean square of the row, column MS = SS/DF. Missing in the Total row.",
-      "f": "F value of the row, column F: MS of the row divided by MS of the residuals. Only in the Regression row and the term rows.",
-      "p": "p-value of the F test of the row, from the F distribution with the DF of the row and the DF of the residuals; below α the row is highlighted as significant. Only in the Regression row and the term rows; empty where no p-value can be computed."
+      "f": "F value of the row, column F: MS of the row divided by MS of the residuals. Only in the Regression row and the term rows. For split-plot the denominator is the error the term is tested against, and the Regression row has no F value.",
+      "p": "p-value of the F test of the row, from the F distribution with the DF of the row and the DF of the residuals; below α the row is highlighted as significant. Only in the Regression row and the term rows; empty where no p-value can be computed.",
+      "testedAgainst": "The error the term is tested against: whole plot error, subplot error, or both when the term lies partly between and partly within whole plots. Only in the term rows and only for split-plot."
     },
     "DesignNotice": {
       "aliased": "The terms the experimental design cannot separate from others and that were therefore excluded, each with the terms it is aliased with.",
@@ -246,7 +253,8 @@
       "colRefs": "The factor columns as references.",
       "yRef": "The response column as a reference.",
       "designTerms": "The planned terms as canonical ids.",
-      "source": "Planner instance, column id of the response and variant."
+      "source": "Planner instance, column id of the response and variant.",
+      "wholePlotRef": "The whole plot column as a reference, only for a split-plot experiment."
     },
     "Predictor": {
       "id": "The id of the input.",
@@ -271,6 +279,10 @@
       "dataHash": "The checksum of the training data.",
       "createdAt": "Time of the first save.",
       "updatedAt": "Time of the last save."
+    },
+    "SplitPlotState": {
+      "reason": "Why there are no tests: missingWholePlot (values are missing in the Whole Plot column), singleRunPlots (only one run per whole plot), unbalanced (not balanced), singular (terms cannot be separated) or hierarchy (lower-order terms are missing in the model). Empty when the analysis exists.",
+      "missing": "The terms that have to be in the model again for the analysis of variance because an interaction or power builds on them; otherwise an empty list."
     }
   }
 }

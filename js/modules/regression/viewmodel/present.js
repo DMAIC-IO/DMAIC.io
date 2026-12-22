@@ -8,7 +8,7 @@
  */
 import { formatNumber, decimalSeparator } from '../../../core/number-format.js';
 import { anovaOf } from '../domain/analyze.js';
-import { coefficientRows } from '../domain/tables.js';
+import { coefficientRows, ERROR_NAMES } from '../domain/tables.js';
 
 /** @typedef {(key: string, params?: object) => string} T */
 
@@ -46,9 +46,10 @@ export function fmt(v, lang, d = 4) {
 
 /**
  * Ein p-Wert mit vier Stellen, unter 0,0001 als „< 0,0001“.
- * @param {number} p @param {string} lang @returns {string}
+ * @param {number|null|undefined} p ohne Wert ein Strich @param {string} lang @returns {string}
  */
 export function fmtP(p, lang) {
+  if (p == null) return EN_DASH;
   return p < 0.0001 ? `< ${formatNumber(0.0001, lang, { decimals: 4 })}` : formatNumber(p, lang, { decimals: 4 });
 }
 
@@ -66,7 +67,7 @@ const r2Class = (v) => (v >= 0.8 ? 'dmike-kpi--good' : v >= 0.5 ? 'dmike-kpi--wa
  */
 export function kpisOf(r, alpha, t, lang) {
   const r2 = r2Class(r.R2);
-  const pClass = r.fPVal < alpha ? 'dmike-kpi--good' : r.fPVal < alpha * 2 ? 'dmike-kpi--warn' : 'dmike-kpi--bad';
+  const pClass = r.fPVal == null ? '' : r.fPVal < alpha ? 'dmike-kpi--good' : r.fPVal < alpha * 2 ? 'dmike-kpi--warn' : 'dmike-kpi--bad';
   const r2p = r.R2pred ?? null;
   return {
     r2: { value: fmt(r.R2, lang), mod: r2, tip: t('tipR2') },
@@ -110,14 +111,18 @@ function sigClasses(p, alpha) {
 
 /**
  * Die ANOVA-Tabelle als Texte.
- * @param {any} r @param {number} alpha @param {string} lang
+ * @param {any} r @param {number} alpha @param {string} lang @param {T} t
  */
-export function anovaView(r, alpha, lang) {
+export function anovaView(r, alpha, lang, t) {
   const a = anovaOf(r);
   if (!a) return null;
   const reg = sigClasses(a.regression.p, alpha);
   const int = (/** @type {number|null|undefined} */ v) => (v == null ? '' : formatNumber(v, lang));
+  const wp = a.wholePlotError;
   return {
+    splitPlot: Boolean(wp),
+    errorLabel: t(wp ? 'sourceSubplotError' : 'sourceResiduals'),
+    ssWp: wp ? fmt(wp.ss, lang) : '', dfWp: wp ? int(wp.df) : '', msWp: wp ? fmt(wp.ms, lang) : '',
     regRowClass: reg.trClass, pSig: reg.pSig,
     ssr: fmt(a.regression.ss, lang), dfReg: int(a.regression.df), msr: fmt(a.regression.ms, lang),
     fstat: fmt(a.regression.f, lang), fp: fmtP(a.regression.p, lang),
@@ -130,6 +135,7 @@ export function anovaView(r, alpha, lang) {
         ss: fmt(row.ss, lang), df: int(row.df), ms: fmt(row.ms, lang), f: fmt(row.f, lang),
         p: Number.isFinite(row.p) ? fmtP(row.p, lang) : EN_DASH,
         pSig: c.pSig, trClass: `${c.trClass} reg__tr--term`.trim(),
+        testedAgainst: row.testedAgainst ? t(ERROR_NAMES[row.testedAgainst]) : '',
       };
     }),
   };
@@ -215,6 +221,22 @@ export function designNoticeLines(n, t) {
   if (!n) return [];
   const lines = n.aliased.map((a) => t('designNoticeAliased', { term: a.term, with: a.with.join(', ') }));
   if (n.saturated.length > 0) lines.push(t('designNoticeSaturated', { terms: n.saturated.join(', ') }));
+  return lines;
+}
+
+/**
+ * What to know about the tests of a split-plot model: the reason without
+ * them, otherwise what is different from an ordinary ANOVA.
+ * @param {any} r full result @param {T} t
+ * @returns {string[]} empty without a whole plot column
+ */
+export function splitPlotLines(r, t) {
+  const sp = r?.splitPlot;
+  if (!sp) return [];
+  if (sp.reason) return [t(`splitPlotReason_${sp.reason}`, { terms: sp.missing.join(', ') })];
+  const lines = [t('splitPlotInfo')];
+  if (sp.anova.wholePlotError.df < 1) lines.push(t('splitPlotNoWholePlotError'));
+  if (sp.centered) lines.push(t('splitPlotCentered'));
   return lines;
 }
 

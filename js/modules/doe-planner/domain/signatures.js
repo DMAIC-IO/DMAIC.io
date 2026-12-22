@@ -11,6 +11,14 @@
 import { isOptimal } from './design.js';
 
 /**
+ * A factor as both signatures name it. The flag counts only when set, so
+ * signatures stored before it existed stay valid.
+ * @param {{ name: string, unit: string, kind: string, levels: string[], hardToChange?: boolean }} f
+ * @returns {any[]}
+ */
+const factorKey = (f) => [f.name, f.unit, f.kind, f.levels, ...(f.hardToChange === true ? ['hard'] : [])];
+
+/**
  * A freshly added factor that nobody has touched yet.
  * @param {{ name: string, unit: string, kind: string, levels: string[] }} f
  * @returns {boolean}
@@ -33,7 +41,7 @@ export function configSignature(m) {
   const o = m.options;
   const withSource = isOptimal(m) && Boolean(m.sourceWorksheet);
   return JSON.stringify({
-    factors: m.factors.filter((f) => !isBlankFactor(f)).map((f) => [f.name, f.unit, f.kind, f.levels]),
+    factors: m.factors.filter((f) => !isBlankFactor(f)).map(factorKey),
     designType: m.designType,
     selectedRes: m.selectedRes ? [m.selectedRes.k, m.selectedRes.runs] : null,
     selectedPBIdx: m.selectedPBIdx,
@@ -56,7 +64,8 @@ export function designSignature(m) {
   if (!m.design) return null;
   return JSON.stringify({
     designType: m.design.designType,
-    factors: m.factors.filter((f) => !isBlankFactor(f)).map((f) => [f.name, f.unit, f.kind, f.levels]),
+    factors: m.factors.filter((f) => !isBlankFactor(f)).map(factorKey),
     coded: m.design.codedMatrix,
+    ...(m.design.wholePlotIds ? { wholePlots: m.design.wholePlotIds } : {}),
   });
 }

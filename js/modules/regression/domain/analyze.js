@@ -15,6 +15,7 @@ import {
 } from '../../../engines/regression-engine.js';
 import { tInv } from '../../../engines/math-utils.js';
 import { parseDecimalInput } from '../../../core/parse-decimal.js';
+import { splitPlotOf, withSplitPlot } from './split-plot.js';
 import { readCol, descriptorOf, numericOf, pairedOf, refKey, isCategoricalColumn } from './columns.js';
 
 /** @typedef {import('../../../core/source-reader.js').Source} Source */
@@ -31,6 +32,7 @@ export const DEGREES = Object.freeze(/** @type {const} */ ([1, 2, 3]));
  * @typedef {object} Inputs
  * @property {readonly ColumnRef[]} colRefs
  * @property {ColumnRef|null} yRef
+ * @property {ColumnRef|null} [wholePlotRef]  whole plot of each run, polynomial only
  * @property {string} regType
  * @property {number} polyDegree
  * @property {number} confLevel
@@ -104,7 +106,8 @@ export function readInputs(m, src) {
  * Wert haben (kategoriale X: eine bekannte Stufe).
  * @param {Column[]} xCols @param {Column} yCol
  * @returns {{ predictors: any[], data: { columns: Record<string, any[]>, y: number[] },
- *   xDescs: import('./columns.js').Descriptor[], xFilteredRaw: any[][], yFiltered: number[] }}
+ *   xDescs: import('./columns.js').Descriptor[], xFilteredRaw: any[][], yFiltered: number[], rows: number[] }}
+ *   `rows`: index of each used row in the sheet
  */
 export function polyData(xCols, yCol) {
   const yRaw = numericOf(yCol);
@@ -112,6 +115,7 @@ export function polyData(xCols, yCol) {
   const maxLen = Math.min(yRaw.length, ...xDescs.map((d) => d.values.length));
   /** @type {number[]} */ const yFiltered = [];
   /** @type {any[][]} */ const xFilteredRaw = xDescs.map(() => []);
+  /** @type {number[]} */ const rows = [];
   for (let i = 0; i < maxLen; i++) {
     const yv = yRaw[i];
     if (yv == null || !Number.isFinite(yv)) continue;
@@ -124,13 +128,14 @@ export function polyData(xCols, yCol) {
     }
     if (!allOk) continue;
     yFiltered.push(yv);
+    rows.push(i);
     for (let j = 0; j < xDescs.length; j++) xFilteredRaw[j].push(xDescs[j].values[i]);
   }
   const predictors = xDescs.map((d) => (d.kind === 'categorical'
     ? { id: d.name, kind: 'categorical', levels: d.levels, reference: d.reference }
     : { id: d.name, kind: 'continuous' }));
   const data = { columns: Object.fromEntries(predictors.map((p, j) => [p.id, xFilteredRaw[j]])), y: yFiltered };
-  return { predictors, data, xDescs, xFilteredRaw, yFiltered };
+  return { predictors, data, xDescs, xFilteredRaw, yFiltered, rows };
 }
 
 /**
@@ -159,13 +164,14 @@ function aliasedTermsError(spec, data) {
  * Das Polynom über alle X (Altform `runPolynomial` und
  * `adaptFitToLegacyResult`).
  * @param {Inputs} m @param {Column[]} xCols @param {Column} yCol
+ * @param {Column|null} wpCol  whole plots of a split-plot design
  * @returns {Analysis}
  */
-function polynomial(m, xCols, yCol) {
+function polynomial(m, xCols, yCol, wpCol) {
   // Ein kategorialer Faktor mit weniger als zwei Stufen trägt kein Modell.
   const flat = xCols.find((c) => isCategoricalColumn(c) && descriptorOf(c).kind !== 'categorical');
   if (flat) return fail('errCategoricalLevels', { name: flat.name });
-  const { predictors, data, xDescs, xFilteredRaw, yFiltered } = polyData(xCols, yCol);
+  const { predictors, data, xDescs, xFilteredRaw, yFiltered, rows } = polyData(xCols, yCol);
   const xNames = xDescs.map((d) => d.name);
   const yName = yCol.name;
   if (yFiltered.length < 3) return fail('errMinData', { n: yFiltered.length });
@@ -259,7 +265,9 @@ function polynomial(m, xCols, yCol) {
     },
     equation: fit.equation,
   };
-  return { ...NONE, kind: 'poly', poly };
+  if (!wpCol) return { ...NONE, kind: 'poly', poly };
+  const wholePlots = rows.map((i) => { const v = wpCol.values[i]; return v === '' || v === undefined ? null : v; });
+  return { ...NONE, kind: 'poly', poly: withSplitPlot(poly, splitPlotOf(spec, allTerms, data, wholePlots)) };
 }
 
 /**
@@ -313,11 +321,14 @@ export function analyze(m, src) {
   if (!Array.isArray(m.colRefs) || m.colRefs.length === 0 || !m.yRef) return NONE;
   const cols = readInputs(m, src);
   if (!cols) return fail('errColumnMissing');
-  const key = JSON.stringify([m.regType, m.polyDegree, m.confLevel, m.excludedTerms, m.colRefs, cols]);
+  const wpRef = m.regType === 'polynomial' ? m.wholePlotRef : null;
+  const wpCol = wpRef ? readCol(src, wpRef) : null;
+  if (wpRef && !wpCol) return fail('errColumnMissing');
+  const key = JSON.stringify([m.regType, m.polyDegree, m.confLevel, m.excludedTerms, m.colRefs, cols, wpCol]);
   const memo = memos.get(m);
   if (memo && memo.key === key) return memo.value;
   runs++;
-  const value = m.regType === 'polynomial' ? polynomial(m, cols.xs, cols.y) : singleX(m, cols.xs, cols.y);
+  const value = m.regType === 'polynomial' ? polynomial(m, cols.xs, cols.y, wpCol) : singleX(m, cols.xs, cols.y);
   memos.set(m, { key, value });
   return value;
 }
@@ -346,12 +357,36 @@ export function activeResultOf(a, stored) {
 }
 
 /**
+ * The ANOVA of a split-plot model: two error rows and the error of each term.
+ * Without an analysis only the sums of squares of the fit, no tests.
+ * @param {any} r
+ * @returns {{ regression: any, terms: any[], wholePlotError?: any, error: any, total: any }}
+ */
+function splitPlotAnova(r) {
+  const own = r.splitPlot.anova;
+  const regression = { ss: r.SSR, df: r.dfReg, ms: r.MSR, f: null, p: null };
+  const total = { ss: r.SST, df: r.dfTot };
+  if (!own) return { regression, terms: [], error: { ss: r.SSE, df: r.dfRes, ms: r.MSE }, total };
+  return {
+    regression,
+    terms: own.terms.map((/** @type {any} */ t) => ({
+      term: t.id, ss: t.ss, df: t.df, ms: t.ms, f: t.f, p: t.p,
+      testedAgainst: { wp: 'wholePlot', sp: 'subplot', mixed: 'both' }[/** @type {'wp'|'sp'|'mixed'} */ (t.stratum)],
+    })),
+    wholePlotError: { ...own.wholePlotError },
+    error: { ...own.subplotError },
+    total,
+  };
+}
+
+/**
  * Die ANOVA-Zerlegung eines Ergebnisses als Rohzahlen.
  * @param {any} r
- * @returns {{ regression: any, terms: any[], error: any, total: any }|null}
+ * @returns {{ regression: any, terms: any[], wholePlotError?: any, error: any, total: any }|null}
  */
 export function anovaOf(r) {
   if (!r || typeof r.SSR !== 'number') return null;
+  if (r.splitPlot) return splitPlotAnova(r);
   /** @type {any[]} */
   const terms = [];
   if (Array.isArray(r.blocks) && r.blocks.length > 0) {
@@ -408,7 +443,8 @@ export function apiResult(r, regType) {
       };
     }),
     excludedTerms: [...(r.excludeTerms ?? [])],
-    anova: a ? /** @type {any} */ ({ regression: finRow(a.regression), terms: a.terms.map(finRow), error: finRow(a.error), total: finRow(a.total) }) : null,
+    ...(r.splitPlot ? { splitPlot: { reason: r.splitPlot.reason, missing: [...r.splitPlot.missing] } } : {}),
+    anova: a ? /** @type {any} */ ({ regression: finRow(a.regression), terms: a.terms.map(finRow), ...(a.wholePlotError ? { wholePlotError: finRow(a.wholePlotError) } : {}), error: finRow(a.error), total: finRow(a.total) }) : null,
   };
 }
 

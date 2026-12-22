@@ -9,7 +9,9 @@
  * Structural columns (run order, std order, block, replicate, factors) are
  * hard-locked so nobody edits the design by accident. Replicated designs
  * get two helper columns per response (mean, ln(variance), soft-locked)
- * whose formulas aggregate over the runs with the same std order.
+ * whose formulas aggregate over the runs with the same std order. A
+ * split-plot design gets its whole plot column instead: runs of one whole
+ * plot are no independent replicates.
  */
 import { ROLE } from '../../../core/datagrid/datagrid-roles.js';
 import { actualRows } from './design.js';
@@ -21,6 +23,7 @@ import { actualRows } from './design.js';
  * @property {string} stdOrder name of the std-order column (the aggregate formulas name it)
  * @property {string} block name of the block column
  * @property {string} replicate name of the replicate column
+ * @property {string} [wholePlot] name of the whole plot column of a split-plot design
  * @property {string} factor prefix of an unnamed factor ("Factor" → "Factor A")
  * @property {string} meanSuffix suffix of a mean helper column
  * @property {string} lnVarSuffix suffix of an ln(variance) helper column
@@ -56,6 +59,7 @@ import { actualRows } from './design.js';
  * @property {number} stdOrder std-order column
  * @property {number} block block column
  * @property {number} replicate replicate column
+ * @property {number} [wholePlot] whole plot column, only for a split-plot design
  * @property {number[]} factors factor columns, in factor order
  * @property {number[]} responses response columns, in response order
  * @property {number[]} means mean helper columns, parallel to responses; [] without replicates
@@ -78,7 +82,7 @@ const filled = (n, v) => new Array(n).fill(v);
  * existing worksheet (the first `sourceRowCount` rows), the rest stays empty.
  *
  * @param {{ actualMatrix: Array<Array<number|string>>, codedMatrix: number[][], runOrder: number[],
- *   stdOrder: number[], replicateIds?: number[], sourceRowCount?: number,
+ *   stdOrder: number[], replicateIds?: number[], wholePlotIds?: number[], sourceRowCount?: number,
  *   sourceResponseSeeds?: Array<Array<number|null>> }} design a generated design
  * @param {Array<{ name: string, unit?: string, kind?: string, levels: string[] }>} factors
  * @param {Array<{ name: string, unit?: string }>} responses
@@ -89,7 +93,7 @@ const filled = (n, v) => new Array(n).fill(v);
  */
 export function designColumns(design, factors, responses, { names, managedRef }) {
   const nRuns = design.actualMatrix.length;
-  const hasReplicates = nRuns > 0 && Array.isArray(design.replicateIds)
+  const hasReplicates = nRuns > 0 && !design.wholePlotIds && Array.isArray(design.replicateIds)
     && design.replicateIds.some((v) => v > 1);
   /** @type {(lock: 'hard'|'soft', reason: string) => ColumnMeta} */
   const lockMeta = (lock, reason) => (managedRef === null || managedRef === undefined
@@ -116,6 +120,10 @@ export function designColumns(design, factors, responses, { names, managedRef })
   orderColumn(names.stdOrder, [...design.stdOrder], 'group-id', ROLE.IDENTIFIER);
   orderColumn(names.block, filled(nRuns, 1), 'block-column', ROLE.CATEGORICAL);
   orderColumn(names.replicate, [...(design.replicateIds || filled(nRuns, 1))], 'replicate-id', ROLE.CATEGORICAL);
+  if (design.wholePlotIds) {
+    ids.wholePlot = columns.length;
+    orderColumn(names.wholePlot ?? 'Whole Plot', [...design.wholePlotIds], 'whole-plot-id', ROLE.CATEGORICAL);
+  }
 
   const actual = actualRows(design, factors);
   factors.forEach((f, fi) => {

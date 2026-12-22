@@ -138,6 +138,42 @@ function plotMeans(v, plots) {
   return out;
 }
 
+/**
+ * Row indices per whole plot, in order of appearance.
+ * @param {Array<string|number>} wholePlots - whole plot of each run
+ * @returns {number[][]}
+ */
+function groupPlots(wholePlots) {
+  /** @type {Map<string|number, number[]>} */
+  const byPlot = new Map();
+  wholePlots.forEach((w, i) => {
+    const rows = byPlot.get(w);
+    if (rows) rows.push(i); else byPlot.set(w, [i]);
+  });
+  return [...byPlot.values()];
+}
+
+/**
+ * Rank of whole plot means.
+ * @param {number[][]} means
+ * @param {number[][]} columns - the columns the means come from
+ * @returns {number}
+ */
+const rankOf = (means, columns) => appendBlock([], /** @type {any} */ (significant(means, columns)), PURE_TOL);
+
+/**
+ * Degrees of freedom a model leaves for the whole plot error of a balanced
+ * design. Needs no response, so a plan can be judged before its runs.
+ * @param {number[][]} X - model matrix with the intercept; dependent columns do not matter
+ * @param {Array<string|number>} wholePlots - whole plot of each run
+ * @returns {number}
+ */
+export function wholePlotErrorDf(X, wholePlots) {
+  const plots = groupPlots(wholePlots);
+  const columns = X[0].map((_, j) => X.map((row) => row[j]));
+  return plots.length - rankOf(columns.map((c) => plotMeans(c, plots)), columns);
+}
+
 /** @param {number[]} v @returns {number} sum of squares */
 const squares = (v) => v.reduce((s, x) => s + x * x, 0);
 
@@ -162,13 +198,7 @@ const stratumOf = (ss, df) => ({ ss, df, ms: df > 0 ? ss / df : null });
  */
 export function analyzeSplitPlot({ X, y, blocks, wholePlots }) {
   const n = y.length;
-  /** @type {Map<string|number, number[]>} */
-  const byPlot = new Map();
-  wholePlots.forEach((w, i) => {
-    const rows = byPlot.get(w);
-    if (rows) rows.push(i); else byPlot.set(w, [i]);
-  });
-  const plots = [...byPlot.values()];
+  const plots = groupPlots(wholePlots);
   if (plots.every((rows) => rows.length < MIN_PLOT_SIZE)) return { ok: false, reason: 'singleRunPlots' };
   if (plots.some((rows) => rows.length !== plots[0].length)) return { ok: false, reason: 'unbalanced' };
 
@@ -184,7 +214,7 @@ export function analyzeSplitPlot({ X, y, blocks, wholePlots }) {
   if (!ols) return { ok: false, reason: 'singular' };
 
   const between = plotMeans(ols.residuals, plots);
-  const dfWp = plots.length - appendBlock([], /** @type {any} */ (significant(means, columns)), PURE_TOL);
+  const dfWp = plots.length - rankOf(means, columns);
   const wholePlotError = stratumOf(squares(between), dfWp);
   const subplotError = stratumOf(squares(ols.residuals.map((r, i) => r - between[i])), n - p - dfWp);
 

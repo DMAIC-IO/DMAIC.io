@@ -18,6 +18,9 @@ import { MIN_LEVELS, MIN_RESPONSES } from '../domain/model.js';
  * @typedef {import('../domain/model.types.js').StateFields['factors'][number]} Factor
  */
 
+/** Reasons of an invalid plan that come from its hard-to-change factors. */
+const SPLIT_PLOT_REASONS = Object.freeze(['allFactorsHard', 'splitPlotDesignType', 'splitPlotCenterPoints', 'splitPlotSmallPlots']);
+
 /** @param {any} v @returns {any} a plain deep copy */
 const plain = (v) => JSON.parse(JSON.stringify(v));
 
@@ -82,6 +85,40 @@ export const factorsView = (ctx) => ({
       ? { ...x, kind, unit: kind === 'categorical' ? '' : x.unit }
       : x));
     setFields(this.model, { factors });
+  },
+
+  /** @param {Factor} f @returns {boolean} */
+  isHardToChange(f) { return f.hardToChange === true; },
+
+  /**
+   * Marks a factor as hard to change or takes the mark away.
+   * @param {Factor} f @param {Event} event change of the checkbox
+   * @returns {void}
+   */
+  hardToChangeChanged(f, event) {
+    const on = /** @type {HTMLInputElement} */ (event.target).checked;
+    const factors = plain(this.model.factors).map((/** @type {Factor} */ x) => {
+      if (x.id !== f.id) return x;
+      const { hardToChange: _old, ...rest } = x;
+      return on ? { ...rest, hardToChange: true } : rest;
+    });
+    setFields(this.model, { factors });
+  },
+
+  /** Why the hard factors allow no design; '' without such a reason. @returns {string} */
+  get splitPlotProblem() {
+    return SPLIT_PLOT_REASONS.includes(this.invalidReason) ? this.t(`splitPlotReason_${this.invalidReason}`) : '';
+  },
+
+  /** What to know about the current split-plot design. @returns {Array<{ key: string, text: string }>} */
+  get splitPlotNotes() {
+    const sp = this.splitPlot;
+    if (!sp) return [];
+    const keys = ['splitPlotInfo'];
+    if (sp.errorDf < 1) keys.push('splitPlotNoError');
+    keys.push('splitPlotPower');
+    if (this.model.options.replicates > 1) keys.push('splitPlotNoDispersion');
+    return keys.map((key) => ({ key, text: this.t(key, { plots: sp.wholePlots, runs: sp.runsPerPlot }) }));
   },
 
   /**

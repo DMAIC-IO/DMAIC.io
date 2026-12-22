@@ -23,6 +23,9 @@
       },
       "levels": {
         "help": "Die Stufen wie eingegeben, die niedrigste zuerst."
+      },
+      "hardToChange": {
+        "help": "Der Faktor ist teuer oder langsam umzustellen, z.B. eine Ofentemperatur. Er bleibt dann über mehrere Läufe eingestellt (ein Whole Plot), die übrigen Faktoren wechseln darin: ein Split-Plot-Plan. Nur für voll- und teilfaktorielle Pläne ohne Zentrumspunkte, und mindestens ein Faktor muss leicht änderbar bleiben. Um schwer änderbare Faktoren zu testen, braucht es meist 2 oder mehr Replikate. Ohne Angabe gilt false."
       }
     },
     "responses": {
@@ -37,7 +40,7 @@
     "options": {
       "help": "Die Planoptionen: zufällige Reihenfolge, Zentralpunkte, Wiederholungen, beim Central-Composite-Plan Sternpunktabstand und Zentralpunkte, beim Box-Behnken-Plan die Zentralpunkte, beim Taguchi-Plan das Array, beim optimalen Plan Laufzahl, Modellterme und verbotene Faktorkombinationen.",
       "randomize": {
-        "help": "Randomisieren schützt vor systematischen Störgrößen (z.B. Ermüdung, Temperatur-Drift, Materialchargen). EMPFOHLEN in den meisten Fällen.\n\nNICHT randomisieren, wenn:\n• Umrüsten zwischen Faktor-Stufen sehr teuer oder zeitaufwändig ist (z.B. Ofentemperatur)\n• Split-Plot-Designs bewusst eingesetzt werden\n• EVOP läuft und die Reihenfolge festgelegt sein muss\n\nFaustregel: Im Zweifel immer randomisieren.\n\nDie Laufreihenfolge zufällig mischen (true) oder in Standardreihenfolge lassen (false)."
+        "help": "Randomisieren schützt vor systematischen Störgrößen (z.B. Ermüdung, Temperatur-Drift, Materialchargen). EMPFOHLEN in den meisten Fällen.\n\nIst das Umrüsten eines Faktors teuer oder langsam (z.B. Ofentemperatur), kennzeichne ihn als „schwer änderbar“ und lass die Randomisierung an: Dann werden erst die Whole Plots gemischt, danach die Läufe darin.\n\nNICHT randomisieren, wenn:\n• EVOP läuft und die Reihenfolge festgelegt sein muss\n\nFaustregel: Im Zweifel immer randomisieren.\n\nDie Laufreihenfolge zufällig mischen (true) oder in Standardreihenfolge lassen (false)."
       },
       "centerPoints": {
         "help": "Zentrumsversuche sind Wiederholungen im Mittelpunkt aller Faktoren (alle Stufen auf dem mittleren Wert).\n\nWas sie bringen:\n• Schätzung der reinen Versuchsstreuung (Replicate Error) — ohne sie gibt es bei 2^k-Designs ohne Wiederholungen keinen unabhängigen Fehlerschätzer\n• Prüfung auf Krümmung (Curvature Check) — weicht der Mittelwert im Zentrum signifikant vom Modell ab, sind quadratische Effekte vorhanden\n• Günstig: nur 3 zusätzliche Versuche für beide Vorteile\n\nWann verwenden:\n• EMPFOHLEN bei 2^k- und Teilfaktoriell-Designs ohne sonstige Wiederholungen\n• Nicht nötig bei CCD (hat eigene Zentrumspunkte) oder Box-Behnken\n\nDrei Zentralpunkte in der Mitte der stetigen Faktoren anhängen; sie zeigen Krümmung. Nur wo der Plantyp sie vorsieht."
@@ -105,6 +108,9 @@
       "replicateIds": {
         "help": "Die Nummer der Wiederholung je Lauf."
       },
+      "wholePlotIds": {
+        "help": "Die Nummer des Whole Plots je Lauf; fehlt ohne schwer änderbaren Faktor."
+      },
       "resolution": {
         "help": "Die Auflösung: III, IV, V, Full, CCD und so weiter; leer ohne."
       },
@@ -158,6 +164,9 @@
       },
       "stdOrderColumnId": {
         "help": "Die Spalte der Standardreihenfolge; null, wenn sie fehlt."
+      },
+      "wholePlotColumnId": {
+        "help": "Die Spalte der Whole Plots; fehlt ohne schwer änderbaren Faktor."
       },
       "designSignature": {
         "help": "Die Signatur des Plans beim Anlegen des Blatts; weicht sie vom Plan ab, veraltet das Blatt."
@@ -239,7 +248,7 @@
       "help": "Ob die Konfiguration einen Plan ergibt. Ein gültiger Plan entsteht nach etwa einer Sekunde von selbst."
     },
     "invalidReason": {
-      "help": "Warum noch kein Plan entsteht: zu wenige Faktoren, doppelte Faktornamen, ein unvollständiger Faktor, keine oder eine unbenannte Zielgröße, kein Plantyp, mehrstufige Faktoren bei einem zweistufigen Plantyp, eine fehlende typeigene Auswahl oder zu wenige Läufe im optimalen Plan. Bei einem gültigen Plan gibt es keinen Grund."
+      "help": "Warum noch kein Plan entsteht: zu wenige Faktoren, doppelte Faktornamen, ein unvollständiger Faktor, keine oder eine unbenannte Zielgröße, kein Plantyp, mehrstufige Faktoren bei einem zweistufigen Plantyp, eine fehlende typeigene Auswahl oder zu wenige Läufe im optimalen Plan. Bei einem gültigen Plan gibt es keinen Grund. Bei schwer änderbaren Faktoren außerdem: alle Faktoren schwer änderbar, ein anderer Plantyp als voll- oder teilfaktoriell, Zentrumspunkte oder nur ein Lauf je Whole Plot."
     },
     "summary": {
       "help": "Geplante Läufe mit Wiederholungen, Auflösung und Läufe des erzeugten Plans."
@@ -249,6 +258,9 @@
     },
     "evaluation": {
       "help": "Die Bewertung des erzeugten Plans: Effizienz, VIF, Aliasstruktur und Trennschärfe; null ohne Plan."
+    },
+    "splitPlot": {
+      "help": "Die Whole Plots des aktuellen Split-Plot-Plans; null ohne schwer änderbaren Faktor, ohne Plan und solange ein neuer aussteht."
     },
     "evop": {
       "help": "Das EVOP-Projekt mit seinen Phasen; null außerhalb des Projektmodus."
@@ -636,6 +648,11 @@
       "alias": "Zeigt, welche Effekte im teilfaktoriellen Plan nicht voneinander trennbar sind. Vermengte Effekte können nicht unabhängig geschätzt werden.\n\nGeneratoren und je Term die Terme, mit denen er vermengt ist; fehlt ohne Vermengung.",
       "power": "Statistische Power: Wahrscheinlichkeit, einen Effekt gegebener Größe zu erkennen. Power >= 80% gilt als ausreichend.\n\nTrennschärfe je Effektgröße; ohne Freiheitsgrade für den Fehler bleibt sie leer."
     },
+    "SplitPlot": {
+      "wholePlots": "Die Zahl der Whole Plots.",
+      "runsPerPlot": "Die Läufe je Whole Plot.",
+      "errorDf": "Die Freiheitsgrade des Whole-Plot-Fehlers; bei 0 lassen sich die schwer änderbaren Faktoren nicht testen."
+    },
     "Summary": {
       "runs": "Geplante Läufe mit Wiederholungen; die Zahl fehlt, solange der Plantyp keine liefert.",
       "resolution": "Die Auflösung: III, IV, V, Full, CCD und so weiter; leer ohne.",
@@ -646,6 +663,7 @@
       "std": "Standardreihenfolge.",
       "block": "Block.",
       "replicate": "Wiederholung.",
+      "wholePlot": "Whole Plot; nur in einem Split-Plot-Plan.",
       "factors": "Einstellung je Faktorname.",
       "responses": "Wert je Zielgrößenname, null solange leer."
     },

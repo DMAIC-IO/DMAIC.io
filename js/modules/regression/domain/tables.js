@@ -40,7 +40,7 @@ import { analyze, anovaOf } from './analyze.js';
  * @returns {{ rows: CoefEntry[], hasDetails: boolean, hasVIF: boolean }}
  */
 export function coefficientRows(r, sortByP = false) {
-  const hasDetails = r.coefDetails[0]?.se != null;
+  const hasDetails = r.coefDetails.some((/** @type {any} */ c) => c.se != null);
   const hasVIF = Boolean(r.vif && r.vif.length > 0);
   const excluded = new Set(r.excludeTerms || []);
   const vifs = new Map((hasVIF && r.xNames ? r.xNames : []).map((/** @type {string} */ n, /** @type {number} */ i) => [n, r.vif[i]]));
@@ -121,7 +121,14 @@ function scaledTitle(r, title) {
 const numeric = (key, label) => ({ key, label, type: 'numeric' });
 
 /**
- * The ANOVA table: regression, its terms, residuals and total.
+ * i18n key of the error a term of a split-plot model is tested against.
+ * @type {Readonly<Record<string, string>>}
+ */
+export const ERROR_NAMES = Object.freeze({ wholePlot: 'sourceWholePlotError', subplot: 'sourceSubplotError', both: 'testedAgainstBoth' });
+
+/**
+ * The ANOVA table: regression, its terms, residuals and total. A split-plot
+ * model has two error rows and a column with the error of each term.
  * @param {any} r result of the fit, `null` without one
  * @param {T} t
  * @returns {TableDescriptor|null}
@@ -129,17 +136,23 @@ const numeric = (key, label) => ({ key, label, type: 'numeric' });
 export function anovaTable(r, t) {
   const a = anovaOf(r);
   if (!a) return null;
-  const row = (/** @type {string} */ label, /** @type {any} */ x) => [label, ...[x.ss, x.df, x.ms, x.f, x.p].map(finiteOrNull)];
+  const wp = a.wholePlotError;
+  const row = (/** @type {string} */ label, /** @type {any} */ x) => [
+    label, ...[x.ss, x.df, x.ms, x.f, x.p].map(finiteOrNull),
+    ...(wp ? [x.testedAgainst ? t(ERROR_NAMES[x.testedAgainst]) : null] : []),
+  ];
   return {
     title: scaledTitle(r, t('anovaTable')),
     columns: [
       { key: 'source', label: t('source'), type: 'text' },
       numeric('ss', 'SS'), numeric('df', 'DF'), numeric('ms', 'MS'), numeric('f', 'F'), numeric('p', t('pValue')),
+      ...(wp ? [/** @type {TableColumn} */ ({ key: 'testedAgainst', label: t('testedAgainst'), type: 'text' })] : []),
     ],
     rows: [
       row(t('sourceRegression'), a.regression),
       ...a.terms.map((x) => row(x.term, x)),
-      row(t('sourceResiduals'), { ss: a.error.ss, df: a.error.df, ms: a.error.ms }),
+      ...(wp ? [row(t('sourceWholePlotError'), wp)] : []),
+      row(t(wp ? 'sourceSubplotError' : 'sourceResiduals'), { ss: a.error.ss, df: a.error.df, ms: a.error.ms }),
       row(t('sourceTotal'), { ss: a.total.ss, df: a.total.df }),
     ],
   };

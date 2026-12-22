@@ -109,5 +109,18 @@
   "importUnknown": "This experiment does not exist (any more).",
   "invariants": {
     "pendingNeedsSource": "An open experiment preset belongs to an imported experiment."
-  }
+  },
+  "wholePlotColumn": "Whole Plot (optional)",
+  "testedAgainst": "Tested against",
+  "sourceWholePlotError": "Whole plot error",
+  "sourceSubplotError": "Subplot error",
+  "testedAgainstBoth": "both errors",
+  "splitPlotInfo": "Split-plot analysis: every term is tested against the error it lies in. There is therefore no F test of the overall model and no single standard error.",
+  "splitPlotNoWholePlotError": "No degree of freedom is left for the whole plot error. The hard-to-change factors cannot be tested; the experiment needs more replicates for that.",
+  "splitPlotCentered": "The ANOVA uses centered units: a main effect holds for the middle of the other factors. The coefficient table stays in original units, so its p-values can differ.",
+  "splitPlotReason_missingWholePlot": "No split-plot tests: the Whole Plot column has missing values.",
+  "splitPlotReason_singleRunPlots": "No split-plot tests: every whole plot has only one run. Please check the Whole Plot column.",
+  "splitPlotReason_unbalanced": "No split-plot tests: the data are not balanced, for example because responses are missing. Exact tests exist only when all whole plots are built alike.",
+  "splitPlotReason_singular": "No split-plot tests: the terms of the model cannot be separated from each other.",
+  "splitPlotReason_hierarchy": "No split-plot tests: the interactions or powers need these terms, which are not in the model: {terms}. Please include them again."
 }

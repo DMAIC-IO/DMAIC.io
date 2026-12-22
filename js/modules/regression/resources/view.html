@@ -35,6 +35,11 @@
       <div data-ref="y-select" data-help-key="" x-field="model.yRef" x-widget-exclude="yExclude"></div>
     </div>
 
+    <div class="field-group" data-ref="whole-plot-field" x-show="isPolynomial">
+      <label><span data-help-key="modules.regression.fields.wholePlotRef.help" x-text="t('wholePlotColumn')"></span></label>
+      <div data-ref="whole-plot-select" data-help-key="" x-field="model.wholePlotRef" x-widget-exclude="wholePlotExclude"></div>
+    </div>
+
     <div class="reg__selected-info" data-ref="selected-info">
       <span :class="selectedInfoClass" x-text="selectedInfoText"></span>
     </div>
@@ -305,31 +310,52 @@
                 <th><span data-help-key="modules.regression.types.AnovaRow.ms">MS</span> <span x-widget="algo-lab-link" x-widget-algo-id="'regression-anova'"></span></th>
                 <th><span data-help-key="modules.regression.types.AnovaRow.f">F</span> <span x-widget="algo-lab-link" x-widget-algo-id="'regression-anova'"></span></th>
                 <th><span data-help-key="modules.regression.types.AnovaRow.p" x-text="t('pValue')"></span> <span x-widget="algo-lab-link" x-widget-algo-id="'regression-anova'"></span></th>
+                <template x-if="anova.splitPlot">
+                  <th><span data-help-key="modules.regression.types.AnovaRow.testedAgainst" x-text="t('testedAgainst')"></span></th>
+                </template>
               </tr></thead>
               <tbody>
                 <tr :class="anova.regRowClass">
                   <td x-text="t('sourceRegression')"></td>
                   <td x-text="anova.ssr"></td><td x-text="anova.dfReg"></td><td x-text="anova.msr"></td>
                   <td x-text="anova.fstat"></td><td :class="anova.pSig" x-text="anova.fp"></td>
+                  <template x-if="anova.splitPlot"><td></td></template>
                 </tr>
                 <template x-for="row in anova.termRows" :key="row.id">
                   <tr :class="row.trClass">
                     <td class="reg__td--term-indent" x-text="row.label"></td>
                     <td x-text="row.ss"></td><td x-text="row.df"></td><td x-text="row.ms"></td>
                     <td x-text="row.f"></td><td :class="row.pSig" x-text="row.p"></td>
+                    <template x-if="anova.splitPlot"><td x-text="row.testedAgainst"></td></template>
+                  </tr>
+                </template>
+                <template x-if="anova.splitPlot">
+                  <tr class="reg__tr--error" data-ref="whole-plot-error">
+                    <td x-text="t('sourceWholePlotError')"></td>
+                    <td x-text="anova.ssWp"></td><td x-text="anova.dfWp"></td><td x-text="anova.msWp"></td>
+                    <td></td><td></td><td></td>
                   </tr>
                 </template>
                 <tr class="reg__tr--error">
-                  <td x-text="t('sourceResiduals')"></td>
+                  <td x-text="anova.errorLabel"></td>
                   <td x-text="anova.sse"></td><td x-text="anova.dfRes"></td><td x-text="anova.mse"></td>
                   <td></td><td></td>
+                  <template x-if="anova.splitPlot"><td></td></template>
                 </tr>
                 <tr class="reg__tr--total">
                   <td x-text="t('sourceTotal')"></td>
                   <td x-text="anova.sst"></td><td x-text="anova.dfTot"></td><td></td><td></td><td></td>
+                  <template x-if="anova.splitPlot"><td></td></template>
                 </tr>
               </tbody>
             </table>
+          </div>
+
+          <!-- Notices of a split-plot model -->
+          <div class="reg__notice" data-ref="split-plot-notice" x-show="hasSplitPlotNotes">
+            <template x-for="line in splitPlotNotes" :key="line">
+              <p class="reg__notice-line" x-text="line"></p>
+            </template>
           </div>
 
           <!-- Hinweis der Versuchsvorgabe -->

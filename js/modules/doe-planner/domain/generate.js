@@ -11,6 +11,7 @@ import { generateDesign, augmentOptimalDesign, minRunsForTerms } from '../../../
 import optimal from './designs/optimal.js';
 import taguchiType from './designs/taguchi.js';
 import { activeTerms, isOptimal } from './design.js';
+import { hardFactors } from './split-plot.js';
 import { codedToActualRows } from './runtable.js';
 
 /**
@@ -97,6 +98,7 @@ export function designFor(m, source) {
     optimalRuns: o.optimalRuns || undefined,
     optimalActiveTerms: opt ? activeTerms(m) : undefined,
     forbiddenVertices: o.forbiddenVertices,
+    hardToChange: hardFactors(m),
     seed: m.seed === 0 ? undefined : m.seed,
   };
   const d = generateDesign(m.factors, opts);
@@ -109,6 +111,7 @@ export function designFor(m, source) {
     resolution: d.resolution,
     p: d.p,
     designType: d.designType,
+    ...(d.wholePlotIds ? { wholePlotIds: d.wholePlotIds } : {}),
   };
 }
 

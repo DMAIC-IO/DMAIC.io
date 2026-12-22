@@ -29,7 +29,7 @@ import { anovaTable, coefficientTable } from '../domain/tables.js';
 import { plannerExperiments, buildRecord } from '../domain/record.js';
 import { experimentOptions, importArgsOf, pendingPresetFields } from '../domain/design-preset.js';
 import { UiState } from './state.js';
-import { kpisOf, tabsOf, anovaView, coefView, designNoticeLines, predictLine, fmt, scaleNoteKey } from './present.js';
+import { kpisOf, tabsOf, anovaView, coefView, designNoticeLines, splitPlotLines, predictLine, fmt, scaleNoteKey } from './present.js';
 import {
   scatterConfig, bandsUnavailable, residualsConfig, orderConfig, qqConfig, histogramConfig,
   ssItemsOf, pieConfig, barConfig, mainEffectsCells, interactionCells,
@@ -300,6 +300,8 @@ export default createModule({
       get showNoWorksheet() { return !ctx.source.list().some((i) => i.moduleId === 'worksheet'); },
       /** Die X schließen sich im Y-Wähler aus. */
       get yExclude() { return this.model.colRefs.map((r) => plain(r)); },
+      /** The chosen X and Y cannot be the whole plot column. */
+      get wholePlotExclude() { return [...this.model.colRefs, this.model.yRef].filter(Boolean).map((r) => plain(r)); },
       /** Hinweis zur Spaltenwahl. */
       get selectedInfoText() {
         const n = this.model.colRefs.length;
@@ -581,7 +583,7 @@ export default createModule({
 
       // ── Tabellen ────────────────────────────────────────────
       /** Die ANOVA-Tabelle. */
-      get anova() { return (this.fit && anovaView(this.fit, this.model.alpha, lang())) || { termRows: [] }; },
+      get anova() { return (this.fit && anovaView(this.fit, this.model.alpha, lang(), this.t)) || { termRows: [] }; },
       /** Die Koeffiziententabelle. */
       get coefs() { return coefView(this.fit, this.model.alpha, this.model.coefSortByP, lang()); },
       /**
@@ -620,6 +622,10 @@ export default createModule({
       rowClass(row) { return row.trClass; },
       /** Zeilen des Hinweises einer Versuchsvorgabe. */
       get noticeLines() { return designNoticeLines(/** @type {any} */ (this.effectiveDesignNotice), this.t); },
+      /** Notices of a split-plot model. */
+      get splitPlotNotes() { return splitPlotLines(this.fit, this.t); },
+      /** There are notices of a split-plot model. */
+      get hasSplitPlotNotes() { return this.splitPlotNotes.length > 0; },
       /** Es gibt einen Hinweis. */
       get hasNotice() { return this.noticeLines.length > 0; },
     };

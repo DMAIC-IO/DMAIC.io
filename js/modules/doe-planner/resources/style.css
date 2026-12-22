@@ -618,6 +618,21 @@
   font-style: italic;
 }
 
+/* ===== Split-plot ===== */
+.doe__split-plot-problem,
+.doe__split-plot-note {
+  margin: var(--spacing-xs) 0;
+  font-size: var(--font-size-sm);
+}
+
+.doe__split-plot-problem {
+  color: var(--color-error);
+}
+
+.doe__split-plot-note {
+  color: var(--color-text-secondary);
+}
+
 /* ===== Taguchi Table ===== */
 .doe__taguchi-table {
   width: 100%;

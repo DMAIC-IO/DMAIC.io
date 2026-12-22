@@ -109,5 +109,18 @@
   "importUnknown": "Diesen Versuchsplan gibt es nicht (mehr).",
   "invariants": {
     "pendingNeedsSource": "Eine offene Versuchsvorgabe gehört zu einem übernommenen Versuchsplan."
-  }
+  },
+  "wholePlotColumn": "Whole Plot (optional)",
+  "testedAgainst": "Getestet gegen",
+  "sourceWholePlotError": "Whole-Plot-Fehler",
+  "sourceSubplotError": "Subplot-Fehler",
+  "testedAgainstBoth": "beide Fehler",
+  "splitPlotInfo": "Split-Plot-Auswertung: Jeder Term wird gegen den Fehler getestet, in dem er liegt. Einen F-Test des Gesamtmodells und einen gemeinsamen Standardfehler gibt es deshalb nicht.",
+  "splitPlotNoWholePlotError": "Für den Whole-Plot-Fehler bleibt kein Freiheitsgrad. Die schwer änderbaren Faktoren lassen sich nicht testen; dafür braucht der Versuch mehr Replikate.",
+  "splitPlotCentered": "Die ANOVA rechnet mit zentrierten Einheiten: Ein Haupteffekt gilt für die Mitte der anderen Faktoren. Die Koeffiziententabelle bleibt in Originaleinheiten, ihre p-Werte können deshalb abweichen.",
+  "splitPlotReason_missingWholePlot": "Keine Split-Plot-Tests: In der Spalte Whole Plot fehlen Werte.",
+  "splitPlotReason_singleRunPlots": "Keine Split-Plot-Tests: Jeder Whole Plot hat nur einen Lauf. Bitte die Spalte Whole Plot prüfen.",
+  "splitPlotReason_unbalanced": "Keine Split-Plot-Tests: Die Daten sind nicht balanciert, zum Beispiel weil Messwerte fehlen. Exakte Tests gibt es nur, wenn alle Whole Plots gleich aufgebaut sind.",
+  "splitPlotReason_singular": "Keine Split-Plot-Tests: Die Terme des Modells lassen sich nicht voneinander trennen.",
+  "splitPlotReason_hierarchy": "Keine Split-Plot-Tests: Zu den Wechselwirkungen oder Potenzen fehlen diese Terme im Modell: {terms}. Bitte wieder aufnehmen."
 }

@@ -45,7 +45,8 @@ export function plannerExperiments(src) {
  * @returns {number|null}
  */
 export function lofPValueOf(experimentId, experiments, r, y, originalToFiltered) {
-  if (!experimentId) return null;
+  // The test takes replicates as independent; those of a split-plot design are not.
+  if (!experimentId || r?.splitPlot) return null;
   const exp = experiments.find((e) => e.plannerId === experimentId)?.experiment;
   const groups = exp?.replicateGroups;
   if (!Array.isArray(groups) || groups.length === 0) return null;

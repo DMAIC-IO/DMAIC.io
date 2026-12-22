@@ -129,17 +129,21 @@
     },
     "degrees": {
       "help": "Welche Polynomgrade die Daten tragen: je Grad die Zahl der Terme und ob er gesperrt ist, weil die verwertbaren Zeilen die Termzahl nicht übersteigen; dazu die Zahl dieser Zeilen."
+    },
+    "wholePlotRef": {
+      "help": "Die Spalte mit der Nummer des Whole Plots je Lauf, für Versuche mit schwer änderbaren Faktoren (Split-Plot); Zahlen oder Text. Mit ihr testet das Modul jeden Term gegen den Whole-Plot- oder den Subplot-Fehler. Ohne sie gilt ein gemeinsamer Fehler. Wirkt nur beim Typ Polynom; die Übernahme aus einem Split-Plot-Versuchsplan füllt sie aus."
     }
   },
   "actions": {
     "importExperiment": {
-      "help": "Übernimmt eine Antwort eines Versuchsplans: Faktoren als X, Antwort als Y, Polynom ohne ausgeschlossene Terme, dazu Quelle und geplante Terme als offene Vorgabe. Grad, ausgeschlossene Terme und Hinweis der Vorgabe rechnet das Modul, sobald es mit lesbaren Daten angezeigt ist. Die fertigen Angaben je Option liefert die Liste der angebotenen Übernahmen.",
+      "help": "Übernimmt eine Antwort eines Versuchsplans: Faktoren als X, Antwort als Y, Polynom ohne ausgeschlossene Terme, dazu Quelle und geplante Terme als offene Vorgabe. Grad, ausgeschlossene Terme und Hinweis der Vorgabe rechnet das Modul, sobald es mit lesbaren Daten angezeigt ist. Die fertigen Angaben je Option liefert die Liste der angebotenen Übernahmen. Ein Split-Plot-Versuch bringt seine Whole-Plot-Spalte mit.",
       "params": {
         "colRefs": "Die Faktorspalten als Bezüge, mindestens eine, jede einmal.",
         "yRef": "Die Antwortspalte als Bezug; nicht unter den Faktorspalten.",
         "designTerms": "Die geplanten Terme als kanonische ids (M0, Q1, I0_1).",
         "source": "Planer-Instanz, Spalten-id der Antwort und Variante (identity, mean oder lnvar).",
-        "command": "Das Kommando als ein Objekt mit colRefs, yRef, designTerms und source."
+        "command": "Das Kommando als ein Objekt mit colRefs, yRef, designTerms und source.",
+        "wholePlotRef": "Die Whole-Plot-Spalte als Bezug, nur bei einem Split-Plot-Versuch; weder unter den Faktorspalten noch die Antwortspalte."
       }
     },
     "releaseImport": {
@@ -186,13 +190,14 @@
       "R2": "Bestimmtheitsmaß R² = 1 − SSE/SST: der Anteil der Streuung von Y, den das Modell erklärt, von 0 bis 1. Die Kachel ist ab 0,8 grün und ab 0,5 gelb, darunter rot.",
       "adjR2": "Korrigiertes Bestimmtheitsmaß, Kachel Adj. R²: 1 − (1 − R²) · (n − 1)/(n − p) mit p Koeffizienten einschließlich Achsenabschnitt. Es sinkt, wenn ein Term mehr Freiheitsgrad kostet, als er erklärt, und taugt deshalb zum Vergleich von Modellen. Die Kachel übernimmt die Farbe von R².",
       "R2pred": "Vorhergesagtes Bestimmtheitsmaß, Kachel R²(prog): 1 − PRESS/SST, wobei PRESS die Summe der quadrierten Leave-one-out-Residuen eᵢ/(1 − hᵢᵢ) ist. Es misst, wie gut das Modell neue Daten vorhersagt; liegt es deutlich unter R², deutet das auf Überanpassung. Leer, wenn ein Punkt Hebelwert 1 hat (hᵢᵢ = 1, z. B. bei nur zwei verschiedenen X-Werten, von denen einer nur einmal vorkommt): für ihn gibt es keine Vorhersage ohne ihn selbst.",
-      "Se": "Standardfehler der Regression, Kachel Std.-Fehler: S = √MSE, die typische Abweichung der Beobachtungen vom Modell, in den Einheiten von Y.",
-      "Fstat": "F-Statistik des Gesamtmodells, F = MSR/MSE aus der Zeile Regression der ANOVA-Tabelle; 0, wenn MSE 0 ist. Die Kachel zeigt zwei Nachkommastellen.",
-      "fPVal": "p-Wert des F-Tests, Kachel p-Wert (F): die Wahrscheinlichkeit für ein mindestens so großes F, wenn alle Koeffizienten außer dem Achsenabschnitt 0 wären, aus der F-Verteilung mit den Freiheitsgraden von Regression und Residuen. Unter α gilt das Modell als signifikant und die Kachel ist grün, unter 2α gelb. 1, wenn das Modell keinen Freiheitsgrad hat oder MSE 0 ist.",
+      "Se": "Standardfehler der Regression, Kachel Std.-Fehler: S = √MSE, die typische Abweichung der Beobachtungen vom Modell, in den Einheiten von Y. Leer bei Split-Plot, dort gibt es zwei Fehler.",
+      "Fstat": "F-Statistik des Gesamtmodells, F = MSR/MSE aus der Zeile Regression der ANOVA-Tabelle; 0, wenn MSE 0 ist. Die Kachel zeigt zwei Nachkommastellen. Leer bei Split-Plot.",
+      "fPVal": "p-Wert des F-Tests, Kachel p-Wert (F): die Wahrscheinlichkeit für ein mindestens so großes F, wenn alle Koeffizienten außer dem Achsenabschnitt 0 wären, aus der F-Verteilung mit den Freiheitsgraden von Regression und Residuen. Unter α gilt das Modell als signifikant und die Kachel ist grün, unter 2α gelb. 1, wenn das Modell keinen Freiheitsgrad hat oder MSE 0 ist. Leer bei Split-Plot.",
       "dw": "Durbin-Watson-Statistik Σ(eᵢ − eᵢ₋₁)²/SSE über die Residuen in Datenreihenfolge, zwischen 0 und 4: um 2 keine Autokorrelation, unter 1,5 positive, über 2,5 negative. 0, wenn SSE 0 ist; die Kachel zeigt drei Nachkommastellen.",
       "coefficients": "Die Koeffiziententabelle, eine Zeile je geschätztem Koeffizienten: beim Polynom zuerst Intercept, dann die Terme; bei Exponentiell und Potenz ln(a) und b, bei Logarithmisch Intercept und ln(x) — jeweils die Koeffizienten der Geraden auf der ln-Skala.",
       "excludedTerms": "Die Terme, die aus dem Polynom herausgenommen sind, von Hand oder wegen Vermengung, jeweils als Termname ohne Stufe.",
-      "anova": "Die Varianzanalyse des Modells mit den Zeilen Regression, je Term, Residuen und Gesamt; dieselben Zahlen wie in der ANOVA-Tabelle. Bei Exponentiell, Logarithmisch und Potenz gibt es eine Termzeile für die Steigung (b bzw. ln(x)) auf der ln-Skala, wie in Minitab."
+      "anova": "Die Varianzanalyse des Modells mit den Zeilen Regression, je Term, Residuen und Gesamt; dieselben Zahlen wie in der ANOVA-Tabelle. Bei Exponentiell, Logarithmisch und Potenz gibt es eine Termzeile für die Steigung (b bzw. ln(x)) auf der ln-Skala, wie in Minitab.",
+      "splitPlot": "Stand der Split-Plot-Auswertung; nur mit gewählter Spalte Whole Plot."
     },
     "Coefficient": {
       "term": "Der Name des Koeffizienten: Intercept, ein Spaltenname oder ein Quadrat- oder Wechselwirkungsterm. Ein kategorialer Prädiktor bekommt je Stufe eine eigene Zeile, deren Name die Stufe trägt; Ein- und Ausschließen geht über den Termnamen ohne Stufe.",
@@ -207,16 +212,18 @@
     "Anova": {
       "regression": "Die Zeile Regression: die vom Modell erklärte Streuung SSR mit dem F-Test des Gesamtmodells; Freiheitsgrade gleich der Zahl der Koeffizienten, den konstanten Term nicht mitgezählt (bei Polynom und Logarithmisch der Achsenabschnitt, bei Exponentiell und Potenz der Vorfaktor a).",
       "terms": "Je Term eine eingerückte Zeile. Rechnet das Polynom mit Termblöcken, ist es die Typ-III-Zerlegung je Termblock: die Quadratsumme, die der Block zusätzlich zu allen anderen erklärt, mit dem F-Test des Blocks. Sonst eine Zeile je Koeffizient mit SS = t² · MSE und einem Freiheitsgrad; bei Exponentiell, Logarithmisch und Potenz die eine Zeile der Steigung.",
-      "error": "Die Zeile Residuen: die unerklärte Streuung SSE mit n − p Freiheitsgraden und MSE = SSE/(n − p).",
-      "total": "Die Zeile Gesamt: die gesamte Streuung SST = Σ(yᵢ − ȳ)² mit n − 1 Freiheitsgraden, die Summe aus Regression und Residuen."
+      "error": "Die Zeile Residuen: die unerklärte Streuung SSE mit n − p Freiheitsgraden und MSE = SSE/(n − p). Bei Split-Plot heißt die Zeile Subplot-Fehler und enthält nur die Streuung innerhalb der Whole Plots.",
+      "total": "Die Zeile Gesamt: die gesamte Streuung SST = Σ(yᵢ − ȳ)² mit n − 1 Freiheitsgraden, die Summe aus Regression und Residuen.",
+      "wholePlotError": "Die Zeile Whole-Plot-Fehler: die Streuung zwischen den Whole Plots, die das Modell nicht erklärt. Gegen sie werden die schwer änderbaren Faktoren getestet. Nur bei Split-Plot."
     },
     "AnovaRow": {
       "term": "Der Name des Terms; nur die Termzeilen tragen ihn.",
       "ss": "Quadratsumme der Zeile, Spalte SS: die Streuung, die diese Quelle erklärt, die übrig bleibt (Residuen) oder die insgesamt vorliegt (Gesamt).",
       "df": "Freiheitsgrade der Zeile, Spalte DF.",
       "ms": "Mittlere Quadratsumme der Zeile, Spalte MS = SS/DF. Fehlt in der Zeile Gesamt.",
-      "f": "F-Wert der Zeile, Spalte F: MS der Zeile geteilt durch MS der Residuen. Nur in der Zeile Regression und in den Termzeilen.",
-      "p": "p-Wert des F-Tests der Zeile, aus der F-Verteilung mit DF der Zeile und DF der Residuen; unter α wird die Zeile als signifikant hervorgehoben. Nur in der Zeile Regression und in den Termzeilen; leer, wo sich kein p-Wert berechnen lässt."
+      "f": "F-Wert der Zeile, Spalte F: MS der Zeile geteilt durch MS der Residuen. Nur in der Zeile Regression und in den Termzeilen. Bei Split-Plot steht im Nenner der Fehler, gegen den der Term getestet ist, und die Zeile Regression hat keinen F-Wert.",
+      "p": "p-Wert des F-Tests der Zeile, aus der F-Verteilung mit DF der Zeile und DF der Residuen; unter α wird die Zeile als signifikant hervorgehoben. Nur in der Zeile Regression und in den Termzeilen; leer, wo sich kein p-Wert berechnen lässt.",
+      "testedAgainst": "Der Fehler, gegen den der Term getestet ist: Whole-Plot-Fehler, Subplot-Fehler oder beide, wenn der Term teils zwischen und teils in den Whole Plots liegt. Nur in den Termzeilen und nur bei Split-Plot."
     },
     "DesignNotice": {
       "aliased": "Die Terme, die der Versuchsplan nicht von anderen trennen kann und die deshalb ausgeschlossen wurden, je mit den Termen, mit denen sie vermengt sind.",
@@ -246,7 +253,8 @@
       "colRefs": "Die Faktorspalten als Bezüge.",
       "yRef": "Die Antwortspalte als Bezug.",
       "designTerms": "Die geplanten Terme als kanonische ids.",
-      "source": "Planer-Instanz, Spalten-id der Antwort und Variante."
+      "source": "Planer-Instanz, Spalten-id der Antwort und Variante.",
+      "wholePlotRef": "Die Whole-Plot-Spalte als Bezug, nur bei einem Split-Plot-Versuch."
     },
     "Predictor": {
       "id": "Die Kennung der Eingabe.",
@@ -271,6 +279,10 @@
       "dataHash": "Die Prüfsumme der Trainingsdaten.",
       "createdAt": "Zeitpunkt des ersten Speicherns.",
       "updatedAt": "Zeitpunkt des letzten Speicherns."
+    },
+    "SplitPlotState": {
+      "reason": "Warum es keine Tests gibt: missingWholePlot (Werte in der Spalte Whole Plot fehlen), singleRunPlots (nur ein Lauf je Whole Plot), unbalanced (nicht balanciert), singular (Terme nicht trennbar) oder hierarchy (Terme niedrigerer Ordnung fehlen im Modell). Leer, wenn die Auswertung vorliegt.",
+      "missing": "Die Terme, die für die Varianzanalyse wieder ins Modell müssen, weil eine Wechselwirkung oder Potenz auf ihnen aufbaut; sonst eine leere Liste."
     }
   }
 }

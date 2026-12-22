@@ -11,15 +11,21 @@ import { parseDecimalInput, decimalOr } from '../../../core/parse-decimal.js';
 import { formatValue, codedToActual } from '../../../engines/doe-planner-engine.js';
 import { letter } from './design.js';
 
-/** Keys of the fixed columns of the preview, in their order; they take no edits. */
-export const LOCKED_COLUMNS = Object.freeze(['run', 'std', 'block', 'rep']);
+/** Keys of the fixed columns of the preview, in their order; they take no edits. `wp` only in a split-plot design. */
+export const LOCKED_COLUMNS = Object.freeze(['run', 'std', 'block', 'rep', 'wp']);
+
+/** @param {{ design?: any }} m @returns {boolean} the design has whole plots */
+const hasWholePlots = (m) => Array.isArray(m.design?.wholePlotIds);
 
 /**
  * Column keys of the preview in order: the fixed columns, `f:<factor id>`, `r:<response index>`.
- * @param {{ factors: Array<{ id: number }>, responses: any[] }} m
+ * @param {{ factors: Array<{ id: number }>, responses: any[], design?: any }} m
  * @returns {string[]}
  */
-export const previewColumns = (m) => [...LOCKED_COLUMNS, ...m.factors.map((f) => `f:${f.id}`), ...m.responses.map((_, i) => `r:${i}`)];
+export const previewColumns = (m) => [
+  ...LOCKED_COLUMNS.filter((key) => key !== 'wp' || hasWholePlots(m)),
+  ...m.factors.map((f) => `f:${f.id}`), ...m.responses.map((_, i) => `r:${i}`),
+];
 
 /**
  * A cell as the preview commands take it, from the text the grid reports
@@ -37,8 +43,11 @@ export function previewValue(type, text) {
   return n !== null && Number.isFinite(n) ? n : String(text);
 }
 
-/** Index of the first factor column (after run, std, block, replicate). */
+/** Index of the first factor column (after run, std, block, replicate) without whole plots. */
 export const FACTOR_OFFSET = 4;
+
+/** @param {{ design?: any }} m @returns {number} index of the first factor column */
+const factorOffset = (m) => FACTOR_OFFSET + (hasWholePlots(m) ? 1 : 0);
 
 /**
  * Coded rows → actual values: categorical factors give their level label,
@@ -90,6 +99,7 @@ export function buildRunTable(model, t) {
     { id: '__std', name: t('colStdOrder'), type: 'numeric', values: [...stdOrder], format: { decimals: 0 }, meta: lockMeta('group-id') },
     { id: '__blk', name: t('colBlock'), type: 'numeric', values: new Array(nRuns).fill(1), format: { decimals: 0 }, meta: lockMeta('block-column') },
     { id: '__rep', name: t('colReplicate'), type: 'numeric', values: [...replicateIds], format: { decimals: 0 }, meta: lockMeta('replicate-id') },
+    ...(hasWholePlots(model) ? [{ id: '__wp', name: t('colWholePlot'), type: 'numeric', values: [...design.wholePlotIds], format: { decimals: 0 }, meta: lockMeta('whole-plot-id') }] : []),
   ];
   const edits = model.previewEdits;
   const factorEdits = edits && edits.factors ? edits.factors : null;
@@ -151,11 +161,12 @@ export function captureEdits(model, gridColumns) {
   const nFactors = model.factors.length;
   const nResp = model.responses.length;
   const nRuns = model.design.actualMatrix.length;
+  const offset = factorOffset(model);
   const factorEdits = Array.from({ length: nFactors }, () => new Array(nRuns).fill(null));
   const responseEdits = Array.from({ length: nResp }, () => new Array(nRuns).fill(null));
   let dirty = false;
   for (let fi = 0; fi < nFactors; fi++) {
-    const col = gridColumns[FACTOR_OFFSET + fi];
+    const col = gridColumns[offset + fi];
     if (!col) continue;
     if (model.factors[fi].kind === 'categorical') continue;
     for (let i = 0; i < nRuns; i++) {
@@ -168,7 +179,7 @@ export function captureEdits(model, gridColumns) {
     }
   }
   for (let ri = 0; ri < nResp; ri++) {
-    const col = gridColumns[FACTOR_OFFSET + nFactors + ri];
+    const col = gridColumns[offset + nFactors + ri];
     if (!col) continue;
     for (let i = 0; i < nRuns; i++) {
       const v = col.values[i];
@@ -257,23 +268,25 @@ export function resolveColumn(model, name) {
  * The runs as rows, keyed by column name.
  * @param {object} model a State
  * @param {?number[][]} [responseValues] values per response from a linked datasheet
- * @returns {Array<{run: number, std: number, block: number, replicate: number, factors: object, responses: object}>}
+ * @returns {Array<{run: number, std: number, block: number, replicate: number, wholePlot?: number, factors: object, responses: object}>}
  */
 export function runRows(model, responseValues = null) {
   const cols = buildRunTable(model, (key) => key);
   if (!cols.length) return [];
   const k = model.factors.length;
   const names = columnNames(model);
+  const offset = factorOffset(model);
   const n = cols[0].values.length;
   return Array.from({ length: n }, (_, i) => ({
     run: cols[0].values[i],
     std: cols[1].values[i],
     block: cols[2].values[i],
     replicate: cols[3].values[i],
-    factors: Object.fromEntries(names.factors.map((name, fi) => [name, cols[FACTOR_OFFSET + fi].values[i]])),
+    ...(hasWholePlots(model) ? { wholePlot: cols[4].values[i] } : {}),
+    factors: Object.fromEntries(names.factors.map((name, fi) => [name, cols[offset + fi].values[i]])),
     responses: Object.fromEntries(names.responses.map((name, ri) => [
       name,
-      responseValues ? (responseValues[ri]?.[i] ?? null) : cols[FACTOR_OFFSET + k + ri].values[i],
+      responseValues ? (responseValues[ri]?.[i] ?? null) : cols[offset + k + ri].values[i],
     ])),
   }));
 }

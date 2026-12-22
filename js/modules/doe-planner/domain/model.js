@@ -33,6 +33,7 @@ import {
   configCheck, configCheckWith, recommendation, summaryOf, evaluationOf, stalenessOf, progressOf, dispersionOf,
   evopOf, evopCycles, runsOf,
 } from './read.js';
+import { splitPlotOf } from './split-plot.js';
 
 /** The design-type modules with their own helpers (the registry type knows only the common ones). */
 const frac = /** @type {any} */ (fracType);
@@ -303,8 +304,17 @@ function startPhase(m, recenter) {
  * @property {number} std standard order
  * @property {number} block block
  * @property {number} replicate replicate
+ * @property {number} [wholePlot] whole plot, only in a split-plot design
  * @property {Record<string, number|string|null>} factors setting per factor name
  * @property {Record<string, number|null>} responses value per response name, null while empty
+ */
+
+/**
+ * The whole plots of a split-plot design.
+ * @typedef {object} SplitPlot
+ * @property {number} wholePlots whole plots
+ * @property {number} runsPerPlot runs in each whole plot
+ * @property {number} errorDf degrees of freedom of the whole plot error; 0 leaves the hard factors without a test
  */
 
 /**
@@ -333,6 +343,7 @@ export class State extends defineModel({
       unit: text(),
       kind: oneOf(['continuous', 'categorical']),
       levels: list(text()),
+      hardToChange: boolean({ optional: true }),
     }), {
       default: [
         { id: 1, name: '', unit: '', kind: 'continuous', levels: ['', ''] },
@@ -366,6 +377,7 @@ export class State extends defineModel({
       stdOrder: list(number({ integer: true })),
       runOrder: list(number({ integer: true })),
       replicateIds: list(number({ integer: true })),
+      wholePlotIds: list(number({ integer: true }), { optional: true }),
       resolution: text(),
       p: number({ integer: true, min: 0 }),
       designType: oneOf(['full', 'frac', 'pb', 'ccd', 'bb', 'taguchi', 'dopt', 'aopt', 'gopt']),
@@ -386,6 +398,7 @@ export class State extends defineModel({
       lnVarColumnIds: list(text()),
       runOrderColumnId: text({ nullable: true }),
       stdOrderColumnId: text({ nullable: true }),
+      wholePlotColumnId: text({ optional: true }),
       designSignature: text({ nullable: true }),
       snapshot: object({
         name: text(),
@@ -419,6 +432,7 @@ export class State extends defineModel({
         unit: text(),
         kind: oneOf(['continuous', 'categorical']),
         levels: list(text()),
+        hardToChange: boolean({ optional: true }),
       })),
       responses: list(object({ name: text(), unit: text() })),
       designType: oneOf(['full', 'frac', 'pb', 'ccd', 'bb', 'taguchi', 'dopt', 'aopt', 'gopt']),
@@ -440,6 +454,7 @@ export class State extends defineModel({
         stdOrder: list(number({ integer: true })),
         runOrder: list(number({ integer: true })),
         replicateIds: list(number({ integer: true })),
+        wholePlotIds: list(number({ integer: true }), { optional: true }),
         resolution: text(),
         p: number({ integer: true, min: 0 }),
         designType: oneOf(['full', 'frac', 'pb', 'ccd', 'bb', 'taguchi', 'dopt', 'aopt', 'gopt']),
@@ -456,6 +471,7 @@ export class State extends defineModel({
         lnVarColumnIds: list(text()),
         runOrderColumnId: text({ nullable: true }),
         stdOrderColumnId: text({ nullable: true }),
+        wholePlotColumnId: text({ optional: true }),
         designSignature: text({ nullable: true }),
         snapshot: object({
           name: text(),
@@ -874,7 +890,8 @@ export class State extends defineModel({
     /**
      * Why the configuration yields no design: 'tooFewFactors', 'duplicateFactorNames', 'incompleteFactor',
      * 'noResponse', 'unnamedResponse', 'noDesignType', 'twoLevelOnly', 'noResolution', 'noPBDesign',
-     * 'bbUnavailable', 'noTaguchiArray', 'tooFewOptimalRuns' or 'source-not-found'; null while valid.
+     * 'bbUnavailable', 'noTaguchiArray', 'tooFewOptimalRuns' or 'source-not-found'; for a split-plot design
+     * 'allFactorsHard', 'splitPlotDesignType', 'splitPlotCenterPoints' or 'splitPlotSmallPlots'; null while valid.
      * @param {import('../../../core/source-reader.js').Source} src reader of the worksheets
      * @this {import('./model.types.js').StateModel}
      * @returns {string|null}
@@ -913,6 +930,15 @@ export class State extends defineModel({
      * @returns {Evaluation|null}
      */
     evaluation(src, d) { return evaluationOf(this, d.pending); },
+    /**
+     * The whole plots of the current split-plot design; null for a completely randomized design, without
+     * a design or while a new one is pending.
+     * @param {import('../../../core/source-reader.js').Source} src reader of the worksheets
+     * @param {any} d other derivations
+     * @this {import('./model.types.js').StateModel}
+     * @returns {SplitPlot|null}
+     */
+    splitPlot(src, d) { return splitPlotOf(this, d.pending); },
     /**
      * State of the bound datasheet: 'none' without a binding or when the sheet is gone, 'bound' while it
      * matches the design and factors, 'stale' after a change of plan or factors (also while pending).

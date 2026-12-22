@@ -30,6 +30,7 @@ import { noticeBasis } from './columns.js';
  * @property {string} label  Versuchsname — Antwort (Variante)
  * @property {Array<{ instanceId: string, sheetId: string, columnId: string }>} factorRefs  Faktorspalten
  * @property {{ instanceId: string, sheetId: string, columnId: string }} yRef  Antwortspalte
+ * @property {{ instanceId: string, sheetId: string, columnId: string }} [wholePlotRef]  whole plot column of a split-plot design
  * @property {string[]} designTerms  geplante Terme (kanonisch)
  * @property {string} experimentId  Planer-Instanz
  * @property {string} sourceColumn  Spalten-id der Antwort
@@ -58,7 +59,7 @@ export function experimentOptions(experiments) {
         .sort(compareTermIds);
     const expLabel = exp.name || `DoE ${expId.slice(0, 6)}`;
     (exp.responseColumns || []).forEach((/** @type {any} */ resp, /** @type {number} */ i) => {
-      const base = { factorRefs, designTerms, experimentId: expId };
+      const base = { factorRefs, designTerms, experimentId: expId, ...(tags.wholePlot ? { wholePlotRef: at(tags.wholePlot) } : {}) };
       out.push({ ...base, key: `${expId}|raw|${i}`, label: `${expLabel} — ${resp.name}`, yRef: at(resp.columnId), sourceColumn: resp.columnId, transform: 'identity' });
       if (resp.meanColumnId) {
         out.push({ ...base, key: `${expId}|mean|${i}`, label: `${expLabel} — ${resp.name} (Mean)`, yRef: at(resp.meanColumnId), sourceColumn: resp.meanColumnId, transform: 'mean' });
@@ -161,6 +162,7 @@ export function importArgsOf(o) {
   return {
     colRefs: o.factorRefs.map((r) => ({ ...r })),
     yRef: { ...o.yRef },
+    ...(o.wholePlotRef ? { wholePlotRef: { ...o.wholePlotRef } } : {}),
     designTerms: [...o.designTerms],
     source: { experimentId: o.experimentId, sourceColumn: o.sourceColumn, transform: o.transform },
   };

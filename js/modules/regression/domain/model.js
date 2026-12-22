@@ -46,7 +46,14 @@ const clampFraction = (v) => Math.min(0.9999, Math.max(0.0001, v));
  * @property {number|null} dw  Durbin-Watson-Statistik
  * @property {Coefficient[]} coefficients  Koeffiziententabelle
  * @property {string[]} excludedTerms  ausgeschlossene Terme
+ * @property {SplitPlotState} [splitPlot]  Split-Plot-Auswertung, nur mit Whole-Plot-Spalte
  * @property {Anova|null} anova  Varianzanalyse des Modells
+ */
+
+/**
+ * @typedef {object} SplitPlotState
+ * @property {'missingWholePlot'|'singleRunPlots'|'unbalanced'|'singular'|'hierarchy'|null} reason  warum es keine Tests gibt; leer mit Auswertung
+ * @property {string[]} missing  Terme, die dem Modell für die Varianzanalyse fehlen
  */
 
 /**
@@ -65,7 +72,8 @@ const clampFraction = (v) => Math.min(0.9999, Math.max(0.0001, v));
  * @typedef {object} Anova
  * @property {AnovaRow} regression  Zeile Regression
  * @property {AnovaRow[]} terms  Zeile je Term
- * @property {AnovaRow} error  Zeile Residuen
+ * @property {AnovaRow} [wholePlotError]  Zeile Whole-Plot-Fehler, nur Split-Plot
+ * @property {AnovaRow} error  Zeile Residuen, bei Split-Plot der Subplot-Fehler
  * @property {AnovaRow} total  Zeile Gesamt
  */
 
@@ -77,6 +85,7 @@ const clampFraction = (v) => Math.min(0.9999, Math.max(0.0001, v));
  * @property {number|null} [ms]  mittlere Quadratsumme, fehlt in Gesamt
  * @property {number|null} [f]  F-Wert, nur Regression und Terme
  * @property {number|null} [p]  p-Wert, nur Regression und Terme
+ * @property {'wholePlot'|'subplot'|'both'} [testedAgainst]  Fehler, gegen den der Term getestet ist, nur Split-Plot
  */
 
 /**
@@ -146,6 +155,7 @@ const clampFraction = (v) => Math.min(0.9999, Math.max(0.0001, v));
  * @typedef {object} ImportArgs
  * @property {Array<{ instanceId: string, sheetId: string, columnId: string }>} colRefs  Faktorspalten als X
  * @property {{ instanceId: string, sheetId: string, columnId: string }} yRef  Antwortspalte als Y
+ * @property {{ instanceId: string, sheetId: string, columnId: string }} [wholePlotRef]  Whole-Plot-Spalte, nur Split-Plot
  * @property {string[]} designTerms  geplante Terme (kanonische ids)
  * @property {{ experimentId: string, sourceColumn: string, transform: 'identity'|'mean'|'lnvar' }} source  Planer, Antwortspalte und Variante
  */
@@ -164,6 +174,7 @@ export class State extends defineModel({
   fields: {
     colRefs: list(columnRef({ nullable: false, types: X_COLUMN_TYPES, minCount: 1 }), { default: [] }),
     yRef: columnRef({ types: COLUMN_TYPES, minCount: 1 }),
+    wholePlotRef: columnRef({ types: ['numeric', 'text'], minCount: 1 }),
     regType: oneOf(['polynomial', 'exponential', 'logarithmic', 'power'], { default: 'polynomial' }),
     polyDegree: oneOf([1, 2, 3], { default: 1 }),
     confLevel: number({ exclusiveMin: 0, exclusiveMax: 1, default: (c) => clampFraction(roundTo(c.confidenceLevel / 100, 4)) }),
@@ -253,6 +264,7 @@ export class State extends defineModel({
       params: {
         colRefs: list(columnRef({ nullable: false })),
         yRef: columnRef({ nullable: false }),
+        wholePlotRef: columnRef({ nullable: false, optional: true }),
         designTerms: list(text({ nonEmpty: true })),
         source: object({
           experimentId: text({ nonEmpty: true }),
@@ -269,14 +281,16 @@ export class State extends defineModel({
        * und Termen von vorher.
        * @param {ImportArgs} p
        */
-      run({ colRefs, yRef, designTerms, source }) {
+      run({ colRefs, yRef, wholePlotRef, designTerms, source }) {
         const keys = colRefs.map(refKey);
         requireForm('colRefs', colRefs, keys.length > 0 && new Set(keys).size === keys.length, 'at least one column, each once');
         requireForm('yRef', yRef, !keys.includes(refKey(yRef)), 'a column that is not among colRefs');
+        requireForm('wholePlotRef', wholePlotRef, !wholePlotRef || ![...keys, refKey(yRef)].includes(refKey(wholePlotRef)), 'a column that is neither among colRefs nor yRef');
         const bad = designTerms.find((t) => parseTermId(t) == null);
         requireForm('designTerms', bad ?? designTerms, bad === undefined, 'term ids like M0, Q1, I0_1');
         this.colRefs = colRefs;
         this.yRef = yRef;
+        this.wholePlotRef = wholePlotRef ?? null;
         this.regType = 'polynomial';
         this.excludedTerms = [];
         this.designNotice = null;

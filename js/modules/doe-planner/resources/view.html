@@ -132,10 +132,21 @@
               </div>
             </template>
           </div>
+          <label class="field-check doe__factor-hard">
+            <input type="checkbox" class="doe__factor-hard-check" :data-factor-id="f.id"
+                   :checked="isHardToChange(f)" @change="hardToChangeChanged(f, $event)" />
+            <span data-help-key="modules.doe-planner.fields.factors.hardToChange.help" x-text="t('factorHardToChange')"></span>
+          </label>
         </div>
       </template>
     </div>
     <button class="btn btn--sm btn--secondary doe__add-factor-btn" type="button" x-command="addFactor"><span x-text="addFactorLabel"></span></button>
+    <template x-if="splitPlotProblem">
+      <p class="doe__split-plot-problem" role="status" x-text="splitPlotProblem"></p>
+    </template>
+    <template x-for="note in splitPlotNotes" :key="note.key">
+      <p class="doe__split-plot-note" x-text="note.text"></p>
+    </template>
 
     <!-- ── Responses ───────────────────────────────────────────── -->
     <div class="dmike-split__section-title"><span data-help-key="modules.doe-planner.fields.responses.help" x-text="t('stepResponses')"></span></div>

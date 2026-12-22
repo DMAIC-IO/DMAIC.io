@@ -14,6 +14,7 @@ import bb from './bb.js';
 import taguchi from './taguchi.js';
 import optimal from './optimal.js';
 import { fail } from './check.js';
+import { splitPlotCheck } from '../split-plot.js';
 
 /**
  * @typedef {object} DesignType
@@ -44,7 +45,7 @@ export function designOf(model) {
 }
 
 /**
- * Type-independent rules first, then the type's own check.
+ * Type-independent rules first, then the type's own check, then the rules of a split-plot design.
  * @param {object} model a State
  * @param {{sourceRowCount: number}} env
  * @returns {{ok: boolean, reason: ?string}}
@@ -61,7 +62,8 @@ export function checkConfig(model, env) {
   if (!m.responses.every((r) => r.name.trim() !== '')) return fail('unnamedResponse');
   const type = designOf(m);
   if (!type) return fail('noDesignType');
-  return type.check(m, env);
+  const check = type.check(m, env);
+  return check.ok ? splitPlotCheck(m) : check;
 }
 
 /**

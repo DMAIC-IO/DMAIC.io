@@ -13,6 +13,7 @@ import {
   regressionCurvePoints, confidenceBand, predictionBand, normalQuantile, predictMulti,
 } from '../../../engines/regression-engine.js';
 import { formatNumber } from '../../../core/number-format.js';
+import { anovaOf } from '../domain/analyze.js';
 
 /** @typedef {(key: string, params?: object) => string} T */
 
@@ -183,19 +184,38 @@ export function histogramConfig(r, t) {
 }
 
 /**
+ * Entries with the chart colors in turn.
+ * @param {Array<{ label: string, ss: number }>} items
+ * @returns {Array<{ label: string, ss: number, color: string }>}
+ */
+const colored = (items) => items.map((it, i) => ({ ...it, color: `var(--color-chart-${(i % 10) + 1})` }));
+
+/**
  * Die Einträge des SS-Kreises: je Term ohne Achsenabschnitt der Beitrag
- * t²·MSE, zuletzt die Residuen (Altform).
+ * t²·MSE, zuletzt die Residuen (Altform). A split-plot model shows the rows of
+ * its ANOVA instead: the terms and both errors.
  * @param {any} r @param {T} t
  * @returns {Array<{ label: string, ss: number, color: string }>}
  */
 export function ssItemsOf(r, t) {
   const items = [];
+  if (r.splitPlot) {
+    const a = /** @type {any} */ (anovaOf(r));
+    const terms = a.wholePlotError
+      ? a.terms.map((/** @type {any} */ x) => ({ label: x.term, ss: x.ss }))
+      : [{ label: t('sourceRegression'), ss: a.regression.ss }];
+    return colored([
+      ...terms,
+      ...(a.wholePlotError ? [{ label: t('sourceWholePlotError'), ss: a.wholePlotError.ss }] : []),
+      { label: t(a.wholePlotError ? 'sourceSubplotError' : 'sourceResiduals'), ss: a.error.ss },
+    ]);
+  }
   for (const c of r.coefDetails || []) {
     if (c.term === 'Intercept' || c.isIntercept) continue;
     items.push({ label: c.term, ss: c.t != null ? c.t ** 2 * r.MSE : 0 });
   }
   items.push({ label: t('sourceResiduals'), ss: r.SSE });
-  return items.map((it, i) => ({ ...it, color: `var(--color-chart-${(i % 10) + 1})` }));
+  return colored(items);
 }
 
 /**

@@ -116,16 +116,47 @@ suite('doe-planner factors: factors and responses', () => {
 });
 
 suite('doe-planner factors: help badges', () => {
-  test('as many badges as before: name 1, factors 2, responses 2; none on the row buttons', async () => {
+  test('badges: name 1, factors 2 and one per hard-to-change label, responses 2; none on the row buttons', async () => {
     const h = await mount(plan({ factors: [...plan().factors.slice(0, 1), { id: 2, name: 'B', unit: '', kind: 'continuous', levels: ['1', '2', '3'] }], responses: [{ name: 'Y', unit: '' }, { name: 'Z', unit: '' }] }));
     const b = inputBadges(h.container);
     assertEqual(b.name, 1);
-    assertEqual(b['fields.factors'], 2);
+    assertEqual(b['fields.factors'], 2 + h.$$('.doe__factor-hard').length);
     assertEqual(b['fields.responses'], 2);
     for (const sel of ['.doe__factor-remove-btn', '.doe__insert-level-btn', '.doe__remove-level-btn', '.doe__response-remove-btn']) {
       assert(h.$$(sel).length > 0, sel);
       assert(h.$$(sel).every((el) => el.getAttribute('data-help-key') === ''), sel);
     }
     assertEqual(h.$('.doe__add-factor-btn').getAttribute('data-help-key'), 'modules.doe-planner.actions.addFactor.help');
+  });
+});
+
+suite('doe-planner factors: hard to change', () => {
+  const hard = (h, id) => h.$(`.doe__factor-hard-check[data-factor-id="${id}"]`);
+
+  test('the checkbox marks the factor, the design becomes a split-plot', async () => {
+    const h = await ready(plan());
+    assertEqual(hard(h, 1).checked, false);
+    hard(h, 1).click();
+    await h.done();
+    const { model } = h.vm();
+    assertEqual(model.factors[0].hardToChange, true);
+    assert(Array.isArray(model.design.wholePlotIds), 'whole plots');
+    const notes = h.$$('.doe__split-plot-note').map((el) => el.textContent);
+    assert(notes.includes(de('splitPlotInfo', { plots: 2, runs: model.design.wholePlotIds.length / 2 })), notes.join('|'));
+    assert(notes.includes(de('splitPlotNoError')), notes.join('|'));
+    hard(h, 1).click();
+    await h.done();
+    assertEqual('hardToChange' in h.vm().model.toJSON().factors[0], false);
+    assertEqual(h.$$('.doe__split-plot-note').length, 0);
+  });
+
+  test('all factors hard to change: the reason stays until one is easy again', async () => {
+    const h = await ready(plan());
+    for (const f of [...h.vm().model.factors]) { hard(h, f.id).click(); await settle(); }
+    await h.done();
+    assertEqual(h.$('.doe__split-plot-problem').textContent, de('splitPlotReason_allFactorsHard'));
+    hard(h, 1).click();
+    await h.done();
+    assertEqual(h.$('.doe__split-plot-problem'), null);
   });
 });

@@ -5803,7 +5803,7 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "factors": {
-        "type": "Array<{ id: number, name: string, unit: string, kind: 'continuous'|'categorical', levels: string[] }>",
+        "type": "Array<{ id: number, name: string, unit: string, kind: 'continuous'|'categorical', levels: string[], hardToChange?: boolean }>",
         "help": "",
         "bulk": false
       },
@@ -5833,7 +5833,7 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "design": {
-        "type": "{ codedMatrix: number[][], actualMatrix: string[][], stdOrder: number[], runOrder: number[], replicateIds: number[], resolution: string, p: number, designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt', sourceResponseSeeds?: Array<Array<number|null>>, sourceRowCount?: number, configSignature: string }|null",
+        "type": "{ codedMatrix: number[][], actualMatrix: string[][], stdOrder: number[], runOrder: number[], replicateIds: number[], wholePlotIds?: number[], resolution: string, p: number, designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt', sourceResponseSeeds?: Array<Array<number|null>>, sourceRowCount?: number, configSignature: string }|null",
         "help": "",
         "bulk": false,
         "omit": [
@@ -5846,7 +5846,7 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "worksheetRef": {
-        "type": "{ instanceId: string, sheetId: string, factorColumnIds: string[], responseColumnIds: string[], meanColumnIds: string[], lnVarColumnIds: string[], runOrderColumnId: string|null, stdOrderColumnId: string|null, designSignature: string|null, snapshot: { name: string, designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt'|null, factors: Array<{ name: string, kind: 'continuous'|'categorical', unit: string|null, levels: string[]|null }>, plannedTerms: { linear: boolean, terms: string[], blockColumn: boolean }, aliasing: { aliases: { term: string, aliasedWith: string[] }[], generatorStrings: string[], definingRelation: string[] }|null, centerPointRows: number[], replicateGroups: number[][], responses: Array<{ name: string, unit: string|null }> }|null }|null",
+        "type": "{ instanceId: string, sheetId: string, factorColumnIds: string[], responseColumnIds: string[], meanColumnIds: string[], lnVarColumnIds: string[], runOrderColumnId: string|null, stdOrderColumnId: string|null, wholePlotColumnId?: string, designSignature: string|null, snapshot: { name: string, designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt'|null, factors: Array<{ name: string, kind: 'continuous'|'categorical', unit: string|null, levels: string[]|null }>, plannedTerms: { linear: boolean, terms: string[], blockColumn: boolean }, aliasing: { aliases: { term: string, aliasedWith: string[] }[], generatorStrings: string[], definingRelation: string[] }|null, centerPointRows: number[], replicateGroups: number[][], responses: Array<{ name: string, unit: string|null }> }|null }|null",
         "help": "",
         "bulk": false
       },
@@ -5866,7 +5866,7 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "projectPhases": {
-        "type": "Array<{ cycleNumber: number, doeName: string, factors: Array<{ id: number, name: string, unit: string, kind: 'continuous'|'categorical', levels: string[] }>, responses: { name: string, unit: string }[], designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt', options: { randomize: boolean, centerPoints: boolean, replicates: number, alphaType: 'rotatable'|'face-centered'|'spherical', ccdCenterPoints: number, bbCenterPoints: number, taguchiArray: string, optimalRuns: number, optimalActiveTerms: string[]|null, forbiddenVertices: Array<Array<number|null>> }, design: { codedMatrix: number[][], actualMatrix: string[][], stdOrder: number[], runOrder: number[], replicateIds: number[], resolution: string, p: number, designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt', sourceResponseSeeds?: Array<Array<number|null>>, sourceRowCount?: number, configSignature: string }|null, worksheetRef: { instanceId: string, sheetId: string, factorColumnIds: string[], responseColumnIds: string[], meanColumnIds: string[], lnVarColumnIds: string[], runOrderColumnId: string|null, stdOrderColumnId: string|null, designSignature: string|null, snapshot: { name: string, designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt'|null, factors: Array<{ name: string, kind: 'continuous'|'categorical', unit: string|null, levels: string[]|null }>, plannedTerms: { linear: boolean, terms: string[], blockColumn: boolean }, aliasing: { aliases: { term: string, aliasedWith: string[] }[], generatorStrings: string[], definingRelation: string[] }|null, centerPointRows: number[], replicateGroups: number[][], responses: Array<{ name: string, unit: string|null }> }|null }|null, decision: 'recenter'|'repeat'|'stop'|null, completedAt: string|null, yValues: Array<Array<number|null>>|null, selectedRes?: { k: number, runs: number, res: string, p: number }|null, selectedPBIdx?: number|null, sourceWorksheet?: { instanceId: string, sheetId: string }|null, seed?: number }>",
+        "type": "Array<{ cycleNumber: number, doeName: string, factors: Array<{ id: number, name: string, unit: string, kind: 'continuous'|'categorical', levels: string[], hardToChange?: boolean }>, responses: { name: string, unit: string }[], designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt', options: { randomize: boolean, centerPoints: boolean, replicates: number, alphaType: 'rotatable'|'face-centered'|'spherical', ccdCenterPoints: number, bbCenterPoints: number, taguchiArray: string, optimalRuns: number, optimalActiveTerms: string[]|null, forbiddenVertices: Array<Array<number|null>> }, design: { codedMatrix: number[][], actualMatrix: string[][], stdOrder: number[], runOrder: number[], replicateIds: number[], wholePlotIds?: number[], resolution: string, p: number, designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt', sourceResponseSeeds?: Array<Array<number|null>>, sourceRowCount?: number, configSignature: string }|null, worksheetRef: { instanceId: string, sheetId: string, factorColumnIds: string[], responseColumnIds: string[], meanColumnIds: string[], lnVarColumnIds: string[], runOrderColumnId: string|null, stdOrderColumnId: string|null, wholePlotColumnId?: string, designSignature: string|null, snapshot: { name: string, designType: 'full'|'frac'|'pb'|'ccd'|'bb'|'taguchi'|'dopt'|'aopt'|'gopt'|null, factors: Array<{ name: string, kind: 'continuous'|'categorical', unit: string|null, levels: string[]|null }>, plannedTerms: { linear: boolean, terms: string[], blockColumn: boolean }, aliasing: { aliases: { term: string, aliasedWith: string[] }[], generatorStrings: string[], definingRelation: string[] }|null, centerPointRows: number[], replicateGroups: number[][], responses: Array<{ name: string, unit: string|null }> }|null }|null, decision: 'recenter'|'repeat'|'stop'|null, completedAt: string|null, yValues: Array<Array<number|null>>|null, selectedRes?: { k: number, runs: number, res: string, p: number }|null, selectedPBIdx?: number|null, sourceWorksheet?: { instanceId: string, sheetId: string }|null, seed?: number }>",
         "help": "",
         "bulk": false,
         "omit": [
@@ -5940,6 +5940,27 @@ export const API_REGISTRY = {
           "power": {
             "type": "Array<{ effectSize: number, power: number|null, dfError: number }>",
             "help": "per effect size, power null without error degrees of freedom"
+          }
+        }
+      },
+      "splitPlot": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "SplitPlot",
+        "keys": {
+          "wholePlots": {
+            "type": "number",
+            "help": "whole plots"
+          },
+          "runsPerPlot": {
+            "type": "number",
+            "help": "runs in each whole plot"
+          },
+          "errorDf": {
+            "type": "number",
+            "help": "degrees of freedom of the whole plot error; 0 leaves the hard factors without a test"
           }
         }
       },
@@ -6045,7 +6066,7 @@ export const API_REGISTRY = {
             "help": ""
           },
           "runMatrix": {
-            "type": "{ worksheetRef: { instanceId: string, sheetId: string }, columnTags: { runOrder: string, stdOrder: string, factors: string[], responses: string[], means: string[], lnVars: string[] } }",
+            "type": "{ worksheetRef: { instanceId: string, sheetId: string }, columnTags: { runOrder: string, stdOrder: string, wholePlot?: string, factors: string[], responses: string[], means: string[], lnVars: string[] } }",
             "help": ""
           },
           "centerPointRows": {
@@ -6137,6 +6158,11 @@ export const API_REGISTRY = {
           "replicate": {
             "type": "number",
             "help": "replicate"
+          },
+          "wholePlot": {
+            "type": "number",
+            "help": "whole plot, only in a split-plot design",
+            "optional": true
           },
           "factors": {
             "type": "Record<string, number|string|null>",
@@ -18207,6 +18233,14 @@ export const API_REGISTRY = {
               "columnRef"
             ]
           },
+          "wholePlotRef": {
+            "type": "{ instanceId: string, sheetId?: string, columnId: string }",
+            "help": "",
+            "optional": true,
+            "rules": [
+              "columnRef"
+            ]
+          },
           "designTerms": {
             "type": "string[]",
             "help": ""
@@ -18329,6 +18363,16 @@ export const API_REGISTRY = {
         "rules": [
           "columnRef",
           "types:numeric,currency,percent,date,time",
+          "minCount:1"
+        ]
+      },
+      "wholePlotRef": {
+        "type": "{ instanceId: string, sheetId?: string, columnId: string }|null",
+        "help": "",
+        "bulk": false,
+        "rules": [
+          "columnRef",
+          "types:numeric,text",
           "minCount:1"
         ]
       },
@@ -18484,6 +18528,22 @@ export const API_REGISTRY = {
             "type": "string[]",
             "help": "ausgeschlossene Terme"
           },
+          "splitPlot": {
+            "type": "SplitPlotState",
+            "help": "Split-Plot-Auswertung, nur mit Whole-Plot-Spalte",
+            "optional": true,
+            "keysOf": "SplitPlotState",
+            "keys": {
+              "reason": {
+                "type": "'missingWholePlot'|'singleRunPlots'|'unbalanced'|'singular'|'hierarchy'|null",
+                "help": "warum es keine Tests gibt; leer mit Auswertung"
+              },
+              "missing": {
+                "type": "string[]",
+                "help": "Terme, die dem Modell für die Varianzanalyse fehlen"
+              }
+            }
+          },
           "anova": {
             "type": "Anova|null",
             "help": "Varianzanalyse des Modells",
@@ -18521,6 +18581,11 @@ export const API_REGISTRY = {
                     "type": "number|null",
                     "help": "p-Wert, nur Regression und Terme",
                     "optional": true
+                  },
+                  "testedAgainst": {
+                    "type": "'wholePlot'|'subplot'|'both'",
+                    "help": "Fehler, gegen den der Term getestet ist, nur Split-Plot",
+                    "optional": true
                   }
                 }
               },
@@ -18556,12 +18621,18 @@ export const API_REGISTRY = {
                     "type": "number|null",
                     "help": "p-Wert, nur Regression und Terme",
                     "optional": true
+                  },
+                  "testedAgainst": {
+                    "type": "'wholePlot'|'subplot'|'both'",
+                    "help": "Fehler, gegen den der Term getestet ist, nur Split-Plot",
+                    "optional": true
                   }
                 }
               },
-              "error": {
+              "wholePlotError": {
                 "type": "AnovaRow",
-                "help": "Zeile Residuen",
+                "help": "Zeile Whole-Plot-Fehler, nur Split-Plot",
+                "optional": true,
                 "keysOf": "AnovaRow",
                 "keys": {
                   "term": {
@@ -18590,6 +18661,51 @@ export const API_REGISTRY = {
                   "p": {
                     "type": "number|null",
                     "help": "p-Wert, nur Regression und Terme",
+                    "optional": true
+                  },
+                  "testedAgainst": {
+                    "type": "'wholePlot'|'subplot'|'both'",
+                    "help": "Fehler, gegen den der Term getestet ist, nur Split-Plot",
+                    "optional": true
+                  }
+                }
+              },
+              "error": {
+                "type": "AnovaRow",
+                "help": "Zeile Residuen, bei Split-Plot der Subplot-Fehler",
+                "keysOf": "AnovaRow",
+                "keys": {
+                  "term": {
+                    "type": "string",
+                    "help": "Term, nur in den Termzeilen",
+                    "optional": true
+                  },
+                  "ss": {
+                    "type": "number|null",
+                    "help": "Quadratsumme"
+                  },
+                  "df": {
+                    "type": "number|null",
+                    "help": "Freiheitsgrade"
+                  },
+                  "ms": {
+                    "type": "number|null",
+                    "help": "mittlere Quadratsumme, fehlt in Gesamt",
+                    "optional": true
+                  },
+                  "f": {
+                    "type": "number|null",
+                    "help": "F-Wert, nur Regression und Terme",
+                    "optional": true
+                  },
+                  "p": {
+                    "type": "number|null",
+                    "help": "p-Wert, nur Regression und Terme",
+                    "optional": true
+                  },
+                  "testedAgainst": {
+                    "type": "'wholePlot'|'subplot'|'both'",
+                    "help": "Fehler, gegen den der Term getestet ist, nur Split-Plot",
                     "optional": true
                   }
                 }
@@ -18625,6 +18741,11 @@ export const API_REGISTRY = {
                   "p": {
                     "type": "number|null",
                     "help": "p-Wert, nur Regression und Terme",
+                    "optional": true
+                  },
+                  "testedAgainst": {
+                    "type": "'wholePlot'|'subplot'|'both'",
+                    "help": "Fehler, gegen den der Term getestet ist, nur Split-Plot",
                     "optional": true
                   }
                 }
@@ -18747,6 +18868,11 @@ export const API_REGISTRY = {
               "yRef": {
                 "type": "{ instanceId: string, sheetId: string, columnId: string }",
                 "help": "Antwortspalte als Y"
+              },
+              "wholePlotRef": {
+                "type": "{ instanceId: string, sheetId: string, columnId: string }",
+                "help": "Whole-Plot-Spalte, nur Split-Plot",
+                "optional": true
               },
               "designTerms": {
                 "type": "string[]",
@@ -18947,6 +19073,7 @@ export const API_REGISTRY = {
     "settable": [
       "colRefs",
       "yRef",
+      "wholePlotRef",
       "regType",
       "polyDegree",
       "confLevel",

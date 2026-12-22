@@ -194,6 +194,8 @@ export function dispersionOf(m, src, staleness, progress) {
   if (staleness !== 'bound' || !progress || !progress.complete || !m.design) return null;
   const type = designOf(m);
   if (type && !type.dispersion) return null;
+  // Runs of one whole plot are no independent replicates.
+  if (m.design.wholePlotIds) return null;
   const values = /** @type {Array<Array<number|null>>} */ (responseValues(m, src));
   if (!values.length) return null;
   const idx = Math.min(m.analysisResponseIdx, values.length - 1);

@@ -34,6 +34,7 @@ import { designSignature } from './signatures.js';
  * @property {string} sheetId sheet within the worksheet
  * @property {string} runOrderColumnId run-order column
  * @property {string} stdOrderColumnId std-order column
+ * @property {string} [wholePlotColumnId] whole plot column, only for a split-plot design
  * @property {string[]} factorColumnIds factor columns, in factor order
  * @property {string[]} responseColumnIds response columns, in response order
  * @property {string[]} [meanColumnIds] mean helper columns, parallel to the responses
@@ -52,7 +53,7 @@ import { designSignature } from './signatures.js';
  * @property {{ linear: boolean, terms: string[], blockColumn: boolean }} plannedTerms
  * @property {any} aliasing
  * @property {{ worksheetRef: { instanceId: string, sheetId: string }, columnTags: { runOrder: string,
- *   stdOrder: string, factors: string[], responses: string[], means: string[], lnVars: string[] } }} runMatrix
+ *   stdOrder: string, wholePlot?: string, factors: string[], responses: string[], means: string[], lnVars: string[] } }} runMatrix
  * @property {number[]} centerPointRows
  * @property {number[][]} replicateGroups
  * @property {Array<{ name: string, unit: string|null, columnId: string, meanColumnId: string|null,
@@ -144,6 +145,7 @@ export function experimentOf(worksheetRef) {
       columnTags: {
         runOrder: ref.runOrderColumnId,
         stdOrder: ref.stdOrderColumnId,
+        ...(ref.wholePlotColumnId ? { wholePlot: ref.wholePlotColumnId } : {}),
         factors: [...ref.factorColumnIds],
         responses: [...ref.responseColumnIds],
         means: [...(ref.meanColumnIds ?? [])],

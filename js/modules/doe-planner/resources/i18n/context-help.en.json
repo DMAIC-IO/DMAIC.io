@@ -23,6 +23,9 @@
       },
       "levels": {
         "help": "The levels as typed, lowest first."
+      },
+      "hardToChange": {
+        "help": "The factor is expensive or slow to change, e.g. an oven temperature. It then stays set over several runs (a whole plot) while the other factors change within: a split-plot design. Only for full and fractional factorials without center points, and at least one factor must stay easy to change. Testing hard-to-change factors usually takes 2 or more replicates. Left out, it counts as false."
       }
     },
     "responses": {
@@ -37,7 +40,7 @@
     "options": {
       "help": "The design options: random run order, center points, replicates, for the central composite design the star point distance and center points, for Box-Behnken the center points, for Taguchi the array, for the optimal design the run count, model terms and forbidden factor combinations.",
       "randomize": {
-        "help": "Randomization protects against systematic nuisance variables (e.g. fatigue, temperature drift, material batches). RECOMMENDED in most cases.\n\nDo NOT randomize when:\n• Changeover between factor levels is very costly or time-consuming (e.g. furnace temperature)\n• Split-plot designs are intentionally used\n• EVOP is running and sequence must be fixed\n\nRule of thumb: when in doubt, always randomize.\n\nShuffle the run order randomly (true) or leave it in standard order (false)."
+        "help": "Randomization protects against systematic nuisance variables (e.g. fatigue, temperature drift, material batches). RECOMMENDED in most cases.\n\nIf a factor is expensive or slow to change (e.g. oven temperature), mark it as \"hard to change\" and keep randomization on: the whole plots are shuffled first, then the runs within them.\n\nDo NOT randomize when:\n• EVOP is running and the order must be fixed\n\nRule of thumb: When in doubt, always randomize.\n\nShuffle the run order (true) or keep the standard order (false)."
       },
       "centerPoints": {
         "help": "Center points are replicates at the midpoint of all factors (all levels set to their center value).\n\nBenefits:\n• Estimate pure experimental error (Replicate Error) — without them, unreplicated 2^k designs have no independent error estimate\n• Curvature check — if the center mean deviates significantly from the model prediction, quadratic effects are present\n• Efficient: only 3 extra runs for both benefits\n\nWhen to use:\n• RECOMMENDED for 2^k and fractional factorial designs without other replicates\n• Not needed for CCD (has its own center points) or Box-Behnken\n\nAppend three center points in the middle of the continuous factors; they show curvature. Only where the design type provides them."
@@ -105,6 +108,9 @@
       "replicateIds": {
         "help": "The replicate number per run."
       },
+      "wholePlotIds": {
+        "help": "The whole plot number per run; absent without a hard-to-change factor."
+      },
       "resolution": {
         "help": "The resolution: III, IV, V, Full, CCD and so on; empty without."
       },
@@ -158,6 +164,9 @@
       },
       "stdOrderColumnId": {
         "help": "The standard-order column; null when it is missing."
+      },
+      "wholePlotColumnId": {
+        "help": "The whole plot column; absent without a hard-to-change factor."
       },
       "designSignature": {
         "help": "The signature of the design when the sheet was created; when it differs from the design, the sheet becomes stale."
@@ -239,7 +248,7 @@
       "help": "Whether the configuration yields a design. A valid design is built by itself after about a second."
     },
     "invalidReason": {
-      "help": "Why no design is built yet: too few factors, duplicate factor names, an incomplete factor, no or an unnamed response, no design type, multi-level factors with a two-level design type, a missing selection of the design type or too few runs in the optimal design. A valid plan has no reason."
+      "help": "Why no design is built yet: too few factors, duplicate factor names, an incomplete factor, no or an unnamed response, no design type, multi-level factors with a two-level design type, a missing selection of the design type or too few runs in the optimal design. A valid plan has no reason. With hard-to-change factors also: all factors hard to change, a design type other than full or fractional factorial, center points, or only one run per whole plot."
     },
     "summary": {
       "help": "Planned runs including replicates, resolution and runs of the generated design."
@@ -249,6 +258,9 @@
     },
     "evaluation": {
       "help": "The evaluation of the generated design: efficiency, VIF, alias structure and power; null without a design."
+    },
+    "splitPlot": {
+      "help": "The whole plots of the current split-plot design; null without a hard-to-change factor, without a design and while a new one is pending."
     },
     "evop": {
       "help": "The EVOP project with its phases; null outside project mode."
@@ -636,6 +648,11 @@
       "alias": "Shows which effects are confounded (aliased) in a fractional factorial design. Aliased effects cannot be estimated independently.\n\nGenerators and, per term, the terms it is confounded with; absent without confounding.",
       "power": "Statistical power: probability of detecting an effect of a given size. Power ≥ 80% is generally considered adequate.\n\nPower per effect size; empty without error degrees of freedom."
     },
+    "SplitPlot": {
+      "wholePlots": "The number of whole plots.",
+      "runsPerPlot": "The runs per whole plot.",
+      "errorDf": "The degrees of freedom of the whole plot error; at 0 the hard-to-change factors cannot be tested."
+    },
     "Summary": {
       "runs": "Planned runs including replicates; the number is missing while the design type gives none.",
       "resolution": "The resolution: III, IV, V, Full, CCD and so on; empty without.",
@@ -646,6 +663,7 @@
       "std": "Standard order.",
       "block": "Block.",
       "replicate": "Replicate.",
+      "wholePlot": "Whole plot; only in a split-plot design.",
       "factors": "Setting per factor name.",
       "responses": "Value per response name, null while empty."
     },
