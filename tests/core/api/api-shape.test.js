@@ -157,6 +157,10 @@ suite('api contract', () => {
     assertEqual(pathExistsInShape(OPS['project.read'].result, 'view.phase').nullable, true);
   });
 
+  test('project.read declares the active cycle as a string', () => {
+    assertEqual(OPS['project.read'].result.cycle, 'string');
+  });
+
   test('error codes are unique and equal to their keys lowercased', () => {
     const values = Object.values(ERRORS);
     assertEqual(new Set(values).size, values.length);

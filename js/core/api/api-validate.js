@@ -45,7 +45,7 @@ const UNIVERSAL_FIELDS = new Set(['id', 'op']);
  *
  * `instance.call` gehört ABSICHTLICH NICHT dazu: `project.read`
  * (`api-contract.js` `OPS['project.read'].result`) liefert nur
- * `{contract, appVersion, language, view, instances}` — Ids, Modul, Phase,
+ * `{contract, appVersion, language, cycle, view, instances}` — Ids, Modul, Phase,
  * aber keine Feldwerte — und `module.describe` liefert das Feld-SCHEMA, nicht
  * die Daten. Das geteilte `read()` über `instance.call` ist der EINZIGE Weg
  * zu Feldwerten; ein pauschaler Block hätte jedes Auslesen aus genau den

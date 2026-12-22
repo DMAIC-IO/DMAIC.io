@@ -197,6 +197,14 @@ suite('api-briefing — das API-Briefing', () => {
     }
   });
 
+  test('the briefing names the active cycle in the description and in project.read', () => {
+    for (const lang of ['de', 'en']) {
+      const text = flattenBriefing(apiText, lang);
+      assertEqual(text.includes('language, cycle, briefing'), true, text);
+      assertEqual(/cycle [^.]*dmaic, dmadv[^.]*eightd[^.]*project\.read/.test(text), true, text);
+    }
+  });
+
   test('Ansichtswechsel nur noch, wo das lebende Viewmodel gebraucht wird, in beiden Sprachen', () => {
     const de = flattenBriefing(apiText, 'de');
     const en = flattenBriefing(apiText, 'en');

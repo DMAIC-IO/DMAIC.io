@@ -56,6 +56,7 @@ export function createOps(deps) {
       contract: CONTRACT_VERSION,
       appVersion,
       language: i18n.getLanguage(),
+      cycle: stateManager.getProjectCycle(),
       view: host.getCurrentView(),
       instances: buildInstanceList({ stateManager, i18n }),
     }),

@@ -41,11 +41,12 @@ Einwilligung in den Einstellungen widerrufen.
 **Die Beschreibungsantwort.** Der parameterlose Aufruf liefert
 
 ```js
-{ ok: true, contract, appVersion, language, briefing, ops, errors, catalog, instances, view }
+{ ok: true, contract, appVersion, language, cycle, briefing, ops, errors, catalog, instances, view }
 ```
 
 `ops` nennt je Aktion `{ params, result }`, wörtlich aus `OPS`; `errors`
-nennt alle Codes aus `ERRORS`. Beide sind aus dem Code abgeleitet, nicht
+nennt alle Codes aus `ERRORS`; `cycle` ist die Id des aktiven Zyklus (`dmaic`,
+`dmadv` oder `eightd`). `ops` und `errors` sind aus dem Code abgeleitet, nicht
 nebenher aufgeschrieben. Die Prosa steht nur im Briefing.
 
 **`briefing`** beschreibt die API für externe Clients als Klartext in der
@@ -72,7 +73,7 @@ eindeutig sein (`duplicate_id`).
 
 | `op` | Felder | Ergebnis | schreibt |
 |---|---|---|---|
-| `project.read` | — | `{ contract, appVersion, language, view, instances: [{ id, module, name, phase }] }` | nein |
+| `project.read` | — | `{ contract, appVersion, language, cycle, view, instances: [{ id, module, name, phase }] }` | nein |
 | `catalog.read` | — | `{ contract, modules: [{ id, name, whenToUse, available, phase }] }` | nein |
 | `module.describe` | `module`, `sections?` | `{ module, name, whenToUse, available, phase, actions, fields, asyncTasks, notes, sections, prose }` | nein |
 | `module.add` | `module`, `phase?` | `{ instanceId, module, phase }` | ja |
@@ -921,3 +922,8 @@ gescheiterten Stapels — ein API-Client, der aus `results` auf bereits Geschrie
 schloss, muss das anpassen. Neu sind außerdem das Feld `module` an
 `instance.call`/`instance.set` und die Fehlercodes `instance_module_mismatch`
 und `not_module_surface`.
+
+Aktiver Zyklus (2026-12-22, `contract` bleibt `5`): `project.read` und die
+Beschreibungsantwort tragen `cycle`, die Id des aktiven Zyklus (`dmaic`,
+`dmadv`, `eightd`). Bisher ließ er sich nur aus den Phasen-Ids ableiten. Neues
+Antwortfeld, gleiche Hülle, keine neuen Fehlercodes — kein Bruch.

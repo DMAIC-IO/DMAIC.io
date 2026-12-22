@@ -67,7 +67,7 @@ export default {
         title: 'Der Vertrag',
         blocks: [
           { type: 'heading', content: 'Aufruf' },
-          { type: 'paragraph', content: 'window.qprovement.interact() liefert diese Beschreibung: { ok, contract, appVersion, language, briefing, ops, errors, catalog, instances, view }. ops nennt je Aktion ihre params und ihre Ergebnisform result, errors alle Fehlercodes. window.qprovement.interact(aktion) oder interact([aktion, …]) führt aus und liefert ein Promise.' },
+          { type: 'paragraph', content: 'window.qprovement.interact() liefert diese Beschreibung: { ok, contract, appVersion, language, cycle, briefing, ops, errors, catalog, instances, view }. ops nennt je Aktion ihre params und ihre Ergebnisform result, errors alle Fehlercodes. cycle nennt den aktiven Zyklus (dmaic, dmadv oder eightd), ebenso in project.read. window.qprovement.interact(aktion) oder interact([aktion, …]) führt aus und liefert ein Promise.' },
           { type: 'heading', content: 'Aktionsform' },
           { type: 'paragraph', content: 'Eine Aktion ist { op, … } mit den Feldern aus dem Aktionskatalog. Unbekannte Felder sind ein Fehler. Eine eigene id pro Aktion macht sie referenzierbar.' },
           { type: 'heading', content: 'Referenzen' },
@@ -90,7 +90,7 @@ export default {
         title: 'The contract',
         blocks: [
           { type: 'heading', content: 'Calling' },
-          { type: 'paragraph', content: 'window.qprovement.interact() returns this description: { ok, contract, appVersion, language, briefing, ops, errors, catalog, instances, view }. ops gives each action its params and its result shape, errors every error code. window.qprovement.interact(action) or interact([action, …]) executes and returns a Promise.' },
+          { type: 'paragraph', content: 'window.qprovement.interact() returns this description: { ok, contract, appVersion, language, cycle, briefing, ops, errors, catalog, instances, view }. ops gives each action its params and its result shape, errors every error code. cycle names the active cycle (dmaic, dmadv or eightd), as it does in project.read. window.qprovement.interact(action) or interact([action, …]) executes and returns a Promise.' },
           { type: 'heading', content: 'Action form' },
           { type: 'paragraph', content: 'An action is { op, … } with the fields from the action catalog. Unknown fields are an error. Giving an action its own id makes it referenceable.' },
           { type: 'heading', content: 'References' },

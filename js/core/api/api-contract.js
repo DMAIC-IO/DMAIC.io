@@ -33,9 +33,10 @@ export const CONTRACT_VERSION = 5;
 /**
  * Alle Fehlercodes der API. Ihre Werte gehören zum Vertrag.
  *
- * Neue Codes und Aktionen sind kompatible Erweiterungen. Änderungen an
- * Aktionsform, Referenzsyntax, Fehler- oder Ergebnisform sowie die Entfernung
- * oder Umbenennung bestehender Fehlercodes erhöhen `CONTRACT_VERSION`.
+ * Neue Codes, Aktionen und Antwortfelder sind kompatible Erweiterungen. Andere
+ * Änderungen an Aktionsform, Referenzsyntax, Fehler- oder Ergebnisform sowie
+ * die Entfernung oder Umbenennung bestehender Fehlercodes erhöhen
+ * `CONTRACT_VERSION`.
  * Ein Test prüft `ERRORS[k] === k.toLowerCase()`.
  */
 export const ERRORS = Object.freeze({
@@ -117,7 +118,7 @@ export const OPS = deepFreeze({
   'project.read': {
     params: {},
     result: {
-      contract: 'number', appVersion: 'string', language: 'string',
+      contract: 'number', appVersion: 'string', language: 'string', cycle: 'string',
       view: VIEW, instances: [INSTANCE_ENTRY],
     },
   },

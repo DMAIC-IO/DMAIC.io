@@ -214,6 +214,7 @@ export function createApiRuntime(deps) {
       contract: CONTRACT_VERSION,
       appVersion,
       language: i18n.getLanguage(),
+      cycle: stateManager.getProjectCycle(),
       // Der eine API-Briefing (api-briefing-text.js), nur hier ausgeliefert.
       briefing: await briefingText(),
       // Die Daten des früheren `usage`; die Prosa dazu steht nur im Briefing.

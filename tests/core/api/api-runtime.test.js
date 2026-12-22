@@ -84,6 +84,7 @@ function makeRuntime({ denied = false, viewmodel = null, completed = false, slow
   const history = [];
   const stateManager = {
     getActiveProjectId: () => 'p-1',
+    getProjectCycle: () => 'dmaic',
     get: (path) => (path === 'phases' ? phases : path.startsWith('phases.') ? phases[path.slice(7)] : undefined),
     set: (path, value) => {
       if (path === 'phases') {
@@ -369,11 +370,12 @@ suite('api runtime — the surface description', () => {
     assertEqual(out.contract, CONTRACT_VERSION);
     assertEqual(CONTRACT_VERSION, 5);
     assertDeepEqual(Object.keys(out).sort(), [
-      'appVersion', 'briefing', 'catalog', 'contract', 'errors', 'instances',
+      'appVersion', 'briefing', 'catalog', 'contract', 'cycle', 'errors', 'instances',
       'language', 'ok', 'ops', 'view',
     ]);
     assertEqual(out.appVersion, '1.2.3');
     assertEqual(out.language, 'de');
+    assertEqual(out.cycle, 'dmaic');
     assertDeepEqual(out.catalog.map(m => m.id), ['worksheet', 'five-why', 'sipoc']);
     assertDeepEqual(out.instances.map(i => i.id), ['fw-1']);
     assertDeepEqual(out.view, { instanceId: 'fw-1', module: 'five-why', phase: 'define' });
@@ -470,10 +472,20 @@ suite('api runtime — batch semantics', () => {
 });
 
 suite('api runtime — the seven ops', () => {
-  test('project.read returns the view and a flat instance list, nothing more', async () => {
+  test('project.read returns the cycle, the view and a flat instance list, nothing more', async () => {
     const out = await makeRuntime().runtime.interact({ op: 'project.read' });
     assertDeepEqual(Object.keys(out.results[0].result).sort(),
-      ['appVersion', 'contract', 'instances', 'language', 'view']);
+      ['appVersion', 'contract', 'cycle', 'instances', 'language', 'view']);
+  });
+
+  test('project.read and the description report the cycle of the open project', async () => {
+    let cycle = 'dmadv';
+    const { runtime } = makeRuntime({ stateManager: { getProjectCycle: () => cycle } });
+    assertEqual((await runtime.interact({ op: 'project.read' })).results[0].result.cycle, 'dmadv');
+    assertEqual((await runtime.interact()).cycle, 'dmadv');
+    cycle = 'eightd';
+    assertEqual((await runtime.interact({ op: 'project.read' })).results[0].result.cycle, 'eightd');
+    assertEqual((await runtime.interact()).cycle, 'eightd');
   });
 
   test('catalog.read returns every module', async () => {

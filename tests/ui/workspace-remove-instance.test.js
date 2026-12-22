@@ -223,6 +223,7 @@ suite('api-directed exact workspace activation', () => {
     ws._eventBus = new EventBus();
     ws._stateManager.getActiveProjectId = () => 'p-1';
     ws._stateManager.getModuleState = () => null;
+    ws._stateManager.getProjectCycle = () => 'dmaic';
     ws._stateManager.getStructureRevision = () => JSON.stringify(state);
     ws._stateManager.getModuleRevision = () => undefined;
     ws._stateManager.saveNow = () => {};
