@@ -224,6 +224,11 @@
       }
     }
   },
+  "asyncTasks": {
+    "createComparison": {
+      "help": "Creates a pairwise comparison in the phase of the tree and opens it; the nodes are picked and compared there. Once it is complete, the rank is shown at the node, next to the category from a linked Kano analysis. Locked while the tree has no needs."
+    }
+  },
   "tile": {
     "settings": {
       "topN": {

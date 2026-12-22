@@ -35,6 +35,11 @@
      </div>
     </template>
    </div>
+   <div class="vct__compare">
+    <button class="btn btn--secondary btn--sm" type="button" data-action="create-comparison"
+            data-help-key="modules.voc-ctx-tree.asyncTasks.createComparison.help"
+            :disabled="isComparisonLocked" :title="comparisonBlocked" @click="startComparison()" x-text="t('createComparison')"></button>
+   </div>
    <div class="vct__settings-panel" data-ref="settingsPanel">
     <div class="dmike-chart-ed-section">
      <div class="dmike-chart-ed-section-title"><span data-help-key="modules.voc-ctx-tree.fields.styles.help" x-text="t('settings')"></span></div>
@@ -117,6 +122,9 @@
            <div class="vct__node-text">
             <div class="vct__node-badge vct__drag-handle" role="button" tabindex="0" :aria-label="reorderLabel(t('badgeNeed'))"
                  x-text="t('badgeNeed')"></div>
+            <template x-for="b in badgesOf(need.id)" :key="b.key">
+             <span class="vct__priority" :data-kind="b.kind" :title="b.title" x-text="b.text"></span>
+            </template>
             <div x-text="need.text"></div>
            </div>
            <div class="vct__node-actions">
@@ -148,6 +156,9 @@
                <div class="vct__node-text">
                 <div class="vct__node-badge vct__drag-handle" role="button" tabindex="0" :aria-label="reorderLabel(driverBadge(drv.type))"
                      x-text="driverBadge(drv.type)"></div>
+                <template x-for="b in badgesOf(drv.id)" :key="b.key">
+                 <span class="vct__priority" :data-kind="b.kind" :title="b.title" x-text="b.text"></span>
+                </template>
                 <div x-text="drv.text"></div>
                </div>
                <div class="vct__node-actions">
@@ -181,6 +192,9 @@
                   <div class="vct__node-text">
                    <div class="vct__node-badge vct__drag-handle" role="button" tabindex="0" :aria-label="reorderLabel(t('badgeReq'))"
                         x-text="t('badgeReq')"></div>
+                   <template x-for="b in badgesOf(req.id)" :key="b.key">
+                    <span class="vct__priority" :data-kind="b.kind" :title="b.title" x-text="b.text"></span>
+                   </template>
                    <div x-text="req.text"></div>
                    <template x-if="req.target">
                     <div class="vct__req-target" x-text="targetLine(req.target)"></div>

@@ -54,6 +54,31 @@
   "badgeVoc": "VOC",
   "exportCtx": "CTx",
   "reqShort": "Req.",
+  "createComparison": "Paarvergleich anlegen",
+  "comparisonNeedsNeeds": "Der Baum enthält noch keine Bedürfnisse",
+  "comparisonFailed": "Der Paarvergleich konnte nicht angelegt werden.",
+  "comparisonNumber": "Paarvergleich {n}",
+  "kanoNumber": "Kano-Auswertung {n}",
+  "rankBadge": "Rang {rank}/{of}",
+  "rankTitle": "Rang {rank} von {of} im Paarvergleich",
+  "kanoTitle": "Kano: {category}",
+  "kanoTie": "Gleichstand",
+  "kanoShort": {
+    "M": "Basis",
+    "O": "Leistung",
+    "A": "Begeisterung",
+    "I": "Indifferent",
+    "R": "Umgekehrt",
+    "Q": "Widersprüchlich"
+  },
+  "kanoLong": {
+    "M": "Basismerkmal",
+    "O": "Leistungsmerkmal",
+    "A": "Begeisterungsmerkmal",
+    "I": "Indifferentes Merkmal",
+    "R": "Umgekehrtes Merkmal",
+    "Q": "Widersprüchliche Antworten"
+  },
   "confirm": {
     "removeVoc": "VoC-Statement wirklich löschen?"
   },

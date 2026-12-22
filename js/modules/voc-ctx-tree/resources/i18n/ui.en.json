@@ -54,6 +54,31 @@
   "badgeVoc": "VOC",
   "exportCtx": "CTx",
   "reqShort": "Req.",
+  "createComparison": "Create pairwise comparison",
+  "comparisonNeedsNeeds": "The tree has no needs yet",
+  "comparisonFailed": "The pairwise comparison could not be created.",
+  "comparisonNumber": "Pairwise comparison {n}",
+  "kanoNumber": "Kano analysis {n}",
+  "rankBadge": "Rank {rank}/{of}",
+  "rankTitle": "Rank {rank} of {of} in the pairwise comparison",
+  "kanoTitle": "Kano: {category}",
+  "kanoTie": "tie",
+  "kanoShort": {
+    "M": "Basic",
+    "O": "Performance",
+    "A": "Excitement",
+    "I": "Indifferent",
+    "R": "Reverse",
+    "Q": "Questionable"
+  },
+  "kanoLong": {
+    "M": "Basic feature",
+    "O": "Performance feature",
+    "A": "Excitement feature",
+    "I": "Indifferent feature",
+    "R": "Reverse feature",
+    "Q": "Questionable answers"
+  },
   "confirm": {
     "removeVoc": "Really delete this VoC statement?"
   },

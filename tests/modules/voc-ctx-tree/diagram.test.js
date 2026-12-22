@@ -94,3 +94,16 @@ suite('buildTreeDiagram — Abzeichen der Wurzel übersetzt', () => {
     assertEqual(nodes[0].badge.text, 'KS');
   });
 });
+
+suite('buildTreeDiagram — priorities', () => {
+  const tree = { text: 'V', source: '', needs: [{ id: 'n1', text: 'A', drivers: [{ id: 'd1', type: 'ctq', text: 'B', requirements: [{ id: 'r1', text: 'C', target: '', measure: '' }] }] }] };
+  const badgesOf = (texts) => buildTreeDiagram(tree, STYLES, LABELS, texts).nodes.map((n) => n.badge.text);
+
+  test('texts follow the node type; nodes without texts keep it', () => {
+    assertDeepEqual(badgesOf({ n1: ['Rang 1/3', 'Basis'], r1: ['Rang 2/3'] }), ['VOC', 'BEDARF · Rang 1/3 · Basis', 'CTQ', 'ANF · Rang 2/3']);
+  });
+  test('without texts the diagram is unchanged', () => {
+    assertDeepEqual(buildTreeDiagram(tree, STYLES, LABELS, {}), buildTreeDiagram(tree, STYLES, LABELS));
+    assertDeepEqual(badgesOf(undefined), ['VOC', 'BEDARF', 'CTQ', 'ANF']);
+  });
+});

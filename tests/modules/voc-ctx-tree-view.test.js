@@ -17,6 +17,8 @@ import { registerFieldDirective } from '../../js/core/field-directive.js';
 import { createDialogService, DIALOG_TEMPLATE } from '../../js/ui/dialog/dialog.js';
 import { setFields } from '../../js/core/model.js';
 import { parseRGBA, rgbaStr } from '../../js/core/chart/chart-core.js';
+import { registerReader } from '../../js/core/source.js';
+import { setWriteGuard } from '../../js/core/write-guard.js';
 import { inlineTileTemplate } from './tile-test-utils.js';
 import { unanchoredCaptions } from '../helpers/popup-captions.js';
 import mod from '../../js/modules/voc-ctx-tree/viewmodel/viewmodel.js';
@@ -38,9 +40,9 @@ let UI = null;
 let DIALOG = null;
 
 /** Text des Moduls unter einem Punktpfad, Platzhalter gefüllt; sonst der Pfad. */
-function tr(path) {
+function tr(path, params = {}) {
   const v = path.split('.').reduce((o, k) => (o == null ? o : o[k]), UI);
-  return typeof v === 'string' ? v : path;
+  return typeof v === 'string' ? v.replace(/\{(\w+)\}/g, (m, k) => (k in params ? String(params[k]) : m)) : path;
 }
 
 async function prepare() {
@@ -152,9 +154,11 @@ const LEGACY = {
  * Eine Instanz einhängen (eigene Kopie des Moduls wie in der Registry).
  * @param {string} instanceId
  * @param {object|null} model gespeicherter Zustand
- * @param {{ keep?: boolean, confirm?: boolean }} [opts]
+ * @param {{ keep?: boolean, confirm?: boolean, others?: Array<{ id: string, module: string, phase?: string, title?: string, read?: any }>,
+ *   load?: (id: string) => Promise<boolean>, interact?: (stack: any[]) => Promise<any> }} [opts]
+ *   `others`: weitere Instanzen des Projekts; ohne `read` ist ihr Modul nicht geladen
  */
-async function mount(instanceId, model, { keep = false, confirm = true } = {}) {
+async function mount(instanceId, model, { keep = false, confirm = true, others = [], load = async () => false, interact = async () => ({ ok: false, results: [] }) } = {}) {
   await prepare();
   if (!keep) unmountAll();
   const states = { [instanceId]: model };
@@ -165,23 +169,43 @@ async function mount(instanceId, model, { keep = false, confirm = true } = {}) {
   const handlers = [];
   /** @type {string[]} */
   const commands = [];
-  const context = {
-    instanceId,
-    instances: { list: () => [], read: async () => ({}), interact: async () => ({ ok: false, results: [] }) },
-    stateManager: {
+  const project = [{ id: instanceId, module: ID, phase: 'define' }, ...others];
+  /** @type {any[]} */
+  const emitted = [];
+  const stateManager = {
       getModuleState: (id) => states[id] ?? null,
       setModuleState: (id, s) => { states[id] = s; },
       getProjectCycle: () => 'dmaic',
-      get: () => undefined,
+      get: (path) => {
+        if (path !== 'phases') return undefined;
+        const phases = { define: [], analyze: [] };
+        for (const o of project) phases[o.phase ?? 'define'].push({ instanceId: o.id, moduleId: o.module });
+        return phases;
+      },
       getChartEdits: () => null,
       setChartEdit: () => {},
+  };
+  registerReader(stateManager, (id) => {
+    const o = project.find((x) => x.id === id);
+    if (!o?.read) throw Object.assign(new Error('not_loaded'), { code: 'not_loaded' });
+    return o.read;
+  }, load);
+  const context = {
+    instanceId,
+    instances: {
+      list: ({ modules } = {}) => project.filter((o) => !modules || modules.includes(o.module))
+        .map((o) => ({ instanceId: o.id, moduleId: o.module, phase: o.phase ?? 'define', title: o.title ?? '' })),
+      read: async () => ({}),
+      interact,
     },
+    stateManager,
     i18n: { t: (k) => k, tf: () => tr, getLanguage: () => 'de' },
     eventBus: {
       on: (n, fn) => handlers.push([n, fn]),
       off: (n, fn) => { const i = handlers.findIndex(([a, f]) => a === n && f === fn); if (i >= 0) handlers.splice(i, 1); },
       emit: (n, p) => {
         if (n === 'command:executed') commands.push(p.command);
+        emitted.push([n, p]);
         for (const [a, f] of [...handlers]) if (a === n) f(p);
       },
     },
@@ -209,7 +233,7 @@ async function mount(instanceId, model, { keep = false, confirm = true } = {}) {
   /** Das offene Formular (im Dialog) oder null. */
   const form = () => /** @type {HTMLFormElement|null} */ (dialogs().at(-1)?.querySelector('.vct__form') ?? null);
   const h = {
-    inst, states, notes, confirms, commands, container, q, qa, vm, form,
+    inst, states, notes, confirms, commands, container, q, qa, vm, form, emitted,
     saved: () => plain(states[instanceId]),
     cards: () => qa('.vct__card .vct__card-text').map((el) => el.textContent),
     counts: () => qa('.vct__card .vct__card-count').map((el) => el.textContent),
@@ -276,7 +300,7 @@ suite('voc-ctx-tree: Viewmodel im Browser', () => {
     const h = await mount('vct-1', plain(SMALL));
     const keys = h.qa('[data-help-key]').map((el) => el.getAttribute('data-help-key')).filter(Boolean).sort();
     const want = [
-      'actions.setActiveVoc.help', 'actions.addVoc.help',
+      'actions.setActiveVoc.help', 'actions.addVoc.help', 'asyncTasks.createComparison.help',
       'fields.styles.help', 'fields.styles.borderWidth.help',
       ...['voc', 'need', 'ctq', 'ctd', 'ctc', 'req'].map((k) => `fields.styles.colors.${k}.help`),
       'actions.addVoc.params.text', 'actions.addVoc.params.source', 'actions.addNeed.params.text',
@@ -656,6 +680,86 @@ suite('voc-ctx-tree: Viewmodel im Browser', () => {
     assertEqual(vars['--vct-border-width'], '3.5px');
     assertEqual(/** @type {HTMLInputElement} */ (h.q('.dmike-slider')).value, '3.5');
     assertEqual(h.inst.historyCan('undo'), false);
+    unmountAll();
+  });
+});
+
+suite('voc-ctx-tree: Rang und Kano-Kategorie am Knoten', () => {
+  const LINK = { instanceId: 'vt-1', level: 'need' };
+  const ranking = (rows) => ({ source: LINK, result: { ranking: rows.map(([nodeId, rank]) => ({ nodeId, rank })) } });
+  const comparison = (id, rows, more = {}) => ({ id, module: 'pairwise-comparison', read: ranking(rows), ...more });
+  const kano = (id, nodeId, category, tie = false) => ({
+    id, module: 'kano', read: { source: LINK, items: [{ id: 'i1', nodeId }], evaluation: { rows: [{ itemId: 'i1', category, tie }] } },
+  });
+  const badges = (h, sel) => h.qa(`${sel} .vct__priority`).map((el) => [el.dataset.kind, el.textContent, el.title]);
+  const NEED1 = '.vct__node--need[data-need-id="n1"]';
+  const createBtn = (h) => /** @type {HTMLButtonElement} */ (h.q('[data-action="create-comparison"]'));
+
+  test('Rang vor Kano, mit Bedeutung im Tooltip; Gleichstand genannt; an der Kundenstimme nichts; außerhalb des Ziehgriffs', async () => {
+    const h = await mount('vt-1', SMALL, { others: [comparison('p1', [['n1', 1], ['n2', 2], [null, 3], ['r1', 4]]), kano('k1', 'n1', 'M', true)] });
+    assertDeepEqual(badges(h, NEED1), [
+      ['rank', 'Rang 1/4', 'Rang 1 von 4 im Paarvergleich'],
+      ['kano', 'Basis', 'Kano: Basismerkmal (Gleichstand)'],
+    ]);
+    assertDeepEqual(badges(h, '.vct__node--req[data-req-id="r1"]').map((b) => b[1]), ['Rang 4/4']);
+    assertEqual(h.qa('.vct__node--voc .vct__priority').length, 0);
+    assertEqual(h.qa('.vct__drag-handle .vct__priority').length, 0);
+    assertEqual(h.inst.historyCan('undo'), false);
+    unmountAll();
+  });
+
+  test('zwei Vergleiche: je ein Abzeichen, der Tooltip nennt welcher', async () => {
+    const h = await mount('vt-1', SMALL, { others: [comparison('p1', [['n1', 1]]), comparison('p2', [['n1', 2], ['n2', 1]], { phase: 'analyze', title: 'Team Süd' })] });
+    assertDeepEqual(badges(h, NEED1).map((b) => b.slice(1)), [
+      ['Rang 1/1', 'Rang 1 von 1 im Paarvergleich (Paarvergleich 1, phases.define)'],
+      ['Rang 2/2', 'Rang 2 von 2 im Paarvergleich (Team Süd, phases.analyze)'],
+    ]);
+    unmountAll();
+  });
+
+  test('nicht geladenes Modul wird einmal nachgeladen; scheitert es, bleibt der Baum bedienbar', async () => {
+    const asked = [];
+    const warn = console.warn;
+    const warnings = [];
+    console.warn = (...a) => warnings.push(a);
+    try {
+      const h = await mount('vt-1', SMALL, { others: [{ id: 'p1', module: 'pairwise-comparison' }], load: async (id) => { asked.push(id); throw new Error('offline'); } });
+      await until(() => warnings.length > 0);
+      assertDeepEqual(asked, ['p1']);
+      assertEqual(warnings.length, 1);
+      assertDeepEqual(h.needs(), ['n1', 'n2']);
+      h.vm().model.addNeed({ vocId: 'v2', text: 'Neu' });
+      await until(() => h.needs().length === 3);
+      assertDeepEqual(asked, ['p1']);
+    } finally { console.warn = warn; }
+    unmountAll();
+  });
+
+  test('Paarvergleich anlegen: ein Klick, eine Instanz in der Phase des Baums, danach geöffnet', async () => {
+    const stacks = [];
+    const h = await mount('vt-1', SMALL, { interact: async (stack) => { stacks.push(plain(stack)); return { ok: true, results: [{ result: { instanceId: 'neu' } }] }; } });
+    assertEqual(createBtn(h).disabled, false);
+    await h.click(createBtn(h));
+    assertDeepEqual(stacks, [[{ op: 'module.add', module: 'pairwise-comparison', phase: 'define' }]]);
+    assertDeepEqual(h.emitted.filter(([n]) => n === 'module:activated'), [['module:activated', { instanceId: 'neu' }]]);
+    unmountAll();
+  });
+
+  test('Paarvergleich anlegen: ohne Bedürfnisse und im abgeschlossenen Projekt gesperrt; ein Fehler wird gemeldet', async () => {
+    let h = await mount('vt-1', { ...SMALL, vocs: [SMALL.vocs[0]], activeVocId: 'v1' });
+    assertEqual(createBtn(h).disabled, true);
+    assertEqual(createBtn(h).title, tr('comparisonNeedsNeeds'));
+    const err = console.error;
+    console.error = () => {};
+    try {
+      h = await mount('vt-1', SMALL);
+      await h.click(createBtn(h));
+      assertEqual(h.notes.length, 1);
+      assertEqual(h.emitted.filter(([n]) => n === 'module:activated').length, 0);
+    } finally { console.error = err; }
+    setWriteGuard(Alpine.raw(h.vm().model), () => 'abgeschlossen');
+    const out = await h.vm()._asyncTaskHost.start('createComparison', {});
+    assertEqual(out.status, 'rejected');
     unmountAll();
   });
 });

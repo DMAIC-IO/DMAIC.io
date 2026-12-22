@@ -52,9 +52,10 @@ export function wrapText(text, maxWidth, charWidth) {
  * @param {{ borderWidth: number, colors: object }} styles - appearance settings
  * @param {{ source: string, badgeVoc: string, badgeNeed: string, badgeReq: string, target: string, measurement: string }} labels
  *        i18n strings, resolved by the caller
+ * @param {Record<string, string[]>} [badgeTexts] rank and Kano category per node id, shown after the node type
  * @returns {{ nodes: Array, links: Array }|null} null without a VoC
  */
-export function buildTreeDiagram(voc, styles, labels) {
+export function buildTreeDiagram(voc, styles, labels, badgeTexts = {}) {
   if (!voc) return null;
 
   const palette = {};
@@ -67,6 +68,8 @@ export function buildTreeDiagram(voc, styles, labels) {
   const levels = [];
   const links = [];
   let cursorY = PAD;
+
+  const badgeOf = (type, id) => [type, ...(badgeTexts[id] ?? [])].join(' · ');
 
   const addNode = (type, badge, texts, level) => {
     const colors = palette[type] || palette.voc;
@@ -98,14 +101,14 @@ export function buildTreeDiagram(voc, styles, labels) {
   addNode('voc', labels.badgeVoc, vocLines, 0);
 
   for (const need of voc.needs) {
-    addNode('need', labels.badgeNeed, [need.text], 1);
+    addNode('need', badgeOf(labels.badgeNeed, need.id), [need.text], 1);
     for (const drv of need.drivers) {
-      addNode(drv.type, drv.type.toUpperCase(), [drv.text], 2);
+      addNode(drv.type, badgeOf(drv.type.toUpperCase(), drv.id), [drv.text], 2);
       for (const req of drv.requirements) {
         const reqLines = [req.text];
         if (req.target) reqLines.push(`${labels.target}: ${req.target}`);
         if (req.measure) reqLines.push(`${labels.measurement}: ${req.measure}`);
-        addNode('req', labels.badgeReq, reqLines, 3);
+        addNode('req', badgeOf(labels.badgeReq, req.id), reqLines, 3);
       }
     }
   }

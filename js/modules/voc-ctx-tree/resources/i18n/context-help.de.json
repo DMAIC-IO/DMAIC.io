@@ -224,6 +224,11 @@
       }
     }
   },
+  "asyncTasks": {
+    "createComparison": {
+      "help": "Legt einen Paarvergleich in der Phase des Baums an und öffnet ihn; dort werden die Knoten ausgewählt und gegeneinander gestellt. Ist er abgeschlossen, steht der Rang am Knoten, daneben die Kategorie aus einer verknüpften Kano-Auswertung. Ohne Bedürfnisse gesperrt."
+    }
+  },
   "tile": {
     "settings": {
       "topN": {
