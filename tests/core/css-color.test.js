@@ -6,6 +6,8 @@ import { isCssColor } from '../../js/core/css-color.js';
 import { color, checkValue, describeType, defaultOf, object, number, list, text, defineModel } from '../../js/core/model.js';
 import histogramChart from '../../js/widgets/histogram-chart/schema.js';
 import { PLOT_FILL } from '../../js/widgets/chart-parts.js';
+import scatterChart from '../../js/widgets/scatter-chart/schema.js';
+import { ZONE_FILL } from '../../js/modules/msa-typ1/viewmodel/present.js';
 
 suite('isCssColor — what chart settings accept as a colour', () => {
   test('hex, rgb(a), hsl(a), keywords, theme tokens and empty (theme default)', () => {
@@ -14,6 +16,8 @@ suite('isCssColor — what chart settings accept as a colour', () => {
       'rgb(1,2,3)', 'rgba(31,119,180,0.5)', 'rgba(31, 119, 180, .5)', 'rgb(10% 20% 30% / 0.4)',
       'hsl(120, 50%, 40%)', 'hsla(120deg 50% 40% / 50%)',
       'transparent', 'none', 'currentColor', 'red', 'RebeccaPurple',
+      'color-mix(in srgb, var(--color-success) 6%, transparent)', 'color-mix(in srgb, #fff, rgba(1, 2, 3, 0.5) 40%)',
+      'color-mix(in oklch longer hue, 20% red, color-mix(in srgb, red, blue))', 'var(--x, color-mix(in srgb, red 5%, blue))',
       'var(--color-chart-1)', 'var(--color-error, #f00)', 'var(--pmap-input)',
     ]) assertTrue(isCssColor(c), `accepts ${JSON.stringify(c)}`);
   });
@@ -21,8 +25,18 @@ suite('isCssColor — what chart settings accept as a colour', () => {
   test('rejects anything else', () => {
     for (const c of [
       'blau', '#12', '#12345', 'rgb(1,2)', 'rgb(a,b,c)', 'url(#pattern)', 'var(color)',
+      'color-mix(red, blue)', 'color-mix(in srgb, red)', 'color-mix(in srgb, red, blau)', 'color-mix(in srgb, red, blue, green)',
+      'color-mix(in srgb, red 5% 5%, blue)', 'color-mix(in srgb, , red)', 'color-mix(in srgb, red, blue); fill: red', 'color-mix(in srgb, red, url(#x))',
       'expression(alert(1))', '#abc; fill: red', ' red', 42, null,
     ]) assertTrue(!isCssColor(c), `rejects ${JSON.stringify(c)}`);
+  });
+});
+
+suite('chart config — colours a module computes', () => {
+  test('the tolerance zone of the MSA type 1 run chart passes (a rejected config draws no chart)', () => {
+    const area = { dir: 'y', min: 1, max: 2, color: ZONE_FILL };
+    const cfg = checkValue(scatterChart.props.config, 'config', { series: [{ name: 'a', x: [1], y: [1] }], moduleRefAreas: [area] });
+    assertEqual(cfg.moduleRefAreas[0].color, ZONE_FILL);
   });
 });
 

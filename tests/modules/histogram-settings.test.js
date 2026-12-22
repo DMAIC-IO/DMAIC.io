@@ -1,5 +1,5 @@
 /**
- * Histogram: chart settings are a content field (spec 2026-12-20-chart-edits-on-api).
+ * Histogram: chart settings are a content field.
  */
 import { suite, test, assertEqual, assertTrue, assertDeepEqual, assertThrows } from '../test-utils.js';
 import { State } from '../../js/modules/histogram/domain/model.js';

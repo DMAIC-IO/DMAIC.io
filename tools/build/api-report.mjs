@@ -128,6 +128,17 @@ export function helpExists(tree, moduleId, suffix) {
 }
 
 /**
+ * Help suffixes of a field, in the order `api-catalog.js:fieldHelp` resolves them:
+ * the module's own sentence, then the field's `helpKey` (chart settings: the
+ * sentence of the widget).
+ * @param {string} name @param {{ helpKey?: string }} [field] registry entry of the field
+ * @returns {string[]}
+ */
+export function fieldHelpSuffixes(name, field) {
+  return [`fields.${name}.help`, ...(field?.helpKey ? [field.helpKey] : [])];
+}
+
+/**
  * Abdeckung der Kontexthilfen über die FREIGEGEBENEN Module.
  *
  * Eine fehlende Kontexthilfe ist eine ausgewiesene Lücke
@@ -207,8 +218,8 @@ export function countHelpCoverage(appDir, modules, converted = CONVERTED_MODULES
       }
 
     }
-    for (const name of Object.keys(entry.fields ?? {})) {
-      check('fields', helpKeys(id, `fields.${name}.help`));
+    for (const [name, field] of Object.entries(entry.fields ?? {})) {
+      check('fields', fieldHelpSuffixes(name, field).flatMap((suffix) => helpKeys(id, suffix)));
     }
     for (const suffix of typedefHelpSuffixes(entry)) check('keys', helpKeys(id, suffix));
   }

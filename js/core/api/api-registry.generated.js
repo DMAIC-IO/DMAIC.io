@@ -7872,6 +7872,493 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false
       },
+      "histogramChart": {
+        "type": "{ title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], binMethod?: 'sturges'|'scott'|'freedman-diaconis'|'manual', binCount?: number|null, showNormalCurve?: boolean, pareto?: boolean, boxplotStrip?: boolean, barGap?: number, barColor?: string|null, barBorderColor?: string|null, normalCurveColor?: string|null, series?: Array<{ key?: string, name: string, label?: string, fillColor?: string, borderColor?: string, borderWidth?: number, borderStyle?: 'solid'|'dash'|'dot'|'none', pattern?: string, patternColor?: string, patternSolidity?: number, visible?: boolean, showNormalCurve?: boolean }> }",
+        "help": "",
+        "bulk": false,
+        "helpKey": "chartSettings.help",
+        "keysOf": "chartSettings",
+        "keysHelp": "chartSettings.keys",
+        "keysHelpSuffix": "help",
+        "keys": {
+          "title": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "showTitle": {
+            "type": "boolean",
+            "help": "",
+            "optional": true
+          },
+          "xLabel": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "yLabel": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "showXLabel": {
+            "type": "boolean",
+            "help": "",
+            "optional": true
+          },
+          "showYLabel": {
+            "type": "boolean",
+            "help": "",
+            "optional": true
+          },
+          "showLegend": {
+            "type": "boolean",
+            "help": "",
+            "optional": true
+          },
+          "titleSize": {
+            "type": "number",
+            "help": "",
+            "optional": true
+          },
+          "titleColor": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "labelSize": {
+            "type": "number",
+            "help": "",
+            "optional": true
+          },
+          "xLabelSize": {
+            "type": "number",
+            "help": "",
+            "optional": true
+          },
+          "yLabelSize": {
+            "type": "number",
+            "help": "",
+            "optional": true
+          },
+          "xLabelColor": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "yLabelColor": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "tickSize": {
+            "type": "number",
+            "help": "",
+            "optional": true
+          },
+          "tickColor": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "legendSize": {
+            "type": "number",
+            "help": "",
+            "optional": true
+          },
+          "showXTicks": {
+            "type": "boolean",
+            "help": "",
+            "optional": true
+          },
+          "showYTicks": {
+            "type": "boolean",
+            "help": "",
+            "optional": true
+          },
+          "showXGrid": {
+            "type": "boolean",
+            "help": "",
+            "optional": true
+          },
+          "showYGrid": {
+            "type": "boolean",
+            "help": "",
+            "optional": true
+          },
+          "bgColor": {
+            "type": "string|null",
+            "help": "",
+            "optional": true
+          },
+          "plotFill": {
+            "type": "{ mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null",
+            "help": "",
+            "optional": true,
+            "keysOf": "chartSettings",
+            "keysHelp": "chartSettings.keys",
+            "keysHelpSuffix": "help",
+            "keys": {
+              "mode": {
+                "type": "'solid'|'gradient'",
+                "help": ""
+              },
+              "color": {
+                "type": "string",
+                "help": "",
+                "optional": true
+              },
+              "anchor": {
+                "type": "'area'|'x'|'y'",
+                "help": "",
+                "optional": true
+              },
+              "angle": {
+                "type": "number",
+                "help": "",
+                "optional": true
+              },
+              "stops": {
+                "type": "{ pos: number, color: string }[]",
+                "help": "",
+                "optional": true,
+                "keysOf": "chartSettings",
+                "keysHelp": "chartSettings.keys",
+                "keysHelpSuffix": "help",
+                "keys": {
+                  "pos": {
+                    "type": "number",
+                    "help": ""
+                  },
+                  "color": {
+                    "type": "string",
+                    "help": ""
+                  }
+                }
+              }
+            }
+          },
+          "frameStyle": {
+            "type": "'none'|'solid'|'dash'|'dot'|'longdash'",
+            "help": "",
+            "optional": true
+          },
+          "frameColor": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "frameWidth": {
+            "type": "number",
+            "help": "",
+            "optional": true
+          },
+          "refLines": {
+            "type": "Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>",
+            "help": "",
+            "optional": true,
+            "keysOf": "chartSettings",
+            "keysHelp": "chartSettings.keys",
+            "keysHelpSuffix": "help",
+            "keys": {
+              "dir": {
+                "type": "'h'|'v'",
+                "help": ""
+              },
+              "value": {
+                "type": "number",
+                "help": ""
+              },
+              "label": {
+                "type": "string",
+                "help": "",
+                "optional": true
+              },
+              "showLabel": {
+                "type": "boolean",
+                "help": "",
+                "optional": true
+              },
+              "hidden": {
+                "type": "boolean",
+                "help": "",
+                "optional": true
+              },
+              "dash": {
+                "type": "'solid'|'dash'|'dot'|'dashdot'|'longdash'",
+                "help": "",
+                "optional": true
+              },
+              "width": {
+                "type": "number",
+                "help": "",
+                "optional": true
+              },
+              "color": {
+                "type": "string",
+                "help": "",
+                "optional": true
+              }
+            }
+          },
+          "refAreas": {
+            "type": "Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>",
+            "help": "",
+            "optional": true,
+            "keysOf": "chartSettings",
+            "keysHelp": "chartSettings.keys",
+            "keysHelpSuffix": "help",
+            "keys": {
+              "dir": {
+                "type": "'x'|'y'",
+                "help": ""
+              },
+              "min": {
+                "type": "number",
+                "help": ""
+              },
+              "max": {
+                "type": "number",
+                "help": ""
+              },
+              "label": {
+                "type": "string",
+                "help": "",
+                "optional": true
+              },
+              "color": {
+                "type": "string",
+                "help": "",
+                "optional": true
+              },
+              "hidden": {
+                "type": "boolean",
+                "help": "",
+                "optional": true
+              }
+            }
+          },
+          "axisRange": {
+            "type": "{ xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null",
+            "help": "",
+            "optional": true,
+            "keysOf": "chartSettings",
+            "keysHelp": "chartSettings.keys",
+            "keysHelpSuffix": "help",
+            "keys": {
+              "xMin": {
+                "type": "number|null",
+                "help": "",
+                "optional": true
+              },
+              "xMax": {
+                "type": "number|null",
+                "help": "",
+                "optional": true
+              },
+              "yMin": {
+                "type": "number|null",
+                "help": "",
+                "optional": true
+              },
+              "yMax": {
+                "type": "number|null",
+                "help": "",
+                "optional": true
+              },
+              "xStep": {
+                "type": "number|null",
+                "help": "",
+                "optional": true
+              },
+              "yStep": {
+                "type": "number|null",
+                "help": "",
+                "optional": true
+              }
+            }
+          },
+          "axisFormat": {
+            "type": "{ xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null",
+            "help": "",
+            "optional": true,
+            "keysOf": "chartSettings",
+            "keysHelp": "chartSettings.keys",
+            "keysHelpSuffix": "help",
+            "keys": {
+              "xScale": {
+                "type": "'linear'|'log10'|null",
+                "help": "",
+                "optional": true
+              },
+              "yScale": {
+                "type": "'linear'|'log10'|null",
+                "help": "",
+                "optional": true
+              },
+              "xDec": {
+                "type": "number|null",
+                "help": "",
+                "optional": true
+              },
+              "yDec": {
+                "type": "number|null",
+                "help": "",
+                "optional": true
+              },
+              "xExp": {
+                "type": "number|null",
+                "help": "",
+                "optional": true
+              },
+              "yExp": {
+                "type": "number|null",
+                "help": "",
+                "optional": true
+              }
+            }
+          },
+          "chartWidth": {
+            "type": "number|null",
+            "help": "",
+            "optional": true
+          },
+          "chartHeight": {
+            "type": "number|null",
+            "help": "",
+            "optional": true
+          },
+          "sizeExportOnly": {
+            "type": "boolean",
+            "help": "",
+            "optional": true
+          },
+          "legendOrder": {
+            "type": "string[]",
+            "help": "",
+            "optional": true
+          },
+          "legendHidden": {
+            "type": "string[]",
+            "help": "",
+            "optional": true
+          },
+          "binMethod": {
+            "type": "'sturges'|'scott'|'freedman-diaconis'|'manual'",
+            "help": "",
+            "optional": true
+          },
+          "binCount": {
+            "type": "number|null",
+            "help": "",
+            "optional": true
+          },
+          "showNormalCurve": {
+            "type": "boolean",
+            "help": "",
+            "optional": true
+          },
+          "pareto": {
+            "type": "boolean",
+            "help": "",
+            "optional": true
+          },
+          "boxplotStrip": {
+            "type": "boolean",
+            "help": "",
+            "optional": true
+          },
+          "barGap": {
+            "type": "number",
+            "help": "",
+            "optional": true
+          },
+          "barColor": {
+            "type": "string|null",
+            "help": "",
+            "optional": true
+          },
+          "barBorderColor": {
+            "type": "string|null",
+            "help": "",
+            "optional": true
+          },
+          "normalCurveColor": {
+            "type": "string|null",
+            "help": "",
+            "optional": true
+          },
+          "series": {
+            "type": "Array<{ key?: string, name: string, label?: string, fillColor?: string, borderColor?: string, borderWidth?: number, borderStyle?: 'solid'|'dash'|'dot'|'none', pattern?: string, patternColor?: string, patternSolidity?: number, visible?: boolean, showNormalCurve?: boolean }>",
+            "help": "",
+            "optional": true,
+            "keysOf": "chartSettings",
+            "keysHelp": "chartSettings.keys",
+            "keysHelpSuffix": "help",
+            "keys": {
+              "key": {
+                "type": "string",
+                "help": "",
+                "optional": true
+              },
+              "name": {
+                "type": "string",
+                "help": ""
+              },
+              "label": {
+                "type": "string",
+                "help": "",
+                "optional": true
+              },
+              "fillColor": {
+                "type": "string",
+                "help": "",
+                "optional": true
+              },
+              "borderColor": {
+                "type": "string",
+                "help": "",
+                "optional": true
+              },
+              "borderWidth": {
+                "type": "number",
+                "help": "",
+                "optional": true
+              },
+              "borderStyle": {
+                "type": "'solid'|'dash'|'dot'|'none'",
+                "help": "",
+                "optional": true
+              },
+              "pattern": {
+                "type": "string",
+                "help": "",
+                "optional": true
+              },
+              "patternColor": {
+                "type": "string",
+                "help": "",
+                "optional": true
+              },
+              "patternSolidity": {
+                "type": "number",
+                "help": "",
+                "optional": true
+              },
+              "visible": {
+                "type": "boolean",
+                "help": "",
+                "optional": true
+              },
+              "showNormalCurve": {
+                "type": "boolean",
+                "help": "",
+                "optional": true
+              }
+            }
+          }
+        }
+      },
       "stats": {
         "type": "object|null",
         "help": "",
@@ -7889,14 +8376,14 @@ export const API_REGISTRY = {
     "viewFields": [
       "exampleWorksheetId",
       "showStats",
-      "histogramChart",
       "legacySeries"
     ],
     "settable": [
       "datasets",
       "binMode",
       "binWidth",
-      "confLevel"
+      "confLevel",
+      "histogramChart"
     ],
     "invariants": [
       "binWidthOnlyManual"

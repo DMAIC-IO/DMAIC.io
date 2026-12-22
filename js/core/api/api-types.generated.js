@@ -699,7 +699,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'histogram', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/histogram/domain/model.types.js').StateFields, 'datasets'|'binMode'|'binWidth'|'confLevel'>>> }} ModuleSet_histogram
+ * @typedef {{ op: 'instance.set', id?: string, module: 'histogram', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/histogram/domain/model.types.js').StateFields, 'datasets'|'binMode'|'binWidth'|'confLevel'|'histogramChart'>>> }} ModuleSet_histogram
  */
 
 /**

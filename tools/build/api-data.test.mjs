@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { collectApiData, renderApiRegistryModule, readDerivedReturns } from './api-data.mjs';
-import { readHelpTables, lookup, helpExists, helpKeys, STRUCTURE_JARGON } from './api-report.mjs';
+import { readHelpTables, lookup, helpExists, helpKeys, fieldHelpSuffixes, STRUCTURE_JARGON } from './api-report.mjs';
 import { ANCHORED_PAGES } from './anchor-coverage.mjs';
 import { helpKeysInTemplates, helpKeysInPage, helpKeysInScripts, helpKeysInSharedSources,
   BOUND_HELP_KEY_FAMILIES, anchorKeysOf, typedefHelpSuffixes } from './help-anchors.mjs';
@@ -185,9 +185,9 @@ test('i18n-Tor: jede Aktion, jeder Parameter und jedes Feld eines freigegebenen 
 
       }
     }
-    for (const field of Object.keys(entry.fields)) {
+    for (const [field, def] of Object.entries(entry.fields)) {
       for (const [lang, tree] of Object.entries(trees)) {
-        if (!helpExists(tree, id, `fields.${field}.help`)) {
+        if (!fieldHelpSuffixes(field, def).some((suffix) => helpExists(tree, id, suffix))) {
           missing.push(`${lang}: modules.${id}.fields.${field}.help`);
         }
       }

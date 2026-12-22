@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { collectApiData } from './api-data.mjs';
-import { countHelpCoverage, lookup, helpExists, helpKeys, STRUCTURE_JARGON, readHelpTables } from './api-report.mjs';
+import { countHelpCoverage, lookup, helpExists, helpKeys, fieldHelpSuffixes, STRUCTURE_JARGON, readHelpTables } from './api-report.mjs';
 import { typedefHelpSuffixes } from './help-anchors.mjs';
 
 /** Ein Minimal-App-Verzeichnis mit nur den i18n-Dateien. */
@@ -220,6 +220,11 @@ test('helpKeys / helpExists: Modulschlüssel zuerst, modules.shared als Rückfal
   assert.equal(helpExists(emptyOwn, 'foo', 'actions.read.help'), true);
   assert.equal(helpExists({ modules: { foo: { actions: { read: { help: '' } } } } },
     'foo', 'actions.read.help'), false);
+});
+
+test('fieldHelpSuffixes: the own sentence first, the helpKey of chart settings second', () => {
+  assert.deepEqual(fieldHelpSuffixes('confLevel', {}), ['fields.confLevel.help']);
+  assert.deepEqual(fieldHelpSuffixes('chart', { helpKey: 'chartSettings.help' }), ['fields.chart.help', 'chartSettings.help']);
 });
 
 test('ein Feldschlüssel ist ein Objekt mit help, nicht eine Zeichenkette', async () => {
