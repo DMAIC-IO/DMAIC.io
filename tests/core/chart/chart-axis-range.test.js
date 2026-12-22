@@ -127,6 +127,19 @@ suite('ChartBase axis range', () => {
     a.chart.destroy(); a.host.remove(); b.chart.destroy(); b.host.remove();
   });
 
+  test('the density cap widens the range only where automatic ticks are labelled', () => {
+    // −2.6…2.6: step 1 fits, but is denser than the cap allows on 150 px.
+    const span = (cfg) => {
+      const { host, chart } = mount({ series: [{ name: 'A', x: [1, 2], y: [-2.6, 2.6] }], ...cfg });
+      const { min, max } = chart._drawnTicks('y', { xMin: 1, xMax: 2, yMin: -2.6, yMax: 2.6 }, 150);
+      chart.destroy(); host.remove();
+      return [min, max];
+    };
+    assertDeepEqual(span({}), [-4, 4]);
+    assertDeepEqual(span({ showYTicks: false }), [-3, 3]);
+    assertDeepEqual(span({ yTicks: [-2, 0, 2] }), [-3, 3]);
+  });
+
   test('module yTicks win over the step', () => {
     const { host, chart } = mount({ series: NEG, yTicks: [0, 0.5], axisRange: { yStep: 0.1 } });
     assertDeepEqual(chart._yTick.ticks, [0, 0.5]);

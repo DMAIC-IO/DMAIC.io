@@ -1290,8 +1290,13 @@ export default class ChartBase {
       if (user[`${axis}Min`] !== undefined && user[`${axis}Min`] === lo) pinLo = true;
       if (user[`${axis}Max`] !== undefined && user[`${axis}Max`] === hi) pinHi = true;
     }
+    // Without labels of its own the automatic step only sets the range: a
+    // coarser one would squeeze the data and thin out nothing.
+    const own = this.config[`${axis}Ticks`];
+    const shown = axis === 'x' ? this.config.showXTicks : this.config.showYTicks;
+    const capDensity = shown !== false && !(Array.isArray(own) && own.length);
     return linearTicks(lo, hi, {
-      lengthPx, spacingPx: TICK_SPACING_PX[axis], pinLo, pinHi, step: this._userAxisStep()[axis] ?? null,
+      lengthPx, spacingPx: TICK_SPACING_PX[axis], pinLo, pinHi, step: this._userAxisStep()[axis] ?? null, capDensity,
     });
   }
 
