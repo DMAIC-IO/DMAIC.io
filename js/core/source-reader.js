@@ -76,7 +76,7 @@ function notLoaded(instanceId) {
  * @typedef {{ instanceId: string, moduleId: string, phase: string }} SourceInstance
  * @typedef {Readonly<{
  *   read: (instanceId: string, options?: object) => object,
- *   list: () => SourceInstance[],
+ *   list: (opts?: { modules?: ReadonlyArray<string> }) => SourceInstance[],
  *   ensureLoaded: (instanceId: string) => Promise<boolean>,
  * }>} Source
  */
@@ -89,7 +89,8 @@ function notLoaded(instanceId) {
  * wirft `read` kein `not_loaded` mehr; es liefert `true`, wenn das Modul erst
  * jetzt geladen wurde, und lehnt ab, wenn kein Lader registriert ist oder das
  * Laden scheitert. Mit dem Haken aus `source.js` hängt `read` zuerst an den Zähler
- * der Instanz und `list` an `'#list'`; ein frisch geladenes Modul erhöht den Zähler
+ * der Instanz und `list` an `'#list'`, `list({ modules })` stattdessen nur an die
+ * Zähler dieser Module (`'#module:<id>'`), die jedes Hinzufügen und Entfernen erhöht; ein frisch geladenes Modul erhöht den Zähler
  * der Instanz, damit Leser, die eben `not_loaded` bekamen, neu lesen.
  * @param {{ get: (path: string) => any }} stateManager  mit registriertem Leser
  * @returns {Source}
@@ -109,12 +110,14 @@ export function createSource(stateManager) {
       touchHook?.(instanceId);
       return readSync(instanceId, options);
     },
-    list() {
-      touchHook?.('#list');
+    list({ modules } = {}) {
+      if (modules) for (const id of modules) touchHook?.(`#module:${id}`);
+      else touchHook?.('#list');
       const out = [];
       for (const [phase, insts] of Object.entries(stateManager.get('phases') || {})) {
         for (const inst of Array.isArray(insts) ? insts : []) {
-          if (inst && typeof inst.instanceId === 'string') out.push({ instanceId: inst.instanceId, moduleId: inst.moduleId, phase });
+          if (!inst || typeof inst.instanceId !== 'string') continue;
+          if (!modules || modules.includes(inst.moduleId)) out.push({ instanceId: inst.instanceId, moduleId: inst.moduleId, phase });
         }
       }
       return out;
@@ -154,7 +157,7 @@ export function deferredSource(stateManager) {
   const get = () => (src ??= createSource(stateManager));
   return Object.freeze({
     read: (instanceId, options) => get().read(instanceId, options),
-    list: () => get().list(),
+    list: (opts) => get().list(opts),
     ensureLoaded: async (instanceId) => get().ensureLoaded(instanceId),
   });
 }

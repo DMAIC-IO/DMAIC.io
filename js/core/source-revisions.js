@@ -106,9 +106,14 @@ export function installWorksheetRevisions(eventBus, { isWorksheet } = {}) {
     if (id && announced.has(id)) announced.set(id, false);
     if (id && !sheet(id)) bumpInstance(id);
   });
-  eventBus.on('module:removed', (p) => { if (p?.instanceId) bump(p.instanceId); });
+  eventBus.on('module:removed', (p) => {
+    if (p?.instanceId) bump(p.instanceId);
+    if (p?.moduleId) bumpInstance(`#module:${p.moduleId}`);
+  });
   eventBus.on('state:remote-changed', (p) => { for (const id of p?.instanceIds ?? []) bump(id); });
   eventBus.on('module:added', (p) => {
+    // Leser von `list({ modules })`; Spaltenlisten (`'#list'`) bleiben bei anderen Modulen stehen.
+    if (p?.moduleId) bumpInstance(`#module:${p.moduleId}`);
     if (p?.moduleId === 'worksheet') { if (p.instanceId) worksheetIds.add(p.instanceId); bump('#list'); }
   });
   for (const ev of ['project:imported', 'project:switched', 'project:rehydrated']) eventBus.on(ev, () => bump('*'));
