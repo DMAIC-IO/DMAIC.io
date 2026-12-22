@@ -2,7 +2,7 @@
   "$schema": "../../../../../schemas/module-context-help.schema.json",
   "fields": {
     "criteria": {
-      "help": "Die Kriterien in Eingabereihenfolge, adressiert über ihre Nummer ab 0. Höchstens 15; ein Vergleich braucht mindestens 3."
+      "help": "Die Kriterien in Eingabereihenfolge, adressiert über ihre Nummer ab 0, je mit Name, Knoten im VoC-CTx-Baum und Herkunft im Baum; ein getipptes Kriterium hat keinen Knoten und keine Herkunft. Höchstens 15; ein Vergleich braucht mindestens 3."
     },
     "matrix": {
       "help": "Die Vergleichsmatrix: matrix[i][j] sagt, wie Kriterium i gegen Kriterium j abgeschnitten hat — 1 gewonnen, 0.5 unentschieden, 0 verloren. Leer, solange kein Vergleich läuft; die Diagonale ist ohne Bedeutung."
@@ -12,6 +12,9 @@
     },
     "currentPair": {
       "help": "Wie viele Paare schon entschieden sind — und damit der Index des nächsten in pairs. Gleich der Länge von pairs heißt fertig. chooseLeft, chooseRight und tieCurrent entscheiden das anstehende Paar und zählen weiter."
+    },
+    "source": {
+      "help": "Woher verknüpfte Kriterien stammen: der VoC-CTx-Baum dieses Projekts, eine andere Modulinstanz, und seine Ebene — need für Bedürfnisse, driver für Treiber, req für Anforderungen. Ohne Baum sind alle Kriterien getippt."
     },
     "viewPhase": {
       "help": "Der angezeigte Reiter: Kriterien, Vergleich oder Ergebnis. Vergleich ist nur bei laufendem, Ergebnis nur bei abgeschlossenem Vergleich erreichbar; jede Änderung der Kriterien führt zurück zu den Kriterien."
@@ -72,12 +75,14 @@
     "Result": {
       "scores": "Die Punkte je Kriterium, in der Reihenfolge der Kriterienliste — die Spalte Σ der Vergleichsmatrix. Jeder Vergleich bringt 1 Punkt für einen Sieg, 0,5 für gleichwertig und 0 für eine Niederlage; die Punkte sind die Summe einer Matrixzeile ohne die Diagonale. Bei n Kriterien sind höchstens n − 1 Punkte möglich, und alle Punkte zusammen ergeben n·(n − 1)/2, die Zahl der Paare.",
       "maxScore": "Die höchste erreichte Punktzahl. Der längste Balken im Ranking gehört zu ihr; jeder andere Balken ist im Verhältnis seiner Punkte zu ihr kürzer.",
-      "ranking": "Das Ranking: alle Kriterien absteigend nach Punkten. Bei gleicher Punktzahl bleibt die Reihenfolge der Kriterienliste erhalten; Platz 1 bis 3 sind farbig hervorgehoben."
+      "ranking": "Das Ranking: alle Kriterien absteigend nach Punkten. Gleiche Punkte teilen sich den Rang, der nächste zählt weiter (1, 1, 3); innerhalb eines Rangs gilt die Reihenfolge der Kriterienliste. Rang 1 bis 3 sind farbig hervorgehoben."
     },
     "RankEntry": {
       "name": "Der Name des Kriteriums, wie er in der Kriterienliste steht.",
       "score": "Die Punkte des Kriteriums: 1 je gewonnenem Vergleich, 0,5 je gleichwertigem, 0 je verlorenem. Das Ranking zeigt sie mit einer Nachkommastelle.",
-      "idx": "Die Nummer des Kriteriums in der Kriterienliste, von 0 an gezählt — dieselbe Nummer wie Zeile und Spalte der Vergleichsmatrix."
+      "idx": "Die Nummer des Kriteriums in der Kriterienliste, von 0 an gezählt — dieselbe Nummer wie Zeile und Spalte der Vergleichsmatrix.",
+      "rank": "Der Rang des Kriteriums ab 1; gleiche Punkte teilen sich ihn. Leer, wenn die Punkte nicht bestimmbar sind.",
+      "nodeId": "Der Knoten im VoC-CTx-Baum, aus dem das Kriterium stammt; leer bei einem getippten Kriterium."
     }
   }
 }

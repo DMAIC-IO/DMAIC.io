@@ -75,8 +75,8 @@ export default createModule({
       // ─── Vergleich ────────────────────────────────────────
       /** Das anstehende Paar, ohne laufenden Vergleich null. @returns {number[]|null} */
       get currentPairIdx() { return this.model.pairs[this.model.currentPair] ?? null; },
-      get leftName() { const p = this.currentPairIdx; return p ? (this.model.criteria[p[0]] ?? '') : ''; },
-      get rightName() { const p = this.currentPairIdx; return p ? (this.model.criteria[p[1]] ?? '') : ''; },
+      get leftName() { const p = this.currentPairIdx; return p ? (this.model.criteria[p[0]]?.text ?? '') : ''; },
+      get rightName() { const p = this.currentPairIdx; return p ? (this.model.criteria[p[1]]?.text ?? '') : ''; },
       get tieLabel() { return `= ${this.t('tie')}`; },
       get progressStyle() {
         const total = this.model.pairs.length;
@@ -109,10 +109,12 @@ export default createModule({
       // ─── Ergebnis ─────────────────────────────────────────
       /** Punkte je Kriterium. @returns {number[]} */
       get scoreList() { return scores(this.model.matrix); },
-      /** Die Rangliste. @returns {{ name: string, score: number, idx: number }[]} */
+      /** Die Rangliste. @returns {ReturnType<typeof ranked>} */
       get ranking() { return ranked(this.model.criteria, this.scoreList); },
-      /** @param {number} pos @returns {string} */
-      medalClass(pos) { return pos < MEDALS.length ? `pairwise__rank-item--${MEDALS[pos]}` : ''; },
+      /** @param {number|null} rank @returns {string} Gleiche Ränge tragen dieselbe Medaille. */
+      medalClass(rank) { return rank !== null && rank <= MEDALS.length ? `pairwise__rank-item--${MEDALS[rank - 1]}` : ''; },
+      /** @param {number|null} rank @returns {string} */
+      rankText(rank) { return rank === null ? '—' : String(rank); },
       /** @param {number} pos @returns {string} */
       rankDelay(pos) { return `animation-delay:${pos * 0.05}s`; },
       /** @param {number} score @returns {string} */

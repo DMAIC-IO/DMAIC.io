@@ -2,7 +2,7 @@
   "$schema": "../../../../../schemas/module-context-help.schema.json",
   "fields": {
     "criteria": {
-      "help": "The criteria in input order, addressed by their number from 0. At most 15; a comparison needs at least 3."
+      "help": "The criteria in input order, addressed by their number from 0, each with name, node in the VoC-to-CTx tree and origin in the tree; a typed criterion has neither node nor origin. At most 15; a comparison needs at least 3."
     },
     "matrix": {
       "help": "The comparison matrix: matrix[i][j] says how criterion i fared against criterion j — 1 won, 0.5 tied, 0 lost. Empty while no comparison is running; the diagonal has no meaning."
@@ -12,6 +12,9 @@
     },
     "currentPair": {
       "help": "How many pairs are already decided — and therefore the index of the next one in pairs. Equal to the length of pairs means finished. chooseLeft, chooseRight and tieCurrent decide the pending pair and count on."
+    },
+    "source": {
+      "help": "Where linked criteria come from: the VoC-to-CTx tree of this project, another module instance, and its level — need for needs, driver for drivers, req for requirements. Without a tree all criteria are typed."
     },
     "viewPhase": {
       "help": "The displayed tab: Criteria, Comparison or Result. Comparison is only reachable while a comparison is running, Result only once it is finished; every change to the criteria leads back to Criteria."
@@ -72,12 +75,14 @@
     "Result": {
       "scores": "The points per criterion, in the order of the criteria list — the Σ column of the comparison matrix. Each comparison gives 1 point for a win, 0.5 for equally important and 0 for a loss; the points are the sum of a matrix row without the diagonal. With n criteria at most n − 1 points are possible, and all points together add up to n·(n − 1)/2, the number of pairs.",
       "maxScore": "The highest score reached. The longest bar in the ranking belongs to it; every other bar is shorter in proportion of its points to it.",
-      "ranking": "The ranking: all criteria in descending order of points. With equal points the order of the criteria list is kept; places 1 to 3 are highlighted in colour."
+      "ranking": "The ranking: all criteria in descending order of points. Equal points share a rank and the next one counts on (1, 1, 3); within a rank the order of the criteria list applies. Ranks 1 to 3 are highlighted in colour."
     },
     "RankEntry": {
       "name": "The name of the criterion as it appears in the criteria list.",
       "score": "The points of the criterion: 1 per comparison won, 0.5 per equally important one, 0 per comparison lost. The ranking shows them with one decimal place.",
-      "idx": "The number of the criterion in the criteria list, counted from 0 — the same number as the row and column of the comparison matrix."
+      "idx": "The number of the criterion in the criteria list, counted from 0 — the same number as the row and column of the comparison matrix.",
+      "rank": "The rank of the criterion from 1; equal points share it. Empty when the points cannot be determined.",
+      "nodeId": "The node in the VoC-to-CTx tree the criterion comes from; empty for a typed criterion."
     }
   }
 }

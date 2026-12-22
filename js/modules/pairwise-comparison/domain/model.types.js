@@ -3,10 +3,11 @@
 
 /**
  * @typedef {object} StateFields
- * @property {string[]} criteria
+ * @property {Array<{ text: string, nodeId: string|null, path: string }>} criteria
  * @property {number[][]} matrix
  * @property {number[][]} pairs
  * @property {number} currentPair
+ * @property {{ instanceId: string|null, level: 'need'|'driver'|'req' }} source
  */
 
 /**

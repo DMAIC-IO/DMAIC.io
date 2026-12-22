@@ -8,7 +8,7 @@
  * in der Form ohne `_schema` über das Model.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
-import { from0 } from '../../../js/modules/pairwise-comparison/domain/migrations.js';
+import { from0, from1 } from '../../../js/modules/pairwise-comparison/domain/migrations.js';
 import { State } from '../../../js/modules/pairwise-comparison/domain/model.js';
 import { setModelName } from '../../../js/core/model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
@@ -16,7 +16,12 @@ import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema
 
 setModelName(State, 'pairwise-comparison');
 
-const SCHEMA = { _schema: { name: 'pairwise-comparison', version: '1.0' } };
+const SCHEMA = { _schema: { name: 'pairwise-comparison', version: '2.0' } };
+/** Kriterien ohne Baumknoten. @param {string[]} names */
+const crit = (names) => names.map((text) => ({ text, nodeId: null, path: '' }));
+const SOURCE = { instanceId: null, level: 'need' };
+/** Der Stand 1.0 `s` in der Form 2.0. @param {any} s */
+const v2 = ({ viewPhase, ...s }) => ({ ...SCHEMA, ...s, criteria: crit(s.criteria), source: SOURCE, viewPhase });
 const EMPTY = { criteria: [], matrix: [], pairs: [], currentPair: 0, viewPhase: 'input' };
 const FIXTURES = new URL('../../fixtures/exports/', import.meta.url);
 const EXAMPLES = new URL('../../../js/modules/pairwise-comparison/resources/examples/projects/', import.meta.url);
@@ -120,21 +125,34 @@ suite('pairwise-comparison Migration 0→1.0 — Fälle des alten fromJSON', () 
   });
 });
 
+suite('pairwise-comparison Migration 1.0→2.0', () => {
+  test('Namen werden Kriterien ohne Baumknoten, alles andere bleibt wörtlich', () => {
+    const out = from1(plain(LEGACY_STATE));
+    assertEqual(json(out), json({ ...LEGACY_STATE, criteria: crit(LEGACY_STATE.criteria), source: SOURCE }));
+  });
+
+  test('ein gespeicherter Stand 1.0 lädt ohne Reparatur, der Lauf bleibt', () => {
+    const { m, fields } = repaired({ _schema: { name: 'pairwise-comparison', version: '1.0' }, ...plain(COMPARE_STATE) });
+    assertDeepEqual(fields, []);
+    assertEqual(json(m.toJSON()), json(v2(COMPARE_STATE)));
+  });
+});
+
 suite('pairwise-comparison Migration — über das Model', () => {
   test('Altprojekt (Ergebnis) lädt ohne Reparatur, read() wie die Altform', () => {
     const { m, fields } = repaired(plain(LEGACY_STATE));
     assertDeepEqual(fields, []);
-    assertEqual(json(m.toJSON()), json({ ...SCHEMA, ...LEGACY_STATE }));
+    assertEqual(json(m.toJSON()), json(v2(LEGACY_STATE)));
     const out = read(m);
-    assertDeepEqual(Object.keys(out), ['criteria', 'matrix', 'pairs', 'currentPair', 'result']);
+    assertDeepEqual(Object.keys(out), ['criteria', 'matrix', 'pairs', 'currentPair', 'source', 'result']);
     assertEqual(json(out.result), json({
       scores: [2.5, 1, 1.5, 1],
       maxScore: 2.5,
       ranking: [
-        { name: 'Kosten', score: 2.5, idx: 0 },
-        { name: 'Lieferzeit', score: 1.5, idx: 2 },
-        { name: 'Prüfaufwand; Stufe "B"', score: 1, idx: 1 },
-        { name: 'Service', score: 1, idx: 3 },
+        { name: 'Kosten', score: 2.5, idx: 0, rank: 1, nodeId: null },
+        { name: 'Lieferzeit', score: 1.5, idx: 2, rank: 2, nodeId: null },
+        { name: 'Prüfaufwand; Stufe "B"', score: 1, idx: 1, rank: 3, nodeId: null },
+        { name: 'Service', score: 1, idx: 3, rank: 3, nodeId: null },
       ],
     }));
   });
@@ -168,7 +186,7 @@ suite('pairwise-comparison Migration — goldene Fixtures', () => {
       assertEqual(json(out), json(old));
       const { m, fields } = repaired(plain(old));
       assertDeepEqual(fields, []);
-      assertEqual(json(m.toJSON()), json({ ...SCHEMA, ...old }));
+      assertEqual(json(m.toJSON()), json(v2(old)));
       assertEqual(m.viewPhase, 'results');
       assertEqual(json(read(m).result.scores), json(scores));
     });
@@ -189,8 +207,8 @@ suite('pairwise-comparison Migration — Beispiele ohne _schema', () => {
     assertDeepEqual(fields, []);
     const out = read(m);
     assertEqual(json(out), json({
-      criteria: ['Lieferzeit', 'Pizzaqualität', 'Preis', 'Mitarbeiterzufriedenheit', 'Reklamationsquote'],
-      matrix: [], pairs: [], currentPair: 0, result: null,
+      criteria: crit(['Lieferzeit', 'Pizzaqualität', 'Preis', 'Mitarbeiterzufriedenheit', 'Reklamationsquote']),
+      matrix: [], pairs: [], currentPair: 0, source: SOURCE, result: null,
     }));
   });
 
@@ -205,14 +223,14 @@ suite('pairwise-comparison Migration — Beispiele ohne _schema', () => {
       scores: [3, 4, 1.5, 0, 1.5],
       maxScore: 4,
       ranking: [
-        { name: 'Pizzaqualität', score: 4, idx: 1 },
-        { name: 'Lieferzeit', score: 3, idx: 0 },
-        { name: 'Preis', score: 1.5, idx: 2 },
-        { name: 'Reklamationsquote', score: 1.5, idx: 4 },
-        { name: 'Mitarbeiterzufriedenheit', score: 0, idx: 3 },
+        { name: 'Pizzaqualität', score: 4, idx: 1, rank: 1, nodeId: null },
+        { name: 'Lieferzeit', score: 3, idx: 0, rank: 2, nodeId: null },
+        { name: 'Preis', score: 1.5, idx: 2, rank: 3, nodeId: null },
+        { name: 'Reklamationsquote', score: 1.5, idx: 4, rank: 3, nodeId: null },
+        { name: 'Mitarbeiterzufriedenheit', score: 0, idx: 3, rank: 5, nodeId: null },
       ],
     }));
-    assertEqual(json(out.criteria), json(file.criteria));
+    assertEqual(json(out.criteria), json(crit(file.criteria)));
     assertEqual(json(out.matrix), json(file.matrix));
     assertEqual(json(out.pairs), json(file.pairs));
     assertEqual(out.currentPair, 10);

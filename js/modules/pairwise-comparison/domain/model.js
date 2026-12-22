@@ -1,23 +1,23 @@
 /**
  * D.Mike — Paarweiser Vergleich: Model.
  *
- * Kriterien, die gemischte Paarfolge, die Vergleichsmatrix und der
+ * Kriterien (getippt oder aus einem Knoten des VoC→CTx-Baums), die gemischte Paarfolge, die Vergleichsmatrix und der
  * Fortschritt; der angezeigte Reiter ist ein Ansichtsfeld. Jede Änderung der
  * Kriterien leert den Lauf und zeigt die Eingabe. Punkte und Rangfolge sind
  * abgeleitet. Ohne DOM, ohne i18n.
  *
- * Gespeichert: `{ _schema, criteria, matrix, pairs, currentPair, viewPhase }`.
+ * Gespeichert: `{ _schema, criteria, matrix, pairs, currentPair, source, viewPhase }`.
  * Dass der Reiter zum Lauf passt, sichert die Invariante `reachablePhase` —
  * beim Laden repariert (auf `input`), beim Schreiben abgelehnt. Matrixform und
  * Paarnummern prüft das Model beim Laden nicht (nicht strenger als die
  * Altform); die Entscheidungen lehnen ein kaputtes anstehendes Paar ab.
  */
 import {
-  defineModel, command, list, number, text, oneOf, index,
+  defineModel, command, list, object, number, text, oneOf, index,
 } from '../../../core/model.js';
 import { requireForm } from '../../../core/validate.js';
 import { finiteOrNull } from '../../../core/api/api-results.js';
-import { from0 } from './migrations.js';
+import { from0, from1 } from './migrations.js';
 import {
   MAX_CRITERIA, MIN_CRITERIA, PHASES, makePairs, zeroMatrix, scores, ranked,
   compareReachable, currentPairOf, resultsReachable, phaseReachable, nextCell, mirrorCell,
@@ -66,21 +66,32 @@ function requireRunning(m, name) {
  * @property {string} name  Kriterium
  * @property {number} score  Punkte
  * @property {number} idx  Nummer des Kriteriums ab 0
+ * @property {number|null} rank  Rang ab 1; gleiche Punkte teilen sich ihn
+ * @property {string|null} nodeId  Knoten im VoC→CTx-Baum, bei getippten Kriterien null
  */
 
 /** Persisted state of the pairwise comparison: criteria, the shuffled pair order, the comparison matrix and the progress. */
 export class State extends defineModel({
-  version: '1.0',
-  migrations: { '0→1.0': from0 },
+  version: '2.0',
+  migrations: { '0→1.0': from0, '1.0→2.0': from1 },
   fields: {
     /** die Kriterien in Eingabereihenfolge, adressiert über ihre Nummer ab 0 */
-    criteria: list(text(), { apiWrite: false }),
+    criteria: list(object({
+      text: text(),
+      nodeId: text({ nullable: true }),
+      path: text(),
+    }), { apiWrite: false }),
     /** matrix[i][j]: wie Kriterium i gegen j abgeschnitten hat (1, 0.5, 0); leer ohne Lauf */
     matrix: list(list(number()), { apiWrite: false }),
     /** die gemischte Folge der zu entscheidenden Paare, je Eintrag zwei Kriteriennummern */
     pairs: list(list(number({ integer: true })), { apiWrite: false }),
     /** wie viele Paare schon entschieden sind — der Index des nächsten in `pairs` */
     currentPair: number({ integer: true, apiWrite: false }),
+    /** woher verknüpfte Kriterien stammen: Instanz des VoC→CTx-Baums (`null`: keine) und Ebene */
+    source: object({
+      instanceId: text({ nullable: true }),
+      level: oneOf(['need', 'driver', 'req']),
+    }, { apiWrite: false }),
   },
   view: {
     /** der angezeigte Reiter */
@@ -98,9 +109,9 @@ export class State extends defineModel({
       params: { text: text({ trim: true, nonEmpty: true }) },
       returns: number({ integer: true }),
       run({ text: name }) {
-        requireText(name, !this.criteria.includes(name), 'a name not yet in the list', 'duplicateWarning');
+        requireText(name, !this.criteria.some((c) => c.text === name), 'a name not yet in the list', 'duplicateWarning');
         requireText(name, this.criteria.length < MAX_CRITERIA, `at most ${MAX_CRITERIA} criteria`, 'maxReached');
-        this.criteria.push(name);
+        this.criteria.push({ text: name, nodeId: null, path: '' });
         this.clearRun();
         return this.criteria.length - 1;
       },
@@ -164,7 +175,7 @@ export class State extends defineModel({
       return {
         scores: sc.map(finiteOrNull),
         maxScore: finiteOrNull(Math.max(0, ...sc)),
-        ranking: ranked(this.criteria, sc).map((r) => ({ name: r.name, score: finiteOrNull(r.score), idx: r.idx })),
+        ranking: ranked(this.criteria, sc).map((r) => ({ ...r, score: finiteOrNull(r.score) })),
       };
     },
   },

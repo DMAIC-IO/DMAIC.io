@@ -53,15 +53,26 @@ export function scores(matrix) {
   });
 }
 
+/** @typedef {{ text: string, nodeId: string|null, path: string }} Criterion */
+
 /**
- * Die Kriterien absteigend nach Punkten; Gleichstand in Eingabereihenfolge.
- * @param {ReadonlyArray<string>} criteria @param {ReadonlyArray<number>} sc Punkte je Kriterium
- * @returns {{ name: string, score: number, idx: number }[]}
+ * Die Kriterien absteigend nach Punkten; Gleichstand in Eingabereihenfolge,
+ * mit demselben Rang (1, 1, 3). Punkte, die keine endliche Zahl sind, stehen
+ * hinten und haben keinen Rang.
+ * @param {ReadonlyArray<Criterion>} criteria @param {ReadonlyArray<number>} sc Punkte je Kriterium
+ * @returns {{ name: string, score: number, idx: number, rank: number|null, nodeId: string|null }[]}
  */
 export function ranked(criteria, sc) {
+  const order = (/** @type {number} */ v) => (Number.isFinite(v) ? v : -Infinity);
   return criteria
-    .map((name, idx) => ({ name, score: sc[idx], idx }))
-    .sort((a, b) => b.score - a.score);
+    .map((c, idx) => ({
+      name: c.text,
+      score: sc[idx],
+      idx,
+      rank: Number.isFinite(sc[idx]) ? 1 + sc.filter((v) => v > sc[idx]).length : null,
+      nodeId: c.nodeId,
+    }))
+    .sort((a, b) => (order(a.score) === order(b.score) ? 0 : order(b.score) - order(a.score)));
 }
 
 /**

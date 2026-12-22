@@ -522,7 +522,7 @@ suite('pairwise-comparison: Viewmodel im Browser', () => {
     assertEqual(h.q('.pairwise__rank-item').className.includes('pairwise__rank-item--gold'), true);
     assertEqual(h.inst.historyCan('undo'), false);
     const read = plain(h.vm().read());
-    assertDeepEqual(Object.keys(read), ['criteria', 'matrix', 'pairs', 'currentPair', 'result']);
+    assertDeepEqual(Object.keys(read), ['criteria', 'matrix', 'pairs', 'currentPair', 'source', 'result']);
     assertDeepEqual(read.result.scores, [2.5, 1, 1.5, 1]);
     unmountAll();
   });
@@ -559,7 +559,7 @@ suite('pairwise-comparison: Viewmodel im Browser', () => {
     assertEqual(files[1].name, 'pairwise-comparison.json');
     const tree = JSON.parse(files[1].text);
     assertDeepEqual(Object.keys(tree), ['tool', 'timestamp', 'criteria', 'matrix', 'scores', 'ranking']);
-    assertDeepEqual(tree.ranking.map((r) => r.rank), [1, 2, 3, 4]);
+    assertDeepEqual(tree.ranking.map((r) => r.rank), [1, 2, 3, 3]);
     const r = await mount('pc-1', RUNNING);
     const notes = r.notes.length;
     await runExport(r.vm()._ui, 'csv', io);

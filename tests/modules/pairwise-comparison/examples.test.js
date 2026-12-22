@@ -3,7 +3,7 @@
  *
  * Beide Beispiele liegen in der Modulablage, bleiben in der Form ohne
  * `_schema`, laden streng und ohne Reparatur, und ihr `read()` gleicht dem
- * der Altform wörtlich.
+ * der Altform mit Kriterien als Objekten.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { setModelName } from '../../../js/core/model.js';
@@ -17,10 +17,12 @@ const BASE = '../../../js/modules/pairwise-comparison/resources/examples/';
 const OPEN = 'projects/pairwise-projektauswahl.json';
 const DONE = 'projects/pairwise-projektauswahl-abgeschlossen.json';
 
-const CRITERIA = ['Lieferzeit', 'Pizzaqualität', 'Preis', 'Mitarbeiterzufriedenheit', 'Reklamationsquote'];
+const CRITERIA = ['Lieferzeit', 'Pizzaqualität', 'Preis', 'Mitarbeiterzufriedenheit', 'Reklamationsquote']
+  .map((text) => ({ text, nodeId: null, path: '' }));
+const SOURCE = { instanceId: null, level: 'need' };
 
 /** `read()` der Altform für das offene Beispiel. */
-const LEGACY_READ_OPEN = { criteria: CRITERIA, matrix: [], pairs: [], currentPair: 0, result: null };
+const LEGACY_READ_OPEN = { criteria: CRITERIA, matrix: [], pairs: [], currentPair: 0, source: SOURCE, result: null };
 
 /** `read()` der Altform für das abgeschlossene Beispiel. */
 const LEGACY_READ_DONE = {
@@ -28,15 +30,16 @@ const LEGACY_READ_DONE = {
   matrix: [[0, 0, 1, 1, 1], [1, 0, 1, 1, 1], [0, 0, 0, 1, 0.5], [0, 0, 0, 0, 0], [0, 0, 0.5, 1, 0]],
   pairs: [[0, 1], [2, 3], [3, 4], [0, 4], [1, 4], [1, 3], [1, 2], [2, 4], [0, 2], [0, 3]],
   currentPair: 10,
+  source: SOURCE,
   result: {
     scores: [3, 4, 1.5, 0, 1.5],
     maxScore: 4,
     ranking: [
-      { name: 'Pizzaqualität', score: 4, idx: 1 },
-      { name: 'Lieferzeit', score: 3, idx: 0 },
-      { name: 'Preis', score: 1.5, idx: 2 },
-      { name: 'Reklamationsquote', score: 1.5, idx: 4 },
-      { name: 'Mitarbeiterzufriedenheit', score: 0, idx: 3 },
+      { name: 'Pizzaqualität', score: 4, idx: 1, rank: 1, nodeId: null },
+      { name: 'Lieferzeit', score: 3, idx: 0, rank: 2, nodeId: null },
+      { name: 'Preis', score: 1.5, idx: 2, rank: 3, nodeId: null },
+      { name: 'Reklamationsquote', score: 1.5, idx: 4, rank: 3, nodeId: null },
+      { name: 'Mitarbeiterzufriedenheit', score: 0, idx: 3, rank: 5, nodeId: null },
     ],
   },
 };

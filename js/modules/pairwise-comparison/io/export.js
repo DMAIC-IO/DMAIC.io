@@ -3,9 +3,9 @@
  * `exports.table()`, CSV und XLSX) und die Auswertung als JSON-Wert (für
  * `exports.tree()`). Vor dem Ergebnis gibt es nichts zu exportieren.
  */
-import { scores, resultsReachable } from '../domain/run.js';
+import { scores, ranked, resultsReachable } from '../domain/run.js';
 
-/** @typedef {{ criteria: ReadonlyArray<string>, matrix: ReadonlyArray<ReadonlyArray<number>>, pairs: ReadonlyArray<unknown>, currentPair: number }} RunState */
+/** @typedef {{ criteria: ReadonlyArray<import('../domain/run.js').Criterion>, matrix: ReadonlyArray<ReadonlyArray<number>>, pairs: ReadonlyArray<unknown>, currentPair: number }} RunState */
 
 /**
  * Kopf `['', …Kriterien, Summe]`, je Kriterium `[Name, …Zellen, Punkte]`;
@@ -18,9 +18,9 @@ export function toRows(m, t) {
   if (!resultsReachable(m)) return null;
   const sc = scores(m.matrix);
   return [
-    ['', ...m.criteria, t('sum')],
-    ...m.criteria.map((name, i) => [
-      name,
+    ['', ...m.criteria.map((c) => c.text), t('sum')],
+    ...m.criteria.map((c, i) => [
+      c.text,
       ...m.criteria.map((_, j) => (i === j ? '-' : m.matrix[i][j])),
       sc[i],
     ]),
@@ -29,7 +29,7 @@ export function toRows(m, t) {
 
 /**
  * Die Auswertung wie die Altdatei: Werkzeug, Zeitstempel, Kriterien, Matrix,
- * Punkte und Rangfolge mit Platz (Gleichstand in Eingabereihenfolge). Ohne
+ * Punkte und Rangfolge mit Platz (gleiche Punkte teilen sich ihn). Ohne
  * abgeschlossenen Vergleich `null`.
  * @param {RunState} m @param {string} nowIso Zeitstempel (ISO 8601)
  * @returns {object|null}
@@ -37,14 +37,11 @@ export function toRows(m, t) {
 export function toTree(m, nowIso) {
   if (!resultsReachable(m)) return null;
   const sc = scores(m.matrix);
-  const ranking = m.criteria
-    .map((name, i) => ({ name, score: sc[i], rank: 0 }))
-    .sort((a, b) => b.score - a.score)
-    .map((r, i) => ({ ...r, rank: i + 1 }));
+  const ranking = ranked(m.criteria, sc).map(({ name, score, rank }) => ({ name, score, rank }));
   return {
     tool: 'pairwise-comparison',
     timestamp: nowIso,
-    criteria: [...m.criteria],
+    criteria: m.criteria.map((c) => c.text),
     matrix: m.matrix.map((row) => [...row]),
     scores: sc,
     ranking,

@@ -13,6 +13,9 @@ import {
 /** Zufallsquelle, die der Reihe nach die Werte liefert (danach 0). @param {number[]} values */
 const seq = (values) => { let k = 0; return () => values[k++] ?? 0; };
 
+/** Kriterien ohne Baumknoten. @param {string[]} names */
+const crit = (names) => names.map((text) => ({ text, nodeId: null, path: '' }));
+
 suite('pairwise-comparison run — Konstanten', () => {
   test('15 höchstens, 3 mindestens, drei Reiter', () => {
     assertEqual(MAX_CRITERIA, 15);
@@ -61,17 +64,31 @@ suite('pairwise-comparison run — Punkte und Rangfolge', () => {
   });
 
   test('Rangfolge absteigend, Gleichstand in Eingabereihenfolge (stabil)', () => {
-    const r = ranked(['A', 'B', 'C', 'D', 'E'], [3, 4, 1.5, 0, 1.5]);
+    const r = ranked(crit(['A', 'B', 'C', 'D', 'E']), [3, 4, 1.5, 0, 1.5]);
     assertDeepEqual(r.map((x) => x.name), ['B', 'A', 'C', 'E', 'D']);
     assertDeepEqual(r.map((x) => x.idx), [1, 0, 2, 4, 3]);
     assertDeepEqual(r.map((x) => x.score), [4, 3, 1.5, 1.5, 0]);
+  });
+
+  test('gleiche Punkte teilen sich den Rang, der nächste zählt weiter', () => {
+    const r = ranked(crit(['A', 'B', 'C']), [1.5, 1.5, 0]);
+    assertDeepEqual(r.map((x) => [x.name, x.rank]), [['A', 1], ['B', 1], ['C', 3]]);
+  });
+
+  test('Punkte, die keine endliche Zahl sind, haben keinen Rang und stehen hinten', () => {
+    const r = ranked(crit(['A', 'B', 'C']), [NaN, 1, 2]);
+    assertDeepEqual(r.map((x) => [x.name, x.rank]), [['C', 1], ['B', 2], ['A', null]]);
+  });
+
+  test('der Baumknoten eines Kriteriums steht in der Rangfolge', () => {
+    assertEqual(ranked([{ text: 'A', nodeId: 'n1', path: 'V' }], [0])[0].nodeId, 'n1');
   });
 
   test('Altprojekt: Kosten, Lieferzeit, Prüfaufwand, Service', () => {
     const matrix = [[0, 1, 0.5, 1], [0, 0, 0, 1], [0.5, 1, 0, 0], [0, 0, 1, 0]];
     const sc = scores(matrix);
     assertDeepEqual(sc, [2.5, 1, 1.5, 1]);
-    assertDeepEqual(ranked(['Kosten', 'Prüfaufwand; Stufe "B"', 'Lieferzeit', 'Service'], sc).map((x) => x.idx), [0, 2, 1, 3]);
+    assertDeepEqual(ranked(crit(['Kosten', 'Prüfaufwand; Stufe "B"', 'Lieferzeit', 'Service']), sc).map((x) => x.idx), [0, 2, 1, 3]);
   });
 });
 

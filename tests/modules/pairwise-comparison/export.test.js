@@ -2,7 +2,7 @@
  * Tests for modules/pairwise-comparison/io/export.js — `toRows` gleicht Zeile
  * für Zeile dem CSV-Download der Altform (Byte-Fixture `legacy-export.csv`
  * der E2E-Tests, hier als Literal), `toTree` dem JSON-Download ohne
- * `timestamp`; vor dem Ergebnis gibt es keine Datei (`null`).
+ * `timestamp` (nur teilen gleiche Punkte sich hier einen Platz); vor dem Ergebnis gibt es keine Datei (`null`).
  */
 import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
 import { toRows, toTree } from '../../../js/modules/pairwise-comparison/io/export.js';
@@ -10,7 +10,7 @@ import { toCsvText } from '../../../js/core/exporter.js';
 
 const CRITERIA = ['Kosten', 'Prüfaufwand; Stufe "B"', 'Lieferzeit', 'Service'];
 const LEGACY = {
-  criteria: CRITERIA,
+  criteria: CRITERIA.map((text) => ({ text, nodeId: null, path: '' })),
   matrix: [[0, 1, 0.5, 1], [0, 0, 0, 1], [0.5, 1, 0, 0], [0, 0, 1, 0]],
   pairs: [[0, 1], [2, 3], [0, 2], [1, 3], [0, 3], [1, 2]],
   currentPair: 6,
@@ -44,7 +44,7 @@ const LEGACY_TREE = {
     { name: 'Kosten', score: 2.5, rank: 1 },
     { name: 'Lieferzeit', score: 1.5, rank: 2 },
     { name: 'Prüfaufwand; Stufe "B"', score: 1, rank: 3 },
-    { name: 'Service', score: 1, rank: 4 },
+    { name: 'Service', score: 1, rank: 3 },
   ],
 };
 

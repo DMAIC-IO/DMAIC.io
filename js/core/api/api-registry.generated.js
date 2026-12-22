@@ -15664,7 +15664,7 @@ export const API_REGISTRY = {
     },
     "fields": {
       "criteria": {
-        "type": "string[]",
+        "type": "Array<{ text: string, nodeId: string|null, path: string }>",
         "help": "",
         "bulk": false
       },
@@ -15680,6 +15680,11 @@ export const API_REGISTRY = {
       },
       "currentPair": {
         "type": "number",
+        "help": "",
+        "bulk": false
+      },
+      "source": {
+        "type": "{ instanceId: string|null, level: 'need'|'driver'|'req' }",
         "help": "",
         "bulk": false
       },
@@ -15714,6 +15719,14 @@ export const API_REGISTRY = {
               "idx": {
                 "type": "number",
                 "help": "Nummer des Kriteriums ab 0"
+              },
+              "rank": {
+                "type": "number|null",
+                "help": "Rang ab 1; gleiche Punkte teilen sich ihn"
+              },
+              "nodeId": {
+                "type": "string|null",
+                "help": "Knoten im VoC→CTx-Baum, bei getippten Kriterien null"
               }
             }
           }

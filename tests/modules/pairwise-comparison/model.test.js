@@ -1,6 +1,6 @@
 /**
  * Tests for modules/pairwise-comparison/domain/model.js — Schema und
- * Vorgaben, gespeicherter Stand '1.0', Versionsprüfung, die Invariante
+ * Vorgaben, gespeicherter Stand '2.0', Versionsprüfung, die Invariante
  * `reachablePhase` (streng, mit Reparatur, beim Schreiben), alle Kommandos
  * samt Ablehnungen (`param`, `hintKey`), jede Änderung der Kriterien leert den
  * Lauf und zeigt die Eingabe, `hasContent`, die Ableitung `result`, die
@@ -15,14 +15,18 @@ import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema
 
 setModelName(State, 'pairwise-comparison');
 
-const SCHEMA = { _schema: { name: 'pairwise-comparison', version: '1.0' } };
-const EMPTY = { ...SCHEMA, criteria: [], matrix: [], pairs: [], currentPair: 0, viewPhase: 'input' };
+const SCHEMA = { _schema: { name: 'pairwise-comparison', version: '2.0' } };
+/** Kriterien ohne Baumknoten. @param {string[]} names */
+const crit = (names) => names.map((text) => ({ text, nodeId: null, path: '' }));
+const SOURCE = { instanceId: null, level: 'need' };
+const EMPTY = { ...SCHEMA, criteria: [], matrix: [], pairs: [], currentPair: 0, source: SOURCE, viewPhase: 'input' };
 const LEGACY = {
   ...SCHEMA,
-  criteria: ['Kosten', 'Prüfaufwand; Stufe "B"', 'Lieferzeit', 'Service'],
+  criteria: crit(['Kosten', 'Prüfaufwand; Stufe "B"', 'Lieferzeit', 'Service']),
   matrix: [[0, 1, 0.5, 1], [0, 0, 0, 1], [0.5, 1, 0, 0], [0, 0, 1, 0]],
   pairs: [[0, 1], [2, 3], [0, 2], [1, 3], [0, 3], [1, 2]],
   currentPair: 6,
+  source: SOURCE,
   viewPhase: 'results',
 };
 const COMPARE = {
@@ -61,7 +65,7 @@ function withCriteria(names) {
 
 /** Ein laufender Vergleich mit drei Kriterien und fester Paarfolge. @returns {any} */
 function running() {
-  return load({ ...SCHEMA, criteria: ['A', 'B', 'C'], matrix: [[0, 0, 0], [0, 0, 0], [0, 0, 0]], pairs: [[0, 1], [0, 2], [1, 2]], currentPair: 0, viewPhase: 'compare' });
+  return load({ ...SCHEMA, criteria: crit(['A', 'B', 'C']), matrix: [[0, 0, 0], [0, 0, 0], [0, 0, 0]], pairs: [[0, 1], [0, 2], [1, 2]], currentPair: 0, viewPhase: 'compare' });
 }
 
 /** Erwartet eine Ablehnung mit `param` (und `hintKey`), Stand unverändert. */
@@ -76,8 +80,8 @@ function expectRejected(m, fn, param, hintKey) {
 }
 
 suite('pairwise-comparison Model — Schema und Vorgaben', () => {
-  test('vier Felder, ein Ansichtsfeld, sieben Kommandos, eine Invariante, eine Ableitung', () => {
-    assertDeepEqual(Object.keys(State.schema.fields), ['criteria', 'matrix', 'pairs', 'currentPair']);
+  test('fünf Felder, ein Ansichtsfeld, sieben Kommandos, eine Invariante, eine Ableitung', () => {
+    assertDeepEqual(Object.keys(State.schema.fields), ['criteria', 'matrix', 'pairs', 'currentPair', 'source']);
     assertDeepEqual(Object.keys(State.schema.view), ['viewPhase']);
     assertDeepEqual(Object.keys(State.schema.commands), [
       'addCriterion', 'removeCriterion', 'startComparison', 'chooseLeft', 'chooseRight', 'tieCurrent', 'cycleCell',
@@ -94,7 +98,7 @@ suite('pairwise-comparison Model — Schema und Vorgaben', () => {
   });
 });
 
-suite('pairwise-comparison Model — gespeicherter Stand 1.0', () => {
+suite('pairwise-comparison Model — gespeicherter Stand 2.0', () => {
   test('lädt streng und ohne Reparatur, toJSON zeichengleich', () => {
     for (const j of [LEGACY, COMPARE, EMPTY]) {
       assertEqual(thrown(() => load(j)), null);
@@ -109,7 +113,7 @@ suite('pairwise-comparison Model — gespeicherter Stand 1.0', () => {
   test('Rundweg toJSON → fromJSON ist verlustfrei', () => {
     for (const j of [LEGACY, COMPARE, EMPTY]) assertEqual(json(load(load(j).toJSON()).toJSON()), json(j));
   });
-  test('1.0 läuft ohne Migrationsschritt: eine Nichtzahl in der Matrix ist ungültig', () => {
+  test('2.0 läuft ohne Migrationsschritt: eine Nichtzahl in der Matrix ist ungültig', () => {
     assertTrue(thrown(() => load({ ...LEGACY, matrix: [[0, 'x']] })) instanceof Error);
   });
   test('AHP-Matrix lädt wörtlich (nicht strenger als die Altform)', () => {
@@ -119,11 +123,11 @@ suite('pairwise-comparison Model — gespeicherter Stand 1.0', () => {
 });
 
 suite('pairwise-comparison Model — Versionsprüfung', () => {
-  test('höhere Version 2.0 wird abgewiesen, auch mit Reparatur und beim Einhängen', () => {
-    const v2 = { ...plain(LEGACY), _schema: { name: 'pairwise-comparison', version: '2.0' } };
-    assertThrows(() => State.fromJSON(v2), /_schema\.version/);
-    assertThrows(() => State.fromJSON(v2, { repair: true }), /_schema\.version/);
-    assertThrows(() => loadModel(State, v2), /_schema\.version/);
+  test('höhere Version 3.0 wird abgewiesen, auch mit Reparatur und beim Einhängen', () => {
+    const v3 = { ...plain(LEGACY), _schema: { name: 'pairwise-comparison', version: '3.0' } };
+    assertThrows(() => State.fromJSON(v3), /_schema\.version/);
+    assertThrows(() => State.fromJSON(v3, { repair: true }), /_schema\.version/);
+    assertThrows(() => loadModel(State, v3), /_schema\.version/);
   });
   test('unlesbare Version wird abgewiesen', () => {
     assertThrows(() => State.fromJSON({ ...plain(LEGACY), _schema: { version: 'x' } }), /_schema\.version/);
@@ -132,7 +136,7 @@ suite('pairwise-comparison Model — Versionsprüfung', () => {
 
 suite('pairwise-comparison Model — Invariante reachablePhase', () => {
   const cases = [
-    ['compare ohne Paare', { ...EMPTY, criteria: ['A'], viewPhase: 'compare' }],
+    ['compare ohne Paare', { ...EMPTY, criteria: crit(['A']), viewPhase: 'compare' }],
     ['results ohne Paare', { ...EMPTY, viewPhase: 'results' }],
     ['compare nach dem letzten Paar', { ...LEGACY, viewPhase: 'compare' }],
     ['results im laufenden Vergleich', { ...COMPARE, viewPhase: 'results' }],
@@ -174,7 +178,7 @@ suite('pairwise-comparison Model — addCriterion', () => {
     const m = new State();
     assertEqual(m.addCriterion({ text: '  Quality  ' }), 0);
     assertEqual(m.addCriterion({ text: 'Cost' }), 1);
-    assertDeepEqual(plain(m.criteria), ['Quality', 'Cost']);
+    assertDeepEqual(plain(m.criteria), crit(['Quality', 'Cost']));
   });
   test('leer bzw. nur Leerzeichen: Ablehnung param text', () => {
     const m = new State();
@@ -200,7 +204,7 @@ suite('pairwise-comparison Model — addCriterion', () => {
     const m = running();
     m.chooseLeft({});
     m.addCriterion({ text: 'D' });
-    assertEqual(json(m.toJSON()), json({ ...EMPTY, criteria: ['A', 'B', 'C', 'D'] }));
+    assertEqual(json(m.toJSON()), json({ ...EMPTY, criteria: crit(['A', 'B', 'C', 'D']) }));
   });
   test('im abgeschlossenen Vergleich ebenso', () => {
     const m = load(LEGACY);
@@ -214,7 +218,7 @@ suite('pairwise-comparison Model — removeCriterion', () => {
   test('entfernt nach Nummer', () => {
     const m = withCriteria(['A', 'B', 'C']);
     m.removeCriterion({ i: 1 });
-    assertDeepEqual(plain(m.criteria), ['A', 'C']);
+    assertDeepEqual(plain(m.criteria), crit(['A', 'C']));
   });
   test('fremde Nummer: Ablehnung param i', () => {
     const m = withCriteria(['A', 'B']);
@@ -227,7 +231,7 @@ suite('pairwise-comparison Model — removeCriterion', () => {
   test('im Vergleich: leert den Lauf und zeigt die Eingabe (T1)', () => {
     const m = load(COMPARE);
     m.removeCriterion({ i: 0 });
-    assertEqual(json(m.toJSON()), json({ ...EMPTY, criteria: ['Prüfaufwand; Stufe "B"', 'Lieferzeit', 'Service'] }));
+    assertEqual(json(m.toJSON()), json({ ...EMPTY, criteria: crit(['Prüfaufwand; Stufe "B"', 'Lieferzeit', 'Service']) }));
   });
 });
 
@@ -289,11 +293,11 @@ suite('pairwise-comparison Model — Entscheidungen', () => {
     }
   });
   test('negativer Fortschritt: kein laufender Vergleich, Ablehnung param command', () => {
-    const m = load({ ...SCHEMA, criteria: ['A', 'B', 'C'], matrix: [[0, 0, 0], [0, 0, 0], [0, 0, 0]], pairs: [[0, 1], [0, 2], [1, 2]], currentPair: -1, viewPhase: 'input' });
+    const m = load({ ...SCHEMA, criteria: crit(['A', 'B', 'C']), matrix: [[0, 0, 0], [0, 0, 0], [0, 0, 0]], pairs: [[0, 1], [0, 2], [1, 2]], currentPair: -1, viewPhase: 'input' });
     for (const name of ['chooseLeft', 'chooseRight', 'tieCurrent']) expectRejected(m, () => m[name]({}), 'command');
   });
   test('kaputtes anstehendes Paar: Ablehnung param pairs statt TypeError', () => {
-    const base = { ...SCHEMA, criteria: ['A', 'B', 'C'], matrix: [[0, 0, 0], [0, 0, 0], [0, 0, 0]], currentPair: 0, viewPhase: 'compare' };
+    const base = { ...SCHEMA, criteria: crit(['A', 'B', 'C']), matrix: [[0, 0, 0], [0, 0, 0], [0, 0, 0]], currentPair: 0, viewPhase: 'compare' };
     for (const broken of [{ pairs: [[0]] }, { pairs: [[0, 1, 2]] }, { pairs: [[0, 9]] }, { pairs: [[-1, 1]] }, { pairs: [[1, 1]] }, { pairs: [[0, 1]], matrix: [] }]) {
       const m = load({ ...base, ...broken });
       for (const name of ['chooseLeft', 'chooseRight', 'tieCurrent']) {
@@ -369,10 +373,10 @@ suite('pairwise-comparison Model — Ableitung result', () => {
       scores: [2.5, 1, 1.5, 1],
       maxScore: 2.5,
       ranking: [
-        { name: 'Kosten', score: 2.5, idx: 0 },
-        { name: 'Lieferzeit', score: 1.5, idx: 2 },
-        { name: 'Prüfaufwand; Stufe "B"', score: 1, idx: 1 },
-        { name: 'Service', score: 1, idx: 3 },
+        { name: 'Kosten', score: 2.5, idx: 0, rank: 1, nodeId: null },
+        { name: 'Lieferzeit', score: 1.5, idx: 2, rank: 2, nodeId: null },
+        { name: 'Prüfaufwand; Stufe "B"', score: 1, idx: 1, rank: 3, nodeId: null },
+        { name: 'Service', score: 1, idx: 3, rank: 3, nodeId: null },
       ],
     }));
   });
@@ -390,6 +394,7 @@ suite('pairwise-comparison Model — Ableitung result', () => {
   test('eine zu kurze Matrixzeile ergibt null statt NaN', () => {
     const m = load({ ...LEGACY, matrix: [[0, 1], [0, 0, 0, 1], [0.5, 1, 0, 0], [0, 0, 1, 0]] });
     assertEqual(result(m).scores[0], null);
+    assertEqual(result(m).ranking.find((r) => r.idx === 0).rank, null);
   });
 });
 
@@ -398,9 +403,9 @@ suite('pairwise-comparison Model — Lesefläche und API-Katalog', () => {
   /** @param {object} m @param {object} [options] */
   const read = (m, options) => readSchemaModel(entry, m, options, evaluateDerived(m, /** @type {any} */ (undefined)));
 
-  test('read() ohne Parameter: genau criteria, matrix, pairs, currentPair, result (ohne viewPhase)', () => {
+  test('read() ohne Parameter: genau criteria, matrix, pairs, currentPair, source, result (ohne viewPhase)', () => {
     const out = read(load(LEGACY));
-    assertDeepEqual(Object.keys(out), ['criteria', 'matrix', 'pairs', 'currentPair', 'result']);
+    assertDeepEqual(Object.keys(out), ['criteria', 'matrix', 'pairs', 'currentPair', 'source', 'result']);
     assertEqual(json(out.criteria), json(LEGACY.criteria));
     assertEqual(json(out.matrix), json(LEGACY.matrix));
     assertEqual(json(out.pairs), json(LEGACY.pairs));
@@ -418,7 +423,7 @@ suite('pairwise-comparison Model — Lesefläche und API-Katalog', () => {
       assertDeepEqual(Object.keys(entry.actions[name].keys ?? {}), [], name);
     }
   });
-  test('instance.set: kein Feld (alle vier nur über Kommandos); result ist abgeleitet', () => {
+  test('instance.set: kein Feld (alle fünf nur über Kommandos); result ist abgeleitet', () => {
     assertDeepEqual(entry.settable, []);
     assertDeepEqual(entry.invariants, ['reachablePhase']);
     assertEqual(entry.fields.result.derived, true);

@@ -78,7 +78,7 @@ suite('pairwise-comparison Kontexthilfe in context-help.<lang>.json', () => {
     for (const lang of LANGS) {
       const { types } = await contextHelp(lang);
       assertDeepEqual(Object.keys(types.Result), ['scores', 'maxScore', 'ranking'], lang);
-      assertDeepEqual(Object.keys(types.RankEntry), ['name', 'score', 'idx'], lang);
+      assertDeepEqual(Object.keys(types.RankEntry), ['name', 'score', 'idx', 'rank', 'nodeId'], lang);
     }
   });
 
