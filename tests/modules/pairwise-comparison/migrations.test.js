@@ -131,6 +131,13 @@ suite('pairwise-comparison Migration 1.0→2.0', () => {
     assertEqual(json(out), json({ ...LEGACY_STATE, criteria: crit(LEGACY_STATE.criteria), source: SOURCE }));
   });
 
+  test('damaged criteria in a 1.0 state load as an empty list instead of failing', () => {
+    for (const criteria of [undefined, null, 'Kosten', {}]) {
+      const { m } = repaired({ _schema: { name: 'pairwise-comparison', version: '1.0' }, matrix: [], pairs: [], currentPair: 0, viewPhase: 'input', criteria });
+      assertEqual(json(m.toJSON().criteria), '[]', String(criteria));
+    }
+  });
+
   test('ein gespeicherter Stand 1.0 lädt ohne Reparatur, der Lauf bleibt', () => {
     const { m, fields } = repaired({ _schema: { name: 'pairwise-comparison', version: '1.0' }, ...plain(COMPARE_STATE) });
     assertDeepEqual(fields, []);

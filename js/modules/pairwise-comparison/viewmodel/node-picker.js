@@ -166,6 +166,7 @@ export const nodePicker = (ctx) => {
     },
     async openPicker() {
       if (dialog || this.isPickBlocked) return;
+      const opener = document.activeElement;
       this.showLevel(this.model.source.level);
       this.state.pickOpen = true;
       applied = false;
@@ -176,7 +177,10 @@ export const nodePicker = (ctx) => {
           content: this.$refs.nodePicker,
           confirmLabel: this.t('pickApply'),
           hideConfirm: readOnlyReason(this.model) !== null,
-          onMount: (/** @type {any} */ _body, /** @type {any} */ api) => { dialog = api; },
+          onMount: (/** @type {any} */ _body, /** @type {any} */ api) => {
+            dialog = api;
+            /** @type {HTMLElement|null} */ (this.$refs.nodePicker.querySelector('input[type="radio"]:checked'))?.focus();
+          },
           onConfirm: () => {
             if (applied) return true;
             this.applyPicked();
@@ -186,6 +190,7 @@ export const nodePicker = (ctx) => {
       } finally {
         dialog = null;
         this.state.pickOpen = false;
+        if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
       }
     },
     /** Link the checked nodes; the dialog stays open if the question is declined. @returns {Promise<void>} */

@@ -9,6 +9,7 @@
 import { asyncTask, rejectedText } from '../../../core/async-task.js';
 import { userError } from '../../../core/user-error.js';
 import { readOnlyReason } from '../../../core/write-guard.js';
+import { VIRTUAL_PHASES } from '../../../core/cycles/cycles.js';
 
 /** @typedef {{ key: string, kind: 'rank'|'kano', text: string, title: string }} Badge */
 
@@ -24,7 +25,8 @@ export const priorityTasks = {
       return readOnlyReason(this.model);
     },
     /**
-     * Add a pairwise comparison in the tree's phase.
+     * Add a pairwise comparison in the tree's phase; from a tree under "More"
+     * or "Data", which take any module by dragging only, in its default phase.
      * @returns {Promise<{ instanceId: string }>}
      */
     async run() {
@@ -34,7 +36,7 @@ export const priorityTasks = {
       let res;
       let cause;
       try {
-        res = await services.instances.interact([{ op: 'module.add', module: PAIRWISE, phase }]);
+        res = await services.instances.interact([{ op: 'module.add', module: PAIRWISE, ...(Object.hasOwn(VIRTUAL_PHASES, phase) ? {} : { phase }) }]);
       } catch (err) {
         cause = err;
       }

@@ -49,14 +49,15 @@ export function from0(old) {
 /**
  * '1.0→2.0': aus jedem Kriterium (bisher sein Name) wird ein Objekt mit dem
  * Knoten des VoC→CTx-Baums, aus dem es stammt — hier ohne Knoten; dazu die
- * leere Verknüpfung `source`. Der Lauf bleibt wörtlich.
+ * leere Verknüpfung `source`. Der Lauf bleibt wörtlich. Fehlende oder
+ * unbrauchbare Kriterien werden wie in 1.0 die leere Liste.
  * @param {{ criteria: string[], [key: string]: any }} old Stand 1.0
  * @returns {{ criteria: { text: string, nodeId: null, path: string }[], source: { instanceId: null, level: string }, [key: string]: any }}
  */
 export function from1(old) {
   return {
     ...old,
-    criteria: old.criteria.map((text) => ({ text, nodeId: null, path: '' })),
+    criteria: (Array.isArray(old.criteria) ? old.criteria : []).map((text) => ({ text, nodeId: null, path: '' })),
     source: { instanceId: null, level: 'need' },
   };
 }
