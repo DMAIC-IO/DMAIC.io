@@ -22,6 +22,18 @@ suite('linearTicks', () => {
       [-1.4, -1.2, -1, -0.8, -0.6, -0.4, -0.2, 0, 0.2, 0.4, 0.6]);
   });
 
+  test('automatic ticks are never denser than 1.5 times the target', () => {
+    // Raw step 0.299 rounds down to 0.2; with the ends moved outward 23 px were left.
+    for (const [lo, hi] of [[0.01, 2.98], [0.05, 3.02], [1, 1.149], [-7, 62], [0.1, 14.8]]) {
+      for (const lengthPx of [200, 300, 400, 600]) {
+        const r = linearTicks(lo, hi, { lengthPx, spacingPx: 40 });
+        const px = (r.step / (r.max - r.min)) * lengthPx;
+        assertTrue(px >= 40 / 1.5 || r.ticks.length <= 4, `${lo}…${hi} on ${lengthPx} px: ${px.toFixed(1)} px, ${r.ticks.length} ticks`);
+        assertTrue(r.ticks.length >= 4, `${lo}…${hi} on ${lengthPx} px: ${r.ticks.length} ticks`);
+      }
+    }
+  });
+
   test('a short axis never goes below 20 px spacing', () => {
     assertDeepEqual(linearTicks(-1.4, 0.7, { lengthPx: 60, spacingPx: 40, ...pinned }).ticks, [-1, 0]);
   });

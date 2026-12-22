@@ -342,6 +342,7 @@ export default class ChartBase {
     // Abort a running stop move first: it must not write into the rebuilt editor.
     this._plotFillRow?.detach();
     this._plotFillRow = null;
+    this._syncAxisRows = null;
     const inner = this._editorInner;
     inner.replaceChildren();
     this._closeSeriesPicker();
@@ -456,8 +457,9 @@ export default class ChartBase {
       lang: this.locale,
       range: {
         axes: this._axisRangeAxes(),
-        stepAxes: this._axisStepAxes(),
+        stepAxes: () => this._axisStepAxes(),
         stepIgnored: () => this._stepIgnored,
+        bindSync: (sync) => { this._syncAxisRows = sync; },
         onChange: () => {
           this._viewState = null;
           onEdit('axisRange', cfg.axisRange);
@@ -595,10 +597,10 @@ export default class ChartBase {
 
   /**
    * Axes of the plot area fill row, read when used (always the last render):
-   * which axes a gradient may follow, their visible range and tick step
-   * (distance of the first two ticks, else a tenth of the range).
+   * which axes a gradient may follow, their visible range and scale and the
+   * tick step (distance of the first two ticks, else a tenth of the range).
    * @private
-   * @returns {{ numeric: {x: boolean, y: boolean}, range: {x: number[], y: number[]}, tickStep: {x: number, y: number} }}
+   * @returns {{ numeric: {x: boolean, y: boolean}, log: {x: boolean, y: boolean}, range: {x: number[], y: number[]}, tickStep: {x: number, y: number} }}
    */
   _plotFillAxes() {
     const chart = this;
@@ -609,9 +611,21 @@ export default class ChartBase {
     };
     return {
       get numeric() { return chart._plotFillNumeric(); },
+      get log() { return { x: chart._axisScaleType('x') === 'log10', y: chart._axisScaleType('y') === 'log10' }; },
       get range() { return { x: [chart._xDomain.min, chart._xDomain.max], y: [chart._yDomain.min, chart._yDomain.max] }; },
       get tickStep() { return { x: step(chart._xTick, chart._xDomain), y: step(chart._yTick, chart._yDomain) }; },
     };
+  }
+
+  /**
+   * Bring the open editor's rows that show the visible range or the scale in
+   * line with the last render (zoom, pan, scale type), without a rebuild.
+   * @private
+   */
+  _syncOpenEditor() {
+    if (!this._editorOpen) return;
+    this._plotFillRow?.refresh();
+    this._syncAxisRows?.();
   }
 
   /**
@@ -1282,6 +1296,77 @@ export default class ChartBase {
   }
 
   /**
+   * Ticks and range of one axis as drawn: `_axisTicks` plus tick overrides,
+   * log zoom, exact and user-set ends, and the floor of the y axis. Drawing
+   * and measuring the left margin share it, so the gutter fits the labels
+   * that are really there. (The half step around sample numbers on the x axis
+   * needs the plot width and is applied in `render()`.)
+   * @protected
+   * @param {'x'|'y'} axis
+   * @param {{ xMin: number, xMax: number, yMin: number, yMax: number }} bounds
+   * @param {number} lengthPx - Plot width (x) or height (y)
+   * @returns {{ ticks: number[], min: number, max: number, step?: number, stepIgnored?: false|string, overridden?: boolean }}
+   */
+  _drawnTicks(axis, bounds, lengthPx) {
+    const type = this._axisScaleType(axis);
+    const tick = this._axisTicks(axis, bounds, lengthPx);
+    const lo = bounds[`${axis}Min`];
+    const hi = bounds[`${axis}Max`];
+
+    // Tick overrides — let callers pin specific positions (e.g. one tick per
+    // categorical level). Scale & bounds stay untouched; only the visible
+    // tick set changes. Linear axes only.
+    const own = this.config[`${axis}Ticks`];
+    if (type === 'linear' && Array.isArray(own) && own.length) {
+      tick.ticks = own.slice();
+      tick.overridden = true;
+    }
+
+    // Zoomed log axis: pin to the zoom window instead of the enclosing decades.
+    if (this._viewState && type === 'log10' && lo > 0 && hi > lo) {
+      tick.min = lo;
+      tick.max = hi;
+      const inside = (t) => t >= lo * (1 - 1e-12) && t <= hi * (1 + 1e-12);
+      tick.ticks = tick.ticks.filter(inside);
+      // Deep zoom inside one decade: too few log ticks left → linear ones.
+      if (tick.ticks.length < 2) tick.ticks = generateTicks(lo, hi).ticks.filter(inside);
+    }
+
+    // Exact range — `xExact` / `yExact` pin the axis to the bounds
+    // (configured xMin/xMax resp. yMin/yMax, else the data bounds) instead of
+    // the nice-rounded tick range, e.g. for fixed population ranges in
+    // teaching simulations. Ticks outside the range are dropped.
+    // Non-finite or non-increasing bounds (empty series, xMin === xMax) keep
+    // the normal nice-tick range.
+    if (this.config[`${axis}Exact`] && Number.isFinite(lo) && Number.isFinite(hi) && hi > lo
+      && (type !== 'log10' || lo > 0)) {
+      tick.min = lo;
+      tick.max = hi;
+      tick.ticks = tick.ticks.filter((t) => t >= lo && t <= hi);
+    }
+
+    // Editor axis range — a set side is pinned exactly (not while zoomed).
+    const user = this._viewState ? {} : this._userAxisRange();
+    const userLo = user[`${axis}Min`];
+    const userHi = user[`${axis}Max`];
+    if (userLo !== undefined || userHi !== undefined) {
+      if (userLo !== undefined && userLo < tick.max) tick.min = userLo;
+      if (userHi !== undefined && userHi > tick.min) tick.max = userHi;
+      tick.ticks = tick.ticks.filter((t) => t >= tick.min - 1e-12 && t <= tick.max + 1e-12);
+    }
+
+    // A value axis with a floor shows no ticks below it, only room for the
+    // markers on the floor itself. An explicit lower end wins.
+    const floor = axis === 'y' ? this._yAxisFloor() : null;
+    if (floor !== null && type === 'linear' && tick.min < floor && !this._viewState && !this.config.yExact
+      && this.config.yMin === null && userLo === undefined) {
+      tick.ticks = tick.ticks.filter((t) => t >= floor);
+      tick.min = floor - (tick.max - floor) * FLOOR_ROOM / Math.max(lengthPx - FLOOR_ROOM, FLOOR_ROOM);
+    }
+    return tick;
+  }
+
+  /**
    * Smallest value the y axis can show, e.g. 0 for a quantity that is never
    * negative; null = no floor.
    * @protected
@@ -1558,24 +1643,8 @@ export default class ChartBase {
     if (this.config.showYTicks === false) return { labels: [], mono: true };
     const bounds = this._getAxisBounds();
     const { top, bottom } = this._getMargins();
-    const tick = this._axisTicks('y', bounds, this._getSize().h - top - bottom);
-    let { ticks } = tick;
-    let overridden = false;
-    if (this._axisScaleType('y') === 'linear' && Array.isArray(this.config.yTicks) && this.config.yTicks.length) {
-      ticks = this.config.yTicks;
-      overridden = true;
-    }
-    if (!this._viewState) {
-      const user = this._userAxisRange();
-      const lo = user.yMin, hi = user.yMax;
-      if (this._axisScaleType('y') === 'log10' && (lo !== undefined || hi !== undefined)) {
-        ticks = ticks.filter((t) => (lo === undefined || t >= lo - 1e-12) && (hi === undefined || t <= hi + 1e-12));
-      }
-    }
-    return {
-      labels: this._axisTickLabels('y', { ticks, step: tick.step, overridden }),
-      mono: true,
-    };
+    const tick = this._drawnTicks('y', bounds, this._getSize().h - top - bottom);
+    return { labels: this._axisTickLabels('y', tick), mono: true };
   }
 
   /**
@@ -1890,74 +1959,9 @@ export default class ChartBase {
 
     const xType = this._axisScaleType('x');
     const yType = this._axisScaleType('y');
-    const xTick = this._axisTicks('x', bounds, pa.w);
-    const yTick = this._axisTicks('y', bounds, pa.h);
+    const xTick = this._drawnTicks('x', bounds, pa.w);
+    const yTick = this._drawnTicks('y', bounds, pa.h);
     this._stepIgnored = { x: xTick.stepIgnored || false, y: yTick.stepIgnored || false };
-
-    // Tick overrides — let callers pin specific x/y positions (e.g. one
-    // tick per categorical level). Scale & bounds stay untouched; only the
-    // visible tick set changes. Linear axes only.
-    if (xType === 'linear' && Array.isArray(this.config.xTicks) && this.config.xTicks.length) {
-      xTick.ticks = this.config.xTicks.slice();
-      xTick.overridden = true;
-    }
-    if (yType === 'linear' && Array.isArray(this.config.yTicks) && this.config.yTicks.length) {
-      yTick.ticks = this.config.yTicks.slice();
-      yTick.overridden = true;
-    }
-
-    // Zoomed log axis: pin to the zoom window instead of the enclosing decades.
-    if (this._viewState) {
-      const zoomPin = (tick, lo, hi) => {
-        tick.min = lo; tick.max = hi;
-        const inside = (t) => t >= lo * (1 - 1e-12) && t <= hi * (1 + 1e-12);
-        tick.ticks = tick.ticks.filter(inside);
-        // Deep zoom inside one decade: too few log ticks left → linear ones.
-        if (tick.ticks.length < 2) tick.ticks = generateTicks(lo, hi).ticks.filter(inside);
-      };
-      if (xType === 'log10' && bounds.xMin > 0 && bounds.xMax > bounds.xMin) zoomPin(xTick, bounds.xMin, bounds.xMax);
-      if (yType === 'log10' && bounds.yMin > 0 && bounds.yMax > bounds.yMin) zoomPin(yTick, bounds.yMin, bounds.yMax);
-    }
-
-    // Exact range — `xExact` / `yExact` pin the axis to the bounds
-    // (configured xMin/xMax resp. yMin/yMax, else the data bounds) instead of
-    // the nice-rounded tick range, e.g. for fixed population ranges in
-    // teaching simulations. Ticks outside the range are dropped.
-    // Non-finite or non-increasing bounds (empty series, xMin === xMax) keep
-    // the normal nice-tick range.
-    const validBounds = (lo, hi, type = 'linear') => Number.isFinite(lo) && Number.isFinite(hi) && hi > lo
-      && (type !== 'log10' || lo > 0);
-    if (this.config.xExact && validBounds(bounds.xMin, bounds.xMax, xType)) {
-      xTick.min = bounds.xMin;
-      xTick.max = bounds.xMax;
-      xTick.ticks = xTick.ticks.filter((t) => t >= bounds.xMin && t <= bounds.xMax);
-    }
-    if (this.config.yExact && validBounds(bounds.yMin, bounds.yMax, yType)) {
-      yTick.min = bounds.yMin;
-      yTick.max = bounds.yMax;
-      yTick.ticks = yTick.ticks.filter((t) => t >= bounds.yMin && t <= bounds.yMax);
-    }
-
-    // Editor axis range — a set side is pinned exactly (not while zoomed).
-    if (!this._viewState) {
-      const user = this._userAxisRange();
-      const pin = (tick, lo, hi) => {
-        if (lo !== undefined && lo < tick.max) tick.min = lo;
-        if (hi !== undefined && hi > tick.min) tick.max = hi;
-        tick.ticks = tick.ticks.filter((t) => t >= tick.min - 1e-12 && t <= tick.max + 1e-12);
-      };
-      if (user.xMin !== undefined || user.xMax !== undefined) pin(xTick, user.xMin, user.xMax);
-      if (user.yMin !== undefined || user.yMax !== undefined) pin(yTick, user.yMin, user.yMax);
-    }
-
-    // A value axis with a floor shows no ticks below it, only room for the
-    // markers on the floor itself. An explicit lower end wins.
-    const floor = this._yAxisFloor();
-    if (floor !== null && yType === 'linear' && yTick.min < floor && !this._viewState && !this.config.yExact
-      && this.config.yMin === null && this._userAxisRange().yMin === undefined) {
-      yTick.ticks = yTick.ticks.filter((t) => t >= floor);
-      yTick.min = floor - (yTick.max - floor) * FLOOR_ROOM / Math.max(pa.h - FLOOR_ROOM, FLOOR_ROOM);
-    }
 
     // An axis of sample numbers reaches half a step beyond the first and the last
     // sample, unless a reference line or area, a zoom or an explicit end lies beyond.
@@ -2175,6 +2179,7 @@ export default class ChartBase {
     if (this.config.showLegend) {
       this._drawLegend(svg, pa, size, textSecondary);
     }
+    this._syncOpenEditor();
   }
 
   // ── Reference Lines ──────────────────────────────────────────────

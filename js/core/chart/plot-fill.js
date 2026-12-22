@@ -137,20 +137,52 @@ export function defaultGradient(color) {
 }
 
 /**
+ * Relative place of a position in a range, 0 at its start and 1 at its end;
+ * on a log axis measured on the log scale, as the axis draws it. There a
+ * position ≤ 0 has no place: -Infinity.
+ * @param {number} pos
+ * @param {number[]} range [lo, hi]
+ * @param {boolean} [log] log10 axis (range > 0)
+ * @returns {number}
+ */
+export function posToUnit(pos, [lo, hi], log = false) {
+  if (!log) return (pos - lo) / (hi - lo);
+  return pos > 0 ? Math.log10(pos / lo) / Math.log10(hi / lo) : -Infinity;
+}
+
+/**
+ * Position at a relative place of a range, the inverse of `posToUnit`.
+ * @param {number} u
+ * @param {number[]} range [lo, hi]
+ * @param {boolean} [log] log10 axis (range > 0)
+ * @returns {number}
+ */
+export function unitToPos(u, [lo, hi], log = false) {
+  return log ? lo * (hi / lo) ** u : lo + u * (hi - lo);
+}
+
+/**
  * Add a stop in the middle of the largest gap, colour interpolated. Returns the
  * list unchanged (same array) at the maximum.
  * @param {Stop[]} stops sorted by pos
+ * @param {boolean} [log] the positions lie on a log10 axis: gaps and middle are
+ *   taken on its scale; stops ≤ 0 are not drawn there and bound no gap
  * @returns {Stop[]}
  */
-export function addStop(stops) {
+export function addStop(stops, log = false) {
   if (stops.length >= PLOT_FILL_MAX_STOPS || stops.length < 2) return stops;
+  const onLog = log && stops[stops.length - 2].pos > 0;
+  const gap = (i) => {
+    const [p, q] = [stops[i].pos, stops[i + 1].pos];
+    if (!onLog) return q - p;
+    return p > 0 ? Math.log10(q / p) : -1;
+  };
   let at = 0;
-  for (let i = 1; i < stops.length - 1; i++) {
-    if (stops[i + 1].pos - stops[i].pos > stops[at + 1].pos - stops[at].pos) at = i;
-  }
+  for (let i = 1; i < stops.length - 1; i++) if (gap(i) > gap(at)) at = i;
   const a = stops[at];
   const b = stops[at + 1];
-  const added = { pos: (a.pos + b.pos) / 2, color: mixColor(a.color, b.color, 0.5) };
+  const pos = onLog ? Math.sqrt(a.pos) * Math.sqrt(b.pos) : (a.pos + b.pos) / 2;
+  const added = { pos, color: mixColor(a.color, b.color, 0.5) };
   return [...stops.slice(0, at + 1), added, ...stops.slice(at + 1)];
 }
 
@@ -185,13 +217,16 @@ export function moveStop(stops, index, pos) {
  * axis range and back. Going to area sets the angle to 0 (from x) or 90 (from y).
  * Solid fills are returned unchanged. An empty source range (min == max)
  * spreads the stops evenly by their order; an empty target range puts them all
- * at its value — never NaN.
+ * at its value — never NaN. On a log axis positions convert on its scale, so
+ * the picture stays; a stop ≤ 0 is not drawn there and goes one range width
+ * before the start.
  * @param {any} fill
  * @param {'area'|'x'|'y'} anchor
  * @param {{x: number[], y: number[]}} range visible data range per axis
+ * @param {{x?: boolean, y?: boolean}} [log] axes with a log10 scale
  * @returns {any} a new fill
  */
-export function convertAnchor(fill, anchor, range) {
+export function convertAnchor(fill, anchor, range, log = {}) {
   if (!fill || fill.mode !== 'gradient' || fill.anchor === anchor) return fill;
   const from = fill.anchor;
   const span = (axis) => range[axis][1] - range[axis][0];
@@ -202,9 +237,9 @@ export function convertAnchor(fill, anchor, range) {
   const toUnit = (pos, i) => {
     if (from === 'area') return pos;
     if (even) return n > 1 ? i / (n - 1) : 0;
-    return (pos - range[from][0]) / span(from);
+    return Math.max(posToUnit(pos, range[from], log[from]), log[from] ? -1 : -Infinity);
   };
-  const fromUnit = (u) => (anchor === 'area' ? u : range[anchor][0] + u * span(anchor));
+  const fromUnit = (u) => (anchor === 'area' ? u : unitToPos(u, range[anchor], log[anchor]));
   const out = { ...fill, anchor, stops: fill.stops.map((s, i) => ({ ...s, pos: fromUnit(toUnit(s.pos, i)) })) };
   if (anchor === 'area') out.angle = from === 'x' ? 0 : 90;
   return out;

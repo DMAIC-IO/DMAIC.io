@@ -7,6 +7,7 @@ import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../tes
 import ScatterChart from '../../../js/core/chart/types/scatter.js';
 import BoxplotChart from '../../../js/core/chart/types/boxplot.js';
 import ProbabilityPlotChart from '../../../js/core/chart/types/probability-plot.js';
+import ControlChart from '../../../js/core/chart/types/control-chart.js';
 
 function mount(cfg, Type = ScatterChart) {
   const host = document.createElement('div');
@@ -146,6 +147,38 @@ suite('ChartBase axis range', () => {
     chart.destroy(); host.remove();
   });
 
+  /** Labels drawn left of the plot, from the SVG. */
+  const drawnYLabels = (chart) => [...chart._svg.querySelectorAll('text.tick-label')]
+    .filter((el) => el.getAttribute('text-anchor') === 'end').map((el) => el.textContent);
+
+  test('y labels measured equal labels drawn on an axis with a floor', () => {
+    const { host, chart } = mount({ values: [0.001, 0.004, 0.002, 0.006], cl: 0.003, ucl: 0.009, lcl: 0, yMin: null }, ControlChart);
+    // Lower the data bound so the automatic range starts below the floor.
+    chart._getAxisBounds = () => ({ xMin: 1, xMax: 4, yMin: -0.002, yMax: 0.01 });
+    chart.render();
+    assertEqual(chart._yAxisFloor(), 0);
+    assertTrue(chart._yTick.ticks.every((t) => t >= 0), chart._yTick.ticks.join(','));
+    assertDeepEqual(chart._getYAxisLabels().labels, drawnYLabels(chart));
+    chart.destroy(); host.remove();
+  });
+
+  test('y labels measured equal labels drawn on a zoomed log axis', () => {
+    const series = [{ name: 'A', x: [1, 2, 3], y: [1, 10, 100000] }];
+    const { host, chart } = mount({ series, axisFormat: { yScale: 'log10' } });
+    for (const [yMin, yMax] of [[20, 3000], [20, 40]]) {
+      chart._viewState = { xMin: 1, xMax: 3, yMin, yMax };
+      chart.render();
+      assertDeepEqual(chart._getYAxisLabels().labels, drawnYLabels(chart));
+    }
+    chart.destroy(); host.remove();
+  });
+
+  test('module yTicks outside the set range are neither drawn nor measured', () => {
+    const { host, chart } = mount({ series: NEG, yTicks: [0, 0.5, 100000], axisRange: { yMin: -1, yMax: 1 } });
+    assertDeepEqual(chart._getYAxisLabels().labels, drawnYLabels(chart));
+    chart.destroy(); host.remove();
+  });
+
   test('axisRange is an editor key (persisted per module instance)', () => {
     assertTrue(ScatterChart.editorKeys.includes('axisRange'));
   });
@@ -251,6 +284,37 @@ suite('ChartBase axis range editor', () => {
     const inner = openEditor(chart);
     assertTrue(!inner.querySelector('input[data-axis-range="yStep"]'), 'no y step');
     assertTrue(!!inner.querySelector('input[data-axis-range="xStep"]'), 'x step');
+    chart.destroy(); host.remove();
+  });
+
+  test('switching the scale adds and removes the step field at once', () => {
+    const series = [{ name: 'A', x: [1, 2, 3], y: [1, 10, 1000] }];
+    const { host, chart } = mount({ series, axisRange: { yStep: 200 } });
+    const inner = openEditor(chart);
+    const step = () => inner.querySelector('input[data-axis-range="yStep"]');
+    const scale = inner.querySelector('select[data-axis-format="yScale"]');
+    const set = (v) => { scale.value = v; scale.dispatchEvent(new Event('change')); };
+    assertEqual(step().value, '200');
+    set('log10');
+    assertEqual(step(), null);
+    assertTrue(!!inner.querySelector('input[data-axis-range="xStep"]'), 'x keeps its field');
+    set('linear');
+    assertEqual(step().value, '200');
+    // Same place as before: right below min and max.
+    assertTrue(!!step().closest('.dmike-chart-ed-inline-row').previousElementSibling.querySelector('[data-axis-range="yMin"]'), 'below min/max');
+    chart.destroy(); host.remove();
+  });
+
+  test('the step hint follows a zoom while the editor is open', () => {
+    const { host, chart } = mount({ series: NEG, axisRange: { yMin: -1.4, yMax: 0.7, yStep: 0.5 } });
+    const inp = openEditor(chart).querySelector('input[data-axis-range="yStep"]');
+    assertEqual(inp.title, '');
+    chart._viewState = { xMin: 60, xMax: 90, yMin: 0.1, yMax: 0.3 };
+    chart.render();
+    assertEqual(inp.title, 'stepTooLarge');
+    chart._viewState = null;
+    chart.render();
+    assertEqual(inp.title, '');
     chart.destroy(); host.remove();
   });
 

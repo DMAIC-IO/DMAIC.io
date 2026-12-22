@@ -184,6 +184,31 @@ suite('plot-fill', () => {
     assertDeepEqual(toY.stops.map((s) => s.pos), [0, 200]);
   });
 
+  test('convertAnchor on a log axis keeps the relative place on the scale', () => {
+    const range = { x: [1, 10000], y: [0, 200] };
+    const log = { x: true, y: false };
+    const area = { mode: 'gradient', anchor: 'area', angle: 0, stops: stops(0, 0.5, 1) };
+    const x = convertAnchor(area, 'x', range, log);
+    [1, 100, 10000].forEach((v, i) => assertClose(x.stops[i].pos, v, v * 1e-9));
+    [0, 0.5, 1].forEach((v, i) => assertClose(convertAnchor(x, 'area', range, log).stops[i].pos, v, 1e-12));
+    [0, 100, 200].forEach((v, i) => assertClose(convertAnchor(x, 'y', range, log).stops[i].pos, v, 1e-9));
+  });
+
+  test('convertAnchor from a log axis: a stop at or below 0 stays finite and before the start', () => {
+    const range = { x: [1, 100], y: [0, 1] };
+    const fill = { mode: 'gradient', anchor: 'x', angle: 0, stops: stops(-5, 1, 100) };
+    const area = convertAnchor(fill, 'area', range, { x: true, y: false });
+    assertTrue(Number.isFinite(area.stops[0].pos) && area.stops[0].pos < 0, String(area.stops[0].pos));
+    assertDeepEqual(area.stops.slice(1).map((s) => s.pos), [0, 1]);
+  });
+
+  test('addStop on a log axis: largest gap and middle on the scale', () => {
+    const r = addStop(stops(1, 100, 1000), true);
+    assertEqual(r.length, 4);
+    assertClose(r[1].pos, 10, 1e-9);
+    assertDeepEqual(addStop(stops(-5, 1, 100), true).map((s) => Math.round(s.pos)), [-5, 1, 10, 100]);
+  });
+
   test('stopStep: 0.01 for area, a tenth of the tick step for an axis', () => {
     assertEqual(stopStep({ anchor: 'area' }, { x: 5, y: 20 }), 0.01);
     assertEqual(stopStep({ anchor: 'y' }, { x: 5, y: 20 }), 2);

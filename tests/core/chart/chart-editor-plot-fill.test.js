@@ -7,6 +7,7 @@ import { suite, test, assertEqual, assertTrue, assertDeepEqual, assertClose, aft
 import { edPlotFillRow } from '../../../js/core/chart/editor-plot-fill.js';
 import { defaultGradient, PLOT_FILL_MAX_STOPS } from '../../../js/core/chart/plot-fill.js';
 import ChartBase from '../../../js/core/chart/chart-base.js';
+import ScatterChart from '../../../js/core/chart/types/scatter.js';
 
 const t = (k) => k;
 const RED = 'rgba(200,0,0,1)';
@@ -319,6 +320,99 @@ suite('chart editor — plot area fill row', () => {
     ptr('pointerup', box.left + 50);
     assertEqual(r.calls.change, 1);
     assertClose(cfg.plotFill.stops[0].pos, 50 / box.width, 1e-6);
+  });
+
+  const LOG_AXES = { numeric: { x: true, y: true }, log: { x: true, y: false }, range: { x: [1, 10000], y: [0, 1] }, tickStep: { x: 9, y: 0.1 } };
+  const lefts = (r) => r.qa('.dmike-chart-ed-fill-stop').map((m) => parseFloat(m.style.left));
+
+  test('log axis: markers and track sit at their place on the scale', () => {
+    const cfg = { plotFill: gradient({ anchor: 'x', stops: [{ pos: 1, color: RED }, { pos: 100, color: BLUE }, { pos: 10000, color: RED }] }) };
+    const r = row(cfg, { axes: LOG_AXES });
+    lefts(r).forEach((v, i) => assertClose(v, [0, 50, 100][i], 1e-6));
+    assertTrue(/ 50%/.test(r.q('.dmike-chart-ed-fill__track').style.background), r.q('.dmike-chart-ed-fill__track').style.background);
+  });
+
+  test('log axis: a stop at or below 0 waits at the left edge and keeps the track drawn', () => {
+    const cfg = { plotFill: gradient({ anchor: 'x', stops: [{ pos: -5, color: RED }, { pos: 100, color: BLUE }] }) };
+    const r = row(cfg, { axes: LOG_AXES });
+    assertClose(lefts(r)[0], 0, 1e-6);
+    assertTrue(r.qa('.dmike-chart-ed-fill-stop')[0].classList.contains('dmike-chart-ed-fill-stop--before'), 'before');
+    assertTrue(r.q('.dmike-chart-ed-fill__track').style.background !== '', 'track');
+  });
+
+  test('log axis: an arrow key moves by 1 % of the scale, never below 0', () => {
+    const cfg = { plotFill: gradient({ anchor: 'x', stops: [{ pos: 1, color: RED }, { pos: 100, color: BLUE }] }) };
+    const m = row(cfg, { axes: LOG_AXES }).qa('.dmike-chart-ed-fill-stop')[1];
+    m.focus();
+    key(m, 'Enter');
+    key(m, 'ArrowRight');
+    key(m, 'Enter');
+    assertClose(cfg.plotFill.stops[1].pos, 10 ** 2.04, 1e-6);
+  });
+
+  test('log axis: pointer drag lands at the value under the pointer', () => {
+    const cfg = { plotFill: gradient({ anchor: 'x', stops: [{ pos: 1, color: RED }, { pos: 10000, color: BLUE }] }) };
+    const r = row(cfg, { axes: LOG_AXES });
+    const bar = r.q('.dmike-chart-ed-fill__bar');
+    bar.style.width = '200px';
+    const m = r.qa('.dmike-chart-ed-fill-stop')[0];
+    const box = bar.getBoundingClientRect();
+    const ptr = (type, x) => m.dispatchEvent(new PointerEvent(type, {
+      bubbles: true, cancelable: true, pointerId: 1, isPrimary: true, pointerType: 'mouse',
+      button: type === 'pointermove' ? -1 : 0, clientX: x, clientY: box.top + 2,
+    }));
+    ptr('pointerdown', box.left);
+    for (let i = 1; i <= 4; i++) ptr('pointermove', box.left + (box.width / 8) * i);
+    ptr('pointerup', box.left + box.width / 2);
+    assertClose(cfg.plotFill.stops[0].pos, 100, 1e-3);
+  });
+
+  test('chart: the bar follows a zoom while the editor is open', () => {
+    const chart = mountChart(Plain, { plotFill: gradient({ anchor: 'x', stops: [{ pos: 2, color: RED }, { pos: 8, color: BLUE }] }) });
+    const markers = () => [...chart._editorInner.querySelectorAll('.dmike-chart-ed-fill-stop')];
+    const place = () => markers().map((m) => parseFloat(m.style.left));
+    const [first] = markers();
+    chart._viewState = { xMin: 2, xMax: 6, yMin: 0, yMax: 10 };
+    chart.render();
+    const [lo, hi] = [chart._xDomain.min, chart._xDomain.max];
+    assertEqual(markers()[0], first);
+    assertClose(place()[0], ((2 - lo) / (hi - lo)) * 100, 1e-3);
+    assertClose(place()[1], 100, 1e-3);
+    assertTrue(markers()[1].classList.contains('dmike-chart-ed-fill-stop--after'), 'after');
+    // An arrow key now moves within the new range.
+    first.focus();
+    key(first, 'Enter');
+    key(first, 'ArrowRight');
+    key(first, 'Enter');
+    assertTrue(chart.config.plotFill.stops[0].pos > 2 && chart.config.plotFill.stops[0].pos < 2.2, String(chart.config.plotFill.stops[0].pos));
+    chart._viewState = null;
+    chart.render();
+    assertClose(place()[1], ((8 - chart._xDomain.min) / (chart._xDomain.max - chart._xDomain.min)) * 100, 1e-3);
+  });
+
+  test('chart: switching the axis to log moves the markers to the log scale', () => {
+    const series = [{ name: 'A', x: [1, 100, 10000], y: [1, 2, 3] }];
+    const chart = mountChart(ScatterChart, { series, plotFill: gradient({ anchor: 'x', stops: [{ pos: 1, color: RED }, { pos: 100, color: BLUE }] }) });
+    const scale = chart._editorInner.querySelector('select[data-axis-format="xScale"]');
+    scale.value = 'log10';
+    scale.dispatchEvent(new Event('change'));
+    const { min, max } = chart._xDomain;
+    const m = chart._editorInner.querySelectorAll('.dmike-chart-ed-fill-stop')[1];
+    assertClose(parseFloat(m.style.left), (Math.log10(100 / min) / Math.log10(max / min)) * 100, 1e-3);
+  });
+
+  test('chart: a new anchor on a log axis keeps the drawn gradient', () => {
+    const series = [{ name: 'A', x: [1, 100, 10000], y: [1, 2, 3] }];
+    const stops = [{ pos: 0, color: RED }, { pos: 0.5, color: BLUE }, { pos: 1, color: RED }];
+    const chart = mountChart(ScatterChart, { series, axisFormat: { xScale: 'log10' }, plotFill: gradient({ angle: 0, stops }) });
+    const drawn = () => {
+      const g = chart._svg.querySelector(`#plot-fill-${chart._uid}`);
+      return [Number(g.getAttribute('x1')), Number(g.getAttribute('x2')), ...[...g.querySelectorAll('stop')].map((s) => Number(s.getAttribute('offset')))];
+    };
+    const before = drawn();
+    change(chart._editorInner.querySelector('select[data-key="plotFillAnchor"]'), 'x');
+    assertEqual(chart.config.plotFill.anchor, 'x');
+    drawn().forEach((v, i) => assertClose(v, before[i], 1e-6));
   });
 
   test('chart: an axis without a settable range is not offered as anchor', () => {

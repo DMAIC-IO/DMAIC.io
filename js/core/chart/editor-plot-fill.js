@@ -10,7 +10,9 @@
  * chart only previews, the drop writes once (`onChange`, one undo step). Edits
  * that change the rows (mode, anchor, add, remove) call `onUpdate`, which
  * rebuilds the editor; the caller must call `detach()` before that rebuild so
- * a running move is aborted and writes nothing.
+ * a running move is aborted and writes nothing. A render that changes the
+ * visible range without rebuilding the editor (zoom, pan, scale type) is
+ * followed by `refresh()`: the bar takes over the new range in place.
  */
 import {
   edSelectRow, edColorPair, appendCaption, numberInput, showNumber, readNumber, setInvalid, themeTextColor,
@@ -18,6 +20,7 @@ import {
 import { edCaption } from './editor-help.js';
 import {
   PLOT_FILL_MIN_STOPS, PLOT_FILL_MAX_STOPS, defaultGradient, addStop, removeStop, moveStop, convertAnchor, stopStep,
+  posToUnit, unitToPos,
 } from './plot-fill.js';
 import { plotFillStop } from './interaction/plot-fill-stop.js';
 import { attachGesture } from '../interaction/attach.js';
@@ -37,6 +40,7 @@ const tidy = (v) => Number(v.toPrecision(12));
  * @typedef {object} PlotFillAxes
  * @property {{x: boolean, y: boolean}} numeric axes a gradient may be bound to
  * @property {{x: number[], y: number[]}} range visible range per axis
+ * @property {{x: boolean, y: boolean}} [log] axes with a log10 scale: the bar shows that scale
  * @property {{x: number, y: number}} tickStep distance of two ticks per axis
  */
 
@@ -49,7 +53,7 @@ const tidy = (v) => Number(v.toPrecision(12));
  *   `pick` = openColorPicker; `onChange` re-renders and persists; `onUpdate` also rebuilds
  *   the editor; `preview` re-renders without persisting; `gestureT` translates the move
  *   announcements (`common.gesture.*`)
- * @returns {{ el: HTMLElement, detach: function(): void }}
+ * @returns {{ el: HTMLElement, detach: function(): void, refresh: function(): void }}
  */
 export function edPlotFillRow(cfg, opts) {
   const { t, pick, onChange, onUpdate } = opts;
@@ -93,11 +97,11 @@ export function edPlotFillRow(cfg, opts) {
     modeRow.appendChild(swatch);
   }
   if (mode !== 'gradient' || !Array.isArray(fill.stops) || fill.stops.length === 0) {
-    return { el, detach() {} };
+    return { el, detach() {}, refresh() {} };
   }
   const block = gradientBlock(cfg, fill, opts);
   el.appendChild(block.el);
-  return { el, detach: block.detach };
+  return { el, detach: block.detach, refresh: block.refresh };
 }
 
 /**
@@ -122,14 +126,16 @@ function barRange(anchor, axes) {
  * @param {object} cfg
  * @param {object} fill - the stored gradient
  * @param {object} opts - see edPlotFillRow
- * @returns {{ el: HTMLElement, detach: function(): void }}
+ * @returns {{ el: HTMLElement, detach: function(): void, refresh: function(): void }}
  */
 function gradientBlock(cfg, fill, opts) {
   const { t, pick, onChange, onUpdate, preview, axes, lang = 'en' } = opts;
   const anchor = fill.anchor === 'x' || fill.anchor === 'y' ? fill.anchor : 'area';
   const area = anchor === 'area';
-  const [lo, hi] = barRange(anchor, axes);
-  const frac = (pos) => (pos - lo) / (hi - lo);
+  // Range and scale the bar shows; `refresh` follows the chart.
+  const view = () => ({ range: barRange(anchor, axes), log: !area && axes.log?.[anchor] === true });
+  let { range, log } = view();
+  const frac = (pos) => posToUnit(pos, range, log);
   const shown = (pos) => (area ? tidy(pos * 100) : pos);
   const label = (pos) => {
     const n = formatNumber(shown(pos), lang, { profile: 'input' });
@@ -176,7 +182,7 @@ function gradientBlock(cfg, fill, opts) {
   };
   const addBtn = button('addStop', 'action.add', t('plotFillAddStop'), () => {
     const before = stopsNow();
-    const next = addStop(before);
+    const next = addStop(before, log);
     if (next === before) return;
     selection.set(cfg, next.findIndex((s) => !before.includes(s)));
     refocus.set(cfg, selection.get(cfg));
@@ -206,7 +212,7 @@ function gradientBlock(cfg, fill, opts) {
     }
   }
   const anchorRow = edSelectRow(edCaption(t('plotFillAnchor'), '', 'plotFillAnchor'), anchors, anchor, (v) => {
-    cfg.plotFill = convertAnchor(cfg.plotFill, v, axes.range);
+    cfg.plotFill = convertAnchor(cfg.plotFill, v, axes.range, axes.log);
     onUpdate();
   });
   const anchorSelect = anchorRow.querySelector('select');
@@ -294,9 +300,11 @@ function gradientBlock(cfg, fill, opts) {
 
   /** Draw track and markers for `list` (markers[i] ↔ list[i]). */
   function paint(list) {
-    const sorted = [...list].sort((a, b) => a.pos - b.pos);
-    track.style.background = `linear-gradient(to right, ${sorted
-      .map((s) => `${s.color} ${tidy(frac(s.pos) * 100)}%`).join(', ')})`;
+    // A stop ≤ 0 on a log axis has no place there; a gradient needs two stops.
+    const sorted = [...list].sort((a, b) => a.pos - b.pos).filter((s) => Number.isFinite(frac(s.pos)));
+    if (sorted.length === 1) sorted.push(sorted[0]);
+    track.style.background = sorted.length ? `linear-gradient(to right, ${sorted
+      .map((s) => `${s.color} ${tidy(frac(s.pos) * 100)}%`).join(', ')})` : '';
     list.forEach((s, i) => {
       const m = markers[i];
       const f = frac(s.pos);
@@ -362,15 +370,18 @@ function gradientBlock(cfg, fill, opts) {
   // Gesture: preview without writing, the drop is the one write.
   const host = {
     get fill() { return cfg.plotFill; },
-    barToPos(x) {
-      const r = bar.getBoundingClientRect();
-      return lo + ((x - r.left) / (r.width || 1)) * (hi - lo);
+    dragPos(pos, fromX, toX) {
+      const by = (toX - fromX) / (bar.getBoundingClientRect().width || 1);
+      return unitToPos(Math.max(frac(pos), log ? 0 : -Infinity) + by, range, log);
     },
-    step: (() => {
+    stepPos(pos, dir) {
+      // On a log scale 1 % of the bar: a fixed distance would be a leap at
+      // the low end and invisible at the high end.
+      if (log) return tidy(unitToPos(Math.max(frac(pos), 0) + dir / 100, range, true));
       const s = stopStep({ anchor }, axes.tickStep ?? {});
-      return Number.isFinite(s) && s > 0 ? s : (hi - lo) / 100;
-    })(),
-    range: [lo, hi],
+      return tidy(pos + dir * (Number.isFinite(s) && s > 0 ? s : (range[1] - range[0]) / 100));
+    },
+    get range() { return range; },
     label,
     setPreview(pos) {
       if (!pos) {
@@ -399,5 +410,13 @@ function gradientBlock(cfg, fill, opts) {
     errorText: (err) => (err instanceof Error ? err.message : String(err)),
   };
   const detach = attachGesture(bar, plotFillStop, host, env);
-  return { el, detach };
+  /** Take over the range and scale of the last render; not during a preview, whose drop renders again. */
+  const refresh = () => {
+    if (stored !== null) return;
+    const next = view();
+    if (next.log === log && next.range[0] === range[0] && next.range[1] === range[1]) return;
+    ({ range, log } = next);
+    paint(stopsNow());
+  };
+  return { el, detach, refresh };
 }

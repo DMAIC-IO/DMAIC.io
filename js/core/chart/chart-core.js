@@ -64,6 +64,9 @@ const MIN_TICK_SPACING_PX = 20;
 /** Automatic ticks refine their step until at least this many fit (spacing permitting). */
 const MIN_AUTO_TICKS = 4;
 
+/** Rounding to a nice step may leave at most this many times the targeted ticks. */
+const MAX_TICK_DENSITY = 1.5;
+
 /**
  * Next smaller nice step: 1 → 0.5, 5 → 2, 2 → 1 (each × 10ⁿ).
  * @param {number} step
@@ -73,6 +76,18 @@ function smallerNiceStep(step) {
   const exp = Math.floor(Math.log10(step));
   const frac = Math.round(step / Math.pow(10, exp));
   const next = frac >= 5 ? 2 : frac >= 2 ? 1 : 0.5;
+  return clean(next * Math.pow(10, exp));
+}
+
+/**
+ * Next larger nice step: 1 → 2, 2 → 5, 5 → 10 (each × 10ⁿ).
+ * @param {number} step
+ * @returns {number}
+ */
+function largerNiceStep(step) {
+  const exp = Math.floor(Math.log10(step));
+  const frac = Math.round(step / Math.pow(10, exp));
+  const next = frac >= 5 ? 10 : frac >= 2 ? 5 : 2;
   return clean(next * Math.pow(10, exp));
 }
 
@@ -157,8 +172,10 @@ function stepCount(lo, hi, step) {
 
 /**
  * Ticks of a linear axis for its visible range. Automatic: a nice step
- * (1, 2, 5 × 10ⁿ) for about one tick per `spacingPx`, refined while fewer
- * than 4 ticks fit and the spacing stays at least 20 px. A user `step` (> 0)
+ * (1, 2, 5 × 10ⁿ) for about one tick per `spacingPx`: one step coarser when
+ * rounding the step and extending the ends left the ticks more than 1.5 times
+ * as dense (and 4 ticks remain), refined while fewer than 4 ticks fit and the
+ * spacing stays at least 20 px. A user `step` (> 0)
  * puts the ticks on its multiples, unless that gives more than
  * `MAX_STEP_TICKS` ticks (`stepIgnored: 'tooSmall'`) or fewer than 2 inside
  * the visible range (`'tooLarge'`) — then the automatic ticks apply.
@@ -194,6 +211,14 @@ export function linearTicks(lo, hi, { lengthPx, spacingPx, pinLo = false, pinHi 
   const target = Math.max(1, len / spacingPx);
   let auto = niceNum((hi - lo) / target, true);
   let r = ticksForStep(lo, hi, auto, pinLo, pinHi);
+  if ((auto / (r.max - r.min)) * len < spacingPx / MAX_TICK_DENSITY) {
+    const coarser = largerNiceStep(auto);
+    const next = ticksForStep(lo, hi, coarser, pinLo, pinHi);
+    if (next.ticks.length >= MIN_AUTO_TICKS) {
+      auto = coarser;
+      r = next;
+    }
+  }
   for (let round = 0; round < MAX_REFINE_ROUNDS && r.ticks.length < MIN_AUTO_TICKS; round++) {
     const finer = smallerNiceStep(auto);
     if (!(finer > 0) || !Number.isFinite(finer)) break;

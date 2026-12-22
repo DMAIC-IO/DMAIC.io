@@ -804,7 +804,8 @@ export function edAxisLabelSection(config, onUpdate, t, onEdit, auto = {}, opts 
  * @param {{
  *   fontSize?: boolean, openColorPicker?: function, lang?: string,
  *   range?: { axes: { x: boolean, y: boolean }, onChange: function,
- *     stepAxes?: { x: boolean, y: boolean }, stepIgnored?: function(): { x: false|string, y: false|string } },
+ *     stepAxes?: function(): { x: boolean, y: boolean }, stepIgnored?: function(): { x: false|string, y: false|string },
+ *     bindSync?: function(function(): void): void },
  *   format?: { caps: Object, onChange: function }
  * }} [opts] `lang` is the app language of the number fields; `range.axes` are the axes with a numeric range, `range.onChange`
  *   runs after `config.axisRange` changed; `format.caps` as described at
@@ -1019,8 +1020,10 @@ function edFrameRow(config, onChange, pick, t) {
  * `config.axisRange` with a new object (`null` once all fields are empty).
  * Invalid text is marked and keeps the stored limit. An axis with min >= max marks both its inputs invalid; ChartBase ignores
  * that axis until it is fixed.
- * Axes in `stepOpts.stepAxes` get a "step" row below (`xStep`/`yStep`, > 0,
- * empty = automatic); a value ≤ 0 is marked and not stored, a step the chart
+ * Axes in `stepOpts.stepAxes()` get a "step" row below (`xStep`/`yStep`, > 0,
+ * empty = automatic). `stepOpts.bindSync` receives a function to call after
+ * each render: it adds or removes that row when the axis changed its scale and
+ * updates the hint. A value ≤ 0 is marked and not stored, a step the chart
  * ignored in its last render (`stepOpts.stepIgnored()`: 'tooSmall' or
  * 'tooLarge') shows the matching hint.
  *
@@ -1029,7 +1032,8 @@ function edFrameRow(config, onChange, pick, t) {
  * @param {function} t
  * @param {{ x: boolean, y: boolean }} axes - Axes that get inputs
  * @param {string} lang - app language
- * @param {{ stepAxes?: { x: boolean, y: boolean }, stepIgnored?: function(): { x: false|string, y: false|string } }} [stepOpts]
+ * @param {{ stepAxes?: function(): { x: boolean, y: boolean }, stepIgnored?: function(): { x: false|string, y: false|string },
+ *   bindSync?: function(function(): void): void }} [stepOpts]
  * @returns {function('x'|'y'): HTMLElement[]} the rows of an axis, empty when it allows no range
  */
 function axisRangeRows(config, onChange, t, axes, lang, stepOpts = {}) {
@@ -1122,14 +1126,28 @@ function axisRangeRows(config, onChange, t, axes, lang, stepOpts = {}) {
     return r;
   };
 
+  /** Per axis the min/max row and, once offered, the step row below it. */
+  const built = {};
+  stepOpts.bindSync?.(() => {
+    const offered = stepOpts.stepAxes?.() || {};
+    for (const a of ['x', 'y']) {
+      const rows = built[a];
+      if (!rows) continue;
+      if (!offered[a]) rows.step?.remove();
+      else if (!rows.step?.isConnected) rows.pair.after(rows.step ??= stepRow(a));
+    }
+    markStep();
+  });
+
   return (a) => {
     if (!axes?.[a]) return [];
     const pair = edPairRow(row(`${a}Min`), row(`${a}Max`));
     markInvalid();
-    if (!stepOpts.stepAxes?.[a]) return [pair];
-    const step = stepRow(a);
+    built[a] = { pair, step: null };
+    if (!stepOpts.stepAxes?.()[a]) return [pair];
+    built[a].step = stepRow(a);
     markStep();
-    return [pair, step];
+    return [pair, built[a].step];
   };
 }
 
