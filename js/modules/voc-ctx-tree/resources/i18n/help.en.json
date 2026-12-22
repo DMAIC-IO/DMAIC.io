@@ -45,7 +45,7 @@
             "Derive drivers per need — what in the process determines the experience?",
             "Formulate one or more CTx requirements per driver — with measure, target, and tolerance.",
             "Validate with customers or stakeholders — do the CTx really capture what was meant?",
-            "Prioritize — not every requirement matters equally. Kano model or weighting helps."
+            "Prioritize — not every requirement matters equally. If the team decides, use the pairwise comparison; you can start it right from the tree. If customers were asked, use the {{term:kano|Kano model}}. Both can be combined: rank and Kano category appear at the node."
           ]
         }
       ]
@@ -76,7 +76,7 @@
         {
           "type": "definition",
           "term": "All needs weighted equally",
-          "content": "Some requirements are basic (must be met), others are delighters (positively surprise). Without prioritization, effort spreads onto the unimportant."
+          "content": "Some requirements are basic (must be met), others are delighters (positively surprise). Without prioritization, effort spreads onto the unimportant. The rank does not replace this distinction: a basic feature stays mandatory even if it comes last in the pairwise comparison."
         },
         {
           "type": "definition",

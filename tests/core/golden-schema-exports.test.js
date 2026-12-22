@@ -112,6 +112,23 @@ const VERSION_ONLY_BUMPS = {
 };
 
 /**
+ * Schema bumps that change the stored form, written down independently of the
+ * migration: the state an older golden must come out as. Needed as long as
+ * the newest golden (written at a release) predates the bump, and valid after.
+ * Per module: the saved versions concerned and the expected state.
+ */
+const CONTENT_BUMPS = {
+  'pairwise-comparison': {
+    from: ['1.0'],
+    expected: (/** @type {any} */ saved) => ({
+      ...saved,
+      criteria: saved.criteria.map((/** @type {string} */ text) => ({ text, nodeId: null, path: '' })),
+      source: { instanceId: null, level: 'need' },
+    }),
+  },
+};
+
+/**
  * Order of two schema versions (`major.minor`, numerically per part).
  * @param {string} a @param {string} b @returns {number}
  */
@@ -194,6 +211,12 @@ suite('Golden exports v2 (_schema form) — import and restore', () => {
         if (VERSION_ONLY_BUMPS[moduleId]?.includes(saved._schema.version)) {
           const expected = { ...saved, _schema: { ...saved._schema, version: Model.schema.version } };
           assertDeepEqual(json, expected, `${file}: ${moduleId} ${saved._schema.version}→${Model.schema.version} keeps the state`);
+          continue;
+        }
+        const bump = CONTENT_BUMPS[moduleId];
+        if (bump?.from.includes(saved._schema.version)) {
+          const expected = { ...bump.expected(saved), _schema: { ...saved._schema, version: Model.schema.version } };
+          assertDeepEqual(json, expected, `${file}: ${moduleId} ${saved._schema.version}→${Model.schema.version} in the new form`);
           continue;
         }
         // The newest golden may itself predate a version-only bump.

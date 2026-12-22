@@ -433,9 +433,9 @@
 }
 
 /* Vertical column headers (criterion names + Σ).
-   height acts as min-height on table cells — long labels grow the header row
-   instead of being clipped. The span has no fixed height so it uses its
-   intrinsic (rotated) size. */
+   height acts as min-height on table cells — labels grow the header row up to
+   the span's max-height; longer ones (node texts have no length limit) end in
+   an ellipsis, the title holds the full text. */
 .pairwise__matrix-col-header {
   white-space: nowrap;
   height: 140px;
@@ -449,6 +449,9 @@
   text-orientation: mixed;
   transform: rotate(180deg);
   display: inline-block;
+  max-height: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-family: var(--font-family);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
@@ -478,6 +481,13 @@
   text-transform: none !important;
   letter-spacing: normal !important;
   padding: var(--spacing-sm) var(--spacing-m) !important;
+}
+
+.pairwise__matrix-row-name {
+  display: block;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Body cells — compact, fixed-width matrix data */

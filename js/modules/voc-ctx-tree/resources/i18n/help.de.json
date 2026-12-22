@@ -45,7 +45,7 @@
             "Pro Bedürfnis Treiber ableiten — was im Prozess bestimmt das Erleben?",
             "Pro Treiber eine oder mehrere CTx-Anforderungen formulieren — mit Messgröße, Sollwert und Toleranz.",
             "Mit Kunden bzw. Stakeholdern gegenprüfen — sind die CTx wirklich das, was gemeint war?",
-            "Priorisieren — nicht alle Anforderungen sind gleich wichtig. {{term:kano|Kano-Modell}} oder Gewichtung helfen."
+            "Priorisieren — nicht alle Anforderungen sind gleich wichtig. Entscheidet das Team selbst, nehmen Sie den Paarvergleich; er lässt sich direkt aus dem Baum anlegen. Wurden Kunden befragt, nehmen Sie das {{term:kano|Kano-Modell}}. Beides lässt sich verbinden: Rang und Kano-Kategorie erscheinen am Knoten."
           ]
         }
       ]
@@ -76,7 +76,7 @@
         {
           "type": "definition",
           "term": "Alle Bedürfnisse gleich gewichtet",
-          "content": "Manche Anforderungen sind Basis (müssen erfüllt sein), andere Begeisterer (überraschen positiv). Ohne Priorisierung wird Aufwand auf Unwichtiges verteilt."
+          "content": "Manche Anforderungen sind Basis (müssen erfüllt sein), andere Begeisterer (überraschen positiv). Ohne Priorisierung wird Aufwand auf Unwichtiges verteilt. Der Rang ersetzt diese Einteilung nicht: Ein Basismerkmal bleibt Pflicht, auch wenn es im Paarvergleich auf dem letzten Platz steht."
         },
         {
           "type": "definition",

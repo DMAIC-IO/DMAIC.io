@@ -2,7 +2,7 @@
   "$schema": "../../../../../schemas/module-ui.schema.json",
   "name": "Paarweiser Vergleich",
   "description": "Priorisierung von Kriterien durch systematischen paarweisen Vergleich. Jedes Kriterium wird gegen jedes andere bewertet.",
-  "whenToUse": "Wenn aus einer Handvoll gleichrangiger Kriterien eine begründete Rangfolge werden soll und ein direktes Punktevergeben zu willkürlich wäre — jedes Kriterium wird einmal gegen jedes andere gestellt, drei bis fünfzehn Kriterien; nicht, wenn die Kriterien gegen MEHRERE Ergebnisgrößen gewichtet werden sollen, dafür ist die C&E-Matrix da.",
+  "whenToUse": "Wenn aus einer Handvoll gleichrangiger Kriterien eine begründete Rangfolge werden soll und ein direktes Punktevergeben zu willkürlich wäre — jedes Kriterium wird einmal gegen jedes andere gestellt, drei bis fünfzehn Kriterien; auch in Define, wenn das Team Kundenanforderungen aus dem VoC-CTx-Baum selbst ordnen soll; nicht, wenn Kunden dazu befragt wurden, dafür ist die Kano-Analyse da, und nicht, wenn die Kriterien gegen MEHRERE Ergebnisgrößen gewichtet werden sollen, dafür ist die C&E-Matrix da.",
   "tabInput": "Kriterien",
   "tabCompare": "Vergleich",
   "tabResults": "Ergebnis",

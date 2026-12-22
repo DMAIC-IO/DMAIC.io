@@ -41,6 +41,7 @@
           "type": "list",
           "items": [
             "Liste der zu priorisierenden Objekte aufstellen — eindeutig und klar formuliert.",
+            "Kundenanforderungen nicht abtippen: Im Reiter Kriterien lassen sich Bedürfnisse, Treiber oder Anforderungen aus dem {{term:ctx-baum|VoC → CTx-Baum}} übernehmen. Ihr Rang erscheint danach im Baum.",
             "Bewertungskriterium festlegen: „wichtiger für …“, „dringender als …“, „mehr Wirkung als …“.",
             "Im Team alle Paare durchgehen — jede Entscheidung kurz begründen.",
             "Punktsummen pro Objekt berechnen.",
@@ -76,6 +77,11 @@
           "type": "definition",
           "term": "Einzelentscheidung statt Team",
           "content": "Eine paarweise Bewertung von einer Person reproduziert deren Vorlieben. Im Team werden andere Perspektiven sichtbar — und das Ergebnis ist tragfähiger."
+        },
+        {
+          "type": "definition",
+          "term": "Rang mit Pflicht verwechselt",
+          "content": "Bei Kundenanforderungen sagt der Rang, was dem Team wichtiger ist, nicht, was entfallen darf. Ein Basismerkmal nach dem {{term:kano|Kano-Modell}} bleibt Pflicht, auch auf dem letzten Platz. Wurden Kunden befragt, ergänzt die Kano-Analyse den Paarvergleich."
         },
         {
           "type": "definition",

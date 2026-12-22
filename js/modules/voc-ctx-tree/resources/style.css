@@ -248,7 +248,7 @@
 
 .vct__priority {
   display: inline-block;
-  margin-left: var(--spacing-xs);
+  margin: 0 var(--spacing-xs) var(--spacing-xs) 0;
   padding: 0 var(--spacing-s);
   border: 1px solid var(--color-border-primary);
   border-radius: 3px;

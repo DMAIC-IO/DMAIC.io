@@ -41,6 +41,7 @@
           "type": "list",
           "items": [
             "List the items to prioritize — uniquely and clearly phrased.",
+            "Do not retype customer requirements: on the Criteria tab you can take over needs, drivers or requirements from the {{term:ctx-baum|VoC → CTx tree}}. Their rank then appears in the tree.",
             "Define the comparison criterion: \"more important for …\", \"more urgent than …\", \"higher impact than …\".",
             "Walk through all pairs as a team — briefly justify each decision.",
             "Calculate the score totals per item.",
@@ -76,6 +77,11 @@
           "type": "definition",
           "term": "Individual instead of team",
           "content": "A pairwise scoring done by one person reproduces their preferences. In a team, other perspectives surface — and the result is more robust."
+        },
+        {
+          "type": "definition",
+          "term": "Mistaking rank for obligation",
+          "content": "For customer requirements the rank says what matters more to the team, not what may be dropped. A basic feature in the {{term:kano|Kano model}} stays mandatory, even in last place. If customers were asked, the Kano analysis complements the pairwise comparison."
         },
         {
           "type": "definition",

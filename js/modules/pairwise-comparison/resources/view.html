@@ -52,7 +52,7 @@
               <span class="chip pairwise__chip">
                 <span class="chip__count pairwise__chip-num" x-text="chipNum(i)"></span>
                 <span class="pairwise__chip-text">
-                  <span class="pairwise__chip-label" x-text="c.text"></span>
+                  <span class="pairwise__chip-label" :title="c.text" x-text="c.text"></span>
                   <template x-if="c.path"><span class="pairwise__path" x-text="c.path"></span></template>
                 </span>
                 <template x-if="isGone(c.nodeId)"><span class="pairwise__gone" x-text="t('nodeGone')"></span></template>
@@ -137,7 +137,7 @@
                           :class="medalClass(r.rank)" :style="rankDelay(pos)">
                         <span class="pairwise__rank-pos" x-text="rankText(r.rank)"></span>
                         <span class="pairwise__rank-label">
-                          <span class="pairwise__rank-name" x-text="r.name"></span>
+                          <span class="pairwise__rank-name" :title="r.name" x-text="r.name"></span>
                           <template x-if="pathOf(r.idx)"><span class="pairwise__path" x-text="pathOf(r.idx)"></span></template>
                         </span>
                         <template x-if="isGone(r.nodeId)"><span class="pairwise__gone" x-text="t('nodeGone')"></span></template>
@@ -158,7 +158,7 @@
                           <th class="pairwise__matrix-corner"></th>
                           <template x-for="(c, j) in model.criteria" :key="j">
                             <th class="pairwise__matrix-col-header">
-                              <span class="pairwise__matrix-col-header-content" x-text="c.text"></span>
+                              <span class="pairwise__matrix-col-header-content" :title="c.text" x-text="c.text"></span>
                             </th>
                           </template>
                           <th class="pairwise__matrix-col-header pairwise__matrix-col-header--sum">
@@ -169,7 +169,7 @@
                       <tbody>
                         <template x-for="(row, i) in model.criteria" :key="i">
                           <tr>
-                            <th class="pairwise__matrix-row-label" x-text="row.text"></th>
+                            <th class="pairwise__matrix-row-label"><span class="pairwise__matrix-row-name" :title="row.text" x-text="row.text"></span></th>
                             <template x-for="(colName, j) in model.criteria" :key="j">
                               <td class="pairwise__matrix-cell"
                                   :class="matrixCellClass(i, j)"
