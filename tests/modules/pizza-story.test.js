@@ -73,14 +73,14 @@ suite('pizza story: data', () => {
 suite('pizza story: analyses', () => {
   for (const [id, ws, ppk] of /** @type {[string, string, number][]} */ ([['capability-pizza-ausgangslage', 'base', 0.21], ['capability-pizza-pilot', 'pilot', 0.77]])) {
     test(`${id}: Ppk ≈ ${ppk}`, async () => {
-      const { sourceWorksheetFile, ...data } = capabilityExample(await project('process-capability', id), {});
+      const { sourceWorksheetFile: _file, ...data } = capabilityExample(await project('process-capability', id), {});
       const m = strict(Capability, linked(data, ws));
       const { analysis } = evaluateDerived(m, src, ['analysis'], T);
       assertClose(analysis.result.PPK, ppk, 0.005);
     });
   }
   test('hypothesis-pizza-pilot: the difference is significant', async () => {
-    const { sourceWorksheetFile, ...data } = await project('hypothesis-test', 'hypothesis-pizza-pilot');
+    const { sourceWorksheetFile: _file, ...data } = await project('hypothesis-test', 'hypothesis-pizza-pilot');
     const m = strict(HypothesisTest, linked(data, 'pilot'));
     assertEqual(m.colRef1.columnId, 'c-vorher');
     assertEqual(m.colRef2.columnId, 'c-nachher');
