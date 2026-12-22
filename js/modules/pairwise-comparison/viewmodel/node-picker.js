@@ -131,6 +131,7 @@ export const nodePicker = (ctx) => {
         .map((/** @type {any} */ c) => ({ nodeId: c.nodeId, text: c.text, path: c.path, gone: true }));
       return [...gone, ...rows];
     },
+    get isLevelEmpty() { return this.pickRows.length === 0; },
     /** The rows under their path, in order. @returns {PickGroup[]} */
     get pickGroups() {
       /** @type {PickGroup[]} */

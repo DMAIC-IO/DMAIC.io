@@ -276,6 +276,14 @@ suite('pairwise-comparison Model — linkCriteria', () => {
     m.startComparison({});
     assertEqual(confirmOf(m, 'linkCriteria', other), null);
   });
+  test('Rückfrage ohne Lauf, wenn eine leere Auswahl verknüpfte Kriterien entfernt', () => {
+    const args = (nodes) => ({ instanceId: 't1', level: 'driver', nodes });
+    const m = withCriteria(['Getippt']);
+    assertEqual(confirmOf(m, 'linkCriteria', args([])), null);
+    link(m, [N('n1', 'A'), N('n2', 'B')]);
+    assertDeepEqual(confirmOf(m, 'linkCriteria', args([])), { key: 'confirm.unlinkCriteria', params: { n: 2 } });
+    assertEqual(confirmOf(m, 'linkCriteria', args([N('n1', 'A')])), null);
+  });
   test('getippte Kriterien bleiben und stehen vorn', () => {
     const m = withCriteria(['Getippt']);
     link(m, [N('n1', 'A')]);

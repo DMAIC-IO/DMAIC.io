@@ -41,12 +41,14 @@
   "refreshNames": "Aktualisieren",
   "treeNone": "Kein VoC-CTx-Baum im Projekt",
   "treeEmpty": "Der Baum enthält noch keine Bedürfnisse",
+  "levelEmpty": "Der Baum enthält auf dieser Ebene noch keine Einträge",
   "treeGone": "Der verknüpfte Baum ist nicht mehr vorhanden",
   "invariants": {
     "reachablePhase": "Der angezeigte Reiter muss zum Lauf passen: Vergleich nur bei laufendem, Ergebnis nur bei abgeschlossenem Vergleich.",
     "uniqueNodeIds": "Jeder Knoten des VoC-CTx-Baums darf nur einmal unter den Kriterien stehen."
   },
   "confirm": {
-    "linkCriteria": "Die Auswahl hat sich geändert. Der laufende Vergleich beginnt neu, bisherige Entscheidungen gehen verloren."
+    "linkCriteria": "Die Auswahl hat sich geändert. Der laufende Vergleich beginnt neu, bisherige Entscheidungen gehen verloren.",
+    "unlinkCriteria": "Es ist kein Knoten ausgewählt. Die aus dem Baum übernommenen Kriterien ({n}) werden entfernt."
   }
 }

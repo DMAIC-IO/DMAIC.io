@@ -158,7 +158,8 @@
                           <th class="pairwise__matrix-corner"></th>
                           <template x-for="(c, j) in model.criteria" :key="j">
                             <th class="pairwise__matrix-col-header">
-                              <span class="pairwise__matrix-col-header-content" :title="c.text" x-text="c.text"></span>
+                              <span class="pairwise__matrix-col-header-content" :title="matrixTitle(j)" x-text="c.text"></span>
+                              <template x-if="matrixHints[j]"><span class="pairwise__matrix-col-hint pairwise__matrix-hint-path" x-text="matrixHints[j]"></span></template>
                             </th>
                           </template>
                           <th class="pairwise__matrix-col-header pairwise__matrix-col-header--sum">
@@ -169,7 +170,9 @@
                       <tbody>
                         <template x-for="(row, i) in model.criteria" :key="i">
                           <tr>
-                            <th class="pairwise__matrix-row-label"><span class="pairwise__matrix-row-name" :title="row.text" x-text="row.text"></span></th>
+                            <th class="pairwise__matrix-row-label"><span class="pairwise__matrix-row-name" :title="matrixTitle(i)" x-text="row.text"></span>
+                              <template x-if="matrixHints[i]"><span class="pairwise__matrix-row-name pairwise__matrix-hint-path" x-text="matrixHints[i]"></span></template>
+                            </th>
                             <template x-for="(colName, j) in model.criteria" :key="j">
                               <td class="pairwise__matrix-cell"
                                   :class="matrixCellClass(i, j)"
@@ -226,6 +229,9 @@
             </template>
           </div>
           <div class="pairwise__pick-list" data-help-key="modules.pairwise-comparison.actions.linkCriteria.params.nodes">
+            <template x-if="isLevelEmpty">
+              <p class="pairwise__pick-empty" data-ref="pickEmpty" x-text="t('levelEmpty')"></p>
+            </template>
             <template x-for="g in pickGroups" :key="g.key">
               <div class="pairwise__pick-group">
                 <div class="pairwise__pick-path" x-text="g.path"></div>

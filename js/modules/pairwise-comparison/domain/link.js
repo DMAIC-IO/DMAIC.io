@@ -18,7 +18,8 @@ const SEP = ' › ';
 
 /**
  * The nodes of one level in tree order, each with the texts of its ancestors
- * as path. Nodes without text are left out.
+ * as path. Nodes without text are left out; outer spaces (imported trees may
+ * hold them) are dropped, as `linkCriteria` does, so a linked criterion equals its node.
  * @param {ReadonlyArray<any>} vocs read form of the tree
  * @param {Level} level
  * @returns {TreeNode[]}
@@ -28,7 +29,8 @@ export function candidates(vocs, level) {
   const out = [];
   /** @param {any} node @param {string[]} above */
   const add = (node, above) => {
-    if (node.text.trim() !== '') out.push({ nodeId: node.id, text: node.text, path: above.join(SEP) });
+    const text = node.text.trim();
+    if (text !== '') out.push({ nodeId: node.id, text, path: above.map((a) => a.trim()).join(SEP) });
   };
   for (const voc of vocs) {
     for (const need of voc.needs) {
@@ -61,6 +63,23 @@ export function linkStatus(criteria, vocs, level) {
     else if (node.text !== c.text || node.path !== c.path) renamed.push(node);
   }
   return { renamed, goneIds };
+}
+
+/**
+ * What tells criteria of the same name apart: the nearest ancestor that differs
+ * within the group, else the whole path; '' for a name used once and for
+ * typed criteria.
+ * @param {ReadonlyArray<Criterion>} criteria
+ * @returns {string[]} one hint per criterion
+ */
+export function nameHints(criteria) {
+  return criteria.map((c) => {
+    const group = criteria.filter((o) => o.text === c.text).map((o) => o.path.split(SEP).reverse());
+    if (group.length === 1) return '';
+    const own = c.path.split(SEP).reverse();
+    const at = own.findIndex((_, i) => new Set(group.map((g) => g[i])).size === group.length);
+    return at === -1 ? c.path : own[at];
+  });
 }
 
 /**

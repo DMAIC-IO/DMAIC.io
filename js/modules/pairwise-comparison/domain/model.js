@@ -159,7 +159,12 @@ export class State extends defineModel({
       returns: number({ integer: true }),
       /** @type {import('./model.types.js').LinkCriteriaConfirm} */
       confirm({ nodes }) {
-        return this.currentPair > 0 && !sameNodes(this.criteria, nodes) ? { key: 'confirm.linkCriteria' } : null;
+        if (sameNodes(this.criteria, nodes)) return null;
+        if (this.currentPair > 0) return { key: 'confirm.linkCriteria' };
+        // An empty selection only removes: worth a question even without decisions.
+        return nodes.length === 0
+          ? { key: 'confirm.unlinkCriteria', params: { n: this.criteria.filter((c) => c.nodeId !== null).length } }
+          : null;
       },
       run({ instanceId, level, nodes }) {
         requireForm('nodes', nodes, distinctNodes(nodes), 'a list with distinct nodes');

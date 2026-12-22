@@ -18,6 +18,7 @@ import { State } from '../domain/model.js';
 import {
   MAX_CRITERIA, MIN_CRITERIA, PHASES, scores, ranked, phaseReachable,
 } from '../domain/run.js';
+import { nameHints } from '../domain/link.js';
 import { toRows, toTree } from '../io/export.js';
 import { UiState } from './state.js';
 import { nodePicker } from './node-picker.js';
@@ -115,6 +116,13 @@ return {
   rankText(rank) { return rank === null ? '—' : String(rank); },
   /** @param {number} i @returns {string} Herkunft im Baum, bei getippten leer */
   pathOf(i) { return this.model.criteria[i]?.path ?? ''; },
+  /** Per criterion what tells it from others of the same name. @returns {string[]} */
+  get matrixHints() { return nameHints(this.model.criteria); },
+  /** @param {number} i @returns {string} full name for the tooltip, with the path in its own line */
+  matrixTitle(i) {
+    const c = this.model.criteria[i];
+    return c?.path ? `${c.text}\n${c.path}` : (c?.text ?? '');
+  },
   /** @param {number} pos @returns {string} */
   rankDelay(pos) { return `animation-delay:${pos * 0.05}s`; },
   /** @param {number} score @returns {string} */

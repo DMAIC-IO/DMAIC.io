@@ -5,7 +5,7 @@
  * descriptor allows.
  */
 import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
-import { candidates, linkStatus, sameNodes } from '../../../js/modules/pairwise-comparison/domain/link.js';
+import { candidates, linkStatus, nameHints, sameNodes } from '../../../js/modules/pairwise-comparison/domain/link.js';
 import descriptor from '../../../js/modules/pairwise-comparison/module.js';
 import { CYCLES } from '../../../js/core/cycles/cycles.js';
 
@@ -28,6 +28,13 @@ suite('pairwise-comparison link — candidates', () => {
     assertDeepEqual(candidates(VOCS, 'driver'), [crit('d1', 'Lead time', 'Too slow › Fast')]);
     assertDeepEqual(candidates(VOCS, 'req'), [crit('r1', '30 min', 'Too slow › Fast › Lead time')]);
   });
+  test('outer spaces of imported texts are dropped, in the name and in the path', () => {
+    const vocs = [{ id: 'v', text: ' Slow ', needs: [{ id: 'n', text: ' Fast  ', drivers: [
+      { id: 'd', text: '\tTime ', requirements: [] },
+    ] }] }];
+    assertDeepEqual(candidates(vocs, 'need'), [crit('n', 'Fast', 'Slow')]);
+    assertDeepEqual(candidates(vocs, 'driver'), [crit('d', 'Time', 'Slow › Fast')]);
+  });
   test('no tree, no candidates', () => {
     assertDeepEqual(candidates([], 'need'), []);
   });
@@ -45,6 +52,23 @@ suite('pairwise-comparison link — linkStatus', () => {
   test('a missing node and an emptied node are gone', () => {
     const c = [crit('nX', 'Lost', 'V'), crit('n2', 'Emptied', 'Too slow')];
     assertDeepEqual(linkStatus(c, VOCS, 'need'), { renamed: [], goneIds: ['nX', 'n2'] });
+  });
+});
+
+suite('pairwise-comparison link — nameHints', () => {
+  test('distinct names need no hint', () => {
+    assertDeepEqual(nameHints([crit('n1', 'Fast', 'A'), crit('n2', 'Hot', 'B')]), ['', '']);
+  });
+  test('same names get the nearest ancestor that tells them apart', () => {
+    assertDeepEqual(nameHints([crit('n1', 'Fast', 'A'), crit('n2', 'Hot', 'A'), crit('n3', 'Fast', 'B')]), ['A', '', 'B']);
+    assertDeepEqual(nameHints([crit('d1', 'Time', 'A › Fast'), crit('d2', 'Time', 'B › Fast')]), ['A', 'B']);
+  });
+  test('no single ancestor tells all apart: the whole path', () => {
+    const c = [crit('d1', 'Time', 'A › Fast'), crit('d2', 'Time', 'A › Hot'), crit('d3', 'Time', 'B › Hot')];
+    assertDeepEqual(nameHints(c), ['A › Fast', 'A › Hot', 'B › Hot']);
+  });
+  test('a typed criterion of the same name stays bare, the node gets its hint', () => {
+    assertDeepEqual(nameHints([crit(null, 'Fast', ''), crit('n1', 'Fast', 'A')]), ['', 'A']);
   });
 });
 

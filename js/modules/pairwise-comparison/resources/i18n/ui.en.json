@@ -41,12 +41,14 @@
   "refreshNames": "Update",
   "treeNone": "No VoC-CTx tree in the project",
   "treeEmpty": "The tree has no needs yet",
+  "levelEmpty": "The tree has no entries at this level yet",
   "treeGone": "The linked tree no longer exists",
   "invariants": {
     "reachablePhase": "The displayed tab must match the run: Comparison only while a comparison is running, Result only once it is finished.",
     "uniqueNodeIds": "Each node of the VoC-to-CTx tree may appear only once among the criteria."
   },
   "confirm": {
-    "linkCriteria": "The selection has changed. The comparison starts over and decisions made so far are lost."
+    "linkCriteria": "The selection has changed. The comparison starts over and decisions made so far are lost.",
+    "unlinkCriteria": "No node is selected. The criteria taken from the tree ({n}) will be removed."
   }
 }

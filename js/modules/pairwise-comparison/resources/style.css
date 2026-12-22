@@ -444,7 +444,8 @@
   padding-bottom: var(--spacing-sm) !important;
 }
 
-.pairwise__matrix-col-header-content {
+.pairwise__matrix-col-header-content,
+.pairwise__matrix-col-hint {
   writing-mode: vertical-lr;
   text-orientation: mixed;
   transform: rotate(180deg);
@@ -488,6 +489,13 @@
   max-width: 240px;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Second line of a label whose name occurs more than once: an ancestor in the tree */
+.pairwise__matrix-hint-path {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-text-secondary);
 }
 
 /* Body cells — compact, fixed-width matrix data */
@@ -590,6 +598,7 @@
 .pairwise__pick-reason,
 .pairwise__path,
 .pairwise__pick-path,
+.pairwise__pick-empty,
 .pairwise__pick-count {
   font-size: var(--font-size-xs);
   color: var(--color-text-secondary);
