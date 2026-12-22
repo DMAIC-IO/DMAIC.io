@@ -15,6 +15,7 @@ import { registerCommandDirectives } from '../../js/core/command-directives.js';
 import { registerFieldDirective } from '../../js/core/field-directive.js';
 import { registerTablistDirective } from '../../js/core/tablist.js';
 import { runExport } from '../../js/core/exporter.js';
+import { setWriteGuard } from '../../js/core/write-guard.js';
 import mod from '../../js/modules/pairwise-comparison/viewmodel/viewmodel.js';
 import { State } from '../../js/modules/pairwise-comparison/domain/model.js';
 
@@ -94,9 +95,9 @@ const plain = (v) => JSON.parse(JSON.stringify(v));
  * Eine Instanz einhängen (eigene Kopie des Moduls wie in der Registry).
  * @param {string} instanceId
  * @param {object|null} model gespeicherter Zustand
- * @param {{ keep?: boolean, confirm?: boolean, hidden?: boolean }} [opts]
+ * @param {{ keep?: boolean, confirm?: boolean, hidden?: boolean, trees?: Record<string, any> }} [opts] `trees`: instanceId → Leseform des VoC-Baums
  */
-async function mount(instanceId, model, { keep = false, confirm = true, hidden = false } = {}) {
+async function mount(instanceId, model, { keep = false, confirm = true, hidden = false, trees = {} } = {}) {
   await prepare();
   if (!keep) unmountAll();
   const states = { [instanceId]: model };
@@ -107,9 +108,19 @@ async function mount(instanceId, model, { keep = false, confirm = true, hidden =
   const handlers = [];
   /** @type {string[]} */
   const commands = [];
+  /** Offene Formulare des Dialog-Dienstes. @type {any[]} */
+  const forms = [];
   const context = {
     instanceId,
-    instances: { list: () => [], read: async () => ({}), interact: async () => ({ ok: false, results: [] }) },
+    instances: {
+      list: ({ modules } = {}) => (modules && !modules.includes('voc-ctx-tree') ? []
+        : Object.keys(trees).map((id) => ({ instanceId: id, moduleId: 'voc-ctx-tree', phase: 'define', title: '' }))),
+      read: async (id) => {
+        if (!trees[id]) throw Object.assign(new Error('unknown_instance'), { code: 'unknown_instance' });
+        return plain(trees[id]);
+      },
+      interact: async () => ({ ok: false, results: [] }),
+    },
     stateManager: {
       getModuleState: (id) => states[id] ?? null,
       setModuleState: (id, s) => { states[id] = s; },
@@ -129,7 +140,17 @@ async function mount(instanceId, model, { keep = false, confirm = true, hidden =
     },
     chartManager: fakeChartManager(),
     notify: (...args) => { notes.push(args); },
-    dialog: { confirm: async (o) => { confirms.push(o); return confirm; }, show: () => ({ close() {}, setTitle() {} }) },
+    dialog: {
+      confirm: async (o) => { confirms.push(o); return confirm; },
+      show: () => ({ close() {}, setTitle() {} }),
+      // Der Inhalt bleibt im Halter; Bestätigen und Abbrechen wie im Dienst.
+      form: (o) => new Promise((resolve) => {
+        const settle = (v) => { const i = forms.indexOf(f); if (i >= 0) { forms.splice(i, 1); resolve(v); } };
+        const f = { o, confirm: () => { if (o.onConfirm(o.content) !== false) settle(true); }, cancel: () => settle(false) };
+        forms.push(f);
+        o.onMount?.(o.content, f);
+      }),
+    },
     theme: 'light',
     language: 'de',
   };
@@ -144,7 +165,8 @@ async function mount(instanceId, model, { keep = false, confirm = true, hidden =
   const qa = (sel) => [...container.querySelectorAll(sel)];
   const vm = () => Alpine.$data(container.querySelector('[x-data]'));
   const h = {
-    inst, states, notes, confirms, commands, container, q, qa, vm,
+    inst, states, notes, confirms, commands, container, q, qa, vm, forms, trees,
+    emit: async (n, p) => { context.eventBus.emit(n, p); await settle(); },
     tab: (p) => /** @type {HTMLButtonElement} */ (q(`[role="tab"][data-tab="${p}"]`)),
     activeTab: () => q('[role="tab"].dmike-tab--active')?.getAttribute('data-tab') ?? null,
     input: () => /** @type {HTMLInputElement} */ (q('[data-ref="criterionInput"]')),
@@ -224,7 +246,7 @@ suite('pairwise-comparison: Viewmodel im Browser', () => {
   test('Hilfe-Anker je Reiter; Formular, Eingabe, Chip-Löschknöpfe und Zellen leer', async () => {
     let h = await mount('pc-1', { ...RUNNING, viewPhase: 'input' });
     assertDeepEqual(helpKeys(h), [
-      'fields.viewPhase.help', 'actions.addCriterion.help', 'actions.removeCriterion.help', 'actions.startComparison.help',
+      'fields.viewPhase.help', 'actions.addCriterion.help', 'actions.linkCriteria.help', 'actions.removeCriterion.help', 'actions.startComparison.help',
     ]);
     assertEqual(h.q('.dmike-tabs').getAttribute('data-help-key'), `modules.${ID}.fields.viewPhase.help`);
     assertEqual(h.q('.pairwise__chips').getAttribute('data-help-key'), `modules.${ID}.actions.removeCriterion.help`);
@@ -568,6 +590,178 @@ suite('pairwise-comparison: Viewmodel im Browser', () => {
     await settle();
     assertEqual(files.length, 2);
     assertEqual(r.notes.length, notes);
+    unmountAll();
+  });
+});
+
+/** Ein Baum: eine Stimme mit Bedürfnissen `[id, text]`, je mit einem Treiber. */
+const treeOf = (needs, voice = 'Stimme') => ({
+  vocs: [{ id: 'v1', text: voice, needs: needs.map(([id, text]) => ({ id, text, drivers: [{ id: `${id}-d`, text: `T ${text}`, requirements: [] }] })) }],
+});
+const NEEDS = [['n1', 'Schnell'], ['n2', 'Heiß'], ['n3', 'Günstig']];
+const manyNeeds = (n) => Array.from({ length: n }, (_, i) => [`n${i + 1}`, `B${i + 1}`]);
+/** Drei verknüpfte Kriterien, das erste Paar entschieden. */
+const linked = (over = {}) => ({
+  _schema: { name: ID, version: '2.0' },
+  criteria: NEEDS.map(([nodeId, text]) => ({ text, nodeId, path: 'Stimme' })),
+  source: { instanceId: 't1', level: 'need' },
+  matrix: [[0, 1, 0], [0, 0, 0], [0, 0, 0]],
+  pairs: [[0, 1], [0, 2], [1, 2]],
+  currentPair: 1,
+  viewPhase: 'input',
+  ...over,
+});
+
+suite('pairwise-comparison: Auswahl aus dem VoC-Baum', () => {
+  const pick = (h) => /** @type {HTMLButtonElement} */ (h.q('[data-action="pick-nodes"]'));
+  const boxes = (h) => /** @type {HTMLInputElement[]} */ (h.qa('[data-ref="nodePicker"] input[type="checkbox"]'));
+  const checked = (h) => boxes(h).filter((b) => b.checked).map((b) => b.value);
+  const open = async (h) => { await until(() => !pick(h).disabled); await h.click(pick(h)); await until(() => h.forms.length === 1); };
+  const apply = async (h) => { h.forms[0].confirm(); await settle(); };
+  const level = async (h, value) => { await h.click(h.q(`[data-ref="nodePicker"] input[type="radio"][value="${value}"]`)); };
+  const reason = (h) => h.q('[data-ref="pickReason"]')?.textContent ?? null;
+  const typedCriterion = (text) => ({ text, nodeId: null, path: '' });
+
+  test('ohne Baum und ohne Knoten: Knopf gesperrt, Grund sichtbar; ein neuer Baum gibt ihn frei', async () => {
+    let h = await mount('pc-1', null, { trees: { t1: treeOf([]) } });
+    await until(() => reason(h) !== null);
+    assertEqual(pick(h).disabled, true);
+    assertEqual(reason(h), tr('treeEmpty'));
+    h = await mount('pc-1', null);
+    await until(() => reason(h) !== null);
+    assertEqual(pick(h).disabled, true);
+    assertEqual(reason(h), tr('treeNone'));
+    h.trees.t1 = treeOf(NEEDS);
+    await h.emit('module:added', {});
+    await until(() => !pick(h).disabled);
+    assertEqual(reason(h), null);
+    unmountAll();
+  });
+
+  test('erstes Öffnen: drei Bedürfnisse angehakt, 16 nicht; Übernehmen ist ein Verlaufsschritt', async () => {
+    let h = await mount('pc-1', null, { trees: { t1: treeOf(manyNeeds(16)) } });
+    await open(h);
+    assertEqual(boxes(h).length, 16);
+    assertDeepEqual(checked(h), []);
+    h = await mount('pc-1', null, { trees: { t1: treeOf(NEEDS) } });
+    await open(h);
+    assertDeepEqual(checked(h), ['n1', 'n2', 'n3']);
+    assertEqual(h.q('[data-ref="pickCount"]').textContent, trp('pickCount', { n: 3, max: 15, pairs: 3 }));
+    await apply(h);
+    await until(() => h.chips().length === 3);
+    assertEqual(h.forms.length, 0);
+    assertDeepEqual(h.chips(), ['Schnell', 'Heiß', 'Günstig']);
+    assertDeepEqual(h.saved().source, { instanceId: 't1', level: 'need' });
+    assertValid(h.saved());
+    assertTrue(await h.undo());
+    assertEqual(h.vm().model.criteria.length, 0);
+    assertEqual(h.inst.historyCan('undo'), false);
+    unmountAll();
+  });
+
+  test('bei 15 sind die übrigen Kästchen gesperrt; getippte Kriterien zählen mit', async () => {
+    const h = await mount('pc-1', linked({ criteria: [typedCriterion('Getippt')], source: { instanceId: null, level: 'need' }, matrix: [], pairs: [], currentPair: 0 }), { trees: { t1: treeOf(manyNeeds(15)) } });
+    await open(h);
+    assertDeepEqual(checked(h), [], '1 + 15 passt nicht');
+    for (const b of boxes(h).slice(0, 14)) await h.click(b);
+    await until(() => boxes(h)[14].disabled);
+    assertEqual(checked(h).length, 14);
+    assertEqual(boxes(h).filter((b) => b.disabled).length, 1);
+    await h.click(boxes(h)[0]);
+    await until(() => !boxes(h)[14].disabled);
+    unmountAll();
+  });
+
+  test('fehlender Knoten steht zuerst, angehakt und markiert; unverändert übernehmen erhält den Lauf', async () => {
+    const h = await mount('pc-1', linked(), { trees: { t1: treeOf([['n1', 'Schnell'], ['n3', 'Günstig'], ['n4', 'Neu']]) } });
+    await until(() => h.qa('.pairwise__chip .pairwise__gone').length === 1);
+    await open(h);
+    assertDeepEqual(boxes(h).map((b) => b.value), ['n2', 'n1', 'n3', 'n4']);
+    assertDeepEqual(checked(h), ['n2', 'n1', 'n3']);
+    assertEqual(h.q('[data-ref="nodePicker"] .pairwise__gone').textContent, tr('nodeGone'));
+    await apply(h);
+    assertEqual(h.vm().model.currentPair, 1);
+    assertEqual(h.confirms.length, 0);
+    assertDeepEqual(h.chips(), ['Schnell', 'Heiß', 'Günstig']);
+    unmountAll();
+  });
+
+  test('geänderte Auswahl fragt; abgelehnt bleibt der Dialog offen und der Lauf stehen', async () => {
+    const h = await mount('pc-1', linked(), { trees: { t1: treeOf(NEEDS) }, confirm: false });
+    await open(h);
+    await h.click(boxes(h)[0]);
+    await apply(h);
+    assertEqual(h.confirms.length, 1);
+    assertEqual(h.forms.length, 1);
+    assertEqual(h.vm().model.currentPair, 1);
+    h.forms[0].cancel();
+    await settle();
+    assertEqual(h.vm().model.criteria.length, 3);
+    unmountAll();
+  });
+
+  test('andere Ebene: neue Vorauswahl nach derselben Regel, zurück wieder die verknüpften', async () => {
+    const h = await mount('pc-1', linked({ criteria: linked().criteria.slice(0, 2), matrix: [], pairs: [], currentPair: 0 }), { trees: { t1: treeOf(NEEDS) } });
+    await open(h);
+    assertDeepEqual(checked(h), ['n1', 'n2']);
+    await level(h, 'driver');
+    await until(() => boxes(h)[0]?.value === 'n1-d');
+    assertDeepEqual(checked(h), ['n1-d', 'n2-d', 'n3-d']);
+    await level(h, 'need');
+    await until(() => boxes(h)[0]?.value === 'n1');
+    assertDeepEqual(checked(h), ['n1', 'n2']);
+    unmountAll();
+  });
+
+  test('umbenannter Knoten: Hinweis; Aktualisieren zieht den Namen nach und erhält den Lauf, auch neben einem fehlenden', async () => {
+    const h = await mount('pc-1', linked(), { trees: { t1: treeOf(NEEDS) } });
+    await until(() => !pick(h).disabled);
+    assertEqual(h.q('[data-action="refresh-names"]'), null);
+    h.trees.t1 = treeOf([['n1', 'Sehr schnell'], ['n3', 'Günstig']]);
+    await h.emit('data:changed', 'module:t1');
+    await until(() => h.q('[data-action="refresh-names"]') !== null);
+    assertEqual(h.q('[data-ref="renamedNote"]').textContent, trp('nodesRenamed', { n: 1 }));
+    await h.click(h.q('[data-action="refresh-names"]'));
+    await until(() => h.q('[data-action="refresh-names"]') === null);
+    assertDeepEqual(h.chips(), ['Sehr schnell', 'Heiß', 'Günstig']);
+    assertEqual(h.vm().model.currentPair, 1);
+    assertEqual(h.confirms.length, 0);
+    unmountAll();
+  });
+
+  test('Baum gelöscht: ein Hinweis, keine Marke je Kriterium, der offene Dialog schließt', async () => {
+    const h = await mount('pc-1', linked(), { trees: { t1: treeOf(NEEDS) } });
+    await open(h);
+    delete h.trees.t1;
+    await h.emit('module:removed', {});
+    await until(() => h.q('[data-ref="treeGone"]') !== null);
+    assertEqual(h.forms.length, 0);
+    assertEqual(h.q('[data-ref="treeGone"]').textContent, tr('treeGone'));
+    assertEqual(h.qa('.pairwise__gone').length, 0);
+    assertEqual(h.chips().length, 3);
+    unmountAll();
+  });
+
+  test('abgeschlossenes Projekt: Dialog ohne Übernehmen, Aktualisieren gesperrt', async () => {
+    const h = await mount('pc-1', linked(), { trees: { t1: treeOf([['n1', 'Anders'], ['n2', 'Heiß'], ['n3', 'Günstig']]) } });
+    await until(() => h.q('[data-action="refresh-names"]') !== null);
+    setWriteGuard(Alpine.raw(h.vm().model), () => 'abgeschlossen');
+    await h.click(h.q('[data-action="refresh-names"]'));
+    assertDeepEqual(h.chips(), ['Schnell', 'Heiß', 'Günstig']);
+    assertEqual(h.notes.length, 1);
+    await open(h);
+    assertEqual(h.forms[0].o.hideConfirm, true);
+    unmountAll();
+  });
+
+  test('die Herkunft steht unter dem Namen in Liste, Vergleich und Rangliste, bei getippten nicht', async () => {
+    const crit = [{ ...typedCriterion('Getippt') }, ...linked().criteria.slice(0, 2)];
+    let h = await mount('pc-1', linked({ criteria: crit }), { trees: { t1: treeOf(NEEDS) } });
+    assertDeepEqual(h.qa('.pairwise__chip .pairwise__path').map((el) => el.textContent), ['Stimme', 'Stimme']);
+    h = await mount('pc-1', linked({ criteria: crit, viewPhase: 'compare' }), { trees: { t1: treeOf(NEEDS) } });
+    assertEqual(h.qa('.pairwise__vs .pairwise__path').length, 1);
+    h = await mount('pc-1', linked({ criteria: crit, currentPair: 3, viewPhase: 'results' }), { trees: { t1: treeOf(NEEDS) } });
+    assertEqual(h.qa('.pairwise__rank-item .pairwise__path').length, 2);
     unmountAll();
   });
 });

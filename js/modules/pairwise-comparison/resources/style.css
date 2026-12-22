@@ -341,8 +341,14 @@
   color: var(--pairwise-rank-bronze);
 }
 
-.pairwise__rank-name {
+.pairwise__rank-label {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pairwise__rank-name {
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-medium);
   color: var(--color-text-primary);
@@ -556,3 +562,66 @@
 .pairwise__dot--win  { background: var(--color-success); }
 .pairwise__dot--tie  { background: var(--color-text-tertiary); }
 .pairwise__dot--lose { background: var(--color-warning); }
+
+/* ── Criteria from the VoC tree ── */
+.pairwise__renamed,
+.pairwise__pick-row,
+.pairwise__pick-levels {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.pairwise__pick-row {
+  margin-bottom: var(--spacing-md);
+}
+
+.pairwise__pick-reason,
+.pairwise__path,
+.pairwise__pick-path,
+.pairwise__pick-count {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.pairwise__chip-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pairwise__path {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--font-weight-normal);
+}
+
+.pairwise__gone {
+  padding: 0 var(--spacing-xs);
+  border: 1px solid var(--color-warning);
+  border-radius: var(--border-radius);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+}
+
+.pairwise__pick-title {
+  font-weight: var(--font-weight-semibold);
+}
+
+.pairwise__pick-list {
+  max-height: 50vh;
+  margin: var(--spacing-md) 0;
+  overflow-y: auto;
+}
+
+.pairwise__pick-group {
+  margin-bottom: var(--spacing-md);
+}
+
+.pairwise__pick-node {
+  display: flex;
+  padding: var(--spacing-2xs) 0 var(--spacing-2xs) var(--spacing-sm);
+}
