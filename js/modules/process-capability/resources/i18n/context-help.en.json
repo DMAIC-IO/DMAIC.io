@@ -191,7 +191,7 @@
       "status": "The judgement: the assumption fits, is violated (p < 0.05) or cannot be tested (normality with fewer than 8 values)."
     },
     "Stability": {
-      "status": "The judgement: stable (no point beyond the control limits), not stable, or not testable (a single subgroup, or one with more than 25 values). Only test 1 of the Nelson rules is used; the control chart module has all eight.",
+      "status": "The judgement: stable (no point beyond the control limits), signals (at least one point beyond them, which can be a false alarm), or not testable (a single subgroup, or one with more than 25 values). Only test 1 of the Nelson rules is used; the control chart module has all eight.",
       "chartType": "The chart type: individuals with moving range, X̄ with R (up to 8 values per subgroup) or X̄ with S (above); the estimators R̄/d2 and S̄/c4 fix R and S. Empty with more than 25 values per subgroup, then there are no charts.",
       "signals": "The points of the upper chart (individuals or X̄) beyond the control limits, counted from 0.",
       "signalsDispersion": "The points of the lower chart (moving range, R or S) beyond the control limits, counted from 0."

@@ -127,7 +127,7 @@
   "controlChartXValue": "Observation",
   "controlChartXSubgroup": "Subgroup",
   "stabilityOk": "Stability (control charts): no point beyond the control limits.",
-  "stabilityViolated": "The process is not stable. Points beyond the control limits: {points}. The figures describe only a stable process reliably.",
+  "stabilitySignals": "Points beyond the control limits: {points}. The process may not be stable; the figures hold only for a stable process.",
   "stabilityTooLarge": "Stability cannot be tested: a subgroup has more than 25 values.",
   "stabilitySingleGroup": "Stability cannot be tested: there is only one subgroup.",
   "formulaBoxcox": "The computation uses transformed values and limits:",

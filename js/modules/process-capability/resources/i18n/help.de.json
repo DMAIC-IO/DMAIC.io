@@ -36,7 +36,7 @@
         {
           "type": "definition",
           "term": "Stabilität und Regelkarten",
-          "content": "Kennzahlen beschreiben nur einen stabilen Prozess. Neben Histogramm und Wahrscheinlichkeitsnetz stehen deshalb zwei {{term:regelkarte|Regelkarten}}: Einzelwerte mit gleitender Spannweite oder X̄ mit R (bis 8 Werte je Untergruppe) bzw. S. Ihre Eingriffsgrenzen nutzen dasselbe σ innerhalb wie Cpk; mit einem anderen Schätzer weichen sie leicht vom Modul Regelkarte ab. Liegen Punkte außerhalb, nennt sie die Zeile unter der Statuszeile. Das Urteil ändert sich dadurch nicht. Mit Box-Cox oder einer anderen Verteilung zeigen die Karten dieselbe umgerechnete Skala wie das Wahrscheinlichkeitsnetz."
+          "content": "Kennzahlen beschreiben nur einen stabilen Prozess. Neben Histogramm und Wahrscheinlichkeitsnetz stehen deshalb zwei {{term:regelkarte|Regelkarten}}: Einzelwerte mit gleitender Spannweite oder X̄ mit R (bis 8 Werte je Untergruppe) bzw. S. Ihre Eingriffsgrenzen nutzen dasselbe σ innerhalb wie Cpk; mit einem anderen Schätzer weichen sie leicht vom Modul Regelkarte ab. Liegen Punkte außerhalb, nennt sie die Zeile unter der Statuszeile; das Urteil ändert sich dadurch nicht. Ein knapper Ausreißer ist noch kein Beweis: Bei 100 Einzelwerten zeigt auch ein stabiler Prozess in etwa 6 von 10 Fällen mindestens einen solchen Punkt, meist auf der Karte der gleitenden Spannweite. Die Ursache suchen, bevor die Kennzahlen gelten. Mit Box-Cox oder einer anderen Verteilung zeigen die Karten dieselbe umgerechnete Skala wie das Wahrscheinlichkeitsnetz."
         },
         {
           "type": "definition",

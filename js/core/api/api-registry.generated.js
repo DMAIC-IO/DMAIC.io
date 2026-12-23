@@ -24506,7 +24506,7 @@ export const API_REGISTRY = {
             "keysOf": "Stability",
             "keys": {
               "status": {
-                "type": "'stable'|'unstable'|'notTestable'",
+                "type": "'stable'|'signals'|'notTestable'",
                 "help": "Urteil"
               },
               "chartType": {

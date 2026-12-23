@@ -97,7 +97,7 @@ suite('process-capability: stability', () => {
   test('an outlier signals on both charts, counted from 0', () => {
     const x = [...calm]; x[12] = 60;
     const s = analysisOf(x).stability;
-    assertDeepEqual(s, { status: 'unstable', chartType: 'i-mr', signals: [12], signalsDispersion: [12, 13] });
+    assertDeepEqual(s, { status: 'signals', chartType: 'i-mr', signals: [12], signalsDispersion: [12, 13] });
   });
   test('verdict and figures do not depend on it; without a result it is null', () => {
     assertEqual(analysisOf(calm).stability.status, 'stable');

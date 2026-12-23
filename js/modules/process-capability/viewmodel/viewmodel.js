@@ -227,10 +227,10 @@ export default createModule({
           const named = list.slice(0, MAX_NAMED).map((/** @type {number} */ i) => i + 1).join(', ');
           return `${this.t(`controlChartPoints.${ids[k]}`)} ${named}${list.length > MAX_NAMED ? ', …' : ''}`;
         });
-        return this.t('stabilityViolated', { points: points.filter(Boolean).join('; ') });
+        return this.t('stabilitySignals', { points: points.filter(Boolean).join('; ') });
       },
-      /** Hervorhebung der Zeile bei einem nicht stabilen Prozess. */
-      get stabilityClass() { return this.analysis?.stability?.status === 'unstable' ? 'field-hint--warn' : ''; },
+      /** Hervorhebung der Zeile, wenn Punkte außerhalb liegen. */
+      get stabilityClass() { return this.analysis?.stability?.status === 'signals' ? 'field-hint--warn' : ''; },
 
       /** Klasse der Statuszeile nach dem Gesamturteil. */
       get statusBarClass() { return this.result ? `pc__status-bar--${this.result.overall}` : ''; },

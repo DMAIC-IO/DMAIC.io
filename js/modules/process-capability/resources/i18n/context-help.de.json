@@ -191,7 +191,7 @@
       "status": "Das Urteil: die Annahme passt, ist verletzt (p < 0,05) oder nicht prüfbar (Normalverteilung mit weniger als 8 Werten)."
     },
     "Stability": {
-      "status": "Das Urteil: stabil (kein Punkt außerhalb der Eingriffsgrenzen), nicht stabil oder nicht prüfbar (nur eine Untergruppe oder eine mit mehr als 25 Werten). Geprüft wird nur Test 1 der Nelson-Regeln; das Modul Regelkarte kennt alle acht.",
+      "status": "Das Urteil: stabil (kein Punkt außerhalb der Eingriffsgrenzen), Signale (mindestens ein Punkt außerhalb; das kann auch ein Fehlalarm sein) oder nicht prüfbar (nur eine Untergruppe oder eine mit mehr als 25 Werten). Geprüft wird nur Test 1 der Nelson-Regeln; das Modul Regelkarte kennt alle acht.",
       "chartType": "Der Kartentyp: Einzelwerte mit gleitender Spannweite, X̄ mit R (bis 8 Werte je Untergruppe) oder X̄ mit S (darüber); die Schätzer R̄/d2 und S̄/c4 legen R und S fest. Leer bei mehr als 25 Werten je Untergruppe, dann gibt es keine Karten.",
       "signals": "Die Punkte der oberen Karte (Einzelwerte oder X̄) außerhalb der Eingriffsgrenzen, ab 0 gezählt.",
       "signalsDispersion": "Die Punkte der unteren Karte (gleitende Spannweite, R oder S) außerhalb der Eingriffsgrenzen, ab 0 gezählt."

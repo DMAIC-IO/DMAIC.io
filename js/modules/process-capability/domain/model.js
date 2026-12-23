@@ -137,7 +137,7 @@ import { from0, from10 } from './migrations.js';
  * Punkte außerhalb der Eingriffsgrenzen auf den Regelkarten mit dem σ innerhalb von Cpk.
  *
  * @typedef {object} Stability
- * @property {'stable'|'unstable'|'notTestable'} status  Urteil
+ * @property {'stable'|'signals'|'notTestable'} status  Urteil
  * @property {'i-mr'|'xbar-r'|'xbar-s'|null} chartType  Kartentyp, `null` über 25 Werten je Untergruppe
  * @property {number[]} signals  Punkte der oberen Karte außerhalb, ab 0
  * @property {number[]} signalsDispersion  Punkte der unteren Karte außerhalb, ab 0

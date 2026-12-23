@@ -16,7 +16,7 @@ import { scaleValues } from './charts.js';
 /** @typedef {{ groups: number[][], mean: number, sigma: number, method: string }} ChartInput */
 /**
  * @typedef {object} Stability
- * @property {'stable'|'unstable'|'notTestable'} status
+ * @property {'stable'|'signals'|'notTestable'} status
  * @property {'i-mr'|'xbar-r'|'xbar-s'|null} chartType
  * @property {number[]} signals
  * @property {number[]} signalsDispersion
@@ -113,6 +113,6 @@ export function stabilityOf(charts) {
   const signals = beyond(charts.first);
   const signalsDispersion = beyond(charts.second);
   const testable = charts.first.values.length > 1;
-  const status = !testable ? 'notTestable' : signals.length || signalsDispersion.length ? 'unstable' : 'stable';
+  const status = !testable ? 'notTestable' : signals.length || signalsDispersion.length ? 'signals' : 'stable';
   return { status, chartType: charts.chartType, signals, signalsDispersion };
 }
