@@ -7,7 +7,7 @@
 import { suite, test, assertEqual, assertDeepEqual, assertAlmostEqual, assertClose, assertTrue } from '../../test-utils.js';
 import { experimentOptions, presetFromColumns } from '../../../js/modules/regression/domain/design-preset.js';
 import { buildRecord, lofPValueOf, plannerExperiments } from '../../../js/modules/regression/domain/record.js';
-import { analyze } from '../../../js/modules/regression/domain/analyze.js';
+import { analyze, degreeAvailability } from '../../../js/modules/regression/domain/analyze.js';
 import { State } from '../../../js/modules/regression/domain/model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
 import { RUNS, responseOf } from '../../helpers/two-cubed.js';
@@ -163,6 +163,23 @@ suite('regression: Vorgabe aus dem Versuch', () => {
     assertEqual(p.fullModel, false);
     assertTrue(p.notice.saturated.length > 0);
     assertTrue(d().result.anova.error.df >= 1);
+  });
+
+  test('main effects only: interactions are left out, one can be added by hand', () => {
+    const seed = [1, 1, -1, 1, 1, 1, -1, -1, -1, 1, -1];
+    const rows = [...seed.map((_v, r) => seed.map((_w, j) => seed[(r + j) % 11])), new Array(11).fill(-1)];
+    const xs = 'ABCDEFGH'.split('').map((n, j) => num(`x${j}`, n, rows.map((r) => r[j])));
+    const y = num('y', 'Y', rows.map((r, i) => 3 * r[0] + r[1] + 0.1 * ((i * 7) % 5)));
+    const { p, m, src, d } = presetState(xs, y, xs.map((_x, i) => `M${i}`));
+    assertEqual(p.polyDegree, 2);
+    assertDeepEqual(p.notice, { aliased: [], saturated: [] });
+    assertEqual(d().result.coefficients.length, 9);
+    assertEqual(d().result.anova.error.df, 3);
+
+    assertEqual(degreeAvailability(m, src).options[1].disabled, false);
+    const added = presetState(xs, y, [...xs.map((_x, i) => `M${i}`), 'I0_1']);
+    assertDeepEqual(p.excludedTerms.filter((id) => !added.p.excludedTerms.includes(id)), ['A·B']);
+    assertEqual(added.d().result.anova.error.df, 2);
   });
 
   test('2^2 split-plot: no error reaches three effects, terms are dropped', () => {

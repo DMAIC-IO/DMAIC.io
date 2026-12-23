@@ -77,7 +77,7 @@ export function activeTerms(model) {
 
 /**
  * Canonical model terms of a design. A Plackett-Burman design gets its main
- * effects only: its two-factor interactions are partially aliased with them, so
+ * effects only: its two-factor interactions are fully or partially aliased with them, so
  * they would inflate the variances and use up the error degrees of freedom.
  * @param {{ designType: string, factors: Array<{ kind?: string }>, options: object }} model
  * @param {{ codedMatrix: number[][] }} design

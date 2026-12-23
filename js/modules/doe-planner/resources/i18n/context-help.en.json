@@ -402,7 +402,7 @@
       }
     },
     "selectPB": {
-      "help": "Choose a Plackett-Burman design. Design type pb only. Only the main effects are evaluated and handed over to the Regression; interactions are partially aliased with them in these designs.",
+      "help": "Choose a Plackett-Burman design. Design type pb only. Only the main effects are evaluated and handed over to the Regression; interactions are fully or partially aliased with them in these designs.",
       "params": {
         "index": "The design, from 0, in table order.",
         "command": "The command as one object with index."

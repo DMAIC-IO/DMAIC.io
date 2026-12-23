@@ -116,7 +116,7 @@
   "factorsHeader": "Faktoren",
   "pbTitle": "Plackett-Burman (Aufl. III)",
   "pbSelectPrompt": "Bitte wählen",
-  "pbMainEffectsHint": "Der Plan ist für Haupteffekte gedacht: Nur sie werden bewertet und an die Regression übergeben. Eine vermutete Wechselwirkung ergänzt du dort von Hand.",
+  "pbMainEffectsHint": "Der Plan ist für Haupteffekte gedacht: Nur sie gehen in die Bewertung des Plans und in die Regression ein. Eine vermutete Wechselwirkung nimmst du dort unter den Termen dazu.",
   "factors": "Faktoren",
   "factor": "Faktor",
   "factorNamePlaceholder": "z.B. Temperatur",

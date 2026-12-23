@@ -151,7 +151,10 @@ export function designPreset(designTerms, predictors, data, wholePlots = null) {
  * @returns {Estimate}
  */
 function estimate(wanted, predictors, data) {
-  const degree = /** @type {1|2|3} */ (Math.min(3, Math.max(1, ...wanted.map(orderOf))));
+  // With several X the interactions stay in reach: a plan of main effects only
+  // opens with them left out, so that one can be added by hand.
+  const lowest = predictors.length > 1 ? 2 : 1;
+  const degree = /** @type {1|2|3} */ (Math.min(3, Math.max(lowest, ...wanted.map(orderOf))));
   const generated = generatePolynomialTerms(predictors, degree);
   const byId = new Map(generated.map((/** @type {any} */ term) => [term.id, term]));
   const terms = wanted.filter((id) => byId.has(id)).map((id) => byId.get(id));

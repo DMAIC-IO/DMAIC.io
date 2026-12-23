@@ -402,7 +402,7 @@
       }
     },
     "selectPB": {
-      "help": "Einen Plackett-Burman-Plan wählen. Nur beim Plantyp pb. Bewertet und an die Regression übergeben werden nur die Haupteffekte; Wechselwirkungen sind in diesen Plänen teilweise mit ihnen vermengt.",
+      "help": "Einen Plackett-Burman-Plan wählen. Nur beim Plantyp pb. Bewertet und an die Regression übergeben werden nur die Haupteffekte; Wechselwirkungen sind in diesen Plänen ganz oder teilweise mit ihnen vermengt.",
       "params": {
         "index": "Der Plan, ab 0, in der Reihenfolge der Tabelle.",
         "command": "Das Kommando als ein Objekt mit index."
