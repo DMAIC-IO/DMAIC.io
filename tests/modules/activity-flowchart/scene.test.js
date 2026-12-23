@@ -180,7 +180,7 @@ suite('Activity-Flowchart image export — nested and tangled detours', () => {
     // The first card of d's detour stands under d, so none of its exits can lead back to d.
     const s = sceneOf([act('a'), dec('d'), dec('e', 'd', 'no:d'), act('b')]);
     assertEqual(byRole(s, 'rejoin').length, 0);
-    assertEqual(byRole(s, 'target').map((/** @type {any} */ it) => it.text).join(' '), '→ 02 Q-d');
+    assertEqual(byRole(s, 'target').map((/** @type {any} */ it) => it.text).join(' '), '02 Q-d');
     assertNoOverlap(s, 'contradiction');
   });
 
@@ -188,7 +188,10 @@ suite('Activity-Flowchart image export — nested and tangled detours', () => {
     const s = sceneOf([act('s'), dec('q', 'f'), act('f', 'no:q'), act('v')]);
     assertEqual(byRole(s, 'rejoin').length, 0);
     assertEqual(byRole(s, 'end').length, 0);
-    assertEqual(byRole(s, 'target').map((/** @type {any} */ it) => it.text).join(' '), '→ 03 T-f');
+    assertEqual(byRole(s, 'target').map((/** @type {any} */ it) => it.text).join(' '), '03 T-f');
+    const [arrow] = byRole(s, 'name-arrow');
+    const text = byRole(s, 'target')[0];
+    assert(arrow.points[2][0] < text.x, 'arrow in front of the name');
     assertNoOverlap(s, 'own detour');
   });
 });

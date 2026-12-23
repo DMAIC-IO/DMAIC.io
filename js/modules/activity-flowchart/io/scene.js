@@ -34,6 +34,8 @@ const PASS = 5;
 const PASS_STEP = 4;
 /** Length of the "no" arrow below the diamond. */
 const NO_H = 24;
+/** Space of the arrow beside the name of an unreachable target. */
+const NAME_ARROW = 18;
 /** Where a re-entry's name starts below the top of its row. */
 const TARGET_TOP = HEADER_MID + 8;
 const MID = COL_W / 2;
@@ -111,13 +113,26 @@ function targetBlock(name, { colors: c, measure }) {
  * @param {string} name @param {'left'|'right'|'center'} align @param {Tools} tools @returns {Block}
  */
 function nameBlock(name, align, { colors: c, measure }) {
-  const lines = wrapText(align === 'right' ? `${name} ←` : `→ ${name}`, COL_W, WORD.size, measure, WORD.weight);
+  const lines = wrapText(name, COL_W - 2 * NAME_ARROW, WORD.size, measure, WORD.weight);
   const top = HEADER_MID - WORD.line / 2;
-  const dx = { left: 0, center: MID, right: COL_W }[align];
+  const back = align === 'right';
+  const dx = { left: NAME_ARROW, center: MID, right: COL_W - NAME_ARROW }[align];
+  const textW = Math.max(0, ...lines.map((line) => measure(line, WORD.size, WORD.weight)));
+  // Tail of the arrow, relative to the block: before the name, behind it when the band runs back.
+  const tail = { left: 0, center: MID - textW / 2 - NAME_ARROW, right: COL_W }[align];
+  const dir = back ? -1 : 1;
   return {
     w: COL_W,
     h: top + lines.length * WORD.line,
-    draw: (x, y) => textLines(lines, x + dx, y + top, WORD, c.accent, align).map((it) => ({ ...it, role: 'target' })),
+    draw: (x, y) => {
+      const tip = x + tail + dir * (NAME_ARROW - 4);
+      const cy = y + HEADER_MID;
+      return [
+        { kind: 'line', x1: x + tail, y1: cy, x2: tip - dir * 6, y2: cy, stroke: c.accent, width: 1.5 },
+        { kind: 'polygon', role: 'name-arrow', points: [[tip - dir * 6, cy - 4], [tip - dir * 6, cy + 4], [tip, cy]], fill: c.accent },
+        ...textLines(lines, x + dx, y + top, WORD, c.accent, align).map((it) => ({ ...it, role: 'target' })),
+      ];
+    },
   };
 }
 
