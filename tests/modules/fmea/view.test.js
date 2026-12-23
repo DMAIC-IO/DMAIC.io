@@ -208,8 +208,11 @@ suite('fmea: Viewmodel im Browser', () => {
     // x2 steht mit S 10 (aus '15' geklemmt) schon über der Schwelle.
     assertEqual(hint().style.display, '');
     await h.enter(h.card('x2').querySelector('select[name="sev"]'), '');
+    // x-show toggles on the next animation frame, which can come after settle().
+    await until(() => hint().style.display === 'none');
     assertEqual(hint().style.display, 'none');
     await h.enter(h.card('x2').querySelector('select[name="sev"]'), '9');
+    await until(() => hint().style.display === '');
     assertEqual(hint().style.display, '');
     assertEqual(h.card('r1').querySelector('[data-special-char-badge]').textContent, 'CC');
     await h.enter(h.card('r1').querySelector('select[name="specialChar"]'), 'SC');
