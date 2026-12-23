@@ -12,6 +12,7 @@
   "binManual": "Manuell",
   "binWidth": "Bin-Breite",
   "binWidthAuto": "automatisch",
+  "binWidthLinearOnly": "Gilt nur auf der linearen Achse; auf der logarithmischen sind die Klassen automatisch.",
   "confLevel": "Konfidenzniveau (%)",
   "showStats": "Statistiktabelle",
   "chartTitle": "Histogramm",

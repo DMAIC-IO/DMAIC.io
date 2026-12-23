@@ -12,6 +12,7 @@
   "binManual": "Manual",
   "binWidth": "Bin width",
   "binWidthAuto": "automatic",
+  "binWidthLinearOnly": "Applies on the linear axis only; on the logarithmic axis the bins are automatic.",
   "confLevel": "Confidence level (%)",
   "showStats": "Statistics table",
   "chartTitle": "Histogram",

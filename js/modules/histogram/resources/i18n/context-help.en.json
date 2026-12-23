@@ -15,10 +15,10 @@
       }
     },
     "binMode": {
-      "help": "How the bins (the bars) are formed: automatically or with a fixed width. Automatic: width = range of all visible values divided by ⌈log₂ n⌉ + 1 bins (at least 3, Sturges), rounded to a round value; n counts the values of all visible series. Fixed: the set bin width applies; if it is empty, the width is determined automatically."
+      "help": "How the bins (the bars) are formed: automatically or with a fixed width. Automatic: width = range of all visible values divided by ⌈log₂ n⌉ + 1 bins (at least 3, Sturges), rounded to a round value; n counts the values of all visible series. Fixed: the set bin width applies; if it is empty, the width is determined automatically. If the x axis is set to logarithmic in the chart editor, the bins are always automatic and equally wide on that axis; values ≤ 0 are then left out."
     },
     "binWidth": {
-      "help": "The fixed width of each bin, a number greater than 0 in the units of the values. Empty means automatic width. The option can only be chosen with a fixed width."
+      "help": "The fixed width of each bin, a number greater than 0 in the units of the values. Empty means automatic width. The option can only be chosen with a fixed width. It does not apply on a logarithmic x axis."
     },
     "confLevel": {
       "help": "The confidence level in percent, greater than 0 and less than 100 (for example 95). It determines the confidence intervals in the statistics table."

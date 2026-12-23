@@ -1788,11 +1788,12 @@
       },
       "dotPlot": {
         "help": {
-          "binWidth": "Breite der Klasse, deren Werte einen Stapel bilden, größer als 0. Die Stapel stehen auf Vielfachen der Breite. Leer heißt automatisch: Die Punkte stehen auf dem genauen Wert oder, bei dicht liegenden Werten, in schmalen Klassen. Ergäbe die Breite mehr als 500 Stapel, gilt die automatische Einteilung."
+          "binWidth": "Breite der Klasse, deren Werte einen Stapel bilden, größer als 0. Die Stapel stehen auf Vielfachen der Breite. Leer heißt automatisch: Die Punkte stehen auf dem genauen Wert oder, bei dicht liegenden Werten, in schmalen Klassen. Ergäbe die Breite mehr als 500 Stapel, gilt die automatische Einteilung. Auf der logarithmischen Achse gilt sie immer."
         },
         "appearance": "Darstellung",
         "binWidth": "Klassenbreite",
         "binWidthInvalid": "Größer als 0",
+        "binWidthLinearOnly": "Gilt nur auf der linearen Achse",
         "binWidthTooSmall": "Klassenbreite zu klein – Stapel automatisch"
       },
       "individualValuePlot": {

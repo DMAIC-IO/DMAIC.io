@@ -15,10 +15,10 @@
       }
     },
     "binMode": {
-      "help": "Wie die Klassen (die Balken) gebildet werden: automatisch oder mit fester Breite. Automatisch: Breite = Spannweite aller sichtbaren Werte geteilt durch ⌈log₂ n⌉ + 1 Klassen (mindestens 3, Sturges), auf einen runden Wert gerundet; n zählt die Werte aller sichtbaren Reihen. Fest: es gilt die eingestellte Klassenbreite; ist sie leer, wird die Breite automatisch bestimmt."
+      "help": "Wie die Klassen (die Balken) gebildet werden: automatisch oder mit fester Breite. Automatisch: Breite = Spannweite aller sichtbaren Werte geteilt durch ⌈log₂ n⌉ + 1 Klassen (mindestens 3, Sturges), auf einen runden Wert gerundet; n zählt die Werte aller sichtbaren Reihen. Fest: es gilt die eingestellte Klassenbreite; ist sie leer, wird die Breite automatisch bestimmt. Steht die x-Achse im Diagramm-Editor auf logarithmisch, sind die Klassen immer automatisch und auf dieser Achse gleich breit; Werte ≤ 0 fehlen dann."
     },
     "binWidth": {
-      "help": "Die feste Breite jeder Klasse, eine Zahl größer 0 in den Einheiten der Werte. Leer heißt automatische Breite. Die Option lässt sich nur bei fester Breite wählen."
+      "help": "Die feste Breite jeder Klasse, eine Zahl größer 0 in den Einheiten der Werte. Leer heißt automatische Breite. Die Option lässt sich nur bei fester Breite wählen. Auf einer logarithmischen x-Achse gilt sie nicht."
     },
     "confLevel": {
       "help": "Das Konfidenzniveau in Prozent, größer 0 und kleiner 100 (zum Beispiel 95). Es bestimmt die Konfidenzintervalle in der Statistiktabelle."

@@ -187,6 +187,20 @@ suite('histogram: Viewmodel im Browser', () => {
     assertTrue(!('binWidth' in vm().histogram), 'binWidth bei auto');
   });
 
+  test('binWidthUnused: only with a set width on a log axis with positive values', async () => {
+    const { vm } = await mount(one(), { ws1: sheetWith([1, 2, 30, 400]) });
+    vm().model.setBinMode({ binMode: 'manual' });
+    vm().model.histogramChart = { axisFormat: { xScale: 'log10' } };
+    await flush();
+    assertEqual(vm().binWidthUnused, false, 'no width set');
+    vm().model.binWidth = 5;
+    await flush();
+    assertEqual(vm().binWidthUnused, true);
+    vm().model.histogramChart = {};
+    await flush();
+    assertEqual(vm().binWidthUnused, false, 'linear');
+  });
+
   test('Arbeitsblatt ändert sich: neue Reihen ohne Neuaufbau des Moduls', async () => {
     const { vm, states, bus, container } = await mount(one(), { ws1: sheetWith([1, 2, 3, 4]) });
     // Alpine.$data liefert je Aufruf einen neuen Proxy: die Wurzel vergleichen

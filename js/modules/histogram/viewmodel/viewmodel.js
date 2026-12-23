@@ -67,6 +67,11 @@ export default createModule({
           .join(' ');
       },
       get isManual() { return this.model.binMode === 'manual'; },
+      /** A set bin width waits for the linear axis: classes of the log axis are automatic. */
+      get binWidthUnused() {
+        return this.model.binWidth !== null && this.model.histogramChart?.axisFormat?.xScale === 'log10'
+          && this.shown.some((/** @type {any} */ s) => s.visible !== false && s.values.some((/** @type {number} */ v) => v > 0));
+      },
       get binModeOptions() {
         return BIN_MODES.map((value) => ({ value, label: this.t(value === 'auto' ? 'binAuto' : 'binManual'), selected: value === this.model.binMode }));
       },

@@ -92,6 +92,68 @@ export function binAll(seriesData, binWidth) {
   return { bins: result, globalMin: gMin, globalMax: gMax, binWidth: bw };
 }
 
+/** Classes per decade a log axis may use; the powers of ten stay class edges. */
+const PER_DECADE = [1, 2, 3, 4, 5, 10, 20, 50, 100, 200, 500, 1000];
+
+/**
+ * Class width in decades whose number of classes is closest to `wanted`.
+ * @param {number} span - range of the values in decades
+ * @param {number} wanted
+ * @returns {number}
+ */
+function logClassWidth(span, wanted) {
+  if (!(span > 0)) return 1;
+  const raw = span / wanted;
+  if (raw > 1) return Math.max(1, Math.round(niceNum(raw, true)));
+  let best = 1;
+  for (const k of PER_DECADE) {
+    if (Math.abs(Math.log(raw * k)) < Math.abs(Math.log(raw * best))) best = k;
+  }
+  return 1 / best;
+}
+
+/**
+ * Like `binAll`, with classes of equal width on a log10 axis: values <= 0 are
+ * left out, a value on an edge belongs to the class above it.
+ * @param {{values:number[],visible?:boolean}[]} seriesData
+ * @returns {{bins:{xMin:number,xMax:number,count:number}[][],globalMin:number,globalMax:number,logWidth:number}}
+ *   `logWidth` is the class width in decades; no bins without a positive value
+ */
+export function binAllLog(seriesData) {
+  let min = Infinity;
+  let max = -Infinity;
+  let n = 0;
+  for (const s of seriesData) {
+    if (s.visible === false) continue;
+    for (const v of s.values) {
+      if (!(v > 0)) continue;
+      n++;
+      if (v < min) min = v;
+      if (v > max) max = v;
+    }
+  }
+  if (n === 0) return { bins: [], globalMin: 1, globalMax: 10, logWidth: 1 };
+  const logWidth = logClassWidth(Math.log10(max / min), autoBinCount(n));
+  // The tolerance keeps float noise from adding an empty class at an edge.
+  const first = Math.floor(Math.log10(min) / logWidth + 1e-9);
+  const last = Math.max(first + 1, Math.ceil(Math.log10(max) / logWidth - 1e-9));
+  const edges = [];
+  for (let k = first; k <= last; k++) edges.push(Number((10 ** (k * logWidth)).toPrecision(12)));
+  const bins = seriesData.map((s) => {
+    if (s.visible === false) return [];
+    const out = edges.slice(0, -1).map((xMin, i) => ({ xMin, xMax: edges[i + 1], count: 0 }));
+    for (const v of s.values) {
+      if (!(v > 0)) continue;
+      let i = Math.min(out.length - 1, Math.max(0, Math.floor(Math.log10(v) / logWidth) - first));
+      if (i + 1 < out.length && v >= edges[i + 1]) i++;
+      else if (i > 0 && v < edges[i]) i--;
+      out[i].count++;
+    }
+    return out;
+  });
+  return { bins, globalMin: edges[0], globalMax: edges[edges.length - 1], logWidth };
+}
+
 // ─── Statistics Engine ──────────────────────────────────────
 /**
  * Linear-interpolated percentile of a sorted array.

@@ -2,7 +2,7 @@
  * Dot plot math: stack columns and dot size (core/chart/dot-stacks.js).
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
-import { stackColumns, dotLayout, MAX_COLUMNS } from '../../../js/core/chart/dot-stacks.js';
+import { stackColumns, logStackColumns, dotLayout, MAX_COLUMNS } from '../../../js/core/chart/dot-stacks.js';
 
 const g = (...values) => ({ values });
 const at = (s) => s.columns.map((c) => c.at);
@@ -97,5 +97,25 @@ suite('dot-stacks: dot size', () => {
 
   test('a smaller chosen size lowers the limit', () => {
     assertDeepEqual(dotLayout({ columnPx: 40, rowPx: 90, maxCount: 30, maxSize: 3 }), { size: 3, perDot: 1 });
+  });
+});
+
+suite('dot-stacks: columns on a log axis', () => {
+  test('values far enough apart keep their exact position', () => {
+    const s = logStackColumns([{ values: [1, 10, 10, 100, 1000] }]);
+    assertEqual(s.exact, true);
+    assertDeepEqual(s.columns.map((c) => [c.at, c.counts[0]]), [[1, 1], [10, 2], [100, 1], [1000, 1]]);
+  });
+
+  test('dense values stand in classes of equal width in decades', () => {
+    const values = Array.from({ length: 400 }, (_, i) => 10 ** (i / 100));
+    const s = logStackColumns([{ values }]);
+    assertEqual(s.exact, false);
+    assertEqual(s.columns.reduce((n, c) => n + c.counts[0], 0), 400);
+    for (const c of s.columns) assertEqual(Math.abs(Math.log10(c.hi / c.lo) - s.width) < 1e-9, true);
+  });
+
+  test('values ≤ 0 are left out', () => {
+    assertDeepEqual(logStackColumns([{ values: [-1, 0, 5] }]).columns.map((c) => c.at), [5]);
   });
 });

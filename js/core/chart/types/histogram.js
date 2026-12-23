@@ -14,9 +14,9 @@ import {
 import {
   edSection, edSelectRow, edCheckboxRow, edInlineNum, edRangeRow, edCaption,
 } from '../chart-editor.js';
-import { binAll, seriesMoments, cumulativePercent, computeBoxStats } from '../histogram-series.js';
+import { binAll, binAllLog, seriesMoments, cumulativePercent, computeBoxStats } from '../histogram-series.js';
 import {
-  drawSeriesBars, drawNormalCurves, normalPeak, binTooltip, drawPareto, PARETO_AXIS_W, PARETO_COLOR,
+  drawSeriesBars, drawNormalCurves, normalPeak, normalPeakLog, binTooltip, drawPareto, PARETO_AXIS_W, PARETO_COLOR,
   stripHeight, drawBoxStrip, boxTooltip, BOX_H, BOX_GAP,
 } from '../histogram-series-draw.js';
 
@@ -232,9 +232,36 @@ export default class HistogramChart extends ChartBase {
     return Array.isArray(this.config.series) && this.config.series.length > 0;
   }
 
-  /** Shared bins of the series path (cached on the instance for tooltips). */
+  /**
+   * @override Only the series path builds its classes for the scale; given
+   * bins and density curves of the data path stay linear.
+   */
+  _logAxes() {
+    return { x: this._isSeriesMode(), y: false };
+  }
+
+  /** @override Values of the visible series. */
+  _axisValues(axis) {
+    if (axis !== 'x' || !this._isSeriesMode()) return null;
+    return this.config.series.filter((s) => s.visible !== false).flatMap((s) => s.values || []);
+  }
+
+  /** @override The classes span the log axis, not the values inside them. */
+  _axisExtentValues(axis) {
+    if (axis !== 'x' || !this._isSeriesMode()) return null;
+    const { globalMin, globalMax } = this._resolveSeriesBins();
+    return [globalMin, globalMax];
+  }
+
+  /**
+   * Shared bins of the series path (cached on the instance for tooltips). On a
+   * log axis the classes are equally wide there; a given width is in units of
+   * the values and applies on the linear axis only.
+   */
   _resolveSeriesBins() {
-    this._seriesBins = binAll(this.config.series, this.config.binWidth || null);
+    this._seriesBins = this._axisScaleType('x') === 'log10'
+      ? binAllLog(this.config.series)
+      : binAll(this.config.series, this.config.binWidth || null);
     return this._seriesBins;
   }
 
@@ -250,7 +277,7 @@ export default class HistogramChart extends ChartBase {
     this.config.series.forEach((s, si) => {
       if (s.visible === false) return;
       for (const b of res.bins[si]) top = Math.max(top, b.count);
-      if (s.showNormalCurve !== false) top = Math.max(top, normalPeak(s.values, res.binWidth));
+      if (s.showNormalCurve !== false) top = Math.max(top, res.logWidth ? normalPeakLog(s.values, res.logWidth) : normalPeak(s.values, res.binWidth));
     });
     return { xMin: res.globalMin, xMax: res.globalMax, yMin: 0, yMax: (top || 1) * 1.12 };
   }
@@ -353,7 +380,7 @@ export default class HistogramChart extends ChartBase {
     if (this._isSeriesMode()) {
       const res = this._seriesBins || this._resolveSeriesBins();
       drawSeriesBars(plotGroup, defs, this._uid, this.config.series, res, xScale, yScale, this.config.barGap);
-      drawNormalCurves(plotGroup, this.config.series, res.binWidth, xScale, yScale, xTick.min, xTick.max);
+      drawNormalCurves(plotGroup, this.config.series, res, xScale, yScale, xTick.min, xTick.max);
       const pi = this._paretoSeriesIndex();
       if (pi >= 0 && res.bins[pi].length) {
         drawPareto(svg, plotGroup, res.bins[pi], cumulativePercent(res.bins[pi]), xScale, _plotArea, {

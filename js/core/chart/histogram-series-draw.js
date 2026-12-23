@@ -83,26 +83,45 @@ export function normalPeak(values, binWidth) {
 }
 
 /**
- * Draw one normal curve per visible series (scaled by n · binWidth).
+ * Peak height of a series' normal curve over classes of equal width on a log
+ * axis: the largest value of `n · logWidth · ln 10 · x · f(x)`.
+ * @param {number[]} values
+ * @param {number} logWidth - class width in decades
+ * @returns {number} 0 when the standard deviation is 0
+ */
+export function normalPeakLog(values, logWidth) {
+  const { n, mean, sd } = seriesMoments(values);
+  if (!(sd > 0)) return 0;
+  // Zero of the derivative of x · f(x): x² − mean · x − sd² = 0.
+  const x = (mean + Math.sqrt(mean * mean + 4 * sd * sd)) / 2;
+  const z = (x - mean) / sd;
+  return (n * logWidth * Math.LN10 * x * Math.exp(-0.5 * z * z)) / (sd * Math.sqrt(2 * Math.PI));
+}
+
+/**
+ * Draw one normal curve per visible series: expected count per class. On
+ * classes of equal width that is n · binWidth · f(x), on a log axis
+ * n · logWidth · ln 10 · x · f(x).
  * @param {SVGGElement} group
  * @param {object[]} series
- * @param {number} binWidth
+ * @param {{ binWidth?: number, logWidth?: number }} classes - from binAll or binAllLog
  * @param {Function} xScale
  * @param {Function} yScale
  * @param {number} xFrom - left end of the visible x range
  * @param {number} xTo - right end of the visible x range
  */
-export function drawNormalCurves(group, series, binWidth, xScale, yScale, xFrom, xTo) {
+export function drawNormalCurves(group, series, { binWidth, logWidth }, xScale, yScale, xFrom, xTo) {
   series.forEach((s, si) => {
     if (s.visible === false || s.showNormalCurve === false) return;
     const { n, mean, sd } = seriesMoments(s.values);
     if (n < 2 || !(sd > 0)) return;
-    const scale = n * binWidth;
+    const log = logWidth !== undefined;
+    const scale = log ? n * logWidth * Math.LN10 : n * /** @type {number} */ (binWidth);
     let d = '';
     for (let i = 0; i <= CURVE_STEPS; i++) {
-      const x = xFrom + ((xTo - xFrom) * i) / CURVE_STEPS;
+      const x = log ? xFrom * (xTo / xFrom) ** (i / CURVE_STEPS) : xFrom + ((xTo - xFrom) * i) / CURVE_STEPS;
       const z = (x - mean) / sd;
-      const yv = scale * Math.exp(-0.5 * z * z) / (sd * Math.sqrt(2 * Math.PI));
+      const yv = scale * (log ? x : 1) * Math.exp(-0.5 * z * z) / (sd * Math.sqrt(2 * Math.PI));
       d += `${i === 0 ? 'M' : 'L'}${xScale(x).toFixed(2)},${yScale(yv).toFixed(2)}`;
     }
     svgEl('path', {
@@ -184,6 +203,8 @@ export function stripHeight(rows) {
 
 /**
  * Boxplot strip below the plot: one horizontal box per row on the bars' x scale.
+ * On a log axis parts <= 0 have no place: they are left out, a line or box
+ * reaching below ends at the left edge.
  * @param {SVGSVGElement} svg
  * @param {SVGDefsElement} defs
  * @param {string|number} uid
@@ -197,26 +218,28 @@ export function drawBoxStrip(svg, defs, uid, rows, xScale, pa, top) {
   const clip = svgEl('clipPath', { id: clipId }, defs);
   svgEl('rect', { x: pa.x, y: top, width: pa.w, height: stripHeight(rows.length) }, clip);
   const g = svgEl('g', { 'clip-path': `url(#${clipId})`, 'data-box-strip': '' }, svg);
+  const has = (v) => Number.isFinite(xScale(v));
+  const at = (v) => (has(v) ? xScale(v) : pa.x);
   rows.forEach(({ si, series, stats }, ri) => {
     const y = top + BOX_GAP + ri * (BOX_H + BOX_GAP);
     const cy = y + BOX_H / 2;
     const stroke = resolveColor(series.borderColor);
     const box = svgEl('g', { 'data-box': si }, g);
     const line = (x1, y1, x2, y2, extra = {}) => svgEl('line', { x1, y1, x2, y2, stroke, 'stroke-width': 1.5, ...extra }, box);
-    line(xScale(stats.whiskerLo), cy, xScale(stats.q1), cy);
-    line(xScale(stats.q3), cy, xScale(stats.whiskerHi), cy);
-    line(xScale(stats.whiskerLo), y + 5, xScale(stats.whiskerLo), y + BOX_H - 5);
-    line(xScale(stats.whiskerHi), y + 5, xScale(stats.whiskerHi), y + BOX_H - 5);
-    const x1 = xScale(stats.q1);
-    svgEl('rect', {
-      x: x1, y, width: Math.max(1, xScale(stats.q3) - x1), height: BOX_H,
+    if (has(stats.q1)) line(at(stats.whiskerLo), cy, at(stats.q1), cy);
+    if (has(stats.whiskerHi)) line(at(stats.q3), cy, at(stats.whiskerHi), cy);
+    if (has(stats.whiskerLo)) line(at(stats.whiskerLo), y + 5, at(stats.whiskerLo), y + BOX_H - 5);
+    if (has(stats.whiskerHi)) line(at(stats.whiskerHi), y + 5, at(stats.whiskerHi), y + BOX_H - 5);
+    const x1 = at(stats.q1);
+    if (has(stats.q3)) svgEl('rect', {
+      x: x1, y, width: Math.max(1, at(stats.q3) - x1), height: BOX_H,
       fill: resolveColor(series.fillColor), 'fill-opacity': 0.35, stroke, 'stroke-width': 1.5, 'data-box-iqr': '',
     }, box);
-    line(xScale(stats.median), y, xScale(stats.median), y + BOX_H, { 'stroke-width': 2.5, 'data-box-median': '' });
+    if (has(stats.median)) line(xScale(stats.median), y, xScale(stats.median), y + BOX_H, { 'stroke-width': 2.5, 'data-box-median': '' });
     const mx = xScale(stats.mean);
-    svgEl('path', { d: `M${mx},${cy - 5}L${mx + 5},${cy}L${mx},${cy + 5}L${mx - 5},${cy}Z`, fill: stroke, 'data-box-mean': '' }, box);
+    if (has(stats.mean)) svgEl('path', { d: `M${mx},${cy - 5}L${mx + 5},${cy}L${mx},${cy + 5}L${mx - 5},${cy}Z`, fill: stroke, 'data-box-mean': '' }, box);
     stats.outliers.forEach((v) => {
-      svgEl('circle', { cx: xScale(v), cy, r: 2.5, fill: 'none', stroke, 'stroke-width': 1.2, 'data-box-outlier': '' }, box);
+      if (has(v)) svgEl('circle', { cx: xScale(v), cy, r: 2.5, fill: 'none', stroke, 'stroke-width': 1.2, 'data-box-outlier': '' }, box);
     });
   });
 }

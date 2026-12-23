@@ -4,7 +4,7 @@
  */
 import { suite, test, assertEqual, assertAlmostEqual, assertDeepEqual } from '../../test-utils.js';
 import {
-  autoBinCount, computeBins, globalRange, autoBinWidth, binAll,
+  autoBinCount, computeBins, globalRange, autoBinWidth, binAll, binAllLog,
   percentile, computeBoxStats, seriesMoments, cumulativePercent,
 } from '../../../js/core/chart/histogram-series.js';
 
@@ -126,5 +126,45 @@ suite('histogram-series — moments, box n, cumulation', () => {
   });
   test('cumulativePercent with zero total is all 0', () => {
     assertDeepEqual(cumulativePercent([{ count: 0 }, { count: 0 }]), [0, 0]);
+  });
+});
+
+suite('histogram-series — classes on a log axis (pure)', () => {
+  const total = (bins) => bins.reduce((n, b) => n + b.count, 0);
+
+  test('all classes have the same width in decades and count every positive value once', () => {
+    const values = [1, 2, 5, 9, 10, 30, 99, 100, 640, 1000];
+    const { bins, logWidth, globalMin, globalMax } = binAllLog([{ values }]);
+    assertEqual(total(bins[0]), values.length);
+    assertEqual(globalMin, 1);
+    assertEqual(globalMax, 1000);
+    for (const b of bins[0]) assertAlmostEqual(Math.log10(b.xMax / b.xMin), logWidth, 1e-9);
+    assertDeepEqual(bins[0].slice(1).map((b) => b.xMin), bins[0].slice(0, -1).map((b) => b.xMax));
+  });
+
+  test('powers of ten are class edges and belong to the class above', () => {
+    const { bins } = binAllLog([{ values: [1, 3, 10, 20, 100, 500, 1000, 4000] }]);
+    const at10 = bins[0].find((b) => b.xMin === 10);
+    assertEqual(at10?.xMin, 10);
+    assertEqual(bins[0].some((b) => b.xMin < 10 && b.xMax > 10), false);
+  });
+
+  test('values ≤ 0 are left out; without a positive value there are no classes', () => {
+    assertEqual(total(binAllLog([{ values: [-5, 0, 1, 10, 100] }]).bins[0]), 3);
+    assertDeepEqual(binAllLog([{ values: [-5, 0] }]).bins, []);
+  });
+
+  test('series share the classes, a hidden one gets none', () => {
+    const { bins } = binAllLog([{ values: [1, 10] }, { values: [1000, 2000] }, { values: [1e9], visible: false }]);
+    assertEqual(bins[0].length, bins[1].length);
+    assertDeepEqual(bins[2], []);
+  });
+
+  test('one value and a narrow range get classes near Sturges, never one single bar', () => {
+    assertEqual(total(binAllLog([{ values: [5] }]).bins[0]), 1);
+    const narrow = binAllLog([{ values: [100, 101, 102, 103, 105, 106, 108, 110] }]).bins[0];
+    assertEqual(narrow.length >= 3 && narrow.length <= 9, true, `${narrow.length} classes`);
+    const wide = binAllLog([{ values: [1e-9, 1e-3, 1, 1e4, 1e9] }]).bins[0];
+    assertEqual(wide.length >= 2 && wide.length <= 9, true, `${wide.length} classes`);
   });
 });

@@ -102,6 +102,18 @@ export function stackColumns(groups, binWidth = null) {
 }
 
 /**
+ * Stack columns for a log10 axis: the automatic columns of `stackColumns`,
+ * built on the logarithms of the positive values. `width` is in decades.
+ * @param {readonly { values: readonly number[] }[]} groups
+ * @returns {Stacks}
+ */
+export function logStackColumns(groups) {
+  const stacks = stackColumns(groups.map((g) => ({ values: g.values.filter((v) => v > 0).map(Math.log10) })));
+  const back = (/** @type {number} */ v) => tidy(10 ** v);
+  return { ...stacks, columns: stacks.columns.map((c) => ({ ...c, at: back(c.at), lo: back(c.lo), hi: back(c.hi) })) };
+}
+
+/**
  * Smallest of 1, 2, 5, 10, 20 … with which `count` values need at most `maxDots` dots.
  * @param {number} count
  * @param {number} maxDots

@@ -17,6 +17,7 @@
       <div class="field-group" data-ref="bin-width-row" x-show="isManual">
         <label data-help-key="modules.histogram.fields.binWidth.help" x-text="t('binWidth')"></label>
         <input class="field field--num" data-ref="bin-width" x-field="model.binWidth" :placeholder="t('binWidthAuto')">
+        <span class="field-hint" data-ref="bin-width-hint" x-show="binWidthUnused" x-text="t('binWidthLinearOnly')"></span>
       </div>
     </div>
 

@@ -5,7 +5,7 @@
  *
  * Config:
  *   groups: [{ name, values, visible?, color?, stroke?, key? }]
- *   binWidth: null          class width of the stacks; automatic when empty
+ *   binWidth: null          class width of the stacks; automatic when empty and on a log axis
  *   pointSize: 10           largest dot diameter in px
  *   pointSymbol: 'circle'
  *   pointStrokeWidth: 1
@@ -19,7 +19,7 @@ import { h } from '../../dom.js';
 import { formatNumber } from '../../number-format.js';
 import { svgEl, svgText, resolveColor, getChartColors, drawMarker } from '../chart-core.js';
 import { edSection, edInlineNum, edCaption, setInvalid } from '../chart-editor.js';
-import { stackColumns, dotLayout } from '../dot-stacks.js';
+import { stackColumns, logStackColumns, dotLayout } from '../dot-stacks.js';
 
 /** Share of a row the tallest stack may fill. */
 const ROW_FILL = 0.85;
@@ -64,9 +64,15 @@ export default class DotPlotChart extends ChartBase {
       .filter(({ group }) => group.visible !== false);
   }
 
+  /** The value axis is drawn on a log10 scale. @returns {boolean} */
+  _isLog() {
+    return this._axisScaleType('x') === 'log10';
+  }
+
   /** Stack columns of the drawn groups. @returns {import('../dot-stacks.js').Stacks} */
   _stacks() {
-    return stackColumns(this._rows().map(({ group }) => ({ values: group.values || [] })), this.config.binWidth);
+    const groups = this._rows().map(({ group }) => ({ values: group.values || [] }));
+    return this._isLog() ? logStackColumns(groups) : stackColumns(groups, this.config.binWidth);
   }
 
   /** Tallest stack of one group. @param {import('../dot-stacks.js').Stacks} stacks @returns {number} */
@@ -102,6 +108,21 @@ export default class DotPlotChart extends ChartBase {
   /** @override — the y axis holds the rows; only x has a value range. */
   _axisRangeAxes() {
     return { x: true, y: false };
+  }
+
+  /** @override The value axis may switch to log10. */
+  _logAxes() {
+    return { x: true, y: false };
+  }
+
+  /** @override Values of the drawn groups. */
+  _axisValues(axis) {
+    return axis === 'x' ? this._rows().flatMap(({ group }) => group.values || []) : null;
+  }
+
+  /** @override The columns span a log axis: a class centre may lie beside its values. */
+  _axisExtentValues(axis) {
+    return axis === 'x' ? this._stacks().columns.map((c) => c.at) : null;
   }
 
   /** @override — x spans the columns with half a class on both sides, y the rows. */
@@ -145,7 +166,9 @@ export default class DotPlotChart extends ChartBase {
     this._drawn = null;
     if (!rows.length) return;
 
-    const columnPx = Math.abs(xScale(stacks.width) - xScale(0));
+    const columnPx = this._isLog()
+      ? Math.abs(xScale(10 ** stacks.width) - xScale(1))
+      : Math.abs(xScale(stacks.width) - xScale(0));
     const { size, perDot } = this._dots(stacks, plotArea.h, columnPx);
     const slot = Math.abs(yScale(1) - yScale(0));
     const tickSize = this.config.tickSize || 11;
@@ -299,7 +322,8 @@ export default class DotPlotChart extends ChartBase {
     input.dataset.ed = 'binWidth';
     input.placeholder = this.context?.i18n?.t('chart.editor.auto') ?? '';
     // Kept as typed but not applied: the field says why the stacks are automatic.
-    if (cfg.binWidth && !this._stacks().applied) setInvalid(input, th('binWidthTooSmall'));
+    if (cfg.binWidth && this._isLog()) setInvalid(input, th('binWidthLinearOnly'));
+    else if (cfg.binWidth && !this._stacks().applied) setInvalid(input, th('binWidthTooSmall'));
     sec.appendChild(row);
     inner.appendChild(sec);
   }

@@ -1788,11 +1788,12 @@
       },
       "dotPlot": {
         "help": {
-          "binWidth": "Width of the class whose values form one stack, greater than 0. The stacks stand on multiples of the width. Empty means automatic: the dots stand on the exact value or, where values lie close together, in narrow classes. If the width gave more than 500 stacks, the automatic classes apply."
+          "binWidth": "Width of the class whose values form one stack, greater than 0. The stacks stand on multiples of the width. Empty means automatic: the dots stand on the exact value or, where values lie close together, in narrow classes. If the width gave more than 500 stacks, the automatic classes apply. On the logarithmic axis they always apply."
         },
         "appearance": "Appearance",
         "binWidth": "Bin width",
         "binWidthInvalid": "Greater than 0",
+        "binWidthLinearOnly": "Applies on the linear axis only",
         "binWidthTooSmall": "Bin width too small – automatic stacks"
       },
       "individualValuePlot": {
