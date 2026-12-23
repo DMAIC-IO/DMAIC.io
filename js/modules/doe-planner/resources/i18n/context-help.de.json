@@ -238,6 +238,9 @@
         "help": "Der Startwert der Phase wie in seed."
       }
     },
+    "tab": {
+      "help": "Der gezeigte Bereich: factors (Faktoren und Zielgrößen), design (Design-Typ, Parameter und Bewertung) oder runs (Versuchsplan, Datenblatt und Streuungsanalyse). Jeder Wechsel ist ein Schritt, den Rückgängig zurücknimmt."
+    },
     "analysisResponseIdx": {
       "help": "Die Zielgröße der Dispersionsanalyse und der Übergabe an die Regression, 0 = Y1."
     },

@@ -22,6 +22,7 @@
 
 /**
  * @typedef {object} StateView
+ * @property {'factors'|'design'|'runs'} tab
  * @property {number} analysisResponseIdx
  * @property {number} activePhaseIdx
  */

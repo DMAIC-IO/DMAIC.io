@@ -96,6 +96,7 @@ async function importAndRestore(file) {
 const ADDED_WITHOUT_BUMP = {
   'transformed-imr-chart': [{ since: '2.4.0', fields: { mrChart: {} } }],
   'distribution-fit': [{ since: '2.5.0', fields: { trials: null } }],
+  'doe-planner': [{ since: '2.12.0', fields: { tab: 'factors' } }],
   regression: [
     { since: '2.11.0', fields: { wholePlotRef: null } },
     { since: '2.12.0', fields: { effectsParetoEdits: {}, effectsNormalEdits: {} } },

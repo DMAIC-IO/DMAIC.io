@@ -42,6 +42,7 @@ import { applyEdits, codedToActualRows } from '../domain/runtable.js';
 import { augmentRows } from '../domain/generate.js';
 import { augmentStack, responseSyncPlan, regressionHandoverStack } from '../domain/stacks.js';
 import { UiState } from './state.js';
+import { tabsView } from './tabs.js';
 import { factorsView } from './factors.js';
 import { designView } from './design.js';
 import { optimalView } from './optimal.js';
@@ -439,5 +440,5 @@ export default createModule({
       },
     }),
   },
-  view: [tasksView, factorsView, designView, optimalView, evaluationView, analysisView, evopView, runsView],
+  view: [tasksView, tabsView, factorsView, designView, optimalView, evaluationView, analysisView, evopView, runsView],
 });

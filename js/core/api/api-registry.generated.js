@@ -12816,6 +12816,7 @@ export const API_REGISTRY = {
       }
     ],
     "viewFields": [
+      "tab",
       "analysisResponseIdx",
       "activePhaseIdx"
     ],

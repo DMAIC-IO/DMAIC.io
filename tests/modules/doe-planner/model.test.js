@@ -89,7 +89,7 @@ suite('doe-planner Model — Felder und Vorgaben', () => {
     const j = new State().toJSON();
     assertDeepEqual(Object.keys(j), ['_schema', 'doeName', 'designType', 'factors', 'responses', 'options', 'seed',
       'selectedRes', 'selectedPBIdx', 'design', 'previewEdits', 'worksheetRef', 'sourceWorksheet', 'projectMode',
-      'projectName', 'projectPhases', 'analysisResponseIdx', 'activePhaseIdx']);
+      'projectName', 'projectPhases', 'tab', 'analysisResponseIdx', 'activePhaseIdx']);
   });
 
   test('Plantypen im Schema gleich dem Register', () => {

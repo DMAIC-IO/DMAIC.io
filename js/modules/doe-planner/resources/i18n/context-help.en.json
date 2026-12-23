@@ -238,6 +238,9 @@
         "help": "The seed of the phase as in seed."
       }
     },
+    "tab": {
+      "help": "The area shown: factors (factors and responses), design (design type, parameters and evaluation) or runs (run table, datasheet and dispersion analysis). Every change is a step that undo takes back."
+    },
     "analysisResponseIdx": {
       "help": "The response of the dispersion analysis and the regression handover, 0 = Y1."
     },

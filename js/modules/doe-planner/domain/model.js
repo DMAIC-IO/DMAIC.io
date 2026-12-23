@@ -508,6 +508,7 @@ export class State extends defineModel({
     })),
   },
   view: {
+    tab: oneOf(['factors', 'design', 'runs']),
     analysisResponseIdx: number({ integer: true, min: 0 }),
     activePhaseIdx: number({ integer: true, min: -1, default: -1 }),
   },
