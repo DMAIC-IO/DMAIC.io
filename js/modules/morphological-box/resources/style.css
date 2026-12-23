@@ -1,9 +1,21 @@
 /* D.Mike — Morphological Box Module */
 
-.morphological-box {
+/* The right margin sits inside the scrolling body: room for help buttons that
+   overhang the last control, and the scrollbar stays at the edge. */
+.module-container.morphological-box {
+  padding-right: 0;
+}
+
+.morphological-box__body {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-md);
+  padding-right: var(--spacing-m);
+}
+
+/* The body scrolls as a whole; a scrolling child would otherwise be squeezed. */
+.morphological-box__body > * {
+  flex-shrink: 0;
 }
 
 .morphological-box__empty,
