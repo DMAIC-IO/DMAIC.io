@@ -22,6 +22,7 @@ import {
 import { writeCsv, writeWorkbook } from '../exporter.js';
 import { icon } from '../icon.js';
 import { h } from '../dom.js';
+import { isReadOnly, setReadonlyLock } from '../readonly-lock.js';
 import { debounce } from '../debounce.js';
 import { rgbLuminance } from './color-schemes.js';
 import { resolvePlotFill } from './plot-fill.js';
@@ -2916,6 +2917,10 @@ export default class ChartBase {
       popModebar.setEditorOpen(true);
       this._setEditorOpen(true);
     }
+    // The popout hangs on <body>, outside the locked module area of a completed
+    // project; the panel locks itself for as long as it is out here.
+    const readOnly = isReadOnly(overlay);
+    if (readOnly) setReadonlyLock(this._editorPanel, true);
     requestAnimationFrame(() => this.render());
 
     // ── Drag title bar ──
@@ -2956,7 +2961,8 @@ export default class ChartBase {
       origWrap.appendChild(this._zoomRect);
       origWrap.appendChild(this._crosshair);
 
-      // Move editor panel back and close it
+      // Move editor panel back (the module area locks it there) and close it
+      if (readOnly) setReadonlyLock(this._editorPanel, false);
       this._card.appendChild(this._editorPanel);
       if (this._editorOpen) {
         this._editorOpen = false;

@@ -47,3 +47,27 @@ suite('ChartBase — fileName', () => {
     done();
   });
 });
+
+suite('ChartBase — editor popout in a completed project', () => {
+  const enabled = (sel) => [...document.querySelectorAll(`${sel} input, ${sel} select`)].filter((el) => !el.disabled).length;
+
+  for (const [name, readOnly] of [['open project: inputs stay usable', false], ['completed project: inputs are locked, closing releases them', true]]) {
+    test(name, () => {
+      const { host, chart, done } = mount({ title: 'T' });
+      document.body.classList.toggle('dmike--readonly', readOnly);
+      try {
+        chart._openPopout({ withEditor: true });
+        const popout = '.dmike-chart-popout-overlay .dmike-chart-editor';
+        assertTrue(!!document.querySelector(`${popout} input[data-key="title"]`), 'title input');
+        assertEqual(enabled(popout) > 0, !readOnly);
+        const close = document.querySelector('.dmike-chart-popout-close');
+        assertEqual(close.disabled, false, 'close button');
+        close.click();
+        assertTrue([...host.querySelectorAll('.dmike-chart-editor input')].some((el) => !el.disabled), 'released after closing');
+      } finally {
+        document.body.classList.remove('dmike--readonly');
+        done();
+      }
+    });
+  }
+});
