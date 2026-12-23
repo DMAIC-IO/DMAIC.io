@@ -214,13 +214,13 @@ function controlsBox(steps, { step, sourceIdx, targetIdx }, { t, c, measure }) {
  * @param {Tools} tools
  * @returns {{ h: number, draw: (y: number) => SceneItem[] }}
  */
-function reworkChips(loopSteps, { left, boxLeft, boxH }, { t, c, measure }) {
+function reworkChips(loopSteps, { left, boxLeft, boxH }, { c, measure }) {
   const right = boxLeft + COL_W;
   /** @type {Array<Array<{ x: number, w: number, h: number, lines: string[], empty: boolean }>>} */
   const rows = [[]];
   let cursor = boxLeft - CHIP_GAP;
   for (const { title } of loopSteps) {
-    const text = title || t('loopStepPlaceholder');
+    const text = title || '—';
     const w = Math.min(Math.max(measure(text, BODY.size) + 20, CHIP_MIN), right - left - CHIP_GAP);
     if (cursor - w < left) {
       rows.push([]);

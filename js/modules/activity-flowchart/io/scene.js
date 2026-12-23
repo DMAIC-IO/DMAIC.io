@@ -5,7 +5,8 @@
  *
  * The arrows follow the flow: from each step to the next one of its band,
  * turned around in a detour that runs back. A detour starts at the "no" of the
- * diamond above it and ends in an arrow up to its re-entry or in a dot.
+ * diamond above it and ends in an arrow up to its re-entry or in a dot. Where
+ * the card of another detour stands in between, the "no" is led past it.
  */
 import { MAIN_BRANCH } from '../domain/branches.js';
 import { bandFlow, layoutOf } from '../domain/layout.js';
@@ -28,6 +29,9 @@ const DIAMOND_MIN_H = 120;
 const QUESTION_W = 116;
 const QUESTION = { size: 12, line: 17, weight: 400 };
 const WORD = { size: 11, line: 14, weight: 600 };
+/** Distance of a "no" line from the card that it passes, and of two such lines. */
+const PASS = 5;
+const PASS_STEP = 4;
 /** Length of the "no" arrow below the diamond. */
 const NO_H = 24;
 /** Where a re-entry's name starts below the top of its row. */
@@ -45,8 +49,9 @@ const MID = COL_W / 2;
  * @typedef {ReturnType<typeof sceneColors>} Colors
  * @typedef {{ t: (key: string) => string, colors: Colors, measure: Measure }} Tools
  * @typedef {ReturnType<typeof gridScene>['cellBox']} CellBox
- * @typedef {{ row: number, members: number[], owner: number, target: number, back: boolean }} Band
- *   indexes into the steps; `owner` and `target` are -1 where there is none
+ * @typedef {{ row: number, members: number[], owner: number, target: number, back: boolean, named: boolean }} Band
+ *   indexes into the steps; `owner` and `target` are -1 where there is none;
+ *   `named`: no line can lead to the target, only its name is shown
  */
 
 /** @param {Partial<Record<string, string>>} colors */
@@ -58,7 +63,7 @@ const arrowHead = (x, y, dir, fill, role) => (
 
 /**
  * A decision: diamond with its question, number at the top left, "yes" at the
- * corner the flow leaves by and the "no" arrow below. The diamond grows with the question
+ * corner the flow leaves by and "no" below; `noItems` draws the arrow. The diamond grows with the question
  * so that the corners of the text block stay inside.
  * @param {Step} step
  * @param {Tools & { number: string, back?: boolean }} opts `back`: the band runs to the left
@@ -81,8 +86,6 @@ export function diamondBlock(step, { number, back = false, t, colors: c, measure
         ...textLines(lines, cx, cy - textH / 2, QUESTION, c.textPrimary, 'center').map((it) => ({ ...it, role: 'question' })),
         ...badgeItems({ x: cx - half, y, h: 20, text: number, size: 11, color: c.accent, bg: c.accentBg }, measure),
         ...textLines([t('yes')], back ? cx - half - 4 : cx + half + 4, cy - WORD.line / 2, WORD, c.textSecondary, back ? 'right' : 'left'),
-        { kind: 'line', x1: cx, y1: bottom, x2: cx, y2: bottom + NO_H - 8, stroke: c.connector },
-        arrowHead(cx, bottom + NO_H, 1, c.connector),
         ...textLines([t('no')], cx + 8, bottom + 4, WORD, c.textSecondary),
       ];
     },
@@ -102,14 +105,33 @@ function targetBlock(name, { colors: c, measure }) {
   };
 }
 
+/**
+ * A target that no line can reach, named beside the last card of the detour or,
+ * in an empty one, under its diamond.
+ * @param {string} name @param {'left'|'right'|'center'} align @param {Tools} tools @returns {Block}
+ */
+function nameBlock(name, align, { colors: c, measure }) {
+  const lines = wrapText(align === 'right' ? `${name} ←` : `→ ${name}`, COL_W, WORD.size, measure, WORD.weight);
+  const top = HEADER_MID - WORD.line / 2;
+  const dx = { left: 0, center: MID, right: COL_W }[align];
+  return {
+    w: COL_W,
+    h: top + lines.length * WORD.line,
+    draw: (x, y) => textLines(lines, x + dx, y + top, WORD, c.accent, align).map((it) => ({ ...it, role: 'target' })),
+  };
+}
+
 /** Name of a step as on screen. @param {Step} step @param {Tools['t']} t @returns {string} */
 function stepName(step, t) {
   if (step.kind === 'decision') return step.decision?.label || t('unnamedDecision');
   return step.title || t('unnamedStep');
 }
 
-/** The bands with their steps, owner and re-entry. @param {Steps} steps @param {ReadonlyArray<BandRow>} rows @returns {Band[]} */
-function bandsOf(steps, rows) {
+/**
+ * The bands with their steps, owner and re-entry.
+ * @param {Steps} steps @param {ReadonlyArray<BandRow>} rows @param {Set<string>} unreachable @returns {Band[]}
+ */
+function bandsOf(steps, rows, unreachable) {
   return rows.map(({ id, ownerId }, row) => {
     const owner = steps.findIndex((s) => s.id === ownerId);
     const flow = owner < 0 ? null : bandFlow(steps, steps[owner]);
@@ -118,6 +140,7 @@ function bandsOf(steps, rows) {
       members: steps.flatMap((s, i) => (s.branchId === id ? [i] : [])),
       target: flow ? steps.indexOf(/** @type {Step} */ (flow.target)) : -1,
       back: flow?.backward ?? false,
+      named: owner >= 0 && unreachable.has(steps[owner].id),
     };
   });
 }
@@ -143,16 +166,61 @@ function flowItems({ row, members, back }, cols, cellBox, c) {
 }
 
 /**
+ * The "no" arrow from a diamond to its detour: straight down when nothing
+ * stands in between, else through the gap on the left past the other cards.
+ * @param {number} row row of the detour @param {Cell} at the diamond
+ * @param {number} pass which line past this column it is, from 0; -1 for straight down
+ * @param {CellBox} cellBox @param {Colors} c
+ * @returns {SceneItem[]}
+ */
+function noItems(row, at, pass, cellBox, c) {
+  const from = cellBox(at.row, at.col);
+  const cx = from.x + MID;
+  const end = from.y + at.block.h;
+  const line = (/** @type {number} */ x1, /** @type {number} */ y1, /** @type {number} */ x2, /** @type {number} */ y2) => (
+    { kind: 'line', role: 'no', x1, y1, x2, y2, stroke: c.connector });
+  if (pass < 0) return [line(cx, end - NO_H, cx, end - 8), arrowHead(cx, end, 1, c.connector, 'no-head')];
+  const side = from.x - PASS - pass * PASS_STEP;
+  const tip = cellBox(row, at.col).y;
+  return [
+    line(cx, end - NO_H, cx, end - 4), line(cx, end - 4, side, end - 4), line(side, end - 4, side, tip - 12),
+    line(side, tip - 12, cx, tip - 12), line(cx, tip - 12, cx, tip - 8), arrowHead(cx, tip, 1, c.connector, 'no-head'),
+  ];
+}
+
+/**
+ * For each band the place of its "no" line in the gap beside the diamond's
+ * column, -1 when nothing stands between diamond and detour.
+ * @param {Band[]} bands @param {Cell[]} cells the steps first, in their order
+ * @returns {number[]}
+ */
+function passesOf(bands, cells) {
+  /** @type {Array<{ col: number, from: number, to: number, pass: number }>} */
+  const taken = [];
+  return bands.map(({ row, owner }) => {
+    if (owner < 0) return -1;
+    const { col, row: from } = cells[owner];
+    if (!cells.some((cell) => cell.col === col && cell.row > from && cell.row < row)) return -1;
+    const beside = taken.filter((p) => p.col === col && p.from < row && p.to > from).map((p) => p.pass);
+    let pass = 0;
+    while (beside.includes(pass)) pass++;
+    taken.push({ col, from, to: row, pass });
+    return pass;
+  });
+}
+
+/**
  * The end of a detour: an arrow up to its re-entry or a dot.
  * @param {Band} band @param {number[]} cols @param {CellBox} cellBox @param {Colors} c
  * @returns {SceneItem[]}
  */
-function exitItems({ row, members, owner, target, back }, cols, cellBox, c) {
+function exitItems({ row, members, owner, target, back, named }, cols, cellBox, c) {
+  if (named) return [];
   const last = members.at(-1);
   const box = cellBox(row, cols[last ?? owner]);
   const y = box.y + HEADER_MID;
   const line = (/** @type {number} */ x1, /** @type {number} */ y1, /** @type {number} */ x2, /** @type {number} */ y2, color = c.accent) => (
-    { kind: 'line', x1, y1, x2, y2, stroke: color, width: 1.5 });
+    { kind: 'line', role: 'exit', x1, y1, x2, y2, stroke: color, width: 1.5 });
   if (target < 0) {
     if (last === undefined) return [{ kind: 'circle', role: 'end', cx: box.x + MID, cy: box.y + 6, r: 4, fill: c.connector }];
     const edge = box.x + COL_W;
@@ -177,9 +245,9 @@ function exitItems({ row, members, owner, target, back }, cols, cellBox, c) {
 export function buildActivityScene({ steps, bands: rows }, { t, colors, measure }) {
   const c = sceneColors(colors);
   const tools = { t, colors: c, measure };
-  const { colOf, count } = layoutOf(steps);
+  const { colOf, count, unreachable } = layoutOf(steps);
   const cols = steps.map((s) => Number(colOf.get(s.id)) - 1);
-  const bands = bandsOf(steps, rows);
+  const bands = bandsOf(steps, rows, unreachable);
   const rowOf = new Map(rows.map((band, row) => [band.id, row]));
 
   /** @type {Cell[]} */
@@ -193,18 +261,26 @@ export function buildActivityScene({ steps, bands: rows }, { t, colors, measure 
         : cardBlock(step, { number, colors: c, measure, substepsLabel: t('substepsLabel') }),
     };
   });
-  for (const { row, target } of bands) {
+  for (const { row, members, owner, target, back, named } of bands) {
     if (target < 0) continue;
-    cells.push({ row, col: cols[target], block: targetBlock(`${stepNumber(target)} ${stepName(steps[target], t)}`, tools) });
+    const name = `${stepNumber(target)} ${stepName(steps[target], t)}`;
+    const last = members.at(-1);
+    if (!named) cells.push({ row, col: cols[target], block: targetBlock(name, tools) });
+    else if (last === undefined) cells.push({ row, col: cols[owner], block: nameBlock(name, 'center', tools) });
+    else cells.push({ row, col: cols[last] + (back ? -1 : 1), block: nameBlock(name, back ? 'right' : 'left', tools) });
   }
 
   const grid = gridScene({
-    columns: count, rows: rows.length, cells, rowGap: LANE_GAP, minRowH: LANE_MIN_H, separator: c.border, measure,
+    columns: Math.max(count, ...cells.map(({ col }) => col + 1)), rows: rows.length, cells, rowGap: LANE_GAP, minRowH: LANE_MIN_H, separator: c.border, measure,
     labels: rows.length > 1 ? rows.map(({ label, depth }) => ({ text: label, indent: depth, color: c.textSecondary })) : [],
   });
+  const passes = passesOf(bands, cells);
   const flow = bands.flatMap((band, i) => [
     ...flowItems(band, cols, grid.cellBox, c),
-    ...(rows[i].id === MAIN_BRANCH ? [] : exitItems(band, cols, grid.cellBox, c)),
+    ...(rows[i].id === MAIN_BRANCH ? [] : [
+      ...noItems(band.row, cells[band.owner], passes[i], grid.cellBox, c),
+      ...exitItems(band, cols, grid.cellBox, c),
+    ]),
   ]);
   return onBackground({ width: grid.width, height: grid.height, items: [...grid.items, ...flow] }, c.bgPrimary);
 }

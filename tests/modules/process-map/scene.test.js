@@ -137,6 +137,14 @@ suite('Process Map Bildexport — Szene', () => {
     assert(!texts.some((x) => /Placeholder|substepsLabel/.test(x)), texts.join());
   });
 
+  test('ein Rework-Schritt ohne Titel zeigt keinen Platzhalter', () => {
+    const steps = [step('a', 'A'), step('b', 'B')];
+    steps[1].loop = loop('a', 'c', ['', 'Nacharbeit']);
+    const s = scene(steps);
+    assertEqual(byRole(s, 'chip').length, 2);
+    assert(!s.items.some((it) => /Placeholder/.test(it.text ?? '')), 'Platzhalter');
+  });
+
   test('Rework-Chips überdecken sich nicht, auch wenn einer umbricht', () => {
     const steps = ['A', 'B', 'C'].map((t, i) => step(`s${i}`, t));
     steps[2].loop = loop('s0', 'c', ['x '.repeat(200), 'Kurz', 'y '.repeat(200), 'Ende']);

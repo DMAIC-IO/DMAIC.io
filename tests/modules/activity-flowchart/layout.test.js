@@ -71,6 +71,29 @@ suite('Activity-Flowchart Layout', () => {
     assertEqual(col(two, 'u2'), col(two, 'A') + 2);
   });
 
+  test('Schleife in einer Schleife: der innere Umweg läuft zurück zu seinem Ziel, also nach rechts', () => {
+    const steps = [a('P'), d('Q', 'P'), a('V'), a('N', 'no:Q'), d('G', 'N', 'no:Q')];
+    assertEqual(bandFlow(steps, steps[1]).backward, true);
+    assertEqual(bandFlow(steps, steps[4]).backward, false);
+    assert(col(steps, 'G') < col(steps, 'N'), 'die Raute steht links von der Karte davor');
+    assert(col(steps, 'N') >= col(steps, 'G') + 2, 'Platz für den Ausgang');
+    assertEqual(col(steps, 'N'), col(steps, 'Q'));
+  });
+
+  test('jede Karte eines Bands hat ihre eigene Spalte', () => {
+    const steps = [a('a'), d('d', 'a'), a('r1', 'no:d'), a('r2', 'no:d'), d('e', 'r2', 'no:d'), a('r3', 'no:d')];
+    const cols = ['r1', 'r2', 'e', 'r3'].map((id) => Number(col(steps, id)));
+    cols.slice(1).forEach((c, i) => assert(c < cols[i], cols.join()));
+  });
+
+  test('ein Ziel im eigenen Umweg ist nicht erreichbar und schiebt nichts', () => {
+    const steps = [a('s'), d('q', 'f'), a('f', 'no:q'), a('v')];
+    const { count, unreachable } = layoutOf(steps);
+    assertEqual(count, 3);
+    assertDeepEqual([...unreachable], ['q']);
+    assertEqual(layoutOf([a('A'), d('D', 'A')]).unreachable.size, 0);
+  });
+
   test('count ist die größte Spalte', () => {
     const steps = [a('A'), d('D', 'B'), a('u1', 'no:D'), a('u2', 'no:D'), a('B')];
     assertEqual(layoutOf(steps).count, col(steps, 'B'));

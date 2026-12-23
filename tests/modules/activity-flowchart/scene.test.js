@@ -37,7 +37,8 @@ const boxesOf = (/** @type {any} */ s) => [
   }),
   ...byRole(s, 'target').map((/** @type {any} */ it) => {
     const w = measure(it.text, it.size);
-    return { x: it.x - w / 2, y: it.y - it.size / 2, w, h: it.size };
+    const x = it.align === 'center' ? it.x - w / 2 : it.x - (it.align === 'right' ? w : 0);
+    return { x, y: it.y - it.size / 2, w, h: it.size };
   }),
 ];
 
@@ -111,6 +112,84 @@ suite('Activity-Flowchart image export — decision', () => {
         assert(dx / halfW + dy / halfH <= 1.0001, `"${it.text}" leaves the diamond`);
       });
     }
+  });
+});
+
+/** Small seeded generator, so a failure can be repeated. */
+function randomChart(/** @type {number} */ seed) {
+  let x = seed * 2654435761 >>> 0;
+  const rnd = (/** @type {number} */ n) => { x = (x * 1664525 + 1013904223) >>> 0; return Math.floor((x / 4294967296) * n); };
+  /** @type {any[]} */
+  const steps = [];
+  const size = 2 + rnd(9);
+  for (let i = 0; i < size; i++) {
+    const owners = steps.filter((s) => s.kind === 'decision');
+    const branch = owners.length && rnd(10) < 6 ? `no:${owners[rnd(owners.length)].id}` : 'main';
+    steps.push(rnd(10) < 4 ? dec(`s${i}`, 'end', branch, `Q${i}?`) : act(`s${i}`, branch));
+  }
+  for (const s of steps) {
+    const target = steps[rnd(size)];
+    if (s.kind === 'decision' && rnd(10) < 7 && target !== s) s.decision.noTarget = target.id;
+  }
+  return steps;
+}
+
+/** Lines and arrows of the flow that run through a card, a diamond or a target name. */
+function crossings(/** @type {any} */ s) {
+  const boxes = boxesOf(s);
+  /** @type {Array<[number, number, number, number]>} */
+  const segments = s.items
+    .filter((/** @type {any} */ it) => it.kind === 'line' && ['exit', 'span', 'no'].includes(it.role))
+    .map((/** @type {any} */ it) => [Math.min(it.x1, it.x2), Math.min(it.y1, it.y2), Math.max(it.x1, it.x2), Math.max(it.y1, it.y2)]);
+  return segments.filter(([x1, y1, x2, y2]) => boxes.some((b) => (
+    x1 < b.x + b.w - 1 && x2 > b.x + 1 && y1 < b.y + b.h - 1 && y2 > b.y + 1)));
+}
+
+suite('Activity-Flowchart image export — nested and tangled detours', () => {
+  const name = (/** @type {any[]} */ steps) => steps.map((s) => `${s.id}[${s.branchId}${s.decision ? `→${s.decision.noTarget}` : ''}]`).join(' ');
+
+  test('random charts: nothing overlaps and no line runs through a card', () => {
+    for (let seed = 1; seed <= 400; seed++) {
+      const steps = randomChart(seed);
+      const s = sceneOf(steps);
+      assertNoOverlap(s, `${seed}: ${name(steps)}`);
+      assertEqual(crossings(s).length, 0, `${seed}: ${name(steps)}`);
+      const down = byRole(s, 'no').filter((/** @type {any} */ it) => it.x1 === it.x2);
+      down.forEach((/** @type {any} */ v, /** @type {number} */ i) => down.slice(i + 1).forEach((/** @type {any} */ w) => {
+        assert(v.x1 !== w.x1 || Math.min(v.y2, w.y2) - Math.max(v.y1, w.y1) <= 1, `${seed}: "no" lines on each other: ${name(steps)}`);
+      }));
+    }
+  });
+
+  test('rework inside rework: the inner re-entry line stays clear of the cards', () => {
+    const s = sceneOf([act('p'), dec('q', 'p'), act('v'), act('n', 'no:q'), dec('g', 'n', 'no:q')]);
+    assertEqual(crossings(s).length, 0);
+    assert(find(s, 'Q-g').x < find(s, 'T-n').x, 'runs to the left');
+  });
+
+  test('"no" is led past the card of another detour to its own', () => {
+    const s = sceneOf([dec('d'), act('a', 'no:d'), act('b', 'no:d'), dec('e'), act('i', 'no:e')]);
+    const own = byRole(s, 'card').find((/** @type {any} */ c) => c.y > find(s, 'T-b').y && c.x < find(s, 'T-i').x && c.y < find(s, 'T-i').y);
+    const tips = byRole(s, 'no-head').map((/** @type {any} */ it) => it.points[2]);
+    assertEqual(tips.length, 2);
+    assert(tips.some((/** @type {number[]} */ tip) => Math.abs(tip[1] - own.y) <= 1 && Math.abs(tip[0] - own.x - COL_W / 2) <= 1), 'arrow on its own card');
+    assertEqual(crossings(s).length, 0);
+  });
+
+  test('detours that contradict each other: the target is named instead of a wrong line', () => {
+    // The first card of d's detour stands under d, so none of its exits can lead back to d.
+    const s = sceneOf([act('a'), dec('d'), dec('e', 'd', 'no:d'), act('b')]);
+    assertEqual(byRole(s, 'rejoin').length, 0);
+    assertEqual(byRole(s, 'target').map((/** @type {any} */ it) => it.text).join(' '), '→ 02 Q-d');
+    assertNoOverlap(s, 'contradiction');
+  });
+
+  test('a target inside the own detour is named behind the last card, without a line', () => {
+    const s = sceneOf([act('s'), dec('q', 'f'), act('f', 'no:q'), act('v')]);
+    assertEqual(byRole(s, 'rejoin').length, 0);
+    assertEqual(byRole(s, 'end').length, 0);
+    assertEqual(byRole(s, 'target').map((/** @type {any} */ it) => it.text).join(' '), '→ 03 T-f');
+    assertNoOverlap(s, 'own detour');
   });
 });
 
