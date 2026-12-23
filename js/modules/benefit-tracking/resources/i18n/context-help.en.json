@@ -1,0 +1,82 @@
+{
+  "$schema": "../../../../../schemas/module-context-help.schema.json",
+  "fields": {
+    "currency": {
+      "help": "The currency of all amounts. Changing it only swaps the symbol, nothing is converted."
+    },
+    "benefits": {
+      "help": "The benefits of the project, one line each, at most 50.",
+      "id": {
+        "help": "The id of the line; value for benefitId."
+      },
+      "name": {
+        "help": "What improves, for example “Less scrap”; may be empty."
+      },
+      "kind": {
+        "help": "Hard: visible in the accounts of the company, for example lower material costs. Soft: noticeable, but not to be booked as money, for example time freed without lower costs."
+      },
+      "unit": {
+        "help": "What the quantity is counted in, for example parts, hours or calls. For a lump sum: quantity 1 and the amount as value per unit."
+      },
+      "unitValue": {
+        "help": "What one unit is worth, for example the cost of a scrapped part. It applies to plan and result, so that a price change does not look like an improvement. Without a value the line is in no total."
+      },
+      "plannedQuantity": {
+        "help": "The saving per year the project aims at. For a benefit that was not planned, enter 0."
+      },
+      "realizedQuantity": {
+        "help": "The proven saving per year. If the measurement is uncertain, enter the cautious value, for example the unfavourable limit of the confidence interval. If something got worse, the value is negative."
+      },
+      "confirmedBy": {
+        "help": "Who checked the realised quantity and the value, usually controlling."
+      }
+    },
+    "summary": {
+      "help": "Amounts per line and the totals of the hard and the soft benefits."
+    }
+  },
+  "state": {
+    "charterTexts": {
+      "help": "The estimate of hard and soft savings from the project charter, read-only. It is changed there."
+    }
+  },
+  "actions": {
+    "read": {
+      "help": "Returns currency, benefits and the totals."
+    },
+    "addBenefit": {
+      "help": "Appends an empty line for a hard benefit and returns its id. At most 50 lines.",
+      "params": {
+        "command": "An empty object; the command takes no arguments."
+      }
+    },
+    "removeBenefit": {
+      "help": "Removes a line.",
+      "params": {
+        "benefitId": "The id of the line. An unknown id is an error.",
+        "command": "The command as one object with benefitId."
+      }
+    }
+  },
+  "types": {
+    "Summary": {
+      "lines": "One entry per line, in the order of the table.",
+      "hard": "The totals of the hard benefits.",
+      "soft": "The totals of the soft benefits."
+    },
+    "LineResult": {
+      "id": "The id of the line.",
+      "planned": "Planned quantity times value per unit. A dash means: an entry is missing.",
+      "realized": "Realised quantity times value per unit. A dash means: an entry is missing.",
+      "share": "The realised quantity relative to the planned one, also without a money value. In the totals the amounts are compared."
+    },
+    "Totals": {
+      "count": "The number of lines of this kind.",
+      "planned": "The sum of the planned amounts per year.",
+      "realized": "The sum of the realised amounts per year, as far as entered.",
+      "share": "The realised total relative to the planned one. A dash while a line with a money value misses a quantity.",
+      "incomplete": "Lines in which the planned or the realised quantity is missing.",
+      "unvalued": "Lines without a value per unit; they are in no total."
+    }
+  }
+}

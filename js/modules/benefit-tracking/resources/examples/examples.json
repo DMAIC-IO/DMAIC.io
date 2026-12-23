@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../../../schemas/module-examples.schema.json",
+  "examples": [
+    {
+      "id": "benefit-tracking-pizza-lieferzeit",
+      "type": "project",
+      "title": {
+        "de": "Pizza-Lieferzeit: Nutzen nachweisen",
+        "en": "Pizza delivery time: proving the benefit"
+      },
+      "description": {
+        "de": "Zwei harte und zwei weiche Nutzen, geplant und realisiert. Ein weicher Nutzen hat keinen Geldwert und steht deshalb in keiner Summe.",
+        "en": "Two hard and two soft benefits, planned and realised. One soft benefit has no money value and is therefore in no total."
+      },
+      "source": "Qprovement Lehrkonfiguration",
+      "license": "public-domain",
+      "file": "projects/benefit-tracking-pizza-lieferzeit.json",
+      "format": "json",
+      "tags": [
+        "control",
+        "benefit-tracking",
+        "pizza-lehrcase"
+      ]
+    }
+  ]
+}

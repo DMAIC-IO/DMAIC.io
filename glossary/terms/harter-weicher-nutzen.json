@@ -1,0 +1,55 @@
+{
+  "id": "harter-weicher-nutzen",
+  "category": "methodology",
+  "title": {
+    "de": "Harter und weicher Nutzen",
+    "en": "Hard and soft benefits"
+  },
+  "short": {
+    "de": "Hart ist ein Nutzen, der in der Rechnung des Unternehmens ankommt; weich einer, der sich nicht als Geld verbuchen lässt.",
+    "en": "A hard benefit arrives in the accounts of the company; a soft one cannot be booked as money."
+  },
+  "definition": {
+    "de": [
+      {
+        "type": "paragraph",
+        "text": "Ein **harter Nutzen** senkt Kosten oder erhöht Erlöse so, dass das Controlling es nachvollziehen kann, etwa durch weniger Ausschuss. Ein **weicher Nutzen** ist spürbar, lässt sich aber nicht als Geld verbuchen, etwa zufriedenere Kunden."
+      },
+      {
+        "type": "note",
+        "text": "Beide werden getrennt ausgewiesen. Eingesparte Arbeitszeit ist nur dann hart, wenn dadurch Kosten entfallen."
+      }
+    ],
+    "en": [
+      {
+        "type": "paragraph",
+        "text": "A **hard benefit** lowers costs or raises revenue in a way controlling can trace, for example through less scrap. A **soft benefit** is noticeable but cannot be booked as money, for example happier customers."
+      },
+      {
+        "type": "note",
+        "text": "The two are reported separately. Saved working time is hard only if costs disappear with it."
+      }
+    ]
+  },
+  "aliases": {
+    "de": [
+      "Harte Einsparungen",
+      "Weiche Einsparungen"
+    ],
+    "en": [
+      "hard savings",
+      "soft savings"
+    ]
+  },
+  "seeAlso": [],
+  "modules": [
+    "benefit-tracking"
+  ],
+  "algoLab": [],
+  "sources": [
+    {
+      "label": "Melzer, A. — Six Sigma – kompakt und praxisnah, Springer Gabler, 2019, Kap. 6.2",
+      "url": null
+    }
+  ]
+}

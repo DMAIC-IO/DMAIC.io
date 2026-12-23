@@ -1,0 +1,135 @@
+/* D.Mike — Benefit Tracking Module */
+
+.benefit-tracking__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+/* The body scrolls as a whole; a scrolling child would otherwise be squeezed. */
+.benefit-tracking__body > * {
+  flex-shrink: 0;
+}
+
+.benefit-tracking__title,
+.benefit-tracking__charter-name,
+.benefit-tracking__note {
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.benefit-tracking__title {
+  font-weight: var(--font-weight-semibold);
+}
+
+.benefit-tracking__note,
+.benefit-tracking__charter-name {
+  color: var(--color-text-secondary);
+}
+
+.benefit-tracking__charter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.benefit-tracking__charter-texts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-md);
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.benefit-tracking__charter-texts dt {
+  color: var(--color-text-secondary);
+}
+
+.benefit-tracking__charter-texts dd {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.benefit-tracking__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.benefit-tracking__currency {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  font-size: var(--font-size-sm);
+}
+
+.benefit-tracking__currency > select {
+  width: auto;
+}
+
+/* ── Table ────────────────────────────────────────────────── */
+
+.benefit-tracking__scroll {
+  overflow-x: auto;
+
+  /* Room for the help buttons on the headings, which the scroller would clip. */
+  padding-top: var(--spacing-sm);
+}
+
+.benefit-tracking__table .benefit-tracking__col-name {
+  min-width: 200px;
+}
+
+.benefit-tracking__table .benefit-tracking__number,
+.benefit-tracking__table .benefit-tracking__input {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.benefit-tracking__table .benefit-tracking__number {
+  white-space: nowrap;
+}
+
+.benefit-tracking__table .benefit-tracking__text {
+  width: 100%;
+  min-width: 120px;
+}
+
+.benefit-tracking__table textarea.benefit-tracking__name {
+  display: block;
+  height: auto;
+  min-height: 28px;
+  max-height: 120px;
+  overflow-y: auto;
+  resize: none;
+  field-sizing: content;
+}
+
+.benefit-tracking__table .benefit-tracking__unit {
+  width: 104px;
+}
+
+.benefit-tracking__table .benefit-tracking__input {
+  width: 96px;
+}
+
+.benefit-tracking__col-delete {
+  width: 32px;
+}
+
+.benefit-tracking__table [data-field="kind"] {
+  min-width: 88px;
+}
+
+/* The central table drops the line of every last row; the totals keep theirs. */
+.benefit-tracking__table.dmike-table tfoot .benefit-tracking__total > * {
+  border-top: 1px solid var(--color-border-secondary);
+  border-bottom: 1px solid var(--color-border-secondary);
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.benefit-tracking__table .benefit-tracking__total > th {
+  text-align: left;
+}

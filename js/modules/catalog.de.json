@@ -25,6 +25,11 @@
     "description": "Säulen-/Balkendiagramm aus Worksheet-Spalten: Häufigkeit, Mittelwert oder Summe je Kategorie",
     "whenToUse": "Anzahlen oder Werte über Kategorien vergleichen, optional nach einer Gruppe aufgeteilt oder gestapelt."
   },
+  "benefit-tracking": {
+    "name": "Nutzenverfolgung",
+    "description": "Geplanten und realisierten Nutzen eines Projekts gegenüberstellen, harte und weiche Einsparungen getrennt",
+    "whenToUse": "Wenn am Projektende belegt werden soll, was das Projekt gebracht hat, oder wenn der geplante Nutzen vorab in Zahlen gefasst wird — nicht für die freie Beschreibung des Nutzens, die steht im Projektauftrag."
+  },
   "boxplot": {
     "name": "Boxplot",
     "description": "Horizontale Boxplots zum Vergleich von Verteilungen",

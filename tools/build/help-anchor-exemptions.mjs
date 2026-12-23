@@ -271,6 +271,10 @@ export const HELP_ANCHOR_EXEMPTIONS = {
     { name: 'fields.columns', reason: 'the column names are inputs; the button that adds one is anchored at actions.addColumn' },
     { name: 'fields.handoverProblem', reason: 'shown as a sentence above the check sheet, without a label' },
   ],
+  'benefit-tracking': [
+    { name: 'actions.removeBenefit', reason: 'delete button per row; a question mark per row would be noise' },
+    { name: 'fields.benefits', reason: 'the table itself; every column heading is anchored' },
+  ],
   'solution-selection': [
     { name: 'actions.removeCriterion', reason: 'delete button per row; a question mark per row would be noise' },
     { name: 'actions.removeAlternative', reason: 'delete button per column; a question mark per column would be noise' },

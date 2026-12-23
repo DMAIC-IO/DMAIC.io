@@ -1,0 +1,45 @@
+{
+  "currency": "EUR",
+  "benefits": [
+    {
+      "id": "b-vouchers",
+      "name": "Weniger Gutscheine für verspätete Lieferungen",
+      "kind": "hard",
+      "unit": "Gutscheine",
+      "unitValue": 8,
+      "plannedQuantity": 1500,
+      "realizedQuantity": 1320,
+      "confirmedBy": "Controlling"
+    },
+    {
+      "id": "b-replacement",
+      "name": "Weniger Ersatzlieferungen",
+      "kind": "hard",
+      "unit": "Lieferungen",
+      "unitValue": 14.5,
+      "plannedQuantity": 400,
+      "realizedQuantity": 430,
+      "confirmedBy": "Controlling"
+    },
+    {
+      "id": "b-time",
+      "name": "Weniger Zeit für Beschwerdeanrufe",
+      "kind": "soft",
+      "unit": "h",
+      "unitValue": 18,
+      "plannedQuantity": 200,
+      "realizedQuantity": 160,
+      "confirmedBy": "Filialleitung"
+    },
+    {
+      "id": "b-reviews",
+      "name": "Mehr Bewertungen mit fünf Sternen",
+      "kind": "soft",
+      "unit": "Bewertungen",
+      "unitValue": null,
+      "plannedQuantity": 300,
+      "realizedQuantity": 345,
+      "confirmedBy": ""
+    }
+  ]
+}

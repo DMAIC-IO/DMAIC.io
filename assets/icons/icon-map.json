@@ -114,6 +114,7 @@
   "module.attribute-control-chart": "lucide:activity",
   "module.attribute-test": "lucide:percent",
   "module.bar": "lucide:chart-column",
+  "module.benefit-tracking": "lucide:hand-coins",
   "module.boxplot": "lucide:chart-bar",
   "module.calculator": "lucide:calculator",
   "module.ce-matrix": "lucide:grid-3x3",

@@ -7808,6 +7808,176 @@ export const API_REGISTRY = {
     ],
     "invariants": []
   },
+  "benefit-tracking": {
+    "available": true,
+    "schema": true,
+    "actions": {
+      "read": {
+        "params": [
+          {
+            "name": "options",
+            "type": "object",
+            "optional": true,
+            "help": "`{ fields?: string[], rows?: { from: number, to: number } }`"
+          }
+        ],
+        "returns": "ApiRead",
+        "help": "Den vollständigen Lesezustand dieser Instanz liefern."
+      },
+      "addBenefit": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addBenefit",
+        "keysHelp": "actions.addBenefit.params",
+        "keys": {}
+      },
+      "removeBenefit": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeBenefit",
+        "keysHelp": "actions.removeBenefit.params",
+        "keys": {
+          "benefitId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      }
+    },
+    "fields": {
+      "currency": {
+        "type": "'EUR'|'USD'",
+        "help": "",
+        "bulk": false
+      },
+      "benefits": {
+        "type": "Array<{ id: string, name: string, kind: 'hard'|'soft', unit: string, unitValue: number|null, plannedQuantity: number|null, realizedQuantity: number|null, confirmedBy: string }>",
+        "help": "",
+        "bulk": false
+      },
+      "summary": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "Summary",
+        "keys": {
+          "lines": {
+            "type": "LineResult[]",
+            "help": "one entry per line, in display order",
+            "keysOf": "LineResult",
+            "keys": {
+              "id": {
+                "type": "string",
+                "help": "id of the line"
+              },
+              "planned": {
+                "type": "number|null",
+                "help": "planned amount per year"
+              },
+              "realized": {
+                "type": "number|null",
+                "help": "realised amount per year"
+              },
+              "share": {
+                "type": "number|null",
+                "help": "realised quantity divided by the planned one"
+              }
+            }
+          },
+          "hard": {
+            "type": "Totals",
+            "help": "totals of the hard benefits",
+            "keysOf": "Totals",
+            "keys": {
+              "count": {
+                "type": "number",
+                "help": "number of lines"
+              },
+              "planned": {
+                "type": "number|null",
+                "help": "sum of the planned amounts"
+              },
+              "realized": {
+                "type": "number|null",
+                "help": "sum of the realised amounts"
+              },
+              "share": {
+                "type": "number|null",
+                "help": "realised divided by planned"
+              },
+              "incomplete": {
+                "type": "number",
+                "help": "lines missing a quantity"
+              },
+              "unvalued": {
+                "type": "number",
+                "help": "lines without a value per unit"
+              }
+            }
+          },
+          "soft": {
+            "type": "Totals",
+            "help": "totals of the soft benefits",
+            "keysOf": "Totals",
+            "keys": {
+              "count": {
+                "type": "number",
+                "help": "number of lines"
+              },
+              "planned": {
+                "type": "number|null",
+                "help": "sum of the planned amounts"
+              },
+              "realized": {
+                "type": "number|null",
+                "help": "sum of the realised amounts"
+              },
+              "share": {
+                "type": "number|null",
+                "help": "realised divided by planned"
+              },
+              "incomplete": {
+                "type": "number",
+                "help": "lines missing a quantity"
+              },
+              "unvalued": {
+                "type": "number",
+                "help": "lines without a value per unit"
+              }
+            }
+          }
+        }
+      }
+    },
+    "asyncTasks": [],
+    "viewFields": [],
+    "settable": [
+      "currency",
+      "benefits"
+    ],
+    "invariants": [
+      "uniqueIds"
+    ]
+  },
   "boxplot": {
     "available": true,
     "schema": true,
@@ -35929,4 +36099,4 @@ export const API_REGISTRY = {
 };
 
 /** Abdeckung als Zahl: n von m Modulen über die API verfügbar. */
-export const API_COVERAGE = {"total":81,"available":81};
+export const API_COVERAGE = {"total":82,"available":82};

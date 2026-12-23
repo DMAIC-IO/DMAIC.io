@@ -1,0 +1,246 @@
+/**
+ * Benefit tracking: the mounted module (real viewmodel, real template).
+ * Amounts and totals, missing entries, rejections at the field, adding lines
+ * and the texts of the project charter.
+ */
+import { suite, test, assertEqual, assertTrue, fakeChartManager } from '../test-utils.js';
+import Alpine from '../../vendor/alpinejs/csp.js';
+import { registerCommandDirectives } from '../../js/core/command-directives.js';
+import { registerFieldDirective } from '../../js/core/field-directive.js';
+import mod from '../../js/modules/benefit-tracking/viewmodel/viewmodel.js';
+import { FULL, withLine } from './benefit-tracking/fixtures.js';
+
+const ID = 'benefit-tracking';
+const TPL_KEY = `js/modules/${ID}/resources/view.html`;
+const flush = () => new Promise((r) => setTimeout(r, 0));
+const settle = async () => { for (let i = 0; i < 6; i++) await flush(); };
+/** Waits until `ok()` holds, at most two seconds, and fails otherwise. @param {() => boolean} ok @param {string} what */
+async function until(ok, what) {
+  for (let i = 0; i < 200 && !ok(); i++) await new Promise((r) => setTimeout(r, 10));
+  assertTrue(ok(), what);
+}
+/** @type {HTMLElement[]} */
+const mounted = [];
+let prepared = false;
+/** @type {any} */
+let UI = null;
+
+/** Module text under a dotted path, `{name}` filled in; else the path. */
+function tr(path, params) {
+  const v = path.split('.').reduce((o, k) => (o == null ? o : o[k]), UI);
+  if (typeof v !== 'string') return path;
+  return v.replace(/\{(\w+)\}/g, (m, k) => (params && k in params ? String(params[k]) : m));
+}
+
+async function prepare() {
+  if (!prepared) {
+    registerCommandDirectives(Alpine);
+    registerFieldDirective(Alpine, { i18n: { t: (k) => k, getLanguage: () => 'de' } });
+    if (!Alpine.version) Alpine.start();
+    UI = await (await fetch(new URL(`../../js/modules/${ID}/resources/i18n/ui.de.json`, import.meta.url), { cache: 'no-cache' })).json();
+    prepared = true;
+  }
+  if (document.querySelector(`template[data-tpl="${TPL_KEY}"]`)?.content.childElementCount) return;
+  const html = await (await fetch(new URL(`../../${TPL_KEY}`, import.meta.url), { cache: 'no-cache' })).text();
+  let tpl = document.querySelector(`template[data-tpl="${TPL_KEY}"]`);
+  if (!tpl) {
+    tpl = document.createElement('template');
+    tpl.setAttribute('data-tpl', TPL_KEY);
+    document.body.append(tpl);
+  }
+  tpl.innerHTML = html;
+}
+
+function unmountAll() {
+  while (mounted.length) {
+    const old = mounted.pop();
+    Alpine.destroyTree(old);
+    old.remove();
+  }
+}
+
+/** @param {object|null} model stored state @param {object} [over] context parts */
+async function mount(model, over = {}) {
+  await prepare();
+  unmountAll();
+  return mountNext(model, 'bt-1', over);
+}
+
+/** Mount without removing the instances already there. @param {object|null} model @param {string} instanceId @param {object} [over] */
+async function mountNext(model, instanceId, over = {}) {
+  const states = { [instanceId]: model ? { _schema: { name: ID, version: '1.0' }, ...structuredClone(model) } : null };
+  const handlers = [];
+  const notes = [];
+  /** @type {any[]} open dialogs */
+  const forms = [];
+  const eventBus = {
+    on: (n, fn) => handlers.push([n, fn]),
+    off: (n, fn) => { const i = handlers.findIndex(([a, f]) => a === n && f === fn); if (i >= 0) handlers.splice(i, 1); },
+    emit: (n, p) => { for (const [a, f] of [...handlers]) if (a === n) f(p); },
+  };
+  const context = {
+    instanceId,
+    instances: { list: () => [], read: async () => ({}), interact: async () => ({ ok: false, results: [] }) },
+    stateManager: {
+      getModuleState: (id) => states[id] ?? null,
+      setModuleState: (id, s) => { states[id] = s; },
+      getProjectCycle: () => 'dmaic',
+      get: () => undefined,
+      getChartEdits: () => null,
+      setChartEdit: () => {},
+    },
+    i18n: { t: (k) => k, tf: () => tr, getLanguage: () => 'de' },
+    eventBus,
+    chartManager: fakeChartManager(),
+    notify: (text, kind) => notes.push([text, kind]),
+    dialog: {
+      confirm: async () => true,
+      show: () => ({ close() {}, setTitle() {} }),
+      // The content stays in its holder; confirm and cancel work as in the service.
+      form: (o) => new Promise((resolve) => {
+        const end = (v) => { const i = forms.indexOf(f); if (i >= 0) { forms.splice(i, 1); resolve(v); } };
+        const f = { o, confirm: () => { if (o.onConfirm(o.content) !== false) end(true); }, cancel: () => end(false) };
+        forms.push(f);
+        o.onMount?.(o.content, f);
+      }),
+    },
+    theme: 'light',
+    language: 'de',
+    ...over,
+  };
+  const container = document.createElement('div');
+  document.body.append(container);
+  mounted.push(container);
+  const inst = { ...mod };
+  await inst.init(container, context);
+  await settle();
+  const $ = (sel) => container.querySelector(sel);
+  return { inst, container, $, notes, forms, eventBus, vm: () => Alpine.$data($('[x-data]')), text: (sel) => $(sel)?.textContent.trim() };
+}
+
+const cell = (/** @type {string} */ id, /** @type {string} */ name) => `[data-benefit="${id}"] [data-cell="${name}"]`;
+const field = (/** @type {string} */ id, /** @type {string} */ name) => `[data-benefit="${id}"] [data-field="${name}"]`;
+const total = (/** @type {string} */ kind, /** @type {string} */ name) => `[data-total="${kind}"] [data-cell="${name}"]`;
+const type = (/** @type {any} */ el, /** @type {string} */ value) => { el.value = value; el.dispatchEvent(new Event('input', { bubbles: true })); };
+/** Intl puts a no-break space before the sign. @param {string|undefined} s */
+const plain = (s) => s?.replace(/\u00a0/g, ' ');
+
+suite('benefit-tracking view — amounts', () => {
+  test('lines, totals and key figures in the app language', async () => {
+    const h = await mount(FULL);
+    assertEqual(plain(h.text(cell('scrap', 'planned'))), '10.000,00 €');
+    assertEqual(plain(h.text(cell('scrap', 'share'))), '80,0 %');
+    assertEqual(h.text(cell('calls', 'planned')), '–');
+    assertEqual(plain(h.text(cell('calls', 'share'))), '75,0 %');
+    assertEqual(plain(h.text(total('hard', 'realized'))), '23.300,00 €');
+    assertEqual(h.text(total('soft', 'realized')), '–');
+    assertEqual(plain(h.text('[data-kpi="share"]')), '99,1 %');
+    assertEqual(h.text('[data-kpi="incomplete"]'), '0');
+    assertEqual(h.text('[data-message="unvalued"]'), tr('unvalued', { n: 1 }));
+    unmountAll();
+  });
+
+  test('typing a quantity updates amount and total; clearing it leaves it open, not 0', async () => {
+    const h = await mount(FULL);
+    const input = h.$(field('scrap', 'realizedQuantity'));
+    type(input, '4000');
+    await until(() => plain(h.text(cell('scrap', 'realized'))) === '10.000,00 €', 'amount');
+    assertEqual(plain(h.text(total('hard', 'realized'))), '25.300,00 €');
+    type(input, '');
+    await until(() => h.text(cell('scrap', 'realized')) === '–', 'open');
+    assertEqual(h.vm().model.benefits[0].realizedQuantity, null);
+    assertEqual(h.text(total('hard', 'share')), '–');
+    assertEqual(h.text('[data-message="incomplete"]'), tr('incomplete', { n: 1 }));
+    unmountAll();
+  });
+
+  test('a negative plan is refused at the field, a negative result is not', async () => {
+    const h = await mount(FULL);
+    const planned = h.$(field('scrap', 'plannedQuantity'));
+    type(planned, '-5');
+    planned.dispatchEvent(new Event('change', { bubbles: true }));
+    assertEqual(planned.getAttribute('aria-invalid'), 'true');
+    assertEqual(h.vm().model.benefits[0].plannedQuantity, 4000);
+    type(h.$(field('scrap', 'realizedQuantity')), '-400');
+    await until(() => plain(h.text(cell('scrap', 'realized')))?.includes('1.000,00') === true, 'loss');
+    assertEqual(h.vm().model.benefits[0].realizedQuantity, -400);
+    unmountAll();
+  });
+
+  test('a line that turns soft moves to the other total', async () => {
+    const h = await mount(withLine('calls', { unitValue: 10 }));
+    const kind = h.$(field('rework', 'kind'));
+    kind.value = 'soft';
+    kind.dispatchEvent(new Event('change', { bubbles: true }));
+    await until(() => plain(h.text(total('hard', 'planned'))) === '10.000,00 €', 'hard');
+    assertEqual(plain(h.text(total('soft', 'planned'))), '25.500,00 €');
+    unmountAll();
+  });
+
+  test('the currency changes the sign and converts nothing', async () => {
+    const h = await mount(FULL);
+    const select = h.$('[data-ref="currency"]');
+    select.value = 'USD';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    await until(() => plain(h.text(cell('scrap', 'planned'))) === '10.000,00 $', 'dollar');
+    unmountAll();
+  });
+});
+
+suite('benefit-tracking view — lines', () => {
+  test('without lines a sentence says what to do; adding one focuses its name', async () => {
+    const h = await mount(null);
+    assertEqual(h.text('[data-empty]'), tr('emptyState'));
+    h.$('[data-action="add-benefit"]').click();
+    await until(() => document.activeElement?.getAttribute('data-field') === 'name', 'focus');
+    assertEqual(h.vm().model.benefits.length, 1);
+    await until(() => h.$('[data-empty]') === null, 'sentence gone');
+    unmountAll();
+  });
+
+  test('at the limit the button is locked and says why', async () => {
+    const h = await mount({ currency: 'EUR', benefits: Array.from({ length: 50 }, (_, i) => ({ ...FULL.benefits[0], id: `b${i}` })) });
+    const add = h.$('[data-action="add-benefit"]');
+    assertEqual(add.disabled, true);
+    assertEqual(add.title, tr('maxBenefits'));
+    unmountAll();
+  });
+});
+
+suite('benefit-tracking view — texts of the charter', () => {
+  /** @param {Record<string, any>} reads benefit per charter id; an error rejects */
+  const project = (reads) => ({
+    instances: {
+      list: ({ modules }) => (modules.includes('project-charter') ? Object.keys(reads).map((instanceId) => ({ instanceId, title: `Charter ${instanceId}` })) : []),
+      read: async (id) => { if (reads[id] instanceof Error) throw reads[id]; return { benefit: reads[id] }; },
+    },
+  });
+
+  test('are shown, follow a change of the charter and go with it', async () => {
+    const reads = { c1: { hardSavings: '40 000 €', softSavings: '' } };
+    const h = await mount(FULL, project(reads));
+    await until(() => h.text('[data-charter-hard]') === '40 000 €', 'shown');
+    reads.c1 = { hardSavings: '50 000 €', softSavings: 'Fewer queries' };
+    h.eventBus.emit('data:changed', 'module:c1');
+    await until(() => h.text('[data-charter-hard]') === '50 000 €' && h.text('[data-charter-soft]') === 'Fewer queries', 'changed');
+    delete reads.c1;
+    h.eventBus.emit('module:removed', { moduleId: 'project-charter' });
+    await until(() => h.$('[data-charter-texts]') === null, 'gone');
+    unmountAll();
+  });
+
+  test('nothing is shown without a text; an unreadable charter does not hide the others', async () => {
+    const empty = await mount(FULL, project({ c1: { hardSavings: '', softSavings: '' } }));
+    assertEqual(empty.$('[data-charter-texts]'), null);
+    const h = await mount(FULL, project({ c1: new Error('unreadable'), c2: { hardSavings: 'x', softSavings: '' } }));
+    await until(() => h.container.querySelectorAll('[data-charter]').length === 1, 'the readable one');
+    unmountAll();
+  });
+
+  test('are not stored', async () => {
+    const h = await mount(FULL, project({ c1: { hardSavings: 'SECRET', softSavings: '' } }));
+    await until(() => h.text('[data-charter-hard]') === 'SECRET', 'shown');
+    assertTrue(!JSON.stringify(h.vm().model.toJSON()).includes('SECRET'), 'model');
+    unmountAll();
+  });
+});

@@ -113,7 +113,9 @@ const ADDED_WITHOUT_BUMP = {
  * tests fail until its golden is generated and registered.
  * @type {Record<string, string>}
  */
-const ADDED_SINCE_GOLDEN = {};
+const ADDED_SINCE_GOLDEN = {
+  'benefit-tracking': '2.13.0',
+};
 
 /** The modules the newest golden has to carry. @returns {string[]} */
 const expectedInNewest = () => [...CONVERTED]

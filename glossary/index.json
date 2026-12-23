@@ -861,6 +861,11 @@
       "file": "terms/morphologischer-kasten.json"
     },
     {
+      "id": "harter-weicher-nutzen",
+      "category": "methodology",
+      "file": "terms/harter-weicher-nutzen.json"
+    },
+    {
       "id": "nutzwertanalyse",
       "category": "methodology",
       "file": "terms/nutzwertanalyse.json"

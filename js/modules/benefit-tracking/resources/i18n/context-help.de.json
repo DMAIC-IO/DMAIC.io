@@ -1,0 +1,82 @@
+{
+  "$schema": "../../../../../schemas/module-context-help.schema.json",
+  "fields": {
+    "currency": {
+      "help": "Die Währung aller Beträge. Ein Wechsel tauscht nur das Zeichen, er rechnet nichts um."
+    },
+    "benefits": {
+      "help": "Die Nutzen des Projekts, eine Zeile je Nutzen, höchstens 50.",
+      "id": {
+        "help": "Die id der Zeile; Wert für benefitId."
+      },
+      "name": {
+        "help": "Was besser wird, etwa „Weniger Ausschuss“; leer ist erlaubt."
+      },
+      "kind": {
+        "help": "Hart: in der Rechnung des Unternehmens nachweisbar, etwa weniger Materialkosten. Weich: spürbar, aber nicht als Geld zu verbuchen, etwa frei gewordene Zeit ohne geringere Kosten."
+      },
+      "unit": {
+        "help": "Worin die Menge gezählt wird, etwa Stück, Stunden oder Anrufe. Für einen Pauschalbetrag: Menge 1 und der Betrag als Wert je Einheit."
+      },
+      "unitValue": {
+        "help": "Was eine Einheit wert ist, etwa die Kosten eines Ausschussteils. Der Wert gilt für Plan und Ergebnis, damit eine Preisänderung nicht als Verbesserung erscheint. Ohne Wert steht die Zeile in keiner Summe."
+      },
+      "plannedQuantity": {
+        "help": "Die Einsparung, die das Projekt je Jahr erreichen soll. Für einen Nutzen, der nicht geplant war, steht hier 0."
+      },
+      "realizedQuantity": {
+        "help": "Die nachgewiesene Einsparung je Jahr. Bei unsicherer Messung den vorsichtigen Wert eintragen, etwa die ungünstige Grenze des Vertrauensbereichs. Hat sich etwas verschlechtert, ist der Wert negativ."
+      },
+      "confirmedBy": {
+        "help": "Wer die realisierte Menge und den Wert geprüft hat, meist das Controlling."
+      }
+    },
+    "summary": {
+      "help": "Beträge je Zeile und die Summen der harten und der weichen Nutzen."
+    }
+  },
+  "state": {
+    "charterTexts": {
+      "help": "Die Schätzung zu messbaren und weichen Einsparungen aus dem Projektauftrag, nur zum Lesen. Geändert wird sie dort."
+    }
+  },
+  "actions": {
+    "read": {
+      "help": "Liefert Währung, Nutzen und die Summen."
+    },
+    "addBenefit": {
+      "help": "Hängt eine leere Zeile für einen harten Nutzen an und gibt ihre id zurück. Höchstens 50 Zeilen.",
+      "params": {
+        "command": "Ein leeres Objekt; das Kommando nimmt keine Angaben."
+      }
+    },
+    "removeBenefit": {
+      "help": "Entfernt eine Zeile.",
+      "params": {
+        "benefitId": "Die id der Zeile. Eine unbekannte id ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit benefitId."
+      }
+    }
+  },
+  "types": {
+    "Summary": {
+      "lines": "Ein Eintrag je Zeile, in der Reihenfolge der Tabelle.",
+      "hard": "Die Summen der harten Nutzen.",
+      "soft": "Die Summen der weichen Nutzen."
+    },
+    "LineResult": {
+      "id": "Die id der Zeile.",
+      "planned": "Geplante Menge mal Wert je Einheit. Ein Strich heißt: Eine Angabe fehlt.",
+      "realized": "Realisierte Menge mal Wert je Einheit. Ein Strich heißt: Eine Angabe fehlt.",
+      "share": "Die realisierte Menge im Verhältnis zur geplanten, auch ohne Geldwert. In den Summen stehen die Beträge im Verhältnis."
+    },
+    "Totals": {
+      "count": "Die Zahl der Zeilen dieser Art.",
+      "planned": "Die Summe der geplanten Beträge je Jahr.",
+      "realized": "Die Summe der realisierten Beträge je Jahr, soweit eingetragen.",
+      "share": "Die realisierte Summe im Verhältnis zur geplanten. Ein Strich, solange in einer Zeile mit Geldwert eine Menge fehlt.",
+      "incomplete": "Zeilen, in denen die geplante oder die realisierte Menge fehlt.",
+      "unvalued": "Zeilen ohne Wert je Einheit; sie stehen in keiner Summe."
+    }
+  }
+}

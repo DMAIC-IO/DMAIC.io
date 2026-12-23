@@ -25,6 +25,11 @@
     "description": "Bar chart from worksheet columns: frequency, mean, or sum per category",
     "whenToUse": "Compare counts or values across categories, optionally split or stacked by a group."
   },
+  "benefit-tracking": {
+    "name": "Benefit Tracking",
+    "description": "Compare the planned and the realised benefit of a project, hard and soft savings kept apart",
+    "whenToUse": "When the project has to show at its end what it was worth, or to put the planned benefit into numbers beforehand — not for describing the benefit in words, which belongs in the project charter."
+  },
   "boxplot": {
     "name": "Boxplot",
     "description": "Horizontal boxplots for comparing distributions",

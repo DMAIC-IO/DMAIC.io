@@ -1,0 +1,127 @@
+<section class="module-container benefit-tracking" x-data="benefitTracking">
+  <div class="module-container__body benefit-tracking__body">
+    <div class="dmike-kpi-strip">
+      <div class="dmike-kpi">
+        <div class="dmike-kpi-value" data-kpi="planned" x-text="totalPlanned('hard')"></div>
+        <div class="dmike-kpi-label" data-help-key="modules.benefit-tracking.types.Totals.planned" x-text="t('kpiPlanned')"></div>
+      </div>
+      <div class="dmike-kpi">
+        <div class="dmike-kpi-value" data-kpi="realized" x-text="totalRealized('hard')"></div>
+        <div class="dmike-kpi-label" data-help-key="modules.benefit-tracking.types.Totals.realized" x-text="t('kpiRealized')"></div>
+      </div>
+      <div class="dmike-kpi">
+        <div class="dmike-kpi-value" data-kpi="share" x-text="totalShare('hard')"></div>
+        <div class="dmike-kpi-label" data-help-key="modules.benefit-tracking.types.Totals.share" x-text="t('kpiShare')"></div>
+      </div>
+      <div class="dmike-kpi">
+        <div class="dmike-kpi-value" data-kpi="incomplete" x-text="incompleteCount"></div>
+        <div class="dmike-kpi-label" data-help-key="modules.benefit-tracking.types.Totals.incomplete" x-text="t('kpiIncomplete')"></div>
+      </div>
+    </div>
+
+    <template x-if="hasCharterTexts">
+      <section class="benefit-tracking__charter" data-charter-texts>
+        <h3 class="benefit-tracking__title"><span data-help-key="modules.benefit-tracking.state.charterTexts.help" x-text="t('charterTitle')"></span></h3>
+        <template x-for="c in state.charterTexts" :key="c.instanceId">
+          <div class="benefit-tracking__charter-entry" :data-charter="c.instanceId">
+            <p class="benefit-tracking__charter-name" x-show="showsCharterTitle(c)" x-text="c.title"></p>
+            <dl class="benefit-tracking__charter-texts">
+              <div x-show="c.hard"><dt x-text="t('charterHard')"></dt><dd data-charter-hard x-text="c.hard"></dd></div>
+              <div x-show="c.soft"><dt x-text="t('charterSoft')"></dt><dd data-charter-soft x-text="c.soft"></dd></div>
+            </dl>
+          </div>
+        </template>
+      </section>
+    </template>
+
+    <div class="benefit-tracking__bar">
+      <label class="benefit-tracking__currency">
+        <span data-help-key="modules.benefit-tracking.fields.currency.help" x-text="t('currency')"></span>
+        <select class="field field--sm" data-ref="currency" x-field="model.currency" data-help-key="">
+          <option value="EUR" x-text="t('currency_EUR')"></option>
+          <option value="USD" x-text="t('currency_USD')"></option>
+        </select>
+      </label>
+      <p class="benefit-tracking__note" x-text="t('perYear')"></p>
+    </div>
+
+    <template x-if="isEmpty">
+      <p class="benefit-tracking__note" data-empty x-text="t('emptyState')"></p>
+    </template>
+
+    <template x-if="hasBenefits">
+      <div class="benefit-tracking__scroll" x-table-export="benefitTableExport">
+        <table class="dmike-table benefit-tracking__table">
+          <thead>
+            <tr>
+              <th class="benefit-tracking__col-name" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.benefit-tracking.fields.benefits.name.help" x-text="t('benefit')"></span></th>
+              <th scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.benefit-tracking.fields.benefits.kind.help" x-text="t('kind')"></span></th>
+              <th scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.benefit-tracking.fields.benefits.unit.help" x-text="t('unit')"></span></th>
+              <th class="benefit-tracking__number" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.benefit-tracking.fields.benefits.unitValue.help" x-text="t('unitValue')"></span></th>
+              <th class="benefit-tracking__number" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.benefit-tracking.fields.benefits.plannedQuantity.help" x-text="t('plannedQuantity')"></span></th>
+              <th class="benefit-tracking__number" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.benefit-tracking.fields.benefits.realizedQuantity.help" x-text="t('realizedQuantity')"></span></th>
+              <th class="benefit-tracking__number" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.benefit-tracking.types.LineResult.planned" x-text="t('planned')"></span></th>
+              <th class="benefit-tracking__number" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.benefit-tracking.types.LineResult.realized" x-text="t('realized')"></span></th>
+              <th class="benefit-tracking__number" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.benefit-tracking.types.LineResult.share" x-text="t('share')"></span></th>
+              <th scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.benefit-tracking.fields.benefits.confirmedBy.help" x-text="t('confirmedBy')"></span></th>
+              <td class="benefit-tracking__col-delete"></td>
+            </tr>
+          </thead>
+          <tbody>
+            <template x-for="(b, i) in model.benefits" :key="b.id">
+              <tr class="dmike-del-btn-host" :data-benefit="b.id">
+                <td><textarea class="field field--sm field--ghost benefit-tracking__text benefit-tracking__name" rows="1" x-field="b.name" data-help-key="" data-field="name" :title="b.name" :placeholder="benefitPlaceholder(i)" :aria-label="t('benefit')"></textarea></td>
+                <td>
+                  <select class="field field--sm field--ghost" x-field="b.kind" data-help-key="" data-field="kind" :aria-label="t('kind')">
+                    <option value="hard" x-text="t('kind_hard')"></option>
+                    <option value="soft" x-text="t('kind_soft')"></option>
+                  </select>
+                </td>
+                <td><input type="text" class="field field--sm field--ghost benefit-tracking__unit" x-field="b.unit" data-help-key="" data-field="unit" :placeholder="t('unitPlaceholder')" :aria-label="t('unit')"></td>
+                <td><input type="text" class="field field--sm field--ghost benefit-tracking__input" x-field="b.unitValue" data-help-key="" data-field="unitValue" inputmode="decimal" :aria-label="t('unitValue')"></td>
+                <td><input type="text" class="field field--sm field--ghost benefit-tracking__input" x-field="b.plannedQuantity" data-help-key="" data-field="plannedQuantity" inputmode="decimal" :aria-label="t('plannedQuantity')"></td>
+                <td><input type="text" class="field field--sm field--ghost benefit-tracking__input" x-field="b.realizedQuantity" data-help-key="" data-field="realizedQuantity" inputmode="decimal" :aria-label="t('realizedQuantity')"></td>
+                <td class="benefit-tracking__number" data-cell="planned" x-text="plannedText(b.id)"></td>
+                <td class="benefit-tracking__number" data-cell="realized" x-text="realizedText(b.id)"></td>
+                <td class="benefit-tracking__number" data-cell="share" x-text="shareText(b.id)"></td>
+                <td><input type="text" class="field field--sm field--ghost benefit-tracking__text" x-field="b.confirmedBy" data-help-key="" data-field="confirmedBy" :placeholder="t('confirmedByPlaceholder')" :aria-label="t('confirmedBy')"></td>
+                <td class="benefit-tracking__col-delete">
+                  <button class="dmike-del-btn" type="button" data-action="remove-benefit" data-help-key=""
+                          :title="t('removeBenefit')" x-command="removeBenefit" :data-arg-benefit-id="b.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+          <tfoot>
+            <template x-if="hasHard">
+              <tr class="benefit-tracking__total" data-total="hard">
+                <th scope="row" colspan="6"><span data-help-key="modules.benefit-tracking.types.Summary.hard" x-text="t('totalHard')"></span></th>
+                <td class="benefit-tracking__number" data-cell="planned" x-text="totalPlanned('hard')"></td>
+                <td class="benefit-tracking__number" data-cell="realized" x-text="totalRealized('hard')"></td>
+                <td class="benefit-tracking__number" data-cell="share" x-text="totalShare('hard')"></td>
+                <td colspan="2"></td>
+              </tr>
+            </template>
+            <template x-if="hasSoft">
+              <tr class="benefit-tracking__total" data-total="soft">
+                <th scope="row" colspan="6"><span data-help-key="modules.benefit-tracking.types.Summary.soft" x-text="t('totalSoft')"></span></th>
+                <td class="benefit-tracking__number" data-cell="planned" x-text="totalPlanned('soft')"></td>
+                <td class="benefit-tracking__number" data-cell="realized" x-text="totalRealized('soft')"></td>
+                <td class="benefit-tracking__number" data-cell="share" x-text="totalShare('soft')"></td>
+                <td colspan="2"></td>
+              </tr>
+            </template>
+          </tfoot>
+        </table>
+      </div>
+    </template>
+
+    <div>
+      <button class="btn btn--secondary btn--sm context-help-anchor--overlay" type="button" data-action="add-benefit" data-help-key="modules.benefit-tracking.actions.addBenefit.help"
+              :disabled="isFull" :title="addTitle" @click="addBenefitAndFocus()" x-text="t('addBenefit')"></button>
+    </div>
+
+    <p class="benefit-tracking__note" role="status" data-message="incomplete" x-show="incompleteText" x-text="incompleteText"></p>
+    <p class="benefit-tracking__note" data-message="unvalued" x-show="unvaluedText" x-text="unvaluedText"></p>
+  </div>
+</section>

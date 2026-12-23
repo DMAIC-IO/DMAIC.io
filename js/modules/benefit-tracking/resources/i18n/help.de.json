@@ -1,0 +1,69 @@
+{
+  "$schema": "../../../../../schemas/module-help.schema.json",
+  "sections": {
+    "methodology": {
+      "title": "Methodik",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "Die Nutzenverfolgung stellt gegenüber, was das Projekt einsparen sollte und was es nachweislich eingespart hat, als {{term:harter-weicher-nutzen}}. Jeder Nutzen ist eine Menge je Jahr mal einem Wert je Einheit. So bleibt sichtbar, auf welchen Annahmen ein Betrag beruht."
+        },
+        {
+          "type": "definition",
+          "term": "Harter Nutzen",
+          "content": "Einsparungen, die in der Rechnung des Unternehmens ankommen, zum Beispiel weniger Material, weniger Ausschuss oder weniger bezahlte Überstunden."
+        },
+        {
+          "type": "definition",
+          "term": "Weicher Nutzen",
+          "content": "Verbesserungen, die niemand als Geld verbuchen kann, zum Beispiel zufriedenere Kunden oder frei gewordene Zeit, die keine Kosten senkt. Sie werden getrennt summiert."
+        },
+        {
+          "type": "definition",
+          "term": "Unvollständige Zeile",
+          "content": "Eine Zeile, in der die geplante oder die realisierte Menge fehlt. Fehlende Werte zählen nicht als 0. Fehlt eine Menge in einer Zeile mit Geldwert, bleibt der erreichte Anteil der Summe offen."
+        }
+      ]
+    },
+    "example": {
+      "title": "Vorgehen",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Legen Sie schon in Define je erwartetem Nutzen eine Zeile an; die Schätzung aus dem Projektauftrag steht darüber.",
+            "Wählen Sie „hart“ nur, wenn das Controlling den Betrag nachvollziehen kann.",
+            "Tragen Sie Einheit, Wert je Einheit und geplante Menge je Jahr ein.",
+            "Ergänzen Sie in Control die gemessene Menge, auf ein Jahr hochgerechnet.",
+            "Lassen Sie Mengen und Werte prüfen und halten Sie fest, wer sie bestätigt hat."
+          ]
+        }
+      ]
+    },
+    "pitfalls": {
+      "title": "Grenzen und Fallstricke",
+      "blocks": [
+        {
+          "type": "pitfall",
+          "content": "Ein Stichprobenergebnis schwankt. Rechnen Sie vorsichtig: Tragen Sie bei unsicherer Messung die ungünstige Grenze des Vertrauensbereichs ein, nicht den günstigsten Wert."
+        },
+        {
+          "type": "pitfall",
+          "content": "Eingesparte Arbeitszeit ist nur dann ein harter Nutzen, wenn dadurch Kosten entfallen. Sonst ist sie weich."
+        },
+        {
+          "type": "pitfall",
+          "content": "Derselbe Effekt darf nur einmal zählen. Weniger Ausschuss senkt auch den Materialverbrauch; erfassen Sie nur eine der beiden Zeilen."
+        },
+        {
+          "type": "pitfall",
+          "content": "Eine Hochrechnung aus wenigen Wochen setzt voraus, dass Menge und Prozess über das Jahr gleich bleiben. Prüfen Sie saisonale Schwankungen."
+        },
+        {
+          "type": "pitfall",
+          "content": "Die Projektkosten sind nicht abgezogen. Die Summen zeigen den Nutzen, nicht den Gewinn."
+        }
+      ]
+    }
+  }
+}

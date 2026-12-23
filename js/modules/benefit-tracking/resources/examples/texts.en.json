@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Weniger Gutscheine für verspätete Lieferungen": "Fewer vouchers for late deliveries",
+    "Gutscheine": "vouchers",
+    "Weniger Ersatzlieferungen": "Fewer replacement deliveries",
+    "Lieferungen": "deliveries",
+    "Weniger Zeit für Beschwerdeanrufe": "Less time for complaint calls",
+    "Mehr Bewertungen mit fünf Sternen": "More five-star reviews",
+    "Bewertungen": "reviews",
+    "Filialleitung": "Store manager",
+    "Controlling": "Controlling"
+  }
+}

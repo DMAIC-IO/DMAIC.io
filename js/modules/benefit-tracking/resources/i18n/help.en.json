@@ -1,0 +1,69 @@
+{
+  "$schema": "../../../../../schemas/module-help.schema.json",
+  "sections": {
+    "methodology": {
+      "title": "Method",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "Benefit tracking compares what the project was meant to save with what it has proven to save, as {{term:harter-weicher-nutzen}}. Every benefit is a quantity per year times a value per unit, so the assumptions behind an amount stay visible."
+        },
+        {
+          "type": "definition",
+          "term": "Hard benefit",
+          "content": "Savings that arrive in the accounts of the company, for example less material, less scrap or less paid overtime."
+        },
+        {
+          "type": "definition",
+          "term": "Soft benefit",
+          "content": "Improvements nobody can book as money, for example happier customers or time freed that lowers no costs. They are totalled separately."
+        },
+        {
+          "type": "definition",
+          "term": "Incomplete line",
+          "content": "A line missing the planned or the realised quantity. Missing values do not count as 0. While a line with a money value misses a quantity, the achieved share of the total stays open."
+        }
+      ]
+    },
+    "example": {
+      "title": "Procedure",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Add a line per expected benefit as early as Define; the estimate from the project charter is shown above.",
+            "Choose “hard” only if controlling can trace the amount.",
+            "Enter unit, value per unit and planned quantity per year.",
+            "In Control, add the measured quantity, projected to one year.",
+            "Have quantities and values checked and record who confirmed them."
+          ]
+        }
+      ]
+    },
+    "pitfalls": {
+      "title": "Limits and pitfalls",
+      "blocks": [
+        {
+          "type": "pitfall",
+          "content": "A sample result varies. Be cautious: if the measurement is uncertain, enter the unfavourable limit of the confidence interval, not the best value."
+        },
+        {
+          "type": "pitfall",
+          "content": "Saved working time is a hard benefit only if costs disappear with it. Otherwise it is soft."
+        },
+        {
+          "type": "pitfall",
+          "content": "The same effect may count only once. Less scrap also lowers the use of material; enter only one of the two lines."
+        },
+        {
+          "type": "pitfall",
+          "content": "Projecting from a few weeks assumes that volume and process stay the same over the year. Check for seasonal changes."
+        },
+        {
+          "type": "pitfall",
+          "content": "Project costs are not deducted. The totals show the benefit, not the profit."
+        }
+      ]
+    }
+  }
+}
