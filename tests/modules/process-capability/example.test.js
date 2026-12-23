@@ -3,6 +3,7 @@
  */
 import { suite, test, assertEqual, assertDeepEqual, assertThrows } from '../../test-utils.js';
 import { State } from '../../../js/modules/process-capability/domain/model.js';
+import { analyze } from '../../../js/modules/process-capability/domain/analyze.js';
 import { fromExample } from '../../../js/modules/process-capability/io/example.js';
 
 const csvData = { columns: [{ name: 'Durchmesser', type: 'numeric', values: [9.9, 10, 10.1, 'x', NaN] }] };
@@ -41,6 +42,25 @@ suite('process-capability: fromExample', () => {
   test('Stand des Models mit Spaltenbezug: geht unverändert durch', () => {
     const data = { params: { usl: 30 }, columnRef: { instanceId: '__source__', sheetId: 's', columnId: 'c' }, sourceWorksheetData: {} };
     assertEqual(fromExample(data, csvMeta, { lang: 'de' }), data);
+  });
+  test('Beispiel Oberflächenrauheit: als Normalverteilung fähig mit Warnung, als Weibull nicht fähig', async () => {
+    const load = (/** @type {string} */ file) => fetch(new URL(`../../../examples/${file}`, import.meta.url));
+    const meta = (await (await load('index.json')).json()).examples.find((/** @type {any} */ e) => e.id === 'capability-rauheit');
+    const [name, ...cells] = (await (await load(meta.file)).text()).trim().split('\n');
+    const m = State.fromJSON(fromExample({ columns: [{ name, type: 'numeric', values: cells.map(Number) }] }, meta, { lang: 'de' }));
+    const none = { values: () => null, name: () => null };
+    assertEqual(m.params.evaluation, 'normal');
+    assertEqual(m.params.lsl, null);
+    const normal = analyze(m, none);
+    assertEqual(normal.result.n, 60);
+    assertEqual(normal.result.Cpk.toFixed(2), '1.37');
+    assertEqual(normal.result.overall, 'pass');
+    assertEqual(normal.suggestion, 'weibull');
+    m.params.evaluation = 'weibull';
+    const weibull = analyze(m, none);
+    assertEqual(weibull.result.Ppk.toFixed(2), '0.91');
+    assertEqual(weibull.result.overall, 'fail');
+    assertEqual(weibull.check.status, 'ok');
   });
   test('ohne Zahlen: wirft', () => {
     assertThrows(() => fromExample({ columns: [{ values: ['a'] }] }, csvMeta, { lang: 'de' }), /no numeric values/);

@@ -36,7 +36,22 @@
         {
           "type": "definition",
           "term": "Normalverteilungsannahme",
-          "content": "Die klassischen Kennzahlen setzen normalverteilte Daten voraus. Bei schiefen oder mehrgipfligen Daten werden Box-Cox-Transformationen oder nicht-parametrische Varianten (basierend auf Quantilen) benutzt."
+          "content": "Cp, Cpk und die erwarteten PPM setzen normalverteilte Daten voraus. Das Modul prüft das bei jedem Ergebnis (Anderson-Darling, ab 8 Werten) und warnt unter der Statuszeile, wenn p unter 0,05 liegt. Das {{term:wahrscheinlichkeitsnetz|Wahrscheinlichkeitsnetz}} unter dem Histogramm zeigt die Abweichung: Liegen die Punkte auf der Geraden, passt die Annahme. Große Stichproben schlagen schon bei winzigen Abweichungen an, dann zählt das Bild mehr als der p-Wert."
+        },
+        {
+          "type": "definition",
+          "term": "Andere Verteilung wählen",
+          "content": "Unter „Auswertung“ stehen Lognormal-, Weibull-, Exponential- und Gammaverteilung. Das Modul passt die gewählte Verteilung an die Daten an und rechnet Pp, Ppk und PPM aus ihren Quantilen (0,135 %, Median, 99,865 %; ISO 22514). Das Urteil richtet sich dann nach Ppk. Cp, Cpk und Konfidenzintervalle gibt es nicht, weil diese Methode keine Streuung innerhalb der Untergruppen kennt."
+        },
+        {
+          "type": "definition",
+          "term": "Box-Cox-Transformation",
+          "content": "Box-Cox streckt oder staucht Werte und Grenzen so, dass die Werte möglichst normalverteilt sind, und rechnet danach wie gewohnt, auch mit Untergruppen, Cp, Cpk und Konfidenzintervallen. Bleibt das Feld λ leer, schätzt das Modul λ aus den Daten."
+        },
+        {
+          "type": "definition",
+          "term": "USG ≤ 0 als natürliche Grenze",
+          "content": "Die anderen Verteilungen und Box-Cox kennen nur Werte über 0. Eine USG von 0, etwa bei Rauheit oder Wartezeit, kann dann nicht verletzt werden und wird nicht bewertet: Ppk bzw. Cpk kommt allein von der OSG. Werte ≤ 0 in den Daten schließen diese Auswertungen aus."
         },
         {
           "type": "paragraph",
@@ -53,10 +68,10 @@
             "Spezifikationsgrenzen aus Anforderungen, Zeichnung oder Kundenvertrag holen.",
             "Daten sammeln — stabil, repräsentativ, mindestens 30 Werte, idealerweise 100+.",
             "Stabilität prüfen (Regelkarte) — nur ein stabiler Prozess liefert sinnvolle Kennzahlen.",
-            "Normalität prüfen ({{term:histogramm|Histogramm}}, {{term:wahrscheinlichkeitsnetz|Probability Plot}}, Shapiro-Wilk). Bei Abweichung Transformation oder nicht-parametrische Methode.",
+            "Verteilung prüfen: Das Modul testet die Annahme und zeigt das {{term:wahrscheinlichkeitsnetz|Wahrscheinlichkeitsnetz}}. Bei einer Warnung zuerst nach vermischten Strömen und Ausreißern suchen, dann unter „Auswertung“ eine passende Verteilung oder Box-Cox wählen.",
             "Untergruppen festlegen: feste Größe (1 = Einzelwerte) oder eine Spalte mit Untergruppen-IDs — eine neue Untergruppe beginnt, sobald die ID wechselt. Dann den Schätzer für σ innerhalb wählen. Die Werte müssen in Produktionsreihenfolge vorliegen.",
             "Kennzahlen berechnen (Cp, Cpk, Pp, Ppk) und mit Konfidenzintervall angeben.",
-            "Ergebnis grafisch darstellen — Histogramm mit Spezifikationsgrenzen und angepasster Normalkurve.",
+            "Ergebnis grafisch darstellen — Histogramm mit Spezifikationsgrenzen und der Kurve der gewählten Auswertung.",
             "Interpretation: fähig / nicht fähig / Verschiebung vs. Streuung dominieren."
           ]
         }
@@ -73,7 +88,7 @@
         {
           "type": "definition",
           "term": "Nicht-normalverteilte Daten ignoriert",
-          "content": "Eine schiefe Verteilung liefert mit klassischen Formeln falsche Cpk-Werte — oft schlechter als die Realität. Vor dem Rechnen Verteilung prüfen und bei Bedarf transformieren."
+          "content": "Eine schiefe Verteilung liefert mit klassischen Formeln falsche Werte. Bei rechtsschiefen Daten mit Obergrenze sehen sie oft besser aus als die Realität: Weibull-Daten mit 2700 PPM Ausschuss zeigen Ppk 1,29 statt 0,91."
         },
         {
           "type": "definition",
