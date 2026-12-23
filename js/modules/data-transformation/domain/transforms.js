@@ -11,7 +11,7 @@
  */
 import { object, number } from '../../../core/model.js';
 import { andersonDarling } from '../../../engines/normality-test-engine.js';
-import { std } from '../../../engines/distribution-fit-engine.js';
+import { boxCox, estimateBoxCoxLambda, gridLambda, numericProblem as seriesProblem } from '../../../engines/box-cox-engine.js';
 import { normalUpperTailPrecise } from '../../../engines/normal-precise.js';
 
 /**
@@ -109,35 +109,15 @@ function range(data) {
   return { min, max };
 }
 
-/** Steps of the number format that a series must span for its values to be distinguishable. */
-const MIN_STEPS = 1000;
-
 /**
- * Why a transformed series cannot be used, as a text key; `null` if it can.
- * `errOverflow`: a value or the standard deviation exceeds the number range.
- * `errPrecision`: the input differs, but rounding leaves fewer than
- * `MIN_STEPS` steps between the smallest and the largest result, e.g.
- * Box-Cox with λ = −3 on values around 100,000.
+ * Why a transformed series cannot be used, as a text key; `null` if it can
+ * (rule: `numericProblem` of the Box-Cox engine).
  * @param {ReadonlyArray<number>} data @param {ReadonlyArray<number>} transformed
  * @param {string} tfId @returns {'errOverflow'|'errPrecision'|null}
  */
 export function numericProblem(data, transformed, tfId) {
-  const sd = std([...transformed]);
-  if (!transformed.every(Number.isFinite) || !Number.isFinite(sd)) return 'errOverflow';
   // Squares of ±x are equal by definition.
-  const input = range(tfId === 'square' ? data.map(Math.abs) : data);
-  if (input.min === input.max) return null;
-  const { min, max } = range(transformed);
-  const step = Number.EPSILON * Math.max(Math.abs(min), Math.abs(max));
-  return sd === 0 || max - min < MIN_STEPS * step ? 'errPrecision' : null;
-}
-
-/**
- * Box-Cox eines Werts.
- * @param {number} x @param {number} lam @returns {number}
- */
-function boxCox(x, lam) {
-  return Math.abs(lam) < 1e-8 ? Math.log(x) : (Math.pow(x, lam) - 1) / lam;
+  return seriesProblem(tfId === 'square' ? data.map(Math.abs) : data, transformed);
 }
 
 /**
@@ -199,33 +179,11 @@ export function applyTransform(data, tfId, paramFn) {
 }
 
 /**
- * λ mit dem kleinsten korrigierten Anderson-Darling-A² im Raster −3…3
- * (Schritt 0,05), auf 0,01 gerundet; 1 ohne gültigen Rasterpunkt. Rasterpunkte
- * mit Überlauf oder zu wenig Genauigkeit (`numericProblem`) zählen nicht.
- * @param {ReadonlyArray<number>} data @param {(x: number, l: number) => number} fn
- * @param {string} tfId
- * @returns {number}
- */
-function gridLambda(data, fn, tfId) {
-  let bestLam = 1, bestAD = Infinity;
-  for (let l = -3; l <= 3; l += 0.05) {
-    const t = data.map((x) => fn(x, l));
-    if (numericProblem(data, t, tfId)) continue;
-    try {
-      const ad = andersonDarling(t);
-      if (ad.statisticAdj < bestAD) { bestAD = ad.statisticAdj; bestLam = l; }
-    } catch { /* ungültiger Rasterpunkt */ }
-  }
-  return Math.round(bestLam * 100) / 100;
-}
-
-/**
  * Das geschätzte λ von Box-Cox; 1, wenn ein Wert ≤ 0 ist.
  * @param {ReadonlyArray<number>} data @returns {number}
  */
 export function optimizeBoxCox(data) {
-  if (data.some((x) => x <= 0)) return 1;
-  return gridLambda(data, boxCox, 'boxcox');
+  return estimateBoxCoxLambda(data);
 }
 
 /**
@@ -233,7 +191,7 @@ export function optimizeBoxCox(data) {
  * @param {ReadonlyArray<number>} data @returns {number}
  */
 export function optimizeYeoJohnson(data) {
-  return gridLambda(data, yeoJohnson, 'yeojohnson');
+  return gridLambda(data, yeoJohnson);
 }
 
 /** @typedef {{ gamma: number, delta: number, xi: number, lambdaJ: number }} JohnsonParams */

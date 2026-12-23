@@ -63,7 +63,7 @@ import {
   erf, normalCDF, normalPDF,
   lnGamma, gammaFn, gammainc, digamma,
 } from './math-utils.js';
-import { normalUpperTailPrecise } from './normal-precise.js';
+import { normalQuantilePrecise, normalUpperTailPrecise } from './normal-precise.js';
 
 import {
   shapiroWilk as _swTest,
@@ -440,6 +440,102 @@ export const DIST_COLORS = {
   'Binomial': 'var(--color-chart-7)',
 };
 
+// ─── Single Continuous Distributions ─────────────────────────
+
+const CONTINUOUS_FITTERS = {
+  normal: fitNormal, lognormal: fitLogNormal, weibull: fitWeibull, exponential: fitExponential, gamma: fitGamma,
+};
+
+/** Ids of the continuous distributions. */
+export const CONTINUOUS_DISTRIBUTIONS = Object.freeze(Object.keys(CONTINUOUS_FITTERS));
+
+/**
+ * One fitted continuous distribution with its Kolmogorov-Smirnov test, the same
+ * as in `runDistributionFit(data, 'continuous')`.
+ * @param {string} id one of {@link CONTINUOUS_DISTRIBUTIONS}
+ * @param {number[]} data
+ * @returns {{ name: string, type: string, params: Record<string, number>, cdf: (x: number) => number,
+ *   pdf: (x: number) => number, ks: { D: number, p: number } }|null} null with too few values above 0
+ */
+export function fitContinuous(id, data) {
+  const fit = CONTINUOUS_FITTERS[id](data);
+  if (!fit) return null;
+  return { ...fit, ks: ksTest(spreadTies([...data].sort((a, b) => a - b)), fit) };
+}
+
+/** Gamma quantile by bisection: the CDF has no closed inverse. */
+function gammaQuantile(p, a, b) {
+  let lo = 0, hi = a / b;
+  while (gammaCDF(hi, a, b) < p) { lo = hi; hi *= 2; }
+  for (let i = 0; i < 200 && hi - lo > 1e-15 * hi; i++) {
+    const mid = (lo + hi) / 2;
+    if (gammaCDF(mid, a, b) < p) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+/**
+ * Probabilities, quantiles and density of a continuous distribution with given
+ * parameters (keys as in the fits). `upper` keeps small tails, which 1 − lower loses.
+ * @param {string} id one of {@link CONTINUOUS_DISTRIBUTIONS}
+ * @param {Record<string, number>} params
+ * @returns {{ lower: (x: number) => number, upper: (x: number) => number,
+ *   quantile: (p: number) => number, pdf: (x: number) => number }}
+ */
+export function distributionFunctions(id, params) {
+  switch (id) {
+    case 'normal': {
+      const m = params['\u03bc'], s = params['\u03c3'];
+      return {
+        lower: x => normalUpperTailPrecise((m - x) / s),
+        upper: x => normalUpperTailPrecise((x - m) / s),
+        quantile: p => m + s * normalQuantilePrecise(p),
+        pdf: x => normalPDF(x, m, s),
+      };
+    }
+    case 'lognormal': {
+      const m = params['\u03bc_log'], s = params['\u03c3_log'];
+      return {
+        lower: x => (x <= 0 ? 0 : normalUpperTailPrecise((m - Math.log(x)) / s)),
+        upper: x => (x <= 0 ? 1 : normalUpperTailPrecise((Math.log(x) - m) / s)),
+        quantile: p => Math.exp(m + s * normalQuantilePrecise(p)),
+        pdf: x => lognormalPDF(x, m, s),
+      };
+    }
+    case 'weibull': {
+      const { k } = params, l = params['\u03bb'];
+      const h = x => Math.pow(x / l, k);
+      return {
+        lower: x => (x <= 0 ? 0 : -Math.expm1(-h(x))),
+        upper: x => (x <= 0 ? 1 : Math.exp(-h(x))),
+        quantile: p => l * Math.pow(-Math.log1p(-p), 1 / k),
+        pdf: x => (x <= 0 ? 0 : weibullPDF(x, k, l)),
+      };
+    }
+    case 'exponential': {
+      const l = params['\u03bb'];
+      return {
+        lower: x => (x <= 0 ? 0 : -Math.expm1(-l * x)),
+        upper: x => (x <= 0 ? 1 : Math.exp(-l * x)),
+        quantile: p => -Math.log1p(-p) / l,
+        pdf: x => expPDF(x, l),
+      };
+    }
+    case 'gamma': {
+      const a = params['\u03b1'], b = params['\u03b2'];
+      return {
+        lower: x => Math.min(1, gammaCDF(x, a, b)),
+        upper: x => Math.max(0, 1 - gammaCDF(x, a, b)),
+        quantile: p => gammaQuantile(p, a, b),
+        // Logarithms: the gamma function overflows from shape 171 on.
+        pdf: x => (x <= 0 ? 0 : Math.exp(a * Math.log(b * x) - b * x - lnGamma(a)) / x),
+      };
+    }
+    default:
+      throw new Error(`unknown distribution: ${id}`);
+  }
+}
+
 // ─── Main Analysis Function ──────────────────────────────────
 
 /**
@@ -486,8 +582,7 @@ export function runDistributionFit(data, dataType = 'auto', trials = null) {
     const sorted = [...data].sort((a, b) => a - b);
     const counts = results.some(r => r.name === 'Poisson' && r.score >= 0.05) || (both && trials !== null && trials >= stats.max);
     const values = counts ? sorted : spreadTies(sorted);
-    const fitters = [fitNormal, fitLogNormal, fitWeibull, fitExponential, fitGamma];
-    for (const fitter of fitters) {
+    for (const fitter of Object.values(CONTINUOUS_FITTERS)) {
       const fit = fitter(data);
       if (!fit) continue;
       const ks = ksTest(values, fit);
