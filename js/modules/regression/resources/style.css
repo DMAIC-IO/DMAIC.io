@@ -18,6 +18,15 @@
   color: var(--color-text-tertiary);
 }
 
+.reg__import-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-xs);
+  margin-top: var(--spacing-xs);
+}
+
 .reg__info {
   font-size: var(--font-size-xs);
   color: var(--color-text-secondary);

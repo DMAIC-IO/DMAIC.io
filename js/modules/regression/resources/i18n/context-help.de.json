@@ -141,7 +141,7 @@
       }
     },
     "releaseImport": {
-      "help": "Löst die Übernahme eines Versuchsplans: Quelle, Hinweis und offene Vorgabe entfallen, Spalten und Einstellungen bleiben.",
+      "help": "Löst die Übernahme eines Versuchsplans: Quelle, Hinweis und offene Vorgabe entfallen, Spalten und Einstellungen bleiben. Sinnvoll, wenn die X-Spalten nicht mehr die Faktoren des Plans sind. Haupteffekte mit Wechselwirkung oder Quadrat werden danach bei 0 der anderen Einflussgrößen getestet statt in der Bereichsmitte; mit „Einflussgrößen zentrieren“ lässt sich das selbst wählen. Mit Whole-Plot-Spalte bleibt es bei der Bereichsmitte. Danach gespeicherte Modelle tragen keinen Bezug zum Versuch mehr.",
       "params": {
         "command": "Das Kommando als ein leeres Objekt; es nimmt keine Angaben."
       }

@@ -141,7 +141,7 @@
       }
     },
     "releaseImport": {
-      "help": "Releases the takeover of a DoE plan: source, notice and pending preset are dropped, columns and settings stay.",
+      "help": "Releases the takeover of a DoE plan: source, notice and pending preset are dropped, columns and settings stay. Useful when the X columns are no longer the factors of the plan. Main effects with an interaction or a square are then tested at 0 of the other predictors instead of the middle of the range; “Center Predictors” lets you choose that yourself. With a whole plot column the middle of the range stays. Models saved afterwards no longer refer to the experiment.",
       "params": {
         "command": "The command as an empty object; it takes no arguments."
       }

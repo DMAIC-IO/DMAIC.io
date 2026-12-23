@@ -567,6 +567,29 @@ suite('regression: Viewmodel im Browser', () => {
     assertEqual(h.states[INST].polyDegree, 2);
   });
 
+  test('a takeover is shown and released with one click, one undo brings it back', async () => {
+    const h = await mount(saved({
+      colRefs: [ref('a'), ref('b')], yRef: ref('y'), polyDegree: 2, excludedTerms: ['A²', 'B²'],
+      activeImportSource: { experimentId: 'p1', sourceColumn: 'y', transform: 'identity' },
+    }));
+    const vm = h.vm();
+    const line = () => h.q('[data-ref="import-source"]');
+    await until(() => line() !== null && vm.hasFit);
+    assertEqual(vm.canCenter, false, 'planner rule');
+    assertEqual(vm.hasCenteringText, true);
+    line().querySelector('[data-action="release-import"]').click();
+    await until(() => vm.model.activeImportSource === null);
+    await settle();
+    assertEqual(line(), null);
+    assertEqual(vm.hasCenteringText, false, 'tests in original units');
+    assertEqual(vm.canCenter, true, 'the option is offered now');
+    assertDeepEqual(plain(vm.model.colRefs), [ref('a'), ref('b')]);
+    assertDeepEqual(plain(vm.model.excludedTerms), ['A²', 'B²']);
+    assertTrue(mod.historyStep('undo'));
+    await until(() => line() !== null);
+    assertEqual(vm.hasCenteringText, true);
+  });
+
   test('importExperiment an der angezeigten Instanz: Vorgabe im selben Schritt, ein Rückgängig nimmt beides', async () => {
     const h = await mount(saved({ colRefs: [ref('g')], yRef: ref('y'), regType: 'power' }));
     const vm = h.vm();

@@ -18,6 +18,14 @@
         <template x-if="showImportMissing">
           <p class="reg__hint" data-ref="import-missing" x-text="t('importSourceMissing')"></p>
         </template>
+        <template x-if="hasImportSource">
+          <div class="reg__import-source" data-ref="import-source">
+            <span class="reg__hint" data-ref="import-source-text" x-show="!showImportMissing" x-text="importSourceText"></span>
+            <button type="button" class="btn btn--secondary btn--sm" data-action="release-import"
+              data-help-key="modules.regression.actions.releaseImport.help"
+              x-command="releaseImport" x-text="t('releaseImport')"></button>
+          </div>
+        </template>
       </div>
     </template>
 

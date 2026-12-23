@@ -323,9 +323,18 @@ export default createModule({
       /** Die Versuche, die die Übernahme anbietet. */
       get importOptions() { return Array.isArray(this.experimentImports) ? this.experimentImports : []; },
       /** Der Block „Aus Versuchsplan importieren“ steht da. */
-      get showImport() { return this.importOptions.length > 0 || this.importMissing === true; },
+      get showImport() { return this.importOptions.length > 0 || this.hasImportSource; },
       /** Die Auswahl hat Optionen. */
       get hasImportOptions() { return this.importOptions.length > 0; },
+      /** The model is taken over from a planner. */
+      get hasImportSource() { return this.model.activeImportSource != null; },
+      /** Where the model comes from; without the name while the planner is not loaded. */
+      get importSourceText() {
+        const s = this.model.activeImportSource;
+        const option = s && this.importOptions.find(({ args: { source } }) => (
+          source.experimentId === s.experimentId && source.sourceColumn === s.sourceColumn && source.transform === s.transform));
+        return option ? this.t('importSource', { source: option.label }) : this.t('importSourceUnnamed');
+      },
       /** Die übernommene Quelle fehlt. */
       get showImportMissing() { return this.importMissing === true; },
       /**
