@@ -124,14 +124,17 @@ const expectedInNewest = () => [...CONVERTED]
 
 /**
  * Schema bumps whose migration changes nothing but the version: the stored
- * form only gained optional fields an older state never holds (the worksheet's
- * `rowIds`, the row-keyed annotations of the control charts). Their restored state is
+ * form only gained optional fields or values an older state never holds (the
+ * worksheet's `rowIds`, the row-keyed annotations of the control charts, the
+ * step of a C&E input, two input types of the process map). Their restored state is
  * the saved one under the new version — compared against a newer golden it
  * could not be, since the worksheet's uid() column ids differ between runs.
  * Per module: the saved version each bump starts from.
  */
 const VERSION_ONLY_BUMPS = {
   worksheet: ['1.0'],
+  'ce-matrix': ['1.0'],
+  'process-map': ['1.0'],
 };
 
 /**
