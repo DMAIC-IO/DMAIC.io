@@ -260,6 +260,7 @@ const SKIP = new Set([
   'modules/voc-ctx-tree/priorities-read.test.js',
   'modules/voc-ctx-tree-view.test.js',
   'modules/heatmap-view.test.js',
+  'modules/attribute-capability-view.test.js',
   'modules/process-capability-view.test.js',
   'modules/data-import/viewmodel.test.js',
   'modules/doe-planner/tasks-view.test.js',

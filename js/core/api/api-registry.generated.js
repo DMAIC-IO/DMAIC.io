@@ -6361,6 +6361,317 @@ export const API_REGISTRY = {
       "validExpanded"
     ]
   },
+  "attribute-capability": {
+    "available": true,
+    "schema": true,
+    "actions": {
+      "read": {
+        "params": [
+          {
+            "name": "options",
+            "type": "object",
+            "optional": true,
+            "help": "`{ fields?: string[], rows?: { from: number, to: number } }`"
+          }
+        ],
+        "returns": "ApiRead",
+        "help": "Den vollständigen Lesezustand dieser Instanz liefern."
+      }
+    },
+    "fields": {
+      "kind": {
+        "type": "'defectives'|'defects'",
+        "help": "",
+        "bulk": false
+      },
+      "source": {
+        "type": "'columns'|'totals'",
+        "help": "",
+        "bulk": false
+      },
+      "name": {
+        "type": "string",
+        "help": "",
+        "bulk": false
+      },
+      "unitName": {
+        "type": "string",
+        "help": "",
+        "bulk": false
+      },
+      "countRef": {
+        "type": "{ instanceId: string, sheetId?: string, columnId: string }|null",
+        "help": "",
+        "bulk": false,
+        "rules": [
+          "columnRef",
+          "types:numeric"
+        ]
+      },
+      "sizeMode": {
+        "type": "'column'|'constant'",
+        "help": "",
+        "bulk": false
+      },
+      "sizeRef": {
+        "type": "{ instanceId: string, sheetId?: string, columnId: string }|null",
+        "help": "",
+        "bulk": false,
+        "rules": [
+          "columnRef",
+          "types:numeric"
+        ]
+      },
+      "constantSize": {
+        "type": "{ defectives: number|null, defects: number|null }",
+        "help": "",
+        "bulk": false
+      },
+      "totals": {
+        "type": "{ defectives: { count: number|null, units: number|null }, defects: { count: number|null, units: number|null } }",
+        "help": "",
+        "bulk": false
+      },
+      "target": {
+        "type": "{ defectives: number|null, defects: number|null }",
+        "help": "",
+        "bulk": false
+      },
+      "confidence": {
+        "type": "number",
+        "help": "",
+        "bulk": false
+      },
+      "analysis": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "Analysis",
+        "keys": {
+          "result": {
+            "type": "Result|null",
+            "help": "the figures, empty while the input is incomplete or invalid",
+            "keysOf": "Result",
+            "keys": {
+              "count": {
+                "type": "number",
+                "help": "defective units or defects"
+              },
+              "units": {
+                "type": "number",
+                "help": "inspected units"
+              },
+              "samples": {
+                "type": "number|null",
+                "help": "usable rows, empty with typed totals"
+              },
+              "confidence": {
+                "type": "number",
+                "help": "confidence level in percent"
+              },
+              "rate": {
+                "type": "Estimate",
+                "help": "share defective (0 to 1) or defects per unit",
+                "keysOf": "Estimate",
+                "keys": {
+                  "value": {
+                    "type": "number|null",
+                    "help": "the figure"
+                  },
+                  "lower": {
+                    "type": "number|null",
+                    "help": "lower bound"
+                  },
+                  "upper": {
+                    "type": "number|null",
+                    "help": "upper bound"
+                  }
+                }
+              },
+              "ppm": {
+                "type": "Estimate",
+                "help": "defective units per million",
+                "keysOf": "Estimate",
+                "keys": {
+                  "value": {
+                    "type": "number|null",
+                    "help": "the figure"
+                  },
+                  "lower": {
+                    "type": "number|null",
+                    "help": "lower bound"
+                  },
+                  "upper": {
+                    "type": "number|null",
+                    "help": "upper bound"
+                  }
+                }
+              },
+              "yield": {
+                "type": "Estimate",
+                "help": "share of units without a defect",
+                "keysOf": "Estimate",
+                "keys": {
+                  "value": {
+                    "type": "number|null",
+                    "help": "the figure"
+                  },
+                  "lower": {
+                    "type": "number|null",
+                    "help": "lower bound"
+                  },
+                  "upper": {
+                    "type": "number|null",
+                    "help": "upper bound"
+                  }
+                }
+              },
+              "z": {
+                "type": "Estimate",
+                "help": "process Z",
+                "keysOf": "Estimate",
+                "keys": {
+                  "value": {
+                    "type": "number|null",
+                    "help": "the figure"
+                  },
+                  "lower": {
+                    "type": "number|null",
+                    "help": "lower bound"
+                  },
+                  "upper": {
+                    "type": "number|null",
+                    "help": "upper bound"
+                  }
+                }
+              },
+              "sigmaLevelShifted": {
+                "type": "Estimate",
+                "help": "Z with the shift of 1.5",
+                "keysOf": "Estimate",
+                "keys": {
+                  "value": {
+                    "type": "number|null",
+                    "help": "the figure"
+                  },
+                  "lower": {
+                    "type": "number|null",
+                    "help": "lower bound"
+                  },
+                  "upper": {
+                    "type": "number|null",
+                    "help": "upper bound"
+                  }
+                }
+              }
+            }
+          },
+          "skipped": {
+            "type": "number",
+            "help": "incomplete rows left out"
+          },
+          "stability": {
+            "type": "'stable'|'unstable'|'unknown'",
+            "help": "whether the process is in control"
+          },
+          "signals": {
+            "type": "number[]",
+            "help": "worksheet rows beyond the control limits"
+          },
+          "judgement": {
+            "type": "'met'|'missed'|'undecided'|null",
+            "help": "target met, missed or undecided; empty without a target"
+          },
+          "hint": {
+            "type": "string|null",
+            "help": "reason for a missing result"
+          },
+          "empty": {
+            "type": "boolean",
+            "help": "no data chosen yet"
+          }
+        }
+      },
+      "points": {
+        "type": "object[]",
+        "help": "",
+        "bulk": true,
+        "bulkKind": "table",
+        "derived": true,
+        "keysOf": "Point",
+        "keys": {
+          "row": {
+            "type": "number",
+            "help": "worksheet row, from 1"
+          },
+          "count": {
+            "type": "number",
+            "help": "defective units or defects"
+          },
+          "size": {
+            "type": "number",
+            "help": "sample size"
+          },
+          "rate": {
+            "type": "number",
+            "help": "rate of this row"
+          },
+          "ucl": {
+            "type": "number",
+            "help": "upper control limit"
+          },
+          "lcl": {
+            "type": "number",
+            "help": "lower control limit"
+          },
+          "signal": {
+            "type": "boolean",
+            "help": "beyond a control limit"
+          },
+          "cumulative": {
+            "type": "number",
+            "help": "rate of all rows up to this one"
+          }
+        }
+      },
+      "activeParams": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      },
+      "pickableColumns": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      }
+    },
+    "asyncTasks": [],
+    "viewFields": [
+      "controlChart",
+      "cumulativeChart",
+      "sizeChart",
+      "histogramChart"
+    ],
+    "settable": [
+      "kind",
+      "source",
+      "name",
+      "unitName",
+      "countRef",
+      "sizeMode",
+      "sizeRef",
+      "constantSize",
+      "totals",
+      "target",
+      "confidence"
+    ],
+    "invariants": [
+      "defectivesWithinUnits"
+    ]
+  },
   "attribute-control-chart": {
     "available": true,
     "schema": true,
@@ -33470,4 +33781,4 @@ export const API_REGISTRY = {
 };
 
 /** Abdeckung als Zahl: n von m Modulen über die API verfügbar. */
-export const API_COVERAGE = {"total":78,"available":78};
+export const API_COVERAGE = {"total":79,"available":79};

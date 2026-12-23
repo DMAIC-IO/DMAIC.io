@@ -1,0 +1,18 @@
+{
+  "kind": "defectives",
+  "source": "columns",
+  "name": "Endprüfung Gehäuse",
+  "unitName": "Stück",
+  "countRef": {
+    "instanceId": "__source__",
+    "sheetId": "sheet-attr-cap-binomial",
+    "columnId": "c-defective"
+  },
+  "sizeMode": "column",
+  "sizeRef": {
+    "instanceId": "__source__",
+    "sheetId": "sheet-attr-cap-binomial",
+    "columnId": "c-size"
+  },
+  "sourceWorksheetFile": "worksheets/attribute-capability-defectives.json"
+}

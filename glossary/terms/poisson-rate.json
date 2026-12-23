@@ -76,7 +76,8 @@
     "poisson-regression"
   ],
   "modules": [
-    "attribute-test"
+    "attribute-test",
+    "attribute-capability"
   ],
   "algoLab": [
     "attribute/poisson-rate-one",

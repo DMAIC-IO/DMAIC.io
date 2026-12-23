@@ -1,0 +1,85 @@
+{
+  "$schema": "../../../../../schemas/module-help.schema.json",
+  "sections": {
+    "overview": {
+      "title": "Overview",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "Attribute {{term:prozessfaehigkeit|process capability}} answers how good a process is when things are counted instead of measured: good and bad parts, defects per order, scratches per square metre. No specification limits are needed; the decision good or bad is already in the numbers."
+        },
+        {
+          "type": "definition",
+          "term": "Defective units",
+          "content": "Each unit is good or bad. The share defective is the number of defective units divided by the number of inspected units."
+        },
+        {
+          "type": "definition",
+          "term": "Defects per unit (DPU)",
+          "content": "{{term:dpu|DPU}} is the number of defects divided by the inspected quantity. A unit can have several defects, so the value may exceed 1."
+        },
+        {
+          "type": "definition",
+          "term": "Yield and PPM",
+          "content": "The {{term:ausbeute|yield}} is the share of defect-free units, PPM the number of units with a defect per million."
+        },
+        {
+          "type": "definition",
+          "term": "Process Z",
+          "content": "Translates the yield to the scale of the normal distribution, which makes the process comparable with the {{term:sigma-niveau|sigma level}} of measured characteristics. The value by the Six Sigma convention with its shift of 1.5 is shown below it."
+        },
+        {
+          "type": "definition",
+          "term": "Confidence interval",
+          "content": "Every figure carries a {{term:konfidenzintervall|confidence interval}}. The bounds are exact, even with few defects or none at all."
+        }
+      ]
+    },
+    "methodology": {
+      "title": "Method",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "Define what counts as a defect and whether a unit can have several.",
+            "Name the unit the customer receives.",
+            "Record samples in time order, one row per sample: count and inspected quantity.",
+            "Check in the control chart whether the process is stable, and find the causes of points beyond the limits.",
+            "Check in the running overall rate whether the value has levelled off.",
+            "Read the figures with their confidence intervals and compare them with the target."
+          ]
+        }
+      ]
+    },
+    "pitfalls": {
+      "title": "Pitfalls",
+      "blocks": [
+        {
+          "type": "definition",
+          "term": "Unstable process",
+          "content": "When points lie beyond the control limits, the figure only describes the past. Remove the causes first, then state the capability."
+        },
+        {
+          "type": "definition",
+          "term": "No defect found",
+          "content": "No defect in 50 parts does not mean none in the process. The upper bound of the interval shows how high the share defective can still be."
+        },
+        {
+          "type": "definition",
+          "term": "Unit changed",
+          "content": "For defects per unit, yield, PPM and process Z change with the size of the unit. Compare only values with the same unit."
+        },
+        {
+          "type": "definition",
+          "term": "The shift of 1.5",
+          "content": "The value by the Six Sigma convention is 1.5 higher than process Z. Always say in reports which of the two you mean."
+        },
+        {
+          "type": "definition",
+          "term": "Defects and defectives confused",
+          "content": "Three scratches on one part are three defects but only one defective part. The choice at the top must match what was counted."
+        }
+      ]
+    }
+  }
+}

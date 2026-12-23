@@ -74,7 +74,8 @@
   ],
   "modules": [
     "hypothesis-test",
-    "sample-size"
+    "sample-size",
+    "attribute-capability"
   ],
   "sources": [
     {

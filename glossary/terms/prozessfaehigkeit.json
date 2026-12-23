@@ -68,7 +68,8 @@
     "wahrscheinlichkeitsnetz"
   ],
   "modules": [
-    "process-capability"
+    "process-capability",
+    "attribute-capability"
   ],
   "algoLab": [
     "capability/cp",

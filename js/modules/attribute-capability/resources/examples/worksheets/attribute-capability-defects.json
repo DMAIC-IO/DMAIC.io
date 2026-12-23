@@ -1,0 +1,97 @@
+{
+  "sheets": [
+    {
+      "id": "sheet-attr-cap-poisson",
+      "name": "Lackierung",
+      "state": {
+        "columns": [
+          {
+            "id": "c-panel",
+            "name": "Blech",
+            "shortName": "B",
+            "type": "numeric",
+            "values": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20
+            ]
+          },
+          {
+            "id": "c-defects",
+            "name": "Lackfehler",
+            "shortName": "L",
+            "type": "numeric",
+            "values": [
+              1,
+              1,
+              4,
+              2,
+              2,
+              8,
+              6,
+              8,
+              5,
+              4,
+              2,
+              4,
+              4,
+              4,
+              6,
+              4,
+              4,
+              5,
+              9,
+              3
+            ]
+          },
+          {
+            "id": "c-area",
+            "name": "Fläche m²",
+            "shortName": "F",
+            "type": "numeric",
+            "values": [
+              13.2,
+              10.9,
+              10.6,
+              8.6,
+              13.4,
+              11.9,
+              11.8,
+              10.9,
+              13.9,
+              12.6,
+              10.8,
+              13.1,
+              10.5,
+              10.2,
+              13.9,
+              8.7,
+              9.5,
+              12.6,
+              13.3,
+              8.5
+            ]
+          }
+        ],
+        "rowCount": 20
+      }
+    }
+  ]
+}

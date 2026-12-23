@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../../../schemas/module-references.schema.json",
+  "references": [
+    {
+      "book": "melzer-2019",
+      "note": {
+        "de": "Abgleich der Umrechnung vom Fehleranteil in PPM und Prozess-Z.",
+        "en": "Cross-check of the conversion from share defective to PPM and process Z."
+      }
+    }
+  ]
+}

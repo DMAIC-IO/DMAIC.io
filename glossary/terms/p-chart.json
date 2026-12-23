@@ -75,7 +75,8 @@
     "ueberdispersion"
   ],
   "modules": [
-    "attribute-control-chart"
+    "attribute-control-chart",
+    "attribute-capability"
   ],
   "algoLab": [
     "control-charts/attribute-control-chart"

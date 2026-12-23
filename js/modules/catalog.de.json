@@ -5,6 +5,11 @@
     "description": "Kette aus Aktivitäten und Entscheidungen mit Nacharbeits-Bögen",
     "whenToUse": "Wenn ein Ablauf aus Aktivitäten und Ja/Nein-Entscheidungen mit Nacharbeits-Schleifen abgebildet werden soll — nicht für eine reine Verkettung ohne Verzweigungen (dafür reicht Process Map)."
   },
+  "attribute-capability": {
+    "name": "Attributive Prozessfähigkeit",
+    "description": "Fähigkeit aus Zähldaten — Fehleranteil, Fehler je Einheit, PPM, Ausbeute, Prozess-Z",
+    "whenToUse": "Wenn gezählt statt gemessen wird: Aus fehlerhaften Einheiten oder Fehlern und der Zahl der geprüften Einheiten entstehen Fehleranteil oder Fehler je Einheit, PPM, Ausbeute und Prozess-Z, jeweils mit Konfidenzintervall. Regelkarte und Verlaufsdiagramme zeigen, ob der Prozess stabil ist und die Datenmenge reicht. Braucht eine Spalte mit Anzahlen und die Stichprobengröße, oder nur zwei Summen."
+  },
   "attribute-control-chart": {
     "name": "Regelkarte (attributiv)",
     "description": "SPC-Karten für Zähldaten: p, np, c, u",

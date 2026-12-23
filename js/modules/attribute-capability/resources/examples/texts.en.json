@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Endprüfung": "Final inspection",
+    "Los": "Lot",
+    "Fehlerhafte": "Defectives",
+    "Geprüfte": "Inspected",
+    "Lackierung": "Painting",
+    "Blech": "Panel",
+    "Lackfehler": "Paint defects",
+    "Fläche m²": "Area m²",
+    "Endprüfung Gehäuse": "Final inspection of housings",
+    "Stück": "piece"
+  }
+}

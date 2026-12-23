@@ -1,0 +1,69 @@
+{
+  "id": "ausbeute",
+  "category": "capability",
+  "title": {
+    "de": "Ausbeute",
+    "en": "Yield"
+  },
+  "short": {
+    "de": "Anteil der Einheiten ohne Fehler.",
+    "en": "Share of units without a defect."
+  },
+  "definition": {
+    "de": [
+      {
+        "type": "paragraph",
+        "text": "Die **Ausbeute** ist der Anteil der geprüften Einheiten, die keinen Fehler haben. Aus dem Fehleranteil $p$ oder aus den Fehlern je Einheit ({{term:dpu|DPU}}) folgt"
+      },
+      {
+        "type": "formula",
+        "latex": "Y = 1 - p \\qquad Y = e^{-\\text{DPU}}"
+      },
+      {
+        "type": "note",
+        "text": "Die zweite Formel setzt voraus, dass Fehler unabhängig voneinander und mit gleicher Rate auftreten. Aus der Ausbeute folgt das {{term:sigma-niveau|Sigma-Niveau}}."
+      }
+    ],
+    "en": [
+      {
+        "type": "paragraph",
+        "text": "The **yield** is the share of inspected units that have no defect. From the share defective $p$ or from the defects per unit ({{term:dpu|DPU}})"
+      },
+      {
+        "type": "formula",
+        "latex": "Y = 1 - p \\qquad Y = e^{-\\text{DPU}}"
+      },
+      {
+        "type": "note",
+        "text": "The second formula assumes that defects occur independently and at a constant rate. The yield leads to the {{term:sigma-niveau|sigma level}}."
+      }
+    ]
+  },
+  "aliases": {
+    "de": [
+      "Gutanteil",
+      "Yield"
+    ],
+    "en": [
+      "first pass yield",
+      "share of good units"
+    ]
+  },
+  "seeAlso": [
+    "dpu",
+    "sigma-niveau",
+    "prozessfaehigkeit"
+  ],
+  "modules": [
+    "attribute-capability"
+  ],
+  "algoLab": [
+    "capability/attribute-capability"
+  ],
+  "sources": [
+    {
+      "label": "Montgomery, D. C. — Introduction to Statistical Quality Control, 8th Edition",
+      "url": null
+    }
+  ]
+}

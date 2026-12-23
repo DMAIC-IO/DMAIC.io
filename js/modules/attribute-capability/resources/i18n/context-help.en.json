@@ -1,0 +1,129 @@
+{
+  "$schema": "../../../../../schemas/module-context-help.schema.json",
+  "fields": {
+    "kind": {
+      "help": "What is counted: “Defective units” when every unit is simply good or bad (binomial distribution), “Defects per unit” when a unit can have several defects (Poisson distribution). Switching keeps the entries of both kinds."
+    },
+    "source": {
+      "help": "Where the numbers come from: columns of a data collection, one row per sample, or two typed totals. Only columns give charts and a statement on stability."
+    },
+    "name": {
+      "help": "What is counted, as free text for the status line, for example “scratches on the housing”. May stay empty."
+    },
+    "unitName": {
+      "help": "What one unit is, for example piece, m² or order. For defects per unit, yield, PPM and process Z depend on it: the same data per m² and per dm² give different values. Use the unit the customer receives."
+    },
+    "countRef": {
+      "help": "The column with the counts per sample: defective units or defects, whole numbers from 0. Rows without a value are skipped and counted; impossible values prevent a result."
+    },
+    "sizeMode": {
+      "help": "Whether the sample size comes from a column or is the same in every row."
+    },
+    "sizeRef": {
+      "help": "The column with the inspected quantity per sample. Whole numbers for defective units, fractions too for defects per unit, such as square metres. Rows with 0 are skipped."
+    },
+    "constantSize": {
+      "help": "The same sample size for all rows, a separate value per kind of data.",
+      "defectives": {
+        "help": "Inspected units per row when defective units are counted: whole number from 1."
+      },
+      "defects": {
+        "help": "Inspected quantity per row when defects are counted: a number above 0, decimals allowed."
+      }
+    },
+    "totals": {
+      "help": "The typed totals, a separate pair per kind of data.",
+      "defectives": {
+        "help": "The totals for defective units.",
+        "count": {
+          "help": "All defective units together, whole number from 0, at most as many as inspected."
+        },
+        "units": {
+          "help": "All inspected units together, whole number from 1."
+        }
+      },
+      "defects": {
+        "help": "The totals for defects per unit.",
+        "count": {
+          "help": "All defects found, whole number from 0. More defects than units are allowed."
+        },
+        "units": {
+          "help": "The whole inspected quantity in the chosen unit, a number above 0."
+        }
+      }
+    },
+    "target": {
+      "help": "The target, a separate value per kind of data. Without a target there is no judgement, because no general limit exists here.",
+      "defectives": {
+        "help": "The highest acceptable share defective in percent, 0 to 100. The target is met only when the whole confidence interval lies at or below it."
+      },
+      "defects": {
+        "help": "The highest acceptable number of defects per unit, from 0. The target is met only when the whole confidence interval lies at or below it."
+      }
+    },
+    "confidence": {
+      "help": "The confidence level of all intervals in percent, above 0 and below 100, preset from the settings. A higher level widens the intervals."
+    },
+    "controlChart": {
+      "help": "The control chart: p chart for defective units, u chart for defects per unit. Points beyond the limits mean the process is not stable."
+    },
+    "cumulativeChart": {
+      "help": "The overall rate of all rows up to each one, with the final value and its confidence interval as lines. Once the curve levels off, the data suffice."
+    },
+    "sizeChart": {
+      "help": "The rate of each sample against its size. A pattern such as a rise means the rate is not constant and the model does not fit."
+    },
+    "histogramChart": {
+      "help": "How the rates of the single samples are distributed, with the target as a line if one is set."
+    },
+    "analysis": {
+      "help": "Figures, stability, judgement and the reason for a missing result for the current state."
+    },
+    "points": {
+      "help": "Per usable row the rate, its control limits and the overall rate so far. Bulk data: without options.fields = ['points'] only the size is returned."
+    },
+    "activeParams": {
+      "help": "The settings that count in the current state."
+    },
+    "pickableColumns": {
+      "help": "The numeric columns that can be chosen for count and sample size, each { key, name }."
+    }
+  },
+  "types": {
+    "Estimate": {
+      "value": "The value of the figure; empty when it is not finite.",
+      "lower": "The lower bound of the confidence interval; empty when it is not finite.",
+      "upper": "The upper bound of the confidence interval; empty when it is not finite."
+    },
+    "Result": {
+      "count": "All defective units or defects together.",
+      "units": "The whole inspected quantity.",
+      "samples": "The number of usable rows; empty with typed totals.",
+      "confidence": "The confidence level of the intervals in percent.",
+      "rate": "Share of defective units or defects per unit (DPU): sum of the counts divided by the inspected quantity. The interval is exact (Clopper-Pearson or Garwood).",
+      "ppm": "Units with at least one defect per million units.",
+      "yield": "Share of units without a defect. For defects per unit this is e to the power of minus DPU, for the chosen unit.",
+      "z": "Process Z: the value of the standard normal distribution below which the share of defect-free units lies. Larger is better. Without any defect there is only a lower bound.",
+      "sigmaLevelShifted": "Process Z plus 1.5. The shift is a convention of Six Sigma training, not a measured result."
+    },
+    "Point": {
+      "row": "The row of the data collection, from 1.",
+      "count": "Defective units or defects of this row.",
+      "size": "The inspected quantity of this row.",
+      "rate": "Count divided by inspected quantity of this row.",
+      "ucl": "The upper control limit of this row.",
+      "lcl": "The lower control limit of this row.",
+      "signal": "Whether the row lies beyond a control limit.",
+      "cumulative": "The rate of all rows up to and including this one."
+    },
+    "Analysis": {
+      "result": "The figures; empty while entries are missing or impossible.",
+      "skipped": "The number of incomplete rows skipped.",
+      "stability": "Whether the process is in control: stable without a point beyond the control limits, unstable with one, unknown for totals or fewer than two rows.",
+      "signals": "The rows beyond the control limits.",
+      "judgement": "The judgement against the target by the whole confidence interval: met when it ends at or below the target, missed when it lies entirely above, otherwise undecided. It turns green only for a stable process.",
+      "hint": "The reason for a missing result in the active language, otherwise empty.",
+      "empty": "Whether no data have been chosen or entered yet."
+    }
+  }
+}

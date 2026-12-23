@@ -486,6 +486,16 @@
       "file": "terms/sigma-niveau.json"
     },
     {
+      "id": "dpu",
+      "category": "capability",
+      "file": "terms/dpu.json"
+    },
+    {
+      "id": "ausbeute",
+      "category": "capability",
+      "file": "terms/ausbeute.json"
+    },
+    {
       "id": "hypothesentest",
       "category": "hypothesis",
       "file": "terms/hypothesentest.json"

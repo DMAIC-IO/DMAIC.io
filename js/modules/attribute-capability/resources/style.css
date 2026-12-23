@@ -1,0 +1,54 @@
+/* D.Mike — Attribute capability */
+
+.attr-cap__message {
+  margin: 0 0 var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: var(--border-width) solid var(--color-border-primary);
+  border-radius: var(--border-radius);
+  font-size: var(--font-size-sm);
+}
+
+.attr-cap__message--hint { color: var(--color-text-secondary); }
+
+.attr-cap__message--warn {
+  color: var(--color-warning);
+  border-color: var(--color-warning);
+}
+
+.attr-cap__status {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: var(--border-width) solid var(--color-border-primary);
+  border-radius: var(--border-radius);
+}
+
+.attr-cap__status--good { border-color: var(--color-success); }
+.attr-cap__status--warn { border-color: var(--color-warning); }
+.attr-cap__status--bad { border-color: var(--color-error); }
+
+.attr-cap__status-label { font-weight: var(--font-weight-semibold); }
+.attr-cap__status--good .attr-cap__status-label { color: var(--color-success); }
+.attr-cap__status--warn .attr-cap__status-label { color: var(--color-warning); }
+.attr-cap__status--bad .attr-cap__status-label { color: var(--color-error); }
+
+.attr-cap__status-detail {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.attr-cap__charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: var(--spacing-md);
+}
+
+/* 0 instead of the chart's own width, so a column can shrink again. */
+.attr-cap__chart { min-width: 0; }
+
+.attr-cap__plot {
+  width: 100%;
+  height: 280px;
+}

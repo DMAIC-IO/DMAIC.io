@@ -1,0 +1,199 @@
+<div class="attr-cap dmike-split dmike-split--input-lg" x-data="attributeCapability">
+  <!-- data-help-key="" on hosts of x-field/x-set is intended: the sentence sits at the label above. -->
+  <div class="attr-cap__input dmike-split__input">
+    <div class="dmike-split__section-title" x-text="t('sectionData')"></div>
+
+    <div class="field-group">
+      <label data-help-key="modules.attribute-capability.fields.kind.help" x-text="t('kind')"></label>
+      <div class="field-radios" role="radiogroup" data-help-key="" data-ref="kind"
+           :aria-label="t('kind')" x-set="model.kind">
+        <template x-for="o in kindOptions" :key="o.value">
+          <label>
+            <input type="radio" :value="o.value" :data-ref="'kind-' + o.value">
+            <span x-text="o.label"></span>
+          </label>
+        </template>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label data-help-key="modules.attribute-capability.fields.source.help" x-text="t('source')"></label>
+      <div class="field-radios" role="radiogroup" data-help-key="" data-ref="source"
+           :aria-label="t('source')" x-set="model.source">
+        <template x-for="o in sourceOptions" :key="o.value">
+          <label>
+            <input type="radio" :value="o.value" :data-ref="'source-' + o.value">
+            <span x-text="o.label"></span>
+          </label>
+        </template>
+      </div>
+    </div>
+
+    <div class="field-grid">
+      <div class="field-group">
+        <label data-help-key="modules.attribute-capability.fields.name.help" x-text="t('featureName')"></label>
+        <input type="text" class="field" data-ref="name" data-help-key="" :placeholder="t('featureNamePh')" x-model="model.name">
+      </div>
+      <div class="field-group">
+        <label data-help-key="modules.attribute-capability.fields.unitName.help" x-text="t('unitName')"></label>
+        <input type="text" class="field" data-ref="unit-name" data-help-key="" :placeholder="t('unitDefault')" x-model="model.unitName">
+      </div>
+    </div>
+
+    <template x-if="isColumns">
+      <div>
+        <div class="field-group">
+          <label data-help-key="modules.attribute-capability.fields.countRef.help" x-text="countLabel"></label>
+          <div data-help-key="" data-ref="count-picker" x-field="model.countRef"></div>
+        </div>
+        <div class="field-group">
+          <label data-help-key="modules.attribute-capability.fields.sizeMode.help" x-text="t('sizeMode')"></label>
+          <div class="field-radios" role="radiogroup" data-help-key="" data-ref="size-mode"
+               :aria-label="t('sizeMode')" x-set="model.sizeMode">
+            <template x-for="o in sizeModeOptions" :key="o.value">
+              <label>
+                <input type="radio" :value="o.value" :data-ref="'size-mode-' + o.value">
+                <span x-text="o.label"></span>
+              </label>
+            </template>
+          </div>
+        </div>
+        <template x-if="isSizeColumn">
+          <div class="field-group">
+            <label data-help-key="modules.attribute-capability.fields.sizeRef.help" x-text="unitsLabel"></label>
+            <div data-help-key="" data-ref="size-picker" x-field="model.sizeRef"></div>
+          </div>
+        </template>
+        <template x-if="isSizeConstant && isDefectives">
+          <div class="field-group">
+            <label data-help-key="modules.attribute-capability.fields.constantSize.defectives.help" x-text="unitsLabel"></label>
+            <input class="field field--num" data-ref="constant-size" data-help-key="" inputmode="numeric" x-field="model.constantSize.defectives">
+          </div>
+        </template>
+        <template x-if="isSizeConstant && isDefects">
+          <div class="field-group">
+            <label data-help-key="modules.attribute-capability.fields.constantSize.defects.help" x-text="unitsLabel"></label>
+            <input class="field field--num" data-ref="constant-size" data-help-key="" inputmode="decimal" x-field="model.constantSize.defects">
+          </div>
+        </template>
+      </div>
+    </template>
+
+    <template x-if="isTotals && isDefectives">
+      <div class="field-group">
+        <label data-help-key="modules.attribute-capability.fields.totals.defectives.count.help" x-text="countLabel"></label>
+        <input class="field field--num" data-ref="total-count" data-help-key="" inputmode="numeric" x-field="model.totals.defectives.count">
+      </div>
+    </template>
+    <template x-if="isTotals && isDefectives">
+      <div class="field-group">
+        <label data-help-key="modules.attribute-capability.fields.totals.defectives.units.help" x-text="unitsLabel"></label>
+        <input class="field field--num" data-ref="total-units" data-help-key="" inputmode="numeric" x-field="model.totals.defectives.units">
+      </div>
+    </template>
+    <template x-if="isTotals && isDefects">
+      <div class="field-group">
+        <label data-help-key="modules.attribute-capability.fields.totals.defects.count.help" x-text="countLabel"></label>
+        <input class="field field--num" data-ref="total-count" data-help-key="" inputmode="numeric" x-field="model.totals.defects.count">
+      </div>
+    </template>
+    <template x-if="isTotals && isDefects">
+      <div class="field-group">
+        <label data-help-key="modules.attribute-capability.fields.totals.defects.units.help" x-text="unitsLabel"></label>
+        <input class="field field--num" data-ref="total-units" data-help-key="" inputmode="decimal" x-field="model.totals.defects.units">
+      </div>
+    </template>
+
+    <div class="dmike-split__section-title" x-text="t('sectionJudgement')"></div>
+    <template x-if="isDefectives">
+      <div class="field-group">
+        <label data-help-key="modules.attribute-capability.fields.target.defectives.help" x-text="targetLabel"></label>
+        <input class="field field--num" data-ref="target" data-help-key="" inputmode="decimal" x-field="model.target.defectives">
+      </div>
+    </template>
+    <template x-if="isDefects">
+      <div class="field-group">
+        <label data-help-key="modules.attribute-capability.fields.target.defects.help" x-text="targetLabel"></label>
+        <input class="field field--num" data-ref="target" data-help-key="" inputmode="decimal" x-field="model.target.defects">
+      </div>
+    </template>
+    <div class="field-group">
+      <label data-help-key="modules.attribute-capability.fields.confidence.help" x-text="t('confidence')"></label>
+      <input class="field field--num" data-ref="confidence" data-help-key="" inputmode="decimal" x-field="model.confidence">
+    </div>
+  </div>
+
+  <div class="attr-cap__output dmike-split__output" data-ref="results">
+    <template x-if="hint">
+      <p class="attr-cap__message" data-ref="hint" role="status" :class="hintClass" x-text="hint"></p>
+    </template>
+
+    <template x-if="result">
+      <div>
+        <template x-if="showStatusBar">
+          <div class="attr-cap__status" data-ref="status" :class="statusClass">
+            <template x-if="status">
+              <span class="attr-cap__status-label" data-help-key="modules.attribute-capability.types.Analysis.judgement" x-text="status.text"></span>
+            </template>
+            <span class="attr-cap__status-detail" x-text="statusDetail"></span>
+          </div>
+        </template>
+
+        <template x-if="unstableText">
+          <p class="attr-cap__message attr-cap__message--warn" data-ref="unstable" x-text="unstableText"></p>
+        </template>
+
+        <div x-table-export="figuresTableExport">
+          <div class="dmike-kpi-strip" data-ref="figures">
+            <template x-for="card in cards" :key="card.key">
+              <div class="dmike-kpi" :data-kpi="card.key">
+                <div class="dmike-kpi-label" :data-help-key="card.help" x-text="card.label"></div>
+                <div class="dmike-kpi-value" x-text="card.value"></div>
+                <div class="dmike-kpi-sub" data-ref="interval" data-help-key="modules.attribute-capability.fields.confidence.help" x-text="card.sub"></div>
+                <template x-if="card.note">
+                  <div class="dmike-kpi-sub" data-ref="shifted" data-help-key="modules.attribute-capability.types.Result.sigmaLevelShifted" x-text="card.note"></div>
+                </template>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <template x-if="undecidedText">
+          <p class="attr-cap__message attr-cap__message--hint" data-ref="undecided" x-text="undecidedText"></p>
+        </template>
+        <template x-if="skippedText">
+          <p class="attr-cap__message attr-cap__message--hint" data-ref="skipped" x-text="skippedText"></p>
+        </template>
+        <template x-if="noChartsText">
+          <p class="attr-cap__message attr-cap__message--hint" data-ref="no-charts" x-text="noChartsText"></p>
+        </template>
+
+        <template x-if="showCharts">
+        <div class="attr-cap__charts">
+          <section class="attr-cap__chart">
+            <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span data-help-key="modules.attribute-capability.fields.controlChart.help" x-text="controlChartTitle"></span></div>
+            <div class="attr-cap__plot" data-ref="chart-control" x-widget="control-chart" x-widget-config="controlChart" x-widget-value="model.controlChart"></div>
+          </section>
+          <section class="attr-cap__chart">
+            <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span data-help-key="modules.attribute-capability.fields.cumulativeChart.help" x-text="t('chartCumulative')"></span></div>
+            <div class="attr-cap__plot" data-ref="chart-cumulative" x-widget="scatter-chart" x-widget-config="cumulativeChart" x-widget-value="model.cumulativeChart"></div>
+          </section>
+          <section class="attr-cap__chart">
+            <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span data-help-key="modules.attribute-capability.fields.sizeChart.help" x-text="t('chartSize')"></span></div>
+            <template x-if="sizeChart">
+              <div class="attr-cap__plot" data-ref="chart-size" x-widget="scatter-chart" x-widget-config="sizeChart" x-widget-value="model.sizeChart"></div>
+            </template>
+            <template x-if="!sizeChart">
+              <p class="attr-cap__message attr-cap__message--hint" data-ref="chart-size-missing" x-text="t('sizeChartMissing')"></p>
+            </template>
+          </section>
+          <section class="attr-cap__chart">
+            <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span data-help-key="modules.attribute-capability.fields.histogramChart.help" x-text="t('chartHistogram')"></span></div>
+            <div class="attr-cap__plot" data-ref="chart-histogram" x-widget="histogram-chart" x-widget-config="histogram" x-widget-value="model.histogramChart"></div>
+          </section>
+        </div>
+        </template>
+      </div>
+    </template>
+  </div>
+</div>

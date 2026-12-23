@@ -1,0 +1,22 @@
+{
+  "kind": "defects",
+  "source": "columns",
+  "name": "Lackfehler",
+  "unitName": "m²",
+  "countRef": {
+    "instanceId": "__source__",
+    "sheetId": "sheet-attr-cap-poisson",
+    "columnId": "c-defects"
+  },
+  "sizeMode": "column",
+  "sizeRef": {
+    "instanceId": "__source__",
+    "sheetId": "sheet-attr-cap-poisson",
+    "columnId": "c-area"
+  },
+  "target": {
+    "defectives": null,
+    "defects": 0.5
+  },
+  "sourceWorksheetFile": "worksheets/attribute-capability-defects.json"
+}

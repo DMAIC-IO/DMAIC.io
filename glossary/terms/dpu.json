@@ -1,0 +1,67 @@
+{
+  "id": "dpu",
+  "category": "capability",
+  "title": {
+    "de": "Fehler je Einheit (DPU)",
+    "en": "Defects per Unit (DPU)"
+  },
+  "short": {
+    "de": "Zahl aller Fehler geteilt durch die Zahl der geprüften Einheiten; eine Einheit kann mehrere Fehler haben.",
+    "en": "Number of all defects divided by the number of inspected units; one unit can have several defects."
+  },
+  "definition": {
+    "de": [
+      {
+        "type": "paragraph",
+        "text": "**DPU** (Defects per Unit) zählt Fehler, nicht fehlerhafte Einheiten. Mit $D$ Fehlern in der geprüften Menge $N$ gilt"
+      },
+      {
+        "type": "formula",
+        "latex": "\\text{DPU} = \\frac{D}{N}"
+      },
+      {
+        "type": "note",
+        "text": "Sind die Fehler zufällig verteilt ({{term:poisson-rate|Poisson-Rate}}), ist der Anteil fehlerfreier Einheiten $e^{-\\text{DPU}}$, siehe {{term:ausbeute|Ausbeute}}. DPU hängt davon ab, was eine Einheit ist: Je m² ist der Wert hundertmal so groß wie je dm²."
+      }
+    ],
+    "en": [
+      {
+        "type": "paragraph",
+        "text": "**DPU** (defects per unit) counts defects, not defective units. With $D$ defects in the inspected quantity $N$"
+      },
+      {
+        "type": "formula",
+        "latex": "\\text{DPU} = \\frac{D}{N}"
+      },
+      {
+        "type": "note",
+        "text": "If defects occur at random ({{term:poisson-rate|Poisson rate}}), the share of defect-free units is $e^{-\\text{DPU}}$, see {{term:ausbeute|yield}}. DPU depends on what one unit is: per m² the value is a hundred times the value per dm²."
+      }
+    ]
+  },
+  "aliases": {
+    "de": [
+      "Defects per Unit"
+    ],
+    "en": [
+      "DPU"
+    ]
+  },
+  "seeAlso": [
+    "poisson-rate",
+    "ausbeute",
+    "sigma-niveau"
+  ],
+  "modules": [
+    "attribute-capability"
+  ],
+  "algoLab": [
+    "capability/attribute-capability"
+  ],
+  "sources": [
+    {
+      "label": "Montgomery, D. C. — Introduction to Statistical Quality Control, 8th Edition",
+      "url": null
+    }
+  ]
+}

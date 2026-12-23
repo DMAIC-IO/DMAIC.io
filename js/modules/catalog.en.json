@@ -5,6 +5,11 @@
     "description": "Chain of activities and decisions with rework loops",
     "whenToUse": "When a process is a chain of activities and yes/no decisions with rework loops — not for a plain chain without branches (Process Map covers that)."
   },
+  "attribute-capability": {
+    "name": "Attribute Capability",
+    "description": "Capability from counts — share defective, defects per unit, PPM, yield, process Z",
+    "whenToUse": "When things are counted instead of measured: defective units or defects and the number of inspected units give the share defective or the defects per unit, PPM, yield and process Z, each with a confidence interval. A control chart and trend charts show whether the process is stable and the data suffice. Needs a column with counts and the sample size, or just two totals."
+  },
   "attribute-control-chart": {
     "name": "Control Chart (Attribute)",
     "description": "SPC charts for count data: p, np, c, u",

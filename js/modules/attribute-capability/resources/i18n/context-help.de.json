@@ -1,0 +1,129 @@
+{
+  "$schema": "../../../../../schemas/module-context-help.schema.json",
+  "fields": {
+    "kind": {
+      "help": "Was gezählt wird: „Fehlerhafte Einheiten“, wenn jede Einheit nur gut oder schlecht ist (Binomialverteilung), „Fehler je Einheit“, wenn eine Einheit mehrere Fehler haben kann (Poisson-Verteilung). Umschalten behält die Eingaben beider Arten."
+    },
+    "source": {
+      "help": "Woher die Zahlen kommen: aus Spalten einer Datensammlung, eine Zeile je Stichprobe, oder als zwei eingetippte Summen. Nur mit Spalten gibt es Diagramme und eine Aussage zur Stabilität."
+    },
+    "name": {
+      "help": "Was gezählt wird, als freier Text für die Statuszeile, zum Beispiel „Kratzer am Gehäuse“. Darf leer bleiben."
+    },
+    "unitName": {
+      "help": "Was eine Einheit ist, zum Beispiel Stück, m² oder Auftrag. Bei Fehlern je Einheit hängen Ausbeute, PPM und Prozess-Z davon ab: Dieselben Daten je m² und je dm² ergeben andere Werte. Nehmen Sie die Einheit, die der Kunde bekommt."
+    },
+    "countRef": {
+      "help": "Die Spalte mit den Anzahlen je Stichprobe: fehlerhafte Einheiten oder Fehler, ganze Zahlen ab 0. Zeilen ohne Wert werden übersprungen und gezählt; unmögliche Werte verhindern das Ergebnis."
+    },
+    "sizeMode": {
+      "help": "Ob die Stichprobengröße aus einer Spalte kommt oder in jeder Zeile gleich ist."
+    },
+    "sizeRef": {
+      "help": "Die Spalte mit der geprüften Menge je Stichprobe. Bei fehlerhaften Einheiten ganze Zahlen, bei Fehlern je Einheit auch Bruchteile, etwa Quadratmeter. Zeilen mit 0 werden übersprungen."
+    },
+    "constantSize": {
+      "help": "Die gleiche Stichprobengröße für alle Zeilen, je Art der Daten ein eigener Wert.",
+      "defectives": {
+        "help": "Geprüfte Einheiten je Zeile, wenn fehlerhafte Einheiten gezählt werden: ganze Zahl ab 1."
+      },
+      "defects": {
+        "help": "Geprüfte Menge je Zeile, wenn Fehler gezählt werden: Zahl über 0, auch mit Nachkommastellen."
+      }
+    },
+    "totals": {
+      "help": "Die eingetippten Summen, je Art der Daten ein eigenes Paar.",
+      "defectives": {
+        "help": "Die Summen für fehlerhafte Einheiten.",
+        "count": {
+          "help": "Alle fehlerhaften Einheiten zusammen, ganze Zahl ab 0, höchstens so viele wie geprüft."
+        },
+        "units": {
+          "help": "Alle geprüften Einheiten zusammen, ganze Zahl ab 1."
+        }
+      },
+      "defects": {
+        "help": "Die Summen für Fehler je Einheit.",
+        "count": {
+          "help": "Alle gefundenen Fehler zusammen, ganze Zahl ab 0. Mehr Fehler als Einheiten sind erlaubt."
+        },
+        "units": {
+          "help": "Die ganze geprüfte Menge in der gewählten Einheit, Zahl über 0."
+        }
+      }
+    },
+    "target": {
+      "help": "Das Ziel, je Art der Daten ein eigener Wert. Ohne Ziel gibt es kein Urteil, denn eine allgemeine Grenze kennt die Statistik hier nicht.",
+      "defectives": {
+        "help": "Der höchste zulässige Fehleranteil in Prozent, 0 bis 100. Erreicht ist das Ziel erst, wenn das ganze Konfidenzintervall darunter liegt."
+      },
+      "defects": {
+        "help": "Die höchste zulässige Zahl von Fehlern je Einheit, ab 0. Erreicht ist das Ziel erst, wenn das ganze Konfidenzintervall darunter liegt."
+      }
+    },
+    "confidence": {
+      "help": "Das Konfidenzniveau aller Intervalle in Prozent, über 0 und unter 100, voreingestellt aus den Einstellungen. Ein höheres Niveau macht die Intervalle breiter."
+    },
+    "controlChart": {
+      "help": "Die Regelkarte: p-Karte bei fehlerhaften Einheiten, u-Karte bei Fehlern je Einheit. Punkte außerhalb der Grenzen heißen: Der Prozess ist nicht stabil."
+    },
+    "cumulativeChart": {
+      "help": "Der Gesamtwert aus allen Zeilen bis zur jeweiligen, mit dem Endwert und seinem Konfidenzintervall als Linien. Pendelt sich die Kurve ein, reichen die Daten."
+    },
+    "sizeChart": {
+      "help": "Die Rate jeder Stichprobe über ihrer Größe. Ein Muster, etwa ein Anstieg, heißt: Die Rate ist nicht konstant, und das Modell passt nicht."
+    },
+    "histogramChart": {
+      "help": "Wie sich die Raten der einzelnen Stichproben verteilen, mit dem Ziel als Linie, wenn eines gesetzt ist."
+    },
+    "analysis": {
+      "help": "Kennzahlen, Stabilität, Urteil und der Grund für ein fehlendes Ergebnis zum aktuellen Stand."
+    },
+    "points": {
+      "help": "Je verwertbarer Zeile die Rate, ihre Regelgrenzen und der Gesamtwert bis dahin. Massendaten: Ohne options.fields = ['points'] kommt nur der Umfang."
+    },
+    "activeParams": {
+      "help": "Die Einstellungen, die im aktuellen Stand wirken."
+    },
+    "pickableColumns": {
+      "help": "Die numerischen Spalten, die für Anzahl und Stichprobengröße wählbar sind, jeweils { key, name }."
+    }
+  },
+  "types": {
+    "Estimate": {
+      "value": "Der Wert der Kennzahl; leer, wenn er nicht endlich ist.",
+      "lower": "Die untere Grenze des Konfidenzintervalls; leer, wenn sie nicht endlich ist.",
+      "upper": "Die obere Grenze des Konfidenzintervalls; leer, wenn sie nicht endlich ist."
+    },
+    "Result": {
+      "count": "Alle fehlerhaften Einheiten oder Fehler zusammen.",
+      "units": "Die ganze geprüfte Menge.",
+      "samples": "Die Zahl der verwerteten Zeilen; leer bei eingetippten Summen.",
+      "confidence": "Das Konfidenzniveau der Intervalle in Prozent.",
+      "rate": "Anteil fehlerhafter Einheiten oder Fehler je Einheit (DPU): Summe der Anzahlen geteilt durch die geprüfte Menge. Das Intervall ist exakt (Clopper-Pearson beziehungsweise Garwood).",
+      "ppm": "Einheiten mit mindestens einem Fehler je Million Einheiten.",
+      "yield": "Anteil der Einheiten ohne Fehler. Bei Fehlern je Einheit ist das e hoch minus DPU, für die gewählte Einheit.",
+      "z": "Prozess-Z: der Wert der Standardnormalverteilung, unter dem der Anteil fehlerfreier Einheiten liegt. Größer ist besser. Ohne jeden Fehler gibt es nur eine untere Grenze.",
+      "sigmaLevelShifted": "Prozess-Z plus 1,5. Der Zuschlag ist eine Vereinbarung der Six-Sigma-Ausbildung, kein Messergebnis."
+    },
+    "Point": {
+      "row": "Die Zeile der Datensammlung, ab 1.",
+      "count": "Fehlerhafte Einheiten oder Fehler dieser Zeile.",
+      "size": "Die geprüfte Menge dieser Zeile.",
+      "rate": "Anzahl geteilt durch geprüfte Menge dieser Zeile.",
+      "ucl": "Die obere Regelgrenze dieser Zeile.",
+      "lcl": "Die untere Regelgrenze dieser Zeile.",
+      "signal": "Ob die Zeile außerhalb einer Regelgrenze liegt.",
+      "cumulative": "Die Rate aller Zeilen bis einschließlich dieser."
+    },
+    "Analysis": {
+      "result": "Die Kennzahlen; leer, solange Eingaben fehlen oder unmöglich sind.",
+      "skipped": "Die Zahl der übersprungenen unvollständigen Zeilen.",
+      "stability": "Ob der Prozess stabil ist: stable ohne Punkt außerhalb der Regelgrenzen, unstable mit, unknown bei Summen oder weniger als zwei Zeilen.",
+      "signals": "Die Zeilen außerhalb der Regelgrenzen.",
+      "judgement": "Das Urteil zum Ziel nach dem ganzen Konfidenzintervall: erreicht, wenn es höchstens am Ziel endet, verfehlt, wenn es ganz darüber liegt, sonst nicht entscheidbar. Grün wird es nur bei stabilem Prozess.",
+      "hint": "Der Grund für ein fehlendes Ergebnis in der aktiven Sprache, sonst leer.",
+      "empty": "Ob noch keine Daten gewählt oder eingetragen sind."
+    }
+  }
+}

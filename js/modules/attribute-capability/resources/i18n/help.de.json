@@ -1,0 +1,85 @@
+{
+  "$schema": "../../../../../schemas/module-help.schema.json",
+  "sections": {
+    "overview": {
+      "title": "Überblick",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "Die attributive {{term:prozessfaehigkeit|Prozessfähigkeit}} beantwortet, wie gut ein Prozess ist, wenn gezählt statt gemessen wird: gute und schlechte Teile, Fehler je Auftrag, Kratzer je Quadratmeter. Spezifikationsgrenzen braucht es nicht; die Entscheidung gut oder schlecht steckt schon in den Zahlen."
+        },
+        {
+          "type": "definition",
+          "term": "Fehlerhafte Einheiten",
+          "content": "Jede Einheit ist gut oder schlecht. Der Fehleranteil ist die Zahl der fehlerhaften geteilt durch die Zahl der geprüften Einheiten."
+        },
+        {
+          "type": "definition",
+          "term": "Fehler je Einheit (DPU)",
+          "content": "{{term:dpu|DPU}} ist die Zahl der Fehler geteilt durch die geprüfte Menge. Eine Einheit kann mehrere Fehler haben, deshalb darf der Wert über 1 liegen."
+        },
+        {
+          "type": "definition",
+          "term": "Ausbeute und PPM",
+          "content": "Die {{term:ausbeute|Ausbeute}} ist der Anteil fehlerfreier Einheiten, PPM die Zahl der Einheiten mit Fehler je Million."
+        },
+        {
+          "type": "definition",
+          "term": "Prozess-Z",
+          "content": "Übersetzt die Ausbeute in die Skala der Normalverteilung und macht den Prozess damit mit dem {{term:sigma-niveau|Sigma-Niveau}} gemessener Merkmale vergleichbar. Darunter steht der Wert nach Six-Sigma-Konvention mit dem Zuschlag von 1,5."
+        },
+        {
+          "type": "definition",
+          "term": "Konfidenzintervall",
+          "content": "Jede Kennzahl trägt ein {{term:konfidenzintervall|Konfidenzintervall}}. Die Grenzen sind exakt gerechnet, auch bei wenigen oder gar keinen Fehlern."
+        }
+      ]
+    },
+    "methodology": {
+      "title": "Vorgehen",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "Festlegen, was als Fehler gilt, und ob eine Einheit mehrere Fehler haben kann.",
+            "Die Einheit benennen, die der Kunde bekommt.",
+            "Stichproben in zeitlicher Reihenfolge erfassen, eine Zeile je Stichprobe: Anzahl und geprüfte Menge.",
+            "In der Regelkarte prüfen, ob der Prozess stabil ist, und Ursachen für Punkte außerhalb der Grenzen klären.",
+            "Im Verlauf des Gesamtwerts prüfen, ob sich der Wert eingependelt hat.",
+            "Kennzahlen mit Konfidenzintervall ablesen und mit dem Ziel vergleichen."
+          ]
+        }
+      ]
+    },
+    "pitfalls": {
+      "title": "Stolperfallen",
+      "blocks": [
+        {
+          "type": "definition",
+          "term": "Instabiler Prozess",
+          "content": "Liegen Punkte außerhalb der Regelgrenzen, beschreibt die Kennzahl nur die Vergangenheit. Zuerst die Ursachen beseitigen, dann die Fähigkeit angeben."
+        },
+        {
+          "type": "definition",
+          "term": "Kein Fehler gefunden",
+          "content": "Null Fehler in 50 Teilen heißt nicht null Fehler im Prozess. Die obere Grenze des Intervalls zeigt, wie hoch der Fehleranteil noch sein kann."
+        },
+        {
+          "type": "definition",
+          "term": "Einheit gewechselt",
+          "content": "Bei Fehlern je Einheit ändern sich Ausbeute, PPM und Prozess-Z mit der Größe der Einheit. Vergleichen Sie nur Werte mit derselben Einheit."
+        },
+        {
+          "type": "definition",
+          "term": "Der Zuschlag von 1,5",
+          "content": "Der Wert nach Six-Sigma-Konvention ist um 1,5 höher als Prozess-Z. Nennen Sie in Berichten immer, welchen der beiden Werte Sie meinen."
+        },
+        {
+          "type": "definition",
+          "term": "Fehler und Fehlerhafte verwechselt",
+          "content": "Drei Kratzer auf einem Teil sind drei Fehler, aber nur ein fehlerhaftes Teil. Die Wahl oben muss zu dem passen, was gezählt wurde."
+        }
+      ]
+    }
+  }
+}
