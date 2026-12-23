@@ -7,7 +7,7 @@ import { evaluate } from '../../../js/modules/solution-selection/domain/results.
 import { sensitivity } from '../../../js/modules/solution-selection/domain/sensitivity.js';
 import { W, P } from './fixtures.js';
 
-const t = (/** @type {string} */ key, /** @type {any} */ p) => (p?.n ? `${key} ${p.n}` : key);
+const t = (/** @type {string} */ key, /** @type {any} */ p) => (p?.n ? `${key} ${p.n}` : p?.name ? `${key} ${p.name}` : key);
 const model = (/** @type {any} */ m) => State.fromJSON(structuredClone(m));
 
 suite('Solution selection — exports', () => {
@@ -24,18 +24,27 @@ suite('Solution selection — exports', () => {
     assertDeepEqual(rows?.[6], ['rowRank', null, null, 2, 1, 3]);
   });
 
-  test('Pugh: signs as numbers, must checks as text, counts in rows of their own', () => {
-    assertDeepEqual(toRows(model(P), t)?.slice(1), [
+  test('Pugh: the reference is named, signs are numbers, an excluded solution says so', () => {
+    assertDeepEqual(toRows(model(P), t), [
+      ['criterion', 'kind', 'weight', 'datumColumn Solution A', 'Solution B', 'Solution C'],
       ['Safety', 'kind_must', null, 'check_met', 'check_met', 'check_failed'],
       ['Cost', 'kind_weighted', 8, null, 1, -1],
       ['Time', 'kind_weighted', 10, null, 1, 1],
-      ['exportPlus', null, null, 0, 2, null],
-      ['exportSame', null, null, 2, 0, null],
-      ['exportMinus', null, null, 0, 0, null],
+      ['exportPlus', null, null, null, 2, null],
+      ['exportSame', null, null, null, 0, null],
+      ['exportMinus', null, null, null, 0, null],
       ['rowNet', null, null, 0, 2, null],
       ['rowWeightedNet', null, null, 0, 18, null],
-      ['rowRank', null, null, 2, 1, null],
+      ['rowRank', null, null, 2, 1, 'excluded'],
     ]);
+  });
+
+  test('a solution with open ratings names their number, its column holds text', () => {
+    const { 'C:time': _, ...scores } = W.scores;
+    const table = matrixTable(model({ ...W, scores }), t);
+    assertDeepEqual(table?.rows.at(-1), ['rowRank', null, null, 2, 1, 'missingRatings 1']);
+    assertDeepEqual(table?.columns.slice(3).map((c) => c.type), ['numeric', 'numeric', 'text']);
+    checkTableDescriptor(table);
   });
 
   test('open ratings are empty, unnamed entries get their placeholder', () => {

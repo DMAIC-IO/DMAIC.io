@@ -224,6 +224,36 @@ suite('solution-selection view — weighted sum', () => {
     unmountAll();
   });
 
+  test('a score refused while typing gives the old one back, also where a prefix was valid', async () => {
+    const h = await mount(W);
+    const input = h.$(`${cell('A', 'cost')} [data-score]`);
+    const press = (text) => { for (let i = 1; i <= text.length; i++) type(input, text.slice(0, i)); };
+    for (const [bad, leave] of [['11', 'blur'], ['7,5', 'blur'], ['11', 'change']]) {
+      press(bad);
+      assertEqual(input.getAttribute('aria-invalid'), 'true', bad);
+      input.dispatchEvent(new Event(leave));
+      assertEqual(h.vm().model.scores['A:cost'], 5, `${bad} ${leave}`);
+      assertEqual(input.value, '5', `${bad} ${leave}`);
+      input.dispatchEvent(new FocusEvent('blur'));
+    }
+    press('10');
+    input.dispatchEvent(new Event('change'));
+    input.dispatchEvent(new FocusEvent('blur'));
+    assertEqual(h.vm().model.scores['A:cost'], 10);
+    unmountAll();
+  });
+
+  test('a refused score leaves an open rating open', async () => {
+    const h = await mount({ ...W, scores: {} });
+    const input = h.$(`${cell('A', 'cost')} [data-score]`);
+    type(input, '1');
+    type(input, '11');
+    input.dispatchEvent(new FocusEvent('blur'));
+    assertDeepEqual({ ...h.vm().model.scores }, {});
+    assertEqual(input.value, '');
+    unmountAll();
+  });
+
   test('a valid score is written, an empty field clears it', async () => {
     const h = await mount(W);
     const input = h.$(`${cell('A', 'cost')} [data-score]`);

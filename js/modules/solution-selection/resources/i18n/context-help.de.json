@@ -64,6 +64,9 @@
     "result": {
       "help": "Zustand, Werte und Rang jeder Lösung nach dem gewählten Verfahren."
     },
+    "excludedCount": {
+      "help": "Lösungen, die mindestens ein Muss-Kriterium nicht erfüllen. Sie bekommen keinen Rang, bleiben aber bearbeitbar."
+    },
     "sensitivity": {
       "help": "Für jedes gewichtete Kriterium werden alle Gewichte von 1 bis 10 durchgerechnet, während die übrigen bleiben. Gezeigt wird das nächste Gewicht, bei dem eine andere Lösung führt. Mehrere Gewichte zugleich zu ändern ist nicht geprüft."
     }
@@ -191,7 +194,7 @@
     "Entry": {
       "id": "Die id der Lösung.",
       "state": "excluded (Muss-Kriterium verletzt), incomplete (Bewertungen offen) oder ranked.",
-      "failedIds": "Lösungen, die mindestens ein Muss-Kriterium nicht erfüllen. Sie bekommen keinen Rang, bleiben aber bearbeitbar.",
+      "failedIds": "Die ids der Muss-Kriterien, die diese Lösung nicht erfüllt; leer, wenn sie nicht ausgeschieden ist.",
       "missing": "Die Zahl der offenen Bewertungen im gewählten Verfahren.",
       "rank": "Der Rang unter den vollständig bewerteten Lösungen; gleiche Werte teilen sich einen Rang. In der Pugh-Matrix folgt er dem ungewichteten Netto, sonst der Summe.",
       "pugh": "Wie oft die Lösung besser, gleich gut oder schlechter ist als der Bezug.",

@@ -93,6 +93,7 @@
   "handoverNeedsDecision": "Choose a solution first.",
   "handoverFailed": "The hand-over to the task list failed. Nothing was added.",
   "taskText": "Implement solution: {name}",
+  "datumColumn": "{name} (reference)",
   "exportPlus": "Count better",
   "exportSame": "Count equal",
   "exportMinus": "Count worse",

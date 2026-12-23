@@ -93,6 +93,7 @@
   "handoverNeedsDecision": "Wählen Sie zuerst eine Lösung.",
   "handoverFailed": "Die Übergabe an die Aufgabenliste ist fehlgeschlagen. Es wurde nichts angelegt.",
   "taskText": "Lösung umsetzen: {name}",
+  "datumColumn": "{name} (Bezug)",
   "exportPlus": "Zahl besser",
   "exportSame": "Zahl gleich",
   "exportMinus": "Zahl schlechter",

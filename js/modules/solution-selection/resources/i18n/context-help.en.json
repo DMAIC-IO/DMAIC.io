@@ -64,6 +64,9 @@
     "result": {
       "help": "State, values and rank of every solution under the chosen method."
     },
+    "excludedCount": {
+      "help": "Solutions that fail at least one must criterion. They get no rank but stay editable."
+    },
     "sensitivity": {
       "help": "For each weighted criterion all weights from 1 to 10 are tried while the others stay. Shown is the nearest weight at which another solution leads. Changing several weights at once is not tested."
     }
@@ -191,7 +194,7 @@
     "Entry": {
       "id": "The id of the solution.",
       "state": "excluded (fails a must criterion), incomplete (ratings open) or ranked.",
-      "failedIds": "Solutions that fail at least one must criterion. They get no rank but stay editable.",
+      "failedIds": "The ids of the must criteria this solution fails; empty unless it is excluded.",
       "missing": "The number of open ratings under the chosen method.",
       "rank": "The rank among the fully rated solutions; equal values share a rank. In the Pugh matrix it follows the unweighted net, otherwise the sum.",
       "pugh": "How often the solution is better than, equal to or worse than the reference.",

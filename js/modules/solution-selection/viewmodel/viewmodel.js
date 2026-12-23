@@ -65,6 +65,12 @@ export default createModule({
     tree() { return toTree(this.model); },
   },
   view: [importsView, handoverView, /** @type {import('./state.types.js').SolutionSelectionViewFn} */ ((ctx) => {
+    /**
+     * The score being typed: the value before the first key, the last one
+     * written, and whether the text in the field is refused.
+     * @type {{ before: number|null, written: number|null, refused: boolean }|null}
+     */
+    let typing = null;
     return {
       // ─── Method and names ─────────────────────────────────
       get methods() { return ['pugh', 'weighted']; },
@@ -248,12 +254,21 @@ export default createModule({
       datumChanged(event) {
         this.model.setDatum({ alternativeId: /** @type {HTMLSelectElement} */ (event.target).value });
       },
+      /** @param {HTMLInputElement} el @returns {number|null} the stored score of the field */
+      storedScore(el) { return this.model.scores[cellKey(el.dataset.alternativeId ?? '', el.dataset.criterionId ?? '')] ?? null; },
+      /** @param {HTMLInputElement} el @param {number|null} value */
+      writeScore(el, value) {
+        this.model.setScore({ alternativeId: el.dataset.alternativeId ?? '', criterionId: el.dataset.criterionId ?? '', value });
+      },
       /** Write a valid score, reject anything else at the field. @param {Event} event */
       scoreInput(event) {
         const el = /** @type {HTMLInputElement} */ (event.target);
+        const stored = this.storedScore(el);
+        typing ??= { before: stored, written: stored, refused: false };
         const raw = el.value.trim();
         const value = raw === '' ? null : parseNumber(raw);
         const valid = raw === '' || (value !== null && Number.isInteger(value) && value >= 1 && value <= 10);
+        typing.refused = !valid;
         if (!valid) {
           const text = this.t('scoreRejected');
           markRejection(el, text);
@@ -261,13 +276,26 @@ export default createModule({
           return;
         }
         clearRejection(el);
-        this.model.setScore({ alternativeId: el.dataset.alternativeId ?? '', criterionId: el.dataset.criterionId ?? '', value });
+        this.writeScore(el, value);
+        typing.written = value;
       },
-      /** Leaving the field drops a rejected input and shows the stored score. @param {Event} event */
-      scoreBlur(event) {
+      /**
+       * End of an input: a refused one gives back the score from before typing,
+       * unless someone else has written meanwhile (undo, agent).
+       * @param {Event} event
+       */
+      scoreCommit(event) {
         const el = /** @type {HTMLInputElement} */ (event.target);
-        clearRejection(el);
-        el.value = this.scoreText(el.dataset.alternativeId ?? '', el.dataset.criterionId ?? '');
+        if (typing?.refused && typing.before !== typing.written && this.storedScore(el) === typing.written) {
+          this.writeScore(el, typing.before);
+        }
+        typing = null;
+        el.value = String(this.storedScore(el) ?? '');
+      },
+      /** Leaving the field also drops the mark of a rejection. @param {Event} event */
+      scoreBlur(event) {
+        this.scoreCommit(event);
+        clearRejection(/** @type {HTMLInputElement} */ (event.target));
       },
     };
   })],

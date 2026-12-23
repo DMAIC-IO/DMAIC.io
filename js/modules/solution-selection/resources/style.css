@@ -1,13 +1,20 @@
 /* D.Mike — Solution Selection Module */
 
-.solution-selection {
+/* The right margin sits inside the scrolling body: room for help buttons that
+   overhang the last control, and the scrollbar stays at the edge. */
+.module-container.solution-selection {
+  padding-right: 0;
+}
+
+.solution-selection__body {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-md);
+  padding-right: var(--spacing-m);
 }
 
-/* The module scrolls as a whole; a scrolling child would otherwise be squeezed. */
-.solution-selection > * {
+/* The body scrolls as a whole; a scrolling child would otherwise be squeezed. */
+.solution-selection__body > * {
   flex-shrink: 0;
 }
 
