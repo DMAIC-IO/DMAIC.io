@@ -90,9 +90,14 @@
   width: 20%;
 }
 
-.data-collection-plan__plan .data-collection-plan__col--dataType,
-.data-collection-plan__plan .data-collection-plan__col--msaStatus {
+.data-collection-plan__plan .data-collection-plan__col--data-type,
+.data-collection-plan__plan .data-collection-plan__col--msa-status {
   width: 120px;
+}
+
+/* The fixed layout would take the 1px of the core as it is and clip the menu. */
+.data-collection-plan__plan.dmike-table th.dmike-table-export__cell {
+  width: 24px;
 }
 
 .data-collection-plan__plan select {

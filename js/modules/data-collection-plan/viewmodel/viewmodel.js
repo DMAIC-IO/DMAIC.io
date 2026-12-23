@@ -7,7 +7,6 @@
  * of the number inputs.
  */
 import { createModule } from '../../../core/template-module.js';
-import { parseNumber } from '../../../core/number-format.js';
 import { clearRejection, markRejection } from '../../../core/param-input.js';
 import descriptor from '../module.js';
 import { UiState } from './state.js';
@@ -155,8 +154,10 @@ export default createModule({
         const stored = this.storedCount(el);
         typing ??= { before: stored, written: stored, refused: false };
         const raw = el.value.trim();
-        const count = raw === '' ? 0 : parseNumber(raw);
-        const valid = count !== null && Number.isInteger(count) && count >= 0 && count <= MAX_COUNT;
+        // Digits only: "1," would count as 1, the field would be redrawn
+        // without the comma, and the next key would make "15" of "1,5".
+        const count = Number(raw);
+        const valid = /^\d*$/.test(raw) && count <= MAX_COUNT;
         typing.refused = !valid;
         if (!valid) {
           const text = this.t('countRejected');

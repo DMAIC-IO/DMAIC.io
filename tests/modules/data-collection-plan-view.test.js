@@ -209,6 +209,21 @@ suite('data-collection-plan view — marks', () => {
     assertTrue(input.getAttribute('aria-invalid') !== 'true');
   });
 
+  test('a decimal typed key by key is refused and never becomes another whole number', async () => {
+    const h = await mount(sheet());
+    const input = h.$(`${cell('late', 'early')} [data-count]`);
+    input.value = '';
+    for (const key of ['1', ',', '5']) {
+      type(input, input.value + key);
+      await settle();
+    }
+    assertEqual(input.value, '1,5');
+    assertEqual(input.getAttribute('aria-invalid'), 'true');
+    input.dispatchEvent(new Event('blur'));
+    await settle();
+    assertEqual(h.vm().model.counts['late:early'], 3);
+  });
+
   test('above 50 marks nothing is drawn', async () => {
     const h = await mount(sheet({ counts: { 'late:early': 51 } }));
     assertDeepEqual(bundleSizes(h, 'late', 'early'), []);
@@ -261,7 +276,7 @@ suite('data-collection-plan view — hand-over', () => {
     { id: 'ws', result: { instanceId: 'w1' } }, { id: 'write', result: { instanceId: 'w1', value: ['a', 'b', 'c'] } },
     { id: 'pareto', result: { instanceId: 'p1' } }] };
 
-  test('to the worksheet: long form, a message with the name, no change of the view', async () => {
+  test('to the worksheet: long form, a message with the name, opens nothing itself', async () => {
     const stacks = [];
     const h = await mount(sheet(), instancesWith(OK, stacks));
     let opened = 0;

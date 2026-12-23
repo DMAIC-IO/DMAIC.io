@@ -30,15 +30,16 @@ export function worksheetColumns(sheet, headings) {
 /**
  * Actions after the worksheet stack: a Pareto chart of the counts per
  * category. They refer to the results of its actions `ws` and `write`.
- * @param {{ phase: string|undefined, sheetId: string, countIndex: number }} at
+ * The chart gets no phase: a Pareto only exists in its own one.
+ * @param {{ sheetId: string, countIndex: number }} at
  *   `countIndex` the position of the count among the written columns
  * @returns {object[]}
  */
-export function paretoActions({ phase, sheetId, countIndex }) {
+export function paretoActions({ sheetId, countIndex }) {
   /** @param {number} i */
   const column = (i) => ({ instanceId: { $from: 'ws', path: 'instanceId' }, sheetId, columnId: { $from: 'write', path: `value.${i}` } });
   return [
-    { op: 'module.add', id: 'pareto', module: 'pareto', ...(phase ? { phase } : {}) },
+    { op: 'module.add', id: 'pareto', module: 'pareto' },
     {
       op: 'instance.set', module: 'pareto', instance: { $from: 'pareto', path: 'instanceId' },
       values: { datasets: [{ x: column(0), y: column(countIndex), g: null }], aggregation: 'sum' },

@@ -158,7 +158,7 @@
   },
   "asyncTasks": {
     "toWorksheet": {
-      "help": "Legt ein neues Arbeitsblatt mit einer Zeile je Kategorie und Spalte an. Es ist eine Kopie: Spätere Striche ändern es nicht."
+      "help": "Legt ein neues Arbeitsblatt mit einer Zeile je Kategorie und Spalte an und öffnet es. Es ist eine Kopie: Spätere Striche ändern es nicht."
     },
     "openPareto": {
       "help": "Legt ein neues Arbeitsblatt mit den Zahlen und dazu ein Pareto-Diagramm der Kategorien an und öffnet das Diagramm. Beides ist eine Kopie: Spätere Striche ändern sie nicht."

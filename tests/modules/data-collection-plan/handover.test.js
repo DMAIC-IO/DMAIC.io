@@ -21,8 +21,8 @@ suite('Data collection plan — hand-over', () => {
   });
 
   test('the Pareto takes the category as x and the count as y', () => {
-    const [add, set] = /** @type {any[]} */ (paretoActions({ phase: 'measure', sheetId: 's1', countIndex: 2 }));
-    assertDeepEqual(add, { op: 'module.add', id: 'pareto', module: 'pareto', phase: 'measure' });
+    const [add, set] = /** @type {any[]} */ (paretoActions({ sheetId: 's1', countIndex: 2 }));
+    assertDeepEqual(add, { op: 'module.add', id: 'pareto', module: 'pareto' });
     const ws = { $from: 'ws', path: 'instanceId' };
     assertDeepEqual(set.values, {
       datasets: [{

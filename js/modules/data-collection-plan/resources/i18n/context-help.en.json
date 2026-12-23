@@ -158,7 +158,7 @@
   },
   "asyncTasks": {
     "toWorksheet": {
-      "help": "Creates a new worksheet with one row per category and column. It is a copy: later marks do not change it."
+      "help": "Creates a new worksheet with one row per category and column and opens it. It is a copy: later marks do not change it."
     },
     "openPareto": {
       "help": "Creates a new worksheet with the counts and a Pareto chart of the categories, and opens the chart. Both are copies: later marks do not change them."

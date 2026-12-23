@@ -29,10 +29,7 @@ async function create(vm, task, pareto) {
     const plan = write.build();
     await loadUnreadableWorksheets(services);
     stack = completeStack(services, plan);
-    if (pareto) {
-      const phase = stack.find((a) => a.op === 'module.add')?.phase;
-      stack = [...stack, ...paretoActions({ phase, sheetId: String(plan.sheetId), countIndex: columns.length - 1 })];
-    }
+    if (pareto) stack = [...stack, ...paretoActions({ sheetId: String(plan.sheetId), countIndex: columns.length - 1 })];
     res = await services.instances.interact(stack);
   } catch (err) {
     cause = err;
@@ -82,7 +79,7 @@ export const handoverView = (ctx) => ({
   get isHandoverLocked() {
     return this.handoverBlocked !== null || this._asyncTasks.toWorksheet.running || this._asyncTasks.openPareto.running;
   },
-  /** Copy the check sheet into a new worksheet and stay here. @returns {Promise<void>} */
+  /** Copy the check sheet into a new worksheet, which the core opens. @returns {Promise<void>} */
   async startToWorksheet() {
     const out = await this._asyncTaskHost.start('toWorksheet', {});
     if (out.status === 'rejected') ctx.notify(rejectedText(ctx.i18n, out), 'error');
