@@ -25895,6 +25895,77 @@ export const API_REGISTRY = {
           }
         }
       },
+      "effects": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "Effects",
+        "keys": {
+          "reason": {
+            "type": "'hierarchy'|'missingWholePlot'|'singleRunPlots'|'unbalanced'|'singular'|null",
+            "help": "warum es keine Auswertung gibt; leer mit Auswertung"
+          },
+          "missing": {
+            "type": "string[]",
+            "help": "Terme, die dem Modell dafür fehlen"
+          },
+          "omitted": {
+            "type": "string[]",
+            "help": "Terme, die kein einzelner Effekt eines Fehlers sind"
+          },
+          "groups": {
+            "type": "EffectGroup[]",
+            "help": "Effekte je Fehler",
+            "keysOf": "EffectGroup",
+            "keys": {
+              "error": {
+                "type": "'residual'|'wholePlot'|'subplot'",
+                "help": "Fehler, gegen den die Effekte stehen"
+              },
+              "method": {
+                "type": "'t'|'lenth'",
+                "help": "t-Werte oder Effekte mit der Grenze nach Lenth"
+              },
+              "reason": {
+                "type": "'tooFewEffects'|'lenthDesign'|'noNoise'|null",
+                "help": "warum es keine Grenze gibt; leer mit Grenze"
+              },
+              "df": {
+                "type": "number|null",
+                "help": "Freiheitsgrade der Grenze"
+              },
+              "limit": {
+                "type": "number|null",
+                "help": "Grenze der Beträge"
+              },
+              "pse": {
+                "type": "number|null",
+                "help": "Pseudo-Standardfehler, nur nach Lenth"
+              },
+              "effects": {
+                "type": "Effect[]",
+                "help": "Effekte, absteigend nach Betrag",
+                "keysOf": "Effect",
+                "keys": {
+                  "term": {
+                    "type": "string",
+                    "help": "Term"
+                  },
+                  "value": {
+                    "type": "number",
+                    "help": "t-Wert oder Effekt in Einheiten von Y, mit Vorzeichen"
+                  },
+                  "significant": {
+                    "type": "boolean|null",
+                    "help": "über der Grenze; leer ohne Grenze"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
       "error": {
         "type": "object|null",
         "help": "",

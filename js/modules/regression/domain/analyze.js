@@ -257,7 +257,7 @@ function polynomial(m, xCols, yCol, wpCol) {
     };
   const saturated = yFiltered.length === columnCount;
   const fitted = {
-    saturated, spec, blockMap: fit.blockMap, blocks: fit.blocks, fit, hasCategorical,
+    saturated, data, generatedTerms: allTerms, spec, blockMap: fit.blockMap, blocks: fit.blocks, fit, hasCategorical,
     type: 'polynomial', degree: m.polyDegree, multiX: true,
     xCount: predictors.length, xNames, _xNames: [...xNames], _xIds: m.colRefs.map((ref) => ref.columnId), _nameY: yName,
     _termNames: ['Intercept', ...spec.terms.map((/** @type {any} */ t) => t.id)],

@@ -85,6 +85,9 @@
     "activeDegrees": {
       "help": "Die Grade, die die Daten tragen: ein Grad mit zu wenigen gepaarten Zeilen für seine Termzahl fehlt. Ein gesperrter Grad rechnet nicht."
     },
+    "effects": {
+      "help": "Welche Effekte sich vom Rauschen abheben, je Fehler des Modells: Werte, Grenze zu α und gegebenenfalls der Grund ohne Grenze. Leer bei Einzelmodellen, ohne Ergebnis und ohne Terme."
+    },
     "activeParams": {
       "help": "Die Einstellungen, die im Stand wirken; der Grad nur beim Polynom."
     },
@@ -212,6 +215,26 @@
     "AliasedTerm": {
       "term": "Der ausgeschlossene Term.",
       "with": "Die Terme, mit denen er vermengt ist."
+    },
+    "Effects": {
+      "reason": "Warum es keine Auswertung der Effekte gibt: Dem Modell fehlen Terme niedrigerer Ordnung (hierarchy), oder die Split-Plot-Auswertung ist nicht möglich. Leer mit Auswertung.",
+      "missing": "Die Terme, die zu den Wechselwirkungen oder Potenzen des Modells fehlen; nur beim Grund hierarchy.",
+      "omitted": "Die Terme, die nicht gezeigt werden: Sie bestehen aus mehreren Koeffizienten (kategorial mit drei oder mehr Stufen) oder mischen beide Split-Plot-Fehler.",
+      "groups": "Die Effekte je Fehler: eine Gruppe bei gewöhnlichen Modellen, bis zu zwei bei Split-Plot."
+    },
+    "EffectGroup": {
+      "error": "Der Fehler, gegen den die Effekte stehen: Residuen (residual), Whole-Plot-Fehler oder Subplot-Fehler.",
+      "method": "t: t-Werte, wenn der Fehler Freiheitsgrade hat. lenth: Effekte in Einheiten von Y mit der Grenze nach Lenth, wenn er keine hat.",
+      "reason": "Warum es keine Grenze gibt: weniger als drei Effekte für Lenth (tooFewEffects), kein vollständiger zweistufiger, orthogonaler Plan (lenthDesign) oder Daten ohne Streuung (noNoise). Leer mit Grenze.",
+      "df": "Freiheitsgrade der Grenze: die des Fehlers, nach Lenth ein Drittel der Zahl der Effekte.",
+      "limit": "Die Grenze: Ein Effekt, dessen Betrag darüber liegt, hebt sich beim gewählten α vom Rauschen ab.",
+      "pse": "Der Pseudo-Standardfehler nach Lenth, aus dem Median der kleinen Effekte geschätzt; nur nach Lenth.",
+      "effects": "Die Effekte der Gruppe, absteigend nach Betrag; leer bei den Gründen lenthDesign und noNoise."
+    },
+    "Effect": {
+      "term": "Der Name des Terms.",
+      "value": "Der t-Wert oder, nach Lenth, der Effekt in Einheiten von Y (hohe minus niedrige Stufe), mit Vorzeichen. Er gilt für die Mitte der anderen Faktoren.",
+      "significant": "Der Betrag liegt über der Grenze; leer ohne Grenze."
     },
     "FitError": {
       "reason": "Der Grund als Schlüssel: zu wenige Wertepaare, zu wenige Freiheitsgrade, vermengte Terme, ein Rechenfehler, eine gelöschte Spalte oder Gründe je X.",

@@ -85,6 +85,9 @@
     "activeDegrees": {
       "help": "The degrees the data support: a degree with too few paired rows for its number of terms is missing. A locked degree does not fit."
     },
+    "effects": {
+      "help": "Which effects stand out from the noise, per error of the model: values, the limit for α and, where there is none, the reason. Empty for single models, without a result and without terms."
+    },
     "activeParams": {
       "help": "The settings that apply in the current state; the degree only for the polynomial."
     },
@@ -212,6 +215,26 @@
     "AliasedTerm": {
       "term": "The excluded term.",
       "with": "The terms it is aliased with."
+    },
+    "Effects": {
+      "reason": "Why the effects are not analysed: the model lacks lower-order terms (hierarchy), or the split-plot analysis is not possible. Empty with an analysis.",
+      "missing": "The terms missing for the interactions or powers of the model; only with the reason hierarchy.",
+      "omitted": "The terms that are not shown: they consist of several coefficients (categorical with three or more levels) or mix both split-plot errors.",
+      "groups": "The effects per error: one group for ordinary models, up to two for split-plot."
+    },
+    "EffectGroup": {
+      "error": "The error the effects are judged against: residuals (residual), whole plot error or subplot error.",
+      "method": "t: t values, when the error has degrees of freedom. lenth: effects in units of Y with Lenth's limit, when it has none.",
+      "reason": "Why there is no limit: fewer than three effects for Lenth's method (tooFewEffects), not a complete two-level orthogonal design (lenthDesign), or data without noise (noNoise). Empty with a limit.",
+      "df": "Degrees of freedom of the limit: those of the error, with Lenth's method a third of the number of effects.",
+      "limit": "The limit: an effect whose size lies above it stands out from the noise at the chosen α.",
+      "pse": "Lenth's pseudo standard error, estimated from the median of the small effects; only with Lenth's method.",
+      "effects": "The effects of the group by descending size; empty with the reasons lenthDesign and noNoise."
+    },
+    "Effect": {
+      "term": "The name of the term.",
+      "value": "The t value or, with Lenth's method, the effect in units of Y (high minus low level), with its sign. It holds for the middle of the other factors.",
+      "significant": "The size lies above the limit; empty without a limit."
     },
     "FitError": {
       "reason": "The reason as key: too few value pairs, too few degrees of freedom, aliased terms, a computation error, a deleted column or reasons per X.",

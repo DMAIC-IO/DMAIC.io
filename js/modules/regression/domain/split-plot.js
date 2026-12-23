@@ -70,7 +70,7 @@ export function missingLowerTerms(active, all, predictors) {
  * @param {Array<{ id: string, kind: string }>} predictors @param {Record<string, any[]>} columns
  * @returns {Record<string, any[]>}
  */
-function centeredColumns(predictors, columns) {
+export function centeredColumns(predictors, columns) {
   return Object.fromEntries(predictors.map(({ id, kind }) => {
     if (kind !== 'continuous') return [id, columns[id]];
     const mid = (Math.min(...columns[id]) + Math.max(...columns[id])) / 2;

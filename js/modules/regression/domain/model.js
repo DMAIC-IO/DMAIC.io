@@ -21,6 +21,7 @@ import { experimentOptions, importArgsOf } from './design-preset.js';
 import { requireForm } from '../../../core/validate.js';
 import { parseTermId } from '../../../engines/doe-terms.js';
 import { plannerExperiments } from './record.js';
+import { effectsOf } from './effects.js';
 import { noticeBasis, refKey } from './columns.js';
 import { from0 } from './migrations.js';
 
@@ -87,6 +88,32 @@ const clampFraction = (v) => Math.min(0.9999, Math.max(0.0001, v));
  * @property {number|null} [f]  F-Wert, nur Regression und Terme
  * @property {number|null} [p]  p-Wert, nur Regression und Terme
  * @property {'wholePlot'|'subplot'|'both'} [testedAgainst]  Fehler, gegen den der Term getestet ist, nur Split-Plot
+ */
+
+/**
+ * @typedef {object} Effects
+ * @property {'hierarchy'|'missingWholePlot'|'singleRunPlots'|'unbalanced'|'singular'|null} reason  warum es keine Auswertung gibt; leer mit Auswertung
+ * @property {string[]} missing  Terme, die dem Modell dafür fehlen
+ * @property {string[]} omitted  Terme, die kein einzelner Effekt eines Fehlers sind
+ * @property {EffectGroup[]} groups  Effekte je Fehler
+ */
+
+/**
+ * @typedef {object} EffectGroup
+ * @property {'residual'|'wholePlot'|'subplot'} error  Fehler, gegen den die Effekte stehen
+ * @property {'t'|'lenth'} method  t-Werte oder Effekte mit der Grenze nach Lenth
+ * @property {'tooFewEffects'|'lenthDesign'|'noNoise'|null} reason  warum es keine Grenze gibt; leer mit Grenze
+ * @property {number|null} df  Freiheitsgrade der Grenze
+ * @property {number|null} limit  Grenze der Beträge
+ * @property {number|null} pse  Pseudo-Standardfehler, nur nach Lenth
+ * @property {Effect[]} effects  Effekte, absteigend nach Betrag
+ */
+
+/**
+ * @typedef {object} Effect
+ * @property {string} term  Term
+ * @property {number} value  t-Wert oder Effekt in Einheiten von Y, mit Vorzeichen
+ * @property {boolean|null} significant  über der Grenze; leer ohne Grenze
  */
 
 /**
@@ -337,6 +364,16 @@ export class State extends defineModel({
      */
     result(src) {
       return apiResult(activeResultOf(analyze(this, src), this.activeXKey), this.regType);
+    },
+    /**
+     * Die Effekte des Polynoms je Fehler mit ihrer Grenze zu α; `null` bei
+     * Einzelmodellen, ohne Ergebnis und ohne Terme.
+     * @param {Source} src Leser des Arbeitsblatts
+     * @this {import('./model.types.js').StateModel}
+     * @returns {Effects|null}
+     */
+    effects(src) {
+      return effectsOf(analyze(this, src).poly, this.alpha);
     },
     /**
      * Warum es kein (volles) Ergebnis gibt, mit dem Text in der App-Sprache;
