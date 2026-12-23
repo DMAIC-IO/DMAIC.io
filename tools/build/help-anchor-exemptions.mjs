@@ -399,4 +399,10 @@ export const HELP_ANCHOR_EXEMPTIONS = {
     { name: 'fields.scheduleWithoutUrl', reason: 'Hinweis für den API-Client auf Zeitpläne ohne URL; die Oberfläche zeigt dann am Zeitplan die Plakette „Inaktiv“' },
     { name: 'fields.secretHeadersEmpty', reason: 'die Oberfläche zeigt daraus den Hinweiskasten „Zugangsdaten fehlen“ unter der URL-Leiste, ohne Beschriftung; die Header-Werte sind an fields.endpoints.headers verankert' },
   ],
+  'control-plan': [
+    { name: 'actions.addRow', reason: 'Knopf der Werkzeugleiste; die Hilfe kommt dort als title und aria-describedby, ein Fragezeichen im Knopf schriebe der Rahmen weg' },
+    { name: 'actions.setRowField', reason: 'die Oberfläche tippt bzw. wählt direkt in den Zellen des Merkmals; die Spaltenköpfe sind an fields.rows.* verankert' },
+    { name: 'actions.setStep', reason: 'die Oberfläche tippt direkt in die Felder des Reaktionsschritts; der Reaktionsplan ist an seiner Überschrift verankert (fields.rows.steps)' },
+    { name: 'actions.importRows', reason: 'nur für den API-Client; die Oberfläche legt mehrere Merkmale über „Aus FMEA übernehmen“ an, dessen Anker an importFromFmea hängt' },
+  ],
 };
