@@ -11,6 +11,7 @@
 import { createModule } from '../../../core/template-module.js';
 import { command, number, text, date } from '../../../core/model.js';
 import { sourceColumns, columnName } from '../../../core/source-columns.js';
+import { liveCards } from '../../../core/live-cards.js';
 import { signalNotesView, currentNote, saveNote } from '../../../core/signal-notes-view.js';
 import descriptor from '../module.js';
 import { State, NOTES } from '../domain/model.js';
@@ -41,6 +42,7 @@ export default createModule({
     const shown = new WeakMap();
     /** Teilkarten je Rechnung, Spaltenname und Sprache, einmal gebaut. */
     const views = new WeakMap();
+    const cardsOf = liveCards();
     /** Zuletzt gemeldeter Fehler des `computed` (nur einmal warnen). */
     let warned = null;
     /**
@@ -129,6 +131,8 @@ export default createModule({
         views.set(a, { lang, col, value });
         return value;
       },
+      /** The subcharts for `x-for`: lasting items, so that undo redraws the charts (core/live-cards.js). */
+      get chartCards() { return cardsOf(this.model, () => this.chartViews); },
     };
   })],
 });
