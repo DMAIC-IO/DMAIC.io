@@ -14,6 +14,7 @@ import {
 import { boxCoxCapability, quantileCapability } from '../../../engines/nonnormal-capability-engine.js';
 import { boxCox } from '../../../engines/box-cox-engine.js';
 import { applicability, checkFit, fitOf, isDistribution, lambdaOf, suggest } from './evaluate.js';
+import { chartGroups, controlCharts, stabilityOf } from './stability.js';
 import { subgroupAllowed } from './columns.js';
 import { parseNumeric } from '../../../core/datagrid/datagrid-utils.js';
 
@@ -147,14 +148,33 @@ export function inputValues(model, read) {
   return analysisInput(model, read).values;
 }
 
+/** @param {number[][]} groups @param {any} result @returns {import('./stability.js').Charts|null} */
+function chartsFor(groups, result) {
+  const input = chartGroups(groups, result);
+  return controlCharts(input.groups, input);
+}
+
+/**
+ * The control charts for a result, from the same values and subgroups.
+ * @param {any} model
+ * @param {Read} read
+ * @param {any} result result of `analyze`
+ * @returns {import('./stability.js').Charts|null} `null` without a result or with subgroups too large for a chart
+ */
+export function chartsOf(model, read, result) {
+  if (!result) return null;
+  const { values, ids } = analysisInput(model, read);
+  return chartsFor(splitSubgroups(values, ids ? { ids } : { size: subgroupSizeValue(model) }), result);
+}
+
 /** Offered estimators for these groups and the active one. */
 function chooseMethod(groups, stored) {
   const methods = validMethods(groups);
   return { methods, method: methods.includes(stored) ? stored : defaultMethod(groups) };
 }
 
-/** Check, suggestion and λ while there is no result. */
-const NO_CHECK = Object.freeze({ check: null, suggestion: null, lambda: null });
+/** Check, stability, suggestion and λ while there is no result. */
+const NO_CHECK = Object.freeze({ check: null, stability: null, suggestion: null, lambda: null });
 
 /** @param {any} p params of the model @returns {{ lsl: number|null, usl: number|null, target: number|null }} */
 function limitsOf(p) {
@@ -186,7 +206,7 @@ function analyzeDistribution(model, read) {
   const fit = /** @type {{ params: Record<string, number> }} */ (fitOf(values, evaluation));
   const result = quantileCapability({ ...params, distribution: evaluation, params: fit.params }, values);
   if (result.Ppk === null) return none({ hint: { key: 'errFitFailed', params: {} } });
-  return none({ result, check: checkFit(values, evaluation, null) });
+  return none({ result, check: checkFit(values, evaluation, null), stability: stabilityOf(chartsFor([values], result)) });
 }
 
 /**
@@ -194,7 +214,7 @@ function analyzeDistribution(model, read) {
  * @param {any} model
  * @param {Read} read - `sourceColumns(src)`
  * @returns {{ result: object|null, methods: string[], method: string, hint: Hint|null, empty: boolean,
- *   check: import('./evaluate.js').Check|null, suggestion: import('./evaluate.js').Suggestion|null, lambda: number|null }}
+ *   check: import('./evaluate.js').Check|null, stability: import('./stability.js').Stability|null, suggestion: import('./evaluate.js').Suggestion|null, lambda: number|null }}
  */
 export function analyze(model, read) {
   if (isDistribution(model.params.evaluation)) return analyzeDistribution(model, read);
@@ -248,7 +268,8 @@ export function analyze(model, read) {
     if (confidence.limited) hint ??= { key: 'confidenceHint', params: {} };
     const check = checkFit(values, boxcox ? 'boxcox' : 'normal', lambda);
     const suggestion = !boxcox && check.status === 'violated' ? suggest(values, params) : null;
-    return { result, method, methods, hint, empty: false, check, suggestion, lambda };
+    const stability = stabilityOf(chartsFor(groups, result));
+    return { result, method, methods, hint, empty: false, check, stability, suggestion, lambda };
   } catch (e) {
     if (!(e instanceof SigmaWithinError)) throw e;
     return none({ hint: { key: WITHIN_ERROR_HINT[e.code] || 'errWithinMethodInvalid', params: {} } });

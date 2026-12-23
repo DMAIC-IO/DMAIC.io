@@ -15,12 +15,13 @@ import { SUBGROUP_METHODS } from '../../../engines/sigma-within-engine.js';
 import { capabilityVerdict } from '../../../engines/process-capability-engine.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
-import { inputValues, specRefLines } from '../domain/analyze.js';
+import { chartsOf, inputValues, specRefLines } from '../domain/analyze.js';
 import { DISTRIBUTIONS, MIN_CHECK, isDistribution } from '../domain/evaluate.js';
 import { densityCurve, probabilityValues } from '../domain/charts.js';
 import { subgroupAllowed } from '../domain/columns.js';
 import { fmt as fmtIn, fmtZ as fmtZIn, fmtFraction as fmtFractionIn, fmtDec as fmtDecIn, fmtLambda as fmtLambdaIn } from '../domain/format.js';
 import { evaluationCells, ppmTable, statsTable } from '../domain/tables.js';
+import { getChartType } from '../../../engines/control-chart-engine.js';
 import { fromExample } from '../io/example.js';
 
 /** Präfix der Kontexthilfe-Sätze an Kennzahlen und Tabellenspalten. */
@@ -39,6 +40,12 @@ const CELL_HELP = {
   boxcoxLambda: 'Transformed.lambda', meanTransformed: 'Transformed.xbar', sigmaWithinTransformed: 'Transformed.sigmaWithin',
   sTransformed: 'Transformed.s', lslTransformed: 'Transformed.lsl', uslTransformed: 'Transformed.usl',
 };
+
+/** So many points per chart are named in the stability line. */
+const MAX_NAMED = 10;
+
+/** Limits of a control chart, in the order of the widget. */
+const LIMIT_KEYS = /** @type {const} */ (['cl', 'ucl', 'lcl', 'sigma']);
 
 /** @param {{ instanceId: string, sheetId?: string, columnId: string }|null} ref @returns {string} */
 const keyOf = (ref) => (ref ? `${ref.instanceId}|${ref.sheetId ?? ''}|${ref.columnId}` : '');
@@ -95,14 +102,19 @@ export default createModule({
             });
           },
         );
-        // Das Netz hängt nicht an den Grenzen: ohne eigenen Stand zeichnete jede
-        // neue Grenze alle Punkte neu (spürbar ab einigen tausend Werten).
+        // Netz und Regelkarten hängen nicht an den Grenzen: ohne eigenen Stand zeichnete
+        // jede neue Grenze alle Punkte neu (spürbar ab einigen tausend Werten).
         const showProbability = () => { this.probChart = this.probabilityConfig(); };
         this.$watch(() => JSON.stringify(this.probabilityConfig()), showProbability);
         showProbability();
+        const showControl = () => { this.controlCharts = this.controlChartsConfig(); };
+        this.$watch(() => JSON.stringify(this.controlChartsConfig()), showControl);
+        showControl();
       },
       /** Konfiguration des Wahrscheinlichkeitsnetzes, neu nur bei geändertem Inhalt; `null` ohne Ergebnis. @type {any} */
       probChart: null,
+      /** Titel und Konfiguration der beiden Regelkarten, gehalten wie `probChart`; `null` ohne Karten. @type {any} */
+      controlCharts: null,
       computed: {
         /** Die Werte, mit denen die Analyse rechnet: Beispieldaten, sonst die Messspalte. */
         values() {
@@ -201,6 +213,24 @@ export default createModule({
       },
       /** Warnung, dass die Annahme nicht passt, mit Vorschlag; leer ohne. */
       get fitWarning() { return this.analysis?.warning ?? ''; },
+
+      /** Urteil der Regelkarten mit den Punkten außerhalb (ab 1 gezählt), z. B. „… Einzelwerte 7, 12“. */
+      get stabilityText() {
+        const s = this.analysis?.stability;
+        if (!s) return '';
+        if (!s.chartType) return this.t('stabilityTooLarge');
+        if (s.status === 'notTestable') return this.t('stabilitySingleGroup');
+        if (s.status === 'stable') return this.t('stabilityOk');
+        const ids = /** @type {any} */ (getChartType(s.chartType)).subcharts.map((/** @type {{ id: string }} */ c) => c.id);
+        const points = [s.signals, s.signalsDispersion].map((list, k) => {
+          if (!list.length) return '';
+          const named = list.slice(0, MAX_NAMED).map((/** @type {number} */ i) => i + 1).join(', ');
+          return `${this.t(`controlChartPoints.${ids[k]}`)} ${named}${list.length > MAX_NAMED ? ', …' : ''}`;
+        });
+        return this.t('stabilityViolated', { points: points.filter(Boolean).join('; ') });
+      },
+      /** Hervorhebung der Zeile bei einem nicht stabilen Prozess. */
+      get stabilityClass() { return this.analysis?.stability?.status === 'unstable' ? 'field-hint--warn' : ''; },
 
       /** Klasse der Statuszeile nach dem Gesamturteil. */
       get statusBarClass() { return this.result ? `pc__status-bar--${this.result.overall}` : ''; },
@@ -493,12 +523,38 @@ export default createModule({
       probabilityConfig() {
         const r = this.result;
         if (!r) return null;
-        const xLabel = r.transformed ? this.t('probXBoxcox', { value: fmtLambda(r.transformed.lambda) })
-          : r.quantiles ? this.t('probXDistribution', { name: this.evaluationName }) : this.t('histogramXLabel');
         return Object.freeze({
-          xLabel, yLabel: this.t('probYLabel'), showLegend: false,
+          xLabel: this.scaleName, yLabel: this.t('probYLabel'), showLegend: false,
           series: [{ name: this.model.params.name || this.t('histogramXLabel'), key: 'values', values: probabilityValues(this.values, r), color: 'var(--color-accent)' }],
         });
+      },
+      /** Die Regelkarten zum aktuellen Ergebnis auf der Skala des Wahrscheinlichkeitsnetzes; `null` ohne. Eingefroren wie das Netz. */
+      controlChartsConfig() {
+        const r = this.result;
+        const charts = chartsOf(this.model, sourceColumns(ctx.source), r);
+        if (!r || !charts) return null;
+        const subcharts = /** @type {any} */ (getChartType(charts.chartType)).subcharts;
+        const { signals = [], signalsDispersion = [] } = this.analysis?.stability ?? {};
+        const lang = ctx.i18n.getLanguage();
+        const view = (/** @type {import('../domain/stability.js').Subchart} */ chart, /** @type {number} */ k, /** @type {number[]} */ violations) => ({
+          title: this.t(`controlChartNames.${subcharts[k].id}`),
+          config: Object.freeze({
+            values: chart.values,
+            // One entry stands for all points: a flat line instead of steps.
+            ...Object.fromEntries(LIMIT_KEYS.map((key) => [key, chart[key].every((v) => v === chart[key][0]) ? [chart[key][0]] : chart[key]])),
+            violationIndices: violations,
+            xLabel: this.t(charts.chartType === 'i-mr' ? 'controlChartXValue' : 'controlChartXSubgroup'),
+            yLabel: k === 0 && (r.transformed || r.quantiles) ? this.scaleName : subcharts[k].yLabel[lang] ?? subcharts[k].yLabel.en,
+            showLegend: false,
+          }),
+        });
+        return Object.freeze({ location: view(charts.first, 0, signals), dispersion: view(charts.second, 1, signalsDispersion) });
+      },
+      /** Skala von Netz und Regelkarten: Messwert, transformierter Wert oder z-Wert. */
+      get scaleName() {
+        const r = this.result;
+        if (r?.transformed) return this.t('probXBoxcox', { value: fmtLambda(r.transformed.lambda) });
+        return r?.quantiles ? this.t('probXDistribution', { name: this.evaluationName }) : this.t('histogramXLabel');
       },
       /** Schlüssel der Editor-Einstellungen in den alten `chartEdits`. */
       get legacyEditKey() { return 'histogram'; },

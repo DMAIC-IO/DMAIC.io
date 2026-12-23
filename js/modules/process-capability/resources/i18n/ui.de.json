@@ -106,6 +106,30 @@
   "probXBoxcox": "Transformierter Wert (λ = {value})",
   "probXDistribution": "z-Wert nach der {name}",
   "probHint": "Liegen die Punkte auf der Geraden, passt die Auswertung zu den Daten.",
+  "locationName": "Regelkarte der Lage",
+  "dispersionName": "Regelkarte der Streuung",
+  "controlChartsTitle": "Regelkarten",
+  "controlChartsTooLarge": "Regelkarten gibt es bis 25 Werte je Untergruppe.",
+  "controlChartNames": {
+    "i": "Einzelwertkarte",
+    "mr": "Karte der gleitenden Spannweite",
+    "xbar": "X̄-Karte",
+    "r": "R-Karte",
+    "s": "S-Karte"
+  },
+  "controlChartPoints": {
+    "i": "Einzelwerte",
+    "mr": "gleitende Spannweite",
+    "xbar": "X̄",
+    "r": "R",
+    "s": "S"
+  },
+  "controlChartXValue": "Messung",
+  "controlChartXSubgroup": "Untergruppe",
+  "stabilityOk": "Stabilität (Regelkarten): kein Punkt außerhalb der Eingriffsgrenzen.",
+  "stabilityViolated": "Der Prozess ist nicht stabil. Punkte außerhalb der Eingriffsgrenzen: {points}. Die Kennzahlen beschreiben nur einen stabilen Prozess verlässlich.",
+  "stabilityTooLarge": "Stabilität nicht prüfbar: Eine Untergruppe hat mehr als 25 Werte.",
+  "stabilitySingleGroup": "Stabilität nicht prüfbar: Es gibt nur eine Untergruppe.",
   "formulaBoxcox": "Gerechnet wird mit transformierten Werten und Grenzen:",
   "formulaQuantiles": "Quantile der {name}:",
   "evaluationNames": {

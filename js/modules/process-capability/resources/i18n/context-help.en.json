@@ -41,7 +41,7 @@
       "help": "The title of the loaded example data, '' when none are loaded."
     },
     "analysis": {
-      "help": "The capability analysis for the current inputs and data: result (the result or null), methods (the estimators that fit the data), method (the one used), hint (the reason why there is no result, or a note on the result, as text in the active language, or null) and empty (neither a measurement column nor example data set). result is null while no data are chosen, no limit is entered, the upper limit does not exceed the lower one, fewer than 2 values are present, the values show no spread or σ within is 0, the estimator cannot be computed or, in column mode, no fitting subgroup column is chosen. check, suggestion and warning say whether the assumption of the evaluation fits the data, lambda is the λ of Box-Cox. With another distribution methods is empty; values ≤ 0, fewer than 5 values or a USL ≤ 0 then give no result."
+      "help": "The capability analysis for the current inputs and data: result (the result or null), methods (the estimators that fit the data), method (the one used), hint (the reason why there is no result, or a note on the result, as text in the active language, or null) and empty (neither a measurement column nor example data set). result is null while no data are chosen, no limit is entered, the upper limit does not exceed the lower one, fewer than 2 values are present, the values show no spread or σ within is 0, the estimator cannot be computed or, in column mode, no fitting subgroup column is chosen. check, suggestion and warning say whether the assumption of the evaluation fits the data, lambda is the λ of Box-Cox. With another distribution methods is empty; values ≤ 0, fewer than 5 values or a USL ≤ 0 then give no result. stability says whether the control charts show points beyond the control limits."
     },
     "activeParams": {
       "help": "The keys of params that take effect in the current state."
@@ -164,7 +164,8 @@
       "warning": "A warning as text in the active language when the assumption of the evaluation does not fit the data, with a suggestion for the normal distribution; null without.",
       "check": "The check of the assumption behind the evaluation; null without a result.",
       "suggestion": "What to try instead of the normal distribution: the best fitting distribution, 'boxcox', 'tryBoxcox' (above 10,000 values, not tried), 'notPositive' (values ≤ 0 rule out everything else), 'limits' (the limits rule out everything else: USL ≤ 0 or only an LSL ≤ 0) or 'none'; null if the data are normally distributed or another evaluation is chosen. Nothing is ever chosen automatically.",
-      "lambda": "The λ that Box-Cox used; null for the other evaluations."
+      "lambda": "The λ that Box-Cox used; null for the other evaluations.",
+      "stability": "The stability of the process by the control charts; null without a result. It does not change the verdict."
     },
     "PickableColumns": {
       "value": "The numeric columns for the measurement values, each { key, name }.",
@@ -188,6 +189,12 @@
       "statistic": "The test statistic: A² for Anderson-Darling, D for Kolmogorov-Smirnov; empty if not testable.",
       "p": "The p-value. Below 0.05 the assumption does not fit the data; empty if not testable.",
       "status": "The judgement: the assumption fits, is violated (p < 0.05) or cannot be tested (normality with fewer than 8 values)."
+    },
+    "Stability": {
+      "status": "The judgement: stable (no point beyond the control limits), not stable, or not testable (a single subgroup, or one with more than 25 values). Only test 1 of the Nelson rules is used; the control chart module has all eight.",
+      "chartType": "The chart type: individuals with moving range, X̄ with R (up to 8 values per subgroup) or X̄ with S (above); the estimators R̄/d2 and S̄/c4 fix R and S. Empty with more than 25 values per subgroup, then there are no charts.",
+      "signals": "The points of the upper chart (individuals or X̄) beyond the control limits, counted from 0.",
+      "signalsDispersion": "The points of the lower chart (moving range, R or S) beyond the control limits, counted from 0."
     }
   }
 }

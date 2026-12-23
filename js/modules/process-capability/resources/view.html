@@ -160,6 +160,7 @@
           <div class="pc__fit">
             <div class="field-hint" data-ref="fit-check" data-help-key="modules.process-capability.types.Check.status" x-text="fitCheck"></div>
             <div class="field-hint field-hint--warn" data-ref="fit-warning" role="status" x-show="fitWarning" x-text="fitWarning"></div>
+            <div class="field-hint" data-ref="stability" role="status" data-help-key="modules.process-capability.types.Stability.status" :class="stabilityClass" x-text="stabilityText"></div>
             <div class="field-hint" data-ref="bound-note" x-show="result.lslNatural" x-text="t('noteNaturalBound')"></div>
           </div>
 
@@ -183,6 +184,36 @@
                 <div class="dmike-kpi-sub" :data-help-key="kpi.subHelp" x-text="kpi.sub"></div>
               </div>
             </template>
+          </div>
+
+          <div class="pc__charts" data-ref="charts">
+            <div class="pc__charts-column">
+              <template x-if="controlCharts">
+                <div>
+                  <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="controlCharts.location.title"></span></div>
+                  <div class="pc__chart-plot" data-ref="chart-location" x-widget="control-chart" x-widget-config="controlCharts.location.config"
+                       x-widget-value="model.locationChart"></div>
+                  <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="controlCharts.dispersion.title"></span></div>
+                  <div class="pc__chart-plot" data-ref="chart-dispersion" x-widget="control-chart" x-widget-config="controlCharts.dispersion.config"
+                       x-widget-value="model.dispersionChart"></div>
+                </div>
+              </template>
+              <template x-if="!controlCharts">
+                <div>
+                  <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('controlChartsTitle')"></span></div>
+                  <div class="field-hint" data-ref="no-control-charts" x-text="t('controlChartsTooLarge')"></div>
+                </div>
+              </template>
+            </div>
+            <div class="pc__charts-column">
+              <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="histogramTitle"></span></div>
+              <div class="pc__chart-plot" data-ref="chart-hist" x-widget="histogram-chart" x-widget-config="chart"
+                   x-widget-value="model.histogramChart" x-widget-legacy-edit-key="legacyEditKey"></div>
+              <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('probTitle')"></span></div>
+              <div class="pc__chart-plot" data-ref="chart-prob" x-widget="probability-plot-chart" x-widget-config="probChart"
+                   x-widget-value="model.probabilityPlot"></div>
+              <div class="field-hint" x-text="t('probHint')"></div>
+            </div>
           </div>
 
           <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('statsTitle')"></span></div>
@@ -222,15 +253,6 @@
               </tbody>
             </table>
           </div>
-
-          <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="histogramTitle"></span></div>
-          <div class="pc__chart-plot" data-ref="chart-hist" x-widget="histogram-chart" x-widget-config="chart"
-               x-widget-value="model.histogramChart" x-widget-legacy-edit-key="legacyEditKey"></div>
-
-          <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('probTitle')"></span></div>
-          <div class="field-hint" x-text="t('probHint')"></div>
-          <div class="pc__chart-plot" data-ref="chart-prob" x-widget="probability-plot-chart" x-widget-config="probChart"
-               x-widget-value="model.probabilityPlot"></div>
 
           <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('formulasTitle')"></span></div>
           <div class="pc__interpretation">

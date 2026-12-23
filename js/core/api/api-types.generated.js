@@ -1391,7 +1391,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'process-capability', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/process-capability/domain/model.types.js').StateFields, 'params'|'columnRef'|'subgroupColumnRef'|'embeddedValues'|'embeddedLabel'|'histogramChart'|'probabilityPlot'>>> }} ModuleSet_processCapability
+ * @typedef {{ op: 'instance.set', id?: string, module: 'process-capability', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/process-capability/domain/model.types.js').StateFields, 'params'|'columnRef'|'subgroupColumnRef'|'embeddedValues'|'embeddedLabel'|'histogramChart'|'probabilityPlot'|'locationChart'|'dispersionChart'>>> }} ModuleSet_processCapability
  */
 
 /**

@@ -24155,6 +24155,28 @@ export const API_REGISTRY = {
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_8
       },
+      "locationChart": {
+        "type": SETTINGS_TYPE_1,
+        "help": "",
+        "bulk": false,
+        "helpKey": "chartSettings.help",
+        "helpLabel": "locationName",
+        "keysOf": "chartSettings",
+        "keysHelp": "chartSettings.keys",
+        "keysHelpSuffix": "help",
+        "keys": SETTINGS_KEYS_1
+      },
+      "dispersionChart": {
+        "type": SETTINGS_TYPE_1,
+        "help": "",
+        "bulk": false,
+        "helpKey": "chartSettings.help",
+        "helpLabel": "dispersionName",
+        "keysOf": "chartSettings",
+        "keysHelp": "chartSettings.keys",
+        "keysHelpSuffix": "help",
+        "keys": SETTINGS_KEYS_1
+      },
       "analysis": {
         "type": "object|null",
         "help": "",
@@ -24478,6 +24500,29 @@ export const API_REGISTRY = {
               }
             }
           },
+          "stability": {
+            "type": "Stability|null",
+            "help": "Stabilität nach den Regelkarten, `null` ohne Ergebnis",
+            "keysOf": "Stability",
+            "keys": {
+              "status": {
+                "type": "'stable'|'unstable'|'notTestable'",
+                "help": "Urteil"
+              },
+              "chartType": {
+                "type": "'i-mr'|'xbar-r'|'xbar-s'|null",
+                "help": "Kartentyp, `null` über 25 Werten je Untergruppe"
+              },
+              "signals": {
+                "type": "number[]",
+                "help": "Punkte der oberen Karte außerhalb, ab 0"
+              },
+              "signalsDispersion": {
+                "type": "number[]",
+                "help": "Punkte der unteren Karte außerhalb, ab 0"
+              }
+            }
+          },
           "suggestion": {
             "type": "'lognormal'|'weibull'|'exponential'|'gamma'|'boxcox'|'tryBoxcox'|'notPositive'|'limits'|'none'|null",
             "help": "Vorschlag bei nicht normalverteilten Daten"
@@ -24543,7 +24588,9 @@ export const API_REGISTRY = {
       "embeddedValues",
       "embeddedLabel",
       "histogramChart",
-      "probabilityPlot"
+      "probabilityPlot",
+      "locationChart",
+      "dispersionChart"
     ],
     "invariants": [
       "embeddedOrColumn"

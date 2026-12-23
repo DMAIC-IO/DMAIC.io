@@ -3,7 +3,7 @@
  *
  * Gespeichert werden die Eingaben (Merkmal, Grenzen, Konfidenz, Untergruppen und
  * Schätzer), der Bezug auf Mess- und ID-Spalte und eingebettete Beispieldaten.
- * Inhalt sind auch die Editor-Einstellungen der beiden Diagramme. Das Ergebnis
+ * Inhalt sind auch die Editor-Einstellungen der vier Diagramme. Das Ergebnis
  * und die davon abhängigen Mengen liefern die Ableitungen aus Model und
  * Arbeitsblatt.
  */
@@ -11,6 +11,7 @@ import { defineModel, command, object, text, number, boolean, oneOf, list, colum
 import { listColumns, columnOption, sourceColumns } from '../../../core/source-columns.js';
 import histogramChart from '../../../widgets/histogram-chart/schema.js';
 import probabilityPlotChart from '../../../widgets/probability-plot-chart/schema.js';
+import controlChart from '../../../widgets/control-chart/schema.js';
 import { analyze, formatHint, formatWarning } from './analyze.js';
 import { isDistribution } from './evaluate.js';
 import { subgroupAllowed } from './columns.js';
@@ -133,6 +134,16 @@ import { from0, from10 } from './migrations.js';
  */
 
 /**
+ * Punkte außerhalb der Eingriffsgrenzen auf den Regelkarten mit dem σ innerhalb von Cpk.
+ *
+ * @typedef {object} Stability
+ * @property {'stable'|'unstable'|'notTestable'} status  Urteil
+ * @property {'i-mr'|'xbar-r'|'xbar-s'|null} chartType  Kartentyp, `null` über 25 Werten je Untergruppe
+ * @property {number[]} signals  Punkte der oberen Karte außerhalb, ab 0
+ * @property {number[]} signalsDispersion  Punkte der unteren Karte außerhalb, ab 0
+ */
+
+/**
  * Die Analyse zum Stand von Model und Arbeitsblatt (`analyze`).
  *
  * @typedef {object} Analysis
@@ -142,6 +153,7 @@ import { from0, from10 } from './migrations.js';
  * @property {string|null} hint  Grund für ein fehlendes Ergebnis oder Hinweis zu Schätzer und Konfidenz als Text in der aktiven Sprache, `null` ohne
  * @property {string|null} warning  Warnung, dass die Annahme der Auswertung nicht passt, mit Vorschlag, `null` ohne
  * @property {Check|null} check  Prüfung der Verteilungsannahme, `null` ohne Ergebnis
+ * @property {Stability|null} stability  Stabilität nach den Regelkarten, `null` ohne Ergebnis
  * @property {'lognormal'|'weibull'|'exponential'|'gamma'|'boxcox'|'tryBoxcox'|'notPositive'|'limits'|'none'|null} suggestion  Vorschlag bei nicht normalverteilten Daten
  * @property {number|null} lambda  verwendetes λ, nur Box-Cox
  * @property {boolean} empty  weder Messspalte noch Beispieldaten gesetzt
@@ -193,6 +205,8 @@ export const State = defineModel({
     embeddedLabel: text(),
     histogramChart: histogramChart.edits({ label: 'histogramName' }),
     probabilityPlot: probabilityPlotChart.edits({ label: 'probTitle' }),
+    locationChart: controlChart.edits({ label: 'locationName' }),
+    dispersionChart: controlChart.edits({ label: 'dispersionName' }),
   },
   invariants: {
     embeddedOrColumn: {

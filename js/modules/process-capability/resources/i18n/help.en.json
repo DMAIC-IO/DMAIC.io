@@ -35,6 +35,11 @@
         },
         {
           "type": "definition",
+          "term": "Stability and control charts",
+          "content": "Indices describe only a stable process. Two {{term:regelkarte|control charts}} therefore stand beside the histogram and the probability plot: individuals with moving range, or X̄ with R (up to 8 values per subgroup) or S. Their control limits use the same σ within as Cpk; with another estimator they differ slightly from the control chart module. If points lie beyond them, the line below the status bar names them. The verdict does not change. With Box-Cox or another distribution the charts show the same converted scale as the probability plot."
+        },
+        {
+          "type": "definition",
           "term": "Normality assumption",
           "content": "Cp, Cpk and the expected PPM assume normally distributed data. The module checks this for every result (Anderson-Darling, from 8 values on) and warns below the status bar if p is below 0.05. The probability plot below the histogram shows the deviation: if the points lie on the straight line, the assumption fits. Large samples already reject for tiny deviations; the picture then counts more than the p-value."
         },

@@ -183,7 +183,7 @@ suite('process-capability: Viewmodel im Browser', () => {
     assertEqual(vm.chart.moduleRefLines.length, 3);
     assertEqual(vm.chart.refLines, undefined, "Spezifikationsgrenzen sind Modul-Linien, keine Editor-Linien");
     assertEqual(vm.legacyEditKey, 'histogram');
-    assertDeepEqual(h.charts.map((c) => c.type), ['histogram', 'probability-plot']);
+    assertDeepEqual(h.charts.map((c) => c.type), ['control-chart', 'control-chart', 'histogram', 'probability-plot']);
     assertTrue(!!h.container.querySelector('[data-ref="kpi-main"] [data-kpi="cpk"]'), 'Cpk-Kachel fehlt');
   });
 
@@ -222,7 +222,7 @@ suite('process-capability: Viewmodel im Browser', () => {
   test('Wahrscheinlichkeitsnetz: neue Grenze zeichnet es nicht neu, neue Auswertung schon', async () => {
     const h = await mount(stored());
     const vm = h.vm();
-    const [hist, prob] = h.charts;
+    const [, , hist, prob] = h.charts;
     const before = { hist: hist.updates ?? 0, prob: prob.updates ?? 0 };
     vm.model.params.usl = 50.3;
     await settle();
@@ -233,6 +233,44 @@ suite('process-capability: Viewmodel im Browser', () => {
     await settle();
     assertTrue((prob.updates ?? 0) > before.prob, 'Netz zeigt die neue Auswertung nicht');
     assertTrue(prob.config.series[0].values[0] !== values[0], 'Netz zeigt noch die Rohwerte');
+  });
+
+  test('control charts: configs on the scale of the evaluation, a new limit does not redraw them', async () => {
+    const h = await mount(stored());
+    const vm = h.vm();
+    const [location, dispersion] = h.charts;
+    assertDeepEqual([...location.config.values], VALUES);
+    assertEqual(dispersion.config.values[0], null);
+    assertEqual(location.config.yLabel, 'Einzelwert');
+    assertEqual(vm.stabilityText, tr('stabilityOk'));
+    const before = location.updates ?? 0;
+    vm.model.params.usl = 50.3;
+    await settle();
+    assertEqual(location.updates ?? 0, before);
+    vm.model.params.evaluation = 'weibull';
+    await settle();
+    assertEqual(location.config.yLabel, 'z-Wert nach der Weibull-Verteilung');
+    vm.model.params.evaluation = 'normal';
+    vm.model.params.subgroupSize = 5;
+    await settle();
+    assertEqual(vm.controlCharts.location.title, 'X̄-Karte');
+    assertEqual(vm.controlCharts.location.config.values.length, 6);
+  });
+
+  test('control charts: an outlier is named from 1, and the line warns; more than 25 values per subgroup give the reason', async () => {
+    const sheet = SHEET();
+    sheet.sheets[0].state.columns[0].values[11] = 52;
+    const h = await mount(stored(), { sheet });
+    const vm = h.vm();
+    assertTrue(vm.stabilityText.includes('Einzelwerte 12; gleitende Spannweite 12, 13.'), vm.stabilityText);
+    const line = h.container.querySelector('[data-ref="stability"]');
+    assertTrue(line.classList.contains('field-hint--warn'), 'Hervorhebung fehlt');
+    vm.model.params.subgroupSize = 26;
+    await settle();
+    assertEqual(vm.stabilityText, tr('stabilityTooLarge'));
+    assertEqual(h.container.querySelectorAll('[data-ref="chart-location"]').length, 0);
+    assertTrue(!!h.container.querySelector('[data-ref="no-control-charts"]'), 'Grund fehlt');
+    assertTrue(vm.result !== null, 'Ergebnis fehlt');
   });
 
   test('Box-Cox: Formeln mit den transformierten Werten, gerundetes λ', async () => {

@@ -49,6 +49,22 @@ suite('process-capability: Model — Schema', () => {
   });
 });
 
+suite('process-capability: Model — states from before the control charts', () => {
+  for (const version of ['1.0', '1.1']) {
+    test(`version ${version}: inputs and chart settings stay, the new settings are empty`, () => {
+      const old = new State().toJSON();
+      delete old.locationChart;
+      delete old.dispersionChart;
+      Object.assign(old, { _schema: { version }, embeddedValues: VALS, histogramChart: { title: 'Mine' } });
+      Object.assign(old.params, { lsl: 9.5, usl: 10.5 });
+      const m = State.fromJSON(old);
+      const { locationChart, dispersionChart, ...rest } = JSON.parse(JSON.stringify(m.toJSON()));
+      assertDeepEqual([locationChart, dispersionChart], [{}, {}]);
+      assertDeepEqual(rest, { ...JSON.parse(JSON.stringify(old)), _schema: rest._schema });
+    });
+  }
+});
+
 suite('process-capability: Model — Konfidenz aus dem Kontext', () => {
   test('neue Instanz übernimmt settings.confidenceLevel, später Wechsel ändert nichts', () => {
     const m = new State(ctx(90));

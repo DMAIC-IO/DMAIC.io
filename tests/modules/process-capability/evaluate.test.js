@@ -264,8 +264,8 @@ suite('process-capability: tables of the evaluations', () => {
 });
 
 suite('process-capability: analyze without a model', () => {
-  test('raw analyze names check, suggestion and lambda', () => {
+  test('raw analyze names check, stability, suggestion and lambda', () => {
     const a = analyze(make({ usl: 12 }), sourceColumns(SRC));
-    assertDeepEqual(Object.keys(a).sort(), ['check', 'empty', 'hint', 'lambda', 'method', 'methods', 'result', 'suggestion']);
+    assertDeepEqual(Object.keys(a).sort(), ['check', 'empty', 'hint', 'lambda', 'method', 'methods', 'result', 'stability', 'suggestion']);
   });
 });

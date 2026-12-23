@@ -35,6 +35,11 @@
         },
         {
           "type": "definition",
+          "term": "Stabilität und Regelkarten",
+          "content": "Kennzahlen beschreiben nur einen stabilen Prozess. Neben Histogramm und Wahrscheinlichkeitsnetz stehen deshalb zwei {{term:regelkarte|Regelkarten}}: Einzelwerte mit gleitender Spannweite oder X̄ mit R (bis 8 Werte je Untergruppe) bzw. S. Ihre Eingriffsgrenzen nutzen dasselbe σ innerhalb wie Cpk; mit einem anderen Schätzer weichen sie leicht vom Modul Regelkarte ab. Liegen Punkte außerhalb, nennt sie die Zeile unter der Statuszeile. Das Urteil ändert sich dadurch nicht. Mit Box-Cox oder einer anderen Verteilung zeigen die Karten dieselbe umgerechnete Skala wie das Wahrscheinlichkeitsnetz."
+        },
+        {
+          "type": "definition",
           "term": "Normalverteilungsannahme",
           "content": "Cp, Cpk und die erwarteten PPM setzen normalverteilte Daten voraus. Das Modul prüft das bei jedem Ergebnis (Anderson-Darling, ab 8 Werten) und warnt unter der Statuszeile, wenn p unter 0,05 liegt. Das {{term:wahrscheinlichkeitsnetz|Wahrscheinlichkeitsnetz}} unter dem Histogramm zeigt die Abweichung: Liegen die Punkte auf der Geraden, passt die Annahme. Große Stichproben schlagen schon bei winzigen Abweichungen an, dann zählt das Bild mehr als der p-Wert."
         },

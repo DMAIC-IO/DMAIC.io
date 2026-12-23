@@ -39,7 +39,7 @@ const FIELDS = {
   'pareto': { chart: null },
   'pie-chart': { chart: null },
   'probability-plot': { chart: null },
-  'process-capability': { histogramChart: null, probabilityPlot: null },
+  'process-capability': { histogramChart: null, probabilityPlot: null, locationChart: null, dispersionChart: null },
   'random-generator': { histogramEdits: null, paretoEdits: null },
   'rare-event-chart': { chart: null },
   'regression': { scatterEdits: null, residualsEdits: null, orderEdits: null, qqEdits: null, histogramEdits: null, pieEdits: null, barEdits: null, effectsParetoEdits: '0', effectsNormalEdits: '0', mainEffectsEdits: '0', interactionEdits: '0' },

@@ -67,16 +67,25 @@ export function densityCurve(result, label) {
  * they are, after Box-Cox, or Φ⁻¹(F(x)) for a distribution.
  * @param {number[]} values
  * @param {any} result result of the analysis
- * @returns {number[]} finite values only
+ * @returns {number[]} one per value, infinite where the scale ends
  */
-export function probabilityValues(values, result) {
-  if (!result) return [];
-  if (result.transformed) return values.map((v) => boxCox(v, result.transformed.lambda)).filter(Number.isFinite);
+export function scaleValues(values, result) {
+  if (result.transformed) return values.map((v) => boxCox(v, result.transformed.lambda));
   if (!isDistribution(result.evaluation)) return values;
   const f = distributionFunctions(result.evaluation, result.fitParams);
   // From the nearer tail: 1 − F loses its digits far above the median.
   return values.map((v) => {
     const below = f.lower(v);
     return below < 0.5 ? normalQuantilePrecise(below) : -normalQuantilePrecise(f.upper(v));
-  }).filter(Number.isFinite);
+  });
+}
+
+/**
+ * The values of the probability plot, see {@link scaleValues}.
+ * @param {number[]} values
+ * @param {any} result result of the analysis
+ * @returns {number[]} finite values only
+ */
+export function probabilityValues(values, result) {
+  return result ? scaleValues(values, result).filter(Number.isFinite) : [];
 }

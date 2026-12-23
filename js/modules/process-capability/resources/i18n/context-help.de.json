@@ -41,7 +41,7 @@
       "help": "Der Titel der geladenen Beispieldaten, '' wenn keine geladen sind."
     },
     "analysis": {
-      "help": "Die Fähigkeitsanalyse zum Stand von Eingaben und Daten: result (das Ergebnis oder null), methods (die für die Daten wählbaren Schätzer), method (der verwendete), hint (der Grund, warum es kein Ergebnis gibt, oder ein Hinweis zum Ergebnis, als Text in der aktiven Sprache oder null) und empty (weder Messwertspalte noch Beispieldaten gesetzt). result ist null, solange keine Daten gewählt sind, keine Grenze eingetragen ist, die obere Grenze die untere nicht übersteigt, weniger als 2 Werte vorliegen, die Werte keine Streuung zeigen oder σ innerhalb 0 ist, der Schätzer sich nicht berechnen lässt oder im Spaltenmodus keine passende Untergruppenspalte gewählt ist. check, suggestion und warning sagen, ob die Annahme der Auswertung zu den Daten passt, lambda nennt das λ von Box-Cox. Mit einer anderen Verteilung ist methods leer; Werte ≤ 0, weniger als 5 Werte oder eine OSG ≤ 0 ergeben dann kein Ergebnis."
+      "help": "Die Fähigkeitsanalyse zum Stand von Eingaben und Daten: result (das Ergebnis oder null), methods (die für die Daten wählbaren Schätzer), method (der verwendete), hint (der Grund, warum es kein Ergebnis gibt, oder ein Hinweis zum Ergebnis, als Text in der aktiven Sprache oder null) und empty (weder Messwertspalte noch Beispieldaten gesetzt). result ist null, solange keine Daten gewählt sind, keine Grenze eingetragen ist, die obere Grenze die untere nicht übersteigt, weniger als 2 Werte vorliegen, die Werte keine Streuung zeigen oder σ innerhalb 0 ist, der Schätzer sich nicht berechnen lässt oder im Spaltenmodus keine passende Untergruppenspalte gewählt ist. check, suggestion und warning sagen, ob die Annahme der Auswertung zu den Daten passt, lambda nennt das λ von Box-Cox. Mit einer anderen Verteilung ist methods leer; Werte ≤ 0, weniger als 5 Werte oder eine OSG ≤ 0 ergeben dann kein Ergebnis. stability sagt, ob die Regelkarten Punkte außerhalb der Eingriffsgrenzen zeigen."
     },
     "activeParams": {
       "help": "Die Schlüssel von params, die im aktuellen Stand wirken."
@@ -164,7 +164,8 @@
       "warning": "Eine Warnung als Text in der aktiven Sprache, wenn die Annahme der Auswertung nicht zu den Daten passt, bei der Normalverteilung mit einem Vorschlag; null ohne.",
       "check": "Die Prüfung der Annahme hinter der Auswertung; null ohne Ergebnis.",
       "suggestion": "Was sich statt der Normalverteilung anbietet: die am besten passende Verteilung, 'boxcox', 'tryBoxcox' (über 10.000 Werte, nicht probiert), 'notPositive' (Werte ≤ 0 schließen alles andere aus), 'limits' (die Grenzen schließen alles andere aus: OSG ≤ 0 oder nur eine USG ≤ 0) oder 'none'; null, wenn die Daten normalverteilt sind oder eine andere Auswertung gewählt ist. Gewählt wird nie von selbst.",
-      "lambda": "Das λ, mit dem Box-Cox gerechnet hat; null bei den anderen Auswertungen."
+      "lambda": "Das λ, mit dem Box-Cox gerechnet hat; null bei den anderen Auswertungen.",
+      "stability": "Die Stabilität des Prozesses nach den Regelkarten; null ohne Ergebnis. Sie ändert das Urteil nicht."
     },
     "PickableColumns": {
       "value": "Die numerischen Spalten für die Messwerte, jeweils { key, name }.",
@@ -188,6 +189,12 @@
       "statistic": "Die Teststatistik: A² bei Anderson-Darling, D bei Kolmogorov-Smirnov; leer, wenn nicht prüfbar.",
       "p": "Der p-Wert. Unter 0,05 passt die Annahme nicht zu den Daten; leer, wenn nicht prüfbar.",
       "status": "Das Urteil: die Annahme passt, ist verletzt (p < 0,05) oder nicht prüfbar (Normalverteilung mit weniger als 8 Werten)."
+    },
+    "Stability": {
+      "status": "Das Urteil: stabil (kein Punkt außerhalb der Eingriffsgrenzen), nicht stabil oder nicht prüfbar (nur eine Untergruppe oder eine mit mehr als 25 Werten). Geprüft wird nur Test 1 der Nelson-Regeln; das Modul Regelkarte kennt alle acht.",
+      "chartType": "Der Kartentyp: Einzelwerte mit gleitender Spannweite, X̄ mit R (bis 8 Werte je Untergruppe) oder X̄ mit S (darüber); die Schätzer R̄/d2 und S̄/c4 legen R und S fest. Leer bei mehr als 25 Werten je Untergruppe, dann gibt es keine Karten.",
+      "signals": "Die Punkte der oberen Karte (Einzelwerte oder X̄) außerhalb der Eingriffsgrenzen, ab 0 gezählt.",
+      "signalsDispersion": "Die Punkte der unteren Karte (gleitende Spannweite, R oder S) außerhalb der Eingriffsgrenzen, ab 0 gezählt."
     }
   }
 }

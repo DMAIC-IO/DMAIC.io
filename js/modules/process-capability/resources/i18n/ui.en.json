@@ -106,6 +106,30 @@
   "probXBoxcox": "Transformed value (λ = {value})",
   "probXDistribution": "z value from the {name}",
   "probHint": "If the points lie on the straight line, the evaluation fits the data.",
+  "locationName": "Control chart of the location",
+  "dispersionName": "Control chart of the dispersion",
+  "controlChartsTitle": "Control charts",
+  "controlChartsTooLarge": "Control charts exist for up to 25 values per subgroup.",
+  "controlChartNames": {
+    "i": "Individuals chart",
+    "mr": "Moving range chart",
+    "xbar": "X̄ chart",
+    "r": "R chart",
+    "s": "S chart"
+  },
+  "controlChartPoints": {
+    "i": "individuals",
+    "mr": "moving range",
+    "xbar": "X̄",
+    "r": "R",
+    "s": "S"
+  },
+  "controlChartXValue": "Observation",
+  "controlChartXSubgroup": "Subgroup",
+  "stabilityOk": "Stability (control charts): no point beyond the control limits.",
+  "stabilityViolated": "The process is not stable. Points beyond the control limits: {points}. The figures describe only a stable process reliably.",
+  "stabilityTooLarge": "Stability cannot be tested: a subgroup has more than 25 values.",
+  "stabilitySingleGroup": "Stability cannot be tested: there is only one subgroup.",
   "formulaBoxcox": "The computation uses transformed values and limits:",
   "formulaQuantiles": "Quantiles of the {name}:",
   "evaluationNames": {
