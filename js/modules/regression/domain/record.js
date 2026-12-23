@@ -50,7 +50,7 @@ export function lofPValueOf(experimentId, experiments, r, y, originalToFiltered)
   const exp = experiments.find((e) => e.plannerId === experimentId)?.experiment;
   const groups = exp?.replicateGroups;
   if (!Array.isArray(groups) || groups.length === 0) return null;
-  if (!r || !Array.isArray(r.yHat) || !Number.isFinite(r.dfRes)) return null;
+  if (!r || !Array.isArray(r.yHat) || !Number.isFinite(r.dfRes) || r.saturated) return null;
   /** @type {number[][]} */
   const translated = [];
   for (const group of groups) {

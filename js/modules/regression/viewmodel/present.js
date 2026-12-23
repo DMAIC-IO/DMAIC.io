@@ -66,7 +66,8 @@ const r2Class = (v) => (v >= 0.8 ? 'dmike-kpi--good' : v >= 0.5 ? 'dmike-kpi--wa
  * @returns {Record<string, { value: string, mod: string, tip: string }|null>}
  */
 export function kpisOf(r, alpha, t, lang) {
-  const r2 = r2Class(r.R2);
+  // R² is 1 in every saturated model and says nothing about its quality.
+  const r2 = r.saturated ? '' : r2Class(r.R2);
   const pClass = r.fPVal == null ? '' : r.fPVal < alpha ? 'dmike-kpi--good' : r.fPVal < alpha * 2 ? 'dmike-kpi--warn' : 'dmike-kpi--bad';
   const r2p = r.R2pred ?? null;
   return {
@@ -89,10 +90,13 @@ export function tabsOf(r, t) {
   const multi = Boolean(r.multiX && r.xCount > 1);
   const tabs = [
     { id: 'scatter', label: multi ? t('tabActualVsPredicted') : t('tabRegression') },
-    { id: 'residuals', label: t('tabResiduals') },
-    { id: 'order', label: t('tabOrder') },
-    { id: 'qq', label: t('tabQQ') },
-    { id: 'histogram', label: t('tabHistogram') },
+    // All residuals of a saturated model are 0.
+    ...(r.saturated ? [] : [
+      { id: 'residuals', label: t('tabResiduals') },
+      { id: 'order', label: t('tabOrder') },
+      { id: 'qq', label: t('tabQQ') },
+      { id: 'histogram', label: t('tabHistogram') },
+    ]),
     { id: 'ss-pie', label: t('tabSSPie') },
   ];
   if (multi) tabs.push({ id: 'main-effects', label: t('tabMainEffects') }, { id: 'interaction', label: t('tabInteraction') });

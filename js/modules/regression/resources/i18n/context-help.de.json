@@ -176,6 +176,7 @@
       "coefficients": "Die Koeffiziententabelle, eine Zeile je geschätztem Koeffizienten: beim Polynom zuerst Intercept, dann die Terme; bei Exponentiell und Potenz ln(a) und b, bei Logarithmisch Intercept und ln(x) — jeweils die Koeffizienten der Geraden auf der ln-Skala.",
       "excludedTerms": "Die Terme, die aus dem Polynom herausgenommen sind, von Hand oder wegen Vermengung, jeweils als Termname ohne Stufe.",
       "anova": "Die Varianzanalyse des Modells mit den Zeilen Regression, je Term, Residuen und Gesamt; dieselben Zahlen wie in der ANOVA-Tabelle. Bei Exponentiell, Logarithmisch und Potenz gibt es eine Termzeile für die Steigung (b bzw. ln(x)) auf der ln-Skala, wie in Minitab.",
+      "saturated": "Das Modell ist gesättigt: Es hat so viele Koeffizienten wie verwertete Zeilen. Ohne Freiheitsgrad für den Fehler sind Standardfehler, F, p, Konfidenzgrenzen, korrigiertes und vorhergesagtes R² und Durbin-Watson leer. Fehlt bei allen anderen Modellen.",
       "splitPlot": "Stand der Split-Plot-Auswertung; nur mit gewählter Spalte Whole Plot."
     },
     "Coefficient": {

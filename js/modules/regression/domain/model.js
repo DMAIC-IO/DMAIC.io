@@ -46,6 +46,7 @@ const clampFraction = (v) => Math.min(0.9999, Math.max(0.0001, v));
  * @property {number|null} dw  Durbin-Watson-Statistik
  * @property {Coefficient[]} coefficients  Koeffiziententabelle
  * @property {string[]} excludedTerms  ausgeschlossene Terme
+ * @property {boolean} [saturated]  so viele Koeffizienten wie Zeilen: keine Fehlerschätzung, keine Tests; fehlt sonst
  * @property {SplitPlotState} [splitPlot]  Split-Plot-Auswertung, nur mit Whole-Plot-Spalte
  * @property {Anova|null} anova  Varianzanalyse des Modells
  */

@@ -276,13 +276,13 @@ export default createModule({
       get fit() { return activeResultOf(this.analysis, this.model.activeXKey); },
       /** Es gibt ein gezeigtes Ergebnis. */
       get hasFit() { return this.fit != null; },
-      /** Why the shown result has no bands (`multiX`, `categorical`), else `null`. */
+      /** Why the shown result has no bands (`multiX`, `categorical`, `saturated`), else `null`. */
       get bandsReason() { return bandsUnavailable(this.fit); },
       /** The band checkboxes have no effect on the shown plot. */
       get bandsDisabled() { return this.bandsReason !== null; },
       /** Hover text of the disabled band checkboxes; empty when they work. */
       get bandsTitle() {
-        const key = { multiX: 'bandsUnavailableMultiX', categorical: 'bandsUnavailableCategorical' }[/** @type {string} */ (this.bandsReason)];
+        const key = { multiX: 'bandsUnavailableMultiX', categorical: 'bandsUnavailableCategorical', saturated: 'bandsUnavailableSaturated' }[/** @type {string} */ (this.bandsReason)];
         return key ? this.t(key) : '';
       },
       /** Note that the statistics are on the ln scale; empty when not transformed. */
@@ -622,6 +622,8 @@ export default createModule({
       rowClass(row) { return row.trClass; },
       /** Zeilen des Hinweises einer Versuchsvorgabe. */
       get noticeLines() { return designNoticeLines(/** @type {any} */ (this.effectiveDesignNotice), this.t); },
+      /** The shown model has no error degrees of freedom. */
+      get isSaturated() { return Boolean(this.fit?.saturated); },
       /** Notices of a split-plot model. */
       get splitPlotNotes() { return splitPlotLines(this.fit, this.t); },
       /** There are notices of a split-plot model. */

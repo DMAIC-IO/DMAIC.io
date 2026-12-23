@@ -25664,6 +25664,11 @@ export const API_REGISTRY = {
             "type": "string[]",
             "help": "ausgeschlossene Terme"
           },
+          "saturated": {
+            "type": "boolean",
+            "help": "so viele Koeffizienten wie Zeilen: keine Fehlerschätzung, keine Tests; fehlt sonst",
+            "optional": true
+          },
           "splitPlot": {
             "type": "SplitPlotState",
             "help": "Split-Plot-Auswertung, nur mit Whole-Plot-Spalte",

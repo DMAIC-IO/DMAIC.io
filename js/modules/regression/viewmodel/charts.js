@@ -47,10 +47,11 @@ const pct = (conf, lang) => formatNumber(conf * 100, lang, { decimals: 0 });
  * With several X the interval width depends on the point's position in
  * X space (leverage), not on ŷ, so "actual vs. fitted" has no continuous band.
  * @param {any} r full result
- * @returns {'multiX'|'categorical'|null} `null` when bands can be drawn
+ * @returns {'multiX'|'categorical'|'saturated'|null} `null` when bands can be drawn
  */
 export function bandsUnavailable(r) {
   if (!r || !r.multiX) return null;
+  if (r.saturated && r.xCount === 1) return 'saturated';
   if (r.xCount > 1) return 'multiX';
   if (typeof r.reg?.predict !== 'function') return 'categorical';
   return null;
@@ -105,8 +106,8 @@ export function scatterConfig(r, { showCI, showPI, t, lang }) {
       series.push(lineSeries(key, `${label} ${pct(r.confLevel, lang)}%`, upper.map((p) => p.x), upper.map((p) => p.y), line));
       series.push(lineSeries(`${key}#2`, '', lower.map((p) => p.x), lower.map((p) => p.y), line));
     };
-    if (showCI) bands(confidenceBand, 'ci', 'CI', 'dash', 'var(--color-chart-2)');
-    if (showPI) bands(predictionBand, 'pi', 'PI', 'dot', 'var(--color-chart-4)');
+    if (showCI && !r.saturated) bands(confidenceBand, 'ci', 'CI', 'dash', 'var(--color-chart-2)');
+    if (showPI && !r.saturated) bands(predictionBand, 'pi', 'PI', 'dot', 'var(--color-chart-4)');
   }
   return { title: `${nameX} → ${nameY}`, xLabel: nameX, yLabel: nameY, showLegend: true, series };
 }
@@ -209,6 +210,11 @@ export function ssItemsOf(r, t) {
       ...(a.wholePlotError ? [{ label: t('sourceWholePlotError'), ss: a.wholePlotError.ss }] : []),
       { label: t(a.wholePlotError ? 'sourceSubplotError' : 'sourceResiduals'), ss: a.error.ss },
     ]);
+  }
+  if (r.saturated) {
+    // Without an error there is no t to take the sum of squares from.
+    for (const b of r.blocks) items.push({ label: b.id, ss: b.ss });
+    return colored(items);
   }
   for (const c of r.coefDetails || []) {
     if (c.term === 'Intercept' || c.isIntercept) continue;

@@ -176,6 +176,7 @@
       "coefficients": "The coefficient table, one row per estimated coefficient: for the polynomial first Intercept, then the terms; for exponential and power ln(a) and b, for logarithmic Intercept and ln(x) — the coefficients of the straight line on the ln scale.",
       "excludedTerms": "The terms left out of the polynomial, by hand or because of aliasing, each as term name without level.",
       "anova": "The analysis of variance of the model with the rows Regression, one per term, Residuals and Total; the same numbers as in the ANOVA table. For exponential, logarithmic and power there is one term row for the slope (b or ln(x)) on the ln scale, as in Minitab.",
+      "saturated": "The model is saturated: it has as many coefficients as rows used. Without error degrees of freedom the standard errors, F, p, confidence limits, adjusted and predicted R² and Durbin-Watson are empty. Missing for all other models.",
       "splitPlot": "State of the split-plot analysis; only with a chosen Whole Plot column."
     },
     "Coefficient": {

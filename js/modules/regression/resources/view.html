@@ -359,6 +359,11 @@
             </template>
           </div>
 
+          <!-- Notice of a saturated model -->
+          <div class="reg__notice" data-ref="saturated-notice" x-show="isSaturated">
+            <p class="reg__notice-line" x-text="t('saturatedInfo')"></p>
+          </div>
+
           <!-- Hinweis der Versuchsvorgabe -->
           <div class="reg__notice" data-ref="design-notice" x-show="hasNotice">
             <template x-for="line in noticeLines" :key="line">

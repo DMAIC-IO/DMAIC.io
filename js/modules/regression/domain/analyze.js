@@ -161,6 +161,21 @@ function aliasedTermsError(spec, data) {
 }
 
 /**
+ * A saturated result without the numbers that need an error estimate.
+ * Coefficients, sums of squares and R² stay.
+ * @param {any} poly @returns {any}
+ */
+function withoutError(poly) {
+  return {
+    ...poly,
+    Se: null, Fstat: null, fPVal: null, df: null, adjR2: null, R2pred: null, PRESS: null, dw: null,
+    MSE: null, SSE: 0, dfRes: 0,
+    coefDetails: poly.coefDetails.map((/** @type {any} */ c) => ({ ...c, se: null, t: null, pval: null, ciLow: null, ciHigh: null })),
+    blocks: poly.blocks.map((/** @type {any} */ b) => ({ ...b, fStat: null, pValue: null })),
+  };
+}
+
+/**
  * Das Polynom über alle X (Altform `runPolynomial` und
  * `adaptFitToLegacyResult`).
  * @param {Inputs} m @param {Column[]} xCols @param {Column} yCol
@@ -181,18 +196,18 @@ function polynomial(m, xCols, yCol, wpCol) {
   const activeTerms = allTerms.filter((/** @type {any} */ term) => !excludedSet.has(term.id));
   const spec = { predictors, terms: activeTerms };
 
-  // n ≤ Spalten lässt keinen Restfreiheitsgrad; die Engine klemmte df_error
-  // auf 1 und meldete einen Scheinfit.
+  // Fewer rows than columns have no fit. As many rows as columns is a saturated
+  // model: the engine clamps df_error to 1, `withoutError` removes its tests.
   let columnCount = activeTerms.length + 1;
   try { columnCount = compileModelSpec(spec, data).X[0]?.length ?? columnCount; } catch { /* der Fit meldet es */ }
-  if (yFiltered.length <= columnCount) return fail('errInsufficientDf');
+  if (yFiltered.length < columnCount) return fail('errInsufficientDf');
 
   let fit;
   try {
     fit = fitFromSpec(spec, data, { confLevel: m.confLevel });
   } catch (e) {
     const msg = String(/** @type {any} */ (e)?.message || e);
-    if (yFiltered.length <= activeTerms.length + 1) return fail('errInsufficientDf');
+    if (yFiltered.length < activeTerms.length + 1) return fail('errInsufficientDf');
     if (/singular|rank-deficient/i.test(msg)) return aliasedTermsError(spec, data);
     return fail('errGeneric');
   }
@@ -240,8 +255,9 @@ function polynomial(m, xCols, yCol, wpCol) {
       predictors.forEach((p, i) => { obj[p.id] = xVals[i]; });
       return fit.predict(obj);
     };
-  const poly = {
-    spec, blockMap: fit.blockMap, blocks: fit.blocks, fit, hasCategorical,
+  const saturated = yFiltered.length === columnCount;
+  const fitted = {
+    saturated, spec, blockMap: fit.blockMap, blocks: fit.blocks, fit, hasCategorical,
     type: 'polynomial', degree: m.polyDegree, multiX: true,
     xCount: predictors.length, xNames, _xNames: [...xNames], _xIds: m.colRefs.map((ref) => ref.columnId), _nameY: yName,
     _termNames: ['Intercept', ...spec.terms.map((/** @type {any} */ t) => t.id)],
@@ -265,6 +281,7 @@ function polynomial(m, xCols, yCol, wpCol) {
     },
     equation: fit.equation,
   };
+  const poly = saturated ? withoutError(fitted) : fitted;
   if (!wpCol) return { ...NONE, kind: 'poly', poly };
   const wholePlots = rows.map((i) => { const v = wpCol.values[i]; return v === '' || v === undefined ? null : v; });
   return { ...NONE, kind: 'poly', poly: withSplitPlot(poly, splitPlotOf(spec, allTerms, data, wholePlots)) };
@@ -443,6 +460,7 @@ export function apiResult(r, regType) {
       };
     }),
     excludedTerms: [...(r.excludeTerms ?? [])],
+    ...(r.saturated ? { saturated: true } : {}),
     ...(r.splitPlot ? { splitPlot: { reason: r.splitPlot.reason, missing: [...r.splitPlot.missing] } } : {}),
     anova: a ? /** @type {any} */ ({ regression: finRow(a.regression), terms: a.terms.map(finRow), ...(a.wholePlotError ? { wholePlotError: finRow(a.wholePlotError) } : {}), error: finRow(a.error), total: finRow(a.total) }) : null,
   };
@@ -513,7 +531,7 @@ export function predictAt(r, values) {
 
 /**
  * Welche Grade die Daten tragen: gesperrt ist ein Grad, wenn die verwertbaren
- * Zeilen die Termzahl nicht übersteigen (Altform `degreeAvailability`).
+ * Zeilen die Termzahl nicht erreichen.
  * @param {Inputs} m @param {Source} src
  * @returns {{ n: number, options: Array<{ deg: number, terms: number, disabled: boolean }> }}
  */
@@ -534,7 +552,7 @@ export function degreeAvailability(m, src) {
   const options = DEGREES.map((deg) => {
     const all = polyTermCount(k || 1, deg);
     const terms = deg === m.polyDegree ? all - excludedCount : all;
-    return { deg, terms, disabled: n > 0 && n <= terms };
+    return { deg, terms, disabled: n > 0 && n < terms };
   });
   return { n, options };
 }

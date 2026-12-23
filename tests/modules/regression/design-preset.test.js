@@ -79,12 +79,12 @@ suite('regression: Vorgabe aus dem Versuch', () => {
     assertTrue(!p.excludedTerms.includes('A·B'));
   });
 
-  test('2^2 ohne Wiederholung: Wechselwirkung wegen Sättigung gekürzt; zurückgeholt → errInsufficientDf', () => {
+  test('2^2 ohne Wiederholung: Wechselwirkung wegen Sättigung gekürzt; zurückgeholt → gesättigter Fit', () => {
     const { p, m, d } = presetState([num('a', 'A', [-1, 1, -1, 1]), num('b', 'B', [-1, -1, 1, 1])], num('y', 'Y', [10, 14, 11, 21]), ['M0', 'M1', 'I0_1']);
     assertDeepEqual(p.notice.saturated, ['A·B']);
     assertTrue(p.excludedTerms.includes('A·B'));
     m.execute({ type: 'setTerm', term: 'A·B', included: true });
-    assertEqual(d().error.reason, 'errInsufficientDf');
+    assertEqual(d().result.saturated, true);
   });
 
   test('PB 12 Läufe / 11 Faktoren: alle 2FI raus, der letzte Haupteffekt gekürzt', () => {
