@@ -52,3 +52,6 @@
   width: 100%;
   height: 280px;
 }
+
+/* The labels carry the unit of the user: "m²" must not become "M²". */
+.attr-cap .dmike-kpi-label { text-transform: none; }

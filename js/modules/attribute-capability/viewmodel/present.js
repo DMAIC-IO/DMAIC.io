@@ -177,6 +177,7 @@ export function cumulativeChartOf(analysis, model, t) {
     ...FRAME,
     xLabel: t('axisRow'),
     yLabel: rateLabel(model, t),
+    xMin: 0,
     series: [{
       key: 'cumulative', name: t('seriesCumulative'), color: 'var(--color-accent)',
       x: d.points.map((p) => p.row), y: d.points.map((p) => d.scale(p.cumulative)),
@@ -223,9 +224,11 @@ export function histogramOf(analysis, model, t) {
     ...FRAME,
     xLabel: rateLabel(model, t),
     yLabel: t('axisFrequency'),
-    data: d.points.map((p) => d.scale(p.rate)),
-    showNormalCurve: false,
-    barColor: 'var(--color-accent)',
+    // A series draws counts; plain `data` would draw densities.
+    series: [{
+      key: 'rows', name: t('seriesRows'), values: d.points.map((p) => d.scale(p.rate)),
+      fillColor: 'color-mix(in srgb, var(--color-accent) 60%, transparent)', borderColor: 'var(--color-accent)', borderWidth: 1, showNormalCurve: false,
+    }],
     moduleRefLines: target === null ? [] : [refLine('l:target', 'v', d.scale(target), t('lineTarget'), 'var(--color-success)', 'dash')],
   };
 }

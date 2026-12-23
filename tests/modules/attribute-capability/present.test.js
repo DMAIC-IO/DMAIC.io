@@ -126,6 +126,18 @@ suite('attribute-capability: charts', () => {
     assertDeepEqual(histogramOf(set.a, set.m, T).moduleRefLines.map((l) => [l.dir, l.value]), [['v', 5]]);
   });
 
+  test('the histogram counts samples, as its axis says', () => {
+    const { m, a } = columns([1, 3], [10, 10]);
+    const [bars] = histogramOf(a, m, T).series;
+    assertDeepEqual(bars.values, [10, 30]);
+    assertEqual(bars.showNormalCurve, false);
+  });
+
+  test('the row axis of the cumulative chart has no negative rows', () => {
+    const { m, a } = columns([1, 3], [10, 10]);
+    assertEqual(cumulativeChartOf(a, m, T).xMin, 0);
+  });
+
   test('no chart below two points', () => {
     const { m, a } = columns([1], [10]);
     for (const chart of [controlChartOf, cumulativeChartOf, sizeChartOf, histogramOf]) assertEqual(chart(a, m, T), null);
