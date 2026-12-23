@@ -112,7 +112,7 @@
         {
           "type": "definition",
           "term": "90 % interval and the Minitab line",
-          "content": "At α = 5 % the interval of the equivalence test is a 90 % interval (1 − 2α): two one-sided tests of 5 % each correspond exactly to it. By default Minitab shows a different interval that, according to its documentation ([min(C, Dl), max(C, Du)]), includes the reference value 0 ({{ref:minitab-equivalence-methods|Minitab: Methods and Formulas}}); the module lists it as an extra line so results can be compared. The decision does not change."
+          "content": "At α = 5 % the interval of the equivalence test is a 90 % interval (1 − 2α): two one-sided tests of 5 % each correspond exactly to it. By default Minitab shows a different interval: it is extended, where necessary, to the midpoint of the equivalence limits ({{ref:minitab-equivalence-methods|Minitab: Methods and Formulas}}); the module lists it as an extra line so results can be compared. The decision does not change."
         },
         {
           "type": "definition",

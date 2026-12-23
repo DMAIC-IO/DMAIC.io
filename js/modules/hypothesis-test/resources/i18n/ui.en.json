@@ -228,7 +228,7 @@
   "tipEquivDiff": "Estimated difference D = {d}",
   "tipEquivSe": "Standard error of the difference D",
   "tipEquivCi": "Confidence interval of the difference at level 1 − 2α (one-sided 1 − α); if it lies entirely within the bounds, equivalence is shown",
-  "tipCiMinitab": "Minitab's interval for equivalence: the interval of the difference, extended to 0, at level 1 − α",
+  "tipCiMinitab": "Minitab's interval for equivalence: the interval of the difference, extended to the midpoint of the equivalence limits (one-sided: not extended), at level 1 − α",
   "tipEquivTLower": "t_L = (D − L) / SE, test against the lower bound",
   "tipEquivPLower": "p-value of the test against the lower bound (H₁: D > L)",
   "tipEquivTUpper": "t_U = (D − U) / SE, test against the upper bound",

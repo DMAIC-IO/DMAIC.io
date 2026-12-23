@@ -111,7 +111,7 @@
       "p": "Equivalence test only: p-value of the decision; for the interval the larger of the two one-sided p-values.",
       "ci": "Equivalence test only: confidence interval of the difference [lower, upper] at level ciLevel; one-sided, the open side is empty.",
       "ciLevel": "Equivalence test only: level of the interval as a share, 1 − 2α for the interval, else 1 − α.",
-      "ciMinitab": "Equivalence test only: Minitab's interval for equivalence, the interval extended to 0, at level 1 − α.",
+      "ciMinitab": "Equivalence test only: Minitab's interval for equivalence, the interval extended to the midpoint of the equivalence limits (one-sided: not extended), at level 1 − α.",
       "decision": "Equivalence test only: “equivalent” when the interval lies entirely within the bounds (p < α), else “notEquivalent”.",
       "crosses": "Equivalence test only: the bounds the interval reaches over, “lower” and/or “upper”; empty when equivalent."
     },

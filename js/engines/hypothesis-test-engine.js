@@ -431,15 +431,13 @@ export function welchTTest(data1, data2, direction = 'two-sided', alpha = 0.05) 
  * Welch is the default for two samples; `equalVariances` selects pooled.
  *
  * Reference: statsmodels ttost_ind / ttost_paired / DescrStatsW.ttost_mean.
- * `ci` is the 1−2α interval used by TOST; `ciMinitab` widens it to include 0
- * (Minitab's display convention).
+ * `ci` is the 1−2α interval used by TOST; `ciMinitab` is Minitab's 1−α "CI for
+ * equivalence" [min(C, Dl), max(C, Du)] with C = (lower + upper) / 2, the
+ * midpoint of the limits. One-sided hypotheses have the plain bound in both.
  *
- * Minitab check (2026-12-08): the Methods and Formulas page
- * https://support.minitab.com/en-us/minitab/help-and-how-to/statistics/equivalence-tests/how-to/2-sample-equivalence-test/methods-and-formulas/test-mean---reference-mean
- * gives the default interval as [min(C, Dl), max(C, Du)] and the alternative
- * (1−2α) interval as [Dl, Du]. The expressions for C, Dl and Du are images,
- * so the exact C is not verifiable here; the structure matches the
- * [min(0, lo), max(0, hi)] used below (not contradicted, not confirmed).
+ * Minitab check (22.5.1, 2026-12-23): two samples, limits 0.5 and 2, gave
+ * (0.853015; 1.25), as computed here. The one-sided case follows Methods and
+ * Formulas (2-sample equivalence test, test mean − reference mean); not run.
  *
  * @param {{ kind: 'one'|'two'|'paired', data1: number[], data2?: number[],
  *   target?: number, lower: number|null, upper: number|null,
@@ -515,10 +513,8 @@ export function meanEquivalenceTest(input) {
 
   const tCrit = tInv(1 - alpha, df);
   const ci = [needLower ? diff - tCrit * se : null, needUpper ? diff + tCrit * se : null];
-  const ciMinitab = [
-    ci[0] === null ? null : Math.min(0, ci[0]),
-    ci[1] === null ? null : Math.max(0, ci[1]),
-  ];
+  const mid = hypothesis === 'interval' ? (lower + upper) / 2 : null;
+  const ciMinitab = mid === null ? [...ci] : [Math.min(mid, ci[0]), Math.max(mid, ci[1])];
 
   return {
     testName, kind, method, n, mean1, mean2, diff, se, df,

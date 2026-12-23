@@ -212,7 +212,31 @@ suite('Hypothesis — Mean equivalence (fixture validation)', () => {
     }
   });
 
-  test('ciMinitab widens the 1−2α interval to include 0', () => {
+  // Minitab 22.5.1, 2-Sample Equivalence Test, 2026-12-23: 95 % CI for equivalence (0.853015; 1.25)
+  test('ciMinitab matches Minitab for limits that are not symmetric about 0', () => {
+    const r = meanEquivalenceTest({
+      kind: 'two', data1: [10.9, 11.2, 11.0, 11.3, 11.1, 10.8, 11.2, 11.1],
+      data2: [10.1, 10.3, 9.9, 10.2, 10.0, 10.1, 10.2, 9.8],
+      lower: 0.5, upper: 2, hypothesis: 'interval', alpha: 0.05,
+    });
+    assertAlmostEqual(r.se, 0.083452, 5e-7);
+    assertAlmostEqual(r.tLower, 5.9914, 5e-5);
+    assertAlmostEqual(r.tUpper, -11.983, 5e-4);
+    assertAlmostEqual(r.ciMinitab[0], 0.853015, 5e-7);
+    assertAlmostEqual(r.ciMinitab[1], 1.25, 1e-12);
+  });
+
+  test('ciMinitab is the plain bound for one-sided hypotheses', () => {
+    const base = { kind: 'two', data1: EQT_B, data2: EQT_A, lower: 0.2, upper: 2, alpha: 0.05 };
+    const greater = meanEquivalenceTest({ ...base, hypothesis: 'greater' });
+    assertAlmostEqual(greater.ciMinitab[0], greater.ci[0], 0);
+    assertEqual(greater.ciMinitab[1], null);
+    const less = meanEquivalenceTest({ ...base, data1: EQT_A, data2: EQT_B, hypothesis: 'less' });
+    assertAlmostEqual(less.ciMinitab[1], less.ci[1], 0);
+    assertEqual(less.ciMinitab[0], null);
+  });
+
+  test('ciMinitab widens the 1−2α interval to the midpoint of the limits', () => {
     const r = meanEquivalenceTest({ kind: 'two', data1: EQT_A, data2: EQT_B, lower: -1, upper: 1, hypothesis: 'interval', alpha: 0.05 });
     assertAlmostEqual(r.ci[0], -1.0660031345750525, 1e-9);
     assertAlmostEqual(r.ci[1], -0.5739968654249444, 1e-9);

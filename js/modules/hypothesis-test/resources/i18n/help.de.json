@@ -112,7 +112,7 @@
         {
           "type": "definition",
           "term": "90 %-Intervall und Minitab-Zeile",
-          "content": "Bei α = 5 % ist das Intervall des Äquivalenztests ein 90 %-Intervall (1 − 2α): Zwei einseitige Tests zu je 5 % entsprechen genau diesem Intervall. Minitab zeigt standardmäßig ein anderes Intervall, das laut Dokumentation ([min(C, Dl), max(C, Du)]) den Referenzwert 0 einschließt ({{ref:minitab-equivalence-methods|Minitab: Methods and Formulas}}); das Modul gibt es als zusätzliche Zeile an, damit sich Ergebnisse vergleichen lassen. Die Entscheidung ändert sich dadurch nicht."
+          "content": "Bei α = 5 % ist das Intervall des Äquivalenztests ein 90 %-Intervall (1 − 2α): Zwei einseitige Tests zu je 5 % entsprechen genau diesem Intervall. Minitab zeigt standardmäßig ein anderes Intervall: Es wird, wenn nötig, bis zur Mitte der Äquivalenzgrenzen erweitert ({{ref:minitab-equivalence-methods|Minitab: Methods and Formulas}}); das Modul gibt es als zusätzliche Zeile an, damit sich Ergebnisse vergleichen lassen. Die Entscheidung ändert sich dadurch nicht."
         },
         {
           "type": "definition",
