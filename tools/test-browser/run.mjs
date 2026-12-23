@@ -33,7 +33,7 @@ import { SHARDS, summarize } from './summary.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const HEADED = process.argv.includes('--headed');
-// Per shard. The four shards together run what one page ran before.
+// Per shard. The shards together run what one page ran before.
 const TIMEOUT_MS = 180_000;
 
 const MIME = {

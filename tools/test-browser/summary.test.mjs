@@ -1,9 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SHARDS, summarize } from './summary.mjs';
+import { summarize } from './summary.mjs';
+
+/** Shard count of the made-up runs below, independent of the real `SHARDS`. */
+const N = 4;
 
 const ok = (k, over = {}) => ({
-  k, n: SHARDS, error: null, pageErrors: [],
+  k, n: N, error: null, pageErrors: [],
   results: { passed: 10, failed: 0, skipped: 1, todo: 2, suiteCount: 3, failures: [], ...over },
 });
 
@@ -25,7 +28,7 @@ test('ein fehlschlagender Test in einem Shard macht den Lauf rot und nennt den S
 });
 
 test('ein nicht beendeter Shard (Timeout) macht den Lauf rot, die übrigen zählen weiter', () => {
-  const s = summarize([ok(1), { k: 2, n: SHARDS, results: null, error: 'Timeout 180000ms exceeded.', pageErrors: [] }, ok(3), ok(4)]);
+  const s = summarize([ok(1), { k: 2, n: N, results: null, error: 'Timeout 180000ms exceeded.', pageErrors: [] }, ok(3), ok(4)]);
   assert.equal(s.exitCode, 1);
   assert.equal(s.passed, 30);
   assert.match(s.problems.join('\n'), /shard 2\/4: did not finish — Timeout/);

@@ -194,6 +194,7 @@ suite('control-plan: live link to the charts', () => {
 
   test('a chart without a result shows a note and no count; an unlinked row shows nothing', async () => {
     const h = await mount({ rows: [row('r1', 'c2'), row('r2', null)] });
+    await until(() => h.shown(h.group('r1').querySelector('[data-ref="chart-nodata"]')));
     assertTrue(h.shown(h.group('r1').querySelector('[data-ref="chart-nodata"]')));
     assertTrue(!h.shown(h.badge('r1')));
     assertTrue(!h.shown(h.group('r2').querySelector('[data-ref="chart-nodata"]')));
