@@ -11,7 +11,7 @@
  * aus Model und Arbeitsblatt; die Engine läuft je Änderung einmal (Merker in
  * `analyze.js`).
  */
-import { defineModel, command, text, number, oneOf, list, object, columnRef, hasChartSettings } from '../../../core/model.js';
+import { defineModel, command, text, number, oneOf, list, map, object, columnRef, hasChartSettings } from '../../../core/model.js';
 import { roundTo } from '../../../core/number-format.js';
 import scatterChart from '../../../widgets/scatter-chart/schema.js';
 import {
@@ -240,9 +240,10 @@ export class State extends defineModel({
     qqEdits: scatterChart.edits({ label: 'qqTitle' }),
     cooksEdits: scatterChart.edits({ label: 'cooksTitle' }),
     rocEdits: scatterChart.edits({ label: 'rocCurve' }),
+    probabilityEdits: map(text(), scatterChart.edits({ label: 'tabProbability' })),
   },
   view: {
-    activeTab: oneOf(['model', 'diagnostics', 'roc', 'prediction'], { default: 'model' }),
+    activeTab: oneOf(['model', 'probability', 'diagnostics', 'roc', 'prediction'], { default: 'model' }),
     exampleWorksheetId: text({ nullable: true }),
   },
   commands: {
@@ -341,14 +342,14 @@ export class State extends defineModel({
       return predictionTermsOf(analyze(this, src));
     },
     /**
-     * Der Reiter, der wirkt: ROC nur bei binomialem Ergebnis, sonst Modell.
+     * Der Reiter, der wirkt: Wahrscheinlichkeit und ROC nur bei binomialem Ergebnis, sonst Modell.
      * @param {Source} src Leser des Arbeitsblatts
      * @this {import('./model.types.js').StateModel}
-     * @returns {'model'|'diagnostics'|'roc'|'prediction'}
+     * @returns {'model'|'probability'|'diagnostics'|'roc'|'prediction'}
      */
     effectiveTab(src) {
-      if (this.activeTab !== 'roc') return this.activeTab;
-      return analyze(this, src).fit?.family.name === 'binomial' ? 'roc' : 'model';
+      if (this.activeTab !== 'roc' && this.activeTab !== 'probability') return this.activeTab;
+      return analyze(this, src).fit?.family.name === 'binomial' ? this.activeTab : 'model';
     },
     /**
      * Die Parameterfelder, die im Stand wirken; die Schwelle nur bei

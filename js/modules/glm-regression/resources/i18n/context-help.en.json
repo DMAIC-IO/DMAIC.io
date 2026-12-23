@@ -34,8 +34,11 @@
     "modelRecord": {
       "help": "The snapshot of the saved model: family, terms, coefficients, factor ranges, model specification and training data. It stays when the data change afterwards, until the model is saved again."
     },
+    "probabilityEdits": {
+      "help": "The probability of the event per X column, tab probability, with the settings from the chart editor per column. A continuous X shows the probability as a curve with confidence limits, a categorical one a point with a confidence interval per level. A chart without changes has no entry."
+    },
     "activeTab": {
-      "help": "The tab shown: model, diagnostics, ROC / classification or prediction. ROC exists only for a binomial result; without it, model applies."
+      "help": "The tab shown: model, probability, diagnostics, ROC / classification or prediction. Probability and ROC exist only for a binomial result; without one, model applies."
     },
     "exampleWorksheetId": {
       "help": "The id of the example sheet this module was loaded from; empty when it does not come from an example."
@@ -59,7 +62,7 @@
       "help": "The terms a prediction takes, in model order, dummy terms of categorical predictors included. Empty without a result."
     },
     "effectiveTab": {
-      "help": "The tab that is shown: the chosen one, but model instead of ROC when the result is not binomial."
+      "help": "The tab that is shown: the chosen one, but model instead of probability or ROC when the result is not binomial."
     },
     "activeParams": {
       "help": "The settings that apply in the current state; the cutoff only for a binomial result."

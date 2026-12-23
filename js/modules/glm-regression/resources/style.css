@@ -227,6 +227,25 @@
 .glm__chart--cooks { height: 250px; }
 .glm__chart--roc { height: 320px; }
 
+/* Event probability: one chart per X */
+.glm__hint[data-ref="probability-note"] { margin: 0 0 var(--spacing-sm); }
+
+.glm__probability-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.glm__probability-cell {
+  flex: 1 1 360px;
+  min-width: 320px;
+  height: 340px;
+  min-height: 340px;
+}
+
+/* Widgets in x-for: the widget root is display: contents. */
+.glm__probability-cell > .widget-root { min-height: inherit; }
+
 .glm__hint {
   font-size: var(--font-size-xs);
   color: var(--color-text-tertiary);

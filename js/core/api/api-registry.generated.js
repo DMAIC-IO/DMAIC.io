@@ -13868,6 +13868,17 @@ export const API_REGISTRY = {
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_2
       },
+      "probabilityEdits": {
+        "type": SETTINGS_TYPE_9,
+        "help": "",
+        "bulk": false,
+        "helpKey": "chartSettings.help",
+        "helpLabel": "tabProbability",
+        "keysOf": "chartSettings",
+        "keysHelp": "chartSettings.keys",
+        "keysHelpSuffix": "help",
+        "keys": SETTINGS_KEYS_2
+      },
       "result": {
         "type": "object|null",
         "help": "",
@@ -14330,7 +14341,8 @@ export const API_REGISTRY = {
       "residualsEdits",
       "qqEdits",
       "cooksEdits",
-      "rocEdits"
+      "rocEdits",
+      "probabilityEdits"
     ],
     "invariants": []
   },

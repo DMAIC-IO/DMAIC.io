@@ -34,8 +34,11 @@
     "modelRecord": {
       "help": "Die Momentaufnahme des gespeicherten Modells: Familie, Terme, Koeffizienten, Faktorbereiche, Modellspezifikation und Trainingsdaten. Sie bleibt, wenn sich die Daten danach ändern, bis das Modell erneut gespeichert wird."
     },
+    "probabilityEdits": {
+      "help": "Die Wahrscheinlichkeit des Ereignisses je X-Spalte, Reiter Wahrscheinlichkeit, mit den Einstellungen aus dem Diagramm-Editor je Spalte. Ein stetiges X zeigt die Wahrscheinlichkeit als Kurve mit Vertrauensgrenzen, ein kategoriales je Stufe einen Punkt mit Vertrauensbereich. Ein Diagramm ohne Änderung hat keinen Eintrag."
+    },
     "activeTab": {
-      "help": "Der gezeigte Reiter: Modell, Diagnostik, ROC / Klassifikation oder Prognose. ROC gibt es nur bei binomialem Ergebnis; fehlt er, gilt Modell."
+      "help": "Der gezeigte Reiter: Modell, Wahrscheinlichkeit, Diagnostik, ROC / Klassifikation oder Prognose. Wahrscheinlichkeit und ROC gibt es nur bei binomialem Ergebnis; fehlen sie, gilt Modell."
     },
     "exampleWorksheetId": {
       "help": "Die Kennung des Beispielblatts, aus dem dieses Modul geladen wurde; leer, wenn es nicht aus einem Beispiel stammt."
@@ -59,7 +62,7 @@
       "help": "Die Terme, die eine Vorhersage nimmt, in Modellreihenfolge, Dummy-Terme kategorialer Prädiktoren eingeschlossen. Leer ohne Ergebnis."
     },
     "effectiveTab": {
-      "help": "Der Reiter, der gezeigt wird: der gewählte, aber Modell statt ROC, wenn das Ergebnis nicht binomial ist."
+      "help": "Der Reiter, der gezeigt wird: der gewählte, aber Modell statt Wahrscheinlichkeit oder ROC, wenn das Ergebnis nicht binomial ist."
     },
     "activeParams": {
       "help": "Die Einstellungen, die im Stand wirken; die Schwelle nur bei binomialem Ergebnis."

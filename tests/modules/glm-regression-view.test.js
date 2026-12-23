@@ -305,7 +305,7 @@ suite('glm-regression: Viewmodel im Browser', () => {
     assertDeepEqual(h.charts.map((c) => c.config.title).sort(), [tr('cooksTitle'), tr('qqTitle'), tr('residualsVsFitted')].sort());
     assertTrue(h.q('[data-ref="overdispersion"]') !== null);
     setFields(vm.model, { yRef: ref('bin'), method: 'binomial' });
-    await until(() => h.qa('[data-ref="tabs"] [role="tab"]').length === 4);
+    await until(() => h.qa('[data-ref="tabs"] [role="tab"]').length === 5);
     vm.onRouteChanged(['roc']);
     await until(() => vm.model.activeTab === 'roc');
     await until(() => h.charts.some((c) => String(c.config.title).startsWith(tr('rocCurve'))));
@@ -313,6 +313,22 @@ suite('glm-regression: Viewmodel im Browser', () => {
     vm.onRouteChanged(['bogus']);
     await settle();
     assertEqual(vm.model.activeTab, 'roc');
+  });
+
+  test('tab probability: a chart per X, settings stay with their column', async () => {
+    const h = await mount(saved({ colRefs: [ref('x'), ref('cnt')], yRef: ref('bin'), method: 'binomial', activeTab: 'probability' }));
+    const vm = h.vm();
+    const cells = () => h.qa('[data-ref="chart-probability"] [data-cell]').map((c) => c.getAttribute('data-cell'));
+    await until(() => cells().length === 2);
+    const keys = vm.model.colRefs.map((r) => `${r.instanceId}|${r.sheetId}|${r.columnId}`);
+    assertDeepEqual(cells(), keys);
+    assertDeepEqual(h.qa('[data-ref="probability-note"]').map(text), [tr('probabilityHeld')]);
+    setFields(vm.model, { probabilityEdits: { [keys[1]]: { title: 'Mein Titel' } } });
+    setFields(vm.model, { colRefs: [ref('cnt')] });
+    await until(() => cells().length === 1);
+    assertDeepEqual(cells(), [keys[1]]);
+    assertEqual(vm.model.probabilityEdits[keys[1]].title, 'Mein Titel');
+    assertEqual(h.qa('[data-ref="probability-note"]').length, 0);
   });
 
   test('Tabellen-Export: Koeffizienten mit KI und Odds Ratio als Rohwerte, VIF; ohne Ergebnis null', async () => {

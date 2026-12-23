@@ -30,7 +30,7 @@ import { UiState } from './state.js';
 import {
   summaryOf, kpisOf, qualityOf, coefView, vifRows, overdispersionView, classView, predictView, fmt,
 } from './present.js';
-import { residualsConfig, qqConfig, cooksConfig, rocConfig } from './charts.js';
+import { residualsConfig, qqConfig, cooksConfig, rocConfig, probabilityCells } from './charts.js';
 
 /** @typedef {import('../domain/analyze.js').Analysis} Analysis */
 
@@ -287,11 +287,12 @@ export default createModule({
       get hasError() { return this.errorText !== ''; },
 
       // ── Reiter ──────────────────────────────────────────────
-      /** Die Reiter zum Ergebnis; ROC nur binomial. */
+      /** Die Reiter zum Ergebnis; Wahrscheinlichkeit und ROC nur binomial. */
       get tabs() {
         if (!this.fit) return [];
         return [
           { id: 'model', label: this.t('tabModel') },
+          ...(this.isBinomial ? [{ id: 'probability', label: this.t('tabProbability') }] : []),
           { id: 'diagnostics', label: this.t('tabDiagnostics') },
           ...(this.isBinomial ? [{ id: 'roc', label: this.t('tabROC') }] : []),
           { id: 'prediction', label: this.t('tabPrediction') },
@@ -397,6 +398,22 @@ export default createModule({
       get orphanModelText() {
         if (this.hasFit || !this.model.savedModelId || !this.model.modelRecord) return '';
         return this.t('savedModelStatus', { name: this.model.savedModelName ?? '' });
+      },
+
+      // ── Reiter Wahrscheinlichkeit ───────────────────────────
+      /** The charts of the event probability by column key (key of the settings field). */
+      get probabilityCharts() {
+        return Object.fromEntries(probabilityCells(this.analysis, this.model.colRefs.map(keyOf), this.t, lang()).map((c) => [c.key, c]));
+      },
+      /** What the reader of the charts has to know; empty when nothing. @returns {string[]} */
+      get probabilityNotes() {
+        if (!this.isBinomial) return [];
+        const separation = warningsOf(this.fit).filter((w) => w.code.startsWith('warnSeparation')).map((w) => warningText(w, this.t, lang()));
+        return [
+          ...separation,
+          ...(this.model.colRefs.length > 1 ? [this.t('probabilityHeld')] : []),
+          ...(this.fit.invXtWX == null ? [this.t('predictCiUnavailable')] : []),
+        ];
       },
 
       // ── Reiter Diagnostik ───────────────────────────────────

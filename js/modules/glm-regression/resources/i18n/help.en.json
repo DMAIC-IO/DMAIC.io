@@ -54,6 +54,11 @@
         },
         {
           "type": "definition",
+          "term": "Event probability",
+          "content": "For logistic regression the tab probability shows how likely the event is along each predictor. A continuous X gives an S-shaped curve with confidence limits; if it is the only X, the observed proportions are drawn as points. Points far from the curve mean that the model does not fit there. A categorical X gives one point with a confidence interval per level."
+        },
+        {
+          "type": "definition",
           "term": "AUC / ROC",
           "content": "For logistic regression: the area under the ROC curve (AUC) measures the model's discriminatory power. AUC = 0.5 = random, AUC > 0.8 = good, AUC > 0.9 = excellent."
         },

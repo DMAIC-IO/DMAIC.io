@@ -54,6 +54,11 @@
         },
         {
           "type": "definition",
+          "term": "Ereigniswahrscheinlichkeit",
+          "content": "Der Reiter Wahrscheinlichkeit zeigt bei logistischer Regression, wie wahrscheinlich das Ereignis je Einflussgröße ist. Ein stetiges X ergibt eine S-förmige Kurve mit Vertrauensgrenzen; ist es das einzige X, stehen die beobachteten Anteile als Punkte dabei. Liegen sie weit neben der Kurve, passt das Modell dort nicht. Ein kategoriales X ergibt je Stufe einen Punkt mit Vertrauensbereich."
+        },
+        {
+          "type": "definition",
           "term": "AUC / ROC",
           "content": "Für logistische Regression: Die Fläche unter der ROC-Kurve (AUC) misst die Trennfähigkeit des Modells. AUC = 0,5 = Zufall, AUC > 0,8 = gut, AUC > 0,9 = exzellent."
         },

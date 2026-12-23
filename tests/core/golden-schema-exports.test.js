@@ -94,6 +94,7 @@ async function importAndRestore(file) {
  * releases that added them and the restored values.
  */
 const ADDED_WITHOUT_BUMP = {
+  'glm-regression': [{ since: '2.12.0', fields: { probabilityEdits: {} } }],
   'transformed-imr-chart': [{ since: '2.4.0', fields: { mrChart: {} } }],
   'distribution-fit': [{ since: '2.5.0', fields: { trials: null } }],
   'doe-planner': [{ since: '2.12.0', fields: { tab: 'factors' } }],
