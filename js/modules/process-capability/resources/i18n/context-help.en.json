@@ -15,6 +15,9 @@
       "confidence": {
         "help": "The confidence level of the intervals in percent, label “Confidence (CI) (%)”, preset to the confidence level of the settings, otherwise 95. Any value above 0 and below 100 counts; from 100 up the module computes with 99.99 and says so. An empty field computes with 95."
       },
+      "boxcoxLambda": {
+        "help": "The λ of the Box-Cox transformation, labelled “λ”, a number from −5 to 5. Empty means: the module estimates λ from the data and names it below the field. Only applies with Box-Cox; the value is kept when the evaluation changes."
+      },
       "subgroupMode": {
         "help": "Where the subgroups come from, label “Subgroups”: “Fixed size” splits the values in order into groups of equal size, “Column with IDs” groups them by a second column of subgroup IDs. “Column with IDs” can only be chosen while no example data are loaded. The subgroups decide which estimators for σ within are offered."
       },
@@ -91,7 +94,7 @@
       "mrSpan": "The span w of the moving ranges, label “Moving range span w”, whole number from 2 to 100, preset 2: each range covers w consecutive values. Applies only to the average moving range and the median moving range.",
       "unbiased": "Whether the unbiasing constant is applied, label “Use unbiasing constant (c4 or c4′)”, preset on: the estimate of σ within is divided by c4 or c4′ so that it is not too small on average. Applies only to pooled standard deviation, S̄/c4 and square root of MSSD.",
       "evaluation": "What the figures are computed with, label “Evaluation”, preset to the normal distribution. The lognormal, Weibull, exponential and gamma distributions are fitted to the data; Pp, Ppk and PPM then come from their quantiles, and there is no Cp, no Cpk and no confidence interval. Box-Cox transforms values and limits and then computes as for the normal distribution. All except the normal distribution need at least 5 values, all above 0, and a USL above 0 or only an LSL above 0.",
-      "boxcoxLambda": "The exponent λ of the Box-Cox transformation, label “λ (Box-Cox)”, from −5 to 5; 0 means the natural logarithm. Empty means estimated: the λ with the smallest Anderson-Darling statistic of the transformed values, as in the module Data Transformation. Takes effect only with the evaluation Box-Cox."
+      "boxcoxLambda": "The exponent λ of the Box-Cox transformation, label “λ”, from −5 to 5; 0 means the natural logarithm. Empty means estimated: the λ with the smallest Anderson-Darling statistic of the transformed values, as in the module Data Transformation. Takes effect only with the evaluation Box-Cox."
     },
     "Result": {
       "n": "The number of evaluated measurements n, label “Number of measurements n”; only numbers count, empty and non-numeric cells are dropped. At least 2 are needed.",

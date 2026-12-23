@@ -15,6 +15,9 @@
       "confidence": {
         "help": "Das Konfidenzniveau der Intervalle in Prozent, Beschriftung „Konfidenz (KI) (%)“, voreingestellt das Konfidenzniveau der Einstellungen, sonst 95. Jeder Wert über 0 und unter 100 gilt; ab 100 rechnet das Modul mit 99,99 und sagt es. Ein leeres Feld rechnet mit 95."
       },
+      "boxcoxLambda": {
+        "help": "Das λ der Box-Cox-Transformation, Beschriftung „λ“, Zahl von −5 bis 5. Leer heißt: Das Modul schätzt λ aus den Daten und nennt es unter dem Feld. Gilt nur mit Box-Cox; beim Wechsel der Auswertung bleibt der Wert erhalten."
+      },
       "subgroupMode": {
         "help": "Woher die Untergruppen kommen, Beschriftung „Untergruppen“: „Feste Größe“ teilt die Werte der Reihe nach in Gruppen gleicher Größe, „Spalte mit IDs“ gruppiert nach einer zweiten Spalte mit Untergruppen-IDs. „Spalte mit IDs“ ist nur wählbar, solange keine Beispieldaten geladen sind. Die Untergruppen bestimmen, welche Schätzer für σ innerhalb zur Wahl stehen."
       },
@@ -91,7 +94,7 @@
       "mrSpan": "Die Spannweite w der gleitenden Spannweiten, Beschriftung „MR-Spannweite w“, ganze Zahl von 2 bis 100, voreingestellt 2: jede Spannweite überdeckt w aufeinanderfolgende Werte. Gilt nur für mittlere gleitende Spannweite und Median der gleitenden Spannweite.",
       "unbiased": "Ob die Biaskorrektur angewandt wird, Beschriftung „Biaskorrektur (c4 bzw. c4′) verwenden“, voreingestellt an: die Schätzung von σ innerhalb wird durch c4 bzw. c4′ geteilt, damit sie im Mittel nicht zu klein ausfällt. Gilt nur für gepoolte Standardabweichung, S̄/c4 und Wurzel aus MSSD.",
       "evaluation": "Womit die Kennzahlen rechnen, Beschriftung „Auswertung“, voreingestellt die Normalverteilung. Lognormal-, Weibull-, Exponential- und Gammaverteilung werden an die Daten angepasst; Pp, Ppk und PPM kommen dann aus ihren Quantilen, Cp, Cpk und Konfidenzintervalle gibt es nicht. Box-Cox transformiert Werte und Grenzen und rechnet danach wie bei der Normalverteilung. Alle außer der Normalverteilung brauchen mindestens 5 Werte, alle über 0, und eine OSG über 0 oder nur eine USG über 0.",
-      "boxcoxLambda": "Der Exponent λ der Box-Cox-Transformation, Beschriftung „λ (Box-Cox)“, von −5 bis 5; 0 bedeutet den natürlichen Logarithmus. Leer heißt geschätzt: das λ mit der kleinsten Anderson-Darling-Statistik der transformierten Werte, wie im Modul Datentransformation. Wirkt nur mit der Auswertung Box-Cox."
+      "boxcoxLambda": "Der Exponent λ der Box-Cox-Transformation, Beschriftung „λ“, von −5 bis 5; 0 bedeutet den natürlichen Logarithmus. Leer heißt geschätzt: das λ mit der kleinsten Anderson-Darling-Statistik der transformierten Werte, wie im Modul Datentransformation. Wirkt nur mit der Auswertung Box-Cox."
     },
     "Result": {
       "n": "Die Zahl der ausgewerteten Messwerte n, Beschriftung „Anzahl Messwerte n“; nur Zahlen zählen, leere und nicht numerische Zellen fallen weg. Es braucht mindestens 2.",

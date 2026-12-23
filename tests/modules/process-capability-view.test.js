@@ -123,7 +123,7 @@ async function mount(model, { sheet = SHEET(), worksheet = true, chartEdits = {}
   const charts = [];
   const chartManager = {
     create: async (el, type, config) => { const c = { el, type, config: { ...config } }; charts.push(c); return c; },
-    update: (chart, config) => { Object.assign(chart.config, config); },
+    update: (chart, config) => { Object.assign(chart.config, config); chart.updates = (chart.updates ?? 0) + 1; },
     destroy: () => {},
   };
   const phases = worksheet ? { measure: [{ instanceId: 'ws1', moduleId: 'worksheet' }] } : { measure: [] };
@@ -177,11 +177,13 @@ suite('process-capability: Viewmodel im Browser', () => {
     assertEqual(vm.chart.normalCurveColor, 'var(--color-info)');
     assertEqual(vm.chart.barColor, 'var(--color-accent)');
     assertEqual(vm.chart.showNormalCurve, true);
+    // Always present: the chart merges updates, a missing key would keep the last curve.
+    assertDeepEqual(vm.chart.densityCurves, []);
     assertEqual(vm.chart.showLegend, true);
     assertEqual(vm.chart.moduleRefLines.length, 3);
     assertEqual(vm.chart.refLines, undefined, "Spezifikationsgrenzen sind Modul-Linien, keine Editor-Linien");
     assertEqual(vm.legacyEditKey, 'histogram');
-    assertEqual(h.charts.at(-1)?.type, 'histogram');
+    assertDeepEqual(h.charts.map((c) => c.type), ['histogram', 'probability-plot']);
     assertTrue(!!h.container.querySelector('[data-ref="kpi-main"] [data-kpi="cpk"]'), 'Cpk-Kachel fehlt');
   });
 
@@ -198,6 +200,48 @@ suite('process-capability: Viewmodel im Browser', () => {
     assertEqual(subHelp.sigma, '');
     const sub = h.container.querySelector('[data-kpi="cpk"] .dmike-kpi-sub');
     assertEqual(sub?.getAttribute('data-help-key'), 'modules.process-capability.types.Result.CpkCI');
+  });
+
+  test('Weibull: Kennzahlen aus den Quantilen, keine Spalte und Zeile für σ innerhalb, eigene Dichte', async () => {
+    const h = await mount(stored({}, { evaluation: 'weibull' }));
+    const vm = h.vm();
+    assertDeepEqual(vm.mainKpis.map((k) => k.key), ['pp', 'ppk', 'ppl', 'ppu']);
+    assertDeepEqual(vm.perfKpis.map((k) => k.key), ['ppm', 'zbench']);
+    assertTrue([...vm.mainKpis, ...vm.perfKpis].every((k) => !/NaN|undefined|–$/.test(`${k.value}${k.sub}`)), 'Wert fehlt');
+    assertDeepEqual(plain(vm.statsTableExport()).columns.map((c) => c.label), [...vm.statCols, ...vm.evaluationCols].map((c) => c.label));
+    assertDeepEqual(vm.evaluationCols.map((c) => c.label), [tr('statQuantileLow'), tr('statQuantileMedian'), tr('statQuantileHigh'), 'k', 'λ']);
+    assertEqual(h.container.querySelectorAll('[data-ref="evaluation-table"] td').length, 5);
+    assertTrue([...vm.statCols, ...vm.evaluationCols].every((c) => c.help && !c.help.endsWith('sigmaWithin')), 'σ innerhalb oder Hilfe');
+    assertDeepEqual(vm.ppmRows.map((r) => r.key), ['observed', 'overall']);
+    assertEqual(vm.chart.showNormalCurve, false);
+    assertEqual(vm.chart.densityCurves[0].label, 'Weibull-Verteilung');
+    assertEqual(vm.formula, null);
+    assertTrue(!/undefined|NaN/.test(h.container.textContent), 'Lücke in der Ansicht');
+  });
+
+  test('Wahrscheinlichkeitsnetz: neue Grenze zeichnet es nicht neu, neue Auswertung schon', async () => {
+    const h = await mount(stored());
+    const vm = h.vm();
+    const [hist, prob] = h.charts;
+    const before = { hist: hist.updates ?? 0, prob: prob.updates ?? 0 };
+    vm.model.params.usl = 50.3;
+    await settle();
+    assertTrue((hist.updates ?? 0) > before.hist, 'Histogramm zeigt die neue Grenze nicht');
+    assertEqual(prob.updates ?? 0, before.prob);
+    const values = prob.config.series[0].values;
+    vm.model.params.evaluation = 'weibull';
+    await settle();
+    assertTrue((prob.updates ?? 0) > before.prob, 'Netz zeigt die neue Auswertung nicht');
+    assertTrue(prob.config.series[0].values[0] !== values[0], 'Netz zeigt noch die Rohwerte');
+  });
+
+  test('Box-Cox: Formeln mit den transformierten Werten, gerundetes λ', async () => {
+    const h = await mount(stored({}, { evaluation: 'boxcox', boxcoxLambda: 0 }));
+    const vm = h.vm();
+    assertEqual(vm.boxcoxLine, 'y = ln x (λ = 0)');
+    assertEqual(vm.formula.sigmaWithin, vm.result.transformed.sigmaWithin);
+    assertEqual(vm.formula.T, vm.result.transformed.usl - vm.result.transformed.lsl);
+    assertTrue(!/undefined|NaN/.test(h.container.textContent), 'Lücke in der Ansicht');
   });
 
   test('Konfidenzniveau steht ungerundet an den Intervallen', async () => {

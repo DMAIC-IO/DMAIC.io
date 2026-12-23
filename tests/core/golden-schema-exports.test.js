@@ -173,6 +173,14 @@ const CONTENT_BUMPS = {
     from: ['1.0', '1.1', '1.2'],
     expected: (/** @type {any} */ saved) => ({ annotations: {}, annotationPair: null, pairAnnotations: [], ...saved, stagesText: '', historicalP: null, historicalC: null, historicalU: null }),
   },
+  'process-capability': {
+    from: ['1.0'],
+    expected: (/** @type {any} */ saved) => ({
+      ...saved,
+      params: { ...saved.params, evaluation: 'normal', boxcoxLambda: null },
+      probabilityPlot: {},
+    }),
+  },
 };
 
 /**

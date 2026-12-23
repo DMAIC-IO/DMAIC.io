@@ -30,18 +30,39 @@
     <div class="field-hint" x-text="t('specHint')"></div>
 
     <div class="field-grid field-grid--3">
+      <div class="field-group field-group--span-2">
+        <label data-help-key="modules.process-capability.types.Params.evaluation" x-text="t('evaluationLabel')"></label>
+        <select class="field" data-ref="inp-evaluation" @change="evaluationChanged($event)">
+          <template x-for="g in evaluationGroups" :key="g.key">
+            <optgroup :label="g.label">
+              <template x-for="o in g.options" :key="o.value">
+                <option :value="o.value" :selected="o.selected" x-text="o.label"></option>
+              </template>
+            </optgroup>
+          </template>
+        </select>
+      </div>
+      <div class="field-group" x-show="showLambda">
+        <label data-help-key="modules.process-capability.types.Params.boxcoxLambda" x-text="t('lambdaLabel')"></label>
+        <input class="field field--num" data-ref="inp-boxcox-lambda" data-help-key="" :placeholder="t('lambdaPlaceholder')" inputmode="decimal"
+               x-field="model.params.boxcoxLambda">
+      </div>
+    </div>
+    <div class="field-hint" data-ref="lambda-hint" x-show="lambdaHint" x-text="lambdaHint"></div>
+
+    <div class="field-grid field-grid--3">
       <div class="field-group">
         <label data-help-key="modules.process-capability.types.Params.unit" x-text="t('unit')"></label>
         <input type="text" class="field" data-ref="inp-unit" placeholder="mm" x-model="model.params.unit">
       </div>
-      <div class="field-group">
+      <div class="field-group" x-show="showNormalTheory">
         <label data-help-key="modules.process-capability.types.Params.confidence"><span x-text="t('confidenceLabel')"></span> (%)</label>
         <input class="field field--num" data-ref="inp-confidence" data-help-key="" placeholder="95" inputmode="decimal"
                x-field="model.params.confidence">
       </div>
     </div>
 
-    <div class="field-group">
+    <div class="field-group" x-show="showNormalTheory">
       <label data-help-key="modules.process-capability.types.Params.subgroupMode" x-text="t('subgroupModeLabel')"></label>
       <div class="field-radios field-radios--inline" role="radiogroup" data-help-key=""
            :aria-label="t('subgroupModeLabel')" x-set="model.params.subgroupMode">
@@ -70,7 +91,7 @@
       </div>
     </template>
 
-    <div class="field-grid field-grid--3">
+    <div class="field-grid field-grid--3" x-show="showNormalTheory">
       <div class="field-group field-group--span-2">
         <label data-help-key="modules.process-capability.types.Params.withinMethod" x-text="t('withinMethodLabel')"></label>
         <select class="field" data-ref="inp-within-method" @change="withinMethodChanged($event)">
@@ -133,7 +154,13 @@
         <div>
           <div class="pc__status-bar context-help-anchor--overlay" data-help-key="modules.process-capability.types.Result.overall" :class="statusBarClass">
             <span class="pc__status-label" x-text="statusLabel"></span>
-            <span class="pc__status-detail">— <span x-text="featureName"></span> — n = <span x-text="result.n"></span></span>
+            <span class="pc__status-detail">— <span x-text="featureName"></span> — n = <span x-text="result.n"></span><template x-if="basisText"><span> — <span x-text="basisText"></span></span></template></span>
+          </div>
+
+          <div class="pc__fit">
+            <div class="field-hint" data-ref="fit-check" data-help-key="modules.process-capability.types.Check.status" x-text="fitCheck"></div>
+            <div class="field-hint field-hint--warn" data-ref="fit-warning" role="status" x-show="fitWarning" x-text="fitWarning"></div>
+            <div class="field-hint" data-ref="bound-note" x-show="result.lslNatural" x-text="t('noteNaturalBound')"></div>
           </div>
 
           <div class="dmike-kpi-strip" data-ref="kpi-main">
@@ -145,6 +172,8 @@
               </div>
             </template>
           </div>
+
+          <div class="field-hint pc__no-cp" data-ref="no-cp-note" x-show="result.quantiles" x-text="t('noCpNote')"></div>
 
           <div class="dmike-kpi-strip" data-ref="kpi-perf">
             <template x-for="kpi in perfKpis" :key="kpi.key">
@@ -166,6 +195,16 @@
                 <template x-for="(col, i) in statCols" :key="col.label + ':' + i"><td x-text="col.value"></td></template>
               </tr></tbody>
             </table>
+            <template x-if="evaluationCols.length">
+              <table class="dmike-table pc__stats-table" data-ref="evaluation-table">
+                <thead><tr>
+                  <template x-for="col in evaluationCols" :key="col.label"><th><span :data-help-key="col.help" x-text="col.label"></span></th></template>
+                </tr></thead>
+                <tbody><tr>
+                  <template x-for="col in evaluationCols" :key="col.label"><td x-text="col.value"></td></template>
+                </tr></tbody>
+              </table>
+            </template>
           </div>
 
           <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('ppmTitle')"></span></div>
@@ -184,29 +223,47 @@
             </table>
           </div>
 
-          <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('histTitle')"></span></div>
+          <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="histogramTitle"></span></div>
           <div class="pc__chart-plot" data-ref="chart-hist" x-widget="histogram-chart" x-widget-config="chart"
                x-widget-value="model.histogramChart" x-widget-legacy-edit-key="legacyEditKey"></div>
 
+          <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('probTitle')"></span></div>
+          <div class="field-hint" x-text="t('probHint')"></div>
+          <div class="pc__chart-plot" data-ref="chart-prob" x-widget="probability-plot-chart" x-widget-config="probChart"
+               x-widget-value="model.probabilityPlot"></div>
+
           <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('formulasTitle')"></span></div>
           <div class="pc__interpretation">
-            <p><strong x-text="t('sigmaWithinSym')"></strong> (<span x-text="methodName(result.withinMethod)"></span>) = <strong x-text="fmt(result.sigmaWithin)"></strong>, ν = <span x-text="fmtDf(result.withinDf)"></span></p>
-            <template x-if="result.twoSided">
+            <template x-if="formula">
               <div>
-                <p><strong>Cp</strong> = (USL − LSL) / (6 · <span x-text="t('sigmaWithinSym')"></span>) = <span x-text="fmt(result.T)"></span> / (6 · <span x-text="fmt(result.sigmaWithin)"></span>) = <strong x-text="fmt(result.Cp)"></strong></p>
-                <p><strong>Cpk</strong> = min(CPU, CPL) = min(<span x-text="fmt(result.CPU)"></span>, <span x-text="fmt(result.CPL)"></span>) = <strong x-text="fmt(result.Cpk)"></strong></p>
-                <p><strong>Pp</strong> = (USL − LSL) / (6 · s) = <span x-text="fmt(result.T)"></span> / (6 · <span x-text="fmt(result.s)"></span>) = <strong x-text="fmt(result.Pp)"></strong></p>
+                <template x-if="boxcoxLine"><p><span x-text="t('formulaBoxcox')"></span> <strong x-text="boxcoxLine"></strong></p></template>
+                <p><strong x-text="t('sigmaWithinSym')"></strong> (<span x-text="methodName(result.withinMethod)"></span>) = <strong x-text="fmt(formula.sigmaWithin)"></strong>, ν = <span x-text="fmtDf(result.withinDf)"></span></p>
+                <template x-if="formula.twoSided">
+                  <div>
+                    <p><strong>Cp</strong> = (USL − LSL) / (6 · <span x-text="t('sigmaWithinSym')"></span>) = <span x-text="fmt(formula.T)"></span> / (6 · <span x-text="fmt(formula.sigmaWithin)"></span>) = <strong x-text="fmt(result.Cp)"></strong></p>
+                    <p><strong>Cpk</strong> = min(CPU, CPL) = min(<span x-text="fmt(result.CPU)"></span>, <span x-text="fmt(result.CPL)"></span>) = <strong x-text="fmt(result.Cpk)"></strong></p>
+                    <p><strong>Pp</strong> = (USL − LSL) / (6 · s) = <span x-text="fmt(formula.T)"></span> / (6 · <span x-text="fmt(formula.s)"></span>) = <strong x-text="fmt(result.Pp)"></strong></p>
+                  </div>
+                </template>
+                <template x-if="!formula.twoSided && formula.hasUsl">
+                  <p><strong>CPU</strong> = (USL − x̄) / (3 · <span x-text="t('sigmaWithinSym')"></span>) = (<span x-text="fmt(formula.usl)"></span> − <span x-text="fmt(formula.xbar)"></span>) / (3 · <span x-text="fmt(formula.sigmaWithin)"></span>) = <strong x-text="fmt(result.CPU)"></strong></p>
+                </template>
+                <template x-if="!formula.twoSided && !formula.hasUsl">
+                  <p><strong>CPL</strong> = (x̄ − LSL) / (3 · <span x-text="t('sigmaWithinSym')"></span>) = (<span x-text="fmt(formula.xbar)"></span> − <span x-text="fmt(formula.lsl)"></span>) / (3 · <span x-text="fmt(formula.sigmaWithin)"></span>) = <strong x-text="fmt(result.CPL)"></strong></p>
+                </template>
               </div>
             </template>
-            <template x-if="!result.twoSided && result.hasUsl">
-              <p><strong>CPU</strong> = (USL − x̄) / (3 · <span x-text="t('sigmaWithinSym')"></span>) = (<span x-text="fmt(result.usl)"></span> − <span x-text="fmt(result.xbar)"></span>) / (3 · <span x-text="fmt(result.sigmaWithin)"></span>) = <strong x-text="fmt(result.CPU)"></strong></p>
-            </template>
-            <template x-if="!result.twoSided && !result.hasUsl">
-              <p><strong>CPL</strong> = (x̄ − LSL) / (3 · <span x-text="t('sigmaWithinSym')"></span>) = (<span x-text="fmt(result.xbar)"></span> − <span x-text="fmt(result.lsl)"></span>) / (3 · <span x-text="fmt(result.sigmaWithin)"></span>) = <strong x-text="fmt(result.CPL)"></strong></p>
+            <template x-if="result.quantiles">
+              <div>
+                <p x-text="quantileText"></p>
+                <template x-for="line in quantileLines" :key="line.name">
+                  <p><strong x-text="line.name"></strong><span x-text="line.text"></span><strong x-text="line.value"></strong></p>
+                </template>
+              </div>
             </template>
 
             <p><strong x-text="zBenchLine"></strong></p>
-            <p x-text="t('zBenchNote')"></p>
+            <p x-show="formula" x-text="t('zBenchNote')"></p>
             <div class="pc__spacer"></div>
             <p><span class="pc__tag pc__tag--pass" x-text="interpGoodText"></span> <span x-text="t('interpPass')"></span></p>
             <p><span class="pc__tag pc__tag--warn" x-text="interpOkText"></span> <span x-text="t('interpWarn')"></span></p>

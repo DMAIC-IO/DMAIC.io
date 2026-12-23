@@ -23408,10 +23408,22 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false,
         "helpKey": "chartSettings.help",
+        "helpLabel": "histogramName",
         "keysOf": "chartSettings",
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_3
+      },
+      "probabilityPlot": {
+        "type": SETTINGS_TYPE_10,
+        "help": "",
+        "bulk": false,
+        "helpKey": "chartSettings.help",
+        "helpLabel": "probTitle",
+        "keysOf": "chartSettings",
+        "keysHelp": "chartSettings.keys",
+        "keysHelpSuffix": "help",
+        "keys": SETTINGS_KEYS_8
       },
       "analysis": {
         "type": "object|null",
@@ -23800,7 +23812,8 @@ export const API_REGISTRY = {
       "subgroupColumnRef",
       "embeddedValues",
       "embeddedLabel",
-      "histogramChart"
+      "histogramChart",
+      "probabilityPlot"
     ],
     "invariants": [
       "embeddedOrColumn"
