@@ -161,6 +161,16 @@ function aliasedTermsError(spec, data) {
 }
 
 /**
+ * The whole plot of each used row; `null` where the column has no value.
+ * @param {Column} wpCol @param {number[]} rows sheet rows used
+ * @returns {Array<string|number|null>}
+ */
+export const wholePlotsOf = (wpCol, rows) => rows.map((i) => {
+  const v = /** @type {any} */ (wpCol.values[i]);
+  return v === '' || v === undefined ? null : v;
+});
+
+/**
  * A saturated result without the numbers that need an error estimate.
  * Coefficients, sums of squares and R² stay.
  * @param {any} poly @returns {any}
@@ -283,8 +293,7 @@ function polynomial(m, xCols, yCol, wpCol) {
   };
   const poly = saturated ? withoutError(fitted) : fitted;
   if (!wpCol) return { ...NONE, kind: 'poly', poly };
-  const wholePlots = rows.map((i) => { const v = wpCol.values[i]; return v === '' || v === undefined ? null : v; });
-  return { ...NONE, kind: 'poly', poly: withSplitPlot(poly, splitPlotOf(spec, allTerms, data, wholePlots)) };
+  return { ...NONE, kind: 'poly', poly: withSplitPlot(poly, splitPlotOf(spec, allTerms, data, wholePlotsOf(wpCol, rows))) };
 }
 
 /**

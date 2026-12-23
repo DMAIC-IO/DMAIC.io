@@ -225,9 +225,9 @@ export default createModule({
        */
       watchPendingPreset() {
         const apply = () => {
-          const fields = pendingPresetFields(this.model, ctx.source);
-          if (!fields) return;
-          ctx.history?.amend(() => setFields(this.model, fields));
+          const preset = pendingPresetFields(this.model, ctx.source);
+          if (!preset) return;
+          ctx.history?.amend(() => setFields(this.model, preset.fields));
         };
         const due = () => pendingPresetFields(this.model, ctx.source) != null;
         this.$watch(due, (now) => { if (now) queueMicrotask(apply); });

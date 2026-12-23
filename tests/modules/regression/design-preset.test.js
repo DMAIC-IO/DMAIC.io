@@ -4,12 +4,13 @@
  * (`applyDesignTerms`, `listExperimentImports`, `computeLoFPValue`) und der
  * Datensatz gegen das gespeicherte Modell der Altinstanz aus Task 0.
  */
-import { suite, test, assertEqual, assertDeepEqual, assertAlmostEqual, assertTrue } from '../../test-utils.js';
+import { suite, test, assertEqual, assertDeepEqual, assertAlmostEqual, assertClose, assertTrue } from '../../test-utils.js';
 import { experimentOptions, presetFromColumns } from '../../../js/modules/regression/domain/design-preset.js';
 import { buildRecord, lofPValueOf, plannerExperiments } from '../../../js/modules/regression/domain/record.js';
 import { analyze } from '../../../js/modules/regression/domain/analyze.js';
 import { State } from '../../../js/modules/regression/domain/model.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
+import { RUNS, responseOf } from '../../helpers/two-cubed.js';
 import { storedSource } from '../../helpers/stored-source.js';
 
 const T = (k, p) => (p ? `«${k}:${JSON.stringify(p)}»` : `«${k}»`);
@@ -79,28 +80,104 @@ suite('regression: Vorgabe aus dem Versuch', () => {
     assertTrue(!p.excludedTerms.includes('A·B'));
   });
 
-  test('2^2 ohne Wiederholung: Wechselwirkung wegen Sättigung gekürzt; zurückgeholt → gesättigter Fit', () => {
-    const { p, m, d } = presetState([num('a', 'A', [-1, 1, -1, 1]), num('b', 'B', [-1, -1, 1, 1])], num('y', 'Y', [10, 14, 11, 21]), ['M0', 'M1', 'I0_1']);
-    assertDeepEqual(p.notice.saturated, ['A·B']);
-    assertTrue(p.excludedTerms.includes('A·B'));
-    m.execute({ type: 'setTerm', term: 'A·B', included: true });
+  test('2^2 unreplicated: the full model stays, saturated', () => {
+    const { p, d } = presetState([num('a', 'A', [-1, 1, -1, 1]), num('b', 'B', [-1, -1, 1, 1])], num('y', 'Y', [10, 14, 11, 21]), ['M0', 'M1', 'I0_1']);
+    assertDeepEqual(p.notice.saturated, []);
+    assertTrue(!p.excludedTerms.includes('A·B'));
+    assertEqual(p.fullModel, true);
     assertEqual(d().result.saturated, true);
   });
 
-  test('PB 12 Läufe / 11 Faktoren: alle 2FI raus, der letzte Haupteffekt gekürzt', () => {
+  const MAINS_2FI = ['M0', 'M1', 'M2', 'I0_1', 'I0_2', 'I1_2'];
+  /** The 2^3 design of the helper, its runs repeated `times` with a little noise. */
+  const cube = (times = 1, y = (/** @type {number[]} */ r) => responseOf(r)) => {
+    const runs = Array.from({ length: times }, () => RUNS).flat();
+    return {
+      xs: ['A', 'B', 'C'].map((n, j) => num(n.toLowerCase(), n, runs.map((r) => r[j]))),
+      y: num('y', 'Y', runs.map((r, i) => y(r) + (i >= 8 ? 0.1 * Math.sin(i) : 0))),
+    };
+  };
+
+  test('2^3 unreplicated: the three-factor interaction completes the model', () => {
+    const { xs, y } = cube();
+    const { p, d } = presetState(xs, y, MAINS_2FI);
+    assertEqual(p.polyDegree, 3);
+    assertEqual(p.fullModel, true);
+    assertDeepEqual(d().effects.groups[0].effects.map((/** @type {any} */ e) => e.term), ['A', 'B', 'A·B', 'C', 'B·C', 'A·C', 'A·B·C']);
+    assertClose(d().effects.groups[0].limit, 3.67002, 1e-5);
+  });
+
+  test('2^3 with replicates: the planned model, with tests', () => {
+    const { xs, y } = cube(2);
+    const { p, d } = presetState(xs, y, MAINS_2FI);
+    assertDeepEqual([p.polyDegree, p.fullModel], [2, false]);
+    assertTrue(!('saturated' in d().result));
+  });
+
+  test('2^3 with a missing response: terms are dropped until an error df is left', () => {
+    const { xs, y } = cube();
+    y.values[7] = null;
+    const { p, d } = presetState(xs, y, MAINS_2FI);
+    assertEqual(p.fullModel, false);
+    assertDeepEqual(p.notice.saturated, ['B·C']);
+    assertEqual(d().result.anova.error.df, 1);
+  });
+
+  test('2^3 without any effect: no noise to judge by, one error df stays', () => {
+    const { xs, y } = cube(1, () => 7);
+    assertEqual(presetState(xs, y, MAINS_2FI).p.fullModel, false);
+  });
+
+  test('2^(4-1) unreplicated: all estimable terms stay', () => {
+    const rows = RUNS.map(([a, b, c]) => [a, b, c, a * b * c]);
+    const cols = ['A', 'B', 'C', 'D'].map((n, j) => num(n.toLowerCase(), n, rows.map((r) => r[j])));
+    const y = rows.map((r) => responseOf(r));
+    const { p, d } = presetState(cols, num('y', 'Y', y), ['M0', 'M1', 'M2', 'M3', 'I0_1', 'I0_2', 'I0_3', 'I1_2', 'I1_3', 'I2_3']);
+    assertEqual(p.fullModel, true);
+    assertEqual(p.polyDegree, 2);
+    assertEqual(d().effects.groups[0].effects.length, 7);
+  });
+
+  /** The 12-run Plackett-Burman design with its first `k` factors. */
+  const pb12 = (/** @type {number} */ k) => {
     const seed = [1, 1, -1, 1, 1, 1, -1, -1, -1, 1, -1];
-    const rows = [];
-    for (let r = 0; r < 11; r++) rows.push(seed.map((_, j) => seed[(j - r + 11) % 11]));
+    const rows = Array.from({ length: 11 }, (_, r) => seed.map((_v, j) => seed[(j - r + 11) % 11]));
     rows.push(new Array(11).fill(-1));
-    const names = 'ABCDEFGHJKL'.split('');
-    const cols = names.map((n, j) => num(`x${j}`, n, rows.map((r) => r[j])));
-    const y = rows.map((r, i) => r[0] + 0.5 * r[1] + 0.01 * i);
+    const cols = 'ABCDEFGHJKL'.slice(0, k).split('').map((n, j) => num(`x${j}`, n, rows.map((r) => r[j])));
     const terms = [];
-    for (let i = 0; i < 11; i++) terms.push(`M${i}`);
-    for (let i = 0; i < 11; i++) for (let j = i + 1; j < 11; j++) terms.push(`I${i}_${j}`);
-    const { p, d } = presetState(cols, num('y', 'Y', y), terms);
-    assertDeepEqual(p.notice.saturated, ['L']);
-    assertEqual(d().result.coefficients.some((c) => c.term.includes('·')), false);
+    for (let i = 0; i < k; i++) terms.push(`M${i}`);
+    for (let i = 0; i < k; i++) for (let j = i + 1; j < k; j++) terms.push(`I${i}_${j}`);
+    return presetState(cols, num('y', 'Y', rows.map((r, i) => r[0] + 0.5 * r[1] + 0.01 * i)), terms);
+  };
+
+  test('PB12 with 11 factors: all main effects stay, no interactions', () => {
+    const { p, d } = pb12(11);
+    assertEqual(p.fullModel, true);
+    assertDeepEqual(p.notice.saturated, []);
+    assertEqual(d().result.coefficients.length, 12);
+    assertEqual(d().result.coefficients.some((/** @type {any} */ c) => c.term.includes('·')), false);
+  });
+
+  test('PB12 with 5 factors: partially aliased, terms are dropped as before', () => {
+    const { p, d } = pb12(5);
+    assertEqual(p.fullModel, false);
+    assertTrue(p.notice.saturated.length > 0);
+    assertTrue(d().result.anova.error.df >= 1);
+  });
+
+  test('2^2 split-plot: no error reaches three effects, terms are dropped', () => {
+    const xs = [num('a', 'A', [-1, 1, -1, 1]), num('b', 'B', [-1, -1, 1, 1])];
+    const { src, refs } = sheet([...xs, num('w', 'W', [1, 2, 1, 2])], num('y', 'Y', [10, 14, 11, 21]));
+    const p = presetFromColumns(['M0', 'M1', 'I0_1'], src, { ...refs, colRefs: refs.colRefs.slice(0, 2), wholePlotRef: ref('w') });
+    assertEqual(p.fullModel, false);
+    assertDeepEqual(p.notice.saturated, ['A·B']);
+  });
+
+  test('2^3 split-plot: the full model stays', () => {
+    const { xs, y } = cube();
+    const { src, refs } = sheet([...xs, num('w', 'W', RUNS.map((r) => r[0]))], y);
+    const p = presetFromColumns(MAINS_2FI, src, { ...refs, colRefs: refs.colRefs.slice(0, 3), wholePlotRef: ref('w') });
+    assertDeepEqual([p.fullModel, p.polyDegree], [true, 3]);
   });
 
   test('fehlende Y-Zeilen: Rang und Freiheitsgrade über die gefilterten Zeilen', () => {

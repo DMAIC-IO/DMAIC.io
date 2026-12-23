@@ -181,7 +181,8 @@ suite('regression: Kommando importExperiment (Planer-Übergabe)', () => {
   test('die offene Vorgabe geht mit lesbaren Daten auf: Grad, Terme, Hinweis mit Basis, Vorgabe leer', () => {
     const m = make([], null);
     m.execute({ type: 'importExperiment', ...ARGS });
-    const f = pendingPresetFields(m, SRC);
+    const { fields: f, fullModel } = pendingPresetFields(m, SRC);
+    assertEqual(fullModel, false);
     assertEqual(f.polyDegree, 2);
     assertDeepEqual([...f.excludedTerms].sort(), ['X1²', 'X2²']);
     assertDeepEqual(f.pendingDesignTerms, []);
@@ -204,7 +205,7 @@ suite('regression: Kommando importExperiment (Planer-Übergabe)', () => {
     setFields(n, { regType: 'power' });
     assertEqual(pendingPresetFields(n, SRC), null);
     setFields(n, { regType: 'polynomial' });
-    assertEqual(pendingPresetFields(n, SRC).polyDegree, 2);
+    assertEqual(pendingPresetFields(n, SRC).fields.polyDegree, 2);
   });
 
   test('experimentImports trägt je Option die Angaben des Kommandos', () => {

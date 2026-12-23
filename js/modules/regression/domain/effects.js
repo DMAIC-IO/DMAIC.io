@@ -12,7 +12,7 @@
 import { compileModelSpec, olsRegression, blockTypeIIISS } from '../../../engines/regression-engine.js';
 import { lenth, MIN_EFFECTS } from '../../../engines/lenth-engine.js';
 import { tInv } from '../../../engines/math-utils.js';
-import { centeredColumns, missingLowerTerms } from './split-plot.js';
+import { centeredColumns, missingLowerTerms, splitPlotOf } from './split-plot.js';
 
 /** Share of the total sum of squares below which the error counts as zero. */
 const NO_NOISE = 1e-12;
@@ -151,3 +151,17 @@ export function effectsOf(r, alpha) {
  * @param {Effects|null} effects @returns {boolean}
  */
 export const hasLenthLimit = (effects) => Boolean(effects?.groups.some((g) => g.method === 'lenth' && g.limit !== null));
+
+/**
+ * Whether a saturated model can be judged by Lenth's method, before it is
+ * chosen: at least one of its errors gets a limit.
+ * @param {any} spec @param {any[]} generatedTerms terms of the degree
+ * @param {{ columns: Record<string, any[]>, y: number[] }} data used rows
+ * @param {Array<string|number|null>|null} wholePlots whole plot of each used row, `null` without split-plot
+ * @returns {boolean}
+ */
+export function lenthApplies(spec, generatedTerms, data, wholePlots) {
+  const splitPlot = wholePlots ? splitPlotOf(spec, generatedTerms, data, wholePlots) : undefined;
+  // The level does not matter: a limit exists for every one or for none.
+  return hasLenthLimit(effectsOf({ spec, generatedTerms, data, splitPlot, SSE: 0, dfRes: 0, MSE: null }, 0.05));
+}
