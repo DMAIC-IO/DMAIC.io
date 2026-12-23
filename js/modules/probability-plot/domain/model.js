@@ -2,10 +2,10 @@
  * D.Mike — Wahrscheinlichkeitsnetz: Model.
  *
  * Gespeichert werden die Datensätze (je Zeile eine Wertespalte und eine
- * optionale Gruppenspalte). Ansicht: Statistik-Schalter, Konfidenzniveau der
- * Tabelle, die Editor-Einstellungen des Diagramms und die Reihen-Einstellungen
- * alter Stände je Index. Die Kennzahlen liefert die Ableitung `stats` aus
- * Model und Arbeitsblatt.
+ * optionale Gruppenspalte). Inhalt sind auch die Editor-Einstellungen des
+ * Diagramms. Ansicht: Statistik-Schalter, Konfidenzniveau der Tabelle und die
+ * Reihen-Einstellungen alter Stände je Index. Die Kennzahlen liefert die
+ * Ableitung `stats` aus Model und Arbeitsblatt.
  */
 import { defineModel, command, list, object, text, number, boolean, columnRef, datasets } from '../../../core/model.js';
 import { CHART_COLORS } from '../../../core/chart/chart-colors.js';
@@ -83,12 +83,12 @@ export const State = defineModel({
       valueRef: columnRef({ types: ['numeric'], minCount: 2, required: true }),
       groupRef: columnRef({ group: true }),
     }, { multi: true, colors: CHART_COLORS }),
+    chart: probabilityPlotChart.edits(),
   },
   view: {
     exampleWorksheetId: text({ nullable: true }),
     showStats: boolean({ default: true }),
     confLevel: number({ exclusiveMin: 0, default: 95 }),
-    chart: probabilityPlotChart.edits(),
     // Einstellungen alter Stände je Index der Reihe, samt Name.
     legacySeries: list(object({
       name: text(opt), color: text(opt), lineColor: text(opt), markerSymbol: text(opt), markerStroke: text(opt),

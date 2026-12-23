@@ -101,8 +101,8 @@ suite('ishikawa Model — Vorgaben', () => {
     );
   });
 
-  test('Ansicht: Editor-Einstellungen des Pareto-Widgets', () => {
-    assertEqual(State.schema.view.paretoEdits, paretoChart.edits());
+  test('Editor-Einstellungen des Pareto-Widgets sind Inhalt', () => {
+    assertEqual(State.schema.fields.paretoEdits, paretoChart.edits());
   });
 });
 

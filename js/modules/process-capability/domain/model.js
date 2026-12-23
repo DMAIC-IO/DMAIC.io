@@ -1,11 +1,11 @@
 /**
  * D.Mike — Process Capability: Model.
  *
- * Gespeichert werden die Eingaben (Merkmal, Grenzen, Konfidenz, Untergruppen
- * und Schätzer), der Bezug auf Mess- und ID-Spalte und eingebettete
- * Beispieldaten. Ansicht: die Editor-Einstellungen des Histogramms. Das
- * Ergebnis und die davon abhängigen Mengen liefern die Ableitungen aus Model
- * und Arbeitsblatt.
+ * Gespeichert werden die Eingaben (Merkmal, Grenzen, Konfidenz, Untergruppen und
+ * Schätzer), der Bezug auf Mess- und ID-Spalte und eingebettete Beispieldaten.
+ * Inhalt sind auch die Editor-Einstellungen des Histogramms. Das Ergebnis und
+ * die davon abhängigen Mengen liefern die Ableitungen aus Model und
+ * Arbeitsblatt.
  */
 import { defineModel, command, object, text, number, boolean, oneOf, list, columnRef } from '../../../core/model.js';
 import { listColumns, columnOption, sourceColumns } from '../../../core/source-columns.js';
@@ -141,8 +141,6 @@ export const State = defineModel({
     subgroupColumnRef: columnRef(),
     embeddedValues: list(number(), { nullable: true }),
     embeddedLabel: text(),
-  },
-  view: {
     histogramChart: histogramChart.edits(),
   },
   invariants: {

@@ -1,13 +1,13 @@
 /**
  * D.Mike — Zeitgewichtete Regelkarten (EWMA, CUSUM): Model.
  *
- * Gespeichert werden der Kartentyp, die Messwertspalte, die σ-Schätzmethode,
- * die Länge der Phase I, Ziel- und σ-Vorgabe und die Parameter beider Typen
- * unter `params` (Regel M6: es wirken nur die des gewählten Typs, siehe
- * `activeParams`). Ansicht: die Editor-Einstellungen je Teilkarte (`charts`)
- * und das Beispielblatt. Ergebnis und Punkte liefern die Ableitungen aus Model
- * und Arbeitsblatt; die Engine läuft je Änderung einmal (Merker in
- * `analyze.js`).
+ * Gespeichert werden der Kartentyp, die Messwertspalte, die σ-Schätzmethode, die
+ * Länge der Phase I, Ziel- und σ-Vorgabe und die Parameter beider Typen unter
+ * `params` (Regel M6: es wirken nur die des gewählten Typs, siehe
+ * `activeParams`). Inhalt sind auch die Editor-Einstellungen je Teilkarte
+ * (`charts`). Ansicht: das Beispielblatt. Ergebnis und Punkte liefern die
+ * Ableitungen aus Model und Arbeitsblatt; die Engine läuft je Änderung einmal
+ * (Merker in `analyze.js`).
  */
 import { defineModel, text, number, oneOf, object, map, columnRef } from '../../../core/model.js';
 import { sourceColumns } from '../../../core/source-columns.js';
@@ -61,10 +61,10 @@ export const State = defineModel({
         hSigma: number({ exclusiveMin: 0, default: 4 }),
       }),
     }),
+    charts: map(text(), controlChart.edits()),
   },
   view: {
     exampleWorksheetId: text({ nullable: true }),
-    charts: map(text(), controlChart.edits()),
   },
   invariants: {
     chartKeys: {

@@ -63,6 +63,17 @@ test('renderApiRegistryModule emits a data-only module', async () => {
   assert.match(text, /"foo"/);
 });
 
+test('renderApiRegistryModule shares equal chart settings and keeps the data', async () => {
+  const chart = () => ({ type: '{ title?: string }', help: '', keysOf: 'chartSettings', keys: { title: { type: 'string', help: '' } } });
+  const other = { ...chart(), keys: { barGap: { type: 'number', help: '' } } };
+  const modules = { a: { fields: { chart: chart(), n: { type: 'number', help: '' } } }, b: { fields: { one: chart(), two: other } } };
+  const text = renderApiRegistryModule({ modules, coverage: { total: 2, available: 2 } });
+  const mod = await import(`data:text/javascript,${encodeURIComponent(text)}`);
+  assert.deepEqual(mod.API_REGISTRY, modules);
+  assert.equal(mod.API_REGISTRY.a.fields.chart.keys, mod.API_REGISTRY.b.fields.one.keys);
+  assert.equal(text.match(/"title": \{/g).length, 1);
+});
+
 test('renderApiRegistryModule is deterministic (sorted keys)', async () => {
   const data = {
     modules: { zeta: { available: false, actions: {}, fields: {} },

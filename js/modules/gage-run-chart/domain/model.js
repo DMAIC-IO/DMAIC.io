@@ -3,9 +3,9 @@
  *
  * Gespeichert werden die Teile-, Prüfer- und Messwertspalte, der Bezugswert
  * (`null` = Gesamtmittel), die Teile je Streifen, die zwei Schalter der
- * Darstellung und die Kopfzeile des Messmittels. Ansicht: die
- * Editor-Einstellungen je Streifen und das Beispielblatt. Ergebnis und Punkte
- * liefern die Ableitungen aus Model und Arbeitsblatt; die Engine läuft je
+ * Darstellung und die Kopfzeile des Messmittels. Inhalt sind auch die
+ * Editor-Einstellungen je Streifen. Ansicht: das Beispielblatt. Ergebnis und
+ * Punkte liefern die Ableitungen aus Model und Arbeitsblatt; die Engine läuft je
  * Datenänderung einmal (Merker in `analyze.js`).
  */
 import { defineModel, text, number, boolean, record, map, columnRef } from '../../../core/model.js';
@@ -53,10 +53,10 @@ export const State = defineModel({
     connectWithin: boolean({ default: true }),
     showOperatorMean: boolean({ default: true }),
     gageInfo: record(GAGE_INFO_KEYS, text()),
+    runStripEdits: map(number({ integer: true, min: 0 }), GageRunChart.edits()),
   },
   view: {
     exampleWorksheetId: text({ nullable: true }),
-    runStripEdits: map(number({ integer: true, min: 0 }), GageRunChart.edits()),
   },
   derived: {
     /**

@@ -1,10 +1,10 @@
 /**
  * D.Mike — Mosaikdiagramm: Model.
  *
- * Gespeichert wird eine Zeile der Datensätze mit zwei Kategorienspalten:
- * X teilt in Spalten, G teilt jede Spalte in Segmente. Ansicht: die
- * Editor-Einstellungen des Diagramms. Die Kreuztabelle liefert die
- * Ableitung `stats` aus Model und Arbeitsblatt.
+ * Gespeichert wird eine Zeile der Datensätze mit zwei Kategorienspalten: X teilt
+ * in Spalten, G teilt jede Spalte in Segmente. Inhalt sind auch die
+ * Editor-Einstellungen des Diagramms. Die Kreuztabelle liefert die Ableitung
+ * `stats` aus Model und Arbeitsblatt.
  */
 import { defineModel, text, columnRef, datasets } from '../../../core/model.js';
 import { sourceColumns } from '../../../core/source-columns.js';
@@ -37,10 +37,10 @@ export const State = defineModel({
       x: columnRef({ minCount: 1, required: true }),
       g: columnRef({ minCount: 1, required: true }),
     }),
+    chart: mosaicChart.edits(),
   },
   view: {
     exampleWorksheetId: text({ nullable: true }),
-    chart: mosaicChart.edits(),
   },
   derived: {
     /**

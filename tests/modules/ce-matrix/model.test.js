@@ -69,9 +69,9 @@ function repaired(j) {
 }
 
 suite('ce-matrix Model — Schema und Vorgaben', () => {
-  test('vier Felder, ein Ansichtsfeld, acht Kommandos, drei Invarianten, zwei Ableitungen', () => {
-    assertDeepEqual(Object.keys(State.schema.fields), ['inputs', 'outputs', 'scores', 'scale']);
-    assertDeepEqual(Object.keys(State.schema.view), ['paretoEdits']);
+  test('fünf Felder, kein Ansichtsfeld, acht Kommandos, drei Invarianten, zwei Ableitungen', () => {
+    assertDeepEqual(Object.keys(State.schema.fields), ['inputs', 'outputs', 'scores', 'scale', 'paretoEdits']);
+    assertDeepEqual(Object.keys(State.schema.view), []);
     assertDeepEqual(Object.keys(State.schema.commands), [
       'addInput', 'addOutput', 'removeInput', 'removeOutput', 'setScore', 'setWeight', 'setInputName', 'setOutputName',
     ]);
@@ -366,7 +366,7 @@ suite('ce-matrix Model — Lesefläche und API-Katalog', () => {
 
   test('read() ohne Parameter: Felder und die zwei Ableitungen, ohne weights', () => {
     const out = read(legacy());
-    assertDeepEqual(Object.keys(out), ['inputs', 'outputs', 'scores', 'scale', 'allowedScores', 'rowSums']);
+    assertDeepEqual(Object.keys(out), ['inputs', 'outputs', 'scores', 'scale', 'paretoEdits', 'allowedScores', 'rowSums']);
     assertEqual(json(out.outputs), json(LEGACY_STATE.outputs));
     assertEqual(json(out.scores), json(LEGACY_STATE.scores));
     assertDeepEqual(out.rowSums, [112, 93, 35]);
@@ -381,9 +381,9 @@ suite('ce-matrix Model — Lesefläche und API-Katalog', () => {
     assertDeepEqual(Object.keys(entry.actions.setInputName.keys), ['inputId', 'text']);
     assertDeepEqual(Object.keys(entry.actions.removeOutput.keys), ['outputId']);
   });
-  test('instance.set: die vier Felder; paretoEdits ist Ansichtsfeld; Ableitungen nur lesbar', () => {
-    assertDeepEqual(entry.settable, ['inputs', 'outputs', 'scores', 'scale']);
-    assertDeepEqual(entry.viewFields, ['paretoEdits']);
+  test('instance.set: die fünf Felder samt paretoEdits; Ableitungen nur lesbar', () => {
+    assertDeepEqual(entry.settable, ['inputs', 'outputs', 'scores', 'scale', 'paretoEdits']);
+    assertDeepEqual(entry.viewFields, []);
     assertDeepEqual(entry.invariants, ['inputIds', 'outputIds', 'knownCells']);
     assertEqual(entry.fields.rowSums.derived, true);
     assertEqual(entry.fields.allowedScores.derived, true);

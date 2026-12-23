@@ -2,16 +2,16 @@
  * D.Mike — MSA Typ 4: Model.
  *
  * Gespeichert werden die sieben Eingaben (`params`, die Toleranz verschachtelt)
- * und die Bezüge auf Referenz- und Messwertspalte; Ansicht: das
- * Beispiel-Arbeitsblatt und die Editor-Einstellungen der vier Diagramme. Das
- * Ergebnis rechnet die Ableitung `result` aus Model und Arbeitsblatt.
+ * und die Bezüge auf Referenz- und Messwertspalte; Inhalt sind auch die
+ * Editor-Einstellungen der vier Diagramme; Ansicht: das Beispiel-Arbeitsblatt.
+ * Das Ergebnis rechnet die Ableitung `result` aus Model und Arbeitsblatt.
  *
  * Gespeichert: `{ _schema, params: { name, unit, norm, pvMode, tolerance:
  * { LSL, USL }, sigmaP, alpha }, refColumn, measColumn, exampleWorksheetId,
  * linearityChart, pctBiasChart, perRefChart, residualChart }` — `params.*`,
  * `refColumn` und `measColumn` an den Pfaden der Altform.
  */
-import { defineModel, object, text, number, oneOf, columnRef } from '../../../core/model.js';
+import { defineModel, object, text, number, oneOf, columnRef, hasChartSettings } from '../../../core/model.js';
 import ScatterChart from '../../../widgets/scatter-chart/schema.js';
 import { from0 } from './migrations.js';
 import { readInputs, runEngine, toResult } from './analyze.js';
@@ -162,13 +162,13 @@ export class State extends defineModel({
     }, { keysOf: 'Params' }),
     refColumn: columnRef({ types: ['numeric'] }),
     measColumn: columnRef({ types: ['numeric'] }),
+    linearityChart: ScatterChart.edits({ label: 'charts.linearity' }),
+    pctBiasChart: ScatterChart.edits({ label: 'charts.percentBias' }),
+    perRefChart: ScatterChart.edits({ label: 'charts.perReference' }),
+    residualChart: ScatterChart.edits({ label: 'charts.residuals' }),
   },
   view: {
     exampleWorksheetId: text({ nullable: true }),
-    linearityChart: ScatterChart.edits(),
-    pctBiasChart: ScatterChart.edits(),
-    perRefChart: ScatterChart.edits(),
-    residualChart: ScatterChart.edits(),
   },
   invariants: {
     limitsOrder: {
@@ -207,10 +207,10 @@ export class State extends defineModel({
     activeColumnSlots() { return ['reference', 'measured']; },
   },
 }) {
-  /** @returns {boolean} wahr bei einer Spalte, einem Namen, einer Grenze oder σP (steuert die Rückfrage vor dem Überschreiben) */
+  /** @returns {boolean} wahr bei einer Spalte, einem Namen, einer Grenze, σP oder Diagramm-Einstellungen (steuert die Rückfrage vor dem Überschreiben) */
   hasContent() {
     const p = this.params;
     return Boolean(this.refColumn) || Boolean(this.measColumn) || Boolean(p.name)
-      || p.tolerance.LSL != null || p.tolerance.USL != null || p.sigmaP != null;
+      || p.tolerance.LSL != null || p.tolerance.USL != null || p.sigmaP != null || hasChartSettings(this);
   }
 }

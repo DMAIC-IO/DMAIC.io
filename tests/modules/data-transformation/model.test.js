@@ -190,10 +190,10 @@ suite('data-transformation Model — Lesefläche', () => {
     const m = new State();
     setFields(m, { columnRef: ref('c2') });
     const r = plain(read(m));
-    for (const k of ['currentTF', 'columnRef', 'params', 'effectiveTF', 'activeParams', 'activeColumnSlots', 'targetColumns']) {
+    for (const k of ['currentTF', 'columnRef', 'params', 'histOrigEdits', 'ppTransEdits', 'effectiveTF', 'activeParams', 'activeColumnSlots', 'targetColumns']) {
       assertTrue(Object.hasOwn(r, k), k);
     }
-    for (const k of ['exampleWorksheetId', 'histOrigEdits', 'ppTransEdits', 'transforms', 'pickableColumns', 'result', 'errorMsg']) {
+    for (const k of ['exampleWorksheetId', 'transforms', 'pickableColumns', 'result', 'errorMsg']) {
       assertTrue(!Object.hasOwn(r, k), k);
     }
     assertEqual(r.effectiveTF, 'yeojohnson');

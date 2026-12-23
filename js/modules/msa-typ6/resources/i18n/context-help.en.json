@@ -40,15 +40,6 @@
     "exampleWorksheetId": {
       "help": "The id of the example worksheet this module was filled from; empty when none was loaded."
     },
-    "primaryChart": {
-      "help": "The settings of the location chart (individual values or means) from the chart editor."
-    },
-    "secondaryChart": {
-      "help": "The settings of the spread chart (moving range or range) from the chart editor."
-    },
-    "driftChart": {
-      "help": "The settings of the drift chart from the chart editor (title, axes, series)."
-    },
     "driftConfig": {
       "help": "The drift chart as drawn: measurements over the time axis and the regression line, computed from the chosen columns."
     },

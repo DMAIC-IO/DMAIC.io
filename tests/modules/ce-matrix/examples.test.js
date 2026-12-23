@@ -80,9 +80,11 @@ suite('ce-matrix: Beispiel', () => {
     assertTrue(m.hasContent(), 'hasContent');
   });
 
-  test('read() gleicht dem der Altform (feste ids, Gewicht in der Spalte)', async () => {
+  test('read() gleicht dem der Altform (feste ids, Gewicht in der Spalte), dazu die leeren Diagramm-Einstellungen', async () => {
     const m = State.fromJSON(plain(await fetchJson(`${BASE}${FILE}`)));
-    assertEqual(JSON.stringify(plain(read(m))), JSON.stringify(LEGACY_READ));
+    const { paretoEdits, ...rest } = plain(read(m));
+    assertEqual(JSON.stringify(rest), JSON.stringify(LEGACY_READ));
+    assertDeepEqual(paretoEdits, {});
     assertEqual(Object.keys(LEGACY_READ.scores).length, 28);
   });
 });

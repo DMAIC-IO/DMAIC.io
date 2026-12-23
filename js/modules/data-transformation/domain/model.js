@@ -2,12 +2,12 @@
  * D.Mike — Datentransformation: Model.
  *
  * Gespeichert sind die gewählte Transformation, die Quellspalte und die
- * Parameter je Transformation (leer heißt geschätzt). Ansicht: das
- * Beispielblatt und die Editor-Einstellungen der vier Diagramme. Die
- * Rechnung selbst ist ein Lauf des Viewmodels; hier stehen die Ableitungen,
- * die der API-Client liest: wirksame Transformation (Rückfall Box-Cox →
- * Yeo-Johnson), wirkende Pfade und die Ziele für das Senden.
- * Ohne DOM, ohne i18n.
+ * Parameter je Transformation (leer heißt geschätzt). Inhalt sind auch die
+ * Editor-Einstellungen der vier Diagramme. Ansicht: das Beispielblatt. Die
+ * Rechnung selbst ist ein Lauf des Viewmodels; hier stehen die Ableitungen, die
+ * der API-Client liest: wirksame Transformation (Rückfall Box-Cox →
+ * Yeo-Johnson), wirkende Pfade und die Ziele für das Senden. Ohne DOM, ohne
+ * i18n.
  */
 import { defineModel, oneOf, columnRef, object, text } from '../../../core/model.js';
 import { columnValues, numericValues, refToKey } from '../../../core/source-columns.js';
@@ -80,18 +80,18 @@ export const State = defineModel({
     columnRef: columnRef({ types: ['numeric'], minCount: 3 }),
     /** die Parameter je Transformation mit Parametern */
     params: object(PARAMS_SHAPE),
+    /** Editor-Einstellungen des Histogramms vorher */
+    histOrigEdits: histogramChart.edits({ label: 'histOriginal' }),
+    /** Editor-Einstellungen des Histogramms nachher */
+    histTransEdits: histogramChart.edits({ label: 'histTransformed' }),
+    /** Editor-Einstellungen des Wahrscheinlichkeitsnetzes vorher */
+    ppOrigEdits: probabilityPlotChart.edits({ label: 'ppOriginal' }),
+    /** Editor-Einstellungen des Wahrscheinlichkeitsnetzes nachher */
+    ppTransEdits: probabilityPlotChart.edits({ label: 'ppTransformed' }),
   },
   view: {
     /** Arbeitsblatt, das ein Beispiel angelegt hat */
     exampleWorksheetId: text({ nullable: true }),
-    /** Editor-Einstellungen des Histogramms vorher */
-    histOrigEdits: histogramChart.edits(),
-    /** Editor-Einstellungen des Histogramms nachher */
-    histTransEdits: histogramChart.edits(),
-    /** Editor-Einstellungen des Wahrscheinlichkeitsnetzes vorher */
-    ppOrigEdits: probabilityPlotChart.edits(),
-    /** Editor-Einstellungen des Wahrscheinlichkeitsnetzes nachher */
-    ppTransEdits: probabilityPlotChart.edits(),
   },
   derived: {
     /**

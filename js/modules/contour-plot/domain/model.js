@@ -3,8 +3,8 @@
  *
  * Gespeichert werden das Regressionsmodell (Form, Koeffizienten oder eigene
  * Formel), Achsenbereiche und Beschriftungen und die drei Spalten der
- * Messpunkte. Fläche, Formelfehler und Messpunkte sind Ableitungen aus Model
- * und Arbeitsblatt. Ansicht: die Editor-Einstellungen des Diagramms.
+ * Messpunkte. Fläche, Formelfehler und Messpunkte sind Ableitungen aus Model und
+ * Arbeitsblatt. Inhalt sind auch die Editor-Einstellungen des Diagramms.
  */
 import { defineModel, list, number, text, oneOf, columnRef, datasets } from '../../../core/model.js';
 import contourChart from '../../../widgets/contour-chart/schema.js';
@@ -68,10 +68,10 @@ export class State extends defineModel({
       y: columnRef({ types: ['numeric'] }),
       z: columnRef({ types: ['numeric'] }),
     }, { multi: false }),
+    chartEdits: contourChart.edits(),
   },
   view: {
     exampleWorksheetId: text({ nullable: true }),
-    chartEdits: contourChart.edits(),
   },
   derived: {
     /**

@@ -4,14 +4,14 @@
  * Gespeichert werden die Einflussgrößen X, die Zielgröße Y, die optionale
  * Versuchszahl, die Erfolgsklasse, das Verfahren, Konfidenz und α als Anteil
  * (gekoppelt, nur über die Kommandos), die Klassifikationsschwelle und das
- * gespeicherte Modell (id, Name, Momentaufnahme mit Familie und Termen).
- * Ansicht: Reiter, Beispielblatt und die Editor-Einstellungen der Diagramme.
- * Ergebnis, Fehlergrund, automatische Wahl, Konfusionstafel, Terme der
- * Vorhersage und das Modell für andere Module liefern die Ableitungen aus
- * Model und Arbeitsblatt; die Engine läuft je Änderung einmal (Merker in
+ * gespeicherte Modell (id, Name, Momentaufnahme mit Familie und Termen). Inhalt
+ * sind auch die Editor-Einstellungen der Diagramme. Ansicht: Reiter und
+ * Beispielblatt. Ergebnis, Fehlergrund, automatische Wahl, Konfusionstafel,
+ * Terme der Vorhersage und das Modell für andere Module liefern die Ableitungen
+ * aus Model und Arbeitsblatt; die Engine läuft je Änderung einmal (Merker in
  * `analyze.js`).
  */
-import { defineModel, command, text, number, oneOf, list, object, columnRef } from '../../../core/model.js';
+import { defineModel, command, text, number, oneOf, list, object, columnRef, hasChartSettings } from '../../../core/model.js';
 import { roundTo } from '../../../core/number-format.js';
 import scatterChart from '../../../widgets/scatter-chart/schema.js';
 import {
@@ -236,14 +236,14 @@ export class State extends defineModel({
     savedModelId: text({ nullable: true, apiWrite: false }),
     savedModelName: text({ nullable: true, apiWrite: false }),
     modelRecord: object(MODEL_RECORD, { nullable: true, apiWrite: false, omitOnRead: true }),
+    residualsEdits: scatterChart.edits({ label: 'residualsVsFitted' }),
+    qqEdits: scatterChart.edits({ label: 'qqTitle' }),
+    cooksEdits: scatterChart.edits({ label: 'cooksTitle' }),
+    rocEdits: scatterChart.edits({ label: 'rocCurve' }),
   },
   view: {
     activeTab: oneOf(['model', 'diagnostics', 'roc', 'prediction'], { default: 'model' }),
     exampleWorksheetId: text({ nullable: true }),
-    residualsEdits: scatterChart.edits(),
-    qqEdits: scatterChart.edits(),
-    cooksEdits: scatterChart.edits(),
-    rocEdits: scatterChart.edits(),
   },
   commands: {
     setConfLevel: command({
@@ -388,10 +388,10 @@ export class State extends defineModel({
   },
 }) {
   /**
-   * Inhalt hat die Instanz mit einer Spalte oder einem gespeicherten Modell.
+   * Inhalt hat die Instanz mit einer Spalte, einem gespeicherten Modell oder Diagramm-Einstellungen.
    * @returns {boolean}
    */
   hasContent() {
-    return this.colRefs.length > 0 || this.yRef != null || this.trialsRef != null || this.modelRecord != null;
+    return this.colRefs.length > 0 || this.yRef != null || this.trialsRef != null || this.modelRecord != null || hasChartSettings(this);
   }
 }

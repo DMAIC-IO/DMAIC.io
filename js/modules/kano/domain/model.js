@@ -2,11 +2,11 @@
  * D.Mike — Kano: Model.
  *
  * Woher die Merkmale stammen (Instanz und Ebene eines VoC→CTx-Baums), die
- * Erfassungsoptionen, die Merkmale, die Befragten und je Befragter und
- * Merkmal die drei Antworten. Ansicht: die angezeigte Befragte und die
- * Editor-Einstellungen des Better/Worse-Diagramms. Die Auswertung ist die
- * Ableitung `evaluation`, ein Hinweis auf eine verschwundene Baum-Instanz die
- * Ableitung `sourceHint`. Ohne DOM, ohne Dienste; den Baum liest das
+ * Erfassungsoptionen, die Merkmale, die Befragten und je Befragter und Merkmal
+ * die drei Antworten. Inhalt sind auch die Editor-Einstellungen des
+ * Better/Worse-Diagramms. Ansicht: die angezeigte Befragte. Die Auswertung ist
+ * die Ableitung `evaluation`, ein Hinweis auf eine verschwundene Baum-Instanz
+ * die Ableitung `sourceHint`. Ohne DOM, ohne Dienste; den Baum liest das
  * Viewmodel, `syncItems` bekommt die Kandidaten.
  *
  * Gespeichert: `{ _schema, source, options, items, respondents, answers,
@@ -92,12 +92,12 @@ export class State extends defineModel({
       d: number({ nullable: true, integer: true, min: 1, max: 5 }),
       w: number({ nullable: true, integer: true, min: 1, max: 9 }),
     })), { apiWrite: false }),
+    /** die Editor-Einstellungen des Better/Worse-Diagramms */
+    scatterEdits: scatterChart.edits(),
   },
   view: {
     /** die Befragte, deren Antworten das Erfassungsraster zeigt */
     activeRespondentId: text({ nullable: true, apiWrite: false }),
-    /** die Editor-Einstellungen des Better/Worse-Diagramms */
-    scatterEdits: scatterChart.edits(),
   },
   invariants: {
     uniqueItemIds: {

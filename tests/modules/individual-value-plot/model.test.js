@@ -56,7 +56,7 @@ suite('individual-value-plot: Model — Schema und Vorgaben', () => {
     assertEqual(m.showStats, true);
     assertEqual(m.exampleWorksheetId, null);
     assertDeepEqual(JSON.parse(JSON.stringify(m.chart)), {});
-    assertEqual(State.schema.view.chart.kind, individualValuePlotChart.edits().kind);
+    assertEqual(State.schema.fields.chart.kind, individualValuePlotChart.edits().kind);
   });
 
   test('Vorgabe aus dem Kontext wird auf den Feldbereich geklemmt', () => {

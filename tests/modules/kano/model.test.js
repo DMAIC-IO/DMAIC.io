@@ -27,8 +27,8 @@ const STORED = {
   items: [item('i1', 'n1'), item('i2', 'n2'), item('i3')],
   respondents: [{ id: 'r1', name: 'Anna' }, { id: 'r2', name: 'Ben' }],
   answers: { r1: { i1: ans(1, 5, 9), i2: ans(3, 5, 4) }, r2: { i1: ans(1, 5, 7), i3: ans(1, 3, null) } },
-  activeRespondentId: 'r2',
   scatterEdits: {},
+  activeRespondentId: 'r2',
 };
 /** @returns {any} */
 const stored = () => State.fromJSON(plain(STORED));
@@ -39,7 +39,7 @@ suite('kano Model — Vorgaben und Stände', () => {
   test('neu: keine Quelle, Ebene need, Wichtigkeit an, leer', () => {
     assertEqual(json(new State().toJSON()), json({
       ...SCHEMA, source: { instanceId: null, level: 'need' }, options: { importance: true },
-      items: [], respondents: [], answers: {}, activeRespondentId: null, scatterEdits: {},
+      items: [], respondents: [], answers: {}, scatterEdits: {}, activeRespondentId: null,
     }));
   });
   test('gespeicherter Stand 1.0 lädt unverändert', () => {
@@ -225,10 +225,10 @@ suite('kano Model — Lesefläche und Katalog', () => {
   test('read() ohne Option: items nur als Umfang', () => {
     assertTrue(!Array.isArray(read(stored()).items));
   });
-  test('Katalog: read und die Model-Kommandos; settable nur options', () => {
+  test('Katalog: read und die Model-Kommandos; settable nur options und scatterEdits', () => {
     assertDeepEqual(Object.keys(entryOf.actions), ['read', 'setSourceTree', 'setSourceLevel', 'syncItems', 'setItems',
       'removeItem', 'addRespondent', 'renameRespondent', 'removeRespondent', 'setAnswer']);
-    assertDeepEqual(entryOf.settable, ['options']);
+    assertDeepEqual(entryOf.settable, ['options', 'scatterEdits']);
     assertDeepEqual(entryOf.invariants, ['uniqueItemIds', 'uniqueRespondentIds', 'knownActive']);
   });
 });

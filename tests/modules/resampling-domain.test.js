@@ -93,10 +93,12 @@ suite('resampling: Model', () => {
       assertEqual(m.result.mode, fields.mode);
     }
   });
-  test('Ansicht zählt nicht als Inhalt', () => {
+  test('das Beispielblatt zählt nicht als Inhalt, Diagramm-Einstellungen schon', () => {
     const m = new State();
-    m.bootChartEdits = { title: 'X' };
+    m.exampleWorksheetId = 'x';
     assertEqual(m.hasContent(), false);
+    m.bootChartEdits = { title: 'X' };
+    assertEqual(m.hasContent(), true);
   });
 });
 

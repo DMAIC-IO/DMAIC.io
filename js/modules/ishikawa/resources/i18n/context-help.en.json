@@ -160,9 +160,6 @@
     "costRateChart": {
       "help": "Cost in euros and effort in hours per day, spread evenly over all calendar days of the experiments, weekends included."
     },
-    "paretoEdits": {
-      "help": "The editor settings of the Pareto chart (axes, threshold, bars, line); they are saved with the module."
-    },
     "scores": {
       "help": "The score of each cause under its identifier: mean of the ratings given, from 0 to 9; null while nobody has rated."
     },

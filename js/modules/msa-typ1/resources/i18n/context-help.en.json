@@ -25,12 +25,6 @@
     "exampleWorksheetId": {
       "help": "The id of the example worksheet this module was filled from; empty if none was loaded."
     },
-    "runChartEdits": {
-      "help": "The settings of the run chart from the chart editor (title, axes, series)."
-    },
-    "histogramChart": {
-      "help": "The settings of the histogram from the chart editor (title, bins, normal curve)."
-    },
     "analysis": {
       "help": "The computed result, each figure described under keys; empty while the column or the values are missing. If the check rejects the inputs, only the reason is present."
     },

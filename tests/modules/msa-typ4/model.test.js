@@ -44,9 +44,8 @@ suite('MSA Typ 4 Model — Vorgaben und Literale', () => {
     assertEqual(a.pv.value, 12);
     assertEqual(a.interpretation.textKey.startsWith('modules.msa-typ4.interpAIAG_'), true);
   });
-  test('Ansichtsfelder: Beispiel-Arbeitsblatt und vier Diagramme', () => {
-    assertDeepEqual(Object.keys(State.schema.view),
-      ['exampleWorksheetId', 'linearityChart', 'pctBiasChart', 'perRefChart', 'residualChart']);
+  test('Ansichtsfeld ist nur das Beispiel-Arbeitsblatt', () => {
+    assertDeepEqual(Object.keys(State.schema.view), ['exampleWorksheetId']);
   });
 });
 

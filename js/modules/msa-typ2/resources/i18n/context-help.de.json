@@ -33,6 +33,9 @@
     },
     "analysis": {
       "help": "Das gerechnete Ergebnis, jede Kennzahl unter keys einzeln beschrieben; null, solange die Eingaben unvollständig oder ungültig sind."
+    },
+    "runStripEdits": {
+      "help": "Die Einstellungen aus dem Diagramm-Editor je Streifen des Messverlaufsdiagramms, unter der Nummer des Streifens ab 0. Jeder Streifen zeigt zehn Teile in der Reihenfolge von partLabels im Ergebnis: Streifen 0 die ersten zehn, Streifen 1 die nächsten. Ein Streifen ohne Änderung hat keinen Eintrag; die Einstellungen hängen an der Nummer, nicht an den Teilen."
     }
   },
   "types": {

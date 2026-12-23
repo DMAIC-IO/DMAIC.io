@@ -33,6 +33,9 @@
     },
     "analysis": {
       "help": "The computed result, each figure described individually under keys; null while the inputs are incomplete or invalid."
+    },
+    "runStripEdits": {
+      "help": "The settings from the chart editor per strip of the gage run chart, under the strip's number counted from 0. Each strip shows ten parts in the order of partLabels in the result: strip 0 the first ten, strip 1 the next. A strip without changes has no entry; the settings belong to the number, not to the parts."
     }
   },
   "types": {

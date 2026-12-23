@@ -8,6 +8,7 @@
 import { suite, test, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { State } from '../../../js/modules/data-transformation/domain/model.js';
 import { TRANSFORMS, PARAMS_SHAPE } from '../../../js/modules/data-transformation/domain/transforms.js';
+import { fieldsWithOwnHelp } from '../../helpers/chart-settings.js';
 
 const MOD = '../../../js/modules/data-transformation/';
 const LANGS = ['de', 'en'];
@@ -49,7 +50,7 @@ suite('data-transformation Texte in ui.<lang>.json', () => {
 
 suite('data-transformation Kontexthilfe in context-help.<lang>.json', () => {
   test('jedes Feld, jedes Ansichtsfeld und jede Ableitung hat einen Hilfetext', async () => {
-    const names = [...Object.keys(State.schema.fields), ...Object.keys(State.schema.view), ...Object.keys(State.schema.derived)];
+    const names = [...fieldsWithOwnHelp(State), ...Object.keys(State.schema.view), ...Object.keys(State.schema.derived)];
     for (const lang of LANGS) {
       const { fields } = await contextHelp(lang);
       for (const n of names) assertTrue(nonEmpty(fields[n]?.help), `${lang} fields.${n}`);

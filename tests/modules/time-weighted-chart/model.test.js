@@ -71,13 +71,13 @@ suite('time-weighted-chart: Model — Schema und Vorgaben', () => {
     for (const s of [e.L, c.kSigma, c.hSigma]) assertEqual(s.exclusiveMin, 0);
   });
 
-  test('Ansicht: Beispielblatt und Editor-Einstellungen je Teilkarte', () => {
-    assertDeepEqual(Object.keys(State.schema.view).sort(), ['charts', 'exampleWorksheetId']);
-    const charts = State.schema.view.charts;
+  test('Editor-Einstellungen je Teilkarte sind Inhalt, das Beispielblatt Ansicht', () => {
+    assertDeepEqual(Object.keys(State.schema.view), ['exampleWorksheetId']);
+    const charts = State.schema.fields.charts;
     assertEqual(charts.kind, 'map');
     assertEqual(charts.value.kind, controlChart.edits().kind);
     assertDeepEqual(Object.keys(State.schema.fields),
-      ['chartTypeId', 'columnRef', 'sigmaMethod', 'baselineCount', 'targetOverride', 'sigmaOverride', 'params']);
+      ['chartTypeId', 'columnRef', 'sigmaMethod', 'baselineCount', 'targetOverride', 'sigmaOverride', 'params', 'charts']);
     assertDeepEqual([...CHART_KEYS], ['ewma', 'cusum_plus', 'cusum_minus']);
   });
 
@@ -108,8 +108,9 @@ suite('time-weighted-chart: Model — Schema und Vorgaben', () => {
     }
     const v = new State();
     v.exampleWorksheetId = 'x';
-    v.charts = { ewma: { title: 'T' } };
     assertEqual(v.hasContent(), false);
+    v.charts = { ewma: { title: 'T' } };
+    assertEqual(v.hasContent(), true, 'Diagramm-Einstellungen');
   });
 });
 
@@ -213,10 +214,10 @@ suite('time-weighted-chart: Model — Invariante chartKeys', () => {
     assertDeepEqual(Object.keys(m.charts), ['ewma', 'cusum_plus', 'cusum_minus']);
   });
 
-  test('Reparatur beim Laden verwirft fremde Schlüssel, auch streng (nur Ansichtsfeld)', () => {
+  test('Reparatur beim Laden verwirft fremde Schlüssel; streng wird abgelehnt', () => {
     const json = { _schema: { version: '1.0' }, charts: { ewma: { title: 'a' }, cusum: { title: 'b' }, 'cusum#2': {} } };
     assertDeepEqual(plain(State.fromJSON(json, { repair: true }).charts), { ewma: { title: 'a' } });
-    assertDeepEqual(plain(State.fromJSON(json).charts), { ewma: { title: 'a' } });
+    assertThrows(() => State.fromJSON(json), /chartKeys/);
   });
 });
 

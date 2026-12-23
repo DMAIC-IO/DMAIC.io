@@ -55,18 +55,6 @@
     "exampleWorksheetId": {
       "help": "Das Arbeitsblatt, das ein geladenes Beispiel angelegt hat; ein neues Beispiel räumt es ab."
     },
-    "histOrigEdits": {
-      "help": "Die Einstellungen des Histogramms der Originalwerte aus dem Diagramm-Editor."
-    },
-    "histTransEdits": {
-      "help": "Die Einstellungen des Histogramms der transformierten Werte aus dem Diagramm-Editor."
-    },
-    "ppOrigEdits": {
-      "help": "Die Einstellungen des Normalverteilungsplots der Originalwerte aus dem Diagramm-Editor."
-    },
-    "ppTransEdits": {
-      "help": "Die Einstellungen des Normalverteilungsplots der transformierten Werte aus dem Diagramm-Editor."
-    },
     "effectiveTF": {
       "help": "Die Transformation, mit der gerechnet wird: die gewählte, außer Box-Cox auf einer Spalte mit mindestens 3 Werten, von denen einer ≤ 0 ist — dann Yeo-Johnson."
     },

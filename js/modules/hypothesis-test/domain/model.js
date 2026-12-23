@@ -51,14 +51,14 @@ export const State = defineModel({
     equivDelta: number({ nullable: true, exclusiveMin: 0 }),
     equivLower: number({ nullable: true }),
     equivUpper: number({ nullable: true }),
+    residFittedChart: scatterChart.edits({ label: 'residualsVsFitted' }),
+    residProbChart: probabilityPlotChart.edits({ label: 'residualsNormalPlot' }),
+    residHistChart: histogramChart.edits({ label: 'residualsHistogram' }),
+    residOrderChart: scatterChart.edits({ label: 'residualsVsOrder' }),
+    equivChart: intervalStackChart.edits({ label: 'equivChartTitle' }),
   },
   view: {
     exampleWorksheetId: text({ nullable: true }),
-    residFittedChart: scatterChart.edits(),
-    residProbChart: probabilityPlotChart.edits(),
-    residHistChart: histogramChart.edits(),
-    residOrderChart: scatterChart.edits(),
-    equivChart: intervalStackChart.edits(),
   },
   derived: {
     /**

@@ -1,8 +1,8 @@
 /**
  * D.Mike — Verlaufsdiagramm: Model.
  *
- * Gespeichert werden die Messwertspalte und das Signifikanzniveau α.
- * Ansicht: die Editor-Einstellungen des Diagramms und das Beispielblatt.
+ * Gespeichert werden die Messwertspalte und das Signifikanzniveau α. Inhalt sind
+ * auch die Editor-Einstellungen des Diagramms. Ansicht: das Beispielblatt.
  * Ergebnis und Punkte liefern die Ableitungen aus Model und Arbeitsblatt; die
  * Engine läuft je Datenänderung einmal (Merker in `analyze.js`).
  */
@@ -21,10 +21,10 @@ export const State = defineModel({
   fields: {
     columnRef: columnRef({ types: ['numeric'], minCount: 2 }),
     alpha: number({ exclusiveMin: 0, exclusiveMax: 1, default: 0.05 }),
+    chart: runChart.edits(),
   },
   view: {
     exampleWorksheetId: text({ nullable: true }),
-    chart: runChart.edits(),
   },
   derived: {
     /**

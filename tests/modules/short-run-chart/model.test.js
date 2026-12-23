@@ -54,11 +54,11 @@ suite('short-run-chart: Model — Schema und Vorgaben', () => {
     assertEqual(c.nullable, true);
   });
 
-  test('Felder und Ansicht: Beispielblatt und Editor-Einstellungen je Teilkarte', () => {
-    assertDeepEqual(Object.keys(State.schema.fields), ['valuesRef', 'groupsRef']);
-    assertDeepEqual(Object.keys(State.schema.view).sort(), ['charts', 'exampleWorksheetId']);
-    assertEqual(State.schema.view.charts.kind, 'map');
-    assertEqual(State.schema.view.charts.value.kind, controlChart.edits().kind);
+  test('Felder samt Editor-Einstellungen je Teilkarte; Ansicht: Beispielblatt', () => {
+    assertDeepEqual(Object.keys(State.schema.fields), ['valuesRef', 'groupsRef', 'charts']);
+    assertDeepEqual(Object.keys(State.schema.view), ['exampleWorksheetId']);
+    assertEqual(State.schema.fields.charts.kind, 'map');
+    assertEqual(State.schema.fields.charts.value.kind, controlChart.edits().kind);
     assertEqual(State.schema.view.exampleWorksheetId.nullable, true);
   });
 
@@ -90,8 +90,9 @@ suite('short-run-chart: Model — Schema und Vorgaben', () => {
     }
     const v = new State();
     v.exampleWorksheetId = 'x';
-    v.charts = { z: { title: 'T' }, mr: { showTitle: true } };
     assertEqual(v.hasContent(), false);
+    v.charts = { z: { title: 'T' }, mr: { showTitle: true } };
+    assertEqual(v.hasContent(), true, 'Diagramm-Einstellungen');
   });
 });
 
@@ -135,10 +136,10 @@ suite('short-run-chart: Model — Invariante chartKeys', () => {
     }
   });
 
-  test('Reparatur beim Laden verwirft fremde Schlüssel, auch streng (nur Ansichtsfeld)', () => {
+  test('Reparatur beim Laden verwirft fremde Schlüssel; streng wird abgelehnt', () => {
     const json = { _schema: { version: '1.0' }, charts: { z: { title: 'a' }, mr: { showTitle: true }, 'z#2': { title: 'b' }, foo: {} } };
     assertDeepEqual(plain(State.fromJSON(json, { repair: true }).charts), { z: { title: 'a' }, mr: { showTitle: true } });
-    assertDeepEqual(plain(State.fromJSON(json).charts), { z: { title: 'a' }, mr: { showTitle: true } });
+    assertThrows(() => State.fromJSON(json), /chartKeys/);
   });
 });
 

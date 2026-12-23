@@ -1,10 +1,10 @@
 /**
  * D.Mike — Pareto-Diagramm: Model.
  *
- * Gespeichert wird eine Zeile der Datensätze: die Kategorienspalte X
- * (Pflicht), optional eine Wertespalte Y und eine Gruppenspalte G, dazu die
- * Aggregation der Werte je Kategorie. Ohne Y zählt jeder Balken die Zeilen,
- * mit G wird jeder Balken nach Gruppen gestapelt (außer beim Mittelwert). Ansicht: die
+ * Gespeichert wird eine Zeile der Datensätze: die Kategorienspalte X (Pflicht),
+ * optional eine Wertespalte Y und eine Gruppenspalte G, dazu die Aggregation der
+ * Werte je Kategorie. Ohne Y zählt jeder Balken die Zeilen, mit G wird jeder
+ * Balken nach Gruppen gestapelt (außer beim Mittelwert). Inhalt sind auch die
  * Editor-Einstellungen des Diagramms. Die geordnete Tabelle liefert die
  * Ableitung `stats` aus Model und Arbeitsblatt.
  */
@@ -39,10 +39,10 @@ export const State = defineModel({
       g: columnRef({ group: true }),
     }),
     aggregation: oneOf(['sum', 'mean'], { default: 'sum' }),
+    chart: paretoChart.edits(),
   },
   view: {
     exampleWorksheetId: text({ nullable: true }),
-    chart: paretoChart.edits(),
   },
   derived: {
     /**

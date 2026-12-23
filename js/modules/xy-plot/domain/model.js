@@ -2,11 +2,10 @@
  * D.Mike — XY-Plot: Model.
  *
  * Gespeichert werden die Datensätze (je Zeile X, Y, Gruppe, Größe und die
- * Fehlerbalken der Reihe, `domain/error-bars.js`). Ansicht:
- * Linien- und Markerschalter, Statistik und Konfidenzniveau, die
- * Editor-Einstellungen des Diagramms und die Reihen-Einstellungen alter
- * Stände. Die Kennzahlen liefert die Ableitung `stats` aus Model und
- * Arbeitsblatt.
+ * Fehlerbalken der Reihe, `domain/error-bars.js`). Inhalt sind auch die
+ * Editor-Einstellungen des Diagramms. Ansicht: Linien- und Markerschalter,
+ * Statistik und Konfidenzniveau und die Reihen-Einstellungen alter Stände. Die
+ * Kennzahlen liefert die Ableitung `stats` aus Model und Arbeitsblatt.
  */
 import { defineModel, command, list, object, text, number, boolean, columnRef, datasets, index } from '../../../core/model.js';
 import { CHART_COLORS } from '../../../core/chart/chart-colors.js';
@@ -66,6 +65,7 @@ export const State = defineModel({
       group: columnRef({ group: true }),
       size: columnRef({ types: NUMBER_TYPES, minCount: 1 }),
     }, { multi: true, colors: CHART_COLORS, extension: object({ errorBars: object(ERROR_BARS_SHAPE, { variantKey: 'mode' }) }) }),
+    chart: scatterChart.edits(),
   },
   view: {
     showLines: boolean({ default: false }),
@@ -79,7 +79,6 @@ export const State = defineModel({
       markerSize: number({ optional: true, min: 0 }), stroke: text(opt), strokeWidth: number({ optional: true, min: 0 }),
       connectLine: object({ show: boolean(), dash: text(opt), width: number(opt), color: text(opt) }, opt),
     }), { default: [] }),
-    chart: scatterChart.edits(),
   },
   derived: {
     /**

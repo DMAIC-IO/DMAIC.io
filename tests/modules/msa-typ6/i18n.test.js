@@ -5,6 +5,7 @@
  */
 import { suite, test, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { State } from '../../../js/modules/msa-typ6/domain/model.js';
+import { fieldsWithOwnHelp } from '../../helpers/chart-settings.js';
 
 const MOD = '../../../js/modules/msa-typ6/';
 const LANGS = ['de', 'en'];
@@ -47,7 +48,7 @@ suite('msa-typ6 Kontexthilfe in context-help.<lang>.json', () => {
   test('jedes Feld, Ansichtsfeld, jede Ableitung und das computed driftConfig hat einen Hilfetext', async () => {
     const s = State.schema;
     // `driftConfig` ist das `computed` des Viewmodels; das Gate verlangt `fields.<computed>.help`.
-    const names = [...Object.keys(s.fields), ...Object.keys(s.view), ...Object.keys(s.derived), 'driftConfig'];
+    const names = [...fieldsWithOwnHelp(State), ...Object.keys(s.view), ...Object.keys(s.derived), 'driftConfig'];
     for (const lang of LANGS) {
       const { fields } = await contextHelp(lang);
       assertDeepEqual(Object.keys(fields).sort(), [...names].sort(), lang);

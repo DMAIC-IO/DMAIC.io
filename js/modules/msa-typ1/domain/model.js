@@ -2,16 +2,16 @@
  * D.Mike — MSA Typ 1: Model.
  *
  * Gespeichert werden die sieben Eingaben (`params`), der Bezug auf die
- * Messwertspalte und das Beispiel-Arbeitsblatt; Ansicht: die
- * Editor-Einstellungen von Verlaufsdiagramm und Histogramm. Das Ergebnis
- * rechnet die Ableitung `analysis` aus Model und Arbeitsblatt, `columnStats`
- * liefert µ und σ der Spalte für andere Module.
+ * Messwertspalte und das Beispiel-Arbeitsblatt, dazu die Editor-Einstellungen
+ * von Verlaufsdiagramm und Histogramm. Das Ergebnis rechnet die Ableitung
+ * `analysis` aus Model und Arbeitsblatt, `columnStats` liefert µ und σ der
+ * Spalte für andere Module.
  *
  * Gespeichert: `{ _schema, params: { name, unit, ref, lsl, usl, k1, k2 },
  * columnRef, exampleWorksheetId, runChartEdits, histogramChart }` —
  * `params.name` und `columnRef` an den Pfaden der Altform.
  */
-import { defineModel, object, text, number, oneOf, columnRef } from '../../../core/model.js';
+import { defineModel, object, text, number, oneOf, columnRef, hasChartSettings } from '../../../core/model.js';
 import ScatterChart from '../../../widgets/scatter-chart/schema.js';
 import HistogramChart from '../../../widgets/histogram-chart/schema.js';
 import { from0 } from './migrations.js';
@@ -129,10 +129,8 @@ export class State extends defineModel({
     }, { keysOf: 'Params' }),
     columnRef: columnRef({ types: ['numeric'] }),
     exampleWorksheetId: text({ nullable: true }),
-  },
-  view: {
-    runChartEdits: ScatterChart.edits(),
-    histogramChart: HistogramChart.edits(),
+    runChartEdits: ScatterChart.edits({ label: 'runChartTitle' }),
+    histogramChart: HistogramChart.edits({ label: 'histTitle' }),
   },
   invariants: {
     limitsOrder: {
@@ -169,9 +167,9 @@ export class State extends defineModel({
     activeColumnSlots() { return ['value']; },
   },
 }) {
-  /** @returns {boolean} wahr bei Spalte, Name, Referenzwert oder einer Grenze (steuert die Rückfrage vor dem Überschreiben) */
+  /** @returns {boolean} wahr bei Spalte, Name, Referenzwert, einer Grenze oder Diagramm-Einstellungen (steuert die Rückfrage vor dem Überschreiben) */
   hasContent() {
     const p = this.params;
-    return Boolean(this.columnRef) || Boolean(p.name) || p.ref != null || p.lsl != null || p.usl != null;
+    return Boolean(this.columnRef) || Boolean(p.name) || p.ref != null || p.lsl != null || p.usl != null || hasChartSettings(this);
   }
 }

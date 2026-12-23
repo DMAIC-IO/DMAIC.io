@@ -224,7 +224,7 @@ suite('random-generator Model — Lesefläche', () => {
     setFields(m, { currentDist: 'uniform' });
     const out = read(m);
     assertDeepEqual(Object.keys(out), [
-      'currentDist', 'params', 'count', 'seed', 'attributes', 'attrCount', 'attrSeed',
+      'currentDist', 'params', 'count', 'seed', 'attributes', 'attrCount', 'attrSeed', 'histogramEdits', 'paretoEdits',
       'generated', 'activeParams', 'targetColumns',
     ]);
     assertEqual(out.generated.n, 1000);

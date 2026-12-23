@@ -61,9 +61,6 @@
         }
       }
     },
-    "contourEdits": {
-      "help": "Die Einstellungen des Diagrammeditors für die Wirkungsfläche (Farbschema, Höhenlinien, Beschriftungen)."
-    },
     "models": {
       "help": "Die gespeicherten Modelle der Regressions- und GLM-Instanzen des Projekts in Projektreihenfolge, je mit Kennung, Name, Besitzerinstanz, bereinigtem R², p-Wert des Anpassungsmangels, Faktoren und der Spanne der Trainingswerte. Leer, solange keine Instanz ein Modell gespeichert hat; dann zeigt das Modul einen Hinweis."
     },

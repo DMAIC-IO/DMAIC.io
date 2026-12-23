@@ -42,10 +42,10 @@ suite('run-chart: Model — Schema und Vorgaben', () => {
     assertEqual(Object.hasOwn(State.schema.view, 'alpha'), false, 'kein Ansichtsfeld');
   });
 
-  test('Ansicht: Beispielblatt und Editor-Einstellungen des Diagramms', () => {
-    assertDeepEqual(Object.keys(State.schema.view).sort(), ['chart', 'exampleWorksheetId']);
-    assertEqual(State.schema.view.chart.kind, runChart.edits().kind);
-    assertDeepEqual(Object.keys(State.schema.fields).sort(), ['alpha', 'columnRef']);
+  test('Editor-Einstellungen des Diagramms sind Inhalt, das Beispielblatt Ansicht', () => {
+    assertDeepEqual(Object.keys(State.schema.view), ['exampleWorksheetId']);
+    assertEqual(State.schema.fields.chart.kind, runChart.edits().kind);
+    assertDeepEqual(Object.keys(State.schema.fields).sort(), ['alpha', 'chart', 'columnRef']);
   });
 
   test('Vorgaben und kein Inhalt', () => {

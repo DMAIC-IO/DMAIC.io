@@ -107,8 +107,6 @@ export const State = defineModel({
     scores: map(text(), number()),
     /** die aktive Bewertungsskala */
     scale: oneOf(['0-10', '0-1-3-9', '0-3-7-10'], { default: '0-10' }),
-  },
-  view: {
     paretoEdits: paretoChart.edits(),
   },
   invariants: {

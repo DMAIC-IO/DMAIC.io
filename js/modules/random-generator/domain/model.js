@@ -8,7 +8,7 @@
  * Ohne DOM, ohne i18n.
  */
 import {
-  defineModel, command, list, object, number, text, oneOf, idOf, unchecked, checkValue, fieldSpec,
+  defineModel, command, list, object, number, text, oneOf, idOf, unchecked, checkValue, fieldSpec, hasChartSettings,
 } from '../../../core/model.js';
 import { finiteOrNull } from '../../../core/api/api-results.js';
 import { uid } from '../../../core/uid.js';
@@ -102,12 +102,10 @@ export class State extends defineModel({
     attrCount: number({ integer: true, min: 1, max: 100000, default: 50 }),
     /** Startwert bei der attributiven Verteilung; leer heißt 42 */
     attrSeed: number({ integer: true, nullable: true, default: 42 }),
-  },
-  view: {
     /** Editor-Einstellungen des Histogramms (stetig/diskret) */
-    histogramEdits: histogramChart.edits(),
+    histogramEdits: histogramChart.edits({ label: 'histogram' }),
     /** Editor-Einstellungen des Pareto-Diagramms (attributiv) */
-    paretoEdits: paretoChart.edits(),
+    paretoEdits: paretoChart.edits({ label: 'paretoTitle' }),
   },
   invariants: {
     uniformOrder: {
@@ -208,10 +206,10 @@ export class State extends defineModel({
   },
 }) {
   /**
-   * Inhalt hat der Generator, sobald eine Verteilung gewählt ist.
+   * Inhalt hat der Generator, sobald eine Verteilung gewählt oder ein Diagramm eingestellt ist.
    * @returns {boolean}
    */
   hasContent() {
-    return this.currentDist != null;
+    return this.currentDist != null || hasChartSettings(this);
   }
 }

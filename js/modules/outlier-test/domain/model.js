@@ -1,11 +1,11 @@
 /**
  * D.Mike — Ausreißertest: Model.
  *
- * Gespeichert werden die Messwertspalte, die acht Parameter der Verfahren,
- * die aktiven Verfahren und das hervorgehobene Verfahren des Diagramms
- * (`chartMethod`, beim Lesen geheilt über `effectiveChartMethod`). Ansicht:
- * die Editor-Einstellungen des Diagramms und das Beispielblatt. Das Ergebnis
- * liefert die Ableitung `result` aus Model und Arbeitsblatt.
+ * Gespeichert werden die Messwertspalte, die acht Parameter der Verfahren, die
+ * aktiven Verfahren und das hervorgehobene Verfahren des Diagramms
+ * (`chartMethod`, beim Lesen geheilt über `effectiveChartMethod`). Inhalt sind
+ * auch die Editor-Einstellungen des Diagramms. Ansicht: das Beispielblatt. Das
+ * Ergebnis liefert die Ableitung `result` aus Model und Arbeitsblatt.
  */
 import { defineModel, command, list, text, number, boolean, oneOf, columnRef } from '../../../core/model.js';
 import { roundTo } from '../../../core/number-format.js';
@@ -37,10 +37,10 @@ export const State = defineModel({
       default: ['grubbs', 'dixon-q', 'generalized-esd', 'tukey-iqr', 'hampel', 'z-score', 'modified-z'],
     }),
     chartMethod: oneOf(['all', 'grubbs', 'dixon-q', 'generalized-esd', 'tukey-iqr', 'hampel', 'z-score', 'modified-z']),
+    chart: individualValuePlotChart.edits(),
   },
   view: {
     exampleWorksheetId: text({ nullable: true }),
-    chart: individualValuePlotChart.edits(),
   },
   invariants: {
     enabledNotEmpty: {

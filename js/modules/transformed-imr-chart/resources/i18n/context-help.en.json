@@ -10,12 +10,6 @@
     "lambdaManual": {
       "help": "The λ of the Box-Cox transformation y = (x^λ − 1)/λ in 'manual' mode, label λ; for |λ| < 10⁻⁸ the log transformation y = ln x applies. Any finite number, default 0. It only takes effect in 'manual' mode; in 'auto' mode the stored value stays as it is and recomputes nothing, the field is disabled and shows the estimated λ (asyncTasks.analysis.value.result.lambda). When switching to 'manual', the mode-switch command adopts the estimated λ as the starting value."
     },
-    "chart": {
-      "help": "The settings from the chart editor of the control chart (title, axis titles, font sizes, background, reference lines, point color, symbol, size and outline of the series); empty as long as nothing was changed."
-    },
-    "mrChart": {
-      "help": "The settings from the chart editor of the MR chart, as with chart; empty as long as nothing was changed."
-    },
     "exampleWorksheetId": {
       "help": "The id of the example worksheet this module was loaded from; empty if it does not come from an example."
     },

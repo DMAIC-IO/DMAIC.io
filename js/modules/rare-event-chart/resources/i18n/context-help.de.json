@@ -7,9 +7,6 @@
     "columnRef": {
       "help": "Die Spalte mit den Abständen zwischen den Ereignissen in zeitlicher Reihenfolge, Beschriftung Werte-Spalte: bei der g-Karte Anzahlen (Zählwerte ab 0), bei der t-Karte Zeiten (Werte größer als 0). Verwertet werden nur Zahlen; leere Zellen und Text, auch Text wie „2,5“, werden übersprungen. Gerechnet wird ab 2 verwertbaren Werten, bei der t-Karte ab 2 Werten größer als 0; Werte bis 0 bleiben dort als Lücke stehen. Mit weniger Werten oder bei einer gelöschten Spalte bleibt die Ausgabe leer. Leer, solange keine gewählt ist; ohne Spalte gibt es keine Karte, ein leerer Wert hebt die Wahl auf. Eine Änderung der Spalte oder ihrer Werte rechnet neu."
     },
-    "chart": {
-      "help": "Die Einstellungen aus dem Diagramm-Editor: Titel, Achsentitel, Schriftgrößen, Hintergrund, Bezugslinien, Punktfarbe, -symbol, -größe und -rand der Reihe. Ohne Änderung leer; andere Schlüssel werden abgelehnt."
-    },
     "exampleWorksheetId": {
       "help": "Die id des Beispielblatts, aus dem dieses Modul geladen wurde; leer, wenn es nicht aus einem Beispiel stammt."
     },

@@ -12,7 +12,7 @@
  * abgelehnt.
  */
 import {
-  defineModel, number, text, oneOf, map, columnRef,
+  defineModel, number, text, oneOf, map, columnRef, hasChartSettings,
 } from '../../../core/model.js';
 import BarChart from '../../../widgets/bar-chart/schema.js';
 import ScatterChart from '../../../widgets/scatter-chart/schema.js';
@@ -149,15 +149,13 @@ export class State extends defineModel({
     verdictBasis: oneOf(VERDICT_BASES, { default: 'auto' }),
     sigmaHist: number({ nullable: true, exclusiveMin: 0 }),
     exampleWorksheetId: text({ nullable: true }),
-  },
-  view: {
-    componentsEdits: BarChart.edits(),
-    byPartEdits: ScatterChart.edits(),
-    byOperatorEdits: BoxplotChart.edits(),
-    interactionEdits: ScatterChart.edits(),
-    xbarEdits: ScatterChart.edits(),
-    rEdits: ScatterChart.edits(),
-    runStripEdits: map(number({ integer: true, min: 0 }), GageRunChart.edits()),
+    componentsEdits: BarChart.edits({ label: 'chartComponentsTitle' }),
+    byPartEdits: ScatterChart.edits({ label: 'chartByPartTitle' }),
+    byOperatorEdits: BoxplotChart.edits({ label: 'chartByOperatorTitle' }),
+    interactionEdits: ScatterChart.edits({ label: 'chartInteractionTitle' }),
+    xbarEdits: ScatterChart.edits({ label: 'chartXbarTitle' }),
+    rEdits: ScatterChart.edits({ label: 'chartRTitle' }),
+    runStripEdits: map(number({ integer: true, min: 0 }), GageRunChart.edits({ label: 'chartGageRunTitle' })),
   },
   migrations: { '0→1.0': from0 },
   derived: {
@@ -178,9 +176,9 @@ export class State extends defineModel({
     },
   },
 }) {
-  /** @returns {boolean} wahr bei einer Spalte oder einer gesetzten Grenze (steuert die Rückfrage vor dem Überschreiben) */
+  /** @returns {boolean} wahr bei einer Spalte, einer gesetzten Grenze oder Diagramm-Einstellungen (steuert die Rückfrage vor dem Überschreiben) */
   hasContent() {
     return Boolean(this.part) || Boolean(this.operator) || Boolean(this.measurement)
-      || this.lsl != null || this.usl != null;
+      || this.lsl != null || this.usl != null || hasChartSettings(this);
   }
 }

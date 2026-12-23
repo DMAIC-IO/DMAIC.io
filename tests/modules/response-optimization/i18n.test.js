@@ -6,6 +6,7 @@
  */
 import { suite, test, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { State } from '../../../js/modules/response-optimization/domain/model.js';
+import { fieldsWithOwnHelp } from '../../helpers/chart-settings.js';
 
 const MOD = '../../../js/modules/response-optimization/';
 const LANGS = ['de', 'en'];
@@ -45,7 +46,7 @@ suite('response-optimization Texte in ui.<lang>.json', () => {
 
 suite('response-optimization Kontexthilfe in context-help.<lang>.json', () => {
   test('jedes Feld, jede Ableitung und jedes computed der Ansicht hat einen Hilfetext', async () => {
-    const top = [...Object.keys(State.schema.fields), ...Object.keys(State.schema.view), ...Object.keys(State.schema.derived), ...VIEW_COMPUTED];
+    const top = [...fieldsWithOwnHelp(State), ...Object.keys(State.schema.view), ...Object.keys(State.schema.derived), ...VIEW_COMPUTED];
     for (const lang of LANGS) {
       const { fields } = await contextHelp(lang);
       assertDeepEqual(Object.keys(fields).sort(), [...top].sort(), lang);

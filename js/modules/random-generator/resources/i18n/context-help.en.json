@@ -294,12 +294,6 @@
     },
     "paretoChart": {
       "help": "The Pareto chart of the drawn categories with the 80 % line."
-    },
-    "histogramEdits": {
-      "help": "The histogram settings from the chart editor."
-    },
-    "paretoEdits": {
-      "help": "The Pareto chart settings from the chart editor."
     }
   },
   "actions": {

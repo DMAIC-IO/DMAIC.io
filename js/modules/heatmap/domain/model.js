@@ -3,8 +3,8 @@
  *
  * Gespeichert wird eine Zeile der Datensätze: die Spaltenvariable X und die
  * Zeilenvariable G (beide kategorial, Pflicht), optional eine Wertespalte V,
- * dazu die Aggregation der Werte je Zelle. Ohne V zählt jede Zelle die
- * Zeilen. Ansicht: die Editor-Einstellungen des Diagramms. Das Raster liefert
+ * dazu die Aggregation der Werte je Zelle. Ohne V zählt jede Zelle die Zeilen.
+ * Inhalt sind auch die Editor-Einstellungen des Diagramms. Das Raster liefert
  * die Ableitung `stats` aus Model und Arbeitsblatt.
  */
 import { defineModel, text, oneOf, columnRef, datasets } from '../../../core/model.js';
@@ -35,10 +35,10 @@ export const State = defineModel({
       v: columnRef({ types: ['numeric', 'currency', 'percent'], minCount: 1 }),
     }),
     aggregation: oneOf(['mean', 'sum'], { default: 'mean' }),
+    chart: heatmapChart.edits(),
   },
   view: {
     exampleWorksheetId: text({ nullable: true }),
-    chart: heatmapChart.edits(),
   },
   derived: {
     /**

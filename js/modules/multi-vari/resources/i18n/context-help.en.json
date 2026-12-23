@@ -33,6 +33,9 @@
     },
     "exampleWorksheetId": {
       "help": "The id of the example worksheet this module was filled from; null if none was loaded."
+    },
+    "stripEdits": {
+      "help": "The settings from the chart editor per chart row, under its number counted from 0 in the order of strips in the result: one row per level of the fourth factor, with fewer than four factors only 0. A row without changes has no entry."
     }
   },
   "actions": {

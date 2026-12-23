@@ -79,9 +79,6 @@
     "collapsed": {
       "help": "Die Kennungen der zugeklappten Risikokarten."
     },
-    "burndownEdits": {
-      "help": "Die Einstellungen aus dem Diagramm-Editor des Burndowns, etwa Titel und Achsenbeschriftung."
-    },
     "stats": {
       "help": "Die Kennzahlen der aktiven Bewertungsmethode, wie die Kennzahlenkarten über der Risikoliste sie zeigen."
     },

@@ -7,9 +7,6 @@
     "columnRef": {
       "help": "The column with the gaps between events in time order, label Values Column: for the g chart counts (whole numbers from 0), for the t chart times (values greater than 0). Only numbers are used; empty cells and text, including text such as “2,5”, are skipped. The analysis runs from 2 usable values, for the t chart from 2 values greater than 0; values up to 0 remain there as gaps. With fewer values or with a deleted column the output stays empty. Empty while none is chosen; without a column there is no chart, an empty value clears the choice. A change of the column or its values recomputes."
     },
-    "chart": {
-      "help": "The settings from the chart editor: title, axis titles, font sizes, background, reference lines, point color, symbol, size and border of the series. Empty without changes; other keys are rejected."
-    },
     "exampleWorksheetId": {
       "help": "The id of the example worksheet this module was loaded from; empty if it does not come from an example."
     },

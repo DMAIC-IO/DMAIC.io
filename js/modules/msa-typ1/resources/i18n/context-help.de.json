@@ -25,12 +25,6 @@
     "exampleWorksheetId": {
       "help": "Die id des Beispiel-Arbeitsblatts, aus dem dieses Modul befüllt wurde; leer, wenn keines geladen wurde."
     },
-    "runChartEdits": {
-      "help": "Die Einstellungen des Verlaufsdiagramms aus dem Diagramm-Editor (Titel, Achsen, Reihen)."
-    },
-    "histogramChart": {
-      "help": "Die Einstellungen des Histogramms aus dem Diagramm-Editor (Titel, Klassen, Normalverteilung)."
-    },
     "analysis": {
       "help": "Das gerechnete Ergebnis, jede Kennzahl unter keys einzeln beschrieben; leer, solange Spalte oder Werte fehlen. Lehnt die Prüfung die Eingaben ab, steht nur der Grund da."
     },

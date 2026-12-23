@@ -26,11 +26,11 @@ suite('attribute-control-chart Model', () => {
     assertEqual(m.hasContent(), false);
   });
 
-  test('gespeicherter Stand ohne Diagramm-Schlüssel lädt unverändert; Diagrammeinstellungen sind kein Inhalt', () => {
+  test('gespeicherter Stand ohne Diagramm-Schlüssel lädt unverändert; Diagrammeinstellungen sind Inhalt', () => {
     assertDeepEqual(State.fromJSON({ chartTypeId: 'c' }).toJSON().controlChartEdits, {});
     const m = State.fromJSON({ controlChartEdits: { title: 'X' } });
     assertEqual(m.controlChartEdits.title, 'X');
-    assertEqual(m.hasContent(), false);
+    assertEqual(m.hasContent(), true);
   });
 
   test('Schema-Literale entsprechen der Engine', () => {

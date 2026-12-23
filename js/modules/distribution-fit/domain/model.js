@@ -1,9 +1,10 @@
 /**
  * D.Mike — Verteilungstest: Model.
  *
- * Gespeichert werden die Messwertspalte, der Datentyp und ein bekanntes n der Binomialverteilung. Ansicht: die
- * Editor-Einstellungen des Histogramms und das Beispielblatt. Das Ergebnis
- * liefert die Ableitung `result` aus Model und Arbeitsblatt.
+ * Gespeichert werden die Messwertspalte, der Datentyp und ein bekanntes n der
+ * Binomialverteilung. Inhalt sind auch die Editor-Einstellungen des Histogramms.
+ * Ansicht: das Beispielblatt. Das Ergebnis liefert die Ableitung `result` aus
+ * Model und Arbeitsblatt.
  */
 import { defineModel, text, number, oneOf, columnRef } from '../../../core/model.js';
 import { sourceColumns } from '../../../core/source-columns.js';
@@ -21,10 +22,10 @@ export const State = defineModel({
     dataType: oneOf(['auto', 'continuous', 'discrete']),
     /** known n of the binomial distribution; empty: estimated */
     trials: number({ integer: true, nullable: true, default: null, min: 1 }),
+    chart: histogramChart.edits(),
   },
   view: {
     exampleWorksheetId: text({ nullable: true }),
-    chart: histogramChart.edits(),
   },
   derived: {
     /**

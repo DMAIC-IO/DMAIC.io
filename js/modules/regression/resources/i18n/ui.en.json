@@ -122,5 +122,7 @@
   "splitPlotReason_singleRunPlots": "No split-plot tests: every whole plot has only one run. Please check the Whole Plot column.",
   "splitPlotReason_unbalanced": "No split-plot tests: the data are not balanced, for example because responses are missing. Exact tests exist only when all whole plots are built alike.",
   "splitPlotReason_singular": "No split-plot tests: the terms of the model cannot be separated from each other.",
-  "splitPlotReason_hierarchy": "No split-plot tests: the interactions or powers need these terms, which are not in the model: {terms}. Please include them again."
+  "splitPlotReason_hierarchy": "No split-plot tests: the interactions or powers need these terms, which are not in the model: {terms}. Please include them again.",
+  "ssPieChart": "SS contributions as pie",
+  "ssBarChart": "SS contributions as bars"
 }

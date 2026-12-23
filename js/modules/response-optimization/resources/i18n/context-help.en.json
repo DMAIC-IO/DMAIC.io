@@ -61,9 +61,6 @@
         }
       }
     },
-    "contourEdits": {
-      "help": "The chart editor settings of the response surface (colour scheme, contour lines, labels)."
-    },
     "models": {
       "help": "The saved models of the regression and GLM instances of the project in project order, each with id, name, owning instance, adjusted R², lack-of-fit p-value, factors and the range of the training values. Empty while no instance has saved a model; the module then shows a hint."
     },

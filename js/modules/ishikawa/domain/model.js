@@ -210,8 +210,6 @@ export class State extends defineModel({
       inScope: list(object({ id: number({ integer: true }), dataUrl: image(), caption: text() })),
       outScope: list(object({ id: number({ integer: true }), dataUrl: image(), caption: text() })),
     }),
-  },
-  view: {
     paretoEdits: paretoChart.edits(),
   },
   commands: {

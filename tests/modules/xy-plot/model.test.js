@@ -49,7 +49,7 @@ suite('xy-plot: Model — Schema', () => {
     assertEqual(m.confLevel, 95);
     assertEqual(m.exampleWorksheetId, null);
     assertDeepEqual(m.legacySeries, []);
-    assertEqual(State.schema.view.chart.kind, scatterChart.edits().kind);
+    assertEqual(State.schema.fields.chart.kind, scatterChart.edits().kind);
   });
   test('confLevel ohne Grenzen', () => {
     assertEqual(State.fromJSON({ _schema: { version: '1.0' }, confLevel: 150 }).confLevel, 150);

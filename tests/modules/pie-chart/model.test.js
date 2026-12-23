@@ -58,7 +58,7 @@ suite('pie-chart: Model — Schema und Vorgaben', () => {
     assertDeepEqual(JSON.parse(JSON.stringify(m.datasets)), [{ value: null, label: null }]);
     assertEqual(m.exampleWorksheetId, null);
     assertDeepEqual(JSON.parse(JSON.stringify(m.chart)), {});
-    assertEqual(State.schema.view.chart.kind, pieChart.edits().kind);
+    assertEqual(State.schema.fields.chart.kind, pieChart.edits().kind);
     assertEqual(m.hasContent(), false);
   });
 

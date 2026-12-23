@@ -74,7 +74,7 @@ suite('probability-plot: Model — Schema und Vorgaben', () => {
     assertEqual(m.exampleWorksheetId, null);
     assertDeepEqual(plain(m.chart), {});
     assertDeepEqual(plain(m.legacySeries), []);
-    assertEqual(State.schema.view.chart.kind, probabilityPlotChart.edits().kind);
+    assertEqual(State.schema.fields.chart.kind, probabilityPlotChart.edits().kind);
     assertEqual(m.hasContent(), false);
     assertEqual(stored().hasContent(), true);
   });

@@ -84,7 +84,7 @@ suite('bar: Model — Schema und Vorgaben', () => {
     assertEqual(m.stacked, false);
     assertEqual(m.exampleWorksheetId, null);
     assertDeepEqual(JSON.parse(JSON.stringify(m.chart)), {});
-    assertEqual(State.schema.view.chart.kind, barChart.edits().kind);
+    assertEqual(State.schema.fields.chart.kind, barChart.edits().kind);
     assertEqual(m.hasContent(), false);
   });
 

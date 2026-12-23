@@ -73,11 +73,11 @@ export const State = defineModel({
         posthoc: list(object({ i: number(), j: number(), contrast: number({ nullable: true }), ci: object({ percentile: list(number({ nullable: true }), { nullable: true }), bca: list(number({ nullable: true }), { nullable: true }), bcaFallback: boolean() }, { keysOf: 'Intervals' }), pRaw: number({ nullable: true }), pHolm: number({ nullable: true }), exact: boolean() }, { keysOf: 'PostHoc' })),
       }, { nullable: true, keysOf: 'KResult' }),
     }, { nullable: true, keysOf: 'Result' }),
+    bootChartEdits: histogramChart.edits({ label: 'sectionBootChart' }),
+    permChartEdits: histogramChart.edits({ label: 'sectionPermChart' }),
   },
   view: {
     exampleWorksheetId: text({ nullable: true }),
-    bootChartEdits: histogramChart.edits(),
-    permChartEdits: histogramChart.edits(),
   },
   derived: {
     /**

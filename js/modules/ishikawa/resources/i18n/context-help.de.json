@@ -160,9 +160,6 @@
     "costRateChart": {
       "help": "Kosten in Euro und Aufwand in Stunden je Tag, gleichmäßig über alle Kalendertage der Experimente verteilt, auch Wochenenden."
     },
-    "paretoEdits": {
-      "help": "Die Editor-Einstellungen des Pareto-Diagramms (Achsen, Schwellenwert, Balken, Linie); sie werden mit dem Modul gespeichert."
-    },
     "scores": {
       "help": "Der Score je Ursache unter ihrer Kennung: Mittel der abgegebenen Bewertungen von 0 bis 9; null, solange niemand bewertet hat."
     },

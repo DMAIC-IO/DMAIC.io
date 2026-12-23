@@ -73,7 +73,7 @@ suite('fmea Kontexthilfe', () => {
     const shape = State.schema.fields.risks.item.shape;
     for (const lang of LANGS) {
       const { fields } = await ctxHelp(lang);
-      for (const k of ['method', 'fmeaType', 'risks', 'scales', 'collapsed', 'burndownEdits', 'stats', 'riskRatings', 'burndown', 'burndownChart']) {
+      for (const k of ['method', 'fmeaType', 'risks', 'scales', 'collapsed', 'stats', 'riskRatings', 'burndown', 'burndownChart']) {
         assertTrue(nonEmpty(fields[k]?.help), `${lang} ${k}`);
       }
       for (const k of Object.keys(shape)) assertTrue(nonEmpty(fields.risks[k]?.help), `${lang} risks.${k}`);

@@ -294,12 +294,6 @@
     },
     "paretoChart": {
       "help": "Das Pareto-Diagramm der gezogenen Kategorien mit der 80-%-Linie."
-    },
-    "histogramEdits": {
-      "help": "Die Einstellungen des Histogramms aus dem Diagramm-Editor."
-    },
-    "paretoEdits": {
-      "help": "Die Einstellungen des Pareto-Diagramms aus dem Diagramm-Editor."
     }
   },
   "actions": {

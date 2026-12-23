@@ -59,7 +59,7 @@ suite('outlier-test: Model — Schema und Vorgaben', () => {
     assertEqual(m.chartMethod, 'all');
     assertEqual(m.exampleWorksheetId, null);
     assertDeepEqual(plain(m.chart), {});
-    assertEqual(State.schema.view.chart.kind, individualValuePlotChart.edits().kind);
+    assertEqual(State.schema.fields.chart.kind, individualValuePlotChart.edits().kind);
     assertEqual(m.hasContent(), false);
   });
 

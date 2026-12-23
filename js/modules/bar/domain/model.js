@@ -1,12 +1,12 @@
 /**
  * D.Mike — Balkendiagramm: Model.
  *
- * Gespeichert wird eine Zeile der Datensätze: die Kategorienspalte X
- * (Pflicht), optional eine Wertespalte Y und eine Gruppenspalte G, dazu die
- * Aggregation der Werte je Balken und ob die Gruppen gestapelt werden. Ohne Y
- * zählt jeder Balken die Zeilen, mit G gibt es eine Reihe je Gruppe.
- * Ansicht: die Editor-Einstellungen des Diagramms. Die Balkenwerte liefert
- * die Ableitung `stats` aus Model und Arbeitsblatt.
+ * Gespeichert wird eine Zeile der Datensätze: die Kategorienspalte X (Pflicht),
+ * optional eine Wertespalte Y und eine Gruppenspalte G, dazu die Aggregation der
+ * Werte je Balken und ob die Gruppen gestapelt werden. Ohne Y zählt jeder Balken
+ * die Zeilen, mit G gibt es eine Reihe je Gruppe. Inhalt sind auch die
+ * Editor-Einstellungen des Diagramms. Die Balkenwerte liefert die Ableitung
+ * `stats` aus Model und Arbeitsblatt.
  */
 import { defineModel, text, boolean, oneOf, columnRef, datasets } from '../../../core/model.js';
 import { sourceColumns } from '../../../core/source-columns.js';
@@ -40,10 +40,10 @@ export const State = defineModel({
     }),
     aggregation: oneOf(['mean', 'sum'], { default: 'mean' }),
     stacked: boolean({ default: false }),
+    chart: barChart.edits(),
   },
   view: {
     exampleWorksheetId: text({ nullable: true }),
-    chart: barChart.edits(),
   },
   derived: {
     /**

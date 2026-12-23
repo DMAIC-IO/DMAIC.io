@@ -19,9 +19,6 @@
     "exampleWorksheetId": {
       "help": "Die Kennung des Beispielblatts, aus dem dieses Modul geladen wurde; leer, wenn es nicht aus einem Beispiel stammt."
     },
-    "pairEdits": {
-      "help": "Die Einstellungen aus dem Diagramm-Editor des Streudiagramms bei zwei Spalten (Titel, Achsentitel, Schriftgrößen, Hintergrund, Farbe, Symbol, Größe und Rand der Reihen); leer, solange nichts geändert ist."
-    },
     "matrixEdits": {
       "help": "Die Einstellungen aus dem Diagramm-Editor je Streudiagramm der Matrix, je Spaltenpaar unter „i-j“ (Positionen der beiden Spalten in der Wahl, ab 0); leer, solange nichts geändert ist. Sie hängen an der Position, nicht an der Spalte."
     },

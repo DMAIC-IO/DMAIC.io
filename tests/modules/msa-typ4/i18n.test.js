@@ -5,6 +5,7 @@
  */
 import { suite, test, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { State } from '../../../js/modules/msa-typ4/domain/model.js';
+import { fieldsWithOwnHelp } from '../../helpers/chart-settings.js';
 
 const MOD = '../../../js/modules/msa-typ4/';
 const LANGS = ['de', 'en'];
@@ -44,7 +45,7 @@ suite('msa-typ4 Kontexthilfe in context-help.<lang>.json', () => {
   test('jedes Feld, Ansichtsfeld, jede Ableitung und jedes computed hat einen Hilfetext', async () => {
     const s = State.schema;
     // Die `computed` des Viewmodels; das Gate verlangt `fields.<computed>.help`.
-    const names = [...Object.keys(s.fields), ...Object.keys(s.view), ...Object.keys(s.derived),
+    const names = [...fieldsWithOwnHelp(State), ...Object.keys(s.view), ...Object.keys(s.derived),
       'inputs', 'linearityConfig', 'perRefConfig', 'residualConfig'];
     for (const lang of LANGS) {
       const { fields } = await contextHelp(lang);

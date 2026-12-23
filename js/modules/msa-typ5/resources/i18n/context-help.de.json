@@ -48,6 +48,12 @@
     },
     "levels": {
       "help": "Die Bewertungsstufen aus den Daten der gewählten Bewertungsspalte(n): alle vorkommenden Stufen, die positive und die negative Stufe der Binärdarstellung. Es liegt vor, sobald eine Bewertungsspalte gewählt ist; die negative Stufe fehlt, wenn die Daten nur eine Stufe haben."
+    },
+    "runStripEdits": {
+      "help": "Die Einstellungen aus dem Diagramm-Editor je Streifen des Messverlaufsdiagramms, unter der Nummer des Streifens ab 0. Jeder Streifen zeigt zehn Teile in der Reihenfolge ihres ersten Auftretens in den Daten. Ein Streifen ohne Änderung hat keinen Eintrag; die Einstellungen hängen an der Nummer, nicht an den Teilen."
+    },
+    "heatmapEdits": {
+      "help": "Die Einstellungen aus dem Diagramm-Editor je Confusion-Matrix, unter ihrer Nummer ab 0. Zuerst kommt je Prüfer die Matrix gegen die Referenz, in der Reihenfolge von perAppraiser im Ergebnis, danach je Prüferpaar eine Matrix in der Reihenfolge von pairwiseCohenKappa unter betweenAppraisers. Prüfer und Paare ohne Matrix zählen nicht mit. Eine Matrix ohne Änderung hat keinen Eintrag."
     }
   },
   "state": {

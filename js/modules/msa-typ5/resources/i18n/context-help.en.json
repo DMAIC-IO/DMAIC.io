@@ -48,6 +48,12 @@
     },
     "levels": {
       "help": "The rating levels found in the data of the chosen rating column(s): all levels that occur, plus the positive and negative level of the binary view. Available as soon as a rating column is chosen; the negative level is missing when the data has only one level."
+    },
+    "runStripEdits": {
+      "help": "The settings from the chart editor per strip of the gage run chart, under the strip's number counted from 0. Each strip shows ten parts in the order of their first appearance in the data. A strip without changes has no entry; the settings belong to the number, not to the parts."
+    },
+    "heatmapEdits": {
+      "help": "The settings from the chart editor per confusion matrix, under its number counted from 0. First comes one matrix per appraiser against the reference, in the order of perAppraiser in the result, then one matrix per appraiser pair in the order of pairwiseCohenKappa under betweenAppraisers. Appraisers and pairs without a matrix are not counted. A matrix without changes has no entry."
     }
   },
   "state": {

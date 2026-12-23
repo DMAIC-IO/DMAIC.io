@@ -43,9 +43,6 @@
         }
       }
     },
-    "powerCurveEdits": {
-      "help": "The settings from the chart editor of the power curve: title, axis titles, font sizes, background, reference lines, axis range and size as well as colour, symbol and size of the series. Empty without changes."
-    },
     "activeParams": {
       "help": "The fields that currently apply: category, testType, direction, alpha, power and the effect inputs of the chosen variant as a path under effect (effect.varianceOne.sigma0 and effect.varianceOne.sigmaAlt, effect.varianceTwo.ratio or effect.mean.delta and effect.mean.sigma). instance.set always writes effect as a whole field; the inputs of the other variants are stored along and apply only after a switch."
     },

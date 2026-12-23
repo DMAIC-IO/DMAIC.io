@@ -274,5 +274,6 @@
     "hyperK": "For the hypergeometric distribution the number of success states (K) must not exceed the population size (N).",
     "hyperN": "For the hypergeometric distribution the sample size (n) must not exceed the population size (N).",
     "uniqueAttributeIds": "Each category of the attributive distribution needs its own identifier."
-  }
+  },
+  "paretoTitle": "Pareto chart"
 }

@@ -19,9 +19,6 @@
     "activeRespondentId": {
       "help": "Which respondent the capture grid shows; a click on the tab selects them, a double click renames them. The answers stay untouched."
     },
-    "scatterEdits": {
-      "help": "The settings from the chart editor of the Better/Worse diagram (title, axis titles, font sizes, export size); empty while nothing has been changed."
-    },
     "evaluation": {
       "help": "The evaluation per feature and overall: count per category, most frequent category, satisfaction and dissatisfaction coefficient, mean importance and the key figures across all features."
     },

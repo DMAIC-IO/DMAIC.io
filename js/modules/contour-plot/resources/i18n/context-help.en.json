@@ -55,9 +55,6 @@
     "exampleWorksheetId": {
       "help": "The id of the worksheet a loaded example created; null without an example sheet. Not meant to be set by hand."
     },
-    "chartEdits": {
-      "help": "The settings from the chart editor: title, axis titles, font sizes, background, reference lines and areas, color scheme, contour levels, grid resolution, lines, labels, measured points and their markers. Only deviations from the defaults are stored."
-    },
     "formulaError": {
       "help": "The rejection of the custom formula, each entry described individually under keys; null while the formula is valid or no custom formula is in use."
     },

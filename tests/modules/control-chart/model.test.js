@@ -98,8 +98,8 @@ suite('control-chart: Model — Schema und Vorgaben', () => {
   test('Felder, Ansicht, Kommandos, Invarianten', () => {
     assertDeepEqual(Object.keys(State.schema.fields), ['chartTypeId', 'subgroupSize', 'columnRef', 'baselineCount',
       'stagesText', 'usl', 'lsl', 'enabledRules', 'annotations', 'subgroupAnnotations',
-      'annotationColumn', 'columnAnnotations', 'frozenLimits']);
-    assertDeepEqual(Object.keys(State.schema.view).sort(), ['charts', 'exampleWorksheetId']);
+      'annotationColumn', 'columnAnnotations', 'frozenLimits', 'charts']);
+    assertDeepEqual(Object.keys(State.schema.view), ['exampleWorksheetId']);
     assertDeepEqual(Object.keys(State.schema.commands), ['setChartType', 'toggleRule', 'removeAnnotation', 'annotate']);
     assertDeepEqual(Object.keys(State.schema.invariants), ['subgroupRange', 'chartKeys']);
     assertDeepEqual([...State.schema.invariants.chartKeys.fields], ['charts']);
@@ -139,9 +139,9 @@ suite('control-chart: Model — Schema und Vorgaben', () => {
     for (const sh of shapes) assertDeepEqual(Object.keys(sh.shape), want);
   });
 
-  test('Ansicht: Editor-Einstellungen je Teilkarte und Beispielblatt', () => {
-    assertEqual(State.schema.view.charts.kind, 'map');
-    assertEqual(State.schema.view.charts.value.kind, controlChart.edits().kind);
+  test('Editor-Einstellungen je Teilkarte sind Inhalt, das Beispielblatt Ansicht', () => {
+    assertEqual(State.schema.fields.charts.kind, 'map');
+    assertEqual(State.schema.fields.charts.value.kind, controlChart.edits().kind);
     assertEqual(State.schema.view.exampleWorksheetId.nullable, true);
   });
 
@@ -177,8 +177,9 @@ suite('control-chart: Model — Schema und Vorgaben', () => {
     assertEqual(s.hasContent(), true, 'Kartentyp');
     const v = new State();
     v.exampleWorksheetId = 'x';
-    v.charts = { i: { title: 'T' } };
     assertEqual(v.hasContent(), false);
+    v.charts = { i: { title: 'T' } };
+    assertEqual(v.hasContent(), true, 'Diagramm-Einstellungen');
   });
 });
 
@@ -289,10 +290,10 @@ suite('control-chart: Model — Invariante chartKeys', () => {
     }
   });
 
-  test('Reparatur beim Laden verwirft fremde Schlüssel, auch streng (nur Ansichtsfeld)', () => {
+  test('Reparatur beim Laden verwirft fremde Schlüssel; streng wird abgelehnt', () => {
     const json = { _schema: { version: '1.0' }, charts: { i: { title: 'a' }, mr: { showTitle: true }, 'i#2': { title: 'b' }, foo: {} } };
     assertDeepEqual(plain(load(json).charts), { i: { title: 'a' }, mr: { showTitle: true } });
-    assertDeepEqual(plain(State.fromJSON(json).charts), { i: { title: 'a' }, mr: { showTitle: true } });
+    assertThrows(() => State.fromJSON(json), /chartKeys/);
   });
 });
 

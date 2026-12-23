@@ -38,8 +38,6 @@ export class State extends defineModel({
     showGroupMean: boolean({ default: true }),
     showRefLine: boolean({ default: true }),
     exampleWorksheetId: text({ nullable: true }),
-  },
-  view: {
     stripEdits: map(number({ integer: true, min: 0 }), MultiVariChart.edits()),
   },
   migrations: { '0→1.0': from0 },

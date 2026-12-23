@@ -2,9 +2,9 @@
  * D.Mike — Regelkarte seltener Ereignisse (g-Karte, t-Karte): Model.
  *
  * Gespeichert werden der Kartentyp und die Spalte der Zählwerte bzw. Zeiten
- * zwischen Ereignissen. Ansicht: die Editor-Einstellungen des Diagramms und
- * das Beispielblatt. Ergebnis und Punkte liefern die Ableitungen aus Model
- * und Arbeitsblatt; die Engine läuft je Änderung einmal (Merker in
+ * zwischen Ereignissen. Inhalt sind auch die Editor-Einstellungen des Diagramms.
+ * Ansicht: das Beispielblatt. Ergebnis und Punkte liefern die Ableitungen aus
+ * Model und Arbeitsblatt; die Engine läuft je Änderung einmal (Merker in
  * `analyze.js`).
  */
 import { defineModel, text, oneOf, columnRef } from '../../../core/model.js';
@@ -33,10 +33,10 @@ export const State = defineModel({
   fields: {
     chartTypeId: oneOf(['g', 't'], { default: 'g' }),
     columnRef: columnRef({ types: ['numeric'], minCount: 2, nullable: true }),
+    chart: controlChart.edits(),
   },
   view: {
     exampleWorksheetId: text({ nullable: true }),
-    chart: controlChart.edits(),
   },
   derived: {
     /**

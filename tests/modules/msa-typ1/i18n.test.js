@@ -5,6 +5,7 @@
  */
 import { suite, test, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { State } from '../../../js/modules/msa-typ1/domain/model.js';
+import { fieldsWithOwnHelp } from '../../helpers/chart-settings.js';
 
 const MOD = '../../../js/modules/msa-typ1/';
 const LANGS = ['de', 'en'];
@@ -39,7 +40,7 @@ suite('msa-typ1 Texte in ui.<lang>.json', () => {
 suite('msa-typ1 Kontexthilfe in context-help.<lang>.json', () => {
   test('jedes Feld, Ansichtsfeld und jede Ableitung hat einen Hilfetext', async () => {
     const s = State.schema;
-    const names = [...Object.keys(s.fields), ...Object.keys(s.view), ...Object.keys(s.derived)];
+    const names = [...fieldsWithOwnHelp(State), ...Object.keys(s.view), ...Object.keys(s.derived)];
     for (const lang of LANGS) {
       const { fields } = await contextHelp(lang);
       assertDeepEqual(Object.keys(fields).sort(), [...names].sort(), lang);

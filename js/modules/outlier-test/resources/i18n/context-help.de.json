@@ -31,9 +31,6 @@
     "chartMethod": {
       "help": "Wählt, welches Verfahren das Diagramm hervorhebt: 'all' (Vereinigung aller Methoden) hebt jeden Wert hervor, den irgendein Verfahren markiert hat, sonst eines der sieben Verfahren. Ein Verfahren, das im aktuellen Ergebnis nichts markiert oder nicht aktiv ist, zeigt die Vereinigung; der gespeicherte Wert bleibt. Die wirksamen Ziele nennt chartMethodOptions."
     },
-    "chart": {
-      "help": "Die Einstellungen aus dem Diagramm-Editor (Titel, Achsen, Hintergrund, Mittel- und Medianmarken, Punktfarben, -symbol und -größe); leer, solange nichts geändert ist."
-    },
     "values": {
       "help": "Die Zahlen der Messwertspalte in ihrer Reihenfolge; leere und nichtnumerische Zellen sind übersprungen. Leer, solange keine Spalte gewählt oder lesbar ist."
     },

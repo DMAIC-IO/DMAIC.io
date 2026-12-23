@@ -50,10 +50,10 @@ suite('gage-run-chart: Model — Schema und Vorgaben', () => {
 
   test('Inhalts- und Ansichtsfelder', () => {
     assertDeepEqual(Object.keys(State.schema.fields).sort(), [
-      'connectWithin', 'gageInfo', 'measurement', 'operator', 'part', 'partsPerRow', 'refValue', 'showOperatorMean',
+      'connectWithin', 'gageInfo', 'measurement', 'operator', 'part', 'partsPerRow', 'refValue', 'runStripEdits', 'showOperatorMean',
     ]);
-    assertDeepEqual(Object.keys(State.schema.view).sort(), ['exampleWorksheetId', 'runStripEdits']);
-    const e = State.schema.view.runStripEdits;
+    assertDeepEqual(Object.keys(State.schema.view), ['exampleWorksheetId']);
+    const e = State.schema.fields.runStripEdits;
     assertEqual(e.kind, 'map');
     assertEqual(e.key.kind, 'number');
     assertEqual(e.key.integer, true);

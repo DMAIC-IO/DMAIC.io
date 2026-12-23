@@ -10,12 +10,6 @@
     "lambdaManual": {
       "help": "Das λ der Box-Cox-Transformation y = (x^λ − 1)/λ im Modus 'manual', Beschriftung λ; bei |λ| < 10⁻⁸ gilt die Log-Transformation y = ln x. Jede endliche Zahl, voreingestellt 0. Es wirkt nur im Modus 'manual'; im Modus 'auto' bleibt der gespeicherte Wert stehen und rechnet nichts neu, das Feld ist gesperrt und zeigt das geschätzte λ (asyncTasks.analysis.value.result.lambda). Beim Wechsel auf 'manual' übernimmt das Kommando für den Moduswechsel das geschätzte λ als Startwert."
     },
-    "chart": {
-      "help": "Die Einstellungen aus dem Diagramm-Editor der Regelkarte (Titel, Achsentitel, Schriftgrößen, Hintergrund, Bezugslinien, Punktfarbe, -symbol, -größe und -rand der Reihe); leer, solange nichts geändert ist."
-    },
-    "mrChart": {
-      "help": "Die Einstellungen aus dem Diagramm-Editor der MR-Karte, wie bei chart; leer, solange nichts geändert wurde."
-    },
     "exampleWorksheetId": {
       "help": "Die id des Beispielblatts, aus dem dieses Modul geladen wurde; leer, wenn es nicht aus einem Beispiel stammt."
     },

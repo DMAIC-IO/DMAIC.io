@@ -70,7 +70,9 @@
     "primaryXbar": "Regelkarte — Mittelwerte (x̄)",
     "secondaryImr": "Regelkarte — Gleitende Spannweite (MR)",
     "secondaryXbar": "Regelkarte — Spannweite (R)",
-    "drift": "Drift-Analyse"
+    "drift": "Drift-Analyse",
+    "primary": "Lagekarte (Einzelwerte bzw. Mittelwerte)",
+    "secondary": "Streuungskarte (gleitende Spannweite bzw. Spannweite)"
   },
   "interpretation": {
     "stable": {

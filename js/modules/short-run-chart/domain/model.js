@@ -1,8 +1,8 @@
 /**
  * D.Mike — Kurzserien-Regelkarte (Z-MR): Model.
  *
- * Gespeichert werden die Messwert- und die Teilespalte. Ansicht: die
- * Editor-Einstellungen je Teilkarte (`charts`, Schlüssel `z` und `mr`) und
+ * Gespeichert werden die Messwert- und die Teilespalte. Inhalt sind auch die
+ * Editor-Einstellungen je Teilkarte (`charts`, Schlüssel `z` und `mr`). Ansicht:
  * das Beispielblatt. Ergebnis, Punkte und Hinweis liefern die Ableitungen aus
  * Model und Arbeitsblatt; die Engine läuft je Änderung einmal (Merker in
  * `analyze.js`).
@@ -36,10 +36,10 @@ export const State = defineModel({
   fields: {
     valuesRef: columnRef({ types: ['numeric'], minCount: 4, nullable: true }),
     groupsRef: columnRef({ types: ['numeric', 'text'], minCount: 4, nullable: true }),
+    charts: map(text(), controlChart.edits()),
   },
   view: {
     exampleWorksheetId: text({ nullable: true }),
-    charts: map(text(), controlChart.edits()),
   },
   invariants: {
     chartKeys: {

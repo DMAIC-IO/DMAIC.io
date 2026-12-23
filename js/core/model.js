@@ -1561,6 +1561,17 @@ export function fieldSpec(owner, name) {
   return s ? (s.fields[name] ?? s.view[name]) : undefined;
 }
 
+/**
+ * Whether a content field with chart settings (`<Widget>.edits()`, or a `map` of them)
+ * differs from its default. For models with their own `hasContent()`; the generated one
+ * covers every content field already.
+ * @param {any} model @returns {boolean}
+ */
+export function hasChartSettings(model) {
+  return Object.entries(schemaOf(model)?.fields ?? {}).some(([k, s]) => (s.chartSettings === true || s.value?.chartSettings === true)
+    && JSON.stringify(model[k]) !== JSON.stringify(defaultOf(s, contextOf(model), k)));
+}
+
 // ─── defineState ────────────────────────────────────────────
 
 /** Die Schemata aus `defineState` — Erkennung ohne Markerfeld. */

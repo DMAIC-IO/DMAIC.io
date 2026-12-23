@@ -2,9 +2,9 @@
  * D.Mike — Boxplot: Model.
  *
  * Gespeichert werden die Datensätze (je Zeile eine Wertespalte und eine
- * optionale Gruppenspalte). Ansicht: Statistik-Schalter, Konfidenzniveau der
- * Tabelle und die Editor-Einstellungen des Diagramms. Die Kennzahlen liefert
- * die Ableitung `stats` aus Model und Arbeitsblatt.
+ * optionale Gruppenspalte). Inhalt sind auch die Editor-Einstellungen des
+ * Diagramms. Ansicht: Statistik-Schalter und Konfidenzniveau der Tabelle. Die
+ * Kennzahlen liefert die Ableitung `stats` aus Model und Arbeitsblatt.
  */
 import { defineModel, text, number, boolean, columnRef, datasets } from '../../../core/model.js';
 import { CHART_COLORS } from '../../../core/chart/chart-colors.js';
@@ -68,12 +68,12 @@ export const State = defineModel({
       value: columnRef({ types: ['numeric'], minCount: 1, required: true }),
       group: columnRef({ group: true }),
     }, { multi: true, colors: CHART_COLORS }),
+    chart: boxplotChart.edits(),
   },
   view: {
     exampleWorksheetId: text({ nullable: true }),
     showStats: boolean({ default: true }),
     confLevel: number({ exclusiveMin: 0, default: 95 }),
-    chart: boxplotChart.edits(),
   },
   derived: {
     /**

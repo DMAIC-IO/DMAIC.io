@@ -87,7 +87,7 @@ suite('heatmap: Model — Schema und Vorgaben', () => {
     assertDeepEqual(JSON.parse(JSON.stringify(m.datasets)), [{ x: null, g: null, v: null }]);
     assertEqual(m.exampleWorksheetId, null);
     assertDeepEqual(JSON.parse(JSON.stringify(m.chart)), {});
-    assertEqual(State.schema.view.chart.kind, heatmapChart.edits().kind);
+    assertEqual(State.schema.fields.chart.kind, heatmapChart.edits().kind);
     assertEqual(m.hasContent(), false);
   });
 

@@ -31,9 +31,6 @@
     "chartMethod": {
       "help": "Chooses which method the chart highlights: 'all' (union of all methods) highlights every value any method flagged, otherwise one of the seven methods. A method that flags nothing in the current result or is not enabled shows the union; the stored value stays. chartMethodOptions names the effective targets."
     },
-    "chart": {
-      "help": "The settings from the chart editor (title, axes, background, mean and median marks, point colors, symbol and size); empty while nothing was changed."
-    },
     "values": {
       "help": "The numbers of the value column in their order; empty and non-numeric cells are skipped. Empty while no column is chosen or readable."
     },

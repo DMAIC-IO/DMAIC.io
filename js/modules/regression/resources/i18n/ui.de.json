@@ -122,5 +122,7 @@
   "splitPlotReason_singleRunPlots": "Keine Split-Plot-Tests: Jeder Whole Plot hat nur einen Lauf. Bitte die Spalte Whole Plot prüfen.",
   "splitPlotReason_unbalanced": "Keine Split-Plot-Tests: Die Daten sind nicht balanciert, zum Beispiel weil Messwerte fehlen. Exakte Tests gibt es nur, wenn alle Whole Plots gleich aufgebaut sind.",
   "splitPlotReason_singular": "Keine Split-Plot-Tests: Die Terme des Modells lassen sich nicht voneinander trennen.",
-  "splitPlotReason_hierarchy": "Keine Split-Plot-Tests: Zu den Wechselwirkungen oder Potenzen fehlen diese Terme im Modell: {terms}. Bitte wieder aufnehmen."
+  "splitPlotReason_hierarchy": "Keine Split-Plot-Tests: Zu den Wechselwirkungen oder Potenzen fehlen diese Terme im Modell: {terms}. Bitte wieder aufnehmen.",
+  "ssPieChart": "SS-Beiträge als Kreis",
+  "ssBarChart": "SS-Beiträge als Balken"
 }

@@ -34,18 +34,6 @@
     "exampleWorksheetId": {
       "help": "The id of the example worksheet this module was filled from; empty when none was loaded."
     },
-    "linearityChart": {
-      "help": "The settings of the linearity plot from the chart editor (title, axes, series)."
-    },
-    "pctBiasChart": {
-      "help": "The settings of the chart “%Bias over reference” from the chart editor (title, axes, series)."
-    },
-    "perRefChart": {
-      "help": "The settings of the chart “Measurements per reference” from the chart editor (title, axes, series)."
-    },
-    "residualChart": {
-      "help": "The settings of the residual chart from the chart editor (title, axes, series)."
-    },
     "result": {
       "help": "The computed result, each figure described individually under keys; empty while a column or readable value pairs are missing. When the computation rejects the inputs, only the reason is given."
     },

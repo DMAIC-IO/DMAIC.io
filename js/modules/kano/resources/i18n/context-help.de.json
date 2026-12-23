@@ -19,9 +19,6 @@
     "activeRespondentId": {
       "help": "Welche Befragte das Erfassungsraster zeigt; ein Klick auf den Reiter wählt sie, ein Doppelklick benennt sie um. Die Antworten bleiben dabei unberührt."
     },
-    "scatterEdits": {
-      "help": "Die Einstellungen aus dem Diagramm-Editor des Better/Worse-Diagramms (Titel, Achsentitel, Schriftgrößen, Größe für den Export); leer, solange nichts geändert ist."
-    },
     "evaluation": {
       "help": "Die Auswertung je Merkmal und insgesamt: Zählung je Kategorie, häufigste Kategorie, Zufriedenheits- und Unzufriedenheitskoeffizient, mittlere Wichtigkeit und die Kennzahlen über alle Merkmale."
     },

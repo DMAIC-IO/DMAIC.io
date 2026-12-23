@@ -43,9 +43,6 @@
         }
       }
     },
-    "powerCurveEdits": {
-      "help": "Die Einstellungen aus dem Diagramm-Editor der Power-Kurve: Titel, Achsentitel, Schriftgrößen, Hintergrund, Bezugslinien, Achsenbereich und Größe sowie Farbe, Symbol und Größe der Reihen. Ohne Änderung leer."
-    },
     "activeParams": {
       "help": "Die Felder, die gerade wirken: category, testType, direction, alpha, power und die Effektangaben der gewählten Variante als Pfad unter effect (effect.varianceOne.sigma0 und effect.varianceOne.sigmaAlt, effect.varianceTwo.ratio bzw. effect.mean.delta und effect.mean.sigma). instance.set schreibt effect immer als ganzes Feld; die Angaben der anderen Varianten werden mitgespeichert und wirken erst nach einem Wechsel."
     },

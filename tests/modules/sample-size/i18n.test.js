@@ -6,6 +6,7 @@
 import { suite, test, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { State } from '../../../js/modules/sample-size/domain/model.js';
 import { VARIANTS, VARIANT_IDS } from '../../../js/modules/sample-size/domain/variants.js';
+import { fieldsWithOwnHelp } from '../../helpers/chart-settings.js';
 
 const MOD = '../../../js/modules/sample-size/';
 const LANGS = ['de', 'en'];
@@ -39,7 +40,7 @@ suite('sample-size Texte in ui.<lang>.json', () => {
 
 suite('sample-size Kontexthilfe in context-help.<lang>.json', () => {
   test('jedes Feld und jede Ableitung hat einen Hilfetext', async () => {
-    const names = [...Object.keys(State.schema.fields), 'powerCurveEdits', 'activeParams', 'result'];
+    const names = [...fieldsWithOwnHelp(State), 'activeParams', 'result'];
     for (const lang of LANGS) {
       const { fields } = await contextHelp(lang);
       assertDeepEqual(Object.keys(fields), names, lang);

@@ -55,18 +55,6 @@
     "exampleWorksheetId": {
       "help": "The worksheet a loaded example created; a new example removes it."
     },
-    "histOrigEdits": {
-      "help": "The settings of the histogram of the original values from the chart editor."
-    },
-    "histTransEdits": {
-      "help": "The settings of the histogram of the transformed values from the chart editor."
-    },
-    "ppOrigEdits": {
-      "help": "The settings of the probability plot of the original values from the chart editor."
-    },
-    "ppTransEdits": {
-      "help": "The settings of the probability plot of the transformed values from the chart editor."
-    },
     "effectiveTF": {
       "help": "The transformation the calculation uses: the chosen one, except Box-Cox on a column with at least 3 values of which one is ≤ 0 — then Yeo-Johnson."
     },

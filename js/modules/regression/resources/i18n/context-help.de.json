@@ -58,32 +58,11 @@
     "exampleWorksheetId": {
       "help": "Die Kennung des Beispielblatts, aus dem dieses Modul geladen wurde; leer, wenn es nicht aus einem Beispiel stammt."
     },
-    "scatterEdits": {
-      "help": "Die Einstellungen aus dem Diagramm-Editor des Regressionsdiagramms (Titel, Achsentitel, Schriftgrößen, Hintergrund, Reihen); leer, solange nichts geändert ist."
-    },
-    "residualsEdits": {
-      "help": "Die Einstellungen aus dem Diagramm-Editor des Diagramms Residuen gegen angepasste Werte; leer, solange nichts geändert ist."
-    },
-    "orderEdits": {
-      "help": "Die Einstellungen aus dem Diagramm-Editor des Diagramms Residuen gegen Reihenfolge; leer, solange nichts geändert ist."
-    },
-    "qqEdits": {
-      "help": "Die Einstellungen aus dem Diagramm-Editor des Q-Q-Plots; leer, solange nichts geändert ist."
-    },
-    "histogramEdits": {
-      "help": "Die Einstellungen aus dem Diagramm-Editor des Histogramms der Residuen; leer, solange nichts geändert ist."
-    },
-    "pieEdits": {
-      "help": "Die Einstellungen aus dem Diagramm-Editor des Kreisdiagramms der Quadratsummen; leer, solange nichts geändert ist."
-    },
-    "barEdits": {
-      "help": "Die Einstellungen aus dem Diagramm-Editor des Balkendiagramms der Quadratsummen; leer, solange nichts geändert ist."
-    },
     "mainEffectsEdits": {
-      "help": "Die Einstellungen aus dem Diagramm-Editor je Haupteffekte-Diagramm, je Diagramm in der Reihenfolge der Anzeige; leer, solange nichts geändert ist."
+      "help": "Die Einstellungen aus dem Diagramm-Editor je Haupteffekte-Diagramm, unter seiner Nummer ab 0. Gezählt werden die X in der Reihenfolge von colRefs; ein X ohne Term im Modell und ein X, das in einer Wechselwirkung des Modells steht, hat kein Diagramm und zählt nicht mit. Die Terme stehen in terms, die ausgeschlossenen in excludedTerms. Ein Diagramm ohne Änderung hat keinen Eintrag."
     },
     "interactionEdits": {
-      "help": "Die Einstellungen aus dem Diagramm-Editor je Wechselwirkungs-Diagramm, je Diagramm in der Reihenfolge der Anzeige; leer, solange nichts geändert ist."
+      "help": "Die Einstellungen aus dem Diagramm-Editor je Wechselwirkungs-Diagramm, unter seiner Nummer ab 0. Es gibt ein Diagramm je geordnetem Paar der X mit einem Term im Modell, in der Reihenfolge von colRefs: bei A, B und C also 0 = A × B, 1 = A × C, 2 = B × A, 3 = B × C, 4 = C × A, 5 = C × B. Das erste X steht auf der waagrechten Achse, das zweite gibt die Linien. Ein Diagramm ohne Änderung hat keinen Eintrag."
     },
     "result": {
       "help": "Das gerechnete Regressionsmodell mit Koeffizienten und Varianzanalyse; leer ohne X oder Y oder wenn die Anpassung scheitert (dann nennt der Fehler den Grund). Bei einem kategorialen Term trägt der Name des Koeffizienten die Stufe (Material B), während die Termliste und das Ein- und Ausschließen den Termnamen ohne Stufe führen (Material)."

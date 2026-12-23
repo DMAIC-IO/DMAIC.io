@@ -65,10 +65,10 @@ export const State = defineModel({
       sizeRef: columnRef({ nullable: true }),
       annotations: map(text(), object({ comment: text(), excluded: boolean(), date: text(), user: text() })),
     }), { apiWrite: false }),
+    controlChartEdits: controlChart.edits(),
   },
   view: {
     exampleWorksheetId: text({ nullable: true }),
-    controlChartEdits: controlChart.edits(),
   },
   derived: {
     /**

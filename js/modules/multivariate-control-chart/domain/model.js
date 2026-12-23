@@ -1,9 +1,9 @@
 /**
  * D.Mike — Multivariate Regelkarte (Hotelling T²): Model.
  *
- * Gespeichert werden die gemeinsam überwachten Zahlenspalten (`columnRefs`),
- * die Fehlalarmrate α und die Länge der Phase I (`baselineCount`, `null` für
- * alle Zeilen). Ansicht: die Editor-Einstellungen des Diagramms und das
+ * Gespeichert werden die gemeinsam überwachten Zahlenspalten (`columnRefs`), die
+ * Fehlalarmrate α und die Länge der Phase I (`baselineCount`, `null` für alle
+ * Zeilen). Inhalt sind auch die Editor-Einstellungen des Diagramms. Ansicht: das
  * Beispielblatt. Ergebnis, Punkte und Fehlergrund liefern die Ableitungen aus
  * Model und Arbeitsblatt; die Engine läuft je Änderung einmal (Merker in
  * `analyze.js`).
@@ -44,10 +44,10 @@ export const State = defineModel({
     columnRefs: list(columnRef({ types: ['numeric'], minCount: 4, nullable: false })),
     alpha: number({ exclusiveMin: 0, exclusiveMax: 1, default: 0.0027 }),
     baselineCount: number({ integer: true, min: 1, nullable: true }),
+    chart: controlChart.edits(),
   },
   view: {
     exampleWorksheetId: text({ nullable: true }),
-    chart: controlChart.edits(),
   },
   invariants: {
     uniqueColumnRefs: {

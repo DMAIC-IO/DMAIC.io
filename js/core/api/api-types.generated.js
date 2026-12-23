@@ -75,7 +75,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'attribute-control-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/attribute-control-chart/domain/model.types.js').StateFields, 'chartTypeId'|'defectsRef'|'sizeRef'|'constantN'|'baselineCount'|'enabledRules'>>> }} ModuleSet_attributeControlChart
+ * @typedef {{ op: 'instance.set', id?: string, module: 'attribute-control-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/attribute-control-chart/domain/model.types.js').StateFields, 'chartTypeId'|'defectsRef'|'sizeRef'|'constantN'|'baselineCount'|'enabledRules'|'controlChartEdits'>>> }} ModuleSet_attributeControlChart
  */
 
 /**
@@ -127,7 +127,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'bar', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/bar/domain/model.types.js').StateFields, 'datasets'|'aggregation'|'stacked'>>> }} ModuleSet_bar
+ * @typedef {{ op: 'instance.set', id?: string, module: 'bar', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/bar/domain/model.types.js').StateFields, 'datasets'|'aggregation'|'stacked'|'chart'>>> }} ModuleSet_bar
  */
 
 /**
@@ -135,7 +135,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'boxplot', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/boxplot/domain/model.types.js').StateFields, 'datasets'>>> }} ModuleSet_boxplot
+ * @typedef {{ op: 'instance.set', id?: string, module: 'boxplot', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/boxplot/domain/model.types.js').StateFields, 'datasets'|'chart'>>> }} ModuleSet_boxplot
  */
 
 /**
@@ -255,7 +255,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'ce-matrix', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/ce-matrix/domain/model.types.js').StateFields, 'inputs'|'outputs'|'scores'|'scale'>>> }} ModuleSet_ceMatrix
+ * @typedef {{ op: 'instance.set', id?: string, module: 'ce-matrix', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/ce-matrix/domain/model.types.js').StateFields, 'inputs'|'outputs'|'scores'|'scale'|'paretoEdits'>>> }} ModuleSet_ceMatrix
  */
 
 /**
@@ -271,7 +271,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'contour-plot', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/contour-plot/domain/model.types.js').StateFields, 'modelType'|'b'|'customFormula'|'xLabel'|'yLabel'|'zLabel'|'xMin'|'xMax'|'yMin'|'yMax'|'goal'|'datasets'>>> }} ModuleSet_contourPlot
+ * @typedef {{ op: 'instance.set', id?: string, module: 'contour-plot', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/contour-plot/domain/model.types.js').StateFields, 'modelType'|'b'|'customFormula'|'xLabel'|'yLabel'|'zLabel'|'xMin'|'xMax'|'yMin'|'yMax'|'goal'|'datasets'|'chartEdits'>>> }} ModuleSet_contourPlot
  */
 
 /**
@@ -295,7 +295,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'control-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/control-chart/domain/model.types.js').StateFields, 'chartTypeId'|'subgroupSize'|'columnRef'|'baselineCount'|'stagesText'|'usl'|'lsl'|'enabledRules'>>> }} ModuleSet_controlChart
+ * @typedef {{ op: 'instance.set', id?: string, module: 'control-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/control-chart/domain/model.types.js').StateFields, 'chartTypeId'|'subgroupSize'|'columnRef'|'baselineCount'|'stagesText'|'usl'|'lsl'|'enabledRules'|'charts'>>> }} ModuleSet_controlChart
  */
 
 /**
@@ -351,7 +351,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'correlation', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/correlation/domain/model.types.js').StateFields, 'colRefs'|'confidenceLevel'|'matrixMethod'>>> }} ModuleSet_correlation
+ * @typedef {{ op: 'instance.set', id?: string, module: 'correlation', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/correlation/domain/model.types.js').StateFields, 'colRefs'|'confidenceLevel'|'matrixMethod'|'pairEdits'|'matrixEdits'>>> }} ModuleSet_correlation
  */
 
 /**
@@ -371,7 +371,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'data-transformation', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/data-transformation/domain/model.types.js').StateFields, 'currentTF'|'columnRef'|'params'>>> }} ModuleSet_dataTransformation
+ * @typedef {{ op: 'instance.set', id?: string, module: 'data-transformation', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/data-transformation/domain/model.types.js').StateFields, 'currentTF'|'columnRef'|'params'|'histOrigEdits'|'histTransEdits'|'ppOrigEdits'|'ppTransEdits'>>> }} ModuleSet_dataTransformation
  */
 
 /**
@@ -431,7 +431,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'distribution-fit', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/distribution-fit/domain/model.types.js').StateFields, 'columnRef'|'dataType'|'trials'>>> }} ModuleSet_distributionFit
+ * @typedef {{ op: 'instance.set', id?: string, module: 'distribution-fit', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/distribution-fit/domain/model.types.js').StateFields, 'columnRef'|'dataType'|'trials'|'chart'>>> }} ModuleSet_distributionFit
  */
 
 /**
@@ -651,7 +651,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'fmea', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/fmea/domain/model.types.js').StateFields, 'method'|'fmeaType'|'risks'|'scales'>>> }} ModuleSet_fmea
+ * @typedef {{ op: 'instance.set', id?: string, module: 'fmea', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/fmea/domain/model.types.js').StateFields, 'method'|'fmeaType'|'risks'|'scales'|'burndownEdits'>>> }} ModuleSet_fmea
  */
 
 /**
@@ -659,7 +659,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'gage-run-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/gage-run-chart/domain/model.types.js').StateFields, 'part'|'operator'|'measurement'|'refValue'|'partsPerRow'|'connectWithin'|'showOperatorMean'|'gageInfo'>>> }} ModuleSet_gageRunChart
+ * @typedef {{ op: 'instance.set', id?: string, module: 'gage-run-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/gage-run-chart/domain/model.types.js').StateFields, 'part'|'operator'|'measurement'|'refValue'|'partsPerRow'|'connectWithin'|'showOperatorMean'|'gageInfo'|'runStripEdits'>>> }} ModuleSet_gageRunChart
  */
 
 /**
@@ -675,7 +675,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'glm-regression', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/glm-regression/domain/model.types.js').StateFields, 'colRefs'|'yRef'|'trialsRef'|'successClass'|'method'|'cutoff'>>> }} ModuleSet_glmRegression
+ * @typedef {{ op: 'instance.set', id?: string, module: 'glm-regression', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/glm-regression/domain/model.types.js').StateFields, 'colRefs'|'yRef'|'trialsRef'|'successClass'|'method'|'cutoff'|'residualsEdits'|'qqEdits'|'cooksEdits'|'rocEdits'>>> }} ModuleSet_glmRegression
  */
 
 /**
@@ -683,7 +683,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'heatmap', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/heatmap/domain/model.types.js').StateFields, 'datasets'|'aggregation'>>> }} ModuleSet_heatmap
+ * @typedef {{ op: 'instance.set', id?: string, module: 'heatmap', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/heatmap/domain/model.types.js').StateFields, 'datasets'|'aggregation'|'chart'>>> }} ModuleSet_heatmap
  */
 
 /**
@@ -719,7 +719,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'hypothesis-test', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/hypothesis-test/domain/model.types.js').StateFields, 'category'|'testType'|'direction'|'alpha'|'powerGoal'|'targetValue'|'targetType'|'colRef1'|'colRef2'|'colRefsK'|'equalVariances'|'equivHypothesis'|'equivSymmetric'|'equivDelta'|'equivLower'|'equivUpper'>>> }} ModuleSet_hypothesisTest
+ * @typedef {{ op: 'instance.set', id?: string, module: 'hypothesis-test', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/hypothesis-test/domain/model.types.js').StateFields, 'category'|'testType'|'direction'|'alpha'|'powerGoal'|'targetValue'|'targetType'|'colRef1'|'colRef2'|'colRefsK'|'equalVariances'|'equivHypothesis'|'equivSymmetric'|'equivDelta'|'equivLower'|'equivUpper'|'residFittedChart'|'residProbChart'|'residHistChart'|'residOrderChart'|'equivChart'>>> }} ModuleSet_hypothesisTest
  */
 
 /**
@@ -727,7 +727,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'individual-value-plot', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/individual-value-plot/domain/model.types.js').StateFields, 'datasets'|'confLevel'>>> }} ModuleSet_individualValuePlot
+ * @typedef {{ op: 'instance.set', id?: string, module: 'individual-value-plot', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/individual-value-plot/domain/model.types.js').StateFields, 'datasets'|'confLevel'|'chart'>>> }} ModuleSet_individualValuePlot
  */
 
 /**
@@ -827,7 +827,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'ishikawa', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/ishikawa/domain/model.types.js').StateFields, 'problem'|'experts'|'catLabels'|'rows'|'snapshots'|'experiments'|'facts'>>> }} ModuleSet_ishikawa
+ * @typedef {{ op: 'instance.set', id?: string, module: 'ishikawa', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/ishikawa/domain/model.types.js').StateFields, 'problem'|'experts'|'catLabels'|'rows'|'snapshots'|'experiments'|'facts'|'paretoEdits'>>> }} ModuleSet_ishikawa
  */
 
 /**
@@ -871,7 +871,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'kano', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/kano/domain/model.types.js').StateFields, 'options'>>> }} ModuleSet_kano
+ * @typedef {{ op: 'instance.set', id?: string, module: 'kano', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/kano/domain/model.types.js').StateFields, 'options'|'scatterEdits'>>> }} ModuleSet_kano
  */
 
 /**
@@ -1083,7 +1083,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'mosaic', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/mosaic/domain/model.types.js').StateFields, 'datasets'>>> }} ModuleSet_mosaic
+ * @typedef {{ op: 'instance.set', id?: string, module: 'mosaic', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/mosaic/domain/model.types.js').StateFields, 'datasets'|'chart'>>> }} ModuleSet_mosaic
  */
 
 /**
@@ -1091,7 +1091,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'msa-typ1', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/msa-typ1/domain/model.types.js').StateFields, 'params'|'columnRef'|'exampleWorksheetId'>>> }} ModuleSet_msaTyp1
+ * @typedef {{ op: 'instance.set', id?: string, module: 'msa-typ1', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/msa-typ1/domain/model.types.js').StateFields, 'params'|'columnRef'|'exampleWorksheetId'|'runChartEdits'|'histogramChart'>>> }} ModuleSet_msaTyp1
  */
 
 /**
@@ -1099,7 +1099,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'msa-typ2', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/msa-typ2/domain/model.types.js').StateFields, 'part'|'operator'|'measurement'|'lsl'|'usl'|'alpha'|'k'|'verdictBasis'|'sigmaHist'|'exampleWorksheetId'>>> }} ModuleSet_msaTyp2
+ * @typedef {{ op: 'instance.set', id?: string, module: 'msa-typ2', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/msa-typ2/domain/model.types.js').StateFields, 'part'|'operator'|'measurement'|'lsl'|'usl'|'alpha'|'k'|'verdictBasis'|'sigmaHist'|'exampleWorksheetId'|'componentsEdits'|'byPartEdits'|'byOperatorEdits'|'interactionEdits'|'xbarEdits'|'rEdits'|'runStripEdits'>>> }} ModuleSet_msaTyp2
  */
 
 /**
@@ -1107,7 +1107,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'msa-typ4', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/msa-typ4/domain/model.types.js').StateFields, 'params'|'refColumn'|'measColumn'>>> }} ModuleSet_msaTyp4
+ * @typedef {{ op: 'instance.set', id?: string, module: 'msa-typ4', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/msa-typ4/domain/model.types.js').StateFields, 'params'|'refColumn'|'measColumn'|'linearityChart'|'pctBiasChart'|'perRefChart'|'residualChart'>>> }} ModuleSet_msaTyp4
  */
 
 /**
@@ -1115,7 +1115,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'msa-typ5', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/msa-typ5/domain/model.types.js').StateFields, 'type'|'positiveLevel'|'weights'|'alpha'|'ruleSet'|'layout'|'trials'|'part'|'appraiser'|'rating'|'reference'|'replicate'|'ratings'|'exampleWorksheetId'>>> }} ModuleSet_msaTyp5
+ * @typedef {{ op: 'instance.set', id?: string, module: 'msa-typ5', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/msa-typ5/domain/model.types.js').StateFields, 'type'|'positiveLevel'|'weights'|'alpha'|'ruleSet'|'layout'|'trials'|'part'|'appraiser'|'rating'|'reference'|'replicate'|'ratings'|'exampleWorksheetId'|'kappaEdits'|'effectivenessEdits'|'sdtEdits'|'runStripEdits'|'heatmapEdits'>>> }} ModuleSet_msaTyp5
  */
 
 /**
@@ -1131,7 +1131,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'msa-typ6', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/msa-typ6/domain/model.types.js').StateFields, 'params'|'columns'|'exampleWorksheetId'>>> }} ModuleSet_msaTyp6
+ * @typedef {{ op: 'instance.set', id?: string, module: 'msa-typ6', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/msa-typ6/domain/model.types.js').StateFields, 'params'|'columns'|'exampleWorksheetId'|'primaryChart'|'secondaryChart'|'driftChart'>>> }} ModuleSet_msaTyp6
  */
 
 /**
@@ -1155,7 +1155,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'multi-vari', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/multi-vari/domain/model.types.js').StateFields, 'measurement'|'factors'|'modelForm'|'estimator'|'showPoints'|'connectMeans'|'showGroupMean'|'showRefLine'|'exampleWorksheetId'>>> }} ModuleSet_multiVari
+ * @typedef {{ op: 'instance.set', id?: string, module: 'multi-vari', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/multi-vari/domain/model.types.js').StateFields, 'measurement'|'factors'|'modelForm'|'estimator'|'showPoints'|'connectMeans'|'showGroupMean'|'showRefLine'|'exampleWorksheetId'|'stripEdits'>>> }} ModuleSet_multiVari
  */
 
 /**
@@ -1163,7 +1163,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'multivariate-control-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/multivariate-control-chart/domain/model.types.js').StateFields, 'columnRefs'|'alpha'|'baselineCount'>>> }} ModuleSet_multivariateControlChart
+ * @typedef {{ op: 'instance.set', id?: string, module: 'multivariate-control-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/multivariate-control-chart/domain/model.types.js').StateFields, 'columnRefs'|'alpha'|'baselineCount'|'chart'>>> }} ModuleSet_multivariateControlChart
  */
 
 /**
@@ -1219,7 +1219,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'outlier-test', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/outlier-test/domain/model.types.js').StateFields, 'colRef'|'alpha'|'side'|'tukeyFactor'|'hampelK'|'zThreshold'|'modZThreshold'|'esdMaxOutliers'|'enabled'|'chartMethod'>>> }} ModuleSet_outlierTest
+ * @typedef {{ op: 'instance.set', id?: string, module: 'outlier-test', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/outlier-test/domain/model.types.js').StateFields, 'colRef'|'alpha'|'side'|'tukeyFactor'|'hampelK'|'zThreshold'|'modZThreshold'|'esdMaxOutliers'|'enabled'|'chartMethod'|'chart'>>> }} ModuleSet_outlierTest
  */
 
 /**
@@ -1263,7 +1263,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'pareto', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/pareto/domain/model.types.js').StateFields, 'datasets'|'aggregation'>>> }} ModuleSet_pareto
+ * @typedef {{ op: 'instance.set', id?: string, module: 'pareto', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/pareto/domain/model.types.js').StateFields, 'datasets'|'aggregation'|'chart'>>> }} ModuleSet_pareto
  */
 
 /**
@@ -1271,7 +1271,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'pie-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/pie-chart/domain/model.types.js').StateFields, 'datasets'>>> }} ModuleSet_pieChart
+ * @typedef {{ op: 'instance.set', id?: string, module: 'pie-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/pie-chart/domain/model.types.js').StateFields, 'datasets'|'chart'>>> }} ModuleSet_pieChart
  */
 
 /**
@@ -1283,7 +1283,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'probability-plot', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/probability-plot/domain/model.types.js').StateFields, 'datasets'>>> }} ModuleSet_probabilityPlot
+ * @typedef {{ op: 'instance.set', id?: string, module: 'probability-plot', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/probability-plot/domain/model.types.js').StateFields, 'datasets'|'chart'>>> }} ModuleSet_probabilityPlot
  */
 
 /**
@@ -1295,7 +1295,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'process-capability', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/process-capability/domain/model.types.js').StateFields, 'params'|'columnRef'|'subgroupColumnRef'|'embeddedValues'|'embeddedLabel'>>> }} ModuleSet_processCapability
+ * @typedef {{ op: 'instance.set', id?: string, module: 'process-capability', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/process-capability/domain/model.types.js').StateFields, 'params'|'columnRef'|'subgroupColumnRef'|'embeddedValues'|'embeddedLabel'|'histogramChart'>>> }} ModuleSet_processCapability
  */
 
 /**
@@ -1483,7 +1483,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'random-generator', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/random-generator/domain/model.types.js').StateFields, 'currentDist'|'params'|'count'|'seed'|'attributes'|'attrCount'|'attrSeed'>>> }} ModuleSet_randomGenerator
+ * @typedef {{ op: 'instance.set', id?: string, module: 'random-generator', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/random-generator/domain/model.types.js').StateFields, 'currentDist'|'params'|'count'|'seed'|'attributes'|'attrCount'|'attrSeed'|'histogramEdits'|'paretoEdits'>>> }} ModuleSet_randomGenerator
  */
 
 /**
@@ -1491,7 +1491,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'rare-event-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/rare-event-chart/domain/model.types.js').StateFields, 'chartTypeId'|'columnRef'>>> }} ModuleSet_rareEventChart
+ * @typedef {{ op: 'instance.set', id?: string, module: 'rare-event-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/rare-event-chart/domain/model.types.js').StateFields, 'chartTypeId'|'columnRef'|'chart'>>> }} ModuleSet_rareEventChart
  */
 
 /**
@@ -1511,7 +1511,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'regression', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/regression/domain/model.types.js').StateFields, 'colRefs'|'yRef'|'wholePlotRef'|'regType'|'polyDegree'|'confLevel'|'alpha'|'excludedTerms'>>> }} ModuleSet_regression
+ * @typedef {{ op: 'instance.set', id?: string, module: 'regression', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/regression/domain/model.types.js').StateFields, 'colRefs'|'yRef'|'wholePlotRef'|'regType'|'polyDegree'|'confLevel'|'alpha'|'excludedTerms'|'scatterEdits'|'residualsEdits'|'orderEdits'|'qqEdits'|'histogramEdits'|'pieEdits'|'barEdits'|'mainEffectsEdits'|'interactionEdits'>>> }} ModuleSet_regression
  */
 
 /**
@@ -1527,7 +1527,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'resampling', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/resampling/domain/model.types.js').StateFields, 'mode'|'statisticId'|'statParams'|'contrast'|'direction'|'target'|'colRef1'|'colRef2'|'colRefsK'|'B'|'seed'|'confidence'|'ciMethod'|'result'>>> }} ModuleSet_resampling
+ * @typedef {{ op: 'instance.set', id?: string, module: 'resampling', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/resampling/domain/model.types.js').StateFields, 'mode'|'statisticId'|'statParams'|'contrast'|'direction'|'target'|'colRef1'|'colRef2'|'colRefsK'|'B'|'seed'|'confidence'|'ciMethod'|'result'|'bootChartEdits'|'permChartEdits'>>> }} ModuleSet_resampling
  */
 
 /**
@@ -1539,7 +1539,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'response-optimization', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/response-optimization/domain/model.types.js').StateFields, 'specs'>>> }} ModuleSet_responseOptimization
+ * @typedef {{ op: 'instance.set', id?: string, module: 'response-optimization', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/response-optimization/domain/model.types.js').StateFields, 'specs'|'contourEdits'>>> }} ModuleSet_responseOptimization
  */
 
 /**
@@ -1591,7 +1591,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'run-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/run-chart/domain/model.types.js').StateFields, 'columnRef'|'alpha'>>> }} ModuleSet_runChart
+ * @typedef {{ op: 'instance.set', id?: string, module: 'run-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/run-chart/domain/model.types.js').StateFields, 'columnRef'|'alpha'|'chart'>>> }} ModuleSet_runChart
  */
 
 /**
@@ -1599,7 +1599,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'sample-size', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/sample-size/domain/model.types.js').StateFields, 'category'|'testType'|'direction'|'alpha'|'power'|'effect'>>> }} ModuleSet_sampleSize
+ * @typedef {{ op: 'instance.set', id?: string, module: 'sample-size', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/sample-size/domain/model.types.js').StateFields, 'category'|'testType'|'direction'|'alpha'|'power'|'effect'|'powerCurveEdits'>>> }} ModuleSet_sampleSize
  */
 
 /**
@@ -1607,7 +1607,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'short-run-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/short-run-chart/domain/model.types.js').StateFields, 'valuesRef'|'groupsRef'>>> }} ModuleSet_shortRunChart
+ * @typedef {{ op: 'instance.set', id?: string, module: 'short-run-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/short-run-chart/domain/model.types.js').StateFields, 'valuesRef'|'groupsRef'|'charts'>>> }} ModuleSet_shortRunChart
  */
 
 /**
@@ -1783,7 +1783,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'time-weighted-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/time-weighted-chart/domain/model.types.js').StateFields, 'chartTypeId'|'columnRef'|'sigmaMethod'|'baselineCount'|'targetOverride'|'sigmaOverride'|'params'>>> }} ModuleSet_timeWeightedChart
+ * @typedef {{ op: 'instance.set', id?: string, module: 'time-weighted-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/time-weighted-chart/domain/model.types.js').StateFields, 'chartTypeId'|'columnRef'|'sigmaMethod'|'baselineCount'|'targetOverride'|'sigmaOverride'|'params'|'charts'>>> }} ModuleSet_timeWeightedChart
  */
 
 /**
@@ -1839,7 +1839,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'transformed-imr-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/transformed-imr-chart/domain/model.types.js').StateFields, 'columnRef'|'lambdaMode'|'lambdaManual'>>> }} ModuleSet_transformedImrChart
+ * @typedef {{ op: 'instance.set', id?: string, module: 'transformed-imr-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/transformed-imr-chart/domain/model.types.js').StateFields, 'columnRef'|'lambdaMode'|'lambdaManual'|'chart'|'mrChart'>>> }} ModuleSet_transformedImrChart
  */
 
 /**
@@ -2211,7 +2211,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'xy-plot', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/xy-plot/domain/model.types.js').StateFields, 'datasets'>>> }} ModuleSet_xyPlot
+ * @typedef {{ op: 'instance.set', id?: string, module: 'xy-plot', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/xy-plot/domain/model.types.js').StateFields, 'datasets'|'chart'>>> }} ModuleSet_xyPlot
  */
 
 /**

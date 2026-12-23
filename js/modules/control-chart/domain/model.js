@@ -2,12 +2,12 @@
  * D.Mike — Regelkarte für Variablen (I-MR, X̄-R, X̄-S): Model.
  *
  * Gespeichert werden Kartentyp, Untergruppengröße, Messwertspalte, Phase I,
- * Stufen, Spezifikationsgrenzen, die angehakten Nelson-Regeln, die
- * Anmerkungen je Punkt (je Spalte und Untergruppengröße, `annotations.js`) und die für
- * Phase II eingefrorenen Grenzen. Ansicht:
- * die Editor-Einstellungen je Teilkarte (`charts`) und das Beispielblatt.
- * Ergebnis und Punkte liefern die Ableitungen aus Model und Arbeitsblatt; die
- * Engine läuft je wirksamer Änderung einmal (Merker in `analyze.js`).
+ * Stufen, Spezifikationsgrenzen, die angehakten Nelson-Regeln, die Anmerkungen
+ * je Punkt (je Spalte und Untergruppengröße, `annotations.js`) und die für Phase
+ * II eingefrorenen Grenzen. Inhalt sind auch die Editor-Einstellungen je
+ * Teilkarte (`charts`). Ansicht: das Beispielblatt. Ergebnis und Punkte liefern
+ * die Ableitungen aus Model und Arbeitsblatt; die Engine läuft je wirksamer
+ * Änderung einmal (Merker in `analyze.js`).
  *
  * Anmerkungen und eingefrorene Grenzen schreibt der API-Client nur über Kommandos:
  * das Setzen einer Anmerkung prüft den Punkt, das Einfrieren braucht die
@@ -117,10 +117,10 @@ export const State = defineModel({
       }),
       excludedIndices: list(number({ integer: true, min: 0 })),
     }, { nullable: true, apiWrite: false }),
+    charts: map(text(), controlChart.edits()),
   },
   view: {
     exampleWorksheetId: text({ nullable: true }),
-    charts: map(text(), controlChart.edits()),
   },
   invariants: {
     subgroupRange: {

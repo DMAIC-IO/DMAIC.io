@@ -44,7 +44,7 @@ suite('process-capability: Model — Schema', () => {
     assertEqual(m.subgroupColumnRef, null);
     assertEqual(m.embeddedValues, null);
     assertEqual(m.embeddedLabel, '');
-    assertEqual(State.schema.view.histogramChart.kind, histogramChart.edits().kind);
+    assertEqual(State.schema.fields.histogramChart.kind, histogramChart.edits().kind);
   });
 });
 

@@ -44,10 +44,10 @@ suite('rare-event-chart: Model — Schema und Vorgaben', () => {
     assertEqual(c.nullable, true);
   });
 
-  test('Felder und Ansicht: Beispielblatt und Editor-Einstellungen des Diagramms', () => {
-    assertDeepEqual(Object.keys(State.schema.fields), ['chartTypeId', 'columnRef']);
-    assertDeepEqual(Object.keys(State.schema.view).sort(), ['chart', 'exampleWorksheetId']);
-    assertEqual(State.schema.view.chart.kind, controlChart.edits().kind);
+  test('Felder samt Editor-Einstellungen des Diagramms; Ansicht: Beispielblatt', () => {
+    assertDeepEqual(Object.keys(State.schema.fields), ['chartTypeId', 'columnRef', 'chart']);
+    assertDeepEqual(Object.keys(State.schema.view), ['exampleWorksheetId']);
+    assertEqual(State.schema.fields.chart.kind, controlChart.edits().kind);
     assertEqual(State.schema.view.exampleWorksheetId.nullable, true);
   });
 
@@ -73,8 +73,9 @@ suite('rare-event-chart: Model — Schema und Vorgaben', () => {
     }
     const v = new State();
     v.exampleWorksheetId = 'x';
-    v.chart = { title: 'T' };
     assertEqual(v.hasContent(), false);
+    v.chart = { title: 'T' };
+    assertEqual(v.hasContent(), true, 'Diagramm-Einstellungen');
   });
 });
 

@@ -2,12 +2,12 @@
  * D.Mike — Stichprobenumfang: Model.
  *
  * Gespeichert werden Kategorie, Testtyp, Testrichtung, α, Ziel-Power und die
- * Effektangaben aller drei Varianten unter `effect` (Regel M6: es wirken nur
- * die der gewählten Kategorie und des Testtyps, siehe `activeParams`).
- * Ansicht: die Editor-Einstellungen der Power-Kurve. Das Ergebnis liefert die
+ * Effektangaben aller drei Varianten unter `effect` (Regel M6: es wirken nur die
+ * der gewählten Kategorie und des Testtyps, siehe `activeParams`). Inhalt sind
+ * auch die Editor-Einstellungen der Power-Kurve. Das Ergebnis liefert die
  * Ableitung `result`.
  */
-import { defineModel, number, oneOf, object } from '../../../core/model.js';
+import { defineModel, number, oneOf, object, hasChartSettings } from '../../../core/model.js';
 import { roundTo } from '../../../core/number-format.js';
 import scatterChart from '../../../widgets/scatter-chart/schema.js';
 import { VARIANTS, variantOf } from './variants.js';
@@ -55,8 +55,6 @@ export class State extends defineModel({
         sigma: number({ nullable: true, exclusiveMin: 0 }),
       }),
     }),
-  },
-  view: {
     powerCurveEdits: scatterChart.edits(),
   },
   derived: {
@@ -97,11 +95,11 @@ export class State extends defineModel({
   },
 }) {
   /**
-   * Inhalt hat die Instanz, sobald eine Effektangabe steht; Kategorie,
+   * Inhalt hat die Instanz, sobald eine Effektangabe oder eine Diagramm-Einstellung steht; Kategorie,
    * Testtyp, Richtung, α und Power allein zählen nicht.
    * @returns {boolean}
    */
   hasContent() {
-    return Object.values(this.effect).some((g) => Object.values(g).some((v) => v !== null));
+    return Object.values(this.effect).some((g) => Object.values(g).some((v) => v !== null)) || hasChartSettings(this);
   }
 }

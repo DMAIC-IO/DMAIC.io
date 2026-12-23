@@ -40,18 +40,6 @@
     "exampleWorksheetId": {
       "help": "Die Kennung des Beispielblatts, aus dem dieses Modul geladen wurde; leer, wenn es nicht aus einem Beispiel stammt."
     },
-    "residualsEdits": {
-      "help": "Die Einstellungen aus dem Diagramm-Editor des Diagramms Residuen gegen angepasste Werte; leer, solange nichts geändert ist."
-    },
-    "qqEdits": {
-      "help": "Die Einstellungen aus dem Diagramm-Editor des Normal-Q-Q-Plots der Devianz-Residuen; leer, solange nichts geändert ist."
-    },
-    "cooksEdits": {
-      "help": "Die Einstellungen aus dem Diagramm-Editor des Diagramms Cook’s Distance; leer, solange nichts geändert ist."
-    },
-    "rocEdits": {
-      "help": "Die Einstellungen aus dem Diagramm-Editor der ROC-Kurve; leer, solange nichts geändert ist."
-    },
     "result": {
       "help": "Das angepasste verallgemeinerte lineare Modell als Zahlen: Familie, Kennzahlen der Güte, Koeffiziententabelle, Warnungen und Gleichung. Leer ohne X oder Y und wenn die Anpassung scheitert; dann nennt der Fehlergrund den Grund."
     },

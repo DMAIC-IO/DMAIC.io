@@ -32,5 +32,7 @@
   "statClY": "CL (y)",
   "limitUcl": "UCL",
   "limitCl": "CL",
-  "limitLcl": "LCL"
+  "limitLcl": "LCL",
+  "chartI": "Einzelwertkarte (I)",
+  "chartMr": "MR-Karte"
 }

@@ -42,14 +42,14 @@ suite('hypothesis-test Model', () => {
     assertEqual(m.hasContent(), false);
   });
 
-  test('gespeicherter Stand ohne Diagramm-Schlüssel lädt unverändert; Diagrammeinstellungen sind kein Inhalt', () => {
+  test('gespeicherter Stand ohne Diagramm-Schlüssel lädt unverändert; Diagrammeinstellungen sind Inhalt', () => {
     const saved = new State({ cycle: 'dmaic' }).toJSON();
     for (const k of ['residFittedChart', 'residProbChart', 'residHistChart', 'residOrderChart', 'equivChart']) delete saved[k];
     const old = State.fromJSON(saved);
     for (const k of ['residFittedChart', 'residProbChart', 'residHistChart', 'residOrderChart', 'equivChart']) assertDeepEqual(old.toJSON()[k], {});
     const edited = State.fromJSON({ ...old.toJSON(), residHistChart: { title: 'X' } });
     assertEqual(edited.residHistChart.title, 'X');
-    assertEqual(edited.hasContent(), false);
+    assertEqual(edited.hasContent(), true);
   });
 
   test('setCategory: Varianz bei gepaart erzwingt two', () => {

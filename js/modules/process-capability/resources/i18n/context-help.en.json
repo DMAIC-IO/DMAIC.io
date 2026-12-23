@@ -37,9 +37,6 @@
     "embeddedLabel": {
       "help": "The title of the loaded example data, '' when none are loaded."
     },
-    "histogramChart": {
-      "help": "The settings of the histogram editor (title, axes, reference lines, appearance)."
-    },
     "analysis": {
       "help": "The capability analysis for the current inputs and data: result (the result or null), methods (the estimators that fit the data), method (the one used), hint (the reason why there is no result, or a note on the result, as text in the active language, or null) and empty (neither a measurement column nor example data set). result is null while no data are chosen, no limit is entered, the upper limit does not exceed the lower one, fewer than 2 values are present, the values show no spread or σ within is 0, the estimator cannot be computed or, in column mode, no fitting subgroup column is chosen."
     },

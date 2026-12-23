@@ -274,5 +274,6 @@
     "hyperK": "Bei der hypergeometrischen Verteilung darf die Zahl der Erfolgszustände (K) die Populationsgröße (N) nicht übersteigen.",
     "hyperN": "Bei der hypergeometrischen Verteilung darf die Stichprobe (n) die Populationsgröße (N) nicht übersteigen.",
     "uniqueAttributeIds": "Jede Kategorie der attributiven Verteilung braucht eine eigene Kennung."
-  }
+  },
+  "paretoTitle": "Pareto-Diagramm"
 }

@@ -3,12 +3,12 @@
  *
  * Gespeichert werden die gewählten Spalten in Klickfolge (die erste ist X, die
  * zweite Y), das Konfidenzniveau als Anteil und der Koeffizient der Matrix.
- * Ansicht: die Filter der Matrix, die Editor-Einstellungen der Streudiagramme
- * und das Beispielblatt. Ergebnis, Matrix, Rohpaare und Fehlergrund liefern
- * die Ableitungen aus Model und Arbeitsblatt; die Engine läuft je Änderung
- * einmal (Merker in `analyze.js`).
+ * Inhalt sind auch die Editor-Einstellungen der Streudiagramme. Ansicht: die
+ * Filter der Matrix und das Beispielblatt. Ergebnis, Matrix, Rohpaare und
+ * Fehlergrund liefern die Ableitungen aus Model und Arbeitsblatt; die Engine
+ * läuft je Änderung einmal (Merker in `analyze.js`).
  */
-import { defineModel, text, number, oneOf, list, map, columnRef } from '../../../core/model.js';
+import { defineModel, text, number, oneOf, list, map, columnRef, hasChartSettings } from '../../../core/model.js';
 import scatterChart from '../../../widgets/scatter-chart/schema.js';
 import { analyze, errorMessage } from './analyze.js';
 import { confFromSetting } from './confidence.js';
@@ -34,13 +34,13 @@ export class State extends defineModel({
     colRefs: list(columnRef({ nullable: false, types: ['numeric', 'currency', 'percent', 'date', 'time'], minCount: 5 }), { default: [] }),
     confidenceLevel: number({ min: 0.5, max: 0.9999, default: (c) => confFromSetting(c.confidenceLevel) }),
     matrixMethod: oneOf(['pearson', 'spearman', 'kendall'], { default: 'pearson' }),
+    pairEdits: scatterChart.edits({ label: 'sectionScatter' }),
+    matrixEdits: map(text(), scatterChart.edits({ label: 'sectionScatterMatrix' })),
   },
   view: {
     filterMinR: number({ nullable: true, min: 0, max: 1 }),
     filterMaxP: number({ nullable: true, min: 0, max: 1 }),
     exampleWorksheetId: text({ nullable: true }),
-    pairEdits: scatterChart.edits(),
-    matrixEdits: map(text(), scatterChart.edits()),
   },
   invariants: {
     uniqueColumnRefs: {
@@ -138,10 +138,10 @@ export class State extends defineModel({
   derivedBulk: ['pairs'],
 }) {
   /**
-   * Inhalt hat die Instanz, sobald eine Spalte gewählt ist (wie bisher).
+   * Inhalt hat die Instanz, sobald eine Spalte gewählt oder ein Diagramm eingestellt ist.
    * @returns {boolean}
    */
   hasContent() {
-    return this.colRefs.length > 0;
+    return this.colRefs.length > 0 || hasChartSettings(this);
   }
 }

@@ -39,10 +39,10 @@ suite('distribution-fit: Model — Schema und Vorgaben', () => {
     assertEqual(c.nullable, true);
   });
 
-  test('Ansicht: Beispielblatt und Editor-Einstellungen des Histogramms', () => {
-    assertDeepEqual(Object.keys(State.schema.view).sort(), ['chart', 'exampleWorksheetId']);
-    assertEqual(State.schema.view.chart.kind, histogramChart.edits().kind);
-    assertDeepEqual(Object.keys(State.schema.fields).sort(), ['columnRef', 'dataType', 'trials']);
+  test('Editor-Einstellungen des Histogramms sind Inhalt, das Beispielblatt Ansicht', () => {
+    assertDeepEqual(Object.keys(State.schema.view), ['exampleWorksheetId']);
+    assertEqual(State.schema.fields.chart.kind, histogramChart.edits().kind);
+    assertDeepEqual(Object.keys(State.schema.fields).sort(), ['chart', 'columnRef', 'dataType', 'trials']);
   });
 
   test('Vorgaben und kein Inhalt', () => {

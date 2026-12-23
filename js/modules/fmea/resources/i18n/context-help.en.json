@@ -79,9 +79,6 @@
     "collapsed": {
       "help": "The ids of the collapsed risk cards."
     },
-    "burndownEdits": {
-      "help": "The settings from the chart editor of the burndown, such as title and axis labels."
-    },
     "stats": {
       "help": "The key figures of the active rating method, as the key-figure cards above the risk list show them."
     },

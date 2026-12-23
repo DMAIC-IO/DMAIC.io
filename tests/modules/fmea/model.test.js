@@ -184,7 +184,7 @@ suite('fmea Model — Lesefläche und API-Katalog', () => {
 
   test('read() ohne Parameter: Felder und die drei Ableitungen, ohne Ansichtsfelder', () => {
     const out = read(legacy(), { fields: ['method', 'fmeaType', 'risks', 'scales', 'stats', 'riskRatings', 'burndown'] });
-    assertDeepEqual(Object.keys(out), ['method', 'fmeaType', 'risks', 'scales', 'stats', 'riskRatings', 'burndown']);
+    assertDeepEqual(Object.keys(out), ['method', 'fmeaType', 'risks', 'scales', 'burndownEdits', 'stats', 'riskRatings', 'burndown']);
     assertEqual(out.risks[1].sev, 10, 'S 15 auf 10 geklemmt (A9)');
     assertEqual(out.risks[0].actions[0].id, 'a1');
     assertTrue(!('collapsed' in read(legacy())));
@@ -194,9 +194,9 @@ suite('fmea Model — Lesefläche und API-Katalog', () => {
       'removeRiskAction', 'setActionValue', 'setScaleValue', 'resetScales', 'sortByPriority']);
     assertDeepEqual(Object.keys(entry.actions.setActionValue.keys), ['riskId', 'actionId', 'field', 'value']);
   });
-  test('instance.set: method, fmeaType, risks, scales; Invarianten', () => {
-    assertDeepEqual(entry.settable, ['method', 'fmeaType', 'risks', 'scales']);
+  test('instance.set: method, fmeaType, risks, scales, burndownEdits; Invarianten', () => {
+    assertDeepEqual(entry.settable, ['method', 'fmeaType', 'risks', 'scales', 'burndownEdits']);
     assertDeepEqual(entry.invariants, ['riskIds', 'actionIds', 'knownCollapsed', 'knownScaleKeys']);
-    assertDeepEqual(entry.viewFields, ['collapsed', 'burndownEdits']);
+    assertDeepEqual(entry.viewFields, ['collapsed']);
   });
 });

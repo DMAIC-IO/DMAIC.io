@@ -34,18 +34,6 @@
     "exampleWorksheetId": {
       "help": "Die id des Beispiel-Arbeitsblatts, aus dem dieses Modul befüllt wurde; leer, wenn keines geladen wurde."
     },
-    "linearityChart": {
-      "help": "Die Einstellungen des Linearitäts-Plots aus dem Diagramm-Editor (Titel, Achsen, Reihen)."
-    },
-    "pctBiasChart": {
-      "help": "Die Einstellungen des Diagramms „%Bias über Referenz“ aus dem Diagramm-Editor (Titel, Achsen, Reihen)."
-    },
-    "perRefChart": {
-      "help": "Die Einstellungen des Diagramms „Messwerte je Referenz“ aus dem Diagramm-Editor (Titel, Achsen, Reihen)."
-    },
-    "residualChart": {
-      "help": "Die Einstellungen des Residuen-Diagramms aus dem Diagramm-Editor (Titel, Achsen, Reihen)."
-    },
     "result": {
       "help": "Das gerechnete Ergebnis, jede Kennzahl unter keys einzeln beschrieben; leer, solange eine Spalte oder lesbare Wertepaare fehlen. Lehnt die Rechnung die Eingaben ab, steht nur der Grund da."
     },

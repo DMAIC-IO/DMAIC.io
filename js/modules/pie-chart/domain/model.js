@@ -2,10 +2,10 @@
  * D.Mike — Tortendiagramm: Model.
  *
  * Gespeichert wird eine Zeile der Datensätze: die Wertespalte (Pflicht) und
- * optional eine Beschriftungsspalte. Ohne Beschriftung zählt jedes Segment
- * die Häufigkeit eines Werts, mit Beschriftung die Summe der Werte je
- * Beschriftung. Ansicht: die Editor-Einstellungen des Diagramms. Die
- * Segmente liefert die Ableitung `stats` aus Model und Arbeitsblatt.
+ * optional eine Beschriftungsspalte. Ohne Beschriftung zählt jedes Segment die
+ * Häufigkeit eines Werts, mit Beschriftung die Summe der Werte je Beschriftung.
+ * Inhalt sind auch die Editor-Einstellungen des Diagramms. Die Segmente liefert
+ * die Ableitung `stats` aus Model und Arbeitsblatt.
  */
 import { defineModel, text, columnRef, datasets } from '../../../core/model.js';
 import { sourceColumns } from '../../../core/source-columns.js';
@@ -36,10 +36,10 @@ export const State = defineModel({
       value: columnRef({ minCount: 1, required: true }),
       label: columnRef({ minCount: 1, group: true }),
     }),
+    chart: pieChart.edits(),
   },
   view: {
     exampleWorksheetId: text({ nullable: true }),
-    chart: pieChart.edits(),
   },
   derived: {
     /**

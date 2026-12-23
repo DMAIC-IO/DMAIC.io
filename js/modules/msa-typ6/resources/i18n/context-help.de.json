@@ -40,15 +40,6 @@
     "exampleWorksheetId": {
       "help": "Die id des Beispiel-Arbeitsblatts, aus dem dieses Modul befüllt wurde; leer, wenn keines geladen wurde."
     },
-    "primaryChart": {
-      "help": "Die Einstellungen der Lagekarte (Einzelwerte bzw. Mittelwerte) aus dem Diagramm-Editor."
-    },
-    "secondaryChart": {
-      "help": "Die Einstellungen der Streuungskarte (gleitende Spannweite bzw. Spannweite) aus dem Diagramm-Editor."
-    },
-    "driftChart": {
-      "help": "Die Einstellungen der Driftgrafik aus dem Diagramm-Editor (Titel, Achsen, Reihen)."
-    },
     "driftConfig": {
       "help": "Die Darstellung der Driftgrafik: Messwerte über der Zeitachse und die Regressionsgerade, gerechnet aus den gewählten Spalten."
     },

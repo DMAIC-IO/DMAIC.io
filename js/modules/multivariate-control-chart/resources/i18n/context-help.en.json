@@ -10,9 +10,6 @@
     "baselineCount": {
       "help": "How many of the first complete rows form the baseline (Phase I) from which mean and covariance are estimated, label Baseline Count. Empty (shown as “all”) means all rows. At least p + 2 rows are needed for p variables; below that a notice appears instead of a result. A number larger than the number of rows acts like all. Whole numbers from 1 are allowed, anything else is rejected. After a change the analysis is recomputed."
     },
-    "chart": {
-      "help": "The settings from the chart editor of the T² chart (title, axis titles, font sizes, background, reference lines, point colour, symbol, size and outline of the series); empty while nothing has been changed."
-    },
     "exampleWorksheetId": {
       "help": "The id of the example worksheet this module was loaded from; empty if it does not come from an example."
     },

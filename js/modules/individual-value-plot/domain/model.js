@@ -1,10 +1,10 @@
 /**
  * D.Mike — Einzelwertdiagramm: Model.
  *
- * Gespeichert werden die Datensätze (je Zeile eine Wertespalte und bis zu
- * drei Gruppenspalten) und das Konfidenzniveau. Ansicht: Statistik-Schalter
- * und die Editor-Einstellungen des Diagramms. Die Kennzahlen liefert die
- * Ableitung `stats` aus Model und Arbeitsblatt.
+ * Gespeichert werden die Datensätze (je Zeile eine Wertespalte und bis zu drei
+ * Gruppenspalten) und das Konfidenzniveau. Inhalt sind auch die
+ * Editor-Einstellungen des Diagramms. Ansicht: der Statistik-Schalter. Die
+ * Kennzahlen liefert die Ableitung `stats` aus Model und Arbeitsblatt.
  */
 import { defineModel, text, number, boolean, columnRef, datasets } from '../../../core/model.js';
 import { CHART_COLORS } from '../../../core/chart/chart-colors.js';
@@ -71,11 +71,11 @@ export const State = defineModel({
       group3: columnRef({ group: true }),
     }, { multi: true, colors: CHART_COLORS }),
     confLevel: number({ exclusiveMin: 0, exclusiveMax: 100, step: 0.1, default: (c) => Math.min(99.9, Math.max(0.1, c.confidenceLevel)) }),
+    chart: individualValuePlotChart.edits(),
   },
   view: {
     exampleWorksheetId: text({ nullable: true }),
     showStats: boolean({ default: true }),
-    chart: individualValuePlotChart.edits(),
   },
   derived: {
     /**

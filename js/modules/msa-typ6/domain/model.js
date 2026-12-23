@@ -2,9 +2,9 @@
  * D.Mike — MSA Typ 6: Model.
  *
  * Gespeichert werden die neun Eingaben (`params`), die drei Spaltenbezüge
- * (`columns`), die übernommene Typ-1-Instanz und das Beispiel-Arbeitsblatt;
- * Ansicht: die Editor-Einstellungen der zwei Regelkarten und der Driftgrafik.
- * Das Ergebnis rechnet die Ableitung `result` aus Model und Arbeitsblatt.
+ * (`columns`), die übernommene Typ-1-Instanz und das Beispiel-Arbeitsblatt; dazu
+ * die Editor-Einstellungen der zwei Regelkarten und der Driftgrafik. Das
+ * Ergebnis rechnet die Ableitung `result` aus Model und Arbeitsblatt.
  *
  * Gespeichert: `{ _schema, params: { measurementName, unit, chartType,
  * limitsMode, baselineK, mu0, sigma0, enabledRules, alpha }, columns:
@@ -13,7 +13,7 @@
  * an den Pfaden der Altform.
  */
 import {
-  defineModel, command, object, text, number, oneOf, list, boolean, columnRef,
+  defineModel, command, object, text, number, oneOf, list, boolean, columnRef, hasChartSettings,
 } from '../../../core/model.js';
 import { requireForm } from '../../../core/validate.js';
 import ControlChart from '../../../widgets/control-chart/schema.js';
@@ -202,11 +202,9 @@ export class State extends defineModel({
     }, { keysOf: 'Columns' }),
     sourceTyp1InstanceId: text({ nullable: true, apiWrite: false }),
     exampleWorksheetId: text({ nullable: true }),
-  },
-  view: {
-    primaryChart: ControlChart.edits(),
-    secondaryChart: ControlChart.edits(),
-    driftChart: ScatterChart.edits(),
+    primaryChart: ControlChart.edits({ label: 'charts.primary' }),
+    secondaryChart: ControlChart.edits({ label: 'charts.secondary' }),
+    driftChart: ScatterChart.edits({ label: 'charts.drift' }),
   },
   derived: {
     /**
@@ -261,9 +259,9 @@ export class State extends defineModel({
     }),
   },
 }) {
-  /** @returns {boolean} wahr bei einer gewählten Spalte oder einem Merkmalsnamen (steuert die Rückfrage vor dem Überschreiben) */
+  /** @returns {boolean} wahr bei einer gewählten Spalte, einem Merkmalsnamen oder Diagramm-Einstellungen (steuert die Rückfrage vor dem Überschreiben) */
   hasContent() {
     const c = this.columns;
-    return Boolean(c.timestamp) || Boolean(c.value) || Boolean(c.subgroup) || Boolean(this.params.measurementName);
+    return Boolean(c.timestamp) || Boolean(c.value) || Boolean(c.subgroup) || Boolean(this.params.measurementName) || hasChartSettings(this);
   }
 }

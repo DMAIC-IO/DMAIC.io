@@ -5,6 +5,7 @@
  */
 import { suite, test, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { State } from '../../../js/modules/correlation/domain/model.js';
+import { fieldsWithOwnHelp } from '../../helpers/chart-settings.js';
 
 const MOD = '../../../js/modules/correlation/';
 const LANGS = ['de', 'en'];
@@ -42,8 +43,8 @@ suite('correlation Texte in ui.<lang>.json', () => {
 
 suite('correlation Kontexthilfe in context-help.<lang>.json', () => {
   test('jedes Feld und jede Ableitung hat einen Hilfetext', async () => {
-    const top = [...Object.keys(State.schema.fields), ...Object.keys(State.schema.view),
-      'activeParams', 'activeMultiSlots', 'mode', 'result', 'matrixResult', 'error', 'pairs'];
+    const top = [...fieldsWithOwnHelp(State), ...Object.keys(State.schema.view),
+      'matrixEdits', 'activeParams', 'activeMultiSlots', 'mode', 'result', 'matrixResult', 'error', 'pairs'];
     for (const lang of LANGS) {
       const { fields } = await contextHelp(lang);
       assertDeepEqual(Object.keys(fields).sort(), [...top].sort(), lang);

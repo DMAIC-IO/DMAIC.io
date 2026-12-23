@@ -2,15 +2,14 @@
  * D.Mike — Zielgrößenoptimierung: Model.
  *
  * Gespeichert werden die Vorgaben je Modell (`specs`, Schlüssel ist die
- * Modell-id, Einträge teilweise: fehlende Schlüssel kommen aus der Saat) und
- * das letzte Optimum mit den Modellen, über die es gerechnet wurde
- * (`optimization`, nur der Lauf `runOptimize` schreibt es). Ansicht: die
+ * Modell-id, Einträge teilweise: fehlende Schlüssel kommen aus der Saat) und das
+ * letzte Optimum mit den Modellen, über die es gerechnet wurde (`optimization`,
+ * nur der Lauf `runOptimize` schreibt es). Inhalt sind auch die
  * Editor-Einstellungen der Wirkungsfläche. Die Modelle selbst gehören den
- * Regressions- und GLM-Instanzen; die Ableitungen lesen sie über den Leser
- * und liefern Auswahl, wirksame Vorgaben, Sperrgründe und den Stand des
- * Ergebnisses.
+ * Regressions- und GLM-Instanzen; die Ableitungen lesen sie über den Leser und
+ * liefern Auswahl, wirksame Vorgaben, Sperrgründe und den Stand des Ergebnisses.
  */
-import { defineModel, command, text, number, boolean, oneOf, list, object, map, cell, unchecked } from '../../../core/model.js';
+import { defineModel, command, text, number, boolean, oneOf, list, object, map, cell, unchecked, hasChartSettings } from '../../../core/model.js';
 import { requireBoolean, requireEnum, requireNumber } from '../../../core/validate.js';
 import contourChart from '../../../widgets/contour-chart/schema.js';
 import { from0 } from './migrations.js';
@@ -116,8 +115,6 @@ export class State extends defineModel({
       }),
       basis: object({ models: text(), specs: text() }, { optional: true }),
     }, { nullable: true, apiWrite: false }),
-  },
-  view: {
     contourEdits: contourChart.edits(),
   },
   invariants: {
@@ -277,10 +274,10 @@ export class State extends defineModel({
   },
 }) {
   /**
-   * Inhalt hat die Instanz mit einem Optimum oder einem gewählten Modell.
+   * Inhalt hat die Instanz mit einem Optimum, einem gewählten Modell oder Diagramm-Einstellungen.
    * @returns {boolean}
    */
   hasContent() {
-    return this.optimization != null || Object.values(this.specs).some((e) => e.selected === true);
+    return this.optimization != null || Object.values(this.specs).some((e) => e.selected === true) || hasChartSettings(this);
   }
 }

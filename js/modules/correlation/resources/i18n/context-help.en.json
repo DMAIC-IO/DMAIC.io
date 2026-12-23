@@ -19,9 +19,6 @@
     "exampleWorksheetId": {
       "help": "The identifier of the example sheet this module was loaded from; empty if it does not come from an example."
     },
-    "pairEdits": {
-      "help": "The settings from the chart editor of the scatter plot with two columns (title, axis titles, font sizes, background, colour, symbol, size and outline of the series); empty while nothing has been changed."
-    },
     "matrixEdits": {
       "help": "The settings from the chart editor per scatter plot of the matrix, per column pair under “i-j” (positions of the two columns in the choice, from 0); empty while nothing has been changed. They follow the position, not the column."
     },

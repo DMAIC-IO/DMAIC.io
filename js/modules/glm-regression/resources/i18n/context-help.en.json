@@ -40,18 +40,6 @@
     "exampleWorksheetId": {
       "help": "The id of the example sheet this module was loaded from; empty when it does not come from an example."
     },
-    "residualsEdits": {
-      "help": "The settings from the chart editor of the residuals versus fitted values chart; empty while nothing is changed."
-    },
-    "qqEdits": {
-      "help": "The settings from the chart editor of the normal Q-Q plot of the deviance residuals; empty while nothing is changed."
-    },
-    "cooksEdits": {
-      "help": "The settings from the chart editor of the Cook’s distance chart; empty while nothing is changed."
-    },
-    "rocEdits": {
-      "help": "The settings from the chart editor of the ROC curve; empty while nothing is changed."
-    },
     "result": {
       "help": "The fitted generalized linear model as numbers: family, goodness-of-fit figures, coefficient table, warnings and equation. Empty without X or Y and when the fit fails; the error then names the reason."
     },

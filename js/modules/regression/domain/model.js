@@ -1,16 +1,16 @@
 /**
  * D.Mike — Regression: Model.
  *
- * Gespeichert werden die Einflussgrößen X und die Zielgröße Y, Modellform,
- * Grad, Konfidenz und α als Anteil, ausgeschlossene Terme, Hinweis, Quelle und
- * offene Vorgabe einer Versuchsübernahme (`importExperiment`) sowie das gespeicherte Modell (id, Name,
- * Momentaufnahme). Ansicht: Reiter, gezeigtes Einzelmodell, Sortierung,
- * Bänder, Beispielblatt und die Editor-Einstellungen der Diagramme.
- * Ergebnis, Fehlergrund, Terme, Grade, Übernahme-Optionen und das Modell für
- * andere Module liefern die Ableitungen aus Model und Arbeitsblatt; die
- * Engine läuft je Änderung einmal (Merker in `analyze.js`).
+ * Gespeichert werden die Einflussgrößen X und die Zielgröße Y, Modellform, Grad,
+ * Konfidenz und α als Anteil, ausgeschlossene Terme, Hinweis, Quelle und offene
+ * Vorgabe einer Versuchsübernahme (`importExperiment`) sowie das gespeicherte
+ * Modell (id, Name, Momentaufnahme). Inhalt sind auch die Editor-Einstellungen
+ * der Diagramme. Ansicht: Reiter, gezeigtes Einzelmodell, Sortierung, Bänder und
+ * Beispielblatt. Ergebnis, Fehlergrund, Terme, Grade, Übernahme-Optionen und das
+ * Modell für andere Module liefern die Ableitungen aus Model und Arbeitsblatt;
+ * die Engine läuft je Änderung einmal (Merker in `analyze.js`).
  */
-import { defineModel, command, text, number, boolean, oneOf, list, map, object, columnRef } from '../../../core/model.js';
+import { defineModel, command, text, number, boolean, oneOf, list, map, object, columnRef, hasChartSettings } from '../../../core/model.js';
 import { roundTo } from '../../../core/number-format.js';
 import scatterChart from '../../../widgets/scatter-chart/schema.js';
 import histogramChart from '../../../widgets/histogram-chart/schema.js';
@@ -232,6 +232,15 @@ export class State extends defineModel({
       createdAt: text({ optional: true }),
       updatedAt: text({ optional: true }),
     }, { nullable: true, apiWrite: false, omitOnRead: true }),
+    scatterEdits: scatterChart.edits({ label: 'tabRegression' }),
+    residualsEdits: scatterChart.edits({ label: 'residualsVsFitted' }),
+    orderEdits: scatterChart.edits({ label: 'residualsVsOrder' }),
+    qqEdits: scatterChart.edits({ label: 'qqTitle' }),
+    histogramEdits: histogramChart.edits({ label: 'histTitle' }),
+    pieEdits: pieChart.edits({ label: 'ssPieChart' }),
+    barEdits: barChart.edits({ label: 'ssBarChart' }),
+    mainEffectsEdits: map(text(), scatterChart.edits({ label: 'tabMainEffects' })),
+    interactionEdits: map(text(), scatterChart.edits({ label: 'tabInteraction' })),
   },
   view: {
     activeTab: oneOf(['scatter', 'residuals', 'order', 'qq', 'histogram', 'ss-pie', 'main-effects', 'interaction'], { default: 'scatter' }),
@@ -240,15 +249,6 @@ export class State extends defineModel({
     showCI: boolean({ default: true }),
     showPI: boolean(),
     exampleWorksheetId: text({ nullable: true }),
-    scatterEdits: scatterChart.edits(),
-    residualsEdits: scatterChart.edits(),
-    orderEdits: scatterChart.edits(),
-    qqEdits: scatterChart.edits(),
-    histogramEdits: histogramChart.edits(),
-    pieEdits: pieChart.edits(),
-    barEdits: barChart.edits(),
-    mainEffectsEdits: map(text(), scatterChart.edits()),
-    interactionEdits: map(text(), scatterChart.edits()),
   },
   invariants: {
     pendingNeedsSource: {
@@ -484,10 +484,10 @@ export class State extends defineModel({
   },
 }) {
   /**
-   * Inhalt hat die Instanz mit einer Spalte oder einem gespeicherten Modell.
+   * Inhalt hat die Instanz mit einer Spalte, einem gespeicherten Modell oder Diagramm-Einstellungen.
    * @returns {boolean}
    */
   hasContent() {
-    return this.colRefs.length > 0 || this.yRef != null || this.modelRecord != null;
+    return this.colRefs.length > 0 || this.yRef != null || this.modelRecord != null || hasChartSettings(this);
   }
 }

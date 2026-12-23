@@ -37,9 +37,6 @@
     "embeddedLabel": {
       "help": "Der Titel der geladenen Beispieldaten, '' wenn keine geladen sind."
     },
-    "histogramChart": {
-      "help": "Die Einstellungen des Histogramm-Editors (Titel, Achsen, Bezugslinien, Darstellung)."
-    },
     "analysis": {
       "help": "Die Fähigkeitsanalyse zum Stand von Eingaben und Daten: result (das Ergebnis oder null), methods (die für die Daten wählbaren Schätzer), method (der verwendete), hint (der Grund, warum es kein Ergebnis gibt, oder ein Hinweis zum Ergebnis, als Text in der aktiven Sprache oder null) und empty (weder Messwertspalte noch Beispieldaten gesetzt). result ist null, solange keine Daten gewählt sind, keine Grenze eingetragen ist, die obere Grenze die untere nicht übersteigt, weniger als 2 Werte vorliegen, die Werte keine Streuung zeigen oder σ innerhalb 0 ist, der Schätzer sich nicht berechnen lässt oder im Spaltenmodus keine passende Untergruppenspalte gewählt ist."
     },

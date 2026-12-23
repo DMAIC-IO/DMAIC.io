@@ -4,11 +4,11 @@
  * Risiken mit Fehlerkette, Bewertung S/O/D (ganze Zahl 1–10 oder `null` für
  * unbewertet), besonderem Merkmal, Begründung und Maßnahmen; jede Maßnahme mit
  * Zieldatum, Status und den erwarteten Senkungen (0–9). Bewertet wird nach
- * Aufgabenpriorität (AIAG-VDA) oder Risikoprioritätszahl; die Art der FMEA
- * wählt die AP-Skalentexte. Eigene Skalentexte stehen unter den Schlüsseln aus
- * scales.js. Ansicht: die zugeklappten Risiken und die Editor-Einstellungen
- * des Burndowns. Kennzahlen, Bewertung je Risiko und Burndown-Reihen sind
- * abgeleitet (rating.js). Ohne DOM, ohne i18n.
+ * Aufgabenpriorität (AIAG-VDA) oder Risikoprioritätszahl; die Art der FMEA wählt
+ * die AP-Skalentexte. Eigene Skalentexte stehen unter den Schlüsseln aus
+ * scales.js. Inhalt sind auch die Editor-Einstellungen des Burndowns. Ansicht:
+ * die zugeklappten Risiken. Kennzahlen, Bewertung je Risiko und Burndown-Reihen
+ * sind abgeleitet (rating.js). Ohne DOM, ohne i18n.
  *
  * Gespeichert: `{ _schema, method, fmeaType, risks, scales, collapsed, burndownEdits }`.
  */
@@ -163,12 +163,12 @@ export const State = defineModel({
     }), { bulk: true }),
     /** die eigenen Skalentexte, je Schlüssel einer Skalenzelle ein Text */
     scales: map(text(), text()),
+    /** Editor-Einstellungen des Burndown-Diagramms */
+    burndownEdits: scatterChart.edits(),
   },
   view: {
     /** die ids der zugeklappten Risikokarten */
     collapsed: list(text()),
-    /** Editor-Einstellungen des Burndown-Diagramms */
-    burndownEdits: scatterChart.edits(),
   },
   invariants: {
     riskIds: {

@@ -70,7 +70,9 @@
     "primaryXbar": "Control chart — Means (x̄)",
     "secondaryImr": "Control chart — Moving range (MR)",
     "secondaryXbar": "Control chart — Range (R)",
-    "drift": "Drift analysis"
+    "drift": "Drift analysis",
+    "primary": "Location chart (individuals or means)",
+    "secondary": "Dispersion chart (moving range or range)"
   },
   "interpretation": {
     "stable": {

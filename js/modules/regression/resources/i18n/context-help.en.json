@@ -58,32 +58,11 @@
     "exampleWorksheetId": {
       "help": "The id of the example sheet this module was loaded from; empty when it does not come from an example."
     },
-    "scatterEdits": {
-      "help": "The settings from the chart editor of the regression chart (title, axis titles, font sizes, background, series); empty while nothing is changed."
-    },
-    "residualsEdits": {
-      "help": "The settings from the chart editor of the residuals versus fitted values chart; empty while nothing is changed."
-    },
-    "orderEdits": {
-      "help": "The settings from the chart editor of the residuals versus order chart; empty while nothing is changed."
-    },
-    "qqEdits": {
-      "help": "The settings from the chart editor of the Q-Q plot; empty while nothing is changed."
-    },
-    "histogramEdits": {
-      "help": "The settings from the chart editor of the residual histogram; empty while nothing is changed."
-    },
-    "pieEdits": {
-      "help": "The settings from the chart editor of the sum-of-squares pie chart; empty while nothing is changed."
-    },
-    "barEdits": {
-      "help": "The settings from the chart editor of the sum-of-squares bar chart; empty while nothing is changed."
-    },
     "mainEffectsEdits": {
-      "help": "The settings from the chart editor per main effects chart, per chart in display order; empty while nothing is changed."
+      "help": "The settings from the chart editor per main effects chart, under its number counted from 0. The X are counted in the order of colRefs; an X without a term in the model and an X that is part of an interaction in the model have no chart and are not counted. The terms are in terms, the excluded ones in excludedTerms. A chart without changes has no entry."
     },
     "interactionEdits": {
-      "help": "The settings from the chart editor per interaction chart, per chart in display order; empty while nothing is changed."
+      "help": "The settings from the chart editor per interaction chart, under its number counted from 0. There is one chart per ordered pair of the X that have a term in the model, in the order of colRefs: with A, B and C that is 0 = A × B, 1 = A × C, 2 = B × A, 3 = B × C, 4 = C × A, 5 = C × B. The first X is on the horizontal axis, the second gives the lines. A chart without changes has no entry."
     },
     "result": {
       "help": "The fitted regression model with coefficients and analysis of variance; empty without X or Y or when the fit fails (the error then gives the reason). For a categorical term the coefficient name carries the level (Material B), while the term list and including or excluding use the term name without the level (Material)."

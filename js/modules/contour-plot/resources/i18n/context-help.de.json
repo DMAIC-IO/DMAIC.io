@@ -55,9 +55,6 @@
     "exampleWorksheetId": {
       "help": "Die Kennung des Arbeitsblatts, das ein geladenes Beispiel angelegt hat; null ohne Beispielblatt. Nicht zum Setzen von Hand gedacht."
     },
-    "chartEdits": {
-      "help": "Die Einstellungen aus dem Diagramm-Editor: Titel, Achsentitel, Schriftgrößen, Hintergrund, Bezugslinien und -bereiche, Farbschema, Konturstufen, Rasterauflösung, Linien, Beschriftung, Messpunkte und ihre Marker. Nur Abweichungen von den Vorgaben stehen darin."
-    },
     "formulaError": {
       "help": "Die Absage zur eigenen Formel, jede Angabe unter keys einzeln beschrieben; null, solange die Formel gültig ist oder keine eigene Formel gilt."
     },

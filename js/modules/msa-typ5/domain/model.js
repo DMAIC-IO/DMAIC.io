@@ -13,7 +13,7 @@
  * Vorkommen bleibt), beim Schreiben abgelehnt.
  */
 import {
-  defineModel, number, text, oneOf, list, map, columnRef,
+  defineModel, number, text, oneOf, list, map, columnRef, hasChartSettings,
 } from '../../../core/model.js';
 import ScatterChart from '../../../widgets/scatter-chart/schema.js';
 import GageRunChart from '../../../widgets/gage-run-chart/schema.js';
@@ -279,13 +279,11 @@ export class State extends defineModel({
     replicate: columnRef(),
     ratings: list(columnRef({ nullable: false })),
     exampleWorksheetId: text({ nullable: true }),
-  },
-  view: {
-    kappaEdits: ScatterChart.edits(),
-    effectivenessEdits: ScatterChart.edits(),
-    sdtEdits: ScatterChart.edits(),
-    runStripEdits: map(number({ integer: true, min: 0 }), GageRunChart.edits()),
-    heatmapEdits: map(number({ integer: true, min: 0 }), HeatmapChart.edits()),
+    kappaEdits: ScatterChart.edits({ label: 'charts.kappaBar' }),
+    effectivenessEdits: ScatterChart.edits({ label: 'charts.effectivenessBar' }),
+    sdtEdits: ScatterChart.edits({ label: 'charts.sdtScatter' }),
+    runStripEdits: map(number({ integer: true, min: 0 }), GageRunChart.edits({ label: 'charts.gageRun' })),
+    heatmapEdits: map(number({ integer: true, min: 0 }), HeatmapChart.edits({ label: 'charts.confusion' })),
   },
   migrations: { '0→1.0': from0 },
   derived: {
@@ -320,10 +318,10 @@ export class State extends defineModel({
     },
   },
 }) {
-  /** @returns {boolean} wahr bei einer Spalte, Bewertungsspalten oder positiver Stufe (steuert die Rückfrage vor dem Überschreiben) */
+  /** @returns {boolean} wahr bei einer Spalte, Bewertungsspalten, positiver Stufe oder Diagramm-Einstellungen (steuert die Rückfrage vor dem Überschreiben) */
   hasContent() {
     return Boolean(this.part) || Boolean(this.appraiser) || Boolean(this.rating)
       || Boolean(this.reference) || Boolean(this.replicate) || this.ratings.length > 0
-      || Boolean(this.positiveLevel);
+      || Boolean(this.positiveLevel) || hasChartSettings(this);
   }
 }

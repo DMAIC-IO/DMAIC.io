@@ -67,10 +67,10 @@ suite('multivariate-control-chart: Model — Schema und Vorgaben', () => {
     assertEqual(b.nullable, true);
   });
 
-  test('Ansicht: Beispielblatt und Editor-Einstellungen des Diagramms', () => {
-    assertDeepEqual(Object.keys(State.schema.view).sort(), ['chart', 'exampleWorksheetId']);
-    assertEqual(State.schema.view.chart.kind, controlChart.edits().kind);
-    assertDeepEqual(Object.keys(State.schema.fields).sort(), ['alpha', 'baselineCount', 'columnRefs']);
+  test('Editor-Einstellungen des Diagramms sind Inhalt, das Beispielblatt Ansicht', () => {
+    assertDeepEqual(Object.keys(State.schema.view), ['exampleWorksheetId']);
+    assertEqual(State.schema.fields.chart.kind, controlChart.edits().kind);
+    assertDeepEqual(Object.keys(State.schema.fields).sort(), ['alpha', 'baselineCount', 'chart', 'columnRefs']);
   });
 
   test('Vorgaben und kein Inhalt', () => {

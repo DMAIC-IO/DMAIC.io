@@ -33,6 +33,9 @@
     },
     "exampleWorksheetId": {
       "help": "Die id des Beispiel-Arbeitsblatts, aus dem dieses Modul befüllt wurde; null, wenn keines geladen wurde."
+    },
+    "stripEdits": {
+      "help": "Die Einstellungen aus dem Diagramm-Editor je Diagrammzeile, unter ihrer Nummer ab 0 in der Reihenfolge von strips im Ergebnis: je Stufe der vierten Einflussgröße eine Zeile, bei weniger als vier Einflussgrößen nur die 0. Eine Zeile ohne Änderung hat keinen Eintrag."
     }
   },
   "actions": {
