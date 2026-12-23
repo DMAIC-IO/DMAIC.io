@@ -126,11 +126,33 @@ export class ModuleHistory {
    * Meldet einen Stand, der zum letzten Schritt gehört (eine Folgeänderung,
    * etwa ein automatisch erzeugter Plan): kein eigener Schritt, der Stapel
    * Wiederholen bleibt. Ohne Schritt ersetzt er die Grundlage.
+   * With `viewKeys` (top-level keys of view fields such as the open tab) the
+   * change also goes into the neighbouring states that differ from the current
+   * one only in the view: it belongs to the last step that changed more.
    * @param {string} json
+   * @param {string[]} [viewKeys]
    */
-  amend(json) {
+  amend(json, viewKeys = []) {
     this._moved = null;
+    if (viewKeys.length > 0 && this._current !== null && json !== this._current) this._amendViewSteps(json, viewKeys);
     this._current = json;
+  }
+
+  /** @param {string} json @param {string[]} viewKeys */
+  _amendViewSteps(json, viewKeys) {
+    const before = JSON.parse(/** @type {string} */ (this._current));
+    const after = JSON.parse(json);
+    const content = (/** @type {any} */ state) => JSON.stringify({ ...state, ...Object.fromEntries(viewKeys.map((k) => [k, null])) });
+    const reference = content(before);
+    for (const stack of [this._undo, this._redo]) {
+      for (let i = stack.length - 1; i >= 0; i--) {
+        const step = stack[i];
+        if (typeof step !== 'string') break;
+        const state = JSON.parse(step);
+        if (content(state) !== reference) break;
+        stack[i] = JSON.stringify(withChanges(state, before, after));
+      }
+    }
   }
 
   /**

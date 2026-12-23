@@ -652,6 +652,23 @@ suite('createModule onCommand und ctx.history', () => {
     await flush();
     assertEqual(data().model.open, false, 'Rückgängig nimmt das Ansichtsfeld zurück');
   });
+
+  test('a follow-up after a view step belongs to the change before it', async () => {
+    const WithView = defineModel({
+      fields: { name: text({ default: '' }), made: text({ default: '' }) },
+      view: { open: boolean({ default: false }) },
+    });
+    const { mod, data } = await mount(true, { Model: WithView, html: '<span x-text="model.name"></span>', initial: { name: 'start' } });
+    const state = () => [data().model.name, data().model.made, data().model.open];
+    data().model.name = 'new'; await flush();
+    data().model.open = true; await flush();
+    data()._ui.services.history.amend(() => { data().model.made = 'for new'; });
+    await flush();
+    mod.historyStep('undo'); await flush();
+    assertDeepEqual(state(), ['new', 'for new', false], 'undoing the view step keeps the follow-up');
+    mod.historyStep('undo'); await flush();
+    assertDeepEqual(state(), ['start', '', false]);
+  });
 });
 
 suite('createModule history: every user action is one step', () => {

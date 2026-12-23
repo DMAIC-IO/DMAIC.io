@@ -195,4 +195,27 @@ suite('ModuleHistory — Umkehr-Kommandos', () => {
     h.amend('b');
     assertEqual(h.canRedo, true, 'gleicher Stand lässt Wiederholen stehen');
   });
+
+  test('amend with view keys: the follow-up joins the last step that changed more than the view', () => {
+    const at = (tab, x, y) => JSON.stringify({ tab, x, y });
+    const h = new ModuleHistory();
+    h.reset(at('a', 0, 0));
+    h.record(at('a', 1, 0));
+    h.record(at('b', 1, 0));
+    h.record(at('c', 1, 0));
+    h.amend(at('c', 1, 1), ['tab']);
+    assertEqual(h.undo(), at('b', 1, 1));
+    assertEqual(h.undo(), at('a', 1, 1));
+    assertEqual(h.undo(), at('a', 0, 0), 'the state before the change stays as it was');
+  });
+
+  test('amend with view keys: view steps taken back meanwhile get the follow-up, too', () => {
+    const at = (tab, x) => JSON.stringify({ tab, x });
+    const h = new ModuleHistory();
+    h.reset(at('a', 0));
+    h.record(at('b', 0));
+    h.undo();
+    h.amend(at('a', 1), ['tab']);
+    assertEqual(h.redo(), at('b', 1));
+  });
 });

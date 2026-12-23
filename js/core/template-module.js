@@ -1270,7 +1270,9 @@ export function createModule(base) {
      * Führt `fn` aus; was es am Model ändert, gehört zum vorigen Schritt (eine
      * Folgeänderung wie ein automatisch erzeugter Plan), statt ein eigener zu
      * werden. Eine noch nicht aufgezeichnete Änderung wird zuerst ihr eigener
-     * Schritt. Nur im Abzugsmodus; sonst läuft `fn` einfach.
+     * Schritt. Schritte, die nur Ansichtsfelder ändern (ein Tab-Wechsel),
+     * zählen dabei nicht als voriger Schritt.
+     * Nur im Abzugsmodus; sonst läuft `fn` einfach.
      * @param {() => void} change
      * @param {{ everyStep?: boolean }} [opts] `everyStep`: the change also goes into all recorded states (undo keeps it)
      */
@@ -1286,7 +1288,7 @@ export function createModule(base) {
       } finally {
         this._amendingHistory = false;
         if (before) this._history?.carry(before, live.toJSON());
-        this._history?.amend(JSON.stringify(live.toJSON()));
+        this._history?.amend(JSON.stringify(live.toJSON()), everyStep ? [] : Object.keys(schema?.view ?? {}));
       }
     },
 
