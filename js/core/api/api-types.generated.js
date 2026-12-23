@@ -1499,7 +1499,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'project-charter', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/project-charter/domain/model.types.js').StateFields, 'problemStatement'|'goals'|'orgChart'|'orgStyle'>>> }} ModuleSet_projectCharter
+ * @typedef {{ op: 'instance.set', id?: string, module: 'project-charter', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/project-charter/domain/model.types.js').StateFields, 'header'|'problemStatement'|'goals'|'orgChart'|'orgStyle'>>> }} ModuleSet_projectCharter
  */
 
 /**

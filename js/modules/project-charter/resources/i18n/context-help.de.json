@@ -1,6 +1,27 @@
 {
   "$schema": "../../../../../schemas/module-context-help.schema.json",
   "fields": {
+    "header": {
+      "help": "Die Eckdaten des Projekts: Nummer, Bereich, Prozess, Kunden, Start und geplantes Ende. Der Projekttitel ist der Projektname der App.",
+      "number": {
+        "help": "Die Projektnummer, falls Ihr Unternehmen Projekte nummeriert."
+      },
+      "area": {
+        "help": "Bereich, Abteilung oder Standort, in dem das Projekt läuft."
+      },
+      "process": {
+        "help": "Der Prozess, der verbessert werden soll."
+      },
+      "customers": {
+        "help": "Die internen und externen Kunden des Prozesses."
+      },
+      "startDate": {
+        "help": "Wann das Projekt beginnt: YYYY-MM-DD oder \"\"."
+      },
+      "endDate": {
+        "help": "Wann das Projekt abgeschlossen sein soll: YYYY-MM-DD oder \"\". Liegt es vor dem Start, erscheint ein Hinweis."
+      }
+    },
     "problemStatement": {
       "help": "Was ist das Problem, seit wann, welche Auswirkungen hat es, und was gehört nicht zum Projekt."
     },
@@ -126,7 +147,7 @@
   },
   "actions": {
     "read": {
-      "help": "Der Stand des Projektauftrags: Problembeschreibung, Ziele, Organigramm und dessen Stil lesen.",
+      "help": "Der Stand des Projektauftrags: Projektdaten, Problembeschreibung, Ziele, Organigramm und dessen Stil lesen.",
       "params": {}
     },
     "addGoal": {

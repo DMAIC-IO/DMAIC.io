@@ -1,6 +1,46 @@
 <section class="module-container project-charter" x-data="projectCharter">
   <div class="module-container__body">
 
+    <!-- Project data -->
+    <section class="pc__section pc__header-section">
+      <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span data-help-key="modules.project-charter.fields.header.help" x-text="t('header')"></span></div>
+      <div class="field-grid field-grid--3">
+        <div class="field-group">
+          <label data-help-key="modules.project-charter.fields.header.number.help" x-text="t('headerNumber')"></label>
+          <input class="field field--sm" type="text" data-field="number" data-help-key="" :aria-label="t('headerNumber')" :placeholder="t('headerNumberPlaceholder')"
+            x-field="model.header.number">
+        </div>
+        <div class="field-group">
+          <label data-help-key="modules.project-charter.fields.header.area.help" x-text="t('headerArea')"></label>
+          <input class="field field--sm" type="text" data-field="area" data-help-key="" :aria-label="t('headerArea')" :placeholder="t('headerAreaPlaceholder')"
+            x-field="model.header.area">
+        </div>
+        <div class="field-group">
+          <label data-help-key="modules.project-charter.fields.header.process.help" x-text="t('headerProcess')"></label>
+          <input class="field field--sm" type="text" data-field="process" data-help-key="" :aria-label="t('headerProcess')" :placeholder="t('headerProcessPlaceholder')"
+            x-field="model.header.process">
+        </div>
+        <div class="field-group">
+          <label data-help-key="modules.project-charter.fields.header.customers.help" x-text="t('headerCustomers')"></label>
+          <input class="field field--sm" type="text" data-field="customers" data-help-key="" :aria-label="t('headerCustomers')" :placeholder="t('headerCustomersPlaceholder')"
+            x-field="model.header.customers">
+        </div>
+        <div class="field-group">
+          <label data-help-key="modules.project-charter.fields.header.startDate.help" x-text="t('headerStartDate')"></label>
+          <input class="field field--sm" type="date" data-field="startDate" data-help-key="" :aria-label="t('headerStartDate')"
+            x-field="model.header.startDate">
+        </div>
+        <div class="field-group">
+          <label data-help-key="modules.project-charter.fields.header.endDate.help" x-text="t('headerEndDate')"></label>
+          <input class="field field--sm" type="date" data-field="endDate" data-help-key="" :aria-label="t('headerEndDate')"
+            :class="endIsBeforeStart() ? 'pc__date--past' : ''" x-field="model.header.endDate">
+          <template x-if="endIsBeforeStart()">
+            <p class="pc__header-hint" role="status" x-text="t('endBeforeStart')"></p>
+          </template>
+        </div>
+      </div>
+    </section>
+
     <!-- Problembeschreibung -->
     <section class="pc__section pc__problem-section">
       <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span data-help-key="modules.project-charter.fields.problemStatement.help" x-text="t('problemStatement')"></span></div>

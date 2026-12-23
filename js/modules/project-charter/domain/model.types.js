@@ -3,6 +3,7 @@
 
 /**
  * @typedef {object} StateFields
+ * @property {{ number: string, area: string, process: string, customers: string, startDate: string, endDate: string }} header
  * @property {string} problemStatement
  * @property {{ id: string, description: string, targetDate: string, metric: string, baseline: string, currentValue: string, confidenceInterval: string, targetValue: string, achievementLevel: number }[]} goals
  * @property {Array<{ id: string, title: string, desc: string, pid: string|null, bg?: string, borderColor?: string, borderStyle?: ''|'dashed'|'dotted', borderWidth?: number }>} orgChart

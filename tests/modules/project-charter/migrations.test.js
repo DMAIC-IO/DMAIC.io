@@ -22,6 +22,7 @@ async function fetchJSON(base, file) {
 function resolveDates(data) {
   const out = JSON.parse(JSON.stringify(data));
   for (const g of out.goals ?? []) g.targetDate = resolveDateOffset(g.targetDate);
+  for (const key of ['startDate', 'endDate']) out.header[key] = resolveDateOffset(out.header[key]);
   return out;
 }
 
@@ -44,6 +45,7 @@ suite('project-charter Migration — Beispiele', () => {
       assertDeepEqual(reports, []);
       assertEqual(m.problemStatement, raw.problemStatement);
       assertDeepEqual(m.goals, raw.goals);
+      assertDeepEqual(m.header, raw.header);
       assertDeepEqual(m.orgChart, raw.orgChart);
       assertDeepEqual(m.orgStyle, { ...m.orgStyle, ...raw.orgStyle });
     });
@@ -219,6 +221,10 @@ suite("project-charter Migration '1.0→1.1'", () => {
     orgStyle: {
       nodeBg: '#fff', nodeBorderColor: '', nodeBorderStyle: 'dashed', nodeBorderWidth: 3, lineColor: '', lineStyle: 'solid', lineWidth: 2,
     },
+  });
+
+  test('adds an empty header', () => {
+    assertDeepEqual(State.fromJSON(stored()).toJSON().header, { number: '', area: '', process: '', customers: '', startDate: '', endDate: '' });
   });
 
   test('keeps every stored value and adds empty metric values, without repair', () => {

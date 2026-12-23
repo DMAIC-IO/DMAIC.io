@@ -25121,6 +25121,11 @@ export const API_REGISTRY = {
       }
     },
     "fields": {
+      "header": {
+        "type": "{ number: string, area: string, process: string, customers: string, startDate: string, endDate: string }",
+        "help": "",
+        "bulk": false
+      },
       "problemStatement": {
         "type": "string",
         "help": "",
@@ -25150,6 +25155,7 @@ export const API_REGISTRY = {
     "asyncTasks": [],
     "viewFields": [],
     "settable": [
+      "header",
       "problemStatement",
       "goals",
       "orgChart",

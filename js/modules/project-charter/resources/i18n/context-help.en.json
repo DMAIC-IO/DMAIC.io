@@ -1,6 +1,27 @@
 {
   "$schema": "../../../../../schemas/module-context-help.schema.json",
   "fields": {
+    "header": {
+      "help": "The key data of the project: number, area, process, customers, start and planned end. The project title is the project name of the app.",
+      "number": {
+        "help": "The project number, if your company numbers its projects."
+      },
+      "area": {
+        "help": "The area, department or site where the project takes place."
+      },
+      "process": {
+        "help": "The process to be improved."
+      },
+      "customers": {
+        "help": "The internal and external customers of the process."
+      },
+      "startDate": {
+        "help": "When the project starts: YYYY-MM-DD or \"\"."
+      },
+      "endDate": {
+        "help": "When the project should be finished: YYYY-MM-DD or \"\". A hint appears if it is before the start."
+      }
+    },
     "problemStatement": {
       "help": "What the problem is, since when, what its impact is, and what is out of scope."
     },
@@ -126,7 +147,7 @@
   },
   "actions": {
     "read": {
-      "help": "Read the state of the project charter: problem statement, goals, org chart and its style.",
+      "help": "Read the state of the project charter: project data, problem statement, goals, org chart and its style.",
       "params": {}
     },
     "addGoal": {

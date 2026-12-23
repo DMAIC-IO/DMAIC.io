@@ -10,13 +10,23 @@
         },
         {
           "type": "definition",
+          "term": "Project data",
+          "content": "Number, area, process, customers, start and planned end. Customers can be internal too, e.g. the next department in the flow. The project title is not here: it is the project name of the app."
+        },
+        {
+          "type": "definition",
           "term": "Problem statement",
           "content": "Briefly describes the current problem with facts: what is happening, where, when, how often, and with what impact? Deliberately without causes and without solutions — those come later in Analyze and Improve."
         },
         {
           "type": "definition",
           "term": "Project goals",
-          "content": "What should be achieved at the end? Each goal gets a row with description, target date, metric, and target value. \"Reduce scrap from 4.2 % to 1.5 % by Dec 31\" is a good goal; \"improve quality\" is not."
+          "content": "What should be achieved at the end? Each goal gets a row with description, target date, metric, baseline, current value, and target value. \"Reduce scrap from 4.2 % to 1.5 % by Dec 31\" is a good goal; \"improve quality\" is not."
+        },
+        {
+          "type": "definition",
+          "term": "Baseline, current and CI",
+          "content": "The baseline is the value at the start of the project, \"Current\" the one measured last. Only the baseline shows how large the step to the target is. The confidence interval (CI) belongs to the current value and shows how certain it is: with little data it is wide. All three fields are optional and entered by hand."
         },
         {
           "type": "definition",
@@ -41,11 +51,12 @@
         {
           "type": "list",
           "items": [
+            "Enter the project data: process, customers, start and planned end.",
             "Write the problem statement in 2–4 sentences — with facts, no speculation.",
             "In the problem statement, also record what is NOT part of the project.",
-            "Create goals, each with metric, target value, and target date.",
+            "Create goals, each with metric, baseline, target value, and target date.",
             "Add team and roles in the org chart, at minimum sponsor and project leader.",
-            "Keep the GAL of each goal up to date as the project progresses.",
+            "Keep the current value and the GAL of each goal up to date as the project progresses.",
             "Align the charter with the sponsor and get sign-off — it is the basis for everything that follows."
           ]
         }

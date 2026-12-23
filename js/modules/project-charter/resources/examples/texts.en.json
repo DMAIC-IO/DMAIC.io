@@ -1,6 +1,11 @@
 {
   "$schema": "../../../../../schemas/example-texts.schema.json",
   "texts": {
+    "Filiale Innenstadt": "City centre branch",
+    "Bestellung bis Übergabe an der Haustür": "Order to handover at the door",
+    "Privatkunden, Büros im Mittagsgeschäft": "Private customers, offices at lunchtime",
+    "Messestand": "Trade fair booth",
+    "Falten und Fallenlassen des Papier-Hubschraubers": "Folding and dropping the paper helicopter",
     "Lieferzeit für 95 % der Bestellungen unter 30 min senken": "Reduce delivery time to under 30 min for 95 % of orders",
     "Lieferzeit (min, 95-%-Quantil)": "Delivery time (min, 95 % quantile)",
     "Pizza-Temperatur bei Übergabe mindestens 50 °C": "Pizza temperature at handover at least 50 °C",

@@ -24,6 +24,13 @@
   margin-bottom: var(--spacing-xl);
 }
 
+/* ===== Project data ===== */
+.pc__header-hint {
+  color: var(--color-warning);
+  font-size: var(--font-size-sm);
+  margin: 0;
+}
+
 /* ===== Goals Table ===== */
 .pc__no-goals {
   color: var(--color-text-secondary);
@@ -56,10 +63,10 @@
 /* Description is the only flexible column — fills the remaining space.
    All other columns shrink to their content via width:1%; the inputs
    inside them get min-width:1px so they don't force the column wider. */
-.pc__col-date,
-.pc__col-target { width: 1%; white-space: nowrap; }
+.pc__col-date  { width: 1%; white-space: nowrap; }
 .pc__col-metric { width: 200px; }
-.pc__col-value { width: 90px; }
+.pc__col-value,
+.pc__col-target { width: 90px; }
 .pc__col-zeg   { width: 110px; }
 .pc__col-del   { width: 36px; text-align: center; }
 

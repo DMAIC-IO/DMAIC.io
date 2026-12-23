@@ -10,13 +10,23 @@
         },
         {
           "type": "definition",
+          "term": "Projektdaten",
+          "content": "Nummer, Bereich, Prozess, Kunden, Start und geplantes Ende. Zu den Kunden zählen auch interne, z. B. die nächste Abteilung im Ablauf. Der Projekttitel steht nicht hier: Er ist der Projektname der App."
+        },
+        {
+          "type": "definition",
           "term": "Problemstellung (Problem Statement)",
           "content": "Beschreibt knapp das aktuelle Problem mit Fakten: Was passiert? Wo, wann, wie oft? Welche Auswirkung hat es? Bewusst ohne Ursachen und ohne Lösungen — die werden später in Analyze und Improve erarbeitet."
         },
         {
           "type": "definition",
           "term": "Projektziele",
-          "content": "Was soll am Ende erreicht werden? Jedes Ziel bekommt eine Zeile mit Beschreibung, Zieldatum, Messgröße und Zielwert. „Ausschuss von 4,2 % auf 1,5 % senken bis 31.12.\" ist ein gutes Ziel; „Qualität verbessern\" ist keins."
+          "content": "Was soll am Ende erreicht werden? Jedes Ziel bekommt eine Zeile mit Beschreibung, Zieldatum, Messgröße, Basis, aktuellem Wert und Zielwert. „Ausschuss von 4,2 % auf 1,5 % senken bis 31.12.\" ist ein gutes Ziel; „Qualität verbessern\" ist keins."
+        },
+        {
+          "type": "definition",
+          "term": "Basis, Aktuell und KI",
+          "content": "Die Basis ist der Wert zu Projektbeginn, „Aktuell“ der zuletzt gemessene. Erst mit der Basis ist erkennbar, wie groß der Schritt zum Ziel ist. Das Konfidenzintervall (KI) gehört zum aktuellen Wert und zeigt, wie sicher er ist: Bei wenigen Daten ist es breit. Alle drei Felder sind freiwillig und werden von Hand eingetragen."
         },
         {
           "type": "definition",
@@ -41,11 +51,12 @@
         {
           "type": "list",
           "items": [
+            "Projektdaten eintragen: Prozess, Kunden, Start und geplantes Ende.",
             "{{term:problembeschreibung|Problemstellung}} in 2–4 Sätzen formulieren — mit Fakten, ohne Vermutungen.",
             "In der Problembeschreibung auch festhalten, was NICHT Teil des Projekts ist.",
-            "Ziele anlegen, jeweils mit Messgröße, Zielwert und Zieldatum.",
+            "Ziele anlegen, jeweils mit Messgröße, Basis, Zielwert und Zieldatum.",
             "Im Organigramm Team und Rollen eintragen, mindestens Sponsor und Projektleiter.",
-            "Den ZEG der Ziele im Projektverlauf nachführen.",
+            "Aktuelle Werte und ZEG der Ziele im Projektverlauf nachführen.",
             "Charter mit Sponsor abstimmen und freigeben — er ist die Basis für alles, was folgt."
           ]
         }

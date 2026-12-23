@@ -5,7 +5,7 @@
  * Knotenliste mit `pid` (Geschwisterfolge = Listenfolge) und der globale
  * Organigrammstil. Ohne DOM, ohne i18n.
  *
- * Gespeichert: `{ _schema, problemStatement, goals, orgChart, orgStyle }`.
+ * Gespeichert: `{ _schema, header, problemStatement, goals, orgChart, orgStyle }`.
  * Stilschlüssel eines Knotens stehen nur, wenn sie gesetzt sind (fehlend =
  * erbt vom globalen Stil). Dass ids und Baum stimmig sind, sichern die
  * Invarianten — beim Laden repariert, beim Schreiben abgelehnt.
@@ -83,11 +83,19 @@ const nodeBorderWidth = (v) => (v && v !== 1 ? v : 0);
 /** @param {string[]} ids @returns {boolean} */
 const distinct = (ids) => new Set(ids).size === ids.length;
 
-/** Persisted state of the project charter: problem statement, goals, org chart nodes and the org chart style. */
+/** Persisted state of the project charter: header data, problem statement, goals, org chart nodes and the org chart style. */
 export class State extends defineModel({
   version: '1.1',
   migrations: { '0→1.0': from0, '1.0→1.1': from10 },
   fields: {
+    header: object({
+      number: text(),
+      area: text(),
+      process: text(),
+      customers: text(),
+      startDate: text(),
+      endDate: text(),
+    }),
     problemStatement: richText({ maxLength: 10000 }),
     goals: list(object({
       id: text(),
@@ -282,6 +290,6 @@ export class State extends defineModel({
    * @returns {boolean}
    */
   hasContent() {
-    return this.problemStatement !== '' || this.goals.length > 0 || this.orgChart.length > 0;
+    return Object.values(this.header).some((v) => v !== '') || this.problemStatement !== '' || this.goals.length > 0 || this.orgChart.length > 0;
   }
 }

@@ -15,8 +15,9 @@ function thrown(fn) {
 const SCHEMA = { _schema: { name: 'project-charter', version: '1.1' } };
 const node = (id, pid = null, over = {}) => ({ id, title: id, desc: '', pid, ...over });
 const goal = (id, over = {}) => ({ id, description: '', targetDate: '', metric: '', baseline: '', currentValue: '', confidenceInterval: '', targetValue: '', achievementLevel: 0, ...over });
+const EMPTY_HEADER = { number: '', area: '', process: '', customers: '', startDate: '', endDate: '' };
 const saved = (over = {}) => ({
-  ...SCHEMA, problemStatement: '', goals: [], orgChart: [],
+  ...SCHEMA, header: { ...EMPTY_HEADER }, problemStatement: '', goals: [], orgChart: [],
   orgStyle: {
     nodeBg: '', nodeBorderColor: '', nodeBorderStyle: 'solid', nodeBorderWidth: 1, lineColor: '', lineStyle: 'solid', lineWidth: 2,
   },
@@ -26,6 +27,7 @@ const saved = (over = {}) => ({
 suite('project-charter Model — Vorgaben', () => {
   test('leeres Model hat die Vorgaben', () => {
     const s = new State();
+    assertDeepEqual(s.header, EMPTY_HEADER);
     assertEqual(s.problemStatement, '');
     assertDeepEqual(s.goals, []);
     assertDeepEqual(s.orgChart, []);
@@ -35,7 +37,7 @@ suite('project-charter Model — Vorgaben', () => {
   });
   test('toJSON hat die gespeicherten Schlüssel und _schema 1.1', () => {
     const j = new State().toJSON();
-    assertDeepEqual(Object.keys(j).sort(), ['_schema', 'goals', 'orgChart', 'orgStyle', 'problemStatement']);
+    assertDeepEqual(Object.keys(j).sort(), ['_schema', 'goals', 'header', 'orgChart', 'orgStyle', 'problemStatement']);
     assertEqual(j._schema.version, '1.1');
   });
   test('fromJSON(null/undefined/{}) liefert gültigen Leerstand', () => {
@@ -47,6 +49,7 @@ suite('project-charter Model — Vorgaben', () => {
   });
   test('Rundreise erhält Daten, Stilschlüssel nur wenn gesetzt', () => {
     const raw = saved({
+      header: { number: 'P-7', area: 'Werk 2', process: 'Lackieren', customers: 'Montage', startDate: '2026-01-05', endDate: '2026-05-29' },
       problemStatement: 'Ein **Problem**',
       goals: [goal('g1', { description: 'D', targetDate: '2026-01-01', baseline: '42 min', currentValue: '35 min', confidenceInterval: '[33; 37]', achievementLevel: 50 })],
       orgChart: [node('n1'), node('n2', 'n1', { bg: '#abc', borderStyle: 'dashed', borderWidth: 3 })],
@@ -64,6 +67,12 @@ suite('project-charter Model — Vorgaben', () => {
 });
 
 suite('project-charter Model — hasContent', () => {
+  test('any filled header field is content', () => {
+    for (const key of Object.keys(EMPTY_HEADER)) {
+      assertEqual(State.fromJSON(saved({ header: { ...EMPTY_HEADER, [key]: 'x' } })).hasContent(), true, key);
+    }
+    assertEqual(State.fromJSON(saved()).hasContent(), false);
+  });
   test('leer false, mit Problem, Ziel oder Knoten true', () => {
     assertEqual(new State().hasContent(), false);
     assertEqual(State.fromJSON(saved({ problemStatement: 'x' })).hasContent(), true);

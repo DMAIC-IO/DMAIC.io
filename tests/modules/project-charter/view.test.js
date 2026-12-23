@@ -89,10 +89,10 @@ function type(el, v) {
 }
 
 suite('project-charter view: Gerüst und Problembeschreibung', () => {
-  test('Modul hängt ein: Problem, Ziele, Organigramm-Bereich', async () => {
+  test('Modul hängt ein: Projektdaten, Problem, Ziele, Organigramm-Bereich', async () => {
     const h = await mount();
     assertTrue(h.$('.project-charter') !== null, 'kein Modulcontainer');
-    assertEqual(h.$$('.pc__section').length, 3);
+    assertEqual(h.$$('.pc__section').length, 4);
     assertTrue(h.$('.pc__org-section') !== null, 'Organigramm-Bereich fehlt');
     assertTrue(h.$('.pc__no-goals') !== null, 'Hinweis ohne Ziele fehlt');
   });
@@ -249,6 +249,7 @@ suite('project-charter view: table export', () => {
     const h = await mount({
       _schema: { name: 'project-charter', version: '1.1' },
       problemStatement: '', orgChart: [],
+      header: { number: '', area: '', process: '', customers: '', startDate: '', endDate: '' },
       orgStyle: { nodeBg: '', nodeBorderColor: '', nodeBorderStyle: 'solid', nodeBorderWidth: 1, lineColor: '', lineStyle: 'solid', lineWidth: 2 },
       goals: [
         { id: 'a', description: 'Lieferzeit senken', targetDate: '2027-03-31', metric: 'Tage', baseline: '9', currentValue: '7', confidenceInterval: '[6; 8]', targetValue: '≤ 5', achievementLevel: 40 },
@@ -266,5 +267,31 @@ suite('project-charter view: table export', () => {
       ['Lieferzeit senken', '2027-03-31', 'Tage', '9', '7', '[6; 8]', '≤ 5', 40],
       ['', null, '', '', '', '', '', 0],
     ]));
+  });
+});
+
+suite('project-charter view: project data', () => {
+  const headerField = (h, key) => h.$(`.pc__header-section [data-field="${key}"]`);
+
+  test('every field writes to the model', async () => {
+    const h = await mount();
+    const values = { number: 'P-7', area: 'Werk 2', process: 'Lackieren', customers: 'Montage', startDate: '2026-01-05', endDate: '2026-05-29' };
+    for (const [key, value] of Object.entries(values)) type(headerField(h, key), value);
+    await settle();
+    assertEqual(JSON.stringify(h.vm().model.header), JSON.stringify(values));
+  });
+
+  test('a planned end before the start is stored and marked', async () => {
+    const h = await mount();
+    type(headerField(h, 'startDate'), '2026-05-02');
+    type(headerField(h, 'endDate'), '2026-05-01');
+    await settle();
+    assertEqual(h.vm().model.header.endDate, '2026-05-01');
+    assertTrue(headerField(h, 'endDate').classList.contains('pc__date--past'), 'not marked');
+    assertEqual(h.$('.pc__header-hint').textContent, 'endBeforeStart');
+    type(headerField(h, 'endDate'), '2026-06-01');
+    await settle();
+    assertTrue(!headerField(h, 'endDate').classList.contains('pc__date--past'), 'still marked');
+    assertTrue(h.$('.pc__header-hint') === null, 'hint still shown');
   });
 });
