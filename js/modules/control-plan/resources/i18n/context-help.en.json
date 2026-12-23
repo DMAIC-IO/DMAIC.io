@@ -57,7 +57,7 @@
           "help": "The type of the step: an action (action) leads to the next step of the list, a check (check) branches into yes and no."
         },
         "noTo": {
-          "help": "Where “no” of a check leads: to another step of the same characteristic (as its identifier, also back to an earlier one) or to the end (null). “Yes” always leads to the next step of the list. For an action the value is kept but has no effect. If the target step is deleted, “no” leads to the end."
+          "help": "Where “no” of a check leads: to another step of the same characteristic (also back to an earlier one) or to the end. “Yes” always leads to the next step of the list. For an action the value is kept but has no effect. If the target step is deleted, “no” leads to the end."
         }
       },
       "chartInstanceId": {

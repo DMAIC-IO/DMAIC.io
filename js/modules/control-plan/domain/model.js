@@ -122,7 +122,7 @@ function newStep(id, values = {}) {
 function importedSteps(given) {
   /** @type {any[]} */
   const steps = [];
-  for (const { noToIndex, ...values } of given) steps.push(newStep(freshId(steps), values));
+  for (const { noToIndex: _noToIndex, ...values } of given) steps.push(newStep(freshId(steps), values));
   given.forEach(({ noToIndex = null }, i) => {
     if (noToIndex === null) return;
     requireForm('rows', noToIndex, noToIndex !== i && noToIndex >= 0 && noToIndex < steps.length,

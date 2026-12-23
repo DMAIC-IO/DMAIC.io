@@ -57,7 +57,7 @@
           "help": "Die Art des Schritts: Maßnahme (action) führt zum nächsten Schritt der Liste, Prüffrage (check) verzweigt nach Ja und Nein."
         },
         "noTo": {
-          "help": "Wohin „Nein“ bei einer Prüffrage führt: zu einem anderen Schritt desselben Merkmals (als Kennung, auch zurück zu einem früheren) oder zum Ende (null). „Ja“ führt immer zum nächsten Schritt der Liste. Bei einer Maßnahme bleibt die Angabe erhalten, wirkt aber nicht. Wird der Zielschritt gelöscht, führt „Nein“ zum Ende."
+          "help": "Wohin „Nein“ bei einer Prüffrage führt: zu einem anderen Schritt desselben Merkmals (auch zurück zu einem früheren) oder zum Ende. „Ja“ führt immer zum nächsten Schritt der Liste. Bei einer Maßnahme bleibt die Angabe erhalten, wirkt aber nicht. Wird der Zielschritt gelöscht, führt „Nein“ zum Ende."
         }
       },
       "chartInstanceId": {
