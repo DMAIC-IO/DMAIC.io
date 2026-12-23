@@ -16,6 +16,7 @@ import {
 import { tInv } from '../../../engines/math-utils.js';
 import { parseDecimalInput } from '../../../core/parse-decimal.js';
 import { splitPlotOf, withSplitPlot } from './split-plot.js';
+import { centeredColumns, centeringOf } from './centering.js';
 import { readCol, descriptorOf, numericOf, pairedOf, refKey, isCategoricalColumn } from './columns.js';
 
 /** @typedef {import('../../../core/source-reader.js').Source} Source */
@@ -33,6 +34,7 @@ export const DEGREES = Object.freeze(/** @type {const} */ ([1, 2, 3]));
  * @property {readonly ColumnRef[]} colRefs
  * @property {ColumnRef|null} yRef
  * @property {ColumnRef|null} [wholePlotRef]  whole plot of each run, polynomial only
+ * @property {object|null} [activeImportSource]  taken over from a planner: tests in centered units, polynomial only
  * @property {string} regType
  * @property {number} polyDegree
  * @property {number} confLevel
@@ -186,6 +188,25 @@ function withoutError(poly) {
 }
 
 /**
+ * The coefficient table of a fit, the intercept first.
+ * @param {any} fit result of `fitFromSpec` @param {number} confLevel
+ * @returns {any[]}
+ */
+function coefDetailsOf(fit, confLevel) {
+  const { ols } = fit;
+  const half = (ols.dfError > 0 ? tInv((1 + confLevel) / 2, ols.dfError) : 0) * ols.seBeta[0];
+  return [
+    {
+      term: 'Intercept', coeff: ols.beta[0], se: ols.seBeta[0], t: ols.tValues[0], pval: ols.pValues[0],
+      ciLow: ols.beta[0] - half, ciHigh: ols.beta[0] + half,
+    },
+    ...fit.coefDetails.map((/** @type {any} */ c) => ({
+      term: c.columnName, coeff: c.coeff, se: c.se, t: c.t, pval: c.pval, ciLow: c.ciLow, ciHigh: c.ciHigh, blockId: c.blockId,
+    })),
+  ];
+}
+
+/**
  * Das Polynom über alle X (Altform `runPolynomial` und
  * `adaptFitToLegacyResult`).
  * @param {Inputs} m @param {Column[]} xCols @param {Column} yCol
@@ -246,17 +267,13 @@ function polynomial(m, xCols, yCol, wpCol) {
   }
 
   const ols = fit.ols;
-  const tCrit = ols.dfError > 0 ? tInv((1 + m.confLevel) / 2, ols.dfError) : 0;
-  const coefDetails = [{
-    term: 'Intercept', coeff: ols.beta[0], se: ols.seBeta[0], t: ols.tValues[0], pval: ols.pValues[0],
-    ciLow: ols.beta[0] - tCrit * ols.seBeta[0], ciHigh: ols.beta[0] + tCrit * ols.seBeta[0],
-  }];
-  for (const cd of fit.coefDetails) {
-    coefDetails.push({
-      term: cd.columnName, coeff: cd.coeff, se: cd.se, t: cd.t, pval: cd.pval,
-      ciLow: cd.ciLow, ciHigh: cd.ciHigh, blockId: cd.blockId,
-    });
-  }
+  // Only the tests are centered; the equation, the prediction and the saved
+  // model come from the fit in original units.
+  const centering = m.activeImportSource || wpCol ? centeringOf(spec, allTerms, data.columns) : null;
+  const tested = centering && centering.points.length > 0
+    ? fitFromSpec(spec, { columns: centeredColumns(predictors, data.columns), y: data.y }, { confLevel: m.confLevel })
+    : fit;
+  const coefDetails = coefDetailsOf(tested, m.confLevel);
   const hasCategorical = predictors.some((p) => p.kind === 'categorical');
   const predict = hasCategorical
     ? null
@@ -267,7 +284,7 @@ function polynomial(m, xCols, yCol, wpCol) {
     };
   const saturated = yFiltered.length === columnCount;
   const fitted = {
-    saturated, data, generatedTerms: allTerms, spec, blockMap: fit.blockMap, blocks: fit.blocks, fit, hasCategorical,
+    saturated, data, generatedTerms: allTerms, spec, blockMap: fit.blockMap, blocks: tested.blocks, fit, hasCategorical, centering,
     type: 'polynomial', degree: m.polyDegree, multiX: true,
     xCount: predictors.length, xNames, _xNames: [...xNames], _xIds: m.colRefs.map((ref) => ref.columnId), _nameY: yName,
     _termNames: ['Intercept', ...spec.terms.map((/** @type {any} */ t) => t.id)],
@@ -350,7 +367,7 @@ export function analyze(m, src) {
   const wpRef = m.regType === 'polynomial' ? m.wholePlotRef : null;
   const wpCol = wpRef ? readCol(src, wpRef) : null;
   if (wpRef && !wpCol) return fail('errColumnMissing');
-  const key = JSON.stringify([m.regType, m.polyDegree, m.confLevel, m.excludedTerms, m.colRefs, cols, wpCol]);
+  const key = JSON.stringify([m.regType, m.polyDegree, m.confLevel, m.excludedTerms, m.colRefs, cols, wpCol, Boolean(m.activeImportSource)]);
   const memo = memos.get(m);
   if (memo && memo.key === key) return memo.value;
   runs++;
@@ -470,6 +487,7 @@ export function apiResult(r, regType) {
     }),
     excludedTerms: [...(r.excludeTerms ?? [])],
     ...(r.saturated ? { saturated: true } : {}),
+    ...(r.centering ? { centering: { points: r.centering.points.map((/** @type {any} */ p) => ({ ...p })), missing: [...r.centering.missing] } } : {}),
     ...(r.splitPlot ? { splitPlot: { reason: r.splitPlot.reason, missing: [...r.splitPlot.missing] } } : {}),
     anova: a ? /** @type {any} */ ({ regression: finRow(a.regression), terms: a.terms.map(finRow), ...(a.wholePlotError ? { wholePlotError: finRow(a.wholePlotError) } : {}), error: finRow(a.error), total: finRow(a.total) }) : null,
   };

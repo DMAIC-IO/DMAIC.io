@@ -241,7 +241,6 @@ export function splitPlotLines(r, t) {
   if (sp.reason) return [t(`splitPlotReason_${sp.reason}`, { terms: sp.missing.join(', ') })];
   const lines = [t('splitPlotInfo')];
   if (sp.anova.wholePlotError.df < 1) lines.push(t('splitPlotNoWholePlotError'));
-  if (sp.centered) lines.push(t('splitPlotCentered'));
   return lines;
 }
 

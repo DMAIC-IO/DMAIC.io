@@ -5,14 +5,15 @@
  * the t of a term where the model leaves error degrees of freedom, otherwise
  * its effect in units of Y with the limit of Lenth's method
  * (`engines/lenth-engine.js`). Continuous factors are centered at the middle
- * of their range, as in the split-plot ANOVA: in original units the main
+ * of their range, as in the tables of planned designs: in original units the main
  * effect of a factor with an interaction would be its slope where the other
  * factor is 0. Where no limit holds there is a reason instead.
  */
 import { compileModelSpec, olsRegression, blockTypeIIISS } from '../../../engines/regression-engine.js';
 import { lenth, MIN_EFFECTS } from '../../../engines/lenth-engine.js';
 import { tInv } from '../../../engines/math-utils.js';
-import { centeredColumns, missingLowerTerms, splitPlotOf } from './split-plot.js';
+import { centeredColumns, missingLowerTerms } from './centering.js';
+import { splitPlotOf } from './split-plot.js';
 
 /** Share of the total sum of squares below which the error counts as zero. */
 const NO_NOISE = 1e-12;

@@ -1,6 +1,6 @@
 /**
  * Regression: split-plot models — ANOVA in centered units against the
- * reference values of the coded design, coefficients in original units,
+ * reference values of the coded design, coefficients in the same units,
  * reasons without tests, tables, chart entries, saved model and hand-over.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertClose, assertThrows, assertTrue } from '../../test-utils.js';
@@ -53,14 +53,24 @@ suite('regression split-plot: analysis', () => {
     }
   });
 
-  test('coefficients keep the values of the ordinary fit and get other standard errors', () => {
-    const own = resultOf();
-    const ordinary = resultOf({ wholePlotRef: null });
-    assertTrue(!('splitPlot' in ordinary), 'only with a whole plot column');
-    assertDeepEqual(own.coefficients.map((/** @type {any} */ c) => c.coeff), ordinary.coefficients.map((/** @type {any} */ c) => c.coeff));
-    const a = own.coefficients[1];
-    assertTrue(a.se > 0 && Math.abs(a.se - ordinary.coefficients[1].se) > 1e-6, 'standard error');
-    assertTrue(a.ciLow < a.coeff && a.coeff < a.ciHigh, 'interval');
+  test('coefficients agree with the ANOVA', () => {
+    const r = resultOf();
+    assertDeepEqual(r.centering, { points: [{ predictor: 'A', at: 200 }, { predictor: 'B', at: 15 }, { predictor: 'C', at: 4 }], missing: [] });
+    for (const row of r.anova.terms) {
+      const c = r.coefficients.find((/** @type {any} */ x) => x.term === row.term);
+      near(c.t ** 2, row.f, `${row.term} t²`);
+      near(c.pval, row.p, `${row.term} p`);
+      assertTrue(c.ciLow < c.coeff && c.coeff < c.ciHigh, `${row.term} interval`);
+    }
+  });
+
+  test('main effects only: intercept and its standard error stay in original units', () => {
+    const rest = { polyDegree: 1, excludedTerms: [] };
+    const r = resultOf(rest);
+    assertTrue(!('centering' in r));
+    assertEqual(r.coefficients[0].coeff, resultOf({ ...rest, wholePlotRef: null }).coefficients[0].coeff);
+    // At the middle the error of the slopes drops out: a standard error of the original intercept is larger.
+    assertTrue(r.coefficients[0].se > resultOf().coefficients[0].se * 2, 'standard error of the prediction at 0');
   });
 
   test('no overall F test and no single standard error', () => {
@@ -150,8 +160,8 @@ suite('regression split-plot: display, tables, saved model', () => {
     assertDeepEqual([k.p.value, k.p.mod, k.f.value, k.se.value], ['–', '', '–', '–']);
   });
 
-  test('notices: centered units only when they change something', () => {
-    assertDeepEqual(splitPlotLines(fitOf(), t), ['splitPlotInfo', 'splitPlotCentered']);
+  test('notices of the analysis', () => {
+    assertDeepEqual(splitPlotLines(fitOf(), t), ['splitPlotInfo']);
     assertDeepEqual(splitPlotLines(fitOf({ polyDegree: 1, excludedTerms: [] }), t), ['splitPlotInfo']);
     assertDeepEqual(splitPlotLines(fitOf({ wholePlotRef: null }), t), []);
   });

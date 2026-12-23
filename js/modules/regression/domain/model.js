@@ -49,7 +49,20 @@ const clampFraction = (v) => Math.min(0.9999, Math.max(0.0001, v));
  * @property {string[]} excludedTerms  ausgeschlossene Terme
  * @property {boolean} [saturated]  so viele Koeffizienten wie Zeilen: keine Fehlerschätzung, keine Tests; fehlt sonst
  * @property {SplitPlotState} [splitPlot]  Split-Plot-Auswertung, nur mit Whole-Plot-Spalte
+ * @property {Centering} [centering]  zentrierte Einheiten von Koeffizienten und Termtests; nur bei Übernahme aus dem Versuchsplaner und Split-Plot mit Wechselwirkung oder Potenz
  * @property {Anova|null} anova  Varianzanalyse des Modells
+ */
+
+/**
+ * @typedef {object} Centering
+ * @property {CenterPoint[]} points  Bezugspunkte; leer, wenn die Tests in Originaleinheiten bleiben
+ * @property {string[]} missing  Terme, die dem Modell zum Zentrieren fehlen
+ */
+
+/**
+ * @typedef {object} CenterPoint
+ * @property {string} predictor  Prädiktor
+ * @property {number} at  Mitte seines Bereichs
  */
 
 /**
