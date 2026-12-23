@@ -927,3 +927,12 @@ Aktiver Zyklus (2026-12-22, `contract` bleibt `5`): `project.read` und die
 Beschreibungsantwort tragen `cycle`, die Id des aktiven Zyklus (`dmaic`,
 `dmadv`, `eightd`). Bisher ließ er sich nur aus den Phasen-Ids ableiten. Neues
 Antwortfeld, gleiche Hülle, keine neuen Fehlercodes — kein Bruch.
+
+Diagramm-Einstellungen (2026-12-23, `contract` bleibt `5`): die Einstellungen
+des Diagramm-Editors (Titel, Achsen, Grenzen, Bezugslinien, Farben der Reihen)
+sind Felder des Moduls statt Ansichtsfelder: `read()` führt sie, `instance.set`
+schreibt sie als Ganzes, `describe` erklärt jeden Schlüssel. Hat ein Modul
+mehrere gleichartige Diagramme, steht je Diagramm ein Eintrag unter seinem
+Schlüssel; die Hilfe des Feldes nennt die Zuordnung. Ändert der Nutzer sie nach
+dem Lesen, ist die Instanz veraltet (`stale_revision`). Neue Antwortfelder,
+gleiche Hülle, keine neuen Fehlercodes — kein Bruch.
