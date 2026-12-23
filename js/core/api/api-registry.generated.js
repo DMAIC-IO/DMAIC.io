@@ -9685,6 +9685,16 @@ export const API_REGISTRY = {
             "type": "string",
             "help": "",
             "optional": true
+          },
+          "kind": {
+            "type": "'action'|'check'",
+            "help": "",
+            "optional": true
+          },
+          "noTo": {
+            "type": "string|null",
+            "help": "",
+            "optional": true
           }
         }
       },
@@ -9821,7 +9831,7 @@ export const API_REGISTRY = {
         "keysHelp": "actions.importRows.params",
         "keys": {
           "rows": {
-            "type": "Array<{ characteristic?: string, kind?: ''|'kpiv'|'kpov', specialChar?: ''|'CC'|'SC', lsl?: number|null, target?: number|null, usl?: number|null, method?: string, sampleSize?: string, frequency?: string, measuredBy?: string, chartedBy?: string, decisionRule?: string, steps?: { text?: string, responsible?: string }[], chartInstanceId?: string|null, fmea?: { instanceId: string, riskId: string }|null }>",
+            "type": "Array<{ characteristic?: string, kind?: ''|'kpiv'|'kpov', specialChar?: ''|'CC'|'SC', lsl?: number|null, target?: number|null, usl?: number|null, method?: string, sampleSize?: string, frequency?: string, measuredBy?: string, chartedBy?: string, decisionRule?: string, steps?: Array<{ text?: string, responsible?: string, kind?: 'action'|'check', noToIndex?: number|null }>, chartInstanceId?: string|null, fmea?: { instanceId: string, riskId: string }|null }>",
             "help": ""
           }
         }
@@ -9899,7 +9909,7 @@ export const API_REGISTRY = {
     },
     "fields": {
       "rows": {
-        "type": "Array<{ id: string, characteristic: string, kind: ''|'kpiv'|'kpov', specialChar: ''|'CC'|'SC', lsl: number|null, target: number|null, usl: number|null, method: string, sampleSize: string, frequency: string, measuredBy: string, chartedBy: string, decisionRule: string, steps: { id: string, text: string, responsible: string }[], chartInstanceId: string|null, fmea: { instanceId: string, riskId: string }|null }>",
+        "type": "Array<{ id: string, characteristic: string, kind: ''|'kpiv'|'kpov', specialChar: ''|'CC'|'SC', lsl: number|null, target: number|null, usl: number|null, method: string, sampleSize: string, frequency: string, measuredBy: string, chartedBy: string, decisionRule: string, steps: Array<{ id: string, text: string, responsible: string, kind: 'action'|'check', noTo: string|null }>, chartInstanceId: string|null, fmea: { instanceId: string, riskId: string }|null }>",
         "help": "",
         "bulk": true,
         "columns": [
@@ -9944,6 +9954,7 @@ export const API_REGISTRY = {
     "invariants": [
       "rowIds",
       "stepIds",
+      "stepTargets",
       "specOrder"
     ]
   },

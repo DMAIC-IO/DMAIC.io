@@ -38,7 +38,7 @@ suite('control-plan texts', () => {
       }
       assertTrue(nonEmpty(fields.rows.help), `${lang} rows`);
       for (const k of Object.keys(shape)) assertTrue(nonEmpty(fields.rows[k]?.help), `${lang} rows.${k}`);
-      for (const k of ['id', 'text', 'responsible']) assertTrue(nonEmpty(fields.rows.steps[k]?.help), `${lang} rows.steps.${k}`);
+      for (const k of Object.keys(shape.steps.item.shape)) assertTrue(nonEmpty(fields.rows.steps[k]?.help), `${lang} rows.steps.${k}`);
       for (const k of ['instanceId', 'riskId']) assertTrue(nonEmpty(fields.rows.fmea[k]?.help), `${lang} rows.fmea.${k}`);
     }
   });

@@ -74,7 +74,8 @@
 
 .control-plan__step-list {
   margin: 0;
-  padding-left: var(--spacing-lg);
+  padding-left: 0;
+  list-style: none;
   display: flex;
   flex-direction: column;
   gap: var(--spacing-xs);
@@ -82,12 +83,42 @@
 
 .control-plan__step {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-xs);
 }
 
+.control-plan__step-num {
+  flex: none;
+  min-width: 1.5em;
+  text-align: right;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.control-plan__step-kind {
+  flex: none;
+  width: auto;
+}
+
 .control-plan__step-text {
   flex: 3 1 0;
+}
+
+/* A line of its own below the question, so the persons stay in one column. */
+.control-plan__step-no {
+  flex: 1 0 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding-left: calc(1.5em + var(--spacing-xs));
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+.control-plan__step-no .field {
+  width: auto;
+  max-width: 60%;
 }
 
 .control-plan__step-responsible {
@@ -96,6 +127,25 @@
 
 .control-plan__add-step {
   align-self: flex-start;
+}
+
+.control-plan__flow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.control-plan__flow-chart {
+  overflow-x: auto;
+}
+
+/* The diagram has its own size, independent of the host: in the flow it gives the host its height. */
+.control-plan__flow-chart .dmike-chart-svg-wrap {
+  cursor: default;
+}
+
+.control-plan__flow-chart .dmike-chart-svg-wrap svg {
+  position: static;
 }
 
 .control-plan__chart {

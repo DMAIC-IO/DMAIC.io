@@ -157,6 +157,15 @@ const CONTENT_BUMPS = {
       goals: saved.goals.map((/** @type {any} */ goal) => ({ ...goal, baseline: '', currentValue: '', confidenceInterval: '' })),
     }),
   },
+  'control-plan': {
+    from: ['1.0'],
+    expected: (/** @type {any} */ saved) => ({
+      ...saved,
+      rows: saved.rows.map((/** @type {any} */ row) => ({
+        ...row, steps: row.steps.map((/** @type {any} */ step) => ({ ...step, kind: 'action', noTo: null })),
+      })),
+    }),
+  },
   'pairwise-comparison': {
     from: ['1.0'],
     expected: (/** @type {any} */ saved) => ({

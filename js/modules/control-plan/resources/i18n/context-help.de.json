@@ -43,7 +43,7 @@
         "help": "Wann reagiert wird, etwa welche Regeln der Regelkarte gelten oder ab welchem Wert gesperrt wird."
       },
       "steps": {
-        "help": "Der Reaktionsplan (OCAP): die Schritte bei einem Signal in ihrer Reihenfolge, je Schritt was zu tun ist und wer es tut.",
+        "help": "Der Reaktionsplan (OCAP): die Schritte bei einem Signal in ihrer Reihenfolge, je Schritt was zu tun ist und wer es tut. Ein Schritt ist eine Maßnahme oder eine Prüffrage, die mit Ja oder Nein beantwortet wird.",
         "id": {
           "help": "Die Kennung des Schritts innerhalb seiner Zeile."
         },
@@ -52,6 +52,12 @@
         },
         "responsible": {
           "help": "Wer den Schritt ausführt, als Name oder Rolle."
+        },
+        "kind": {
+          "help": "Die Art des Schritts: Maßnahme (action) führt zum nächsten Schritt der Liste, Prüffrage (check) verzweigt nach Ja und Nein."
+        },
+        "noTo": {
+          "help": "Wohin „Nein“ bei einer Prüffrage führt: zu einem anderen Schritt desselben Merkmals (als Kennung, auch zurück zu einem früheren) oder zum Ende (null). „Ja“ führt immer zum nächsten Schritt der Liste. Bei einer Maßnahme bleibt die Angabe erhalten, wirkt aber nicht. Wird der Zielschritt gelöscht, führt „Nein“ zum Ende."
         }
       },
       "chartInstanceId": {
@@ -99,17 +105,19 @@
       }
     },
     "setStep": {
-      "help": "Ändert Text und/oder Verantwortlichen eines Reaktionsschritts; fehlende Angaben bleiben.",
+      "help": "Ändert Text, Verantwortlichen, Art und/oder das Ziel bei Nein eines Reaktionsschritts; fehlende Angaben bleiben.",
       "params": {
         "rowId": "Die Kennung des Merkmals. Eine unbekannte Kennung ist ein Fehler.",
         "stepId": "Die Kennung des Schritts in diesem Merkmal. Eine unbekannte Kennung ist ein Fehler.",
         "text": "Optional: was in dem Schritt zu tun ist.",
         "responsible": "Optional: wer den Schritt ausführt.",
-        "command": "Das Kommando als ein Objekt mit rowId, stepId und optional text und responsible."
+        "kind": "Optional: die Art des Schritts, action (Maßnahme) oder check (Prüffrage).",
+        "noTo": "Optional: die Kennung des Schritts, zu dem „Nein“ führt, oder null für das Ende. Eine unbekannte Kennung oder die des Schritts selbst ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit rowId, stepId und optional text, responsible, kind und noTo."
       }
     },
     "removeStep": {
-      "help": "Entfernt einen Reaktionsschritt.",
+      "help": "Entfernt einen Reaktionsschritt. Prüffragen, deren „Nein“ zu ihm führte, führen danach zum Ende.",
       "params": {
         "rowId": "Die Kennung des Merkmals. Eine unbekannte Kennung ist ein Fehler.",
         "stepId": "Die Kennung des Schritts. Eine unbekannte Kennung ist ein Fehler.",
@@ -145,7 +153,7 @@
     "importRows": {
       "help": "Hängt mehrere Merkmale auf einmal an, ganz oder gar nicht, und liefert ihre neuen Kennungen. Fehlende Felder bekommen die Vorgabe; Kennungen vergibt das Modul.",
       "params": {
-        "rows": "Die Merkmale als Liste von Objekten mit den Feldern einer Zeile ohne id (alle optional); steps als Liste von { text, responsible } ohne id, fmea als { instanceId, riskId } oder null. Ein ungültiges Merkmal lehnt die ganze Liste ab.",
+        "rows": "Die Merkmale als Liste von Objekten mit den Feldern einer Zeile ohne id (alle optional); steps als Liste von { text, responsible, kind, noToIndex } ohne id (noToIndex: Position des Schritts, zu dem „Nein“ führt, in dieser Liste, von 0 an gezählt, oder null für das Ende), fmea als { instanceId, riskId } oder null. Ein ungültiges Merkmal lehnt die ganze Liste ab.",
         "command": "Das Kommando als ein Objekt mit rows."
       }
     },
@@ -209,6 +217,9 @@
     },
     "logComment": {
       "help": "Die Anmerkung zum Punkt – was getan wurde. Sie steht in der Regelkarte und wird beim Quittieren dort gespeichert."
+    },
+    "flowchart": {
+      "help": "Der Reaktionsplan als Ablaufdiagramm, vom Signal bis zum Ende. Maßnahmen sind Kästen, Prüffragen Sechsecke: „Ja“ führt nach unten zum nächsten Schritt, „Nein“ rechts vorbei zum gewählten Schritt. Das Diagramm entsteht aus der Liste und folgt jeder Änderung."
     }
   }
 }

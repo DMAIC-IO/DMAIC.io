@@ -43,7 +43,7 @@
         "help": "When to react, such as which control chart rules apply or from which value parts are blocked."
       },
       "steps": {
-        "help": "The reaction plan (OCAP): the steps to take on a signal in their order, each with what to do and who does it.",
+        "help": "The reaction plan (OCAP): the steps to take on a signal in their order, each with what to do and who does it. A step is an action or a check that is answered with yes or no.",
         "id": {
           "help": "The identifier of the step within its row."
         },
@@ -52,6 +52,12 @@
         },
         "responsible": {
           "help": "Who carries out the step, as a name or a role."
+        },
+        "kind": {
+          "help": "The type of the step: an action (action) leads to the next step of the list, a check (check) branches into yes and no."
+        },
+        "noTo": {
+          "help": "Where “no” of a check leads: to another step of the same characteristic (as its identifier, also back to an earlier one) or to the end (null). “Yes” always leads to the next step of the list. For an action the value is kept but has no effect. If the target step is deleted, “no” leads to the end."
         }
       },
       "chartInstanceId": {
@@ -99,17 +105,19 @@
       }
     },
     "setStep": {
-      "help": "Changes the text and/or the responsible person of a reaction step; what is not given stays.",
+      "help": "Changes the text, the responsible person, the type and/or the target of “no” of a reaction step; what is not given stays.",
       "params": {
         "rowId": "The identifier of the characteristic. An unknown identifier is an error.",
         "stepId": "The identifier of the step in this characteristic. An unknown identifier is an error.",
         "text": "Optional: what to do in the step.",
         "responsible": "Optional: who carries out the step.",
-        "command": "The command as one object with rowId, stepId and optionally text and responsible."
+        "kind": "Optional: the type of the step, action or check.",
+        "noTo": "Optional: the identifier of the step “no” leads to, or null for the end. An unknown identifier or that of the step itself is an error.",
+        "command": "The command as one object with rowId, stepId and optionally text, responsible, kind and noTo."
       }
     },
     "removeStep": {
-      "help": "Removes a reaction step.",
+      "help": "Removes a reaction step. Checks whose “no” led to it lead to the end afterwards.",
       "params": {
         "rowId": "The identifier of the characteristic. An unknown identifier is an error.",
         "stepId": "The identifier of the step. An unknown identifier is an error.",
@@ -145,7 +153,7 @@
     "importRows": {
       "help": "Appends several characteristics at once, all or nothing, and returns their new identifiers. Missing fields get the default; the module assigns the identifiers.",
       "params": {
-        "rows": "The characteristics as a list of objects with the fields of a row without id (all optional); steps as a list of { text, responsible } without id, fmea as { instanceId, riskId } or null. One invalid characteristic rejects the whole list.",
+        "rows": "The characteristics as a list of objects with the fields of a row without id (all optional); steps as a list of { text, responsible, kind, noToIndex } without id (noToIndex: position in this list, counted from 0, of the step “no” leads to, or null for the end), fmea as { instanceId, riskId } or null. One invalid characteristic rejects the whole list.",
         "command": "The command as one object with rows."
       }
     },
@@ -209,6 +217,9 @@
     },
     "logComment": {
       "help": "The note on the point – what was done. It lives in the control chart and is stored there when acknowledging."
+    },
+    "flowchart": {
+      "help": "The reaction plan as a flowchart, from the signal to the end. Actions are boxes, checks are hexagons: “yes” leads down to the next step, “no” runs past on the right to the chosen step. The chart is derived from the list and follows every change."
     }
   }
 }

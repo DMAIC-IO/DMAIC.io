@@ -19,10 +19,13 @@ import { UiState } from './state.js';
 import { chartsView } from './charts.js';
 import { fmeaView } from './fmea.js';
 import { brokenRules } from '../domain/rows.js';
+import { ocapDiagram } from '../domain/diagram.js';
+import { stepsText, targetOptions } from '../domain/steps.js';
 import { rowsFromRisks } from '../domain/fmea-import.js';
 
 /** @typedef {import('../domain/model.types.js').StateModel} ControlPlanModel */
 /** @typedef {import('../domain/model.types.js').StateFields['rows'][number]} Row */
+/** @typedef {Row['steps'][number]} Step */
 
 /** @type {import('./state.types.js').ControlPlanViewFn} */
 function planView() {
@@ -44,12 +47,43 @@ function planView() {
     isLast(row, i) { return i >= row.steps.length - 1; },
     /** @param {Row} row @returns {boolean} the row has no reaction step yet */
     noSteps(row) { return row.steps.length === 0; },
+    /** @param {number} i @returns {string} the number of the step as the list shows it */
+    stepNum(i) { return `${i + 1}.`; },
+    /** @param {Step} step @returns {boolean} the step is a yes/no question */
+    isCheck(step) { return step.kind === 'check'; },
+    /** @param {Step} step @returns {boolean} "no" leads to the end */
+    leadsToEnd(step) { return step.noTo === null; },
+    /**
+     * The steps "no" of a check can lead to.
+     * @param {Row} row @param {Step} step
+     * @returns {Array<{ id: string, label: string, selected: boolean }>}
+     */
+    noTargets(row, step) { return targetOptions(row.steps, step); },
+    /**
+     * Another target for "no" was chosen; the empty choice is the end.
+     * @param {Event} event @param {Row} row @param {Step} step
+     */
+    noTargetChanged(event, row, step) {
+      const { value } = /** @type {HTMLSelectElement} */ (event.target);
+      this.model.setStep({ rowId: row.id, stepId: step.id, noTo: value === '' ? null : value });
+    },
+    /**
+     * The reaction plan as a flowchart, configuration of `node-diagram`: one
+     * entry, or none without a step. A list, because `x-widget-config` takes a
+     * path and the loop gives it one.
+     * @param {Row} row
+     * @returns {Array<{ key: string, config: NonNullable<ReturnType<typeof ocapDiagram>> }>}
+     */
+    flowcharts(row) {
+      const config = ocapDiagram(row.steps, { start: this.t('flowStart'), end: this.t('flowEnd'), yes: this.t('flowYes'), no: this.t('flowNo') });
+      return config === null ? [] : [{ key: row.id, config }];
+    },
 
     // ─── Table export (x-table-export) ───────────────────
     /**
      * The rows as in the table, limits as numbers (empty → null), the
      * type by its name, the reaction plan as one text with numbered
-     * steps (`1. text (responsible)`), the linked FMEA risk and the number
+     * steps (see domain/steps.js), the linked FMEA risk and the number
      * of open signals (null without a readable chart). Without rows `null`.
      * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
      */
@@ -59,8 +93,9 @@ function planView() {
       const text = (/** @type {string} */ key) => ({ label: this.t(key), type: /** @type {'text'} */ ('text') });
       const num = (/** @type {string} */ key) => ({ label: this.t(key), type: /** @type {'numeric'} */ ('numeric') });
       const kindName = (/** @type {string} */ k) => (k === 'kpiv' ? this.t('kindKpiv') : k === 'kpov' ? this.t('kindKpov') : '');
-      const plan = (/** @type {Row} */ r) => r.steps
-        .map((s, i) => `${i + 1}. ${s.text}${s.responsible ? ` (${s.responsible})` : ''}`).join('\n');
+      const plan = (/** @type {Row} */ r) => stepsText(r.steps, {
+        check: this.t('kindCheck'), no: this.t('flowNo'), end: this.t('flowEnd'), step: (n) => this.t('stepRef', { number: n }),
+      });
       return {
         title: this.t('name'),
         columns: [

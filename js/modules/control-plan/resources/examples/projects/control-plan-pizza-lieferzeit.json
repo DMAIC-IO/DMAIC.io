@@ -35,6 +35,9 @@
     "frozenLimits": null
   },
   "plan": {
+    "_schema": {
+      "version": "1.1"
+    },
     "rows": [
       {
         "id": "row-delivery-time",
@@ -54,22 +57,30 @@
           {
             "id": "step-customer",
             "text": "Kunden anrufen und neue Ankunftszeit nennen",
-            "responsible": "Fahrer"
+            "responsible": "Fahrer",
+            "kind": "action",
+            "noTo": null
           },
           {
             "id": "step-cause",
             "text": "Ursache klären: Route, Verkehr, Ofen, Adresse",
-            "responsible": "Filialleiter"
+            "responsible": "Filialleiter",
+            "kind": "action",
+            "noTo": null
           },
           {
             "id": "step-area",
             "text": "Bei Stau oder Sperrung Liefergebiet vorübergehend verkleinern",
-            "responsible": "Filialleiter"
+            "responsible": "Filialleiter",
+            "kind": "action",
+            "noTo": null
           },
           {
             "id": "step-ack",
             "text": "Signal in der Karte mit Ursache und Maßnahme quittieren",
-            "responsible": "Filialleiter"
+            "responsible": "Filialleiter",
+            "kind": "action",
+            "noTo": null
           }
         ],
         "chartInstanceId": "__chart__",
@@ -93,12 +104,16 @@
           {
             "id": "step-box",
             "text": "Thermo-Box und Dichtung prüfen, defekte Box aussortieren",
-            "responsible": "Fahrer"
+            "responsible": "Fahrer",
+            "kind": "action",
+            "noTo": null
           },
           {
             "id": "step-wait",
             "text": "Wartezeit zwischen Backen und Abfahrt prüfen",
-            "responsible": "Filialleiter"
+            "responsible": "Filialleiter",
+            "kind": "action",
+            "noTo": null
           }
         ],
         "chartInstanceId": null,

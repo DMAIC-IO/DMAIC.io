@@ -5,12 +5,12 @@
  * strict, on write and with repair, and `importRows` all or nothing.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
-import { State, ROW_FIELDS, KINDS, SPECIAL_CHARS } from '../../../js/modules/control-plan/domain/model.js';
+import { State, ROW_FIELDS, KINDS, SPECIAL_CHARS, STEP_KINDS } from '../../../js/modules/control-plan/domain/model.js';
 import { setModelName, checkInvariantsAfter } from '../../../js/core/model.js';
 
 setModelName(State, 'control-plan');
 
-const SCHEMA = { _schema: { name: 'control-plan', version: '1.0' } };
+const SCHEMA = { _schema: { name: 'control-plan', version: '1.1' } };
 const json = (v) => JSON.stringify(v);
 const plain = (v) => JSON.parse(JSON.stringify(v));
 
@@ -23,6 +23,9 @@ function fullRow(p = {}) {
   };
 }
 
+/** @param {string} id @param {object} [p] a full step with defaults @returns {any} */
+const step = (id, p = {}) => ({ id, text: '', responsible: '', kind: 'action', noTo: null, ...p });
+
 /** @param {...object} rows @returns {any} */
 const withRows = (...rows) => State.fromJSON({ ...SCHEMA, rows: rows.map((r) => fullRow(r)) });
 
@@ -33,15 +36,15 @@ function thrown(fn) {
 }
 
 suite('control-plan Model — schema and defaults', () => {
-  test('fields, version, no migrations', () => {
+  test('fields, version, migrations', () => {
     assertDeepEqual(Object.keys(State.schema.fields), ['rows']);
-    assertEqual(State.schema.version, '1.0');
-    assertEqual(Object.keys(State.schema.migrations ?? {}).length, 0);
+    assertEqual(State.schema.version, '1.1');
+    assertDeepEqual(Object.keys(State.schema.migrations ?? {}), ['1.0→1.1']);
     assertDeepEqual(Object.keys(State.schema.fields.rows.item.shape), [
       'id', 'characteristic', 'kind', 'specialChar', 'lsl', 'target', 'usl', 'method', 'sampleSize',
       'frequency', 'measuredBy', 'chartedBy', 'decisionRule', 'steps', 'chartInstanceId', 'fmea',
     ]);
-    assertDeepEqual(Object.keys(State.schema.invariants), ['rowIds', 'stepIds', 'specOrder']);
+    assertDeepEqual(Object.keys(State.schema.invariants), ['rowIds', 'stepIds', 'stepTargets', 'specOrder']);
   });
 
   test('ROW_FIELDS equals the field values of setRowField', () => {
@@ -55,6 +58,9 @@ suite('control-plan Model — schema and defaults', () => {
     const imported = State.schema.commands.importRows.params.rows.item.shape;
     assertDeepEqual([...imported.kind.values], [...KINDS]);
     assertDeepEqual([...imported.specialChar.values], [...SPECIAL_CHARS]);
+    assertDeepEqual([...row.steps.item.shape.kind.values], [...STEP_KINDS]);
+    assertDeepEqual([...State.schema.commands.setStep.params.kind.values], [...STEP_KINDS]);
+    assertDeepEqual([...imported.steps.item.shape.kind.values], [...STEP_KINDS]);
   });
 
   test('default: no rows, JSON form, no content', () => {
@@ -69,7 +75,7 @@ suite('control-plan Model — schema and defaults', () => {
       rows: [fullRow({
         characteristic: 'Diameter', kind: 'kpov', specialChar: 'CC', lsl: 9.5, target: 10, usl: 10.5,
         method: 'Caliper', sampleSize: '5', frequency: 'hourly', measuredBy: 'Operator', chartedBy: 'QE',
-        decisionRule: 'Nelson 1–8', steps: [{ id: 's1', text: 'Stop line', responsible: 'Shift lead' }],
+        decisionRule: 'Nelson 1–8', steps: [step('s1', { text: 'Stop line', responsible: 'Shift lead' })],
         chartInstanceId: 'chart-1', fmea: { instanceId: 'fmea-1', riskId: 'f1' },
       })],
     };
@@ -159,9 +165,9 @@ suite('control-plan Model — rows', () => {
 
 suite('control-plan Model — reaction steps', () => {
   test('setStep with an explicit undefined is rejected at the parameter, the step keeps its values', () => {
-    const m = withRows({ id: 'a', steps: [{ id: 's1', text: 'Stop', responsible: 'Operator' }] });
+    const m = withRows({ id: 'a', steps: [step('s1', { text: 'Stop', responsible: 'Operator' })] });
     assertEqual(thrown(() => m.setStep({ rowId: 'a', stepId: 's1', text: undefined, responsible: 'Lead' }))?.param, 'text');
-    assertDeepEqual(plain(m.rows[0].steps), [{ id: 's1', text: 'Stop', responsible: 'Operator' }]);
+    assertDeepEqual(plain(m.rows[0].steps), [step('s1', { text: 'Stop', responsible: 'Operator' })]);
   });
 
   test('addStep, setStep, removeStep', () => {
@@ -169,18 +175,18 @@ suite('control-plan Model — reaction steps', () => {
     const s1 = m.addStep({ rowId: 'a' });
     const s2 = m.addStep({ rowId: 'a' });
     assertTrue(typeof s1 === 'string' && s1 !== '' && s1 !== s2);
-    assertEqual(json(m.rows[0].steps), json([{ id: s1, text: '', responsible: '' }, { id: s2, text: '', responsible: '' }]));
+    assertEqual(json(m.rows[0].steps), json([step(s1), step(s2)]));
     m.setStep({ rowId: 'a', stepId: s1, text: 'Stop the line' });
     m.setStep({ rowId: 'a', stepId: s1, responsible: 'Shift lead' });
     m.setStep({ rowId: 'a', stepId: s2, text: 'Inform QE', responsible: 'Operator' });
-    assertEqual(json(m.rows[0].steps[0]), json({ id: s1, text: 'Stop the line', responsible: 'Shift lead' }));
-    assertEqual(json(m.rows[0].steps[1]), json({ id: s2, text: 'Inform QE', responsible: 'Operator' }));
+    assertEqual(json(m.rows[0].steps[0]), json(step(s1, { text: 'Stop the line', responsible: 'Shift lead' })));
+    assertEqual(json(m.rows[0].steps[1]), json(step(s2, { text: 'Inform QE', responsible: 'Operator' })));
     m.removeStep({ rowId: 'a', stepId: s1 });
     assertDeepEqual(m.rows[0].steps.map((s) => s.id), [s2]);
   });
 
   test('unknown rowId and stepId name their param', () => {
-    const m = withRows({ id: 'a', steps: [{ id: 's1', text: '', responsible: '' }] });
+    const m = withRows({ id: 'a', steps: [step('s1')] });
     assertEqual(thrown(() => m.addStep({ rowId: 'x' }))?.param, 'rowId');
     const err = thrown(() => m.setStep({ rowId: 'a', stepId: 'zz', text: 't' }));
     assertEqual(err?.param, 'stepId');
@@ -191,7 +197,7 @@ suite('control-plan Model — reaction steps', () => {
   });
 
   test('moveStep moves to the end index; out of range is rejected', () => {
-    const steps = ['a', 'b', 'c'].map((id) => ({ id, text: id, responsible: '' }));
+    const steps = ['a', 'b', 'c'].map((id) => step(id, { text: id }));
     const m = withRows({ id: 'r', steps });
     m.moveStep({ rowId: 'r', stepId: 'a', to: 2 });
     assertDeepEqual(m.rows[0].steps.map((s) => s.id), ['b', 'c', 'a']);
@@ -248,7 +254,7 @@ suite('control-plan Model — ids', () => {
     const bad = {
       ...SCHEMA,
       rows: [
-        fullRow({ id: 'a', steps: [{ id: 's', text: '1', responsible: '' }, { id: 's', text: '2', responsible: '' }] }),
+        fullRow({ id: 'a', steps: [step('s', { text: '1', responsible: '' }), step('s', { text: '2', responsible: '' })] }),
         fullRow({ id: 'a' }),
         fullRow({ id: '' }),
       ],
@@ -305,5 +311,74 @@ suite('control-plan Model — importRows', () => {
     assertEqual(thrown(() => m.importRows({ rows: [{ kind: 'nope' }] }))?.param, 'rows');
     assertEqual(thrown(() => m.importRows({ rows: [{ id: 'x' }] }))?.param, 'rows');
     assertEqual(json(m.rows), before);
+  });
+});
+
+suite('control-plan Model — checks and branches', () => {
+  /** A row with an action, a check and an action. @returns {any} */
+  const branched = () => withRows({ id: 'r', steps: [step('a'), step('b', { kind: 'check', noTo: 'a' }), step('c')] });
+
+  test('setStep turns a step into a check and sets where "no" leads, null is the end', () => {
+    const m = withRows({ id: 'r', steps: [step('a'), step('b')] });
+    m.setStep({ rowId: 'r', stepId: 'a', kind: 'check' });
+    m.setStep({ rowId: 'r', stepId: 'a', noTo: 'b' });
+    assertDeepEqual(plain(m.rows[0].steps[0]), step('a', { kind: 'check', noTo: 'b' }));
+    m.setStep({ rowId: 'r', stepId: 'a', noTo: null });
+    assertEqual(m.rows[0].steps[0].noTo, null);
+  });
+
+  test('an unknown target, the step itself and an unknown kind are rejected, the step stays', () => {
+    const m = branched();
+    const before = json(m.rows);
+    for (const noTo of ['zz', 'b', '']) {
+      assertEqual(thrown(() => m.setStep({ rowId: 'r', stepId: 'b', noTo }))?.param, 'noTo', `noTo "${noTo}"`);
+    }
+    assertEqual(thrown(() => m.setStep({ rowId: 'r', stepId: 'b', kind: 'loop' }))?.param, 'kind');
+    assertEqual(json(m.rows), before);
+  });
+
+  test('switching to an action and moving keep the target', () => {
+    const m = branched();
+    m.setStep({ rowId: 'r', stepId: 'b', kind: 'action' });
+    m.moveStep({ rowId: 'r', stepId: 'b', to: 0 });
+    assertDeepEqual(plain(m.rows[0].steps[0]), step('b', { noTo: 'a' }));
+  });
+
+  test('removing a step sends the checks that led to it to the end', () => {
+    const m = branched();
+    m.removeStep({ rowId: 'r', stepId: 'a' });
+    assertDeepEqual(plain(m.rows[0].steps), [step('b', { kind: 'check' }), step('c')]);
+  });
+
+  test('stored targets that lead nowhere are rejected strictly and repaired on load', () => {
+    const bad = { ...SCHEMA, rows: [fullRow({ steps: [step('a', { noTo: 'a' }), step('b', { noTo: 'zz' }), step('c', { noTo: 'a' })] })] };
+    assertTrue(thrown(() => State.fromJSON(plain(bad))) !== null);
+    const m = State.fromJSON(plain(bad), { repair: true });
+    assertDeepEqual(m.rows[0].steps.map((s) => s.noTo), [null, null, 'a']);
+  });
+
+  test('importRows takes the target as position in the imported list', () => {
+    const m = new State();
+    m.importRows({ rows: [{ steps: [{ text: 'Worn?', kind: 'check', noToIndex: 2 }, { text: 'Change' }, { text: 'Inform', kind: 'check', noToIndex: null }] }] });
+    const steps = m.rows[0].steps;
+    assertDeepEqual(steps.map((s) => s.kind), ['check', 'action', 'check']);
+    assertDeepEqual(steps.map((s) => s.noTo), [steps[2].id, null, null]);
+  });
+
+  test('importRows rejects a position outside the list, the step itself and a fraction', () => {
+    const m = new State();
+    for (const noToIndex of [0, 2, -1, 0.5]) {
+      const steps = [{ text: 'Worn?', kind: 'check', noToIndex }, { text: 'Change' }];
+      assertEqual(thrown(() => m.importRows({ rows: [{ steps }] }))?.param, 'rows', `noToIndex ${noToIndex}`);
+    }
+    assertEqual(m.rows.length, 0);
+  });
+});
+
+suite('control-plan Model — migration 1.0 → 1.1', () => {
+  test('every stored step becomes an action without a target, the rest stays word for word', () => {
+    const old = { _schema: { name: 'control-plan', version: '1.0' }, rows: [fullRow({ characteristic: 'Gap', steps: [{ id: 's1', text: 'Stop', responsible: 'Operator' }] }), fullRow({ id: 'r2' })] };
+    const m = State.fromJSON(plain(old));
+    assertEqual(json(m.toJSON()), json({ ...SCHEMA, rows: [fullRow({ characteristic: 'Gap', steps: [step('s1', { text: 'Stop', responsible: 'Operator' })] }), fullRow({ id: 'r2' })] }));
   });
 });

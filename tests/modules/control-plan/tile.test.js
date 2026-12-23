@@ -25,7 +25,7 @@ function vmOf(rows, reads, settings = {}, modules = {}) {
     ensureLoaded: async () => true,
   };
   const resolved = resolveSettings(validateSchema(tile.settings), settings);
-  return tile.viewModel({ tileId: 't', instanceId: 'i', state: { rows }, settings: resolved, i18n, theme: 'light',
+  return tile.viewModel({ tileId: 't', instanceId: 'i', state: { _schema: { name: 'control-plan', version: '1.1' }, rows }, settings: resolved, i18n, theme: 'light',
     chartManager: null, stateManager: null, source });
 }
 

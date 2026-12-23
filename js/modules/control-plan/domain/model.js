@@ -4,13 +4,15 @@
  * One row per controlled characteristic (AIAG control plan): type KPIV/KPOV,
  * special characteristic, specification (LSL, target, USL), measurement
  * method, sample size, frequency, who measures and who keeps the chart, the
- * decision rule and the reaction plan as ordered steps. A row may link a
+ * decision rule and the reaction plan as ordered steps. A step is an action or
+ * a check: an action leads to the next step, a check to the next step on "yes"
+ * and to `noTo` on "no" (`null`: the end of the plan). A row may link a
  * chart instance (`control-chart`, `attribute-control-chart`) and an FMEA
  * risk; the links are kept when the target disappears (data at the owner).
  * No DOM, no i18n.
  *
  * Stored: `{ _schema, rows }`. Ids are non-empty and unique (rows; steps
- * within a row), and LSL <= target <= USL where set — both checked on write,
+ * within a row), `noTo` names another step of the row, and LSL <= target <= USL where set — all checked on write,
  * repaired on load. `moveStep.to` is the END index.
  */
 import {
@@ -20,6 +22,7 @@ import {
   requireEnum, requireNumber, requireText, requireKnownId, requireIndex, requireForm,
 } from '../../../core/validate.js';
 import { uid } from '../../../core/uid.js';
+import { from1 } from './migrations.js';
 
 /** The row fields `setRowField` writes. */
 export const ROW_FIELDS = Object.freeze(['characteristic', 'kind', 'specialChar', 'lsl', 'target', 'usl',
@@ -28,6 +31,8 @@ export const ROW_FIELDS = Object.freeze(['characteristic', 'kind', 'specialChar'
 export const KINDS = Object.freeze(['', 'kpiv', 'kpov']);
 /** Values of the special characteristic. */
 export const SPECIAL_CHARS = Object.freeze(['', 'CC', 'SC']);
+/** Values of a reaction step: something to do, or a yes/no question. */
+export const STEP_KINDS = Object.freeze(['action', 'check']);
 
 const NUMBER_FIELDS = Object.freeze(['lsl', 'target', 'usl']);
 
@@ -56,6 +61,16 @@ function repairIds(items) {
     }
     seen.add(x.id);
   }
+}
+
+/**
+ * True when "no" of the step leads to the end or to another step of the row.
+ * @param {{ id: string, noTo: string|null }} step
+ * @param {ReadonlyArray<{ id: string }>} steps the steps of the row
+ * @returns {boolean}
+ */
+function validTarget(step, steps) {
+  return step.noTo === null || (step.noTo !== step.id && steps.some((s) => s.id === step.noTo));
 }
 
 /**
@@ -93,6 +108,31 @@ function stepOf(row, stepId) {
 }
 
 /**
+ * A full step with defaults.
+ * @param {string} id @param {object} [values] @returns {any}
+ */
+function newStep(id, values = {}) {
+  return { id, text: '', responsible: '', kind: 'action', noTo: null, ...values };
+}
+
+/**
+ * The steps of an imported row: new ids, `noToIndex` resolved to them.
+ * @param {ReadonlyArray<any>} given @returns {any[]}
+ */
+function importedSteps(given) {
+  /** @type {any[]} */
+  const steps = [];
+  for (const { noToIndex, ...values } of given) steps.push(newStep(freshId(steps), values));
+  given.forEach(({ noToIndex = null }, i) => {
+    if (noToIndex === null) return;
+    requireForm('rows', noToIndex, noToIndex !== i && noToIndex >= 0 && noToIndex < steps.length,
+      'as noToIndex the position of another step of the row, or null for the end');
+    steps[i].noTo = steps[noToIndex].id;
+  });
+  return steps;
+}
+
+/**
  * A full row with defaults, `id` and `steps` given.
  * @param {string} id @param {object} [values] @returns {any}
  */
@@ -108,7 +148,8 @@ function newRow(id, values = {}) {
  * The control plan's stored state and commands (rows, reaction steps, links).
  */
 export class State extends defineModel({
-  version: '1.0',
+  version: '1.1',
+  migrations: { '1.0→1.1': from1 },
   fields: {
     /** the rows of the control plan in display order */
     rows: list(object({
@@ -125,7 +166,13 @@ export class State extends defineModel({
       measuredBy: text(),
       chartedBy: text(),
       decisionRule: text(),
-      steps: list(object({ id: text(), text: text(), responsible: text() })),
+      steps: list(object({
+        id: text(),
+        text: text(),
+        responsible: text(),
+        kind: oneOf(['action', 'check']),
+        noTo: text({ nullable: true }),
+      })),
       chartInstanceId: text({ nullable: true }),
       fmea: object({ instanceId: text(), riskId: text() }, { nullable: true }),
     }), { bulk: true }),
@@ -140,6 +187,15 @@ export class State extends defineModel({
       fields: ['rows'],
       test(m) { return m.rows.every((/** @type {any} */ r) => validIds(r.steps)); },
       repair(m) { for (const r of m._v.rows) repairIds(r.steps); },
+    },
+    stepTargets: {
+      fields: ['rows'],
+      test(m) {
+        return m.rows.every((/** @type {any} */ r) => r.steps.every((/** @type {any} */ s) => validTarget(s, r.steps)));
+      },
+      repair(m) {
+        for (const r of m._v.rows) for (const s of r.steps) if (!validTarget(s, r.steps)) s.noTo = null;
+      },
     },
     specOrder: {
       fields: ['rows'],
@@ -189,7 +245,7 @@ export class State extends defineModel({
       run({ rowId }) {
         const row = rowOf(this, rowId);
         const id = freshId(row.steps);
-        row.steps.push({ id, text: '', responsible: '' });
+        row.steps.push(newStep(id));
         return id;
       },
     }),
@@ -199,9 +255,17 @@ export class State extends defineModel({
         stepId: text(),
         text: text({ optional: true }),
         responsible: text({ optional: true }),
+        kind: oneOf(['action', 'check'], { optional: true }),
+        noTo: text({ nullable: true, optional: true }),
       },
       run({ rowId, stepId, ...changes }) {
-        Object.assign(stepOf(rowOf(this, rowId), stepId), changes);
+        const row = rowOf(this, rowId);
+        const step = stepOf(row, stepId);
+        if (typeof changes.noTo === 'string') {
+          requireKnownId('noTo', changes.noTo, row.steps.map((/** @type {{ id: string }} */ s) => s.id)
+            .filter((/** @type {string} */ id) => id !== stepId));
+        }
+        Object.assign(step, changes);
       },
     }),
     removeStep: command({
@@ -209,7 +273,8 @@ export class State extends defineModel({
       run({ rowId, stepId }) {
         const row = rowOf(this, rowId);
         stepOf(row, stepId);
-        row.steps = row.steps.filter((/** @type {{ id: string }} */ s) => s.id !== stepId);
+        row.steps = row.steps.filter((/** @type {{ id: string }} */ s) => s.id !== stepId)
+          .map((/** @type {any} */ s) => (s.noTo === stepId ? { ...s, noTo: null } : s));
       },
     }),
     moveStep: command({
@@ -257,7 +322,12 @@ export class State extends defineModel({
           measuredBy: text({ optional: true }),
           chartedBy: text({ optional: true }),
           decisionRule: text({ optional: true }),
-          steps: list(object({ text: text({ optional: true }), responsible: text({ optional: true }) }), { optional: true }),
+          steps: list(object({
+            text: text({ optional: true }),
+            responsible: text({ optional: true }),
+            kind: oneOf(['action', 'check'], { optional: true }),
+            noToIndex: number({ integer: true, nullable: true, optional: true }),
+          }), { optional: true }),
           chartInstanceId: text({ nullable: true, nonEmpty: true, optional: true }),
           fmea: object({ instanceId: text({ nonEmpty: true }), riskId: text({ nonEmpty: true }) }, { nullable: true, optional: true }),
         })),
@@ -268,10 +338,7 @@ export class State extends defineModel({
         const ids = [];
         for (const { steps = [], ...values } of rows) {
           const id = freshId(this.rows);
-          /** @type {Array<{ id: string, text: string, responsible: string }>} */
-          const own = [];
-          for (const s of steps) own.push({ id: freshId(own), text: s.text ?? '', responsible: s.responsible ?? '' });
-          this.rows.push(newRow(id, { ...values, steps: own }));
+          this.rows.push(newRow(id, { ...values, steps: importedSteps(steps) }));
           ids.push(id);
         }
         return ids;

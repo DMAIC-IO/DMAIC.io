@@ -65,10 +65,13 @@ const ROW = {
   id: 'r1', characteristic: 'Durchmesser', kind: 'kpov', specialChar: 'SC', lsl: 9.7, target: 10, usl: 10.3,
   method: 'Bügelmessschraube', sampleSize: '1', frequency: 'jede Welle', measuredBy: 'Werker', chartedBy: 'Schichtleitung',
   decisionRule: 'Nelson 1–8',
-  steps: [{ id: 's1', text: 'Anhalten', responsible: 'Werker' }, { id: 's2', text: 'Ursache suchen', responsible: 'Schichtleitung' }],
+  steps: [
+    { id: 's1', text: 'Anhalten', responsible: 'Werker', kind: 'action', noTo: null },
+    { id: 's2', text: 'Ursache suchen', responsible: 'Schichtleitung', kind: 'action', noTo: null },
+  ],
   chartInstanceId: null, fmea: null,
 };
-const PLAN = { _schema: { name: ID, version: '1.0' }, rows: [ROW] };
+const PLAN = { _schema: { name: ID, version: '1.1' }, rows: [ROW] };
 
 /**
  * Mount one instance.
@@ -166,6 +169,50 @@ suite('control-plan: viewmodel in the browser', () => {
     assertTrue(h.inst.historyStep('undo'), 'undo the delete');
     await until(() => h.stepIds().length === 3);
     assertTrue(h.stepIds().includes('s1'));
+    unmountAll();
+  });
+
+  test('a step becomes a check with a target, the flowchart follows, undo restores', async () => {
+    const h = await mount('cp-1', plain(PLAN));
+    await until(() => h.stepIds().length === 2);
+    const chart = (part) => h.qa(`[data-ref="flowchart"] [data-part="${part}"]`);
+    /** @param {string} sel @param {string} value */
+    const choose = async (sel, value) => {
+      const el = /** @type {HTMLSelectElement} */ (h.q(sel));
+      el.value = value;
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+      await settle();
+    };
+    const noTo = () => /** @type {HTMLSelectElement} */ (h.q('[data-step-id="s2"] [data-field="stepNoTo"]'));
+    const shown = (el) => el.getClientRects().length > 0;
+    await until(() => chart('node').length === 4);
+    assertEqual(chart('link').length, 3);
+    assertDeepEqual(h.qa('.control-plan__step-num').map((el) => el.textContent), ['1.', '2.']);
+    assertTrue(!shown(noTo()), 'an action has no "no" target');
+
+    await choose('[data-step-id="s2"] [data-field="stepKind"]', 'check');
+    await until(() => shown(noTo()));
+    assertEqual(h.saved().rows[0].steps[1].kind, 'check');
+    assertDeepEqual([...noTo().options].map((o) => [o.value, o.textContent]), [['', tr('flowEnd')], ['s1', '1. Anhalten']]);
+    await until(() => chart('link-label').length === 2);
+    assertDeepEqual(chart('link-label').map((el) => el.textContent).sort(), [tr('flowYes'), tr('flowNo')].sort());
+
+    await choose('[data-step-id="s2"] [data-field="stepNoTo"]', 's1');
+    assertEqual(h.saved().rows[0].steps[1].noTo, 's1');
+    await choose('[data-step-id="s2"] [data-field="stepNoTo"]', '');
+    assertEqual(h.saved().rows[0].steps[1].noTo, null);
+    assertTrue(h.inst.historyStep('undo'), 'undo the target');
+    await until(() => noTo().value === 's1');
+    assertEqual(noTo().value, 's1', 'the select follows the undo');
+    unmountAll();
+  });
+
+  test('a stored check shows its target; a row without steps has no flowchart', async () => {
+    const steps = [...ROW.steps, { id: 's3', text: 'Teile gut?', responsible: '', kind: 'check', noTo: 's2' }];
+    const h = await mount('cp-1', plain({ ...PLAN, rows: [{ ...ROW, steps }, { ...ROW, id: 'r2', steps: [] }] }));
+    await until(() => h.qa('[data-ref="flowchart"] [data-part="node"]').length === 5);
+    assertEqual(/** @type {HTMLSelectElement} */ (h.q('[data-step-id="s3"] [data-field="stepNoTo"]')).value, 's2');
+    assertEqual(h.qa('[data-ref="flowchart"]').length, 1);
     unmountAll();
   });
 

@@ -3,7 +3,7 @@
 
 /**
  * @typedef {object} StateFields
- * @property {Array<{ id: string, characteristic: string, kind: ''|'kpiv'|'kpov', specialChar: ''|'CC'|'SC', lsl: number|null, target: number|null, usl: number|null, method: string, sampleSize: string, frequency: string, measuredBy: string, chartedBy: string, decisionRule: string, steps: { id: string, text: string, responsible: string }[], chartInstanceId: string|null, fmea: { instanceId: string, riskId: string }|null }>} rows
+ * @property {Array<{ id: string, characteristic: string, kind: ''|'kpiv'|'kpov', specialChar: ''|'CC'|'SC', lsl: number|null, target: number|null, usl: number|null, method: string, sampleSize: string, frequency: string, measuredBy: string, chartedBy: string, decisionRule: string, steps: Array<{ id: string, text: string, responsible: string, kind: 'action'|'check', noTo: string|null }>, chartInstanceId: string|null, fmea: { instanceId: string, riskId: string }|null }>} rows
  */
 
 /**
@@ -37,6 +37,8 @@
  * @property {string} stepId
  * @property {string} [text]
  * @property {string} [responsible]
+ * @property {'action'|'check'} [kind]
+ * @property {string|null} [noTo]
  */
 
 /**
@@ -67,7 +69,7 @@
 
 /**
  * @typedef {object} ImportRowsCommand
- * @property {Array<{ characteristic?: string, kind?: ''|'kpiv'|'kpov', specialChar?: ''|'CC'|'SC', lsl?: number|null, target?: number|null, usl?: number|null, method?: string, sampleSize?: string, frequency?: string, measuredBy?: string, chartedBy?: string, decisionRule?: string, steps?: { text?: string, responsible?: string }[], chartInstanceId?: string|null, fmea?: { instanceId: string, riskId: string }|null }>} rows
+ * @property {Array<{ characteristic?: string, kind?: ''|'kpiv'|'kpov', specialChar?: ''|'CC'|'SC', lsl?: number|null, target?: number|null, usl?: number|null, method?: string, sampleSize?: string, frequency?: string, measuredBy?: string, chartedBy?: string, decisionRule?: string, steps?: Array<{ text?: string, responsible?: string, kind?: 'action'|'check', noToIndex?: number|null }>, chartInstanceId?: string|null, fmea?: { instanceId: string, riskId: string }|null }>} rows
  */
 
 /**

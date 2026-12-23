@@ -403,7 +403,7 @@ export const HELP_ANCHOR_EXEMPTIONS = {
   'control-plan': [
     { name: 'actions.addRow', reason: 'Knopf der Werkzeugleiste; die Hilfe kommt dort als title und aria-describedby, ein Fragezeichen im Knopf schriebe der Rahmen weg' },
     { name: 'actions.setRowField', reason: 'die Oberfläche tippt bzw. wählt direkt in den Zellen des Merkmals; die Spaltenköpfe sind an fields.rows.* verankert' },
-    { name: 'actions.setStep', reason: 'die Oberfläche tippt direkt in die Felder des Reaktionsschritts; der Reaktionsplan ist an seiner Überschrift verankert (fields.rows.steps)' },
+    { name: 'actions.setStep', reason: 'die Oberfläche tippt bzw. wählt direkt in den Feldern des Reaktionsschritts; der Reaktionsplan ist an seiner Überschrift verankert (fields.rows.steps)' },
     { name: 'actions.importRows', reason: 'nur für den API-Client; die Oberfläche legt mehrere Merkmale über „Aus FMEA übernehmen“ an, dessen Anker an importFromFmea hängt' },
   ],
 };
