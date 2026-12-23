@@ -16,7 +16,6 @@ import mod from '../../../js/modules/fmea/viewmodel/viewmodel.js';
 const ID = 'fmea';
 const TPL_KEY = `js/modules/${ID}/resources/view.html`;
 const flush = () => new Promise((r) => setTimeout(r, 0));
-const until = async (fn, n = 100) => { for (let i = 0; i < n && !fn(); i++) await new Promise((r) => setTimeout(r, 20)); };
 const settle = async () => { for (let i = 0; i < 6; i++) await flush(); };
 /** @type {HTMLElement[]} */
 const mounted = [];
