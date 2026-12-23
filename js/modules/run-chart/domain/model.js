@@ -1,7 +1,7 @@
 /**
  * D.Mike — Verlaufsdiagramm: Model.
  *
- * Gespeichert werden die Messwertspalte und das Signifikanzniveau α. Inhalt sind
+ * Gespeichert werden die Messwertspalte, die Beschriftungsspalte und das Signifikanzniveau α. Inhalt sind
  * auch die Editor-Einstellungen des Diagramms. Ansicht: das Beispielblatt.
  * Ergebnis und Punkte liefern die Ableitungen aus Model und Arbeitsblatt; die
  * Engine läuft je Datenänderung einmal (Merker in `analyze.js`).
@@ -10,16 +10,17 @@ import { defineModel, text, number, columnRef } from '../../../core/model.js';
 import { sourceColumns } from '../../../core/source-columns.js';
 import runChart from '../../../widgets/run-chart/schema.js';
 import { inputValues, analyze, resultOf, pointsOf } from './analyze.js';
-import { from0 } from './migrations.js';
+import { from0, from10 } from './migrations.js';
 
 /** @typedef {import('./analyze.js').Result} Result */
 /** @typedef {import('./analyze.js').Point} Point */
 
 export const State = defineModel({
-  version: '1.0',
-  migrations: { '0→1.0': from0 },
+  version: '1.1',
+  migrations: { '0→1.0': from0, '1.0→1.1': from10 },
   fields: {
     columnRef: columnRef({ types: ['numeric'], minCount: 2 }),
+    labelRef: columnRef({ types: ['text', 'numeric', 'date', 'time'], nullable: true }),
     alpha: number({ exclusiveMin: 0, exclusiveMax: 1, default: 0.05 }),
     chart: runChart.edits(),
   },
@@ -58,7 +59,7 @@ export const State = defineModel({
      * Die Spaltenfelder, die im aktuellen Stand wirken.
      * @returns {string[]}
      */
-    activeColumnSlots() { return ['columnRef']; },
+    activeColumnSlots() { return ['columnRef', 'labelRef']; },
   },
   derivedBulk: ['points'],
 });

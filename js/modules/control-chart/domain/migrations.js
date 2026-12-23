@@ -242,3 +242,13 @@ export function from13(json) {
 export function from14(json) {
   return { ...json, historicalMean: null, historicalSigma: null };
 }
+
+/**
+ * 1.5 → 1.6: the stage column and the label column start empty; the typed
+ * boundaries apply as before.
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export function from15(json) {
+  return { ...json, stageRef: null, labelRef: null };
+}

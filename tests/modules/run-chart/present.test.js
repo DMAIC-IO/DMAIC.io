@@ -83,7 +83,11 @@ suite('run-chart: Presenter — Diagramm', () => {
     const a = analyze(D);
     assertDeepEqual(chartConfig(a, 'Durchmesser', T), {
       title: '', showTitle: false, showLegend: false, xLabel: 'xLabelSample', yLabel: 'Durchmesser',
-      values: a.values, median: a.median,
+      // Always named: `chart.update` merges, a missing key would keep the old labels.
+      values: a.values, median: a.median, labels: [],
     });
+    const axis = { name: 'Day', labels: D.map((_, i) => `d${i}`) };
+    const c = chartConfig(a, 'Durchmesser', T, axis);
+    assertDeepEqual([c.xLabel, c.labels], ['Day', axis.labels]);
   });
 });

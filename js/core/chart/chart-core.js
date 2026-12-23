@@ -684,3 +684,21 @@ export function createPattern(defs, id, config) {
 
   return pat;
 }
+
+/** Longest label of a sample on the axis, in characters. */
+const SAMPLE_LABEL_MAX = 16;
+
+/**
+ * Tick texts of an axis that counts samples but shows a label per sample:
+ * the label of the sample at each tick, shortened, `''` between samples.
+ * @param {string[]} labels one per point
+ * @param {number[]} ticks sample numbers
+ * @param {number} [offset] sample number before the first point
+ * @returns {string[]}
+ */
+export function sampleLabels(labels, ticks, offset = 0) {
+  return ticks.map((v) => {
+    const text = (Number.isInteger(v) && labels[v - offset - 1]) || '';
+    return text.length > SAMPLE_LABEL_MAX ? `${text.slice(0, SAMPLE_LABEL_MAX - 1)}…` : text;
+  });
+}

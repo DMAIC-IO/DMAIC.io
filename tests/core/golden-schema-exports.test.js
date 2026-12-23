@@ -205,9 +205,10 @@ const CONTENT_BUMPS = {
     from: ['1.0', '1.1'],
     expected: (/** @type {any} */ saved) => ({ covarianceMethod: 'sample', ...saved, annotationSets: [] }),
   },
+  'run-chart': { from: ['1.0'], expected: (/** @type {any} */ saved) => ({ ...saved, labelRef: null }) },
   'control-chart': {
-    from: ['1.0', '1.1', '1.2', '1.3', '1.4'],
-    expected: (/** @type {any} */ saved) => ({ subgroupAnnotations: {}, annotationColumn: null, columnAnnotations: [], ...saved, historicalMean: null, historicalSigma: null }),
+    from: ['1.0', '1.1', '1.2', '1.3', '1.4', '1.5'],
+    expected: (/** @type {any} */ saved) => ({ subgroupAnnotations: {}, annotationColumn: null, columnAnnotations: [], historicalMean: null, historicalSigma: null, ...saved, stageRef: null, labelRef: null }),
   },
   'rare-event-chart': { from: ['1.0'], expected: withAnnotationSets },
   'short-run-chart': { from: ['1.0'], expected: withAnnotationSets },

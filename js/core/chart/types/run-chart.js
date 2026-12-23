@@ -13,7 +13,7 @@
 import ChartBase from '../chart-base.js';
 import { h } from '../../dom.js';
 import { icon } from '../../icon.js';
-import { svgEl, resolveColor, formatNum, drawMarker } from '../chart-core.js';
+import { svgEl, resolveColor, formatNum, drawMarker, sampleLabels } from '../chart-core.js';
 
 /** Run chart: a numeric series over the sample number with its median line. */
 export default class RunChartType extends ChartBase {
@@ -24,6 +24,9 @@ export default class RunChartType extends ChartBase {
     const defaults = {
       /** @type {number[]} */
       values: [],
+      /** Label per point, shown on the x axis instead of the sample number and
+       *  in the tooltip; empty = sample numbers. @type {string[]} */
+      labels: [],
       /** Median (center reference line) */
       median: 0,
       /** Show median line label on the left edge */
@@ -61,6 +64,17 @@ export default class RunChartType extends ChartBase {
       yMin: yMin - pad,
       yMax: yMax + pad,
     };
+  }
+
+  /** @override The labels of the samples, when there are any. */
+  _axisTickLabels(axis, tick) {
+    const { labels } = this.config;
+    return axis === 'x' && labels?.length ? sampleLabels(labels, tick.ticks) : super._axisTickLabels(axis, tick);
+  }
+
+  /** @override Labels carry no exponent. */
+  _axisExpMarker(axis) {
+    return axis === 'x' && this.config.labels?.length ? null : super._axisExpMarker(axis);
   }
 
   /** @override The value axis may switch to log10. */
@@ -166,7 +180,7 @@ export default class RunChartType extends ChartBase {
 
   /** @override */
   _findNearby(dataX, dataY, proximityPx) {
-    const { values, median } = this.config;
+    const { values, median, labels } = this.config;
     const mx = this._xScale(dataX);
     const my = this._yScale(dataY);
     const results = [];
@@ -181,7 +195,7 @@ export default class RunChartType extends ChartBase {
           : v < median ? icon('nav.arrow-down', { size: 'sm', cls: 'icon--text' })
           : '=';
         const node = h('div', null,
-          h('strong', null, `#${i + 1}`),
+          h('strong', null, `#${i + 1}${labels?.[i] ? ` · ${labels[i]}` : ''}`),
           ' ',
           side,
           h('br'),

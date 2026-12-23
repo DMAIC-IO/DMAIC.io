@@ -111,6 +111,7 @@ suite('control-chart: Presenter', () => {
       title: '', xLabel: 'Sample', yLabel: 'Individual Value', showLegend: false, showTitle: false,
       values: DURCHMESSER, cl: [10], ucl: [10.3], lcl: [9.7], sigma: [0.1],
       violationIndices: [20, 28], excludedIndices: [20], baselineEnd: 20, usl: 10.5, lsl: 9.4,
+      stageBoundaries: [], stageNames: [], labels: [],
     });
     const mr = plain(chartConfig(A_IMR, 1, LEGACY, t, 'de'));
     assertEqual(mr.values.length, 30);
@@ -122,7 +123,8 @@ suite('control-chart: Presenter', () => {
     assertEqual(mr.lsl, null);
     assertDeepEqual(mr.excludedIndices, [20]);
     assertEqual(mr.violationIndices.length, 2);
-    assertEqual('stageBoundaries' in mr, false);
+    // Always named: `chart.update` merges, a missing key would keep its old value.
+    assertDeepEqual([mr.stageBoundaries, mr.stageNames], [[], []]);
     assertTrue(!JSON.stringify(chartConfig(A_IMR, 1, LEGACY, t, 'en')).includes('NaN'), 'NaN in der Konfiguration');
   });
 
@@ -146,7 +148,7 @@ suite('control-chart: Presenter', () => {
     const a = run(model, LAENGE);
     const c = plain(chartConfig(a, 0, model, t, 'en'));
     assertDeepEqual(c.excludedIndices, [1, 7]);
-    assertEqual('stageBoundaries' in c, false);
+    assertDeepEqual(c.stageBoundaries, []);
     assertEqual(c.baselineEnd, null, 'Phase I über alle Punkte ist kein Ende');
     const bl = { ...model, baselineCount: 20 };
     assertEqual(plain(chartConfig(run(bl, LAENGE), 0, bl, t, 'en')).baselineEnd, 4);
@@ -169,5 +171,33 @@ suite('control-chart: Presenter', () => {
     assertEqual(violationRowsOf(A_IMR, ann, gt, gt, 'en')[0].annMeta, '12/14/2026 · Anna');
     const dup = { ...A_IMR, primaryViolations: [{ index: 3, ruleId: 2 }, { index: 1, ruleId: 5 }, { index: 3, ruleId: 2 }], secondaryViolations: [] };
     assertDeepEqual(violationRowsOf(dup, {}, gt, gt).map((r) => [r.index, r.ruleId]), [[1, 5], [3, 2]]);
+  });
+});
+
+suite('control-chart: stage names and labels in the view', () => {
+  const REF = (c) => ({ ...LEGACY_XBAR.columnRef, columnId: c });
+  const cells = LAENGE.map((_, i) => (i < 25 ? '2026-01-05' : 'After'));
+  const model = { ...LEGACY_XBAR, stagesText: '', stageRef: REF('s') };
+  const a = /** @type {any} */ (analyzeWith(computeChart, inputsOf(model, { values: (r) => (r.columnId === 's' ? cells : LAENGE) })));
+
+  test('the chart gets boundaries and names of the drawn stages, dates in the app language', async () => {
+    const c = plain(chartConfig(a, 0, model, await translator('de'), 'de'));
+    assertDeepEqual([c.stageBoundaries, c.stageNames], [[5], ['05.01.2026', 'After']]);
+  });
+
+  test('the key figures name the last stage; without a name they count it', async () => {
+    const t = await translator('en');
+    assertEqual(kpiOf(a, t, 'en').stageHint, ' (After)');
+    assertEqual(kpiOf({ ...a, stageNames: ['x', ''] }, t, 'en').stageHint, ' (Stage 2)');
+  });
+
+  test('labels: that of the first value of each subgroup, the column names the axis', async () => {
+    const t = await translator('en');
+    const axis = { name: 'Day', labels: LAENGE.map((_, i) => `d${i}`) };
+    const c = plain(chartConfig(a, 1, model, t, 'en', axis));
+    assertEqual(c.xLabel, 'Day');
+    assertDeepEqual(c.labels, ['d0', 'd5', 'd10', 'd15', 'd20', 'd25', 'd30', 'd35']);
+    // Always named: `chart.update` merges, a missing key would keep its old value.
+    assertDeepEqual(chartConfig(a, 1, model, t, 'en').labels, []);
   });
 });

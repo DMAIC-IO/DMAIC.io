@@ -4,7 +4,7 @@
 import { suite, test, assertEqual, assertTrue, assertDeepEqual } from '../../test-utils.js';
 import { helpDefFromFiles } from '../../../js/core/module-help-files.js';
 
-const SECTION_IDS = ['overview', 'methodology', 'interpretation', 'pitfalls'];
+const SECTION_IDS = ['overview', 'methodology', 'interpretation', 'axis', 'pitfalls'];
 const BASE = '../../../js/modules/run-chart/resources/i18n/';
 
 async function load(lang) {

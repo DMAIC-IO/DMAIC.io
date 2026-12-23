@@ -16,7 +16,7 @@ import {
   DEFAULT_ENABLED_RULES,
 } from '../../../engines/control-chart-engine.js';
 import { finiteOrNull, zipPoints } from '../../../core/api/api-results.js';
-import { parseStages, activeStages } from '../../../engines/stage-boundaries.js';
+import { parseStages, activeStages, stagesOfCells } from '../../../engines/stage-boundaries.js';
 import { annotationsOf, sameColumn } from './annotations.js';
 
 export { sameColumn, parseStages, activeStages };
@@ -34,6 +34,7 @@ export const MIN_VALUES = 2;
  * @property {number} n  Punkte der ersten Teilkarte
  * @property {number} baselineEnd  Einzelwerte der Basis
  * @property {number[]} stages  Stufengrenzen
+ * @property {string[]} stageNames  names of the drawn stages from the stage column, empty without one
  * @property {boolean} frozen  eingefrorene Grenzen gelten
  * @property {boolean} meanFixed  historischer Mittelwert gilt
  * @property {boolean} sigmaFixed  historisches σ gilt
@@ -134,6 +135,7 @@ export const MIN_VALUES = 2;
  * @property {number} n  Untergruppengröße
  * @property {number|null} baselineCount  Werte der Phase I, `null` für alle
  * @property {number[]} stages  wirksame Stufengrenzen, innerhalb `(0, N)`
+ * @property {string[]|null} stageNames  one name per stage from the stage column, `null` when no column is in use
  * @property {number[]} enabledRules  angehakte Nelson-Regeln
  * @property {number[]} excluded  ausgeschlossene Punkte als Index ihres ersten Einzelwerts, sortiert
  * @property {{ primary: Limits, secondary: Limits }|null} frozen  eingefrorene Grenzen, nur wenn sie gelten
@@ -149,7 +151,7 @@ export const MIN_VALUES = 2;
  * @typedef {{ index: number, ruleId: number }} RuleHit  a point violating a rule, within one subchart
  * @typedef {{ status: 'ok', ct: any, fit: Fit, primaryViolations: RuleHit[],
  *   secondaryViolations: RuleHit[], capability: object|null, baselineEnd: number,
- *   n: number, stages: number[], frozen: boolean, meanFixed: boolean, sigmaFixed: boolean, misaligned: number[], rows: string[]|null }
+ *   n: number, stages: number[], stageNames: string[], stageColumn: boolean, frozen: boolean, meanFixed: boolean, sigmaFixed: boolean, misaligned: number[], rows: string[]|null }
  *   | { status: 'error', reason: Reason }} Analysis
  */
 
@@ -230,7 +232,10 @@ export function inputsOf(model, read) {
   // The row behind each value: annotations with a row key follow it.
   const ids = read.rowIds?.(model.columnRef) ?? null;
   const rows = ids && ids.length === raw.length ? ids.filter((_, i) => isValue(raw[i])) : null;
-  const stages = activeStages(model.stagesText, values.length);
+  // The stage column wins over the typed boundaries while it can be read.
+  const cells = model.stageRef ? read.values(model.stageRef) : null;
+  const named = Array.isArray(cells) ? stagesOfCells(raw.map((_, i) => cells[i]).filter((_, i) => isValue(raw[i])), values.length) : null;
+  const stages = named ? named.boundaries : activeStages(model.stagesText, values.length);
   const frozen = frozenApplies(model.frozenLimits, model, stages.length > 0)
     ? { primary: limitsOf(model.frozenLimits.primary), secondary: limitsOf(model.frozenLimits.secondary) }
     : null;
@@ -240,6 +245,7 @@ export function inputsOf(model, read) {
     n: model.subgroupSize,
     baselineCount: model.baselineCount ?? null,
     stages,
+    stageNames: named ? named.names : null,
     enabledRules: Array.isArray(model.enabledRules) ? [...model.enabledRules] : [...DEFAULT_ENABLED_RULES],
     // The engine reads raw-value indices; a subgroup drops out with any of its values.
     excluded: excludedOf(annotationsOf(model, rows)).map((i) => i * model.subgroupSize),
@@ -283,7 +289,8 @@ function sameInputs(a, b) {
     && sameList(a.enabledRules, b.enabledRules) && sameList(a.excluded, b.excluded)
     && sameFrozen(a.frozen, b.frozen)
     && Object.is(a.given.mean, b.given.mean) && Object.is(a.given.sigma, b.given.sigma)
-    && sameRows(a.rows ?? null, b.rows ?? null);
+    && sameRows(a.rows ?? null, b.rows ?? null)
+    && sameRows(a.stageNames ?? null, b.stageNames ?? null);
 }
 
 /** @param {Inputs} i @returns {Inputs} */
@@ -292,6 +299,7 @@ function copyInputs(i) {
     ...i,
     values: [...i.values],
     stages: [...i.stages],
+    stageNames: i.stageNames ? [...i.stageNames] : null,
     enabledRules: [...i.enabledRules],
     excluded: [...i.excluded],
     rows: i.rows ? [...i.rows] : null,
@@ -433,6 +441,19 @@ function currentPoints(fit, id) {
   return /** @type {number[]} */ ((seg ? values.slice(seg.start, seg.end) : values).filter((v) => v !== null));
 }
 
+/**
+ * The names of the drawn stages. A stage that lies inside one subgroup draws no
+ * segment; its name drops out, the others keep theirs.
+ * @param {Segment[]|undefined} segments
+ * @param {Inputs} inputs
+ * @returns {string[]} one per segment, `[]` without a stage column or stages
+ */
+function stageNamesOf(segments, { stageNames, stages, n, values }) {
+  if (!stageNames || !segments || stages.length === 0) return [];
+  const ends = [...stages, values.length].map((b) => Math.ceil(b / n));
+  return segments.map((s) => stageNames[ends.findIndex((end) => end >= s.end)] ?? '');
+}
+
 /** @param {LimitValue} v @returns {number|null} */
 const lastOf = (v) => (Array.isArray(v) ? v[v.length - 1] : v);
 
@@ -499,6 +520,8 @@ export function analyzeWith(engine, inputs) {
     baselineEnd,
     n,
     stages: [...stages],
+    stageNames: stageNamesOf(fit.segments, inputs),
+    stageColumn: Boolean(inputs.stageNames),
     frozen: Boolean(frozen),
     meanFixed: given.mean !== null,
     sigmaFixed: given.sigma !== null,
@@ -584,6 +607,7 @@ export function resultOf(analysis) {
     n: fit.subcharts[ids[0]].values.length,
     baselineEnd: analysis.baselineEnd,
     stages: [...analysis.stages],
+    stageNames: [...analysis.stageNames],
     frozen: analysis.frozen,
     meanFixed: analysis.meanFixed,
     sigmaFixed: analysis.sigmaFixed,

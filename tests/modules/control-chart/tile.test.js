@@ -199,6 +199,23 @@ suite('control-chart Kachel: dieselben Zahlen wie das Modul', () => {
     assertDeepEqual(vmOf(LEGACY, sm, 'en', { lastN: 5 }).chart.excludedIndices, []);
   });
 
+  test('stage and label column: names and labels move with the window, the note names the stage', async () => {
+    await prepare();
+    const col = (id, type, values) => ({ id, name: id, type, values });
+    const three = LAENGE.map((_, i) => (i < 10 ? 'A' : i < 30 ? 'B' : 'C'));
+    const sm = stateManagerOf({ [WS]: oneSheet(LEGACY.columnRef.sheetId, [
+      col(LEGACY_XBAR.columnRef.columnId, 'numeric', LAENGE), col('s', 'text', three), col('l', 'text', LAENGE.map((_, i) => `d${i}`)),
+    ]) });
+    const at = (columnId) => ({ ...LEGACY_XBAR.columnRef, columnId });
+    const state = { ...LEGACY_XBAR, _schema: { name: 'control-chart', version: '1.6' }, stagesText: '', stageRef: at('s'), labelRef: at('l') };
+    const all = vmOf(state, sm);
+    assertDeepEqual([all.chart.stageBoundaries, all.chart.stageNames], [[2, 6], ['A', 'B', 'C']]);
+    assertEqual(all.stageNote, 'Limits and Cpk: C');
+    const cut = vmOf(state, sm, 'en', { lastN: 4 }).chart;
+    assertDeepEqual([cut.stageBoundaries, cut.stageNames, cut.labels], [[2], ['B', 'C'], ['d20', 'd25', 'd30', 'd35']]);
+    checkValue(controlChartWidget.props.config, 'chart', cut);
+  });
+
   test('Beispiele capability, imr-annotated-frozen, imr-shift', async () => {
     await prepare();
     for (const ex of EXAMPLES) {

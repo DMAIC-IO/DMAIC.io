@@ -162,7 +162,7 @@ suite('run-chart: Viewmodel im Browser', () => {
     const a = vm.analysis;
     assertDeepEqual(plain(vm.plot), {
       title: '', showTitle: false, showLegend: false, xLabel: tr('xLabelSample'), yLabel: 'Durchmesser',
-      values: D, median: a.median,
+      values: D, median: a.median, labels: [],
     });
     assertEqual(vm.legacyEditKey, 'run-chart');
     // Vorlage: drei Kacheln, Kopfzeile, ein Diagramm, vier Testzeilen mit zwei Warn-Icons.
@@ -193,7 +193,7 @@ suite('run-chart: Viewmodel im Browser', () => {
     assertEqual(out.result.flagged, 2);
     assertEqual(out.points.length, 24);
     assertDeepEqual(plain(out.points[0]), { value: 9.96 });
-    assertDeepEqual(plain(out.activeColumnSlots), ['columnRef']);
+    assertDeepEqual(plain(out.activeColumnSlots), ['columnRef', 'labelRef']);
     assertDeepEqual(plain(out.activeParams), ['alpha']);
   });
 

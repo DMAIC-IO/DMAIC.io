@@ -34,3 +34,12 @@ export function from0(json) {
   if (typeof json.exampleWorksheetId === 'string') out.exampleWorksheetId = json.exampleWorksheetId;
   return out;
 }
+
+/**
+ * 1.0 → 1.1: the label column starts empty; the axis counts the observations as before.
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export function from10(json) {
+  return { ...json, labelRef: null };
+}

@@ -204,8 +204,13 @@
         },
         {
           "type": "definition",
+          "term": "Eingabe über eine Spalte",
+          "content": "Am einfachsten steht die Stage im Arbeitsblatt: eine Spalte mit dem Namen je Zeile, etwa „Ausgangssituation“, „Umstellung“, „nach Bedarf“. Im Feld „Stage-Spalte“ auswählen. Bei jedem Wechsel des Werts beginnt eine neue Stage, eine leere Zelle setzt die laufende fort. Die Namen stehen über den Abschnitten. Die Spalte hat Vorrang vor getippten Stage-Grenzen."
+        },
+        {
+          "type": "definition",
           "term": "Eingabe",
-          "content": "Im Feld „Stage-Grenzen“ die Nummer des letzten Punkts jeder Stage eintragen, mit Komma getrennt. Beispiel: „12, 25“ bei 30 Punkten ergibt drei Stages: 1–12, 13–25, 26–30. Grenzen, die nicht innerhalb der Reihe liegen, zählen nicht. Bei X̄-R und X̄-S zählen die Einzelwerte; die Grenze sollte ein Vielfaches der Untergruppengröße sein, sonst zählt die geteilte Untergruppe zur vorigen Stage (die Karte weist darauf hin)."
+          "content": "Ohne Spalte im Feld „Stage-Grenzen“ die Nummer des letzten Punkts jeder Stage eintragen, mit Komma getrennt. Beispiel: „12, 25“ bei 30 Punkten ergibt drei Stages: 1–12, 13–25, 26–30. Grenzen, die nicht innerhalb der Reihe liegen, zählen nicht. Bei X̄-R und X̄-S zählen die Einzelwerte; die Grenze sollte ein Vielfaches der Untergruppengröße sein, sonst zählt die geteilte Untergruppe zur vorigen Stage (die Karte weist darauf hin)."
         },
         {
           "type": "definition",
@@ -215,6 +220,21 @@
         {
           "type": "paragraph",
           "content": "Stages ersetzen den Baseline-Count nicht, sie sind ein anderer Mechanismus. Setze entweder einen Baseline-Count (klassisch Phase I/II) oder Stage-Grenzen (mehrere stabile Abschnitte). Die Stages-Eingabe übersteuert den Baseline-Count, sobald sie gesetzt ist. Mit mehreren Stages wirken Ausschlüsse nicht, und Grenzen lassen sich nicht einfrieren."
+        }
+      ]
+    },
+    "axis": {
+      "title": "Achse und Referenzlinien",
+      "blocks": [
+        {
+          "type": "definition",
+          "term": "Datum oder Schicht an der Achse",
+          "content": "Unter „Beschriftungs-Spalte“ eine Spalte mit Datum, Schicht oder Text wählen. Die x-Achse zeigt sie statt der laufenden Nummer. Die Punkte behalten gleiche Abstände, auch wenn zwischen den Messungen unterschiedlich viel Zeit liegt."
+        },
+        {
+          "type": "definition",
+          "term": "Zielwert als Referenzlinie",
+          "content": "Einen Zielwert, etwa aus dem Projektauftrag, als Linie einzeichnen: den Diagramm-Editor öffnen, unter „Referenzlinien“ eine Linie hinzufügen, als Richtung „Y (Horizontal)“ wählen und den Wert eintragen, dazu eine Beschriftung wie „Ziel“. Die Linie dient nur zum Vergleich; auf Grenzen und Regeln wirkt sie nicht."
         }
       ]
     },

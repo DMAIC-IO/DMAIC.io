@@ -14,7 +14,13 @@
       "help": "Baseline count (Phase I): how many individual values from the start of the series the center line and limits are computed from, a whole number of at least 1; empty means all values. The rules then check all points. For X̄ charts it is rounded up to whole subgroups. If the number exceeds the number of values, all values count (for X̄ charts all full subgroups). Excluded points within it do not enter the limits; the baseline does not get longer because of them. When frozen limits apply, the value takes effect only after thawing. With stages it is not used; each stage then computes from all of its values. When both the historical mean and the historical σ are set, it has no effect."
     },
     "stagesText": {
-      "help": "Stage boundaries: the number of the last individual value of each stage, separated by comma, semicolon or space, e.g. 12, 25. Only whole numbers greater than 0 and less than the number of values count; if none is left, the chart computes without stages. Each stage gets its own center line and limits and is judged by them; the KPIs and capability describe the last stage. If a boundary falls inside a subgroup, that subgroup is counted in the earlier stage and a hint appears. Empty means a single baseline. With stages neither exclusions nor frozen limits take effect, and no limits can be frozen for Phase II."
+      "help": "Stage boundaries: the number of the last individual value of each stage, separated by comma, semicolon or space, e.g. 12, 25. Only whole numbers greater than 0 and less than the number of values count; if none is left, the chart computes without stages. Each stage gets its own center line and limits and is judged by them; the KPIs and capability describe the last stage. If a boundary falls inside a subgroup, that subgroup is counted in the earlier stage and a hint appears. Empty means a single baseline. With stages neither exclusions nor frozen limits take effect, and no limits can be frozen for Phase II. While a stage column is chosen and can be read, it applies instead of these boundaries."
+    },
+    "stageRef": {
+      "help": "The stage column: a column with the name of the stage in every row, e.g. Baseline and Changeover, from the same row as the measurement. A new stage starts at every change of the value, also when a name returns. An empty cell continues the current stage; empty cells before the first name form a stage without a name. The names stand above the segments of the chart, the name of the last stage also at the key figures. The column takes precedence over the stage boundaries; these stay stored and apply again as soon as the column is cleared or cannot be read. With a single value the chart computes without stages. If the value changes inside a subgroup, the subgroup counts to the earlier stage and a note appears. Empty for none."
+    },
+    "labelRef": {
+      "help": "The label column: a column with a date, time, shift or other text, from the same row as the measurement. The x-axis shows its entries instead of the running number and carries the name of the column; entries that would overlap are left out. The points keep equal distances, so the axis is not a time scale. Pointing at a point shows the entry next to the number. For X̄ charts the entry of the first value of the subgroup applies. It does not change the result. Empty for none; if the column is empty or cannot be read, the axis keeps counting the numbers."
     },
     "historicalMean": {
       "help": "The historical process mean μ, a number. The center line of the first subchart is then this value instead of the mean of the data; new data do not move it. Empty means: from the data. With stages it applies to the last stage only. Frozen limits take precedence. The value also stays when the column changes."
@@ -65,7 +71,7 @@
       "help": "One row per plotted point of the first subchart (per subgroup for X̄ charts) with the value, center line, upper and lower limit of each subchart (i, iCl, iUcl, iLcl, mr, mrCl, mrUcl, mrLcl, or xbar, r or s with the same suffixes) and signal, whether the point violates a rule. The MR chart has no value in the first row and at the start of each stage. Empty without a result. read({ fields: ['points'] }) returns them in full. row is the row id of the worksheet row of the point (for subgroups that of its first row), empty while the worksheet has no row ids yet."
     },
     "activeColumnSlots": {
-      "help": "The column fields currently in effect: always just the measurement column columnRef."
+      "help": "The column fields currently in effect: the measurement column columnRef, the stage column stageRef and the label column labelRef."
     },
     "activeParams": {
       "help": "The settings that apply to the current chart type: chartTypeId, baselineCount, stagesText, historicalMean, historicalSigma, usl, lsl and enabledRules, plus subgroupSize only for X̄-R and X̄-S."
@@ -144,6 +150,7 @@
       "n": "Number of points of the first subchart: for I-MR the usable numbers of the column (empty and non-numeric cells are dropped), for X̄ charts the number of full subgroups.",
       "baselineEnd": "How many individual values, not subgroups, the baseline covers: the baseline count, at most all values (for X̄ charts the values of all full subgroups); all values when it is empty or stages apply.",
       "stages": "The stage boundaries used, as numbers of the last individual value of each stage, ascending and without duplicates; boundaries outside the series are dropped. Empty without stages.",
+      "stageNames": "The names of the drawn stages from the stage column in their order, empty text for a stage without a name. Empty without a stage column or without stages. For X̄ charts a stage that lies entirely inside one subgroup is missing.",
       "frozen": "True when frozen Phase II limits apply: chart type, subgroup size and column must match the time of freezing, and no stages may be set. The points are then judged against these limits instead of recomputed ones. The Phase II badge shows the same.",
       "meanFixed": "True when the historical mean applies (with stages: in the last one); false with frozen limits.",
       "sigmaFixed": "True when the historical σ applies (with stages: in the last one); false with frozen limits.",

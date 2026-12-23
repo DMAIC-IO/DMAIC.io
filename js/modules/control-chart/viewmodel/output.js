@@ -6,6 +6,7 @@
  * Texte baut der Presenter (`present.js`), einmal je Rechnung und Sprache.
  */
 import { columnName } from '../../../core/source-columns.js';
+import { pointLabels } from '../../../core/point-labels.js';
 import { annotationsOf, rowOfPoint } from '../domain/annotations.js';
 import { errorOf } from '../domain/analyze.js';
 import { kpiOf, chartViewsOf, violationRowsOf } from './present.js';
@@ -14,12 +15,21 @@ import { kpiOf, chartViewsOf, violationRowsOf } from './present.js';
 /** @typedef {Extract<Analysis, { status: 'ok' }>} Ok */
 /** @typedef {import('./present.js').ViolationRow} ViolationRow */
 
+/** Badge of a subchart that the chart type just lost; its element goes in the same flush. */
+const NO_BADGE = Object.freeze({ cls: '', icon: '', text: '' });
+
 /** @type {import('./state.types.js').ControlChartViewFn} */
 export function outputView(ctx) {
   /** KPI-Leiste je Rechnung und Sprache. */
   const kpis = new WeakMap();
-  /** Teilkarten je Rechnung, Spaltenname und Sprache. */
+  /** Teilkarten je Rechnung, Spaltenname, Achsenbeschriftung und Sprache. */
   const views = new WeakMap();
+  /**
+   * The loop items of the drawn subcharts per model: a rebuilt component (open,
+   * language, theme) brings a new model, and its items must not read the old one.
+   * @type {WeakMap<object, { ids: string, value: Record<string, any> }>}
+   */
+  const cards = new WeakMap();
   /** Zuletzt gemeldeter Fehler des `computed` (nur einmal warnen). */
   let warned = null;
   /** Globale Texte (Punkt, Regel). */
@@ -61,10 +71,33 @@ export function outputView(ctx) {
       const a = this.analysis;
       const col = columnName(ctx.source, this.model.columnRef) ?? '';
       const lang = ctx.i18n.getLanguage();
+      const axis = pointLabels(ctx.source, this.model.columnRef, this.model.labelRef, lang);
+      const axisKey = JSON.stringify(axis);
       const hit = views.get(a);
-      if (hit && hit.lang === lang && hit.col === col) return hit.value;
-      const value = chartViewsOf(a, this.model, col, this.t, lang);
-      views.set(a, { lang, col, value });
+      if (hit && hit.lang === lang && hit.col === col && hit.axisKey === axisKey) return hit.value;
+      const value = chartViewsOf(a, this.model, col, this.t, lang, axis);
+      views.set(a, { lang, col, axisKey, value });
+      return value;
+    },
+    /**
+     * The subcharts for `x-for`: one lasting object per id whose fields read
+     * `chartViews` live. Undo replaces `model.charts` as well, so with the views as
+     * loop items the chart would draw before the loop has renewed its item; Alpine
+     * runs an effect only once per flush, and the chart would stay one step behind.
+     */
+    get chartCards() {
+      const ids = Object.keys(this.chartViews);
+      const known = ids.join();
+      const hit = cards.get(this.model);
+      if (hit?.ids === known) return hit.value;
+      const vm = this;
+      const value = Object.fromEntries(ids.map((id) => [id, {
+        get title() { return vm.chartViews[id]?.title ?? ''; },
+        get badge() { return vm.chartViews[id]?.badge ?? NO_BADGE; },
+        get config() { return vm.chartViews[id]?.config ?? null; },
+        legacyEditKey: id,
+      }]));
+      cards.set(this.model, { ids: known, value });
       return value;
     },
     /** Mit Ergebnis, ohne Verletzung auf einer der beiden Teilkarten. */

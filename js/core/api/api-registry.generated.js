@@ -9492,6 +9492,24 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false
       },
+      "stageRef": {
+        "type": "{ instanceId: string, sheetId?: string, columnId: string }|null",
+        "help": "",
+        "bulk": false,
+        "rules": [
+          "columnRef",
+          "types:text,numeric,date,time"
+        ]
+      },
+      "labelRef": {
+        "type": "{ instanceId: string, sheetId?: string, columnId: string }|null",
+        "help": "",
+        "bulk": false,
+        "rules": [
+          "columnRef",
+          "types:text,numeric,date,time"
+        ]
+      },
       "historicalMean": {
         "type": "number|null",
         "help": "",
@@ -9585,6 +9603,10 @@ export const API_REGISTRY = {
           "stages": {
             "type": "number[]",
             "help": "Stufengrenzen"
+          },
+          "stageNames": {
+            "type": "string[]",
+            "help": "names of the drawn stages from the stage column, empty without one"
           },
           "frozen": {
             "type": "boolean",
@@ -9708,6 +9730,8 @@ export const API_REGISTRY = {
       "columnRef",
       "baselineCount",
       "stagesText",
+      "stageRef",
+      "labelRef",
       "historicalMean",
       "historicalSigma",
       "usl",
@@ -28733,6 +28757,15 @@ export const API_REGISTRY = {
           "minCount:2"
         ]
       },
+      "labelRef": {
+        "type": "{ instanceId: string, sheetId?: string, columnId: string }|null",
+        "help": "",
+        "bulk": false,
+        "rules": [
+          "columnRef",
+          "types:text,numeric,date,time"
+        ]
+      },
       "alpha": {
         "type": "number",
         "help": "",
@@ -28833,6 +28866,7 @@ export const API_REGISTRY = {
     ],
     "settable": [
       "columnRef",
+      "labelRef",
       "alpha",
       "chart"
     ],

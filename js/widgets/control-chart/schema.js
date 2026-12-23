@@ -17,7 +17,7 @@ export default chartWidget({
     values: list(number({ nullable: true }), opt), cl: limits, ucl: limits, lcl: limits, sigma: limits,
     labels: list(text(), opt), xOffset: number(opt),
     violationIndices: list(number({ integer: true, min: 0 }), opt), excludedIndices: list(number({ integer: true, min: 0 }), opt),
-    baselineEnd: number({ ...opt, nullable: true }), stageBoundaries: list(number(), opt), showZones: boolean(opt),
+    baselineEnd: number({ ...opt, nullable: true }), stageBoundaries: list(number(), opt), stageNames: list(text(), opt), showZones: boolean(opt),
     usl: number({ ...opt, nullable: true }), lsl: number({ ...opt, nullable: true }),
     pointColor: color(ed), pointStroke: color({ ...ed, nullable: true }), pointSize: number({ ...ed, min: 0 }),
     pointStrokeWidth: number({ ...ed, min: 0 }), pointSymbol: text(ed),

@@ -61,6 +61,21 @@
         }
       ]
     },
+    "axis": {
+      "title": "Achse und Referenzlinien",
+      "blocks": [
+        {
+          "type": "definition",
+          "term": "Datum oder Schicht an der Achse",
+          "content": "Unter „Beschriftungs-Spalte“ eine Spalte mit Datum, Schicht oder Text wählen. Die x-Achse zeigt sie statt der laufenden Nummer. Die Punkte behalten gleiche Abstände, auch wenn zwischen den Messungen unterschiedlich viel Zeit liegt."
+        },
+        {
+          "type": "definition",
+          "term": "Zielwert als Referenzlinie",
+          "content": "Einen Zielwert, etwa aus dem Projektauftrag, als Linie einzeichnen: den Diagramm-Editor öffnen, unter „Referenzlinien“ eine Linie hinzufügen, als Richtung „Y (Horizontal)“ wählen und den Wert eintragen, dazu eine Beschriftung wie „Ziel“. Die Linie dient nur zum Vergleich; auf Median und Lauftests wirkt sie nicht."
+        }
+      ]
+    },
     "pitfalls": {
       "title": "Stolperfallen",
       "blocks": [

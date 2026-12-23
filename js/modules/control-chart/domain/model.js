@@ -2,7 +2,7 @@
  * D.Mike — Regelkarte für Variablen (I-MR, X̄-R, X̄-S): Model.
  *
  * Gespeichert werden Kartentyp, Untergruppengröße, Messwertspalte, Phase I,
- * Stufen, Spezifikationsgrenzen, die angehakten Nelson-Regeln, die Anmerkungen
+ * Stufen (getippt oder aus einer Spalte), Beschriftungsspalte, Spezifikationsgrenzen, die angehakten Nelson-Regeln, die Anmerkungen
  * je Punkt (je Spalte und Untergruppengröße, `annotations.js`) und die für Phase
  * II eingefrorenen Grenzen. Inhalt sind auch die Editor-Einstellungen je
  * Teilkarte (`charts`). Ansicht: das Beispielblatt. Ergebnis und Punkte liefern
@@ -24,7 +24,7 @@ import controlChart from '../../../widgets/control-chart/schema.js';
 import { inputsOf, analyze, resultOf, pointsOf, allViolations, pointCount } from './analyze.js';
 import { annotationsOf, withAnnotation, storedAnnotationsOf, storedKeyAt, isPositionKey, rowOfPoint } from './annotations.js';
 import { mergeAnnotation, signalLogOf, requireRowKey } from '../../../core/point-annotations.js';
-import { from0, from10, from11, from12, from13, from14 } from './migrations.js';
+import { from0, from10, from11, from12, from13, from14, from15 } from './migrations.js';
 
 /** @typedef {import('./analyze.js').Result} Result */
 
@@ -79,14 +79,16 @@ function rowKeyOf(m, index, row, src) {
 const analysisOf = (m, src) => analyze(inputsOf(m, sourceColumns(src)));
 
 export const State = defineModel({
-  version: '1.5',
-  migrations: { '0→1.0': from0, '1.0→1.1': from10, '1.1→1.2': from11, '1.2→1.3': from12, '1.3→1.4': from13, '1.4→1.5': from14 },
+  version: '1.6',
+  migrations: { '0→1.0': from0, '1.0→1.1': from10, '1.1→1.2': from11, '1.2→1.3': from12, '1.3→1.4': from13, '1.4→1.5': from14, '1.5→1.6': from15 },
   fields: {
     chartTypeId: oneOf(['i-mr', 'xbar-r', 'xbar-s']),
     subgroupSize: number({ integer: true, min: 1, max: 25, default: 1 }),
     columnRef: columnRef({ types: ['numeric'], minCount: 2, nullable: true }),
     baselineCount: number({ integer: true, min: 1, nullable: true }),
     stagesText: text(),
+    stageRef: columnRef({ types: ['text', 'numeric', 'date', 'time'], nullable: true }),
+    labelRef: columnRef({ types: ['text', 'numeric', 'date', 'time'], nullable: true }),
     historicalMean: number({ nullable: true }),
     historicalSigma: number({ exclusiveMin: 0, nullable: true }),
     usl: number({ nullable: true }),
@@ -185,7 +187,7 @@ export const State = defineModel({
      * Die Spaltenfelder, die im aktuellen Stand wirken.
      * @returns {string[]}
      */
-    activeColumnSlots() { return ['columnRef']; },
+    activeColumnSlots() { return ['columnRef', 'stageRef', 'labelRef']; },
     /**
      * Die Einstellungen, die im aktuellen Stand wirken: die
      * Untergruppengröße nur bei X̄-R und X̄-S.

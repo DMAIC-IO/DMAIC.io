@@ -71,16 +71,19 @@ export function testRowsOf(a, alpha, t, lang) {
  * Konfiguration des Diagramm-Widgets `run-chart`. Farben und die Färbung nach
  * Seite des Medians sind Vorgaben des Typs.
  * @param {Analysis} a @param {string} yLabel Spaltenname @param {Translate} t
- * @returns {{ title: string, showTitle: boolean, showLegend: boolean, xLabel: string, yLabel: string, values: number[], median: number }}
+ * @param {{ name: string, labels: string[] }|null} [axis] labels of the values for the x axis; without them it counts the observations
+ * @returns {{ title: string, showTitle: boolean, showLegend: boolean, xLabel: string, yLabel: string, values: number[], median: number, labels: string[] }}
  */
-export function chartConfig(a, yLabel, t) {
+export function chartConfig(a, yLabel, t, axis = null) {
   return {
     title: '',
     showTitle: false,
     showLegend: false,
-    xLabel: t('xLabelSample'),
+    xLabel: axis ? axis.name : t('xLabelSample'),
     yLabel,
     values: a.values,
     median: a.median,
+    // Always named: `chart.update` merges, a missing key would keep the old labels.
+    labels: axis ? axis.labels : [],
   };
 }

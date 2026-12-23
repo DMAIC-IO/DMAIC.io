@@ -204,8 +204,13 @@
         },
         {
           "type": "definition",
+          "term": "Input by column",
+          "content": "The easiest way is to keep the stage in the worksheet: a column with the name in every row, e.g. “Baseline”, “Changeover”, “On demand”. Choose it in the “Stage column” field. A new stage starts at every change of the value, an empty cell continues the current one. The names stand above the segments. The column takes precedence over typed stage boundaries."
+        },
+        {
+          "type": "definition",
           "term": "Input",
-          "content": "In the “Stage boundaries” field, enter the number of the last point of each stage, separated by commas. Example: “12, 25” with 30 points yields three stages: 1–12, 13–25, 26–30. Boundaries that do not lie within the series do not count. For X̄-R and X̄-S the numbers count individual values; a boundary should be a multiple of the subgroup size, otherwise the split subgroup is counted in the earlier stage (the chart warns about this)."
+          "content": "Without a column, enter in the “Stage boundaries” field the number of the last point of each stage, separated by commas. Example: “12, 25” with 30 points yields three stages: 1–12, 13–25, 26–30. Boundaries that do not lie within the series do not count. For X̄-R and X̄-S the numbers count individual values; a boundary should be a multiple of the subgroup size, otherwise the split subgroup is counted in the earlier stage (the chart warns about this)."
         },
         {
           "type": "definition",
@@ -215,6 +220,21 @@
         {
           "type": "paragraph",
           "content": "Stages do not replace the baseline count, they are a different mechanism. Either use a baseline count (classic Phase I/II) or stage boundaries (multiple stable sections). When set, stages override the baseline count. With multiple stages exclusions have no effect and limits cannot be frozen."
+        }
+      ]
+    },
+    "axis": {
+      "title": "Axis and reference lines",
+      "blocks": [
+        {
+          "type": "definition",
+          "term": "Date or shift on the axis",
+          "content": "Choose a column with a date, shift or text under “Label column”. The x-axis shows it instead of the running number. The points keep equal distances even if the time between the measurements differs."
+        },
+        {
+          "type": "definition",
+          "term": "Target as a reference line",
+          "content": "To draw a target, e.g. from the project charter, as a line: open the chart editor, add a line under “Reference Lines”, choose the direction “Y (Horizontal)” and enter the value, plus a label such as “Target”. The line is for comparison only; it does not affect limits and rules."
         }
       ]
     },

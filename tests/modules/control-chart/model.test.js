@@ -97,7 +97,7 @@ suite('control-chart: Model — Schema gegen die Engine', () => {
 suite('control-chart: Model — Schema und Vorgaben', () => {
   test('Felder, Ansicht, Kommandos, Invarianten', () => {
     assertDeepEqual(Object.keys(State.schema.fields), ['chartTypeId', 'subgroupSize', 'columnRef', 'baselineCount',
-      'stagesText', 'historicalMean', 'historicalSigma', 'usl', 'lsl', 'enabledRules', 'annotations', 'subgroupAnnotations',
+      'stagesText', 'stageRef', 'labelRef', 'historicalMean', 'historicalSigma', 'usl', 'lsl', 'enabledRules', 'annotations', 'subgroupAnnotations',
       'annotationColumn', 'columnAnnotations', 'frozenLimits', 'charts']);
     assertDeepEqual(Object.keys(State.schema.view), ['exampleWorksheetId']);
     assertDeepEqual(Object.keys(State.schema.commands), ['setChartType', 'toggleRule', 'removeAnnotation', 'annotate']);
@@ -151,7 +151,7 @@ suite('control-chart: Model — Schema und Vorgaben', () => {
     assertEqual(writableByApi(State.schema.fields.annotationColumn), false);
     assertEqual(writableByApi(State.schema.fields.columnAnnotations), false);
     assertEqual(writableByApi(State.schema.fields.frozenLimits), false);
-    for (const k of ['chartTypeId', 'subgroupSize', 'columnRef', 'baselineCount', 'stagesText', 'historicalMean', 'historicalSigma', 'usl', 'lsl', 'enabledRules']) {
+    for (const k of ['chartTypeId', 'subgroupSize', 'columnRef', 'baselineCount', 'stagesText', 'stageRef', 'labelRef', 'historicalMean', 'historicalSigma', 'usl', 'lsl', 'enabledRules']) {
       assertEqual(writableByApi(State.schema.fields[k]), true, k);
     }
   });
@@ -160,7 +160,7 @@ suite('control-chart: Model — Schema und Vorgaben', () => {
     const m = new State();
     const { _schema, ...json } = plain(m.toJSON());
     assertDeepEqual(json, {
-      chartTypeId: 'i-mr', subgroupSize: 1, columnRef: null, baselineCount: null, stagesText: '', historicalMean: null, historicalSigma: null, usl: null, lsl: null,
+      chartTypeId: 'i-mr', subgroupSize: 1, columnRef: null, baselineCount: null, stagesText: '', stageRef: null, labelRef: null, historicalMean: null, historicalSigma: null, usl: null, lsl: null,
       enabledRules: [1], annotations: {}, subgroupAnnotations: {}, annotationColumn: null, columnAnnotations: [],
       frozenLimits: null, exampleWorksheetId: null, charts: {},
     });
@@ -168,7 +168,7 @@ suite('control-chart: Model — Schema und Vorgaben', () => {
   });
 
   test('hasContent: jede Abweichung zählt, Ansichtsfelder nicht', () => {
-    for (const v of [{ columnRef: ref('value') }, { baselineCount: 5 }, { stagesText: '10' }, { historicalMean: 1 }, { historicalSigma: 1 }, { usl: 1 }, { lsl: 1 },
+    for (const v of [{ columnRef: ref('value') }, { baselineCount: 5 }, { stagesText: '10' }, { stageRef: ref('s') }, { labelRef: ref('d') }, { historicalMean: 1 }, { historicalSigma: 1 }, { usl: 1 }, { lsl: 1 },
       { enabledRules: [] }, { enabledRules: [1, 2] }, { annotations: { 3: { comment: 'x', excluded: false, date: '', user: '' } } }]) {
       assertEqual(make(v).hasContent(), true, JSON.stringify(v));
     }
@@ -485,7 +485,7 @@ suite('control-chart: Model — Ableitungen', () => {
   test('activeColumnSlots und activeParams: Untergruppe nur bei X̄', () => {
     const m = new State();
     const d = derived(m, ['activeColumnSlots', 'activeParams']);
-    assertDeepEqual(d.activeColumnSlots, ['columnRef']);
+    assertDeepEqual(d.activeColumnSlots, ['columnRef', 'stageRef', 'labelRef']);
     assertDeepEqual(d.activeParams, ['chartTypeId', 'baselineCount', 'stagesText', 'historicalMean', 'historicalSigma', 'usl', 'lsl', 'enabledRules']);
     for (const t of ['xbar-r', 'xbar-s']) {
       m.setChartType({ chartTypeId: t });

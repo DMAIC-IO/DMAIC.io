@@ -118,3 +118,13 @@ suite('run-chart: Migration — Fälle des alten fromJSON', () => {
     assertEqual(load({ exampleWorksheetId: 'ws-1' }).exampleWorksheetId, 'ws-1');
   });
 });
+
+suite('run-chart: migration 1.0→1.1 — label column', () => {
+  test('a 1.0 state loads with an empty label column, the rest unchanged', () => {
+    const v10 = { _schema: { name: 'run-chart', version: '1.0' }, columnRef: EXAMPLE_OLD.columnRef, alpha: 0.1, chart: { title: 'T' }, exampleWorksheetId: null };
+    const { _schema, ...rest } = plain(load(v10).toJSON());
+    const { _schema: _old, ...before } = v10;
+    assertEqual(_schema.version, '1.1');
+    assertDeepEqual(rest, { ...before, labelRef: null });
+  });
+});
