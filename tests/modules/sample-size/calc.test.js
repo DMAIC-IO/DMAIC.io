@@ -3,15 +3,22 @@
  * Altform (`_calculate`), Kurve wie `_buildPowerCurve`, Deckel 5000.
  */
 import { suite, test, assertEqual, assertTrue, assertAlmostEqual } from '../../test-utils.js';
-import { analyze, powerCurve, N_CAP } from '../../../js/modules/sample-size/domain/calc.js';
+import { analyze, powerCurve } from '../../../js/modules/sample-size/domain/calc.js';
+import { N_CAP, N_CAP_COUNTS } from '../../../js/modules/sample-size/domain/variants.js';
 
 const fixture = await (await fetch(new URL('../../fixtures/hypothesis/sample-size.fixtures.json', import.meta.url))).json();
 const varianceFixture = await (await fetch(new URL('../../fixtures/hypothesis/sample-size-variance.fixtures.json', import.meta.url))).json();
+
+const countFixture = await (await fetch(new URL('../../fixtures/attribute/sample-size-attribute.fixtures.json', import.meta.url))).json();
 
 const EFFECT = {
   varianceOne: { sigma0: null, sigmaAlt: null },
   varianceTwo: { ratio: null },
   mean: { delta: null, sigma: null },
+  proportionOne: { p0: null, p1: null },
+  proportionTwo: { p1: null, p2: null },
+  rateOne: { rate0: null, rate1: null },
+  rateTwo: { rate1: null, rate2: null },
 };
 /** @param {object} o */
 const inputs = (o) => ({
@@ -61,6 +68,79 @@ suite('sample-size: Rechnung', () => {
       }
     });
   }
+
+  // Reference: normal, binomial and Poisson distribution of SciPy.
+  const VARIANT = {
+    proportionOne: ['proportion', 'one'], proportionTwo: ['proportion', 'two'], rateOne: ['rate', 'one'], rateTwo: ['rate', 'two'],
+  };
+  /** @param {string} variant @param {object} effect @param {object} [o] */
+  const counts = (variant, effect, o = {}) => analyze(inputs({
+    category: VARIANT[variant][0], testType: VARIANT[variant][1], ...o, effect: { [variant]: effect },
+  }));
+  for (const { id, inputs: { variant, effect, n, ...rest }, expected } of countFixture.test_cases) {
+    if (n !== undefined) continue;
+    test(`required n for counts against SciPy: ${id}`, () => {
+      const a = counts(variant, effect, rest);
+      assertEqual(a.nRequired, expected.nRequired);
+      assertEqual(a.totalN, expected.nRequired * (variant.endsWith('Two') ? 2 : 1));
+      assertEqual(a.blocked, null);
+      if (expected.exactPower === null) assertEqual(a.exactPower, null);
+      else assertAlmostEqual(a.exactPower, expected.exactPower, 1e-6);
+    });
+  }
+
+  test('counts: equal values and an effect against the direction give no n, each with its reason', () => {
+    for (const [variant, same, up] of [
+      ['proportionOne', { p0: 0.1, p1: 0.1 }, { p0: 0.1, p1: 0.2 }], ['proportionTwo', { p1: 0.1, p2: 0.1 }, { p1: 0.2, p2: 0.1 }],
+      ['rateOne', { rate0: 2, rate1: 2 }, { rate0: 2, rate1: 3 }], ['rateTwo', { rate1: 2, rate2: 2 }, { rate1: 3, rate2: 2 }],
+    ]) {
+      for (const direction of ['two-sided', 'greater', 'less']) {
+        const a = counts(variant, same, { direction });
+        assertEqual(a.blocked, 'equal', `${variant} ${direction}`);
+        assertEqual(a.nRequired, null);
+        assertEqual(a.totalN, null);
+        assertEqual(a.exactPower, null);
+        assertEqual(a.fewEvents, false);
+        assertEqual(a.capExceeded, false);
+      }
+      assertEqual(counts(variant, up, { direction: 'less' }).blocked, 'direction', variant);
+      assertEqual(counts(variant, up, { direction: 'less' }).nRequired, null);
+      assertEqual(counts(variant, up, { direction: 'greater' }).blocked, null, variant);
+    }
+  });
+
+  test('counts: the search ends at 1,000,000', () => {
+    const a = counts('proportionTwo', { p1: 0.5, p2: 0.5001 });
+    assertEqual(a.nRequired, N_CAP_COUNTS);
+    assertEqual(a.cap, 1e6);
+    assertEqual(a.capExceeded, true);
+    assertEqual(a.curve.at(-1).n, 1e6);
+    assertEqual(counts('proportionOne', { p0: 0.5, p1: 0.5001 }).exactPower, null);
+    assertEqual(analyze(inputs({ effect: { varianceOne: { sigma0: 1, sigmaAlt: 2 } } })).cap, N_CAP);
+  });
+
+  test('counts: few expected events only flag two samples', () => {
+    assertEqual(counts('proportionTwo', { p1: 0.1, p2: 0.0001 }).fewEvents, true);
+    assertEqual(counts('proportionTwo', { p1: 0.9, p2: 0.9999 }).fewEvents, true);
+    assertEqual(counts('proportionTwo', { p1: 0.1, p2: 0.05 }).fewEvents, false);
+    assertEqual(counts('rateTwo', { rate1: 0.1, rate2: 0.0001 }).fewEvents, true);
+    assertEqual(counts('rateTwo', { rate1: 2, rate2: 1.5 }).fewEvents, false);
+    assertEqual(counts('proportionOne', { p0: 0.0001, p1: 0.1 }).fewEvents, false);
+    assertEqual(analyze(inputs({ testType: 'two', effect: { varianceTwo: { ratio: 9 } } })).fewEvents, false);
+  });
+
+  test('counts: a few units can be enough, the curve starts at 1', () => {
+    const a = counts('rateOne', { rate0: 100, rate1: 200 });
+    assertEqual(a.nRequired, 1);
+    assertEqual(a.curve[0].n, 1);
+    assertEqual(a.curve.at(-1).n, 30);
+  });
+
+  test('counts: the effect is the signed difference without rounding noise', () => {
+    assertEqual(counts('proportionOne', { p0: 0.01, p1: 0.03 }).effectValue, 0.02);
+    assertEqual(counts('proportionTwo', { p1: 0.3, p2: 0.1 }).effectValue, 0.2);
+    assertEqual(counts('rateOne', { rate0: 0.3, rate1: 0.1 }).effectValue, -0.2);
+  });
 
   test('equal variances: no n for a one-sided test, the cap for a two-sided one', () => {
     const at = (direction) => analyze(inputs({ testType: 'two', direction, effect: { varianceTwo: { ratio: 1 } } })).nRequired;

@@ -27170,7 +27170,7 @@ export const API_REGISTRY = {
     },
     "fields": {
       "category": {
-        "type": "'variance'|'mean'",
+        "type": "'variance'|'mean'|'proportion'|'rate'",
         "help": "",
         "bulk": false
       },
@@ -27195,7 +27195,7 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "effect": {
-        "type": "{ varianceOne: { sigma0: number|null, sigmaAlt: number|null }, varianceTwo: { ratio: number|null }, mean: { delta: number|null, sigma: number|null } }",
+        "type": "{ varianceOne: { sigma0: number|null, sigmaAlt: number|null }, varianceTwo: { ratio: number|null }, mean: { delta: number|null, sigma: number|null }, proportionOne: { p0: number|null, p1: number|null }, proportionTwo: { p1: number|null, p2: number|null }, rateOne: { rate0: number|null, rate1: number|null }, rateTwo: { rate1: number|null, rate2: number|null } }",
         "help": "",
         "bulk": false
       },
@@ -27247,8 +27247,16 @@ export const API_REGISTRY = {
             "help": "Effektgröße"
           },
           "algoId": {
-            "type": "'chi-square-variance'|'f-test'|'one-sample-t-test'|'two-sample-t-test'",
+            "type": "'chi-square-variance'|'f-test'|'one-sample-t-test'|'two-sample-t-test'|'one-proportion'|'two-proportion'|'poisson-rate-one'|'poisson-rate-two'",
             "help": "Verfahren"
+          },
+          "exactPower": {
+            "type": "number|null",
+            "help": "Power des exakten Tests bei diesem Umfang"
+          },
+          "fewEvents": {
+            "type": "boolean",
+            "help": "Zu wenige erwartete Ereignisse je Gruppe"
           }
         }
       }

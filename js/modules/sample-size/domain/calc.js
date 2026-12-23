@@ -8,17 +8,21 @@
  * je Änderung einmal.
  */
 import { findRequiredN, isAgainstDirection } from '../../../engines/hypothesis-test-engine.js';
-import { VARIANTS, variantOf, algoIdOf } from './variants.js';
+import { findRequiredNMonotone } from '../../../engines/attribute-power-engine.js';
+import { VARIANTS, variantOf, algoIdOf, N_CAP, N_CAP_COUNTS } from './variants.js';
 
-/** Obergrenze der Suche nach n (und der Kurve). */
-export const N_CAP = 5000;
+/** Kleinstes gesuchtes n bei Varianzen und Mittelwerten. */
+const N_MIN = 4;
+
+/** Unter so vielen erwarteten Ereignissen je Gruppe ist die Näherung grob. */
+const FEW_EVENTS = 10;
 
 /** Stützstellen der Kurve, soweit sie unter dem Kurvenende liegen. */
 const LANDMARKS = Object.freeze([4, 5, 10, 15, 20, 30, 50, 75, 100, 150, 200, 300, 500, 750, 1000]);
 
 /**
  * @typedef {object} Inputs
- * @property {'variance'|'mean'} category
+ * @property {import('./variants.js').Category} category
  * @property {'one'|'two'} testType
  * @property {'two-sided'|'greater'|'less'} direction
  * @property {number} alpha
@@ -28,34 +32,40 @@ const LANDMARKS = Object.freeze([4, 5, 10, 15, 20, 30, 50, 75, 100, 150, 200, 30
 
 /**
  * @typedef {object} Analysis
- * @property {number|null} nRequired Umfang je Gruppe (höchstens `N_CAP`); null, wenn der Effekt der Richtung widerspricht
- * @property {boolean} capExceeded Ziel-Power auch bei `N_CAP` nicht erreicht
+ * @property {number|null} nRequired Umfang je Gruppe (höchstens `cap`); null, wenn kein n reicht (`blocked`)
+ * @property {'equal'|'direction'|null} blocked warum kein n reicht: gleiche Anteile oder Raten, Effekt gegen die Testrichtung
+ * @property {number} cap Obergrenze der Suche
+ * @property {boolean} capExceeded Ziel-Power auch bei `cap` nicht erreicht
+ * @property {number|null} exactPower Power des exakten Tests bei `nRequired`; null, wo es keinen gibt oder kein n
+ * @property {boolean} fewEvents zu wenige erwartete Ereignisse je Gruppe für die Näherung (nur zwei Stichproben)
  * @property {number|null} totalN Gesamtumfang, null wie `nRequired`
  * @property {number} alpha
  * @property {number} power
- * @property {'varianceRatio'|'cohensD'} effectKey
+ * @property {'varianceRatio'|'cohensD'|'difference'} effectKey
  * @property {number} effectValue
- * @property {'chi-square-variance'|'f-test'|'one-sample-t-test'|'two-sample-t-test'} algoId
+ * @property {import('./variants.js').AlgoId} algoId
  * @property {boolean} isTwo
  * @property {Array<{ n: number, power: number }>} curve Power je n
  */
 
 /**
- * Die Power-Kurve über n: dichte Punkte bis `min(5000, max(2·n, 30))`, dazu
+ * Die Power-Kurve über n: dichte Punkte ab `min` bis `min(cap, max(2·n, 30))`, dazu
  * die Lösung, Stützstellen und halbes/dreiviertel n.
  * @param {(n: number) => number} powerFn
  * @param {number} nReq
+ * @param {number} [min]
+ * @param {number} [cap]
  * @returns {Array<{ n: number, power: number }>}
  */
-export function powerCurve(powerFn, nReq) {
-  const nMax = Math.min(N_CAP, Math.max(nReq * 2, 30));
+export function powerCurve(powerFn, nReq, min = N_MIN, cap = N_CAP) {
+  const nMax = Math.min(cap, Math.max(nReq * 2, 30));
   const nSet = new Set();
   const step = Math.max(1, Math.round(nMax / 80));
-  for (let n = 4; n <= nMax; n += step) nSet.add(n);
-  if (nReq < N_CAP) nSet.add(nReq);
+  for (let n = min; n <= nMax; n += step) nSet.add(n);
+  if (nReq < cap) nSet.add(nReq);
   nSet.add(nMax);
   for (const n of LANDMARKS) if (n <= nMax) nSet.add(n);
-  if (nReq > 5 && nReq < N_CAP) {
+  if (nReq > 5 && nReq < cap) {
     nSet.add(Math.max(4, Math.round(nReq * 0.5)));
     nSet.add(Math.max(4, Math.round(nReq * 0.75)));
   }
@@ -73,7 +83,9 @@ export function powerCurve(powerFn, nReq) {
  * @property {number} power  Ziel-Teststärke
  * @property {string} effectLabel  Name der Effektgröße
  * @property {number} effectValue  Effektgröße
- * @property {'chi-square-variance'|'f-test'|'one-sample-t-test'|'two-sample-t-test'} algoId  Verfahren
+ * @property {'chi-square-variance'|'f-test'|'one-sample-t-test'|'two-sample-t-test'|'one-proportion'|'two-proportion'|'poisson-rate-one'|'poisson-rate-two'} algoId  Verfahren
+ * @property {number|null} exactPower  Power des exakten Tests bei diesem Umfang
+ * @property {boolean} fewEvents  Zu wenige erwartete Ereignisse je Gruppe
  */
 
 /** @type {{ key: string, value: Analysis|null }|null} */
@@ -100,15 +112,27 @@ export function analyze(m) {
   const key = JSON.stringify([id, isTwo, m.direction, m.alpha, m.power, p]);
   if (memo && memo.key === key) return memo.value;
   const powerFn = variant.powerFn(p, isTwo, m.alpha, m.direction);
-  // For means the direction sets the sign of the difference, so only a variance ratio can contradict it.
-  const against = variant.effectKey === 'varianceRatio'
-    && isAgainstDirection(variant.effectValue(p) - 1, m.direction, m.alpha, m.power);
-  const nFound = against ? N_CAP : findRequiredN(m.power, powerFn);
-  const nRequired = against ? null : nFound;
+  const { counts } = variant;
+  const cap = counts ? N_CAP_COUNTS : N_CAP;
+  const signed = variant.signedEffect?.(p);
+  /** @type {Analysis['blocked']} */
+  let blocked = null;
+  if (counts && signed === 0 && m.alpha < m.power) blocked = 'equal';
+  else if (signed !== undefined && isAgainstDirection(signed, m.direction, m.alpha, m.power)) blocked = 'direction';
+  // Without a possible n the curve still shows the power, up to N_CAP.
+  let nFound = N_CAP;
+  if (!blocked) nFound = counts ? findRequiredNMonotone(m.power, powerFn, 1, cap) : findRequiredN(m.power, powerFn);
+  const nRequired = blocked ? null : nFound;
+  const capExceeded = counts && blocked ? false : !(powerFn(nFound) >= m.power);
+  const solved = nRequired !== null && !capExceeded;
   /** @type {Analysis} */
   const value = {
     nRequired,
-    capExceeded: !(powerFn(nFound) >= m.power),
+    blocked,
+    cap,
+    capExceeded,
+    exactPower: solved && counts?.exactPower ? counts.exactPower(nRequired, p, m.alpha, m.direction) : null,
+    fewEvents: solved && !!counts?.eventsPerUnit && nRequired * counts.eventsPerUnit(p) < FEW_EVENTS,
     totalN: nRequired === null ? null : nRequired * (isTwo ? 2 : 1),
     alpha: m.alpha,
     power: m.power,
@@ -116,7 +140,7 @@ export function analyze(m) {
     effectValue: variant.effectValue(p),
     algoId: algoIdOf(m.category, m.testType),
     isTwo,
-    curve: powerCurve(powerFn, nFound),
+    curve: powerCurve(powerFn, nFound, counts ? 1 : N_MIN, blocked ? N_CAP : cap),
   };
   memo = { key, value };
   return value;

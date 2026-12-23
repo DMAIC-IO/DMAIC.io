@@ -12,6 +12,14 @@
               value="mean" data-cat="mean"
               :class="catActiveClass('mean')"
               x-text="catMeanLabel"></button>
+      <button type="button" role="radio" class="btn--segment smpsize__toggle-btn" data-help-key=""
+              value="proportion" data-cat="proportion"
+              :class="catActiveClass('proportion')"
+              x-text="catProportionLabel"></button>
+      <button type="button" role="radio" class="btn--segment smpsize__toggle-btn" data-help-key=""
+              value="rate" data-cat="rate"
+              :class="catActiveClass('rate')"
+              x-text="catRateLabel"></button>
     </div>
 
     <div class="dmike-split__section-title" x-text="t('sectionTestType')"></div>
@@ -74,6 +82,78 @@
       </div>
     </template>
 
+    <!-- Anteile, eine Stichprobe: p₀ und p₁ -->
+    <template x-if="shows('effect.proportionOne.p0')">
+      <div class="field-grid field-grid--2">
+        <div class="field-group">
+          <label data-help-key="modules.sample-size.fields.effect.proportionOne.p0.help" x-text="hypothesizedProportionLabel"></label>
+          <input class="field field--num" data-ref="p0" data-help-key=""
+                 :placeholder="t('p0Placeholder')"
+                 x-field="model.effect.proportionOne.p0">
+        </div>
+        <div class="field-group">
+          <label data-help-key="modules.sample-size.fields.effect.proportionOne.p1.help" x-text="expectedProportionLabel"></label>
+          <input class="field field--num" data-ref="p1" data-help-key=""
+                 :placeholder="t('p1Placeholder')"
+                 x-field="model.effect.proportionOne.p1">
+        </div>
+      </div>
+    </template>
+
+    <!-- Anteile, zwei Stichproben: p₁ und p₂ -->
+    <template x-if="shows('effect.proportionTwo.p1')">
+      <div class="field-grid field-grid--2">
+        <div class="field-group">
+          <label data-help-key="modules.sample-size.fields.effect.proportionTwo.p1.help" x-text="proportion1Label"></label>
+          <input class="field field--num" data-ref="p1" data-help-key=""
+                 :placeholder="t('p1Placeholder')"
+                 x-field="model.effect.proportionTwo.p1">
+        </div>
+        <div class="field-group">
+          <label data-help-key="modules.sample-size.fields.effect.proportionTwo.p2.help" x-text="proportion2Label"></label>
+          <input class="field field--num" data-ref="p2" data-help-key=""
+                 :placeholder="t('p0Placeholder')"
+                 x-field="model.effect.proportionTwo.p2">
+        </div>
+      </div>
+    </template>
+
+    <!-- Raten, eine Stichprobe: λ₀ und λ₁ -->
+    <template x-if="shows('effect.rateOne.rate0')">
+      <div class="field-grid field-grid--2">
+        <div class="field-group">
+          <label data-help-key="modules.sample-size.fields.effect.rateOne.rate0.help" x-text="hypothesizedRateLabel"></label>
+          <input class="field field--num" data-ref="rate0" data-help-key=""
+                 :placeholder="t('rate0Placeholder')"
+                 x-field="model.effect.rateOne.rate0">
+        </div>
+        <div class="field-group">
+          <label data-help-key="modules.sample-size.fields.effect.rateOne.rate1.help" x-text="expectedRateLabel"></label>
+          <input class="field field--num" data-ref="rate1" data-help-key=""
+                 :placeholder="t('rate1Placeholder')"
+                 x-field="model.effect.rateOne.rate1">
+        </div>
+      </div>
+    </template>
+
+    <!-- Raten, zwei Stichproben: λ₁ und λ₂ -->
+    <template x-if="shows('effect.rateTwo.rate1')">
+      <div class="field-grid field-grid--2">
+        <div class="field-group">
+          <label data-help-key="modules.sample-size.fields.effect.rateTwo.rate1.help" x-text="rate1Label"></label>
+          <input class="field field--num" data-ref="rate1" data-help-key=""
+                 :placeholder="t('rate0Placeholder')"
+                 x-field="model.effect.rateTwo.rate1">
+        </div>
+        <div class="field-group">
+          <label data-help-key="modules.sample-size.fields.effect.rateTwo.rate2.help" x-text="rate2Label"></label>
+          <input class="field field--num" data-ref="rate2" data-help-key=""
+                 :placeholder="t('rate1Placeholder')"
+                 x-field="model.effect.rateTwo.rate2">
+        </div>
+      </div>
+    </template>
+
     <div class="dmike-split__section-title" x-text="t('sectionParams')"></div>
     <div class="field-row">
       <div class="field-group field-group--major">
@@ -105,6 +185,9 @@
             <strong><span data-help-key="modules.sample-size.types.Result.nRequired" x-text="summaryStrong"></span></strong>
             <p x-text="summaryText"></p>
           </div>
+          <template x-if="fewEvents">
+            <div class="dmike-infobox dmike-infobox--warn" data-ref="few-events"><span data-help-key="modules.sample-size.types.Result.fewEvents" x-text="t('fewEvents')"></span></div>
+          </template>
 
           <div class="dmike-kpi-strip">
             <div class="dmike-kpi dmike-kpi--good">
@@ -123,6 +206,12 @@
               <div class="dmike-kpi-value" x-text="kpi.effect"></div>
               <div class="dmike-kpi-label" data-help-key="modules.sample-size.types.Result.effectValue" x-text="kpi.effectLabel"></div>
             </div>
+            <template x-if="hasExactPower">
+              <div class="dmike-kpi" data-ref="exact-power">
+                <div class="dmike-kpi-value" x-text="kpi.exact"></div>
+                <div class="dmike-kpi-label" data-help-key="modules.sample-size.types.Result.exactPower" x-text="t('exactPower')"></div>
+              </div>
+            </template>
             <template x-if="isTwo">
               <div class="dmike-kpi">
                 <div class="dmike-kpi-value" x-text="kpi.total"></div>

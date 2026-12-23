@@ -19,6 +19,10 @@ suite('sample-size: Varianten', () => {
     assertEqual(variantOf('variance', 'two'), 'varianceTwo');
     assertEqual(variantOf('mean', 'one'), 'mean');
     assertEqual(variantOf('mean', 'two'), 'mean');
+    assertEqual(variantOf('proportion', 'one'), 'proportionOne');
+    assertEqual(variantOf('proportion', 'two'), 'proportionTwo');
+    assertEqual(variantOf('rate', 'one'), 'rateOne');
+    assertEqual(variantOf('rate', 'two'), 'rateTwo');
   });
 
   test('algoIdOf: Verfahren wie die Altform', () => {
@@ -26,6 +30,10 @@ suite('sample-size: Varianten', () => {
     assertEqual(algoIdOf('variance', 'two'), 'f-test');
     assertEqual(algoIdOf('mean', 'one'), 'one-sample-t-test');
     assertEqual(algoIdOf('mean', 'two'), 'two-sample-t-test');
+    assertEqual(algoIdOf('proportion', 'one'), 'one-proportion');
+    assertEqual(algoIdOf('proportion', 'two'), 'two-proportion');
+    assertEqual(algoIdOf('rate', 'one'), 'poisson-rate-one');
+    assertEqual(algoIdOf('rate', 'two'), 'poisson-rate-two');
   });
 
   test('Effektgrößen: σ₁²/σ₀², Verhältnis, Cohen’s d', () => {

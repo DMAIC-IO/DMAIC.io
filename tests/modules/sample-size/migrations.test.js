@@ -5,7 +5,7 @@
  * ohne Reparatur.
  */
 import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
-import { from0 } from '../../../js/modules/sample-size/domain/migrations.js';
+import { from0, from10 } from '../../../js/modules/sample-size/domain/migrations.js';
 import { State } from '../../../js/modules/sample-size/domain/model.js';
 import { setModelName } from '../../../js/core/model.js';
 
@@ -14,10 +14,18 @@ setModelName(State, 'sample-size');
 const CTX = { cycle: 'dmaic', confidenceLevel: 90, power: 90 };
 const FIXTURES = new URL('../../fixtures/exports/', import.meta.url);
 const plain = (v) => JSON.parse(JSON.stringify(v));
-const EMPTY = {
+/** The groups version 1.0 knew. */
+const EMPTY_10 = {
   varianceOne: { sigma0: null, sigmaAlt: null },
   varianceTwo: { ratio: null },
   mean: { delta: null, sigma: null },
+};
+const EMPTY = {
+  ...EMPTY_10,
+  proportionOne: { p0: null, p1: null },
+  proportionTwo: { p1: null, p2: null },
+  rateOne: { rate0: null, rate1: null },
+  rateTwo: { rate1: null, rate2: null },
 };
 
 /** @param {URL} url @returns {Promise<any>} */
@@ -46,7 +54,7 @@ export const LEGACY_B = {
 
 suite('sample-size: Migration 0→1.0', () => {
   test('leerer Stand: Vorgaben, α/Power fehlen (Kontext greift)', () => {
-    assertDeepEqual(from0({}), { category: 'variance', testType: 'one', direction: 'two-sided', effect: EMPTY });
+    assertDeepEqual(from0({}), { category: 'variance', testType: 'one', direction: 'two-sided', effect: EMPTY_10 });
     const { m, fields } = repaired({});
     assertDeepEqual(fields, []);
     assertEqual(m.alpha, 0.1);
@@ -108,8 +116,20 @@ suite('sample-size: Migration 0→1.0', () => {
     assertEqual(m.testType, 'two');
     assertEqual(m.power, 0.9);
     assertDeepEqual(plain(m.effect), {
-      varianceOne: { sigma0: 1, sigmaAlt: 1 }, varianceTwo: { ratio: 1 }, mean: { delta: 0.5, sigma: 1 },
+      ...EMPTY, varianceOne: { sigma0: 1, sigmaAlt: 1 }, varianceTwo: { ratio: 1 }, mean: { delta: 0.5, sigma: 1 },
     });
-    assertEqual(m.toJSON()._schema.version, '1.0');
+    assertEqual(m.toJSON()._schema.version, '1.1');
+  });
+
+  test('1.0→1.1: a stored 1.0 state loads without repair, the new groups are empty', () => {
+    const old = {
+      _schema: { name: 'sample-size', version: '1.0' }, category: 'mean', testType: 'one', direction: 'less', alpha: 0.05, power: 0.8,
+      effect: { ...EMPTY_10, mean: { delta: 0.3, sigma: 0.5 } }, powerCurveEdits: {},
+    };
+    assertDeepEqual(from10(plain(old)), { ...old, effect: { ...EMPTY, mean: { delta: 0.3, sigma: 0.5 } } });
+    assertDeepEqual(from10({ alpha: 0.05 }), { alpha: 0.05 });
+    const { m, fields } = repaired(old);
+    assertDeepEqual(fields, []);
+    assertDeepEqual(plain(m.effect), { ...EMPTY, mean: { delta: 0.3, sigma: 0.5 } });
   });
 });

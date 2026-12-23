@@ -27,6 +27,7 @@ suite('sample-size Texte in ui.<lang>.json', () => {
     for (const lang of LANGS) {
       const t = await ui(lang);
       for (const k of ['name', 'description', 'whenToUse', 'varianceRatio', 'cohensD', 'resultSummary', 'nOverflow', 'againstDirection',
+        'noDifference', 'fewEvents', 'exactPower', 'difference', 'catProportion', 'catRate',
         'sectionCurve', 'power', 'targetPower', 'perGroup', 'requiredN', 'totalN']) {
         assertTrue(nonEmpty(t[k]), `${lang} ${k}`);
       }
@@ -64,7 +65,7 @@ suite('sample-size Kontexthilfe in context-help.<lang>.json', () => {
     for (const lang of LANGS) {
       const { types } = await contextHelp(lang);
       assertDeepEqual(Object.keys(types.Result),
-        ['nRequired', 'totalN', 'alpha', 'power', 'effectLabel', 'effectValue', 'algoId'], lang);
+        ['nRequired', 'totalN', 'alpha', 'power', 'effectLabel', 'effectValue', 'algoId', 'exactPower', 'fewEvents'], lang);
     }
   });
 

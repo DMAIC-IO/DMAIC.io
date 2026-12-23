@@ -133,7 +133,8 @@ function type(el, value) {
   el.value = value;
   el.dispatchEvent(new Event('change', { bubbles: true }));
 }
-const EMPTY = { varianceOne: { sigma0: null, sigmaAlt: null }, varianceTwo: { ratio: null }, mean: { delta: null, sigma: null } };
+const EMPTY = { varianceOne: { sigma0: null, sigmaAlt: null }, varianceTwo: { ratio: null }, mean: { delta: null, sigma: null },
+  proportionOne: { p0: null, p1: null }, proportionTwo: { p1: null, p2: null }, rateOne: { rate0: null, rate1: null }, rateTwo: { rate1: null, rate2: null } };
 /** Gespeicherter Stand der neuen Form. */
 const stored = (over = {}) => ({ ...new State({ cycle: 'dmaic', confidenceLevel: 95, power: 80 }).toJSON(), ...over });
 /** Die Altform der Fixture `legacy-project.json`, Instanz (a). */
@@ -212,6 +213,43 @@ suite('sample-size: Viewmodel im Browser', () => {
     assertEqual(h.q('[data-ref="ratio"]').value, '2,5');
   });
 
+  test('proportions, one sample: fields, exact power tile, equal values as a sentence', async () => {
+    const h = await mount(null);
+    const vm = h.vm();
+    h.q('[data-cat="proportion"]').click();
+    await until(() => h.q('[data-ref="p0"]') !== null);
+    assertEqual(h.q('[data-ref="p2"]'), null);
+    type(h.q('[data-ref="p0"]'), '0,01');
+    type(h.q('[data-ref="p1"]'), '0,02');
+    type(h.q('[data-ref="direction"]'), 'greater');
+    await until(() => h.q('[data-ref="exact-power"]') !== null && vm.kpi?.n === '793');
+    assertDeepEqual(h.qa('.dmike-kpi-value').map(text), ['793', '80%', '0,05', '0,0100', '71,6%']);
+    assertEqual(vm.algoId, 'one-proportion');
+    for (const raw of ['0', '1', '1,5']) {
+      type(h.q('[data-ref="p1"]'), raw);
+      await settle();
+      assertEqual(vm.model.effect.proportionOne.p1, 0.02, `p₁ ${raw} accepted`);
+    }
+    type(h.q('[data-ref="p1"]'), '0,01');
+    await until(() => vm.kpi?.n === '—');
+    await until(() => text(h.q('.smpsize__summary p')) === tr('noDifference'));
+    assertEqual(text(h.q('.smpsize__summary p')), tr('noDifference'));
+    assertEqual(h.q('[data-ref="exact-power"]'), null);
+  });
+
+  test('rates, two samples: total n, hint only with few expected events', async () => {
+    const h = await mount(stored({ category: 'rate', testType: 'two', effect: { ...EMPTY, rateTwo: { rate1: 0.5, rate2: 0.8 } } }));
+    const vm = h.vm();
+    await until(() => h.live().length === 1);
+    assertDeepEqual(h.qa('.dmike-kpi-value').map(text), ['114', '80%', '0,05', '-0,300', '228']);
+    assertEqual(h.q('[data-ref="exact-power"]'), null);
+    assertEqual(h.q('[data-ref="few-events"]'), null);
+    type(h.q('[data-ref="rate1"]'), '0,0001');
+    await until(() => h.q('[data-ref="few-events"]') !== null);
+    assertEqual(text(h.q('[data-ref="few-events"]')), tr('fewEvents'));
+    assertEqual(vm.algoId, 'poisson-rate-two');
+  });
+
   test('Ablehnung: 0, Negatives und Unlesbares in Effektfeldern, α/Power außerhalb des Bereichs', async () => {
     const h = await mount(stored({ effect: { ...EMPTY, varianceOne: { sigma0: 1, sigmaAlt: 2 } } }));
     const vm = h.vm();
@@ -256,7 +294,7 @@ suite('sample-size: Viewmodel im Browser', () => {
     assertDeepEqual(c.config.series.map((s) => s.name), [tr('power'), 'n = 42']);
     const out = vm.read({ fields: ['result', 'activeParams'] });
     assertDeepEqual(plain(out.result), {
-      nRequired: 42, totalN: 84, alpha: 0.05, power: 0.8, effectLabel: tr('cohensD'), effectValue: 0.625, algoId: 'two-sample-t-test',
+      nRequired: 42, totalN: 84, alpha: 0.05, power: 0.8, effectLabel: tr('cohensD'), effectValue: 0.625, algoId: 'two-sample-t-test', exactPower: null, fewEvents: false,
     });
     assertDeepEqual(plain(out.activeParams), ['category', 'testType', 'direction', 'alpha', 'power', 'effect.mean.delta', 'effect.mean.sigma']);
   });
@@ -346,8 +384,8 @@ suite('sample-size: Viewmodel im Browser', () => {
     assertEqual(a.vm().model.effect.mean.delta, null);
     assertEqual(b.vm().model.effect.mean.delta, 1);
     const radios = (h) => h.qa('[data-cat]').map((el) => el.getAttribute('aria-checked'));
-    assertDeepEqual(radios(a), ['true', 'false']);
-    assertDeepEqual(radios(b), ['false', 'true']);
+    assertDeepEqual(radios(a), ['true', 'false', 'false', 'false']);
+    assertDeepEqual(radios(b), ['false', 'true', 'false', 'false']);
     unmountAll();
   });
 });

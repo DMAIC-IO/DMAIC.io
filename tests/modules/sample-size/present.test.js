@@ -8,7 +8,7 @@ import { analyze } from '../../../js/modules/sample-size/domain/calc.js';
 
 const UI = {
   de: { requiredN: 'Erforderliches n', perGroup: 'je Gruppe', resultSummary: 'Mit n = {n} wird eine Power von {power} % bei α = {alpha} erreicht.',
-    nOverflow: 'Überlauf', varianceRatio: 'Varianzverhältnis', cohensD: "Cohen's d", sectionCurve: 'Power-Kurve', power: 'Power', targetPower: 'Ziel-Power' },
+    nOverflow: 'Überlauf {cap}', noDifference: 'Kein Unterschied', difference: 'Differenz', varianceRatio: 'Varianzverhältnis', cohensD: "Cohen's d", sectionCurve: 'Power-Kurve', power: 'Power', targetPower: 'Ziel-Power' },
   en: { requiredN: 'Required n', perGroup: 'per group', resultSummary: 'With n = {n}, a power of {power}% is achieved at α = {alpha}.',
     nOverflow: 'Overflow', varianceRatio: 'Variance Ratio', cohensD: "Cohen's d", sectionCurve: 'Power Curve', power: 'Power', targetPower: 'Target Power' },
 };
@@ -30,7 +30,7 @@ suite('sample-size: Darstellung', () => {
 
   test('Deckel: „> 5.000“, „> 10.000“ bzw. „> 5,000“, Hinweis statt Satz', () => {
     assertEqual(summaryStrong(OVER, T('de'), 'de'), 'Erforderliches n (je Gruppe): > 5.000');
-    assertEqual(summaryText(OVER, T('de'), 'de'), 'Überlauf');
+    assertEqual(summaryText(OVER, T('de'), 'de'), 'Überlauf 5.000');
     const k = kpiOf(OVER, T('en'), 'en');
     assertEqual(k.n, '> 5,000');
     assertEqual(k.total, '> 10,000');
@@ -47,7 +47,7 @@ suite('sample-size: Darstellung', () => {
 
   test('Kennzahlen: n, Power in %, α, Effekt mit 3 Stellen, Gesamt-n', () => {
     assertDeepEqual(kpiOf(MEAN_TWO, T('de'), 'de'), {
-      n: '42', nLabel: 'Erforderliches n (je Gruppe)', power: '80%', alpha: '0,05', effect: '0,625', effectLabel: "Cohen's d", total: '84',
+      n: '42', nLabel: 'Erforderliches n (je Gruppe)', power: '80%', alpha: '0,05', effect: '0,625', effectLabel: "Cohen's d", total: '84', exact: '',
     });
     assertDeepEqual(kpiOf(VAR_ONE, T('en'), 'en').effect, '4.000');
     assertDeepEqual(kpiOf(VAR_ONE, T('en'), 'en').effectLabel, 'Variance Ratio');
@@ -76,6 +76,30 @@ suite('sample-size: Darstellung', () => {
     assertEqual(kpiOf(a, T('de'), 'de').n, '—');
     assertEqual(kpiOf(a, T('de'), 'de').total, '—');
     assertEqual(powerChartOf(a, T('de'), 'de').series.length, 1);
+  });
+
+  const count = (category, testType, effect, direction = 'greater') => analyze({
+    category, testType, direction, alpha: 0.05, power: 0.8, effect: { ...EMPTY, ...effect },
+  });
+
+  test('proportions: exact power with one decimal, difference with three significant digits', () => {
+    const k = kpiOf(count('proportion', 'one', { proportionOne: { p0: 0.01, p1: 0.02 } }), T('de'), 'de');
+    assertDeepEqual([k.n, k.power, k.exact, k.effect, k.effectLabel], ['793', '80%', '71,6%', '0,0100', 'Differenz']);
+    const effectOf = (p1, p2) => kpiOf(count('proportion', 'two', { proportionTwo: { p1, p2 } }), T('de'), 'de').effect;
+    assertEqual(effectOf(0.0012, 0.001), '0,000200');
+    assertEqual(effectOf(0.5, 0.3), '0,200');
+    assertEqual(effectOf(0.3, 0.3), '0,000');
+  });
+
+  test('counts beyond the limit and equal values: limit of the variant, own sentence', () => {
+    const over = count('proportion', 'two', { proportionTwo: { p1: 0.5001, p2: 0.5 } });
+    assertEqual(kpiOf(over, T('de'), 'de').n, '> 1.000.000');
+    assertEqual(kpiOf(over, T('de'), 'de').total, '> 2.000.000');
+    assertEqual(summaryText(over, T('de'), 'de'), 'Überlauf 1.000.000');
+    const same = count('rate', 'one', { rateOne: { rate0: 2, rate1: 2 } }, 'two-sided');
+    assertEqual(summaryText(same, T('de'), 'de'), 'Kein Unterschied');
+    assertEqual(kpiOf(same, T('de'), 'de').n, '—');
+    assertEqual(kpiOf(same, T('de'), 'de').exact, '');
   });
 
   test('Power-Kurve am Deckel: ohne Lösungspunkt', () => {

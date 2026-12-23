@@ -2,7 +2,7 @@
  * D.Mike — Stichprobenumfang: Model.
  *
  * Gespeichert werden Kategorie, Testtyp, Testrichtung, α, Ziel-Power und die
- * Effektangaben aller drei Varianten unter `effect` (Regel M6: es wirken nur die
+ * Effektangaben aller Varianten unter `effect` (Regel M6: es wirken nur die
  * der gewählten Kategorie und des Testtyps, siehe `activeParams`). Inhalt sind
  * auch die Editor-Einstellungen der Power-Kurve. Das Ergebnis liefert die
  * Ableitung `result`.
@@ -12,7 +12,7 @@ import { roundTo } from '../../../core/number-format.js';
 import scatterChart from '../../../widgets/scatter-chart/schema.js';
 import { VARIANTS, variantOf } from './variants.js';
 import { analyze } from './calc.js';
-import { from0 } from './migrations.js';
+import { from0, from10 } from './migrations.js';
 
 /** @typedef {import('./calc.js').Result} Result */
 
@@ -26,10 +26,10 @@ export const POWER_RANGE = Object.freeze({ min: 0.5, max: 0.9999 });
 
 /** Persisted state of the sample size module: category, test type, direction, α, target power and the effect inputs. */
 export class State extends defineModel({
-  version: '1.0',
-  migrations: { '0→1.0': from0 },
+  version: '1.1',
+  migrations: { '0→1.0': from0, '1.0→1.1': from10 },
   fields: {
-    category: oneOf(['variance', 'mean'], { default: 'variance' }),
+    category: oneOf(['variance', 'mean', 'proportion', 'rate'], { default: 'variance' }),
     testType: oneOf(['one', 'two'], { default: 'one' }),
     direction: oneOf(['two-sided', 'greater', 'less'], { default: 'two-sided' }),
     alpha: number({
@@ -53,6 +53,22 @@ export class State extends defineModel({
       mean: object({
         delta: number({ nullable: true, exclusiveMin: 0 }),
         sigma: number({ nullable: true, exclusiveMin: 0 }),
+      }),
+      proportionOne: object({
+        p0: number({ nullable: true, exclusiveMin: 0, exclusiveMax: 1 }),
+        p1: number({ nullable: true, exclusiveMin: 0, exclusiveMax: 1 }),
+      }),
+      proportionTwo: object({
+        p1: number({ nullable: true, exclusiveMin: 0, exclusiveMax: 1 }),
+        p2: number({ nullable: true, exclusiveMin: 0, exclusiveMax: 1 }),
+      }),
+      rateOne: object({
+        rate0: number({ nullable: true, exclusiveMin: 0 }),
+        rate1: number({ nullable: true, exclusiveMin: 0 }),
+      }),
+      rateTwo: object({
+        rate1: number({ nullable: true, exclusiveMin: 0 }),
+        rate2: number({ nullable: true, exclusiveMin: 0 }),
       }),
     }),
     powerCurveEdits: scatterChart.edits(),
@@ -90,6 +106,8 @@ export class State extends defineModel({
         effectLabel: t(a.effectKey),
         effectValue: a.effectValue,
         algoId: a.algoId,
+        exactPower: a.exactPower,
+        fewEvents: a.fewEvents,
       };
     },
   },

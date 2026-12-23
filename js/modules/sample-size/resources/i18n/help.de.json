@@ -30,6 +30,11 @@
         },
         {
           "type": "definition",
+          "term": "Anteile und Raten",
+          "content": "Bei gut/schlecht (Anteil fehlerhafter Teile) und bei Fehlern je Einheit ({{term:poisson-rate|Poisson-Rate}}) gibt es kein eigenes σ: Die Streuung folgt aus dem Anteil bzw. der Rate selbst. Solche Prüfungen brauchen viel mehr Teile als Messwerte. Um 1 % gegen 0,8 % Fehleranteil zu unterscheiden, sind bei α = 0,05 und 80 % Power rund 35.000 Teile je Gruppe nötig."
+        },
+        {
+          "type": "definition",
           "term": "Konfidenzintervall-Breite",
           "content": "Bei Schätzungen (nicht Tests) wird der Umfang so gewählt, dass das Intervall schmal genug wird, um die Frage zu beantworten. Halbierung der Breite vervierfacht n."
         },
@@ -45,7 +50,7 @@
         {
           "type": "list",
           "items": [
-            "Testart oder Schätzproblem klären — 1 Stichprobe, 2 Stichproben, Anteilsvergleich, {{term:regression|Regression}}?",
+            "Testart oder Schätzproblem klären — 1 Stichprobe, 2 Stichproben, Anteil, Rate, {{term:regression|Regression}}?",
             "Signifikanzniveau wählen (meist α = 0,05).",
             "Power festlegen (meist 0,80 oder 0,90).",
             "Kleinste praktisch relevante Effektgröße definieren — nicht die erwartete, sondern die kleinste noch interessante.",
@@ -73,6 +78,11 @@
           "type": "definition",
           "term": "Streuung unterschätzt",
           "content": "Ohne Pilotdaten oder Historie wird σ häufig zu klein angesetzt. Ergebnis: n zu klein, Test verpasst den Effekt. Bei Unsicherheit eher aufrunden."
+        },
+        {
+          "type": "definition",
+          "term": "Seltene Fehler",
+          "content": "Bei Anteilen und Raten rechnet das Modul wie Minitab mit der Normalverteilung als Näherung. Sind nur wenige Fehler zu erwarten, plant sie oft zu knapp. Darum steht bei einer Stichprobe die exakte Power daneben: Liegt sie unter der Ziel-Power, n erhöhen. Wo es geht, lieber messen als nur gut/schlecht zählen."
         },
         {
           "type": "definition",

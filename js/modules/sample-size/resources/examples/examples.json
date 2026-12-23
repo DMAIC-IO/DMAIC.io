@@ -88,6 +88,92 @@
         "two-sample",
         "t-test"
       ]
+    },
+    {
+      "id": "sample-size-anteil-1stichprobe",
+      "type": "project",
+      "title": {
+        "de": "Gestiegenen Fehleranteil erkennen (1-Stichprobe)",
+        "en": "Detect a higher defect rate (1-sample)"
+      },
+      "description": {
+        "de": "Der Fehleranteil liegt sonst bei 1 %. Steigt er auf 2 %, soll die Prüfung das zeigen. Einseitiger Test, α = 0,05, Power = 80 %. Ergibt n = 793; der exakte Binomialtest erreicht damit nur 71,6 %, also mit Reserve planen.",
+        "en": "The defect rate is usually 1%. If it rises to 2%, the check should show it. One-sided test, α = 0.05, power = 80 %. Gives n = 793; the exact binomial test reaches only 71.6% with it, so plan with a reserve."
+      },
+      "source": "Qprovement Lehrkonfiguration",
+      "license": "public-domain",
+      "file": "projects/sample-size-anteil-1stichprobe.json",
+      "format": "json",
+      "tags": [
+        "sample-size",
+        "proportion",
+        "one-sample",
+        "binomial"
+      ]
+    },
+    {
+      "id": "sample-size-anteil-2stichproben",
+      "type": "project",
+      "title": {
+        "de": "Fehleranteil vorher und nachher vergleichen (2-Stichproben)",
+        "en": "Compare defect rates before and after (2-sample)"
+      },
+      "description": {
+        "de": "Eine Verbesserung soll den Fehleranteil von 10 % auf 5 % halbieren. Einseitiger Test, α = 0,05, Power = 80 %. Liefert die nötige Zahl der Teile je Gruppe.",
+        "en": "An improvement should halve the defect rate from 10% to 5%. One-sided test, α = 0.05, power = 80 %. Returns the number of parts per group."
+      },
+      "source": "Qprovement Lehrkonfiguration",
+      "license": "public-domain",
+      "file": "projects/sample-size-anteil-2stichproben.json",
+      "format": "json",
+      "tags": [
+        "sample-size",
+        "proportion",
+        "two-sample",
+        "z-test"
+      ]
+    },
+    {
+      "id": "sample-size-rate-1stichprobe",
+      "type": "project",
+      "title": {
+        "de": "Weniger Lackfehler je Teil nachweisen (1-Stichprobe)",
+        "en": "Show fewer paint defects per part (1-sample)"
+      },
+      "description": {
+        "de": "Bisher 2 Lackfehler je Teil, nach der Umstellung werden 1,5 erwartet. Einseitiger Poisson-Test, α = 0,05, Power = 80 %. Liefert die Zahl der zu prüfenden Teile.",
+        "en": "So far 2 paint defects per part, 1.5 are expected after the change. One-sided Poisson test, α = 0.05, power = 80 %. Returns the number of parts to inspect."
+      },
+      "source": "Qprovement Lehrkonfiguration",
+      "license": "public-domain",
+      "file": "projects/sample-size-rate-1stichprobe.json",
+      "format": "json",
+      "tags": [
+        "sample-size",
+        "poisson-rate",
+        "one-sample"
+      ]
+    },
+    {
+      "id": "sample-size-rate-2stichproben",
+      "type": "project",
+      "title": {
+        "de": "Störungen zweier Linien vergleichen (2-Stichproben)",
+        "en": "Compare stoppages of two lines (2-sample)"
+      },
+      "description": {
+        "de": "Linie 1 steht im Mittel 0,5-mal je Schicht, Linie 2 0,8-mal. Zweiseitiger Poisson-Test, α = 0,05, Power = 80 %. Liefert die Zahl der Schichten je Linie.",
+        "en": "Line 1 stops 0.5 times per shift on average, line 2 0.8 times. Two-sided Poisson test, α = 0.05, power = 80 %. Returns the number of shifts per line."
+      },
+      "source": "Qprovement Lehrkonfiguration",
+      "license": "public-domain",
+      "file": "projects/sample-size-rate-2stichproben.json",
+      "format": "json",
+      "tags": [
+        "sample-size",
+        "poisson-rate",
+        "two-sample"
+      ]
     }
   ]
 }

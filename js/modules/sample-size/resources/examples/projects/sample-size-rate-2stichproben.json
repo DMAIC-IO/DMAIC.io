@@ -1,0 +1,39 @@
+{
+  "_schema": {
+    "version": "1.1"
+  },
+  "category": "rate",
+  "testType": "two",
+  "direction": "two-sided",
+  "alpha": 0.05,
+  "power": 0.8,
+  "effect": {
+    "varianceOne": {
+      "sigma0": null,
+      "sigmaAlt": null
+    },
+    "varianceTwo": {
+      "ratio": null
+    },
+    "mean": {
+      "delta": null,
+      "sigma": null
+    },
+    "proportionOne": {
+      "p0": null,
+      "p1": null
+    },
+    "proportionTwo": {
+      "p1": null,
+      "p2": null
+    },
+    "rateOne": {
+      "rate0": null,
+      "rate1": null
+    },
+    "rateTwo": {
+      "rate1": 0.5,
+      "rate2": 0.8
+    }
+  }
+}

@@ -3,12 +3,12 @@
 
 /**
  * @typedef {object} StateFields
- * @property {'variance'|'mean'} category
+ * @property {'variance'|'mean'|'proportion'|'rate'} category
  * @property {'one'|'two'} testType
  * @property {'two-sided'|'greater'|'less'} direction
  * @property {number} alpha
  * @property {number} power
- * @property {{ varianceOne: { sigma0: number|null, sigmaAlt: number|null }, varianceTwo: { ratio: number|null }, mean: { delta: number|null, sigma: number|null } }} effect
+ * @property {{ varianceOne: { sigma0: number|null, sigmaAlt: number|null }, varianceTwo: { ratio: number|null }, mean: { delta: number|null, sigma: number|null }, proportionOne: { p0: number|null, p1: number|null }, proportionTwo: { p1: number|null, p2: number|null }, rateOne: { rate0: number|null, rate1: number|null }, rateTwo: { rate1: number|null, rate2: number|null } }} effect
  * @property {{ title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], fills?: Array<{ series: string, to: 'value'|'series'|'top'|'bottom', value: number, toSeries?: string, xMin?: number|null, xMax?: number|null, zone: 'all'|'above'|'below'|'split', color: string, colorBelow?: string, label?: string, hidden?: boolean }>, series?: { key?: string, name: string, label?: string, connectLine?: { show: boolean, dash?: string, width?: number, color?: string, foreground?: boolean }, color?: string, visible?: boolean, symbol?: string, markerSize?: number, stroke?: string, strokeWidth?: number }[] }} powerCurveEdits
  */
 

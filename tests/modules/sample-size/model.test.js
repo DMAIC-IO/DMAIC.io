@@ -15,6 +15,10 @@ const EMPTY = {
   varianceOne: { sigma0: null, sigmaAlt: null },
   varianceTwo: { ratio: null },
   mean: { delta: null, sigma: null },
+  proportionOne: { p0: null, p1: null },
+  proportionTwo: { p1: null, p2: null },
+  rateOne: { rate0: null, rate1: null },
+  rateTwo: { rate1: null, rate2: null },
 };
 
 suite('sample-size: Model — Schema und Vorgaben', () => {
@@ -70,6 +74,20 @@ suite('sample-size: Model — Schema und Vorgaben', () => {
   });
 });
 
+suite('sample-size: proportions and rates', () => {
+  test('proportions lie strictly between 0 and 1, rates above 0', () => {
+    const m = new State(CTX);
+    for (const v of [0, 1, -0.1, 1.5]) {
+      assertThrows(() => setFields(m, { effect: { ...EMPTY, proportionOne: { p0: v, p1: 0.5 } } }), /p0/);
+      assertThrows(() => setFields(m, { effect: { ...EMPTY, proportionTwo: { p1: 0.5, p2: v } } }), /p2/);
+    }
+    for (const v of [0, -1]) assertThrows(() => setFields(m, { effect: { ...EMPTY, rateTwo: { rate1: 1, rate2: v } } }), /rate2/);
+    setFields(m, { effect: { ...EMPTY, proportionOne: { p0: 0.001, p1: 0.999 }, rateOne: { rate0: 12, rate1: 0.01 } } });
+    assertEqual(m.effect.proportionOne.p1, 0.999);
+    assertEqual(m.effect.rateOne.rate0, 12);
+  });
+});
+
 suite('sample-size: Model — Ableitungen', () => {
   test('activeParams je Variante', () => {
     const m = new State(CTX);
@@ -81,6 +99,12 @@ suite('sample-size: Model — Ableitungen', () => {
     setFields(m, { category: 'mean' });
     assertDeepEqual(evaluateDerived(m, null, ['activeParams'], T).activeParams,
       [...base, 'effect.mean.delta', 'effect.mean.sigma']);
+    setFields(m, { category: 'proportion' });
+    assertDeepEqual(evaluateDerived(m, null, ['activeParams'], T).activeParams,
+      [...base, 'effect.proportionTwo.p1', 'effect.proportionTwo.p2']);
+    setFields(m, { category: 'rate', testType: 'one' });
+    assertDeepEqual(evaluateDerived(m, null, ['activeParams'], T).activeParams,
+      [...base, 'effect.rateOne.rate0', 'effect.rateOne.rate1']);
   });
 
   test('result: Form der Altform, Name der Effektgröße übersetzt; null ohne Angaben', () => {
@@ -90,7 +114,13 @@ suite('sample-size: Model — Ableitungen', () => {
     assertDeepEqual(evaluateDerived(m, null, ['result'], T).result, {
       nRequired: 42, totalN: 84, alpha: 0.05, power: 0.8,
       effectLabel: '«cohensD»', effectValue: 0.625, algoId: 'two-sample-t-test',
+      exactPower: null, fewEvents: false,
     });
+    setFields(m, { category: 'proportion', testType: 'one', direction: 'greater', effect: { ...EMPTY, proportionOne: { p0: 0.01, p1: 0.02 } } });
+    const r = evaluateDerived(m, null, ['result'], T).result;
+    assertEqual(r.nRequired, 793);
+    assertEqual(r.effectLabel, '«difference»');
+    assertEqual(Math.round(r.exactPower * 1000), 716);
   });
 
   test('hasContent: nur Effektangaben zählen', () => {

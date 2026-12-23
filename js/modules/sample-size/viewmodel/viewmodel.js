@@ -47,6 +47,10 @@ export default createModule({
       get hasResult() { return this.analysis !== null; },
       /** Zwei Stichproben (Kachel Gesamt-n). */
       get isTwo() { return this.model.testType === 'two'; },
+      /** Die Kachel „Exakte Power“ gilt: eine Stichprobe, Anteil oder Rate, n gefunden. */
+      get hasExactPower() { return typeof this.analysis?.exactPower === 'number'; },
+      /** Zu wenige erwartete Ereignisse je Gruppe (Hinweis). */
+      get fewEvents() { return this.analysis?.fewEvents === true; },
       /**
        * Gilt die Effektangabe im aktuellen Stand?
        * @param {string} path z. B. `effect.mean.delta` @returns {boolean}
@@ -67,6 +71,10 @@ export default createModule({
       get catVarianceLabel() { return `σ² ${this.t('catVariance')}`; },
       /** „μ Mittelwerte“. */
       get catMeanLabel() { return `μ ${this.t('catMean')}`; },
+      /** „p Anteile“. */
+      get catProportionLabel() { return `p ${this.t('catProportion')}`; },
+      /** „λ Raten“. */
+      get catRateLabel() { return `λ ${this.t('catRate')}`; },
       /** „Soll-Standardabw. (σ₀)“. */
       get hypothesizedStdLabel() { return `${this.t('hypothesizedStd')} (σ₀)`; },
       /** „Erw. Standardabw. (σ₁)“. */
@@ -77,6 +85,22 @@ export default createModule({
       get meanDifferenceLabel() { return `${this.t('meanDifference')} (Δ)`; },
       /** „Standardabw. (σ)“. */
       get stdDevLabel() { return `${this.t('stdDev')} (σ)`; },
+      /** „Soll-Anteil (p₀)“. */
+      get hypothesizedProportionLabel() { return `${this.t('hypothesizedProportion')} (p₀)`; },
+      /** „Erw. Anteil (p₁)“. */
+      get expectedProportionLabel() { return `${this.t('expectedProportion')} (p₁)`; },
+      /** „Anteil 1 (p₁)“. */
+      get proportion1Label() { return `${this.t('proportion1')} (p₁)`; },
+      /** „Anteil 2 (p₂)“. */
+      get proportion2Label() { return `${this.t('proportion2')} (p₂)`; },
+      /** „Soll-Rate (λ₀)“. */
+      get hypothesizedRateLabel() { return `${this.t('hypothesizedRate')} (λ₀)`; },
+      /** „Erw. Rate (λ₁)“. */
+      get expectedRateLabel() { return `${this.t('expectedRate')} (λ₁)`; },
+      /** „Rate 1 (λ₁)“. */
+      get rate1Label() { return `${this.t('rate1')} (λ₁)`; },
+      /** „Rate 2 (λ₂)“. */
+      get rate2Label() { return `${this.t('rate2')} (λ₂)`; },
       /** „Ziel-Power (1 − β)“. */
       get targetPowerLabel() { return `${this.t('targetPower')} (1 − β)`; },
       /** Die Testrichtungen für die Auswahl. */

@@ -30,6 +30,11 @@
         },
         {
           "type": "definition",
+          "term": "Proportions and rates",
+          "content": "For pass/fail data (share of defective parts) and defects per unit ({{term:poisson-rate|Poisson rate}}) there is no separate σ: the variation follows from the proportion or rate itself. Such checks need far more parts than measurements do. Telling 1% from 0.8% defective takes about 35,000 parts per group at α = 0.05 and 80% power."
+        },
+        {
+          "type": "definition",
           "term": "Confidence interval width",
           "content": "For estimates (not tests), the sample size is chosen so the interval becomes narrow enough to answer the question. Halving the width quadruples n."
         },
@@ -73,6 +78,11 @@
           "type": "definition",
           "term": "Variation underestimated",
           "content": "Without pilot data or history, σ is often set too low. Result: n too small, test misses the effect. When uncertain, round up."
+        },
+        {
+          "type": "definition",
+          "term": "Rare defects",
+          "content": "For proportions and rates the module uses the normal approximation, as Minitab does. When only few defects are to be expected, it often plans too few parts. That is why the exact power stands next to it for one sample: if it is below the target power, increase n. Where possible, measure instead of only counting pass/fail."
         },
         {
           "type": "definition",

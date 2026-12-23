@@ -1,9 +1,10 @@
 /**
  * Stichprobenumfang: Beispiele.
  *
- * Die vier Beispiele liegen in der Modulablage, laden ohne Reparatur, und
+ * Die Beispiele liegen in der Modulablage, laden ohne Reparatur, und
  * `derived.result` gleicht dem `read().result` der Altform für dasselbe
- * Beispiel (n über die Engine an der Altform festgehalten).
+ * Beispiel (n über die Engine an der Altform festgehalten); Anteile und Raten
+ * stehen gegen SciPy (Normal-, Binomial- und Poisson-Verteilung).
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue, assertAlmostEqual } from '../../test-utils.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
@@ -14,14 +15,20 @@ const T = (k) => k;
 const IDS = [
   'sample-size-varianz-1stichprobe', 'sample-size-varianz-2stichproben',
   'sample-size-mittelwert-1stichprobe', 'sample-size-mittelwert-2stichproben',
+  'sample-size-anteil-1stichprobe', 'sample-size-anteil-2stichproben',
+  'sample-size-rate-1stichprobe', 'sample-size-rate-2stichproben',
 ];
 
-/** Das `read().result` der Altform je Beispiel. */
-const LEGACY_RESULT = {
+/** Das `read().result` je Beispiel. */
+const RESULT = {
   'sample-size-varianz-1stichprobe': { nRequired: 23, totalN: 23, alpha: 0.05, power: 0.8, effectLabel: 'varianceRatio', effectValue: 1 / 2.25, algoId: 'chi-square-variance' },
   'sample-size-varianz-2stichproben': { nRequired: 68, totalN: 136, alpha: 0.05, power: 0.8, effectLabel: 'varianceRatio', effectValue: 2, algoId: 'f-test' },
   'sample-size-mittelwert-1stichprobe': { nRequired: 24, totalN: 24, alpha: 0.05, power: 0.8, effectLabel: 'cohensD', effectValue: 0.6, algoId: 'one-sample-t-test' },
   'sample-size-mittelwert-2stichproben': { nRequired: 42, totalN: 84, alpha: 0.05, power: 0.8, effectLabel: 'cohensD', effectValue: 0.625, algoId: 'two-sample-t-test' },
+  'sample-size-anteil-1stichprobe': { nRequired: 793, totalN: 793, alpha: 0.05, power: 0.8, effectLabel: 'difference', effectValue: 0.01, algoId: 'one-proportion', exactPower: 0.71636 },
+  'sample-size-anteil-2stichproben': { nRequired: 343, totalN: 686, alpha: 0.05, power: 0.8, effectLabel: 'difference', effectValue: 0.05, algoId: 'two-proportion' },
+  'sample-size-rate-1stichprobe': { nRequired: 46, totalN: 46, alpha: 0.05, power: 0.8, effectLabel: 'difference', effectValue: -0.5, algoId: 'poisson-rate-one', exactPower: 0.81779 },
+  'sample-size-rate-2stichproben': { nRequired: 114, totalN: 228, alpha: 0.05, power: 0.8, effectLabel: 'difference', effectValue: -0.3, algoId: 'poisson-rate-two' },
 };
 
 async function fetchJson(relPath) {
@@ -31,7 +38,7 @@ async function fetchJson(relPath) {
 }
 
 suite('sample-size: Beispiele', () => {
-  test('alle vier stehen in der Modulablage', async () => {
+  test('alle stehen in der Modulablage', async () => {
     const own = await fetchJson(`${BASE}examples.json`);
     assertDeepEqual(own.examples.map((e) => e.id), IDS);
     for (const e of own.examples) {
@@ -43,14 +50,17 @@ suite('sample-size: Beispiele', () => {
   });
 
   for (const id of IDS) {
-    test(`${id}: lädt ohne Reparatur, Ergebnis wie in der Altform`, async () => {
+    test(`${id}: lädt ohne Reparatur, Ergebnis wie festgehalten`, async () => {
       const data = await fetchJson(`${BASE}projects/${id}.json`);
-      assertEqual(data._schema?.version, '1.0');
+      assertEqual(data._schema?.version, /anteil|rate/.test(id) ? '1.1' : '1.0');
       const m = State.fromJSON(data);
       const got = evaluateDerived(m, null, ['result'], T).result;
-      const exp = LEGACY_RESULT[id];
+      const exp = RESULT[id];
       for (const k of ['nRequired', 'totalN', 'alpha', 'power', 'effectLabel', 'algoId']) assertEqual(got[k], exp[k], `${id} ${k}`);
       assertAlmostEqual(got.effectValue, exp.effectValue, 1e-12);
+      if (exp.exactPower === undefined) assertEqual(got.exactPower, null);
+      else assertAlmostEqual(got.exactPower, exp.exactPower, 1e-5);
+      assertEqual(got.fewEvents, false);
     });
   }
 });

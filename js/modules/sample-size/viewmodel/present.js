@@ -5,7 +5,6 @@
  * (`domain/calc.js`). Rein: Übersetzer und Sprache kommen herein.
  */
 import { formatNumber } from '../../../core/number-format.js';
-import { N_CAP } from '../domain/calc.js';
 
 /** @typedef {import('../domain/calc.js').Analysis} Analysis */
 /** @typedef {(key: string, params?: Record<string, unknown>) => string} T */
@@ -23,21 +22,21 @@ const powerPct = (power, lang) => formatNumber(power * 100, lang, { decimals: 0 
 const perGroup = (a, t) => (a.isTwo ? ` (${t('perGroup')})` : '');
 
 /**
- * Das erforderliche n als Text; über dem Deckel „> 5.000“, ohne mögliches n ein Strich.
+ * Das erforderliche n als Text; über dem Deckel z. B. „> 5.000“, ohne mögliches n ein Strich.
  * @param {Analysis} a @param {string} lang @returns {string}
  */
 export function nText(a, lang) {
   if (a.nRequired === null) return '—';
-  return a.capExceeded ? `> ${formatNumber(N_CAP, lang)}` : formatNumber(a.nRequired, lang);
+  return a.capExceeded ? `> ${formatNumber(a.cap, lang)}` : formatNumber(a.nRequired, lang);
 }
 
 /**
- * Der Gesamtumfang als Text; über dem Deckel „> 10.000“.
+ * Der Gesamtumfang als Text; über dem Deckel z. B. „> 10.000“.
  * @param {Analysis} a @param {string} lang @returns {string}
  */
 export function totalText(a, lang) {
   if (a.totalN === null) return '—';
-  return a.capExceeded ? `> ${formatNumber(2 * N_CAP, lang)}` : formatNumber(a.totalN, lang);
+  return a.capExceeded ? `> ${formatNumber(2 * a.cap, lang)}` : formatNumber(a.totalN, lang);
 }
 
 /**
@@ -53,8 +52,9 @@ export function summaryStrong(a, t, lang) {
  * @param {Analysis} a @param {T} t @param {string} lang @returns {string}
  */
 export function summaryText(a, t, lang) {
+  if (a.blocked === 'equal') return t('noDifference');
   if (a.nRequired === null) return t('againstDirection');
-  if (a.capExceeded) return t('nOverflow');
+  if (a.capExceeded) return t('nOverflow', { cap: formatNumber(a.cap, lang) });
   return t('resultSummary', {
     n: formatNumber(a.nRequired, lang),
     power: powerPct(a.power, lang),
@@ -63,9 +63,20 @@ export function summaryText(a, t, lang) {
 }
 
 /**
+ * Die Effektgröße mit drei Nachkommastellen; eine kleine Differenz (unter 0,1)
+ * mit drei geltenden Stellen, sonst stünde dort 0,000.
+ * @param {Analysis} a @param {string} lang @returns {string}
+ */
+function effectText(a, lang) {
+  const size = Math.abs(a.effectValue);
+  if (a.effectKey !== 'difference' || size >= 0.1 || size === 0) return formatNumber(a.effectValue, lang, { decimals: 3 });
+  return formatNumber(a.effectValue, lang, { decimals: Math.min(12, 2 - Math.floor(Math.log10(size))) });
+}
+
+/**
  * Die Werte und Beschriftungen der Kennzahlzellen.
  * @param {Analysis} a @param {T} t @param {string} lang
- * @returns {{ n: string, nLabel: string, power: string, alpha: string, effect: string, effectLabel: string, total: string }}
+ * @returns {{ n: string, nLabel: string, power: string, alpha: string, effect: string, effectLabel: string, total: string, exact: string }}
  */
 export function kpiOf(a, t, lang) {
   return {
@@ -73,9 +84,10 @@ export function kpiOf(a, t, lang) {
     nLabel: `${t('requiredN')}${perGroup(a, t)}`,
     power: `${powerPct(a.power, lang)}%`,
     alpha: formatNumber(a.alpha, lang),
-    effect: formatNumber(a.effectValue, lang, { decimals: 3 }),
+    effect: effectText(a, lang),
     effectLabel: t(a.effectKey),
     total: totalText(a, lang),
+    exact: a.exactPower === null ? '' : `${formatNumber(a.exactPower * 100, lang, { decimals: 1 })}%`,
   };
 }
 

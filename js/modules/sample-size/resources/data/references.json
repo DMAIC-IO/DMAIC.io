@@ -4,8 +4,8 @@
     {
       "book": "melzer-2019",
       "note": {
-        "de": "Abgleich der Power-Berechnung: Stichprobenumfänge für t-Tests beruhen auf der exakten Power der nichtzentralen t-Verteilung.",
-        "en": "Cross-check of the power calculation: sample sizes for t-tests rest on the exact power of the noncentral t distribution."
+        "de": "Abgleich der Power-Berechnung: Stichprobenumfänge für t-Tests beruhen auf der exakten Power der nichtzentralen t-Verteilung. Bei Anteilen ergibt das Buchbeispiel (3,2 % gegen 0,66 %, n = 500) hier eine Power von 83 % zweiseitig und 90 % einseitig.",
+        "en": "Cross-check of the power calculation: sample sizes for t-tests rest on the exact power of the noncentral t distribution. For proportions the book example (3.2% against 0.66%, n = 500) gives a power of 83% two-sided and 90% one-sided here."
       }
     }
   ]

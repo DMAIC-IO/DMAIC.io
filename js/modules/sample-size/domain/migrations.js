@@ -66,3 +66,24 @@ export function from0(json) {
   };
   return out;
 }
+
+/**
+ * '1.0→1.1': proportions and Poisson rates add four groups under `effect`.
+ * They start empty; without them the whole `effect` field would count as
+ * damaged and fall back to its default.
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export function from10(json) {
+  if (typeof json.effect !== 'object' || json.effect === null) return json;
+  return {
+    ...json,
+    effect: {
+      ...json.effect,
+      proportionOne: { p0: null, p1: null },
+      proportionTwo: { p1: null, p2: null },
+      rateOne: { rate0: null, rate1: null },
+      rateTwo: { rate1: null, rate2: null },
+    },
+  };
+}
