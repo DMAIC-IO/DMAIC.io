@@ -95,6 +95,7 @@ async function importAndRestore(file) {
  * releases that added them and the restored values.
  */
 const ADDED_WITHOUT_BUMP = {
+  'process-capability': [{ since: '2.13.0', fields: { locationChart: {}, dispersionChart: {} } }],
   'xy-plot': [{ since: '2.12.0', fields: { fitLine: false } }],
   'glm-regression': [{ since: '2.12.0', fields: { probabilityEdits: {} } }],
   'transformed-imr-chart': [{ since: '2.4.0', fields: { mrChart: {} } }],
@@ -214,7 +215,7 @@ const CONTENT_BUMPS = {
     expected: (/** @type {any} */ saved) => ({
       ...saved,
       params: { ...saved.params, evaluation: 'normal', boxcoxLambda: null },
-      probabilityPlot: {},
+      probabilityPlot: {}, locationChart: {}, dispersionChart: {},
     }),
   },
 };
