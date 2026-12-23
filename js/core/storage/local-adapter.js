@@ -159,7 +159,11 @@ export class LocalAdapter extends StorageAdapter {
 
   /** @private */
   _storeRegistry() {
-    const stored = writeItem(`${this._P}projects`, JSON.stringify(this._registry()));
+    const key = `${this._P}projects`;
+    const text = JSON.stringify(this._registry());
+    // Every save comes through here. Writing an unchanged list would only risk
+    // replacing one another tab has just written (see _wasDropped).
+    const stored = readItem(key) === text || writeItem(key, text);
     if (stored) this._registryChanges.clear();
     this._setFailure('registry', !stored);
   }
@@ -225,9 +229,26 @@ export class LocalAdapter extends StorageAdapter {
     if (!base) return false;
     let rev;
     try { rev = localStorage.getItem(this._revKey(id)); } catch { return false; }
-    if (rev === base.rev && this._registry().some((p) => p.id === id)) return false;
+    if (rev === base.rev) {
+      if (this._registry().some((p) => p.id === id)) return false;
+      if (this._wasDropped(id, base)) return false;
+    }
     this._conflicts.add(id);
     this._notifyStatus();
+    return true;
+  }
+
+  /**
+   * The project is missing in the registry. Browser tabs are separate
+   * processes: one that has not yet seen the newest list and stores its own
+   * drops the projects added since. Deleting removes the revision first, so a
+   * project that still has its revision was dropped, and is listed again.
+   * @returns {boolean} whether it was dropped (true) or deleted (false)
+   * @private
+   */
+  _wasDropped(id, base) {
+    if (base.rev === null || !base.entry) return false;
+    this.addProjectEntry(base.entry);
     return true;
   }
 
@@ -400,6 +421,7 @@ export class LocalAdapter extends StorageAdapter {
     const cycle = getCycle(cycleId).id;
     const now = new Date().toISOString();
     this.addProjectEntry({ id, name: name || 'Neues Projekt', cycle, created: now, modified: now, status: 'active' });
+    this._bumpRevision(id); // tells it from a deleted project before its first edit
     this.setActiveProjectId(id);
     return id;
   }
@@ -779,8 +801,11 @@ export class LocalAdapter extends StorageAdapter {
   async deleteProject(id) {
     this._deleted.add(id);
     this._forget(id);
-    // Registry first: another tab that sees the keys vanish must already find
-    // the project gone, and a crash in between leaves no entry without data.
+    // The revision first: it tells a deleted project from a dropped one (see
+    // _wasDropped). Then the registry: another tab that sees the other keys
+    // vanish must already find the project gone, and a crash in between leaves
+    // no entry without data.
+    try { localStorage.removeItem(this._revKey(id)); } catch { /* storage blocked: nothing to remove */ }
     this._changeRegistry(`delete:${id}`, (list) => list.filter((p) => p.id !== id));
     const prefix = this._pp(id);
     for (const k of storageKeys()) if (k.startsWith(prefix)) localStorage.removeItem(k);

@@ -566,6 +566,46 @@ suite('The same project in two tabs', () => {
     assertEqual(a.sm.getProjects().map((p) => p.name).join(), 'Start,Other 2');
   });
 
+  test('a project another tab dropped from an old copy of the list is listed again', async () => {
+    const before = localStorage.getItem(`${PREFIX}projects`);
+    const id = b.sm.createProject('Other');
+    await b.sm.switchProject(id);
+    b.sm.set('projectMeta.name', 'Other 2');
+    b.sm.save();
+    // Tabs run in separate processes: A has not seen B's list yet and stores its own.
+    localStorage.setItem(`${PREFIX}projects`, before);
+    b.adapter.onStorageEvent(`${PREFIX}projects`);
+    assertEqual(b.sm.getStorageStatus().conflict, null);
+    assertEqual(b.events.length, 0);
+    assertEqual(a.sm.getProjects().map((p) => p.name).join(), 'Start,Other 2');
+  });
+
+  test('a new project without edits is listed again too', async () => {
+    const before = localStorage.getItem(`${PREFIX}projects`);
+    await b.sm.switchProject(b.sm.createProject('Other'));
+    localStorage.setItem(`${PREFIX}projects`, before);
+    b.adapter.onStorageEvent(`${PREFIX}projects`);
+    assertEqual(b.sm.getStorageStatus().conflict, null);
+    assertEqual(a.sm.getProjects().map((p) => p.name).join(), 'Start,Other');
+  });
+
+  test('a new project without edits that another tab deletes counts as deleted', async () => {
+    const id = b.sm.createProject('Other');
+    await b.sm.switchProject(id);
+    await a.sm.deleteProject(id);
+    b.adapter.onStorageEvent(`${PREFIX}projects`);
+    assertEqual(b.sm.getStorageStatus().conflict, 'deleted');
+  });
+
+  test('a save that changes nothing in the project list does not write it', () => {
+    let writes = 0;
+    a.sm.save();
+    refuse((k) => { if (k === `${PREFIX}projects`) writes++; return false; });
+    a.sm.save();
+    accept();
+    assertEqual(writes, 0);
+  });
+
   test('changing the project in the outdated tab keeps its edits', async () => {
     const id = a.sm.getActiveProjectId();
     a.sm.setModuleState('i1', { text: 'from A' });
