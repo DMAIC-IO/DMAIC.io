@@ -55,6 +55,7 @@
   "badCountInteger": "Row {row}: the count is not a whole number. Invalid rows in total: {count}. Please correct the data.",
   "badSizeInteger": "Row {row}: the sample size is not a whole number. Invalid rows in total: {count}. Please correct the data.",
   "badMoreThanUnits": "Row {row}: more defective than inspected units. Invalid rows in total: {count}. If a unit can have several defects, choose “Defects per unit”.",
+  "chartControl": "Control chart",
   "chartControl_defectives": "p chart: is the process stable?",
   "chartControl_defects": "u chart: is the process stable?",
   "chartCumulative": "Running overall rate: do the data suffice?",

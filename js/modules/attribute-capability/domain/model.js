@@ -94,10 +94,10 @@ export const State = defineModel({
       defects: number({ min: 0, nullable: true }),
     }),
     confidence: number({ exclusiveMin: 0, exclusiveMax: 100, default: (c) => c.confidenceLevel }),
-    controlChart: controlChart.edits(),
-    cumulativeChart: scatterChart.edits(),
-    sizeChart: scatterChart.edits(),
-    histogramChart: histogramChart.edits(),
+    controlChart: controlChart.edits({ label: 'chartControl' }),
+    cumulativeChart: scatterChart.edits({ label: 'chartCumulative' }),
+    sizeChart: scatterChart.edits({ label: 'chartSize' }),
+    histogramChart: histogramChart.edits({ label: 'chartHistogram' }),
   },
   invariants: {
     defectivesWithinUnits: {

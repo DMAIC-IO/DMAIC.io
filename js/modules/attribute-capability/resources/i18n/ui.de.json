@@ -55,6 +55,7 @@
   "badCountInteger": "Zeile {row}: Die Anzahl ist keine ganze Zahl. Ungültige Zeilen insgesamt: {count}. Bitte die Daten korrigieren.",
   "badSizeInteger": "Zeile {row}: Die Stichprobengröße ist keine ganze Zahl. Ungültige Zeilen insgesamt: {count}. Bitte die Daten korrigieren.",
   "badMoreThanUnits": "Zeile {row}: mehr fehlerhafte als geprüfte Einheiten. Ungültige Zeilen insgesamt: {count}. Kann eine Einheit mehrere Fehler haben, wählen Sie „Fehler je Einheit“.",
+  "chartControl": "Regelkarte",
   "chartControl_defectives": "p-Karte: Ist der Prozess stabil?",
   "chartControl_defects": "u-Karte: Ist der Prozess stabil?",
   "chartCumulative": "Verlauf des Gesamtwerts: Reichen die Daten?",
