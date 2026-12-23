@@ -13,7 +13,7 @@ import { createTile } from '../../../core/template-tile.js';
 import { distribution } from '../../../ui/tile-kit.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
-import { rating, rpn, ap, rpnCategory } from '../domain/rating.js';
+import { rating, rpn, apRating, msrRating, isMsr, rpnCategory } from '../domain/rating.js';
 import { Settings } from './settings.js';
 
 const CATS = new Set(['critical', 'high', 'medium', 'low']);
@@ -100,18 +100,19 @@ export default createTile({
       },
       /** Die topN dringendsten bewerteten Risiken. */
       get topRisks() {
-        const r = rating(this.model.method);
+        const r = rating(this.model.method, this.model.fmeaType);
         return [...this.model.risks].sort(r.compare).filter((risk) => r.category(risk) !== 'none').slice(0, this.settings.topN);
       },
       /** Überschrift der Liste oder null. */
       get topLabel() { return this.topRisks.length ? g('fmeaTopRisks') : null; },
       /** Anzeigezeilen der dringendsten Risiken. */
       get top() {
-        const r = rating(this.model.method);
+        const r = rating(this.model.method, this.model.fmeaType);
+        const table = isMsr(this.model) ? msrRating : apRating;
         return this.topRisks.map((risk) => ({
           desc: risk.failureMode || risk.step || '—',
           flag: risk.specialChar || null,
-          badge: this.isAp ? `AP ${ap(risk)}` : `RPN ${rpn(risk)}`,
+          badge: this.isAp ? `AP ${table.ap(risk)}` : `RPN ${rpn(risk)}`,
           style: `color:${catTextColor(r.category(risk))}`,
         }));
       },

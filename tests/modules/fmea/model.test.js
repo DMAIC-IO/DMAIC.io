@@ -12,7 +12,7 @@ import { LEGACY_STATE } from './legacy.js';
 
 setModelName(State, 'fmea');
 
-const SCHEMA = { _schema: { name: 'fmea', version: '1.0' } };
+const SCHEMA = { _schema: { name: 'fmea', version: '1.1' } };
 const plain = (v) => JSON.parse(JSON.stringify(v));
 const legacy = () => State.fromJSON(LEGACY_STATE);
 /** @param {Function} fn @returns {any} der geworfene Fehler */
@@ -21,8 +21,9 @@ function thrown(fn) {
   throw new Error('nicht geworfen');
 }
 const RISK = (over = {}) => ({ id: 'r1', step: '', failureMode: '', effect: '', cause: '', prevention: '', control: '',
-  specialChar: '', justification: '', sev: null, occ: null, det: null, actions: [], ...over });
-const ACT = (over = {}) => ({ id: 'a1', text: '', resp: '', date: '', done: false, deltaS: 0, deltaO: 0, deltaD: 0, ...over });
+  monitoring: '', systemResponse: '', specialChar: '', justification: '',
+  sev: null, occ: null, det: null, freq: null, mon: null, actions: [], ...over });
+const ACT = (over = {}) => ({ id: 'a1', text: '', resp: '', date: '', done: false, deltaS: 0, deltaO: 0, deltaD: 0, deltaF: 0, deltaM: 0, ...over });
 
 suite('fmea Model — Vorgaben und Schema', () => {
   test('neue FMEA: ap, process, leer', () => {

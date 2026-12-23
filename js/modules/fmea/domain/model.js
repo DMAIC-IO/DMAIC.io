@@ -2,7 +2,7 @@
  * D.Mike — FMEA: Model.
  *
  * Risiken mit Fehlerkette, Bewertung S/O/D (ganze Zahl 1–10 oder `null` für
- * unbewertet), besonderem Merkmal, Begründung und Maßnahmen; jede Maßnahme mit
+ * unbewertet; bei FMEA-MSR S/F/M), besonderem Merkmal, Begründung und Maßnahmen; jede Maßnahme mit
  * Zieldatum, Status und den erwarteten Senkungen (0–9). Bewertet wird nach
  * Aufgabenpriorität (AIAG-VDA) oder Risikoprioritätszahl; die Art der FMEA wählt
  * die AP-Skalentexte. Eigene Skalentexte stehen unter den Schlüsseln aus
@@ -21,17 +21,22 @@ import {
 import { isIsoDate } from '../../../core/local-date.js';
 import { uid } from '../../../core/uid.js';
 import scatterChart from '../../../widgets/scatter-chart/schema.js';
-import { from0 } from './migrations.js';
+import { from0, from1_0 } from './migrations.js';
 import { SCALE_KEYS } from './scales.js';
 import {
-  rating, rpn, ap, projRpn, projAp, needsJustification, SPECIAL_CHARS,
+  rating, rpn, projRpn, apRating, msrRating, isMsr, SPECIAL_CHARS,
 } from './rating.js';
 
 /** Die Felder eines Risikos, die `setRiskValue` schreibt. */
 export const RISK_FIELDS = Object.freeze(['step', 'failureMode', 'effect', 'cause', 'prevention',
-  'control', 'specialChar', 'justification', 'sev', 'occ', 'det']);
+  'control', 'monitoring', 'systemResponse', 'specialChar', 'justification', 'sev', 'occ', 'det', 'freq', 'mon']);
 /** Die Felder einer Maßnahme, die `setActionValue` schreibt. */
-export const ACTION_FIELDS = Object.freeze(['text', 'resp', 'date', 'done', 'deltaS', 'deltaO', 'deltaD']);
+export const ACTION_FIELDS = Object.freeze(['text', 'resp', 'date', 'done', 'deltaS', 'deltaO', 'deltaD', 'deltaF', 'deltaM']);
+
+/** Risk fields that hold a rating 1–10 or `null`. */
+const RATING_FIELDS = ['sev', 'occ', 'det', 'freq', 'mon'];
+/** Action fields that hold a reduction 0–9. */
+const DELTA_FIELDS = ['deltaS', 'deltaO', 'deltaD', 'deltaF', 'deltaM'];
 
 const SOD_RANGE = { min: 1, max: 10, integer: true };
 const DELTA_RANGE = { min: 0, max: 9, integer: true };
@@ -129,13 +134,13 @@ function actionOf(risk, actionId) {
  */
 
 export const State = defineModel({
-  version: '1.0',
-  migrations: { '0→1.0': from0 },
+  version: '1.1',
+  migrations: { '0→1.0': from0, '1.0→1.1': from1_0 },
   fields: {
     /** die Bewertungsmethode: `ap` nach Aufgabenpriorität (AIAG-VDA), `rpn` nach Risikoprioritätszahl */
     method: oneOf(['ap', 'rpn'], { default: 'ap' }),
     /** die Art der FMEA; sie wählt die Skalentexte der Aufgabenpriorität */
-    fmeaType: oneOf(['process', 'design'], { default: 'process' }),
+    fmeaType: oneOf(['process', 'design', 'msr'], { default: 'process' }),
     /** die Risiken in Bearbeitungsreihenfolge */
     risks: list(object({
       id: text(),
@@ -145,11 +150,15 @@ export const State = defineModel({
       cause: text(),
       prevention: text(),
       control: text(),
+      monitoring: text(),
+      systemResponse: text(),
       specialChar: oneOf(['', 'CC', 'SC'], { default: '' }),
       justification: text(),
       sev: number({ integer: true, min: 1, max: 10, nullable: true }),
       occ: number({ integer: true, min: 1, max: 10, nullable: true }),
       det: number({ integer: true, min: 1, max: 10, nullable: true }),
+      freq: number({ integer: true, min: 1, max: 10, nullable: true }),
+      mon: number({ integer: true, min: 1, max: 10, nullable: true }),
       actions: list(object({
         id: text(),
         text: text(),
@@ -159,6 +168,8 @@ export const State = defineModel({
         deltaS: number({ integer: true, min: 0, max: 9, default: 0 }),
         deltaO: number({ integer: true, min: 0, max: 9, default: 0 }),
         deltaD: number({ integer: true, min: 0, max: 9, default: 0 }),
+        deltaF: number({ integer: true, min: 0, max: 9, default: 0 }),
+        deltaM: number({ integer: true, min: 0, max: 9, default: 0 }),
       })),
     }), { bulk: true }),
     /** die eigenen Skalentexte, je Schlüssel einer Skalenzelle ein Text */
@@ -208,7 +219,8 @@ export const State = defineModel({
         while (riskOf(this, id)) id = `f${uid()}`;
         this.risks.push({
           id, step: '', failureMode: '', effect: '', cause: '', prevention: '', control: '',
-          specialChar: '', justification: '', sev: null, occ: null, det: null, actions: [],
+          monitoring: '', systemResponse: '', specialChar: '', justification: '',
+          sev: null, occ: null, det: null, freq: null, mon: null, actions: [],
         });
         return id;
       },
@@ -223,13 +235,13 @@ export const State = defineModel({
     setRiskValue: command({
       params: {
         riskId: idOf('risks'),
-        field: oneOf(['step', 'failureMode', 'effect', 'cause', 'prevention', 'control', 'specialChar', 'justification', 'sev', 'occ', 'det']),
+        field: oneOf(['step', 'failureMode', 'effect', 'cause', 'prevention', 'control', 'monitoring', 'systemResponse', 'specialChar', 'justification', 'sev', 'occ', 'det', 'freq', 'mon']),
         value: unchecked({ type: 'string|number|null' }),
       },
       run({ riskId, field, value }) {
         let clean = value;
         if (field === 'specialChar') requireEnum('value', value, SPECIAL_CHARS);
-        else if (field === 'sev' || field === 'occ' || field === 'det') {
+        else if (RATING_FIELDS.includes(field)) {
           clean = value === '' || value === null ? null : requireNumber('value', value, SOD_RANGE);
         } else requireText('value', value);
         riskOf(this, riskId)[field] = clean;
@@ -242,7 +254,7 @@ export const State = defineModel({
         const risk = riskOf(this, riskId);
         let id = uid();
         while (risk.actions.some((/** @type {{ id: string }} */ a) => a.id === id)) id = uid();
-        risk.actions.push({ id, text: '', resp: '', date: '', done: false, deltaS: 0, deltaO: 0, deltaD: 0 });
+        risk.actions.push({ id, text: '', resp: '', date: '', done: false, deltaS: 0, deltaO: 0, deltaD: 0, deltaF: 0, deltaM: 0 });
         return id;
       },
     }),
@@ -258,7 +270,7 @@ export const State = defineModel({
       params: {
         riskId: idOf('risks'),
         actionId: text(),
-        field: oneOf(['text', 'resp', 'date', 'done', 'deltaS', 'deltaO', 'deltaD']),
+        field: oneOf(['text', 'resp', 'date', 'done', 'deltaS', 'deltaO', 'deltaD', 'deltaF', 'deltaM']),
         value: unchecked({ type: 'string|number|boolean' }),
       },
       run({ riskId, actionId, field, value }) {
@@ -268,7 +280,7 @@ export const State = defineModel({
         else if (field === 'date') {
           requireText('value', value);
           requireForm('value', value, value === '' || isIsoDate(value), 'YYYY-MM-DD or ""');
-        } else if (field === 'deltaS' || field === 'deltaO' || field === 'deltaD') {
+        } else if (DELTA_FIELDS.includes(field)) {
           clean = requireNumber('value', value, DELTA_RANGE);
         } else requireText('value', value);
         act[field] = clean;
@@ -279,7 +291,8 @@ export const State = defineModel({
       run({ key, text: value }) {
         requireForm('key', key, SCALE_KEYS.includes(key),
           'a scale cell key — sevNone, sevNoneDesc, sevLow … detVLowDesc, occUnlikelyRate … occVHighRate, '
-          + 'or ap.<process|design>.<sev|occ|det>.<1..10>.<meaning|criterion>');
+          + 'ap.<process|design>.<sev|occ|det>.<1..10>.<meaning|criterion> '
+          + 'or ap.msr.<sev|freq|mon>.<1..10>.<meaning|criterion>');
         this.scales = { ...this.scales, [key]: value };
       },
     }),
@@ -288,7 +301,7 @@ export const State = defineModel({
     }),
     sortByPriority: command({
       run() {
-        this.risks = [...this.risks].sort(rating(this.method).compare);
+        this.risks = [...this.risks].sort(rating(this.method, this.fmeaType).compare);
       },
     }),
     toggleRiskCollapsed: command({
@@ -309,7 +322,7 @@ export const State = defineModel({
      * @returns {FmeaStats}
      */
     stats() {
-      return rating(this.method).stats(this.risks);
+      return rating(this.method, this.fmeaType).stats(this.risks);
     },
     /**
      * Je Risiko in Listenreihenfolge RPN, Aufgabenpriorität, deren Zielwerte
@@ -319,13 +332,14 @@ export const State = defineModel({
      * @returns {RiskRating[]}
      */
     riskRatings() {
+      const table = isMsr(this) ? msrRating : apRating;
       return this.risks.map((r) => ({
         riskId: r.id,
         rpn: rpn(r),
-        ap: ap(r),
+        ap: table.ap(r),
         projRpn: projRpn(r),
-        projAp: projAp(r),
-        needsJustification: needsJustification(r),
+        projAp: table.projAp(r),
+        needsJustification: table.needsJustification(r),
       }));
     },
     /**
@@ -336,7 +350,7 @@ export const State = defineModel({
      * @returns {Burndown|null}
      */
     burndown() {
-      return rating(this.method).burndownSeries(this.risks);
+      return rating(this.method, this.fmeaType).burndownSeries(this.risks);
     },
   },
 });

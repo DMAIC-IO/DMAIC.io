@@ -29,8 +29,8 @@ function buildScaleKeys() {
 
 suite('fmea Skalen', () => {
   test('SCALE_KEYS gleicht buildScaleKeys der Altform, in derselben Reihenfolge', () => {
-    assertDeepEqual([...SCALE_KEYS], [...buildScaleKeys()]);
-    assertEqual(SCALE_KEYS.length, 150);
+    assertDeepEqual(SCALE_KEYS.slice(0, 150), [...buildScaleKeys()]);
+    assertEqual(SCALE_KEYS.length, 210, '150 and the 60 of FMEA-MSR');
   });
   test('RPN_ROWS: fünf Zeilen, Schlüssel samt zweiter Spalte aus SCALE_KEYS', () => {
     assertDeepEqual(RPN_ROWS.map((r) => r.label), ['1', '2–3', '4–6', '7–8', '9–10']);

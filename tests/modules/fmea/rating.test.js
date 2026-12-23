@@ -21,7 +21,7 @@ function act({ date = '', done = false, dS = 0, dO = 0, dD = 0, text = '' } = {}
 suite('fmea rating: Listen', () => {
   test('Methoden, Arten und besondere Merkmale wie die Altform', () => {
     assertEqual(METHODS.join(), 'ap,rpn');
-    assertEqual(FMEA_TYPES.join(), 'process,design');
+    assertEqual(FMEA_TYPES.join(), 'process,design,msr');
     assertEqual(SPECIAL_CHARS.join(), ',CC,SC');
   });
 });

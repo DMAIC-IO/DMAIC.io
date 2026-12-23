@@ -4,8 +4,8 @@
 /**
  * @typedef {object} StateFields
  * @property {'ap'|'rpn'} method
- * @property {'process'|'design'} fmeaType
- * @property {Array<{ id: string, step: string, failureMode: string, effect: string, cause: string, prevention: string, control: string, specialChar: ''|'CC'|'SC', justification: string, sev: number|null, occ: number|null, det: number|null, actions: { id: string, text: string, resp: string, date: string, done: boolean, deltaS: number, deltaO: number, deltaD: number }[] }>} risks
+ * @property {'process'|'design'|'msr'} fmeaType
+ * @property {Array<{ id: string, step: string, failureMode: string, effect: string, cause: string, prevention: string, control: string, monitoring: string, systemResponse: string, specialChar: ''|'CC'|'SC', justification: string, sev: number|null, occ: number|null, det: number|null, freq: number|null, mon: number|null, actions: { id: string, text: string, resp: string, date: string, done: boolean, deltaS: number, deltaO: number, deltaD: number, deltaF: number, deltaM: number }[] }>} risks
  * @property {Record<string, string>} scales
  * @property {{ title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], fills?: Array<{ series: string, to: 'value'|'series'|'top'|'bottom', value: number, toSeries?: string, xMin?: number|null, xMax?: number|null, zone: 'all'|'above'|'below'|'split', color: string, colorBelow?: string, label?: string, hidden?: boolean }>, series?: { key?: string, name: string, label?: string, connectLine?: { show: boolean, dash?: string, width?: number, color?: string, foreground?: boolean }, color?: string, visible?: boolean, symbol?: string, markerSize?: number, stroke?: string, strokeWidth?: number }[] }} burndownEdits
  */
@@ -27,7 +27,7 @@
 /**
  * @typedef {object} SetRiskValueCommand
  * @property {string} riskId
- * @property {'step'|'failureMode'|'effect'|'cause'|'prevention'|'control'|'specialChar'|'justification'|'sev'|'occ'|'det'} field
+ * @property {'step'|'failureMode'|'effect'|'cause'|'prevention'|'control'|'monitoring'|'systemResponse'|'specialChar'|'justification'|'sev'|'occ'|'det'|'freq'|'mon'} field
  * @property {string|number|null} value
  */
 
@@ -46,7 +46,7 @@
  * @typedef {object} SetActionValueCommand
  * @property {string} riskId
  * @property {string} actionId
- * @property {'text'|'resp'|'date'|'done'|'deltaS'|'deltaO'|'deltaD'} field
+ * @property {'text'|'resp'|'date'|'done'|'deltaS'|'deltaO'|'deltaD'|'deltaF'|'deltaM'} field
  * @property {string|number|boolean} value
  */
 

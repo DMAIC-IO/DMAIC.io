@@ -32,7 +32,7 @@ export const AP_CATEGORY = { H: 'high', M: 'medium', L: 'low' };
  * @param {*} v number or numeric string
  * @returns {number|null} integer 1–10, else null
  */
-function toRating(v) {
+export function toRating(v) {
   let n = NaN;
   if (typeof v === 'number') n = v;
   else if (typeof v === 'string' && /^\s*\d+\s*$/.test(v)) n = Number(v);
