@@ -16,6 +16,7 @@
   "csvDescription": "Beschreibung",
   "insertHere": "Hier einfügen — oder eine Karte hierher ziehen",
   "substepsLabel": "Detail-Schritte",
+  "exportEmpty": "Noch keine Schritte zum Exportieren.",
   "substepPlaceholder": "Unter-Schritt...",
   "addSubstep": "Unter-Schritt hinzufügen",
   "valueTypeLabel": "Wertschöpfung",

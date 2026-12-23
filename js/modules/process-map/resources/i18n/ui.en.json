@@ -16,6 +16,7 @@
   "csvDescription": "Description",
   "insertHere": "Insert here — or drop a card here to move it",
   "substepsLabel": "Detail Steps",
+  "exportEmpty": "No steps to export yet.",
   "substepPlaceholder": "Sub-step...",
   "addSubstep": "Add sub-step",
   "valueTypeLabel": "Value Type",

@@ -717,4 +717,25 @@ suite('process-map: Viewmodel im Browser', () => {
     assertTrue(svg.includes('fill="#e67e22"'), 'Loopfarbe fehlt');
     unmountAll();
   });
+
+  test('das Bild bleibt lesbares XML, auch mit Markup und Steuerzeichen im Titel', async () => {
+    const h = await mount('pm-1', { steps: [] });
+    const title = 'A & B "<script>alert(1)</script>"';
+    const id = h.vm().model.addStep({});
+    h.vm().model.steps.find((s) => s.id === id).title = `${title}\u0001`;
+    const svg = h.vm()._ui.exports.image.call(h.vm()._ui.component);
+    const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+    assertEqual(doc.querySelector('parsererror'), null);
+    assertEqual(doc.querySelector('script'), null);
+    const text = [...doc.querySelectorAll('text')].map((el) => el.textContent).join('').replace(/\s/g, '');
+    assertTrue(text.includes(title.replace(/\s/g, '')), text);
+    unmountAll();
+  });
+
+  test('ohne Schritte gibt es kein Bild, sondern einen Hinweis', async () => {
+    const h = await mount('pm-1', { steps: [] });
+    assertEqual(h.vm()._ui.exports.image.call(h.vm()._ui.component), null);
+    assertDeepEqual(h.notes, [['Noch keine Schritte zum Exportieren.', 'info']]);
+    unmountAll();
+  });
 });

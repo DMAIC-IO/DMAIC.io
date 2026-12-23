@@ -14,6 +14,10 @@ suite('Flowchart scene — wrapText', () => {
   test('a long word starts on its own line and the rest goes on behind it', () => {
     assertDeepEqual(wrap('ab cdefgh i', 5), ['ab', 'cdefg', 'h i']);
   });
+  test('prefers to break behind a hyphen or slash', () => {
+    assertDeepEqual(wrap('Body-Seite x', 6), ['Body-', 'Seite', 'x']);
+    assertDeepEqual(wrap('ab Rotor/Body', 9), ['ab Rotor/', 'Body']);
+  });
   test('keeps typed line breaks', () => assertDeepEqual(wrap('a\nb\r\nc', 9), ['a', 'b', 'c']));
   test('empty or blank text has no lines', () => {
     for (const s of ['', '  \n ', null, undefined]) assertDeepEqual(wrap(s, 9), []);

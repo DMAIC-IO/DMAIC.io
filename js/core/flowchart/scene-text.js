@@ -24,7 +24,8 @@ export function canvasMeasure() {
 
 /**
  * The lines of a text for a given width: typed line breaks stay, lines break
- * between words, a word wider than the line breaks inside the word.
+ * between words and behind a hyphen or slash, a part wider than the line
+ * breaks inside.
  * @param {unknown} text @param {number} maxW @param {number} size font size
  * @param {Measure} measure @param {number} [weight]
  * @returns {string[]} without any visible character `[]`
@@ -38,14 +39,16 @@ export function wrapText(text, maxW, size, measure, weight = 400) {
   for (const paragraph of source.split(/\r\n|\r|\n/)) {
     let line = '';
     for (const word of paragraph.split(/\s+/).filter(Boolean)) {
-      const joined = line ? `${line} ${word}` : word;
-      if (fits(joined)) { line = joined; continue; }
-      if (line) lines.push(line);
-      line = '';
-      for (const char of word) {
-        if (line && !fits(line + char)) { lines.push(line); line = ''; }
-        line += char;
-      }
+      word.split(/(?<=[-/–—])/).forEach((part, i) => {
+        const joined = line && i === 0 ? `${line} ${part}` : line + part;
+        if (fits(joined)) { line = joined; return; }
+        if (line) lines.push(line);
+        line = '';
+        for (const char of part) {
+          if (line && !fits(line + char)) { lines.push(line); line = ''; }
+          line += char;
+        }
+      });
     }
     lines.push(line);
   }

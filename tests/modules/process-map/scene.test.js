@@ -3,7 +3,8 @@
  * Punkt und Winkel sind Formen statt Glyphen.
  */
 import { suite, test, assert, assertEqual, assertDeepEqual } from '../../test-utils.js';
-import { buildPmapScene, renderSceneToSVG, SCENE_VARS } from '../../../js/modules/process-map/io/scene.js';
+import { renderSceneToSVG } from '../../../js/core/flowchart/scene.js';
+import { buildPmapScene, SCENE_VARS } from '../../../js/modules/process-map/io/scene.js';
 
 // Jede Farbe ist ihr eigener Schlüssel; so lassen sich z. B. Loop-Linien herausgreifen.
 const colors = /** @type {any} */ (Object.fromEntries(Object.keys(SCENE_VARS).map((k) => [k, `c-${k}`])));
@@ -95,9 +96,8 @@ suite('Process Map Bildexport — Szene', () => {
     assertEqual(byRole(s, 'dot').length, 4);
     byRole(s, 'dot').forEach((d) => assertEqual(d.r, d.w / 2));
     const chevrons = byRole(s, 'chevron');
-    assertEqual(chevrons.length, 2);
+    assertEqual(chevrons.length, 1);
     assertEqual(chevrons[0].fill, 'c-accent');
-    assertEqual(chevrons[1].fill, 'c-textTertiary');
     assert(textOf(s, 'inputs »') && textOf(s, '» outputs') && textOf(s, 'substepsLabel (1)'), 'Beschriftungen');
   });
 
@@ -110,6 +110,41 @@ suite('Process Map Bildexport — Szene', () => {
       assert(s.items.some((it) => it.kind === 'rect' && it.fill === `c-${color}Bg`), `Grund ${color}`);
     }
     assertEqual(s.items.filter((it) => /^inputType/.test(it.text ?? '')).length, 4);
+  });
+
+  test('lange Texte stehen vollständig im Bild, nichts endet in „…“', () => {
+    const long = (/** @type {string} */ word) => `${word} `.repeat(30).trim();
+    const steps = [step('a', long('Zieltitel')), step('b', long('Titel'), {
+      description: long('Beschreibung'),
+      inputs: [{ id: 'i', name: long('Eingang'), inputType: 'param' }],
+      outputs: [{ id: 'o', name: long('Ausgang') }],
+      loop: loop('a', long('Bedingung'), [long('Nacharbeit')]),
+    })];
+    const s = scene(steps);
+    const all = s.items.filter((it) => it.kind === 'text').map((it) => it.text).join(' ');
+    assert(!all.includes('…'), 'abgeschnitten');
+    for (const [word, n] of [['Titel', 30], ['Beschreibung', 30], ['Eingang', 30], ['Ausgang', 30], ['Bedingung', 30], ['Nacharbeit', 30], ['Zieltitel', 120]]) {
+      assertEqual(all.split(/\s+/).filter((w) => w === word).length, n);
+    }
+    s.items.filter((it) => it.kind === 'text').forEach((it) => {
+      assert(it.y > 0 && it.y < s.height && it.x >= 0 && it.x < s.width, `„${it.text}“ außerhalb des Bilds`);
+    });
+  });
+
+  test('ohne Titel und Detail-Schritte: nur die Nummer, kein Platzhalter und keine Leiste', () => {
+    const texts = scene([step('a', '')]).items.filter((it) => it.kind === 'text').map((it) => it.text);
+    assert(texts.includes('01'), 'Nummer');
+    assert(!texts.some((x) => /Placeholder|substepsLabel/.test(x)), texts.join());
+  });
+
+  test('Rework-Chips überdecken sich nicht, auch wenn einer umbricht', () => {
+    const steps = ['A', 'B', 'C'].map((t, i) => step(`s${i}`, t));
+    steps[2].loop = loop('s0', 'c', ['x '.repeat(200), 'Kurz', 'y '.repeat(200), 'Ende']);
+    const chips = byRole(scene(steps), 'chip');
+    assertEqual(chips.length, 4);
+    chips.forEach((a, i) => chips.slice(i + 1).forEach((b) => {
+      assert(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y, 'Chips überdecken sich');
+    }));
   });
 
   test('ohne Farbe gilt die Rückfallfarbe', () => {
