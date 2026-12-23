@@ -35,6 +35,11 @@
         },
         {
           "type": "definition",
+          "term": "Paired, ANOVA and factorial designs",
+          "content": "When two measurements belong together (before/after on the same part), only the spread of the differences counts; this often saves many measurements. For several groups the ANOVA plans with the largest difference between two group means. For a two-level design the question is not n but the number of replicates of the whole design."
+        },
+        {
+          "type": "definition",
           "term": "Confidence interval width",
           "content": "For estimates (not tests), the sample size is chosen so the interval becomes narrow enough to answer the question. Halving the width quadruples n."
         },
@@ -50,7 +55,7 @@
         {
           "type": "list",
           "items": [
-            "Clarify test type or estimation problem — 1-sample, 2-sample, proportion comparison, regression?",
+            "Clarify test type or estimation problem — 1-sample, 2-sample, paired, several groups, designed experiment, proportion comparison, regression?",
             "Choose significance level (usually α = 0.05).",
             "Set power (usually 0.80 or 0.90).",
             "Define the smallest practically relevant effect size — not the expected one, the smallest still interesting.",

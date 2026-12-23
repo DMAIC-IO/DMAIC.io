@@ -16,10 +16,24 @@ import { formatNumber } from '../../../core/number-format.js';
 const powerPct = (power, lang) => formatNumber(power * 100, lang, { decimals: 0 });
 
 /**
- * „ (je Gruppe)“ bei zwei Stichproben, sonst leer.
+ * Was n zählt, in Klammern: „ (je Gruppe)“, „ (Paare)“, sonst leer.
  * @param {Analysis} a @param {T} t @returns {string}
  */
-const perGroup = (a, t) => (a.isTwo ? ` (${t('perGroup')})` : '');
+const unitSuffix = (a, t) => {
+  if (a.unit === 'group') return ` (${t('perGroup')})`;
+  return a.unit === 'pair' ? ` (${t('pairs')})` : '';
+};
+
+/**
+ * Name des gesuchten Umfangs mit Einheit; bei faktoriellen Plänen die Wiederholungen.
+ * @param {Analysis} a @param {T} t @returns {string}
+ */
+const requiredLabel = (a, t) => (a.unit === 'replicate' ? t('requiredReplicates') : `${t('requiredN')}${unitSuffix(a, t)}`);
+
+/** Der Ergebnissatz je Einheit von n. */
+const SUMMARY_KEYS = Object.freeze({
+  sample: 'resultSummary', group: 'resultSummary', pair: 'resultSummaryPairs', replicate: 'resultSummaryReplicates',
+});
 
 /**
  * Das erforderliche n als Text; über dem Deckel z. B. „> 5.000“, ohne mögliches n ein Strich.
@@ -36,7 +50,7 @@ export function nText(a, lang) {
  */
 export function totalText(a, lang) {
   if (a.totalN === null) return '—';
-  return a.capExceeded ? `> ${formatNumber(2 * a.cap, lang)}` : formatNumber(a.totalN, lang);
+  return a.capExceeded ? `> ${formatNumber(a.perN * a.cap, lang)}` : formatNumber(a.totalN, lang);
 }
 
 /**
@@ -44,7 +58,7 @@ export function totalText(a, lang) {
  * @param {Analysis} a @param {T} t @param {string} lang @returns {string}
  */
 export function summaryStrong(a, t, lang) {
-  return `${t('requiredN')}${perGroup(a, t)}: ${nText(a, lang)}`;
+  return `${requiredLabel(a, t)}: ${nText(a, lang)}`;
 }
 
 /**
@@ -53,10 +67,12 @@ export function summaryStrong(a, t, lang) {
  */
 export function summaryText(a, t, lang) {
   if (a.blocked === 'equal') return t('noDifference');
+  if (a.blocked === 'design') return t('tooFewRuns');
   if (a.nRequired === null) return t('againstDirection');
   if (a.capExceeded) return t('nOverflow', { cap: formatNumber(a.cap, lang) });
-  return t('resultSummary', {
+  return t(SUMMARY_KEYS[a.unit], {
     n: formatNumber(a.nRequired, lang),
+    total: totalText(a, lang),
     power: powerPct(a.power, lang),
     alpha: formatNumber(a.alpha, lang),
   });
@@ -76,17 +92,18 @@ function effectText(a, lang) {
 /**
  * Die Werte und Beschriftungen der Kennzahlzellen.
  * @param {Analysis} a @param {T} t @param {string} lang
- * @returns {{ n: string, nLabel: string, power: string, alpha: string, effect: string, effectLabel: string, total: string, exact: string }}
+ * @returns {{ n: string, nLabel: string, power: string, alpha: string, effect: string, effectLabel: string, total: string, totalLabel: string, exact: string }}
  */
 export function kpiOf(a, t, lang) {
   return {
     n: nText(a, lang),
-    nLabel: `${t('requiredN')}${perGroup(a, t)}`,
+    nLabel: requiredLabel(a, t),
     power: `${powerPct(a.power, lang)}%`,
     alpha: formatNumber(a.alpha, lang),
     effect: effectText(a, lang),
     effectLabel: t(a.effectKey),
     total: totalText(a, lang),
+    totalLabel: t(a.unit === 'replicate' ? 'totalRuns' : 'totalN'),
     exact: a.exactPower === null ? '' : `${formatNumber(a.exactPower * 100, lang, { decimals: 1 })}%`,
   };
 }
@@ -103,7 +120,7 @@ export function powerChartOf(a, t, lang) {
   const solution = a.nRequired !== null && !a.capExceeded;
   return {
     title: t('sectionCurve'),
-    xLabel: `n${perGroup(a, t)}`,
+    xLabel: a.unit === 'replicate' ? t('replicates') : `n${unitSuffix(a, t)}`,
     yLabel: `${t('power')} (%)`,
     showLegend: false,
     xMin: 0,

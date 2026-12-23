@@ -174,6 +174,69 @@
         "poisson-rate",
         "two-sample"
       ]
+    },
+    {
+      "id": "sample-size-gepaart",
+      "type": "project",
+      "title": {
+        "de": "Vorher/nachher an denselben Teilen (gepaart)",
+        "en": "Before/after on the same parts (paired)"
+      },
+      "description": {
+        "de": "Dieselben Teile werden vor und nach einer Nacharbeit gemessen. Eine Verbesserung um Δ = 0,5 µm soll erkannt werden, die Differenzen streuen mit σ = 0,8 µm. Einseitiger gepaarter t-Test, α = 0,05, Power = 80 %. Liefert die nötige Zahl der Teile.",
+        "en": "The same parts are measured before and after rework. An improvement of Δ = 0.5 µm should be detected; the differences scatter with σ = 0.8 µm. One-sided paired t-test, α = 0.05, power = 80 %. Returns the number of parts needed."
+      },
+      "source": "Qprovement Lehrkonfiguration",
+      "license": "public-domain",
+      "file": "projects/sample-size-gepaart.json",
+      "format": "json",
+      "tags": [
+        "sample-size",
+        "mean",
+        "paired"
+      ]
+    },
+    {
+      "id": "sample-size-anova",
+      "type": "project",
+      "title": {
+        "de": "Vier Abfüllanlagen vergleichen (ANOVA)",
+        "en": "Compare four filling lines (ANOVA)"
+      },
+      "description": {
+        "de": "Vier Abfüllanlagen sollen verglichen werden. Liegen zwei Mittelwerte um 4 g auseinander, soll die ANOVA das erkennen; innerhalb einer Anlage streut die Füllmenge mit σ = 3 g. α = 0,05, Power = 80 %. Liefert das n je Anlage.",
+        "en": "Four filling lines are to be compared. If two means differ by 4 g, the ANOVA should detect it; within a line the fill weight scatters with σ = 3 g. α = 0.05, power = 80 %. Returns n per line."
+      },
+      "source": "Qprovement Lehrkonfiguration",
+      "license": "public-domain",
+      "file": "projects/sample-size-anova.json",
+      "format": "json",
+      "tags": [
+        "sample-size",
+        "mean",
+        "anova"
+      ]
+    },
+    {
+      "id": "sample-size-faktorplan",
+      "type": "project",
+      "title": {
+        "de": "Wiederholungen für einen 2³-Versuchsplan",
+        "en": "Replicates for a 2³ design"
+      },
+      "description": {
+        "de": "Drei Faktoren im vollen zweistufigen Plan (8 Versuche). Ein Effekt von 2 MPa auf die Festigkeit soll erkannt werden, σ = 1,5 MPa. α = 0,05, Power = 80 %, Modell mit allen Wechselwirkungen. Liefert die nötigen Wiederholungen.",
+        "en": "Three factors in a full two-level design (8 runs). An effect of 2 MPa on strength should be detected, σ = 1.5 MPa. α = 0.05, power = 80 %, model with all interactions. Returns the replicates needed."
+      },
+      "source": "Qprovement Lehrkonfiguration",
+      "license": "public-domain",
+      "file": "projects/sample-size-faktorplan.json",
+      "format": "json",
+      "tags": [
+        "sample-size",
+        "doe",
+        "factorial"
+      ]
     }
   ]
 }

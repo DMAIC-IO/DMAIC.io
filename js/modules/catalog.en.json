@@ -297,8 +297,8 @@
   },
   "sample-size": {
     "name": "Sample Size",
-    "description": "Calculate the required sample size for tests on variances, means, proportions and rates",
-    "whenToUse": "When you need to know how many observations a test requires: computes the required sample size for variance tests (chi-square, F), mean tests (one- and two-sample t), proportions (defect rate, yield) and Poisson rates (defects per unit) from the effect to detect, the significance level and the target power."
+    "description": "Calculate the required sample size for tests on variances, means, proportions and rates, for paired comparisons, ANOVA and two-level factorial designs",
+    "whenToUse": "When you need to know how many observations a test requires: computes the required sample size for variance tests (chi-square, F), mean tests (one- and two-sample t, paired, one-way ANOVA), two-level factorial designs, proportions (defect rate, yield) and Poisson rates (defects per unit) from the effect to detect, the significance level and the target power."
   },
   "short-run-chart": {
     "name": "Control Chart (Short-Run Z-MR)",

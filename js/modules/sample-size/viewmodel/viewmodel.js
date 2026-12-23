@@ -10,9 +10,14 @@ import { createModule } from '../../../core/template-module.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { analyze } from '../domain/calc.js';
+import { factorialDesign } from '../../../engines/design-power-engine.js';
+import { formatNumber } from '../../../core/number-format.js';
 import { kpiOf, powerChartOf, summaryStrong, summaryText } from './present.js';
 
 /** @typedef {import('../domain/calc.js').Analysis} Analysis */
+
+/** Größter Teilplan 1/2^p im Schema. */
+const FRACTION_MAX = 11;
 
 /** Die Testrichtungen mit ihrem Zeichen. */
 const DIRECTIONS = Object.freeze([
@@ -45,8 +50,8 @@ export default createModule({
       get analysis() { return analyze(this.model); },
       /** Es gibt ein Ergebnis. */
       get hasResult() { return this.analysis !== null; },
-      /** Zwei Stichproben (Kachel Gesamt-n). */
-      get isTwo() { return this.model.testType === 'two'; },
+      /** Der Gesamtumfang ist mehr als n: mehrere Gruppen oder ein faktorieller Plan (Kachel Gesamt-n). */
+      get hasTotal() { return (this.analysis?.perN ?? 1) > 1; },
       /** Die Kachel „Exakte Power“ gilt: eine Stichprobe, Anteil oder Rate, n gefunden. */
       get hasExactPower() { return typeof this.analysis?.exactPower === 'number'; },
       /** Zu wenige erwartete Ereignisse je Gruppe (Hinweis). */
@@ -67,7 +72,7 @@ export default createModule({
        */
       typeActiveClass(type) { return this.model.testType === type ? 'btn--active' : ''; },
 
-      /** „σ² Varianzen“; symbol and name on two lines, so all four buttons look alike. */
+      /** „σ² Varianzen“; symbol and name on two lines, so all buttons look alike. */
       get catVarianceLabel() { return `σ²\n${this.t('catVariance')}`; },
       /** „μ Mittelwerte“. */
       get catMeanLabel() { return `μ\n${this.t('catMean')}`; },
@@ -75,6 +80,46 @@ export default createModule({
       get catProportionLabel() { return `p\n${this.t('catProportion')}`; },
       /** „λ Raten“. */
       get catRateLabel() { return `λ\n${this.t('catRate')}`; },
+      /** „d Gepaart“. */
+      get catPairedLabel() { return `d\n${this.t('catPaired')}`; },
+      /** „F ANOVA“. */
+      get catAnovaLabel() { return `F\n${this.t('catAnova')}`; },
+      /** „2ᵏ Faktorplan“. */
+      get catFactorialLabel() { return `2ᵏ\n${this.t('catFactorial')}`; },
+      /** „Mittlere Differenz (Δ)“. */
+      get pairedDifferenceLabel() { return `${this.t('pairedDifference')} (Δ)`; },
+      /** „Std. der Differenzen (σ)“. */
+      get pairedStdLabel() { return `${this.t('pairedStd')} (σ)`; },
+      /** „Zahl der Gruppen (k)“. */
+      get groupsLabel() { return `${this.t('groups')} (k)`; },
+      /** „Größte Differenz (Δ)“. */
+      get maxDifferenceLabel() { return `${this.t('maxDifference')} (Δ)`; },
+      /** „Faktoren (k)“. */
+      get factorsLabel() { return `${this.t('factors')} (k)`; },
+      /** „Effekt (Δ)“. */
+      get factorEffectLabel() { return `${this.t('factorEffect')} (Δ)`; },
+      /**
+       * Die Teilpläne, die für die Faktoren genug Versuche haben; ein gespeicherter,
+       * der nicht mehr passt, bleibt sichtbar.
+       */
+      get fractionOptions() {
+        const { factors, fraction } = this.model.effect.factorial;
+        const out = [];
+        for (let p = 0; p <= FRACTION_MAX; p++) {
+          const usable = p === 0 || (factors !== null && factorialDesign({ factors, fraction: p, terms: 'main' }) !== null);
+          if (!usable && p !== fraction) continue;
+          const name = p === 0 ? this.t('fullDesign') : `1/${2 ** p}`;
+          const runs = factors === null || factors < p ? '' : ` (${this.t('runs', { n: formatNumber(2 ** (factors - p), ctx.i18n.getLanguage()) })})`;
+          out.push({ value: String(p), label: `${name}${runs}`, selected: p === fraction });
+        }
+        return out;
+      },
+      /** Die Modellumfänge für die Auswahl. */
+      get termsOptions() {
+        return ['full', 'main'].map((value) => ({
+          value, label: this.t(value === 'full' ? 'termsFull' : 'termsMain'), selected: value === this.model.effect.factorial.terms,
+        }));
+      },
       /** „Soll-Standardabw. (σ₀)“. */
       get hypothesizedStdLabel() { return `${this.t('hypothesizedStd')} (σ₀)`; },
       /** „Erw. Standardabw. (σ₁)“. */

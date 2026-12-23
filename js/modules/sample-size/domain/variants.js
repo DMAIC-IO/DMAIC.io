@@ -12,6 +12,7 @@ import {
   powerOneProportion, powerTwoProportions, powerOneRate, powerTwoRates,
   exactPowerOneProportion, exactPowerOneRate,
 } from '../../../engines/attribute-power-engine.js';
+import { powerOneWayAnova, powerFactorial, factorialDesign } from '../../../engines/design-power-engine.js';
 
 /** Obergrenze der Suche nach n bei Varianzen und Mittelwerten. */
 export const N_CAP = 5000;
@@ -23,29 +24,39 @@ export const N_CAP_COUNTS = 1_000_000;
 const difference = (a, b) => Number((a - b).toPrecision(12));
 
 /**
- * @typedef {'varianceOne'|'varianceTwo'|'mean'|'proportionOne'|'proportionTwo'|'rateOne'|'rateTwo'} VariantId
- * @typedef {'variance'|'mean'|'proportion'|'rate'} Category
- * @typedef {'chi-square-variance'|'f-test'|'one-sample-t-test'|'two-sample-t-test'|'one-proportion'|'two-proportion'|'poisson-rate-one'|'poisson-rate-two'} AlgoId
+ * @typedef {'varianceOne'|'varianceTwo'|'mean'|'proportionOne'|'proportionTwo'|'rateOne'|'rateTwo'|'paired'|'anova'|'factorial'} VariantId
+ * @typedef {'variance'|'mean'|'proportion'|'rate'|'paired'|'anova'|'factorial'} Category
+ * @typedef {'chi-square-variance'|'f-test'|'one-sample-t-test'|'two-sample-t-test'|'one-proportion'|'two-proportion'|'poisson-rate-one'|'poisson-rate-two'|'paired-t-test'|'one-way-anova'|'doe-planner'} AlgoId
  * @typedef {'two-sided'|'greater'|'less'} Direction
  * @typedef {(n: number) => number} PowerFn
+ * @typedef {'sample'|'group'|'pair'|'replicate'} Unit what n counts
+ * @typedef {Record<string, any>} Params the effect inputs: numbers, `terms` a choice
  */
+
+/** @typedef {'varianceRatio'|'cohensD'|'difference'|'cohensDz'|'cohensF'|'effectRatio'} EffectKey */
 
 /**
  * @typedef {object} Variant
  * @property {readonly string[]} params Schlüssel der Effektangaben unter `effect.<id>`
- * @property {'varianceRatio'|'cohensD'|'difference'} effectKey Name der Effektgröße (i18n-Schlüssel)
- * @property {(p: Record<string, number>) => number} effectValue Effektgröße aus den Angaben
- * @property {(p: Record<string, number>, two: boolean, alpha: number, dir: Direction) => PowerFn} powerFn
- * @property {(p: Record<string, number>) => number} [signedEffect] Effekt mit Vorzeichen, 0 für keinen; fehlt, wenn er der Richtung nie widerspricht
+ * @property {EffectKey} effectKey Name der Effektgröße (i18n-Schlüssel)
+ * @property {(p: Params) => number} effectValue Effektgröße aus den Angaben
+ * @property {(p: Params, two: boolean, alpha: number, dir: Direction) => PowerFn} powerFn
+ * @property {(p: Params) => number} [signedEffect] Effekt mit Vorzeichen, 0 für keinen; fehlt, wenn er der Richtung nie widerspricht
  * @property {CountVariant} [counts] nur bei Anteilen und Raten
+ * @property {number} [nMin] smallest n searched, with a search by bisection; without it the search of variances and means
+ * @property {Unit} [unit] what n counts; without it a sample or, with two samples, a group
+ * @property {(p: Params) => number} [perN] observations or runs per n; without it 1, with two samples 2
+ * @property {boolean} [singleType] the category has no choice of one or two samples
+ * @property {boolean} [undirected] the test has no direction (F-test)
+ * @property {(p: Params) => boolean} [impossible] the inputs describe no usable design
  */
 
 /**
  * Was nur Zählwerte haben: Suche bis `N_CAP_COUNTS` ab n = 1, exakte Power
  * (eine Stichprobe) oder erwartete Ereignisse (zwei Stichproben).
  * @typedef {object} CountVariant
- * @property {(n: number, p: Record<string, number>, alpha: number, dir: Direction) => number} [exactPower]
- * @property {(p: Record<string, number>) => number} [eventsPerUnit] kleinste erwartete Zahl von Ereignissen (bei Anteilen auch Nicht-Ereignissen) je Einheit
+ * @property {(n: number, p: Params, alpha: number, dir: Direction) => number} [exactPower]
+ * @property {(p: Params) => number} [eventsPerUnit] kleinste erwartete Zahl von Ereignissen (bei Anteilen auch Nicht-Ereignissen) je Einheit
  */
 
 /** @type {Readonly<Record<VariantId, Variant>>} */
@@ -120,6 +131,39 @@ export const VARIANTS = Object.freeze({
       eventsPerUnit: (p) => Math.min(p.rate1, p.rate2),
     }),
   }),
+  paired: Object.freeze({
+    params: Object.freeze(['delta', 'sigma']),
+    effectKey: 'cohensDz',
+    effectValue: (p) => p.delta / p.sigma,
+    nMin: 2,
+    unit: 'pair',
+    singleType: true,
+    // The one-sample t-test on the differences; as for means the direction decides the sign.
+    powerFn: (p, _two, alpha, dir) => (n) => powerOneSampleT(n, dir === 'less' ? -p.delta : p.delta, p.sigma, alpha, dir),
+  }),
+  anova: Object.freeze({
+    params: Object.freeze(['groups', 'delta', 'sigma']),
+    effectKey: 'cohensF',
+    effectValue: (p) => p.delta / p.sigma / Math.sqrt(2 * p.groups),
+    nMin: 2,
+    unit: 'group',
+    perN: (p) => p.groups,
+    singleType: true,
+    undirected: true,
+    powerFn: (p, _two, alpha) => (n) => powerOneWayAnova(n, p.groups, p.delta, p.sigma, alpha),
+  }),
+  factorial: Object.freeze({
+    params: Object.freeze(['factors', 'fraction', 'terms', 'delta', 'sigma']),
+    effectKey: 'effectRatio',
+    effectValue: (p) => p.delta / p.sigma,
+    nMin: 1,
+    unit: 'replicate',
+    perN: (p) => 2 ** (p.factors - p.fraction),
+    singleType: true,
+    undirected: true,
+    impossible: (p) => factorialDesign(/** @type {any} */ (p)) === null,
+    powerFn: (p, _two, alpha) => (n) => powerFactorial(n, /** @type {any} */ (p), p.delta, p.sigma, alpha),
+  }),
 });
 
 /** Die Ids der Varianten in Schema-Reihenfolge. */
@@ -134,6 +178,9 @@ const CHOICE = Object.freeze({
   mean: { one: ['mean', 'one-sample-t-test'], two: ['mean', 'two-sample-t-test'] },
   proportion: { one: ['proportionOne', 'one-proportion'], two: ['proportionTwo', 'two-proportion'] },
   rate: { one: ['rateOne', 'poisson-rate-one'], two: ['rateTwo', 'poisson-rate-two'] },
+  paired: { one: ['paired', 'paired-t-test'], two: ['paired', 'paired-t-test'] },
+  anova: { one: ['anova', 'one-way-anova'], two: ['anova', 'one-way-anova'] },
+  factorial: { one: ['factorial', 'doe-planner'], two: ['factorial', 'doe-planner'] },
 });
 
 /**

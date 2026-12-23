@@ -27658,7 +27658,7 @@ export const API_REGISTRY = {
     },
     "fields": {
       "category": {
-        "type": "'variance'|'mean'|'proportion'|'rate'",
+        "type": "'variance'|'mean'|'proportion'|'rate'|'paired'|'anova'|'factorial'",
         "help": "",
         "bulk": false
       },
@@ -27683,7 +27683,7 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "effect": {
-        "type": "{ varianceOne: { sigma0: number|null, sigmaAlt: number|null }, varianceTwo: { ratio: number|null }, mean: { delta: number|null, sigma: number|null }, proportionOne: { p0: number|null, p1: number|null }, proportionTwo: { p1: number|null, p2: number|null }, rateOne: { rate0: number|null, rate1: number|null }, rateTwo: { rate1: number|null, rate2: number|null } }",
+        "type": "{ varianceOne: { sigma0: number|null, sigmaAlt: number|null }, varianceTwo: { ratio: number|null }, mean: { delta: number|null, sigma: number|null }, proportionOne: { p0: number|null, p1: number|null }, proportionTwo: { p1: number|null, p2: number|null }, rateOne: { rate0: number|null, rate1: number|null }, rateTwo: { rate1: number|null, rate2: number|null }, paired: { delta: number|null, sigma: number|null }, anova: { groups: number|null, delta: number|null, sigma: number|null }, factorial: { factors: number|null, fraction: number, terms: 'full'|'main', delta: number|null, sigma: number|null } }",
         "help": "",
         "bulk": false
       },
@@ -27735,7 +27735,7 @@ export const API_REGISTRY = {
             "help": "Effektgröße"
           },
           "algoId": {
-            "type": "'chi-square-variance'|'f-test'|'one-sample-t-test'|'two-sample-t-test'|'one-proportion'|'two-proportion'|'poisson-rate-one'|'poisson-rate-two'",
+            "type": "'chi-square-variance'|'f-test'|'one-sample-t-test'|'two-sample-t-test'|'one-proportion'|'two-proportion'|'poisson-rate-one'|'poisson-rate-two'|'paired-t-test'|'one-way-anova'|'doe-planner'",
             "help": "Verfahren"
           },
           "exactPower": {

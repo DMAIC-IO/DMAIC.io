@@ -297,8 +297,8 @@
   },
   "sample-size": {
     "name": "Stichprobenumfang",
-    "description": "Berechnet den erforderlichen Stichprobenumfang für Tests auf Varianzen, Mittelwerte, Anteile und Raten",
-    "whenToUse": "Wenn offen ist, wie viele Beobachtungen ein Test braucht: berechnet den erforderlichen Stichprobenumfang für Varianztests (Chi-Quadrat, F), Mittelwerttests (Ein- und Zwei-Stichproben-t), Anteile (Fehleranteil, Ausbeute) und Poisson-Raten (Fehler je Einheit) aus dem nachzuweisenden Effekt, dem Signifikanzniveau und der Ziel-Power."
+    "description": "Berechnet den erforderlichen Stichprobenumfang für Tests auf Varianzen, Mittelwerte, Anteile und Raten, für gepaarte Vergleiche, ANOVA und zweistufige faktorielle Pläne",
+    "whenToUse": "Wenn offen ist, wie viele Beobachtungen ein Test braucht: berechnet den erforderlichen Stichprobenumfang für Varianztests (Chi-Quadrat, F), Mittelwerttests (Ein- und Zwei-Stichproben-t, gepaart, einfache ANOVA), zweistufige faktorielle Versuchspläne, Anteile (Fehleranteil, Ausbeute) und Poisson-Raten (Fehler je Einheit) aus dem nachzuweisenden Effekt, dem Signifikanzniveau und der Ziel-Power."
   },
   "short-run-chart": {
     "name": "Regelkarte (Kurzläufer Z-MR)",

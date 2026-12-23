@@ -3,7 +3,7 @@
   <div class="smpsize__input dmike-split__input">
 
     <div class="dmike-split__section-title" x-text="t('sectionCategory')"></div>
-    <div class="btn-group smpsize__toggle-row" role="radiogroup" data-help-key="modules.sample-size.fields.category.help" x-set="model.category">
+    <div class="btn-group smpsize__toggle-row smpsize__toggle-row--grid" role="radiogroup" data-help-key="modules.sample-size.fields.category.help" x-set="model.category">
       <button type="button" role="radio" class="btn--segment smpsize__toggle-btn" data-help-key=""
               value="variance" data-cat="variance"
               :class="catActiveClass('variance')"
@@ -20,19 +20,35 @@
               value="rate" data-cat="rate"
               :class="catActiveClass('rate')"
               x-text="catRateLabel"></button>
+      <button type="button" role="radio" class="btn--segment smpsize__toggle-btn" data-help-key=""
+              value="paired" data-cat="paired"
+              :class="catActiveClass('paired')"
+              x-text="catPairedLabel"></button>
+      <button type="button" role="radio" class="btn--segment smpsize__toggle-btn" data-help-key=""
+              value="anova" data-cat="anova"
+              :class="catActiveClass('anova')"
+              x-text="catAnovaLabel"></button>
+      <button type="button" role="radio" class="btn--segment smpsize__toggle-btn" data-help-key=""
+              value="factorial" data-cat="factorial"
+              :class="catActiveClass('factorial')"
+              x-text="catFactorialLabel"></button>
     </div>
 
-    <div class="dmike-split__section-title" x-text="t('sectionTestType')"></div>
-    <div class="btn-group smpsize__toggle-row" role="radiogroup" data-help-key="modules.sample-size.fields.testType.help" x-set="model.testType">
-      <button type="button" role="radio" class="btn--segment smpsize__toggle-btn" data-help-key=""
-              value="one" data-type="one"
-              :class="typeActiveClass('one')"
-              x-text="t('oneSample')"></button>
-      <button type="button" role="radio" class="btn--segment smpsize__toggle-btn" data-help-key=""
-              value="two" data-type="two"
-              :class="typeActiveClass('two')"
-              x-text="t('twoSample')"></button>
-    </div>
+    <template x-if="shows('testType')">
+      <div>
+        <div class="dmike-split__section-title" x-text="t('sectionTestType')"></div>
+        <div class="btn-group smpsize__toggle-row" role="radiogroup" data-help-key="modules.sample-size.fields.testType.help" x-set="model.testType">
+          <button type="button" role="radio" class="btn--segment smpsize__toggle-btn" data-help-key=""
+                  value="one" data-type="one"
+                  :class="typeActiveClass('one')"
+                  x-text="t('oneSample')"></button>
+          <button type="button" role="radio" class="btn--segment smpsize__toggle-btn" data-help-key=""
+                  value="two" data-type="two"
+                  :class="typeActiveClass('two')"
+                  x-text="t('twoSample')"></button>
+        </div>
+      </div>
+    </template>
 
     <div class="dmike-split__section-title" x-text="t('sectionEffect')"></div>
 
@@ -154,16 +170,106 @@
       </div>
     </template>
 
+    <!-- Gepaart: mittlere Differenz und Streuung der Differenzen -->
+    <template x-if="shows('effect.paired.delta')">
+      <div class="field-grid field-grid--2">
+        <div class="field-group">
+          <label data-help-key="modules.sample-size.fields.effect.paired.delta.help" x-text="pairedDifferenceLabel"></label>
+          <input class="field field--num" data-ref="delta" data-help-key=""
+                 :placeholder="t('deltaPlaceholder')"
+                 x-field="model.effect.paired.delta">
+        </div>
+        <div class="field-group">
+          <label data-help-key="modules.sample-size.fields.effect.paired.sigma.help" x-text="pairedStdLabel"></label>
+          <input class="field field--num" data-ref="sigma" data-help-key=""
+                 :placeholder="t('sigmaPlaceholder')"
+                 x-field="model.effect.paired.sigma">
+        </div>
+      </div>
+    </template>
+
+    <!-- ANOVA: Zahl der Gruppen, größte Differenz und σ -->
+    <template x-if="shows('effect.anova.groups')">
+      <div>
+        <div class="field-group">
+          <label data-help-key="modules.sample-size.fields.effect.anova.groups.help" x-text="groupsLabel"></label>
+          <input class="field field--num" data-ref="groups" data-help-key=""
+                 :placeholder="t('groupsPlaceholder')"
+                 x-field="model.effect.anova.groups">
+        </div>
+      <div class="field-grid field-grid--2">
+        <div class="field-group">
+          <label data-help-key="modules.sample-size.fields.effect.anova.delta.help" x-text="maxDifferenceLabel"></label>
+          <input class="field field--num" data-ref="delta" data-help-key=""
+                 :placeholder="t('deltaPlaceholder')"
+                 x-field="model.effect.anova.delta">
+        </div>
+        <div class="field-group">
+          <label data-help-key="modules.sample-size.fields.effect.anova.sigma.help" x-text="stdDevLabel"></label>
+          <input class="field field--num" data-ref="sigma" data-help-key=""
+                 :placeholder="t('sigmaPlaceholder')"
+                 x-field="model.effect.anova.sigma">
+        </div>
+      </div>
+      </div>
+    </template>
+
+    <!-- Zweistufiger faktorieller Plan: Faktoren, Teilplan, Modell, Effekt und σ -->
+    <template x-if="shows('effect.factorial.factors')">
+      <div>
+      <div class="field-grid field-grid--2">
+        <div class="field-group">
+          <label data-help-key="modules.sample-size.fields.effect.factorial.factors.help" x-text="factorsLabel"></label>
+          <input class="field field--num" data-ref="factors" data-help-key=""
+                 :placeholder="t('factorsPlaceholder')"
+                 x-field="model.effect.factorial.factors">
+        </div>
+        <div class="field-group">
+          <label data-help-key="modules.sample-size.fields.effect.factorial.fraction.help" x-text="t('fraction')"></label>
+          <select class="field" data-ref="fraction" data-help-key="" x-field="model.effect.factorial.fraction">
+            <template x-for="o in fractionOptions" :key="o.value">
+              <option :value="o.value" :selected="o.selected" x-text="o.label"></option>
+            </template>
+          </select>
+        </div>
+      </div>
+        <div class="field-group">
+          <label data-help-key="modules.sample-size.fields.effect.factorial.terms.help" x-text="t('terms')"></label>
+          <select class="field" data-ref="terms" data-help-key="" x-field="model.effect.factorial.terms">
+            <template x-for="o in termsOptions" :key="o.value">
+              <option :value="o.value" :selected="o.selected" x-text="o.label"></option>
+            </template>
+          </select>
+        </div>
+      <div class="field-grid field-grid--2">
+        <div class="field-group">
+          <label data-help-key="modules.sample-size.fields.effect.factorial.delta.help" x-text="factorEffectLabel"></label>
+          <input class="field field--num" data-ref="delta" data-help-key=""
+                 :placeholder="t('deltaPlaceholder')"
+                 x-field="model.effect.factorial.delta">
+        </div>
+        <div class="field-group">
+          <label data-help-key="modules.sample-size.fields.effect.factorial.sigma.help" x-text="stdDevLabel"></label>
+          <input class="field field--num" data-ref="sigma" data-help-key=""
+                 :placeholder="t('sigmaPlaceholder')"
+                 x-field="model.effect.factorial.sigma">
+        </div>
+      </div>
+      </div>
+    </template>
+
     <div class="dmike-split__section-title" x-text="t('sectionParams')"></div>
     <div class="field-row">
-      <div class="field-group field-group--major">
-        <label data-help-key="modules.sample-size.fields.direction.help" x-text="t('direction')"></label>
-        <select class="field" data-ref="direction" data-help-key="" x-field="model.direction">
-          <template x-for="o in directionOptions" :key="o.value">
-            <option :value="o.value" :selected="o.selected" x-text="o.label"></option>
-          </template>
-        </select>
-      </div>
+      <template x-if="shows('direction')">
+        <div class="field-group field-group--major">
+          <label data-help-key="modules.sample-size.fields.direction.help" x-text="t('direction')"></label>
+          <select class="field" data-ref="direction" data-help-key="" x-field="model.direction">
+            <template x-for="o in directionOptions" :key="o.value">
+              <option :value="o.value" :selected="o.selected" x-text="o.label"></option>
+            </template>
+          </select>
+        </div>
+      </template>
       <div class="field-group field-group--minor">
         <label data-help-key="modules.sample-size.fields.alpha.help">&#945;</label>
         <input class="field field--num" data-ref="alpha" data-help-key="" x-field="model.alpha">
@@ -212,10 +318,10 @@
                 <div class="dmike-kpi-label" data-help-key="modules.sample-size.types.Result.exactPower" x-text="t('exactPower')"></div>
               </div>
             </template>
-            <template x-if="isTwo">
+            <template x-if="hasTotal">
               <div class="dmike-kpi">
                 <div class="dmike-kpi-value" x-text="kpi.total"></div>
-                <div class="dmike-kpi-label" data-help-key="modules.sample-size.types.Result.totalN" x-text="t('totalN')"></div>
+                <div class="dmike-kpi-label" data-help-key="modules.sample-size.types.Result.totalN" x-text="kpi.totalLabel"></div>
               </div>
             </template>
           </div>

@@ -1,0 +1,336 @@
+{
+ "algorithm_id": "sample-size-designs",
+ "generated_with": {
+  "python": "3.14.4",
+  "scipy": "1.18.0"
+ },
+ "generator_script": "tools/fixture-generator/design_sample_size_reference.py",
+ "generator_version": "1.0.0",
+ "tolerances": {
+  "default": {
+   "relative": 1e-06,
+   "absolute": 1e-09
+  },
+  "overrides": {}
+ },
+ "test_cases": [
+  {
+   "id": "paired_0.5_0.8_two-sided_0.05_0.8",
+   "tier": "standard",
+   "inputs": {
+    "variant": "paired",
+    "effect": {
+     "delta": 0.5,
+     "sigma": 0.8
+    },
+    "alpha": 0.05,
+    "power": 0.8,
+    "direction": "two-sided"
+   },
+   "expected": {
+    "nRequired": 23,
+    "powerAtN": 0.8171073856858176
+   }
+  },
+  {
+   "id": "paired_0.5_0.8_greater_0.05_0.8",
+   "tier": "standard",
+   "inputs": {
+    "variant": "paired",
+    "effect": {
+     "delta": 0.5,
+     "sigma": 0.8
+    },
+    "alpha": 0.05,
+    "power": 0.8,
+    "direction": "greater"
+   },
+   "expected": {
+    "nRequired": 18,
+    "powerAtN": 0.8156695696391705
+   }
+  },
+  {
+   "id": "paired_0.5_0.8_less_0.05_0.8",
+   "tier": "standard",
+   "inputs": {
+    "variant": "paired",
+    "effect": {
+     "delta": 0.5,
+     "sigma": 0.8
+    },
+    "alpha": 0.05,
+    "power": 0.8,
+    "direction": "less"
+   },
+   "expected": {
+    "nRequired": 18,
+    "powerAtN": 0.8156695696391705
+   }
+  },
+  {
+   "id": "paired_3_1_two-sided_0.05_0.8",
+   "tier": "standard",
+   "inputs": {
+    "variant": "paired",
+    "effect": {
+     "delta": 3,
+     "sigma": 1
+    },
+    "alpha": 0.05,
+    "power": 0.8,
+    "direction": "two-sided"
+   },
+   "expected": {
+    "nRequired": 4,
+    "powerAtN": 0.9670006399114975
+   }
+  },
+  {
+   "id": "paired_0.1_1_two-sided_0.01_0.95",
+   "tier": "standard",
+   "inputs": {
+    "variant": "paired",
+    "effect": {
+     "delta": 0.1,
+     "sigma": 1
+    },
+    "alpha": 0.01,
+    "power": 0.95,
+    "direction": "two-sided"
+   },
+   "expected": {
+    "nRequired": 1785,
+    "powerAtN": 0.9500323107922465
+   }
+  },
+  {
+   "id": "paired_10_1_greater_0.05_0.8",
+   "tier": "standard",
+   "inputs": {
+    "variant": "paired",
+    "effect": {
+     "delta": 10,
+     "sigma": 1
+    },
+    "alpha": 0.05,
+    "power": 0.8,
+    "direction": "greater"
+   },
+   "expected": {
+    "nRequired": 2,
+    "powerAtN": 0.9730552597690774
+   }
+  },
+  {
+   "id": "anova_4_4_3_0.05_0.8",
+   "tier": "standard",
+   "inputs": {
+    "variant": "anova",
+    "effect": {
+     "groups": 4,
+     "delta": 4,
+     "sigma": 3
+    },
+    "alpha": 0.05,
+    "power": 0.8
+   },
+   "expected": {
+    "nRequired": 14,
+    "powerAtN": 0.8242790691638221
+   }
+  },
+  {
+   "id": "anova_3_1_1_0.05_0.9",
+   "tier": "standard",
+   "inputs": {
+    "variant": "anova",
+    "effect": {
+     "groups": 3,
+     "delta": 1,
+     "sigma": 1
+    },
+    "alpha": 0.05,
+    "power": 0.9
+   },
+   "expected": {
+    "nRequired": 27,
+    "powerAtN": 0.9077108360598449
+   }
+  },
+  {
+   "id": "anova_2_0.5_0.8_0.05_0.8",
+   "tier": "standard",
+   "inputs": {
+    "variant": "anova",
+    "effect": {
+     "groups": 2,
+     "delta": 0.5,
+     "sigma": 0.8
+    },
+    "alpha": 0.05,
+    "power": 0.8
+   },
+   "expected": {
+    "nRequired": 42,
+    "powerAtN": 0.8079737546922022
+   }
+  },
+  {
+   "id": "anova_10_0.2_1_0.01_0.9",
+   "tier": "standard",
+   "inputs": {
+    "variant": "anova",
+    "effect": {
+     "groups": 10,
+     "delta": 0.2,
+     "sigma": 1
+    },
+    "alpha": 0.01,
+    "power": 0.9
+   },
+   "expected": {
+    "nRequired": 1308,
+    "powerAtN": 0.9002464779934427
+   }
+  },
+  {
+   "id": "anova_5_20_1_0.05_0.8",
+   "tier": "standard",
+   "inputs": {
+    "variant": "anova",
+    "effect": {
+     "groups": 5,
+     "delta": 20,
+     "sigma": 1
+    },
+    "alpha": 0.05,
+    "power": 0.8
+   },
+   "expected": {
+    "nRequired": 2,
+    "powerAtN": 1.0
+   }
+  },
+  {
+   "id": "factorial_3_0_full_2_1.5_0.05_0.8",
+   "tier": "standard",
+   "inputs": {
+    "variant": "factorial",
+    "effect": {
+     "factors": 3,
+     "fraction": 0,
+     "terms": "full",
+     "delta": 2,
+     "sigma": 1.5
+    },
+    "alpha": 0.05,
+    "power": 0.8
+   },
+   "expected": {
+    "nRequired": 3,
+    "powerAtN": 0.8653685163208302
+   }
+  },
+  {
+   "id": "factorial_3_0_main_2_1.5_0.05_0.8",
+   "tier": "standard",
+   "inputs": {
+    "variant": "factorial",
+    "effect": {
+     "factors": 3,
+     "fraction": 0,
+     "terms": "main",
+     "delta": 2,
+     "sigma": 1.5
+    },
+    "alpha": 0.05,
+    "power": 0.8
+   },
+   "expected": {
+    "nRequired": 3,
+    "powerAtN": 0.8740413283527495
+   }
+  },
+  {
+   "id": "factorial_5_1_full_1_1_0.05_0.9",
+   "tier": "standard",
+   "inputs": {
+    "variant": "factorial",
+    "effect": {
+     "factors": 5,
+     "fraction": 1,
+     "terms": "full",
+     "delta": 1,
+     "sigma": 1
+    },
+    "alpha": 0.05,
+    "power": 0.9
+   },
+   "expected": {
+    "nRequired": 3,
+    "powerAtN": 0.9190089896197644
+   }
+  },
+  {
+   "id": "factorial_7_4_main_1_1_0.05_0.8",
+   "tier": "standard",
+   "inputs": {
+    "variant": "factorial",
+    "effect": {
+     "factors": 7,
+     "fraction": 4,
+     "terms": "main",
+     "delta": 1,
+     "sigma": 1
+    },
+    "alpha": 0.05,
+    "power": 0.8
+   },
+   "expected": {
+    "nRequired": 5,
+    "powerAtN": 0.8656596632727722
+   }
+  },
+  {
+   "id": "factorial_2_0_full_0.1_1_0.01_0.9",
+   "tier": "standard",
+   "inputs": {
+    "variant": "factorial",
+    "effect": {
+     "factors": 2,
+     "fraction": 0,
+     "terms": "full",
+     "delta": 0.1,
+     "sigma": 1
+    },
+    "alpha": 0.01,
+    "power": 0.9
+   },
+   "expected": {
+    "nRequired": 1489,
+    "powerAtN": 0.9000526290788491
+   }
+  },
+  {
+   "id": "factorial_4_0_main_5_1_0.05_0.8",
+   "tier": "standard",
+   "inputs": {
+    "variant": "factorial",
+    "effect": {
+     "factors": 4,
+     "fraction": 0,
+     "terms": "main",
+     "delta": 5,
+     "sigma": 1
+    },
+    "alpha": 0.05,
+    "power": 0.8
+   },
+   "expected": {
+    "nRequired": 1,
+    "powerAtN": 0.9999999999986717
+   }
+  }
+ ]
+}

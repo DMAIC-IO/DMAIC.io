@@ -27,13 +27,13 @@ const LANDMARKS = Object.freeze([4, 5, 10, 15, 20, 30, 50, 75, 100, 150, 200, 30
  * @property {'two-sided'|'greater'|'less'} direction
  * @property {number} alpha
  * @property {number} power
- * @property {Record<string, Record<string, number|null>>} effect
+ * @property {Record<string, Record<string, number|string|null>>} effect
  */
 
 /**
  * @typedef {object} Analysis
  * @property {number|null} nRequired Umfang je Gruppe (höchstens `cap`); null, wenn kein n reicht (`blocked`)
- * @property {'equal'|'direction'|null} blocked warum kein n reicht: gleiche Anteile oder Raten, Effekt gegen die Testrichtung
+ * @property {'equal'|'direction'|'design'|null} blocked warum kein n reicht: gleiche Anteile oder Raten, Effekt gegen die Testrichtung, zu wenige Versuche für die Faktoren
  * @property {number} cap Obergrenze der Suche
  * @property {boolean} capExceeded Ziel-Power auch bei `cap` nicht erreicht
  * @property {number|null} exactPower Power des exakten Tests bei `nRequired`; null, wo es keinen gibt oder kein n
@@ -41,10 +41,11 @@ const LANDMARKS = Object.freeze([4, 5, 10, 15, 20, 30, 50, 75, 100, 150, 200, 30
  * @property {number|null} totalN Gesamtumfang, null wie `nRequired`
  * @property {number} alpha
  * @property {number} power
- * @property {'varianceRatio'|'cohensD'|'difference'} effectKey
+ * @property {import('./variants.js').EffectKey} effectKey
  * @property {number} effectValue
  * @property {import('./variants.js').AlgoId} algoId
- * @property {boolean} isTwo
+ * @property {import('./variants.js').Unit} unit was n zählt
+ * @property {number} perN Beobachtungen oder Versuche je n
  * @property {Array<{ n: number, power: number }>} curve Power je n
  */
 
@@ -83,7 +84,7 @@ export function powerCurve(powerFn, nReq, min = N_MIN, cap = N_CAP) {
  * @property {number} power  Ziel-Teststärke
  * @property {string} effectLabel  Name der Effektgröße
  * @property {number} effectValue  Effektgröße
- * @property {'chi-square-variance'|'f-test'|'one-sample-t-test'|'two-sample-t-test'|'one-proportion'|'two-proportion'|'poisson-rate-one'|'poisson-rate-two'} algoId  Verfahren
+ * @property {'chi-square-variance'|'f-test'|'one-sample-t-test'|'two-sample-t-test'|'one-proportion'|'two-proportion'|'poisson-rate-one'|'poisson-rate-two'|'paired-t-test'|'one-way-anova'|'doe-planner'} algoId  Verfahren
  * @property {number|null} exactPower  Power des exakten Tests bei diesem Umfang
  * @property {boolean} fewEvents  Zu wenige erwartete Ereignisse je Gruppe
  */
@@ -101,14 +102,15 @@ export function analyze(m) {
   const id = variantOf(m.category, m.testType);
   const variant = VARIANTS[id];
   const src = m.effect?.[id] ?? {};
-  /** @type {Record<string, number>} */
+  /** @type {import('./variants.js').Params} */
   const p = {};
   for (const k of variant.params) {
     const v = src[k];
-    if (typeof v !== 'number' || !Number.isFinite(v) || v <= 0) return null;
+    // `terms` is a choice; `fraction` is 0 for the full design.
+    if (k !== 'terms' && (typeof v !== 'number' || !Number.isFinite(v) || (k === 'fraction' ? v < 0 : v <= 0))) return null;
     p[k] = v;
   }
-  const isTwo = m.testType === 'two';
+  const isTwo = m.testType === 'two' && !variant.singleType;
   const key = JSON.stringify([id, isTwo, m.direction, m.alpha, m.power, p]);
   if (memo && memo.key === key) return memo.value;
   const powerFn = variant.powerFn(p, isTwo, m.alpha, m.direction);
@@ -117,14 +119,17 @@ export function analyze(m) {
   const signed = variant.signedEffect?.(p);
   /** @type {Analysis['blocked']} */
   let blocked = null;
-  if (counts && signed === 0 && m.alpha < m.power) blocked = 'equal';
+  if (variant.impossible?.(p)) blocked = 'design';
+  else if (counts && signed === 0 && m.alpha < m.power) blocked = 'equal';
   else if (signed !== undefined && isAgainstDirection(signed, m.direction, m.alpha, m.power)) blocked = 'direction';
   // Without a possible n the curve still shows the power, up to N_CAP.
   let nFound = N_CAP;
-  if (!blocked) nFound = counts ? findRequiredNMonotone(m.power, powerFn, 1, cap) : findRequiredN(m.power, powerFn);
+  const nMin = variant.nMin ?? (counts ? 1 : undefined);
+  if (!blocked) nFound = nMin === undefined ? findRequiredN(m.power, powerFn) : findRequiredNMonotone(m.power, powerFn, nMin, cap);
   const nRequired = blocked ? null : nFound;
-  const capExceeded = counts && blocked ? false : !(powerFn(nFound) >= m.power);
+  const capExceeded = (counts || blocked === 'design') && blocked ? false : !(powerFn(nFound) >= m.power);
   const solved = nRequired !== null && !capExceeded;
+  const perN = variant.perN?.(p) ?? (isTwo ? 2 : 1);
   /** @type {Analysis} */
   const value = {
     nRequired,
@@ -133,14 +138,15 @@ export function analyze(m) {
     capExceeded,
     exactPower: solved && counts?.exactPower ? counts.exactPower(nRequired, p, m.alpha, m.direction) : null,
     fewEvents: solved && !!counts?.eventsPerUnit && nRequired * counts.eventsPerUnit(p) < FEW_EVENTS,
-    totalN: nRequired === null ? null : nRequired * (isTwo ? 2 : 1),
+    totalN: nRequired === null ? null : nRequired * perN,
     alpha: m.alpha,
     power: m.power,
     effectKey: variant.effectKey,
     effectValue: variant.effectValue(p),
     algoId: algoIdOf(m.category, m.testType),
-    isTwo,
-    curve: powerCurve(powerFn, nFound, counts ? 1 : N_MIN, blocked ? N_CAP : cap),
+    unit: variant.unit ?? (isTwo ? 'group' : 'sample'),
+    perN,
+    curve: powerCurve(powerFn, nFound, nMin ?? N_MIN, blocked ? N_CAP : cap),
   };
   memo = { key, value };
   return value;

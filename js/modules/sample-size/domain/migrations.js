@@ -87,3 +87,22 @@ export function from10(json) {
     },
   };
 }
+
+/**
+ * '1.1→1.2': paired t, ANOVA and factorial designs add three groups under
+ * `effect`, for the same reason as in `from10`.
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export function from11(json) {
+  if (typeof json.effect !== 'object' || json.effect === null) return json;
+  return {
+    ...json,
+    effect: {
+      ...json.effect,
+      paired: { delta: null, sigma: null },
+      anova: { groups: null, delta: null, sigma: null },
+      factorial: { factors: null, fraction: 0, terms: 'full', delta: null, sigma: null },
+    },
+  };
+}
