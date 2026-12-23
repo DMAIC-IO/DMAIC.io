@@ -1,0 +1,365 @@
+{
+  "id": "attribute-capability",
+  "name": {
+    "de": "Attributive Prozessfähigkeit",
+    "en": "Attribute Capability"
+  },
+  "category": "capability",
+  "subcategory": null,
+  "status": "validated",
+  "version": "1.0.0",
+  "description": {
+    "short": {
+      "de": "Berechnet aus gezählten fehlerhaften Einheiten oder Fehlern die Rate, PPM, Ausbeute und Prozess-Z mit Konfidenzintervall.",
+      "en": "Computes rate, PPM, yield and process Z with confidence intervals from counted defective units or defects."
+    },
+    "long": {
+      "de": "Für gezählte statt gemessene Merkmale. Bei fehlerhaften Einheiten gilt das Binomialmodell mit dem exakten Clopper-Pearson-Intervall, bei Fehlern je Einheit das Poisson-Modell mit dem exakten Garwood-Intervall. PPM, Ausbeute und Z sind Umrechnungen der Rate, ihre Grenzen sind die umgerechneten Grenzen der Rate. Bei Fehlern je Einheit ist die Ausbeute e^(−DPU), also der Anteil der Einheiten ganz ohne Fehler. Ohne einen einzigen Fehler hat Z keinen endlichen Wert, aber eine endliche Untergrenze.",
+      "en": "For counted rather than measured characteristics. Defective units follow the binomial model with the exact Clopper-Pearson interval, defects per unit the Poisson model with the exact Garwood interval. PPM, yield and Z are transformations of the rate; their bounds are the transformed bounds of the rate. For defects per unit the yield is e^(−DPU), the share of units without any defect. Without a single defect Z has no finite value, but a finite lower bound."
+    }
+  },
+  "documentation": {
+    "formulas": [
+      {
+        "label": "p̄ / DPU",
+        "latex": "\\hat{r} = \\frac{\\sum D_i}{\\sum n_i}",
+        "description": {
+          "de": "Rate über alle Stichproben",
+          "en": "Rate over all samples"
+        }
+      },
+      {
+        "label": "Clopper-Pearson",
+        "latex": "\\left[B_{\\alpha/2;\\,D,\\,N-D+1},\\; B_{1-\\alpha/2;\\,D+1,\\,N-D}\\right]",
+        "description": {
+          "de": "Exaktes Intervall des Fehleranteils",
+          "en": "Exact interval of the share defective"
+        }
+      },
+      {
+        "label": "Garwood",
+        "latex": "\\left[\\frac{\\chi^2_{\\alpha/2,\\,2D}}{2N},\\; \\frac{\\chi^2_{1-\\alpha/2,\\,2D+2}}{2N}\\right]",
+        "description": {
+          "de": "Exaktes Intervall der Fehler je Einheit",
+          "en": "Exact interval of the defects per unit"
+        }
+      },
+      {
+        "label": "Y (p̄)",
+        "latex": "Y = 1 - \\bar{p}",
+        "description": {
+          "de": "Ausbeute bei fehlerhaften Einheiten",
+          "en": "Yield for defective units"
+        }
+      },
+      {
+        "label": "Y (DPU)",
+        "latex": "Y = e^{-DPU}",
+        "description": {
+          "de": "Ausbeute bei Fehlern je Einheit: Anteil ganz ohne Fehler",
+          "en": "Yield for defects per unit: share without any defect"
+        }
+      },
+      {
+        "label": "Z",
+        "latex": "Z = \\Phi^{-1}(Y)",
+        "description": {
+          "de": "Prozess-Z, langfristig; die Six-Sigma-Konvention zählt 1,5 hinzu",
+          "en": "Process Z, long term; the Six Sigma convention adds 1.5"
+        }
+      }
+    ],
+    "assumptions": [
+      {
+        "de": "Der Prozess ist stabil: die Rate ist über alle Stichproben gleich",
+        "en": "The process is stable: the rate is the same in all samples"
+      },
+      {
+        "de": "Einheiten bzw. Fehler treten unabhängig voneinander auf",
+        "en": "Units or defects occur independently of each other"
+      }
+    ],
+    "limitations": [
+      {
+        "de": "Exakte Intervalle sind eher zu breit als zu schmal",
+        "en": "Exact intervals are rather too wide than too narrow"
+      },
+      {
+        "de": "Bei Fehlern je Einheit hängen Ausbeute, PPM und Z davon ab, was als eine Einheit zählt",
+        "en": "For defects per unit, yield, PPM and Z depend on what counts as one unit"
+      },
+      {
+        "de": "Der Zuschlag von 1,5 ist eine Konvention, kein Messergebnis",
+        "en": "The shift of 1.5 is a convention, not a measurement"
+      }
+    ],
+    "references": [
+      {
+        "source": "Clopper, C. J. & Pearson, E. S. (1934), The Use of Confidence or Fiducial Limits Illustrated in the Case of the Binomial, Biometrika, 26(4), 404–413"
+      },
+      {
+        "source": "Garwood, F. (1936), Fiducial Limits for the Poisson Distribution, Biometrika, 28(3/4), 437–442"
+      },
+      {
+        "source": "Minitab Methods and Formulas: Binomial Capability Analysis, Poisson Capability Analysis"
+      }
+    ],
+    "minitab_equivalent": "Stat > Quality Tools > Capability Analysis > Binomial / Poisson"
+  },
+  "source": {
+    "function_name": "attributeCapability",
+    "file_path": "js/engines/attribute-capability-engine.js",
+    "signature": {
+      "parameters": [
+        {
+          "name": "inputs",
+          "type": "object",
+          "required": true,
+          "description": {
+            "de": "{ kind, count, units, confidence } — kind: 'defectives' (fehlerhafte Einheiten) oder 'defects' (Fehler)",
+            "en": "{ kind, count, units, confidence } — kind: 'defectives' or 'defects'"
+          }
+        }
+      ],
+      "returns": {
+        "type": "object",
+        "properties": {
+          "rate": {
+            "type": "object",
+            "description": {
+              "de": "Rate: Fehleranteil bzw. Fehler je Einheit (value, lower, upper)",
+              "en": "Rate: share defective or defects per unit (value, lower, upper)"
+            }
+          },
+          "ppm": {
+            "type": "object",
+            "description": {
+              "de": "Fehlerhafte Einheiten je Million (value, lower, upper)",
+              "en": "Defective units per million (value, lower, upper)"
+            }
+          },
+          "yield": {
+            "type": "object",
+            "description": {
+              "de": "Ausbeute: Anteil fehlerfreier Einheiten (value, lower, upper)",
+              "en": "Yield: share of units without a defect (value, lower, upper)"
+            }
+          },
+          "z": {
+            "type": "object",
+            "description": {
+              "de": "Prozess-Z: Φ⁻¹ der Ausbeute, langfristig (value, lower, upper)",
+              "en": "Process Z: Φ⁻¹ of the yield, long term (value, lower, upper)"
+            }
+          },
+          "sigmaLevelShifted": {
+            "type": "object",
+            "description": {
+              "de": "Six-Sigma-Konvention: Z + 1,5 (value, lower, upper)",
+              "en": "Six Sigma convention: Z + 1.5 (value, lower, upper)"
+            }
+          }
+        }
+      }
+    },
+    "code_snippet": null
+  },
+  "try_it": {
+    "input_schema": {
+      "fields": [
+        {
+          "name": "kind",
+          "label": {
+            "de": "Art der Daten",
+            "en": "Kind of data"
+          },
+          "type": "select",
+          "options": [
+            {
+              "value": "defectives",
+              "label": {
+                "de": "Fehlerhafte Einheiten (binomial)",
+                "en": "Defective units (binomial)"
+              }
+            },
+            {
+              "value": "defects",
+              "label": {
+                "de": "Fehler je Einheit (Poisson)",
+                "en": "Defects per unit (Poisson)"
+              }
+            }
+          ],
+          "parse_as": "string",
+          "required": true
+        },
+        {
+          "name": "count",
+          "label": {
+            "de": "Anzahl fehlerhafter Einheiten bzw. Fehler",
+            "en": "Number of defectives or defects"
+          },
+          "type": "number",
+          "placeholder": {
+            "de": "z.B. 8",
+            "en": "e.g. 8"
+          },
+          "parse_as": "number",
+          "required": true
+        },
+        {
+          "name": "units",
+          "label": {
+            "de": "Geprüfte Einheiten",
+            "en": "Inspected units"
+          },
+          "type": "number",
+          "placeholder": {
+            "de": "z.B. 250",
+            "en": "e.g. 250"
+          },
+          "parse_as": "number",
+          "required": true
+        },
+        {
+          "name": "confidence",
+          "label": {
+            "de": "Konfidenzniveau",
+            "en": "Confidence level"
+          },
+          "type": "number",
+          "placeholder": {
+            "de": "Standard: 0.95",
+            "en": "Default: 0.95"
+          },
+          "parse_as": "number",
+          "required": false,
+          "default": 0.95
+        }
+      ]
+    },
+    "output_schema": {
+      "display_fields": [
+        "rate.value",
+        "rate.lower",
+        "rate.upper",
+        "ppm.value",
+        "ppm.lower",
+        "ppm.upper",
+        "yield.value",
+        "yield.lower",
+        "yield.upper",
+        "z.value",
+        "z.lower",
+        "z.upper",
+        "sigmaLevelShifted.value"
+      ],
+      "primary_field": "z.value",
+      "format": {
+        "rate.value": {
+          "decimals": 6,
+          "label": {
+            "de": "Rate",
+            "en": "Rate"
+          }
+        },
+        "rate.lower": {
+          "decimals": 6,
+          "label": {
+            "de": "Rate KI unten",
+            "en": "Rate CI lower"
+          }
+        },
+        "rate.upper": {
+          "decimals": 6,
+          "label": {
+            "de": "Rate KI oben",
+            "en": "Rate CI upper"
+          }
+        },
+        "ppm.value": {
+          "decimals": 2,
+          "label": {
+            "de": "PPM",
+            "en": "PPM"
+          }
+        },
+        "ppm.lower": {
+          "decimals": 2,
+          "label": {
+            "de": "PPM KI unten",
+            "en": "PPM CI lower"
+          }
+        },
+        "ppm.upper": {
+          "decimals": 2,
+          "label": {
+            "de": "PPM KI oben",
+            "en": "PPM CI upper"
+          }
+        },
+        "yield.value": {
+          "decimals": 6,
+          "label": {
+            "de": "Ausbeute",
+            "en": "Yield"
+          }
+        },
+        "yield.lower": {
+          "decimals": 6,
+          "label": {
+            "de": "Ausbeute KI unten",
+            "en": "Yield CI lower"
+          }
+        },
+        "yield.upper": {
+          "decimals": 6,
+          "label": {
+            "de": "Ausbeute KI oben",
+            "en": "Yield CI upper"
+          }
+        },
+        "z.value": {
+          "decimals": 6,
+          "label": {
+            "de": "Prozess-Z",
+            "en": "Process Z"
+          }
+        },
+        "z.lower": {
+          "decimals": 6,
+          "label": {
+            "de": "Prozess-Z KI unten",
+            "en": "Process Z CI lower"
+          }
+        },
+        "z.upper": {
+          "decimals": 6,
+          "label": {
+            "de": "Prozess-Z KI oben",
+            "en": "Process Z CI upper"
+          }
+        },
+        "sigmaLevelShifted.value": {
+          "decimals": 6,
+          "label": {
+            "de": "Z + 1,5",
+            "en": "Z + 1.5"
+          }
+        }
+      }
+    }
+  },
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-23",
+      "type": "initial",
+      "description": {
+        "de": "Erstimplementierung",
+        "en": "Initial implementation"
+      },
+      "breaking": false
+    }
+  ]
+}

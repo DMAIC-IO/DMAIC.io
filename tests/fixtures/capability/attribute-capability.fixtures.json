@@ -1,0 +1,449 @@
+{
+  "algorithm_id": "attribute-capability",
+  "generated_with": {
+    "python": "3.14.4",
+    "scipy": "1.18.0",
+    "numpy": "2.5.1"
+  },
+  "generated_at": "2026-12-23T05:30:38.768900+00:00",
+  "generator_script": "tools/fixture-generator/generate_fixtures.py",
+  "generator_version": "1.0.0",
+  "tolerances": {
+    "default": {
+      "relative": 1e-08,
+      "absolute": 1e-12
+    },
+    "overrides": {}
+  },
+  "test_cases": [
+    {
+      "id": "ac_standard_defectives",
+      "tier": "standard",
+      "description": "8 defectives in 250 units",
+      "reference": "SciPy 1.18 (beta, chi2, norm)",
+      "inputs": {
+        "kind": "defectives",
+        "count": 8,
+        "units": 250,
+        "confidence": 0.95
+      },
+      "expected": {
+        "rate": {
+          "value": 0.032,
+          "lower": 0.013914611548743825,
+          "upper": 0.062076697374870406
+        },
+        "ppm": {
+          "value": 32000.0,
+          "lower": 13914.611548743826,
+          "upper": 62076.697374870404
+        },
+        "yield": {
+          "value": 0.968,
+          "lower": 0.9379233026251296,
+          "upper": 0.9860853884512562
+        },
+        "z": {
+          "value": 1.8521798587690466,
+          "lower": 1.537571604632235,
+          "upper": 2.1996854037890197
+        },
+        "sigmaLevelShifted": {
+          "value": 3.3521798587690466,
+          "lower": 3.0375716046322347,
+          "upper": 3.6996854037890197
+        }
+      }
+    },
+    {
+      "id": "ac_standard_book",
+      "tier": "standard",
+      "description": "Rate of the book example (p = 0.074529, process Z 1.4429)",
+      "reference": "SciPy 1.18 (beta, chi2, norm)",
+      "inputs": {
+        "kind": "defectives",
+        "count": 74529,
+        "units": 1000000,
+        "confidence": 0.95
+      },
+      "expected": {
+        "rate": {
+          "value": 0.074529,
+          "lower": 0.07401498776572728,
+          "upper": 0.07504547829071832
+        },
+        "ppm": {
+          "value": 74529.0,
+          "lower": 74014.98776572727,
+          "upper": 75045.47829071833
+        },
+        "yield": {
+          "value": 0.925471,
+          "lower": 0.9249545217092817,
+          "upper": 0.9259850122342728
+        },
+        "z": {
+          "value": 1.4428667899011098,
+          "lower": 1.4392102696913285,
+          "upper": 1.446525105805557
+        },
+        "sigmaLevelShifted": {
+          "value": 2.94286678990111,
+          "lower": 2.9392102696913285,
+          "upper": 2.946525105805557
+        }
+      }
+    },
+    {
+      "id": "ac_standard_defects",
+      "tier": "standard",
+      "description": "37 defects in 120 units",
+      "reference": "SciPy 1.18 (beta, chi2, norm)",
+      "inputs": {
+        "kind": "defects",
+        "count": 37,
+        "units": 120,
+        "confidence": 0.95
+      },
+      "expected": {
+        "rate": {
+          "value": 0.30833333333333335,
+          "lower": 0.21709512139255027,
+          "upper": 0.4249968845160902
+        },
+        "ppm": {
+          "value": 265329.61293950834,
+          "lower": 195146.59311316462,
+          "upper": 346228.17805773363
+        },
+        "yield": {
+          "value": 0.7346703870604916,
+          "lower": 0.6537718219422664,
+          "upper": 0.8048534068868354
+        },
+        "z": {
+          "value": 0.6270000141558226,
+          "lower": 0.3955238061313646,
+          "upper": 0.8590857905089404
+        },
+        "sigmaLevelShifted": {
+          "value": 2.1270000141558225,
+          "lower": 1.8955238061313646,
+          "upper": 2.3590857905089404
+        }
+      }
+    },
+    {
+      "id": "ac_standard_defects_fractional",
+      "tier": "standard",
+      "description": "12 defects on 25.5 square metres, 90 %",
+      "reference": "SciPy 1.18 (beta, chi2, norm)",
+      "inputs": {
+        "kind": "defects",
+        "count": 12,
+        "units": 25.5,
+        "confidence": 0.9
+      },
+      "expected": {
+        "rate": {
+          "value": 0.47058823529411764,
+          "lower": 0.2715377456307887,
+          "upper": 0.7624536992123541
+        },
+        "ppm": {
+          "value": 375365.2719997256,
+          "lower": 237793.48704056095,
+          "upper": 533479.679058886
+        },
+        "yield": {
+          "value": 0.6246347280002744,
+          "lower": 0.46652032094111395,
+          "upper": 0.7622065129594391
+        },
+        "z": {
+          "value": 0.3176762294925129,
+          "lower": -0.0840198596472482,
+          "upper": 0.713418264946697
+        },
+        "sigmaLevelShifted": {
+          "value": 1.8176762294925128,
+          "lower": 1.4159801403527519,
+          "upper": 2.213418264946697
+        }
+      }
+    },
+    {
+      "id": "ac_edge_defectives_none",
+      "tier": "edge",
+      "description": "No defective: Z unbounded above",
+      "reference": "SciPy 1.18 (beta, chi2, norm)",
+      "inputs": {
+        "kind": "defectives",
+        "count": 0,
+        "units": 100,
+        "confidence": 0.95
+      },
+      "expected": {
+        "rate": {
+          "value": 0.0,
+          "lower": 0.0,
+          "upper": 0.03621669264517641
+        },
+        "ppm": {
+          "value": 0.0,
+          "lower": 0.0,
+          "upper": 36216.69264517641
+        },
+        "yield": {
+          "value": 1.0,
+          "lower": 0.9637833073548236,
+          "upper": 1.0
+        },
+        "z": {
+          "value": "Infinity",
+          "lower": 1.7963845123300655,
+          "upper": "Infinity"
+        },
+        "sigmaLevelShifted": {
+          "value": "Infinity",
+          "lower": 3.2963845123300652,
+          "upper": "Infinity"
+        }
+      }
+    },
+    {
+      "id": "ac_edge_defectives_all",
+      "tier": "edge",
+      "description": "Every unit defective: Z unbounded below",
+      "reference": "SciPy 1.18 (beta, chi2, norm)",
+      "inputs": {
+        "kind": "defectives",
+        "count": 5,
+        "units": 5,
+        "confidence": 0.95
+      },
+      "expected": {
+        "rate": {
+          "value": 1.0,
+          "lower": 0.47817624989501856,
+          "upper": 1.0
+        },
+        "ppm": {
+          "value": 1000000.0,
+          "lower": 478176.2498950186,
+          "upper": 1000000.0
+        },
+        "yield": {
+          "value": 0.0,
+          "lower": 0.0,
+          "upper": 0.5218237501049814
+        },
+        "z": {
+          "value": "-Infinity",
+          "lower": "-Infinity",
+          "upper": 0.05473134160068962
+        },
+        "sigmaLevelShifted": {
+          "value": "-Infinity",
+          "lower": "-Infinity",
+          "upper": 1.5547313416006896
+        }
+      }
+    },
+    {
+      "id": "ac_edge_defects_none",
+      "tier": "edge",
+      "description": "No defect: Z unbounded above",
+      "reference": "SciPy 1.18 (beta, chi2, norm)",
+      "inputs": {
+        "kind": "defects",
+        "count": 0,
+        "units": 40,
+        "confidence": 0.99
+      },
+      "expected": {
+        "rate": {
+          "value": 0.0,
+          "lower": 0.0,
+          "upper": 0.1324579341637009
+        },
+        "ppm": {
+          "value": 0.0,
+          "lower": 0.0,
+          "upper": 124060.2195293757
+        },
+        "yield": {
+          "value": 1.0,
+          "lower": 0.8759397804706243,
+          "upper": 1.0
+        },
+        "z": {
+          "value": "Infinity",
+          "lower": 1.1549267133435444,
+          "upper": "Infinity"
+        },
+        "sigmaLevelShifted": {
+          "value": "Infinity",
+          "lower": 2.6549267133435444,
+          "upper": "Infinity"
+        }
+      }
+    },
+    {
+      "id": "ac_edge_defects_above_one",
+      "tier": "edge",
+      "description": "More than one defect per unit",
+      "reference": "SciPy 1.18 (beta, chi2, norm)",
+      "inputs": {
+        "kind": "defects",
+        "count": 60,
+        "units": 20,
+        "confidence": 0.95
+      },
+      "expected": {
+        "rate": {
+          "value": 3.0,
+          "lower": 2.289316047500363,
+          "upper": 3.861594670332166
+        },
+        "ppm": {
+          "value": 950212.931632136,
+          "lower": 898664.2530052305,
+          "upper": 978965.5702173077
+        },
+        "yield": {
+          "value": 0.04978706836786395,
+          "lower": 0.02103442978269232,
+          "upper": 0.10133574699476955
+        },
+        "z": {
+          "value": -1.6469217205277145,
+          "lower": -2.0328383267631773,
+          "upper": -1.2739772073843714
+        },
+        "sigmaLevelShifted": {
+          "value": -0.14692172052771446,
+          "lower": -0.5328383267631773,
+          "upper": 0.22602279261562863
+        }
+      }
+    },
+    {
+      "id": "ac_edge_single_unit",
+      "tier": "edge",
+      "description": "One good unit",
+      "reference": "SciPy 1.18 (beta, chi2, norm)",
+      "inputs": {
+        "kind": "defectives",
+        "count": 0,
+        "units": 1,
+        "confidence": 0.95
+      },
+      "expected": {
+        "rate": {
+          "value": 0.0,
+          "lower": 0.0,
+          "upper": 0.975
+        },
+        "ppm": {
+          "value": 0.0,
+          "lower": 0.0,
+          "upper": 975000.0
+        },
+        "yield": {
+          "value": 1.0,
+          "lower": 0.025000000000000022,
+          "upper": 1.0
+        },
+        "z": {
+          "value": "Infinity",
+          "lower": -1.959963984540054,
+          "upper": "Infinity"
+        },
+        "sigmaLevelShifted": {
+          "value": "Infinity",
+          "lower": -0.45996398454005405,
+          "upper": "Infinity"
+        }
+      }
+    },
+    {
+      "id": "ac_stress_rare_defectives",
+      "tier": "stress",
+      "description": "3 defectives in ten million",
+      "reference": "SciPy 1.18 (beta, chi2, norm)",
+      "inputs": {
+        "kind": "defectives",
+        "count": 3,
+        "units": 10000000,
+        "confidence": 0.99
+      },
+      "expected": {
+        "rate": {
+          "value": 3e-07,
+          "lower": 3.378634168064924e-08,
+          "upper": 1.0977473116067012e-06
+        },
+        "ppm": {
+          "value": 0.3,
+          "lower": 0.03378634168064924,
+          "upper": 1.0977473116067011
+        },
+        "yield": {
+          "value": 0.9999997,
+          "lower": 0.9999989022526884,
+          "upper": 0.9999999662136583
+        },
+        "z": {
+          "value": 4.991217139907698,
+          "lower": 4.7345427792153325,
+          "upper": 5.397508473726045
+        },
+        "sigmaLevelShifted": {
+          "value": 6.491217139907698,
+          "lower": 6.2345427792153325,
+          "upper": 6.897508473726045
+        }
+      }
+    },
+    {
+      "id": "ac_stress_rare_defects",
+      "tier": "stress",
+      "description": "One defect in 1e9 units",
+      "reference": "SciPy 1.18 (beta, chi2, norm)",
+      "inputs": {
+        "kind": "defects",
+        "count": 1,
+        "units": 1000000000,
+        "confidence": 0.95
+      },
+      "expected": {
+        "rate": {
+          "value": 1e-09,
+          "lower": 2.5317807984289896e-11,
+          "upper": 5.571643390938898e-09
+        },
+        "ppm": {
+          "value": 0.0009999999995,
+          "lower": 2.53178079839694e-05,
+          "upper": 0.005571643375417293
+        },
+        "yield": {
+          "value": 0.999999999,
+          "lower": 0.9999999944283566,
+          "upper": 0.9999999999746821
+        },
+        "z": {
+          "value": 5.997807015088904,
+          "lower": 5.7123404613260345,
+          "upper": 6.56905489503943
+        },
+        "sigmaLevelShifted": {
+          "value": 7.497807015088904,
+          "lower": 7.2123404613260345,
+          "upper": 8.069054895039429
+        }
+      }
+    }
+  ]
+}

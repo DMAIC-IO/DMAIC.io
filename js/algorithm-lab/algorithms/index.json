@@ -18,6 +18,7 @@
     { "id": "cp", "path": "js/algorithm-lab/algorithms/capability/cp.json" },
     { "id": "cpk", "path": "js/algorithm-lab/algorithms/capability/cpk.json" },
     { "id": "ppk", "path": "js/algorithm-lab/algorithms/capability/ppk.json" },
+    { "id": "attribute-capability", "path": "js/algorithm-lab/algorithms/capability/attribute-capability.json" },
     { "id": "math-utils", "path": "js/algorithm-lab/algorithms/distributions/math-utils.json" },
     { "id": "random-variates", "path": "js/algorithm-lab/algorithms/distributions/random-variates.json" },
     { "id": "shapiro-wilk", "path": "js/algorithm-lab/algorithms/hypothesis/shapiro-wilk.json" },
