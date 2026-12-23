@@ -214,5 +214,9 @@
   "2.11.0": {
     "de": "Kundenanforderungen priorisieren, Split-Plot-Pläne",
     "en": "Prioritising customer requirements, split-plot designs"
+  },
+  "2.12.0": {
+    "de": "Lösungsauswahl, Datenerhebungsplan, attributive Prozessfähigkeit",
+    "en": "Solution selection, data collection plan, attribute capability"
   }
 }
