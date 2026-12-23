@@ -8441,7 +8441,7 @@ export const API_REGISTRY = {
         "keysHelp": "actions.importEntries.params",
         "keys": {
           "inputs": {
-            "type": "{ name: string }[]",
+            "type": "{ name: string, step?: string }[]",
             "help": ""
           },
           "outputs": {
@@ -8571,6 +8571,31 @@ export const API_REGISTRY = {
           }
         }
       },
+      "setInputStep": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setInputStep",
+        "keysHelp": "actions.setInputStep.params",
+        "keys": {
+          "inputId": {
+            "type": "string",
+            "help": ""
+          },
+          "text": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
       "setOutputName": {
         "target": "model",
         "params": [
@@ -8599,7 +8624,7 @@ export const API_REGISTRY = {
     },
     "fields": {
       "inputs": {
-        "type": "{ id: string, name: string }[]",
+        "type": "{ id: string, name: string, step?: string }[]",
         "help": "",
         "bulk": false
       },

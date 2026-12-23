@@ -5,7 +5,7 @@ export default {
   icon: 'module.ce-matrix',
   phase: 'analyze',
   group: 'causes',
-  uses: ['sipoc'],
+  uses: ['sipoc', 'process-map'],
   cycles: {
     dmaic: { phase: 'analyze' },
     dmadv: { phase: 'analyze' },

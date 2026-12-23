@@ -348,6 +348,16 @@
   color: var(--color-text-tertiary);
 }
 
+/* Process step of an input */
+.ce-matrix__step-header {
+  vertical-align: bottom;
+}
+
+.ce-matrix__step {
+  width: 160px;
+  text-overflow: ellipsis;
+}
+
 /* Import dialog */
 .ce-matrix__import {
   display: flex;

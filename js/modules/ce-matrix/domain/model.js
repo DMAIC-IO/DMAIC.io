@@ -7,6 +7,9 @@
  * die Bewertungen der id; die Schlüssel werden nie umgerechnet. Zeilensummen
  * und erlaubte Bewertungen sind abgeleitet. Ohne DOM, ohne i18n.
  *
+ * Eine Eingangsgröße nennt mit `step` den Prozessschritt, aus dem sie stammt
+ * (Schlüssel fehlt ohne Schritt).
+ *
  * Gespeichert: `{ _schema, inputs, outputs, scores, scale, paretoEdits }`.
  * Dass ids eindeutig sind und jede Bewertung auf eine vorhandene Zeile und
  * Spalte zeigt, sichern die Invarianten — beim Laden repariert, beim
@@ -19,9 +22,9 @@ import {
 import { requireForm } from '../../../core/validate.js';
 import { uid } from '../../../core/uid.js';
 import paretoChart from '../../../widgets/pareto-chart/schema.js';
-import { from0 } from './migrations.js';
+import { from0, from1_0 } from './migrations.js';
 import { cellKey, allowedScores, rowSum } from './matrix.js';
-import { keptItems, nameKey } from './import.js';
+import { entryKey, keptItems } from './import.js';
 
 /**
  * True, wenn jede id nicht leer ist, keinen Doppelpunkt enthält und nur
@@ -90,12 +93,12 @@ function requireNotLast(param, id, length, hintKey) {
 
 /**
  * Lehnt Übernahmen ab, deren Name schon da ist oder doppelt kommt.
- * @param {string} param @param {ReadonlyArray<{ name: string }>} entries @param {ReadonlyArray<{ name: string }>} kept
+ * @param {string} param @param {ReadonlyArray<{ name: string, step?: string }>} entries @param {ReadonlyArray<{ name: string, step?: string }>} kept
  * @throws {Error} mit `param` und dem Hinweis `entryKnown` für die Oberfläche
  */
 function requireNewNames(param, entries, kept) {
-  const taken = new Set(kept.map((x) => nameKey(x.name)));
-  const fresh = new Set(entries.map((x) => nameKey(x.name)));
+  const taken = new Set(kept.map(entryKey));
+  const fresh = new Set(entries.map(entryKey));
   try {
     requireForm(param, entries, fresh.size === entries.length && [...fresh].every((k) => !taken.has(k)), 'names the matrix does not have yet, each once');
   } catch (err) {
@@ -104,11 +107,11 @@ function requireNewNames(param, entries, kept) {
 }
 
 export const State = defineModel({
-  version: '1.0',
-  migrations: { '0→1.0': from0 },
+  version: '1.1',
+  migrations: { '0→1.0': from0, '1.0→1.1': from1_0 },
   fields: {
-    /** die Eingangsgrößen (Zeilen) in Anzeigereihenfolge, je mit id und Namen */
-    inputs: list(object({ id: text(), name: text() }), {
+    /** die Eingangsgrößen (Zeilen) in Anzeigereihenfolge, je mit id, Namen und, wo bekannt, Prozessschritt */
+    inputs: list(object({ id: text(), name: text(), step: text({ optional: true }) }), {
       default: [{ id: 'i1', name: 'Input 1' }, { id: 'i2', name: 'Input 2' }, { id: 'i3', name: 'Input 3' }],
     }),
     /** die Ergebnisgrößen (Spalten) in Anzeigereihenfolge, je mit id, Namen und Kundenwichtigkeit 1..10 */
@@ -167,7 +170,7 @@ export const State = defineModel({
     }),
     importEntries: command({
       params: {
-        inputs: list(object({ name: text({ trim: true, nonEmpty: true }) })),
+        inputs: list(object({ name: text({ trim: true, nonEmpty: true }), step: text({ trim: true, optional: true }) })),
         outputs: list(object({ name: text({ trim: true, nonEmpty: true }) })),
       },
       returns: number({ integer: true }),
@@ -176,7 +179,7 @@ export const State = defineModel({
         const columns = outputs.length > 0 ? keptItems(this, 'outputs') : this.outputs;
         requireNewNames('inputs', inputs, rows);
         requireNewNames('outputs', outputs, columns);
-        this.inputs = [...rows, ...inputs.map(({ name }) => ({ id: uid(), name }))];
+        this.inputs = [...rows, ...inputs.map(({ name, step }) => ({ id: uid(), name, ...(step ? { step } : {}) }))];
         this.outputs = [...columns, ...outputs.map(({ name }) => ({ id: uid(), name, weight: 1 }))];
         return inputs.length + outputs.length;
       },
@@ -222,6 +225,12 @@ export const State = defineModel({
       params: { inputId: idOf('inputs'), text: text() },
       run({ inputId, text: name }) {
         this.inputs.find((i) => i.id === inputId).name = name;
+      },
+    }),
+    setInputStep: command({
+      params: { inputId: idOf('inputs'), text: text() },
+      run({ inputId, text: step }) {
+        this.inputs = this.inputs.map((i) => (i.id === inputId ? { id: i.id, name: i.name, ...(step ? { step } : {}) } : i));
       },
     }),
     setOutputName: command({

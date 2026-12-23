@@ -14,7 +14,7 @@ import { evaluateDerived } from '../../../js/core/derived.js';
 
 setModelName(State, 'ce-matrix');
 
-const SCHEMA = { _schema: { name: 'ce-matrix', version: '1.0' } };
+const SCHEMA = { _schema: { name: 'ce-matrix', version: '1.1' } };
 const FIXTURES = new URL('../../fixtures/exports/', import.meta.url);
 const EXAMPLE = new URL('../../../js/modules/ce-matrix/resources/examples/projects/ce-matrix-pizza-lieferzeit.json', import.meta.url);
 const json = (v) => JSON.stringify(v);

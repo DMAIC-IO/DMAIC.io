@@ -3,7 +3,7 @@
 
 /**
  * @typedef {object} StateFields
- * @property {{ id: string, name: string }[]} inputs
+ * @property {{ id: string, name: string, step?: string }[]} inputs
  * @property {{ id: string, name: string, weight: number }[]} outputs
  * @property {Record<string, number>} scores
  * @property {'0-10'|'0-1-3-9'|'0-3-7-10'} scale
@@ -24,7 +24,7 @@
 
 /**
  * @typedef {object} ImportEntriesCommand
- * @property {{ name: string }[]} inputs
+ * @property {{ name: string, step?: string }[]} inputs
  * @property {{ name: string }[]} outputs
  */
 
@@ -58,6 +58,12 @@
  */
 
 /**
+ * @typedef {object} SetInputStepCommand
+ * @property {string} inputId
+ * @property {string} text
+ */
+
+/**
  * @typedef {object} SetOutputNameCommand
  * @property {string} outputId
  * @property {string} text
@@ -73,8 +79,9 @@
  *   setScore(cmd: SetScoreCommand): void,
  *   setWeight(cmd: SetWeightCommand): void,
  *   setInputName(cmd: SetInputNameCommand): void,
+ *   setInputStep(cmd: SetInputStepCommand): void,
  *   setOutputName(cmd: SetOutputNameCommand): void,
- *   execute(cmd: ({ type: 'addInput' } & AddInputCommand) | ({ type: 'addOutput' } & AddOutputCommand) | ({ type: 'importEntries' } & ImportEntriesCommand) | ({ type: 'removeInput' } & RemoveInputCommand) | ({ type: 'removeOutput' } & RemoveOutputCommand) | ({ type: 'setScore' } & SetScoreCommand) | ({ type: 'setWeight' } & SetWeightCommand) | ({ type: 'setInputName' } & SetInputNameCommand) | ({ type: 'setOutputName' } & SetOutputNameCommand)): unknown,
+ *   execute(cmd: ({ type: 'addInput' } & AddInputCommand) | ({ type: 'addOutput' } & AddOutputCommand) | ({ type: 'importEntries' } & ImportEntriesCommand) | ({ type: 'removeInput' } & RemoveInputCommand) | ({ type: 'removeOutput' } & RemoveOutputCommand) | ({ type: 'setScore' } & SetScoreCommand) | ({ type: 'setWeight' } & SetWeightCommand) | ({ type: 'setInputName' } & SetInputNameCommand) | ({ type: 'setInputStep' } & SetInputStepCommand) | ({ type: 'setOutputName' } & SetOutputNameCommand)): unknown,
  *   toJSON(): object,
  *   hasContent(): boolean,
  *   readonly context: import('../../../core/model.js').ModelContext,

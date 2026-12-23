@@ -4,7 +4,10 @@
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { State } from '../../../js/modules/ce-matrix/domain/model.js';
-import { entriesFromSipoc, isKnown } from '../../../js/modules/ce-matrix/domain/import.js';
+import { entriesFromProcessMap, entriesFromSipoc, knownAs } from '../../../js/modules/ce-matrix/domain/import.js';
+import { paretoItems } from '../../../js/modules/ce-matrix/domain/matrix.js';
+import { toRows } from '../../../js/modules/ce-matrix/io/table.js';
+import { toLegacyJSON } from '../../../js/modules/ce-matrix/io/tree.js';
 import { setModelName } from '../../../js/core/model.js';
 
 setModelName(State, 'ce-matrix');
@@ -68,11 +71,59 @@ suite('ce-matrix: importEntries', () => {
     assertEqual(JSON.stringify(m.toJSON()), before);
   });
 
-  test('isKnown ignores case, spaces and placeholders that would be replaced', () => {
+  test('knownAs ignores case, spaces and placeholders that would be replaced', () => {
     const m = new State();
     m.setInputName({ inputId: 'i1', text: 'Dough' });
-    assertEqual(isKnown(m, 'inputs', ' DOUGH'), true);
-    assertEqual(isKnown(m, 'inputs', 'Input 2'), false);
-    assertEqual(isKnown(m, 'outputs', 'Dough'), false);
+    assertEqual(knownAs(m, 'inputs', { name: ' DOUGH' }), 'same');
+    assertEqual(knownAs(m, 'inputs', { name: 'Dough', step: '01 Knead' }), 'name');
+    assertEqual(knownAs(m, 'inputs', { name: 'Input 2' }), null);
+    assertEqual(knownAs(m, 'outputs', { name: 'Dough' }), null);
+  });
+});
+
+suite('ce-matrix: process map and process step', () => {
+  const MAP = {
+    steps: [
+      { title: ' Knead ', inputs: [{ name: 'Flour' }, { name: 'Heat' }, { name: '' }], outputs: [{ name: 'Dough' }] },
+      { title: '', inputs: [{ name: 'heat' }], outputs: [{ name: 'dough' }, { name: 'Pizza' }] },
+    ],
+  };
+
+  test('inputs carry number and title of their step, outputs come once', () => {
+    assertDeepEqual(entriesFromProcessMap(MAP), {
+      inputs: [{ name: 'Flour', step: '01 Knead' }, { name: 'Heat', step: '01 Knead' }, { name: 'heat', step: '02' }],
+      outputs: entries('Dough', 'Pizza'),
+    });
+    for (const read of [null, {}, { steps: [null, { title: 1, inputs: 'x' }] }]) {
+      assertDeepEqual(entriesFromProcessMap(read), { inputs: [], outputs: [] });
+    }
+  });
+
+  test('the same input of two steps becomes two rows, a repeated pair is rejected', () => {
+    const m = new State();
+    m.importEntries(entriesFromProcessMap(MAP));
+    assertDeepEqual(m.inputs.map((i) => [i.name, i.step]), [['Flour', '01 Knead'], ['Heat', '01 Knead'], ['heat', '02']]);
+    assertEqual(thrown(() => m.importEntries({ inputs: [{ name: 'flour', step: '01 KNEAD' }], outputs: [] }))?.hintKey, 'entryKnown');
+  });
+
+  test('step number in the Pareto chart, step in CSV and JSON; without steps both stay as before', () => {
+    const m = new State();
+    const t = (/** @type {string} */ k) => k;
+    assertEqual('steps' in toLegacyJSON(m), false);
+    assertEqual(toRows(m, t)[1].length, 5);
+    m.setInputStep({ inputId: 'i1', text: '01 Knead' });
+    m.setInputStep({ inputId: 'i2', text: 'Bake' });
+    assertDeepEqual(paretoItems(m).map((x) => x.name), ['01 Input 1', 'Bake Input 2', 'Input 3']);
+    assertDeepEqual(toRows(m, t).map((r) => r[0]), ['', 'step', '01 Knead', 'Bake', '', '']);
+    assertDeepEqual(toLegacyJSON(m).steps, ['01 Knead', 'Bake', '']);
+    m.setInputStep({ inputId: 'i1', text: '' });
+    assertEqual('step' in m.inputs[0], false);
+  });
+
+  test('a stored state of version 1.0 loads unchanged', () => {
+    const { _schema, ...old } = JSON.parse(JSON.stringify(new State().toJSON()));
+    const m = State.fromJSON({ _schema: { name: 'ce-matrix', version: '1.0' }, ...old });
+    assertDeepEqual(JSON.parse(JSON.stringify(m.toJSON())), { _schema, ...old });
+    assertEqual(_schema.version, '1.1');
   });
 });

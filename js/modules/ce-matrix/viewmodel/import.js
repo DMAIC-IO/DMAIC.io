@@ -1,21 +1,26 @@
 /**
- * D.Mike — C&E matrix: taking over inputs and outputs from a SIPOC (view part).
+ * D.Mike — C&E matrix: taking over inputs and outputs from a SIPOC or a
+ * process map (view part).
  *
- * The SIPOCs come through `ctx.instances`. A dialog offers their inputs and
+ * The sources come through `ctx.instances`. A dialog offers their inputs and
  * outputs; confirmed, `importEntries` writes a copy in one history step.
- * Nothing stays linked: a later change of the SIPOC changes nothing here.
+ * Nothing stays linked: a later change of the source changes nothing here.
  */
 import { commandErrorText } from '../../../core/command-directives.js';
 import { readOnlyReason } from '../../../core/write-guard.js';
-import { entriesFromSipoc, isKnown } from '../domain/import.js';
+import { entriesFromProcessMap, entriesFromSipoc, knownAs } from '../domain/import.js';
 
 /**
  * @typedef {'inputs'|'outputs'} Axis
- * @typedef {{ key: string, axis: Axis, name: string }} ImportOption
+ * @typedef {{ key: string, axis: Axis, name: string, step: string }} ImportOption
  * @typedef {{ instanceId: string, label: string, options: ImportOption[] }} ImportSource
  */
 
-const SIPOC = 'sipoc';
+/** The modules entries come from, in the order of the dialog. */
+const KINDS = [
+  { module: 'sipoc', numbered: 'sipocNumber', entriesOf: entriesFromSipoc },
+  { module: 'process-map', numbered: 'processMapNumber', entriesOf: entriesFromProcessMap },
+];
 
 /** @type {readonly Axis[]} */
 const AXES = ['inputs', 'outputs'];
@@ -25,16 +30,16 @@ export const importView = (ctx) => {
   /** A dialog is being prepared or open. */
   let busy = false;
 
-  /** Read every SIPOC of the project. @param {any} vm @returns {Promise<ImportSource[]>} */
-  const readSources = (vm) => Promise.all(ctx.instances.list({ modules: [SIPOC] })
+  /** Read every source of the project. @param {any} vm @returns {Promise<ImportSource[]>} */
+  const readSources = (vm) => Promise.all(KINDS.flatMap(({ module, numbered, entriesOf }) => ctx.instances.list({ modules: [module] })
     .map(async (/** @type {any} */ info, /** @type {number} */ i) => {
-      const entries = entriesFromSipoc(await ctx.instances.read(info.instanceId));
+      const entries = entriesOf(await ctx.instances.read(info.instanceId));
       return {
         instanceId: info.instanceId,
-        label: info.title || vm.t('sipocNumber', { n: i + 1 }),
-        options: AXES.flatMap((axis) => entries[axis].map(({ name }, n) => ({ key: `${axis}:${n}`, axis, name }))),
+        label: info.title || vm.t(numbered, { n: i + 1 }),
+        options: AXES.flatMap((axis) => entries[axis].map(({ name, step = '' }, n) => ({ key: `${axis}:${n}`, axis, name, step }))),
       };
-    }));
+    })));
 
   return {
     /** The groups of the dialog. @returns {ReadonlyArray<Axis>} */
@@ -56,14 +61,19 @@ export const importView = (ctx) => {
     /** @param {ImportSource} source @returns {boolean} */
     isSourceEmpty(source) { return source.options.length === 0; },
     /** @param {ImportOption} option @returns {boolean} already a row or column */
-    isEntryKnown(option) { return isKnown(this.model, option.axis, option.name); },
-    /** Choose a source with all its new entries. @param {string|null} instanceId */
+    isEntryKnown(option) { return knownAs(this.model, option.axis, option) === 'same'; },
+    /** Why an entry is locked or not preselected, else empty. @param {ImportOption} option @returns {string} */
+    entryMark(option) {
+      const known = knownAs(this.model, option.axis, option);
+      return known === null ? '' : this.t(known === 'same' ? 'importKnown' : 'importKnownName');
+    },
+    /** Choose a source with all its entries of a new name. @param {string|null} instanceId */
     showSource(instanceId) {
       this.state.sourceId = instanceId;
-      this.state.picked = this.importOptions.filter((/** @type {ImportOption} */ o) => !this.isEntryKnown(o)).map((/** @type {ImportOption} */ o) => o.key);
+      this.state.picked = this.importOptions.filter((/** @type {ImportOption} */ o) => knownAs(this.model, o.axis, o) === null).map((/** @type {ImportOption} */ o) => o.key);
     },
 
-    /** Read the SIPOCs and open the dialog; without entries only a hint. @returns {Promise<void>} */
+    /** Read the sources and open the dialog; without entries only a hint. @returns {Promise<void>} */
     async openImport() {
       if (busy) return;
       const blocked = readOnlyReason(this.model);
@@ -78,7 +88,7 @@ export const importView = (ctx) => {
         try {
           sources = await readSources(this);
         } catch (err) {
-          console.warn('[ce-matrix] reading a SIPOC failed', err);
+          console.warn('[ce-matrix] reading a source failed', err);
           ctx.notify(this.t('importFailed'), 'error');
           return;
         }
@@ -104,10 +114,9 @@ export const importView = (ctx) => {
     /** Take over the checked entries. @returns {boolean} close the dialog */
     applyImport() {
       const chosen = (/** @type {Axis} */ axis) => this.optionsOf(axis)
-        .filter((/** @type {ImportOption} */ o) => !this.isEntryKnown(o) && this.state.picked.includes(o.key))
-        .map((/** @type {ImportOption} */ { name }) => ({ name }));
-      const inputs = chosen('inputs');
-      const outputs = chosen('outputs');
+        .filter((/** @type {ImportOption} */ o) => !this.isEntryKnown(o) && this.state.picked.includes(o.key));
+      const inputs = chosen('inputs').map((/** @type {ImportOption} */ { name, step }) => ({ name, step }));
+      const outputs = chosen('outputs').map((/** @type {ImportOption} */ { name }) => ({ name }));
       if (inputs.length + outputs.length === 0) return true;
       try {
         this.model.importEntries({ inputs, outputs });

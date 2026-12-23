@@ -4,7 +4,7 @@
  */
 
 /**
- * @typedef {{ name: string }} Entry
+ * @typedef {{ name: string, step?: string }} Entry
  * @typedef {{ inputs: Entry[], outputs: Entry[] }} Entries
  * @typedef {import('./matrix.js').MatrixLike} MatrixLike
  */
@@ -13,7 +13,13 @@
 const PLACEHOLDER = { inputs: /^Input \d+$/, outputs: /^Output \d+$/ };
 
 /** Form in which two names count as the same. @param {string} name @returns {string} */
-export const nameKey = (name) => name.trim().toLowerCase();
+const nameKey = (name) => name.trim().toLowerCase();
+
+/**
+ * Two entries with the same key are the same row: name and process step.
+ * @param {Entry} x @returns {string}
+ */
+export const entryKey = (x) => `${nameKey(x.name)}\n${nameKey(x.step ?? '')}`;
 
 /** @param {unknown} column @returns {Entry[]} trimmed, without blanks and repeats */
 function entriesOf(column) {
@@ -43,10 +49,32 @@ export function keptItems(m, axis) {
 }
 
 /**
- * Whether the matrix already has a row or column of this name.
- * @param {MatrixLike} m @param {'inputs'|'outputs'} axis @param {string} name
- * @returns {boolean}
+ * The inputs of a process map with their step ("01 Take the order"), and the
+ * outputs of its steps, each name once.
+ * @param {any} read `read()` of the process map instance
+ * @returns {Entries}
  */
-export function isKnown(m, axis, name) {
-  return keptItems(m, axis).some((x) => nameKey(x.name) === nameKey(name));
+export function entriesFromProcessMap(read) {
+  const steps = Array.isArray(read?.steps) ? read.steps : [];
+  /** @param {any} items */
+  const names = (items) => entriesOf(Array.isArray(items) ? items.map((x) => x?.name) : []);
+  return {
+    inputs: steps.flatMap((/** @type {any} */ s, /** @type {number} */ i) => {
+      const step = `${String(i + 1).padStart(2, '0')} ${typeof s?.title === 'string' ? s.title.trim() : ''}`.trim();
+      return names(s?.inputs).map(({ name }) => ({ name, step }));
+    }),
+    outputs: entriesOf(steps.flatMap((/** @type {any} */ s) => names(s?.outputs).map((x) => x.name))),
+  };
+}
+
+/**
+ * Whether the matrix already has this entry: `'same'` with the same process
+ * step, `'name'` with another step or none, else `null`.
+ * @param {MatrixLike} m @param {'inputs'|'outputs'} axis @param {Entry} entry
+ * @returns {'same'|'name'|null}
+ */
+export function knownAs(m, axis, entry) {
+  const alike = keptItems(m, axis).filter((x) => nameKey(x.name) === nameKey(entry.name));
+  if (alike.some((x) => entryKey(x) === entryKey(entry))) return 'same';
+  return alike.length > 0 ? 'name' : null;
 }

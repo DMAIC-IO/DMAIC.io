@@ -41,7 +41,7 @@
         {
           "type": "list",
           "items": [
-            "Outputs (Y) aus SIPOC oder VoC-CTx-Tree übernehmen — die Kundenanforderungen. Einen SIPOC des Projekts übernimmt „Aus SIPOC übernehmen“ in der Leiste, auf Wunsch gleich mit den Inputs.",
+            "Outputs (Y) aus SIPOC oder VoC-CTx-Tree übernehmen — die Kundenanforderungen. Die Leiste übernimmt sie aus einem SIPOC oder einer Prozesslandkarte des Projekts, auf Wunsch gleich mit den Inputs und ihrem Prozessschritt.",
             "Wichtung jedes Y festlegen (1–10) — diese Zahlen sollten mit dem Kunden oder Sponsor abgestimmt sein.",
             "Inputs (X) aus SIPOC und Ishikawa zusammentragen — möglichst vollständig, lieber zu viele als zu wenige.",
             "Skala vor dem Workshop festlegen (0–10, 0/1/3/9 oder 0/3/7/10), dann pro Zelle bewerten: Wie stark wirkt dieses X auf dieses Y?",

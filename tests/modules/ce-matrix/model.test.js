@@ -14,7 +14,7 @@ import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema
 
 setModelName(State, 'ce-matrix');
 
-const SCHEMA = { _schema: { name: 'ce-matrix', version: '1.0' } };
+const SCHEMA = { _schema: { name: 'ce-matrix', version: '1.1' } };
 
 /** Das Altprojekt (`legacy-project.json`) nach 0→1.0, mit `_schema` '1.0'. */
 const LEGACY_STATE = {
@@ -69,11 +69,11 @@ function repaired(j) {
 }
 
 suite('ce-matrix Model — Schema und Vorgaben', () => {
-  test('fünf Felder, kein Ansichtsfeld, neun Kommandos, drei Invarianten, zwei Ableitungen', () => {
+  test('fünf Felder, kein Ansichtsfeld, zehn Kommandos, drei Invarianten, zwei Ableitungen', () => {
     assertDeepEqual(Object.keys(State.schema.fields), ['inputs', 'outputs', 'scores', 'scale', 'paretoEdits']);
     assertDeepEqual(Object.keys(State.schema.view), []);
     assertDeepEqual(Object.keys(State.schema.commands), [
-      'addInput', 'addOutput', 'importEntries', 'removeInput', 'removeOutput', 'setScore', 'setWeight', 'setInputName', 'setOutputName',
+      'addInput', 'addOutput', 'importEntries', 'removeInput', 'removeOutput', 'setScore', 'setWeight', 'setInputName', 'setInputStep', 'setOutputName',
     ]);
     assertDeepEqual(Object.keys(State.schema.invariants), ['inputIds', 'outputIds', 'knownCells']);
     for (const inv of Object.values(State.schema.invariants)) assertEqual(typeof inv.repair, 'function');
@@ -84,7 +84,7 @@ suite('ce-matrix Model — Schema und Vorgaben', () => {
   });
   test('Feldarten: Namen ohne trim/nonEmpty, Gewicht ganzzahlig 1..10, Bewertungen als map auf Zahlen', () => {
     const f = State.schema.fields;
-    assertDeepEqual(Object.keys(f.inputs.item.shape), ['id', 'name']);
+    assertDeepEqual(Object.keys(f.inputs.item.shape), ['id', 'name', 'step']);
     assertDeepEqual(Object.keys(f.outputs.item.shape), ['id', 'name', 'weight']);
     for (const k of ['inputs', 'outputs']) {
       for (const p of ['id', 'name']) {
@@ -372,9 +372,9 @@ suite('ce-matrix Model — Lesefläche und API-Katalog', () => {
     assertDeepEqual(out.rowSums, [112, 93, 35]);
     assertEqual(Object.hasOwn(out, 'weights'), false);
   });
-  test('Katalog: read und die neun Kommandos mit Objekt-Argumenten', () => {
+  test('Katalog: read und die zehn Kommandos mit Objekt-Argumenten', () => {
     assertDeepEqual(Object.keys(entry.actions), [
-      'read', 'addInput', 'addOutput', 'importEntries', 'removeInput', 'removeOutput', 'setScore', 'setWeight', 'setInputName', 'setOutputName',
+      'read', 'addInput', 'addOutput', 'importEntries', 'removeInput', 'removeOutput', 'setScore', 'setWeight', 'setInputName', 'setInputStep', 'setOutputName',
     ]);
     assertDeepEqual(Object.keys(entry.actions.setScore.keys), ['inputId', 'outputId', 'value']);
     assertDeepEqual(Object.keys(entry.actions.setWeight.keys), ['outputId', 'value']);

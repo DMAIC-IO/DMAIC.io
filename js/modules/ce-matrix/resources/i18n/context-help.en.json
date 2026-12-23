@@ -8,6 +8,9 @@
       },
       "name": {
         "help": "The name of the input as shown in the first column."
+      },
+      "step": {
+        "help": "The process step the input comes from, such as “01 Knead the dough”; the key is missing without a step. As soon as one input has a step, the matrix shows the column “Step”, and the Pareto chart puts the step number before the name."
       }
     },
     "outputs": {
@@ -52,10 +55,10 @@
       }
     },
     "importEntries": {
-      "help": "Takes over entries as new rows (inputs) and columns (outputs, customer importance 1), for example from a SIPOC. It is a copy. Placeholders such as “Input 1” without ratings and with customer importance 1 are replaced when entries arrive for their axis. Returns the number of entries taken over.",
+      "help": "Takes over entries as new rows (inputs) and columns (outputs, customer importance 1), for example from a SIPOC or a process map. It is a copy. Placeholders such as “Input 1” without ratings and with customer importance 1 are replaced when entries arrive for their axis. Returns the number of entries taken over.",
       "params": {
-        "inputs": "The new inputs, each with name. An empty, repeated or already present name is an error, ignoring case; nothing is taken over then.",
-        "outputs": "The new outputs, each with name, by the same rules.",
+        "inputs": "The new inputs, each with name and, optionally, step (process step). An empty name is an error, and so is a pair of name and step that repeats or is already present, ignoring case. Nothing is taken over then.",
+        "outputs": "The new outputs, each with name. An empty, repeated or already present name is an error.",
         "command": "The command as one object with inputs and outputs."
       }
     },
@@ -96,6 +99,14 @@
         "inputId": "The id of the input. An unknown id is an error.",
         "text": "The new name of the input; an empty text clears it.",
         "command": "The command as an object with inputId and text."
+      }
+    },
+    "setInputStep": {
+      "help": "Sets the process step of an input; name, position and ratings stay.",
+      "params": {
+        "inputId": "The id of the input. An unknown id is an error.",
+        "text": "The process step; an empty text clears it.",
+        "command": "The command as one object with inputId and text."
       }
     },
     "setOutputName": {

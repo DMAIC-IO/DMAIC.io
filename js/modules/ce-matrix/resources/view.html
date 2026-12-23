@@ -5,6 +5,7 @@
       <table class="ce-matrix__table">
         <thead>
           <tr class="ce-matrix__weight-row">
+            <template x-if="stepsShown"><th class="ce-matrix__corner"></th></template>
             <th class="ce-matrix__weight-label"><span class="context-help-anchor--overlay" data-help-key="modules.ce-matrix.fields.outputs.weight.help" x-text="t('weight')"></span></th>
             <template x-for="out in model.outputs" :key="out.id">
               <th class="ce-matrix__weight-cell">
@@ -20,6 +21,9 @@
           </tr>
 
           <tr>
+            <template x-if="stepsShown">
+              <th class="ce-matrix__step-header"><span class="context-help-anchor--overlay" data-help-key="modules.ce-matrix.fields.inputs.step.help" x-text="t('step')"></span></th>
+            </template>
             <th class="ce-matrix__corner"></th>
             <template x-for="out in model.outputs" :key="out.id">
               <th class="ce-matrix__output-header dmike-del-btn-host">
@@ -43,6 +47,12 @@
         <tbody>
           <template x-for="inp in model.inputs" :key="inp.id">
             <tr>
+              <template x-if="stepsShown">
+                <td class="ce-matrix__step-cell">
+                  <input type="text" class="field field--ghost ce-matrix__step" x-model="inp.step"
+                         :aria-label="t('step')" :title="inp.step" :data-input-id="inp.id" />
+                </td>
+              </template>
               <td class="ce-matrix__name-cell dmike-del-btn-host">
                 <input type="text" class="field field--ghost ce-matrix__input-name"
                        x-model="inp.name"
@@ -74,6 +84,7 @@
 
         <tfoot>
           <tr>
+            <template x-if="stepsShown"><td class="ce-matrix__total-label"></td></template>
             <td class="ce-matrix__total-label" x-text="t('colSum')"></td>
             <template x-for="out in model.outputs" :key="out.id">
               <td class="ce-matrix__result-cell"
@@ -130,7 +141,8 @@
                 <label class="field-check" data-help-key="" :data-import-entry="o.name">
                   <input type="checkbox" :value="o.key" x-model="state.picked" :disabled="isEntryKnown(o)">
                   <span class="ce-matrix__import-name" x-text="o.name"></span>
-                  <span class="ce-matrix__import-mark" x-show="isEntryKnown(o)" x-text="t('importKnown')"></span>
+                  <span class="ce-matrix__import-mark" x-show="o.step" x-text="o.step"></span>
+                  <span class="ce-matrix__import-mark" x-text="entryMark(o)"></span>
                 </label>
               </template>
             </div>

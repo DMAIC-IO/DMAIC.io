@@ -8,6 +8,9 @@
       },
       "name": {
         "help": "Der Name der Eingangsgröße, so wie er in der ersten Spalte steht."
+      },
+      "step": {
+        "help": "Der Prozessschritt, aus dem die Eingangsgröße stammt, etwa „01 Teig kneten“; der Schlüssel fehlt ohne Schritt. Sobald eine Eingangsgröße einen Schritt hat, zeigt die Matrix die Spalte „Schritt“, und das Pareto-Diagramm stellt die Schrittnummer vor den Namen."
       }
     },
     "outputs": {
@@ -52,10 +55,10 @@
       }
     },
     "importEntries": {
-      "help": "Übernimmt Einträge als neue Zeilen (Inputs) und Spalten (Outputs, Kundenwichtigkeit 1), etwa aus einem SIPOC. Es ist eine Kopie. Platzhalter wie „Input 1“ ohne Bewertung und mit Kundenwichtigkeit 1 werden ersetzt, wenn für ihre Achse Einträge kommen. Liefert die Zahl der übernommenen Einträge.",
+      "help": "Übernimmt Einträge als neue Zeilen (Inputs) und Spalten (Outputs, Kundenwichtigkeit 1), etwa aus einem SIPOC oder einer Prozesslandkarte. Es ist eine Kopie. Platzhalter wie „Input 1“ ohne Bewertung und mit Kundenwichtigkeit 1 werden ersetzt, wenn für ihre Achse Einträge kommen. Liefert die Zahl der übernommenen Einträge.",
       "params": {
-        "inputs": "Die neuen Eingangsgrößen, je mit name. Ein leerer, doppelter oder schon vorhandener Name ist ein Fehler, Groß- und Kleinschreibung zählt nicht; dann wird nichts übernommen.",
-        "outputs": "Die neuen Ergebnisgrößen, je mit name, nach denselben Regeln.",
+        "inputs": "Die neuen Eingangsgrößen, je mit name und, wahlweise, step (Prozessschritt). Ein leerer Name ist ein Fehler, ebenso ein Paar aus Name und Schritt, das doppelt kommt oder schon da ist; Groß- und Kleinschreibung zählt nicht. Dann wird nichts übernommen.",
+        "outputs": "Die neuen Ergebnisgrößen, je mit name. Ein leerer, doppelter oder schon vorhandener Name ist ein Fehler.",
         "command": "Das Kommando als ein Objekt mit inputs und outputs."
       }
     },
@@ -95,6 +98,14 @@
       "params": {
         "inputId": "Die Kennung der Eingangsgröße. Eine unbekannte Kennung ist ein Fehler.",
         "text": "Der neue Name der Eingangsgröße; ein leerer Text löscht ihn.",
+        "command": "Das Kommando als ein Objekt mit inputId und text."
+      }
+    },
+    "setInputStep": {
+      "help": "Setzt den Prozessschritt einer Eingangsgröße; Name, Platz und Bewertungen bleiben.",
+      "params": {
+        "inputId": "Die Kennung der Eingangsgröße. Eine unbekannte Kennung ist ein Fehler.",
+        "text": "Der Prozessschritt; ein leerer Text löscht ihn.",
         "command": "Das Kommando als ein Objekt mit inputId und text."
       }
     },

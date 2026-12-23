@@ -19,13 +19,13 @@ import { UiState } from './state.js';
 import { importView } from './import.js';
 import { State } from '../domain/model.js';
 import {
-  SCALE_IDS, WEIGHTS, cellKey, allowedScores, rowSum, colSum, grandTotal, isOnScale, offScaleCount, paretoItems, heat,
+  SCALE_IDS, WEIGHTS, cellKey, allowedScores, rowSum, colSum, grandTotal, isOnScale, offScaleCount, paretoItems, heat, hasSteps,
 } from '../domain/matrix.js';
 import { toRows } from '../io/table.js';
 import { toLegacyJSON } from '../io/tree.js';
 import { toTableDescriptor, HEAT_VARS } from '../io/image.js';
 
-/** @typedef {{ id: string, name: string }} Input */
+/** @typedef {{ id: string, name: string, step?: string }} Input */
 /** @typedef {{ id: string, name: string, weight: number }} Output */
 
 export default createModule({
@@ -37,7 +37,7 @@ export default createModule({
     actions: [
       { icon: 'action.add', title: 'addInput', variant: 'primary', command: 'addInput' },
       { icon: 'action.add', title: 'addOutput', command: 'addOutput' },
-      { icon: 'action.upload', title: 'importFromSipoc', onClick: (/** @type {any} */ d) => d.openImport() },
+      { icon: 'action.upload', title: 'importEntries', onClick: (/** @type {any} */ d) => d.openImport() },
     ],
   },
   /** @type {import('../../../core/template-module.js').ExportsDef<import('../domain/model.types.js').StateModel, import('./state.types.js').UiState>} */
@@ -71,6 +71,9 @@ export default createModule({
       get legacyEditKey() { return 'pareto'; },
       /** @param {string} id @returns {string} Beschriftung einer Skala */
       scaleLabel(id) { return this.t(`scale_${id}`); },
+
+      /** Zeigt die Spalte „Schritt“, sobald eine Eingangsgröße einen nennt. @returns {boolean} */
+      get stepsShown() { return hasSteps(this.model); },
 
       // ─── Bewertungen ──────────────────────────────────────
       /** Der gespeicherte Wert einer Zelle als Text, ohne Eintrag leer. @param {Input} inp @param {Output} out @returns {string} */

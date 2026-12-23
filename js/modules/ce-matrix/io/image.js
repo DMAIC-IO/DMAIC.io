@@ -4,7 +4,7 @@
  * aufgelösten CSS-Variablen des Moduls und werden wie in der Ansicht über die
  * Stopps des Verlaufs gemischt.
  */
-import { cellKey, scoreOf, rowSum, colSum, grandTotal, heat } from '../domain/matrix.js';
+import { cellKey, scoreOf, rowSum, colSum, grandTotal, heat, labelWithStep } from '../domain/matrix.js';
 
 /** Die CSS-Variablen, die der Bildexport liest (Schlüssel → Variable). */
 export const HEAT_VARS = Object.freeze({
@@ -72,7 +72,7 @@ export function heatColors(vars) {
 export function toTableDescriptor(m, t, vars) {
   return {
     outputs: m.outputs.map((o) => o.name),
-    inputs: m.inputs.map((i) => i.name),
+    inputs: m.inputs.map((i) => labelWithStep(i)),
     weights: m.outputs.map((o) => o.weight),
     weightLabel: t('weight'),
     cells: m.inputs.map((i) => m.outputs.map((o) => (m.scores[cellKey(i.id, o.id)] !== undefined ? scoreOf(m, i.id, o.id) : ''))),
