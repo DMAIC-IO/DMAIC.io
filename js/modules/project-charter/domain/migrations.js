@@ -188,8 +188,8 @@ export function from0(old) {
 }
 
 /**
- * '1.0→1.1': an empty header; goals get a baseline, a current value and its
- * confidence interval, all empty.
+ * '1.0→1.1': header, suitability, benefit, barriers and sign-off start empty;
+ * goals get an empty baseline, current value and confidence interval.
  * @param {Record<string, any>} json
  * @returns {Record<string, any>}
  */
@@ -197,6 +197,10 @@ export function from10(json) {
   return {
     ...json,
     header: { number: '', area: '', process: '', customers: '', startDate: '', endDate: '' },
+    suitability: { significant: '', processBased: '', repeated: '', solutionUnknown: '' },
+    benefit: { hardSavings: '', softSavings: '' },
+    barriers: '',
+    approvals: [],
     goals: json.goals.map((g) => ({ ...g, baseline: '', currentValue: '', confidenceInterval: '' })),
   };
 }

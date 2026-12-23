@@ -1,7 +1,8 @@
 /**
  * D.Mike — Project charter: Viewmodel.
  *
- * Projektdaten, Problembeschreibung (Widget `rich-text`), Ziele und Organigramm. Daten und
+ * Projektdaten, Eignung, Problembeschreibung (Widget `rich-text`), Ziele, Nutzen,
+ * Freigabe und Organigramm. Daten und
  * Kommandos liegen im Model (domain/model.js), die API entsteht aus
  * dessen Schema. Die Oberfläche setzt sich aus view-Teilen zusammen (Ziele,
  * Organigramm, Stil-Panel); Umsortieren und Umhängen laufen über die Gesten
@@ -14,6 +15,7 @@ import { goalRowGesture } from '../interaction/goals.js';
 import { orgNodeGesture } from '../interaction/org-node.js';
 import { orgExportConfig } from '../io/export.js';
 import { UiState } from './state.js';
+import { approvalView } from './approval.js';
 import { resolveExampleDates } from './example.js';
 import { goalsView } from './goals.js';
 import { headerView } from './header.js';
@@ -33,7 +35,7 @@ export default createModule({
 
   beforeLoadExample: resolveExampleDates,
 
-  view: [headerView, goalsView, orgView, styleView, tableExportsView],
+  view: [headerView, approvalView, goalsView, orgView, styleView, tableExportsView],
 
   /** @type {import('./state.types.js').ProjectCharterExports} */
   exports: {

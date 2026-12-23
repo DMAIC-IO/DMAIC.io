@@ -22,6 +22,21 @@
         "help": "Wann das Projekt abgeschlossen sein soll: YYYY-MM-DD oder \"\". Liegt es vor dem Start, erscheint ein Hinweis."
       }
     },
+    "suitability": {
+      "help": "Vier Fragen vor dem Projektstart, freiwillig. Nur wenn alle mit Ja beantwortet sind, lohnt sich Six Sigma. yes, no oder \"\" für offen.",
+      "significant": {
+        "help": "Ist die Aufgabe mit ihrem Potenzial bedeutend genug für ein Projekt? yes, no oder \"\"."
+      },
+      "processBased": {
+        "help": "Geht es um einen Ablauf, nicht um ein einmaliges Ereignis? yes, no oder \"\"."
+      },
+      "repeated": {
+        "help": "Läuft der Prozess oft genug, um Daten zu sammeln und zu vergleichen? yes, no oder \"\"."
+      },
+      "solutionUnknown": {
+        "help": "Ist die Lösung noch unbekannt? Ist sie bekannt, genügt es, sie umzusetzen. yes, no oder \"\"."
+      }
+    },
     "problemStatement": {
       "help": "Was ist das Problem, seit wann, welche Auswirkungen hat es, und was gehört nicht zum Projekt."
     },
@@ -46,13 +61,40 @@
         "help": "Der zuletzt gemessene Wert der Messgröße."
       },
       "confidenceInterval": {
-        "help": "Das Konfidenzintervall des aktuellen Werts, zum Beispiel [31; 36]. Es zeigt, wie sicher der Wert ist."
+        "help": "Das Konfidenzintervall des aktuellen Werts, zum Beispiel 31 bis 36. Es zeigt, wie sicher der Wert ist."
       },
       "targetValue": {
         "help": "Der Wert, der erreicht werden soll."
       },
       "achievementLevel": {
         "help": "Zielerreichungsgrad (ZEG) von 0 bis 100."
+      }
+    },
+    "benefit": {
+      "help": "Was das Projekt bringt und was ihm im Weg steht.",
+      "hardSavings": {
+        "help": "Einsparungen, die sich in Geld nachweisen lassen, zum Beispiel weniger Ausschuss oder Material."
+      },
+      "softSavings": {
+        "help": "Nutzen, der sich schwer in Geld messen lässt, zum Beispiel weniger Rückfragen."
+      }
+    },
+    "barriers": {
+      "help": "Hindernisse, die die Projektleitung nicht selbst beseitigen kann, zum Beispiel fehlende Kapazität. Hier hilft der Sponsor."
+    },
+    "approvals": {
+      "help": "Wer dem Projektauftrag zugestimmt hat, mit Rolle, Name und Datum. Der Eintrag sperrt nichts und ersetzt keine Unterschrift.",
+      "id": {
+        "help": "Die id der Freigabe."
+      },
+      "role": {
+        "help": "Die Rolle, zum Beispiel Sponsor oder Projektleitung."
+      },
+      "name": {
+        "help": "Der Name der Person."
+      },
+      "date": {
+        "help": "Wann die Person zugestimmt hat: YYYY-MM-DD oder \"\"."
       }
     },
     "orgChart": {
@@ -147,7 +189,7 @@
   },
   "actions": {
     "read": {
-      "help": "Der Stand des Projektauftrags: Projektdaten, Problembeschreibung, Ziele, Organigramm und dessen Stil lesen.",
+      "help": "Der Stand des Projektauftrags: Projektdaten, Eignung, Problembeschreibung, Ziele, Nutzen, Barrieren, Freigaben, Organigramm und dessen Stil lesen.",
       "params": {}
     },
     "addGoal": {
@@ -169,6 +211,19 @@
         "id": "Die id des zu verschiebenden Ziels.",
         "beforeId": "Die id des Ziels, vor das es kommt, oder null für das Ende.",
         "command": "Das Kommando als ein Objekt mit id und beforeId."
+      }
+    },
+    "addApproval": {
+      "help": "Eine neue, leere Freigabe am Ende der Liste anlegen.",
+      "params": {
+        "command": "Ein leeres Objekt; das Kommando nimmt keine Angaben."
+      }
+    },
+    "removeApproval": {
+      "help": "Eine Freigabe ohne Rückfrage löschen; rückgängig machbar.",
+      "params": {
+        "id": "Die id der Freigabe aus read().approvals.",
+        "command": "Das Kommando als ein Objekt mit id."
       }
     },
     "fitOrg": {

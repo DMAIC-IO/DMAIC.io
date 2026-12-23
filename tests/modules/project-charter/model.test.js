@@ -16,8 +16,9 @@ const SCHEMA = { _schema: { name: 'project-charter', version: '1.1' } };
 const node = (id, pid = null, over = {}) => ({ id, title: id, desc: '', pid, ...over });
 const goal = (id, over = {}) => ({ id, description: '', targetDate: '', metric: '', baseline: '', currentValue: '', confidenceInterval: '', targetValue: '', achievementLevel: 0, ...over });
 const EMPTY_HEADER = { number: '', area: '', process: '', customers: '', startDate: '', endDate: '' };
+const EMPTY_REST = { benefit: { hardSavings: '', softSavings: '' }, barriers: '', approvals: [], suitability: { significant: '', processBased: '', repeated: '', solutionUnknown: '' } };
 const saved = (over = {}) => ({
-  ...SCHEMA, header: { ...EMPTY_HEADER }, problemStatement: '', goals: [], orgChart: [],
+  ...SCHEMA, header: { ...EMPTY_HEADER }, ...structuredClone(EMPTY_REST), problemStatement: '', goals: [], orgChart: [],
   orgStyle: {
     nodeBg: '', nodeBorderColor: '', nodeBorderStyle: 'solid', nodeBorderWidth: 1, lineColor: '', lineStyle: 'solid', lineWidth: 2,
   },
@@ -28,6 +29,7 @@ suite('project-charter Model — Vorgaben', () => {
   test('leeres Model hat die Vorgaben', () => {
     const s = new State();
     assertDeepEqual(s.header, EMPTY_HEADER);
+    for (const [key, value] of Object.entries(EMPTY_REST)) assertDeepEqual(s[key], value);
     assertEqual(s.problemStatement, '');
     assertDeepEqual(s.goals, []);
     assertDeepEqual(s.orgChart, []);
@@ -37,7 +39,7 @@ suite('project-charter Model — Vorgaben', () => {
   });
   test('toJSON hat die gespeicherten Schlüssel und _schema 1.1', () => {
     const j = new State().toJSON();
-    assertDeepEqual(Object.keys(j).sort(), ['_schema', 'goals', 'header', 'orgChart', 'orgStyle', 'problemStatement']);
+    assertDeepEqual(Object.keys(j).sort(), ['_schema', 'approvals', 'barriers', 'benefit', 'goals', 'header', 'orgChart', 'orgStyle', 'problemStatement', 'suitability']);
     assertEqual(j._schema.version, '1.1');
   });
   test('fromJSON(null/undefined/{}) liefert gültigen Leerstand', () => {
@@ -50,6 +52,10 @@ suite('project-charter Model — Vorgaben', () => {
   test('Rundreise erhält Daten, Stilschlüssel nur wenn gesetzt', () => {
     const raw = saved({
       header: { number: 'P-7', area: 'Werk 2', process: 'Lackieren', customers: 'Montage', startDate: '2026-01-05', endDate: '2026-05-29' },
+      benefit: { hardSavings: '40 000 € im Jahr', softSavings: 'weniger Rückfragen' },
+      barriers: 'Prüfstand belegt',
+      approvals: [{ id: 'a1', role: 'Sponsor', name: 'S. Conti', date: '2026-01-09' }],
+      suitability: { significant: 'yes', processBased: 'yes', repeated: 'no', solutionUnknown: '' },
       problemStatement: 'Ein **Problem**',
       goals: [goal('g1', { description: 'D', targetDate: '2026-01-01', baseline: '42 min', currentValue: '35 min', confidenceInterval: '[33; 37]', achievementLevel: 50 })],
       orgChart: [node('n1'), node('n2', 'n1', { bg: '#abc', borderStyle: 'dashed', borderWidth: 3 })],
@@ -73,6 +79,13 @@ suite('project-charter Model — hasContent', () => {
     }
     assertEqual(State.fromJSON(saved()).hasContent(), false);
   });
+  test('benefit, barriers, sign-off and suitability are content', () => {
+    for (const over of [
+      { benefit: { hardSavings: '', softSavings: 'x' } }, { barriers: 'x' },
+      { approvals: [{ id: 'a', role: '', name: '', date: '' }] },
+      { suitability: { ...EMPTY_REST.suitability, repeated: 'no' } },
+    ]) assertEqual(State.fromJSON(saved(over)).hasContent(), true, JSON.stringify(over));
+  });
   test('leer false, mit Problem, Ziel oder Knoten true', () => {
     assertEqual(new State().hasContent(), false);
     assertEqual(State.fromJSON(saved({ problemStatement: 'x' })).hasContent(), true);
@@ -88,6 +101,20 @@ suite('project-charter Model — Schema', () => {
     const e = thrown(() => setFields(s, { problemStatement: 'a'.repeat(10001) }));
     assert(e, 'Ablehnung');
     assertEqual(s.problemStatement.length, 10004);
+  });
+  test('suitability takes yes, no or empty only', () => {
+    const s = new State();
+    setFields(s, { suitability: { ...EMPTY_REST.suitability, significant: 'yes' } });
+    assertEqual(s.suitability.significant, 'yes');
+    assert(thrown(() => setFields(s, { suitability: { ...EMPTY_REST.suitability, significant: 'maybe' } })) !== null, 'accepted');
+    assertEqual(s.suitability.significant, 'yes');
+  });
+  test('duplicate approval ids are refused on writing and renewed on loading', () => {
+    const twice = [{ id: 'a', role: 'Sponsor', name: '', date: '' }, { id: 'a', role: 'Controlling', name: '', date: '' }];
+    assert(thrown(() => setFields(new State(), { approvals: twice })) !== null, 'accepted');
+    const loaded = State.fromJSON(saved({ approvals: twice }), { repair: true }).approvals;
+    assertDeepEqual(loaded.map((a) => a.role), ['Sponsor', 'Controlling']);
+    assert(loaded[0].id !== loaded[1].id, 'ids still equal');
   });
   test('A9: achievementLevel 101 und -1 werden über setFields abgelehnt', () => {
     const s = new State();

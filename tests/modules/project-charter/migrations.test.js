@@ -23,6 +23,7 @@ function resolveDates(data) {
   const out = JSON.parse(JSON.stringify(data));
   for (const g of out.goals ?? []) g.targetDate = resolveDateOffset(g.targetDate);
   for (const key of ['startDate', 'endDate']) out.header[key] = resolveDateOffset(out.header[key]);
+  for (const a of out.approvals) a.date = resolveDateOffset(a.date);
   return out;
 }
 
@@ -45,7 +46,7 @@ suite('project-charter Migration — Beispiele', () => {
       assertDeepEqual(reports, []);
       assertEqual(m.problemStatement, raw.problemStatement);
       assertDeepEqual(m.goals, raw.goals);
-      assertDeepEqual(m.header, raw.header);
+      for (const key of ['header', 'benefit', 'barriers', 'approvals', 'suitability']) assertDeepEqual(m[key], raw[key]);
       assertDeepEqual(m.orgChart, raw.orgChart);
       assertDeepEqual(m.orgStyle, { ...m.orgStyle, ...raw.orgStyle });
     });
@@ -221,6 +222,12 @@ suite("project-charter Migration '1.0→1.1'", () => {
     orgStyle: {
       nodeBg: '#fff', nodeBorderColor: '', nodeBorderStyle: 'dashed', nodeBorderWidth: 3, lineColor: '', lineStyle: 'solid', lineWidth: 2,
     },
+  });
+
+  test('adds empty benefit, barriers, sign-off and suitability', () => {
+    const j = State.fromJSON(stored()).toJSON();
+    const { benefit, barriers, approvals, suitability } = j;
+    assertDeepEqual({ benefit, barriers, approvals, suitability }, { benefit: { hardSavings: '', softSavings: '' }, barriers: '', approvals: [], suitability: { significant: '', processBased: '', repeated: '', solutionUnknown: '' } });
   });
 
   test('adds an empty header', () => {

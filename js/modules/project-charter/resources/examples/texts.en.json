@@ -1,6 +1,9 @@
 {
   "$schema": "../../../../../schemas/example-texts.schema.json",
   "texts": {
+    "Weniger Gutscheine und Ersatzlieferungen": "Fewer vouchers and replacement deliveries",
+    "Bessere Bewertungen, mehr Stammkunden": "Better ratings, more regular customers",
+    "Abends fehlen Fahrer; zusätzliche Schichten muss die Geschäftsführung genehmigen": "Not enough drivers in the evening; extra shifts need management approval",
     "Filiale Innenstadt": "City centre branch",
     "Bestellung bis Übergabe an der Haustür": "Order to handover at the door",
     "Privatkunden, Büros im Mittagsgeschäft": "Private customers, offices at lunchtime",
@@ -38,6 +41,11 @@
   "same": [
     "Black Belt L. Becker",
     "M. Müller",
-    "Sponsor"
+    "Sponsor",
+    "S. Conti",
+    "L. Becker",
+    "-1M",
+    "+1M",
+    "+5M"
   ]
 }

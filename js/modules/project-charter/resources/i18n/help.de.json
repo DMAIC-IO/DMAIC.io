@@ -15,6 +15,11 @@
         },
         {
           "type": "definition",
+          "term": "Eignung für Six Sigma",
+          "content": "Vier Fragen vor dem Start: Ist die Aufgabe bedeutend genug? Hängt sie mit einem Prozess zusammen? Wird er immer wieder durchlaufen? Ist die Lösung unbekannt? Nur bei viermal Ja lohnt sich Six Sigma. Der Block ist freiwillig und anfangs zugeklappt."
+        },
+        {
+          "type": "definition",
           "term": "Problemstellung (Problem Statement)",
           "content": "Beschreibt knapp das aktuelle Problem mit Fakten: Was passiert? Wo, wann, wie oft? Welche Auswirkung hat es? Bewusst ohne Ursachen und ohne Lösungen — die werden später in Analyze und Improve erarbeitet."
         },
@@ -30,6 +35,11 @@
         },
         {
           "type": "definition",
+          "term": "Nutzen und Barrieren",
+          "content": "Messbare Einsparungen lassen sich in Geld nachweisen, weiche nur schwer. Barrieren sind Hindernisse, die die Projektleitung nicht selbst beseitigen kann, z. B. fehlende Kapazität oder Arbeitszeitregelungen. Sie gehören vor den Sponsor."
+        },
+        {
+          "type": "definition",
           "term": "ZEG (Zielerreichungsgrad)",
           "content": "Wie weit ist das Ziel erreicht? 0 = nicht begonnen, 100 = vollständig erreicht. Den Wert im Lauf des Projekts nachführen — so zeigt der Projektauftrag jederzeit den Stand."
         },
@@ -42,6 +52,11 @@
           "type": "definition",
           "term": "Organigramm (Team und Rollen)",
           "content": "Sponsor, Projektleiter (Black/Green Belt), Kernteam. Klar dokumentierte Rollen vermeiden später Zuständigkeitslücken. Zuständigkeiten im Detail regelt die RACI-Matrix, Interessen und Einfluss die Stakeholder-Analyse."
+        },
+        {
+          "type": "definition",
+          "term": "Freigabe",
+          "content": "Wer dem Auftrag zugestimmt hat, mit Rolle, Name und Datum — mindestens Sponsor und Projektleitung. Der Eintrag sperrt nichts und ersetzt keine rechtsgültige Unterschrift."
         }
       ]
     },
@@ -51,13 +66,15 @@
         {
           "type": "list",
           "items": [
+            "Eignung prüfen: Passt das Thema zu Six Sigma?",
             "Projektdaten eintragen: Prozess, Kunden, Start und geplantes Ende.",
             "{{term:problembeschreibung|Problemstellung}} in 2–4 Sätzen formulieren — mit Fakten, ohne Vermutungen.",
             "In der Problembeschreibung auch festhalten, was NICHT Teil des Projekts ist.",
             "Ziele anlegen, jeweils mit Messgröße, Basis, Zielwert und Zieldatum.",
+            "Nutzen und Barrieren festhalten.",
             "Im Organigramm Team und Rollen eintragen, mindestens Sponsor und Projektleiter.",
             "Aktuelle Werte und ZEG der Ziele im Projektverlauf nachführen.",
-            "Charter mit Sponsor abstimmen und freigeben — er ist die Basis für alles, was folgt."
+            "Charter mit Sponsor abstimmen und die Freigabe eintragen — er ist die Basis für alles, was folgt."
           ]
         }
       ]

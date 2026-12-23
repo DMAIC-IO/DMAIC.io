@@ -24920,6 +24920,43 @@ export const API_REGISTRY = {
           }
         }
       },
+      "addApproval": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addApproval",
+        "keysHelp": "actions.addApproval.params",
+        "keys": {}
+      },
+      "removeApproval": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeApproval",
+        "keysHelp": "actions.removeApproval.params",
+        "keys": {
+          "id": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
       "addOrgNode": {
         "target": "model",
         "params": [
@@ -25126,6 +25163,11 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false
       },
+      "suitability": {
+        "type": "{ significant: ''|'yes'|'no', processBased: ''|'yes'|'no', repeated: ''|'yes'|'no', solutionUnknown: ''|'yes'|'no' }",
+        "help": "",
+        "bulk": false
+      },
       "problemStatement": {
         "type": "string",
         "help": "",
@@ -25138,6 +25180,21 @@ export const API_REGISTRY = {
       },
       "goals": {
         "type": "{ id: string, description: string, targetDate: string, metric: string, baseline: string, currentValue: string, confidenceInterval: string, targetValue: string, achievementLevel: number }[]",
+        "help": "",
+        "bulk": false
+      },
+      "benefit": {
+        "type": "{ hardSavings: string, softSavings: string }",
+        "help": "",
+        "bulk": false
+      },
+      "barriers": {
+        "type": "string",
+        "help": "",
+        "bulk": false
+      },
+      "approvals": {
+        "type": "{ id: string, role: string, name: string, date: string }[]",
         "help": "",
         "bulk": false
       },
@@ -25156,8 +25213,12 @@ export const API_REGISTRY = {
     "viewFields": [],
     "settable": [
       "header",
+      "suitability",
       "problemStatement",
       "goals",
+      "benefit",
+      "barriers",
+      "approvals",
       "orgChart",
       "orgStyle"
     ],

@@ -31,6 +31,59 @@
   margin: 0;
 }
 
+/* ===== Suitability ===== */
+
+/* Looks like .dmike-split__output-section, but must not carry that class: the
+   global collapse handler would hide the content that <details> opens. */
+.pc__suitability-summary {
+  align-items: center;
+  border-bottom: var(--border-width) solid var(--color-border-secondary);
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  display: flex;
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xs);
+  gap: var(--spacing-s);
+  letter-spacing: 0.08em;
+  list-style: none;
+  margin-bottom: var(--spacing-sm);
+  padding-bottom: var(--spacing-xs);
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.pc__suitability-section:not([open]) .pc__suitability-chevron {
+  transform: rotate(-90deg);
+}
+
+.pc__question > label {
+  flex: 0 1 420px;
+}
+
+.pc__suitability-verdict {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  margin: 0;
+}
+
+.pc__suitability-verdict--fit   { color: var(--color-success); }
+.pc__suitability-verdict--unfit { color: var(--color-warning); }
+
+/* ===== Benefit, sign-off ===== */
+.pc__grow {
+  field-sizing: content;
+  min-height: 72px;
+}
+
+.pc__approval-section {
+  margin-bottom: 0;
+}
+
+.pc__approvals-table-wrap {
+  max-width: 900px;
+  margin-bottom: var(--spacing-sm);
+}
+
 /* ===== Goals Table ===== */
 .pc__no-goals {
   color: var(--color-text-secondary);
@@ -65,6 +118,7 @@
    inside them get min-width:1px so they don't force the column wider. */
 .pc__col-date  { width: 1%; white-space: nowrap; }
 .pc__col-metric { width: 200px; }
+
 .pc__col-value,
 .pc__col-target { width: 90px; }
 .pc__col-zeg   { width: 110px; }
@@ -136,7 +190,6 @@
 .pc__org-section {
   display: flex;
   flex-direction: column;
-  margin-bottom: 0;
 }
 
 /* Toolbar */

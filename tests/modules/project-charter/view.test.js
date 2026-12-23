@@ -12,6 +12,7 @@ import mod from '../../../js/modules/project-charter/viewmodel/viewmodel.js';
 import { registerFieldDirective } from '../../../js/core/field-directive.js';
 import { registerCommandDirectives } from '../../../js/core/command-directives.js';
 import { registerWidgetDirective } from '../../../js/core/widget-directive.js';
+import { initCollapsibleSections } from '../../../js/frame/helpers.js';
 import { todayISO, addDaysISO } from '../../../js/core/local-date.js';
 import { WIDGETS } from '../../../js/widgets/registry.js';
 import { WIDGET_I18N } from '../../widget-i18n.js';
@@ -22,6 +23,8 @@ const flush = () => new Promise((r) => setTimeout(r, 0));
 const settle = async () => { for (let i = 0; i < 4; i++) await flush(); };
 const mounted = [];
 let ready = false;
+/** The app's document-level collapse handler; started once, it cannot be removed. */
+let collapsibleStarted = false;
 
 /** Echte Vorlage unter ihrem Schlüssel; Direktiven wie in app.js. */
 async function ensureTemplate() {
@@ -92,7 +95,7 @@ suite('project-charter view: Gerüst und Problembeschreibung', () => {
   test('Modul hängt ein: Projektdaten, Problem, Ziele, Organigramm-Bereich', async () => {
     const h = await mount();
     assertTrue(h.$('.project-charter') !== null, 'kein Modulcontainer');
-    assertEqual(h.$$('.pc__section').length, 4);
+    assertEqual(h.$$('.pc__section').length, 7);
     assertTrue(h.$('.pc__org-section') !== null, 'Organigramm-Bereich fehlt');
     assertTrue(h.$('.pc__no-goals') !== null, 'Hinweis ohne Ziele fehlt');
   });
@@ -248,7 +251,7 @@ suite('project-charter view: table export', () => {
   test('one row per goal with raw values, no grip/number/delete column', async () => {
     const h = await mount({
       _schema: { name: 'project-charter', version: '1.1' },
-      problemStatement: '', orgChart: [],
+      problemStatement: '', orgChart: [], benefit: { hardSavings: '', softSavings: '' }, barriers: '', approvals: [], suitability: { significant: '', processBased: '', repeated: '', solutionUnknown: '' },
       header: { number: '', area: '', process: '', customers: '', startDate: '', endDate: '' },
       orgStyle: { nodeBg: '', nodeBorderColor: '', nodeBorderStyle: 'solid', nodeBorderWidth: 1, lineColor: '', lineStyle: 'solid', lineWidth: 2 },
       goals: [
@@ -293,5 +296,58 @@ suite('project-charter view: project data', () => {
     await settle();
     assertTrue(!headerField(h, 'endDate').classList.contains('pc__date--past'), 'still marked');
     assertTrue(h.$('.pc__header-hint') === null, 'hint still shown');
+  });
+});
+
+suite('project-charter view: benefit, sign-off, suitability', () => {
+  test('benefit and barriers write to the model', async () => {
+    const h = await mount();
+    type(h.$('.pc__benefit-section [data-field="hardSavings"]'), '40 000 €');
+    type(h.$('.pc__benefit-section [data-field="softSavings"]'), 'weniger Rückfragen');
+    type(h.$('.pc__benefit-section [data-field="barriers"]'), 'Prüfstand belegt');
+    await settle();
+    assertEqual(JSON.stringify(h.vm().model.benefit), JSON.stringify({ hardSavings: '40 000 €', softSavings: 'weniger Rückfragen' }));
+    assertEqual(h.vm().model.barriers, 'Prüfstand belegt');
+  });
+
+  test('a sign-off line is added, filled and exported', async () => {
+    const h = await mount();
+    assertEqual(h.vm().approvalsTableExport(), null);
+    h.$('.pc__add-approval').click();
+    await settle();
+    const row = h.$('.pc__approval-row');
+    assertTrue(!!row.querySelector('.dmike-del-btn').closest('.dmike-del-btn-host'), 'delete button never shows on hover');
+    type(row.querySelector('[data-field="role"]'), 'Sponsor');
+    type(row.querySelector('[data-field="name"]'), 'S. Conti');
+    type(row.querySelector('[data-field="date"]'), '2027-01-09');
+    await settle();
+    const { role, name, date } = h.vm().model.approvals[0];
+    assertEqual(JSON.stringify([role, name, date]), JSON.stringify(['Sponsor', 'S. Conti', '2027-01-09']));
+    const d = JSON.parse(JSON.stringify(h.vm().approvalsTableExport()));
+    assertEqual(d.title, 'approvals');
+    assertEqual(JSON.stringify(d.rows), JSON.stringify([['Sponsor', 'S. Conti', '2027-01-09']]));
+  });
+
+  test('a click on the suitability heading opens it and leaves the content visible', async () => {
+    if (!collapsibleStarted) { initCollapsibleSections(); collapsibleStarted = true; }
+    const h = await mount();
+    const section = h.$('.pc__suitability-section');
+    section.querySelector('summary').click();
+    await settle();
+    assertTrue(section.open, 'not open');
+    assertEqual(section.querySelectorAll('.dmike-split__output-section-hidden').length, 0);
+  });
+
+  test('suitability starts collapsed; answers write to the model and change the verdict', async () => {
+    const h = await mount();
+    assertTrue(!h.$('.pc__suitability-section').open, 'open at first');
+    assertEqual(h.$('.pc__suitability-verdict').textContent, 'suitability.open');
+    for (const key of ['significant', 'processBased', 'repeated', 'solutionUnknown']) type(h.$(`.pc__suitability-section [data-field="${key}"]`), 'yes');
+    await settle();
+    assertEqual(h.$('.pc__suitability-verdict').textContent, 'suitability.fit');
+    type(h.$('.pc__suitability-section [data-field="repeated"]'), 'no');
+    await settle();
+    assertEqual(h.vm().model.suitability.repeated, 'no');
+    assertEqual(h.$('.pc__suitability-verdict').textContent, 'suitability.unfit');
   });
 });

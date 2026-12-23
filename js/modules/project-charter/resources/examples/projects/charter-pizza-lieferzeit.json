@@ -10,6 +10,12 @@
     "startDate": "-1M",
     "endDate": "+5M"
   },
+  "suitability": {
+    "significant": "yes",
+    "processBased": "yes",
+    "repeated": "yes",
+    "solutionUnknown": "yes"
+  },
   "problemStatement": "Lieferzeiten der Bella Margherita liegen seit Q3 im Schnitt bei 25 min, aber fast jede vierte Lieferung dauert länger als die zugesagten 30 min, einzelne über 40 min. Reklamationsquote wegen kalter Pizza ist von 4 % auf 11 % gestiegen. Im Mittagsgeschäft und in den Abendspitzen häufen sich die Verspätungen.",
   "goals": [
     {
@@ -44,6 +50,25 @@
       "confidenceInterval": "[4; 9]",
       "targetValue": "5",
       "achievementLevel": 85
+    }
+  ],
+  "benefit": {
+    "hardSavings": "Weniger Gutscheine und Ersatzlieferungen",
+    "softSavings": "Bessere Bewertungen, mehr Stammkunden"
+  },
+  "barriers": "Abends fehlen Fahrer; zusätzliche Schichten muss die Geschäftsführung genehmigen",
+  "approvals": [
+    {
+      "id": "a1",
+      "role": "Sponsor",
+      "name": "S. Conti",
+      "date": "-10d"
+    },
+    {
+      "id": "a2",
+      "role": "Projektleitung",
+      "name": "L. Becker",
+      "date": "-10d"
     }
   ],
   "orgChart": [

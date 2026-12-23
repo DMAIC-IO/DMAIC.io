@@ -15,6 +15,11 @@
         },
         {
           "type": "definition",
+          "term": "Suitability for Six Sigma",
+          "content": "Four questions before the start: Is the task important enough? Is it tied to a process? Does the process run again and again? Is the solution unknown? Six Sigma is worth it only with four times yes. The block is optional and collapsed at first."
+        },
+        {
+          "type": "definition",
           "term": "Problem statement",
           "content": "Briefly describes the current problem with facts: what is happening, where, when, how often, and with what impact? Deliberately without causes and without solutions — those come later in Analyze and Improve."
         },
@@ -30,6 +35,11 @@
         },
         {
           "type": "definition",
+          "term": "Benefit and barriers",
+          "content": "Hard savings can be proven in money, soft savings hardly. Barriers are obstacles the project leader cannot remove alone, e.g. missing capacity or working time rules. They belong in front of the sponsor."
+        },
+        {
+          "type": "definition",
           "term": "GAL (goal achievement level)",
           "content": "How far has the goal been reached? 0 = not started, 100 = fully achieved. Keep the value up to date during the project — that way the charter always shows the current state."
         },
@@ -42,6 +52,11 @@
           "type": "definition",
           "term": "Org chart (team and roles)",
           "content": "Sponsor, project leader (Black/Green Belt), core team. Clearly documented roles avoid responsibility gaps later. The RACI matrix covers responsibilities in detail, the stakeholder analysis covers interests and influence."
+        },
+        {
+          "type": "definition",
+          "term": "Sign-off",
+          "content": "Who agreed to the charter, with role, name and date — at least sponsor and project leader. The entry locks nothing and does not replace a legally valid signature."
         }
       ]
     },
@@ -51,10 +66,12 @@
         {
           "type": "list",
           "items": [
+            "Check the suitability: does the topic fit Six Sigma?",
             "Enter the project data: process, customers, start and planned end.",
             "Write the problem statement in 2–4 sentences — with facts, no speculation.",
             "In the problem statement, also record what is NOT part of the project.",
             "Create goals, each with metric, baseline, target value, and target date.",
+            "Record benefit and barriers.",
             "Add team and roles in the org chart, at minimum sponsor and project leader.",
             "Keep the current value and the GAL of each goal up to date as the project progresses.",
             "Align the charter with the sponsor and get sign-off — it is the basis for everything that follows."

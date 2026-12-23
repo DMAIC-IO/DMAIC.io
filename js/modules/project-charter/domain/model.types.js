@@ -4,8 +4,12 @@
 /**
  * @typedef {object} StateFields
  * @property {{ number: string, area: string, process: string, customers: string, startDate: string, endDate: string }} header
+ * @property {{ significant: ''|'yes'|'no', processBased: ''|'yes'|'no', repeated: ''|'yes'|'no', solutionUnknown: ''|'yes'|'no' }} suitability
  * @property {string} problemStatement
  * @property {{ id: string, description: string, targetDate: string, metric: string, baseline: string, currentValue: string, confidenceInterval: string, targetValue: string, achievementLevel: number }[]} goals
+ * @property {{ hardSavings: string, softSavings: string }} benefit
+ * @property {string} barriers
+ * @property {{ id: string, role: string, name: string, date: string }[]} approvals
  * @property {Array<{ id: string, title: string, desc: string, pid: string|null, bg?: string, borderColor?: string, borderStyle?: ''|'dashed'|'dotted', borderWidth?: number }>} orgChart
  * @property {{ nodeBg: string, nodeBorderColor: string, nodeBorderStyle: 'solid'|'dashed'|'dotted', nodeBorderWidth: number, lineColor: string, lineStyle: 'solid'|'dashed'|'dotted', lineWidth: number }} orgStyle
  */
@@ -27,6 +31,15 @@
  * @typedef {object} MoveGoalCommand
  * @property {string} id
  * @property {string|null} beforeId
+ */
+
+/**
+ * @typedef {{}} AddApprovalCommand
+ */
+
+/**
+ * @typedef {object} RemoveApprovalCommand
+ * @property {string} id
  */
 
 /**
@@ -77,13 +90,15 @@
  *   addGoal(cmd: AddGoalCommand): string,
  *   removeGoal(cmd: RemoveGoalCommand): void,
  *   moveGoal(cmd: MoveGoalCommand): void,
+ *   addApproval(cmd: AddApprovalCommand): string,
+ *   removeApproval(cmd: RemoveApprovalCommand): void,
  *   addOrgNode(cmd: AddOrgNodeCommand): string,
  *   updateOrgNode(cmd: UpdateOrgNodeCommand): void,
  *   setOrgNodeStyle(cmd: SetOrgNodeStyleCommand): void,
  *   setOrgNodeBorderWidth(cmd: SetOrgNodeBorderWidthCommand): void,
  *   removeOrgNode(cmd: RemoveOrgNodeCommand): number,
  *   moveOrgNode(cmd: MoveOrgNodeCommand): void,
- *   execute(cmd: ({ type: 'addGoal' } & AddGoalCommand) | ({ type: 'removeGoal' } & RemoveGoalCommand) | ({ type: 'moveGoal' } & MoveGoalCommand) | ({ type: 'addOrgNode' } & AddOrgNodeCommand) | ({ type: 'updateOrgNode' } & UpdateOrgNodeCommand) | ({ type: 'setOrgNodeStyle' } & SetOrgNodeStyleCommand) | ({ type: 'setOrgNodeBorderWidth' } & SetOrgNodeBorderWidthCommand) | ({ type: 'removeOrgNode' } & RemoveOrgNodeCommand) | ({ type: 'moveOrgNode' } & MoveOrgNodeCommand)): unknown,
+ *   execute(cmd: ({ type: 'addGoal' } & AddGoalCommand) | ({ type: 'removeGoal' } & RemoveGoalCommand) | ({ type: 'moveGoal' } & MoveGoalCommand) | ({ type: 'addApproval' } & AddApprovalCommand) | ({ type: 'removeApproval' } & RemoveApprovalCommand) | ({ type: 'addOrgNode' } & AddOrgNodeCommand) | ({ type: 'updateOrgNode' } & UpdateOrgNodeCommand) | ({ type: 'setOrgNodeStyle' } & SetOrgNodeStyleCommand) | ({ type: 'setOrgNodeBorderWidth' } & SetOrgNodeBorderWidthCommand) | ({ type: 'removeOrgNode' } & RemoveOrgNodeCommand) | ({ type: 'moveOrgNode' } & MoveOrgNodeCommand)): unknown,
  *   toJSON(): object,
  *   hasContent(): boolean,
  *   readonly context: import('../../../core/model.js').ModelContext,

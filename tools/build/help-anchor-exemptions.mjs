@@ -20,6 +20,7 @@ export const HELP_ANCHOR_EXEMPTIONS = {
   ],
   'project-charter': [
     { name: 'actions.removeGoal', reason: 'Löschknopf je Zielzeile; ein Fragezeichen je Zeile wäre Rauschen' },
+    { name: 'actions.removeApproval', reason: 'Löschknopf je Freigabezeile; ein Fragezeichen je Zeile wäre Rauschen' },
     { name: 'actions.moveGoal', reason: 'Ziehgriff je Zielzeile, keine Beschriftung' },
     { name: 'actions.removeOrgNode', reason: 'Löschknopf je Position im Organigramm; ein Fragezeichen je Knoten wäre Rauschen' },
     { name: 'actions.moveOrgNode', reason: 'Ziehen im Organigramm, keine Eingabe' },

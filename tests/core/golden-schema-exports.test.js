@@ -147,6 +147,18 @@ const withAnnotationSets = (saved) => ({ ...saved, annotationSets: [] });
  * Per module: the saved versions concerned and the expected state.
  */
 const CONTENT_BUMPS = {
+  'project-charter': {
+    from: ['1.0'],
+    expected: (/** @type {any} */ saved) => ({
+      ...saved,
+      header: { number: '', area: '', process: '', customers: '', startDate: '', endDate: '' },
+      suitability: { significant: '', processBased: '', repeated: '', solutionUnknown: '' },
+      benefit: { hardSavings: '', softSavings: '' },
+      barriers: '',
+      approvals: [],
+      goals: saved.goals.map((/** @type {any} */ goal) => ({ ...goal, baseline: '', currentValue: '', confidenceInterval: '' })),
+    }),
+  },
   'pairwise-comparison': {
     from: ['1.0'],
     expected: (/** @type {any} */ saved) => ({

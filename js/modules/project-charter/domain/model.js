@@ -5,7 +5,8 @@
  * Knotenliste mit `pid` (Geschwisterfolge = Listenfolge) und der globale
  * Organigrammstil. Ohne DOM, ohne i18n.
  *
- * Gespeichert: `{ _schema, header, problemStatement, goals, orgChart, orgStyle }`.
+ * Gespeichert: `{ _schema, header, suitability, problemStatement, goals,
+ * benefit, barriers, approvals, orgChart, orgStyle }`.
  * Stilschlüssel eines Knotens stehen nur, wenn sie gesetzt sind (fehlend =
  * erbt vom globalen Stil). Dass ids und Baum stimmig sind, sichern die
  * Invarianten — beim Laden repariert, beim Schreiben abgelehnt.
@@ -57,6 +58,9 @@ function renewDuplicateIds(items) {
   }
 }
 
+/** Answers to a suitability question; empty = not answered yet. */
+const ANSWERS = ['', 'yes', 'no'];
+
 const TITLE_MAX = 100;
 const DESC_MAX = 300;
 const NODE_STYLE_KEYS = ['bg', 'borderColor', 'borderStyle'];
@@ -96,6 +100,12 @@ export class State extends defineModel({
       startDate: text(),
       endDate: text(),
     }),
+    suitability: object({
+      significant: oneOf(ANSWERS),
+      processBased: oneOf(ANSWERS),
+      repeated: oneOf(ANSWERS),
+      solutionUnknown: oneOf(ANSWERS),
+    }),
     problemStatement: richText({ maxLength: 10000 }),
     goals: list(object({
       id: text(),
@@ -107,6 +117,17 @@ export class State extends defineModel({
       confidenceInterval: text(),
       targetValue: text(),
       achievementLevel: number({ integer: true, min: 0, max: 100 }),
+    })),
+    benefit: object({
+      hardSavings: text(),
+      softSavings: text(),
+    }),
+    barriers: text(),
+    approvals: list(object({
+      id: text(),
+      role: text(),
+      name: text(),
+      date: text(),
     })),
     orgChart: list(object({
       id: text(),
@@ -130,12 +151,13 @@ export class State extends defineModel({
   },
   invariants: {
     uniqueIds: {
-      fields: ['goals', 'orgChart'],
+      fields: ['goals', 'approvals', 'orgChart'],
       test(m) {
-        return distinct(m.goals.map((g) => g.id)) && distinct(m.orgChart.map((n) => n.id));
+        return distinct(m.goals.map((g) => g.id)) && distinct(m.approvals.map((a) => a.id)) && distinct(m.orgChart.map((n) => n.id));
       },
       repair(m) {
         renewDuplicateIds(m._v.goals);
+        renewDuplicateIds(m._v.approvals);
         renewDuplicateIds(m._v.orgChart);
       },
     },
@@ -191,6 +213,20 @@ export class State extends defineModel({
         const at = beforeId === null ? rest.length : rest.findIndex((g) => g.id === beforeId);
         rest.splice(at, 0, goal);
         this.goals = rest;
+      },
+    }),
+    addApproval: command({
+      returns: text(),
+      run() {
+        const id = uid();
+        this.approvals.push({ id, role: '', name: '', date: '' });
+        return id;
+      },
+    }),
+    removeApproval: command({
+      params: { id: idOf('approvals') },
+      run({ id }) {
+        this.approvals = this.approvals.filter((a) => a.id !== id);
       },
     }),
     addOrgNode: command({
@@ -290,6 +326,7 @@ export class State extends defineModel({
    * @returns {boolean}
    */
   hasContent() {
-    return Object.values(this.header).some((v) => v !== '') || this.problemStatement !== '' || this.goals.length > 0 || this.orgChart.length > 0;
+    const texts = [...Object.values(this.header), ...Object.values(this.suitability), this.problemStatement, ...Object.values(this.benefit), this.barriers];
+    return texts.some((v) => v !== '') || [this.goals, this.approvals, this.orgChart].some((l) => l.length > 0);
   }
 }

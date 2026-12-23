@@ -41,6 +41,46 @@
       </div>
     </section>
 
+    <!-- Suitability: optional, collapsed at first -->
+    <details class="pc__section pc__suitability-section">
+      <summary class="pc__suitability-summary"><span class="icon icon--sm pc__suitability-chevron" data-icon="nav.expand-down" aria-hidden="true"></span><span data-help-key="modules.project-charter.fields.suitability.help" x-text="t('suitability.title')"></span></summary>
+      <div class="pc__questions">
+        <div class="field-group field-group--inline pc__question">
+          <label data-help-key="modules.project-charter.fields.suitability.significant.help" x-text="t('suitability.significant')"></label>
+          <select class="field field--sm field--inline" data-field="significant" data-help-key="" :aria-label="t('suitability.significant')" x-field="model.suitability.significant">
+            <option value="" x-text="t('suitability.unanswered')"></option>
+            <option value="yes" x-text="t('suitability.yes')"></option>
+            <option value="no" x-text="t('suitability.no')"></option>
+          </select>
+        </div>
+        <div class="field-group field-group--inline pc__question">
+          <label data-help-key="modules.project-charter.fields.suitability.processBased.help" x-text="t('suitability.processBased')"></label>
+          <select class="field field--sm field--inline" data-field="processBased" data-help-key="" :aria-label="t('suitability.processBased')" x-field="model.suitability.processBased">
+            <option value="" x-text="t('suitability.unanswered')"></option>
+            <option value="yes" x-text="t('suitability.yes')"></option>
+            <option value="no" x-text="t('suitability.no')"></option>
+          </select>
+        </div>
+        <div class="field-group field-group--inline pc__question">
+          <label data-help-key="modules.project-charter.fields.suitability.repeated.help" x-text="t('suitability.repeated')"></label>
+          <select class="field field--sm field--inline" data-field="repeated" data-help-key="" :aria-label="t('suitability.repeated')" x-field="model.suitability.repeated">
+            <option value="" x-text="t('suitability.unanswered')"></option>
+            <option value="yes" x-text="t('suitability.yes')"></option>
+            <option value="no" x-text="t('suitability.no')"></option>
+          </select>
+        </div>
+        <div class="field-group field-group--inline pc__question">
+          <label data-help-key="modules.project-charter.fields.suitability.solutionUnknown.help" x-text="t('suitability.solutionUnknown')"></label>
+          <select class="field field--sm field--inline" data-field="solutionUnknown" data-help-key="" :aria-label="t('suitability.solutionUnknown')" x-field="model.suitability.solutionUnknown">
+            <option value="" x-text="t('suitability.unanswered')"></option>
+            <option value="yes" x-text="t('suitability.yes')"></option>
+            <option value="no" x-text="t('suitability.no')"></option>
+          </select>
+        </div>
+      </div>
+      <p class="pc__suitability-verdict" role="status" :class="verdictClass()" x-text="verdictText()"></p>
+    </details>
+
     <!-- Problembeschreibung -->
     <section class="pc__section pc__problem-section">
       <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span data-help-key="modules.project-charter.fields.problemStatement.help" x-text="t('problemStatement')"></span></div>
@@ -147,6 +187,28 @@
 
       <button class="btn btn--secondary btn--sm pc__add-btn" type="button" data-help-key="modules.project-charter.actions.addGoal.help"
         @click="addGoalAndFocus()" x-text="t('addGoalLabel')"></button>
+    </section>
+
+    <!-- Benefit and barriers -->
+    <section class="pc__section pc__benefit-section">
+      <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span data-help-key="modules.project-charter.fields.benefit.help" x-text="t('benefit')"></span></div>
+      <div class="field-grid field-grid--3">
+        <div class="field-group">
+          <label data-help-key="modules.project-charter.fields.benefit.hardSavings.help" x-text="t('hardSavings')"></label>
+          <textarea class="field field--sm pc__grow" rows="3" data-field="hardSavings" data-help-key="" :aria-label="t('hardSavings')" :placeholder="t('hardSavingsPlaceholder')"
+            x-model="model.benefit.hardSavings"></textarea>
+        </div>
+        <div class="field-group">
+          <label data-help-key="modules.project-charter.fields.benefit.softSavings.help" x-text="t('softSavings')"></label>
+          <textarea class="field field--sm pc__grow" rows="3" data-field="softSavings" data-help-key="" :aria-label="t('softSavings')" :placeholder="t('softSavingsPlaceholder')"
+            x-model="model.benefit.softSavings"></textarea>
+        </div>
+        <div class="field-group">
+          <label data-help-key="modules.project-charter.fields.barriers.help" x-text="t('barriers')"></label>
+          <textarea class="field field--sm pc__grow" rows="3" data-field="barriers" data-help-key="" :aria-label="t('barriers')" :placeholder="t('barriersPlaceholder')"
+            x-model="model.barriers"></textarea>
+        </div>
+      </div>
     </section>
 
     <!-- Organigramm -->
@@ -261,6 +323,40 @@
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- Sign-off -->
+    <section class="pc__section pc__approval-section">
+      <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span data-help-key="modules.project-charter.fields.approvals.help" x-text="t('approvals')"></span></div>
+      <template x-if="model.approvals.length > 0">
+        <div class="pc__approvals-table-wrap" x-table-export="approvalsTableExport">
+          <table class="dmike-table pc__approvals-table">
+            <thead>
+              <tr>
+                <th><span data-help-key="modules.project-charter.fields.approvals.role.help" x-text="t('approvalRole')"></span></th>
+                <th><span data-help-key="modules.project-charter.fields.approvals.name.help" x-text="t('approvalName')"></span></th>
+                <th><span data-help-key="modules.project-charter.fields.approvals.date.help" x-text="t('approvalDate')"></span></th>
+                <th class="pc__col-del" :aria-label="t('deleteApproval')"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <template x-for="a in model.approvals" :key="a.id">
+                <tr class="pc__approval-row dmike-del-btn-host" :data-id="a.id">
+                  <td><input class="field field--sm field--ghost pc__cell-input" type="text" data-field="role" :aria-label="t('approvalRole')" x-model="a.role"></td>
+                  <td><input class="field field--sm field--ghost pc__cell-input" type="text" data-field="name" :aria-label="t('approvalName')" x-model="a.name"></td>
+                  <td><input class="field field--sm field--ghost pc__cell-input" type="date" data-field="date" :aria-label="t('approvalDate')" x-model="a.date"></td>
+                  <td class="pc__col-del">
+                    <button class="dmike-del-btn" type="button" data-help-key="" :title="t('deleteApproval')" :aria-label="t('deleteApproval')"
+                      x-command="removeApproval" :data-arg-id="a.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+      </template>
+      <button class="btn btn--secondary btn--sm pc__add-approval" type="button" data-help-key="modules.project-charter.actions.addApproval.help"
+        @click="addApprovalAndFocus()" x-text="t('addApprovalLabel')"></button>
     </section>
 
   </div>

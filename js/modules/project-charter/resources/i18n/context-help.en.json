@@ -22,6 +22,21 @@
         "help": "When the project should be finished: YYYY-MM-DD or \"\". A hint appears if it is before the start."
       }
     },
+    "suitability": {
+      "help": "Four questions before the project starts, optional. Six Sigma is worth it only if all are answered with yes. yes, no or \"\" for open.",
+      "significant": {
+        "help": "Is the task with its potential important enough for a project? yes, no or \"\"."
+      },
+      "processBased": {
+        "help": "Is it about a workflow, not a one-time event? yes, no or \"\"."
+      },
+      "repeated": {
+        "help": "Does the process run often enough to collect and compare data? yes, no or \"\"."
+      },
+      "solutionUnknown": {
+        "help": "Is the solution still unknown? If it is known, putting it into practice is enough. yes, no or \"\"."
+      }
+    },
     "problemStatement": {
       "help": "What the problem is, since when, what its impact is, and what is out of scope."
     },
@@ -46,13 +61,40 @@
         "help": "The value of the metric as last measured."
       },
       "confidenceInterval": {
-        "help": "The confidence interval of the current value, for example [31; 36]. It shows how certain the value is."
+        "help": "The confidence interval of the current value, for example 31 to 36. It shows how certain the value is."
       },
       "targetValue": {
         "help": "The value to reach."
       },
       "achievementLevel": {
         "help": "Goal achievement from 0 to 100."
+      }
+    },
+    "benefit": {
+      "help": "What the project brings and what stands in its way.",
+      "hardSavings": {
+        "help": "Savings that can be proven in money, for example less scrap or material."
+      },
+      "softSavings": {
+        "help": "Benefit that is hard to measure in money, for example fewer queries."
+      }
+    },
+    "barriers": {
+      "help": "Obstacles the project leader cannot remove alone, for example missing capacity. This is where the sponsor helps."
+    },
+    "approvals": {
+      "help": "Who agreed to the project charter, with role, name and date. The entry locks nothing and does not replace a signature.",
+      "id": {
+        "help": "The id of the sign-off."
+      },
+      "role": {
+        "help": "The role, for example sponsor or project leader."
+      },
+      "name": {
+        "help": "The name of the person."
+      },
+      "date": {
+        "help": "When the person agreed: YYYY-MM-DD or \"\"."
       }
     },
     "orgChart": {
@@ -147,7 +189,7 @@
   },
   "actions": {
     "read": {
-      "help": "Read the state of the project charter: project data, problem statement, goals, org chart and its style.",
+      "help": "Read the state of the project charter: project data, suitability, problem statement, goals, benefit, barriers, sign-off, org chart and its style.",
       "params": {}
     },
     "addGoal": {
@@ -169,6 +211,19 @@
         "id": "The id of the goal to move.",
         "beforeId": "The id of the goal it goes before, or null for the end.",
         "command": "The command as one object with id and beforeId."
+      }
+    },
+    "addApproval": {
+      "help": "Add a new, empty sign-off at the end of the list.",
+      "params": {
+        "command": "An empty object; the command takes no arguments."
+      }
+    },
+    "removeApproval": {
+      "help": "Delete a sign-off without asking; can be undone.",
+      "params": {
+        "id": "The id of the sign-off from read().approvals.",
+        "command": "The command as one object with id."
       }
     },
     "fitOrg": {

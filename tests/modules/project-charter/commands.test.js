@@ -234,3 +234,21 @@ suite('project-charter Kommandos — moveOrgNode', () => {
     assertEqual(m.orgChart.length, 6);
   });
 });
+
+suite('project-charter commands — sign-off', () => {
+  test('addApproval appends an empty line and returns its id', () => {
+    const s = new State();
+    const id = s.addApproval({});
+    assertDeepEqual(s.toJSON().approvals, [{ id, role: '', name: '', date: '' }]);
+  });
+  test('removeApproval removes the line; an unknown id is refused', () => {
+    const s = new State();
+    const a = s.addApproval({});
+    const b = s.addApproval({});
+    s.removeApproval({ id: a });
+    assertDeepEqual(s.approvals.map((x) => x.id), [b]);
+    let error = null;
+    try { s.removeApproval({ id: 'nope' }); } catch (e) { error = e; }
+    assertEqual(error?.param, 'id');
+  });
+});
