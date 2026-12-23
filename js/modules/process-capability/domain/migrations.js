@@ -94,3 +94,14 @@ export function from0(json) {
     embeddedLabel: typeof d.embeddedLabel === 'string' ? d.embeddedLabel : '',
   };
 }
+
+/**
+ * 1.0 → 1.1: the evaluation. Every older state was computed with the normal
+ * distribution and stays that way.
+ * @param {any} json stored state of version 1.0
+ * @returns {any}
+ */
+export function from10(json) {
+  if (!json.params) return json;
+  return { ...json, params: { ...json.params, evaluation: 'normal', boxcoxLambda: null } };
+}

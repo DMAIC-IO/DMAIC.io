@@ -38,7 +38,7 @@
       "help": "Der Titel der geladenen Beispieldaten, '' wenn keine geladen sind."
     },
     "analysis": {
-      "help": "Die Fähigkeitsanalyse zum Stand von Eingaben und Daten: result (das Ergebnis oder null), methods (die für die Daten wählbaren Schätzer), method (der verwendete), hint (der Grund, warum es kein Ergebnis gibt, oder ein Hinweis zum Ergebnis, als Text in der aktiven Sprache oder null) und empty (weder Messwertspalte noch Beispieldaten gesetzt). result ist null, solange keine Daten gewählt sind, keine Grenze eingetragen ist, die obere Grenze die untere nicht übersteigt, weniger als 2 Werte vorliegen, die Werte keine Streuung zeigen oder σ innerhalb 0 ist, der Schätzer sich nicht berechnen lässt oder im Spaltenmodus keine passende Untergruppenspalte gewählt ist."
+      "help": "Die Fähigkeitsanalyse zum Stand von Eingaben und Daten: result (das Ergebnis oder null), methods (die für die Daten wählbaren Schätzer), method (der verwendete), hint (der Grund, warum es kein Ergebnis gibt, oder ein Hinweis zum Ergebnis, als Text in der aktiven Sprache oder null) und empty (weder Messwertspalte noch Beispieldaten gesetzt). result ist null, solange keine Daten gewählt sind, keine Grenze eingetragen ist, die obere Grenze die untere nicht übersteigt, weniger als 2 Werte vorliegen, die Werte keine Streuung zeigen oder σ innerhalb 0 ist, der Schätzer sich nicht berechnen lässt oder im Spaltenmodus keine passende Untergruppenspalte gewählt ist. check, suggestion und warning sagen, ob die Annahme der Auswertung zu den Daten passt, lambda nennt das λ von Box-Cox. Mit einer anderen Verteilung ist methods leer; Werte ≤ 0, weniger als 5 Werte oder eine OSG ≤ 0 ergeben dann kein Ergebnis."
     },
     "activeParams": {
       "help": "Die Schlüssel von params, die im aktuellen Stand wirken."
@@ -50,7 +50,7 @@
       "help": "Die Werte von params.withinMethod, die zu den Daten passen: '' (der Standard der Daten) und die passenden Schätzer. Bei Einzelwerten die Schätzer über die gleitende Spannweite, bei Untergruppen die gepoolten, die Spannweiten- und die Standardabweichungs-Schätzer. Ein anderer Wert wird angenommen, gerechnet wird dann mit dem Standard, und analysis.hint nennt das."
     },
     "activeColumnSlots": {
-      "help": "Die Spaltenfelder, die im aktuellen Stand wirken: 'value' (columnRef) immer, 'subgroup' (subgroupColumnRef) nur im Modus „Spalte mit IDs“ ohne Beispieldaten."
+      "help": "Die Spaltenfelder, die im aktuellen Stand wirken: 'value' (columnRef) immer, 'subgroup' (subgroupColumnRef) nur im Modus „Spalte mit IDs“ ohne Beispieldaten und nicht mit einer anderen Verteilung als der Normalverteilung."
     },
     "pickableColumns": {
       "help": "Je Slot die passenden Spalten, jeweils { key, name }; key ist 'instanceId|sheetId|columnId'. value nennt die numerischen Spalten, subgroup die übrigen Spalten des Blatts der Messwertspalte (leer ohne Messwertspalte)."
@@ -89,23 +89,25 @@
       "subgroupSize": "Die feste Untergruppengröße, Beschriftung „Untergruppengröße“, ganze Zahl ab 1, voreingestellt 1. Bei 1 sind es Einzelwerte, und σ innerhalb kommt standardmäßig aus der mittleren gleitenden Spannweite (wählbar sind auch der Median der gleitenden Spannweite und die Wurzel aus MSSD); ab 2 gelten die Untergruppen-Schätzer. Nur im Modus „Feste Größe“ einstellbar.",
       "withinMethod": "Der Schätzer für σ innerhalb, aus dem Cp, Cpk, CPL und CPU rechnen. Leer heißt automatische Wahl: bei Einzelwerten die mittlere gleitende Spannweite, bei Untergruppen die gepoolte Standardabweichung. Bei Einzelwerten stehen mittlere gleitende Spannweite, Median der gleitenden Spannweite und Wurzel aus MSSD zur Wahl, bei Untergruppen gepoolte Standardabweichung, R̄/d2 und S̄/c4. Passt ein gespeicherter Schätzer nicht zu den Daten, gilt der automatische, und ein Hinweis nennt das.",
       "mrSpan": "Die Spannweite w der gleitenden Spannweiten, Beschriftung „MR-Spannweite w“, ganze Zahl von 2 bis 100, voreingestellt 2: jede Spannweite überdeckt w aufeinanderfolgende Werte. Gilt nur für mittlere gleitende Spannweite und Median der gleitenden Spannweite.",
-      "unbiased": "Ob die Biaskorrektur angewandt wird, Beschriftung „Biaskorrektur (c4 bzw. c4′) verwenden“, voreingestellt an: die Schätzung von σ innerhalb wird durch c4 bzw. c4′ geteilt, damit sie im Mittel nicht zu klein ausfällt. Gilt nur für gepoolte Standardabweichung, S̄/c4 und Wurzel aus MSSD."
+      "unbiased": "Ob die Biaskorrektur angewandt wird, Beschriftung „Biaskorrektur (c4 bzw. c4′) verwenden“, voreingestellt an: die Schätzung von σ innerhalb wird durch c4 bzw. c4′ geteilt, damit sie im Mittel nicht zu klein ausfällt. Gilt nur für gepoolte Standardabweichung, S̄/c4 und Wurzel aus MSSD.",
+      "evaluation": "Womit die Kennzahlen rechnen, Beschriftung „Auswertung“, voreingestellt die Normalverteilung. Lognormal-, Weibull-, Exponential- und Gammaverteilung werden an die Daten angepasst; Pp, Ppk und PPM kommen dann aus ihren Quantilen, Cp, Cpk und Konfidenzintervalle gibt es nicht. Box-Cox transformiert Werte und Grenzen und rechnet danach wie bei der Normalverteilung. Alle außer der Normalverteilung brauchen mindestens 5 Werte, alle über 0, und eine OSG über 0 oder nur eine USG über 0.",
+      "boxcoxLambda": "Der Exponent λ der Box-Cox-Transformation, Beschriftung „λ (Box-Cox)“, von −5 bis 5; 0 bedeutet den natürlichen Logarithmus. Leer heißt geschätzt: das λ mit der kleinsten Anderson-Darling-Statistik der transformierten Werte, wie im Modul Datentransformation. Wirkt nur mit der Auswertung Box-Cox."
     },
     "Result": {
       "n": "Die Zahl der ausgewerteten Messwerte n, Beschriftung „Anzahl Messwerte n“; nur Zahlen zählen, leere und nicht numerische Zellen fallen weg. Es braucht mindestens 2.",
       "xbar": "Der Mittelwert x̄ aller Messwerte, Beschriftung „Mittelwert x̄“. Er ist der Bezugspunkt für CPL, CPU, PPL und PPU.",
       "s": "Die Gesamt-Standardabweichung s aller Messwerte mit Teiler n − 1, Beschriftung „Standardabweichung gesamt s (n−1)“. Aus ihr rechnen Pp, Ppk und die erwarteten Anteile gesamt.",
-      "sigmaWithin": "Die Streuung innerhalb σ innerhalb, die der gewählte Schätzer aus den Untergruppen bzw. den gleitenden Spannweiten schätzt, Beschriftung „Standardabweichung innerhalb“. Sie misst nur die kurzfristige Streuung; aus ihr rechnen Cp, Cpk, CPL, CPU und die erwarteten Anteile innerhalb.",
+      "sigmaWithin": "Die Streuung innerhalb σ innerhalb, die der gewählte Schätzer aus den Untergruppen bzw. den gleitenden Spannweiten schätzt, Beschriftung „Standardabweichung innerhalb“. Sie misst nur die kurzfristige Streuung; aus ihr rechnen Cp, Cpk, CPL, CPU und die erwarteten Anteile innerhalb. Leer mit einer anderen Auswertung als der Normalverteilung; mit Box-Cox steht sie bei den transformierten Werten.",
       "sigmaOverall": "Die Gesamtstreuung, gleich s: die Standardabweichung aller Messwerte mit Teiler n − 1. Sie steht hier ein zweites Mal als Gegenstück zu σ innerhalb.",
-      "withinMethod": "Der Schätzer, der für σ innerhalb tatsächlich benutzt wurde: gepoolte Standardabweichung, R̄/d2, S̄/c4, mittlere gleitende Spannweite, Median der gleitenden Spannweite oder Wurzel aus MSSD. Bei automatischer Wahl oder einem nicht passenden gespeicherten Schätzer steht hier der automatische.",
-      "withinDf": "Die Freiheitsgrade ν des Schätzers für σ innerhalb, die das Konfidenzintervall von Cp und Cpk nutzt: gepoolt Σ(nᵢ − 1) über die Untergruppen mit mindestens 2 Werten, R̄/d2 0,9 · k · (n̄ − 1), S̄/c4 f(n̄) · k · (n̄ − 1) mit einem Tabellenfaktor f, die Schätzer über gleitende Spannweiten die Zahl der Spannweiten, Wurzel aus MSSD n − 1. Bei R̄/d2 und S̄/c4 kann ν gebrochen sein.",
-      "subgroupSize": "Die feste Untergruppengröße, mit der gerechnet wurde. Im Modus „Spalte mit IDs“ leer, weil die Untergruppen aus der Spalte kommen; ihre Zahl und mittlere Größe stehen bei der Untergruppenzahl und der mittleren Untergruppengröße.",
+      "withinMethod": "Der Schätzer, der für σ innerhalb tatsächlich benutzt wurde: gepoolte Standardabweichung, R̄/d2, S̄/c4, mittlere gleitende Spannweite, Median der gleitenden Spannweite oder Wurzel aus MSSD. Bei automatischer Wahl oder einem nicht passenden gespeicherten Schätzer steht hier der automatische. Leer mit einer anderen Verteilung als der Normalverteilung, weil es dort keine Streuung innerhalb gibt.",
+      "withinDf": "Die Freiheitsgrade ν des Schätzers für σ innerhalb, die das Konfidenzintervall von Cp und Cpk nutzt: gepoolt Σ(nᵢ − 1) über die Untergruppen mit mindestens 2 Werten, R̄/d2 0,9 · k · (n̄ − 1), S̄/c4 f(n̄) · k · (n̄ − 1) mit einem Tabellenfaktor f, die Schätzer über gleitende Spannweiten die Zahl der Spannweiten, Wurzel aus MSSD n − 1. Bei R̄/d2 und S̄/c4 kann ν gebrochen sein. Leer mit einer anderen Verteilung als der Normalverteilung, weil es dort keine Streuung innerhalb gibt.",
+      "subgroupSize": "Die feste Untergruppengröße, mit der gerechnet wurde. Im Modus „Spalte mit IDs“ leer, weil die Untergruppen aus der Spalte kommen; ihre Zahl und mittlere Größe stehen bei der Untergruppenzahl und der mittleren Untergruppengröße. Leer mit einer anderen Verteilung als der Normalverteilung, weil es dort keine Streuung innerhalb gibt.",
       "xmin": "Der kleinste Messwert, Beschriftung „Minimum“.",
       "xmax": "Der größte Messwert, Beschriftung „Maximum“.",
-      "subgroupCount": "Die Zahl k der Untergruppen mit mindestens 2 Werten, bei Einzelwerten die Zahl der Werte. Sie geht in die Freiheitsgrade des Schätzers ein.",
-      "nBar": "Die mittlere Größe n̄ der Untergruppen mit mindestens 2 Werten, bei Einzelwerten 1.",
-      "unbiased": "Ob die Biaskorrektur mit c4 bzw. c4′ eingeschaltet war. Der Wert steht auch dann hier, wenn der benutzte Schätzer ihn nicht verwendet.",
-      "mrSpan": "Die Spannweite w der gleitenden Spannweiten, mit der gerechnet wurde. Sie steht auch dann hier, wenn der benutzte Schätzer keine gleitenden Spannweiten nimmt.",
+      "subgroupCount": "Die Zahl k der Untergruppen mit mindestens 2 Werten, bei Einzelwerten die Zahl der Werte. Sie geht in die Freiheitsgrade des Schätzers ein. Leer mit einer anderen Verteilung als der Normalverteilung, weil es dort keine Streuung innerhalb gibt.",
+      "nBar": "Die mittlere Größe n̄ der Untergruppen mit mindestens 2 Werten, bei Einzelwerten 1. Leer mit einer anderen Verteilung als der Normalverteilung, weil es dort keine Streuung innerhalb gibt.",
+      "unbiased": "Ob die Biaskorrektur mit c4 bzw. c4′ eingeschaltet war. Der Wert steht auch dann hier, wenn der benutzte Schätzer ihn nicht verwendet. Leer mit einer anderen Verteilung als der Normalverteilung, weil es dort keine Streuung innerhalb gibt.",
+      "mrSpan": "Die Spannweite w der gleitenden Spannweiten, mit der gerechnet wurde. Sie steht auch dann hier, wenn der benutzte Schätzer keine gleitenden Spannweiten nimmt. Leer mit einer anderen Verteilung als der Normalverteilung, weil es dort keine Streuung innerhalb gibt.",
       "T": "Die Toleranz T = OSG − USG, Beschriftung „Toleranz T (OSG − USG)“. Leer, wenn nur eine Grenze gesetzt ist; dann fehlen auch Cp und Pp.",
       "mid": "Die Toleranzmitte (OSG + USG)/2; leer, wenn nur eine Grenze gesetzt ist.",
       "targetVal": "Der Sollwert der Tabelle, Beschriftung „Sollwert“: der eingetragene Sollwert, sonst die Toleranzmitte. Leer bei nur einer Grenze ohne Sollwert. Er rechnet in keinen Index ein.",
@@ -114,46 +116,75 @@
       "twoSided": "Ob beide Grenzen gesetzt sind; nur dann gibt es Toleranz, Cp, Pp und deren Intervalle.",
       "lsl": "Die untere Spezifikationsgrenze USG als Zahl, Beschriftung „LSL“ in der Kenngrößentabelle; leer ohne untere Grenze.",
       "usl": "Die obere Spezifikationsgrenze OSG als Zahl, Beschriftung „USL“ in der Kenngrößentabelle; leer ohne obere Grenze.",
-      "Cp": "Die potenzielle Fähigkeit Cp = T / (6 · σ innerhalb), Kachel „Cp (Potenzial)“: wie oft die Prozessbreite in die Toleranz passt, ohne auf die Lage zu achten. Ab 1,33 fähig, ab 1,0 bedingt fähig, darunter nicht fähig. Leer, wenn nur eine Grenze gesetzt ist.",
-      "CPU": "Die Fähigkeit zur oberen Grenze CPU = (OSG − x̄) / (3 · σ innerhalb), Kachel „CPU (Obere)“. Leer ohne obere Grenze.",
-      "CPL": "Die Fähigkeit zur unteren Grenze CPL = (x̄ − USG) / (3 · σ innerhalb), Kachel „CPL (Untere)“. Leer ohne untere Grenze.",
-      "Cpk": "Die tatsächliche Fähigkeit Cpk, Kachel „Cpk (Tatsächlich)“: der kleinere Wert von CPU und CPL, bei nur einer Grenze deren Wert. Er berücksichtigt Streuung innerhalb und Lage. Ab 1,33 fähig, ab 1,0 bedingt fähig, darunter nicht fähig; dieses Urteil ist das Gesamturteil der Statuszeile.",
-      "Pp": "Die potenzielle Gesamtleistung Pp = T / (6 · s), Kachel „Pp (Gesamt-Potenzial)“: wie Cp, aber mit der Gesamt-Standardabweichung s, also mit der langfristigen Streuung. Leer, wenn nur eine Grenze gesetzt ist.",
-      "PPU": "Die Gesamtleistung zur oberen Grenze PPU = (OSG − x̄) / (3 · s). Leer ohne obere Grenze.",
-      "PPL": "Die Gesamtleistung zur unteren Grenze PPL = (x̄ − USG) / (3 · s). Leer ohne untere Grenze.",
-      "Ppk": "Die tatsächliche Gesamtleistung Ppk, Kachel „Ppk (Gesamt-Tatsächlich)“: der kleinere Wert von PPU und PPL, bei nur einer Grenze deren Wert. Wie Cpk, aber mit der Gesamt-Standardabweichung s.",
-      "CpCI": "Das Konfidenzintervall von Cp als Paar aus unterer und oberer Grenze, über die χ²-Verteilung mit ν Freiheitsgraden des Schätzers: Cp · √(χ²(α/2; ν)/ν) bis Cp · √(χ²(1 − α/2; ν)/ν). Die Kachel zeigt es hinter „KI“ mit dem Niveau in Prozent. Leer, wenn Cp fehlt oder der Schätzer keine Freiheitsgrade hat.",
-      "CpkCI": "Das Konfidenzintervall von Cpk als Paar aus unterer und oberer Grenze, nach Bissell als Normalnäherung: Cpk ± z · SE mit SE = √(1/(9n) + Cpk²/(2ν)), ν die Freiheitsgrade des Schätzers für σ innerhalb. Leer, wenn der Schätzer keine Freiheitsgrade hat.",
-      "PpCI": "Das Konfidenzintervall von Pp als Paar aus unterer und oberer Grenze, über die χ²-Verteilung mit n − 1 Freiheitsgraden. Leer, wenn Pp fehlt.",
-      "PpkCI": "Das Konfidenzintervall von Ppk als Paar aus unterer und oberer Grenze, nach Bissell als Normalnäherung mit n − 1 Freiheitsgraden: Ppk ± z · √(1/(9n) + Ppk²/(2(n − 1))).",
+      "Cp": "Die potenzielle Fähigkeit Cp = T / (6 · σ innerhalb), Kachel „Cp (Potenzial)“: wie oft die Prozessbreite in die Toleranz passt, ohne auf die Lage zu achten. Ab 1,33 fähig, ab 1,0 bedingt fähig, darunter nicht fähig. Leer, wenn nur eine Grenze gesetzt ist. Leer mit einer anderen Verteilung als der Normalverteilung, weil es dort keine Streuung innerhalb gibt.",
+      "CPU": "Die Fähigkeit zur oberen Grenze CPU = (OSG − x̄) / (3 · σ innerhalb), Kachel „CPU (Obere)“. Leer ohne obere Grenze. Leer mit einer anderen Verteilung als der Normalverteilung, weil es dort keine Streuung innerhalb gibt.",
+      "CPL": "Die Fähigkeit zur unteren Grenze CPL = (x̄ − USG) / (3 · σ innerhalb), Kachel „CPL (Untere)“. Leer ohne untere Grenze. Leer mit einer anderen Verteilung als der Normalverteilung, weil es dort keine Streuung innerhalb gibt.",
+      "Cpk": "Die tatsächliche Fähigkeit Cpk, Kachel „Cpk (Tatsächlich)“: der kleinere Wert von CPU und CPL, bei nur einer Grenze deren Wert. Er berücksichtigt Streuung innerhalb und Lage. Ab 1,33 fähig, ab 1,0 bedingt fähig, darunter nicht fähig; dieses Urteil ist das Gesamturteil der Statuszeile. Leer mit einer anderen Verteilung als der Normalverteilung, weil es dort keine Streuung innerhalb gibt.",
+      "Pp": "Die potenzielle Gesamtleistung Pp = T / (6 · s), Kachel „Pp (Gesamt-Potenzial)“: wie Cp, aber mit der Gesamt-Standardabweichung s, also mit der langfristigen Streuung. Leer, wenn nur eine Grenze gesetzt ist. Mit einer anderen Verteilung tritt an die Stelle von x̄ der Median und an die Stelle von 3 · s der Abstand vom Median zum 0,135-%- bzw. 99,865-%-Quantil; mit Box-Cox rechnen die transformierten Werte.",
+      "PPU": "Die Gesamtleistung zur oberen Grenze PPU = (OSG − x̄) / (3 · s). Leer ohne obere Grenze. Mit einer anderen Verteilung tritt an die Stelle von x̄ der Median und an die Stelle von 3 · s der Abstand vom Median zum 0,135-%- bzw. 99,865-%-Quantil; mit Box-Cox rechnen die transformierten Werte.",
+      "PPL": "Die Gesamtleistung zur unteren Grenze PPL = (x̄ − USG) / (3 · s). Leer ohne untere Grenze. Mit einer anderen Verteilung tritt an die Stelle von x̄ der Median und an die Stelle von 3 · s der Abstand vom Median zum 0,135-%- bzw. 99,865-%-Quantil; mit Box-Cox rechnen die transformierten Werte.",
+      "Ppk": "Die tatsächliche Gesamtleistung Ppk, Kachel „Ppk (Gesamt-Tatsächlich)“: der kleinere Wert von PPU und PPL, bei nur einer Grenze deren Wert. Wie Cpk, aber mit der Gesamt-Standardabweichung s. Mit einer anderen Verteilung tritt an die Stelle von x̄ der Median und an die Stelle von 3 · s der Abstand vom Median zum 0,135-%- bzw. 99,865-%-Quantil; mit Box-Cox rechnen die transformierten Werte.",
+      "CpCI": "Das Konfidenzintervall von Cp als Paar aus unterer und oberer Grenze, über die χ²-Verteilung mit ν Freiheitsgraden des Schätzers: Cp · √(χ²(α/2; ν)/ν) bis Cp · √(χ²(1 − α/2; ν)/ν). Die Kachel zeigt es hinter „KI“ mit dem Niveau in Prozent. Leer, wenn Cp fehlt oder der Schätzer keine Freiheitsgrade hat. Leer mit einer anderen Verteilung als der Normalverteilung, weil es dort keine Streuung innerhalb gibt.",
+      "CpkCI": "Das Konfidenzintervall von Cpk als Paar aus unterer und oberer Grenze, nach Bissell als Normalnäherung: Cpk ± z · SE mit SE = √(1/(9n) + Cpk²/(2ν)), ν die Freiheitsgrade des Schätzers für σ innerhalb. Leer, wenn der Schätzer keine Freiheitsgrade hat. Leer mit einer anderen Verteilung als der Normalverteilung, weil es dort keine Streuung innerhalb gibt.",
+      "PpCI": "Das Konfidenzintervall von Pp als Paar aus unterer und oberer Grenze, über die χ²-Verteilung mit n − 1 Freiheitsgraden. Leer, wenn Pp fehlt. Für eine andere Verteilung als die Normalverteilung gibt es keines.",
+      "PpkCI": "Das Konfidenzintervall von Ppk als Paar aus unterer und oberer Grenze, nach Bissell als Normalnäherung mit n − 1 Freiheitsgraden: Ppk ± z · √(1/(9n) + Ppk²/(2(n − 1))). Für eine andere Verteilung als die Normalverteilung gibt es keines.",
       "confidence": "Das Konfidenzniveau der vier Intervalle als Anteil, zum Beispiel 0,95; die Eingabe steht in Prozent, und auch die Kacheln zeigen es in Prozent.",
-      "ppmAboveUsl": "Der erwartete Anteil über OSG nach dem Modell gesamt, Normalverteilung mit x̄ und s, in PPM (Teile je Million), Spalte „> USL“ der Zeile „Erwartet gesamt“. Leer ohne obere Grenze.",
-      "ppmBelowLsl": "Der erwartete Anteil unter USG nach dem Modell gesamt, Normalverteilung mit x̄ und s, in PPM (Teile je Million), Spalte „< LSL“ der Zeile „Erwartet gesamt“. Leer ohne untere Grenze.",
-      "ppmTotal": "Der erwartete Anteil außerhalb beider Grenzen nach dem Modell gesamt, Normalverteilung mit x̄ und s, in PPM: Summe aus unter USG und über OSG. Kachel „PPM (Fehlerhaft)“ und Spalte „Gesamt“ der Zeile „Erwartet gesamt“; die Kachel nennt darunter die beobachtete und die erwartete Zahl innerhalb.",
-      "ppmWithinBelowLsl": "Der erwartete Anteil unter USG nach dem Modell innerhalb, Normalverteilung mit x̄ und σ innerhalb, in PPM; Zeile „Erwartet innerhalb“. Leer ohne untere Grenze.",
-      "ppmWithinAboveUsl": "Der erwartete Anteil über OSG nach dem Modell innerhalb, Normalverteilung mit x̄ und σ innerhalb, in PPM; Zeile „Erwartet innerhalb“. Leer ohne obere Grenze.",
-      "ppmWithinTotal": "Der erwartete Anteil außerhalb beider Grenzen nach dem Modell innerhalb, Normalverteilung mit x̄ und σ innerhalb, in PPM; Zeile „Erwartet innerhalb“ und Kachel „PPM (Fehlerhaft)“ als „erwartet innerhalb“.",
+      "ppmAboveUsl": "Der erwartete Anteil über OSG nach dem Modell gesamt, Normalverteilung mit x̄ und s, in PPM (Teile je Million), Spalte „> USL“ der Zeile „Erwartet gesamt“. Leer ohne obere Grenze. Mit einer anderen Auswertung gilt deren Modell: die angepasste Verteilung oder die Normalverteilung der transformierten Werte.",
+      "ppmBelowLsl": "Der erwartete Anteil unter USG nach dem Modell gesamt, Normalverteilung mit x̄ und s, in PPM (Teile je Million), Spalte „< LSL“ der Zeile „Erwartet gesamt“. Leer ohne untere Grenze. Mit einer anderen Auswertung gilt deren Modell: die angepasste Verteilung oder die Normalverteilung der transformierten Werte.",
+      "ppmTotal": "Der erwartete Anteil außerhalb beider Grenzen nach dem Modell gesamt, Normalverteilung mit x̄ und s, in PPM: Summe aus unter USG und über OSG. Kachel „PPM (Fehlerhaft)“ und Spalte „Gesamt“ der Zeile „Erwartet gesamt“; die Kachel nennt darunter die beobachtete und die erwartete Zahl innerhalb. Mit einer anderen Auswertung gilt deren Modell: die angepasste Verteilung oder die Normalverteilung der transformierten Werte.",
+      "ppmWithinBelowLsl": "Der erwartete Anteil unter USG nach dem Modell innerhalb, Normalverteilung mit x̄ und σ innerhalb, in PPM; Zeile „Erwartet innerhalb“. Leer ohne untere Grenze. Leer mit einer anderen Verteilung als der Normalverteilung, weil es dort keine Streuung innerhalb gibt.",
+      "ppmWithinAboveUsl": "Der erwartete Anteil über OSG nach dem Modell innerhalb, Normalverteilung mit x̄ und σ innerhalb, in PPM; Zeile „Erwartet innerhalb“. Leer ohne obere Grenze. Leer mit einer anderen Verteilung als der Normalverteilung, weil es dort keine Streuung innerhalb gibt.",
+      "ppmWithinTotal": "Der erwartete Anteil außerhalb beider Grenzen nach dem Modell innerhalb, Normalverteilung mit x̄ und σ innerhalb, in PPM; Zeile „Erwartet innerhalb“ und Kachel „PPM (Fehlerhaft)“ als „erwartet innerhalb“. Leer mit einer anderen Verteilung als der Normalverteilung, weil es dort keine Streuung innerhalb gibt.",
       "ppmObservedBelowLsl": "Der beobachtete Anteil der Messwerte strikt unter USG, in PPM; Zeile „Beobachtet“. Leer ohne untere Grenze.",
       "ppmObservedAboveUsl": "Der beobachtete Anteil der Messwerte strikt über OSG, in PPM; Zeile „Beobachtet“. Leer ohne obere Grenze.",
       "ppmObservedTotal": "Der beobachtete Anteil der Messwerte außerhalb beider Grenzen, in PPM; Zeile „Beobachtet“ und Kachel „PPM (Fehlerhaft)“ als „beobachtet“. Ein Wert genau auf einer Grenze zählt als innerhalb.",
-      "zBenchWithin": "Z.bench innerhalb: das Normalverteilungs-Quantil des erwarteten Anteils außerhalb beider Grenzen nach dem Modell innerhalb, Z = −Φ⁻¹(p). Unendlich, wenn der Anteil 0 ist; nicht bestimmbar bei σ = 0 mit dem Mittelwert auf einer Grenze.",
-      "zBenchOverall": "Z.bench gesamt: das Normalverteilungs-Quantil des erwarteten Anteils außerhalb beider Grenzen nach dem Modell gesamt, Z = −Φ⁻¹(p). Die Sigma-Kachel nennt es als „Z.bench gesamt“.",
-      "sigmaLevel": "Das Sigma-Level, Kachel „Sigma-Level (Z.bench innerhalb)“: gleich Z.bench innerhalb, also das Normalverteilungs-Quantil des erwarteten Anteils außerhalb beider Grenzen mit σ innerhalb. Es zählt beide Grenzen und ist darum höchstens 3 · Cpk; bei nur einer Grenze sind beide gleich. Die Unterzeile der Kachel nennt Z.bench gesamt und das Sigma-Level nach Six-Sigma-Konvention (Z.bench gesamt + 1,5).",
+      "zBenchWithin": "Z.bench innerhalb: das Normalverteilungs-Quantil des erwarteten Anteils außerhalb beider Grenzen nach dem Modell innerhalb, Z = −Φ⁻¹(p). Unendlich, wenn der Anteil 0 ist; nicht bestimmbar bei σ = 0 mit dem Mittelwert auf einer Grenze. Leer mit einer anderen Verteilung als der Normalverteilung, weil es dort keine Streuung innerhalb gibt.",
+      "zBenchOverall": "Z.bench gesamt: das Normalverteilungs-Quantil des erwarteten Anteils außerhalb beider Grenzen nach dem Modell gesamt, Z = −Φ⁻¹(p). Die Sigma-Kachel nennt es als „Z.bench gesamt“. Mit einer anderen Auswertung gilt deren Modell: die angepasste Verteilung oder die Normalverteilung der transformierten Werte.",
+      "sigmaLevel": "Das Sigma-Level, Kachel „Sigma-Level (Z.bench innerhalb)“: gleich Z.bench innerhalb, also das Normalverteilungs-Quantil des erwarteten Anteils außerhalb beider Grenzen mit σ innerhalb. Es zählt beide Grenzen und ist darum höchstens 3 · Cpk; bei nur einer Grenze sind beide gleich. Die Unterzeile der Kachel nennt Z.bench gesamt und das Sigma-Level nach Six-Sigma-Konvention (Z.bench gesamt + 1,5). Leer mit einer anderen Verteilung als der Normalverteilung, weil es dort keine Streuung innerhalb gibt.",
       "sigmaLevelShifted": "Das Sigma-Level nach Six-Sigma-Konvention: Z.bench gesamt + 1,5. Der Zuschlag von 1,5σ ist eine Konvention der Six-Sigma-Ausbildung, kein Messergebnis; die Sigma-Kachel nennt ihn als „Six-Sigma-Konvention (+1,5σ)“.",
-      "cpkStatus": "Das Urteil zu Cpk: „Fähig“ ab 1,33, „Bedingt“ ab 1,0, sonst „Nicht fähig“. Es färbt die Cpk-Kachel und ist das Gesamturteil.",
-      "cpStatus": "Das Urteil zu Cp: „Fähig“ ab 1,33, „Bedingt“ ab 1,0, sonst „Nicht fähig“. Es färbt die Cp-Kachel; leer, wenn Cp fehlt.",
-      "overall": "Das Gesamturteil der Statuszeile, gleich dem Urteil zu Cpk: „PROZESS FÄHIG“ ab Cpk 1,33, „BEDINGT FÄHIG“ ab 1,0, sonst „PROZESS NICHT FÄHIG“."
+      "cpkStatus": "Das Urteil zu Cpk: „Fähig“ ab 1,33, „Bedingt“ ab 1,0, sonst „Nicht fähig“. Es färbt die Cpk-Kachel und ist das Gesamturteil. Leer mit einer anderen Verteilung als der Normalverteilung, weil es dort keine Streuung innerhalb gibt.",
+      "cpStatus": "Das Urteil zu Cp: „Fähig“ ab 1,33, „Bedingt“ ab 1,0, sonst „Nicht fähig“. Es färbt die Cp-Kachel; leer, wenn Cp fehlt. Leer mit einer anderen Verteilung als der Normalverteilung, weil es dort keine Streuung innerhalb gibt.",
+      "overall": "Das Gesamturteil der Statuszeile, gleich dem Urteil zu Cpk: „PROZESS FÄHIG“ ab Cpk 1,33, „BEDINGT FÄHIG“ ab 1,0, sonst „PROZESS NICHT FÄHIG“. Mit einer anderen Verteilung als der Normalverteilung richtet es sich mit denselben Grenzwerten nach Ppk.",
+      "evaluation": "Die Auswertung, mit der gerechnet wurde.",
+      "basis": "Die Kennzahl hinter dem Gesamturteil: Cpk bei Normalverteilung und Box-Cox, sonst Ppk.",
+      "lslNatural": "Ob die untere Grenze eine natürliche Grenze ist: USG ≤ 0 mit einer anderen Auswertung als der Normalverteilung. Dort liegt nie ein Wert unter 0, darum zählt nur die obere Seite; Cp, CPL, Pp und PPL fehlen.",
+      "quantiles": "Die Quantile der angepassten Verteilung, aus denen Pp und Ppk rechnen; leer bei Normalverteilung und Box-Cox.",
+      "fitParams": "Die geschätzten Parameter der angepassten Verteilung, dieselben wie im Verteilungstest; leer bei Normalverteilung und Box-Cox.",
+      "transformed": "Lage, Streuung und Grenzen auf der Skala der Box-Cox-Transformation, ohne Einheit; leer bei den anderen Auswertungen."
     },
     "Analysis": {
       "result": "Das Fähigkeitsergebnis, jede Kennzahl unter keys einzeln beschrieben; null, solange die Eingaben nicht reichen.",
       "methods": "Die Schätzer für σ innerhalb, die zu den Daten passen.",
       "method": "Der Schätzer, mit dem gerechnet wird: der gespeicherte, wenn er passt, sonst der Standard der Daten.",
       "hint": "Ein Hinweis als Text in der aktiven Sprache, null ohne. Ohne Ergebnis nennt er den Grund: keine Grenze, OSG nicht über USG, zu wenige Werte, keine Streuung, keine passende Spalte mit Untergruppen-IDs oder ein Schätzer, der sich für diese Daten nicht berechnen lässt. Mit Ergebnis sagt er, dass mit einem anderen als dem gespeicherten Schätzer oder mit einem anderen Konfidenzniveau gerechnet wurde.",
-      "empty": "Ob weder eine Messwertspalte noch Beispieldaten gesetzt sind."
+      "empty": "Ob weder eine Messwertspalte noch Beispieldaten gesetzt sind.",
+      "warning": "Eine Warnung als Text in der aktiven Sprache, wenn die Annahme der Auswertung nicht zu den Daten passt, bei der Normalverteilung mit einem Vorschlag; null ohne.",
+      "check": "Die Prüfung der Annahme hinter der Auswertung; null ohne Ergebnis.",
+      "suggestion": "Was sich statt der Normalverteilung anbietet: die am besten passende Verteilung, 'boxcox', 'tryBoxcox' (über 10.000 Werte, nicht probiert), 'notPositive' (Werte ≤ 0 schließen alles andere aus) oder 'none'; null, wenn die Daten normalverteilt sind oder eine andere Auswertung gewählt ist. Gewählt wird nie von selbst.",
+      "lambda": "Das λ, mit dem Box-Cox gerechnet hat; null bei den anderen Auswertungen."
     },
     "PickableColumns": {
       "value": "Die numerischen Spalten für die Messwerte, jeweils { key, name }.",
       "subgroup": "Die Spalten für die Untergruppen-IDs, jeweils { key, name }: die übrigen Spalten des Blatts der Messwertspalte, leer ohne Messwertspalte."
+    },
+    "Quantiles": {
+      "low": "Das 0,135-%-Quantil, Spalte „Quantil 0,135 %“: so viel wie x̄ − 3s bei der Normalverteilung.",
+      "median": "Der Median der angepassten Verteilung, Spalte „Median (Verteilung)“; er ersetzt x̄ in PPL und PPU.",
+      "high": "Das 99,865-%-Quantil, Spalte „Quantil 99,865 %“: so viel wie x̄ + 3s bei der Normalverteilung."
+    },
+    "Transformed": {
+      "lambda": "Das λ, mit dem transformiert wurde: das eingetragene, sonst das geschätzte.",
+      "xbar": "Der Mittelwert der transformierten Werte.",
+      "s": "Die Gesamt-Standardabweichung der transformierten Werte.",
+      "sigmaWithin": "Die Streuung innerhalb der transformierten Werte, nach dem gewählten Schätzer.",
+      "lsl": "Die transformierte untere Grenze; leer ohne USG und bei USG ≤ 0.",
+      "usl": "Die transformierte obere Grenze; leer ohne OSG."
+    },
+    "Check": {
+      "test": "Der Test: Anderson-Darling auf Normalverteilung (mit Box-Cox für die transformierten Werte), Kolmogorov-Smirnov für eine andere Verteilung.",
+      "statistic": "Die Teststatistik: A² bei Anderson-Darling, D bei Kolmogorov-Smirnov; leer, wenn nicht prüfbar.",
+      "p": "Der p-Wert. Unter 0,05 passt die Annahme nicht zu den Daten; leer, wenn nicht prüfbar.",
+      "status": "Das Urteil: die Annahme passt, ist verletzt (p < 0,05) oder nicht prüfbar (Normalverteilung mit weniger als 8 Werten)."
     }
   }
 }

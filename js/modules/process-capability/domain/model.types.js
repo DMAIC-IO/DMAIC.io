@@ -3,7 +3,7 @@
 
 /**
  * @typedef {object} StateFields
- * @property {{ name: string, unit: string, lsl: number|null, target: number|null, usl: number|null, confidence: number|null, subgroupMode: 'size'|'column', subgroupSize: number, withinMethod: ''|'pooled'|'rbar'|'sbar'|'averageMR'|'medianMR'|'sqrtMSSD', unbiased: boolean, mrSpan: number }} params
+ * @property {{ name: string, unit: string, lsl: number|null, target: number|null, usl: number|null, confidence: number|null, subgroupMode: 'size'|'column', subgroupSize: number, withinMethod: ''|'pooled'|'rbar'|'sbar'|'averageMR'|'medianMR'|'sqrtMSSD', unbiased: boolean, mrSpan: number, evaluation: 'normal'|'lognormal'|'weibull'|'exponential'|'gamma'|'boxcox', boxcoxLambda: number|null }} params
  * @property {{ instanceId: string, sheetId?: string, columnId: string }|null} columnRef
  * @property {{ instanceId: string, sheetId?: string, columnId: string }|null} subgroupColumnRef
  * @property {number[]|null} embeddedValues

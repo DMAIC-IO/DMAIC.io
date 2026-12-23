@@ -11,6 +11,8 @@ import {
   splitSubgroups, alignValuesAndIds, validMethods, defaultMethod, SigmaWithinError,
   SUBGROUP_METHODS,
 } from '../../../engines/sigma-within-engine.js';
+import { boxCoxCapability, quantileCapability } from '../../../engines/nonnormal-capability-engine.js';
+import { applicability, checkFit, fitOf, isDistribution, lambdaOf, suggest } from './evaluate.js';
 import { subgroupAllowed } from './columns.js';
 import { parseNumeric } from '../../../core/datagrid/datagrid-utils.js';
 
@@ -40,6 +42,11 @@ function numbers(arr) {
 
 /** Below this share of the largest value a σ is rounding noise of equal values. */
 const NO_SPREAD = 1e-12;
+
+/** What the normal evaluation has in place of the keys of the others. */
+const NORMAL_EXTRAS = Object.freeze({
+  evaluation: 'normal', basis: 'cpk', lslNatural: false, quantiles: null, fitParams: null, transformed: null,
+});
 
 /**
  * Confidence level as a fraction (0 < c < 1) from the input in percent;
@@ -77,9 +84,13 @@ function spreadHint(r) {
   return r.sigmaWithin > NO_SPREAD * scale ? null : { key: 'errNoWithinSpread', params: {} };
 }
 
-/** @param {any} model @returns {'size'|'column'} Beispieldaten erzwingen die feste Größe. */
+/**
+ * Beispieldaten erzwingen die feste Größe; eine Verteilung kennt keine
+ * Untergruppen, dort zählt jede Zahl der Messspalte.
+ * @param {any} model @returns {'size'|'column'}
+ */
 function effectiveMode(model) {
-  return model.embeddedValues ? 'size' : model.params.subgroupMode;
+  return model.embeddedValues || isDistribution(model.params.evaluation) ? 'size' : model.params.subgroupMode;
 }
 
 /** @param {any} model @returns {number} Untergruppengröße als positive ganze Zahl. */
@@ -133,20 +144,59 @@ function chooseMethod(groups, stored) {
   return { methods, method: methods.includes(stored) ? stored : defaultMethod(groups) };
 }
 
+/** Check, suggestion and λ while there is no result. */
+const NO_CHECK = Object.freeze({ check: null, suggestion: null, lambda: null });
+
+/** @param {any} p params of the model @returns {{ lsl: number|null, usl: number|null, target: number|null }} */
+function limitsOf(p) {
+  return { lsl: finiteOrNull(p.lsl), usl: finiteOrNull(p.usl), target: finiteOrNull(p.target) };
+}
+
+/** @param {number[]} values @returns {boolean} */
+const allEqual = (values) => values.every((v) => v === values[0]);
+
+/**
+ * The analysis with a fitted distribution. It knows no subgroups and no
+ * estimator, so there is none to choose.
+ * @param {any} model
+ * @param {Read} read
+ * @returns {ReturnType<typeof analyze>}
+ */
+function analyzeDistribution(model, read) {
+  const none = (extra = {}) => ({ result: null, method: '', methods: [], hint: null, empty: false, ...NO_CHECK, ...extra });
+  if (!model.columnRef && !model.embeddedValues) return none({ empty: true });
+  const { values } = analysisInput(model, read);
+  const { evaluation } = model.params;
+  const params = limitsOf(model.params);
+  if (values.length === 0) return none({ hint: { key: 'errTooFewValues', params: { n: 0 } } });
+  const check = validate(params, values);
+  if (!check.valid) return none({ hint: hintOf(check) });
+  if (allEqual(values)) return none({ hint: { key: 'errNoSpread', params: {} } });
+  const reason = applicability(values, { ...params, evaluation, boxcoxLambda: null });
+  if (reason) return none({ hint: reason });
+  const fit = /** @type {{ params: Record<string, number> }} */ (fitOf(values, evaluation));
+  const result = quantileCapability({ ...params, distribution: evaluation, params: fit.params }, values);
+  if (result.Ppk === null) return none({ hint: { key: 'errFitFailed', params: {} } });
+  return none({ result, check: checkFit(values, evaluation, null) });
+}
+
 /**
  * Die Fähigkeitsanalyse für ein Model.
  * @param {any} model
  * @param {Read} read - `sourceColumns(src)`
- * @returns {{ result: object|null, methods: string[], method: string, hint: Hint|null, empty: boolean }}
+ * @returns {{ result: object|null, methods: string[], method: string, hint: Hint|null, empty: boolean,
+ *   check: import('./evaluate.js').Check|null, suggestion: import('./evaluate.js').Suggestion|null, lambda: number|null }}
  */
 export function analyze(model, read) {
+  if (isDistribution(model.params.evaluation)) return analyzeDistribution(model, read);
+  const boxcox = model.params.evaluation === 'boxcox';
   const stored = model.params.withinMethod;
   const size = subgroupSizeValue(model);
   // Without data the method list follows the settings alone (ID column →
   // subgroups, fixed size n → subgroups for n ≥ 2).
   const placeholder = [new Array(effectiveMode(model) === 'column' ? 2 : size).fill(0)];
   let { methods, method } = chooseMethod(placeholder, stored);
-  const none = (extra = {}) => ({ result: null, method, methods, hint: null, empty: false, ...extra });
+  const none = (extra = {}) => ({ result: null, method, methods, hint: null, empty: false, ...NO_CHECK, ...extra });
 
   if (!model.columnRef && !model.embeddedValues) return none({ empty: true });
   const { values, ids, missingIds } = analysisInput(model, read);
@@ -164,10 +214,9 @@ export function analyze(model, read) {
 
   const p = model.params;
   const confidence = confidenceOf(p.confidence);
+  /** @type {ReturnType<typeof limitsOf> & Record<string, any>} */
   const params = {
-    lsl: finiteOrNull(p.lsl),
-    usl: finiteOrNull(p.usl),
-    target: finiteOrNull(p.target),
+    ...limitsOf(p),
     confidence: confidence.fraction,
     withinMethod: method,
     unbiased: p.unbiased !== false,
@@ -178,12 +227,19 @@ export function analyze(model, read) {
 
   const check = validate(params, values);
   if (!check.valid) return none({ hint: hintOf(check) });
+  if (boxcox) {
+    const reason = allEqual(values) ? { key: 'errNoSpread', params: {} } : applicability(values, { ...params, evaluation: 'boxcox', boxcoxLambda: p.boxcoxLambda });
+    if (reason) return none({ hint: reason });
+  }
   try {
-    const result = engineAnalyze(params, values);
-    const flat = spreadHint(result);
+    const lambda = boxcox ? lambdaOf(values, p.boxcoxLambda) : null;
+    const result = lambda === null ? { ...engineAnalyze(params, values), ...NORMAL_EXTRAS } : boxCoxCapability(params, lambda, values);
+    const flat = spreadHint(result.transformed ? { ...result, sigmaWithin: result.transformed.sigmaWithin } : result);
     if (flat) return none({ hint: flat });
     if (confidence.limited) hint ??= { key: 'confidenceHint', params: {} };
-    return { result, method, methods, hint, empty: false };
+    const check = checkFit(values, boxcox ? 'boxcox' : 'normal', lambda);
+    const suggestion = !boxcox && check.status === 'violated' ? suggest(values) : null;
+    return { result, method, methods, hint, empty: false, check, suggestion, lambda };
   } catch (e) {
     if (!(e instanceof SigmaWithinError)) throw e;
     return none({ hint: { key: WITHIN_ERROR_HINT[e.code] || 'errWithinMethodInvalid', params: {} } });
@@ -201,6 +257,26 @@ export function formatHint(hint, t) {
   if (hint.key !== 'methodFallbackHint') return t(hint.key, hint.params);
   const name = (k) => t(`withinMethodNames.${k}`);
   return t(hint.key, { method: name(hint.params.method), kind: t(hint.params.kind), fallback: name(hint.params.fallback) });
+}
+
+/** Suggestion → text key; a distribution shares one text that names it. */
+const SUGGESTION_KEY = { boxcox: 'suggestBoxcox', tryBoxcox: 'suggestTryBoxcox', notPositive: 'suggestNotPositive', none: 'suggestNone' };
+
+/**
+ * Text of a violated check with the suggestion, `null` if nothing is violated.
+ * @param {{ check: import('./evaluate.js').Check|null, suggestion: string|null }} analysis
+ * @param {string} evaluation
+ * @param {(key: string, params?: object) => string} t - translator relative to the module namespace
+ * @returns {string|null}
+ */
+export function formatWarning({ check, suggestion }, evaluation, t) {
+  if (check?.status !== 'violated') return null;
+  const nameOf = (/** @type {string} */ id) => t(`evaluationNames.${id}`);
+  if (evaluation === 'boxcox') return t('warnBoxcox');
+  if (isDistribution(evaluation)) return t('warnDistribution', { name: nameOf(evaluation) });
+  if (!suggestion) return t('warnNormal');
+  const key = /** @type {Record<string, string>} */ (SUGGESTION_KEY)[suggestion];
+  return `${t('warnNormal')} ${key ? t(key) : t('suggestDistribution', { name: nameOf(suggestion) })}`;
 }
 
 /**

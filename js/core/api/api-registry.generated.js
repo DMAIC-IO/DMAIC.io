@@ -23317,7 +23317,7 @@ export const API_REGISTRY = {
     },
     "fields": {
       "params": {
-        "type": "{ name: string, unit: string, lsl: number|null, target: number|null, usl: number|null, confidence: number|null, subgroupMode: 'size'|'column', subgroupSize: number, withinMethod: ''|'pooled'|'rbar'|'sbar'|'averageMR'|'medianMR'|'sqrtMSSD', unbiased: boolean, mrSpan: number }",
+        "type": "{ name: string, unit: string, lsl: number|null, target: number|null, usl: number|null, confidence: number|null, subgroupMode: 'size'|'column', subgroupSize: number, withinMethod: ''|'pooled'|'rbar'|'sbar'|'averageMR'|'medianMR'|'sqrtMSSD', unbiased: boolean, mrSpan: number, evaluation: 'normal'|'lognormal'|'weibull'|'exponential'|'gamma'|'boxcox', boxcoxLambda: number|null }",
         "help": "",
         "bulk": false,
         "keysOf": "Params",
@@ -23364,6 +23364,14 @@ export const API_REGISTRY = {
           },
           "mrSpan": {
             "type": "number",
+            "help": ""
+          },
+          "evaluation": {
+            "type": "'normal'|'lognormal'|'weibull'|'exponential'|'gamma'|'boxcox'",
+            "help": ""
+          },
+          "boxcoxLambda": {
+            "type": "number|null",
             "help": ""
           }
         }
@@ -23438,11 +23446,11 @@ export const API_REGISTRY = {
                 "help": "Gesamtstreuung, gleich s"
               },
               "withinMethod": {
-                "type": "string",
+                "type": "string|null",
                 "help": "verwendeter Schätzer"
               },
               "withinDf": {
-                "type": "number",
+                "type": "number|null",
                 "help": "Freiheitsgrade des Schätzers"
               },
               "subgroupSize": {
@@ -23458,19 +23466,19 @@ export const API_REGISTRY = {
                 "help": "größter Wert"
               },
               "subgroupCount": {
-                "type": "number",
+                "type": "number|null",
                 "help": "Zahl der Untergruppen bzw. Werte"
               },
               "nBar": {
-                "type": "number",
+                "type": "number|null",
                 "help": "mittlere Untergruppengröße"
               },
               "unbiased": {
-                "type": "boolean",
+                "type": "boolean|null",
                 "help": "Korrekturfaktor angewandt"
               },
               "mrSpan": {
-                "type": "number",
+                "type": "number|null",
                 "help": "Spannweite der gleitenden Spannweiten"
               },
               "T": {
@@ -23610,7 +23618,7 @@ export const API_REGISTRY = {
                 "help": "Sigma-Niveau mit 1,5-Verschiebung"
               },
               "cpkStatus": {
-                "type": "'pass'|'warn'|'fail'",
+                "type": "'pass'|'warn'|'fail'|null",
                 "help": "Urteil zu Cpk"
               },
               "cpStatus": {
@@ -23620,6 +23628,72 @@ export const API_REGISTRY = {
               "overall": {
                 "type": "'pass'|'warn'|'fail'",
                 "help": "Gesamturteil"
+              },
+              "evaluation": {
+                "type": "'normal'|'lognormal'|'weibull'|'exponential'|'gamma'|'boxcox'",
+                "help": "verwendete Auswertung"
+              },
+              "basis": {
+                "type": "'cpk'|'ppk'",
+                "help": "Kennzahl hinter dem Gesamturteil"
+              },
+              "lslNatural": {
+                "type": "boolean",
+                "help": "untere Grenze ist natürlich und wird nicht bewertet"
+              },
+              "quantiles": {
+                "type": "Quantiles|null",
+                "help": "Quantile der Verteilung",
+                "keysOf": "Quantiles",
+                "keys": {
+                  "low": {
+                    "type": "number",
+                    "help": "0,135-%-Quantil"
+                  },
+                  "median": {
+                    "type": "number",
+                    "help": "Median"
+                  },
+                  "high": {
+                    "type": "number",
+                    "help": "99,865-%-Quantil"
+                  }
+                }
+              },
+              "fitParams": {
+                "type": "Object<string, number>|null",
+                "help": "geschätzte Parameter der Verteilung"
+              },
+              "transformed": {
+                "type": "Transformed|null",
+                "help": "Werte der Box-Cox-Skala",
+                "keysOf": "Transformed",
+                "keys": {
+                  "lambda": {
+                    "type": "number",
+                    "help": "verwendetes λ"
+                  },
+                  "xbar": {
+                    "type": "number",
+                    "help": "Mittelwert"
+                  },
+                  "s": {
+                    "type": "number",
+                    "help": "Gesamt-Standardabweichung"
+                  },
+                  "sigmaWithin": {
+                    "type": "number",
+                    "help": "Streuung innerhalb"
+                  },
+                  "lsl": {
+                    "type": "number|null",
+                    "help": "untere Grenze"
+                  },
+                  "usl": {
+                    "type": "number|null",
+                    "help": "obere Grenze"
+                  }
+                }
               }
             }
           },
@@ -23634,6 +23708,41 @@ export const API_REGISTRY = {
           "hint": {
             "type": "string|null",
             "help": "Grund für ein fehlendes Ergebnis oder Hinweis zu Schätzer und Konfidenz als Text in der aktiven Sprache, `null` ohne"
+          },
+          "warning": {
+            "type": "string|null",
+            "help": "Warnung, dass die Annahme der Auswertung nicht passt, mit Vorschlag, `null` ohne"
+          },
+          "check": {
+            "type": "Check|null",
+            "help": "Prüfung der Verteilungsannahme, `null` ohne Ergebnis",
+            "keysOf": "Check",
+            "keys": {
+              "test": {
+                "type": "'anderson-darling'|'kolmogorov-smirnov'",
+                "help": "Test"
+              },
+              "statistic": {
+                "type": "number|null",
+                "help": "Teststatistik"
+              },
+              "p": {
+                "type": "number|null",
+                "help": "p-Wert"
+              },
+              "status": {
+                "type": "'ok'|'violated'|'notTestable'",
+                "help": "Urteil"
+              }
+            }
+          },
+          "suggestion": {
+            "type": "'lognormal'|'weibull'|'exponential'|'gamma'|'boxcox'|'tryBoxcox'|'notPositive'|'none'|null",
+            "help": "Vorschlag bei nicht normalverteilten Daten"
+          },
+          "lambda": {
+            "type": "number|null",
+            "help": "verwendetes λ, nur Box-Cox"
           },
           "empty": {
             "type": "boolean",

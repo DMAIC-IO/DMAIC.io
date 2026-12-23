@@ -39,6 +39,7 @@ suite('process-capability: Model — Schema', () => {
     assertDeepEqual({ ...m.params }, {
       name: '', unit: 'mm', lsl: null, target: null, usl: null, confidence: 95,
       subgroupMode: 'size', subgroupSize: 1, withinMethod: '', unbiased: true, mrSpan: 2,
+      evaluation: 'normal', boxcoxLambda: null,
     });
     assertEqual(m.columnRef, null);
     assertEqual(m.subgroupColumnRef, null);
@@ -94,7 +95,7 @@ suite('process-capability: Model — derived', () => {
   test('analysis gleich analyze am Leser', () => {
     const m = withParams({ lsl: 9.5, usl: 10.5 }, { columnRef: ref('c') });
     const a = analyze(m, sourceColumns(data));
-    assertDeepEqual(d(m).analysis, { ...a, hint: formatHint(a.hint, T) || null });
+    assertDeepEqual(d(m).analysis, { ...a, hint: formatHint(a.hint, T) || null, warning: null });
   });
   test('sbar bei Modus Größe 1: Rückfall mit Hinweis', () => {
     const a = d(withParams({ withinMethod: 'sbar', lsl: 9.5, usl: 10.5 }, { columnRef: ref('c') })).analysis;
