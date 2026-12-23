@@ -94,7 +94,7 @@ test('procedures that depend on a convention are listed until they have a Minita
 test('every procedure has an independent reference case or is exempt', async (t) => {
   const found = await readProject(fileURLToPath(new URL('../../', import.meta.url)), { procedures: PROCEDURES, labFixtures: LAB_FIXTURES, labEngines: LAB_ENGINES });
   const findings = checkEvidence({ ...found, helpers: HELPER_ENGINES, exemptions: REFERENCE_EXEMPTIONS, exemptionCount: EXEMPTION_COUNT });
-  assert.deepEqual(findings, [], 'see docs/FIXTURE-SCHEMA.md, section evidence');
+  assert.deepEqual(findings, [], 'what to do: header of tools/build/reference-evidence.mjs');
   const open = withoutMinitab(found.procedures, found.fixtures);
   t.diagnostic(`${found.procedures.length} procedures, ${REFERENCE_EXEMPTIONS.length} exempt; no Minitab case yet (${open.length}): ${open.join(', ')}`);
 });

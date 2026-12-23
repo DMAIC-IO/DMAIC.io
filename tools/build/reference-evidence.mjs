@@ -1,8 +1,23 @@
 /**
  * Reference evidence: which procedures are checked against an independent
- * source. A test case that counts carries `evidence` ({ kind, source,
- * retrieved_at }); a case without it is a regression test and does not count.
- * Format and rules: docs/FIXTURE-SCHEMA.md in the site repository.
+ * source. A test case that counts carries `evidence`; a case without it is a
+ * regression test and does not count.
+ *
+ *   "evidence": { "kind": "nist", "source": "https://…/Norris.dat", "retrieved_at": "2026-12-23" }
+ *
+ * - `kind`: one of EVIDENCE_KINDS. `scipy` includes statsmodels and scikit-learn
+ *   and counts only if the library computes the result itself; a script that
+ *   repeats our formula shares its mistakes.
+ * - `source`: URL, function with version, Minitab version with menu path, or
+ *   book with page. If it names fields, only those are covered.
+ * - `retrieved_at`: date of the comparison.
+ *
+ * What to do about a finding:
+ * - no case with evidence: add a case from an independent source. Only if there
+ *   is none, add an entry with a reason to reference-exemptions.mjs.
+ * - has evidence now: remove the exemption and lower EXEMPTION_COUNT.
+ * - neither procedure nor helper: list the engine in tests/reference/procedures.mjs.
+ * - read by no test: write a test that loads the file.
  */
 import { readdir, readFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
