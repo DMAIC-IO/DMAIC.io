@@ -213,3 +213,34 @@ suite('DmaicTiles._addModule', () => {
     assertEqual(thrown?.message, 'storage broke');
   });
 });
+
+suite('DmaicTiles phase menu', () => {
+  const mod = (id, group, main, allowed) => ({ id, group, phase: main, cycles: { dmaic: { phase: main, ...(allowed ? { allowedPhases: allowed } : {}) } } });
+
+  test('groups of the phase\'s own modules come first, then additional ones; own before additional inside a group', () => {
+    const { tiles } = makeTiles();
+    const list = [
+      mod('todo', 'team', 'define', ['define', 'improve']),
+      mod('chart', 'charts', 'control', ['improve']),
+      mod('extra-plan', 'plan', 'measure', ['improve']),
+      mod('doe', 'plan', 'improve'),
+      mod('regression', 'evaluate', 'improve'),
+      mod('loose', undefined, 'improve'),
+    ];
+    const out = tiles._groupModules(list, 'improve').map((e) => (e.divider ? `[${e.divider}]` : e.id));
+    assertDeepEqual(out, ['[plan]', 'doe', 'extra-plan', '[evaluate]', 'regression', '[team]', 'todo', '[charts]', 'chart', '[other]', 'loose']);
+  });
+
+  test('a click creates in the phase the menu was opened in', () => {
+    const def = { ...mod('todo', 'team', 'define', ['define', 'improve']), menuPhase: 'improve' };
+    const { tiles, container } = makeTiles({ modules: [def] });
+    const routes = [];
+    tiles._router = { navigate: (r) => routes.push(r) };
+    tiles._stateManager.getActiveProjectId = () => 'p1';
+    tiles.render();
+    const tile = container.querySelector('.dmaic-tile[data-phase="improve"]');
+    tiles._showMenu('improve', tile);
+    /** @type {HTMLElement} */ (tile.querySelector('.dmaic-tile__dropdown-item')).click();
+    assertDeepEqual(routes, [{ kind: 'module-new', projectId: 'p1', moduleType: 'todo', phaseId: 'improve' }]);
+  });
+});

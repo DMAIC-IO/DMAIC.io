@@ -55,7 +55,7 @@ export function instanceWorld(stateManager, activeCycle, completed) {
 
 /**
  * Create a new instance of moduleId in its default phase for the active cycle
- * (`defaultPhaseFor` — dieselbe Regel, die das Anlegemenü füllt), persist it,
+ * (`defaultPhaseFor`), persist it,
  * and emit `module:added`. Returns the new instanceId.
  * @param {object} stateManager
  * @param {object} moduleRegistry
@@ -78,9 +78,8 @@ export function instanceWorld(stateManager, activeCycle, completed) {
  *   (`'completed'|'wrongPhase'|'singleton'`) und ggf. `allowedPhases`.
  */
 export function createInstance(stateManager, moduleRegistry, eventBus, moduleId, def, { silent = false, preserveSelection = false, phase, callerPhase = null } = {}) {
-  // Keine eigene Ableitung mehr: die Vorgabephase ist die, die auch das
-  // Anlegemenü anbietet. Der ausdrückliche `phase`-Überschreiber bleibt —
-  // ihn braucht die API für die 26 mehrdeutigen Paare.
+  // Without `phase` the main phase applies; the phase menu and the API name
+  // one when a module is allowed in several.
   const cycle = moduleRegistry.getActiveCycle();
   const targetPhase = phase || defaultPhaseFor(def, cycle);
 
@@ -200,11 +199,11 @@ export function duplicateInstance(stateManager, moduleRegistry, eventBus, instan
 /**
  * Die Phasen, in denen dieses Modul in diesem Zyklus angelegt werden darf.
  *
- * Die EINZIGE Quelle dieser Regel. Sie gewinnt nicht aus Geschmack, sondern
- * weil `module-registry.js:getByCycleAndPhase` so filtert: ein Modul ohne
- * Zyklus-Zuordnung erscheint im Anlegemenü unter `extras` und nirgends
- * sonst. Jede Ableitung, die daneben auf `def.phase` zurückfällt, erzeugt
- * Instanzen in Phasen, deren Menü sie nie angeboten hat.
+ * Die EINZIGE Quelle dieser Regel: `module-registry.js:getByCycleAndPhase`
+ * füllt damit das Anlegemenü. Ein Modul ohne Zyklus-Zuordnung erscheint dort
+ * unter `extras` und nirgends sonst. Jede Ableitung, die daneben auf
+ * `def.phase` zurückfällt, erzeugt Instanzen in Phasen, deren Menü sie nie
+ * angeboten hat.
  *
  * @param {{ phase?: string, cycles?: object }} def  die Moduldefinition
  * @param {string} activeCycle
@@ -241,8 +240,8 @@ export function callerPhaseAllows(moduleId, phase, callerPhase) {
 /**
  * Die Vorgabephase: erste Position aus `allowedPhasesFor`.
  *
- * In 112 der 138 Modul/Zyklus-Paare ist sie die einzige Möglichkeit und
- * niemand muss eine Phase nennen; in 26 Paaren ist die Phase eine fachliche
+ * In den meisten Modul/Zyklus-Paaren ist sie die einzige Möglichkeit und
+ * niemand muss eine Phase nennen; in den übrigen ist die Phase eine fachliche
  * Entscheidung, die ein Aufrufer treffen darf.
  *
  * @param {{ phase?: string, cycles?: object }} def

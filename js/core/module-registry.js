@@ -13,6 +13,7 @@
  */
 
 import { DEFAULT_CYCLE } from './cycles/cycles.js';
+import { allowedPhasesFor } from './router/instance-ops.js';
 import { h } from './dom.js';
 import { icon } from './icon.js';
 import { loadChunk } from './chunks.js';
@@ -138,17 +139,17 @@ export class ModuleRegistry {
    *                            cycle-independent).
    * - `phaseId === 'extras'` → all non-data modules without a mapping for
    *                            this cycle (catch-all bucket; see Plan §3.1).
-   * - other `phaseId`        → modules whose `cycles[cycleId].phase` matches.
+   * - other `phaseId`        → modules whose mapping for the cycle names the
+   *                            phase as main or additional phase.
+   *
+   * The rule itself is `allowedPhasesFor`, shared with drag & drop and the API.
    *
    * @param {string} cycleId
    * @param {string} phaseId
    * @returns {object[]}
    */
   getByCycleAndPhase(cycleId, phaseId) {
-    const all = [...this._registry.values()];
-    if (phaseId === 'data')   return all.filter(m => m.phase === 'data');
-    if (phaseId === 'extras') return all.filter(m => m.phase !== 'data' && !m.cycles?.[cycleId]);
-    return all.filter(m => m.cycles?.[cycleId]?.phase === phaseId);
+    return [...this._registry.values()].filter(m => allowedPhasesFor(m, cycleId).includes(phaseId));
   }
 
   /**
