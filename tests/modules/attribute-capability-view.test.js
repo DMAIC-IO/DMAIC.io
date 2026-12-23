@@ -41,7 +41,7 @@ function ensureTemplate() {
   tpl.setAttribute('data-tpl', TPL_KEY);
   tpl.innerHTML = '<div x-data="attributeCapability">'
     + '<p class="hint" x-text="hint"></p>'
-    + '<template x-if="showCharts"><div class="plot" x-widget="control-chart" x-widget-config="controlChart" x-widget-value="model.controlChart"></div></template>'
+    + '<template x-if="showCharts"><div class="plot" x-widget="control-chart" x-widget-config="controlConfig" x-widget-value="model.controlChart"></div></template>'
     + '</div>';
   document.body.append(tpl);
 }

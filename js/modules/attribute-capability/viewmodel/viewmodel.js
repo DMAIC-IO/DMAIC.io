@@ -86,12 +86,12 @@ export default createModule({
         return this.t(this.isTotals ? 'noChartsTotals' : 'noChartsRows');
       },
 
-      get showCharts() { return Boolean(this.controlChart); },
+      get showCharts() { return Boolean(this.controlConfig); },
       get controlChartTitle() { return this.t(`chartControl_${this.model.kind}`); },
-      get controlChart() { return controlChartOf(this.data, this.model, this.t); },
-      get cumulativeChart() { return cumulativeChartOf(this.data, this.model, this.t); },
-      get sizeChart() { return sizeChartOf(this.data, this.model, this.t); },
-      get histogram() { return histogramOf(this.data, this.model, this.t); },
+      get controlConfig() { return controlChartOf(this.data, this.model, this.t); },
+      get cumulativeConfig() { return cumulativeChartOf(this.data, this.model, this.t); },
+      get sizeConfig() { return sizeChartOf(this.data, this.model, this.t); },
+      get histogramConfig() { return histogramOf(this.data, this.model, this.t); },
 
       /**
        * The figures for the table menu; `null` without a result.

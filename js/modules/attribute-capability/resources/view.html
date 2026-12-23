@@ -172,24 +172,24 @@
         <div class="attr-cap__charts">
           <section class="attr-cap__chart">
             <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span data-help-key="modules.attribute-capability.fields.controlChart.help" x-text="controlChartTitle"></span></div>
-            <div class="attr-cap__plot" data-ref="chart-control" x-widget="control-chart" x-widget-config="controlChart" x-widget-value="model.controlChart"></div>
+            <div class="attr-cap__plot" data-ref="chart-control" x-widget="control-chart" x-widget-config="controlConfig" x-widget-value="model.controlChart"></div>
           </section>
           <section class="attr-cap__chart">
             <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span data-help-key="modules.attribute-capability.fields.cumulativeChart.help" x-text="t('chartCumulative')"></span></div>
-            <div class="attr-cap__plot" data-ref="chart-cumulative" x-widget="scatter-chart" x-widget-config="cumulativeChart" x-widget-value="model.cumulativeChart"></div>
+            <div class="attr-cap__plot" data-ref="chart-cumulative" x-widget="scatter-chart" x-widget-config="cumulativeConfig" x-widget-value="model.cumulativeChart"></div>
           </section>
           <section class="attr-cap__chart">
             <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span data-help-key="modules.attribute-capability.fields.sizeChart.help" x-text="t('chartSize')"></span></div>
-            <template x-if="sizeChart">
-              <div class="attr-cap__plot" data-ref="chart-size" x-widget="scatter-chart" x-widget-config="sizeChart" x-widget-value="model.sizeChart"></div>
+            <template x-if="sizeConfig">
+              <div class="attr-cap__plot" data-ref="chart-size" x-widget="scatter-chart" x-widget-config="sizeConfig" x-widget-value="model.sizeChart"></div>
             </template>
-            <template x-if="!sizeChart">
+            <template x-if="!sizeConfig">
               <p class="attr-cap__message attr-cap__message--hint" data-ref="chart-size-missing" x-text="t('sizeChartMissing')"></p>
             </template>
           </section>
           <section class="attr-cap__chart">
             <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span data-help-key="modules.attribute-capability.fields.histogramChart.help" x-text="t('chartHistogram')"></span></div>
-            <div class="attr-cap__plot" data-ref="chart-histogram" x-widget="histogram-chart" x-widget-config="histogram" x-widget-value="model.histogramChart"></div>
+            <div class="attr-cap__plot" data-ref="chart-histogram" x-widget="histogram-chart" x-widget-config="histogramConfig" x-widget-value="model.histogramChart"></div>
           </section>
         </div>
         </template>
