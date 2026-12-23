@@ -5,9 +5,9 @@
     "method": "Manuelle Übertragung der Original-Auswertungstabelle, Zelle für Zelle"
   },
   "test_cases": [
-    { "id": "f1-d1", "tier": "edge",     "inputs": { "f": 1, "d": 1 }, "expected": "Q" },
-    { "id": "f1-d2", "tier": "standard", "inputs": { "f": 1, "d": 2 }, "expected": "A" },
-    { "id": "f1-d3", "tier": "standard", "inputs": { "f": 1, "d": 3 }, "expected": "A" },
+    { "id": "f1-d1", "evidence": { "kind": "textbook", "source": "Kano et al. (1984), Attractive Quality and Must-Be Quality, JSQC 14(2), 39-48, evaluation table", "retrieved_at": "2026-07-25" }, "tier": "edge",     "inputs": { "f": 1, "d": 1 }, "expected": "Q" },
+    { "id": "f1-d2", "evidence": { "kind": "textbook", "source": "Kano et al. (1984), Attractive Quality and Must-Be Quality, JSQC 14(2), 39-48, evaluation table", "retrieved_at": "2026-07-25" }, "tier": "standard", "inputs": { "f": 1, "d": 2 }, "expected": "A" },
+    { "id": "f1-d3", "evidence": { "kind": "textbook", "source": "Kano et al. (1984), Attractive Quality and Must-Be Quality, JSQC 14(2), 39-48, evaluation table", "retrieved_at": "2026-07-25" }, "tier": "standard", "inputs": { "f": 1, "d": 3 }, "expected": "A" },
     { "id": "f1-d4", "tier": "standard", "inputs": { "f": 1, "d": 4 }, "expected": "A" },
     { "id": "f1-d5", "tier": "standard", "inputs": { "f": 1, "d": 5 }, "expected": "O" },
     { "id": "f2-d1", "tier": "edge",     "inputs": { "f": 2, "d": 1 }, "expected": "R" },

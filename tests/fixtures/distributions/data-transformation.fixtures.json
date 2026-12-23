@@ -17,6 +17,7 @@
  "test_cases": [
   {
    "id": "boxcox_fixed",
+   "evidence": { "kind": "scipy", "source": "scipy.stats.boxcox, yeojohnson; scipy 1.18.0: transformed", "retrieved_at": "2026-12-23" },
    "tier": "standard",
    "inputs": {
     "transform": "boxcox",
@@ -74,6 +75,7 @@
   },
   {
    "id": "boxcox_negative",
+   "evidence": { "kind": "scipy", "source": "scipy.stats.boxcox, yeojohnson; scipy 1.18.0: transformed", "retrieved_at": "2026-12-23" },
    "tier": "standard",
    "inputs": {
     "transform": "boxcox",
@@ -131,6 +133,7 @@
   },
   {
    "id": "yeojohnson_fixed",
+   "evidence": { "kind": "scipy", "source": "scipy.stats.boxcox, yeojohnson; scipy 1.18.0: transformed", "retrieved_at": "2026-12-23" },
    "tier": "standard",
    "inputs": {
     "transform": "yeojohnson",

@@ -33,6 +33,7 @@
   "test_cases": [
     {
       "id": "PiDigits",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/strd/univ/data/PiDigits.dat", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "NIST StRD PiDigits (univariate summary statistics), level of difficulty: lower",
       "reference": "https://www.itl.nist.gov/div898/strd/univ/data/PiDigits.dat",
@@ -51,6 +52,7 @@
     },
     {
       "id": "Lottery",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/strd/univ/data/Lottery.dat", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "NIST StRD Lottery (univariate summary statistics), level of difficulty: lower",
       "reference": "https://www.itl.nist.gov/div898/strd/univ/data/Lottery.dat",
@@ -69,6 +71,7 @@
     },
     {
       "id": "Lew",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/strd/univ/data/Lew.dat", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "NIST StRD Lew (univariate summary statistics), level of difficulty: lower",
       "reference": "https://www.itl.nist.gov/div898/strd/univ/data/Lew.dat",
@@ -87,6 +90,7 @@
     },
     {
       "id": "Mavro",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/strd/univ/data/Mavro.dat", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "NIST StRD Mavro (univariate summary statistics), level of difficulty: lower",
       "reference": "https://www.itl.nist.gov/div898/strd/univ/data/Mavro.dat",
@@ -105,6 +109,7 @@
     },
     {
       "id": "Michelso",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/strd/univ/data/Michelso.dat", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "NIST StRD Michelso (univariate summary statistics), level of difficulty: lower",
       "reference": "https://www.itl.nist.gov/div898/strd/univ/data/Michelso.dat",
@@ -123,6 +128,7 @@
     },
     {
       "id": "NumAcc1",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/strd/univ/data/NumAcc1.dat", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "NIST StRD NumAcc1 (univariate summary statistics), level of difficulty: lower",
       "reference": "https://www.itl.nist.gov/div898/strd/univ/data/NumAcc1.dat",
@@ -141,6 +147,7 @@
     },
     {
       "id": "NumAcc2",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/strd/univ/data/NumAcc2.dat", "retrieved_at": "2026-12-23" },
       "tier": "stress",
       "description": "NIST StRD NumAcc2 (univariate summary statistics), level of difficulty: average",
       "reference": "https://www.itl.nist.gov/div898/strd/univ/data/NumAcc2.dat",
@@ -159,6 +166,7 @@
     },
     {
       "id": "NumAcc3",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/strd/univ/data/NumAcc3.dat", "retrieved_at": "2026-12-23" },
       "tier": "stress",
       "description": "NIST StRD NumAcc3 (univariate summary statistics), level of difficulty: average",
       "reference": "https://www.itl.nist.gov/div898/strd/univ/data/NumAcc3.dat",
@@ -177,6 +185,7 @@
     },
     {
       "id": "NumAcc4",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/strd/univ/data/NumAcc4.dat", "retrieved_at": "2026-12-23" },
       "tier": "stress",
       "description": "NIST StRD NumAcc4 (univariate summary statistics), level of difficulty: higher",
       "reference": "https://www.itl.nist.gov/div898/strd/univ/data/NumAcc4.dat",

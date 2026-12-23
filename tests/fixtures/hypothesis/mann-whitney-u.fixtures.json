@@ -24,6 +24,7 @@
   "test_cases": [
     {
       "id": "mwu_standard_equal_distributions",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.mannwhitneyu; scipy 1.18.0: U1, pValue", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Two samples from the same distribution — should not reject",
       "reference": "scipy.stats.mannwhitneyu (exact if no ties and n < 50, else tie- and continuity-corrected normal; matches R wilcox.test)",
@@ -71,6 +72,7 @@
     },
     {
       "id": "mwu_standard_shift_reject",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.mannwhitneyu; scipy 1.18.0: U1, pValue", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Two samples with clear location shift — should reject",
       "reference": "scipy.stats.mannwhitneyu (exact if no ties and n < 50, else tie- and continuity-corrected normal; matches R wilcox.test)",
@@ -611,6 +613,7 @@
     },
     {
       "id": "mwu_anchor_r_uva",
+      "evidence": { "kind": "r", "source": "R wilcox.test, https://library.virginia.edu/data/articles/the-wilcoxon-rank-sum-test: U1, pValue", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "External anchor: R wilcox.test output published by UVA Library (W = 13, p = 0.04988), same data as hl_anchor_r_uva; exact, two-sided",
       "reference": "R wilcox.test, https://library.virginia.edu/data/articles/the-wilcoxon-rank-sum-test",

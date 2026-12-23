@@ -24,6 +24,7 @@
   "test_cases": [
     {
       "id": "binary-2rater",
+      "evidence": { "kind": "scipy", "source": "sklearn.metrics.cohen_kappa_score; sklearn 1.9.0: kappa", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Cohen kappa, binary attribute (ok/nok), two raters, 30 subjects",
       "inputs": {
@@ -120,6 +121,7 @@
     },
     {
       "id": "nominal-3class-2rater",
+      "evidence": { "kind": "scipy", "source": "sklearn.metrics.cohen_kappa_score; sklearn 1.9.0: kappa", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Cohen kappa, 3-class nominal (A/B/C), two raters, 25 subjects",
       "inputs": {
@@ -214,6 +216,7 @@
     },
     {
       "id": "binary-2rater-test",
+      "evidence": { "kind": "scipy", "source": "sklearn.metrics.cohen_kappa_score; sklearn 1.9.0: kappa", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Cohen kappa, binary attribute (ok/nok), two raters, 30 subjects — H0 test (SE0, z, one-sided p)",
       "inputs": {

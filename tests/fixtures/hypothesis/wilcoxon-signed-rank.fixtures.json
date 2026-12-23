@@ -58,6 +58,7 @@
     },
     {
       "id": "wsr_standard_shifted_up",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.wilcoxon(correction=False, method=\"asymptotic\"); scipy 1.18.0: pValue", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Data clearly above μ₀ — should reject",
       "reference": "JS formula (no continuity, no tie correction)",
@@ -92,6 +93,7 @@
     },
     {
       "id": "wsr_standard_shifted_down",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.wilcoxon(correction=False, method=\"asymptotic\"); scipy 1.18.0: pValue", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Data clearly below μ₀ — should reject",
       "reference": "JS formula (no continuity, no tie correction)",
@@ -126,6 +128,7 @@
     },
     {
       "id": "wsr_standard_greater_direction",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.wilcoxon(correction=False, method=\"asymptotic\"); scipy 1.18.0: pValue", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "One-sided 'greater' with data > μ₀",
       "reference": "JS formula (no continuity, no tie correction)",

@@ -75,6 +75,7 @@
     },
     {
       "id": "op_standard_greater",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.binomtest, statsmodels proportions_ztest; statsmodels 0.14.6: z, pNormal, ciLower, ciUpper, pExact", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "18 of 40 greater than 30 %",
       "reference": "SciPy scipy.stats.binom",
@@ -98,6 +99,7 @@
     },
     {
       "id": "op_standard_less",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.binomtest, statsmodels proportions_ztest; statsmodels 0.14.6: z, pNormal, ciLower, ciUpper, pExact", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "2 of 60 less than 10 %",
       "reference": "SciPy scipy.stats.binom",
@@ -144,6 +146,7 @@
     },
     {
       "id": "op_edge_xn_greater",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.binomtest, statsmodels proportions_ztest; statsmodels 0.14.6: z, pNormal, ciLower, ciUpper, pExact", "retrieved_at": "2026-12-23" },
       "tier": "edge",
       "description": "All events, one-sided",
       "reference": "SciPy scipy.stats.binom",

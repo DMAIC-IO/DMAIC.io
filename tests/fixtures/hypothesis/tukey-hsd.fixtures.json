@@ -24,6 +24,7 @@
   "test_cases": [
     {
       "id": "balanced_equal_var",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.tukey_hsd; scipy 1.18.0: comparisons", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "k=3, n=10 each, equal SD 2",
       "reference": "scipy.stats.tukey_hsd (pvalue, confidence_interval), Tukey-Kramer; scipy.stats.studentized_range",
@@ -117,6 +118,7 @@
     },
     {
       "id": "unbalanced_equal_var",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.tukey_hsd; scipy 1.18.0: comparisons", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "k=4, n=6/9/12/8, equal SD 1.5",
       "reference": "scipy.stats.tukey_hsd (pvalue, confidence_interval), Tukey-Kramer; scipy.stats.studentized_range",
@@ -256,6 +258,7 @@
     },
     {
       "id": "unequal_var",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.tukey_hsd; scipy 1.18.0: comparisons", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "k=3, n=8/12/10, SD 1/2/4 (ratio 4)",
       "reference": "scipy.stats.tukey_hsd (pvalue, confidence_interval), Tukey-Kramer; scipy.stats.studentized_range",

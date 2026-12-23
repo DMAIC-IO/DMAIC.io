@@ -29,6 +29,7 @@
   "test_cases": [
     {
       "id": "corr_standard_strong_positive",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.pearsonr, spearmanr, kendalltau; scipy 1.18.0: pearson.r, pearson.p, pearson.ci, spearman.r, kendall.tau", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Strong positive linear relationship (r ≈ 0.99)",
       "reference": "NumPy + JS engine mirror",
@@ -91,6 +92,7 @@
     },
     {
       "id": "corr_standard_strong_negative",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.pearsonr, spearmanr, kendalltau; scipy 1.18.0: pearson.r, pearson.p, pearson.ci, spearman.r, kendall.tau", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Strong negative linear relationship (r ≈ -0.99)",
       "reference": "NumPy + JS engine mirror",
@@ -150,6 +152,7 @@
     },
     {
       "id": "corr_standard_moderate",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.pearsonr, spearmanr, kendalltau; scipy 1.18.0: pearson.r, pearson.p, pearson.ci, spearman.r, kendall.tau", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Moderate positive correlation (r ≈ 0.7)",
       "reference": "NumPy + JS engine mirror",

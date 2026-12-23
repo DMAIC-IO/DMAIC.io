@@ -24,6 +24,7 @@
   "test_cases": [
     {
       "id": "fe_book_greater",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.fisher_exact; scipy 1.18.0: pValue", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Book table, one-sided",
       "reference": "Melzer 2019, §9.10 (p 0.018037)",
@@ -49,6 +50,7 @@
     },
     {
       "id": "fe_book_two_sided",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.fisher_exact; scipy 1.18.0: pValue", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Book table, two-sided",
       "reference": "Melzer 2019, §9.10 (p 0.036)",
@@ -74,6 +76,7 @@
     },
     {
       "id": "fe_standard_less",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.fisher_exact; scipy 1.18.0: pValue", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "One-sided less",
       "reference": "SciPy scipy.stats.hypergeom",

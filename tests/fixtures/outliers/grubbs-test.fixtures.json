@@ -27,6 +27,7 @@
   "test_cases": [
     {
       "id": "grubbs_nist_mass_spectrometer",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda35h1.htm: statistic", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "NIST mass-spectrometer example, n=8 — clear single outlier at 245.57",
       "reference": "Grubbs, F. E. (1969), Procedures for detecting outlying observations, Technometrics 11(1), 1–21",

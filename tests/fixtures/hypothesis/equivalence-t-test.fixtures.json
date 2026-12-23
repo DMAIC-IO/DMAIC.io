@@ -24,6 +24,7 @@
   "test_cases": [
     {
       "id": "eqt_two_welch",
+      "evidence": { "kind": "scipy", "source": "statsmodels ttost_ind, ttost_paired, DescrStatsW.ttost_mean; statsmodels 0.14.6: pValue, tLower, tUpper, df", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Two samples, Welch, band +-1; p 0.10516529530534277, not equivalent",
       "reference": "statsmodels.stats.weightstats.ttost_ind(x1, x2, -1, 1, usevar='unequal')",
@@ -77,6 +78,7 @@
     },
     {
       "id": "eqt_two_welch_alpha010",
+      "evidence": { "kind": "scipy", "source": "statsmodels ttost_ind, ttost_paired, DescrStatsW.ttost_mean; statsmodels 0.14.6: pValue, tLower, tUpper, df", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Two samples, Welch, band +-1, alpha 0.10 (80 % interval)",
       "reference": "statsmodels.stats.weightstats.ttost_ind(x1, x2, -1, 1, usevar='unequal')",
@@ -130,6 +132,7 @@
     },
     {
       "id": "eqt_two_pooled",
+      "evidence": { "kind": "scipy", "source": "statsmodels ttost_ind, ttost_paired, DescrStatsW.ttost_mean; statsmodels 0.14.6: pValue, tLower, tUpper, df", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Two samples, pooled variance, band +-1; p 0.10476508409885416",
       "reference": "statsmodels.stats.weightstats.ttost_ind(x1, x2, -1, 1, usevar='pooled')",

@@ -24,6 +24,7 @@
   "test_cases": [
     {
       "id": "chi_book_2x2",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.chi2_contingency; scipy 1.18.0: pearson, pPearson, df, expected, lr, pLR", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Book 2×2 (table reconstructed from the published expected counts and χ²)",
       "reference": "Melzer 2019, §9.11 (χ² 29.98, Yates 29.59, E 51682/848/15545/255)",
@@ -93,6 +94,7 @@
     },
     {
       "id": "chi_standard_3x4",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.chi2_contingency; scipy 1.18.0: pearson, pPearson, df, expected, lr, pLR", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "3×4 table, no warnings",
       "reference": "SciPy scipy.stats.chi2_contingency",
@@ -202,6 +204,7 @@
     },
     {
       "id": "chi_standard_low_expected",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.chi2_contingency; scipy 1.18.0: pearson, pPearson, df, expected, lr, pLR", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "2×3 with expected counts < 5",
       "reference": "SciPy scipy.stats.chi2_contingency",

@@ -29,6 +29,7 @@
   "test_cases": [
     {
       "id": "anova_standard_3groups_no_effect",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.f_oneway, statsmodels OLS; statsmodels 0.14.6: statistic, pValue, S, R2, R2adj", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Three groups with similar means — should not reject H0",
       "reference": "SciPy scipy.stats.f_oneway",
@@ -170,6 +171,7 @@
     },
     {
       "id": "anova_standard_3groups_clear_effect",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.f_oneway, statsmodels OLS; statsmodels 0.14.6: statistic, pValue, S, R2, R2adj", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Three groups, one mean clearly shifted — should reject H0",
       "reference": "SciPy scipy.stats.f_oneway",
@@ -301,6 +303,7 @@
     },
     {
       "id": "anova_standard_2groups_equiv_ttest",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.f_oneway, statsmodels OLS; statsmodels 0.14.6: statistic, pValue, S, R2, R2adj", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Two groups — F equals t² from pooled t-test",
       "reference": "SciPy scipy.stats.f_oneway",

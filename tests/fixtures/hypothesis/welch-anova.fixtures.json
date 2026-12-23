@@ -24,6 +24,7 @@
   "test_cases": [
     {
       "id": "balanced_equal_var",
+      "evidence": { "kind": "scipy", "source": "statsmodels anova_oneway(use_var=\"unequal\"); statsmodels 0.14.6: statistic, pValue, df1, df2", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "k=3, n=10 each, equal SD 2",
       "reference": "statsmodels.stats.oneway.anova_oneway(use_var=\"unequal\"); k=2 identity F = Welch t^2; PlantGrowth F=5.181, df2=17.128 (R oneway.test) in test_anova.py",
@@ -178,6 +179,7 @@
     },
     {
       "id": "unbalanced_equal_var",
+      "evidence": { "kind": "scipy", "source": "statsmodels anova_oneway(use_var=\"unequal\"); statsmodels 0.14.6: statistic, pValue, df1, df2", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "k=4, n=6/9/12/8, equal SD 1.5",
       "reference": "statsmodels.stats.oneway.anova_oneway(use_var=\"unequal\"); k=2 identity F = Welch t^2; PlantGrowth F=5.181, df2=17.128 (R oneway.test) in test_anova.py",
@@ -356,6 +358,7 @@
     },
     {
       "id": "unequal_var",
+      "evidence": { "kind": "scipy", "source": "statsmodels anova_oneway(use_var=\"unequal\"); statsmodels 0.14.6: statistic, pValue, df1, df2", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "k=3, n=8/12/10, SD 1/2/4 (ratio 4)",
       "reference": "statsmodels.stats.oneway.anova_oneway(use_var=\"unequal\"); k=2 identity F = Welch t^2; PlantGrowth F=5.181, df2=17.128 (R oneway.test) in test_anova.py",

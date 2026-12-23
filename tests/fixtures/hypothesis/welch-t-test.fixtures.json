@@ -29,6 +29,7 @@
   "test_cases": [
     {
       "id": "welch_standard_equal_var",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.ttest_ind(equal_var=False); scipy 1.18.0: statistic, pValue, ci, df", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Two samples with similar variances and similar means — should not reject",
       "reference": "SciPy scipy.stats.t with Welch-Satterthwaite df",
@@ -78,6 +79,7 @@
     },
     {
       "id": "welch_standard_unequal_var",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.ttest_ind(equal_var=False); scipy 1.18.0: statistic, pValue, ci, df", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Equal means but very different variances — Welch should not reject",
       "reference": "SciPy scipy.stats.t with Welch-Satterthwaite df",
@@ -127,6 +129,7 @@
     },
     {
       "id": "welch_standard_different_means_unequal_var",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.ttest_ind(equal_var=False); scipy 1.18.0: statistic, pValue, ci, df", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Different means with unequal variances — should reject",
       "reference": "SciPy scipy.stats.t with Welch-Satterthwaite df",

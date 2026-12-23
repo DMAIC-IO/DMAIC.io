@@ -29,6 +29,7 @@
   "test_cases": [
     {
       "id": "normalcdf_zero",
+      "evidence": { "kind": "scipy", "source": "scipy.stats and scipy.special; scipy 1.18.0: result", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Φ(0) = 0.5 exactly",
       "reference": "Mathematical definition",
@@ -42,6 +43,7 @@
     },
     {
       "id": "normalcdf_one",
+      "evidence": { "kind": "scipy", "source": "scipy.stats and scipy.special; scipy 1.18.0: result", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Φ(1) ≈ 0.8413 — the classic value that caught the bug",
       "reference": "SciPy scipy.stats.norm.cdf",
@@ -55,6 +57,7 @@
     },
     {
       "id": "normalcdf_neg_one",
+      "evidence": { "kind": "scipy", "source": "scipy.stats and scipy.special; scipy 1.18.0: result", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Φ(−1) ≈ 0.1587 — symmetry check",
       "reference": "SciPy scipy.stats.norm.cdf",

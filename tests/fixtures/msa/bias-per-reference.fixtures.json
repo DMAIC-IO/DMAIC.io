@@ -17,6 +17,7 @@
   "test_cases": [
     {
       "id": "clean",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.ttest_1samp; scipy 1.18.0: perReference", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "5 refs x 10 reps, no drift, tiny random bias",
       "inputs": {
@@ -183,6 +184,7 @@
     },
     {
       "id": "linear-drift",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.ttest_1samp; scipy 1.18.0: perReference", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "strong positive slope in bias",
       "inputs": {
@@ -349,6 +351,7 @@
     },
     {
       "id": "offset-bias",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.ttest_1samp; scipy 1.18.0: perReference", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "constant +0.05 offset, no slope",
       "inputs": {

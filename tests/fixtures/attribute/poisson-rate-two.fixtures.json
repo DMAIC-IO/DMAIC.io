@@ -24,6 +24,7 @@
   "test_cases": [
     {
       "id": "pr2_standard_separate",
+      "evidence": { "kind": "scipy", "source": "statsmodels test_poisson_2indep(compare=\"diff\"); statsmodels 0.14.6: z, pValue", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "37 events in 120 units vs 20 in 110, two-sided, separate SE; statsmodels.stats.rates.test_poisson_2indep(37, 120, 20, 110, compare='diff', method='wald'); the conditional exact p is the central one, not statsmodels' exact-cond (minlike)",
       "reference": "statsmodels 0.14.6 / SciPy 1.18",
@@ -54,6 +55,7 @@
     },
     {
       "id": "pr2_standard_pooled",
+      "evidence": { "kind": "scipy", "source": "statsmodels test_poisson_2indep(compare=\"diff\"); statsmodels 0.14.6: z, pValue", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Same data with pooled SE for the test of difference 0; statsmodels test_poisson_2indep(..., compare='diff', method='score')",
       "reference": "statsmodels 0.14.6 / SciPy 1.18",
@@ -84,6 +86,7 @@
     },
     {
       "id": "pr2_standard_diff0",
+      "evidence": { "kind": "scipy", "source": "statsmodels test_poisson_2indep(compare=\"diff\"); statsmodels 0.14.6: z, pValue", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Test of a non-zero difference 0.05 (always separate SE, no conditional exact test: pExactCond is null)",
       "reference": "statsmodels 0.14.6 / SciPy 1.18",

@@ -18,6 +18,7 @@
   "test_cases": [
     {
       "id": "bv_v01",
+      "evidence": { "kind": "minitab", "source": "Minitab 22.5.1, Stat > Basic Statistics > 1 Variance, Bonett (tools/fixture-generator/minitab/bonett-minitab-results.json, V01): ciSigma, pValue", "retrieved_at": "2026-10-18" },
       "tier": "standard",
       "description": "V01: normal, n = 20",
       "reference": "Python reference (generators/bonett.py), matches Minitab 22.5.1 at display precision",
@@ -124,6 +125,7 @@
     },
     {
       "id": "bv_v03",
+      "evidence": { "kind": "minitab", "source": "Minitab 22.5.1, Stat > Basic Statistics > 1 Variance, Bonett (tools/fixture-generator/minitab/bonett-minitab-results.json, V03): ciSigma, pValue", "retrieved_at": "2026-10-18" },
       "tier": "standard",
       "description": "V03: t3 (heavy tails), n = 25",
       "reference": "Python reference (generators/bonett.py), matches Minitab 22.5.1 at display precision",
@@ -341,6 +343,7 @@
     },
     {
       "id": "bv_v07",
+      "evidence": { "kind": "minitab", "source": "Minitab 22.5.1, Stat > Basic Statistics > 1 Variance, Bonett (tools/fixture-generator/minitab/bonett-minitab-results.json, V07): ciSigma, pValue", "retrieved_at": "2026-10-18" },
       "tier": "standard",
       "description": "V07: n = 5 (small-n mean rule)",
       "reference": "Python reference (generators/bonett.py), matches Minitab 22.5.1 at display precision",

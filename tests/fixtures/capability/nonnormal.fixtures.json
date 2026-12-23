@@ -59,6 +59,7 @@
  "test_cases": [
   {
    "id": "lognormal_both",
+   "evidence": { "kind": "scipy", "source": "scipy.stats distributions, ppf and cdf; scipy 1.18.0: low, median, high, ppmBelowLsl, ppmAboveUsl", "retrieved_at": "2026-12-23" },
    "inputs": {
     "distribution": "lognormal",
     "params": {
@@ -128,6 +129,7 @@
   },
   {
    "id": "weibull_both",
+   "evidence": { "kind": "scipy", "source": "scipy.stats distributions, ppf and cdf; scipy 1.18.0: low, median, high, ppmBelowLsl, ppmAboveUsl", "retrieved_at": "2026-12-23" },
    "inputs": {
     "distribution": "weibull",
     "params": {
@@ -197,6 +199,7 @@
   },
   {
    "id": "exponential_both",
+   "evidence": { "kind": "scipy", "source": "scipy.stats distributions, ppf and cdf; scipy 1.18.0: low, median, high, ppmBelowLsl, ppmAboveUsl", "retrieved_at": "2026-12-23" },
    "inputs": {
     "distribution": "exponential",
     "params": {

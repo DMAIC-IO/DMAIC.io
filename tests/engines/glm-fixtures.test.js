@@ -1,11 +1,13 @@
 /**
  * GLM engine against its fixtures: logistic, Poisson and negative binomial
- * regression, ROC/AUC, Hosmer-Lemeshow and the overdispersion check.
+ * regression, ROC/AUC, Hosmer-Lemeshow and the overdispersion check; and whole
+ * fits against statsmodels (fixtures/glm).
  */
 import { suite, test, assertDeepClose, assertEqual } from '../test-utils.js';
 import {
   runLogisticRegression, runPoissonRegression, runNegBinRegression,
   computeROC, hosmerLemeshow, overdispersionCheck, fitGLM,
+  hatValues, cookDistance, computeGLMVIF, classificationTable,
 } from '../../js/engines/glm-engine.js';
 
 /** A fit without predictors is an intercept-only model. */
@@ -49,3 +51,51 @@ for (const [id, run] of Object.entries(RUNNERS)) {
     }
   });
 }
+
+/** The fit with its diagnostics, under the names of the fixtures in fixtures/glm. */
+function fullFit({ xColumns, y, family, theta, cutoff, hosmerGroups, ...opts }) {
+  const X = y.map((_, i) => [1, ...xColumns.map((c) => c[i])]);
+  const fit = fitGLM(X, y, { ...opts, familyName: family, theta: theta ?? undefined });
+  const hat = hatValues(X, fit.invXtWX, fit.irlsWeights);
+  const first5 = (v) => v.slice(0, 5);
+  return {
+    ...fit,
+    theta: fit.family.theta,
+    vifs: computeGLMVIF(X, fit.irlsWeights),
+    fittedValues_first5: first5(fit.fittedValues),
+    devianceResiduals_first5: first5(fit.devianceResiduals),
+    pearsonResiduals_first5: first5(fit.pearsonResiduals),
+    hatValues_first5: first5(hat),
+    cookDistance_first5: first5(cookDistance(fit.pearsonResiduals, hat, fit.p, fit.dispersion)),
+    overdispersion: overdispersionCheck(fit.pearsonResiduals, fit.n, fit.p),
+    ...(family === 'binomial' && !opts.weights && {
+      rocAUC: computeROC(y, fit.fittedValues).auc,
+      hosmerLemeshow: hosmerLemeshow(y, fit.fittedValues, hosmerGroups),
+      classificationTable: classificationTable(y, fit.fittedValues, cutoff),
+    }),
+  };
+}
+
+/** The value reduced to the keys of the expected one: the engine returns more than the fixtures state. */
+const likeExpected = (v, expected) => (expected && typeof expected === 'object' && !Array.isArray(expected) && v
+  ? Object.fromEntries(Object.keys(expected).map((k) => [k, likeExpected(v[k], expected[k])])) : v);
+
+const FULL_FITS = ['glm-logistic-solder', 'glm-binomial-weighted', 'glm-poisson-defects',
+  'glm-quasipoisson-overdispersed', 'glm-negbin-complaints', 'glm-negbin-near-poisson'];
+
+suite('GLM fits against statsmodels', () => {
+  for (const name of FULL_FITS) {
+    test(name, async () => {
+      const url = new URL(`../fixtures/glm/${name}.fixtures.json`, import.meta.url);
+      const { tolerances, test_cases: cases } = await (await fetch(url)).json();
+      for (const tc of cases) {
+        const result = fullFit(tc.inputs);
+        for (const [key, expected] of Object.entries(tc.expected)) {
+          const ofTheta = key === 'theta' || key === 'family';
+          const { relative: rel, absolute: abs } = (ofTheta && tolerances.overrides?.theta_dependent) || tolerances.default;
+          assertDeepClose(asStored(likeExpected(result[key], expected)), expected, { rel, abs }, key);
+        }
+      }
+    });
+  }
+});

@@ -17,6 +17,7 @@
  "test_cases": [
   {
    "id": "one_two-sided_0.05_0.8_0.3_0.5",
+   "evidence": { "kind": "scipy", "source": "statsmodels TTestPower, TTestIndPower; statsmodels 0.14.6: nRequired", "retrieved_at": "2026-12-23" },
    "tier": "standard",
    "inputs": {
     "testType": "one",
@@ -32,6 +33,7 @@
   },
   {
    "id": "one_greater_0.05_0.8_0.3_0.5",
+   "evidence": { "kind": "scipy", "source": "statsmodels TTestPower, TTestIndPower; statsmodels 0.14.6: nRequired", "retrieved_at": "2026-12-23" },
    "tier": "standard",
    "inputs": {
     "testType": "one",
@@ -47,6 +49,7 @@
   },
   {
    "id": "one_less_0.05_0.8_0.3_0.5",
+   "evidence": { "kind": "scipy", "source": "statsmodels TTestPower, TTestIndPower; statsmodels 0.14.6: nRequired", "retrieved_at": "2026-12-23" },
    "tier": "standard",
    "inputs": {
     "testType": "one",

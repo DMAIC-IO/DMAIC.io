@@ -24,6 +24,7 @@
   "test_cases": [
     {
       "id": "eq2_standard_kw35_38",
+      "evidence": { "kind": "scipy", "source": "statsmodels tost_proportions_2indep(method=\"wald\"); statsmodels 0.14.6: pValue", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "184/3902 vs 179/4023, limits +-0.01; statsmodels.stats.proportion.tost_proportions_2indep(184, 3902, 179, 4023, -0.01, 0.01, method='wald'); not equivalent (p 0.0592)",
       "reference": "statsmodels 0.14.6 / SciPy 1.18",
@@ -53,6 +54,7 @@
     },
     {
       "id": "eq2_standard_asym",
+      "evidence": { "kind": "scipy", "source": "statsmodels tost_proportions_2indep(method=\"wald\"); statsmodels 0.14.6: pValue", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "120/2000 vs 110/2100, asymmetric limits -0.01/+0.02; tost_proportions_2indep(120, 2000, 110, 2100, -0.01, 0.02, method='wald'); equivalent",
       "reference": "statsmodels 0.14.6 / SciPy 1.18",
@@ -82,6 +84,7 @@
     },
     {
       "id": "eq2_standard_equivalent",
+      "evidence": { "kind": "scipy", "source": "statsmodels tost_proportions_2indep(method=\"wald\"); statsmodels 0.14.6: pValue", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "470/10000 vs 455/10000, limits +-0.01; tost_proportions_2indep(470, 10000, 455, 10000, -0.01, 0.01, method='wald')",
       "reference": "statsmodels 0.14.6 / SciPy 1.18",

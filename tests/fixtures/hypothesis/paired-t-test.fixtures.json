@@ -24,6 +24,7 @@
   "test_cases": [
     {
       "id": "pt_two_sided_not_reject",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.ttest_rel; scipy 1.18.0: statistic, pValue, ci", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Before/after with no real shift — should not reject",
       "reference": "SciPy scipy.stats.ttest_rel",
@@ -160,6 +161,7 @@
     },
     {
       "id": "pt_mu0_nonzero",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.ttest_rel; scipy 1.18.0: statistic, pValue, ci", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Hypothesized difference μ_d₀ = 0.3 — tests the shift against a non-zero value",
       "reference": "SciPy scipy.stats.ttest_rel",
@@ -202,6 +204,7 @@
     },
     {
       "id": "pt_negative_shift_reject",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.ttest_rel; scipy 1.18.0: statistic, pValue, ci", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Column 2 above column 1 (negative differences), two-sided — should reject",
       "reference": "SciPy scipy.stats.ttest_rel",

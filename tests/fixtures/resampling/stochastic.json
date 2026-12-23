@@ -3,6 +3,7 @@
   "cases": [
     {
       "id": "bolzen-mean-one",
+      "evidence": { "kind": "r", "source": "R package boot, 200000 resamples (generate-stochastic.R)", "retrieved_at": "2026-10-10" },
       "tier": "stochastic",
       "kind": "one",
       "statistic": {
@@ -29,6 +30,7 @@
     },
     {
       "id": "pizza-median-two",
+      "evidence": { "kind": "r", "source": "R package boot, 200000 resamples (generate-stochastic.R)", "retrieved_at": "2026-10-10" },
       "tier": "stochastic",
       "kind": "two",
       "statistic": {
@@ -56,6 +58,7 @@
     },
     {
       "id": "pizza-mean-perm",
+      "evidence": { "kind": "r", "source": "R package boot, 200000 resamples (generate-stochastic.R)", "retrieved_at": "2026-10-10" },
       "tier": "stochastic",
       "kind": "permutationTwo",
       "statistic": {

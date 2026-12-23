@@ -29,6 +29,7 @@
   "test_cases": [
     {
       "id": "cp_book_1_of_10",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.binomtest(…).proportion_ci(method=\"exact\"); scipy 1.18.0: lower, upper", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "1 defective in 10, 95 % two-sided",
       "reference": "Melzer 2019, §8.7 (0.253 %–44.50 %)",
@@ -45,6 +46,7 @@
     },
     {
       "id": "cp_standard_15_of_50",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.binomtest(…).proportion_ci(method=\"exact\"); scipy 1.18.0: lower, upper", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Mid-range proportion",
       "reference": "SciPy scipy.stats.beta",
@@ -61,6 +63,7 @@
     },
     {
       "id": "cp_standard_90",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.binomtest(…).proportion_ci(method=\"exact\"); scipy 1.18.0: lower, upper", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "90 % confidence",
       "reference": "SciPy scipy.stats.beta",

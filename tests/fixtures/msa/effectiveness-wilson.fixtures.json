@@ -17,6 +17,7 @@
   "test_cases": [
     {
       "id": "standard",
+      "evidence": { "kind": "scipy", "source": "statsmodels proportion_confint(method=\"wilson\"); statsmodels 0.14.6: ci95", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Effectiveness with Wilson score CI (27 / 30 agreements)",
       "inputs": {
@@ -37,6 +38,7 @@
     },
     {
       "id": "edge-0",
+      "evidence": { "kind": "scipy", "source": "statsmodels proportion_confint(method=\"wilson\"); statsmodels 0.14.6: ci95", "retrieved_at": "2026-12-23" },
       "tier": "edge",
       "description": "Wilson CI at rate = 0 (0 / 30 agreements)",
       "inputs": {
@@ -57,6 +59,7 @@
     },
     {
       "id": "edge-N",
+      "evidence": { "kind": "scipy", "source": "statsmodels proportion_confint(method=\"wilson\"); statsmodels 0.14.6: ci95", "retrieved_at": "2026-12-23" },
       "tier": "edge",
       "description": "Wilson CI at rate = 1 (30 / 30 agreements)",
       "inputs": {

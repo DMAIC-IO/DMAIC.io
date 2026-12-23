@@ -3,6 +3,7 @@
   "cases": [
     {
       "id": "one-mean-1999",
+      "evidence": { "kind": "r", "source": "R package boot, boot.ci (generate-intervals.R)", "retrieved_at": "2026-10-10" },
       "kind": "one",
       "statistic": {
         "id": "mean",
@@ -19,6 +20,7 @@
     },
     {
       "id": "one-median-2000",
+      "evidence": { "kind": "r", "source": "R package boot, boot.ci (generate-intervals.R)", "retrieved_at": "2026-10-10" },
       "kind": "one",
       "statistic": {
         "id": "median",
@@ -35,6 +37,7 @@
     },
     {
       "id": "one-trimmed-1999",
+      "evidence": { "kind": "r", "source": "R package boot, boot.ci (generate-intervals.R)", "retrieved_at": "2026-10-10" },
       "kind": "one",
       "statistic": {
         "id": "trimmedMean",

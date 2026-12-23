@@ -29,6 +29,7 @@
   "test_cases": [
     {
       "id": "dp_standard_normal_n20",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.normaltest; scipy 1.18.0: statistic, pValue", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Normal sample at minimum size (n=20) — should not reject H0",
       "reference": "SciPy scipy.stats.normaltest",
@@ -69,6 +70,7 @@
     },
     {
       "id": "dp_standard_normal_n50",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.normaltest; scipy 1.18.0: statistic, pValue", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Normal sample (n=50) — well within reliable range",
       "reference": "SciPy scipy.stats.normaltest",
@@ -139,6 +141,7 @@
     },
     {
       "id": "dp_standard_skewed",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.normaltest; scipy 1.18.0: statistic, pValue", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Right-skewed data (exponential-like, n=30) — should reject H0 via skewness",
       "reference": "SciPy scipy.stats.normaltest",

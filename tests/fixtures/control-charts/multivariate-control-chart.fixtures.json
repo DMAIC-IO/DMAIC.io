@@ -1192,6 +1192,7 @@
     },
     {
       "id": "mvcc_t2_successive_minitab",
+      "evidence": { "kind": "minitab", "source": "Minitab 22.5.1, Stat > Control Charts > Multivariate Charts > T-squared (tools/fixture-generator/minitab/session-2026-12-23-results.json, t_squared): t2.ucl_baseline, t2.cl, t2.signal_count", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Hotelling T² with successive differences, 20 baseline rows — 1 signal",
       "reference": "Minitab 22.5.1 (UCL 12.59, median 2.36, signal at 15); digits from SciPy",

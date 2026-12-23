@@ -24,6 +24,7 @@
   "test_cases": [
     {
       "id": "anova_simple_linear",
+      "evidence": { "kind": "scipy", "source": "statsmodels OLS; statsmodels 0.14.6: SST, SSR, SSE, dfRes, MSE, Fstat, fPVal, R2, adjR2", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Simple linear regression — strong positive linear trend",
       "reference": "NumPy OLS via normal equations (mirrors JS)",
@@ -77,6 +78,7 @@
     },
     {
       "id": "anova_multi_linear_2x",
+      "evidence": { "kind": "scipy", "source": "statsmodels OLS; statsmodels 0.14.6: SST, SSR, SSE, dfRes, MSE, Fstat, fPVal, R2, adjR2", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Multiple linear regression with 2 predictors",
       "reference": "NumPy OLS via normal equations (mirrors JS)",
@@ -305,6 +307,7 @@
     },
     {
       "id": "anova_weak_fit",
+      "evidence": { "kind": "scipy", "source": "statsmodels OLS; statsmodels 0.14.6: SST, SSR, SSE, dfRes, MSE, Fstat, fPVal, R2, adjR2", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Noisy linear data — moderate R², high p-value possible",
       "reference": "NumPy OLS via normal equations (mirrors JS)",

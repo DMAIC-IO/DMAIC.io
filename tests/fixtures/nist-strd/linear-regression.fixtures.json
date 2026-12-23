@@ -43,6 +43,7 @@
   "test_cases": [
     {
       "id": "Norris",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/Norris.dat", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "NIST StRD Norris (linear least squares), level of difficulty: lower",
       "reference": "https://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/Norris.dat",
@@ -74,6 +75,7 @@
     },
     {
       "id": "Pontius",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/Pontius.dat", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "NIST StRD Pontius (linear least squares), level of difficulty: lower",
       "reference": "https://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/Pontius.dat",
@@ -105,6 +107,7 @@
     },
     {
       "id": "NoInt1",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/NoInt1.dat", "retrieved_at": "2026-12-23" },
       "tier": "stress",
       "description": "NIST StRD NoInt1 (linear least squares), level of difficulty: average",
       "reference": "https://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/NoInt1.dat",
@@ -136,6 +139,7 @@
     },
     {
       "id": "NoInt2",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/NoInt2.dat", "retrieved_at": "2026-12-23" },
       "tier": "stress",
       "description": "NIST StRD NoInt2 (linear least squares), level of difficulty: average",
       "reference": "https://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/NoInt2.dat",
@@ -167,6 +171,7 @@
     },
     {
       "id": "Filip",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/Filip.dat", "retrieved_at": "2026-12-23" },
       "tier": "stress",
       "description": "NIST StRD Filip (linear least squares), level of difficulty: higher",
       "reference": "https://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/Filip.dat",
@@ -198,6 +203,7 @@
     },
     {
       "id": "Longley",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/Longley.dat", "retrieved_at": "2026-12-23" },
       "tier": "stress",
       "description": "NIST StRD Longley (linear least squares), level of difficulty: higher",
       "reference": "https://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/Longley.dat",
@@ -234,6 +240,7 @@
     },
     {
       "id": "Wampler1",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/Wampler1.dat", "retrieved_at": "2026-12-23" },
       "tier": "stress",
       "description": "NIST StRD Wampler1 (linear least squares), level of difficulty: higher",
       "reference": "https://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/Wampler1.dat",
@@ -265,6 +272,7 @@
     },
     {
       "id": "Wampler2",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/Wampler2.dat", "retrieved_at": "2026-12-23" },
       "tier": "stress",
       "description": "NIST StRD Wampler2 (linear least squares), level of difficulty: higher",
       "reference": "https://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/Wampler2.dat",
@@ -296,6 +304,7 @@
     },
     {
       "id": "Wampler3",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/Wampler3.dat", "retrieved_at": "2026-12-23" },
       "tier": "stress",
       "description": "NIST StRD Wampler3 (linear least squares), level of difficulty: higher",
       "reference": "https://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/Wampler3.dat",
@@ -327,6 +336,7 @@
     },
     {
       "id": "Wampler4",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/Wampler4.dat", "retrieved_at": "2026-12-23" },
       "tier": "stress",
       "description": "NIST StRD Wampler4 (linear least squares), level of difficulty: higher",
       "reference": "https://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/Wampler4.dat",
@@ -358,6 +368,7 @@
     },
     {
       "id": "Wampler5",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/Wampler5.dat", "retrieved_at": "2026-12-23" },
       "tier": "stress",
       "description": "NIST StRD Wampler5 (linear least squares), level of difficulty: higher",
       "reference": "https://www.itl.nist.gov/div898/strd/lls/data/LINKS/DATA/Wampler5.dat",

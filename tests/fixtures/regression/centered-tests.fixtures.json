@@ -18,6 +18,7 @@
   "test_cases": [
     {
       "id": "factorial-2x2-replicated",
+      "evidence": { "kind": "scipy", "source": "statsmodels OLS; statsmodels 0.14.6: coefficients", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "2^2, 3 replicates, main effects and interaction",
       "inputs": {
@@ -140,6 +141,7 @@
     },
     {
       "id": "ccd-two-factors",
+      "evidence": { "kind": "scipy", "source": "statsmodels OLS; statsmodels 0.14.6: coefficients", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Face-centered composite design, full quadratic model",
       "inputs": {
@@ -454,6 +456,7 @@
     },
     {
       "id": "mean-quadratic",
+      "evidence": { "kind": "scipy", "source": "statsmodels OLS; statsmodels 0.14.6: coefficients", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Unbalanced, full quadratic model, centered at the mean",
       "inputs": {

@@ -29,6 +29,7 @@
   "test_cases": [
     {
       "id": "bartlett_standard_3groups_equal_var",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.bartlett; scipy 1.18.0: statistic, pValue", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Three groups with very similar variances — should not reject H0",
       "reference": "SciPy scipy.stats.bartlett",
@@ -91,6 +92,7 @@
     },
     {
       "id": "bartlett_standard_3groups_unequal_var",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.bartlett; scipy 1.18.0: statistic, pValue", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Three groups with clearly different variances — should reject H0",
       "reference": "SciPy scipy.stats.bartlett",
@@ -148,6 +150,7 @@
     },
     {
       "id": "bartlett_standard_2groups",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.bartlett; scipy 1.18.0: statistic, pValue", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Two groups (k=2) — Bartlett reduces to chi² of variance ratio",
       "reference": "SciPy scipy.stats.bartlett",

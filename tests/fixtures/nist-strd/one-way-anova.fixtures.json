@@ -48,6 +48,7 @@
   "test_cases": [
     {
       "id": "SiRstv",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/strd/anova/SiRstv.dat", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "NIST StRD SiRstv (one-way analysis of variance), level of difficulty: lower",
       "reference": "https://www.itl.nist.gov/div898/strd/anova/SiRstv.dat",
@@ -78,6 +79,7 @@
     },
     {
       "id": "SmLs01",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/strd/anova/SmLs01.dat", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "NIST StRD SmLs01 (one-way analysis of variance), level of difficulty: lower",
       "reference": "https://www.itl.nist.gov/div898/strd/anova/SmLs01.dat",
@@ -112,6 +114,7 @@
     },
     {
       "id": "SmLs02",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/strd/anova/SmLs02.dat", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "NIST StRD SmLs02 (one-way analysis of variance), level of difficulty: lower",
       "reference": "https://www.itl.nist.gov/div898/strd/anova/SmLs02.dat",
@@ -146,6 +149,7 @@
     },
     {
       "id": "SmLs03",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/strd/anova/SmLs03.dat", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "NIST StRD SmLs03 (one-way analysis of variance), level of difficulty: lower",
       "reference": "https://www.itl.nist.gov/div898/strd/anova/SmLs03.dat",
@@ -180,6 +184,7 @@
     },
     {
       "id": "AtmWtAg",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/strd/anova/AtmWtAg.dat", "retrieved_at": "2026-12-23" },
       "tier": "stress",
       "description": "NIST StRD AtmWtAg (one-way analysis of variance), level of difficulty: average",
       "reference": "https://www.itl.nist.gov/div898/strd/anova/AtmWtAg.dat",
@@ -207,6 +212,7 @@
     },
     {
       "id": "SmLs04",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/strd/anova/SmLs04.dat", "retrieved_at": "2026-12-23" },
       "tier": "stress",
       "description": "NIST StRD SmLs04 (one-way analysis of variance), level of difficulty: average",
       "reference": "https://www.itl.nist.gov/div898/strd/anova/SmLs04.dat",
@@ -241,6 +247,7 @@
     },
     {
       "id": "SmLs05",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/strd/anova/SmLs05.dat", "retrieved_at": "2026-12-23" },
       "tier": "stress",
       "description": "NIST StRD SmLs05 (one-way analysis of variance), level of difficulty: average",
       "reference": "https://www.itl.nist.gov/div898/strd/anova/SmLs05.dat",
@@ -275,6 +282,7 @@
     },
     {
       "id": "SmLs06",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/strd/anova/SmLs06.dat", "retrieved_at": "2026-12-23" },
       "tier": "stress",
       "description": "NIST StRD SmLs06 (one-way analysis of variance), level of difficulty: average",
       "reference": "https://www.itl.nist.gov/div898/strd/anova/SmLs06.dat",
@@ -309,6 +317,7 @@
     },
     {
       "id": "SmLs07",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/strd/anova/SmLs07.dat", "retrieved_at": "2026-12-23" },
       "tier": "stress",
       "description": "NIST StRD SmLs07 (one-way analysis of variance), level of difficulty: higher",
       "reference": "https://www.itl.nist.gov/div898/strd/anova/SmLs07.dat",
@@ -343,6 +352,7 @@
     },
     {
       "id": "SmLs08",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/strd/anova/SmLs08.dat", "retrieved_at": "2026-12-23" },
       "tier": "stress",
       "description": "NIST StRD SmLs08 (one-way analysis of variance), level of difficulty: higher",
       "reference": "https://www.itl.nist.gov/div898/strd/anova/SmLs08.dat",
@@ -377,6 +387,7 @@
     },
     {
       "id": "SmLs09",
+      "evidence": { "kind": "nist", "source": "https://www.itl.nist.gov/div898/strd/anova/SmLs09.dat", "retrieved_at": "2026-12-23" },
       "tier": "stress",
       "description": "NIST StRD SmLs09 (one-way analysis of variance), level of difficulty: higher",
       "reference": "https://www.itl.nist.gov/div898/strd/anova/SmLs09.dat",

@@ -24,6 +24,7 @@
   "test_cases": [
     {
       "id": "ordinal-linear",
+      "evidence": { "kind": "scipy", "source": "sklearn.metrics.cohen_kappa_score(weights=…); sklearn 1.9.0: kappa", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Weighted kappa, ordinal 1-5 scale, linear weights",
       "inputs": {
@@ -92,6 +93,7 @@
     },
     {
       "id": "ordinal-quadratic",
+      "evidence": { "kind": "scipy", "source": "sklearn.metrics.cohen_kappa_score(weights=…); sklearn 1.9.0: kappa", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Weighted kappa, ordinal 1-5 scale, quadratic weights",
       "inputs": {
@@ -160,6 +162,7 @@
     },
     {
       "id": "ordinal-linear-test",
+      "evidence": { "kind": "scipy", "source": "sklearn.metrics.cohen_kappa_score(weights=…); sklearn 1.9.0: kappa", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Weighted kappa, ordinal 1-5 scale, linear weights — H0 test (SE0, z, one-sided p)",
       "inputs": {

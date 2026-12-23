@@ -29,6 +29,7 @@
   "test_cases": [
     {
       "id": "sw_standard_normal_small",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.shapiro; scipy 1.18.0: statistic, pValue", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Small normal sample (n=10) — textbook case, should not reject H0",
       "reference": "SciPy scipy.stats.shapiro",
@@ -55,6 +56,7 @@
     },
     {
       "id": "sw_standard_normal_medium",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.shapiro; scipy 1.18.0: statistic, pValue", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Medium normal sample (n=20) — clear normal distribution",
       "reference": "SciPy scipy.stats.shapiro",
@@ -91,6 +93,7 @@
     },
     {
       "id": "sw_standard_normal_large",
+      "evidence": { "kind": "scipy", "source": "scipy.stats.shapiro; scipy 1.18.0: statistic, pValue", "retrieved_at": "2026-12-23" },
       "tier": "standard",
       "description": "Larger normal sample (n=30) — well-behaved normal data",
       "reference": "SciPy scipy.stats.shapiro",
