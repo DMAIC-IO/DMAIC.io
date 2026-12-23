@@ -10,7 +10,7 @@
         },
         {
           "type": "paragraph",
-          "content": "Recipients need nothing but a browser. The HTML file works offline and without installation; at the end it saves a small JSON file with the answers, which comes back by e-mail. There is no server and no online return channel."
+          "content": "Recipients need nothing but a browser. The HTML file works offline and without installation; at the end it saves a small JSON file with the answers, which comes back by e-mail. If they like, they also save a CSV copy for their own records; only the JSON file can be read in. There is no server and no online return channel."
         },
         {
           "type": "definition",

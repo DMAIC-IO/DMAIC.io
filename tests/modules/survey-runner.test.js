@@ -7,6 +7,7 @@ import { suite, test, assertEqual, assertDeepEqual } from '../test-utils.js';
 import { runSurvey, RUNNER_CSS } from '../../js/modules/survey-builder/io/runner.js';
 import { documentOrder } from '../../js/modules/survey-builder/domain/conditions.js';
 import { CONDITION_CASES } from './fixtures/survey-condition-cases.js';
+import { toCsvText } from '../../js/core/exporter.js';
 
 const detached = new Function(`return (${runSurvey.toString()});`)();
 const logic = (survey) => detached(survey, {}, { logicOnly: true });
@@ -88,5 +89,71 @@ suite('survey-runner — missing and visibleAnswers', () => {
 
   test('unanswered required source is reported', () => {
     assertDeepEqual(logic(survey).missing({}), ['q1']);
+  });
+});
+
+const CSV_STRINGS = {
+  csvNumber: 'Nr.', csvSection: 'Abschnitt', csvQuestion: 'Frage', csvItem: 'Merkmal', csvAnswer: 'Antwort',
+  other: 'Sonstiges:', noAnswer: 'k. A.', kanoFunctional: 'vorhanden', kanoDysfunctional: 'fehlt', kanoImportance: 'Wichtigkeit',
+  kanoScale: ['freut', 'setze voraus', 'egal', 'nehme hin', 'stört'], kanoImportanceScale: ['1 — unwichtig', '2', '3', '4', '5', '6', '7', '8', '9 — wichtig'],
+};
+const CSV_HEAD = ['Nr.', 'Abschnitt', 'Frage', 'Merkmal', 'Antwort'];
+const CSV_SURVEY = {
+  id: 'x', version: 1, sections: [
+    { id: 's1', title: 'Allgemein', when: null, questions: [
+      { id: 'i', type: 'info', text: 'Hinweis' },
+      { id: 'a', type: 'single', text: 'Gruppe', other: true, options: [{ id: 'o1', text: 'Handel' }, { id: 'o2', text: 'Industrie' }] },
+      { id: 'b', type: 'multi', text: 'Kanäle', other: true, options: [{ id: 'm1', text: 'E-Mail' }, { id: 'm2', text: 'Telefon' }] },
+      { id: 'h', type: 'text', text: 'Nur Industrie', when: [{ questionId: 'a', optionIds: ['o2'] }] },
+    ] },
+    { id: 's2', title: '', when: null, questions: [
+      { id: 'c', type: 'rating', text: 'Zufrieden?', noAnswer: true, rows: [{ id: 'r1', text: 'Tempo' }, { id: 'r2', text: 'Preis' }, { id: 'r3', text: 'Hilfe' }] },
+      { id: 'd', type: 'kano', text: 'Merkmale', importance: true, rows: [{ id: 'k1', text: 'Chat' }] },
+      { id: 'e', type: 'text', text: 'Wünsche' },
+    ] },
+  ],
+};
+/** @param {object} answers @param {object} [survey] @returns {string} */
+const csvOf = (answers, survey = CSV_SURVEY) => detached(survey, CSV_STRINGS, { logicOnly: true }).csv(answers);
+
+suite('survey-runner — CSV', () => {
+  test('one row per answer part with texts instead of ids, in the CSV format of the core', () => {
+    const got = csvOf({
+      a: 'o1', b: { ids: ['m2', 'm1'], other: 'Messe' }, h: 'versteckt',
+      c: { r1: 4, r2: 'na' }, d: { k1: { f: 1, d: 5, w: 9 } }, e: 'Mehr "Tempo";\nbitte',
+    });
+    assertEqual(got, toCsvText([
+      CSV_HEAD,
+      [1, 'Allgemein', 'Gruppe', '', 'Handel'],
+      [2, 'Allgemein', 'Kanäle', '', 'E-Mail'],
+      [2, 'Allgemein', 'Kanäle', '', 'Telefon'],
+      [2, 'Allgemein', 'Kanäle', '', 'Sonstiges: Messe'],
+      [3, '', 'Zufrieden?', 'Tempo', 4],
+      [3, '', 'Zufrieden?', 'Preis', 'k. A.'],
+      [3, '', 'Zufrieden?', 'Hilfe', ''],
+      [4, '', 'Merkmale', 'Chat – vorhanden', 'freut'],
+      [4, '', 'Merkmale', 'Chat – fehlt', 'stört'],
+      [4, '', 'Merkmale', 'Chat – Wichtigkeit', '9 — wichtig'],
+      [5, '', 'Wünsche', '', 'Mehr "Tempo";\nbitte'],
+    ], 'de'));
+  });
+
+  test('unanswered questions stay in the file with an empty answer; "other" of a single choice keeps its text', () => {
+    const lines = csvOf({ a: { other: 'Verein' } }).split('\n');
+    assertEqual(lines[2], '1;"Allgemein";"Gruppe";"";"Sonstiges: Verein"');
+    assertEqual(lines[3], '2;"Allgemein";"Kanäle";"";""');
+    assertEqual(lines.length, 1 + 1 + 2 + 3 + 3 + 1 + 1);
+  });
+
+  test('a text a spreadsheet would read as a formula is defused', () => {
+    for (const evil of ['=1+1', '+49 30', '-5', '@SUM(A1)', '\tx', '\rx']) {
+      assertEqual(csvOf({ e: evil }).includes(`"'${evil}"`), true, JSON.stringify(evil));
+    }
+    assertEqual(csvOf({ e: 'a=b' }).includes('"a=b"'), true);
+  });
+
+  test('without importance a Kano row has two parts', () => {
+    const survey = { id: 'x', version: 1, sections: [{ id: 's', title: '', questions: [{ ...CSV_SURVEY.sections[1].questions[1], importance: false }] }] };
+    assertEqual(csvOf({}, survey).trim().split('\n').length, 4);
   });
 });

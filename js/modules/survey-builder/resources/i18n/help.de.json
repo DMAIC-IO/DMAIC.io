@@ -10,7 +10,7 @@
         },
         {
           "type": "paragraph",
-          "content": "Die Empfänger brauchen nichts außer einem Browser. Die HTML-Datei läuft auch offline und ohne Installation; am Ende speichert sie eine kleine JSON-Datei mit den Antworten, die per E-Mail zurückkommt. Es gibt keinen Server und keinen Rückkanal im Netz."
+          "content": "Die Empfänger brauchen nichts außer einem Browser. Die HTML-Datei läuft auch offline und ohne Installation; am Ende speichert sie eine kleine JSON-Datei mit den Antworten, die per E-Mail zurückkommt. Wer möchte, speichert zusätzlich eine CSV-Kopie für die eigenen Unterlagen; einlesen lässt sich nur die JSON-Datei. Es gibt keinen Server und keinen Rückkanal im Netz."
         },
         {
           "type": "definition",

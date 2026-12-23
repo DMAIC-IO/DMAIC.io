@@ -68,10 +68,10 @@ input[type=text],textarea,select{font:inherit;padding:.35rem .5rem;border:1px so
  * @param {string|null} [opts.recipientId]
  * @param {Element} [opts.root] defaults to document.body
  * @param {Storage|null} [opts.storage] defaults to window.localStorage
- * @param {(name: string, text: string) => void} [opts.download]
+ * @param {(name: string, text: string, type: string) => void} [opts.download]
  * @param {(message: string) => boolean} [opts.confirm]
  * @param {() => Date} [opts.now]
- * @returns {{isVisible: Function, isAnswered: Function, missing: Function, visibleAnswers: Function}}
+ * @returns {{isVisible: Function, isAnswered: Function, missing: Function, visibleAnswers: Function, csv: Function}}
  */
 export function runSurvey(def, strings, opts) {
   const o = opts || {};
@@ -157,7 +157,54 @@ export function runSurvey(def, strings, opts) {
     return out;
   }
 
-  const logic = { isVisible, isAnswered, missing, visibleAnswers };
+  // ─── CSV (format of toCsvText in core/exporter.js) ──────────
+
+  // A text that a spreadsheet would read as a formula gets a leading '.
+  function csvCell(v) {
+    if (typeof v === 'number') return String(v);
+    const s = v == null ? '' : String(v);
+    return '"' + (/^[=+\-@\t\r]/.test(s) ? "'" : '') + s.replace(/"/g, '""') + '"';
+  }
+
+  // [item, answer] pairs of one question; an open one keeps its row with an empty answer.
+  function csvParts(q, a) {
+    const label = (scale, v) => (v == null ? '' : (scale || [])[v - 1] || v);
+    const other = (text) => ['', (S.other || '') + ' ' + text];
+    if (q.type === 'single' || q.type === 'multi') {
+      const ids = typeof a === 'string' ? [a] : (a && a.ids) || [];
+      const parts = (q.options || []).filter((x) => ids.indexOf(x.id) >= 0).map((x) => ['', x.text]);
+      if (a && a.other) parts.push(other(a.other));
+      return parts.length ? parts : [['', '']];
+    }
+    if (q.type === 'rating') {
+      return (q.rows || []).map((r) => {
+        const v = a ? a[r.id] : null;
+        return [r.text, v === 'na' ? S.noAnswer : v];
+      });
+    }
+    if (q.type === 'kano') {
+      const parts = [];
+      (q.rows || []).forEach((r) => {
+        const v = (a && a[r.id]) || {};
+        parts.push([r.text + ' – ' + S.kanoFunctional, label(S.kanoScale, v.f)]);
+        parts.push([r.text + ' – ' + S.kanoDysfunctional, label(S.kanoScale, v.d)]);
+        if (q.importance) parts.push([r.text + ' – ' + S.kanoImportance, label(S.kanoImportanceScale, v.w)]);
+      });
+      return parts;
+    }
+    return [['', a]];
+  }
+
+  function csv(answers) {
+    const a = answers || {};
+    const rows = [[S.csvNumber, S.csvSection, S.csvQuestion, S.csvItem, S.csvAnswer]];
+    order.filter((q) => q.type !== 'info' && isVisible(q, a)).forEach((q, i) => {
+      csvParts(q, a[q.id]).forEach((part) => rows.push([i + 1, sectionOf[q.id].title, q.text].concat(part)));
+    });
+    return 'sep=;\n' + rows.map((row) => row.map(csvCell).join(';')).join('\n') + '\n';
+  }
+
+  const logic = { isVisible, isAnswered, missing, visibleAnswers, csv };
   if (o.logicOnly) return logic;
 
   // ─── Page ───────────────────────────────────────────────────
@@ -169,8 +216,8 @@ export function runSurvey(def, strings, opts) {
   const storage = 'storage' in o ? o.storage : (() => {
     try { return window.localStorage; } catch (_e) { return null; }
   })();
-  const download = o.download || ((name, text) => {
-    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  const download = o.download || ((name, text, type) => {
+    const url = URL.createObjectURL(new Blob([text], { type }));
     const a = doc.createElement('a');
     a.href = url;
     a.download = name;
@@ -440,9 +487,12 @@ export function runSurvey(def, strings, opts) {
   const actions = el('div', 'sv-actions');
   const saveButton = el('button', 'sv-save', S.save);
   saveButton.type = 'button';
+  const csvButton = el('button', 'sv-save-csv', S.saveCsv);
+  csvButton.type = 'button';
   const resetButton = el('button', 'sv-reset', S.reset);
   resetButton.type = 'button';
   actions.appendChild(saveButton);
+  actions.appendChild(csvButton);
   actions.appendChild(resetButton);
   const message = el('p', 'sv-message');
   message.setAttribute('role', 'status');
@@ -496,7 +546,8 @@ export function runSurvey(def, strings, opts) {
     return Date.now().toString(36) + '-' + hex;
   }
 
-  saveButton.addEventListener('click', () => {
+  // The answers if no required one is missing; otherwise marks the open questions and returns null.
+  function checkedAnswers() {
     const answers = refresh();
     const miss = missing(answers);
     order.forEach((q) => boxes[q.id].box.classList.toggle('sv-q--missing', miss.indexOf(q.id) >= 0));
@@ -505,12 +556,24 @@ export function runSurvey(def, strings, opts) {
       if (typeof first.scrollIntoView === 'function') first.scrollIntoView({ block: 'center' });
       message.textContent = fmt(miss.length === 1 ? S.missingOne : S.missingOther, { count: miss.length });
       message.className = 'sv-message sv-message--error';
-      return;
+      return null;
     }
-    const t = now();
+    return answers;
+  }
+
+  function saveFile(t, extension, text, type, done) {
     const title = String(def.title || '').replace(/[^\p{L}\p{N}_-]+/gu, '_').replace(/^_+|_+$/g, '').slice(0, 60);
     const stamp = '' + t.getFullYear() + pad(t.getMonth() + 1) + pad(t.getDate()) + '_' + pad(t.getHours()) + pad(t.getMinutes());
-    const name = [S.fileAnswers, title, stamp].filter(Boolean).join('_') + '.json';
+    const name = [S.fileAnswers, title, stamp].filter(Boolean).join('_') + extension;
+    download(name, text, type);
+    message.textContent = fmt(done, { file: name });
+    message.className = 'sv-message sv-message--ok';
+  }
+
+  saveButton.addEventListener('click', () => {
+    const answers = checkedAnswers();
+    if (!answers) return;
+    const t = now();
     const response = {
       format: 'dmike-survey-response',
       formatVersion: 1,
@@ -521,9 +584,12 @@ export function runSurvey(def, strings, opts) {
       submittedAt: t.toISOString(),
       answers: visibleAnswers(answers),
     };
-    download(name, JSON.stringify(response, null, 2));
-    message.textContent = fmt(S.saved, { file: name });
-    message.className = 'sv-message sv-message--ok';
+    saveFile(t, '.json', JSON.stringify(response, null, 2), 'application/json', S.saved);
+  });
+
+  csvButton.addEventListener('click', () => {
+    const answers = checkedAnswers();
+    if (answers) saveFile(now(), '.csv', '\uFEFF' + csv(answers), 'text/csv;charset=utf-8', S.savedCsv);
   });
 
   resetButton.addEventListener('click', () => {

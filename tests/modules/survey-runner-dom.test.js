@@ -11,7 +11,7 @@ const STRINGS = {
   progress: '{answered}/{total}', save: 'Speichern', reset: 'Neu', resetConfirm: 'Sicher?',
   missingOne: '{count} fehlt', missingOther: '{count} fehlen', saved: 'Gespeichert: {file}',
   fileAnswers: 'Antworten', other: 'Sonstiges', noAnswer: 'k. A.', untitled: 'Fragebogen',
-  contact: 'Kontakt: {contact}', draftOutdated: 'Geändert – bitte prüfen',
+  saveCsv: 'CSV', savedCsv: 'Kopie: {file}', contact: 'Kontakt: {contact}', draftOutdated: 'Geändert – bitte prüfen',
 };
 const detached = new Function(`return (${runSurvey.toString()});`)();
 
@@ -31,7 +31,7 @@ function mount({ def = SURVEY, ...extra } = {}) {
   detached(def, STRINGS, {
     root,
     storage: memoryStorage(),
-    download: (name, text) => downloads.push({ name, text }),
+    download: (name, text, type) => downloads.push({ name, text, type }),
     confirm: () => true,
     now: () => new Date(2026, 9, 10, 14, 3),
     recipientId: 'r1',
@@ -77,6 +77,23 @@ suite('survey-runner — DOM', () => {
     assertEqual(root.querySelector('.sv-message').textContent, '1 fehlt');
   });
 
+  test('the CSV button runs the same check, then saves a copy under the name of the answer file', () => {
+    const { root, downloads } = mount();
+    const csv = () => root.querySelector('.sv-save-csv').click();
+    pick(root, 'q1', 'g2');
+    csv();
+    assertEqual(downloads.length, 0);
+    assertTrue(q(root, 'q4').classList.contains('sv-q--missing'));
+    type(root, 'q4', 'Hallo');
+    csv();
+    assertEqual(downloads.length, 1);
+    assertEqual(downloads[0].name, 'Antworten_T_20261010_1403.csv');
+    assertEqual(downloads[0].type, 'text/csv;charset=utf-8');
+    assertTrue(downloads[0].text.startsWith('\uFEFFsep=;\n'), 'BOM and separator line');
+    assertTrue(downloads[0].text.includes('"Hallo"'));
+    assertEqual(root.querySelector('.sv-message').textContent, 'Kopie: Antworten_T_20261010_1403.csv');
+  });
+
   test('hidden answers are not written to the answer file', () => {
     const { root, downloads } = mount();
     pick(root, 'q1', 'g1');
@@ -87,6 +104,7 @@ suite('survey-runner — DOM', () => {
     save(root);
     assertEqual(downloads.length, 1);
     assertEqual(downloads[0].name, 'Antworten_T_20261010_1403.json');
+    assertEqual(downloads[0].type, 'application/json');
     const file = JSON.parse(downloads[0].text);
     assertEqual(file.format, 'dmike-survey-response');
     assertEqual(file.formatVersion, 1);
