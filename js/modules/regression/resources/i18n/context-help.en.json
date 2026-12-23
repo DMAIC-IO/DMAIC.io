@@ -41,7 +41,7 @@
       "help": "The snapshot of the saved model: coefficients, error variance, factor ranges, model specification and the training data. It stays when the data change afterwards, until the model is saved again."
     },
     "activeTab": {
-      "help": "The chart tab shown. If the result lacks it (main effects and interactions exist only with several X), the first one applies."
+      "help": "The chart tab shown. If the result does not have it, the first one applies: effects, main effects and interactions need several X, and saturated models have no residual tabs."
     },
     "activeXKey": {
       "help": "With single models for several X the model shown (buttons above the figures); if the result lacks it, the first one applies."
@@ -57,6 +57,12 @@
     },
     "exampleWorksheetId": {
       "help": "The id of the example sheet this module was loaded from; empty when it does not come from an example."
+    },
+    "effectsParetoEdits": {
+      "help": "The chart editor settings of the Pareto of the effects, per error: residual, for split-plot experiments wholePlot and subplot."
+    },
+    "effectsNormalEdits": {
+      "help": "The chart editor settings of the normal plot of the effects, per error: residual, for split-plot experiments wholePlot and subplot."
     },
     "mainEffectsEdits": {
       "help": "The settings from the chart editor per main effects chart, under its number counted from 0. The X are counted in the order of colRefs; an X without a term in the model and an X that is part of an interaction in the model have no chart and are not counted. The terms are in terms, the excluded ones in excludedTerms. A chart without changes has no entry."
@@ -117,6 +123,9 @@
     }
   },
   "actions": {
+    "showEffects": {
+      "help": "Shows the Effects tab."
+    },
     "importExperiment": {
       "help": "Takes over a response of a DoE plan: factors as X, response as Y, polynomial without excluded terms, plus the source and the planned terms as a pending preset. The module computes degree, excluded terms and notice of the preset as soon as it is shown with readable data. The list of offered takeovers carries the ready arguments of each option. A split-plot experiment brings its whole plot column along.",
       "params": {

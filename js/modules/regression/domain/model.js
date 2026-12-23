@@ -267,11 +267,13 @@ export class State extends defineModel({
     histogramEdits: histogramChart.edits({ label: 'histTitle' }),
     pieEdits: pieChart.edits({ label: 'ssPieChart' }),
     barEdits: barChart.edits({ label: 'ssBarChart' }),
+    effectsParetoEdits: map(text(), barChart.edits({ label: 'effectsPareto' })),
+    effectsNormalEdits: map(text(), scatterChart.edits({ label: 'effectsNormal' })),
     mainEffectsEdits: map(text(), scatterChart.edits({ label: 'tabMainEffects' })),
     interactionEdits: map(text(), scatterChart.edits({ label: 'tabInteraction' })),
   },
   view: {
-    activeTab: oneOf(['scatter', 'residuals', 'order', 'qq', 'histogram', 'ss-pie', 'main-effects', 'interaction'], { default: 'scatter' }),
+    activeTab: oneOf(['scatter', 'effects', 'residuals', 'order', 'qq', 'histogram', 'ss-pie', 'main-effects', 'interaction'], { default: 'scatter' }),
     activeXKey: text({ nullable: true }),
     coefSortByP: boolean(),
     showCI: boolean({ default: true }),
@@ -288,6 +290,8 @@ export class State extends defineModel({
     },
   },
   commands: {
+    /** Show the effects, the first thing to look at in a model without F and p. */
+    showEffects: command({ api: false, run() { this.activeTab = 'effects'; } }),
     importExperiment: command({
       params: {
         colRefs: list(columnRef({ nullable: false })),

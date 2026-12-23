@@ -10,6 +10,7 @@
  * Versuchsvorgabe aus `importExperiment` (beim Einhängen ohne Schritt, an
  * der angezeigten Instanz im Schritt des Imports, ohne Daten offen).
  */
+import { twoCubed, excludedExcept } from '../helpers/two-cubed.js';
 import { suite, test, assertEqual, assertTrue, assertDeepEqual, assertAlmostEqual } from '../test-utils.js';
 import Alpine from '../../vendor/alpinejs/csp.js';
 import { registerCommandDirectives } from '../../js/core/command-directives.js';
@@ -223,12 +224,17 @@ suite('regression: Viewmodel im Browser', () => {
   });
 
   test('Typ, Grad und Prozentfelder: gesperrter Grad, Ablehnung mit Rücksprung', async () => {
-    const h = await mount(POLY);
+    // Nine rows: degree 3 needs ten; with ten rows it would be a saturated model.
+    const ws = sheet();
+    const { state } = ws.sheets[0];
+    state.rowCount = 9;
+    for (const c of state.columns) c.values.pop();
+    const h = await mount(POLY, { sheets: { [WS]: ws } });
     const vm = h.vm();
     await until(() => h.q('[data-ref="kpis"]') !== null);
     assertEqual(h.q('[data-ref="poly-degree"]').value, '2');
     assertTrue(h.q('[data-ref="poly-degree"] option[value="3"]').disabled, 'Grad 3 gesperrt');
-    assertEqual(text(h.q('[data-ref="degree-hint"]')), tr('degreeDisabledHint', { deg: 3, terms: 10, n: 10 }));
+    assertEqual(text(h.q('[data-ref="degree-hint"]')), tr('degreeDisabledHint', { deg: 3, terms: 10, n: 9 }));
     assertDeepEqual(vm.activeDegrees, [1, 2]);
     const conf = h.q('[data-ref="conf-level"]');
     type(conf, '90');
@@ -467,6 +473,62 @@ suite('regression: Viewmodel im Browser', () => {
     await until(() => vm.model.pieEdits.title === 'Alt Kreis' && vm.model.barEdits.title === 'Alt Balken');
     h.q('[data-ref="tabs"] [data-tab="scatter"]').click();
     await until(() => vm.model.scatterEdits.title === 'Alt Streuung A');
+  });
+
+  /** A sheet with an unreplicated 2^3 design; `wp` is a whole plot column with A as the hard factor. */
+  const cubeSheet = () => ({
+    sheets: [{ id: 's1', name: 'Daten', state: { rowCount: 8, columns: [
+      ...Object.entries({ ...twoCubed(), wp: twoCubed().A }).map(([id, values], i) => ({ id, name: id, shortName: `C${i + 1}`, type: 'numeric', values })),
+    ] } }],
+    activeSheetId: 's1',
+  });
+  const CUBE = { colRefs: ['A', 'B', 'C'].map(ref), yRef: ref('y'), polyDegree: 3, excludedTerms: excludedExcept() };
+  const groupsIn = (h) => h.qa('[data-ref="effect-group"]');
+
+  test('taking over an unreplicated 2^3 opens the effects; one undo takes it all back', async () => {
+    const h = await mount(saved({ colRefs: [ref('A')], yRef: ref('y') }), { sheets: { [WS]: cubeSheet() } });
+    const vm = h.vm();
+    await settle();
+    vm.model.importExperiment({
+      colRefs: CUBE.colRefs, yRef: CUBE.yRef, designTerms: ['M0', 'M1', 'M2', 'I0_1', 'I0_2', 'I1_2'],
+      source: { experimentId: 'p1', sourceColumn: 'y', transform: 'identity' },
+    });
+    await until(() => vm.model.activeTab === 'effects' && groupsIn(h).length === 1);
+    await until(() => ['effectsPareto', 'effectsNormal'].every((k) => h.charts.some((c) => c.config.title === tr(k))));
+    assertEqual(h.qa('[data-tab-content="effects"] .widget-root--error').length, 0);
+    assertEqual(vm.model.polyDegree, 3);
+    assertTrue(text(groupsIn(h)[0]).includes('3,67'));
+    assertTrue(h.q('[data-ref="saturated-notice"]').style.display !== 'none');
+    await settle();
+    assertTrue(mod.historyStep('undo'));
+    await until(() => vm.model.colRefs.length === 1);
+    assertEqual(vm.model.activeTab, 'scatter');
+    assertEqual(mod.historyCan('undo'), false);
+  });
+
+  test('excluding a term of a saturated model keeps the tab and switches to t', async () => {
+    const h = await mount(saved({ ...CUBE, activeTab: 'effects' }), { sheets: { [WS]: cubeSheet() } });
+    const vm = h.vm();
+    await until(() => groupsIn(h).length === 1);
+    vm.model.setTerm({ term: 'A·B·C', included: false });
+    await until(() => text(groupsIn(h)[0]).includes('t = 12,7'));
+    assertTrue(vm.isTab('effects'));
+    assertTrue(text(groupsIn(h)[0]).includes(tr('effectsFewDf')));
+  });
+
+  test('split-plot: a group with heading per error, no limit for a single effect', async () => {
+    const h = await mount(saved({ ...CUBE, wholePlotRef: ref('wp'), activeTab: 'effects' }), { sheets: { [WS]: cubeSheet() } });
+    await until(() => groupsIn(h).length === 2);
+    const [wp, sp] = groupsIn(h).map(text);
+    assertTrue(wp.includes(tr('sourceWholePlotError')) && wp.includes(tr('effectsReason_tooFewEffects')));
+    assertTrue(sp.includes(tr('sourceSubplotError')) && sp.includes('4,195'));
+  });
+
+  test('a model without its lower-order terms: the reason, no chart', async () => {
+    const h = await mount(saved({ ...CUBE, excludedTerms: excludedExcept(['A', 'A·B']), activeTab: 'effects' }), { sheets: { [WS]: cubeSheet() } });
+    await until(() => h.q('[data-ref="effects-notice"]'));
+    assertTrue(text(h.q('[data-ref="effects-notice"]')).includes(tr('effectsReason_hierarchy', { terms: 'B' })));
+    assertEqual(groupsIn(h).length, 0);
   });
 
   test('offene Versuchsvorgabe beim Einhängen: gerechnet, Teil der Grundlage, kein Schritt', async () => {

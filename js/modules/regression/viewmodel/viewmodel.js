@@ -29,10 +29,11 @@ import { anovaTable, coefficientTable } from '../domain/tables.js';
 import { plannerExperiments, buildRecord } from '../domain/record.js';
 import { experimentOptions, importArgsOf, pendingPresetFields } from '../domain/design-preset.js';
 import { UiState } from './state.js';
-import { kpisOf, tabsOf, anovaView, coefView, designNoticeLines, splitPlotLines, predictLine, fmt, scaleNoteKey } from './present.js';
+import { kpisOf, tabsOf, anovaView, coefView, designNoticeLines, splitPlotLines, predictLine, fmt, scaleNoteKey, effectsLines, effectGroupLines,
+} from './present.js';
 import {
   scatterConfig, bandsUnavailable, residualsConfig, orderConfig, qqConfig, histogramConfig,
-  ssItemsOf, pieConfig, barConfig, mainEffectsCells, interactionCells,
+  ssItemsOf, pieConfig, barConfig, mainEffectsCells, interactionCells, effectsParetoConfig, effectsNormalConfig,
 } from './charts.js';
 
 /** @typedef {import('../domain/analyze.js').Analysis} Analysis */
@@ -227,7 +228,11 @@ export default createModule({
         const apply = () => {
           const preset = pendingPresetFields(this.model, ctx.source);
           if (!preset) return;
-          ctx.history?.amend(() => setFields(this.model, preset.fields));
+          ctx.history?.amend(() => {
+            setFields(this.model, preset.fields);
+            // Without F and p the effects are the result to look at first.
+            if (preset.fullModel) this.model.showEffects({});
+          });
         };
         const due = () => pendingPresetFields(this.model, ctx.source) != null;
         this.$watch(due, (now) => { if (now) queueMicrotask(apply); });
@@ -576,6 +581,24 @@ export default createModule({
       get pieChart() { return pieConfig(this.ssEntries, this.state.ssPieHidden); },
       /** Die SS-Balken. */
       get barChart() { return barConfig(this.ssEntries, this.state.ssPieHidden, this.t); },
+      /** The effects of the model per error, `null` without a polynomial. */
+      get effectsResult() { return /** @type {import('../domain/effects.js').Effects|null} */ (this.effects ?? null); },
+      /** Notes on the effects as a whole. */
+      get effectsNotes() { return effectsLines(this.effectsResult, this.t); },
+      /** The effects by error (key of the edit fields): heading with two errors, limit in words, charts. */
+      get effectGroups() {
+        const groups = this.effectsResult?.groups ?? [];
+        return Object.fromEntries(groups.map((g) => {
+          const pareto = effectsParetoConfig(g, this.fit, this.t, lang());
+          const normal = effectsNormalConfig(g, this.fit, this.t);
+          return [g.error, {
+            heading: g.error === 'residual' ? '' : this.t(g.error === 'wholePlot' ? 'sourceWholePlotError' : 'sourceSubplotError'),
+            lines: effectGroupLines(g, this.model.alpha, this.t, lang()),
+            hasPareto: pareto !== null, pareto: pareto ?? { categories: [], groups: [] },
+            hasNormal: normal !== null, normal: normal ?? { series: [] },
+          }];
+        }));
+      },
       /** Die Zellen der Haupteffekte nach Schlüssel (`'0'`, `'1'`, …; Schlüssel des Edit-Felds). */
       get mainEffects() { return cellsByKey(this.fit ? mainEffectsCells(this.fit, this.t) : []); },
       /** Die Zellen der Wechselwirkungen nach Schlüssel. */

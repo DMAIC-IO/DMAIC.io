@@ -6,6 +6,7 @@ const opt = { optional: true };
 const ed = { optional: true, editable: true };
 /**
  * `colors` färbt je Balken (Index = Kategorie) und geht vor `color`.
+ * `numericCategories: false` keeps categories categorical even if all are numbers.
  * `key`: stable identity of the group; editor settings of a group are stored under it.
  */
 const groups = list(object({
@@ -17,5 +18,5 @@ export default chartWidget({
   name: 'bar-chart',
   type: 'bar',
   items: 'groups',
-  keys: { categories: list(text(), opt), groups, stacked: boolean(opt), barGap: number(opt), categoryGap: number(opt) },
+  keys: { categories: list(text(), opt), groups, stacked: boolean(opt), barGap: number(opt), categoryGap: number(opt), numericCategories: boolean(opt) },
 });

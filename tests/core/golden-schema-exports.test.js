@@ -91,12 +91,15 @@ async function importAndRestore(file) {
 /**
  * Fields a release added without raising the module's schema version: an
  * older state lacks them and gets their default on load. Per module: the
- * release that added them and the restored values.
+ * releases that added them and the restored values.
  */
 const ADDED_WITHOUT_BUMP = {
-  'transformed-imr-chart': { since: '2.4.0', fields: { mrChart: {} } },
-  'distribution-fit': { since: '2.5.0', fields: { trials: null } },
-  regression: { since: '2.11.0', fields: { wholePlotRef: null } },
+  'transformed-imr-chart': [{ since: '2.4.0', fields: { mrChart: {} } }],
+  'distribution-fit': [{ since: '2.5.0', fields: { trials: null } }],
+  regression: [
+    { since: '2.11.0', fields: { wholePlotRef: null } },
+    { since: '2.12.0', fields: { effectsParetoEdits: {}, effectsNormalEdits: {} } },
+  ],
 };
 
 /**
@@ -218,8 +221,8 @@ suite('Golden exports v2 (_schema form) — import and restore', () => {
         assertDeepEqual(warnings, [], `${file}: ${moduleId} loads strictly`);
         const Model = await modelOf(moduleId);
         if (saved._schema.version === Model.schema.version) {
-          const added = ADDED_WITHOUT_BUMP[moduleId];
-          const expected = added && cmp(written, added.since) < 0 ? { ...saved, ...added.fields } : saved;
+          const added = (ADDED_WITHOUT_BUMP[moduleId] ?? []).filter((a) => cmp(written, a.since) < 0);
+          const expected = Object.assign({}, saved, ...added.map((a) => a.fields));
           assertDeepEqual(json, expected, `${file}: ${moduleId} unchanged`);
           continue;
         }

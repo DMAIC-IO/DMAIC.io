@@ -37,6 +37,7 @@ suite('regression: saturated model', () => {
     assertDeepEqual([result.Se, result.Fstat, result.fPVal, result.adjR2, result.R2pred, result.dw], [null, null, null, null, null, null]);
     assertClose(result.R2, 1, 1e-12);
     assertDeepEqual(result.anova.error, { ss: 0, df: 0, ms: null });
+    assertEqual(result.anova.total.df, 7, 'n - 1');
     assertDeepEqual([result.anova.regression.f, result.anova.regression.p], [null, null]);
     for (const row of result.anova.terms) assertDeepEqual([row.f, row.p], [null, null], row.term);
   });

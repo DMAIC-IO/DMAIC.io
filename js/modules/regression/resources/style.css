@@ -314,6 +314,15 @@
   min-height: inherit;
 }
 
+/* Effects per error */
+.reg__effect-heading {
+  margin: 0 0 var(--spacing-xs);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.reg__effect-line { margin: 0 0 var(--spacing-xs); }
+
 /* SS-Kreis */
 .reg__ss-pie-wrap {
   display: flex;

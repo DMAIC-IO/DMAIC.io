@@ -6,7 +6,7 @@
  * Zahlen kommen aus dem vollen Ergebnis der Rechnung (`analyze.js`); hier
  * wird nur formatiert, sortiert und mit Klassen versehen. Kein DOM.
  */
-import { formatNumber, decimalSeparator } from '../../../core/number-format.js';
+import { formatNumber, formatPercent, roundTo, decimalSeparator } from '../../../core/number-format.js';
 import { anovaOf } from '../domain/analyze.js';
 import { coefficientRows, ERROR_NAMES } from '../domain/tables.js';
 
@@ -82,14 +82,15 @@ export function kpisOf(r, alpha, t, lang) {
 }
 
 /**
- * Die Reiter zum Ergebnis; Haupteffekte und Wechselwirkungen nur bei
- * mehreren X.
+ * Die Reiter zum Ergebnis; Effekte, Haupteffekte und Wechselwirkungen nur
+ * bei mehreren X.
  * @param {any} r @param {T} t @returns {Array<{ id: string, label: string }>}
  */
 export function tabsOf(r, t) {
   const multi = Boolean(r.multiX && r.xCount > 1);
   const tabs = [
     { id: 'scatter', label: multi ? t('tabActualVsPredicted') : t('tabRegression') },
+    ...(multi && r.spec?.terms.length > 0 ? [{ id: 'effects', label: t('tabEffects') }] : []),
     // All residuals of a saturated model are 0.
     ...(r.saturated ? [] : [
       { id: 'residuals', label: t('tabResiduals') },
@@ -241,6 +242,39 @@ export function splitPlotLines(r, t) {
   const lines = [t('splitPlotInfo')];
   if (sp.anova.wholePlotError.df < 1) lines.push(t('splitPlotNoWholePlotError'));
   if (sp.centered) lines.push(t('splitPlotCentered'));
+  return lines;
+}
+
+/** Reasons of the effects with a text of their own; the others are those of the split-plot analysis. */
+const EFFECTS_REASONS = ['hierarchy'];
+/** Error degrees of freedom up to which the t limit is too high to be of much use. */
+const FEW_DF = 2;
+
+/**
+ * What to know about the effects of the whole model: the reason without them,
+ * otherwise the terms left out and what the values hold for.
+ * @param {import('../domain/effects.js').Effects|null} e @param {T} t
+ * @returns {string[]} empty without effects
+ */
+export function effectsLines(e, t) {
+  if (!e) return [];
+  if (e.reason) return [t(`${EFFECTS_REASONS.includes(e.reason) ? 'effectsReason' : 'splitPlotReason'}_${e.reason}`, { terms: e.missing.join(', ') })];
+  return [...(e.omitted.length > 0 ? [t('effectsOmitted', { terms: e.omitted.join(', ') })] : []), t('effectsCentered')];
+}
+
+/**
+ * The limit of a group in words, or why there is none.
+ * @param {import('../domain/effects.js').EffectGroup} g @param {number} alpha @param {T} t @param {string} lang
+ * @returns {string[]}
+ */
+export function effectGroupLines(g, alpha, t, lang) {
+  if (g.reason) return [t(`effectsReason_${g.reason}`)];
+  const limit = fmt(g.limit, lang);
+  const decimals = String(roundTo(alpha * 100, 2)).split('.')[1]?.length ?? 0;
+  const level = formatPercent(alpha, lang, decimals);
+  if (g.method === 'lenth') return [t('effectsLimitLenth', { limit, pse: fmt(g.pse, lang), alpha: level })];
+  const lines = [t('effectsLimitT', { limit, df: formatNumber(/** @type {number} */ (g.df), lang), alpha: level })];
+  if (/** @type {number} */ (g.df) <= FEW_DF) lines.push(t('effectsFewDf'));
   return lines;
 }
 

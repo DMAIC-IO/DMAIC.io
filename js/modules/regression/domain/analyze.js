@@ -179,7 +179,7 @@ function withoutError(poly) {
   return {
     ...poly,
     Se: null, Fstat: null, fPVal: null, df: null, adjR2: null, R2pred: null, PRESS: null, dw: null,
-    MSE: null, SSE: 0, dfRes: 0,
+    MSE: null, SSE: 0, dfRes: 0, dfTot: poly.dfReg,
     coefDetails: poly.coefDetails.map((/** @type {any} */ c) => ({ ...c, se: null, t: null, pval: null, ciLow: null, ciHigh: null })),
     blocks: poly.blocks.map((/** @type {any} */ b) => ({ ...b, fStat: null, pValue: null })),
   };

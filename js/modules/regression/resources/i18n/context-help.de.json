@@ -41,7 +41,7 @@
       "help": "Die Momentaufnahme des gespeicherten Modells: Koeffizienten, Fehlervarianz, Faktorbereiche, Modellspezifikation und die Trainingsdaten. Sie bleibt, wenn sich die Daten danach ändern, bis das Modell erneut gespeichert wird."
     },
     "activeTab": {
-      "help": "Der gezeigte Reiter der Diagramme. Fehlt er im Ergebnis (Haupteffekte und Wechselwirkungen gibt es nur mit mehreren X), gilt der erste."
+      "help": "Der gezeigte Reiter der Diagramme. Fehlt er im Ergebnis, gilt der erste: Effekte, Haupteffekte und Wechselwirkungen gibt es nur mit mehreren X, die Residuen-Reiter nicht bei gesättigten Modellen."
     },
     "activeXKey": {
       "help": "Bei Einzelmodellen mit mehreren X das gezeigte Modell (Knöpfe über den Kennzahlen); fehlt es im Ergebnis, gilt das erste."
@@ -57,6 +57,12 @@
     },
     "exampleWorksheetId": {
       "help": "Die Kennung des Beispielblatts, aus dem dieses Modul geladen wurde; leer, wenn es nicht aus einem Beispiel stammt."
+    },
+    "effectsParetoEdits": {
+      "help": "Die Einstellungen aus dem Diagramm-Editor des Paretos der Effekte, je Fehler: residual, bei Split-Plot-Versuchen wholePlot und subplot."
+    },
+    "effectsNormalEdits": {
+      "help": "Die Einstellungen aus dem Diagramm-Editor des Normalplots der Effekte, je Fehler: residual, bei Split-Plot-Versuchen wholePlot und subplot."
     },
     "mainEffectsEdits": {
       "help": "Die Einstellungen aus dem Diagramm-Editor je Haupteffekte-Diagramm, unter seiner Nummer ab 0. Gezählt werden die X in der Reihenfolge von colRefs; ein X ohne Term im Modell und ein X, das in einer Wechselwirkung des Modells steht, hat kein Diagramm und zählt nicht mit. Die Terme stehen in terms, die ausgeschlossenen in excludedTerms. Ein Diagramm ohne Änderung hat keinen Eintrag."
@@ -117,6 +123,9 @@
     }
   },
   "actions": {
+    "showEffects": {
+      "help": "Zeigt den Reiter Effekte."
+    },
     "importExperiment": {
       "help": "Übernimmt eine Antwort eines Versuchsplans: Faktoren als X, Antwort als Y, Polynom ohne ausgeschlossene Terme, dazu Quelle und geplante Terme als offene Vorgabe. Grad, ausgeschlossene Terme und Hinweis der Vorgabe rechnet das Modul, sobald es mit lesbaren Daten angezeigt ist. Die fertigen Angaben je Option liefert die Liste der angebotenen Übernahmen. Ein Split-Plot-Versuch bringt seine Whole-Plot-Spalte mit.",
       "params": {

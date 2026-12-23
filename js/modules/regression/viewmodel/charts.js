@@ -10,9 +10,10 @@
  * a main-effects series is keyed by its factor's column id.
  */
 import {
-  regressionCurvePoints, confidenceBand, predictionBand, normalQuantile, predictMulti,
+  regressionCurvePoints, confidenceBand, predictionBand, normalQuantile, normalOrderStatistics, predictMulti,
 } from '../../../engines/regression-engine.js';
 import { formatNumber } from '../../../core/number-format.js';
+import { MIN_EFFECTS } from '../../../engines/lenth-engine.js';
 import { anovaOf } from '../domain/analyze.js';
 
 /** @typedef {(key: string, params?: object) => string} T */
@@ -181,6 +182,68 @@ export function histogramConfig(r, t) {
   return {
     title: t('histTitle'), xLabel: onScale(r, t, 'residuals'), yLabel: t('frequency'), showLegend: false,
     showNormalCurve: true, data: [...r.residuals],
+  };
+}
+
+/** Colours of effects above and below the limit. */
+const EFFECT_COLORS = Object.freeze({ significant: 'var(--color-chart-1)', other: 'var(--color-text-tertiary)' });
+
+/** @typedef {import('../domain/effects.js').EffectGroup} EffectGroup */
+
+/**
+ * Pareto of the effects of one error: their sizes in descending order and the
+ * limit as a line.
+ * @param {EffectGroup} g @param {any} r @param {T} t @param {string} lang
+ * @returns {object|null} `null` without effects
+ */
+export function effectsParetoConfig(g, r, t, lang) {
+  if (g.effects.length === 0) return null;
+  const yLabel = g.method === 't' ? '|t|' : t('effectsSizeLabel', { y: r._nameY || 'Y' });
+  return {
+    title: t('effectsPareto'), yLabel, ...CELL_SIZES, showLegend: false, categoryGap: 0.35, numericCategories: false,
+    categories: g.effects.map((e) => e.term),
+    groups: [{
+      name: yLabel, values: g.effects.map((e) => Math.abs(e.value)),
+      colors: g.effects.map((e) => (e.significant ? EFFECT_COLORS.significant : EFFECT_COLORS.other)),
+    }],
+    moduleRefLines: g.limit === null ? [] : [{
+      key: 'l:limit', dir: 'h', value: g.limit, dash: 'dash', width: 1.5, color: 'var(--color-error)',
+      label: formatNumber(g.limit, lang, { decimals: 2 }),
+    }],
+  };
+}
+
+/**
+ * Normal plot of the effects of one error: noise lies on the line through 0,
+ * real effects lie beside it.
+ * @param {EffectGroup} g @param {any} r @param {T} t
+ * @returns {object|null} `null` with fewer than three effects
+ */
+export function effectsNormalConfig(g, r, t) {
+  if (g.effects.length < MIN_EFFECTS) return null;
+  const quantiles = normalOrderStatistics(g.effects.length);
+  const points = [...g.effects].sort((a, b) => a.value - b.value).map((e, i) => ({ ...e, q: quantiles[i] }));
+  /** @param {'significant'|'other'} key @param {string} symbol @param {typeof points} own @param {boolean} labelled */
+  const part = (key, symbol, own, labelled) => (own.length === 0 ? [] : [{
+    key, name: t(key === 'significant' ? 'effectsAbove' : 'effectsBelow'), color: EFFECT_COLORS[key], markerSize: 5, strokeWidth: 0.75, symbol,
+    x: own.map((e) => e.value), y: own.map((e) => e.q), ...(labelled ? { labels: own.map((e) => e.term) } : {}),
+  }]);
+  /** @type {object[]} */
+  const series = [];
+  if (g.limit !== null) {
+    // Over the range of the quantiles, so a large effect does not stretch the axis.
+    const noise = g.pse ?? 1;
+    const ends = [quantiles[0], quantiles[quantiles.length - 1]];
+    series.push({ key: 'ref', name: '', color: 'transparent', markerSize: 0, x: ends.map((q) => q * noise), y: ends,
+      connectLine: { show: true, dash: 'dash', width: 1.5, color: 'var(--color-chart-2)' } });
+  }
+  series.push(
+    ...part('significant', 'square', points.filter((e) => e.significant), true),
+    ...part('other', 'circle', points.filter((e) => !e.significant), g.limit === null),
+  );
+  return {
+    title: t('effectsNormal'), xLabel: g.method === 't' ? 't' : t('effectsValueLabel', { y: r._nameY || 'Y' }), yLabel: t('theoreticalQuantiles'),
+    ...CELL_SIZES, showLegend: g.limit !== null, series,
   };
 }
 

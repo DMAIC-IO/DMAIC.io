@@ -224,6 +224,35 @@
                 x-widget-value="model.scatterEdits" x-widget-legacy-edit-key="'scatter:scatter'"></div>
             </div>
           </template>
+          <template x-if="isTab('effects')">
+            <div class="dmike-tab-content dmike-tab-content--active" data-tab-content="effects">
+              <template x-for="(g, key) in effectGroups" :key="key">
+                <section class="reg__effect-group" data-ref="effect-group" :data-error="key">
+                  <template x-if="g.heading"><h4 class="reg__effect-heading" x-text="g.heading"></h4></template>
+                  <template x-for="line in g.lines" :key="line">
+                    <p class="reg__info reg__effect-line" x-text="line"></p>
+                  </template>
+                  <div class="reg__effects-grid">
+                    <template x-if="g.hasPareto">
+                      <div class="reg__effects-cell" data-ref="effects-pareto"
+                        x-widget="bar-chart" x-widget-config="g.pareto"
+                        x-widget-value="model.effectsParetoEdits[key]"></div>
+                    </template>
+                    <template x-if="g.hasNormal">
+                      <div class="reg__effects-cell" data-ref="effects-normal"
+                        x-widget="scatter-chart" x-widget-config="g.normal"
+                        x-widget-value="model.effectsNormalEdits[key]"></div>
+                    </template>
+                  </div>
+                </section>
+              </template>
+              <div data-ref="effects-notice">
+                <template x-for="line in effectsNotes" :key="line">
+                  <p class="reg__info reg__effect-line" x-text="line"></p>
+                </template>
+              </div>
+            </div>
+          </template>
           <template x-if="isTab('residuals')">
             <div class="dmike-tab-content dmike-tab-content--active" data-tab-content="residuals">
               <div class="reg__chart-wrap" data-ref="chart-residuals"
