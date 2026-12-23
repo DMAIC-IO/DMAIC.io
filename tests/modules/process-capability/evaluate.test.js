@@ -27,6 +27,8 @@ const SKEWED = draws(200, 3, (r) => 5 * (-Math.log(1 - r())) ** (1 / 1.5));
 const NORMAL = draws(100, 5, (r) => 10 + normalDraw(r));
 const twoStreams = (n) => draws(n, 11, (r, i) => (i % 2 ? 10 : 20) + 0.5 * normalDraw(r));
 
+const UPPER = { lsl: null, usl: 30 };
+
 const T = (k, p) => (p ? `${k}(${Object.values(p).join(',')})` : k);
 const SRC = storedSource({});
 const make = (params, values = SKEWED) => {
@@ -82,16 +84,31 @@ suite('process-capability: check of the distribution', () => {
     assertTrue(checkFit(SKEWED, a.suggestion, null).p >= 0.05);
   });
   test('two mixed streams: no method is suggested', () => {
-    assertEqual(suggest(twoStreams(200)), 'none');
+    assertEqual(suggest(twoStreams(200), UPPER), 'none');
     assertEqual(analysis({ usl: 30 }, twoStreams(200)).warning, 'warnNormal suggestNone');
   });
   test('above 10,000 values Box-Cox is only named, not tried', () => {
     const start = performance.now();
-    assertEqual(suggest(twoStreams(10001)), 'tryBoxcox');
+    assertEqual(suggest(twoStreams(10001), UPPER), 'tryBoxcox');
     assertTrue(performance.now() - start < 1000);
   });
   test('values at or below 0 rule the other evaluations out', () => {
-    assertEqual(suggest([...SKEWED, 0]), 'notPositive');
+    assertEqual(suggest([...SKEWED, 0], UPPER), 'notPositive');
+  });
+  test('limits that rule the other evaluations out: no method is suggested', () => {
+    for (const limits of [{ lsl: 0 }, { lsl: -3 }, { lsl: -3, usl: 0 }]) {
+      const a = analysis(limits);
+      assertEqual(a.suggestion, 'limits');
+      assertEqual(a.warning, 'warnNormal suggestLimits');
+      assertTrue(a.result !== null);
+    }
+  });
+  test('a suggested evaluation can be applied with the limits given', () => {
+    for (const limits of [{ usl: 12 }, { lsl: 0.01 }, { lsl: 0, usl: 12 }, { lsl: 0.01, usl: 12 }]) {
+      const { suggestion } = analysis(limits);
+      assertTrue(['lognormal', 'weibull', 'gamma'].includes(suggestion), suggestion);
+      assertTrue(analysis({ ...limits, evaluation: suggestion }).result !== null);
+    }
   });
   test('coarsely rounded measurements: a suggestion only if it fits', () => {
     const rounded = draws(30, 9, (r) => Math.round((10 + 0.15 * normalDraw(r)) * 10) / 10);

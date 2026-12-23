@@ -121,6 +121,7 @@
   "suggestBoxcox": "None of the distributions fits; after Box-Cox the data are normally distributed.",
   "suggestTryBoxcox": "None of the distributions fits. Box-Cox is worth a try.",
   "suggestNotPositive": "The other evaluations need values above 0. Check for mixed streams, outliers and instability first.",
+  "suggestLimits": "The other evaluations are not possible with these limits: they need a USL above 0 or, without a USL, an LSL above 0.",
   "suggestNone": "Neither a distribution nor Box-Cox fits. Check for mixed streams, outliers and instability first.",
   "warnBoxcox": "The transformed data are not normally distributed either.",
   "warnDistribution": "The {name} does not fit the data.",

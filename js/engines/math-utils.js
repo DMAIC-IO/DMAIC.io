@@ -110,26 +110,19 @@ const GAMMAINC_MAX_ITER = 100000;
 
 // ─── Incomplete Gamma ───────────────────────────────────────
 
-/**
- * Regularized lower incomplete gamma P(a, x) — series + Lentz CF.
- * Uses series expansion for x < a + 1, continued fraction otherwise.
- * @param {number} a
- * @param {number} x
- * @returns {number}
- */
-export function gammainc(a, x) {
-  if (x <= 0) return 0;
-  if (x < a + 1) {
-    // Series expansion
-    let s = 1 / a, t = 1 / a;
-    for (let n = 1; n < GAMMAINC_MAX_ITER; n++) {
-      t *= x / (a + n);
-      s += t;
-      if (Math.abs(t) < Math.abs(s) * 1e-14) break;
-    }
-    return s * Math.exp(-x + a * Math.log(x) - lnGamma(a));
+/** Series of P(a, x) without its factor x^a e^−x / Γ(a); for x < a + 1. @param {number} a @param {number} x @returns {number} */
+function gammaSeries(a, x) {
+  let s = 1 / a, t = 1 / a;
+  for (let n = 1; n < GAMMAINC_MAX_ITER; n++) {
+    t *= x / (a + n);
+    s += t;
+    if (Math.abs(t) < Math.abs(s) * 1e-14) break;
   }
-  // Lentz continued fraction for upper tail Q(a, x), return P = 1 − Q
+  return s;
+}
+
+/** Lentz continued fraction of Q(a, x) without the same factor; for x ≥ a + 1. @param {number} a @param {number} x @returns {number} */
+function gammaFraction(a, x) {
   let D = 1 / (x + 1 - a);
   if (Math.abs(D) < 1e-30) D = 1e-30;
   let C = 1e30, h = D;
@@ -142,7 +135,37 @@ export function gammainc(a, x) {
     h *= delta;
     if (Math.abs(delta - 1) < 1e-14) break;
   }
-  return 1 - h * Math.exp(-x + a * Math.log(x) - lnGamma(a));
+  return h;
+}
+
+/**
+ * Regularized lower incomplete gamma P(a, x) — series + Lentz CF.
+ * Uses series expansion for x < a + 1, continued fraction otherwise.
+ * @param {number} a
+ * @param {number} x
+ * @returns {number}
+ */
+export function gammainc(a, x) {
+  if (x <= 0) return 0;
+  if (x < a + 1) return gammaSeries(a, x) * Math.exp(-x + a * Math.log(x) - lnGamma(a));
+  return 1 - gammaFraction(a, x) * Math.exp(-x + a * Math.log(x) - lnGamma(a));
+}
+
+/**
+ * ln P(a, x) and ln Q(a, x) of the regularized incomplete gamma function. The
+ * smaller of the two keeps its digits, also below the number range.
+ * @param {number} a
+ * @param {number} x greater than 0
+ * @returns {{ lower: number, upper: number }}
+ */
+export function lnGammaincTails(a, x) {
+  const factor = -x + a * Math.log(x) - lnGamma(a);
+  if (x < a + 1) {
+    const lower = factor + Math.log(gammaSeries(a, x));
+    return { lower, upper: Math.log1p(-Math.min(1, Math.exp(lower))) };
+  }
+  const upper = factor + Math.log(gammaFraction(a, x));
+  return { lower: Math.log1p(-Math.min(1, Math.exp(upper))), upper };
 }
 
 // ─── Incomplete Beta ────────────────────────────────────────

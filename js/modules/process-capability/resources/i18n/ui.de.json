@@ -121,6 +121,7 @@
   "suggestBoxcox": "Keine der Verteilungen passt, nach Box-Cox sind die Daten normalverteilt.",
   "suggestTryBoxcox": "Keine der Verteilungen passt. Box-Cox ist einen Versuch wert.",
   "suggestNotPositive": "Die anderen Auswertungen brauchen Werte über 0. Zuerst auf vermischte Ströme, Ausreißer und Instabilität prüfen.",
+  "suggestLimits": "Die anderen Auswertungen sind mit diesen Grenzen nicht möglich: Sie brauchen eine OSG über 0 oder, ohne OSG, eine USG über 0.",
   "suggestNone": "Weder eine Verteilung noch Box-Cox passt. Zuerst auf vermischte Ströme, Ausreißer und Instabilität prüfen.",
   "warnBoxcox": "Auch die transformierten Daten sind nicht normalverteilt.",
   "warnDistribution": "Die {name} passt nicht zu den Daten.",

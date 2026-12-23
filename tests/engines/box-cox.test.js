@@ -2,7 +2,7 @@
  * D.Mike — Box-Cox engine: transformation, slope and estimated lambda.
  */
 import { suite, test, assertAlmostEqual, assertEqual, assertTrue } from '../test-utils.js';
-import { boxCox, boxCoxDerivative, estimateBoxCoxLambda, numericProblem } from '../../js/engines/box-cox-engine.js';
+import { boxCox, boxCoxDerivative, boxCoxInverse, estimateBoxCoxLambda, numericProblem } from '../../js/engines/box-cox-engine.js';
 import { andersonDarling, andersonDarlingOrdered } from '../../js/engines/normality-test-engine.js';
 import { optimizeBoxCox } from '../../js/modules/data-transformation/domain/transforms.js';
 
@@ -41,6 +41,11 @@ suite('box-cox engine', () => {
     }
     assertTrue(Number.isNaN(andersonDarlingOrdered([2, 2, 2], [0, 1, 2])), 'equal values');
     assertEqual(estimateBoxCoxLambda([1, 5]), 1, 'fewer than three values');
+  });
+  test('boxCoxInverse undoes the transformation; outside its range the end of the range', () => {
+    for (const l of [-1, -0.3, 0, 0.5, 2]) for (const x of [0.2, 1, 7]) assertAlmostEqual(boxCoxInverse(boxCox(x, l), l), x, 1e-12);
+    assertEqual(boxCoxInverse(-10, 0.5), 0);
+    assertEqual(boxCoxInverse(10, -0.5), Infinity);
   });
   test('numericProblem names overflow and lost precision', () => {
     const big = [100000, 100001, 100002];

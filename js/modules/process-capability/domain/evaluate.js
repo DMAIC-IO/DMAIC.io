@@ -11,7 +11,7 @@ import { boxCox, estimateBoxCoxLambda, numericProblem } from '../../../engines/b
 import { andersonDarling } from '../../../engines/normality-test-engine.js';
 
 /** @typedef {'normal'|'lognormal'|'weibull'|'exponential'|'gamma'|'boxcox'} Evaluation */
-/** @typedef {'lognormal'|'weibull'|'exponential'|'gamma'|'boxcox'|'tryBoxcox'|'notPositive'|'none'} Suggestion */
+/** @typedef {'lognormal'|'weibull'|'exponential'|'gamma'|'boxcox'|'tryBoxcox'|'notPositive'|'limits'|'none'} Suggestion */
 /**
  * @typedef {object} Check
  * @property {'anderson-darling'|'kolmogorov-smirnov'} test
@@ -134,15 +134,24 @@ export function checkFit(values, evaluation, lambda) {
 /**
  * What to try for values that are not normally distributed.
  * @param {number[]} values
+ * @param {{ lsl: number|null, usl: number|null }} limits
  * @returns {Suggestion}
  */
-export function suggest(values) {
+export function suggest(values, limits) {
   if (values.some((v) => v <= 0)) return 'notPositive';
+  if (!limitsUsable(limits)) return 'limits';
   const fits = DISTRIBUTIONS.map((id) => ({ id, p: checkFit(values, id, null).p ?? 0 })).sort((a, b) => b.p - a.p);
   if (fits[0].p >= ALPHA) return fits[0].id;
   if (values.length > MAX_TRIAL) return 'tryBoxcox';
   return checkFit(values, 'boxcox', lambdaOf(values, null)).status === 'ok' ? 'boxcox' : 'none';
 }
+
+/**
+ * Whether a limit is left to judge: those at or below 0 cannot be violated by positive values.
+ * @param {{ lsl: number|null, usl: number|null }} limits
+ * @returns {boolean}
+ */
+const limitsUsable = ({ lsl, usl }) => (usl === null ? lsl !== null && lsl > 0 : usl > 0);
 
 /**
  * Why an evaluation other than `normal` cannot be applied, `null` if it can.
@@ -154,7 +163,7 @@ export function applicability(values, { evaluation, lsl, usl, boxcoxLambda }) {
   const count = values.filter((v) => v <= 0).length;
   if (count) return { key: 'errNotPositive', params: { count } };
   if (values.length < MIN_FIT) return { key: 'errTooFewForEvaluation', params: { n: values.length } };
-  if (usl === null ? lsl === null || lsl <= 0 : usl <= 0) return { key: 'errLimitNotPositive', params: {} };
+  if (!limitsUsable({ lsl, usl })) return { key: 'errLimitNotPositive', params: {} };
   if (evaluation !== 'boxcox') return fitOf(values, evaluation) ? null : { key: 'errFitFailed', params: {} };
 
   const lambda = lambdaOf(values, boxcoxLambda);

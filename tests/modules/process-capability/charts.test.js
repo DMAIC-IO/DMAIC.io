@@ -21,9 +21,9 @@ const area = (points) => points.slice(1).reduce((sum, [x, y], i) => sum + ((x - 
 
 suite('process-capability: density curve', () => {
   for (const id of Object.keys(FITS)) {
-    test(`${id}: 200 finite points with area 1`, () => {
+    test(`${id}: at least 200 finite points with area 1`, () => {
       const curve = densityCurve(fitted(id), 'Name');
-      assertEqual(curve.points.length, 200);
+      assertTrue(curve.points.length >= 200, 'points');
       assertTrue(curve.points.flat().every(Number.isFinite), 'finite');
       assertEqual(curve.label, 'Name');
       assertAlmostEqual(area(curve.points), 1, 0.01);
@@ -41,6 +41,22 @@ suite('process-capability: density curve', () => {
     const natural = densityCurve(fitted('weibull', { lsl: 0, usl: 5, target: null }), '').points;
     assertDeepEqual([natural[0][0], natural.at(-1)[0]], [0.4, 6.1]);
   });
+  for (const [what, limits, build] of [
+    ['a distribution, USL far away', { lsl: null, usl: 5000, target: null }, (l) => fitted('gamma', l)],
+    ['Box-Cox, USL far away', { lsl: null, usl: 5000, target: null }, (l) => transformed(0.3, l)],
+    ['Box-Cox, λ = 0', { lsl: null, usl: 50000, target: null }, (l) => transformed(0, l)],
+  ]) {
+    test(`a limit far from the data leaves the curve fine: ${what}`, () => {
+      const near = build({ ...limits, usl: 40 });
+      const far = build(limits);
+      const { points } = densityCurve(far, '');
+      assertAlmostEqual(area(points), area(densityCurve(near, '').points), 0.02);
+      assertTrue(points.slice(1).every(([x], i) => x > points[i][0]), 'ascending');
+      assertEqual(points.at(-1)[0], limits.usl);
+      const top = Math.max(...densityCurve(near, '').points.map((p) => p[1]));
+      assertAlmostEqual(Math.max(...points.map((p) => p[1])), top, top * 0.01);
+    });
+  }
   test('the normal evaluation has no curve of its own', () => {
     assertEqual(densityCurve({ evaluation: 'normal' }, ''), null);
   });

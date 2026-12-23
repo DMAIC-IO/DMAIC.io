@@ -163,7 +163,7 @@
       "empty": "Whether neither a measurement column nor example data are set.",
       "warning": "A warning as text in the active language when the assumption of the evaluation does not fit the data, with a suggestion for the normal distribution; null without.",
       "check": "The check of the assumption behind the evaluation; null without a result.",
-      "suggestion": "What to try instead of the normal distribution: the best fitting distribution, 'boxcox', 'tryBoxcox' (above 10,000 values, not tried), 'notPositive' (values ≤ 0 rule out everything else) or 'none'; null if the data are normally distributed or another evaluation is chosen. Nothing is ever chosen automatically.",
+      "suggestion": "What to try instead of the normal distribution: the best fitting distribution, 'boxcox', 'tryBoxcox' (above 10,000 values, not tried), 'notPositive' (values ≤ 0 rule out everything else), 'limits' (the limits rule out everything else: USL ≤ 0 or only an LSL ≤ 0) or 'none'; null if the data are normally distributed or another evaluation is chosen. Nothing is ever chosen automatically.",
       "lambda": "The λ that Box-Cox used; null for the other evaluations."
     },
     "PickableColumns": {

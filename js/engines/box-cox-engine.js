@@ -42,6 +42,17 @@ export function boxCoxDerivative(x, lam) {
 }
 
 /**
+ * The value that {@link boxCox} turns into y; a y outside its range gives the
+ * end of the range, 0 or Infinity.
+ * @param {number} y
+ * @param {number} lam
+ * @returns {number}
+ */
+export function boxCoxInverse(y, lam) {
+  return Math.abs(lam) < 1e-8 ? Math.exp(y) : Math.pow(Math.max(0, lam * y + 1), 1 / lam);
+}
+
+/**
  * Why a transformed series cannot be used, as a text key; `null` if it can.
  * `errOverflow`: a value or the standard deviation exceeds the number range.
  * `errPrecision`: the input differs, but rounding leaves fewer than

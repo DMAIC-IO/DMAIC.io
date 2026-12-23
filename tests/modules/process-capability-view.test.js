@@ -244,6 +244,30 @@ suite('process-capability: Viewmodel im Browser', () => {
     assertTrue(!/undefined|NaN/.test(h.container.textContent), 'Lücke in der Ansicht');
   });
 
+  test('λ steht ohne Rundung in Formel, Tabelle und Achse', async () => {
+    const h = await mount(stored({}, { evaluation: 'boxcox', boxcoxLambda: 0.125 }));
+    const vm = h.vm();
+    const shown = () => [vm.boxcoxLine.split('λ = ')[1], vm.evaluationCols[0].value, vm.probabilityConfig().xLabel.match(/λ = ([^)]*)/)[1]];
+    assertDeepEqual(shown(), ['0,125', '0,125', '0,125']);
+    vm.model.params.boxcoxLambda = 0.001;
+    await settle();
+    assertDeepEqual(shown(), ['0,001', '0,001', '0,001']);
+  });
+
+  test('Z.bench: Wert auch ohne darstellbaren Ausschuss, ∞ erst jenseits des Zahlenbereichs', async () => {
+    const h = await mount(stored({}, { evaluation: 'weibull', lsl: null, target: null, usl: 60 }));
+    const vm = h.vm();
+    const zbench = () => vm.perfKpis.find((k) => k.key === 'zbench');
+    assertEqual(vm.result.ppmTotal, 0);
+    assertTrue(vm.result.zBenchOverall > 37, String(vm.result.zBenchOverall));
+    assertTrue(!/–|∞|NaN/.test(zbench().value + zbench().sub), zbench().value + zbench().sub);
+    vm.model.params.usl = 1e300;
+    await settle();
+    assertEqual(vm.result.zBenchOverall, null);
+    assertEqual(zbench().value, '∞');
+    assertTrue(zbench().sub.endsWith('∞') && vm.zBenchLine.endsWith('∞'), `${zbench().sub} ${vm.zBenchLine}`);
+  });
+
   test('Konfidenzniveau steht ungerundet an den Intervallen', async () => {
     const h = await mount(stored());
     h.vm().model.params.confidence = 99.9;

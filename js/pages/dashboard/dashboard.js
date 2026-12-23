@@ -10,7 +10,7 @@ import { createPage } from '../../core/create-page.js';
 import { h } from '../../core/dom.js';
 import { DashboardGrid } from '../../ui/dashboard-grid.js';
 import { DEFAULT_DASHBOARD_LAYOUT } from './default-layout.js';
-import { enumerateTiles, loadTileModules, refreshEventsOf, copyId, copyDescriptor, sourceChoices, customRefreshEvents, refreshTargets } from './enumerate-tiles.js';
+import { enumerateTiles, loadTileModules, refreshEventsOf, copyId, copyDescriptor, sourceChoices, customRefreshEvents, refreshTargets, hasStateTitle } from './enumerate-tiles.js';
 import { renderTileSafely, disposeTile, tileSource } from './tile-render.js';
 import { schemaOf, resolveSettings, toStored, withTileSettings, settingsToStoreOnLayoutSave, layoutToStoreOnSave, titlesToStoreOnLayoutSave, chartEditsToStoreOnLayoutSave, withCopiedChartEdits, SOURCE_KEY, sourceField, coerceValue } from './tile-settings.js';
 import { buildSettingsForm } from './tile-settings-form.js';
@@ -384,8 +384,17 @@ const page = createPage({
     // ── Live-update subscriptions ────────────────────────────────────────
     const sub = (ev, cb) => { eventBus.on(ev, cb); handle._unsubs.push(() => eventBus.off(ev, cb)); };
 
+    // Titles that follow the state (`titlePrefix` as a function) change with it.
+    const refreshTitles = () => {
+      if (!handle.tileModules?.some(({ tile }) => hasStateTitle(tile))) return;
+      const before = new Map(descriptors.map(d => [d.id, d.title]));
+      descriptors = enumerateTiles(handle.tileModules, ctx);
+      for (const d of descriptors) if (before.get(d.id) !== d.title) handle.grid.setTileTitle(d.id, d.title);
+    };
+
     sub('state:saved', () => {
       if (!page.isOpen() || !handle.grid) return;
+      refreshTitles();
       // Tiles re-render only if they opt into state:saved (the default).
       for (const item of handle.grid.getLayout()) {
         const d = descriptorFor(item.tileId);

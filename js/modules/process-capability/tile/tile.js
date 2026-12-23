@@ -13,6 +13,7 @@ import { sourceColumns } from '../../../core/source-columns.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { inputValues, specRefLines } from '../domain/analyze.js';
+import { isDistribution } from '../domain/evaluate.js';
 import { densityCurve } from '../domain/charts.js';
 import { fmt as fixed } from '../domain/format.js';
 import { Settings } from './settings.js';
@@ -34,7 +35,7 @@ export default createTile({
   Model: State,
   Settings,
   size: { defaultW: 3, defaultH: 10, minW: 2, minH: 6 },
-  titlePrefix: 'Cpk',
+  titlePrefix: (state) => (isDistribution(state?.params?.evaluation) ? 'Ppk' : 'Cpk'),
   refreshOn: ['state:saved', 'resize', 'worksheet:dataChanged'],
 
   /** @type {import('./settings.types.js').ProcessCapabilityTileViewFn} */

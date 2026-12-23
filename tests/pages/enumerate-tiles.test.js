@@ -37,6 +37,19 @@ suite('enumerateTiles', () => {
     assertEqual(tiles[0].minH, 6);
   });
 
+  test('a function as titlePrefix gets the state of the instance, also for a re-bound tile and a copy', () => {
+    const states = { i1: { kind: 'A' }, i2: null };
+    const tile = { size: SIZE, titlePrefix: (state) => (state?.kind === 'A' ? 'Ppk' : 'Cpk'), render() {} };
+    const ctx = makeCtx(PHASES);
+    ctx.stateManager.getModuleState = (id) => states[id] ?? null;
+    const titles = () => enumerateTiles([{ moduleId: 'fmea', tile, kind: 'fmea' }], ctx).map(t => t.title);
+    assertDeepEqual(titles(), ['Ppk — Line A', 'Cpk — I:modules.fmea.name']);
+    states.i1 = { kind: 'B' };
+    assertDeepEqual(titles(), ['Cpk — Line A', 'Cpk — I:modules.fmea.name']);
+    states.i2 = { kind: 'A' };
+    assertEqual(copyDescriptor({ moduleId: 'fmea', tile, kind: 'fmea' }, 'fmea~x', 'i2', ctx).title, 'Ppk — I:modules.fmea.name');
+  });
+
   test('without titlePrefix the label is the title', () => {
     const tiles = enumerateTiles([{ moduleId: 'fmea', tile: { size: SIZE, render() {} } }], makeCtx(PHASES));
     assertEqual(tiles[0].title, 'Line A');

@@ -142,7 +142,7 @@ import { from0, from10 } from './migrations.js';
  * @property {string|null} hint  Grund für ein fehlendes Ergebnis oder Hinweis zu Schätzer und Konfidenz als Text in der aktiven Sprache, `null` ohne
  * @property {string|null} warning  Warnung, dass die Annahme der Auswertung nicht passt, mit Vorschlag, `null` ohne
  * @property {Check|null} check  Prüfung der Verteilungsannahme, `null` ohne Ergebnis
- * @property {'lognormal'|'weibull'|'exponential'|'gamma'|'boxcox'|'tryBoxcox'|'notPositive'|'none'|null} suggestion  Vorschlag bei nicht normalverteilten Daten
+ * @property {'lognormal'|'weibull'|'exponential'|'gamma'|'boxcox'|'tryBoxcox'|'notPositive'|'limits'|'none'|null} suggestion  Vorschlag bei nicht normalverteilten Daten
  * @property {number|null} lambda  verwendetes λ, nur Box-Cox
  * @property {boolean} empty  weder Messspalte noch Beispieldaten gesetzt
  */

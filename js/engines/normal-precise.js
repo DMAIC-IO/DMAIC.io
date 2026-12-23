@@ -47,7 +47,18 @@ export function normalUpperTailPrecise(x) {
   if (Number.isNaN(x)) return NaN;
   if (x <= 3) return normalCdfPrecise(-x);
   if (x > 40) return 0;
-  // Q(x) = φ(x) / (x + 1/(x + 2/(x + 3/(x + …))))
+  return Math.exp(-0.5 * x * x - LN_SQRT_2PI) / hazard(x);
+}
+
+/** ln √(2π), as in Marsaglia (2004). */
+const LN_SQRT_2PI = 0.9189385332046728;
+
+/**
+ * φ(x)/Q(x) = x + 1/(x + 2/(x + 3/(x + …))) for x > 3. Finite where Q(x) itself is 0.
+ * @param {number} x
+ * @returns {number}
+ */
+function hazard(x) {
   const tiny = 1e-300;
   let f = x, c = x, d = 0;
   for (let k = 1; k < 500; k++) {
@@ -57,7 +68,33 @@ export function normalUpperTailPrecise(x) {
     f *= delta;
     if (Math.abs(delta - 1) < 1e-16) break;
   }
-  return Math.exp(-0.5 * x * x - 0.9189385332046728) / f;
+  return f;
+}
+
+/**
+ * ln Q(x), also where Q(x) falls below the number range.
+ * @param {number} x
+ * @returns {number}
+ */
+export function lnNormalUpperTail(x) {
+  return x > 3 ? -0.5 * x * x - LN_SQRT_2PI - Math.log(hazard(x)) : Math.log(normalUpperTailPrecise(x));
+}
+
+/**
+ * The z with ln Q(z) = lnP, for tails that a probability cannot hold.
+ * @param {number} lnP at most ln Q(4) ≈ −10.4
+ * @returns {number} Infinity for −Infinity
+ */
+export function normalUpperQuantileFromLn(lnP) {
+  if (lnP === -Infinity) return Infinity;
+  // Newton from above: ln Q is concave and its slope is −φ/Q.
+  let z = Math.sqrt(-2 * lnP);
+  for (let i = 0; i < 50; i++) {
+    const step = (lnNormalUpperTail(z) - lnP) / hazard(z);
+    z += step;
+    if (Math.abs(step) <= 1e-14 * z) break;
+  }
+  return z;
 }
 
 /**

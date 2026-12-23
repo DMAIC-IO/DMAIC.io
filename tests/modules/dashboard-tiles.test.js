@@ -1235,8 +1235,10 @@ suite('dashboard tiles: process-capability', () => {
   }
   const capVm = (state, overrides = {}, cols = {}) => vmOf(capabilityTile, state, overrides, { stateManager: columnStateManager(cols) });
 
-  test('declares the Cpk prefix and refreshes on resize and worksheet changes', async () => {
-    assertEqual(capabilityTile.titlePrefix, 'Cpk');
+  test('the title names the index of the evaluation; refreshes on resize and worksheet changes', async () => {
+    const prefix = capabilityTile.titlePrefix;
+    for (const state of [null, CAP_STATE, capState(CAP_VALUES, {}), capState(CAP_VALUES, { evaluation: 'boxcox' })]) assertEqual(prefix(state), 'Cpk');
+    for (const evaluation of ['lognormal', 'weibull', 'exponential', 'gamma']) assertEqual(prefix(capState(CAP_VALUES, { evaluation })), 'Ppk');
     assertDeepEqual(capabilityTile.refreshOn, ['state:saved', 'resize', 'worksheet:dataChanged']);
   });
 

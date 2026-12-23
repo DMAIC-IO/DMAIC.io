@@ -3,15 +3,43 @@
  * (domain/charts.js). Pure.
  */
 import { distributionFunctions } from '../../../engines/distribution-fit-engine.js';
-import { boxCox, boxCoxDerivative } from '../../../engines/box-cox-engine.js';
+import { boxCox, boxCoxDerivative, boxCoxInverse } from '../../../engines/box-cox-engine.js';
 import { normalQuantilePrecise } from '../../../engines/normal-precise.js';
 import { isDistribution } from './evaluate.js';
 
-/** Points of the density curve. */
+/** Points of the density curve across data and limits, and again across its core if that is much narrower. */
 const POINTS = 200;
 
 /** @param {number} x @param {number} mean @param {number} s @returns {number} */
 const normalDensity = (x, mean, s) => Math.exp(-0.5 * ((x - mean) / s) ** 2) / (s * Math.sqrt(2 * Math.PI));
+
+/** @param {number} from @param {number} to @returns {number[]} evenly spaced, with both ends */
+const spread = (from, to) => Array.from({ length: POINTS }, (_, i) => (i === POINTS - 1 ? to : from + ((to - from) * i) / (POINTS - 1)));
+
+/**
+ * Where nearly all of the density lies: the reach of ±3 σ and half of it on either side.
+ * @param {any} result
+ * @returns {[number, number]}
+ */
+function coreOf({ quantiles, transformed: tr }) {
+  const back = (/** @type {number} */ z) => boxCoxInverse(tr.xbar + z * tr.s, tr.lambda);
+  const [low, high] = tr ? [back(-3), back(3)] : [quantiles.low, quantiles.high];
+  return [low - (high - low) / 2, high + (high - low) / 2];
+}
+
+/**
+ * Places of the curve. A limit far from the data, or an outlier, stretches the
+ * range until a few points are left for the whole peak: then the core gets its own.
+ * @param {any} result @param {number} from @param {number} to
+ * @returns {number[]} ascending
+ */
+function places(result, from, to) {
+  const [low, high] = coreOf(result);
+  const start = Math.max(from, low), end = Math.min(to, high);
+  const all = spread(from, to);
+  if (!(end > start) || (end - start) * 3 > to - from) return all;
+  return [...new Set([...all, ...spread(start, end)])].sort((a, b) => a - b);
+}
 
 /**
  * Density of the evaluation in the original unit across data and limits: the
@@ -30,10 +58,7 @@ export function densityCurve(result, label) {
   const density = tr
     ? (/** @type {number} */ x) => normalDensity(boxCox(x, tr.lambda), tr.xbar, tr.s) * boxCoxDerivative(x, tr.lambda)
     : distributionFunctions(result.evaluation, result.fitParams).pdf;
-  const points = Array.from({ length: POINTS }, (_, i) => {
-    const x = i === POINTS - 1 ? to : from + ((to - from) * i) / (POINTS - 1);
-    return [x, density(x)];
-  }).filter((p) => p.every(Number.isFinite));
+  const points = places(result, from, to).map((x) => [x, density(x)]).filter((p) => p.every(Number.isFinite));
   return { points, color: 'var(--color-info)', label, clipAboveBars: true };
 }
 

@@ -9,7 +9,7 @@
 import { analyze, capabilityVerdict } from './process-capability-engine.js';
 import { distributionFunctions } from './distribution-fit-engine.js';
 import { boxCox } from './box-cox-engine.js';
-import { normalCdfPrecise, normalQuantilePrecise } from './normal-precise.js';
+import { normalCdfPrecise, normalQuantilePrecise, normalUpperQuantileFromLn } from './normal-precise.js';
 import { mean, stddev } from './stats-utils.js';
 
 /** Φ(−3) and Φ(3), not 0.135 %: a normal distribution then gives exactly Pp and Ppk. */
@@ -34,6 +34,15 @@ const finite = (v) => (Number.isFinite(v) ? v : null);
 function smallest(sides) {
   const given = sides.filter((v) => v !== null);
   return given.length ? Math.min(...given) : null;
+}
+
+/** Below this, a probability loses digits or is 0; then only its logarithm tells the tail. */
+const SMALLEST_P = 1e-300;
+
+/** ln(e^a + e^b). @param {number} a @param {number} b @returns {number} */
+function lnSum(a, b) {
+  const large = Math.max(a, b);
+  return large === -Infinity ? large : large + Math.log1p(Math.exp(Math.min(a, b) - large));
 }
 
 /** Everything that describes the raw values and the limits, in the original unit. */
@@ -76,7 +85,8 @@ export function quantileCapability({ lsl, usl, target, confidence = 0.95, distri
   const below = lsl === null ? null : f.lower(lsl);
   const above = usl === null ? null : f.upper(usl);
   const outside = (below ?? 0) + (above ?? 0);
-  const zBenchOverall = finite(-normalQuantilePrecise(Math.min(1, outside)));
+  const zBenchOverall = finite(outside > SMALLEST_P ? -normalQuantilePrecise(Math.min(1, outside))
+    : normalUpperQuantileFromLn(lnSum(lower === null ? -Infinity : f.lnLower(lower), usl === null ? -Infinity : f.lnUpper(usl))));
   const ppm = (p) => (p === null ? null : p * 1e6);
 
   return {

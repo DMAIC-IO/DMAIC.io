@@ -4,7 +4,9 @@
  */
 
 import { suite, test, assertAlmostEqual, assertEqual, assertTrue } from '../test-utils.js';
-import { normalCdfPrecise, normalQuantilePrecise, normalUpperTailPrecise } from '../../js/engines/normal-precise.js';
+import {
+  lnNormalUpperTail, normalCdfPrecise, normalQuantilePrecise, normalUpperQuantileFromLn, normalUpperTailPrecise,
+} from '../../js/engines/normal-precise.js';
 
 suite('normal-precise — normalQuantilePrecise (AS241, as R qnorm)', () => {
   const cases = [
@@ -74,5 +76,18 @@ suite('normal-precise — normalUpperTailPrecise (reference: scipy.stats.norm.sf
   });
   test('sf(NaN) = NaN', () => {
     assertTrue(Number.isNaN(normalUpperTailPrecise(NaN)));
+  });
+});
+
+suite('normal-precise — tails below the number range (mpmath, 60 digits)', () => {
+  for (const [lnP, z] of [[-800, 39.884694838256678], [-1000, 44.615747731969403], [-1e6, 1414.2077829910173]]) {
+    test(`ln Q(z) = ${lnP}`, () => {
+      assertAlmostEqual(normalUpperQuantileFromLn(lnP), z, { absolute: 1e-12, relative: 1e-12 });
+      assertAlmostEqual(lnNormalUpperTail(z), lnP, { absolute: 1e-12, relative: 1e-12 });
+    });
+  }
+  test('agrees with the probability where that exists, and ends at Infinity', () => {
+    for (const z of [-2, 0, 2.5, 5, 20]) assertAlmostEqual(lnNormalUpperTail(z), Math.log(normalUpperTailPrecise(z)), 1e-12);
+    assertEqual(normalUpperQuantileFromLn(-Infinity), Infinity);
   });
 });

@@ -23749,7 +23749,7 @@ export const API_REGISTRY = {
             }
           },
           "suggestion": {
-            "type": "'lognormal'|'weibull'|'exponential'|'gamma'|'boxcox'|'tryBoxcox'|'notPositive'|'none'|null",
+            "type": "'lognormal'|'weibull'|'exponential'|'gamma'|'boxcox'|'tryBoxcox'|'notPositive'|'limits'|'none'|null",
             "help": "Vorschlag bei nicht normalverteilten Daten"
           },
           "lambda": {

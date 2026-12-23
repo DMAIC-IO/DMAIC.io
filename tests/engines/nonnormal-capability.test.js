@@ -107,6 +107,29 @@ suite('non-normal capability — edges', () => {
       naturalLowerBound('weibull', null), naturalLowerBound('normal', 0),
     ], [true, true, false, false, false]);
   });
+  // Reference: mpmath with 60 digits, z solved from ln Q(z) = ln p.
+  for (const [what, distribution, params, limits, z] of [
+    ['exponential', 'exponential', { 'λ': 1 }, { lsl: null, usl: 1000 }, 44.615747731969403],
+    ['Weibull', 'weibull', { k: 1.5, 'λ': 5 }, { lsl: null, usl: 1000 }, 75.142379846193554],
+    ['Weibull, lower limit', 'weibull', { k: 200, 'λ': 5 }, { lsl: 0.1, usl: null }, 39.441354081472904],
+    ['lognormal', 'lognormal', { 'μ_log': 0, 'σ_log': 0.1 }, { lsl: null, usl: Math.exp(5) }, 50],
+    ['lognormal, both limits, the nearer one counts', 'lognormal', { 'μ_log': 0, 'σ_log': 0.1 }, { lsl: Math.exp(-6), usl: Math.exp(5) }, 50],
+    ['gamma beyond 1 − F', 'gamma', { 'α': 2.5, 'β': 1 }, { lsl: null, usl: 60 }, 10.08746184122896],
+    ['gamma', 'gamma', { 'α': 2.5, 'β': 1 }, { lsl: null, usl: 2000 }, 62.989212177720839],
+    ['gamma, lower limit', 'gamma', { 'α': 200, 'β': 1 }, { lsl: 1, usl: null }, 41.462819086676982],
+    ['gamma with a large shape', 'gamma', { 'α': 200000, 'β': 1 }, { lsl: null, usl: 240000 }, 84.092215271371204],
+    ['gamma with a large shape, lower limit', 'gamma', { 'α': 200000, 'β': 1 }, { lsl: 160000, usl: null }, 96.214731420591177],
+  ]) {
+    test(`Z.bench where the rejects fall below the number range: ${what}`, () => {
+      const r = quantileCapability({ target: null, ...limits, distribution, params }, VALUES);
+      near(r.zBenchOverall, z, 'z', 1e-6);
+      near(r.sigmaLevelShifted, z + 1.5, 'shifted', 1e-6);
+    });
+  }
+  test('gamma: the upper tail keeps its digits beyond 1 − F', () => {
+    const r = quantileCapability({ target: null, lsl: null, usl: 60, distribution: 'gamma', params: { 'α': 2.5, 'β': 1 } }, VALUES);
+    near(r.ppmAboveUsl * 1e18, 3.138579772755296, 'ppm', 1e-9);
+  });
   test('limits far outside leave every number finite or null', () => {
     const params = { lognormal: { 'μ_log': 1, 'σ_log': 0.5 }, weibull: { k: 1.5, 'λ': 5 }, exponential: { 'λ': 0.2 }, gamma: { 'α': 2, 'β': 0.4 } };
     const results = Object.entries(params).map(([distribution, p]) => (

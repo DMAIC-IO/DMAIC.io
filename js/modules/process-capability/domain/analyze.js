@@ -247,7 +247,7 @@ export function analyze(model, read) {
     if (flat) return none({ hint: flat });
     if (confidence.limited) hint ??= { key: 'confidenceHint', params: {} };
     const check = checkFit(values, boxcox ? 'boxcox' : 'normal', lambda);
-    const suggestion = !boxcox && check.status === 'violated' ? suggest(values) : null;
+    const suggestion = !boxcox && check.status === 'violated' ? suggest(values, params) : null;
     return { result, method, methods, hint, empty: false, check, suggestion, lambda };
   } catch (e) {
     if (!(e instanceof SigmaWithinError)) throw e;
@@ -269,7 +269,7 @@ export function formatHint(hint, t) {
 }
 
 /** Suggestion → text key; a distribution shares one text that names it. */
-const SUGGESTION_KEY = { boxcox: 'suggestBoxcox', tryBoxcox: 'suggestTryBoxcox', notPositive: 'suggestNotPositive', none: 'suggestNone' };
+const SUGGESTION_KEY = { boxcox: 'suggestBoxcox', tryBoxcox: 'suggestTryBoxcox', notPositive: 'suggestNotPositive', limits: 'suggestLimits', none: 'suggestNone' };
 
 /**
  * Text of a violated check with the suggestion, `null` if nothing is violated.

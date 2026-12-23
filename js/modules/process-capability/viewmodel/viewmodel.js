@@ -19,7 +19,7 @@ import { inputValues, specRefLines } from '../domain/analyze.js';
 import { DISTRIBUTIONS, MIN_CHECK, isDistribution } from '../domain/evaluate.js';
 import { densityCurve, probabilityValues } from '../domain/charts.js';
 import { subgroupAllowed } from '../domain/columns.js';
-import { fmt as fmtIn, fmtZ as fmtZIn, fmtFraction as fmtFractionIn, fmtDec as fmtDecIn } from '../domain/format.js';
+import { fmt as fmtIn, fmtZ as fmtZIn, fmtFraction as fmtFractionIn, fmtDec as fmtDecIn, fmtLambda as fmtLambdaIn } from '../domain/format.js';
 import { evaluationCells, ppmTable, statsTable } from '../domain/tables.js';
 import { fromExample } from '../io/example.js';
 
@@ -68,6 +68,13 @@ export default createModule({
     const fmtFraction = (p) => fmtFractionIn(p, ctx.i18n.getLanguage());
     /** @param {number} v @returns {string} n̄ und ν mit höchstens zwei Nachkommastellen */
     const fmtDec = (v) => fmtDecIn(v, ctx.i18n.getLanguage());
+    /** @param {number} v @returns {string} λ ohne Rundung in der Sprache der App */
+    const fmtLambda = (v) => fmtLambdaIn(v, ctx.i18n.getLanguage());
+    /**
+     * Z.bench gesamt; ∞, wenn der Ausschuss 0 ist und selbst sein Logarithmus den Zahlenbereich verlässt.
+     * @param {{ zBenchOverall: number|null, ppmTotal: number|null }} r @returns {number}
+     */
+    const zOverall = (r) => r.zBenchOverall ?? (r.ppmTotal === 0 ? Infinity : NaN);
     return {
       /** Lebenszyklus: eine andere Messspalte verwirft eine ID-Spalte, die nicht mehr passt. */
       init() {
@@ -174,7 +181,7 @@ export default createModule({
       /** Das geschätzte λ neben dem leeren Feld. */
       get lambdaHint() {
         const lambda = this.analysis?.lambda;
-        return lambda == null || this.model.params.boxcoxLambda !== null ? '' : this.t('lambdaEstimated', { value: fmtDec(lambda) });
+        return lambda == null || this.model.params.boxcoxLambda !== null ? '' : this.t('lambdaEstimated', { value: fmtLambda(lambda) });
       },
       /** Gelten Schätzer, Untergruppen und Konfidenz? Nicht mit einer anderen Verteilung. */
       get showNormalTheory() { return !isDistribution(this.model.params.evaluation); },
@@ -295,8 +302,8 @@ export default createModule({
           return [
             { key: 'ppm', help: `${HELP}Result.ppmTotal`, label: `PPM (${this.t('defective')})`, value: fmt(r.ppmTotal ?? NaN),
               sub: `${this.t('perMillion')} · ${this.t('ppmObservedShort')} ${fmt(r.ppmObservedTotal ?? NaN, 0)}`, subHelp: '' },
-            { key: 'zbench', help: `${HELP}Result.zBenchOverall`, label: this.t('zBenchOverall'), value: fmtZ(r.zBenchOverall ?? NaN),
-              sub: `${this.t('sixSigmaConvention')} ${fmtZ(r.sigmaLevelShifted ?? NaN, 2)}`, subHelp: '' },
+            { key: 'zbench', help: `${HELP}Result.zBenchOverall`, label: this.t('zBenchOverall'), value: fmtZ(zOverall(r)),
+              sub: `${this.t('sixSigmaConvention')} ${fmtZ(zOverall(r) + 1.5, 2)}`, subHelp: '' },
           ];
         }
         if (r.Pp != null) {
@@ -391,7 +398,7 @@ export default createModule({
         const unit = this.model.params.unit || '';
         return evaluationCells(r, this.t).map(([key, label, x]) => ({
           label, help: `${HELP}${CELL_HELP[key] ?? 'Result.fitParams'}`,
-          value: `${fmt(/** @type {number} */ (x))}${key.startsWith('quantile') ? ` ${unit}` : ''}`,
+          value: key === 'boxcoxLambda' ? fmtLambda(/** @type {number} */ (x)) : `${fmt(/** @type {number} */ (x))}${key.startsWith('quantile') ? ` ${unit}` : ''}`,
         }));
       },
 
@@ -436,7 +443,7 @@ export default createModule({
       get boxcoxLine() {
         const lambda = this.result?.transformed?.lambda;
         if (lambda === undefined) return '';
-        return lambda === 0 ? 'y = ln x (λ = 0)' : `y = (x^λ − 1) / λ, λ = ${fmtDec(lambda)}`;
+        return lambda === 0 ? 'y = ln x (λ = 0)' : `y = (x^λ − 1) / λ, λ = ${fmtLambda(lambda)}`;
       },
       /** Die Rechnung aus den Quantilen, eine Zeile je Kennzahl. @returns {{ name: string, text: string, value: string }[]} */
       get quantileLines() {
@@ -462,7 +469,7 @@ export default createModule({
         const r = this.result;
         if (!r) return '';
         const parts = [r.hasLsl && !r.lslNatural ? 'p(< LSL)' : null, r.hasUsl ? 'p(> USL)' : null].filter(Boolean).join(' + ');
-        return `Z.bench = −Φ⁻¹(${parts}) = −Φ⁻¹(${fmtFraction((r.ppmWithinTotal ?? r.ppmTotal ?? NaN) / 1e6)}) = ${fmtZ(r.zBenchWithin ?? r.zBenchOverall ?? NaN)}`;
+        return `Z.bench = −Φ⁻¹(${parts}) = −Φ⁻¹(${fmtFraction((r.ppmWithinTotal ?? r.ppmTotal ?? NaN) / 1e6)}) = ${fmtZ(r.zBenchWithin ?? zOverall(r))}`;
       },
 
       /** Konfiguration des Histogramms; `null` ohne Ergebnis. */
@@ -486,7 +493,7 @@ export default createModule({
       probabilityConfig() {
         const r = this.result;
         if (!r) return null;
-        const xLabel = r.transformed ? this.t('probXBoxcox', { value: fmtDec(r.transformed.lambda) })
+        const xLabel = r.transformed ? this.t('probXBoxcox', { value: fmtLambda(r.transformed.lambda) })
           : r.quantiles ? this.t('probXDistribution', { name: this.evaluationName }) : this.t('histogramXLabel');
         return Object.freeze({
           xLabel, yLabel: this.t('probYLabel'), showLegend: false,
