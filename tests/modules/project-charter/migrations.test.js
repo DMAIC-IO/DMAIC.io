@@ -7,6 +7,7 @@ import { suite, test, assert, assertEqual, assertDeepEqual } from '../../test-ut
 import { from0 } from '../../../js/modules/project-charter/domain/migrations.js';
 import { plainLength } from '../../../js/core/rich-text.js';
 import { State } from '../../../js/modules/project-charter/domain/model.js';
+import { loadModel } from '../../../js/core/initial-model.js';
 import { resolveDateOffset } from '../../../js/core/date-offset.js';
 
 const EXAMPLES = new URL('../../../js/modules/project-charter/resources/examples/projects/', import.meta.url);
@@ -243,5 +244,30 @@ suite("project-charter Migration '1.0→1.1'", () => {
     assertDeepEqual(j.goals, [{ ...old.goals[0], baseline: '', currentValue: '', confidenceInterval: '' }]);
     assertDeepEqual(j.orgChart, old.orgChart);
     assertDeepEqual(j.orgStyle, old.orgStyle);
+  });
+
+  test('an incomplete 1.0 state keeps its text and its readable goals', () => {
+    const load = (goals) => {
+      const json = { ...stored(), ...(goals === undefined ? {} : { goals }) };
+      if (goals === undefined) delete json.goals;
+      const warn = console.warn;
+      console.warn = () => {};
+      try { return loadModel(State, json); } finally { console.warn = warn; }
+    };
+    for (const goals of [undefined, null, 'none', {}]) {
+      const model = load(goals);
+      assertEqual(model.problemStatement, 'Zu **langsam**', JSON.stringify(goals));
+      assertEqual(model.orgChart.length, 1, JSON.stringify(goals));
+      assertDeepEqual(model.goals, [], JSON.stringify(goals));
+    }
+    const mixed = load([null, 'x', ...stored().goals]);
+    assertDeepEqual(mixed.goals.map((g) => g.description), ['Schneller']);
+  });
+
+  test('a 1.0 state with only the problem statement loads without repair', () => {
+    const reports = [];
+    const model = State.fromJSON({ _schema: { version: '1.0' }, problemStatement: 'Text' }, { onRepair: (n) => reports.push(n) });
+    assertEqual(model.problemStatement, 'Text');
+    assertDeepEqual(reports, []);
   });
 });
