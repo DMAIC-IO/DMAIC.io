@@ -629,7 +629,9 @@ suite('regression: Viewmodel im Browser', () => {
     // Wird Y lesbar, geht die Vorgabe auf.
     setFields(vm.model, { yRef: ref('y'), activeImportSource: { experimentId: 'p1', sourceColumn: 'y', transform: 'identity' } });
     await until(() => vm.model.pendingDesignTerms.length === 0);
-    assertEqual(vm.model.polyDegree, 1);
+    // Main effects only: degree 2 with everything else left out, so an interaction can be added.
+    assertEqual(vm.model.polyDegree, 2);
+    assertEqual(vm.model.excludedTerms.length, 3);
   });
 
   test('offene Vorgabe entfällt, wenn X, Y oder Grad sich ändern, bevor sie aufgeht', async () => {
