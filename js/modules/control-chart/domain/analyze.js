@@ -16,9 +16,10 @@ import {
   DEFAULT_ENABLED_RULES,
 } from '../../../engines/control-chart-engine.js';
 import { finiteOrNull, zipPoints } from '../../../core/api/api-results.js';
+import { parseStages, activeStages } from '../../../engines/stage-boundaries.js';
 import { annotationsOf, sameColumn } from './annotations.js';
 
-export { sameColumn };
+export { sameColumn, parseStages, activeStages };
 
 /** Unter zwei Werten rechnet das Modul nicht. */
 export const MIN_VALUES = 2;
@@ -162,36 +163,6 @@ export const MIN_VALUES = 2;
  * @typedef {(chartTypeId: string, values: number[], n: number, baselineEnd: number,
  *   stages: number[]|undefined, excluded: number[]) => any} Engine
  */
-
-/**
- * Die Stufen aus dem Stufentext: Zahlen getrennt durch Komma, Semikolon oder
- * Leerraum, ganzzahlig gelesen, nur positive, entdoppelt und sortiert; `[]`
- * für leeren oder unlesbaren Text.
- * @param {unknown} text
- * @returns {number[]}
- */
-export function parseStages(text) {
-  if (!text || typeof text !== 'string') return [];
-  /** @type {number[]} */
-  const out = [];
-  for (const part of text.split(/[,;\s]+/)) {
-    if (!part) continue;
-    const v = parseInt(part, 10);
-    if (Number.isFinite(v) && v > 0) out.push(v);
-  }
-  return [...new Set(out)].sort((a, b) => a - b);
-}
-
-/**
- * Die wirksamen Stufen: nur Grenzen innerhalb der Werte (`0 < b < N`).
- * Rechnung und Einfrieren fragen beide hier, ob Stufen gelten.
- * @param {unknown} stagesText
- * @param {number} N Zahl der Werte
- * @returns {number[]}
- */
-export function activeStages(stagesText, N) {
-  return parseStages(stagesText).filter((b) => b > 0 && b < N);
-}
 
 /**
  * Stufengrenzen, die in eine Untergruppe fallen (kein Vielfaches von n); die

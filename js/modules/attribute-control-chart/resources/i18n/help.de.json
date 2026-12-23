@@ -48,6 +48,14 @@
             "Sonderursachen identifizieren, ausschließen, Grenzen ggf. neu berechnen.",
             "Phase II: Laufender Betrieb mit fixen Grenzen — neue Punkte werden geprüft, nicht in die Berechnung gemischt."
           ]
+        },
+        {
+          "type": "paragraph",
+          "content": "Nach einer belegten Prozessänderung teilen Stage-Grenzen die Karte: Jede Stage bekommt eigene Mittellinie und Grenzen und wird nur an ihnen gemessen. Die Kennzahlen beschreiben die letzte Stage."
+        },
+        {
+          "type": "paragraph",
+          "content": "Feste Grenzen für Phase II: Einen bekannten Wert für p̄, c̄ oder ū eintragen (wie die historischen Werte in Minitab) oder den aktuellen mit „Grenzen einfrieren“ übernehmen. Die Karte rechnet die Grenzen dann aus diesem Wert, neue Daten verschieben sie nicht. Bei p und u folgen sie weiter der Stichprobengröße. Mit Stages gilt der Wert nur in der letzten; die übrigen rechnen aus ihren Daten. Beim Wechsel der Spalte bleibt er stehen: dann prüfen, ob er noch passt."
         }
       ]
     },

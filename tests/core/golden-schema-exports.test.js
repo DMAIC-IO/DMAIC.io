@@ -130,7 +130,6 @@ const expectedInNewest = () => [...CONVERTED]
 const VERSION_ONLY_BUMPS = {
   worksheet: ['1.0'],
   'control-chart': ['1.3'],
-  'attribute-control-chart': ['1.1'],
 };
 
 /**
@@ -168,6 +167,10 @@ const CONTENT_BUMPS = {
   'multivariate-control-chart': {
     from: ['1.0'],
     expected: (/** @type {any} */ saved) => ({ ...saved, covarianceMethod: 'sample' }),
+  },
+  'attribute-control-chart': {
+    from: ['1.0', '1.1', '1.2'],
+    expected: (/** @type {any} */ saved) => ({ annotations: {}, annotationPair: null, pairAnnotations: [], ...saved, stagesText: '', historicalP: null, historicalC: null, historicalU: null }),
   },
 };
 

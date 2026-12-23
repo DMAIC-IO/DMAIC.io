@@ -11,10 +11,10 @@
 import { defineModel, command, number, boolean, oneOf, list, columnRef, text, map, object, date } from '../../../core/model.js';
 import { getAttributeChartType } from '../../../engines/attribute-control-chart-engine.js';
 import { requireKnownId } from '../../../core/validate.js';
-import { analyzeState, resultOf, pointsOf, uniqueViolations, pointCount } from './analyze.js';
+import { analyzeState, resultOf, pointsOf, uniqueViolations, pointCount, HISTORICAL_FIELD } from './analyze.js';
 import { annotationsOf, storedAnnotationsOf, rowOfPoint, withAnnotation } from './annotations.js';
 import { mergeAnnotation, signalLogOf, isPositionKey, storedKeyAt, requireRowKey } from '../../../core/point-annotations.js';
-import { from0, from10, from11 } from './migrations.js';
+import { from0, from10, from11, from12 } from './migrations.js';
 import { readColumn, columnRowIds } from '../../../core/source-columns.js';
 import controlChart from '../../../widgets/control-chart/schema.js';
 
@@ -49,14 +49,19 @@ function rowKeyOf(m, index, row, src) {
 }
 
 export const State = defineModel({
-  version: '1.2',
-  migrations: { '0→1.0': from0, '1.0→1.1': from10, '1.1→1.2': from11 },
+  version: '1.3',
+  migrations: { '0→1.0': from0, '1.0→1.1': from10, '1.1→1.2': from11, '1.2→1.3': from12 },
   fields: {
     chartTypeId: oneOf(['p', 'np', 'c', 'u']),
     defectsRef: columnRef({ types: ['numeric'], minCount: 2 }),
     sizeRef: columnRef({ types: ['numeric'], minCount: 2 }),
     constantN: number({ integer: true, min: 1, default: 50 }),
     baselineCount: number({ integer: true, min: 1, nullable: true }),
+    stagesText: text(),
+    // One historical value per plotted quantity (p and np share the fraction).
+    historicalP: number({ min: 0, max: 1, nullable: true }),
+    historicalC: number({ min: 0, nullable: true }),
+    historicalU: number({ min: 0, nullable: true }),
     enabledRules: list(oneOf([1, 2, 3, 5, 6]), { unique: true, sorted: true, default: [1] }),
     annotations: map(text(), object({ comment: text(), excluded: boolean(), date: text(), user: text() }), { apiWrite: false }),
     annotationPair: object({ defectsRef: columnRef({ nullable: true }), sizeRef: columnRef({ nullable: true }) }, { nullable: true, apiWrite: false }),
@@ -127,7 +132,7 @@ export const State = defineModel({
      */
     activeParams() {
       const np = Boolean(getAttributeChartType(this.chartTypeId)?.requiresConstantN);
-      return ['chartTypeId', ...(np ? ['constantN'] : []), 'baselineCount', 'enabledRules'];
+      return ['chartTypeId', ...(np ? ['constantN'] : []), 'baselineCount', 'stagesText', HISTORICAL_FIELD[this.chartTypeId], 'enabledRules'];
     },
   },
   derivedBulk: ['points'],

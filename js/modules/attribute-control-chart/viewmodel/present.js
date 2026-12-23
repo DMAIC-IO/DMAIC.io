@@ -21,15 +21,16 @@ export function meanOf(v) {
 }
 
 /**
- * Kennzahlenleiste: Mittellinie, gemittelte Grenzen, verletzende Punkte, verwertete Punkte.
+ * Kennzahlenleiste (mit Stufen: der letzten Stufe): Mittellinie, gemittelte Grenzen, verletzende Punkte, verwertete Punkte.
  * @param {any} analysis Ergebnis von analyzeState, oder null
  * @param {string} lang Sprache der Zahlen
  * @returns {{ cl: string, uclMean: string, lclMean: string, limitsLabel: string, variableLimits: boolean,
- *   violationCount: number, valid: number }|null}
+ *   violationCount: number, valid: number, stage: number, fixed: boolean }|null} `stage`: Nummer der
+ *   beschriebenen Stufe, 0 ohne Stufen; `fixed`: Mittellinie aus dem historischen Wert
  */
 export function kpisOf(analysis, lang) {
   if (!analysis?.result) return null;
-  const r = analysis.result;
+  const r = analysis.last;
   return {
     cl: Number.isFinite(r.cl) ? formatNumber(r.cl, lang, { decimals: 4 }) : '–',
     uclMean: formatNumber(meanOf(r.ucl), lang, { decimals: 3 }),
@@ -38,6 +39,8 @@ export function kpisOf(analysis, lang) {
     variableLimits: Boolean(r.variableLimits),
     violationCount: signalIndices(analysis.violations).length,
     valid: analysis.valid,
+    stage: analysis.stages.length ? analysis.stages.length + 1 : 0,
+    fixed: analysis.fixed,
   };
 }
 
@@ -104,6 +107,7 @@ export function violationRowsOf(analysis, gt, annotations = {}, lang = 'de') {
 export function controlChartOf(analysis, model, t) {
   if (!analysis?.result) return null;
   const r = analysis.result;
+  const staged = analysis.stages.length > 0;
   return {
     title: '',
     xLabel: t('xLabelSample'),
@@ -113,7 +117,9 @@ export function controlChartOf(analysis, model, t) {
     values: r.values, cl: asList(r.cl), ucl: asList(r.ucl), lcl: asList(r.lcl),
     ...(r.sigma == null ? {} : { sigma: asList(r.sigma) }),
     violationIndices: [...new Set(signalIndices(analysis.violations))],
-    baselineEnd: baselineEndOf(model.baselineCount, r.values.length),
+    // The baseline counts neither with stages nor with a historical value.
+    baselineEnd: staged || analysis.fixed ? null : baselineEndOf(model.baselineCount, r.values.length),
+    ...(staged ? { stageBoundaries: [...analysis.stages] } : {}),
     usl: null, lsl: null,
     showZones: !r.variableLimits,
   };

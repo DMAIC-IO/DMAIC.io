@@ -141,10 +141,10 @@ suite('attribute-control-chart: Viewmodel im Browser', () => {
     const out = vm().read();
     assertEqual(out.chartTypeId, 'c');
     assertDeepEqual(out.activeColumnSlots, ['defectsRef']);
-    assertDeepEqual(out.activeParams, ['chartTypeId', 'baselineCount', 'enabledRules']);
+    assertDeepEqual(out.activeParams, ['chartTypeId', 'baselineCount', 'stagesText', 'historicalC', 'enabledRules']);
     assertEqual('pickableColumns' in out, false);
     assertEqual(out.result.valid, 10);
-    assertDeepEqual(out.points, { $bulk: true, kind: 'table', rowCount: 10, columns: ['value', 'n', 'ucl', 'lcl', 'signal', 'row'] });
+    assertDeepEqual(out.points, { $bulk: true, kind: 'table', rowCount: 10, columns: ['value', 'n', 'cl', 'ucl', 'lcl', 'signal', 'row'] });
     assertTrue(!('exampleWorksheetId' in out));
   });
 
@@ -176,9 +176,34 @@ suite('attribute-control-chart: Viewmodel im Browser', () => {
 
   test('np: constantN aktiv, size nicht', async () => {
     const { vm } = await mount({ chartTypeId: 'np', defectsRef: D, constantN: 100 }, { ws1: sheetWith([3, 4, 2, 5]) });
-    assertDeepEqual(vm().activeParams, ['chartTypeId', 'constantN', 'baselineCount', 'enabledRules']);
+    assertDeepEqual(vm().activeParams, ['chartTypeId', 'constantN', 'baselineCount', 'stagesText', 'historicalP', 'enabledRules']);
     assertEqual(vm().requiresConstantN, true);
     assertEqual(vm().requiresSampleSize, false);
+  });
+
+  test('freezeLimits stores the current center line; new data no longer move it; thawing clears it', async () => {
+    const { vm, states, bus } = await mount(cState, { ws1: sheetWith([3, 5, 4, 4]) });
+    vm().freezeLimits({ enabled: true });
+    assertEqual(vm().model.historicalC, 4);
+    states.ws1 = sheetWith([3, 5, 4, 4, 20, 22]);
+    bus.emit('worksheet:dataChanged', { instanceId: 'ws1' });
+    await flush();
+    assertEqual(vm().result.cl, 4);
+    assertEqual(vm().result.fixed, true);
+    assertDeepEqual(vm().result.signals, [4, 5]);
+    vm().freezeLimits({ enabled: true });
+    assertEqual(vm().model.historicalC, 4);
+    vm().freezeLimits({ enabled: false });
+    assertEqual(vm().model.historicalC, null);
+    assertEqual(vm().result.fixed, false);
+  });
+
+  test('freezeLimits without a result is refused', async () => {
+    const { vm } = await mount({ chartTypeId: 'c' }, { ws1: sheetWith([3, 5]) });
+    let err = null;
+    try { vm().freezeLimits({ enabled: true }); } catch (e) { err = e; }
+    assertEqual(err?.hintKey, 'freezeNeedsData');
+    assertEqual(vm().model.historicalC, null);
   });
 
   test('ruleChanged geht über toggleRule', async () => {

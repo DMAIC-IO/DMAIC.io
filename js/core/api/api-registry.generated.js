@@ -6863,6 +6863,27 @@ export const API_REGISTRY = {
             "help": ""
           }
         }
+      },
+      "freezeLimits": {
+        "target": "viewmodel",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "freezeLimits",
+        "keysHelp": "actions.freezeLimits.params",
+        "keys": {
+          "enabled": {
+            "type": "unknown",
+            "help": ""
+          }
+        }
       }
     },
     "fields": {
@@ -6897,6 +6918,26 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "baselineCount": {
+        "type": "number|null",
+        "help": "",
+        "bulk": false
+      },
+      "stagesText": {
+        "type": "string",
+        "help": "",
+        "bulk": false
+      },
+      "historicalP": {
+        "type": "number|null",
+        "help": "",
+        "bulk": false
+      },
+      "historicalC": {
+        "type": "number|null",
+        "help": "",
+        "bulk": false
+      },
+      "historicalU": {
         "type": "number|null",
         "help": "",
         "bulk": false
@@ -6944,7 +6985,19 @@ export const API_REGISTRY = {
         "keys": {
           "result": {
             "type": "any",
-            "help": "result of the engine"
+            "help": "result of the engine over all points"
+          },
+          "last": {
+            "type": "any",
+            "help": "result of the last stage; the same as result without stages"
+          },
+          "stages": {
+            "type": "number[]",
+            "help": "stage boundaries in use"
+          },
+          "fixed": {
+            "type": "boolean",
+            "help": "a historical value is in use"
           },
           "ct": {
             "type": "any",
@@ -6997,6 +7050,14 @@ export const API_REGISTRY = {
           "valid": {
             "type": "number",
             "help": "usable points"
+          },
+          "stages": {
+            "type": "number[]",
+            "help": "stage boundaries in use"
+          },
+          "fixed": {
+            "type": "boolean",
+            "help": "center line from the historical value"
           },
           "cl": {
             "type": "number|null",
@@ -7055,6 +7116,10 @@ export const API_REGISTRY = {
             "type": "number|null",
             "help": "sample size"
           },
+          "cl": {
+            "type": "number|null",
+            "help": "center line at this point"
+          },
           "ucl": {
             "type": "number|null",
             "help": "upper limit at this point"
@@ -7102,6 +7167,10 @@ export const API_REGISTRY = {
       "sizeRef",
       "constantN",
       "baselineCount",
+      "stagesText",
+      "historicalP",
+      "historicalC",
+      "historicalU",
       "enabledRules",
       "controlChartEdits"
     ],

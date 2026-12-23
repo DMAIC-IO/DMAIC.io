@@ -8,9 +8,9 @@
  * The state model is covered by attribute-control-chart-model.test.js.
  */
 
-import { suite, test, assertEqual, assertAlmostEqual } from '../test-utils.js';
+import { suite, test, assertEqual, assertDeepEqual, assertTrue, assertAlmostEqual } from '../test-utils.js';
 import {
-  computeP, computeNP, computeC, computeU,
+  computeP, computeNP, computeC, computeU, computeStaged, evaluateStagedRules, getAttributeChartType,
   evaluateAttributeRules, ATTR_DEFAULT_ENABLED_RULES,
 } from '../../js/engines/attribute-control-chart-engine.js';
 
@@ -162,3 +162,92 @@ function assertArrayClose(a, b, tol = 1e-9) {
   assertEqual(a.length, b.length);
   for (let i = 0; i < a.length; i++) assertAlmostEqual(a[i], b[i], tol);
 }
+
+suite('Attribute CC — given center line (standard given)', () => {
+  test('p: limits from the given fraction, not from the data', () => {
+    // 603/23480 with the historical p = 0.0257 (Melzer 2019, ch. 17.1)
+    const r = computeP([603, 580], [23480, 23480], undefined, 0.0257);
+    assertEqual(r.cl, 0.0257);
+    assertAlmostEqual(r.ucl, 0.0287980264504, 1e-12);
+    assertAlmostEqual(r.lcl, 0.0226019735496, 1e-12);
+    assertAlmostEqual(r.values[0], 603 / 23480, 1e-15);
+  });
+
+  test('np: the given value is the fraction, the center line n·p', () => {
+    const r = computeNP([5, 7, 6], 50, undefined, 0.1);
+    assertEqual(r.cl, 5);
+    assertAlmostEqual(r.ucl, 11.363961030678928, 1e-12);
+    assertEqual(r.lcl, 0);
+  });
+
+  test('c and u', () => {
+    const c = computeC([3, 5, 4, 4], undefined, 2);
+    assertEqual(c.cl, 2);
+    assertAlmostEqual(c.ucl, 6.242640687119286, 1e-12);
+    const u = computeU([4, 6], [2, 4], undefined, 1.5);
+    assertEqual(u.cl, 1.5);
+    assertAlmostEqual(u.ucl[0], 4.098076211353316, 1e-12);
+    assertAlmostEqual(u.ucl[1], 3.337117307087383, 1e-12);
+  });
+
+  test('a given value beats the baseline; 0 is a value, null is none', () => {
+    assertEqual(computeC([3, 5, 4, 4], 2, 2).cl, 2);
+    assertEqual(computeC([3, 5], undefined, 0).cl, 0);
+    assertEqual(computeC([3, 5], undefined, null).cl, 4);
+  });
+});
+
+suite('Attribute CC — stages', () => {
+  const c = getAttributeChartType('c');
+  const p = getAttributeChartType('p');
+
+  test('without stages the result is the plain one', () => {
+    const s = computeStaged(c, { defects: [3, 5, 4, 4] }, []);
+    assertDeepEqual(s.result, computeC([3, 5, 4, 4]));
+    assertDeepEqual(s.last, s.result);
+    assertDeepEqual(s.segments, [{ start: 0, end: 4 }]);
+  });
+
+  test('c: each stage has its own center line and limits', () => {
+    const s = computeStaged(c, { defects: [8, 12, 10, 10, 3, 5, 4, 4] }, [4]);
+    assertDeepEqual(s.result.cl, [10, 10, 10, 10, 4, 4, 4, 4]);
+    assertAlmostEqual(s.result.ucl[0], 19.486832980505138, 1e-12);
+    assertAlmostEqual(s.result.lcl[3], 0.5131670194948619, 1e-12);
+    assertEqual(s.result.ucl[4], 10);
+    assertEqual(s.result.lcl[7], 0);
+    assertEqual(s.last.cl, 4);
+    assertDeepEqual(s.segments, [{ start: 0, end: 4 }, { start: 4, end: 8 }]);
+  });
+
+  test('p: sizes are split with the points', () => {
+    const s = computeStaged(p, { defects: [10, 12, 8, 4, 3, 5], n: [100, 100, 100, 100, 150, 200] }, [3]);
+    assertAlmostEqual(s.result.cl[0], 0.1, 1e-15);
+    assertAlmostEqual(s.result.ucl[2], 0.19, 1e-12);
+    assertAlmostEqual(s.result.cl[3], 12 / 450, 1e-15);
+    assertAlmostEqual(s.result.ucl[4], 0.06612972956519665, 1e-12);
+    assertEqual(s.last.variableLimits, true);
+  });
+
+  test('the given value applies to the last stage only, the baseline to none', () => {
+    const s = computeStaged(c, { defects: [8, 12, 10, 10, 3, 5, 4, 4], baselineEnd: 1, given: 2 }, [4]);
+    assertDeepEqual(s.result.cl, [10, 10, 10, 10, 2, 2, 2, 2]);
+  });
+
+  test('rules run per stage: no pattern crosses a boundary', () => {
+    // Stage 1 falls, stage 2 falls on: 7 falling points only across the boundary.
+    const falling = computeStaged(c, { defects: [20, 19, 18, 17, 16, 15, 14, 13] }, [4]);
+    assertDeepEqual(evaluateStagedRules(falling.parts, [3]), []);
+    const whole = computeStaged(c, { defects: [20, 19, 18, 17, 16, 15, 14, 13] }, []);
+    assertTrue(evaluateStagedRules(whole.parts, [3]).length > 0);
+  });
+
+  test('a point is judged by its own stage; the index counts over all points', () => {
+    const s = computeStaged(c, { defects: [20, 22, 18, 20, 2, 2, 2, 2, 2, 2, 2, 2, 2, 14] }, [4]);
+    assertDeepEqual(evaluateStagedRules(s.parts, [1]), [{ index: 13, ruleId: 1 }]);
+  });
+
+  test('zone rules run in a stage with constant sigma', () => {
+    const s = computeStaged(c, { defects: [4, 4, 4, 4, 4, 4, 4, 4, 9, 9] , given: 4 }, [2]);
+    assertDeepEqual(evaluateStagedRules(s.parts, [5]), [{ index: 9, ruleId: 5 }]);
+  });
+});

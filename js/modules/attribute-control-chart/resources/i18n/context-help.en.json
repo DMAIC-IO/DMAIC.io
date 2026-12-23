@@ -14,7 +14,19 @@
       "help": "The constant sample size n of the np chart, a whole number of at least 1; it enters the center line n · p̄ and σ = √(n · p̄ · (1 − p̄)). It exists only for the np chart; the screen and instance.set accept whole numbers from 1."
     },
     "baselineCount": {
-      "help": "How many of the first usable points form the baseline (Phase I), a whole number of at least 1; center line and limits are computed from it, the rules then check all points. Empty means all points; if the number exceeds the point count, all points count as well. The screen and instance.set accept whole numbers from 1."
+      "help": "How many of the first usable points form the baseline (Phase I), a whole number of at least 1; center line and limits are computed from it, the rules then check all points. Empty means all points; if the number exceeds the point count, all points count as well. The screen and instance.set accept whole numbers from 1. With stages or a historical value it does not apply."
+    },
+    "stagesText": {
+      "help": "Stage boundaries: the number of the last point of each stage, separated by comma, semicolon or space, e.g. 12, 25. Plotted points are counted from 1. Only whole numbers greater than 0 and less than the point count apply; if none is left, the chart computes without stages. Each stage gets its own center line and limits from its points and is judged by them alone, no pattern runs across a boundary. The key figures describe the last stage. With stages the baseline count does not apply."
+    },
+    "historicalP": {
+      "help": "The historical fraction of defective units for the p and the np chart, a number from 0 to 1, e.g. 0.0257. Center line and limits then come from this value instead of the data (for np the center line is n · p), and new data do not move them. With stages it applies to the last stage only. The baseline count does not apply then. It also stays when the column changes. Empty means: from the data."
+    },
+    "historicalC": {
+      "help": "The historical mean number of defects per unit for the c chart, a number of at least 0. Center line and limits then come from this value instead of the data, and new data do not move them. With stages it applies to the last stage only. The baseline count does not apply then. It also stays when the column changes. Empty means: from the data."
+    },
+    "historicalU": {
+      "help": "The historical rate of defects per unit for the u chart, a number of at least 0. Center line and limits then come from this value instead of the data, and new data do not move them. With stages it applies to the last stage only. The baseline count does not apply then. It also stays when the column changes. Empty means: from the data."
     },
     "enabledRules": {
       "help": "The checked rules, a list from 1 (one point beyond UCL or LCL), 2 (9 points in a row on the same side of the center line), 3 (6 rises or 6 falls in a row, i.e. 7 points), 5 (2 of 3 points beyond 2σ, same side) and 6 (4 of 5 points beyond 1σ, same side). Only the point that completes the pattern is a violation, and every further one that continues it, not the points before. Only rule 1 is preselected. Rules 4, 7 and 8 do not exist for attribute charts: counted data often has equal neighbours, so rule 4 (alternating up and down) would be unreliable; 7 and 8 are not provided. Rules 5 and 6 are checked only when σ stays the same, so not for p and u with varying sample sizes (the limits differ per point there), and not when σ = 0; they are then silently skipped even if checked."
@@ -23,7 +35,7 @@
       "help": "The column fields that apply to the current chart type: defectsRef always, sizeRef only for p and u."
     },
     "activeParams": {
-      "help": "The settings that apply to the current chart type: chartTypeId, baselineCount, enabledRules, plus constantN for np only."
+      "help": "The settings that apply to the current chart type: chartTypeId, baselineCount, stagesText, enabledRules, plus constantN for np only and the historical value of the chart type (historicalP for p and np, historicalC for c, historicalU for u)."
     },
     "pickableColumns": {
       "help": "Per column field (defectsRef, sizeRef) the columns it accepts, each { key, name }; the key is instanceId|sheetId|columnId."
@@ -32,7 +44,7 @@
       "help": "The computed result, each figure described individually under keys; null without the required columns or with fewer than 2 usable points."
     },
     "points": {
-      "help": "One row per plotted point: { value, n, ucl, lcl, signal, row }; n is null for the c chart. row is the row id of the worksheet row of the point in the defects column, empty while the worksheet has no row ids yet. read({ fields: ['points'] }) returns them in full."
+      "help": "One row per plotted point: { value, n, cl, ucl, lcl, signal, row }; n is null for the c chart. row is the row id of the worksheet row of the point in the defects column, empty while the worksheet has no row ids yet. read({ fields: ['points'] }) returns them in full."
     },
     "analysis": {
       "help": "The analysis of the chart type: center line and control limits per sample, the plotted values and the violated rules. It is null without the required columns or with fewer than 2 points."
@@ -57,6 +69,13 @@
         "ruleId": "The rule: 1, 2, 3, 5 or 6 (meaning under enabledRules). Any other value is an error.",
         "on": "true checks, false unchecks.",
         "command": "The command as one object with ruleId and on."
+      }
+    },
+    "freezeLimits": {
+      "help": "Freezes center line and limits or thaws them. Freezing writes the current center line, rounded to 10 significant digits, into the historical value field of the chart type (historicalP, historicalC or historicalU; for np the fraction p), with stages that of the last stage. New points are then judged against these limits. A value already set is kept. Without a result freezing is rejected.",
+      "params": {
+        "enabled": "true freezes, false clears the field and computes from the data again.",
+        "command": "The command as one object with enabled."
       }
     },
     "setAnnotation": {
@@ -105,7 +124,9 @@
       "chartType": "The control chart type used: p, np, c or u.",
       "statistic": "The plotted quantity: proportion (p chart), count (np and c chart) or rate (defects per unit, u chart).",
       "valid": "The number of usable points. For np and c these are the numbers in the defects column (empty and non-numeric cells are dropped); for p and u the rows where the defect count and the sample size are numbers and the size is greater than 0. The Violations tile shows it as the total.",
-      "cl": "The center line, computed from the baseline: for p the fraction p̄ = sum of defects / sum of sizes, for np n · p̄, for c the mean c̄ of the counts, for u ū = sum of defects / sum of sizes. The CL (Center Line) tile shows it with four decimals.",
+      "stages": "The stage boundaries used, as numbers of the last point of each stage, ascending and without duplicates; boundaries outside the points are dropped. Empty without stages. Center line, limits and σ of the result describe the last stage.",
+      "fixed": "True when the center line comes from the historical value of the chart type instead of the data (with stages: that of the last one).",
+      "cl": "The center line, computed from the baseline: for p the fraction p̄ = sum of defects / sum of sizes, for np n · p̄, for c the mean c̄ of the counts, for u ū = sum of defects / sum of sizes. The CL (Center Line) tile shows it with four decimals. If a historical value is set, it takes the place of p̄, c̄ or ū.",
       "ucl": "The upper control limit UCL = center line + 3σ, with σ = √(p̄ · (1 − p̄) / n) for p, √(n · p̄ · (1 − p̄)) for np, √c̄ for c and √(ū / n) for u. It applies to all points alike and is a number only then. If the limits vary per point (p and u with unequal sample sizes) it is empty, as are LCL and σ; the limits per point are given with the individual points. The UCL / LCL tile then shows, under the label UCL̄ / LCL̄, the mean of the per-point limits, not this empty value.",
       "lcl": "The lower control limit LCL = center line − 3σ, floored at 0 because counted values are not negative; σ as for the upper limit. Empty when the limits vary per point.",
       "sigma": "The spread σ used for the limits and for rules 5 and 6 (formula per chart type under the upper limit). Empty when the limits vary per point.",
@@ -119,6 +140,9 @@
     },
     "Analysis": {
       "result": "The unrounded result of the chart type: the plotted values, center line, limits and σ; limits and σ are a list with one entry per point when they vary.",
+      "last": "The result of the last stage; without stages the same as result.",
+      "stages": "The stage boundaries used, empty without stages.",
+      "fixed": "True when the historical value applies.",
       "ct": "The description of the chart type used.",
       "violations": "The rule violations under the checked rules. A pair of point and rule can occur more than once; the result lists them without duplicates.",
       "n": "The sample sizes: for p and u one per point, for np the one for all points, empty for c.",
@@ -128,6 +152,7 @@
     "Point": {
       "value": "The plotted value of the point: fraction (p), count (np, c) or defects per unit (u).",
       "n": "The sample size of the point; empty for the c chart.",
+      "cl": "The center line at this point; with stages that of its stage.",
       "ucl": "The upper control limit at this point.",
       "lcl": "The lower control limit at this point.",
       "signal": "True when the point violates at least one of the checked rules.",

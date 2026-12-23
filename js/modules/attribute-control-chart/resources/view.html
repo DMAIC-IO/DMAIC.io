@@ -37,6 +37,31 @@
       <span class="field-hint" x-text="t('baselineHint')"></span>
     </div>
 
+    <div class="field-group">
+      <label data-help-key="modules.attribute-control-chart.fields.stagesText.help" x-text="t('stagesLabel')"></label>
+      <input type="text" class="field" data-ref="stages" :placeholder="t('stagesPlaceholder')" x-model.lazy="model.stagesText">
+      <span class="field-hint" x-text="t('stagesHint')"></span>
+    </div>
+
+    <div class="dmike-split__section-title" x-text="t('sectionHistorical')"></div>
+    <div class="field-group" x-show="isFraction">
+      <label data-help-key="modules.attribute-control-chart.fields.historicalP.help" x-text="t('historicalP')"></label>
+      <input class="field field--num" data-ref="historical-p" :placeholder="t('historicalNone')" x-field="model.historicalP">
+    </div>
+    <div class="field-group" x-show="isC">
+      <label data-help-key="modules.attribute-control-chart.fields.historicalC.help" x-text="t('historicalC')"></label>
+      <input class="field field--num" data-ref="historical-c" :placeholder="t('historicalNone')" x-field="model.historicalC">
+    </div>
+    <div class="field-group" x-show="isU">
+      <label data-help-key="modules.attribute-control-chart.fields.historicalU.help" x-text="t('historicalU')"></label>
+      <input class="field field--num" data-ref="historical-u" :placeholder="t('historicalNone')" x-field="model.historicalU">
+    </div>
+    <div class="field-group">
+      <button type="button" class="btn btn--secondary" data-ref="freeze-toggle"
+        x-command="freezeLimits" :data-arg-enabled="freezeTarget" x-text="freezeText"></button>
+      <span class="field-hint" x-text="t('freezeHint')"></span>
+    </div>
+
     <button type="button" class="plain-button plain-button--block dmike-split__section-title attr-cc__collapsible" data-ref="nelson-toggle"
       :class="nelsonToggleClass" :aria-expanded="!state.nelsonCollapsed" @click="toggleNelson()">
       <span data-help-key="modules.attribute-control-chart.fields.enabledRules.help" x-text="t('sectionNelson')"></span>
@@ -62,12 +87,12 @@
         <div class="dmike-kpi-strip">
           <div class="dmike-kpi">
             <div class="dmike-kpi-value" x-text="kpis.cl"></div>
-            <div class="dmike-kpi-label" data-help-key="modules.attribute-control-chart.types.Result.cl" x-text="t('statCL')"></div>
+            <div class="dmike-kpi-label" data-help-key="modules.attribute-control-chart.types.Result.cl"><span x-text="t('statCL')"></span><span data-ref="stage-hint" x-text="stageHint"></span></div>
             <div class="dmike-kpi-sub" x-text="centerFor"></div>
           </div>
           <div class="dmike-kpi">
             <div class="dmike-kpi-value" x-text="kpis.uclMean"></div>
-            <div class="dmike-kpi-label" data-help-key="modules.attribute-control-chart.types.Result.ucl" x-text="kpis.limitsLabel"></div>
+            <div class="dmike-kpi-label" data-help-key="modules.attribute-control-chart.types.Result.ucl"><span x-text="kpis.limitsLabel"></span><span x-text="stageHint"></span></div>
             <div class="dmike-kpi-sub" data-help-key="modules.attribute-control-chart.types.Result.lcl">
               <span x-text="kpis.lclMean"></span>
               <span class="attr-cc__var-warning" x-show="kpis.variableLimits" x-text="t('variableLimits')"></span>

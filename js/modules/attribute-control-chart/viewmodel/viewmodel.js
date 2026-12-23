@@ -6,7 +6,7 @@
  * Marke, Verletzungsliste und die Regelkarte (Widget `control-chart`).
  */
 import { createModule } from '../../../core/template-module.js';
-import { command, number, text, date, setFields } from '../../../core/model.js';
+import { command, number, text, boolean, date, setFields } from '../../../core/model.js';
 import { mergeAnnotation, userNameOf, requireRowKey } from '../../../core/point-annotations.js';
 import { todayISO } from '../../../core/local-date.js';
 import { requireIndex } from '../../../core/validate.js';
@@ -15,7 +15,7 @@ import { columnOptions, columnName } from '../../../core/source-columns.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { annotationsOf, storedAnnotationsOf, rowOfPoint, withAnnotation } from '../domain/annotations.js';
-import { pointCount } from '../domain/analyze.js';
+import { pointCount, historicalOf, HISTORICAL_FIELD } from '../domain/analyze.js';
 import { UiState } from './state.js';
 import { kpisOf, badgeOf, violationRowsOf, controlChartOf } from './present.js';
 
@@ -24,6 +24,12 @@ const filterOf = (spec) => ({ types: [...spec.types], minCount: spec.minCount })
 
 /** Name der gelesenen Spalte, `null` ohne Bezug oder Spalte. */
 const nameOf = (src, ref) => columnName(src, ref);
+
+/**
+ * A refused command: the message in the app language, with the text key.
+ * @param {(key: string) => string} t @param {string} param @param {string} hintKey @returns {Error}
+ */
+const refusal = (t, param, hintKey) => Object.assign(new Error(t(hintKey)), { param, hintKey });
 
 export default createModule({
   descriptor,
@@ -62,6 +68,20 @@ export default createModule({
         setFields(this.model, withAnnotation(this.model, index, keep, key));
       },
     }),
+    freezeLimits: command({
+      params: { enabled: boolean() },
+      run({ enabled }) {
+        const field = HISTORICAL_FIELD[this.model.chartTypeId];
+        if (!enabled) {
+          if (this.model[field] !== null) setFields(this.model, { [field]: null });
+          return;
+        }
+        const a = this.analysis;
+        if (!a?.result) throw refusal(this.t, 'enabled', 'freezeNeedsData');
+        if (a.fixed) return;
+        setFields(this.model, { [field]: historicalOf(a, this.model.chartTypeId) });
+      },
+    }),
   },
   /** @type {import('./state.types.js').AttributeControlChartViewFn} */
   view(ctx) {
@@ -82,7 +102,17 @@ export default createModule({
       get requiresSampleSize() { return Boolean(getAttributeChartType(this.model.chartTypeId)?.requiresSampleSize); },
       get requiresConstantN() { return Boolean(getAttributeChartType(this.model.chartTypeId)?.requiresConstantN); },
       get typeHint() { return this.t(`typeHint_${this.model.chartTypeId}`); },
-      get centerFor() { return this.t(`statCenterFor_${this.model.chartTypeId}`); },
+      get isC() { return this.model.chartTypeId === 'c'; },
+      get isU() { return this.model.chartTypeId === 'u'; },
+      get isFraction() { return HISTORICAL_FIELD[this.model.chartTypeId] === 'historicalP'; },
+      /** Is a historical value set for the chart type? */
+      get frozen() { return this.model[HISTORICAL_FIELD[this.model.chartTypeId]] !== null; },
+      /** Argument of the freeze button, as text: Alpine drops an attribute bound to `false`. */
+      get freezeTarget() { return this.frozen ? 'false' : 'true'; },
+      get freezeText() { return this.t(this.frozen ? 'unfreeze' : 'freeze'); },
+      get centerFor() { return this.t(this.kpis?.fixed ? 'statCenterFixed' : `statCenterFor_${this.model.chartTypeId}`); },
+      /** " (Stage n)" behind the labels of the center line and the limits, empty without stages. */
+      get stageHint() { return this.kpis?.stage ? ` (${this.t('stageN', { n: this.kpis.stage })})` : ''; },
       get kpis() { return kpisOf(this.analysis, ctx.i18n.getLanguage()); },
       get validText() { return this.t('statOf', { total: this.kpis?.valid ?? 0 }); },
       get violationKpiClass() { return this.kpis?.violationCount === 0 ? 'dmike-kpi--good' : 'dmike-kpi--bad'; },

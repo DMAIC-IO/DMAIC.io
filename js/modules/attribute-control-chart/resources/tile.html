@@ -14,6 +14,9 @@
         <span class="dashboard-spc__metric-sub" x-text="metric.sub"></span>
       </div>
     </div>
+    <template x-if="stageNote">
+      <div class="dashboard-spc__stage" data-help-key="modules.attribute-control-chart.types.Result.stages" x-text="stageNote"></div>
+    </template>
     <div class="dashboard-spc__stats dashboard-attr-spc__stats">
       <div class="dashboard-spc__stat">
         <span class="dashboard-spc__stat-label" data-help-key="modules.attribute-control-chart.types.Result.cl">CL</span>

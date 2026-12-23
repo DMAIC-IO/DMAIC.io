@@ -48,6 +48,14 @@
             "Identify and exclude special causes, recompute limits if needed.",
             "Phase II: ongoing monitoring with fixed limits — new points are checked, not mixed back into the computation."
           ]
+        },
+        {
+          "type": "paragraph",
+          "content": "After a documented process change, stage boundaries split the chart: each stage gets its own center line and limits and is judged by them alone. The key figures describe the last stage."
+        },
+        {
+          "type": "paragraph",
+          "content": "Fixed limits for Phase II: enter a known value for p̄, c̄ or ū (like the historical values in Minitab) or take the current one with \"Freeze limits\". The chart then computes the limits from this value, and new data do not move them. For p and u they still follow the sample size. With stages the value applies to the last one only; the others compute from their data. It stays when the column changes: check then whether it still fits."
         }
       ]
     },

@@ -8,6 +8,10 @@
  * @property {{ instanceId: string, sheetId?: string, columnId: string }|null} sizeRef
  * @property {number} constantN
  * @property {number|null} baselineCount
+ * @property {string} stagesText
+ * @property {number|null} historicalP
+ * @property {number|null} historicalC
+ * @property {number|null} historicalU
  * @property {Array<1|2|3|5|6>} enabledRules
  * @property {Record<string, { comment: string, excluded: boolean, date: string, user: string }>} annotations
  * @property {{ defectsRef: { instanceId: string, sheetId?: string, columnId: string }|null, sizeRef: { instanceId: string, sheetId?: string, columnId: string }|null }|null} annotationPair

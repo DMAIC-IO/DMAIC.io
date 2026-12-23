@@ -5,7 +5,8 @@
  * Lesefläche als Zahlen. Kein DOM, keine Texte.
  */
 
-import { getAttributeChartType, evaluateAttributeRules } from '../../../engines/attribute-control-chart-engine.js';
+import { getAttributeChartType, computeStaged, evaluateStagedRules } from '../../../engines/attribute-control-chart-engine.js';
+import { activeStages } from '../../../engines/stage-boundaries.js';
 import { finiteOrNull, zipPoints } from '../../../core/api/api-results.js';
 
 /**
@@ -18,7 +19,10 @@ import { finiteOrNull, zipPoints } from '../../../core/api/api-results.js';
 /**
  * The raw analysis.
  * @typedef {object} Analysis
- * @property {any} result  result of the engine
+ * @property {any} result  result of the engine over all points
+ * @property {any} last  result of the last stage; the same as result without stages
+ * @property {number[]} stages  stage boundaries in use
+ * @property {boolean} fixed  a historical value is in use
  * @property {any} ct  definition of the chart type
  * @property {Violation[]} violations  violated rules
  * @property {number[]|number|null} n  sample sizes
@@ -32,6 +36,8 @@ import { finiteOrNull, zipPoints } from '../../../core/api/api-results.js';
  * @property {string} chartType  chart type
  * @property {string} statistic  plotted quantity
  * @property {number} valid  usable points
+ * @property {number[]} stages  stage boundaries in use
+ * @property {boolean} fixed  center line from the historical value
  * @property {number|null} cl  center line
  * @property {number|null} ucl  upper limit, null when it varies per point
  * @property {number|null} lcl  lower limit, null when it varies per point
@@ -46,6 +52,7 @@ import { finiteOrNull, zipPoints } from '../../../core/api/api-results.js';
  * @typedef {object} Point
  * @property {number|null} value  plotted value
  * @property {number|null} n  sample size
+ * @property {number|null} cl  center line at this point
  * @property {number|null} ucl  upper limit at this point
  * @property {number|null} lcl  lower limit at this point
  * @property {boolean} signal  violates a rule
@@ -57,9 +64,12 @@ function numericColumn(readColumn, ref) {
   return readColumn(ref).map(v => (typeof v === 'number' && !isNaN(v)) ? v : null);
 }
 
+/** The model field with the historical value of each chart type; np shares the fraction with p. */
+export const HISTORICAL_FIELD = Object.freeze({ p: 'historicalP', np: 'historicalP', c: 'historicalC', u: 'historicalU' });
+
 /**
  * Run the attribute control chart analysis for a model state.
- * @param {{ chartTypeId: string, defectsRef: object|null, sizeRef: object|null, constantN: number, baselineCount: number|null, enabledRules: readonly number[] }} state
+ * @param {{ chartTypeId: string, defectsRef: object|null, sizeRef: object|null, constantN: number, baselineCount: number|null, enabledRules: readonly number[], stagesText?: string, historicalP?: number|null, historicalC?: number|null, historicalU?: number|null }} state
  * @param {(ref: object) => any[]} readColumn - raw worksheet column values
  * @param {(ref: object) => string[]|null} [readRowIds] - row ids of the sheet of a column, one per row
  * @returns {Analysis|null}
@@ -75,6 +85,7 @@ export function analyzeState(state, readColumn, readRowIds = () => null) {
   const defectsRaw = numericColumn(readColumn, state.defectsRef);
   const typeId = state.chartTypeId;
   const baselineEnd = state.baselineCount;
+  const given = state[HISTORICAL_FIELD[typeId]] ?? null;
   // The row behind each point: the points follow the defects column, also when
   // the sizes come from another sheet. Filtered below exactly like the points.
   const allIds = readRowIds(state.defectsRef);
@@ -82,7 +93,9 @@ export function analyzeState(state, readColumn, readRowIds = () => null) {
   /** @type {number[]} */
   let kept = defectsRaw.flatMap((v, i) => (v == null ? [] : [i]));
 
-  let result, n, valid;
+  /** @type {{ defects: number[], n?: number[]|number }} */
+  let inputs;
+  let n = null;
   if (typeId === 'p' || typeId === 'u') {
     if (!state.sizeRef) return null;
     const sizesRaw = numericColumn(readColumn, state.sizeRef);
@@ -98,27 +111,24 @@ export function analyzeState(state, readColumn, readRowIds = () => null) {
     if (pairs.length < 2) return null;
     const defects = pairs.map(p => p[0]);
     const sizes = pairs.map(p => p[1]);
-    result = ct.compute({ defects, n: sizes, baselineEnd });
+    inputs = { defects, n: sizes };
     n = sizes;
-    valid = pairs.length;
   } else if (typeId === 'np') {
     const defects = defectsRaw.filter(v => v != null);
     if (defects.length < 2) return null;
-    result = ct.compute({ defects, n: state.constantN, baselineEnd });
-    n = result.n;
-    valid = defects.length;
+    inputs = { defects, n: state.constantN };
+    n = defects.map(() => state.constantN);
   } else { // c
     const defects = defectsRaw.filter(v => v != null);
     if (defects.length < 2) return null;
-    result = ct.compute({ defects, baselineEnd });
-    n = null;
-    valid = defects.length;
+    inputs = { defects };
   }
 
-  const violations = evaluateAttributeRules(
-    result.values, result.cl, result.ucl, result.lcl, result.sigma, [...state.enabledRules],
-  );
-  return { result, ct, violations, n, valid, rows: ids ? kept.map((i) => ids[i]) : null };
+  const valid = inputs.defects.length;
+  const stages = activeStages(state.stagesText, valid);
+  const { result, last, parts } = computeStaged(ct, { ...inputs, baselineEnd, given }, stages);
+  const violations = evaluateStagedRules(parts, [...state.enabledRules]);
+  return { result, last, stages, fixed: given !== null, ct, violations, n, valid, rows: ids ? kept.map((i) => ids[i]) : null };
 }
 
 /**
@@ -169,7 +179,8 @@ export function baselineEndOf(baselineCount, length) {
 const scalar = (v) => (Array.isArray(v) ? null : finiteOrNull(v));
 
 /**
- * Das Ergebnis als Zahlen: Kartentyp, Größe, verwertete Punkte, Grenzen
+ * Das Ergebnis als Zahlen: Kartentyp, Größe, verwertete Punkte, Mittellinie
+ * und Grenzen der letzten Stufe
  * (`null`, wenn sie je Punkt wechseln), Verletzungen und verletzende Punkte.
  * @param {Analysis|null} analysis
  * @param {string} chartTypeId
@@ -177,12 +188,14 @@ const scalar = (v) => (Array.isArray(v) ? null : finiteOrNull(v));
  */
 export function resultOf(analysis, chartTypeId) {
   if (!analysis?.result) return null;
-  const r = analysis.result;
+  const r = analysis.last;
   const violations = uniqueViolations(analysis.violations);
   return {
     chartType: chartTypeId,
     statistic: r.statistic,
     valid: analysis.valid,
+    stages: [...analysis.stages],
+    fixed: analysis.fixed,
     cl: finiteOrNull(r.cl),
     ucl: scalar(r.ucl),
     lcl: scalar(r.lcl),
@@ -194,13 +207,25 @@ export function resultOf(analysis, chartTypeId) {
 }
 
 /**
- * Je gezeichnetem Punkt eine Zeile `{ value, n, ucl, lcl, signal, row }`.
+ * The historical value that keeps the current center line: the one of the last
+ * stage, for np as fraction p, rounded to 10 significant digits.
+ * @param {Analysis} analysis
+ * @param {string} chartTypeId
+ * @returns {number}
+ */
+export function historicalOf(analysis, chartTypeId) {
+  const { cl, n } = analysis.last;
+  return Number((chartTypeId === 'np' ? cl / n[0] : cl).toPrecision(10));
+}
+
+/**
+ * Je gezeichnetem Punkt eine Zeile `{ value, n, cl, ucl, lcl, signal, row }`.
  * @param {Analysis|null} analysis
  * @returns {Point[]}
  */
 export function pointsOf(analysis) {
   if (!analysis?.result) return [];
   const r = analysis.result;
-  return /** @type {Point[]} */ (zipPoints({ value: r.values, n: analysis.n, ucl: r.ucl, lcl: r.lcl },
+  return /** @type {Point[]} */ (zipPoints({ value: r.values, n: analysis.n, cl: r.cl, ucl: r.ucl, lcl: r.lcl },
     { signal: signalIndices(analysis.violations) }).rows.map((p, i) => ({ ...p, row: analysis.rows?.[i] ?? null })));
 }
