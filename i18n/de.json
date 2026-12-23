@@ -1586,6 +1586,9 @@
       "other": "Sonstige",
       "cumulative": "Kumulativ %"
     },
+    "dotPlot": {
+      "perDot": "Jeder Punkt steht für bis zu {k} Werte"
+    },
     "editor": {
       "help": {
         "plotSize": "Breite und Höhe des Diagramms in Pixeln, je 100 bis 4000. Ein leeres Feld heißt automatisch: das Diagramm füllt den verfügbaren Platz.",
@@ -1782,6 +1785,15 @@
         "boxHeight": "Box-Höhe (%)",
         "groupColors": "Gruppenfarben",
         "outlierMarker": "Ausreißer-Marker"
+      },
+      "dotPlot": {
+        "help": {
+          "binWidth": "Breite der Klasse, deren Werte einen Stapel bilden, größer als 0. Die Stapel stehen auf Vielfachen der Breite. Leer heißt automatisch: Die Punkte stehen auf dem genauen Wert oder, bei dicht liegenden Werten, in schmalen Klassen. Ergäbe die Breite mehr als 500 Stapel, gilt die automatische Einteilung."
+        },
+        "appearance": "Darstellung",
+        "binWidth": "Klassenbreite",
+        "binWidthInvalid": "Größer als 0",
+        "binWidthTooSmall": "Klassenbreite zu klein – Stapel automatisch"
       },
       "individualValuePlot": {
         "help": {
@@ -2162,6 +2174,9 @@
           },
           "binMethod": {
             "help": "Regel für die Klassenbreite: sturges, scott, freedman-diaconis oder manual (dann gilt binCount)."
+          },
+          "binWidth": {
+            "help": "Klassenbreite der Stapel im Punktdiagramm, größer als 0; null heißt automatisch."
           },
           "borderColor": {
             "help": "Randfarbe."

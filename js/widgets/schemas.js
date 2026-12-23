@@ -17,6 +17,7 @@ import runChart from './run-chart/schema.js';
 import intervalStackChart from './interval-stack-chart/schema.js';
 import paretoChart from './pareto-chart/schema.js';
 import boxplotChart from './boxplot-chart/schema.js';
+import dotPlotChart from './dot-plot-chart/schema.js';
 import individualValuePlotChart from './individual-value-plot-chart/schema.js';
 import heatmapChart from './heatmap-chart/schema.js';
 import multiVariChart from './multi-vari-chart/schema.js';
@@ -50,6 +51,7 @@ export const WIDGET_SCHEMAS = Object.freeze({
   'interval-stack-chart': intervalStackChart,
   'pareto-chart': paretoChart,
   'boxplot-chart': boxplotChart,
+  'dot-plot-chart': dotPlotChart,
   'individual-value-plot-chart': individualValuePlotChart,
   'heatmap-chart': heatmapChart,
   'contour-chart': contourChart,

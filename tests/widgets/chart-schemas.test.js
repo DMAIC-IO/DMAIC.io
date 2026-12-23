@@ -11,9 +11,11 @@ import runChart from '../../js/widgets/run-chart/schema.js';
 import paretoChart from '../../js/widgets/pareto-chart/schema.js';
 import boxplotChart from '../../js/widgets/boxplot-chart/schema.js';
 import individualValuePlotChart from '../../js/widgets/individual-value-plot-chart/schema.js';
+import dotPlotChart from '../../js/widgets/dot-plot-chart/schema.js';
 import heatmapChart from '../../js/widgets/heatmap-chart/schema.js';
 import Boxplot from '../../js/core/chart/types/boxplot.js';
 import IndividualValuePlot from '../../js/core/chart/types/individual-value-plot.js';
+import DotPlot from '../../js/core/chart/types/dot-plot.js';
 import Heatmap from '../../js/core/chart/types/heatmap.js';
 import Bar from '../../js/core/chart/types/bar.js';
 import Mosaic from '../../js/core/chart/types/mosaic.js';
@@ -287,6 +289,13 @@ suite('Diagramm-Widgets: Schemas', () => {
     // Colour and stroke are stored per series (by key); the positional lists stay readable for old projects.
     assertDeepEqual([boxplotChart.editable.items, [...boxplotChart.editable.series]], ['groups', ['color', 'stroke', 'strokeWidth', 'visible']]);
     assertDeepEqual([individualValuePlotChart.editable.items, [...individualValuePlotChart.editable.series]], ['groups', ['color', 'stroke', 'visible']]);
+  });
+  test('dot plot: name, type, editable keys, bin width above 0 or empty', () => {
+    assertDeepEqual([dotPlotChart.name, dotPlotChart.chartType], ['dot-plot-chart', 'dot-plot']);
+    assertDeepEqual(dotPlotChart.editable.base, DotPlot.editorKeys);
+    assertDeepEqual([dotPlotChart.editable.items, [...dotPlotChart.editable.series]], ['groups', ['color', 'stroke', 'visible']]);
+    for (const e of [{ binWidth: 0.5 }, { binWidth: null }]) assertDeepEqual(checkValue(dotPlotChart.edits(), 'e', e), e);
+    assertThrows(() => checkValue(dotPlotChart.edits(), 'e', { binWidth: 0 }), /binWidth/);
   });
   test('Torte: bearbeitbar ist genau PieChart.editorKeys, keine Achsenschlüssel', () => {
     assertEqual(pieChart.chartType, 'pie');

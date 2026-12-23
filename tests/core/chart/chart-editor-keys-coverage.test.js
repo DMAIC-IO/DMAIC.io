@@ -37,6 +37,11 @@ const FIXTURES = {
     config: { groups: [{ name: 'A', values: vals }] },
     dataKeys: ['groups'],
   },
+  'dot-plot': {
+    load: () => import('../../../js/core/chart/types/dot-plot.js'),
+    config: { groups: [{ name: 'A', values: vals }, { name: 'B', values: vals.map(v => v + 1) }] },
+    dataKeys: ['groups'],
+  },
   'individual-value-plot': {
     load: () => import('../../../js/core/chart/types/individual-value-plot.js'),
     config: { groups: [{ name: 'A', values: vals }, { name: 'B', values: vals.map(v => v + 1) }] },

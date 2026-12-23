@@ -1586,6 +1586,9 @@
       "other": "Other",
       "cumulative": "Cumulative %"
     },
+    "dotPlot": {
+      "perDot": "Each dot stands for up to {k} values"
+    },
     "editor": {
       "help": {
         "plotSize": "Width and height of the chart in pixels, 100 to 4000 each. An empty field means automatic: the chart fills the space available.",
@@ -1782,6 +1785,15 @@
         "boxHeight": "Box height (%)",
         "groupColors": "Group colors",
         "outlierMarker": "Outlier marker"
+      },
+      "dotPlot": {
+        "help": {
+          "binWidth": "Width of the class whose values form one stack, greater than 0. The stacks stand on multiples of the width. Empty means automatic: the dots stand on the exact value or, where values lie close together, in narrow classes. If the width gave more than 500 stacks, the automatic classes apply."
+        },
+        "appearance": "Appearance",
+        "binWidth": "Bin width",
+        "binWidthInvalid": "Greater than 0",
+        "binWidthTooSmall": "Bin width too small – automatic stacks"
       },
       "individualValuePlot": {
         "help": {
@@ -2162,6 +2174,9 @@
           },
           "binMethod": {
             "help": "Rule for the bin width: sturges, scott, freedman-diaconis or manual (then binCount applies)."
+          },
+          "binWidth": {
+            "help": "Bin width of the stacks in the dot plot, greater than 0; null means automatic."
           },
           "borderColor": {
             "help": "Border colour."

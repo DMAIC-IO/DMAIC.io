@@ -15,6 +15,7 @@ const TYPE_MAP = {
   bar:                () => import('./types/bar.js'),
   boxplot:            () => import('./types/boxplot.js'),
   'individual-value-plot': () => import('./types/individual-value-plot.js'),
+  'dot-plot':         () => import('./types/dot-plot.js'),
   'control-chart':    () => import('./types/control-chart.js'),
   'run-chart':        () => import('./types/run-chart.js'),
   'gage-run-chart':   () => import('./types/gage-run-chart.js'),

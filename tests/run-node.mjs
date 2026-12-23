@@ -128,6 +128,7 @@ const SKIP = new Set([
   'core/chart/scatter-connect-line.test.js',
   'core/chart/scatter-fills.test.js',
   'core/chart/scatter-fit-line.test.js',
+  'core/chart/dot-plot.test.js',
   'core/chart/individual-value-plot-ci.test.js',
   'core/chart/scatter-legend.test.js',
   'core/chart/scatter-fill-editor.test.js',

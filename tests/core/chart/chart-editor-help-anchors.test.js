@@ -64,6 +64,10 @@ const FIXTURES = {
     load: () => import('../../../js/core/chart/types/histogram.js'),
     config: { series: [{ name: 'A', values: vals }, { name: 'B', values: vals.map(v => v + 0.5) }] },
   },
+  'dot-plot': {
+    load: () => import('../../../js/core/chart/types/dot-plot.js'),
+    config: { groups: [{ name: 'A', values: vals }] },
+  },
   boxplot: {
     load: () => import('../../../js/core/chart/types/boxplot.js'),
     config: { groups: [{ name: 'A', values: vals }] },
