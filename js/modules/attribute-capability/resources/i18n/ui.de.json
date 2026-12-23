@@ -41,6 +41,7 @@
   "stability_unknown": "Stabilität nicht prüfbar",
   "sampleCount": "Stichproben: {count}",
   "undecidedHint": "Das Ziel liegt im Konfidenzintervall. Mehr Daten machen das Intervall schmaler.",
+  "skippedShort": "Übersprungene Zeilen: {count}",
   "skippedRows": "Übersprungene Zeilen (Anzahl oder Stichprobengröße fehlt, ist keine Zahl oder die Größe ist 0): {count}",
   "unstableHint": "Punkte außerhalb der Regelgrenzen: {count} (Zeile {rows}). Der Prozess ist nicht stabil: Die Kennzahlen beschreiben die Vergangenheit, keine verlässliche Erwartung.",
   "noChartsTotals": "Aus Summen lässt sich nicht prüfen, ob der Prozess stabil ist. Dafür braucht es die einzelnen Stichproben als Spalten.",

@@ -9,8 +9,8 @@
         "en": "Defective units: final inspection with varying lot size"
       },
       "description": {
-        "de": "25 Lose mit 180 bis 260 geprüften Gehäusen und etwa 4,5 % Fehlerhaften. Los 17 liegt deutlich höher: Die p-Karte meldet es, und die Kennzahlen tragen den Hinweis, dass der Prozess nicht stabil ist.",
-        "en": "25 lots of 180 to 260 inspected housings with about 4.5 % defectives. Lot 17 is clearly higher: the p chart flags it, and the figures carry the note that the process is not stable."
+        "de": "25 Lose mit 180 bis 250 geprüften Gehäusen und knapp 4 % Fehlerhaften. Los 17 liegt deutlich höher: Die p-Karte meldet es, und die Kennzahlen tragen den Hinweis, dass der Prozess nicht stabil ist.",
+        "en": "25 lots of 180 to 250 inspected housings with just under 4 % defectives. Lot 17 is clearly higher: the p chart flags it, and the figures carry the note that the process is not stable."
       },
       "source": "Qprovement synthetisch, Python random.Random (stdlib), Seed=2312; Rate in Los 17 gezielt auf 13 % angehoben",
       "license": "public-domain",
@@ -30,8 +30,8 @@
         "en": "Defects per unit: paint defects per square metre"
       },
       "description": {
-        "de": "20 Bleche mit 8 bis 14 m² und im Mittel rund 0,35 Lackfehlern je m². Der Prozess ist stabil, das Ziel von höchstens 0,5 Fehlern je m² ist gesetzt.",
-        "en": "20 panels of 8 to 14 m² with about 0.35 paint defects per m² on average. The process is stable, and a target of at most 0.5 defects per m² is set."
+        "de": "20 Bleche mit 8 bis 14 m² und im Mittel rund 0,38 Lackfehlern je m². Der Prozess ist stabil, das Ziel von höchstens 0,5 Fehlern je m² ist gesetzt.",
+        "en": "20 panels of 8 to 14 m² with about 0.38 paint defects per m² on average. The process is stable, and a target of at most 0.5 defects per m² is set."
       },
       "source": "Qprovement synthetisch, Python random.Random (stdlib), Seed=2313",
       "license": "public-domain",

@@ -15,6 +15,9 @@
     <template x-if="status">
       <p class="dashboard-attr-cap__status" :class="status.modifier" x-text="status.text"></p>
     </template>
+    <template x-if="skipped">
+      <p class="dashboard-attr-cap__status" x-text="skipped"></p>
+    </template>
     <template x-if="chart">
       <div class="dashboard-area__plot dashboard-attr-cap__plot" x-widget="control-chart" x-widget-config="chart"></div>
     </template>

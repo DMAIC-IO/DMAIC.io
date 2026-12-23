@@ -41,6 +41,7 @@
   "stability_unknown": "Stability cannot be checked",
   "sampleCount": "Samples: {count}",
   "undecidedHint": "The target lies within the confidence interval. More data narrow the interval.",
+  "skippedShort": "Skipped rows: {count}",
   "skippedRows": "Skipped rows (count or sample size missing, not a number, or size 0): {count}",
   "unstableHint": "Points beyond the control limits: {count} (row {rows}). The process is not stable: the figures describe the past, not a dependable expectation.",
   "noChartsTotals": "Totals cannot show whether the process is stable. That takes the individual samples as columns.",

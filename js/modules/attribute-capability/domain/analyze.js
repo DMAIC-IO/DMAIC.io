@@ -33,6 +33,13 @@ const MIN_POINTS = 2;
 /** @param {any} v @returns {boolean} */
 const isBlank = (v) => v === null || v === undefined || v === '';
 
+/** @param {any[]} values @returns {number} length without the blank cells at the end */
+function filledLength(values) {
+  let n = values.length;
+  while (n > 0 && isBlank(values[n - 1])) n--;
+  return n;
+}
+
 /** @param {any} v @returns {number|null} the number as the worksheet reads it */
 function toNumber(v) {
   if (typeof v === 'boolean') return null;
@@ -41,19 +48,21 @@ function toNumber(v) {
 
 /**
  * Usable rows of the two columns; incomplete rows and rows with size 0 are
- * skipped and counted, rows without any entry are not counted.
+ * skipped and counted, rows without any entry are not counted. With a constant
+ * size a gap in the counts is a missing entry; only the empty rows below the
+ * last count are not.
  * @param {any[]} counts
  * @param {any[]|number} sizes  a column or the constant size
  * @returns {{ rows: Row[], skipped: number }}
  */
 function pairRows(counts, sizes) {
   const constant = typeof sizes === 'number';
-  const length = constant ? counts.length : Math.max(counts.length, sizes.length);
+  const length = constant ? filledLength(counts) : Math.max(counts.length, sizes.length);
   /** @type {Row[]} */
   const rows = [];
   let skipped = 0;
   for (let i = 0; i < length; i++) {
-    if (isBlank(counts[i]) && (constant || isBlank(sizes[i]))) continue;
+    if (!constant && isBlank(counts[i]) && isBlank(sizes[i])) continue;
     const count = toNumber(counts[i]);
     const size = constant ? sizes : toNumber(sizes[i]);
     if (count === null || size === null || size === 0) skipped++;

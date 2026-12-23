@@ -128,6 +128,10 @@
       <p class="attr-cap__message" data-ref="hint" role="status" :class="hintClass" x-text="hint"></p>
     </template>
 
+    <template x-if="skippedText">
+      <p class="attr-cap__message attr-cap__message--hint" data-ref="skipped" x-text="skippedText"></p>
+    </template>
+
     <template x-if="result">
       <div>
         <template x-if="showStatusBar">
@@ -160,9 +164,6 @@
 
         <template x-if="undecidedText">
           <p class="attr-cap__message attr-cap__message--hint" data-ref="undecided" x-text="undecidedText"></p>
-        </template>
-        <template x-if="skippedText">
-          <p class="attr-cap__message attr-cap__message--hint" data-ref="skipped" x-text="skippedText"></p>
         </template>
         <template x-if="noChartsText">
           <p class="attr-cap__message attr-cap__message--hint" data-ref="no-charts" x-text="noChartsText"></p>

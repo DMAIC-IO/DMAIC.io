@@ -48,6 +48,11 @@ export default createTile({
           ? { text: judged.text, modifier: `dashboard-attr-cap__status--${judged.cls}` }
           : { text: this.t(`stability_${data.stability}`), modifier: data.stability === 'unstable' ? 'dashboard-attr-cap__status--warn' : '' };
       },
+      /** Number of skipped rows as text, empty without any. */
+      get skipped() {
+        const count = dataOf(this)?.skipped ?? 0;
+        return count > 0 ? this.t('skippedShort', { count }) : '';
+      },
       /** The control chart; null without rows or when hidden. */
       get chart() {
         if (!this.settings.showChart) return null;

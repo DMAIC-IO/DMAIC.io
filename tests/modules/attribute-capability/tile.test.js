@@ -38,6 +38,11 @@ suite('attribute-capability: tile', () => {
     assertTrue(unstable.text.includes('stability_unstable'));
   });
 
+  test('skipped rows are named, otherwise nothing is said about them', () => {
+    assertEqual(vmOf({}, sheet([5, null, 4], [100, 110, 90])).skipped, `${P}skippedShort`);
+    assertEqual(vmOf({}, sheet([5, 6, 4], [100, 110, 90])).skipped, '');
+  });
+
   test('showChart hides the chart, totals have none', () => {
     const source = sheet([5, 6, 4], [100, 110, 90]);
     assertEqual(vmOf({}, source).chart.values.length, 3);

@@ -55,10 +55,10 @@
     "target": {
       "help": "Das Ziel, je Art der Daten ein eigener Wert. Ohne Ziel gibt es kein Urteil, denn eine allgemeine Grenze kennt die Statistik hier nicht.",
       "defectives": {
-        "help": "Der höchste zulässige Fehleranteil in Prozent, 0 bis 100. Erreicht ist das Ziel erst, wenn das ganze Konfidenzintervall darunter liegt."
+        "help": "Der höchste zulässige Fehleranteil in Prozent, 0 bis 100. Erreicht ist das Ziel erst, wenn das ganze Konfidenzintervall höchstens bis zum Ziel reicht."
       },
       "defects": {
-        "help": "Die höchste zulässige Zahl von Fehlern je Einheit, ab 0. Erreicht ist das Ziel erst, wenn das ganze Konfidenzintervall darunter liegt."
+        "help": "Die höchste zulässige Zahl von Fehlern je Einheit, ab 0. Erreicht ist das Ziel erst, wenn das ganze Konfidenzintervall höchstens bis zum Ziel reicht."
       }
     },
     "confidence": {

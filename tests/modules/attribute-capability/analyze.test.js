@@ -19,6 +19,11 @@ suite('attribute-capability: rows to totals', () => {
     assertDeepEqual([a.result.count, a.result.units, a.skipped], [3, 100, 0]);
   });
 
+  test('with a constant size a gap in the counts is counted, empty rows below the data are not', () => {
+    const a = run([5, null, 4, '', 'x', 6, null, null], [], { sizeRef: null, sizeMode: 'constant', constantSize: { defectives: 100, defects: null } });
+    assertDeepEqual([a.points.map((p) => p.row), a.skipped], [[1, 3, 6], 3]);
+  });
+
   test('skips and counts incomplete rows, but not fully empty ones', () => {
     const a = run([1, null, 2, 'x', 3], [10, null, null, 10, 0]);
     assertDeepEqual([a.points.length, a.skipped], [1, 3]);
