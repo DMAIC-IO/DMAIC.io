@@ -53,6 +53,12 @@ export default createModule({
       const h = heat(v, Math.min(...values), Math.max(...values));
       return h ? { cls: `ce-matrix__heat--s${h.segment}`, style: `--ce-heat-t:${h.t}` } : { cls: '', style: '' };
     };
+    /**
+     * Die laufende Eingabe: der Wert vor dem Tippen, der zuletzt geschriebene
+     * und ob der Text im Feld abgewiesen ist; `null` heißt ohne Bewertung.
+     * @type {{ before: number|null, written: number|null, refused: boolean }|null}
+     */
+    let typing = null;
     return {
       /** Die wählbaren Kundenwichtigkeiten. @returns {ReadonlyArray<number>} */
       get weights() { return WEIGHTS; },
@@ -87,7 +93,10 @@ export default createModule({
         const raw = el.value.trim();
         const value = raw === '' ? null : parseNumber(raw);
         const allowed = allowedScores(this.model.scale);
-        if ((value === null && raw !== '') || (value !== null && !allowed.includes(value))) {
+        const stored = this.model.scores[cellKey(inputId, outputId)] ?? null;
+        typing ??= { before: stored, written: stored, refused: false };
+        typing.refused = (value === null && raw !== '') || (value !== null && !allowed.includes(value));
+        if (typing.refused) {
           const text = this.t('scoreRejected', { value: raw, allowed: allowed.join(', ') });
           markRejection(el, text);
           ctx.notify(text, 'warning');
@@ -95,6 +104,24 @@ export default createModule({
         }
         clearRejection(el);
         this.model.setScore({ inputId, outputId, value });
+        typing.written = value;
+      },
+      /**
+       * Ende einer Eingabe: eine abgewiesene stellt die Bewertung von vor dem
+       * Tippen wieder her („15“ hatte die 1 gespeichert), außer jemand anderes
+       * hat inzwischen geschrieben oder die Skala lässt sie nicht mehr zu.
+       * @param {Event} event
+       */
+      scoreCommit(event) {
+        const el = /** @type {HTMLInputElement} */ (event.target);
+        const inputId = el.dataset.inputId ?? '';
+        const outputId = el.dataset.outputId ?? '';
+        const last = typing;
+        typing = null;
+        if (!last?.refused || last.before === last.written) return;
+        if ((this.model.scores[cellKey(inputId, outputId)] ?? null) !== last.written) return;
+        if (last.before !== null && !allowedScores(this.model.scale).includes(last.before)) return;
+        this.model.setScore({ inputId, outputId, value: last.before });
       },
 
       // ─── Summen ───────────────────────────────────────────

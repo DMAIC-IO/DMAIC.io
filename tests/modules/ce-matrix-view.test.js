@@ -352,11 +352,15 @@ suite('ce-matrix: Viewmodel im Browser', () => {
       h.score('i1', 'o1').blur();
     }
     assertEqual(h.notes.at(-1)[0], tr('scoreRejected', { value: 'x', allowed: '0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10' }));
-    // Getippt wie die Altform: „15“ speichert erst die 1, dann wird „15“ abgewiesen.
+    // Taste für Taste: die „1“ aus „15“ bleibt nicht stehen, das Feld bekommt beim Verlassen den Stand von vor dem Tippen.
     await h.type(h.score('i1', 'o2'), '15', { leave: false });
-    assertEqual(h.vm().model.scores['i1:o2'], 1);
     assertEqual(h.score('i1', 'o2').getAttribute('aria-invalid'), 'true');
     h.score('i1', 'o2').blur();
+    assertEqual(Object.hasOwn(h.vm().model.scores, 'i1:o2'), false, 'offene Zelle bleibt offen');
+    await until(() => h.score('i1', 'o2').value === '');
+    await h.type(h.score('i1', 'o1'), '15');
+    assertEqual(h.vm().model.scores['i1:o1'], 10, 'gespeicherter Wert bleibt');
+    await until(() => h.score('i1', 'o1').value === '10');
     // Gültig danach hebt die Markierung auf.
     await h.type(h.score('i1', 'o1'), '7');
     assertEqual(h.vm().model.scores['i1:o1'], 7);

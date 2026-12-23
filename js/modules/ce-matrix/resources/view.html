@@ -60,7 +60,7 @@
                          :title="scoreTitle(inp, out)"
                          :value="scoreText(inp, out)"
                          :data-input-id="inp.id" :data-output-id="out.id"
-                         @input="scoreInput($event)"
+                         @input="scoreInput($event)" @change="scoreCommit($event)" @blur="scoreCommit($event)"
                          @focus="$event.target.select()" />
                 </td>
               </template>
