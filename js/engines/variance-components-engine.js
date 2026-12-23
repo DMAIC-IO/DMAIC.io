@@ -18,6 +18,7 @@
  * No DOM, no state — all functions are stateless and testable.
  */
 
+import { mean } from './stats-utils.js';
 import { matInverse, matInverseSPD } from './matrix-utils.js';
 
 /** Model bounds, mirrored from the multi-vari engine. */
@@ -205,7 +206,11 @@ export function projectSquares(basis, from, to, vector) {
  */
 export function anovaTable({ response, factorValues, terms }) {
   const n = response.length;
-  const y = Float64Array.from(response);
+  // The intercept is always in the basis, so subtracting a constant changes no
+  // sum of squares. Without it the error is a difference of two sums of size n·ȳ²
+  // and loses all digits for data far from zero (107.86815 ± 0.00001).
+  const center = mean(response);
+  const y = Float64Array.from(response, v => v - center);
 
   const basis = [];
   const ones = new Float64Array(n).fill(1);

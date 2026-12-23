@@ -856,3 +856,45 @@ suite('Variance components — constant response', () => {
     }
   });
 });
+
+suite('variance components — response far from zero', () => {
+  const compute = (response, factorValues) => computeVarianceComponents({
+    response, factorValues, factorNames: ['A', 'B'], modelForm: 'crossed', estimator: 'anova',
+  }).terms;
+
+  test('one-way table of NIST StRD AtmWtAg matches the certified values', () => {
+    // https://www.itl.nist.gov/div898/strd/anova/AtmWtAg.dat (retrieved 2026-12-23)
+    const groups = [[
+      107.8681568, 107.8681465, 107.8681572, 107.8681785, 107.8681446, 107.8681903, 107.8681526, 107.8681494,
+      107.8681616, 107.8681587, 107.8681519, 107.8681486, 107.8681419, 107.8681569, 107.8681508, 107.8681672,
+      107.8681385, 107.8681518, 107.8681662, 107.8681424, 107.868136, 107.8681333, 107.868161, 107.8681477,
+    ], [
+      107.8681079, 107.8681344, 107.8681513, 107.8681197, 107.8681604, 107.8681385, 107.8681642, 107.8681365,
+      107.8681151, 107.8681082, 107.8681517, 107.8681448, 107.8681198, 107.8681482, 107.8681334, 107.8681609,
+      107.8681101, 107.8681512, 107.8681469, 107.868136, 107.8681254, 107.8681261, 107.868145, 107.8681368,
+    ]];
+    const response = groups.flat();
+    const instrument = groups.flatMap((values, i) => values.map(() => String(i + 1)));
+    const { rows: [between], error } = anovaTable({
+      response, factorValues: [instrument], terms: [{ id: 'A', factorIndices: [0] }],
+    });
+    // Seven constant leading digits: storing the data as doubles alone costs 7e-11.
+    const tolerance = { relative: 1e-8 };
+    assertAlmostEqual(between.ss, 3.63834187500000E-09, tolerance);
+    assertAlmostEqual(error.ss, 1.04951729166667E-08, tolerance);
+    assertAlmostEqual(between.ms / error.ms, 1.59467335677930E+01, tolerance);
+  });
+
+  // Multiples of 1/16 stay exact after adding the constant.
+  const base = Array.from({ length: 60 }, (_, i) => ((i * 37) % 53 - 26) / 16 + Math.floor(i / 20));
+  const design = [base.map((_, i) => String(Math.floor(i / 20))), base.map((_, i) => String(Math.floor(i / 5) % 4))];
+  for (const offset of [1e6, 1e7, 1e8]) {
+    test(`adding ${offset} to every value does not change the components`, () => {
+      const reference = compute(base, design);
+      compute(base.map(v => v + offset), design).forEach((term, i) => {
+        assertAlmostEqual(term.ss, reference[i].ss, { relative: 1e-9 });
+        assertAlmostEqual(term.percent, reference[i].percent, 1e-7);
+      });
+    });
+  }
+});
