@@ -63,7 +63,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'attribute-capability', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/attribute-capability/domain/model.types.js').StateFields, 'kind'|'source'|'name'|'unitName'|'countRef'|'sizeMode'|'sizeRef'|'constantSize'|'totals'|'target'|'confidence'>>> }} ModuleSet_attributeCapability
+ * @typedef {{ op: 'instance.set', id?: string, module: 'attribute-capability', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/attribute-capability/domain/model.types.js').StateFields, 'kind'|'source'|'name'|'unitName'|'countRef'|'sizeMode'|'sizeRef'|'constantSize'|'totals'|'target'|'confidence'|'controlChart'|'cumulativeChart'|'sizeChart'|'histogramChart'>>> }} ModuleSet_attributeCapability
  */
 
 /**

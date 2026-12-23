@@ -65,16 +65,16 @@
       "help": "Das Konfidenzniveau aller Intervalle in Prozent, über 0 und unter 100, voreingestellt aus den Einstellungen. Ein höheres Niveau macht die Intervalle breiter."
     },
     "controlChart": {
-      "help": "Die Regelkarte: p-Karte bei fehlerhaften Einheiten, u-Karte bei Fehlern je Einheit. Punkte außerhalb der Grenzen heißen: Der Prozess ist nicht stabil."
+      "help": "Die Regelkarte: p-Karte bei fehlerhaften Einheiten, u-Karte bei Fehlern je Einheit. Punkte außerhalb der Grenzen heißen: Der Prozess ist nicht stabil. Titel, Achsen und Farben ändern Sie im Diagramm-Editor; dieses Feld hält diese Einstellungen."
     },
     "cumulativeChart": {
-      "help": "Der Gesamtwert aus allen Zeilen bis zur jeweiligen, mit dem Endwert und seinem Konfidenzintervall als Linien. Pendelt sich die Kurve ein, reichen die Daten."
+      "help": "Der Gesamtwert aus allen Zeilen bis zur jeweiligen, mit dem Endwert und seinem Konfidenzintervall als Linien. Pendelt sich die Kurve ein, reichen die Daten. Titel, Achsen und Farben ändern Sie im Diagramm-Editor; dieses Feld hält diese Einstellungen."
     },
     "sizeChart": {
-      "help": "Die Rate jeder Stichprobe über ihrer Größe. Ein Muster, etwa ein Anstieg, heißt: Die Rate ist nicht konstant, und das Modell passt nicht."
+      "help": "Die Rate jeder Stichprobe über ihrer Größe. Ein Muster, etwa ein Anstieg, heißt: Die Rate ist nicht konstant, und das Modell passt nicht. Titel, Achsen und Farben ändern Sie im Diagramm-Editor; dieses Feld hält diese Einstellungen."
     },
     "histogramChart": {
-      "help": "Wie sich die Raten der einzelnen Stichproben verteilen, mit dem Ziel als Linie, wenn eines gesetzt ist."
+      "help": "Wie sich die Raten der einzelnen Stichproben verteilen, mit dem Ziel als Linie, wenn eines gesetzt ist. Titel, Achsen und Farben ändern Sie im Diagramm-Editor; dieses Feld hält diese Einstellungen."
     },
     "analysis": {
       "help": "Kennzahlen, Stabilität, Urteil und der Grund für ein fehlendes Ergebnis zum aktuellen Stand."

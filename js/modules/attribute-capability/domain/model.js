@@ -64,7 +64,7 @@ import { analyze } from './analyze.js';
  * @property {boolean} empty  no data chosen yet
  */
 
-/** Chart settings are view fields. */
+/** The settings of the chart editor are content, one field per chart. */
 export const State = defineModel({
   version: '1.0',
   fields: {
@@ -94,8 +94,6 @@ export const State = defineModel({
       defects: number({ min: 0, nullable: true }),
     }),
     confidence: number({ exclusiveMin: 0, exclusiveMax: 100, default: (c) => c.confidenceLevel }),
-  },
-  view: {
     controlChart: controlChart.edits(),
     cumulativeChart: scatterChart.edits(),
     sizeChart: scatterChart.edits(),

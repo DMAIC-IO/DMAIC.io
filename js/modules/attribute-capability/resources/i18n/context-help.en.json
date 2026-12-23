@@ -65,16 +65,16 @@
       "help": "The confidence level of all intervals in percent, above 0 and below 100, preset from the settings. A higher level widens the intervals."
     },
     "controlChart": {
-      "help": "The control chart: p chart for defective units, u chart for defects per unit. Points beyond the limits mean the process is not stable."
+      "help": "The control chart: p chart for defective units, u chart for defects per unit. Points beyond the limits mean the process is not stable. Title, axes and colours are changed in the chart editor; this field holds those settings."
     },
     "cumulativeChart": {
-      "help": "The overall rate of all rows up to each one, with the final value and its confidence interval as lines. Once the curve levels off, the data suffice."
+      "help": "The overall rate of all rows up to each one, with the final value and its confidence interval as lines. Once the curve levels off, the data suffice. Title, axes and colours are changed in the chart editor; this field holds those settings."
     },
     "sizeChart": {
-      "help": "The rate of each sample against its size. A pattern such as a rise means the rate is not constant and the model does not fit."
+      "help": "The rate of each sample against its size. A pattern such as a rise means the rate is not constant and the model does not fit. Title, axes and colours are changed in the chart editor; this field holds those settings."
     },
     "histogramChart": {
-      "help": "How the rates of the single samples are distributed, with the target as a line if one is set."
+      "help": "How the rates of the single samples are distributed, with the target as a line if one is set. Title, axes and colours are changed in the chart editor; this field holds those settings."
     },
     "analysis": {
       "help": "Figures, stability, judgement and the reason for a missing result for the current state."
