@@ -178,6 +178,20 @@ const CONTENT_BUMPS = {
       items: saved.items.map((/** @type {any} */ item) => ({ ...item, priority: '', kind: '', created: '' })),
     }),
   },
+  fmea: {
+    from: ['1.0'],
+    expected: (/** @type {any} */ saved) => ({
+      ...saved,
+      risks: saved.risks.map((/** @type {any} */ risk) => ({
+        ...risk,
+        monitoring: '',
+        systemResponse: '',
+        freq: null,
+        mon: null,
+        actions: risk.actions.map((/** @type {any} */ action) => ({ ...action, deltaF: 0, deltaM: 0 })),
+      })),
+    }),
+  },
   'pairwise-comparison': {
     from: ['1.0'],
     expected: (/** @type {any} */ saved) => ({
