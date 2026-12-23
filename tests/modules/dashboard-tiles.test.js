@@ -16,6 +16,7 @@ import { validateSchema, resolveSettings } from '../../js/pages/dashboard/tile-s
 import { HOST_TILES } from '../../js/pages/dashboard/tiles/index.js';
 import { I18n } from '../../js/core/i18n.js';
 import capabilityTile from '../../js/modules/process-capability/tile/tile.js';
+import { State as CapabilityState } from '../../js/modules/process-capability/domain/model.js';
 import attrSpcTile from '../../js/modules/attribute-control-chart/tile/tile.js';
 import { customRefreshEvents, refreshTargets } from '../../js/pages/dashboard/enumerate-tiles.js';
 import { disposeTile } from '../../js/pages/dashboard/tile-render.js';
@@ -1207,6 +1208,11 @@ function recordingChartManager() {
 
 const CAP_VALUES = [9.8, 10.1, 10.0, 9.9, 10.2, 10.05, 9.95, 10.1, 9.85, 10.0];
 const CAP_STATE = { embeddedValues: CAP_VALUES, params: { lsl: '9.5', usl: '10.5', target: '10' } };
+/** Stored in the current form: `evaluation` does not exist in unversioned states. */
+const capState = (values, params) => {
+  const base = new CapabilityState().toJSON();
+  return { ...base, embeddedValues: values, params: { ...base.params, ...params } };
+};
 const CAP_COL = { instanceId: 'w', sheetId: 's', columnId: 'm' };
 
 suite('dashboard tiles: process-capability', () => {
@@ -1357,6 +1363,35 @@ suite('dashboard tiles: process-capability', () => {
     host.remove();
   });
 
+  test('Weibull: Ppk alone with the verdict colour and the method, its density, PPM within is —', async () => {
+    const state = capState(CAP_VALUES, { lsl: 9.5, usl: 10.5, target: 10, evaluation: 'weibull' });
+    const vm = capVm(state, { ppmBasis: 'within' });
+    assertEqual(vm.metrics.length, 1);
+    const [m] = vm.metrics;
+    assertEqual(m.label, 'Ppk');
+    assertTrue(/^-?\d+\.\d{2}$/.test(m.value), m.value);
+    const modifier = { pass: 'ok', warn: 'warn', fail: 'bad' }[vm.analysis.result.overall];
+    assertEqual(m.modifier, `dashboard-spc__metric--${modifier}`);
+    assertTrue(m.sub.endsWith('evaluationNames.weibull'), m.sub);
+    assertEqual(vm.stats[0].value, '—');
+    assertEqual(vm.chart.showNormalCurve, false);
+    assertEqual(vm.chart.densityCurves.length, 1);
+  });
+
+  test('Box-Cox: Cpk stays first and names the transformation', async () => {
+    const vm = capVm(capState(CAP_VALUES, { lsl: 9.5, usl: 10.5, target: 10, evaluation: 'boxcox', boxcoxLambda: 0 }));
+    assertDeepEqual(vm.metrics.map((m) => m.label), ['Cpk', 'Ppk']);
+    assertTrue(vm.metrics[0].sub.endsWith('evaluationNames.boxcox'), vm.metrics[0].sub);
+  });
+
+  test('skewed data under normal: the figures stay, the hint carries the warning', async () => {
+    const skewed = Array.from({ length: 60 }, (_, i) => 5 * (-Math.log(1 - (i + 0.5) / 60)) ** (1 / 1.5));
+    const { host } = await renderCap(capState(skewed, { usl: 18 }));
+    assertEqual(host.querySelector('.dashboard-spc__metric-label').textContent, 'Cpk');
+    assertTrue(host.querySelector('.dashboard-capability__hint').textContent.includes('warnNormal'));
+    host.remove();
+  });
+
   test('showChart off: figures only, no chart', async () => {
     const { host, cm } = await renderCap(CAP_STATE, { showChart: false });
     assertEqual(cm.made.length, 0);
@@ -1432,6 +1467,7 @@ suite('dashboard tiles: process-capability', () => {
     assertEqual(vm.stats[1].value, '10');
     assertEqual(vm.chart.data.length, CAP_VALUES.length);
     assertEqual(vm.chart.binMethod, undefined);
+    assertDeepEqual(vm.chart.densityCurves, []);
     assertDeepEqual(vm.chart.moduleRefLines.map(l => l.label), ['common.sym.lsl', 'common.sym.usl', 'common.sym.target']);
     checkValue(histogramWidget.props.config, 'chart', vm.chart);
   });

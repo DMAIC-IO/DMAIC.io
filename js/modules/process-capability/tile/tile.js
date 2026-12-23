@@ -2,7 +2,8 @@
  * D.Mike — Kachel der Prozessfähigkeit
  *
  * „Ist der Prozess fähig?“ — Cpk-Ampel, Ppk, PPM, n und ein kompaktes
- * Histogramm (Widget `histogram-chart`). Form: createTile
+ * Histogramm; mit einer anderen Verteilung steht Ppk an erster Stelle
+ * (Widget `histogram-chart`). Form: createTile
  * (core/template-tile.js); Einstellungen in settings.js, Markup in
  * resources/tile.html. Die Analyse ist das derived `analysis` des Models;
  * die Werte fürs Histogramm kommen über `ctx.source`.
@@ -12,14 +13,15 @@ import { sourceColumns } from '../../../core/source-columns.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { inputValues, specRefLines } from '../domain/analyze.js';
+import { densityCurve } from '../domain/charts.js';
 import { fmt as fixed } from '../domain/format.js';
 import { Settings } from './settings.js';
 
 /** ppmBasis-Einstellung → Feld des Ergebnisses. */
 const PPM_FIELD = { overall: 'ppmTotal', within: 'ppmWithinTotal', observed: 'ppmObservedTotal' };
 
-/** Cpk-Urteil → Zusatzklasse der SPC-Kennzahl. */
-const CPK_MODIFIER = { pass: 'ok', warn: 'warn', fail: 'bad' };
+/** Urteil → Zusatzklasse der SPC-Kennzahl. */
+const VERDICT_MODIFIER = { pass: 'ok', warn: 'warn', fail: 'bad' };
 
 /**
  * Feste Nachkommastellen in der App-Sprache, `—` ohne endlichen Wert.
@@ -48,18 +50,22 @@ export default createTile({
         if (!a || a.empty) return ctx.i18n.t(a ? 'dashboard.capabilityEmpty' : 'dashboard.capabilityNoData');
         return a.result ? null : ctx.i18n.t('dashboard.capabilityNoData');
       },
-      /** Hinweis der Analyse (Grund für ein fehlendes Ergebnis, Schätzer, Konfidenz), sonst null. */
+      /** Hinweis der Analyse (Grund für ein fehlendes Ergebnis, Schätzer, Konfidenz), sonst die Warnung zur Verteilung, sonst null. */
       get hint() {
         const a = analysisOf(this);
-        return a && !a.empty ? a.hint : null;
+        return a && !a.empty ? a.hint ?? a.warning : null;
       },
       get metrics() {
         const r = analysisOf(this)?.result;
         if (!r) return [];
         const lang = ctx.i18n.getLanguage();
+        const modifier = `dashboard-spc__metric--${VERDICT_MODIFIER[r.overall] || 'warn'}`;
+        const method = r.evaluation === 'normal' ? null : this.t(`evaluationNames.${r.evaluation}`);
+        /** @param {string} name @param {number|null} v @returns {string|null} Potenzial und Methode, soweit vorhanden */
+        const sub = (name, v) => [v != null ? `${name} = ${fmt(v, 2, lang)}` : null, method].filter(Boolean).join(' · ') || null;
+        if (r.basis === 'ppk') return [{ modifier, value: fmt(r.Ppk, 2, lang), label: 'Ppk', sub: sub('Pp', r.Pp) }];
         return [
-          { modifier: `dashboard-spc__metric--${CPK_MODIFIER[r.cpkStatus] || 'warn'}`, value: fmt(r.Cpk, 2, lang), label: 'Cpk',
-            sub: r.Cp != null ? `Cp = ${fmt(r.Cp, 2, lang)}` : null },
+          { modifier, value: fmt(r.Cpk, 2, lang), label: 'Cpk', sub: sub('Cp', r.Cp) },
           { modifier: '', value: fmt(r.Ppk, 2, lang), label: 'Ppk', sub: null },
         ];
       },
@@ -77,9 +83,11 @@ export default createTile({
       get chart() {
         const r = analysisOf(this)?.result;
         if (!r || !this.settings.showChart) return null;
+        const density = densityCurve(r, '');
         return {
           data: inputValues(this.model, sourceColumns(ctx.source)),
-          showNormalCurve: true,
+          showNormalCurve: r.evaluation === 'normal',
+          densityCurves: density ? [density] : [], // always set: chart updates merge, a missing key would keep the last curve
           barColor: 'var(--color-accent)',
           normalCurveColor: 'var(--color-info)',
           moduleRefLines: specRefLines(r, (key) => ctx.i18n.t(key)),
