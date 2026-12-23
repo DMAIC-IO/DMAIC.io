@@ -32931,7 +32931,7 @@ export const API_REGISTRY = {
     },
     "fields": {
       "items": {
-        "type": "Array<{ id: string, text: string, owner: string, due: string, status: 'open'|'in-progress'|'done'|'blocked', cal: boolean, priority: ''|'A'|'B'|'C', kind: ''|'task'|'decision'|'info', created: string, time?: string, duration?: number }>",
+        "type": "Array<{ id: string, text: string, owner: string, due: string, status: 'open'|'in-progress'|'done'|'blocked', cal: boolean, priority?: ''|'A'|'B'|'C', kind?: ''|'task'|'decision'|'info', created?: string, time?: string, duration?: number }>",
         "help": "",
         "bulk": true,
         "columns": [

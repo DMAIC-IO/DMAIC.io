@@ -21,7 +21,7 @@ export const SORT_COLUMNS = Object.freeze(['text', 'owner', 'priority', 'kind', 
 
 /**
  * @typedef {{ id: string, text: string, owner: string, due: string, status: string, cal: boolean,
- *   priority: string, kind: string, created: string }} TodoItem
+ *   priority?: string, kind?: string, created?: string }} TodoItem
  * @typedef {{ filterStatus: string, filterOwner: string, search: string, sortCol: string, sortAsc: boolean }} TodoView
  */
 
@@ -76,10 +76,10 @@ export function owners(items) {
 
 /**
  * Position in a list of values; an empty value ranks behind all of them.
- * @param {ReadonlyArray<string>} values @param {string} value @returns {number}
+ * @param {ReadonlyArray<string>} values @param {string} [value] @returns {number}
  */
 function listRank(values, value) {
-  const i = values.indexOf(value);
+  const i = value ? values.indexOf(value) : -1;
   return i < 0 ? values.length : i;
 }
 

@@ -197,9 +197,9 @@ export default createModule({
         this.model.setTodoKind({ itemId: item.id, kind: /** @type {any} */ (kind) });
       },
       /** @param {Item} item @param {string} p @returns {boolean} */
-      isPriority(item, p) { return item.priority === p; },
+      isPriority(item, p) { return (item.priority ?? '') === p; },
       /** @param {Item} item @param {string} k @returns {boolean} */
-      isKind(item, k) { return item.kind === k; },
+      isKind(item, k) { return (item.kind ?? '') === k; },
       /** Der Kalenderknopf schaltet die Marke um. @param {Item} item */
       calendarToggled(item) {
         this.model.setTodoCalendar({ itemId: item.id, inCalendar: !item.cal });

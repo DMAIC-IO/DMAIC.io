@@ -42,9 +42,11 @@ export const State = defineModel({
       due: text(),
       status: oneOf(['open', 'in-progress', 'done', 'blocked']),
       cal: boolean(),
-      priority: oneOf(['', 'A', 'B', 'C']),
-      kind: oneOf(['', 'task', 'decision', 'info']),
-      created: date({ empty: true }),
+      // Optional, like every field added in 1.1: an agent may still set `items`
+      // in the form of 1.0; a missing value counts as empty.
+      priority: oneOf(['', 'A', 'B', 'C'], { optional: true }),
+      kind: oneOf(['', 'task', 'decision', 'info'], { optional: true }),
+      created: date({ empty: true, optional: true }),
       time: time({ step: 5, optional: true }),
       duration: number({ integer: true, min: 5, optional: true }),
     }), { bulk: true }),

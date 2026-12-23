@@ -80,6 +80,18 @@ suite('todo list: angezeigte Folge', () => {
     assertDeepEqual(ids(visibleItems(more, { ...VIEW, sortCol: 'priority', sortAsc: false })), ['n', 'c', 'b', 'a']);
   });
 
+  test('a task without priority, kind and creation date sorts like an empty one', () => {
+    const rows = [
+      { id: 'missing' },
+      { id: 'empty', priority: '', kind: '', created: '' },
+      { id: 'set', priority: 'C', kind: 'info', created: '2026-12-02' },
+    ].map((x) => mk('open', '', x));
+    for (const sortCol of ['priority', 'kind', 'created']) {
+      assertDeepEqual(ids(visibleItems(rows, { ...VIEW, sortCol })), ['set', 'missing', 'empty'], sortCol);
+      assertDeepEqual(ids(visibleItems(rows, { ...VIEW, sortCol, sortAsc: false })), ['missing', 'empty', 'set'], sortCol);
+    }
+  });
+
   test('manual behält die gespeicherte Folge', () => {
     assertDeepEqual(ids(visibleItems(items, { ...VIEW, sortCol: 'manual', sortAsc: false })), ['a', 'b', 'c']);
   });

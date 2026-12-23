@@ -294,6 +294,36 @@ suite('todo Model — statusCounts', () => {
   });
 });
 
+suite('todo Model: a task in the form of 2.12.0, as an agent writes it', () => {
+  /** @type {any} */
+  const OLD = { id: 'o1', text: 'Audit', owner: 'Max', due: '2026-06-05', status: 'open', cal: false };
+
+  test('is accepted without priority, kind and creation date, and survives a reload', () => {
+    /** @type {any} */
+    const m = new State();
+    m.items = [plain(OLD)];
+    const saved = plain(m.toJSON());
+    assertDeepEqual(saved.items, [OLD]);
+    assertDeepEqual(plain(State.fromJSON(plain(saved)).toJSON()), saved);
+  });
+  test('takes priority and kind afterwards; new tasks still carry all three', () => {
+    /** @type {any} */
+    const m = new State();
+    m.items = [plain(OLD)];
+    m.setTodoPriority({ itemId: 'o1', priority: 'B' });
+    m.setTodoKind({ itemId: 'o1', kind: 'task' });
+    assertDeepEqual(plain(m.items[0]), { ...OLD, priority: 'B', kind: 'task' });
+    m.addTodo({});
+    assertDeepEqual([m.items[1].priority, m.items[1].kind, m.items[1].created], ['', '', todayISO()]);
+  });
+  test('a present value is still checked, the older fields stay required', () => {
+    const { owner: _owner, ...bare } = OLD;
+    for (const item of [{ ...OLD, priority: 'D' }, { ...OLD, kind: 'x' }, { ...OLD, created: '24.12.2026' }, bare]) {
+      assertTrue(thrown(() => { /** @type {any} */ (new State()).items = [item]; }) !== null, json(item));
+    }
+  });
+});
+
 suite('todo Model — Lesefläche und API-Katalog', () => {
   const entry = schemaApiEntry(State);
   /** @param {object} m @param {object} [options] */

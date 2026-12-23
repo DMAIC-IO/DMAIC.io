@@ -461,4 +461,19 @@ suite('todo: Viewmodel im Browser', () => {
     assertEqual(empty.vm().todoTableExport(), null);
     unmountAll();
   });
+  test('a task without priority, kind and creation date: empty fields, null in the export, takes entries', async () => {
+    const h = await mount('td-1', { ...plain(SMALL), _schema: { name: ID, version: '1.1' } });
+    await until(() => h.rows().length === 3);
+    assertDeepEqual([h.field('a', 'priority').value, h.field('a', 'kind').value], ['', '']);
+    assertEqual(h.q('tr[data-id="a"] [data-field="created"]').textContent, '—');
+    assertDeepEqual(plain(h.vm().todoTableExport()).rows[1], ['Audit', 'Max', null, null, null, '2026-06-05', tr('status_open')]);
+    await h.select(h.field('a', 'priority'), 'A');
+    await h.select(h.field('a', 'kind'), 'decision');
+    const saved = h.saved().items.find((i) => i.id === 'a');
+    assertDeepEqual([saved.priority, saved.kind], ['A', 'decision']);
+    assertTrue(await h.undo(), 'undo kind');
+    assertTrue(await h.undo(), 'undo priority');
+    await until(() => h.field('a', 'priority').value === '' && h.field('a', 'kind').value === '');
+    unmountAll();
+  });
 });

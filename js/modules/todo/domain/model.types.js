@@ -3,7 +3,7 @@
 
 /**
  * @typedef {object} StateFields
- * @property {Array<{ id: string, text: string, owner: string, due: string, status: 'open'|'in-progress'|'done'|'blocked', cal: boolean, priority: ''|'A'|'B'|'C', kind: ''|'task'|'decision'|'info', created: string, time?: string, duration?: number }>} items
+ * @property {Array<{ id: string, text: string, owner: string, due: string, status: 'open'|'in-progress'|'done'|'blocked', cal: boolean, priority?: ''|'A'|'B'|'C', kind?: ''|'task'|'decision'|'info', created?: string, time?: string, duration?: number }>} items
  */
 
 /**
