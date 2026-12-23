@@ -69,6 +69,13 @@
   padding-top: var(--spacing-sm);
 }
 
+/* Why the hand-over is locked, beside the hint and not in a line of its own:
+   it goes with the first mark, and a table that moved up would put the minus
+   under the pointer of the next click. */
+.data-collection-plan__hint[data-handover-problem] {
+  text-align: right;
+}
+
 /* The check sheet scrolls in itself, so that the column names stay in view
    while counting. On a very low window the body scrolls as well. */
 .data-collection-plan__body > .data-collection-plan__panel--fill {
