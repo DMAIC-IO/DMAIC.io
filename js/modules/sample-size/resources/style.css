@@ -53,3 +53,8 @@
   text-align: center;
   gap: var(--spacing-md);
 }
+
+/* Category buttons: the line break after the symbol comes from the label. */
+.smpsize__toggle-btn {
+  white-space: pre-line;
+}

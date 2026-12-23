@@ -100,7 +100,7 @@ export function kpiOf(a, t, lang) {
  */
 export function powerChartOf(a, t, lang) {
   const pct = powerPct(a.power, lang);
-  const solution = !a.capExceeded;
+  const solution = a.nRequired !== null && !a.capExceeded;
   return {
     title: t('sectionCurve'),
     xLabel: `n${perGroup(a, t)}`,

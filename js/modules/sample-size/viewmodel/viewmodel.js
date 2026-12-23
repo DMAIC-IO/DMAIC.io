@@ -67,14 +67,14 @@ export default createModule({
        */
       typeActiveClass(type) { return this.model.testType === type ? 'btn--active' : ''; },
 
-      /** „σ² Varianzen“. */
-      get catVarianceLabel() { return `σ² ${this.t('catVariance')}`; },
+      /** „σ² Varianzen“; symbol and name on two lines, so all four buttons look alike. */
+      get catVarianceLabel() { return `σ²\n${this.t('catVariance')}`; },
       /** „μ Mittelwerte“. */
-      get catMeanLabel() { return `μ ${this.t('catMean')}`; },
+      get catMeanLabel() { return `μ\n${this.t('catMean')}`; },
       /** „p Anteile“. */
-      get catProportionLabel() { return `p ${this.t('catProportion')}`; },
+      get catProportionLabel() { return `p\n${this.t('catProportion')}`; },
       /** „λ Raten“. */
-      get catRateLabel() { return `λ ${this.t('catRate')}`; },
+      get catRateLabel() { return `λ\n${this.t('catRate')}`; },
       /** „Soll-Standardabw. (σ₀)“. */
       get hypothesizedStdLabel() { return `${this.t('hypothesizedStd')} (σ₀)`; },
       /** „Erw. Standardabw. (σ₁)“. */

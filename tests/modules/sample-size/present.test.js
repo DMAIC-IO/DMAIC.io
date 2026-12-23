@@ -100,6 +100,8 @@ suite('sample-size: Darstellung', () => {
     assertEqual(summaryText(same, T('de'), 'de'), 'Kein Unterschied');
     assertEqual(kpiOf(same, T('de'), 'de').n, '—');
     assertEqual(kpiOf(same, T('de'), 'de').exact, '');
+    const against = count('proportion', 'one', { proportionOne: { p0: 0.2, p1: 0.1 } });
+    for (const blocked of [same, against]) assertDeepEqual(powerChartOf(blocked, T('de'), 'de').series.map((x) => x.key), ['power']);
   });
 
   test('Power-Kurve am Deckel: ohne Lösungspunkt', () => {
