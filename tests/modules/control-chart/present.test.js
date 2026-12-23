@@ -44,7 +44,7 @@ suite('control-chart: Presenter', () => {
   test('KPI-Leiste Altprojekt I-MR: Texte wie die Altform (en), Dezimalkomma in de', async () => {
     const en = kpiOf(A_IMR, await translator('en'), 'en');
     assertDeepEqual(en, {
-      cl: '10.0000', stageHint: '', sigmaText: 'σ̂ = 0.1000', ucl: '10.300', lcl: '9.700', violations: 6,
+      cl: '10.0000', stageHint: '', sigmaText: 'σ̂ = 0.1000', ucl: '10.300', lcl: '9.700', violations: 3,
       ofText: 'of 30 data points', violationsClass: 'dmike-kpi--bad', cpk: '1.667', cpText: 'Cp = 1.833', cpkClass: 'dmike-kpi--good',
     });
     const de = kpiOf(A_IMR, await translator('de'), 'de');
@@ -86,7 +86,7 @@ suite('control-chart: Presenter', () => {
     assertTrue(Object.keys(views).every((k) => CHART_KEYS.includes(k)), 'Schlüssel ohne Feld');
     assertEqual(views.i.title, 'I-Chart — Durchmesser');
     assertEqual(views.mr.title, 'MR-Chart — Durchmesser');
-    assertEqual(views.i.badge.text, '5 violations');
+    assertEqual(views.i.badge.text, '2 violations');
     assertEqual(views.mr.badge.text, '2 violations');
     assertEqual(views.i.legacyEditKey, 'i');
     assertEqual(views.mr.legacyEditKey, 'mr');
@@ -98,7 +98,7 @@ suite('control-chart: Presenter', () => {
     assertDeepEqual(i, {
       title: '', xLabel: 'Sample', yLabel: 'Individual Value', showLegend: false, showTitle: false,
       values: DURCHMESSER, cl: [10], ucl: [10.3], lcl: [9.7], sigma: [0.1],
-      violationIndices: [20, 24, 25, 26, 28], excludedIndices: [20], baselineEnd: 20, usl: 10.5, lsl: 9.4,
+      violationIndices: [20, 28], excludedIndices: [20], baselineEnd: 20, usl: 10.5, lsl: 9.4,
     });
     const mr = plain(chartConfig(A_IMR, 1, LEGACY, t, 'de'));
     assertEqual(mr.values.length, 30);
@@ -142,18 +142,18 @@ suite('control-chart: Presenter', () => {
 
   test('Verletzungsliste: je Paar einmal, nach Punkt, Anmerkung mit ⊘', () => {
     const rows = violationRowsOf(A_IMR, LEGACY.annotations, gt, gt);
-    assertDeepEqual(rows.map((r) => [r.index, r.ruleId]), [[20, 1], [20, 1], [21, 1], [24, 6], [25, 6], [26, 6], [28, 6]]);
-    assertDeepEqual(rows.map((r) => r.chart), ['i', 'mr', 'mr', 'i', 'i', 'i', 'i'].map((k) => `chartName_${k}`));
+    assertDeepEqual(rows.map((r) => [r.index, r.ruleId]), [[20, 1], [20, 1], [21, 1], [28, 6]]);
+    assertDeepEqual(rows.map((r) => r.chart), ['i', 'mr', 'mr', 'i'].map((k) => `chartName_${k}`));
     assertDeepEqual(plain(rows[0]), {
       index: 20, ruleId: 1, idx: 'common.pointLabel{"n":21}', chart: 'chartName_i', rule: 'common.ruleLabel{"n":1}', desc: 'common.nelson.1.short',
       hasAnn: true, annText: 'Werkzeugwechsel ⊘', annExcluded: true, annMeta: '',
     });
-    assertDeepEqual([rows[6].hasAnn, rows[6].annText, rows[6].annExcluded], [true, 'Messung wiederholt', false]);
+    assertDeepEqual([rows[3].hasAnn, rows[3].annText, rows[3].annExcluded], [true, 'Messung wiederholt', false]);
     assertDeepEqual([rows[2].hasAnn, rows[2].annText, rows[2].annExcluded], [false, '', false]);
     const ann = { 20: { comment: 'x', excluded: false, date: '2026-12-14', user: 'Anna' }, 21: { comment: 'y', excluded: false, date: '', user: 'Bo' },
-      24: { comment: 'z', excluded: false, date: '2026-12-14', user: '' } };
+      28: { comment: 'z', excluded: false, date: '2026-12-14', user: '' } };
     const meta = violationRowsOf(A_IMR, ann, gt, gt, 'de').map((r) => r.annMeta);
-    assertDeepEqual(meta, ['14.12.2026 · Anna', '14.12.2026 · Anna', 'Bo', '14.12.2026', '', '', '']);
+    assertDeepEqual(meta, ['14.12.2026 · Anna', '14.12.2026 · Anna', 'Bo', '14.12.2026']);
     assertEqual(violationRowsOf(A_IMR, ann, gt, gt, 'en')[0].annMeta, '12/14/2026 · Anna');
     const dup = { ...A_IMR, primaryViolations: [{ index: 3, ruleId: 2 }, { index: 1, ruleId: 5 }, { index: 3, ruleId: 2 }], secondaryViolations: [] };
     assertDeepEqual(violationRowsOf(dup, {}, gt, gt).map((r) => [r.index, r.ruleId]), [[1, 5], [3, 2]]);

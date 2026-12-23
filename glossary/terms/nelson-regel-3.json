@@ -2,18 +2,18 @@
   "id": "nelson-regel-3",
   "category": "spc",
   "title": {
-    "de": "Nelson-Regel 3: 6 Punkte steigend oder fallend",
-    "en": "Nelson Rule 3: 6 points rising or falling"
+    "de": "Nelson-Regel 3: 6 Anstiege oder Abfälle in Folge",
+    "en": "Nelson Rule 3: 6 rises or falls in a row"
   },
   "short": {
-    "de": "6 Punkte in Folge steigen stetig an oder fallen stetig ab — Hinweis auf einen Trend bzw. eine {{term:drift-test|Drift}}.",
-    "en": "6 points in a row steadily increase or steadily decrease — a sign of a trend or {{term:drift-test|drift}}."
+    "de": "Die Werte steigen 6-mal in Folge oder fallen 6-mal in Folge (7 Punkte) — Hinweis auf einen Trend bzw. eine {{term:drift-test|Drift}}.",
+    "en": "The values rise 6 times in a row or fall 6 times in a row (7 points) — a sign of a trend or {{term:drift-test|drift}}."
   },
   "definition": {
     "de": [
       {
         "type": "paragraph",
-        "text": "**Muster:** Jeder der 6 aufeinanderfolgenden Punkte ist größer (bzw. kleiner) als sein Vorgänger."
+        "text": "**Muster:** 6-mal in Folge ist ein Punkt größer (bzw. kleiner) als sein Vorgänger. Dafür braucht es 7 Punkte; gezählt wird wie in Minitab. Markiert wird der Punkt, der das Muster vollendet."
       },
       {
         "type": "paragraph",
@@ -43,7 +43,7 @@
     "en": [
       {
         "type": "paragraph",
-        "text": "**Pattern:** Each of 6 consecutive points is larger (or smaller) than the one before."
+        "text": "**Pattern:** 6 times in a row a point is larger (or smaller) than the one before. This takes 7 points; the count follows Minitab. The point that completes the pattern is marked."
       },
       {
         "type": "paragraph",

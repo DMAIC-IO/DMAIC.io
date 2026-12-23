@@ -13,7 +13,7 @@
     "de": [
       {
         "type": "paragraph",
-        "text": "Der **Drift-Test** prüft, ob ein Prozess- oder Messkennwert über die Zeit systematisch steigt oder fällt — ein Muster, das die {{term:nelson-regeln|Nelson-Regeln}} 3 (6 Punkte in Folge) manchmal erst spät erkennen, weil sie lokal auf kurze Läufe reagieren. Der Test führt eine einfache lineare Regression y_i über t_i (Zeitstempel oder Punkt-Index) durch und prüft die Steigung β₁ per zweiseitigem t-Test auf β₁ = 0."
+        "text": "Der **Drift-Test** prüft, ob ein Prozess- oder Messkennwert über die Zeit systematisch steigt oder fällt — ein Muster, das die {{term:nelson-regeln|Nelson-Regeln}} 3 (6 Anstiege oder Abfälle in Folge) manchmal erst spät erkennen, weil sie lokal auf kurze Läufe reagieren. Der Test führt eine einfache lineare Regression y_i über t_i (Zeitstempel oder Punkt-Index) durch und prüft die Steigung β₁ per zweiseitigem t-Test auf β₁ = 0."
       },
       {
         "type": "formula",
@@ -35,7 +35,7 @@
     "en": [
       {
         "type": "paragraph",
-        "text": "The **drift test** checks whether a process or measurement metric systematically rises or falls over time — a pattern that {{term:nelson-regeln|Nelson rule}} 3 (6 points in a row) sometimes catches only late, since it reacts to short local runs. The test runs a simple linear regression of y_i on t_i (timestamp or point index) and tests the slope β₁ with a two-sided t-test on β₁ = 0."
+        "text": "The **drift test** checks whether a process or measurement metric systematically rises or falls over time — a pattern that {{term:nelson-regeln|Nelson rule}} 3 (6 rises or falls in a row) sometimes catches only late, since it reacts to short local runs. The test runs a simple linear regression of y_i on t_i (timestamp or point index) and tests the slope β₁ with a two-sided t-test on β₁ = 0."
       },
       {
         "type": "formula",

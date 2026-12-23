@@ -63,7 +63,7 @@
           "items": [
             "Regel 1: 1 Punkt außerhalb UCL/LCL — eindeutige Sonderursache.",
             "Regel 2: 9 aufeinanderfolgende Punkte auf derselben Seite der Mittellinie — Niveauverschiebung.",
-            "Regel 3: 6 aufeinanderfolgende steigende oder fallende Punkte — Trend.",
+            "Regel 3: 6 Anstiege oder 6 Abfälle in Folge (7 Punkte) — Trend.",
             "Regel 5/6 (nur konstante Untergruppengröße): Zonen-basierte Frühwarnungen wie bei Shewhart-Karten."
           ]
         },

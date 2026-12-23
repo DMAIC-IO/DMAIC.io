@@ -2,18 +2,18 @@
   "id": "nelson-regel-4",
   "category": "spc",
   "title": {
-    "de": "Nelson-Regel 4: 14 Punkte alternierend",
-    "en": "Nelson Rule 4: 14 points alternating"
+    "de": "Nelson-Regel 4: 14 Schritte alternierend",
+    "en": "Nelson Rule 4: 14 steps alternating"
   },
   "short": {
-    "de": "14 Punkte in Folge springen abwechselnd auf und ab — Hinweis auf ein systematisches Zickzack.",
-    "en": "14 points in a row alternate up and down — a sign of a systematic zig-zag."
+    "de": "Die Werte springen 14-mal in Folge abwechselnd auf und ab (15 Punkte) — Hinweis auf ein systematisches Zickzack.",
+    "en": "The values alternate up and down 14 times in a row (15 points) — a sign of a systematic zig-zag."
   },
   "definition": {
     "de": [
       {
         "type": "paragraph",
-        "text": "**Muster:** 14 aufeinanderfolgende Punkte, bei denen jeder Punkt abwechselnd über und unter seinem Vorgänger liegt."
+        "text": "**Muster:** 14 Schritte in Folge, die abwechselnd nach oben und nach unten gehen. Dafür braucht es 15 Punkte; gezählt wird wie in Minitab. Markiert wird der Punkt, der das Muster vollendet."
       },
       {
         "type": "paragraph",
@@ -43,7 +43,7 @@
     "en": [
       {
         "type": "paragraph",
-        "text": "**Pattern:** 14 consecutive points where each point alternately lies above and below the one before."
+        "text": "**Pattern:** 14 consecutive steps that alternately go up and down. This takes 15 points; the count follows Minitab. The point that completes the pattern is marked."
       },
       {
         "type": "paragraph",

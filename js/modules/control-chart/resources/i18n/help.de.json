@@ -272,8 +272,8 @@
           "items": [
             "{{term:nelson-regel-1|Regel 1}}: 1 Punkt außerhalb der 3σ-Grenzen — deutlich außer Kontrolle.",
             "{{term:nelson-regel-2|Regel 2}}: 9 Punkte in Folge auf derselben Seite der Mittellinie — Niveauverschiebung.",
-            "{{term:nelson-regel-3|Regel 3}}: 6 Punkte in Folge steigend oder fallend — Trend.",
-            "{{term:nelson-regel-4|Regel 4}}: 14 Punkte in Folge abwechselnd steigend und fallend — systematisches Wechselmuster, etwa zwei Maschinen im Wechsel.",
+            "{{term:nelson-regel-3|Regel 3}}: 6 Anstiege oder 6 Abfälle in Folge (7 Punkte) — Trend.",
+            "{{term:nelson-regel-4|Regel 4}}: 14 Schritte in Folge abwechselnd auf und ab (15 Punkte) — systematisches Wechselmuster, etwa zwei Maschinen im Wechsel.",
             "{{term:nelson-regel-5|Regel 5}}: 2 von 3 Punkten jenseits 2σ (Zone A) auf derselben Seite — Nähe zur Grenze häufiger als erwartet.",
             "{{term:nelson-regel-6|Regel 6}}: 4 von 5 Punkten jenseits 1σ (Zone B oder A) auf derselben Seite — kleine Verschiebung des Niveaus.",
             "{{term:nelson-regel-7|Regel 7}}: 15 Punkte in Folge innerhalb 1σ (Zone C) beiderseits — weniger Streuung als die Grenzen erwarten lassen, oft Untergruppen aus gemischten Strömen oder zu weit gerechnete Grenzen.",

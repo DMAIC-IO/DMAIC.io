@@ -60,7 +60,7 @@
         {
           "type": "definition",
           "term": "{{term:nelson-regeln|Nelson rules}} 1–8",
-          "content": "Eight pattern tests on the {{term:regelkarte|control chart}} (point outside ±3σ, nine points in a row on one side of the centerline, six-point trend, points in {{term:sigma-zonen|sigma zones}} B/C etc.) {{ref:nelson-1984}}. Rules 1–6 are enabled by default; rules 7 and 8 (stratification) are optional. Every violation counts toward the traffic-light verdict."
+          "content": "Eight pattern tests on the {{term:regelkarte|control chart}} (point outside ±3σ, nine points in a row on one side of the centerline, six rises or falls in a row, points in {{term:sigma-zonen|sigma zones}} B/C etc.) {{ref:nelson-1984}}. Rules 1–6 are enabled by default; rules 7 and 8 (stratification) are optional. Every point of a pattern counts toward the traffic-light verdict, not only the last one."
         },
         {
           "type": "definition",

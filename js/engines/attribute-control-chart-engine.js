@@ -14,6 +14,8 @@
  * returned as scalars (so the chart renderer can draw a single horizontal line).
  */
 
+import { evaluatePatternRules } from './control-chart-engine.js';
+
 // ── Chart Type Definitions ──
 
 /**
@@ -272,63 +274,10 @@ export function evaluateAttributeRules(values, cl, ucl, lcl, sigma, enabledRules
     }
   }
 
-  // Rule 2: 9 consecutive same side of CL
-  if (enabled.has(2)) {
-    let count = 1, prevSide = 0;
-    for (let i = 0; i < n; i++) {
-      if (values[i] == null) { count = 0; prevSide = 0; continue; }
-      const s = values[i] > cl ? 1 : values[i] < cl ? -1 : 0;
-      if (s === 0) { count = 0; prevSide = 0; continue; }
-      if (s === prevSide) count++; else { count = 1; prevSide = s; }
-      if (count >= 9) {
-        for (let j = i - 8; j <= i; j++) violations.push({ index: j, ruleId: 2 });
-      }
-    }
-  }
-
-  // Rule 3: 6 consecutive increasing or decreasing
-  if (enabled.has(3)) {
-    let incr = 1, decr = 1;
-    for (let i = 1; i < n; i++) {
-      if (values[i] == null || values[i - 1] == null) { incr = 1; decr = 1; continue; }
-      if (values[i] > values[i - 1])      { incr++; decr = 1; }
-      else if (values[i] < values[i - 1]) { decr++; incr = 1; }
-      else { incr = 1; decr = 1; }
-      if (incr >= 6) for (let j = i - 5; j <= i; j++) violations.push({ index: j, ruleId: 3 });
-      if (decr >= 6) for (let j = i - 5; j <= i; j++) violations.push({ index: j, ruleId: 3 });
-    }
-  }
-
-  // Rules 5 & 6 require constant sigma (zones are only meaningful then)
-  if (!variableSigma && sigma > 0) {
-    if (enabled.has(5)) {
-      for (let i = 2; i < n; i++) {
-        if ([i, i - 1, i - 2].some(j => values[j] == null)) continue;
-        for (const dir of [1, -1]) {
-          const beyond = [i - 2, i - 1, i].filter(j => dir * (values[j] - cl) > 2 * sigma);
-          if (beyond.length >= 2) beyond.forEach(j => violations.push({ index: j, ruleId: 5 }));
-        }
-      }
-    }
-    if (enabled.has(6)) {
-      for (let i = 4; i < n; i++) {
-        if ([i, i - 1, i - 2, i - 3, i - 4].some(j => values[j] == null)) continue;
-        for (const dir of [1, -1]) {
-          const beyond = [i - 4, i - 3, i - 2, i - 1, i].filter(j => dir * (values[j] - cl) > sigma);
-          if (beyond.length >= 4) beyond.forEach(j => violations.push({ index: j, ruleId: 6 }));
-        }
-      }
-    }
-  }
-
-  // Deduplicate
-  const seen = new Set();
-  return violations.filter(v => {
-    const k = `${v.index}-${v.ruleId}`;
-    if (seen.has(k)) return false;
-    seen.add(k);
-    return true;
-  });
+  // Rules 2 and 3 everywhere; the zone rules 5 and 6 need a constant sigma.
+  const zones = !variableSigma && sigma > 0;
+  const patterns = [2, 3, 5, 6].filter((id) => enabled.has(id) && (id < 5 || zones));
+  return [...violations, ...evaluatePatternRules(values, cl, zones ? sigma : 1, patterns)];
 }
 
 // ── Unified Dispatcher (Algorithm Lab / Fixture Replay) ──

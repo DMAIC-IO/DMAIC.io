@@ -381,7 +381,7 @@ suite('control-chart: Model — Kommandos', () => {
     m.annotate({ index: 20, date: '2026-12-14', user: 'Anna' });
     m.annotate({ index: 999, comment: 'ghost' });
     const log = derived(m, ['signalLog'], LEGACY_SRC).signalLog;
-    assertDeepEqual(log.map((e) => e.index), [20, 21, 24, 25, 26, 28]);
+    assertDeepEqual(log.map((e) => e.index), [20, 21, 28]);
     assertDeepEqual(plain(log[0]), { index: 20, rules: [1], comment: 'Werkzeugwechsel', date: '2026-12-14', user: 'Anna', excluded: true, acknowledged: true, row: null });
     assertEqual(log[1].acknowledged, false);
     assertEqual(log.some((e) => e.index === 999), false);

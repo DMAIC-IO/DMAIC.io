@@ -63,7 +63,7 @@
           "items": [
             "Rule 1: 1 point outside UCL/LCL — clear special cause.",
             "Rule 2: 9 consecutive points on the same side of the center line — level shift.",
-            "Rule 3: 6 consecutive increasing or decreasing points — trend.",
+            "Rule 3: 6 rises or 6 falls in a row (7 points) — trend.",
             "Rules 5/6 (constant subgroup size only): zone-based early warnings, like on Shewhart charts."
           ]
         },

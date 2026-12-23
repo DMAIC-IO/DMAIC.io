@@ -463,18 +463,19 @@ export function computeXbarS(values, n, baselineEnd, stages, excludedIndices) {
  * @param {number|number[]} sigma — estimated sigma (scalar, or one per point)
  * @param {number[]} enabledRules — array of rule ids to check
  * @param {{start:number,end:number}[]} [segments] — stage segments of a staged chart
+ * @param {'last'|'run'} [mark='last'] — points that complete a pattern, or all its points
  * @returns {Violation[]}
  */
-export function evaluateNelsonRules(values, cl, sigma, enabledRules, segments) {
+export function evaluateNelsonRules(values, cl, sigma, enabledRules, segments, mark = 'last') {
   if (!Array.isArray(cl) && !Array.isArray(sigma)) {
-    return _evaluateNelsonRulesScalar(values, cl, sigma, enabledRules);
+    return _evaluateNelsonRulesScalar(values, cl, sigma, enabledRules, mark);
   }
   const at = (v, i) => (Array.isArray(v) ? v[i] : v);
   const segs = segments || _segmentsFromLimits(values.length, cl, sigma);
   const out = [];
   for (const seg of segs) {
     const part = _evaluateNelsonRulesScalar(
-      values.slice(seg.start, seg.end), at(cl, seg.start), at(sigma, seg.start), enabledRules,
+      values.slice(seg.start, seg.end), at(cl, seg.start), at(sigma, seg.start), enabledRules, mark,
     );
     for (const v of part) out.push({ index: v.index + seg.start, ruleId: v.ruleId });
   }
@@ -495,119 +496,95 @@ function _segmentsFromLimits(N, cl, sigma) {
   return segs;
 }
 
-function _evaluateNelsonRulesScalar(values, cl, sigma, enabledRules) {
-  const violations = [];
-  const n = values.length;
-  if (sigma === 0) return violations;
-
-  const side = (v) => (v > cl ? 1 : v < cl ? -1 : 0);
-  const zone = (v) => Math.abs(v - cl) / sigma;
-
+function _evaluateNelsonRulesScalar(values, cl, sigma, enabledRules, mark) {
+  if (sigma === 0) return [];
   const enabled = new Set(enabledRules);
-
+  const violations = [];
   // Rule 1: Beyond 3σ
   if (enabled.has(1)) {
-    for (let i = 0; i < n; i++) {
-      if (values[i] === null) continue;
-      if (zone(values[i]) > 3) violations.push({ index: i, ruleId: 1 });
-    }
+    values.forEach((v, i) => {
+      if (v !== null && Math.abs(v - cl) / sigma > 3) violations.push({ index: i, ruleId: 1 });
+    });
   }
+  return [...violations, ...evaluatePatternRules(values, cl, sigma, enabledRules, mark)];
+}
 
-  // Rule 2: 9 consecutive same side
-  if (enabled.has(2)) {
-    let count = 1, prevSide = 0;
+/**
+ * The pattern rules 2–8 for one series with fixed limits.
+ *
+ * Checked against Minitab 22.5.1 (2026-12-23): rules 3 and 4 count steps
+ * between points, so 6 rises need 7 points and 14 alternations need 15.
+ * `mark: 'last'` returns the points at which a pattern is complete, as Minitab
+ * does; `mark: 'run'` returns every point of the pattern (rules 5 and 6: every
+ * point beyond the zone).
+ *
+ * @param {(number|null|undefined)[]} values
+ * @param {number} cl
+ * @param {number} sigma — > 0 for the zone rules 5–8; rules 2–4 ignore it
+ * @param {number[]} enabledRules
+ * @param {'last'|'run'} [mark='last']
+ * @returns {Violation[]} without duplicates, by rule and then by index
+ */
+export function evaluatePatternRules(values, cl, sigma, enabledRules, mark = 'last') {
+  const enabled = new Set(enabledRules);
+  const n = values.length;
+  /** @type {Map<number, Set<number>>} */
+  const hits = new Map();
+  const flag = (ruleId, points) => {
+    if (!hits.has(ruleId)) hits.set(ruleId, new Set());
+    for (const j of mark === 'run' ? points : points.slice(-1)) hits.get(ruleId).add(j);
+  };
+  const span = (from, to) => Array.from({ length: to - from + 1 }, (_, k) => from + k);
+  const missing = (i) => values[i] === null || values[i] === undefined;
+
+  /** Signals wherever `need` points in a row satisfy `state` with the same non-zero result. */
+  const inARow = (ruleId, need, state) => {
+    if (!enabled.has(ruleId)) return;
+    let count = 0, prev = 0;
     for (let i = 0; i < n; i++) {
-      if (values[i] === null) { count = 0; prevSide = 0; continue; }
-      const s = side(values[i]);
-      if (s === 0) { count = 0; prevSide = 0; continue; }
-      if (s === prevSide) count++; else { count = 1; prevSide = s; }
-      if (count >= 9) {
-        for (let j = i - 8; j <= i; j++) violations.push({ index: j, ruleId: 2 });
-      }
+      const s = missing(i) ? 0 : state(values[i]);
+      count = s === 0 ? 0 : s === prev ? count + 1 : 1;
+      prev = s;
+      if (count >= need) flag(ruleId, span(i - need + 1, i));
     }
-  }
+  };
 
-  // Rule 3: 6 consecutive increasing or decreasing
-  if (enabled.has(3)) {
-    let incr = 1, decr = 1;
+  /** Signals wherever `need` steps in a row continue the pattern (need + 1 points). */
+  const steps = (ruleId, need, continues) => {
+    if (!enabled.has(ruleId)) return;
+    let count = 0, prev = 0;
     for (let i = 1; i < n; i++) {
-      if (values[i] === null || values[i - 1] === null) { incr = 1; decr = 1; continue; }
-      if (values[i] > values[i - 1]) { incr++; decr = 1; }
-      else if (values[i] < values[i - 1]) { decr++; incr = 1; }
-      else { incr = 1; decr = 1; }
-      if (incr >= 6) { for (let j = i - 5; j <= i; j++) violations.push({ index: j, ruleId: 3 }); }
-      if (decr >= 6) { for (let j = i - 5; j <= i; j++) violations.push({ index: j, ruleId: 3 }); }
+      const dir = missing(i) || missing(i - 1) ? 0 : Math.sign(values[i] - values[i - 1]);
+      count = dir === 0 ? 0 : continues(prev, dir) ? count + 1 : 1;
+      prev = dir;
+      if (count >= need) flag(ruleId, span(i - need, i));
     }
-  }
+  };
 
-  // Rule 4: 14 alternating up/down
-  // `alt` counts direction changes, i.e. points − 1: 14 points → alt = 13.
-  if (enabled.has(4)) {
-    let alt = 1;
-    for (let i = 2; i < n; i++) {
-      if (values[i] === null || values[i - 1] === null || values[i - 2] === null) { alt = 1; continue; }
-      const d1 = values[i - 1] - values[i - 2];
-      const d2v = values[i] - values[i - 1];
-      if ((d1 > 0 && d2v < 0) || (d1 < 0 && d2v > 0)) alt++;
-      else alt = 1;
-      if (alt >= 13) { for (let j = i - 13; j <= i; j++) violations.push({ index: j, ruleId: 4 }); }
-    }
-  }
-
-  // Rule 5: 2 of 3 beyond 2σ (same side)
-  if (enabled.has(5)) {
-    for (let i = 2; i < n; i++) {
-      if ([i, i - 1, i - 2].some(j => values[j] === null)) continue;
-      for (const dir of [1, -1]) {
-        const beyond = [i - 2, i - 1, i].filter(j => dir * (values[j] - cl) > 2 * sigma);
-        if (beyond.length >= 2) beyond.forEach(j => violations.push({ index: j, ruleId: 5 }));
+  /** Signals at a point beyond `k`σ when `need` of the last `size` points are beyond it on the same side. */
+  const zoneShare = (ruleId, need, size, k) => {
+    if (!enabled.has(ruleId)) return;
+    for (const dir of [1, -1]) {
+      const beyond = (i) => dir * (values[i] - cl) > k * sigma;
+      for (let i = 0; i < n; i++) {
+        if (missing(i) || !beyond(i)) continue;
+        const points = [];
+        for (let j = i; j >= 0 && j > i - size && !missing(j); j--) if (beyond(j)) points.unshift(j);
+        if (points.length >= need) flag(ruleId, points);
       }
     }
-  }
+  };
 
-  // Rule 6: 4 of 5 beyond 1σ (same side)
-  if (enabled.has(6)) {
-    for (let i = 4; i < n; i++) {
-      if ([i, i - 1, i - 2, i - 3, i - 4].some(j => values[j] === null)) continue;
-      for (const dir of [1, -1]) {
-        const beyond = [i - 4, i - 3, i - 2, i - 1, i].filter(j => dir * (values[j] - cl) > sigma);
-        if (beyond.length >= 4) beyond.forEach(j => violations.push({ index: j, ruleId: 6 }));
-      }
-    }
-  }
+  inARow(2, 9, (v) => Math.sign(v - cl));
+  steps(3, 6, (prev, dir) => dir === prev);
+  steps(4, 14, (prev, dir) => dir === -prev);
+  zoneShare(5, 2, 3, 2);
+  zoneShare(6, 4, 5, 1);
+  inARow(7, 15, (v) => (Math.abs(v - cl) / sigma <= 1 ? 1 : 0));
+  inARow(8, 8, (v) => (Math.abs(v - cl) / sigma > 1 ? 1 : 0));
 
-  // Rule 7: 15 consecutive in Zone C
-  if (enabled.has(7)) {
-    let count = 0;
-    for (let i = 0; i < n; i++) {
-      if (values[i] === null) { count = 0; continue; }
-      if (zone(values[i]) <= 1) count++; else count = 0;
-      if (count >= 15) {
-        for (let j = i - 14; j <= i; j++) violations.push({ index: j, ruleId: 7 });
-      }
-    }
-  }
-
-  // Rule 8: 8 consecutive beyond Zone C (both sides)
-  if (enabled.has(8)) {
-    let count = 0;
-    for (let i = 0; i < n; i++) {
-      if (values[i] === null) { count = 0; continue; }
-      if (zone(values[i]) > 1) count++; else count = 0;
-      if (count >= 8) {
-        for (let j = i - 7; j <= i; j++) violations.push({ index: j, ruleId: 8 });
-      }
-    }
-  }
-
-  // Deduplicate
-  const seen = new Set();
-  return violations.filter(v => {
-    const k = `${v.index}-${v.ruleId}`;
-    if (seen.has(k)) return false;
-    seen.add(k);
-    return true;
-  });
+  return [...hits].sort((a, b) => a[0] - b[0])
+    .flatMap(([ruleId, set]) => [...set].sort((a, b) => a - b).map((index) => ({ index, ruleId })));
 }
 
 // ── Cpk Calculator ──

@@ -136,13 +136,13 @@ suite('Attribute CC SPC — violation detection', () => {
     const vals = [6, 6, 6, 6, 6, 6, 6, 6, 6];
     const v = evaluateAttributeRules(vals, 5, 20, 0, 1, [2]);
     const idxs = [...new Set(v.map(x => x.index))].sort((a, b) => a - b);
-    assertEqual(JSON.stringify(idxs), JSON.stringify([0, 1, 2, 3, 4, 5, 6, 7, 8]));
+    assertEqual(JSON.stringify(idxs), JSON.stringify([8]));
   });
 
-  test('Rule 3: 6 consecutive increasing flagged', () => {
+  test('Rule 3: six rising points are no signal, the seventh completes six rises', () => {
     const v = evaluateAttributeRules([1, 2, 3, 4, 5, 6, 7], 4, 100, 0, 1, [3]);
-    const ruleIds = [...new Set(v.map(x => x.ruleId))];
-    assertEqual(ruleIds.includes(3), true);
+    assertEqual(JSON.stringify(v), JSON.stringify([{ index: 6, ruleId: 3 }]));
+    assertEqual(evaluateAttributeRules([1, 2, 3, 4, 5, 6], 4, 100, 0, 1, [3]).length, 0);
   });
 
   test('per-point (variable) limits flag a point beyond its own UCL', () => {

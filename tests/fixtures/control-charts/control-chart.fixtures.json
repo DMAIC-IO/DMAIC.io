@@ -599,7 +599,7 @@
         ]
       },
       "expected": {
-        "violationCount": 9,
+        "violationCount": 1,
         "rulesTriggered": [
           2
         ]
@@ -608,7 +608,7 @@
     {
       "id": "cc_nelson_rule3_6_increasing",
       "tier": "standard",
-      "description": "Nelson Rule 3 — 6 strictly increasing points",
+      "description": "Nelson Rule 3 — 6 rises (7 points) signal at the last point",
       "inputs": {
         "mode": "nelson",
         "cl": 10,
@@ -629,7 +629,7 @@
         ]
       },
       "expected": {
-        "violationCount": 7,
+        "violationCount": 1,
         "rulesTriggered": [
           3
         ]
@@ -656,7 +656,7 @@
         ]
       },
       "expected": {
-        "violationCount": 2,
+        "violationCount": 1,
         "rulesTriggered": [
           5
         ]
@@ -684,7 +684,7 @@
         ]
       },
       "expected": {
-        "violationCount": 4,
+        "violationCount": 1,
         "rulesTriggered": [
           6
         ]
@@ -693,7 +693,7 @@
     {
       "id": "cc_nelson_rule4_13_alternating_none",
       "tier": "edge",
-      "description": "Nelson Rule 4 — 13 alternating points do not signal (boundary, Minitab: 14 points)",
+      "description": "Nelson Rule 4 — 13 alternating points do not signal (Minitab: 15 points)",
       "inputs": {
         "mode": "nelson",
         "cl": 10,
@@ -723,9 +723,9 @@
       }
     },
     {
-      "id": "cc_nelson_rule4_14_alternating",
+      "id": "cc_nelson_rule4_15_alternating",
       "tier": "standard",
-      "description": "Nelson Rule 4 — 14 alternating points signal, all 14 flagged",
+      "description": "Nelson Rule 4 — 14 alternating steps (15 points) signal at the last point",
       "inputs": {
         "mode": "nelson",
         "cl": 10,
@@ -747,11 +747,12 @@
           10.5,
           9.5,
           10.5,
-          9.5
+          9.5,
+          10.5
         ]
       },
       "expected": {
-        "violationCount": 14,
+        "violationCount": 1,
         "rulesTriggered": [
           4
         ]
@@ -793,7 +794,7 @@
     {
       "id": "cc_nelson_rule7_15_zone_c",
       "tier": "standard",
-      "description": "Nelson Rule 7 — 15 points within 1σ signal, all 15 flagged",
+      "description": "Nelson Rule 7 — 15 points within 1σ signal at the last point",
       "inputs": {
         "mode": "nelson",
         "cl": 10,
@@ -820,7 +821,7 @@
         ]
       },
       "expected": {
-        "violationCount": 15,
+        "violationCount": 1,
         "rulesTriggered": [
           7
         ]
@@ -855,7 +856,7 @@
     {
       "id": "cc_nelson_rule8_8_outside_c",
       "tier": "standard",
-      "description": "Nelson Rule 8 — 8 points beyond 1σ on both sides signal, all 8 flagged",
+      "description": "Nelson Rule 8 — 8 points beyond 1σ on both sides signal at the last point",
       "inputs": {
         "mode": "nelson",
         "cl": 10,
@@ -875,7 +876,7 @@
         ]
       },
       "expected": {
-        "violationCount": 8,
+        "violationCount": 1,
         "rulesTriggered": [
           8
         ]

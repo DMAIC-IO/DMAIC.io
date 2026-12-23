@@ -97,8 +97,8 @@
         "en": "I-MR Chart with Drift"
       },
       "description": {
-        "de": "50 Einzelmessungen mit linearem Aufwärtstrend (+0,6 über die Serie). Nelson-Regel 3 (sechs Punkte in Folge steigend) sollte mehrfach feuern.",
-        "en": "50 individual measurements with a linear upward drift (+0.6 across the series). Nelson rule 3 (six points in a row trending up) should fire multiple times."
+        "de": "50 Einzelmessungen mit linearem Aufwärtstrend (+0,6 über die Serie). Nelson-Regel 2 (neun Punkte in Folge auf einer Seite der Mittellinie) schlägt am Anfang und am Ende mehrfach an.",
+        "en": "50 individual measurements with a linear upward drift (+0.6 across the series). Nelson rule 2 (nine points in a row on one side of the center line) fires repeatedly at the start and at the end."
       },
       "source": "Qprovement synthetisch, NumPy default_rng, Seed=503",
       "license": "public-domain",

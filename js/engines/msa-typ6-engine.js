@@ -382,7 +382,8 @@ export function analyze(inputs) {
   const enabled = Array.isArray(inputs.enabledRules)
     ? inputs.enabledRules : DEFAULT_ENABLED_RULES;
   const primaryViolations = evaluateNelsonRules(
-    limits.primary.series, limits.primary.cl, limits.primary.sigma, enabled,
+    // Every point of a pattern: the verdict counts the affected points.
+    limits.primary.series, limits.primary.cl, limits.primary.sigma, enabled, undefined, 'run',
   );
   const byIndex = new Map();
   for (const viol of primaryViolations) {

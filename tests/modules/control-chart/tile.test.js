@@ -153,7 +153,7 @@ suite('control-chart Kachel: dieselben Zahlen wie das Modul', () => {
       empty: null, typeLabel: 'I-MR', colName: 'Durchmesser',
       stats: [['CL', '10.0000'], ['UCL', '10.3000'], ['LCL', '9.7000'], ['σ̂', '0.1000']],
       metrics: [
-        ['dashboard-spc__metric--bad', '6', 'dashboard.spcViolations', 'dashboard.spcOf'],
+        ['dashboard-spc__metric--bad', '3', 'dashboard.spcViolations', 'dashboard.spcOf'],
         ['dashboard-spc__metric--warn', '1', 'dashboard.spcOutOfSpec', 'dashboard.spcOf'],
         ['dashboard-spc__metric--ok', '1.667', 'Cpk', 'Cp = 1.833'],
       ],
@@ -161,7 +161,7 @@ suite('control-chart Kachel: dieselben Zahlen wie das Modul', () => {
     assertEqual(vm.stageNote, '');
     assertEqual(vm.chart.baselineEnd, 20);
     assertDeepEqual(vm.chart.cl, [10]);
-    assertDeepEqual(vm.chart.violationIndices, [20, 24, 25, 26, 28]);
+    assertDeepEqual(vm.chart.violationIndices, [20, 28]);
     assertDeepEqual(vm.chart.excludedIndices, [20]);
     assertDeepEqual([vm.chart.usl, vm.chart.lsl], [10.5, 9.4]);
   });

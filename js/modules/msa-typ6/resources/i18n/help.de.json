@@ -60,7 +60,7 @@
         {
           "type": "definition",
           "term": "{{term:nelson-regeln|Nelson-Regeln}} 1–8",
-          "content": "Acht Muster-Tests auf der {{term:regelkarte|Regelkarte}} (Punkt außerhalb ±3σ, neun Punkte in Folge auf einer Seite der {{term:mittellinie|Mittellinie}}, Trend über sechs Punkte, Punkte in den {{term:sigma-zonen|Sigma-Zonen}} B/C usw.) {{ref:nelson-1984}}. Default aktiviert sind Regel 1–6; Regel 7 und 8 (Stratifikation) sind optional zuschaltbar. Jede Verletzung zählt in die Ampel-Bewertung."
+          "content": "Acht Muster-Tests auf der {{term:regelkarte|Regelkarte}} (Punkt außerhalb ±3σ, neun Punkte in Folge auf einer Seite der {{term:mittellinie|Mittellinie}}, sechs Anstiege oder Abfälle in Folge, Punkte in den {{term:sigma-zonen|Sigma-Zonen}} B/C usw.) {{ref:nelson-1984}}. Default aktiviert sind Regel 1–6; Regel 7 und 8 (Stratifikation) sind optional zuschaltbar. Jeder Punkt eines auffälligen Musters zählt in die Ampel-Bewertung, nicht nur der letzte."
         },
         {
           "type": "definition",

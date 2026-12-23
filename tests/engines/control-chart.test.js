@@ -189,11 +189,11 @@ suite('Control Charts — Nelson tests 4, 7, 8 (hand cases, Nelson 1984 / Minita
   test('rule 4: 13 alternating points → no signal', () => {
     assertDeepEqual(flagged(alternating(13), 4), []);
   });
-  test('rule 4: 14 alternating points → all 14 flagged', () => {
-    assertDeepEqual(flagged(alternating(14), 4), range(0, 13));
+  test('rule 4: 14 alternating points → no signal (13 steps)', () => {
+    assertDeepEqual(flagged(alternating(14), 4), []);
   });
-  test('rule 4: 15 alternating points → all 15 flagged', () => {
-    assertDeepEqual(flagged(alternating(15), 4), range(0, 14));
+  test('rule 4: 15 alternating points → the last one', () => {
+    assertDeepEqual(flagged(alternating(15), 4), [14]);
   });
   test('rule 4: a tie in the middle breaks the run', () => {
     // 7 alternating, then a repeat of the previous value, then 7 alternating
@@ -207,21 +207,45 @@ suite('Control Charts — Nelson tests 4, 7, 8 (hand cases, Nelson 1984 / Minita
   test('rule 7: 14 points within 1σ → no signal', () => {
     assertDeepEqual(flagged(Array(14).fill(0.5), 7), []);
   });
-  test('rule 7: 15 points within 1σ → all 15 flagged', () => {
-    assertDeepEqual(flagged(Array(15).fill(0.5), 7), range(0, 14));
+  test('rule 7: 15 points within 1σ → the last one', () => {
+    assertDeepEqual(flagged(Array(15).fill(0.5), 7), [14]);
   });
   test('rule 7: a point exactly at 1σ counts as inside', () => {
     const v = [...Array(7).fill(0.5), 1, ...Array(7).fill(-0.5)];
-    assertDeepEqual(flagged(v, 7), range(0, 14));
+    assertDeepEqual(flagged(v, 7), [14]);
   });
   test('rule 8: 7 points beyond 1σ (both sides) → no signal', () => {
     assertDeepEqual(flagged([1.5, -1.5, 1.5, -1.5, 1.5, -1.5, 1.5], 8), []);
   });
-  test('rule 8: 8 points beyond 1σ (both sides) → all 8 flagged', () => {
-    assertDeepEqual(flagged([1.5, -1.5, 1.5, -1.5, 1.5, -1.5, 1.5, -1.5], 8), range(0, 7));
+  test('rule 8: 8 points beyond 1σ (both sides) → the last one', () => {
+    assertDeepEqual(flagged([1.5, -1.5, 1.5, -1.5, 1.5, -1.5, 1.5, -1.5], 8), [7]);
   });
   test('rule 8: a point exactly at 1σ is not beyond', () => {
     assertDeepEqual(flagged([1.5, -1.5, 1.5, -1.5, 1, 1.5, -1.5, 1.5, -1.5], 8), []);
+  });
+});
+
+// Minitab 22.5.1, I chart, mean 0, σ 1, all tests, default K (0-based indices).
+// Source: tools/fixture-generator/minitab/session-2026-12-23-results.json
+suite('Control Charts — Nelson tests against Minitab 22', () => {
+  const c1 = [3, -4, 2, -5, 5, 8, 4, 9, 3, 7, 2, 6, 5, 4, -3, 4, -6, 23, 3,
+    24, -4, 2, -3, -14, -16, -2, -13, -15, 4, -7, -4, -1, 2, 5, 8, 1, -2].map(x => x / 10);
+  const c4 = [5, -7, -4, -1, 2, 5, 8, -9, -6, -3, 0, 3, 6, 9, 9,
+    -3, 3, -3, 3, -3, 3, -3, 3, -3, 3, -3, 3, -3,
+    -3, 3, -3, 3, -3, 3, -3, 3, -3, 3, -3, 3, -3, 3, -3, -3].map(x => x / 10);
+  const byRule = (v) => Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8]
+    .map(r => [r, flagged(v, r)]).filter(([, idx]) => idx.length));
+
+  test('mixed series: the same failed points as Minitab', () => {
+    assertDeepEqual(byRule(c1), { 2: [12, 13], 5: [19], 6: [27], 7: [14, 15, 16] });
+  });
+  test('tests 3 and 4 need 7 and 15 points', () => {
+    assertDeepEqual(byRule(c4), { 3: [13], 4: [42], 7: range(14, 43) });
+  });
+  test("mark 'run' returns every point of the pattern", () => {
+    const run = evaluateNelsonRules(c4, 0, 1, [3, 4], undefined, 'run');
+    assertDeepEqual(run.filter(v => v.ruleId === 3).map(v => v.index), range(7, 13));
+    assertDeepEqual(run.filter(v => v.ruleId === 4).map(v => v.index), range(28, 42));
   });
 });
 
@@ -300,7 +324,7 @@ suite('Control Charts — Nelson rules on staged limits', () => {
     const v = [1, 1, 1, 1, 1, 1, 1, 1, 1];
     const segs = [{ start: 0, end: 5 }, { start: 5, end: 9 }];
     assertDeepEqual(evaluateNelsonRules(v, flat, Array(9).fill(2), [2], segs), []);
-    assertEqual(evaluateNelsonRules(v, 0, 2, [2]).length, 9);
+    assertEqual(evaluateNelsonRules(v, 0, 2, [2]).length, 1);
   });
 
   test('indices of later stages keep their position in the series', () => {
