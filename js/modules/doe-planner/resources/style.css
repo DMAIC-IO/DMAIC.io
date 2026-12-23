@@ -49,9 +49,36 @@
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* ===== Container (split-panel via dmike-split) ===== */
+/* ===== Container ===== */
 .doe {
   animation: doe-fade-in 0.3s ease;
+}
+
+.doe__body {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The body scrolls: its parts keep their height. */
+.doe__body > * {
+  flex-shrink: 0;
+}
+
+/* ===== Tabs ===== */
+.doe__tab--factors {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-m);
+}
+
+/* Only as high as its content: the summary and the tab bar stand above it. */
+.doe__tab--design {
+  min-height: 0;
+}
+
+.doe__add-factor-btn,
+.doe__add-response-btn {
+  align-self: flex-start;
 }
 
 /* ===== Name Bar ===== */
@@ -125,28 +152,65 @@
   margin-bottom: var(--spacing-xs);
 }
 
-/* ===== Factor Rows ===== */
-.doe__factors-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-sm);
-  margin-bottom: var(--spacing-sm);
+/* ===== Factor and Response Tables =====
+   Input forms in table shape, not result tables: no `.dmike-table`, whose
+   tables carry the export button (tools/build/table-export-gates.mjs). */
+.doe__config-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
 }
 
-.doe__factor-row {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-sm);
-  background: var(--color-bg-secondary);
-  border-radius: var(--border-radius);
-  border: var(--border-width) solid var(--color-border-secondary);
+.doe__config-table th {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  text-align: left;
+  border-bottom: var(--border-width) solid var(--color-border-primary);
 }
 
-.doe__factor-top {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
+.doe__config-table td {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  vertical-align: middle;
+  border-bottom: var(--border-width) solid var(--color-border-secondary);
+}
+
+.doe__config-table tr:last-child td {
+  border-bottom: none;
+}
+
+.doe__col-letter,
+.doe__col-remove {
+  width: 44px;
+}
+
+.doe__col-name {
+  width: 24%;
+  min-width: 160px;
+}
+
+.doe__col-unit {
+  width: 110px;
+}
+
+.doe__col-kind {
+  width: 150px;
+}
+
+.doe__factors-table .doe__col-hard {
+  width: 130px;
+  text-align: center;
+}
+
+.doe__factor-name,
+.doe__factor-unit,
+.doe__factor-kind,
+.doe__response-name {
+  width: 100%;
+}
+
+.doe__response-unit {
+  width: 110px;
 }
 
 .doe__factor-letter {
@@ -160,16 +224,6 @@
   color: var(--doe-on-fill);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
-  flex-shrink: 0;
-}
-
-.doe__factor-name {
-  flex: 1;
-  min-width: 100px;
-}
-
-.doe__factor-unit--narrow {
-  width: 70px;
   flex-shrink: 0;
 }
 
@@ -226,30 +280,6 @@
   font-size: var(--font-size-xs);
 }
 
-/* ===== Response Rows ===== */
-.doe__responses-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-sm);
-  margin-bottom: var(--spacing-sm);
-}
-
-.doe__response-row {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-sm);
-  background: var(--color-bg-secondary);
-  border-radius: var(--border-radius);
-  border: var(--border-width) solid var(--color-border-secondary);
-}
-
-.doe__response-top {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-}
-
 .doe__response-letter {
   display: flex;
   align-items: center;
@@ -262,11 +292,6 @@
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
   flex-shrink: 0;
-}
-
-.doe__response-name {
-  flex: 1;
-  min-width: 100px;
 }
 
 /* ===== Design Type Selector ===== */
@@ -1037,6 +1062,7 @@
 .doe__summary-card {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--spacing-md);
   padding: var(--spacing-sm) var(--spacing-md);
   background: var(--color-bg-secondary);
@@ -1186,12 +1212,17 @@
 
 /* ===== Placeholder ===== */
 .doe__placeholder {
+  margin-bottom: var(--spacing-md);
   padding: var(--spacing-xl);
   text-align: center;
   color: var(--color-text-tertiary);
   background: var(--color-bg-secondary);
   border: var(--border-width) dashed var(--color-border-secondary);
   border-radius: var(--border-radius);
+}
+
+.doe__go-factors-btn {
+  margin-top: var(--spacing-sm);
 }
 
 /* ===== Design Evaluation ===== */
@@ -1452,6 +1483,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-xs);
+  margin-bottom: var(--spacing-sm);
   font-size: var(--font-size-sm);
   cursor: pointer;
   color: var(--color-text-secondary);

@@ -13,8 +13,11 @@ import { TableData } from '../../../js/core/table-data.js';
 import { State } from '../../../js/modules/doe-planner/domain/model.js';
 import { previewOrEmpty } from '../../../js/modules/doe-planner/viewmodel/runs.js';
 import {
-  mount, ready, bound, plan, threeFactors, designed, settle, typeIn, outputBadges, de, DATASHEET,
+  mount, ready, bound, plan as basePlan, threeFactors, designed, settle, typeIn, outputBadges, de, DATASHEET,
 } from './view-harness.js';
+
+/** The plan with the runs tab open: a grid on a hidden tab takes no focus and draws no rows. */
+const plan = (over = {}) => basePlan({ tab: 'runs', ...over });
 
 const grid = (root) => root.querySelector('.doe__preview-grid');
 const td = (root, r, c) => root.querySelector(`.doe__preview-grid td[data-row-idx="${r}"][data-col-idx="${c}"]`);

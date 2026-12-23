@@ -163,8 +163,9 @@ suite('doe-planner evop: phases', () => {
     assert(/^-?\d+,\d{4}$/.test(row[1].textContent), row[1].textContent);
     assert(/^±(\d+,\d{4}|∞)$/.test(row[2].textContent), row[2].textContent);
     assertEqual(h.$('.doe__evop-recommendation').textContent, de(`evopRec_${summary.overallRecommendation}`));
-    // Toggle, name, phase history, effect table title and its four column headers.
-    assertEqual(inputBadges(h.container).evop, 3 + 1 + 4);
+    // Toggle, name and phase history above the tabs; effect table title and its four column headers on the runs tab.
+    assertEqual(inputBadges(h.container).evop, 3);
+    assertEqual(h.$$('.doe__tab--runs .doe__evop-summary [data-help-key]').length, 1 + 4);
   });
 });
 

@@ -42,18 +42,10 @@ suite('doe-planner tabs: stored tab', () => {
 });
 
 suite('doe-planner tabs: tab bar', () => {
-  test('only the shown tab is active, selected and a Tab stop', async () => {
+  test('only the shown tab is active', async () => {
     const v = await view({ tab: 'design' });
     assertDeepEqual(['factors', 'design', 'runs'].map((id) => v.isTab(id)), [false, true, false]);
     assertDeepEqual(['factors', 'design', 'runs'].map((id) => v.tabClass(id)), ['', 'dmike-tab--active', '']);
-    assertDeepEqual(['factors', 'design', 'runs'].map((id) => v.tabSelected(id)), ['false', 'true', 'false']);
-    assertDeepEqual(['factors', 'design', 'runs'].map((id) => v.tabIndex(id)), [-1, 0, -1]);
-  });
-
-  test('goToFactors shows the factors', async () => {
-    const v = await view({ tab: 'runs' });
-    v.goToFactors();
-    assertEqual(v.model.tab, 'factors');
   });
 });
 

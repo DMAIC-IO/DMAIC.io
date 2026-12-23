@@ -60,17 +60,17 @@
         {
           "type": "definition",
           "term": "Faktoren und Zielgrößen",
-          "content": "Links stehen die Faktoren mit Einheit, Art und Stufen und darunter die Zielgrößen. Stetige Faktoren haben Zahlen als Stufen, kategoriale Namen. Sobald Faktoren, Zielgrößen und Plantyp vollständig sind, entsteht der Plan nach etwa einer Sekunde von selbst."
+          "content": "Im ersten Reiter stehen die Faktoren mit Einheit, Art und Stufen und darunter die Zielgrößen. Stetige Faktoren haben Zahlen als Stufen, kategoriale Namen. Sobald Faktoren, Zielgrößen und Plantyp vollständig sind, entsteht der Plan nach etwa einer Sekunde von selbst."
         },
         {
           "type": "definition",
           "term": "Plantyp",
-          "content": "Die Empfehlung schlägt einen Typ nach Faktorzahl und Stufen vor. Teilfaktorielle Pläne wählen eine Zelle der Auflösungstabelle, Plackett-Burman einen Plan, Taguchi ein Array; optimale Pläne (D, A, G) wählen Modellterme und Laufzahl und können Faktorkombinationen verbieten oder auf schon gemessenen Läufen eines Worksheets aufbauen."
+          "content": "Der Reiter „Design“ zeigt Plantyp und Parameter, daneben die Bewertung des Plans. Die Empfehlung schlägt einen Typ nach Faktorzahl und Stufen vor. Teilfaktorielle Pläne wählen eine Zelle der Auflösungstabelle, Plackett-Burman einen Plan, Taguchi ein Array; optimale Pläne (D, A, G) wählen Modellterme und Laufzahl und können Faktorkombinationen verbieten oder auf schon gemessenen Läufen eines Worksheets aufbauen."
         },
         {
           "type": "definition",
           "term": "Lauftabelle und Datenblatt",
-          "content": "Rechts steht die Vorschau des Plans; Werte darin gehen beim Erstellen ins Datenblatt. Danach werden die Ergebnisse im Datenblatt eingetragen, der Planer zeigt den Füllstand. Ändert sich der Plan, ist das Datenblatt veraltet und lässt sich neu erstellen. Nur echte Konfigurationsänderungen verwerfen den Plan; erneutes Anklicken des aktiven Plantyps oder dieselbe Laufzahl ändert nichts."
+          "content": "Der Reiter „Versuche“ zeigt die Vorschau des Plans; Werte darin gehen beim Erstellen ins Datenblatt. Danach werden die Ergebnisse im Datenblatt eingetragen, der Planer zeigt den Füllstand. Ändert sich der Plan, ist das Datenblatt veraltet und lässt sich neu erstellen. Nur echte Konfigurationsänderungen verwerfen den Plan; erneutes Anklicken des aktiven Plantyps oder dieselbe Laufzahl ändert nichts."
         },
         {
           "type": "definition",

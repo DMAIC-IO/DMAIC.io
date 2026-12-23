@@ -1,6 +1,6 @@
 /**
  * DoE Planner: view part "evaluation" (viewmodel/evaluation.js) in the
- * browser — summary of the input side, placeholder, the evaluation of a
+ * browser — summary above the tabs, placeholder, the evaluation of a
  * current design in the app language, the note while the design is
  * pending, the own text when the evaluation cannot be computed, the lab
  * links and the help badges of the output side.
@@ -17,7 +17,7 @@ suite('doe-planner evaluation: summary and placeholder', () => {
     assert(h.$('.doe__placeholder'), 'placeholder');
     assertEqual(h.$$('.doe__output-content').length, 0);
     assertEqual(h.$('.doe__summary-item--pending').textContent, de('configIncomplete'));
-    assertEqual(outputBadges(h.container), 1, 'the placeholder carries its badge');
+    assertEqual(outputBadges(h.container), 2, 'the placeholder of each result tab carries its badge');
     const frac = await mount(plan({ designType: 'frac' }));
     assertEqual(frac.$$('.doe__summary-item strong')[1].textContent, '?');
   });

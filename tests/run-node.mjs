@@ -266,6 +266,7 @@ const SKIP = new Set([
   'modules/data-import/viewmodel.test.js',
   'modules/doe-planner/tasks-view.test.js',
   'modules/doe-planner/factors-view.test.js',
+  'modules/doe-planner/tabs-view.test.js',
   'modules/doe-planner/design-view.test.js',
   'modules/doe-planner/optimal-view.test.js',
   'modules/doe-planner/evaluation-view.test.js',

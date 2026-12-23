@@ -1,9 +1,9 @@
 /**
  * D.Mike — DoE Planner: view part "evaluation" (viewmodel/evaluation.js)
  *
- * The design summary of the input side (planned runs, resolution, the
+ * The design summary above the tabs (planned runs, resolution, the
  * generated design or why there is none yet) and the evaluation of the
- * design on the output side: D-, A- and G-efficiency, condition number,
+ * design on the tab "design": D-, A- and G-efficiency, condition number,
  * leverage, VIF, alias structure and power. Everything is read from the
  * derivations `summary`, `valid`, `pending` and `evaluation`; while the
  * design does not belong to the configuration a note stands instead of
@@ -63,7 +63,7 @@ const vifClass = (v) => {
 
 /** @type {import('./state.types.js').DoePlannerViewFn} */
 export const evaluationView = (ctx) => ({
-  // ── Summary (input side) ──────────────────────────────────
+  // ── Summary (above the tabs) ──────────────────────────────────
 
   /** @returns {number|string} planned runs, '?' while unknown */
   get summaryRuns() { return this.summary.runs === null ? '?' : this.summary.runs; },
@@ -93,9 +93,6 @@ export const evaluationView = (ctx) => ({
   get responsesLabel() { return `${this.t('responses')}: `; },
 
   // ── Output side ───────────────────────────────────────────
-
-  /** Nothing to show yet: no design and a configuration that gives none. @returns {boolean} */
-  get showPlaceholder() { return !this.model.design && !this.valid; },
 
   /** @returns {boolean} the design waits for its regeneration */
   get evaluationPending() { return Boolean(this.model.design) && this.pending; },

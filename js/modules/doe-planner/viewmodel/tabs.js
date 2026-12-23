@@ -59,14 +59,10 @@ export const tabsView = () => ({
   /** @param {TabId} tab @returns {string} */
   tabClass(tab) { return this.isTab(tab) ? 'dmike-tab--active' : ''; },
 
-  /** @param {TabId} tab @returns {string} value of `aria-selected` */
-  tabSelected(tab) { return this.isTab(tab) ? 'true' : 'false'; },
-
-  /** @param {TabId} tab @returns {number} roving tabindex: the bar is one Tab stop */
-  tabIndex(tab) { return this.isTab(tab) ? 0 : -1; },
-
-  /** Shows the factors and responses. @returns {void} */
-  goToFactors() { this.model.tab = 'factors'; },
+  /** Shows the factors and responses: through the tab bar (`x-set="model.tab"`), as a click on the tab. @returns {void} */
+  goToFactors() {
+    /** @type {HTMLElement|null} */ (this.$root.querySelector('[role="tab"][data-tab="factors"]'))?.click();
+  },
 
   /** What the plan still needs, as a sentence; '' while it is valid. @returns {string} */
   get missingText() {

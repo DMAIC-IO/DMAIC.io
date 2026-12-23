@@ -116,12 +116,12 @@ suite('doe-planner factors: factors and responses', () => {
 });
 
 suite('doe-planner factors: help badges', () => {
-  test('badges: name 1, factors 2 and one per hard-to-change label, responses 2; none on the row buttons', async () => {
+  test('badges: name 1; factors and responses title, add button and each column header; none on the row buttons', async () => {
     const h = await mount(plan({ factors: [...plan().factors.slice(0, 1), { id: 2, name: 'B', unit: '', kind: 'continuous', levels: ['1', '2', '3'] }], responses: [{ name: 'Y', unit: '' }, { name: 'Z', unit: '' }] }));
     const b = inputBadges(h.container);
     assertEqual(b.name, 1);
-    assertEqual(b['fields.factors'], 2 + h.$$('.doe__factor-hard').length);
-    assertEqual(b['fields.responses'], 2);
+    assertEqual(b['fields.factors'], 2 + 5);
+    assertEqual(b['fields.responses'], 2 + 2);
     for (const sel of ['.doe__factor-remove-btn', '.doe__insert-level-btn', '.doe__remove-level-btn', '.doe__response-remove-btn']) {
       assert(h.$$(sel).length > 0, sel);
       assert(h.$$(sel).every((el) => el.getAttribute('data-help-key') === ''), sel);

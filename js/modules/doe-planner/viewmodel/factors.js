@@ -39,6 +39,13 @@ export const factorsView = (ctx) => ({
   /** @param {number} i @returns {string} A, B, … */
   factorLetter(i) { return letter(i); },
 
+  /**
+   * Accessible name of a field in the factor table: the factor and the column.
+   * @param {number} i factor index @param {string} column text key of the column
+   * @returns {string}
+   */
+  factorFieldLabel(i, column) { return `${letter(i)}: ${this.t(column)}`; },
+
   /** @param {Factor} f @returns {boolean} */
   isCategorical(f) { return f.kind === 'categorical'; },
 
@@ -153,6 +160,13 @@ export const factorsView = (ctx) => ({
 
   /** @param {number} i @returns {string} Y1, Y2, … */
   responseLetter(i) { return `Y${i + 1}`; },
+
+  /**
+   * Accessible name of a field in the response table: the response and the column.
+   * @param {number} i response index @param {string} column text key of the column
+   * @returns {string}
+   */
+  responseFieldLabel(i, column) { return `${this.responseLetter(i)}: ${this.t(column)}`; },
 
   /** A response may go: more than the fewest remain. @returns {boolean} */
   get canRemoveResponse() { return this.model.responses.length > MIN_RESPONSES; },

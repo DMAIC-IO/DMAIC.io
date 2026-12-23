@@ -102,9 +102,9 @@ suite('doe-planner design: own choice of the type', () => {
     const h = await mount(plan({ designType: 'bb', factors: threeFactors() }));
     assert(h.$('.doe__bb-detail').textContent.startsWith('3 '), h.$('.doe__bb-detail').textContent);
     // Help badges as before: no panel title badge; parameters title, randomise, replicates,
-    // bb center points, the summary (3) and the new "new seed" button.
+    // bb center points and the "new seed" button.
     assertEqual(inputBadges(h.container)['fields.designType'], 2);
-    assertEqual(inputBadges(h.container)['fields.options'], 1 + 1 + 1 + 1 + 3 + 1);
+    assertEqual(inputBadges(h.container)['fields.options'], 1 + 1 + 1 + 1 + 1);
     const w = await mount(plan({ designType: 'bb' }));
     assertEqual(w.$('.doe__bb-warning').textContent, de('bbNotAvailable', { k: 2, min: 3, max: 7 }));
   });
@@ -114,8 +114,8 @@ suite('doe-planner design: general options', () => {
   test('randomise and center points bind; replicates and CCD settings through the field', async () => {
     const h = await mount(plan({ designType: 'ccd' }));
     assertEqual(h.$$('.doe__center-check').length, 0, 'no general center points for ccd');
-    // Help badges as before: title, randomise, replicates, alpha, ccd center points, summary (3), new seed.
-    assertEqual(inputBadges(h.container)['fields.options'], 1 + 1 + 1 + 2 + 3 + 1);
+    // Help badges as before: title, randomise, replicates, alpha, ccd center points, new seed.
+    assertEqual(inputBadges(h.container)['fields.options'], 1 + 1 + 1 + 2 + 1);
     assert(['.doe__replicates-input', '.doe__alpha-type-select', '.doe__ccd-cp-input'].every((q) => h.$(q).getAttribute('data-help-key') === ''), 'no badge on the inputs');
     h.$('.doe__randomize-check').click();
     await settle();
@@ -141,9 +141,10 @@ suite('doe-planner design: general options', () => {
   test('"new seed" draws another seed and a new design', async () => {
     const h = await ready(plan());
     const before = h.vm().model.seed;
-    // Help badges as before (full): design type 2; parameters 4, summary 3, plus "new seed".
+    // Help badges as before (full): design type 2; parameters 4 plus "new seed"; the summary above the tabs 3.
     assertEqual(inputBadges(h.container)['fields.designType'], 2);
-    assertEqual(inputBadges(h.container)['fields.options'], 8);
+    assertEqual(inputBadges(h.container)['fields.options'], 5);
+    assertEqual(h.$$('.doe__summary-card [data-help-key]').length, 3);
     assert(h.$$('.doe__design-opt').every((el) => el.getAttribute('data-help-key') === ''), 'no badge on the options');
     const btn = h.$('.doe__reshuffle-btn');
     assertEqual(btn.textContent, de('reshuffle'));
