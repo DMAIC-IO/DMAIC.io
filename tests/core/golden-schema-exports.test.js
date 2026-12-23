@@ -111,6 +111,7 @@ const ADDED_WITHOUT_BUMP = {
  */
 const ADDED_SINCE_GOLDEN = {
   'attribute-capability': '2.12.0',
+  'solution-selection': '2.12.0',
 };
 
 /** The modules the newest golden has to carry. @returns {string[]} */
