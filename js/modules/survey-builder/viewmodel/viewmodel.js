@@ -27,7 +27,7 @@ import { worksheetColumnsFor, worksheetStrings } from '../domain/handover/worksh
 import { vocStack, openTexts } from '../domain/handover/voc.js';
 import { kanoOwnEntries, kanoLegacyEntries, kanoStack } from '../domain/handover/kano.js';
 import {
-  KANO_FIELDS, HTML_TYPE, plain, buildFile, failure, send, resultOf, kanoQuestionIds, snapshot, titleOf,
+  KANO_FIELDS, HTML_TYPE, plain, buildFile, buildAllFiles, failure, send, resultOf, kanoQuestionIds, snapshot, titleOf,
 } from './tasks.js';
 import { reportDocument, reportFileName } from './report.js';
 import { outlineView } from './outline.js';
@@ -89,6 +89,27 @@ export default createModule({
         model.markExported();
         model.markSent({ recipientId });
         return file;
+      },
+    }),
+    buildAllRecipientFiles: asyncTask({
+      /** @returns {string|null} why there is nothing to build */
+      blocked() { return this.model.recipients.length > 0 ? null : this.t('exportAllNoRecipients'); },
+      /**
+       * The files of all recipients there are at the start. One deleted
+       * meanwhile keeps its file but is not marked; a cancelled run leaves
+       * everything as it was.
+       * @param {object} _args @param {{ signal: AbortSignal }} ctl
+       * @returns {Promise<{ fileName: string, files: Array<{ recipientId: string, fileName: string, mimeType: string, content: string }> }>}
+       */
+      async run(_args, { signal }) {
+        const model = /** @type {any} */ (this.model);
+        const survey = plain(model.survey);
+        survey.version = model.nextExportVersion;
+        const out = await buildAllFiles(survey, plain(model.recipients), this.t('allFilesFailed'));
+        signal.throwIfAborted();
+        model.markExported();
+        model.markAllSent({});
+        return out;
       },
     }),
     buildReport: asyncTask({

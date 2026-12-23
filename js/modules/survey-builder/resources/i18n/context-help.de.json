@@ -310,6 +310,12 @@
         "command": "Das Kommando als ein Objekt mit recipientId."
       }
     },
+    "markAllSent": {
+      "help": "Markiert alle Empfänger auf einmal als verschickt, ohne Dateien zu bauen, und hält dabei die aktuelle Fragebogen-Version fest. Liefert die Zahl der Empfänger.",
+      "params": {
+        "command": "Ein leeres Objekt; das Kommando nimmt keine Angaben."
+      }
+    },
     "importResponse": {
       "help": "Eine Antwortdatei einlesen, die der Fragebogen beim Empfänger gespeichert hat. Dateien dieses Fragebogens werden übernommen, auch die einer älteren Version; eine schon eingelesene, eine fremde oder eine kaputte Datei wird abgelehnt und als Meldung angezeigt.",
       "params": {
@@ -375,6 +381,11 @@
         "command": "Das Kommando als ein Objekt mit recipientId."
       }
     },
+    "buildAllRecipientFiles": {
+      "params": {
+        "command": "Ein leeres Objekt; der Ablauf nimmt keine Angaben."
+      }
+    },
     "buildReport": {
       "params": {
         "command": "Ein leeres Objekt; der Ablauf nimmt keine Angaben."
@@ -411,6 +422,12 @@
       "params": {
         "recipientId": "Der Empfänger.",
         "command": "Das Kommando als ein Objekt mit recipientId."
+      }
+    },
+    "buildAllRecipientFiles": {
+      "help": "Baut für jeden Empfänger die persönliche Fragebogen-Datei, auch für schon verschickte, und markiert alle als verschickt. In der Oberfläche kommen die Dateien gesammelt als ZIP; vor dem Verschicken entpacken und jedem nur seine eigene Datei senden. Liefert den Namen der ZIP-Datei und je Empfänger Dateiname, Typ und Inhalt. Gleiche Namen bekommen eine Nummer.",
+      "cancel": {
+        "help": "Bricht das Bauen ab; kein Empfänger wird markiert."
       }
     },
     "buildReport": {

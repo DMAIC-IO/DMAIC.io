@@ -8,8 +8,12 @@
  *
  * „HTML erzeugen“ starts the run `buildRecipientFile` and downloads its
  * file; the run marks the recipient as sent with the version it settles on.
+ * „Alle als ZIP“ does the same for all recipients at once (run
+ * `buildAllRecipientFiles`) and packs the files into one archive.
  */
-import { downloadBuiltFile } from './tasks.js';
+import { downloadBuiltFile, startTask } from './tasks.js';
+import { downloadBlob } from '../../../core/export-utils.js';
+import { buildZip } from '../../../core/zip-write.js';
 import { formatDateTime, fmtPct } from '../domain/labels.js';
 import { localeOf } from '../../../core/locale.js';
 
@@ -64,5 +68,16 @@ export const recipientsView = (ctx) => ({
   async exportForRecipient(id) {
     if (!this.model.recipients.some((x) => x.id === id)) return;
     await downloadBuiltFile(this, ctx, 'buildRecipientFile', { recipientId: id });
+  },
+
+  /**
+   * „Alle als ZIP“: the files of all recipients in one archive, downloaded.
+   * @returns {Promise<void>}
+   */
+  async exportAllRecipients() {
+    const out = await startTask(this, ctx, 'buildAllRecipientFiles', {});
+    if (out.status !== 'done') return;
+    const zip = buildZip(out.value.files.map((/** @type {any} */ f) => ({ name: f.fileName, content: f.content })));
+    downloadBlob(new Blob([zip], { type: 'application/zip' }), out.value.fileName);
   },
 });

@@ -505,6 +505,14 @@ export class SurveyModel extends defineModel({
         r.sentVersion = this.survey.version;
       },
     }),
+    markAllSent: command({
+      returns: number({ integer: true }),
+      run() {
+        const sentAt = new Date().toISOString();
+        for (const r of this.recipients) Object.assign(r, { sentAt, sentVersion: this.survey.version });
+        return this.recipients.length;
+      },
+    }),
 
     // ── Antworten ─────────────────────────────────────────
     importResponse: command({

@@ -364,6 +364,18 @@ suite('survey-builder commands — recipients', () => {
   });
 });
 
+suite('survey-builder commands — markAllSent', () => {
+  test('stamps every recipient with the same time and the current version, and keeps who has answered', () => {
+    const m = load(MIXED);
+    const answered = [...m.answeredRecipientIds];
+    assertEqual(m.markAllSent({}), m.recipients.length);
+    assertEqual(new Set(m.recipients.map((r) => r.sentAt)).size, 1);
+    assertEqual(typeof m.recipients[0].sentAt, 'string');
+    assertEqual(m.recipients.every((r) => r.sentVersion === m.survey.version), true);
+    assertDeepEqual([...m.answeredRecipientIds], answered);
+  });
+});
+
 suite('survey-builder commands — responses', () => {
   test('importResponse stores the cleaned answers in the stored form and reports orphans', () => {
     const json = responseFile();

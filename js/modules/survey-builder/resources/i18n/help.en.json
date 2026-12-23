@@ -20,7 +20,7 @@
         {
           "type": "definition",
           "term": "Recipients",
-          "content": "Create one HTML file per recipient. The list shows who received which version and who has already answered."
+          "content": "Create one HTML file per recipient, one at a time or for all at once as a ZIP. Unpack the ZIP before sending: each person gets only their own file. The list shows who received which version and who has already answered."
         },
         {
           "type": "definition",

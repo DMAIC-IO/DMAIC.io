@@ -816,6 +816,9 @@ dieselbe Aktion; die Nebenwirkungen (zum Beispiel Exportmerker oder
 entscheidet der Nutzer. Erstes Modul mit dieser Form ist der
 Fragebogen-Baukasten (`buildSurveyFile`, `buildRecipientFile`, `buildReport`;
 seit der Umstellung flache Aktionsnamen ohne Teil-Präfix).
+Packt die Oberfläche mehrere Dateien in ein Archiv, liefert die Aktion sie
+einzeln und lesbar: `buildAllRecipientFiles` gibt `{ fileName, files }`
+zurück, `files` mit je `{ recipientId, fileName, mimeType, content }`.
 
 ## Grenzen
 

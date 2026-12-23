@@ -152,6 +152,10 @@
  */
 
 /**
+ * @typedef {{}} MarkAllSentCommand
+ */
+
+/**
  * @typedef {object} ImportResponseCommand
  * @property {string} json
  * @property {string} fileName
@@ -217,6 +221,7 @@
  *   setRecipientField(cmd: SetRecipientFieldCommand): void,
  *   removeRecipient(cmd: RemoveRecipientCommand): void,
  *   markSent(cmd: MarkSentCommand): void,
+ *   markAllSent(cmd: MarkAllSentCommand): number,
  *   importResponse(cmd: ImportResponseCommand): { status: 'ok'|'older'|'duplicate'|'foreign'|'invalid', orphanIds: string[], unknownRecipient: boolean },
  *   removeResponse(cmd: RemoveResponseCommand): void,
  *   setFilter(cmd: SetFilterCommand): void,
@@ -224,7 +229,7 @@
  *   setKanoTarget(cmd: SetKanoTargetCommand): void,
  *   setKanoTransfer(cmd: SetKanoTransferCommand): void,
  *   markVocTaken(cmd: MarkVocTakenCommand): void,
- *   execute(cmd: ({ type: 'setHeader' } & SetHeaderCommand) | ({ type: 'setSurveyLanguage' } & SetSurveyLanguageCommand) | ({ type: 'setAnonymous' } & SetAnonymousCommand) | ({ type: 'addSection' } & AddSectionCommand) | ({ type: 'setSectionField' } & SetSectionFieldCommand) | ({ type: 'moveSection' } & MoveSectionCommand) | ({ type: 'removeSection' } & RemoveSectionCommand) | ({ type: 'addQuestion' } & AddQuestionCommand) | ({ type: 'moveQuestion' } & MoveQuestionCommand) | ({ type: 'removeQuestion' } & RemoveQuestionCommand) | ({ type: 'setQuestionField' } & SetQuestionFieldCommand) | ({ type: 'setQuestionFlag' } & SetQuestionFlagCommand) | ({ type: 'changeQuestionType' } & ChangeQuestionTypeCommand) | ({ type: 'addItem' } & AddItemCommand) | ({ type: 'setItemField' } & SetItemFieldCommand) | ({ type: 'moveItem' } & MoveItemCommand) | ({ type: 'removeItem' } & RemoveItemCommand) | ({ type: 'setConditions' } & SetConditionsCommand) | ({ type: 'markExported' } & MarkExportedCommand) | ({ type: 'addRecipient' } & AddRecipientCommand) | ({ type: 'setRecipientField' } & SetRecipientFieldCommand) | ({ type: 'removeRecipient' } & RemoveRecipientCommand) | ({ type: 'markSent' } & MarkSentCommand) | ({ type: 'importResponse' } & ImportResponseCommand) | ({ type: 'removeResponse' } & RemoveResponseCommand) | ({ type: 'setFilter' } & SetFilterCommand) | ({ type: 'setGroupBy' } & SetGroupByCommand) | ({ type: 'setKanoTarget' } & SetKanoTargetCommand) | ({ type: 'setKanoTransfer' } & SetKanoTransferCommand) | ({ type: 'markVocTaken' } & MarkVocTakenCommand)): unknown,
+ *   execute(cmd: ({ type: 'setHeader' } & SetHeaderCommand) | ({ type: 'setSurveyLanguage' } & SetSurveyLanguageCommand) | ({ type: 'setAnonymous' } & SetAnonymousCommand) | ({ type: 'addSection' } & AddSectionCommand) | ({ type: 'setSectionField' } & SetSectionFieldCommand) | ({ type: 'moveSection' } & MoveSectionCommand) | ({ type: 'removeSection' } & RemoveSectionCommand) | ({ type: 'addQuestion' } & AddQuestionCommand) | ({ type: 'moveQuestion' } & MoveQuestionCommand) | ({ type: 'removeQuestion' } & RemoveQuestionCommand) | ({ type: 'setQuestionField' } & SetQuestionFieldCommand) | ({ type: 'setQuestionFlag' } & SetQuestionFlagCommand) | ({ type: 'changeQuestionType' } & ChangeQuestionTypeCommand) | ({ type: 'addItem' } & AddItemCommand) | ({ type: 'setItemField' } & SetItemFieldCommand) | ({ type: 'moveItem' } & MoveItemCommand) | ({ type: 'removeItem' } & RemoveItemCommand) | ({ type: 'setConditions' } & SetConditionsCommand) | ({ type: 'markExported' } & MarkExportedCommand) | ({ type: 'addRecipient' } & AddRecipientCommand) | ({ type: 'setRecipientField' } & SetRecipientFieldCommand) | ({ type: 'removeRecipient' } & RemoveRecipientCommand) | ({ type: 'markSent' } & MarkSentCommand) | ({ type: 'markAllSent' } & MarkAllSentCommand) | ({ type: 'importResponse' } & ImportResponseCommand) | ({ type: 'removeResponse' } & RemoveResponseCommand) | ({ type: 'setFilter' } & SetFilterCommand) | ({ type: 'setGroupBy' } & SetGroupByCommand) | ({ type: 'setKanoTarget' } & SetKanoTargetCommand) | ({ type: 'setKanoTransfer' } & SetKanoTransferCommand) | ({ type: 'markVocTaken' } & MarkVocTakenCommand)): unknown,
  *   toJSON(): object,
  *   hasContent(): boolean,
  *   readonly context: import('../../../core/model.js').ModelContext,

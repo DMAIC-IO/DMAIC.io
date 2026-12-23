@@ -30026,6 +30026,22 @@ export const API_REGISTRY = {
           }
         }
       },
+      "markAllSent": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "number",
+        "help": "",
+        "keysOf": "markAllSent",
+        "keysHelp": "actions.markAllSent.params",
+        "keys": {}
+      },
       "importResponse": {
         "target": "model",
         "params": [
@@ -30257,6 +30273,34 @@ export const API_REGISTRY = {
         "returns": "{ cancelled: boolean }",
         "help": "",
         "helpKey": "asyncTasks.buildRecipientFile.cancel.help"
+      },
+      "buildAllRecipientFiles": {
+        "target": "asyncTask",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "any",
+        "help": "",
+        "keysOf": "buildAllRecipientFiles",
+        "keysHelp": "asyncTasks.buildAllRecipientFiles.params",
+        "keys": {},
+        "task": "buildAllRecipientFiles",
+        "op": "start",
+        "helpKey": "asyncTasks.buildAllRecipientFiles.help"
+      },
+      "buildAllRecipientFiles.cancel": {
+        "target": "asyncTask",
+        "task": "buildAllRecipientFiles",
+        "op": "cancel",
+        "params": [],
+        "returns": "{ cancelled: boolean }",
+        "help": "",
+        "helpKey": "asyncTasks.buildAllRecipientFiles.cancel.help"
       },
       "buildReport": {
         "target": "asyncTask",
@@ -30779,6 +30823,11 @@ export const API_REGISTRY = {
         "params": [
           "recipientId"
         ]
+      },
+      {
+        "name": "buildAllRecipientFiles",
+        "auto": false,
+        "params": []
       },
       {
         "name": "buildReport",

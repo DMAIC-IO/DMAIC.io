@@ -250,6 +250,9 @@
         <button class="btn btn--sm btn--secondary" type="button" data-ref="addRecipient" data-help-key="modules.survey-builder.actions.addRecipient.help" x-command="addRecipient">
           <span class="icon icon--sm" data-icon="action.add" aria-hidden="true"></span><span x-text="t('addRecipient')"></span>
         </button>
+        <button class="btn btn--sm btn--secondary" type="button" data-ref="exportAllRecipients" data-help-key="modules.survey-builder.asyncTasks.buildAllRecipientFiles.help" x-show="hasRecipients" @click="exportAllRecipients()">
+          <span class="icon icon--sm" data-icon="action.download" aria-hidden="true"></span><span x-text="t('exportAllRecipients')"></span>
+        </button>
         <span class="survey-builder__counts" data-ref="recipientCounts" x-text="countsLine"></span>
       </div>
       <div class="dmike-infobox dmike-infobox--info" data-ref="anonymousInfo"

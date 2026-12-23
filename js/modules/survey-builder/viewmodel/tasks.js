@@ -14,6 +14,10 @@
  * built, the export is marked and the recipient is marked as sent with the
  * version it settled on.
  *
+ * `buildAllRecipientFiles` builds the files of all recipients at once, with
+ * numbered names where two would be the same; the interface packs them into
+ * one ZIP.
+ *
  * The hand-overs `toWorksheet`, `takeToVocTree` and `handOverToKano` send
  * one stack each through `instances.interact`: all or nothing. Kano is read
  * with a stack of its own, which leaves the view alone. A write stack may
@@ -27,6 +31,7 @@
 import { userError } from '../../../core/user-error.js';
 import { rejectedText } from '../../../core/async-task.js';
 import { downloadBlob } from '../../../core/export-utils.js';
+import { uniqueFileNames } from '../../../core/zip-write.js';
 import { buildSurveyHtml, surveyFileName, runnerStringsOf } from '../io/questionnaire.js';
 import { documentOrder } from '../domain/conditions.js';
 import { loadTexts } from './texts.js';
@@ -56,6 +61,32 @@ export async function buildFile(survey, recipient, failed) {
       fileName: surveyFileName(survey, strings, recipient),
       mimeType: HTML_TYPE,
       content: buildSurveyHtml(survey, strings, { recipientId: recipient ? recipient.id : null }),
+    };
+  } catch (err) {
+    throw userError(failed, { cause: err });
+  }
+}
+
+/**
+ * The files of all recipients, and the name of the archive that holds them.
+ * @param {any} survey plain copy, `version` already settled
+ * @param {any[]} recipients plain copies
+ * @param {string} failed the error text if the build fails
+ * @returns {Promise<{ fileName: string, files: Array<{ recipientId: string, fileName: string, mimeType: string, content: string }> }>}
+ * @throws {Error} with `failed` as message and the cause attached
+ */
+export async function buildAllFiles(survey, recipients, failed) {
+  try {
+    const strings = runnerStringsOf(await loadTexts(survey.lang));
+    const names = uniqueFileNames(recipients.map((r) => surveyFileName(survey, strings, r)));
+    return {
+      fileName: surveyFileName(survey, strings, null).replace(/\.html$/, '.zip'),
+      files: recipients.map((r, i) => ({
+        recipientId: r.id,
+        fileName: names[i],
+        mimeType: HTML_TYPE,
+        content: buildSurveyHtml(survey, strings, { recipientId: r.id }),
+      })),
     };
   } catch (err) {
     throw userError(failed, { cause: err });

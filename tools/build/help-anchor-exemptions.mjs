@@ -54,6 +54,7 @@ export const HELP_ANCHOR_EXEMPTIONS = {
     { name: 'actions.removeRecipient', reason: 'Löschknopf je Empfängerzeile; ein Fragezeichen je Zeile wäre Rauschen' },
     { name: 'actions.buildRecipientFile', reason: 'Knopf je Empfängerzeile; ein Fragezeichen je Zeile wäre Rauschen' },
     { name: 'actions.markSent', reason: 'die Oberfläche markiert beim Erzeugen der Datei; ein eigener Knopf fehlt' },
+    { name: 'actions.markAllSent', reason: 'die Oberfläche markiert beim Erzeugen aller Dateien; ein eigener Knopf fehlt' },
     { name: 'actions.removeResponse', reason: 'Löschknopf je Antwortzeile; ein Fragezeichen je Zeile wäre Rauschen' },
     { name: 'fields.transfers', reason: 'Übergabebuch; sichtbar nur als Häkchen und Auswahl, deren Anker an den Übergabeaktionen hängen' },
     { name: 'fields.ui', reason: 'Stand der Oberfläche; Reiter, Filter, Gruppierung und Namensschalter sind einzeln verankert' },

@@ -8,7 +8,7 @@
  * (entries `recipientFile.example.<lang>`).
  */
 import { suite, test, assert, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
-import { mount, stored, settle, typeIn, de, helpEntry } from './view-harness.js';
+import { mount, stored, settle, until, typeIn, de, helpEntry } from './view-harness.js';
 import { loadTexts } from '../../../js/modules/survey-builder/viewmodel/texts.js';
 
 /** @param {string} path relative to this file @returns {Promise<any>} */
@@ -199,6 +199,75 @@ suite('survey-builder recipients: file cancelled', () => {
     await loadTexts(json.survey.lang);
     await settle();
     assertDeepEqual({ version: m.survey.version, exportedOnce: m.exportedOnce, dirty: m.dirtyStructure, ...sent() }, before);
+  });
+});
+
+suite('survey-builder recipients: all files', () => {
+  const start = (h) => h.vm()._asyncTaskHost.start('buildAllRecipientFiles', {});
+
+  test('one file per recipient, each the file of buildRecipientFile; all are sent with the version of the export', async () => {
+    const json = example();
+    json.dirtyStructure = true;
+    const h = await mount(json);
+    const out = await start(h);
+    assertEqual(out.status, 'done');
+    const m = h.vm().model;
+    const general = await h.vm()._asyncTaskHost.start('buildSurveyFile', {});
+    assertEqual(out.value.fileName, general.value.fileName.replace('.html', '.zip'));
+    assertDeepEqual(out.value.files.map((f) => f.recipientId), m.recipients.map((r) => r.id));
+    assertTrue(m.recipients.every((r) => r.sentVersion === m.survey.version && r.sentAt), 'all sent');
+    assertEqual(m.dirtyStructure, false);
+    const single = await h.vm()._asyncTaskHost.start('buildRecipientFile', { recipientId: 'rec-2' });
+    const { recipientId: _id, ...same } = out.value.files.find((f) => f.recipientId === 'rec-2');
+    assertDeepEqual(same, single.value);
+  });
+
+  test('recipients with the same name get numbered files', async () => {
+    const base = withRecipients().recipients[1];
+    const h = await mount(withRecipients({ recipients: ['Anna', 'anna', '', ''].map((name, i) => ({ ...base, id: `rc${i}`, name })), responses: [], answeredRecipientIds: [] }));
+    const names = (await start(h)).value.files.map((f) => f.fileName);
+    assertDeepEqual(names, ['Fragebogen_Anna.html', 'Fragebogen_anna_2.html', 'Fragebogen_v1.html', 'Fragebogen_v1_2.html']);
+  });
+
+  test('without recipients there is no button and the run is refused with its reason', async () => {
+    const h = await mount(stored({ tab: 'recipients' }));
+    assertEqual(shown(h.$('[data-ref="exportAllRecipients"]')), false);
+    const out = await start(h);
+    assertEqual(out.status, 'rejected');
+    assertEqual(out.reason, de('exportAllNoRecipients'));
+  });
+
+  test('cancelled while the texts load: nothing is marked', async () => {
+    const h = await mount(withRecipients());
+    const before = JSON.stringify(h.vm().model.recipients);
+    const run = start(h);
+    h.vm()._asyncTaskHost.cancel('buildAllRecipientFiles');
+    assertEqual((await run).status, 'cancelled');
+    await settle();
+    assertEqual(JSON.stringify(h.vm().model.recipients), before);
+  });
+
+  test('a recipient deleted while the files are built does not stop the others', async () => {
+    const h = await mount(withRecipients());
+    const run = start(h);
+    h.vm().model.removeRecipient({ recipientId: 'rc1' });
+    assertEqual((await run).status, 'done');
+    assertEqual(h.vm().model.recipientStatus('rc2'), 'sent');
+  });
+
+  test('the button downloads one ZIP', async () => {
+    const h = await mount(withRecipients());
+    assertTrue(shown(h.$('[data-ref="exportAllRecipients"]')), 'button shown');
+    const clicked = [];
+    const real = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function click() { clicked.push(this.download); };
+    try {
+      h.$('[data-ref="exportAllRecipients"]').click();
+      await until(() => clicked.length > 0);
+    } finally {
+      HTMLAnchorElement.prototype.click = real;
+    }
+    assertDeepEqual(clicked, ['Fragebogen_v1.zip']);
   });
 });
 

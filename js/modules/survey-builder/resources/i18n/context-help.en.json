@@ -310,6 +310,12 @@
         "command": "The command as one object with recipientId."
       }
     },
+    "markAllSent": {
+      "help": "Marks all recipients as sent at once without building files and records the current questionnaire version. Returns the number of recipients.",
+      "params": {
+        "command": "An empty object; the command takes no arguments."
+      }
+    },
     "importResponse": {
       "help": "Read in an answer file the questionnaire saved on the recipient's side. Files of this questionnaire are taken in, also those of an older version; a file read before, one of another questionnaire or a broken one is rejected with a notification.",
       "params": {
@@ -375,6 +381,11 @@
         "command": "The command as one object with recipientId."
       }
     },
+    "buildAllRecipientFiles": {
+      "params": {
+        "command": "An empty object; the run takes no arguments."
+      }
+    },
     "buildReport": {
       "params": {
         "command": "An empty object; the task takes no inputs."
@@ -411,6 +422,12 @@
       "params": {
         "recipientId": "The recipient.",
         "command": "The command as one object with recipientId."
+      }
+    },
+    "buildAllRecipientFiles": {
+      "help": "Builds the personal questionnaire file of every recipient, including those already sent, and marks all of them as sent. In the interface the files arrive together as a ZIP; unpack it before sending and send each person only their own file. Returns the name of the ZIP file and, per recipient, file name, type and content. Equal names get a number.",
+      "cancel": {
+        "help": "Cancels the build; no recipient is marked."
       }
     },
     "buildReport": {
