@@ -128,6 +128,19 @@ const CONTENT_BUMPS = {
       source: { instanceId: null, level: 'need' },
     }),
   },
+  'sample-size': {
+    from: ['1.0'],
+    expected: (/** @type {any} */ saved) => ({
+      ...saved,
+      effect: {
+        ...saved.effect,
+        proportionOne: { p0: null, p1: null },
+        proportionTwo: { p1: null, p2: null },
+        rateOne: { rate0: null, rate1: null },
+        rateTwo: { rate1: null, rate2: null },
+      },
+    }),
+  },
 };
 
 /**
