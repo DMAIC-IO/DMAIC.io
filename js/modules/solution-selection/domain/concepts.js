@@ -1,28 +1,26 @@
 /**
- * D.Mike — Morphologischer Kasten: Konzepte für die Lösungsauswahl.
+ * D.Mike — Solution selection: concepts of the morphological box.
  *
- * Die Übergabe an die Lösungsauswahl: listet alle Konzepte aller
- * morphologischen Kästen des Projekts auf, damit ein Auswahlmodul sie als
- * Alternativen holen kann (dasselbe Holmuster wie der SIPOC-Import der
- * Prozesslandkarte). Gelesen wird über den Instanzendienst.
+ * Lists the concepts of all morphological boxes of the project, so they can be
+ * taken over as solutions. Reads through the instance service only.
  */
 const MODULE_ID = 'morphological-box';
 
 /**
  * @typedef {object} MorphologicalConcept
- * @property {string} instanceId der Kasten, in dem das Konzept steht
+ * @property {string} instanceId the box that holds the concept
  * @property {string} conceptId
  * @property {string} name
- * @property {Array<{ parameter: string, option: string }>} picks die gewählte
- *   Option je Parameter, in Kastenreihenfolge, als Anzeigetext
- * @property {boolean} complete jeder Parameter mit Optionen hat eine Wahl
- * @property {number} conflictCount unverträgliche Paare innerhalb des Konzepts
+ * @property {Array<{ parameter: string, option: string }>} picks the picked
+ *   option per parameter, in box order, as shown texts
+ * @property {boolean} complete every parameter with options has a pick
+ * @property {number} conflictCount incompatible pairs inside the concept
  */
 
 /**
- * Die Konzepte aller morphologischen Kästen auflisten, in Phasen- und Instanzreihenfolge.
+ * List the concepts of all morphological boxes, in phase and instance order.
  * @param {{ list: (opts: { modules: string[] }) => Array<{ instanceId: string }>, read: (id: string) => Promise<any> }} instances
- *   der Instanzendienst (`ctx.instances`)
+ *   the instance service (`ctx.instances`)
  * @returns {Promise<MorphologicalConcept[]>}
  */
 export async function listMorphologicalConcepts(instances) {
@@ -32,7 +30,7 @@ export async function listMorphologicalConcepts(instances) {
 }
 
 /**
- * Die Konzepte eines Kastens aus seiner `read()`-Form.
+ * The concepts of one box from its `read()` form.
  * @param {string} instanceId @param {any} box
  * @returns {MorphologicalConcept[]}
  */
@@ -51,4 +49,16 @@ function conceptsFromRead(instanceId, box) {
       conflictCount: check.conflicts.length,
     };
   });
+}
+
+/**
+ * The picks of a concept as one line, e.g. "Drive: motor; Material: steel".
+ * Unnamed options are left out, unnamed parameters only lose their label.
+ * @param {ReadonlyArray<{ parameter: string, option: string }>} picks @returns {string}
+ */
+export function conceptNote(picks) {
+  return picks
+    .filter((p) => p.option)
+    .map((p) => (p.parameter ? `${p.parameter}: ${p.option}` : p.option))
+    .join('; ');
 }

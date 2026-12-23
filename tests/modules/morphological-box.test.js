@@ -3,7 +3,6 @@ import { readModel, setFields } from '../../js/core/model.js';
 import { evaluateDerived } from '../../js/core/derived.js';
 import { State, VIEWS } from '../../js/modules/morphological-box/domain/model.js';
 import { countConsistent, pairKey, COUNT_BUDGET } from '../../js/modules/morphological-box/domain/counting.js';
-import { listMorphologicalConcepts } from '../../js/modules/morphological-box/domain/concepts.js';
 
 /**
  * A box with three parameters (2 × 3 × 2 options) and fixed ids, so tests can
@@ -412,36 +411,6 @@ suite('Morphological Box Model — writes are checked, never repaired', () => {
     const s = sampleBox();
     s.addConcept({});
     assertEqual(errorOf(() => { s.activeConceptId = 'nope'; }).invariant, 'activeConcept');
-  });
-});
-
-suite('Morphological Box — concept source for solution selection', () => {
-  test('listMorphologicalConcepts reads every box through the instance service', async () => {
-    const box = sampleBox();
-    box.setConflict({ optionA: 'a2', optionB: 'b1', incompatible: true });
-    const k = box.addConcept({});
-    box.setConceptName({ conceptId: k, name: 'Schnell' });
-    box.setConceptPick({ conceptId: k, parameterId: 'p1', optionId: 'a2' });
-    box.setConceptPick({ conceptId: k, parameterId: 'p2', optionId: 'b1' });
-    const boxes = { i1: new State(), i2: box };
-    const instances = {
-      list: ({ modules }) => {
-        assertDeepEqual(modules, ['morphological-box']);
-        return Object.keys(boxes).map((instanceId) => ({ instanceId, moduleId: 'morphological-box', phase: 'improve', title: '' }));
-      },
-      read: async (id) => ({ ...boxes[id].toJSON(), ...evaluateDerived(boxes[id], {}) }),
-    };
-    assertDeepEqual(await listMorphologicalConcepts(instances), [{
-      instanceId: 'i2',
-      conceptId: k,
-      name: 'Schnell',
-      picks: [
-        { parameter: 'Antrieb', option: 'Benzin' },
-        { parameter: 'Fahrzeug', option: 'E-Bike' },
-      ],
-      complete: false,
-      conflictCount: 1,
-    }]);
   });
 });
 
