@@ -5,7 +5,7 @@
     "scipy": "1.18.0",
     "numpy": "2.5.1"
   },
-  "generated_at": "2026-10-10T06:34:09.263647+00:00",
+  "generated_at": "2026-12-23T10:53:58.554987+00:00",
   "generator_script": "tools/fixture-generator/generate_fixtures.py",
   "generator_version": "1.0.0",
   "tolerances": {
@@ -18,6 +18,11 @@
         "relative": 1e-06,
         "absolute": 1e-10,
         "reason": "lnGamma and incomplete-beta round-off grow with ~1e5 units"
+      },
+      "stress_huge_counts": {
+        "relative": 1e-08,
+        "absolute": 1e-07,
+        "reason": "lnGamma round-off grows with the number of units, here 1e6 to 1e9"
       }
     }
   },
@@ -226,6 +231,54 @@
         "pExact": 0.4825324107178683,
         "z": -0.7100175829184454,
         "pNormal": 0.4776932327186302,
+        "normalApproxOk": true,
+        "reject": false
+      }
+    },
+    {
+      "id": "op_stress_1e7_near_p0",
+      "tier": "stress",
+      "tolerance_override": "stress_huge_counts",
+      "description": "1e7 units, share almost at p0",
+      "reference": "SciPy scipy.stats.binom",
+      "inputs": {
+        "x": 5000100,
+        "n": 10000000,
+        "p0": 0.5,
+        "direction": "greater",
+        "alpha": 0.05
+      },
+      "expected": {
+        "pHat": 0.50001,
+        "ciLower": 0.4997498758280803,
+        "ciUpper": 1.0,
+        "pExact": 0.4749113916054693,
+        "z": 0.06324555320307976,
+        "pNormal": 0.47478548557566713,
+        "normalApproxOk": true,
+        "reject": false
+      }
+    },
+    {
+      "id": "op_stress_1e8_near_p0",
+      "tier": "stress",
+      "tolerance_override": "stress_huge_counts",
+      "description": "1e8 units, share almost at p0",
+      "reference": "SciPy scipy.stats.binom",
+      "inputs": {
+        "x": 50001000,
+        "n": 100000000,
+        "p0": 0.5,
+        "direction": "less",
+        "alpha": 0.05
+      },
+      "expected": {
+        "pHat": 0.50001,
+        "ciLower": 0.0,
+        "ciUpper": 0.5000922476803555,
+        "pExact": 0.5792988132547523,
+        "z": 0.1999999999990898,
+        "pNormal": 0.579259709438747,
         "normalApproxOk": true,
         "reject": false
       }

@@ -148,6 +148,12 @@ export function gammainc(a, x) {
 // ─── Incomplete Beta ────────────────────────────────────────
 
 /**
+ * Iteration cap for betaIncomplete. Near x ≈ a/(a + b) the continued fraction
+ * needs about (a + b)^(1/3) steps, times 4 for a ≈ b: ~400 at 1e6, ~35 000 at 1e12.
+ */
+const BETAINC_MAX_ITER = 100000;
+
+/**
  * Log-beta function ln B(a, b).
  * @param {number} a
  * @param {number} b
@@ -159,7 +165,8 @@ export function lnBeta(a, b) {
 
 /**
  * Regularized incomplete beta I_x(a, b) — Lentz continued fraction
- * with symmetry relation for convergence.
+ * with symmetry relation for convergence. The error grows with lnGamma
+ * round-off: about 1e-6 at a + b = 1e9, 1e-5 at 1e10, 1e-3 at 1e12.
  * @param {number} x
  * @param {number} a
  * @param {number} b
@@ -177,7 +184,7 @@ export function betaIncomplete(x, a, b) {
   if (Math.abs(D) < 1e-30) D = 1e-30;
   D = 1 / D;
   let h = D;
-  for (let m = 1; m <= 200; m++) {
+  for (let m = 1; m <= BETAINC_MAX_ITER; m++) {
     const m2 = 2 * m;
     let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
     D = 1 + aa * D; if (Math.abs(D) < 1e-30) D = 1e-30;
