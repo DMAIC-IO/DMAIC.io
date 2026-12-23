@@ -150,15 +150,17 @@ export const State = defineModel({
       cause: text(),
       prevention: text(),
       control: text(),
-      monitoring: text(),
-      systemResponse: text(),
+      // Optional, like all fields of FMEA-MSR (1.1): an agent may still set
+      // `risks` in the form of 1.0. The commands and the migration write them.
+      monitoring: text({ optional: true }),
+      systemResponse: text({ optional: true }),
       specialChar: oneOf(['', 'CC', 'SC'], { default: '' }),
       justification: text(),
       sev: number({ integer: true, min: 1, max: 10, nullable: true }),
       occ: number({ integer: true, min: 1, max: 10, nullable: true }),
       det: number({ integer: true, min: 1, max: 10, nullable: true }),
-      freq: number({ integer: true, min: 1, max: 10, nullable: true }),
-      mon: number({ integer: true, min: 1, max: 10, nullable: true }),
+      freq: number({ integer: true, min: 1, max: 10, nullable: true, optional: true }),
+      mon: number({ integer: true, min: 1, max: 10, nullable: true, optional: true }),
       actions: list(object({
         id: text(),
         text: text(),
@@ -168,8 +170,8 @@ export const State = defineModel({
         deltaS: number({ integer: true, min: 0, max: 9, default: 0 }),
         deltaO: number({ integer: true, min: 0, max: 9, default: 0 }),
         deltaD: number({ integer: true, min: 0, max: 9, default: 0 }),
-        deltaF: number({ integer: true, min: 0, max: 9, default: 0 }),
-        deltaM: number({ integer: true, min: 0, max: 9, default: 0 }),
+        deltaF: number({ integer: true, min: 0, max: 9, default: 0, optional: true }),
+        deltaM: number({ integer: true, min: 0, max: 9, default: 0, optional: true }),
       })),
     }), { bulk: true }),
     /** die eigenen Skalentexte, je Schlüssel einer Skalenzelle ein Text */

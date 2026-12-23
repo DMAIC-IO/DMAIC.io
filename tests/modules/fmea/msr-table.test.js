@@ -54,6 +54,14 @@ suite('fmea msr: export', () => {
     assertDeepEqual(second, [...Array(14).fill(''), 'Second', 'EE', '2026-04-01', 'Nein', 1, 0, '', '', '', '']);
     assertDeepEqual(unrated.slice(10), [10, '', 3, '', '', '', '', '', '', '', 10, '', 3, '']);
   });
+  test('a risk without the MSR fields exports as unrated, reductions as 0', () => {
+    const m = model();
+    m.risks = [{ id: 'r1', step: 'Brake control', failureMode: '', effect: '', cause: '', prevention: '', control: 'Bench test',
+      specialChar: '', justification: '', sev: 10, occ: 5, det: 6,
+      actions: [{ id: 'a1', text: 'Add sensor', resp: '', date: '', done: false, deltaS: 3, deltaO: 2, deltaD: 1 }] }];
+    assertDeepEqual(toRows(m, T)[1], [1, 'Brake control', '', '', '', '', '', '', '', '', 10, '', '', '',
+      'Add sensor', '', '', 'Nein', 0, 0, 10, '', '', '']);
+  });
   test('method rpn with type msr keeps the S/O/D columns', () => {
     const rpn = toRows(model({ method: 'rpn' }), T);
     assertDeepEqual(rpn, toRows(model({ method: 'rpn', fmeaType: 'process' }), T));

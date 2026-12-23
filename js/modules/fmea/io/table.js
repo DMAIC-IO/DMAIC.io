@@ -24,7 +24,7 @@ function msrRows(m, t) {
   ]];
   m.risks.forEach((risk, idx) => {
     const head = [idx + 1, risk.step, risk.failureMode, risk.effect, risk.cause,
-      risk.prevention, risk.monitoring, risk.systemResponse, risk.specialChar, risk.justification,
+      risk.prevention, risk.monitoring ?? '', risk.systemResponse ?? '', risk.specialChar, risk.justification,
       risk.sev ?? '', risk.freq ?? '', risk.mon ?? '', msrRating.ap(risk) ?? ''];
     const targets = [risk.sev ?? '', risk.freq ? projF(risk) : '', risk.mon ? projM(risk) : '', msrRating.projAp(risk) ?? ''];
     if (!risk.actions.length) {
@@ -32,7 +32,7 @@ function msrRows(m, t) {
       return;
     }
     risk.actions.forEach((/** @type {any} */ a, /** @type {number} */ ai) => {
-      const cols = [a.text, a.resp, a.date, t(a.done ? 'csvYes' : 'csvNo'), a.deltaF, a.deltaM];
+      const cols = [a.text, a.resp, a.date, t(a.done ? 'csvYes' : 'csvNo'), a.deltaF ?? 0, a.deltaM ?? 0];
       rows.push(ai === 0
         ? [...head, ...cols, ...targets]
         : [...head.map(() => ''), ...cols, ...targets.map(() => '')]);

@@ -181,6 +181,25 @@ suite('fmea msr: view', () => {
     const [r] = h.vm().model.risks;
     assertDeepEqual([r.monitoring, r.systemResponse, r.actions[0].deltaF, r.actions[0].deltaM, r.actions[0].deltaS], ['New check', 'Safe state', 2, 0, 3]);
   });
+  test('a risk without the MSR fields shows empty fields and takes entries', async () => {
+    const h = await mount('msr-8', saved());
+    const { monitoring: _m, systemResponse: _s, freq: _f, mon: _n, ...risk } = saved().risks[0];
+    const { deltaF: _df, deltaM: _dm, ...action } = ACTION;
+    h.vm().model.risks = [{ ...risk, id: 'r2', actions: [action] }];
+    await settle();
+    const field = (name) => h.card('r2').querySelector(`[name="${name}"]`);
+    assertDeepEqual(['monitoring', 'systemResponse', 'freq', 'mon'].map((n) => field(n).value), ['', '', '', '']);
+    assertDeepEqual(['deltaF', 'deltaM'].map((n) => field(n).selectedOptions[0]?.textContent), ['0', '0']);
+    assertEqual(h.badge('r2'), 'AP —');
+    assertDeepEqual(plain(h.vm().riskActionsTableExport(h.vm().model.risks[0]).rows[0].slice(4)), [0, 0]);
+    await h.enter(field('monitoring'), 'Range check');
+    await h.enter(field('freq'), '3');
+    await h.enter(field('mon'), '5');
+    await h.enter(field('deltaM'), '4');
+    const [r] = h.vm().model.risks;
+    assertDeepEqual([r.monitoring, r.freq, r.mon, r.actions[0].deltaM], ['Range check', 3, 5, 4]);
+    assertEqual(h.badge('r2'), 'AP H');
+  });
   test('no RPN in MSR; the method RPN shows S/O/D and hides the type', async () => {
     const h = await mount('msr-4', saved());
     assertTrue(!shown(h.q('[data-secondary-rpn]')), 'secondary RPN');

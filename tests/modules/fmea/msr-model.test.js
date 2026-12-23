@@ -5,6 +5,7 @@
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { State } from '../../../js/modules/fmea/domain/model.js';
 import { from1_0 } from '../../../js/modules/fmea/domain/migrations.js';
+import { evaluateDerived } from '../../../js/core/derived.js';
 import { LEGACY_STATE } from './legacy.js';
 
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -84,5 +85,39 @@ suite('fmea msr: commands', () => {
       assertEqual(m.risks[0].actions[0][field], 9);
       for (const value of [-1, 10, 1.5]) assertTrue(throws(() => m.setActionValue({ riskId, actionId, field, value })), `${field} ${value}`);
     }
+  });
+});
+
+const derived = (m) => plain(evaluateDerived(m, /** @type {any} */ (undefined)));
+
+suite('fmea msr: a risk in the form of 2.12.0, as an agent writes it', () => {
+  test('is accepted without the new fields and counts as unrated in MSR', () => {
+    const m = new State();
+    m.risks = [plain(RISK_1_0)];
+    assertDeepEqual(plain(m.toJSON()).risks, [RISK_1_0]);
+    m.method = 'ap';
+    m.fmeaType = 'design';
+    const design = derived(m).riskRatings[0].ap;
+    assertTrue(design !== null, 'S/O/D rate as before');
+    m.fmeaType = 'msr';
+    assertEqual(derived(m).riskRatings[0].ap, null);
+    assertEqual(derived(m).stats.rated, 0);
+    m.sortByPriority({});
+    assertEqual(m.risks.length, 1);
+  });
+  test('takes the new fields afterwards and survives a reload', () => {
+    const m = new State();
+    m.fmeaType = 'msr';
+    m.risks = [plain(RISK_1_0)];
+    m.setRiskValue({ riskId: 'r1', field: 'freq', value: 3 });
+    m.setRiskValue({ riskId: 'r1', field: 'mon', value: 5 });
+    m.setActionValue({ riskId: 'r1', actionId: 'a1', field: 'deltaM', value: 4 });
+    assertDeepEqual([derived(m).riskRatings[0].ap, derived(m).riskRatings[0].projAp], ['H', 'L']);
+    const j = plain(m.toJSON());
+    assertDeepEqual(plain(State.fromJSON(plain(j)).toJSON()), j);
+  });
+  test('the older fields stay required', () => {
+    const { control: _control, ...bare } = RISK_1_0;
+    assertTrue(throws(() => { new State().risks = [bare]; }));
   });
 });

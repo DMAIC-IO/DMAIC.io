@@ -14465,7 +14465,7 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "risks": {
-        "type": "Array<{ id: string, step: string, failureMode: string, effect: string, cause: string, prevention: string, control: string, monitoring: string, systemResponse: string, specialChar: ''|'CC'|'SC', justification: string, sev: number|null, occ: number|null, det: number|null, freq: number|null, mon: number|null, actions: { id: string, text: string, resp: string, date: string, done: boolean, deltaS: number, deltaO: number, deltaD: number, deltaF: number, deltaM: number }[] }>",
+        "type": "Array<{ id: string, step: string, failureMode: string, effect: string, cause: string, prevention: string, control: string, monitoring?: string, systemResponse?: string, specialChar: ''|'CC'|'SC', justification: string, sev: number|null, occ: number|null, det: number|null, freq?: number|null, mon?: number|null, actions: { id: string, text: string, resp: string, date: string, done: boolean, deltaS: number, deltaO: number, deltaD: number, deltaF?: number, deltaM?: number }[] }>",
         "help": "",
         "bulk": true,
         "columns": [
