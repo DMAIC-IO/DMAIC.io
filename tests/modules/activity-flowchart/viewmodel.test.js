@@ -587,6 +587,28 @@ suite('activity-flowchart: Viewmodel im Browser', () => {
     unmountAll();
   });
 
+  test('exports.image() is well-formed SVG, also with markup and control characters in a title', async () => {
+    await prepare();
+    const h = await mount('af-1', plain(FIXTURE.moduleStates[INSTANCE_A]));
+    const title = 'A & B "<script>alert(1)</script>"';
+    h.vm().model.steps[0].title = `${title}\u0001`;
+    const ui = h.vm()._ui;
+    const doc = new DOMParser().parseFromString(ui.exports.image.call(ui.component), 'image/svg+xml');
+    assertEqual(doc.querySelector('parsererror'), null);
+    assertEqual(doc.querySelector('script'), null);
+    const text = [...doc.querySelectorAll('text')].map((el) => el.textContent).join('').replace(/\s/g, '');
+    assertTrue(text.includes(title.replace(/\s/g, '')), text);
+    unmountAll();
+  });
+
+  test('exports.image() without steps is null and shows a hint', async () => {
+    const h = await mount('af-1', null);
+    const ui = h.vm()._ui;
+    assertEqual(ui.exports.image.call(ui.component), null);
+    assertDeepEqual(h.notes, [[tr('exportEmpty'), 'info']]);
+    unmountAll();
+  });
+
   test('Textfelder wie die Altform: zwei Zeilen Grundhöhe, ein langer Titel, eine lange Beschreibung und eine lange Frage wachsen in die Höhe, nicht in die Breite (field-sizing)', async () => {
     for (const [key, path] of [['flowchart', 'js/core/flowchart/flowchart.css'], [ID, `js/modules/${ID}/resources/style.css`]]) {
       if (document.querySelector(`style[data-test-css="${key}"]`)) continue;

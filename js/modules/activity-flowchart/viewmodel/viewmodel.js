@@ -15,6 +15,7 @@
  */
 import { createModule } from '../../../core/template-module.js';
 import { substepsView } from '../../../core/flowchart/substeps-view.js';
+import { imageView } from '../../../core/flowchart/image-view.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { MAIN_BRANCH, branchOwnerId, indexToGap } from '../domain/branches.js';
@@ -22,6 +23,7 @@ import { bandFlow, layoutFor } from '../domain/layout.js';
 import { IMPORT_SOURCES, seedsFromRead } from '../domain/import.js';
 import { flow, substeps } from '../interaction/gestures.js';
 import { toJsonTree } from '../io/export.js';
+import { buildActivityScene, SCENE_VARS } from '../io/scene.js';
 import { UiState } from './state.js';
 
 /** Platz neben einer neuen Karte beim Hineinscrollen (Verbinder davor, Lücke danach). */
@@ -78,7 +80,7 @@ export default createModule({
       { icon: 'action.upload', title: 'importFrom', onClick: (d) => d.openImport() },
     ],
   },
-  view: [substepsView, /** @type {import('./state.types.js').ActivityFlowchartViewFn} */ ((ctx) => ({
+  view: [substepsView, imageView, /** @type {import('./state.types.js').ActivityFlowchartViewFn} */ ((ctx) => ({
     init() {
       // Eine neue Karte (Werkzeugleiste, Verbinder, Band-Ende, API-Client, Wiederholen) ins Bild holen.
       let known = new Set(this.model.steps.map((s) => s.id));
@@ -395,5 +397,8 @@ export default createModule({
   exports: {
     fileName: 'activity-flowchart',
     tree() { return toJsonTree(this.model); },
+    image() {
+      return this.flowchartImage(SCENE_VARS, (opts) => buildActivityScene({ steps: this.model.steps, bands: this.bands }, opts));
+    },
   },
 });

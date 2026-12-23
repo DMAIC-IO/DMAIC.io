@@ -12,11 +12,13 @@
  */
 import { createModule } from '../../../core/template-module.js';
 import { substepsView } from '../../../core/flowchart/substeps-view.js';
+import { imageView } from '../../../core/flowchart/image-view.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { IMPORT_SOURCES, seedsFromRead } from '../domain/import.js';
 import { chain, substeps } from '../interaction/gestures.js';
 import { toJsonTree } from '../io/export.js';
+import { buildOpportunityScene, SCENE_VARS } from '../io/scene.js';
 import { UiState } from './state.js';
 
 /** Bänder von oben nach unten: wertschöpfend, nicht wertschöpfend. */
@@ -69,7 +71,7 @@ export default createModule({
       { icon: 'action.upload', title: 'importFrom', onClick: (d) => d.openImport() },
     ],
   },
-  view: [substepsView, /** @type {import('./state.types.js').OpportunityFlowchartViewFn} */ ((ctx) => ({
+  view: [substepsView, imageView, /** @type {import('./state.types.js').OpportunityFlowchartViewFn} */ ((ctx) => ({
     init() {
       let known = new Set(this.model.steps.map((s) => s.id));
       this.$watch(() => JSON.stringify(this.model.steps.map((s) => s.id)), () => {
@@ -209,5 +211,6 @@ export default createModule({
   exports: {
     fileName: 'opportunity-flowchart',
     tree() { return toJsonTree(this.model); },
+    image() { return this.flowchartImage(SCENE_VARS, (opts) => buildOpportunityScene(this.model.steps, opts)); },
   },
 });

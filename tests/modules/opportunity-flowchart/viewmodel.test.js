@@ -166,4 +166,23 @@ suite('opportunity-flowchart: Viewmodel im Browser', () => {
     assertDeepEqual(ui.exports.tree.call(ui.component), toJsonTree(h.vm().model));
     assertEqual(ui.exports.fileName, 'opportunity-flowchart');
   });
+
+  test('exports.image() is well-formed SVG, also with markup and control characters in a title', async () => {
+    const h = await mount({ _schema: { version: '1.0' }, steps: [step('a', 'A')], expanded: [] });
+    const title = 'A & B "<script>alert(1)</script>"';
+    h.vm().model.steps[0].title = `${title}\u0001`;
+    const ui = h.vm()._ui;
+    const doc = new DOMParser().parseFromString(ui.exports.image.call(ui.component), 'image/svg+xml');
+    assertEqual(doc.querySelector('parsererror'), null);
+    assertEqual(doc.querySelector('script'), null);
+    const text = [...doc.querySelectorAll('text')].map((el) => el.textContent).join('').replace(/\s/g, '');
+    assertTrue(text.includes(title.replace(/\s/g, '')), text);
+  });
+
+  test('exports.image() without steps is null and shows a hint', async () => {
+    const h = await mount(null);
+    const ui = h.vm()._ui;
+    assertEqual(ui.exports.image.call(ui.component), null);
+    assertDeepEqual(h.notes, [['exportEmpty', 'info']]);
+  });
 });

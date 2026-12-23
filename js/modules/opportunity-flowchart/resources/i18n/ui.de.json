@@ -6,6 +6,7 @@
   "titlePlaceholder": "Schritt …",
   "descriptionPlaceholder": "Beschreibung …",
   "substepsLabel": "Detail-Schritte",
+  "exportEmpty": "Noch keine Schritte zum Exportieren.",
   "addSubstep": "Unter-Schritt hinzufügen",
   "substepPlaceholder": "Unter-Schritt …",
   "headerVA": "Wertschöpfend (VA)",

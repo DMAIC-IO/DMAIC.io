@@ -78,7 +78,7 @@ export const stepNumber = (i) => String(i + 1).padStart(2, '0');
 /**
  * Wrapped lines as text shapes.
  * @param {string[]} lines @param {number} x @param {number} top
- * @param {{ size: number, line: number, weight: number }} font @param {string} fill @param {'left'|'center'} [align]
+ * @param {{ size: number, line: number, weight: number }} font @param {string} fill @param {'left'|'center'|'right'} [align]
  * @returns {SceneItem[]}
  */
 export function textLines(lines, x, top, font, fill, align = 'left') {
