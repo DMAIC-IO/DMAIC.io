@@ -35,18 +35,18 @@
     </div>
 
     <template x-if="shows('testType')">
-      <div>
-        <div class="dmike-split__section-title" x-text="t('sectionTestType')"></div>
-        <div class="btn-group smpsize__toggle-row" role="radiogroup" data-help-key="modules.sample-size.fields.testType.help" x-set="model.testType">
-          <button type="button" role="radio" class="btn--segment smpsize__toggle-btn" data-help-key=""
-                  value="one" data-type="one"
-                  :class="typeActiveClass('one')"
-                  x-text="t('oneSample')"></button>
-          <button type="button" role="radio" class="btn--segment smpsize__toggle-btn" data-help-key=""
-                  value="two" data-type="two"
-                  :class="typeActiveClass('two')"
-                  x-text="t('twoSample')"></button>
-        </div>
+      <div class="dmike-split__section-title" x-text="t('sectionTestType')"></div>
+    </template>
+    <template x-if="shows('testType')">
+      <div class="btn-group smpsize__toggle-row" role="radiogroup" data-help-key="modules.sample-size.fields.testType.help" x-set="model.testType">
+        <button type="button" role="radio" class="btn--segment smpsize__toggle-btn" data-help-key=""
+                value="one" data-type="one"
+                :class="typeActiveClass('one')"
+                x-text="t('oneSample')"></button>
+        <button type="button" role="radio" class="btn--segment smpsize__toggle-btn" data-help-key=""
+                value="two" data-type="two"
+                :class="typeActiveClass('two')"
+                x-text="t('twoSample')"></button>
       </div>
     </template>
 
@@ -190,13 +190,14 @@
 
     <!-- ANOVA: Zahl der Gruppen, größte Differenz und σ -->
     <template x-if="shows('effect.anova.groups')">
-      <div>
-        <div class="field-group">
-          <label data-help-key="modules.sample-size.fields.effect.anova.groups.help" x-text="groupsLabel"></label>
-          <input class="field field--num" data-ref="groups" data-help-key=""
-                 :placeholder="t('groupsPlaceholder')"
-                 x-field="model.effect.anova.groups">
-        </div>
+      <div class="field-group">
+        <label data-help-key="modules.sample-size.fields.effect.anova.groups.help" x-text="groupsLabel"></label>
+        <input class="field field--num" data-ref="groups" data-help-key=""
+               :placeholder="t('groupsPlaceholder')"
+               x-field="model.effect.anova.groups">
+      </div>
+    </template>
+    <template x-if="shows('effect.anova.groups')">
       <div class="field-grid field-grid--2">
         <div class="field-group">
           <label data-help-key="modules.sample-size.fields.effect.anova.delta.help" x-text="maxDifferenceLabel"></label>
@@ -211,12 +212,10 @@
                  x-field="model.effect.anova.sigma">
         </div>
       </div>
-      </div>
     </template>
 
     <!-- Zweistufiger faktorieller Plan: Faktoren, Teilplan, Modell, Effekt und σ -->
     <template x-if="shows('effect.factorial.factors')">
-      <div>
       <div class="field-grid field-grid--2">
         <div class="field-group">
           <label data-help-key="modules.sample-size.fields.effect.factorial.factors.help" x-text="factorsLabel"></label>
@@ -233,14 +232,18 @@
           </select>
         </div>
       </div>
-        <div class="field-group">
-          <label data-help-key="modules.sample-size.fields.effect.factorial.terms.help" x-text="t('terms')"></label>
-          <select class="field" data-ref="terms" data-help-key="" x-field="model.effect.factorial.terms">
-            <template x-for="o in termsOptions" :key="o.value">
-              <option :value="o.value" :selected="o.selected" x-text="o.label"></option>
-            </template>
-          </select>
-        </div>
+    </template>
+    <template x-if="shows('effect.factorial.factors')">
+      <div class="field-group">
+        <label data-help-key="modules.sample-size.fields.effect.factorial.terms.help" x-text="t('terms')"></label>
+        <select class="field" data-ref="terms" data-help-key="" x-field="model.effect.factorial.terms">
+          <template x-for="o in termsOptions" :key="o.value">
+            <option :value="o.value" :selected="o.selected" x-text="o.label"></option>
+          </template>
+        </select>
+      </div>
+    </template>
+    <template x-if="shows('effect.factorial.factors')">
       <div class="field-grid field-grid--2">
         <div class="field-group">
           <label data-help-key="modules.sample-size.fields.effect.factorial.delta.help" x-text="factorEffectLabel"></label>
@@ -254,7 +257,6 @@
                  :placeholder="t('sigmaPlaceholder')"
                  x-field="model.effect.factorial.sigma">
         </div>
-      </div>
       </div>
     </template>
 
