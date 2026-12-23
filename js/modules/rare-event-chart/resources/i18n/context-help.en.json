@@ -17,7 +17,7 @@
       "help": "The computed result, each figure described individually under keys; empty without a column, with a deleted column, with fewer than 2 usable values (the t chart counts only values greater than 0) or if the computation fails (the interface then shows “Computation failed.”)."
     },
     "points": {
-      "help": "One row per plotted position in data order with the value on the plotted scale and whether it lies outside the limits; without a value at the gaps of the t chart. Empty without a result. read({ fields: ['points'] }) returns them in full."
+      "help": "One row per plotted position in data order with the value on the plotted scale and whether it is a signal; without a value at the gaps of the t chart. Empty without a result. read({ fields: ['points'] }) returns them in full."
     },
     "activeParams": {
       "help": "The setting fields that currently take effect when written: chartTypeId."
@@ -32,11 +32,13 @@
       "n": "Number of values used from the series; the t chart counts only values greater than 0. A result exists from 2 values. The sub-line of the Signals tile names this number as “of n data points”.",
       "cl": "Center line (CL) on the original scale. g chart: mean ḡ of the series. t chart: mean ȳ of the transformed values y = t^(1/3.6), transformed back (ȳ^3.6). The tile sub-line shows σ̂, for the t chart on the transformed scale. Empty if the value is not finite.",
       "ucl": "Upper control limit (UCL) on the original scale. g chart: ḡ + 3σ with σ = √(ḡ(ḡ + 1)). t chart: ȳ + 3σ with σ = MR̄/1.128 on the transformed scale, transformed back (y^3.6). A point above it is an unusually long stretch without an event. The tile sub-line shows the lower control limit (LCL). Empty if the value is not finite.",
-      "lcl": "Lower control limit (LCL) on the original scale. g chart: max(0, ḡ − 3σ), which is always 0; the g chart therefore cannot report a cluster of short gaps. t chart: ȳ − 3σ, capped at 0 and transformed back (y^3.6). The tile shows it as the sub-line next to UCL. Empty if the value is not finite.",
+      "lcl": "Lower control limit (LCL) on the original scale. g chart: max(0, ḡ − 3σ), which is always 0; there only the Benneyan test reports clusters. t chart: ȳ − 3σ, capped at 0 and transformed back (y^3.6). The tile shows it as the sub-line next to UCL. Empty if the value is not finite.",
       "sigma": "Spread σ of the chart. g chart: √(ḡ(ḡ + 1)). t chart: MR̄/1.128, the mean moving range of the transformed values divided by 1.128, so on the transformed scale and not on the scale of center line and limits. The tile shows it as σ̂ below the center line. Empty if the value is not finite.",
       "transformed": "True for the t chart: it is drawn on the transformed scale y = t^(1/3.6). False for the g chart.",
       "plotted": "Center line, limits and σ on the plotted scale. For the g chart these are the same values as above, for the t chart the transformed ones.",
-      "signals": "Positions (from 0) of the points strictly above the upper or below the lower limit of the plotted scale, counted among the numbers of the column (empty and non-numeric cells left out, not the worksheet rows); with the t chart, values up to 0 count as a gap. The tile counts these points; its sub-line names the number of data points. On the g chart the lower limit is 0, so signals occur only upward."
+      "signals": "Positions (from 0) of the points strictly above the upper or below the lower limit of the plotted scale, counted among the numbers of the column (empty and non-numeric cells left out, not the worksheet rows); with the t chart, values up to 0 count as a gap. The tile counts these points; its sub-line names the number of data points. On the g chart the lower limit is 0; the signals of the Benneyan test (zeroRunSignals) are added there, and the sub-line names their number.",
+      "zeroRunLength": "Number of zeros in a row from which the Benneyan test signals: ln(0.00135)/ln(p), rounded up, with p = ((N − 1)/N)/(ḡ + 1). The rarer the events, the shorter the run. Empty for the t chart.",
+      "zeroRunSignals": "Positions (from 0) of the zeros that complete or continue a run of this length, counted as in signals and contained there. They point to a cluster of events. Empty for the t chart."
     },
     "PlottedLimits": {
       "cl": "Center line on the plotted scale.",
@@ -46,7 +48,7 @@
     },
     "Point": {
       "value": "The value on the plotted scale: for the g chart the count, for the t chart y = t^(1/3.6). Empty at the gaps of the t chart (values up to 0).",
-      "signal": "True if the value lies strictly outside the limits of the plotted scale."
+      "signal": "True if the value lies strictly outside the limits of the plotted scale or the Benneyan test signals it (g chart)."
     }
   }
 }

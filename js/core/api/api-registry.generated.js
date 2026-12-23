@@ -25186,7 +25186,15 @@ export const API_REGISTRY = {
           },
           "signals": {
             "type": "number[]",
-            "help": "Punkte außerhalb der Grenzen"
+            "help": "Punkte außerhalb der Grenzen und Signale des Benneyan-Tests"
+          },
+          "zeroRunLength": {
+            "type": "number|null",
+            "help": "Nullen in Folge, ab denen der Benneyan-Test meldet; nur g"
+          },
+          "zeroRunSignals": {
+            "type": "number[]",
+            "help": "Signale des Benneyan-Tests; nur g"
           }
         }
       },
@@ -25204,7 +25212,7 @@ export const API_REGISTRY = {
           },
           "signal": {
             "type": "boolean",
-            "help": "außerhalb der Grenzen"
+            "help": "außerhalb der Grenzen oder vom Benneyan-Test gemeldet"
           }
         }
       },

@@ -35,7 +35,9 @@ export const ENGINES = Object.freeze({ g: computeGChart, t: computeTChart });
  * @property {number|null} sigma  Streuung; bei t transformiert
  * @property {boolean} transformed  gezeichnet auf transformierter Skala
  * @property {PlottedLimits} plotted  Grenzen auf der gezeichneten Skala
- * @property {number[]} signals  Punkte außerhalb der Grenzen
+ * @property {number[]} signals  Punkte außerhalb der Grenzen und Signale des Benneyan-Tests
+ * @property {number|null} zeroRunLength  Nullen in Folge, ab denen der Benneyan-Test meldet; nur g
+ * @property {number[]} zeroRunSignals  Signale des Benneyan-Tests; nur g
  */
 
 /**
@@ -50,7 +52,7 @@ export const ENGINES = Object.freeze({ g: computeGChart, t: computeTChart });
  * Ein gezeichneter Platz in Datenfolge.
  * @typedef {object} Point
  * @property {number|null} value  Wert auf der gezeichneten Skala; an den Lücken der t-Karte ohne Wert
- * @property {boolean} signal  außerhalb der Grenzen
+ * @property {boolean} signal  außerhalb der Grenzen oder vom Benneyan-Test gemeldet
  */
 
 /**
@@ -227,8 +229,19 @@ export function plottedOf(analysis) {
 }
 
 /**
+ * Die Signale des Benneyan-Tests; leer bei der t-Karte.
+ * @param {Analysis|null} analysis
+ * @returns {number[]}
+ */
+function zeroRunSignalsOf(analysis) {
+  if (analysis?.status !== 'ok' || analysis.type !== 'g') return [];
+  return /** @type {any} */ (analysis.fit).zeroRunSignals ?? [];
+}
+
+/**
  * Die Indizes der gezeichneten Plätze strikt außerhalb der gezeichneten
- * Grenzen; Lücken (`null`) zählen nicht. Eine Quelle für Diagramm, KPI und
+ * Grenzen, bei der g-Karte auch die Signale des Benneyan-Tests; Lücken
+ * (`null`) zählen nicht. Eine Quelle für Diagramm, KPI und
  * `read()`.
  * @param {Analysis|null} analysis
  * @returns {number[]} leer ohne Ergebnis oder bei Fehler
@@ -238,8 +251,9 @@ export function signalIndices(analysis) {
   if (!p) return [];
   /** @type {number[]} */
   const out = [];
+  const zeroRun = new Set(zeroRunSignalsOf(analysis));
   p.values.forEach((v, i) => {
-    if (v != null && (v > p.ucl || v < p.lcl)) out.push(i);
+    if (v != null && (v > p.ucl || v < p.lcl || zeroRun.has(i))) out.push(i);
   });
   return out;
 }
@@ -267,6 +281,8 @@ export function resultOf(analysis) {
       cl: finiteOrNull(r.cl), ucl: finiteOrNull(r.ucl), lcl: finiteOrNull(r.lcl), sigma: finiteOrNull(r.sigma),
     },
     signals: signalIndices(analysis),
+    zeroRunLength: r.zeroRunLength ?? null,
+    zeroRunSignals: [...zeroRunSignalsOf(analysis)],
   };
 }
 

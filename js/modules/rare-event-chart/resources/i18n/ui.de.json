@@ -7,7 +7,7 @@
   "chartType": "Kartentyp",
   "type_g": "g-Karte (Gelegenheiten zwischen Ereignissen)",
   "type_t": "t-Karte (Zeit zwischen Ereignissen)",
-  "typeHint_g": "Geometrisch verteilte Anzahl von Einheiten zwischen zwei Ereignissen. Meldet ungewöhnlich lange Abstände, keine Häufungen (LCL = 0).",
+  "typeHint_g": "Geometrisch verteilte Anzahl von Einheiten zwischen zwei Ereignissen. Meldet ungewöhnlich lange Abstände; Häufungen nur als Folge von Nullen (Benneyan-Test).",
   "typeHint_t": "Zeitspanne zwischen Ereignissen mit Nelson-Potenztransformation.",
   "sectionData": "Datenquelle",
   "dataColumn": "Werte-Spalte",
@@ -24,6 +24,7 @@
   "statUclLcl": "UCL / LCL",
   "statSignals": "Signale",
   "statOf": "von {total} Datenpunkten",
+  "statOfZeroRun": "von {total} Datenpunkten, davon {count} nach Benneyan ({run} Nullen in Folge)",
   "statSigmaHat": "σ̂ = {v}",
   "originalScaleNote": "KPIs auf Original-Skala (rück-transformiert); Karte auf transformierter Skala.",
   "errCompute": "Berechnung fehlgeschlagen."

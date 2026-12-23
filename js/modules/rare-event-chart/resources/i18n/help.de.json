@@ -20,7 +20,12 @@
         },
         {
           "type": "paragraph",
-          "content": "Ein Punkt über der UCL ist eine außergewöhnlich lange „ruhige“ Strecke: Ereignisse sind seltener geworden, vielleicht durch eine Verbesserung, deren Ursache sich lohnt zu kennen. Eine Häufung, also auffällig kurze Abstände und damit eine Verschlechterung, zeigt sich nach unten. Die g-Karte kann sie nicht melden, weil ihre LCL immer 0 ist und kein Abstand darunter liegt. Die t-Karte hat auf der transformierten Skala oft eine LCL über 0 und kann eine Häufung dann als Punkt unter der LCL melden. Das Modul markiert nur Punkte außerhalb der Grenzen; Lauf- und Trendregeln prüft es nicht."
+          "content": "Ein Punkt über der UCL ist eine außergewöhnlich lange „ruhige“ Strecke: Ereignisse sind seltener geworden, vielleicht durch eine Verbesserung, deren Ursache sich lohnt zu kennen. Eine Häufung, also auffällig kurze Abstände und damit eine Verschlechterung, zeigt sich nach unten. Unter die LCL der g-Karte kann kein Abstand fallen, weil sie immer 0 ist; dort meldet der Benneyan-Test eine Häufung, wenn zu viele Abstände in Folge genau 0 sind. Die t-Karte hat auf der transformierten Skala oft eine LCL über 0 und kann eine Häufung dann als Punkt unter der LCL melden. Weitere Lauf- und Trendregeln prüft das Modul nicht."
+        },
+        {
+          "type": "definition",
+          "term": "Benneyan-Test (g-Karte)",
+          "content": "Ein Abstand von 0 heißt: zwei Ereignisse direkt nacheinander. Das Modul schätzt die Ereigniswahrscheinlichkeit p = ((N − 1)/N)/(ḡ + 1) und rechnet aus, wie viele Nullen in Folge so unwahrscheinlich sind wie ein Punkt jenseits einer 3σ-Grenze: cp = ln(0,00135)/ln(p), aufgerundet. Bei ḡ = 7,7 und 12 Werten sind es 3. Markiert werden die Null, die diese Folge vollendet, und jede weitere direkt danach. Der Test läuft immer mit und rechnet wie Minitab."
         }
       ]
     },
@@ -40,7 +45,7 @@
         {
           "type": "definition",
           "term": "Häufungen auf der g-Karte",
-          "content": "Eine Häufung von Ereignissen ergibt auf der g-Karte keinen Punkt außerhalb der Grenzen (LCL immer 0). Eine Folge kurzer Abstände bleibt dem Blick auf den Verlauf überlassen. Sind die Abstände echte Zeitdauern, kann die t-Karte eine Häufung als Punkt unter der LCL melden."
+          "content": "Eine Häufung von Ereignissen ergibt auf der g-Karte keinen Punkt außerhalb der Grenzen (LCL immer 0). Der Benneyan-Test zählt nur Abstände, die genau 0 sind; eine Folge kurzer Abstände wie 1, 2, 1 bleibt dem Blick auf den Verlauf überlassen. Sind die Abstände echte Zeitdauern, kann die t-Karte eine Häufung als Punkt unter der LCL melden."
         },
         {
           "type": "definition",

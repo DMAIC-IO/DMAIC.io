@@ -23,10 +23,12 @@
   "documentation": {
     "formulas": [
       { "label": "g chart", "latex": "\\mathrm{CL} = \\bar{g},\\quad \\mathrm{UCL/LCL} = \\bar{g} \\pm 3\\sqrt{\\bar{g}(\\bar{g}+1)}", "description": { "de": "Benneyan 1999", "en": "Benneyan 1999" } },
+      { "label": "Benneyan test (g chart)", "latex": "c_p = \\left\\lceil \\frac{\\ln \\Phi(-3)}{\\ln p} \\right\\rceil,\\quad p = \\frac{(N-1)/N}{\\bar{g}+1}", "description": { "de": "Zahl der Nullen in Folge, die eine Häufung meldet", "en": "Number of zeros in a row that signals a cluster" } },
       { "label": "t chart (transformed)", "latex": "y_i = t_i^{1/3.6},\\quad \\mathrm{UCL/LCL} = \\bar{y} \\pm 3\\,\\overline{MR}_y / d_2", "description": { "de": "Nelson 1994 — I-MR auf y", "en": "Nelson 1994 — I-MR on y" } }
     ],
     "references": [
       { "source": "Benneyan, J. C. (1999), Geometric-based g-Type Statistical Control Charts" },
+      { "source": "Benneyan, J. C. (2001), Performance of Number-Between g-Type Statistical Control Charts for Monitoring Adverse Events, Health Care Management Science 4, 319-336" },
       { "source": "Nelson, L. S. (1994), A Control Chart for Parts-per-Million Nonconforming Items" }
     ],
     "minitab_equivalent": "Stat > Control Charts > Rare Event Charts (G, T)"

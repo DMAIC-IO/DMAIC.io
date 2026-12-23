@@ -7,8 +7,12 @@
  *   t-chart  — time between events (exponential).
  *              Nelson (1994) power-transform: y = t^(1/3.6) → I-MR limits on y.
  *
+ * The g chart also runs the Benneyan test: its LCL is always 0, so a cluster of
+ * events shows only as a run of zeros.
+ *
  * No DOM, no state — pure stateless functions.
  */
+import { normalCdfPrecise } from './normal-precise.js';
 
 const D2_N2 = 1.128;
 const NELSON_POWER = 1 / 3.6;
@@ -22,7 +26,38 @@ const NELSON_POWER = 1 / 3.6;
  * @property {number} ucl
  * @property {number} lcl
  * @property {number} sigma    — informational, σ̂ = √(ḡ·(ḡ+1))
+ * @property {number|null} zeroRunLength — zeros in a row that signal (Benneyan test)
+ * @property {number[]} zeroRunSignals — indices signalled by the Benneyan test
  */
+
+/** False-alarm probability of the Benneyan test: one tail of 3σ limits. */
+const ZERO_RUN_ALPHA = normalCdfPrecise(-3);
+
+/**
+ * Benneyan test for clusters on a g chart, as in Minitab: with the event
+ * probability p = ((N − 1)/N)/(ḡ + 1), a run of cp = ln Φ(−3)/ln p zeros,
+ * rounded up, is as unlikely as a point beyond a 3σ limit. The point that
+ * completes the run and every further zero signal.
+ * Without a probability between 0 and 1 (fewer than two values, mean of −1 or
+ * below) there is no run length.
+ * @param {number[]} values
+ * @returns {{ runLength: number|null, signals: number[] }}
+ */
+export function benneyanTest(values) {
+  const n = values.length;
+  const mean = values.reduce((a, b) => a + b, 0) / n;
+  const p = ((n - 1) / n) / (mean + 1);
+  if (!(p > 0 && p < 1)) return { runLength: null, signals: [] };
+  const runLength = Math.ceil(Math.log(ZERO_RUN_ALPHA) / Math.log(p));
+  /** @type {number[]} */
+  const signals = [];
+  let run = 0;
+  values.forEach((v, i) => {
+    run = v === 0 ? run + 1 : 0;
+    if (run >= runLength) signals.push(i);
+  });
+  return { runLength, signals };
+}
 
 /**
  * Compute g-chart limits per Benneyan (1999).
@@ -33,16 +68,19 @@ export function computeGChart(counts) {
   if (!Array.isArray(counts)) throw new Error('computeGChart: counts must be an array');
   const valid = counts.filter(v => Number.isFinite(v));
   if (!valid.length) {
-    return { values: counts.slice(), cl: 0, ucl: 0, lcl: 0, sigma: 0 };
+    return { values: counts.slice(), cl: 0, ucl: 0, lcl: 0, sigma: 0, zeroRunLength: null, zeroRunSignals: [] };
   }
   const gBar = valid.reduce((a, b) => a + b, 0) / valid.length;
   const sigma = Math.sqrt(gBar * (gBar + 1));
+  const zeros = benneyanTest(counts);
   return {
     values: counts.slice(),
     cl: gBar,
     ucl: gBar + 3 * sigma,
     lcl: Math.max(0, gBar - 3 * sigma),
     sigma,
+    zeroRunLength: zeros.runLength,
+    zeroRunSignals: zeros.signals,
   };
 }
 

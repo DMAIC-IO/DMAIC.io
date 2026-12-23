@@ -7,7 +7,7 @@
   "chartType": "Chart Type",
   "type_g": "g chart (opportunities between events)",
   "type_t": "t chart (time between events)",
-  "typeHint_g": "Geometrically distributed count of units between two events. Signals unusually long gaps, not clusters (LCL = 0).",
+  "typeHint_g": "Geometrically distributed count of units between two events. Signals unusually long gaps; clusters only as a run of zeros (Benneyan test).",
   "typeHint_t": "Time span between events with the Nelson power transform.",
   "sectionData": "Data Source",
   "dataColumn": "Values Column",
@@ -24,6 +24,7 @@
   "statUclLcl": "UCL / LCL",
   "statSignals": "Signals",
   "statOf": "of {total} data points",
+  "statOfZeroRun": "of {total} data points, {count} by the Benneyan test ({run} zeros in a row)",
   "statSigmaHat": "σ̂ = {v}",
   "originalScaleNote": "KPIs on the original scale (back-transformed); chart on the transformed scale.",
   "errCompute": "Computation failed."

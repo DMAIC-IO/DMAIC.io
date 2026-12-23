@@ -20,7 +20,12 @@
         },
         {
           "type": "paragraph",
-          "content": "A point above the UCL is an unusually long “quiet” stretch: events have become rarer, perhaps through an improvement whose cause is worth knowing. A cluster, i.e. conspicuously short gaps and thus a deterioration, shows downward. The g chart cannot report it, because its LCL is always 0 and no gap lies below it. The t chart often has an LCL above 0 on the transformed scale and can then report a cluster as a point below the LCL. The module marks only points outside the limits; it does not check run or trend rules."
+          "content": "A point above the UCL is an unusually long “quiet” stretch: events have become rarer, perhaps through an improvement whose cause is worth knowing. A cluster, i.e. conspicuously short gaps and thus a deterioration, shows downward. No gap can fall below the LCL of the g chart, because it is always 0; there the Benneyan test reports a cluster when too many gaps in a row are exactly 0. The t chart often has an LCL above 0 on the transformed scale and can then report a cluster as a point below the LCL. The module checks no other run or trend rules."
+        },
+        {
+          "type": "definition",
+          "term": "Benneyan test (g chart)",
+          "content": "A gap of 0 means two events directly after each other. The module estimates the event probability p = ((N − 1)/N)/(ḡ + 1) and works out how many zeros in a row are as unlikely as a point beyond a 3σ limit: cp = ln(0.00135)/ln(p), rounded up. For ḡ = 7.7 and 12 values it is 3. The zero that completes this run and every further zero directly after it are marked. The test always runs and computes as Minitab does."
         }
       ]
     },
@@ -40,7 +45,7 @@
         {
           "type": "definition",
           "term": "Clusters on the g chart",
-          "content": "A cluster of events produces no point outside the limits on the g chart (LCL always 0). A run of short gaps is left to looking at the plot. If the gaps are actual time durations, the t chart can report a cluster as a point below the LCL."
+          "content": "A cluster of events produces no point outside the limits on the g chart (LCL always 0). The Benneyan test counts only gaps that are exactly 0; a run of short gaps such as 1, 2, 1 is left to looking at the plot. If the gaps are actual time durations, the t chart can report a cluster as a point below the LCL."
         },
         {
           "type": "definition",

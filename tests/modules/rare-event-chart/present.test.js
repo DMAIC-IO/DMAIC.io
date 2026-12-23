@@ -54,6 +54,15 @@ suite('rare-event-chart: Presenter', () => {
     });
   });
 
+  test('KPI-Leiste: Signale des Benneyan-Tests stehen in der Unterzeile', async () => {
+    const a = run([12, 7, 15, 0, 0, 0, 0, 9, 22, 5, 14, 8], 'g');
+    const de = kpiOf(a, await translator('de'), 'de');
+    assertEqual(de.signals, 2);
+    assertEqual(de.ofText, 'von 12 Datenpunkten, davon 2 nach Benneyan (3 Nullen in Folge)');
+    const en = kpiOf(a, await translator('en'), 'en');
+    assertEqual(en.ofText, 'of 12 data points, 2 by the Benneyan test (3 zeros in a row)');
+  });
+
   test('KPI-Leiste der g-Karte („Counts“): Signale 0 gut, keine Originalskala', async () => {
     const en = await translator('en');
     assertDeepEqual(plain(kpiOf(COUNTS_G, en, 'en')), {

@@ -24,7 +24,8 @@ export function fmt(v, lang) {
 /**
  * Die drei Kacheln der KPI-Leiste: CL (mit σ̂), UCL (mit LCL), Signale. Bei
  * der t-Karte CL, UCL und LCL auf der Originalskala, σ̂ auf der
- * transformierten.
+ * transformierten. Hat der Benneyan-Test gemeldet, nennt ihn die Unterzeile
+ * der Signale.
  * @param {Ok} a Ergebnis
  * @param {Translate} t
  * @param {string} lang
@@ -40,7 +41,9 @@ export function kpiOf(a, t, lang) {
     uclText: fmt(r.ucl, lang),
     lclText: fmt(r.lcl, lang),
     signals,
-    ofText: t('statOf', { total: r.n }),
+    ofText: r.zeroRunSignals.length
+      ? t('statOfZeroRun', { total: r.n, count: r.zeroRunSignals.length, run: r.zeroRunLength })
+      : t('statOf', { total: r.n }),
     signalsClass: signals === 0 ? 'dmike-kpi--good' : 'dmike-kpi--bad',
     transformed: r.transformed,
   };
