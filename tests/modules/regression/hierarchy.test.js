@@ -24,6 +24,11 @@ suite('regression hierarchy of the terms', () => {
     assertDeepEqual(fit(make({ excludedTerms: ['A', 'A²', 'A·B'] })).missingLowerTerms, [], 'no term above it');
   });
 
+  test('a plan of main effects with its interactions left out lacks nothing, nor with one added by hand', () => {
+    assertDeepEqual(fit(make({ excludedTerms: ['A²', 'B²', 'A·B'] })).missingLowerTerms, []);
+    assertDeepEqual(fit(make({ excludedTerms: ['A²', 'B²'] })).missingLowerTerms, []);
+  });
+
   test('the result names them for agents, the field is absent otherwise', () => {
     assertDeepEqual(result(make({ excludedTerms: ['A'] })).missingLowerTerms, ['A']);
     assertTrue(!('missingLowerTerms' in result(make())));

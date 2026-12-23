@@ -121,6 +121,9 @@
     "savedModel": {
       "help": "Das gespeicherte Modell mit Kennung und Name, wie die Antwortoptimierung es liest: Koeffizienten, Fehlervarianz, Faktorbereiche, Modellspezifikation und Trainingsdaten. Leer, solange kein Modell gespeichert ist."
     },
+    "canCompleteTerms": {
+      "help": "Ob dem Modell Terme niedrigerer Ordnung fehlen und es sich mit ihnen rechnen lässt; dann zeigt das Modul den Knopf „Fehlende Terme aufnehmen“."
+    },
     "degrees": {
       "help": "Welche Polynomgrade die Daten tragen: je Grad die Zahl der Terme und ob er gesperrt ist, weil die verwertbaren Zeilen die Termzahl nicht übersteigen; dazu die Zahl dieser Zeilen."
     },

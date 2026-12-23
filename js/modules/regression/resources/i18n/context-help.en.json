@@ -121,6 +121,9 @@
     "savedModel": {
       "help": "The saved model with id and name, as response optimization reads it: coefficients, error variance, factor ranges, model specification and training data. Empty while no model is saved."
     },
+    "canCompleteTerms": {
+      "help": "Whether the model lacks lower-order terms and can be fitted with them; the module then shows the button “Include Missing Terms”."
+    },
     "degrees": {
       "help": "Which polynomial degrees the data support: per degree the number of terms and whether it is locked because the usable rows do not exceed the number of terms; plus the number of these rows."
     },
