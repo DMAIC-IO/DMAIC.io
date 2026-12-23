@@ -382,3 +382,30 @@ suite('control-plan Model — migration 1.0 → 1.1', () => {
     assertEqual(json(m.toJSON()), json({ ...SCHEMA, rows: [fullRow({ characteristic: 'Gap', steps: [step('s1', { text: 'Stop', responsible: 'Operator' })] }), fullRow({ id: 'r2' })] }));
   });
 });
+
+suite('control-plan Model — steps in the form of 2.12.0, as an agent writes them', () => {
+  /** A step of 2.12.0: no kind, no target. */
+  const old = (id) => ({ id, text: id, responsible: '' });
+
+  test('rows are accepted without the new fields, kept as written and survive a reload', () => {
+    const m = new State();
+    m.rows = [fullRow({ steps: [old('a'), old('b')] })];
+    const saved = plain(m.toJSON());
+    assertDeepEqual(saved.rows, [fullRow({ steps: [old('a'), old('b')] })]);
+    assertDeepEqual(plain(State.fromJSON(plain(saved)).toJSON()), saved);
+  });
+
+  test('the steps take the new fields afterwards, moving and removing work', () => {
+    const m = withRows({ id: 'r', steps: [old('a'), old('b'), old('c')] });
+    m.setStep({ rowId: 'r', stepId: 'c', kind: 'check', noTo: 'a' });
+    m.moveStep({ rowId: 'r', stepId: 'b', to: 0 });
+    assertDeepEqual(plain(m.rows[0].steps), [old('b'), old('a'), { ...old('c'), kind: 'check', noTo: 'a' }]);
+    m.removeStep({ rowId: 'r', stepId: 'a' });
+    assertDeepEqual(plain(m.rows[0].steps), [old('b'), { ...old('c'), kind: 'check', noTo: null }]);
+  });
+
+  test('a target that is given is still checked, the older fields stay required', () => {
+    assertTrue(thrown(() => { new State().rows = [fullRow({ steps: [{ ...old('a'), noTo: 'zz' }] })]; }) !== null);
+    assertTrue(thrown(() => { new State().rows = [fullRow({ steps: [{ id: 'a', text: '' }] })]; }) !== null);
+  });
+});

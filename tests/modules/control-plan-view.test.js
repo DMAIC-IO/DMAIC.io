@@ -227,6 +227,24 @@ suite('control-plan: viewmodel in the browser', () => {
     unmountAll();
   });
 
+  test('steps written in the form of 2.12.0 show as actions and take the new fields', async () => {
+    const h = await mount('cp-1', plain(PLAN));
+    await until(() => h.stepIds().length === 2);
+    const bare = ROW.steps.map(({ kind: _kind, noTo: _noTo, ...s }) => s);
+    h.vm().model.rows = [{ ...plain(ROW), id: 'r9', steps: bare }];
+    await settle();
+    const kind = () => /** @type {HTMLSelectElement} */ (h.q('[data-step-id="s2"] [data-field="stepKind"]'));
+    const noTo = () => /** @type {HTMLSelectElement} */ (h.q('[data-step-id="s2"] [data-field="stepNoTo"]'));
+    assertEqual(kind().selectedOptions[0]?.textContent, tr('kindAction'));
+    assertEqual(h.vm().rowsTableExport().rows[0][12], '1. Anhalten (Werker)\n2. Ursache suchen (Schichtleitung)');
+    kind().value = 'check';
+    kind().dispatchEvent(new Event('change', { bubbles: true }));
+    await until(() => noTo().getClientRects().length > 0);
+    assertEqual(noTo().selectedOptions[0]?.textContent, tr('flowEnd'));
+    assertEqual(h.saved().rows[0].steps[1].kind, 'check');
+    unmountAll();
+  });
+
   test('a limit breaking LSL <= target <= USL is rejected at the field, the model keeps its value', async () => {
     const h = await mount('cp-1', plain(PLAN));
     await until(() => h.qa('.control-plan__row').length === 1);

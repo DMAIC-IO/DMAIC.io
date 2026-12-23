@@ -5,7 +5,10 @@
  * check leads. No DOM, no i18n; the caller passes the words.
  */
 
-/** @typedef {{ id: string, text: string, responsible: string, kind: string, noTo: string|null }} Step */
+/**
+ * A missing `kind` is an action, a missing `noTo` the end.
+ * @typedef {{ id: string, text: string, responsible: string, kind?: string, noTo?: string|null }} Step
+ */
 
 /**
  * The reaction plan as one text, a line per step: `1. text (responsible)`, a
@@ -18,7 +21,7 @@ export function stepsText(steps, labels) {
   return steps.map((s, i) => {
     const who = s.responsible ? ` (${s.responsible})` : '';
     if (s.kind !== 'check') return `${i + 1}. ${s.text}${who}`;
-    const target = s.noTo === null ? labels.end : labels.step(steps.findIndex((o) => o.id === s.noTo) + 1);
+    const target = (s.noTo ?? null) === null ? labels.end : labels.step(steps.findIndex((o) => o.id === s.noTo) + 1);
     return `${i + 1}. ${labels.check}: ${s.text}${who} – ${labels.no}: ${target}`;
   }).join('\n');
 }

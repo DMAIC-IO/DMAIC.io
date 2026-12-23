@@ -19,6 +19,12 @@ suite('control-plan reaction steps', () => {
     assertEqual(stepsText(steps, LABELS), '1. Check: Good? (QA) – No: step 2\n2. Fix\n3. Check: Sure? – No: End');
   });
 
+  test('a step without kind and target reads as an action, a check without target leads to the end', () => {
+    const steps = [{ id: 'a', text: 'Stop', responsible: '' }, { id: 'b', text: 'Good?', responsible: '', kind: 'check' }];
+    assertEqual(stepsText(steps, LABELS), '1. Stop\n2. Check: Good? – No: End');
+    assertDeepEqual(targetOptions(steps, steps[1]), [{ id: 'a', label: '1. Stop', selected: false }]);
+  });
+
   test('targetOptions lists the other steps by number and text, the stored one selected', () => {
     const steps = [step('a'), step('b', { kind: 'check', noTo: 'c' }), step('c', { text: '' })];
     assertDeepEqual(targetOptions(steps, steps[1]), [

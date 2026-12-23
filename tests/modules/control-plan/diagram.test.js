@@ -55,6 +55,12 @@ suite('control-plan flowchart', () => {
     assertEqual(branch(draw(step('a', { noTo: 'b' }), step('b')), 'a').length, 0);
   });
 
+  test('missing fields draw like an action, a check without target leads to the end', () => {
+    const old = { id: 'a', text: 'a', responsible: '' };
+    assertDeepEqual(draw(old), draw(step('a')));
+    assertDeepEqual(draw({ ...old, kind: 'check' }), draw(step('a', { kind: 'check' })));
+  });
+
   test('branches stay beside the column and never lie on each other', () => {
     const d = draw(
       step('a', { kind: 'check', noTo: 'd' }), step('b', { kind: 'check', noTo: 'a' }),

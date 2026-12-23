@@ -3,7 +3,7 @@
 
 /**
  * @typedef {object} StateFields
- * @property {Array<{ id: string, characteristic: string, kind: ''|'kpiv'|'kpov', specialChar: ''|'CC'|'SC', lsl: number|null, target: number|null, usl: number|null, method: string, sampleSize: string, frequency: string, measuredBy: string, chartedBy: string, decisionRule: string, steps: Array<{ id: string, text: string, responsible: string, kind: 'action'|'check', noTo: string|null }>, chartInstanceId: string|null, fmea: { instanceId: string, riskId: string }|null }>} rows
+ * @property {Array<{ id: string, characteristic: string, kind: ''|'kpiv'|'kpov', specialChar: ''|'CC'|'SC', lsl: number|null, target: number|null, usl: number|null, method: string, sampleSize: string, frequency: string, measuredBy: string, chartedBy: string, decisionRule: string, steps: Array<{ id: string, text: string, responsible: string, kind?: 'action'|'check', noTo?: string|null }>, chartInstanceId: string|null, fmea: { instanceId: string, riskId: string }|null }>} rows
  */
 
 /**

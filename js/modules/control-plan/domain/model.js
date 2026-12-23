@@ -65,12 +65,13 @@ function repairIds(items) {
 
 /**
  * True when "no" of the step leads to the end or to another step of the row.
- * @param {{ id: string, noTo: string|null }} step
+ * @param {{ id: string, noTo?: string|null }} step
  * @param {ReadonlyArray<{ id: string }>} steps the steps of the row
  * @returns {boolean}
  */
 function validTarget(step, steps) {
-  return step.noTo === null || (step.noTo !== step.id && steps.some((s) => s.id === step.noTo));
+  const target = step.noTo ?? null;
+  return target === null || (target !== step.id && steps.some((s) => s.id === target));
 }
 
 /**
@@ -170,8 +171,10 @@ export class State extends defineModel({
         id: text(),
         text: text(),
         responsible: text(),
-        kind: oneOf(['action', 'check']),
-        noTo: text({ nullable: true }),
+        // Optional: an agent may still set `rows` in the form of 1.0. Missing
+        // means an action and the end; the commands and the migration write both.
+        kind: oneOf(['action', 'check'], { optional: true }),
+        noTo: text({ nullable: true, optional: true }),
       })),
       chartInstanceId: text({ nullable: true }),
       fmea: object({ instanceId: text(), riskId: text() }, { nullable: true }),

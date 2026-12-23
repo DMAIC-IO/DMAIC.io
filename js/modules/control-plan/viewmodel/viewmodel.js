@@ -52,7 +52,7 @@ function planView() {
     /** @param {Step} step @returns {boolean} the step is a yes/no question */
     isCheck(step) { return step.kind === 'check'; },
     /** @param {Step} step @returns {boolean} "no" leads to the end */
-    leadsToEnd(step) { return step.noTo === null; },
+    leadsToEnd(step) { return (step.noTo ?? null) === null; },
     /**
      * The steps "no" of a check can lead to.
      * @param {Row} row @param {Step} step

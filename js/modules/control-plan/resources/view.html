@@ -143,6 +143,7 @@
                     <li class="control-plan__step dmike-del-btn-host" :data-step-id="step.id">
                       <span class="control-plan__step-num" x-text="stepNum(si)"></span>
                       <select class="field field--sm control-plan__step-kind" data-field="stepKind" data-help-key="" :aria-label="t('stepKind')" x-field="step.kind">
+                        <option value="" hidden x-text="t('kindAction')"></option>
                         <option value="action" x-text="t('kindAction')"></option>
                         <option value="check" x-text="t('kindCheck')"></option>
                       </select>

@@ -8,7 +8,10 @@
  * line crosses a node. The branches are derived, never stored.
  */
 
-/** @typedef {{ id: string, text: string, responsible: string, kind: string, noTo: string|null }} Step */
+/**
+ * A missing `kind` is an action, a missing `noTo` the end.
+ * @typedef {{ id: string, text: string, responsible: string, kind?: string, noTo?: string|null }} Step
+ */
 /** @typedef {{ x: number, y: number, w: number, h: number, shape: string }} Box */
 
 const ACTION_W = 240;
@@ -95,7 +98,7 @@ function noLinks(steps, nodes, label) {
   const end = nodes.length - 1;
   const branches = steps.flatMap((step, i) => {
     if (step.kind !== 'check') return [];
-    const target = step.noTo === null ? end : steps.findIndex((s) => s.id === step.noTo) + 1;
+    const target = (step.noTo ?? null) === null ? end : steps.findIndex((s) => s.id === step.noTo) + 1;
     return [{ step, from: i + 1, target }];
   }).sort((a, b) => Math.abs(a.target - a.from) - Math.abs(b.target - b.from) || a.from - b.from);
   const laneStart = Math.max(...nodes.map((n) => n.x + n.w)) + LANE_START;
