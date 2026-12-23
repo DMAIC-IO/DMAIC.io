@@ -4,7 +4,7 @@
  * The transformation, its slope and the estimated lambda, shared by the
  * modules data-transformation and process-capability. Pure.
  */
-import { andersonDarling } from './normality-test-engine.js';
+import { andersonDarlingOrdered } from './normality-test-engine.js';
 import { stddev } from './stats-utils.js';
 
 /** Steps of the number format that a series must span for its values to be distinguishable. */
@@ -70,16 +70,14 @@ export function numericProblem(data, transformed) {
  * @returns {number}
  */
 export function gridLambda(data, fn) {
-  // fn keeps the order, so the test sorts an already sorted series: much faster.
-  const sorted = [...data].sort((a, b) => a - b);
+  // fn keeps the order of the values: sorted once, not per grid point.
+  const order = data.map((_, i) => i).sort((a, b) => data[a] - data[b]);
   let bestLam = 1, bestAD = Infinity;
   for (let l = -3; l <= 3; l += 0.05) {
-    const t = sorted.map((x) => fn(x, l));
-    if (numericProblem(sorted, t)) continue;
-    try {
-      const ad = andersonDarling(t);
-      if (ad.statisticAdj < bestAD) { bestAD = ad.statisticAdj; bestLam = l; }
-    } catch { /* unusable grid point */ }
+    const t = data.map((x) => fn(x, l));
+    if (numericProblem(data, t)) continue;
+    const ad = andersonDarlingOrdered(t, order);
+    if (ad < bestAD) { bestAD = ad; bestLam = l; }
   }
   return Math.round(bestLam * 100) / 100;
 }

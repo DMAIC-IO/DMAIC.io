@@ -281,6 +281,30 @@ export function andersonDarling(data) {
   return { test: 'anderson-darling', statistic: A2, statisticAdj: A2adj, pValue, n };
 }
 
+/**
+ * The corrected A² of {@link andersonDarling} without sorting, for searches
+ * that test many increasing transformations of one series. Sums run in the
+ * order of the data, so the result equals `andersonDarling` to the last digit.
+ * @param {ArrayLike<number>} data
+ * @param {ArrayLike<number>} order indices of the data in ascending order of value
+ * @returns {number} `NaN` for equal values or n < 3
+ */
+export function andersonDarlingOrdered(data, order) {
+  const n = data.length;
+  let sum = 0;
+  for (let i = 0; i < n; i++) sum += data[i];
+  const mean = sum / n;
+  let squares = 0;
+  for (let i = 0; i < n; i++) squares += (data[i] - mean) ** 2;
+  if (n < 3 || squares === 0) return NaN;
+  const stdDev = Math.sqrt(squares / (n - 1));
+  const phi = new Float64Array(n);
+  for (let i = 0; i < n; i++) phi[i] = normalCDF((data[order[i]] - mean) / stdDev);
+  let S = 0;
+  for (let i = 0; i < n; i++) S += (2 * i + 1) * (Math.log(Math.max(phi[i], 1e-15)) + Math.log(Math.max(1 - phi[n - 1 - i], 1e-15)));
+  return (-n - S / n) * (1 + 0.75 / n + 2.25 / (n * n));
+}
+
 function andersonDarlingPValue(A2star) {
   if (A2star <= 0) return 1;
   let p;
