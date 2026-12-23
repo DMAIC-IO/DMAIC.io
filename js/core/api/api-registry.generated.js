@@ -3508,8 +3508,432 @@ const SETTINGS_KEYS_8 = {
     }
   }
 };
-const SETTINGS_TYPE_11 = "Record<string, { title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], pointSize?: number, pointStrokeWidth?: number, seriesStyles?: { name: string, label?: string, color?: string, symbol?: string, visible?: boolean }[] }>";
+const SETTINGS_TYPE_11 = "{ title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], binWidth?: number|null, pointSize?: number, pointStrokeWidth?: number, pointSymbol?: string, series?: { key?: string, name: string, label?: string, color?: string, stroke?: string, visible?: boolean }[] }";
 const SETTINGS_KEYS_9 = {
+  "title": {
+    "type": "string",
+    "help": "",
+    "optional": true
+  },
+  "showTitle": {
+    "type": "boolean",
+    "help": "",
+    "optional": true
+  },
+  "xLabel": {
+    "type": "string",
+    "help": "",
+    "optional": true
+  },
+  "yLabel": {
+    "type": "string",
+    "help": "",
+    "optional": true
+  },
+  "showXLabel": {
+    "type": "boolean",
+    "help": "",
+    "optional": true
+  },
+  "showYLabel": {
+    "type": "boolean",
+    "help": "",
+    "optional": true
+  },
+  "showLegend": {
+    "type": "boolean",
+    "help": "",
+    "optional": true
+  },
+  "titleSize": {
+    "type": "number",
+    "help": "",
+    "optional": true
+  },
+  "titleColor": {
+    "type": "string",
+    "help": "",
+    "optional": true
+  },
+  "labelSize": {
+    "type": "number",
+    "help": "",
+    "optional": true
+  },
+  "xLabelSize": {
+    "type": "number",
+    "help": "",
+    "optional": true
+  },
+  "yLabelSize": {
+    "type": "number",
+    "help": "",
+    "optional": true
+  },
+  "xLabelColor": {
+    "type": "string",
+    "help": "",
+    "optional": true
+  },
+  "yLabelColor": {
+    "type": "string",
+    "help": "",
+    "optional": true
+  },
+  "tickSize": {
+    "type": "number",
+    "help": "",
+    "optional": true
+  },
+  "tickColor": {
+    "type": "string",
+    "help": "",
+    "optional": true
+  },
+  "legendSize": {
+    "type": "number",
+    "help": "",
+    "optional": true
+  },
+  "showXTicks": {
+    "type": "boolean",
+    "help": "",
+    "optional": true
+  },
+  "showYTicks": {
+    "type": "boolean",
+    "help": "",
+    "optional": true
+  },
+  "showXGrid": {
+    "type": "boolean",
+    "help": "",
+    "optional": true
+  },
+  "showYGrid": {
+    "type": "boolean",
+    "help": "",
+    "optional": true
+  },
+  "bgColor": {
+    "type": "string|null",
+    "help": "",
+    "optional": true
+  },
+  "plotFill": {
+    "type": "{ mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null",
+    "help": "",
+    "optional": true,
+    "keysOf": "chartSettings",
+    "keysHelp": "chartSettings.keys",
+    "keysHelpSuffix": "help",
+    "keys": {
+      "mode": {
+        "type": "'solid'|'gradient'",
+        "help": ""
+      },
+      "color": {
+        "type": "string",
+        "help": "",
+        "optional": true
+      },
+      "anchor": {
+        "type": "'area'|'x'|'y'",
+        "help": "",
+        "optional": true
+      },
+      "angle": {
+        "type": "number",
+        "help": "",
+        "optional": true
+      },
+      "stops": {
+        "type": "{ pos: number, color: string }[]",
+        "help": "",
+        "optional": true,
+        "keysOf": "chartSettings",
+        "keysHelp": "chartSettings.keys",
+        "keysHelpSuffix": "help",
+        "keys": {
+          "pos": {
+            "type": "number",
+            "help": ""
+          },
+          "color": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      }
+    }
+  },
+  "frameStyle": {
+    "type": "'none'|'solid'|'dash'|'dot'|'longdash'",
+    "help": "",
+    "optional": true
+  },
+  "frameColor": {
+    "type": "string",
+    "help": "",
+    "optional": true
+  },
+  "frameWidth": {
+    "type": "number",
+    "help": "",
+    "optional": true
+  },
+  "refLines": {
+    "type": "Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>",
+    "help": "",
+    "optional": true,
+    "keysOf": "chartSettings",
+    "keysHelp": "chartSettings.keys",
+    "keysHelpSuffix": "help",
+    "keys": {
+      "dir": {
+        "type": "'h'|'v'",
+        "help": ""
+      },
+      "value": {
+        "type": "number",
+        "help": ""
+      },
+      "label": {
+        "type": "string",
+        "help": "",
+        "optional": true
+      },
+      "showLabel": {
+        "type": "boolean",
+        "help": "",
+        "optional": true
+      },
+      "hidden": {
+        "type": "boolean",
+        "help": "",
+        "optional": true
+      },
+      "dash": {
+        "type": "'solid'|'dash'|'dot'|'dashdot'|'longdash'",
+        "help": "",
+        "optional": true
+      },
+      "width": {
+        "type": "number",
+        "help": "",
+        "optional": true
+      },
+      "color": {
+        "type": "string",
+        "help": "",
+        "optional": true
+      }
+    }
+  },
+  "refAreas": {
+    "type": "Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>",
+    "help": "",
+    "optional": true,
+    "keysOf": "chartSettings",
+    "keysHelp": "chartSettings.keys",
+    "keysHelpSuffix": "help",
+    "keys": {
+      "dir": {
+        "type": "'x'|'y'",
+        "help": ""
+      },
+      "min": {
+        "type": "number",
+        "help": ""
+      },
+      "max": {
+        "type": "number",
+        "help": ""
+      },
+      "label": {
+        "type": "string",
+        "help": "",
+        "optional": true
+      },
+      "color": {
+        "type": "string",
+        "help": "",
+        "optional": true
+      },
+      "hidden": {
+        "type": "boolean",
+        "help": "",
+        "optional": true
+      }
+    }
+  },
+  "axisRange": {
+    "type": "{ xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null",
+    "help": "",
+    "optional": true,
+    "keysOf": "chartSettings",
+    "keysHelp": "chartSettings.keys",
+    "keysHelpSuffix": "help",
+    "keys": {
+      "xMin": {
+        "type": "number|null",
+        "help": "",
+        "optional": true
+      },
+      "xMax": {
+        "type": "number|null",
+        "help": "",
+        "optional": true
+      },
+      "yMin": {
+        "type": "number|null",
+        "help": "",
+        "optional": true
+      },
+      "yMax": {
+        "type": "number|null",
+        "help": "",
+        "optional": true
+      },
+      "xStep": {
+        "type": "number|null",
+        "help": "",
+        "optional": true
+      },
+      "yStep": {
+        "type": "number|null",
+        "help": "",
+        "optional": true
+      }
+    }
+  },
+  "axisFormat": {
+    "type": "{ xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null",
+    "help": "",
+    "optional": true,
+    "keysOf": "chartSettings",
+    "keysHelp": "chartSettings.keys",
+    "keysHelpSuffix": "help",
+    "keys": {
+      "xScale": {
+        "type": "'linear'|'log10'|null",
+        "help": "",
+        "optional": true
+      },
+      "yScale": {
+        "type": "'linear'|'log10'|null",
+        "help": "",
+        "optional": true
+      },
+      "xDec": {
+        "type": "number|null",
+        "help": "",
+        "optional": true
+      },
+      "yDec": {
+        "type": "number|null",
+        "help": "",
+        "optional": true
+      },
+      "xExp": {
+        "type": "number|null",
+        "help": "",
+        "optional": true
+      },
+      "yExp": {
+        "type": "number|null",
+        "help": "",
+        "optional": true
+      }
+    }
+  },
+  "chartWidth": {
+    "type": "number|null",
+    "help": "",
+    "optional": true
+  },
+  "chartHeight": {
+    "type": "number|null",
+    "help": "",
+    "optional": true
+  },
+  "sizeExportOnly": {
+    "type": "boolean",
+    "help": "",
+    "optional": true
+  },
+  "legendOrder": {
+    "type": "string[]",
+    "help": "",
+    "optional": true
+  },
+  "legendHidden": {
+    "type": "string[]",
+    "help": "",
+    "optional": true
+  },
+  "binWidth": {
+    "type": "number|null",
+    "help": "",
+    "optional": true
+  },
+  "pointSize": {
+    "type": "number",
+    "help": "",
+    "optional": true
+  },
+  "pointStrokeWidth": {
+    "type": "number",
+    "help": "",
+    "optional": true
+  },
+  "pointSymbol": {
+    "type": "string",
+    "help": "",
+    "optional": true
+  },
+  "series": {
+    "type": "{ key?: string, name: string, label?: string, color?: string, stroke?: string, visible?: boolean }[]",
+    "help": "",
+    "optional": true,
+    "keysOf": "chartSettings",
+    "keysHelp": "chartSettings.keys",
+    "keysHelpSuffix": "help",
+    "keys": {
+      "key": {
+        "type": "string",
+        "help": "",
+        "optional": true
+      },
+      "name": {
+        "type": "string",
+        "help": ""
+      },
+      "label": {
+        "type": "string",
+        "help": "",
+        "optional": true
+      },
+      "color": {
+        "type": "string",
+        "help": "",
+        "optional": true
+      },
+      "stroke": {
+        "type": "string",
+        "help": "",
+        "optional": true
+      },
+      "visible": {
+        "type": "boolean",
+        "help": "",
+        "optional": true
+      }
+    }
+  }
+};
+const SETTINGS_TYPE_12 = "Record<string, { title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], pointSize?: number, pointStrokeWidth?: number, seriesStyles?: { name: string, label?: string, color?: string, symbol?: string, visible?: boolean }[] }>";
+const SETTINGS_KEYS_10 = {
   "title": {
     "type": "string",
     "help": "",
@@ -3917,8 +4341,8 @@ const SETTINGS_KEYS_9 = {
     }
   }
 };
-const SETTINGS_TYPE_12 = "{ title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], colorScheme?: string, showCellLabels?: boolean, cellGap?: number, valueDecimals?: number }";
-const SETTINGS_KEYS_10 = {
+const SETTINGS_TYPE_13 = "{ title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], colorScheme?: string, showCellLabels?: boolean, cellGap?: number, valueDecimals?: number }";
+const SETTINGS_KEYS_11 = {
   "title": {
     "type": "string",
     "help": "",
@@ -4302,8 +4726,8 @@ const SETTINGS_KEYS_10 = {
     "optional": true
   }
 };
-const SETTINGS_TYPE_13 = "{ title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[] }";
-const SETTINGS_KEYS_11 = {
+const SETTINGS_TYPE_14 = "{ title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[] }";
+const SETTINGS_KEYS_12 = {
   "title": {
     "type": "string",
     "help": "",
@@ -4667,8 +5091,8 @@ const SETTINGS_KEYS_11 = {
     "optional": true
   }
 };
-const SETTINGS_TYPE_14 = "{ title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], showMean?: boolean, showMedian?: boolean, connectMeans?: boolean, showOverallMean?: boolean, showMeanCI?: boolean, jitter?: number, pointColors?: Array<string|null>, pointStrokes?: Array<string|null>, pointSize?: number, pointStrokeWidth?: number, pointSymbol?: string, series?: { key?: string, name: string, label?: string, color?: string, stroke?: string, visible?: boolean }[] }";
-const SETTINGS_KEYS_12 = {
+const SETTINGS_TYPE_15 = "{ title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], showMean?: boolean, showMedian?: boolean, connectMeans?: boolean, showOverallMean?: boolean, showMeanCI?: boolean, jitter?: number, pointColors?: Array<string|null>, pointStrokes?: Array<string|null>, pointSize?: number, pointStrokeWidth?: number, pointSymbol?: string, series?: { key?: string, name: string, label?: string, color?: string, stroke?: string, visible?: boolean }[] }";
+const SETTINGS_KEYS_13 = {
   "title": {
     "type": "string",
     "help": "",
@@ -5126,8 +5550,8 @@ const SETTINGS_KEYS_12 = {
     }
   }
 };
-const SETTINGS_TYPE_15 = "{ title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], showCellLabels?: boolean, columnGap?: number, segmentGap?: number, series?: { key?: string, name: string, label?: string, color?: string, visible?: boolean }[] }";
-const SETTINGS_KEYS_13 = {
+const SETTINGS_TYPE_16 = "{ title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], showCellLabels?: boolean, columnGap?: number, segmentGap?: number, series?: { key?: string, name: string, label?: string, color?: string, visible?: boolean }[] }";
+const SETTINGS_KEYS_14 = {
   "title": {
     "type": "string",
     "help": "",
@@ -5540,9 +5964,9 @@ const SETTINGS_KEYS_13 = {
     }
   }
 };
-const SETTINGS_TYPE_16 = "Record<string, { title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], colorScheme?: string, showCellLabels?: boolean, cellGap?: number, valueDecimals?: number }>";
-const SETTINGS_TYPE_17 = "{ title?: string, showTitle?: boolean, titleColor?: string, showLegend?: boolean, showLabels?: boolean, labelMode?: 'percent'|'value'|'name'|'both', labelSize?: number, innerRadius?: number, padAngle?: number, startAngle?: number, explodeDistance?: number, strokeWidth?: number, sortSlices?: 'none'|'asc'|'desc', centerLabel?: string, centerSub?: string, bgColor?: string|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean }";
-const SETTINGS_KEYS_14 = {
+const SETTINGS_TYPE_17 = "Record<string, { title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], colorScheme?: string, showCellLabels?: boolean, cellGap?: number, valueDecimals?: number }>";
+const SETTINGS_TYPE_18 = "{ title?: string, showTitle?: boolean, titleColor?: string, showLegend?: boolean, showLabels?: boolean, labelMode?: 'percent'|'value'|'name'|'both', labelSize?: number, innerRadius?: number, padAngle?: number, startAngle?: number, explodeDistance?: number, strokeWidth?: number, sortSlices?: 'none'|'asc'|'desc', centerLabel?: string, centerSub?: string, bgColor?: string|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean }";
+const SETTINGS_KEYS_15 = {
   "title": {
     "type": "string",
     "help": "",
@@ -5654,9 +6078,9 @@ const SETTINGS_KEYS_14 = {
     "optional": true
   }
 };
-const SETTINGS_TYPE_18 = "Record<string, { title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], series?: { key?: string, name: string, label?: string, color?: string, visible?: boolean, stroke?: string, strokeWidth?: number }[] }>";
-const SETTINGS_TYPE_19 = "{ title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], pointColor?: string, aboveColor?: string, pointStroke?: string|null, pointSize?: number, pointStrokeWidth?: number, pointSymbol?: string }";
-const SETTINGS_KEYS_15 = {
+const SETTINGS_TYPE_19 = "Record<string, { title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], series?: { key?: string, name: string, label?: string, color?: string, visible?: boolean, stroke?: string, strokeWidth?: number }[] }>";
+const SETTINGS_TYPE_20 = "{ title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], pointColor?: string, aboveColor?: string, pointStroke?: string|null, pointSize?: number, pointStrokeWidth?: number, pointSymbol?: string }";
+const SETTINGS_KEYS_16 = {
   "title": {
     "type": "string",
     "help": "",
@@ -13466,6 +13890,198 @@ export const API_REGISTRY = {
       "activePhase"
     ]
   },
+  "dot-plot": {
+    "available": true,
+    "schema": true,
+    "actions": {
+      "read": {
+        "params": [
+          {
+            "name": "options",
+            "type": "object",
+            "optional": true,
+            "help": "`{ fields?: string[], rows?: { from: number, to: number } }`"
+          }
+        ],
+        "returns": "ApiRead",
+        "help": "Den vollständigen Lesezustand dieser Instanz liefern."
+      }
+    },
+    "fields": {
+      "datasets": {
+        "type": "Array<{ value: { instanceId: string, sheetId?: string, columnId: string }|null, group: { instanceId: string, sheetId?: string, columnId: string }|null, group2: { instanceId: string, sheetId?: string, columnId: string }|null, group3: { instanceId: string, sheetId?: string, columnId: string }|null, id?: string }>",
+        "help": "",
+        "bulk": false,
+        "rules": [
+          "datasets",
+          "multi"
+        ],
+        "rowId": {
+          "type": "string",
+          "optional": true,
+          "note": "set by the app; omit when adding rows; keep id on existing rows when rewriting the list"
+        },
+        "slots": {
+          "value": [
+            "columnRef",
+            "types:numeric",
+            "minCount:1",
+            "required"
+          ],
+          "group": [
+            "columnRef",
+            "group"
+          ],
+          "group2": [
+            "columnRef",
+            "group"
+          ],
+          "group3": [
+            "columnRef",
+            "group"
+          ]
+        }
+      },
+      "confLevel": {
+        "type": "number",
+        "help": "",
+        "bulk": false
+      },
+      "chart": {
+        "type": SETTINGS_TYPE_11,
+        "help": "",
+        "bulk": false,
+        "helpKey": "chartSettings.help",
+        "keysOf": "chartSettings",
+        "keysHelp": "chartSettings.keys",
+        "keysHelpSuffix": "help",
+        "keys": SETTINGS_KEYS_9
+      },
+      "stats": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "SeriesStats",
+        "keys": {
+          "name": {
+            "type": "string",
+            "help": "name of the group"
+          },
+          "stats": {
+            "type": "Stats|null",
+            "help": "statistics, empty without values",
+            "keysOf": "Stats",
+            "keys": {
+              "n": {
+                "type": "number",
+                "help": "number of values"
+              },
+              "mean": {
+                "type": "number",
+                "help": "mean"
+              },
+              "stddev": {
+                "type": "number|null",
+                "help": "standard deviation"
+              },
+              "variance": {
+                "type": "number|null",
+                "help": "variance"
+              },
+              "seMean": {
+                "type": "number|null",
+                "help": "standard error of the mean"
+              },
+              "median": {
+                "type": "number",
+                "help": "median"
+              },
+              "min": {
+                "type": "number",
+                "help": "smallest value"
+              },
+              "max": {
+                "type": "number",
+                "help": "largest value"
+              },
+              "range": {
+                "type": "number",
+                "help": "range"
+              },
+              "q1": {
+                "type": "number",
+                "help": "first quartile"
+              },
+              "q3": {
+                "type": "number",
+                "help": "third quartile"
+              },
+              "skewness": {
+                "type": "number|null",
+                "help": "skewness"
+              },
+              "kurtosis": {
+                "type": "number|null",
+                "help": "kurtosis"
+              }
+            }
+          },
+          "ci": {
+            "type": "StatsCi",
+            "help": "confidence intervals",
+            "keysOf": "StatsCi",
+            "keys": {
+              "mean": {
+                "type": "Array<number|null>",
+                "help": "interval of the mean",
+                "optional": true
+              },
+              "variance": {
+                "type": "Array<number|null>",
+                "help": "interval of the variance",
+                "optional": true
+              },
+              "stddev": {
+                "type": "Array<number|null>",
+                "help": "interval of the standard deviation",
+                "optional": true
+              }
+            }
+          }
+        }
+      },
+      "omitted": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      },
+      "activeParams": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      },
+      "activeColumnSlots": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      }
+    },
+    "asyncTasks": [],
+    "viewFields": [
+      "exampleWorksheetId",
+      "showStats"
+    ],
+    "settable": [
+      "datasets",
+      "confLevel",
+      "chart"
+    ],
+    "invariants": []
+  },
   "five-why": {
     "available": true,
     "schema": true,
@@ -14119,14 +14735,14 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "runStripEdits": {
-        "type": SETTINGS_TYPE_11,
+        "type": SETTINGS_TYPE_12,
         "help": "",
         "bulk": false,
         "helpKey": "chartSettings.help",
         "keysOf": "chartSettings",
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
-        "keys": SETTINGS_KEYS_9
+        "keys": SETTINGS_KEYS_10
       },
       "result": {
         "type": "object|null",
@@ -15024,14 +15640,14 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "chart": {
-        "type": SETTINGS_TYPE_12,
+        "type": SETTINGS_TYPE_13,
         "help": "",
         "bulk": false,
         "helpKey": "chartSettings.help",
         "keysOf": "chartSettings",
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
-        "keys": SETTINGS_KEYS_10
+        "keys": SETTINGS_KEYS_11
       },
       "stats": {
         "type": "object|null",
@@ -15442,7 +16058,7 @@ export const API_REGISTRY = {
         "keys": SETTINGS_KEYS_2
       },
       "equivChart": {
-        "type": SETTINGS_TYPE_13,
+        "type": SETTINGS_TYPE_14,
         "help": "",
         "bulk": false,
         "helpKey": "chartSettings.help",
@@ -15450,7 +16066,7 @@ export const API_REGISTRY = {
         "keysOf": "chartSettings",
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
-        "keys": SETTINGS_KEYS_11
+        "keys": SETTINGS_KEYS_12
       },
       "result": {
         "type": "object|null",
@@ -15840,14 +16456,14 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "chart": {
-        "type": SETTINGS_TYPE_14,
+        "type": SETTINGS_TYPE_15,
         "help": "",
         "bulk": false,
         "helpKey": "chartSettings.help",
         "keysOf": "chartSettings",
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
-        "keys": SETTINGS_KEYS_12
+        "keys": SETTINGS_KEYS_13
       },
       "stats": {
         "type": "object|null",
@@ -19046,14 +19662,14 @@ export const API_REGISTRY = {
         }
       },
       "chart": {
-        "type": SETTINGS_TYPE_15,
+        "type": SETTINGS_TYPE_16,
         "help": "",
         "bulk": false,
         "helpKey": "chartSettings.help",
         "keysOf": "chartSettings",
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
-        "keys": SETTINGS_KEYS_13
+        "keys": SETTINGS_KEYS_14
       },
       "stats": {
         "type": "object|null",
@@ -19581,7 +20197,7 @@ export const API_REGISTRY = {
         "keys": SETTINGS_KEYS_2
       },
       "runStripEdits": {
-        "type": SETTINGS_TYPE_11,
+        "type": SETTINGS_TYPE_12,
         "help": "",
         "bulk": false,
         "helpKey": "chartSettings.help",
@@ -19589,7 +20205,7 @@ export const API_REGISTRY = {
         "keysOf": "chartSettings",
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
-        "keys": SETTINGS_KEYS_9
+        "keys": SETTINGS_KEYS_10
       },
       "analysis": {
         "type": "object|null",
@@ -20791,7 +21407,7 @@ export const API_REGISTRY = {
         "keys": SETTINGS_KEYS_2
       },
       "runStripEdits": {
-        "type": SETTINGS_TYPE_11,
+        "type": SETTINGS_TYPE_12,
         "help": "",
         "bulk": false,
         "helpKey": "chartSettings.help",
@@ -20799,10 +21415,10 @@ export const API_REGISTRY = {
         "keysOf": "chartSettings",
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
-        "keys": SETTINGS_KEYS_9
+        "keys": SETTINGS_KEYS_10
       },
       "heatmapEdits": {
-        "type": SETTINGS_TYPE_16,
+        "type": SETTINGS_TYPE_17,
         "help": "",
         "bulk": false,
         "helpKey": "chartSettings.help",
@@ -20810,7 +21426,7 @@ export const API_REGISTRY = {
         "keysOf": "chartSettings",
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
-        "keys": SETTINGS_KEYS_10
+        "keys": SETTINGS_KEYS_11
       },
       "levels": {
         "type": "object|null",
@@ -22230,14 +22846,14 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "stripEdits": {
-        "type": SETTINGS_TYPE_11,
+        "type": SETTINGS_TYPE_12,
         "help": "",
         "bulk": false,
         "helpKey": "chartSettings.help",
         "keysOf": "chartSettings",
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
-        "keys": SETTINGS_KEYS_9
+        "keys": SETTINGS_KEYS_10
       },
       "asyncTasks": {
         "type": "object",
@@ -23134,14 +23750,14 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "chart": {
-        "type": SETTINGS_TYPE_14,
+        "type": SETTINGS_TYPE_15,
         "help": "",
         "bulk": false,
         "helpKey": "chartSettings.help",
         "keysOf": "chartSettings",
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
-        "keys": SETTINGS_KEYS_12
+        "keys": SETTINGS_KEYS_13
       },
       "result": {
         "type": "object|null",
@@ -23767,14 +24383,14 @@ export const API_REGISTRY = {
         }
       },
       "chart": {
-        "type": SETTINGS_TYPE_17,
+        "type": SETTINGS_TYPE_18,
         "help": "",
         "bulk": false,
         "helpKey": "chartSettings.help",
         "keysOf": "chartSettings",
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
-        "keys": SETTINGS_KEYS_14
+        "keys": SETTINGS_KEYS_15
       },
       "stats": {
         "type": "object|null",
@@ -26746,7 +27362,7 @@ export const API_REGISTRY = {
         "keys": SETTINGS_KEYS_3
       },
       "pieEdits": {
-        "type": SETTINGS_TYPE_17,
+        "type": SETTINGS_TYPE_18,
         "help": "",
         "bulk": false,
         "helpKey": "chartSettings.help",
@@ -26754,7 +27370,7 @@ export const API_REGISTRY = {
         "keysOf": "chartSettings",
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
-        "keys": SETTINGS_KEYS_14
+        "keys": SETTINGS_KEYS_15
       },
       "barEdits": {
         "type": SETTINGS_TYPE_4,
@@ -26768,7 +27384,7 @@ export const API_REGISTRY = {
         "keys": SETTINGS_KEYS_4
       },
       "effectsParetoEdits": {
-        "type": SETTINGS_TYPE_18,
+        "type": SETTINGS_TYPE_19,
         "help": "",
         "bulk": false,
         "helpKey": "chartSettings.help",
@@ -28772,14 +29388,14 @@ export const API_REGISTRY = {
         "bulk": false
       },
       "chart": {
-        "type": SETTINGS_TYPE_19,
+        "type": SETTINGS_TYPE_20,
         "help": "",
         "bulk": false,
         "helpKey": "chartSettings.help",
         "keysOf": "chartSettings",
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
-        "keys": SETTINGS_KEYS_15
+        "keys": SETTINGS_KEYS_16
       },
       "result": {
         "type": "object|null",
@@ -36233,4 +36849,4 @@ export const API_REGISTRY = {
 };
 
 /** Abdeckung als Zahl: n von m Modulen über die API verfügbar. */
-export const API_COVERAGE = {"total":82,"available":82};
+export const API_COVERAGE = {"total":83,"available":83};

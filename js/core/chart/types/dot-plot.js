@@ -150,7 +150,9 @@ export default class DotPlotChart extends ChartBase {
     const slot = Math.abs(yScale(1) - yScale(0));
     const tickSize = this.config.tickSize || 11;
     const textColor = this._tickTextColor();
-    const lineColor = resolveColor('var(--color-border)');
+    const lineColor = resolveColor('var(--color-border-primary)');
+    // Rows lower than a line of text: only every n-th name, the tooltip has them all.
+    const nameStep = Math.max(1, Math.ceil((tickSize + 1) / slot));
     const symbol = this.config.pointSymbol || 'circle';
     const strokeWidth = this.config.pointStrokeWidth ?? 1;
     const r = Math.max(0.5, (size * DOT_FILL - strokeWidth) / 2);
@@ -172,9 +174,9 @@ export default class DotPlotChart extends ChartBase {
           drawMarker(plotGroup, symbol, cx, base - (d + 0.5) * size, r, fill, border, strokeWidth, { 'data-part': 'dot', 'data-row': String(i) });
         }
       }
-      if (centre >= plotArea.y && centre <= plotArea.y + plotArea.h) {
+      if (i % nameStep === 0 && centre >= plotArea.y && centre <= plotArea.y + plotArea.h) {
         svgText(group.name || String(index + 1), {
-          x: plotArea.x - 8, y: centre, 'text-anchor': 'end', 'dominant-baseline': 'central', 'font-size': `${tickSize}px`, fill: textColor,
+          class: 'chart-dot-plot__name', x: plotArea.x - 8, y: centre, 'text-anchor': 'end', 'dominant-baseline': 'central', 'font-size': `${tickSize}px`, fill: textColor,
         }, svg);
       }
       return { group, index, base };

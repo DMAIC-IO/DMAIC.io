@@ -208,6 +208,7 @@ const SKIP = new Set([
   'modules/msa-typ4-view.test.js',
   'modules/msa-typ5-view.test.js',
   'modules/xy-plot-view.test.js',
+  'modules/dot-plot-view.test.js',
   'modules/individual-value-plot-view.test.js',
   'modules/mosaic-view.test.js',
   'modules/pie-chart-view.test.js',

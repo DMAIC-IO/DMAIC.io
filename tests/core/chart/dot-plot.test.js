@@ -110,6 +110,29 @@ suite('dot-plot: stacks and rows', () => {
     m.done();
   });
 
+  test('the baseline between two rows has the colour of the plot frame', () => {
+    const root = document.documentElement;
+    const before = root.style.getPropertyValue('--color-border-primary');
+    root.style.setProperty('--color-border-primary', '#123456');
+    const m = mount({ groups: [{ name: 'A', values: [1, 2] }, { name: 'B', values: [2] }] });
+    assertEqual(m.host.querySelector('.chart-dot-plot__baseline').getAttribute('stroke'), 'rgb(18, 52, 86)');
+    m.done();
+    root.style.setProperty('--color-border-primary', before);
+  });
+
+  test('names of low rows are thinned out so that they do not overlap', () => {
+    const names = (n) => {
+      const m = mount({ groups: Array.from({ length: n }, (_, i) => ({ name: `Row ${i + 1}`, values: [1, 2] })) });
+      const ys = [...m.host.querySelectorAll('.chart-dot-plot__name')].map((e) => Number(e.getAttribute('y')));
+      m.done();
+      return ys;
+    };
+    assertEqual(names(5).length, 5);
+    const ys = names(40);
+    assertTrue(ys.length > 3 && ys.length < 40, `${ys.length} names`);
+    for (let i = 1; i < ys.length; i++) assertTrue(ys[i] - ys[i - 1] >= 11, `distance ${ys[i] - ys[i - 1]}`);
+  });
+
   test('resizing changes the dots, not the columns', () => {
     const groups = [{ name: 'A', values: Array.from({ length: 300 }, (_, i) => Math.sin(i)) }];
     const at = (height) => { const m = mount({ groups }, { height }); const c = m.chart._drawn.stacks.columns.map((x) => x.at); m.done(); return c; };

@@ -130,6 +130,7 @@
   "module.dmaic-calendar": "lucide:calendar",
   "module.doe-advisor": "lucide:compass",
   "module.doe-planner": "lucide:grid-3x3",
+  "module.dot-plot": "lucide:grip",
   "module.five-why": "lucide:circle-help",
   "module.fmea": "lucide:triangle-alert",
   "module.gage-run-chart": "lucide:activity",

@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../../../schemas/module-ui.schema.json",
+  "name": "Dot Plot",
+  "description": "Equal values as stacked dots over the value axis",
+  "whenToUse": "Show the distribution of small samples value by value: clusters, gaps and outliers as stacked dots, one row per group on a shared axis. For large samples the histogram fits better.",
+  "sectionData": "Data Source",
+  "sectionOptions": "Options",
+  "confLevel": "Confidence level (%)",
+  "placeholderText": "Select data sources to create the dot plot.",
+  "chartTitle": "Dot Plot",
+  "xLabel": "Value",
+  "errTooFew": "Not plotted, no valid values: {names}"
+}

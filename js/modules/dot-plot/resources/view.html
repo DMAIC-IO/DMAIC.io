@@ -1,0 +1,29 @@
+<div class="dotplot dmike-split dmike-split--input-sm" x-data="dotPlot">
+  <!-- data-help-key="" on the picker host is intended: the help sits at the slots of the picker (fields.datasets.*). -->
+  <div class="dotplot__input dmike-split__input">
+    <div class="dmike-split__section-title" x-text="t('sectionData')"></div>
+    <div class="dotplot__picker" data-ref="picker-wrap" data-help-key="" x-field="model.datasets"></div>
+
+    <div class="dmike-split__section-title" x-text="t('sectionOptions')"></div>
+    <div class="field-group">
+      <label data-help-key="modules.dot-plot.fields.confLevel.help" x-text="t('confLevel')"></label>
+      <input class="field field--num" data-ref="conf-level" x-field="model.confLevel">
+    </div>
+
+    <div class="field-error" data-ref="error-box" x-show="errorText" x-text="errorText"></div>
+  </div>
+
+  <div class="dotplot__output dmike-split__output">
+    <div class="dotplot__placeholder" data-ref="placeholder" x-show="!hasSeries">
+      <p x-text="t('placeholderText')"></p>
+    </div>
+    <template x-if="hasSeries">
+      <div class="dotplot__chart-area" data-ref="chart-area">
+        <div class="dotplot__chart-card" data-ref="chart-card">
+          <div class="dotplot__plot-wrap" data-ref="plot" x-widget="dot-plot-chart" x-widget-config="dotPlot" x-widget-value="model.chart"></div>
+        </div>
+        <div data-ref="stats-panel" x-show="model.showStats" x-widget="stats-table" x-widget-rows="statsRows" x-widget-conf-level="model.confLevel"></div>
+      </div>
+    </template>
+  </div>
+</div>

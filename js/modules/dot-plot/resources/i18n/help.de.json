@@ -1,0 +1,134 @@
+{
+  "$schema": "../../../../../schemas/module-help.schema.json",
+  "sections": {
+    "overview": {
+      "title": "Aufbau eines Punktdiagramms",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "Ein Punktdiagramm (engl. „Dot Plot“) zeigt jede Beobachtung als Punkt über einer waagerechten Werteachse. Gleiche oder fast gleiche Werte stapeln sich nach oben. So wird die Form der Verteilung sichtbar, ohne dass einzelne Werte in breiten Klassen verschwinden wie im {{term:histogramm|Histogramm}}."
+        },
+        {
+          "type": "definition",
+          "term": "Stapel",
+          "content": "Die Höhe eines Stapels zeigt, wie viele Werte an dieser Stelle liegen."
+        },
+        {
+          "type": "definition",
+          "term": "Zeile",
+          "content": "Jede Gruppe hat eine eigene Zeile, die erste steht oben. Alle Zeilen teilen sich die Werteachse und die Positionen der Stapel. Gruppen lassen sich deshalb direkt untereinander vergleichen."
+        },
+        {
+          "type": "definition",
+          "term": "Klassenbreite",
+          "content": "Liegen die Werte auf einem Raster, etwa bei ganzen Zahlen, stehen die Punkte genau auf ihrem Wert. Liegen sie dicht beieinander, fasst das Diagramm sie in schmalen Klassen zusammen und setzt den Punkt auf die Klassenmitte. Die Breite lässt sich im Diagramm-Editor festlegen."
+        },
+        {
+          "type": "definition",
+          "term": "Viele Werte",
+          "content": "Passt der höchste Stapel nicht in seine Zeile, werden die Punkte kleiner. Reicht das nicht, steht ein Punkt für mehrere Werte. Der Hinweis unter dem Diagramm nennt die Zahl."
+        }
+      ]
+    },
+    "methodology": {
+      "title": "Methodik",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "Das Punktdiagramm ist ein beschreibendes Werkzeug. Es braucht eine numerische Spalte und bei Bedarf bis zu drei Spalten, die sie in Gruppen teilen."
+        },
+        {
+          "type": "heading",
+          "content": "Wann sollte ich es verwenden?"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Kleine bis mittlere Stichproben, etwa bis 50 Werte je Gruppe.",
+            "Gerundete oder ganzzahlige Messwerte, bei denen Häufungen auf einzelnen Werten wichtig sind.",
+            "Vergleich der Verteilung weniger Gruppen auf derselben Achse.",
+            "Erster Blick auf die Daten vor einem {{term:hypothesentest|Hypothesentest}}."
+          ]
+        },
+        {
+          "type": "heading",
+          "content": "Welches Diagramm stattdessen?"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Viele Werte: {{term:histogramm|Histogramm}}.",
+            "Viele Gruppen: {{term:boxplot|Boxplot}}.",
+            "Vergleich der Mittelwerte mit Konfidenzintervall: Einzelwertdiagramm."
+          ]
+        }
+      ]
+    },
+    "example": {
+      "title": "Praxisbeispiel",
+      "blocks": [
+        {
+          "type": "scenario",
+          "content": "Ein Lieferdienst misst die Lieferzeit von drei Fahrern, je 15 Fahrten. Im Arbeitsblatt steht je Fahrer eine Spalte."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Modul „Punktdiagramm“ öffnen.",
+            "Je Fahrer eine Datenreihe anlegen und seine Spalte wählen.",
+            "Im Diagramm-Editor die Klassenbreite 1 eintragen, damit ein Stapel eine Minute umfasst."
+          ]
+        },
+        {
+          "type": "result",
+          "content": "Die Punkte von Fahrer C liegen deutlich weiter rechts als die von A und B. Fahrer A streut am stärksten, eine einzelne Fahrt liegt weit links bei rund 14 Minuten."
+        }
+      ]
+    },
+    "interpretation": {
+      "title": "Interpretation",
+      "blocks": [
+        {
+          "type": "heading",
+          "content": "Worauf achten?"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Häufung: Wo stehen die höchsten Stapel?",
+            "Breite: Wie weit reichen die Punkte einer Zeile?",
+            "Lücken: Ein leerer Bereich zwischen zwei Häufungen kann auf zwei vermischte Prozesse hindeuten.",
+            "Einzelne Punkte weit außen: mögliche Ausreißer. Erst die Ursache klären, dann entscheiden.",
+            "Nur wenige verschiedene Werte: Das Messmittel löst vielleicht zu grob auf.",
+            "{{term:schiefe|Schiefe}}: Laufen die Punkte auf einer Seite länger aus?"
+          ]
+        },
+        {
+          "type": "decision",
+          "content": "Liegen die Punkte zweier Gruppen kaum übereinander, spricht das für einen Unterschied. Bestätigen lässt er sich mit einem {{term:t-test|t-Test}} oder einer ANOVA."
+        }
+      ]
+    },
+    "pitfalls": {
+      "title": "Stolperfallen",
+      "blocks": [
+        {
+          "type": "pitfall",
+          "content": "Punkte zählen, obwohl ein Punkt für mehrere Werte steht: Immer den Hinweis unter dem Diagramm beachten. Die genaue Anzahl zeigt der Tooltip."
+        },
+        {
+          "type": "pitfall",
+          "content": "Klassenbreite zu groß: Lücken und Häufungen verschwinden. Zu klein: Fast jeder Punkt steht allein, und die Form ist nicht mehr zu erkennen."
+        },
+        {
+          "type": "pitfall",
+          "content": "Stapelhöhen bei ungleich großen Gruppen vergleichen: Eine Gruppe mit mehr Werten hat auch höhere Stapel. Auf n in der Statistiktabelle achten."
+        },
+        {
+          "type": "pitfall",
+          "content": "Ausreißer ohne Ursachenprüfung entfernen: Ein auffälliger Wert ist nicht automatisch ein Messfehler."
+        }
+      ]
+    }
+  }
+}

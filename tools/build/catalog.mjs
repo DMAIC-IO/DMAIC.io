@@ -31,7 +31,7 @@ export const CATALOG_TEXT_KEYS = Object.freeze(['name', 'description', 'whenToUs
  */
 export const MODULE_ORDER = Object.freeze([
   'worksheet', 'xy-plot', 'pie-chart', 'bar', 'pareto', 'mosaic', 'heatmap', 'contour-plot',
-  'histogram', 'boxplot', 'individual-value-plot', 'run-chart', 'probability-plot',
+  'histogram', 'dot-plot', 'boxplot', 'individual-value-plot', 'run-chart', 'probability-plot',
   'chart-suggestion', 'data-import', 'rest-api', 'random-generator', 'model-data-generator',
   'calculator', 'unit-converter', 'data-transformation', 'project-charter', 'dmaic-calendar',
   'todo', 'stakeholder-analysis', 'voc-ctx-tree', 'kano', 'survey-builder', 'raci-matrix', 'sipoc',

@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../../../schemas/module-context-help.schema.json",
+  "fields": {
+    "datasets": {
+      "help": "Per data row its columns, each column of a row described individually under keys. To clear, set one empty row ([{ value: null, group: null, group2: null, group3: null }]); [] is rejected.",
+      "value": {
+        "label": "V",
+        "title": "Value column (numeric)",
+        "help": "The value column of the row (slot V), numeric and required. Without it the row stays but is not plotted. Empty until one is chosen."
+      },
+      "group": {
+        "label": "G1",
+        "title": "1st grouping (categorical)",
+        "help": "The first grouping of the row (slot G1), optional; it splits the row into groups, one per group value. Empty until one is chosen."
+      },
+      "group2": {
+        "label": "G2",
+        "title": "2nd grouping — sub-groups within G1",
+        "help": "The second grouping of the row (slot G2), optional; it splits further within the first grouping. Empty until one is chosen."
+      },
+      "group3": {
+        "label": "G3",
+        "title": "3rd grouping — sub-groups within G2",
+        "help": "The third grouping of the row (slot G3), optional; it splits further within the second grouping. Empty until one is chosen."
+      }
+    },
+    "confLevel": {
+      "help": "The confidence level in percent, greater than 0 and less than 100 (for example 95). It sets the confidence intervals in the statistics table."
+    },
+    "showStats": {
+      "help": "Show or hide the statistics per group below the chart."
+    },
+    "stats": {
+      "help": "Per plotted group its statistics and confidence intervals, structured like modules.shared.types.SeriesStats; null while nothing can be computed."
+    },
+    "omitted": {
+      "help": "The names of the series that are not plotted because they have no usable values; empty when all are plotted. The other series are not affected."
+    },
+    "activeParams": {
+      "help": "The writable options: confLevel."
+    },
+    "activeColumnSlots": {
+      "help": "The slot keys a row of the datasets carries: value, group, group2, group3."
+    },
+    "groups": {
+      "help": "The groups from the data rows (name and values), one row of the chart per group; a row without values keeps its place but is not drawn."
+    }
+  }
+}

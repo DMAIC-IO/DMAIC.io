@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../../../schemas/module-ui.schema.json",
+  "name": "Punktdiagramm",
+  "description": "Gleiche Werte als gestapelte Punkte über der Werteachse",
+  "whenToUse": "Die Verteilung kleiner Stichproben Wert für Wert zeigen: Häufungen, Lücken und Ausreißer als gestapelte Punkte, je Gruppe eine Zeile auf gemeinsamer Achse. Für große Stichproben eignet sich das Histogramm besser.",
+  "sectionData": "Datenquelle",
+  "sectionOptions": "Optionen",
+  "confLevel": "Konfidenzniveau (%)",
+  "placeholderText": "Wählen Sie Datenquellen, um das Punktdiagramm zu erstellen.",
+  "chartTitle": "Punktdiagramm",
+  "xLabel": "Messwert",
+  "errTooFew": "Nicht gezeichnet, weil keine gültigen Werte vorhanden sind: {names}"
+}

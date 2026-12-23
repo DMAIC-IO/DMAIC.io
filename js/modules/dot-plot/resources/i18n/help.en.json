@@ -1,0 +1,134 @@
+{
+  "$schema": "../../../../../schemas/module-help.schema.json",
+  "sections": {
+    "overview": {
+      "title": "Anatomy of a dot plot",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "A dot plot shows every observation as a dot over a horizontal value axis. Equal or nearly equal values stack upwards. This makes the shape of the distribution visible without hiding single values in wide classes as a {{term:histogramm|histogram}} does."
+        },
+        {
+          "type": "definition",
+          "term": "Stack",
+          "content": "The height of a stack shows how many values lie at this position."
+        },
+        {
+          "type": "definition",
+          "term": "Row",
+          "content": "Every group has its own row, the first one on top. All rows share the value axis and the positions of the stacks, so groups can be compared directly below each other."
+        },
+        {
+          "type": "definition",
+          "term": "Bin width",
+          "content": "If the values lie on a grid, such as whole numbers, the dots stand exactly on their value. If they lie close together, the chart collects them in narrow classes and puts the dot on the centre of the class. The width can be set in the chart editor."
+        },
+        {
+          "type": "definition",
+          "term": "Many values",
+          "content": "If the tallest stack does not fit its row, the dots shrink. If that is not enough, one dot stands for several values. The note below the chart gives the number."
+        }
+      ]
+    },
+    "methodology": {
+      "title": "Methodology",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "The dot plot is a descriptive tool. It needs one numeric column and, if wanted, up to three columns that split it into groups."
+        },
+        {
+          "type": "heading",
+          "content": "When should I use it?"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Small to medium samples, up to about 50 values per group.",
+            "Rounded or whole-number measurements where clusters on single values matter.",
+            "Comparing the distribution of a few groups on the same axis.",
+            "A first look at the data before a {{term:hypothesentest|hypothesis test}}."
+          ]
+        },
+        {
+          "type": "heading",
+          "content": "Which chart instead?"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Many values: {{term:histogramm|histogram}}.",
+            "Many groups: {{term:boxplot|boxplot}}.",
+            "Comparing means with a confidence interval: individual value plot."
+          ]
+        }
+      ]
+    },
+    "example": {
+      "title": "Practical example",
+      "blocks": [
+        {
+          "type": "scenario",
+          "content": "A delivery service measures the delivery time of three drivers, 15 trips each. The worksheet has one column per driver."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open the module \"Dot Plot\".",
+            "Add one data row per driver and choose their column.",
+            "Enter the bin width 1 in the chart editor so that one stack covers one minute."
+          ]
+        },
+        {
+          "type": "result",
+          "content": "The dots of driver C lie clearly further to the right than those of A and B. Driver A varies most, and a single trip stands far to the left at about 14 minutes."
+        }
+      ]
+    },
+    "interpretation": {
+      "title": "Interpretation",
+      "blocks": [
+        {
+          "type": "heading",
+          "content": "What to look for?"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Clusters: where are the tallest stacks?",
+            "Width: how far do the dots of a row reach?",
+            "Gaps: an empty area between two clusters can point to two mixed processes.",
+            "Single dots far outside: possible outliers. Find the cause first, then decide.",
+            "Only a few distinct values: the resolution of the gauge may be too coarse.",
+            "{{term:schiefe|Skewness}}: do the dots trail off further on one side?"
+          ]
+        },
+        {
+          "type": "decision",
+          "content": "If the dots of two groups hardly overlap, this suggests a difference. Confirm it with a {{term:t-test|t-test}} or an ANOVA."
+        }
+      ]
+    },
+    "pitfalls": {
+      "title": "Pitfalls",
+      "blocks": [
+        {
+          "type": "pitfall",
+          "content": "Counting dots although one dot stands for several values: always read the note below the chart. The tooltip shows the exact number."
+        },
+        {
+          "type": "pitfall",
+          "content": "Bin width too large: gaps and clusters disappear. Too small: almost every dot stands alone and the shape can no longer be seen."
+        },
+        {
+          "type": "pitfall",
+          "content": "Comparing stack heights of groups of different size: a group with more values also has taller stacks. Check n in the statistics table."
+        },
+        {
+          "type": "pitfall",
+          "content": "Removing outliers without checking the cause: a striking value is not automatically a measurement error."
+        }
+      ]
+    }
+  }
+}

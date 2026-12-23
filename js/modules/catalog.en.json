@@ -110,6 +110,11 @@
     "description": "Design of Experiments: Full Factorial, Fractional, Plackett-Burman, CCD, Box-Behnken, Taguchi",
     "whenToUse": "When the effect of several factors on one or more responses is to be studied in a planned experiment: full or fractional factorial, Plackett-Burman, response surface (CCD, Box-Behnken), Taguchi or optimal (D, A, G), also as an EVOP project over several phases. Which design type fits is settled beforehand in the DoE advisor (doe-advisor)."
   },
+  "dot-plot": {
+    "name": "Dot Plot",
+    "description": "Equal values as stacked dots over the value axis",
+    "whenToUse": "Show the distribution of small samples value by value: clusters, gaps and outliers as stacked dots, one row per group on a shared axis. For large samples the histogram fits better."
+  },
   "five-why": {
     "name": "5-Why Analysis",
     "description": "Root cause analysis with branching question paths",

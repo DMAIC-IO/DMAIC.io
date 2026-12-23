@@ -110,6 +110,11 @@
     "description": "Versuchsplanung: Vollfaktoriell, Teilfaktoriell, Plackett-Burman, CCD, Box-Behnken, Taguchi",
     "whenToUse": "Wenn der Einfluss mehrerer Faktoren auf eine oder mehrere Zielgrößen mit einem geplanten Versuch untersucht werden soll: vollfaktoriell, teilfaktoriell, Plackett-Burman, Wirkungsflächen (CCD, Box-Behnken), Taguchi oder optimal (D, A, G), auch als EVOP-Projekt über mehrere Phasen. Welcher Plantyp passt, klärt vorher der DoE-Berater (doe-advisor)."
   },
+  "dot-plot": {
+    "name": "Punktdiagramm",
+    "description": "Gleiche Werte als gestapelte Punkte über der Werteachse",
+    "whenToUse": "Die Verteilung kleiner Stichproben Wert für Wert zeigen: Häufungen, Lücken und Ausreißer als gestapelte Punkte, je Gruppe eine Zeile auf gemeinsamer Achse. Für große Stichproben eignet sich das Histogramm besser."
+  },
   "five-why": {
     "name": "5-Why Analyse",
     "description": "Ursachenanalyse mit verzweigten Fragepfaden",
@@ -147,7 +152,7 @@
   },
   "individual-value-plot": {
     "name": "Einzelwertdiagramm",
-    "description": "Punktdiagramm jeder einzelnen Beobachtung pro Gruppe",
+    "description": "Jede einzelne Beobachtung pro Gruppe als Punkt",
     "whenToUse": "Jeden Einzelwert einer oder mehrerer numerischer Spalten zeigen, nach bis zu drei Kategorien gruppiert, mit Mittelwert und Konfidenzintervall je Gruppe."
   },
   "ishikawa": {

@@ -1,7 +1,7 @@
 {
   "$schema": "../../../../../schemas/module-ui.schema.json",
   "name": "Einzelwertdiagramm",
-  "description": "Punktdiagramm jeder einzelnen Beobachtung pro Gruppe",
+  "description": "Jede einzelne Beobachtung pro Gruppe als Punkt",
   "whenToUse": "Jeden Einzelwert einer oder mehrerer numerischer Spalten zeigen, nach bis zu drei Kategorien gruppiert, mit Mittelwert und Konfidenzintervall je Gruppe.",
   "sectionData": "Datenquelle",
   "sectionOptions": "Optionen",

@@ -991,6 +991,11 @@
       "file": "terms/histogramm.json"
     },
     {
+      "id": "punktdiagramm",
+      "category": "visualization",
+      "file": "terms/punktdiagramm.json"
+    },
+    {
       "id": "boxplot",
       "category": "visualization",
       "file": "terms/boxplot.json"
