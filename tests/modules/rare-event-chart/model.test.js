@@ -45,14 +45,14 @@ suite('rare-event-chart: Model — Schema und Vorgaben', () => {
   });
 
   test('Felder samt Editor-Einstellungen des Diagramms; Ansicht: Beispielblatt', () => {
-    assertDeepEqual(Object.keys(State.schema.fields), ['chartTypeId', 'columnRef', 'chart']);
+    assertDeepEqual(Object.keys(State.schema.fields), ['chartTypeId', 'columnRef', 'chart', 'annotationSets']);
     assertDeepEqual(Object.keys(State.schema.view), ['exampleWorksheetId']);
     assertEqual(State.schema.fields.chart.kind, controlChart.edits().kind);
     assertEqual(State.schema.view.exampleWorksheetId.nullable, true);
   });
 
-  test('keine Kommandos, keine Invarianten', () => {
-    assertDeepEqual(Object.keys(State.schema.commands), []);
+  test('nur die Kommandos für Anmerkungen, keine Invarianten', () => {
+    assertDeepEqual(Object.keys(State.schema.commands), ['removeAnnotation', 'annotate']);
     assertDeepEqual(Object.keys(State.schema.invariants ?? {}), []);
   });
 
@@ -169,7 +169,7 @@ suite('rare-event-chart: Model — Ableitungen', () => {
     setFields(m, { chartTypeId: 't', columnRef: ref('seit') });
     const n = engineRuns();
     const d = evaluateDerived(m, SRC, undefined, T);
-    assertDeepEqual(Object.keys(d).sort(), ['activeColumnSlots', 'activeParams', 'points', 'result']);
+    assertDeepEqual(Object.keys(d).sort(), ['activeColumnSlots', 'activeParams', 'points', 'result', 'signalLog']);
     assertEqual(engineRuns(), n + 1);
     evaluateDerived(m, SRC, undefined, T);
     assertEqual(engineRuns(), n + 1, 'erneutes Lesen rechnet nicht');

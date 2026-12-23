@@ -76,6 +76,13 @@ export const MIN_VALUES = 5;
  */
 
 /**
+ * Whether a worksheet row becomes a point: its value is a number.
+ * @param {any[]} cells the cell of the chosen column
+ * @returns {boolean}
+ */
+export const isPointRow = ([v]) => typeof v === 'number' && !Number.isNaN(v);
+
+/**
  * Die Zahlen der gewählten Spalte: nur echte Zahlen (kein `NaN`, kein Text
  * wie „2,5“), wie das Altmodul. Ohne Bezug oder bei unlesbarer Spalte eine
  * leere Liste.
@@ -86,7 +93,7 @@ export const MIN_VALUES = 5;
 export function inputValues(model, read) {
   if (!model.columnRef) return [];
   const raw = read.values(model.columnRef) ?? [];
-  return raw.filter((v) => typeof v === 'number' && !Number.isNaN(v));
+  return raw.filter((v) => isPointRow([v]));
 }
 
 /**
@@ -218,4 +225,18 @@ export function pointsOf(analysis) {
 export function shownLambda(model, result) {
   if (model.lambdaMode !== 'manual' && result && result.lambda != null) return result.lambda;
   return model.lambdaManual;
+}
+
+/** @param {readonly number[]} indices @param {string} key @returns {Array<{ index: number, key: string }>} */
+const signalsAs = (indices, key) => indices.map((index) => ({ index, key }));
+
+/**
+ * The signals by check: individuals chart, MR chart.
+ * @param {Analysis|null} analysis
+ * @returns {import('../../../core/signal-notes.js').Signals|null} `null` without a result
+ */
+export function signalsOf(analysis) {
+  if (analysis?.status !== 'ok') return null;
+  const { n, fit } = analysis;
+  return { count: n, signals: [...signalsAs(fit.signalsI, 'signalIndividuals'), ...signalsAs(fit.signalsMR, 'signalMr')] };
 }

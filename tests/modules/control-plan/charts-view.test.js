@@ -257,6 +257,27 @@ suite('control-plan: live link to the charts', () => {
     unmountAll();
   });
 
+  test('charts without numbered rules: the check stands in the rules column and the export; untitled charts by type', async () => {
+    const h = await mount({ rows: [row('r1', 'c1'), row('r2', 'c2')] });
+    h.setInfos([
+      { instanceId: 'c1', moduleId: 'time-weighted-chart', phase: 'control', title: '' },
+      { instanceId: 'c2', moduleId: 'transformed-imr-chart', phase: 'control', title: '' },
+    ]);
+    h.reads.c1 = { result: {}, signalLog: [entry(4, { rules: [], signal: 'EWMA: outside', row: 'row-5' })] };
+    h.reads.c2 = { signalLog: null };
+    h.vm().reloadCharts();
+    await until(() => h.group('r1').querySelectorAll('.control-plan__log-line').length === 1);
+    assertEqual(h.group('r1').querySelector('.control-plan__log-line').children[2].textContent, 'EWMA: outside');
+    assertEqual(h.vm().logTableExport().rows[0][3], 'EWMA: outside');
+    assertDeepEqual(h.vm().chartOptions.map((o) => o.label), ['chartTimeWeighted', 'chartTransformed']);
+    assertTrue(h.vm().chartNoData(h.vm().model.rows[1]), 'no result yet');
+    h.reads.c2 = { signalLog: [] };
+    h.vm().reloadCharts();
+    await until(() => h.vm().chartOk(h.vm().model.rows[1]));
+    assertEqual(h.badge('r2').textContent, 'openSignals:0');
+    unmountAll();
+  });
+
   test('unmounting detaches the listeners', async () => {
     const h = await mount();
     unmountAll();

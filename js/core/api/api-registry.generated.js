@@ -22303,6 +22303,113 @@ export const API_REGISTRY = {
         ],
         "returns": "ApiRead",
         "help": "Den vollständigen Lesezustand dieser Instanz liefern."
+      },
+      "removeAnnotation": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeAnnotation",
+        "keysHelp": "actions.removeAnnotation.params",
+        "keys": {
+          "index": {
+            "type": "number",
+            "help": ""
+          },
+          "row": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
+      "annotate": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "annotate",
+        "keysHelp": "actions.annotate.params",
+        "keys": {
+          "index": {
+            "type": "number",
+            "help": ""
+          },
+          "row": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "comment": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "date": {
+            "type": "string",
+            "help": "",
+            "optional": true,
+            "rules": [
+              "date"
+            ]
+          },
+          "user": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
+      "setAnnotation": {
+        "target": "viewmodel",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setAnnotation",
+        "keysHelp": "actions.setAnnotation.params",
+        "keys": {
+          "index": {
+            "type": "unknown",
+            "help": ""
+          },
+          "row": {
+            "type": "unknown",
+            "help": ""
+          },
+          "comment": {
+            "type": "unknown",
+            "help": ""
+          },
+          "date": {
+            "type": "unknown",
+            "help": ""
+          },
+          "user": {
+            "type": "unknown",
+            "help": ""
+          }
+        }
       }
     },
     "fields": {
@@ -22340,6 +22447,11 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_1
+      },
+      "annotationSets": {
+        "type": "{ refs: { instanceId: string, sheetId?: string, columnId: string }[], annotations: Record<string, { comment: string, excluded: boolean, date: string, user: string }> }[]",
+        "help": "",
+        "bulk": false
       },
       "result": {
         "type": "object|null",
@@ -22411,6 +22523,12 @@ export const API_REGISTRY = {
         "derived": true
       },
       "message": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      },
+      "signalLog": {
         "type": "object|null",
         "help": "",
         "bulk": false,
@@ -25716,6 +25834,113 @@ export const API_REGISTRY = {
         ],
         "returns": "ApiRead",
         "help": "Den vollständigen Lesezustand dieser Instanz liefern."
+      },
+      "removeAnnotation": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeAnnotation",
+        "keysHelp": "actions.removeAnnotation.params",
+        "keys": {
+          "index": {
+            "type": "number",
+            "help": ""
+          },
+          "row": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
+      "annotate": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "annotate",
+        "keysHelp": "actions.annotate.params",
+        "keys": {
+          "index": {
+            "type": "number",
+            "help": ""
+          },
+          "row": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "comment": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "date": {
+            "type": "string",
+            "help": "",
+            "optional": true,
+            "rules": [
+              "date"
+            ]
+          },
+          "user": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
+      "setAnnotation": {
+        "target": "viewmodel",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setAnnotation",
+        "keysHelp": "actions.setAnnotation.params",
+        "keys": {
+          "index": {
+            "type": "unknown",
+            "help": ""
+          },
+          "row": {
+            "type": "unknown",
+            "help": ""
+          },
+          "comment": {
+            "type": "unknown",
+            "help": ""
+          },
+          "date": {
+            "type": "unknown",
+            "help": ""
+          },
+          "user": {
+            "type": "unknown",
+            "help": ""
+          }
+        }
       }
     },
     "fields": {
@@ -25743,6 +25968,11 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_1
+      },
+      "annotationSets": {
+        "type": "{ refs: { instanceId: string, sheetId?: string, columnId: string }[], annotations: Record<string, { comment: string, excluded: boolean, date: string, user: string }> }[]",
+        "help": "",
+        "bulk": false
       },
       "result": {
         "type": "object|null",
@@ -25833,6 +26063,12 @@ export const API_REGISTRY = {
             "help": "außerhalb der Grenzen oder vom Benneyan-Test gemeldet"
           }
         }
+      },
+      "signalLog": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "activeParams": {
         "type": "object|null",
@@ -28413,6 +28649,113 @@ export const API_REGISTRY = {
         ],
         "returns": "ApiRead",
         "help": "Den vollständigen Lesezustand dieser Instanz liefern."
+      },
+      "removeAnnotation": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeAnnotation",
+        "keysHelp": "actions.removeAnnotation.params",
+        "keys": {
+          "index": {
+            "type": "number",
+            "help": ""
+          },
+          "row": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
+      "annotate": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "annotate",
+        "keysHelp": "actions.annotate.params",
+        "keys": {
+          "index": {
+            "type": "number",
+            "help": ""
+          },
+          "row": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "comment": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "date": {
+            "type": "string",
+            "help": "",
+            "optional": true,
+            "rules": [
+              "date"
+            ]
+          },
+          "user": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
+      "setAnnotation": {
+        "target": "viewmodel",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setAnnotation",
+        "keysHelp": "actions.setAnnotation.params",
+        "keys": {
+          "index": {
+            "type": "unknown",
+            "help": ""
+          },
+          "row": {
+            "type": "unknown",
+            "help": ""
+          },
+          "comment": {
+            "type": "unknown",
+            "help": ""
+          },
+          "date": {
+            "type": "unknown",
+            "help": ""
+          },
+          "user": {
+            "type": "unknown",
+            "help": ""
+          }
+        }
       }
     },
     "fields": {
@@ -28445,6 +28788,11 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_1
+      },
+      "annotationSets": {
+        "type": "{ refs: { instanceId: string, sheetId?: string, columnId: string }[], annotations: Record<string, { comment: string, excluded: boolean, date: string, user: string }> }[]",
+        "help": "",
+        "bulk": false
       },
       "result": {
         "type": "object|null",
@@ -28563,6 +28911,12 @@ export const API_REGISTRY = {
         }
       },
       "warningMsg": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      },
+      "signalLog": {
         "type": "object|null",
         "help": "",
         "bulk": false,
@@ -30963,6 +31317,113 @@ export const API_REGISTRY = {
         ],
         "returns": "ApiRead",
         "help": "Den vollständigen Lesezustand dieser Instanz liefern."
+      },
+      "removeAnnotation": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeAnnotation",
+        "keysHelp": "actions.removeAnnotation.params",
+        "keys": {
+          "index": {
+            "type": "number",
+            "help": ""
+          },
+          "row": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
+      "annotate": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "annotate",
+        "keysHelp": "actions.annotate.params",
+        "keys": {
+          "index": {
+            "type": "number",
+            "help": ""
+          },
+          "row": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "comment": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "date": {
+            "type": "string",
+            "help": "",
+            "optional": true,
+            "rules": [
+              "date"
+            ]
+          },
+          "user": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
+      "setAnnotation": {
+        "target": "viewmodel",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setAnnotation",
+        "keysHelp": "actions.setAnnotation.params",
+        "keys": {
+          "index": {
+            "type": "unknown",
+            "help": ""
+          },
+          "row": {
+            "type": "unknown",
+            "help": ""
+          },
+          "comment": {
+            "type": "unknown",
+            "help": ""
+          },
+          "date": {
+            "type": "unknown",
+            "help": ""
+          },
+          "user": {
+            "type": "unknown",
+            "help": ""
+          }
+        }
       }
     },
     "fields": {
@@ -31015,6 +31476,11 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_1
+      },
+      "annotationSets": {
+        "type": "{ refs: { instanceId: string, sheetId?: string, columnId: string }[], annotations: Record<string, { comment: string, excluded: boolean, date: string, user: string }> }[]",
+        "help": "",
+        "bulk": false
       },
       "result": {
         "type": "object|null",
@@ -31135,6 +31601,12 @@ export const API_REGISTRY = {
             "optional": true
           }
         }
+      },
+      "signalLog": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "activeParams": {
         "type": "object|null",
@@ -31484,6 +31956,76 @@ export const API_REGISTRY = {
         "returns": "ApiRead",
         "help": "Den vollständigen Lesezustand dieser Instanz liefern."
       },
+      "removeAnnotation": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeAnnotation",
+        "keysHelp": "actions.removeAnnotation.params",
+        "keys": {
+          "index": {
+            "type": "number",
+            "help": ""
+          },
+          "row": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
+      "annotate": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "annotate",
+        "keysHelp": "actions.annotate.params",
+        "keys": {
+          "index": {
+            "type": "number",
+            "help": ""
+          },
+          "row": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "comment": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          },
+          "date": {
+            "type": "string",
+            "help": "",
+            "optional": true,
+            "rules": [
+              "date"
+            ]
+          },
+          "user": {
+            "type": "string",
+            "help": "",
+            "optional": true
+          }
+        }
+      },
       "setLambdaMode": {
         "target": "model",
         "params": [
@@ -31507,6 +32049,43 @@ export const API_REGISTRY = {
             "type": "number|null",
             "help": "",
             "optional": true
+          }
+        }
+      },
+      "setAnnotation": {
+        "target": "viewmodel",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setAnnotation",
+        "keysHelp": "actions.setAnnotation.params",
+        "keys": {
+          "index": {
+            "type": "unknown",
+            "help": ""
+          },
+          "row": {
+            "type": "unknown",
+            "help": ""
+          },
+          "comment": {
+            "type": "unknown",
+            "help": ""
+          },
+          "date": {
+            "type": "unknown",
+            "help": ""
+          },
+          "user": {
+            "type": "unknown",
+            "help": ""
           }
         }
       }
@@ -31553,6 +32132,17 @@ export const API_REGISTRY = {
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
         "keys": SETTINGS_KEYS_1
+      },
+      "annotationSets": {
+        "type": "{ refs: { instanceId: string, sheetId?: string, columnId: string }[], annotations: Record<string, { comment: string, excluded: boolean, date: string, user: string }> }[]",
+        "help": "",
+        "bulk": false
+      },
+      "signalLog": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
       },
       "activeParams": {
         "type": "object|null",

@@ -15,9 +15,9 @@ const row = (id, characteristic, chartInstanceId) => ({
 const sig = (index, o = {}) => ({ index, rules: [1], comment: '', date: '', user: '', excluded: false, acknowledged: false, ...o });
 
 /** Tile scope the way the host builds it, with the charts of `reads` as source. */
-function vmOf(rows, reads, settings = {}) {
+function vmOf(rows, reads, settings = {}, modules = {}) {
   const source = {
-    list: () => Object.keys(reads).map((instanceId) => ({ instanceId, moduleId: 'control-chart', phase: 'control' })),
+    list: () => Object.keys(reads).map((instanceId) => ({ instanceId, moduleId: modules[instanceId] ?? 'control-chart', phase: 'control' })),
     read: (id) => {
       if (reads[id] === 'not_loaded') throw Object.assign(new Error('not_loaded'), { code: 'not_loaded' });
       return reads[id];
@@ -56,6 +56,13 @@ suite('control-plan tile', () => {
     const vm = vmOf([row('a', 'A', 'gone'), row('b', 'B', 'c2'), row('c', 'C', 'c3')], reads);
     assertEqual(vm.metrics[1].value, '0');
     assertEqual(vm.allClear, true);
+  });
+
+  test('charts without numbered rules count too; the transformed I-MR chart needs no result field', () => {
+    const reads = { c1: { signalLog: [sig(1, { rules: [], signal: 'x' })] }, c2: { signalLog: null }, c3: { result: {}, signalLog: [sig(1)] } };
+    const vm = vmOf([row('a', 'A', 'c1'), row('b', 'B', 'c2'), row('c', 'C', 'c3')], reads, {},
+      { c1: 'transformed-imr-chart', c2: 'transformed-imr-chart', c3: 'short-run-chart' });
+    assertDeepEqual(vm.names.map((n) => n.name), ['A', 'C']);
   });
 
   test('topN limits the named rows, not the total', () => {

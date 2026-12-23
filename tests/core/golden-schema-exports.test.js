@@ -137,6 +137,9 @@ const VERSION_ONLY_BUMPS = {
   'process-map': ['1.0'],
 };
 
+/** The point annotations of the charts without numbered rules. @param {any} saved @returns {any} */
+const withAnnotationSets = (saved) => ({ ...saved, annotationSets: [] });
+
 /**
  * Schema bumps that change the stored form, written down independently of the
  * migration: the state an older golden must come out as. Needed as long as
@@ -170,13 +173,17 @@ const CONTENT_BUMPS = {
     }),
   },
   'multivariate-control-chart': {
-    from: ['1.0'],
-    expected: (/** @type {any} */ saved) => ({ ...saved, covarianceMethod: 'sample' }),
+    from: ['1.0', '1.1'],
+    expected: (/** @type {any} */ saved) => ({ covarianceMethod: 'sample', ...saved, annotationSets: [] }),
   },
   'control-chart': {
     from: ['1.0', '1.1', '1.2', '1.3', '1.4'],
     expected: (/** @type {any} */ saved) => ({ subgroupAnnotations: {}, annotationColumn: null, columnAnnotations: [], ...saved, historicalMean: null, historicalSigma: null }),
   },
+  'rare-event-chart': { from: ['1.0'], expected: withAnnotationSets },
+  'short-run-chart': { from: ['1.0'], expected: withAnnotationSets },
+  'time-weighted-chart': { from: ['1.0'], expected: withAnnotationSets },
+  'transformed-imr-chart': { from: ['1.0'], expected: (/** @type {any} */ saved) => withAnnotationSets({ mrChart: {}, ...saved }) },
   'attribute-control-chart': {
     from: ['1.0', '1.1', '1.2'],
     expected: (/** @type {any} */ saved) => ({ annotations: {}, annotationPair: null, pairAnnotations: [], ...saved, stagesText: '', historicalP: null, historicalC: null, historicalU: null }),

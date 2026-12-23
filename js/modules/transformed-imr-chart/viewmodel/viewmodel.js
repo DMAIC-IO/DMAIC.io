@@ -9,11 +9,13 @@
  * Grenzentabelle und die Konfiguration des Regelkarten-Widgets (`plot`, `mrPlot`).
  */
 import { createModule } from '../../../core/template-module.js';
+import { command, number, text, date } from '../../../core/model.js';
 import { asyncTask } from '../../../core/async-task.js';
 import { sourceColumns, columnName } from '../../../core/source-columns.js';
 import { formatNumber } from '../../../core/number-format.js';
+import { signalNotesView, currentNote, saveNote } from '../../../core/signal-notes-view.js';
 import descriptor from '../module.js';
-import { State, LAMBDA_MODES } from '../domain/model.js';
+import { State, NOTES, LAMBDA_MODES } from '../domain/model.js';
 import { inputValues, lambdaOf, shownLambda } from '../domain/analyze.js';
 import { analysisRun, kpiOf, badgeOf, limitRowsOf, chartTitleOf, chartConfig, mrChartConfig } from './present.js';
 
@@ -31,8 +33,20 @@ export default createModule({
     /** @returns {import('../domain/analyze.js').AnalysisValue} */
     analysis: asyncTask({ auto: true, run: analysisRun() }),
   },
-  /** @type {import('../../../core/template-module.js').ViewFn<import('../domain/model.types.js').StateModel, {}>} */
-  view(ctx) {
+  commands: {
+    setAnnotation: command({
+      params: {
+        index: number({ integer: true, min: 0 }),
+        row: text({ optional: true }),
+        comment: text(),
+        date: date({ empty: true, optional: true }),
+        user: text({ optional: true }),
+      },
+      current({ index }) { return currentNote(this, index); },
+      run(params) { saveNote(this, NOTES, params); },
+    }),
+  },
+  view: [signalNotesView, /** @type {import('../../../core/template-module.js').ViewFn<import('../domain/model.types.js').StateModel, {}>} */ ((ctx) => {
     /** Anzeige je Ergebnis und Sprache, einmal gebaut. */
     const shown = new WeakMap();
     /**
@@ -153,5 +167,5 @@ export default createModule({
         this.model.setLambdaMode({ mode: /** @type {'auto'|'manual'} */ (mode), lambda: this.autoLambda });
       },
     };
-  },
+  })],
 });

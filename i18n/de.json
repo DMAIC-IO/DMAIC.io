@@ -1475,6 +1475,16 @@
     "moduleFailed": "Das Modul konnte nicht geladen werden.",
     "ruleLabel": "Regel {n}",
     "pointLabel": "#{n}",
+    "signalNotes": {
+      "title": "Signale ({count})",
+      "none": "Keine Signale — Prozess ist stabil.",
+      "dialogTitle": "Annotation für Punkt #{idx}",
+      "comment": "Kommentar / Ursache",
+      "placeholder": "z. B. „Charge gesperrt“",
+      "date": "Datum",
+      "user": "Bearbeiter",
+      "add": "+ Annotation"
+    },
     "nelson": {
       "1": { "short": "1 Punkt > 3σ", "desc": "Ein Punkt außerhalb der 3σ-Grenzen" },
       "2": { "short": "9 gleiche Seite", "desc": "9 aufeinanderfolgende Punkte auf derselben Seite der Mittellinie" },

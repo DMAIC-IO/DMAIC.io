@@ -147,5 +147,25 @@
         </div>
       </template>
     </div>
+    <!-- @include js/core/signal-notes.view.part.html -->
+  </div>
+
+  <!-- Annotation form: hidden here, lent to the dialog when it opens. -->
+  <div class="signal-notes__forms" hidden>
+    <form x-ref="annForm" x-command-form="setAnnotation">
+      <div class="field-group">
+        <label data-help-key="modules.time-weighted-chart.actions.setAnnotation.params.comment" x-text="t('common.signalNotes.comment')"></label>
+        <textarea class="field" data-ref="ann-comment" rows="3" data-help-key=""
+          :placeholder="t('common.signalNotes.placeholder')" x-param="comment"></textarea>
+      </div>
+      <div class="field-group">
+        <label data-help-key="modules.time-weighted-chart.actions.setAnnotation.params.date" x-text="t('common.signalNotes.date')"></label>
+        <input type="date" class="field" data-ref="ann-date" data-help-key="" x-param="date">
+      </div>
+      <div class="field-group">
+        <label data-help-key="modules.time-weighted-chart.actions.setAnnotation.params.user" x-text="t('common.signalNotes.user')"></label>
+        <input type="text" class="field" data-ref="ann-user" data-help-key="" x-param="user">
+      </div>
+    </form>
   </div>
 </div>

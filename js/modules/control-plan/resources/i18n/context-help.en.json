@@ -55,7 +55,7 @@
         }
       },
       "chartInstanceId": {
-        "help": "The linked control chart (for variables or for attributes) as the identifier of its instance; empty means no chart. If the chart is deleted, the link stays until it is cleared. The row shows the chart's state: the number of open signals (points that break a rule and carry no comment yet), “no longer exists” for a deleted chart, a note for a chart without a result. The signal log lists point, rules, date, user and comment; open signals come first, then the acknowledged ones, newest first."
+        "help": "The linked control chart (for variables, attributes, rare events, short runs, EWMA/CUSUM, multivariate or transformed I-MR) as the identifier of its instance; empty means no chart. If the chart is deleted, the link stays until it is cleared. The row shows the chart's state: the number of open signals (points that signal and carry no comment yet), “no longer exists” for a deleted chart, a note for a chart without a result. The signal log lists point, rules, date, user and comment; open signals come first, then the acknowledged ones, newest first."
       },
       "fmea": {
         "help": "The linked FMEA risk: identifier of the FMEA instance and of the risk in it; empty means no risk. If the risk is deleted, the link stays.",
@@ -129,7 +129,7 @@
       "help": "Links a characteristic to a control chart or clears the link.",
       "params": {
         "rowId": "The identifier of the characteristic. An unknown identifier is an error.",
-        "instanceId": "The instance identifier of a control chart (control-chart or attribute-control-chart), or null to clear. An empty text is an error.",
+        "instanceId": "The instance identifier of a control chart (control-chart, attribute-control-chart, rare-event-chart, short-run-chart, time-weighted-chart, multivariate-control-chart or transformed-imr-chart), or null to clear. An empty text is an error.",
         "command": "The command as one object with rowId and instanceId."
       }
     },
@@ -193,13 +193,13 @@
       "help": "The signal log of the linked control chart: one line per signalling point; open signals first, then the acknowledged ones, newest first."
     },
     "logPoint": {
-      "help": "The running number of the point in the control chart that violates a rule."
+      "help": "The running number of the signalling point in the control chart."
     },
     "logState": {
       "help": "Open as long as the point carries no comment; acknowledged once a comment is stored."
     },
     "logRules": {
-      "help": "The numbers of the rules the point violates."
+      "help": "The numbers of the rules the point violates; for charts without numbered rules (rare events, short runs, EWMA/CUSUM, multivariate, transformed I-MR) it says which check signalled."
     },
     "logDate": {
       "help": "The date of the acknowledgement; empty for open signals."

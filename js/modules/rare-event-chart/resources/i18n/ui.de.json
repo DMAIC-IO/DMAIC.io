@@ -27,5 +27,7 @@
   "statOfZeroRun": "von {total} Datenpunkten, davon {count} nach Benneyan ({run} Nullen in Folge)",
   "statSigmaHat": "σ̂ = {v}",
   "originalScaleNote": "KPIs auf Original-Skala (rück-transformiert); Karte auf transformierter Skala.",
-  "errCompute": "Berechnung fehlgeschlagen."
+  "errCompute": "Berechnung fehlgeschlagen.",
+  "signalLimits": "außerhalb der Eingriffsgrenzen",
+  "signalZeroRun": "zu viele Nullen in Folge (Benneyan)"
 }

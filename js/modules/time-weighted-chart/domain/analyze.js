@@ -98,6 +98,13 @@ export const CHART_TYPES = Object.freeze({
  */
 
 /**
+ * Whether a worksheet row becomes a point: its value is a number.
+ * @param {any[]} cells the cell of the chosen column
+ * @returns {boolean}
+ */
+export const isPointRow = ([v]) => typeof v === 'number' && !Number.isNaN(v);
+
+/**
  * Die Zahlen der gewählten Spalte, wie das Altmodul sie filterte: nur echte
  * Zahlen (kein `NaN`, kein Text wie „2,5“, kein `null`). Ohne Bezug `null`,
  * ebenso, wenn die Spalte nicht lesbar ist (gelöscht).
@@ -110,7 +117,7 @@ export function inputValues(model, read) {
   if (!ref) return null;
   const values = read.values(ref);
   if (!Array.isArray(values)) return null;
-  return values.filter((v) => typeof v === 'number' && !Number.isNaN(v));
+  return values.filter((v) => isPointRow([v]));
 }
 
 /**
@@ -289,4 +296,22 @@ export function errorOf(analysis) {
   if (!analysis) return null;
   if ('status' in analysis) return analysis.status === 'error' ? analysis.reason : null;
   return 'error' in analysis ? 'errCompute' : null;
+}
+
+/** @param {readonly number[]} indices @param {string} key @returns {Array<{ index: number, key: string }>} */
+const signalsAs = (indices, key) => indices.map((index) => ({ index, key }));
+
+/**
+ * The signals by check: EWMA, or CUSUM high and CUSUM low.
+ * @param {Analysis|null} analysis
+ * @returns {import('../../../core/signal-notes.js').Signals|null} `null` without a result
+ */
+export function signalsOf(analysis) {
+  if (analysis?.status !== 'ok') return null;
+  const r = /** @type {any} */ (analysis.fit);
+  return {
+    count: analysis.n,
+    signals: analysis.type === 'ewma' ? signalsAs(r.signals, 'signalEwma')
+      : [...signalsAs(r.signalsHi, 'signalCusumHigh'), ...signalsAs(r.signalsLo, 'signalCusumLow')],
+  };
 }

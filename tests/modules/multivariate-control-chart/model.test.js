@@ -70,7 +70,7 @@ suite('multivariate-control-chart: Model — Schema und Vorgaben', () => {
   test('Editor-Einstellungen des Diagramms sind Inhalt, das Beispielblatt Ansicht', () => {
     assertDeepEqual(Object.keys(State.schema.view), ['exampleWorksheetId']);
     assertEqual(State.schema.fields.chart.kind, controlChart.edits().kind);
-    assertDeepEqual(Object.keys(State.schema.fields).sort(), ['alpha', 'baselineCount', 'chart', 'columnRefs', 'covarianceMethod']);
+    assertDeepEqual(Object.keys(State.schema.fields).sort(), ['alpha', 'annotationSets', 'baselineCount', 'chart', 'columnRefs', 'covarianceMethod']);
   });
 
   test('covarianceMethod: all values by default, differences selectable, anything else rejected', () => {
@@ -262,7 +262,7 @@ suite('multivariate-control-chart: Model — Ableitungen', () => {
     const m = legacy(); m.alpha = 0.02;
     const n = engineRuns();
     const d = evaluateDerived(m, SRC, undefined, T);
-    assertDeepEqual(Object.keys(d).sort(), ['activeMultiSlots', 'activeParams', 'error', 'message', 'points', 'result']);
+    assertDeepEqual(Object.keys(d).sort(), ['activeMultiSlots', 'activeParams', 'error', 'message', 'points', 'result', 'signalLog']);
     assertEqual(engineRuns(), n + 1);
     evaluateDerived(m, SRC, undefined, T);
     assertEqual(engineRuns(), n + 1, 'erneutes Lesen rechnet nicht');

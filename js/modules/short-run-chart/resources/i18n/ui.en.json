@@ -29,5 +29,7 @@
   "errCompute": "Computation failed.",
   "invariants": {
     "chartKeys": "Settings exist only for the Z chart and the MR chart."
-  }
+  },
+  "signalZ": "Z chart: outside the control limits",
+  "signalMr": "MR chart: above the upper control limit"
 }

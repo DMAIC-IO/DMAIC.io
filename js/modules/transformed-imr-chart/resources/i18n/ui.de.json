@@ -34,5 +34,7 @@
   "limitCl": "CL",
   "limitLcl": "LCL",
   "chartI": "Einzelwertkarte (I)",
-  "chartMr": "MR-Karte"
+  "chartMr": "MR-Karte",
+  "signalIndividuals": "Einzelwertkarte: außerhalb der Eingriffsgrenzen",
+  "signalMr": "MR-Karte: über der oberen Eingriffsgrenze"
 }

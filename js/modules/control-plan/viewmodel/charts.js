@@ -1,7 +1,7 @@
 /**
  * D.Mike — Control plan: the live link to the control charts.
  *
- * The signals belong to the charts (`control-chart`, `attribute-control-chart`).
+ * The signals belong to the charts (`domain/charts.js` lists the modules).
  * This part reads them through the instances service into the UI state
  * `chartReads` — on mount, when a chart is added or removed and when the state
  * of a chart changes — and shows each row's open signals and its log
@@ -16,17 +16,9 @@
  * along), then read again; a refusal is reported
  * translated. Nothing is written to the plan's own model afterwards.
  */
-import { rowStatus, pickSignalLog as pickLog } from '../domain/rows.js';
+import { rowStatus, brokenRules } from '../domain/rows.js';
+import { CHART_MODULES, isChartModule, chartTypeKey, signalFields, signalsOfRead } from '../domain/charts.js';
 import { dateLabel } from '../../../core/local-date.js';
-
-/** The chart modules a row can link. */
-export const CHART_MODULES = Object.freeze(/** @type {const} */ (['control-chart', 'attribute-control-chart']));
-
-/**
- * Type guard: is `id` one of the chart modules the plan can write to?
- * @param {string} id @returns {id is 'control-chart'|'attribute-control-chart'}
- */
-const isChartModule = (id) => /** @type {readonly string[]} */ (CHART_MODULES).includes(id);
 
 /** @typedef {import('./state.types.js').UiState['chartReads'][number]} ChartRead */
 /** @typedef {import('../domain/rows.js').SignalLogEntry} SignalLogEntry */
@@ -76,14 +68,10 @@ export function chartsView(ctx) {
       const instances = ctx.instances;
       if (!instances) return;
       const infos = instances.list({ modules: [...CHART_MODULES] });
-      Promise.all(infos.map((inst) => instances.read(inst.instanceId, { fields: ['result', 'signalLog'] })
+      Promise.all(infos.map((inst) => instances.read(inst.instanceId, { fields: signalFields(inst.moduleId) })
         .then((r) => {
-          const read = /** @type {any} */ (r);
-          return {
-            instanceId: inst.instanceId,
-            ok: read?.result !== null && read?.result !== undefined && Array.isArray(read?.signalLog),
-            signalLog: pickLog(read?.signalLog),
-          };
+          const log = signalsOfRead(inst.moduleId, r);
+          return { instanceId: inst.instanceId, ok: log !== null, signalLog: log ?? [] };
         })
         .catch((err) => {
           console.warn('[control-plan] reading chart failed', inst.instanceId, err);
@@ -126,10 +114,9 @@ export function chartsView(ctx) {
       const instances = ctx.instances;
       // The list may be stale (worksheet changed): read the chart again and send
       // only while the point is still an open signal.
-      instances.read(instanceId, { fields: ['result', 'signalLog'] })
+      instances.read(instanceId, { fields: signalFields(moduleId) })
         .then((r) => {
-          const log = pickLog(/** @type {any} */ (r)?.signalLog);
-          const open = log.find((e) => e.index === args.index && !e.acknowledged);
+          const open = signalsOfRead(moduleId, r)?.find((e) => e.index === args.index && !e.acknowledged);
           if (!open) {
             ctx.notify(this.t('signalNotOpenAnymore'), 'error');
             return null;
@@ -164,11 +151,11 @@ export function chartsView(ctx) {
       return info ? this.chartLabel(info) : '';
     },
     /**
-     * The label of a chart in the pick list: its title or its module name.
+     * The label of a chart in the pick list: its title or its chart type.
      * @param {{ moduleId: string, title: string }} info @returns {string}
      */
     chartLabel(info) {
-      return info.title !== '' ? info.title : this.t(info.moduleId === 'attribute-control-chart' ? 'chartAttribute' : 'chartVariables');
+      return info.title !== '' ? info.title : this.t(chartTypeKey(info.moduleId));
     },
     /** The charts of the pick list. @returns {Array<{ instanceId: string, label: string }>} */
     get chartOptions() {
@@ -187,7 +174,7 @@ export function chartsView(ctx) {
       return this.rowView(row).log.map((e) => ({
         key: String(e.index),
         point: String(e.index + 1),
-        rules: e.rules.join(', '),
+        rules: brokenRules(e),
         date: e.date === '' ? '' : dateLabel(e.date, lang),
         user: e.user,
         comment: e.comment,

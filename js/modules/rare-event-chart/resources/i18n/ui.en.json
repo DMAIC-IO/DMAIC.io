@@ -27,5 +27,7 @@
   "statOfZeroRun": "of {total} data points, {count} by the Benneyan test ({run} zeros in a row)",
   "statSigmaHat": "σ̂ = {v}",
   "originalScaleNote": "KPIs on the original scale (back-transformed); chart on the transformed scale.",
-  "errCompute": "Computation failed."
+  "errCompute": "Computation failed.",
+  "signalLimits": "outside the control limits",
+  "signalZeroRun": "too many zeros in a row (Benneyan)"
 }

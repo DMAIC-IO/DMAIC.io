@@ -51,5 +51,8 @@
   "errCompute": "Computation failed.",
   "invariants": {
     "chartKeys": "Settings exist only for the sub-charts EWMA, CUSUM C⁺ and CUSUM C⁻."
-  }
+  },
+  "signalEwma": "EWMA: outside the control limits",
+  "signalCusumHigh": "CUSUM C⁺: above the decision limit h",
+  "signalCusumLow": "CUSUM C⁻: above the decision limit h"
 }

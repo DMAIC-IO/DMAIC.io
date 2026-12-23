@@ -10,6 +10,9 @@
     "exampleWorksheetId": {
       "help": "Die id des Beispielblatts, aus dem dieses Modul geladen wurde; leer, wenn es nicht aus einem Beispiel stammt."
     },
+    "annotationSets": {
+      "help": "Die Anmerkungen der Punkte, je Wahl der Datenspalten ein Eintrag: refs nennt die Spalten (die Reihenfolge zählt nicht), annotations die Anmerkungen mit comment, date, user und excluded (immer false: diese Karte schließt keine Punkte aus). Es gelten nur die der gerade gezeichneten Spalten; die übrigen ruhen und gelten wieder, sobald ihre Spalten gewählt sind. Der Schlüssel einer Anmerkung ist die Zeilen-ID der Arbeitsblatt-Zeile ihres Punkts (in der Werte-Spalte), sodass sie der Zeile beim Einfügen, Löschen und Sortieren folgt; ohne Zeilen-IDs ist es die Position, gezählt ab 0. Fehlt die Zeile, bleibt die Anmerkung gespeichert, gilt aber für keinen Punkt. Geschrieben wird das Feld nur über die Kommandos für Anmerkungen."
+    },
     "analysis": {
       "help": "Die Rechnung zum Stand von Kartentyp und Spalte: die Werte der Engine (g-Karte: Mittellinie ḡ, σ und Grenzen; t-Karte: die transformierten Werte mit Grenzen auf beiden Skalen) und die Zahl der verwerteten Werte, oder der Grund errCompute, wenn die Rechnung scheitert oder nicht endliche Werte liefert. Leer ohne Spalte, bei einer gelöschten Spalte und mit weniger als 2 verwertbaren Werten."
     },
@@ -24,6 +27,41 @@
     },
     "activeColumnSlots": {
       "help": "Die Spaltenfelder, die gerade wirksam beschrieben werden: columnRef."
+    },
+    "signalLog": {
+      "help": "Eine Zeile je Signalpunkt, aufsteigend nach Index: index (gezählt ab 0 über die verwertbaren Punkte), signal (welche Prüfung gemeldet hat, in der Sprache der App: „außerhalb der Eingriffsgrenzen“ / „zu viele Nullen in Folge (Benneyan)“; mehrere stehen mit Komma in einer Zeile), rules (immer leer: diese Karte hat keine nummerierten Regeln), comment, date, user, excluded (immer false) und acknowledged (true, wenn der Punkt einen nicht leeren Kommentar trägt). row ist die Zeilen-ID der Arbeitsblatt-Zeile des Punkts in der Werte-Spalte, leer, solange das Arbeitsblatt noch keine Zeilen-IDs hat. Leer ohne Ergebnis."
+    }
+  },
+  "actions": {
+    "annotate": {
+      "help": "Merkt einen Punkt an oder ändert die Anmerkung: nur die angegebenen Angaben (Kommentar, Datum, Benutzer) werden überschrieben, die übrigen bleiben. Ohne Inhalt wird die Anmerkung entfernt. Anders als setAnnotation nimmt das Kommando jeden Punkt des Ergebnisses an, auch einen ohne Signal; das Signalprotokoll zeigt nur Signalpunkte. Ohne gewählte Spalte ist es ein Fehler.",
+      "params": {
+        "index": "Der Punkt, gezählt ab 0 über die verwertbaren Punkte, der angemerkt wird.",
+        "row": "Die Zeilen-ID der Arbeitsblatt-Zeile des Punkts, wie sie signalLog[].row meldet; die Anmerkung folgt dann dieser Zeile. Bevorzugt; weggelassen wird die Zeile des Punkts index beim Aufruf ermittelt, ohne Zeilen-IDs gilt der Index.",
+        "comment": "Kommentar / Ursache zum Punkt; weggelassen bleibt der gespeicherte, leer löscht ihn.",
+        "date": "Datum der Anmerkung (ISO-Datum JJJJ-MM-TT); leer für keines.",
+        "user": "Name dessen, der die Anmerkung gemacht hat; leer für keinen.",
+        "command": "Das Kommando als ein Objekt mit index und den zu setzenden Angaben (optional mit row)."
+      }
+    },
+    "removeAnnotation": {
+      "help": "Entfernt die Anmerkung eines Punkts. In der Oberfläche ist es der Löschknopf im Anmerkungsdialog, mit Rückfrage.",
+      "params": {
+        "index": "Der Punkt, gezählt ab 0 über die verwertbaren Punkte, der eine Anmerkung trägt; ein Punkt ohne Anmerkung ist ein Fehler.",
+        "row": "Die Zeilen-ID der Arbeitsblatt-Zeile des Punkts, wie sie signalLog[].row meldet. Bevorzugt; weggelassen wird die Zeile des Punkts index beim Aufruf ermittelt, ohne Zeilen-IDs gilt der Index.",
+        "command": "Das Kommando als ein Objekt mit index (optional mit row)."
+      }
+    },
+    "setAnnotation": {
+      "help": "Merkt einen Signalpunkt mit Kommentar, Datum und Benutzer an oder ändert die Anmerkung; ein Kommentar quittiert das Signal, auch im Lenkungsplan. Ein neuer Punkt ohne Kommentar speichert nichts. In der Oberfläche öffnet ein Klick auf eine Zeile der Signalliste diesen Dialog.",
+      "params": {
+        "index": "Der Punkt, gezählt ab 0 über die verwertbaren Punkte; er muss im aktuellen Ergebnis ein Signal sein.",
+        "row": "Die Zeilen-ID der Arbeitsblatt-Zeile des Punkts, wie sie signalLog[].row meldet; die Anmerkung folgt dann dieser Zeile. Bevorzugt; weggelassen wird die Zeile des Punkts index beim Aufruf ermittelt, ohne Zeilen-IDs gilt der Index.",
+        "comment": "Kommentar / Ursache zum Signal, etwa eine gesperrte Charge; leer für keinen. Der Kommentar steht in der Signalliste.",
+        "date": "Datum der Anmerkung als ISO-Datum JJJJ-MM-TT; leer für keines. In der Oberfläche ist es bei einer neuen Anmerkung das heutige Datum.",
+        "user": "Name dessen, der die Anmerkung gemacht hat; leer für keinen. In der Oberfläche ist es bei einer neuen Anmerkung der Benutzername aus den Einstellungen.",
+        "command": "Das Kommando als ein Objekt mit index, comment, date und user (optional mit row)."
+      }
     }
   },
   "types": {

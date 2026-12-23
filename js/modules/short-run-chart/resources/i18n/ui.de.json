@@ -29,5 +29,7 @@
   "errCompute": "Berechnung fehlgeschlagen.",
   "invariants": {
     "chartKeys": "Einstellungen gibt es nur für die Z-Karte und die MR-Karte."
-  }
+  },
+  "signalZ": "z-Karte: außerhalb der Eingriffsgrenzen",
+  "signalMr": "MR-Karte: über der oberen Eingriffsgrenze"
 }

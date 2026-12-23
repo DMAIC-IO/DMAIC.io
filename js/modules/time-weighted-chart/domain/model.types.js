@@ -11,6 +11,7 @@
  * @property {number|null} sigmaOverride
  * @property {{ ewma: { lambda: number, L: number }, cusum: { kSigma: number, hSigma: number } }} params
  * @property {Record<string, { title?: string, showTitle?: boolean, xLabel?: string, yLabel?: string, showXLabel?: boolean, showYLabel?: boolean, showLegend?: boolean, titleSize?: number, titleColor?: string, labelSize?: number, xLabelSize?: number, yLabelSize?: number, xLabelColor?: string, yLabelColor?: string, tickSize?: number, tickColor?: string, legendSize?: number, showXTicks?: boolean, showYTicks?: boolean, showXGrid?: boolean, showYGrid?: boolean, bgColor?: string|null, plotFill?: { mode: 'solid'|'gradient', color?: string, anchor?: 'area'|'x'|'y', angle?: number, stops?: { pos: number, color: string }[] }|null, frameStyle?: 'none'|'solid'|'dash'|'dot'|'longdash', frameColor?: string, frameWidth?: number, refLines?: Array<{ dir: 'h'|'v', value: number, label?: string, showLabel?: boolean, hidden?: boolean, dash?: 'solid'|'dash'|'dot'|'dashdot'|'longdash', width?: number, color?: string }>, refAreas?: Array<{ dir: 'x'|'y', min: number, max: number, label?: string, color?: string, hidden?: boolean }>, axisRange?: { xMin?: number|null, xMax?: number|null, yMin?: number|null, yMax?: number|null, xStep?: number|null, yStep?: number|null }|null, axisFormat?: { xScale?: 'linear'|'log10'|null, yScale?: 'linear'|'log10'|null, xDec?: number|null, yDec?: number|null, xExp?: number|null, yExp?: number|null }|null, chartWidth?: number|null, chartHeight?: number|null, sizeExportOnly?: boolean, legendOrder?: string[], legendHidden?: string[], pointColor?: string, pointStroke?: string|null, pointSize?: number, pointStrokeWidth?: number, pointSymbol?: string }>} charts
+ * @property {{ refs: { instanceId: string, sheetId?: string, columnId: string }[], annotations: Record<string, { comment: string, excluded: boolean, date: string, user: string }> }[]} annotationSets
  */
 
 /**
@@ -19,8 +20,25 @@
  */
 
 /**
+ * @typedef {object} RemoveAnnotationCommand
+ * @property {number} index
+ * @property {string} [row]
+ */
+
+/**
+ * @typedef {object} AnnotateCommand
+ * @property {number} index
+ * @property {string} [row]
+ * @property {string} [comment]
+ * @property {string} [date]
+ * @property {string} [user]
+ */
+
+/**
  * @typedef {StateFields & StateView & {
- *   execute(cmd: never): unknown,
+ *   removeAnnotation(cmd: RemoveAnnotationCommand): void,
+ *   annotate(cmd: AnnotateCommand): void,
+ *   execute(cmd: ({ type: 'removeAnnotation' } & RemoveAnnotationCommand) | ({ type: 'annotate' } & AnnotateCommand)): unknown,
  *   toJSON(): object,
  *   hasContent(): boolean,
  *   readonly context: import('../../../core/model.js').ModelContext,

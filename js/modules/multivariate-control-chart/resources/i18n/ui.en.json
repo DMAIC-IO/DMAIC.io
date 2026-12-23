@@ -38,5 +38,6 @@
   "lineBaselineUcl": "Baseline UCL {ucl}",
   "invariants": {
     "uniqueColumnRefs": "Each column may be chosen only once."
-  }
+  },
+  "signalT2": "T² above the upper control limit"
 }

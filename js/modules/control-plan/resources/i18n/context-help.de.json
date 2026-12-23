@@ -55,7 +55,7 @@
         }
       },
       "chartInstanceId": {
-        "help": "Die verknüpfte Regelkarte (Regelkarte für Messwerte oder für Attribute) als Kennung ihrer Instanz; leer heißt keine Karte. Wird die Karte gelöscht, bleibt die Verknüpfung stehen, bis sie gelöst wird. Die Zeile zeigt den Stand der Karte: die Zahl der offenen Signale (Punkte, die eine Regel verletzen und noch keinen Kommentar tragen), bei einer gelöschten Karte „nicht mehr vorhanden“, bei einer Karte ohne Ergebnis einen Hinweis. Das Signalprotokoll listet Punkt, Regeln, Datum, Bearbeiter und Kommentar; offene Signale stehen zuerst, danach die quittierten, neueste zuerst."
+        "help": "Die verknüpfte Regelkarte (für Messwerte, Attribute, seltene Ereignisse, Kurzserien, EWMA/CUSUM, multivariat oder transformierte I-MR) als Kennung ihrer Instanz; leer heißt keine Karte. Wird die Karte gelöscht, bleibt die Verknüpfung stehen, bis sie gelöst wird. Die Zeile zeigt den Stand der Karte: die Zahl der offenen Signale (Punkte, die ein Signal sind und noch keinen Kommentar tragen), bei einer gelöschten Karte „nicht mehr vorhanden“, bei einer Karte ohne Ergebnis einen Hinweis. Das Signalprotokoll listet Punkt, Regeln, Datum, Bearbeiter und Kommentar; offene Signale stehen zuerst, danach die quittierten, neueste zuerst."
       },
       "fmea": {
         "help": "Das verknüpfte FMEA-Risiko: Kennung der FMEA-Instanz und des Risikos darin; leer heißt kein Risiko. Wird das Risiko gelöscht, bleibt die Verknüpfung stehen.",
@@ -129,7 +129,7 @@
       "help": "Verknüpft ein Merkmal mit einer Regelkarte oder löst die Verknüpfung.",
       "params": {
         "rowId": "Die Kennung des Merkmals. Eine unbekannte Kennung ist ein Fehler.",
-        "instanceId": "Die Instanz-Kennung einer Regelkarte (control-chart oder attribute-control-chart), oder null zum Lösen. Ein leerer Text ist ein Fehler.",
+        "instanceId": "Die Instanz-Kennung einer Regelkarte (control-chart, attribute-control-chart, rare-event-chart, short-run-chart, time-weighted-chart, multivariate-control-chart oder transformed-imr-chart), oder null zum Lösen. Ein leerer Text ist ein Fehler.",
         "command": "Das Kommando als ein Objekt mit rowId und instanceId."
       }
     },
@@ -193,13 +193,13 @@
       "help": "Das Signalprotokoll der verknüpften Regelkarte: eine Zeile je Punkt mit Signal; offene Signale stehen zuerst, danach die quittierten, neueste zuerst."
     },
     "logPoint": {
-      "help": "Die laufende Nummer des Punktes in der Regelkarte, der eine Regel verletzt."
+      "help": "Die laufende Nummer des Signalpunkts in der Regelkarte."
     },
     "logState": {
       "help": "Offen, solange der Punkt keinen Kommentar trägt; quittiert, sobald ein Kommentar gespeichert ist."
     },
     "logRules": {
-      "help": "Die Nummern der Regeln, die der Punkt verletzt."
+      "help": "Die Nummern der Regeln, die der Punkt verletzt; bei Karten ohne nummerierte Regeln (seltene Ereignisse, Kurzserien, EWMA/CUSUM, multivariat, transformierte I-MR) steht hier, welche Prüfung gemeldet hat."
     },
     "logDate": {
       "help": "Das Datum der Quittierung; leer bei offenen Signalen."

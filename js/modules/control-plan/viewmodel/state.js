@@ -23,6 +23,7 @@ export const UiState = defineState({
     signalLog: list(object({
       index: number({ integer: true }),
       rules: list(number({ integer: true })),
+      signal: text({ optional: true }),
       comment: text(),
       date: text(),
       user: text(),

@@ -9,9 +9,11 @@
  * des Regelkarten-Widgets je Teilkarte (`chartViews`).
  */
 import { createModule } from '../../../core/template-module.js';
+import { command, number, text, date } from '../../../core/model.js';
 import { sourceColumns, columnName } from '../../../core/source-columns.js';
+import { signalNotesView, currentNote, saveNote } from '../../../core/signal-notes-view.js';
 import descriptor from '../module.js';
-import { State } from '../domain/model.js';
+import { State, NOTES } from '../domain/model.js';
 import { inputPairs, inputsOf, analyze, errorOf, skippedOf } from '../domain/analyze.js';
 import { kpiOf, groupRowsOf, chartViewsOf } from './present.js';
 
@@ -21,8 +23,20 @@ export default createModule({
   descriptor,
   Model: State,
   history: true,
-  /** @type {import('../../../core/template-module.js').ViewFn<import('../domain/model.types.js').StateModel, {}>} */
-  view(ctx) {
+  commands: {
+    setAnnotation: command({
+      params: {
+        index: number({ integer: true, min: 0 }),
+        row: text({ optional: true }),
+        comment: text(),
+        date: date({ empty: true, optional: true }),
+        user: text({ optional: true }),
+      },
+      current({ index }) { return currentNote(this, index); },
+      run(params) { saveNote(this, NOTES, params); },
+    }),
+  },
+  view: [signalNotesView, /** @type {import('../../../core/template-module.js').ViewFn<import('../domain/model.types.js').StateModel, {}>} */ ((ctx) => {
     /** KPI-Leiste und Teiletabelle je Rechnung und Sprache, einmal gebaut. */
     const shown = new WeakMap();
     /** Teilkarten je Rechnung, Spaltenname und Sprache, einmal gebaut. */
@@ -116,5 +130,5 @@ export default createModule({
         return value;
       },
     };
-  },
+  })],
 });

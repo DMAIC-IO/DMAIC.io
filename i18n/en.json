@@ -1475,6 +1475,16 @@
     "moduleFailed": "The module could not be loaded.",
     "ruleLabel": "Rule {n}",
     "pointLabel": "#{n}",
+    "signalNotes": {
+      "title": "Signals ({count})",
+      "none": "No signals — process is stable.",
+      "dialogTitle": "Annotation for point #{idx}",
+      "comment": "Comment / cause",
+      "placeholder": "e.g. \"lot put on hold\"",
+      "date": "Date",
+      "user": "User",
+      "add": "+ Annotate"
+    },
     "nelson": {
       "1": { "short": "1 point > 3σ", "desc": "One point beyond 3σ limits" },
       "2": { "short": "9 same side", "desc": "9 consecutive points on the same side of the center line" },

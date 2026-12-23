@@ -9,9 +9,11 @@
  * Regelkarten-Widgets (`plot`).
  */
 import { createModule } from '../../../core/template-module.js';
+import { command, number, text, date } from '../../../core/model.js';
 import { sourceColumns, columnName } from '../../../core/source-columns.js';
+import { signalNotesView, currentNote, saveNote } from '../../../core/signal-notes-view.js';
 import descriptor from '../module.js';
-import { State } from '../domain/model.js';
+import { State, NOTES } from '../domain/model.js';
 import { inputRows, optionsOf, analyze } from '../domain/analyze.js';
 import { messageOf } from '../domain/format.js';
 import { kpiOf, badgeOf, chartTitleOf, chartConfig } from './present.js';
@@ -22,8 +24,20 @@ export default createModule({
   descriptor,
   Model: State,
   history: true,
-  /** @type {import('../../../core/template-module.js').ViewFn<import('../domain/model.types.js').StateModel, {}>} */
-  view(ctx) {
+  commands: {
+    setAnnotation: command({
+      params: {
+        index: number({ integer: true, min: 0 }),
+        row: text({ optional: true }),
+        comment: text(),
+        date: date({ empty: true, optional: true }),
+        user: text({ optional: true }),
+      },
+      current({ index }) { return currentNote(this, index); },
+      run(params) { saveNote(this, NOTES, params); },
+    }),
+  },
+  view: [signalNotesView, /** @type {import('../../../core/template-module.js').ViewFn<import('../domain/model.types.js').StateModel, {}>} */ ((ctx) => {
     /** Anzeige je Rechnung, α und Sprache, einmal gebaut. */
     const shown = new WeakMap();
     /** Zuletzt gemeldeter Fehler des `computed` (nur einmal warnen). */
@@ -83,5 +97,5 @@ export default createModule({
       /** Schlüssel der Editor-Einstellungen in den alten `chartEdits`. */
       get legacyEditKey() { return 'control-chart'; },
     };
-  },
+  })],
 });

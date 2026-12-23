@@ -77,7 +77,7 @@ suite('time-weighted-chart: Model — Schema und Vorgaben', () => {
     assertEqual(charts.kind, 'map');
     assertEqual(charts.value.kind, controlChart.edits().kind);
     assertDeepEqual(Object.keys(State.schema.fields),
-      ['chartTypeId', 'columnRef', 'sigmaMethod', 'baselineCount', 'targetOverride', 'sigmaOverride', 'params', 'charts']);
+      ['chartTypeId', 'columnRef', 'sigmaMethod', 'baselineCount', 'targetOverride', 'sigmaOverride', 'params', 'charts', 'annotationSets']);
     assertDeepEqual([...CHART_KEYS], ['ewma', 'cusum_plus', 'cusum_minus']);
   });
 
@@ -280,7 +280,7 @@ suite('time-weighted-chart: Model — Ableitungen', () => {
     setFields(m, { targetOverride: 25.001 });
     const n = engineRuns();
     const d = evaluateDerived(m, SRC, undefined, T);
-    assertDeepEqual(Object.keys(d).sort(), ['activeColumnSlots', 'activeParams', 'points', 'result']);
+    assertDeepEqual(Object.keys(d).sort(), ['activeColumnSlots', 'activeParams', 'points', 'result', 'signalLog']);
     assertEqual(engineRuns(), n + 1);
     evaluateDerived(m, SRC, undefined, T);
     assertEqual(engineRuns(), n + 1, 'erneutes Lesen rechnet nicht');

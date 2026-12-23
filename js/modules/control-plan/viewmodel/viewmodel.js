@@ -18,6 +18,7 @@ import { beforeLoadExample } from './example.js';
 import { UiState } from './state.js';
 import { chartsView } from './charts.js';
 import { fmeaView } from './fmea.js';
+import { brokenRules } from '../domain/rows.js';
 import { rowsFromRisks } from '../domain/fmea-import.js';
 
 /** @typedef {import('../domain/model.types.js').StateModel} ControlPlanModel */
@@ -88,7 +89,7 @@ function planView() {
      */
     logTableExport() {
       const lines = this.model.rows.flatMap((/** @type {Row} */ r) => this.rowView(r).log.map((e) => [
-        r.characteristic, e.index + 1, this.lineState(!e.acknowledged), e.rules.join(', '), e.date, e.user, e.comment,
+        r.characteristic, e.index + 1, this.lineState(!e.acknowledged), brokenRules(e), e.date, e.user, e.comment,
       ]));
       if (lines.length === 0) return null;
       const col = (/** @type {string} */ key, /** @type {'text'|'numeric'} */ type = 'text') => ({ label: this.t(key), type });

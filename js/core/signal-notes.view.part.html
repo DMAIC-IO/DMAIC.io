@@ -1,0 +1,35 @@
+<!--
+  D.Mike — Signal notes: the signals of a control chart with their annotations.
+
+  Members in scope: signalNotesView() from core/signal-notes-view.js, added to
+  the module's list of view parts. The dialog form (x-ref="annForm") stays in
+  the module's template because its help anchors are literal.
+-->
+<div class="signal-notes" data-ref="signal-notes">
+  <template x-if="hasNoSignals">
+    <div class="signal-notes__none" x-text="t('common.signalNotes.none')"></div>
+  </template>
+  <template x-if="hasSignalRows">
+    <div class="signal-notes__panel">
+      <div class="signal-notes__header" x-text="signalNotesTitle"></div>
+      <div class="signal-notes__list">
+        <template x-for="row in signalRows" :key="row.index">
+          <div class="signal-notes__row" :data-signal-index="row.index" role="button" tabindex="0"
+            @click="openAnnotation(row)" @keydown="onSignalKey(row, $event)">
+            <span class="signal-notes__idx" x-text="row.idx"></span>
+            <span class="signal-notes__signal" x-text="row.signal"></span>
+            <template x-if="row.noted">
+              <span class="signal-notes__comment" data-ref="ann-text" x-text="row.comment"></span>
+            </template>
+            <template x-if="row.meta">
+              <span class="signal-notes__meta" data-ref="ann-meta" x-text="row.meta"></span>
+            </template>
+            <template x-if="!row.noted">
+              <span class="signal-notes__add" x-text="t('common.signalNotes.add')"></span>
+            </template>
+          </div>
+        </template>
+      </div>
+    </div>
+  </template>
+</div>
