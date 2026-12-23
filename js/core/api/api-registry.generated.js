@@ -28073,6 +28073,490 @@ export const API_REGISTRY = {
     ],
     "invariants": []
   },
+  "solution-selection": {
+    "available": true,
+    "schema": true,
+    "actions": {
+      "read": {
+        "params": [
+          {
+            "name": "options",
+            "type": "object",
+            "optional": true,
+            "help": "`{ fields?: string[], rows?: { from: number, to: number } }`"
+          }
+        ],
+        "returns": "ApiRead",
+        "help": "Den vollständigen Lesezustand dieser Instanz liefern."
+      },
+      "addCriterion": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addCriterion",
+        "keysHelp": "actions.addCriterion.params",
+        "keys": {}
+      },
+      "removeCriterion": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeCriterion",
+        "keysHelp": "actions.removeCriterion.params",
+        "keys": {
+          "criterionId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "moveCriterion": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "moveCriterion",
+        "keysHelp": "actions.moveCriterion.params",
+        "keys": {
+          "criterionId": {
+            "type": "string",
+            "help": ""
+          },
+          "to": {
+            "type": "number",
+            "help": ""
+          }
+        }
+      },
+      "addAlternative": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addAlternative",
+        "keysHelp": "actions.addAlternative.params",
+        "keys": {}
+      },
+      "removeAlternative": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeAlternative",
+        "keysHelp": "actions.removeAlternative.params",
+        "keys": {
+          "alternativeId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "moveAlternative": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "moveAlternative",
+        "keysHelp": "actions.moveAlternative.params",
+        "keys": {
+          "alternativeId": {
+            "type": "string",
+            "help": ""
+          },
+          "to": {
+            "type": "number",
+            "help": ""
+          }
+        }
+      },
+      "setDatum": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setDatum",
+        "keysHelp": "actions.setDatum.params",
+        "keys": {
+          "alternativeId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "setMustCheck": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setMustCheck",
+        "keysHelp": "actions.setMustCheck.params",
+        "keys": {
+          "alternativeId": {
+            "type": "string",
+            "help": ""
+          },
+          "criterionId": {
+            "type": "string",
+            "help": ""
+          },
+          "value": {
+            "type": "'met'|'failed'|null",
+            "help": ""
+          }
+        }
+      },
+      "setPughRating": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setPughRating",
+        "keysHelp": "actions.setPughRating.params",
+        "keys": {
+          "alternativeId": {
+            "type": "string",
+            "help": ""
+          },
+          "criterionId": {
+            "type": "string",
+            "help": ""
+          },
+          "value": {
+            "type": "number|null",
+            "help": ""
+          }
+        }
+      },
+      "setScore": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setScore",
+        "keysHelp": "actions.setScore.params",
+        "keys": {
+          "alternativeId": {
+            "type": "string",
+            "help": ""
+          },
+          "criterionId": {
+            "type": "string",
+            "help": ""
+          },
+          "value": {
+            "type": "number|null",
+            "help": ""
+          }
+        }
+      },
+      "decide": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "decide",
+        "keysHelp": "actions.decide.params",
+        "keys": {
+          "alternativeId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "clearDecision": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "clearDecision",
+        "keysHelp": "actions.clearDecision.params",
+        "keys": {}
+      }
+    },
+    "fields": {
+      "method": {
+        "type": "'pugh'|'weighted'",
+        "help": "",
+        "bulk": false
+      },
+      "criteria": {
+        "type": "Array<{ id: string, name: string, kind: 'weighted'|'must', weight: number }>",
+        "help": "",
+        "bulk": false
+      },
+      "alternatives": {
+        "type": "Array<{ id: string, name: string, note: string, origin: { instanceId: string, conceptId: string }|null }>",
+        "help": "",
+        "bulk": false
+      },
+      "datumId": {
+        "type": "string|null",
+        "help": "",
+        "bulk": false
+      },
+      "mustChecks": {
+        "type": "Record<string, 'met'|'failed'>",
+        "help": "",
+        "bulk": false
+      },
+      "pughRatings": {
+        "type": "Record<string, number>",
+        "help": "",
+        "bulk": false
+      },
+      "scores": {
+        "type": "Record<string, number>",
+        "help": "",
+        "bulk": false
+      },
+      "decision": {
+        "type": "{ alternativeId: string|null, reason: string }",
+        "help": "",
+        "bulk": false
+      },
+      "result": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "Evaluation",
+        "keys": {
+          "entries": {
+            "type": "Entry[]",
+            "help": "one entry per solution, in display order",
+            "keysOf": "Entry",
+            "keys": {
+              "id": {
+                "type": "string",
+                "help": "id of the solution"
+              },
+              "state": {
+                "type": "'excluded'|'incomplete'|'ranked'",
+                "help": ""
+              },
+              "failedIds": {
+                "type": "string[]",
+                "help": "ids of the must criteria the solution fails"
+              },
+              "missing": {
+                "type": "number",
+                "help": "ratings still open for the active method"
+              },
+              "rank": {
+                "type": "number|null",
+                "help": "rank from 1, equal values share it; null without a rank"
+              },
+              "pugh": {
+                "type": "PughResult|null",
+                "help": "only with the Pugh matrix and only when ranked",
+                "keysOf": "PughResult",
+                "keys": {
+                  "plus": {
+                    "type": "number",
+                    "help": "criteria rated better than the reference"
+                  },
+                  "same": {
+                    "type": "number",
+                    "help": "criteria rated equal to the reference"
+                  },
+                  "minus": {
+                    "type": "number",
+                    "help": "criteria rated worse than the reference"
+                  },
+                  "net": {
+                    "type": "number",
+                    "help": "plus minus minus; the rank follows it"
+                  },
+                  "weightedNet": {
+                    "type": "number",
+                    "help": "the signs multiplied by the weights, summed"
+                  }
+                }
+              },
+              "weighted": {
+                "type": "WeightedResult|null",
+                "help": "only with the weighted sum and only when ranked",
+                "keysOf": "WeightedResult",
+                "keys": {
+                  "sum": {
+                    "type": "number",
+                    "help": "weight × score, summed; the rank follows it"
+                  },
+                  "share": {
+                    "type": "number",
+                    "help": "the sum as a share of the highest possible sum, 0 to 1"
+                  }
+                }
+              }
+            }
+          },
+          "leaderIds": {
+            "type": "string[]",
+            "help": "ids of the leading solutions, several on a tie"
+          },
+          "reason": {
+            "type": "'noWeighted'|'tooFew'|'allExcluded'|'notEnoughRated'|null",
+            "help": "why there is no ranking"
+          },
+          "incompleteCount": {
+            "type": "number",
+            "help": "solutions with open ratings"
+          }
+        }
+      },
+      "sensitivity": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "SensitivityRow",
+        "keys": {
+          "criterionId": {
+            "type": "string",
+            "help": ""
+          },
+          "weight": {
+            "type": "number",
+            "help": "the current weight"
+          },
+          "lower": {
+            "type": "Flip|null",
+            "help": "nearest change below the current weight",
+            "keysOf": "Flip",
+            "keys": {
+              "weight": {
+                "type": "number",
+                "help": "nearest weight at which other solutions lead"
+              },
+              "leaderIds": {
+                "type": "string[]",
+                "help": "ids of the solutions leading there"
+              }
+            }
+          },
+          "higher": {
+            "type": "Flip|null",
+            "help": "nearest change above the current weight",
+            "keysOf": "Flip",
+            "keys": {
+              "weight": {
+                "type": "number",
+                "help": "nearest weight at which other solutions lead"
+              },
+              "leaderIds": {
+                "type": "string[]",
+                "help": "ids of the solutions leading there"
+              }
+            }
+          }
+        }
+      }
+    },
+    "asyncTasks": [],
+    "viewFields": [],
+    "settable": [
+      "method",
+      "criteria",
+      "alternatives",
+      "datumId",
+      "mustChecks",
+      "pughRatings",
+      "scores",
+      "decision"
+    ],
+    "invariants": [
+      "uniqueIds",
+      "validDatum",
+      "knownRatings",
+      "validDecision"
+    ]
+  },
   "stakeholder-analysis": {
     "available": true,
     "schema": true,
@@ -33925,4 +34409,4 @@ export const API_REGISTRY = {
 };
 
 /** Abdeckung als Zahl: n von m Modulen über die API verfügbar. */
-export const API_COVERAGE = {"total":79,"available":79};
+export const API_COVERAGE = {"total":80,"available":80};

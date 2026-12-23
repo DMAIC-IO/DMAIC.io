@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../../schemas/example-texts.schema.json",
+  "texts": {
+    "Arbeitssicherheit der Fahrer": "Driver safety",
+    "Kurze Lieferzeit": "Short delivery time",
+    "Geringe laufende Kosten": "Low running costs",
+    "Schnell umsetzbar": "Quick to implement",
+    "Pizza kommt heiß an": "Pizza arrives hot",
+    "Heutiger Ablauf": "Current process",
+    "Vergleichsgrundlage: jede Bestellung fährt einzeln.": "Basis of comparison: every order travels on its own.",
+    "Routenplanung im Bestellsystem": "Route planning in the ordering system",
+    "Bestellungen werden nach Gebiet gebündelt.": "Orders are bundled by area.",
+    "Zusätzlicher Fahrer am Abend": "Extra driver in the evening",
+    "Nur zwischen 18 und 21 Uhr.": "Only between 6 and 9 pm.",
+    "Prämie je schneller Fahrt": "Bonus per fast trip",
+    "Setzt einen Anreiz zum Rasen.": "Creates an incentive to speed.",
+    "Größte Wirkung auf die Lieferzeit und sofort umsetzbar; die Kosten bleiben auf die Abendstunden begrenzt.": "Largest effect on delivery time and ready at once; the costs stay limited to the evening hours."
+  }
+}

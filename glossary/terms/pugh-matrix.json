@@ -1,0 +1,57 @@
+{
+  "id": "pugh-matrix",
+  "category": "methodology",
+  "title": {
+    "de": "Pugh-Matrix",
+    "en": "Pugh matrix"
+  },
+  "short": {
+    "de": "Vergleicht Lösungen je Kriterium mit einem Bezug: besser, gleich gut oder schlechter.",
+    "en": "Compares solutions with a reference per criterion: better, equal or worse."
+  },
+  "definition": {
+    "de": [
+      {
+        "type": "paragraph",
+        "text": "Die **Pugh-Matrix** geht auf Stuart Pugh zurück. Eine Lösung dient als **Bezug**, oft der heutige Zustand. Jede andere wird je Kriterium mit ihm verglichen und bekommt „+“, „0“ oder „−“. Die Zahl der „+“ minus der „−“ ergibt das Netto, nach dem sich die Rangfolge richtet."
+      },
+      {
+        "type": "note",
+        "text": "Die Matrix eignet sich für die grobe Auswahl, solange belastbare Zahlen fehlen. Die Bewertungen gelten nur gegenüber ihrem Bezug; mit einem anderen Bezug ist neu zu vergleichen."
+      }
+    ],
+    "en": [
+      {
+        "type": "paragraph",
+        "text": "The **Pugh matrix** goes back to Stuart Pugh. One solution serves as the **reference**, often the current state. Every other one is compared with it per criterion and gets “+”, “0” or “−”. The number of “+” minus the number of “−” gives the net, which determines the ranking."
+      },
+      {
+        "type": "note",
+        "text": "The matrix suits the coarse screen while reliable figures are missing. The ratings only hold against their reference; another reference calls for a new comparison."
+      }
+    ]
+  },
+  "aliases": {
+    "de": [
+      "Pugh-Konzeptauswahl"
+    ],
+    "en": [
+      "Pugh concept selection",
+      "decision-matrix method"
+    ]
+  },
+  "seeAlso": [
+    "nutzwertanalyse",
+    "morphologischer-kasten"
+  ],
+  "modules": [
+    "solution-selection"
+  ],
+  "algoLab": [],
+  "sources": [
+    {
+      "label": "Pugh, S. — Total Design: Integrated Methods for Successful Product Engineering, Addison-Wesley, 1991",
+      "url": null
+    }
+  ]
+}

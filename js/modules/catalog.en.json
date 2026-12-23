@@ -310,6 +310,11 @@
     "description": "Supplier-Input-Process-Output-Customer diagram",
     "whenToUse": "When the boundaries of a process need clarifying — who supplies, what goes in, which steps run, what comes out and who receives it; not for the flow itself with its decisions and branches, which is what a flowchart is for."
   },
+  "solution-selection": {
+    "name": "Solution Selection",
+    "description": "Rate solutions against weighted and must criteria, with a Pugh matrix or a weighted sum",
+    "whenToUse": "When several solutions exist and the team wants to choose one with reasons — not for finding solutions, that is what the morphological box is for, and not for weighing requirements against each other, that is pairwise comparison."
+  },
   "stakeholder-analysis": {
     "name": "Stakeholder Analysis",
     "description": "Identify, assess, and plan communication with project stakeholders",

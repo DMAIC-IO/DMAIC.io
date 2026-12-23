@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../../../schemas/module-examples.schema.json",
+  "examples": [
+    {
+      "id": "solution-selection-pizza-lieferzeit",
+      "type": "project",
+      "title": {
+        "de": "Pizza-Lieferzeit: Lösung auswählen",
+        "en": "Pizza delivery time: choosing a solution"
+      },
+      "description": {
+        "de": "Vier Lösungen gegen fünf Kriterien, bewertet mit Pugh-Matrix und gewichteter Summe. Eine Lösung scheidet am Muss-Kriterium aus, und ein einzelnes Gewicht kann den Sieger ändern.",
+        "en": "Four solutions against five criteria, rated with the Pugh matrix and the weighted sum. One solution fails the must criterion, and a single weight can change the leader."
+      },
+      "source": "Qprovement Lehrkonfiguration",
+      "license": "public-domain",
+      "file": "projects/solution-selection-pizza-lieferzeit.json",
+      "format": "json",
+      "tags": [
+        "improve",
+        "solution-selection",
+        "pizza-lehrcase"
+      ]
+    }
+  ]
+}

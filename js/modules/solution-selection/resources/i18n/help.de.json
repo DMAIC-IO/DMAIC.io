@@ -1,0 +1,75 @@
+{
+  "$schema": "../../../../../schemas/module-help.schema.json",
+  "sections": {
+    "methodology": {
+      "title": "Methodik",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "Die Lösungsauswahl stellt mehrere Lösungen gemeinsamen Kriterien gegenüber, mit der {{term:pugh-matrix}} oder der {{term:nutzwertanalyse}}. Das Ergebnis ist eine nachvollziehbare Rangfolge; die Entscheidung trifft und begründet das Team."
+        },
+        {
+          "type": "definition",
+          "term": "Muss-Kriterium",
+          "content": "Eine Bedingung, die jede Lösung erfüllen muss, etwa eine Vorschrift. Wer sie nicht erfüllt, scheidet aus. Eine Summe allein würde diese Schwäche verdecken, weil gute Punkte an anderer Stelle sie ausgleichen."
+        },
+        {
+          "type": "definition",
+          "term": "Pugh-Matrix",
+          "content": "Jede Lösung wird je Kriterium mit einem Bezug verglichen: besser, gleich gut oder schlechter. Das genügt früh im Projekt, wenn es noch keine belastbaren Zahlen gibt, und sortiert schwache Lösungen aus."
+        },
+        {
+          "type": "definition",
+          "term": "Gewichtete Summe",
+          "content": "Jede Lösung bekommt je Kriterium 1 bis 10 Punkte, multipliziert mit dem Gewicht und summiert. Das unterscheidet feiner und eignet sich für die Lösungen, die nach der groben Auswahl übrig sind."
+        },
+        {
+          "type": "definition",
+          "term": "Empfindlichkeit",
+          "content": "Zeigt, ob ein einzelnes anderes Gewicht den Sieger ändern würde. Hängt er an einem umstrittenen Gewicht, lohnt sich das Gespräch darüber mehr als weiteres Rechnen."
+        }
+      ]
+    },
+    "example": {
+      "title": "Vorgehen",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Legen Sie die Kriterien an und stellen Sie unverzichtbare auf „Muss“.",
+            "Gewichten Sie die übrigen von 1 bis 10, bevor Sie die Lösungen bewerten.",
+            "Legen Sie die Lösungen an und wählen Sie als Bezug die heutige oder die naheliegende.",
+            "Bewerten Sie in der Pugh-Matrix mit „+“, „0“ und „−“ und streichen Sie klar unterlegene Lösungen.",
+            "Bewerten Sie die verbliebenen Lösungen in der gewichteten Summe mit Punkten.",
+            "Prüfen Sie die Empfindlichkeit, bevor Sie entscheiden."
+          ]
+        }
+      ]
+    },
+    "pitfalls": {
+      "title": "Grenzen und Fallstricke",
+      "blocks": [
+        {
+          "type": "pitfall",
+          "content": "Gewichte und Punkte sind Urteile, keine Messung. Ein knapper Vorsprung in der Summe ist kein Beleg dafür, dass eine Lösung besser ist."
+        },
+        {
+          "type": "pitfall",
+          "content": "Wer Gewichte nachträglich anpasst, bis die gewünschte Lösung vorn liegt, hat keine Auswahl getroffen. Legen Sie die Gewichte vorher gemeinsam fest."
+        },
+        {
+          "type": "pitfall",
+          "content": "Eine hohe Summe kann eine sehr schlechte Einzelwertung verdecken. Lesen Sie neben der Summe auch die niedrigsten Punkte."
+        },
+        {
+          "type": "pitfall",
+          "content": "Ähnliche Kriterien zählen doppelt. Fassen Sie Kriterien zusammen, die dasselbe messen."
+        },
+        {
+          "type": "pitfall",
+          "content": "Die Empfindlichkeit ändert immer nur ein Gewicht. Verschieben sich mehrere zugleich, kann der Sieger wechseln, obwohl jedes für sich nichts ändert."
+        }
+      ]
+    }
+  }
+}

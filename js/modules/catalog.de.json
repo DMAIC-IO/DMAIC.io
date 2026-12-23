@@ -310,6 +310,11 @@
     "description": "Supplier-Input-Process-Output-Customer Diagramm",
     "whenToUse": "Wenn die Grenzen eines Prozesses geklärt werden sollen — wer liefert, was geht hinein, welche Schritte laufen, was kommt heraus und wer empfängt es; nicht für den Ablauf selbst mit Entscheidungen und Verzweigungen, dafür ist ein Flussdiagramm da."
   },
+  "solution-selection": {
+    "name": "Lösungsauswahl",
+    "description": "Lösungen gegen gewichtete Kriterien und Muss-Kriterien bewerten, mit Pugh-Matrix oder gewichteter Summe",
+    "whenToUse": "Wenn mehrere Lösungen vorliegen und das Team begründet eine davon auswählen will — nicht zum Finden von Lösungen, dafür ist der Morphologische Kasten da, und nicht zum Gewichten von Anforderungen untereinander, das macht der Paarweise Vergleich."
+  },
   "stakeholder-analysis": {
     "name": "Stakeholder-Analyse",
     "description": "Identifikation, Bewertung und Kommunikationsplanung für Stakeholder",

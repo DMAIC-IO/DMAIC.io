@@ -35,12 +35,14 @@ export function sensitivity(m) {
   const now = evaluate(m);
   if (now.reason !== null || now.entries.filter((e) => e.state === 'ranked').length < 2) return null;
   const current = now.leaderIds.join(':');
+  // Named one by one: the fields of a model are getters, which a spread leaves out.
+  const { method, alternatives, datumId, mustChecks, pughRatings, scores } = m;
   return m.criteria.filter((c) => c.kind !== 'must').map((criterion) => {
     /** @param {1|-1} step @returns {Flip|null} */
     const flip = (step) => {
       for (let weight = criterion.weight + step; weight >= MIN_WEIGHT && weight <= MAX_WEIGHT; weight += step) {
-        const criteria = m.criteria.map((c) => (c.id === criterion.id ? { ...c, weight } : c));
-        const { leaderIds } = evaluate({ ...m, criteria });
+        const criteria = m.criteria.map((c) => ({ id: c.id, kind: c.kind, weight: c.id === criterion.id ? weight : c.weight }));
+        const { leaderIds } = evaluate({ method, criteria, alternatives, datumId, mustChecks, pughRatings, scores });
         if (leaderIds.join(':') !== current) return { weight, leaderIds };
       }
       return null;

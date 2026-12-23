@@ -1,0 +1,75 @@
+{
+  "$schema": "../../../../../schemas/module-help.schema.json",
+  "sections": {
+    "methodology": {
+      "title": "Methodology",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "Solution selection compares several solutions by common criteria, with the {{term:pugh-matrix}} or {{term:nutzwertanalyse|weighted scoring}}. The result is a traceable ranking; the team makes the decision and gives the reason."
+        },
+        {
+          "type": "definition",
+          "term": "Must criterion",
+          "content": "A condition every solution has to meet, such as a regulation. A solution that fails it is excluded. A sum alone would hide this weakness, because good points elsewhere make up for it."
+        },
+        {
+          "type": "definition",
+          "term": "Pugh matrix",
+          "content": "Every solution is compared with a reference per criterion: better, equal or worse. That is enough early in a project, when there are no reliable figures yet, and screens out weak solutions."
+        },
+        {
+          "type": "definition",
+          "term": "Weighted sum",
+          "content": "Every solution gets 1 to 10 points per criterion, multiplied by the weight and summed. This distinguishes more finely and suits the solutions left after the coarse screen."
+        },
+        {
+          "type": "definition",
+          "term": "Sensitivity",
+          "content": "Shows whether a single different weight would change the leader. If it hinges on a disputed weight, talking about that weight is worth more than further calculation."
+        }
+      ]
+    },
+    "example": {
+      "title": "Procedure",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Add the criteria and set the indispensable ones to “must”.",
+            "Weight the others from 1 to 10 before you rate the solutions.",
+            "Add the solutions and choose the current or the obvious one as reference.",
+            "Rate with “+”, “0” and “−” in the Pugh matrix and drop clearly inferior solutions.",
+            "Rate the remaining solutions with points in the weighted sum.",
+            "Check the sensitivity before you decide."
+          ]
+        }
+      ]
+    },
+    "pitfalls": {
+      "title": "Limits and pitfalls",
+      "blocks": [
+        {
+          "type": "pitfall",
+          "content": "Weights and points are judgements, not a measurement. A narrow lead in the sum is no proof that a solution is better."
+        },
+        {
+          "type": "pitfall",
+          "content": "Adjusting weights afterwards until the preferred solution leads is not a selection. Agree on the weights together beforehand."
+        },
+        {
+          "type": "pitfall",
+          "content": "A high sum can hide a very poor single rating. Read the lowest points as well as the sum."
+        },
+        {
+          "type": "pitfall",
+          "content": "Similar criteria count twice. Merge criteria that measure the same thing."
+        },
+        {
+          "type": "pitfall",
+          "content": "The sensitivity check changes one weight at a time. If several shift at once, the leader may change even though none does so on its own."
+        }
+      ]
+    }
+  }
+}

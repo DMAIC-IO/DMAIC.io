@@ -1,0 +1,220 @@
+<section class="module-container solution-selection" x-data="solutionSelection">
+  <div class="dmike-kpi-strip solution-selection__kpis">
+    <div class="dmike-kpi">
+      <div class="dmike-kpi-value" data-kpi="alternatives" x-text="model.alternatives.length"></div>
+      <div class="dmike-kpi-label" data-help-key="modules.solution-selection.fields.alternatives.help" x-text="t('kpiAlternatives')"></div>
+    </div>
+    <div class="dmike-kpi">
+      <div class="dmike-kpi-value" data-kpi="criteria" x-text="model.criteria.length"></div>
+      <div class="dmike-kpi-label" data-help-key="modules.solution-selection.fields.criteria.help" x-text="t('kpiCriteria')"></div>
+    </div>
+    <div class="dmike-kpi">
+      <div class="dmike-kpi-value" data-kpi="excluded" x-text="excludedCount"></div>
+      <div class="dmike-kpi-label" data-help-key="modules.solution-selection.types.Entry.failedIds" x-text="t('kpiExcluded')"></div>
+    </div>
+    <div class="dmike-kpi solution-selection__kpi-leader">
+      <div class="dmike-kpi-value" data-kpi="leader" :title="leaderText" x-text="leaderText"></div>
+      <div class="dmike-kpi-label" data-help-key="modules.solution-selection.types.Evaluation.leaderIds" x-text="t('kpiLeader')"></div>
+    </div>
+  </div>
+
+  <div class="solution-selection__bar">
+    <div class="dmike-tabs" role="tablist" x-tablist x-set="model.method" data-help-key="modules.solution-selection.fields.method.help">
+      <template x-for="m in methods" :key="m">
+        <button class="dmike-tab" type="button" role="tab" :value="m" :data-tab="m" :class="tabClass(m)"
+                x-text="t('method_' + m)"></button>
+      </template>
+    </div>
+    <label class="solution-selection__datum" x-show="isPugh">
+      <span data-help-key="modules.solution-selection.actions.setDatum.help" x-text="t('datum')"></span>
+      <select class="field field--sm" data-ref="datum" @change="datumChanged($event)">
+        <template x-for="a in model.alternatives" :key="a.id">
+          <option :value="a.id" :selected="isDatum(a.id)" x-text="alternativeText(a.id)"></option>
+        </template>
+      </select>
+    </label>
+  </div>
+
+  <template x-if="isEmpty">
+    <p class="solution-selection__empty" data-empty x-text="t('emptyState')"></p>
+  </template>
+  <p class="solution-selection__message" role="status" data-message x-show="message" x-text="message"></p>
+
+  <p class="solution-selection__legend" x-show="isPugh"><span data-help-key="modules.solution-selection.actions.setPughRating.help" x-text="t('legendPugh')"></span></p>
+  <p class="solution-selection__legend" x-show="isWeighted"><span data-help-key="modules.solution-selection.actions.setScore.help" x-text="t('legendWeighted')"></span></p>
+
+  <div class="solution-selection__scroll" x-table-export="matrixTableExport">
+    <table class="dmike-table solution-selection__matrix">
+      <thead>
+        <tr>
+          <th class="solution-selection__first" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.solution-selection.fields.criteria.name.help" x-text="t('criterion')"></span></th>
+          <th scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.solution-selection.fields.criteria.kind.help" x-text="t('kind')"></span></th>
+          <th scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.solution-selection.fields.criteria.weight.help" x-text="t('weight')"></span></th>
+          <template x-for="(a, i) in model.alternatives" :key="a.id">
+            <th class="solution-selection__alternative dmike-del-btn-host" scope="col" data-help-key="" :class="columnClass(a.id)" :data-alternative="a.id">
+              <div class="solution-selection__head">
+                <input type="text" class="field field--sm field--ghost solution-selection__name"
+                       x-field="model.alternatives[i].name" data-help-key=""
+                       :data-alternative-name="a.id" :title="a.name" :aria-label="t('alternativeName')" :placeholder="alternativePlaceholder(i)">
+                <button class="dmike-del-btn" type="button" data-action="remove-alternative" data-help-key=""
+                        :title="t('removeAlternative')" x-command="removeAlternative" :data-arg-alternative-id="a.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
+              </div>
+              <textarea class="field field--sm field--ghost solution-selection__note" rows="1"
+                        x-field="model.alternatives[i].note" data-help-key=""
+                        :data-alternative-note="a.id" :aria-label="t('note')" :placeholder="t('notePlaceholder')"></textarea>
+              <span class="badge solution-selection__datum-badge" data-datum-badge x-show="showsDatum(a.id)" x-text="t('datum')"></span>
+            </th>
+          </template>
+          <td class="solution-selection__add">
+            <button class="btn btn--icon-sm" type="button" data-action="add-alternative" data-help-key="modules.solution-selection.actions.addAlternative.help"
+                    :disabled="alternativesFull" :title="addAlternativeTitle" @click="addAlternativeAndFocus()">
+              <span class="icon icon--sm" data-icon="action.add" aria-hidden="true"></span>
+              <span class="dmike-sr-only" x-text="t('addAlternative')"></span>
+            </button>
+          </td>
+        </tr>
+      </thead>
+      <tbody>
+        <template x-for="(c, i) in model.criteria" :key="c.id">
+          <tr :data-criterion="c.id">
+            <th class="solution-selection__first dmike-del-btn-host" scope="row" data-help-key="">
+              <div class="solution-selection__head">
+                <input type="text" class="field field--sm field--ghost solution-selection__name"
+                       x-field="model.criteria[i].name" data-help-key=""
+                       :data-criterion-name="c.id" :title="c.name" :aria-label="t('criterionName')" :placeholder="criterionPlaceholder(i)">
+                <button class="dmike-del-btn" type="button" data-action="remove-criterion" data-help-key=""
+                        :title="t('removeCriterion')" x-command="removeCriterion" :data-arg-criterion-id="c.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
+              </div>
+            </th>
+            <td>
+              <select class="field field--sm" x-field="model.criteria[i].kind" data-help-key="" :data-criterion-kind="c.id" :aria-label="t('kind')">
+                <option value="weighted" x-text="t('kind_weighted')"></option>
+                <option value="must" x-text="t('kind_must')"></option>
+              </select>
+            </td>
+            <td class="solution-selection__weight">
+              <template x-if="isMust(c.id)"><span>–</span></template>
+              <template x-if="!isMust(c.id)">
+                <input type="text" inputmode="numeric" class="field field--sm solution-selection__number"
+                       x-field="model.criteria[i].weight" data-help-key="" :data-criterion-weight="c.id" :aria-label="t('weight')">
+              </template>
+            </td>
+            <template x-for="a in model.alternatives" :key="a.id">
+              <td class="solution-selection__cell" :class="columnClass(a.id)" :data-cell="cellKeyOf(a.id, c.id)">
+                <template x-if="cellKind(a.id, c.id) === 'check'">
+                  <div class="btn-group" role="group" :aria-label="cellLabel(a.id, c.id)">
+                    <template x-for="v in checks" :key="v">
+                      <button class="btn--segment" type="button" data-help-key="" :data-check="v" :aria-pressed="checkPressed(a.id, c.id, v)"
+                              x-command="setMustCheck" :data-arg-alternative-id="a.id" :data-arg-criterion-id="c.id" :data-arg-value="checkArg(a.id, c.id, v)"
+                              x-text="t('check_' + v)"></button>
+                    </template>
+                  </div>
+                </template>
+                <template x-if="cellKind(a.id, c.id) === 'sign'">
+                  <div class="btn-group" role="group" :aria-label="cellLabel(a.id, c.id)">
+                    <template x-for="s in signs" :key="s.value">
+                      <button class="btn--segment" type="button" data-help-key="" :data-rating="s.value" :aria-pressed="ratingPressed(a.id, c.id, s.value)"
+                              x-command="setPughRating" :data-arg-alternative-id="a.id" :data-arg-criterion-id="c.id" :data-arg-value="ratingArg(a.id, c.id, s.value)"
+                              :title="t('sign_' + s.label)" :aria-label="t('sign_' + s.label)" x-text="s.sign"></button>
+                    </template>
+                  </div>
+                </template>
+                <template x-if="cellKind(a.id, c.id) === 'score'">
+                  <input type="text" inputmode="numeric" class="field field--sm solution-selection__number" data-score
+                         :data-alternative-id="a.id" :data-criterion-id="c.id" :aria-label="cellLabel(a.id, c.id)"
+                         :value="scoreText(a.id, c.id)" @input="scoreInput($event)" @blur="scoreBlur($event)">
+                </template>
+                <template x-if="cellKind(a.id, c.id) === 'datum'"><span>–</span></template>
+              </td>
+            </template>
+            <td class="solution-selection__add"></td>
+          </tr>
+        </template>
+        <tr>
+          <td class="solution-selection__first solution-selection__add">
+            <button class="btn btn--icon-sm" type="button" data-action="add-criterion" data-help-key="modules.solution-selection.actions.addCriterion.help"
+                    :disabled="criteriaFull" :title="addCriterionTitle" @click="addCriterionAndFocus()">
+              <span class="icon icon--sm" data-icon="action.add" aria-hidden="true"></span>
+              <span class="dmike-sr-only" x-text="t('addCriterion')"></span>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+      <template x-if="model.alternatives.length > 0">
+        <tfoot>
+          <template x-if="isPugh">
+            <tr data-result="counts">
+              <th class="solution-selection__first" scope="row"><span class="context-help-anchor--overlay" data-help-key="modules.solution-selection.types.Entry.pugh" x-text="t('rowCounts')"></span></th>
+              <td colspan="2"></td>
+              <template x-for="a in model.alternatives" :key="a.id"><td class="solution-selection__value" :class="columnClass(a.id)" :data-for="a.id" x-text="countsText(a.id)"></td></template>
+            </tr>
+          </template>
+          <template x-if="isPugh">
+            <tr data-result="net">
+              <th class="solution-selection__first" scope="row"><span class="context-help-anchor--overlay" data-help-key="modules.solution-selection.types.PughResult.net" x-text="t('rowNet')"></span></th>
+              <td colspan="2"></td>
+              <template x-for="a in model.alternatives" :key="a.id"><td class="solution-selection__value" :class="columnClass(a.id)" :data-for="a.id" x-text="netText(a.id)"></td></template>
+            </tr>
+          </template>
+          <template x-if="isPugh">
+            <tr data-result="weightedNet">
+              <th class="solution-selection__first" scope="row"><span class="context-help-anchor--overlay" data-help-key="modules.solution-selection.types.PughResult.weightedNet" x-text="t('rowWeightedNet')"></span></th>
+              <td colspan="2"></td>
+              <template x-for="a in model.alternatives" :key="a.id"><td class="solution-selection__value" :class="columnClass(a.id)" :data-for="a.id" x-text="weightedNetText(a.id)"></td></template>
+            </tr>
+          </template>
+          <template x-if="isWeighted">
+            <tr data-result="sum">
+              <th class="solution-selection__first" scope="row"><span class="context-help-anchor--overlay" data-help-key="modules.solution-selection.types.WeightedResult.sum" x-text="t('rowSum')"></span></th>
+              <td colspan="2"></td>
+              <template x-for="a in model.alternatives" :key="a.id"><td class="solution-selection__value" :class="columnClass(a.id)" :data-for="a.id" x-text="sumText(a.id)"></td></template>
+            </tr>
+          </template>
+          <template x-if="isWeighted">
+            <tr data-result="share">
+              <th class="solution-selection__first" scope="row"><span class="context-help-anchor--overlay" data-help-key="modules.solution-selection.types.WeightedResult.share" x-text="t('rowShare')"></span></th>
+              <td colspan="2"></td>
+              <template x-for="a in model.alternatives" :key="a.id"><td class="solution-selection__value" :class="columnClass(a.id)" :data-for="a.id" x-text="shareText(a.id)"></td></template>
+            </tr>
+          </template>
+          <tr class="solution-selection__rank-row" data-result="rank">
+            <th class="solution-selection__first" scope="row"><span class="context-help-anchor--overlay" data-help-key="modules.solution-selection.types.Entry.rank" x-text="t('rowRank')"></span></th>
+            <td colspan="2"></td>
+            <template x-for="a in model.alternatives" :key="a.id"><td class="solution-selection__value" :class="[columnClass(a.id), rankClass(a.id)]" :data-for="a.id" x-text="rankText(a.id)"></td></template>
+          </tr>
+        </tfoot>
+      </template>
+    </table>
+  </div>
+
+  <template x-for="e in exclusions" :key="e.id">
+    <p class="solution-selection__exclusion" :data-exclusion="e.id" x-text="e.text"></p>
+  </template>
+
+  <template x-if="hasSensitivity">
+    <div class="solution-selection__sensitivity" x-table-export="sensitivityTableExport">
+      <h3 class="solution-selection__title"><span data-help-key="modules.solution-selection.fields.sensitivity.help" x-text="t('sensitivityTitle')"></span></h3>
+      <p class="solution-selection__summary" data-sensitivity-summary x-text="sensitivitySummary"></p>
+      <table class="dmike-table solution-selection__flips">
+        <thead>
+          <tr>
+            <th scope="col"><span data-help-key="modules.solution-selection.types.SensitivityRow.criterionId" x-text="t('criterion')"></span></th>
+            <th scope="col"><span data-help-key="modules.solution-selection.types.SensitivityRow.weight" x-text="t('weight')"></span></th>
+            <th scope="col"><span data-help-key="modules.solution-selection.types.SensitivityRow.lower" x-text="t('flipLower')"></span></th>
+            <th scope="col"><span data-help-key="modules.solution-selection.types.SensitivityRow.higher" x-text="t('flipHigher')"></span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <template x-for="r in sensitivityRows" :key="r.criterionId">
+            <tr :data-sensitivity="r.criterionId">
+              <td x-text="criterionText(r.criterionId)"></td>
+              <td x-text="r.weight"></td>
+              <td data-flip="lower" x-text="flipText(r.lower)"></td>
+              <td data-flip="higher" x-text="flipText(r.higher)"></td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+  </template>
+</section>

@@ -243,6 +243,7 @@ const SKIP = new Set([
   'modules/raci-matrix-view.test.js',
   'modules/stakeholder-analysis-view.test.js',
   'modules/morphological-box-view.test.js',
+  'modules/solution-selection-view.test.js',
   'modules/todo-view.test.js',
   'modules/pairwise-comparison-view.test.js',
   'modules/random-generator-view.test.js',

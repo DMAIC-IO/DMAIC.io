@@ -256,6 +256,17 @@ export const HELP_ANCHOR_EXEMPTIONS = {
     { name: 'actions.removeAction', reason: 'nur für den API-Client; die Oberfläche entfernt Maßnahmen im Bearbeiten-Dialog (updateLesson)' },
     { name: 'fields.lessons', reason: 'die Liste selbst hat keine Beschriftung (Karten); verankert sind ihre Formularfelder und Marken an fields.lessons.<feld>' },
   ],
+  'solution-selection': [
+    { name: 'actions.removeCriterion', reason: 'delete button per row; a question mark per row would be noise' },
+    { name: 'actions.removeAlternative', reason: 'delete button per column; a question mark per column would be noise' },
+    { name: 'actions.moveCriterion', reason: 'drag handle per row, no label' },
+    { name: 'actions.moveAlternative', reason: 'drag handle per column, no label' },
+    { name: 'actions.setMustCheck', reason: 'button pair per cell; the heading of the kind explains must criteria (fields.criteria.kind)' },
+    { name: 'fields.mustChecks', reason: 'the cells themselves; the heading of the kind explains must criteria (fields.criteria.kind)' },
+    { name: 'fields.pughRatings', reason: 'the cells themselves; the line above the matrix is anchored at actions.setPughRating' },
+    { name: 'fields.scores', reason: 'the cells themselves; the line above the matrix is anchored at actions.setScore' },
+    { name: 'fields.datumId', reason: 'shown by the reference select, which is anchored at actions.setDatum' },
+  ],
   'morphological-box': [
     { name: 'actions.setParameterName', reason: 'der Name wird in der Oberfläche direkt ins Feld geschrieben; Kopf und Matrix sind an fields.parameters.name verankert' },
     { name: 'actions.setOptionLabel', reason: 'die Bezeichnung wird in der Oberfläche direkt ins Feld geschrieben; Kopf und Matrix sind an fields.parameters.options.label verankert' },

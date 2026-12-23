@@ -1,0 +1,178 @@
+/* D.Mike — Solution Selection Module */
+
+.solution-selection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+/* The module scrolls as a whole; a scrolling child would otherwise be squeezed. */
+.solution-selection > * {
+  flex-shrink: 0;
+}
+
+/* A long leader name must not widen the strip. */
+.solution-selection__kpi-leader {
+  min-width: 0;
+}
+
+.solution-selection__kpi-leader > .dmike-kpi-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.solution-selection__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+}
+
+.solution-selection__bar > .dmike-tabs {
+  width: auto;
+  margin: 0;
+}
+
+.solution-selection__bar .dmike-tab {
+  white-space: nowrap;
+}
+
+.solution-selection__datum {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  font-size: var(--font-size-sm);
+}
+
+.solution-selection__datum > select {
+  width: 220px;
+}
+
+.solution-selection__empty,
+.solution-selection__message,
+.solution-selection__exclusion,
+.solution-selection__legend,
+.solution-selection__summary {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+/* ── Matrix ───────────────────────────────────────────────── */
+
+.solution-selection__scroll {
+  overflow-x: auto;
+
+  /* Room for the help buttons on the headings, which the scroller would clip. */
+  padding-top: var(--spacing-sm);
+}
+
+/* Separate borders: collapsed ones do not move with a sticky cell. */
+.solution-selection__matrix.dmike-table {
+  width: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.solution-selection__matrix th,
+.solution-selection__matrix td {
+  vertical-align: middle;
+}
+
+/* The criterion stays in place while the solutions scroll. */
+.solution-selection__matrix .solution-selection__first {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  width: 220px;
+  min-width: 220px;
+  background: var(--color-bg-secondary);
+  text-align: left;
+}
+
+.solution-selection__matrix .solution-selection__alternative {
+  width: 180px;
+  min-width: 180px;
+  vertical-align: top;
+}
+
+.solution-selection__head {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2xs);
+}
+
+.solution-selection__name {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--font-weight-semibold);
+}
+
+.solution-selection__matrix textarea.solution-selection__note {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 28px;
+  max-height: 120px;
+  overflow-y: auto;
+  resize: none;
+  field-sizing: content;
+  font-weight: 400;
+}
+
+.solution-selection__datum-badge {
+  background: var(--color-accent-light);
+  color: var(--color-accent);
+}
+
+.solution-selection__cell,
+.solution-selection__value,
+.solution-selection__weight,
+.solution-selection__add {
+  text-align: center;
+}
+
+.solution-selection__number {
+  width: 56px;
+  text-align: center;
+}
+
+.solution-selection__value {
+  font-variant-numeric: tabular-nums;
+}
+
+.solution-selection__matrix tfoot th,
+.solution-selection__matrix tfoot td {
+  border-bottom: 1px solid var(--color-border-secondary);
+}
+
+.solution-selection__matrix .solution-selection__rank-row > * {
+  font-weight: var(--font-weight-semibold);
+}
+
+.solution-selection__matrix .solution-selection__rank--first {
+  color: var(--color-success-text);
+}
+
+/* Dimmed, but still editable: a must check may be corrected. */
+.solution-selection__matrix .solution-selection__col--excluded {
+  opacity: 0.55;
+}
+
+/* ── Weight sensitivity ───────────────────────────────────── */
+
+.solution-selection__sensitivity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.solution-selection__title {
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
+.solution-selection__flips.dmike-table {
+  width: auto;
+}

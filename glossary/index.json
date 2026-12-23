@@ -861,6 +861,16 @@
       "file": "terms/morphologischer-kasten.json"
     },
     {
+      "id": "nutzwertanalyse",
+      "category": "methodology",
+      "file": "terms/nutzwertanalyse.json"
+    },
+    {
+      "id": "pugh-matrix",
+      "category": "methodology",
+      "file": "terms/pugh-matrix.json"
+    },
+    {
       "id": "idealitaet",
       "category": "triz",
       "file": "terms/idealitaet.json"

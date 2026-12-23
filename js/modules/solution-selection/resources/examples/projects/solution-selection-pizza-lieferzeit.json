@@ -1,0 +1,104 @@
+{
+  "method": "weighted",
+  "criteria": [
+    {
+      "id": "c-safety",
+      "name": "Arbeitssicherheit der Fahrer",
+      "kind": "must",
+      "weight": 5
+    },
+    {
+      "id": "c-time",
+      "name": "Kurze Lieferzeit",
+      "kind": "weighted",
+      "weight": 9
+    },
+    {
+      "id": "c-cost",
+      "name": "Geringe laufende Kosten",
+      "kind": "weighted",
+      "weight": 7
+    },
+    {
+      "id": "c-effort",
+      "name": "Schnell umsetzbar",
+      "kind": "weighted",
+      "weight": 5
+    },
+    {
+      "id": "c-quality",
+      "name": "Pizza kommt heiß an",
+      "kind": "weighted",
+      "weight": 6
+    }
+  ],
+  "alternatives": [
+    {
+      "id": "a-today",
+      "name": "Heutiger Ablauf",
+      "note": "Vergleichsgrundlage: jede Bestellung fährt einzeln.",
+      "origin": null
+    },
+    {
+      "id": "a-routing",
+      "name": "Routenplanung im Bestellsystem",
+      "note": "Bestellungen werden nach Gebiet gebündelt.",
+      "origin": null
+    },
+    {
+      "id": "a-driver",
+      "name": "Zusätzlicher Fahrer am Abend",
+      "note": "Nur zwischen 18 und 21 Uhr.",
+      "origin": null
+    },
+    {
+      "id": "a-bonus",
+      "name": "Prämie je schneller Fahrt",
+      "note": "Setzt einen Anreiz zum Rasen.",
+      "origin": null
+    }
+  ],
+  "datumId": "a-today",
+  "mustChecks": {
+    "a-today:c-safety": "met",
+    "a-routing:c-safety": "met",
+    "a-driver:c-safety": "met",
+    "a-bonus:c-safety": "failed"
+  },
+  "pughRatings": {
+    "a-today:a-routing:c-time": 1,
+    "a-today:a-routing:c-cost": -1,
+    "a-today:a-routing:c-effort": -1,
+    "a-today:a-routing:c-quality": 1,
+    "a-today:a-driver:c-time": 1,
+    "a-today:a-driver:c-cost": -1,
+    "a-today:a-driver:c-effort": -1,
+    "a-today:a-driver:c-quality": 1,
+    "a-today:a-bonus:c-time": 1,
+    "a-today:a-bonus:c-cost": -1,
+    "a-today:a-bonus:c-effort": 0,
+    "a-today:a-bonus:c-quality": 0
+  },
+  "scores": {
+    "a-today:c-time": 3,
+    "a-today:c-cost": 8,
+    "a-today:c-effort": 10,
+    "a-today:c-quality": 5,
+    "a-routing:c-time": 8,
+    "a-routing:c-cost": 6,
+    "a-routing:c-effort": 4,
+    "a-routing:c-quality": 7,
+    "a-driver:c-time": 9,
+    "a-driver:c-cost": 2,
+    "a-driver:c-effort": 8,
+    "a-driver:c-quality": 9,
+    "a-bonus:c-time": 7,
+    "a-bonus:c-cost": 5,
+    "a-bonus:c-effort": 9,
+    "a-bonus:c-quality": 6
+  },
+  "decision": {
+    "alternativeId": "a-driver",
+    "reason": "Größte Wirkung auf die Lieferzeit und sofort umsetzbar; die Kosten bleiben auf die Abendstunden begrenzt."
+  }
+}

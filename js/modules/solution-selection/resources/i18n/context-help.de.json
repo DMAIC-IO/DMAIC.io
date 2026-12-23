@@ -1,0 +1,203 @@
+{
+  "$schema": "../../../../../schemas/module-context-help.schema.json",
+  "fields": {
+    "method": {
+      "help": "Das Verfahren: Die Pugh-Matrix vergleicht jede Lösung mit einem Bezug, die gewichtete Summe vergibt Punkte. Die Bewertungen beider Verfahren bleiben beim Umschalten erhalten."
+    },
+    "criteria": {
+      "help": "Die Kriterien, nach denen die Lösungen bewertet werden, höchstens 30.",
+      "id": {
+        "help": "Die id des Kriteriums; Wert für criterionId."
+      },
+      "name": {
+        "help": "Der Name des Kriteriums, positiv formuliert, etwa „geringe Kosten“; leer ist erlaubt."
+      },
+      "kind": {
+        "help": "Ein gewichtetes Kriterium geht mit seinem Gewicht in das Ergebnis ein. Ein Muss-Kriterium ist erfüllt oder nicht; wer es nicht erfüllt, scheidet aus."
+      },
+      "weight": {
+        "help": "Die Bedeutung des Kriteriums von 1 (gering) bis 10 (sehr hoch), ein Urteil des Teams. Für Muss-Kriterien gilt es nicht."
+      }
+    },
+    "alternatives": {
+      "help": "Die Lösungen, die zur Auswahl stehen, höchstens 12.",
+      "id": {
+        "help": "Die id der Lösung; Wert für alternativeId."
+      },
+      "name": {
+        "help": "Der Name der Lösung; leer ist erlaubt."
+      },
+      "note": {
+        "help": "Eine freie Notiz zur Lösung."
+      },
+      "origin": {
+        "help": "Woher eine übernommene Lösung stammt; leer bei selbst angelegten.",
+        "instanceId": {
+          "help": "Die id der Instanz, aus der die Lösung stammt."
+        },
+        "conceptId": {
+          "help": "Die id des Konzepts in dieser Instanz."
+        }
+      }
+    },
+    "datumId": {
+      "help": "Die id der Lösung, mit der die Pugh-Matrix vergleicht. Leer nur ohne Lösungen."
+    },
+    "mustChecks": {
+      "help": "Je Lösung und Muss-Kriterium: met (erfüllt) oder failed (nicht erfüllt). Schlüssel „Lösung:Kriterium“; ohne Eintrag ist die Prüfung offen."
+    },
+    "pughRatings": {
+      "help": "Je Bezug, Lösung und Kriterium: 1 besser, 0 gleich, -1 schlechter. Schlüssel „Bezug:Lösung:Kriterium“; es zählen die Einträge zum aktuellen Bezug."
+    },
+    "scores": {
+      "help": "Je Lösung und gewichtetem Kriterium die Punkte 1 bis 10. Schlüssel „Lösung:Kriterium“; ohne Eintrag ist die Bewertung offen."
+    },
+    "decision": {
+      "help": "Die Entscheidung des Teams. Sie darf vom ersten Rang abweichen.",
+      "alternativeId": {
+        "help": "Die gewählte Lösung."
+      },
+      "reason": {
+        "help": "Warum das Team diese Lösung wählt."
+      }
+    },
+    "result": {
+      "help": "Zustand, Werte und Rang jeder Lösung nach dem gewählten Verfahren."
+    },
+    "sensitivity": {
+      "help": "Für jedes gewichtete Kriterium werden alle Gewichte von 1 bis 10 durchgerechnet, während die übrigen bleiben. Gezeigt wird das nächste Gewicht, bei dem eine andere Lösung führt. Mehrere Gewichte zugleich zu ändern ist nicht geprüft."
+    }
+  },
+  "actions": {
+    "read": {
+      "help": "Liefert Kriterien, Lösungen, Bewertungen, Entscheidung und das Ergebnis samt Empfindlichkeit."
+    },
+    "addCriterion": {
+      "help": "Hängt ein gewichtetes Kriterium mit Gewicht 5 an und gibt seine id zurück. Höchstens 30 Kriterien.",
+      "params": {
+        "command": "Ein leeres Objekt; das Kommando nimmt keine Angaben."
+      }
+    },
+    "removeCriterion": {
+      "help": "Entfernt ein Kriterium samt seinen Bewertungen.",
+      "params": {
+        "criterionId": "Die id des Kriteriums. Eine unbekannte id ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit criterionId."
+      }
+    },
+    "moveCriterion": {
+      "help": "Verschiebt ein Kriterium an eine andere Stelle.",
+      "params": {
+        "criterionId": "Die id des Kriteriums. Eine unbekannte id ist ein Fehler.",
+        "to": "Die Stelle nach dem Verschieben, ab 0.",
+        "command": "Das Kommando als ein Objekt mit criterionId und to."
+      }
+    },
+    "addAlternative": {
+      "help": "Hängt eine Lösung an und gibt ihre id zurück. Die erste wird zum Bezug. Höchstens 12 Lösungen.",
+      "params": {
+        "command": "Ein leeres Objekt; das Kommando nimmt keine Angaben."
+      }
+    },
+    "removeAlternative": {
+      "help": "Entfernt eine Lösung samt ihren Bewertungen, auch denen gegen sie als Bezug. War sie der Bezug, wird es die erste verbleibende.",
+      "params": {
+        "alternativeId": "Die id der Lösung. Eine unbekannte id ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit alternativeId."
+      }
+    },
+    "moveAlternative": {
+      "help": "Verschiebt eine Lösung an eine andere Stelle.",
+      "params": {
+        "alternativeId": "Die id der Lösung. Eine unbekannte id ist ein Fehler.",
+        "to": "Die Stelle nach dem Verschieben, ab 0.",
+        "command": "Das Kommando als ein Objekt mit alternativeId und to."
+      }
+    },
+    "setDatum": {
+      "help": "Die Lösung, mit der alle anderen verglichen werden, meist die heutige oder die naheliegende. Bewertungen gehören zu ihrem Bezug: Ein neuer Bezug beginnt leer, die alten kommen mit dem alten zurück.",
+      "params": {
+        "alternativeId": "Die id der Lösung. Eine unbekannte id ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit alternativeId."
+      }
+    },
+    "setMustCheck": {
+      "help": "Hält fest, ob eine Lösung ein Muss-Kriterium erfüllt.",
+      "params": {
+        "alternativeId": "Die id der Lösung. Eine unbekannte id ist ein Fehler.",
+        "criterionId": "Die id eines Muss-Kriteriums. Ein gewichtetes ist ein Fehler.",
+        "value": "met, failed oder null zum Löschen.",
+        "command": "Das Kommando als ein Objekt mit alternativeId, criterionId und value."
+      }
+    },
+    "setPughRating": {
+      "help": "Bewertet eine Lösung gegen den aktuellen Bezug.",
+      "params": {
+        "alternativeId": "Die id der Lösung. Der Bezug selbst ist ein Fehler.",
+        "criterionId": "Die id eines gewichteten Kriteriums. Ein Muss-Kriterium ist ein Fehler.",
+        "value": "1 besser, 0 gleich, -1 schlechter oder null zum Löschen.",
+        "command": "Das Kommando als ein Objekt mit alternativeId, criterionId und value."
+      }
+    },
+    "setScore": {
+      "help": "Vergibt Punkte an eine Lösung für ein gewichtetes Kriterium.",
+      "params": {
+        "alternativeId": "Die id der Lösung. Eine unbekannte id ist ein Fehler.",
+        "criterionId": "Die id eines gewichteten Kriteriums. Ein Muss-Kriterium ist ein Fehler.",
+        "value": "Eine ganze Zahl von 1 bis 10 oder null zum Löschen.",
+        "command": "Das Kommando als ein Objekt mit alternativeId, criterionId und value."
+      }
+    },
+    "decide": {
+      "help": "Hält fest, welche Lösung das Team wählt.",
+      "params": {
+        "alternativeId": "Die id der Lösung. Eine unbekannte id ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit alternativeId."
+      }
+    },
+    "clearDecision": {
+      "help": "Nimmt die Wahl zurück; die Begründung bleibt.",
+      "params": {
+        "command": "Ein leeres Objekt; das Kommando nimmt keine Angaben."
+      }
+    }
+  },
+  "types": {
+    "Evaluation": {
+      "entries": "Ein Eintrag je Lösung, in der Reihenfolge der Spalten.",
+      "leaderIds": "Die Lösung auf dem ersten Rang; bei Gleichstand alle führenden. Ohne Rangfolge führt keine.",
+      "reason": "Warum es keine Rangfolge gibt: noWeighted, tooFew, allExcluded oder notEnoughRated; sonst null.",
+      "incompleteCount": "Die Zahl der Lösungen mit offenen Bewertungen."
+    },
+    "Entry": {
+      "id": "Die id der Lösung.",
+      "state": "excluded (Muss-Kriterium verletzt), incomplete (Bewertungen offen) oder ranked.",
+      "failedIds": "Lösungen, die mindestens ein Muss-Kriterium nicht erfüllen. Sie bekommen keinen Rang, bleiben aber bearbeitbar.",
+      "missing": "Die Zahl der offenen Bewertungen im gewählten Verfahren.",
+      "rank": "Der Rang unter den vollständig bewerteten Lösungen; gleiche Werte teilen sich einen Rang. In der Pugh-Matrix folgt er dem ungewichteten Netto, sonst der Summe.",
+      "pugh": "Wie oft die Lösung besser, gleich gut oder schlechter ist als der Bezug.",
+      "weighted": "Summe und Anteil der gewichteten Summe; null in der Pugh-Matrix oder ohne Rang."
+    },
+    "PughResult": {
+      "plus": "Die Zahl der Kriterien, in denen die Lösung besser ist.",
+      "same": "Die Zahl der Kriterien, in denen sie gleich gut ist.",
+      "minus": "Die Zahl der Kriterien, in denen sie schlechter ist.",
+      "net": "Zahl der „+“ minus Zahl der „−“. Danach richtet sich der Rang; der Bezug steht bei 0.",
+      "weightedNet": "Wie das Netto, aber jedes Vorzeichen zählt mit dem Gewicht seines Kriteriums. Weicht die Reihenfolge vom Rang ab, hängt das Ergebnis an den Gewichten."
+    },
+    "WeightedResult": {
+      "sum": "Gewicht mal Punkte, über alle gewichteten Kriterien summiert. Danach richtet sich der Rang.",
+      "share": "Die Summe im Verhältnis zur höchsten möglichen Summe, bei der jedes Kriterium 10 Punkte hätte."
+    },
+    "SensitivityRow": {
+      "criterionId": "Das Kriterium, dessen Gewicht geändert wird.",
+      "weight": "Das heutige Gewicht des Kriteriums.",
+      "lower": "Das nächste kleinere Gewicht, bei dem andere Lösungen führen, und welche das sind. Ein Strich heißt: kein Wechsel.",
+      "higher": "Das nächste größere Gewicht, bei dem andere Lösungen führen, und welche das sind. Ein Strich heißt: kein Wechsel."
+    },
+    "Flip": {
+      "weight": "Das Gewicht, bei dem der Wechsel eintritt.",
+      "leaderIds": "Die ids der dann führenden Lösungen."
+    }
+  }
+}

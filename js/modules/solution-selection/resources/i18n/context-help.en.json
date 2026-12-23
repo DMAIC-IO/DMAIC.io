@@ -1,0 +1,203 @@
+{
+  "$schema": "../../../../../schemas/module-context-help.schema.json",
+  "fields": {
+    "method": {
+      "help": "The method: the Pugh matrix compares every solution with a reference, the weighted sum gives points. Switching keeps the ratings of both."
+    },
+    "criteria": {
+      "help": "The criteria the solutions are rated by, at most 30.",
+      "id": {
+        "help": "The id of the criterion; the value for criterionId."
+      },
+      "name": {
+        "help": "The name of the criterion, worded positively, such as “low cost”; may be empty."
+      },
+      "kind": {
+        "help": "A weighted criterion enters the result with its weight. A must criterion is met or not; a solution that fails it is excluded."
+      },
+      "weight": {
+        "help": "The importance of the criterion from 1 (low) to 10 (very high), a judgement of the team. It does not apply to must criteria."
+      }
+    },
+    "alternatives": {
+      "help": "The solutions to choose from, at most 12.",
+      "id": {
+        "help": "The id of the solution; the value for alternativeId."
+      },
+      "name": {
+        "help": "The name of the solution; may be empty."
+      },
+      "note": {
+        "help": "A free note on the solution."
+      },
+      "origin": {
+        "help": "Where an imported solution comes from; empty for solutions added by hand.",
+        "instanceId": {
+          "help": "The id of the instance the solution comes from."
+        },
+        "conceptId": {
+          "help": "The id of the concept in that instance."
+        }
+      }
+    },
+    "datumId": {
+      "help": "The id of the solution the Pugh matrix compares with. Empty only without solutions."
+    },
+    "mustChecks": {
+      "help": "Per solution and must criterion: met or failed. Key “solution:criterion”; without an entry the check is open."
+    },
+    "pughRatings": {
+      "help": "Per reference, solution and criterion: 1 better, 0 equal, -1 worse. Key “reference:solution:criterion”; the entries of the current reference count."
+    },
+    "scores": {
+      "help": "Per solution and weighted criterion the points 1 to 10. Key “solution:criterion”; without an entry the rating is open."
+    },
+    "decision": {
+      "help": "The decision of the team. It may differ from the first rank.",
+      "alternativeId": {
+        "help": "The chosen solution."
+      },
+      "reason": {
+        "help": "Why the team chooses this solution."
+      }
+    },
+    "result": {
+      "help": "State, values and rank of every solution under the chosen method."
+    },
+    "sensitivity": {
+      "help": "For each weighted criterion all weights from 1 to 10 are tried while the others stay. Shown is the nearest weight at which another solution leads. Changing several weights at once is not tested."
+    }
+  },
+  "actions": {
+    "read": {
+      "help": "Returns criteria, solutions, ratings, decision and the result with its sensitivity."
+    },
+    "addCriterion": {
+      "help": "Appends a weighted criterion with weight 5 and returns its id. At most 30 criteria.",
+      "params": {
+        "command": "An empty object; the command takes no arguments."
+      }
+    },
+    "removeCriterion": {
+      "help": "Removes a criterion with its ratings.",
+      "params": {
+        "criterionId": "The id of the criterion. An unknown id is an error.",
+        "command": "The command as one object with criterionId."
+      }
+    },
+    "moveCriterion": {
+      "help": "Moves a criterion to another position.",
+      "params": {
+        "criterionId": "The id of the criterion. An unknown id is an error.",
+        "to": "The position after the move, from 0.",
+        "command": "The command as one object with criterionId and to."
+      }
+    },
+    "addAlternative": {
+      "help": "Appends a solution and returns its id. The first one becomes the reference. At most 12 solutions.",
+      "params": {
+        "command": "An empty object; the command takes no arguments."
+      }
+    },
+    "removeAlternative": {
+      "help": "Removes a solution with its ratings, also those made against it as reference. If it was the reference, the first remaining one takes over.",
+      "params": {
+        "alternativeId": "The id of the solution. An unknown id is an error.",
+        "command": "The command as one object with alternativeId."
+      }
+    },
+    "moveAlternative": {
+      "help": "Moves a solution to another position.",
+      "params": {
+        "alternativeId": "The id of the solution. An unknown id is an error.",
+        "to": "The position after the move, from 0.",
+        "command": "The command as one object with alternativeId and to."
+      }
+    },
+    "setDatum": {
+      "help": "The solution all others are compared with, usually the current or the obvious one. Ratings belong to their reference: a new reference starts empty, the old ratings return with the old one.",
+      "params": {
+        "alternativeId": "The id of the solution. An unknown id is an error.",
+        "command": "The command as one object with alternativeId."
+      }
+    },
+    "setMustCheck": {
+      "help": "Records whether a solution meets a must criterion.",
+      "params": {
+        "alternativeId": "The id of the solution. An unknown id is an error.",
+        "criterionId": "The id of a must criterion. A weighted one is an error.",
+        "value": "met, failed, or null to clear.",
+        "command": "The command as one object with alternativeId, criterionId and value."
+      }
+    },
+    "setPughRating": {
+      "help": "Rates a solution against the current reference.",
+      "params": {
+        "alternativeId": "The id of the solution. The reference itself is an error.",
+        "criterionId": "The id of a weighted criterion. A must criterion is an error.",
+        "value": "1 better, 0 equal, -1 worse, or null to clear.",
+        "command": "The command as one object with alternativeId, criterionId and value."
+      }
+    },
+    "setScore": {
+      "help": "Gives a solution points for a weighted criterion.",
+      "params": {
+        "alternativeId": "The id of the solution. An unknown id is an error.",
+        "criterionId": "The id of a weighted criterion. A must criterion is an error.",
+        "value": "A whole number from 1 to 10, or null to clear.",
+        "command": "The command as one object with alternativeId, criterionId and value."
+      }
+    },
+    "decide": {
+      "help": "Records which solution the team chooses.",
+      "params": {
+        "alternativeId": "The id of the solution. An unknown id is an error.",
+        "command": "The command as one object with alternativeId."
+      }
+    },
+    "clearDecision": {
+      "help": "Takes the choice back; the reason stays.",
+      "params": {
+        "command": "An empty object; the command takes no arguments."
+      }
+    }
+  },
+  "types": {
+    "Evaluation": {
+      "entries": "One entry per solution, in the order of the columns.",
+      "leaderIds": "The solution on the first rank; on a tie all leading ones. Without a ranking none leads.",
+      "reason": "Why there is no ranking: noWeighted, tooFew, allExcluded or notEnoughRated; else null.",
+      "incompleteCount": "The number of solutions with open ratings."
+    },
+    "Entry": {
+      "id": "The id of the solution.",
+      "state": "excluded (fails a must criterion), incomplete (ratings open) or ranked.",
+      "failedIds": "Solutions that fail at least one must criterion. They get no rank but stay editable.",
+      "missing": "The number of open ratings under the chosen method.",
+      "rank": "The rank among the fully rated solutions; equal values share a rank. In the Pugh matrix it follows the unweighted net, otherwise the sum.",
+      "pugh": "How often the solution is better than, equal to or worse than the reference.",
+      "weighted": "Sum and share of the weighted sum; null in the Pugh matrix or without a rank."
+    },
+    "PughResult": {
+      "plus": "The number of criteria in which the solution is better.",
+      "same": "The number of criteria in which it is equal.",
+      "minus": "The number of criteria in which it is worse.",
+      "net": "Number of “+” minus number of “−”. The rank follows it; the reference stands at 0.",
+      "weightedNet": "Like the net, but every sign counts with the weight of its criterion. If its order differs from the rank, the result depends on the weights."
+    },
+    "WeightedResult": {
+      "sum": "Weight times points, summed over all weighted criteria. The rank follows it.",
+      "share": "The sum relative to the highest possible one, with 10 points in every criterion."
+    },
+    "SensitivityRow": {
+      "criterionId": "The criterion whose weight is changed.",
+      "weight": "The current weight of the criterion.",
+      "lower": "The nearest lower weight at which other solutions lead, and which ones. A dash means: no change.",
+      "higher": "The nearest higher weight at which other solutions lead, and which ones. A dash means: no change."
+    },
+    "Flip": {
+      "weight": "The weight at which the change happens.",
+      "leaderIds": "The ids of the solutions leading then."
+    }
+  }
+}

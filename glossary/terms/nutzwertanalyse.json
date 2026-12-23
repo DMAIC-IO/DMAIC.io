@@ -1,0 +1,58 @@
+{
+  "id": "nutzwertanalyse",
+  "category": "methodology",
+  "title": {
+    "de": "Nutzwertanalyse",
+    "en": "Weighted scoring"
+  },
+  "short": {
+    "de": "Bewertet Lösungen mit Punkten je Kriterium, multipliziert mit dem Gewicht und summiert.",
+    "en": "Rates solutions with points per criterion, multiplied by the weight and summed."
+  },
+  "definition": {
+    "de": [
+      {
+        "type": "paragraph",
+        "text": "In der **Nutzwertanalyse** bekommt jedes Kriterium ein **Gewicht** und jede Lösung je Kriterium **Punkte**. Gewicht mal Punkte, über alle Kriterien summiert, ergibt den Nutzwert; die höchste Summe führt."
+      },
+      {
+        "type": "note",
+        "text": "Gewichte und Punkte sind Urteile, keine Messung. Eine hohe Summe kann eine sehr schlechte Einzelwertung verdecken; unverzichtbare Anforderungen gehören deshalb als Muss-Kriterien vor die Summe."
+      }
+    ],
+    "en": [
+      {
+        "type": "paragraph",
+        "text": "In **weighted scoring** every criterion gets a **weight** and every solution gets **points** per criterion. Weight times points, summed over all criteria, gives the total; the highest sum leads."
+      },
+      {
+        "type": "note",
+        "text": "Weights and points are judgements, not a measurement. A high sum can hide a very poor single rating; indispensable requirements therefore belong before the sum as must criteria."
+      }
+    ]
+  },
+  "aliases": {
+    "de": [
+      "Gewichtete Summe",
+      "Punktbewertung"
+    ],
+    "en": [
+      "weighted sum",
+      "weighted decision matrix"
+    ]
+  },
+  "seeAlso": [
+    "pugh-matrix",
+    "morphologischer-kasten"
+  ],
+  "modules": [
+    "solution-selection"
+  ],
+  "algoLab": [],
+  "sources": [
+    {
+      "label": "Zangemeister, C. — Nutzwertanalyse in der Systemtechnik, Wittemann, München, 1970",
+      "url": null
+    }
+  ]
+}
