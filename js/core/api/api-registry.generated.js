@@ -25642,6 +25642,11 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false
       },
+      "centerPredictors": {
+        "type": "'none'|'mean'|'middle'",
+        "help": "",
+        "bulk": false
+      },
       "confLevel": {
         "type": "number",
         "help": "",
@@ -25928,10 +25933,14 @@ export const API_REGISTRY = {
           },
           "centering": {
             "type": "Centering",
-            "help": "zentrierte Einheiten von Koeffizienten und Termtests; nur bei Übernahme aus dem Versuchsplaner und Split-Plot mit Wechselwirkung oder Potenz",
+            "help": "zentrierte Einheiten von Koeffizienten und Termtests; bei Übernahme aus dem Versuchsplaner und Split-Plot mit Wechselwirkung oder Potenz, sonst nur mit `centerPredictors`",
             "optional": true,
             "keysOf": "Centering",
             "keys": {
+              "reference": {
+                "type": "'middle'|'mean'",
+                "help": "Art der Bezugspunkte: Bereichsmitte oder Mittelwert"
+              },
               "points": {
                 "type": "CenterPoint[]",
                 "help": "Bezugspunkte; leer, wenn die Tests in Originaleinheiten bleiben",
@@ -25943,7 +25952,7 @@ export const API_REGISTRY = {
                   },
                   "at": {
                     "type": "number",
-                    "help": "Mitte seines Bereichs"
+                    "help": "sein Bezugspunkt: Bereichsmitte oder Mittelwert der verwerteten Zeilen"
                   }
                 }
               },
@@ -26547,6 +26556,7 @@ export const API_REGISTRY = {
       "wholePlotRef",
       "regType",
       "polyDegree",
+      "centerPredictors",
       "confLevel",
       "alpha",
       "excludedTerms",

@@ -88,6 +88,11 @@
         },
         {
           "type": "definition",
+          "term": "Haupteffekt bei Wechselwirkung oder Quadrat",
+          "content": "Enthält das Modell eine Wechselwirkung oder ein Quadrat, gilt der p-Wert eines Haupteffekts dort, wo die anderen X gleich 0 sind — oft weit außerhalb der Daten. Ein wichtiges X kann so unauffällig wirken. „Einflussgrößen zentrieren“ verlegt den Test an den Mittelwert oder in die Bereichsmitte; Gleichung und Vorhersage bleiben gleich."
+        },
+        {
+          "type": "definition",
           "term": "Overfitting",
           "content": "{{term:overfitting|Overfitting}} — ein Modell mit zu vielen X für zu wenige Beobachtungen passt sich an Zufallsrauschen an. R² wirkt großartig, neue Daten enttäuschen. Faustregel: mindestens 10 Beobachtungen pro Koeffizient."
         },

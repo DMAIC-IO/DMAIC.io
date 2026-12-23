@@ -246,7 +246,7 @@ export function splitPlotLines(r, t) {
 }
 
 /**
- * What the tests of a planned design hold for, or why they are not centered.
+ * What centered tests hold for, or why they are not centered.
  * Without tests only the coefficients are meant. A split-plot model names
  * missing terms among its own notices.
  * @param {any} r full result @param {T} t
@@ -255,8 +255,13 @@ export function splitPlotLines(r, t) {
 export function centeringLines(r, t) {
   const c = r?.centering;
   if (!c) return [];
-  if (c.points.length > 0) return [t(r.saturated || r.splitPlot?.reason ? 'centeredInfoCoefficients' : 'centeredInfo')];
-  return r.splitPlot ? [] : [t('centeredHierarchy', { terms: c.missing.join(', ') })];
+  const mean = c.reference === 'mean';
+  if (c.points.length === 0) {
+    return r.splitPlot ? [] : [t(mean ? 'centeredHierarchyMean' : 'centeredHierarchy', { terms: c.missing.join(', ') })];
+  }
+  if (!dependsOnCenter(r.spec)) return [t('centeredInterceptOnly')];
+  if (r.saturated || r.splitPlot?.reason) return [t(mean ? 'centeredInfoCoefficientsMean' : 'centeredInfoCoefficients')];
+  return [t(mean ? 'centeredInfoMean' : 'centeredInfo')];
 }
 
 /** Reasons of the effects with a text of their own; the others are those of the split-plot analysis. */
@@ -275,7 +280,8 @@ export function effectsLines(e, t, r) {
   if (!e) return [];
   if (e.reason) return [t(`${EFFECTS_REASONS.includes(e.reason) ? 'effectsReason' : 'splitPlotReason'}_${e.reason}`, { terms: e.missing.join(', ') })];
   const same = Boolean(r && (r.centering?.points.length > 0 || !dependsOnCenter(r.spec)));
-  return [...(e.omitted.length > 0 ? [t('effectsOmitted', { terms: e.omitted.join(', ') })] : []), t(same ? 'effectsCentered' : 'effectsCenteredOnly')];
+  const centered = r?.centering?.reference === 'mean' ? 'effectsCenteredMean' : 'effectsCentered';
+  return [...(e.omitted.length > 0 ? [t('effectsOmitted', { terms: e.omitted.join(', ') })] : []), t(same ? centered : 'effectsCenteredOnly')];
 }
 
 /**

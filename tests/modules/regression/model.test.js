@@ -242,7 +242,7 @@ suite('regression: Ableitungen', () => {
     assertEqual(d.activeX, null);
     assertEqual(d.canSaveModel, true);
     assertDeepEqual(d.predictors.map((p) => p.id), ['X1', 'X2']);
-    assertDeepEqual(d.activeParams, ['regType', 'polyDegree', 'confLevel', 'alpha']);
+    assertDeepEqual(d.activeParams, ['regType', 'polyDegree', 'centerPredictors', 'confLevel', 'alpha']);
     assertEqual(d.error, null);
     assertEqual(d.result.anova.terms.length, 2);
   });

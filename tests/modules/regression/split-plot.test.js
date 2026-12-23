@@ -55,7 +55,7 @@ suite('regression split-plot: analysis', () => {
 
   test('coefficients agree with the ANOVA', () => {
     const r = resultOf();
-    assertDeepEqual(r.centering, { points: [{ predictor: 'A', at: 200 }, { predictor: 'B', at: 15 }, { predictor: 'C', at: 4 }], missing: [] });
+    assertDeepEqual(r.centering, { reference: 'middle', points: [{ predictor: 'A', at: 200 }, { predictor: 'B', at: 15 }, { predictor: 'C', at: 4 }], missing: [] });
     for (const row of r.anova.terms) {
       const c = r.coefficients.find((/** @type {any} */ x) => x.term === row.term);
       near(c.t ** 2, row.f, `${row.term} t²`);

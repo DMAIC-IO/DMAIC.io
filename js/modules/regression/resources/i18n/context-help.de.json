@@ -13,6 +13,9 @@
     "polyDegree": {
       "help": "Der Grad des Polynoms, 1, 2 oder 3, voreingestellt 1: Grad 1 nimmt nur die Haupteffekte, Grad 2 zusätzlich Quadrate und Wechselwirkungen, Grad 3 dazu kubische Terme und höhere Wechselwirkungen. Ein Grad ist nur wählbar, wenn es mehr gepaarte Zeilen als Terme gibt; sonst ist er gesperrt, und der Hinweis unter der Auswahl nennt die nötige Zahl. Wirkt nur beim Regressionstyp Polynom."
     },
+    "centerPredictors": {
+      "help": "Verschiebt stetige Einflussgrößen für die Tests auf einen Bezugspunkt: „mean“ ist der Mittelwert der verwerteten Zeilen, „middle“ die Mitte zwischen kleinstem und größtem Wert, „none“ (Voreinstellung) lässt Originaleinheiten. Ohne Zentrieren gilt der Test eines Haupteffekts mit Wechselwirkung oder Quadrat bei 0 der anderen Einflussgrößen, oft weit außerhalb der Daten; das kann einen wichtigen Haupteffekt unauffällig aussehen lassen. Gleichung, Vorhersage und R² ändern sich nicht. Fehlt ein Term niedrigerer Ordnung, bleibt es bei Originaleinheiten, und ein Hinweis nennt ihn. Kategoriale Einflussgrößen werden nicht verschoben. Wirkt nur beim Regressionstyp Polynom; Modelle aus dem Versuchsplaner und Split-Plot-Modelle rechnen immer mit der Bereichsmitte."
+    },
     "confLevel": {
       "help": "Das Konfidenzniveau als Anteil zwischen 0 und 1, also 0,95 statt 95; das Eingabefeld zeigt es in Prozent. Es bestimmt die Konfidenzgrenzen der Koeffizienten, das Konfidenz- und das Vorhersageband im Diagramm und das Prognoseintervall. Voreingestellt ist das Konfidenzniveau des Projekts; es ist unabhängig vom Signifikanzniveau, beide werden getrennt gesetzt."
     },
@@ -190,21 +193,21 @@
       "anova": "Die Varianzanalyse des Modells mit den Zeilen Regression, je Term, Residuen und Gesamt; dieselben Zahlen wie in der ANOVA-Tabelle. Bei Exponentiell, Logarithmisch und Potenz gibt es eine Termzeile für die Steigung (b bzw. ln(x)) auf der ln-Skala, wie in Minitab.",
       "saturated": "Das Modell ist gesättigt: Es hat so viele Koeffizienten wie verwertete Zeilen. Ohne Freiheitsgrad für den Fehler sind Standardfehler, F, p, Konfidenzgrenzen, korrigiertes und vorhergesagtes R² und Durbin-Watson leer. Fehlt bei allen anderen Modellen.",
       "splitPlot": "Stand der Split-Plot-Auswertung; nur mit gewählter Spalte Whole Plot.",
-      "centering": "Zentrierte Einheiten der Koeffizienten und Termtests: Stetige Faktoren zählen ab der Mitte ihres Bereichs, die Gleichung bleibt in Originaleinheiten. Nur bei Modellen aus dem Versuchsplaner und Split-Plot-Modellen mit einer Wechselwirkung oder Potenz."
+      "centering": "Zentrierte Einheiten der Koeffizienten und Termtests: Stetige Faktoren zählen ab ihrem Bezugspunkt, die Gleichung bleibt in Originaleinheiten. Bei Modellen aus dem Versuchsplaner und Split-Plot-Modellen mit einer Wechselwirkung oder Potenz, sonst nur mit der Einstellung „Einflussgrößen zentrieren“."
     },
     "Coefficient": {
       "term": "Der Name des Koeffizienten: Intercept, ein Spaltenname oder ein Quadrat- oder Wechselwirkungsterm. Ein kategorialer Prädiktor bekommt je Stufe eine eigene Zeile, deren Name die Stufe trägt; Ein- und Ausschließen geht über den Termnamen ohne Stufe.",
-      "coeff": "Der geschätzte Koeffizient b. Die Spalte Koeffizient zeigt daneben zusätzlich das Konfidenzintervall von der unteren bis zur oberen Konfidenzgrenze. Steht über der Tabelle „Zentriert bei“, gelten Achsenabschnitt und Terme niedrigerer Ordnung für die Mitte der anderen Faktoren und weichen von der Gleichung ab.",
+      "coeff": "Der geschätzte Koeffizient b. Die Spalte Koeffizient zeigt daneben zusätzlich das Konfidenzintervall von der unteren bis zur oberen Konfidenzgrenze. Steht über der Tabelle „Zentriert bei“, gelten Achsenabschnitt und Terme niedrigerer Ordnung für die Bezugspunkte der anderen Faktoren und weichen von der Gleichung ab.",
       "se": "Standardfehler des Koeffizienten, Spalte Std.-Fehler: √(MSE · ((XᵀX)⁻¹)ⱼⱼ). Steht über der Tabelle „Zentriert bei“, ist X dabei zentriert.",
-      "t": "t-Wert b / Std.-Fehler, geprüft gegen 0 mit den Freiheitsgraden der Residuen. Steht über der Koeffiziententabelle „Zentriert bei“, gilt der Test für die Mitte der anderen Faktoren.",
-      "pval": "Zweiseitiger p-Wert des t-Tests auf b = 0; unter α gilt der Term als signifikant und die Zeile wird hervorgehoben. Steht über der Koeffiziententabelle „Zentriert bei“, gilt der Test für die Mitte der anderen Faktoren.",
+      "t": "t-Wert b / Std.-Fehler, geprüft gegen 0 mit den Freiheitsgraden der Residuen. Steht über der Koeffiziententabelle „Zentriert bei“, gilt der Test für die Bezugspunkte der anderen Faktoren.",
+      "pval": "Zweiseitiger p-Wert des t-Tests auf b = 0; unter α gilt der Term als signifikant und die Zeile wird hervorgehoben. Steht über der Koeffiziententabelle „Zentriert bei“, gilt der Test für die Bezugspunkte der anderen Faktoren.",
       "ciLow": "Untere Konfidenzgrenze b − t · Std.-Fehler, mit t als (1 + Konfidenzniveau)/2-Quantil der t-Verteilung mit den Freiheitsgraden der Residuen.",
       "ciHigh": "Obere Konfidenzgrenze b + t · Std.-Fehler, mit demselben t wie die untere Grenze.",
       "vif": "Varianzinflationsfaktor 1/(1 − R²ⱼ), mit R²ⱼ aus der Regression des Prädiktors auf die übrigen stetigen Prädiktoren, die noch einen Term im Modell haben. Nur Haupteffekte stetiger Prädiktoren haben einen Wert, und nur bei mindestens zwei stetigen Prädiktoren; sonst leer. Hat von diesen nur ein Prädiktor noch einen Term im Modell, ist der Wert genau 1. Über 5 wird die Zelle gelb, über 10 rot; weicht der Wert über alle gewählten Prädiktoren ab, steht er in Klammern daneben."
     },
     "Anova": {
       "regression": "Die Zeile Regression: die vom Modell erklärte Streuung SSR mit dem F-Test des Gesamtmodells; Freiheitsgrade gleich der Zahl der Koeffizienten, den konstanten Term nicht mitgezählt (bei Polynom und Logarithmisch der Achsenabschnitt, bei Exponentiell und Potenz der Vorfaktor a).",
-      "terms": "Je Term eine eingerückte Zeile. Rechnet das Polynom mit Termblöcken, ist es die Typ-III-Zerlegung je Termblock: die Quadratsumme, die der Block zusätzlich zu allen anderen erklärt, mit dem F-Test des Blocks. Sonst eine Zeile je Koeffizient mit SS = t² · MSE und einem Freiheitsgrad; bei Exponentiell, Logarithmisch und Potenz die eine Zeile der Steigung. Steht über der Koeffiziententabelle „Zentriert bei“, gilt der Test für die Mitte der anderen Faktoren.",
+      "terms": "Je Term eine eingerückte Zeile. Rechnet das Polynom mit Termblöcken, ist es die Typ-III-Zerlegung je Termblock: die Quadratsumme, die der Block zusätzlich zu allen anderen erklärt, mit dem F-Test des Blocks. Sonst eine Zeile je Koeffizient mit SS = t² · MSE und einem Freiheitsgrad; bei Exponentiell, Logarithmisch und Potenz die eine Zeile der Steigung. Steht über der Koeffiziententabelle „Zentriert bei“, gilt der Test für die Bezugspunkte der anderen Faktoren.",
       "error": "Die Zeile Residuen: die unerklärte Streuung SSE mit n − p Freiheitsgraden und MSE = SSE/(n − p). Bei Split-Plot heißt die Zeile Subplot-Fehler und enthält nur die Streuung innerhalb der Whole Plots.",
       "total": "Die Zeile Gesamt: die gesamte Streuung SST = Σ(yᵢ − ȳ)² mit n − 1 Freiheitsgraden, die Summe aus Regression und Residuen.",
       "wholePlotError": "Die Zeile Whole-Plot-Fehler: die Streuung zwischen den Whole Plots, die das Modell nicht erklärt. Gegen sie werden die schwer änderbaren Faktoren getestet. Nur bei Split-Plot."
@@ -215,7 +218,7 @@
       "df": "Freiheitsgrade der Zeile, Spalte DF.",
       "ms": "Mittlere Quadratsumme der Zeile, Spalte MS = SS/DF. Fehlt in der Zeile Gesamt.",
       "f": "F-Wert der Zeile, Spalte F: MS der Zeile geteilt durch MS der Residuen. Nur in der Zeile Regression und in den Termzeilen. Bei Split-Plot steht im Nenner der Fehler, gegen den der Term getestet ist, und die Zeile Regression hat keinen F-Wert.",
-      "p": "p-Wert des F-Tests der Zeile, aus der F-Verteilung mit DF der Zeile und DF der Residuen; unter α wird die Zeile als signifikant hervorgehoben. Nur in der Zeile Regression und in den Termzeilen; leer, wo sich kein p-Wert berechnen lässt. Steht über der Koeffiziententabelle „Zentriert bei“, gilt der Test für die Mitte der anderen Faktoren.",
+      "p": "p-Wert des F-Tests der Zeile, aus der F-Verteilung mit DF der Zeile und DF der Residuen; unter α wird die Zeile als signifikant hervorgehoben. Nur in der Zeile Regression und in den Termzeilen; leer, wo sich kein p-Wert berechnen lässt. Steht über der Koeffiziententabelle „Zentriert bei“, gilt der Test für die Bezugspunkte der anderen Faktoren.",
       "testedAgainst": "Der Fehler, gegen den der Term getestet ist: Whole-Plot-Fehler, Subplot-Fehler oder beide, wenn der Term teils zwischen und teils in den Whole Plots liegt. Nur in den Termzeilen und nur bei Split-Plot."
     },
     "DesignNotice": {
@@ -243,7 +246,7 @@
     },
     "Effect": {
       "term": "Der Name des Terms.",
-      "value": "Der t-Wert oder, nach Lenth, der Effekt in Einheiten von Y (hohe minus niedrige Stufe), mit Vorzeichen. Er gilt für die Mitte der anderen Faktoren.",
+      "value": "Der t-Wert oder, nach Lenth, der Effekt in Einheiten von Y (hohe minus niedrige Stufe), mit Vorzeichen. Er gilt für die Mitte der anderen Faktoren, bei Tests am Mittelwert für deren Mittelwert.",
       "significant": "Der Betrag liegt über der Grenze; leer ohne Grenze."
     },
     "FitError": {
@@ -298,12 +301,13 @@
       "missing": "Die Terme, die für die Varianzanalyse wieder ins Modell müssen, weil eine Wechselwirkung oder Potenz auf ihnen aufbaut; sonst eine leere Liste."
     },
     "Centering": {
+      "reference": "Die Art der Bezugspunkte: middle ist die Mitte des Bereichs, mean der Mittelwert.",
       "points": "Die Bezugspunkte, einer je stetigem Prädiktor des Modells. Leer, wenn die Tests in Originaleinheiten bleiben.",
       "missing": "Die Terme niedrigerer Ordnung, die dem Modell zum Zentrieren fehlen; sonst eine leere Liste."
     },
     "CenterPoint": {
       "predictor": "Der Name des Prädiktors.",
-      "at": "Die Mitte zwischen kleinstem und größtem verwerteten Wert des Prädiktors."
+      "at": "Der Bezugspunkt des Prädiktors aus den verwerteten Zeilen: die Mitte zwischen kleinstem und größtem Wert oder der Mittelwert."
     }
   }
 }

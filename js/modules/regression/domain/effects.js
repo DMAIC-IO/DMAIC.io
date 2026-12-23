@@ -116,7 +116,7 @@ export function effectsOf(r, alpha) {
   const missing = missingLowerTerms(spec.terms, r.generatedTerms, spec.predictors);
   if (missing.length > 0) return none('hierarchy', missing);
 
-  const { X, blockMap } = compileModelSpec(spec, { columns: centeredColumns(spec.predictors, data.columns) });
+  const { X, blockMap } = compileModelSpec(spec, { columns: centeredColumns(spec.predictors, data.columns, r.centering?.reference) });
   const ols = olsRegression(X, data.y);
   if (!ols) return none('singular');
   const columnOf = new Map(blockMap.filter((/** @type {any} */ b) => b.id !== 'Intercept')

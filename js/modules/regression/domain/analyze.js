@@ -35,12 +35,24 @@ export const DEGREES = Object.freeze(/** @type {const} */ ([1, 2, 3]));
  * @property {ColumnRef|null} yRef
  * @property {ColumnRef|null} [wholePlotRef]  whole plot of each run, polynomial only
  * @property {object|null} [activeImportSource]  taken over from a planner: tests in centered units, polynomial only
+ * @property {'none'|'mean'|'middle'} [centerPredictors]  reference point of the tests of a free polynomial
  * @property {string} regType
  * @property {number} polyDegree
  * @property {number} confLevel
  * @property {readonly string[]} excludedTerms
  * @property {string|null} [activeXKey]
  */
+
+/**
+ * Whether the user can choose the reference point of the tests. Models of a
+ * planner and split-plot models always use the middle of the range.
+ * @param {Pick<Inputs, 'regType'|'activeImportSource'|'wholePlotRef'>} m
+ * @returns {boolean}
+ */
+export const canCenter = (m) => m.regType === 'polynomial' && !m.activeImportSource && !m.wholePlotRef;
+
+/** @param {Inputs} m @returns {'mean'|'middle'|null} the reference point chosen by the user, where it counts */
+const centerChoiceOf = (m) => (canCenter(m) && m.centerPredictors && m.centerPredictors !== 'none' ? m.centerPredictors : null);
 
 /**
  * Ein Grund ohne (volles) Ergebnis.
@@ -269,9 +281,12 @@ function polynomial(m, xCols, yCol, wpCol) {
   const ols = fit.ols;
   // Only the tests are centered; the equation, the prediction and the saved
   // model come from the fit in original units.
-  const centering = m.activeImportSource || wpCol ? centeringOf(spec, allTerms, data.columns) : null;
+  const chosen = centerChoiceOf(m);
+  let centering = null;
+  if (m.activeImportSource || wpCol) centering = centeringOf(spec, allTerms, data.columns);
+  else if (chosen) centering = centeringOf(spec, allTerms, data.columns, { reference: chosen, interceptOnly: true });
   const tested = centering && centering.points.length > 0
-    ? fitFromSpec(spec, { columns: centeredColumns(predictors, data.columns), y: data.y }, { confLevel: m.confLevel })
+    ? fitFromSpec(spec, { columns: centeredColumns(predictors, data.columns, centering.reference), y: data.y }, { confLevel: m.confLevel })
     : fit;
   const coefDetails = coefDetailsOf(tested, m.confLevel);
   const hasCategorical = predictors.some((p) => p.kind === 'categorical');
@@ -367,7 +382,7 @@ export function analyze(m, src) {
   const wpRef = m.regType === 'polynomial' ? m.wholePlotRef : null;
   const wpCol = wpRef ? readCol(src, wpRef) : null;
   if (wpRef && !wpCol) return fail('errColumnMissing');
-  const key = JSON.stringify([m.regType, m.polyDegree, m.confLevel, m.excludedTerms, m.colRefs, cols, wpCol, Boolean(m.activeImportSource)]);
+  const key = JSON.stringify([m.regType, m.polyDegree, m.confLevel, m.excludedTerms, m.colRefs, cols, wpCol, Boolean(m.activeImportSource), m.centerPredictors]);
   const memo = memos.get(m);
   if (memo && memo.key === key) return memo.value;
   runs++;
@@ -487,7 +502,7 @@ export function apiResult(r, regType) {
     }),
     excludedTerms: [...(r.excludeTerms ?? [])],
     ...(r.saturated ? { saturated: true } : {}),
-    ...(r.centering ? { centering: { points: r.centering.points.map((/** @type {any} */ p) => ({ ...p })), missing: [...r.centering.missing] } } : {}),
+    ...(r.centering ? { centering: { reference: r.centering.reference, points: r.centering.points.map((/** @type {any} */ p) => ({ ...p })), missing: [...r.centering.missing] } } : {}),
     ...(r.splitPlot ? { splitPlot: { reason: r.splitPlot.reason, missing: [...r.splitPlot.missing] } } : {}),
     anova: a ? /** @type {any} */ ({ regression: finRow(a.regression), terms: a.terms.map(finRow), ...(a.wholePlotError ? { wholePlotError: finRow(a.wholePlotError) } : {}), error: finRow(a.error), total: finRow(a.total) }) : null,
   };

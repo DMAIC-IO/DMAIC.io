@@ -16,7 +16,7 @@ import scatterChart from '../../../widgets/scatter-chart/schema.js';
 import histogramChart from '../../../widgets/histogram-chart/schema.js';
 import pieChart from '../../../widgets/pie-chart/schema.js';
 import barChart from '../../../widgets/bar-chart/schema.js';
-import { analyze, activeResultOf, activeXOf, apiResult, predictorsOf, degreeAvailability } from './analyze.js';
+import { analyze, activeResultOf, activeXOf, apiResult, predictorsOf, degreeAvailability, canCenter } from './analyze.js';
 import { experimentOptions, importArgsOf } from './design-preset.js';
 import { requireForm } from '../../../core/validate.js';
 import { parseTermId } from '../../../engines/doe-terms.js';
@@ -49,12 +49,13 @@ const clampFraction = (v) => Math.min(0.9999, Math.max(0.0001, v));
  * @property {string[]} excludedTerms  ausgeschlossene Terme
  * @property {boolean} [saturated]  so viele Koeffizienten wie Zeilen: keine Fehlerschätzung, keine Tests; fehlt sonst
  * @property {SplitPlotState} [splitPlot]  Split-Plot-Auswertung, nur mit Whole-Plot-Spalte
- * @property {Centering} [centering]  zentrierte Einheiten von Koeffizienten und Termtests; nur bei Übernahme aus dem Versuchsplaner und Split-Plot mit Wechselwirkung oder Potenz
+ * @property {Centering} [centering]  zentrierte Einheiten von Koeffizienten und Termtests; bei Übernahme aus dem Versuchsplaner und Split-Plot mit Wechselwirkung oder Potenz, sonst nur mit `centerPredictors`
  * @property {Anova|null} anova  Varianzanalyse des Modells
  */
 
 /**
  * @typedef {object} Centering
+ * @property {'middle'|'mean'} reference  Art der Bezugspunkte: Bereichsmitte oder Mittelwert
  * @property {CenterPoint[]} points  Bezugspunkte; leer, wenn die Tests in Originaleinheiten bleiben
  * @property {string[]} missing  Terme, die dem Modell zum Zentrieren fehlen
  */
@@ -62,7 +63,7 @@ const clampFraction = (v) => Math.min(0.9999, Math.max(0.0001, v));
 /**
  * @typedef {object} CenterPoint
  * @property {string} predictor  Prädiktor
- * @property {number} at  Mitte seines Bereichs
+ * @property {number} at  sein Bezugspunkt: Bereichsmitte oder Mittelwert der verwerteten Zeilen
  */
 
 /**
@@ -218,6 +219,7 @@ export class State extends defineModel({
     wholePlotRef: columnRef({ types: ['numeric', 'text'], minCount: 1 }),
     regType: oneOf(['polynomial', 'exponential', 'logarithmic', 'power'], { default: 'polynomial' }),
     polyDegree: oneOf([1, 2, 3], { default: 1 }),
+    centerPredictors: oneOf(['none', 'mean', 'middle'], { default: 'none' }),
     confLevel: number({ exclusiveMin: 0, exclusiveMax: 1, default: (c) => clampFraction(roundTo(c.confidenceLevel / 100, 4)) }),
     alpha: number({ exclusiveMin: 0, exclusiveMax: 1, default: (c) => clampFraction(roundTo(1 - c.confidenceLevel / 100, 4)) }),
     excludedTerms: list(text(), { default: [] }),
@@ -468,7 +470,8 @@ export class State extends defineModel({
      * @returns {string[]}
      */
     activeParams() {
-      return this.regType === 'polynomial' ? ['regType', 'polyDegree', 'confLevel', 'alpha'] : ['regType', 'confLevel', 'alpha'];
+      if (this.regType !== 'polynomial') return ['regType', 'confLevel', 'alpha'];
+      return ['regType', 'polyDegree', ...(canCenter(this) ? ['centerPredictors'] : []), 'confLevel', 'alpha'];
     },
     /**
      * Die Versuche der Planer, die die Übernahme anbietet.

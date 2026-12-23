@@ -13,6 +13,9 @@
     "polyDegree": {
       "help": "The polynomial degree, 1, 2 or 3, default 1: degree 1 takes only the main effects, degree 2 adds squares and interactions, degree 3 adds cubic terms and higher interactions. A degree can only be chosen when there are more paired rows than terms; otherwise it is locked and the hint below the selection gives the number needed. Only used with the polynomial regression type."
     },
+    "centerPredictors": {
+      "help": "Moves continuous predictors to a reference point for the tests: “mean” is the mean of the used rows, “middle” the middle between the smallest and the largest value, “none” (default) keeps original units. Without centering, the test of a main effect with an interaction or a square holds at 0 of the other predictors, often far outside the data; an important main effect can then look insignificant. Equation, prediction and R² do not change. If a lower-order term is missing, original units stay and a notice names it. Categorical predictors are not moved. Only used with the polynomial regression type; models from the DoE planner and split-plot models always use the middle of the range."
+    },
     "confLevel": {
       "help": "The confidence level as a fraction between 0 and 1, so 0.95 instead of 95; the input field shows it in percent. It sets the confidence limits of the coefficients, the confidence and prediction bands in the chart and the prediction interval. The default is the project confidence level; it is independent of the significance level, the two are set separately."
     },
@@ -190,21 +193,21 @@
       "anova": "The analysis of variance of the model with the rows Regression, one per term, Residuals and Total; the same numbers as in the ANOVA table. For exponential, logarithmic and power there is one term row for the slope (b or ln(x)) on the ln scale, as in Minitab.",
       "saturated": "The model is saturated: it has as many coefficients as rows used. Without error degrees of freedom the standard errors, F, p, confidence limits, adjusted and predicted R² and Durbin-Watson are empty. Missing for all other models.",
       "splitPlot": "State of the split-plot analysis; only with a chosen Whole Plot column.",
-      "centering": "Centered units of the coefficients and term tests: continuous factors count from the middle of their range, the equation stays in original units. Only for models from the DoE planner and split-plot models with an interaction or a power."
+      "centering": "Centered units of the coefficients and term tests: continuous factors count from their reference point, the equation stays in original units. For models from the DoE planner and split-plot models with an interaction or a power, otherwise only with the setting “Center Predictors”."
     },
     "Coefficient": {
       "term": "The coefficient name: Intercept, a column name or a square or interaction term. A categorical predictor gets one row per level, whose name carries the level; including and excluding uses the term name without level.",
-      "coeff": "The estimated coefficient b. The Coefficient column also shows the confidence interval next to it, from the lower to the upper confidence limit. If the line “Centered at” stands above the table, the intercept and lower-order terms hold for the middle of the other factors and differ from the equation.",
+      "coeff": "The estimated coefficient b. The Coefficient column also shows the confidence interval next to it, from the lower to the upper confidence limit. If the line “Centered at” stands above the table, the intercept and lower-order terms hold for the reference points of the other factors and differ from the equation.",
       "se": "Standard error of the coefficient, column Std. Error: √(MSE · ((XᵀX)⁻¹)ⱼⱼ). If the line “Centered at” stands above the table, X is centered here.",
-      "t": "t-value b / Std. Error, tested against 0 with the degrees of freedom of the residuals. If the line “Centered at” stands above the coefficient table, the test holds for the middle of the other factors.",
-      "pval": "Two-sided p-value of the t test of b = 0; below α the term counts as significant and the row is highlighted. If the line “Centered at” stands above the coefficient table, the test holds for the middle of the other factors.",
+      "t": "t-value b / Std. Error, tested against 0 with the degrees of freedom of the residuals. If the line “Centered at” stands above the coefficient table, the test holds for the reference points of the other factors.",
+      "pval": "Two-sided p-value of the t test of b = 0; below α the term counts as significant and the row is highlighted. If the line “Centered at” stands above the coefficient table, the test holds for the reference points of the other factors.",
       "ciLow": "Lower confidence limit b − t · Std. Error, with t the (1 + confidence level)/2 quantile of the t distribution with the degrees of freedom of the residuals.",
       "ciHigh": "Upper confidence limit b + t · Std. Error, with the same t as the lower limit.",
       "vif": "Variance inflation factor 1/(1 − R²ⱼ), with R²ⱼ from regressing the predictor on the other continuous predictors that still have a term in the model. Only main effects of continuous predictors have a value, and only with at least two continuous predictors; otherwise empty. If only one of them still has a term in the model, the value is exactly 1. Above 5 the cell turns yellow, above 10 red; if the value over all chosen predictors differs, it is shown next to it in parentheses."
     },
     "Anova": {
       "regression": "The Regression row: the variation SSR explained by the model, with the F test of the overall model; degrees of freedom equal to the number of coefficients, not counting the constant term (the intercept for polynomial and logarithmic, the prefactor a for exponential and power).",
-      "terms": "One indented row per term. When the polynomial is fitted with term blocks, this is the Type III decomposition per term block: the sum of squares the block explains in addition to all others, with the F test of the block. Otherwise one row per coefficient with SS = t² · MSE and one degree of freedom; for exponential, logarithmic and power the single row of the slope. If the line “Centered at” stands above the coefficient table, the test holds for the middle of the other factors.",
+      "terms": "One indented row per term. When the polynomial is fitted with term blocks, this is the Type III decomposition per term block: the sum of squares the block explains in addition to all others, with the F test of the block. Otherwise one row per coefficient with SS = t² · MSE and one degree of freedom; for exponential, logarithmic and power the single row of the slope. If the line “Centered at” stands above the coefficient table, the test holds for the reference points of the other factors.",
       "error": "The Residuals row: the unexplained variation SSE with n − p degrees of freedom and MSE = SSE/(n − p). For split-plot the row is called Subplot error and holds only the variation within whole plots.",
       "total": "The Total row: the total variation SST = Σ(yᵢ − ȳ)² with n − 1 degrees of freedom, the sum of Regression and Residuals.",
       "wholePlotError": "The Whole plot error row: the variation between whole plots the model does not explain. The hard-to-change factors are tested against it. Only for split-plot."
@@ -215,7 +218,7 @@
       "df": "Degrees of freedom of the row, column DF.",
       "ms": "Mean square of the row, column MS = SS/DF. Missing in the Total row.",
       "f": "F value of the row, column F: MS of the row divided by MS of the residuals. Only in the Regression row and the term rows. For split-plot the denominator is the error the term is tested against, and the Regression row has no F value.",
-      "p": "p-value of the F test of the row, from the F distribution with the DF of the row and the DF of the residuals; below α the row is highlighted as significant. Only in the Regression row and the term rows; empty where no p-value can be computed. If the line “Centered at” stands above the coefficient table, the test holds for the middle of the other factors.",
+      "p": "p-value of the F test of the row, from the F distribution with the DF of the row and the DF of the residuals; below α the row is highlighted as significant. Only in the Regression row and the term rows; empty where no p-value can be computed. If the line “Centered at” stands above the coefficient table, the test holds for the reference points of the other factors.",
       "testedAgainst": "The error the term is tested against: whole plot error, subplot error, or both when the term lies partly between and partly within whole plots. Only in the term rows and only for split-plot."
     },
     "DesignNotice": {
@@ -243,7 +246,7 @@
     },
     "Effect": {
       "term": "The name of the term.",
-      "value": "The t value or, with Lenth's method, the effect in units of Y (high minus low level), with its sign. It holds for the middle of the other factors.",
+      "value": "The t value or, with Lenth's method, the effect in units of Y (high minus low level), with its sign. It holds for the middle of the other factors, with tests at the mean for their mean.",
       "significant": "The size lies above the limit; empty without a limit."
     },
     "FitError": {
@@ -298,12 +301,13 @@
       "missing": "The terms that have to be in the model again for the analysis of variance because an interaction or power builds on them; otherwise an empty list."
     },
     "Centering": {
+      "reference": "What the reference points are: middle is the middle of the range, mean the mean.",
       "points": "The reference points, one per continuous predictor of the model. Empty when the tests stay in original units.",
       "missing": "The lower-order terms the model lacks for centering; otherwise an empty list."
     },
     "CenterPoint": {
       "predictor": "The name of the predictor.",
-      "at": "The middle between the smallest and the largest used value of the predictor."
+      "at": "The reference point of the predictor from the used rows: the middle between the smallest and the largest value, or the mean."
     }
   }
 }

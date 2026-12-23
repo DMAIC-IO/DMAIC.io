@@ -23,7 +23,7 @@ import { uid } from '../../../core/uid.js';
 import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
-import { analyze, activeResultOf, activeXOf, degreeAvailability, predictAt, DEGREES, readInputs } from '../domain/analyze.js';
+import { analyze, activeResultOf, activeXOf, degreeAvailability, predictAt, DEGREES, readInputs, canCenter } from '../domain/analyze.js';
 import { refKey } from '../domain/columns.js';
 import { anovaTable, coefficientTable, centeringPoints } from '../domain/tables.js';
 import { plannerExperiments, buildRecord } from '../domain/record.js';
@@ -297,6 +297,8 @@ export default createModule({
       },
       /** Die Form ist ein Polynom. */
       get isPolynomial() { return this.model.regType === 'polynomial'; },
+      /** The user can choose the reference point of the tests. */
+      get canCenter() { return canCenter(this.model); },
       /** Die Prädiktoren der Prognose (Ableitung, ohne Fehlerobjekt). */
       get predictorList() { return Array.isArray(this.predictors) ? this.predictors : []; },
 

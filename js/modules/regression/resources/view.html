@@ -66,6 +66,15 @@
       <div class="reg__degree-hint" data-ref="degree-hint" x-show="degreeHint" x-text="degreeHint"></div>
     </div>
 
+    <div class="field-group" data-ref="center-field" x-show="canCenter">
+      <label><span data-help-key="modules.regression.fields.centerPredictors.help" x-text="t('centerPredictors')"></span></label>
+      <select class="field" data-ref="center-predictors" data-help-key="" x-field="model.centerPredictors">
+        <option value="none" x-text="t('centerNone')"></option>
+        <option value="mean" x-text="t('centerMean')"></option>
+        <option value="middle" x-text="t('centerMiddle')"></option>
+      </select>
+    </div>
+
     <div class="field-grid field-grid--2">
       <div class="field-group">
         <label><span data-help-key="modules.regression.fields.confLevel.help" x-text="t('confLevel')"></span> (%)</label>

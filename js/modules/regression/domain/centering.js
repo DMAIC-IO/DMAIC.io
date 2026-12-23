@@ -4,20 +4,24 @@
  * In original units the main effect of a factor with an interaction is its
  * slope where the other factor is 0, usually far outside the design. Models of
  * the DoE planner and split-plot models are therefore tested with continuous
- * factors shifted by the middle of their range. This keeps the model only if
- * it holds every lower-order term of its interactions and powers.
+ * factors shifted by the middle of their range; for a free model the user can
+ * choose that or the mean (`centerPredictors`). This keeps the model only if it
+ * holds every lower-order term of its interactions and powers.
  */
 
 /** @typedef {import('../../../engines/regression-engine.js').Term} Term */
 
+/** @typedef {'middle'|'mean'} Reference  the middle of the range or the mean of the used rows */
+
 /**
- * The middle of the range of a predictor.
+ * The reference point of a predictor.
  * @typedef {{ predictor: string, at: number }} CenterPoint
  */
 
 /**
  * How a model is centered.
  * @typedef {object} Centering
+ * @property {Reference} reference  what the points are
  * @property {CenterPoint[]} points  empty when the model stays in original units
  * @property {string[]} missing  terms the model lacks for centering
  */
@@ -65,17 +69,22 @@ export function missingLowerTerms(active, all, predictors) {
 
 /** @param {number[]} values @returns {number} */
 const middleOf = (values) => (Math.min(...values) + Math.max(...values)) / 2;
+/** @param {number[]} values @returns {number} */
+const meanOf = (values) => values.reduce((s, v) => s + v, 0) / values.length;
+/** @type {Record<Reference, (values: number[]) => number>} */
+const POINT = { middle: middleOf, mean: meanOf };
 
 /**
- * Continuous columns moved to the middle of their range.
+ * Continuous columns moved to their reference point.
  * @param {Array<{ id: string, kind: string }>} predictors @param {Record<string, any[]>} columns
+ * @param {Reference} [reference]
  * @returns {Record<string, any[]>}
  */
-export function centeredColumns(predictors, columns) {
+export function centeredColumns(predictors, columns, reference = 'middle') {
   return Object.fromEntries(predictors.map(({ id, kind }) => {
     if (kind !== 'continuous') return [id, columns[id]];
-    const mid = middleOf(columns[id]);
-    return [id, columns[id].map((v) => v - mid)];
+    const at = POINT[reference](columns[id]);
+    return [id, columns[id].map((v) => v - at)];
   }));
 }
 
@@ -91,20 +100,21 @@ export function dependsOnCenter(spec) {
 }
 
 /**
- * How a model is centered. Without an interaction or a power centering would
- * only change the intercept.
+ * How a model is centered. Without an interaction or a power centering only
+ * changes the intercept, which counts only if the user asked for centering.
  * @param {{ predictors: Array<{ id: string, kind: string }>, terms: Term[] }} spec the fitted model
  * @param {Term[]} allTerms terms of the degree
  * @param {Record<string, any[]>} columns used rows
+ * @param {{ reference?: Reference, interceptOnly?: boolean }} [o] `interceptOnly`: center main-effects models too
  * @returns {Centering|null} `null` when there is nothing to center
  */
-export function centeringOf(spec, allTerms, columns) {
-  if (!dependsOnCenter(spec)) return null;
+export function centeringOf(spec, allTerms, columns, { reference = 'middle', interceptOnly = false } = {}) {
+  if (!interceptOnly && !dependsOnCenter(spec)) return null;
   const missing = missingLowerTerms(spec.terms, allTerms, spec.predictors);
-  if (missing.length > 0) return { points: [], missing };
+  if (missing.length > 0) return { reference, points: [], missing };
   const used = new Set(spec.terms.flatMap((t) => t.factors.map((f) => f.id)));
   const points = spec.predictors
     .filter((p) => p.kind === 'continuous' && used.has(p.id))
-    .map((p) => ({ predictor: p.id, at: middleOf(columns[p.id]) }));
-  return { points, missing };
+    .map((p) => ({ predictor: p.id, at: POINT[reference](columns[p.id]) }));
+  return points.length > 0 ? { reference, points, missing } : null;
 }

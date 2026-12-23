@@ -88,6 +88,11 @@
         },
         {
           "type": "definition",
+          "term": "Main effect with an interaction or a square",
+          "content": "If the model has an interaction or a square, the p value of a main effect holds where the other X are 0 — often far outside the data. An important X can then look insignificant. “Center Predictors” moves the test to the mean or to the middle of the range; equation and prediction stay the same."
+        },
+        {
+          "type": "definition",
           "term": "Overfitting",
           "content": "{{term:overfitting|Overfitting}} — a model with too many X for too few observations fits random noise. R² looks great, new data disappoints. Rule of thumb: at least 10 observations per coefficient."
         },

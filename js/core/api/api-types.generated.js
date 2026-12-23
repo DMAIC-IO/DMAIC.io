@@ -1519,7 +1519,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'regression', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/regression/domain/model.types.js').StateFields, 'colRefs'|'yRef'|'wholePlotRef'|'regType'|'polyDegree'|'confLevel'|'alpha'|'excludedTerms'|'scatterEdits'|'residualsEdits'|'orderEdits'|'qqEdits'|'histogramEdits'|'pieEdits'|'barEdits'|'effectsParetoEdits'|'effectsNormalEdits'|'mainEffectsEdits'|'interactionEdits'>>> }} ModuleSet_regression
+ * @typedef {{ op: 'instance.set', id?: string, module: 'regression', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/regression/domain/model.types.js').StateFields, 'colRefs'|'yRef'|'wholePlotRef'|'regType'|'polyDegree'|'centerPredictors'|'confLevel'|'alpha'|'excludedTerms'|'scatterEdits'|'residualsEdits'|'orderEdits'|'qqEdits'|'histogramEdits'|'pieEdits'|'barEdits'|'effectsParetoEdits'|'effectsNormalEdits'|'mainEffectsEdits'|'interactionEdits'>>> }} ModuleSet_regression
  */
 
 /**

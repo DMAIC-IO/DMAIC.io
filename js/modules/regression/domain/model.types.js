@@ -8,6 +8,7 @@
  * @property {{ instanceId: string, sheetId?: string, columnId: string }|null} wholePlotRef
  * @property {'polynomial'|'exponential'|'logarithmic'|'power'} regType
  * @property {1|2|3} polyDegree
+ * @property {'none'|'mean'|'middle'} centerPredictors
  * @property {number} confLevel
  * @property {number} alpha
  * @property {string[]} excludedTerms

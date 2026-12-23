@@ -223,6 +223,27 @@ suite('regression: Viewmodel im Browser', () => {
     assertDeepEqual(plain(vm.model.yRef), ref('y'));
   });
 
+  test('centering: selection only for a free polynomial, reference points above the table', async () => {
+    const h = await mount(POLY, { sheets: { [WS]: sheet() } });
+    const vm = h.vm();
+    await until(() => h.q('[data-ref="kpis"]') !== null);
+    const field = h.q('[data-ref="center-field"]');
+    const select = h.q('[data-ref="center-predictors"]');
+    const line = h.q('[data-ref="centering-points"]');
+    const shown = (/** @type {any} */ el) => el.style.display !== 'none';
+    assertEqual(select.value, 'none');
+    assertTrue(shown(field) && !shown(line), 'off');
+    select.value = 'mean';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    await settle();
+    assertEqual(vm.model.centerPredictors, 'mean');
+    assertTrue(shown(line) && text(line).includes('='), 'reference points');
+    assertEqual(text(h.q('[data-ref="centering-notice"] p')), tr('centeredInfoMean'));
+    vm.model.regType = 'exponential';
+    await settle();
+    assertTrue(!shown(field), 'other type');
+  });
+
   test('Typ, Grad und Prozentfelder: gesperrter Grad, Ablehnung mit Rücksprung', async () => {
     // Nine rows: degree 3 needs ten; with ten rows it would be a saturated model.
     const ws = sheet();
