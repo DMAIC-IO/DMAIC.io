@@ -449,14 +449,14 @@ suite('todo: Viewmodel im Browser', () => {
       ['Audit', 'Max', null, null, null, '2026-06-05', tr('status_open')],
       ['Bericht', 'Erika', null, null, null, '2026-06-20', tr('status_in-progress')],
     ]);
-    const filtered = await mount('td-1', { ...plain(SMALL), filterOwner: 'Erika', items: [...plain(SMALL).items, { id: 'd', text: 'Dok', owner: 'Erika', due: '', status: 'done', cal: false }] }, { calendar: true });
+    const filtered = await mount('td-1', { ...plain(SMALL), _schema: { name: ID, version: '1.1' }, filterOwner: 'Erika', items: [...plain(SMALL).items.map((i) => ({ ...i, priority: '', kind: '', created: '' })), { id: 'd', text: 'Dok', owner: 'Erika', due: '', status: 'done', cal: false, priority: 'B', kind: 'decision', created: '2026-05-04' }] }, { calendar: true });
     await until(() => filtered.rows().length === 2);
     const f = plain(filtered.vm().todoTableExport());
     assertEqual(f.columns.at(-1).label, tr('showInCalendar'));
     assertDeepEqual(f.rows.map((r) => r[0]), filtered.ids().map((id) => ({ b: 'Bericht', d: 'Dok' })[id]));
     const dok = f.rows.find((r) => r[0] === 'Dok');
-    assertDeepEqual(dok, ['Dok', 'Erika', null, tr('status_done'), false]);
-    assertEqual(f.rows.find((r) => r[0] === 'Bericht')[4], true);
+    assertDeepEqual(dok, ['Dok', 'Erika', 'B', tr('kind_decision'), '2026-05-04', null, tr('status_done'), false]);
+    assertEqual(f.rows.find((r) => r[0] === 'Bericht')[7], true);
     const empty = await mount('td-1', { ...SCHEMA, items: [], ...VIEW });
     assertEqual(empty.vm().todoTableExport(), null);
     unmountAll();
