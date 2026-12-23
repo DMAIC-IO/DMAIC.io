@@ -148,6 +148,20 @@
         "command": "Das Kommando als ein Objekt mit alternativeId, criterionId und value."
       }
     },
+    "importConcepts": {
+      "help": "Übernimmt Konzepte aus einem Morphologischen Kasten als Lösungen, mit ihrer Auswahl als Notiz. Es ist eine Kopie; bereits übernommene Konzepte sind gesperrt.",
+      "params": {
+        "concepts": "Die Konzepte mit name, note und origin { instanceId, conceptId }. Ein bekannter oder doppelter Ursprung ist ein Fehler, ebenso mehr als 12 Lösungen insgesamt; dann wird nichts übernommen.",
+        "command": "Das Kommando als ein Objekt mit concepts."
+      }
+    },
+    "importCriteria": {
+      "help": "Übernimmt Kriterien aus einem abgeschlossenen Paarweisen Vergleich und schlägt aus den Punkten Gewichte vor. Ein Kriterium, das hier schon so heißt, bekommt nur das neue Gewicht.",
+      "params": {
+        "criteria": "Je Kriterium criterionId, name und weight von 1 bis 10. Mit der id eines gewichteten Kriteriums ändert sich nur dessen Gewicht, mit null kommt ein neues hinzu. Mehr als 30 Kriterien insgesamt sind ein Fehler; dann wird nichts übernommen.",
+        "command": "Das Kommando als ein Objekt mit criteria."
+      }
+    },
     "decide": {
       "help": "Hält fest, welche Lösung das Team wählt.",
       "params": {

@@ -151,6 +151,70 @@ suite('Solution selection model — ratings', () => {
   });
 });
 
+suite('Solution selection model — imports', () => {
+  const concept = (/** @type {string} */ conceptId, name = conceptId) => ({ name, note: `note ${conceptId}`, origin: { instanceId: 'box', conceptId } });
+
+  test('importConcepts appends solutions with note and origin, the first becomes the reference', () => {
+    const m = new State();
+    assertEqual(m.importConcepts({ concepts: [concept('k1'), concept('k2')] }), 2);
+    const { alternatives, datumId } = stored(m);
+    assertDeepEqual(alternatives.map((/** @type {any} */ { id: _id, ...a }) => a), [concept('k1'), concept('k2')]);
+    assertEqual(datumId, alternatives[0].id);
+    assertTrue(alternatives[0].id !== alternatives[1].id, 'own ids');
+  });
+
+  test('importConcepts keeps the existing reference', () => {
+    const m = load(P);
+    m.importConcepts({ concepts: [concept('k1')] });
+    assertEqual(m.datumId, 'A');
+  });
+
+  test('importConcepts rejects a known or repeated origin and changes nothing', () => {
+    const m = load(W);
+    m.importConcepts({ concepts: [concept('k1')] });
+    const before = stored(m);
+    for (const concepts of [[concept('k2'), concept('k1')], [concept('k3'), concept('k3')]]) {
+      const err = errorOf(() => m.importConcepts({ concepts }));
+      assertDeepEqual([err.param, err.hintKey], ['concepts', 'conceptKnown']);
+    }
+    assertDeepEqual(stored(m), before);
+  });
+
+  test('importConcepts beyond 12 solutions is rejected as a whole', () => {
+    const m = load(W);
+    const err = errorOf(() => m.importConcepts({ concepts: Array.from({ length: 10 }, (_, i) => concept(`k${i}`)) }));
+    assertDeepEqual([err.param, err.hintKey], ['concepts', 'maxAlternatives']);
+    assertDeepEqual(stored(m).alternatives, W.alternatives);
+  });
+
+  test('importCriteria changes only the weight of a known criterion and appends the others', () => {
+    const m = load(W);
+    assertEqual(m.importCriteria({ criteria: [
+      { criterionId: 'cost', name: 'other name', weight: 3 }, { criterionId: null, name: 'Quality', weight: 9 },
+    ] }), 2);
+    const { criteria, scores } = stored(m);
+    assertDeepEqual(criteria[0], { id: 'cost', name: 'Cost', kind: 'weighted', weight: 3 });
+    assertDeepEqual({ ...criteria[3], id: '' }, { id: '', name: 'Quality', kind: 'weighted', weight: 9 });
+    assertDeepEqual(scores, W.scores);
+  });
+
+  test('importCriteria rejects a must criterion, an unknown and a repeated id, and changes nothing', () => {
+    const m = load(P);
+    const row = (/** @type {string|null} */ criterionId) => ({ criterionId, name: 'x', weight: 2 });
+    for (const criteria of [[row('cost'), row('safety')], [row('cost'), row('nope')], [row('cost'), row('cost')]]) {
+      assertEqual(errorOf(() => m.importCriteria({ criteria })).param, 'criteria');
+    }
+    assertDeepEqual(stored(m).criteria, P.criteria);
+  });
+
+  test('importCriteria beyond 30 criteria is rejected as a whole', () => {
+    const m = load(W);
+    const criteria = [{ criterionId: 'cost', name: '', weight: 1 }, ...Array.from({ length: 28 }, (_, i) => ({ criterionId: null, name: `c${i}`, weight: 5 }))];
+    assertDeepEqual([errorOf(() => m.importCriteria({ criteria })).hintKey, stored(m).criteria], ['maxCriteria', W.criteria]);
+    assertEqual(m.importCriteria({ criteria: criteria.slice(0, 28) }), 28);
+  });
+});
+
 suite('Solution selection model — decision', () => {
   test('decide sets the solution, clearDecision keeps the reason', () => {
     const m = load(W);

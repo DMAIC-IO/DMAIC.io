@@ -28321,6 +28321,48 @@ export const API_REGISTRY = {
           }
         }
       },
+      "importConcepts": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "number",
+        "help": "",
+        "keysOf": "importConcepts",
+        "keysHelp": "actions.importConcepts.params",
+        "keys": {
+          "concepts": {
+            "type": "{ name: string, note: string, origin: { instanceId: string, conceptId: string } }[]",
+            "help": ""
+          }
+        }
+      },
+      "importCriteria": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "number",
+        "help": "",
+        "keysOf": "importCriteria",
+        "keysHelp": "actions.importCriteria.params",
+        "keys": {
+          "criteria": {
+            "type": "Array<{ criterionId: string|null, name: string, weight: number }>",
+            "help": ""
+          }
+        }
+      },
       "decide": {
         "target": "model",
         "params": [

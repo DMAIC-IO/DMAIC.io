@@ -74,6 +74,16 @@
  */
 
 /**
+ * @typedef {object} ImportConceptsCommand
+ * @property {{ name: string, note: string, origin: { instanceId: string, conceptId: string } }[]} concepts
+ */
+
+/**
+ * @typedef {object} ImportCriteriaCommand
+ * @property {Array<{ criterionId: string|null, name: string, weight: number }>} criteria
+ */
+
+/**
  * @typedef {object} DecideCommand
  * @property {string} alternativeId
  */
@@ -94,9 +104,11 @@
  *   setMustCheck(cmd: SetMustCheckCommand): void,
  *   setPughRating(cmd: SetPughRatingCommand): void,
  *   setScore(cmd: SetScoreCommand): void,
+ *   importConcepts(cmd: ImportConceptsCommand): number,
+ *   importCriteria(cmd: ImportCriteriaCommand): number,
  *   decide(cmd: DecideCommand): void,
  *   clearDecision(cmd: ClearDecisionCommand): void,
- *   execute(cmd: ({ type: 'addCriterion' } & AddCriterionCommand) | ({ type: 'removeCriterion' } & RemoveCriterionCommand) | ({ type: 'moveCriterion' } & MoveCriterionCommand) | ({ type: 'addAlternative' } & AddAlternativeCommand) | ({ type: 'removeAlternative' } & RemoveAlternativeCommand) | ({ type: 'moveAlternative' } & MoveAlternativeCommand) | ({ type: 'setDatum' } & SetDatumCommand) | ({ type: 'setMustCheck' } & SetMustCheckCommand) | ({ type: 'setPughRating' } & SetPughRatingCommand) | ({ type: 'setScore' } & SetScoreCommand) | ({ type: 'decide' } & DecideCommand) | ({ type: 'clearDecision' } & ClearDecisionCommand)): unknown,
+ *   execute(cmd: ({ type: 'addCriterion' } & AddCriterionCommand) | ({ type: 'removeCriterion' } & RemoveCriterionCommand) | ({ type: 'moveCriterion' } & MoveCriterionCommand) | ({ type: 'addAlternative' } & AddAlternativeCommand) | ({ type: 'removeAlternative' } & RemoveAlternativeCommand) | ({ type: 'moveAlternative' } & MoveAlternativeCommand) | ({ type: 'setDatum' } & SetDatumCommand) | ({ type: 'setMustCheck' } & SetMustCheckCommand) | ({ type: 'setPughRating' } & SetPughRatingCommand) | ({ type: 'setScore' } & SetScoreCommand) | ({ type: 'importConcepts' } & ImportConceptsCommand) | ({ type: 'importCriteria' } & ImportCriteriaCommand) | ({ type: 'decide' } & DecideCommand) | ({ type: 'clearDecision' } & ClearDecisionCommand)): unknown,
  *   toJSON(): object,
  *   hasContent(): boolean,
  *   readonly context: import('../../../core/model.js').ModelContext,

@@ -20,3 +20,11 @@ export function cellKey(alternativeId, criterionId) {
 export function pughKey(datumId, alternativeId, criterionId) {
   return `${datumId}:${alternativeId}:${criterionId}`;
 }
+
+/**
+ * Key of the concept a solution was taken from.
+ * @param {{ instanceId: string, conceptId: string }} origin @returns {string}
+ */
+export function originKey(origin) {
+  return `${origin.instanceId}:${origin.conceptId}`;
+}

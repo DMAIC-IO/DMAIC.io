@@ -199,3 +199,46 @@
 .solution-selection__flips.dmike-table {
   width: auto;
 }
+
+/* ── Import dialogs ───────────────────────────────────────── */
+
+.solution-selection__imports {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.solution-selection__import {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.solution-selection__options {
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
+.solution-selection__option {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-xs) 0;
+}
+
+.solution-selection__option-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.solution-selection__detail,
+.solution-selection__mark {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.solution-selection__import-weight {
+  font-variant-numeric: tabular-nums;
+}

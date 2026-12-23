@@ -148,6 +148,20 @@
         "command": "The command as one object with alternativeId, criterionId and value."
       }
     },
+    "importConcepts": {
+      "help": "Takes over concepts from a morphological box as solutions, with their picks as a note. It is a copy; concepts taken over before are disabled.",
+      "params": {
+        "concepts": "The concepts with name, note and origin { instanceId, conceptId }. A known or repeated origin is an error, and so are more than 12 solutions in total; nothing is taken over then.",
+        "command": "The command as one object with concepts."
+      }
+    },
+    "importCriteria": {
+      "help": "Takes over criteria from a finished pairwise comparison and suggests weights from its scores. A criterion that already has this name here only gets the new weight.",
+      "params": {
+        "criteria": "Per criterion criterionId, name and weight from 1 to 10. With the id of a weighted criterion only its weight changes, with null a new one is added. More than 30 criteria in total are an error; nothing is taken over then.",
+        "command": "The command as one object with criteria."
+      }
+    },
     "decide": {
       "help": "Records which solution the team chooses.",
       "params": {

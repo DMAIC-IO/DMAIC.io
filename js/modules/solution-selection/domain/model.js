@@ -17,7 +17,7 @@ import {
 } from '../../../core/model.js';
 import { requireForm } from '../../../core/validate.js';
 import { uid } from '../../../core/uid.js';
-import { cellKey, pughKey } from './keys.js';
+import { cellKey, originKey, pughKey } from './keys.js';
 import { evaluate } from './results.js';
 import { sensitivity } from './sensitivity.js';
 
@@ -247,6 +247,49 @@ export class State extends defineModel({
       run({ alternativeId, criterionId, value }) {
         this.requireKind(criterionId, 'weighted');
         this.scores = this.withEntry(this.scores, cellKey(alternativeId, criterionId), value);
+      },
+    }),
+    importConcepts: command({
+      params: {
+        concepts: list(object({
+          name: text(),
+          note: text(),
+          origin: object({ instanceId: text({ nonEmpty: true }), conceptId: text({ nonEmpty: true }) }),
+        })),
+      },
+      returns: number({ integer: true }),
+      run({ concepts }) {
+        requireHinted('concepts', concepts, this.alternatives.length + concepts.length <= MAX_ALTERNATIVES,
+          `at most ${MAX_ALTERNATIVES} solutions together with the existing ones`, 'maxAlternatives');
+        const origins = [...this.alternatives, ...concepts].flatMap((a) => (a.origin ? [originKey(a.origin)] : []));
+        requireHinted('concepts', concepts, new Set(origins).size === origins.length, 'concepts not taken over yet, each once', 'conceptKnown');
+        this.alternatives = [...this.alternatives, ...concepts.map((c) => ({ id: uid(), name: c.name, note: c.note, origin: { ...c.origin } }))];
+        this.datumId ??= this.alternatives[0]?.id ?? null;
+        return concepts.length;
+      },
+    }),
+    importCriteria: command({
+      params: {
+        criteria: list(object({
+          criterionId: text({ nullable: true }),
+          name: text(),
+          weight: number({ integer: true, min: 1, max: 10 }),
+        })),
+      },
+      returns: number({ integer: true }),
+      run({ criteria }) {
+        const ids = criteria.flatMap((c) => (c.criterionId === null ? [] : [c.criterionId]));
+        const weighted = new Set(this.criteria.filter((c) => c.kind === 'weighted').map((c) => c.id));
+        requireForm('criteria', criteria, new Set(ids).size === ids.length && ids.every((id) => weighted.has(id)),
+          'criterionId null or the id of a weighted criterion, each once');
+        requireHinted('criteria', criteria, this.criteria.length + criteria.length - ids.length <= MAX_CRITERIA,
+          `at most ${MAX_CRITERIA} criteria together with the existing ones`, 'maxCriteria');
+        const weights = new Map(criteria.map((c) => [c.criterionId, c.weight]));
+        this.criteria = [
+          ...this.criteria.map((c) => ({ ...c, weight: weights.get(c.id) ?? c.weight })),
+          ...criteria.filter((c) => c.criterionId === null).map((c) => ({ id: uid(), name: c.name, kind: /** @type {const} */ ('weighted'), weight: c.weight })),
+        ];
+        return criteria.length;
       },
     }),
     decide: command({

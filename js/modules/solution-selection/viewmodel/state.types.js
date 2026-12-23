@@ -4,6 +4,13 @@
 /**
  * @typedef {object} UiState
  * @property {{ group: 'criteria'|'alternatives', index: number, id: string }|null} dropPreview
+ * @property {boolean} hasBox
+ * @property {boolean} hasComparison
+ * @property {any[]} concepts
+ * @property {string[]} pickedConcepts
+ * @property {any[]} comparisons
+ * @property {string|null} comparisonId
+ * @property {string[]} pickedCriteria
  */
 
 /**

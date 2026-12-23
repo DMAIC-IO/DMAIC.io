@@ -11,6 +11,7 @@ import { parseNumber } from '../../../core/number-format.js';
 import { clearRejection, markRejection } from '../../../core/param-input.js';
 import descriptor from '../module.js';
 import { UiState } from './state.js';
+import { importsView } from './imports.js';
 import { criterionReorder, alternativeReorder } from '../interaction/reorder.js';
 import { State, MAX_ALTERNATIVES, MAX_CRITERIA } from '../domain/model.js';
 import { cellKey, pughKey } from '../domain/keys.js';
@@ -61,8 +62,7 @@ export default createModule({
     table() { return toRows(this.model, this.t); },
     tree() { return toTree(this.model); },
   },
-  /** @type {import('./state.types.js').SolutionSelectionViewFn} */
-  view(ctx) {
+  view: [importsView, /** @type {import('./state.types.js').SolutionSelectionViewFn} */ ((ctx) => {
     return {
       // ─── Method and names ─────────────────────────────────
       get methods() { return ['pugh', 'weighted']; },
@@ -268,5 +268,5 @@ export default createModule({
         el.value = this.scoreText(el.dataset.alternativeId ?? '', el.dataset.criterionId ?? '');
       },
     };
-  },
+  })],
 });

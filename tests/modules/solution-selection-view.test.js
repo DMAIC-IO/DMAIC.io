@@ -71,6 +71,8 @@ async function mountNext(model, instanceId, over = {}) {
   const states = { [instanceId]: model ? { _schema: { name: ID, version: '1.0' }, ...structuredClone(model) } : null };
   const handlers = [];
   const notes = [];
+  /** @type {any[]} open dialogs */
+  const forms = [];
   const eventBus = {
     on: (n, fn) => handlers.push([n, fn]),
     off: (n, fn) => { const i = handlers.findIndex(([a, f]) => a === n && f === fn); if (i >= 0) handlers.splice(i, 1); },
@@ -91,7 +93,17 @@ async function mountNext(model, instanceId, over = {}) {
     eventBus,
     chartManager: fakeChartManager(),
     notify: (text, kind) => notes.push([text, kind]),
-    dialog: { confirm: async () => true, show: () => ({ close() {}, setTitle() {} }) },
+    dialog: {
+      confirm: async () => true,
+      show: () => ({ close() {}, setTitle() {} }),
+      // The content stays in its holder; confirm and cancel work as in the service.
+      form: (o) => new Promise((resolve) => {
+        const end = (v) => { const i = forms.indexOf(f); if (i >= 0) { forms.splice(i, 1); resolve(v); } };
+        const f = { o, confirm: () => { if (o.onConfirm(o.content) !== false) end(true); }, cancel: () => end(false) };
+        forms.push(f);
+        o.onMount?.(o.content, f);
+      }),
+    },
     theme: 'light',
     language: 'de',
     ...over,
@@ -103,7 +115,7 @@ async function mountNext(model, instanceId, over = {}) {
   await inst.init(container, context);
   await settle();
   const $ = (sel) => container.querySelector(sel);
-  return { inst, container, $, notes, eventBus, vm: () => Alpine.$data($('[x-data]')), text: (sel) => $(sel)?.textContent.trim() };
+  return { inst, container, $, notes, forms, eventBus, vm: () => Alpine.$data($('[x-data]')), text: (sel) => $(sel)?.textContent.trim() };
 }
 
 const cell = (a, c) => `[data-cell="${a}:${c}"]`;
@@ -231,6 +243,187 @@ suite('solution-selection view — weighted sum', () => {
     assertEqual(h.text('[data-sensitivity="effort"] [data-flip="higher"]'), tr('flipText', { weight: 8, leaders: 'Solution A' }));
     h.$('[data-tab="pugh"]').click();
     await until(() => h.$('[data-sensitivity-summary]') === null, 'only for the weighted sum');
+    unmountAll();
+  });
+});
+
+/** A project with other instances. @param {Record<string, { module: string, title?: string, read?: any }>} others @param {any} [answer] of `interact` */
+function project(others, answer = { ok: false, results: [] }) {
+  const calls = [];
+  return {
+    calls,
+    instances: {
+      list: ({ modules }) => Object.entries(others).filter(([, o]) => modules.includes(o.module))
+        .map(([instanceId, o]) => ({ instanceId, moduleId: o.module, phase: 'define', title: o.title ?? '' })),
+      read: async (id) => structuredClone(others[id].read),
+      interact: async (stack) => { calls.push(JSON.parse(JSON.stringify(stack))); return answer; },
+    },
+  };
+}
+const CLOSED = {
+  getModuleState: () => ({ _schema: { name: ID, version: '1.0' }, ...structuredClone(W), decision: { alternativeId: 'B', reason: '' } }),
+  setModuleState: () => {}, getProjectCycle: () => 'dmaic', get: () => undefined, getChartEdits: () => null, setChartEdit: () => {},
+  isCompleted: () => true,
+};
+
+suite('solution-selection view — taking over concepts', () => {
+  const BOX = {
+    parameters: [{ id: 'p', name: 'Drive', options: [{ id: 'm', label: 'Motor' }, { id: 'h', label: 'Hand' }] }],
+    concepts: [
+      { id: 'k1', name: 'Fast', picks: { p: 'm' } },
+      { id: 'k2', name: '', picks: {} },
+      { id: 'k3', name: 'Clash', picks: { p: 'h' } },
+    ],
+    conceptChecks: [
+      { id: 'k1', complete: true, conflicts: [] },
+      { id: 'k2', complete: false, conflicts: [] },
+      { id: 'k3', complete: true, conflicts: [{}] },
+    ],
+  };
+  const btn = (h) => h.$('[data-action="import-concepts"]');
+  const box = (h, id) => h.$(`[data-concept="box:${id}"] input`);
+
+  test('without a morphological box the button is disabled with the reason, until one is added', async () => {
+    const others = {};
+    const h = await mount(null, { instances: project(others).instances });
+    assertEqual(btn(h).disabled, true);
+    assertEqual(btn(h).title, tr('conceptsNoSource'));
+    others.box = { module: 'morphological-box', read: BOX };
+    h.eventBus.emit('module:added', {});
+    await until(() => !btn(h).disabled, 'enabled');
+    unmountAll();
+  });
+
+  test('in a closed project both import buttons are disabled with the reason', async () => {
+    const h = await mount(null, { stateManager: CLOSED, instances: project({ box: { module: 'morphological-box', read: BOX }, pc: { module: 'pairwise-comparison', read: {} } }).instances });
+    for (const a of ['import-concepts', 'import-criteria']) {
+      assertEqual(h.$(`[data-action="${a}"]`).disabled, true, a);
+      assertEqual(h.$(`[data-action="${a}"]`).title, 'app.projectReadOnly', a);
+    }
+    unmountAll();
+  });
+
+  test('incomplete and conflicting concepts are marked and not preselected; the choice is appended in one step', async () => {
+    const others = { box: { module: 'morphological-box', read: BOX } };
+    const h = await mount(null, { instances: project(others).instances });
+    btn(h).click();
+    await until(() => h.forms.length === 1 && !!box(h, 'k3'), 'dialog');
+    assertDeepEqual(['k1', 'k2', 'k3'].map((k) => box(h, k).checked), [true, false, false]);
+    assertTrue(h.text('[data-concept="box:k2"]').includes(tr('conceptIncomplete')), 'incomplete');
+    assertTrue(h.text('[data-concept="box:k2"]').includes(tr('unnamedConcept', { n: 2 })), 'placeholder');
+    assertTrue(h.text('[data-concept="box:k3"]').includes(tr('conceptConflict')), 'conflict');
+    box(h, 'k3').click();
+    await settle();
+    h.forms[0].confirm();
+    await until(() => h.vm().model.alternatives.length === 2, 'imported');
+    assertEqual(h.forms.length, 0);
+    assertDeepEqual(h.vm().model.alternatives.map((a) => [a.name, a.note, a.origin.conceptId]), [['Fast', 'Drive: Motor', 'k1'], ['Clash', 'Drive: Hand', 'k3']]);
+    // The source goes away: the copy stays, no error.
+    delete others.box;
+    h.eventBus.emit('module:removed', {});
+    await until(() => btn(h).disabled, 'no source left');
+    assertEqual(h.vm().model.alternatives.length, 2);
+    assertDeepEqual(h.notes.filter(([, kind]) => kind === 'error'), []);
+    assertTrue(h.inst.historyStep('undo'), 'undo');
+    assertEqual(h.vm().model.alternatives.length, 0);
+    unmountAll();
+  });
+
+  test('a concept taken over before is disabled', async () => {
+    const h = await mount({ ...W, scores: {}, alternatives: [{ id: 'A', name: 'x', note: '', origin: { instanceId: 'box', conceptId: 'k1' } }] },
+      { instances: project({ box: { module: 'morphological-box', read: BOX } }).instances });
+    btn(h).click();
+    await until(() => h.forms.length === 1 && !!box(h, 'k1'), 'dialog');
+    assertEqual(box(h, 'k1').disabled, true);
+    assertEqual(box(h, 'k1').checked, false);
+    assertTrue(h.text('[data-concept="box:k1"]').includes(tr('conceptKnown')), 'marked');
+    h.forms[0].cancel();
+    unmountAll();
+  });
+
+  test('more than 12 solutions: the dialog stays open and says why', async () => {
+    const concepts = Array.from({ length: 13 }, (_, i) => ({ id: `c${i}`, name: `C${i}`, picks: { p: 'm' } }));
+    const read = { ...BOX, concepts, conceptChecks: concepts.map(({ id }) => ({ id, complete: true, conflicts: [] })) };
+    const h = await mount(null, { instances: project({ box: { module: 'morphological-box', read } }).instances });
+    btn(h).click();
+    await until(() => h.forms.length === 1 && !!box(h, 'c12'), 'dialog');
+    h.forms[0].confirm();
+    assertEqual(h.forms.length, 1);
+    assertEqual(h.vm().model.alternatives.length, 0);
+    assertDeepEqual(h.notes, [[`modules.${ID}.maxAlternatives`, 'error']]);
+    h.forms[0].cancel();
+    unmountAll();
+  });
+
+  test('boxes without concepts: a notice instead of an empty dialog; an unreadable box: an error', async () => {
+    const h = await mount(null, { instances: project({ box: { module: 'morphological-box', read: { parameters: [], concepts: [], conceptChecks: [] } } }).instances });
+    btn(h).click();
+    await until(() => h.notes.length === 1, 'notice');
+    assertDeepEqual(h.notes[0], [tr('conceptsNone'), 'info']);
+    assertEqual(h.forms.length, 0);
+    const warn = console.warn;
+    console.warn = () => {};
+    try {
+      const h2 = await mount(null, { instances: { ...project({ box: { module: 'morphological-box', read: {} } }).instances, read: async () => { throw new Error('broken'); } } });
+      btn(h2).click();
+      await until(() => h2.notes.length === 1, 'error');
+      assertDeepEqual(h2.notes[0], [tr('importFailed'), 'error']);
+    } finally { console.warn = warn; }
+    unmountAll();
+  });
+});
+
+suite('solution-selection view — taking over criteria', () => {
+  const done = {
+    criteria: [
+      { text: ' time ', nodeId: null, path: '' }, { text: 'Safety', nodeId: null, path: '' },
+      { text: 'Taste', nodeId: 'n1', path: 'Guest › hot' }, { text: 'Taste', nodeId: 'n2', path: 'Guest › fresh' },
+    ],
+    result: { scores: [4, 2, 0, 2], maxScore: 4, ranking: [] },
+  };
+  const OTHERS = {
+    open: { module: 'pairwise-comparison', read: { criteria: done.criteria, result: null } },
+    done: { module: 'pairwise-comparison', title: 'Workshop', read: done },
+  };
+  const btn = (h) => h.$('[data-action="import-criteria"]');
+  const row = (h, i) => h.$(`[data-import-criterion="${i}"]`);
+
+  test('without a comparison the button is disabled with the reason', async () => {
+    const h = await mount(P);
+    assertEqual(btn(h).disabled, true);
+    assertEqual(btn(h).title, tr('criteriaNoSource'));
+    unmountAll();
+  });
+
+  test('unfinished comparisons are disabled; weights, paths and must matches are shown; one step', async () => {
+    const h = await mount({ ...P, criteria: P.criteria.map((c) => (c.id === 'time' ? { ...c, weight: 5 } : c)) }, { instances: project(OTHERS).instances });
+    btn(h).click();
+    await until(() => h.forms.length === 1 && !!row(h, 3), 'dialog');
+    assertEqual(h.$('[data-comparison="open"] input').disabled, true);
+    assertTrue(h.text('[data-comparison="open"]').includes(tr('comparisonOpen')), 'why');
+    assertEqual(h.$('[data-comparison="done"] input').checked, true);
+    assertTrue(h.text('[data-comparison="done"]').includes('Workshop'), 'title');
+    assertTrue(h.text('[data-import-criterion="0"]').includes('5 → 10'), 'old and new weight');
+    assertEqual(row(h, 1).querySelector('input').disabled, true);
+    assertTrue(h.text('[data-import-criterion="1"]').includes(tr('criterionIsMust')), 'must');
+    assertTrue(h.text('[data-import-criterion="2"]').includes('Guest › hot'), 'path');
+    assertTrue(h.text('[data-import-criterion="3"]').includes('Guest › fresh'), 'path');
+    h.forms[0].confirm();
+    await until(() => h.vm().model.criteria.length === 5, 'imported');
+    assertDeepEqual(h.vm().model.criteria.map((c) => [c.name, c.weight]), [['Safety', 5], ['Cost', 8], ['Time', 10], ['Taste', 1], ['Taste', 6]]);
+    assertTrue(h.inst.historyStep('undo'), 'undo');
+    assertEqual(h.vm().model.criteria.length, 3);
+    assertEqual(h.inst.historyCan('undo'), false);
+    unmountAll();
+  });
+
+  test('with only unfinished comparisons nothing can be taken over', async () => {
+    const h = await mount(P, { instances: project({ open: OTHERS.open }).instances });
+    btn(h).click();
+    await until(() => h.forms.length === 1 && !!h.$('[data-comparison="open"]'), 'dialog');
+    assertEqual(row(h, 0), null);
+    h.forms[0].confirm();
+    assertEqual(h.vm().model.criteria.length, 3);
     unmountAll();
   });
 });

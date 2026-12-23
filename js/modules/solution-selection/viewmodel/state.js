@@ -1,9 +1,10 @@
 /**
  * D.Mike — Solution selection: UI state.
  *
- * The preview of the reorder gestures. Per component, never stored.
+ * The preview of the reorder gestures, and the sources and the choice of the
+ * import dialogs. Per component, never stored.
  */
-import { defineState, oneOf, number, object, text } from '../../../core/model.js';
+import { defineState, boolean, list, oneOf, number, object, text, unchecked } from '../../../core/model.js';
 
 export const UiState = defineState({
   dropPreview: object({
@@ -11,4 +12,16 @@ export const UiState = defineState({
     index: number({ integer: true, min: 0 }),
     id: text(),
   }, { nullable: true }),
+  /** Whether the project has a source for each import. */
+  hasBox: boolean(),
+  hasComparison: boolean(),
+  /** Concepts on offer, read when the dialog opens. */
+  concepts: list(unchecked()),
+  /** Keys of the checked concepts. */
+  pickedConcepts: list(text()),
+  /** Comparisons on offer, read when the dialog opens. */
+  comparisons: list(unchecked()),
+  comparisonId: text({ nullable: true }),
+  /** Keys of the checked criteria of the chosen comparison. */
+  pickedCriteria: list(text()),
 });
