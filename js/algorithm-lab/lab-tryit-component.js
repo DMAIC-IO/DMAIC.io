@@ -3,8 +3,9 @@
  * Manual / fixture / CSV input → run → result table. Reads `selectedAlgo`
  * from the parent algorithmLab scope.
  */
+import { labError, messageText } from './lab-messages.js';
 import {
-  buildFunction, mapArgs, getByPath, compare,
+  buildFunction, mapArgs, getByPath, compare, matchesExpectedError,
   parseNumberArray, parseStringArray, setByPath, parseCsvNumbers,
 } from './lab-exec.js';
 
@@ -35,7 +36,7 @@ export function createTryItComponent({ registry, i18n, eventBus }) {
     fixtureId: '',
     csvText: '',
     csvParams: {},       // field.name → string value
-    output: null,        // { duration, error?, rows?, noResult?, expectedMissError? }
+    output: null,        // { duration, error?, errorBadge?, rows?, noResult?, missedError? }
 
     init() {
       this._onLang = () => { this.lang = i18n.getLanguage(); };
@@ -64,10 +65,10 @@ export function createTryItComponent({ registry, i18n, eventBus }) {
     async loadCsvFile(e) { const file = e.target.files?.[0]; if (!file) return; this.csvText = await file.text(); },
 
     // ── Error display helpers (no optional chaining in templates) ──
-    errorBadgeClass() { return this.output?.errorBadge === 'EXPECTED' ? 'lab__tryit-badge--pass' : 'lab__tryit-badge--fail'; },
-    hasErrorType() { return Boolean(this.output?.error?.type); },
-    errorTypeText() { return `${this.output?.error?.type || ''  }:`; },
-    errorMessageText() { return ` ${  this.output?.error?.message || ''}`; },
+    errorText() { return this.lang, messageText(this.output?.error, i18n, (v) => this.loc(v)); },
+    errorBadgeClass() { return this.output?.errorBadge === 'expected' ? 'lab__tryit-badge--pass' : 'lab__tryit-badge--fail'; },
+    errorBadgeText() { return this.output?.errorBadge ? this.t(`lab.tryIt.badge.${this.output.errorBadge}`) : ''; },
+    missedErrorText() { return this.lang, messageText(this.output?.missedError, i18n, (v) => this.loc(v)); },
 
     get schemaFields() { return this.algo?.try_it?.input_schema?.fields || []; },
     get csvParamFields() { return this.schemaFields.filter(f => f.parse_as !== 'number_array'); },
@@ -81,28 +82,33 @@ export function createTryItComponent({ registry, i18n, eventBus }) {
       };
     },
 
-    // ── Input collection (throws human-readable messages) ──
+    // ── Input collection (throws labError; messages see lab-messages.js) ──
     _collectManual() {
       const inputs = {};
       for (const field of this.schemaFields) {
         const raw = (this.manual[field.name] ?? '').trim();
-        if (field.required && !raw) throw new Error(`${this.loc(field.label)} ${i18n.t('lab.tryIt.isRequired')}`);
+        if (field.required && !raw) throw labError(`${field.name} is required`, 'lab.tryIt.errors.required', { field: field.label });
         let value;
-        if (field.parse_as === 'number_array') value = parseNumberArray(raw);
+        if (field.parse_as === 'number_array') value = this._numbers(field, raw);
         else if (field.parse_as === 'string_array') value = parseStringArray(raw);
         else if (field.parse_as === 'json') {
           try { value = raw ? JSON.parse(raw) : undefined; }
-          catch { throw new Error(`${this.loc(field.label)}: invalid JSON`); }
+          catch { throw labError(`${field.name}: invalid JSON`, 'lab.tryIt.errors.json', { field: field.label }); }
         } else if (field.type === 'number' || field.parse_as === 'number') value = raw ? parseFloat(raw) : undefined;
         else value = raw;
         setByPath(inputs, field.name, value);
       }
       return { inputs };
     },
+    /** Number list of a field; an invalid entry is reported with the field's label. */
+    _numbers(field, raw) {
+      try { return parseNumberArray(raw); }
+      catch (err) { throw labError(err.message, err.labMessage.key, { ...err.labMessage.params, field: field.label }); }
+    },
     _collectFixture() {
-      if (!this.fixtureId) throw new Error('Please select a fixture');
+      if (!this.fixtureId) throw labError('No fixture selected', 'lab.tryIt.errors.fixtureMissing');
       const tc = this.fixtures.test_cases.find(t => t.id === this.fixtureId);
-      if (!tc) throw new Error('Fixture not found');
+      if (!tc) throw labError('Fixture not found', 'lab.tryIt.errors.fixtureUnknown');
       const tol = tc.tolerance_override
         ? this.fixtures.tolerances.overrides[tc.tolerance_override]
         : this.fixtures.tolerances.default;
@@ -111,8 +117,8 @@ export function createTryItComponent({ registry, i18n, eventBus }) {
     },
     _collectCsv() {
       const data = parseCsvNumbers((this.csvText || '').trim());
-      if (!this.csvText.trim()) throw new Error('Please provide CSV data');
-      if (data.length === 0) throw new Error('No numeric values found in CSV');
+      if (!this.csvText.trim()) throw labError('No CSV data', 'lab.tryIt.errors.csvEmpty');
+      if (data.length === 0) throw labError('No numeric values found in CSV', 'lab.tryIt.errors.csvNoNumbers');
       const inputs = { data };
       for (const field of this.csvParamFields) {
         const raw = (this.csvParams[field.name] ?? '').trim();
@@ -126,17 +132,23 @@ export function createTryItComponent({ registry, i18n, eventBus }) {
       try {
         collected = this.mode === 'manual' ? this._collectManual()
           : this.mode === 'fixture' ? this._collectFixture() : this._collectCsv();
-      } catch (err) { this.output = { error: { message: err.message }, simpleError: true }; return; }
+      } catch (err) { this._fail(err, 'lab.errors.input'); return; }
 
       let fn;
       try { fn = await buildFunction(this.algo); }
-      catch (err) { this.output = { error: { message: `Build error: ${err.message}` }, simpleError: true }; return; }
+      catch (err) { this._fail(err, 'lab.errors.load'); return; }
 
       const start = performance.now();
       let result = null, error = null;
       try { result = fn(...mapArgs(this.algo, collected.inputs)); }
-      catch (e) { error = { type: e.name, message: e.message }; }
+      catch (e) { error = e; }
       this.output = this._buildOutput(result, error, performance.now() - start, collected);
+    },
+
+    /** Shows the error's own message; one without gets `fallback` and goes to the console. */
+    _fail(err, fallback) {
+      if (!err.labMessage) console.error('[algorithm-lab] try-it', err);
+      this.output = { error: err.labMessage ?? { key: fallback }, simpleError: true };
     },
 
     _buildOutput(result, error, duration, collected) {
@@ -146,15 +158,15 @@ export function createTryItComponent({ registry, i18n, eventBus }) {
       const tolerances = collected.tolerances || null;
 
       if (error) {
-        out.error = error;
+        out.error = { key: 'lab.errors.run' };
         if (expectedError) {
-          out.errorBadge = (error.type === expectedError.type &&
-            error.message.includes(expectedError.message_contains)) ? 'EXPECTED' : 'UNEXPECTED';
+          out.errorBadge = matchesExpectedError(error, expectedError) ? 'expected' : 'unexpected';
         }
+        if (out.errorBadge !== 'expected') console.warn('[algorithm-lab] try-it', error);
         return out;
       }
       if (!result) { out.noResult = true; return out; }
-      if (expectedError) out.expectedMissError = expectedError.type;
+      if (expectedError) out.missedError = { key: 'lab.tryIt.errors.missed', params: { type: expectedError.type } };
 
       const schema = this.algo.try_it?.output_schema;
       const fields = schema?.display_fields || Object.keys(result);

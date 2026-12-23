@@ -1,9 +1,10 @@
 /**
  * Algorithm Lab — pure execution & comparison helpers.
  * Extracted from the former lab-core.js / lab-try-it.js so the validation tab
- * and the try-it tab share one implementation. No DOM, no i18n.
+ * and the try-it tab share one implementation. No DOM; texts only as i18n keys.
  */
 import { ENGINES } from './lab-data.generated.js';
+import { labError } from './lab-messages.js';
 
 /**
  * Load the algorithm's calculation function via dynamic import of its engine
@@ -117,11 +118,11 @@ function collectMismatches(actual, expected, tol, path, out) {
   const at = path ? `${path}: ` : '';
   if (Array.isArray(expected)) {
     if (!Array.isArray(actual)) {
-      out.push(`${at}${JSON.stringify(actual)} ≠ array of length ${expected.length}`);
+      out.push(`${at}${JSON.stringify(actual)} ≠ […]`);
       return out;
     }
     if (actual.length !== expected.length) {
-      out.push(`${at}length ${actual.length} ≠ ${expected.length}`);
+      out.push(`${path ? `${path}.length` : 'length'}: ${actual.length} ≠ ${expected.length}`);
       return out;
     }
     expected.forEach((exp, i) => collectMismatches(actual[i], exp, tol, path ? `${path}.${i}` : `${i}`, out));
@@ -129,7 +130,7 @@ function collectMismatches(actual, expected, tol, path, out) {
   }
   if (expected != null && typeof expected === 'object') {
     if (actual == null || typeof actual !== 'object') {
-      out.push(`${at}${JSON.stringify(actual)} ≠ object`);
+      out.push(`${at}${JSON.stringify(actual)} ≠ {…}`);
       return out;
     }
     for (const [k, v] of Object.entries(expected)) {
@@ -149,12 +150,13 @@ function collectMismatches(actual, expected, tol, path, out) {
  *   ({@link getByPath}); only the listed keys are checked.
  * - Array `expected`: the result must be an array of the same length.
  * - Every array inside an expected value must match the actual array's length
- *   exactly — an extra or missing entry fails ("path: length 3 ≠ 2").
+ *   exactly — an extra or missing entry fails ("path.length: 3 ≠ 2").
  *
  * @param {*} result - Return value of the algorithm.
  * @param {Object|Array} expected - The fixture case's `expected` block.
  * @param {{absolute:number, relative:number}} tol - Tolerance in effect.
- * @returns {{pass: boolean, details: string}} `details` lists every mismatch.
+ * @returns {{pass: boolean, details: string}} `details` lists every
+ *   mismatch in a notation without words, so it needs no translation; '' on a pass.
  */
 export function checkExpected(result, expected, tol) {
   const mismatches = [];
@@ -165,8 +167,17 @@ export function checkExpected(result, expected, tol) {
       collectMismatches(getByPath(result, key), exp, tol, key, mismatches);
     }
   }
-  const pass = mismatches.length === 0;
-  return { pass, details: pass ? 'All values match' : mismatches.join('; ') };
+  return { pass: mismatches.length === 0, details: mismatches.join('; ') };
+}
+
+/**
+ * Whether an error is the one a fixture case expects. Compares the raw error.
+ * @param {any} error - What the algorithm threw, or null.
+ * @param {{type: string, message_contains: string}} expected
+ * @returns {boolean}
+ */
+export function matchesExpectedError(error, expected) {
+  return Boolean(error) && error.name === expected.type && error.message.includes(expected.message_contains);
 }
 
 /** Parse "1, 2; 3\n4" → [1,2,3,4]; throws on a non-numeric token. */
@@ -174,7 +185,7 @@ export function parseNumberArray(raw) {
   if (!raw) return [];
   return raw.split(/[,;\s\t\n]+/).map(v => v.trim()).filter(v => v).map(v => {
     const n = parseFloat(v);
-    if (isNaN(n)) throw new Error(`Invalid number: "${v}"`);
+    if (isNaN(n)) throw labError(`Invalid number: "${v}"`, 'lab.tryIt.errors.number', { value: v });
     return n;
   });
 }

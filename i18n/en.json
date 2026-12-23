@@ -1318,6 +1318,11 @@
     "loading": "Loading…",
     "noSource": "No source code available.",
     "noFixtures": "No test fixtures available.",
+    "errors": {
+      "load": "The algorithm could not be loaded.",
+      "run": "The calculation is not possible with these inputs.",
+      "input": "The inputs could not be read."
+    },
     "overview": {
       "title": "Algorithm Lab — Overview",
       "totalAlgorithms": "Algorithms"
@@ -1347,7 +1352,12 @@
       "runAll": "Run All Tests",
       "passed": "passed",
       "details": "Details",
-      "duration": "Duration"
+      "duration": "Duration",
+      "allMatch": "All values match.",
+      "errorExpected": "The expected error occurred.",
+      "errorOther": "A different error occurred than expected.",
+      "errorMissing": "The expected error did not occur.",
+      "errorUnexpected": "The calculation stopped with an error."
     },
     "noHistory": "No history available.",
     "tryIt": {
@@ -1364,7 +1374,22 @@
       "match": "Match",
       "csvData": "CSV / Paste Data",
       "csvPlaceholder": "Paste numeric values (one per line, or comma-separated)\nor drag a .csv file here",
-      "isRequired": "is required",
+      "noResult": "No result",
+      "badge": {
+        "expected": "Expected",
+        "unexpected": "Unexpected",
+        "failed": "Failed"
+      },
+      "errors": {
+        "required": "{field} is required",
+        "json": "{field}: This is not valid JSON.",
+        "number": "{field}: “{value}” is not a number.",
+        "fixtureMissing": "Please choose a fixture.",
+        "fixtureUnknown": "This fixture no longer exists.",
+        "csvEmpty": "Please paste CSV data.",
+        "csvNoNumbers": "The CSV data contains no numbers.",
+        "missed": "An error ({type}) was expected, but there was a result."
+      },
       "mode": {
         "manual": "Manual",
         "fixture": "Fixture",

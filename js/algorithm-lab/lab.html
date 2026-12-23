@@ -335,14 +335,13 @@
                       <div class="lab__tryit-duration" x-show="!output.simpleError"
                            x-text="output.duration != null ? output.duration.toFixed(2) + ' ms' : ''"></div>
                       <div class="lab__tryit-error" x-show="output.error">
-                        <span class="lab__tryit-badge" :class="errorBadgeClass()" x-show="output.errorBadge" x-text="output.errorBadge"></span>
-                        <strong x-show="hasErrorType()" x-text="errorTypeText()"></strong>
-                        <span x-text="errorMessageText()"></span>
+                        <span class="lab__tryit-badge" :class="errorBadgeClass()" x-show="output.errorBadge" x-text="errorBadgeText()"></span>
+                        <span x-text="errorText()"></span>
                       </div>
-                      <div class="lab__empty" x-show="output.noResult">No result</div>
-                      <div class="lab__tryit-error" x-show="output.expectedMissError">
-                        <span class="lab__tryit-badge lab__tryit-badge--fail">FAIL</span>
-                        <span x-text="' Expected ' + output.expectedMissError + ' but got a result'"></span>
+                      <div class="lab__empty" x-show="output.noResult" x-text="t('lab.tryIt.noResult')"></div>
+                      <div class="lab__tryit-error" x-show="output.missedError">
+                        <span class="lab__tryit-badge lab__tryit-badge--fail" x-text="t('lab.tryIt.badge.failed')"></span>
+                        <span x-text="missedErrorText()"></span>
                       </div>
                       <table class="lab__tryit-results" x-show="output.rows">
                         <thead><tr><th x-text="t('lab.source.field')"></th><th x-text="t('lab.tryIt.value')"></th>

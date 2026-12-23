@@ -1318,6 +1318,11 @@
     "loading": "Wird geladen…",
     "noSource": "Kein Quellcode verfügbar.",
     "noFixtures": "Keine Testdaten verfügbar.",
+    "errors": {
+      "load": "Der Algorithmus ließ sich nicht laden.",
+      "run": "Die Berechnung ist mit diesen Eingaben nicht möglich.",
+      "input": "Die Eingaben ließen sich nicht lesen."
+    },
     "overview": {
       "title": "Algorithm Lab — Übersicht",
       "totalAlgorithms": "Algorithmen"
@@ -1347,7 +1352,12 @@
       "runAll": "Alle Tests ausführen",
       "passed": "bestanden",
       "details": "Details",
-      "duration": "Dauer"
+      "duration": "Dauer",
+      "allMatch": "Alle Werte stimmen überein.",
+      "errorExpected": "Der erwartete Fehler trat auf.",
+      "errorOther": "Es trat ein anderer Fehler auf als erwartet.",
+      "errorMissing": "Der erwartete Fehler blieb aus.",
+      "errorUnexpected": "Die Berechnung brach mit einem Fehler ab."
     },
     "noHistory": "Keine Historie verfügbar.",
     "tryIt": {
@@ -1364,7 +1374,22 @@
       "match": "Treffer",
       "csvData": "CSV / Daten einfügen",
       "csvPlaceholder": "Numerische Werte einfügen (eine pro Zeile oder kommagetrennt)\noder .csv-Datei hierher ziehen",
-      "isRequired": "ist erforderlich",
+      "noResult": "Kein Ergebnis",
+      "badge": {
+        "expected": "Erwartet",
+        "unexpected": "Unerwartet",
+        "failed": "Fehlgeschlagen"
+      },
+      "errors": {
+        "required": "{field} ist erforderlich",
+        "json": "{field}: Das ist kein gültiges JSON.",
+        "number": "{field}: „{value}“ ist keine Zahl.",
+        "fixtureMissing": "Bitte einen Testfall auswählen.",
+        "fixtureUnknown": "Diesen Testfall gibt es nicht mehr.",
+        "csvEmpty": "Bitte CSV-Daten einfügen.",
+        "csvNoNumbers": "Die CSV-Daten enthalten keine Zahlen.",
+        "missed": "Erwartet war ein Fehler ({type}), es kam aber ein Ergebnis."
+      },
       "mode": {
         "manual": "Manuell",
         "fixture": "Testdaten",

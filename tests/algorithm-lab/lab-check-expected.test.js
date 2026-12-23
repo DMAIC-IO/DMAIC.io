@@ -22,19 +22,19 @@ suite('Algorithm Lab: checkExpected array lengths', () => {
     const expected = [{ term: 'A', vif: 1 }, { term: 'B', vif: 1 }];
     const r = checkExpected(actual, expected, TOL);
     assertEqual(r.pass, false, 'extra term must fail');
-    assertTrue(r.details.includes('length 3 ≠ 2'), `details name the lengths: "${r.details}"`);
+    assertTrue(r.details.includes('length: 3 ≠ 2'), `details name the lengths: "${r.details}"`);
   });
 
   test('top-level array: a missing actual entry fails', () => {
     const r = checkExpected([{ vif: 1 }], [{ vif: 1 }, { vif: 2 }], TOL);
     assertEqual(r.pass, false);
-    assertTrue(r.details.includes('length 1 ≠ 2'), r.details);
+    assertTrue(r.details.includes('length: 1 ≠ 2'), r.details);
   });
 
   test('array of arrays: an extra column in a row fails', () => {
     const r = checkExpected([[-1, -1, 0], [1, 1, 0]], [[-1, -1], [1, 1]], TOL);
     assertEqual(r.pass, false);
-    assertTrue(r.details.includes('0: length 3 ≠ 2'), r.details);
+    assertTrue(r.details.includes('0.length: 3 ≠ 2'), r.details);
   });
 
   test('array of arrays: an extra row fails', () => {
@@ -50,13 +50,13 @@ suite('Algorithm Lab: checkExpected array lengths', () => {
   test('object path holding an array: extra entry fails', () => {
     const r = checkExpected({ coef: [1, 2, 3] }, { coef: [1, 2] }, TOL);
     assertEqual(r.pass, false);
-    assertTrue(r.details.includes('coef: length 3 ≠ 2'), r.details);
+    assertTrue(r.details.includes('coef.length: 3 ≠ 2'), r.details);
   });
 
   test('nested array inside a top-level array entry: extra entry fails', () => {
     const r = checkExpected([{ ci: [1, 2, 3] }], [{ ci: [1, 2] }], TOL);
     assertEqual(r.pass, false);
-    assertTrue(r.details.includes('0.ci: length 3 ≠ 2'), r.details);
+    assertTrue(r.details.includes('0.ci.length: 3 ≠ 2'), r.details);
   });
 
   test('value mismatch inside an array names the index path', () => {
@@ -71,7 +71,7 @@ suite('Algorithm Lab: checkExpected keeps object-key subset semantics', () => {
   test('extra keys in a top-level array entry pass', () => {
     const r = checkExpected([{ term: 'A', vif: 1, r2: 0 }], [{ term: 'A', vif: 1 }], TOL);
     assertEqual(r.pass, true, r.details);
-    assertEqual(r.details, 'All values match');
+    assertEqual(r.details, '');
   });
 
   test('extra result keys beside the expected paths pass', () => {

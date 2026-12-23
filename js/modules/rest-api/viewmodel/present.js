@@ -17,12 +17,14 @@ export function formatTime(ts, lang) {
 }
 
 /**
- * Statuszeile einer Antwort: „200 OK“, bei Fehlern „0 Error“.
+ * Statuszeile einer Antwort: „200 OK“, ohne Statustext (HTTP/2) nur „200“. Status 0
+ * heißt, es kam keine HTTP-Antwort; dann steht dort ein Text statt „0 Error“.
  * @param {{ status: number, statusText: string }} res
+ * @param {(key: string) => string} t Texte des Moduls
  * @returns {string}
  */
-export function statusText(res) {
-  return `${res.status} ${res.statusText}`;
+export function statusText(res, t) {
+  return res.status === 0 ? t('noResponseStatus') : `${res.status} ${res.statusText}`.trim();
 }
 
 /**
