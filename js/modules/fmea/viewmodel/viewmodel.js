@@ -15,23 +15,31 @@ import { setFields } from '../../../core/model.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import {
-  METHODS, FMEA_TYPES, rating, rpn, ap, projRpn, projAp, projS, projO, projD,
-  needsJustification, isHighSeverity, suggestsSpecialChar,
+  METHODS, FMEA_TYPES, rating, apRating, msrRating, isMsr, rpn, projRpn, projS, projO, projD, projF, projM,
+  isHighSeverity, suggestsSpecialChar,
 } from '../domain/rating.js';
 import { S_BANDS, O_BANDS, D_BANDS, AP_TABLE, AP_CATEGORY, bandLabel } from '../domain/ap.js';
+import { MSR_ROWS } from '../domain/ap-msr.js';
 import { RPN_ROWS, RPN_SECOND, scaleRow, isDefaultScaleText } from '../domain/scales.js';
 import { toRows } from '../io/table.js';
 import { UiState } from './state.js';
 
 /** @typedef {import('../domain/model.types.js').StateFields['risks'][number]} Risk */
-/** @typedef {'sev'|'occ'|'det'} Dim */
+/** @typedef {'sev'|'occ'|'det'|'freq'|'mon'} Dim */
 
 /** Languages whose default scale texts old cells may still carry. */
 const SCALE_LANGS = ['de', 'en'];
 /** Dimensionen der Skalen in Anzeigereihenfolge. */
 const DIMS = /** @type {const} */ (['sev', 'occ', 'det']);
+/** Dimensions of the FMEA-MSR scales in display order. */
+const MSR_DIMS = /** @type {const} */ (['sev', 'freq', 'mon']);
 /** Überschrift je Dimension. */
-const DIM_TITLE = { sev: 'scaleSeverity', occ: 'scaleOccurrence', det: 'scaleDetection' };
+const DIM_TITLE = { sev: 'scaleSeverity', occ: 'scaleOccurrence', det: 'scaleDetection', freq: 'scaleFrequency', mon: 'scaleMonitoring' };
+/** Reductions of an action and their column heads, S/O/D and FMEA-MSR. */
+const SOD_DELTAS = /** @type {const} */ ([{ field: 'deltaS', label: 'abbrDeltaS' }, { field: 'deltaO', label: 'abbrDeltaO' }, { field: 'deltaD', label: 'abbrDeltaD' }]);
+const MSR_DELTAS = /** @type {const} */ ([{ field: 'deltaF', label: 'abbrDeltaF' }, { field: 'deltaM', label: 'abbrDeltaM' }]);
+/** Priorities in the column order of the MSR matrix. */
+const MSR_LEVELS = /** @type {const} */ (['H', 'M', 'L']);
 /** Spaltenköpfe der RPN-Skalen je Dimension (Stufe, Bedeutung, zweite Spalte). */
 const RPN_HEADS = {
   sev: ['scaleValue', 'scaleMeaning', 'scaleDescription'],
@@ -105,6 +113,16 @@ export default createModule({
     return {
       /** @returns {boolean} Bewertung nach Aufgabenpriorität */
       get isAp() { return this.model.method === 'ap'; },
+      /** @returns {boolean} FMEA-MSR: S/F/M instead of S/O/D */
+      get isMsr() { return isMsr(this.model); },
+      /** The action priority table of the type; it also applies to the data attributes in RPN mode. */
+      get apTable() { return this.isMsr ? msrRating : apRating; },
+      /** The rating of the active method and type. */
+      get activeRating() { return rating(this.model.method, this.model.fmeaType); },
+      /** @returns {boolean} the RPN below the AP badge; FMEA-MSR has none */
+      get showSecondaryRpn() { return this.isAp && !this.isMsr; },
+      /** @returns {string} four columns in FMEA-MSR (monitoring and system response) */
+      get controlsGridClass() { return this.isMsr ? 'field-grid--4' : ''; },
       /** Schlüssel der Burndown-Einstellungen in der Altform. */
       get legacyEditKey() { return 'scatter'; },
 
@@ -132,7 +150,7 @@ export default createModule({
       /** @param {Risk} risk @returns {number} */
       rpnOf(risk) { return rpn(risk); },
       /** @param {Risk} risk @returns {string} */
-      apOf(risk) { return ap(risk) ?? ''; },
+      apOf(risk) { return this.apTable.ap(risk) ?? ''; },
       /** @param {Risk} risk @returns {number} */
       projRpnOf(risk) { return projRpn(risk); },
       /** @param {number} v @returns {string} „RPN 504“, ohne Wert „RPN —“ */
@@ -140,22 +158,22 @@ export default createModule({
       /** @param {Risk} risk @returns {string} */
       riskRpnText(risk) { return this.rpnText(rpn(risk)); },
       /** @param {Risk} risk @returns {string} Farbstufe des Abzeichens */
-      badgeClass(risk) { return `fmea__rpn-badge--${rating(this.model.method).category(risk)}`; },
+      badgeClass(risk) { return `fmea__rpn-badge--${this.activeRating.category(risk)}`; },
       /** @param {Risk} risk @returns {string} Farbstufe des Zielabzeichens */
-      projBadgeClass(risk) { return `fmea__rpn-badge--${rating(this.model.method).projCategory(risk)}`; },
+      projBadgeClass(risk) { return `fmea__rpn-badge--${this.activeRating.projCategory(risk)}`; },
       /** @param {Risk} risk @returns {string} „AP H“ bzw. „RPN 504“ */
-      badgeText(risk) { return this.isAp ? `AP ${ap(risk) || '—'}` : this.rpnText(rpn(risk)); },
+      badgeText(risk) { return this.isAp ? `AP ${this.apTable.ap(risk) || '—'}` : this.rpnText(rpn(risk)); },
       /** @param {Risk} risk @returns {string} „Ziel AP M“ bzw. „Ziel 120“ */
       projBadgeText(risk) {
-        if (this.isAp) return `${this.t('target')} AP ${projAp(risk) || '—'}`;
+        if (this.isAp) return `${this.t('target')} AP ${this.apTable.projAp(risk) || '—'}`;
         const v = projRpn(risk);
         return `${this.t('target')} ${v || '—'}`;
       },
       /** @param {Risk} risk @returns {string} „AP M“ bzw. „RPN 120“ */
-      projValueText(risk) { return this.isAp ? `AP ${projAp(risk) || '—'}` : this.rpnText(projRpn(risk)); },
+      projValueText(risk) { return this.isAp ? `AP ${this.apTable.projAp(risk) || '—'}` : this.rpnText(projRpn(risk)); },
       /** @param {Risk} risk @returns {string} Leuchtstufe, zugeklappt, S ≥ 9 */
       cardClass(risk) {
-        const cat = rating(this.model.method).category(risk);
+        const cat = this.activeRating.category(risk);
         return [
           cat === 'none' ? '' : `fmea__risk-card--${cat}`,
           this.isCollapsed(risk) ? 'fmea__risk-card--collapsed' : '',
@@ -163,7 +181,7 @@ export default createModule({
         ].filter(Boolean).join(' ');
       },
       /** @param {Risk} risk @returns {boolean} AP H ohne Maßnahme und Begründung */
-      showUnjustified(risk) { return this.isAp && needsJustification(risk); },
+      showUnjustified(risk) { return this.isAp && this.apTable.needsJustification(risk); },
       /** @param {Risk} risk @returns {boolean} Pflicht bei AP H, sonst sichtbar, sobald gefüllt */
       showJustification(risk) { return this.showUnjustified(risk) || risk.justification.trim() !== ''; },
       /** @param {Risk} risk @returns {string} */
@@ -176,12 +194,17 @@ export default createModule({
       showSpecialHint(risk) { return suggestsSpecialChar(risk); },
       /** @param {Risk} risk @returns {string} Abzeichen CC/SC */
       specialCharClass(risk) { return risk.specialChar ? `fmea__badge--${risk.specialChar.toLowerCase()}` : ''; },
-      /** @param {Risk} risk @returns {string} */
-      projSDisp(risk) { return risk.sev ? String(projS(risk)) : '—'; },
+      /** Target S; FMEA-MSR has no reduction of S. @param {Risk} risk @returns {string} */
+      projSDisp(risk) { return risk.sev ? String(this.isMsr ? risk.sev : projS(risk)) : '—'; },
       /** @param {Risk} risk @returns {string} */
       projODisp(risk) { return risk.occ ? String(projO(risk)) : '—'; },
       /** @param {Risk} risk @returns {string} */
       projDDisp(risk) { return risk.det ? String(projD(risk)) : '—'; },
+
+      /** @param {Risk} risk @returns {string} */
+      projFDisp(risk) { return risk.freq ? String(projF(risk)) : '—'; },
+      /** @param {Risk} risk @returns {string} */
+      projMDisp(risk) { return risk.mon ? String(projM(risk)) : '—'; },
 
       // ─── Kennzahlen ──────────────────────────────────────
       /** @returns {string} */
@@ -242,8 +265,8 @@ export default createModule({
           rows: RPN_ROWS.map((r) => ({ label: r.label, key: r[dim], second: `${r[dim]}${RPN_SECOND[dim]}` })),
         }));
       },
-      /** Die Dimensionen der AP-Skalen. */
-      get apDims() { return DIMS; },
+      /** Die Dimensionen der AP-Skalen. @returns {readonly Dim[]} */
+      get apDims() { return this.isMsr ? MSR_DIMS : DIMS; },
       /** @param {Dim} dim @returns {string} */
       apDimTitle(dim) { return DIM_TITLE[dim]; },
       /** Zeilen 10 → 1 einer AP-Skala der aktiven Art. @param {Dim} dim */
@@ -274,6 +297,20 @@ export default createModule({
         return rows;
       },
 
+      /** Column heads of the MSR matrix: per priority the M band that leads to it. */
+      get msrMatrixHeads() { return MSR_LEVELS.map((level) => ({ key: level, text: `AP ${level}: ${this.t('abbrM')}` })); },
+      /** The MSR lookup matrix: one row per S and F band. */
+      get msrMatrixRows() {
+        return MSR_ROWS.map((r) => {
+          const key = `${bandLabel(r.s)}-${bandLabel(r.f)}`;
+          return { key, s: bandLabel(r.s), f: bandLabel(r.f),
+            cells: MSR_LEVELS.map((level) => {
+              const hit = r.cells.find((c) => c.ap === level);
+              return { key: `${key}-${level}`, text: hit ? bandLabel(hit.m) : '—', cls: hit ? `fmea__ap-cell--${AP_CATEGORY[level]}` : '' };
+            }) };
+        });
+      },
+
       // ─── Tabellenexport (x-table-export) ─────────────────
       /**
        * Eine RPN-Skala: Stufe, Bedeutung und zweite Spalte (eigener Text vor
@@ -295,7 +332,7 @@ export default createModule({
        * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
        */
       apScaleTableExport(dim) {
-        if (!DIMS.includes(dim)) return null;
+        if (!this.apDims.includes(dim)) return null;
         return {
           title: this.t(DIM_TITLE[dim]),
           columns: [
@@ -318,9 +355,20 @@ export default createModule({
         };
       },
       /**
+       * The MSR matrix: S and F band, per priority the M band (`—` for none).
+       * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor}
+       */
+      msrMatrixTableExport() {
+        return {
+          title: this.t('msrMatrixTitle'),
+          columns: [this.t('abbrS'), this.t('abbrF'), ...this.msrMatrixHeads.map((h) => h.text)].map((label) => ({ label, type: /** @type {const} */ ('text') })),
+          rows: this.msrMatrixRows.map((r) => [r.s, r.f, ...r.cells.map((c) => c.text)]),
+        };
+      },
+      /**
        * Die Maßnahmen eines Risikos: umgesetzt (Wahrheitswert), Text,
        * Verantwortliche, Zieldatum (ISO, leer → null) und die Senkungen mit
-       * Vorzeichen wie angezeigt (−3); ohne Maßnahmen `null`.
+       * Vorzeichen wie angezeigt (−3), bei FMEA-MSR ΔF und ΔM; ohne Maßnahmen `null`.
        * @param {Risk} risk
        * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
        */
@@ -328,6 +376,7 @@ export default createModule({
         if (!risk || !risk.actions.length) return null;
         const i = this.model.risks.findIndex((r) => r.id === risk.id);
         const delta = (/** @type {unknown} */ v) => (typeof v === 'number' && Number.isFinite(v) && v !== 0 ? -v : 0);
+        const deltas = this.isMsr ? MSR_DELTAS : SOD_DELTAS;
         return {
           title: `${this.riskNum(Math.max(i, 0))} – ${this.t('actionsSection')}`,
           columns: [
@@ -335,19 +384,19 @@ export default createModule({
             { label: this.t('action'), type: 'text' },
             { label: this.t('responsible'), type: 'text' },
             { label: this.t('dueDate'), type: 'text' },
-            { label: this.t('abbrDeltaS'), type: 'numeric' },
-            { label: this.t('abbrDeltaO'), type: 'numeric' },
-            { label: this.t('abbrDeltaD'), type: 'numeric' },
+            ...deltas.map((d) => ({ label: this.t(d.label), type: /** @type {const} */ ('numeric') })),
           ],
-          rows: risk.actions.map((a) => [!!a.done, a.text, a.resp, a.date || null, delta(a.deltaS), delta(a.deltaO), delta(a.deltaD)]),
+          rows: risk.actions.map((a) => [!!a.done, a.text, a.resp, a.date || null, ...deltas.map((d) => delta(a[d.field]))]),
         };
       },
       /**
        * Titel einer Stufe in der Auswahl: AP-Skala der Art, sonst die
-       * RPN-Zeile der Stufe.
+       * RPN-Zeile der Stufe. Leer für eine Dimension, die die Art nicht
+       * bewertet (ihre Auswahl ist ausgeblendet).
        * @param {Dim} dim @param {number} v @returns {string}
        */
       levelTitle(dim, v) {
+        if (!this.apDims.includes(dim)) return '';
         if (this.isAp) {
           const base = `ap.${this.model.fmeaType}.${dim}.${v}`;
           return `${this.scaleText(`${base}.meaning`)} – ${this.scaleText(`${base}.criterion`)}`;
@@ -362,6 +411,11 @@ export default createModule({
       occTitle(v) { return this.levelTitle('occ', v); },
       /** @param {number} v @returns {string} */
       detTitle(v) { return this.levelTitle('det', v); },
+
+      /** @param {number} v @returns {string} */
+      freqTitle(v) { return this.levelTitle('freq', v); },
+      /** @param {number} v @returns {string} */
+      monTitle(v) { return this.levelTitle('mon', v); },
 
       // ─── Burndown ────────────────────────────────────────
       computed: {
@@ -424,7 +478,8 @@ export default createModule({
       init() {
         onCommand = (e) => {
           if (e?.instanceId === ctx.instanceId && e.command === 'sortByPriority') {
-            ctx.notify(this.t(this.model.method === 'ap' ? 'sortedByAP' : 'sortedByRPN'));
+            const key = this.isMsr ? 'sortedByMsr' : 'sortedByAP';
+            ctx.notify(this.t(this.isAp ? key : 'sortedByRPN'));
           }
         };
         ctx.eventBus?.on?.('command:executed', onCommand);

@@ -55,6 +55,11 @@
         },
         {
           "type": "definition",
+          "term": "FMEA-MSR (monitoring and system response)",
+          "content": "With the FMEA type MSR the module rates failures in customer operation instead of before delivery. O and D are replaced by F (frequency: how often the cause occurs in operation) and M (monitoring: how reliably the system notices the failure and reacts in time), each 1–10, a high number is bad. The action priority comes from a separate table of the AIAG-VDA handbook (2019, with the 2020 correction); there is no RPN for it. For S the original effect counts; only if M = 1, the effect that remains after the system response counts. Actions lower F or M. If an action lowers M to 1, the forecast keeps using the entered S; once the action is done, rate S again."
+        },
+        {
+          "type": "definition",
           "term": "Prevention and detection control",
           "content": "A prevention control keeps the cause from occurring — it feeds the O rating. A detection control finds the failure or cause before it reaches the customer — it feeds the D rating. Both are recorded separately; in older FMEAs the former \"current controls\" entry appears as the detection control. From version 1.3.0 the CSV export lists both columns plus special characteristic and justification right after the cause."
         },
@@ -75,7 +80,7 @@
         },
         {
           "type": "paragraph",
-          "content": "At the top of the module you choose the rating: AP (default for new FMEAs) or RPN (classic). Switching keeps all inputs; only the evaluation changes. In AP mode the FMEA type (process or design) selects which rating scales the scale reference shows. Which method and FMEA type a new FMEA starts with is set in the settings under \"Statistics\" → \"FMEA\"."
+          "content": "At the top of the module you choose the rating: AP (default for new FMEAs) or RPN (classic). Switching keeps all inputs; only the evaluation changes. In AP mode the FMEA type selects the rating: process and design differ in the rating scales the scale reference shows, MSR rates customer operation by S, F and M. Which method and FMEA type a new FMEA starts with is set in the settings under \"Statistics\" → \"FMEA\"."
         },
         {
           "type": "paragraph",

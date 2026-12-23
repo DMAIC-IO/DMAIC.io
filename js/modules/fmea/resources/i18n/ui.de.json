@@ -2,13 +2,17 @@
   "$schema": "../../../../../schemas/module-ui.schema.json",
   "name": "FMEA",
   "description": "Fehlermöglichkeits- und Einflussanalyse mit RPN-Berechnung",
-  "whenToUse": "Wenn für einen Prozess oder eine Konstruktion systematisch erhoben werden soll, was fehlgehen kann, welche Folge das hat, wie oft es auftritt und wie sicher es entdeckt wird — bewertet nach Aufgabenpriorität (AIAG-VDA) oder Risikoprioritätszahl, mit Maßnahmen und deren Wirkung auf die Bewertung; nicht für das Sammeln möglicher Ursachen ohne Bewertung, dafür sind Ishikawa und die Ursache-Wirkungs-Matrix da.",
+  "whenToUse": "Wenn für einen Prozess oder eine Konstruktion systematisch erhoben werden soll, was fehlgehen kann, welche Folge das hat, wie oft es auftritt und wie sicher es entdeckt wird — bewertet nach Aufgabenpriorität (AIAG-VDA) oder Risikoprioritätszahl, mit Maßnahmen und deren Wirkung auf die Bewertung; als FMEA-MSR auch danach, ob das System einen Fehler im Kundenbetrieb erkennt und rechtzeitig reagiert; nicht für das Sammeln möglicher Ursachen ohne Bewertung, dafür sind Ishikawa und die Ursache-Wirkungs-Matrix da.",
   "abbrS": "S",
   "abbrO": "O",
   "abbrD": "D",
+  "abbrF": "F",
+  "abbrM": "M",
   "abbrDeltaS": "ΔS",
   "abbrDeltaO": "ΔO",
   "abbrDeltaD": "ΔD",
+  "abbrDeltaF": "ΔF",
+  "abbrDeltaM": "ΔM",
   "addRisk": "Risiko hinzufügen",
   "scales": "Skalen",
   "scalesShow": "Skalen anzeigen",
@@ -19,7 +23,9 @@
   "fmeaTypeLabel": "FMEA-Typ",
   "fmeaTypeProcess": "Prozess",
   "fmeaTypeDesign": "Design",
+  "fmeaTypeMsr": "MSR",
   "sortByPriority": "Nach Priorität sortieren",
+  "sortedByMsr": "Nach AP sortiert (H → L, dann S, F, M)",
   "sortedByAP": "Nach AP sortiert (H → L, dann S, O, D)",
   "statApHigh": "AP hoch (H)",
   "statApMedium": "AP mittel (M)",
@@ -27,6 +33,7 @@
   "statRated": "Bewertet",
   "apScaleCriterion": "Kriterium",
   "apMatrixTitle": "Action Priority (AIAG-VDA)",
+  "msrMatrixTitle": "Action Priority FMEA-MSR (AIAG-VDA)",
   "apSourceNote": "Skalentexte: eigene Formulierung in Anlehnung an das AIAG-VDA FMEA-Handbuch (2019). AP-Zuordnung nach der dortigen Tabelle. Alle Texte lassen sich anpassen.",
   "ap": {
     "process": {
@@ -284,6 +291,134 @@
           "criterion": "Kein Test- oder Prüfverfahren vorhanden."
         }
       }
+    },
+    "msr": {
+      "sev": {
+        "1": {
+          "meaning": "Keine Auswirkung",
+          "criterion": "Der Kunde bemerkt nichts."
+        },
+        "2": {
+          "meaning": "Kaum störend",
+          "criterion": "Nur einzelne Kunden nehmen die Auffälligkeit wahr."
+        },
+        "3": {
+          "meaning": "Mäßig störend",
+          "criterion": "Viele Kunden nehmen die Auffälligkeit wahr."
+        },
+        "4": {
+          "meaning": "Deutlich störend",
+          "criterion": "Die meisten Kunden nehmen die Auffälligkeit als störend wahr."
+        },
+        "5": {
+          "meaning": "Nebenfunktion gemindert",
+          "criterion": "Weiterbetrieb möglich, eine Zusatzfunktion arbeitet schlechter."
+        },
+        "6": {
+          "meaning": "Nebenfunktion fällt aus",
+          "criterion": "Weiterbetrieb möglich, eine Zusatzfunktion fehlt."
+        },
+        "7": {
+          "meaning": "Hauptfunktion gemindert",
+          "criterion": "Weiterbetrieb möglich, Leistung spürbar eingeschränkt."
+        },
+        "8": {
+          "meaning": "Hauptfunktion fällt aus",
+          "criterion": "Das Produkt lässt sich nicht mehr wie vorgesehen nutzen."
+        },
+        "9": {
+          "meaning": "Vorschrift verletzt",
+          "criterion": "Im Betrieb wird eine gesetzliche oder behördliche Vorgabe nicht eingehalten."
+        },
+        "10": {
+          "meaning": "Sicherheit gefährdet",
+          "criterion": "Im Kundenbetrieb besteht Gefahr für Personen."
+        }
+      },
+      "freq": {
+        "1": {
+          "meaning": "Ausgeschlossen",
+          "criterion": "Die Ursache kann nachweislich nicht auftreten; der Nachweis ist dokumentiert."
+        },
+        "2": {
+          "meaning": "Extrem gering",
+          "criterion": "Kein Fall erwartet, ein Einzelfall ist aber nicht ausgeschlossen."
+        },
+        "3": {
+          "meaning": "Sehr gering",
+          "criterion": "Höchstens vereinzelte Fälle im Feld erwartet."
+        },
+        "4": {
+          "meaning": "Gering",
+          "criterion": "Wenige Fälle im Feld erwartet."
+        },
+        "5": {
+          "meaning": "Mittel",
+          "criterion": "Die Ursache tritt im Feld voraussichtlich gelegentlich auf."
+        },
+        "6": {
+          "meaning": "Mittel",
+          "criterion": "Die Ursache tritt im Feld voraussichtlich immer wieder auf."
+        },
+        "7": {
+          "meaning": "Mittel",
+          "criterion": "Die Ursache tritt im Feld voraussichtlich regelmäßig auf."
+        },
+        "8": {
+          "meaning": "Hoch",
+          "criterion": "Die Ursache tritt im Feld voraussichtlich oft auf."
+        },
+        "9": {
+          "meaning": "Hoch",
+          "criterion": "Mit dem Auftreten der Ursache ist im Betrieb fest zu rechnen."
+        },
+        "10": {
+          "meaning": "Extrem hoch",
+          "criterion": "Häufigkeit im Feld unbekannt oder nicht hinnehmbar."
+        }
+      },
+      "mon": {
+        "1": {
+          "meaning": "Zuverlässig",
+          "criterion": "Fehler wird immer erkannt, das System reagiert immer rechtzeitig; die ursprüngliche Folge bleibt aus."
+        },
+        "2": {
+          "meaning": "Sehr hoch",
+          "criterion": "Erkennung nahezu lückenlos, Reaktion rechtzeitig."
+        },
+        "3": {
+          "meaning": "Hoch",
+          "criterion": "Erkennung fast immer, Reaktionszeit weitgehend gleichbleibend."
+        },
+        "4": {
+          "meaning": "Eher hoch",
+          "criterion": "Erkennung im Betrieb in den meisten Fällen, Reaktion in der Regel rechtzeitig."
+        },
+        "5": {
+          "meaning": "Mittel",
+          "criterion": "Erkennung im laufenden Betrieb, Reaktionszeit schwankt."
+        },
+        "6": {
+          "meaning": "Mittel",
+          "criterion": "Erkennung nur beim Einschalten, Reaktionszeit schwankt."
+        },
+        "7": {
+          "meaning": "Eher gering",
+          "criterion": "Erkennung unsicher; viele Fälle bleiben unbemerkt."
+        },
+        "8": {
+          "meaning": "Gering",
+          "criterion": "Erkennung nur in wenigen Betriebszuständen."
+        },
+        "9": {
+          "meaning": "Sehr gering",
+          "criterion": "Der Fehler bleibt im Betrieb fast immer unbemerkt."
+        },
+        "10": {
+          "meaning": "Unwirksam",
+          "criterion": "Kein Monitoring, oder die Reaktion kommt zu spät."
+        }
+      }
     }
   },
   "sortedByRPN": "Nach RPN sortiert (absteigend)",
@@ -296,6 +431,10 @@
   "causePlaceholder": "Warum könnte der Fehler auftreten?",
   "currentControls": "Entdeckungsmaßnahme",
   "controlPlaceholder": "Wie wird der Fehler bzw. die Ursache entdeckt?",
+  "monitoring": "Monitoring",
+  "monitoringPlaceholder": "Wie erkennt das System den Fehler im Betrieb?",
+  "systemResponse": "Systemreaktion",
+  "systemResponsePlaceholder": "Was tut das System nach dem Erkennen?",
   "preventionControl": "Vermeidungsmaßnahme",
   "preventionPlaceholder": "Was verhindert die Ursache bereits?",
   "specialChar": "Besonderes Merkmal",
@@ -310,6 +449,8 @@
   "tipS": "Severity – Wie schwerwiegend ist die Auswirkung des Fehlers auf den Kunden? (1 = keine, 10 = kritisch)",
   "tipO": "Occurrence – Wie wahrscheinlich ist es, dass der Fehler auftritt? (1 = unwahrscheinlich, 10 = sehr häufig)",
   "tipD": "Detection – Wie wahrscheinlich ist es, dass der Fehler vor Auslieferung entdeckt wird? (1 = sicher, 10 = fast unmöglich)",
+  "tipF": "Frequency – Wie oft tritt die Ursache im Kundenbetrieb auf? (1 = ausgeschlossen, 10 = sehr häufig oder unbekannt)",
+  "tipM": "Monitoring – Wie sicher erkennt das System den Fehler und reagiert rechtzeitig? (1 = immer, 10 = gar nicht)",
   "actionsSection": "Maßnahmen & Wirkungsprognose",
   "action": "Maßnahme",
   "actionPlaceholder": "Maßnahme beschreiben...",
@@ -332,6 +473,8 @@
   "scaleSeverity": "Bedeutung / Severity (S)",
   "scaleOccurrence": "Auftretenswahrscheinlichkeit / Occurrence (O)",
   "scaleDetection": "Entdeckungswahrscheinlichkeit / Detection (D)",
+  "scaleFrequency": "Häufigkeit / Frequency (F)",
+  "scaleMonitoring": "Monitoring (M)",
   "scaleValue": "Wert",
   "scaleMeaning": "Bedeutung",
   "scaleDescription": "Beschreibung",

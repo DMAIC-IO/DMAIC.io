@@ -123,7 +123,7 @@
   "fmea": {
     "name": "FMEA",
     "description": "Failure Mode and Effects Analysis with RPN calculation",
-    "whenToUse": "When a process or a design should be surveyed systematically for what can go wrong, what effect it has, how often it occurs and how reliably it is detected — rated by action priority (AIAG-VDA) or risk priority number, with actions and their effect on the rating; not for collecting possible causes without rating them, that is what Ishikawa and the cause-and-effect matrix are for."
+    "whenToUse": "When a process or a design should be surveyed systematically for what can go wrong, what effect it has, how often it occurs and how reliably it is detected — rated by action priority (AIAG-VDA) or risk priority number, with actions and their effect on the rating; as FMEA-MSR also by whether the system notices a failure in customer operation and reacts in time; not for collecting possible causes without rating them, that is what Ishikawa and the cause-and-effect matrix are for."
   },
   "gage-run-chart": {
     "name": "Gage Run Chart",

@@ -5,7 +5,7 @@
       "help": "The rating method: AP rates by action priority (AIAG-VDA) with the levels H, M and L, RPN by the risk priority number severity × occurrence × detection. A new FMEA uses the default from the settings."
     },
     "fmeaType": {
-      "help": "The type of the FMEA: process or design. It selects the action-priority scale texts and only matters with the AP method."
+      "help": "The type of FMEA: process, design or MSR (monitoring and system response in customer operation). It only takes effect with the AP method: process and design select the scale texts, MSR rates severity, frequency and monitoring with a table of its own. Switching keeps all inputs."
     },
     "risks": {
       "help": "The risks in working order, each with id, failure chain, rating, special characteristic, justification and actions.",
@@ -30,6 +30,12 @@
       "control": {
         "help": "The detection control: what detects the failure or its cause before it reaches the customer. It feeds into the detection rating. Free text."
       },
+      "monitoring": {
+        "help": "Monitoring in FMEA-MSR: how the system itself notices the failure or its cause in customer operation, for example through a diagnosis or plausibility check. It feeds the M rating. Free text."
+      },
+      "systemResponse": {
+        "help": "The system response in FMEA-MSR: what the system does after noticing the failure, for example warn, limit performance or change to a safe state. It feeds the M rating. Free text."
+      },
       "specialChar": {
         "help": "The special characteristic: CC for a critical, SC for a significant characteristic, empty for none. From a severity of 9 the card points out that it should be checked, while none is set."
       },
@@ -37,13 +43,19 @@
         "help": "The justification why a risk with high action priority (H) gets no action. With the AP method the field appears while such a risk has neither an action text nor a justification, and stays visible once filled. Free text."
       },
       "sev": {
-        "help": "The severity (S) of the failure for the customer, 1 to 10: 1 means no noticeable effect, 10 a safety hazard or regulatory violation; empty means not yet rated. Together with occurrence and detection it gives the priority: with the AP method through the AIAG-VDA handbook table (H, M or L), with RPN as the product severity × occurrence × detection."
+        "help": "The severity (S) of the failure for the customer, 1 to 10: 1 means no noticeable effect, 10 a safety hazard or regulatory violation; empty means not yet rated. Together with occurrence and detection it gives the priority: with the AP method through the AIAG-VDA handbook table (H, M or L), with RPN as the product severity × occurrence × detection. In FMEA-MSR, the effect the customer still experiences despite monitoring and system response counts if both work reliably (M = 1), otherwise the original effect."
       },
       "occ": {
         "help": "The occurrence (O), 1 to 10: 1 means the failure is unlikely, 10 that it occurs very frequently; empty means not yet rated. Together with severity and detection it gives the priority (AP table or RPN = severity × occurrence × detection)."
       },
       "det": {
         "help": "The detection (D), 1 to 10: 1 means the failure is certain to be detected, 10 that it is almost never detected – so a high number is bad; empty means not yet rated. Together with severity and occurrence it gives the priority (AP table or RPN = severity × occurrence × detection)."
+      },
+      "freq": {
+        "help": "Frequency (F) in FMEA-MSR, 1 to 10: how often the failure cause occurs in customer operation over the service life. 1 means proven to be ruled out, 10 very often or unknown; empty means not rated yet. Together with severity and monitoring it gives the action priority from the MSR table."
+      },
+      "mon": {
+        "help": "Monitoring (M) in FMEA-MSR, 1 to 10: how reliably the system notices the failure and reacts in time. 1 means always, 10 not at all or too late – so a high number is bad; empty means not rated yet. If noticing and reacting differ in quality, the weaker one counts. Together with severity and frequency it gives the action priority from the MSR table."
       },
       "actions": {
         "help": "The actions for this risk in table order, each with its own id.",
@@ -70,6 +82,12 @@
         },
         "deltaD": {
           "help": "By how many levels, 0 to 9, the action is meant to lower the detection number, that is improve detection. The projection of the risk is detection minus the sum over all its actions, at least 1."
+        },
+        "deltaF": {
+          "help": "By how many levels, 0 to 9, the action should lower the frequency (F); applies only to FMEA-MSR. The forecast of the risk is frequency minus the sum over all its actions, at least 1."
+        },
+        "deltaM": {
+          "help": "By how many levels, 0 to 9, the action should lower the monitoring number (M), so improve noticing and reacting; applies only to FMEA-MSR. The forecast of the risk is monitoring minus the sum over all its actions, at least 1."
         }
       }
     },
@@ -110,8 +128,8 @@
       "help": "Sets one field of a risk.",
       "params": {
         "riskId": "The id of the risk. An unknown id is an error.",
-        "field": "Which field: step, failureMode, effect, cause, prevention, control, specialChar, justification, sev, occ or det; each is described under fields.risks. Any other value is an error.",
-        "value": "The value: text for the text fields; for specialChar empty, CC or SC; for sev, occ and det a whole number 1 to 10 (also as numeric text), empty or null takes the rating back. A value outside is an error.",
+        "field": "Which field: step, failureMode, effect, cause, prevention, control, monitoring, systemResponse, specialChar, justification, sev, occ, det, freq or mon; each is described under fields.risks. Any other value is an error.",
+        "value": "The value: text for the text fields; for specialChar empty, CC or SC; for sev, occ, det, freq and mon a whole number 1 to 10 (also as numeric text), empty or null takes the rating back. A value outside is an error.",
         "command": "The command as one object with riskId, field and value."
       }
     },
@@ -141,15 +159,15 @@
       "params": {
         "riskId": "The id of the risk. An unknown id is an error.",
         "actionId": "The id of the action. An id the risk does not have is an error.",
-        "field": "Which field: text, resp, date, done, deltaS, deltaO or deltaD; each is described under fields.risks.actions. Any other value is an error.",
-        "value": "The value: text for text and resp; for date a date YYYY-MM-DD or empty; for done true or false; for deltaS, deltaO and deltaD a whole number 0 to 9 (also as numeric text). A value outside is an error.",
+        "field": "Which field: text, resp, date, done, deltaS, deltaO, deltaD, deltaF or deltaM; each is described under fields.risks.actions. Any other value is an error.",
+        "value": "The value: text for text and resp; for date a date YYYY-MM-DD or empty; for done true or false; for deltaS, deltaO, deltaD, deltaF and deltaM a whole number 0 to 9 (also as numeric text). A value outside is an error.",
         "command": "The command as one object with riskId, actionId, field and value."
       }
     },
     "setScaleValue": {
       "help": "Sets a custom scale text; it replaces the shipped one.",
       "params": {
-        "key": "The key of the scale cell. For the risk priority number these are sevNone, sevNoneDesc, sevLow, sevLowDesc, sevMod, sevModDesc, sevHigh, sevHighDesc, sevVHigh, sevVHighDesc, occUnlikely, occUnlikelyRate, occLow, occLowRate, occMod, occModRate, occHigh, occHighRate, occVHigh, occVHighRate, detCertain, detCertainDesc, detHigh, detHighDesc, detMod, detModDesc, detLow, detLowDesc, detVLow and detVLowDesc; for the action priority ap.<type>.<dimension>.<level>.meaning or .criterion with type process or design, dimension sev, occ or det and level 1 to 10. Any other key is an error.",
+        "key": "The key of the scale cell. For the risk priority number these are sevNone, sevNoneDesc, sevLow, sevLowDesc, sevMod, sevModDesc, sevHigh, sevHighDesc, sevVHigh, sevVHighDesc, occUnlikely, occUnlikelyRate, occLow, occLowRate, occMod, occModRate, occHigh, occHighRate, occVHigh, occVHighRate, detCertain, detCertainDesc, detHigh, detHighDesc, detMod, detModDesc, detLow, detLowDesc, detVLow and detVLowDesc; for the action priority ap.<type>.<dimension>.<level>.meaning or .criterion with type process or design and dimension sev, occ or det, with type msr and dimension sev, freq or mon, level 1 to 10 in both cases. Any other key is an error.",
         "text": "The new text. An empty text leaves the cell empty.",
         "command": "The command as one object with key and text."
       }
@@ -161,7 +179,7 @@
       }
     },
     "sortByPriority": {
-      "help": "Sorts the risks by the active rating method, the most urgent first: with AP by level, then severity, occurrence and detection, with RPN by the risk priority number. Equal risks keep their order.",
+      "help": "Sorts the risks by the active rating method, the most urgent first: with AP by level, then severity, occurrence and detection (in FMEA-MSR severity, frequency and monitoring), with RPN by the risk priority number. Equal risks keep their order.",
       "params": {
         "command": "The command as an empty object."
       }

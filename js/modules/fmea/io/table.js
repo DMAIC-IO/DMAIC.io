@@ -2,7 +2,44 @@
  * D.Mike — FMEA Export: die Risiken als Zeilen (für `exports.table()`); der
  * Exporter macht daraus CSV und XLSX.
  */
-import { rpn, ap, projS, projO, projD, projAp } from '../domain/rating.js';
+import { rpn, ap, projS, projO, projD, projAp, isMsr, msrRating, projF, projM } from '../domain/rating.js';
+
+/**
+ * The rows of an FMEA-MSR: S, F and M instead of S, O and D, monitoring and
+ * system response instead of the detection control, no RPN. Same layout
+ * otherwise: one row per action, risk columns and targets in the first row of
+ * a risk only. S has no reduction, so its target is S itself.
+ * @param {{ risks: ReadonlyArray<any> }} m
+ * @param {(key: string) => string} t translator of the module
+ * @returns {Array<Array<string|number>>}
+ */
+function msrRows(m, t) {
+  /** @type {Array<Array<string|number>>} */
+  const rows = [[
+    '#', t('step'), t('failureMode'), t('effect'), t('cause'),
+    t('preventionControl'), t('monitoring'), t('systemResponse'), t('specialChar'), t('justification'),
+    'S', 'F', 'M', 'AP',
+    t('action'), t('responsible'), t('dueDate'), t('done'), 'ΔF', 'ΔM',
+    'Proj.S', 'Proj.F', 'Proj.M', 'Proj.AP',
+  ]];
+  m.risks.forEach((risk, idx) => {
+    const head = [idx + 1, risk.step, risk.failureMode, risk.effect, risk.cause,
+      risk.prevention, risk.monitoring, risk.systemResponse, risk.specialChar, risk.justification,
+      risk.sev ?? '', risk.freq ?? '', risk.mon ?? '', msrRating.ap(risk) ?? ''];
+    const targets = [risk.sev ?? '', risk.freq ? projF(risk) : '', risk.mon ? projM(risk) : '', msrRating.projAp(risk) ?? ''];
+    if (!risk.actions.length) {
+      rows.push([...head, '', '', '', '', '', '', ...targets]);
+      return;
+    }
+    risk.actions.forEach((/** @type {any} */ a, /** @type {number} */ ai) => {
+      const cols = [a.text, a.resp, a.date, t(a.done ? 'csvYes' : 'csvNo'), a.deltaF, a.deltaM];
+      rows.push(ai === 0
+        ? [...head, ...cols, ...targets]
+        : [...head.map(() => ''), ...cols, ...targets.map(() => '')]);
+    });
+  });
+  return rows;
+}
 
 /**
  * Kopfzeile wie der Altexport, dann je Maßnahme eine Zeile (ein Risiko ohne
@@ -11,11 +48,13 @@ import { rpn, ap, projS, projO, projD, projAp } from '../domain/rating.js';
  * Folge, Ursache, Vermeidung, Entdeckung, besonderes Merkmal, Begründung,
  * S, O, D, RPN, AP, Maßnahme, Verantwortlich, Zieldatum, Umgesetzt, ΔS, ΔO,
  * ΔD, Ziel-S, Ziel-O, Ziel-D, Ziel-RPN, Ziel-AP. Leere Werte sind `''`.
- * @param {{ risks: ReadonlyArray<any> }} m
+ * Eine FMEA-MSR hat eigene Spalten (`msrRows`).
+ * @param {{ method: string, fmeaType: string, risks: ReadonlyArray<any> }} m
  * @param {(key: string) => string} t Übersetzer des Moduls
  * @returns {Array<Array<string|number>>}
  */
 export function toRows(m, t) {
+  if (isMsr(m)) return msrRows(m, t);
   const yes = t('csvYes');
   const no = t('csvNo');
   /** @type {Array<Array<string|number>>} */

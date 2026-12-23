@@ -70,7 +70,7 @@ suite('fmea: Beispiel', () => {
     const r = plain(read(m));
     assertDeepEqual(Object.keys(r).sort(), ['burndown', 'burndownEdits', 'fmeaType', 'method', 'riskRatings', 'risks', 'scales', 'stats']);
     assertDeepEqual(r.risks, { $bulk: true, kind: 'table', rowCount: 5, columns: ['id', 'step', 'failureMode', 'effect',
-      'cause', 'prevention', 'control', 'specialChar', 'justification', 'sev', 'occ', 'det', 'actions'] });
+      'cause', 'prevention', 'control', 'monitoring', 'systemResponse', 'specialChar', 'justification', 'sev', 'occ', 'det', 'freq', 'mon', 'actions'] });
     assertEqual(r.method, 'ap');
     assertEqual(r.fmeaType, 'process');
     assertDeepEqual(r.scales, {});
@@ -82,7 +82,7 @@ suite('fmea: Beispiel', () => {
     assertEqual(JSON.stringify(risks.map((k) => [k.id, k.sev, k.occ, k.det, k.specialChar,
       k.actions.map((a) => [a.id, a.date, a.done, a.deltaS, a.deltaO, a.deltaD])])), JSON.stringify(LEGACY_RISKS));
     assertDeepEqual(Object.keys(risks[0]), ['id', 'step', 'failureMode', 'effect', 'cause', 'prevention', 'control',
-      'specialChar', 'justification', 'sev', 'occ', 'det', 'actions']);
+      'monitoring', 'systemResponse', 'specialChar', 'justification', 'sev', 'occ', 'det', 'freq', 'mon', 'actions']);
     assertTrue(risks.every((k) => !('collapsed' in k)), 'collapsed bleibt außerhalb von read()');
   });
 });

@@ -55,6 +55,11 @@
         },
         {
           "type": "definition",
+          "term": "FMEA-MSR (Monitoring und Systemreaktion)",
+          "content": "Mit dem FMEA-Typ MSR bewertet das Modul Fehler im Kundenbetrieb statt vor der Auslieferung. Statt O und D gelten F (Frequency: wie oft die Ursache im Betrieb auftritt) und M (Monitoring: wie sicher das System den Fehler erkennt und rechtzeitig reagiert), jeweils 1–10, eine hohe Zahl ist schlecht. Die Aufgabenpriorität kommt aus einer eigenen Tabelle des AIAG-VDA-Handbuchs (2019, mit Korrektur von 2020); eine RPN gibt es dafür nicht. Bei S zählt die ursprüngliche Folge; nur wenn M = 1 ist, zählt die Folge, die nach der Systemreaktion bleibt. Maßnahmen senken F oder M. Senkt eine Maßnahme M auf 1, rechnet die Prognose weiter mit dem eingetragenen S; ist die Maßnahme umgesetzt, S neu bewerten."
+        },
+        {
+          "type": "definition",
           "term": "Vermeidungs- und Entdeckungsmaßnahme",
           "content": "Die Vermeidungsmaßnahme verhindert, dass die Ursache auftritt — sie fließt in die Bewertung A ein. Die Entdeckungsmaßnahme findet den Fehler oder die Ursache, bevor er den Kunden erreicht — sie fließt in E ein. Beide werden getrennt erfasst; in älteren FMEAs steht der bisherige Eintrag „Aktuelle Kontrollmaßnahmen“ im Feld Entdeckungsmaßnahme. Der CSV-Export führt ab Version 1.3.0 beide Spalten sowie besonderes Merkmal und Begründung direkt nach der Ursache."
         },
@@ -75,7 +80,7 @@
         },
         {
           "type": "paragraph",
-          "content": "Oben im Modul wählst du die Bewertung: AP (Vorgabe für neue FMEAs) oder RPN (klassisch). Beim Umschalten bleiben alle Eingaben erhalten, nur die Auswertung ändert sich. Im AP-Modus bestimmt der FMEA-Typ (Prozess oder Design), welche Bewertungsskalen die Skalenreferenz zeigt. Welche Methode und welche FMEA-Art eine neue FMEA anfangs hat, legst du in den Einstellungen unter „Statistik“ → „FMEA“ fest."
+          "content": "Oben im Modul wählst du die Bewertung: AP (Vorgabe für neue FMEAs) oder RPN (klassisch). Beim Umschalten bleiben alle Eingaben erhalten, nur die Auswertung ändert sich. Im AP-Modus bestimmt der FMEA-Typ die Bewertung: Prozess und Design unterscheiden sich in den Skalen der Skalenreferenz, MSR bewertet den Kundenbetrieb nach S, F und M. Welche Methode und welche FMEA-Art eine neue FMEA anfangs hat, legst du in den Einstellungen unter „Statistik“ → „FMEA“ fest."
         },
         {
           "type": "paragraph",

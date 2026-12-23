@@ -2,13 +2,17 @@
   "$schema": "../../../../../schemas/module-ui.schema.json",
   "name": "FMEA",
   "description": "Failure Mode and Effects Analysis with RPN calculation",
-  "whenToUse": "When a process or a design should be surveyed systematically for what can go wrong, what effect it has, how often it occurs and how reliably it is detected — rated by action priority (AIAG-VDA) or risk priority number, with actions and their effect on the rating; not for collecting possible causes without rating them, that is what Ishikawa and the cause-and-effect matrix are for.",
+  "whenToUse": "When a process or a design should be surveyed systematically for what can go wrong, what effect it has, how often it occurs and how reliably it is detected — rated by action priority (AIAG-VDA) or risk priority number, with actions and their effect on the rating; as FMEA-MSR also by whether the system notices a failure in customer operation and reacts in time; not for collecting possible causes without rating them, that is what Ishikawa and the cause-and-effect matrix are for.",
   "abbrS": "S",
   "abbrO": "O",
   "abbrD": "D",
+  "abbrF": "F",
+  "abbrM": "M",
   "abbrDeltaS": "ΔS",
   "abbrDeltaO": "ΔO",
   "abbrDeltaD": "ΔD",
+  "abbrDeltaF": "ΔF",
+  "abbrDeltaM": "ΔM",
   "addRisk": "Add Risk",
   "scales": "Scales",
   "scalesShow": "Show scales",
@@ -19,7 +23,9 @@
   "fmeaTypeLabel": "FMEA type",
   "fmeaTypeProcess": "Process",
   "fmeaTypeDesign": "Design",
+  "fmeaTypeMsr": "MSR",
   "sortByPriority": "Sort by priority",
+  "sortedByMsr": "Sorted by AP (H → L, then S, F, M)",
   "sortedByAP": "Sorted by AP (H → L, then S, O, D)",
   "statApHigh": "AP high (H)",
   "statApMedium": "AP medium (M)",
@@ -27,6 +33,7 @@
   "statRated": "Rated",
   "apScaleCriterion": "Criterion",
   "apMatrixTitle": "Action Priority (AIAG-VDA)",
+  "msrMatrixTitle": "Action Priority FMEA-MSR (AIAG-VDA)",
   "apSourceNote": "Scale texts: our own wording based on the AIAG-VDA FMEA Handbook (2019). AP assignment per the handbook's table. All texts can be edited.",
   "ap": {
     "process": {
@@ -284,6 +291,134 @@
           "criterion": "No test or inspection method in place."
         }
       }
+    },
+    "msr": {
+      "sev": {
+        "1": {
+          "meaning": "No effect",
+          "criterion": "The customer notices nothing."
+        },
+        "2": {
+          "meaning": "Hardly annoying",
+          "criterion": "Only single customers notice the irregularity."
+        },
+        "3": {
+          "meaning": "Moderately annoying",
+          "criterion": "Many customers notice the irregularity."
+        },
+        "4": {
+          "meaning": "Clearly annoying",
+          "criterion": "Most customers perceive the irregularity as annoying."
+        },
+        "5": {
+          "meaning": "Secondary function reduced",
+          "criterion": "Operation can continue, an additional function works less well."
+        },
+        "6": {
+          "meaning": "Secondary function fails",
+          "criterion": "Operation can continue, an additional function is missing."
+        },
+        "7": {
+          "meaning": "Primary function reduced",
+          "criterion": "Operation can continue with noticeably limited performance."
+        },
+        "8": {
+          "meaning": "Primary function fails",
+          "criterion": "The product can no longer be used as intended."
+        },
+        "9": {
+          "meaning": "Regulation violated",
+          "criterion": "A legal or regulatory requirement is not met in operation."
+        },
+        "10": {
+          "meaning": "Safety at risk",
+          "criterion": "People are in danger during customer operation."
+        }
+      },
+      "freq": {
+        "1": {
+          "meaning": "Ruled out",
+          "criterion": "The cause provably cannot occur; the proof is documented."
+        },
+        "2": {
+          "meaning": "Extremely low",
+          "criterion": "No case expected, but a single case is not ruled out."
+        },
+        "3": {
+          "meaning": "Very low",
+          "criterion": "At most single cases expected in the field."
+        },
+        "4": {
+          "meaning": "Low",
+          "criterion": "A small number of cases expected in the field."
+        },
+        "5": {
+          "meaning": "Medium",
+          "criterion": "The cause will probably occur now and then in the field."
+        },
+        "6": {
+          "meaning": "Medium",
+          "criterion": "The cause will probably occur time and again in the field."
+        },
+        "7": {
+          "meaning": "Medium",
+          "criterion": "The cause will probably occur regularly in the field."
+        },
+        "8": {
+          "meaning": "High",
+          "criterion": "The cause will probably occur often in the field."
+        },
+        "9": {
+          "meaning": "High",
+          "criterion": "The cause must be expected in operation."
+        },
+        "10": {
+          "meaning": "Extremely high",
+          "criterion": "Frequency in the field unknown or not acceptable."
+        }
+      },
+      "mon": {
+        "1": {
+          "meaning": "Reliable",
+          "criterion": "The failure is always noticed and the system always reacts in time; the original effect does not occur."
+        },
+        "2": {
+          "meaning": "Very high",
+          "criterion": "Noticed almost without gaps, response in time."
+        },
+        "3": {
+          "meaning": "High",
+          "criterion": "Noticed almost always, response time largely constant."
+        },
+        "4": {
+          "meaning": "Rather high",
+          "criterion": "Noticed in operation in most cases, response usually in time."
+        },
+        "5": {
+          "meaning": "Medium",
+          "criterion": "Noticed during operation, response time varies."
+        },
+        "6": {
+          "meaning": "Medium",
+          "criterion": "Noticed only at power-up, response time varies."
+        },
+        "7": {
+          "meaning": "Rather low",
+          "criterion": "Noticing is uncertain; many cases stay unnoticed."
+        },
+        "8": {
+          "meaning": "Low",
+          "criterion": "Noticed only in a few operating states."
+        },
+        "9": {
+          "meaning": "Very low",
+          "criterion": "The failure almost always goes unnoticed in operation."
+        },
+        "10": {
+          "meaning": "Not effective",
+          "criterion": "No monitoring, or the response comes too late."
+        }
+      }
     }
   },
   "sortedByRPN": "Sorted by RPN (descending)",
@@ -296,6 +431,10 @@
   "causePlaceholder": "Why could the failure occur?",
   "currentControls": "Detection control",
   "controlPlaceholder": "How is the failure or its cause detected?",
+  "monitoring": "Monitoring",
+  "monitoringPlaceholder": "How does the system notice the failure in operation?",
+  "systemResponse": "System response",
+  "systemResponsePlaceholder": "What does the system do after noticing it?",
   "preventionControl": "Prevention control",
   "preventionPlaceholder": "What already prevents the cause?",
   "specialChar": "Special characteristic",
@@ -310,6 +449,8 @@
   "tipS": "Severity – How severe is the effect of the failure on the customer? (1 = none, 10 = critical)",
   "tipO": "Occurrence – How likely is it that the failure occurs? (1 = unlikely, 10 = very frequent)",
   "tipD": "Detection – How likely is it that the failure is detected before delivery? (1 = certain, 10 = almost impossible)",
+  "tipF": "Frequency – How often does the cause occur in customer operation? (1 = ruled out, 10 = very often or unknown)",
+  "tipM": "Monitoring – How reliably does the system notice the failure and react in time? (1 = always, 10 = not at all)",
   "actionsSection": "Actions & Impact Projection",
   "action": "Action",
   "actionPlaceholder": "Describe action...",
@@ -332,6 +473,8 @@
   "scaleSeverity": "Severity (S)",
   "scaleOccurrence": "Occurrence (O)",
   "scaleDetection": "Detection (D)",
+  "scaleFrequency": "Frequency (F)",
+  "scaleMonitoring": "Monitoring (M)",
   "scaleValue": "Value",
   "scaleMeaning": "Meaning",
   "scaleDescription": "Description",

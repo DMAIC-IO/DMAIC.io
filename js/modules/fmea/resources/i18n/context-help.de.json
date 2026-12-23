@@ -5,7 +5,7 @@
       "help": "Die Bewertungsmethode: AP bewertet nach Aufgabenpriorität (AIAG-VDA) mit den Stufen H, M und L, RPN nach der Risikoprioritätszahl Bedeutung × Auftreten × Entdeckung. Eine neue FMEA nutzt die Vorgabe aus den Einstellungen."
     },
     "fmeaType": {
-      "help": "Die Art der FMEA: Prozess oder Design (Konstruktion). Sie wählt die Skalentexte der Aufgabenpriorität aus und wirkt nur bei der Methode AP."
+      "help": "Die Art der FMEA: Prozess, Design (Konstruktion) oder MSR (Monitoring und Systemreaktion im Kundenbetrieb). Sie wirkt nur bei der Methode AP: Prozess und Design wählen die Skalentexte aus, MSR bewertet Bedeutung, Häufigkeit und Monitoring nach einer eigenen Tabelle. Beim Umschalten bleiben alle Eingaben erhalten."
     },
     "risks": {
       "help": "Die Risiken in Bearbeitungsreihenfolge, jedes mit Kennung, Fehlerkette, Bewertung, besonderem Merkmal, Begründung und Maßnahmen.",
@@ -30,6 +30,12 @@
       "control": {
         "help": "Die Entdeckungsmaßnahme: was den Fehler oder seine Ursache entdeckt, bevor er den Kunden erreicht. Sie fließt in die Bewertung der Entdeckung ein. Freier Text."
       },
+      "monitoring": {
+        "help": "Das Monitoring bei FMEA-MSR: wie das System den Fehler oder seine Ursache im Kundenbetrieb selbst erkennt, zum Beispiel über eine Diagnose oder Plausibilitätsprüfung. Es fließt in die Bewertung M ein. Freier Text."
+      },
+      "systemResponse": {
+        "help": "Die Systemreaktion bei FMEA-MSR: was das System nach dem Erkennen tut, zum Beispiel warnen, die Leistung begrenzen oder in einen sicheren Zustand wechseln. Sie fließt in die Bewertung M ein. Freier Text."
+      },
       "specialChar": {
         "help": "Das besondere Merkmal: CC für ein kritisches, SC für ein signifikantes Merkmal, leer für keines. Ab einer Bedeutung von 9 weist die Karte darauf hin, es zu prüfen, solange noch keines gesetzt ist."
       },
@@ -37,13 +43,19 @@
         "help": "Die Begründung, warum ein Risiko mit hoher Aufgabenpriorität (H) keine Maßnahme bekommt. Das Feld erscheint bei der Methode AP, solange ein solches Risiko weder einen Maßnahmentext noch eine Begründung hat, und bleibt sichtbar, sobald es gefüllt ist. Freier Text."
       },
       "sev": {
-        "help": "Die Bedeutung (S) des Fehlers für den Kunden, 1 bis 10: 1 heißt kein erkennbarer Effekt, 10 Sicherheitsgefährdung oder Gesetzesverstoß; leer heißt noch nicht bewertet. Zusammen mit Auftreten und Entdeckung ergibt sie die Priorität: bei der Methode AP über die Tabelle des AIAG-VDA-Handbuchs (H, M oder L), bei RPN als Produkt Bedeutung × Auftreten × Entdeckung."
+        "help": "Die Bedeutung (S) des Fehlers für den Kunden, 1 bis 10: 1 heißt kein erkennbarer Effekt, 10 Sicherheitsgefährdung oder Gesetzesverstoß; leer heißt noch nicht bewertet. Zusammen mit Auftreten und Entdeckung ergibt sie die Priorität: bei der Methode AP über die Tabelle des AIAG-VDA-Handbuchs (H, M oder L), bei RPN als Produkt Bedeutung × Auftreten × Entdeckung. Bei FMEA-MSR zählt die Folge, die der Kunde trotz Monitoring und Systemreaktion noch erlebt, sofern beide zuverlässig wirken (M = 1), sonst die ursprüngliche Folge."
       },
       "occ": {
         "help": "Das Auftreten (O), 1 bis 10: 1 heißt, der Fehler ist unwahrscheinlich, 10 er tritt sehr häufig auf; leer heißt noch nicht bewertet. Zusammen mit Bedeutung und Entdeckung ergibt es die Priorität (AP-Tabelle bzw. RPN = Bedeutung × Auftreten × Entdeckung)."
       },
       "det": {
         "help": "Die Entdeckung (D), 1 bis 10: 1 heißt, der Fehler wird sicher entdeckt, 10 er wird fast nie entdeckt – eine hohe Zahl ist also schlecht; leer heißt noch nicht bewertet. Zusammen mit Bedeutung und Auftreten ergibt sie die Priorität (AP-Tabelle bzw. RPN = Bedeutung × Auftreten × Entdeckung)."
+      },
+      "freq": {
+        "help": "Die Häufigkeit (F) bei FMEA-MSR, 1 bis 10: wie oft die Fehlerursache im Kundenbetrieb über die Lebensdauer auftritt. 1 heißt nachweislich ausgeschlossen, 10 sehr häufig oder nicht bekannt; leer heißt noch nicht bewertet. Zusammen mit Bedeutung und Monitoring ergibt sie die Aufgabenpriorität aus der MSR-Tabelle."
+      },
+      "mon": {
+        "help": "Das Monitoring (M) bei FMEA-MSR, 1 bis 10: wie sicher das System den Fehler erkennt und rechtzeitig reagiert. 1 heißt immer, 10 heißt gar nicht oder zu spät – eine hohe Zahl ist also schlecht; leer heißt noch nicht bewertet. Sind Erkennen und Reagieren verschieden gut, zählt das schwächere. Zusammen mit Bedeutung und Häufigkeit ergibt es die Aufgabenpriorität aus der MSR-Tabelle."
       },
       "actions": {
         "help": "Die Maßnahmen zu diesem Risiko in Tabellenreihenfolge, jede mit eigener Kennung.",
@@ -70,6 +82,12 @@
         },
         "deltaD": {
           "help": "Um wie viele Stufen, 0 bis 9, die Maßnahme die Entdeckungszahl senken soll, die Entdeckung also verbessert. Die Prognose des Risikos ist Entdeckung minus die Summe über alle seine Maßnahmen, mindestens 1."
+        },
+        "deltaF": {
+          "help": "Um wie viele Stufen, 0 bis 9, die Maßnahme die Häufigkeit (F) senken soll; gilt nur bei FMEA-MSR. Die Prognose des Risikos ist Häufigkeit minus die Summe über alle seine Maßnahmen, mindestens 1."
+        },
+        "deltaM": {
+          "help": "Um wie viele Stufen, 0 bis 9, die Maßnahme die Monitoringzahl (M) senken soll, Erkennen und Reagieren also verbessert; gilt nur bei FMEA-MSR. Die Prognose des Risikos ist Monitoring minus die Summe über alle seine Maßnahmen, mindestens 1."
         }
       }
     },
@@ -110,8 +128,8 @@
       "help": "Setzt ein Feld eines Risikos.",
       "params": {
         "riskId": "Die Kennung des Risikos. Eine unbekannte Kennung ist ein Fehler.",
-        "field": "Welches Feld: step, failureMode, effect, cause, prevention, control, specialChar, justification, sev, occ oder det; jedes ist unter fields.risks beschrieben. Jeder andere Wert ist ein Fehler.",
-        "value": "Der Wert: Text für die Textfelder; für specialChar leer, CC oder SC; für sev, occ und det eine ganze Zahl 1 bis 10 (auch als Zahlentext), leer oder null nimmt die Bewertung zurück. Ein Wert außerhalb ist ein Fehler.",
+        "field": "Welches Feld: step, failureMode, effect, cause, prevention, control, monitoring, systemResponse, specialChar, justification, sev, occ, det, freq oder mon; jedes ist unter fields.risks beschrieben. Jeder andere Wert ist ein Fehler.",
+        "value": "Der Wert: Text für die Textfelder; für specialChar leer, CC oder SC; für sev, occ, det, freq und mon eine ganze Zahl 1 bis 10 (auch als Zahlentext), leer oder null nimmt die Bewertung zurück. Ein Wert außerhalb ist ein Fehler.",
         "command": "Das Kommando als ein Objekt mit riskId, field und value."
       }
     },
@@ -141,15 +159,15 @@
       "params": {
         "riskId": "Die Kennung des Risikos. Eine unbekannte Kennung ist ein Fehler.",
         "actionId": "Die Kennung der Maßnahme. Eine Kennung, die das Risiko nicht hat, ist ein Fehler.",
-        "field": "Welches Feld: text, resp, date, done, deltaS, deltaO oder deltaD; jedes ist unter fields.risks.actions beschrieben. Jeder andere Wert ist ein Fehler.",
-        "value": "Der Wert: Text für text und resp; für date ein Datum JJJJ-MM-TT oder leer; für done wahr oder falsch; für deltaS, deltaO und deltaD eine ganze Zahl 0 bis 9 (auch als Zahlentext). Ein Wert außerhalb ist ein Fehler.",
+        "field": "Welches Feld: text, resp, date, done, deltaS, deltaO, deltaD, deltaF oder deltaM; jedes ist unter fields.risks.actions beschrieben. Jeder andere Wert ist ein Fehler.",
+        "value": "Der Wert: Text für text und resp; für date ein Datum JJJJ-MM-TT oder leer; für done wahr oder falsch; für deltaS, deltaO, deltaD, deltaF und deltaM eine ganze Zahl 0 bis 9 (auch als Zahlentext). Ein Wert außerhalb ist ein Fehler.",
         "command": "Das Kommando als ein Objekt mit riskId, actionId, field und value."
       }
     },
     "setScaleValue": {
       "help": "Setzt einen eigenen Skalentext; er ersetzt den mitgelieferten.",
       "params": {
-        "key": "Der Schlüssel der Skalenzelle. Bei der Risikoprioritätszahl sind es sevNone, sevNoneDesc, sevLow, sevLowDesc, sevMod, sevModDesc, sevHigh, sevHighDesc, sevVHigh, sevVHighDesc, occUnlikely, occUnlikelyRate, occLow, occLowRate, occMod, occModRate, occHigh, occHighRate, occVHigh, occVHighRate, detCertain, detCertainDesc, detHigh, detHighDesc, detMod, detModDesc, detLow, detLowDesc, detVLow und detVLowDesc; bei der Aufgabenpriorität ap.<art>.<dimension>.<stufe>.meaning bzw. .criterion mit art process oder design, dimension sev, occ oder det und stufe 1 bis 10. Jeder andere Schlüssel ist ein Fehler.",
+        "key": "Der Schlüssel der Skalenzelle. Bei der Risikoprioritätszahl sind es sevNone, sevNoneDesc, sevLow, sevLowDesc, sevMod, sevModDesc, sevHigh, sevHighDesc, sevVHigh, sevVHighDesc, occUnlikely, occUnlikelyRate, occLow, occLowRate, occMod, occModRate, occHigh, occHighRate, occVHigh, occVHighRate, detCertain, detCertainDesc, detHigh, detHighDesc, detMod, detModDesc, detLow, detLowDesc, detVLow und detVLowDesc; bei der Aufgabenpriorität ap.<art>.<dimension>.<stufe>.meaning bzw. .criterion mit art process oder design und dimension sev, occ oder det, mit art msr und dimension sev, freq oder mon, stufe jeweils 1 bis 10. Jeder andere Schlüssel ist ein Fehler.",
         "text": "Der neue Text. Ein leerer Text lässt die Zelle leer.",
         "command": "Das Kommando als ein Objekt mit key und text."
       }
@@ -161,7 +179,7 @@
       }
     },
     "sortByPriority": {
-      "help": "Sortiert die Risiken nach der aktiven Bewertungsmethode, das dringendste zuerst: bei AP nach Stufe, dann Bedeutung, Auftreten und Entdeckung, bei RPN nach der Risikoprioritätszahl. Gleichrangige behalten ihre Reihenfolge.",
+      "help": "Sortiert die Risiken nach der aktiven Bewertungsmethode, das dringendste zuerst: bei AP nach Stufe, dann Bedeutung, Auftreten und Entdeckung (bei FMEA-MSR Bedeutung, Häufigkeit und Monitoring), bei RPN nach der Risikoprioritätszahl. Gleichrangige behalten ihre Reihenfolge.",
       "params": {
         "command": "Das Kommando als leeres Objekt."
       }
