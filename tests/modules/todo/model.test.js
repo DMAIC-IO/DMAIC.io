@@ -1,6 +1,6 @@
 /**
  * Tests for modules/todo/domain/model.js — Schema und Vorgaben, gespeicherte
- * Stände '1.0' (auch das Altprojekt), Versionsprüfung, die Invariante
+ * Stände '1.1' (auch das Altprojekt), Versionsprüfung, die Invariante
  * `itemIds` (streng, mit Reparatur, beim Schreiben), alle Kommandos samt
  * Ablehnungen, `moveTodo` mit und ohne angezeigte Folge, `updateTodo`,
  * `sortBy`, `hasContent`, die Lesefläche ohne Ansichtsfelder und der
@@ -12,23 +12,26 @@ import { setModelName, setFields } from '../../../js/core/model.js';
 import { loadModel } from '../../../js/core/initial-model.js';
 import { schemaApiEntry, readSchemaModel } from '../../../js/core/api/api-schema.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
+import { todayISO } from '../../../js/core/local-date.js';
 
 setModelName(State, 'todo');
 
-const SCHEMA = { _schema: { name: 'todo', version: '1.0' } };
+const SCHEMA = { _schema: { name: 'todo', version: '1.1' } };
 const VIEW = { filterStatus: 'all', filterOwner: 'all', search: '', sortCol: 'due', sortAsc: true };
+/** The three keys of 1.1 as the migration leaves them. */
+const BLANK = { priority: '', kind: '', created: '' };
 const EMPTY = { ...SCHEMA, items: [], ...VIEW };
 
-/** Liste 1 des Altprojekts (`legacy-project.json`), gespeichert mit `_schema` '1.0'. */
+/** Liste 1 des Altprojekts (`legacy-project.json`), gespeichert mit `_schema` '1.1'. */
 const LEGACY = {
   ...SCHEMA,
   items: [
-    { id: 't-a', text: 'Lieferantenaudit planen', owner: 'Jürgen Weiß', due: '2026-06-05', status: 'open', cal: true },
-    { id: 't-b', text: 'Prüfmittel kalibrieren', owner: 'Anna Müller', due: '2026-06-03', status: 'in-progress', cal: true },
-    { id: 't-c', text: 'Maßnahmenplan prüfen', owner: 'Jürgen Weiß', due: 'KW 23', status: 'open', cal: false },
-    { id: 't-d', text: 'Schulung Öffnungszeiten', owner: 'Anna Müller', due: '2026-06-10', status: 'open', cal: true },
-    { id: 't-e', text: 'Abschlussbericht', owner: '', due: '', status: 'done', cal: false },
-    { id: 't-f', text: 'Ersatzteile bestellen', owner: 'Björn Groß', due: '2026-06-12', status: 'blocked', cal: true },
+    { id: 't-a', text: 'Lieferantenaudit planen', owner: 'Jürgen Weiß', due: '2026-06-05', status: 'open', cal: true, ...BLANK },
+    { id: 't-b', text: 'Prüfmittel kalibrieren', owner: 'Anna Müller', due: '2026-06-03', status: 'in-progress', cal: true, ...BLANK },
+    { id: 't-c', text: 'Maßnahmenplan prüfen', owner: 'Jürgen Weiß', due: 'KW 23', status: 'open', cal: false, ...BLANK },
+    { id: 't-d', text: 'Schulung Öffnungszeiten', owner: 'Anna Müller', due: '2026-06-10', status: 'open', cal: true, ...BLANK },
+    { id: 't-e', text: 'Abschlussbericht', owner: '', due: '', status: 'done', cal: false, ...BLANK },
+    { id: 't-f', text: 'Ersatzteile bestellen', owner: 'Björn Groß', due: '2026-06-12', status: 'blocked', cal: true, ...BLANK },
   ],
   filterStatus: 'open', filterOwner: 'all', search: 'plan', sortCol: 'manual', sortAsc: true,
 };
@@ -54,15 +57,15 @@ function repaired(j) {
 
 /** Model mit Einträgen a, b, c, d (Text = id). @param {...string} list @returns {any} */
 function withItems(...list) {
-  return State.fromJSON({ ...SCHEMA, items: list.map((id) => ({ id, text: id, owner: '', due: '', status: 'open', cal: false })) });
+  return State.fromJSON({ ...SCHEMA, items: list.map((id) => ({ id, text: id, owner: '', due: '', status: 'open', cal: false, ...BLANK })) });
 }
 
 suite('todo Model — Schema und Vorgaben', () => {
   test('Felder, Ansichtsfelder und Version', () => {
     assertDeepEqual(Object.keys(State.schema.fields), ['items']);
     assertDeepEqual(Object.keys(State.schema.view), ['filterStatus', 'filterOwner', 'search', 'sortCol', 'sortAsc']);
-    assertEqual(State.schema.version, '1.0');
-    assertDeepEqual(Object.keys(State.schema.migrations), ['0→1.0']);
+    assertEqual(State.schema.version, '1.1');
+    assertDeepEqual(Object.keys(State.schema.migrations), ['0→1.0', '1.0→1.1']);
     assertDeepEqual(Object.keys(State.schema.derived), ['statusCounts']);
   });
   test('Vorgaben: leer, Filter „alle“, Sortierung nach Zieldatum aufsteigend; kein Inhalt', () => {
@@ -72,7 +75,7 @@ suite('todo Model — Schema und Vorgaben', () => {
   });
 });
 
-suite('todo Model — gespeicherter Stand 1.0', () => {
+suite('todo Model — gespeicherter Stand 1.1', () => {
   test('lädt streng und ohne Reparatur, toJSON zeichengleich (auch „KW 23“)', () => {
     assertEqual(thrown(() => State.fromJSON(plain(LEGACY))), null);
     const { m, fields } = repaired(plain(LEGACY));
@@ -92,7 +95,7 @@ suite('todo Model — gespeicherter Stand 1.0', () => {
     assertEqual(json(State.fromJSON({}).toJSON()), json(EMPTY));
   });
   test('ein Eintrag mit fremdem Status oder Nicht-Text ist streng ungültig und entfällt mit Reparatur', () => {
-    for (const bad of [{ status: 'erledigt' }, { text: 3 }, { cal: 'ja' }, { time: '09:03' }, { duration: 2 }]) {
+    for (const bad of [{ status: 'erledigt' }, { text: 3 }, { cal: 'ja' }, { time: '09:03' }, { duration: 2 }, { priority: 'D' }, { kind: 'idea' }, { created: 'gestern' }]) {
       const j = plain(LEGACY);
       Object.assign(j.items[1], bad);
       assertTrue(thrown(() => State.fromJSON(plain(j))) instanceof Error, json(bad));
@@ -107,7 +110,7 @@ suite('todo Model — gespeicherter Stand 1.0', () => {
 });
 
 suite('todo Model — Invariante itemIds', () => {
-  const withIds = (...list) => ({ ...SCHEMA, items: list.map((id) => ({ id, text: id, owner: '', due: '', status: 'open', cal: false })) });
+  const withIds = (...list) => ({ ...SCHEMA, items: list.map((id) => ({ id, text: id, owner: '', due: '', status: 'open', cal: false, ...BLANK })) });
 
   test('leere und doppelte ids sind streng ungültig', () => {
     assertTrue(thrown(() => State.fromJSON(withIds('a', ''))) instanceof Error);
@@ -136,7 +139,7 @@ suite('todo Model — Kommandos', () => {
     const id = m.addTodo({});
     assertEqual(typeof id, 'string');
     assertTrue(id !== '' && id !== 'a');
-    assertDeepEqual(plain(m.items.at(-1)), { id, text: '', owner: '', due: '', status: 'open', cal: false });
+    assertDeepEqual(plain(m.items.at(-1)), { id, text: '', owner: '', due: '', status: 'open', cal: false, priority: '', kind: '', created: todayISO() });
     assertEqual(m.hasContent(), true);
   });
   test('Setter schreiben genau einen Eintrag', () => {
@@ -146,12 +149,17 @@ suite('todo Model — Kommandos', () => {
     m.setTodoDue({ itemId: 'b', isoDate: '2026-12-31' });
     m.setTodoStatus({ itemId: 'b', status: 'in-progress' });
     m.setTodoCalendar({ itemId: 'b', inCalendar: true });
-    assertDeepEqual(plain(m.items[1]), { id: 'b', text: 'Teigruhe messen', owner: 'L. Becker', due: '2026-12-31', status: 'in-progress', cal: true });
-    assertDeepEqual(plain(m.items[0]), { id: 'a', text: 'a', owner: '', due: '', status: 'open', cal: false });
+    m.setTodoPriority({ itemId: 'b', priority: 'A' });
+    m.setTodoKind({ itemId: 'b', kind: 'decision' });
+    assertDeepEqual(plain(m.items[1]), { id: 'b', text: 'Teigruhe messen', owner: 'L. Becker', due: '2026-12-31', status: 'in-progress', cal: true, priority: 'A', kind: 'decision', created: '' });
+    assertDeepEqual(plain(m.items[0]), { id: 'a', text: 'a', owner: '', due: '', status: 'open', cal: false, ...BLANK });
     m.setTodoDue({ itemId: 'b', isoDate: '' });
     m.setTodoText({ itemId: 'b', text: '' });
     assertEqual(m.items[1].due, '');
     assertEqual(m.items[1].text, '');
+    m.setTodoPriority({ itemId: 'b', priority: '' });
+    m.setTodoKind({ itemId: 'b', kind: '' });
+    assertEqual(m.items[1].priority + m.items[1].kind, '');
   });
   test('Ablehnungen: unbekannte id, Status außerhalb, Datum nicht ISO, kein Wahrheitswert, fehlendes Argument', () => {
     const m = withItems('a');
@@ -169,6 +177,10 @@ suite('todo Model — Kommandos', () => {
       ['setTodoDue', { itemId: 'a', isoDate: '31.12.2026' }],
       ['setTodoDue', { itemId: 'a', isoDate: '2026-02-30' }],
       ['setTodoCalendar', { itemId: 'a', inCalendar: 'ja' }],
+      ['setTodoPriority', { itemId: 'fehlt', priority: 'A' }],
+      ['setTodoKind', { itemId: 'fehlt', kind: 'task' }],
+      ['setTodoPriority', { itemId: 'a', priority: 'a' }],
+      ['setTodoKind', { itemId: 'a', kind: 'Aufgabe' }],
       ['setTodoText', { itemId: 'a' }],
       ['setTodoCalendar', { itemId: 'a' }],
       ['setTodoDue', { itemId: 'a' }],
@@ -187,7 +199,7 @@ suite('todo Model — Kommandos', () => {
   test('updateTodo ändert die genannten Angaben, die übrigen bleiben; prüft Datum, Raster und Dauer', () => {
     const m = withItems('a');
     m.updateTodo({ itemId: 'a', text: 'Neu', due: '2026-06-10', time: '14:05', duration: 45 });
-    assertDeepEqual(plain(m.items[0]), { id: 'a', text: 'Neu', owner: '', due: '2026-06-10', status: 'open', cal: false, time: '14:05', duration: 45 });
+    assertDeepEqual(plain(m.items[0]), { id: 'a', text: 'Neu', owner: '', due: '2026-06-10', status: 'open', cal: false, ...BLANK, time: '14:05', duration: 45 });
     m.updateTodo({ itemId: 'a', time: '08:00' });
     assertEqual(m.items[0].text, 'Neu');
     assertEqual(m.items[0].duration, 45);
@@ -300,7 +312,7 @@ suite('todo Model — Lesefläche und API-Katalog', () => {
   test('Katalog: read und die Kommandos mit Objekt-Argumenten, ohne sortBy', () => {
     assertDeepEqual(Object.keys(entry.actions), [
       'read', 'addTodo', 'setTodoText', 'setTodoOwner', 'setTodoDue', 'setTodoStatus',
-      'setTodoCalendar', 'removeTodo', 'moveTodo', 'updateTodo',
+      'setTodoCalendar', 'setTodoPriority', 'setTodoKind', 'removeTodo', 'moveTodo', 'updateTodo',
     ]);
     assertDeepEqual(Object.keys(entry.actions.moveTodo.keys), ['itemId', 'to', 'shownIds']);
     assertDeepEqual(Object.keys(entry.actions.updateTodo.keys), ['itemId', 'text', 'due', 'time', 'duration']);

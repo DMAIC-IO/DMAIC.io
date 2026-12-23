@@ -5,7 +5,9 @@
  * Suche und Sortierung sind Ansichtsfelder — gespeichert, aber nicht im
  * Lesezustand der API. `time` und `duration` eines Eintrags setzt
  * nur der Kalender (Beginn und Dauer des Aufgabentermins); fehlen sie, nimmt
- * er 09:00 und 30 Minuten. Ohne DOM, ohne i18n.
+ * er 09:00 und 30 Minuten. `priority` und `kind` sind freiwillig (`''`);
+ * `created` setzt `addTodo`, Aufgaben aus älteren Ständen haben es leer.
+ * Ohne DOM, ohne i18n.
  *
  * Gespeichert: `{ _schema, items, filterStatus, filterOwner, search, sortCol,
  * sortAsc }`. Dass jede id nichtleer und eindeutig ist, sichert die
@@ -15,10 +17,11 @@
 import { defineModel, command, list, object, text, oneOf, boolean, number, time, date, idOf, index } from '../../../core/model.js';
 import { uid } from '../../../core/uid.js';
 import { requireForm } from '../../../core/validate.js';
-import { from0, fillItemIds } from './migrations.js';
+import { todayISO } from '../../../core/local-date.js';
+import { from0, from10, fillItemIds } from './migrations.js';
 import { statusCounts } from './list.js';
 
-export { STATUSES, SORT_COLUMNS } from './list.js';
+export { STATUSES, PRIORITIES, KINDS, SORT_COLUMNS } from './list.js';
 
 /**
  * Der Eintrag zu einer id; `idOf` hat sie schon geprüft.
@@ -28,8 +31,8 @@ export { STATUSES, SORT_COLUMNS } from './list.js';
 const itemOf = (m, id) => m.items.find((i) => i.id === id);
 
 export const State = defineModel({
-  version: '1.0',
-  migrations: { '0→1.0': from0 },
+  version: '1.1',
+  migrations: { '0→1.0': from0, '1.0→1.1': from10 },
   fields: {
     /** die Aufgaben in gespeicherter Reihenfolge */
     items: list(object({
@@ -39,6 +42,9 @@ export const State = defineModel({
       due: text(),
       status: oneOf(['open', 'in-progress', 'done', 'blocked']),
       cal: boolean(),
+      priority: oneOf(['', 'A', 'B', 'C']),
+      kind: oneOf(['', 'task', 'decision', 'info']),
+      created: date({ empty: true }),
       time: time({ step: 5, optional: true }),
       duration: number({ integer: true, min: 5, optional: true }),
     }), { bulk: true }),
@@ -47,7 +53,7 @@ export const State = defineModel({
     filterStatus: oneOf(['all', 'open', 'in-progress', 'done', 'blocked']),
     filterOwner: text({ default: 'all' }),
     search: text(),
-    sortCol: oneOf(['text', 'owner', 'due', 'status', 'manual'], { default: 'due' }),
+    sortCol: oneOf(['text', 'owner', 'priority', 'kind', 'created', 'due', 'status', 'manual'], { default: 'due' }),
     sortAsc: boolean({ default: true }),
   },
   invariants: {
@@ -65,7 +71,7 @@ export const State = defineModel({
       returns: text(),
       run() {
         const id = uid();
-        this.items.push({ id, text: '', owner: '', due: '', status: 'open', cal: false });
+        this.items.push({ id, text: '', owner: '', due: '', status: 'open', cal: false, priority: '', kind: '', created: todayISO() });
         return id;
       },
     }),
@@ -88,6 +94,14 @@ export const State = defineModel({
     setTodoCalendar: command({
       params: { itemId: idOf('items'), inCalendar: boolean() },
       run({ itemId, inCalendar }) { itemOf(this, itemId).cal = inCalendar; },
+    }),
+    setTodoPriority: command({
+      params: { itemId: idOf('items'), priority: oneOf(['', 'A', 'B', 'C']) },
+      run({ itemId, priority }) { itemOf(this, itemId).priority = priority; },
+    }),
+    setTodoKind: command({
+      params: { itemId: idOf('items'), kind: oneOf(['', 'task', 'decision', 'info']) },
+      run({ itemId, kind }) { itemOf(this, itemId).kind = kind; },
     }),
     removeTodo: command({
       params: { itemId: idOf('items') },
@@ -127,7 +141,7 @@ export const State = defineModel({
     // aufsteigend. Nur Ansicht; nicht im API-Katalog.
     sortBy: command({
       api: false,
-      params: { column: oneOf(['text', 'owner', 'due', 'status']) },
+      params: { column: oneOf(['text', 'owner', 'priority', 'kind', 'created', 'due', 'status']) },
       run({ column }) {
         if (this.sortCol === column) {
           this.sortAsc = !this.sortAsc;

@@ -49,7 +49,7 @@ suite('todo: Beispiele', () => {
       const m = State.fromJSON(plain(data), { repair: true, onRepair: (f) => repairs.push(f) });
       assertEqual(repairs.length, 0, repairs.join());
       assertTrue(m.hasContent(), 'hasContent');
-      const legacyItems = raw.items.map((i) => ({ id: i.id, text: i.text, owner: i.owner, due: due(i.due), status: i.status, cal: i.cal === true }));
+      const legacyItems = raw.items.map((i) => ({ id: i.id, text: i.text, owner: i.owner, due: due(i.due), status: i.status, cal: i.cal === true, priority: '', kind: '', created: '' }));
       const read = readSchemaModel(schemaApiEntry(State), m, { fields: ['items'] });
       assertEqual(JSON.stringify(read), JSON.stringify({ items: legacyItems }));
       assertEqual(m.sortCol, raw.sortCol);

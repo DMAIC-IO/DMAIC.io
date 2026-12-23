@@ -169,6 +169,13 @@ const CONTENT_BUMPS = {
       })),
     }),
   },
+  todo: {
+    from: ['1.0'],
+    expected: (/** @type {any} */ saved) => ({
+      ...saved,
+      items: saved.items.map((/** @type {any} */ item) => ({ ...item, priority: '', kind: '', created: '' })),
+    }),
+  },
   'pairwise-comparison': {
     from: ['1.0'],
     expected: (/** @type {any} */ saved) => ({

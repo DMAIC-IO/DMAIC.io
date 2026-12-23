@@ -10,10 +10,10 @@
  * (Kalenderspalte); dazu der Fokus auf den Text einer neuen Aufgabe.
  */
 import { createModule } from '../../../core/template-module.js';
-import { todayISO } from '../../../core/local-date.js';
+import { todayISO, dateLabel } from '../../../core/local-date.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
-import { STATUSES, isOverdue, owners, visibleItems } from '../domain/list.js';
+import { STATUSES, PRIORITIES, KINDS, isOverdue, owners, visibleItems } from '../domain/list.js';
 import { fromExample } from '../io/example.js';
 import { reorder } from '../interaction/reorder.js';
 import { UiState } from './state.js';
@@ -94,6 +94,16 @@ export default createModule({
       get hasShown() { return this.shownItems.length > 0; },
       /** @param {string} s @returns {string} der übersetzte Name eines Status */
       statusName(s) { return this.t(`status_${s}`); },
+      /** The priorities in list order. @returns {ReadonlyArray<string>} */
+      get priorities() { return PRIORITIES; },
+      /** The kinds of entry in list order. @returns {ReadonlyArray<string>} */
+      get kinds() { return KINDS; },
+      /** @param {Item} item @returns {string|null} what the priority means, as a tooltip */
+      priorityTitle(item) { return item.priority ? this.t(`priority_${item.priority}`) : null; },
+      /** @param {string} k @returns {string} translated name of a kind; empty for none */
+      kindName(k) { return k ? this.t(`kind_${k}`) : ''; },
+      /** @param {Item} item @returns {string} creation date in the app language, or a dash */
+      createdLabel(item) { return item.created ? dateLabel(item.created, ctx.i18n.getLanguage()) : '—'; },
       /** @param {Item} item @returns {boolean} */
       isDone(item) { return item.status === 'done'; },
       /**
@@ -123,8 +133,8 @@ export default createModule({
       // ─── Tabellenexport (x-table-export) ─────────────────
       /**
        * Die angezeigten Aufgaben (Filter, Suche, Sortierung wie in der
-       * Tabelle): Text, Verantwortlicher, Zieldatum (ISO, leer → null),
-       * Status als Name; mit Kalender zusätzlich die Marke als Wahrheitswert.
+       * Tabelle): Text, Verantwortlicher, Priorität, Art als Name, Anlage-
+       * und Zieldatum (ISO), Status als Name; leere Angaben → null; mit Kalender zusätzlich die Marke als Wahrheitswert.
        * Ohne angezeigte Aufgabe `null`.
        * @returns {import('../../../core/table-export/descriptor.js').TableDescriptor|null}
        */
@@ -136,6 +146,9 @@ export default createModule({
         const columns = [
           { label: this.t('colText'), type: 'text' },
           { label: this.t('colOwner'), type: 'text' },
+          { label: this.t('colPriority'), type: 'text' },
+          { label: this.t('colKind'), type: 'text' },
+          { label: this.t('colCreated'), type: 'text' },
           { label: this.t('colDue'), type: 'text' },
           { label: this.t('colStatus'), type: 'text' },
         ];
@@ -145,7 +158,8 @@ export default createModule({
           columns,
           rows: items.map((item) => {
             /** @type {import('../../../core/table-export/descriptor.js').TableCell[]} */
-            const row = [item.text, item.owner, item.due || null, this.statusName(item.status)];
+            const row = [item.text, item.owner, item.priority || null, this.kindName(item.kind) || null,
+              item.created || null, item.due || null, this.statusName(item.status)];
             if (cal) row.push(!!item.cal);
             return row;
           }),
@@ -172,6 +186,20 @@ export default createModule({
         const status = /** @type {HTMLSelectElement} */ (event.target).value;
         this.model.setTodoStatus({ itemId: item.id, status: /** @type {any} */ (status) });
       },
+      /** The priority select of a row; a command for the same reason as the status. @param {Item} item @param {Event} event */
+      priorityChanged(item, event) {
+        const priority = /** @type {HTMLSelectElement} */ (event.target).value;
+        this.model.setTodoPriority({ itemId: item.id, priority: /** @type {any} */ (priority) });
+      },
+      /** The kind select of a row. @param {Item} item @param {Event} event */
+      kindChanged(item, event) {
+        const kind = /** @type {HTMLSelectElement} */ (event.target).value;
+        this.model.setTodoKind({ itemId: item.id, kind: /** @type {any} */ (kind) });
+      },
+      /** @param {Item} item @param {string} p @returns {boolean} */
+      isPriority(item, p) { return item.priority === p; },
+      /** @param {Item} item @param {string} k @returns {boolean} */
+      isKind(item, k) { return item.kind === k; },
       /** Der Kalenderknopf schaltet die Marke um. @param {Item} item */
       calendarToggled(item) {
         this.model.setTodoCalendar({ itemId: item.id, inCalendar: !item.cal });

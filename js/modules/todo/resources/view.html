@@ -37,6 +37,18 @@
             <span role="button" data-roving-item class="context-help-anchor--overlay" data-help-key="modules.todo.fields.items.owner.help" x-text="t('colOwner')"></span>
             <span class="todo__sort-arrow icon icon--sm" :class="sortArrowClass('owner')" :data-icon="sortArrowIcon('owner')" aria-hidden="true"></span>
           </th>
+          <th class="todo__col-priority" data-sort="priority" x-command="sortBy" data-arg-column="priority" data-help-key="">
+            <span role="button" data-roving-item class="context-help-anchor--overlay" data-help-key="modules.todo.fields.items.priority.help" x-text="t('colPriority')"></span>
+            <span class="todo__sort-arrow icon icon--sm" :class="sortArrowClass('priority')" :data-icon="sortArrowIcon('priority')" aria-hidden="true"></span>
+          </th>
+          <th class="todo__col-kind" data-sort="kind" x-command="sortBy" data-arg-column="kind" data-help-key="">
+            <span role="button" data-roving-item class="context-help-anchor--overlay" data-help-key="modules.todo.fields.items.kind.help" x-text="t('colKind')"></span>
+            <span class="todo__sort-arrow icon icon--sm" :class="sortArrowClass('kind')" :data-icon="sortArrowIcon('kind')" aria-hidden="true"></span>
+          </th>
+          <th class="todo__col-created" data-sort="created" x-command="sortBy" data-arg-column="created" data-help-key="">
+            <span role="button" data-roving-item class="context-help-anchor--overlay" data-help-key="modules.todo.fields.items.created.help" x-text="t('colCreated')"></span>
+            <span class="todo__sort-arrow icon icon--sm" :class="sortArrowClass('created')" :data-icon="sortArrowIcon('created')" aria-hidden="true"></span>
+          </th>
           <th class="todo__col-due" data-sort="due" x-command="sortBy" data-arg-column="due" data-help-key="">
             <span role="button" data-roving-item class="context-help-anchor--overlay" data-help-key="modules.todo.fields.items.due.help" x-text="t('colDue')"></span>
             <span class="todo__sort-arrow icon icon--sm" :class="sortArrowClass('due')" :data-icon="sortArrowIcon('due')" aria-hidden="true"></span>
@@ -72,6 +84,25 @@
               <input type="text" class="field field--sm field--ghost todo__inline-input" data-field="owner" data-help-key=""
                      x-model="item.owner" :aria-label="t('colOwner')" :placeholder="t('ownerPlaceholder')">
             </td>
+            <td>
+              <select class="field field--sm todo__inline-select" data-field="priority" data-help-key=""
+                      :aria-label="t('colPriority')" :title="priorityTitle(item)" @change="priorityChanged(item, $event)">
+                <option value="" :selected="isPriority(item, '')">—</option>
+                <template x-for="p in priorities" :key="p">
+                  <option :value="p" :selected="isPriority(item, p)" x-text="p"></option>
+                </template>
+              </select>
+            </td>
+            <td>
+              <select class="field field--sm todo__inline-select" data-field="kind" data-help-key=""
+                      :aria-label="t('colKind')" @change="kindChanged(item, $event)">
+                <option value="" :selected="isKind(item, '')">—</option>
+                <template x-for="k in kinds" :key="k">
+                  <option :value="k" :selected="isKind(item, k)" x-text="kindName(k)"></option>
+                </template>
+              </select>
+            </td>
+            <td class="todo__cell-created" data-field="created" x-text="createdLabel(item)"></td>
             <td class="todo__cell-due">
               <input type="date" class="field field--sm field--ghost todo__inline-date" data-field="due" data-help-key=""
                      x-model.blur.enter="item.due" :aria-label="t('colDue')">

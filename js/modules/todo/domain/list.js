@@ -10,11 +10,18 @@ import { isIsoDate } from '../../../core/local-date.js';
 /** Die vier Status in Listenreihenfolge (auch Sortierreihenfolge). */
 export const STATUSES = Object.freeze(['open', 'in-progress', 'done', 'blocked']);
 
+/** The priorities in sort order; a task without one carries `''`. */
+export const PRIORITIES = Object.freeze(['A', 'B', 'C']);
+
+/** The kinds of entry in sort order; a task without one carries `''`. */
+export const KINDS = Object.freeze(['task', 'decision', 'info']);
+
 /** Die Spalten, nach denen die Liste sortiert werden kann. */
-export const SORT_COLUMNS = Object.freeze(['text', 'owner', 'due', 'status']);
+export const SORT_COLUMNS = Object.freeze(['text', 'owner', 'priority', 'kind', 'created', 'due', 'status']);
 
 /**
- * @typedef {{ id: string, text: string, owner: string, due: string, status: string, cal: boolean }} TodoItem
+ * @typedef {{ id: string, text: string, owner: string, due: string, status: string, cal: boolean,
+ *   priority: string, kind: string, created: string }} TodoItem
  * @typedef {{ filterStatus: string, filterOwner: string, search: string, sortCol: string, sortAsc: boolean }} TodoView
  */
 
@@ -68,13 +75,25 @@ export function owners(items) {
 }
 
 /**
- * Der Sortierschlüssel einer Spalte; leeres Zieldatum zuletzt.
+ * Position in a list of values; an empty value ranks behind all of them.
+ * @param {ReadonlyArray<string>} values @param {string} value @returns {number}
+ */
+function listRank(values, value) {
+  const i = values.indexOf(value);
+  return i < 0 ? values.length : i;
+}
+
+/**
+ * Der Sortierschlüssel einer Spalte; leeres Datum, leere Priorität und Art zuletzt.
  * @param {TodoItem} item @param {string} col @returns {string|number}
  */
 function sortKey(item, col) {
   switch (col) {
     case 'text': return item.text.toLowerCase();
     case 'owner': return (item.owner || '').toLowerCase();
+    case 'priority': return listRank(PRIORITIES, item.priority);
+    case 'kind': return listRank(KINDS, item.kind);
+    case 'created': return item.created || '9999';
     case 'due': return item.due || '9999';
     case 'status': return STATUSES.indexOf(item.status);
     default: return 0;

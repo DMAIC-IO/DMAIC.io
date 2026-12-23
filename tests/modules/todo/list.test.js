@@ -5,16 +5,18 @@
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import {
-  STATUSES, SORT_COLUMNS, statusCounts, isOverdue, nextDueItems, owners, visibleItems,
+  STATUSES, SORT_COLUMNS, PRIORITIES, KINDS, statusCounts, isOverdue, nextDueItems, owners, visibleItems,
 } from '../../../js/modules/todo/domain/list.js';
 
 const mk = (status, due = '', extra = {}) => ({ id: `${status}-${due}`, text: status, owner: '', due, status, cal: false, ...extra });
 const VIEW = { filterStatus: 'all', filterOwner: 'all', search: '', sortCol: 'due', sortAsc: true };
 
 suite('todo list: Status und Hilfen der Kachel', () => {
-  test('vier Status und vier Sortierspalten in Listenreihenfolge', () => {
+  test('vier Status, drei Prioritäten, drei Arten und sieben Sortierspalten in Listenreihenfolge', () => {
     assertDeepEqual([...STATUSES], ['open', 'in-progress', 'done', 'blocked']);
-    assertDeepEqual([...SORT_COLUMNS], ['text', 'owner', 'due', 'status']);
+    assertDeepEqual([...SORT_COLUMNS], ['text', 'owner', 'priority', 'kind', 'created', 'due', 'status']);
+    assertDeepEqual([...PRIORITIES], ['A', 'B', 'C']);
+    assertDeepEqual([...KINDS], ['task', 'decision', 'info']);
   });
 
   test('statusCounts zählt jeden Status, null wo keiner', () => {
@@ -63,6 +65,19 @@ suite('todo list: angezeigte Folge', () => {
     assertDeepEqual(ids(visibleItems(items, { ...VIEW, sortCol: 'due' })), ['a', 'b', 'c']);
     assertDeepEqual(ids(visibleItems(items, { ...VIEW, sortCol: 'status' })), ['b', 'c', 'a']);
     assertDeepEqual(ids(visibleItems(items, { ...VIEW, sortCol: 'status', sortAsc: false })), ['a', 'c', 'b']);
+  });
+
+  test('sorting by priority, kind and creation date: list order, empty last', () => {
+    const more = [
+      { id: 'n', priority: '', kind: '', created: '' },
+      { id: 'c', priority: 'C', kind: 'info', created: '2026-12-02' },
+      { id: 'a', priority: 'A', kind: 'decision', created: '2026-12-03' },
+      { id: 'b', priority: 'B', kind: 'task', created: '2026-12-01' },
+    ].map((x) => ({ ...mk('open'), ...x }));
+    assertDeepEqual(ids(visibleItems(more, { ...VIEW, sortCol: 'priority' })), ['a', 'b', 'c', 'n']);
+    assertDeepEqual(ids(visibleItems(more, { ...VIEW, sortCol: 'kind' })), ['b', 'a', 'c', 'n']);
+    assertDeepEqual(ids(visibleItems(more, { ...VIEW, sortCol: 'created' })), ['b', 'c', 'a', 'n']);
+    assertDeepEqual(ids(visibleItems(more, { ...VIEW, sortCol: 'priority', sortAsc: false })), ['n', 'c', 'b', 'a']);
   });
 
   test('manual behält die gespeicherte Folge', () => {

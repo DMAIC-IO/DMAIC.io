@@ -32126,6 +32126,56 @@ export const API_REGISTRY = {
           }
         }
       },
+      "setTodoPriority": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setTodoPriority",
+        "keysHelp": "actions.setTodoPriority.params",
+        "keys": {
+          "itemId": {
+            "type": "string",
+            "help": ""
+          },
+          "priority": {
+            "type": "''|'A'|'B'|'C'",
+            "help": ""
+          }
+        }
+      },
+      "setTodoKind": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setTodoKind",
+        "keysHelp": "actions.setTodoKind.params",
+        "keys": {
+          "itemId": {
+            "type": "string",
+            "help": ""
+          },
+          "kind": {
+            "type": "''|'task'|'decision'|'info'",
+            "help": ""
+          }
+        }
+      },
       "removeTodo": {
         "target": "model",
         "params": [
@@ -32231,7 +32281,7 @@ export const API_REGISTRY = {
     },
     "fields": {
       "items": {
-        "type": "Array<{ id: string, text: string, owner: string, due: string, status: 'open'|'in-progress'|'done'|'blocked', cal: boolean, time?: string, duration?: number }>",
+        "type": "Array<{ id: string, text: string, owner: string, due: string, status: 'open'|'in-progress'|'done'|'blocked', cal: boolean, priority: ''|'A'|'B'|'C', kind: ''|'task'|'decision'|'info', created: string, time?: string, duration?: number }>",
         "help": "",
         "bulk": true,
         "columns": [
@@ -32241,6 +32291,9 @@ export const API_REGISTRY = {
           "due",
           "status",
           "cal",
+          "priority",
+          "kind",
+          "created",
           "time",
           "duration"
         ]

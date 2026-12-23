@@ -7,7 +7,7 @@
  * goldenen Fixtures über das Model.
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
-import { from0, fillItemIds } from '../../../js/modules/todo/domain/migrations.js';
+import { from0, from10, fillItemIds } from '../../../js/modules/todo/domain/migrations.js';
 import { State } from '../../../js/modules/todo/domain/model.js';
 import { setModelName } from '../../../js/core/model.js';
 
@@ -18,6 +18,8 @@ const VIEW = { filterStatus: 'all', filterOwner: 'all', search: '', sortCol: 'du
 const json = (v) => JSON.stringify(v);
 const plain = (v) => JSON.parse(JSON.stringify(v));
 const item = (over) => ({ id: '', text: '', owner: '', due: '', status: 'open', cal: false, ...over });
+/** The three keys '1.0→1.1' adds. */
+const BLANK = { priority: '', kind: '', created: '' };
 
 /** @param {URL} url @returns {Promise<any>} */
 async function fetchJSON(url) {
@@ -96,6 +98,47 @@ suite('todo migrations: 0→1.0 wie das alte fromJSON', () => {
   });
 });
 
+suite('todo migrations: 1.0→1.1 adds priority, kind and creation date', () => {
+  const V10 = { _schema: { name: 'todo', version: '1.0' } };
+  const full = { id: 'a', text: 'A', owner: 'Max', due: 'KW 23', status: 'blocked', cal: true, time: '14:30', duration: 45 };
+
+  test('every task gets the three keys empty; everything else stays', () => {
+    const old = { items: [full, item({ id: 'b' })], ...VIEW, sortCol: 'manual' };
+    const before = json(old);
+    assertDeepEqual(from10(old), { items: [{ ...full, ...BLANK }, { ...item({ id: 'b' }), ...BLANK }], ...VIEW, sortCol: 'manual' });
+    assertEqual(json(old), before, 'input unchanged');
+  });
+
+  test('missing or broken lists and items do not throw and are left to the loader', () => {
+    assertDeepEqual(from10({}), {});
+    assertDeepEqual(from10({ items: 'x' }), { items: 'x' });
+    assertDeepEqual(from10({ items: [null, 'x', { id: 'a' }] }), { items: [null, 'x', { id: 'a', ...BLANK }] });
+  });
+
+  test('a stored 1.0 project loads strictly and without repair, no value lost', () => {
+    const stored = { ...V10, items: [full, item({ id: 'b', text: 'B' })], ...VIEW, filterOwner: 'Max', sortCol: 'manual' };
+    State.fromJSON(plain(stored));
+    const fields = [];
+    const m = State.fromJSON(plain(stored), { repair: true, onRepair: (f) => fields.push(f) });
+    assertDeepEqual(fields, []);
+    assertDeepEqual(plain(m.toJSON()), {
+      _schema: { name: 'todo', version: '1.1' },
+      items: [{ ...full, ...BLANK }, item({ id: 'b', text: 'B', ...BLANK })], ...VIEW, filterOwner: 'Max', sortCol: 'manual',
+    });
+  });
+
+  test('a 1.0 state without items or view fields loads as an empty list', () => {
+    const m = State.fromJSON({ ...V10 });
+    assertDeepEqual(plain(m.items), []);
+    assertEqual(m.sortCol, 'due');
+  });
+
+  test('a 1.0 state with one broken task keeps the others', () => {
+    const m = State.fromJSON({ ...V10, items: [item({ id: 'a' }), null, { ...item({ id: 'c' }), status: 'x' }, item({ id: 'd' })], ...VIEW }, { repair: true });
+    assertDeepEqual(m.items.map((i) => i.id), ['a', 'd']);
+  });
+});
+
 suite('todo migrations: über das Model', () => {
   test('Liste 2 des Altprojekts (ohne _schema): lädt streng, Datum ISO, fehlende id aus der Position', () => {
     const old = {
@@ -107,10 +150,10 @@ suite('todo migrations: über das Model', () => {
     };
     const m = State.fromJSON(plain(old));
     assertEqual(json(m.toJSON()), json({
-      _schema: { name: 'todo', version: '1.0' },
+      _schema: { name: 'todo', version: '1.1' },
       items: [
-        item({ id: 't1', text: 'Messsystemanalyse durchführen', owner: 'Søren Ähnlich', due: '2026-06-15', status: 'in-progress' }),
-        item({ id: 'x2', text: 'Daten erheben', owner: 'Anna Müller', due: '2026-06-20' }),
+        item({ id: 't1', text: 'Messsystemanalyse durchführen', owner: 'Søren Ähnlich', due: '2026-06-15', status: 'in-progress', ...BLANK }),
+        item({ id: 'x2', text: 'Daten erheben', owner: 'Anna Müller', due: '2026-06-20', ...BLANK }),
       ],
       ...VIEW,
     }));

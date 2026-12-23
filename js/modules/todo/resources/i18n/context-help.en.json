@@ -2,7 +2,7 @@
   "$schema": "../../../../../schemas/module-context-help.schema.json",
   "fields": {
     "items": {
-      "help": "The tasks in stored order, each with an identifier, text, owner, due date, status and the calendar mark. The identifier stays the same when a task is edited or moved; the commands address a task by it.",
+      "help": "The tasks in stored order, each with an identifier, text, owner, priority, kind, creation date, due date, status and the calendar mark. The identifier stays the same when a task is edited or moved; the commands address a task by it.",
       "id": {
         "help": "The identifier of the task; value for itemId."
       },
@@ -20,6 +20,15 @@
       },
       "cal": {
         "help": "Whether the task appears in the project calendar. It shows there on its due date once it has a text and a date, also after completion; the column only exists when the project has a calendar."
+      },
+      "priority": {
+        "help": "How important and urgent the task is: A is important and urgent and is done at once, B is important and gets scheduled, C is only urgent and can often be handed on. Empty means no priority. Clicking the column header sorts the list by it; a second click reverses the direction."
+      },
+      "kind": {
+        "help": "What the entry is: a task somebody carries out, a decision that was made or is due, or a piece of information to keep. Empty means no kind. Clicking the column header sorts the list by it; a second click reverses the direction."
+      },
+      "created": {
+        "help": "The day the task was created. The list sets it when the task is added and it cannot be changed there; for tasks from older projects it is unknown and stays empty. Clicking the column header sorts the list by it; a second click reverses the direction."
       },
       "time": {
         "help": "Start of the task's appointment in the calendar as a time on a five-minute grid; without it the appointment starts at 09:00. The interface sets it in the calendar; the API sets it through updateTodo."
@@ -49,7 +58,7 @@
   },
   "actions": {
     "addTodo": {
-      "help": "Appends an empty task to the list and returns its identifier.",
+      "help": "Appends an empty task created today to the list and returns its identifier.",
       "params": {
         "command": "The command as an empty object; it takes no values."
       }
@@ -94,6 +103,22 @@
         "command": "The command as an object with itemId and inCalendar."
       }
     },
+    "setTodoPriority": {
+      "help": "Sets the priority of a task: A, B or C; empty means no priority.",
+      "params": {
+        "itemId": "The identifier of the task. An unknown identifier is an error.",
+        "priority": "One of the values A (important and urgent), B (important) or C (urgent); an empty string clears the priority. Any other value is an error.",
+        "command": "The command as an object with itemId and priority."
+      }
+    },
+    "setTodoKind": {
+      "help": "Sets the kind of an entry: task, decision or information; empty means no kind.",
+      "params": {
+        "itemId": "The identifier of the task. An unknown identifier is an error.",
+        "kind": "One of the values task, decision or info; an empty string clears the kind. Any other value is an error.",
+        "command": "The command as an object with itemId and kind."
+      }
+    },
     "removeTodo": {
       "help": "Removes a task from the list; its appointment disappears from the calendar as well.",
       "params": {
@@ -124,7 +149,7 @@
     "sortBy": {
       "help": "Sorts the list by a column, like a click on the column header: a new column ascending, the same column again descending. Changes no task.",
       "params": {
-        "column": "The column: text (task), owner, due (due date) or status.",
+        "column": "The column: text (task), owner, priority, kind, created (creation date), due (due date) or status.",
         "command": "The command as an object with column."
       }
     }

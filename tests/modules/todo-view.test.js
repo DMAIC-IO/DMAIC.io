@@ -14,6 +14,7 @@ import { registerCommandDirectives } from '../../js/core/command-directives.js';
 import { registerFieldDirective } from '../../js/core/field-directive.js';
 import mod from '../../js/modules/todo/viewmodel/viewmodel.js';
 import { State } from '../../js/modules/todo/domain/model.js';
+import { todayISO, dateLabel } from '../../js/core/local-date.js';
 
 const ID = 'todo';
 const TPL_KEY = `js/modules/${ID}/resources/view.html`;
@@ -202,10 +203,10 @@ suite('todo: Viewmodel im Browser', () => {
     await until(() => h.rows().length === 3);
     assertEqual(h.q('.todo__filter-label').dataset.helpKey, 'modules.todo.fields.filterStatus.help');
     const heads = h.qa('thead th[data-sort] > span[data-help-key]').map((s) => s.dataset.helpKey);
-    assertDeepEqual(heads, ['text', 'owner', 'due', 'status'].map((f) => `modules.todo.fields.items.${f}.help`));
+    assertDeepEqual(heads, ['text', 'owner', 'priority', 'kind', 'created', 'due', 'status'].map((f) => `modules.todo.fields.items.${f}.help`));
     assertTrue(h.qa('thead th[data-sort]').every((th) => th.dataset.helpKey === ''), 'Kopfzellen tragen data-help-key=""');
     assertEqual(h.q('thead .todo__col-cal [data-help-key]').dataset.helpKey, 'modules.todo.fields.items.cal.help');
-    for (const sel of ['[data-filter="status"]', '[data-filter="owner"]', '[data-filter="search"]', '[data-field="text"]', '[data-field="status"]', '[data-action="delete"]', '[data-action="cal"]', '[data-action="toggle"]']) {
+    for (const sel of ['[data-filter="status"]', '[data-filter="owner"]', '[data-filter="search"]', '[data-field="text"]', '[data-field="status"]', '[data-field="priority"]', '[data-field="kind"]', '[data-action="delete"]', '[data-action="cal"]', '[data-action="toggle"]']) {
       assertEqual(h.q(sel).dataset.helpKey, '', sel);
     }
     unmountAll();
@@ -269,6 +270,36 @@ suite('todo: Viewmodel im Browser', () => {
     assertTrue(await h.undo(), 'Rückgängig Status a');
     assertEqual(h.saved().items[0].status, 'open');
     await until(() => h.field('a', 'status').value === 'open');
+    assertEqual(h.inst.historyCan('undo'), false);
+    unmountAll();
+  });
+
+  test('Priority and kind: selects hit their row, one undo step each; creation date is text; sortable and exported', async () => {
+    const h = await mount('td-1', plain(SMALL));
+    await until(() => h.rows().length === 3);
+    const created = (id) => h.q(`tr[data-id="${id}"] [data-field="created"]`).textContent;
+    assertDeepEqual([h.field('a', 'priority').value, h.field('a', 'kind').value, created('a')], ['', '', '—']);
+    assertEqual(h.inst.historyCan('undo'), false, 'loading a 1.0 state is no step');
+    await h.select(h.field('a', 'priority'), 'A');
+    await h.select(h.field('b', 'priority'), 'C');
+    await h.select(h.field('a', 'kind'), 'decision');
+    assertDeepEqual(h.saved().items.map((i) => [i.priority, i.kind]), [['A', 'decision'], ['C', ''], ['', '']]);
+    assertEqual(h.field('a', 'priority').title, tr('priority_A'));
+    const id = h.vm().model.addTodo({});
+    await until(() => h.rows().length === 4);
+    assertEqual(created(id), dateLabel(todayISO(), 'de'));
+    assertEqual(plain(h.vm().todoTableExport()).rows.find((r) => r[0] === 'Audit').slice(2, 5).join('|'), ['A', tr('kind_decision'), ''].join('|'));
+    await h.click(h.q('th[data-sort="priority"]'));
+    await until(() => h.ids().slice(0, 2).join() === 'a,b');
+    assertValid(h.saved());
+    assertTrue(await h.undo(), 'undo sorting');
+    assertTrue(await h.undo(), 'undo adding');
+    assertTrue(await h.undo(), 'undo kind');
+    assertEqual(h.saved().items[0].kind, '');
+    await until(() => h.field('a', 'kind').value === '');
+    assertTrue(await h.undo(), 'undo priority b');
+    assertTrue(await h.undo(), 'undo priority a');
+    await until(() => h.field('a', 'priority').value === '');
     assertEqual(h.inst.historyCan('undo'), false);
     unmountAll();
   });
@@ -411,12 +442,12 @@ suite('todo: Viewmodel im Browser', () => {
     assertTrue(h.q('[x-table-export="todoTableExport"] table.dmike-table') !== null, 'Tabelle ohne x-table-export');
     const d = plain(h.vm().todoTableExport());
     assertEqual(d.title, tr('name'));
-    assertDeepEqual(d.columns.map((c) => c.label), [tr('colText'), tr('colOwner'), tr('colDue'), tr('colStatus')]);
-    assertDeepEqual(d.columns.map((c) => c.type), ['text', 'text', 'text', 'text']);
+    assertDeepEqual(d.columns.map((c) => c.label), [tr('colText'), tr('colOwner'), tr('colPriority'), tr('colKind'), tr('colCreated'), tr('colDue'), tr('colStatus')]);
+    assertDeepEqual(d.columns.map((c) => c.type), ['text', 'text', 'text', 'text', 'text', 'text', 'text']);
     assertDeepEqual(d.rows, [
-      ['Check', 'Max', '2026-06-01', tr('status_blocked')],
-      ['Audit', 'Max', '2026-06-05', tr('status_open')],
-      ['Bericht', 'Erika', '2026-06-20', tr('status_in-progress')],
+      ['Check', 'Max', null, null, null, '2026-06-01', tr('status_blocked')],
+      ['Audit', 'Max', null, null, null, '2026-06-05', tr('status_open')],
+      ['Bericht', 'Erika', null, null, null, '2026-06-20', tr('status_in-progress')],
     ]);
     const filtered = await mount('td-1', { ...plain(SMALL), filterOwner: 'Erika', items: [...plain(SMALL).items, { id: 'd', text: 'Dok', owner: 'Erika', due: '', status: 'done', cal: false }] }, { calendar: true });
     await until(() => filtered.rows().length === 2);

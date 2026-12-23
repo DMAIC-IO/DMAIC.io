@@ -6,12 +6,27 @@
       "blocks": [
         {
           "type": "paragraph",
-          "content": "Das Todo-Modul ist eine einfache Aufgabenliste für das DMAIC-Projekt. Jede Aufgabe hat einen Text, ein Zieldatum, einen Verantwortlichen (Owner) und einen Status."
+          "content": "Das Todo-Modul ist eine einfache Aufgabenliste für das Projekt und lässt sich in jeder Phase anlegen, etwa als Maßnahmenplan in Improve. Jede Aufgabe hat einen Text, einen Verantwortlichen (Owner), ein Zieldatum und einen Status, dazu freiwillig eine Priorität und eine Art."
         },
         {
           "type": "definition",
           "term": "Status",
           "content": "Offen, In Bearbeitung, Erledigt oder Blockiert. Status wird direkt in der Tabelle geändert."
+        },
+        {
+          "type": "definition",
+          "term": "Priorität",
+          "content": "A ist wichtig und dringend: sofort erledigen. B ist wichtig, aber nicht dringend: einplanen. C ist dringend, aber weniger wichtig: möglichst abgeben. Was weder wichtig noch dringend ist, gehört nicht auf die Liste (Eisenhower-Prinzip)."
+        },
+        {
+          "type": "definition",
+          "term": "Art",
+          "content": "Aufgabe, Entscheidung oder Information. So stehen auch Beschlüsse und Hinweise aus einer Besprechung in derselben Liste."
+        },
+        {
+          "type": "definition",
+          "term": "Anlagedatum",
+          "content": "Der Tag, an dem die Aufgabe angelegt wurde. Aufgaben aus älteren Projekten haben keines."
         },
         {
           "type": "definition",
@@ -37,7 +52,7 @@
           "type": "steps",
           "items": [
             "Klicken Sie auf „+ Aufgabe hinzufügen“, um eine neue Aufgabe zu erstellen.",
-            "Füllen Sie Text, Zieldatum und Owner direkt in der Tabelle aus.",
+            "Füllen Sie Text, Owner und Zieldatum direkt in der Tabelle aus; Priorität und Art sind freiwillig.",
             "Ändern Sie den Status über das Dropdown in der Status-Spalte.",
             "Nutzen Sie die Filter oben, um nach Status, Owner oder Stichwort zu filtern.",
             "Klicken Sie auf einen Spaltenkopf, um die Liste zu sortieren."

@@ -203,6 +203,8 @@ export const HELP_ANCHOR_EXEMPTIONS = {
     { name: 'actions.setTodoOwner', reason: 'die Oberfläche tippt direkt ins Feld (x-model), verankert am Spaltenkopf an fields.items.owner' },
     { name: 'actions.setTodoDue', reason: 'die Oberfläche wählt das Datum direkt im Feld (x-model), verankert am Spaltenkopf an fields.items.due' },
     { name: 'actions.setTodoStatus', reason: 'Statusauswahl und Kästchen je Zeile, verankert am Spaltenkopf an fields.items.status' },
+    { name: 'actions.setTodoPriority', reason: 'Prioritätsauswahl je Zeile, verankert am Spaltenkopf an fields.items.priority' },
+    { name: 'actions.setTodoKind', reason: 'Auswahl der Art je Zeile, verankert am Spaltenkopf an fields.items.kind' },
     { name: 'actions.setTodoCalendar', reason: 'Kalenderknopf je Zeile, verankert am Spaltenkopf an fields.items.cal' },
     { name: 'actions.updateTodo', reason: 'kein Bedienelement in der Aufgabenliste; der Kalender ändert so Titel, Datum, Beginn und Dauer eines Aufgabentermins' },
     { name: 'fields.items', reason: 'die Aufgaben stehen als Tabellenzeilen; verankert sind die Spaltenköpfe an den Typedef-Sätzen fields.items.*' },

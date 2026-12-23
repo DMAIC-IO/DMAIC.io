@@ -3,7 +3,7 @@
 
 /**
  * @typedef {object} StateFields
- * @property {Array<{ id: string, text: string, owner: string, due: string, status: 'open'|'in-progress'|'done'|'blocked', cal: boolean, time?: string, duration?: number }>} items
+ * @property {Array<{ id: string, text: string, owner: string, due: string, status: 'open'|'in-progress'|'done'|'blocked', cal: boolean, priority: ''|'A'|'B'|'C', kind: ''|'task'|'decision'|'info', created: string, time?: string, duration?: number }>} items
  */
 
 /**
@@ -11,7 +11,7 @@
  * @property {'all'|'open'|'in-progress'|'done'|'blocked'} filterStatus
  * @property {string} filterOwner
  * @property {string} search
- * @property {'text'|'owner'|'due'|'status'|'manual'} sortCol
+ * @property {'text'|'owner'|'priority'|'kind'|'created'|'due'|'status'|'manual'} sortCol
  * @property {boolean} sortAsc
  */
 
@@ -50,6 +50,18 @@
  */
 
 /**
+ * @typedef {object} SetTodoPriorityCommand
+ * @property {string} itemId
+ * @property {''|'A'|'B'|'C'} priority
+ */
+
+/**
+ * @typedef {object} SetTodoKindCommand
+ * @property {string} itemId
+ * @property {''|'task'|'decision'|'info'} kind
+ */
+
+/**
  * @typedef {object} RemoveTodoCommand
  * @property {string} itemId
  */
@@ -63,7 +75,7 @@
 
 /**
  * @typedef {object} SortByCommand
- * @property {'text'|'owner'|'due'|'status'} column
+ * @property {'text'|'owner'|'priority'|'kind'|'created'|'due'|'status'} column
  */
 
 /**
@@ -83,11 +95,13 @@
  *   setTodoDue(cmd: SetTodoDueCommand): void,
  *   setTodoStatus(cmd: SetTodoStatusCommand): void,
  *   setTodoCalendar(cmd: SetTodoCalendarCommand): void,
+ *   setTodoPriority(cmd: SetTodoPriorityCommand): void,
+ *   setTodoKind(cmd: SetTodoKindCommand): void,
  *   removeTodo(cmd: RemoveTodoCommand): void,
  *   moveTodo(cmd: MoveTodoCommand): void,
  *   sortBy(cmd: SortByCommand): void,
  *   updateTodo(cmd: UpdateTodoCommand): void,
- *   execute(cmd: ({ type: 'addTodo' } & AddTodoCommand) | ({ type: 'setTodoText' } & SetTodoTextCommand) | ({ type: 'setTodoOwner' } & SetTodoOwnerCommand) | ({ type: 'setTodoDue' } & SetTodoDueCommand) | ({ type: 'setTodoStatus' } & SetTodoStatusCommand) | ({ type: 'setTodoCalendar' } & SetTodoCalendarCommand) | ({ type: 'removeTodo' } & RemoveTodoCommand) | ({ type: 'moveTodo' } & MoveTodoCommand) | ({ type: 'sortBy' } & SortByCommand) | ({ type: 'updateTodo' } & UpdateTodoCommand)): unknown,
+ *   execute(cmd: ({ type: 'addTodo' } & AddTodoCommand) | ({ type: 'setTodoText' } & SetTodoTextCommand) | ({ type: 'setTodoOwner' } & SetTodoOwnerCommand) | ({ type: 'setTodoDue' } & SetTodoDueCommand) | ({ type: 'setTodoStatus' } & SetTodoStatusCommand) | ({ type: 'setTodoCalendar' } & SetTodoCalendarCommand) | ({ type: 'setTodoPriority' } & SetTodoPriorityCommand) | ({ type: 'setTodoKind' } & SetTodoKindCommand) | ({ type: 'removeTodo' } & RemoveTodoCommand) | ({ type: 'moveTodo' } & MoveTodoCommand) | ({ type: 'sortBy' } & SortByCommand) | ({ type: 'updateTodo' } & UpdateTodoCommand)): unknown,
  *   toJSON(): object,
  *   hasContent(): boolean,
  *   readonly context: import('../../../core/model.js').ModelContext,

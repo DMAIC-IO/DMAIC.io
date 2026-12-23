@@ -91,3 +91,20 @@ export function from0(old) {
     sortAsc: typeof o.sortAsc === 'boolean' ? o.sortAsc : true,
   };
 }
+
+/**
+ * '1.0→1.1': every task gets an empty priority, kind and creation date. When
+ * an old task was created is unknown, so the date is not guessed. An
+ * incomplete state must not throw here: a missing list or a broken item is
+ * left to the loader.
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export function from10(json) {
+  if (!Array.isArray(json.items)) return { ...json };
+  return {
+    ...json,
+    items: json.items.map((i) => (i && typeof i === 'object' && !Array.isArray(i)
+      ? { ...i, priority: '', kind: '', created: '' } : i)),
+  };
+}
