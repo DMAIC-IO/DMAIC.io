@@ -149,15 +149,19 @@ const CONTENT_BUMPS = {
     }),
   },
   'sample-size': {
-    from: ['1.0'],
+    from: ['1.0', '1.1'],
     expected: (/** @type {any} */ saved) => ({
       ...saved,
       effect: {
         ...saved.effect,
-        proportionOne: { p0: null, p1: null },
-        proportionTwo: { p1: null, p2: null },
-        rateOne: { rate0: null, rate1: null },
-        rateTwo: { rate1: null, rate2: null },
+        // Proportions and rates came with 1.1; a 1.1 state keeps its own.
+        proportionOne: saved.effect.proportionOne ?? { p0: null, p1: null },
+        proportionTwo: saved.effect.proportionTwo ?? { p1: null, p2: null },
+        rateOne: saved.effect.rateOne ?? { rate0: null, rate1: null },
+        rateTwo: saved.effect.rateTwo ?? { rate1: null, rate2: null },
+        paired: { delta: null, sigma: null },
+        anova: { groups: null, delta: null, sigma: null },
+        factorial: { factors: null, fraction: 0, terms: 'full', delta: null, sigma: null },
       },
     }),
   },

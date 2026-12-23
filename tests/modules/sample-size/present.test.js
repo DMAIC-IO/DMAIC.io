@@ -2,7 +2,7 @@
  * Stichprobenumfang: Darstellung (viewmodel/present.js) — Satz, Kennzahlen
  * und die Konfiguration der Power-Kurve in de und en.
  */
-import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
+import { suite, test, assertEqual, assertDeepEqual, assertTrue } from '../../test-utils.js';
 import { summaryStrong, summaryText, kpiOf, powerChartOf } from '../../../js/modules/sample-size/viewmodel/present.js';
 import { analyze } from '../../../js/modules/sample-size/domain/calc.js';
 
@@ -14,6 +14,13 @@ const UI = {
 };
 /** @param {'de'|'en'} lang */
 const T = (lang) => (k, p) => (UI[lang][k] ?? k).replace(/\{(\w+)\}/g, (_, n) => String(p?.[n]));
+
+/** Translators over the real texts of the module. */
+const real = {};
+for (const lang of ['de', 'en']) {
+  const ui = await (await fetch(new URL(`../../../js/modules/sample-size/resources/i18n/ui.${lang}.json`, import.meta.url))).json();
+  real[lang] = (k, p) => ui[k].replace(/\{(\w+)\}/g, (_, n) => String(p?.[n]));
+}
 
 const EMPTY = { varianceOne: { sigma0: null, sigmaAlt: null }, varianceTwo: { ratio: null }, mean: { delta: null, sigma: null } };
 const MEAN_TWO = analyze({ category: 'mean', testType: 'two', direction: 'two-sided', alpha: 0.05, power: 0.8, effect: { ...EMPTY, mean: { delta: 0.5, sigma: 0.8 } } });
@@ -47,7 +54,7 @@ suite('sample-size: Darstellung', () => {
 
   test('Kennzahlen: n, Power in %, α, Effekt mit 3 Stellen, Gesamt-n', () => {
     assertDeepEqual(kpiOf(MEAN_TWO, T('de'), 'de'), {
-      n: '42', nLabel: 'Erforderliches n (je Gruppe)', power: '80%', alpha: '0,05', effect: '0,625', effectLabel: "Cohen's d", total: '84', exact: '',
+      n: '42', nLabel: 'Erforderliches n (je Gruppe)', power: '80%', alpha: '0,05', effect: '0,625', effectLabel: "Cohen's d", total: '84', totalLabel: 'totalN', exact: '',
     });
     assertDeepEqual(kpiOf(VAR_ONE, T('en'), 'en').effect, '4.000');
     assertDeepEqual(kpiOf(VAR_ONE, T('en'), 'en').effectLabel, 'Variance Ratio');
@@ -102,6 +109,39 @@ suite('sample-size: Darstellung', () => {
     assertEqual(kpiOf(same, T('de'), 'de').exact, '');
     const against = count('proportion', 'one', { proportionOne: { p0: 0.2, p1: 0.1 } });
     for (const blocked of [same, against]) assertDeepEqual(powerChartOf(blocked, T('de'), 'de').series.map((x) => x.key), ['power']);
+  });
+
+  /** @param {string} category @param {object} effect @param {object} [o] */
+  const design = (category, effect, o = {}) => analyze({
+    category, testType: 'one', direction: 'two-sided', alpha: 0.05, power: 0.8, ...o, effect: { ...EMPTY, [category]: effect },
+  });
+
+  test('paired: n counts pairs', () => {
+    const a = design('paired', { delta: 0.5, sigma: 0.8 });
+    assertEqual(summaryStrong(a, real.de, 'de'), 'Erforderliches n (Paare): 23');
+    assertEqual(summaryText(a, real.de, 'de'), 'Mit 23 Paaren wird eine Power von 80 % bei α = 0,05 erreicht.');
+    assertDeepEqual([kpiOf(a, real.de, 'de').effect, kpiOf(a, real.de, 'de').effectLabel], ['0,625', "Cohen's dz"]);
+    assertEqual(powerChartOf(a, real.de, 'de').xLabel, 'n (Paare)');
+  });
+
+  test('ANOVA: n per group, total over all groups', () => {
+    const k = kpiOf(design('anova', { groups: 4, delta: 4, sigma: 3 }), real.de, 'de');
+    assertDeepEqual([k.n, k.nLabel, k.total, k.totalLabel, k.effect, k.effectLabel],
+      ['14', 'Erforderliches n (je Gruppe)', '56', 'Gesamt-n', '0,471', "Cohen's f"]);
+  });
+
+  test('factorial: replicates and runs, limit and unusable fraction', () => {
+    const a = design('factorial', { factors: 3, fraction: 0, terms: 'full', delta: 2, sigma: 1.5 });
+    assertEqual(summaryStrong(a, real.de, 'de'), 'Erforderliche Wiederholungen: 3');
+    assertTrue(summaryText(a, real.de, 'de').startsWith('Wiederholungen des Plans: 3, Versuche insgesamt: 24.'));
+    assertDeepEqual([kpiOf(a, real.de, 'de').total, kpiOf(a, real.de, 'de').totalLabel], ['24', 'Versuche gesamt']);
+    assertEqual(powerChartOf(a, real.de, 'de').xLabel, 'Wiederholungen');
+    const over = design('factorial', { factors: 3, fraction: 0, terms: 'full', delta: 0.001, sigma: 1 });
+    assertEqual(kpiOf(over, real.en, 'en').total, '> 40,000');
+    const none = design('factorial', { factors: 3, fraction: 2, terms: 'main', delta: 2, sigma: 1.5 });
+    for (const lang of ['de', 'en']) assertEqual(summaryText(none, real[lang], lang), real[lang]('tooFewRuns'));
+    assertEqual(kpiOf(none, real.de, 'de').n, '—');
+    assertDeepEqual(powerChartOf(none, real.de, 'de').series.map((x) => x.key), ['power']);
   });
 
   test('Power-Kurve am Deckel: ohne Lösungspunkt', () => {

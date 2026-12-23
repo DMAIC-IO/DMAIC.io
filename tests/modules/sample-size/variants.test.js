@@ -23,6 +23,7 @@ suite('sample-size: Varianten', () => {
     assertEqual(variantOf('proportion', 'two'), 'proportionTwo');
     assertEqual(variantOf('rate', 'one'), 'rateOne');
     assertEqual(variantOf('rate', 'two'), 'rateTwo');
+    for (const c of ['paired', 'anova', 'factorial']) for (const t of ['one', 'two']) assertEqual(variantOf(c, t), c);
   });
 
   test('algoIdOf: Verfahren wie die Altform', () => {
@@ -34,6 +35,9 @@ suite('sample-size: Varianten', () => {
     assertEqual(algoIdOf('proportion', 'two'), 'two-proportion');
     assertEqual(algoIdOf('rate', 'one'), 'poisson-rate-one');
     assertEqual(algoIdOf('rate', 'two'), 'poisson-rate-two');
+    for (const [c, id] of [['paired', 'paired-t-test'], ['anova', 'one-way-anova'], ['factorial', 'doe-planner']]) {
+      for (const t of ['one', 'two']) assertEqual(algoIdOf(c, t), id);
+    }
   });
 
   test('Effektgrößen: σ₁²/σ₀², Verhältnis, Cohen’s d', () => {

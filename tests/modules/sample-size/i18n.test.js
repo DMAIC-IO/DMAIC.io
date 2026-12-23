@@ -27,7 +27,8 @@ suite('sample-size Texte in ui.<lang>.json', () => {
     for (const lang of LANGS) {
       const t = await ui(lang);
       for (const k of ['name', 'description', 'whenToUse', 'varianceRatio', 'cohensD', 'resultSummary', 'nOverflow', 'againstDirection',
-        'noDifference', 'fewEvents', 'exactPower', 'difference', 'catProportion', 'catRate',
+        'noDifference', 'fewEvents', 'exactPower', 'difference', 'catProportion', 'catRate', 'catPaired', 'catAnova', 'catFactorial', 'cohensDz', 'cohensF', 'effectRatio',
+        'pairs', 'replicates', 'requiredReplicates', 'totalRuns', 'resultSummaryPairs', 'resultSummaryReplicates', 'tooFewRuns',
         'sectionCurve', 'power', 'targetPower', 'perGroup', 'requiredN', 'totalN']) {
         assertTrue(nonEmpty(t[k]), `${lang} ${k}`);
       }

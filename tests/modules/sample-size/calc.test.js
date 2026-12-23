@@ -2,7 +2,7 @@
  * Stichprobenumfang: Rechnung (domain/calc.js) — erforderliches n wie die
  * Altform (`_calculate`), Kurve wie `_buildPowerCurve`, Deckel 5000.
  */
-import { suite, test, assertEqual, assertTrue, assertAlmostEqual } from '../../test-utils.js';
+import { suite, test, assertEqual, assertTrue, assertAlmostEqual, assertDeepEqual } from '../../test-utils.js';
 import { analyze, powerCurve } from '../../../js/modules/sample-size/domain/calc.js';
 import { N_CAP, N_CAP_COUNTS } from '../../../js/modules/sample-size/domain/variants.js';
 
@@ -10,6 +10,8 @@ const fixture = await (await fetch(new URL('../../fixtures/hypothesis/sample-siz
 const varianceFixture = await (await fetch(new URL('../../fixtures/hypothesis/sample-size-variance.fixtures.json', import.meta.url))).json();
 
 const countFixture = await (await fetch(new URL('../../fixtures/attribute/sample-size-attribute.fixtures.json', import.meta.url))).json();
+
+const designFixture = await (await fetch(new URL('../../fixtures/hypothesis/sample-size-designs.fixtures.json', import.meta.url))).json();
 
 const EFFECT = {
   varianceOne: { sigma0: null, sigmaAlt: null },
@@ -19,6 +21,9 @@ const EFFECT = {
   proportionTwo: { p1: null, p2: null },
   rateOne: { rate0: null, rate1: null },
   rateTwo: { rate1: null, rate2: null },
+  paired: { delta: null, sigma: null },
+  anova: { groups: null, delta: null, sigma: null },
+  factorial: { factors: null, fraction: 0, terms: 'full', delta: null, sigma: null },
 };
 /** @param {object} o */
 const inputs = (o) => ({
@@ -140,6 +145,65 @@ suite('sample-size: Rechnung', () => {
     assertEqual(counts('proportionOne', { p0: 0.01, p1: 0.03 }).effectValue, 0.02);
     assertEqual(counts('proportionTwo', { p1: 0.3, p2: 0.1 }).effectValue, 0.2);
     assertEqual(counts('rateOne', { rate0: 0.3, rate1: 0.1 }).effectValue, -0.2);
+  });
+
+  // Reference: noncentral t and noncentral F distribution of SciPy.
+  /** Observations or runs per n. @type {Record<string, (e: any) => number>} */
+  const PER_N = { paired: () => 1, anova: (e) => e.groups, factorial: (e) => 2 ** (e.factors - e.fraction) };
+  for (const { id, inputs: { variant, effect, ...rest }, expected } of designFixture.test_cases) {
+    test(`required n for designs against SciPy: ${id}`, () => {
+      const a = analyze(inputs({ category: variant, ...rest, effect: { [variant]: effect } }));
+      assertEqual(a.nRequired, expected.nRequired);
+      assertEqual(a.totalN, expected.nRequired * PER_N[variant](effect));
+      assertEqual(a.capExceeded, false);
+      assertEqual(a.blocked, null);
+      assertAlmostEqual(a.curve.find((p) => p.n === a.nRequired).power, expected.powerAtN, 1e-6);
+    });
+  }
+
+  test('designs: effect size and what n counts', () => {
+    const at = (category, effect) => analyze(inputs({ category, effect: { [category]: effect } }));
+    const paired = at('paired', { delta: 0.5, sigma: 0.8 });
+    assertDeepEqual([paired.effectKey, paired.unit, paired.perN], ['cohensDz', 'pair', 1]);
+    assertAlmostEqual(paired.effectValue, 0.625, 1e-12);
+    const anova = at('anova', { groups: 4, delta: 4, sigma: 3 });
+    assertDeepEqual([anova.effectKey, anova.unit, anova.perN], ['cohensF', 'group', 4]);
+    assertAlmostEqual(anova.effectValue, 4 / 3 / Math.sqrt(8), 1e-12);
+    const plan = at('factorial', { factors: 5, fraction: 1, terms: 'main', delta: 3, sigma: 2 });
+    assertDeepEqual([plan.effectKey, plan.effectValue, plan.unit, plan.perN], ['effectRatio', 1.5, 'replicate', 16]);
+  });
+
+  test('designs: test type and, for F tests, direction change nothing', () => {
+    for (const [category, effect] of [
+      ['anova', { groups: 4, delta: 4, sigma: 3 }], ['factorial', { factors: 3, fraction: 0, terms: 'full', delta: 2, sigma: 1.5 }],
+    ]) {
+      const at = (o) => { const a = analyze(inputs({ category, ...o, effect: { [category]: effect } })); return [a.nRequired, a.totalN]; };
+      assertDeepEqual(at({ testType: 'two', direction: 'less' }), at({}));
+    }
+    const two = analyze(inputs({ category: 'paired', testType: 'two', effect: { paired: { delta: 0.5, sigma: 0.8 } } }));
+    assertDeepEqual([two.nRequired, two.totalN], [23, 23]);
+  });
+
+  test('factorial: too few runs for the main effects give no n, with the reason', () => {
+    const at = (factors, fraction) => analyze(inputs({ category: 'factorial', effect: { factorial: { factors, fraction, terms: 'main', delta: 1, sigma: 1 } } }));
+    for (const [k, p] of [[3, 2], [8, 5], [2, 5]]) {
+      const a = at(k, p);
+      assertDeepEqual([a.blocked, a.nRequired, a.totalN, a.capExceeded], ['design', null, null, false], `2^(${k}-${p})`);
+    }
+    // 2^(3-1) has exactly the runs for three main effects.
+    assertEqual(at(3, 1).blocked, null);
+    assertTrue(at(3, 1).nRequired > 1);
+  });
+
+  test('designs: the search ends at 5000', () => {
+    const a = analyze(inputs({ category: 'anova', effect: { anova: { groups: 3, delta: 0.001, sigma: 1 } } }));
+    assertDeepEqual([a.nRequired, a.totalN, a.capExceeded], [N_CAP, 3 * N_CAP, true]);
+  });
+
+  test('designs: a missing input gives no result', () => {
+    assertEqual(analyze(inputs({ category: 'paired', effect: { paired: { delta: 1, sigma: null } } })), null);
+    assertEqual(analyze(inputs({ category: 'anova', effect: { anova: { groups: null, delta: 1, sigma: 1 } } })), null);
+    assertEqual(analyze(inputs({ category: 'factorial', effect: { factorial: { factors: null, fraction: 0, terms: 'full', delta: 1, sigma: 1 } } })), null);
   });
 
   test('equal variances: no n for a one-sided test, the cap for a two-sided one', () => {

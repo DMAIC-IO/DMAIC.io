@@ -4,7 +4,8 @@
  * Die Beispiele liegen in der Modulablage, laden ohne Reparatur, und
  * `derived.result` gleicht dem `read().result` der Altform für dasselbe
  * Beispiel (n über die Engine an der Altform festgehalten); Anteile und Raten
- * stehen gegen SciPy (Normal-, Binomial- und Poisson-Verteilung).
+ * stehen gegen SciPy (Normal-, Binomial- und Poisson-Verteilung),
+ * gepaart, ANOVA und Faktorplan ebenso (nichtzentrale t- und F-Verteilung).
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue, assertAlmostEqual } from '../../test-utils.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
@@ -17,6 +18,7 @@ const IDS = [
   'sample-size-mittelwert-1stichprobe', 'sample-size-mittelwert-2stichproben',
   'sample-size-anteil-1stichprobe', 'sample-size-anteil-2stichproben',
   'sample-size-rate-1stichprobe', 'sample-size-rate-2stichproben',
+  'sample-size-gepaart', 'sample-size-anova', 'sample-size-faktorplan',
 ];
 
 /** Das `read().result` je Beispiel. */
@@ -29,6 +31,9 @@ const RESULT = {
   'sample-size-anteil-2stichproben': { nRequired: 343, totalN: 686, alpha: 0.05, power: 0.8, effectLabel: 'difference', effectValue: 0.05, algoId: 'two-proportion' },
   'sample-size-rate-1stichprobe': { nRequired: 46, totalN: 46, alpha: 0.05, power: 0.8, effectLabel: 'difference', effectValue: -0.5, algoId: 'poisson-rate-one', exactPower: 0.81779 },
   'sample-size-rate-2stichproben': { nRequired: 114, totalN: 228, alpha: 0.05, power: 0.8, effectLabel: 'difference', effectValue: -0.3, algoId: 'poisson-rate-two' },
+  'sample-size-gepaart': { nRequired: 18, totalN: 18, alpha: 0.05, power: 0.8, effectLabel: 'cohensDz', effectValue: 0.625, algoId: 'paired-t-test' },
+  'sample-size-anova': { nRequired: 14, totalN: 56, alpha: 0.05, power: 0.8, effectLabel: 'cohensF', effectValue: 4 / 3 / Math.sqrt(8), algoId: 'one-way-anova' },
+  'sample-size-faktorplan': { nRequired: 3, totalN: 24, alpha: 0.05, power: 0.8, effectLabel: 'effectRatio', effectValue: 4 / 3, algoId: 'doe-planner' },
 };
 
 async function fetchJson(relPath) {
@@ -52,7 +57,7 @@ suite('sample-size: Beispiele', () => {
   for (const id of IDS) {
     test(`${id}: lädt ohne Reparatur, Ergebnis wie festgehalten`, async () => {
       const data = await fetchJson(`${BASE}projects/${id}.json`);
-      assertEqual(data._schema?.version, /anteil|rate/.test(id) ? '1.1' : '1.0');
+      assertEqual(data._schema?.version, /gepaart|anova|faktorplan/.test(id) ? '1.2' : /anteil|rate/.test(id) ? '1.1' : '1.0');
       const m = State.fromJSON(data);
       const got = evaluateDerived(m, null, ['result'], T).result;
       const exp = RESULT[id];
