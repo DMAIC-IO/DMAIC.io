@@ -80,7 +80,7 @@ suite('normal-precise — normalUpperTailPrecise (reference: scipy.stats.norm.sf
 });
 
 suite('normal-precise — tails below the number range (mpmath, 60 digits)', () => {
-  for (const [lnP, z] of [[-800, 39.884694838256678], [-1000, 44.615747731969403], [-1e6, 1414.2077829910173]]) {
+  for (const [lnP, z] of [[-800, 39.88469483825668], [-1000, 44.6157477319694], [-1e6, 1414.2077829910172]]) {
     test(`ln Q(z) = ${lnP}`, () => {
       assertAlmostEqual(normalUpperQuantileFromLn(lnP), z, { absolute: 1e-12, relative: 1e-12 });
       assertAlmostEqual(lnNormalUpperTail(z), lnP, { absolute: 1e-12, relative: 1e-12 });

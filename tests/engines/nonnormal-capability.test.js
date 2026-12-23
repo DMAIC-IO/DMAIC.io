@@ -109,16 +109,16 @@ suite('non-normal capability — edges', () => {
   });
   // Reference: mpmath with 60 digits, z solved from ln Q(z) = ln p.
   for (const [what, distribution, params, limits, z] of [
-    ['exponential', 'exponential', { 'λ': 1 }, { lsl: null, usl: 1000 }, 44.615747731969403],
-    ['Weibull', 'weibull', { k: 1.5, 'λ': 5 }, { lsl: null, usl: 1000 }, 75.142379846193554],
-    ['Weibull, lower limit', 'weibull', { k: 200, 'λ': 5 }, { lsl: 0.1, usl: null }, 39.441354081472904],
+    ['exponential', 'exponential', { 'λ': 1 }, { lsl: null, usl: 1000 }, 44.6157477319694],
+    ['Weibull', 'weibull', { k: 1.5, 'λ': 5 }, { lsl: null, usl: 1000 }, 75.14237984619355],
+    ['Weibull, lower limit', 'weibull', { k: 200, 'λ': 5 }, { lsl: 0.1, usl: null }, 39.4413540814729],
     ['lognormal', 'lognormal', { 'μ_log': 0, 'σ_log': 0.1 }, { lsl: null, usl: Math.exp(5) }, 50],
     ['lognormal, both limits, the nearer one counts', 'lognormal', { 'μ_log': 0, 'σ_log': 0.1 }, { lsl: Math.exp(-6), usl: Math.exp(5) }, 50],
     ['gamma beyond 1 − F', 'gamma', { 'α': 2.5, 'β': 1 }, { lsl: null, usl: 60 }, 10.08746184122896],
-    ['gamma', 'gamma', { 'α': 2.5, 'β': 1 }, { lsl: null, usl: 2000 }, 62.989212177720839],
-    ['gamma, lower limit', 'gamma', { 'α': 200, 'β': 1 }, { lsl: 1, usl: null }, 41.462819086676982],
-    ['gamma with a large shape', 'gamma', { 'α': 200000, 'β': 1 }, { lsl: null, usl: 240000 }, 84.092215271371204],
-    ['gamma with a large shape, lower limit', 'gamma', { 'α': 200000, 'β': 1 }, { lsl: 160000, usl: null }, 96.214731420591177],
+    ['gamma', 'gamma', { 'α': 2.5, 'β': 1 }, { lsl: null, usl: 2000 }, 62.98921217772084],
+    ['gamma, lower limit', 'gamma', { 'α': 200, 'β': 1 }, { lsl: 1, usl: null }, 41.46281908667698],
+    ['gamma with a large shape', 'gamma', { 'α': 200000, 'β': 1 }, { lsl: null, usl: 240000 }, 84.0922152713712],
+    ['gamma with a large shape, lower limit', 'gamma', { 'α': 200000, 'β': 1 }, { lsl: 160000, usl: null }, 96.21473142059118],
   ]) {
     test(`Z.bench where the rejects fall below the number range: ${what}`, () => {
       const r = quantileCapability({ target: null, ...limits, distribution, params }, VALUES);
