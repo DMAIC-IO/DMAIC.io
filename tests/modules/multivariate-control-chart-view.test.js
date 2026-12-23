@@ -286,7 +286,7 @@ suite('multivariate-control-chart: Viewmodel im Browser', () => {
     assertEqual(out.points.filter((p) => p.signal).length, 1);
     assertEqual(out.error, null);
     assertEqual(out.message, null);
-    assertDeepEqual(plain(out.activeParams), ['alpha', 'baselineCount']);
+    assertDeepEqual(plain(out.activeParams), ['alpha', 'baselineCount', 'covarianceMethod']);
     assertDeepEqual(plain(out.activeMultiSlots), ['columnRefs']);
     const plot = plain(vm.plot);
     assertDeepEqual(plot, {

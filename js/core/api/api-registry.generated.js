@@ -21830,6 +21830,11 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false
       },
+      "covarianceMethod": {
+        "type": "'sample'|'successive'",
+        "help": "",
+        "bulk": false
+      },
       "chart": {
         "type": SETTINGS_TYPE_1,
         "help": "",
@@ -21936,6 +21941,7 @@ export const API_REGISTRY = {
       "columnRefs",
       "alpha",
       "baselineCount",
+      "covarianceMethod",
       "chart"
     ],
     "invariants": [

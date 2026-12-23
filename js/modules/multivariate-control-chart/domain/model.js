@@ -3,17 +3,17 @@
  *
  * Gespeichert werden die gemeinsam überwachten Zahlenspalten (`columnRefs`), die
  * Fehlalarmrate α und die Länge der Phase I (`baselineCount`, `null` für alle
- * Zeilen). Inhalt sind auch die Editor-Einstellungen des Diagramms. Ansicht: das
+ * Zeilen) und das Schätzverfahren der Kovarianz (`covarianceMethod`). Inhalt sind auch die Editor-Einstellungen des Diagramms. Ansicht: das
  * Beispielblatt. Ergebnis, Punkte und Fehlergrund liefern die Ableitungen aus
  * Model und Arbeitsblatt; die Engine läuft je Änderung einmal (Merker in
  * `analyze.js`).
  */
-import { defineModel, text, number, list, columnRef } from '../../../core/model.js';
+import { defineModel, text, number, oneOf, list, columnRef } from '../../../core/model.js';
 import { sourceColumns } from '../../../core/source-columns.js';
 import controlChart from '../../../widgets/control-chart/schema.js';
 import { inputRows, optionsOf, analyze, resultOf, pointsOf, errorOf } from './analyze.js';
 import { messageOf } from './format.js';
-import { from0 } from './migrations.js';
+import { from0, from1_0 } from './migrations.js';
 
 /** @typedef {import('./analyze.js').Result} Result */
 /** @typedef {import('./analyze.js').Point} Point */
@@ -38,12 +38,13 @@ const refKey = (r) => `${r.instanceId}|${r.sheetId ?? ''}|${r.columnId}`;
 const analysisOf = (m, src) => analyze(inputRows(m, sourceColumns(src)), optionsOf(m));
 
 export const State = defineModel({
-  version: '1.0',
-  migrations: { '0→1.0': from0 },
+  version: '1.1',
+  migrations: { '0→1.0': from0, '1.0→1.1': from1_0 },
   fields: {
     columnRefs: list(columnRef({ types: ['numeric'], minCount: 4, nullable: false })),
     alpha: number({ exclusiveMin: 0, exclusiveMax: 1, default: 0.0027 }),
     baselineCount: number({ integer: true, min: 1, nullable: true }),
+    covarianceMethod: oneOf(['sample', 'successive'], { default: 'sample' }),
     chart: controlChart.edits(),
   },
   view: {
@@ -118,7 +119,7 @@ export const State = defineModel({
      * Die Parameterfelder, die im aktuellen Stand wirken.
      * @returns {string[]}
      */
-    activeParams() { return ['alpha', 'baselineCount']; },
+    activeParams() { return ['alpha', 'baselineCount', 'covarianceMethod']; },
     /**
      * Die Spaltenfelder mit mehreren Bezügen, die im aktuellen Stand wirken.
      * @returns {string[]}

@@ -24,6 +24,11 @@
           "content": "UCL = (p(m+1)(m−1)) / (m²−mp) · F_{α, p, m−p}, where m = baseline sample size, p = number of variables, α = false-alarm probability (typically 0.0027 as the 3σ equivalent)."
         },
         {
+          "type": "definition",
+          "term": "Estimate spread",
+          "content": "“From all values” (preset) is better at finding single outliers in the baseline. “From successive differences” computes as Minitab does and is better at finding a lasting shift or a trend, but is more likely to miss two adjacent outliers. It needs the rows in time order. Choose differences to compare with Minitab; with q = 2(m−1)²/(3m−4) the limits are UCL = (m−1)²/m · B_{α, p/2, (q−p−1)/2} for the baseline and UCL = p·q(1+1/m)/(q−p+1) · F_{α, p, q−p+1} for new values."
+        },
+        {
           "type": "paragraph",
           "content": "Benefit: catches correlation breaks that single charts miss. Drawback: an alarm does not say which variable is out of control — follow-up analyses (T² decomposition or parallel single charts) are needed for that."
         }
@@ -40,7 +45,7 @@
         {
           "type": "definition",
           "term": "Too small m",
-          "content": "With m < p + 2 there is no result: all rows would have the same T², or the covariance matrix is not invertible. Rule of thumb: m should be at least 5×p, better 10×p."
+          "content": "With m < p + 2 there is no result: all rows would have the same T², or the covariance matrix is not invertible. Spread from differences needs more rows (6 for 2 variables), and below about 20 rows it gives more false alarms than α. Rule of thumb: m should be at least 5×p, better 10×p."
         },
         {
           "type": "definition",

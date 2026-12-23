@@ -24,6 +24,11 @@
           "content": "UCL = (p(m+1)(m−1)) / (m²−mp) · F_{α, p, m−p}, wobei m = Vorlauf-Stichprobengröße, p = Anzahl Merkmale, α = Falsch-Alarm-Wahrscheinlichkeit (üblich 0,0027 als 3σ-Äquivalent)."
         },
         {
+          "type": "definition",
+          "term": "Streuung schätzen",
+          "content": "„Aus allen Werten“ (Vorgabe) findet einzelne Ausreißer in der Baseline besser. „Aus aufeinanderfolgenden Differenzen“ rechnet wie Minitab und findet eine dauerhafte Verschiebung oder einen Trend besser, kann zwei benachbarte Ausreißer aber eher übersehen. Dafür müssen die Zeilen in zeitlicher Folge stehen. Für den Vergleich mit Minitab die Differenzen wählen; mit q = 2(m−1)²/(3m−4) gelten UCL = (m−1)²/m · B_{α, p/2, (q−p−1)/2} für die Baseline und UCL = p·q(1+1/m)/(q−p+1) · F_{α, p, q−p+1} für neue Werte."
+        },
+        {
           "type": "paragraph",
           "content": "Vorteil: erkennt Korrelationsbrüche, die einzelnen Karten entgehen. Nachteil: ein Alarm sagt nicht, welches Merkmal außer Kontrolle ist — dazu brauchen Folgeanalysen (z. B. T² in Beiträge zerlegen oder klassische Karten parallel laufen)."
         }
@@ -40,7 +45,7 @@
         {
           "type": "definition",
           "term": "Zu kleines m",
-          "content": "Mit m < p + 2 gibt es kein Ergebnis: Alle Zeilen hätten denselben T²-Wert, oder die Kovarianzmatrix ist nicht invertierbar. Faustregel: m sollte mindestens das 5-Fache von p sein, besser 10-Fache."
+          "content": "Mit m < p + 2 gibt es kein Ergebnis: Alle Zeilen hätten denselben T²-Wert, oder die Kovarianzmatrix ist nicht invertierbar. Mit Streuung aus Differenzen sind mehr Zeilen nötig (6 bei 2 Merkmalen), und unter etwa 20 Zeilen gibt es dort mehr Fehlalarme als α. Faustregel: m sollte mindestens das 5-Fache von p sein, besser 10-Fache."
         },
         {
           "type": "definition",

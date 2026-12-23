@@ -54,6 +54,7 @@ suite('multivariate-control-chart: Beispiel', () => {
     assertDeepEqual(plain(model.columnRefs), [ref('c-x1'), ref('c-x2')]);
     assertEqual(model.alpha, 0.0027);
     assertEqual(model.baselineCount, null);
+    assertEqual(model.covarianceMethod, 'sample');
     assertEqual(model.exampleWorksheetId, null);
     assertDeepEqual(plain(model.chart), {});
     const src = storedSource({ ws1: ws });

@@ -68,8 +68,8 @@ const ref = (c) => ({ instanceId: 'ws1', sheetId: 's1', columnId: c });
 const reader = (cols) => ({ values: (r) => cols[r.columnId] ?? null });
 const COLS = reader({ druck: DRUCK, temp: TEMP, dichte: DICHTE, x1: X1, x2: X2 });
 
-const LEGACY_MODEL = { columnRefs: [ref('druck'), ref('temp'), ref('dichte')], alpha: 0.01, baselineCount: 20 };
-const EXAMPLE_MODEL = { columnRefs: [ref('x1'), ref('x2')], alpha: 0.0027, baselineCount: null };
+const LEGACY_MODEL = { columnRefs: [ref('druck'), ref('temp'), ref('dichte')], alpha: 0.01, baselineCount: 20, covarianceMethod: 'sample' };
+const EXAMPLE_MODEL = { columnRefs: [ref('x1'), ref('x2')], alpha: 0.0027, baselineCount: null, covarianceMethod: 'sample' };
 const run = (model, read = COLS) => analyze(inputRows(model, read), optionsOf(model));
 
 /** Führt `fn` aus, ohne dass `console.warn` die Ausgabe füllt; liefert die Zahl der Warnungen. */
@@ -127,8 +127,8 @@ suite('multivariate-control-chart: inputRows, optionsOf', () => {
 
   test('optionsOf: α, gespeicherte Phase-I-Länge (auch zu kleine), p', () => {
     assertEqual(optionsOf({ ...LEGACY_MODEL, baselineCount: 1 }).baselineEnd, 1);
-    assertDeepEqual(optionsOf(LEGACY_MODEL), { alpha: 0.01, baselineEnd: 20, p: 3 });
-    assertDeepEqual(optionsOf(EXAMPLE_MODEL), { alpha: 0.0027, baselineEnd: undefined, p: 2 });
+    assertDeepEqual(optionsOf(LEGACY_MODEL), { alpha: 0.01, baselineEnd: 20, p: 3, covarianceMethod: 'sample' });
+    assertDeepEqual(optionsOf(EXAMPLE_MODEL), { alpha: 0.0027, baselineEnd: undefined, p: 2, covarianceMethod: 'sample' });
   });
 });
 
@@ -140,16 +140,17 @@ suite('multivariate-control-chart: analyze', () => {
   test('unter p + 2 Zeilen → errTooFewRows mit n und p, vor der Engine', () => {
     const n = engineRuns();
     assertDeepEqual(analyze([[1, 2], [3, 4], [5, 7]], { alpha: 0.0027, baselineEnd: undefined, p: 2 }),
-      { status: 'error', reason: 'errTooFewRows', n: 3, p: 2 });
+      { status: 'error', reason: 'errTooFewRows', n: 3, p: 2, need: 4 });
     assertDeepEqual(analyze([], { alpha: 0.0027, baselineEnd: undefined, p: 3 }),
-      { status: 'error', reason: 'errTooFewRows', n: 0, p: 3 });
+      { status: 'error', reason: 'errTooFewRows', n: 0, p: 3, need: 5 });
     assertEqual(engineRuns(), n, 'die Engine läuft nicht');
   });
 
   test('a baseline count below p + 2 is explained, not replaced by all rows', () => {
     const n = engineRuns();
     for (const baselineCount of [1, 3, 4]) {
-      assertDeepEqual(run({ ...LEGACY_MODEL, baselineCount }), { status: 'error', reason: 'err_baselineTooSmall', n: baselineCount, p: 3 });
+      assertDeepEqual(run({ ...LEGACY_MODEL, baselineCount }), { status: 'error', reason: 'err_baselineTooSmall', n: baselineCount, p: 3, need: 5 });
+      assertEqual(run({ ...LEGACY_MODEL, baselineCount: 6, covarianceMethod: 'successive' }).need, 7);
     }
     assertEqual(engineRuns(), n);
     assertEqual(run({ ...LEGACY_MODEL, baselineCount: 5 }).fit.m, 5);
@@ -196,7 +197,7 @@ suite('multivariate-control-chart: analyze', () => {
     let seen = null;
     const engine = (rows, opts) => { seen = opts; return computeHotellingT2(rows, opts); };
     analyzeWith(engine, inputRows(LEGACY_MODEL, COLS), optionsOf(LEGACY_MODEL));
-    assertDeepEqual(seen, { alpha: 0.01, baselineEnd: 20 });
+    assertDeepEqual(seen, { alpha: 0.01, baselineEnd: 20, covarianceMethod: 'sample' });
   });
 
   test('extremes α bleibt endlich (Sonde (g))', () => {
@@ -247,6 +248,8 @@ suite('multivariate-control-chart: Merker', () => {
     assertEqual(engineRuns(), n + 2);
     run({ ...LEGACY_MODEL, alpha: 0.05, baselineCount: null });
     assertEqual(engineRuns(), n + 3);
+    run({ ...LEGACY_MODEL, alpha: 0.05, baselineCount: null, covarianceMethod: 'successive' });
+    assertEqual(engineRuns(), n + 4);
   });
 
   test('der Merker hält auch Fehler und null', () => {
@@ -330,8 +333,8 @@ suite('multivariate-control-chart: errorOf und messageOf', () => {
   });
 
   test('Text zum Grund; Zeilengründe nennen Bestand, p und Bedarf; ohne Grund null', () => {
-    assertEqual(messageOf({ status: 'error', reason: 'errTooFewRows', n: 4, p: 3 }, T), '«errTooFewRows:{"n":4,"p":3,"need":5}»');
-    assertEqual(messageOf({ status: 'error', reason: 'err_baselineTooSmall', n: 2, p: 3 }, T), '«err_baselineTooSmall:{"n":2,"p":3,"need":5}»');
+    assertEqual(messageOf({ status: 'error', reason: 'errTooFewRows', n: 4, p: 3, need: 5 }, T), '«errTooFewRows:{"n":4,"p":3,"need":5}»');
+    assertEqual(messageOf({ status: 'error', reason: 'err_baselineTooSmall', n: 2, p: 3, need: 5 }, T), '«err_baselineTooSmall:{"n":2,"p":3,"need":5}»');
     assertEqual(messageOf({ status: 'error', reason: 'err_singular' }, T), '«err_singular»');
     assertEqual(messageOf(run(LEGACY_MODEL), T), null);
     assertEqual(messageOf(null, T), null);

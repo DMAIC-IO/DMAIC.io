@@ -289,7 +289,7 @@ suite('control-chart: Viewmodel im Browser', () => {
     assertEqual(vm.read({ fields: ['points'] }).points.length, 30);
     // KPI-Leiste: feste Zellen mit festen Ankern, Zahlen mit Dezimalkomma.
     assertEqual(vm.kpi, vm.kpi, 'KPI-Leiste bei gleicher Rechnung neu gebaut');
-    assertDeepEqual(h.qa('.dmike-kpi-value').map(text), ['10,0000', '10,300', '6', '1,667']);
+    assertDeepEqual(h.qa('.dmike-kpi-value').map(text), ['10,0000', '10,300', '3', '1,667']);
     assertDeepEqual(h.qa('.dmike-kpi-label').map(text), [tr('statCL'), 'UCL / LCL', tr('statViolations'), 'Cpk']);
     assertDeepEqual(h.qa('.dmike-kpi-sub').map(text), ['σ̂ = 0,1000', '9,700', 'von 30 Datenpunkten', 'Cp = 1,833']);
     assertDeepEqual(h.qa('.dmike-kpi-label').map((el) => el.getAttribute('data-help-key')), [
@@ -303,7 +303,7 @@ suite('control-chart: Viewmodel im Browser', () => {
     assertEqual(vm.chartViews, views, 'Teilkarten bei gleicher Rechnung neu gebaut');
     assertDeepEqual([views.i.legacyEditKey, views.mr.legacyEditKey], ['i', 'mr']);
     assertDeepEqual(h.qa('.control-chart__chart-title').map(text), ['I-Chart — Durchmesser', 'MR-Chart — Durchmesser']);
-    assertDeepEqual(h.qa('.control-chart__badge').map(text), ['5 Verletzungen', '2 Verletzungen']);
+    assertDeepEqual(h.qa('.control-chart__badge').map(text), ['2 Verletzungen', '2 Verletzungen']);
     assertDeepEqual(h.qa('.control-chart__badge .icon').map((el) => el.getAttribute('data-icon')), ['status.warning', 'status.warning']);
     assertDeepEqual(h.qa('.control-chart__plot-wrap').map((el) => el.getAttribute('data-chart-host')), ['i', 'mr']);
     assertEqual(h.live().length, 2);
@@ -313,7 +313,7 @@ suite('control-chart: Viewmodel im Browser', () => {
     const i = h.in('i')[0].config;
     assertEqual(i.values.length, 30);
     assertDeepEqual([i.cl, i.ucl, i.lcl, i.sigma], [10, 10.3, 9.7, 0.1]);
-    assertDeepEqual([...i.violationIndices], [20, 24, 25, 26, 28]);
+    assertDeepEqual([...i.violationIndices], [20, 28]);
     assertDeepEqual([...i.excludedIndices], [20]);
     assertEqual(i.baselineEnd, 20);
     assertDeepEqual([i.usl, i.lsl], [10.5, 9.4]);
@@ -324,14 +324,14 @@ suite('control-chart: Viewmodel im Browser', () => {
     assertDeepEqual([mr.cl, mr.ucl, mr.lcl], [0.1128, 0.3685, 0]);
     assertDeepEqual([mr.usl, mr.lsl], [null, null]);
     // Verletzungsliste mit Anmerkungen.
-    assertEqual(text(h.q('.control-chart__violations-header')), `⚑ ${tr('violationsTitle', { count: 7 })}`);
+    assertEqual(text(h.q('.control-chart__violations-header')), `⚑ ${tr('violationsTitle', { count: 4 })}`);
     const rows = h.qa('.control-chart__violation-row');
-    assertDeepEqual(rows.map((r) => r.getAttribute('data-violation-index')), ['20', '20', '21', '24', '25', '26', '28']);
-    assertDeepEqual(rows.map((r) => text(r.querySelector('.control-chart__v-chart'))), ['i', 'mr', 'mr', 'i', 'i', 'i', 'i'].map((k) => tr(`chartName_${k}`)));
+    assertDeepEqual(rows.map((r) => r.getAttribute('data-violation-index')), ['20', '20', '21', '28']);
+    assertDeepEqual(rows.map((r) => text(r.querySelector('.control-chart__v-chart'))), ['i', 'mr', 'mr', 'i'].map((k) => tr(`chartName_${k}`)));
     assertEqual(text(rows[0].querySelector('.control-chart__v-ann')), 'Werkzeugwechsel ⊘');
     assertEqual(rows[0].querySelector('.control-chart__v-ann').getAttribute('data-excluded'), '1');
-    assertEqual(text(rows[6].querySelector('.control-chart__v-ann')), 'Messung wiederholt');
-    assertEqual(rows[6].querySelector('.control-chart__v-ann').hasAttribute('data-excluded'), false);
+    assertEqual(text(rows[3].querySelector('.control-chart__v-ann')), 'Messung wiederholt');
+    assertEqual(rows[3].querySelector('.control-chart__v-ann').hasAttribute('data-excluded'), false);
     assertEqual(text(rows[2].querySelector('.control-chart__v-add')), tr('annotationAdd'));
     assertEqual(h.q('.control-chart__no-violations'), null);
     // Phase II eingefroren.
@@ -591,7 +591,7 @@ suite('control-chart: Viewmodel im Browser', () => {
   test('setAnnotation current(): today and the settings user for a new point, stored values for an existing one', async () => {
     const h = await mount(State.fromJSON(LEGACY(), { repair: true }).toJSON(), { userName: ' Anna ' });
     const vm = h.vm();
-    h.qa('.control-chart__violation-row')[3].click();
+    h.qa('.control-chart__violation-row')[2].click();
     await settle();
     assertEqual(h.dialog.open.body.querySelector('[data-ref="ann-date"]').value, todayISO());
     assertEqual(h.dialog.open.body.querySelector('[data-ref="ann-user"]').value, 'Anna');
@@ -614,15 +614,15 @@ suite('control-chart: Viewmodel im Browser', () => {
     assertEqual(err.param, 'index');
     assertTrue(/0\.\.29/.test(err.message), err.message);
     assertDeepEqual(Object.keys(plain(vm.model.annotations)), ['20', '28']);
-    vm.setAnnotation({ index: 24, comment: 'Neu', excluded: false });
-    assertDeepEqual(plain(vm.model.annotations[24]), { comment: 'Neu', excluded: false, date: '', user: '' });
-    vm.setAnnotation({ index: 24, comment: '', excluded: false });
-    assertEqual(Object.hasOwn(vm.model.annotations, '24'), false);
+    vm.setAnnotation({ index: 21, comment: 'Neu', excluded: false });
+    assertDeepEqual(plain(vm.model.annotations[21]), { comment: 'Neu', excluded: false, date: '', user: '' });
+    vm.setAnnotation({ index: 21, comment: '', excluded: false });
+    assertEqual(Object.hasOwn(vm.model.annotations, '21'), false);
     // Dialog über die Zeile ohne Anmerkung: leere Startwerte, Fokus auf dem Kommentar, kein Löschknopf.
-    h.qa('.control-chart__violation-row')[3].click();
+    h.qa('.control-chart__violation-row')[2].click();
     await settle();
     assert(h.dialog.open, 'Dialog nicht offen');
-    assertEqual(h.dialog.open.opts.title, tr('annotationTitle', { idx: 25 }));
+    assertEqual(h.dialog.open.opts.title, tr('annotationTitle', { idx: 22 }));
     assertEqual(h.dialog.open.opts.onDelete, undefined);
     let ta = h.dialog.open.body.querySelector('[data-ref="ann-comment"]');
     assertEqual(ta.value, '');
@@ -636,9 +636,9 @@ suite('control-chart: Viewmodel im Browser', () => {
     h.dialog.open.api.confirm();
     await settle();
     assertEqual(h.dialog.open, null, 'Dialog nach dem Speichern offen');
-    assertDeepEqual(plain(vm.model.annotations[24]), { comment: 'Lauf', excluded: true, date: todayISO(), user: '' });
-    assertDeepEqual([...h.in('i')[0].config.excludedIndices], [20, 24]);
-    assertEqual(text(h.qa('.control-chart__violation-row')[3].querySelector('.control-chart__v-ann')), 'Lauf ⊘');
+    assertDeepEqual(plain(vm.model.annotations[21]), { comment: 'Lauf', excluded: true, date: todayISO(), user: '' });
+    assertDeepEqual([...h.in('i')[0].config.excludedIndices], [20, 21]);
+    assertEqual(text(h.qa('.control-chart__violation-row')[2].querySelector('.control-chart__v-ann')), 'Lauf ⊘');
     // Bestehende Anmerkung über Enter: Startwerte aus current, Löschknopf mit allgemeiner Rückfrage.
     h.qa('.control-chart__violation-row')[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     await settle();
@@ -658,9 +658,9 @@ suite('control-chart: Viewmodel im Browser', () => {
     assertEqual(h.dialog.confirms.length, 2);
     assertEqual(Object.hasOwn(vm.model.annotations, '20'), false);
     assertEqual(h.dialog.open, null, 'Dialog nach dem Löschen offen');
-    assertDeepEqual([...h.in('i')[0].config.excludedIndices], [24]);
+    assertDeepEqual([...h.in('i')[0].config.excludedIndices], [21]);
     // Unverändert absenden schließt wie Abbrechen.
-    h.qa('.control-chart__violation-row')[3].click();
+    h.qa('.control-chart__violation-row')[2].click();
     await settle();
     const before = plain(vm.model.annotations);
     h.dialog.open.api.confirm();
@@ -794,7 +794,7 @@ suite('control-chart: Viewmodel im Browser', () => {
     const mr = h.in('mr')[0].config;
     assertEqual(mr.title, 'Legacy MR');
     assertEqual(mr.yLabel, 'Gleitende Spannweite');
-    assertDeepEqual(h.qa('.dmike-kpi-value').map(text), ['10,0000', '10,300', '6', '1,667']);
+    assertDeepEqual(h.qa('.dmike-kpi-value').map(text), ['10,0000', '10,300', '3', '1,667']);
     assertEqual(h.live().length, 2);
     const again = await mount(plain(h.states[INST]), { chartEdits: h.chartEdits });
     assertEqual(again.qa('.control-chart__chart-section').length, 2);

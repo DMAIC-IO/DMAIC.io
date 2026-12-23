@@ -15,8 +15,8 @@
       "en": "Hotelling T² for individual observations with separate limits for Phase I (beta) and Phase II (F)."
     },
     "long": {
-      "de": "Berechnet T²ᵢ = (xᵢ − x̄)′ S⁻¹ (xᵢ − x̄) für jede Beobachtung. Die Eingriffsgrenze für Einzelbeobachtungen in Phase II ist UCL = (p(m+1)(m−1))/(m²−mp) · F_{α, p, m−p}, wobei p Variablen, m die Vorlauf-Stichprobengröße und α die Falsch-Alarm-Wahrscheinlichkeit (üblich 0,0027) sind. Die Vorlauf-Zeilen selbst werden gegen die Phase-I-Grenze UCL = (m−1)²/m · B_{α, p/2, (m−p−1)/2} geprüft.",
-      "en": "Computes T²ᵢ = (xᵢ − x̄)′ S⁻¹ (xᵢ − x̄) for every observation. The Phase II individuals UCL is UCL = (p(m+1)(m−1))/(m²−mp) · F_{α, p, m−p}, with p = number of variables, m = baseline sample size, α = false-alarm probability (typically 0.0027). The baseline rows themselves are checked against the Phase I limit UCL = (m−1)²/m · B_{α, p/2, (m−p−1)/2}."
+      "de": "Berechnet T²ᵢ = (xᵢ − x̄)′ S⁻¹ (xᵢ − x̄) für jede Beobachtung. Die Eingriffsgrenze für Einzelbeobachtungen in Phase II ist UCL = (p(m+1)(m−1))/(m²−mp) · F_{α, p, m−p}, wobei p Variablen, m die Vorlauf-Stichprobengröße und α die Falsch-Alarm-Wahrscheinlichkeit (üblich 0,0027) sind. Die Vorlauf-Zeilen selbst werden gegen die Phase-I-Grenze UCL = (m−1)²/m · B_{α, p/2, (m−p−1)/2} geprüft. Mit covarianceMethod 'successive' stammt S wie in Minitab aus aufeinanderfolgenden Differenzen; q = 2(m−1)²/(3m−4) ersetzt dann die Freiheitsgrade.",
+      "en": "Computes T²ᵢ = (xᵢ − x̄)′ S⁻¹ (xᵢ − x̄) for every observation. The Phase II individuals UCL is UCL = (p(m+1)(m−1))/(m²−mp) · F_{α, p, m−p}, with p = number of variables, m = baseline sample size, α = false-alarm probability (typically 0.0027). The baseline rows themselves are checked against the Phase I limit UCL = (m−1)²/m · B_{α, p/2, (m−p−1)/2}. With covarianceMethod 'successive' S comes from successive differences, as in Minitab; q = 2(m−1)²/(3m−4) then replaces the degrees of freedom."
     }
   },
 
@@ -28,7 +28,8 @@
     ],
     "assumptions": [
       { "de": "Beobachtungen multivariat normal verteilt", "en": "Observations multivariate normal" },
-      { "de": "Vorlauf m ≥ p + 2", "en": "Baseline m ≥ p + 2" }
+      { "de": "Vorlauf m ≥ p + 2", "en": "Baseline m ≥ p + 2" },
+      { "de": "Bei covarianceMethod 'successive': Zeilen in zeitlicher Folge, m größer (6 bei p = 2)", "en": "With covarianceMethod 'successive': rows in time order, larger m (6 for p = 2)" }
     ],
     "limitations": [
       { "de": "Hochkorrelierte Variablen → Kovarianzmatrix instabil oder singulär", "en": "Highly correlated variables → covariance unstable or singular" },
@@ -37,6 +38,7 @@
     "references": [
       { "source": "Hotelling, H. (1947), Multivariate Quality Control" },
       { "source": "Tracy, Young, Mason (1992), Multivariate Control Charts for Individual Observations" },
+      { "source": "Sullivan, Woodall (1996), A Comparison of Multivariate Control Charts for Individual Observations" },
       { "source": "Montgomery, Introduction to Statistical Quality Control, 8th Ed." }
     ],
     "minitab_equivalent": "Stat > Control Charts > Multivariate Charts > T²"
@@ -47,7 +49,7 @@
     "file_path": "js/engines/multivariate-chart-engine.js",
     "signature": {
       "parameters": [
-        { "name": "inputs", "type": "object", "required": true, "description": { "de": "{mode: 'hotelling-t2', data: number[][], alpha?, baselineEnd?}", "en": "{mode: 'hotelling-t2', data: number[][], alpha?, baselineEnd?}" } }
+        { "name": "inputs", "type": "object", "required": true, "description": { "de": "{mode: 'hotelling-t2', data: number[][], alpha?, baselineEnd?, covarianceMethod?}", "en": "{mode: 'hotelling-t2', data: number[][], alpha?, baselineEnd?, covarianceMethod?}" } }
       ],
       "returns": {
         "type": "object",

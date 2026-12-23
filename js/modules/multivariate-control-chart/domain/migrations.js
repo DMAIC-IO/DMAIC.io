@@ -50,3 +50,13 @@ export function from0(json) {
   if (typeof json.exampleWorksheetId === 'string') out.exampleWorksheetId = json.exampleWorksheetId;
   return out;
 }
+
+/**
+ * '1.0→1.1': adds `covarianceMethod` with the method used so far; everything
+ * else stays.
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export function from1_0(json) {
+  return { ...json, covarianceMethod: 'sample' };
+}

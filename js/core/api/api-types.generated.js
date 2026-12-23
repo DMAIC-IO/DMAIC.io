@@ -1171,7 +1171,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'multivariate-control-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/multivariate-control-chart/domain/model.types.js').StateFields, 'columnRefs'|'alpha'|'baselineCount'|'chart'>>> }} ModuleSet_multivariateControlChart
+ * @typedef {{ op: 'instance.set', id?: string, module: 'multivariate-control-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/multivariate-control-chart/domain/model.types.js').StateFields, 'columnRefs'|'alpha'|'baselineCount'|'covarianceMethod'|'chart'>>> }} ModuleSet_multivariateControlChart
  */
 
 /**

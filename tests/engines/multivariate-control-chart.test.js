@@ -4,7 +4,7 @@
  */
 
 import { suite, test, assertAlmostEqual, assertEqual } from '../test-utils.js';
-import { analyze, computeHotellingT2 } from '../../js/engines/multivariate-chart-engine.js';
+import { analyze, computeHotellingT2, minBaselineRows } from '../../js/engines/multivariate-chart-engine.js';
 
 async function loadFixture(path) {
   const resp = await fetch(new URL(path, import.meta.url));
@@ -64,6 +64,24 @@ suite('Multivariate Control Charts — Phase I and Phase II limits', () => {
     const split = computeHotellingT2(rows, { alpha: 0.5, baselineEnd: 10 });
     assertEqual(split.signals.join(), split.t2.flatMap((v, i) => (v > (i < 10 ? split.uclBaseline : split.ucl) ? [i] : [])).join());
     assertEqual(split.uclBaseline < split.ucl, true);
+  });
+});
+
+suite('Multivariate Control Charts — covariance from successive differences', () => {
+  const rows = [[1, 5], [2, 3], [3, 8], [4, 5], [5, 1], [7, 2], [6, 6]];
+  test('minBaselineRows: p + 2 for all values, more for differences', () => {
+    assertEqual([2, 3, 4, 5, 10].map((p) => minBaselineRows(p)).join(), '4,5,6,7,12');
+    assertEqual([2, 3, 4, 5, 10].map((p) => minBaselineRows(p, 'successive')).join(), '6,7,9,10,18');
+  });
+  test('without a method the sample covariance is used', () => {
+    assertEqual(JSON.stringify(computeHotellingT2(rows)), JSON.stringify(computeHotellingT2(rows, { covarianceMethod: 'sample' })));
+  });
+  test('S follows from the differences, too few rows throw', () => {
+    // Σ d₁² = 1+1+1+1+4+1 = 9 → 9 / (2·6)
+    assertAlmostEqual(computeHotellingT2(rows, { covarianceMethod: 'successive' }).cov[0][0], 0.75, 1e-12);
+    let code = null;
+    try { computeHotellingT2(rows, { covarianceMethod: 'successive', baselineEnd: 5 }); } catch (e) { code = e.code; }
+    assertEqual(code, 'baselineTooSmall');
   });
 });
 

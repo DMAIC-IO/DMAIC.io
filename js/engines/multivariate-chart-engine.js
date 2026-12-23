@@ -14,6 +14,16 @@
  *   Phase II, rows after the baseline:
  *     UCL = (p (m + 1) (m − 1)) / (m² − m·p) · F_{α, p, m − p}
  *
+ * With `covarianceMethod: 'successive'` S comes from the differences between
+ * successive rows (Sullivan, Woodall 1996), as in Minitab: S = V'V / (2(m − 1))
+ * with v_i = x_{i+1} − x_i, so the rows must be in time order. It behaves like
+ * a covariance with q = 2(m − 1)² / (3m − 4) degrees of freedom:
+ *   Phase I:  UCL = (m − 1)² / m · B_{α, p/2, (q − p − 1)/2}
+ *   Phase II: UCL = p q (1 + 1/m) / (q − p + 1) · F_{α, p, q − p + 1}
+ * Phase I limit, median and T² reproduce Minitab 22.5.1 (2026-12-23). The
+ * Phase II limit is derived from the same q and checked by simulation
+ * (false-alarm rate 0.0013–0.0026 at α = 0.0027), not against Minitab.
+ *
  * For typical SPC the α = 0.0027 (3-sigma equivalent) tail is used.
  *
  * No DOM, no state — pure stateless functions.
@@ -50,6 +60,45 @@ function covariance(rows) {
   }
   for (let i = 0; i < p; i++) for (let j = 0; j < p; j++) cov[i][j] /= (m - 1);
   return { mean: xbar, cov };
+}
+
+/** Column means and the covariance from successive differences, V'V / (2(m − 1)). */
+function successiveCovariance(rows) {
+  const p = rows[0].length;
+  const m = rows.length;
+  const cov = Array.from({ length: p }, () => new Array(p).fill(0));
+  for (let k = 1; k < m; k++) {
+    for (let i = 0; i < p; i++) {
+      for (let j = 0; j < p; j++) {
+        cov[i][j] += (rows[k][i] - rows[k - 1][i]) * (rows[k][j] - rows[k - 1][j]);
+      }
+    }
+  }
+  for (let i = 0; i < p; i++) for (let j = 0; j < p; j++) cov[i][j] /= 2 * (m - 1);
+  return { mean: colMeans(rows), cov };
+}
+
+/** Effective degrees of freedom of the successive-difference covariance. */
+const effectiveDf = (m) => (2 * (m - 1) ** 2) / (3 * m - 4);
+
+/**
+ * How S is estimated: from all baseline rows, or from the differences between
+ * successive rows as in Minitab.
+ * @typedef {'sample'|'successive'} CovarianceMethod
+ */
+
+/**
+ * The fewest baseline rows for p variables. With m = p + 1 every baseline row
+ * has the same T², whatever the data; with successive differences the Phase I
+ * limit also needs more than p + 1 effective degrees of freedom.
+ * @param {number} p
+ * @param {CovarianceMethod} [method]
+ * @returns {number}
+ */
+export function minBaselineRows(p, method = 'sample') {
+  let m = p + 2;
+  if (method === 'successive') while (effectiveDf(m) <= p + 1) m++;
+  return m;
 }
 
 /**
@@ -104,9 +153,9 @@ function quadForm(x, A) {
  * @property {number[]} t2          — T² statistic per observation
  * @property {number} ucl           — Phase II control limit, for rows after the baseline
  * @property {number} uclBaseline   — Phase I control limit, for the baseline rows
- * @property {number} cl            — informational center (mean of T² ≈ p·(m-1)/(m-p))
+ * @property {number} cl            — center line: p·(m-1)/(m-p), with successive differences the median of T² in the baseline
  * @property {number[]} mean        — column means
- * @property {number[][]} cov       — sample covariance matrix
+ * @property {number[][]} cov       — covariance matrix S
  * @property {number[][]} covInv    — inverse covariance
  * @property {number} m             — baseline sample size used to estimate S
  * @property {number} p             — number of variables
@@ -114,12 +163,43 @@ function quadForm(x, A) {
  */
 
 /**
+ * The beta quantile B_{prob, p/2, df/2}, taken from the F quantile.
+ * @param {number} prob @param {number} p @param {number} df
+ * @returns {number} 1 when the F quantile is not finite
+ */
+function betaFromF(prob, p, df) {
+  const f = fQuantile(prob, p, df);
+  return Number.isFinite(f) ? (p * f) / (p * f + df) : 1;
+}
+
+/** Limits and center line for the sample covariance. */
+function sampleLimits(m, p, alpha) {
+  return {
+    ucl: ((p * (m + 1) * (m - 1)) / (m * m - m * p)) * fQuantile(1 - alpha, p, m - p),
+    uclBaseline: ((m - 1) ** 2 / m) * betaFromF(1 - alpha, p, m - p - 1),
+    cl: (p * (m - 1)) / (m - p),  // expected mean of T² under H0
+  };
+}
+
+/** Limits and center line (median) for successive differences. */
+function successiveLimits(m, p, alpha) {
+  const q = effectiveDf(m);
+  const scale = (m - 1) ** 2 / m;
+  return {
+    ucl: ((p * q * (1 + 1 / m)) / (q - p + 1)) * fQuantile(1 - alpha, p, q - p + 1),
+    uclBaseline: scale * betaFromF(1 - alpha, p, q - p - 1),
+    cl: scale * betaFromF(0.5, p, q - p - 1),
+  };
+}
+
+/**
  * Compute Hotelling T² for individual observations.
  * @param {number[][]} data — m × p (rows = observations, cols = variables)
  * @param {Object} [options]
  * @param {number} [options.alpha=0.0027] — type-I error for the UCL
  * @param {number} [options.baselineEnd]  — number of preliminary rows used to
- *   estimate mean+cov, at least p + 2; defaults to all rows
+ *   estimate mean+cov, at least `minBaselineRows`; defaults to all rows
+ * @param {CovarianceMethod} [options.covarianceMethod='sample']
  * @returns {HotellingT2Result}
  */
 export function computeHotellingT2(data, options = {}) {
@@ -138,12 +218,13 @@ export function computeHotellingT2(data, options = {}) {
   const alpha = options.alpha ?? ALPHA_DEFAULT;
   const baseline = data.slice(0, options.baselineEnd ?? data.length);
   const m = baseline.length;
-  // With m = p + 1 every baseline row has the same T², whatever the data.
-  if (m < p + 2) {
-    throw Object.assign(new Error('computeHotellingT2: baseline size m must be at least p + 2'), { code: 'baselineTooSmall' });
+  const method = options.covarianceMethod ?? 'sample';
+  const need = minBaselineRows(p, method);
+  if (m < need) {
+    throw Object.assign(new Error(`computeHotellingT2: baseline size m must be at least ${need}`), { code: 'baselineTooSmall' });
   }
 
-  const { mean, cov } = covariance(baseline);
+  const { mean, cov } = method === 'successive' ? successiveCovariance(baseline) : covariance(baseline);
   const covInv = invertMatrix(cov);
 
   const t2 = data.map(row => {
@@ -151,14 +232,7 @@ export function computeHotellingT2(data, options = {}) {
     return quadForm(dx, covInv);
   });
 
-  // Phase II UCL for individuals
-  const fCrit = fQuantile(1 - alpha, p, m - p);
-  const factor = (p * (m + 1) * (m - 1)) / (m * m - m * p);
-  const ucl = factor * fCrit;
-  // Phase I UCL: the beta quantile, taken from the F quantile
-  const fBase = fQuantile(1 - alpha, p, m - p - 1);
-  const uclBaseline = ((m - 1) ** 2 / m) * (Number.isFinite(fBase) ? (p * fBase) / (p * fBase + m - p - 1) : 1);
-  const cl = (p * (m - 1)) / (m - p);  // expected mean of T² under H0
+  const { ucl, uclBaseline, cl } = method === 'successive' ? successiveLimits(m, p, alpha) : sampleLimits(m, p, alpha);
 
   const signals = [];
   for (let i = 0; i < t2.length; i++) if (t2[i] > (i < m ? uclBaseline : ucl)) signals.push(i);
@@ -177,6 +251,7 @@ export function computeHotellingT2(data, options = {}) {
  * @param {number[][]} inputs.data
  * @param {number} [inputs.alpha]
  * @param {number} [inputs.baselineEnd]
+ * @param {CovarianceMethod} [inputs.covarianceMethod]
  * @returns {Object}
  */
 export function analyze(inputs) {
@@ -189,6 +264,7 @@ export function analyze(inputs) {
   const r = computeHotellingT2(inputs.data || [], {
     alpha: inputs.alpha,
     baselineEnd: inputs.baselineEnd,
+    covarianceMethod: inputs.covarianceMethod,
   });
   const max = r.t2.reduce((a, b) => Math.max(a, b), -Infinity);
   return {

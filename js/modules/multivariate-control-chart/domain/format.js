@@ -4,7 +4,7 @@
  * Eine Quelle für den Fehlerkasten der Ansicht und die Ableitung `message`:
  * die Altform lieferte den übersetzten Text in `read()` (`errorMsg`).
  */
-import { errorOf, minRowsOf } from './analyze.js';
+import { errorOf } from './analyze.js';
 
 /**
  * Der übersetzte Text zum Grund; `errTooFewRows` und `err_baselineTooSmall`
@@ -17,8 +17,8 @@ export function messageOf(analysis, t) {
   const reason = errorOf(analysis);
   if (!reason) return null;
   if (reason === 'errTooFewRows' || reason === 'err_baselineTooSmall') {
-    const { n, p } = /** @type {{ n: number, p: number }} */ (analysis);
-    return t(reason, { n, p, need: minRowsOf(p) });
+    const { n, p, need } = /** @type {{ n: number, p: number, need: number }} */ (analysis);
+    return t(reason, { n, p, need });
   }
   return t(reason);
 }

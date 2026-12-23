@@ -70,7 +70,19 @@ suite('multivariate-control-chart: Model — Schema und Vorgaben', () => {
   test('Editor-Einstellungen des Diagramms sind Inhalt, das Beispielblatt Ansicht', () => {
     assertDeepEqual(Object.keys(State.schema.view), ['exampleWorksheetId']);
     assertEqual(State.schema.fields.chart.kind, controlChart.edits().kind);
-    assertDeepEqual(Object.keys(State.schema.fields).sort(), ['alpha', 'baselineCount', 'chart', 'columnRefs']);
+    assertDeepEqual(Object.keys(State.schema.fields).sort(), ['alpha', 'baselineCount', 'chart', 'columnRefs', 'covarianceMethod']);
+  });
+
+  test('covarianceMethod: all values by default, differences selectable, anything else rejected', () => {
+    const m = new State();
+    assertEqual(m.covarianceMethod, 'sample');
+    assertDeepEqual(setFields(m, { covarianceMethod: 'successive' }), { covarianceMethod: 'successive' });
+    assertThrows(() => setFields(m, { covarianceMethod: 'minitab' }));
+    assertEqual(m.covarianceMethod, 'successive');
+  });
+
+  test('version 1.0 loads with the method used so far', () => {
+    assertEqual(State.fromJSON({ _schema: { version: '1.0' }, columnRefs: [] }).covarianceMethod, 'sample');
   });
 
   test('Vorgaben und kein Inhalt', () => {
@@ -242,7 +254,7 @@ suite('multivariate-control-chart: Model — Ableitungen', () => {
 
   test('activeParams und activeMultiSlots', () => {
     const d = derived(legacy(), ['activeParams', 'activeMultiSlots']);
-    assertDeepEqual(d.activeParams, ['alpha', 'baselineCount']);
+    assertDeepEqual(d.activeParams, ['alpha', 'baselineCount', 'covarianceMethod']);
     assertDeepEqual(d.activeMultiSlots, ['columnRefs']);
   });
 

@@ -1191,6 +1191,215 @@
       }
     },
     {
+      "id": "mvcc_t2_successive_minitab",
+      "tier": "standard",
+      "description": "Hotelling T² with successive differences, 20 baseline rows — 1 signal",
+      "reference": "Minitab 22.5.1 (UCL 12.59, median 2.36, signal at 15); digits from SciPy",
+      "inputs": {
+        "mode": "hotelling-t2",
+        "covarianceMethod": "successive",
+        "data": [
+          [
+            102,
+            51
+          ],
+          [
+            98,
+            48
+          ],
+          [
+            105,
+            53
+          ],
+          [
+            95,
+            47
+          ],
+          [
+            101,
+            50
+          ],
+          [
+            99,
+            50
+          ],
+          [
+            107,
+            54
+          ],
+          [
+            93,
+            46
+          ],
+          [
+            100,
+            49
+          ],
+          [
+            104,
+            52
+          ],
+          [
+            97,
+            49
+          ],
+          [
+            103,
+            52
+          ],
+          [
+            96,
+            47
+          ],
+          [
+            106,
+            53
+          ],
+          [
+            99,
+            56
+          ],
+          [
+            101,
+            51
+          ],
+          [
+            94,
+            46
+          ],
+          [
+            102,
+            50
+          ],
+          [
+            98,
+            49
+          ],
+          [
+            108,
+            53
+          ]
+        ]
+      },
+      "tolerance_override": "matrix_inversion",
+      "expected": {
+        "t2.ucl": 23.06420531217086,
+        "t2.ucl_baseline": 12.590081927243318,
+        "t2.cl": 2.360136814841416,
+        "t2.signal_count": 1,
+        "t2.first": 0.09624396431786458,
+        "t2.last": 2.545920697274727,
+        "t2.max": 16.67766633930767,
+        "t2.m": 20,
+        "t2.p": 2
+      }
+    },
+    {
+      "id": "mvcc_t2_successive_phase2",
+      "tier": "standard",
+      "description": "Hotelling T² with successive differences, 14 baseline and 6 later rows — 1 signal",
+      "reference": "SciPy; Phase II limit derived, not from Minitab",
+      "inputs": {
+        "mode": "hotelling-t2",
+        "covarianceMethod": "successive",
+        "baselineEnd": 14,
+        "data": [
+          [
+            102,
+            51
+          ],
+          [
+            98,
+            48
+          ],
+          [
+            105,
+            53
+          ],
+          [
+            95,
+            47
+          ],
+          [
+            101,
+            50
+          ],
+          [
+            99,
+            50
+          ],
+          [
+            107,
+            54
+          ],
+          [
+            93,
+            46
+          ],
+          [
+            100,
+            49
+          ],
+          [
+            104,
+            52
+          ],
+          [
+            97,
+            49
+          ],
+          [
+            103,
+            52
+          ],
+          [
+            96,
+            47
+          ],
+          [
+            106,
+            53
+          ],
+          [
+            99,
+            56
+          ],
+          [
+            101,
+            51
+          ],
+          [
+            94,
+            46
+          ],
+          [
+            102,
+            50
+          ],
+          [
+            98,
+            49
+          ],
+          [
+            108,
+            53
+          ]
+        ]
+      },
+      "tolerance_override": "matrix_inversion",
+      "expected": {
+        "t2.ucl": 33.109955323755116,
+        "t2.ucl_baseline": 10.44865812837019,
+        "t2.cl": 2.529778356106665,
+        "t2.signal_count": 1,
+        "t2.first": 0.08769411554709494,
+        "t2.last": 8.967327601594604,
+        "t2.max": 164.68307104182924,
+        "t2.m": 14,
+        "t2.p": 2
+      }
+    },
+    {
       "id": "mvcc_robust_unknown_mode",
       "tier": "robustness",
       "description": "robustness tier",

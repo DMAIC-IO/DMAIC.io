@@ -1,5 +1,5 @@
 <div class="mvcc dmike-split" x-data="multivariateControlChart">
-  <!-- data-help-key="" an Picker-Wirt und Zahlenfeldern ist gewollt: die Beschriftungen tragen die Anker fields.columnRefs, fields.baselineCount und fields.alpha. -->
+  <!-- data-help-key="" an Picker-Wirt, Auswahl und Zahlenfeldern ist gewollt: die Beschriftungen tragen die Anker fields.columnRefs, fields.baselineCount, fields.covarianceMethod und fields.alpha. -->
   <div class="mvcc__input dmike-split__input">
 
     <div class="dmike-split__section-title" x-text="t('sectionData')"></div>
@@ -14,6 +14,15 @@
       <label data-help-key="modules.multivariate-control-chart.fields.baselineCount.help" x-text="t('baselineCount')"></label>
       <input class="field field--num" data-ref="baseline-count" data-help-key="" :placeholder="t('baselineAll')" x-field="model.baselineCount">
       <span class="field-hint" x-text="t('baselineHint')"></span>
+    </div>
+
+    <div class="field-group">
+      <label data-help-key="modules.multivariate-control-chart.fields.covarianceMethod.help" x-text="t('covarianceMethod')"></label>
+      <select class="field" data-ref="covariance-method" data-help-key="" x-field="model.covarianceMethod">
+        <option value="sample" x-text="t('covarianceSample')"></option>
+        <option value="successive" x-text="t('covarianceSuccessive')"></option>
+      </select>
+      <span class="field-hint" x-text="t('covarianceHint')"></span>
     </div>
 
     <div class="dmike-split__section-title" x-text="t('sectionLimit')"></div>

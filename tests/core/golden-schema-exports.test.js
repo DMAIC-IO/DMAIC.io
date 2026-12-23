@@ -161,6 +161,10 @@ const CONTENT_BUMPS = {
       },
     }),
   },
+  'multivariate-control-chart': {
+    from: ['1.0'],
+    expected: (/** @type {any} */ saved) => ({ ...saved, covarianceMethod: 'sample' }),
+  },
 };
 
 /**

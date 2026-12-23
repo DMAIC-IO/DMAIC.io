@@ -4,22 +4,15 @@
  *
  * Die vollständigen Zeilen der gewählten Spalten an die Engine
  * `computeHotellingT2`: Phase I über die ersten `baselineCount` Zeilen (ohne
- * Angabe alle, unter `minRowsOf` ein Grund statt einer Rechnung); die Zeilen
+ * Angabe alle, unter `minBaselineRows` ein Grund statt einer Rechnung); die Zeilen
  * der Phase I gegen ihre eigene Grenze, spätere gegen die der Phase II. Rein: keine Übersetzung,
  * keine Formatierung; Fehler sind Gründe (i18n-Schlüssel), keine Texte. Die
  * Rechnung ist billig (Median 3,7 ms bei n = 10 000 und p = 10), darum
  * `derived`; `analyze` merkt sich die letzte Eingabe, damit alle Ableitungen
  * und die Ansicht zusammen die Engine einmal je Änderung rufen.
  */
-import { computeHotellingT2 } from '../../../engines/multivariate-chart-engine.js';
+import { computeHotellingT2, minBaselineRows } from '../../../engines/multivariate-chart-engine.js';
 import { finiteOrNull, zipPoints } from '../../../core/api/api-results.js';
-
-/**
- * The rows the baseline needs for p variables: with fewer, T² is the same for
- * every row and no limit exists.
- * @param {number} p @returns {number}
- */
-export const minRowsOf = (p) => p + 2;
 
 /** Unter zwei Variablen rechnet das Modul nicht. */
 export const MIN_VARIABLES = 2;
@@ -63,10 +56,10 @@ export const ENGINE_ERROR_CODES = Object.freeze(['singular', 'tooFewObservations
  */
 
 /**
- * Was `analyze` liefert: Ergebnis oder Fehlergrund (`n` vorhandene Zeilen und
+ * Was `analyze` liefert: Ergebnis oder Fehlergrund (`n` vorhandene, `need` nötige Zeilen und
  * `p` nur bei `errTooFewRows` und `err_baselineTooSmall`, der Text setzt sie ein).
  * @typedef {{ status: 'ok', fit: Fit, n: number }
- *   | { status: 'error', reason: Reason, n?: number, p?: number }} Analysis
+ *   | { status: 'error', reason: Reason, n?: number, p?: number, need?: number }} Analysis
  */
 
 /**
@@ -75,6 +68,7 @@ export const ENGINE_ERROR_CODES = Object.freeze(['singular', 'tooFewObservations
  * @property {number} alpha  Fehlalarmrate der Grenze
  * @property {number|undefined} baselineEnd  Zeilen der Phase I, `undefined` für alle
  * @property {number} p  Zahl der Variablen (gewählte Bezüge)
+ * @property {import('../../../engines/multivariate-chart-engine.js').CovarianceMethod} [covarianceMethod]  how S is estimated
  */
 
 /**
@@ -106,12 +100,12 @@ export function inputRows(model, read) {
 }
 
 /**
- * Was aus dem Model an die Engine geht: α, die Phase-I-Länge und p.
- * @param {{ columnRefs: readonly object[], alpha: number, baselineCount: number|null }} model
+ * Was aus dem Model an die Engine geht: α, die Phase-I-Länge, p und das Schätzverfahren.
+ * @param {{ columnRefs: readonly object[], alpha: number, baselineCount: number|null, covarianceMethod: 'sample'|'successive' }} model
  * @returns {AnalyzeOptions}
  */
 export function optionsOf(model) {
-  return { alpha: model.alpha, baselineEnd: model.baselineCount ?? undefined, p: model.columnRefs.length };
+  return { alpha: model.alpha, baselineEnd: model.baselineCount ?? undefined, p: model.columnRefs.length, covarianceMethod: model.covarianceMethod };
 }
 
 /** @param {readonly number[][]} a @param {readonly number[][]} b @returns {boolean} */
@@ -128,7 +122,7 @@ function sameRows(a, b) {
 
 /**
  * Die letzte Eingabe und ihr Ergebnis.
- * @type {{ rows: number[][]|null, alpha: number, baselineEnd: number|undefined, p: number, analysis: Analysis|null }|null}
+ * @type {{ rows: number[][]|null, alpha: number, baselineEnd: number|undefined, p: number, covarianceMethod: string|undefined, analysis: Analysis|null }|null}
  */
 let last = null;
 
@@ -145,20 +139,20 @@ export function engineRuns() { return runs; }
 /**
  * Rechnet die T²-Karte. `rows` `null` (unter zwei Variablen, Spalte nicht
  * lesbar) → `null`: keine Ausgabe, kein Fehler. Bei gleichen Zeilen (flach
- * verglichen), gleichem α, gleicher Phase-I-Länge und gleichem p wie beim
+ * verglichen), gleichem α, gleicher Phase-I-Länge, gleichem p und gleichem Schätzverfahren wie beim
  * letzten Aufruf kommt dasselbe Objekt zurück (auch Fehler und `null`); es
  * wird nicht verändert.
  * @param {number[][]|null} rows
  * @param {AnalyzeOptions} options
  * @returns {Analysis|null}
  */
-export function analyze(rows, { alpha, baselineEnd, p }) {
-  if (last && Object.is(last.alpha, alpha) && Object.is(last.baselineEnd, baselineEnd) && last.p === p
+export function analyze(rows, { alpha, baselineEnd, p, covarianceMethod }) {
+  if (last && Object.is(last.alpha, alpha) && Object.is(last.baselineEnd, baselineEnd) && last.p === p && last.covarianceMethod === covarianceMethod
     && (last.rows === null || rows === null ? last.rows === rows : sameRows(last.rows, rows))) {
     return last.analysis;
   }
-  const analysis = analyzeWith(computeHotellingT2, rows, { alpha, baselineEnd, p });
-  last = { rows: rows && rows.map((r) => [...r]), alpha, baselineEnd, p, analysis };
+  const analysis = analyzeWith(computeHotellingT2, rows, { alpha, baselineEnd, p, covarianceMethod });
+  last = { rows: rows && rows.map((r) => [...r]), alpha, baselineEnd, p, covarianceMethod, analysis };
   return analysis;
 }
 
@@ -173,15 +167,16 @@ const finite = (v) => typeof v === 'number' && Number.isFinite(v);
  * @param {AnalyzeOptions} options
  * @returns {Analysis|null}
  */
-export function analyzeWith(engine, rows, { alpha, baselineEnd, p }) {
+export function analyzeWith(engine, rows, { alpha, baselineEnd, p, covarianceMethod }) {
   if (rows === null) return null;
-  if (rows.length < minRowsOf(p)) return { status: 'error', reason: 'errTooFewRows', n: rows.length, p };
-  if (baselineEnd !== undefined && baselineEnd < minRowsOf(p)) return { status: 'error', reason: 'err_baselineTooSmall', n: baselineEnd, p };
+  const need = minBaselineRows(p, covarianceMethod);
+  if (rows.length < need) return { status: 'error', reason: 'errTooFewRows', n: rows.length, p, need };
+  if (baselineEnd !== undefined && baselineEnd < need) return { status: 'error', reason: 'err_baselineTooSmall', n: baselineEnd, p, need };
   runs += 1;
   /** @type {Fit} */
   let fit;
   try {
-    fit = engine(rows, { alpha, baselineEnd });
+    fit = engine(rows, { alpha, baselineEnd, covarianceMethod });
   } catch (e) {
     const code = /** @type {any} */ (e)?.code;
     if (ENGINE_ERROR_CODES.includes(code)) return { status: 'error', reason: /** @type {Reason} */ (`err_${code}`) };

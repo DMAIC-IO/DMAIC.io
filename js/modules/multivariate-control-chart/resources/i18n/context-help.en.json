@@ -2,13 +2,16 @@
   "$schema": "../../../../../schemas/module-context-help.schema.json",
   "fields": {
     "columnRefs": {
-      "help": "The numeric columns monitored together, label Variable Columns: numeric columns of a data collection, one observation per row. A result needs at least two columns and at least two complete rows more than columns (columns with fewer than four numbers are not offered); a row counts only if every chosen column holds a number there (text such as “2,5” does not count), and for columns of different length the shortest counts. With fewer than two columns or a deleted column the output stays empty. Each column may be chosen only once. An empty list clears the choice. After a change the analysis is recomputed."
+      "help": "The numeric columns monitored together, label Variable Columns: numeric columns of a data collection, one observation per row. A result needs at least two columns and at least two complete rows more than columns, still more with spread from differences (columns with fewer than four numbers are not offered); a row counts only if every chosen column holds a number there (text such as “2,5” does not count), and for columns of different length the shortest counts. With fewer than two columns or a deleted column the output stays empty. Each column may be chosen only once. An empty list clears the choice. After a change the analysis is recomputed."
     },
     "alpha": {
-      "help": "The false-alarm rate α of the T² limit, label False alarm α: the probability that a new point after the baseline lies above the upper limit UCL while the process is stable and the data are normally distributed. The same α holds for the baseline rows, which are checked against their own, lower limit. For new rows UCL = p(m + 1)(m − 1)/(m² − m·p) · F(1 − α; p, m − p) with the F quantile, p variables and m baseline rows. Greater than 0 and less than 1; a value outside is rejected. Preset 0.0027 (3σ equivalent). A smaller α moves UCL further up. After a change the analysis is recomputed."
+      "help": "The false-alarm rate α of the T² limit, label False alarm α: the probability that a new point after the baseline lies above the upper limit UCL while the process is stable and the data are normally distributed. The same α holds for the baseline rows, which are checked against their own, lower limit. For new rows UCL = p(m + 1)(m − 1)/(m² − m·p) · F(1 − α; p, m − p) with the F quantile, p variables and m baseline rows; a separate formula applies when the spread is estimated from differences (see ucl). Greater than 0 and less than 1; a value outside is rejected. Preset 0.0027 (3σ equivalent). A smaller α moves UCL further up. After a change the analysis is recomputed."
     },
     "baselineCount": {
-      "help": "How many of the first complete rows form the baseline (Phase I) from which mean and covariance are estimated, label Baseline Count. Empty (shown as “all”) means all rows. At least p + 2 rows are needed for p variables; below that a notice appears instead of a result. A number larger than the number of rows acts like all. Whole numbers from 1 are allowed, anything else is rejected. After a change the analysis is recomputed."
+      "help": "How many of the first complete rows form the baseline (Phase I) from which mean and covariance are estimated, label Baseline Count. Empty (shown as “all”) means all rows. At least p + 2 rows are needed for p variables, more with spread from differences (6 for 2 variables, 7 for 3); below that a notice appears instead of a result. A number larger than the number of rows acts like all. Whole numbers from 1 are allowed, anything else is rejected. After a change the analysis is recomputed."
+    },
+    "covarianceMethod": {
+      "help": "How the covariance matrix S of the baseline is estimated, label Estimate spread: “from all values” (sample, preset) uses the deviations of all rows from the mean, as in R (package qcc); “from successive differences” (successive) uses the differences from row to row, S = Σ(xᵢ₊₁ − xᵢ)(xᵢ₊₁ − xᵢ)ᵀ / (2(m − 1)), as in Minitab. All values are better at single outliers in the baseline, differences at a lasting shift or a trend. Differences require the rows to be in time order; incomplete rows are skipped. They need more rows (6 for 2 variables, 7 for 3) and give more false alarms than α with a short baseline. T² values, center line and both limits follow the choice. After a change the analysis is recomputed."
     },
     "exampleWorksheetId": {
       "help": "The id of the example worksheet this module was loaded from; empty if it does not come from an example."
@@ -17,19 +20,19 @@
       "help": "The computation over the complete rows of the chosen columns: T² values, center line, upper control limit, baseline mean and covariance and the signal rows, or the reason nothing was computed. Empty with fewer than two columns or when a column cannot be read."
     },
     "result": {
-      "help": "The computed result, each figure described individually under keys; null with fewer than 2 variables, with a deleted column, with fewer than p + 2 complete rows or baseline rows, or when the computation fails (error and message then give reason and text)."
+      "help": "The computed result, each figure described individually under keys; null with fewer than 2 variables, with a deleted column, with too few complete rows or baseline rows (p + 2 are needed, more with spread from differences), or when the computation fails (error and message then give reason and text)."
     },
     "points": {
       "help": "One row per complete data row in data order: { t2, signal }; empty without a result. read({ fields: ['points'] }) returns them in full."
     },
     "error": {
-      "help": "Why nothing was computed, as a key: errTooFewRows (fewer than p + 2 complete rows), err_singular (covariance matrix singular), err_tooFewObservations, err_tooFewVariables, err_rowLengthMismatch (thrown by the computation), err_baselineTooSmall (baseline count below p + 2) or errCompute (computation failed, also for non-finite T² values or limits); null with a result, with fewer than 2 variables or with a deleted column."
+      "help": "Why nothing was computed, as a key: errTooFewRows (fewer complete rows than needed: p + 2, more with spread from differences), err_singular (covariance matrix singular), err_tooFewObservations, err_tooFewVariables, err_rowLengthMismatch (thrown by the computation), err_baselineTooSmall (baseline count below the same need) or errCompute (computation failed, also for non-finite T² values or limits); null with a result, with fewer than 2 variables or with a deleted column."
     },
     "message": {
       "help": "The text for the reason in error, in the interface language, as the error box shows it; null without a reason."
     },
     "activeParams": {
-      "help": "The parameter fields instance.set currently writes effectively: alpha and baselineCount."
+      "help": "The parameter fields instance.set currently writes effectively: alpha, baselineCount and covarianceMethod."
     },
     "activeMultiSlots": {
       "help": "The column fields with several references instance.set currently writes effectively: columnRefs."
@@ -37,14 +40,14 @@
   },
   "types": {
     "Result": {
-      "n": "Number of complete rows, that is rows in which every chosen column holds a number; rows with an empty or non-numeric cell are removed, and for columns of different length the shortest counts. A result exists from n = p + 2 on. The numbers of the signal rows count these rows from 0, not the worksheet rows. The sub-line of the Signals tile shows n as “of n data points”.",
+      "n": "Number of complete rows, that is rows in which every chosen column holds a number; rows with an empty or non-numeric cell are removed, and for columns of different length the shortest counts. A result exists from n = p + 2 on, later with spread from differences. The numbers of the signal rows count these rows from 0, not the worksheet rows. The sub-line of the Signals tile shows n as “of n data points”.",
       "p": "Number of variables (columns) monitored together; a result exists from 2 on. Tile “Variables (p)”; its sub-line shows the baseline rows as “m = … baseline”.",
-      "m": "Number of baseline (Phase I) rows that mean and covariance come from: all complete rows, or the first baseline count rows if that is set (at most n). m must be at least p + 2. It appears in the sub-line of the tile “Variables (p)”.",
-      "cl": "The center line of the T² chart, p(m − 1)/(m − p), as a reference level for the T² values; it is a guide value of the chart, not an exact expectation of T². Missing when the value is not finite.",
-      "ucl": "The current upper control limit of the T² chart. When rows follow the baseline, it is the limit for new rows (Phase II), UCL = p(m + 1)(m − 1)/(m² − m·p) · F(1 − α; p, m − p) with the F quantile; when all rows form the baseline, it is the baseline limit (uclBaseline). Tile “UCL (T²)” with three decimals; its sub-line shows the α that is set and, with new rows, also the baseline limit. Missing when the value is not finite.",
-      "uclBaseline": "The control limit for the baseline rows themselves (Phase I), (m − 1)²/m · B(1 − α; p/2, (m − p − 1)/2) with the beta quantile, as in R (package qcc). It lies below the limit for new rows because these rows help to determine mean and covariance. Drawn as a dotted line when rows follow the baseline. Missing when the value is not finite.",
+      "m": "Number of baseline (Phase I) rows that mean and covariance come from: all complete rows, or the first baseline count rows if that is set (at most n). m must be at least p + 2, more with spread from differences. It appears in the sub-line of the tile “Variables (p)”.",
+      "cl": "The center line of the T² chart, p(m − 1)/(m − p), as a reference level for the T² values; it is a guide value of the chart, not an exact expectation of T². With spread from differences it is the median, as in Minitab, (m − 1)²/m · B(0.5; p/2, (q − p − 1)/2) with q = 2(m − 1)²/(3m − 4). Missing when the value is not finite.",
+      "ucl": "The current upper control limit of the T² chart. When rows follow the baseline, it is the limit for new rows (Phase II), UCL = p(m + 1)(m − 1)/(m² − m·p) · F(1 − α; p, m − p) with the F quantile; when all rows form the baseline, it is the baseline limit (uclBaseline). With spread from differences the limit for new rows is UCL = p·q(1 + 1/m)/(q − p + 1) · F(1 − α; p, q − p + 1) with q = 2(m − 1)²/(3m − 4). Tile “UCL (T²)” with three decimals; its sub-line shows the α that is set and, with new rows, also the baseline limit. Missing when the value is not finite.",
+      "uclBaseline": "The control limit for the baseline rows themselves (Phase I), (m − 1)²/m · B(1 − α; p/2, (m − p − 1)/2) with the beta quantile, as in R (package qcc); with spread from differences as in Minitab, with q = 2(m − 1)²/(3m − 4) in place of m in the second parameter. It lies below the limit for new rows because these rows help to determine mean and covariance. Drawn as a dotted line when rows follow the baseline. Missing when the value is not finite.",
       "mean": "The mean x̄ of each variable over the baseline rows, in the order of the chosen columns. An entry is missing (empty) when its value is not finite.",
-      "covariance": "The covariance matrix S of the variables from the baseline with m − 1 in the denominator, p rows by p columns (diagonal: variances). T² uses its inverse; if S is singular, for example with columns that determine each other exactly, there is no result. An entry is missing (empty) when its value is not finite.",
+      "covariance": "The covariance matrix S of the variables from the baseline, estimated as set under “Estimate spread” (from all values with m − 1 in the denominator), p rows by p columns (diagonal: variances). T² uses its inverse; if S is singular, for example with columns that determine each other exactly, there is no result. An entry is missing (empty) when its value is not finite.",
       "signals": "The numbers of the complete rows whose T² is above the limit of their phase (baseline: uclBaseline, later rows: ucl), where T²ᵢ = (xᵢ − x̄)ᵀ S⁻¹ (xᵢ − x̄) measures the distance of row i from the baseline mean vector; all complete rows are checked, including those of the baseline. The numbers count these rows from 0, not the worksheet rows. The tile “Signals” shows their count."
     },
     "Point": {
