@@ -1488,6 +1488,12 @@
   color: var(--color-text-secondary);
 }
 
+/* First element of the scrolling body: at the default top edge the help badge
+   would be cut off. */
+.doe__project-toggle.context-help-anchor > .context-help__btn {
+  top: 50%;
+}
+
 .doe__project-toggle input {
   accent-color: var(--color-accent);
 }
