@@ -190,6 +190,33 @@ suite('xy-plot: Viewmodel im Browser', () => {
     assertEqual(vm.stats, null);
   });
 
+  test('Regressionsgerade: Schalter, Linie in der Reihe, Tabelle und Export', async () => {
+    const h = await mount(stored());
+    const vm = h.vm();
+    const table = () => h.container.querySelector('[data-ref="fit-table"]');
+    assertEqual(vm.scatter.series[0].fitLine, undefined);
+    assertEqual(table(), null);
+    h.container.querySelector('[data-ref="fit-line"]').click();
+    await settle();
+    assertEqual(vm.model.fitLine, true);
+    assertEqual(vm.scatter.series[0].fitLine.slope, 1.9);
+    assertEqual(h.shown().series[0].fitLine.xMax, 4);
+    const cells = [...table().querySelectorAll('tbody td')].map((c) => c.textContent.trim());
+    assertDeepEqual(cells.slice(0, 4), ['Spalte 1', 'y = 0 + 1,9·x', '0,9627', '4']);
+    const x = vm.fitTableExport();
+    assertEqual(x.columns.length, 5);
+    assertEqual(x.rows[0][2], 1.9);
+  });
+
+  test('Regressionsgerade ohne Rechnung: der Grund steht in der Tabelle', async () => {
+    const h = await mount(stored({ fitLine: true }), { sheet: sheetWith([2, 2, 2], [1, 2, 3]) });
+    const vm = h.vm();
+    assertEqual(vm.scatter.series[0].fitLine, undefined);
+    assertEqual(vm.fitRows[0].equation, tr('fitConstantX'));
+    assertEqual(vm.fitRows[0].r2, '–');
+    assertDeepEqual([...vm.fitTableExport().rows[0]], ['Spalte 1', null, null, null, 3]);
+  });
+
   test('Fehlerbalken: die Reihe trägt errorBars im Getter scatter', async () => {
     const h = await mount(stored({ datasets: [row(0, 1, { mode: 'columns', columns: { yPlus: ref(2) } })] }));
     const eb = h.vm().scatter.series[0].errorBars;

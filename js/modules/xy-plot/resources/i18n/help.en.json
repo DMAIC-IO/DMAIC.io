@@ -24,8 +24,13 @@
           "content": "Optional horizontal or vertical reference lines (e.g. target value, specification limit) and colored bands (tolerance band, acceptable range) help compare measurements against an expected corridor."
         },
         {
+          "type": "definition",
+          "term": "Fitted line",
+          "content": "Switched on under “Options”: the least-squares line of each series, dashed in the colour of the series, and a table with equation, {{term:r-quadrat|R²}} and n. It reaches only as far as the data. Bubble size and error bars are no weights. On a logarithmic axis it looks curved because it is straight in the original values."
+        },
+        {
           "type": "paragraph",
-          "content": "Unlike the scatter plot in the correlation module, the XY plot is purely descriptive — it does not run any {{term:hypothesentest|statistical test}} and is used for visual exploration."
+          "content": "Unlike the scatter plot in the correlation module, the XY plot is purely descriptive — it does not run any {{term:hypothesentest|statistical test}} and is used for visual exploration. The only exception is an optional fitted line with R²."
         }
       ]
     },
@@ -129,7 +134,7 @@
         },
         {
           "type": "paragraph",
-          "content": "For a quantitative statement on the strength and significance of the relationship, follow up with the correlation or regression module."
+          "content": "The fitted line shows direction and goodness of fit (R²), but not whether the relation is established. For p-values, curves and confidence bands use the correlation or regression module."
         }
       ]
     },
@@ -145,6 +150,11 @@
           "type": "definition",
           "term": "Visual relationship ≠ correlation",
           "content": "Even a clearly visible pattern does not automatically {{term:mittelwert|mean}} a statistically significant relationship. When in doubt, follow up with the correlation module and check Pearson or Spearman coefficients with p-values."
+        },
+        {
+          "type": "definition",
+          "term": "A high R² does not mean the line fits",
+          "content": "A curve can have a high R² too, and a single outlier can tilt the line. Always look at the points, not only at the number."
         },
         {
           "type": "definition",

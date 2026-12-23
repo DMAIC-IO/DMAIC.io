@@ -29,6 +29,32 @@ const traits = (s) => ({
   group: s.group || undefined,
 });
 
+suite('xy-plot: Model — fitted line', () => {
+  const source = (cols) => storedSource({ w: { sheets: [{ id: 's', state: { rowCount: 5, columns: cols } }] } });
+  const col = (id, values) => ({ id, name: id, type: 'numeric', values });
+  const COLS = [col('x', [1, 2, 3, 4, 5]), col('y', [2.1, 3.9, 6.2, 7.8, 10.1]), col('z', [1, 2, null, null, null])];
+  const row = (id, y) => ({ id, x: ref('x'), y: ref(y), group: null, size: null });
+
+  test('off by default and without a result', () => {
+    const m = State.fromJSON({ _schema: { version: '1.2' }, datasets: [row('r1', 'y')] });
+    assertEqual(m.fitLine, false);
+    assertEqual(evaluateDerived(m, source(COLS)).fits, null);
+  });
+
+  test('one entry per visible series, with the reason where there is no line', () => {
+    const m = State.fromJSON({ _schema: { version: '1.2' }, datasets: [row('r1', 'y'), row('r2', 'z')], fitLine: true });
+    const { fits } = evaluateDerived(m, source(COLS));
+    assertDeepEqual(fits.map((f) => [f.name, f.n, f.problem]), [['y', 5, null], ['z', 2, 'tooFew']]);
+    assertDeepEqual([fits[0].slope.toFixed(6), fits[0].intercept.toFixed(6), fits[0].r2.toFixed(6)], ['1.990000', '0.050000', '0.997305']);
+    assertDeepEqual([fits[1].slope, fits[1].intercept, fits[1].r2], [null, null, null]);
+  });
+
+  test('follows the chart editor: hidden series are missing, the label is the name', () => {
+    const m = State.fromJSON({ _schema: { version: '1.2' }, datasets: [row('r1', 'y'), row('r2', 'z')], fitLine: true, chart: { series: [{ name: 'y', key: 'r1', label: 'Linie A' }, { name: 'z', key: 'r2', visible: false }] } });
+    assertDeepEqual(evaluateDerived(m, source(COLS)).fits.map((f) => f.name), ['Linie A']);
+  });
+});
+
 suite('xy-plot: Model — Schema', () => {
   test('Slots und ihre Merkmale gleich dem alten Picker', () => {
     const slots = State.schema.fields.datasets.slots;

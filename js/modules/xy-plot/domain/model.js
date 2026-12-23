@@ -15,6 +15,7 @@ import scatterChart from '../../../widgets/scatter-chart/schema.js';
 import { buildSeries, statsInput, sourceColumns } from './series.js';
 import { from0, from10, rowIdsOptional } from './migrations.js';
 import { ERROR_BARS_SHAPE } from './error-bars.js';
+import { fitSeries } from './fit.js';
 
 /**
  * Kennzahlen einer gezeichneten Reihe (`computeSeriesStats`). Sätze
@@ -24,6 +25,18 @@ import { ERROR_BARS_SHAPE } from './error-bars.js';
  * @property {string} name  Name der Reihe
  * @property {Stats|null} stats  Kennzahlen, leer ohne Werte
  * @property {StatsCi} ci  Konfidenzintervalle
+ */
+
+/**
+ * Regressionsgerade einer sichtbaren Reihe (kleinste Quadrate, y über x).
+ *
+ * @typedef {object} SeriesFit
+ * @property {string} name  Name der Reihe
+ * @property {number} n  Anzahl der Punkte
+ * @property {number|null} intercept  Achsenabschnitt, `null` ohne Gerade
+ * @property {number|null} slope  Steigung, `null` ohne Gerade
+ * @property {number|null} r2  Bestimmtheitsmaß R², `null` ohne Gerade und bei lauter gleichen y-Werten
+ * @property {'tooFew'|'constantX'|null} problem  Grund, warum es keine Gerade gibt
  */
 
 /**
@@ -65,6 +78,7 @@ export const State = defineModel({
       group: columnRef({ group: true }),
       size: columnRef({ types: NUMBER_TYPES, minCount: 1 }),
     }, { multi: true, colors: CHART_COLORS, extension: object({ errorBars: object(ERROR_BARS_SHAPE, { variantKey: 'mode' }) }) }),
+    fitLine: boolean({ default: false }),
     chart: scatterChart.edits(),
   },
   view: {
@@ -96,6 +110,20 @@ export const State = defineModel({
       const result = computeSeriesStats(statsInput(shown), this.confLevel / 100)
         .map(({ name, stats, ci }) => ({ name, stats, ci }));
       return result.length > 0 ? result : null;
+    },
+    /**
+     * Regressionsgerade je sichtbarer Reihe; Reihen und Namen nach den
+     * Editor-Einstellungen. `null`, solange sie ausgeschaltet ist.
+     *
+     * @param {import('../../../core/source-reader.js').Source} src Leser des Arbeitsblatts
+     * @this {import('./model.types.js').StateModel}
+     * @returns {SeriesFit[]|null}
+     */
+    fits(src) {
+      if (!this.fitLine) return null;
+      const { series } = buildSeries(this, sourceColumns(src));
+      return fitSeries(applyEdits({ series }, this.chart ?? {}, scatterChart.editable, new Set()).series)
+        .map(({ name, n, intercept, slope, r2, problem }) => ({ name, n, intercept, slope, r2, problem }));
     },
     /**
      * Namen der Reihen und Gruppen, die nicht gezeichnet sind: weniger als zwei

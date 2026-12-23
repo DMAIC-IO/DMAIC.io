@@ -2403,7 +2403,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'xy-plot', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/xy-plot/domain/model.types.js').StateFields, 'datasets'|'chart'>>> }} ModuleSet_xyPlot
+ * @typedef {{ op: 'instance.set', id?: string, module: 'xy-plot', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/xy-plot/domain/model.types.js').StateFields, 'datasets'|'fitLine'|'chart'>>> }} ModuleSet_xyPlot
  */
 
 /**

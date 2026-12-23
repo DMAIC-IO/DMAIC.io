@@ -28,6 +28,9 @@ const ARROW_HEAD_LENGTH = 8;
 const DEFAULT_SHAPE_STROKE = 'var(--color-text-secondary)';
 const DEFAULT_SHAPE_WIDTH = 1.5;
 
+/** Points a fitted line is drawn with on a log axis, where it is a curve. */
+const FIT_LINE_STEPS = 120;
+
 /** Pointer travel (px) from which a press on a marker is a drag, not a click. */
 const POINT_DRAG_THRESHOLD = 4;
 
@@ -211,6 +214,15 @@ export default class ScatterChart extends ChartBase {
       }
     });
 
+    series.forEach(({ fitLine: f }) => {
+      if (!f) return;
+      for (const x of [f.xMin, f.xMax]) {
+        const y = f.yMean + f.slope * (x - f.xMean);
+        yExt.min = Math.min(yExt.min, y);
+        yExt.max = Math.max(yExt.max, y);
+      }
+    });
+
     return { xMin: xExt.min, xMax: xExt.max, yMin: yExt.min, yMax: yExt.max };
   }
 
@@ -383,6 +395,34 @@ export default class ScatterChart extends ChartBase {
 
     // 5) Foreground connecting lines (above markers)
     this._renderConnectLines(plotGroup, series, xScale, yScale, true);
+
+    // 6) Fitted lines
+    this._renderFitLines(plotGroup, series, xScale, yScale);
+  }
+
+  /**
+   * Fitted line of each visible series over its own x range. Straight in the
+   * values, so a log axis bends it; what a log axis cannot show is left out.
+   * @private
+   */
+  _renderFitLines(plotGroup, series, xScale, yScale) {
+    const log = ['x', 'y'].some((axis) => this._axisScaleType(axis) === 'log10');
+    const steps = log ? FIT_LINE_STEPS : 1;
+    series.forEach((s) => {
+      const f = s.fitLine;
+      if (s.visible === false || !f) return;
+      const points = [];
+      for (let i = 0; i <= steps; i++) {
+        const x = f.xMin + (f.xMax - f.xMin) * (i / steps);
+        const y = f.yMean + f.slope * (x - f.xMean);
+        if (this._isDrawable(x, 'x') && this._isDrawable(y, 'y')) points.push(`${xScale(x)},${yScale(y)}`);
+      }
+      if (points.length < 2) return;
+      svgEl('polyline', {
+        class: 'chart-fit-line', points: points.join(' '), fill: 'none', stroke: resolveColor(s.color),
+        'stroke-width': 2, 'stroke-dasharray': dashArray('dash', 2), 'pointer-events': 'none',
+      }, plotGroup);
+    });
   }
 
   /**

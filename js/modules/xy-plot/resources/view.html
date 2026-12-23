@@ -4,6 +4,12 @@
     <div class="dmike-split__section-title" x-text="t('sectionData')"></div>
     <div class="xyplot__picker" data-ref="picker-wrap" data-help-key="" x-field="model.datasets"></div>
 
+    <div class="dmike-split__section-title" x-text="t('sectionOptions')"></div>
+    <label class="field-check" data-help-key="modules.xy-plot.fields.fitLine.help">
+      <input type="checkbox" data-ref="fit-line" x-model="model.fitLine">
+      <span x-text="t('fitLine')"></span>
+    </label>
+
     <div class="field-error" data-ref="error-box" x-show="errorText" x-text="errorText"></div>
   </div>
 
@@ -12,6 +18,23 @@
     <template x-if="hasSeries">
       <div class="xyplot__chart-area" data-ref="chart-area">
         <div class="xyplot__plot-wrap" data-ref="plot" x-widget="scatter-chart" x-widget-config="scatter" x-widget-value="model.chart" x-widget-legacy-edit-key="legacyEditKey"></div>
+        <template x-if="fitRows.length">
+          <div class="xyplot__fit" x-table-export="fitTableExport">
+            <table class="dmike-table" data-ref="fit-table">
+              <thead><tr>
+                <th><span data-help-key="modules.xy-plot.types.SeriesFit.name" x-text="t('fitColSeries')"></span></th>
+                <th><span data-help-key="modules.xy-plot.fields.fits.help" x-text="t('fitTitle')"></span></th>
+                <th><span data-help-key="modules.xy-plot.types.SeriesFit.r2">R²</span></th>
+                <th><span data-help-key="modules.xy-plot.types.SeriesFit.n">n</span></th>
+              </tr></thead>
+              <tbody>
+                <template x-for="row in fitRows" :key="row.key">
+                  <tr><td x-text="row.name"></td><td x-text="row.equation"></td><td x-text="row.r2"></td><td x-text="row.n"></td></tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </template>
         <div data-ref="stats-panel" x-show="model.showStats" x-widget="stats-table" x-widget-rows="statsRows" x-widget-conf-level="model.confLevel"></div>
       </div>
     </template>

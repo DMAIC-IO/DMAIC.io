@@ -10,6 +10,9 @@ import { nameList } from '../../../core/name-list.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { buildSeries, sourceColumns } from '../domain/series.js';
+import { chartLine, equationText, fitTable } from '../domain/fit.js';
+import { linearFit } from '../../../engines/linear-fit.js';
+import { formatNumber } from '../../../core/number-format.js';
 import { applyEdits } from '../../../widgets/chart-edits.js';
 import scatterChart from '../../../widgets/scatter-chart/schema.js';
 
@@ -80,7 +83,10 @@ export default createModule({
           editFills: true,
           // The series keep their own `key` from buildSeries (the row id): a key never comes
           // from a name, so editor settings, visibleSeries and stats match the same rows.
-          series: series.map((/** @type {any} */ s) => ({ ...s })),
+          series: series.map((/** @type {any} */ s) => {
+            const fitLine = this.model.fitLine ? chartLine(linearFit(s.x, s.y)) : null;
+            return { ...s, ...(fitLine && { fitLine }) };
+          }),
         };
       },
       /**
@@ -92,6 +98,23 @@ export default createModule({
         const shown = this.visibleSeries;
         return rows.map((r, i) => ({ ...r, color: shown[i]?.color ?? null }));
       },
+      /** Zeilen der Tabelle zur Regressionsgerade; ohne Gerade steht statt der Gleichung der Grund. */
+      get fitRows() {
+        const lang = ctx.i18n.getLanguage();
+        const shown = this.visibleSeries;
+        return (this.fits ?? []).map((f, i) => ({
+          key: `${i}|${f.name}`,
+          name: f.name,
+          color: shown[i]?.color ?? null,
+          equation: f.slope === null || f.intercept === null
+            ? this.t(f.problem === 'constantX' ? 'fitConstantX' : 'fitTooFew')
+            : equationText({ intercept: f.intercept, slope: f.slope }, lang),
+          r2: f.r2 === null ? '–' : formatNumber(f.r2, lang, { decimals: 4 }),
+          n: formatNumber(f.n, lang),
+        }));
+      },
+      /** Export der Tabelle zur Regressionsgerade mit den ungerundeten Zahlen. */
+      fitTableExport() { return this.fits ? fitTable(this.fits, this.t) : null; },
       /** Schlüssel der Editor-Einstellungen in den alten `chartEdits`. */
       get legacyEditKey() { return 'scatter'; },
     };

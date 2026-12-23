@@ -111,6 +111,15 @@
     },
     "visibleSeries": {
       "help": "The visible series after the settings of the chart editor, in the order of the statistics table; empty while there are no series."
+    },
+    "fitLine": {
+      "help": "Draws a fitted line (least squares, y on x) for each visible series and shows its equation, R² and n below. The line reaches from the smallest to the largest x value of the series. With fewer than 3 points or only one x value there is none; the table states the reason. Off by default."
+    },
+    "fits": {
+      "help": "The fitted line of each visible series: intercept, slope, R², number of points and, without a line, the reason; empty while it is switched off."
+    },
+    "fitRows": {
+      "help": "The rows of the fitted-line table, formatted; empty while it is switched off."
     }
   },
   "actions": {
@@ -127,6 +136,16 @@
         "index": "The number of the data row, 0-based, as in read().datasets.",
         "spec": "The error bars in the same form as read().datasets[i].errorBars: { mode: 'none' }, { mode: 'constant', constant: { xPlus?, xMinus?, yPlus?, yMinus? } } with numbers, { mode: 'columns', columns: { … } } (distances from the point) or { mode: 'columnsAbsolute', columnsAbsolute: { … } } (bar end points) with column references { instanceId, sheetId, columnId }. A missing direction means no bar; only the variant of the chosen mode is allowed."
       }
+    }
+  },
+  "types": {
+    "SeriesFit": {
+      "name": "The name of the series, as in the legend.",
+      "n": "The number of points of the series used for the fit.",
+      "intercept": "The intercept: the height of the line at x = 0; empty without a line.",
+      "slope": "The slope: how much y rises or falls per unit of x; empty without a line.",
+      "r2": "R², the coefficient of determination: the share of the variation of y explained by the line, from 0 to 1. Empty without a line and when all y values are equal.",
+      "problem": "Why there is no line: 'tooFew' (fewer than 3 points) or 'constantX' (all x values equal); null with a line."
     }
   }
 }

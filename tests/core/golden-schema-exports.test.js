@@ -94,6 +94,7 @@ async function importAndRestore(file) {
  * releases that added them and the restored values.
  */
 const ADDED_WITHOUT_BUMP = {
+  'xy-plot': [{ since: '2.12.0', fields: { fitLine: false } }],
   'glm-regression': [{ since: '2.12.0', fields: { probabilityEdits: {} } }],
   'transformed-imr-chart': [{ since: '2.4.0', fields: { mrChart: {} } }],
   'distribution-fit': [{ since: '2.5.0', fields: { trials: null } }],
@@ -302,7 +303,9 @@ suite('Golden exports v2 (_schema form) — import and restore', () => {
           continue;
         }
         // The newest golden may itself predate a version-only bump.
-        const newest = current[`g2-${moduleId}`];
+        // It may also predate a field added without a bump: the default of that field applies.
+        const addedFields = (ADDED_WITHOUT_BUMP[moduleId] ?? []).map((a) => a.fields);
+        const newest = Object.assign({}, ...addedFields, current[`g2-${moduleId}`]);
         const target = VERSION_ONLY_BUMPS[moduleId]?.includes(newest._schema.version)
           ? { ...newest, _schema: { ...newest._schema, version: Model.schema.version } }
           : newest;

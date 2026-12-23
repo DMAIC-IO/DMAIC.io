@@ -24,8 +24,13 @@
           "content": "Optional lassen sich horizontale oder vertikale Referenzlinien (z. B. Sollwert, Spezifikationsgrenze) und farbige Bereiche (Toleranzband, akzeptabler Bereich) einblenden, um Messwerte gegen einen erwarteten Korridor zu vergleichen."
         },
         {
+          "type": "definition",
+          "term": "Regressionsgerade",
+          "content": "Unter „Optionen“ einschaltbar: je Reihe die Gerade der kleinsten Quadrate, gestrichelt in der Farbe der Reihe, dazu eine Tabelle mit Gleichung, {{term:r-quadrat|R²}} und n. Sie reicht nur so weit wie die Daten. Blasengröße und Fehlerbalken gewichten nicht. Auf einer logarithmischen Achse erscheint sie gebogen, weil sie in den Originalwerten gerade ist."
+        },
+        {
           "type": "paragraph",
-          "content": "Im Unterschied zum klassischen Streudiagramm der Korrelationsanalyse ist das XY-Diagramm rein deskriptiv — es führt keine statistische Auswertung durch, sondern dient der visuellen Exploration."
+          "content": "Im Unterschied zum klassischen Streudiagramm der Korrelationsanalyse ist das XY-Diagramm rein deskriptiv — es führt keine statistische Auswertung durch, sondern dient der visuellen Exploration. Einzig eine Regressionsgerade mit R² lässt sich einblenden."
         }
       ]
     },
@@ -129,7 +134,7 @@
         },
         {
           "type": "paragraph",
-          "content": "Für eine quantitative Aussage zur Stärke und Signifikanz des Zusammenhangs anschließend das Korrelations- oder Regressions-Modul nutzen."
+          "content": "Die Regressionsgerade zeigt Richtung und Güte der Anpassung (R²), aber nicht, ob der Zusammenhang gesichert ist. Für p-Werte, Kurven und Vertrauensbereiche das Korrelations- oder Regressions-Modul nutzen."
         }
       ]
     },
@@ -145,6 +150,11 @@
           "type": "definition",
           "term": "Visueller Zusammenhang ≠ Korrelation",
           "content": "Auch ein deutlich erkennbares Muster bedeutet nicht automatisch einen statistisch signifikanten Zusammenhang. Im Zweifel das Korrelations-Modul nachschalten und Pearson- oder Spearman-Koeffizient samt p-Wert prüfen."
+        },
+        {
+          "type": "definition",
+          "term": "R² hoch heißt nicht: Gerade passt",
+          "content": "Auch ein Bogen kann ein hohes R² haben, und ein einzelner Ausreißer kann die Gerade kippen. Immer die Punkte ansehen, nicht nur die Zahl."
         },
         {
           "type": "definition",

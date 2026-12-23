@@ -28,6 +28,8 @@ export default chartWidget({
     // `legacyKeys`: keys an older version gave the series; settings stored under them still apply.
     name: text(), key: text(opt), legacyKeys: list(text(), opt), x: list(number()), y: list(number({ nullable: true })), labels: list(text(), opt),
     connectLine: object({ show: boolean(), dash: text(opt), width: number(opt), color: color(opt), foreground: boolean(opt) }, ed),
+    // Fitted line, given by the module: y = yMean + slope · (x − xMean) from xMin to xMax.
+    fitLine: object({ slope: number(), xMean: number(), yMean: number(), xMin: number(), xMax: number() }, opt),
     sizes: list(number({ nullable: true }), opt), sizeValues: list(number(), opt), sizeLabel: text(opt),
     errorBars: object({
       show: boolean(),

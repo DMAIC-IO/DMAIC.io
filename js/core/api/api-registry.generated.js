@@ -35718,6 +35718,11 @@ export const API_REGISTRY = {
           }
         }
       },
+      "fitLine": {
+        "type": "boolean",
+        "help": "",
+        "bulk": false
+      },
       "chart": {
         "type": SETTINGS_TYPE_2,
         "help": "",
@@ -35822,6 +35827,39 @@ export const API_REGISTRY = {
           }
         }
       },
+      "fits": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "SeriesFit",
+        "keys": {
+          "name": {
+            "type": "string",
+            "help": "Name der Reihe"
+          },
+          "n": {
+            "type": "number",
+            "help": "Anzahl der Punkte"
+          },
+          "intercept": {
+            "type": "number|null",
+            "help": "Achsenabschnitt, `null` ohne Gerade"
+          },
+          "slope": {
+            "type": "number|null",
+            "help": "Steigung, `null` ohne Gerade"
+          },
+          "r2": {
+            "type": "number|null",
+            "help": "Bestimmtheitsmaß R², `null` ohne Gerade und bei lauter gleichen y-Werten"
+          },
+          "problem": {
+            "type": "'tooFew'|'constantX'|null",
+            "help": "Grund, warum es keine Gerade gibt"
+          }
+        }
+      },
       "omitted": {
         "type": "object|null",
         "help": "",
@@ -35840,6 +35878,7 @@ export const API_REGISTRY = {
     ],
     "settable": [
       "datasets",
+      "fitLine",
       "chart"
     ],
     "invariants": []
