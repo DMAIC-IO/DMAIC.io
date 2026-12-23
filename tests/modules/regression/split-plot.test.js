@@ -144,7 +144,7 @@ suite('regression split-plot: display, tables, saved model', () => {
     assertEqual(v.termRows[0].testedAgainst, 'sourceWholePlotError');
     const d = /** @type {any} */ (anovaTable(fit, t));
     checkTableDescriptor(d);
-    assertDeepEqual(d.columns.map((/** @type {any} */ c) => c.key), ['source', 'ss', 'df', 'ms', 'testedAgainst', 'f', 'p']);
+    assertDeepEqual(d.columns.map((/** @type {any} */ c) => c.key), ['source', 'ss', 'df', 'ms', 'testedAgainst', 'f', 'p', 'centeredAt']);
     assertEqual(d.rows[1][4], 'sourceWholePlotError');
     assertDeepEqual(d.rows.map((/** @type {any[]} */ r) => r[0]).slice(-3), ['sourceWholePlotError', 'sourceSubplotError', 'sourceTotal']);
     checkTableDescriptor(/** @type {any} */ (coefficientTable(fit, t)));

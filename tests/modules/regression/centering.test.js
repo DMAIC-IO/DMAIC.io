@@ -9,6 +9,8 @@ import { analyze } from '../../../js/modules/regression/domain/analyze.js';
 import { anovaTable, centeringPoints, coefficientTable } from '../../../js/modules/regression/domain/tables.js';
 import { centeringLines, effectsLines, splitPlotLines } from '../../../js/modules/regression/viewmodel/present.js';
 import { checkTableDescriptor } from '../../../js/core/table-export/descriptor.js';
+import { planLinkUpdate } from '../../../js/core/table-link/link-plan.js';
+import { linkMeta } from '../../../js/core/table-link/link-meta.js';
 import { buildRecord } from '../../../js/modules/regression/domain/record.js';
 import { tPValue } from '../../../js/engines/math-utils.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
@@ -174,21 +176,52 @@ suite('regression centered tests: display', () => {
     assertDeepEqual(splitPlotLines(fit, t), ['splitPlotReason_hierarchy:{"terms":"Temp"}']);
   });
 
-  test('the table titles name the units, the coefficients also the reference points', () => {
-    const [a, c] = [anovaTable(fitOf(), t), coefficientTable(fitOf(), t)];
-    checkTableDescriptor(/** @type {any} */ (a));
-    checkTableDescriptor(/** @type {any} */ (c));
-    assertEqual(a?.title, 'anovaTable (centeredTitle)');
-    assertEqual(c?.title, 'coefTable (centeredTitle: Temp = 160; Time = 40)');
+  test('a column names the reference points, the title does not: a linked sheet keeps its name', () => {
+    const POINTS = 'Temp = 160; Time = 40';
+    const [a, c] = /** @type {any[]} */ ([anovaTable(fitOf(), t), coefficientTable(fitOf(), t)]);
+    for (const d of [a, c]) {
+      checkTableDescriptor(d);
+      assertDeepEqual(d.columns.at(-1), { key: 'centeredAt', label: 'centeredColumn', type: 'text' });
+    }
+    assertDeepEqual([a.title, c.title], ['anovaTable', 'coefTable']);
+    // Regression, three terms, residuals, total: only the term rows are centered.
+    assertDeepEqual(a.rows.map((/** @type {any[]} */ r) => r.at(-1)), [null, POINTS, POINTS, POINTS, null, null]);
+    // Four coefficients, two excluded squares without numbers.
+    assertDeepEqual(c.rows.map((/** @type {any[]} */ r) => r.at(-1)), [POINTS, POINTS, POINTS, POINTS, null, null]);
     for (const rest of [FREE, WITHOUT_TEMP]) {
-      assertDeepEqual([anovaTable(fitOf(rest), t)?.title, coefficientTable(fitOf(rest), t)?.title], ['anovaTable', 'coefTable']);
+      for (const d of /** @type {any[]} */ ([anovaTable(fitOf(rest), t), coefficientTable(fitOf(rest), t)])) {
+        assertTrue(!d.columns.some((/** @type {any} */ x) => x.key === 'centeredAt'));
+      }
     }
   });
 
-  test('reference points in the number format of the text language', () => {
-    const r = { centering: { points: [{ predictor: 'Temp', at: 20.5 }, { predictor: 'Druck', at: -5 }, { predictor: 'pH', at: 0.1 + 0.2 }], missing: [] } };
-    assertEqual(centeringPoints(r, () => 'de'), 'Temp = 20,5; Druck = -5; pH = 0,3');
-    assertEqual(centeringPoints(r, () => 'en'), 'Temp = 20.5; Druck = -5; pH = 0.3');
+  test('a linked table follows the units: the column comes and is emptied', () => {
+    const now = /** @type {any} */ (coefficientTable(fitOf(), t));
+    const free = /** @type {any} */ (coefficientTable(fitOf(FREE), t));
+    const ref0 = { id: 'l1', source: 'r1', table: 'coefficients', params: {}, lang: 'en' };
+    const plan = (/** @type {any} */ from, /** @type {any} */ to) => JSON.stringify(planLinkUpdate({
+      instanceId: 'w', sheetId: 's', ref: ref0, descriptor: to, sourceTitle: 'R', yesNo: ['y', 'n'], state: 'ok',
+      columns: from.columns.map((/** @type {any} */ c, /** @type {number} */ i) => ({
+        id: c.key, name: c.label, type: c.type, meta: linkMeta(ref0, c.key, 'R', 'ok'), values: from.rows.map((/** @type {any[]} */ r) => r[i]),
+      })),
+    }));
+    assertTrue(plan(free, now).includes('"to":"append","name":"centeredColumn"'), 'a link from before the update');
+    assertTrue(plan(now, free).includes('{"to":"centeredAt","values":[]}'), 'back in original units');
+  });
+
+  test('without tests the notice speaks of the coefficients', () => {
+    assertDeepEqual(centeringLines({ ...fitOf(), saturated: true }, t), ['centeredInfoCoefficients']);
+    const wp = [...WP.wp];
+    wp[0] = /** @type {any} */ (null);
+    const fit = fitOf({ wholePlotRef: ref('wp') }, { wp });
+    assertEqual(fit.splitPlot.reason, 'missingWholePlot');
+    assertDeepEqual(centeringLines(fit, t), ['centeredInfoCoefficients']);
+  });
+
+  test('reference points in the number format of the text language, without grouping like the equation', () => {
+    const r = { centering: { points: [{ predictor: 'Temp', at: 20.5 }, { predictor: 'Druck', at: -5 }, { predictor: 'pH', at: 0.1 + 0.2 }, { predictor: 'n', at: 3025 }], missing: [] } };
+    assertEqual(centeringPoints(r, () => 'de'), 'Temp = 20,5; Druck = -5; pH = 0,3; n = 3025');
+    assertEqual(centeringPoints(r, () => 'en'), 'Temp = 20.5; Druck = -5; pH = 0.3; n = 3025');
     assertEqual(centeringPoints(fitOf(FREE), t), '');
   });
 
@@ -196,5 +229,6 @@ suite('regression centered tests: display', () => {
     const e = /** @type {any} */ ({ reason: null, missing: [], omitted: [], groups: [] });
     assertDeepEqual(effectsLines(e, t, fitOf()), ['effectsCentered']);
     assertDeepEqual(effectsLines(e, t, fitOf(FREE)), ['effectsCenteredOnly']);
+    for (const rest of [{}, FREE]) assertDeepEqual(effectsLines(e, t, fitOf({ polyDegree: 1, excludedTerms: [], ...rest })), ['effectsCentered'], 'main effects only');
   });
 });

@@ -80,6 +80,17 @@ export function centeredColumns(predictors, columns) {
 }
 
 /**
+ * Whether centering changes a model beyond its intercept: it has an
+ * interaction or a power of a continuous factor.
+ * @param {{ predictors: Array<{ id: string, kind: string }>, terms: Term[] }} spec
+ * @returns {boolean}
+ */
+export function dependsOnCenter(spec) {
+  const continuous = new Set(spec.predictors.filter((p) => p.kind === 'continuous').map((p) => p.id));
+  return spec.terms.some((t) => lowerTerms(t.factors, continuous).length > 0);
+}
+
+/**
  * How a model is centered. Without an interaction or a power centering would
  * only change the intercept.
  * @param {{ predictors: Array<{ id: string, kind: string }>, terms: Term[] }} spec the fitted model
@@ -88,11 +99,12 @@ export function centeredColumns(predictors, columns) {
  * @returns {Centering|null} `null` when there is nothing to center
  */
 export function centeringOf(spec, allTerms, columns) {
-  const continuous = spec.predictors.filter((p) => p.kind === 'continuous').map((p) => p.id);
-  const ids = new Set(continuous);
-  if (!spec.terms.some((t) => lowerTerms(t.factors, ids).length > 0)) return null;
+  if (!dependsOnCenter(spec)) return null;
   const missing = missingLowerTerms(spec.terms, allTerms, spec.predictors);
   if (missing.length > 0) return { points: [], missing };
   const used = new Set(spec.terms.flatMap((t) => t.factors.map((f) => f.id)));
-  return { points: continuous.filter((id) => used.has(id)).map((id) => ({ predictor: id, at: middleOf(columns[id]) })), missing };
+  const points = spec.predictors
+    .filter((p) => p.kind === 'continuous' && used.has(p.id))
+    .map((p) => ({ predictor: p.id, at: middleOf(columns[p.id]) }));
+  return { points, missing };
 }

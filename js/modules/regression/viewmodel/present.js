@@ -8,6 +8,7 @@
  */
 import { formatNumber, formatPercent, roundTo, decimalSeparator } from '../../../core/number-format.js';
 import { anovaOf } from '../domain/analyze.js';
+import { dependsOnCenter } from '../domain/centering.js';
 import { coefficientRows, ERROR_NAMES } from '../domain/tables.js';
 
 /** @typedef {(key: string, params?: object) => string} T */
@@ -246,14 +247,15 @@ export function splitPlotLines(r, t) {
 
 /**
  * What the tests of a planned design hold for, or why they are not centered.
- * A split-plot model names missing terms among its own notices.
+ * Without tests only the coefficients are meant. A split-plot model names
+ * missing terms among its own notices.
  * @param {any} r full result @param {T} t
  * @returns {string[]} empty when there is nothing to center
  */
 export function centeringLines(r, t) {
   const c = r?.centering;
   if (!c) return [];
-  if (c.points.length > 0) return [t('centeredInfo')];
+  if (c.points.length > 0) return [t(r.saturated || r.splitPlot?.reason ? 'centeredInfoCoefficients' : 'centeredInfo')];
   return r.splitPlot ? [] : [t('centeredHierarchy', { terms: c.missing.join(', ') })];
 }
 
@@ -266,13 +268,14 @@ const FEW_DF = 2;
  * What to know about the effects of the whole model: the reason without them,
  * otherwise the terms left out and what the values hold for.
  * @param {import('../domain/effects.js').Effects|null} e @param {T} t
- * @param {any} [r] full result; only with a centered one the tables agree
+ * @param {any} [r] full result; the tables agree if it is centered or centering changes nothing
  * @returns {string[]} empty without effects
  */
 export function effectsLines(e, t, r) {
   if (!e) return [];
   if (e.reason) return [t(`${EFFECTS_REASONS.includes(e.reason) ? 'effectsReason' : 'splitPlotReason'}_${e.reason}`, { terms: e.missing.join(', ') })];
-  return [...(e.omitted.length > 0 ? [t('effectsOmitted', { terms: e.omitted.join(', ') })] : []), t(r?.centering?.points.length > 0 ? 'effectsCentered' : 'effectsCenteredOnly')];
+  const same = Boolean(r && (r.centering?.points.length > 0 || !dependsOnCenter(r.spec)));
+  return [...(e.omitted.length > 0 ? [t('effectsOmitted', { terms: e.omitted.join(', ') })] : []), t(same ? 'effectsCentered' : 'effectsCenteredOnly')];
 }
 
 /**
