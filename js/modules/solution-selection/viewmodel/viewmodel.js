@@ -7,7 +7,6 @@
  * its cells and the handlers of the score inputs.
  */
 import { createModule } from '../../../core/template-module.js';
-import { parseNumber } from '../../../core/number-format.js';
 import { clearRejection, markRejection } from '../../../core/param-input.js';
 import descriptor from '../module.js';
 import { UiState } from './state.js';
@@ -266,8 +265,10 @@ export default createModule({
         const stored = this.storedScore(el);
         typing ??= { before: stored, written: stored, refused: false };
         const raw = el.value.trim();
-        const value = raw === '' ? null : parseNumber(raw);
-        const valid = raw === '' || (value !== null && Number.isInteger(value) && value >= 1 && value <= 10);
+        // Digits only: "1," read as 1 would redraw the field without the comma,
+        // and the next key would turn "1,0" into 10.
+        const value = raw === '' ? null : Number(raw);
+        const valid = value === null || (/^\d+$/.test(raw) && value >= 1 && value <= 10);
         typing.refused = !valid;
         if (!valid) {
           const text = this.t('scoreRejected');
