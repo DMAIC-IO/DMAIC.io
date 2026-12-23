@@ -5,7 +5,7 @@
       "help": "Was ist das Problem, seit wann, welche Auswirkungen hat es, und was gehört nicht zum Projekt."
     },
     "goals": {
-      "help": "Die messbaren Projektziele mit Zieldatum, Messgröße, Zielwert und Zielerreichungsgrad.",
+      "help": "Die messbaren Projektziele mit Zieldatum, Messgröße, Basis-, aktuellem und Zielwert und Zielerreichungsgrad.",
       "id": {
         "help": "Die id des Ziels."
       },
@@ -17,6 +17,15 @@
       },
       "metric": {
         "help": "Woran es gemessen wird."
+      },
+      "baseline": {
+        "help": "Der Wert der Messgröße zu Projektbeginn, bevor etwas geändert wurde."
+      },
+      "currentValue": {
+        "help": "Der zuletzt gemessene Wert der Messgröße."
+      },
+      "confidenceInterval": {
+        "help": "Das Konfidenzintervall des aktuellen Werts, zum Beispiel [31; 36]. Es zeigt, wie sicher der Wert ist."
       },
       "targetValue": {
         "help": "Der Wert, der erreicht werden soll."

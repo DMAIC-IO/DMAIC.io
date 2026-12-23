@@ -58,7 +58,8 @@
    inside them get min-width:1px so they don't force the column wider. */
 .pc__col-date,
 .pc__col-target { width: 1%; white-space: nowrap; }
-.pc__col-metric { width: 250px; }
+.pc__col-metric { width: 200px; }
+.pc__col-value { width: 90px; }
 .pc__col-zeg   { width: 110px; }
 .pc__col-del   { width: 36px; text-align: center; }
 

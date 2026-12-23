@@ -24,10 +24,13 @@ export const tableExportsView = () => ({
         { label: this.t('goalDescription'), type: 'text' },
         { label: this.t('goalTargetDate'), type: 'text' },
         { label: this.t('goalMetric'), type: 'text' },
+        { label: this.t('goalBaseline'), type: 'text' },
+        { label: this.t('goalCurrentValue'), type: 'text' },
+        { label: this.t('goalConfidenceInterval'), type: 'text' },
         { label: this.t('goalTargetValue'), type: 'text' },
         { label: this.t('goalAchievementFull'), type: 'numeric' },
       ],
-      rows: goals.map((g) => [g.description, g.targetDate || null, g.metric, g.targetValue, num(g.achievementLevel)]),
+      rows: goals.map((g) => [g.description, g.targetDate || null, g.metric, g.baseline, g.currentValue, g.confidenceInterval, g.targetValue, num(g.achievementLevel)]),
     };
   },
 });

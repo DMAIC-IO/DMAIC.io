@@ -26,6 +26,9 @@
                 <th class="pc__col-description"><span data-help-key="modules.project-charter.fields.goals.description.help" x-text="t('goalDescription')"></span></th>
                 <th class="pc__col-date"><span data-help-key="modules.project-charter.fields.goals.targetDate.help" x-text="t('goalTargetDate')"></span></th>
                 <th class="pc__col-metric"><span data-help-key="modules.project-charter.fields.goals.metric.help" x-text="t('goalMetric')"></span></th>
+                <th class="pc__col-value"><span data-help-key="modules.project-charter.fields.goals.baseline.help" x-text="t('goalBaseline')"></span></th>
+                <th class="pc__col-value"><span data-help-key="modules.project-charter.fields.goals.currentValue.help" x-text="t('goalCurrentValue')"></span></th>
+                <th class="pc__col-value" :title="t('goalConfidenceInterval')"><span data-help-key="modules.project-charter.fields.goals.confidenceInterval.help" x-text="t('goalConfidenceIntervalShort')"></span></th>
                 <th class="pc__col-target"><span data-help-key="modules.project-charter.fields.goals.targetValue.help" x-text="t('goalTargetValue')"></span></th>
                 <th class="pc__col-zeg" :title="t('goalAchievementFull')"><span data-help-key="modules.project-charter.fields.goals.achievementLevel.help" x-text="t('goalAchievement')"></span></th>
                 <th class="pc__col-del" :aria-label="t('deleteGoal')"></th>
@@ -54,6 +57,21 @@
                     <input class="field field--sm field--ghost pc__cell-input" type="text"
                       data-field="metric" :placeholder="t('goalMetric')" :aria-label="t('goalMetric')"
                       x-model="g.metric">
+                  </td>
+                  <td class="pc__col-value">
+                    <input class="field field--sm field--ghost pc__cell-input" type="text"
+                      data-field="baseline" :placeholder="t('goalBaseline')" :aria-label="t('goalBaseline')"
+                      x-model="g.baseline">
+                  </td>
+                  <td class="pc__col-value">
+                    <input class="field field--sm field--ghost pc__cell-input" type="text"
+                      data-field="currentValue" :placeholder="t('goalCurrentValue')" :aria-label="t('goalCurrentValue')"
+                      x-model="g.currentValue">
+                  </td>
+                  <td class="pc__col-value">
+                    <input class="field field--sm field--ghost pc__cell-input" type="text"
+                      data-field="confidenceInterval" :placeholder="t('goalConfidenceIntervalShort')" :aria-label="t('goalConfidenceInterval')"
+                      x-model="g.confidenceInterval">
                   </td>
                   <td class="pc__col-target">
                     <input class="field field--sm field--ghost pc__cell-input" type="text"

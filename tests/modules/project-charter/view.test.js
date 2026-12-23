@@ -183,6 +183,20 @@ suite('project-charter view: Ziele', () => {
     assertTrue(!input.classList.contains('pc__date--past'), 'heute markiert');
   });
 
+  test('baseline, current value and confidence interval are typed as text', async () => {
+    const h = await mount();
+    h.$('.pc__add-btn').click();
+    await settle();
+    type(goalField(h, 0, 'baseline'), '≈ 42 min');
+    type(goalField(h, 0, 'currentValue'), '35,5');
+    type(goalField(h, 0, 'confidenceInterval'), '[33; 38]');
+    await settle();
+    const g = h.vm().model.goals[0];
+    assertEqual(g.baseline, '≈ 42 min');
+    assertEqual(g.currentValue, '35,5');
+    assertEqual(g.confidenceInterval, '[33; 38]');
+  });
+
   test('Löschen: erster Klick fragt nach, zweiter löscht', async () => {
     const h = await mount();
     h.$('.pc__add-btn').click();
@@ -233,20 +247,24 @@ suite('project-charter view: table export', () => {
 
   test('one row per goal with raw values, no grip/number/delete column', async () => {
     const h = await mount({
+      _schema: { name: 'project-charter', version: '1.1' },
+      problemStatement: '', orgChart: [],
+      orgStyle: { nodeBg: '', nodeBorderColor: '', nodeBorderStyle: 'solid', nodeBorderWidth: 1, lineColor: '', lineStyle: 'solid', lineWidth: 2 },
       goals: [
-        { id: 'a', description: 'Lieferzeit senken', targetDate: '2027-03-31', metric: 'Tage', targetValue: '≤ 5', achievementLevel: 40 },
-        { id: 'b', description: '', targetDate: '', metric: '', targetValue: '', achievementLevel: 0 },
+        { id: 'a', description: 'Lieferzeit senken', targetDate: '2027-03-31', metric: 'Tage', baseline: '9', currentValue: '7', confidenceInterval: '[6; 8]', targetValue: '≤ 5', achievementLevel: 40 },
+        { id: 'b', description: '', targetDate: '', metric: '', baseline: '', currentValue: '', confidenceInterval: '', targetValue: '', achievementLevel: 0 },
       ],
     });
     const d = JSON.parse(JSON.stringify(h.vm().goalsTableExport()));
     assertEqual(d.title, 'goals');
     assertEqual(JSON.stringify(d.columns), JSON.stringify([
       { label: 'goalDescription', type: 'text' }, { label: 'goalTargetDate', type: 'text' }, { label: 'goalMetric', type: 'text' },
+      { label: 'goalBaseline', type: 'text' }, { label: 'goalCurrentValue', type: 'text' }, { label: 'goalConfidenceInterval', type: 'text' },
       { label: 'goalTargetValue', type: 'text' }, { label: 'goalAchievementFull', type: 'numeric' },
     ]));
     assertEqual(JSON.stringify(d.rows), JSON.stringify([
-      ['Lieferzeit senken', '2027-03-31', 'Tage', '≤ 5', 40],
-      ['', null, '', '', 0],
+      ['Lieferzeit senken', '2027-03-31', 'Tage', '9', '7', '[6; 8]', '≤ 5', 40],
+      ['', null, '', '', '', '', '', 0],
     ]));
   });
 });

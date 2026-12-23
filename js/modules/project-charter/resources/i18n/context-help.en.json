@@ -5,7 +5,7 @@
       "help": "What the problem is, since when, what its impact is, and what is out of scope."
     },
     "goals": {
-      "help": "The measurable project goals with target date, metric, target value and goal achievement.",
+      "help": "The measurable project goals with target date, metric, baseline, current and target value, and goal achievement.",
       "id": {
         "help": "The goal id."
       },
@@ -17,6 +17,15 @@
       },
       "metric": {
         "help": "How it is measured."
+      },
+      "baseline": {
+        "help": "The value of the metric at the start of the project, before anything was changed."
+      },
+      "currentValue": {
+        "help": "The value of the metric as last measured."
+      },
+      "confidenceInterval": {
+        "help": "The confidence interval of the current value, for example [31; 36]. It shows how certain the value is."
       },
       "targetValue": {
         "help": "The value to reach."

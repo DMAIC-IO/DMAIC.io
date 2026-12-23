@@ -4,7 +4,7 @@
 /**
  * @typedef {object} StateFields
  * @property {string} problemStatement
- * @property {{ id: string, description: string, targetDate: string, metric: string, targetValue: string, achievementLevel: number }[]} goals
+ * @property {{ id: string, description: string, targetDate: string, metric: string, baseline: string, currentValue: string, confidenceInterval: string, targetValue: string, achievementLevel: number }[]} goals
  * @property {Array<{ id: string, title: string, desc: string, pid: string|null, bg?: string, borderColor?: string, borderStyle?: ''|'dashed'|'dotted', borderWidth?: number }>} orgChart
  * @property {{ nodeBg: string, nodeBorderColor: string, nodeBorderStyle: 'solid'|'dashed'|'dotted', nodeBorderWidth: number, lineColor: string, lineStyle: 'solid'|'dashed'|'dotted', lineWidth: number }} orgStyle
  */

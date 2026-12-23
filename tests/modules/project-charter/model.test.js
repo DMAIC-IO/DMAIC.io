@@ -12,9 +12,9 @@ function thrown(fn) {
   return null;
 }
 
-const SCHEMA = { _schema: { name: 'project-charter', version: '1.0' } };
+const SCHEMA = { _schema: { name: 'project-charter', version: '1.1' } };
 const node = (id, pid = null, over = {}) => ({ id, title: id, desc: '', pid, ...over });
-const goal = (id, over = {}) => ({ id, description: '', targetDate: '', metric: '', targetValue: '', achievementLevel: 0, ...over });
+const goal = (id, over = {}) => ({ id, description: '', targetDate: '', metric: '', baseline: '', currentValue: '', confidenceInterval: '', targetValue: '', achievementLevel: 0, ...over });
 const saved = (over = {}) => ({
   ...SCHEMA, problemStatement: '', goals: [], orgChart: [],
   orgStyle: {
@@ -33,10 +33,10 @@ suite('project-charter Model — Vorgaben', () => {
       nodeBg: '', nodeBorderColor: '', nodeBorderStyle: 'solid', nodeBorderWidth: 1, lineColor: '', lineStyle: 'solid', lineWidth: 2,
     });
   });
-  test('toJSON hat die gespeicherten Schlüssel und _schema 1.0', () => {
+  test('toJSON hat die gespeicherten Schlüssel und _schema 1.1', () => {
     const j = new State().toJSON();
     assertDeepEqual(Object.keys(j).sort(), ['_schema', 'goals', 'orgChart', 'orgStyle', 'problemStatement']);
-    assertEqual(j._schema.version, '1.0');
+    assertEqual(j._schema.version, '1.1');
   });
   test('fromJSON(null/undefined/{}) liefert gültigen Leerstand', () => {
     for (const v of [null, undefined, {}]) {
@@ -48,7 +48,7 @@ suite('project-charter Model — Vorgaben', () => {
   test('Rundreise erhält Daten, Stilschlüssel nur wenn gesetzt', () => {
     const raw = saved({
       problemStatement: 'Ein **Problem**',
-      goals: [goal('g1', { description: 'D', targetDate: '2026-01-01', achievementLevel: 50 })],
+      goals: [goal('g1', { description: 'D', targetDate: '2026-01-01', baseline: '42 min', currentValue: '35 min', confidenceInterval: '[33; 37]', achievementLevel: 50 })],
       orgChart: [node('n1'), node('n2', 'n1', { bg: '#abc', borderStyle: 'dashed', borderWidth: 3 })],
     });
     const j = State.fromJSON(raw).toJSON();

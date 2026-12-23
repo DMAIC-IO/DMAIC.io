@@ -15,10 +15,10 @@ import {
 } from '../../../core/model.js';
 import { requireForm } from '../../../core/validate.js';
 import { uid } from '../../../core/uid.js';
-import { from0 } from './migrations.js';
+import { from0, from10 } from './migrations.js';
 import { childrenOf, isDescendant, moveNode, subtreeIds } from './tree.js';
 
-/** Eine Zielzeile. @typedef {{ id: string, description: string, targetDate: string, metric: string, targetValue: string, achievementLevel: number }} Goal */
+/** Eine Zielzeile. @typedef {{ id: string, description: string, targetDate: string, metric: string, baseline: string, currentValue: string, confidenceInterval: string, targetValue: string, achievementLevel: number }} Goal */
 
 /**
  * Ein Organigrammknoten.
@@ -85,8 +85,8 @@ const distinct = (ids) => new Set(ids).size === ids.length;
 
 /** Persisted state of the project charter: problem statement, goals, org chart nodes and the org chart style. */
 export class State extends defineModel({
-  version: '1.0',
-  migrations: { '0→1.0': from0 },
+  version: '1.1',
+  migrations: { '0→1.0': from0, '1.0→1.1': from10 },
   fields: {
     problemStatement: richText({ maxLength: 10000 }),
     goals: list(object({
@@ -94,6 +94,9 @@ export class State extends defineModel({
       description: text(),
       targetDate: text(),
       metric: text(),
+      baseline: text(),
+      currentValue: text(),
+      confidenceInterval: text(),
       targetValue: text(),
       achievementLevel: number({ integer: true, min: 0, max: 100 }),
     })),
@@ -161,7 +164,7 @@ export class State extends defineModel({
       returns: text(),
       run() {
         const id = uid();
-        this.goals.push({ id, description: '', targetDate: '', metric: '', targetValue: '', achievementLevel: 0 });
+        this.goals.push({ id, description: '', targetDate: '', metric: '', baseline: '', currentValue: '', confidenceInterval: '', targetValue: '', achievementLevel: 0 });
         return id;
       },
     }),

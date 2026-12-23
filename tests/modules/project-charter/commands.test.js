@@ -31,7 +31,7 @@ suite('project-charter Kommandos — Ziele', () => {
     const m = new State();
     const id = m.addGoal();
     assertEqual(typeof id, 'string');
-    assertDeepEqual(m.goals, [{ id, description: '', targetDate: '', metric: '', targetValue: '', achievementLevel: 0 }]);
+    assertDeepEqual(m.goals, [{ id, description: '', targetDate: '', metric: '', baseline: '', currentValue: '', confidenceInterval: '', targetValue: '', achievementLevel: 0 }]);
     assertEqual(m.addGoal() !== id, true);
   });
 

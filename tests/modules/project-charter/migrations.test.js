@@ -208,3 +208,27 @@ suite('project-charter Migration — Altformen', () => {
     assertEqual(direct.goals[0].targetDate, 'KW 23');
   });
 });
+
+suite("project-charter Migration '1.0→1.1'", () => {
+  /** A state as version 1.0 stored it. */
+  const stored = () => ({
+    _schema: { name: 'project-charter', version: '1.0' },
+    problemStatement: 'Zu **langsam**',
+    goals: [{ id: 'g1', description: 'Schneller', targetDate: 'KW 23', metric: 'min', targetValue: '≤ 30', achievementLevel: 40 }],
+    orgChart: [{ id: 'n1', title: 'Leitung', desc: '', pid: null, bg: '#abc' }],
+    orgStyle: {
+      nodeBg: '#fff', nodeBorderColor: '', nodeBorderStyle: 'dashed', nodeBorderWidth: 3, lineColor: '', lineStyle: 'solid', lineWidth: 2,
+    },
+  });
+
+  test('keeps every stored value and adds empty metric values, without repair', () => {
+    const reports = [];
+    const j = State.fromJSON(stored(), { onRepair: (n) => reports.push(n) }).toJSON();
+    assertDeepEqual(reports, []);
+    const old = stored();
+    assertEqual(j.problemStatement, old.problemStatement);
+    assertDeepEqual(j.goals, [{ ...old.goals[0], baseline: '', currentValue: '', confidenceInterval: '' }]);
+    assertDeepEqual(j.orgChart, old.orgChart);
+    assertDeepEqual(j.orgStyle, old.orgStyle);
+  });
+});
