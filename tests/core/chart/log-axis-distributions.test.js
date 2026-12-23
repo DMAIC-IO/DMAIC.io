@@ -90,6 +90,18 @@ suite('log axis: boxplot', () => {
     });
   }
 
+  test('a positive median below all positive values stays inside the plot', () => {
+    const m = mount(Boxplot, { groups: [{ name: 'A', values: [-9, -1, 2, 3] }], axisFormat: LOG_X });
+    assertTrue(num(m.parts('median')[0], 'x1') >= m.chart._plotArea.x);
+    m.done();
+  });
+
+  test('axis range above the box: no sliver of it at the edge', () => {
+    const m = mount(Boxplot, { groups: [{ name: 'A', values: [-9, -8, -7, 1, 2, 3, 4, 900] }], axisFormat: LOG_X, axisRange: { xMin: 100 } });
+    assertEqual(m.parts('box').length, 0);
+    m.done();
+  });
+
   test('no positive value: linear, everything is drawn', () => {
     const m = mount(Boxplot, { groups: [{ name: 'A', values: [-3, -2, -1] }], axisFormat: LOG_X });
     assertEqual(m.chart._axisScaleType('x'), 'linear');
@@ -114,6 +126,19 @@ suite('log axis: dot plot', () => {
     const xs = [...new Set(m.parts('dot').map((e) => num(e, 'cx')))].sort((a, b) => a - b);
     const r = num(m.parts('dot')[0], 'r');
     for (let i = 1; i < xs.length; i++) assertTrue(xs[i] - xs[i - 1] >= 2 * r, `${xs[i] - xs[i - 1]} px`);
+    m.done();
+  });
+
+  test('the mark at the bin width follows the scale while the editor stays open', () => {
+    const m = mount(DotPlot, { groups: [{ name: 'A', values: [1, 10, 100] }], binWidth: 50 });
+    const input = m.editor().querySelector('[data-ed="binWidth"]');
+    assertEqual(input.getAttribute('aria-invalid'), null);
+    m.chart.config.axisFormat = LOG_X;
+    m.chart.render();
+    assertEqual(input.getAttribute('aria-invalid'), 'true');
+    m.chart.config.axisFormat = null;
+    m.chart.render();
+    assertEqual(input.getAttribute('aria-invalid'), null);
     m.done();
   });
 
@@ -151,6 +176,20 @@ suite('log axis: histogram', () => {
     for (let i = 1; i < pts.length; i++) area += (pts[i][0] - pts[i - 1][0]) * (pts[i][1] + pts[i - 1][1]) / 2;
     assertTrue(Math.abs(area / logWidth - 200) < 4, `area ${area / logWidth}`);
     m.done();
+  });
+
+  test('narrow data: bars stay visible, the curve never exceeds the number of values', () => {
+    for (const step of [0.1, 0.01]) {
+      const values = Array.from({ length: 8 }, (_, i) => 50.1 + i * step);
+      const m = mount(Histogram, { series: [series(values)], axisFormat: LOG_X, barGap: 1 });
+      const filled = bars(m).filter((b) => num(b, 'height') > 0);
+      assertTrue(filled.length > 0 && filled.every((b) => num(b, 'width') >= 4), `step ${step}`);
+      const ys = m.host.querySelector('[data-normal="0"]').getAttribute('d').split(/[ML]/).filter(Boolean)
+        .map((p) => m.chart._yScaleInv(Number(p.split(',')[1])));
+      const peak = Math.max(...ys);
+      assertTrue(peak > 3 && peak <= 8.1, `step ${step}: peak ${peak}`);
+      m.done();
+    }
   });
 
   test('bin width of the data does not apply; back on linear it does', () => {

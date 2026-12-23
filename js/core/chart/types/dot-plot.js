@@ -164,6 +164,7 @@ export default class DotPlotChart extends ChartBase {
     const rows = this._rows();
     const stacks = this._stacks();
     this._drawn = null;
+    this._markBinWidth?.();
     if (!rows.length) return;
 
     const columnPx = this._isLog()
@@ -322,8 +323,14 @@ export default class DotPlotChart extends ChartBase {
     input.dataset.ed = 'binWidth';
     input.placeholder = this.context?.i18n?.t('chart.editor.auto') ?? '';
     // Kept as typed but not applied: the field says why the stacks are automatic.
-    if (cfg.binWidth && this._isLog()) setInvalid(input, th('binWidthLinearOnly'));
-    else if (cfg.binWidth && !this._stacks().applied) setInvalid(input, th('binWidthTooSmall'));
+    // Called on every render, as a change of the scale leaves this section standing.
+    this._markBinWidth = () => {
+      let reason = null;
+      if (cfg.binWidth && this._isLog()) reason = th('binWidthLinearOnly');
+      else if (cfg.binWidth && !this._stacks().applied) reason = th('binWidthTooSmall');
+      setInvalid(input, reason);
+    };
+    this._markBinWidth();
     sec.appendChild(row);
     inner.appendChild(sec);
   }

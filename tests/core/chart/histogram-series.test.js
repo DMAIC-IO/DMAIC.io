@@ -164,6 +164,8 @@ suite('histogram-series — classes on a log axis (pure)', () => {
     assertEqual(total(binAllLog([{ values: [5] }]).bins[0]), 1);
     const narrow = binAllLog([{ values: [100, 101, 102, 103, 105, 106, 108, 110] }]).bins[0];
     assertEqual(narrow.length >= 3 && narrow.length <= 9, true, `${narrow.length} classes`);
+    const extreme = binAllLog([{ values: [1e-300, 1e300] }]);
+    assertEqual(Number.isFinite(extreme.logWidth) && extreme.globalMin > 0 && Number.isFinite(extreme.globalMax), true);
     const wide = binAllLog([{ values: [1e-9, 1e-3, 1, 1e4, 1e9] }]).bins[0];
     assertEqual(wide.length >= 2 && wide.length <= 9, true, `${wide.length} classes`);
   });

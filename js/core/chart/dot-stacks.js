@@ -22,7 +22,7 @@ export const MIN_DOT = 4;
  */
 
 /** Drops the float noise of `k * width` (0.30000000000000004). @param {number} v */
-const tidy = (v) => Number(v.toPrecision(12));
+const tidy = (v) => Number(v.toPrecision(15));
 
 /**
  * Sorted distinct values and their smallest distance; values closer than
@@ -71,7 +71,8 @@ export function stackColumns(groups, binWidth = null) {
   const byIndex = new Map();
   /** Column index of a value: its place among the distinct values, or its class. @param {number} v */
   const indexOf = (v) => {
-    if (!exact) return Math.round(v / width);
+    // The tolerance keeps float noise (0.15 / 0.1 = 1.4999…) from moving a value on an edge down.
+    if (!exact) return Math.floor(v / width + 0.5 + 1e-9);
     let lo = 0;
     let hi = distinct.length - 1;
     while (lo < hi) {
@@ -109,7 +110,8 @@ export function stackColumns(groups, binWidth = null) {
  */
 export function logStackColumns(groups) {
   const stacks = stackColumns(groups.map((g) => ({ values: g.values.filter((v) => v > 0).map(Math.log10) })));
-  const back = (/** @type {number} */ v) => tidy(10 ** v);
+  // 10 ** log10(v) misses v in the last digits.
+  const back = (/** @type {number} */ v) => Number((10 ** v).toPrecision(12));
   return { ...stacks, columns: stacks.columns.map((c) => ({ ...c, at: back(c.at), lo: back(c.lo), hi: back(c.hi) })) };
 }
 

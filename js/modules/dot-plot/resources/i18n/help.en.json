@@ -21,7 +21,7 @@
         {
           "type": "definition",
           "term": "Bin width",
-          "content": "If the values lie on a grid, such as whole numbers, the dots stand exactly on their value. If they lie close together, the chart collects them in narrow classes and puts the dot on the centre of the class. The width can be set in the chart editor."
+          "content": "If the values lie on a coarse grid, such as whole numbers from 1 to 50, the dots stand exactly on their value. If they lie close together, the chart collects them in narrow classes and puts the dot on the centre of the class. The width can be set in the chart editor."
         },
         {
           "type": "definition",

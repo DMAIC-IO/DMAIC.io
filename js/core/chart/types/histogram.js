@@ -16,7 +16,7 @@ import {
 } from '../chart-editor.js';
 import { binAll, binAllLog, seriesMoments, cumulativePercent, computeBoxStats } from '../histogram-series.js';
 import {
-  drawSeriesBars, drawNormalCurves, normalPeak, normalPeakLog, binTooltip, drawPareto, PARETO_AXIS_W, PARETO_COLOR,
+  drawSeriesBars, drawNormalCurves, normalPeak, normalCurveLog, binTooltip, drawPareto, PARETO_AXIS_W, PARETO_COLOR,
   stripHeight, drawBoxStrip, boxTooltip, BOX_H, BOX_GAP,
 } from '../histogram-series-draw.js';
 
@@ -246,11 +246,11 @@ export default class HistogramChart extends ChartBase {
     return this.config.series.filter((s) => s.visible !== false).flatMap((s) => s.values || []);
   }
 
-  /** @override The classes span the log axis, not the values inside them. */
+  /** @override The classes and the drawn boxes span the log axis, not the values inside them. */
   _axisExtentValues(axis) {
     if (axis !== 'x' || !this._isSeriesMode()) return null;
     const { globalMin, globalMax } = this._resolveSeriesBins();
-    return [globalMin, globalMax];
+    return [globalMin, globalMax, ...this._stripRows().flatMap(({ stats }) => [stats.q1, stats.median, stats.q3, stats.mean])];
   }
 
   /**
@@ -277,7 +277,9 @@ export default class HistogramChart extends ChartBase {
     this.config.series.forEach((s, si) => {
       if (s.visible === false) return;
       for (const b of res.bins[si]) top = Math.max(top, b.count);
-      if (s.showNormalCurve !== false) top = Math.max(top, res.logWidth ? normalPeakLog(s.values, res.logWidth) : normalPeak(s.values, res.binWidth));
+      if (s.showNormalCurve !== false) top = Math.max(top, res.logWidth
+        ? normalCurveLog(s.values, res.logWidth, res.globalMin, res.globalMax).reduce((m, [, y]) => Math.max(m, y), 0)
+        : normalPeak(s.values, res.binWidth));
     });
     return { xMin: res.globalMin, xMax: res.globalMax, yMin: 0, yMax: (top || 1) * 1.12 };
   }

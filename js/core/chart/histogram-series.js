@@ -92,8 +92,12 @@ export function binAll(seriesData, binWidth) {
   return { bins: result, globalMin: gMin, globalMax: gMax, binWidth: bw };
 }
 
-/** Classes per decade a log axis may use; the powers of ten stay class edges. */
-const PER_DECADE = [1, 2, 3, 4, 5, 10, 20, 50, 100, 200, 500, 1000];
+/**
+ * Classes per decade a log axis may use; the powers of ten stay class edges.
+ * No finer ones: the axis always spans whole decades, their bars would be
+ * thinner than the gap between them.
+ */
+const PER_DECADE = [1, 2, 3, 4, 5, 10, 20, 50];
 
 /**
  * Class width in decades whose number of classes is closest to `wanted`.
@@ -133,12 +137,15 @@ export function binAllLog(seriesData) {
     }
   }
   if (n === 0) return { bins: [], globalMin: 1, globalMax: 10, logWidth: 1 };
-  const logWidth = logClassWidth(Math.log10(max / min), autoBinCount(n));
+  const logWidth = logClassWidth(Math.log10(max) - Math.log10(min), autoBinCount(n));
   // The tolerance keeps float noise from adding an empty class at an edge.
   const first = Math.floor(Math.log10(min) / logWidth + 1e-9);
   const last = Math.max(first + 1, Math.ceil(Math.log10(max) / logWidth - 1e-9));
   const edges = [];
-  for (let k = first; k <= last; k++) edges.push(Number((10 ** (k * logWidth)).toPrecision(12)));
+  for (let k = first; k <= last; k++) {
+    const edge = Number((10 ** (k * logWidth)).toPrecision(12));
+    edges.push(Math.min(Number.MAX_VALUE, Math.max(Number.MIN_VALUE, edge)));
+  }
   const bins = seriesData.map((s) => {
     if (s.visible === false) return [];
     const out = edges.slice(0, -1).map((xMin, i) => ({ xMin, xMax: edges[i + 1], count: 0 }));

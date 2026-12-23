@@ -8,6 +8,7 @@
 import { svgEl, svgText, resolveColor, dashArray, createPattern, formatNum, formatPct } from './chart-core.js';
 import { h } from '../dom.js';
 import { seriesMoments } from './histogram-series.js';
+import { normalCDF } from '../../engines/math-utils.js';
 
 /** Fallback pattern line colour when the theme variable is unavailable. */
 const PATTERN_LINE_FALLBACK = 'rgba(0,0,0,0.5)';
@@ -83,25 +84,35 @@ export function normalPeak(values, binWidth) {
 }
 
 /**
- * Peak height of a series' normal curve over classes of equal width on a log
- * axis: the largest value of `n · logWidth · ln 10 · x · f(x)`.
+ * Points of a series' normal curve on a log axis: for every x the number of
+ * values the normal distribution expects in a class of the drawn width
+ * centred on x. Dense around the mean, so that a narrow peak is not missed.
  * @param {number[]} values
  * @param {number} logWidth - class width in decades
- * @returns {number} 0 when the standard deviation is 0
+ * @param {number} from - left end, > 0
+ * @param {number} to - right end
+ * @returns {[number, number][]} empty without a spread
  */
-export function normalPeakLog(values, logWidth) {
+export function normalCurveLog(values, logWidth, from, to) {
   const { n, mean, sd } = seriesMoments(values);
-  if (!(sd > 0)) return 0;
-  // Zero of the derivative of x · f(x): x² − mean · x − sd² = 0.
-  const x = (mean + Math.sqrt(mean * mean + 4 * sd * sd)) / 2;
-  const z = (x - mean) / sd;
-  return (n * logWidth * Math.LN10 * x * Math.exp(-0.5 * z * z)) / (sd * Math.sqrt(2 * Math.PI));
+  if (n < 2 || !(sd > 0)) return [];
+  const half = 10 ** (logWidth / 2);
+  const xs = [];
+  for (let i = 0; i <= CURVE_STEPS; i++) xs.push(from * (to / from) ** (i / CURVE_STEPS));
+  // The flanks lie where a class edge meets the bell: around mean / half and mean * half.
+  for (const centre of [mean / half, mean, mean * half]) {
+    for (let k = -40; k <= 40; k++) {
+      const x = centre + (sd * k) / 10;
+      if (x > from && x < to) xs.push(x);
+    }
+  }
+  return xs.sort((a, b) => a - b)
+    .map((x) => [x, n * (normalCDF(x * half, mean, sd) - normalCDF(x / half, mean, sd))]);
 }
 
 /**
- * Draw one normal curve per visible series: expected count per class. On
- * classes of equal width that is n · binWidth · f(x), on a log axis
- * n · logWidth · ln 10 · x · f(x).
+ * Draw one normal curve per visible series: expected count per class, on
+ * classes of equal width n · binWidth · f(x), on a log axis `normalCurveLog`.
  * @param {SVGGElement} group
  * @param {object[]} series
  * @param {{ binWidth?: number, logWidth?: number }} classes - from binAll or binAllLog
@@ -115,15 +126,18 @@ export function drawNormalCurves(group, series, { binWidth, logWidth }, xScale, 
     if (s.visible === false || s.showNormalCurve === false) return;
     const { n, mean, sd } = seriesMoments(s.values);
     if (n < 2 || !(sd > 0)) return;
-    const log = logWidth !== undefined;
-    const scale = log ? n * logWidth * Math.LN10 : n * /** @type {number} */ (binWidth);
-    let d = '';
-    for (let i = 0; i <= CURVE_STEPS; i++) {
-      const x = log ? xFrom * (xTo / xFrom) ** (i / CURVE_STEPS) : xFrom + ((xTo - xFrom) * i) / CURVE_STEPS;
-      const z = (x - mean) / sd;
-      const yv = scale * (log ? x : 1) * Math.exp(-0.5 * z * z) / (sd * Math.sqrt(2 * Math.PI));
-      d += `${i === 0 ? 'M' : 'L'}${xScale(x).toFixed(2)},${yScale(yv).toFixed(2)}`;
+    /** @type {[number, number][]} */
+    let points = [];
+    if (logWidth !== undefined) points = normalCurveLog(s.values, logWidth, xFrom, xTo);
+    else {
+      const scale = n * /** @type {number} */ (binWidth);
+      for (let i = 0; i <= CURVE_STEPS; i++) {
+        const x = xFrom + ((xTo - xFrom) * i) / CURVE_STEPS;
+        const z = (x - mean) / sd;
+        points.push([x, scale * Math.exp(-0.5 * z * z) / (sd * Math.sqrt(2 * Math.PI))]);
+      }
     }
+    const d = points.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${xScale(x).toFixed(2)},${yScale(y).toFixed(2)}`).join('');
     svgEl('path', {
       d, fill: 'none', stroke: resolveColor(s.borderColor), 'stroke-width': 2, 'data-normal': si,
     }, group);
@@ -231,7 +245,7 @@ export function drawBoxStrip(svg, defs, uid, rows, xScale, pa, top) {
     if (has(stats.whiskerLo)) line(at(stats.whiskerLo), y + 5, at(stats.whiskerLo), y + BOX_H - 5);
     if (has(stats.whiskerHi)) line(at(stats.whiskerHi), y + 5, at(stats.whiskerHi), y + BOX_H - 5);
     const x1 = at(stats.q1);
-    if (has(stats.q3)) svgEl('rect', {
+    if (has(stats.q3) && at(stats.q3) >= x1) svgEl('rect', {
       x: x1, y, width: Math.max(1, at(stats.q3) - x1), height: BOX_H,
       fill: resolveColor(series.fillColor), 'fill-opacity': 0.35, stroke, 'stroke-width': 1.5, 'data-box-iqr': '',
     }, box);

@@ -119,6 +119,19 @@ export default class BoxplotChart extends ChartBase {
   }
 
   /**
+   * @override Quartiles and mean too: between values <= 0 and positive ones
+   * they may be smaller than every positive value.
+   */
+  _axisExtentValues(axis) {
+    const values = this._axisValues(axis);
+    if (!values) return null;
+    return values.concat((this.config.groups || []).filter((g) => g.visible !== false).flatMap((g) => {
+      const s = boxStats(g.values);
+      return s ? [s.q1, s.median, s.q3, s.mean] : [];
+    }));
+  }
+
+  /**
    * @override — extent along the data axis spans the union of values;
    * extent along the group axis covers [-0.5, n-0.5]. Axis assignment
    * depends on orientation: horizontal → data on X, vertical → data on Y.
@@ -255,7 +268,7 @@ export default class BoxplotChart extends ChartBase {
           'data-part': 'whisker-cap',
         }, plotGroup);
         // Box (IQR) — note Y axis points down, so q3 has smaller pixel-y than q1.
-        if (has(stats.q3)) svgEl('rect', {
+        if (has(stats.q3) && dQ3 <= dQ1) svgEl('rect', {
           x: groupCentre - halfSpan, y: Math.min(dQ1, dQ3),
           width: boxSpan, height: Math.max(1, Math.abs(dQ3 - dQ1)),
           fill: color, 'fill-opacity': 0.35,
@@ -325,7 +338,7 @@ export default class BoxplotChart extends ChartBase {
           'data-part': 'whisker-cap',
         }, plotGroup);
         // Box (IQR)
-        if (has(stats.q3)) svgEl('rect', {
+        if (has(stats.q3) && dQ3 >= dQ1) svgEl('rect', {
           x: dQ1, y: yCentre - halfSpan,
           width: Math.max(1, dQ3 - dQ1), height: boxSpan,
           fill: color, 'fill-opacity': 0.35,

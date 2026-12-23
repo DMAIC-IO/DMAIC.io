@@ -119,3 +119,19 @@ suite('dot-stacks: columns on a log axis', () => {
     assertDeepEqual(logStackColumns([{ values: [-1, 0, 5] }]).columns.map((c) => c.at), [5]);
   });
 });
+
+suite('dot-stacks: values on a class edge', () => {
+  const inner = (values, width) => stackColumns([{ values }], width).columns.slice(1, -1).map((c) => c.counts[0]);
+
+  test('float noise does not decide the class: every edge value goes up', () => {
+    const twentieths = Array.from({ length: 21 }, (_, i) => i / 20);
+    assertDeepEqual([...new Set(inner(twentieths, 0.1))], [2]);
+    const hundredths = Array.from({ length: 401 }, (_, i) => i / 100);
+    assertDeepEqual([...new Set(inner(hundredths))], [10]);
+  });
+
+  test('columns of large values keep their own position', () => {
+    const values = Array.from({ length: 12 }, (_, i) => 1.7e12 + i);
+    assertEqual(new Set(stackColumns([{ values }], 1).columns.map((c) => c.at)).size, 12);
+  });
+});

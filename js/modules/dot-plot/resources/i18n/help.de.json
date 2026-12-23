@@ -21,7 +21,7 @@
         {
           "type": "definition",
           "term": "Klassenbreite",
-          "content": "Liegen die Werte auf einem Raster, etwa bei ganzen Zahlen, stehen die Punkte genau auf ihrem Wert. Liegen sie dicht beieinander, fasst das Diagramm sie in schmalen Klassen zusammen und setzt den Punkt auf die Klassenmitte. Die Breite lässt sich im Diagramm-Editor festlegen."
+          "content": "Liegen die Werte auf einem groben Raster, etwa bei ganzen Zahlen von 1 bis 50, stehen die Punkte genau auf ihrem Wert. Liegen sie dicht beieinander, fasst das Diagramm sie in schmalen Klassen zusammen und setzt den Punkt auf die Klassenmitte. Die Breite lässt sich im Diagramm-Editor festlegen."
         },
         {
           "type": "definition",
