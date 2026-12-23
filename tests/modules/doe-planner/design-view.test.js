@@ -82,6 +82,7 @@ suite('doe-planner design: own choice of the type', () => {
     assertEqual(h.vm().model.selectedPBIdx, 1);
     assert(h.$('.doe__pb-row[data-idx="1"]').classList.contains('doe__pb-row--selected'), 'selected row');
     assertEqual(h.$('.doe__pb-info').textContent, `8–11 ${de('factors')}`);
+    assertEqual(h.$('.doe__pb-hint').textContent, de('pbMainEffectsHint'));
     // Help badges as before: title, recommendation, panel title; none on the rows.
     assertEqual(inputBadges(h.container)['fields.designType'], 3);
     assert(h.$$('.doe__pb-row').every((el) => el.getAttribute('data-help-key') === ''), 'no badge on the rows');

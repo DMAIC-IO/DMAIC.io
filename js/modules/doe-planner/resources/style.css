@@ -355,6 +355,12 @@
   margin-bottom: var(--spacing-sm);
 }
 
+.doe__pb-hint {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  margin: var(--spacing-sm) 0 0;
+}
+
 .doe__res-table-wrap {
   overflow-x: auto;
 }

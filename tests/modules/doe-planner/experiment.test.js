@@ -5,6 +5,7 @@
  */
 import { suite, test, assert, assertEqual, assertDeepEqual } from '../../test-utils.js';
 import { snapshotOf, experimentOf, appendedRuns } from '../../../js/modules/doe-planner/domain/experiment.js';
+import { evaluationOf } from '../../../js/modules/doe-planner/domain/read.js';
 import { designSignature } from '../../../js/modules/doe-planner/domain/signatures.js';
 import { generateDesign } from '../../../js/engines/doe-planner-engine.js';
 import { loadCases, legacyExperiments } from './cases.js';
@@ -54,6 +55,35 @@ suite('doe-planner domain — experimentOf', () => {
     const model = { doeName: 'CCD', designType: 'ccd', factors, responses: [{ name: 'Y', unit: '' }], options };
     return { model, design };
   }
+
+  /** A plain plan model with `k` two-level factors and its design (no randomization). */
+  function screeningPlan(/** @type {string} */ designType, /** @type {number} */ k, extra = {}) {
+    const factors = Array.from({ length: k }, (_, i) => ({ id: i + 1, name: `X${i + 1}`, kind: 'continuous', levels: ['-1', '1'] }));
+    const options = { randomize: false, centerPoints: false, seed: 1, optimalActiveTerms: null, ...extra };
+    const design = generateDesign(factors, { designType, ...options });
+    return { model: { doeName: 'S', designType, factors, responses: [{ name: 'Y', unit: '' }], options }, design };
+  }
+
+  test('Plackett-Burman hands over the main effects only', () => {
+    for (const k of [2, 5, 8, 11]) {
+      const { model, design } = screeningPlan('pb', k);
+      assertDeepEqual(snapshotOf(model, design).plannedTerms.terms, Array.from({ length: k }, (_, i) => `M${i}`), `k=${k}`);
+    }
+    const centered = screeningPlan('pb', 5, { centerPoints: true });
+    assertDeepEqual(snapshotOf(centered.model, centered.design).plannedTerms.terms, ['M0', 'M1', 'M2', 'M3', 'M4'], 'center points');
+  });
+
+  test('a full factorial keeps its interactions', () => {
+    const { model, design } = screeningPlan('full', 2);
+    assertDeepEqual(snapshotOf(model, design).plannedTerms.terms, ['M0', 'M1', 'I0_1']);
+  });
+
+  test('the evaluation of a Plackett-Burman design counts the main effects only', () => {
+    const { model, design } = screeningPlan('pb', 8);
+    const vif = evaluationOf({ ...model, design }, false).vif;
+    assertEqual(vif.length, 8);
+    for (const v of vif) assertEqual(Math.abs(v.vif - 1) < 1e-9, true, JSON.stringify(v));
+  });
 
   test('CCD: die Zentrumspunkte bilden eine Wiederholungsgruppe', () => {
     const { model, design } = ccdPlan([

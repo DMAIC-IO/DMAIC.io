@@ -116,6 +116,7 @@
   "factorsHeader": "Factors",
   "pbTitle": "Plackett-Burman (Res. III)",
   "pbSelectPrompt": "Please select",
+  "pbMainEffectsHint": "The design is meant for main effects: only they are evaluated and handed over to the Regression. Add a suspected interaction there by hand.",
   "factors": "Factors",
   "factor": "Factor",
   "factorNamePlaceholder": "e.g. Temperature",

@@ -402,7 +402,7 @@
       }
     },
     "selectPB": {
-      "help": "Choose a Plackett-Burman design. Design type pb only.",
+      "help": "Choose a Plackett-Burman design. Design type pb only. Only the main effects are evaluated and handed over to the Regression; interactions are partially aliased with them in these designs.",
       "params": {
         "index": "The design, from 0, in table order.",
         "command": "The command as one object with index."
@@ -703,7 +703,7 @@
       "name": "The plan name.",
       "designType": "The design type; null without.",
       "factors": "The factors; continuous ones with low and high, categorical ones with their reference level.",
-      "plannedTerms": "The planned model terms { linear, terms, blockColumn }.",
+      "plannedTerms": "The planned model terms { linear, terms, blockColumn }; for Plackett-Burman the main effects only.",
       "aliasing": "The alias structure; null without.",
       "runMatrix": "The datasheet with the column tags: worksheetRef and columnTags (run order, standard order, factors, responses, means, ln variances).",
       "centerPointRows": "The center-point rows, from 0.",

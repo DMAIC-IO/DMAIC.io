@@ -402,7 +402,7 @@
       }
     },
     "selectPB": {
-      "help": "Einen Plackett-Burman-Plan wählen. Nur beim Plantyp pb.",
+      "help": "Einen Plackett-Burman-Plan wählen. Nur beim Plantyp pb. Bewertet und an die Regression übergeben werden nur die Haupteffekte; Wechselwirkungen sind in diesen Plänen teilweise mit ihnen vermengt.",
       "params": {
         "index": "Der Plan, ab 0, in der Reihenfolge der Tabelle.",
         "command": "Das Kommando als ein Objekt mit index."
@@ -703,7 +703,7 @@
       "name": "Der Name des Plans.",
       "designType": "Der Plantyp; null ohne.",
       "factors": "Die Faktoren; stetige mit low und high, kategoriale mit ihrer Referenzstufe.",
-      "plannedTerms": "Die geplanten Modellterme { linear, terms, blockColumn }.",
+      "plannedTerms": "Die geplanten Modellterme { linear, terms, blockColumn }; bei Plackett-Burman nur die Haupteffekte.",
       "aliasing": "Die Vermengungsstruktur; null ohne.",
       "runMatrix": "Das Datenblatt mit den Spaltenmerkmalen: worksheetRef und columnTags (Laufreihenfolge, Standardreihenfolge, Faktoren, Zielgrößen, Mittelwerte, ln-Varianzen).",
       "centerPointRows": "Die Zentralpunkt-Zeilen, ab 0.",

@@ -6,7 +6,7 @@
  * factors and the level label for categorical ones. The model terms of a
  * design live here too, so the snapshot and the model compute them alike.
  */
-import { defaultActiveTerms, parseTermId, designModelTerms } from '../../../engines/doe-terms.js';
+import { defaultActiveTerms, mainTermId, parseTermId, designModelTerms } from '../../../engines/doe-terms.js';
 
 /** Factor letter by index: 0 → A, 1 → B, … @param {number} i @returns {string} */
 export const letter = (i) => String.fromCharCode(65 + i);
@@ -76,12 +76,15 @@ export function activeTerms(model) {
 }
 
 /**
- * Canonical model terms of a design.
+ * Canonical model terms of a design. A Plackett-Burman design gets its main
+ * effects only: its two-factor interactions are partially aliased with them, so
+ * they would inflate the variances and use up the error degrees of freedom.
  * @param {{ designType: string, factors: Array<{ kind?: string }>, options: object }} model
  * @param {{ codedMatrix: number[][] }} design
  * @returns {string[]}
  */
 export function modelTerms(model, design) {
+  if (model.designType === 'pb') return model.factors.map((_f, i) => mainTermId(i));
   return designModelTerms(design.codedMatrix, {
     activeTerms: isOptimal(model) ? activeTerms(model) : undefined,
     categoricalFlags: model.factors.map((f) => f.kind === 'categorical'),
