@@ -25,6 +25,12 @@
                 x-text="t('method_' + m)"></button>
       </template>
     </div>
+    <div class="solution-selection__imports">
+      <button class="btn btn--secondary btn--sm context-help-anchor--overlay" type="button" data-action="import-concepts" data-help-key="modules.solution-selection.actions.importConcepts.help"
+              :disabled="conceptsBlocked !== null" :title="conceptsBlocked" @click="openConceptImport()" x-text="t('importConcepts')"></button>
+      <button class="btn btn--secondary btn--sm context-help-anchor--overlay" type="button" data-action="import-criteria" data-help-key="modules.solution-selection.actions.importCriteria.help"
+              :disabled="criteriaBlocked !== null" :title="criteriaBlocked" @click="openCriteriaImport()" x-text="t('importCriteria')"></button>
+    </div>
     <label class="solution-selection__datum" x-show="isPugh">
       <span data-help-key="modules.solution-selection.actions.setDatum.help" x-text="t('datum')"></span>
       <select class="field field--sm" data-ref="datum" @change="datumChanged($event)">
@@ -33,13 +39,6 @@
         </template>
       </select>
     </label>
-  </div>
-
-  <div class="solution-selection__imports">
-    <button class="btn btn--secondary btn--sm context-help-anchor--overlay" type="button" data-action="import-concepts" data-help-key="modules.solution-selection.actions.importConcepts.help"
-            :disabled="conceptsBlocked !== null" :title="conceptsBlocked" @click="openConceptImport()" x-text="t('importConcepts')"></button>
-    <button class="btn btn--secondary btn--sm context-help-anchor--overlay" type="button" data-action="import-criteria" data-help-key="modules.solution-selection.actions.importCriteria.help"
-            :disabled="criteriaBlocked !== null" :title="criteriaBlocked" @click="openCriteriaImport()" x-text="t('importCriteria')"></button>
   </div>
 
   <template x-if="isEmpty">
@@ -63,13 +62,13 @@
               <div class="solution-selection__head">
                 <button class="dmike-table__grip solution-selection__col-grip" type="button" :title="t('dragHint')" :aria-label="t('common.reorder')"></button>
                 <input type="text" class="field field--sm field--ghost solution-selection__name"
-                       x-field="model.alternatives[i].name" data-help-key=""
+                       x-field="a.name" data-help-key=""
                        :data-alternative-name="a.id" :title="a.name" :aria-label="t('alternativeName')" :placeholder="alternativePlaceholder(i)">
                 <button class="dmike-del-btn" type="button" data-action="remove-alternative" data-help-key=""
                         :title="t('removeAlternative')" x-command="removeAlternative" :data-arg-alternative-id="a.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
               </div>
               <textarea class="field field--sm field--ghost solution-selection__note" rows="1"
-                        x-field="model.alternatives[i].note" data-help-key=""
+                        x-field="a.note" data-help-key=""
                         :data-alternative-note="a.id" :aria-label="t('note')" :placeholder="t('notePlaceholder')"></textarea>
               <span class="badge solution-selection__datum-badge" data-datum-badge x-show="showsDatum(a.id)" x-text="t('datum')"></span>
             </th>
@@ -90,14 +89,14 @@
               <div class="solution-selection__head">
                 <button class="dmike-table__grip solution-selection__row-grip" type="button" :title="t('dragHint')" :aria-label="t('common.reorder')"></button>
                 <input type="text" class="field field--sm field--ghost solution-selection__name"
-                       x-field="model.criteria[i].name" data-help-key=""
+                       x-field="c.name" data-help-key=""
                        :data-criterion-name="c.id" :title="c.name" :aria-label="t('criterionName')" :placeholder="criterionPlaceholder(i)">
                 <button class="dmike-del-btn" type="button" data-action="remove-criterion" data-help-key=""
                         :title="t('removeCriterion')" x-command="removeCriterion" :data-arg-criterion-id="c.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
               </div>
             </th>
             <td>
-              <select class="field field--sm" x-field="model.criteria[i].kind" data-help-key="" :data-criterion-kind="c.id" :aria-label="t('kind')">
+              <select class="field field--sm" x-field="c.kind" data-help-key="" :data-criterion-kind="c.id" :aria-label="t('kind')">
                 <option value="weighted" x-text="t('kind_weighted')"></option>
                 <option value="must" x-text="t('kind_must')"></option>
               </select>
@@ -106,7 +105,7 @@
               <template x-if="isMust(c.id)"><span>–</span></template>
               <template x-if="!isMust(c.id)">
                 <input type="text" inputmode="numeric" class="field field--sm solution-selection__number"
-                       x-field="model.criteria[i].weight" data-help-key="" :data-criterion-weight="c.id" :aria-label="t('weight')">
+                       x-field="c.weight" data-help-key="" :data-criterion-weight="c.id" :aria-label="t('weight')">
               </template>
             </td>
             <template x-for="a in model.alternatives" :key="a.id">
@@ -225,6 +224,30 @@
           </template>
         </tbody>
       </table>
+    </div>
+  </template>
+
+  <template x-if="model.alternatives.length > 0">
+    <div class="solution-selection__decision">
+      <h3 class="solution-selection__title"><span data-help-key="modules.solution-selection.fields.decision.help" x-text="t('decision')"></span></h3>
+      <div class="solution-selection__decision-row">
+        <label class="solution-selection__decision-field">
+          <span data-help-key="modules.solution-selection.actions.decide.help" x-text="t('chosenSolution')"></span>
+          <select class="field field--sm" data-ref="decision" @change="decisionChanged($event)">
+            <option value="" :selected="isUndecided" x-text="t('undecided')"></option>
+            <template x-for="a in model.alternatives" :key="a.id">
+              <option :value="a.id" :selected="isDecided(a.id)" x-text="alternativeText(a.id)"></option>
+            </template>
+          </select>
+        </label>
+        <label class="solution-selection__decision-field solution-selection__reason">
+          <span data-help-key="modules.solution-selection.fields.decision.reason.help" x-text="t('reason')"></span>
+          <textarea class="field field--sm" rows="1" data-ref="reason" x-field="model.decision.reason" data-help-key="" :placeholder="t('reasonPlaceholder')"></textarea>
+        </label>
+        <button class="btn btn--secondary btn--sm context-help-anchor--overlay" type="button" data-action="hand-over" data-help-key="modules.solution-selection.asyncTasks.handOverDecision.help"
+                :disabled="isHandoverLocked" :title="handoverBlocked" @click="handOver()" x-text="t('handOver')"></button>
+      </div>
+      <p class="solution-selection__message" role="status" data-decision-hint x-show="decisionHint" x-text="decisionHint"></p>
     </div>
   </template>
 

@@ -266,6 +266,7 @@ export const HELP_ANCHOR_EXEMPTIONS = {
     { name: 'fields.pughRatings', reason: 'the cells themselves; the line above the matrix is anchored at actions.setPughRating' },
     { name: 'fields.scores', reason: 'the cells themselves; the line above the matrix is anchored at actions.setScore' },
     { name: 'fields.datumId', reason: 'shown by the reference select, which is anchored at actions.setDatum' },
+    { name: 'actions.clearDecision', reason: 'the choice "still open" of the decision select, which is anchored at actions.decide; its help names this choice' },
   ],
   'morphological-box': [
     { name: 'actions.setParameterName', reason: 'der Name wird in der Oberfläche direkt ins Feld geschrieben; Kopf und Matrix sind an fields.parameters.name verankert' },

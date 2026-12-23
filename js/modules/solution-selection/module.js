@@ -5,7 +5,7 @@ export default {
   icon: 'module.solution-selection',
   phase: 'improve',
   group: 'solutions',
-  uses: ['morphological-box', 'pairwise-comparison'],
+  uses: ['morphological-box', 'pairwise-comparison', 'todo'],
   cycles: {
     dmaic: { phase: 'improve' },
     dmadv: { phase: 'design', allowedPhases: ['design', 'analyze'] },

@@ -163,7 +163,7 @@
       }
     },
     "decide": {
-      "help": "Records which solution the team chooses.",
+      "help": "Records which solution the team chooses. “still open” takes the choice back; the reason stays.",
       "params": {
         "alternativeId": "The id of the solution. An unknown id is an error.",
         "command": "The command as one object with alternativeId."
@@ -174,6 +174,11 @@
       "params": {
         "command": "An empty object; the command takes no arguments."
       }
+    }
+  },
+  "asyncTasks": {
+    "handOverDecision": {
+      "help": "Adds a task to implement the chosen solution to the first task list of the project and opens it. Without a task list one is created. Every hand-over adds another task. Disabled without a decision."
     }
   },
   "types": {

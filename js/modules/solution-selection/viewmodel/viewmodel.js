@@ -11,6 +11,7 @@ import { parseNumber } from '../../../core/number-format.js';
 import { clearRejection, markRejection } from '../../../core/param-input.js';
 import descriptor from '../module.js';
 import { UiState } from './state.js';
+import { handoverTasks, handoverView } from './handover.js';
 import { importsView } from './imports.js';
 import { criterionReorder, alternativeReorder } from '../interaction/reorder.js';
 import { State, MAX_ALTERNATIVES, MAX_CRITERIA } from '../domain/model.js';
@@ -56,13 +57,14 @@ export default createModule({
   State: UiState,
   history: true,
   gestures: [criterionReorder, alternativeReorder],
+  asyncTasks: handoverTasks,
   /** @type {import('./state.types.js').SolutionSelectionExports} */
   exports: {
     fileName: 'solution-selection',
     table() { return toRows(this.model, this.t); },
     tree() { return toTree(this.model); },
   },
-  view: [importsView, /** @type {import('./state.types.js').SolutionSelectionViewFn} */ ((ctx) => {
+  view: [importsView, handoverView, /** @type {import('./state.types.js').SolutionSelectionViewFn} */ ((ctx) => {
     return {
       // ─── Method and names ─────────────────────────────────
       get methods() { return ['pugh', 'weighted']; },

@@ -200,10 +200,52 @@
   width: auto;
 }
 
+/* ── Decision ─────────────────────────────────────────────── */
+
+.solution-selection__decision {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.solution-selection__decision-row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--spacing-md);
+}
+
+.solution-selection__decision-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-2xs);
+  font-size: var(--font-size-sm);
+}
+
+.solution-selection__decision-field > select {
+  width: 220px;
+}
+
+.solution-selection__reason {
+  flex: 1;
+  min-width: 0;
+}
+
+.solution-selection__reason > textarea {
+  width: 100%;
+  height: auto;
+  min-height: 28px;
+  max-height: 160px;
+  overflow-y: auto;
+  resize: none;
+  field-sizing: content;
+}
+
 /* ── Import dialogs ───────────────────────────────────────── */
 
 .solution-selection__imports {
   display: flex;
+  margin-right: auto;
   gap: var(--spacing-sm);
 }
 

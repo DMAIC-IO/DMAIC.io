@@ -41,7 +41,8 @@
             "Add the solutions and choose the current or the obvious one as reference.",
             "Rate with “+”, “0” and “−” in the Pugh matrix and drop clearly inferior solutions.",
             "Rate the remaining solutions with points in the weighted sum.",
-            "Check the sensitivity before you decide."
+            "Check the sensitivity before you decide.",
+            "Record the decision with its reason and hand the implementation over to the task list."
           ]
         }
       ]

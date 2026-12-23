@@ -428,6 +428,98 @@ suite('solution-selection view — taking over criteria', () => {
   });
 });
 
+suite('solution-selection view — decision and hand-over', () => {
+  const button = (h) => h.$('[data-action="hand-over"]');
+  const decided = (/** @type {string} */ alternativeId) => ({ ...P, decision: { alternativeId, reason: 'why' } });
+  const hint = (h) => h.text('[data-decision-hint]') ?? '';
+
+  test('the select decides, the empty choice takes it back, the reason stays', async () => {
+    const h = await mount({ ...P, decision: { alternativeId: null, reason: 'why' } });
+    const select = h.$('[data-ref="decision"]');
+    assertEqual(select.value, '');
+    select.value = 'B';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    await until(() => h.vm().model.decision.alternativeId === 'B', 'decided');
+    assertEqual(h.$('[data-ref="reason"]').value, 'why');
+    select.value = '';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    await until(() => h.vm().model.decision.alternativeId === null, 'taken back');
+    assertEqual(h.vm().model.decision.reason, 'why');
+    h.vm().model.decide({ alternativeId: 'C' });
+    await until(() => select.value === 'C', 'the select follows the model');
+    unmountAll();
+  });
+
+  test('an excluded or non-leading solution shows a hint, the leader does not', async () => {
+    assertEqual(hint(await mount(decided('C'))), tr('decisionExcluded'));
+    assertEqual(hint(await mount(decided('A'))), tr('decisionNotLeading'));
+    assertEqual(hint(await mount(decided('B'))), '');
+    assertEqual(hint(await mount(P)), '');
+    unmountAll();
+  });
+
+  test('without a leader only an excluded solution shows the hint', async () => {
+    const open = { ...decided('B'), pughRatings: {} };
+    assertEqual(hint(await mount(open)), '');
+    assertEqual(hint(await mount({ ...open, decision: { alternativeId: 'A', reason: '' } })), '');
+    assertEqual(hint(await mount({ ...open, decision: { alternativeId: 'C', reason: '' } })), tr('decisionExcluded'));
+    unmountAll();
+  });
+
+  test('blocked without a decision and in a closed project', async () => {
+    let h = await mount(P);
+    assertEqual(button(h).disabled, true);
+    assertEqual(button(h).title, tr('handoverNeedsDecision'));
+    h = await mount(null, { stateManager: CLOSED });
+    assertEqual(button(h).disabled, true);
+    assertEqual(button(h).title, 'app.projectReadOnly');
+    unmountAll();
+  });
+
+  test('adds a task list with the task and opens it', async () => {
+    const p = project({}, { ok: true, results: [{ result: { instanceId: 'new' } }, { result: { value: 't' } }, {}] });
+    const h = await mount(decided('B'), { instances: p.instances });
+    const opened = [];
+    h.eventBus.on('module:activated', (x) => opened.push(x));
+    button(h).click();
+    await until(() => opened.length === 1, 'opened');
+    assertDeepEqual({ ...opened[0] }, { instanceId: 'new' });
+    assertDeepEqual(p.calls[0].map((op) => op.op), ['module.add', 'instance.call', 'instance.call']);
+    assertEqual(p.calls[0][2].args[0].text, tr('taskText', { name: 'Solution B' }));
+    unmountAll();
+  });
+
+  test('uses the first task list; an unnamed solution goes over with its placeholder', async () => {
+    const p = project({ list: { module: 'todo' } }, { ok: true, results: [{ result: { value: 't' } }, {}] });
+    const h = await mount({ ...decided('B'), alternatives: P.alternatives.map((a) => ({ ...a, name: '' })) }, { instances: p.instances });
+    const opened = [];
+    h.eventBus.on('module:activated', (x) => opened.push(x));
+    button(h).click();
+    await until(() => opened.length === 1, 'opened');
+    assertEqual(opened[0].instanceId, 'list');
+    assertDeepEqual(p.calls[0].map((op) => op.op), ['instance.call', 'instance.call']);
+    assertEqual(p.calls[0][1].args[0].text, tr('taskText', { name: tr('unnamedAlternative', { n: 2 }) }));
+    unmountAll();
+  });
+
+  test('a failed stack is reported in the app language and opens nothing', async () => {
+    const h = await mount(decided('B'), { instances: project({}).instances });
+    const opened = [];
+    h.eventBus.on('module:activated', (x) => opened.push(x));
+    const { warn, error } = console;
+    console.warn = () => {};
+    console.error = () => {};
+    try {
+      button(h).click();
+      await until(() => h.notes.length === 1, 'message');
+    } finally { Object.assign(console, { warn, error }); }
+    assertTrue(h.notes[0][0].includes(tr('handoverFailed')), h.notes[0][0]);
+    assertEqual(h.notes[0][1], 'error');
+    assertEqual(opened.length, 0);
+    unmountAll();
+  });
+});
+
 suite('solution-selection view — reordering', () => {
   const key = async (/** @type {HTMLElement} */ el, /** @type {string} */ k, init = {}) => {
     el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...init }));
@@ -446,6 +538,38 @@ suite('solution-selection view — reordering', () => {
     assertTrue(h.inst.historyStep('undo'), 'undo');
     await until(() => ids(h, 'alternative').join() === 'A,B,C', 'back');
     assertEqual(h.inst.historyCan('undo'), false);
+    unmountAll();
+  });
+
+  test('the fields show their own entry after adding, moving and removing', async () => {
+    const h = await mount(null);
+    const shown = (attr) => [...h.container.querySelectorAll(`[data-${attr}]`)].map((el) => el.value).join();
+    const names = (list) => list.map((x) => x.name).join();
+    const { model } = h.vm();
+    const same = (what) => until(() => shown('alternative-name') === names(model.alternatives) && shown('criterion-name') === names(model.criteria)
+      && shown('criterion-weight') === model.criteria.map((c) => c.weight).join(), what);
+    for (const [i, n] of ['A', 'B', 'C'].entries()) {
+      model.addAlternative({});
+      model.addCriterion({});
+      await settle();
+      model.alternatives[i].name = n;
+      model.criteria[i].name = `K${n}`;
+      model.criteria[i].weight = i + 1;
+      await settle();
+    }
+    await same('added');
+    model.moveAlternative({ alternativeId: model.alternatives[0].id, to: 1 });
+    model.moveCriterion({ criterionId: model.criteria[0].id, to: 2 });
+    await same('moved');
+    h.inst.historyStep('undo');
+    await same('undone');
+    model.removeAlternative({ alternativeId: model.alternatives[0].id });
+    model.removeCriterion({ criterionId: model.criteria[0].id });
+    await same('removed');
+    // The fields write to the entry they show.
+    const last = h.container.querySelectorAll('[data-alternative-name]')[1];
+    type(last, 'C2');
+    assertEqual(model.alternatives[1].name, 'C2');
     unmountAll();
   });
 
