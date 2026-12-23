@@ -46,13 +46,15 @@
   <div class="solution-selection__scroll" x-table-export="matrixTableExport">
     <table class="dmike-table solution-selection__matrix">
       <thead>
-        <tr>
+        <tr data-reorder-group="alternatives" data-reorder-closed :data-reorder-group-label="t('kpiAlternatives')">
           <th class="solution-selection__first" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.solution-selection.fields.criteria.name.help" x-text="t('criterion')"></span></th>
           <th scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.solution-selection.fields.criteria.kind.help" x-text="t('kind')"></span></th>
           <th scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.solution-selection.fields.criteria.weight.help" x-text="t('weight')"></span></th>
           <template x-for="(a, i) in model.alternatives" :key="a.id">
-            <th class="solution-selection__alternative dmike-del-btn-host" scope="col" data-help-key="" :class="columnClass(a.id)" :data-alternative="a.id">
+            <th class="solution-selection__alternative dmike-del-btn-host" scope="col" data-help-key="" :class="headClass(a.id, i)"
+                :data-alternative="a.id" :data-id="a.id" :data-reorder-index="i">
               <div class="solution-selection__head">
+                <button class="dmike-table__grip solution-selection__col-grip" type="button" :title="t('dragHint')" :aria-label="t('common.reorder')"></button>
                 <input type="text" class="field field--sm field--ghost solution-selection__name"
                        x-field="model.alternatives[i].name" data-help-key=""
                        :data-alternative-name="a.id" :title="a.name" :aria-label="t('alternativeName')" :placeholder="alternativePlaceholder(i)">
@@ -74,11 +76,12 @@
           </td>
         </tr>
       </thead>
-      <tbody>
+      <tbody data-reorder-group="criteria" data-reorder-closed :data-reorder-group-label="t('kpiCriteria')">
         <template x-for="(c, i) in model.criteria" :key="c.id">
-          <tr :data-criterion="c.id">
+          <tr :class="rowClass(c.id, i)" :data-criterion="c.id" :data-id="c.id" :data-reorder-index="i">
             <th class="solution-selection__first dmike-del-btn-host" scope="row" data-help-key="">
               <div class="solution-selection__head">
+                <button class="dmike-table__grip solution-selection__row-grip" type="button" :title="t('dragHint')" :aria-label="t('common.reorder')"></button>
                 <input type="text" class="field field--sm field--ghost solution-selection__name"
                        x-field="model.criteria[i].name" data-help-key=""
                        :data-criterion-name="c.id" :title="c.name" :aria-label="t('criterionName')" :placeholder="criterionPlaceholder(i)">

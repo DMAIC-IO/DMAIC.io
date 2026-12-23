@@ -99,10 +99,11 @@ async function mountNext(model, instanceId, over = {}) {
   const container = document.createElement('div');
   document.body.append(container);
   mounted.push(container);
-  await { ...mod }.init(container, context);
+  const inst = { ...mod };
+  await inst.init(container, context);
   await settle();
   const $ = (sel) => container.querySelector(sel);
-  return { container, $, notes, eventBus, vm: () => Alpine.$data($('[x-data]')), text: (sel) => $(sel)?.textContent.trim() };
+  return { inst, container, $, notes, eventBus, vm: () => Alpine.$data($('[x-data]')), text: (sel) => $(sel)?.textContent.trim() };
 }
 
 const cell = (a, c) => `[data-cell="${a}:${c}"]`;
@@ -230,6 +231,54 @@ suite('solution-selection view — weighted sum', () => {
     assertEqual(h.text('[data-sensitivity="effort"] [data-flip="higher"]'), tr('flipText', { weight: 8, leaders: 'Solution A' }));
     h.$('[data-tab="pugh"]').click();
     await until(() => h.$('[data-sensitivity-summary]') === null, 'only for the weighted sum');
+    unmountAll();
+  });
+});
+
+suite('solution-selection view — reordering', () => {
+  const key = async (/** @type {HTMLElement} */ el, /** @type {string} */ k, init = {}) => {
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...init }));
+    await settle();
+  };
+  const ids = (h, attr) => [...h.container.querySelectorAll(`[data-${attr}]`)].map((el) => el.dataset[attr]);
+
+  test('Alt+arrow moves a solution, its ratings go with it, one undo step', async () => {
+    const h = await mount(P);
+    const grip = h.$('th[data-alternative="B"] .solution-selection__col-grip');
+    grip.focus();
+    await key(grip, 'ArrowRight', { altKey: true });
+    await until(() => ids(h, 'alternative').join() === 'A,C,B', 'moved right');
+    assertEqual(h.$(`${cell('B', 'cost')} [data-rating="1"]`).getAttribute('aria-pressed'), 'true');
+    assertEqual(h.text(result('rank', 'B')), '1');
+    assertTrue(h.inst.historyStep('undo'), 'undo');
+    await until(() => ids(h, 'alternative').join() === 'A,B,C', 'back');
+    assertEqual(h.inst.historyCan('undo'), false);
+    unmountAll();
+  });
+
+  test('Alt+arrow moves a criterion; the other axis does nothing', async () => {
+    const h = await mount(P);
+    const grip = h.$('tr[data-criterion="safety"] .solution-selection__row-grip');
+    grip.focus();
+    await key(grip, 'ArrowRight', { altKey: true });
+    assertEqual(ids(h, 'criterion').join(), 'safety,cost,time');
+    await key(grip, 'ArrowDown', { altKey: true });
+    await until(() => ids(h, 'criterion').join() === 'cost,safety,time', 'moved down');
+    unmountAll();
+  });
+
+  test('picked up with Space, Escape restores the order and removes the marker', async () => {
+    const h = await mount(P);
+    const grip = h.$('tr[data-criterion="safety"] .solution-selection__row-grip');
+    grip.focus();
+    await key(grip, ' ');
+    await key(grip, 'ArrowDown');
+    await until(() => h.vm().state.dropPreview?.index === 1, 'preview');
+    assertTrue(h.$('tr[data-criterion="cost"]').classList.contains('solution-selection__row--drop-after'), 'marker at the target');
+    await key(grip, 'Escape');
+    await until(() => h.vm().state.dropPreview === null, 'preview cleared');
+    assertEqual(ids(h, 'criterion').join(), 'safety,cost,time');
+    assertEqual(h.inst.historyCan('undo'), false);
     unmountAll();
   });
 });

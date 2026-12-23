@@ -26,6 +26,7 @@
   "addAlternative": "Add solution",
   "removeCriterion": "Remove criterion",
   "removeAlternative": "Remove solution",
+  "dragHint": "Drag or press Alt+arrow to reorder",
   "maxCriteria": "At most 30 criteria",
   "maxAlternatives": "At most 12 solutions",
   "legendPugh": "Compared with the reference: + better, 0 equal, − worse. A second click clears the rating.",

@@ -10,6 +10,8 @@ import { createModule } from '../../../core/template-module.js';
 import { parseNumber } from '../../../core/number-format.js';
 import { clearRejection, markRejection } from '../../../core/param-input.js';
 import descriptor from '../module.js';
+import { UiState } from './state.js';
+import { criterionReorder, alternativeReorder } from '../interaction/reorder.js';
 import { State, MAX_ALTERNATIVES, MAX_CRITERIA } from '../domain/model.js';
 import { cellKey, pughKey } from '../domain/keys.js';
 import { displayName } from '../domain/names.js';
@@ -50,14 +52,16 @@ const CHECKS = Object.freeze(['met', 'failed']);
 export default createModule({
   descriptor,
   Model: State,
+  State: UiState,
   history: true,
-  /** @type {ThisType<{ model: import('../domain/model.types.js').StateModel, t: import('../io/export.js').Translate }> & Record<string, any>} */
+  gestures: [criterionReorder, alternativeReorder],
+  /** @type {import('./state.types.js').SolutionSelectionExports} */
   exports: {
     fileName: 'solution-selection',
     table() { return toRows(this.model, this.t); },
     tree() { return toTree(this.model); },
   },
-  /** @type {import('../../../core/template-module.js').ViewFn<import('../domain/model.types.js').StateModel, {}>} */
+  /** @type {import('./state.types.js').SolutionSelectionViewFn} */
   view(ctx) {
     return {
       // ─── Method and names ─────────────────────────────────
@@ -112,6 +116,23 @@ export default createModule({
       /** @param {string} alternativeId @returns {string} */
       columnClass(alternativeId) {
         return this.entryOf(alternativeId)?.state === 'excluded' ? 'solution-selection__col--excluded' : '';
+      },
+      /** Class of a solution head: excluded, dragged or marked as target. @param {string} id @param {number} index @returns {string} */
+      headClass(id, index) { return `${this.columnClass(id)} ${this.dropClass('alternatives', 'solution-selection__alternative', id, index)}`; },
+      /** @param {string} id @param {number} index @returns {string} */
+      rowClass(id, index) { return this.dropClass('criteria', 'solution-selection__row', id, index); },
+      /**
+       * Preview of a gesture: the dragged element pale, at the target a mark on
+       * the side where it lands.
+       * @param {'criteria'|'alternatives'} group @param {string} base @param {string} id @param {number} index @returns {string}
+       */
+      dropClass(group, base, id, index) {
+        const p = this.state.dropPreview;
+        if (!p || p.group !== group) return '';
+        if (p.id === id) return `${base}--dragging`;
+        if (p.index !== index) return '';
+        const from = this.model[group].findIndex((/** @type {{ id: string }} */ x) => x.id === p.id);
+        return from < index ? `${base}--drop-after` : `${base}--drop-before`;
       },
       /** @param {string} criterionId @returns {boolean} */
       isMust(criterionId) {

@@ -155,6 +155,29 @@
   color: var(--color-success-text);
 }
 
+/* ── Reordering: the dragged element pale, a mark where it lands ── */
+
+.solution-selection__matrix .solution-selection__alternative--dragging,
+.solution-selection__matrix .solution-selection__row--dragging {
+  opacity: 0.4;
+}
+
+.solution-selection__matrix .solution-selection__alternative--drop-before {
+  box-shadow: inset 4px 0 0 0 var(--color-accent);
+}
+
+.solution-selection__matrix .solution-selection__alternative--drop-after {
+  box-shadow: inset -4px 0 0 0 var(--color-accent);
+}
+
+.solution-selection__matrix .solution-selection__row--drop-before > * {
+  box-shadow: inset 0 4px 0 0 var(--color-accent);
+}
+
+.solution-selection__matrix .solution-selection__row--drop-after > * {
+  box-shadow: inset 0 -4px 0 0 var(--color-accent);
+}
+
 /* Dimmed, but still editable: a must check may be corrected. */
 .solution-selection__matrix .solution-selection__col--excluded {
   opacity: 0.55;

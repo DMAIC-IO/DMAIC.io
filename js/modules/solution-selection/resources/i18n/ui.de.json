@@ -26,6 +26,7 @@
   "addAlternative": "Lösung hinzufügen",
   "removeCriterion": "Kriterium entfernen",
   "removeAlternative": "Lösung entfernen",
+  "dragHint": "Ziehen oder Alt+Pfeil zum Umsortieren",
   "maxCriteria": "Höchstens 30 Kriterien",
   "maxAlternatives": "Höchstens 12 Lösungen",
   "legendPugh": "Im Vergleich zum Bezug: + besser, 0 gleich gut, − schlechter. Ein zweiter Klick löscht die Bewertung.",

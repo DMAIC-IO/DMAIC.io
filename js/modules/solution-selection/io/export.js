@@ -83,11 +83,11 @@ export function matrixTable(m, t) {
 
 /**
  * The matrix as rows with a header for the file export.
- * @param {Model} m @param {Translate} t @returns {Array<Array<string|number|boolean|null>>|null}
+ * @param {Model} m @param {Translate} t @returns {(string|number|null)[][]|null}
  */
 export function toRows(m, t) {
   const table = matrixTable(m, t);
-  return table && [table.columns.map((c) => c.label), ...table.rows];
+  return table && [table.columns.map((c) => c.label), .../** @type {(string|number|null)[][]} */ (table.rows)];
 }
 
 /**
