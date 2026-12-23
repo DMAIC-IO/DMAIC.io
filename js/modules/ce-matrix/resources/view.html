@@ -105,4 +105,38 @@
       <span class="ce-matrix__legend-info" x-text="t('legendInfo')"></span>
     </div>
   </div>
+
+  <!-- Import form: kept hidden here, lent to the dialog service. -->
+  <div hidden>
+    <div class="ce-matrix__import" x-ref="importForm">
+      <p class="ce-matrix__import-hint" x-text="t('importHint')"></p>
+      <div class="ce-matrix__import-options" role="radiogroup" :aria-label="t('importSource')" x-show="hasSourceChoice">
+        <template x-for="s in state.sources" :key="s.instanceId">
+          <label class="field-check" data-help-key="" :data-import-source="s.instanceId">
+            <input type="radio" :name="sourceGroup" :value="s.instanceId" :checked="isSource(s)"
+                   :disabled="isSourceEmpty(s)" @change="showSource(s.instanceId)">
+            <span class="ce-matrix__import-name" x-text="s.label"></span>
+            <span class="ce-matrix__import-mark" x-show="isSourceEmpty(s)" x-text="t('importSourceEmpty')"></span>
+          </label>
+        </template>
+      </div>
+      <div class="ce-matrix__import-groups">
+        <template x-for="axis in importAxes" :key="axis">
+          <fieldset class="ce-matrix__import-group" :data-import-axis="axis">
+            <legend class="ce-matrix__import-legend" x-text="axisLabel(axis)"></legend>
+            <p class="ce-matrix__import-mark" x-show="!optionsOf(axis).length" x-text="t('importNone')"></p>
+            <div class="ce-matrix__import-options">
+              <template x-for="o in optionsOf(axis)" :key="o.key">
+                <label class="field-check" data-help-key="" :data-import-entry="o.name">
+                  <input type="checkbox" :value="o.key" x-model="state.picked" :disabled="isEntryKnown(o)">
+                  <span class="ce-matrix__import-name" x-text="o.name"></span>
+                  <span class="ce-matrix__import-mark" x-show="isEntryKnown(o)" x-text="t('importKnown')"></span>
+                </label>
+              </template>
+            </div>
+          </fieldset>
+        </template>
+      </div>
+    </div>
+  </div>
 </div>

@@ -347,3 +347,47 @@
   margin-left: var(--spacing-md);
   color: var(--color-text-tertiary);
 }
+
+/* Import dialog */
+.ce-matrix__import {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.ce-matrix__import-hint {
+  margin: 0;
+}
+
+.ce-matrix__import-groups {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-md);
+}
+
+.ce-matrix__import-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ce-matrix__import-legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.ce-matrix__import-options {
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
+.ce-matrix__import-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ce-matrix__import-mark {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}

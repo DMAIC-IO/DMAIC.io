@@ -21,6 +21,7 @@ import { uid } from '../../../core/uid.js';
 import paretoChart from '../../../widgets/pareto-chart/schema.js';
 import { from0 } from './migrations.js';
 import { cellKey, allowedScores, rowSum } from './matrix.js';
+import { keptItems, nameKey } from './import.js';
 
 /**
  * True, wenn jede id nicht leer ist, keinen Doppelpunkt enthält und nur
@@ -87,6 +88,21 @@ function requireNotLast(param, id, length, hintKey) {
   }
 }
 
+/**
+ * Lehnt Übernahmen ab, deren Name schon da ist oder doppelt kommt.
+ * @param {string} param @param {ReadonlyArray<{ name: string }>} entries @param {ReadonlyArray<{ name: string }>} kept
+ * @throws {Error} mit `param` und dem Hinweis `entryKnown` für die Oberfläche
+ */
+function requireNewNames(param, entries, kept) {
+  const taken = new Set(kept.map((x) => nameKey(x.name)));
+  const fresh = new Set(entries.map((x) => nameKey(x.name)));
+  try {
+    requireForm(param, entries, fresh.size === entries.length && [...fresh].every((k) => !taken.has(k)), 'names the matrix does not have yet, each once');
+  } catch (err) {
+    throw Object.assign(/** @type {Error} */ (err), { hintKey: 'entryKnown' });
+  }
+}
+
 export const State = defineModel({
   version: '1.0',
   migrations: { '0→1.0': from0 },
@@ -147,6 +163,22 @@ export const State = defineModel({
         const id = uid();
         this.outputs.push({ id, name: `Output ${this.outputs.length + 1}`, weight: 1 });
         return id;
+      },
+    }),
+    importEntries: command({
+      params: {
+        inputs: list(object({ name: text({ trim: true, nonEmpty: true }) })),
+        outputs: list(object({ name: text({ trim: true, nonEmpty: true }) })),
+      },
+      returns: number({ integer: true }),
+      run({ inputs, outputs }) {
+        const rows = inputs.length > 0 ? keptItems(this, 'inputs') : this.inputs;
+        const columns = outputs.length > 0 ? keptItems(this, 'outputs') : this.outputs;
+        requireNewNames('inputs', inputs, rows);
+        requireNewNames('outputs', outputs, columns);
+        this.inputs = [...rows, ...inputs.map(({ name }) => ({ id: uid(), name }))];
+        this.outputs = [...columns, ...outputs.map(({ name }) => ({ id: uid(), name, weight: 1 }))];
+        return inputs.length + outputs.length;
       },
     }),
     removeInput: command({

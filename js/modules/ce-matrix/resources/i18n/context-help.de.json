@@ -51,6 +51,14 @@
         "command": "Ein leeres Objekt; das Kommando nimmt keine Angaben."
       }
     },
+    "importEntries": {
+      "help": "Übernimmt Einträge als neue Zeilen (Inputs) und Spalten (Outputs, Kundenwichtigkeit 1), etwa aus einem SIPOC. Es ist eine Kopie. Platzhalter wie „Input 1“ ohne Bewertung und mit Kundenwichtigkeit 1 werden ersetzt, wenn für ihre Achse Einträge kommen. Liefert die Zahl der übernommenen Einträge.",
+      "params": {
+        "inputs": "Die neuen Eingangsgrößen, je mit name. Ein leerer, doppelter oder schon vorhandener Name ist ein Fehler, Groß- und Kleinschreibung zählt nicht; dann wird nichts übernommen.",
+        "outputs": "Die neuen Ergebnisgrößen, je mit name, nach denselben Regeln.",
+        "command": "Das Kommando als ein Objekt mit inputs und outputs."
+      }
+    },
     "removeInput": {
       "help": "Entfernt eine Eingangsgröße samt ihrer Bewertungen; die übrigen bleiben unverändert. Die letzte verbleibende Eingangsgröße bleibt stehen, der Aufruf wird dann abgelehnt.",
       "params": {

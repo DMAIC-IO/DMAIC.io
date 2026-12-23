@@ -15,6 +15,8 @@ import { tableToSVG } from '../../../core/export-utils.js';
 import { parseNumber } from '../../../core/number-format.js';
 import { markRejection, clearRejection } from '../../../core/param-input.js';
 import descriptor from '../module.js';
+import { UiState } from './state.js';
+import { importView } from './import.js';
 import { State } from '../domain/model.js';
 import {
   SCALE_IDS, WEIGHTS, cellKey, allowedScores, rowSum, colSum, grandTotal, isOnScale, offScaleCount, paretoItems, heat,
@@ -29,22 +31,23 @@ import { toTableDescriptor, HEAT_VARS } from '../io/image.js';
 export default createModule({
   descriptor,
   Model: State,
+  State: UiState,
   history: true,
   config: {
     actions: [
       { icon: 'action.add', title: 'addInput', variant: 'primary', command: 'addInput' },
       { icon: 'action.add', title: 'addOutput', command: 'addOutput' },
+      { icon: 'action.upload', title: 'importFromSipoc', onClick: (/** @type {any} */ d) => d.openImport() },
     ],
   },
-  /** @type {import('../../../core/template-module.js').ExportsDef<import('../domain/model.types.js').StateModel, {}>} */
+  /** @type {import('../../../core/template-module.js').ExportsDef<import('../domain/model.types.js').StateModel, import('./state.types.js').UiState>} */
   exports: {
     fileName: 'ce-matrix',
     table() { return toRows(this.model, this.t); },
     tree() { return toLegacyJSON(this.model); },
     image() { return tableToSVG(toTableDescriptor(this.model, this.t, this.cssVars(HEAT_VARS))); },
   },
-  /** @type {import('../../../core/template-module.js').ViewFn<import('../domain/model.types.js').StateModel, {}>} */
-  view(ctx) {
+  view: [importView, /** @type {import('./state.types.js').CeMatrixViewFn} */ ((ctx) => {
     /**
      * Klasse und Anteil einer Summenzelle im Farbverlauf über alle `values`.
      * @param {number} v @param {number[]} values @returns {{ cls: string, style: string }}
@@ -174,5 +177,5 @@ export default createModule({
         });
       },
     };
-  },
+  })],
 });

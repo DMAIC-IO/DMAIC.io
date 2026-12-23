@@ -23,6 +23,12 @@
  */
 
 /**
+ * @typedef {object} ImportEntriesCommand
+ * @property {{ name: string }[]} inputs
+ * @property {{ name: string }[]} outputs
+ */
+
+/**
  * @typedef {object} RemoveInputCommand
  * @property {string} inputId
  */
@@ -61,13 +67,14 @@
  * @typedef {StateFields & StateView & {
  *   addInput(cmd: AddInputCommand): string,
  *   addOutput(cmd: AddOutputCommand): string,
+ *   importEntries(cmd: ImportEntriesCommand): number,
  *   removeInput(cmd: RemoveInputCommand): void,
  *   removeOutput(cmd: RemoveOutputCommand): void,
  *   setScore(cmd: SetScoreCommand): void,
  *   setWeight(cmd: SetWeightCommand): void,
  *   setInputName(cmd: SetInputNameCommand): void,
  *   setOutputName(cmd: SetOutputNameCommand): void,
- *   execute(cmd: ({ type: 'addInput' } & AddInputCommand) | ({ type: 'addOutput' } & AddOutputCommand) | ({ type: 'removeInput' } & RemoveInputCommand) | ({ type: 'removeOutput' } & RemoveOutputCommand) | ({ type: 'setScore' } & SetScoreCommand) | ({ type: 'setWeight' } & SetWeightCommand) | ({ type: 'setInputName' } & SetInputNameCommand) | ({ type: 'setOutputName' } & SetOutputNameCommand)): unknown,
+ *   execute(cmd: ({ type: 'addInput' } & AddInputCommand) | ({ type: 'addOutput' } & AddOutputCommand) | ({ type: 'importEntries' } & ImportEntriesCommand) | ({ type: 'removeInput' } & RemoveInputCommand) | ({ type: 'removeOutput' } & RemoveOutputCommand) | ({ type: 'setScore' } & SetScoreCommand) | ({ type: 'setWeight' } & SetWeightCommand) | ({ type: 'setInputName' } & SetInputNameCommand) | ({ type: 'setOutputName' } & SetOutputNameCommand)): unknown,
  *   toJSON(): object,
  *   hasContent(): boolean,
  *   readonly context: import('../../../core/model.js').ModelContext,

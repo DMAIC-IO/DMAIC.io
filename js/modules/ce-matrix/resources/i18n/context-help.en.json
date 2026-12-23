@@ -51,6 +51,14 @@
         "command": "An empty object; the command takes no arguments."
       }
     },
+    "importEntries": {
+      "help": "Takes over entries as new rows (inputs) and columns (outputs, customer importance 1), for example from a SIPOC. It is a copy. Placeholders such as “Input 1” without ratings and with customer importance 1 are replaced when entries arrive for their axis. Returns the number of entries taken over.",
+      "params": {
+        "inputs": "The new inputs, each with name. An empty, repeated or already present name is an error, ignoring case; nothing is taken over then.",
+        "outputs": "The new outputs, each with name, by the same rules.",
+        "command": "The command as one object with inputs and outputs."
+      }
+    },
     "removeInput": {
       "help": "Removes an input together with its ratings; the others stay unchanged. The last remaining input stays, the call is then rejected.",
       "params": {

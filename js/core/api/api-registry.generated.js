@@ -8425,6 +8425,31 @@ export const API_REGISTRY = {
         "keysHelp": "actions.addOutput.params",
         "keys": {}
       },
+      "importEntries": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "number",
+        "help": "",
+        "keysOf": "importEntries",
+        "keysHelp": "actions.importEntries.params",
+        "keys": {
+          "inputs": {
+            "type": "{ name: string }[]",
+            "help": ""
+          },
+          "outputs": {
+            "type": "{ name: string }[]",
+            "help": ""
+          }
+        }
+      },
       "removeInput": {
         "target": "model",
         "params": [

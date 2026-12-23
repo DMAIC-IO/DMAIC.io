@@ -69,11 +69,11 @@ function repaired(j) {
 }
 
 suite('ce-matrix Model — Schema und Vorgaben', () => {
-  test('fünf Felder, kein Ansichtsfeld, acht Kommandos, drei Invarianten, zwei Ableitungen', () => {
+  test('fünf Felder, kein Ansichtsfeld, neun Kommandos, drei Invarianten, zwei Ableitungen', () => {
     assertDeepEqual(Object.keys(State.schema.fields), ['inputs', 'outputs', 'scores', 'scale', 'paretoEdits']);
     assertDeepEqual(Object.keys(State.schema.view), []);
     assertDeepEqual(Object.keys(State.schema.commands), [
-      'addInput', 'addOutput', 'removeInput', 'removeOutput', 'setScore', 'setWeight', 'setInputName', 'setOutputName',
+      'addInput', 'addOutput', 'importEntries', 'removeInput', 'removeOutput', 'setScore', 'setWeight', 'setInputName', 'setOutputName',
     ]);
     assertDeepEqual(Object.keys(State.schema.invariants), ['inputIds', 'outputIds', 'knownCells']);
     for (const inv of Object.values(State.schema.invariants)) assertEqual(typeof inv.repair, 'function');
@@ -372,9 +372,9 @@ suite('ce-matrix Model — Lesefläche und API-Katalog', () => {
     assertDeepEqual(out.rowSums, [112, 93, 35]);
     assertEqual(Object.hasOwn(out, 'weights'), false);
   });
-  test('Katalog: read und die acht Kommandos mit Objekt-Argumenten', () => {
+  test('Katalog: read und die neun Kommandos mit Objekt-Argumenten', () => {
     assertDeepEqual(Object.keys(entry.actions), [
-      'read', 'addInput', 'addOutput', 'removeInput', 'removeOutput', 'setScore', 'setWeight', 'setInputName', 'setOutputName',
+      'read', 'addInput', 'addOutput', 'importEntries', 'removeInput', 'removeOutput', 'setScore', 'setWeight', 'setInputName', 'setOutputName',
     ]);
     assertDeepEqual(Object.keys(entry.actions.setScore.keys), ['inputId', 'outputId', 'value']);
     assertDeepEqual(Object.keys(entry.actions.setWeight.keys), ['outputId', 'value']);
