@@ -28,32 +28,42 @@ function openEditor(chart) {
 }
 
 /**
- * Capture what an export serializes and the canvases it creates; stop the
+ * Capture what an export serializes and the canvases it downloads; stop the
  * download click. Call `restore()` in a `finally`.
+ *
+ * Only a canvas whose image reaches a download counts. Counting every canvas
+ * created or read meanwhile would include other charts: a contour chart left
+ * on the page by an earlier test redraws while the PNG export waits for its
+ * image.
  */
 function captureExport() {
   const svgs = [];
   const canvases = [];
+  /** @type {Map<string, HTMLCanvasElement>} data URL → canvas it was read from */
+  const read = new Map();
   const origSer = XMLSerializer.prototype.serializeToString;
   const origClick = HTMLAnchorElement.prototype.click;
-  const origCreate = document.createElement;
+  const origToDataURL = HTMLCanvasElement.prototype.toDataURL;
   XMLSerializer.prototype.serializeToString = function (node) {
     const s = origSer.call(this, node);
     svgs.push(s);
     return s;
   };
-  HTMLAnchorElement.prototype.click = function () {};
-  document.createElement = function (tag, ...rest) {
-    const el = origCreate.call(document, tag, ...rest);
-    if (String(tag).toLowerCase() === 'canvas') canvases.push(el);
-    return el;
+  HTMLAnchorElement.prototype.click = function () {
+    const canvas = read.get(this.href);
+    if (canvas) canvases.push(canvas);
+  };
+  HTMLCanvasElement.prototype.toDataURL = function (...args) {
+    const url = origToDataURL.apply(this, args);
+    read.set(url, this);
+    return url;
   };
   return {
     svgs, canvases,
     restore() {
       XMLSerializer.prototype.serializeToString = origSer;
       HTMLAnchorElement.prototype.click = origClick;
-      document.createElement = origCreate;
+      HTMLCanvasElement.prototype.toDataURL = origToDataURL;
     },
   };
 }
@@ -250,11 +260,8 @@ suite('ChartBase fixed size', () => {
     const m = mount({ series: SERIES, chartWidth: 1000, chartHeight: 500, sizeExportOnly: true });
     const cap = captureExport();
     try { await m.chart.exportPNG(); } finally { cap.restore(); }
-    // Rendering creates text-measuring canvases too; they keep the default
-    // 300×150. The export canvas is the only one that gets a size.
-    const sized = cap.canvases.filter((c) => c.width !== 300 || c.height !== 150);
-    assertEqual(sized.length, 1);
-    const out = sized[0];
+    assertEqual(cap.canvases.length, 1);
+    const [out] = cap.canvases;
     assertEqual(out.width, 2000);
     assertEqual(out.height, 1000);
     assertTrue(cap.svgs[0].includes('viewBox="0 0 1000 500"'), 'fixed viewBox');
