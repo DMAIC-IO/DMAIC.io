@@ -57,6 +57,7 @@
   "openPareto": "Open as Pareto",
   "worksheetCreated": "Worksheet “{name}” created",
   "handoverFailed": "The hand-over failed. Nothing was created.",
+  "handoverNotSaved": "The hand-over was created, but the project could not be saved. Export it so that nothing is lost.",
   "problems": {
     "noCategories": "A hand-over needs at least one category.",
     "noMarks": "A hand-over needs at least one mark.",

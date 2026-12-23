@@ -315,6 +315,17 @@ suite('data-collection-plan view — hand-over', () => {
     assertTrue(!h.notes.some(([, kind]) => kind === 'success'));
   });
 
+  test('created but not saved: the message does not claim that nothing was created', async () => {
+    const h = await mount(sheet(), instancesWith({ ok: false, error: 'flush_failed', results: [] }, []));
+    const warn = console.warn;
+    console.warn = () => {};
+    try {
+      h.$('[data-action="to-worksheet"]').click();
+      await until(() => h.notes.length > 0, 'message');
+    } finally { console.warn = warn; }
+    assertDeepEqual(h.notes, [['Die Übergabe wurde angelegt, aber das Projekt konnte nicht gespeichert werden. Exportieren Sie es, damit nichts verloren geht.', 'error']]);
+  });
+
   test('an unnamed category locks both and the reason stays visible', async () => {
     const h = await mount(sheet({ categories: [S.categories[0], { id: 'cold', name: ' ' }] }));
     assertTrue(h.$('[data-action="to-worksheet"]').disabled && h.$('[data-action="open-pareto"]').disabled);

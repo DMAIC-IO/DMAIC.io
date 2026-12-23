@@ -67,7 +67,7 @@
     </template>
 
     <template x-if="isCheckSheet">
-      <div class="data-collection-plan__panel" data-panel="checksheet">
+      <div class="data-collection-plan__panel data-collection-plan__panel--fill" data-panel="checksheet">
         <div class="data-collection-plan__bar">
           <label class="data-collection-plan__title">
             <span data-help-key="modules.data-collection-plan.fields.sheetTitle.help" x-text="t('sheetTitle')"></span>
@@ -85,7 +85,7 @@
         <p class="data-collection-plan__hint" role="status" data-handover-problem x-show="handoverBlocked" x-text="handoverBlocked"></p>
         <p class="data-collection-plan__hint"><span data-help-key="modules.data-collection-plan.actions.addMark.help" x-text="t('markHint')"></span></p>
 
-        <div class="data-collection-plan__scroll" x-table-export="checkSheetTableExport">
+        <div class="data-collection-plan__scroll data-collection-plan__scroll--both" x-table-export="checkSheetTableExport">
           <table class="dmike-table data-collection-plan__sheet">
             <thead>
               <tr>

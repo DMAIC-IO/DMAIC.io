@@ -57,6 +57,7 @@
   "openPareto": "Als Pareto öffnen",
   "worksheetCreated": "Arbeitsblatt „{name}“ angelegt",
   "handoverFailed": "Die Übergabe ist fehlgeschlagen. Es wurde nichts angelegt.",
+  "handoverNotSaved": "Die Übergabe wurde angelegt, aber das Projekt konnte nicht gespeichert werden. Exportieren Sie es, damit nichts verloren geht.",
   "problems": {
     "noCategories": "Für die Übergabe fehlt noch eine Kategorie.",
     "noMarks": "Für die Übergabe fehlt noch ein Strich.",

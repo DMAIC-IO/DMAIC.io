@@ -69,6 +69,21 @@
   padding-top: var(--spacing-sm);
 }
 
+/* The check sheet scrolls in itself, so that the column names stay in view
+   while counting. On a very low window the body scrolls as well. */
+.data-collection-plan__body > .data-collection-plan__panel--fill {
+  flex: 0 1 auto;
+  min-height: 360px;
+}
+
+.data-collection-plan__scroll--both {
+  min-height: 0;
+  overflow: auto;
+
+  /* Rows would show through above the sticky head. */
+  padding-top: 0;
+}
+
 /* ── Plan ─────────────────────────────────────────────────── */
 
 .data-collection-plan__plan.dmike-table {
@@ -129,6 +144,14 @@
   vertical-align: middle;
 }
 
+/* The names of the columns stay in place while the categories scroll. */
+.data-collection-plan__sheet thead > tr > * {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--color-bg-primary);
+}
+
 /* The category stays in place while the columns scroll. */
 .data-collection-plan__sheet .data-collection-plan__first {
   position: sticky;
@@ -138,6 +161,10 @@
   min-width: 240px;
   background: var(--color-bg-secondary);
   text-align: left;
+}
+
+.data-collection-plan__sheet thead .data-collection-plan__first {
+  z-index: 4;
 }
 
 .data-collection-plan__sheet .data-collection-plan__column {

@@ -34,6 +34,11 @@ async function create(vm, task, pareto) {
   } catch (err) {
     cause = err;
   }
+  // The stack ran, only saving the project failed: nothing is taken back.
+  if (res?.error === 'flush_failed') {
+    console.warn(`[data-collection-plan] ${task}: not saved`, res);
+    throw userError(vm.t('handoverNotSaved'), { cause: res });
+  }
   /** @param {string} id @returns {string|undefined} */
   const added = (id) => res?.results?.find((/** @type {any} */ r) => r.id === id)?.result?.instanceId;
   const worksheetId = added('ws');
