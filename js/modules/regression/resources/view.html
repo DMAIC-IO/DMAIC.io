@@ -270,6 +270,15 @@
               </div>
             </div>
           </template>
+          <template x-if="showResidualType">
+            <div class="reg__residual-type" data-ref="residual-type-field">
+              <label><span data-help-key="modules.regression.fields.residualType.help" x-text="t('residualType')"></span></label>
+              <select class="field" data-ref="residual-type" data-help-key="" x-field="model.residualType">
+                <option value="plain" x-text="t('residualPlain')"></option>
+                <option value="standardized" x-text="t('residualStandardized')"></option>
+              </select>
+            </div>
+          </template>
           <template x-if="isTab('residuals')">
             <div class="dmike-tab-content dmike-tab-content--active" data-tab-content="residuals">
               <div class="reg__chart-wrap" data-ref="chart-residuals"
@@ -410,6 +419,16 @@
             <template x-for="line in centeringNotes" :key="line">
               <p class="reg__notice-line" x-text="line"></p>
             </template>
+          </div>
+
+          <!-- Lower-order terms the model lacks -->
+          <div class="reg__notice" data-ref="hierarchy-notice" x-show="hasHierarchyNotice">
+            <template x-for="line in hierarchyNotes" :key="line">
+              <p class="reg__notice-line" x-text="line"></p>
+            </template>
+            <button type="button" class="btn btn--secondary btn--sm" data-action="complete-terms"
+              data-help-key="modules.regression.actions.includeTerms.help"
+              x-show="canCompleteTerms" @click="completeTerms()" x-text="t('completeTerms')"></button>
           </div>
 
           <!-- Notice of a saturated model -->

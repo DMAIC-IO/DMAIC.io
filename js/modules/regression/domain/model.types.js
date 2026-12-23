@@ -38,6 +38,7 @@
  * @property {boolean} coefSortByP
  * @property {boolean} showCI
  * @property {boolean} showPI
+ * @property {'plain'|'standardized'} residualType
  * @property {string|null} exampleWorksheetId
  */
 
@@ -65,12 +66,18 @@
  */
 
 /**
+ * @typedef {object} IncludeTermsCommand
+ * @property {string[]} terms
+ */
+
+/**
  * @typedef {StateFields & StateView & {
  *   showEffects(cmd: ShowEffectsCommand): void,
  *   importExperiment(cmd: ImportExperimentCommand): void,
  *   releaseImport(cmd: ReleaseImportCommand): void,
  *   setTerm(cmd: SetTermCommand): void,
- *   execute(cmd: ({ type: 'showEffects' } & ShowEffectsCommand) | ({ type: 'importExperiment' } & ImportExperimentCommand) | ({ type: 'releaseImport' } & ReleaseImportCommand) | ({ type: 'setTerm' } & SetTermCommand)): unknown,
+ *   includeTerms(cmd: IncludeTermsCommand): void,
+ *   execute(cmd: ({ type: 'showEffects' } & ShowEffectsCommand) | ({ type: 'importExperiment' } & ImportExperimentCommand) | ({ type: 'releaseImport' } & ReleaseImportCommand) | ({ type: 'setTerm' } & SetTermCommand) | ({ type: 'includeTerms' } & IncludeTermsCommand)): unknown,
  *   toJSON(): object,
  *   hasContent(): boolean,
  *   readonly context: import('../../../core/model.js').ModelContext,

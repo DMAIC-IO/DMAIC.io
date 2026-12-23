@@ -264,6 +264,18 @@ export function centeringLines(r, t) {
   return [t(mean ? 'centeredInfoMean' : 'centeredInfo')];
 }
 
+/**
+ * Lower-order terms a model lacks. Centered and split-plot models name them
+ * in their own notices.
+ * @param {any} r full result @param {T} t
+ * @returns {string[]}
+ */
+export function hierarchyLines(r, t) {
+  const missing = r?.missingLowerTerms ?? [];
+  if (missing.length === 0 || r.centering || r.splitPlot) return [];
+  return [t('hierarchyMissing', { terms: missing.join(', ') })];
+}
+
 /** Reasons of the effects with a text of their own; the others are those of the split-plot analysis. */
 const EFFECTS_REASONS = ['hierarchy'];
 /** Error degrees of freedom up to which the t limit is too high to be of much use. */

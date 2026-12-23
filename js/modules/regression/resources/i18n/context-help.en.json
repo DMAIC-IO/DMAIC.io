@@ -52,6 +52,9 @@
     "coefSortByP": {
       "help": "The coefficient table is sorted by p-value, highest first; otherwise in term order."
     },
+    "residualType": {
+      "help": "Which residuals the tabs Residuals, Order, Q-Q Plot and Histogram show: “plain” (default) the plain e = y − ŷ, “standardized” e / (s·√(1 − h)) with the leverage h of the row, as the standardized residuals in Minitab. Rows far out in the X range pull the model towards themselves and look inconspicuous with plain residuals. Values above 2 or below −2 are unusual. A row with h = 1 has no standardized residual and is missing in the chart. The Q-Q plot divides plain residuals only by their standard deviation. Not for split-plot models, because they have two errors."
+    },
     "showCI": {
       "help": "The confidence band in the regression chart of a model with one numeric X. For exponential and power it is computed on the ln scale and transformed back, so it lies further from the curve above than below."
     },
@@ -146,6 +149,13 @@
         "command": "The command as an empty object; it takes no arguments."
       }
     },
+    "includeTerms": {
+      "help": "Takes several excluded terms back in as one step, for example the missing lower-order terms. The notice of an experiment takeover is dropped. The model is fitted again. The button only appears if the completed model can be fitted.",
+      "params": {
+        "terms": "The term names without level; terms that are not excluded change nothing.",
+        "command": "The command as an object with terms."
+      }
+    },
     "setTerm": {
       "help": "Includes or excludes a term of the polynomial; the notice of an experiment takeover is dropped. The model is fitted again.",
       "params": {
@@ -192,6 +202,7 @@
       "excludedTerms": "The terms left out of the polynomial, by hand or because of aliasing, each as term name without level.",
       "anova": "The analysis of variance of the model with the rows Regression, one per term, Residuals and Total; the same numbers as in the ANOVA table. For exponential, logarithmic and power there is one term row for the slope (b or ln(x)) on the ln scale, as in Minitab.",
       "saturated": "The model is saturated: it has as many coefficients as rows used. Without error degrees of freedom the standard errors, F, p, confidence limits, adjusted and predicted R² and Durbin-Watson are empty. Missing for all other models.",
+      "missingLowerTerms": "Lower-order terms the model lacks for its interactions and powers, such as A with A·B. The other coefficients and p values then depend on the zero point of the predictors. Absent when none are missing.",
       "splitPlot": "State of the split-plot analysis; only with a chosen Whole Plot column.",
       "centering": "Centered units of the coefficients and term tests: continuous factors count from their reference point, the equation stays in original units. For models from the DoE planner and split-plot models with an interaction or a power, otherwise only with the setting “Center Predictors”."
     },

@@ -49,6 +49,18 @@
 
 .reg__notice-line { margin: 0; }
 
+.reg__notice-line + .btn { margin-top: var(--spacing-xs); }
+
+.reg__residual-type {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-sm);
+  font-size: var(--font-size-xs);
+}
+
+.reg__residual-type .field { width: auto; }
+
 .reg__centering {
   margin: 0 0 var(--spacing-xs);
   font-size: var(--font-size-xs);

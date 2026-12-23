@@ -567,6 +567,38 @@ suite('regression: Viewmodel im Browser', () => {
     assertEqual(h.states[INST].polyDegree, 2);
   });
 
+  test('missing lower-order terms: notice with a button that takes them in, one undo step', async () => {
+    const h = await mount({ ...POLY, excludedTerms: ['A'] }, { sheets: { [WS]: sheet() } });
+    const vm = h.vm();
+    await until(() => vm.hasFit);
+    const box = h.q('[data-ref="hierarchy-notice"]');
+    const button = h.q('[data-action="complete-terms"]');
+    assertTrue(box.style.display !== 'none' && button.style.display !== 'none');
+    assertEqual(text(box.querySelector('p')), tr('hierarchyMissing', { terms: 'A' }));
+    button.click();
+    await until(() => vm.model.excludedTerms.length === 0);
+    await settle();
+    assertEqual(box.style.display, 'none');
+    assertTrue(mod.historyStep('undo'));
+    await until(() => vm.model.excludedTerms.length === 1);
+  });
+
+  test('residual type: only in the residual tabs, changes the chart', async () => {
+    const h = await mount({ ...POLY, activeTab: 'residuals' }, { sheets: { [WS]: sheet() } });
+    const vm = h.vm();
+    await until(() => h.q('[data-ref="residual-type"]') !== null);
+    const before = [...vm.residualsChart.series[0].y];
+    const select = h.q('[data-ref="residual-type"]');
+    assertEqual(select.value, 'plain');
+    select.value = 'standardized';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    await until(() => vm.model.residualType === 'standardized');
+    assertEqual(vm.residualsChart.yLabel, tr('standardizedResiduals'));
+    assertTrue(vm.residualsChart.series[0].y.some((v, i) => Math.abs(v - before[i]) > 1e-9));
+    vm.model.activeTab = 'scatter';
+    await until(() => h.q('[data-ref="residual-type"]') === null);
+  });
+
   test('a takeover is shown and released with one click, one undo brings it back', async () => {
     const h = await mount(saved({
       colRefs: [ref('a'), ref('b')], yRef: ref('y'), polyDegree: 2, excludedTerms: ['A²', 'B²'],

@@ -48,6 +48,7 @@ const clampFraction = (v) => Math.min(0.9999, Math.max(0.0001, v));
  * @property {Coefficient[]} coefficients  Koeffiziententabelle
  * @property {string[]} excludedTerms  ausgeschlossene Terme
  * @property {boolean} [saturated]  so viele Koeffizienten wie Zeilen: keine Fehlerschätzung, keine Tests; fehlt sonst
+ * @property {string[]} [missingLowerTerms]  fehlende Terme niedrigerer Ordnung zu Wechselwirkungen und Potenzen des Modells; fehlt, wenn keine fehlen
  * @property {SplitPlotState} [splitPlot]  Split-Plot-Auswertung, nur mit Whole-Plot-Spalte
  * @property {Centering} [centering]  zentrierte Einheiten von Koeffizienten und Termtests; bei Übernahme aus dem Versuchsplaner und Split-Plot mit Wechselwirkung oder Potenz, sonst nur mit `centerPredictors`
  * @property {Anova|null} anova  Varianzanalyse des Modells
@@ -293,6 +294,7 @@ export class State extends defineModel({
     coefSortByP: boolean(),
     showCI: boolean({ default: true }),
     showPI: boolean(),
+    residualType: oneOf(['plain', 'standardized'], { default: 'plain' }),
     exampleWorksheetId: text({ nullable: true }),
   },
   invariants: {
@@ -367,6 +369,20 @@ export class State extends defineModel({
       run({ term, included }) {
         const rest = this.excludedTerms.filter((t) => t !== term);
         this.excludedTerms = included ? rest : [...rest, term];
+        this.designNotice = null;
+        this.pendingDesignTerms = [];
+      },
+    }),
+    includeTerms: command({
+      params: { terms: list(text({ nonEmpty: true })) },
+      /**
+       * Take several excluded terms in as one step, such as the lower-order
+       * terms a model lacks. Notice and pending preset are dropped as with
+       * `setTerm`.
+       * @param {{ terms: string[] }} p
+       */
+      run({ terms }) {
+        this.excludedTerms = this.excludedTerms.filter((t) => !terms.includes(t));
         this.designNotice = null;
         this.pendingDesignTerms = [];
       },

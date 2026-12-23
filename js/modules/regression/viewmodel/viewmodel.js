@@ -23,13 +23,14 @@ import { uid } from '../../../core/uid.js';
 import { linkable } from '../../../core/table-link/linkable.js';
 import descriptor from '../module.js';
 import { State } from '../domain/model.js';
-import { analyze, activeResultOf, activeXOf, degreeAvailability, predictAt, DEGREES, readInputs, canCenter } from '../domain/analyze.js';
+import { analyze, activeResultOf, activeXOf, degreeAvailability, predictAt, DEGREES, readInputs, canCenter, fitsWith } from '../domain/analyze.js';
+import { canStandardize } from '../domain/residuals.js';
 import { refKey } from '../domain/columns.js';
 import { anovaTable, coefficientTable, centeringPoints } from '../domain/tables.js';
 import { plannerExperiments, buildRecord } from '../domain/record.js';
 import { experimentOptions, importArgsOf, pendingPresetFields } from '../domain/design-preset.js';
 import { UiState } from './state.js';
-import { kpisOf, tabsOf, anovaView, coefView, designNoticeLines, splitPlotLines, centeringLines, predictLine, fmt, scaleNoteKey, effectsLines, effectGroupLines,
+import { kpisOf, tabsOf, anovaView, coefView, designNoticeLines, splitPlotLines, centeringLines, hierarchyLines, predictLine, fmt, scaleNoteKey, effectsLines, effectGroupLines,
 } from './present.js';
 import {
   scatterConfig, bandsUnavailable, residualsConfig, orderConfig, qqConfig, histogramConfig,
@@ -373,6 +374,11 @@ export default createModule({
       computed: {
         /** Welche Grade die Daten tragen. */
         degrees() { return degreeAvailability(this.model, ctx.source); },
+        /** The model lacks lower-order terms and can be fitted with them. */
+        canCompleteTerms() {
+          const missing = this.fit?.missingLowerTerms ?? [];
+          return missing.length > 0 && fitsWith(this.model, ctx.source, missing);
+        },
       },
       /**
        * Ein Grad ist gesperrt.
@@ -559,14 +565,16 @@ export default createModule({
       get scatterChart() {
         return this.fit ? scatterConfig(this.fit, { showCI: this.model.showCI, showPI: this.model.showPI, t: this.t, lang: lang() }) : { series: [] };
       },
+      /** Tabs with residuals, where the user can standardize them. */
+      get showResidualType() { return ['residuals', 'order', 'qq', 'histogram'].some((id) => this.isTab(id)) && canStandardize(this.fit); },
       /** Reiter „Residuen“. */
-      get residualsChart() { return this.fit ? residualsConfig(this.fit, this.t) : { series: [] }; },
+      get residualsChart() { return this.fit ? residualsConfig(this.fit, this.t, this.model.residualType) : { series: [] }; },
       /** Reiter „Reihenfolge“. */
-      get orderChart() { return this.fit ? orderConfig(this.fit, this.t) : { series: [] }; },
+      get orderChart() { return this.fit ? orderConfig(this.fit, this.t, this.model.residualType) : { series: [] }; },
       /** Reiter „Q-Q-Plot“. */
-      get qqChart() { return this.fit ? qqConfig(this.fit, this.t) : { series: [] }; },
+      get qqChart() { return this.fit ? qqConfig(this.fit, this.t, this.model.residualType) : { series: [] }; },
       /** Reiter „Histogramm“. */
-      get histogramChart() { return this.fit ? histogramConfig(this.fit, this.t) : { data: [] }; },
+      get histogramChart() { return this.fit ? histogramConfig(this.fit, this.t, this.model.residualType) : { data: [] }; },
       /** Die Einträge des SS-Kreises. */
       get ssEntries() { return this.fit ? ssItemsOf(this.fit, this.t) : []; },
       /** Die Legende des SS-Kreises mit Kästchen. */
@@ -662,6 +670,12 @@ export default createModule({
       get splitPlotNotes() { return splitPlotLines(this.fit, this.t); },
       /** There are notices of a split-plot model. */
       get hasSplitPlotNotes() { return this.splitPlotNotes.length > 0; },
+      /** Lower-order terms the model lacks, where no other notice names them. */
+      get hierarchyNotes() { return hierarchyLines(this.fit, this.t); },
+      /** There is something to say or to do about missing lower-order terms. */
+      get hasHierarchyNotice() { return this.hierarchyNotes.length > 0 || this.canCompleteTerms; },
+      /** Take in the lower-order terms the model lacks. */
+      completeTerms() { this.model.includeTerms({ terms: [...this.fit.missingLowerTerms] }); },
       /** Notice on the units of the tests of a planned design. */
       get centeringNotes() { return centeringLines(this.fit, this.t); },
       /** There is a notice on the units. */

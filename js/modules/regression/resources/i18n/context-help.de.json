@@ -52,6 +52,9 @@
     "coefSortByP": {
       "help": "Die Koeffiziententabelle ist nach p-Wert sortiert, höchster zuerst; sonst in der Reihenfolge der Terme."
     },
+    "residualType": {
+      "help": "Welche Residuen die Reiter Residuen, Reihenfolge, Q-Q-Plot und Histogramm zeigen: „plain“ (Voreinstellung) die einfachen e = y − ŷ, „standardized“ e / (s·√(1 − h)) mit der Hebelwirkung h der Zeile, wie die standardisierten Residuen in Minitab. Zeilen weit außen im X-Bereich ziehen das Modell zu sich und wirken mit einfachen Residuen unauffällig. Werte über 2 oder unter −2 sind ungewöhnlich. Eine Zeile mit h = 1 hat kein standardisiertes Residuum und fehlt im Diagramm. Der Q-Q-Plot teilt einfache Residuen nur durch ihre Standardabweichung. Nicht bei Split-Plot-Modellen, weil sie zwei Fehler haben."
+    },
     "showCI": {
       "help": "Das Konfidenzband im Regressionsdiagramm eines Modells mit einem numerischen X. Bei Exponentiell und Potenz wird es auf der ln-Skala gerechnet und zurücktransformiert, deshalb liegt es oben weiter von der Kurve weg als unten."
     },
@@ -146,6 +149,13 @@
         "command": "Das Kommando als ein leeres Objekt; es nimmt keine Angaben."
       }
     },
+    "includeTerms": {
+      "help": "Nimmt mehrere ausgeschlossene Terme in einem Schritt wieder auf, zum Beispiel die fehlenden Terme niedrigerer Ordnung. Der Hinweis einer Versuchsübernahme entfällt. Danach wird neu gerechnet. Der Knopf erscheint nur, wenn sich das ergänzte Modell rechnen lässt.",
+      "params": {
+        "terms": "Die Termnamen ohne Stufe; Terme, die nicht ausgeschlossen sind, ändern nichts.",
+        "command": "Das Kommando als ein Objekt mit terms."
+      }
+    },
     "setTerm": {
       "help": "Schließt einen Term des Polynoms ein oder aus; der Hinweis einer Versuchsübernahme entfällt. Danach wird neu gerechnet.",
       "params": {
@@ -192,6 +202,7 @@
       "excludedTerms": "Die Terme, die aus dem Polynom herausgenommen sind, von Hand oder wegen Vermengung, jeweils als Termname ohne Stufe.",
       "anova": "Die Varianzanalyse des Modells mit den Zeilen Regression, je Term, Residuen und Gesamt; dieselben Zahlen wie in der ANOVA-Tabelle. Bei Exponentiell, Logarithmisch und Potenz gibt es eine Termzeile für die Steigung (b bzw. ln(x)) auf der ln-Skala, wie in Minitab.",
       "saturated": "Das Modell ist gesättigt: Es hat so viele Koeffizienten wie verwertete Zeilen. Ohne Freiheitsgrad für den Fehler sind Standardfehler, F, p, Konfidenzgrenzen, korrigiertes und vorhergesagtes R² und Durbin-Watson leer. Fehlt bei allen anderen Modellen.",
+      "missingLowerTerms": "Terme niedrigerer Ordnung, die dem Modell zu seinen Wechselwirkungen und Potenzen fehlen, etwa A bei A·B. Die übrigen Koeffizienten und p-Werte hängen dann vom Nullpunkt der Einflussgrößen ab. Fehlt, wenn keine fehlen.",
       "splitPlot": "Stand der Split-Plot-Auswertung; nur mit gewählter Spalte Whole Plot.",
       "centering": "Zentrierte Einheiten der Koeffizienten und Termtests: Stetige Faktoren zählen ab ihrem Bezugspunkt, die Gleichung bleibt in Originaleinheiten. Bei Modellen aus dem Versuchsplaner und Split-Plot-Modellen mit einer Wechselwirkung oder Potenz, sonst nur mit der Einstellung „Einflussgrößen zentrieren“."
     },

@@ -9,6 +9,7 @@
  * Every computed series and line carries a role key (`fit`, `l:zero`, …);
  * a main-effects series is keyed by its factor's column id.
  */
+import { standardizedResiduals } from '../domain/residuals.js';
 import {
   regressionCurvePoints, confidenceBand, predictionBand, normalQuantile, normalOrderStatistics, predictMulti,
 } from '../../../engines/regression-engine.js';
@@ -120,32 +121,53 @@ export function scatterConfig(r, { showCI, showPI, t, lang }) {
  */
 const onScale = (r, t, key) => (r.yScale === 'ln' ? `${t(key)} (ln y)` : t(key));
 
+/** @typedef {'plain'|'standardized'} ResidualType */
+
+/**
+ * The residuals a chart shows, with their row numbers and axis label. Rows
+ * without a standardized residual are left out; where standardizing does not
+ * apply, the plain residuals are shown.
+ * @param {any} r @param {T} t @param {ResidualType} type
+ * @returns {{ standardized: boolean, rows: number[], values: number[], label: string }}
+ */
+function shownResiduals(r, t, type) {
+  const own = type === 'standardized' ? standardizedResiduals(r) : null;
+  const values = own ?? r.residuals;
+  const rows = values.map((/** @type {any} */ _, /** @type {number} */ i) => i).filter((/** @type {number} */ i) => values[i] !== null);
+  return {
+    standardized: own !== null, rows, values: rows.map((/** @type {number} */ i) => values[i]),
+    label: own ? t('standardizedResiduals') : onScale(r, t, 'residuals'),
+  };
+}
+
 /** Nulllinie der Residuendiagramme. */
 const ZERO_LINE = Object.freeze([{ key: 'l:zero', dir: 'h', value: 0, dash: 'dash', width: 1, color: 'var(--color-error)', label: '0' }]);
 
 /**
  * Reiter „Residuen“: Residuen gegen angepasste Werte.
- * @param {any} r @param {T} t @returns {object}
+ * @param {any} r @param {T} t @param {ResidualType} [type] @returns {object}
  */
-export function residualsConfig(r, t) {
+export function residualsConfig(r, t, type = 'plain') {
+  const shown = shownResiduals(r, t, type);
   return {
-    title: t('residualsVsFitted'), xLabel: onScale(r, t, 'fittedValues'), yLabel: onScale(r, t, 'residuals'), showLegend: false,
+    title: t('residualsVsFitted'), xLabel: onScale(r, t, 'fittedValues'), yLabel: shown.label, showLegend: false,
     moduleRefLines: ZERO_LINE.map((l) => ({ ...l })),
-    series: [{ key: 'residuals', name: t('residuals'), color: 'var(--color-chart-3)', markerSize: 4, strokeWidth: 0.75, x: [...r.yHat], y: [...r.residuals], symbol: 'circle' }],
+    series: [{ key: 'residuals', name: t('residuals'), color: 'var(--color-chart-3)', markerSize: 4, strokeWidth: 0.75, x: shown.rows.map((i) => r.yHat[i]), y: shown.values, symbol: 'circle' }],
   };
 }
 
 /**
  * Reiter „Reihenfolge“: Residuen in Beobachtungsfolge.
- * @param {any} r @param {T} t @returns {object}
+ * @param {any} r @param {T} t @param {ResidualType} [type] @returns {object}
  */
-export function orderConfig(r, t) {
+export function orderConfig(r, t, type = 'plain') {
+  const shown = shownResiduals(r, t, type);
   return {
-    title: t('residualsVsOrder'), xLabel: t('observationNr'), yLabel: onScale(r, t, 'residuals'), showLegend: false,
+    title: t('residualsVsOrder'), xLabel: t('observationNr'), yLabel: shown.label, showLegend: false,
     moduleRefLines: ZERO_LINE.map((l) => ({ ...l })),
     series: [{
       key: 'residuals', name: t('residuals'), color: 'var(--color-chart-4)', markerSize: 4, strokeWidth: 0.75,
-      x: r.residuals.map((/** @type {number} */ _, /** @type {number} */ i) => i + 1), y: [...r.residuals], symbol: 'circle',
+      x: shown.rows.map((i) => i + 1), y: shown.values, symbol: 'circle',
       connectLine: { show: true, dash: 'solid', width: 1, color: 'var(--color-chart-4)' },
     }],
   };
@@ -153,15 +175,17 @@ export function orderConfig(r, t) {
 
 /**
  * Reiter „Q-Q-Plot“: standardisierte Residuen gegen Normalquantile.
- * @param {any} r @param {T} t @returns {object}
+ * @param {any} r @param {T} t @param {ResidualType} [type] @returns {object}
  */
-export function qqConfig(r, t) {
-  const sorted = [...r.residuals].sort((a, b) => a - b);
+export function qqConfig(r, t, type = 'plain') {
+  const shown = shownResiduals(r, t, type);
+  const sorted = [...shown.values].sort((a, b) => a - b);
   const n = sorted.length;
   const mean = sorted.reduce((s, v) => s + v, 0) / n;
   const sd = Math.sqrt(sorted.reduce((s, v) => s + (v - mean) ** 2, 0) / (n - 1));
   const theoretical = sorted.map((_, i) => normalQuantile((i + 0.5) / n));
-  const standardized = sorted.map((v) => (sd > 0 ? (v - mean) / sd : 0));
+  // Plain residuals are scaled by their own standard deviation only.
+  const standardized = shown.standardized ? sorted : sorted.map((v) => (sd > 0 ? (v - mean) / sd : 0));
   const lo = Math.min(Math.min(...theoretical), Math.min(...standardized));
   const hi = Math.max(Math.max(...theoretical), Math.max(...standardized));
   return {
@@ -176,12 +200,13 @@ export function qqConfig(r, t) {
 
 /**
  * Reiter „Histogramm“ der Residuen mit Normalkurve.
- * @param {any} r @param {T} t @returns {object}
+ * @param {any} r @param {T} t @param {ResidualType} [type] @returns {object}
  */
-export function histogramConfig(r, t) {
+export function histogramConfig(r, t, type = 'plain') {
+  const shown = shownResiduals(r, t, type);
   return {
-    title: t('histTitle'), xLabel: onScale(r, t, 'residuals'), yLabel: t('frequency'), showLegend: false,
-    showNormalCurve: true, data: [...r.residuals],
+    title: t('histTitle'), xLabel: shown.label, yLabel: t('frequency'), showLegend: false,
+    showNormalCurve: true, data: shown.values,
   };
 }
 

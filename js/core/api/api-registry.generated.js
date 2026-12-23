@@ -26273,6 +26273,27 @@ export const API_REGISTRY = {
           }
         }
       },
+      "includeTerms": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "includeTerms",
+        "keysHelp": "actions.includeTerms.params",
+        "keys": {
+          "terms": {
+            "type": "string[]",
+            "help": ""
+          }
+        }
+      },
       "predict": {
         "target": "viewmodel",
         "params": [
@@ -26635,6 +26656,11 @@ export const API_REGISTRY = {
           "saturated": {
             "type": "boolean",
             "help": "so viele Koeffizienten wie Zeilen: keine Fehlerschätzung, keine Tests; fehlt sonst",
+            "optional": true
+          },
+          "missingLowerTerms": {
+            "type": "string[]",
+            "help": "fehlende Terme niedrigerer Ordnung zu Wechselwirkungen und Potenzen des Modells; fehlt, wenn keine fehlen",
             "optional": true
           },
           "splitPlot": {
@@ -27270,6 +27296,7 @@ export const API_REGISTRY = {
       "coefSortByP",
       "showCI",
       "showPI",
+      "residualType",
       "exampleWorksheetId"
     ],
     "settable": [

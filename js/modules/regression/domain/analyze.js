@@ -16,7 +16,7 @@ import {
 import { tInv } from '../../../engines/math-utils.js';
 import { parseDecimalInput } from '../../../core/parse-decimal.js';
 import { splitPlotOf, withSplitPlot } from './split-plot.js';
-import { centeredColumns, centeringOf } from './centering.js';
+import { centeredColumns, centeringOf, missingLowerTerms } from './centering.js';
 import { readCol, descriptorOf, numericOf, pairedOf, refKey, isCategoricalColumn } from './columns.js';
 
 /** @typedef {import('../../../core/source-reader.js').Source} Source */
@@ -300,6 +300,7 @@ function polynomial(m, xCols, yCol, wpCol) {
   const saturated = yFiltered.length === columnCount;
   const fitted = {
     saturated, data, generatedTerms: allTerms, spec, blockMap: fit.blockMap, blocks: tested.blocks, fit, hasCategorical, centering,
+    missingLowerTerms: missingLowerTerms(activeTerms, allTerms, predictors),
     type: 'polynomial', degree: m.polyDegree, multiX: true,
     xCount: predictors.length, xNames, _xNames: [...xNames], _xIds: m.colRefs.map((ref) => ref.columnId), _nameY: yName,
     _termNames: ['Intercept', ...spec.terms.map((/** @type {any} */ t) => t.id)],
@@ -389,6 +390,17 @@ export function analyze(m, src) {
   const value = m.regType === 'polynomial' ? polynomial(m, cols.xs, cols.y, wpCol) : singleX(m, cols.xs, cols.y);
   memos.set(m, { key, value });
   return value;
+}
+
+/**
+ * Whether the polynomial can still be fitted with more of its terms.
+ * @param {Inputs} m @param {Source} src @param {readonly string[]} terms excluded terms to take in
+ * @returns {boolean}
+ */
+export function fitsWith(m, src, terms) {
+  const { colRefs, yRef, wholePlotRef, activeImportSource, centerPredictors, regType, polyDegree, confLevel } = m;
+  const excludedTerms = m.excludedTerms.filter((term) => !terms.includes(term));
+  return analyze({ colRefs, yRef, wholePlotRef, activeImportSource, centerPredictors, regType, polyDegree, confLevel, excludedTerms }, src).kind === 'poly';
 }
 
 /**
@@ -502,6 +514,7 @@ export function apiResult(r, regType) {
     }),
     excludedTerms: [...(r.excludeTerms ?? [])],
     ...(r.saturated ? { saturated: true } : {}),
+    ...(r.missingLowerTerms?.length > 0 ? { missingLowerTerms: [...r.missingLowerTerms] } : {}),
     ...(r.centering ? { centering: { reference: r.centering.reference, points: r.centering.points.map((/** @type {any} */ p) => ({ ...p })), missing: [...r.centering.missing] } } : {}),
     ...(r.splitPlot ? { splitPlot: { reason: r.splitPlot.reason, missing: [...r.splitPlot.missing] } } : {}),
     anova: a ? /** @type {any} */ ({ regression: finRow(a.regression), terms: a.terms.map(finRow), ...(a.wholePlotError ? { wholePlotError: finRow(a.wholePlotError) } : {}), error: finRow(a.error), total: finRow(a.total) }) : null,
