@@ -42,7 +42,7 @@ const FIELDS = {
   'process-capability': { histogramChart: null },
   'random-generator': { histogramEdits: null, paretoEdits: null },
   'rare-event-chart': { chart: null },
-  'regression': { scatterEdits: null, residualsEdits: null, orderEdits: null, qqEdits: null, histogramEdits: null, pieEdits: null, barEdits: null, mainEffectsEdits: '0', interactionEdits: '0' },
+  'regression': { scatterEdits: null, residualsEdits: null, orderEdits: null, qqEdits: null, histogramEdits: null, pieEdits: null, barEdits: null, effectsParetoEdits: '0', effectsNormalEdits: '0', mainEffectsEdits: '0', interactionEdits: '0' },
   'resampling': { bootChartEdits: null, permChartEdits: null },
   'response-optimization': { contourEdits: null },
   'run-chart': { chart: null },
