@@ -121,41 +121,85 @@ export function fractionalFactorial(k, p) {
 // ─── Plackett-Burman ───────────────────────────────────────────────
 
 /**
- * Get the first row (seed) for a PB design of size n.
- * @param {number} n - Number of runs (must be multiple of 4)
- * @returns {number[]} Seed row of length n-1
+ * Rows of the cyclic construction: n-1 shifts of the seed, then the all-low run.
+ * @param {number[]} seed - First row, length n-1
+ * @returns {number[][]} n rows with n-1 orthogonal columns
  */
-function pbFirstRow(n) {
-  if (PB_SEEDS[n]) return PB_SEEDS[n];
-  // Fallback: alternating pattern
-  const row = [];
-  for (let i = 0; i < n - 1; i++) {
-    row.push(i % 2 === 0 ? 1 : -1);
-  }
-  return row;
+function cyclicRuns(seed) {
+  const m = seed.length;
+  const runs = Array.from({ length: m }, (_, i) => seed.map((_v, j) => seed[(i + j) % m]));
+  runs.push(Array(m).fill(-1));
+  return runs;
 }
 
 /**
- * Generate a Plackett-Burman design.
- * @param {number} k - Number of factors
- * @returns {number[][]} Array of run rows (coded -1/+1)
+ * Turn a Hadamard matrix into a two-level design: signs are flipped so that
+ * the first column is constant (and dropped) and the last run is all low.
+ * @param {number[][]} h - Hadamard matrix of order n
+ * @returns {number[][]} n rows with n-1 orthogonal columns
+ */
+function hadamardToRuns(h) {
+  const rows = h.map((r) => r.slice(1).map((v) => v * r[0]));
+  const last = rows[rows.length - 1];
+  return rows.map((r) => r.map((v, j) => (v === last[j] ? -1 : 1)));
+}
+
+/**
+ * Hadamard matrix of order 2(q+1) by Paley's second construction.
+ * @param {number} q - Prime with q % 4 === 1
+ * @returns {number[][]}
+ */
+function paleyTwo(q) {
+  const squares = new Set(Array.from({ length: q - 1 }, (_, i) => ((i + 1) ** 2) % q));
+  const chi = (/** @type {number} */ x) => (x === 0 ? 0 : squares.has(x) ? 1 : -1);
+  // Symmetric conference matrix of order q+1: zero diagonal, orthogonal rows
+  const conf = (/** @type {number} */ i, /** @type {number} */ j) => {
+    if (i === 0 || j === 0) return i === j ? 0 : 1;
+    return chi((i - j + q) % q);
+  };
+  const m = q + 1;
+  return Array.from({ length: 2 * m }, (_, r) => Array.from({ length: 2 * m }, (_c, c) => {
+    const i = r % m;
+    const j = c % m;
+    const diag = i === j ? 1 : 0;
+    if (r < m) return c < m ? conf(i, j) + diag : conf(i, j) - diag;
+    return c < m ? conf(i, j) - diag : -conf(i, j) - diag;
+  }));
+}
+
+/**
+ * Hadamard matrix of order 2n from a design with n runs (Sylvester doubling).
+ * @param {number[][]} runs - n rows with n-1 orthogonal, balanced columns
+ * @returns {number[][]}
+ */
+function doubled(runs) {
+  const h = runs.map((r) => [1, ...r]);
+  return [...h.map((r) => [...r, ...r]), ...h.map((r) => [...r, ...r.map((v) => -v)])];
+}
+
+/**
+ * The saturated Plackett-Burman design with n runs and n-1 factors.
+ * No cyclic seed is used for 28 and 40 runs; they come from other Hadamard
+ * constructions.
+ * @param {number} n - Number of runs
+ * @returns {number[][]}
+ */
+function pbRuns(n) {
+  if (PB_SEEDS[n]) return cyclicRuns(PB_SEEDS[n]);
+  if (n === 28) return hadamardToRuns(paleyTwo(13));
+  if (n === 40) return hadamardToRuns(doubled(cyclicRuns(PB_SEEDS[20])));
+  throw new RangeError(`No Plackett-Burman design with ${n} runs`);
+}
+
+/**
+ * Generate a Plackett-Burman design with the smallest multiple of 4 above k as
+ * run count. Every column is balanced and every pair of columns orthogonal.
+ * @param {number} k - Number of factors (2–47)
+ * @returns {number[][]} Array of run rows (coded -1/+1), the last one all low
  */
 export function plackettBurman(k) {
-  let n = Math.ceil((k + 1) / 4) * 4;
-  if (n <= k) n += 4;
-  const first = pbFirstRow(n);
-  const runs = [];
-
-  for (let i = 0; i < n - 1; i++) {
-    const row = [];
-    for (let j = 0; j < k; j++) {
-      row.push(first[(i + j) % (n - 1)]);
-    }
-    runs.push(row);
-  }
-  // Add the all-low row
-  runs.push(Array(k).fill(-1));
-  return runs;
+  const n = 4 * (Math.floor(k / 4) + 1);
+  return pbRuns(n).map((row) => row.slice(0, k));
 }
 
 // ─── Central Composite Design (CCD) ───────────────────────────────

@@ -31,34 +31,41 @@ export const FRAC = /** @type {Array<[number, number, number, string]>} */ ([
 // ─── Plackett-Burman ───────────────────────────────────────────────
 
 /**
- * PB design overview for the selection UI.
+ * PB design overview for the selection UI. Projects store the row index, so
+ * order and number of the rows stay.
  * @type {{ label: string, fMin: number, fMax: number, runs: string }[]}
  */
 export const PB_DESIGNS = [
-  { label: '2–7',   fMin: 2,  fMax: 7,  runs: '12, 20, 24, 28, …48' },
-  { label: '8–11',  fMin: 8,  fMax: 11, runs: '12, 20, 24, 28, …48' },
-  { label: '12–15', fMin: 12, fMax: 15, runs: '20, 24, 28, 36, …48' },
-  { label: '16–19', fMin: 16, fMax: 19, runs: '20, 24, 28, 32, …48' },
-  { label: '20–23', fMin: 20, fMax: 23, runs: '24, 28, 32, 36, …48' },
-  { label: '24–27', fMin: 24, fMax: 27, runs: '28, 32, 36, 40, 44, 48' },
-  { label: '28–31', fMin: 28, fMax: 31, runs: '32, 36, 40, 44, 48' },
-  { label: '32–35', fMin: 32, fMax: 35, runs: '36, 40, 44, 48' },
-  { label: '36–39', fMin: 36, fMax: 39, runs: '40, 44, 48' },
-  { label: '40–43', fMin: 40, fMax: 43, runs: '44, 48' },
+  { label: '2–7',   fMin: 2,  fMax: 7,  runs: '4, 8' },
+  { label: '8–11',  fMin: 8,  fMax: 11, runs: '12' },
+  { label: '12–15', fMin: 12, fMax: 15, runs: '16' },
+  { label: '16–19', fMin: 16, fMax: 19, runs: '20' },
+  { label: '20–23', fMin: 20, fMax: 23, runs: '24' },
+  { label: '24–27', fMin: 24, fMax: 27, runs: '28' },
+  { label: '28–31', fMin: 28, fMax: 31, runs: '32' },
+  { label: '32–35', fMin: 32, fMax: 35, runs: '36' },
+  { label: '36–39', fMin: 36, fMax: 39, runs: '40' },
+  { label: '40–43', fMin: 40, fMax: 43, runs: '44' },
   { label: '44–47', fMin: 44, fMax: 47, runs: '48' },
 ];
 
 /**
  * Plackett-Burman seed rows (first row of the cyclic construction).
- * Keys are run counts (must be multiples of 4).
+ * Keys are run counts (must be multiples of 4). 28 and 40 runs are built
+ * without a seed, see `plackettBurman`.
  * @type {Record<number, number[]>}
  */
 export const PB_SEEDS = {
+  4: [1,-1,1],
+  8: [1,1,1,-1,1,-1,-1],
   12: [1,1,-1,1,1,1,-1,-1,-1,1,-1],
+  16: [1,1,1,1,-1,1,-1,1,1,-1,-1,1,-1,-1,-1],
   20: [1,1,-1,-1,1,1,1,1,-1,1,-1,1,-1,-1,-1,-1,1,1,-1],
   24: [1,1,1,1,1,-1,1,-1,1,1,-1,-1,1,1,-1,-1,1,-1,1,-1,-1,-1,-1],
-  36: [1,-1,1,1,1,1,1,1,-1,1,-1,1,-1,-1,1,-1,-1,1,1,-1,-1,1,1,1,-1,-1,-1,1,-1,-1,-1,-1,1,1,-1],
-  48: [1,1,-1,1,-1,1,1,1,1,-1,-1,1,1,-1,-1,-1,-1,1,-1,1,-1,-1,-1,1,1,1,1,-1,1,-1,-1,1,-1,-1,1,1,-1,-1,1,1,1,-1,1,1,-1,1,-1],
+  32: [1,1,1,-1,1,1,-1,1,1,1,1,-1,-1,-1,1,-1,1,-1,1,1,1,-1,-1,-1,-1,1,-1,-1,1,-1,-1],
+  36: [-1,1,-1,1,1,1,-1,-1,-1,1,1,1,1,1,-1,1,1,1,-1,-1,1,-1,-1,-1,-1,1,-1,1,-1,1,1,-1,-1,1,-1],
+  44: [1,1,-1,-1,1,-1,1,-1,-1,1,1,1,-1,1,1,1,1,1,-1,-1,-1,1,-1,1,1,1,-1,-1,-1,-1,-1,1,-1,-1,-1,1,1,-1,1,-1,1,1,-1],
+  48: [1,1,1,1,1,-1,1,1,1,1,-1,-1,1,-1,1,-1,1,1,1,-1,-1,1,-1,-1,1,1,-1,1,1,-1,-1,-1,1,-1,1,-1,1,1,-1,-1,-1,-1,1,-1,-1,-1,-1],
 };
 
 // ─── Generator Columns for Fractional Factorials ───────────────────

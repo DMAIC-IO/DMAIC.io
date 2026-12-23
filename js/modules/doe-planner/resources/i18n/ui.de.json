@@ -17,6 +17,7 @@
   "missing_noDesignType": "Wähle einen Design-Typ.",
   "missing_noResolution": "Wähle in der Auflösungstabelle einen Plan.",
   "missing_noPBDesign": "Wähle einen Plackett-Burman-Plan.",
+  "missing_pbUnavailable": "Plackett-Burman-Pläne gibt es nur bis 47 Faktoren. Wähle einen anderen Design-Typ oder ändere die Zahl der Faktoren.",
   "missing_bbUnavailable": "Box-Behnken gibt es nur für 3 bis 7 Faktoren. Wähle einen anderen Design-Typ oder ändere die Zahl der Faktoren.",
   "missing_noTaguchiArray": "Für diese Faktoren und Stufen gibt es kein passendes Taguchi-Array. Wähle einen anderen Design-Typ.",
   "missing_tooFewOptimalRuns": "Zu wenige Versuche für das gewählte Modell. Erhöhe die Anzahl der Versuche oder wähle weniger Modellterme.",

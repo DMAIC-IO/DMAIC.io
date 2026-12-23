@@ -17,6 +17,7 @@
   "missing_noDesignType": "Choose a design type.",
   "missing_noResolution": "Choose a design in the resolution table.",
   "missing_noPBDesign": "Choose a Plackett-Burman design.",
+  "missing_pbUnavailable": "Plackett-Burman designs are only available for up to 47 factors. Choose another design type or change the number of factors.",
   "missing_bbUnavailable": "Box-Behnken is only available for 3 to 7 factors. Choose another design type or change the number of factors.",
   "missing_noTaguchiArray": "There is no suitable Taguchi array for these factors and levels. Choose another design type.",
   "missing_tooFewOptimalRuns": "Too few runs for the selected model. Increase the number of runs or choose fewer model terms.",

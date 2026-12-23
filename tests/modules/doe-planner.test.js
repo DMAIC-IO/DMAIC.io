@@ -173,6 +173,33 @@ suite('DoE Engine: Plackett-Burman', () => {
   });
 });
 
+suite('DoE Engine: Plackett-Burman balance and orthogonality', () => {
+  for (let k = 2; k <= 47; k++) {
+    test(`k=${k}: smallest run count, balanced columns, orthogonal pairs`, () => {
+      const runs = plackettBurman(k);
+      const n = runs.length;
+      assertEqual(n, 4 * (Math.floor(k / 4) + 1), 'run count');
+      assertEqual(runs.every((r) => r.length === k && r.every((v) => v === 1 || v === -1)), true, 'coded -1/+1');
+      const unbalanced = [];
+      const correlated = [];
+      for (let i = 0; i < k; i++) {
+        if (runs.reduce((sum, r) => sum + r[i], 0) !== 0) unbalanced.push(i);
+        for (let j = i + 1; j < k; j++) {
+          if (runs.reduce((sum, r) => sum + r[i] * r[j], 0) !== 0) correlated.push([i, j]);
+        }
+      }
+      assertEqual(unbalanced.length, 0, 'unbalanced columns');
+      assertEqual(correlated.length, 0, 'correlated factor pairs');
+    });
+  }
+
+  test('the last run sets every factor low', () => {
+    for (let k = 2; k <= 47; k++) {
+      assertEqual(plackettBurman(k).at(-1).every((v) => v === -1), true, `k=${k}`);
+    }
+  });
+});
+
 suite('DoE Engine: Central Composite Design', () => {
   test('CCD for k=2 rotatable: 4 factorial + 4 star + 3 center = 11 runs', () => {
     const runs = centralComposite(2, { alphaType: 'rotatable', centerPoints: 3 });

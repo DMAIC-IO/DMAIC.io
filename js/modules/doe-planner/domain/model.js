@@ -891,7 +891,7 @@ export class State extends defineModel({
     /**
      * Why the configuration yields no design: 'tooFewFactors', 'duplicateFactorNames', 'incompleteFactor',
      * 'noResponse', 'unnamedResponse', 'noDesignType', 'twoLevelOnly', 'noResolution', 'noPBDesign',
-     * 'bbUnavailable', 'noTaguchiArray', 'tooFewOptimalRuns' or 'source-not-found'; for a split-plot design
+     * 'pbUnavailable', 'bbUnavailable', 'noTaguchiArray', 'tooFewOptimalRuns' or 'source-not-found'; for a split-plot design
      * 'allFactorsHard', 'splitPlotDesignType', 'splitPlotCenterPoints' or 'splitPlotSmallPlots'; null while valid.
      * @param {import('../../../core/source-reader.js').Source} src reader of the worksheets
      * @this {import('./model.types.js').StateModel}
