@@ -18,7 +18,8 @@ const DEAD_UI = ['addFirstStep', 'insertBefore', 'reset', 'resetConfirm', 'reset
 const BASE = '../../../js/modules/process-map/resources/';
 const FIELDS = ['steps', 'steps.title', 'steps.description', 'steps.valueType', 'steps.valueType.va',
   'steps.valueType.bnva', 'steps.valueType.nva', 'steps.inputs', 'steps.inputs.name', 'steps.inputs.inputType',
-  'steps.inputs.inputType.param', 'steps.inputs.inputType.noise', 'steps.outputs', 'steps.outputs.name',
+  'steps.inputs.inputType.param', 'steps.inputs.inputType.noise',
+  'steps.inputs.inputType.material', 'steps.inputs.inputType.sop', 'steps.outputs', 'steps.outputs.name',
   'steps.substeps', 'steps.substeps.title', 'steps.loop', 'steps.loop.targetStepId', 'steps.loop.condition',
   'steps.loop.steps', 'steps.loop.steps.title', 'expanded'];
 /** Strukturjargon, den verankerte Hilfesätze nicht nennen. */

@@ -329,9 +329,17 @@ suite('process-map: Viewmodel im Browser', () => {
     await h.click(typeBtn());
     await until(() => typeBtn().textContent === 'n');
     assertTrue(typeBtn().classList.contains('pmap__input-type--noise'), typeBtn().className);
+    await h.click(typeBtn());
+    await until(() => typeBtn().textContent === 'M');
+    assertEqual(typeBtn().getAttribute('title'), tr('inputTypeMaterialLong'));
+    assertTrue(typeBtn().classList.contains('pmap__input-type--material'), typeBtn().className);
+    await h.click(typeBtn());
+    await until(() => typeBtn().textContent === 'i');
+    assertEqual(typeBtn().getAttribute('title'), tr('inputTypeSopLong'));
+    assertTrue(typeBtn().classList.contains('pmap__input-type--sop'), typeBtn().className);
     assertValid(h.saved());
     assertTrue(h.inst.historyStep('undo'), 'Rückgängig ohne Wirkung');
-    await until(() => typeBtn().textContent === 'x');
+    await until(() => typeBtn().textContent === 'M');
     unmountAll();
   });
 

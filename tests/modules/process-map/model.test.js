@@ -139,14 +139,14 @@ suite('Process Map Model — Inputs und Outputs', () => {
     assertDeepEqual(s.steps[0].inputs.map((x) => x.id), ['i1', 'i2']);
   });
 
-  test('cycleInputType: null → param → noise → null; ein Output wird abgelehnt', () => {
+  test('cycleInputType: null → param → noise → material → sop → null; ein Output wird abgelehnt', () => {
     const s = three();
     const seen = [];
-    for (let k = 0; k < 3; k++) {
+    for (let k = 0; k < 5; k++) {
       s.cycleInputType({ stepId: 'a', ioId: 'i1' });
       seen.push(s.steps[0].inputs[0].inputType);
     }
-    assertDeepEqual(seen, ['param', 'noise', null]);
+    assertDeepEqual(seen, ['param', 'noise', 'material', 'sop', null]);
     assertEqual(s.steps[0].inputs[1].inputType, 'param');
     assertEqual(errorOf(() => s.cycleInputType({ stepId: 'a', ioId: 'o1' })).param, 'ioId');
   });

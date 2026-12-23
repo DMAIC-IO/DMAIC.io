@@ -24703,7 +24703,7 @@ export const API_REGISTRY = {
     },
     "fields": {
       "steps": {
-        "type": "Array<{ id: string, title: string, description: string, valueType: 'va'|'bnva'|'nva'|null, inputs: Array<{ id: string, name: string, inputType: 'param'|'noise'|null }>, outputs: { id: string, name: string }[], substeps: { id: string, title: string }[], loop: { targetStepId: string|null, condition: string, steps: { id: string, title: string }[] }|null }>",
+        "type": "Array<{ id: string, title: string, description: string, valueType: 'va'|'bnva'|'nva'|null, inputs: Array<{ id: string, name: string, inputType: 'param'|'noise'|'material'|'sop'|null }>, outputs: { id: string, name: string }[], substeps: { id: string, title: string }[], loop: { targetStepId: string|null, condition: string, steps: { id: string, title: string }[] }|null }>",
         "help": "",
         "bulk": false
       }

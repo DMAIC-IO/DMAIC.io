@@ -101,6 +101,17 @@ suite('Process Map Bildexport — Szene', () => {
     assert(textOf(s, 'inputs »') && textOf(s, '» outputs') && textOf(s, 'substepsLabel (1)'), 'Beschriftungen');
   });
 
+  test('jeder Input-Typ trägt sein Abzeichen in seiner Farbe, ohne Typ keines', () => {
+    const inputs = ['param', 'noise', 'material', 'sop', null].map((inputType, i) => ({ id: `i${i}`, name: `N${i}`, inputType }));
+    const s = scene([step('a', 'A', { inputs })]);
+    for (const [label, color] of [['inputTypeParam', 'param'], ['inputTypeNoise', 'noise'],
+      ['inputTypeMaterial', 'material'], ['inputTypeSop', 'sop']]) {
+      assertEqual(textOf(s, label)?.fill, `c-${color}`);
+      assert(s.items.some((it) => it.kind === 'rect' && it.fill === `c-${color}Bg`), `Grund ${color}`);
+    }
+    assertEqual(s.items.filter((it) => /^inputType/.test(it.text ?? '')).length, 4);
+  });
+
   test('ohne Farbe gilt die Rückfallfarbe', () => {
     const s = buildPmapScene([step('a', 'A')], { ...opts, colors: {} });
     assertEqual(s.items[0].fill, '#ffffff');

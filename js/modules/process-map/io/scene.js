@@ -55,6 +55,10 @@ export const SCENE_VARS = Object.freeze({
   paramBg: '--pmap-param-bg',
   noise: '--pmap-noise',
   noiseBg: '--pmap-noise-bg',
+  material: '--pmap-material',
+  materialBg: '--pmap-material-bg',
+  sop: '--pmap-sop',
+  sopBg: '--pmap-sop-bg',
   loop: '--pmap-loop',
   loopBg: '--pmap-loop-bg',
   loopBorder: '--pmap-loop-border',
@@ -86,9 +90,18 @@ const FALLBACK = Object.freeze({
   paramBg: 'rgba(0,122,255,0.12)',
   noise: '#af52de',
   noiseBg: 'rgba(175,82,222,0.12)',
+  material: '#00897b',
+  materialBg: 'rgba(0,137,123,0.12)',
+  sop: '#c2185b',
+  sopBg: 'rgba(194,24,91,0.12)',
   loop: '#e67e22',
   loopBg: 'rgba(230,126,34,0.08)',
   loopBorder: 'rgba(230,126,34,0.30)',
+});
+
+/** Schlüssel des Kürzels je Input-Typ; die Farben heißen wie der Typ. */
+const INPUT_LABEL = Object.freeze({
+  param: 'inputTypeParam', noise: 'inputTypeNoise', material: 'inputTypeMaterial', sop: 'inputTypeSop',
 });
 
 /**
@@ -166,9 +179,8 @@ export function buildPmapScene(steps, { t, colors, measure }) {
       add('rect', { x: x + 6, y: iy + IO_H / 2 - 3.5, w: 7, h: 7, r: 3.5, fill: c.inputColor });
       let nameX = x + 20;
       if (io.inputType) {
-        const param = io.inputType === 'param';
-        nameX += badge(nameX, iy + 4, IO_H - 8, t(param ? 'inputTypeParam' : 'inputTypeNoise'), 10,
-          param ? c.param : c.noise, param ? c.paramBg : c.noiseBg) + 4;
+        const type = io.inputType;
+        nameX += badge(nameX, iy + 4, IO_H - 8, t(INPUT_LABEL[type]), 10, c[type], c[`${type}Bg`]) + 4;
       }
       text(nameX, iy + IO_H / 2, fit(io.name, 11, x + COL_W - 6 - nameX), 11, c.textPrimary);
     });

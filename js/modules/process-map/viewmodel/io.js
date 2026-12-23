@@ -14,6 +14,8 @@
 const INPUT_TYPE = Object.freeze({
   param: { label: 'inputTypeParam', title: 'inputTypeParamLong' },
   noise: { label: 'inputTypeNoise', title: 'inputTypeNoiseLong' },
+  material: { label: 'inputTypeMaterial', title: 'inputTypeMaterialLong' },
+  sop: { label: 'inputTypeSop', title: 'inputTypeSopLong' },
 });
 
 /** @type {import('./state.types.js').ProcessMapViewFn} */

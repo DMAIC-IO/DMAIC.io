@@ -17,7 +17,7 @@ import {
   insertStep, removeStep, moveStep, addSubstep, removeSubstep, moveSubstep,
 } from '../../../core/flowchart/chain.js';
 import { isTargetBefore } from './loops.js';
-import { from0 } from './migrations.js';
+import { from0, from1_0 } from './migrations.js';
 
 /** @typedef {import('./model.types.js').StateFields['steps']} Steps */
 /** @typedef {Steps[number]} Step */
@@ -25,7 +25,7 @@ import { from0 } from './migrations.js';
 /** Reihenfolge der Wertarten beim Weiterschalten. */
 const VALUE_CYCLE = [null, 'va', 'bnva', 'nva'];
 /** Reihenfolge der Input-Typen beim Weiterschalten. */
-const INPUT_TYPE_CYCLE = [null, 'param', 'noise'];
+const INPUT_TYPE_CYCLE = [null, 'param', 'noise', 'material', 'sop'];
 
 /** Tiefe Kopie der Schrittliste, mit ihrem Typ. @param {Steps} steps @returns {Steps} */
 const copySteps = (steps) => cloneJSON(steps);
@@ -100,15 +100,15 @@ function clearForwardTargets(steps) {
 
 /** Persisted state of the process map: the chain of steps with inputs, outputs, value type, sub-steps and at most one loop each. */
 export class State extends defineModel({
-  version: '1.0',
-  migrations: { '0→1.0': from0 },
+  version: '1.1',
+  migrations: { '0→1.0': from0, '1.0→1.1': from1_0 },
   fields: {
     steps: list(object({
       id: text(),
       title: text(),
       description: text(),
       valueType: oneOf(['va', 'bnva', 'nva'], { nullable: true }),
-      inputs: list(object({ id: text(), name: text(), inputType: oneOf(['param', 'noise'], { nullable: true }) })),
+      inputs: list(object({ id: text(), name: text(), inputType: oneOf(['param', 'noise', 'material', 'sop'], { nullable: true }) })),
       outputs: list(object({ id: text(), name: text() })),
       substeps: list(object({ id: text(), title: text() })),
       loop: object({

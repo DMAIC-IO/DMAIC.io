@@ -5,7 +5,7 @@
  */
 import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
 import { State } from '../../../js/modules/process-map/domain/model.js';
-import { from0 } from '../../../js/modules/process-map/domain/migrations.js';
+import { from0, from1_0 } from '../../../js/modules/process-map/domain/migrations.js';
 
 const LEGACY_ID = '5c2e9a71-4b3d-4f80-9e16-7a0d3c8b2f41';
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -115,10 +115,32 @@ suite('Process Map Migration 0→1.0', () => {
     }
   });
 
-  test('fromJSON hebt den Altstand: _schema 1.0, keine Schlüssel außerhalb des Schemas', () => {
+  test('fromJSON hebt den Altstand: _schema 1.1, keine Schlüssel außerhalb des Schemas', () => {
     const json = /** @type {any} */ (State.fromJSON({ steps: [{ id: 'a', expanded: true, legacyNote: 'x' }] })).toJSON();
-    assertEqual(json._schema.version, '1.0');
+    assertEqual(json._schema.version, '1.1');
     assertDeepEqual(Object.keys(json.steps[0]), ['id', 'title', 'description', 'valueType', 'inputs', 'outputs', 'substeps', 'loop']);
     assertDeepEqual(json.expanded, ['a']);
+  });
+});
+
+suite('Process Map Migration 1.0→1.1', () => {
+  test('ein Stand 1.0 bleibt unverändert und lädt ohne Reparatur', () => {
+    const old = { steps: [{
+      id: 'a', title: 'A', description: '', valueType: 'va',
+      inputs: [{ id: 'i', name: 'n', inputType: 'param' }, { id: 'j', name: 'm', inputType: 'noise' }, { id: 'k', name: 'o', inputType: null }],
+      outputs: [], substeps: [], loop: null,
+    }], expanded: ['a'] };
+    assertDeepEqual(from1_0(plain(old)), old);
+    const reports = [];
+    const json = /** @type {any} */ (State.fromJSON({ _schema: { name: 'process-map', version: '1.0' }, ...plain(old) },
+      { repair: true, onRepair: (f) => reports.push(f) })).toJSON();
+    assertDeepEqual(reports, []);
+    assertEqual(json._schema.version, '1.1');
+    assertDeepEqual(plain(json.steps), old.steps);
+  });
+
+  test('from0 kennt weiter nur die Input-Typen des Formatstands 1.0', () => {
+    const out = from0({ steps: [{ id: 'a', inputs: [{ id: 'i', name: 'n', inputType: 'material' }] }] });
+    assertEqual(out.steps[0].inputs[0].inputType, null);
   });
 });

@@ -61,6 +61,15 @@ suite('Process Map Export — Tabelle (CSV/XLSX)', () => {
     assertEqual(rows[4][6], 'Teig gerissen → Schritt 01 [Neu kneten, Ruhen lassen]');
   });
 
+  test('Inputs tragen das Kürzel ihres Typs, auch Material (M) und Arbeitsanweisung (i)', async () => {
+    const t = await translator();
+    const inputs = [['A', 'param'], ['B', 'noise'], ['C', 'material'], ['D', 'sop'], ['E', null]]
+      .map(([name, inputType], i) => ({ id: `i${i}`, name, inputType }));
+    const steps = /** @type {any} */ ([{ id: 's', title: 'S', description: '', valueType: null, inputs, outputs: [], substeps: [], loop: null }]);
+    assertEqual(toRows(steps, t)[1][4], 'A (x), B (n), C (M), D (i), E');
+    assertDeepEqual(/** @type {any} */ (toExportJSON(steps, 'T')).steps[0].inputs.map((x) => x.type), ['param', 'noise', 'material', 'sop', undefined]);
+  });
+
   test('ohne Schritte nur der Kopf', async () => {
     const t = await translator();
     assertEqual(toRows([], t).length, 1);
