@@ -12,7 +12,6 @@
  */
 import { createModule } from '../../../core/template-module.js';
 import { tableToSVG } from '../../../core/export-utils.js';
-import { parseNumber } from '../../../core/number-format.js';
 import { markRejection, clearRejection } from '../../../core/param-input.js';
 import descriptor from '../module.js';
 import { UiState } from './state.js';
@@ -97,11 +96,13 @@ export default createModule({
         const inputId = el.dataset.inputId ?? '';
         const outputId = el.dataset.outputId ?? '';
         const raw = el.value.trim();
-        const value = raw === '' ? null : parseNumber(raw);
+        // Digits only: "1," read as 1 would redraw the field without the comma,
+        // and the next key would turn "1,0" into 10.
+        const value = raw === '' ? null : Number(raw);
         const allowed = allowedScores(this.model.scale);
         const stored = this.model.scores[cellKey(inputId, outputId)] ?? null;
         typing ??= { before: stored, written: stored, refused: false };
-        typing.refused = (value === null && raw !== '') || (value !== null && !allowed.includes(value));
+        typing.refused = value !== null && (!/^\d+$/.test(raw) || !allowed.includes(value));
         if (typing.refused) {
           const text = this.t('scoreRejected', { value: raw, allowed: allowed.join(', ') });
           markRejection(el, text);

@@ -373,6 +373,35 @@ suite('ce-matrix: Viewmodel im Browser', () => {
     unmountAll();
   });
 
+  test('a decimal typed key by key is refused at every step and never becomes another whole number', async () => {
+    const h = await mount('ce-1', null);
+    await h.type(h.score('i1', 'o1'), '5');
+    const redrawn = () => new Promise((resolve) => { requestAnimationFrame(() => setTimeout(resolve)); });
+    for (const bad of ['1,', '1.', '1,0', '1.0', '0,5', '1e1']) {
+      const el = h.score('i1', 'o1');
+      el.focus();
+      el.value = '';
+      for (const key of bad) {
+        el.value += key;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        await redrawn();
+      }
+      assertEqual(el.value, bad, 'the field keeps what was typed');
+      assertEqual(el.getAttribute('aria-invalid'), 'true', bad);
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+      el.blur();
+      await redrawn();
+      assertEqual(h.vm().model.scores['i1:o1'], 5, bad);
+      await until(() => h.score('i1', 'o1').value === '5');
+      assertEqual(h.score('i1', 'o1').value, '5', bad);
+    }
+    // No key of "+1" was a score, so nothing is redrawn: the refused text stays marked.
+    await h.type(h.score('i1', 'o1'), '+1');
+    assertEqual(h.vm().model.scores['i1:o1'], 5);
+    assertEqual(h.score('i1', 'o1').getAttribute('aria-invalid'), 'true');
+    unmountAll();
+  });
+
   test('Abgelehnte Zelle: nach gültiger Eingabe in einer anderen Zelle wieder der gespeicherte Wert, Markierung aufgehoben', async () => {
     const h = await mount('ce-1', null);
     await h.type(h.score('i1', 'o1'), '7');
