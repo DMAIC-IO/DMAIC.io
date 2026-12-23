@@ -384,6 +384,7 @@
 
 .ce-matrix__import-legend {
   padding: 0;
+  margin-bottom: var(--spacing-xs);
   font-weight: 600;
 }
 
@@ -393,8 +394,7 @@
 }
 
 .ce-matrix__import-name {
-  min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .ce-matrix__import-mark {

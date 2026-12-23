@@ -121,7 +121,7 @@
   <div hidden>
     <div class="ce-matrix__import" x-ref="importForm">
       <p class="ce-matrix__import-hint" x-text="t('importHint')"></p>
-      <div class="ce-matrix__import-options" role="radiogroup" :aria-label="t('importSource')" x-show="hasSourceChoice">
+      <div class="field-checks ce-matrix__import-options" role="radiogroup" :aria-label="t('importSource')" x-show="hasSourceChoice">
         <template x-for="s in state.sources" :key="s.instanceId">
           <label class="field-check" data-help-key="" :data-import-source="s.instanceId">
             <input type="radio" :name="sourceGroup" :value="s.instanceId" :checked="isSource(s)"
@@ -136,7 +136,7 @@
           <fieldset class="ce-matrix__import-group" :data-import-axis="axis">
             <legend class="ce-matrix__import-legend" x-text="axisLabel(axis)"></legend>
             <p class="ce-matrix__import-mark" x-show="!optionsOf(axis).length" x-text="t('importNone')"></p>
-            <div class="ce-matrix__import-options">
+            <div class="field-checks ce-matrix__import-options">
               <template x-for="o in optionsOf(axis)" :key="o.key">
                 <label class="field-check" data-help-key="" :data-import-entry="o.name">
                   <input type="checkbox" :value="o.key" x-model="state.picked" :disabled="isEntryKnown(o)">
