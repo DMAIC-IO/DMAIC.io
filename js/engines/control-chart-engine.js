@@ -441,6 +441,49 @@ export function computeXbarS(values, n, baselineEnd, stages, excludedIndices) {
   };
 }
 
+// ── Given parameters ──
+
+/**
+ * Replace the estimated process mean and/or σ of a computed chart by known
+ * values ("standard given"). With stages only the last one changes: it is the
+ * running process, earlier stages keep their estimates. A given mean alone
+ * shifts the limits of the first subchart; a given σ sets their width and all
+ * limits of the dispersion subchart, with the tabled constants.
+ * @param {string} chartTypeId — 'i-mr' | 'xbar-r' | 'xbar-s'
+ * @param {ComputeResult} raw — result of the compute function; not changed
+ * @param {number} n — subgroup size
+ * @param {{ mean: number|null, sigma: number|null }} given — σ of the individual values
+ * @returns {ComputeResult}
+ */
+export function applyGiven(chartTypeId, raw, n, { mean, sigma }) {
+  if (mean === null && sigma === null) return raw;
+  const type = getChartType(chartTypeId);
+  const [first, second] = type.subcharts.map((s) => s.id);
+  const start = raw.segments?.at(-1)?.start ?? 0;
+  const lastOf = (v) => (Array.isArray(v) ? v[v.length - 1] : v);
+  const put = (sc, limits) => {
+    const out = { ...sc };
+    for (const [key, x] of Object.entries(limits)) {
+      out[key] = Array.isArray(sc[key]) ? sc[key].map((old, i) => (i >= start ? x : old)) : x;
+    }
+    return out;
+  };
+  const p = raw.subcharts[first];
+  const cl = mean ?? lastOf(p.cl);
+  const sigmaPoint = sigma === null ? lastOf(p.sigma) : sigma / Math.sqrt(type.maxSubgroupSize === 1 ? 1 : n);
+  const width = sigma === null ? lastOf(p.ucl) - lastOf(p.cl) : 3 * sigmaPoint;
+  const subcharts = { ...raw.subcharts, [first]: put(p, { cl, ucl: cl + width, lcl: cl - width, sigma: sigmaPoint }) };
+  if (sigma !== null) {
+    const size = type.maxSubgroupSize === 1 ? 2 : n; // a moving range spans two values
+    const K = SPC_CONSTANTS;
+    const [center, upper, lower] = second === 's' ? [K.c4, K.B4, K.B3] : [K.d2, K.D4, K.D3];
+    const mid = center[size] * sigma;
+    const ucl = upper[size] * mid;
+    subcharts[second] = put(raw.subcharts[second], { cl: mid, ucl, lcl: lower[size] * mid, sigma: (ucl - mid) / 3 });
+  }
+  return { ...raw, subcharts };
+}
+
 // ── Nelson Rules Engine ──
 
 /**

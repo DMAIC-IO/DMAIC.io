@@ -54,6 +54,11 @@ export function inputView(ctx) {
       if (!fl || this.frozenInUse) return '';
       return this.t('phase2_inactive', { type: this.t(`tile.typeLabel_${fl.chartTypeId}`), n: fl.subgroupSize });
     },
+    /** Note that frozen limits win over the historical values; empty otherwise. */
+    get historicalInactive() {
+      const set = this.model.historicalMean !== null || this.model.historicalSigma !== null;
+      return set && this.frozenInUse ? this.t('historicalInactive') : '';
+    },
     /** Text und Klasse des Phase-II-Knopfs. */
     get phase2Button() {
       if (!this.model.frozenLimits) return { text: this.t('phase2_freeze'), cls: 'btn--primary' };

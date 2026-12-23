@@ -303,7 +303,7 @@
  */
 
 /**
- * @typedef {{ op: 'instance.set', id?: string, module: 'control-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/control-chart/domain/model.types.js').StateFields, 'chartTypeId'|'subgroupSize'|'columnRef'|'baselineCount'|'stagesText'|'usl'|'lsl'|'enabledRules'|'charts'>>> }} ModuleSet_controlChart
+ * @typedef {{ op: 'instance.set', id?: string, module: 'control-chart', instance: InstanceRef, values: OrRef<Partial<Pick<import('../../modules/control-chart/domain/model.types.js').StateFields, 'chartTypeId'|'subgroupSize'|'columnRef'|'baselineCount'|'stagesText'|'historicalMean'|'historicalSigma'|'usl'|'lsl'|'enabledRules'|'charts'>>> }} ModuleSet_controlChart
  */
 
 /**

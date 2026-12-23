@@ -241,6 +241,11 @@
           "content": "“Freeze limits” stores the current limits of both subcharts. Subsequent data points are checked against these fixed limits without UCL and LCL changing. “Thaw” returns to the live recompute mode. The limits belong to the column they were computed from: selecting a different column discards them. They also only apply with the chart type and subgroup size they were frozen with, and without stages. Otherwise the chart computes live, the badge reads “Phase I (live)”, and the limits stay stored until the settings match again or you discard them."
         },
         {
+          "type": "definition",
+          "term": "Historical values",
+          "content": "Enter known values for the mean μ and the standard deviation σ, e.g. from an earlier study, under “Historical values” (“Parameters” in Minitab). Each value replaces only its own estimate, the other one still comes from the data. σ is the spread of the individual values. Limits of the first subchart: μ ± 3σ/√n; center line of the second: d₂ · σ or c₄ · σ. With stages the values apply to the last one only. Frozen limits take precedence."
+        },
+        {
           "type": "paragraph",
           "content": "Phase II is only available without stages: multi-stage charts already have per-stage limits; an additional freeze would be double bookkeeping."
         }

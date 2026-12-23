@@ -24,7 +24,7 @@ import controlChart from '../../../widgets/control-chart/schema.js';
 import { inputsOf, analyze, resultOf, pointsOf, allViolations, pointCount } from './analyze.js';
 import { annotationsOf, withAnnotation, storedAnnotationsOf, storedKeyAt, isPositionKey, rowOfPoint } from './annotations.js';
 import { mergeAnnotation, signalLogOf, requireRowKey } from '../../../core/point-annotations.js';
-import { from0, from10, from11, from12, from13 } from './migrations.js';
+import { from0, from10, from11, from12, from13, from14 } from './migrations.js';
 
 /** @typedef {import('./analyze.js').Result} Result */
 
@@ -79,14 +79,16 @@ function rowKeyOf(m, index, row, src) {
 const analysisOf = (m, src) => analyze(inputsOf(m, sourceColumns(src)));
 
 export const State = defineModel({
-  version: '1.4',
-  migrations: { '0→1.0': from0, '1.0→1.1': from10, '1.1→1.2': from11, '1.2→1.3': from12, '1.3→1.4': from13 },
+  version: '1.5',
+  migrations: { '0→1.0': from0, '1.0→1.1': from10, '1.1→1.2': from11, '1.2→1.3': from12, '1.3→1.4': from13, '1.4→1.5': from14 },
   fields: {
     chartTypeId: oneOf(['i-mr', 'xbar-r', 'xbar-s']),
     subgroupSize: number({ integer: true, min: 1, max: 25, default: 1 }),
     columnRef: columnRef({ types: ['numeric'], minCount: 2, nullable: true }),
     baselineCount: number({ integer: true, min: 1, nullable: true }),
     stagesText: text(),
+    historicalMean: number({ nullable: true }),
+    historicalSigma: number({ exclusiveMin: 0, nullable: true }),
     usl: number({ nullable: true }),
     lsl: number({ nullable: true }),
     enabledRules: list(oneOf([1, 2, 3, 4, 5, 6, 7, 8]), { unique: true, sorted: true, default: [1] }),
@@ -193,7 +195,7 @@ export const State = defineModel({
      */
     activeParams() {
       const xbar = this.chartTypeId !== 'i-mr';
-      return ['chartTypeId', ...(xbar ? ['subgroupSize'] : []), 'baselineCount', 'stagesText', 'usl', 'lsl', 'enabledRules'];
+      return ['chartTypeId', ...(xbar ? ['subgroupSize'] : []), 'baselineCount', 'stagesText', 'historicalMean', 'historicalSigma', 'usl', 'lsl', 'enabledRules'];
     },
   },
   derivedBulk: ['points'],

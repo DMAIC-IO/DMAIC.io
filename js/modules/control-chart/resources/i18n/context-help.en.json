@@ -11,10 +11,16 @@
       "help": "The column with the measured values in time order, labelled Measurement Column. Only numbers are used; empty cells and text, including text such as “2,5”, are skipped. The analysis needs at least 2 numbers; an X̄ chart needs at least one full subgroup, otherwise it reports “Computation failed.”. Empty while none is chosen; without a column or with a deleted column the output stays empty. Choosing a different column in the interface discards frozen limits. A change of the column or its values recomputes."
     },
     "baselineCount": {
-      "help": "Baseline count (Phase I): how many individual values from the start of the series the center line and limits are computed from, a whole number of at least 1; empty means all values. The rules then check all points. For X̄ charts it is rounded up to whole subgroups. If the number exceeds the number of values, all values count (for X̄ charts all full subgroups). Excluded points within it do not enter the limits; the baseline does not get longer because of them. When frozen limits apply, the value takes effect only after thawing. With stages it is not used; each stage then computes from all of its values."
+      "help": "Baseline count (Phase I): how many individual values from the start of the series the center line and limits are computed from, a whole number of at least 1; empty means all values. The rules then check all points. For X̄ charts it is rounded up to whole subgroups. If the number exceeds the number of values, all values count (for X̄ charts all full subgroups). Excluded points within it do not enter the limits; the baseline does not get longer because of them. When frozen limits apply, the value takes effect only after thawing. With stages it is not used; each stage then computes from all of its values. When both the historical mean and the historical σ are set, it has no effect."
     },
     "stagesText": {
       "help": "Stage boundaries: the number of the last individual value of each stage, separated by comma, semicolon or space, e.g. 12, 25. Only whole numbers greater than 0 and less than the number of values count; if none is left, the chart computes without stages. Each stage gets its own center line and limits and is judged by them; the KPIs and capability describe the last stage. If a boundary falls inside a subgroup, that subgroup is counted in the earlier stage and a hint appears. Empty means a single baseline. With stages neither exclusions nor frozen limits take effect, and no limits can be frozen for Phase II."
+    },
+    "historicalMean": {
+      "help": "The historical process mean μ, a number. The center line of the first subchart is then this value instead of the mean of the data; new data do not move it. Empty means: from the data. With stages it applies to the last stage only. Frozen limits take precedence. The value also stays when the column changes."
+    },
+    "historicalSigma": {
+      "help": "The historical standard deviation σ of the individual values, a number greater than 0, for X̄ charts too not that of the means. The limits of the first subchart are then center line ± 3 · σ/√n (I-MR: ± 3 · σ); the second subchart computes center line and limits from the same σ. Empty means: from the data. With stages it applies to the last stage only. Frozen limits take precedence. The value also stays when the column changes."
     },
     "usl": {
       "help": "USL: upper specification limit of the individual values, empty for none; a number with a decimal point. It is shown as a line on the first subchart and enters Cp, Cpu and Cpk. It comes from the customer or the drawing, not from the data, and is not a control limit."
@@ -62,7 +68,7 @@
       "help": "The column fields currently in effect: always just the measurement column columnRef."
     },
     "activeParams": {
-      "help": "The settings that apply to the current chart type: chartTypeId, baselineCount, stagesText, usl, lsl and enabledRules, plus subgroupSize only for X̄-R and X̄-S."
+      "help": "The settings that apply to the current chart type: chartTypeId, baselineCount, stagesText, historicalMean, historicalSigma, usl, lsl and enabledRules, plus subgroupSize only for X̄-R and X̄-S."
     }
   },
   "actions": {
@@ -139,8 +145,10 @@
       "baselineEnd": "How many individual values, not subgroups, the baseline covers: the baseline count, at most all values (for X̄ charts the values of all full subgroups); all values when it is empty or stages apply.",
       "stages": "The stage boundaries used, as numbers of the last individual value of each stage, ascending and without duplicates; boundaries outside the series are dropped. Empty without stages.",
       "frozen": "True when frozen Phase II limits apply: chart type, subgroup size and column must match the time of freezing, and no stages may be set. The points are then judged against these limits instead of recomputed ones. The Phase II badge shows the same.",
+      "meanFixed": "True when the historical mean applies (with stages: in the last one); false with frozen limits.",
+      "sigmaFixed": "True when the historical σ applies (with stages: in the last one); false with frozen limits.",
       "subcharts": "The limits per subchart of the chart type: i and mr for I-MR, xbar and r for X̄-R, xbar and s for X̄-S. With stages they hold the limits of the last stage, i.e. the process as it runs now.",
-      "capability": "Process capability against USL and LSL, computed from the center line CL and σ̂ of the first subchart, converted to individual values for X̄ charts; with stages from the last stage, with frozen limits from the frozen values. Empty when no specification limit is set or σ̂ = 0. Which figures exist depends on which limits are set.",
+      "capability": "Process capability against USL and LSL, computed from the center line CL and σ̂ of the first subchart, converted to individual values for X̄ charts; with stages from the last stage, with frozen limits from the frozen values. Empty when no specification limit is set or σ̂ = 0. Which figures exist depends on which limits are set. Historical values for μ and σ take the place of CL and σ̂.",
       "violations": "The rule violations of both subcharts under the checked Nelson Rules, once per point, rule and subchart, sorted by point. On the second subchart (MR, R or S chart) only rules 1 to 4 apply.",
       "signals": "The points with at least one rule violation on either subchart, each only once, counted from 0 over the plotted points (subgroups for X̄ charts). The violations tile counts these points, its sub-line gives the number of points. The dashboard tile shows the same number and names the points of the second subchart separately, because its chart only shows the first."
     },

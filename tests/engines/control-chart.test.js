@@ -11,6 +11,7 @@ import {
   evaluateNelsonRules,
   computeCapability,
   capabilitySigma,
+  applyGiven,
   secondaryChartRules,
   SECONDARY_CHART_RULES,
 } from '../../js/engines/control-chart-engine.js';
@@ -368,5 +369,34 @@ suite('Control Charts — staged X̄-R / X̄-S segments', () => {
 
   test('single-stage results carry no segments', () => {
     assertEqual(computeIMR(v).segments, undefined);
+  });
+});
+
+// Reference: sigma of the individual values 2, mean 10; limits by hand from the
+// tabled constants (d2, c4, D4, B4) and 3·sigma/√n.
+suite('Control chart — given mean and sigma (standard given)', () => {
+  const values = [9, 11, 10, 12, 8, 11, 9, 10, 10, 13];
+  const near = (sc, exp) => { for (const [k, v] of Object.entries(exp)) assertAlmostEqual(sc[k], v, 1e-9, k); };
+
+  test('I-MR', () => {
+    const { i, mr } = applyGiven('i-mr', computeIMR(values, 1), 1, { mean: 10, sigma: 2 }).subcharts;
+    near(i, { cl: 10, ucl: 16, lcl: 4, sigma: 2 });
+    near(mr, { cl: 2.256, ucl: 7.370352, lcl: 0 });
+  });
+
+  test('X̄-R and X̄-S, n = 5', () => {
+    const r = applyGiven('xbar-r', computeXbarR(values, 5), 5, { mean: 10, sigma: 2 }).subcharts;
+    near(r.xbar, { cl: 10, ucl: 12.683281572999748, lcl: 7.316718427000252, sigma: 0.8944271909999159 });
+    near(r.r, { cl: 4.652, ucl: 9.834328, lcl: 0 });
+    const s = applyGiven('xbar-s', computeXbarS(values, 5), 5, { mean: 10, sigma: 2 }).subcharts;
+    near(s.s, { cl: 1.88, ucl: 3.92732, lcl: 0 });
+  });
+
+  test('mean alone shifts the limits, the dispersion chart stays', () => {
+    const live = computeXbarR(values, 5);
+    const g = applyGiven('xbar-r', live, 5, { mean: 0, sigma: null });
+    assertAlmostEqual(g.subcharts.xbar.ucl, live.subcharts.xbar.ucl - live.subcharts.xbar.cl, 1e-12);
+    assertDeepEqual(g.subcharts.r, live.subcharts.r);
+    assertDeepEqual(applyGiven('xbar-r', live, 5, { mean: null, sigma: null }), live);
   });
 });

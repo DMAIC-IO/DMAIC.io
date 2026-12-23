@@ -11,10 +11,16 @@
       "help": "Die Spalte mit den Messwerten in zeitlicher Reihenfolge, Beschriftung Messwerte-Spalte. Verwertet werden nur Zahlen; leere Zellen und Text, auch Text wie „2,5“, werden übersprungen. Gerechnet wird ab 2 Zahlen; eine X̄-Karte braucht mindestens eine volle Untergruppe, sonst meldet sie „Berechnung fehlgeschlagen.“. Leer, solange keine gewählt ist; ohne Spalte oder bei einer gelöschten Spalte bleibt die Ausgabe leer. Wählt man in der Oberfläche eine andere Spalte, werden eingefrorene Grenzen verworfen. Eine Änderung der Spalte oder ihrer Werte rechnet neu."
     },
     "baselineCount": {
-      "help": "Baseline-Anzahl (Phase I): aus wie vielen Einzelwerten vom Anfang der Reihe Mittellinie und Grenzen gerechnet werden, eine ganze Zahl ab 1; leer heißt alle Werte. Die Regeln prüfen danach alle Punkte. Bei X̄-Karten wird auf ganze Untergruppen aufgerundet. Ist die Zahl größer als die Zahl der Werte, zählen alle Werte (bei X̄-Karten alle vollen Untergruppen). Ausgeschlossene Punkte darin gehen nicht in die Grenzen ein, die Baseline wird dadurch nicht länger. Gelten eingefrorene Grenzen, wirkt die Angabe erst nach dem Auftauen. Mit Stages wird sie nicht verwendet; dann rechnet jede Stage aus allen ihren Werten."
+      "help": "Baseline-Anzahl (Phase I): aus wie vielen Einzelwerten vom Anfang der Reihe Mittellinie und Grenzen gerechnet werden, eine ganze Zahl ab 1; leer heißt alle Werte. Die Regeln prüfen danach alle Punkte. Bei X̄-Karten wird auf ganze Untergruppen aufgerundet. Ist die Zahl größer als die Zahl der Werte, zählen alle Werte (bei X̄-Karten alle vollen Untergruppen). Ausgeschlossene Punkte darin gehen nicht in die Grenzen ein, die Baseline wird dadurch nicht länger. Gelten eingefrorene Grenzen, wirkt die Angabe erst nach dem Auftauen. Mit Stages wird sie nicht verwendet; dann rechnet jede Stage aus allen ihren Werten. Sind historischer Mittelwert und historisches σ beide gesetzt, wirkt sie nicht."
     },
     "stagesText": {
       "help": "Stage-Grenzen: die Nummer des letzten Einzelwerts jeder Stage, getrennt durch Komma, Semikolon oder Leerzeichen, etwa 12, 25. Es zählen nur ganze Zahlen größer als 0 und kleiner als die Zahl der Werte; bleibt keine übrig, rechnet die Karte ohne Stages. Jede Stage bekommt eigene Mittellinie und Grenzen und wird an ihnen gemessen; Kennzahlen und Fähigkeit beschreiben die letzte Stage. Liegt eine Grenze mitten in einer Untergruppe, zählt die Untergruppe zur vorigen Stage und es erscheint ein Hinweis. Leer heißt eine einzige Baseline. Mit Stages wirken weder Ausschlüsse noch eingefrorene Grenzen, und es lassen sich keine Grenzen für Phase II einfrieren."
+    },
+    "historicalMean": {
+      "help": "Der historische Prozessmittelwert μ, eine Zahl. Die Mittellinie der ersten Teilkarte ist dann dieser Wert statt des Mittels der Daten; neue Daten verschieben sie nicht. Leer heißt: aus den Daten. Mit Stages gilt er nur in der letzten Stage. Eingefrorene Grenzen haben Vorrang. Der Wert bleibt auch nach einem Wechsel der Spalte stehen."
+    },
+    "historicalSigma": {
+      "help": "Die historische Streuung σ der Einzelwerte, eine Zahl größer als 0, auch bei X̄-Karten nicht die der Mittelwerte. Die Grenzen der ersten Teilkarte liegen dann bei Mittellinie ± 3 · σ/√n (I-MR: ± 3 · σ), die zweite Teilkarte rechnet Mittellinie und Grenzen aus demselben σ. Leer heißt: aus den Daten. Mit Stages gilt sie nur in der letzten Stage. Eingefrorene Grenzen haben Vorrang. Der Wert bleibt auch nach einem Wechsel der Spalte stehen."
     },
     "usl": {
       "help": "OSG (USL): obere Spezifikationsgrenze der Einzelwerte, leer für keine; eine Zahl mit Dezimalkomma. Sie wird als Linie in der ersten Teilkarte gezeigt und geht in Cp, Cpu und Cpk ein. Sie kommt vom Kunden oder aus der Zeichnung, nicht aus den Daten, und ist keine Eingriffsgrenze."
@@ -62,7 +68,7 @@
       "help": "Die Spaltenfelder, die gerade wirken: immer nur die Messwerte-Spalte columnRef."
     },
     "activeParams": {
-      "help": "Die Einstellungen, die für den aktuellen Kartentyp gelten: chartTypeId, baselineCount, stagesText, usl, lsl und enabledRules, dazu subgroupSize nur bei X̄-R und X̄-S."
+      "help": "Die Einstellungen, die für den aktuellen Kartentyp gelten: chartTypeId, baselineCount, stagesText, historicalMean, historicalSigma, usl, lsl und enabledRules, dazu subgroupSize nur bei X̄-R und X̄-S."
     }
   },
   "actions": {
@@ -139,8 +145,10 @@
       "baselineEnd": "Wie viele Einzelwerte, nicht Untergruppen, die Baseline umfasst: die Baseline-Anzahl, höchstens alle Werte (bei X̄-Karten die Werte aller vollen Untergruppen); alle Werte, wenn sie leer ist oder Stages gelten.",
       "stages": "Die verwendeten Stage-Grenzen als Nummern des letzten Einzelwerts jeder Stage, aufsteigend und ohne Doppelte; Grenzen außerhalb der Reihe sind weggelassen. Leer ohne Stages.",
       "frozen": "Wahr, wenn eingefrorene Grenzen aus Phase II gelten: dafür müssen Kartentyp, Stichprobengröße und Spalte zum Zeitpunkt des Einfrierens passen, und es dürfen keine Stages gesetzt sein. Dann werden die Punkte an diesen Grenzen gemessen statt an neu gerechneten. Das Abzeichen Phase II zeigt dasselbe.",
+      "meanFixed": "Wahr, wenn der historische Mittelwert gilt (mit Stages: in der letzten); falsch mit eingefrorenen Grenzen.",
+      "sigmaFixed": "Wahr, wenn das historische σ gilt (mit Stages: in der letzten); falsch mit eingefrorenen Grenzen.",
       "subcharts": "Die Grenzen je Teilkarte des Kartentyps: i und mr bei I-MR, xbar und r bei X̄-R, xbar und s bei X̄-S. Mit Stages stehen dort die Grenzen der letzten Stage, also des Prozesses, wie er jetzt läuft.",
-      "capability": "Die Prozessfähigkeit gegen OSG und USG, gerechnet aus der Mittellinie CL und σ̂ der ersten Teilkarte, bei X̄-Karten auf die Einzelwerte umgerechnet; mit Stages aus der letzten Stage, mit eingefrorenen Grenzen aus den eingefrorenen Werten. Leer, wenn keine Spezifikationsgrenze gesetzt ist oder σ̂ = 0. Welche Kennzahlen es gibt, hängt davon ab, welche Grenzen gesetzt sind.",
+      "capability": "Die Prozessfähigkeit gegen OSG und USG, gerechnet aus der Mittellinie CL und σ̂ der ersten Teilkarte, bei X̄-Karten auf die Einzelwerte umgerechnet; mit Stages aus der letzten Stage, mit eingefrorenen Grenzen aus den eingefrorenen Werten. Leer, wenn keine Spezifikationsgrenze gesetzt ist oder σ̂ = 0. Welche Kennzahlen es gibt, hängt davon ab, welche Grenzen gesetzt sind. Historische Werte für μ und σ treten an die Stelle von CL und σ̂.",
       "violations": "Die Regelverletzungen beider Teilkarten nach den angehakten Nelson Rules, je Punkt, Regel und Teilkarte einmal, nach Punkt sortiert. Auf der zweiten Teilkarte (MR-, R- bzw. S-Karte) gelten nur die Regeln 1 bis 4.",
       "signals": "Die Punkte mit mindestens einer Regelverletzung auf einer der beiden Teilkarten, jeder nur einmal, gezählt ab 0 über die gezeichneten Punkte (bei X̄-Karten die Untergruppen). Die Kachel Verletzungen zählt diese Punkte, ihre Unterzeile nennt die Zahl der Punkte. Die Kachel im Dashboard zeigt dieselbe Zahl und nennt die Punkte der zweiten Teilkarte eigens, weil ihr Diagramm nur die erste zeigt."
     },

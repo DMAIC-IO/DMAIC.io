@@ -48,13 +48,14 @@ export function kpiOf(a, t, lang) {
   const stages = a.fit.segments?.length ?? 0;
   const cap = /** @type {{ cp?: number|null, cpk?: number|null }|null} */ (a.capability);
   const cpk = cap ? cap.cpk : null;
+  const given = [a.meanFixed ? 'μ' : '', a.sigmaFixed ? 'σ' : ''].filter(Boolean).join(', ');
   /** @type {string} */
   let cpkClass = '';
   if (cap) cpkClass = `dmike-kpi--${(cpk ?? -Infinity) >= 1.33 ? 'good' : (cpk ?? -Infinity) >= 1.0 ? 'warn' : 'bad'}`;
   return {
     cl: fmt(lastOf(p.cl), lang, 4),
     stageHint: stages > 1 ? ` (${t('stageN', { n: stages })})` : '',
-    sigmaText: t('statSigma', { v: fmt(lastOf(p.sigma), lang, 4) }),
+    sigmaText: t('statSigma', { v: fmt(lastOf(p.sigma), lang, 4) }) + (given ? ` · ${t('statGiven', { names: given })}` : ''),
     ucl: fmt(lastOf(p.ucl), lang, 3),
     lcl: fmt(lastOf(p.lcl), lang, 3),
     violations: count,
@@ -115,7 +116,8 @@ export function chartConfig(a, k, model, t, lang) {
     sigma: asList(data.sigma),
     violationIndices: [...new Set(violations.map((v) => v.index))].sort((x, y) => x - y),
     excludedIndices: excludedOf(annotationsOf(model, a.rows)),
-    baselineEnd: !usingStages && blEnd < data.values.length ? blEnd : null,
+    // With both historical values the baseline enters nothing.
+    baselineEnd: !usingStages && !(a.meanFixed && a.sigmaFixed) && blEnd < data.values.length ? blEnd : null,
     usl: k === 0 ? model.usl ?? null : null,
     lsl: k === 0 ? model.lsl ?? null : null,
   };

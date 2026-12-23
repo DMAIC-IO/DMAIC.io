@@ -50,7 +50,7 @@ export const LEGACY_XBAR = {
 
 /** Die Vorgaben nach dem Laden (ohne `_schema`). */
 const DEFAULTS = {
-  chartTypeId: 'i-mr', subgroupSize: 1, columnRef: null, baselineCount: null, stagesText: '', usl: null, lsl: null,
+  chartTypeId: 'i-mr', subgroupSize: 1, columnRef: null, baselineCount: null, stagesText: '', historicalMean: null, historicalSigma: null, usl: null, lsl: null,
   enabledRules: [1], annotations: {}, subgroupAnnotations: {}, annotationColumn: null, columnAnnotations: [], frozenLimits: null, exampleWorksheetId: null, charts: {},
 };
 /** @param {any} m */
@@ -59,12 +59,12 @@ const stored = (m) => { const { _schema, ...rest } = plain(m.toJSON()); return r
 suite('control-chart: Migration — Altprojekte', () => {
   test('Altfixture I-MR: alle Felder übernommen, Teilkarten leer', () => {
     const m = load(LEGACY);
-    assertDeepEqual(stored(m), { ...plain(LEGACY), annotations: withMeta(LEGACY.annotations), subgroupAnnotations: {}, annotationColumn: DURCHMESSER, columnAnnotations: [], charts: {} });
+    assertDeepEqual(stored(m), { ...plain(LEGACY), historicalMean: null, historicalSigma: null, annotations: withMeta(LEGACY.annotations), subgroupAnnotations: {}, annotationColumn: DURCHMESSER, columnAnnotations: [], charts: {} });
     assertEqual(m.hasContent(), true);
   });
 
   test('Altfixture X̄-R: alle Felder übernommen', () => {
-    assertDeepEqual(stored(load(LEGACY_XBAR)), { ...plain(LEGACY_XBAR), subgroupAnnotations: {}, annotationColumn: null, columnAnnotations: [], charts: {} });
+    assertDeepEqual(stored(load(LEGACY_XBAR)), { ...plain(LEGACY_XBAR), historicalMean: null, historicalSigma: null, subgroupAnnotations: {}, annotationColumn: null, columnAnnotations: [], charts: {} });
   });
 
   test('die Altfixtures laden ohne Reparatur auch streng', () => {
@@ -91,7 +91,7 @@ suite('control-chart: Migration 1.0→1.1 — Annotationen je Untergruppengröß
       const m = load(json);
       assertDeepEqual(plain(m.subgroupAnnotations), { 5: withMeta(ANN) });
       assertDeepEqual(plain(m.annotations), {});
-      assertEqual(m.toJSON()._schema.version, '1.4');
+      assertEqual(m.toJSON()._schema.version, '1.5');
     }
   });
 
@@ -137,7 +137,7 @@ suite('control-chart: migration 1.2→1.3 — annotations carry date and user', 
     assertDeepEqual(plain(m.subgroupAnnotations), { 5: { 3: full } });
     assertDeepEqual(plain(m.columnAnnotations[0].annotations), { 1: full });
     assertDeepEqual(plain(m.columnAnnotations[0].subgroupAnnotations), { 5: { 2: full } });
-    assertEqual(m.toJSON()._schema.version, '1.4');
+    assertEqual(m.toJSON()._schema.version, '1.5');
   });
 
   test('non-string date and user become text', () => {

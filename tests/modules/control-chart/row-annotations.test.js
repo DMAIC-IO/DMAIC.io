@@ -293,11 +293,11 @@ suite('control-chart annotations: old data keeps working by position', () => {
     assertDeepEqual(Object.keys(next.annotations), ['row-2']);
   });
 
-  test('schema 1.4; a 1.3 state loads unchanged', () => {
+  test('schema 1.5; a 1.3 state loads unchanged', () => {
     const json = { _schema: { version: '1.3' }, chartTypeId: 'i-mr', columnRef: REF, annotations: { 3: { comment: 'a', excluded: true, date: '', user: '' } } };
     const m = State.fromJSON(json, { repair: true });
     const out = m.toJSON();
-    assertEqual(out._schema.version, '1.4');
+    assertEqual(out._schema.version, '1.5');
     assertDeepEqual(out.annotations, json.annotations);
   });
 });

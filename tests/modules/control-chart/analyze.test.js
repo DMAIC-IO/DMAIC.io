@@ -46,7 +46,7 @@ export const RIESIG = [1.7e308, 1.71e308, 1.69e308, 1.72e308, 1.68e308, 1.7e308,
 
 /** `read().result` der Altform: control-chart-xbar-r-stable. */
 export const XBAR_R_STABLE_RESULT = {
-  chartType: 'xbar-r', subgroupSize: 5, n: 25, baselineEnd: 125, stages: [], frozen: false,
+  chartType: 'xbar-r', subgroupSize: 5, n: 25, baselineEnd: 125, stages: [], frozen: false, meanFixed: false, sigmaFixed: false,
   subcharts: { xbar: { cl: 9.991372, ucl: 10.060780484, lcl: 9.921963516, sigma: 0.023128210588942797 }, r: { cl: 0.12029200000000002, ucl: 0.254297288, lcl: 0, sigma: 0.044668429333333336 } },
   capability: null,
   violations: both({ xbar: [], r: [[18, 1]] }),
@@ -55,7 +55,7 @@ export const XBAR_R_STABLE_RESULT = {
 
 /** `read().result` der Altform: control-chart-xbar-s-stable. */
 export const XBAR_S_STABLE_RESULT = {
-  chartType: 'xbar-s', subgroupSize: 5, n: 25, baselineEnd: 125, stages: [], frozen: false,
+  chartType: 'xbar-s', subgroupSize: 5, n: 25, baselineEnd: 125, stages: [], frozen: false, meanFixed: false, sigmaFixed: false,
   subcharts: { xbar: { cl: 9.991372, ucl: 10.060639287803408, lcl: 9.922104712196592, sigma: 0.02309358483732583 }, s: { cl: 0.04854049600799384, ucl: 0.10140109616069913, lcl: 0, sigma: 0.017620200050901764 } },
   capability: null,
   violations: both({ xbar: [], s: [[18, 1]] }),
@@ -64,7 +64,7 @@ export const XBAR_S_STABLE_RESULT = {
 
 /** `read().result` der Altform: control-chart-capability. */
 export const CAPABILITY_RESULT = {
-  chartType: 'xbar-r', subgroupSize: 5, n: 25, baselineEnd: 125, stages: [], frozen: false,
+  chartType: 'xbar-r', subgroupSize: 5, n: 25, baselineEnd: 125, stages: [], frozen: false, meanFixed: false, sigmaFixed: false,
   subcharts: { xbar: { cl: 9.991372, ucl: 10.060780484, lcl: 9.921963516, sigma: 0.023128210588942797 }, r: { cl: 0.12029200000000002, ucl: 0.254297288, lcl: 0, sigma: 0.044668429333333336 } },
   capability: { cp: 1.6113568095412272, cpu: 1.666967955752113, cpl: 1.5557456633303413, cpk: 1.5557456633303413 },
   violations: both({ xbar: [], r: [[18, 1]] }),
@@ -73,7 +73,7 @@ export const CAPABILITY_RESULT = {
 
 /** `read().result` der Altform: control-chart-imr-shift. */
 export const IMR_SHIFT_RESULT = {
-  chartType: 'i-mr', subgroupSize: 1, n: 50, baselineEnd: 50, stages: [], frozen: false,
+  chartType: 'i-mr', subgroupSize: 1, n: 50, baselineEnd: 50, stages: [], frozen: false, meanFixed: false, sigmaFixed: false,
   subcharts: { i: { cl: 10.066595999999999, ucl: 10.318712804168475, lcl: 9.814479195831522, sigma: 0.08403893472282539 }, mr: { cl: 0.09479591836734703, ucl: 0.30969826530612277, lcl: 0, sigma: 0.07163411564625859 } },
   capability: null,
   violations: both({ i: [[5, 1], [5, 5], [5, 6], [6, 6], [7, 1], [7, 5], [7, 6], [8, 2], [8, 6], [9, 2], [10, 2], [10, 6], [11, 2], [12, 2], [24, 5], [25, 5], [32, 6], [33, 6], [34, 6], [35, 6], [36, 2], [36, 6], [36, 8], [37, 2], [47, 2], [48, 1], [48, 2], [48, 5], [49, 2]], mr: [[48, 1]] }),
@@ -82,7 +82,7 @@ export const IMR_SHIFT_RESULT = {
 
 /** `read().result` der Altform: control-chart-imr-trend. */
 export const IMR_TREND_RESULT = {
-  chartType: 'i-mr', subgroupSize: 1, n: 50, baselineEnd: 50, stages: [], frozen: false,
+  chartType: 'i-mr', subgroupSize: 1, n: 50, baselineEnd: 50, stages: [], frozen: false, meanFixed: false, sigmaFixed: false,
   subcharts: { i: { cl: 10.291074000000002, ucl: 10.52322771254885, lcl: 10.058920287451153, sigma: 0.07738457084961642 }, mr: { cl: 0.08728979591836732, ucl: 0.285175763265306, lcl: 0, sigma: 0.06596198911564623 } },
   capability: null,
   violations: both({ i: [[0, 1], [1, 1], [1, 5], [2, 1], [2, 5], [3, 1], [3, 5], [3, 6], [4, 1], [4, 5], [4, 6], [5, 1], [5, 5], [5, 6], [6, 5], [6, 6], [7, 1], [7, 5], [7, 6], [7, 8], [8, 2], [8, 6], [8, 8], [9, 2], [10, 2], [11, 2], [12, 2], [12, 5], [13, 2], [14, 2], [15, 1], [15, 2], [15, 6], [16, 2], [16, 6], [17, 2], [17, 6], [18, 2], [19, 2], [19, 6], [20, 2], [20, 6], [21, 2], [22, 2], [23, 2], [24, 2], [33, 2], [34, 2], [35, 2], [36, 2], [37, 1], [37, 2], [37, 5], [38, 1], [38, 2], [38, 5], [38, 6], [39, 2], [39, 6], [40, 1], [40, 2], [40, 5], [40, 6], [41, 2], [41, 5], [41, 6], [42, 2], [42, 5], [42, 6], [43, 1], [43, 2], [43, 5], [43, 6], [44, 2], [44, 5], [44, 6], [44, 8], [45, 1], [45, 2], [45, 5], [45, 6], [45, 8], [46, 1], [46, 2], [46, 5], [46, 6], [46, 8], [47, 1], [47, 2], [47, 5], [47, 6], [47, 8], [48, 1], [48, 2], [48, 5], [48, 6], [48, 8], [49, 2], [49, 5], [49, 6], [49, 8]], mr: [[37, 1]] }),
@@ -91,7 +91,7 @@ export const IMR_TREND_RESULT = {
 
 /** `read().result` der Altform: control-chart-imr-annotated-frozen. */
 export const IMR_ANNOTATED_FROZEN_RESULT = {
-  chartType: 'i-mr', subgroupSize: 1, n: 50, baselineEnd: 29, stages: [], frozen: true,
+  chartType: 'i-mr', subgroupSize: 1, n: 50, baselineEnd: 29, stages: [], frozen: true, meanFixed: false, sigmaFixed: false,
   subcharts: { i: { cl: 9.974160714285713, ucl: 10.181934855038577, lcl: 9.766386573532849, sigma: 0.0692580469176214 }, mr: { cl: 0.07812307692307693, ucl: 0.25522809230769233, lcl: 0, sigma: 0.059035005128205136 } },
   capability: null,
   violations: both({ i: [[29, 1], [30, 1], [33, 1], [36, 1], [40, 1], [41, 1], [46, 1], [48, 1], [49, 1]], mr: [[48, 1]] }),
@@ -100,7 +100,7 @@ export const IMR_ANNOTATED_FROZEN_RESULT = {
 
 /** `read().result` der Altform: control-chart-hubschrauber-flyer. */
 export const HUBSCHRAUBER_RESULT = {
-  chartType: 'i-mr', subgroupSize: 1, n: 5, baselineEnd: 5, stages: [], frozen: false,
+  chartType: 'i-mr', subgroupSize: 1, n: 5, baselineEnd: 5, stages: [], frozen: false, meanFixed: false, sigmaFixed: false,
   subcharts: { i: { cl: 2.7561999999999998, ucl: 3.135189361702128, lcl: 2.3772106382978717, sigma: 0.12632978723404273 }, mr: { cl: 0.14250000000000018, ucl: 0.46554750000000056, lcl: 0, sigma: 0.10768250000000013 } },
   capability: null,
   violations: both({ i: [], mr: [] }),
@@ -109,7 +109,7 @@ export const HUBSCHRAUBER_RESULT = {
 
 /** `read().result` der Altform: capability-bolzendurchmesser. */
 export const BOLZEN_CSV_RESULT = {
-  chartType: 'i-mr', subgroupSize: 1, n: 100, baselineEnd: 100, stages: [], frozen: false,
+  chartType: 'i-mr', subgroupSize: 1, n: 100, baselineEnd: 100, stages: [], frozen: false, meanFixed: false, sigmaFixed: false,
   subcharts: { i: { cl: 9.997482000000003, ucl: 10.105705189340213, lcl: 9.889258810659793, sigma: 0.036074396446736864 }, mr: { cl: 0.04069191919191918, ucl: 0.13294049999999996, lcl: 0, sigma: 0.030749526936026925 } },
   capability: null,
   violations: both({ i: [[30, 1]], mr: [[4, 1]] }),
@@ -118,7 +118,7 @@ export const BOLZEN_CSV_RESULT = {
 
 /** `read().result` der Altform: test_data_control. */
 export const TEST_DATA_CONTROL_RESULT = {
-  chartType: 'i-mr', subgroupSize: 1, n: 28, baselineEnd: 28, stages: [], frozen: false,
+  chartType: 'i-mr', subgroupSize: 1, n: 28, baselineEnd: 28, stages: [], frozen: false, meanFixed: false, sigmaFixed: false,
   subcharts: { i: { cl: 8.039285714285716, ucl: 11.713438590566252, lcl: 4.365132838005181, sigma: 1.2247176254268453 }, mr: { cl: 1.3814814814814813, ucl: 4.513299999999999, lcl: 0, sigma: 1.0439395061728394 } },
   capability: null,
   violations: both({ i: [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [6, 1], [8, 1], [21, 1], [23, 1], [24, 1], [25, 1], [26, 1], [27, 1]], mr: [] }),
@@ -127,7 +127,7 @@ export const TEST_DATA_CONTROL_RESULT = {
 
 /** `read().result` der Altform: legacy-project. */
 export const LEGACY_RESULT = {
-  chartType: 'i-mr', subgroupSize: 1, n: 30, baselineEnd: 20, stages: [], frozen: true,
+  chartType: 'i-mr', subgroupSize: 1, n: 30, baselineEnd: 20, stages: [], frozen: true, meanFixed: false, sigmaFixed: false,
   subcharts: { i: { cl: 10, ucl: 10.3, lcl: 9.7, sigma: 0.1 }, mr: { cl: 0.1128, ucl: 0.3685, lcl: 0, sigma: 0.0853 } },
   capability: { cp: 1.8333333333333324, cpu: 1.6666666666666665, cpl: 1.9999999999999984, cpk: 1.6666666666666665 },
   violations: both({ i: [[20, 1], [28, 6]], mr: [[20, 1], [21, 1]] }),
@@ -136,7 +136,7 @@ export const LEGACY_RESULT = {
 
 /** `read().result` der Altform: legacy-project-xbar. */
 export const LEGACY_XBAR_RESULT = {
-  chartType: 'xbar-r', subgroupSize: 5, n: 8, baselineEnd: 40, stages: [22], frozen: false,
+  chartType: 'xbar-r', subgroupSize: 5, n: 8, baselineEnd: 40, stages: [22], frozen: false, meanFixed: false, sigmaFixed: false,
   subcharts: { xbar: { cl: 10.498666666666667, ucl: 10.583293333333334, lcl: 10.41404, sigma: 0.028199194901115224 }, r: { cl: 0.14666666666666708, ucl: 0.3100533333333342, lcl: 0, sigma: 0.05446222222222236 } },
   capability: { cp: 4.229090909090896, cpu: 3.707503030303015, cpl: 4.750678787878777, cpk: 3.707503030303015 },
   violations: both({ xbar: [], r: [] }),
@@ -309,7 +309,7 @@ suite('control-chart: inputsOf', () => {
       values: DURCHMESSER, chartTypeId: 'i-mr', n: 1, baselineCount: 20, stages: [], enabledRules: [1, 2, 5, 6],
       excluded: [20],
       frozen: { primary: { cl: 10, ucl: 10.3, lcl: 9.7, sigma: 0.1 }, secondary: { cl: 0.1128, ucl: 0.3685, lcl: 0, sigma: 0.0853 } },
-      usl: 10.5, lsl: 9.4, rows: null,
+      given: { mean: null, sigma: null }, usl: 10.5, lsl: 9.4, rows: null,
     });
   });
 
@@ -614,7 +614,7 @@ suite('control-chart: Grenzlisten mit Stufen und Rest am Ende', () => {
     assertEqual(r.n, 4);
     assertEqual(pointsOf(a).length, r.n);
     assertDeepEqual(r, {
-      chartType: 'xbar-r', subgroupSize: 5, n: 4, baselineEnd: 23, stages: [10], frozen: false,
+      chartType: 'xbar-r', subgroupSize: 5, n: 4, baselineEnd: 23, stages: [10], frozen: false, meanFixed: false, sigmaFixed: false,
       subcharts: {
         xbar: { cl: 9.991, ucl: 10.063125, lcl: 9.918875, sigma: 0.02403340474526876 },
         r: { cl: 0.1250000000000009, ucl: 0.2642500000000019, lcl: 0, sigma: 0.046416666666666995 },
@@ -842,5 +842,52 @@ suite('control-chart: Engine-Teilkarten', () => {
   test('Teilkarten-Ids je Kartentyp, wie die Ansicht sie erwartet', () => {
     assertDeepEqual(CHART_TYPES.map((c) => [c.id, c.subcharts.map((s) => s.id)]),
       [['i-mr', ['i', 'mr']], ['xbar-r', ['xbar', 'r']], ['xbar-s', ['xbar', 's']]]);
+  });
+});
+
+suite('control-chart: historical mean and sigma', () => {
+  const steps = [8, 12, 10, 11, 9, 20, 22, 21, 19, 20];
+  const calc = (over) => resultOf(analyzeWith(computeChart, inputsOf(model({ columnRef: ref('v'), ...over }), reader({ v: steps }))));
+
+  test('both replace the estimates; the result names them', () => {
+    const r = calc({ historicalMean: 10, historicalSigma: 2 });
+    assertDeepClose(r.subcharts.i, { cl: 10, ucl: 16, lcl: 4, sigma: 2 }, 1e-12);
+    assertDeepEqual([r.meanFixed, r.sigmaFixed], [true, true]);
+    assertDeepEqual(r.violations.filter((v) => v.subchart === 'i').map((v) => v.index), [5, 6, 7, 8, 9]);
+  });
+
+  test('one alone: the other one is still estimated', () => {
+    const live = calc({});
+    const mean = calc({ historicalMean: 10 });
+    assertEqual(mean.subcharts.i.cl, 10);
+    assertDeepClose(mean.subcharts.i.sigma, live.subcharts.i.sigma, 1e-12);
+    assertDeepEqual([mean.meanFixed, mean.sigmaFixed], [true, false]);
+    const sigma = calc({ historicalSigma: 2 });
+    assertDeepClose([sigma.subcharts.i.cl, sigma.subcharts.i.ucl], [live.subcharts.i.cl, live.subcharts.i.cl + 6], 1e-12);
+  });
+
+  test('stages: only the last one uses the values', () => {
+    const a = analyzeWith(computeChart, inputsOf(model({ columnRef: ref('v'), stagesText: '5', historicalMean: 20, historicalSigma: 1 }), reader({ v: steps })));
+    assertDeepEqual([a.fit.subcharts.i.cl[4], a.fit.subcharts.i.cl[5]], [10, 20]);
+    assertDeepClose(a.fit.subcharts.i.ucl[9], 23, 1e-12);
+  });
+
+  test('frozen limits win over the values', () => {
+    const i = inputsOf({ ...LEGACY_MODEL, historicalMean: 5, historicalSigma: 9 }, COLS);
+    const r = resultOf(analyzeWith(computeChart, i));
+    assertEqual(r.subcharts.i.cl, 10);
+    assertDeepEqual([r.frozen, r.meanFixed, r.sigmaFixed], [true, false, false]);
+  });
+
+  test('freezing stores the limits in use, a changed value recomputes', () => {
+    const m = model({ columnRef: ref('v'), historicalMean: 10, historicalSigma: 2 });
+    const read = reader({ v: steps });
+    assertDeepClose(freezeLimitsOf(m, analyze(inputsOf(m, read))).primary, { cl: 10, ucl: 16, lcl: 4, sigma: 2 }, 1e-12);
+    assertEqual(resultOf(analyze(inputsOf({ ...m, historicalMean: 11 }, read))).subcharts.i.cl, 11);
+  });
+
+  test('capability uses them, for X̄ charts sigma of the individual values', () => {
+    const x = calc({ chartTypeId: 'xbar-r', subgroupSize: 5, historicalMean: 10, historicalSigma: 2, usl: 16, lsl: 4 });
+    assertDeepClose(x.capability.cpk, 1, 1e-12);
   });
 });

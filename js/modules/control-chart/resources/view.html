@@ -40,6 +40,20 @@
       <span class="field-hint field-hint--warn" data-ref="stages-warning" x-show="stagesWarning" x-text="stagesWarning"></span>
     </div>
 
+    <div class="dmike-split__section-title" x-text="t('sectionHistorical')"></div>
+    <div class="field-grid field-grid--2">
+      <div class="field-group">
+        <label data-help-key="modules.control-chart.fields.historicalMean.help" x-text="t('historicalMean')"></label>
+        <input class="field field--num" data-ref="historical-mean" placeholder="—" x-field="model.historicalMean">
+      </div>
+      <div class="field-group">
+        <label data-help-key="modules.control-chart.fields.historicalSigma.help" x-text="t('historicalSigma')"></label>
+        <input class="field field--num" data-ref="historical-sigma" placeholder="—" x-field="model.historicalSigma">
+      </div>
+    </div>
+    <span class="field-hint field-hint--warn" data-ref="historical-inactive" x-show="historicalInactive" x-text="historicalInactive"></span>
+    <span class="field-hint" x-text="t('historicalHint')"></span>
+
     <div class="dmike-split__section-title" x-text="t('sectionPhase2')"></div>
     <div class="control-chart__phase2">
       <div class="control-chart__phase2-status">

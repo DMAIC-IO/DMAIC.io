@@ -241,6 +241,11 @@
           "content": "Mit „Grenzen einfrieren“ werden die aktuellen Grenzen beider Teilkarten gespeichert. Anschließend hinzukommende Daten werden gegen diese festen Grenzen geprüft, ohne dass UCL und LCL sich verändern. Über „Auftauen“ lässt sich der Live-Modus wieder einschalten. Die Grenzen gehören zur Spalte, aus der sie berechnet wurden: wählen Sie eine andere Spalte, werden sie verworfen. Sie gelten außerdem nur beim Kartentyp und bei der Stichprobengröße, mit denen sie eingefroren wurden, und ohne Stages. Sonst rechnet die Karte live, das Abzeichen zeigt „Phase I (live)“, und die Grenzen bleiben gespeichert, bis die Einstellung wieder passt oder Sie sie verwerfen."
         },
         {
+          "type": "definition",
+          "term": "Historische Werte",
+          "content": "Bekannte Werte für Mittelwert μ und Streuung σ, etwa aus einer früheren Untersuchung, unter „Historische Werte“ eintragen (in Minitab „Parameter“). Jeder Wert ersetzt nur seine Schätzung, der andere kommt weiter aus den Daten. σ ist die Streuung der Einzelwerte. Grenzen der ersten Teilkarte: μ ± 3σ/√n; Mittellinie der zweiten: d₂ · σ bzw. c₄ · σ. Mit Stages gelten die Werte nur in der letzten. Eingefrorene Grenzen haben Vorrang."
+        },
+        {
           "type": "paragraph",
           "content": "Phase II funktioniert nur ohne Stages: bei Multi-Stage-Karten gibt es bereits je Stage eigene Grenzen, ein zusätzliches Einfrieren wäre doppelte Buchführung."
         }

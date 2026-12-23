@@ -233,3 +233,12 @@ export function from12(json) {
 export function from13(json) {
   return json;
 }
+
+/**
+ * 1.4 → 1.5: the historical mean and sigma start empty; the chart computes as before.
+ * @param {Record<string, any>} json
+ * @returns {Record<string, any>}
+ */
+export function from14(json) {
+  return { ...json, historicalMean: null, historicalSigma: null };
+}

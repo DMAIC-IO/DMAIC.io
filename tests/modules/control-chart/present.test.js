@@ -61,6 +61,18 @@ suite('control-chart: Presenter', () => {
     });
   });
 
+  test('historical values: named at the center line; both fixed, no baseline line', async () => {
+    const t = await translator('en');
+    const m = { ...LEGACY, frozenLimits: null, baselineCount: 20 };
+    const note = (over) => kpiOf(run({ ...m, ...over }, DURCHMESSER), t, 'en').sigmaText;
+    assertEqual(note({ historicalMean: 10, historicalSigma: 0.1 }), 'σ̂ = 0.1000 · given: μ, σ');
+    assertTrue(note({ historicalMean: 10 }).endsWith(' · given: μ'));
+    assertTrue(note({ historicalSigma: 0.1 }).endsWith(' · given: σ'));
+    const end = (over) => chartConfig(run({ ...m, ...over }, DURCHMESSER), 0, m, t, 'en').baselineEnd;
+    assertEqual(end({ historicalMean: 10 }), 20);
+    assertEqual(end({ historicalMean: 10, historicalSigma: 0.1 }), null);
+  });
+
   test('KPI ohne Fähigkeit: keine Cpk-Zelle; Klassen warn und bad', async () => {
     const t = await translator('en');
     const k = kpiOf(run({ ...LEGACY, usl: null, lsl: null }, DURCHMESSER), t, 'en');

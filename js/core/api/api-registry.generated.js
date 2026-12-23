@@ -9267,6 +9267,16 @@ export const API_REGISTRY = {
         "help": "",
         "bulk": false
       },
+      "historicalMean": {
+        "type": "number|null",
+        "help": "",
+        "bulk": false
+      },
+      "historicalSigma": {
+        "type": "number|null",
+        "help": "",
+        "bulk": false
+      },
       "usl": {
         "type": "number|null",
         "help": "",
@@ -9354,6 +9364,14 @@ export const API_REGISTRY = {
           "frozen": {
             "type": "boolean",
             "help": "eingefrorene Grenzen gelten"
+          },
+          "meanFixed": {
+            "type": "boolean",
+            "help": "historischer Mittelwert gilt"
+          },
+          "sigmaFixed": {
+            "type": "boolean",
+            "help": "historisches σ gilt"
           },
           "subcharts": {
             "type": "Object<string, SubchartLimits>",
@@ -9465,6 +9483,8 @@ export const API_REGISTRY = {
       "columnRef",
       "baselineCount",
       "stagesText",
+      "historicalMean",
+      "historicalSigma",
       "usl",
       "lsl",
       "enabledRules",
