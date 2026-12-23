@@ -3,6 +3,8 @@
  */
 import { suite, test, assertEqual, assertDeepEqual } from '../../test-utils.js';
 import pb from '../../../js/modules/doe-planner/domain/designs/pb.js';
+import { correlatedPB } from '../../../js/modules/doe-planner/domain/design.js';
+import { faultyPB } from './faulty-pb.js';
 import { PB_DESIGNS } from '../../../js/modules/doe-planner/domain/tables.js';
 import { plackettBurman } from '../../../js/engines/doe-planner-engine.js';
 import { stateWith, NO_SOURCE } from './state.js';
@@ -41,6 +43,21 @@ suite('doe-planner designs — pb', () => {
       for (let k = d.fMin; k <= d.fMax; k++) runs.add(plackettBurman(k).length);
       assertEqual(d.runs, [...runs].join(', '), d.label);
     }
+  });
+
+  test('a stored design with correlated factors is recognized, a correct one is not', () => {
+    const of = (/** @type {number[][]} */ codedMatrix, designType = 'pb') => ({ designType, codedMatrix });
+    for (const k of [4, 5, 6, 7]) {
+      assertEqual(correlatedPB(of(faultyPB(k))), true, `faulty k=${k}`);
+      assertEqual(correlatedPB(of([...faultyPB(k), ...faultyPB(k), Array(k).fill(0)])), true, `replicates, center k=${k}`);
+    }
+    for (const k of [2, 7, 11, 27, 47]) {
+      const runs = plackettBurman(k);
+      assertEqual(correlatedPB(of(runs)), false, `k=${k}`);
+      assertEqual(correlatedPB(of([...runs, ...runs, Array(k).fill(0)].reverse())), false, `replicates, center, order k=${k}`);
+    }
+    assertEqual(correlatedPB(of(faultyPB(5), 'dopt')), false, 'other types are not meant to be orthogonal');
+    assertEqual(correlatedPB(null), false);
   });
 
   test('resolution III', () => {

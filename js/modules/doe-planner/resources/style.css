@@ -355,6 +355,17 @@
   margin-bottom: var(--spacing-sm);
 }
 
+.doe__pb-flaw {
+  margin: 0 0 var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+  background: var(--doe-warning-tint);
+  border: var(--border-width) solid var(--color-warning);
+  border-left-width: 4px;
+  border-radius: var(--border-radius);
+}
+
 .doe__pb-hint {
   font-size: var(--font-size-xs);
   color: var(--color-text-secondary);

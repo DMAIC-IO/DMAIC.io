@@ -116,6 +116,7 @@
   "factorsHeader": "Factors",
   "pbTitle": "Plackett-Burman (Res. III)",
   "pbSelectPrompt": "Please select",
+  "pbCorrelatedNote": "This design comes from an older version and is not orthogonal: some factors cannot be separated cleanly. Not run yet? Then make it anew on the \"Design\" tab with \"{button}\". Already run? It can still be analyzed with the Regression, only less precisely.",
   "pbMainEffectsHint": "The design is meant for main effects: only they enter the evaluation of the design and the Regression. Include a suspected interaction there among the terms.",
   "factors": "Factors",
   "factor": "Factor",

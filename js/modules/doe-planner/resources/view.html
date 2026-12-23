@@ -61,6 +61,11 @@
       </template>
     </div>
 
+    <!-- Stored design of an older version with correlated factors -->
+    <template x-if="pbFlawText">
+      <p class="doe__pb-flaw" role="status" x-text="pbFlawText"></p>
+    </template>
+
     <!-- ════ Factors & responses ══════════════════════════════════ -->
     <section class="doe__tab doe__tab--factors" x-show="isTab('factors')">
       <!-- Name bar -->

@@ -15,7 +15,7 @@ import { PB_DESIGNS, ALL_RUNS, K_RANGE, BOX_BEHNKEN } from '../domain/tables.js'
 import fracType from '../domain/designs/frac.js';
 import bbType from '../domain/designs/bb.js';
 import taguchiType from '../domain/designs/taguchi.js';
-import { isOptimal } from '../domain/design.js';
+import { correlatedPB, isOptimal } from '../domain/design.js';
 import { readSheet } from '../../../core/source-columns.js';
 
 /** The design-type modules with their own helpers (the registry type knows only the common ones). */
@@ -144,6 +144,11 @@ export const designView = (ctx) => ({
   get pbInfoText() {
     const i = this.model.selectedPBIdx;
     return i !== null && PB_DESIGNS[i] ? `${PB_DESIGNS[i].label} ${this.t('factors')}` : this.t('pbSelectPrompt');
+  },
+
+  /** What is wrong with a stored Plackett-Burman design of an older version; '' for a correct one or while a new one is due. @returns {string} */
+  get pbFlawText() {
+    return !this.pending && correlatedPB(this.model.design) ? this.t('pbCorrelatedNote', { button: this.t('reshuffle') }) : '';
   },
 
   /** @returns {typeof PB_DESIGNS} */

@@ -116,6 +116,7 @@
   "factorsHeader": "Faktoren",
   "pbTitle": "Plackett-Burman (Aufl. III)",
   "pbSelectPrompt": "Bitte wählen",
+  "pbCorrelatedNote": "Dieser Plan stammt aus einer älteren Version und ist nicht orthogonal: Einige Faktoren lassen sich nicht sauber voneinander trennen. Noch nicht gefahren? Dann erzeuge ihn im Reiter „Design“ mit „{button}“ neu. Schon gefahren? Dann bleibt er mit der Regression auswertbar, nur ungenauer.",
   "pbMainEffectsHint": "Der Plan ist für Haupteffekte gedacht: Nur sie gehen in die Bewertung des Plans und in die Regression ein. Eine vermutete Wechselwirkung nimmst du dort unter den Termen dazu.",
   "factors": "Faktoren",
   "factor": "Faktor",

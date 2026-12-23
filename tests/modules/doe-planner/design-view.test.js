@@ -7,7 +7,8 @@
 import { suite, test, assert, assertEqual, assertDeepEqual } from '../../test-utils.js';
 import { State } from '../../../js/modules/doe-planner/domain/model.js';
 import { designView } from '../../../js/modules/doe-planner/viewmodel/design.js';
-import { mount, ready, plan, threeFactors, worksheet, typeIn, pick, settle, inputBadges, de, partContext, partOf } from './view-harness.js';
+import { faultyPB } from '../doe-planner-designs/faulty-pb.js';
+import { mount, ready, plan, threeFactors, worksheet, typeIn, pick, settle, inputBadges, de, designed, partContext, partOf } from './view-harness.js';
 
 const typeBtn = (h, key) => h.$(`.doe__design-opt[data-type="${key}"]`);
 
@@ -72,6 +73,20 @@ suite('doe-planner design: own choice of the type', () => {
     // Help badges as before: title, recommendation, table title, term/aliased-with headers.
     assertEqual(inputBadges(h.container)['fields.designType'], 5);
     assert(h.$$('.doe__res-cell[data-k]').every((el) => el.getAttribute('data-help-key') === ''), 'no badge on the cells');
+  });
+
+  test('a stored Plackett-Burman design with correlated factors carries a note until it is made anew', async () => {
+    const factors = Array.from({ length: 5 }, (_, i) => ({ id: i + 1, name: `F${i + 1}`, unit: '', kind: 'continuous', levels: ['0', '1'] }));
+    const stored = designed(plan({ factors, designType: 'pb', selectedPBIdx: 0 }));
+    assertEqual((await mount(stored)).$('.doe__pb-flaw'), null, 'correct design');
+
+    const codedMatrix = faultyPB(5);
+    const h = await mount({ ...stored, design: { ...stored.design, codedMatrix } });
+    assertEqual(h.$('.doe__pb-flaw').textContent, de('pbCorrelatedNote', { button: de('reshuffle') }));
+    assertDeepEqual(h.vm().model.design.codedMatrix, codedMatrix, 'the stored design stays');
+    h.vm().model.reshuffle();
+    await settle();
+    assertEqual(h.$('.doe__pb-flaw'), null, 'gone while the new design is due');
   });
 
   test('Plackett-Burman row and Taguchi array by click', async () => {

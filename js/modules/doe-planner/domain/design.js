@@ -90,3 +90,21 @@ export function modelTerms(model, design) {
     categoricalFlags: model.factors.map((f) => f.kind === 'categorical'),
   });
 }
+
+/**
+ * A stored Plackett-Burman design whose factor columns are correlated. Up to
+ * v2.11.0 such designs were generated for 4-7, 12-15 and 24-47 factors.
+ * @param {{ designType?: string, codedMatrix: number[][] }|null|undefined} design
+ * @returns {boolean}
+ */
+export function correlatedPB(design) {
+  if (!design || design.designType !== 'pb') return false;
+  const { codedMatrix } = design;
+  const k = codedMatrix[0]?.length ?? 0;
+  for (let i = 0; i < k; i++) {
+    for (let j = i + 1; j < k; j++) {
+      if (codedMatrix.reduce((sum, row) => sum + row[i] * row[j], 0) !== 0) return true;
+    }
+  }
+  return false;
+}
