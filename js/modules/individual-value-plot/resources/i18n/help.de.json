@@ -25,6 +25,11 @@
         },
         {
           "type": "definition",
+          "term": "KI-Balken des Mittelwerts (optional)",
+          "content": "Im Diagramm-Editor einschaltbar: ein senkrechter Balken je Gruppe zeigt das {{term:konfidenzintervall|Konfidenzintervall}} des Mittelwerts, dasselbe wie in der Statistiktabelle und mit dem Konfidenzniveau aus den Optionen. Je kürzer der Balken, desto genauer ist der Mittelwert bekannt. Jedes Intervall rechnet nur mit der Streuung der eigenen Gruppe. Überlappende Balken beweisen nicht, dass die Mittelwerte gleich sind; dafür den {{term:hypothesentest|Hypothesentest}} nutzen."
+        },
+        {
+          "type": "definition",
           "term": "Median-Strich (optional)",
           "content": "Ein kurzer waagerechter Strich pro Gruppe kennzeichnet den {{term:median|Median}}. In Kombination mit der Mittelwert-Raute lässt sich {{term:schiefe|Schiefe}} sofort erkennen: Liegen Mittelwert und Median weit auseinander, ist die Verteilung asymmetrisch."
         },

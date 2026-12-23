@@ -146,6 +146,17 @@ async function mount(model, { sheet = SHEET(), chartEdits = {} } = {}) {
 const row = (v, group = null) => ({ value: v === null ? null : ref(v), group, group2: null, group3: null });
 
 suite('individual-value-plot: Viewmodel im Browser', () => {
+  test('KI des Mittelwerts: wie in der Tabelle, mit dem Konfidenzniveau, keins bei einem Wert', async () => {
+    const h = await mount(stored({ datasets: [{ value: ref(0), group: null, group2: null, group3: null }, { value: ref(1), group: null, group2: null, group3: null }] }), { sheet: sheetWith([10, 12, 8, 15, 25], [20, null, null, null, null]) });
+    const vm = h.vm();
+    const before = [...vm.ivp.groups[0].meanCI];
+    assertDeepEqual(before, [...vm.stats[0].ci.mean]);
+    assertEqual(vm.ivp.groups[1].meanCI, undefined);
+    vm.model.confLevel = 99;
+    await settle();
+    assertTrue(vm.ivp.groups[0].meanCI[0] < before[0], 'wider at 99 %');
+  });
+
   test('eine Reihe: Konfiguration mit Titel, y-Achse, ohne Legende', async () => {
     const h = await mount(stored());
     const vm = h.vm();
@@ -153,8 +164,9 @@ suite('individual-value-plot: Viewmodel im Browser', () => {
     assertEqual(vm.errorText, '');
     assertDeepEqual(JSON.parse(JSON.stringify(vm.ivp)), {
       title: tr('chartTitle'), xLabel: '', yLabel: tr('yLabel'), showLegend: false, showXTicks: false,
-      groups: [{ name: 'Spalte 0', values: [10, 12, 8, 15, 25] }],
+      groups: [{ name: 'Spalte 0', values: [10, 12, 8, 15, 25], meanCI: [...vm.stats[0].ci.mean] }],
     });
+    assertTrue(vm.stats[0].ci.mean[0] < 14 && vm.stats[0].ci.mean[1] > 14, 'interval around the mean 14');
     assertEqual(vm.legacyEditKey, 'individual-value-plot');
     assertEqual(h.charts.length, 1);
     assertEqual(h.charts[0].type, 'individual-value-plot');

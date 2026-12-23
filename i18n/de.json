@@ -1786,6 +1786,7 @@
       "individualValuePlot": {
         "help": {
           "showMean": "Markiert den Mittelwert jeder Gruppe mit einer Raute.",
+          "showMeanCI": "Zeichnet je Gruppe das Konfidenzintervall des Mittelwerts als senkrechten Balken, mit dem Konfidenzniveau aus den Optionen des Moduls. Gruppen mit nur einem Wert haben keins.",
           "showMedian": "Markiert den Median jeder Gruppe mit einem Strich.",
           "connectMeans": "Verbindet die Mittelwerte benachbarter Gruppen mit einer Linie.",
           "showOverallMean": "Zeichnet eine waagerechte Linie beim Mittelwert aller Werte der sichtbaren Gruppen.",
@@ -1793,6 +1794,7 @@
         },
         "appearance": "Darstellung",
         "showMean": "Mittelwert-Raute anzeigen",
+        "showMeanCI": "KI-Balken des Mittelwerts anzeigen",
         "showMedian": "Median-Strich anzeigen",
         "connectMeans": "Mittelwerte verbinden",
         "showOverallMean": "Gesamtmittelwert anzeigen",
@@ -2439,6 +2441,9 @@
           },
           "showMean": {
             "help": "Mittelwert markieren."
+          },
+          "showMeanCI": {
+            "help": "Konfidenzintervall des Mittelwerts je Gruppe als Balken zeigen; wirkt nur, wo das Modul das Intervall liefert."
           },
           "showMedian": {
             "help": "Median markieren."

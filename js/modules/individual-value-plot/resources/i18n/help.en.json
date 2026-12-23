@@ -25,6 +25,11 @@
         },
         {
           "type": "definition",
+          "term": "CI bars of the mean (optional)",
+          "content": "Switched on in the chart editor: a vertical bar per group shows the {{term:konfidenzintervall|confidence interval}} of the mean, the same as in the statistics table and with the confidence level from the options. The shorter the bar, the more precisely the mean is known. Each interval uses only the spread of its own group. Overlapping bars do not prove that the means are equal; use a {{term:hypothesentest|hypothesis test}} for that."
+        },
+        {
+          "type": "definition",
           "term": "Median tick (optional)",
           "content": "A short horizontal tick per group marks the {{term:median|median}}. Combined with the mean diamond it makes {{term:schiefe|skewness}} visible at a glance: a clear gap between mean and median indicates an asymmetric distribution."
         },

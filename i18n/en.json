@@ -1786,6 +1786,7 @@
       "individualValuePlot": {
         "help": {
           "showMean": "Marks the mean of each group with a diamond.",
+          "showMeanCI": "Draws the confidence interval of the mean of each group as a vertical bar, with the confidence level from the options of the module. Groups with a single value have none.",
           "showMedian": "Marks the median of each group with a tick.",
           "connectMeans": "Connects the means of neighbouring groups with a line.",
           "showOverallMean": "Draws a horizontal line at the mean of all values of the visible groups.",
@@ -1793,6 +1794,7 @@
         },
         "appearance": "Appearance",
         "showMean": "Show mean diamond",
+        "showMeanCI": "Show CI bars of the mean",
         "showMedian": "Show median tick",
         "connectMeans": "Connect means",
         "showOverallMean": "Show overall mean",
@@ -2439,6 +2441,9 @@
           },
           "showMean": {
             "help": "Mark the mean."
+          },
+          "showMeanCI": {
+            "help": "Show the confidence interval of the mean of each group as a bar; takes effect only where the module supplies the interval."
           },
           "showMedian": {
             "help": "Mark the median."

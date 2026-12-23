@@ -38,13 +38,18 @@ export default createModule({
       /** Konfiguration des Diagramms: Titel und y-Achse aus den Texten, Legende ab zwei Gruppen. */
       get ivp() {
         if (!this.hasSeries) return null;
+        const intervals = (this.stats ?? []).values();
         return {
           title: this.t('chartTitle'),
           xLabel: '',
           yLabel: this.t('yLabel'),
           showLegend: this.clouds.length > 1,
           showXTicks: false,
-          groups: this.groups.map((/** @type {any} */ g) => ({ ...g })),
+          groups: this.groups.map((/** @type {any} */ g) => {
+            // The derivation `stats` has one entry per drawn group, in the same order.
+            const ci = g.visible === false ? undefined : intervals.next().value?.ci?.mean;
+            return { ...g, ...(Array.isArray(ci) && ci.every(Number.isFinite) && { meanCI: [...ci] }) };
+          }),
         };
       },
       /** Zeilen der Kennzahlentabelle: die Ableitung `stats` mit der Punktfarbe der Gruppe. */

@@ -25,7 +25,7 @@
       }
     },
     "confLevel": {
-      "help": "Das Konfidenzniveau in Prozent, größer 0 und kleiner 100 (zum Beispiel 95). Es bestimmt die Konfidenzintervalle in der Statistiktabelle."
+      "help": "Das Konfidenzniveau in Prozent, größer 0 und kleiner 100 (zum Beispiel 95). Es bestimmt die Konfidenzintervalle in der Statistiktabelle und die KI-Balken im Diagramm."
     },
     "showStats": {
       "help": "Kennzahlen je Gruppe unter dem Diagramm ein- oder ausblenden."

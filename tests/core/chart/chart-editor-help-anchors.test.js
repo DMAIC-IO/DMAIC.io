@@ -70,7 +70,7 @@ const FIXTURES = {
   },
   'individual-value-plot': {
     load: () => import('../../../js/core/chart/types/individual-value-plot.js'),
-    config: { groups: [{ name: 'A', values: vals }, { name: 'B', values: vals.map(v => v + 1) }] },
+    config: { groups: [{ name: 'A', values: vals, meanCI: [1, 2] }, { name: 'B', values: vals.map(v => v + 1) }] },
   },
   pareto: {
     load: () => import('../../../js/core/chart/types/pareto.js'),

@@ -29,6 +29,11 @@
   height: 450px;
 }
 
+/* Table of the fitted lines */
+.xyplot__fit {
+  margin-top: var(--spacing-md);
+}
+
 /* Statistics table — uses shared dmike-stats-panel (js/core/stats-panel.css) */
 
 /* Fehlerbalken (Erweiterung der Datensatz-Zeile): ein Feld je Zeile — die

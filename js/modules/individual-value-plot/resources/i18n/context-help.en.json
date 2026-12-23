@@ -25,7 +25,7 @@
       }
     },
     "confLevel": {
-      "help": "The confidence level in percent, greater than 0 and less than 100 (for example 95). It determines the confidence intervals in the statistics table."
+      "help": "The confidence level in percent, greater than 0 and less than 100 (for example 95). It determines the confidence intervals in the statistics table and the CI bars in the chart."
     },
     "showStats": {
       "help": "Show or hide the statistics per group below the chart."

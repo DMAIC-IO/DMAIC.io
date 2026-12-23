@@ -39,7 +39,7 @@ export const EDITOR_HELP = {
   // Series style popup, tab "connecting line".
   scatter: ['connectLineShow', 'connectLineStyle', 'connectLineWidth'],
   boxplot: ['showOutliers', 'showMean', 'boxHeight'],
-  individualValuePlot: ['showMean', 'showMedian', 'connectMeans', 'showOverallMean', 'jitter'],
+  individualValuePlot: ['showMean', 'showMeanCI', 'showMedian', 'connectMeans', 'showOverallMean', 'jitter'],
   pareto: ['thresholdValue', 'maxItems', 'otherBucket'],
   mosaic: ['showCellLabels', 'columnGap', 'segmentGap'],
   heatmap: ['colorScheme', 'showCellLabels', 'cellGap', 'valueDecimals'],

@@ -5,6 +5,7 @@
  *
  * Optional overlays:
  *   - Mean diamond (per group)
+ *   - Bar of the confidence interval of the mean (per group with `meanCI`)
  *   - Median tick (per group)
  *   - Group connection line through means
  *   - Overall mean reference line (full plot width)
@@ -13,6 +14,7 @@
  *   groups: [{ name, values, visible? }]   raw numeric arrays per group
  *   jitter: 0.6                            fraction of slot width (0–1)
  *   showMean:   true
+ *   showMeanCI: false                      needs groups[].meanCI: [lower, upper]
  *   showMedian: false
  *   connectMeans: false
  *   showOverallMean: false
@@ -67,12 +69,18 @@ function groupStats(values) {
   return { n, mean, median, min, max, sd };
 }
 
+/** Half width (px) of the cap at the end of an interval bar. */
+const CI_CAP = 6;
+
+/** Whether a group carries an interval of its mean. @param {{ meanCI?: number[] }} g */
+const hasMeanCI = (g) => Array.isArray(g.meanCI) && g.meanCI.length === 2 && g.meanCI.every(Number.isFinite);
+
 /* ── Chart Type ─────────────────────────────────────────────── */
 
 /** Individual value plot: one vertical column of jittered points per group, with optional overlays. */
 export default class IndividualValuePlotChart extends ChartBase {
   /** Base editor keys plus this type's own editor settings. */
-  static editorKeys = [...ChartBase.editorKeys, 'showMean', 'showMedian', 'connectMeans', 'showOverallMean', 'jitter', 'pointColors', 'pointStrokes', 'pointSize', 'pointStrokeWidth', 'pointSymbol'];
+  static editorKeys = [...ChartBase.editorKeys, 'showMean', 'showMedian', 'connectMeans', 'showOverallMean', 'showMeanCI', 'jitter', 'pointColors', 'pointStrokes', 'pointSize', 'pointStrokeWidth', 'pointSymbol'];
 
   /**
    * @param {HTMLElement} container
@@ -87,6 +95,7 @@ export default class IndividualValuePlotChart extends ChartBase {
       showMedian: false,
       connectMeans: false,
       showOverallMean: false,
+      showMeanCI: false,
       showXTicks: false,     // we draw category labels ourselves
       pointColors: [],
       pointSymbol: 'circle',
@@ -127,6 +136,10 @@ export default class IndividualValuePlotChart extends ChartBase {
       for (const v of g.values) {
         if (v < yMin) yMin = v;
         if (v > yMax) yMax = v;
+      }
+      if (this.config.showMeanCI && hasMeanCI(g)) {
+        yMin = Math.min(yMin, g.meanCI[0]);
+        yMax = Math.max(yMax, g.meanCI[1]);
       }
     }
     if (!isFinite(yMin)) { yMin = 0; yMax = 1; }
@@ -252,6 +265,8 @@ export default class IndividualValuePlotChart extends ChartBase {
         }, plotGroup);
       }
 
+      if (cfg.showMeanCI && hasMeanCI(g)) this._renderMeanCI(plotGroup, g.meanCI, xCentre, yScale);
+
       // Mean diamond
       if (cfg.showMean && this._isDrawable(stats.mean, 'y')) {
         const xM = xCentre;
@@ -278,6 +293,23 @@ export default class IndividualValuePlotChart extends ChartBase {
         fill: textColor,
       }, svg);
     }
+  }
+
+  /**
+   * Bar of the confidence interval of the mean, in the text colour so that it
+   * stands out from the points. On a log axis an end at or below 0 is clipped
+   * to the axis edge and gets no cap, since the cap would mark a wrong end.
+   * @private
+   */
+  _renderMeanCI(plotGroup, [lower, upper], x, yScale) {
+    const drawable = (v) => this._isDrawable(v, 'y');
+    if (!drawable(upper)) return;
+    const stroke = resolveColor('var(--color-text-primary)');
+    const y1 = yScale(drawable(lower) ? lower : this._axisEdgeMin('y'));
+    svgEl('line', { class: 'chart-mean-ci', x1: x, y1, x2: x, y2: yScale(upper), stroke, 'stroke-width': 2 }, plotGroup);
+    [lower, upper].filter(drawable).forEach((v) => svgEl('line', {
+      class: 'chart-mean-ci-cap', x1: x - CI_CAP, y1: yScale(v), x2: x + CI_CAP, y2: yScale(v), stroke, 'stroke-width': 2,
+    }, plotGroup));
   }
 
   /* ── Legend ──────────────────────────────────────────────── */
@@ -411,6 +443,12 @@ export default class IndividualValuePlotChart extends ChartBase {
     sec.appendChild(edCheckboxRow(edCaption(th('showMean'), 'individualValuePlot', 'showMean'), cfg.showMean !== false, (v) => {
       cfg.showMean = v; onUpdate();
     }));
+    // Only where the module supplies intervals: elsewhere the switch would do nothing.
+    if ((cfg.groups || []).some(hasMeanCI)) {
+      sec.appendChild(edCheckboxRow(edCaption(th('showMeanCI'), 'individualValuePlot', 'showMeanCI'), cfg.showMeanCI === true, (v) => {
+        cfg.showMeanCI = v; onUpdate();
+      }, 'showMeanCI'));
+    }
     sec.appendChild(edCheckboxRow(edCaption(th('showMedian'), 'individualValuePlot', 'showMedian'), cfg.showMedian === true, (v) => {
       cfg.showMedian = v; onUpdate();
     }));
