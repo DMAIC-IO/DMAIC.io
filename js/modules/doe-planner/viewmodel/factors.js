@@ -46,6 +46,9 @@ export const factorsView = (ctx) => ({
    */
   factorFieldLabel(i, column) { return `${letter(i)}: ${this.t(column)}`; },
 
+  /** Accessible name of a level input. @param {number} i factor index @param {number} li level index @returns {string} */
+  levelFieldLabel(i, li) { return `${this.factorFieldLabel(i, 'colLevels')} ${this.levelNumber(li)}`; },
+
   /** @param {Factor} f @returns {boolean} */
   isCategorical(f) { return f.kind === 'categorical'; },
 

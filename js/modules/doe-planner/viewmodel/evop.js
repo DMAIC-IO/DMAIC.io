@@ -20,7 +20,7 @@ const DECISION_ICONS = /** @type {Record<string, string>} */ ({ recenter: 'actio
  */
 
 /**
- * The EVOP effects as the input side shows them.
+ * The EVOP effects as the runs tab shows them.
  * @typedef {object} EvopView
  * @property {string} cyclesText
  * @property {string} totalRunsText

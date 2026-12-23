@@ -114,7 +114,7 @@
                         <div class="doe__level-chip">
                           <span class="doe__level-num" x-text="levelNumber(li)"></span>
                           <input type="text" inputmode="decimal" class="field doe__factor-level-input"
-                                 :data-factor-id="f.id" :data-level-idx="li"
+                                 :data-factor-id="f.id" :data-level-idx="li" :aria-label="levelFieldLabel(fi, li)"
                                  :value="val" @change="levelChanged(f, li, $event)"
                                  :placeholder="levelPlaceholder(f)" />
                           <template x-if="canRemoveLevel(f)">
@@ -531,9 +531,9 @@
       </div>
 
       <div class="doe__output dmike-split__output">
-        <template x-if="missingText">
+        <template x-if="placeholderText">
           <div class="doe__placeholder">
-            <p data-help-key="modules.doe-planner.fields.invalidReason.help" x-text="missingText"></p>
+            <p data-help-key="modules.doe-planner.fields.invalidReason.help" x-text="placeholderText"></p>
             <template x-if="missingOnFactors">
               <button class="btn btn--secondary btn--sm doe__go-factors-btn" type="button" data-help-key="" data-readonly-allow @click="goToFactors()" x-text="t('goToFactors')"></button>
             </template>
@@ -685,9 +685,9 @@
     <!-- ════ Runs ═════════════════════════════════════════════════ -->
     <section class="doe__tab doe__tab--runs" x-show="isTab('runs')">
       <div class="doe__output dmike-split__output">
-        <template x-if="missingText">
+        <template x-if="placeholderText">
           <div class="doe__placeholder">
-            <p data-help-key="modules.doe-planner.fields.invalidReason.help" x-text="missingText"></p>
+            <p data-help-key="modules.doe-planner.fields.invalidReason.help" x-text="placeholderText"></p>
             <template x-if="missingOnFactors">
               <button class="btn btn--secondary btn--sm doe__go-factors-btn" type="button" data-help-key="" data-readonly-allow @click="goToFactors()" x-text="t('goToFactors')"></button>
             </template>

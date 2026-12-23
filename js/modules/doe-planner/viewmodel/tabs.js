@@ -59,9 +59,11 @@ export const tabsView = () => ({
   /** @param {TabId} tab @returns {string} */
   tabClass(tab) { return this.isTab(tab) ? 'dmike-tab--active' : ''; },
 
-  /** Shows the factors and responses: through the tab bar (`x-set="model.tab"`), as a click on the tab. @returns {void} */
+  /** Shows the factors and responses: through the tab bar (`x-set="model.tab"`), as a click on the tab; the focus goes along. @returns {void} */
   goToFactors() {
-    /** @type {HTMLElement|null} */ (this.$root.querySelector('[role="tab"][data-tab="factors"]'))?.click();
+    const tab = /** @type {HTMLElement|null} */ (this.$root.querySelector('[role="tab"][data-tab="factors"]'));
+    tab?.click();
+    tab?.focus();
   },
 
   /** What the plan still needs, as a sentence; '' while it is valid. @returns {string} */
@@ -76,6 +78,15 @@ export const tabsView = () => ({
       return this.t('missing_factorLevels', { factor: letter(open) });
     }
     return this.t(/** @type {Record<string, string>} */ (REASON_TEXTS)[reason] ?? 'configIncomplete');
+  },
+
+  /**
+   * What stands in place of a current design: what the plan still needs, why
+   * the design could not be made, or that it is being made; '' beside a design.
+   * @returns {string}
+   */
+  get placeholderText() {
+    return this.missingText || this._asyncTasks.generate.error || (this.model.design ? '' : this.t('configReady'));
   },
 
   /** The cause of the missing design lies on the factors tab. @returns {boolean} */

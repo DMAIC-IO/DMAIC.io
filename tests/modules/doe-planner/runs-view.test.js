@@ -470,6 +470,28 @@ suite('doe-planner runs: bound datasheet', () => {
     assertEqual(h.module.historyCan('redo'), false);
   });
 
+  test('a tab opened before the carry-over: undoing the tab writes nothing into the sheet again', async () => {
+    const b = bound(plan());
+    const h = await mount(b.model, b.worksheets);
+    await h.done();
+    const vm = h.vm();
+    const stacks = [];
+    h.context.instances.interact = async (stack) => { stacks.push(stack); return { ok: true, results: stack.map(() => ({})) }; };
+    setFields(vm.model, { responses: [{ name: 'Ausbeute', unit: '%' }] });
+    await settle();
+    h.$('[role="tab"][data-tab="design"]').click();
+    await h.done();
+    assertEqual(stacks.length, 1);
+    assertEqual(h.module.historyStep('undo'), true);
+    // Past the pause before syncResponses (600 ms).
+    await new Promise((r) => setTimeout(r, 800));
+    await h.done();
+    assertEqual(vm.model.tab, 'runs');
+    assertEqual(vm.model.responses[0].name, 'Ausbeute');
+    assertEqual(vm.model.worksheetRef.snapshot.responses[0].name, 'Ausbeute', 'the binding stays carried over');
+    assertEqual(stacks.length, 1, 'no second carry-over');
+  });
+
   test('extend an optimal design: runs from the UI state', async () => {
     const b = bound(optimalPlan());
     const h = await mount(b.model, b.worksheets);

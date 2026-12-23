@@ -33,7 +33,7 @@ import { powerDisplay } from '../domain/analysis.js';
  */
 
 /**
- * The evaluation as the output side shows it.
+ * The evaluation as the design tab shows it.
  * @typedef {object} Assessment
  * @property {EffCard[]} cards
  * @property {string} condNum
@@ -92,7 +92,7 @@ export const evaluationView = (ctx) => ({
   /** @returns {string} */
   get responsesLabel() { return `${this.t('responses')}: `; },
 
-  // ── Output side ───────────────────────────────────────────
+  // ── Evaluation ────────────────────────────────────────────
 
   /** @returns {boolean} the design waits for its regeneration */
   get evaluationPending() { return Boolean(this.model.design) && this.pending; },

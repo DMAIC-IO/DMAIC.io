@@ -232,7 +232,7 @@
   "dispersionLead": "Antwortgröße: {response}. {points} Versuchspunkte mit {min}–{max} Replikaten.",
   "dispersionPoint": "Punkt #",
   "dispersionMean": "ȳ",
-  "dispersionNoReplicates": "Streuungsanalyse benötigt mindestens 2 Replikate pro Versuchspunkt. Erhöhe die Replikate im Bereich „Design“ oder ergänze Wiederholungsläufe im Worksheet.",
+  "dispersionNoReplicates": "Streuungsanalyse benötigt mindestens 2 Replikate pro Versuchspunkt. Erhöhe die Replikate im Reiter „Design“ oder ergänze Wiederholungsläufe im Worksheet.",
   "dispersionZeroVar": "{n} Versuchspunkt(e) mit Varianz = 0 (alle Replikate identisch) — diese fließen nicht in das log-s²-Modell ein.",
   "dispersionMeanModel": "Modell für Mittelwert (μ)",
   "dispersionLogVarModel": "Modell für ln(s²)",

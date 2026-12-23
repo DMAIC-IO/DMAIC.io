@@ -21,7 +21,7 @@ import { formatNumber } from '../../../core/number-format.js';
  */
 
 /**
- * The dispersion analysis as the output side shows it.
+ * The dispersion analysis as the runs tab shows it.
  * @typedef {object} DispersionView
  * @property {string} lead
  * @property {Array<{ point: string, n: string, mean: string, sd: string, variance: string, lnVariance: string }>} groups

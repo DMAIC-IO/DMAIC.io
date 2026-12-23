@@ -121,9 +121,8 @@
 /* :first-child / :not(:first-child) resolve against the REAL DOM parent, not
    the display:contents-flattened tree. The Evaluate / Dispersion section
    headers are first-child of their region wrapper, so they lose the legacy
-   :not(:first-child) top margin — restore it explicitly (they always follow
-   the Results section + preview/grid). */
-.doe__eval-region > .dmike-split__output-section-header,
+   :not(:first-child) top margin — restore it explicitly for Dispersion, which
+   follows the Results section + preview/grid. Evaluate comes first on its tab. */
 .doe__dispersion-region > .dmike-split__output-section-header {
   margin-top: var(--spacing-lg);
 }
@@ -1206,7 +1205,7 @@
   /* The grid scrolls inside (sticky header, drawn rows follow the scroll). */
   display: flex;
   flex-direction: column;
-  max-height: 360px;
+  max-height: max(360px, 60vh);
   overflow: hidden;
 }
 
@@ -1598,10 +1597,24 @@
   margin-left: var(--spacing-2xs);
 }
 
+/* Tables on the runs tab stand outside a .dmike-split, which styles those on
+   the design tab (components.css). */
+.doe__tab--runs :is(.doe__evop-table, .doe__alias-table) {
+  font-variant-numeric: tabular-nums;
+}
+
+.doe__tab--runs :is(.doe__evop-table, .doe__alias-table) th {
+  border-bottom: 2px solid var(--color-border-primary);
+}
+
+.doe__tab--runs :is(.doe__evop-table, .doe__alias-table) tbody tr:hover td {
+  background: var(--color-bg-secondary);
+}
+
 /* ─── EVOP Summary ─── */
 
 .doe__evop-summary {
-  margin-top: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
   padding: var(--spacing-sm);
   background: var(--color-bg-primary);
   border: var(--border-width) solid var(--color-border-secondary);

@@ -54,6 +54,8 @@ suite('doe-planner tabs: tables', () => {
     assertEqual(h.$$('.doe__factors-table tbody tr.doe__factor-row').length, 3);
     const names = h.$$('.doe__factor-hard-check').map((el) => el.getAttribute('aria-label'));
     assertDeepEqual(names, ['A', 'B', 'C'].map((f) => `${f}: ${de('factorHardToChange')}`));
+    const levels = h.$$('.doe__factor-level-input').map((el) => el.getAttribute('aria-label'));
+    assertDeepEqual(levels.slice(0, 2), [1, 2].map((n) => `A: ${de('colLevels')} ${n}`));
   });
 
   test('one table row per response', async () => {
@@ -72,6 +74,7 @@ suite('doe-planner tabs: missing design', () => {
     section(h, 'runs').querySelector('.doe__go-factors-btn').click();
     await settle();
     assertDeepEqual(shown(h), ['factors']);
+    assert(document.activeElement === tab(h, 'factors'), 'the focus goes along');
   });
 
   test('a missing choice of the design type gets no button', async () => {
@@ -90,5 +93,16 @@ suite('doe-planner tabs: missing design', () => {
     }
     assert(section(h, 'runs').querySelector('.doe__preview-wrap'), 'the run table stays');
     assert(section(h, 'design').querySelector('.doe__eval-region'), 'the evaluation stays');
+  });
+
+  test('a valid plan without a design: says that it is being made, and why it could not', async () => {
+    const h = await mount(plan({ tab: 'runs' }));
+    const texts = () => ['design', 'runs'].map((id) => section(h, id).querySelector('.doe__placeholder p')?.textContent);
+    assertDeepEqual(texts(), [de('configReady'), de('configReady')]);
+    h.vm().applyGenerated = () => { throw new Error('test: no design'); };
+    await h.done();
+    assertEqual(h.vm().model.design, null);
+    assertDeepEqual(texts(), [de('generateFailed'), de('generateFailed')]);
+    assertEqual(h.$$('.doe__go-factors-btn').length, 0);
   });
 });
