@@ -347,6 +347,57 @@ export function buildModelMatrix(codedMatrix, opts = {}) {
  * @property {number[][]} XtXinv - Inverse of X'X (for SE, prediction intervals)
  */
 
+/** Inflation of a coefficient's variance from which the normal equations lose too many digits. */
+const ILL_CONDITIONED = 1e8;
+/** Share of a column that must be left beside the other columns; below, it is aliased (as in `estimableTerms`). */
+const RANK_TOL = 1e-8;
+
+/**
+ * Least squares by X = QR (Gram-Schmidt, each column orthogonalised twice).
+ * @param {number[][]} X  n×p model matrix
+ * @param {number[]} y
+ * @returns {{ beta: number[], XtXinv: number[][] }|null} null if X is rank-deficient
+ */
+function solveByOrthogonalisation(X, y) {
+  const n = X.length;
+  const p = X[0].length;
+  if (n < p) return null;
+  const dot = (a, b) => { let s = 0; for (let i = 0; i < n; i++) s += a[i] * b[i]; return s; };
+  /** @type {number[][]} */
+  const Q = [];
+  const R = Array.from({ length: p }, () => Array(p).fill(0));
+  for (let j = 0; j < p; j++) {
+    const v = X.map(row => row[j]);
+    const norm0 = Math.sqrt(dot(v, v));
+    for (let pass = 0; pass < 2; pass++) {
+      Q.forEach((q, k) => {
+        const c = dot(v, q);
+        R[k][j] += c;
+        for (let i = 0; i < n; i++) v[i] -= c * q[i];
+      });
+    }
+    const norm = Math.sqrt(dot(v, v));
+    if (!(norm > RANK_TOL * norm0)) return null;
+    R[j][j] = norm;
+    Q.push(v.map(x => x / norm));
+  }
+  // Solve R·x = b from the last row up.
+  const back = (b) => {
+    const x = Array(p).fill(0);
+    for (let j = p - 1; j >= 0; j--) {
+      let s = b[j];
+      for (let k = j + 1; k < p; k++) s -= R[j][k] * x[k];
+      x[j] = s / R[j][j];
+    }
+    return x;
+  };
+  const beta = back(Q.map(q => dot(q, y)));
+  // (X'X)⁻¹ = R⁻¹ R⁻ᵀ; `inv[k]` is column k of R⁻¹.
+  const inv = Q.map((_, k) => back(Q.map((_q, j) => (j === k ? 1 : 0))));
+  const XtXinv = beta.map((_, a) => beta.map((_b, b) => inv.reduce((s, col) => s + col[a] * col[b], 0)));
+  return { beta, XtXinv };
+}
+
 /**
  * Fit an OLS linear regression model: y = Xβ + ε
  * Uses the normal equations: β = (X'X)⁻¹ X'y
@@ -375,15 +426,16 @@ export function olsRegression(X, y) {
     }
   }
 
-  const XtXinv = matInverse(XtX);
-  if (!XtXinv) return null;
-
-  // β = (X'X)⁻¹ X'y
-  const beta = [];
-  for (let j = 0; j < p; j++) {
-    let s = 0;
-    for (let k = 0; k < p; k++) s += XtXinv[j][k] * Xty[k];
-    beta.push(s);
+  // β = (X'X)⁻¹ X'y; X'X squares the condition of X, so an ill-conditioned X
+  // (narrow factor ranges far from zero) is solved by orthogonalisation.
+  let XtXinv = matInverse(XtX);
+  let beta;
+  if (XtXinv && XtXinv.every((row, j) => row[j] * XtX[j][j] < ILL_CONDITIONED)) {
+    beta = XtXinv.map(row => row.reduce((s, v, k) => s + v * Xty[k], 0));
+  } else {
+    const exact = solveByOrthogonalisation(X, y);
+    if (!exact) return null;
+    ({ beta, XtXinv } = exact);
   }
 
   // Fitted values & residuals

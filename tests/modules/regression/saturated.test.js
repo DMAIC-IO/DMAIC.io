@@ -42,6 +42,22 @@ suite('regression: saturated model', () => {
     for (const row of result.anova.terms) assertDeepEqual([row.f, row.p], [null, null], row.term);
   });
 
+  for (const [low, high] of [[180, 220], [293, 298], [1000, 1005], [99.5, 100.5], [3000, 3050]]) {
+    test(`levels ${low}/${high}: still exact, also with an interaction excluded`, () => {
+      const sheet = twoCubed([[low, high], [low, high], [low, high]]);
+      const r = fitOf({}, sheet);
+      const half = (high - low) / 2;
+      r.yHat.forEach((/** @type {number} */ v, /** @type {number} */ i) => assertClose(v, sheet.y[i], 1e-6));
+      assertClose(r.SSR, r.SST, 1e-6);
+      assertClose(r._coefficients[r._termNames.indexOf('A·B·C')] * half ** 3, 0.15, 1e-6);
+      // Without B·C the fit is not exact, but its residuals are orthogonal to every column.
+      const open = fitOf({ excludedTerms: excludedExcept(Object.keys(EFFECTS).filter((id) => id !== 'B·C')) }, sheet);
+      const sum = open.residuals.reduce((/** @type {number} */ s, /** @type {number} */ e) => s + e, 0);
+      assertClose(sum, 0, 1e-6);
+      assertEqual(open.dfRes, 1);
+    });
+  }
+
   test('the sums of squares stay', () => {
     const r = fitOf();
     const a = ssItemsOf(r, t).find((x) => x.label === 'A');

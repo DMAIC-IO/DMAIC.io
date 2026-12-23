@@ -10,6 +10,7 @@
   "optimizeButton": "Optimieren",
   "optimizeSuccess": "Optimum gefunden (D = {D})",
   "diagnosticBlocked": "Optimieren blockiert",
+  "noR2": "Modell „{name}“ hat kein R²adj, weil für den Fehler kein Freiheitsgrad bleibt. Bitte in der Regression unwichtige Terme ausschließen und das Modell neu speichern.",
   "lowR2": "Modell „{name}“ hat R²adj = {value}, das ist unter dem Mindestwert für eine sinnvolle Optimierung.",
   "factorMismatch": "Modell „{name}“ hat eine andere Faktor-Struktur als die anderen ausgewählten Modelle.",
   "lackOfFit": "Modell „{name}“ zeigt einen signifikanten Anpassungs-Mangel (p = {value}). Die Polynomform passt nicht zu den Daten — vor der Optimierung neu anpassen.",

@@ -1,7 +1,7 @@
 /**
  * D.Mike — Zielgrößenoptimierung: Gründe, die das Optimieren sperren. Rein.
  *
- * Wie die Altform (`State.diagnose`): R²adj unter 0,5, signifikanter
+ * Wie die Altform (`State.diagnose`): R²adj unter 0,5 oder keines (gesättigtes Modell), signifikanter
  * Anpassungsmangel (p unter 0,05), und bei mehreren gewählten Modellen eine
  * andere Faktorstruktur als die des ersten. Dazu Vorgaben, mit denen die
  * Wunschfunktion nicht rechnen kann: Untergrenze nicht unter der Obergrenze,
@@ -17,7 +17,7 @@ export const MIN_R2_ADJ = 0.5;
 export const LOF_ALPHA = 0.05;
 
 /**
- * @typedef {{ type: 'lowR2'|'lackOfFit'|'factorMismatch'|'boundsOrder'|'targetOutside', name: string, value?: number,
+ * @typedef {{ type: 'lowR2'|'noR2'|'lackOfFit'|'factorMismatch'|'boundsOrder'|'targetOutside', name: string, value?: number,
  *   lower?: number, upper?: number, target?: number }} Reason
  * @typedef {{ id: string, name: string, rSqAdj: number|null, lofPValue: number|null, factorNames: string[] }} DiagnoseModel
  */
@@ -36,8 +36,8 @@ export function diagnose(selectedIds, models, specs) {
   const byId = new Map(models.map((m) => [m.id, m]));
   const chosen = selectedIds.map((id) => byId.get(id)).filter((m) => m !== undefined);
   for (const m of chosen) {
-    const r2 = m.rSqAdj ?? 0;
-    if (r2 < MIN_R2_ADJ) reasons.push({ type: 'lowR2', name: m.name, value: r2 });
+    if (m.rSqAdj == null) reasons.push({ type: 'noR2', name: m.name });
+    else if (m.rSqAdj < MIN_R2_ADJ) reasons.push({ type: 'lowR2', name: m.name, value: m.rSqAdj });
     if (typeof m.lofPValue === 'number' && Number.isFinite(m.lofPValue) && m.lofPValue < LOF_ALPHA) {
       reasons.push({ type: 'lackOfFit', name: m.name, value: m.lofPValue });
     }
@@ -62,7 +62,7 @@ export function diagnose(selectedIds, models, specs) {
  * @returns {string}
  */
 export function reasonText(r, t, lang) {
-  if (r.type === 'factorMismatch') return t('factorMismatch', { name: r.name });
+  if (r.type === 'factorMismatch' || r.type === 'noR2') return t(r.type, { name: r.name });
   const input = (/** @type {number|undefined} */ v) => formatNumber(v ?? 0, lang, { profile: 'input' });
   if (r.type === 'boundsOrder') return t('boundsOrder', { name: r.name, lower: input(r.lower), upper: input(r.upper) });
   if (r.type === 'targetOutside') return t('targetOutside', { name: r.name, target: input(r.target), lower: input(r.lower), upper: input(r.upper) });

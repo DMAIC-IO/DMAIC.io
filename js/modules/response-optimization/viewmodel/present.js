@@ -31,13 +31,13 @@ export const inputText = (v, lang) => (typeof v === 'number' && Number.isFinite(
 export const fixed = (v, lang, decimals) => (typeof v === 'number' && Number.isFinite(v) ? formatNumber(v, lang, { decimals }) : '');
 
 /**
- * Klasse des R²-Abzeichens: grün ab 0,8, gelb ab 0,5, sonst rot.
+ * Klasse des R²-Abzeichens: grün ab 0,8, gelb ab 0,5, sonst rot; neutral ohne R².
  * @param {number|null} v @returns {string}
  */
 export function r2Class(v) {
-  const r = v ?? 0;
-  if (r >= 0.8) return 'ro__r2 ro__r2--good';
-  if (r >= 0.5) return 'ro__r2 ro__r2--warn';
+  if (v == null) return 'ro__r2';
+  if (v >= 0.8) return 'ro__r2 ro__r2--good';
+  if (v >= 0.5) return 'ro__r2 ro__r2--warn';
   return 'ro__r2 ro__r2--bad';
 }
 

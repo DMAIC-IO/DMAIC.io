@@ -110,7 +110,7 @@
   "errInsufficientDf": "Zu wenige Datenpunkte für die gewählte Modellkomplexität.",
   "designNoticeAliased": "{term} ist aliasiert mit {with} und wurde ausgeschlossen.",
   "designNoticeSaturated": "Das Modell wäre gesättigt (kein Freiheitsgrad für den Fehler). Ausgeschlossen: {terms}. Wiederholungen oder Zentralpunkte ergänzen.",
-  "saturatedInfo": "Das Modell ist gesättigt: Es hat so viele Koeffizienten wie Messwerte. Für den Fehler bleibt kein Freiheitsgrad, deshalb gibt es weder F noch p. Welche Effekte herausragen, zeigt der Reiter „Effekte“. F und p erscheinen, sobald ein Term ausgeschlossen ist.",
+  "saturatedInfo": "Das Modell ist gesättigt: Es hat so viele Koeffizienten wie Messwerte. Für den Fehler bleibt kein Freiheitsgrad, deshalb gibt es weder F noch p. Bei mehreren X zeigt der Reiter „Effekte“, welche Effekte herausragen. F und p gibt es erst, wenn der Fehler Freiheitsgrade hat, zum Beispiel nach dem Ausschließen unwichtiger Terme.",
   "errAliasedTerms": "Das Modell ist nicht schätzbar: {term} ist aliasiert mit {with}.",
   "excludeAliasedTerm": "Term ausschließen",
   "errGeneric": "Bei der Berechnung ist ein Fehler aufgetreten.",

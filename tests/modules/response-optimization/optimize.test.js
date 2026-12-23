@@ -5,6 +5,7 @@
  */
 import { suite, test, assertEqual, assertDeepEqual, assertTrue, assertThrows } from '../../test-utils.js';
 import { diagnose, reasonText } from '../../../js/modules/response-optimization/domain/diagnose.js';
+import { r2Class } from '../../../js/modules/response-optimization/viewmodel/present.js';
 import { optimize, contourOf, CONTOUR_GRID } from '../../../js/modules/response-optimization/domain/optimize.js';
 import { effectiveSpec, seedSpec, yRangeOf, selectedIdsOf } from '../../../js/modules/response-optimization/domain/models.js';
 import { buildResponseSurface } from '../../../js/engines/response-optimization-engine.js';
@@ -35,12 +36,14 @@ suite('response-optimization: Sperrgründe', () => {
     assertDeepEqual(diagnose([], models, specs), []);
     assertDeepEqual(diagnose(['a'], models, specs), []);
     assertDeepEqual(diagnose(['b', 'a', 'c', 'gone'], models, specs), [
-      { type: 'lowR2', name: 'B', value: 0 },
+      { type: 'noR2', name: 'B' },
       { type: 'lackOfFit', name: 'B', value: 0.04 },
       { type: 'factorMismatch', name: 'C' },
     ]);
   });
   test('Texte mit drei Nachkommastellen in der Sprache', () => {
+    assertEqual(reasonText({ type: 'noR2', name: 'B' }, T, 'de'), 'noR2:{"name":"B"}');
+    assertDeepEqual([null, 0.9, 0.3].map(r2Class), ['ro__r2', 'ro__r2 ro__r2--good', 'ro__r2 ro__r2--bad']);
     assertEqual(reasonText({ type: 'lowR2', name: 'B', value: 0.3 }, T, 'de'), 'lowR2:{"name":"B","value":"0,300"}');
     assertEqual(reasonText({ type: 'lackOfFit', name: 'B', value: 0.0123 }, T, 'en'), 'lackOfFit:{"name":"B","value":"0.012"}');
     assertEqual(reasonText({ type: 'factorMismatch', name: 'C' }, T, 'en'), 'factorMismatch:{"name":"C"}');

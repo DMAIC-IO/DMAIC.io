@@ -10,6 +10,7 @@
   "optimizeButton": "Optimise",
   "optimizeSuccess": "Optimum found (D = {D})",
   "diagnosticBlocked": "Optimisation blocked",
+  "noR2": "Model \"{name}\" has no R²adj because no degree of freedom is left for the error. Please exclude unimportant terms in the Regression and save the model again.",
   "lowR2": "Model \"{name}\" has R²adj = {value}, which is below the minimum required for a meaningful optimisation.",
   "factorMismatch": "Model \"{name}\" has a different factor structure than the other selected models.",
   "lackOfFit": "Model \"{name}\" has a significant lack of fit (p = {value}). The polynomial form does not match the data — refit before optimising.",

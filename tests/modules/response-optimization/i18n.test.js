@@ -29,7 +29,7 @@ suite('response-optimization Texte in ui.<lang>.json', () => {
   test('Name, Beschreibung, Einsatz, Gründe und neue Texte; keine API-Blöcke', async () => {
     for (const lang of LANGS) {
       const t = await ui(lang);
-      for (const k of ['name', 'description', 'whenToUse', 'noModelSelected', 'emptyState', 'lowR2', 'lackOfFit', 'factorMismatch',
+      for (const k of ['name', 'description', 'whenToUse', 'noModelSelected', 'emptyState', 'lowR2', 'noR2', 'lackOfFit', 'factorMismatch',
         'optimizeSuccess', 'optimizeFailed', 'resultStale', 'missingModels', 'modelsLoading', 'specRejected']) {
         assertTrue(nonEmpty(t[k]), `${lang} ${k}`);
       }

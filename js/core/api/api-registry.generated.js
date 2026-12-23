@@ -25558,10 +25558,10 @@ export const API_REGISTRY = {
         "keysOf": "chartSettings",
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
-        "keys": SETTINGS_KEYS_2
+        "keys": SETTINGS_KEYS_4
       },
       "effectsNormalEdits": {
-        "type": SETTINGS_TYPE_8,
+        "type": SETTINGS_TYPE_9,
         "help": "",
         "bulk": false,
         "helpKey": "chartSettings.help",
@@ -25569,7 +25569,7 @@ export const API_REGISTRY = {
         "keysOf": "chartSettings",
         "keysHelp": "chartSettings.keys",
         "keysHelpSuffix": "help",
-        "keys": SETTINGS_KEYS_6
+        "keys": SETTINGS_KEYS_2
       },
       "mainEffectsEdits": {
         "type": SETTINGS_TYPE_9,
