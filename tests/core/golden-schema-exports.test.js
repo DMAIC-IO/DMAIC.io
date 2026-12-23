@@ -103,6 +103,22 @@ const ADDED_WITHOUT_BUMP = {
 };
 
 /**
+ * Modules added since the newest golden, with the release that ships them.
+ * Goldens come only from release tags, so such a module cannot be in one yet.
+ * The exemption ends when VERSION reaches that release: from then on the
+ * tests fail until its golden is generated and registered.
+ * @type {Record<string, string>}
+ */
+const ADDED_SINCE_GOLDEN = {
+  'attribute-capability': '2.12.0',
+};
+
+/** The modules the newest golden has to carry. @returns {string[]} */
+const expectedInNewest = () => [...CONVERTED]
+  .filter((id) => !(id in ADDED_SINCE_GOLDEN && cmp(VERSION, ADDED_SINCE_GOLDEN[id]) < 0))
+  .sort();
+
+/**
  * Schema bumps whose migration changes nothing but the version: the stored
  * form only gained optional fields an older state never holds (the worksheet's
  * `rowIds`, the row-keyed annotations of the control charts). Their restored state is
@@ -164,8 +180,8 @@ const cmp = (a, b) => {
 suite('Golden exports v2 (_schema form) — files', () => {
   // A release golden holds the modules that release had: a module added later
   // cannot appear in an older one (cf. 4b2748d0 for PATCH releases). So the
-  // newest golden carries exactly every current module, and each older one
-  // only modules the next newer golden still has — no module ever disappears.
+  // newest golden carries exactly every current module (except those awaiting
+  // their release, ADDED_SINCE_GOLDEN), and each older one only modules the next newer golden still has — no module ever disappears.
   test('cover every module, each state named after its module', async () => {
     /** @type {Set<string>|null} */
     let newer = null;
@@ -174,7 +190,7 @@ suite('Golden exports v2 (_schema form) — files', () => {
       const list = instances(doc);
       const ids = list.map((i) => i.moduleId).sort();
       assertEqual(new Set(ids).size, ids.length, `${file}: one instance per module`);
-      if (newer === null) assertDeepEqual(ids, [...CONVERTED].sort(), `${file}: every current module`);
+      if (newer === null) assertDeepEqual(ids, expectedInNewest(), `${file}: every current module`);
       else {
         const later = newer;
         assertDeepEqual(ids.filter((id) => !later.has(id)), [], `${file}: only modules the next release still has`);
@@ -194,7 +210,7 @@ suite('Golden exports v2 (_schema form) — files', () => {
   // Goldens are generated only from release tags (tools/golden-exports/generate.mjs),
   // so between a schema bump and the next release the newest golden is behind;
   // the release regenerates it. Guarded here: it is never AHEAD of the code and
-  // it misses no module. The restore suite below checks the migration from the
+  // it misses no released module (ADDED_SINCE_GOLDEN). The restore suite below checks the migration from the
   // golden form to the current one.
   test(`${CURRENT} is not newer than any module's schema and covers every module (regenerated at release)`, async () => {
     const doc = JSON.parse(await fetchText(CURRENT));
@@ -202,7 +218,7 @@ suite('Golden exports v2 (_schema form) — files', () => {
     // (every PATCH) has none of its own, so the newest one may be older.
     assertTrue(cmp(doc.appVersion, VERSION) <= 0, 'newest golden is not newer than the app');
     const list = instances(doc);
-    assertDeepEqual(list.map((i) => i.moduleId).sort(), [...CONVERTED].sort(), 'every registered module');
+    assertDeepEqual(list.map((i) => i.moduleId).sort(), expectedInNewest(), 'every registered module');
     for (const { moduleId, saved } of list) {
       const current = (await modelOf(moduleId)).schema.version;
       assertTrue(cmpSchema(saved._schema.version, current) <= 0, `${moduleId}: golden ${saved._schema.version} is newer than ${current}`);

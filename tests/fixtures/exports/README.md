@@ -168,7 +168,9 @@ Jeder MINOR/MAJOR-Bump muss:
    setzen. Bis dahin darf die neueste Datei hinter einem Versionssprung
    zurückliegen; der Test „is not newer than any module's schema and covers
    every module“ schlägt nur fehl, wenn sie neuer als der Code ist oder ein
-   Modul fehlt.
+   Modul fehlt. Ein neues Modul trägt man bis dahin mit seinem Release in
+   `ADDED_SINCE_GOLDEN` ein (gleiche Testdatei); ab diesem Release verlangt
+   der Test es wieder.
 
 Die Tests in `migrations.test.js` laden alle Fixtures via `fetch()` und prüfen,
 dass sie sauber bis zur aktuellen Version migrieren. Schlägt der Test fehl,
