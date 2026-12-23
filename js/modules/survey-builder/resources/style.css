@@ -412,3 +412,34 @@
 .survey-builder__row--differs td {
   background: color-mix(in srgb, var(--color-warning) 12%, transparent);
 }
+
+.survey-builder__import {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.survey-builder__import-options {
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
+.survey-builder__import-option {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-xs) 0;
+}
+
+.survey-builder__import-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.survey-builder__import-detail {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}

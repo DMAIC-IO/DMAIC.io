@@ -287,6 +287,13 @@
         "command": "An empty object; the command takes no arguments."
       }
     },
+    "importRecipients": {
+      "help": "Append several recipients to the list at once, as not sent yet. In the interface they come from the stakeholder analysis: name, category as the group and role as the note, as a copy. Influence, interest, attitude and notes stay there. Returns the number of new recipients.",
+      "params": {
+        "recipients": "The new recipients, each with name (not empty), organisation, group, email and note.",
+        "command": "The command as one object with recipients."
+      }
+    },
     "setRecipientField": {
       "help": "Set a field of a recipient: name, organisation, group, e-mail or note.",
       "params": {

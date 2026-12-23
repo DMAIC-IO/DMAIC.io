@@ -250,6 +250,9 @@
         <button class="btn btn--sm btn--secondary" type="button" data-ref="addRecipient" data-help-key="modules.survey-builder.actions.addRecipient.help" x-command="addRecipient">
           <span class="icon icon--sm" data-icon="action.add" aria-hidden="true"></span><span x-text="t('addRecipient')"></span>
         </button>
+        <button class="btn btn--sm btn--secondary" type="button" data-ref="importStakeholders" data-help-key="modules.survey-builder.actions.importRecipients.help" :disabled="stakeholdersBlocked !== null" :title="stakeholdersBlocked" @click="openStakeholderImport()">
+          <span class="icon icon--sm" data-icon="module.stakeholder-analysis" aria-hidden="true"></span><span x-text="t('importStakeholders')"></span>
+        </button>
         <button class="btn btn--sm btn--secondary" type="button" data-ref="exportAllRecipients" data-help-key="modules.survey-builder.asyncTasks.buildAllRecipientFiles.help" x-show="hasRecipients" @click="exportAllRecipients()">
           <span class="icon icon--sm" data-icon="action.download" aria-hidden="true"></span><span x-text="t('exportAllRecipients')"></span>
         </button>
@@ -645,5 +648,24 @@
         </div>
       </div>
     </section>
+  </div>
+
+  <!-- Form of the stakeholder dialog: kept hidden here, lent to the dialog service. -->
+  <div hidden>
+    <div class="survey-builder__import" x-ref="stakeholderForm">
+      <p class="survey-builder__hint" x-text="t('stakeholdersHint')"></p>
+      <div class="survey-builder__import-options">
+        <template x-for="o in state.stakeholders" :key="o.key">
+          <label class="field-check survey-builder__import-option" data-help-key="" :data-stakeholder="o.key">
+            <input type="checkbox" :value="o.key" x-model="state.pickedStakeholders">
+            <span class="survey-builder__import-text">
+              <span x-text="o.name"></span>
+              <span class="survey-builder__import-detail" x-text="stakeholderDetail(o)"></span>
+            </span>
+            <span class="survey-builder__import-detail" x-show="o.known" x-text="t('stakeholderKnown')"></span>
+          </label>
+        </template>
+      </div>
+    </div>
   </div>
 </div>

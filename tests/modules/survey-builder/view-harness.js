@@ -132,6 +132,8 @@ export async function mount(model = null, { confirm = true, chartManager = null,
   const states = { [INSTANCE]: model };
   const notes = [];
   const confirms = [];
+  /** @type {any[]} open form dialogs */
+  const forms = [];
   const context = {
     instances: instances ?? { list: () => [], read: async () => ({}), interact: async () => ({ ok: false, results: [] }) },
     instanceId: INSTANCE,
@@ -150,7 +152,15 @@ export async function mount(model = null, { confirm = true, chartManager = null,
     i18n: i18n({ t: (k, p) => (k.startsWith(`modules.${ID}.`) ? tr(k.slice(ID.length + 9), p) : k), tf: () => tr, getLanguage: () => 'de' }),
     eventBus: bus,
     notify: (msg, type) => notes.push([msg, type]),
-    dialog: { confirm: async (opts) => { confirms.push(opts); return confirm; } },
+    dialog: {
+      confirm: async (opts) => { confirms.push(opts); return confirm; },
+      // The content stays in its holder; confirm and cancel work as in the service.
+      form: (o) => new Promise((resolve) => {
+        const end = (v) => { const i = forms.indexOf(f); if (i >= 0) { forms.splice(i, 1); resolve(v); } };
+        const f = { o, confirm: () => { if (o.onConfirm(o.content) !== false) end(true); }, cancel: () => end(false) };
+        forms.push(f);
+      }),
+    },
     chartManager: null,
     theme: 'light',
     language: 'de',
@@ -165,7 +175,7 @@ export async function mount(model = null, { confirm = true, chartManager = null,
   await settle();
   const vm = () => Alpine.$data(container.querySelector('[x-data]'));
   return {
-    container, vm, notes, confirms, events, states, bus,
+    container, vm, notes, confirms, forms, events, states, bus,
     /** How many handlers listen to an event. @param {string} name */
     listeners: (name) => handlers.filter(([n]) => n === name).length,
     /** Tears the module down, as a view switch does. */

@@ -364,6 +364,31 @@ suite('survey-builder commands — recipients', () => {
   });
 });
 
+suite('survey-builder commands — importRecipients', () => {
+  const row = (name, over = {}) => ({ name, organisation: '', group: 'Kunde', email: '', note: 'Einkauf', ...over });
+
+  test('appends the recipients as not sent, each with an id of its own, and returns their number', () => {
+    const m = load(MIXED);
+    const before = copy(m.toJSON().recipients);
+    assertEqual(m.importRecipients({ recipients: [row(' Anna '), row('Bernd')] }), 2);
+    const all = m.toJSON().recipients;
+    assertDeepEqual(all.slice(0, before.length), before);
+    const added = all.slice(before.length);
+    assertDeepEqual(added.map(({ id: _id, ...r }) => r), [
+      { name: 'Anna', organisation: '', group: 'Kunde', email: '', note: 'Einkauf', sentAt: null, sentVersion: null },
+      { name: 'Bernd', organisation: '', group: 'Kunde', email: '', note: 'Einkauf', sentAt: null, sentVersion: null },
+    ]);
+    assertEqual(new Set(all.map((r) => r.id)).size, all.length);
+  });
+
+  test('a recipient without a name is refused and nothing is added', () => {
+    const m = load(MIXED);
+    const n = m.recipients.length;
+    assertThrows(() => m.importRecipients({ recipients: [row('Anna'), row('  ')] }));
+    assertEqual(m.recipients.length, n);
+  });
+});
+
 suite('survey-builder commands — markAllSent', () => {
   test('stamps every recipient with the same time and the current version, and keeps who has answered', () => {
     const m = load(MIXED);

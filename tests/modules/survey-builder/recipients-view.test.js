@@ -271,6 +271,98 @@ suite('survey-builder recipients: all files', () => {
   });
 });
 
+suite('survey-builder recipients: from the stakeholder analysis', () => {
+  const person = (id, name, category = 'kunde') => ({ id, name, role: 'Einkauf', power: 3, interest: 3, support: 'neutral', category, notes: 'vertraulich' });
+  /**
+   * An instances service over `{ instanceId: stakeholders }`; the object may
+   * change later. As in the app, the people come only when asked for by name.
+   */
+  const analyses = (found) => ({
+    list: ({ modules }) => (modules.includes('stakeholder-analysis') ? Object.keys(found).map((instanceId) => ({ instanceId, title: '' })) : []),
+    read: async (id, { fields = [] } = {}) => ({
+      stakeholders: fields.includes('stakeholders') ? structuredClone(found[id]) : { $bulk: true, kind: 'table', rowCount: found[id].length, columns: [] },
+    }),
+    interact: async () => ({ ok: false, results: [] }),
+  });
+  const button = (h) => h.$('[data-ref="importStakeholders"]');
+  const box = (h, key) => h.$(`[data-stakeholder="${key}"] input`);
+  const open = async (h) => {
+    button(h).click();
+    await until(() => h.forms.length === 1);
+    assertEqual(h.forms.length, 1, 'dialog');
+  };
+
+  test('without an analysis the button is disabled with the reason, and follows the project', async () => {
+    const found = {};
+    const h = await mount(withRecipients(), { instances: analyses(found) });
+    assertEqual(button(h).disabled, true);
+    assertEqual(button(h).title, de('stakeholdersNoSource'));
+    found.sa = [person('1', 'Clara')];
+    h.bus.emit('module:added', {});
+    await settle();
+    assertEqual(button(h).disabled, false);
+    h.destroy();
+    assertEqual(h.listeners('module:added'), 0);
+  });
+
+  test('the chosen stakeholders are appended in one step; someone in the list is marked and not preselected', async () => {
+    const h = await mount(withRecipients(), { instances: analyses({ sa: [person('1', 'Anna'), person('2', 'Clara', 'behoerde'), person('3', 'Dora')] }) });
+    await open(h);
+    assertDeepEqual(['sa:1', 'sa:2', 'sa:3'].map((k) => box(h, k).checked), [false, true, true]);
+    assertTrue(h.$('[data-stakeholder="sa:1"]').textContent.includes(de('stakeholderKnown')));
+    box(h, 'sa:3').click();
+    await settle();
+    h.forms[0].confirm();
+    await settle();
+    assertEqual(h.calls('importRecipients').length, 1);
+    const added = h.vm().model.recipients.slice(2).map((r) => [r.name, r.group, r.note, r.sentAt]);
+    assertDeepEqual(added, [['Clara', de('stakeholderCategory.authority'), 'Einkauf', null]]);
+    assertDeepEqual(h.notes, [[de('stakeholdersImported', { n: 1 }), 'success']]);
+  });
+
+  test('cancelled or with nothing ticked, nothing is added', async () => {
+    const h = await mount(withRecipients(), { instances: analyses({ sa: [person('1', 'Clara')] }) });
+    await open(h);
+    h.forms[0].cancel();
+    await settle();
+    await open(h);
+    box(h, 'sa:1').click();
+    await settle();
+    h.forms[0].confirm();
+    await settle();
+    assertEqual(h.forms.length, 0);
+    assertEqual(h.calls('importRecipients').length, 0);
+    assertEqual(h.vm().model.recipients.length, 2);
+  });
+
+  test('an analysis without named stakeholders gives an info toast instead of a dialog', async () => {
+    const h = await mount(withRecipients(), { instances: analyses({ sa: [person('1', '')] }) });
+    button(h).click();
+    await until(() => h.notes.length > 0);
+    assertDeepEqual(h.notes, [[de('stakeholdersNone'), 'info']]);
+    assertEqual(h.forms.length, 0);
+  });
+
+  test('an analysis that cannot be read gives an error toast; the next click works again', async () => {
+    const instances = analyses({ sa: [person('1', 'Clara')] });
+    const read = instances.read;
+    instances.read = async () => { throw new Error('gone'); };
+    const h = await mount(withRecipients(), { instances });
+    const warn = console.warn;
+    console.warn = () => {};
+    try {
+      button(h).click();
+      await until(() => h.notes.length > 0);
+    } finally {
+      console.warn = warn;
+    }
+    assertDeepEqual(h.notes, [[de('stakeholdersFailed'), 'error']]);
+    instances.read = read;
+    await open(h);
+    h.forms[0].cancel();
+  });
+});
+
 suite('survey-builder recipients: reading answers', () => {
   const note = (file, reason) => de('importFileNote', { file, reason });
 

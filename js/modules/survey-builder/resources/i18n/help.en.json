@@ -20,7 +20,7 @@
         {
           "type": "definition",
           "term": "Recipients",
-          "content": "Create one HTML file per recipient, one at a time or for all at once as a ZIP. Unpack the ZIP before sending: each person gets only their own file. The list shows who received which version and who has already answered."
+          "content": "Fill the list by hand or take over people from the stakeholder analysis; name, category (as the group) and role (as the note) are copied. Create one HTML file per recipient, one at a time or for all at once as a ZIP. Unpack the ZIP before sending: each person gets only their own file. The list shows who received which version and who has already answered."
         },
         {
           "type": "definition",

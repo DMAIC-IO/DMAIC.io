@@ -14,5 +14,10 @@
   "kano.catR": "modules.kano.catR",
   "kano.catQ": "modules.kano.catQ",
   "kano.chartX": "modules.kano.chartX",
-  "kano.chartY": "modules.kano.chartY"
+  "kano.chartY": "modules.kano.chartY",
+  "stakeholderCategory.intern": "modules.stakeholder-analysis.categoryIntern",
+  "stakeholderCategory.extern": "modules.stakeholder-analysis.categoryExtern",
+  "stakeholderCategory.customer": "modules.stakeholder-analysis.categoryCustomer",
+  "stakeholderCategory.supplier": "modules.stakeholder-analysis.categorySupplier",
+  "stakeholderCategory.authority": "modules.stakeholder-analysis.categoryAuthority"
 }

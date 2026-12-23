@@ -9,6 +9,9 @@
  * @property {boolean} rankingOpen
  * @property {string[]} vocSelected
  * @property {number} kanoRev
+ * @property {boolean} hasStakeholders
+ * @property {any[]} stakeholders
+ * @property {string[]} pickedStakeholders
  */
 
 /**

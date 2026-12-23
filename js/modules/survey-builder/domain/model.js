@@ -480,6 +480,20 @@ export class SurveyModel extends defineModel({
         return id;
       },
     }),
+    importRecipients: command({
+      params: {
+        recipients: list(object({
+          name: text({ trim: true, nonEmpty: true }), organisation: text(), group: text(), email: text(), note: text(),
+        })),
+      },
+      returns: number({ integer: true }),
+      run({ recipients }) {
+        for (const { name, organisation, group, email, note } of recipients) {
+          this.recipients.push({ id: uid(), name, organisation, group, email, note, sentAt: null, sentVersion: null });
+        }
+        return recipients.length;
+      },
+    }),
     setRecipientField: command({
       params: { recipientId: idOf('recipients'), field: oneOf(['name', 'organisation', 'group', 'email', 'note']), value: text() },
       run({ recipientId, field, value }) { this.recipients.find((r) => r.id === recipientId)[field] = value; },

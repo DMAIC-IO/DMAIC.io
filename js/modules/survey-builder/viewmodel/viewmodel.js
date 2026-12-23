@@ -35,6 +35,7 @@ import { propertiesView } from './properties.js';
 import { conditionsView } from './conditions.js';
 import { questionnaireView } from './questionnaire.js';
 import { recipientsView } from './recipients.js';
+import { stakeholdersView } from './stakeholders.js';
 import { responsesView } from './responses.js';
 import { resultsView } from './results.js';
 import { chartsView } from './charts.js';
@@ -286,5 +287,5 @@ export default createModule({
     return copy;
   },
 
-  view: [outlineView, propertiesView, conditionsView, questionnaireView, recipientsView, responsesView, resultsView, chartsView, handoverView, tableExportsView],
+  view: [outlineView, propertiesView, conditionsView, questionnaireView, recipientsView, stakeholdersView, responsesView, resultsView, chartsView, handoverView, tableExportsView],
 });

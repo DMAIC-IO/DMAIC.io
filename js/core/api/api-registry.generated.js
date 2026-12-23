@@ -29955,6 +29955,27 @@ export const API_REGISTRY = {
         "keysHelp": "actions.addRecipient.params",
         "keys": {}
       },
+      "importRecipients": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "number",
+        "help": "",
+        "keysOf": "importRecipients",
+        "keysHelp": "actions.importRecipients.params",
+        "keys": {
+          "recipients": {
+            "type": "{ name: string, organisation: string, group: string, email: string, note: string }[]",
+            "help": ""
+          }
+        }
+      },
       "setRecipientField": {
         "target": "model",
         "params": [

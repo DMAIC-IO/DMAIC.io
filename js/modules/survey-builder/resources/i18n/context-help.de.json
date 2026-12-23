@@ -287,6 +287,13 @@
         "command": "Ein leeres Objekt; das Kommando nimmt keine Angaben."
       }
     },
+    "importRecipients": {
+      "help": "Mehrere Empfänger auf einmal ans Ende der Liste setzen, als noch nicht verschickt. In der Oberfläche kommen sie aus der Stakeholder-Analyse: Name, Kategorie als Gruppe und Rolle als Notiz, als Kopie. Einfluss, Interesse, Haltung und Notizen bleiben dort. Liefert die Zahl der neuen Empfänger.",
+      "params": {
+        "recipients": "Die neuen Empfänger, je mit name (nicht leer), organisation, group, email und note.",
+        "command": "Das Kommando als ein Objekt mit recipients."
+      }
+    },
     "setRecipientField": {
       "help": "Ein Feld eines Empfängers setzen: Name, Organisation, Gruppe, E-Mail oder Notiz.",
       "params": {

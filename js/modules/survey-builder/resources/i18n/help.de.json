@@ -20,7 +20,7 @@
         {
           "type": "definition",
           "term": "Empfänger",
-          "content": "Je Empfänger eine eigene HTML-Datei erzeugen, einzeln oder für alle auf einmal als ZIP. Das ZIP vor dem Verschicken entpacken: Jeder bekommt nur seine eigene Datei. Die Liste zeigt, wer welche Version bekommen und wer schon geantwortet hat."
+          "content": "Die Liste von Hand füllen oder Personen aus der Stakeholder-Analyse übernehmen; kopiert werden Name, Kategorie (als Gruppe) und Rolle (als Notiz). Je Empfänger eine eigene HTML-Datei erzeugen, einzeln oder für alle auf einmal als ZIP. Das ZIP vor dem Verschicken entpacken: Jeder bekommt nur seine eigene Datei. Die Liste zeigt, wer welche Version bekommen und wer schon geantwortet hat."
         },
         {
           "type": "definition",

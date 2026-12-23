@@ -4,10 +4,11 @@
  * Not stored: the selected section of the draft (the selected question is a
  * view field of the model), the rows of the condition editor before they
  * hold a source and an option, the expanded responses, the open ranking,
- * the free texts ticked for the VoC tree and a counter that renews the list
- * of Kano instances.
+ * the free texts ticked for the VoC tree, a counter that renews the list of
+ * Kano instances, and the stakeholders on offer as recipients with those
+ * ticked.
  */
-import { defineState, list, object, text, boolean, number } from '../../../core/model.js';
+import { defineState, list, object, text, boolean, number, unchecked } from '../../../core/model.js';
 
 export const UiState = defineState({
   selectedSectionId: text({ nullable: true }),
@@ -16,4 +17,7 @@ export const UiState = defineState({
   rankingOpen: boolean(),
   vocSelected: list(text()),
   kanoRev: number({ integer: true }),
+  hasStakeholders: boolean(),
+  stakeholders: list(unchecked()),
+  pickedStakeholders: list(text()),
 });
