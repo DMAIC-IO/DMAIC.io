@@ -244,6 +244,10 @@ suite('process-capability: Viewmodel im Browser', () => {
     assertTrue(!/undefined|NaN/.test(h.container.textContent), 'Lücke in der Ansicht');
   });
 
+  test('die Achse des Histogramms heißt nach dem, was gezeichnet ist: Dichte', () => {
+    assertEqual(tr('histogramYLabel'), 'Dichte');
+  });
+
   test('λ steht ohne Rundung in Formel, Tabelle und Achse', async () => {
     const h = await mount(stored({}, { evaluation: 'boxcox', boxcoxLambda: 0.125 }));
     const vm = h.vm();
