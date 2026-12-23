@@ -51,6 +51,17 @@ suite('histogram-chart: densityCurves', () => {
     m.done();
   });
 
+  test('a curve with clipAboveBars leaves the bars readable: at most half as high again as the tallest', () => {
+    const at = (peak) => {
+      const m = mount({ bins: BINS, densityCurves: [{ points: curvePoints(peak), clipAboveBars: true }] });
+      const { yMax } = m.chart._getDataExtent();
+      m.done();
+      return yMax;
+    };
+    assertEqual(Math.abs(at(130) - 0.9) < 1e-12, true);
+    assertEqual(Math.abs(at(0.7) - 0.7) < 1e-12, true);
+  });
+
   test('no densityCurves renders as before', () => {
     const m = mount({ bins: BINS });
     assertEqual(m.chart._svg.querySelectorAll('.chart-histogram__density-curve').length, 0);

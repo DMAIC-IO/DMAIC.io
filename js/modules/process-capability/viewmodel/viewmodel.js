@@ -151,7 +151,7 @@ export default createModule({
       /** Gilt die feste Untergruppengröße? */
       get showSubgroupSize() { return !!this.activeParams?.includes('subgroupSize'); },
       /** Gilt die ID-Spalte? */
-      get showSubgroupColumn() { return !this.model.embeddedValues && this.model.params.subgroupMode === 'column'; },
+      get showSubgroupColumn() { return !this.model.embeddedValues && this.showNormalTheory && this.model.params.subgroupMode === 'column'; },
       /** Hinweis unter der Untergruppengröße. */
       get subgroupSizeHint() { return this.t(this.model.embeddedValues ? 'subgroupEmbeddedHint' : 'subgroupHint'); },
       /** Gilt die Spannweite der gleitenden Spannweiten? */

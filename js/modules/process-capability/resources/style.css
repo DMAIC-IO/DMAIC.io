@@ -74,6 +74,7 @@
 .pc__fit {
   display: flex;
   flex-direction: column;
+  align-items: flex-start; /* shrink to the text: the help mark sits beside it, not outside the panel */
   gap: var(--spacing-xs);
   margin-bottom: var(--spacing-lg);
 }

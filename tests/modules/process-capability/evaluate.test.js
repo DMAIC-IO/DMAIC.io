@@ -181,6 +181,20 @@ suite('process-capability: an evaluation that cannot be applied', () => {
     const large = SKEWED.map((v) => 100000 + v);
     assertEqual(reason({ evaluation: 'boxcox', boxcoxLambda: -3, usl: 100020 }, large), 'errPrecision()');
   });
+  test('Box-Cox takes measurements far from 0: the spread is judged on the transformed scale', () => {
+    for (const [at, scale] of [[500, 10], [1000, 20], [10000, 500]]) {
+      const values = SKEWED.map((v) => at + (scale * v) / 5);
+      for (const boxcoxLambda of [null, -3]) {
+        const a = analysis({ evaluation: 'boxcox', boxcoxLambda, usl: at + 6 * scale }, values);
+        assertEqual(a.hint, null);
+        assertTrue(Number.isFinite(a.result?.Cpk) && a.result.transformed.sigmaWithin > 0, `${at} ± ${scale}, λ = ${boxcoxLambda}`);
+      }
+    }
+  });
+  test('Box-Cox with a median moving range of 0 still names the estimator', () => {
+    const steps = Array.from({ length: 30 }, (_, i) => (i < 20 ? 500 : 510));
+    assertEqual(reason({ evaluation: 'boxcox', boxcoxLambda: -1, usl: 600, withinMethod: 'medianMR' }, steps), 'errNoWithinSpread()');
+  });
   test('equal values: the message of the normal evaluation', () => {
     assertEqual(reason({ evaluation: 'weibull', usl: 12 }, [3, 3, 3, 3, 3, 3]), 'errNoSpread()');
   });

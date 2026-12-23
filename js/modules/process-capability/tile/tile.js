@@ -50,10 +50,10 @@ export default createTile({
         if (!a || a.empty) return ctx.i18n.t(a ? 'dashboard.capabilityEmpty' : 'dashboard.capabilityNoData');
         return a.result ? null : ctx.i18n.t('dashboard.capabilityNoData');
       },
-      /** Hinweis der Analyse (Grund für ein fehlendes Ergebnis, Schätzer, Konfidenz), sonst die Warnung zur Verteilung, sonst null. */
+      /** Warnung zur Verteilung und Hinweis der Analyse (Grund für ein fehlendes Ergebnis, Schätzer, Konfidenz), sonst null. */
       get hint() {
         const a = analysisOf(this);
-        return a && !a.empty ? a.hint ?? a.warning : null;
+        return a && !a.empty ? [a.warning, a.hint].filter(Boolean).join(' ') || null : null;
       },
       get metrics() {
         const r = analysisOf(this)?.result;

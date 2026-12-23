@@ -1392,6 +1392,13 @@ suite('dashboard tiles: process-capability', () => {
     host.remove();
   });
 
+  test('a hint does not hide the warning: both are shown, the warning first', () => {
+    const skewed = Array.from({ length: 60 }, (_, i) => 5 * (-Math.log(1 - (i + 0.5) / 60)) ** (1 / 1.5));
+    const { hint } = capVm(capState(skewed, { usl: 18, withinMethod: 'pooled' }));
+    assertTrue(hint.includes('warnNormal') && hint.includes('methodFallbackHint'), hint);
+    assertTrue(hint.indexOf('warnNormal') < hint.indexOf('methodFallbackHint'), hint);
+  });
+
   test('showChart off: figures only, no chart', async () => {
     const { host, cm } = await renderCap(CAP_STATE, { showChart: false });
     assertEqual(cm.made.length, 0);

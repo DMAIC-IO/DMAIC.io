@@ -345,6 +345,20 @@ suite('process-capability: Viewmodel im Browser', () => {
     assertEqual(mod.historyCan('redo'), true);
   });
 
+  test('Modus Spalte mit einer Verteilung: der ID-Spalten-Wähler ist weg und kommt mit „normal“ zurück', async () => {
+    const h = await mount(stored({ subgroupColumnRef: A2 }, { subgroupMode: 'column' }));
+    const vm = h.vm();
+    const picker = () => h.container.querySelector('[data-ref="subgroup-picker-wrap"]');
+    assertTrue(!!picker(), 'Wähler fehlt im Modus Spalte');
+    vm.model.params.evaluation = 'weibull';
+    await settle();
+    assertEqual(picker(), null);
+    vm.model.params.evaluation = 'normal';
+    await settle();
+    assertTrue(!!picker(), 'Wähler kommt nicht zurück');
+    assertDeepEqual(plain(vm.model.subgroupColumnRef), A2);
+  });
+
   test('Modus Größe: Messspalte wechselt aufs andere Blatt, ID-Spalte bleibt', async () => {
     const h = await mount(stored({ subgroupColumnRef: A2 }));
     const vm = h.vm();

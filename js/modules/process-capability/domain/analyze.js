@@ -12,6 +12,7 @@ import {
   SUBGROUP_METHODS,
 } from '../../../engines/sigma-within-engine.js';
 import { boxCoxCapability, quantileCapability } from '../../../engines/nonnormal-capability-engine.js';
+import { boxCox } from '../../../engines/box-cox-engine.js';
 import { applicability, checkFit, fitOf, isDistribution, lambdaOf, suggest } from './evaluate.js';
 import { subgroupAllowed } from './columns.js';
 import { parseNumeric } from '../../../core/datagrid/datagrid-utils.js';
@@ -75,13 +76,21 @@ function hintOf({ errorKey, errorVars }) {
 /**
  * Why Cp and Cpk do not exist for a result: no spread at all, or none that
  * the chosen estimator sees (a median moving range of 0, constant subgroups).
- * @param {{ xmin: number, xmax: number, sigmaWithin: number }} r
+ * After Box-Cox the spread is judged on the transformed scale and only against
+ * rounding: far from 0 a negative λ leaves a tiny but exact spread around a
+ * large mean, and `applicability` has already ruled out lost precision.
+ * @param {{ xmin: number, xmax: number, sigmaWithin: number|null, transformed?: { lambda: number, sigmaWithin: number }|null }} r
  * @returns {Hint|null}
  */
 function spreadHint(r) {
   if (r.xmin === r.xmax) return { key: 'errNoSpread', params: {} };
+  if (r.transformed) {
+    const { lambda, sigmaWithin } = r.transformed;
+    const size = Math.max(Math.abs(boxCox(r.xmin, lambda)), Math.abs(boxCox(r.xmax, lambda)));
+    return sigmaWithin > 8 * Number.EPSILON * size ? null : { key: 'errNoWithinSpread', params: {} };
+  }
   const scale = Math.max(Math.abs(r.xmin), Math.abs(r.xmax));
-  return r.sigmaWithin > NO_SPREAD * scale ? null : { key: 'errNoWithinSpread', params: {} };
+  return (r.sigmaWithin ?? 0) > NO_SPREAD * scale ? null : { key: 'errNoWithinSpread', params: {} };
 }
 
 /**
@@ -234,7 +243,7 @@ export function analyze(model, read) {
   try {
     const lambda = boxcox ? lambdaOf(values, p.boxcoxLambda) : null;
     const result = lambda === null ? { ...engineAnalyze(params, values), ...NORMAL_EXTRAS } : boxCoxCapability(params, lambda, values);
-    const flat = spreadHint(result.transformed ? { ...result, sigmaWithin: result.transformed.sigmaWithin } : result);
+    const flat = spreadHint(result);
     if (flat) return none({ hint: flat });
     if (confidence.limited) hint ??= { key: 'confidenceHint', params: {} };
     const check = checkFit(values, boxcox ? 'boxcox' : 'normal', lambda);

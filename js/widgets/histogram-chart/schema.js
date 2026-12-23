@@ -13,7 +13,7 @@ export default chartWidget({
     orientation: oneOf(['vertical', 'horizontal'], opt), binWidth: number({ ...opt, nullable: true, exclusiveMin: 0 }),
     binMethod: oneOf(['sturges', 'scott', 'freedman-diaconis', 'manual'], ed), binCount: number({ ...ed, nullable: true, integer: true, min: 1 }),
     // Density curves of the module, points as [x, density].
-    densityCurves: list(object({ points: list(list(number())), color: text(opt), label: text(opt) }), opt),
+    densityCurves: list(object({ points: list(list(number())), color: text(opt), label: text(opt), clipAboveBars: boolean(opt) }), opt),
     showNormalCurve: boolean(ed), pareto: boolean(ed), boxplotStrip: boolean(ed), barGap: number({ ...ed, min: 0 }),
     barColor: color({ ...ed, nullable: true }), barBorderColor: color({ ...ed, nullable: true }), normalCurveColor: color({ ...ed, nullable: true }),
   },

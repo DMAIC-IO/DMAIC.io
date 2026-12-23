@@ -20,6 +20,9 @@ import {
   stripHeight, drawBoxStrip, boxTooltip, BOX_H, BOX_GAP,
 } from '../histogram-series-draw.js';
 
+/** How far a curve with `clipAboveBars` may raise the density axis, relative to the tallest bar. */
+const CLIP_ABOVE_BARS = 1.5;
+
 /**
  * Compute IQR for Freedman-Diaconis rule.
  * @param {number[]} sorted
@@ -142,7 +145,8 @@ export default class HistogramChart extends ChartBase {
       showNormalCurve: false,
       normalCurveColor: null,
       normalCurves: [],
-      // Arbitrary density curves [{ points: [[x, density], …], color?, label? }]
+      // Arbitrary density curves [{ points: [[x, density], …], color?, label?, clipAboveBars? }];
+      // clipAboveBars: the curve may leave the plot at the top instead of flattening the bars
       densityCurves: [],
       // Series path (histogram module) — used only when series is a non-empty array
       series: null,
@@ -264,6 +268,7 @@ export default class HistogramChart extends ChartBase {
     let valMax = bins[bins.length - 1].x1;
     let denMax = 0;
     for (const bin of bins) denMax = Math.max(denMax, bin.density);
+    const denMaxBars = denMax;
 
     // Include normal curve peaks (auto-fit + explicit curves)
     for (const curve of this._getActiveNormalCurves()) {
@@ -271,9 +276,10 @@ export default class HistogramChart extends ChartBase {
       valMin = Math.min(valMin, curve.mean - 4 * curve.stdDev);
       valMax = Math.max(valMax, curve.mean + 4 * curve.stdDev);
     }
+    const clipAt = denMaxBars * CLIP_ABOVE_BARS;
     for (const curve of this._getDensityCurves()) {
       for (const [v, d] of curve.points) {
-        denMax = Math.max(denMax, d);
+        denMax = Math.max(denMax, curve.clipAboveBars ? Math.min(d, clipAt) : d);
         valMin = Math.min(valMin, v);
         valMax = Math.max(valMax, v);
       }
