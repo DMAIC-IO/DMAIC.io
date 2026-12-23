@@ -211,7 +211,7 @@
   padding: var(--spacing-xs);
   gap: var(--spacing-xs) var(--spacing-sm);
   border: 1px solid var(--color-border-secondary);
-  border-radius: var(--radius-md);
+  border-radius: var(--border-radius);
   background: var(--color-bg-primary);
   color: var(--color-text-primary);
   cursor: pointer;
