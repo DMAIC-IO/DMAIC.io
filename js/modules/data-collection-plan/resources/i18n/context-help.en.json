@@ -1,0 +1,174 @@
+{
+  "$schema": "../../../../../schemas/module-context-help.schema.json",
+  "fields": {
+    "items": {
+      "help": "The metrics of the plan, at most 50.",
+      "id": {
+        "help": "The id of the row; value for itemId."
+      },
+      "metric": {
+        "help": "What is measured or counted, such as “delivery time”."
+      },
+      "definition": {
+        "help": "How exactly it is measured, so that two people get the same result: start, end, unit, gauge and borderline cases."
+      },
+      "dataType": {
+        "help": "Continuous are measurements such as time or weight, discrete are counts, attribute are classifications such as good or bad. The data type decides which analysis is possible later."
+      },
+      "source": {
+        "help": "Where the data come from, such as a system, a form or your own measurement."
+      },
+      "sample": {
+        "help": "How much and how often is measured, such as “5 parts per shift”."
+      },
+      "owner": {
+        "help": "Who collects the data."
+      },
+      "period": {
+        "help": "When or for how long data are collected."
+      },
+      "msaStatus": {
+        "help": "Whether the measurement system has been checked for this metric. Without a check, process variation cannot be told apart from measurement variation."
+      }
+    },
+    "sheetTitle": {
+      "help": "What the check sheet counts. The worksheet of a hand-over is named after it."
+    },
+    "categories": {
+      "help": "What is counted, such as types of defects, at most 30. Every occurrence belongs to exactly one category.",
+      "id": {
+        "help": "The id of the category; value for categoryId."
+      },
+      "name": {
+        "help": "The name of the category."
+      }
+    },
+    "columns": {
+      "help": "How the count is divided, such as days or shifts, 1 to 14.",
+      "id": {
+        "help": "The id of the column; value for columnId."
+      },
+      "name": {
+        "help": "The name of the column. A single column may stay unnamed."
+      }
+    },
+    "counts": {
+      "help": "The number of marks per cell. Key “category:column”; without an entry there is no mark."
+    },
+    "tab": {
+      "help": "The plan settles what is measured. The check sheet counts occurrences while data are collected."
+    },
+    "totals": {
+      "help": "The marks per category over all columns."
+    },
+    "handoverProblem": {
+      "help": "Why the check sheet cannot be handed over yet: noCategories, noMarks, unnamedCategory, duplicateCategory, unnamedColumn or duplicateColumn; otherwise null."
+    }
+  },
+  "actions": {
+    "read": {
+      "help": "Returns the plan, the check sheet and its totals."
+    },
+    "addItem": {
+      "help": "Appends an empty row for a metric, at most 50.",
+      "params": {
+        "command": "An empty object; the command takes no arguments."
+      }
+    },
+    "removeItem": {
+      "help": "Removes a row from the plan.",
+      "params": {
+        "itemId": "The id of the row. An unknown id is an error.",
+        "command": "The command as one object with itemId."
+      }
+    },
+    "moveItem": {
+      "help": "Moves a row of the plan to another position.",
+      "params": {
+        "itemId": "The id of the row. An unknown id is an error.",
+        "to": "The position after the move, from 0.",
+        "command": "The command as one object with itemId and to."
+      }
+    },
+    "addCategory": {
+      "help": "Appends a category without a name, at most 30.",
+      "params": {
+        "command": "An empty object; the command takes no arguments."
+      }
+    },
+    "removeCategory": {
+      "help": "Removes a category together with its marks.",
+      "params": {
+        "categoryId": "The id of the category. An unknown id is an error.",
+        "command": "The command as one object with categoryId."
+      }
+    },
+    "moveCategory": {
+      "help": "Moves a category to another position; its marks move along.",
+      "params": {
+        "categoryId": "The id of the category. An unknown id is an error.",
+        "to": "The position after the move, from 0.",
+        "command": "The command as one object with categoryId and to."
+      }
+    },
+    "addColumn": {
+      "help": "Appends a column, such as another day, at most 14.",
+      "params": {
+        "command": "An empty object; the command takes no arguments."
+      }
+    },
+    "removeColumn": {
+      "help": "Removes a column together with its marks. The last column stays.",
+      "params": {
+        "columnId": "The id of the column. An unknown id is an error.",
+        "command": "The command as one object with columnId."
+      }
+    },
+    "addMark": {
+      "help": "A click adds one, the minus button below takes one back. A count can also be typed. Five marks form a bundle; above 50 only the number is shown.",
+      "params": {
+        "categoryId": "The id of the category. An unknown id is an error.",
+        "columnId": "The id of the column. An unknown id is an error.",
+        "command": "The command as one object with categoryId and columnId."
+      }
+    },
+    "removeMark": {
+      "help": "Takes one mark back. In an empty cell this is an error.",
+      "params": {
+        "categoryId": "The id of the category. An unknown id is an error.",
+        "columnId": "The id of the column. An unknown id is an error.",
+        "command": "The command as one object with categoryId and columnId."
+      }
+    },
+    "setCount": {
+      "help": "Sets the number of marks in a cell.",
+      "params": {
+        "categoryId": "The id of the category. An unknown id is an error.",
+        "columnId": "The id of the column. An unknown id is an error.",
+        "count": "A whole number from 0 to 9999; 0 empties the cell.",
+        "command": "The command as one object with categoryId, columnId and count."
+      }
+    },
+    "clearMarks": {
+      "help": "Clears all marks. Categories and columns stay, for example for the next week.",
+      "params": {
+        "command": "An empty object; the command takes no arguments."
+      }
+    }
+  },
+  "asyncTasks": {
+    "toWorksheet": {
+      "help": "Creates a new worksheet with one row per category and column. It is a copy: later marks do not change it."
+    },
+    "openPareto": {
+      "help": "Creates a new worksheet with the counts and a Pareto chart of the categories, and opens the chart. Both are copies: later marks do not change them."
+    }
+  },
+  "types": {
+    "Totals": {
+      "rows": "The marks per category, by id.",
+      "columns": "The marks per column over all categories; at the far right all together.",
+      "grand": "All marks together."
+    }
+  }
+}

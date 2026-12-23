@@ -866,6 +866,11 @@
       "file": "terms/nutzwertanalyse.json"
     },
     {
+      "id": "strichliste",
+      "category": "methodology",
+      "file": "terms/strichliste.json"
+    },
+    {
       "id": "pugh-matrix",
       "category": "methodology",
       "file": "terms/pugh-matrix.json"

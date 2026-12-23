@@ -35,7 +35,7 @@ export const MODULE_ORDER = Object.freeze([
   'chart-suggestion', 'data-import', 'rest-api', 'random-generator', 'model-data-generator',
   'calculator', 'unit-converter', 'data-transformation', 'project-charter', 'dmaic-calendar',
   'todo', 'stakeholder-analysis', 'voc-ctx-tree', 'kano', 'survey-builder', 'raci-matrix', 'sipoc',
-  'five-why', 'process-map', 'gage-run-chart', 'msa-typ1', 'msa-typ2', 'msa-typ4', 'msa-typ5',
+  'five-why', 'process-map', 'data-collection-plan', 'gage-run-chart', 'msa-typ1', 'msa-typ2', 'msa-typ4', 'msa-typ5',
   'msa-typ6', 'process-capability', 'attribute-capability', 'ce-matrix', 'ishikawa', 'makigami', 'activity-flowchart',
   'opportunity-flowchart', 'deployment-flowchart', 'correlation', 'distribution-fit', 'fmea',
   'hypothesis-test', 'attribute-test', 'resampling', 'multi-vari', 'sample-size',

@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../../../schemas/module-examples.schema.json",
+  "examples": [
+    {
+      "id": "data-collection-plan-pizza-reklamationen",
+      "type": "project",
+      "title": {
+        "de": "Pizza-Lieferung: Reklamationen zählen",
+        "en": "Pizza delivery: counting complaints"
+      },
+      "description": {
+        "de": "Ein Plan mit drei Messgrößen und eine Strichliste der Reklamationsgründe über eine Woche. Zwei Gründe machen den größten Teil aus.",
+        "en": "A plan with three metrics and a check sheet of the reasons for complaints over one week. Two reasons account for most of them."
+      },
+      "source": "Qprovement Lehrkonfiguration",
+      "license": "public-domain",
+      "file": "projects/data-collection-plan-pizza-reklamationen.json",
+      "format": "json",
+      "tags": [
+        "measure",
+        "data-collection-plan",
+        "pizza-lehrcase"
+      ]
+    }
+  ]
+}

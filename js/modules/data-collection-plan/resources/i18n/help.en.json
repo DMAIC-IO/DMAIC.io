@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../../../schemas/module-help.schema.json",
+  "sections": {
+    "methodology": {
+      "title": "Methodology",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": "The data collection plan settles before the measurement what is measured, how, by whom and how often. The {{term:strichliste}} counts during collection how often something occurs."
+        },
+        {
+          "type": "definition",
+          "term": "Operational definition",
+          "content": "A description of the measurement that gives different people the same value. “Delivery time” alone is not enough; “from receipt of the order to the doorbell, in minutes” is."
+        },
+        {
+          "type": "definition",
+          "term": "Data type",
+          "content": "Continuous data are measurements, discrete data are counts, attribute data are classifications. Continuous data hold more information and need smaller samples."
+        },
+        {
+          "type": "definition",
+          "term": "Check sheet",
+          "content": "Categories as rows, days or shifts as columns, one mark per occurrence. The totals become a Pareto chart that shows the most frequent categories."
+        }
+      ]
+    },
+    "example": {
+      "title": "Procedure",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Create one row per metric in the plan.",
+            "Write the operational definition and have a second person try it out.",
+            "Record data type, source, sample, responsibility and period.",
+            "Check the measurement system before collecting data.",
+            "Create categories and columns on the check sheet for occurrences.",
+            "Add one mark per occurrence.",
+            "Open the result as a Pareto chart or take it to the worksheet."
+          ]
+        }
+      ]
+    },
+    "pitfalls": {
+      "title": "Limits and pitfalls",
+      "blocks": [
+        {
+          "type": "pitfall",
+          "content": "If categories overlap, the same occurrence is counted once here and once there. Delimit them before counting."
+        },
+        {
+          "type": "pitfall",
+          "content": "If “other” becomes the largest category, categories are missing. Split it up."
+        },
+        {
+          "type": "pitfall",
+          "content": "The check sheet counts occurrences, not proportions. For a defect rate you also need the number of units inspected."
+        },
+        {
+          "type": "pitfall",
+          "content": "Frequent does not mean expensive. A rare defect can cost more than the most frequent one."
+        },
+        {
+          "type": "pitfall",
+          "content": "The hand-over is a copy. If you continue counting afterwards, hand over again."
+        }
+      ]
+    }
+  }
+}

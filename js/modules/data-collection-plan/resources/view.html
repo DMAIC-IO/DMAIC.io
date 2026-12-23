@@ -1,0 +1,171 @@
+<section class="module-container data-collection-plan" x-data="dataCollectionPlan">
+  <div class="module-container__body data-collection-plan__body">
+    <div class="data-collection-plan__bar">
+      <div class="dmike-tabs" role="tablist" x-tablist x-set="model.tab" data-help-key="modules.data-collection-plan.fields.tab.help">
+        <template x-for="v in tabs" :key="v">
+          <button class="dmike-tab" type="button" role="tab" :value="v" :data-tab="v" :class="tabClass(v)" x-text="t('tab_' + v)"></button>
+        </template>
+      </div>
+    </div>
+
+    <template x-if="isPlan">
+      <div class="data-collection-plan__panel" data-panel="plan">
+        <p class="data-collection-plan__hint" data-empty x-show="hasNoItems" x-text="t('emptyPlan')"></p>
+        <div class="data-collection-plan__scroll" x-table-export="planTableExport">
+          <table class="dmike-table data-collection-plan__plan">
+            <thead>
+              <tr>
+              <td class="data-collection-plan__grip-cell"></td>
+              <th class="data-collection-plan__col--metric" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.data-collection-plan.fields.items.metric.help" x-text="t('metric')"></span></th>
+              <th class="data-collection-plan__col--definition" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.data-collection-plan.fields.items.definition.help" x-text="t('definition')"></span></th>
+              <th class="data-collection-plan__col--dataType" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.data-collection-plan.fields.items.dataType.help" x-text="t('dataType')"></span></th>
+              <th class="data-collection-plan__col--source" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.data-collection-plan.fields.items.source.help" x-text="t('source')"></span></th>
+              <th class="data-collection-plan__col--sample" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.data-collection-plan.fields.items.sample.help" x-text="t('sample')"></span></th>
+              <th class="data-collection-plan__col--owner" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.data-collection-plan.fields.items.owner.help" x-text="t('owner')"></span></th>
+              <th class="data-collection-plan__col--period" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.data-collection-plan.fields.items.period.help" x-text="t('period')"></span></th>
+              <th class="data-collection-plan__col--msaStatus" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.data-collection-plan.fields.items.msaStatus.help" x-text="t('msaStatus')"></span></th>
+              <td class="data-collection-plan__delete-cell"></td>
+              </tr>
+            </thead>
+            <tbody data-reorder-group="items" data-reorder-closed :data-reorder-group-label="t('tab_plan')">
+              <template x-for="(x, i) in model.items" :key="x.id">
+              <tr class="dmike-del-btn-host" :class="itemClass(x.id, i)" :data-item="x.id" :data-id="x.id" :data-reorder-index="i">
+              <td class="data-collection-plan__grip-cell"><button class="dmike-table__grip data-collection-plan__item-grip" type="button" :title="t('dragHint')" :aria-label="t('common.reorder')"></button></td>
+              <td><textarea class="field field--sm field--ghost data-collection-plan__text" rows="1" x-field="x.metric" data-help-key="" :aria-label="t('metric')" :data-item-metric="x.id" :placeholder="t('metricPlaceholder')"></textarea></td>
+              <td><textarea class="field field--sm field--ghost data-collection-plan__text" rows="1" x-field="x.definition" data-help-key="" :aria-label="t('definition')"></textarea></td>
+              <td>
+                <select class="field field--sm" x-field="x.dataType" data-help-key="" :aria-label="t('dataType')">
+                  <option value="" x-text="t('notChosen')"></option>
+                  <template x-for="v in dataTypes" :key="v"><option :value="v" x-text="t('dataType_' + v)"></option></template>
+                </select>
+              </td>
+              <td><textarea class="field field--sm field--ghost data-collection-plan__text" rows="1" x-field="x.source" data-help-key="" :aria-label="t('source')"></textarea></td>
+              <td><textarea class="field field--sm field--ghost data-collection-plan__text" rows="1" x-field="x.sample" data-help-key="" :aria-label="t('sample')"></textarea></td>
+              <td><textarea class="field field--sm field--ghost data-collection-plan__text" rows="1" x-field="x.owner" data-help-key="" :aria-label="t('owner')"></textarea></td>
+              <td><textarea class="field field--sm field--ghost data-collection-plan__text" rows="1" x-field="x.period" data-help-key="" :aria-label="t('period')"></textarea></td>
+              <td>
+                <select class="field field--sm" x-field="x.msaStatus" data-help-key="" :aria-label="t('msaStatus')">
+                  <template x-for="v in msaStates" :key="v"><option :value="v" x-text="t('msa_' + v)"></option></template>
+                </select>
+              </td>
+              <td class="data-collection-plan__delete-cell"><button class="dmike-del-btn" type="button" data-action="remove-item" data-help-key="" :title="t('removeItem')" x-command="removeItem" :data-arg-item-id="x.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button></td>
+              </tr>
+              </template>
+              <tr>
+                <td colspan="10">
+                  <button class="btn btn--secondary btn--sm" type="button" data-action="add-item" data-help-key="modules.data-collection-plan.actions.addItem.help"
+                          :disabled="itemsFull" :title="addItemTitle" @click="addItemAndFocus()">
+                    <span class="icon icon--sm" data-icon="action.add" aria-hidden="true"></span>
+                    <span x-text="t('addItem')"></span>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </template>
+
+    <template x-if="isCheckSheet">
+      <div class="data-collection-plan__panel" data-panel="checksheet">
+        <div class="data-collection-plan__bar">
+          <label class="data-collection-plan__title">
+            <span data-help-key="modules.data-collection-plan.fields.sheetTitle.help" x-text="t('sheetTitle')"></span>
+            <input type="text" class="field field--sm" data-ref="sheet-title" x-model="model.sheetTitle" data-help-key="" :placeholder="t('sheetTitlePlaceholder')">
+          </label>
+          <div class="data-collection-plan__actions">
+            <button class="btn btn--secondary btn--sm context-help-anchor--overlay" type="button" data-action="clear-marks" data-confirm-delete="on" data-help-key="modules.data-collection-plan.actions.clearMarks.help"
+                    :disabled="hasNoMarks" x-command="clearMarks" x-text="t('clearMarks')"></button>
+            <button class="btn btn--secondary btn--sm context-help-anchor--overlay" type="button" data-action="to-worksheet" data-help-key="modules.data-collection-plan.asyncTasks.toWorksheet.help"
+                    :disabled="isHandoverLocked" :title="handoverBlocked" @click="startToWorksheet()" x-text="t('toWorksheet')"></button>
+            <button class="btn btn--secondary btn--sm context-help-anchor--overlay" type="button" data-action="open-pareto" data-help-key="modules.data-collection-plan.asyncTasks.openPareto.help"
+                    :disabled="isHandoverLocked" :title="handoverBlocked" @click="startPareto()" x-text="t('openPareto')"></button>
+          </div>
+        </div>
+        <p class="data-collection-plan__hint" role="status" data-handover-problem x-show="handoverBlocked" x-text="handoverBlocked"></p>
+        <p class="data-collection-plan__hint"><span data-help-key="modules.data-collection-plan.actions.addMark.help" x-text="t('markHint')"></span></p>
+
+        <div class="data-collection-plan__scroll" x-table-export="checkSheetTableExport">
+          <table class="dmike-table data-collection-plan__sheet">
+            <thead>
+              <tr>
+                <th class="data-collection-plan__first" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.data-collection-plan.fields.categories.help" x-text="t('category')"></span></th>
+                <template x-for="(c, i) in model.columns" :key="c.id">
+                  <th class="data-collection-plan__column dmike-del-btn-host" scope="col" data-help-key="" :data-column="c.id">
+                    <div class="data-collection-plan__head">
+                      <input type="text" class="field field--sm field--ghost data-collection-plan__name" x-field="c.name" data-help-key=""
+                             :data-column-name="c.id" :title="c.name" :aria-label="t('columnName')" :placeholder="columnPlaceholder(i)">
+                      <button class="dmike-del-btn" type="button" data-action="remove-column" data-help-key="" x-show="!isLastColumn"
+                              :title="t('removeColumn')" x-command="removeColumn" :data-arg-column-id="c.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
+                    </div>
+                  </th>
+                </template>
+                <td class="data-collection-plan__add">
+                  <button class="btn btn--icon-sm context-help-anchor--overlay" type="button" data-action="add-column" data-help-key="modules.data-collection-plan.actions.addColumn.help"
+                          :disabled="columnsFull" :title="addColumnTitle" @click="addColumnAndFocus()">
+                    <span class="icon icon--sm" data-icon="action.add" aria-hidden="true"></span>
+                    <span class="dmike-sr-only" x-text="t('addColumn')"></span>
+                  </button>
+                </td>
+                <th class="data-collection-plan__sum" scope="col"><span class="context-help-anchor--overlay" data-help-key="modules.data-collection-plan.fields.totals.help" x-text="t('total')"></span></th>
+              </tr>
+            </thead>
+            <tbody data-reorder-group="categories" data-reorder-closed :data-reorder-group-label="t('categories')">
+              <template x-for="(r, i) in model.categories" :key="r.id">
+                <tr :class="categoryClass(r.id, i)" :data-category="r.id" :data-id="r.id" :data-reorder-index="i">
+                  <th class="data-collection-plan__first dmike-del-btn-host" scope="row" data-help-key="">
+                    <div class="data-collection-plan__head">
+                      <button class="dmike-table__grip data-collection-plan__category-grip" type="button" :title="t('dragHint')" :aria-label="t('common.reorder')"></button>
+                      <input type="text" class="field field--sm field--ghost data-collection-plan__name" x-field="r.name" data-help-key=""
+                             :data-category-name="r.id" :title="r.name" :aria-label="t('categoryName')" :placeholder="categoryPlaceholder(i)">
+                      <button class="dmike-del-btn" type="button" data-action="remove-category" data-help-key=""
+                              :title="t('removeCategory')" x-command="removeCategory" :data-arg-category-id="r.id"><span class="icon icon--sm" data-icon="action.delete" aria-hidden="true"></span></button>
+                    </div>
+                  </th>
+                  <template x-for="c in model.columns" :key="c.id">
+                    <td class="data-collection-plan__cell" :data-cell="cellKeyOf(r.id, c.id)">
+                      <button class="data-collection-plan__marks" type="button" data-mark data-help-key="" :disabled="isFullCell(r.id, c.id)"
+                              :title="t('addMark')" :aria-label="cellText('markLabel', r.id, c.id)"
+                              x-command="addMark" :data-arg-category-id="r.id" :data-arg-column-id="c.id">
+                        <template x-for="(n, b) in bundlesAt(r.id, c.id)" :key="b"><span class="data-collection-plan__bundle" :data-size="n" aria-hidden="true"></span></template>
+                      </button>
+                      <div class="data-collection-plan__count">
+                        <button class="btn btn--icon-sm data-collection-plan__minus" type="button" data-unmark data-help-key="" :disabled="isEmptyCell(r.id, c.id)"
+                                :title="t('removeMark')" :aria-label="cellText('unmarkLabel', r.id, c.id)"
+                                x-command="removeMark" :data-arg-category-id="r.id" :data-arg-column-id="c.id" data-confirm-delete="off">−</button>
+                        <input type="text" inputmode="numeric" class="field field--sm data-collection-plan__number" data-count placeholder="0"
+                               :data-category-id="r.id" :data-column-id="c.id" :aria-label="cellText('countLabel', r.id, c.id)"
+                               :value="countText(r.id, c.id)" @input="countInput($event)" @change="countCommit($event)" @blur="countBlur($event)">
+                      </div>
+                    </td>
+                  </template>
+                  <td class="data-collection-plan__add"></td>
+                  <td class="data-collection-plan__sum" :data-row-total="r.id" x-text="rowTotalText(r.id)"></td>
+                </tr>
+              </template>
+              <tr>
+                <td class="data-collection-plan__first">
+                  <button class="btn btn--secondary btn--sm" type="button" data-action="add-category" data-help-key="modules.data-collection-plan.actions.addCategory.help"
+                          :disabled="categoriesFull" :title="addCategoryTitle" @click="addCategoryAndFocus()">
+                    <span class="icon icon--sm" data-icon="action.add" aria-hidden="true"></span>
+                    <span x-text="t('addCategory')"></span>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+            <template x-if="!hasNoCategories">
+              <tfoot>
+                <tr>
+                  <th class="data-collection-plan__first" scope="row"><span class="context-help-anchor--overlay" data-help-key="modules.data-collection-plan.types.Totals.columns" x-text="t('total')"></span></th>
+                  <template x-for="c in model.columns" :key="c.id"><td class="data-collection-plan__sum" :data-column-total="c.id" x-text="columnTotalText(c.id)"></td></template>
+                  <td class="data-collection-plan__add"></td>
+                  <td class="data-collection-plan__sum" data-grand-total x-text="grandTotalText"></td>
+                </tr>
+              </tfoot>
+            </template>
+          </table>
+        </div>
+      </div>
+    </template>
+  </div>
+</section>

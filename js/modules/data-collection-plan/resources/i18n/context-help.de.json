@@ -1,0 +1,174 @@
+{
+  "$schema": "../../../../../schemas/module-context-help.schema.json",
+  "fields": {
+    "items": {
+      "help": "Die Messgrößen des Plans, höchstens 50.",
+      "id": {
+        "help": "Die id der Zeile; Wert für itemId."
+      },
+      "metric": {
+        "help": "Was gemessen oder gezählt wird, etwa „Lieferzeit“."
+      },
+      "definition": {
+        "help": "Wie genau gemessen wird, sodass zwei Personen zum selben Ergebnis kommen: Beginn, Ende, Einheit, Messmittel und Grenzfälle."
+      },
+      "dataType": {
+        "help": "Stetig sind Messwerte wie Zeit oder Gewicht, diskret sind Anzahlen, attributiv sind Zuordnungen wie gut oder schlecht. Die Datenart bestimmt, welche Auswertung später möglich ist."
+      },
+      "source": {
+        "help": "Woher die Daten kommen, etwa ein System, ein Formular oder eine eigene Messung."
+      },
+      "sample": {
+        "help": "Wie viel und wie oft gemessen wird, etwa „5 Teile je Schicht“."
+      },
+      "owner": {
+        "help": "Wer die Daten erhebt."
+      },
+      "period": {
+        "help": "Wann oder wie lange erhoben wird."
+      },
+      "msaStatus": {
+        "help": "Ob das Messsystem für diese Messgröße geprüft ist. Ohne Prüfung lässt sich Streuung des Prozesses nicht von der des Messens trennen."
+      }
+    },
+    "sheetTitle": {
+      "help": "Was die Strichliste zählt. Das Arbeitsblatt einer Übergabe heißt danach."
+    },
+    "categories": {
+      "help": "Was gezählt wird, etwa Fehlerarten, höchstens 30. Jedes Vorkommnis gehört in genau eine Kategorie.",
+      "id": {
+        "help": "Die id der Kategorie; Wert für categoryId."
+      },
+      "name": {
+        "help": "Der Name der Kategorie."
+      }
+    },
+    "columns": {
+      "help": "Die Unterteilung der Zählung, etwa Tage oder Schichten, 1 bis 14.",
+      "id": {
+        "help": "Die id der Spalte; Wert für columnId."
+      },
+      "name": {
+        "help": "Der Name der Spalte. Eine einzige Spalte darf ohne Namen bleiben."
+      }
+    },
+    "counts": {
+      "help": "Die Zahl der Striche je Feld. Schlüssel „Kategorie:Spalte“; ohne Eintrag gibt es keinen Strich."
+    },
+    "tab": {
+      "help": "Der Plan legt fest, was gemessen wird. Die Strichliste zählt Vorkommnisse während der Erhebung."
+    },
+    "totals": {
+      "help": "Die Striche je Kategorie über alle Spalten."
+    },
+    "handoverProblem": {
+      "help": "Warum die Strichliste noch nicht übergeben werden kann: noCategories, noMarks, unnamedCategory, duplicateCategory, unnamedColumn oder duplicateColumn; sonst null."
+    }
+  },
+  "actions": {
+    "read": {
+      "help": "Liefert den Plan, die Strichliste und ihre Summen."
+    },
+    "addItem": {
+      "help": "Hängt eine leere Zeile für eine Messgröße an, höchstens 50.",
+      "params": {
+        "command": "Ein leeres Objekt; das Kommando nimmt keine Angaben."
+      }
+    },
+    "removeItem": {
+      "help": "Entfernt eine Zeile aus dem Plan.",
+      "params": {
+        "itemId": "Die id der Zeile. Eine unbekannte id ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit itemId."
+      }
+    },
+    "moveItem": {
+      "help": "Verschiebt eine Zeile des Plans an eine andere Stelle.",
+      "params": {
+        "itemId": "Die id der Zeile. Eine unbekannte id ist ein Fehler.",
+        "to": "Die Stelle nach dem Verschieben, ab 0.",
+        "command": "Das Kommando als ein Objekt mit itemId und to."
+      }
+    },
+    "addCategory": {
+      "help": "Hängt eine Kategorie ohne Namen an, höchstens 30.",
+      "params": {
+        "command": "Ein leeres Objekt; das Kommando nimmt keine Angaben."
+      }
+    },
+    "removeCategory": {
+      "help": "Entfernt eine Kategorie samt ihren Strichen.",
+      "params": {
+        "categoryId": "Die id der Kategorie. Eine unbekannte id ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit categoryId."
+      }
+    },
+    "moveCategory": {
+      "help": "Verschiebt eine Kategorie an eine andere Stelle; ihre Striche gehen mit.",
+      "params": {
+        "categoryId": "Die id der Kategorie. Eine unbekannte id ist ein Fehler.",
+        "to": "Die Stelle nach dem Verschieben, ab 0.",
+        "command": "Das Kommando als ein Objekt mit categoryId und to."
+      }
+    },
+    "addColumn": {
+      "help": "Hängt eine Spalte an, etwa für einen weiteren Tag, höchstens 14.",
+      "params": {
+        "command": "Ein leeres Objekt; das Kommando nimmt keine Angaben."
+      }
+    },
+    "removeColumn": {
+      "help": "Entfernt eine Spalte samt ihren Strichen. Die letzte Spalte bleibt.",
+      "params": {
+        "columnId": "Die id der Spalte. Eine unbekannte id ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit columnId."
+      }
+    },
+    "addMark": {
+      "help": "Ein Klick zählt eins dazu, der Minusknopf darunter eins zurück. Eine Anzahl lässt sich auch eintippen. Je fünf Striche bilden ein Bündel; über 50 steht nur noch die Zahl.",
+      "params": {
+        "categoryId": "Die id der Kategorie. Eine unbekannte id ist ein Fehler.",
+        "columnId": "Die id der Spalte. Eine unbekannte id ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit categoryId und columnId."
+      }
+    },
+    "removeMark": {
+      "help": "Nimmt einen Strich zurück. In einem leeren Feld ist das ein Fehler.",
+      "params": {
+        "categoryId": "Die id der Kategorie. Eine unbekannte id ist ein Fehler.",
+        "columnId": "Die id der Spalte. Eine unbekannte id ist ein Fehler.",
+        "command": "Das Kommando als ein Objekt mit categoryId und columnId."
+      }
+    },
+    "setCount": {
+      "help": "Setzt die Anzahl der Striche eines Felds.",
+      "params": {
+        "categoryId": "Die id der Kategorie. Eine unbekannte id ist ein Fehler.",
+        "columnId": "Die id der Spalte. Eine unbekannte id ist ein Fehler.",
+        "count": "Eine ganze Zahl von 0 bis 9999; 0 leert das Feld.",
+        "command": "Das Kommando als ein Objekt mit categoryId, columnId und count."
+      }
+    },
+    "clearMarks": {
+      "help": "Löscht alle Striche. Kategorien und Spalten bleiben, etwa für die nächste Woche.",
+      "params": {
+        "command": "Ein leeres Objekt; das Kommando nimmt keine Angaben."
+      }
+    }
+  },
+  "asyncTasks": {
+    "toWorksheet": {
+      "help": "Legt ein neues Arbeitsblatt mit einer Zeile je Kategorie und Spalte an. Es ist eine Kopie: Spätere Striche ändern es nicht."
+    },
+    "openPareto": {
+      "help": "Legt ein neues Arbeitsblatt mit den Zahlen und dazu ein Pareto-Diagramm der Kategorien an und öffnet das Diagramm. Beides ist eine Kopie: Spätere Striche ändern sie nicht."
+    }
+  },
+  "types": {
+    "Totals": {
+      "rows": "Die Striche je Kategorie, nach id.",
+      "columns": "Die Striche je Spalte über alle Kategorien; ganz rechts alle zusammen.",
+      "grand": "Alle Striche zusammen."
+    }
+  }
+}

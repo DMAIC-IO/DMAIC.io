@@ -1,0 +1,237 @@
+/* D.Mike — Data Collection Plan Module */
+
+/* The right margin sits inside the scrolling body: room for help buttons that
+   overhang the last control, and the scrollbar stays at the edge. */
+.module-container.data-collection-plan {
+  padding-right: 0;
+}
+
+.data-collection-plan__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  padding-right: var(--spacing-m);
+}
+
+/* The body scrolls as a whole; a scrolling child would otherwise be squeezed. */
+.data-collection-plan__body > * {
+  flex-shrink: 0;
+}
+
+.data-collection-plan__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.data-collection-plan__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+}
+
+.data-collection-plan__bar > .dmike-tabs {
+  width: auto;
+  margin: 0;
+}
+
+.data-collection-plan__bar .dmike-tab {
+  white-space: nowrap;
+}
+
+.data-collection-plan__title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  font-size: var(--font-size-sm);
+}
+
+.data-collection-plan__title > .field {
+  width: 280px;
+}
+
+.data-collection-plan__actions {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.data-collection-plan__hint {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.data-collection-plan__scroll {
+  overflow-x: auto;
+
+  /* Room for the help buttons on the headings, which the scroller would clip. */
+  padding-top: var(--spacing-sm);
+}
+
+/* ── Plan ─────────────────────────────────────────────────── */
+
+.data-collection-plan__plan.dmike-table {
+  min-width: 1100px;
+  table-layout: fixed;
+}
+
+.data-collection-plan__plan td {
+  vertical-align: top;
+}
+
+.data-collection-plan__plan .data-collection-plan__grip-cell,
+.data-collection-plan__plan .data-collection-plan__delete-cell {
+  width: 32px;
+  padding-inline: var(--spacing-2xs);
+}
+
+.data-collection-plan__plan .data-collection-plan__col--definition {
+  width: 20%;
+}
+
+.data-collection-plan__plan .data-collection-plan__col--dataType,
+.data-collection-plan__plan .data-collection-plan__col--msaStatus {
+  width: 120px;
+}
+
+.data-collection-plan__plan select {
+  width: 100%;
+}
+
+.data-collection-plan__plan textarea.data-collection-plan__text {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 28px;
+  max-height: 160px;
+  overflow-y: auto;
+  resize: none;
+  field-sizing: content;
+}
+
+/* ── Check sheet ──────────────────────────────────────────── */
+
+/* Separate borders: collapsed ones do not move with a sticky cell. */
+.data-collection-plan__sheet.dmike-table {
+  width: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.data-collection-plan__sheet th,
+.data-collection-plan__sheet td {
+  vertical-align: middle;
+}
+
+/* The category stays in place while the columns scroll. */
+.data-collection-plan__sheet .data-collection-plan__first {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  width: 240px;
+  min-width: 240px;
+  background: var(--color-bg-secondary);
+  text-align: left;
+}
+
+.data-collection-plan__sheet .data-collection-plan__column {
+  width: 150px;
+  min-width: 150px;
+}
+
+.data-collection-plan__head {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2xs);
+}
+
+.data-collection-plan__name {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--font-weight-semibold);
+}
+
+.data-collection-plan__add {
+  text-align: center;
+}
+
+.data-collection-plan__sheet .data-collection-plan__sum {
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.data-collection-plan__marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 36px;
+  padding: var(--spacing-xs);
+  gap: var(--spacing-xs) var(--spacing-sm);
+  border: 1px solid var(--color-border-secondary);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.data-collection-plan__marks:hover {
+  border-color: var(--color-accent);
+}
+
+/* Strokes 2px wide every 6px; the width decides how many show. */
+.data-collection-plan__bundle {
+  height: 16px;
+  background-image: repeating-linear-gradient(to right, currentcolor 0 2px, transparent 2px 6px);
+}
+
+.data-collection-plan__bundle[data-size="1"] { width: 2px; }
+.data-collection-plan__bundle[data-size="2"] { width: 8px; }
+.data-collection-plan__bundle[data-size="3"] { width: 14px; }
+
+.data-collection-plan__bundle[data-size="4"],
+.data-collection-plan__bundle[data-size="5"] {
+  width: 20px;
+}
+
+/* The fifth stroke crosses the other four. */
+.data-collection-plan__bundle[data-size="5"] {
+  background-image:
+    linear-gradient(to top right, transparent calc(50% - 1px), currentcolor calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+    repeating-linear-gradient(to right, currentcolor 0 2px, transparent 2px 6px);
+}
+
+.data-collection-plan__count {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: var(--spacing-2xs);
+  gap: var(--spacing-2xs);
+}
+
+.data-collection-plan__number {
+  width: 56px;
+  text-align: right;
+}
+
+.data-collection-plan__sheet tfoot th,
+.data-collection-plan__sheet tfoot td {
+  border-bottom: 1px solid var(--color-border-secondary);
+}
+
+/* ── Reordering: the dragged row pale, a mark where it lands ── */
+
+.dmike-table .data-collection-plan__row--dragging {
+  opacity: 0.4;
+}
+
+.dmike-table .data-collection-plan__row--drop-before > * {
+  box-shadow: inset 0 4px 0 0 var(--color-accent);
+}
+
+.dmike-table .data-collection-plan__row--drop-after > * {
+  box-shadow: inset 0 -4px 0 0 var(--color-accent);
+}

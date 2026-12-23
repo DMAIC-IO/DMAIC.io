@@ -65,6 +65,11 @@
     "description": "Pearson-, Spearman- und Kendall-Korrelation zwischen Variablen",
     "whenToUse": "Wenn zwei oder mehr numerische Größen zusammenhängen könnten: berechnet die Korrelation zweier Spalten (Pearson, Spearman und Kendall nebeneinander, mit Konfidenzintervall und Diagnose) oder dreier und mehr Spalten als Korrelationsmatrix; jede Spalte braucht mindestens 5 numerische Werte."
   },
+  "data-collection-plan": {
+    "name": "Datenerhebungsplan",
+    "description": "Festlegen, was wie und von wem gemessen wird, und Vorkommnisse in einer Strichliste zählen",
+    "whenToUse": "Vor einer Messung, um Messgrößen, Definitionen, Stichprobe und Zuständigkeit festzulegen, und zum Zählen von Vorkommnissen mit einer Strichliste — nicht zum Berechnen des nötigen Stichprobenumfangs, das macht der Stichprobenumfang, und nicht zum Prüfen des Messsystems, dafür sind die MSA-Module da."
+  },
   "data-import": {
     "name": "Datenimport",
     "description": "Daten aus Fremdformaten einlesen (Minitab .mpx, CSV/TSV/TXT, Excel/ODS, JSON/NDJSON, Q-DAS AQDEF) und ins Worksheet übernehmen",

@@ -10320,6 +10320,350 @@ export const API_REGISTRY = {
       "uniqueColumnRefs"
     ]
   },
+  "data-collection-plan": {
+    "available": true,
+    "schema": true,
+    "actions": {
+      "read": {
+        "params": [
+          {
+            "name": "options",
+            "type": "object",
+            "optional": true,
+            "help": "`{ fields?: string[], rows?: { from: number, to: number } }`"
+          }
+        ],
+        "returns": "ApiRead",
+        "help": "Den vollständigen Lesezustand dieser Instanz liefern."
+      },
+      "addItem": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addItem",
+        "keysHelp": "actions.addItem.params",
+        "keys": {}
+      },
+      "removeItem": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeItem",
+        "keysHelp": "actions.removeItem.params",
+        "keys": {
+          "itemId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "moveItem": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "moveItem",
+        "keysHelp": "actions.moveItem.params",
+        "keys": {
+          "itemId": {
+            "type": "string",
+            "help": ""
+          },
+          "to": {
+            "type": "number",
+            "help": ""
+          }
+        }
+      },
+      "addCategory": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addCategory",
+        "keysHelp": "actions.addCategory.params",
+        "keys": {}
+      },
+      "removeCategory": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeCategory",
+        "keysHelp": "actions.removeCategory.params",
+        "keys": {
+          "categoryId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "moveCategory": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "moveCategory",
+        "keysHelp": "actions.moveCategory.params",
+        "keys": {
+          "categoryId": {
+            "type": "string",
+            "help": ""
+          },
+          "to": {
+            "type": "number",
+            "help": ""
+          }
+        }
+      },
+      "addColumn": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "string",
+        "help": "",
+        "keysOf": "addColumn",
+        "keysHelp": "actions.addColumn.params",
+        "keys": {}
+      },
+      "removeColumn": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeColumn",
+        "keysHelp": "actions.removeColumn.params",
+        "keys": {
+          "columnId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "addMark": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "addMark",
+        "keysHelp": "actions.addMark.params",
+        "keys": {
+          "categoryId": {
+            "type": "string",
+            "help": ""
+          },
+          "columnId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "removeMark": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "removeMark",
+        "keysHelp": "actions.removeMark.params",
+        "keys": {
+          "categoryId": {
+            "type": "string",
+            "help": ""
+          },
+          "columnId": {
+            "type": "string",
+            "help": ""
+          }
+        }
+      },
+      "setCount": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "setCount",
+        "keysHelp": "actions.setCount.params",
+        "keys": {
+          "categoryId": {
+            "type": "string",
+            "help": ""
+          },
+          "columnId": {
+            "type": "string",
+            "help": ""
+          },
+          "count": {
+            "type": "number",
+            "help": ""
+          }
+        }
+      },
+      "clearMarks": {
+        "target": "model",
+        "params": [
+          {
+            "name": "command",
+            "type": "object",
+            "optional": false,
+            "help": "Das Kommando als ein Objekt; seine Schlüssel stehen unter keys."
+          }
+        ],
+        "returns": "void",
+        "help": "",
+        "keysOf": "clearMarks",
+        "keysHelp": "actions.clearMarks.params",
+        "keys": {}
+      }
+    },
+    "fields": {
+      "items": {
+        "type": "Array<{ id: string, metric: string, definition: string, dataType: ''|'continuous'|'discrete'|'attribute', source: string, sample: string, owner: string, period: string, msaStatus: 'open'|'checked'|'exempt' }>",
+        "help": "",
+        "bulk": false
+      },
+      "sheetTitle": {
+        "type": "string",
+        "help": "",
+        "bulk": false
+      },
+      "categories": {
+        "type": "{ id: string, name: string }[]",
+        "help": "",
+        "bulk": false
+      },
+      "columns": {
+        "type": "{ id: string, name: string }[]",
+        "help": "",
+        "bulk": false
+      },
+      "counts": {
+        "type": "Record<string, number>",
+        "help": "",
+        "bulk": false
+      },
+      "totals": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true,
+        "keysOf": "Totals",
+        "keys": {
+          "rows": {
+            "type": "Record<string, number>",
+            "help": "marks per category id"
+          },
+          "columns": {
+            "type": "Record<string, number>",
+            "help": "marks per column id"
+          },
+          "grand": {
+            "type": "number",
+            "help": "all marks"
+          }
+        }
+      },
+      "handoverProblem": {
+        "type": "object|null",
+        "help": "",
+        "bulk": false,
+        "derived": true
+      }
+    },
+    "asyncTasks": [],
+    "viewFields": [
+      "tab"
+    ],
+    "settable": [
+      "items",
+      "sheetTitle",
+      "categories",
+      "columns",
+      "counts"
+    ],
+    "invariants": [
+      "uniqueIds",
+      "hasColumn",
+      "knownCells"
+    ]
+  },
   "data-import": {
     "available": true,
     "schema": true,
@@ -34706,4 +35050,4 @@ export const API_REGISTRY = {
 };
 
 /** Abdeckung als Zahl: n von m Modulen über die API verfügbar. */
-export const API_COVERAGE = {"total":80,"available":80};
+export const API_COVERAGE = {"total":81,"available":81};

@@ -65,6 +65,11 @@
     "description": "Pearson, Spearman, and Kendall correlation between variables",
     "whenToUse": "When two or more numeric variables may be related: computes the correlation of two columns (Pearson, Spearman and Kendall side by side, with confidence interval and diagnostics) or of three or more columns as a correlation matrix; each column needs at least 5 numeric values."
   },
+  "data-collection-plan": {
+    "name": "Data Collection Plan",
+    "description": "Agree on what is measured, how and by whom, and count occurrences on a check sheet",
+    "whenToUse": "Before a measurement, to agree on metrics, definitions, sampling and responsibility, and to count occurrences on a check sheet — not for calculating the required sample size, that is what Sample Size is for, and not for checking the measurement system, use the MSA modules for that."
+  },
   "data-import": {
     "name": "Data Import",
     "description": "Read data from third-party formats (Minitab .mpx, CSV/TSV/TXT, Excel/ODS, JSON/NDJSON, Q-DAS AQDEF) into a worksheet",
