@@ -98,7 +98,7 @@ suite('regression: texts beside the effects', () => {
     assertDeepEqual(effectsLines(null, t), []);
     assertDeepEqual(effectsLines(/** @type {any} */ ({ ...e, reason: 'hierarchy', missing: ['B'] }), t), ['effectsReason_hierarchy:{"terms":"B"}']);
     assertDeepEqual(effectsLines(/** @type {any} */ ({ ...e, reason: 'unbalanced' }), t), ['splitPlotReason_unbalanced:{"terms":""}']);
-    assertDeepEqual(effectsLines(/** @type {any} */ ({ ...e, omitted: ['G'] }), t), ['effectsOmitted:{"terms":"G"}', 'effectsCentered']);
+    assertDeepEqual(effectsLines(/** @type {any} */ ({ ...e, omitted: ['G'] }), t), ['effectsOmitted:{"terms":"G"}', 'effectsCenteredOnly']);
   });
 
   test('the tab stands second, for several X with terms', () => {

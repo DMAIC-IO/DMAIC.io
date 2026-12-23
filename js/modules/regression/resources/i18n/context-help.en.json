@@ -189,11 +189,12 @@
       "excludedTerms": "The terms left out of the polynomial, by hand or because of aliasing, each as term name without level.",
       "anova": "The analysis of variance of the model with the rows Regression, one per term, Residuals and Total; the same numbers as in the ANOVA table. For exponential, logarithmic and power there is one term row for the slope (b or ln(x)) on the ln scale, as in Minitab.",
       "saturated": "The model is saturated: it has as many coefficients as rows used. Without error degrees of freedom the standard errors, F, p, confidence limits, adjusted and predicted R² and Durbin-Watson are empty. Missing for all other models.",
-      "splitPlot": "State of the split-plot analysis; only with a chosen Whole Plot column."
+      "splitPlot": "State of the split-plot analysis; only with a chosen Whole Plot column.",
+      "centering": "Centered units of the coefficients and term tests: continuous factors count from the middle of their range, the equation stays in original units. Only for models from the DoE planner and split-plot models with an interaction or a power."
     },
     "Coefficient": {
       "term": "The coefficient name: Intercept, a column name or a square or interaction term. A categorical predictor gets one row per level, whose name carries the level; including and excluding uses the term name without level.",
-      "coeff": "The estimated coefficient b. The Coefficient column also shows the confidence interval next to it, from the lower to the upper confidence limit.",
+      "coeff": "The estimated coefficient b. The Coefficient column also shows the confidence interval next to it, from the lower to the upper confidence limit. For models from the DoE planner and split-plot models it holds for the middle of the other factors and therefore differs from the equation.",
       "se": "Standard error of the coefficient, column Std. Error: √(MSE · ((XᵀX)⁻¹)ⱼⱼ).",
       "t": "t-value b / Std. Error, tested against 0 with the degrees of freedom of the residuals.",
       "pval": "Two-sided p-value of the t test of b = 0; below α the term counts as significant and the row is highlighted.",
@@ -203,7 +204,7 @@
     },
     "Anova": {
       "regression": "The Regression row: the variation SSR explained by the model, with the F test of the overall model; degrees of freedom equal to the number of coefficients, not counting the constant term (the intercept for polynomial and logarithmic, the prefactor a for exponential and power).",
-      "terms": "One indented row per term. When the polynomial is fitted with term blocks, this is the Type III decomposition per term block: the sum of squares the block explains in addition to all others, with the F test of the block. Otherwise one row per coefficient with SS = t² · MSE and one degree of freedom; for exponential, logarithmic and power the single row of the slope.",
+      "terms": "One indented row per term. When the polynomial is fitted with term blocks, this is the Type III decomposition per term block: the sum of squares the block explains in addition to all others, with the F test of the block. Otherwise one row per coefficient with SS = t² · MSE and one degree of freedom; for exponential, logarithmic and power the single row of the slope. For models from the DoE planner and split-plot models the tests hold for the middle of the other factors.",
       "error": "The Residuals row: the unexplained variation SSE with n − p degrees of freedom and MSE = SSE/(n − p). For split-plot the row is called Subplot error and holds only the variation within whole plots.",
       "total": "The Total row: the total variation SST = Σ(yᵢ − ȳ)² with n − 1 degrees of freedom, the sum of Regression and Residuals.",
       "wholePlotError": "The Whole plot error row: the variation between whole plots the model does not explain. The hard-to-change factors are tested against it. Only for split-plot."
@@ -295,6 +296,14 @@
     "SplitPlotState": {
       "reason": "Why there are no tests: missingWholePlot (values are missing in the Whole Plot column), singleRunPlots (only one run per whole plot), unbalanced (not balanced), singular (terms cannot be separated) or hierarchy (lower-order terms are missing in the model). Empty when the analysis exists.",
       "missing": "The terms that have to be in the model again for the analysis of variance because an interaction or power builds on them; otherwise an empty list."
+    },
+    "Centering": {
+      "points": "The reference points, one per continuous predictor of the model. Empty when the tests stay in original units.",
+      "missing": "The lower-order terms the model lacks for centering; otherwise an empty list."
+    },
+    "CenterPoint": {
+      "predictor": "The name of the predictor.",
+      "at": "The middle between the smallest and the largest used value of the predictor."
     }
   }
 }

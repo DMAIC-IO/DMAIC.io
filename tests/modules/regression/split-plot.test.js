@@ -27,7 +27,7 @@ const sheetOf = () => ({
 });
 
 const ref = (/** @type {string} */ c) => ({ instanceId: 'ws1', sheetId: 's1', columnId: c });
-const t = (/** @type {string} */ k, /** @type {any} */ p) => (p ? `${k}:${JSON.stringify(p)}` : k);
+const t = (/** @type {string} */ k, /** @type {any} */ p) => (k === 'numberLang' ? 'en' : p ? `${k}:${JSON.stringify(p)}` : k);
 const SQUARES = ['A²', 'B²', 'C²'];
 const make = (rest = {}) => State.fromJSON({
   _schema: { version: '1.0' }, colRefs: ['A', 'B', 'C'].map(ref), yRef: ref('y'), wholePlotRef: ref('wp'),

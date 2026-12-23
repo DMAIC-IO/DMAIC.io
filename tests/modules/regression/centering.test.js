@@ -6,6 +6,9 @@
 import { suite, test, assertEqual, assertDeepEqual, assertClose, assertTrue } from '../../test-utils.js';
 import { State } from '../../../js/modules/regression/domain/model.js';
 import { analyze } from '../../../js/modules/regression/domain/analyze.js';
+import { anovaTable, centeringPoints, coefficientTable } from '../../../js/modules/regression/domain/tables.js';
+import { centeringLines, effectsLines, splitPlotLines } from '../../../js/modules/regression/viewmodel/present.js';
+import { checkTableDescriptor } from '../../../js/core/table-export/descriptor.js';
 import { buildRecord } from '../../../js/modules/regression/domain/record.js';
 import { tPValue } from '../../../js/engines/math-utils.js';
 import { evaluateDerived } from '../../../js/core/derived.js';
@@ -18,7 +21,7 @@ const FACTORIAL = caseOf('factorial-2x2-replicated');
 const SOURCE = { experimentId: 'p', sourceColumn: 'y', transform: 'identity' };
 
 const ref = (/** @type {string} */ c) => ({ instanceId: 'ws1', sheetId: 's1', columnId: c });
-const t = (/** @type {string} */ k, /** @type {any} */ p) => (p ? `${k}:${JSON.stringify(p)}` : k);
+const t = (/** @type {string} */ k, /** @type {any} */ p) => (k === 'numberLang' ? 'en' : p ? `${k}:${JSON.stringify(p)}` : k);
 const near = (/** @type {number} */ a, /** @type {number} */ e, /** @type {string} */ m) => assertClose(a, e, Math.max(1e-8, Math.abs(e) * 1e-6), m);
 const sheetOf = (/** @type {any} */ c) => ({ ...structuredClone(c.inputs.columns), y: [...c.inputs.y] });
 const TYPES = { Machine: 'text' };
@@ -149,5 +152,49 @@ suite('regression centered tests: when they apply', () => {
   test('a factor without a term has no reference point', () => {
     const { centering } = resultOf(caseOf('ccd-two-factors'), { excludedTerms: ['Time', 'Temp·Time', 'Time²'] });
     assertDeepEqual(centering.points, [{ predictor: 'Temp', at: 160 }]);
+  });
+});
+
+suite('regression centered tests: display', () => {
+  const fitOf = (rest = {}, more = {}) => analyze(/** @type {any} */ (make(FACTORIAL, rest)), sheetSource({ ...sheetOf(FACTORIAL), ...more })).poly;
+  const WITHOUT_TEMP = { excludedTerms: ['Temp', 'Temp²', 'Time²'] };
+  /** Two whole plots per level of Temp are not needed: hierarchy is checked first. */
+  const WP = { wp: FACTORIAL.inputs.y.map((/** @type {number} */ _, /** @type {number} */ i) => Math.floor(i / 2)) };
+
+  test('one notice: centered, or the terms that prevent it', () => {
+    assertDeepEqual(centeringLines(fitOf(), t), ['centeredInfo']);
+    assertDeepEqual(centeringLines(fitOf(WITHOUT_TEMP), t), ['centeredHierarchy:{"terms":"Temp"}']);
+    assertDeepEqual(centeringLines(fitOf(FREE), t), []);
+    assertDeepEqual(centeringLines(null, t), []);
+  });
+
+  test('a split-plot model names missing terms only once', () => {
+    const fit = fitOf({ ...WITHOUT_TEMP, wholePlotRef: ref('wp') }, WP);
+    assertDeepEqual(centeringLines(fit, t), []);
+    assertDeepEqual(splitPlotLines(fit, t), ['splitPlotReason_hierarchy:{"terms":"Temp"}']);
+  });
+
+  test('the table titles name the units, the coefficients also the reference points', () => {
+    const [a, c] = [anovaTable(fitOf(), t), coefficientTable(fitOf(), t)];
+    checkTableDescriptor(/** @type {any} */ (a));
+    checkTableDescriptor(/** @type {any} */ (c));
+    assertEqual(a?.title, 'anovaTable (centeredTitle)');
+    assertEqual(c?.title, 'coefTable (centeredTitle: Temp = 160; Time = 40)');
+    for (const rest of [FREE, WITHOUT_TEMP]) {
+      assertDeepEqual([anovaTable(fitOf(rest), t)?.title, coefficientTable(fitOf(rest), t)?.title], ['anovaTable', 'coefTable']);
+    }
+  });
+
+  test('reference points in the number format of the text language', () => {
+    const r = { centering: { points: [{ predictor: 'Temp', at: 20.5 }, { predictor: 'Druck', at: -5 }, { predictor: 'pH', at: 0.1 + 0.2 }], missing: [] } };
+    assertEqual(centeringPoints(r, () => 'de'), 'Temp = 20,5; Druck = -5; pH = 0,3');
+    assertEqual(centeringPoints(r, () => 'en'), 'Temp = 20.5; Druck = -5; pH = 0.3');
+    assertEqual(centeringPoints(fitOf(FREE), t), '');
+  });
+
+  test('the effects say whether the tables can differ', () => {
+    const e = /** @type {any} */ ({ reason: null, missing: [], omitted: [], groups: [] });
+    assertDeepEqual(effectsLines(e, t, fitOf()), ['effectsCentered']);
+    assertDeepEqual(effectsLines(e, t, fitOf(FREE)), ['effectsCenteredOnly']);
   });
 });

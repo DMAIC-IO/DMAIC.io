@@ -5,6 +5,7 @@
  * and the rows of the coefficient table that the view formats.
  */
 import { finiteOrNull } from '../../../core/api/api-results.js';
+import { formatNumber } from '../../../core/number-format.js';
 import { analyze, anovaOf } from './analyze.js';
 
 /**
@@ -107,13 +108,27 @@ export function coefficientRows(r, sortByP = false) {
 }
 
 /**
+ * The reference points of a centered model, like `Temp = 160; Time = 40`, in
+ * the number format of the text language (a linked table has its own).
+ * @param {any} r result of the fit @param {T} t
+ * @returns {string} empty for a model in original units
+ */
+export function centeringPoints(r, t) {
+  return (r?.centering?.points ?? [])
+    // Ten digits: the middle of a range is not exact in binary.
+    .map((/** @type {{ predictor: string, at: number }} */ p) => `${p.predictor} = ${formatNumber(Number(p.at.toPrecision(10)), t('numberLang'))}`)
+    .join('; ');
+}
+
+/**
  * Title of a table, naming the ln scale of an exponential, logarithmic or
- * power fit so an exported or linked copy still says what its numbers mean.
- * @param {any} r result of the fit @param {string} title
+ * power fit or the centered units, so an exported or linked copy still says
+ * what its numbers mean.
+ * @param {any} r result of the fit @param {string} title @param {string} [centered]
  * @returns {string}
  */
-function scaledTitle(r, title) {
-  const parts = [r.yScale === 'ln' && 'ln y', r.xScale === 'ln' && 'ln x'].filter(Boolean);
+function scaledTitle(r, title, centered) {
+  const parts = [r.yScale === 'ln' && 'ln y', r.xScale === 'ln' && 'ln x', centered].filter(Boolean);
   return parts.length > 0 ? `${title} (${parts.join(', ')})` : title;
 }
 
@@ -137,13 +152,14 @@ export function anovaTable(r, t) {
   const a = anovaOf(r);
   if (!a) return null;
   const wp = a.wholePlotError;
+  const centered = centeringPoints(r, t) ? t('centeredTitle') : '';
   const row = (/** @type {string} */ label, /** @type {any} */ x) => [
     label, ...[x.ss, x.df, x.ms].map(finiteOrNull),
     ...(wp ? [x.testedAgainst ? t(ERROR_NAMES[x.testedAgainst]) : null] : []),
     ...[x.f, x.p].map(finiteOrNull),
   ];
   return {
-    title: scaledTitle(r, t('anovaTable')),
+    title: scaledTitle(r, t('anovaTable'), centered),
     columns: [
       { key: 'source', label: t('source'), type: 'text' },
       numeric('ss', 'SS'), numeric('df', 'DF'), numeric('ms', 'MS'),
@@ -181,8 +197,9 @@ export function coefficientTable(r, t, sortByP = false) {
     );
   }
   if (hasVIF) columns.push(numeric('vif', 'VIF'));
+  const points = centeringPoints(r, t);
   return {
-    title: scaledTitle(r, t('coefTable')),
+    title: scaledTitle(r, t('coefTable'), points && `${t('centeredTitle')}: ${points}`),
     columns,
     rows: rows.map(({ label, coef: c, summary: s, vif }) => {
       /** @type {TableCell[]} */

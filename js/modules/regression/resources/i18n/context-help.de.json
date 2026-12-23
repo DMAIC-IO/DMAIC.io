@@ -189,11 +189,12 @@
       "excludedTerms": "Die Terme, die aus dem Polynom herausgenommen sind, von Hand oder wegen Vermengung, jeweils als Termname ohne Stufe.",
       "anova": "Die Varianzanalyse des Modells mit den Zeilen Regression, je Term, Residuen und Gesamt; dieselben Zahlen wie in der ANOVA-Tabelle. Bei Exponentiell, Logarithmisch und Potenz gibt es eine Termzeile für die Steigung (b bzw. ln(x)) auf der ln-Skala, wie in Minitab.",
       "saturated": "Das Modell ist gesättigt: Es hat so viele Koeffizienten wie verwertete Zeilen. Ohne Freiheitsgrad für den Fehler sind Standardfehler, F, p, Konfidenzgrenzen, korrigiertes und vorhergesagtes R² und Durbin-Watson leer. Fehlt bei allen anderen Modellen.",
-      "splitPlot": "Stand der Split-Plot-Auswertung; nur mit gewählter Spalte Whole Plot."
+      "splitPlot": "Stand der Split-Plot-Auswertung; nur mit gewählter Spalte Whole Plot.",
+      "centering": "Zentrierte Einheiten der Koeffizienten und Termtests: Stetige Faktoren zählen ab der Mitte ihres Bereichs, die Gleichung bleibt in Originaleinheiten. Nur bei Modellen aus dem Versuchsplaner und Split-Plot-Modellen mit einer Wechselwirkung oder Potenz."
     },
     "Coefficient": {
       "term": "Der Name des Koeffizienten: Intercept, ein Spaltenname oder ein Quadrat- oder Wechselwirkungsterm. Ein kategorialer Prädiktor bekommt je Stufe eine eigene Zeile, deren Name die Stufe trägt; Ein- und Ausschließen geht über den Termnamen ohne Stufe.",
-      "coeff": "Der geschätzte Koeffizient b. Die Spalte Koeffizient zeigt daneben zusätzlich das Konfidenzintervall von der unteren bis zur oberen Konfidenzgrenze.",
+      "coeff": "Der geschätzte Koeffizient b. Die Spalte Koeffizient zeigt daneben zusätzlich das Konfidenzintervall von der unteren bis zur oberen Konfidenzgrenze. Bei Modellen aus dem Versuchsplaner und Split-Plot-Modellen gilt er für die Mitte der anderen Faktoren und weicht deshalb von der Gleichung ab.",
       "se": "Standardfehler des Koeffizienten, Spalte Std.-Fehler: √(MSE · ((XᵀX)⁻¹)ⱼⱼ).",
       "t": "t-Wert b / Std.-Fehler, geprüft gegen 0 mit den Freiheitsgraden der Residuen.",
       "pval": "Zweiseitiger p-Wert des t-Tests auf b = 0; unter α gilt der Term als signifikant und die Zeile wird hervorgehoben.",
@@ -203,7 +204,7 @@
     },
     "Anova": {
       "regression": "Die Zeile Regression: die vom Modell erklärte Streuung SSR mit dem F-Test des Gesamtmodells; Freiheitsgrade gleich der Zahl der Koeffizienten, den konstanten Term nicht mitgezählt (bei Polynom und Logarithmisch der Achsenabschnitt, bei Exponentiell und Potenz der Vorfaktor a).",
-      "terms": "Je Term eine eingerückte Zeile. Rechnet das Polynom mit Termblöcken, ist es die Typ-III-Zerlegung je Termblock: die Quadratsumme, die der Block zusätzlich zu allen anderen erklärt, mit dem F-Test des Blocks. Sonst eine Zeile je Koeffizient mit SS = t² · MSE und einem Freiheitsgrad; bei Exponentiell, Logarithmisch und Potenz die eine Zeile der Steigung.",
+      "terms": "Je Term eine eingerückte Zeile. Rechnet das Polynom mit Termblöcken, ist es die Typ-III-Zerlegung je Termblock: die Quadratsumme, die der Block zusätzlich zu allen anderen erklärt, mit dem F-Test des Blocks. Sonst eine Zeile je Koeffizient mit SS = t² · MSE und einem Freiheitsgrad; bei Exponentiell, Logarithmisch und Potenz die eine Zeile der Steigung. Bei Modellen aus dem Versuchsplaner und Split-Plot-Modellen gelten die Tests für die Mitte der anderen Faktoren.",
       "error": "Die Zeile Residuen: die unerklärte Streuung SSE mit n − p Freiheitsgraden und MSE = SSE/(n − p). Bei Split-Plot heißt die Zeile Subplot-Fehler und enthält nur die Streuung innerhalb der Whole Plots.",
       "total": "Die Zeile Gesamt: die gesamte Streuung SST = Σ(yᵢ − ȳ)² mit n − 1 Freiheitsgraden, die Summe aus Regression und Residuen.",
       "wholePlotError": "Die Zeile Whole-Plot-Fehler: die Streuung zwischen den Whole Plots, die das Modell nicht erklärt. Gegen sie werden die schwer änderbaren Faktoren getestet. Nur bei Split-Plot."
@@ -295,6 +296,14 @@
     "SplitPlotState": {
       "reason": "Warum es keine Tests gibt: missingWholePlot (Werte in der Spalte Whole Plot fehlen), singleRunPlots (nur ein Lauf je Whole Plot), unbalanced (nicht balanciert), singular (Terme nicht trennbar) oder hierarchy (Terme niedrigerer Ordnung fehlen im Modell). Leer, wenn die Auswertung vorliegt.",
       "missing": "Die Terme, die für die Varianzanalyse wieder ins Modell müssen, weil eine Wechselwirkung oder Potenz auf ihnen aufbaut; sonst eine leere Liste."
+    },
+    "Centering": {
+      "points": "Die Bezugspunkte, einer je stetigem Prädiktor des Modells. Leer, wenn die Tests in Originaleinheiten bleiben.",
+      "missing": "Die Terme niedrigerer Ordnung, die dem Modell zum Zentrieren fehlen; sonst eine leere Liste."
+    },
+    "CenterPoint": {
+      "predictor": "Der Name des Prädiktors.",
+      "at": "Die Mitte zwischen kleinstem und größtem verwerteten Wert des Prädiktors."
     }
   }
 }

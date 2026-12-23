@@ -388,6 +388,13 @@
             </template>
           </div>
 
+          <!-- Units of the tests of a planned design -->
+          <div class="reg__notice" data-ref="centering-notice" x-show="hasCenteringNotes">
+            <template x-for="line in centeringNotes" :key="line">
+              <p class="reg__notice-line" x-text="line"></p>
+            </template>
+          </div>
+
           <!-- Notice of a saturated model -->
           <div class="reg__notice" data-ref="saturated-notice" x-show="isSaturated">
             <p class="reg__notice-line" x-text="t('saturatedInfo')"></p>
@@ -402,6 +409,7 @@
 
           <!-- Koeffiziententabelle -->
           <div class="dmike-split__output-section"><span class="icon icon--sm" data-icon="nav.expand-down" aria-hidden="true"></span><span x-text="t('coefTable')"></span></div>
+          <p class="reg__centering" data-ref="centering-points" x-show="hasCenteringText" x-text="centeringText"></p>
           <div class="reg__table-wrap" x-table-export="coefTableExport">
             <table class="dmike-table reg__table" data-ref="coef-table">
               <thead><tr>

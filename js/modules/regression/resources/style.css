@@ -40,6 +40,12 @@
 
 .reg__notice-line { margin: 0; }
 
+.reg__centering {
+  margin: 0 0 var(--spacing-xs);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
 .reg__aliased {
   display: flex;
   flex-direction: column;

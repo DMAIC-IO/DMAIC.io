@@ -244,6 +244,19 @@ export function splitPlotLines(r, t) {
   return lines;
 }
 
+/**
+ * What the tests of a planned design hold for, or why they are not centered.
+ * A split-plot model names missing terms among its own notices.
+ * @param {any} r full result @param {T} t
+ * @returns {string[]} empty when there is nothing to center
+ */
+export function centeringLines(r, t) {
+  const c = r?.centering;
+  if (!c) return [];
+  if (c.points.length > 0) return [t('centeredInfo')];
+  return r.splitPlot ? [] : [t('centeredHierarchy', { terms: c.missing.join(', ') })];
+}
+
 /** Reasons of the effects with a text of their own; the others are those of the split-plot analysis. */
 const EFFECTS_REASONS = ['hierarchy'];
 /** Error degrees of freedom up to which the t limit is too high to be of much use. */
@@ -253,12 +266,13 @@ const FEW_DF = 2;
  * What to know about the effects of the whole model: the reason without them,
  * otherwise the terms left out and what the values hold for.
  * @param {import('../domain/effects.js').Effects|null} e @param {T} t
+ * @param {any} [r] full result; only with a centered one the tables agree
  * @returns {string[]} empty without effects
  */
-export function effectsLines(e, t) {
+export function effectsLines(e, t, r) {
   if (!e) return [];
   if (e.reason) return [t(`${EFFECTS_REASONS.includes(e.reason) ? 'effectsReason' : 'splitPlotReason'}_${e.reason}`, { terms: e.missing.join(', ') })];
-  return [...(e.omitted.length > 0 ? [t('effectsOmitted', { terms: e.omitted.join(', ') })] : []), t('effectsCentered')];
+  return [...(e.omitted.length > 0 ? [t('effectsOmitted', { terms: e.omitted.join(', ') })] : []), t(r?.centering?.points.length > 0 ? 'effectsCentered' : 'effectsCenteredOnly')];
 }
 
 /**

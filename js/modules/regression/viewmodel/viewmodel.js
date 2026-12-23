@@ -25,11 +25,11 @@ import descriptor from '../module.js';
 import { State } from '../domain/model.js';
 import { analyze, activeResultOf, activeXOf, degreeAvailability, predictAt, DEGREES, readInputs } from '../domain/analyze.js';
 import { refKey } from '../domain/columns.js';
-import { anovaTable, coefficientTable } from '../domain/tables.js';
+import { anovaTable, coefficientTable, centeringPoints } from '../domain/tables.js';
 import { plannerExperiments, buildRecord } from '../domain/record.js';
 import { experimentOptions, importArgsOf, pendingPresetFields } from '../domain/design-preset.js';
 import { UiState } from './state.js';
-import { kpisOf, tabsOf, anovaView, coefView, designNoticeLines, splitPlotLines, predictLine, fmt, scaleNoteKey, effectsLines, effectGroupLines,
+import { kpisOf, tabsOf, anovaView, coefView, designNoticeLines, splitPlotLines, centeringLines, predictLine, fmt, scaleNoteKey, effectsLines, effectGroupLines,
 } from './present.js';
 import {
   scatterConfig, bandsUnavailable, residualsConfig, orderConfig, qqConfig, histogramConfig,
@@ -584,7 +584,7 @@ export default createModule({
       /** The effects of the model per error, `null` without a polynomial. */
       get effectsResult() { return /** @type {import('../domain/effects.js').Effects|null} */ (this.effects ?? null); },
       /** Notes on the effects as a whole. */
-      get effectsNotes() { return effectsLines(this.effectsResult, this.t); },
+      get effectsNotes() { return effectsLines(this.effectsResult, this.t, this.fit); },
       /** The effects by error (key of the edit fields): heading with two errors, limit in words, charts. */
       get effectGroups() {
         const groups = this.effectsResult?.groups ?? [];
@@ -651,6 +651,17 @@ export default createModule({
       get splitPlotNotes() { return splitPlotLines(this.fit, this.t); },
       /** There are notices of a split-plot model. */
       get hasSplitPlotNotes() { return this.splitPlotNotes.length > 0; },
+      /** Notice on the units of the tests of a planned design. */
+      get centeringNotes() { return centeringLines(this.fit, this.t); },
+      /** There is a notice on the units. */
+      get hasCenteringNotes() { return this.centeringNotes.length > 0; },
+      /** The reference points of the coefficient table; empty in original units. */
+      get centeringText() {
+        const points = centeringPoints(this.fit, this.t);
+        return points && this.t('centeredAt', { points });
+      },
+      /** The coefficient table is in centered units. */
+      get hasCenteringText() { return this.centeringText !== ''; },
       /** Es gibt einen Hinweis. */
       get hasNotice() { return this.noticeLines.length > 0; },
     };

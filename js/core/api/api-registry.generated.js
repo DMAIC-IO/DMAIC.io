@@ -25714,6 +25714,33 @@ export const API_REGISTRY = {
               }
             }
           },
+          "centering": {
+            "type": "Centering",
+            "help": "zentrierte Einheiten von Koeffizienten und Termtests; nur bei Übernahme aus dem Versuchsplaner und Split-Plot mit Wechselwirkung oder Potenz",
+            "optional": true,
+            "keysOf": "Centering",
+            "keys": {
+              "points": {
+                "type": "CenterPoint[]",
+                "help": "Bezugspunkte; leer, wenn die Tests in Originaleinheiten bleiben",
+                "keysOf": "CenterPoint",
+                "keys": {
+                  "predictor": {
+                    "type": "string",
+                    "help": "Prädiktor"
+                  },
+                  "at": {
+                    "type": "number",
+                    "help": "Mitte seines Bereichs"
+                  }
+                }
+              },
+              "missing": {
+                "type": "string[]",
+                "help": "Terme, die dem Modell zum Zentrieren fehlen"
+              }
+            }
+          },
           "anova": {
             "type": "Anova|null",
             "help": "Varianzanalyse des Modells",
