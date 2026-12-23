@@ -89,6 +89,13 @@
       "help": "The numeric columns that can be chosen for count and sample size, each { key, name }."
     }
   },
+  "tile": {
+    "settings": {
+      "showChart": {
+        "help": "Shows or hides the control chart of the tile; figures and stability stay."
+      }
+    }
+  },
   "types": {
     "Estimate": {
       "value": "The value of the figure; empty when it is not finite.",

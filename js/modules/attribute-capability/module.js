@@ -12,5 +12,6 @@ export default {
   },
   uses: ['worksheet'],
   load: () => import('./viewmodel/viewmodel.js'),
+  tile: () => import('./tile/tile.js'),
   tables: () => import('./domain/tables.js'),
 };

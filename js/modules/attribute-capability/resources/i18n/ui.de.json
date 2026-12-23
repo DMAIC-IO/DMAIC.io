@@ -36,6 +36,7 @@
   "judge_met": "Ziel erreicht",
   "judge_missed": "Ziel verfehlt",
   "judge_undecided": "Ziel nicht entscheidbar",
+  "stability_stable": "Prozess stabil",
   "stability_unstable": "Prozess nicht stabil",
   "stability_unknown": "Stabilität nicht prüfbar",
   "sampleCount": "Stichproben: {count}",

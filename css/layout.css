@@ -1657,6 +1657,25 @@ body.dev-area-open .dmaic-tiles {
   color: var(--color-text-tertiary);
 }
 
+/* Attribute capability tile */
+.dashboard-attr-cap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  height: 100%;
+  min-height: 0;
+}
+
+.dashboard-attr-cap__status {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.dashboard-attr-cap__status--good { color: var(--color-success); }
+.dashboard-attr-cap__status--warn { color: var(--color-warning); }
+.dashboard-attr-cap__status--bad { color: var(--color-error); }
+
 /* Attribute control chart tile */
 .dashboard-attr-spc {
   display: flex;

@@ -89,6 +89,13 @@
       "help": "Die numerischen Spalten, die für Anzahl und Stichprobengröße wählbar sind, jeweils { key, name }."
     }
   },
+  "tile": {
+    "settings": {
+      "showChart": {
+        "help": "Zeigt oder verbirgt die Regelkarte der Kachel; Kennzahlen und Stabilität bleiben."
+      }
+    }
+  },
   "types": {
     "Estimate": {
       "value": "Der Wert der Kennzahl; leer, wenn er nicht endlich ist.",
