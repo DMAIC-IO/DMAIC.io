@@ -15,7 +15,7 @@ const FIELDS = {
   'ce-matrix': { paretoEdits: null },
   'contour-plot': { chartEdits: null },
   'control-chart': { charts: 'xbar' },
-  'correlation': { pairEdits: null, matrixEdits: '0-1' },
+  'correlation': { ccfEdits: null, pairEdits: null, matrixEdits: '0-1' },
   'data-transformation': { histOrigEdits: null, histTransEdits: null, ppOrigEdits: null, ppTransEdits: null },
   'distribution-fit': { chart: null },
   'fmea': { burndownEdits: null },
